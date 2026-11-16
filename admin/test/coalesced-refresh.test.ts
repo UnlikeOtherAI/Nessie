@@ -1,7 +1,8 @@
+import { unreadDirectMessageRefresh } from '../src/facades/threads/unread-direct-message-refresh.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
-import { createCoalescedRefresh } from '../src/facades/realtime/coalesced-refresh.js'
+import { createCoalescedRefresh, createCoalescedQueryRefresh } from '../src/facades/realtime/coalesced-refresh.js'
 import { threadKeys } from '../src/facades/threads/keys.js'
 
 const observedUnreadList = async () => {
@@ -54,5 +55,38 @@ test('invalidating once per event is what sent 25 identical requests', async () 
     }
     await new Promise(resolve => setTimeout(resolve, 0))
     assert.equal(list.requests(), 25)
+  } finally { list.close() }
+})
+
+
+test('a live event lets an existing read finish and then starts a fresh read without cancellation', async () => {
+  const list = await observedUnreadList()
+  try {
+    void list.client.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })
+    const refresh = createCoalescedQueryRefresh(list.client, { queryKey: threadKeys.unreadDirectMessages })
+    refresh()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    assert.equal(list.requests(), 1, 'the existing read is neither cancelled nor replaced')
+    list.release()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    assert.equal(list.requests(), 2, 'a fresh read starts after the event')
+    list.release()
+  } finally { list.close() }
+})
+
+
+test('event and read-acknowledgement subscribers share one unread refresher per client', async () => {
+  const list = await observedUnreadList()
+  try {
+    const fromEvent = unreadDirectMessageRefresh(list.client)
+    const fromRead = unreadDirectMessageRefresh(list.client)
+    assert.equal(fromRead, fromEvent)
+    for (let index = 0; index < 25; index += 1) (index % 2 ? fromRead : fromEvent)()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    assert.equal(list.requests(), 1)
+    list.release()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    assert.equal(list.requests(), 2)
+    list.release()
   } finally { list.close() }
 })

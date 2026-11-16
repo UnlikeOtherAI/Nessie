@@ -108,6 +108,8 @@ export type WsConnection = {
 }
 
 export type AddUserSseConnectionInput = {
+  /** Opt-in only: old clients retain their replay contract. */
+  startAtHead?: boolean
   kind: 'user'
   channelIds: string[]
   organizationId: string

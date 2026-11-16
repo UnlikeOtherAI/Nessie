@@ -1,3 +1,4 @@
+import { registerShellRoutes } from './routes/shell.js'
 import { registerLocalUserDirectoryRoute } from './routes/user-directory.js'
 import { registerUserBySubjectRoute } from './routes/user-by-subject.js'
 import { registerUoaDirectoryWebhook } from './routes/uoa-directory-webhook.js'
@@ -420,6 +421,7 @@ export const registerApiRoutes = (
   registerIterationRoutes(app, deps)
   registerTeamRoutes(app, deps)
   registerEventRoutes(app, deps)
+  registerShellRoutes(app, deps)
   registerThreadRoutes(app, deps)
   registerGoalRoutes(app, deps)
   registerOutcomeJobRoutes(app, deps)

@@ -1,3 +1,4 @@
+import { useAgentIdentityEvents } from '../facades/agents/identity-directory'
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 
 import { useTranslation } from 'react-i18next'
@@ -37,6 +38,7 @@ export const AgentIdentityProvider = ({ children }: { children: ReactNode }) => 
   // row, sidebar entry and participant chip needs its picture from its id
   // alone. It stays identity-only; pickers, bindings and policy surfaces keep
   // reading `useAgents()`, which still excludes system agents.
+  useAgentIdentityEvents()
   const agents = useAgentMenu('all')
   const retired = useRetiredAgentIds()
   const { t } = useTranslation('common')

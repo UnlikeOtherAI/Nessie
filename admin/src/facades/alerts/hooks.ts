@@ -1,6 +1,7 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { useCallback } from 'react'
+import { createCoalescedQueryRefresh } from '../realtime/coalesced-refresh'
 import type { NavigateOptions, To } from 'react-router-dom'
 import type { UserAlertRecord as SharedUserAlertRecord } from '@nessie/schemas'
 import { buildChannelMessagePath } from '@nessie/schemas'
@@ -45,6 +46,16 @@ type MarkAlertsReadResponse = {
 
 const ATTENTION_REFRESH_MS = 15_000
 
+// Multiple bell surfaces and read acknowledgements share the same query owner.
+const alertRefreshes = new WeakMap<QueryClient, () => void>()
+const alertRefresh = (client: QueryClient): (() => void) => {
+  const existing = alertRefreshes.get(client)
+  if (existing) return existing
+  const refresh = createCoalescedQueryRefresh(client, { queryKey: alertKeys.all })
+  alertRefreshes.set(client, refresh)
+  return refresh
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -69,7 +80,7 @@ const parseAlertEventData = (frameData: string): Record<string, unknown> | null 
 // `data`, so pagination cursors are not reachable through it — callers pick a
 // limit up front instead. The full-page list uses `usePagedList`, which reads
 // the same route through `getPage` and keeps the cursors.
-export const useAlerts = (options?: { limit?: number; unreadOnly?: boolean }) => {
+export const useAlerts = (options?: { enabled?: boolean; limit?: number; unreadOnly?: boolean }) => {
   const apiClient = useApiClient()
   const limit = options?.limit ?? 50
   const unreadOnly = options?.unreadOnly ?? false
@@ -83,6 +94,7 @@ export const useAlerts = (options?: { limit?: number; unreadOnly?: boolean }) =>
       }
       return apiClient.get(`/api/alerts?${params.toString()}`)
     },
+    enabled: options?.enabled ?? true,
     refetchInterval: ATTENTION_REFRESH_MS,
   })
 }
@@ -114,7 +126,7 @@ export const useMarkAlertsRead = () => {
         input.all ? { all: true } : input.surface ? { surface: input.surface } : { ids: input.ids ?? [] },
       ),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: alertKeys.all })
+      alertRefresh(queryClient)()
     },
   })
 }
@@ -126,6 +138,7 @@ export const useAlertEvents = (): void => {
   const { me } = useAuthSession()
   const currentUserId = me?.user.id
 
+  const refresh = alertRefresh(queryClient)
   const onFrame = useCallback((frame: SseFrame): void => {
     try {
       if (
@@ -138,12 +151,12 @@ export const useAlertEvents = (): void => {
 
       const data = parseAlertEventData(frame.data)
       if (data && data.userId === currentUserId) {
-        void queryClient.invalidateQueries({ queryKey: alertKeys.all })
+        refresh()
       }
     } catch {
       // A malformed event must not break the stream.
     }
-  }, [currentUserId, queryClient])
+  }, [currentUserId, refresh])
 
   useEventStream({ enabled: Boolean(currentUserId), onFrame })
 }

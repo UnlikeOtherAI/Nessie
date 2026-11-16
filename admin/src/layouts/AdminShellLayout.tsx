@@ -1,3 +1,4 @@
+import { ShellDirectoryBootstrap } from './admin-shell/ShellDirectoryBootstrap'
 import { useBillingAccess } from '../facades/billing/access'
 import { BillingAccessHold, BillingAccessNotice } from '../components/features/billing/BillingAccessNotice'
 import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
@@ -138,7 +139,9 @@ export const AdminShellLayout = () => {
         {/* The shell owns the Admin menu, so it answers the shared page
             frame's questions about it (components/shared/AdminContentFrame). */}
         <AdminContentFrameProvider value={adminContentFrame}>
-          <SiteAgentHostProvider><AuthenticatedAdminShellLayout /></SiteAgentHostProvider>
+          <ShellDirectoryBootstrap>
+            <SiteAgentHostProvider><AuthenticatedAdminShellLayout /></SiteAgentHostProvider>
+          </ShellDirectoryBootstrap>
         </AdminContentFrameProvider>
       </PhoneNavigationProvider>
     </LocalBackProvider>
@@ -391,8 +394,8 @@ const AuthenticatedAdminShellLayout = () => {
     <AgentIdentityProvider>
     <PresenceProvider>
       <AttentionDisplayManager />
-      <BillingAttentionRefresh />
       <PushSurfacePresenceHeartbeat />
+      <BillingAttentionRefresh />
       <ToastProvider>
         <NewsNotificationBridge />
         {sectionFeatures.enabled('dev') ? <DevSessionNotificationBridge /> : null}

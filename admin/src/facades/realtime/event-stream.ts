@@ -6,9 +6,10 @@ import {
 // One `/api/events/stream` connection per signed-in session, fanned out in the
 // client.
 //
-// The route takes no query parameters: it derives the subscription from the
+// The route derives the subscription from the
 // actor's own channel scopes and sends every event that user may see
-// (`api/src/routes/events.ts`), so there is nothing to narrow per connection.
+// (`api/src/routes/events.ts`). start=head opts a fresh page out of retained
+// replay; it never narrows the subscription. Reconnects send Last-Event-ID.
 // The alerts bell and the message notifier each used to open one anyway and
 // parse every frame twice, each discarding the other's events — and since the
 // route marks presence per connection, one of them closing marked the user
@@ -39,6 +40,7 @@ const fanout = createFrameFanout()
 type ActiveConnection = {
   /** The team content the connection was opened for; replacing it ends the connection. */
   context: TeamContentContext
+  ready: EventStreamConnection | null
   stop: () => void
   token: string
 }
@@ -110,7 +112,7 @@ const openConnection = (token: string): ActiveConnection => {
         headers['Last-Event-ID'] = resumeId
       }
 
-      const response = await fetch(`${baseUrl}/api/events/stream`, {
+      const response = await fetch(`${baseUrl}/api/events/stream${resumeId ? '' : '?start=head'}`, {
         headers,
         signal: request.signal,
       })
@@ -120,11 +122,22 @@ const openConnection = (token: string): ActiveConnection => {
         return outcome
       }
 
+      if (cancelled || !isCurrentTeamContent(context)) return 'connected'
+
+      // Old servers ignore start=head and send no cursor acknowledgement.
+      // Tell bootstrap that their legacy connection is ready instead of holding
+      // the shell indefinitely on a quiet account during a rolling deploy.
+      if (resumeId || response.headers.get('x-nessie-realtime-head') !== '1') {
+        handle.ready = connection
+        await fanout.deliver({ event: 'realtime.ready', data: '{}' }, connection)
+      }
+
       try {
         await readSseStream(response.body, async (frame) => {
           // A stopped connection may still flush a frame its successor has
           // already replayed; it must not move the shared cursor back.
           if (cancelled || !isCurrentTeamContent(context)) return
+          if (frame.event === 'realtime.cursor') handle.ready = connection
           if (frame.id) {
             lastEventId = frame.id
           }
@@ -146,6 +159,7 @@ const openConnection = (token: string): ActiveConnection => {
 
   const handle: ActiveConnection = {
     context,
+    ready: null,
     stop: () => {
       cancelled = true
       controller?.abort()
@@ -195,6 +209,8 @@ export const attachEventStream = (
     stopConnection()
     active = openConnection(token)
   }
+
+  if (active?.ready) void fanout.deliver({ event: 'realtime.ready', data: '{}' }, active.ready)
 
   return () => {
     unsubscribe()

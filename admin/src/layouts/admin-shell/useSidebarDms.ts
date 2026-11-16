@@ -5,8 +5,8 @@ import { isExternalAgentChannel } from '../../facades/personal-assistant/channel
 import type { ResolvedChatAssistantSurface } from '../../facades/integrations/useProductSurfaces';
 import { useAgentMenu } from '../../facades/agents/menu-navigation';
 import { useAgentDmNavigation } from '../../facades/channels/menu-navigation';
-import type { AgentRecord, ChannelRecord, MeResponse } from '../../lib/api-client';
-import type { UserNavigationRecord } from '../../lib/navigation-read-projections';
+import type { ChannelRecord, MeResponse } from '../../lib/api-client';
+import type { AgentNavigationRecord, UserNavigationRecord } from '../../lib/navigation-read-projections';
 import {
   resolveAgentDms,
   resolvePeopleDirectory,
@@ -20,7 +20,7 @@ import type {
 } from './types';
 
 type UseSidebarDmsInput = {
-  agents: AgentRecord[];
+  agents: AgentNavigationRecord[];
   channels: ChannelRecord[];
   chatAssistants: ResolvedChatAssistantSurface[];
   /**
@@ -36,7 +36,7 @@ type UseSidebarDmsInput = {
    * deliberately excludes it, so a global agent's home DM would otherwise
    * resolve to no agent at all and be dropped from the list entirely.
    */
-  systemAgents: AgentRecord[];
+  systemAgents: AgentNavigationRecord[];
   users: UserNavigationRecord[];
 };
 

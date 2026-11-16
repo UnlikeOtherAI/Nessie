@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:shell-recovery": "node --test --test-concurrency=1 --import tsx test/shell-heartbeat-route.test.ts test/realtime-listen-recovery.test.ts test/user-event-stream.test.ts",
+    "test:shell-traffic": "node --test --test-concurrency=1 --import tsx test/realtime-team-hydration.test.ts",
     "test:credit-notice": "node --test --import tsx test/designer-error.test.ts",
     "test:issue-triage": "node --test --test-concurrency=1 --import tsx test/internal-events-contracts-migration.test.ts test/trigger-internal-event-routes.test.ts test/board-source-sources-routes.test.ts",
     "test:sentry-webhooks": "node --test --test-concurrency=1 --import tsx test/sentry-webhook-intake.test.ts test/sentry-webhook-recovery.test.ts test/app-connection-recovery.test.ts test/trigger-membership-recovery.test.ts test/trigger-webhook-intake-enqueue.test.ts test/trigger-config-identity.test.ts",

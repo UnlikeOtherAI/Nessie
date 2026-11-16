@@ -18,7 +18,7 @@ import { activateTeamContent } from '../src/lib/team-content-context.js'
 // switch swaps the token for a different tenant's without passing through
 // null, and resuming there would skip replaying that tenant's backlog.
 
-type Opened = { authorization: string | null; lastEventId: string | null }
+type Opened = { url: string; authorization: string | null; lastEventId: string | null }
 
 const baseClaims = {
   org: 'org-1',
@@ -52,6 +52,7 @@ const stubStream = (): { opened: Opened[]; restore: () => void } => {
   globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
     const headers = new Headers(init?.headers)
     opened.push({
+      url: String(_url),
       authorization: headers.get('authorization'),
       lastEventId: headers.get('last-event-id'),
     })
@@ -78,6 +79,7 @@ const stubStream = (): { opened: Opened[]; restore: () => void } => {
 type Received = Array<{ frame: SseFrame; connection: EventStreamConnection }>
 
 const recorder = (into: Received) => (frame: SseFrame, connection: EventStreamConnection) => {
+  if (frame.event === 'realtime.ready' || frame.event === 'realtime.cursor') return
   into.push({ frame, connection })
 }
 
@@ -88,6 +90,7 @@ test('a renewal with the same sub/org/proj/team resumes after the last delivered
     let leave = attachEventStream(tokenFor({ ...baseClaims, iat: 1 }), recorder(received))
     await waitFor(() => received.length >= 1)
     assert.equal(opened[0]?.lastEventId, null)
+    assert.match(opened[0]?.url ?? '', /[?]start=head$/)
     assert.equal(received[0]?.connection.resumed, false)
 
     // Renewal: same session scope, new token string.
@@ -95,6 +98,7 @@ test('a renewal with the same sub/org/proj/team resumes after the last delivered
     leave = attachEventStream(tokenFor({ ...baseClaims, iat: 2 }), recorder(received))
     await waitFor(() => received.length >= 2)
     assert.equal(opened[1]?.lastEventId, '42')
+    assert.doesNotMatch(opened[1]?.url ?? '', /[?]start=head/)
     assert.equal(received[1]?.connection.resumed, true)
     leave()
   } finally {
