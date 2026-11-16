@@ -147,7 +147,7 @@
         "Pour une connexion de projet ou de canal, choisissez <strong>Clé partagée</strong> afin que les agents autorisés puissent l’utiliser. Une <strong>Clé personnelle</strong> ne fonctionne que dans les exécutions effectuées en votre nom. Saisissez l’adresse HTTPS de votre site Odoo, le nom de la base de données si nécessaire et la clé API, puis sélectionnez <strong>Enregistrer la clé</strong>.",
         "Une fois la connexion vérifiée par Nessie, elle est prête pour le public choisi."
       ],
-      "goodToKnow": "Saisissez la clé API uniquement dans le champ masqué, jamais dans une conversation. Les agents peuvent lire des enregistrements tels que les contacts, les produits et les commandes de vente selon les autorisations du compte Odoo ; ils ne peuvent pas modifier les enregistrements Odoo. Dans <strong>Comptes connectés</strong>, vous pouvez reconnecter, actualiser ou déconnecter le compte. Une connexion personnelle est accessible aux agents de vos exécutions, sauf si l’accès leur est refusé. Pour une connexion de projet ou de canal, accordez l’accès à chaque agent dans <strong>Agents autorisés</strong>."
+      "goodToKnow": "Saisissez la clé API uniquement dans le champ masqué, jamais dans une conversation. Les agents peuvent lire des enregistrements tels que les contacts, les produits et les commandes de vente selon les autorisations du compte Odoo ; ils ne peuvent pas modifier les enregistrements Odoo. Dans <strong>Comptes</strong>, vous pouvez reconnecter, actualiser ou déconnecter le compte. Une connexion personnelle est accessible aux agents de vos exécutions, sauf si l’accès leur est refusé. Pour une connexion de projet ou de canal, accordez l’accès à chaque agent dans <strong>Agents autorisés</strong>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -158,7 +158,7 @@
         "Connectez-vous à Google et autorisez l’accès en lecture seule à Google Analytics.",
         "Une fois la connexion vérifiée par Nessie, elle est prête pour le public choisi."
       ],
-      "goodToKnow": "La connexion ne peut pas modifier les paramètres ni les données Analytics. Dans <strong>Comptes connectés</strong>, vous pouvez actualiser l’accès ou la déconnecter. Une connexion personnelle est accessible aux agents de vos exécutions, sauf si l’accès leur est refusé. Pour une connexion de projet ou de canal, accordez l’accès à chaque agent dans <strong>Agents autorisés</strong>. Une connexion de projet ou de canal ne partage pas votre compte Google connecté ; chaque personne dont les exécutions l’utilisent doit connecter son propre compte Google."
+      "goodToKnow": "La connexion ne peut pas modifier les paramètres ni les données Analytics. Dans <strong>Comptes</strong>, vous pouvez actualiser l’accès ou la déconnecter. Une connexion personnelle est accessible aux agents de vos exécutions, sauf si l’accès leur est refusé. Pour une connexion de projet ou de canal, accordez l’accès à chaque agent dans <strong>Agents autorisés</strong>. Une connexion de projet ou de canal ne partage pas votre compte Google connecté ; chaque personne dont les exécutions l’utilisent doit connecter son propre compte Google."
     }
   }
 }

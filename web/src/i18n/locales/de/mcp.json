@@ -147,7 +147,7 @@
         "Wählen Sie für eine Projekt- oder Kanalverbindung <strong>Geteilter Schlüssel</strong>, damit Agenten mit Zugriff ihn nutzen können. Ein <strong>Persönlicher Schlüssel</strong> funktioniert nur in Ausführungen in Ihrem Namen. Geben Sie die HTTPS-Adresse Ihrer Odoo-Website, optional den Datenbanknamen und den API-Schlüssel ein. Wählen Sie dann <strong>Schlüssel speichern</strong>.",
         "Sobald Nessie die Verbindung geprüft hat, ist sie für die ausgewählte Zielgruppe bereit."
       ],
-      "goodToKnow": "Geben Sie den API-Schlüssel nur im maskierten Feld ein, niemals in einer Unterhaltung. Agenten können Datensätze wie Kontakte, Produkte und Verkaufsaufträge gemäß den Berechtigungen des Odoo-Kontos lesen, aber keine Odoo-Datensätze ändern. Unter <strong>Verbundene Konten</strong> können Sie das Konto erneut verbinden, aktualisieren oder trennen. Eine persönliche Verbindung steht Agenten in Ihren Ausführungen zur Verfügung, sofern der Zugriff nicht verweigert wurde. Für eine Projekt- oder Kanalverbindung gewähren Sie den einzelnen Agenten unter <strong>Agenten mit Zugriff</strong> Zugriff."
+      "goodToKnow": "Geben Sie den API-Schlüssel nur im maskierten Feld ein, niemals in einer Unterhaltung. Agenten können Datensätze wie Kontakte, Produkte und Verkaufsaufträge gemäß den Berechtigungen des Odoo-Kontos lesen, aber keine Odoo-Datensätze ändern. Unter <strong>Konten</strong> können Sie das Konto erneut verbinden, aktualisieren oder trennen. Eine persönliche Verbindung steht Agenten in Ihren Ausführungen zur Verfügung, sofern der Zugriff nicht verweigert wurde. Für eine Projekt- oder Kanalverbindung gewähren Sie den einzelnen Agenten unter <strong>Agenten mit Zugriff</strong> Zugriff."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -158,7 +158,7 @@
         "Melden Sie sich bei Google an und genehmigen Sie den Lesezugriff auf Google Analytics.",
         "Sobald Nessie die Verbindung geprüft hat, ist sie für die ausgewählte Zielgruppe bereit."
       ],
-      "goodToKnow": "Die Verbindung kann Analytics-Einstellungen oder -Daten nicht ändern. Unter <strong>Verbundene Konten</strong> können Sie den Zugriff aktualisieren oder die Verbindung trennen. Eine persönliche Verbindung steht Agenten in Ihren Ausführungen zur Verfügung, sofern der Zugriff nicht verweigert wurde. Für eine Projekt- oder Kanalverbindung gewähren Sie den einzelnen Agenten unter <strong>Agenten mit Zugriff</strong> Zugriff. Bei einer Projekt- oder Kanalverbindung wird Ihre Google-Anmeldung nicht geteilt. Jede Person, deren Ausführungen sie nutzen, muss ihr eigenes Google-Konto verbinden."
+      "goodToKnow": "Die Verbindung kann Analytics-Einstellungen oder -Daten nicht ändern. Unter <strong>Konten</strong> können Sie den Zugriff aktualisieren oder die Verbindung trennen. Eine persönliche Verbindung steht Agenten in Ihren Ausführungen zur Verfügung, sofern der Zugriff nicht verweigert wurde. Für eine Projekt- oder Kanalverbindung gewähren Sie den einzelnen Agenten unter <strong>Agenten mit Zugriff</strong> Zugriff. Bei einer Projekt- oder Kanalverbindung wird Ihre Google-Anmeldung nicht geteilt. Jede Person, deren Ausführungen sie nutzen, muss ihr eigenes Google-Konto verbinden."
     }
   }
 }
