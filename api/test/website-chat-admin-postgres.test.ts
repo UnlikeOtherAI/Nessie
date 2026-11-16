@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { readCanonicalAgentCore } from '@nessie/knowledge'
 import { WebsiteChatKeyRotationSchema, WebsiteChatWidgetSchema } from '@nessie/schemas'
-import { SUPPORT_AGENT_NAME, SUPPORT_PROMPT, supportAgentTools } from '@nessie/team-admin'
+import { SUPPORT_AGENT_NAME, SUPPORT_AGENT_TOOLS, SUPPORT_PROMPT } from '@nessie/team-admin'
 
 import {
   createChat,
@@ -297,7 +297,7 @@ databaseTest('Support: one agent per team, reused by a second chat, answering au
       assert.equal(agent.agentKind, 'shared')
       assert.equal(agent.ownerUserId, fixture.adminId, 'the manager who pressed it owns it')
       const policy = agent.toolPolicy as Record<string, boolean>
-      assert.deepEqual(Object.keys(policy).filter((key) => policy[key]).sort(), [...supportAgentTools()].sort())
+      assert.deepEqual(Object.keys(policy).filter((key) => policy[key]).sort(), [...SUPPORT_AGENT_TOOLS].sort())
       assert.equal(policy.web_search, false, 'every other builtin is off')
       const core = await readCanonicalAgentCore(fixture.prisma, fixture.fileService, {
         agentId, organizationId: fixture.organizationId,
