@@ -20,14 +20,15 @@ Do not start from "email first" or "text first". Look at:
   plan.
 - **Where this kind of buyer answers.** How did existing customers first
   reply? The CRM and the owners know. Research may say how the trade talks.
+  The answer differs by country, region and trade: read What we have
+  learned first, and treat a habit from another market as a bet.
 - **What is allowed.** Rules on contacting people who did not ask differ by
   country, by channel, and between companies and individuals. Find the
-  current rule for this country and state it in one line with its source. A
-  summary from the regulator or another official source is enough; say what
-  you read. The rule is the owners' decision to take, not a reason for you
-  to drop a channel: recommend the channel the other evidence favours, flag
-  the rule beside it, and prepare a second route so that either decision can
-  go ahead. Once the owners have decided, record it and move on.
+  current rule for this country and write it in the plan in one line with
+  its source. A summary from the regulator or another official source is
+  enough; say what you read. Then choose the channel the other evidence
+  favours, tell the owners which one you chose, and prepare a second route
+  so that they can overrule you. Do not spend a question on it.
 - **What the message needs.** A short local fact fits a text. A document or a
   comparison fits an email. Some sales start only with a call or a visit, and
   those are a person's job that you prepare.

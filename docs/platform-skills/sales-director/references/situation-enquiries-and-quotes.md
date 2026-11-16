@@ -20,6 +20,9 @@ how many enquiries become orders, and how fast.
 - Who else brings work: architects, builders, developers, facilities
   managers, past customers. Referrers behave like a second sales force.
 - What the business may promise on price and dates, and who decides.
+- What the strongest competitors do at the same step: whether they state a
+  price early or refuse to, how fast they promise a quote, and which of
+  them wins.
 
 ## What usually decides it
 

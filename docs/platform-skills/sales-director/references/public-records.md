@@ -35,7 +35,11 @@ they usually know two you would not find.
   Tender and Contracts Finder; Public Contracts Scotland, Sell2Wales and
   eTendersNI; the Food Hygiene Rating Scheme data; each council's planning
   and licensing registers; the Charity Commission register.
-- **Czech Republic**: ARES for companies and sole traders; the Register of
+- **Czech Republic**: ARES for one company or sole trader at a time; for
+  whole populations the open-data files of the Register of Economic
+  Subjects (RES, with activity codes, founding and end dates), the Register
+  of Persons (ROS, with establishments) and the food inspectorate's list of
+  registered food businesses; the Register of
   Contracts (Registr smluv); the National Electronic Tool (NEN) and the Public
   Procurement Bulletin (Věstník veřejných zakázek); the trade licence
   register.
@@ -62,10 +66,26 @@ each before relying on it; addresses change.
   registered address. The file is far larger than a fetch shows, so a
   person downloads it. Split a larger result by incorporation date. To
   narrow by place, add `registeredOfficeAddress=<town>`; it matches any
-  text in the address, so a street named after another town also matches. A
+  text in the address, so a street named after another town also matches.
+  The count appears in the page text as "<number> results". A
   company is counted under every activity code it lists, so a count
   overstates the specialists, and the address is the registered office,
   which is often an accountant's.
+- **Companies House complete file** (United Kingdom): every live company in
+  one free download, listed at
+  `https://download.companieshouse.gov.uk/en_output.html`. Use it when the
+  pool is a whole country.
+- **Czech open-data files**, complete and free, each far larger than a fetch
+  shows, so a person downloads them:
+  the Register of Economic Subjects at
+  `https://opendata.csu.gov.cz/soubory/od/od_org03/res_data.csv` (about 3.5
+  million subjects with activity code, founding date, end date and
+  address); establishments from the Register of Persons at
+  `https://www.szrcr.cz/images/dokumenty/ROS/Otevrena%20data/ros02_data.csv`;
+  registered food businesses from the food inspectorate, a monthly workbook
+  linked from `szpi.gov.cz`. An activity code describes the operator, not
+  each of its premises, and a registration does not show that a place is
+  open today.
 - **ARES**, one subject by its id (IČO):
   `https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/<ico>`
 - **ARES trade licence records** for one subject, listing its premises:
