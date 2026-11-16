@@ -145,6 +145,9 @@ unsafe extern "C" {
     fn nessie_dictation_key(target: i32, code: u16) -> bool;
 }
 
+/// Rounds the corners of a native window.
+///
+/// # Safety
 /// The caller dispatches this to AppKit's main thread with a live NSWindow.
 #[cfg(target_os = "macos")]
 pub unsafe fn round_window(window: usize) {

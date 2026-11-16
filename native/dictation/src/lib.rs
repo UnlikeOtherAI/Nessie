@@ -1,11 +1,10 @@
 #[cfg(feature = "capture")]
 mod audio_level;
-#[cfg(feature = "capture")]
-pub mod capture;
 mod catalog;
 mod catalog_feed;
 #[cfg(target_os = "macos")]
 mod cloud;
+mod continuous;
 mod core;
 mod engine;
 mod lan;
@@ -13,14 +12,16 @@ mod local_api;
 #[cfg(feature = "capture")]
 pub mod insertion;
 mod model;
-#[cfg(feature = "capture")]
-pub mod note_capture;
 mod resume;
+pub mod segment;
+#[cfg(feature = "capture")]
+pub mod segment_capture;
 mod pairing;
 mod private_file;
 pub mod receiver;
 mod service;
 pub mod sharing;
+pub use continuous::{join as join_transcripts, DICTATION_SECONDS};
 
 use base64::{engine::general_purpose::STANDARD, Engine};
 use engine::Engine as SpeechEngine;
@@ -235,9 +236,16 @@ impl Dictation {
         self.with_core(|core| core.cancel(session))
     }
     pub fn transcribe(&self, audio: &str) -> Result<String, String> {
-        self.transcribe_session(audio, None)
+        self.transcribe_session(audio, None, None)
     }
-    pub fn transcribe_session(&self, audio: &str, admitted: Option<u64>) -> Result<String, String> {
+    /// `prefix` is the text of a continuous dictation's earlier segments; with
+    /// it, an empty tail completes the admitted session with that text alone.
+    pub fn transcribe_session(
+        &self,
+        audio: &str,
+        admitted: Option<u64>,
+        prefix: Option<&str>,
+    ) -> Result<String, String> {
         // A recording note owns the engine; check before touching the slot so a
         // brief failed attempt can never make the note's next segment "busy".
         if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
@@ -246,51 +254,27 @@ impl Dictation {
         // No inference queue: both the composer and local API compete for one
         // bounded recognition slot instead of multiplying model memory.
         let engine = self.engine.try_lock().map_err(|_| "busy")?;
-        self.recognize(engine, audio, admitted)
-    }
-    /// The person has already stopped speaking: wait for the one recognition
-    /// slot instead of discarding their audio because another caller holds it.
-    pub fn transcribe_queued(&self, audio: &str) -> Result<String, String> {
-        if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
-            return Err("note_active".into());
-        }
-        let engine = self.engine.lock().map_err(|_| "runtime")?;
-        let pcm_samples = STANDARD.decode(audio).map_err(|_| "audio")?.len() / 2;
-        // Another caller may hold an admitted core session it can no longer use;
-        // it releases that session when its own attempt fails.
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-        let session = loop {
-            match self.begin_transcription(pcm_samples) {
-                Err(reason) if reason == "busy" && std::time::Instant::now() < deadline => {
-                    thread::sleep(std::time::Duration::from_millis(100))
-                }
-                outcome => break outcome?,
-            }
-        };
-        self.recognize(engine, audio, Some(session))
+        self.recognize(engine, decode(audio), admitted, prefix)
     }
     fn recognize(
         &self,
         mut engine: std::sync::MutexGuard<'_, Option<SpeechEngine>>,
-        audio: &str,
+        pcm: Result<Vec<u8>, String>,
         admitted: Option<u64>,
+        prefix: Option<&str>,
     ) -> Result<String, String> {
-        let checked = (|| {
-            if audio.len() > 2_346_668 {
-                return Err("audio".to_owned());
-            }
-            if !self.inner.lock().unwrap().status.enabled {
-                return Err("not_ready".into());
+        let checked = pcm.and_then(|pcm| {
+            if !self.inner.lock().unwrap().status.enabled || engine.is_none() {
+                return Err("not_ready".to_owned());
             }
             if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
                 return Err("note_active".into());
             }
-            let pcm = STANDARD.decode(audio).map_err(|_| "audio")?;
-            if pcm.is_empty() || pcm.len() % 2 != 0 || engine.is_none() {
-                return Err(if engine.is_none() { "not_ready" } else { "audio" }.into());
+            if !pcm.len().is_multiple_of(2) || (pcm.is_empty() && prefix.is_none()) {
+                return Err("audio".into());
             }
             Ok(pcm)
-        })();
+        });
         // An admitted core session left open would make every later admission "busy".
         let pcm = match checked {
             Ok(pcm) => pcm,
@@ -303,13 +287,23 @@ impl Dictation {
         };
         let recognizer = engine.as_mut().ok_or("not_ready")?;
         let session = match admitted { Some(session) => session, None => self.begin_transcription(pcm.len() / 2)? };
-        let outcome = engine::transcribe(recognizer, &pcm)
-            .and_then(|text| self.with_core(|core| core.complete(session, &text)));
+        let tail = if pcm.is_empty() { Ok(String::new()) } else { engine::transcribe(recognizer, &pcm) };
+        let outcome = tail.and_then(|text| {
+            let whole = continuous::join([prefix.unwrap_or_default(), text.as_str()]);
+            self.with_core(|core| core.complete(session, &whole))
+        });
         if outcome.is_err() {
             let _ = self.with_core(|core| core.cancel(session));
         }
         outcome
     }
+}
+/// One request carries at most the engine's 55 seconds of 16 kHz PCM.
+fn decode(audio: &str) -> Result<Vec<u8>, String> {
+    if audio.len() > 2_346_668 {
+        return Err("audio".into());
+    }
+    STANDARD.decode(audio).map_err(|_| "audio".into())
 }
 #[cfg(test)]
 mod status_tests {
