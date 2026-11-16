@@ -32,6 +32,11 @@ type World = { user: boolean; revoked: boolean; session: boolean; organization: 
 
 const harness = (world: World, counter = roundTripCounter()) => {
   const prisma = {
+    $queryRaw: () => counter.read(world.user ? [{ id, tokenVersion: 0,
+      uoaSub: world.organization === 'uoa' ? 'uoa-user' : null, sessionActive: world.session,
+      organizationPresent: world.organization !== null,
+      externalOrgId: world.organization === 'uoa' ? 'uoa-org' : null,
+      selectedTeamId: world.team ? id : null }] : []),
     user: { findUnique: () => counter.read(world.user ? { id, tokenVersion: 0,
       uoaSub: world.organization === 'uoa' ? 'uoa-user' : null } : null) },
     refreshToken: { findFirst: () => counter.read(world.session ? { id: 'session-row' } : null) },

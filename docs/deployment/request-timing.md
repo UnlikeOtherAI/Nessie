@@ -8,16 +8,17 @@ host, described at the end.
 
 ## `Server-Timing` on every API response
 
-Every response the API sends through Fastify carries four spans:
+Every response the API sends through Fastify carries five spans:
 
 ```
-Server-Timing: admission;dur=1104.2, uoa;dur=1071.9;desc="3 calls", db;dur=18.4;desc="7 queries", total;dur=1131.0
+Server-Timing: admission;dur=1104.2, uoa;dur=1071.9;desc="3 calls", uoa_wait;dur=0.0;desc="0 waits", db;dur=18.4;desc="7 queries", total;dur=1131.0
 ```
 
 | Span | What it measures |
 |------|------------------|
 | `admission` | The auth gate (`registerGlobalAuthHook`'s `preHandler`): session, voice or agent credential verification, including the UOA and database work it does. About 0 on a public route. |
 | `uoa` | Every outbound HTTP call to the UOA origin (`UOA_BASE_URL`) made while serving the request, summed, with the count in `desc`. Measured in `safeFetch`, the one egress chokepoint, to the response headers; a retried read counts each attempt. Admission's `/org/me` and `/org/assurance/validate` reads land here, as do avatar, directory and billing calls. |
+| `uoa_wait` | Time awaiting a UOA read started by another request, with the number of shared waits. This does not count another outbound call. |
 | `db` | Every Prisma operation the request ran (model calls, raw queries, operations inside a transaction), summed, with the count in `desc`. Each is wall time including any wait for a pooled connection. |
 | `total` | Fastify's `reply.elapsedTime` when the response is sent: the whole request on this replica. |
 
@@ -32,7 +33,8 @@ carry no `Server-Timing`.
 **How it is built.** `@nessie/runtime`'s `request-timing.ts` holds a
 request-scoped store in `AsyncLocalStorage`; `api/src/lib/request-timing.ts`
 roots each request in it at `onRequest`, before the rate limiter, and writes
-the header at `onSend`. `safeFetch` and the Prisma observer add to whatever
+the header at `onSend`. Admission, `/org/me` and billing-access readers also
+attribute shared waits to the joining request; cached answers add no wait. `safeFetch` and the Prisma observer add to whatever
 store is current; work outside a request — the worker, boot, sweeps — has no
 store and adds nothing. Nothing is module state, so replicas and concurrent
 requests never share a counter.

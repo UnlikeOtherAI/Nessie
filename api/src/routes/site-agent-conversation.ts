@@ -23,16 +23,22 @@ const STATUS = {
   SITE_AGENT_PAGE_CHANGED: 409, SITE_AGENT_RATE_LIMIT: 429, SITE_AGENT_MODEL_INVALID: 502,
   SITE_AGENT_ROUTE_UNSUPPORTED: 400, SITE_AGENT_ROUND_ABANDONED: 409,
 } as const
-export const sendSiteAgentFailure = (reply: FastifyReply, error: unknown) => {
-  if (error instanceof SiteAgentError) return sendApiError(reply, STATUS[error.code], error.code, error.message)
-  if (isCreditsExhaustedError(error)) return sendApiError(reply, 402, 'CREDITS_EXHAUSTED', 'The team needs credits.')
+export const siteAgentFailureOf = (error: unknown) => {
+  if (error instanceof SiteAgentError) return { status: STATUS[error.code], code: error.code, message: error.message }
+  if (isCreditsExhaustedError(error)) return { status: 402, code: 'CREDITS_EXHAUSTED', message: 'The team needs credits.' }
   if (isRequesterIdentityRefusal(error)) {
-    return sendApiError(reply, 403, 'SITE_AGENT_SCOPE_REQUIRED', 'Sign in again to verify your team access.')
+    return { status: 403, code: 'SITE_AGENT_SCOPE_REQUIRED', message: 'Sign in again to verify your team access.' }
   }
   if (error instanceof LedgerIdentityError) {
-    return sendApiError(reply, 503, 'SITE_AGENT_UNAVAILABLE', 'Team billing could not be verified. Please retry.')
+    return { status: 503, code: 'SITE_AGENT_UNAVAILABLE',
+      message: 'Team billing could not be verified. Please retry.' }
   }
-  throw error
+  return null
+}
+export const sendSiteAgentFailure = (reply: FastifyReply, error: unknown) => {
+  const failure = siteAgentFailureOf(error)
+  if (!failure) throw error
+  return sendApiError(reply, failure.status, failure.code, failure.message)
 }
 export const siteAgentServiceFor = (deps: SiteAgentRouteDeps, pilot: SiteAgentPilotConfig | null,
   authorize?: typeof authorizeUoaRequest) => ({

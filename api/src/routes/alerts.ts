@@ -1,3 +1,5 @@
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
+import { createLiveOrganizationCache, liveCacheKey } from '@nessie/runtime'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
@@ -33,11 +35,21 @@ export const registerAlertRoutes = (
   invitationDisplay = { assuranceResolver: deps.uoaAssuranceResolver, ...invitationDisplay }
   const { prisma, realtimeHub, requireActorContext, buildChannelRealtimeScopes } = deps
 
+  const billingCapabilities = createLiveOrganizationCache<
+    Awaited<ReturnType<typeof getUoaBillingOrganisationCapabilities>>>({
+    copy: structuredClone, maxEntries: 256, maxInFlight: 32, maxWeight: 256,
+    ttlMs: 30_000, weigh: () => 1,
+    overloaded: () => new UoaBillingError('UOA_BILLING_ACTION_UNAVAILABLE', 'Billing capability reads are busy.', 503),
+  })
   const currentBillingAuthority = async (actor: AuthorizedActionContext) => {
     if (!actor.actionContext.uoaIdentity) return { billingManager: false }
     try {
-      const source = await getUoaBillingOrganisationCapabilities(prisma, actor,
+      const load = () => getUoaBillingOrganisationCapabilities(prisma, actor,
         { assuranceResolver: deps.uoaAssuranceResolver })
+      const identity = actor.actionContext.uoaIdentity
+      const source = requestUoaReadOf(actor) ? await billingCapabilities.read(
+        liveCacheKey(identity.organizationId, identity, actor.tenant.teamId ?? 'organisation'),
+        identity.organizationId, load) : await load()
       return { billingManager: source.capabilities.can_manage_billing,
         ...(source.financial_scope ? { billingScopeKey: billingAttentionScopeKey(source.financial_scope) } : {}) }
     } catch (error) {

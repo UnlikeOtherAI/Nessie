@@ -210,6 +210,8 @@ test('HTTP admission denies integration failures with 503 while preserving authe
   }, secret, 60)).token
   // Read-only fake: an attempt to rotate or revoke credentials fails the test.
   const prisma = {
+    $queryRaw: async () => [{ id, tokenVersion: 0, uoaSub: identity.subject, sessionActive: true,
+      organizationPresent: true, externalOrgId: identity.organizationId, selectedTeamId: id }],
     user: { findUnique: async () => ({ id, tokenVersion: 0, uoaSub: identity.subject }) },
     organization: { findUnique: async () => ({ externalOrgId: 'org_acme' }) },
     team: { findFirst: async () => ({ id }) },
@@ -253,6 +255,8 @@ test('financial admission retains only an admitted actor team and never grants p
   }, secret, 60)).token
   let selected = true
   const prisma = {
+    $queryRaw: async () => [{ id, tokenVersion: 0, uoaSub: identity.subject, sessionActive: true,
+      organizationPresent: true, externalOrgId: identity.organizationId, selectedTeamId: selected ? id : null }],
     user: { findUnique: async () => ({ id, tokenVersion: 0, uoaSub: identity.subject }) },
     organization: { findUnique: async () => ({ externalOrgId: identity.organizationId }) },
     team: { findFirst: async () => selected ? { id, externalTeamId: identity.teamId } : null },

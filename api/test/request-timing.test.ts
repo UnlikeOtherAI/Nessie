@@ -89,12 +89,12 @@ const spans = (header: string | string[] | number | undefined): Map<string, stri
   }))
 }
 
-test('an unauthenticated route still reports all four spans, with nothing spent', async () => {
+test('an unauthenticated route still reports all five spans, with nothing spent', async () => {
   const app = await buildApp()
   const response = await app.inject({ method: 'GET', url: '/api/health' })
   const timing = spans(response.headers['server-timing'])
 
-  assert.deepEqual([...timing.keys()], ['admission', 'uoa', 'db', 'total'])
+  assert.deepEqual([...timing.keys()], ['admission', 'uoa', 'uoa_wait', 'db', 'total'])
   assert.match(timing.get('uoa') ?? '', /^dur=0\.0;desc="0 calls"$/)
   assert.match(timing.get('db') ?? '', /^dur=0\.0;desc="0 queries"$/)
   assert.equal(response.headers['timing-allow-origin'], undefined)
@@ -136,4 +136,16 @@ test('Timing-Allow-Origin is granted only to an origin CORS trusts', async () =>
   assert.equal(await allowedFor('https://evil.example'), undefined)
   assert.equal(await allowedFor(), undefined)
   await app.close()
+})
+
+
+test('explicit admission returns its result and records timing on success and failure', async () => {
+  const { createRequestTiming, runWithRequestTiming } = await import('@nessie/runtime')
+  const { timeAdmission } = await import('../src/lib/request-timing.js')
+  const timing = createRequestTiming({ uoaOrigin: null, route: '/api/shell/boot', method: 'GET' })
+  const result = { admitted: true }
+  assert.equal(await runWithRequestTiming(timing, () => timeAdmission(async () => result)), result)
+  const failure = new Error('Fixture admission failure')
+  await assert.rejects(runWithRequestTiming(timing, () => timeAdmission(async () => { throw failure })), failure)
+  assert.equal(timing.admission.count, 2)
 })

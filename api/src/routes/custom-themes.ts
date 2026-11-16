@@ -1,3 +1,6 @@
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { UoaOrgMeRequestScope } from '@nessie/runtime'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import AdmZip from 'adm-zip'
@@ -16,28 +19,12 @@ const defaults = z.object({ scope, value: ThemeChoiceSchema.nullable() }).strict
 const deletion = z.object({ scope, id: z.string().uuid() }).strict()
 
 export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps) => {
-  const failure = (reply: Parameters<RouteDeps['requireActorContext']>[1], error: unknown) => {
-    if (error instanceof ThemeArchiveError || error instanceof ThemeCatalogError) {
-      sendApiError(reply, error instanceof ThemeCatalogError ? error.status : 400, 'INVALID_THEME', error.message)
-      return reply
-    }
-    if (error instanceof UoaRosterUnavailableError) {
-      sendApiError(reply, 503, 'THEME_ACCESS_UNAVAILABLE', 'Could not verify theme permissions. Try again.')
-      return reply
-    }
-    if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterRejectedError) {
-      sendApiError(reply, 403, 'THEME_ACCESS_DENIED', 'Theme access was refused.'); return reply
-    }
-    throw error
-  }
   app.get('/api/themes', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     try {
-      const access = await themePermissions(deps, actor)
-      return createApiResponse(ThemeSettingsSchema.parse(await readThemeSettings(deps.prisma,
-        actor.tenant.organizationId, access.teamId, access)))
-    } catch (error) { return failure(reply, error) }
+      return createApiResponse(await readCurrentThemes(deps, { actor }))
+    } catch (error) { return sendThemeFailure(reply, error) }
   })
   app.get('/api/themes/example', async (request, reply) => {
     if (!deps.requireActorContext(request, reply)) return reply
@@ -54,7 +41,7 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
       const access = await themePermissions(deps, actor)
       if (!access.canManageTeam && !access.canManageOrganization) throw new ThemeCatalogError(403, 'Theme administrator access is required.')
       return createApiResponse(readThemeArchive(Buffer.from(body.archive, 'base64')))
-    } catch (error) { return failure(reply, error) }
+    } catch (error) { return sendThemeFailure(reply, error) }
   })
   app.post('/api/themes', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -68,7 +55,7 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
         ...body, kind: 'upload', ...readThemeArchive(Buffer.from(body.archive, 'base64')),
       })
       return createApiResponse({ ok: true })
-    } catch (error) { return failure(reply, error) }
+    } catch (error) { return sendThemeFailure(reply, error) }
   })
   app.put('/api/themes/default', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -80,7 +67,7 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
       if (!(body.scope === 'team' ? access.canManageTeam : access.canManageOrganization)) throw new ThemeCatalogError(403, 'Theme administrator access is required.')
       await mutateThemes(deps.prisma, actor, access.teamId, { ...body, kind: 'default' })
       return createApiResponse({ ok: true })
-    } catch (error) { return failure(reply, error) }
+    } catch (error) { return sendThemeFailure(reply, error) }
   })
   app.delete('/api/themes/:id', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -94,6 +81,37 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
       if (!(body.scope === 'team' ? access.canManageTeam : access.canManageOrganization)) throw new ThemeCatalogError(403, 'Theme administrator access is required.')
       await mutateThemes(deps.prisma, actor, access.teamId, { ...body, kind: 'delete' })
       return createApiResponse({ ok: true })
-    } catch (error) { return failure(reply, error) }
+    } catch (error) { return sendThemeFailure(reply, error) }
   })
+}
+
+export const readCurrentThemes = async (deps: RouteDeps,
+  input: { actor: AuthorizedActionContext; uoaReadScope?: UoaOrgMeRequestScope },
+) => {
+  const access = await themePermissions(deps, input.actor,
+    { uoaReadScope: input.uoaReadScope ?? requestUoaReadOf(input.actor) })
+  return ThemeSettingsSchema.parse(await readThemeSettings(deps.prisma,
+    input.actor.tenant.organizationId, access.teamId, access))
+}
+
+export const themeFailureOf = (error: unknown) => {
+  if (error instanceof ThemeArchiveError || error instanceof ThemeCatalogError) {
+    return { status: error instanceof ThemeCatalogError ? error.status : 400,
+      code: 'INVALID_THEME', message: error.message }
+  }
+  if (error instanceof UoaRosterUnavailableError) {
+    return { status: 503, code: 'THEME_ACCESS_UNAVAILABLE',
+      message: 'Could not verify theme permissions. Try again.' }
+  }
+  if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterRejectedError) {
+    return { status: 403, code: 'THEME_ACCESS_DENIED', message: 'Theme access was refused.' }
+  }
+  return null
+}
+
+export const sendThemeFailure = (reply: Parameters<RouteDeps['requireActorContext']>[1], error: unknown) => {
+  const failure = themeFailureOf(error)
+  if (!failure) throw error
+  sendApiError(reply, failure.status, failure.code, failure.message)
+  return reply
 }

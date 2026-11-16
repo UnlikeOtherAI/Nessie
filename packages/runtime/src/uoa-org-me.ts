@@ -3,17 +3,19 @@ import {
   type UoaDelegatedIdentitySettings,
   type UoaSubjectAssertionIdentity,
 } from './uoa-delegated-identity.js'
+import { timeSharedUoaRead } from './request-timing.js'
 import { requestUoaOrganization, type UoaOrgRequestDeps } from './uoa-org-request.js'
 
 type InFlightReads = Map<string, Promise<unknown>>
 
 declare const requestScopeBrand: unique symbol
-/** Opaque, explicitly retired scope for the reads of one admitted HTTP request. */
+/** Opaque scope for an admission answer or the reads of one admitted HTTP request. */
 export type UoaOrgMeRequestScope = { readonly [requestScopeBrand]: true }
 type ScopedRead = {
   key: string
   transport: Omit<UoaOrgRequestDeps, 'subjectAssertion'>
   read: Promise<unknown>
+  deadline?: number
 }
 const requestReads = new WeakMap<UoaOrgMeRequestScope, { value?: ScopedRead }>()
 
@@ -29,6 +31,23 @@ export const retireUoaOrgMeRequestScope = (scope: UoaOrgMeRequestScope): void =>
 }
 
 export class UoaOrgMeRequestScopeError extends Error {}
+
+/** Only admission may transfer its own answer, after checking the same original scope and custody. */
+export const shareUoaOrgMeRequestScope = (
+  source: UoaOrgMeRequestScope, target?: UoaOrgMeRequestScope, deadline?: number,
+): void => {
+  if (!target) return
+  const from = requestReads.get(source)
+  const to = requestReads.get(target)
+  if (!from || !to) throw new UoaOrgMeRequestScopeError('UOA_REQUEST_SCOPE_RETIRED')
+  if (to.value && to.value.key !== from.value?.key) {
+    throw new UoaOrgMeRequestScopeError('UOA_REQUEST_SCOPE_IDENTITY_MISMATCH')
+  }
+  const originalDeadline = from.value?.deadline
+  const boundedDeadline = originalDeadline === undefined ? deadline
+    : deadline === undefined ? originalDeadline : Math.min(originalDeadline, deadline)
+  to.value = from.value ? { ...from.value, deadline: boundedDeadline } : undefined
+}
 
 type ReadTables = { production: InFlightReads; injected: WeakMap<object, InFlightReads> }
 const legacyReads: ReadTables = { production: new Map(), injected: new WeakMap() }
@@ -58,10 +77,11 @@ const readsFor = (deps: Omit<UoaOrgRequestDeps, 'subjectAssertion'>): InFlightRe
  * times in the same instant. Reads for the same subject, organisation, team and
  * credential epoch that start while one is already in flight share that read:
  * its answer (or refusal, or outage) is what each of them would have received.
- * Without an explicit request scope nothing outlives the read. An authenticated
- * GET may retain that exact answer until its HTTP response ends; a later read
- * asks UOA again. (Whether a GET is admitted at all may rest on a decision held
- * until UOA's `recheck_by` — `uoa-human-admission.ts` — not on this answer.)
+ * Without an explicit scope nothing outlives the read. HTTP admission may carry
+ * its exact answer into a GET/HEAD scope inside the decision's existing deadline.
+ * The transferred answer carries that absolute deadline: a delayed handler asks
+ * again once it expires. A request's own fresh answer lasts until its response
+ * ends. Writes and upgrades receive no reusable HTTP read scope.
  * A caller that joins a read
  * already in flight receives the answer UOA gave when that read began, which
  * can be up to one UOA round trip older than its own arrival (bounded by the
@@ -95,12 +115,16 @@ export const readUoaOrgMe = (
       || previous.transport.assuranceResolver !== deps.assuranceResolver) {
       throw new UoaOrgMeRequestScopeError('UOA_REQUEST_SCOPE_IDENTITY_MISMATCH')
     }
-    return previous.read
+    if (previous.deadline === undefined || previous.deadline > Date.now()) {
+      return previous.read.then(structuredClone)
+    }
+    // A slow handler cannot carry a held admission answer beyond its absolute deadline.
+    scoped.value = undefined
   }
   const inFlight = reads.get(key)
   if (inFlight) {
     if (scoped) scoped.value = { key, transport: deps, read: inFlight }
-    return inFlight
+    return timeSharedUoaRead(inFlight).then(structuredClone)
   }
 
   const read = createUoaSubjectAssertion({ ...settings,
@@ -112,5 +136,5 @@ export const readUoaOrgMe = (
   })
   reads.set(key, read)
   if (scoped) scoped.value = { key, transport: deps, read }
-  return read
+  return read.then(structuredClone)
 }
