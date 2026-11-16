@@ -30,9 +30,15 @@ Every run started a new agent with no memory. Whatever it knew came from the
 Sales folder an earlier run had written, as in the product. The evaluator
 played each business owner and wrote their replies between runs.
 
+The evaluator also wrote every file a business was "given": the enquiry
+export, the bid log, the contact list. Those files and the owners' replies
+are invented. Only what the agents read from public websites, registers and
+tender notices is real, so no figure from a given file says anything about
+the real company.
+
 ## What was run
 
-Eight businesses, 26 runs in four rounds. After each round the pages were
+Nine businesses, 31 runs in five rounds. After each round the pages were
 revised from what the agents did and from their own notes on what was unclear.
 
 | Business | Given | Stages run |
@@ -45,6 +51,10 @@ revised from what the agents did and from their own notes on what was unclear.
 | Engineering company owned by its main customer | Nothing | First day and strategy |
 | New drinks producer with an unfinished website | Nothing | First day and strategy |
 | Law firm, a trade with no page | Nothing | First day and strategy |
+| Drone survey company, a regulated trade with no page | Nothing | First day |
+
+The fifth round re-ran the brewery and the drinks producer, first day and
+strategy, after the change described last under "What the rounds changed".
 
 ## What was checked
 
@@ -75,6 +85,13 @@ revised from what the agents did and from their own notes on what was unclear.
 - Two notes about a public register overstated what it returns. They were
   corrected from the agents' own tests.
 - A page for work won by referral was added after the law-firm run.
+- An agent asked a drinks producer whether it held the licences to sell to
+  trade, held work back until it answered, and remarked on a late company
+  filing. A trade page had told it to confirm licences first. The pages now
+  say the business is taken to be entitled to trade, and that the agent
+  reads the register to understand the business, not to audit it. In the
+  five runs that followed, across three regulated businesses, no agent asked
+  about a licence or commented on paperwork.
 
 ## Not verified
 

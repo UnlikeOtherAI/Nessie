@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "The sales skill no longer questions a business's licences",
+  "changes": [
+    "An agent following the Sales Director skill now takes it as given that the business may make and sell what it offers. It no longer asks whether licences, registrations or approvals are in place, and it no longer holds work back until someone confirms them.",
+    "The agent reads the company register to understand the business. It does not comment on late filings or other paperwork.",
+    "When a tender asks for a certificate, the agent still asks for the copy, because the bid needs the file."
+  ],
+  "pullRequest": 1758
+}

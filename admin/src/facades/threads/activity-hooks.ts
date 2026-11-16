@@ -1,5 +1,7 @@
 import { invalidateThreadReadProjections } from './read-invalidation'
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useMemo } from 'react'
+import { createCoalescedRefresh } from '../realtime/coalesced-refresh'
 import { threadKeys } from './keys'
 import { useEventStream } from '../realtime/event-stream'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -151,6 +153,11 @@ const UNREAD_DIRECT_MESSAGE_EVENTS = new Set([
 export const useThreadActivityEvents = (): void => {
   const queryClient = useQueryClient()
   const { token } = useAuthSession()
+  // One shell-wide unread list and one activity list: a burst of frames refreshes each at most twice.
+  const refresh = useMemo(() => ({
+    unread: createCoalescedRefresh(() => queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })),
+    activity: createCoalescedRefresh(() => queryClient.resetQueries({ queryKey: threadKeys.activityRoot })),
+  }), [queryClient])
 
   useEventStream({
     enabled: Boolean(token),
@@ -159,7 +166,7 @@ export const useThreadActivityEvents = (): void => {
       if (frame.event === 'thread.read') {
         const read = parseThreadReadEvent(frame.data)
         if (!read) return
-        invalidateThreadReadProjections(queryClient, read.threadId, read.rootMessageId)
+        invalidateThreadReadProjections(queryClient, read.threadId, read.rootMessageId, refresh.unread)
         void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot,
           predicate: (query) => query.queryKey.length > 3 })
         let needsRefresh = false
@@ -182,11 +189,9 @@ export const useThreadActivityEvents = (): void => {
         // Pages are keyset slices. An activity change can move an item across a
         // saved boundary, so retain only page one before refetching rather than
         // flattening stale pages into duplicates.
-        void queryClient.resetQueries({ queryKey: threadKeys.activityRoot })
+        refresh.activity()
       }
-      if (UNREAD_DIRECT_MESSAGE_EVENTS.has(frame.event)) {
-        void queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })
-      }
+      if (UNREAD_DIRECT_MESSAGE_EVENTS.has(frame.event)) refresh.unread()
     },
   })
 }
