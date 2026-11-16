@@ -36,6 +36,11 @@ export const AppSecretDialog = ({ appSlug, canShare, connectionId, onClose, onSa
   const [credentialScope, setCredentialScope] = useState<'personal' | 'shared'>('personal')
   const [errors, setErrors] = useState<FormErrors>(EMPTY_ERRORS)
 
+  const clearFieldError = (field: string) => setErrors((current) => ({
+    ...current,
+    fieldErrors: Object.fromEntries(Object.entries(current.fieldErrors).filter(([name]) => name !== field)),
+  }))
+
   const close = () => {
     if (setSecret.isPending) return
     setErrors(EMPTY_ERRORS)
@@ -109,11 +114,14 @@ export const AppSecretDialog = ({ appSlug, canShare, connectionId, onClose, onSa
           <>
             <AppConnectionGuide appSlug={appSlug} />
             <FormField error={errors.fieldErrors.baseUrl} label={appText('odoo.urlLabel')}>
-              <Input autoComplete="url" onChange={(event) => setBaseUrl(event.target.value)}
+              <Input autoComplete="url"
+                onChange={(event) => { setBaseUrl(event.target.value); clearFieldError('baseUrl') }}
                 placeholder="https://example.odoo.com" required type="url" value={baseUrl} ref={initialFieldRef} />
             </FormField>
             <FormField error={errors.fieldErrors.database} label={appText('odoo.databaseLabel')}>
-              <Input autoComplete="off" maxLength={200} onChange={(event) => setDatabase(event.target.value)} value={database} />
+              <Input autoComplete="off" maxLength={200}
+                onChange={(event) => { setDatabase(event.target.value); clearFieldError('database') }}
+                value={database} />
             </FormField>
           </>
         ) : null}
