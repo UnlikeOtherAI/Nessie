@@ -21,11 +21,11 @@ Chapter of [the disclosure-boundaries standard](../disclosure-boundaries.md).
   memory and conversation-search reads carry known lineage forward and mark an
   older/agent-derived source with no durable author as unknown; a known turn in
   the same channel cannot re-attribute it. An unknown private author does not
-  revoke an entitled reader's access to conversation history, and it does not
-  keep a person's own one-person conversation from the model on their own
-  computer ([local models](../local-ollama-agents.md#execution-and-storage) →
-  "What a computer may be sent"); that is the only place an unknown author is
-  accepted, and it re-attributes nothing. Context receipts
+  revoke an entitled reader's access to conversation history. Nor do authors
+  decide what a computer running a local model is sent: it shows the prompt to
+  nobody, so the one rule there is that the person asking can read every source
+  ([local models](../local-ollama-agents.md#execution-and-storage) → "What a
+  computer may be sent"). Lineage is recorded the same either way. Context receipts
   retain that marker and require its channel in the currently readable basis;
   sharing and external writes still require the original author's consent.
   The source sink snapshots only channel and author, so database join fields
