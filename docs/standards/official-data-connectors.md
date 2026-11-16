@@ -74,6 +74,10 @@ rechecks live authority and the common effective tool policy before resuming
 the run, including a final locked readiness read. Odoo and Analytics setup
 preserves any explicit tool denials made while the connection was pending;
 personal setup does not create or replace grants.
+The handoff recognizes the catalogue's server-authored `first_party` provider
+and keeps the exact catalogue ID in its request binding. The route regression
+uses its own organisation, random catalogue ID and unique slug; it never
+creates, changes or deletes the shared seeded Odoo entry.
 
 ## Google Analytics connection and calls
 
