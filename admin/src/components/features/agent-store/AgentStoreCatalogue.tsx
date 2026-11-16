@@ -11,6 +11,7 @@ import { EmptyState } from '../../shared/EmptyState'
 import { PageArrival } from '../../shared/PageArrival'
 import { AgentListingCard } from './AgentListingCard'
 import { AgentStoreBuiltIn } from './AgentStoreBuiltIn'
+import { AgentStoreProvided } from './AgentStoreProvided'
 import { AgentStoreShelf } from './AgentStoreShelf'
 import { AgentStoreToolbar } from './AgentStoreToolbar'
 import {
@@ -170,8 +171,10 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
               />
             ))
           )}
-          {/* What already comes with Nessie, under what people published. A
-              search is for a published listing, so it does not show here. */}
+          {/* What Nessie provides to hire, then what already comes with it,
+              under what people published. A search is for a published
+              listing, so neither shows there. */}
+          {searching || isPending ? null : <AgentStoreProvided />}
           {searching || isPending ? null : <AgentStoreBuiltIn />}
         </div>
       </PageArrival>

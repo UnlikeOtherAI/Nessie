@@ -1,0 +1,45 @@
+{
+  "shelf": {
+    "title": "Od Nessie",
+    "description": "Agenti, které Nessie připravila pro jednu práci. Když jednoho najmete, přibude do tohoto týmu jako váš agent a můžete ho měnit jako kteréhokoli jiného.",
+    "hire": "Najmout",
+    "hiring": "Najímám…",
+    "inTeam": "V tomto týmu",
+    "hired": "Přidal se k týmu. Na jeho stránce je, co ještě potřebuje.",
+    "hireError": "Agenta se nepodařilo najmout. Zkuste to znovu.",
+    "nameTaken": "Tento tým už má agenta jménem {{name}}. Přejmenujte ho a pak najímejte znovu."
+  },
+  "recruit": {
+    "salesDirector": {
+      "name": "Obchodní ředitel",
+      "summary": "Hledá pro firmu práci a pomáhá ji získat. Pracuje z konverzace projektu a z vašich kanálů v Klientech."
+    }
+  },
+  "setup": {
+    "title": "Začínáme",
+    "description": "Co tento agent ještě potřebuje ke své práci. Každý krok otevře místo, kde se nastavuje.",
+    "projectChannel": {
+      "todo": "Přidejte ho do konverzace projektu, aby mu tým mohl zadávat práci",
+      "done": "Pracuje v konverzaci projektu"
+    },
+    "clientsRole": {
+      "todo": "Dejte mu roli v kanálu Klientů",
+      "done": "Má roli v kanálu Klientů"
+    },
+    "research": {
+      "todo": "Povolte mu průzkum",
+      "done": "Může dělat průzkum",
+      "unavailable": "Zapněte průzkum pro tento tým a pak ho agentovi povolte"
+    },
+    "clientRecords": {
+      "todo": "Povolte mu číst záznamy klientů",
+      "done": "Může číst záznamy klientů"
+    },
+    "skillPublished": {
+      "todo": "Zveřejněte dovednost sales-director. Do té doby agent pracuje bez své metody."
+    }
+  },
+  "doorway": {
+    "hireSalesDirector": "Nebo najměte obchodního ředitele od Nessie"
+  }
+}
