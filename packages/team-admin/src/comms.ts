@@ -43,6 +43,7 @@ export * from './comms-meta-seen.js'
 export * from './comms-delivery-receipts.js'
 export * from './comms-meta-reply.js'
 export * from './comms-channel-responder.js'
+export * from './comms-conversation-query.js'
 export * from './comms-endpoint-agents.js'
 export * from './comms-endpoint-services.js'
 export * from './comms-endpoint-service-records.js'
@@ -62,7 +63,8 @@ export * from './website-chat-host.js'
 export * from './comms-sms-start.js'
 export { authorizeCommsMailboxAgent, commsMailboxAgentAuthority,
   prepareCommsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
-export { prepareCommsAgentEndpointAuthority,
+export { prepareCommsAgentEndpointAuthority, commsAgentRoleAllows, agentHoldsCommsChannelAccess,
+  type CommsAgentChannelAccess,
   type CommsAgentEndpointAuthorityInput } from './comms-agent-endpoint-authority.js'
 export { sendCommsMailboxReply, CommsMailboxReplyError, type CommsMailboxReplyInput } from './comms-mailbox-reply.js'
 export { encodeClientsReplyToken, decodeClientsReplyToken, clientsReplySendKey } from './comms-agent-reply-token.js'

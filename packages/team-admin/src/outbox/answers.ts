@@ -4,7 +4,7 @@ import type { OutboxItemSendBack, OutboxMessage } from '@nessie/schemas'
 import type { OutboxScope } from './errors.js'
 import { outboxMessageFor } from './message.js'
 import {
-  lockOutboxItem, outboxReadableWhere, requireOutboxRevision, requireOutboxStatus, type OutboxItemRow,
+  lockOutboxItem, outboxAnswerableWhere, requireOutboxRevision, requireOutboxStatus, type OutboxItemRow,
 } from './rows.js'
 
 /**
@@ -74,7 +74,7 @@ export const sendBackOutboxItems = async (
   requireStatus(row, ['to_review'])
   requireOutboxRevision(row, input.expectedRevision)
   const others = input.everyWaiting ? await tx.outboxItem.findMany({
-    where: { AND: [outboxReadableWhere(scope), { requestId: row.requestId, status: 'to_review', id: { not: id } }] },
+    where: { AND: [outboxAnswerableWhere(scope), { requestId: row.requestId, status: 'to_review', id: { not: id } }] },
     select: { id: true },
   }) : []
   const itemIds = [id, ...others.map((other) => other.id)]

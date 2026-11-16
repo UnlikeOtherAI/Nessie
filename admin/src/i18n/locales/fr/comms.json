@@ -614,11 +614,13 @@
     "error": "Impossible de charger les agents.",
     "empty": "Aucun agent ne répond encore sur ce canal.",
     "modes": {
+      "read": "Lecture seule",
       "on_request": "Aide sur demande",
       "draft": "Brouillons à valider",
       "auto": "Répond automatiquement"
     },
     "modeHelp": {
+      "read": "Lit les conversations, la boîte d'envoi et l'outreach de ce canal. Ne répond jamais, ne rédige rien et ne prépare aucun message.",
       "on_request": "Lit et rédige quand on le lui demande. Une personne valide tout ce qu’il envoie.",
       "draft": "Rédige une réponse à chaque nouveau message. Une personne valide chacune.",
       "auto": "Répond seul aux nouveaux messages."
@@ -648,10 +650,12 @@
     "questionTools": "Outils de l’agent",
     "emailIntro": "Les agents préparent des réponses pour {{label}}. Vérifiez les e-mails proposés et envoyez-les vous-même.",
     "emailModes": {
+      "read": "Lecture seule",
       "on_request": "Sur demande",
       "draft": "Brouillon"
     },
     "emailModeHelp": {
+      "read": "Lit les e-mails de ce compte et ce qui en est préparé. Ne répond jamais et ne rédige rien.",
       "on_request": "Lit et prépare des brouillons sur demande. Vérifiez l’e-mail et appuyez vous-même sur Envoyer.",
       "draft": "Prépare des réponses aux nouveaux messages. Vérifiez chaque e-mail et appuyez vous-même sur Envoyer."
     },

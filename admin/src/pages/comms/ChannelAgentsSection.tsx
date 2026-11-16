@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import type { CommsAgentMode, CommsEndpoint, CommsEndpointAgent } from '@nessie/schemas'
-import { commsAgentModeOptions, presentedCommsAgentMode } from '../../components/features/comms/agent-mode-policy'
+import {
+  commsAgentModeKeys, commsAgentModeOptions, isCommsAgentResponder, presentedCommsAgentMode,
+} from '../../components/features/comms/agent-mode-policy'
 import { AgentVisibilityPill, agentSelectionLabel } from '../../components/shared/AgentVisibilityPill'
 import { QueryState } from '../../components/shared/QueryState'
 import {
@@ -49,9 +51,7 @@ const RoleSelect = ({ disabled, label, onChange, provider, value }: {
       value={presentedCommsAgentMode(provider, value)}
     >
       {commsAgentModeOptions(provider).map((mode) => <option key={mode} value={mode}>
-        {provider === 'email'
-          ? mode === 'on_request' ? t('agents.emailModes.on_request') : t('agents.emailModes.draft')
-          : t(`agents.modes.${mode}`)}
+        {t(commsAgentModeKeys(provider, mode).label)}
       </option>)}
     </select>
   )
@@ -108,12 +108,10 @@ const AgentRow = ({ agent, endpointId, provider }: {
         </div>
       </div>
       <p className="text-xs text-[color:var(--tx3)]">
-        {provider === 'email'
-          ? mode === 'on_request' ? t('agents.emailModeHelp.on_request') : t('agents.emailModeHelp.draft')
-          : t(`agents.modeHelp.${mode}`)}
+        {t(commsAgentModeKeys(provider, mode).help)}
       </p>
       {/* Only an agent a customer's message wakes reads the channel's instructions. */}
-      {mode !== 'on_request' ? (
+      {isCommsAgentResponder(mode) ? (
         <ChannelAgentInstructions
           agentName={agent.name}
           initial={agent.instructions}
@@ -122,7 +120,7 @@ const AgentRow = ({ agent, endpointId, provider }: {
           })}
         />
       ) : null}
-      {provider === 'email' && mode !== 'on_request' ? (
+      {provider === 'email' && isCommsAgentResponder(mode) ? (
         <div className="space-y-1 pt-2">
           <label className="block text-xs text-[color:var(--tx3)]">
             {t('agents.questionChannelFor', { agent: agent.name })}
@@ -233,9 +231,7 @@ const AddAgent = ({ endpointId, provider }: { endpointId: string; provider: Comm
         </button>
       </div>
       <p className="text-xs text-[color:var(--tx3)]">
-        {provider === 'email'
-          ? mode === 'on_request' ? t('agents.emailModeHelp.on_request') : t('agents.emailModeHelp.draft')
-          : t(`agents.modeHelp.${mode}`)}
+        {t(commsAgentModeKeys(provider, mode).help)}
       </p>
       {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
     </div>

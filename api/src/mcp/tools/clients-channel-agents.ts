@@ -48,7 +48,7 @@ export const clientsChannelAgentTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_channel_agent_set', title: 'Set a channel\'s agent', effect: 'write',
     description: 'Add an agent to a Clients channel you manage, or change its role or its instructions there. '
-      + 'Roles: on_request helps when asked, draft drafts each reply for a person to approve, auto replies on '
+      + 'Roles: read reads the channel and never answers, on_request helps when asked, draft drafts each reply for a person to approve, auto replies on '
       + 'its own; one agent per channel may draft or reply. Omit instructions to keep them; an empty string '
       + 'removes them.',
     inputSchema: {

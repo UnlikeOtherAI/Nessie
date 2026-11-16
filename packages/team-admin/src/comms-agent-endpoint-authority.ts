@@ -5,14 +5,28 @@ import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { prepareCommsSourceAuthority, CommsSourceAuthorityError,
     type CommsSourceAuthorityDeps } from './comms-source-authority.js'
 
-import { findAgentChannelRole, commsAgentRoleAuthorized } from './comms-channel-responder.js'
+import { findAgentChannelRole, commsAgentRoleAuthorized, listAgentClientChannels } from './comms-channel-responder.js'
 import { prepareCommsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
 import { smsAgentGrantAuthorized } from './sms-agent-authority.js'
+
+/**
+ * What the caller is about to do on the channel. Every write — reply, draft,
+ * prepare, revise, batch propose, first text, handover, service request, a
+ * colleague question — is `write`, the default, and refuses a `read` role; a
+ * read (`clients_list`, `clients_read`, the Outbox and Outreach reads) asks
+ * for `read`, which every role satisfies.
+ */
+export type CommsAgentChannelAccess = 'read' | 'write'
 
 export type CommsAgentEndpointAuthorityInput = {
   endpointId: string; organizationId: string; teamId: string; agentId: string; sending?: boolean;
   expectedBinding?: CommsEndpointAuthorityBinding | null
+  access?: CommsAgentChannelAccess
 }
+
+/** Whether a role on a channel allows this access: a `read` role allows reading only. */
+export const commsAgentRoleAllows = (mode: string, access: CommsAgentChannelAccess = 'write'): boolean =>
+  access === 'read' || mode !== 'read'
 
 const deny = async (_tx: Prisma.TransactionClient): Promise<boolean> => false
 
@@ -28,7 +42,8 @@ export const prepareCommsAgentEndpointAuthority = async (
     } }),
     findAgentChannelRole(prisma, input),
   ])
-  if (!endpoint || !role || endpoint.organizationId !== input.organizationId || endpoint.teamId !== input.teamId
+  if (!endpoint || !role || !commsAgentRoleAllows(role.mode, input.access)
+    || endpoint.organizationId !== input.organizationId || endpoint.teamId !== input.teamId
     || endpoint.status === 'disconnected' || !await commsEndpointAuthorityBindingAllowed(prisma, input)) return deny
 
   const grantorUserId = role.grantorUserId
@@ -52,6 +67,7 @@ export const prepareCommsAgentEndpointAuthority = async (
     if (!currentEndpoint || currentEndpoint.organizationId !== input.organizationId
       || currentEndpoint.teamId !== input.teamId || currentEndpoint.provider !== endpoint.provider
       || currentEndpoint.status === 'disconnected' || !currentRole
+      || !commsAgentRoleAllows(currentRole.mode, input.access)
       || currentRole.grantorUserId !== grantorUserId || currentRole.mode !== role.mode
       || currentRole.questionRevision !== role.questionRevision || currentRole.accessId !== role.accessId || !agent
       || agent.organizationId !== input.organizationId || agent.teamId !== input.teamId
@@ -82,4 +98,28 @@ export const prepareCommsAgentEndpointAuthority = async (
       grantedByUserId: grantorUserId,
     })
   }
+}
+
+/**
+ * Whether the agent holds a row on a connected Clients channel in the team
+ * that still stands for this access — its grantor still manages the channel.
+ * The predicate behind an agent's Clients reads where only the API can check
+ * it (`resolveAgentClientsAccess` in the worker asks the same of the rows).
+ */
+export const agentHoldsCommsChannelAccess = async (
+  prisma: PrismaClient,
+  input: { organizationId: string; teamId: string; agentId: string; access: CommsAgentChannelAccess },
+  deps: CommsSourceAuthorityDeps = {},
+): Promise<boolean> => {
+  for (const channel of await listAgentClientChannels(prisma, input)) {
+    try {
+      const authority = await prepareCommsAgentEndpointAuthority(prisma, { endpointId: channel.endpointId,
+        organizationId: input.organizationId, teamId: input.teamId, agentId: input.agentId, access: input.access },
+      deps)
+      if (await authority(prisma)) return true
+    } catch (error) {
+      if (!(error instanceof CommsSourceAuthorityError && error.status === 'denied')) throw error
+    }
+  }
+  return false
 }

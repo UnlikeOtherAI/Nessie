@@ -17,7 +17,31 @@ export const CLIENTS_CRM_WATCH_TOOL_ID = 'clients_crm_watch'
 export const CLIENTS_TEMPLATE_MANAGE_TOOL_ID = 'clients_template_manage'
 export const CLIENTS_CRM_PROFILE_READ_TOOL_ID = 'clients_crm_profile_read'
 export const CLIENTS_CRM_PROFILE_WRITE_TOOL_ID = 'clients_crm_profile_write'
+export const CLIENTS_OUTREACH_READ_TOOL_ID = 'clients_outreach_read'
 const Id = z.string().uuid()
+
+/**
+ * The API's refusal of a person a scheduled run carries for a Clients read:
+ * their sign-in no longer authorizes it, so only they can fix it. The worker
+ * fails the run once on it and moves the run's trigger to
+ * `needs_reauthorization`.
+ */
+export const CLIENTS_CARRIED_PERSON_REFUSED = 'CLIENTS_CARRIED_PERSON_REFUSED'
+
+/**
+ * What an agent reads of Clients › Outreach on the channels it was added to:
+ * the batches, one batch, who it went to, and the team's sending settings.
+ * Reads only; preparing and sending stay with `clients_outreach_manage` and
+ * `clients_batch_propose`.
+ */
+export const ClientsOutreachReadInputSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('batch_list'), query: OutreachBatchListQuerySchema.optional() }).strict(),
+  z.object({ action: z.literal('batch_get'), batchId: Id }).strict(),
+  z.object({ action: z.literal('recipients_list'), batchId: Id,
+    query: OutreachRecipientQuerySchema.optional() }).strict(),
+  z.object({ action: z.literal('settings_get') }).strict(),
+])
+export type ClientsOutreachReadInput = z.infer<typeof ClientsOutreachReadInputSchema>
 
 /** Preparation and reporting only. Sending keeps its existing person-approved pathway. */
 export const ClientsOutreachManageInputSchema = z.discriminatedUnion('action', [

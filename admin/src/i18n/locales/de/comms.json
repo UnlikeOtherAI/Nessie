@@ -614,11 +614,13 @@
     "error": "Agenten konnten nicht geladen werden.",
     "empty": "Auf diesem Kanal antwortet noch kein Agent.",
     "modes": {
+      "read": "Nur lesen",
       "on_request": "Hilft auf Anfrage",
       "draft": "Entwürfe zur Freigabe",
       "auto": "Antwortet automatisch"
     },
     "modeHelp": {
+      "read": "Liest die Unterhaltungen, den Postausgang und das Outreach dieses Kanals. Antwortet nie, entwirft nichts und bereitet keine Nachrichten vor.",
       "on_request": "Liest mit und entwirft, wenn jemand darum bittet. Alles, was er sendet, gibt eine Person frei.",
       "draft": "Entwirft eine Antwort auf jede neue Nachricht. Jede gibt eine Person frei.",
       "auto": "Beantwortet neue Nachrichten selbstständig."
@@ -648,10 +650,12 @@
     "questionTools": "Agentenwerkzeuge",
     "emailIntro": "Agenten bereiten Antworten für {{label}} vor. Prüfen und senden Sie die vorgeschlagenen E-Mails selbst.",
     "emailModes": {
+      "read": "Nur lesen",
       "on_request": "Auf Anfrage",
       "draft": "Entwurf"
     },
     "emailModeHelp": {
+      "read": "Liest die E-Mails dieses Kontos und was daraus vorbereitet wird. Antwortet nie und entwirft nichts.",
       "on_request": "Liest und erstellt Entwürfe auf Anfrage. Prüfen Sie die E-Mail und klicken Sie selbst auf Senden.",
       "draft": "Bereitet Antworten auf neue Nachrichten vor. Prüfen Sie jede E-Mail und klicken Sie selbst auf Senden."
     },

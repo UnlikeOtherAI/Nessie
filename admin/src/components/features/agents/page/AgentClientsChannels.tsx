@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { AgentClientsChannel } from '@nessie/schemas'
 
 import { useAgentClientsChannels } from '../../../../facades/comms/agents'
+import { commsAgentModeKeys, isCommsAgentResponder } from '../../comms/agent-mode-policy'
 import { Pill } from '../../../primitives/Pill'
 import { QueryState } from '../../../shared/QueryState'
 
@@ -11,9 +12,7 @@ const linkClass = 'text-[color:var(--lnk)] hover:underline'
 /** The role in the words the channel's own Agents section uses for it. */
 const useRoleLabel = () => {
   const { t } = useTranslation('comms')
-  return (channel: AgentClientsChannel) => channel.provider === 'email'
-    ? t(channel.mode === 'on_request' ? 'agents.emailModes.on_request' : 'agents.emailModes.draft')
-    : t(`agents.modes.${channel.mode}`)
+  return (channel: AgentClientsChannel) => t(commsAgentModeKeys(channel.provider, channel.mode).label)
 }
 
 const ChannelRow = ({ channel }: { channel: AgentClientsChannel }) => {
@@ -30,7 +29,7 @@ const ChannelRow = ({ channel }: { channel: AgentClientsChannel }) => {
         </Link>
         <Pill size="sm" tone="muted" uppercase={false}>{tc(`providers.${channel.provider}`)}</Pill>
         <Pill size="sm" tone="outline" uppercase={false}>{role(channel)}</Pill>
-        {channel.mode === 'on_request' ? null : (
+        {!isCommsAgentResponder(channel.mode) ? null : (
           <Pill size="sm" tone={channel.hasInstructions ? 'info' : 'muted'} uppercase={false}>
             {t(channel.hasInstructions ? 'access.clientsChannels.instructionsSet' : 'access.clientsChannels.noInstructions')}
           </Pill>

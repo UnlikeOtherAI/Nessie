@@ -307,7 +307,7 @@ export const listCommsEndpointAgents = async (
       if (!endpoint) return false
       try {
         const authority = await prepareCommsAgentEndpointAuthority(prisma, { endpointId: input.endpointId,
-          organizationId: input.organizationId, teamId: endpoint.teamId, agentId: row.agentId }, deps)
+          organizationId: input.organizationId, teamId: endpoint.teamId, agentId: row.agentId, access: 'read' }, deps)
         return await authority(prisma)
       } catch (error) {
         if (error instanceof CommsSourceAuthorityError && error.status === 'denied') return false

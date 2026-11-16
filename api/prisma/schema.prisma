@@ -14244,9 +14244,11 @@ enum CommsMetaConnectStatus {
   failed
 }
 
-/// How far an agent on a Clients channel may go alone: `on_request` helps when
-/// asked, `draft` is woken and a person approves each reply, `auto` answers.
+/// How far an agent on a Clients channel may go alone: `read` reads it and
+/// never answers, prepares or proposes, `on_request` helps when asked, `draft`
+/// is woken and a person approves each reply, `auto` answers.
 enum CommsAgentMode {
+  read
   on_request
   draft
   auto

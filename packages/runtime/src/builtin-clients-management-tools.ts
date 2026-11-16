@@ -16,12 +16,15 @@ const management = {
 /** Person-requested management. The worker derives complete schemas from the canonical inputs. */
 export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
-    ...management, id: CLIENTS_CRM_READ_TOOL_ID, label: 'Read Client Records And Fields',
+    // A read: a scheduled run of an agent on a Clients channel reads as the person who set the schedule.
+    ...management, safe: true, requiresLiveRequester: false,
+    id: CLIENTS_CRM_READ_TOOL_ID, label: 'Read Client Records And Fields',
     summary: 'Read the live CRM model, typed fields and permitted records.',
     description: 'Catalogue/schema/list/get native CRM records through the canonical Clients product service. '
       + 'Read the object schema before writing and retain the returned authority/schema/record revisions. '
       + 'Use kind objects and its live objectId for custom objects. Typed opening hours and field presentation '
-      + 'match the UI. CRM data stays upstream; returned values are requester-private source evidence.',
+      + 'match the UI. CRM data stays upstream; returned values are requester-private source evidence. '
+      + 'In a scheduled run you read as the person who set the schedule.',
     inputSchema: ClientsCrmReadInputSchema,
   },
   {
@@ -73,7 +76,8 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'Save uses the same typed configuration, expected revision and live schema/authority revisions as '
       + 'the record’s eye control. It creates no agent permission and never changes another person’s watch. '
       + 'Criteria are interpreted by the watch model. The requester’s preference stays private. '
-      + 'Only their live PA home or an explicitly granted shared agent’s bound project conversation may act.',
+      + 'Only their live PA home, or an explicitly granted shared agent in its bound project conversation or in '
+      + 'the person’s own direct conversation with it, may act.',
     inputSchema: ClientsCrmWatchInputSchema,
   },
   {

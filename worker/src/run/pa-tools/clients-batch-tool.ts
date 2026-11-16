@@ -241,7 +241,7 @@ export const runClientsTemplateListTool = async (
   const parsed = ClientsTemplateListInputSchema.safeParse(input)
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
   const args = parsed.data
-  await agentClientChannels(context)
+  await agentClientChannels(context, 'read')
   const teamId = resolveRunTeamId(context)
   stampClientsRead(context, [{ teamId }])
   const templates = (await listMessageTemplates(context.prisma, { organizationId: context.channel.organizationId,

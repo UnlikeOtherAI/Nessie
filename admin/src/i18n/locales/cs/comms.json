@@ -626,11 +626,13 @@
     "error": "Agenty se nepodařilo načíst.",
     "empty": "Na tomto kanálu zatím neodpovídá žádný agent.",
     "modes": {
+      "read": "Pouze čte",
       "on_request": "Pomáhá na požádání",
       "draft": "Připravuje koncepty ke schválení",
       "auto": "Odpovídá automaticky"
     },
     "modeHelp": {
+      "read": "Čte konverzace, K odeslání a oslovení na tomto kanálu. Nikdy neodpovídá, nepíše koncepty ani nepřipravuje zprávy.",
       "on_request": "Čte a připravuje koncepty, když ho někdo požádá. Cokoli odešle, schvaluje člověk.",
       "draft": "Na každou novou zprávu připraví koncept odpovědi. Každý schvaluje člověk.",
       "auto": "Na nové zprávy odpovídá sám."
@@ -660,10 +662,12 @@
     "questionTools": "Nástrojích agenta",
     "emailIntro": "Agenti připravují odpovědi pro {{label}}. Navržené e-maily zkontrolujte a odešlete sami.",
     "emailModes": {
+      "read": "Pouze čte",
       "on_request": "Na požádání",
       "draft": "Koncept"
     },
     "emailModeHelp": {
+      "read": "Čte poštu tohoto účtu a to, co se z ní připravuje. Nikdy neodpovídá ani nepíše koncepty.",
       "on_request": "Čte a připravuje koncepty na požádání. E-mail zkontrolujte a sami stiskněte Odeslat.",
       "draft": "Připravuje odpovědi na nové zprávy. Každý e-mail zkontrolujte a sami stiskněte Odeslat."
     },
