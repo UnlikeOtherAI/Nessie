@@ -27,14 +27,14 @@ test('a message that mentions people carries them, sorted and once each', () => 
   assert.deepEqual(envelope.mentionUserIds, [ADA, BEN])
   // The field survives the publisher's own parse rather than being stripped.
   const frame = asFrame('message.new', envelope)
-  assert.deepEqual((frame.data as { mentionUserIds?: string[] }).mentionUserIds, [ADA, BEN])
+  assert.deepEqual((frame.data as unknown as { mentionUserIds?: string[] }).mentionUserIds, [ADA, BEN])
 })
 
 test('a message that mentions nobody carries no field at all', () => {
   for (const mentionUserIds of [undefined, []]) {
     const envelope = buildMessageEnvelope(announcement(mentionUserIds ? { mentionUserIds } : {}))
     assert.equal('mentionUserIds' in envelope, false)
-    assert.equal('mentionUserIds' in (asFrame('message.new', envelope).data as object), false)
+    assert.equal('mentionUserIds' in (asFrame('message.new', envelope).data as unknown as object), false)
   }
 })
 
@@ -52,7 +52,7 @@ test('a restricted reply still carries who it alerts, and no content', async () 
   assert.equal(published.length, 1)
   const [only] = published
   assert.equal(only?.event, 'message.reply')
-  const data = asFrame('message.reply', only?.data).data as Record<string, unknown>
+  const data = asFrame('message.reply', only?.data).data as unknown as Record<string, unknown>
   assert.deepEqual(data.mentionUserIds, [ADA])
   assert.equal(data.restricted, true)
   assert.equal('contentPreview' in data, false)
@@ -62,5 +62,5 @@ test('a frame from an older publisher, without the field, still parses', () => {
   const frame = asFrame('message.new', {
     channelId: CHANNEL_ID, contentPreview: 'Hi', messageId: MESSAGE_ID, role: 'user', threadId: THREAD_ID,
   })
-  assert.equal('mentionUserIds' in (frame.data as object), false)
+  assert.equal('mentionUserIds' in (frame.data as unknown as object), false)
 })

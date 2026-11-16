@@ -72,7 +72,7 @@ test('a send that mentions someone names them on the frame and alerts exactly th
   const alerted = published
     .filter((entry) => entry.event === 'alert.created')
     .map((entry) => (entry.data as { userId: string }).userId)
-  assert.deepEqual((parsed.data as { mentionUserIds?: string[] }).mentionUserIds, [ADA])
+  assert.deepEqual((parsed.data as unknown as { mentionUserIds?: string[] }).mentionUserIds, [ADA])
   assert.deepEqual(alerted, [ADA])
 })
 
