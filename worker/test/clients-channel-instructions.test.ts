@@ -37,9 +37,9 @@ test('a website chat kickoff carries the team\'s instructions and the reported p
     'Answers from: Ceník',
     'Answer only from these folders (kb_search, kb_list, kb_page_read) and from what the visitor tells you.',
     'If they do not answer the question, or the visitor asks for a person, use clients_handover.',
+    'Record how the conversation stands with clients_record: an outcome, a note, a return time or an alert.',
     LABEL,
     CZECH,
-    'Record how the conversation stands with clients_record: an outcome, a note, a return time or an alert.',
   ].join('\n'))
 })
 
@@ -47,7 +47,8 @@ test('every other channel carries the instructions too, and nothing is said when
   const facebook = renderClientsReplyKickoff(facts({ provider: 'facebook', mode: 'draft', instructions: CZECH }))
   const lines = facebook.split('\n')
   assert.equal(lines[lines.indexOf(LABEL) + 1], CZECH)
-  assert.ok(facebook.endsWith('A person approves your reply before it is sent.'), 'the role line still ends it')
+  assert.ok(lines.includes('A person approves your reply before it is sent.'), 'the role line is still said')
+  assert.ok(facebook.endsWith(`${LABEL}\n${CZECH}`), 'the team\'s own words come last')
   const plain = renderClientsReplyKickoff(facts({ provider: 'facebook' }))
   assert.ok(!plain.includes(LABEL))
   assert.ok(!renderClientsReplyKickoff(facts({ answerFolders: [] })).includes('reported'))
