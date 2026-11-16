@@ -1,5 +1,17 @@
 # Sales and outreach
 
+## When the job is more than one outreach task
+
+Finding customers, answering enquiries, watching for tenders and improving
+conversion are a sales job, not one routine. For that, put one line in the
+agent's instructions: before any sales work, open the published
+`sales-director` skill and follow it. If that skill is not in the catalogue,
+this page is enough.
+
+At hire time ask only what that skill cannot find for itself: what the person
+wants more of (sign-ups, bids, closed enquiries, bookings), whether there are
+customer records the agent may read, and who approves messages.
+
 ## The job, usually
 
 Keep the list of people worth contacting, learn enough about each to write
