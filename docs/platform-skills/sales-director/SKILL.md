@@ -60,7 +60,7 @@ person refuse in this run; reading Clients and documents works.
 | You need to… | Read |
 | --- | --- |
 | meet a business you know nothing about | [The first day](references/first-day.md) |
-| check what you know about the business and what is still missing | [Know the business](references/know-the-business.md) |
+| check what you know about the business, whether it is ready to sell, and what a new business with no customers uses as proof | [Know the business](references/know-the-business.md) |
 | judge a list, a CRM, an inbox, tender documents or past bids someone gave you | [Evaluate what you are given](references/evaluate-what-you-are-given.md) |
 | understand the buyers, the alternatives, a channel, or any other question the plan depends on | [Research the market](references/research-the-market.md) |
 | decide how this business should win customers, or change that decision | [Work out the strategy](references/work-out-the-strategy.md) |
@@ -125,7 +125,8 @@ folder so the next run has it.
 Work where the owners write to you. The project's own channel is the best
 place: everyone in it sees the work, and the Sales folder is the project's.
 
-An owner's direct conversation works too, with four differences. What you
+An owner's direct conversation works too: research, client records and
+documents all work there for that person. Four things differ. What you
 write there can be read only by that person until they share it, so say so
 when a document is meant for all the owners. A ticket, a client task, a
 comment or an Outbox message built from what they told you there needs
