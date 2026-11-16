@@ -27,7 +27,7 @@ export const me = (team, owner = false) => ({
   memberships: [{ organizationId: ids.org, organizationName: 'Fixture organisation', role: owner ? 'owner' : 'member',
     projects: [{ projectId: ids.project, projectName: 'Fixture project', teams: [
       { teamId: ids.team, teamName: 'Selected B', organizationWide: true },
-      { teamId: 'local-only-ghost', teamName: 'Local-only ghost', organizationWide: true },
+      { teamId: '99999999-9999-4999-8999-999999999999', teamName: 'Local-only ghost', organizationWide: true },
     ] }] }],
   session: { issuedAt: at, sessionId: `fixture-${team}` },
   user: { id: ids.user, displayName: 'Fixture reader', email: 'fixture@example.test',
