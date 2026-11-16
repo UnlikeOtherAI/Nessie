@@ -30,11 +30,11 @@ test('a billing manager gets one reminder with the action that resolves it', () 
   assert.equal(summary(state(true, 'transition', true, 'setup_required')), 'trial trialTitle setUpBilling true')
   assert.equal(summary(state(true, 'renewal_grace', true, 'card_expired')), 'deadline cardExpiredTitle updatePayment false')
   assert.equal(summary(state(true, 'renewal_grace', true, 'payment_action_required')),
-    'deadline confirmTitle reviewPayment false')
-  assert.equal(summary(state(true, 'renewal_grace', true, 'payment_required')), 'deadline renewalTitle payNow false')
+    'deadline confirmTitle approvePayment false')
+  assert.equal(summary(state(true, 'renewal_grace', true, 'payment_required')), 'deadline renewalTitle goToBilling false')
   assert.equal(summary(state(true, 'paid', false)), 'credits creditsTitle addCredits true')
   // Empty credits ride along as a second sentence; the earlier deadline keeps the title.
-  assert.equal(billingAccessView(state(true, 'transition', false, 'setup_required'))?.extra, 'creditsBody')
+  assert.equal(billingAccessView(state(true, 'transition', false, 'setup_required'))?.extra, 'creditsAlso')
   assert.equal(billingAccessView(state(true, 'transition', true, 'setup_required'))?.extra, null)
 })
 
@@ -45,15 +45,15 @@ test('held access replaces the page, with the reason only for a billing manager'
   assert.equal(summary(state(true, 'payment_required', false, 'card_expired')),
     'paused cardExpiredTitle updatePayment false')
   assert.equal(summary(state(true, 'payment_required', false, 'payment_action_required')),
-    'paused confirmTitle reviewPayment false')
-  assert.equal(summary(state(true, 'payment_required', false, 'payment_required')), 'paused pausedTitle payNow false')
+    'paused confirmTitle approvePayment false')
+  assert.equal(summary(state(true, 'payment_required', false, 'payment_required')), 'paused pausedTitle goToBilling false')
   const member = billingAccessView(state(false, 'payment_required', false))
   assert.deepEqual([member?.title, member?.body, member?.action], ['pausedTitle', 'memberPausedBody', null])
 })
 
 test('a member is asked to tell an admin and is offered no billing action', () => {
   assert.equal(summary(state(false, 'renewal_grace', true)), 'deadline memberDeadlineTitle  true')
-  assert.equal(summary(state(false, 'paid', false)), 'credits memberCreditsTitle  true')
+  assert.equal(summary(state(false, 'paid', false)), 'credits creditsTitle  true')
 })
 
 test('a dismissed trial reminder returns the next day and empty credits when they next run out', () => {

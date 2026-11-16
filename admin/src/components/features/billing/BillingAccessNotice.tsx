@@ -20,18 +20,19 @@ const writeDismissed = (value: string | null): void => {
 
 const useAccessCopy = (query: BillingAccessQuery, view: BillingAccessView) => {
   const { t, i18n } = useTranslation('billing')
-  const deadline = query.data?.access.deadline
-    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(query.data.access.deadline))
-    : ''
-  // An App Store app takes no payments, so it says so and shows the plan instead of a payment action.
+  // The viewer's own zone, named: a deadline read by a spread-out team is otherwise ambiguous.
+  const deadline = query.data?.access.deadline ? new Intl.DateTimeFormat(i18n.language, {
+    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short',
+  }).format(new Date(query.data.access.deadline)) : ''
+  // An App Store app takes no payments. Its manager reads where payment happens instead of an
+  // instruction the app cannot carry out, and the button shows the plan.
   const appStore = view.action !== null && isAppStoreApp()
   return {
     t,
     title: t(`access.${view.title}`, { deadline }),
-    body: [t(`access.${view.body}`, { deadline }), view.extra ? t(`access.${view.extra}`) : '',
-      appStore ? t('access.appStore') : ''].filter(Boolean).join(' '),
+    body: appStore ? [t('access.appStore'), view.kind === 'paused' ? t('access.workSaved') : ''].filter(Boolean).join(' ')
+      : [t(`access.${view.body}`, { deadline }), view.extra ? t(`access.${view.extra}`) : ''].filter(Boolean).join(' '),
     action: view.action === null ? null : t(`access.${appStore ? 'viewBilling' : view.action}`),
-    primary: !appStore,
   }
 }
 
@@ -42,10 +43,9 @@ const AccessBanner = ({ query, view, onBilling, onDismiss }: {
   const copy = useAccessCopy(query, view)
   return <Notice tone={view.tone} role="status" data-testid="billing-access-notice">
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <p className="min-w-0 flex-1 basis-64"><strong className="block">{copy.title}</strong>{copy.body}</p>
+      <p className="min-w-0 flex-1 basis-80"><strong className="block">{copy.title}</strong>{copy.body}</p>
       <div className="flex shrink-0 items-center gap-2">
-        {copy.action && !onBilling && <button type="button"
-          className={`admin-button ${copy.primary ? 'admin-button-primary' : 'admin-button-secondary'}`}
+        {copy.action && !onBilling && <button type="button" className="admin-button admin-button-primary"
           onClick={() => openRoute('/admin/billing')}>{copy.action}</button>}
         {view.dismissible && <button type="button" className="admin-button admin-button-secondary"
           onClick={onDismiss}>{copy.t('access.dismiss')}</button>}
@@ -92,8 +92,7 @@ const AccessHold = ({ query, view, onLogout }: {
       <h1 className="text-xl font-semibold text-[color:var(--tx)]" id="billing-access-hold-title">{copy.title}</h1>
       <p className="text-[color:var(--tx2)]">{copy.body}</p>
       <div className="flex flex-wrap justify-center gap-2">
-        {copy.action ? <button type="button"
-          className={`admin-button ${copy.primary ? 'admin-button-primary' : 'admin-button-secondary'}`}
+        {copy.action ? <button type="button" className="admin-button admin-button-primary"
           onClick={() => openRoute('/admin/billing')}>{copy.action}</button>
           // A member's only move is to ask an admin, then look again.
           : <button type="button" className="admin-button admin-button-primary" disabled={query.isFetching}
