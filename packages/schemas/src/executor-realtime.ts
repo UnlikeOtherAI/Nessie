@@ -14,6 +14,13 @@ export const ExecutorComputerRecordSchema = ExecutorRecordResponseSchema.extend(
 })
 export type ExecutorComputerRecord = z.infer<typeof ExecutorComputerRecordSchema>
 
+/** A browser's own add-computer attempt; a retained target is independently authorized. */
+export const ExecutorPairingOutcomeSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('waiting') }).strict(),
+  z.object({ status: z.literal('cancelled') }).strict(),
+  z.object({ status: z.literal('reused'), retainedExecutorId: ExecutorIdSchema }).strict(),
+])
+
 /** Live presence only. Machine policy, programs and paths never travel here. */
 export const ExecutorStatusChangedSchema = z.object({
   executorId: ExecutorIdSchema,
