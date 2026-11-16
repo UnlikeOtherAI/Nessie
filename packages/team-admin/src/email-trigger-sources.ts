@@ -1,3 +1,4 @@
+import type { LiveEntitlements } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import { clientsResponderOwnsMailArrival, mailAutomationTeamSettings, resolveMailAutomationAction,
@@ -46,13 +47,13 @@ export const emailTriggerAgent = (prisma: PrismaClient, viewer: MailAutomationVi
 
 /** The documented PA author reader, with the live requester and selected team still current. */
 export const readOwnPersonalAssistantTriggerHolder = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, agentId: string,
+  prisma: PrismaClient, actor: AuthorizedActionContext, agentId: string, live?: LiveEntitlements,
 ) => {
   if (actor.actor.actorType !== 'user' || !actor.tenant.teamId) return null
   if (!await isPersonalAssistantAgent(prisma, { agentId, organizationId: actor.tenant.organizationId })) return null
   const viewer = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
     userId: actor.actor.actorId, isManager: false }
-  const authority = await prepareEmailTriggerAuthority(prisma, viewer, actor)
+  const authority = await prepareEmailTriggerAuthority(prisma, viewer, actor, {}, live)
   const current = await authority.viewer(prisma)
   if (!current) return null
   const agent = await emailTriggerAgent(prisma, current, agentId)
@@ -106,8 +107,8 @@ export const readEmailTriggerSetupOptions = async (
   const currentViewer = await live.viewer(prisma)
   if (!currentViewer) return null
   viewer = currentViewer
-  const agent = await emailTriggerAgent(prisma, viewer, agentId)
-  if (!agent || agent.systemSlug || (!viewer.isManager && agent.agentKind !== 'personal_assistant')) return null
+  const agent = await emailTriggerSetupAgent(prisma, viewer, agentId)
+  if (!agent) return null
   const records = await readEmailTriggerAccounts(prisma, viewer)
   const accounts: EmailTriggerSetupOptions['accounts'] = []
   for (const row of records) {
@@ -145,4 +146,20 @@ export const readEmailTriggerSetupOptions = async (
     })
   }
   return { accounts, correspondents: records.map(({ account, label }) => ({ account, label })) }
+}
+
+/** Eligibility gate shared by options and source rows; source rows do not load unopened account choices. */
+export const emailTriggerSetupAgent = async (prisma: PrismaClient, viewer: MailAutomationViewer, agentId: string) => {
+  const agent = await emailTriggerAgent(prisma, viewer, agentId)
+  return !agent || agent.systemSlug || (!viewer.isManager && agent.agentKind !== 'personal_assistant') ? null : agent
+}
+
+export const readAgentEmailTriggerSources = async (
+  prisma: PrismaClient, viewer: MailAutomationViewer, agentId: string, actor: AuthorizedActionContext,
+  live?: LiveEntitlements,
+) => {
+  const authority = await prepareEmailTriggerAuthority(prisma, viewer, actor, {}, live)
+  const current = await authority.viewer(prisma)
+  if (!current || !await emailTriggerSetupAgent(prisma, current, agentId)) return null
+  return readClientsEmailTriggerSources(prisma, current, agentId, actor, authority)
 }

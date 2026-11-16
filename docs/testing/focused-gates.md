@@ -991,3 +991,5 @@ not run in CI. Computer detail uses the detail variant of the same loader.
 
 Use the [browser billing checks](focused-gates/central-browser-billing.md) for
 the PostgreSQL lifecycle tests, UOA refusal mapping and manual Kelpie fixture.
+
+Agent tab composition, access equivalence and first-visit/return request budgets follow [agent tab reads](agent-page-tabs.md).

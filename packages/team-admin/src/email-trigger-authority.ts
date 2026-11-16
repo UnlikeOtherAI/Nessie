@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision,
   prepareSavedActorHumanAuthority, consumeActorHumanAuthority,
+  liveEntitlementsMatchReader, type LiveEntitlements,
   type LiveEntitlementDecision, type HumanAuthorityAdmissionDb,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
@@ -10,7 +11,7 @@ import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
 /** The existing UOA preparation boundary, pinned to this exact live requester. */
 export const prepareEmailTriggerAuthority = async (
   prisma: PrismaClient, viewer: MailAutomationViewer, actor: AuthorizedActionContext,
-  deps: ResolveLiveEntitlementsDeps = {},
+  deps: ResolveLiveEntitlementsDeps = {}, verified?: LiveEntitlements,
 ) => {
   if (actor.actor.actorType !== 'user' || actor.actor.actorId !== viewer.userId
     || actor.tenant.organizationId !== viewer.organizationId || actor.tenant.teamId !== viewer.teamId) {
@@ -25,7 +26,13 @@ export const prepareEmailTriggerAuthority = async (
   const unavailable = () => new EmailTriggerSetupError('EMAIL_TRIGGER_AUTHORITY_UNAVAILABLE',
     'Current email access could not be checked. Try again when identity authority is available.', 503)
   let decision: (client: Parameters<typeof resolveLiveEntitlementDecision>[0]) => Promise<LiveEntitlementDecision>
-  if (organization?.externalOrgId) {
+  if (verified) {
+    // GET composition passes only this operation's freshly resolved requester.
+    if (verified.kind === 'denied'
+      || !liveEntitlementsMatchReader(verified, viewer.organizationId, viewer.userId, viewer.teamId)
+      || organization?.externalOrgId && verified.kind !== 'uoa') throw deny()
+    decision = async () => ({ status: 'allowed', entitlements: verified })
+  } else if (organization?.externalOrgId) {
     // Reuse this actor's application factory; a later login cannot supply its receipt.
     const prepared = await prepareSavedActorHumanAuthority(actor, actor)
     if (prepared.decision.status === 'unavailable') throw unavailable()

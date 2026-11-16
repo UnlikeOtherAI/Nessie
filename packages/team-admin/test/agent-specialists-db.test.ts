@@ -271,7 +271,19 @@ dbTest('job assignments retain repeated calls and queued work, with final coordi
       } })
       calls.push({ invocationId: invocation.id, runId: run?.id ?? null })
     }
-    const graph = await loadAgentSpecialistGraph(prisma, f.actor(), f.cto.id, { rootRunId: root.id })
+    let statusReads = 0
+    const counted = prisma.$extends({ query: {
+      run: { findFirst: ({ args, query }) => {
+        if (args.select?.status && Object.keys(args.select).length === 1) statusReads++
+        return query(args)
+      } },
+      agentDelegation: { findFirst: ({ args, query }) => {
+        if (typeof args.where?.rootRunId === 'string' && args.where.status && args.select?.id) statusReads++
+        return query(args)
+      } },
+    } }) as unknown as PrismaClient
+    const graph = await loadAgentSpecialistGraph(counted, f.actor(), f.cto.id, { rootRunId: root.id })
+    assert.equal(statusReads, 0, 'job statuses are batched rather than queried per job')
     assert.equal(graph.nodes.filter((node) => node.agentId === f.librarian.id).length, 1)
     assert.deepEqual(graph.assignments.map(({ invocationId, runId }) => ({ invocationId, runId })), calls)
     await prisma.agentDelegation.updateMany({ where: { rootRunId: root.id }, data: { status: 'completed' } })
@@ -290,5 +302,25 @@ dbTest('job assignments retain repeated calls and queued work, with final coordi
     const historical = await loadAgentSpecialistGraph(prisma, f.actor(), f.librarian.id, { rootRunId: root.id })
     assert.equal(historical.nodes.some((node) => node.agentId === f.cto.id), true)
     assert.deepEqual(historical.assignments.map(({ invocationId, runId }) => ({ invocationId, runId })), calls)
+  })
+})
+
+dbTest('a singleton specialist graph reads only connected IDs even in a large team', async () => {
+  await withDb(async (prisma, f) => {
+    await prisma.agent.createMany({ data: Array.from({ length: 300 }, (_, index) => ({
+      name: `Unrelated ${index}`, organizationId: f.organization.id, teamId: f.team.id,
+      ownerUserId: f.alice.id, visibility: 'private' as const,
+    })) })
+    const reads: unknown[] = []
+    const counted = prisma.$extends({ query: { agent: { findMany: ({ args, query }) => {
+      reads.push(args); return query(args)
+    } } } }) as unknown as PrismaClient
+    const graph = await loadAgentSpecialistGraph(counted, f.actor(), f.cto.id)
+    assert.deepEqual(graph.nodes.map(node => node.agentId), [f.cto.id])
+    assert.equal(reads.length, 2, 'two bounded node reads, independent of team size')
+    for (const read of reads) {
+      const input = read as { where?: { id?: { in?: string[] } } }
+      assert.deepEqual(input.where?.id?.in, [f.cto.id], 'no full-team agent catalogue')
+    }
   })
 })
