@@ -6,7 +6,8 @@ import {
 import {
   CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_CRM_READ_TOOL_ID, CLIENTS_MESSAGE_PREPARE_TOOL_ID,
   CLIENTS_MESSAGE_REVISE_TOOL_ID, CLIENTS_OUTBOX_READ_TOOL_ID, CLIENTS_OUTCOMES_READ_TOOL_ID,
-  CLIENTS_OUTREACH_READ_TOOL_ID, CLIENTS_REPLY_PURPOSE, CLIENTS_SERVICE_REQUEST_TOOL_ID, internalEventByPurpose, type CommsAgentMode, type InternalEventDefinition,
+  CLIENTS_OUTREACH_READ_TOOL_ID, CLIENTS_REPLY_PURPOSE, CLIENTS_SERVICE_REQUEST_TOOL_ID, internalEventByPurpose,
+  type CommsAgentMode, type InternalEventDefinition,
 } from '@nessie/schemas'
 import { listAgentClientChannels } from '@nessie/team-admin'
 
