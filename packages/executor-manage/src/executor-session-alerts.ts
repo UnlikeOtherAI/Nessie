@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 import {
   EXECUTOR_CODING_SESSION_OPEN_STATUSES, EXECUTOR_SESSION_ALERT_TOPIC, EXISTING_CODING_SESSION_OWNER_KEY,
   ExecutorSessionAlertJobPayloadSchema, ExecutorSessionAlertMetadataSchema,
