@@ -29,7 +29,7 @@
       "V části <strong>Upravte si to podle sebe</strong> zvolte barvu, ikonu, roh, text tlačítka a uvítací zprávu.",
       "Otevřete <strong>Jazyky a překlady</strong>. Zvolte <strong>V Nessie</strong> a vyplňte překlady pro jednotlivé jazyky včetně popisků formuláře a hlášek, nebo <strong>Na mém webu</strong> a přiřaďte své existující překladové klíče. Příklad připojení vysvětluje vývojáři, jak propojit překladač webu. Automatický jazyk se řídí nejprve stránkou a pak prohlížečem; chybějící překlady použijí náhradní jazyk nebo vestavěný text.",
       "V části <strong>Než napíšou</strong> rozhodněte, zda se má ptát na jméno a e-mail, a zda musí návštěvníci souhlasit s vašimi podmínkami.",
-      "V části <strong>Kdo odpovídá</strong> přidejte lidi, kteří odpovídají, a pod <strong>Odpovídá z těchto složek</strong> složky Dokumentů, ze kterých smí agent odpovídat. Bez složky jde každý chat vašemu týmu.",
+      "V části <strong>Kdo odpovídá</strong> přidejte lidi, kteří odpovídají, vyberte agenta, který odpovídá návštěvníkům, a pod <strong>Odpovídá z těchto složek</strong> složky Dokumentů, ze kterých smí odpovídat. Tam se nastavují i pokyny agenta pro tento chat. Bez složky jde každý chat vašemu týmu.",
       "V části <strong>Zabezpečení</strong> přidejte svůj web pod <strong>Povolené weby</strong> a nastavte, kolik automatických odpovědí za den smí poslat.",
       "V části <strong>Umístěte na svůj web</strong> stiskněte <strong>Kopírovat kód</strong> a vložte řádek na svůj web těsně před uzavírací značku body."
     ],
@@ -37,7 +37,8 @@
       "Stránka ukáže <strong>Živě na …</strong>, jakmile se bublina na vašem webu načte. Zprávy přicházejí do schránky Klientů.",
       "V části <strong>Zobrazit na</strong> vyberte, zda se chat zobrazí na mobilu, tabletu či počítači. Můžete vybrat více možností. Na začátku jsou vybrané všechny tři; když zrušíte výběr všech tří, chat se nikde nezobrazí. Rozhoduje šířka okna prohlížeče: mobil pod 768 px, tablet 768–1023 px, počítač od 1024 px. Náhled vzhledu zůstává viditelný.",
       "Vše na stránce návrhu se ukládá, jak to měníte. Chat můžete později změnit tak, že jej otevřete v <strong>Kanálech</strong> nebo stisknete <strong>Nastavení kanálu</strong> v doručené poště, když zobrazuje pouze tento chat.",
-      "Chcete-li bublinu z webu odebrat, vypněte v části <strong>Umístěte na svůj web</strong> přepínač <strong>Zobrazit na webu</strong>. Zmizí během několika minut a její konverzace zůstanou v doručené poště."
+      "Chcete-li bublinu z webu odebrat, vypněte v části <strong>Umístěte na svůj web</strong> přepínač <strong>Zobrazit na webu</strong>. Zmizí během několika minut a její konverzace zůstanou v doručené poště.",
+      "Dokud návštěvníkům neodpovídá žádný agent, stav stránky říká <strong>Návštěvníkům zatím neodpovídá žádný agent</strong> a každý chat zodpovídá váš tým v doručené poště."
     ],
     "figure": {
       "alt": "Stránka návrhu chatu na webu, s kroky vlevo a živým náhledem bubliny a panelu chatu vpravo.",
@@ -79,12 +80,30 @@
     "title": "Vyberte, kdo odpovídá",
     "text": [
       "Na stránce kanálu <strong>Kdo může odpovídat</strong> vypisuje lidi: <strong>Odpovídající</strong> čte a odpovídá, <strong>Správce</strong> navíc rozhoduje, kdo má přístup a jak je kanál nastaven. Stiskněte <strong>Přidat osobu</strong>, zvolte <strong>Roli</strong> a stiskněte <strong>Přidat přístup</strong>.",
-      "V části <strong>Agenti</strong> stiskněte <strong>Vybrat agenta</strong>, zvolte jeho roli a stiskněte <strong>Přidat agenta</strong>. Jeden agent na kanál připravuje koncepty nebo odpovídá. Kdokoli z týmu může od něj kdykoli převzít konverzaci."
+      "V části <strong>Agenti</strong> stiskněte <strong>Vybrat agenta</strong>, zvolte jeho roli a stiskněte <strong>Přidat agenta</strong>. Jeden agent na kanál připravuje koncepty nebo odpovídá; ostatní agenti na něm pomáhají na vyžádání, nebo jen čtou. Kdokoli z týmu může od agenta kdykoli převzít konverzaci.",
+      "Každý agent na kanálu ho může číst: konverzace kanálu, jeho zprávy ve všech seznamech K odeslání včetně odeslaných a jeho dávky oslovení. Čte je, když o to někdo požádá, a ve své plánované práci. Agent s rolí <strong>Pouze čte</strong> tím končí. Ostatní role také pomáhají, připravují koncepty nebo odpovídají.",
+      "Když na kanálu nikdo nepřipravuje koncepty ani neodpovídá, výběr agenta nabídne <strong>Nebo najměte obchodního ředitele od Nessie</strong>. Viz <hire>Najměte agenta od Nessie</hire>."
     ],
     "figure": {
       "alt": "Sekce Agenti na stránce kanálu, s agentem nastaveným na automatické odpovídání a třemi rolemi na výběr.",
       "caption": "Každý agent na kanálu má jednu roli, od pomoci na vyžádání po automatické odpovídání."
     }
+  },
+  "instructions": {
+    "title": "Řekněte agentovi, jak má na tomto kanálu odpovídat",
+    "text": [
+      "Agent, který na kanálu připravuje koncepty nebo odpovídá, má pod svou rolí pole: <strong>Pokyny pro odpovědi zákazníkům v tomto kanálu</strong>. Napište tam to, co platí jen pro tento kanál, například tón, co nabízet a kdy předat. Pokyny samotného agenta platí dál."
+    ],
+    "steps": [
+      "Otevřete stránku kanálu a najděte agenta v části <strong>Agenti</strong>. U chatu na webu je v kroku <strong>Kdo odpovídá</strong>.",
+      "Dejte mu <strong>Koncepty ke schválení</strong> nebo <strong>Odpovídá automaticky</strong>, u e-mailu <strong>Koncept</strong>. Pod rolí se objeví pole.",
+      "Napište pokyny. Ukládají se, jak píšete."
+    ],
+    "after": [
+      "Agent je dostane pokaždé, když na tento kanál přijde zpráva zákazníka, odděleně od toho, co zákazník napsal. Nikde jinde je nedostane.",
+      "Mohou mít až 4 000 znaků. Vyprázdněním pole je odeberete.",
+      "<strong>Přístup</strong> agenta v části <strong>Kanály v Klientech</strong> vypisuje všechny kanály, na kterých je, a zda tam má pokyny."
+    ]
   },
   "services": {
     "title": "Nechte zákazníky žádat o věci",
@@ -118,6 +137,10 @@
       {
         "term": "Potřebuje znovu připojit",
         "meaning": "Služba přestala přijímat přístup Nessie. Stiskněte <strong>Znovu připojit</strong>."
+      },
+      {
+        "term": "Pouze čte",
+        "meaning": "Agent čte konverzace kanálu, jeho zprávy v K odeslání a jeho oslovování. Nikdy neodpovídá, nepřipravuje koncepty ani zprávy."
       }
     ]
   },

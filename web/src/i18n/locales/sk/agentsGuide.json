@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — obnovuje a priebežne vedie účtovníctvo firmy z jej skutočných záznamov, ako koncepty alebo v plnom rozsahu.",
       "<strong>Dizajnér wireframov</strong> — upravuje klikateľné wireframy.",
       "<strong>App Release Agent</strong> — Prevezme existujúci postup vydávania aplikácií alebo pomôže vytvoriť nový. Otvorte jeho konverzáciu v zozname vstavaných agentov. Pri prvom použití zvoľte samostatné opravy alebo svoje konečné schválenie. Pripojte potrebné účty a počítače. Agent kontroluje poznámky k vydaniu, snímky obrazovky, popisy a kompatibilitu API a dodržiava dohodnutý plán a oprávnenia na publikovanie. Po vypršaní prístupu môže byť potrebné opätovné prihlásenie."
-    ]
+    ],
+    "hire": "V <strong>Obchode s agentmi</strong> je aj polica <strong>Poskytuje Nessie</strong> s agentmi, ktorých môže váš tím najať, napríklad <strong>Obchodného riaditeľa</strong>. Najatý agent nie je vstavaný: pripojí sa k vášmu tímu ako bežný zdieľaný agent, ktorého môžete meniť. Pozri <hire>Najmite agenta od Nessie</hire>."
   },
   "designer": {
     "title": "Vytvorte agenta s Dizajnérom agentov",
@@ -54,11 +55,37 @@
     ],
     "note": "Vstavané nástroje sú zapnuté, kým ich nevypnete; pripojené aplikácie a chránené nástroje sú vypnuté."
   },
+  "hire": {
+    "title": "Najmite agenta od Nessie",
+    "intro": "Nessie poskytuje agentov vytvorených na jednu prácu. Prvým je <strong>Obchodný riaditeľ</strong>: hľadá pre firmu prácu a pomáha ju získať podľa obchodnej metódy Nessie. Po najatí sa pridá do vášho tímu ako zdieľaný agent, ktorého vlastníte. Jeho pokyny, model a nástroje meníte rovnako ako pri agentovi, ktorého ste vytvorili sami.",
+    "steps": [
+      "V prepínači tímov vyberte tím, pre ktorý bude agent pracovať.",
+      "Otvorte <strong>Admin</strong> → <strong>Obchod s agentmi</strong>. Polica <strong>Poskytuje Nessie</strong> je hore. Kartu nájdete aj vyhľadávaním „obchodný“ v obchode.",
+      "Na karte <strong>Obchodný riaditeľ</strong> stlačte <strong>Najať</strong>. Otvorí sa stránka agenta so zoznamom <strong>Začíname</strong> na karte <strong>Info</strong>.",
+      "Prejdite zoznam. Každý riadok otvorí miesto, kde sa daný krok nastavuje."
+    ],
+    "doorway": "Začať môžete aj v kanáli v Clients. Keď na kanáli nikto nepripravuje koncepty ani neodpovedá, výber agenta ponúkne <strong>Alebo najmite obchodného riaditeľa od Nessie</strong>, rovnako aj krok <strong>Kto odpovedá</strong> pri chate na webe. Po najatí sa vrátite do kanála s vybraným obchodným riaditeľom. Vyberte jeho rolu a stlačte <strong>Pridať agenta</strong>.",
+    "rowsIntro": "Čo znamená každý riadok zoznamu <strong>Začíname</strong>:",
+    "rows": [
+      "<strong>Pridajte ho do konverzácie projektu, aby mu tím mohol zadávať prácu</strong> — váš tím zadáva obchodnému riaditeľovi prácu v konverzácii projektu. Pridá ho tam vlastník alebo správca organizácie.",
+      "<strong>Dajte mu rolu v kanáli v Clients</strong> — s rolou v kanáli ho číta a s rolou, ktorá pripravuje koncepty alebo odpovedá, tam odpovedá zákazníkom. Rolu dáva správca kanála. Keď riadok hovorí, že rolu treba obnoviť, otvorte kanál a obnovte ju.",
+      "<strong>Povoľte mu výskum</strong> — umožní mu skúmať firmy a trhy. Povolí to vlastník alebo správca organizácie na stránke služby výskumu. Keď výskum nie je pre tím zapnutý, riadok hovorí, že ho treba najprv zapnúť.",
+      "<strong>Pripojte záznamy klientov svojho tímu</strong> — tím si vyberie, kde sa jeho záznamy klientov ukladajú. Zobrazuje sa, kým sa tento výber neurobí.",
+      "<strong>Povoľte tomuto agentovi čítať záznamy klientov</strong> — zapne nástroj, ktorý číta záznamy klientov. Robí to vlastník alebo správca organizácie; riadok otvorí prepínač v Prístupe agenta."
+    ],
+    "rowsAfter": "Riadok, ktorý sami urobiť nemôžete, hovorí, kto to dokáže, a nemá odkaz. Keď je každý riadok hotový, zoznam nahradí jediný riadok: <strong>Hotovo.</strong> <strong>Otvorte jeho konverzáciu projektu a zadajte mu prácu.</strong>",
+    "notes": [
+      "Kým Nessie nezverejní obchodnú metódu, podľa ktorej Obchodný riaditeľ pracuje, jeho karta hovorí <strong>Obchodný riaditeľ zatiaľ nie je k dispozícii. Nessie musí najprv zverejniť jeho obchodnú metódu.</strong> Dovtedy ho nemožno najať.",
+      "Tím má jedného obchodného riaditeľa. Po najatí karta hovorí <strong>V tomto tíme</strong> a otvorí ho. Ak už iný agent v tíme nesie jeho meno, premenujte ho a najmite znova.",
+      "Najatie nezapne žiadny chránený nástroj. Výskum, záznamy klientov, prehliadač a ďalšie udeľujú tí, ktorí ich udeľujú vždy.",
+      "Obchodnú metódu číta na začiatku každej úlohy. Ak je metóda stiahnutá, nemôže začať žiadnu úlohu, kým sa znova nezverejní."
+    ]
+  },
   "page": {
     "title": "Stránka agenta",
     "intro": "Všetko o jednom agentovi je na jeho stránke, v šiestich kartách. Osoba, ktorá agenta spravuje, upravuje priamo na mieste a každá zmena sa uloží hneď, ako ju urobí; ostatní vidia tie isté karty len na čítanie.",
     "items": [
-      "<strong>Info</strong> — čokoľvek, čo si vyžaduje pozornosť, jeho meno a krátky popis, jeho pokyny, jeho model a kde pracuje.",
+      "<strong>Info</strong> — čokoľvek, čo si vyžaduje pozornosť, jeho meno a krátky popis, jeho pokyny, jeho model a kde pracuje. Pri agentovi najatom z police <strong>Poskytuje Nessie</strong> je tu aj <strong>Začíname</strong>.",
       "<strong>Zručnosti</strong> — zručnosti, ktoré usmerňujú, ako pracuje.",
       "<strong>Zoznamy úloh</strong> — opakovane použiteľné kontrolné zoznamy, podľa ktorých pracuje, keď sú zoznamy úloh zapnuté.",
       "<strong>Podagenti</strong> — špecialisti, ktorým môže odovzdať prácu.",
@@ -80,6 +107,15 @@
       "Tajomstvá nepíšte do pokynov ani do dokumentov: ktokoľvek, kto môže čítať dokumenty agenta, môže čítať aj ich."
     ]
   },
+  "skills": {
+    "title": "Dajte mu zručnosti",
+    "intro": "Zručnosť je zverejnená sada pokynov pre jeden druh práce, napríklad obchodná metóda Nessie. Karta agenta <strong>Zručnosti</strong> vypisuje zručnosti, ktoré smie používať, každú s dvoma prepínačmi.",
+    "items": [
+      "<strong>… môže túto zručnosť používať</strong>, s menom agenta — agent o zručnosti vie a otvorí ju, keď ju úloha potrebuje.",
+      "<strong>Prečítať ju na začiatku každej úlohy</strong> — agent dostane hlavnú stránku zručnosti na začiatku každej úlohy. Zručnosť môže mať ďalšie stránky. Agent pozná ich názvy a prečíta stránku, iba keď ju úloha potrebuje."
+    ],
+    "note": "Zručnosť čítaná na začiatku každej úlohy má preto mať na hlavnej stránke to, čo potrebuje každá úloha. Ak je zručnosť nastavená na čítanie na začiatku každej úlohy stiahnutá, agent nemôže začať žiadnu úlohu, kým sa znova nezverejní."
+  },
   "access": {
     "title": "Vyberte, čo smie používať",
     "intro": "Otvorte kartu <strong>Rozšírené</strong> agenta a vyberte <strong>Prístup</strong>. Každý prepínač sa uloží hneď, ako ho stlačíte, a prepínač samotnej sekcie zapína alebo vypína celú sekciu.",
@@ -89,7 +125,8 @@
       "<strong>Relácie programovania</strong> — samostatné oprávnenia na čítanie a ovládanie relácií. Zapnutie oprávnenia nesprístupní nepodporovanú operáciu.",
       "<strong>Cloudový prehliadač</strong> — umožňuje agentovi používať webové stránky v prehliadači tímu. Zapína ho vlastník alebo správca organizácie. Pozri <browsers>agentov s prehliadačmi</browsers>.",
       "<strong>E-mail</strong> — dá agentovi vlastnú e-mailovú adresu.",
-      "<strong>Počítače, aplikácie a výskum</strong> — na ktorých počítačoch môže pracovať, sa vyberá na karte <strong>Agenti</strong> každého počítača, pripojené aplikácie na karte <strong>Agenti s prístupom</strong> každej aplikácie a výskum na stránke služby výskumu. Každý riadok odkazuje tam."
+      "<strong>Počítače, aplikácie a výskum</strong> — na ktorých počítačoch môže pracovať, sa vyberá na karte <strong>Agenti</strong> každého počítača, pripojené aplikácie na karte <strong>Agenti s prístupom</strong> každej aplikácie a výskum na stránke služby výskumu. Každý riadok odkazuje tam.",
+      "<strong>Kanály v Clients</strong> — každý kanál v Clients, na ktorom je agent v tomto tíme: jeho druh, rola agenta, či má pre ňu agent pokyny, a pri chate na webe priečinky, z ktorých odpovedá, a dnešné automatické odpovede. Každý riadok otvorí stránku kanála, kde sa menia rola a pokyny. Sekcia tiež hovorí: „Pri odpovedaní návštevníkom webu môže tento agent používať iba vybrané priečinky s odpoveďami a nástroje na odpovede zákazníkom.“"
     ],
     "check": "<strong>Skontrolovať prístup</strong> hovorí jednoducho, čo môže agent dosiahnuť a prečo.",
     "protected": "Cloudový prehliadač, projektové a ostatné chránené nástroje udeľuje vlastník alebo správca organizácie.",
@@ -223,7 +260,7 @@
   "words": {
     "title": "Čo znamenajú slová",
     "items": [
-      "<strong>Poskytuje Nessie</strong> — vstavaný agent. Jeho stránku môžete čítať, ale jeho nastavenie sa mení iba vtedy, keď sa aktualizuje Nessie.",
+      "<strong>Poskytuje Nessie</strong> — pri agentovi: vstavaný agent. Jeho stránku môžete čítať, ale jeho nastavenie sa mení iba vtedy, keď sa aktualizuje Nessie. V Obchode s agentmi: polica agentov, ktorých môže váš tím najať a ktorí sa potom stanú agentmi vášho tímu.",
       "<strong>Súkromný</strong> / <strong>Zdieľaný</strong> — kto agenta vidí a môže ho používať.",
       "<strong>Vo vašom vlastníctve</strong> / <strong>Vo vlastníctve tímu</strong> — kto ho môže meniť.",
       "<strong>Pomocník</strong> — dočasný agent, ktorý spustil iný agent pre časť svojej práce.",
