@@ -114,6 +114,10 @@ test('createThreadMessage writes a mention alert row per mentioned member, skipp
     assert.equal(alert.actorAgentId, null)
   }
   assert.deepEqual(result.alertedUserIds.sort(), ['user-2', 'user-3'])
+  // The announcement carries the list handed to the alerts and the push; the
+  // author's self-mention stays in it, and the open app never announces a
+  // person's own message.
+  assert.deepEqual([...(result.mentionUserIds ?? [])].sort(), ['user-1', 'user-2', 'user-3'])
 })
 
 test('createThreadMessage writes no alert rows for a broadcast mention', async () => {

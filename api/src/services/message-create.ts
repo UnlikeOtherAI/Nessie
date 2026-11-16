@@ -496,6 +496,7 @@ export const createThreadMessage = async (
     linkedAttachmentCount,
     channelAgents: resolvedChannelAgents,
     alertedUserIds,
+    mentionUserIds: mentions.userIds,
     pendingAgentInvites,
     ...(agentMentions.length > 0 ? { agentMentions } : {}),
     ...(replyRoot ? { replyRoot } : {}),

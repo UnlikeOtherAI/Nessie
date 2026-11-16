@@ -117,6 +117,8 @@ export const publishMessageNew = async (
   input: {
     channel: MessageEnvelopeChannel
     message: AnnouncedMessage
+    /** Whom the message alerts as mentioned; see `MessageMentionUserIdsSchema`. */
+    mentionUserIds?: readonly string[]
     threadId: string
   },
 ): Promise<void> => {
@@ -128,7 +130,12 @@ export const publishMessageNew = async (
       systemChannelType: input.channel.systemChannelType,
       visibility: input.channel.visibility,
     }),
-    { channelId: input.channel.id, message: input.message, threadId: input.threadId },
+    {
+      channelId: input.channel.id,
+      ...(input.mentionUserIds ? { mentionUserIds: input.mentionUserIds } : {}),
+      message: input.message,
+      threadId: input.threadId,
+    },
   )
 }
 
@@ -141,6 +148,8 @@ export const publishMessageReply = async (
   input: {
     channel: MessageEnvelopeChannel
     message: AnnouncedMessage
+    /** Whom the reply alerts as mentioned; see `MessageMentionUserIdsSchema`. */
+    mentionUserIds?: readonly string[]
     rootMessageId: string
     threadId: string
   },
@@ -155,6 +164,7 @@ export const publishMessageReply = async (
     }),
     {
       channelId: input.channel.id,
+      ...(input.mentionUserIds ? { mentionUserIds: input.mentionUserIds } : {}),
       message: input.message,
       rootMessageId: input.rootMessageId,
       threadId: input.threadId,
@@ -253,6 +263,7 @@ export const deliverCreatedMessage = async (
     await announce(() => publishMessageReply(envelopeDeps, {
       channel,
       message: result.message,
+      ...(result.mentionUserIds ? { mentionUserIds: result.mentionUserIds } : {}),
       rootMessageId: replyRoot.rootMessageId,
       threadId: thread.id,
     }))
@@ -276,9 +287,14 @@ export const deliverCreatedMessage = async (
       },
     ))
   } else {
+    // Mentions ride on the frame so the open app can judge its banner under
+    // the Mentions switch; a restricted message carries them too, because the
+    // `mention` `alert.created` frames below name the same people on the same
+    // scopes (`MessageMentionUserIdsSchema`).
     await announce(() => publishMessageNew(envelopeDeps, {
       channel,
       message: result.message,
+      ...(result.mentionUserIds ? { mentionUserIds: result.mentionUserIds } : {}),
       threadId: thread.id,
     }))
   }
