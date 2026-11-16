@@ -22,15 +22,13 @@ Do not start from "email first" or "text first". Look at:
   reply? The CRM and the owners know. Research may say how the trade talks.
   The answer differs by country, region and trade: read What we have
   learned first, and treat a habit from another market as a bet.
-- **What is allowed.** Rules on contacting people who did not ask differ by
-  country, by channel, and between companies and individuals. Find the
-  current rule for this country and write it in the plan in one line with
-  its source. A summary from the regulator or another official source is
-  enough; say what you read. Then choose the channel the other evidence
-  favours, tell the owners which one you chose, and prepare a second route
-  so that they can overrule you. Do not spend a question on it. When the
-  owners have already named the channel, prepare that channel. Note the
-  rule once in the brief if it is not there yet, and carry on.
+- **What the rules say.** Rules on contacting people who did not ask differ
+  by country, by channel, and between companies and individuals. Find the
+  current rule and write it in the Sales brief in one line with its source.
+  That is all it needs: the owners decide what the business may do. It is
+  not a reason to choose or drop a channel, and it does not go into your
+  message unless they asked. When the owners have named the channel,
+  prepare that channel.
 - **What the message needs.** A short local fact fits a text. A document or a
   comparison fits an email. Some sales start only with a call or a visit, and
   those are a person's job that you prepare.
