@@ -93,9 +93,15 @@ The phone free-space check subtracts kept bytes. Focused gates:
 
 A desktop shortcut dictation records until it is stopped, up to one hour;
 at the hour it stops and finishes like a Stop, never discarding the audio. The
-microphone stream is cut into segments by the same rule as Notes (close at 30
-seconds, or at 15 seconds or more after half a second of near-silence), and
-each closed segment is recognized in the background, in order, while the
+microphone stream is cut into segments by the same rule as Notes, identical on
+every platform (`native/dictation/src/segment.rs`): a segment closes at 15
+seconds or more once half a second (8,000 samples) stays below 0.01 full scale.
+A segment that reaches 30 seconds without such a pause is not hard-cut: it
+splits at the centre (start + 160 samples) of its quietest 20 ms window, sliding
+one sample at a time over the last 5 seconds (lowest mean |s16|, ties to the
+latest), and the samples after the split start the next segment, so no sample
+is lost or repeated. The hour cap ends a recording without a split. Each closed
+segment is recognized in the background, in order, while the
 person keeps talking. Only the current segment and the text so far stay in
 memory; no audio reaches disk. At most two closed segments wait for
 recognition: if recognition falls further behind, the dictation fails with an
