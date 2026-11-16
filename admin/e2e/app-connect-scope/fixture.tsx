@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
-import type { AppConnectionSummaryRecord, AppDetailRecord, AppSummaryRecord } from '@nessie/schemas'
+import { ODOO_CATALOG_ID, type AppConnectionSummaryRecord, type AppDetailRecord, type AppSummaryRecord } from '@nessie/schemas'
 import { ApiClientProvider } from '@nessie/client-core'
 import type { ApiClient } from '@nessie/client-core'
 import { BrowserRouter } from 'react-router-dom'
@@ -12,6 +12,7 @@ import { IntegrationsShelf } from '../../src/components/features/apps/Integratio
 import { AppDetailHero } from '../../src/components/features/apps/AppDetailHero'
 import { AppConnectTab } from '../../src/components/features/apps/AppConnectTab'
 import type { AppConnectScopeChoice } from '../../src/components/features/apps/app-connect-scope'
+import { AppSetupCardView } from '../../src/components/features/channels/AppSetupCard'
 import { AppConnectDialog } from '../../src/components/features/apps/AppConnectDialog'
 import { AppConnectionsList } from '../../src/components/features/apps/AppConnectionsList'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
@@ -87,7 +88,7 @@ const connectorApp: AppDetailRecord = {
   agentsWithAccess: [], connections: [], connectionCount: 0,
   authMethod: connector === 'odoo' ? 'api_key' : 'oauth2',
   displayName: connector === 'odoo' ? 'Odoo' : 'Google Analytics',
-  id: connector === 'odoo' ? 'b0c7e6d2-7e2a-4f1a-9c3e-000000000005' : 'b0c7e6d2-7e2a-4f1a-9c3e-000000000006',
+  id: connector === 'odoo' ? ODOO_CATALOG_ID : 'b0c7e6d2-7e2a-4f1a-9c3e-000000000006',
   longDescription: null, name: connector, slug: connector,
   primaryCategory: connector === 'odoo' ? 'commerce' : 'analytics', state: 'available',
   trustLevel: 'nessie', madeByNessie: true,
@@ -194,7 +195,18 @@ const Fixture = () => {
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider><ApiClientProvider client={apiClient}><BrowserRouter>
       <main className="min-h-screen bg-[color:var(--bg)] p-4 text-[color:var(--tx)] sm:p-8">
-        {connectorView === 'shelf' ? <IntegrationsShelf onBrowseAll={() => undefined} /> : connectorView ? (
+        {connectorView === 'request' ? <AppSetupCardView
+          card={{
+            action: 'none', agent: { id: app.id, name: 'Fixture researcher' },
+            candidates: [{ authMethod: 'api_key', capabilityCount: 6, catalogEntryId: connectorApp.id,
+              displayName: connectorApp.displayName, iconUrl: null, shortDescription: 'Read permitted business records.' }],
+            detail: null, expiresAt: '2026-11-17T00:00:00.000Z', failureCode: null,
+            requestId: app.id, scope: { label: 'Just you', scopeType: 'user' },
+            selectedCatalogEntryId: connectorApp.id, status: 'needs_secret',
+          }}
+          onSecret={() => { throw new Error('Odoo key must be entered on its Apps page') }}
+          requestId={app.id} unavailable={false}
+        /> : connectorView === 'shelf' ? <IntegrationsShelf onBrowseAll={() => undefined} /> : connectorView ? (
           <div className="grid gap-6">
             <AppDetailHero app={connectorApp} onConnect={() => setDialogOpen(true)} />
             <AppConnectTab app={connectorApp} onConnect={(scope) => { setConnectorScope(scope); setDialogOpen(true) }} />
