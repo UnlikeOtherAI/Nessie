@@ -1,12 +1,14 @@
 import type { SiteAgentHostResourceReference } from '@nessie/site-agent-browser'
 import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   SiteAgentChatResponseSchema, SiteAgentPilotSchema,
   type SiteAgentChatInput, type SiteAgentProcedureInput,
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { siteAgentKeys } from './keys'
+import { useSessionQueryClient } from '../../providers/session-query-client'
+import { copyShellBootQuery, useShellBootRefusalSubscription } from '../auth/shell-boot'
 
 export type SiteAgentChatApi = ReturnType<typeof useSiteAgentChatApi> & {
   session?: {
@@ -22,7 +24,11 @@ export type SiteAgentChatApi = ReturnType<typeof useSiteAgentChatApi> & {
 
 export const useSiteAgentPilot = (enabled = true) => {
   const api = useApiClient()
-  return useQuery({ queryKey: siteAgentKeys.pilot(), retry: false, enabled,
+  const sessionClient = useSessionQueryClient()
+  const client = useQueryClient()
+  copyShellBootQuery(sessionClient, client, siteAgentKeys.pilot())
+  const subscribed = useShellBootRefusalSubscription(client, siteAgentKeys.pilot(), enabled)
+  return useQuery({ queryKey: siteAgentKeys.pilot(), retry: false, retryOnMount: false, enabled, subscribed,
     queryFn: () => api.get('/api/site-agent/pilot', SiteAgentPilotSchema) })
 }
 

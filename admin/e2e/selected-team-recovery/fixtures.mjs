@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { menuSavedReadFixture, ids } from '../read-cache/menu-fixture.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 
 export const teamA = '22222222-2222-4222-8222-222222222222'
 // Structural scope hints match real bearer claims; only HTTP/provider success admits content.
@@ -62,9 +63,10 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
     calls.push(call)
     const json = (data) => { call.settled = true; return route.fulfill({ json: { data } }) }
     if (path === '/api/brand/logo' && request.method() === 'GET') return error(route, 404, 'BRAND_LOGO_NOT_FOUND')
-    if (path === '/api/auth/me' && request.method() === 'GET') {
+    if ((path === '/api/auth/me' || path === '/api/shell/boot') && request.method() === 'GET') {
       if (denied && team !== teamA) return error(route, 401, generic401 ? undefined : 'REFRESH_REAUTH_REQUIRED')
-      return json({ ...me(team, doorways), user: { ...me(team, doorways).user, preferences } })
+      const account = { ...me(team, doorways), user: { ...me(team, doorways).user, preferences } }
+      return json(path === '/api/shell/boot' ? shellBootFixture(account) : account)
     }
     if (path === '/api/auth/me/preferences' && request.method() === 'PATCH') {
       preferences = { ...preferences, ...request.postDataJSON() }

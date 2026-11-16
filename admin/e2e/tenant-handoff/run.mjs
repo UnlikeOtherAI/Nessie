@@ -8,6 +8,7 @@ import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { runTeamSwitchFlow, TEAM_SWITCH_SCENARIOS } from './team-switch-flow.mjs'
 import { createAdminProxy } from './admin-proxy.mjs'
 import { DIRECT_HANDOFF_SCENARIOS, runDirectHandoffFlow } from './direct-handoff-flow.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 
 // Real admin, isolated HTTPS origins, source-only storage and two HttpOnly
 // API cookies. The API boundary answers synthetic fixtures; proof security
@@ -100,13 +101,19 @@ const run = async (browser, scenario, width) => {
       if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors(request) })
       const path = url.pathname
       const headers = await request.allHeaders()
-      if (path === '/api/auth/me') {
+      if (path === '/api/auth/me' || path === '/api/shell/boot') {
         if (headers.authorization === `Bearer ${TOKEN_B}`) unrelatedReads += 1
         if (scenario === 'entry-stalled' && headers.origin === TENANT && !exchanges) {
           await restorationGate
           return error(route).catch(() => undefined) // Navigation can close the held request.
         }
         if (!headers.authorization || (renewalCode && !exchanges)) return error(route)
+        if (path === '/api/shell/boot') {
+          heldMe = fixture.me()
+          const tenant = url.searchParams.get('host') === 'acme.nessie.test' && scenario !== 'organisation-root'
+          return json(route, shellBootFixture(heldMe, { tenantTeam: { team: tenant
+            ? { externalOrgId: TARGET.organizationId, externalTeamId: TARGET.teamId } : null } }))
+        }
         const capture = createSidebarMenuFixtures({ session: (me) => {
           heldMe = { ...me, auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
             context: { ...me.context, teamId: serverTeam === 'target' ? TARGET_TEAM : ids.team },

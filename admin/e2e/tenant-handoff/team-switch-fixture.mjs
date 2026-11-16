@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 
 export const APP = 'https://nessie.test'
 export const SOURCE_ORIGIN = 'https://rafiki.nessie.test'
@@ -103,6 +104,17 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
         return refuse(route, 'UNEXPECTED_SOURCE_REVOCATION')
       }
       if (headers.authorization === `Bearer ${OTHER_TOKEN}`) counters.unrelatedReads++
+      if (path === '/api/shell/boot') {
+        const product = headers.authorization === `Bearer ${SOURCE_TOKEN}` ? sourceProduct
+          : headers.authorization === `Bearer ${TARGET_TOKEN}` ? targetProduct
+            : headers.authorization === `Bearer ${OTHER_TOKEN}` ? otherProduct : null
+        if (!product) return refuse(route, 'AUTH_REQUIRED', 401)
+        const host = url.searchParams.get('host')
+        const tenant = host === new URL(SOURCE_ORIGIN).hostname ? SOURCE
+          : host === new URL(TARGET_ORIGIN).hostname ? TARGET : null
+        return json(route, shellBootFixture(product.me(), { tenantTeam: { team: tenant
+          ? { externalOrgId: tenant.organizationId, externalTeamId: tenant.teamId } : null } }))
+      }
       if (path === '/api/auth/me') {
         if (headers.authorization === `Bearer ${SOURCE_TOKEN}`) return json(route, sourceProduct.me())
         if (headers.authorization === `Bearer ${TARGET_TOKEN}`) return json(route, targetProduct.me())

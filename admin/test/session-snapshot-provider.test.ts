@@ -5,6 +5,7 @@ import { JSDOM } from 'jsdom'
 import type { MeResponse } from '@nessie/schemas'
 import type { AuthSessionContextValue } from '../src/providers/auth-session-context'
 import { retireAppQueryClient } from './support/app-query-client.js'
+import { shellBootFixture } from '../e2e/navigation/shell-boot-fixture.mjs'
 
 const ORIGIN = 'http://localhost:5455'
 const TOKEN_KEY = 'nessie.admin.token'
@@ -86,11 +87,22 @@ const mountProvider = async (respond: Respond) => {
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
   const requests: string[] = []
+  let renewedMe: MeResponse | null = null
   const previousFetch = globalThis.fetch
   globalThis.fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, ORIGIN)
     requests.push(url.pathname)
-    return respond(url.pathname, init)
+    if (url.pathname === '/api/shell/boot' && renewedMe) return json(shellBootFixture(renewedMe))
+    const response = await respond(url.pathname, init)
+    if (response.ok && url.pathname === '/api/auth/refresh') {
+      const payload = await response.clone().json() as { data: { me: MeResponse } }
+      renewedMe = payload.data.me
+    }
+    if (response.ok && url.pathname === '/api/shell/boot') {
+      const payload = await response.json() as { data: MeResponse }
+      return json(shellBootFixture(payload.data))
+    }
+    return response
   }
 
   const firstRender: { contentKey: string | null; me: MeResponse | null; state: string }[] = []
@@ -157,7 +169,7 @@ test('a return visit paints from the snapshot at once and the server answer repl
     const meAnswered = new Promise<void>((resolve) => { answerMe = resolve })
 
     const mount = await mountProvider(async (path) => {
-      if (path === '/api/auth/me') { await meAnswered; return json(me('Ada Lovelace')) }
+      if (path === '/api/shell/boot') { await meAnswered; return json(me('Ada Lovelace')) }
       return new Response('unexpected request', { status: 500 })
     })
     try {
@@ -166,7 +178,7 @@ test('a return visit paints from the snapshot at once and the server answer repl
       assert.equal(mount.first().state, 'authenticated')
       assert.equal(mount.first().me?.user.displayName, 'Ada')
       assert.ok(mount.first().contentKey, 'the snapshot session is the first content generation')
-      assert.deepEqual(mount.requests, ['/api/auth/me'])
+      assert.deepEqual(mount.requests, ['/api/shell/boot'])
 
       answerMe()
       await settle(mount.act)
@@ -183,7 +195,7 @@ test('a refused /me after a snapshot withdraws it and signs out with the reason'
     storeSession(token)
     await storeSnapshotFor(token, me())
 
-    const mount = await mountProvider((path) => path === '/api/auth/me'
+    const mount = await mountProvider((path) => path === '/api/shell/boot'
       ? json({ error: { code: 'ACCOUNT_DEACTIVATED', message: 'Deactivated' } }, 403)
       : new Response('unexpected request', { status: 500 }))
     try {
@@ -195,7 +207,7 @@ test('a refused /me after a snapshot withdraws it and signs out with the reason'
       assert.equal(dom.window.localStorage.getItem(SNAPSHOT_KEY), null)
       assert.equal(dom.window.localStorage.getItem(TOKEN_KEY), null)
       // A refusal that stands is final: no renewal was attempted for it.
-      assert.deepEqual(mount.requests, ['/api/auth/me'])
+      assert.deepEqual(mount.requests, ['/api/shell/boot'])
     } finally { await mount.unmount() }
   })
 })
@@ -236,7 +248,7 @@ test('an expired bearer paints its snapshot at once and renews behind it, with n
       assert.deepEqual(mount.requests, ['/api/auth/refresh'], 'the renewal is the first and only auth request')
       answerRefresh()
       await settle(mount.act)
-      assert.deepEqual(mount.requests, ['/api/auth/refresh'])
+      assert.deepEqual(mount.requests, ['/api/auth/refresh', '/api/shell/boot'])
       assert.equal(mount.state(), 'authenticated')
       assert.equal(mount.session().token, renewed)
       assert.equal(mount.session().me?.user.displayName, 'Renewed')
@@ -279,7 +291,7 @@ test('an imported bearer never paints from a snapshot or writes one', async () =
     storeSession(token, 'imported')
     await storeSnapshotFor(token, me())
 
-    const mount = await mountProvider((path) => path === '/api/auth/me'
+    const mount = await mountProvider((path) => path === '/api/shell/boot'
       ? json(me('Imported'))
       : new Response('unexpected request', { status: 500 }))
     try {
@@ -303,7 +315,7 @@ test('another tab’s bearer change withdraws the snapshot session until the new
 
     const mount = await mountProvider(async (path, init) => {
       const authorization = new Headers(init?.headers).get('authorization')
-      if (path !== '/api/auth/me') return new Response('unexpected request', { status: 500 })
+      if (path !== '/api/shell/boot') return new Response('unexpected request', { status: 500 })
       if (authorization === `Bearer ${other}`) { await otherAnswered; return json(me('Bea')) }
       return json(me('Ada'))
     })
@@ -336,19 +348,19 @@ test('a tab that comes back with a bearer gone due renews on its return, before 
     const renewed = bearer(7_200)
     const realNow = Date.now
     const mount = await mountProvider((path) => {
-      if (path === '/api/auth/me') return json(me())
+      if (path === '/api/shell/boot') return json(me())
       if (path === '/api/auth/refresh') return json({ me: me(), token: renewed })
       return new Response('unexpected request', { status: 500 })
     })
     try {
-      assert.deepEqual(mount.requests, ['/api/auth/me'])
+      assert.deepEqual(mount.requests, ['/api/shell/boot'])
       // An hour and more in the background: the renewal timer never ran.
       Date.now = () => realNow() + 3_700_000
       for (const type of ['online', 'pageshow']) {
         await mount.act(async () => { dom.window.dispatchEvent(new dom.window.Event(type)) })
       }
       await settle(mount.act)
-      assert.deepEqual(mount.requests, ['/api/auth/me', '/api/auth/refresh'], 'one renewal, shared by both events')
+      assert.deepEqual(mount.requests, ['/api/shell/boot', '/api/auth/refresh', '/api/shell/boot'], 'one renewal, shared by both events')
       assert.equal(mount.session().token, renewed)
     } finally {
       Date.now = realNow

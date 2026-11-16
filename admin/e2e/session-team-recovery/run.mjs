@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 
 const shots = resolve(process.env.NESSIE_SESSION_TEAM_EVIDENCE ?? '/tmp/nessie-session-team-evidence')
 const source = 'fullsend-team'
@@ -41,6 +42,7 @@ try {
     const requestTeam = token === jwt(successor) ? successor : source
     const reply = (data, status = 200) => route.fulfill({ status, json: { data } })
     if (path === '/api/auth/me') return reply(me(requestTeam))
+    if (path === '/api/shell/boot') return reply(shellBootFixture(me(requestTeam)))
     if (path === '/api/auth/uoa/team') {
       serverTeam = successor
       return reply({ token: jwt(serverTeam), me: me(serverTeam) })

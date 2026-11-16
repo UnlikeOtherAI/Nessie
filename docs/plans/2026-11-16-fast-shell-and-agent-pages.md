@@ -116,6 +116,16 @@ billing calls only), `packages/runtime/src/uoa-*.ts`,
   exactly what its own endpoint returns today (`/api/auth/me`, `/api/organizations/current`,
   `/api/themes`, `/api/billing/access`, `/api/hosts/team`, `/api/site-agent/pilot`), from one
   admission. `host` is an optional query input for `tenantTeam`.
+- `me` is required. Every other member carries either its exact endpoint DTO or is absent with that
+  endpoint's refusal under `refusals[member]` (`status`, `code`, `message`, and optional error
+  details). Seed refusals as that facade query's error state; an unrelated helper, theme,
+  organisation or billing-read failure must not block content its own endpoint would leave usable.
+  Known typed failures use the endpoint's own shared mapper. Unknown member failures use the global
+  handler's fixed 500, log and reporting path with the same request id, exactly once; other members
+  still answer. Never turn a fault into an empty success or invent an error code.
+- Payment-held boot stays reachable: `me`, `organization` and `billingAccess` still answer;
+  `themes`, `tenantTeam` and `siteAgentPilot` do not run and carry the existing
+  `402 BILLING_ACCESS_REQUIRED` refusal. Keep the current held-team appearance and recovery paths.
 - The admin starts with that one request, in parallel with the unauthenticated
   `/api/hosts/resolve`, and seeds each member into its existing key. `ThemeProvider`,
   `TenantHostGate`, the billing gate and the helper doorway then resolve from the cache with no

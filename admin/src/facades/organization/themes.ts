@@ -7,6 +7,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { useMutation } from '../../providers/useContentMutation'
+import { useShellBootRefusalSubscription } from '../auth/shell-boot'
 
 export const useThemeSettings = () => {
   const api = useApiClient()
@@ -14,13 +15,14 @@ export const useThemeSettings = () => {
   const context = useTeamContentContext()
   const queryKey = useMemo(() => themeSettingsKeys.scope(me?.user.id, me?.context.organizationId, me?.context.teamId),
     [me?.user.id, me?.context.organizationId, me?.context.teamId])
+  const enabled = sessionState === 'authenticated' && startupSettled !== false && !!me?.context.teamId
+  const subscribed = useShellBootRefusalSubscription(adminQueryClient, queryKey, enabled)
   useEffect(() => {
     const retire = () => { void adminQueryClient.cancelQueries({ queryKey, exact: true }) }
     context.signal.addEventListener('abort', retire, { once: true })
     return () => context.signal.removeEventListener('abort', retire)
   }, [context, queryKey])
-  return useQuery({ queryKey,
-    enabled: sessionState === 'authenticated' && startupSettled !== false && !!me?.context.teamId,
+  return useQuery({ queryKey, retryOnMount: false, enabled, subscribed,
     queryFn: async () => ThemeSettingsSchema.parse(await api.get('/api/themes')) }, adminQueryClient)
 }
 export const useThemeOperations = () => {
