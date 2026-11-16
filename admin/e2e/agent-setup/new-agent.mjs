@@ -35,7 +35,12 @@ const chatInput = (page) => page.getByPlaceholder('Describe the job…')
 const draftSummary = (page) => page.getByTestId('agent-draft-summary')
 // The draft sits beside the conversation on a wide layout only; on a phone
 // the conversation has the screen, and Advanced is where the draft is read.
-const draftShown = async (page) => draftSummary(page).isVisible()
+/**
+ * Whether the whole draft is drawn beside the conversation. Below 64rem the
+ * panel shows only its who-it-works-for picker, above the conversation, once
+ * there is a draft — so its label, not the panel, says which layout this is.
+ */
+const draftShown = async (page) => draftSummary(page).locator('.agent-draft-summary-label').isVisible()
 
 /** Advanced, with the description written. */
 const describe = async (page) => {
@@ -205,12 +210,19 @@ const designer = async (harness) => {
     await summary.getByText('Delivery Helper', { exact: true }).waitFor({ timeout: SETTLE_MS })
     await summary.getByText('Customer support', { exact: true }).waitFor()
     await summary.getByText('No web access', { exact: true }).waitFor()
-    // The Head of HR leaves who it works for to the person: chosen here, with Advanced's picker.
-    await summary.getByRole('group', { exact: true, name: 'Who will Delivery Helper work for?' }).waitFor()
-    assert.equal(await summary.getByRole('radio', { exact: true, name: 'The whole team' }).getAttribute('aria-checked'),
-      'true')
-    await summary.getByRole('radio', { exact: true, name: 'Just me' }).click()
+  } else {
+    // A phone keeps only the picker, above the conversation it does not crowd.
+    assert.equal(await draftSummary(page).getByText('Delivery Helper', { exact: true }).isVisible(), false)
+    const panel = await draftSummary(page).boundingBox()
+    const conversation = await page.locator('.agent-create-chat-conversation').boundingBox()
+    assert.ok(panel && conversation && panel.y + panel.height <= conversation.y + 1, 'the picker sits above the chat')
   }
+  // The Head of HR leaves who it works for to the person: chosen here, with Advanced's picker, on every width.
+  const hireFor = draftSummary(page).getByRole('group', { exact: true, name: 'Who will Delivery Helper work for?' })
+  await hireFor.waitFor({ timeout: SETTLE_MS })
+  assert.equal(await hireFor.getByRole('radio', { exact: true, name: 'The whole team' }).getAttribute('aria-checked'),
+    'true')
+  await hireFor.getByRole('radio', { exact: true, name: 'Just me' }).click()
 
   const { designerRequests } = await fixtureState(page)
   assert.equal(designerRequests.length, 1)
@@ -238,9 +250,7 @@ const designer = async (harness) => {
   assert.equal(await checkedLevel(page), 'medium')
   assert.equal(await webSwitch(page).getAttribute('aria-checked'), 'false')
   // The choice made beside the conversation is the draft's, so Advanced shows it.
-  if (shown) {
-    assert.equal(await page.getByRole('radio', { exact: true, name: 'Just me' }).getAttribute('aria-checked'), 'true')
-  }
+  assert.equal(await page.getByRole('radio', { exact: true, name: 'Just me' }).getAttribute('aria-checked'), 'true')
   await harness.shoot(page, 'new-advanced-drafted')
   await harness.close(page)
 
