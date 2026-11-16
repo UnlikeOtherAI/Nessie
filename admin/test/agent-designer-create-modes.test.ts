@@ -56,7 +56,8 @@ test('Advanced reuses the agent page’s fields and the one who-it-works-for pic
     assert.match(flow, new RegExp(`<${field} form=\\{form\\}`), `${field} is the page's own field`)
   }
   // Who it works for is the one picker every hiring surface draws, never a switch.
-  assert.match(flow, /<AgentVisibilityPicker\n\s+name=\{form\.state\.name\}\n\s+onChange=\{form\.actions\.setVisibility\}/)
+  assert.match(flow,
+    /<AgentVisibilityPicker\n\s+name=\{form\.state\.name\}\n\s+onChange=\{form\.actions\.setVisibility\}/)
   assert.doesNotMatch(flow, /setVisibility\(shared/)
   // Creation, failed conversation opening and retry without duplicate creation
   // are exercised through the real UI in agent-setup's --conversation-only journey.
