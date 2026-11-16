@@ -49,12 +49,12 @@
       "Un proprietar sau administrator al organizației face asta o singură dată. Permite configurarea și nimic mai mult: nu alege nimănui computerul sau modelul."
     ],
     "steps": [
-      "Deschideți <strong>Admin</strong> › <strong>Modele AI</strong>, cu organizația dvs. selectată sub <strong>Ale cui modele AI</strong>.",
+      "Deschideți <strong>Admin</strong> › <strong>Modele AI</strong>.",
       "La <strong>AI pe computerele oamenilor</strong>, activați <strong>Permiteți oamenilor să folosească AI pe propriile computere</strong>. Acum arată <strong>Activat pentru toți</strong>.",
       "Ca niciuna dintre echipe să nu o schimbe pentru sine, activați și <strong>Blochează AI pe computerele oamenilor pentru fiecare echipă</strong>."
     ],
     "after": [
-      "Alegeți o echipă sub <strong>Ale cui modele AI</strong> ca s-o setați doar pentru acea echipă. O echipă nu poate activa ce a dezactivat organizația, iar o echipă setată de o organizație blocată arată <strong>Blocat de organizație</strong>."
+      "Rândul de dedesubt, denumit după echipa în care lucrați, o setează doar pentru acea echipă. Pentru a o seta pentru altă echipă, treceți mai întâi la acea echipă. O echipă nu poate activa ce a dezactivat organizația, iar când organizația blochează setarea, rândul echipei nu este afișat."
     ]
   },
   "plan": {

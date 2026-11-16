@@ -725,9 +725,9 @@ rules.
   over ownership) goes behind the row's one `ContextMenu` button beside the
   value, not as more buttons. `wrapTitle` shows a complete filename or path
   when it is needed for a decision; other titles keep single-line truncation.
-- **Whose version of a page is showing is a `ScopeSelect`** — one labelled
-  dropdown at the right end of the header's navigation row, for Personal /
-  Team / Organisation. The Agents list uses a segmented `TabBar`
+- **A page has one version** ([scoped settings](scoped-settings.md)): no
+  header control switches it between a personal, a team's and the
+  organisation's copy. The Agents list uses a segmented `TabBar`
   (`radiogroup`) for Mine / Shared / Built-in at the top of its page body.
   Each choice owns one list and its pagination; built-ins never repeat below
   another tab.
@@ -944,9 +944,9 @@ rail (`components/shared/HelpRail.tsx`: `HelpRail`, `HelpRailLayout`,
 (`lg` and up) `HelpRailLayout` wraps the whole page shell: `ScreenHeader`,
 scrolling body and optional `PageFooter`. The rail starts at the page's top
 edge, beside the header, and scrolls independently of the body. It opens the
-first time and pushes the page as it slides in and out; below `lg` it slides over the
-content as a drawer with a scrim. Closing it is remembered per page
-(`nessie.help.<page>` in `localStorage`). `HelpRailLayout.onOpen` contributes
+first time in standalone layouts; the shared assistant starts closed. Below `lg` it slides over the content with a scrim.
+Open/closed state and mode are shared across pages, including retained pages (`nessie.help.rail` in `localStorage`).
+Old page keys and route parameters cannot override a newer choice. The initial address seeds an unsaved mode. `HelpRailLayout.onOpen` contributes
 the local doorway to `ScreenHeader`, which owns exactly one Help/chat action
 at the far right of its title row. The measured overflow can move it into More
 on narrow bars. Pressing the same action again dismisses the open Help or Chat
@@ -962,8 +962,8 @@ the shared rail, rather than drawing a second rail and drawer.
 
 A page with its own specialist contributes it through `HelpRail.assistant`.
 It appears as the third choice after Help and Assistant, with the shared
-`TabBar` primary tone. Opening a closed rail selects that specialist, even
-after a person last viewed Help or Assistant. The page keeps ownership of its
+`TabBar` primary tone. Reopening preserves the selected Help, Assistant or specialist. Leaving a specialist selects general Assistant;
+returning keeps Assistant selected until the person chooses the specialist again. The page keeps ownership of its
 conversation and providers through a portal; switching choices and dismissing
 the rail preserves its draft. Agent details and the newsletter builder use
 this shared surface instead of separate designer docks. A specialist is shown

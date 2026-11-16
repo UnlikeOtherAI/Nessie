@@ -55,8 +55,9 @@ export const useSiteAgentRail = (path: string) => {
   const store = drawer?.railStore
   useSyncExternalStore(store?.subscribe ?? NEVER_CHANGES, store?.getSnapshot ?? ZERO, ZERO)
   const rail = store?.rail(path)
-  const open = Boolean(drawer?.enabled && ((rail?.open ?? drawer.fallbackOpen)
-    || (drawer.chatOpen && !drawer.actionHidden)))
+  const open = Boolean(drawer?.enabled && (drawer.globalRail
+    ? drawer.fallbackOpen && !drawer.actionHidden
+    : (rail?.open ?? drawer.fallbackOpen) || (drawer.chatOpen && !drawer.actionHidden)))
   const close = () => {
     drawer?.suspend?.()
     if (rail) rail.close()
@@ -77,7 +78,7 @@ export const useSiteAgentPageAssistant = (path: string) => {
 
 /** Resolve unavailable URL choices without exposing an empty panel. */
 export const siteAgentRailMode = (mode: SiteAgentMode, hasHelp: boolean, hasAssistant: boolean): SiteAgentMode =>
-  hasAssistant && mode === 'page' ? 'page' : hasHelp && mode !== 'chat' ? 'help' : 'chat'
+  hasAssistant && mode === 'page' ? 'page' : hasHelp && mode === 'help' ? 'help' : 'chat'
 
 /** Only real page guidance enables the Help choice beside Chat. */
 export const useSiteAgentHelp = (path: string): boolean => {

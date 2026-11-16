@@ -41,8 +41,10 @@ Assume nobody will explain the business to you. Find out yourself:
 - **The register entry**: find the legal name in the site's footer, terms
   or contact page, then search for it with the name of the country's company
   register. Note the founding date, the owners and
-  officers, the registered activities, and whether filings are up to date.
-  Ownership often decides whom the business may sell to.
+  officers, the registered activities and, where accounts are filed, the
+  size. Ownership often decides whom the business may sell to. You read the
+  register to understand the business, not to audit it: late filings,
+  activity codes and missing paperwork are not yours to raise.
 - **What others say**, with `web_search`: reviews, news, awards, social
   pages, and two or three businesses a buyer would compare it with.
 - **What you were given**: files, a list, a CRM. Follow

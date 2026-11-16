@@ -82,7 +82,7 @@
     "figureAlt": "En agents sida på fliken Om, med raden av flikar från Om till Avancerat",
     "figureCaption": "En agents sida. Varje flik är en del av dess uppsättning.",
     "assistantTitle": "Få hjälp att ändra en agent",
-    "assistant": "På en agent du hanterar öppnar du <strong>Assistent</strong> längst till höger i namnraden, eller från <strong>Fler sidåtgärder</strong> på en liten skärm. Den markerade <strong>HR-chefen</strong> öppnas först. Be den ändra agentens instruktioner, namn, roll, modell eller verktyg. Du kan byta till <strong>Hjälp</strong> för skriftlig vägledning eller <strong>Assistent</strong> för allmän hjälp med sidan. När du stänger och öppnar panelen återgår den till HR-chefen och behåller din konversation och det ofärdiga meddelandet. HR-chefen är tillgänglig när instruktionerna har laddats, utom på Färdigheter och Minnen."
+    "assistant": "På en agent du hanterar öppnar du <strong>Assistent</strong> längst till höger i namnraden, eller från <strong>Fler sidåtgärder</strong> på en liten skärm. Välj <strong>HR-chefen</strong>. Be den ändra agentens instruktioner, namn, roll, modell eller verktyg. Du kan byta till <strong>Hjälp</strong> för skriftlig vägledning eller <strong>Assistent</strong> för allmän hjälp med sidan. På den här enheten minns panelen på alla sidor om den är öppen eller stängd och valet av Hjälp eller Assistent. När du lämnar designern visas den vanliga Assistenten. Samtalet och det ofärdiga meddelandet sparas. HR-chefen är tillgänglig när instruktionerna har laddats, utom på Färdigheter och Minnen."
   },
   "instructions": {
     "title": "Säg vad den ska göra",

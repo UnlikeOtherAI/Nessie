@@ -82,7 +82,7 @@
     "figureAlt": "Agento puslapis skirtuke Apie, su skirtukų eilute nuo Apie iki Išplėstinė",
     "figureCaption": "Agento puslapis. Kiekvienas skirtukas — viena jo nustatymų dalis.",
     "assistantTitle": "Gaukite pagalbos keičiant agentą",
-    "assistant": "Agente, kuriuo valdote, atidarykite <strong>Asistentas</strong> pavadinimo juostos dešinėje pusėje arba iš <strong>Daugiau puslapio veiksmų</strong> mažame ekrane. Pirmiausia atsidaro paryškintas <strong>HR vadovas</strong>. Paprašykite jo pakeisti agento instrukcijas, vardą, vaidmenį, modelį ar įrankius. Galite perjungti į <strong>Pagalba</strong> rašytinėms gairėms arba į <strong>Asistentas</strong> bendrai pagalbai su puslapiu. Uždarius ir vėl atidarius skydelį, grįžtama į HR vadovą, o pokalbis ir nebaigta žinutė išlieka. HR vadovas pasiekiamas, kai instrukcijos įkeltos, išskyrus Įgūdžių ir Atminties skirtukus."
+    "assistant": "Agente, kuriuo valdote, atidarykite <strong>Asistentas</strong> pavadinimo juostos dešinėje pusėje arba iš <strong>Daugiau puslapio veiksmų</strong> mažame ekrane. Pasirinkite <strong>HR vadovas</strong>. Paprašykite jo pakeisti agento instrukcijas, vardą, vaidmenį, modelį ar įrankius. Galite perjungti į <strong>Pagalba</strong> rašytinėms gairėms arba į <strong>Asistentas</strong> bendrai pagalbai su puslapiu. Šiame įrenginyje skydelis visuose puslapiuose prisimena, ar yra atidarytas, ar uždarytas, ir Pagalbos arba Asistento pasirinkimą. Išėjus iš dizainerio rodomas bendrasis Asistentas. Pokalbis ir nebaigta žinutė išlieka. HR vadovas pasiekiamas, kai instrukcijos įkeltos, išskyrus Įgūdžių ir Atminties skirtukus."
   },
   "instructions": {
     "title": "Pasakykite jam, ką daryti",

@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 
 import { useViewport } from '../../hooks/useViewport'
-import { useHelpRailPreference } from '../../hooks/useHelpRailPreference'
+import { useHelpRailMode, useHelpRailPreference } from '../../hooks/useHelpRailPreference'
 import { Icon } from '../primitives/icons'
 import { SectionLabel } from '../primitives/SectionLabel'
 import { TabBar } from '../primitives/TabBar'
@@ -23,7 +23,7 @@ import { SiteAgentChatSurface } from './SiteAgentChatSurface'
  * header to the footer, and pushes the content when it slides in and out.
  * Below the `lg` breakpoint the page
  * cannot give up the width, so the same rail slides over the content as a
- * drawer with a scrim. Closing it is remembered per page; when it is closed,
+ * drawer with a scrim. Closing it is remembered across pages; when it is closed,
  * the screen header owns one Help action at the far right of its title row.
  * The same action opens the shared Help and chat rail when it is available.
  *
@@ -35,9 +35,9 @@ const RAIL_WIDTH = '19rem'
 
 
 /**
- * Open or closed, for one page. The first visit opens the rail beside the
+ * Open or closed, shared across pages. The first visit opens the rail beside the
  * content on a wide screen and keeps it closed where it would be a drawer; a
- * person's last choice on this page wins after that. `initialOpen` pins the
+ * person's last choice wins after that. `initialOpen` supplies the
  * start for a fixture; `defaultOpen` is a page's own first-visit answer where
  * the wide-screen default would take width from the page's real explanation.
  */
@@ -45,7 +45,7 @@ export const useHelpRail = (page: string, initialOpen?: boolean, defaultOpen?: b
   const wide = useViewport().atLeast.lg
   const agent = useSiteAgentDrawer()
   const path = useLocation().pathname
-  const { open, setOpen } = useHelpRailPreference(page, initialOpen, defaultOpen ?? wide)
+  const { open, setOpen } = useHelpRailPreference(initialOpen, defaultOpen ?? wide)
   const registerRail = agent?.registerRail
   useEffect(() => registerRail?.(`${path}:${page}`, { path, wide,
     show: () => setOpen(true), close: () => setOpen(false), open,
@@ -71,10 +71,15 @@ export const HelpRail = ({ children, id, onClose, global = false, hasHelp = true
   const store = agent?.railStore
   const { contribution, portal } = usePageAssistantContribution(id, path, assistant, !global ? store : undefined)
   const pageAssistant = global ? store?.pageAssistant(path) : contribution
-  const [localMode, setLocalMode] = useTabParam('assistant', ['help', 'chat', 'page'] as const, assistant ? 'page' : 'help')
-  const requestedMode = agent?.enabled ? agent.mode : localMode === 'chat' ? 'help' : localMode
+  const [routeMode, selectRouteMode] = useTabParam('assistant', ['help', 'chat', 'page'] as const, assistant ? 'page' : 'help')
+  const [initialMode] = useState(routeMode)
+  const local = useHelpRailMode(initialMode)
+  const requestedMode = agent?.enabled ? agent.mode : local.mode === 'page' && pageAssistant ? 'page' : 'help'
   const mode = siteAgentRailMode(requestedMode, hasHelp, Boolean(pageAssistant))
-  const selectMode = agent?.enabled ? agent.setMode : setLocalMode
+  const selectMode = agent?.enabled ? agent.setMode : (next: SiteAgentMode) => {
+    local.setMode(next)
+    selectRouteMode(next)
+  }
   const chat = Boolean(agent?.enabled && mode === 'chat')
   const page = mode === 'page'
   const compact = global && (chat || Boolean(pageAssistant))

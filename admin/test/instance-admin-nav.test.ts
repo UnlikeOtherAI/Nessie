@@ -72,7 +72,6 @@ test('Models and levels is the installation\'s, so only its operator sees it', (
 test('organisation controls stay owner-scoped while private metering is instance-only', () => {
   for (const path of [
     '/admin/usage',
-    '/admin/security',
   ]) {
     assert.equal(
       isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })),

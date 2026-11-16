@@ -1,8 +1,8 @@
 {
-  "scopeLabel": "Čí AI modely",
   "intro": {
     "organisation": "Zvolte, kde smí běžet modely AI vaší organizace.",
-    "team": "Zvolte, kde smí běžet modely AI, které používá tým {{team}}."
+    "manager": "Zvolte, kde smí běžet modely AI vaší organizace a týmu {{team}}.",
+    "reader": "Modely AI, které mohou používat lidé v týmu {{team}}."
   },
   "rows": {
     "label": "Nastavení",
@@ -13,7 +13,6 @@
       "off": "Vypnuto",
       "onEveryone": "Zapnuto pro všechny",
       "onTeam": "Zapnuto pro tým {{team}}",
-      "lockedAbove": "Uzamčeno organizací",
       "lock": "Uzamknout AI na vlastních počítačích pro všechny týmy",
       "turnOn": "Povolit lidem AI na vlastních počítačích",
       "turnOff": "Zakázat lidem AI na vlastních počítačích",
@@ -21,7 +20,12 @@
       "unavailable": "Nepodařilo se ověřit, zda to smíte nastavit. Zkuste to za chvíli.",
       "forbidden": "Vidí a nastavuje to jen správce organizace.",
       "saved": "AI na vlastních počítačích uloženo.",
-      "saveFailed": "AI na vlastních počítačích se nepodařilo uložit."
+      "saveFailed": "AI na vlastních počítačích se nepodařilo uložit.",
+      "sameAsOrganisation": "Stejně jako organizace",
+      "offTeam": "Vypnuto pro tým {{team}}",
+      "teamTitle": "AI na vlastních počítačích v týmu {{team}}",
+      "teamTurnOn": "Povolit lidem v týmu {{team}} AI na vlastních počítačích",
+      "teamTurnOff": "Zakázat lidem v týmu {{team}} AI na vlastních počítačích"
     }
   },
   "models": {
@@ -68,8 +72,6 @@
       "ownComputers": "AI na vlastních počítačích",
       "ownComputersText": "Umožňuje lidem používat model nainstalovaný na jejich vlastním počítači, například místní Ollamu. Jen to povoluje nastavení; každý si stále volí vlastní počítač a model. Uzamčení pro všechny týmy brání týmu změnit to pro sebe.",
       "words": "Co znamenají slova",
-      "whoDecidesOrganisation": "Model za každou úrovní vybírá provozovatel této Nessie. Vlastníci a správci organizace volí, kde smí tyto modely běžet. Tým si může zvolit užší místo, nikdy širší. Tým vedle Organizace je ten, ve kterém právě pracujete.",
-      "whoDecidesTeam": "{{team}} si může zvolit užší místo než organizace, nikdy širší. Volbu organizace mění vlastníci a správci na kartě Organizace.",
       "residency": "Kde modely běží",
       "residencyText": "Každý model běží na počítačích svého poskytovatele. Pouze Evropa drží modely organizace v Evropské unii. Evropa a Spojené státy přidává poskytovatele hostované ve Spojených státech. Kdekoli přidává všechny ostatní poskytovatele, včetně těch hostovaných v Číně. Obě užší volby používají jen poskytovatele, jejichž umístění Nessie zná.",
       "levels": "Úrovně",
@@ -79,7 +81,8 @@
       "runsOn": "Běží na",
       "runsOnMeaning": "model, který tu za úroveň odpovídá.",
       "ownModel": "Vlastní model osoby",
-      "ownModelMeaning": "model na něčím vlastním počítači nebo tarif AI, který si daná osoba platí sama. Organizace ho nevybírá ani neplatí."
+      "ownModelMeaning": "model na něčím vlastním počítači nebo tarif AI, který si daná osoba platí sama. Organizace ho nevybírá ani neplatí.",
+      "whoDecidesText": "Model za každou úrovní vybírá provozovatel této Nessie. Vlastníci a správci organizace volí, kde smí tyto modely běžet, a pro tým, ve kterém právě pracují, mohou zvolit užší místo, nikdy širší. Chcete-li změnit volbu jiného týmu, přepněte se do něj."
     },
     "plan": {
       "words": "Co znamenají slova",
@@ -253,8 +256,6 @@
     "models": "Modely: {{models}}.",
     "unavailable": "Pro tuto volbu není na této Nessie nastaven žádný model. Obraťte se na jejího provozovatele.",
     "sameAsOrganisation": "Stejně jako organizace ({{residency}})",
-    "lockedByOrganisation": "Organizace nastavila pro všechny týmy: {{residency}}.",
-    "nothingNarrower": "Organizace povoluje {{residency}}, což je už nejužší volba.",
     "lock": "Uzamknout místo, kde modely běží, pro všechny týmy",
     "lockDetail": "Když je vypnuto, může vlastník nebo správce zvolit pro tým užší místo.",
     "saved": "Místo, kde modely běží, bylo uloženo.",
@@ -264,7 +265,9 @@
     "confirmBodyOrganisation": "Od příštího běhu použije každý agent na modelech organizace modely pro tuto volbu. Týmy, které si zvolily užší místo, si svou volbu ponechají. Agentů na vlastním modelu některé osoby se to netýká.",
     "confirmBodyTeam": "Od příštího běhu použije každý agent v týmu {{team}} na modelech organizace modely pro tuto volbu. Agentů na vlastním modelu některé osoby se to netýká.",
     "confirm": "Změnit",
-    "notChosen": "Zatím nebylo nic zvoleno, takže platí {{residency}}."
+    "notChosen": "Zatím nebylo nic zvoleno, takže platí {{residency}}.",
+    "teamTitle": "Kde běží modely týmu {{team}}",
+    "inForce": "Tým {{team}} používá: {{residency}}."
   },
   "levels": {
     "title": "Úrovně, ze kterých lidé vybírají",

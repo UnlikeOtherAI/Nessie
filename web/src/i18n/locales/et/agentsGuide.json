@@ -82,7 +82,7 @@
     "figureAlt": "Agendi leht vahekaardil Teave, rida vahekaartidest Teave kuni Täpsemalt",
     "figureCaption": "Agendi leht. Iga vahekaart on üks osa tema seadistusest.",
     "assistantTitle": "Saa abi agendi muutmisel",
-    "assistant": "Agendil, mida haldad, ava <strong>Assistent</strong> pealkirjariba kõige paremas servas või väikesel ekraanil valikust <strong>Veel lehe toiminguid</strong>. Esile tõstetud <strong>Personalijuht</strong> avaneb esimesena. Palu tal muuta agendi juhiseid, nime, rolli, mudelit või tööriistu. Kirjalike juhiste jaoks võid lülituda <strong>Abile</strong> ja lehe üldise abi jaoks <strong>Assistendile</strong>. Paneeli sulgemine ja uuesti avamine viib tagasi personalijuhi juurde ning säilitab sinu vestluse ja pooleliolevat sõnumit. Personalijuht on saadaval, kui juhised on laadinud, välja arvatud vahekaartidel Oskused ja Mälestused."
+    "assistant": "Agendil, mida haldad, ava <strong>Assistent</strong> pealkirjariba kõige paremas servas või väikesel ekraanil valikust <strong>Veel lehe toiminguid</strong>. Vali <strong>Personalijuht</strong>. Palu tal muuta agendi juhiseid, nime, rolli, mudelit või tööriistu. Kirjalike juhiste jaoks võid lülituda <strong>Abile</strong> ja lehe üldise abi jaoks <strong>Assistendile</strong>. Selles seadmes jätab paneel kõigil lehtedel meelde, kas see on avatud või suletud ning kas valisid Abi või Assistendi. Kujundajast lahkudes kuvatakse üldine Assistent. Vestlus ja pooleli olev sõnum säilivad. Personalijuht on saadaval, kui juhised on laadinud, välja arvatud vahekaartidel Oskused ja Mälestused."
   },
   "instructions": {
     "title": "Ütle talle, mida teha",

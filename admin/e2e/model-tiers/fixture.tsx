@@ -1,9 +1,10 @@
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type {
-  ModelTierPlanSettings,
-  WriteModelResidencyBody,
-  WriteModelTierPlanBody,
+import {
+  MODEL_RESIDENCIES,
+  type ModelTierPlanSettings,
+  type WriteModelResidencyBody,
+  type WriteModelTierPlanBody,
 } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -11,8 +12,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { AgentModelField } from '../../src/components/features/agents/designer/AgentModelField'
-import { ModelsScopeHome } from '../../src/components/features/inference-models/home/ModelsScopeHome'
-import type { ModelsScope } from '../../src/components/features/inference-models/home/models-home-model'
+import { ModelsHomeScreen } from '../../src/components/features/inference-models/home/ModelsHomeScreen'
 import { AgentModelChip } from '../../src/components/features/model-tiers/AgentModelChip'
 import { ModelTierLabel } from '../../src/components/features/model-tiers/ModelTierLabel'
 import { tierOptions } from '../../src/components/features/model-tiers/tier-options'
@@ -27,28 +27,29 @@ import '../../src/styles.css'
  * Model levels and where models run, in the real components over a stubbed
  * API (docs/standards/inference-model-availability.md).
  *
- * `TierPlanScreen` (fed as its route feeds it), `ModelsScopeHome`,
+ * `TierPlanScreen` (fed as its route feeds it), `ModelsHomeScreen`,
  * `AgentModelField`, `ModelTierLabel` and `AgentModelChip` render; only the
  * transport is fake, and every write lands on `window.__modelTiersFixture.writes`
  * for the runner. `?scenario=` picks: `plan` (Super users › Models and levels;
  * `&state=withdrawn` with a saved model the list no longer has, `&tab=`),
- * `residency` (Admin › AI models at the organisation), `residency-team` (at a
- * team under an organisation on Europe and United States; `&orglock=1` with
- * the organisation's choice fixed for every team), `picker` (an agent's model
- * field with the levels and a linked plan) and `labels` (an agent's level
- * named on the About tab and in a channel's agent drawer).
+ * `residency` (Admin › AI models for an owner working in the Product team;
+ * `&org=eu|eu_us|global` the organisation's choice, `&orglock=1` with it fixed
+ * for every team, `&viewer=reader` for somebody who only reads it), `picker`
+ * (an agent's model field with the levels and a linked plan) and `labels` (an
+ * agent's level named on the About tab and in a channel's agent drawer).
  */
 
 const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'plan'
 const TEAM_ID = '70000000-0000-4000-8000-000000000001'
 const AGENT_ID = '70000000-0000-4000-8000-000000000002'
-const TEAM: ModelsScope = { kind: 'team', teamId: TEAM_ID, teamName: 'Product' }
+const USER_ID = '70000000-0000-4000-8000-000000000004'
+const reader = params.get('viewer') === 'reader'
 
 const seed: ResidencySeed = {
-  organisation: scenario === 'residency-team' ? 'eu_us' : null,
+  organisation: MODEL_RESIDENCIES.find((residency) => residency === params.get('org')) ?? null,
   organisationLocked: params.get('orglock') === '1',
-  scope: scenario === 'residency-team' ? 'team' : 'organisation',
+  scope: 'organisation',
   team: null,
   without: null,
 }
@@ -56,21 +57,35 @@ const seed: ResidencySeed = {
 type Write = { body: unknown; path: string }
 const fixture = {
   plan: planSettings(params.get('state')),
-  residency: residencySettings(seed),
   seed,
   writes: [] as Write[],
 }
+/** The one route answers for the level it is asked about, as the server does. */
+const residencyAt = (scope: ResidencySeed['scope']) => residencySettings({ ...fixture.seed, scope })
 Object.assign(window, { __modelTiersFixture: fixture })
 
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
   if (url.pathname === '/api/inference/tier-plan') return fixture.plan
-  if (url.pathname === '/api/inference/residency') return fixture.residency
-  if (url.pathname === '/api/inference/tiers') {
-    return { referenceCredits: 1000, residency: 'global', tiers: offersOf(SAVED_PLAN, 'global') }
+  if (url.pathname === '/api/inference/residency') {
+    return residencyAt(url.searchParams.get('scope') === 'team' ? 'team' : 'organisation')
   }
-  if (url.pathname === '/api/organizations/current') return { administration: { status: 'allowed' }, id: TEAM_ID, name: 'Kilo Mayo' }
+  if (url.pathname === '/api/inference/tiers') {
+    // What the working team's people are offered: its residency in force.
+    const { effective } = residencyAt('team')
+    return { referenceCredits: 1000, residency: effective, tiers: offersOf(SAVED_PLAN, effective) }
+  }
+  if (url.pathname === '/api/organizations/current') {
+    return { administration: { status: reader ? 'forbidden' : 'allowed' }, id: TEAM_ID, name: 'Kilo Mayo' }
+  }
   if (url.pathname === '/api/settings/scoped') return { settings: [] }
+  if (url.pathname === '/api/teams') return [{ id: TEAM_ID, name: 'Product' }]
+  if (url.pathname === '/api/users') {
+    return [
+      { displayName: 'Olivia Owner', email: 'olivia@example.test', id: '70000000-0000-4000-8000-000000000005', role: 'owner' },
+      { displayName: 'Mia Member', email: 'mia@example.test', id: USER_ID, role: 'member' },
+    ]
+  }
   throw new Error(`The fixture has no answer for GET ${path}`)
 }
 
@@ -91,8 +106,7 @@ const put = async (path: string, body: unknown): Promise<unknown> => {
     fixture.seed = write.scope === 'team'
       ? { ...fixture.seed, team: write.value }
       : { ...fixture.seed, organisation: write.value, organisationLocked: write.locked ?? false }
-    fixture.residency = residencySettings(fixture.seed)
-    return fixture.residency
+    return residencyAt(write.scope === 'team' ? 'team' : 'organisation')
   }
   throw new Error(`The fixture has no answer for PUT ${path}`)
 }
@@ -107,8 +121,16 @@ const client = {
 } as unknown as ApiClient
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-// Signed in, so the page asks who may administer the organisation; nobody in particular.
-const session = { me: null, sessionState: 'authenticated', startupSettled: true, token: null } as AuthSessionContextValue
+// Signed in and working in the Product team: an owner, or — `viewer=reader` — a member.
+const session = {
+  me: {
+    context: { organizationId: '70000000-0000-4000-8000-000000000006', teamId: TEAM_ID },
+    user: { id: USER_ID, roleIds: [reader ? 'member' : 'owner'] },
+  },
+  sessionState: 'authenticated',
+  startupSettled: true,
+  token: null,
+} as unknown as AuthSessionContextValue
 
 const plan: AgentModelOption = {
   displayName: 'GPT-5 (ChatGPT Plus)',
@@ -206,17 +228,14 @@ const PlanScenario = () => {
 
 const ResidencyScenario = () => (
   <div className="flex h-screen flex-col" data-testid="models-residency-page">
-    <ModelsScopeHome
-      scope={scenario === 'residency-team' ? TEAM : { kind: 'organisation' }}
-      scopeStrip={null}
-    />
+    <ModelsHomeScreen />
   </div>
 )
 
 const Scenario = () => {
   if (scenario === 'picker') return <PickerScenario />
   if (scenario === 'labels') return <LabelsScenario />
-  if (scenario === 'residency' || scenario === 'residency-team') return <ResidencyScenario />
+  if (scenario === 'residency') return <ResidencyScenario />
   return <PlanScenario />
 }
 

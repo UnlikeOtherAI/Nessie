@@ -34,7 +34,7 @@
       "Pritisnite <strong>Pošalji…</strong>. Nessie čita popis i kaže vam tko je izostavljen i zašto. Pritisnite <strong>Pošalji osobama: …</strong> ili upotrijebite <strong>Zakaži…</strong> da odaberete vrijeme."
     ],
     "after": [
-      "U uređivaču otvorite <strong>Pomoćnik</strong> u naslovnoj traci ili pod <strong>Više radnji na stranici</strong>. Istaknuti <strong>Newsletter dizajner</strong> otvara se prvi: zamolite ga da napiše, preslaže ili oblikuje e-poruku. <strong>Pomoć</strong> daje pisane upute, a <strong>Pomoćnik</strong> nudi opću pomoć za stranicu. Zatvaranje i ponovno otvaranje vraća na Newsletter dizajner s razgovorom netaknutim.",
+      "U uređivaču otvorite <strong>Pomoćnik</strong> u naslovnoj traci ili pod <strong>Više radnji na stranici</strong>. Odaberite <strong>Newsletter dizajner</strong>: zamolite ga da napiše, preslaže ili oblikuje e-poruku. <strong>Pomoć</strong> daje pisane upute, a <strong>Pomoćnik</strong> nudi opću pomoć za stranicu. Na ovom uređaju panel na svim stranicama pamti je li otvoren ili zatvoren i izbor Pomoći ili Asistenta. Kad napustite dizajner, prikazuje se opći Asistent. Razgovor i nedovršena poruka ostaju sačuvani.",
       "E-poruke odlaze otprilike dvadeset u minuti. Poslana e-poruka se ne može povući, a poslana kampanja se ne može uređivati; upotrijebite <strong>Dupliciraj</strong> da iz nje započnete novu."
     ],
     "figure": {

@@ -82,7 +82,7 @@
     "figureAlt": "Aģenta lapa cilnē Par, ar cilņu rindu no Par līdz Papildu",
     "figureCaption": "Aģenta lapa. Katra cilne ir viena tā iestatījumu daļa.",
     "assistantTitle": "Saņemiet palīdzību, mainot aģentu",
-    "assistant": "Aģentam, ko pārvaldāt, atveriet <strong>Asistents</strong> virsrakstjoslas tālākajā labajā pusē vai no <strong>Vairāk lapas darbību</strong> mazākā ekrānā. Vispirms atveras izcelts <strong>HR vadītājs</strong>. Lūdziet tam mainīt aģenta norādījumus, nosaukumu, lomu, modeli vai rīkus. Varat pārslēgties uz <strong>Palīdzība</strong> rakstiskām norādēm vai uz <strong>Asistents</strong> vispārīgai palīdzībai ar lapu. Aizverot un atverot paneli, atgriezīsieties pie HR vadītāja, un jūsu saruna un nepabeigtā ziņa paliks. HR vadītājs ir pieejams, kad norādījumi ir ielādēti, izņemot cilnēs Prasmes un Atmiņas."
+    "assistant": "Aģentam, ko pārvaldāt, atveriet <strong>Asistents</strong> virsrakstjoslas tālākajā labajā pusē vai no <strong>Vairāk lapas darbību</strong> mazākā ekrānā. Izvēlieties <strong>HR vadītājs</strong>. Lūdziet tam mainīt aģenta norādījumus, nosaukumu, lomu, modeli vai rīkus. Varat pārslēgties uz <strong>Palīdzība</strong> rakstiskām norādēm vai uz <strong>Asistents</strong> vispārīgai palīdzībai ar lapu. Šajā ierīcē panelis visās lapās atceras, vai tas ir atvērts vai aizvērts, un Palīdzības vai Asistenta izvēli. Izejot no dizainera, parādās vispārīgais Asistents. Saruna un nepabeigtā ziņa saglabājas. HR vadītājs ir pieejams, kad norādījumi ir ielādēti, izņemot cilnēs Prasmes un Atmiņas."
   },
   "instructions": {
     "title": "Pastāstiet tam, ko darīt",

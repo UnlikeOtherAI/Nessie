@@ -124,36 +124,39 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
     const verification = (await verifySessionToken(token, deps.authSecret))
     if (!verification.ok) return reject(401, verification.code, verification.message)
 
-    const user = await deps.prisma.user.findUnique({
-      where: { id: verification.claims.sub },
-    })
+    // The local checks are independent reads of the verified claims, so they share one round trip.
+    // Their refusals are still decided in this order: person, token version, session, organisation, team.
+    const { claims } = verification
+    const identity = claims.uoaIdentity
+    const [user, sessionRevoked, sessionActive, organization, selected] = await Promise.all([
+      deps.prisma.user.findUnique({ where: { id: claims.sub } }),
+      deps.isSessionRevokedById(claims.sid),
+      hasActiveUserSession(deps.prisma, claims.sub, claims.sid),
+      deps.prisma.organization.findUnique({ where: { id: claims.org }, select: { externalOrgId: true } }),
+      identity ? deps.prisma.team.findFirst({ where: { id: claims.team,
+        project: { organizationId: claims.org }, externalOrgId: identity.organizationId,
+        externalTeamId: identity.teamId, systemManaged: false }, select: { id: true } }) : null,
+    ])
     if (!user) return reject(401, 'USER_NOT_FOUND', 'User no longer exists')
 
-    if (isSessionTokenRevoked(verification.claims, user.tokenVersion)) {
+    if (isSessionTokenRevoked(claims, user.tokenVersion)) {
       return reject(401, 'TOKEN_REVOKED', 'Session has been revoked')
     }
-    if (await deps.isSessionRevokedById(verification.claims.sid)) {
+    if (sessionRevoked) {
       return reject(401, 'TOKEN_REVOKED', 'Session has been revoked')
     }
-    if (!(await hasActiveUserSession(deps.prisma, verification.claims.sub, verification.claims.sid))) {
+    if (!sessionActive) {
       return reject(401, 'TOKEN_REVOKED', 'Session has been revoked')
     }
 
-    const organization = await deps.prisma.organization.findUnique({
-      where: { id: verification.claims.org }, select: { externalOrgId: true },
-    })
     if (!organization) return reject(403, 'NOT_A_MEMBER', 'This organisation is no longer available.')
     let localRole: string | undefined
     if (organization.externalOrgId) {
-      const identity = verification.claims.uoaIdentity
-      if (verification.claims.providerType !== 'uoa' || !identity?.assuranceCredentialId
+      if (claims.providerType !== 'uoa' || !identity?.assuranceCredentialId
         || !user.uoaSub || identity.subject !== user.uoaSub
         || identity.organizationId !== organization.externalOrgId) {
         return reject(403, 'UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
       }
-      const selected = await deps.prisma.team.findFirst({ where: { id: verification.claims.team,
-        project: { organizationId: verification.claims.org }, externalOrgId: identity.organizationId,
-        externalTeamId: identity.teamId, systemManaged: false }, select: { id: true } })
       if (!selected && request.routeOptions.config.sessionAuthority !== 'billing') return reject(403, 'UOA_SELECTED_TEAM_REQUIRED',
         'Renew your session to verify your current team access.')
     } else {
