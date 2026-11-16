@@ -1,3 +1,4 @@
+import type { ShellRead } from './shell-read.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
@@ -29,7 +30,7 @@ import { UoaBillingError } from '../services/uoa-billing-client.js'
 // channel so the recipient's other devices sync read state.
 export const registerAlertRoutes = (
   app: FastifyInstance, deps: RouteDeps, invitationDisplay: InvitationAlertDisplayDeps = {},
-): void => {
+) => {
   invitationDisplay = { assuranceResolver: deps.uoaAssuranceResolver, ...invitationDisplay }
   const { prisma, realtimeHub, requireActorContext, buildChannelRealtimeScopes } = deps
 
@@ -110,7 +111,7 @@ export const registerAlertRoutes = (
     return createApiResponse(ListAlertsResponseSchema.parse(displayed), result.meta)
   })
 
-  app.get('/api/alerts/summary', async (request, reply) => {
+  const readSummary: ShellRead = async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const reader = await admitBellReader(actorContext, reply)
@@ -123,7 +124,8 @@ export const registerAlertRoutes = (
       userId: actorContext.actor.actorId,
     })
     return createApiResponse(AttentionSummarySchema.parse(summary))
-  })
+  }
+  app.get('/api/alerts/summary', readSummary)
 
   app.post('/api/alerts/read', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -199,4 +201,5 @@ export const registerAlertRoutes = (
       }),
     )
   })
+  return { readSummary }
 }

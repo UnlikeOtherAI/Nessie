@@ -14,7 +14,7 @@ import type { RouteDeps } from './types.js'
 const BodySchema = z.object({ ticket: z.string().min(1).max(4096) }).strict()
 const PrepareSchema = z.object({ requestId: z.string().uuid() }).strict()
 
-export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps, roster: UoaRosterDeps): void => {
+export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps, roster: UoaRosterDeps) => {
   const { prisma, requireActorContext, authSecret } = deps
   const rosterDeps = { ...roster, assuranceResolver: roster.assuranceResolver ?? deps.uoaAssuranceResolver }
   const access = async (actor: AuthorizedActionContext) => {
@@ -129,4 +129,10 @@ export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps,
       throw error
     }
   })
+  return { readArchiveAccess: async (request: Parameters<RouteDeps['requireActorContext']>[0],
+    reply: Parameters<RouteDeps['requireActorContext']>[1]) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    return createApiResponse(await access(actor))
+  } }
 }

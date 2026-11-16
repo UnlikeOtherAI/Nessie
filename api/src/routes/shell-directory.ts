@@ -1,3 +1,5 @@
+import { readShellMember } from './shell-read.js'
+import type { ShellReads } from './shell.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { AgentIdentityRecordSchema, ShellDirectorySchema, isAdminActor } from '@nessie/schemas'
@@ -8,10 +10,16 @@ import { listFavorites } from '../services/favorites.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import type { RouteDeps } from './types.js'
 
-export const registerShellDirectoryRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerShellDirectoryRoutes = (app: FastifyInstance, deps: RouteDeps, reads: ShellReads): void => {
   app.get('/api/shell/directory', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const people = await readShellMember(reads.readUsers, request, reply)
+    if (reply.sent) return reply
+    const products = await readShellMember(reads.readProducts, request, reply)
+    if (reply.sent) return reply
+    const retiredAgentIds = await readShellMember(reads.readRetiredAgentIds, request, reply)
+    if (reply.sent) return reply
     const organizationId = actor.tenant.organizationId
     const teamId = selectedTeamIdOf(actor.tenant)
     const userId = actor.actor.actorId
@@ -35,7 +43,7 @@ export const registerShellDirectoryRoutes = (app: FastifyInstance, deps: RouteDe
       jitsi: isCallLinkProviderConfigured('jitsi'),
       microsoft_teams: isCallLinkProviderConfigured('microsoft_teams'),
     }
-    return createApiResponse(ShellDirectorySchema.parse({ channels, projects,
+    return createApiResponse(ShellDirectorySchema.parse({ people, products, retiredAgentIds, channels, projects,
       teams: teams.map(team => ({ ...team, callProviderAvailability })),
       favorites, personalAssistant, agentIdentities,
     }))

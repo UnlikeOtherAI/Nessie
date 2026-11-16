@@ -1,3 +1,4 @@
+import type { ShellRead } from '../shell-read.js'
 import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import {
@@ -45,7 +46,7 @@ export const registerIntegrationProductRoutes = (
   // DeepCRM cannot be reached from a test; its sync's probe is the seam.
   deepCrmProbe?: DeepCrmProbeFn,
   deepCrmConnectCalls: DeepCrmConnectCalls = {},
-): void => {
+) => {
   // DeepCRM's Refresh / Sync as me and the member-safe agent-tools read.
   registerDeepCrmRoutes(app, deps, deepCrmProbe)
   const {
@@ -88,7 +89,7 @@ export const registerIntegrationProductRoutes = (
     { teamId, available: Boolean(deps.deepCrmMcpIdentity) },
   )
 
-  app.get('/api/integrations/products', async (request, reply) => {
+  const readProducts: ShellRead = async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -110,7 +111,8 @@ export const registerIntegrationProductRoutes = (
     return createApiResponse(IntegratedProductResponseSchema.array().parse(
       await withTeamReadiness(products, actorContext, actorContext.tenant.teamId),
     ))
-  })
+  }
+  app.get('/api/integrations/products', readProducts)
 
   app.get('/api/integrations/products/:productSlug/manifest', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -332,4 +334,5 @@ export const registerIntegrationProductRoutes = (
     const [withReadiness] = await withTeamReadiness([product], actorContext, teamId)
     return createApiResponse(IntegratedProductResponseSchema.parse(withReadiness))
   })
+  return { readProducts }
 }

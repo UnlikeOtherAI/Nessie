@@ -8,11 +8,12 @@ import { registerIntegrationProductRoutes } from './integrations/products.js'
 import { registerResearchRunRoutes } from './integrations/research-runs.js'
 import type { RouteDeps } from './types.js'
 
-export const registerIntegrationRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  registerIntegrationProductRoutes(app, deps)
+export const registerIntegrationRoutes = (app: FastifyInstance, deps: RouteDeps) => {
+  const shellReads = registerIntegrationProductRoutes(app, deps)
   registerDeepWaterArtifactRoutes(app, deps)
   registerResearchRunRoutes(app, deps)
   registerDeepWaterEventRoutes(app, deps)
   registerIntegrationHandoffRoutes(app, deps)
   registerExternalAgentProductRoutes(app, deps)
+  return shellReads
 }

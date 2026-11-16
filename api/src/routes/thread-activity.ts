@@ -1,3 +1,4 @@
+import type { ShellRead } from './shell-read.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -6,8 +7,8 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listThreadActivity, ThreadActivityReadChangedError } from '../services/thread-activity.js'
 import type { RouteDeps } from './types.js'
 
-export const registerThreadActivityRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/threads/activity', async (request, reply) => {
+export const registerThreadActivityRoutes = (app: FastifyInstance, deps: RouteDeps) => {
+  const readThreadActivity: ShellRead = async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!deps.requireUserActor(actorContext, reply)) return reply
@@ -34,5 +35,7 @@ export const registerThreadActivityRoutes = (app: FastifyInstance, deps: RouteDe
       if (error instanceof ThreadActivityReadChangedError) return sendApiError(reply, 409, 'CONFLICT', 'Conflict')
       throw error
     }
-  })
+  }
+  app.get('/api/threads/activity', readThreadActivity)
+  return { readThreadActivity }
 }

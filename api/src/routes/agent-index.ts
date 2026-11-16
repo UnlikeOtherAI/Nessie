@@ -1,3 +1,4 @@
+import type { ShellRead } from './shell-read.js'
 import { hydrateAgentOwnerNames } from '../services/agent-owner-display.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -7,11 +8,11 @@ import { AgentCatalogueRecordSchema, AgentRecordSchema, PaginationParamsSchema, 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
-export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps) => {
   const { prisma, requireActorContext } = deps
   // Identity-only tombstones keep historical references named without making
   // retired agents selectable or exposing another team's private agents.
-  app.get('/api/agents/retired-identities', async (request, reply) => {
+  const readRetiredAgentIds: ShellRead = async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const scope = await prepareAgentEntitlementScope(prisma, {
@@ -27,7 +28,8 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       ] }) }],
     }, select: { id: true } })
     return createApiResponse(rows.map(row => row.id))
-  })
+  }
+  app.get('/api/agents/retired-identities', readRetiredAgentIds)
   // The detail page needs one record. Reading the entire entitled catalogue
   // made a phone wait for every agent's bindings, latest run and message before
   // it could show the selected agent, and one failed list read blanked the page.
@@ -98,4 +100,5 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       await hydrateAgentOwnerNames(deps, actorContext, agents)))
   })
 
+  return { readRetiredAgentIds }
 }

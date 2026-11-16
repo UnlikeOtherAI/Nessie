@@ -1,3 +1,4 @@
+import type { ShellRead } from './shell-read.js'
 import { withUoaRosterSubjectAssertion } from '@nessie/team-admin'
 import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -46,7 +47,7 @@ export const registerUserRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
   identityDirectory: UoaIdentityDirectory = deps.uoaIdentityDirectory,
-): void => {
+) => {
   const {
     prisma,
     requireActorContext,
@@ -65,7 +66,7 @@ export const registerUserRoutes = (
    * deactivation timestamp and narrows `channelIds` to channels the viewer
    * shares.
    */
-  app.get('/api/users', async (request, reply) => {
+  const readUsers: ShellRead = async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -114,7 +115,8 @@ export const registerUserRoutes = (
 
     const users = await listUsersForOrganization(prisma, organizationId)
     return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
-  })
+  }
+  app.get('/api/users', readUsers)
 
   app.post('/api/users', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -388,4 +390,5 @@ export const registerUserRoutes = (
     }
     return sendAvatarImage(reply, image)
   })
+  return { readUsers }
 }

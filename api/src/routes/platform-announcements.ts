@@ -95,7 +95,7 @@ const articleForWire = (article: {
 }) => ({ ...article, youtubeId: article.youtubeUrl ? youtubeId(article.youtubeUrl) : null })
 
 /** Instance-wide publications; UOA identity and org membership remain outside this store. */
-export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: RouteDeps) => {
   const { prisma, requireActorContext, requireSuperAdmin, requireUserActor } = deps
 
   const reader = (request: FastifyRequest, reply: FastifyReply): string | null => {
@@ -296,4 +296,19 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     if (deleted.count === 0) return sendApiError(reply, 404, 'NOT_FOUND', 'Article not found')
     return createApiResponse({ deleted: true })
   })
+  return {
+    readBanner: async () => {
+      const banner = await prisma.platformBanner.findUnique({ where: { id: 'current' } })
+      return banner?.active ? banner : null
+    },
+    readNewsSummary: async (userId: string) => {
+      const state = await prisma.platformNewsReadState.findUnique({ where: { userId } })
+      const [articles, unreadCount] = await Promise.all([
+        prisma.platformNewsArticle.findMany({ where: { publicationVersion: { not: null } },
+          orderBy: { publicationVersion: 'desc' }, take: 1 }),
+        prisma.platformNewsArticle.count({ where: { publicationVersion: { gt: state?.lastSeenPublicationVersion ?? 0 } } }),
+      ])
+      return { articles: articles.map(articleForWire), unreadCount, notificationsMuted: state?.notificationsMuted ?? false }
+    },
+  }
 }

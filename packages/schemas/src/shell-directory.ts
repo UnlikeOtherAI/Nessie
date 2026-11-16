@@ -2,7 +2,8 @@ import { TeamDirectoryRecordSchema } from './team-directory.js'
 import { z } from 'zod'
 import { AgentMenuRecordSchema } from './saved-product-reads.js'
 import { AgentRecordSchema, ChannelRecordSchema, ProjectRecordSchema } from './team-records.js'
-import { FavoriteRecordSchema } from './directory-records.js'
+import { IntegratedProductResponseSchema } from './integrations.js'
+import { UserRecordSchema, FavoriteRecordSchema } from './directory-records.js'
 import { PersonalAssistantStateResponseSchema } from './personal-assistant-state.js'
 
 /** Display identity only; never instructions, tools or model configuration. */
@@ -15,6 +16,9 @@ export const AgentIdentityRecordSchema = AgentMenuRecordSchema.extend({
 export type AgentIdentityRecord = z.infer<typeof AgentIdentityRecordSchema>
 
 export const ShellDirectorySchema = z.object({
+  people: UserRecordSchema.array(),
+  products: IntegratedProductResponseSchema.array(),
+  retiredAgentIds: z.string().uuid().array(),
   channels: ChannelRecordSchema.array(),
   projects: ProjectRecordSchema.array(),
   teams: TeamDirectoryRecordSchema.array(),

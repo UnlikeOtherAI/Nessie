@@ -15,8 +15,8 @@ import { registerAgentPrivateCountRoutes, registerAgentActivityRoutes } from './
 import { registerAgentAttentionRoutes } from './agent-attention.js'
 
 /** Preserve registration order and one canonical core provider for creation, configuration and cloning. */
-export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  registerAgentIndexRoutes(app, deps)
+export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps) => {
+  const shellReads = registerAgentIndexRoutes(app, deps)
   registerAgentModelCatalogRoutes(app, deps)
   const coreKnowledge = createKnowledgeAccess(deps)
   registerAgentDocumentRoutes(app, deps)
@@ -31,4 +31,5 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
   registerAgentCloneRoutes(app, deps, coreKnowledge)
   registerAgentActivityRoutes(app, deps)
   registerAgentAttentionRoutes(app, deps)
+  return shellReads
 }
