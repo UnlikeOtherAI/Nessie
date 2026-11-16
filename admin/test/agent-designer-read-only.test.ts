@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { JSDOM } from 'jsdom'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 
 import {
   AgentInstructionsField,
@@ -14,31 +15,47 @@ import {
   AgentModelFields,
   AgentNameRoleFields,
   AgentTodosSetting,
-  AgentVisibilityField,
 } from '../src/components/features/agents/page/AgentConfigFields.js'
+import type { AgentRecord } from '../src/lib/api-client.js'
 import { fakeAgentConfigForm } from './support/agent-config-form.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
+// Nothing is fetched while rendering to a string; the provider is what the
+// to-dos switch's own save needs to exist at all.
+const apiClient = {
+  delete: async () => null, get: async () => null, patch: async () => null, post: async () => null,
+  put: async () => null,
+} as unknown as ApiClient
+
+const agent = { id: 'agent-1', name: 'Head of HR', todosEnabled: false } as AgentRecord
+
 /**
- * Every field group the agent page's Instructions and Settings tabs render,
- * in the order the tabs render them — the whole configuration a reader sees.
+ * Every field group an existing agent's page renders for its reader, in the
+ * order About renders them (its name and role, what it does, how it talks,
+ * what runs it), with the to-dos switch that To-dos and Advanced share.
+ * Who an agent works for is not among them: it is chosen once, when the agent
+ * is hired, and the page states it rather than offering the choice again.
  */
 const renderFields = (readOnly: boolean): Document => {
-  const form = fakeAgentConfigForm({ state: { name: 'Agent Designer' } })
+  const form = fakeAgentConfigForm({ state: { name: 'Head of HR' } })
   const html = renderToStaticMarkup(
     createElement(
       QueryClientProvider,
       { client: new QueryClient() },
       createElement(
-        MemoryRouter,
-        null,
-        createElement(AgentInstructionsField, { form, readOnly }),
-        createElement(AgentMannerFields, { form, readOnly }),
-        createElement(AgentNameRoleFields, { form, readOnly }),
-        createElement(AgentVisibilityField, { form, readOnly }),
-        createElement(AgentModelFields, { form, readOnly }),
-        createElement(AgentTodosSetting, { canManageTodos: true, form, readOnly }),
+        ApiClientProvider,
+        { client: apiClient },
+        createElement(
+          MemoryRouter,
+          null,
+          createElement(AgentNameRoleFields, { form, readOnly }),
+          createElement(AgentInstructionsField, { form, readOnly }),
+          createElement(AgentMannerFields, { form, readOnly }),
+          createElement(AgentModelFields, { agentId: agent.id, form, includeOptions: false, readOnly }),
+          createElement(AgentModelFields, { agentId: agent.id, form, includeModel: false, readOnly }),
+          createElement(AgentTodosSetting, { agent, canManageTodos: true, readOnly }),
+        ),
       ),
     ),
   )

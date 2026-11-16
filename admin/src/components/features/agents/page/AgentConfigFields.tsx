@@ -9,7 +9,6 @@ import { SettingsRow } from '../../../shared/SettingsRows'
 import { Switch } from '../../../primitives/Switch'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
-import { AgentVisibilityPicker } from '../AgentVisibilityPicker'
 import { AgentModelField } from '../designer/AgentModelField'
 import { isTierOption } from '../../model-tiers/tier-options'
 import { AgentMannerField, AgentVoiceField } from '../designer/AgentSpeechFieldset'
@@ -85,15 +84,6 @@ export const AgentNameRoleFields = ({
   </fieldset>
   )
 }
-
-/** Chosen once, when the agent is created; an existing agent shows it fixed. */
-export const AgentVisibilityField = ({ form, readOnly }: FieldsProps) => (
-  <AgentVisibilityPicker
-    onChange={form.actions.setVisibility}
-    readOnly={readOnly || form.isEdit}
-    value={form.state.visibility}
-  />
-)
 
 export const AgentInstructionsField = ({ form, readOnly }: FieldsProps) => {
   const { t } = useTranslation('agentPage')
