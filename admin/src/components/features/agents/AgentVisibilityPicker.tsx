@@ -4,13 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { activeTeam } from '../../../lib/teams'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { TabBar } from '../../primitives/TabBar'
-import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
 
 type AgentVisibilityPickerProps = {
   /** The agent's name as typed so far; the question reads without it until there is one. */
   name?: string
   onChange: (visibility: AgentVisibility) => void
-  readOnly?: boolean
   value: AgentVisibility
 }
 
@@ -24,7 +22,6 @@ type AgentVisibilityPickerProps = {
 export const AgentVisibilityPicker = ({
   name,
   onChange,
-  readOnly = false,
   value,
 }: AgentVisibilityPickerProps) => {
   const { t } = useTranslation('agents')
@@ -37,19 +34,17 @@ export const AgentVisibilityPicker = ({
   return (
     <fieldset className="m-0 grid min-w-0 gap-2 border-0 p-0" data-testid="agent-hire-for">
       <legend className="mb-2 p-0 text-sm font-medium text-[color:var(--tx)]">{legend}</legend>
-      {readOnly ? <div><AgentVisibilityPill visibility={value} /></div> : (
-        <TabBar
-          ariaLabel={legend}
-          fullWidth
-          items={[
-            { label: t('hireFor.me'), value: 'private' },
-            { label: t('hireFor.team'), value: 'team' },
-          ]}
-          onChange={onChange}
-          role="radiogroup"
-          value={value}
-        />
-      )}
+      <TabBar
+        ariaLabel={legend}
+        fullWidth
+        items={[
+          { label: t('hireFor.me'), value: 'private' },
+          { label: t('hireFor.team'), value: 'team' },
+        ]}
+        onChange={onChange}
+        role="radiogroup"
+        value={value}
+      />
       <p className="text-sm leading-6 text-[color:var(--tx2)]">{help}</p>
       <p className="text-sm leading-6 text-[color:var(--tx2)]">{t('hireFor.locked')}</p>
     </fieldset>

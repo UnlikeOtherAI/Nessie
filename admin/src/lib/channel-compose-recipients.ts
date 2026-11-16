@@ -80,8 +80,12 @@ export const selectAddressableAgents = (
     (agent.dmAddressable === true)
     || (options.isAdmin && agent.systemManaged !== true))
 
+/** An agent as a person reads it: built-in agents carry the product's name and role in the reader's language. */
+export type DescribeAgent = (agent: AgentRecord) => { label: string; detail: string }
+
 export const buildRecipientOptions = (input: {
   agents: AgentRecord[]
+  describeAgent: DescribeAgent
   limit: number
   query: string
   selectedKeys: Set<string>
@@ -97,14 +101,17 @@ export const buildRecipientOptions = (input: {
     label: input.self?.userId === user.id ? input.self.label : userDisplayLabel(user.displayName),
     user,
   }))
-  const agentOptions: RecipientOption[] = input.agents.map((agent) => ({
-    agentVisibility: agent.visibility,
-    category: agent.visibility === 'private' ? 'private agent' : 'shared agent',
-    detail: agent.role,
-    id: agent.id,
-    kind: 'agent',
-    label: agent.name,
-  }))
+  const agentOptions: RecipientOption[] = input.agents.map((agent) => {
+    const described = input.describeAgent(agent)
+    return {
+      agentVisibility: agent.visibility,
+      category: agent.visibility === 'private' ? 'private agent' : 'shared agent',
+      ...(described.detail ? { detail: described.detail } : {}),
+      id: agent.id,
+      kind: 'agent',
+      label: described.label,
+    }
+  })
 
   return [...userOptions, ...agentOptions]
     .filter((option) => !input.selectedKeys.has(recipientKey(option)))

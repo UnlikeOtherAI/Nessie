@@ -50,8 +50,10 @@ export const personalCreationCases = async (harness) => {
   assert.equal(await missing.getByRole('link', { name: 'AI models', exact: true }).count(), 0)
   await harness.close(missing)
 
-  const about = await harness.open('scenario=settings&tab=about&current=personal&levels=none&catalogue=unavailable')
-  await about.getByText('Using ChatGPT plan', { exact: true }).waitFor()
+  // About now holds the agent's settings (the unavailable case above is that same page); with the
+  // owner's ChatGPT computer reachable, its model field says whose plan pays and names no private ids.
+  const about = await harness.open('scenario=settings&tab=about&current=personal&personal=1&levels=none')
+  await about.getByText('Using ChatGPT plan', { exact: true }).first().waitFor()
   assert.deepEqual(await about.getByText(/private-profile|chatgpt:|71000000-0000-4000-8000-000000000007/)
     .allTextContents(), [])
   await harness.shoot(about, 'private-chatgpt-about')

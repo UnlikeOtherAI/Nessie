@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import type { TFunction } from 'i18next'
+
+import { agentDisplayName, agentDisplayRole } from '../src/components/shared/agent-display-name.js'
 import type { AgentRecord, UserRecord } from '../src/lib/api-client'
 import {
   buildRecipientOptions,
   selectAddressableAgents,
+  type DescribeAgent,
 } from '../src/lib/channel-compose-recipients.js'
 
 const agent = (overrides: Partial<AgentRecord>): AgentRecord =>
@@ -36,9 +40,22 @@ const personalAssistant = agent({
 })
 const ordinary = agent({ id: 'ordinary', name: 'Ops Bot', role: 'operations' })
 
+// The address book names an agent as the rest of the app does: a built-in by
+// its product name and role in the reader's language, an authored one as written.
+const roleLabels: Record<string, string> = {
+  'identity.blueprints.agentDesigner': 'Vedoucí HR',
+  'identity.roles.agentDesigner': 'Najímá a nastavuje agenty',
+}
+const describeAgent: DescribeAgent = (agent) => {
+  const t = ((key: string) => roleLabels[key] ?? key) as unknown as TFunction<'agents'>
+  return { detail: agentDisplayRole(agent, t), label: agentDisplayName(agent, t) }
+}
+const englishAgent: DescribeAgent = (agent) => ({ detail: agent.role ?? '', label: agent.name })
+
 const options = (agents: AgentRecord[], query: string, users: UserRecord[] = []) =>
   buildRecipientOptions({
     agents,
+    describeAgent: englishAgent,
     limit: 8,
     query,
     selectedKeys: new Set<string>(),
@@ -147,6 +164,7 @@ test('the reader is offered as themselves, marked, and found by their own name',
   const colleague = { displayName: 'Jakub', email: 'jakub@example.test', id: 'jakub' } as UserRecord
   const listed = buildRecipientOptions({
     agents: [],
+    describeAgent: englishAgent,
     limit: 8,
     query: 'ondrej',
     selectedKeys: new Set<string>(),
@@ -156,4 +174,16 @@ test('the reader is offered as themselves, marked, and found by their own name',
   assert.deepEqual(listed.map((entry) => [entry.id, entry.label]), [['me', 'Ondrej Rafaj (you)']])
   // The avatar keeps the plain name, so its initials stay the person's.
   assert.equal(listed[0]?.user?.displayName, 'Ondrej Rafaj')
+})
+
+test('a built-in agent is offered and found by its name in the reader\'s language', () => {
+  const agents = selectAddressableAgents([designer, ordinary], { isAdmin: false })
+  const czech = (query: string) => buildRecipientOptions({
+    agents, describeAgent, limit: 8, query, selectedKeys: new Set<string>(), users: [],
+  })
+  assert.deepEqual(czech('').map((entry) => [entry.label, entry.detail]),
+    [['Vedoucí HR', 'Najímá a nastavuje agenty']])
+  assert.deepEqual(czech('vedoucí').map((entry) => entry.id), ['designer'])
+  // The server's stored English name is not what a Czech reader searches by.
+  assert.deepEqual(czech('head of').map((entry) => entry.id), [])
 })

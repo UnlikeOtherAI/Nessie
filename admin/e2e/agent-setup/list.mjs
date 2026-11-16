@@ -67,47 +67,54 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
     assert.equal(changedScope.searchParams.has(key), false, `${key} belongs to the previous tab`)
   }
 
-  // The shared header places secondary links beside Hire an agent on wide screens;
-  // on phones its More menu preserves both destinations without clipping.
-  for (const [name, path, heading] of [
-    ['Agents for hire', '/admin/agent-store', 'Agents for hire'],
-    ['Automations', '/admin/automations', 'Automations'],
-    ['Site agents', '/admin/site-agents', 'Site agents'],
-  ]) {
+  // The header keeps one action, Hire an agent; the Agents homes are the tab strip
+  // beneath it (Agents · Site agents · Agents for hire), which turns into one dropdown
+  // where three labels do not fit. Automations lives under Admin → Workflows now.
+  if (viewport.width >= 1280) {
+    const parent = page.locator('header .page-header-row')
+    assert.equal(await parent.getByRole('button', { name: 'Hire an agent', exact: true }).isVisible(), true)
+  }
+  assert.equal(await page.getByRole('button', { name: 'More page actions', exact: true }).count(), 0,
+    'nothing is folded behind the header')
+  const homes = page.getByTestId('agents-home-tabs')
+  const openHome = async (name) => {
+    const tab = homes.getByRole('tab', { name, exact: true })
+    if (await tab.count() > 0 && await tab.first().isVisible()) {
+      await tab.first().click()
+      return
+    }
+    await homes.getByRole('button').first().click()
+    await page.getByRole('option', { name, exact: true }).click()
+  }
+  for (const [name, path] of [['Agents for hire', '/admin/agent-store'], ['Site agents', '/admin/site-agents']]) {
     if (name === 'Site agents') {
-      const direct = page.getByRole('link', { name, exact: true })
-      if (viewport.width < 1280 || await direct.count() === 0 || !await direct.first().isVisible()) {
-        await inspectWebMcp(page, 'Agents list before opening More page actions')
-        await clickObserved(page, 'More page actions', 'Agents list before opening More page actions')
-        await page.getByRole('menuitem', { name, exact: true }).waitFor()
-        await inspectWebMcp(page, 'Agents list with More page actions open')
-        await clickObserved(page, name, 'Agents list with More page actions open')
+      // The Site agents tab is reachable through page tools too, as a person reaches it.
+      const strip = homes.getByRole('tab', { name, exact: true })
+      if (await strip.count() > 0 && await strip.first().isVisible()) {
+        await inspectWebMcp(page, 'Agents home tabs')
+        await clickObserved(page, name, 'Agents home tabs')
       } else {
-        await inspectWebMcp(page, 'Agents list with desktop header actions')
-        await clickObserved(page, name, 'Agents list with desktop header actions')
+        await inspectWebMcp(page, 'Agents home tabs as one dropdown')
+        await openHome(name)
       }
-      await expectEventually(() => routerLocation(page), path, `${name} WebMCP doorway`)
-      await page.getByRole('heading', { name: heading, exact: true }).waitFor()
+      await expectEventually(() => routerLocation(page), path, `${name} home tab`)
+      // Site agents is one of the Agents homes: the shared Agents heading, its own tab selected.
+      await page.getByRole('heading', { name: 'Agents', exact: true }).waitFor()
+      const selected = homes.getByRole('tab', { name, exact: true })
+      if (await selected.count() > 0 && await selected.first().isVisible()) {
+        assert.equal(await selected.first().getAttribute('aria-selected'), 'true')
+      } else {
+        assert.equal((await homes.getByRole('button').first().innerText()).trim(), name)
+      }
       await inspectWebMcp(page, 'Site agents destination')
       await page.getByRole('button', { name: 'Add site agent', exact: true }).first().waitFor()
       await shoot(page, 'site-agents-doorway')
-      await page.evaluate(() => window.__agentSetupRouter.navigate(-1))
-      await row('Built-in Helper').waitFor()
-      continue
-    }
-    const link = page.getByRole('link', { name, exact: true })
-    if (await link.count() === 0 || !await link.first().isVisible()) {
-      await page.getByRole('button', { name: 'More page actions', exact: true }).click()
-      await page.getByRole('menuitem', { name, exact: true }).click()
     } else {
-      if (viewport.width >= 1280) {
-        const parent = page.locator('header .page-header-row')
-        assert.equal(await parent.getByRole('button', { name: 'Hire an agent', exact: true }).isVisible(), true)
-      }
-      await link.first().click()
+      await openHome(name)
+      await expectEventually(() => routerLocation(page), path, `${name} home tab`)
     }
-    await expectEventually(() => routerLocation(page), path, `${name} header doorway`)
-    await page.evaluate(() => window.__agentSetupRouter.navigate(-1))
+    // A tab replaces the entry it leaves, so the list is reopened by its address, not by Back.
+    await page.evaluate(() => window.__agentSetupRouter.navigate('/admin/agents?scope=built-in'))
     await row('Built-in Helper').waitFor()
   }
   await close(page)

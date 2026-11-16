@@ -48,7 +48,7 @@ test('the New message composer is one address book with no agent creation', () =
 
   assert.doesNotMatch(compose, /DirectMessageTargetTabs|DirectMessageAgentCreator|agents\/new/)
   // Who it works for is still chosen when hiring an agent — in Hire an agent itself.
-  assert.match(fields, /<AgentVisibilityPicker/)
+  assert.doesNotMatch(fields, /AgentVisibilityPicker/, 'an existing agent never offers the choice again')
   assert.match(newAgent, /<AgentVisibilityPicker/)
   assert.match(visibility, /label: t\('hireFor\.me'\), value: 'private'/)
   assert.match(visibility, /label: t\('hireFor\.team'\), value: 'team'/)
