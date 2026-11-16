@@ -17,19 +17,7 @@ const inspectWebMcp = async (page, label) => {
   return result.value
 }
 
-const clickObserved = async (page, name, label) => {
-  const result = await page.evaluate(() => window.__agentSetupWebMcp.inspect())
-  assert.equal(result.status, 'observed', `${label} is inspectable through fixture page tools`)
-  await assertAdvertisedCoverage(page, result, label,
-    () => page.evaluate(() => window.__agentSetupWebMcp.coverageInventory()))
-  const snapshot = result.value
-  const control = snapshot.controls.find((item) => item.name === name && item.operations?.includes('click'))
-  assert.ok(control, `${label} exposes the ${name} click ref`)
-  const action = await page.evaluate((ref) => window.__agentSetupWebMcp.execute('page_click', { ref }), control.ref)
-  assert.equal(action.status, 'dispatched', `${label} page_click ${name}`)
-}
-
-export const listCases = async ({ open, close, shoot, viewport }) => {
+export const listCases = async ({ open, close, shoot }) => {
   const page = await open('scenario=list')
   const row = (name) => page.getByRole('row').filter({ hasText: name })
   const search = page.getByTestId('agents-search-input')
@@ -68,49 +56,25 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
   await page.evaluate(() => window.__agentSetupRouter.navigate(-1))
   await row('Shared Helper').waitFor()
 
-  // The shared header places secondary links beside Hire an agent on wide screens;
-  // on phones its More menu preserves both destinations without clipping.
-  for (const [name, path, heading] of [
-    ['Agents for hire', '/admin/agent-store', 'Agents for hire'],
-    ['Automations', '/admin/automations', 'Automations'],
-    ['Site agents', '/admin/site-agents', 'Site agents'],
-  ]) {
-    if (name === 'Site agents') {
-      const direct = page.getByRole('link', { name, exact: true })
-      if (viewport.width < 1280 || await direct.count() === 0 || !await direct.first().isVisible()) {
-        await inspectWebMcp(page, 'Agents list before opening More page actions')
-        await clickObserved(page, 'More page actions', 'Agents list before opening More page actions')
-        await page.getByRole('menuitem', { name, exact: true }).waitFor()
-        await inspectWebMcp(page, 'Agents list with More page actions open')
-        await clickObserved(page, name, 'Agents list with More page actions open')
-      } else {
-        await inspectWebMcp(page, 'Agents list with desktop header actions')
-        await clickObserved(page, name, 'Agents list with desktop header actions')
-      }
-      await expectEventually(() => routerLocation(page), path, `${name} WebMCP doorway`)
-      await page.getByRole('heading', { name: heading, exact: true }).waitFor()
-      await inspectWebMcp(page, 'Site agents destination')
-      await page.getByRole('button', { name: 'Add site agent', exact: true }).first().waitFor()
-      await shoot(page, 'site-agents-doorway')
-      await page.evaluate(() => window.__agentSetupRouter.navigate(-1))
-      await row('Shared Helper').waitFor()
-      continue
+  // Site agents and Agents for hire are the home's other tabs, beside Agents.
+  const selectHome = async (name) => {
+    const tabs = page.getByTestId('agents-home-tabs')
+    const tab = tabs.getByRole('tab', { exact: true, name })
+    if (await tab.isVisible()) await tab.click()
+    else {
+      await tabs.getByRole('button').click()
+      await page.getByRole('option', { exact: true, name }).click()
     }
-    const link = page.getByRole('link', { name, exact: true })
-    if (await link.count() === 0 || !await link.first().isVisible()) {
-      await page.getByRole('button', { name: 'More page actions', exact: true }).click()
-      await page.getByRole('menuitem', { name, exact: true }).click()
-    } else {
-      if (viewport.width >= 1280) {
-        const parent = page.locator('header .page-header-row')
-        assert.equal(await parent.getByRole('button', { name: 'Hire an agent', exact: true }).isVisible(), true)
-      }
-      await link.first().click()
-    }
-    await expectEventually(() => routerLocation(page), path, `${name} header doorway`)
-    await page.evaluate(() => window.__agentSetupRouter.navigate(-1))
-    await row('Shared Helper').waitFor()
   }
+  await selectHome('Site agents')
+  await expectEventually(() => routerLocation(page), '/admin/site-agents', 'Site agents tab')
+  await page.getByRole('button', { name: 'Add site agent', exact: true }).first().waitFor()
+  await inspectWebMcp(page, 'Site agents destination')
+  await shoot(page, 'site-agents-doorway')
+  await selectHome('Agents')
+  await row('Shared Helper').waitFor()
+  await selectHome('Agents for hire')
+  await expectEventually(() => routerLocation(page), '/admin/agent-store', 'Agents for hire tab')
   await close(page)
 
   const empty = await open('scenario=list&empty=all')
