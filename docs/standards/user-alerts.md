@@ -86,6 +86,48 @@ team and live membership, so billing notices never follow a person into a
 different team. Their bell copy contains no amount, card detail, or UOA reason
 text; the shared Usage and billing screen owns the remedy.
 
+## Live delivery
+
+**Every alert row is delivered by one worker job, and every writer queues it
+for the rows it wrote.** `queueUserAlertDelivery` (`@nessie/runtime`,
+`packages/runtime/src/user-alerts.ts`) enqueues `attention.dispatch` with the
+key `attention:<alertId>`; a writer with a transaction calls it inside that
+transaction, so no row commits without its delivery. A `createMany` writer uses
+`createManyAndReturn` so only rows it actually inserted are queued; an upsert
+writer queues the row it got back, and because `queue_jobs` keeps the key for
+good, a row that is reconciled again (team invitations on every `/org/me`
+read, billing attention on every credits read) is delivered once.
+
+`handleAttentionDispatch` (`worker/src/control/attention-dispatch.ts`) then:
+
+1. **Publishes `alert.created`** on the recipient's own user scope
+   (`{ kind: 'user', organizationId, userId }`) with ids only — `alertId`,
+   `userId`, `kind`, `createdAt` — and the idempotency key
+   `alert-created:<alertId>`, so a redelivered job replays rather than adds an
+   event. The bell refetches `GET /api/alerts`; what the row says stays behind
+   that entitlement-scoped read. `mention` is skipped here: its frame is
+   published beside its message, on the channel scope.
+2. **Pushes** the kinds with a resolver — `task_assigned`,
+   `knowledge_published`, `call_missed`, `approval_requested`, `task_due`
+   ([web-push.md](../web-push.md), "Approval requests and due tasks").
+   Kinds with a push of their own (`trigger_health`, `workflow_run_failed`,
+   `budget_alert`, `clients_attention`, `executor_session`) keep it, and the
+   rest ring no phone.
+
+A failed frame does not hold the push back; it is rethrown afterwards so the
+job retries, and the push's per-endpoint claims ring nobody twice. A row read
+or deleted before the job runs publishes nothing.
+
+The frame is inert to an older build: the previous API forwards it to the
+recipient's own connections without parsing its data, and the admin reads only
+`userId`, so `AlertCreatedEventSchema.kind` accepts every `UserAlertKind`.
+During a blue-green swap an older worker that claims the job publishes no
+frame for a kind it has no resolver for; the bell's next poll still shows the
+row.
+
+`local_inference_health` has a visibility arm and no writer: nothing sets
+`LocalInferenceHost.healthReason` or writes the kind.
+
 ## Watched tickets
 
 `board_ticket_changed` tells a board's watchers that a ticket on it changed

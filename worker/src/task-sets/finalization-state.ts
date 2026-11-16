@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient, TaskSet } from '@prisma/client'
 import { lockTaskSet, taskSetJson } from '@nessie/team-admin'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 import { taskSetCanonicalJson, taskSetHash, type TaskSetArtifactReceipt } from '@nessie/knowledge'
 import { z } from 'zod'
 import { TaskSetDisclosureSchema } from '@nessie/schemas'
@@ -84,14 +85,14 @@ export const updateTaskSetFinalization = async (
     ...(healthChanged ? { healthRevision: { increment: 1 } } : {}),
     nextAttemptAt: new Date(now.getTime() + (patch.release ? 30_000 : LEASE_MS)),
   } })
-  if (patch.deliveryStatus === 'blocked' && healthChanged) await tx.userAlert.upsert({
+  if (patch.deliveryStatus === 'blocked' && healthChanged) await queueUserAlertDelivery(tx, [await tx.userAlert.upsert({
     where: { userId_eventKey: {
       userId: set.ownerUserId, eventKey: `task-set-health:${set.id}:${updated.healthRevision}`,
     } },
     create: { organizationId: set.organizationId, userId: set.ownerUserId,
       kind: 'task_set_health', taskSetId: set.id,
-      eventKey: `task-set-health:${set.id}:${updated.healthRevision}` }, update: {},
-  })
+      eventKey: `task-set-health:${set.id}:${updated.healthRevision}` }, update: {}, select: { id: true },
+  })])
   claim.state = state
   claim.set = updated
 })

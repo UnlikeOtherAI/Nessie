@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { UserAlertKindSchema } from './alert-records.js'
 import { AgentIdSchema, ChannelIdSchema, RunIdSchema, TaskIdSchema, ThreadIdSchema, UserIdSchema, ProjectIdSchema } from '@nessie/executor-protocol/ids'
 import { AgentStatusSchema, RunStatusSchema, TaskStatusSchema } from './lifecycle.js'
 import { MessageRoleSchema } from '@nessie/executor-protocol/messaging'
@@ -170,10 +171,19 @@ export const CardUpdatedEventSchema = z.object({
 export type CardUpdatedEvent = z.infer<typeof CardUpdatedEventSchema>
 
 // User alerts (#246): additive kinds per the #225 realtime registry.
+/**
+ * One durable alert row arrived for `userId`. Ids only: the bell reads what it
+ * says through the entitlement-scoped `GET /api/alerts`. Every kind is
+ * accepted because the frame is inert to an older build — the previous API
+ * forwards it to the recipient's own connections without parsing, and the
+ * admin reads only `userId` (docs/standards/user-alerts.md, "Live delivery").
+ */
 export const AlertCreatedEventSchema = z.object({
   userId: UserIdSchema,
+  /** The row itself; absent on the `mention` frames written beside a message. */
+  alertId: z.string().uuid().optional(),
   isAnnouncement: z.boolean().optional(),
-  kind: z.enum(['mention', 'task_assigned', 'knowledge_published', 'knowledge_shared']),
+  kind: UserAlertKindSchema,
   messageId: z.string().uuid().optional(),
   threadId: ThreadIdSchema.optional(),
   channelId: ChannelIdSchema.optional(),

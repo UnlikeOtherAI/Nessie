@@ -278,6 +278,7 @@ subscribe(
       humanAuthorityAdmission: deps.humanAuthorityAdmission,
       personDisplays: deps.personDisplays,
         encryptionKeyRing,
+        realtimeTransport,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },
       payload,

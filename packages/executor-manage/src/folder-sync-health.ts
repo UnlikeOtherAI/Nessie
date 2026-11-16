@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client'
 import type { FolderSyncHealthReason, FolderSyncRecordStatus } from '@nessie/schemas'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 
 /**
  * A computer's sync owns the way its owner finds out it stopped
@@ -35,7 +36,7 @@ const ringOwner = async (
   input: { organizationId: string; ownerUserId: string; executorId: string; eventKey: string;
     metadata: Record<string, unknown> },
 ): Promise<void> => {
-  await tx.userAlert.createMany({
+  const created = await tx.userAlert.createManyAndReturn({
     data: [{
       organizationId: input.organizationId,
       userId: input.ownerUserId,
@@ -45,7 +46,9 @@ const ringOwner = async (
       metadata: input.metadata as Prisma.InputJsonValue,
     }],
     skipDuplicates: true,
+    select: { id: true },
   })
+  await queueUserAlertDelivery(tx, created)
 }
 
 /**

@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 
 /**
  * "<trigger> needs machine access: ask the machines' owner to set it up, from
@@ -9,12 +10,13 @@ import type { Prisma, PrismaClient } from '@prisma/client'
  * stays the machines' owner's: no agent may set it up, so the person is told,
  * once per trigger, where to do it.
  *
- * A durable bell row and nothing else — no push, no realtime frame. That is
- * what lets the writer ship with the reader: an older replica never parses the
- * new kind, because nothing sends it one and its `visibleUserAlertWhere` has
- * no arm that would select the row. The row surfaces while the trigger's agent
- * is live, no standing policy for the trigger is preparing or live, and the
- * person can still open it (`packages/db/src/user-alerts.ts`).
+ * A durable bell row and its live `alert.created` frame — no push. The frame
+ * was withheld while this kind shipped with its reader (an older replica must
+ * not be handed a kind it had never seen); every deployed build now knows it,
+ * and the frame carries only ids, so it is inert to any reader. The row
+ * surfaces while the trigger's agent is live, no standing policy for the
+ * trigger is preparing or live, and the person can still open it
+ * (`packages/db/src/user-alerts.ts`).
  */
 export const triggerMachineAccessEventKey = (triggerId: string): string =>
   `trigger-machine-access:${triggerId}`
@@ -32,7 +34,7 @@ export const raiseTriggerMachineAccessAttention = async (
   },
 ): Promise<void> => {
   // `user_alerts` is unique on (user_id, event_key): one item per trigger, however often it is asked.
-  await prisma.userAlert.createMany({
+  const created = await prisma.userAlert.createManyAndReturn({
     data: [{
       actorAgentId: input.actorAgentId,
       eventKey: triggerMachineAccessEventKey(input.triggerId),
@@ -43,5 +45,7 @@ export const raiseTriggerMachineAccessAttention = async (
       userId: input.userId,
     }],
     skipDuplicates: true,
+    select: { id: true },
   })
+  await queueUserAlertDelivery(prisma, created)
 }

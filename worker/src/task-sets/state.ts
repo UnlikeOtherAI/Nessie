@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueTaskSet, lockTaskSet } from '@nessie/team-admin'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 
 export class TaskSetWait extends Error {
   constructor(readonly reason: string, readonly offline = false) { super(reason) }
@@ -34,12 +35,12 @@ export const changeTaskSetHealthInTransaction = async (
       healthRevision: { increment: changed ? 1 : 0 }, revision: { increment: 1 },
       nextAttemptAt: new Date(now.getTime() + delayMs),
     } })
-    if (shouldAlert) await tx.userAlert.upsert({
+    if (shouldAlert) await queueUserAlertDelivery(tx, [await tx.userAlert.upsert({
       where: { userId_eventKey: { userId: set.ownerUserId, eventKey: `task-set-health:${id}:${updated.healthRevision}` } },
       create: { organizationId: set.organizationId, userId: set.ownerUserId,
         kind: 'task_set_health', taskSetId: id, eventKey: `task-set-health:${id}:${updated.healthRevision}` },
-      update: {},
-    })
+      update: {}, select: { id: true },
+    })])
     if (input.waiting) await enqueueTaskSet(tx, id, updated.revision, delayMs)
 }
 

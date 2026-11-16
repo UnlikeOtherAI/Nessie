@@ -6,6 +6,7 @@ import type {
   UoaBillingFundingRequestResult,
 } from '@nessie/schemas'
 import { BillingAttentionKindSchema } from '@nessie/schemas'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 import type {
   BillingCreditAttentionV1,
   BillingCreditFundingRequestV1,
@@ -78,7 +79,7 @@ export const reconcileUoaBillingAttentionAlerts = async (
     for (const [sourceEventKey, kind] of current) {
       const eventKey = eventKeyForAttention(organizationId, scopeKey, sourceEventKey)
       const metadata: Prisma.InputJsonObject = { kind, financial_scope: 'organisation', scope_key: scopeKey }
-      await transaction.userAlert.upsert({
+      const alert = await transaction.userAlert.upsert({
         where: { userId_eventKey: { userId, eventKey } },
         create: {
           actorAgentId: null,
@@ -93,7 +94,10 @@ export const reconcileUoaBillingAttentionAlerts = async (
         // Deliberately omit readAt: a source refresh must not unread a notice
         // the recipient has already seen.
         update: { billingTeamId: null, kind: 'billing_attention', metadata, organizationId },
+        select: { id: true },
       })
+      // Reconciled on every credits read; delivered once, when first written.
+      await queueUserAlertDelivery(transaction, [alert])
     }
     await transaction.userAlert.deleteMany({
       where: {
@@ -143,7 +147,7 @@ export const recordUoaBillingFundingRequest = async (
   const eventKey = `billing-funding-request:${organizationId}:${request.request_id}`
   await prisma.$transaction(async (transaction) => {
     for (const recipientUserId of recipientUserIds) {
-      await transaction.userAlert.upsert({
+      const alert = await transaction.userAlert.upsert({
         where: { userId_eventKey: { userId: recipientUserId, eventKey } },
         create: {
           actorAgentId: null,
@@ -160,7 +164,9 @@ export const recordUoaBillingFundingRequest = async (
           kind: 'billing_funding_request',
           organizationId,
         },
+        select: { id: true },
       })
+      await queueUserAlertDelivery(transaction, [alert])
     }
   })
   return { delivered: true }

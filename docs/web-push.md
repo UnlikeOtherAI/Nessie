@@ -238,6 +238,33 @@ day. Proven against a real unique index in
 `worker/test/db/push-dispatch-idempotency.test.ts` and
 `worker/test/db/push-claim-sweep.test.ts`.
 
+### Approval requests and due tasks
+
+An approval request (`approval_requested`) and a client task that falls due
+(`task_due`) ring the phone through `handleAttentionDispatch`
+(`worker/src/control/attention-dispatch.ts`), the same job that already rang
+assigned work, published knowledge and missed calls. Both use the existing
+**Assigned work** switch (`pushAssignedWork`), and both carry generic copy in
+every push language (`approvalRequestedTitle`/`Body`, `taskDueTitle`/`Body` in
+`push-notification-copy.ts`): what is waiting for approval, and what the task
+is, never reaches a lock screen.
+
+- **An approval** opens the conversation its card is in: the recipient's own
+  assistant copy when they were given one, otherwise the room the request came
+  from. The card is found by its `approvalGate.approvalId`, bounded to those
+  channels and to messages written since the request. The bell row is written
+  just before the card, so a job that finds no card yet is retried after 3 s
+  for up to two minutes, then rings nobody. The push is revalidated against
+  the live request: still pending, not expired, same organisation. Endpoint
+  admission and the card's own disclosure check decide each device, and the
+  surface is the card's channel and thread, so an approver already looking at
+  it is not rung.
+- **A due task** opens `/comms/tasks/<id>` and is revalidated as the bell's
+  `task_due` arm is: still assigned to the recipient, open, not archived, and
+  due. Endpoints are admitted in the task's team (its project's team, else
+  `Task.teamId`); a task with no team rings nobody. No push surface names the
+  task page, so it bypasses surface suppression.
+
 ### Incoming calls
 
 Calls use two durable worker topics, each scoped to exactly one current invitee:

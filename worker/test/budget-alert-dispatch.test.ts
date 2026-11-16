@@ -81,15 +81,15 @@ const makeFakePrisma = (state: FakeState): BudgetAlertDispatchPrisma =>
     },
     userAlert: {
       // Mirrors `skipDuplicates` over the (user_id, event_key) unique index.
-      createMany: async ({ data }: { data: WrittenAlert[] }) => {
+      createManyAndReturn: async ({ data }: { data: WrittenAlert[] }) => {
         state.alerts ??= []
-        let count = 0
+        const created: Array<{ id: string }> = []
         for (const row of data) {
           if (state.alerts.some((a) => a.userId === row.userId && a.eventKey === row.eventKey)) continue
           state.alerts.push(row)
-          count += 1
+          created.push({ id: crypto.randomUUID() })
         }
-        return { count }
+        return created
       },
     },
     pushCredential: {

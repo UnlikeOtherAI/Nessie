@@ -2,6 +2,7 @@ import { pushEndpointCandidateIds } from './push-source-authority.js'
 import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import type { BudgetAlertDispatchJobPayload, UiLanguage } from '@nessie/schemas'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { budgetPeriodLabel, budgetScopeLabel, formatBudgetSpend, formatPushCopy } from './push-notification-copy.js'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
@@ -139,7 +140,7 @@ const writeBudgetAlertRows = async (
   })
   if (!marker || marker.organizationId !== payload.organizationId) return 0
   const eventKey = `budget-alert:${payload.scopeType}:${payload.scopeId}:${payload.periodStart}:${payload.kind}`
-  const written = await prisma.userAlert.createMany({
+  const written = await prisma.userAlert.createManyAndReturn({
     data: recipientIds.map((userId) => ({
       budgetAlertId: marker.id,
       eventKey,
@@ -148,8 +149,10 @@ const writeBudgetAlertRows = async (
       userId,
     })),
     skipDuplicates: true,
+    select: { id: true },
   })
-  return written.count
+  await queueUserAlertDelivery(prisma, written)
+  return written.length
 }
 
 export const handleBudgetAlertDispatch = async (

@@ -106,3 +106,86 @@ test('assigned-work attention with no current project membership is not delivere
 
   assert.deepEqual(result, { failed: 0, pruned: 0, sent: 0 })
 })
+
+// Every alert row reaches an open app at once: `alert.created` on the
+// recipient's own user scope, carrying ids and nothing the row is about.
+const recordingTransport = (fail = false) => {
+  const published: Array<{ scopes: unknown; input: Record<string, unknown> }> = []
+  return {
+    published,
+    transport: {
+      publishWs: async (scopes: unknown, input: Record<string, unknown>) => {
+        if (fail) throw new Error('realtime unavailable')
+        published.push({ scopes, input })
+        return input as never
+      },
+    },
+  }
+}
+
+const sharedDocumentAlert = (kind: string) => ({
+  actorUserId: ACTOR_ID,
+  createdAt: new Date('2026-11-16T09:30:00.000Z'),
+  id: ALERT_ID,
+  kind,
+  knowledgePageId: '00000000-0000-4000-8000-000000000007',
+  organizationId: ORGANIZATION_ID,
+  projectId: null,
+  taskId: null,
+  user: { preferences: {} },
+  userId: USER_ID,
+})
+
+const frameOnlyPrisma = (kind: string) => ({
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  organizationMember: { findFirst: async () => ({ id: 'member-1' }) },
+  pushCredential: { findMany: async () => [] },
+  userAlert: { count: async () => 1, findFirst: async () => sharedDocumentAlert(kind) },
+})
+
+test('a document share arrives live on the recipient’s own scope, ids only', async () => {
+  const { published, transport } = recordingTransport()
+  const result = await handleAttentionDispatch({
+    encryptionKeyRing: ENCRYPTION_KEY_RING,
+    prisma: frameOnlyPrisma('knowledge_shared') as never,
+    realtimeTransport: transport as never,
+  }, { alertId: ALERT_ID })
+
+  assert.deepEqual(result, { failed: 0, pruned: 0, sent: 0 })
+  assert.equal(published.length, 1)
+  const [frame] = published
+  assert.deepEqual(frame!.scopes, [{ kind: 'user', organizationId: ORGANIZATION_ID, userId: USER_ID }])
+  assert.equal(frame!.input.event, 'alert.created')
+  assert.equal(frame!.input.idempotencyKey, `alert-created:${ALERT_ID}`)
+  assert.deepEqual(frame!.input.data, {
+    alertId: ALERT_ID, createdAt: '2026-11-16T09:30:00.000Z', kind: 'knowledge_shared', userId: USER_ID,
+  })
+})
+
+test('a mention publishes no second frame: its own is published beside the message', async () => {
+  const { published, transport } = recordingTransport()
+  await handleAttentionDispatch({
+    encryptionKeyRing: ENCRYPTION_KEY_RING,
+    prisma: frameOnlyPrisma('mention') as never,
+    realtimeTransport: transport as never,
+  }, { alertId: ALERT_ID })
+  assert.equal(published.length, 0)
+})
+
+test('a frame that cannot be published fails the job so it is retried', async () => {
+  const { transport } = recordingTransport(true)
+  await assert.rejects(handleAttentionDispatch({
+    encryptionKeyRing: ENCRYPTION_KEY_RING,
+    prisma: frameOnlyPrisma('agent_store') as never,
+    realtimeTransport: transport as never,
+  }, { alertId: ALERT_ID }), /realtime unavailable/)
+})
+
+test('a row already read or gone publishes nothing', async () => {
+  const { published, transport } = recordingTransport()
+  const prisma = { ...frameOnlyPrisma('budget_alert'), userAlert: { findFirst: async () => null } }
+  await handleAttentionDispatch({
+    encryptionKeyRing: ENCRYPTION_KEY_RING, prisma: prisma as never, realtimeTransport: transport as never,
+  }, { alertId: ALERT_ID })
+  assert.equal(published.length, 0)
+})

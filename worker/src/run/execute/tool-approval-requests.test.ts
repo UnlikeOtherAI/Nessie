@@ -82,6 +82,7 @@ const fakePrisma = (onCreate: (data: Record<string, unknown>) => void): PrismaCl
     },
     userAlert: {
       createMany: async () => ({ count: 1 }),
+      createManyAndReturn: async () => [],
     },
   }
   return prisma as unknown as PrismaClient

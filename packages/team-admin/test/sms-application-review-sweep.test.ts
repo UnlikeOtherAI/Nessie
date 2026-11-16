@@ -35,8 +35,14 @@ const fake = (rows: Row[], failing = new Set<string>()) => {
     },
     smsNumber: { findMany: async () => [] },
     smsOperation: { findFirst: async () => ({ actorUserId: 'submitter', organizationId: 'organisation' }) },
-    userAlert: { createMany: async ({ data }: { data: typeof alerts }) => {
-      for (const row of data) if (!alerts.some((alert) => alert.eventKey === row.eventKey)) alerts.push(row)
+    userAlert: { createManyAndReturn: async ({ data }: { data: typeof alerts }) => {
+      const created: Array<{ id: string }> = []
+      for (const row of data) {
+        if (alerts.some((alert) => alert.eventKey === row.eventKey)) continue
+        alerts.push(row)
+        created.push({ id: `alert-${alerts.length}` })
+      }
+      return created
     } },
     $executeRaw: async () => 1,
     $transaction: async <T>(run: (tx: unknown) => Promise<T>) => run(client),

@@ -146,7 +146,7 @@ const fakePrisma = (): FakePrisma => {
     })),
     agent: { ...admission.agent, update: async () => ({}) },
     approvalRequest,
-    userAlert: { createMany: async () => ({ count: 1 }) },
+    userAlert: { createMany: async () => ({ count: 1 }), createManyAndReturn: async () => [] },
     policyRule: {
       findMany: async (query: { where: { scopeId: { in: string[] } } }) => {
         state.ruleLog.push(...query.where.scopeId.in)

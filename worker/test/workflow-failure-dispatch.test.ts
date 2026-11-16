@@ -30,6 +30,8 @@ type State = {
 
 const makeFakePrisma = (state: State): WorkflowFailureDispatchPrisma =>
   ({
+    // Each new alert row queues its live delivery.
+    $executeRaw: async () => 1,
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     workflowInstallation: {
       findFirst: async () => state.installation,
@@ -111,14 +113,18 @@ test('finding 13: failure writes one durable alert per entitled recipient withou
       findMany: async () => [{ id: 'creator', preferences: {} }],
     },
     userAlert: {
-      createMany: async ({ data }: { data: Array<{ eventKey: string; userId: string; workflowRunId: string }> }) => {
+      createManyAndReturn: async ({ data }: {
+        data: Array<{ eventKey: string; userId: string; workflowRunId: string }>
+      }) => {
+        const created: Array<{ id: string }> = []
         for (const row of data) {
           if (!eventKeys.has(`${row.userId}:${row.eventKey}`)) {
             eventKeys.add(`${row.userId}:${row.eventKey}`)
             written.push(row)
+            created.push({ id: `alert-${written.length}` })
           }
         }
-        return { count: written.length }
+        return created
       },
     },
     pushCredential: { findMany: async () => [] },
@@ -151,7 +157,7 @@ test('finding 13: revocation before delivery writes no workflow-failure alert', 
         installation: { channelId: null, workflowTemplate: { name: 'Daily briefing' } },
       }),
     },
-    userAlert: { createMany: async () => { wrote = true; return { count: 1 } } },
+    userAlert: { createManyAndReturn: async () => { wrote = true; return [] } },
     user: { findMany: async () => [] },
   } as unknown as WorkflowFailureDispatchPrisma
 

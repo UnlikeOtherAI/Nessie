@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 import {
   claimBoardWatchNotification,
   resolveBoardWatchRecipients,
@@ -71,9 +72,10 @@ export const notifyBoardWatchers = async (
     }))
   })
 
-  const result = rows.length > 0
-    ? await prisma.userAlert.createMany({ data: rows, skipDuplicates: true })
-    : { count: 0 }
+  const written = rows.length > 0
+    ? await prisma.userAlert.createManyAndReturn({ data: rows, skipDuplicates: true, select: { id: true } })
+    : []
+  await queueUserAlertDelivery(prisma, written)
 
-  return { told: result.count }
+  return { told: written.length }
 }

@@ -1,6 +1,7 @@
 import { consumeTeamMembershipSnapshot, prepareTeamMembershipSnapshot, type UoaRosterDeps } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 import type { McpToolDescriptor } from '@nessie/mcp-client'
 import { DEEP_CRM_PRODUCT_SLUG, parseOrganizationId, parseTeamId, type WsScope } from '@nessie/schemas'
 
@@ -124,12 +125,13 @@ const alertDeepCrmOwners = async (
           AND: [{ user: { teamMembers: { some: { teamId: scope.teamId } } } }] },
         select: { userId: true } })
       if (!enablement || owners.length === 0) return 0
-      const created = await tx.userAlert.createMany({
+      const created = await tx.userAlert.createManyAndReturn({
         data: owners.map(owner => ({ eventKey: alert.eventKey, kind: alert.kind,
           organizationId: scope.organizationId, productTeamEnablementId: enablement.id, userId: owner.userId })),
-        skipDuplicates: true,
+        skipDuplicates: true, select: { id: true },
       })
-      return created.count
+      await queueUserAlertDelivery(tx, created)
+      return created.length
     })
   } catch (error) {
     // Alerting must never take down the sync it describes.
