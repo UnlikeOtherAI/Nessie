@@ -5,7 +5,7 @@ export const VOICE_SEGMENT_MAX_SAMPLES = 30 * VOICE_DICTATION_SAMPLE_RATE
 export const VOICE_SEGMENT_MIN_SAMPLES = 15 * VOICE_DICTATION_SAMPLE_RATE
 /** Half a second of near-silence lets a segment of at least 15 s close early. */
 export const VOICE_SEGMENT_SILENCE_SAMPLES = 8_000
-/** |sample| < 0.01 of full scale counts as near-silence. */
+/** |sample| < 0.01 of full scale (|s16| <= 327) counts as near-silence. */
 export const VOICE_SEGMENT_SILENCE_LEVEL = 328
 /** A segment that reaches 30 s without a pause splits at its quietest 20 ms in the last 5 s. */
 export const VOICE_SEGMENT_SPLIT_WINDOW_SAMPLES = 320
@@ -62,9 +62,8 @@ export class VoiceSegmenter {
     const segment = this.buffer.slice(0, at)
     this.buffer.copyWithin(0, at, this.length)
     this.length -= at
-    this.silence = 0
-    while (this.silence < this.length
-      && Math.abs(this.buffer[this.length - 1 - this.silence] ?? 0) < VOICE_SEGMENT_SILENCE_LEVEL) this.silence += 1
+    // The trailing near-silent run continues into the carried samples.
+    this.silence = Math.min(this.silence, this.length)
     return segment
   }
 
