@@ -11,7 +11,7 @@ import { EmptyState } from '../../shared/EmptyState'
 import { PageArrival } from '../../shared/PageArrival'
 import { AgentListingCard } from './AgentListingCard'
 import { AgentStoreBuiltIn } from './AgentStoreBuiltIn'
-import { AgentStoreProvided } from './AgentStoreProvided'
+import { AgentStoreProvided, useProvidedRecruitMatches } from './AgentStoreProvided'
 import { AgentStoreShelf } from './AgentStoreShelf'
 import { AgentStoreToolbar } from './AgentStoreToolbar'
 import {
@@ -69,7 +69,9 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
   )
   const results = searching ? response?.listings ?? [] : []
   const matchTotal = agentStoreMatchTotal(response?.categories ?? [])
-  const empty = searching ? results.length === 0 : bodyShelves.length === 0
+  // A search covers the agents Nessie provides too, so "sales" finds the Sales Director.
+  const providedMatches = useProvidedRecruitMatches(shownQuery)
+  const empty = searching ? results.length === 0 && providedMatches.length === 0 : bodyShelves.length === 0
   const emptyKind = agentStoreEmptyKind({
     audience: shownAudience,
     category: activeCategory,
@@ -140,23 +142,28 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
               </EmptyState>
             </div>
           ) : searching ? (
-            <div className="mt-6" data-testid="agent-store-search-results">
-              <div className="mb-4">
-                <p className="text-sm text-[color:var(--tx3)]">
-                  {t('store.results', { count: matchTotal, query: shownQuery.trim() })}
-                </p>
-                {matchTotal > results.length ? (
-                  <p className="mt-1 text-xs text-[color:var(--tx3)]" data-testid="agent-store-search-capped">
-                    {t('store.truncated', { shown: Math.min(results.length, AGENT_STORE_SEARCH_LIMIT) })}
-                  </p>
-                ) : null}
-              </div>
-              <div className={CATALOGUE_GRID_CLASS}>
-                {results.map((listing) => (
-                  <AgentListingCard key={listing.id} listing={listing} query={shownQuery} />
-                ))}
-              </div>
-            </div>
+            <>
+              <AgentStoreProvided keys={providedMatches} />
+              {results.length === 0 ? null : (
+                <div className="mt-6" data-testid="agent-store-search-results">
+                  <div className="mb-4">
+                    <p className="text-sm text-[color:var(--tx3)]">
+                      {t('store.results', { count: matchTotal, query: shownQuery.trim() })}
+                    </p>
+                    {matchTotal > results.length ? (
+                      <p className="mt-1 text-xs text-[color:var(--tx3)]" data-testid="agent-store-search-capped">
+                        {t('store.truncated', { shown: Math.min(results.length, AGENT_STORE_SEARCH_LIMIT) })}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className={CATALOGUE_GRID_CLASS}>
+                    {results.map((listing) => (
+                      <AgentListingCard key={listing.id} listing={listing} query={shownQuery} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
           ) : (
             bodyShelves.map((shelf) => (
               <AgentStoreShelf
@@ -172,8 +179,8 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
             ))
           )}
           {/* What Nessie provides to hire, then what already comes with it,
-              under what people published. A search is for a published
-              listing, so neither shows there. */}
+              under what people published. A search shows the matching
+              provided agents above its results instead. */}
           {searching || isPending ? null : <AgentStoreProvided />}
           {searching || isPending ? null : <AgentStoreBuiltIn />}
         </div>

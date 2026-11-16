@@ -1,4 +1,3 @@
-import type { Prisma } from '@prisma/client'
 import type { PortableAgentSkillPolicy } from '@nessie/knowledge'
 import type { NessieRecruitKey } from '@nessie/schemas'
 
@@ -46,25 +45,11 @@ export const findNessieRecruit = (key: string): NessieRecruit | null =>
 
 /**
  * The hired agent's skill choices: every published skill as usual, and the
- * recruit's own read at the start of every task. A slug the installation does
- * not hold yet stays as an unavailable choice and binds once it exists.
+ * recruit's own read at the start of every task. The hire runs only while that
+ * skill is published (`readRecruitSkillPublication`): a run of an agent whose
+ * always-read skill is unavailable is refused.
  */
 export const recruitSkillPolicy = (recruit: NessieRecruit): PortableAgentSkillPolicy => ({
   mode: 'all_published',
   selections: [{ loadMode: 'always', slug: recruit.skillSlug }],
-})
-
-/**
- * Which agent is a team's hired recruit: the structural fact the hire writes
- * and nothing else needs to — its skill read at the start of every task,
- * whether that skill resolved (a selection row) or not yet (an unavailable
- * choice). A person who switches that off makes the agent an ordinary one.
- */
-export const recruitAgentWhere = (recruit: NessieRecruit): Prisma.AgentWhereInput => ({
-  OR: [
-    { skillSelections: { some: { loadMode: 'always', skill: { slug: recruit.skillSlug } } } },
-    { skillPolicy: { is: {
-      unavailableSelections: { array_contains: [{ loadMode: 'always', slug: recruit.skillSlug }] },
-    } } },
-  ],
 })

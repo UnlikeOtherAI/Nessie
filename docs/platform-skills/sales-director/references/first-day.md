@@ -23,13 +23,16 @@ is. Then read:
   buyers arrive, and when the request is two jobs, the job with a deadline
   leads your message.
 - [Scale what works](scale-what-works.md), when the person names a number
-  of customers or asks for the whole road. The sizing goes into a document;
-  the message carries only the verdict and the limit that binds.
+  of customers or asks for the whole road. On the first day you need only
+  its first section, the sizing. The sizing goes into a document; the
+  message carries only the verdict and the limit that binds.
 - The trade page, if the index has one for this trade. A business that
   sells one trade's product to another trade's buyers may need two.
-- A step page only when the person asked a direct question that it answers.
-  "Should the first message be a text?" means read
-  [First contact](first-contact.md) before you answer.
+- A step page only when the person asked a direct question that it answers,
+  or named one job outright. "Should the first message be a text?" means
+  read [First contact](first-contact.md) before you answer. "Too few of
+  our leads become customers" means read
+  [Improve conversion](improve-conversion.md).
 - [Public records](public-records.md), when the request depends on facts
   from records: openings, closures, tenders, a register.
 
@@ -70,7 +73,8 @@ message.
 
 ## 5. Send one first message
 
-Aim for about 150 words and stay under 200, as plain sentences, with no
+The first message is shorter than the 300 words the index allows for any
+message. Aim for about 150 words and stay under 200, as plain sentences, with no
 headings. It has four parts:
 
 1. **What you found**, in two or three sentences: what they sell, to whom,

@@ -15,6 +15,27 @@ const useRoleLabel = () => {
   return (channel: AgentClientsChannel) => t(commsAgentModeKeys(channel.provider, channel.mode).label)
 }
 
+/**
+ * What stops the agent working here, in the order a person would fix it: the
+ * channel itself, then the authority its role was given with. Renewing a role
+ * is done on the channel's page, so the line links there.
+ */
+const ChannelProblem = ({ channel }: { channel: AgentClientsChannel }) => {
+  const { t } = useTranslation('agentPage')
+  const problem = channel.status === 'disconnected' ? t('access.clientsChannels.disconnected')
+    : channel.status === 'read_only' ? t('access.clientsChannels.readOnly')
+      : channel.authorized ? null : t('access.clientsChannels.needsRenewal')
+  if (!problem) return null
+  return (
+    <p className="text-xs text-[color:var(--warning-text)]" data-testid="agent-clients-channel-problem">
+      {problem}{' '}
+      <Link className={linkClass} to={`/comms/accounts/${encodeURIComponent(channel.endpointId)}`}>
+        {t('access.clientsChannels.openChannel')}
+      </Link>
+    </p>
+  )
+}
+
 const ChannelRow = ({ channel }: { channel: AgentClientsChannel }) => {
   const { t } = useTranslation('agentPage')
   const { t: tc } = useTranslation('comms')
@@ -35,6 +56,7 @@ const ChannelRow = ({ channel }: { channel: AgentClientsChannel }) => {
           </Pill>
         )}
       </div>
+      <ChannelProblem channel={channel} />
       {chat ? (
         <p className="text-xs text-[color:var(--tx3)]">
           {chat.answerFolders.length > 0
@@ -53,7 +75,8 @@ const ChannelRow = ({ channel }: { channel: AgentClientsChannel }) => {
 /**
  * "Clients channels" on the agent's Access tab: every customer channel the
  * agent works on in the selected team, each a doorway to the channel's page,
- * where its role and instructions are changed.
+ * where its role and instructions are changed, with what stops it working
+ * there; then the way to the channel list to add it to another.
  */
 export const AgentClientsChannels = ({ agentId }: { agentId: string }) => {
   const { t } = useTranslation('agentPage')
@@ -79,6 +102,11 @@ export const AgentClientsChannels = ({ agentId }: { agentId: string }) => {
             {rows.some((channel) => channel.provider === 'web') ? (
               <p className="text-sm text-[color:var(--tx2)]">{t('access.clientsChannels.visitorRule')}</p>
             ) : null}
+            <p className="text-sm">
+              <Link className={linkClass} data-testid="agent-clients-channels-add" to="/comms/accounts">
+                {t('access.clientsChannels.addAnother')}
+              </Link>
+            </p>
           </div>
         )
       }}

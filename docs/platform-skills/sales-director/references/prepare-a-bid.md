@@ -6,10 +6,11 @@ answers are built on evidence. A person prices, signs and submits.
 
 ## Before any notice: get ready
 
-A bid started from nothing loses days. While the watch runs, collect what
-every bid needs and note what is missing: the eligibility pack (insurance
-certificates, turnover figures, registrations, accreditations, policies),
-the answer library from past bids, staff profiles and case studies, and the
+A bid started from nothing loses days. While the watch runs, read two or
+three past notices from the buyers you expect and list what they asked
+every bidder to attach. Collect those files and note what is missing. Ask
+for a document only when a buyer's own notice asks for it. Collect too the
+answer library from past bids, staff profiles and case studies, and the
 names of who writes, who prices and who signs off. Keep it as a bid
 readiness note in the Sales folder.
 

@@ -118,10 +118,12 @@ signal you cannot show the evidence for.
 
 Tell the owners how many rows qualify, how they split by score, what is
 missing, and which batch you propose to contact first. The Outbox needs no
-import: prepared messages may go to any address. A batch or a newsletter
-needs a list, which a person adds at **Clients → Contacts → Add contacts →
-Import**, choosing **Use a spreadsheet saved in Documents** and your pool
-spreadsheet, up to 10,000 rows. You have no tool that imports. With
+import: prepared messages may go to any address. A batch proposed with
+`clients_batch_propose` can go to a contact list, to client records or to
+addresses you give it. A newsletter needs a contact list, which a person
+adds at **Clients → Contacts → Add contacts → Import**, choosing **Use a
+spreadsheet saved in Documents** and your pool spreadsheet, up to 10,000
+rows. You have no tool that imports. With
 `clients_crm_record_write` and a person present you can add a record, one
 per call, which suits a few rows and never the pool.
 

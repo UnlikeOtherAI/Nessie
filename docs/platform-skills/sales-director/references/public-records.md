@@ -65,7 +65,9 @@ each before relying on it; addresses change.
 - **Contracts Finder**, the same format:
   `https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?publishedFrom=2026-11-15&size=5`
 - **Companies House advanced search** (United Kingdom). Counts of companies
-  by activity code, status, place and incorporation date:
+  by activity code, status, place and incorporation date. The example
+  uses 43910, the code for roofing; look up a trade's code in the
+  published list of UK activity (SIC) codes:
   `https://find-and-update.company-information.service.gov.uk/advanced-search/get-results?sicCodes=43910&status=active`
   The same query at `/advanced-search/csv` returns a file of up to 5,000
   companies with number, status, incorporation date, activity codes and

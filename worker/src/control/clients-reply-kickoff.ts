@@ -134,12 +134,13 @@ const renderWebsiteChatKickoff = (facts: ClientsKickoffFacts, folders: readonly 
     'Answers from: no folders. This chat gives you no documents to answer from, so do not answer questions',
     'of fact. Use clients_handover so a person continues the conversation.',
   ]),
-  ...renderInstructionLines(facts),
   ...renderServiceLines(facts),
   ...renderRecordLines(facts, true),
   ...(facts.serviceResult?.lines ?? []),
   ...(facts.mode === 'draft' && !facts.serviceResult?.released
     ? ['A person approves your reply before it is sent.'] : []),
+  // The team's own words come last, so nothing of the product's reads as part of them.
+  ...renderInstructionLines(facts),
 ].join('\n')
 
 const renderCustomerKickoff = (facts: ClientsKickoffFacts): string => [
@@ -154,7 +155,6 @@ const renderCustomerKickoff = (facts: ClientsKickoffFacts): string => [
   ...renderServiceLines(facts),
   ...renderRecordLines(facts, false),
   'If the customer asks for a person, or no authorized answer path is available, use clients_handover.',
-  ...renderInstructionLines(facts),
   ...(facts.questionAnswerAuthorized ? [
     'A colleague intentionally shared an answer for this exact original customer request.',
     'This fresh question-answer wake may use that released answer in clients_reply without another Send.',
@@ -164,6 +164,8 @@ const renderCustomerKickoff = (facts: ClientsKickoffFacts): string => [
     ...facts.provider === 'email'
       ? ['A person approves your proposed reply and presses Send before it is sent.']
       : facts.mode === 'draft' ? ['A person approves your reply before it is sent.'] : []]),
+  // The team's own words come last, so nothing of the product's reads as part of them.
+  ...renderInstructionLines(facts),
 ].join('\n')
 
 export const renderClientsReplyKickoff = (facts: ClientsKickoffFacts): string => facts.answerFolders

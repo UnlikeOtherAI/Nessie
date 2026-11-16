@@ -28,6 +28,12 @@ people or places with the most leads and the worst rate. And ask who chose
 which lead got which treatment; when it was not random, the numbers show
 where to test, not what works.
 
+Compare like with like. Leads that arrived last week have not had time to
+buy, so count each group over the same number of days since it arrived, and
+keep those still undecided apart from those lost. Decide which splits could
+change a decision before you look. A difference found by trying every
+column is a guess until it repeats.
+
 Where there are no records, ask for the owners' best recollection and mark
 it as recollection. Then start recording, so next month is measured.
 
@@ -35,7 +41,9 @@ it as recollection. Then start recording, so next month is measured.
 
 The biggest loss is the stage where the most people stop, counted in people,
 not in percentages. The slowest step is where a buyer waits longest for the
-business to act. Those two are where to look.
+business to act. Those two are where to look. Then weigh them: what those
+people would have been worth, how many could realistically be won back, and
+what the fix asks of the people here. Start where that sum is largest.
 
 ## 4. Read real cases
 
@@ -46,7 +54,9 @@ cases, not in the totals.
 ## 5. One change, measured
 
 State one explanation, change one thing for part of the flow, and decide
-beforehand what result would count as better. Run it long enough to see, and
+beforehand what result would count as better. Choose that part by
+something unrelated to how likely a lead is to buy, such as the day it
+arrived being odd or even, so the two groups are alike. Run it long enough to see, and
 record it in the test log: what changed, for whom, from when, the numbers
 before and after.
 
