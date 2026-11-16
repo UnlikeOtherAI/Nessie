@@ -29,7 +29,7 @@
       "La <strong>Personalizați-l</strong>, alegeți culoarea, pictograma, colțul, textul butonului și mesajul de bun venit.",
       "Deschideți <strong>Limbi și traduceri</strong>. Alegeți <strong>În Nessie</strong> pentru a introduce traduceri pentru fiecare limbă, inclusiv etichetele și mesajele formularului, sau <strong>Pe site-ul meu</strong> pentru a asocia cheile existente. Exemplul de conectare îi explică dezvoltatorului cum să conecteze traducătorul site-ului. Limba automată urmează mai întâi pagina, apoi browserul; traducerile lipsă folosesc limba de rezervă sau textul integrat.",
       "La <strong>Înainte să scrie</strong>, decideți dacă cereți un nume și o adresă de e-mail și dacă vizitatorii trebuie să accepte termenii dumneavoastră.",
-      "La <strong>Cine răspunde</strong>, adăugați persoanele care răspund și, sub <strong>Răspunde din aceste dosare</strong>, dosarele din Documente din care poate răspunde agentul. Fără un dosar, fiecare chat ajunge la echipa dvs.",
+      "La <strong>Cine răspunde</strong>, adăugați persoanele care răspund, alegeți agentul care răspunde vizitatorilor și, sub <strong>Răspunde din aceste dosare</strong>, dosarele din Documente din care poate răspunde. Tot acolo se setează instrucțiunile agentului pentru acest chat. Fără un dosar, fiecare chat ajunge la echipa dvs.",
       "La <strong>Păstrați-l în siguranță</strong>, adăugați site-ul dvs. sub <strong>Site-uri permise</strong> și stabiliți câte răspunsuri automate pe zi poate trimite.",
       "La <strong>Puneți-l pe site-ul dvs.</strong>, apăsați <strong>Copiați codul</strong> și lipiți linia în site-ul dvs., chiar înainte de eticheta de închidere a body."
     ],
@@ -37,7 +37,8 @@
       "Pagina arată <strong>Live pe …</strong> după ce balonul se încarcă pe site-ul dvs. Mesajele ajung în căsuța de intrare Clienți.",
       "În <strong>Show on</strong>, selectează telefon, tabletă și/sau computer. Inițial sunt selectate toate trei; debifează-le pe toate pentru a ascunde chatul peste tot. Contează lățimea browserului: telefon sub 768 px, tabletă 768–1023 px, computer de la 1024 px. Previzualizarea designului rămâne vizibilă.",
       "Tot ce modificați pe pagina de design se salvează pe măsură ce modificați. Pentru a schimba chatul mai târziu, deschideți-l din <strong>Canale</strong> sau apăsați <strong>Setările canalului</strong> în inbox, când afișează doar acest chat.",
-      "Pentru a scoate balonul de pe site-ul dvs., dezactivați <strong>Afișare pe site-ul dvs.</strong> din <strong>Puneți-l pe site-ul dvs.</strong>. Dispare în câteva minute, iar conversațiile rămân în căsuța de intrare."
+      "Pentru a scoate balonul de pe site-ul dvs., dezactivați <strong>Afișare pe site-ul dvs.</strong> din <strong>Puneți-l pe site-ul dvs.</strong>. Dispare în câteva minute, iar conversațiile rămân în căsuța de intrare.",
+      "Cât timp niciun agent nu răspunde vizitatorilor, starea paginii spune <strong>Niciun agent nu răspunde încă vizitatorilor</strong>, iar echipa dvs. răspunde la fiecare chat din Căsuța de intrare."
     ],
     "figure": {
       "alt": "Pagina de design a chatului de pe site, cu pașii în stânga și o previzualizare live a balonului și a panoului de chat în dreapta.",
@@ -79,12 +80,30 @@
     "title": "Alegeți cine răspunde",
     "text": [
       "Pe pagina unui canal, <strong>Cine poate răspunde</strong> listează persoanele: un <strong>Răspunde</strong> citește și răspunde, iar un <strong>Manager</strong> decide și cine are acces și cum este configurat canalul. Apăsați <strong>Adăugați o persoană</strong>, alegeți un <strong>Rol</strong> și apăsați <strong>Adăugați acces</strong>.",
-      "Sub <strong>Agenți</strong>, apăsați <strong>Alegeți un agent</strong>, alegeți rolul lui și apăsați <strong>Adăugați agent</strong>. Un agent pe canal redactează sau răspunde. Oricine din echipă poate prelua oricând o conversație de la el."
+      "Sub <strong>Agenți</strong>, apăsați <strong>Alegeți un agent</strong>, alegeți rolul lui și apăsați <strong>Adăugați agent</strong>. Un agent pe canal redactează sau răspunde; ceilalți agenți de pe canal ajută când sunt rugați sau doar citesc. Oricine din echipă poate prelua oricând o conversație de la el.",
+      "Orice agent de pe un canal îl poate citi: conversațiile canalului, mesajele lui din fiecare listă a Cutiei de ieșire, inclusiv cele trimise, și loturile lui de outreach. Le citește când cineva îi cere și în munca lui programată. Un agent cu <strong>Doar citire</strong> se oprește aici. Celelalte roluri ajută, redactează sau răspund în plus.",
+      "Când nimeni de pe canal nu redactează și nu răspunde, selectorul de agenți oferă <strong>Sau angajați Directorul de vânzări furnizat de Nessie</strong>. Vedeți <hire>Angajați un agent furnizat de Nessie</hire>."
     ],
     "figure": {
       "alt": "Secțiunea Agenți a paginii unui canal, cu un agent setat să răspundă automat și cele trei roluri din care se poate alege.",
       "caption": "Fiecare agent de pe un canal are un singur rol, de la a ajuta când i se cere până la a răspunde automat."
     }
+  },
+  "instructions": {
+    "title": "Spuneți agentului cum să răspundă pe acest canal",
+    "text": [
+      "Un agent care redactează sau răspunde pe un canal are o casetă sub rolul lui: <strong>Instrucțiuni pentru răspunsurile către clienți pe acest canal</strong>. Scrieți acolo ce este valabil doar pentru acest canal, cum ar fi tonul, ce să ofere și când să predea conversația. Instrucțiunile proprii ale agentului se aplică în continuare."
+    ],
+    "steps": [
+      "Deschideți pagina canalului și găsiți agentul sub <strong>Agenți</strong>. Pe un chat de site web, este la pasul <strong>Cine răspunde</strong>.",
+      "Dați-i <strong>Ciorne pentru aprobare</strong> sau <strong>Răspunde automat</strong>, ori <strong>Ciornă</strong> la e-mail. Caseta apare sub rol.",
+      "Scrieți instrucțiunile. Se salvează pe măsură ce scrieți."
+    ],
+    "after": [
+      "Agentul le primește de fiecare dată când sosește un mesaj de la un client pe acest canal, separate de ce a scris clientul. Nu le primește nicăieri altundeva.",
+      "Pot avea până la 4.000 de caractere. Goliți caseta ca să le eliminați.",
+      "Fila <strong>Acces</strong> a agentului, la <strong>Canale Clienți</strong>, listează fiecare canal pe care se află și dacă are acolo instrucțiuni."
+    ]
   },
   "services": {
     "title": "Lăsați clienții să ceară lucruri",
@@ -118,6 +137,10 @@
       {
         "term": "Needs reconnecting",
         "meaning": "Serviciul nu mai acceptă accesul Nessie. Apăsați <strong>Reconectați</strong>."
+      },
+      {
+        "term": "Doar citire",
+        "meaning": "Agentul citește conversațiile canalului, mesajele lui din Cutia de ieșire și outreach-ul. Nu răspunde, nu redactează și nu pregătește niciodată mesaje."
       }
     ]
   },
