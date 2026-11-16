@@ -83,6 +83,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   const { api: authApi, staging: bootStaging } = useMemo(
     () => createShellBootSessionApi(() => accountSlotRef.current), [],
   )
+  const prepareSession = useCallback((payload: SessionPayload) => prepareShellBootSession(bootStaging, payload), [bootStaging])
   // Restoration callbacks read the current credential without restarting on token changes.
   const tokenRef = useRef(token)
   tokenRef.current = token
@@ -210,7 +211,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       createSessionMutationCoordinator({
         applySession,
         beforeApply: async (payload) => {
-          await prepareShellBootSession(bootStaging, payload)
+          await prepareSession(payload)
           await sessionQueryBoundary.beforeApply(payload)
         },
         clearLocal: clearSession,
@@ -240,7 +241,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     // would leave a retired coordinator in place — so the rule is silenced for
     // this array only. Every other entry here is a real read: keep them.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ambientRefreshGate, applySession, authApi, bootStaging, clearSession, coordinatorGeneration, sessionQueryBoundary],
+    [ambientRefreshGate, applySession, authApi, prepareSession, clearSession, coordinatorGeneration, sessionQueryBoundary],
   )
   const incomingSession = useTenantHandoffRestoration({
     ambientRefreshGate, clearSession, onConsumed: onHandoffConsumed, queryClient, sessionMutations,
@@ -248,6 +249,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   })
   const incomingEntry = incomingSession
   useCrossTabSessionRecovery({ accountSlotRef, ambientRefreshGate, applySession, authApi,
+    prepareSession,
     clearTenantQueries: sessionQueryBoundary.clear, importedApplyTracker,
     importedSessionTokenRef, invalidate: sessionMutations.invalidate,
     isExplicitRestorationPending: incomingSession?.isPending, meRef, setBootstrapState,
