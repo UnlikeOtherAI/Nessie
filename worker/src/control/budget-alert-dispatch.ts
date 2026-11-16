@@ -5,7 +5,7 @@ import type { BudgetAlertDispatchJobPayload, UiLanguage } from '@nessie/schemas'
 import { queueUserAlertDelivery } from '@nessie/runtime'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { budgetPeriodLabel, budgetScopeLabel, formatBudgetSpend, formatPushCopy } from './push-notification-copy.js'
-import { shouldSuppressPushForPreferences } from './push-preferences.js'
+import { shouldSuppressPushForPreferences } from '@nessie/schemas'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import {
   deliverToRecipients,

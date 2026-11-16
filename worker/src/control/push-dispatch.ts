@@ -10,7 +10,7 @@ import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import {
   shouldShowPushMessagePreview,
   shouldSuppressPushForPreferences,
-} from './push-preferences.js'
+} from '@nessie/schemas'
 import { loadPushBadgeCount, type PushBadgePrisma } from './push-badge.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import { formatDeepWaterNoticePush, formatPushCopy } from './push-notification-copy.js'

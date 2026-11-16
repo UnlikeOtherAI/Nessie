@@ -1,7 +1,28 @@
-import {
-  UserPreferencesSchema,
-  type PushQuietHours,
-} from '@nessie/schemas'
+import { UserPreferencesSchema, type PushQuietHours } from './identity.js'
+
+/**
+ * The one rule that decides whether Settings › Notifications silences an
+ * interruption: the worker applies it to every push, and the open admin
+ * applies it to its in-app banner and desktop notification, so a switch or a
+ * quiet hour means the same thing on a phone and in an open window.
+ *
+ * Browser-safe on purpose — `Intl` and the preferences schema only — because
+ * the admin cannot import the worker (docs/web-push.md, "The open app follows
+ * the notification settings").
+ */
+
+/** The preference class an interruption is judged under. */
+export type PushPreferenceKind =
+  | 'messages'
+  | 'mentions'
+  | 'announcements'
+  | 'budgetAlerts'
+  | 'assignedWork'
+  | 'publishedKnowledge'
+  | 'triggerHealth'
+  | 'incomingCalls'
+  | 'clientsAttention'
+  | 'codingSessions'
 
 const parseTimeOfDayMinutes = (value: string): number => {
   const [hourPart, minutePart] = value.split(':')
@@ -41,17 +62,7 @@ export const isWithinPushQuietHours = (
 export const shouldSuppressPushForPreferences = (
   preferences: unknown,
   now: Date,
-  kind:
-    | 'messages'
-    | 'mentions'
-    | 'announcements'
-    | 'budgetAlerts'
-    | 'assignedWork'
-    | 'publishedKnowledge'
-    | 'triggerHealth'
-    | 'incomingCalls'
-    | 'clientsAttention'
-    | 'codingSessions',
+  kind: PushPreferenceKind,
 ): boolean => {
   const parsed = UserPreferencesSchema.safeParse(preferences ?? {})
   if (!parsed.success) {

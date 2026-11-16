@@ -7,7 +7,7 @@ import {
 } from '@nessie/schemas'
 
 import { formatPushCopy, type PushCopyKey } from './push-notification-copy.js'
-import { shouldSuppressPushForPreferences } from './push-preferences.js'
+import { shouldSuppressPushForPreferences } from '@nessie/schemas'
 import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import {

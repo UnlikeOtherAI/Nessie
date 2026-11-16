@@ -10,7 +10,7 @@ import type {
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import type { UiLanguage } from '@nessie/schemas'
 
-import { shouldSuppressPushForPreferences } from './push-preferences.js'
+import { shouldSuppressPushForPreferences } from '@nessie/schemas'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import { formatPushCopy } from './push-notification-copy.js'
 import {

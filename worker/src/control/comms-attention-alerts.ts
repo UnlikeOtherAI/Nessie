@@ -6,7 +6,7 @@ import { queueUserAlertDelivery, type EncryptionKeyRingInput } from '@nessie/run
 import type { CommsAttentionAlertJobPayload, UiLanguage } from '@nessie/schemas'
 
 import { formatPushCopy, type PushCopyKey } from './push-notification-copy.js'
-import { shouldSuppressPushForPreferences } from './push-preferences.js'
+import { shouldSuppressPushForPreferences } from '@nessie/schemas'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import {
   deliverToRecipients,

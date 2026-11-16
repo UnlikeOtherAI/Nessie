@@ -20,7 +20,7 @@ cleans up only its own tenant data.
 
 `worker/test/push-dispatch.test.ts` covers a frozen recipient whose channel is
 muted and whose ordinary message and mention push preferences are disabled.
-`worker/test/push-preferences.test.ts` covers announcement preference bypass
+`packages/schemas/src/__tests__/push-preferences.test.ts` covers announcement preference bypass
 and focus suppression. `packages/team-admin/test/channel-announcement-authority.test.ts`
 covers exact-team admin, other-team admin, org admin, and system/DM refusal.
 
