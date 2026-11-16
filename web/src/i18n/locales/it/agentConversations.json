@@ -33,11 +33,24 @@
     "title": "Vedere cosa non è stato letto",
     "items": [
       "Un numero accanto a un canale, a un messaggio diretto o a un agente indica quanti messaggi non hai ancora letto lì. Una sezione chiusa (<strong>Preferiti</strong>, <strong>Progetti</strong>, <strong>Canali condivisi</strong> o <strong>Messaggi diretti</strong>) e un progetto chiuso mostrano il totale di ciò che contengono.",
-      "Anche i pulsanti sul bordo della finestra portano un numero: <strong>Canali</strong> per i messaggi non letti, <strong>Progetti</strong> per i ticket assegnati a te e <strong>Docs</strong> per i documenti pubblicati per te. Lo vedi ovunque ti trovi in Nessie.",
+      "Anche i pulsanti sul bordo della finestra portano un numero: <strong>Canali</strong> per i messaggi non letti, <strong>Progetti</strong> per i ticket assegnati a te, <strong>Docs</strong> per i documenti pubblicati per te, <strong>Clienti</strong> per le conversazioni con i clienti che aspettano il tuo team e <strong>Dev</strong> per le sessioni di programmazione che aspettano la tua risposta. Lo vedi ovunque ti trovi in Nessie.",
       "Aprire una conversazione segna come letto ciò che mostra. Le risposte in un thread restano non lette finché non apri quel thread; il messaggio sopra indica quante sono.",
-      "<strong>Conversazioni</strong> elenca i thread a cui partecipi. Un thread viene segnato come letto quando le sue risposte più recenti compaiono sullo schermo, oppure quando premi <strong>Segna come letto</strong>. Con <strong>Solo non lette</strong> attivo, un thread appena letto resta al suo posto finché non lasci l’elenco.",
-      "In un canale in cui gli agenti lavorano in conversazioni proprie, il numero può riguardare quelle e non i messaggi del canale. <strong>Chat</strong>, sul bordo destro del canale, indica quante non sono lette e le elenca.",
+      "Per svuotare un intero canale in una volta, scegli <strong>Segna come letto</strong> dal <strong>⋯</strong> sulla sua riga nel menu, oppure dall’alto del canale. La riga di un progetto fa lo stesso per ogni canale al suo interno. Segna tutto ciò che puoi leggere lì, comprese le conversazioni e i thread al suo interno.",
+      "<strong>Conversazioni</strong> elenca i thread a cui partecipi. Un thread viene segnato come letto quando le sue risposte più recenti compaiono sullo schermo, oppure quando premi <strong>Segna come letto</strong>; <strong>Segna tutto come letto</strong> svuota l’intero elenco. Con <strong>Solo non lette</strong> attivo, un thread appena letto resta al suo posto finché non lasci l’elenco.",
+      "In un canale in cui gli agenti lavorano in conversazioni proprie, il numero può riguardare quelle e non i messaggi del canale. Una riga sopra il campo del messaggio indica quante non sono lette lì, e <strong>Mostra le chat</strong> le apre. <strong>Chat</strong>, sul bordo destro del canale o in alto sul telefono, mostra lo stesso numero e le elenca.",
       "Nulla viene segnato come letto mentre Nessie è in una scheda in secondo piano o in una finestra ridotta a icona. Finché <strong>Focus</strong> è attivo, i numeri sono nascosti."
+    ]
+  },
+  "notifications": {
+    "title": "Scopri cosa ti avvisa",
+    "items": [
+      "Un nuovo messaggio in un canale di cui fai parte, un messaggio diretto e una menzione ti avvisano: i tuoi dispositivi ricevono una notifica e una finestra di Nessie aperta mostra un banner. La conversazione che stai guardando resta silenziosa.",
+      "Una risposta in un thread avvisa le persone di quel thread: chi ha scritto il primo messaggio, ha risposto o è stato menzionato lì. Il resto del canale non viene disturbato.",
+      "Quando un agente risponde senza che nessuno aspetti (un promemoria, una pianificazione, un trigger, il lavoro su un ticket), avvisa la persona per cui stava lavorando. In una conversazione solo tra te e un agente, sei tu.",
+      "Una richiesta di approvazione e un’attività di Clienti scaduta ti avvisano sotto <strong>Lavoro assegnato</strong>. La notifica dice solo che qualcosa è in attesa; aprila per vedere cosa.",
+      "<strong>Impostazioni › Notifiche</strong> decide cosa ti interrompe: <strong>Avvisami per</strong> ha un interruttore per ogni tipo, e <strong>Ore di silenzio</strong> le silenzia tutte per una parte della giornata. Entrambe valgono per il telefono e per il banner in una finestra di Nessie aperta. I numeri dei non letti continuano a contare.",
+      "Silenziare un canale ne ferma le notifiche ovunque; una menzione lì raggiunge comunque la tua campanella. Un annuncio raggiunge il suo pubblico anche con <strong>Messaggi nei canali</strong> e <strong>Menzioni</strong> disattivati.",
+      "La campanella raccoglie tutto ciò che è indirizzato a te e si aggiorna man mano. Nella pagina <strong>Avvisi</strong> un avviso viene segnato come letto una volta comparso sullo schermo; con <strong>Solo non lette</strong> attivo, resta finché non lo apri."
     ]
   },
   "watch": {

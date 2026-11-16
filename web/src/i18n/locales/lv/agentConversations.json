@@ -33,11 +33,24 @@
     "title": "Skatiet, kas nav izlasīts",
     "items": [
       "Skaitlis pie kanāla, tiešās ziņas vai aģenta rāda, cik ziņu tur vēl neesat izlasījis. Sakļauta sadaļa (<strong>Ar zvaigznīti</strong>, <strong>Projekti</strong>, <strong>Kopīgie kanāli</strong> vai <strong>Tiešās ziņas</strong>) un sakļauts projekts rāda tajos esošā kopsummu.",
-      "Skaitlis ir arī pogām loga malā: <strong>Kanāli</strong> — nelasītām ziņām, <strong>Projekti</strong> — jums piešķirtiem uzdevumiem un <strong>Dokumenti</strong> — jums publicētiem dokumentiem. Tas redzams no jebkuras Nessie vietas.",
+      "Skaitlis ir arī pogām loga malā: <strong>Kanāli</strong> — nelasītām ziņām, <strong>Projekti</strong> — jums piešķirtiem uzdevumiem, <strong>Dokumenti</strong> — jums publicētiem dokumentiem, <strong>Klienti</strong> — klientu sarunām, kas gaida jūsu komandu, un <strong>Dev</strong> — kodēšanas sesijām, kas gaida jūsu atbildi. Tas redzams no jebkuras Nessie vietas.",
       "Atverot sarunu, tajā redzamais tiek atzīmēts kā izlasīts. Atbildes pavedienā paliek nelasītas, līdz atverat šo pavedienu; ziņa virs tām rāda, cik to ir.",
-      "<strong>Pavedieni</strong> uzskaita pavedienus, kuros piedalāties. Pavediens tiek atzīmēts kā izlasīts, kad tā jaunākās atbildes parādās jūsu ekrānā vai kad nospiežat <strong>Atzīmēt kā izlasītu</strong>. Ja ieslēgts <strong>Tikai nelasītie</strong>, tikko izlasīts pavediens paliek savā vietā, līdz pametat sarakstu.",
-      "Kanālā, kur aģenti strādā savās sarunās, skaitlis var attiekties uz tām, nevis uz paša kanāla ziņām. <strong>Tērzēšanas</strong> kanāla labajā malā rāda, cik ir nelasītu, un tās uzskaita.",
+      "Lai uzreiz iztīrītu visu kanālu, izvēlnē izvēlieties <strong>Atzīmēt kā izlasītu</strong> no <strong>⋯</strong> tā rindā vai kanāla augšdaļā. Projekta rinda to pašu izdara ar katru tā kanālu. Tiek atzīmēts viss, ko tur drīkstat lasīt, ieskaitot tajā esošās sarunas un pavedienus.",
+      "<strong>Pavedieni</strong> uzskaita pavedienus, kuros piedalāties. Pavediens tiek atzīmēts kā izlasīts, kad tā jaunākās atbildes parādās jūsu ekrānā vai kad nospiežat <strong>Atzīmēt kā izlasītu</strong>; <strong>Atzīmēt visu kā izlasītu</strong> iztīra visu sarakstu. Ja ieslēgts <strong>Tikai nelasītie</strong>, tikko izlasīts pavediens paliek savā vietā, līdz pametat sarakstu.",
+      "Kanālā, kur aģenti strādā savās sarunās, skaitlis var attiekties uz tām, nevis uz paša kanāla ziņām. Rinda virs ziņas lodziņa norāda, cik tur ir nelasītu, un <strong>Rādīt tērzēšanas</strong> tās atver. <strong>Tērzēšanas</strong> kanāla labajā malā vai tālrunī tā augšā rāda to pašu skaitli un tās uzskaita.",
       "Nekas netiek atzīmēts kā izlasīts, kamēr Nessie ir fona cilnē vai minimizētā logā. Kamēr ieslēgts <strong>Fokuss</strong>, skaitļi ir paslēpti."
+    ]
+  },
+  "notifications": {
+    "title": "Uzziniet, kas jums paziņo",
+    "items": [
+      "Jauna ziņa kanālā, kuram piederat, tiešā ziņa un pieminējums jums paziņo: jūsu ierīces saņem paziņojumu, bet atvērtā Nessie logā tiek rādīts baneris. Saruna, kuru skatāties, paliek kluša.",
+      "Atbilde pavedienā paziņo pavediena dalībniekiem: tam, kurš uzrakstīja pirmo ziņu, atbildēja vai tika pieminēts. Pārējais kanāls netiek traucēts.",
+      "Kad aģents atbild, un neviens negaida (atgādinājums, grafiks, trigeris, darbs ar uzdevumu), tas paziņo cilvēkam, kuram tas strādāja. Sarunā tikai starp jums un aģentu tas esat jūs.",
+      "Apstiprinājuma pieprasījums un Klientu uzdevums, kam pienācis termiņš, jums paziņo sadaļā <strong>Piešķirtais darbs</strong>. Paziņojums tikai norāda, ka kaut kas gaida; atveriet to, lai redzētu, kas.",
+      "<strong>Iestatījumi › Paziņojumi</strong> nosaka, kas jūs pārtrauc: <strong>Paziņot man par</strong> ir slēdzis katram veidam, bet <strong>Klusās stundas</strong> apklusina visu uz dienas daļu. Abi attiecas uz jūsu tālruni un baneri atvērtā Nessie logā. Nelasīto skaitļi turpina skaitīt.",
+      "Kanāla apklusināšana pārtrauc tā paziņojumus visur; pieminējums tajā tomēr sasniedz jūsu zvaniņu. Izziņojums sasniedz savu auditoriju pat tad, ja <strong>Kanāla ziņas</strong> un <strong>Pieminējumi</strong> ir izslēgti.",
+      "Zvaniņā ir viss, kas adresēts jums, un tas atjaunojas, kad notiek izmaiņas. Lapā <strong>Brīdinājumi</strong> brīdinājums tiek atzīmēts kā izlasīts, kad tas bijis jūsu ekrānā; ar ieslēgtu <strong>Tikai nelasītie</strong> tas paliek, līdz to atverat."
     ]
   },
   "watch": {

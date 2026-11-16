@@ -33,11 +33,24 @@
     "title": "Zien wat ongelezen is",
     "items": [
       "Een getal naast een kanaal, een direct bericht of een agent geeft aan hoeveel berichten je daar nog niet hebt gelezen. Een ingeklapte sectie (<strong>Met ster</strong>, <strong>Projecten</strong>, <strong>Gedeelde kanalen</strong> of <strong>Directe berichten</strong>) en een ingeklapt project tonen het totaal van wat erin zit.",
-      "Ook de knoppen aan de rand van het venster dragen een getal: <strong>Kanalen</strong> voor ongelezen berichten, <strong>Projecten</strong> voor tickets die aan jou zijn toegewezen en <strong>Docs</strong> voor documenten die voor jou zijn gepubliceerd. Je ziet het overal in Nessie.",
+      "Ook de knoppen aan de rand van het venster dragen een getal: <strong>Kanalen</strong> voor ongelezen berichten, <strong>Projecten</strong> voor tickets die aan jou zijn toegewezen, <strong>Docs</strong> voor documenten die voor jou zijn gepubliceerd, <strong>Klanten</strong> voor klantgesprekken die op je team wachten en <strong>Dev</strong> voor codesessies die op jouw antwoord wachten. Je ziet het overal in Nessie.",
       "Als je een gesprek opent, wordt wat het toont als gelezen gemarkeerd. Antwoorden in een thread blijven ongelezen totdat je die thread opent; het bericht erboven toont hoeveel het er zijn.",
-      "<strong>Threads</strong> toont de threads waaraan je deelneemt. Een thread wordt als gelezen gemarkeerd zodra de nieuwste antwoorden op je scherm komen, of wanneer je op <strong>Markeren als gelezen</strong> drukt. Met <strong>Alleen ongelezen</strong> aan blijft een thread die je net hebt gelezen op zijn plaats totdat je de lijst verlaat.",
-      "In een kanaal waar agenten in eigen gesprekken werken, kan het getal bij die gesprekken horen en niet bij de berichten van het kanaal zelf. <strong>Chats</strong>, aan de rechterrand van het kanaal, toont hoeveel er ongelezen zijn en somt ze op.",
+      "Om een heel kanaal in één keer leeg te maken, kies je <strong>Markeren als gelezen</strong> onder de <strong>⋯</strong> op de rij van het kanaal in het menu, of bovenaan het kanaal. De rij van een project doet hetzelfde voor elk kanaal erin. Alles wat je daar mag lezen wordt gemarkeerd, inclusief de gesprekken en threads erin.",
+      "<strong>Threads</strong> toont de threads waaraan je deelneemt. Een thread wordt als gelezen gemarkeerd zodra de nieuwste antwoorden op je scherm komen, of wanneer je op <strong>Markeren als gelezen</strong> drukt; <strong>Alles als gelezen markeren</strong> maakt de hele lijst leeg. Met <strong>Alleen ongelezen</strong> aan blijft een thread die je net hebt gelezen op zijn plaats totdat je de lijst verlaat.",
+      "In een kanaal waar agenten in eigen gesprekken werken, kan het getal bij die gesprekken horen en niet bij de berichten van het kanaal zelf. Een regel boven het berichtvak zegt hoeveel er daar ongelezen zijn, en met <strong>Chats tonen</strong> open je ze. <strong>Chats</strong>, aan de rechterrand van het kanaal of op een telefoon bovenaan, toont hetzelfde getal en somt ze op.",
       "Er wordt niets als gelezen gemarkeerd zolang Nessie in een tabblad op de achtergrond of in een geminimaliseerd venster staat. Zolang <strong>Focus</strong> aan staat, zijn de getallen verborgen."
+    ]
+  },
+  "notifications": {
+    "title": "Zie wat je een melding geeft",
+    "items": [
+      "Een nieuw bericht in een kanaal waar je lid van bent, een direct bericht en een vermelding geven je elk een melding: je apparaten krijgen een melding en een open Nessie-venster toont een banner. Het gesprek waar je naar kijkt, blijft stil.",
+      "Een antwoord in een thread meldt de mensen in die thread: wie het eerste bericht schreef, antwoordde of daar werd vermeld. De rest van het kanaal blijft met rust.",
+      "Als een agent antwoordt zonder dat iemand wacht (een herinnering, een planning, een trigger, werk aan een ticket), krijgt de persoon voor wie hij werkte een melding. In een gesprek tussen jou en één agent ben jij dat.",
+      "Een goedkeuringsverzoek en een Klanten-taak die is verlopen, melden je onder <strong>Toegewezen werk</strong>. De melding zegt alleen dat er iets wacht; open haar om te zien wat.",
+      "<strong>Instellingen › Meldingen</strong> bepaalt wat je onderbreekt: <strong>Geef me meldingen over</strong> heeft een schakelaar per soort, en <strong>Stille uren</strong> dempt alles voor een deel van de dag. Beide gelden voor je telefoon en voor de banner in een open Nessie-venster. De getallen voor ongelezen blijven meetellen.",
+      "Een kanaal dempen stopt de meldingen ervan overal; een vermelding daar bereikt je bel toch. Een aankondiging bereikt haar publiek ook als <strong>Kanaalberichten</strong> en <strong>Vermeldingen</strong> uit staan.",
+      "De bel bevat alles wat aan jou is gericht en wordt bijgewerkt terwijl dingen gebeuren. Op de pagina <strong>Waarschuwingen</strong> wordt een waarschuwing als gelezen gemarkeerd zodra ze op je scherm heeft gestaan; met <strong>Alleen ongelezen</strong> aan blijft ze staan tot je haar opent."
     ]
   },
   "watch": {

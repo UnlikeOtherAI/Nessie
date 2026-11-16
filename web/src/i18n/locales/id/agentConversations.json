@@ -33,11 +33,24 @@
     "title": "Lihat apa yang belum dibaca",
     "items": [
       "Angka di samping kanal, pesan langsung, atau agen menunjukkan berapa banyak pesan di sana yang belum Anda baca. Bagian yang dilipat (<strong>Berbintang</strong>, <strong>Proyek</strong>, <strong>Kanal bersama</strong>, atau <strong>Pesan langsung</strong>) dan proyek yang dilipat menampilkan jumlah seluruh isinya.",
-      "Tombol di tepi jendela juga membawa angka: <strong>Kanal</strong> untuk pesan yang belum dibaca, <strong>Proyek</strong> untuk tiket yang ditugaskan kepada Anda, dan <strong>Dokumen</strong> untuk dokumen yang diterbitkan untuk Anda. Anda melihatnya dari mana pun di Nessie.",
+      "Tombol di tepi jendela juga membawa angka: <strong>Kanal</strong> untuk pesan yang belum dibaca, <strong>Proyek</strong> untuk tiket yang ditugaskan kepada Anda, <strong>Dokumen</strong> untuk dokumen yang diterbitkan untuk Anda, <strong>Klien</strong> untuk percakapan pelanggan yang menunggu tim Anda, dan <strong>Dev</strong> untuk sesi pengodean yang menunggu jawaban Anda. Anda melihatnya dari mana pun di Nessie.",
       "Membuka percakapan menandai apa yang ditampilkannya sebagai sudah dibaca. Balasan dalam utas tetap belum dibaca sampai Anda membuka utas itu; pesan di atasnya menunjukkan jumlahnya.",
-      "<strong>Utas</strong> mencantumkan utas yang Anda ikuti. Sebuah utas ditandai sudah dibaca ketika balasan terbarunya muncul di layar Anda, atau ketika Anda menekan <strong>Tandai sudah dibaca</strong>. Saat <strong>Hanya yang belum dibaca</strong> aktif, utas yang baru saja Anda baca tetap di tempatnya sampai Anda meninggalkan daftar.",
-      "Di kanal tempat agen bekerja dalam percakapan mereka sendiri, angka itu bisa jadi milik percakapan tersebut, bukan pesan kanal itu sendiri. <strong>Obrolan</strong>, di tepi kanan kanal, menunjukkan berapa yang belum dibaca dan mencantumkannya.",
+      "Untuk membersihkan satu kanal sekaligus, pilih <strong>Tandai sudah dibaca</strong> dari <strong>⋯</strong> di barisnya pada menu, atau dari bagian atas kanal. Baris proyek melakukan hal yang sama untuk setiap kanal di dalamnya. Semua yang boleh Anda baca di sana ditandai, termasuk percakapan dan utas di dalamnya.",
+      "<strong>Utas</strong> mencantumkan utas yang Anda ikuti. Sebuah utas ditandai sudah dibaca ketika balasan terbarunya muncul di layar Anda, atau ketika Anda menekan <strong>Tandai sudah dibaca</strong>; <strong>Tandai semua sudah dibaca</strong> membersihkan seluruh daftar. Saat <strong>Hanya yang belum dibaca</strong> aktif, utas yang baru saja Anda baca tetap di tempatnya sampai Anda meninggalkan daftar.",
+      "Di kanal tempat agen bekerja dalam percakapan mereka sendiri, angka itu bisa jadi milik percakapan tersebut, bukan pesan kanal itu sendiri. Satu baris di atas kotak pesan menyebutkan berapa yang belum dibaca di sana, dan <strong>Tampilkan obrolan</strong> membukanya. <strong>Obrolan</strong>, di tepi kanan kanal atau di bagian atasnya pada ponsel, menunjukkan angka yang sama dan mencantumkannya.",
       "Tidak ada yang ditandai sudah dibaca selama Nessie berada di tab latar belakang atau jendela yang diminimalkan. Selama <strong>Fokus</strong> aktif, angka-angka disembunyikan."
+    ]
+  },
+  "notifications": {
+    "title": "Ketahui apa yang memberi Anda notifikasi",
+    "items": [
+      "Pesan baru di kanal yang Anda ikuti, pesan langsung, dan sebutan masing-masing memberi Anda notifikasi: perangkat Anda menerima notifikasi, dan jendela Nessie yang terbuka menampilkan spanduk. Percakapan yang sedang Anda lihat tetap senyap.",
+      "Balasan di sebuah utas memberi notifikasi kepada orang-orang di utas itu: siapa pun yang menulis pesan pertama, membalas, atau disebut di sana. Anggota kanal lainnya tidak dihubungi.",
+      "Ketika agen menjawab tanpa ada yang menunggu (pengingat, jadwal, pemicu, pekerjaan pada tiket), ia memberi notifikasi kepada orang yang dikerjakannya. Dalam percakapan antara Anda dan agen saja, orang itu adalah Anda.",
+      "Permintaan persetujuan, dan tugas Klien yang sudah jatuh tempo, memberi Anda notifikasi di bawah <strong>Pekerjaan yang ditugaskan</strong>. Notifikasi hanya menyebut bahwa ada yang menunggu; buka untuk melihat apa.",
+      "<strong>Pengaturan › Notifikasi</strong> menentukan apa yang menginterupsi Anda: <strong>Beri tahu saya tentang</strong> punya sakelar untuk tiap jenis, dan <strong>Jam tenang</strong> membisukan semuanya pada sebagian hari. Keduanya berlaku untuk ponsel Anda dan spanduk di jendela Nessie yang terbuka. Angka belum dibaca tetap dihitung.",
+      "Membisukan kanal menghentikan notifikasinya di mana-mana; sebutan di sana tetap sampai ke lonceng Anda. Pengumuman sampai ke audiensnya meskipun <strong>Pesan kanal</strong> dan <strong>Sebutan</strong> dimatikan.",
+      "Lonceng menampung semua yang ditujukan kepada Anda dan diperbarui seiring kejadian. Di halaman <strong>Peringatan</strong>, sebuah peringatan ditandai sudah dibaca setelah tampil di layar Anda; dengan <strong>Hanya yang belum dibaca</strong> aktif, peringatan itu tetap ada sampai Anda membukanya."
     ]
   },
   "watch": {
