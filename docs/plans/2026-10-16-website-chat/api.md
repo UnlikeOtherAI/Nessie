@@ -460,7 +460,11 @@ when that one cannot be signed as, and no new kind of credential.
   `dispatching` or `delivery_unknown`; one left `pending` by a crash fails
   after two minutes, as an unsent Meta reply does.
 - Typing is not sent to the widget in this version: the contract carries
-  the event, and nothing emits it yet.
+  the event, and nothing emits it yet. A run's start cannot reach the widget
+  directly: the widget hears only what its long poll derives from the store
+  (`events.ts`). Typing needs no new transport, only a poll-derived fact —
+  whether a `clients.reply` run is active on the conversation's agent thread
+  — carried in the cursor beside `handling` and `state`.
 - **Resolve** emits a `state: resolved` event. A visitor's later message
   on a resolved conversation starts a new one.
 - **Hand-over** (`clients_handover`, take-over, a limit) emits
@@ -514,7 +518,17 @@ from what the run was told. For such a run:
 - **The kickoff** says an anonymous visitor wrote, that nothing they say
   about themselves is verified, and "Answers from: Help centre, Pricing" —
   or that there are no folders and the conversation is to be handed over. It
-  names nothing else of the team's and offers no colleague question.
+  names nothing else of the team's and offers no colleague question. Two
+  more lines come from the record. The chat's instructions for this agent
+  (`CommsEndpointAgentAccess.instructions`), under "Instructions for this
+  channel, written by the team that runs it:". And the page the visitor's
+  browser reported they started on (`CommsWebsiteChatVisitor.firstPageUrl`),
+  labelled as not verified and quoted. That page is named only as origin
+  and path, `http` or `https`, with no credentials, query or fragment, on a
+  host the widget's Allowed websites admit as they are now
+  (`websiteChatHostAllowed`, the public routes' own rule, in
+  `@nessie/team-admin`), and at most 200 characters; anything else drops the
+  line rather than cutting it (`websiteChatVisitorPage`).
 - **The widget's day and pause.** `queueClientsReplyRun` starts no run while
   `limits.autoRepliesPaused` is on (`widget_paused`) or the UTC day's
   `autoRepliesPerDay` is spent (`widget_day_spent`), and a send refused with

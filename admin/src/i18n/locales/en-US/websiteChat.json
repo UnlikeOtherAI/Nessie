@@ -10,7 +10,9 @@
       "removed": "Removed",
       "refused": "Live on {{domain}} · a website was refused (step 4)",
       "noFolders": "Live on {{domain}} · no folders to answer from (step 3)",
-      "hidden": "Turned off · not shown on any website (step 5)"
+      "hidden": "Turned off · not shown on any website (step 5)",
+      "noAgent": "No agent answers visitors yet (step 3)",
+      "noAgentLive": "Live on {{domain}} · no agent answers visitors (step 3)"
     },
     "removedBody": "This website chat was removed. Its conversations stay in the Inbox.",
     "openInbox": "Open the Inbox",

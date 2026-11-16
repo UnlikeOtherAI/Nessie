@@ -308,7 +308,20 @@ list-only request; see [communication list scope](agent-communication-scope.md).
   drafts outside a customer's own wake waits for a person's approval.
 - **Who answers.** A channel's manager adds shared agents on the channel's
   page with a role — Helps when asked, Drafts for approval, Replies
-  automatically — and at most one agent drafts or replies on a channel. Each
+  automatically — and at most one agent drafts or replies on a channel. An
+  agent that drafts or replies has an **Instructions** box under its role:
+  `CommsEndpointAgentAccess.instructions`, at most 4,000 characters, saved by
+  the same writer (`setCommsEndpointAgentAccess`) on every kind of channel; a
+  save that leaves them out keeps them, a blank removes them, and every save
+  advances the conversations' send fence. A customer's wake renders them
+  under "Instructions for this channel, written by the team that runs it:" —
+  trusted text, apart from the customer's words, which the run reads only
+  through `clients_read`. The agent's Access tab lists every Clients channel
+  it is on in the selected team (`GET /api/agents/:agentId/clients-channels`),
+  each linking to the channel's page; the MCP tools
+  `nessie_clients_channel_agents_list`, `nessie_clients_channel_agent_set`,
+  `nessie_clients_channel_agent_remove` and `nessie_agent_clients_channels_list`
+  call the same service (`createCommsEndpointAgentAccess`). Each
   channel has an activity room (a `client_channel` system channel) where its
   agent's threads live. Activity is reached through the conversation's **Agent
   activity** link, not the ordinary Channels list. Its channel, thread,

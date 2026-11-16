@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
@@ -12,6 +12,7 @@ import {
   useRemoveCommsEndpointAgent,
   useSetCommsEndpointAgent,
 } from '../../facades/comms/agents'
+import { ChannelAgentInstructions } from './ChannelAgentInstructions'
 
 /** A refusal in words, placed under the control that caused it. */
 const useAgentRefusal = () => {
@@ -69,7 +70,10 @@ const AgentRow = ({ agent, endpointId, provider }: {
     try { await action() } catch (cause) { setError(refusal(cause)) }
   }
   const mode = presentedCommsAgentMode(provider, agent.mode)
-  const choose = (choice: CommsAgentMode) => void run(() => setAgent.mutateAsync({
+  // The role as saved now: words still waiting to save when the role changes never put the old role back.
+  const savedMode = useRef(mode)
+  savedMode.current = mode
+  const choose =(choice: CommsAgentMode) => void run(() => setAgent.mutateAsync({
     agentId: agent.agentId, mode: presentedCommsAgentMode(provider, choice),
   }))
   return (
@@ -107,6 +111,16 @@ const AgentRow = ({ agent, endpointId, provider }: {
           ? mode === 'on_request' ? t('agents.emailModeHelp.on_request') : t('agents.emailModeHelp.draft')
           : t(`agents.modeHelp.${mode}`)}
       </p>
+      {/* Only an agent a customer's message wakes reads the channel's instructions. */}
+      {mode !== 'on_request' ? (
+        <ChannelAgentInstructions
+          agentName={agent.name}
+          initial={agent.instructions}
+          onSave={(instructions) => setAgent.mutateAsync({
+            agentId: agent.agentId, mode: savedMode.current, instructions,
+          })}
+        />
+      ) : null}
       {provider === 'email' && mode !== 'on_request' ? (
         <div className="space-y-1 pt-2">
           <label className="block text-xs text-[color:var(--tx3)]">

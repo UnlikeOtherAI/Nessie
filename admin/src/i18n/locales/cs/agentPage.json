@@ -43,7 +43,22 @@
     "privateAgent": "Tohoto agenta může používat jen jeho vlastník.",
     "sharedAgent": "Tohoto agenta může používat každý v týmu.",
     "visibilityFixed": "Vybírá se při vytvoření agenta a nejde to změnit.",
-    "whoMayChange": "Kdo ho může měnit"
+    "whoMayChange": "Kdo ho může měnit",
+    "clientsChannels": {
+      "title": "Kanály v Klientech",
+      "intro": "Zákaznické kanály, na kterých tento agent v tomto týmu pracuje. Jeho roli a pokyny nastavíte na stránce každého kanálu.",
+      "loading": "Načítání kanálů v Klientech…",
+      "error": "Kanály v Klientech se nepodařilo načíst.",
+      "empty": "Tento agent v tomto týmu není na žádném kanálu v Klientech.",
+      "openChannels": "Otevřete Kanály",
+      "instructionsSet": "Má pokyny",
+      "noInstructions": "Bez pokynů",
+      "folders": "Odpovídá ze složek: {{folders}}",
+      "noFolders": "Žádné složky, ze kterých odpovídat",
+      "dailyLimit": "Dnes {{today}} z {{limit}} automatických odpovědí",
+      "paused": "Automatické odpovědi jsou pozastavené",
+      "visitorRule": "Ve webovém chatu probudí zpráva návštěvníka tohoto agenta jen s nástroji pro odpověď a se složkami uvedenými výše, ať mu jeho nástroje a aplikace dovolují cokoli."
+    }
   },
   "activity": {
     "conversations": "Konverzace",

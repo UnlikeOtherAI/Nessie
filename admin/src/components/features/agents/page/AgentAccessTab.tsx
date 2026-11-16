@@ -17,6 +17,7 @@ import { CheckAccessDialog } from '../../accounts/CheckAccessDialog'
 import { AgentBrowserGrantSwitch } from '../../browser-cloud/AgentBrowserGrantSwitch'
 import { AgentBrowserPanel } from '../../browser-cloud/AgentBrowserPanel'
 import { AgentAvailableTools } from '../AgentAvailableTools'
+import { AgentClientsChannels } from './AgentClientsChannels'
 import { AgentEmailSection } from '../AgentEmailSection'
 import { AgentOwnershipState } from '../AgentOwnershipState'
 import { ToolPicker } from '../designer/ToolPicker'
@@ -175,6 +176,13 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
       <Section title={t('access.email')}>
         <AgentEmailSection agentId={agent.id} followsName={agent.agentKind === 'personal_assistant'} key={agent.id} />
       </Section>
+
+      {/* A Clients channel takes a team agent, or its owner's Personal Assistant on a personal number. */}
+      {builtIn || (agent.visibility !== 'team' && agent.agentKind !== 'personal_assistant') ? null : (
+        <Section description={t('access.clientsChannels.intro')} title={t('access.clientsChannels.title')}>
+          <AgentClientsChannels agentId={agent.id} />
+        </Section>
+      )}
 
       {!hasCapabilityGrants ? null : (
         <Section title={t('access.computersAppsResearch')}>
