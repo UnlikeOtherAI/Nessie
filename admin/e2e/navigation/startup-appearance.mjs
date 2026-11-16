@@ -8,6 +8,7 @@ import { MeResponseSchema } from '../../../packages/schemas/dist/identity.js'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
 import { createTabletNavigationFixtures } from './tablet-sidebar-fixtures.mjs'
+import { shellBootFixture } from './shell-boot-fixture.mjs'
 
 const output = join(homedir(), '.nessie/testing/startup-appearance')
 const evidence = process.env.STARTUP_APPEARANCE_EVIDENCE
@@ -37,27 +38,34 @@ try {
     snapshot.auth.providerType = 'uoa'
     snapshot = MeResponseSchema.parse(snapshot)
     const live = deferred()
-    const themes = deferred()
-    const organization = deferred()
+
     const calls = []
     let appearanceUnavailable = serverChoice === 'team-default'
+    let bootUnavailable = serverChoice === 'forest' && width === 1366 && !evidence
+    const themeSettings = { themes: [], effectiveDefault: removedCustom ? 'organization' : 'forest',
+      organizationDefault: null, teamDefault: null, canManageOrganization: false, canManageTeam: false }
     const fixture = { respond: async (route, request) => {
       const path = new URL(request.url()).pathname
       calls.push(path)
-      if (path === '/api/auth/me') {
+      if (path === '/api/shell/boot') {
         await live.promise
-        return route.fulfill({ json: { data: { ...snapshot,
-          user: { ...snapshot.user, preferences: serverChoice
-            ? { theme: serverChoice, fontScale: 'large' } : { language: 'cs' } } } } })
+        if (bootUnavailable) {
+          bootUnavailable = false
+          return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Fixture boot outage' } } })
+        }
+        const boot = shellBootFixture({ ...snapshot, user: { ...snapshot.user,
+          preferences: serverChoice ? { theme: serverChoice, fontScale: 'large' } : { language: 'cs' } } },
+        { themes: themeSettings })
+        if (appearanceUnavailable) {
+          delete boot.themes
+          boot.refusals = { themes: { status: 503, code: 'THEME_ACCESS_UNAVAILABLE',
+            message: 'Could not verify theme permissions. Try again.' } }
+        }
+        return route.fulfill({ json: { data: boot } })
       }
-      if (path === '/api/themes') {
-        await themes.promise
-        if (appearanceUnavailable) return route.fulfill({ status: 503,
-          json: { error: { code: 'UNAVAILABLE', message: 'Fixture appearance outage' } } })
-        return route.fulfill({ json: { data: { themes: [], effectiveDefault: removedCustom ? 'organization' : 'forest',
-          organizationDefault: null, teamDefault: null, canManageOrganization: false, canManageTeam: false } } })
-      }
-      if (path === '/api/organizations/current') await organization.promise
+      if (path === '/api/themes') return route.fulfill(appearanceUnavailable
+        ? { status: 503, json: { error: { code: 'THEME_ACCESS_UNAVAILABLE', message: 'Fixture theme outage' } } }
+        : { json: { data: themeSettings } })
       if (/^\/api\/users\/[^/]+\/avatar$/.test(path)) return route.fulfill({ contentType: 'image/svg+xml',
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="green"/></svg>' })
       return base.respond(route, request)
@@ -86,16 +94,14 @@ try {
       requestAnimationFrame(frame)
     }, { token, snapshot, binding })
     try {
-      const sessionRequested = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/me')
-      const themeRequested = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/themes')
+      const sessionRequested = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/shell/boot')
+
       await page.goto(`${adminUrl}/admin/agents`)
       await sessionRequested
       if (evidence) {
-        if (evidence === 'before') await themeRequested
-        themes.resolve()
-        organization.resolve()
-        if (evidence === 'before') await page.locator('.admin-frame').waitFor()
-        else await page.locator('html[data-appearance="pending"]').waitFor()
+
+
+        await page.locator('html[data-appearance="pending"]').waitFor()
         await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
         await page.screenshot({ path: join(output, `${evidence}-startup-${width}.png`) })
         live.resolve()
@@ -108,28 +114,17 @@ try {
       assert.ok(!calls.includes('/api/agents'), 'screen data must wait behind appearance')
       assert.ok(!calls.some((path) => /^\/api\/users\/[^/]+\/avatar$/.test(path)),
         'authenticated pictures must wait for the reconciled session too')
-      const liveResponse = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/auth/me')
+      const liveResponse = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/shell/boot')
       live.resolve()
       await liveResponse
-      await themeRequested
-      if (serverChoice !== 'forest') {
+      if (appearanceUnavailable) {
+        const retry = page.getByRole('button', { name: 'Try again', exact: true })
+        await retry.waitFor()
         assert.equal(await page.getByRole('heading', { name: heading, exact: true }).count(), 0)
-        await page.screenshot({ path: join(output, `pending-${width}-${serverChoice}.png`) })
-        themes.resolve()
-        if (appearanceUnavailable) {
-          const retry = page.getByRole('button', { name: 'Try again', exact: true })
-          await retry.waitFor({ timeout: 30_000 })
-          assert.equal(await page.getByRole('heading', { name: heading, exact: true }).count(), 0)
-          await page.screenshot({ path: join(output, `unavailable-${width}.png`) })
-          appearanceUnavailable = false
-          await retry.click()
-        }
+        assert.ok(!calls.includes('/api/themes'), 'the seeded refusal does not retry on mount')
+        appearanceUnavailable = false
+        await retry.click()
       }
-      if (removedCustom) {
-        assert.equal(await page.getByRole('heading', { name: heading, exact: true }).count(), 0)
-        organization.resolve()
-      }
-      // A built-in choice does not wait for unrelated organization metadata.
       await page.getByRole('heading', { name: heading, exact: true }).waitFor()
       await page.waitForFunction(() => window.__appearanceMessages.some((message) =>
         message.type === 'nessie:account' && message.userAvatarUrl?.startsWith('data:image/svg+xml;base64,')))
@@ -139,18 +134,19 @@ try {
       assert.ok(frames.every((frame) => frame.theme === expectedTheme && frame.font === expectedFont),
         JSON.stringify(frames))
       if (serverChoice === null) assert.ok(frames.every((frame) => frame.language === 'cs'), JSON.stringify(frames))
+      assert.equal(calls.filter((path) => path === '/api/themes').length, serverChoice === 'team-default' ? 1 : 0)
+      assert.ok(!calls.includes('/api/organizations/current'))
       assert.ok(!calls.includes('/api/auth/me/preferences'), 'stale local names must not overwrite account preferences')
       const blobs = await page.evaluate(() => window.__appearanceMessages.filter((message) =>
         message.type === 'nessie:account' && message.userAvatarUrl?.startsWith('blob:')))
       assert.deepEqual(blobs, [])
       await page.screenshot({ path: join(output, `ready-${width}.png`) })
-      themes.resolve()
-      organization.resolve()
+
     } catch (error) {
       console.error({ calls, text: await page.locator('body').innerText() })
       await page.screenshot({ path: join(output, 'failure.png') })
       throw error
-    } finally { live.resolve(); themes.resolve(); organization.resolve(); await context.close() }
+    } finally { live.resolve(); await context.close() }
   }
   console.log(`Startup appearance and UOA avatar bridge passed: ${output}`)
 } finally { await browser.close(); await server.stop() }

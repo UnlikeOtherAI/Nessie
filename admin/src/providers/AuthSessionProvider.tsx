@@ -10,7 +10,6 @@ import {
 } from 'react'
 import type { MeResponse } from '@nessie/schemas'
 import {
-  createAuthSessionApi,
   createSessionMutationCoordinator,
   type AuthSessionState,
   type BootstrapModeResponse,
@@ -24,17 +23,15 @@ import {
   storeToken,
   type StoredTokenMode,
 } from '../lib/storage'
-import { isSiteAgentFrame } from '../lib/site-agent-frame-session'
-import { refreshSiteAgentFrameSession } from '../lib/site-agent-frame-refresh'
 import { getBaseUrl } from '../lib/api-client'
 import { setActiveWebPushUser } from '../lib/web-push'
-import { activateTeamContent, retireTeamContent } from '../lib/team-content-context'
+import { retireTeamContent } from '../lib/team-content-context'
+import { activateSessionTeamContent } from './session-team-content'
 import { resetScreenBars } from '../navigation/screen-bar'
 import { resetScreenTitles } from '../navigation/screen'
 import { clearBlobCache } from '../lib/blob-cache'
 import { sessionEntitlementKey } from './auth-session-query-reset'
 import { retireSessionReadSnapshot } from './read-cache-policy'
-import { getSessionClientType } from '../lib/session-client'
 import { clearPendingLanguage, readPendingLanguage } from '../i18n/locale-cookie'
 import i18n from '../i18n/i18n'
 import {
@@ -63,11 +60,14 @@ import { useTenantHandoffRestoration } from './useTenantHandoffRestoration'
 import { useTeamSessionRecovery } from './useTeamSessionRecovery'
 import { useCrossTabSessionRecovery } from './useCrossTabSessionRecovery'
 import { authKeys } from '../facades/auth/keys'
+import { seedShellBoot } from '../facades/auth/shell-boot'
+import { createShellBootSessionApi } from './shell-boot-session-api'
 
 export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefined }: PropsWithChildren<{
   onHandoffConsumed?: (path: string) => void | Promise<void>
 }>) => {
   const queryClient = useQueryClient()
+  const seededBoot = useRef<MeResponse | null>(null)
   // Decided once, before the first render: a mount behind the terminal fence
   // starts signed out instead of waiting on a restore the fence refuses, and
   // a return visit with a fresh bearer paints from its session snapshot.
@@ -80,14 +80,9 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   // Every cookie-bearing auth call reads it at call time, so a switch applied
   // by the coordinator is what the very next refresh renews.
   const accountSlotRef = useRef<string | null>(startup.accountSlot)
-  // Admin (web) supplies the Vite-resolved base URL; @nessie/client-core stays
-  // env-agnostic. localStorage is the web TokenStore backing.
-  const authApi = useMemo(() => {
-    const api = createAuthSessionApi(getBaseUrl(), {
-      accountSlot: () => accountSlotRef.current, sessionClient: getSessionClientType,
-    })
-    return isSiteAgentFrame() ? { ...api, refresh: refreshSiteAgentFrameSession } : api
-  }, [])
+  const { api: authApi, staging: bootStaging, prepareSession } = useMemo(
+    () => createShellBootSessionApi(() => accountSlotRef.current), [],
+  )
   // Restoration callbacks read the current credential without restarting on token changes.
   const tokenRef = useRef(token)
   tokenRef.current = token
@@ -127,12 +122,9 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   )
 
   const applySession = useCallback((payload: SessionPayload): void => {
-    activateTeamContent({
-      apiOrigin: getBaseUrl() || window.location.origin,
-      userId: payload.me.user.id,
-      organizationId: payload.me.context.organizationId,
-      teamId: payload.me.context.teamId,
-    })
+    const boot = bootStaging.read(payload.me)
+    if (boot) { seedShellBoot(queryClient, boot); seededBoot.current = payload.me }
+    activateSessionTeamContent(payload.me)
     const imported = importedApplyTracker.has(payload.token)
     // A payload names the slot its cookie lives in; one that names none (a
     // a session restoration) leaves the slot where it was.
@@ -148,7 +140,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     setBootstrapState(null)
     setSignedOutReason(null)
     setSessionState('authenticated')
-  }, [importedApplyTracker])
+  }, [bootStaging, importedApplyTracker, queryClient])
 
   // Synchronously remove every local bearer/auth reference; safe to call
   // before returning control to a remote finalizer.
@@ -217,7 +209,10 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     () =>
       createSessionMutationCoordinator({
         applySession,
-        beforeApply: sessionQueryBoundary.beforeApply,
+        beforeApply: async (payload) => {
+          await prepareSession(payload)
+          await sessionQueryBoundary.beforeApply(payload)
+        },
         clearLocal: clearSession,
         clearSession,
         // A foreign session that missed its guarded target must never live on
@@ -245,7 +240,8 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     // would leave a retired coordinator in place — so the rule is silenced for
     // this array only. Every other entry here is a real read: keep them.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ambientRefreshGate, applySession, authApi, clearSession, coordinatorGeneration, sessionQueryBoundary],
+    [ambientRefreshGate, applySession, authApi, prepareSession,
+      clearSession, coordinatorGeneration, sessionQueryBoundary],
   )
   const incomingSession = useTenantHandoffRestoration({
     ambientRefreshGate, clearSession, onConsumed: onHandoffConsumed, queryClient, sessionMutations,
@@ -253,6 +249,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   })
   const incomingEntry = incomingSession
   useCrossTabSessionRecovery({ accountSlotRef, ambientRefreshGate, applySession, authApi,
+    prepareSession,
     clearTenantQueries: sessionQueryBoundary.clear, importedApplyTracker,
     importedSessionTokenRef, invalidate: sessionMutations.invalidate,
     isExplicitRestorationPending: incomingSession?.isPending, meRef, setBootstrapState,
@@ -352,10 +349,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     readCurrentToken: () => tokenRef.current,
     beforeApply: sessionQueryBoundary.beforeApply,
     commit: (nextMe) => {
-      activateTeamContent({
-        apiOrigin: getBaseUrl() || window.location.origin, userId: nextMe.user.id,
-        organizationId: nextMe.context.organizationId, teamId: nextMe.context.teamId,
-      })
+      activateSessionTeamContent(nextMe)
       meRef.current = nextMe
       setMe(nextMe)
       setBootstrapState(null)
@@ -497,5 +491,9 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     ],
   )
 
+  // Restoration applies only after its credential and entitlement fences. Seed
+  // synchronously before ThemeProvider or any other child can mount a read.
+  const boot = me && bootStaging.read(me)
+  if (boot && seededBoot.current !== me) { seedShellBoot(queryClient, boot); seededBoot.current = me }
   return <AuthSessionContext.Provider value={value}>{children}</AuthSessionContext.Provider>
 }

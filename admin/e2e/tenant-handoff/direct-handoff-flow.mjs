@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { createAdminProxy } from './admin-proxy.mjs'
 import { runSharedEntryFlow } from './shared-entry-flow.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 
 // The sign-in chain carries its destination (docs/standards/team-hosts.md):
 // an exchange or switch that answers `tenantHandoff` leaves for the team
@@ -66,6 +67,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
   let releaseRestoration
   const restorationGate = new Promise(resolve => { releaseRestoration = resolve })
   let restorationAnswered = false
+  let bootTenantAnswers = 0
   const before = process.env.NESSIE_TENANT_RECOVERY_BEFORE === '1'
   // What the shared entry asked the API for after the exchange answered, and
   // whether it ever mounted the app's shell.
@@ -125,13 +127,21 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors(request) })
       const path = url.pathname
       if (sharedEntry && exchangeAnswered && request.headers().origin === APP) sharedEntryReads.push(path)
-      if (path === '/api/auth/me') {
+      if (path === '/api/auth/me' || path === '/api/shell/boot') {
         if (sharedStalled && (await request.allHeaders()).authorization === `Bearer ${TOKEN_SOURCE}`) {
           await restorationGate
           restorationAnswered = true
-          return json(route, fixture.me()).catch(() => undefined)
+          return json(route, path === '/api/shell/boot' ? shellBootFixture(fixture.me()) : fixture.me())
+            .catch(() => undefined)
         }
         if (!(await request.allHeaders()).authorization) return refused(route)
+        if (path === '/api/shell/boot') {
+          const tenant = url.searchParams.get('host') === 'acme.nessie.test'
+          if (tenant) bootTenantAnswers += 1
+          if (tenant && changedPath) assert.equal(url.searchParams.get('team'), 'research')
+          return json(route, shellBootFixture(fixture.me(), { tenantTeam: { team: tenant && !changedPath
+            ? { externalOrgId: TARGET.organizationId, externalTeamId: TARGET.teamId } : null } }))
+        }
         return fixture.respond({ request: () => request, fulfill: (options) => route.fulfill({
           ...options, headers: { ...options.headers, ...cors(request) } }) })
       }
@@ -388,7 +398,8 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       if (changedPath) {
         await page.getByRole('link', { name: 'Open Nessie', exact: true }).waitFor()
         assert.equal(await page.locator('.admin-shell').count(), 0, 'a changed path cannot render the hinted team')
-        assert.equal(counts.teamRead, 1, 'the changed path gets its own authoritative lookup')
+        assert.ok(bootTenantAnswers > 0, 'boot answers the changed path with its own authoritative lookup')
+        assert.equal(counts.teamRead, 0, 'the changed path does not repeat the seeded lookup')
         assert.deepEqual(documents.slice(callbackDocument), [`${TENANT}/research/channels`])
         return
       }

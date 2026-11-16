@@ -22,7 +22,7 @@ const waitSavedB = (page) => page.waitForFunction((text) => Object.keys(localSto
 const generation = (page) => page.evaluate(() => window.__nessieContentGeneration)
 const resume = (page) => page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
 const authReceipts = (fixture) => ({ initialRoute: '/projects/directory',
-  meCalls: fixture.calls.filter((call) => call.path === '/api/auth/me').length,
+  meCalls: fixture.calls.filter((call) => call.path === '/api/shell/boot').length,
   authRequests: fixture.calls.filter((call) => call.path.startsWith('/api/auth/')) })
 const countRefresh = (fixture) => fixture.calls.filter((call) => call.path === '/api/auth/refresh').length
 const table = (page) => page.getByRole('table').filter({ visible: true })
@@ -78,7 +78,8 @@ try {
         // Valid member B is not silently narrowed to canonical source A.
         const admittedB = await generation(page)
         assert.equal(typeof admittedB, 'string', 'real admitted content generation must exist')
-        const meResponse = waitCalls(page, fixture, (response) => response.url().endsWith('/api/auth/me') && response.status() === 200)
+        const meResponse = waitCalls(page, fixture, (response) => new URL(response.url()).pathname === '/api/shell/boot'
+          && response.status() === 200)
         await resume(page)
         await meResponse
         assert.equal(countRefresh(fixture), 0)

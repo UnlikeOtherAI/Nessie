@@ -20,6 +20,9 @@ const buildTestApp = () => {
   app.get('/bug', () => {
     throw new Error('a token abc123 leaked into this message')
   })
+  app.get('/unknown-client-shaped-bug', () => {
+    throw Object.assign(new Error('private caller-shaped fault'), { statusCode: 403, code: 'PRIVATE_CODE' })
+  })
 
   app.get('/fastify-client-error', () => {
     const error = Object.assign(new Error('Unsupported Media Type: application/xml'), {
@@ -89,6 +92,15 @@ test('setErrorHandler forwards a Fastify client error with its own status and co
   } finally {
     await app.close()
   }
+})
+
+test('an unknown error cannot select a client refusal by carrying statusCode and code', async () => {
+  const app = buildTestApp()
+  try {
+    const response = await app.inject('/unknown-client-shaped-bug')
+    assert.equal(response.statusCode, 500)
+    assert.deepEqual(response.json(), { error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred' } })
+  } finally { await app.close() }
 })
 
 test('setNotFoundHandler emits the canonical NOT_FOUND envelope', async () => {
