@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Dictation keeps going until you stop it",
+  "changes": [
+    "Dictation no longer stops after 55 seconds. It records until you press Stop, up to an hour, in the chat composer, the desktop shortcut, the phone app and the phone keyboards.",
+    "Your speech is transcribed in the background while you talk, so the text is ready a few seconds after you stop. It is inserted once and kept as one history entry.",
+    "Cuts between parts of a long dictation fall at a pause or the quietest moment, so words are no longer lost where one part ends and the next begins."
+  ],
+  "pullRequest": 1756
+}
