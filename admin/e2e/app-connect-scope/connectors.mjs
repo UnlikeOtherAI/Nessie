@@ -9,6 +9,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 const screenshots = process.env.CONNECTOR_SCREENSHOTS
 let admin
 let browser
+let currentPage
 const fixture = `${ADMIN_URL}/e2e/app-connect-scope/index.html`
 const capture = async (page, name) => {
   if (!screenshots) return
@@ -29,6 +30,11 @@ try {
     // The provider is outside this fixture. Keep its link and blocked-popup recovery real.
     await context.addInitScript(() => { window.open = () => null })
     const page = await context.newPage()
+    currentPage = page
+    page.on('pageerror', (error) => console.error('Connector fixture page error:', error))
+    page.on('console', (message) => {
+      if (message.type() === 'error') console.error('Connector fixture console:', message.text())
+    })
     await page.goto(`${fixture}?view=shelf`)
     for (const slug of ['odoo', 'google-analytics']) {
       const card = page.getByTestId(`integration-${slug}`)
@@ -44,6 +50,11 @@ try {
       await page.getByRole('link', { name: 'Read the full guide' }).waitFor()
       await capture(page, `${connector}-detail-${width}`)
     }
+    await page.goto(`${fixture}?view=request&connector=odoo`)
+    await page.getByTestId('odoo-app-setup-doorway').waitFor()
+    assert.equal(await page.locator('input[type="password"]').count(), 0)
+    assert.equal(await page.getByRole('link', { name: 'Connect Odoo', exact: true }).getAttribute('href'),
+      '/admin/apps/odoo?connect=true')
     await openKeyForm(page)
     const key = page.getByLabel('API key or token', { exact: true })
     assert.equal(await key.getAttribute('type'), 'password')
@@ -79,6 +90,12 @@ try {
     await context.close()
   }
   console.log('Verified connector shelf, Odoo key submission/recovery and Google OAuth doorway passed at 1280 and 390 px.')
+} catch (error) {
+  if (currentPage && !currentPage.isClosed()) {
+    await capture(currentPage, 'connector-fixture-failure').catch(() => undefined)
+    console.error('Connector fixture failed at:', currentPage.url())
+  }
+  throw error
 } finally {
   await browser?.close()
   await stopProcess(admin)
