@@ -387,3 +387,29 @@ hand-over. Five independent reviewers then read the whole change, each from
 one angle: security and injection, disclosure and access, the sales method
 and skill, the person's experience in the admin, and code quality against
 `AGENTS.md`.
+
+## Two releases
+
+Production swaps builds blue-green, and an admin open in a browser tab or a
+native app keeps the previous bundle until it reloads or updates. The previous
+build rejects some values this work stores or sends, so the work ships as two
+releases ([readers ship before writers](../standards/horizontal-scaling/overview.md)).
+
+The first release holds every reader and writes none of those values. While
+`NESSIE_CLIENTS_WRITERS` is off ([rollout switches](../deployment/configuration.md#rollout-switches)):
+no agent can be given the Reads only role, because the previous build fails on
+a stored `read` row; Outbox items do not carry `canChange`, because the
+previous admin's strict reader fails on an unknown field, and the admin reads
+its absence as the same as `canSend`; a customer's run is not offered
+`clients_record` and its kickoff does not name it, which also holds back the
+alerts, approvals and timed returns only that tool creates; a flagged message
+is still screened and its reply still becomes a draft, but it raises no alert;
+and a schedule stores no carried-authority digest, so unattended client-record
+and next-step reads ask to be authorised again.
+
+The second release is the branch `t3/sales-agent-writers`. It removes the
+switch, offers Reads only in the admin and sends `canChange`. Deploy it only
+after the first release is live everywhere and people have reloaded.
+
+After the second release, two things are done by hand: publish the
+`sales-director` skill, then hire the Sales Director.

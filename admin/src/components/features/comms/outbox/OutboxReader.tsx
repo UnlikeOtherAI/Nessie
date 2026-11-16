@@ -61,7 +61,9 @@ export const OutboxReader = ({
   const title = item.recipient.business ?? item.recipient.name
   const waiting = item.status === 'to_review'
   // What the reader may do comes from the server per item; a control they cannot use is not drawn.
-  const answering = (waiting || item.status === 'scheduled') && item.canChange
+  // A server that does not send `canChange` yet lets the reader change what they may send.
+  const canChange = item.canChange ?? item.canSend
+  const answering = (waiting || item.status === 'scheduled') && canChange
   const suggested = waiting ? outboxSuggestedTime(item, now) : null
   const answer = async (run: () => Promise<boolean>) => {
     if (await run()) setDialog(null)
@@ -82,7 +84,7 @@ export const OutboxReader = ({
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="flex flex-col gap-2 px-[var(--page-gutter)] pt-3 empty:hidden">
-          {!item.canChange ? <Notice size="sm" tone="neutral">{t('notice.readOnly')}</Notice> : null}
+          {!canChange ? <Notice size="sm" tone="neutral">{t('notice.readOnly')}</Notice> : null}
           {justSent ? (
             <Notice role="status" size="sm" tone="success">{t('notice.justSent', { name: justSent, next: title })}</Notice>
           ) : null}
@@ -106,7 +108,7 @@ export const OutboxReader = ({
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span>{t('notice.withAgent', { agent: item.agent.name, by: someone(item.sentBack.by),
                   time: when(item.sentBack.at) })}</span>
-                {item.canChange ? (
+                {canChange ? (
                   <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
                     onClick={actions.onRestore} type="button">{t('actions.takeBack')}</button>
                 ) : null}
@@ -134,7 +136,7 @@ export const OutboxReader = ({
             <Notice size="sm" tone="neutral">
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span>{t('notice.skipped', { by: someone(item.skipped.by), time: when(item.skipped.at) })}</span>
-                {item.canChange ? (
+                {canChange ? (
                   <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
                     onClick={actions.onRestore} type="button">{t('actions.restore')}</button>
                 ) : null}
@@ -145,7 +147,7 @@ export const OutboxReader = ({
             <Notice size="sm" tone="neutral">{t('notice.cannotSend', { from: item.from })}</Notice>
           ) : null}
         </div>
-        <OutboxMessageEditor editable={waiting && item.canChange && !busy} item={item} onChange={actions.onChange}
+        <OutboxMessageEditor editable={waiting && canChange && !busy} item={item} onChange={actions.onChange}
           signature={waiting || item.status === 'scheduled' ? signature : undefined} />
         <OutboxReasoning item={item} />
       </div>
