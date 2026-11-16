@@ -23,7 +23,7 @@ const openKeyForm = async (page, query = '') => {
   await page.getByLabel('Odoo website address', { exact: true }).waitFor()
 }
 try {
-  admin = await startAdmin({ reuseExisting: false })
+  admin = await startAdmin({ reuseExisting: false, env: { NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE: '1' } })
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 } })
