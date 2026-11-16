@@ -135,6 +135,15 @@
       "computerOnly": "{{reason}} : une session de programmation sur {{computer}}",
       "unnamed": "{{reason}} : une session de programmation",
       "unknown": "Une session de programmation requiert votre attention"
+    },
+    "agentStore": {
+      "submitted": "{{listing}} attend un examen dans la boutique d’agents",
+      "submittedBy": "{{actor}} a soumis {{listing}} à l’examen pour la boutique d’agents",
+      "approved": "{{listing}} a été approuvé pour la boutique d’agents",
+      "changes_requested": "Nessie demande des modifications sur {{listing}}",
+      "rejected": "{{listing}} n’a pas été approuvé pour la boutique d’agents",
+      "removed": "Nessie a supprimé {{listing}} de la boutique d’agents",
+      "unknown": "Du nouveau dans la boutique d’agents"
     }
   }
 }

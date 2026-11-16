@@ -285,6 +285,36 @@ managers of decisions or removal. Their event keys deduplicate retries. Review
 alerts are visible only to a current super-admin; manager alerts require the
 publishing team and current management authority. See [Agent Store](agent-store.md).
 
+## What a row says and where it opens
+
+Every kind has its own line in `describeAlert` (`AlertRow.tsx`) and its own
+destination in `getAlertLink` (`facades/alerts/hooks.ts`); the mention line is
+for mentions only. Opening a row marks it read.
+
+- **Agent Store.** The line names the listing by its current name and what
+  happened: a submission (naming who sent it), approval, changes requested,
+  not approved, or removal. A reviewer is never named. A submission opens its
+  review (`/admin/advanced/agent-store-review/:versionId`); every other reason
+  opens the listing's Manage tab (`/admin/agent-store/:slug?tab=manage`).
+- **Approval requests** open the reader's own copy of the card. The row keeps
+  only the room the request was raised in, which a paired agent's request does
+  not have and an owner outside that room cannot open, so the list resolves
+  the card this reader can open (`approvalCardLocationsFor`,
+  `api/src/services/alert-approval-cards.ts`): a copy in a room they are a
+  member of — their Personal Assistant conversation — before one in a public
+  room of the organisation. It returns the card's room, thread and message as
+  the row's own, ids only. A row with no card the reader can open falls back
+  to its room, or opens nothing: there is no list of approvals.
+- **Team invitations** have no destination. Accept is on the row, and the only
+  other place an invitation is offered is the team switcher, which is a menu.
+
+The Alerts page stays live where the bell is not on screen: it subscribes to
+`alert.created` and `alert.read` itself and reads again every 15 seconds. A
+row that has been on screen in a visible page is marked read by sight
+(`useMarkAlertsReadBySight`, batched into one request), except under Unread
+only, where it would leave the list before it was read. The bell's dropdown
+stays click-to-read.
+
 ## SMS application decisions
 
 `sms_application_decision` tells the person who submitted a number application
