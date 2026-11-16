@@ -432,7 +432,8 @@ const AuthenticatedAdminShellLayout = () => {
                     )}
 
                     <SiteAgentGlobalRail>{billingAccess.blocked && !shell.pathname.startsWith('/admin/billing') ? (
-                      billingAccess.held ? <BillingAccessHold query={billingAccess} onLogout={shell.logoutAndRedirect} /> : null
+                      billingAccess.held
+                        ? <BillingAccessHold query={billingAccess} onLogout={shell.logoutAndRedirect} /> : null
                     ) : shell.isKnowledgeRoute ? (
                       <KnowledgeProvider>{contentRegion}</KnowledgeProvider>
                     ) : (
