@@ -35,6 +35,13 @@ published `setup-clients` skill.
 - **Report**: the conversation itself is the record; a daily summary on a
   schedule suits an owner who wants an overview.
 
+While it answers a customer the agent holds only the reply, read and hand-over
+tools and document reads (`kb_search`, `kb_page_read`, `kb_list`). It cannot
+read skills there. So everything it must know when answering goes into
+documents in the folders it reads, written before it starts: the answers, the
+policies, the tone, and when to hand over and to whom. Write that guide with
+the person as part of the hire.
+
 Support work for customers is team work: hire for the whole team.
 
 ## Needs a person's yes

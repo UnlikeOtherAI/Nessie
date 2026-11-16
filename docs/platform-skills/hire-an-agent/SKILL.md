@@ -8,6 +8,12 @@ description: Hire the right agent for a person's work in any trade. Turn a descr
 A person arrives with a problem, not a job description. Work in this order
 and stop asking as soon as you can propose something concrete.
 
+Every hire reads exactly three pages: `references/job-specification.md` at the
+start, one role page from the table below, and
+`references/hiring-and-first-day.md` before you hire. Read
+`references/systems-by-trade.md` as well only for a trade you have not hired
+for before. Do not read the other role pages.
+
 1. **Write the job specification.** Use
    [The job specification](references/job-specification.md). Most of it comes
    from what the person said and from what you can read in their systems.
