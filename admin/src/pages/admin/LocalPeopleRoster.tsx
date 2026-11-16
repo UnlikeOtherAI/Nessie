@@ -7,6 +7,7 @@ import { LocalAddMemberDialog } from '../../components/features/people/LocalAddM
 import { LocalAddToTeamDialog } from '../../components/features/people/LocalAddToTeamDialog'
 import { LocalPersonRow } from '../../components/features/people/LocalPersonRow'
 import { TabBar } from '../../components/primitives/TabBar'
+import { InlineSwitch } from '../../components/shared/InlineSwitch'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { QueryState } from '../../components/shared/QueryState'
 import { RowList } from '../../components/shared/RowList'
@@ -17,9 +18,9 @@ import { useLocalRoster, type MemberRosterScope } from '../../facades/users/memb
 import { useTabParam } from '../../navigation/useTabParam'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
-const LOCAL_LISTS = ['active', 'deactivated'] as const
-type LocalList = (typeof LOCAL_LISTS)[number]
-type LocalTab = LocalList | 'organisation'
+/** Whether the list shows the people switched off: the "Show inactive" switch. */
+const PEOPLE_STATUS = ['active', 'deactivated'] as const
+type LocalTab = 'active' | 'organisation'
 
 // A tab's own list position: its cursor and page mean nothing on the other.
 const TAB_OWNED_PARAMS = ['cursor', 'direction', 'page'] as const
@@ -39,22 +40,24 @@ type LocalPeopleRosterProps = {
  * the install to it. The owner or an admin gets one more tab, Everyone, with
  * each person's role, their teams and the agents they steward, where roles
  * and access change and new people are added. Anybody else reading the team's
- * roster sees its one control greyed, saying who holds it.
+ * roster sees its one control greyed, saying who holds it. The people switched
+ * off are a "Show inactive" switch at the end of the tab row, not a tab.
  */
 export const LocalPeopleRoster = ({ host, organisation, team }: LocalPeopleRosterProps) => {
   const { t } = useTranslation('operations')
   const { t: settingsT } = useTranslation('settings')
   const { me, token } = useAuthSession()
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const tabValues: readonly LocalTab[] = [...(team ? LOCAL_LISTS : []), ...(organisation ? ['organisation' as const] : [])]
+  const tabValues: readonly LocalTab[] = [
+    ...(team ? ['active' as const] : []), ...(organisation ? ['organisation' as const] : []),
+  ]
   const [tab, setTab] = useTabParam('tab', tabValues, team ? 'active' : 'organisation', {
     clears: [...TAB_OWNED_PARAMS, 'status'],
   })
-  // Everyone's own strip: the install's people, and the ones switched off.
-  const [status, setStatus] = useTabParam('status', LOCAL_LISTS, 'active', { clears: TAB_OWNED_PARAMS })
+  // "Show inactive": the same list, of the people switched off.
+  const [list, setList] = useTabParam('status', PEOPLE_STATUS, 'active', { clears: TAB_OWNED_PARAMS })
   const everyone = tab === 'organisation'
   const scope: MemberRosterScope = everyone ? 'organization' : 'team'
-  const list: LocalList = everyone ? status : tab
   const roster = useLocalRoster(
     scope, list === 'deactivated' ? 'DEACTIVATED' : 'ACTIVE', true, everyone ? undefined : team?.id,
   )
@@ -126,40 +129,31 @@ export const LocalPeopleRoster = ({ host, organisation, team }: LocalPeopleRoste
       title={t('adminPages.people')}
     >
       <div className="grid w-full grid-cols-1 gap-4">
-        <TabBar
-          ariaLabel={t('adminPages.memberStatus')}
-          collapse="never"
-          idPrefix="local-members"
-          items={[
-            ...(team ? [
-              { compactLabel: t('adminPages.active'), label: t('adminPages.activeMembers'), value: 'active' as const },
-              {
-                compactLabel: t('adminPages.inactive'), label: t('adminPages.deactivatedMembers'),
-                value: 'deactivated' as const,
-              },
-            ] : []),
-            ...(organisation ? [{
-              compactLabel: settingsT('members.everyoneCompact'), label: settingsT('members.everyone'),
-              value: 'organisation' as const,
-            }] : []),
-          ]}
-          onChange={setTab}
-          touchTarget
-          value={tab}
-        />
-        {everyone ? (
-          <TabBar
-            ariaLabel={settingsT('members.everyoneStatus')}
-            idPrefix="local-members-everyone"
-            items={[
-              { label: t('adminPages.active'), value: 'active' },
-              { label: t('adminPages.inactive'), value: 'deactivated' },
-            ]}
-            onChange={setStatus}
-            role="radiogroup"
-            value={status}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          {/* One tab is no choice: a roster with only its members shows no strip. */}
+          {tabValues.length > 1 ? (
+            <TabBar
+              ariaLabel={t('adminPages.memberStatus')}
+              collapse="never"
+              idPrefix="local-members"
+              items={[
+                { label: settingsT('members.title'), value: 'active' as const },
+                {
+                  compactLabel: settingsT('members.everyoneCompact'), label: settingsT('members.everyone'),
+                  value: 'organisation' as const,
+                },
+              ]}
+              onChange={setTab}
+              touchTarget
+              value={tab}
+            />
+          ) : <span />}
+          <InlineSwitch
+            checked={list === 'deactivated'}
+            label={settingsT('members.showInactive')}
+            onChange={(checked) => setList(checked ? 'deactivated' : 'active')}
           />
-        ) : null}
+        </div>
         <QueryState
           emptyLabel={emptyLabel}
           errorLabel={t('adminPages.peopleLoadFailed')}

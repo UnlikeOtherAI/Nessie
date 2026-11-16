@@ -659,10 +659,6 @@
       "team": "Team",
       "organization": "Organisation"
     },
-    "tabs": {
-      "active": "Active",
-      "revoked": "Revoked"
-    },
     "intro": "Secrets available to you.",
     "cascade": "Higher-level secrets can override these values.",
     "revoked": "Secret revoked.",
@@ -721,7 +717,8 @@
       "project": "A project",
       "team": "This team",
       "organization": "The whole organisation"
-    }
+    },
+    "showRevoked": "Show revoked"
   },
   "pairedAgents": {
     "lifecycle": {
@@ -918,12 +915,10 @@
     "advanced": "Advanced settings"
   },
   "members": {
-    "active": "Active",
     "activeMembers": "Active members",
     "pendingInvitations": "Pending invitations",
     "pending": "Pending",
     "deactivatedMembers": "Deactivated members",
-    "inactive": "Inactive",
     "automaticLogins": "Automatic logins",
     "access": "Access",
     "invitePeople": "Invite people",
@@ -1115,7 +1110,7 @@
     "teamNotLinked": "{{team}} is not connected to UnlikeOtherAI. Reconnect it to see its members.",
     "everyone": "Everyone in the organisation",
     "everyoneCompact": "Everyone",
-    "everyoneStatus": "Which people in the organisation"
+    "showInactive": "Show inactive"
   },
   "automaticMembership": {
     "copied": "Copied",
