@@ -367,6 +367,27 @@ it never clears every notification card to cancel one call.
   worker renders only payloads addressed to that current recipient, so a later
   sign-in cannot inherit a former person's notification body.
 
+### The open app follows the same rules
+
+The admin raises its own banner and system notification for a new message
+(`admin/src/facades/notifications/useMessageNotifications.ts`). It stays quiet
+for a room the reader has muted (`ChannelRecord.muted`, the same
+`ChannelMember.muted` push dispatch reads), mention or not, and for the exact
+conversation that is visible and focused; `shouldSuppressMessageBanner` holds
+both rules. Counts move either way: every `message.new`, `message.reply` and
+`message.deleted` frame refreshes the channel list, so a deleted unread message
+leaves its room's count at once. An edit (`message.updated`) changes nothing
+unread and refreshes only the open thread.
+
+`PushSurfacePresenceHeartbeat` reports the conversation on screen while the
+window is visible and focused, and the server withholds that conversation's
+push from every device for 70 s after a report. A window with no pointer, key,
+wheel or touch input for five minutes (`PRESENCE_IDLE_MS`) reports no surface,
+so a desk nobody is at stops holding back the phone; the first input, or
+focusing the window, reports the surface again. Input only records a
+timestamp, which the 25-second heartbeat reads. Native shells report their own
+foreground and are not idled.
+
 ## Local development
 
 1. Generate keys with `node scripts/generate-vapid-keys.mjs` and set the three

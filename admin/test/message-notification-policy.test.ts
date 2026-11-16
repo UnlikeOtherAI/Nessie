@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   claimMessageNotification,
   isMessageCreatedEvent,
+  refreshesChannelCounts,
   shouldSuppressMessageBanner,
 } from '../src/facades/notifications/useMessageNotifications.js'
 
@@ -52,4 +53,14 @@ test('claims each realtime message before asynchronous notification work begins'
   assert.equal(claimMessageNotification(claimed, 'message-a'), true)
   assert.equal(claimMessageNotification(claimed, 'message-a'), false)
   assert.equal(claimMessageNotification(claimed, 'message-b'), true)
+})
+
+test('a deleted message refreshes the counts; an edit does not', () => {
+  assert.equal(refreshesChannelCounts('message.deleted'), true)
+  assert.equal(refreshesChannelCounts('message.new'), true)
+  assert.equal(refreshesChannelCounts('message.reply'), true)
+  assert.equal(refreshesChannelCounts('message.updated'), false)
+  assert.equal(refreshesChannelCounts('message.reply.meta'), false)
+  // A deletion is never announced as a new message.
+  assert.equal(isMessageCreatedEvent('message.deleted'), false)
 })

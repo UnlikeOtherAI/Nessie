@@ -339,6 +339,20 @@ export const useAgentRealtime = (input: {
       return
     }
 
+    // A deleted message leaves its room's unread count (the unread predicate
+    // skips deleted rows), so the channel list reads again now rather than at
+    // its next refetch. An edit changes nothing unread, which is why
+    // `message.updated` above refreshes only the open thread.
+    if (message.event === 'message.deleted') {
+      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+      if (message.data.threadId === threadIdRef.current) {
+        void queryClient.invalidateQueries({
+          queryKey: threadKeys.messages(message.data.threadId),
+        })
+      }
+      return
+    }
+
     // Reply threads (#233): a new reply or updated root summary refreshes
     // both the top-level feed (summary bars) and any open reply panel.
     if (message.event === 'message.reply' || message.event === 'message.reply.meta') {
