@@ -7,12 +7,17 @@
     "inTeam": "Dans cette équipe",
     "hired": "A rejoint l’équipe. Sa page indique ce qui lui manque encore.",
     "hireError": "L’agent n’a pas pu être embauché. Réessayez.",
-    "nameTaken": "Cette équipe a déjà un agent nommé {{name}}. Renommez-le, puis embauchez à nouveau."
+    "nameTaken": "Cette équipe a déjà un agent nommé {{name}}. Renommez-le, puis embauchez à nouveau.",
+    "beforeHire": "Après l’embauche, vous choisissez où il travaille et ce qu’il peut utiliser. Il ne répond aux clients que sur les canaux où vous l’ajoutez.",
+    "openSkill": "Ouvrir la compétence",
+    "loading": "Chargement des agents fournis par Nessie…",
+    "error": "Les agents fournis par Nessie n’ont pas pu être chargés."
   },
   "recruit": {
     "salesDirector": {
       "name": "Directeur commercial",
-      "summary": "Trouve du travail pour l’entreprise et aide à le remporter. Travaille depuis la conversation d’un projet et vos canaux Clients."
+      "summary": "Trouve du travail pour l’entreprise et aide à le remporter. Travaille depuis la conversation d’un projet et vos canaux Clients.",
+      "unavailable": "Le Directeur commercial n’est pas encore disponible. Nessie doit d’abord publier sa méthode de vente."
     }
   },
   "setup": {
@@ -20,26 +25,42 @@
     "description": "Ce dont cet agent a encore besoin pour faire son travail. Chaque étape ouvre l’endroit où elle se règle.",
     "projectChannel": {
       "todo": "Ajoutez-le à la conversation d’un projet pour que l’équipe puisse lui confier du travail",
-      "done": "Travaille dans la conversation d’un projet"
+      "done": "Travaille dans la conversation d’un projet",
+      "ask": "Demandez à un propriétaire ou un administrateur de l’équipe de l’ajouter à la conversation d’un projet"
     },
     "clientsRole": {
       "todo": "Donnez-lui un rôle sur un canal Clients",
-      "done": "A un rôle sur un canal Clients"
+      "done": "A un rôle sur un canal Clients",
+      "renew": "Son rôle sur un canal Clients doit être renouvelé : ouvrez le canal et renouvelez-le",
+      "ask": "Demandez au responsable d’un canal Clients de lui y donner un rôle",
+      "askRenew": "Son rôle sur un canal Clients doit être renouvelé : demandez au responsable de ce canal de le renouveler"
     },
     "research": {
       "todo": "Autorisez-le à faire des recherches",
       "done": "Peut faire des recherches",
-      "unavailable": "Activez la recherche pour cette équipe, puis autorisez-la pour cet agent"
+      "unavailable": "Activez la recherche pour cette équipe, puis autorisez-la pour cet agent",
+      "ask": "Demandez à un propriétaire ou un administrateur de l’équipe d’autoriser les recherches pour cet agent"
     },
     "clientRecords": {
-      "todo": "Autorisez-le à lire les fiches clients",
-      "done": "Peut lire les fiches clients"
+      "todo": "Autorisez cet agent à lire les fiches clients",
+      "done": "Cet agent peut lire les fiches clients",
+      "ask": "Demandez à un propriétaire ou un administrateur de l’équipe d’autoriser cet agent à lire les fiches clients"
     },
     "skillPublished": {
-      "todo": "Publiez la compétence sales-director. D’ici là, l’agent travaille sans sa méthode."
+      "todo": "Publiez la compétence sales-director. Tant qu’elle n’est pas publiée, cet agent ne peut commencer aucune tâche."
+    },
+    "loading": "Chargement de ce dont cet agent a encore besoin…",
+    "error": "Ce dont cet agent a encore besoin n’a pas pu être chargé.",
+    "ready": "Prêt.",
+    "readyOpen": "Ouvrez la conversation de son projet pour lui confier du travail.",
+    "clientRecordsConnected": {
+      "todo": "Connectez les fiches clients de votre équipe",
+      "done": "Les fiches clients de votre équipe sont connectées",
+      "ask": "Demandez à un propriétaire ou un administrateur de l’équipe de connecter les fiches clients de votre équipe"
     }
   },
   "doorway": {
-    "hireSalesDirector": "Ou embauchez le directeur commercial proposé par Nessie"
+    "hireSalesDirector": "Ou embauchez le directeur commercial proposé par Nessie",
+    "hiredOnChannel": "Le Directeur commercial est embauché. Donnez-lui un rôle sur ce canal."
   }
 }

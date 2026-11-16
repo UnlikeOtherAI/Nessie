@@ -660,9 +660,9 @@
       "draft": "Prepares replies to new messages. Review each email and press Send yourself."
     },
     "instructions": {
-      "label": "Instructions for {{agent}} on this channel",
+      "label": "Instructions for replies to customers on this channel",
       "placeholder": "For example: answer briefly and warmly. When someone asks about prices for more than ten people, offer a call.",
-      "help": "The agent reads these with every customer message it answers here, apart from what the customer wrote. Up to 4,000 characters."
+      "help": "They reach the agent when a customer’s message arrives, kept apart from what the customer wrote. Up to 4,000 characters."
     }
   },
   "agentLine": {

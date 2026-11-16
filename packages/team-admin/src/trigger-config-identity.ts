@@ -15,6 +15,12 @@ const SERVER_OWNED_TRIGGER_CONFIG_KEYS = new Set([
   'launchOrigin',
   'authorizerOrigin',
   'boardResearchAuthorization',
+  // Whose approval a schedule's carried client-record reads hold
+  // (`trigger-carried-authority.ts`), and what a scheduled task's
+  // instructions were written from (`scheduled-task-disclosure.ts`): stamped
+  // by the server only, never given or cleared by a client.
+  'carriedAuthority',
+  'taskDisclosure',
 ])
 
 const asRecord = (value: unknown): Record<string, unknown> =>

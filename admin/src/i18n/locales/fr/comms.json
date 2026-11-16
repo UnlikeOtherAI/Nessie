@@ -660,9 +660,9 @@
       "draft": "Prépare des réponses aux nouveaux messages. Vérifiez chaque e-mail et appuyez vous-même sur Envoyer."
     },
     "instructions": {
-      "label": "Instructions pour {{agent}} sur ce canal",
+      "label": "Instructions pour les réponses aux clients sur ce canal",
       "placeholder": "Par exemple : réponds brièvement et chaleureusement. Si quelqu’un demande des prix pour plus de dix personnes, propose un appel.",
-      "help": "L’agent les lit avec chaque message client auquel il répond ici, à part de ce que le client a écrit. 4 000 caractères au maximum."
+      "help": "Elles parviennent à l’agent quand un message client arrive, à part de ce que le client a écrit. 4 000 caractères au maximum."
     }
   },
   "agentLine": {

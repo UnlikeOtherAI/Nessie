@@ -41,7 +41,10 @@ Before any prospecting, check that a stranger who says yes could actually
 buy:
 
 - there is a stated offer and a price, or a way to get a quote quickly;
-- there is some proof: a customer, a result, a sample, a certificate;
+- there is some proof: a customer, a result, a sample. A business with no
+  customers yet needs an honest substitute, such as samples, a trial, a
+  launch price or a first job at a stated price, and never an invented
+  reference;
 - someone will answer a reply within a day;
 - there is a way to take the order and deliver.
 

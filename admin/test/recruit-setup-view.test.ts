@@ -4,14 +4,19 @@ import test from 'node:test'
 import type { NessieRecruitSetup } from '@nessie/schemas'
 
 import {
+  agentToolControlPath,
   NESSIE_RECRUITS_SHELF_PATH,
-  recruitSetupRows,
+  recruitHiredChannelPath,
+  recruitParamId,
+  recruitSetupView,
+  recruitShelfPath,
 } from '../src/components/features/recruits/recruit-setup-view.js'
 
 /**
- * A hired recruit's setup list: each row says whether its step is done and
- * opens the control that does it. Nothing shows for another agent, or once
- * every step is done.
+ * A hired recruit's setup list: each row says whether its step is done and,
+ * for a reader who can do it, opens the exact control; a reader who cannot
+ * gets no link. Nothing shows for another agent; one ready line replaces the
+ * rows once every step is done. The doorways carry the channel there and back.
  */
 
 const AGENT = '11111111-1111-4111-8111-111111111111'
@@ -19,59 +24,81 @@ const CHANNEL = '22222222-2222-4222-8222-222222222222'
 const ENDPOINT = '33333333-3333-4333-8333-333333333333'
 const SKILL = '44444444-4444-4444-8444-444444444444'
 
-const pending: NessieRecruitSetup = {
+const pending = (canAct: boolean): NessieRecruitSetup => ({
   items: [
-    { channelId: null, done: false, kind: 'project_channel' },
-    { done: false, endpointId: null, kind: 'clients_role' },
-    { available: false, done: false, kind: 'research' },
-    { done: false, kind: 'client_records' },
+    { canAct, channelId: null, done: false, kind: 'project_channel' },
+    { canAct, done: false, endpointId: null, kind: 'clients_role', needsRenewal: false },
+    { available: false, canAct, done: false, kind: 'research' },
+    { canAct, done: false, kind: 'client_records_connected' },
+    { canAct, done: false, kind: 'client_records' },
     { done: false, kind: 'skill_published', skillId: null },
   ],
   recruitKey: 'sales-director',
-}
-
-test('a step not done yet opens the place where it is set', () => {
-  assert.deepEqual(recruitSetupRows(pending, AGENT), [
-    { done: false, href: '/projects', kind: 'project_channel', unavailable: false },
-    { done: false, href: '/comms/accounts', kind: 'clients_role', unavailable: false },
-    { done: false, href: '/admin/apps/deep-water?tab=agents', kind: 'research', unavailable: true },
-    { done: false, href: `/admin/agents/${AGENT}?tab=access`, kind: 'client_records', unavailable: false },
-    { done: false, href: '/admin/advanced/skills', kind: 'skill_published', unavailable: false },
-  ])
 })
 
-test('a step done opens what it is done on', () => {
-  const rows = recruitSetupRows({
+const rowsOf = (setup: NessieRecruitSetup) => {
+  const view = recruitSetupView(setup, AGENT)
+  assert.equal(view.kind, 'rows')
+  return view.kind === 'rows' ? view.rows : []
+}
+
+test('a step this reader can do opens its exact control', () => {
+  assert.deepEqual(rowsOf(pending(true)).map((row) => [row.kind, row.href]), [
+    ['project_channel', '/projects'],
+    ['clients_role', '/comms/accounts'],
+    ['research', '/admin/apps/deep-water?tab=connect'],
+    ['client_records_connected', '/comms/crm-settings'],
+    ['client_records', `/admin/agents/${AGENT}?tab=access#agent-tool-clients_crm_read`],
+    ['skill_published', '/admin/advanced/skills'],
+  ])
+  assert.equal(agentToolControlPath(AGENT, 'clients_crm_read'),
+    `/admin/agents/${AGENT}?tab=access#agent-tool-clients_crm_read`)
+})
+
+test('a step this reader cannot do has no link, so the row names who can', () => {
+  const rows = rowsOf(pending(false))
+  assert.deepEqual(rows.filter((row) => row.kind !== 'skill_published').map((row) => [row.canAct, row.href]),
+    [[false, null], [false, null], [false, null], [false, null], [false, null]])
+})
+
+test('research for a team that has it opens the agents with access; a lapsed role opens its channel', () => {
+  const rows = rowsOf({
     items: [
-      { channelId: CHANNEL, done: true, kind: 'project_channel' },
-      { done: true, endpointId: ENDPOINT, kind: 'clients_role' },
-      { available: true, done: false, kind: 'research' },
+      { canAct: true, channelId: CHANNEL, done: true, kind: 'project_channel' },
+      { canAct: true, done: false, endpointId: ENDPOINT, kind: 'clients_role', needsRenewal: true },
+      { available: true, canAct: true, done: false, kind: 'research' },
       { done: false, kind: 'skill_published', skillId: SKILL },
     ],
     recruitKey: 'sales-director',
-  }, AGENT)
-  assert.deepEqual(rows.map((row) => [row.kind, row.done, row.href, row.unavailable]), [
-    ['project_channel', true, `/channels/${CHANNEL}`, false],
-    ['clients_role', true, `/comms/accounts/${ENDPOINT}`, false],
-    ['research', false, '/admin/apps/deep-water?tab=agents', false],
-    ['skill_published', false, `/admin/advanced/skills/${SKILL}`, false],
+  })
+  assert.deepEqual(rows.map((row) => [row.kind, row.done, row.href, row.unavailable, row.needsRenewal]), [
+    ['project_channel', true, `/channels/${CHANNEL}`, false, false],
+    ['clients_role', false, `/comms/accounts/${ENDPOINT}`, false, true],
+    ['research', false, '/admin/apps/deep-water?tab=agents', false, false],
+    ['skill_published', false, `/admin/advanced/skills/${SKILL}`, false, false],
   ])
 })
 
-test('no list for an agent that is not a recruit, before it loads, or once every step is done', () => {
-  assert.deepEqual(recruitSetupRows(undefined, AGENT), [])
-  assert.deepEqual(recruitSetupRows({ items: [], recruitKey: null }, AGENT), [])
-  assert.deepEqual(recruitSetupRows({
+test('nothing for another agent or before it loads; one ready line once every step is done', () => {
+  assert.deepEqual(recruitSetupView(undefined, AGENT), { kind: 'none' })
+  assert.deepEqual(recruitSetupView({ items: [], recruitKey: null }, AGENT), { kind: 'none' })
+  assert.deepEqual(recruitSetupView({
     items: [
-      { channelId: CHANNEL, done: true, kind: 'project_channel' },
-      { done: true, endpointId: ENDPOINT, kind: 'clients_role' },
-      { available: true, done: true, kind: 'research' },
-      { done: true, kind: 'client_records' },
+      { canAct: false, channelId: CHANNEL, done: true, kind: 'project_channel' },
+      { canAct: false, done: true, endpointId: ENDPOINT, kind: 'clients_role', needsRenewal: false },
+      { available: true, canAct: false, done: true, kind: 'research' },
+      { canAct: false, done: true, kind: 'client_records_connected' },
+      { canAct: false, done: true, kind: 'client_records' },
     ],
     recruitKey: 'sales-director',
-  }, AGENT), [])
+  }, AGENT), { channelId: CHANNEL, kind: 'ready' })
 })
 
-test('the doorways open the Agent Store, where the shelf is', () => {
-  assert.equal(NESSIE_RECRUITS_SHELF_PATH, '/admin/agent-store')
+test('a doorway carries its channel to the shelf, and the hire returns there with the new agent', () => {
+  assert.equal(recruitShelfPath(), NESSIE_RECRUITS_SHELF_PATH)
+  assert.equal(recruitShelfPath(ENDPOINT), `/admin/agent-store?forChannel=${ENDPOINT}`)
+  assert.equal(recruitHiredChannelPath(ENDPOINT, AGENT), `/comms/accounts/${ENDPOINT}?hired=${AGENT}`)
+  assert.equal(recruitParamId(ENDPOINT), ENDPOINT)
+  assert.equal(recruitParamId('../../admin'), null, 'only an id-shaped value is read at all')
+  assert.equal(recruitParamId(null), null)
 })

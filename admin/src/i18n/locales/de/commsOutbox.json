@@ -92,7 +92,8 @@
     "suggested": "{{agent}} schlägt vor, sie {{when}} zu senden.",
     "scheduled": "Geht {{when}} hinaus, geplant von {{by}}. Heben Sie die Planung auf, um sie zu ändern.",
     "sending": "Wird gesendet…",
-    "cannotSend": "Nur wer auf {{from}} antwortet, kann sie senden."
+    "cannotSend": "Nur wer auf {{from}} antwortet, kann sie senden.",
+    "readOnly": "Sie können diese Nachrichten lesen. Ändern und senden kann sie, wer auf diesem Kanal antwortet."
   },
   "sendBack": {
     "title": "An {{agent}} zurückschicken",

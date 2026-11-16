@@ -35,8 +35,14 @@ export const outboxFrom = (endpoint: OutboxItemRow['endpoint']): string =>
   endpoint.provider === 'email' || endpoint.label.trim() === '' || endpoint.label === endpoint.address
     ? endpoint.address : `${endpoint.address} · ${endpoint.label}`
 
+/**
+ * `sendable` holds the channels the reader may send from, `answerable` the
+ * items they may change (`outboxAnswerableItems`); an item in neither is
+ * theirs to read only.
+ */
 export const outboxItemView = (
-  row: OutboxItemRow, input: { names: OutboxPersonNames; sendable: ReadonlySet<string> },
+  row: OutboxItemRow,
+  input: { names: OutboxPersonNames; sendable: ReadonlySet<string>; answerable: ReadonlySet<string> },
 ): OutboxItem => {
   const channel = row.channel === 'sms' ? 'sms' : 'email'
   const sentBack = mark(row.sentBackAt, row.sentBackByUserId, input.names)
@@ -73,5 +79,6 @@ export const outboxItemView = (
     ...(row.status === 'skipped' ? { skipped: mark(row.skippedAt, row.skippedByUserId, input.names) } : {}),
     ...(failure.success && row.failedAt ? { failure: { at: iso(row.failedAt), code: failure.data } } : {}),
     canSend: input.sendable.has(row.endpointId) && row.endpoint.status === 'active',
+    canChange: input.answerable.has(row.id),
   }
 }

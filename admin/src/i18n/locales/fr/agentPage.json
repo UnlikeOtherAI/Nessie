@@ -57,7 +57,12 @@
       "noFolders": "Aucun dossier pour répondre",
       "dailyLimit": "{{today}} sur {{limit}} réponses automatiques aujourd’hui",
       "paused": "Réponses automatiques en pause",
-      "visitorRule": "Sur un chat de site web, le message d’un visiteur réveille cet agent avec seulement les outils de réponse et les dossiers indiqués ci-dessus, quoi que permettent ses outils et ses applications."
+      "visitorRule": "Quand il répond aux visiteurs du site, cet agent ne peut utiliser que les dossiers de réponses choisis et les outils de réponse aux clients.",
+      "disconnected": "Ce canal est déconnecté.",
+      "readOnly": "Ce canal ne peut que lire les messages pour le moment.",
+      "needsRenewal": "L’accès de cet agent à ce canal doit être renouvelé.",
+      "openChannel": "Ouvrir le canal",
+      "addAnother": "Ajouter à un autre canal"
     }
   },
   "activity": {
