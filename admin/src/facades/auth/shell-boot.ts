@@ -1,5 +1,4 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
 import { ShellBootSchema, type MeResponse, type ShellBoot } from '@nessie/schemas'
 import { AuthSessionApiError, isAdmissionRefusal,
   type AuthSessionApi, type SessionSnapshot } from '@nessie/client-core'
@@ -12,7 +11,8 @@ import { billingKeys } from '../billing/keys'
 import { siteAgentKeys } from '../site-agents/keys'
 
 import { seedCompositeData as setShellBootData, seedCompositeRefusal as seedShellBootRefusal } from '../composite-cache'
-export { CompositeRefusalError as ShellBootRefusalError, useCompositeRefusalSubscription as useShellBootRefusalSubscription,
+export { CompositeRefusalError as ShellBootRefusalError,
+  useCompositeRefusalSubscription as useShellBootRefusalSubscription,
   seedCompositeRefusal as seedShellBootRefusal, copyCompositeQuery as copyShellBootQuery } from '../composite-cache'
 
 export const fetchShellBoot = async (token: string): Promise<ShellBoot> => {
