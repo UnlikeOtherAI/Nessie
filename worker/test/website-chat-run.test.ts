@@ -37,7 +37,8 @@ import { resolveAgentTools } from '../src/run/tool-policy.js'
  * the kickoff it is told.
  */
 
-const WEB_RUN_TOOLS = ['clients_handover', 'clients_read', 'clients_reply', 'kb_list', 'kb_page_read', 'kb_search']
+const WEB_RUN_TOOLS = ['clients_handover', 'clients_read', 'clients_record', 'clients_reply', 'kb_list', 'kb_page_read',
+  'kb_search']
 const allowEverything = Object.fromEntries(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, true]))
 
 const connector = (): McpToolset => ({
@@ -105,7 +106,7 @@ const assemble = async (input: { websiteChat: boolean }) => {
   return { allowedIds, built, names: modelFacingNames(catalog) }
 }
 
-test('a website visitor\'s wake holds exactly the six tools, whatever the agent\'s policy grants', async (t) => {
+test('a website visitor\'s wake holds exactly the seven tools, whatever the agent\'s policy grants', async (t) => {
   const { allowedIds, built, names } = await assemble({ websiteChat: true })
   t.diagnostic(`website chat model-facing tools: ${names.join(', ')}`)
   assert.deepEqual([...allowedIds].sort(), WEB_RUN_TOOLS)
@@ -177,6 +178,7 @@ test('a visitor\'s kickoff says who wrote and names the folders it answers from,
     'Answers from: Help centre, Ceník',
     'Answer only from these folders (kb_search, kb_list, kb_page_read) and from what the visitor tells you.',
     'If they do not answer the question, or the visitor asks for a person, use clients_handover.',
+    'Record how the conversation stands with clients_record: an outcome, a note, a return time or an alert.',
   ].join('\n'))
   assert.ok(!text.includes('clients_ask'), 'a visitor\'s wake holds no colleague question path')
 

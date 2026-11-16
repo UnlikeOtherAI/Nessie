@@ -1112,5 +1112,43 @@
       },
       "open": "Ouvrir"
     }
+  },
+  "records": {
+    "by": "{{agent}} : {{what}}",
+    "outcome": "résultat {{outcome}}",
+    "outcomes": {
+      "interested": "intéressé",
+      "not_now": "pas maintenant",
+      "not_a_fit": "ne correspond pas",
+      "wants_a_call": "souhaite un appel",
+      "complaint": "réclamation",
+      "spam": "spam",
+      "other": "autre"
+    },
+    "note": "a gardé une note",
+    "notify": "a prévenu l’équipe : {{reason}}",
+    "notifyReasons": {
+      "hot_lead": "prospect chaud",
+      "complaint": "réclamation",
+      "needs_review": "à regarder"
+    },
+    "returnAt": "revient {{time}}",
+    "returned": "est revenu {{time}}",
+    "stage": "propose l’étape « {{stage}} »",
+    "followUp": "propose une prochaine étape « {{title}} » pour le {{date}}",
+    "status": {
+      "applied": "Fait",
+      "scheduled": "Prévu",
+      "woke": "Fait",
+      "dropped": "N’est pas revenu",
+      "awaiting_approval": "En attente d’une personne",
+      "declined": "Annulé",
+      "expired": "Personne n’a décidé à temps",
+      "failed": "N’a pas pu être appliqué"
+    },
+    "approve": "Approuver",
+    "cancel": "Annuler",
+    "decideError": "Cela n’a pas abouti. Réessayez, ou ouvrez la carte dans l’activité de l’agent.",
+    "flagged": "Ce message ne ressemble pas à un message client ordinaire : les réponses de l’agent attendent donc une personne."
   }
 }

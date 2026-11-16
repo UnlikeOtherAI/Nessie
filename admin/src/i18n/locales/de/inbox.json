@@ -57,6 +57,11 @@
     "clientsRepliesPaused": "Automatische Antworten sind pausiert: {{customer}}",
     "clientsRepliesPausedUnnamed": "Automatische Antworten in einem Kundengespräch sind pausiert",
     "clientsServicePaused": "Ein Service auf {{channel}} wurde angehalten: Wer ihn gespeichert hat, verwaltet den Kanal nicht mehr. Ein Manager speichert ihn erneut, um ihn fortzusetzen",
+    "clientsHotLead": "Heißer Lead laut {{agent}}: das Gespräch mit {{customer}}",
+    "clientsComplaint": "{{agent}} meldet eine Beschwerde von {{customer}}",
+    "clientsNeedsReview": "{{agent}} bittet Sie, sich das Gespräch mit {{customer}} anzusehen",
+    "clientsMessageFlagged": "Eine Nachricht von {{customer}} wirkt nicht wie eine gewöhnliche Kundennachricht",
+    "clientsACustomer": "einem Kunden",
     "clientsAnAgent": "Ein Agent",
     "clientsProvider": {
       "facebook": "Facebook",

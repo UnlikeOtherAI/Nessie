@@ -21,6 +21,7 @@ import {
 import { createKnowledgePublicationAttention } from './push-attention.js'
 import { runOutreachBatchSendEffect } from './comms/outreach/effect.js'
 import type { OutreachServices } from './comms/outreach/services.js'
+import { runClientsRecordApplyEffect, type ClientRecordEffectServices } from './comms/clients-record-effect.js'
 
 /**
  * The API services an effect needs beyond the database: the ones only a
@@ -30,6 +31,8 @@ import type { OutreachServices } from './comms/outreach/services.js'
  */
 export type ApprovalEffectServices = {
   outreach?: () => OutreachServices
+  /** The CRM and Clients Task writers a customer run's `stage` or `follow_up` entry is applied through. */
+  clientRecords?: () => ClientRecordEffectServices
 }
 
 // The minimal shape runApprovalEffect needs from an approval row — matches
@@ -235,6 +238,8 @@ export const runApprovalEffect = async (
       return runClientsServiceRunEffect(prisma, approval, actorContext)
     case APPROVAL_ACTIONS.clientsBatchSend:
       return runOutreachBatchSendEffect(services.outreach?.(), approval, actorContext)
+    case APPROVAL_ACTIONS.clientsRecordApply:
+      return runClientsRecordApplyEffect(prisma, services.clientRecords, approval, actorContext)
     default: {
       if ((EFFECT_FREE_APPROVAL_ACTIONS as readonly string[]).includes(approval.action)) {
         return {}

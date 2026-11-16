@@ -1,4 +1,5 @@
-import { CLIENTS_SERVICE_REQUEST_TOOL_ID, CLIENTS_SERVICES_TOOL_ID, ticketChecklistPolicyValue } from '@nessie/schemas'
+import { CLIENTS_RECORD_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID, CLIENTS_SERVICES_TOOL_ID,
+  ticketChecklistPolicyValue } from '@nessie/schemas'
 import { useMemo } from 'react'
 import {
   DEEP_CRM_PRODUCT_SLUG,
@@ -230,9 +231,10 @@ export const useDesignerToolCatalog = (
         defaultEnabled: !tool.requiresExplicitGrant && !tool.projectDelegatedOnly,
         allowMode: tool.requiresExplicitGrant === true || tool.projectDelegatedOnly === true,
         group: groupForBuiltin(tool.category),
-        // A channel grants its services' two tools (docs/standards/clients-services.md); no switch moves them.
+        // A channel grants its services' two tools (docs/standards/clients-services.md) and the customer
+        // run's form (docs/standards/clients-records.md); no switch moves them.
         ...(tool.id === CLIENTS_SERVICES_TOOL_ID || tool.id === CLIENTS_SERVICE_REQUEST_TOOL_ID
-          ? { locked: true } : {}),
+          || tool.id === CLIENTS_RECORD_TOOL_ID ? { locked: true } : {}),
         ...(tool.requiresExplicitGrant ? {
           protectedExplicit: true,
           registryEntryId: explicitBuiltinRegistryIds.get(tool.id),

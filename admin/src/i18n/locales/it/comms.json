@@ -1112,5 +1112,43 @@
       },
       "open": "Apri"
     }
+  },
+  "records": {
+    "by": "{{agent}}: {{what}}",
+    "outcome": "esito {{outcome}}",
+    "outcomes": {
+      "interested": "interessato",
+      "not_now": "non ora",
+      "not_a_fit": "non adatto",
+      "wants_a_call": "vuole una chiamata",
+      "complaint": "reclamo",
+      "spam": "spam",
+      "other": "altro"
+    },
+    "note": "ha salvato una nota",
+    "notify": "ha avvisato il team: {{reason}}",
+    "notifyReasons": {
+      "hot_lead": "contatto caldo",
+      "complaint": "reclamo",
+      "needs_review": "da guardare"
+    },
+    "returnAt": "torna {{time}}",
+    "returned": "è tornato {{time}}",
+    "stage": "propone la fase «{{stage}}»",
+    "followUp": "propone un passo successivo «{{title}}» entro il {{date}}",
+    "status": {
+      "applied": "Fatto",
+      "scheduled": "Programmato",
+      "woke": "Fatto",
+      "dropped": "Non è tornato",
+      "awaiting_approval": "In attesa di una persona",
+      "declined": "Annullato",
+      "expired": "Nessuno ha deciso in tempo",
+      "failed": "Non è stato possibile applicarlo"
+    },
+    "approve": "Approva",
+    "cancel": "Annulla",
+    "decideError": "Non è andato a buon fine. Riprova o apri la scheda nell’attività dell’agente.",
+    "flagged": "Questo messaggio non sembra un normale messaggio di un cliente, quindi le risposte dell’agente attendono una persona."
   }
 }

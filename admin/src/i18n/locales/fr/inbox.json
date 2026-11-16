@@ -57,6 +57,11 @@
     "clientsRepliesPaused": "Les réponses automatiques à {{customer}} sont en pause",
     "clientsRepliesPausedUnnamed": "Les réponses automatiques à un client sont en pause",
     "clientsServicePaused": "Un service sur {{channel}} s’est arrêté : la personne qui l’a enregistré ne gère plus le canal. Un responsable doit l’enregistrer à nouveau pour le relancer",
+    "clientsHotLead": "{{agent}} a marqué {{customer}} comme un prospect chaud",
+    "clientsComplaint": "{{agent}} signale une réclamation de {{customer}}",
+    "clientsNeedsReview": "{{agent}} vous demande de regarder la conversation avec {{customer}}",
+    "clientsMessageFlagged": "Un message de {{customer}} ne ressemble pas à un message client ordinaire",
+    "clientsACustomer": "un client",
     "clientsAnAgent": "Un agent",
     "clientsProvider": {
       "facebook": "Facebook",
