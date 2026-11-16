@@ -1,13 +1,12 @@
-import { createContext, useContext, type ComponentType, type ReactNode } from 'react'
+import { createContext, useContext, type ComponentType } from 'react'
 
 /**
  * What a page frame needs to know about the Admin area, supplied by the shell
  * that owns the Admin menu rather than imported from it.
  *
  * `PageBody`, `SettingsPanel` and `ScreenHeader` are shared and sit below the
- * layouts in the layer order, but the full-width Admin frame, the list of a
- * home's child destinations and the personal/organisation scope control are
- * all decided by the menu's table. The shell hands those decisions down
+ * layouts in the layer order, but the full-width Admin frame and the list of a
+ * home's child destinations are decided by the menu's table. The shell hands those decisions down
  * through this context; outside it (a fixture, a test, a page mounted without
  * the shell) a frame is an ordinary full-width page with none of them.
  */
@@ -24,8 +23,6 @@ export type AdminContentFrame = {
   owns: (pathname: string) => boolean
   /** The home's child destinations, as link rows. */
   SectionLinks: ComponentType<{ pathname?: string }>
-  /** The page's tab strip, joined by the scope control where a group has one. */
-  ScopeSwitch: ComponentType<{ pageTabs?: ReactNode; pathname: string }>
 }
 
 const never = (): boolean => false
@@ -35,7 +32,6 @@ const outsideAdmin: AdminContentFrame = {
   owns: never,
   useHome: () => null,
   SectionLinks: () => null,
-  ScopeSwitch: ({ pageTabs }) => <>{pageTabs ?? null}</>,
 }
 
 const AdminContentFrameContext = createContext<AdminContentFrame>(outsideAdmin)

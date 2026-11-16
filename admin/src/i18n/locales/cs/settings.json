@@ -659,14 +659,8 @@
       "active": "Aktivní",
       "revoked": "Odebrané"
     },
-    "intro": {
-      "personal": "Tajemství dostupná vám.",
-      "team": "Tajemství dostupná tomuto týmu."
-    },
-    "cascade": {
-      "personal": "Hodnoty mohou přepsat tajemství z vyšších úrovní.",
-      "team": "Platí zde i organizační tajemství; týmové hodnoty je mohou přepsat."
-    },
+    "intro": "Tajemství dostupná vám.",
+    "cascade": "Hodnoty mohou přepsat tajemství z vyšších úrovní.",
     "revoked": "Tajemství odebráno.",
     "revokeFailed": "Tajemství se nepodařilo odebrat.",
     "noSecrets": "Žádná tajemství",
@@ -707,14 +701,8 @@
       "revoked": "Odebrané"
     },
     "empty": {
-      "personal": {
-        "active": "Zatím k vám nedosahují žádná tajemství. Uložte si vlastní.",
-        "revoked": "Zatím tu nebylo nic odebráno."
-      },
-      "team": {
-        "active": "K tomuto týmu zatím nedosahují žádná tajemství. Přidejte nové.",
-        "revoked": "Žádné tajemství v tomto týmu nebylo odebráno."
-      }
+      "active": "Zatím k vám nedosahují žádná tajemství. Uložte si vlastní.",
+      "revoked": "Zatím tu nebylo nic odebráno."
     },
     "copyLabel": "Copy {{label}}",
     "project": "Projekt",

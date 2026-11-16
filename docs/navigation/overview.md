@@ -138,10 +138,11 @@ with the saved agent; it never redirects to the agent's detail page.
 Workflows sits between Agents and Computers
 in the Admin menu, opens `/admin/automations?tab=workflows`, and carries the
 failed-workflow count. Schedules and triggers and Batch jobs remain available
-on that existing Automations surface. Security retains its labelled Personal/Organisation selector. Its first tab
-is Access keys and its second is Nessie MCP; sessions or the audit log come
-last, with organisation SSO kept before the audit log. Existing key URLs
-redirect to the Access keys tab while preserving scope and status filters.
+on that existing Automations surface. Security is one page for everybody (`/admin/security`), with no selector between a personal and an organisation copy. Its first tab
+is Access keys and its second is Nessie MCP, then a person's sessions; the
+organisation's administrators also get SSO and, last, the audit log, and see
+everybody's programs under their own on Nessie MCP. Existing key URLs and
+`/admin/personal/security` redirect to it, preserving status filters.
 Audit-entry links select `tab=audit` with their actor or action filter. Cold
 Back targets from audit entries and MCP credentials select their owning tab.
 Usage, customer billing and operational telemetry keep their existing

@@ -93,7 +93,7 @@ const Screen = () => {
   if (surface === 'automatic') return <AutomaticMembershipRulesPanel scope="organization" />
   if (surface === 'secrets') return <CreateSecretDialog onClose={() => undefined} onCreate={async (input) => {
     calls.push({ body: input, path: 'create-secret' })
-  }} onSaved={() => undefined} open pageScope="team" pending={false} projects={[]}
+  }} onSaved={() => undefined} open pending={false} projects={[]}
     scopeIds={{ organization: ids.organization, team: ids.team }} viewerIsOrganizationAdmin />
   if (surface === 'team-create') return <ThemeProvider><CreateTeamDialog canCreateTeam onClose={() => undefined}
     open organizationName="Fixture Organization" /></ThemeProvider>

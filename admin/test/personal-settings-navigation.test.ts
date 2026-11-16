@@ -15,13 +15,17 @@ test('personal destinations live under their content and share the account-menu 
   const items = ADMIN_NAV.flatMap((group) => group.items)
   const personalPaths = SETTINGS_NAV.map(({ path }) => personalSettingsPath(path, '/admin/personal/profile'))
   const singleComputersHome = personalSettingsPath('/settings/computers', '/admin/personal/profile')
+  // Security is one Admin page for everybody, so it has no personal doorway beside it either.
+  const singleSecurityHome = personalSettingsPath('/settings/security', '/admin/personal/profile')
+  const shared = [singleComputersHome, singleSecurityHome]
   assert.deepEqual(
     items.filter(({ path }) => personalPaths.includes(path)).map(({ path }) => path).sort(),
-    personalPaths.filter((path) => path !== singleComputersHome).sort(),
+    personalPaths.filter((path) => !shared.includes(path)).sort(),
   )
+  assert.equal(items.some(({ path }) => path === '/admin/security'), true)
   for (const path of personalPaths) {
     const item = items.find((candidate) => candidate.path === path)!
-    if (path === singleComputersHome) continue
+    if (shared.includes(path)) continue
     assert.equal(item.scopeHint, 'personal')
     assert.equal(isAdminNavItemVisible(item, member),
       !item.path.endsWith('/usage') && !item.path.endsWith('/hubspot'))
@@ -44,7 +48,7 @@ test('personal destinations live under their content and share the account-menu 
 test('all existing Admin destinations appear once in the new content groups', () => {
   const personalPaths = SETTINGS_NAV
     .map(({ path }) => personalSettingsPath(path, '/admin/personal/profile'))
-    .filter((path) => path !== '/admin/personal/computers')
+    .filter((path) => path !== '/admin/personal/computers' && path !== '/admin/personal/security')
   const existingAdminPaths = [
     '/admin/agents', '/admin/agent-store', '/admin/site-agents', '/admin/apps', '/admin/computers', '/admin/automations',
     '/admin/overview', '/admin/people', '/admin/teams', '/admin/phone-numbers', '/admin/email-addresses',
@@ -69,8 +73,10 @@ test('nested personal pages preserve their sidebar through links, cold starts an
     const parent = page === 'security' ? 'security?tab=programs' : page
     const standalone = '/settings/' + nested
     const admin = personalSettingsPath(standalone, '/admin/personal/profile')
-    assert.equal(surfaceParent(admin)?.pathname, '/admin/personal/' + parent)
-    assert.deepEqual(surfaceSeedChain(admin), ['/admin/personal/' + parent, '/admin'])
+    // Admin has one Security page: a person's own credential goes back to its Nessie MCP tab.
+    const adminParent = page === 'security' ? '/admin/security?tab=programs' : '/admin/personal/' + parent
+    assert.equal(surfaceParent(admin)?.pathname, adminParent)
+    assert.deepEqual(surfaceSeedChain(admin), [adminParent, '/admin'])
     assert.equal(surfaceParent(standalone)?.pathname, '/settings/' + parent)
     assert.equal(personalSettingsPath(standalone, '/settings/profile'), standalone)
     assert.equal(activeNavSection(standalone), null)

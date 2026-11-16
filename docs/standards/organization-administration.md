@@ -31,11 +31,12 @@ The UI uses `useIsOrganizationAdmin` for controls and query admission, and
 `OrganizationAdminGate` for shared refusals. Navigation and a team page's
 doorways use the same entitlement.
 
-The home for shared saved keys is **Admin → Keys** (`/admin/keys`), one page
-for the organisation's keys and the working team's; the working team's page
-has a doorway in **Overrides → Available keys**. Both roles can create,
-rotate, revoke, lock and delegate shared keys, choosing in the form whether a
-new key is the team's or the whole organisation's. Personal keys remain in **Personal → Saved keys**.
+The home for shared saved keys is **Security → Access keys**
+(`/admin/security?tab=keys`; `/admin/keys` redirects), the one list of every
+key that reaches the viewer; the working team's page has a doorway in
+**Overrides → Available keys**. Both roles can create, rotate, revoke, lock
+and delegate shared keys, choosing in the form whether a new key is the
+team's or the whole organisation's. Personal keys remain in **Personal → Saved keys**.
 
 The same parity covers model catalogues, usage and budgets, audit,
 apps and connectors, execution environments, automations,
