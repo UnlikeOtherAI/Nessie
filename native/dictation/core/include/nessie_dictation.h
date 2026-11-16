@@ -7,6 +7,12 @@ extern "C" {
 /* Each handle serializes its connection. Separate processes use SQLite WAL.
  * All returned strings belong to the caller and must use nd_free. No audio is stored.
  * Errors are stable codes, never exception text or transcript contents. */
+/* One dictation runs until the person stops it, up to an hour. Platforms cut it
+ * into segments of at most ND_SEGMENT_SECONDS for the engine and admit one
+ * core session for the whole dictation when it stops. */
+#define ND_DICTATION_SECONDS 3600
+#define ND_SEGMENT_SECONDS 55
+#define ND_TRANSCRIPT_BYTES 262144
 typedef struct nd_core nd_core;
 typedef uint64_t nd_session;
 nd_core *nd_open(const char *database_path, int read_only);

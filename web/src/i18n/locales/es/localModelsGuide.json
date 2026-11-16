@@ -49,12 +49,12 @@
       "Un propietario o administrador de la organización hace esto una vez. Solo permite la configuración y nada más: no elige el ordenador ni el modelo de nadie."
     ],
     "steps": [
-      "Abre <strong>Admin</strong> › <strong>Modelos de IA</strong>, con tu organización seleccionada en <strong>De qué modelos de IA</strong>.",
+      "Abre <strong>Admin</strong> › <strong>Modelos de IA</strong>.",
       "En <strong>IA en los ordenadores propios de las personas</strong>, activa <strong>Permitir que las personas usen IA en sus propios ordenadores</strong>. Ahora dice <strong>Activado para todos</strong>.",
       "Para impedir que cada equipo lo cambie por su cuenta, activa también <strong>Bloquear la IA en los ordenadores propios de las personas para todos los equipos</strong>."
     ],
     "after": [
-      "Elige un equipo en <strong>De qué modelos de IA</strong> para configurarlo solo para ese equipo. Un equipo no puede activar lo que la organización desactivó, y un equipo configurado por una organización bloqueada muestra <strong>Bloqueado por la organización</strong>."
+      "La fila de debajo, con el nombre del equipo en el que trabajas, lo configura solo para ese equipo. Para configurarlo para otro equipo, cambia primero a ese equipo. Un equipo no puede activar lo que la organización desactivó, y cuando la organización bloquea el ajuste, la fila del equipo no se muestra."
     ]
   },
   "plan": {
@@ -220,7 +220,7 @@
   },
   "article": {
     "caption": "Una grabación en inglés se convierte en un borrador editable. Es una ilustración; esta página no utiliza tu micrófono.",
-    "limits": "Dicta en inglés hasta 55 segundos seguidos. Necesitas un dispositivo de 64 bits con al menos 8 GB de memoria y 2 GB de almacenamiento libre. La grabación permanece en tu dispositivo. Al enviar el texto, se aplican las reglas habituales de la conversación.",
+    "limits": "Dicta en inglés todo lo que necesites, hasta una hora seguida. Necesitas un dispositivo de 64 bits con al menos 8 GB de memoria y 2 GB de almacenamiento libre. La grabación permanece en tu dispositivo. Al enviar el texto, se aplican las reglas habituales de la conversación.",
     "guide": "Configurar el dictado local",
     "cta": "Descargar Nessie"
   },

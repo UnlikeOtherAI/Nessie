@@ -49,12 +49,12 @@
       "Sid jew amministratur tal-organizzazzjoni jagħmel dan darba. Jippermetti l-issettjar u xejn iktar: ebda kompjuter jew mudell ta’ ħadd ma jintgħażel minnu."
     ],
     "steps": [
-      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Mudelli tal-IA</strong>, bl-organizzazzjoni tiegħek magħżula taħt <strong>Mudelli tal-IA ta’ min</strong>.",
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Mudelli tal-IA</strong>.",
       "Fuq <strong>IA fuq il-kompjuters ta’ persuni</strong>, ixgħel <strong>Ħalli n-nies jużaw l-IA fuq il-kompjuters tagħhom stess</strong>. Issa jgħid <strong>Mixgħul għal kulħadd</strong>.",
       "Biex iżomm lil kull tim milli jbiddlu għalih innifsu, ixgħel ukoll <strong>Lock AI on people’s own computers for every team</strong>."
     ],
     "after": [
-      "Agħżel tim taħt <strong>Mudelli tal-IA ta’ min</strong> biex tissettjah għal dak it-tim biss. Tim ma jistax jixgħel dak li l-organizzazzjoni tfiet, u tim issettjat minn organizzazzjoni b’lock juri <strong>Illokkjat mill-organizzazzjoni</strong>."
+      "Ir-ringiela taħtha, imsemmija għat-tim li qed taħdem fih, issettjah għal dak it-tim biss. Biex tissettjah għal tim ieħor, aqleb għal dak it-tim l-ewwel. Tim ma jistax jixgħel dak li l-organizzazzjoni tfiet, u meta l-organizzazzjoni tillokkja s-setting, ir-ringiela tat-tim ma tintwerix."
     ]
   },
   "plan": {
@@ -220,7 +220,7 @@
   },
   "article": {
     "caption": "Reġistrazzjoni bl-Ingliż issir abbozz li tista’ teditja. Din hija biss illustrazzjoni; il-paġna ma tużax il-mikrofonu tiegħek.",
-    "limits": "Iddetta bl-Ingliż sa 55 sekonda kull darba. Għandek bżonn apparat ta’ 64 bit b’mill-inqas 8 GB memorja u 2 GB spazju ħieles. Ir-reġistrazzjoni tibqa’ fuq l-apparat tiegħek. Meta tibgħat it-test, japplikaw ir-regoli normali tal-konversazzjoni.",
+    "limits": "Iddetta bl-Ingliż kemm tkun teħtieġ, sa siegħa kull darba. Għandek bżonn apparat ta’ 64 bit b’mill-inqas 8 GB memorja u 2 GB spazju ħieles. Ir-reġistrazzjoni tibqa’ fuq l-apparat tiegħek. Meta tibgħat it-test, japplikaw ir-regoli normali tal-konversazzjoni.",
     "guide": "Issettja d-dettatura lokali",
     "cta": "Niżżel Nessie"
   },

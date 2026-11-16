@@ -23,7 +23,7 @@ extern "C" char *nd_request(nd_core *core, const char *action, const char *value
     else if (command == "ready") ok = nd_model_ready(core, std::strcmp(value, "true") == 0);
     else if (command == "begin") {
         uint64_t count = 0;
-        if (!number(value, count) || count > 55 * 16000) return nullptr;
+        if (!number(value, count) || count > ND_DICTATION_SECONDS * 16000) return nullptr;
         const auto session = nd_begin(core, static_cast<size_t>(count), 16000);
         if (!session) return nullptr;
         // Decimal strings preserve all 64 bits across JavaScript/native bridges.

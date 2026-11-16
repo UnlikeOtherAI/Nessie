@@ -13,9 +13,6 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { EmptyState } from '../../shared/EmptyState'
 
-/** Which of the three Secrets pages this table is rendering. */
-export type SecretPageScope = 'personal' | 'team' | 'organization'
-
 export type SecretsTab = 'active' | 'revoked'
 
 export type SecretRow = SecretWithPrecedence<SecretRecord>
@@ -23,8 +20,6 @@ export type SecretRow = SecretWithPrecedence<SecretRecord>
 type SecretMetadataTableProps = {
   isLoading: boolean
   onRevoke: (reference: string) => void
-  /** The page's own level, which decides whether a Scope column earns its place. */
-  pageScope: SecretPageScope
   revokingReference: string | null
   /** One page of rows, already resolved and paged by `SecretsPanel`. */
   rows: SecretRow[]
@@ -42,21 +37,17 @@ const statusTone: Record<SecretRecord['status'], PillTone> = {
 }
 
 /**
- * The rows one page shows. Each level sees itself and everything above it,
- * because that is the whole point of the cascade: the organisation page is the
- * base and shows only its own, a team also carries what the organisation set,
- * and a person carries all three. A team a viewer does not belong to never
- * appears — `computeSecretPrecedence` would not resolve it either.
+ * The rows the page shows: every level that reaches the person through the
+ * team they are working in — the organisation's, that team's, their session's
+ * project's and their own. Another team's never appears —
+ * `computeSecretPrecedence` would not resolve it either.
  */
-export const belongsToSecretsPage = (
+export const reachesViewer = (
   secret: Pick<SecretRecord, 'scopeId' | 'scopeType'>,
-  pageScope: SecretPageScope,
   context: SecretPrecedenceContext,
 ): boolean => {
   if (secret.scopeType === 'organization') return true
-  if (pageScope === 'organization') return false
   if (secret.scopeType === 'team') return secret.scopeId === context.teamId
-  if (pageScope === 'team') return false
   if (secret.scopeType === 'project') return secret.scopeId === context.projectId
   return secret.scopeId === context.userId
 }
@@ -72,10 +63,9 @@ export const belongsToSecretsPage = (
  */
 export const resolveSecretRows = (
   secrets: SecretRecord[],
-  pageScope: SecretPageScope,
   context: SecretPrecedenceContext,
 ): SecretRow[] => computeSecretPrecedence(secrets, context)
-  .filter((secret) => belongsToSecretsPage(secret, pageScope, context))
+  .filter((secret) => reachesViewer(secret, context))
 
 /** The tab a row belongs under: Active holds live secrets, Revoked the rest. */
 export const secretMatchesTab = (secret: SecretRow, tab: SecretsTab): boolean =>
@@ -192,7 +182,6 @@ const PrecedenceCell = ({ secret }: { secret: SecretRow }) => {
 export const SecretMetadataTable = ({
   isLoading,
   onRevoke,
-  pageScope,
   revokingReference,
   rows,
   tab,
@@ -212,9 +201,7 @@ export const SecretMetadataTable = ({
       key: 'reference',
       render: (secret) => <MetadataCell label={t('secrets.reference')} value={secret.reference} />,
     },
-    // The organisation page is a single level, so every row would read
-    // "Organisation" — the page title already says it.
-    pageScope === 'organization' ? null : {
+    {
       header: t('secrets.scope'),
       key: 'scope',
       render: (secret) => secretScopeLabel(secret.scopeType, t),
@@ -258,7 +245,7 @@ export const SecretMetadataTable = ({
     <>
       <DataTable
         columns={columns.filter((column): column is DataTableColumn<SecretRow> => column !== null)}
-        empty={<EmptyState>{t(`secrets.empty.${pageScope}.${tab}`)}</EmptyState>}
+        empty={<EmptyState>{t(`secrets.empty.${tab}`)}</EmptyState>}
         expandable={false}
         label={t('secrets.table')}
         loading={isLoading}

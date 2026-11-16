@@ -655,12 +655,14 @@
     "companyAccounts": "Company accounts",
     "accountsLoadError": "Could not load these accounts.",
     "accountsLoading": "Loading accounts…",
-    "teamEmpty": "Nothing is connected for this team yet.",
     "companyEmpty": "No company account is connected yet.",
-    "sharedMailboxes": "Shared mailboxes",
     "sharedMailboxDescription": "Connect a shared mailbox — support@, hello@, an alias a team already uses — and choose which agents may work in it. They read and reply live; nothing is copied into Nessie.",
     "mailboxConnectedNotice": "Connected. Choose which shared agent may use this mailbox: open it above.",
-    "companyConnectionsOnlyAdmins": "Only organization owners and admins manage company connections."
+    "companyConnectionsOnlyAdmins": "Only organization owners and admins manage company connections.",
+    "companySubtitle": "What the company has connected for its agents, for {{team}} and for the whole organization.",
+    "sharedMailboxesFor": "Shared mailboxes for {{team}}",
+    "homepageOrganisation": "Home page for the whole organization",
+    "homepageTeam": "Home page for {{team}}"
   },
   "mailboxAccountControls": {
     "live": "{{address}} · read live and never copied into Nessie",

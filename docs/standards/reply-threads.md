@@ -39,6 +39,17 @@ every acknowledgement. If that newest page is entirely withheld by
 disclosure, the cursor stays at the root — under-marking rather than
 over-marking, the safe direction for a read receipt.
 
+**What a reader is shown, the acknowledgement accepts.** `markThreadRead`
+decides whether the caller may read the root and the reply with the request's
+own admitted authority (`sourceActor`), for the viewer and for grants alike —
+the authority `listThreadMessages` and the Threads inbox use. Where sign-in is
+UOA's, a viewer rebuilt from the session's identity fields reads as an outage,
+so every reply with a disclosure basis was listed as unread and then refused by
+`POST /api/threads/:threadId/read` with `404 REPLY_ROOT_NOT_FOUND`; its badge
+could never clear. The unread direct-message previews and the inbox's grant
+lookups take the same authority. Coverage:
+`api/test/mark-read-authority-postgres.test.ts` (in `test:boot-queries`).
+
 Read badges count live, non-self messages that the chat renders; hidden
 system kickoffs and deleted rows contribute nothing. Visible ticket-work event
 rows remain eligible. The channel, conversation, native push badge and direct-message inbox use

@@ -269,10 +269,11 @@ export const CompanyConnectionsPage = lazy(() =>
 export const KeysPage = lazy(() =>
   import('./pages/admin/KeysPage').then((m) => ({ default: m.KeysPage })),
 )
-export const OrganizationSecurityPage = lazy(() =>
-  import('./pages/admin/OrganizationSecurityPage').then((m) => ({
-    default: m.OrganizationSecurityPage,
-  })),
+export const AdminSecurityPage = lazy(() =>
+  import('./pages/settings/SecurityPage').then((m) => ({ default: m.AdminSecurityPage })),
+)
+export const PersonalSecurityRedirect = lazy(() =>
+  import('./pages/settings/SecurityKeysRedirect').then((m) => ({ default: m.PersonalSecurityRedirect })),
 )
 export const OrganizationPairedAgentDetailPage = lazy(() =>
   import('./pages/settings/PairedAgentDetailPage').then(

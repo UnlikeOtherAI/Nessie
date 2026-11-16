@@ -49,12 +49,12 @@
       "Seda teeb organisatsiooni omanik või administraator üks kord. See lubab seadistuse ja mitte midagi enamat: kellegi arvutit või mudelit see ei vali."
     ],
     "steps": [
-      "Ava <strong>Admin</strong> › <strong>Tehisintellekti mudelid</strong>, kusjuures sinu organisatsioon on valitud jaotises <strong>Kelle tehisintellekti mudelid</strong>.",
+      "Ava <strong>Admin</strong> › <strong>Tehisintellekti mudelid</strong>.",
       "Jaotises <strong>Tehisintellekt inimeste enda arvutites</strong> lülita sisse <strong>Luba inimestel kasutada tehisintellekti oma arvutites</strong>. Nüüd on märgitud <strong>Kõigile sisse</strong>.",
       "Et ükski meeskond ei muudaks seda enda jaoks, lülita sisse ka <strong>Lukusta tehisintellekt inimeste enda arvutites kõigi meeskondade jaoks</strong>."
     ],
     "after": [
-      "Vali jaotises <strong>Kelle tehisintellekti mudelid</strong> meeskond, et seada see ainult sellele meeskonnale. Meeskond ei saa sisse lülitada seda, mida organisatsioon välja lülitas, ja meeskond, mille on seadnud lukustatud organisatsioon, näitab <strong>Lukustatud organisatsiooni poolt</strong>."
+      "Selle all olev rida, mis on nimetatud meeskonna järgi, kus sa töötad, seab selle ainult sellele meeskonnale. Teise meeskonna jaoks seadmiseks vaheta esmalt sellele meeskonnale. Meeskond ei saa sisse lülitada seda, mida organisatsioon välja lülitas, ja kui organisatsioon seade lukustab, meeskonna rida ei kuvata."
     ]
   },
   "plan": {
@@ -220,7 +220,7 @@
   },
   "article": {
     "caption": "Ingliskeelsest salvestisest saab muudetav mustand. See on ainult illustratsioon; leht ei kasuta sinu mikrofoni.",
-    "limits": "Dikteeri inglise keeles kuni 55 sekundit korraga. Vaja on 64-bitist seadet vähemalt 8 GB mälu ja 2 GB vaba salvestusruumiga. Salvestis jääb sinu seadmesse. Teksti saatmisel kehtivad vestluse tavapärased reeglid.",
+    "limits": "Dikteeri inglise keeles nii kaua, kui vaja, kuni tund korraga. Vaja on 64-bitist seadet vähemalt 8 GB mälu ja 2 GB vaba salvestusruumiga. Salvestis jääb sinu seadmesse. Teksti saatmisel kehtivad vestluse tavapärased reeglid.",
     "guide": "Seadista kohalik dikteerimine",
     "cta": "Laadi Nessie alla"
   },

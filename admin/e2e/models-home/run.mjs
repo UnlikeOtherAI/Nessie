@@ -9,27 +9,31 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 /**
  * Pictures of Admin › AI models, Super users › Models and levels and Model
  * profiles over mock data, in every state a person can be in, at 1280 and
- * 390 px. A design-approval suite: it asserts only that each screen rendered
- * without a page error and that its headline is on screen, plus the one thing
- * a picture cannot show — the help rail's button appears exactly when the
- * rail is closed, and the rail comes back from it.
+ * 390 px. A design-approval suite: it asserts that each screen rendered
+ * without a page error and that its headline is on screen, plus what a
+ * picture cannot show — the help rail's button appears exactly when the
+ * rail is closed, and the rail comes back from it; and AI models is one page
+ * with no choice of whose models to show, which an owner or admin changes in
+ * place and anybody else only reads.
  */
 const output = resolve(REPO_ROOT, 'e2e/screenshots/models-home')
 const SCREENS = [
-  // Admin › AI models: where the organisation's models run.
-  { headline: 'Where models run', name: 'home-org-first', query: '' },
-  { headline: 'Runs on Ministral 3 8B', name: 'home-org-eu', query: 'org=eu' },
-  { headline: 'Where models run', name: 'home-org-eu-us-locked', query: 'org=eu_us&orglock=1' },
-  { headline: 'Where models run', name: 'home-org-help-closed', query: 'org=eu_us&help=0' },
+  // Admin › AI models: the organisation's choice and the working team's, on one page.
+  { headline: 'Where models run', name: 'home-first', query: '' },
+  { headline: 'Runs on Ministral 3 8B', name: 'home-eu', query: 'org=eu' },
+  { headline: 'Where models run for Product', name: 'home-eu-us', query: 'org=eu_us' },
+  { headline: 'Where models run', name: 'home-eu-us-locked', query: 'org=eu_us&orglock=1' },
+  { headline: 'Where models run for Product', name: 'home-team-own', query: 'org=eu_us&own=eu' },
+  { headline: 'Where models run', name: 'home-help-closed', query: 'org=eu_us&help=0' },
   // The drawer is fixed to the viewport, so a full-page capture would tear it; this one is the viewport alone.
-  { headline: 'Where models run', name: 'home-org-help-open', query: 'org=eu_us&help=1', viewport: true },
-  { headline: 'No model is set up for this on this Nessie', name: 'home-org-unavailable', query: 'without=eu' },
-  { headline: 'Only an organisation administrator', name: 'home-org-policy-forbidden', query: 'standing=forbidden' },
-  { headline: 'could not be loaded', name: 'home-org-failed', query: 'residency=failed' },
-  { headline: 'Same as the organisation', name: 'home-team-first', query: 'scope=team' },
-  { headline: 'Same as the organisation', name: 'home-team-own', query: 'scope=team&org=eu_us&own=eu' },
-  { headline: 'for every team', name: 'home-team-locked', query: 'scope=team&org=eu_us&orglock=1' },
-  { headline: 'already the narrowest choice', name: 'home-team-narrowest', query: 'scope=team&org=eu' },
+  { headline: 'Where models run', name: 'home-help-open', query: 'org=eu_us&help=1', viewport: true },
+  { headline: 'No model is set up for this on this Nessie', name: 'home-unavailable', query: 'without=eu' },
+  { headline: 'Only an organisation administrator', name: 'home-policy-forbidden', query: 'standing=forbidden' },
+  { headline: 'could not be loaded', name: 'home-failed', query: 'residency=failed' },
+  { headline: 'Where models run', name: 'home-no-team', query: 'org=eu_us&noteam=1' },
+  // Anybody else reads what applies to their team, and whom to ask.
+  { headline: 'Ask Olivia Owner or Adam Admin.', name: 'home-reader', query: 'viewer=reader&org=eu_us' },
+  { headline: 'Ask an owner or admin of your organisation.', name: 'home-reader-no-contact', query: 'viewer=reader&org=eu&contacts=0' },
   // Super users › Models and levels: the installation's plan.
   { headline: 'Models hosted in the European Union.', name: 'plan-eu', query: 'page=plan&tab=eu' },
   { headline: 'or the United States', name: 'plan-eu-us', query: 'page=plan&tab=eu_us' },
@@ -92,6 +96,31 @@ try {
     await page.waitForTimeout(400)
     assert.equal(await railsShown(), 0, 'Hide help closes the rail')
     assert.equal(await showHelp.count(), 1, 'closing the rail brings the button back')
+
+    // One page, no switch: the organisation's choice and the team's sit together, and a lock removes the team's.
+    await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?org=eu_us&help=0`, { timeout: 120_000 })
+    const organisation = page.getByTestId('models-residency')
+    const team = page.getByTestId('models-team-residency')
+    await team.waitFor({ timeout: 60_000 })
+    assert.equal(await page.getByRole('combobox').count(), 0, 'nothing on the page chooses whose models to show')
+    assert.deepEqual(await organisation.getByRole('radio').evaluateAll((radios) => radios.map((radio) => radio.value)),
+      ['eu', 'eu_us', 'global'])
+    assert.deepEqual(await team.getByRole('radio').evaluateAll((radios) => radios.map((radio) => radio.value)),
+      ['inherit', 'eu'], 'the team is offered its organisation\'s place and the narrower ones')
+    await page.getByRole('switch', { name: 'Lock where models run for every team' }).click()
+    await team.waitFor({ state: 'detached' })
+    await page.getByTestId('models-team-own-computers').waitFor()
+    await page.getByRole('switch', { name: 'Lock AI on people’s own computers for every team' }).click()
+    await page.getByTestId('models-team-own-computers').waitFor({ state: 'detached' })
+
+    // Somebody who does not choose is shown no control, only what applies and whom to ask.
+    await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?viewer=reader&org=eu_us&help=0`, { timeout: 120_000 })
+    await page.getByTestId('administrator-contact').waitFor({ timeout: 60_000 })
+    await page.getByTestId('models-residency-in-force')
+      .getByText('Product uses Europe and United States.', { exact: false }).waitFor()
+    assert.equal(await page.getByRole('radio').count(), 0, 'a reader chooses nothing')
+    assert.equal(await page.getByRole('switch').count(), 0, 'a reader switches nothing')
+    await page.getByTestId('models-level-low').waitFor()
 
     assert.deepEqual(errors, [])
     await context.close()

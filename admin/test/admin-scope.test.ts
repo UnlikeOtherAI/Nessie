@@ -9,16 +9,13 @@ import {
   teamScopeValue,
   type AdminScopeOption,
 } from '../src/lib/admin-scope.js'
+import { peopleScopeOptions } from '../src/facades/admin-scope/entitlements.js'
 import {
-  connectionScopeOptions,
-  keyScopeOptions,
-  modelScopeOptions,
+  connectionsDoorway,
+  keysDoorway,
+  modelsDoorway,
   ownComputersDoorway,
-  peopleScopeOptions,
-  teamDoorway,
-  teamScopeOption,
-  type ScopeViewer,
-} from '../src/facades/admin-scope/entitlements.js'
+} from '../src/pages/settings/team/team-setting-doorways.js'
 import { teamInheritanceChips } from '../src/components/features/settings/setting-inheritance.js'
 import { scopedSettingLockReason } from '../src/components/features/settings/ScopedSettingGate.js'
 import { connectedMailSettingsPath } from '../src/facades/mail/settings-path.js'
@@ -28,55 +25,25 @@ import type { ResolvedSetting } from '../src/facades/settings/hooks.js'
 await initializeLocalization()
 await i18n.changeLanguage('en-GB')
 
-// The Organisation pages' scope switch (docs/plans/2026-09-26-admin-ux-overhaul.md
-// §6.8): the scopes a page offers are decided by the API gate each one
-// carries, never by the team the session is in; the address always names the
-// target of a write; and a team the address names but the page does not offer
-// is an error rather than a quiet fall-back.
+// People's scope switch: the scopes it offers are decided by the API gate each
+// one carries, never by the team the session is in; the address always names
+// the target of a write; and a team the address names but the page does not
+// offer is an error rather than a quiet fall-back. AI models, Keys and Company
+// connections have no switch — each is one page for the organisation and the
+// working team together — so a team page's rows into them carry no team.
 
 const DESIGN = { id: '11111111-1111-4111-8111-111111111111', name: 'Design', viewerIsMember: true }
 const SALES = { id: '22222222-2222-4222-8222-222222222222', name: 'Sales', viewerIsMember: false }
 const TEAMS = [DESIGN, SALES]
 
-const OWNER: ScopeViewer = { isOrganizationAdmin: true, }
-const ADMIN: ScopeViewer = { isOrganizationAdmin: true, }
-const MEMBER: ScopeViewer = { isOrganizationAdmin: false, }
+/** An install's owner or admin: the organisation and every team are theirs. */
+const MANAGER_OPTIONS = peopleScopeOptions({ administration: 'allowed', bound: false, isOrganizationAdmin: true }, TEAMS)
 
 const usable = (options: readonly AdminScopeOption[]) =>
   options.filter((option) => !option.unavailableReason).map((option) => option.value)
 
 const disabled = (options: readonly AdminScopeOption[]) =>
   options.filter((option) => option.unavailableReason).map((option) => option.value)
-
-test('AI models: owners and admins manage the organisation and every team equally', () => {
-  assert.deepEqual(usable(modelScopeOptions(OWNER, TEAMS)), [
-    ORGANISATION_SCOPE,
-    teamScopeValue(DESIGN.id),
-    teamScopeValue(SALES.id),
-  ])
-
-  assert.deepEqual(modelScopeOptions(ADMIN, TEAMS), modelScopeOptions(OWNER, TEAMS))
-
-  // A member may use none of it, so the page refuses rather than listing.
-  assert.deepEqual(usable(modelScopeOptions(MEMBER, TEAMS)), [])
-})
-
-test('Keys: owners and admins manage every shared scope equally', () => {
-  assert.equal(usable(keyScopeOptions(OWNER, TEAMS)).length, 3)
-  assert.deepEqual(keyScopeOptions(ADMIN, TEAMS), keyScopeOptions(OWNER, TEAMS))
-  for (const viewer of [MEMBER]) {
-    const options = keyScopeOptions(viewer, TEAMS)
-    assert.deepEqual(usable(options), [])
-    // Listed disabled, so a team page's Keys doorway can say who holds it.
-    assert.match(teamScopeOption(options, DESIGN.id)?.unavailableReason ?? '', /organisation owner/)
-  }
-})
-
-test('Company connections: the organisation and every team are any owner’s or admin’s', () => {
-  assert.equal(usable(connectionScopeOptions(OWNER, TEAMS)).length, 3)
-  assert.equal(usable(connectionScopeOptions(ADMIN, TEAMS)).length, 3)
-  assert.deepEqual(usable(connectionScopeOptions(MEMBER, TEAMS)), [])
-})
 
 test('People: the organisation and every team for its administrators, a member’s own teams for them', () => {
   // `GET /api/people?team=` answers any team for the organisation's
@@ -133,19 +100,18 @@ test('People on a local install: owners and admins manage the same scopes', () =
   assert.deepEqual(usable(localMember), [teamScopeValue(DESIGN.id)])
 })
 
-test('a team page’s doorway opens the owning page at the team, or says who holds it', () => {
-  assert.deepEqual(
-    teamDoorway(modelScopeOptions(ADMIN, TEAMS), '/admin/models', DESIGN.id),
-    { href: `/admin/models?scope=team:${DESIGN.id}` },
-  )
-  assert.deepEqual(
-    teamDoorway(keyScopeOptions(ADMIN, TEAMS), '/admin/keys', DESIGN.id),
-    { href: `/admin/keys?scope=team:${DESIGN.id}` },
-  )
+test('a team page’s row opens the page that owns the setting, or says who holds it', () => {
+  // No team in the address: each page shows the organisation's and the working team's together.
+  assert.deepEqual(modelsDoorway(true), { href: '/admin/models' })
+  assert.deepEqual(connectionsDoorway(true), { href: '/admin/connections' })
+  assert.deepEqual(keysDoorway(true), { href: '/admin/keys' })
+  assert.match('reason' in modelsDoorway(false) ? modelsDoorway(false).reason : '', /organisation owner or admin/)
+  assert.match('reason' in connectionsDoorway(false) ? connectionsDoorway(false).reason : '', /owners and admins/)
+  assert.match('reason' in keysDoorway(false) ? keysDoorway(false).reason : '', /organisation owner/)
 })
 
 test('the own-computers row opens AI models only with the administration standing', () => {
-  const models = teamDoorway(modelScopeOptions(ADMIN, TEAMS), '/admin/models', DESIGN.id)
+  const models = modelsDoorway(true)
 
   // With the standing — which on an unbound local install the server already
   // grants a local owner or admin — the row is the AI models doorway.
@@ -153,7 +119,7 @@ test('the own-computers row opens AI models only with the administration standin
 
   // An owner or admin without it (a bound organisation whose sign-in provider
   // denies the capability) gets a greyed row that says who holds the policy,
-  // never a live row into the page's refusal.
+  // never a live row into a control they are not shown.
   assert.deepEqual(ownComputersDoorway(models, 'forbidden'), {
     reason: 'Only an organisation administrator sees or sets this policy.',
   })
@@ -165,13 +131,13 @@ test('the own-computers row opens AI models only with the administration standin
   )
   assert.equal('reason' in ownComputersDoorway(models, undefined), true)
 
-  // A viewer the AI models page refuses outright hears that page's reason.
-  const refused = teamDoorway(modelScopeOptions(MEMBER, TEAMS), '/admin/models', DESIGN.id)
+  // A viewer who does not choose AI models hears that page's reason.
+  const refused = modelsDoorway(false)
   assert.deepEqual(ownComputersDoorway(refused, 'allowed'), refused)
 })
 
 test('an address that names no scope opens the organisation, when it is the viewer’s', () => {
-  const resolution = resolveAdminScope({ options: modelScopeOptions(OWNER, TEAMS), requested: null })
+  const resolution = resolveAdminScope({ options: MANAGER_OPTIONS, requested: null })
   assert.equal(resolution.status, 'ready')
   assert.deepEqual(resolution.status === 'ready' ? resolution.scope : null, { kind: 'organisation' })
 })
@@ -193,7 +159,7 @@ test('when the organisation is not the viewer’s, they land on a team the addre
 })
 
 test('a team the address names is shown — and one it cannot be is an error, never a fall-back', () => {
-  const options = modelScopeOptions(ADMIN, TEAMS)
+  const options = MANAGER_OPTIONS
 
   const named = resolveAdminScope({ options, requested: teamScopeValue(SALES.id) })
   assert.equal(named.status, 'ready')
@@ -213,9 +179,10 @@ test('a team the address names is shown — and one it cannot be is an error, ne
 test('nothing is resolved before the teams are known, and nothing usable is a refusal', () => {
   assert.equal(resolveAdminScope({ options: null, requested: null }).status, 'loading')
   assert.equal(resolveAdminScope({ failed: true, options: null, requested: null }).status, 'failed')
+  // Somebody who neither manages the install nor is in any of its teams.
   const refused = resolveAdminScope({
-    options: keyScopeOptions(MEMBER, TEAMS),
-    requested: teamScopeValue(DESIGN.id),
+    options: peopleScopeOptions({ administration: 'forbidden', bound: false, isOrganizationAdmin: false }, [SALES]),
+    requested: teamScopeValue(SALES.id),
   })
   assert.equal(refused.status, 'refused')
 })
@@ -243,13 +210,13 @@ test('the organisation opens before the teams arrive; a team or a landing waits 
   assert.equal(resolveAdminScope({ complete: false, options: member, requested: null }).status, 'loading')
 })
 
-test('a team’s doorway into a scoped page names the team in the address', () => {
+test('a team’s doorway into People names the team in the address', () => {
   assert.equal(
-    teamScopedPath('/admin/models', DESIGN.id),
-    `/admin/models?scope=team:${DESIGN.id}`,
+    teamScopedPath('/admin/people', DESIGN.id),
+    `/admin/people?scope=team:${DESIGN.id}`,
   )
   assert.equal(
-    new URLSearchParams(teamScopedPath('/admin/keys', 'a b').split('?')[1]).get('scope'),
+    new URLSearchParams(teamScopedPath('/admin/people', 'a b').split('?')[1]).get('scope'),
     'team:a b',
   )
 })

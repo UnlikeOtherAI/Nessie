@@ -1,5 +1,5 @@
 import { loadSiteAgentHost, publishSiteAgentHost } from '@nessie/site-agent-browser'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useApiClient } from './ApiClientProvider'
 import { useAuthSession } from './AuthSessionProvider'
@@ -9,7 +9,7 @@ import { getBaseUrl } from '../lib/api-client'
 import { isCurrentTeamContent } from '../lib/team-content-context'
 import { siteAgentPageRoots } from '../lib/site-agent-page'
 import { useViewport } from '../hooks/useViewport'
-import { useHelpRailPreference } from '../hooks/useHelpRailPreference'
+import { useHelpRailMode, useHelpRailPreference } from '../hooks/useHelpRailPreference'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { siteAgentPageAddress, siteAgentRouteTemplate } from '../navigation/site-agent-route'
 import { useTabParam } from '../navigation/useTabParam'
@@ -34,12 +34,9 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const location = useLocation()
   const navigation = usePhoneNavigation()
   const wide = useViewport().atLeast.lg
-  const [rememberedMode, rememberMode] = useState<SiteAgentMode>('page')
-  const [routeMode, selectMode, namedMode] = useTabParam('assistant', MODES, 'page')
-  const mode = namedMode === null ? rememberedMode : routeMode
-  useEffect(() => {
-    if (namedMode === null && rememberedMode === 'chat') selectMode('chat')
-  }, [namedMode, rememberedMode, selectMode])
+  const [routeMode, selectMode] = useTabParam('assistant', MODES, 'page')
+  const [initialMode] = useState(routeMode)
+  const { mode, setMode: rememberMode } = useHelpRailMode(initialMode, location.pathname)
   const [chatOpen, setChatOpen] = useState(false)
   const [actionHidden, setActionHidden] = useState(false)
   const setMode = (next: SiteAgentMode) => {
@@ -48,9 +45,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     setActionHidden(false)
     if (next === 'chat') setChatOpen(true)
   }
-  const template = siteAgentRouteTemplate(location.pathname)
   const pageAddress = siteAgentPageAddress({ ...location, origin: window.location.origin })
-  const { open: fallbackOpen, setOpen: setFallbackOpen } = useHelpRailPreference(`site-agent:${template ?? 'unavailable'}`)
+  const { open: fallbackOpen, setOpen: setFallbackOpen } = useHelpRailPreference()
   const [mount] = useState(() => {
     const element = document.createElement('div')
     element.className = 'flex min-h-0 flex-1 flex-col'

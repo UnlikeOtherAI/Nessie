@@ -34,7 +34,7 @@
       "Paina <strong>Lähetä…</strong>. Nessie lukee listan ja kertoo, ketkä jäävät pois ja miksi. Paina <strong>Lähetä … ihmiselle</strong> tai valitse <strong>Ajasta…</strong> ja valitse aika."
     ],
     "after": [
-      "Editorissa avaa <strong>Avustaja</strong> otsikkopalkista tai kohdasta <strong>Lisätoiminnot</strong>. Korostettu <strong>Uutiskirjesuunnittelija</strong> avautuu ensin: pyydä sitä kirjoittamaan, järjestämään uudelleen tai tyylittelemään sähköposti. <strong>Ohje</strong> antaa kirjallista opastusta ja <strong>Avustaja</strong> yleistä apua sivulle. Sulkeminen ja uudelleen avaaminen palaa Uutiskirjesuunnittelijaan keskustelusi säilyessä.",
+      "Editorissa avaa <strong>Avustaja</strong> otsikkopalkista tai kohdasta <strong>Lisätoiminnot</strong>. Valitse <strong>Uutiskirjesuunnittelija</strong>: pyydä sitä kirjoittamaan, järjestämään uudelleen tai tyylittelemään sähköposti. <strong>Ohje</strong> antaa kirjallista opastusta ja <strong>Avustaja</strong> yleistä apua sivulle. Tällä laitteella paneeli muistaa kaikilla sivuilla, onko se auki vai kiinni ja valitsitko Ohjeen vai Avustajan. Kun poistut suunnittelijasta, näkyviin tulee yleinen Avustaja. Keskustelu ja keskeneräinen viesti säilyvät.",
       "Sähköpostit lähtevät noin kaksikymmentä minuutissa. Lähetettyä sähköpostia ei voi perua, eikä lähetettyä kampanjaa voi muokata; käytä <strong>Monista</strong> aloittaaksesi siitä uuden."
     ],
     "figure": {

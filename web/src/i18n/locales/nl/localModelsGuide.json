@@ -49,12 +49,12 @@
       "Een eigenaar of beheerder van de organisatie doet dit één keer. Het staat de instelling toe en niets meer: niemands computer of model wordt erdoor gekozen."
     ],
     "steps": [
-      "Open <strong>Admin</strong> › <strong>AI-modellen</strong>, met je organisatie gekozen onder <strong>Welke AI-modellen</strong>.",
+      "Open <strong>Admin</strong> › <strong>AI-modellen</strong>.",
       "Zet onder <strong>AI op de eigen computers van mensen</strong> de optie <strong>Mensen AI op hun eigen computers laten gebruiken</strong> aan. Er staat nu <strong>Aan voor iedereen</strong>.",
       "Om te voorkomen dat elk team het voor zichzelf wijzigt, zet je ook <strong>Vergrendelen AI op de eigen computers van mensen voor elk team</strong> aan."
     ],
     "after": [
-      "Kies een team onder <strong>Welke AI-modellen</strong> om het alleen voor dat team in te stellen. Een team kan niet aanzetten wat de organisatie heeft uitgezet, en een team dat door een vergrendelde organisatie is ingesteld, toont <strong>Vergrendeld door de organisatie</strong>."
+      "De rij eronder, genoemd naar het team waarin je werkt, stelt het alleen voor dat team in. Om het voor een ander team in te stellen, schakel je eerst over naar dat team. Een team kan niet aanzetten wat de organisatie heeft uitgezet, en wanneer de organisatie de instelling vergrendelt, wordt de rij van het team niet getoond."
     ]
   },
   "plan": {
@@ -220,7 +220,7 @@
   },
   "article": {
     "caption": "Een Engelse opname wordt een bewerkbaar concept. Dit is een illustratie; deze pagina gebruikt je microfoon niet.",
-    "limits": "Dicteer maximaal 55 seconden per keer in het Engels. Je hebt een 64-bits apparaat nodig met minstens 8 GB geheugen en 2 GB vrije opslagruimte. De opname blijft op je apparaat. Zodra je de tekst verstuurt, gelden de normale regels van het gesprek.",
+    "limits": "Dicteer in het Engels zo lang als je nodig hebt, tot een uur per keer. Je hebt een 64-bits apparaat nodig met minstens 8 GB geheugen en 2 GB vrije opslagruimte. De opname blijft op je apparaat. Zodra je de tekst verstuurt, gelden de normale regels van het gesprek.",
     "guide": "Lokaal dicteren instellen",
     "cta": "Nessie downloaden"
   },

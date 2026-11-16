@@ -48,18 +48,18 @@ test('held work opens its trigger’s machine access', () => {
   assert.equal(waiting.href, '/admin/automations/triggers/t%201#machine-access')
 })
 
-test('accounts needing attention open Company connections at the scope that holds them', () => {
+test('accounts needing attention open Company connections, which lists the team’s and the organisation’s', () => {
   const team = row({ count: 2, kind: 'accounts_need_attention', teamId: DESIGN })
   assert.deepEqual(team.title, {
     key: 'overview.accounts.teamTitle', values: { count: 2, teamName: 'Design' },
   })
   assert.deepEqual(team.detail, { key: 'overview.accounts.detail', values: { count: 2 } })
-  assert.equal(team.href, `/admin/connections?scope=team:${DESIGN}`)
+  assert.equal(team.href, '/admin/connections')
   const company = row({ count: 1, kind: 'accounts_need_attention' })
   assert.deepEqual(company.title, { key: 'overview.accounts.companyTitle', values: { count: 1 } })
   assert.deepEqual(company.detail, { key: 'overview.accounts.detail', values: { count: 1 } })
   assert.equal(company.href, '/admin/connections')
-  // One row per scope, so a team's and the organisation's never share a key.
+  // One row per owner, so a team's and the organisation's never share a key.
   assert.notEqual(team.id, company.id)
 })
 
@@ -85,7 +85,7 @@ test('a DeepCRM sync to repair opens the DeepCRM app page, naming the one team',
   )
 })
 
-test('models still in use open AI models at the scope that turned them off', () => {
+test('models still in use open AI models, whichever level turned them off', () => {
   const organisation = row({ agents: 5, kind: 'models_disabled_in_use', models: 2 })
   assert.deepEqual(organisation.title, {
     key: 'overview.models.title', values: { agentCount: 5, count: 5, modelCount: 2 },
@@ -95,7 +95,7 @@ test('models still in use open AI models at the scope that turned them off', () 
   assert.deepEqual(team.title, {
     key: 'overview.models.teamTitle', values: { agentCount: 1, count: 1, modelCount: 1, teamName: 'Design' },
   })
-  assert.equal(team.href, `/admin/models?scope=team:${DESIGN}`)
+  assert.equal(team.href, '/admin/models')
 })
 
 test('what could not be checked is said, never read as nothing', () => {
