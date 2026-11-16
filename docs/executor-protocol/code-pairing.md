@@ -82,6 +82,12 @@ The original accepted `executorId`, `confirmedAt` and `claimDigest` remain intac
 the retained computer's keys, grants and owner evidence do not change. Explicit
 cancellation cannot be changed into reuse.
 
+An attempt that ends before any daemon was heard from (`lastSeenAt` is null)
+leaves no computer behind: reuse, cancellation and code expiry set `removedAt`
+as well as revoking the row, so the Computers list never shows a disconnected
+twin beside the real computer. The row itself stays for its receipt and audit
+trail. A computer that connected even once stays listed as disconnected.
+
 The machine's next signed poll recovers `reused` with a separate
 `reusedConnection` display reference after a lost response. It checks its local
 retained connection again before clearing the pending key. This is not a claim
@@ -89,7 +95,9 @@ that lets the new key authenticate as the retained computer.
 
 The browser reads its attempt at `GET /api/executor-pairing/:pairingId/outcome`.
 That read requires the original claimant's current access in the selected team
-and separately checks access to the retained computer. The existing Add a
+and separately checks access to the retained computer. It is the one human read
+that looks past the attempt's removal, so the dialog still learns how its own
+attempt ended. The existing Add a
 computer dialog follows that computer automatically. Reuse adds no human
 authentication, permission or confirmation step. Explicit cancellation still
 shows the existing cancelled state.

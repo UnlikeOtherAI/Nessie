@@ -23,7 +23,7 @@ export const cancelUnrecordedPairing = async (
   let ended: ExecutorLeaseRef[] = []
   let changedExecutorId: string | null = null
   if (executor && executor.status !== 'revoked') {
-    ended = await revokePairingExecutor(tx, executor.id)
+    ended = await revokePairingExecutor(tx, executor.id, undefined, { discardUnseen: true })
     changedExecutorId = executor.id
     await audit(tx, { action: 'executor.pairing.rejected', executorId: executor.id,
       organizationId: executor.organizationId, userId: executor.pairingOwnerUserId })

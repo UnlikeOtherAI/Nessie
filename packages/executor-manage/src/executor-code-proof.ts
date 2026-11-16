@@ -66,14 +66,25 @@ export const lockPairing = async (tx: Prisma.TransactionClient, id: string): Pro
  * management revoke, and so are its conversation leases and the coding
  * sessions on the machine. Returns the leases it
  * ended, for their holders' change notices once the caller has committed.
+ *
+ * `discardUnseen` is for an attempt that ended before it became a computer:
+ * cancelled, expired, or folded into the connection the machine already had.
+ * A row no daemon ever claimed is removed as well as revoked, so the Computers
+ * list never shows it as a disconnected twin of the real one. A computer that
+ * was heard from even once stays listed as disconnected.
  */
 export const revokePairingExecutor = async (
   tx: Prisma.TransactionClient, executorId: string, statusDetail = 'Pairing was closed on this machine.',
+  options: { discardUnseen?: boolean } = {},
 ): Promise<ExecutorLeaseRef[]> => {
   await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`executor:${executorId}`}, 0))`)
+  const seen = options.discardUnseen
+    ? await tx.executor.findUnique({ where: { id: executorId }, select: { lastSeenAt: true, removedAt: true } })
+    : null
   await tx.executor.update({ where: { id: executorId }, data: {
     status: 'revoked', statusDetail,
     authorizationRevision: { increment: 1 }, activeConnectionEpoch: { increment: 1 },
+    ...(seen && !seen.lastSeenAt && !seen.removedAt ? { removedAt: new Date() } : {}),
   } })
   await tx.executorSession.updateMany({
     where: { executorId, status: { in: ['pending', 'active'] } }, data: { status: 'stopped' },

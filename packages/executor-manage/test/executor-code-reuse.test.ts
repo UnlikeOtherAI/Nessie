@@ -8,6 +8,7 @@ import { decideExecutorCodePairing, pollExecutorCodePairing } from '../src/execu
 import { readExecutorPairingOutcome, reuseExecutorCodePairing } from '../src/executor-code-reuse.js'
 import { executorSessionPairingSource } from '../src/executor-session-pairing-source.js'
 import { sweepExecutorPairingCodes } from '../src/executor-code-expiry.js'
+import { listVisibleExecutors } from '../src/executor-index.js'
 import { privateAssignmentFixture } from './private-assignment-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -81,6 +82,13 @@ dbTest('duplicate reuse preserves accepted authority and grants across retries a
   assert.equal(receipt.retainedExecutorId, f.executorId)
   assert.deepEqual(await f.raw.$transaction(tx => executorSessionPairingSource(tx, f.executorId)), source)
   assert.equal(await f.raw.$transaction(tx => executorSessionPairingSource(tx, f.redundant.id)), undefined)
+  // The redundant attempt never became a computer: revoked, and gone from every list.
+  const discarded = await f.raw.executor.findUniqueOrThrow({ where: { id: f.redundant.id } })
+  assert.equal(discarded.status, 'revoked')
+  assert.ok(discarded.removedAt)
+  const listed = (await listVisibleExecutors(f.prisma, f.owner)).map(executor => executor.id)
+  assert.ok(listed.includes(f.executorId))
+  assert.ok(!listed.includes(f.redundant.id))
   await sweepExecutorPairingCodes(f.prisma, f.audit)
   const recovered = await pollExecutorCodePairing(f.prisma, f.poll(), f.names)
   assert.equal(recovered.status, 'reused')
@@ -123,6 +131,21 @@ dbTest('explicit cancellation cannot become duplicate reuse', async t => {
   assert.deepEqual(await readExecutorPairingOutcome(f.prisma, f.owner, f.pairingId), { status: 'cancelled' })
   assert.equal((await pollExecutorCodePairing(f.prisma, f.poll(), f.names)).status, 'rejected')
   assert.equal((await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })).status, 'online')
+  // Cancelled before any daemon was heard from: no disconnected twin is left in the list.
+  assert.ok((await f.raw.executor.findUniqueOrThrow({ where: { id: f.redundant.id } })).removedAt)
+  assert.ok(!(await listVisibleExecutors(f.prisma, f.owner)).some(executor => executor.id === f.redundant.id))
+})
+
+dbTest('a computer that was heard from stays listed as disconnected when its pairing is cancelled', async t => {
+  const f = await fixture(); t.after(f.cleanup)
+  await f.raw.executor.update({ where: { id: f.redundant.id }, data: { lastSeenAt: new Date() } })
+  const payload = { pairingId: f.pairingId, timestamp: new Date().toISOString(), machinePublicKey: f.attempt.publicKey }
+  await decideExecutorCodePairing(f.prisma, { ...payload, signature: signed(f.attempt, 'cancel', payload) },
+    'cancel', f.names, f.audit)
+  const cancelled = await f.raw.executor.findUniqueOrThrow({ where: { id: f.redundant.id } })
+  assert.equal(cancelled.status, 'revoked')
+  assert.equal(cancelled.removedAt, null)
+  assert.ok((await listVisibleExecutors(f.prisma, f.owner)).some(executor => executor.id === f.redundant.id))
 })
 
 dbTest('a retained reference never grants a different person access or survives current revocation', async t => {
