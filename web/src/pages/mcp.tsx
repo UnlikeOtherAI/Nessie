@@ -80,6 +80,40 @@ export const McpPage = () => {
 
       <hr />
 
+      <h2 id="official-connectors">{copy.officialConnectors.heading}</h2>
+      <p><Rich text={copy.officialConnectors.intro} /></p>
+
+      <h3 id="odoo">{copy.officialConnectors.odoo.heading}</h3>
+      <p><Rich text={copy.officialConnectors.odoo.purpose} /></p>
+      <p><Rich text={copy.officialConnectors.odoo.where} /></p>
+      <p>
+        <Rich
+          tags={{
+            odooApi: (children) => <a href="https://www.odoo.com/documentation/19.0/developer/reference/external_api.html">{children}</a>,
+          }}
+          text={copy.officialConnectors.odoo.before}
+        />
+      </p>
+      <ol>
+        {copy.officialConnectors.odoo.steps.map((step) => (
+          <li key={step}><Rich text={step} /></li>
+        ))}
+      </ol>
+      <p><Rich text={copy.officialConnectors.odoo.goodToKnow} /></p>
+
+      <h3 id="google-analytics">{copy.officialConnectors.googleAnalytics.heading}</h3>
+      <p><Rich text={copy.officialConnectors.googleAnalytics.purpose} /></p>
+      <p><Rich text={copy.officialConnectors.googleAnalytics.where} /></p>
+      <p><Rich text={copy.officialConnectors.googleAnalytics.before} /></p>
+      <ol>
+        {copy.officialConnectors.googleAnalytics.steps.map((step) => (
+          <li key={step}><Rich text={step} /></li>
+        ))}
+      </ol>
+      <p><Rich text={copy.officialConnectors.googleAnalytics.goodToKnow} /></p>
+
+      <hr />
+
       <h2>{inbound.heading}</h2>
       <p>
         <Rich

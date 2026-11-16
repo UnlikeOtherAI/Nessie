@@ -133,5 +133,32 @@
         "Prekidač povezivanja je postavka na razini organizacije. Postavke na razini tima i osobne nadjačavajuće postavke trenutačno tim ili osoba ne mogu postaviti."
       ]
     }
+  },
+  "officialConnectors": {
+    "heading": "Službeni konektori",
+    "intro": "Nessie nudi službene konektore za neke usluge. Pronađite ih i upravljajte njima u <strong>Apps</strong>; ovi koraci objašnjavaju Odoo i Google Analytics.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Povežite Odoo račun kako bi agent mogao čitati zapise poput kontakata, proizvoda i prodajnih naloga. Veza je samo za čitanje, a pristup prati dozvole Odoo računa.",
+      "where": "Otvorite <strong>Apps</strong>, pronađite policu <strong>Verified by Nessie</strong> i odaberite <strong>Odoo</strong>. Pregledajte pojedinosti, odaberite tko smije koristiti vezu i potvrdite <strong>Connect Odoo</strong>.",
+      "before": "Koristite Odoo 19 ili noviji s planom Custom i pristupom vanjskom API-ju. Izradite API ključ u <strong>Preferences → Account Security → New API Key</strong>. Pogledajte <odooApi>Odoo vodič za vanjski JSON-2 API</odooApi>. Pripremite HTTPS adresu Odoo web-mjesta. Naziv baze podataka dodajte samo ako ga poslužitelj traži.",
+      "steps": [
+        "Odaberite <strong>Add a key</strong>.",
+        "Unesite HTTPS adresu Odoo web-mjesta, neobavezni naziv baze podataka i API ključ. Za povezivanje odaberite <strong>Save key</strong>.",
+        "Kada Nessie provjeri vezu, bit će spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "API ključ unesite samo u maskirano polje, nikada u razgovor. Agenti mogu čitati zapise poput kontakata, proizvoda i prodajnih naloga prema dozvolama Odoo računa, ali ne mogu mijenjati Odoo zapise. U <strong>Accounts</strong> možete ponovno povezati, osvježiti ili prekinuti vezu računa. Osobna veza dostupna je agentima u vašim izvođenjima, osim ako im je pristup odbijen. Za vezu projekta ili kanala dodijelite pristup svakom agentu u <strong>Agents with access</strong>."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Povežite Google Analytics 4 kako bi agent mogao čitati pojedinosti o svojstvima, izvješća i aktivnosti u stvarnom vremenu. Nessie traži samo pristup za čitanje.",
+      "where": "Otvorite <strong>Apps</strong>, pronađite policu <strong>Verified by Nessie</strong> i odaberite <strong>Google Analytics</strong>. Pregledajte pojedinosti, odaberite tko smije koristiti vezu i potvrdite <strong>Connect Google Analytics</strong>.",
+      "before": "Prijavite se Google računom koji može čitati potrebna GA4 svojstva. Ako prijava nije dostupna, zatražite od Nessie administratora da postavi vezu Google Analytics.",
+      "steps": [
+        "Odaberite <strong>Connect Google Analytics</strong>, prijavite se u Google i odobrite pristup Google Analyticsu samo za čitanje.",
+        "Kada Nessie provjeri vezu, bit će spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Veza ne može mijenjati postavke ni podatke Analyticsa. U <strong>Accounts</strong> možete osvježiti pristup ili prekinuti vezu. Osobna veza dostupna je agentima u vašim izvođenjima, osim ako im je pristup odbijen. Za vezu projekta ili kanala dodijelite pristup svakom agentu u <strong>Agents with access</strong>."
+    }
   }
 }

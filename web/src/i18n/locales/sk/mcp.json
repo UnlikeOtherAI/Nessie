@@ -105,8 +105,7 @@
         "documentsWrite": "Písanie a úprava týchto a žiadosť o zverejnenie jedného z nich",
         "clientsRead": "Zákaznícka schránka, kontakty, zoznamy kontaktov, newslettre a kontaktné formuláre",
         "clientsWrite": "Poznámky, preberanie, priraďovanie a uzatváranie konverzácií, zoznamy kontaktov a príprava newsletterov",
-        "clientsSend": "Čokoľvek, čo zákazník dostane: odpoveď, prvý e-mail alebo text. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne"
-        ,
+        "clientsSend": "Čokoľvek, čo zákazník dostane: odpoveď, prvý e-mail alebo text. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne",
         "websiteTools": "Nástroje stránky registrovanej webovej stránky vášho tímu, ovládané v hostovanom prehliadači, ktorý môžete riadiť. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne"
       },
       "missingScope": "Volanie bez rozsahu, ktorý potrebuje, sa vráti ako výsledok nástroja pomenúvajúci rozsah, o ktorý treba požiadať, a nie ako chyba prenosu, takže model môže nahlásiť niečo užitočné namiesto toho, aby sa opakovane pokúšal o tú istú stenu.",
@@ -133,6 +132,33 @@
         "Prepájanie a zlučovanie kontaktov, zmeny schémy CRM, importy a nastavenie kanálov zostávajú pri osobe v prehliadači.",
         "Prepínač pripájania je nastavenie na úrovni organizácie. Prepísania na úrovni tímu a osobné prepísania dnes nemôže nastaviť tím ani osoba."
       ]
+    }
+  },
+  "officialConnectors": {
+    "heading": "Oficiálne konektory",
+    "intro": "Nessie ponúka oficiálne konektory pre niektoré služby. Nájdete a spravujete ich v <strong>Apps</strong>; tieto kroky opisujú Odoo a Google Analytics.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Pripojte účet Odoo, aby agent mohol čítať záznamy, napríklad kontakty, produkty a predajné objednávky. Pripojenie je iba na čítanie a prístup sa riadi oprávneniami účtu Odoo.",
+      "where": "Otvorte <strong>Apps</strong>, nájdite poličku <strong>Verified by Nessie</strong> a vyberte <strong>Odoo</strong>. Skontrolujte podrobnosti, vyberte, kto môže pripojenie používať, a potvrďte <strong>Connect Odoo</strong>.",
+      "before": "Použite Odoo 19 alebo novšie s plánom Custom a prístupom k externému API. Vytvorte kľúč API v časti <strong>Preferences → Account Security → New API Key</strong>. Pozrite si <odooApi>príručku Odoo k externému JSON-2 API</odooApi>. Pripravte si HTTPS adresu webu Odoo. Názov databázy pridajte iba vtedy, ak ho server vyžaduje.",
+      "steps": [
+        "Vyberte <strong>Add a key</strong>.",
+        "Zadajte HTTPS adresu webu Odoo, voliteľný názov databázy a kľúč API. Na pripojenie vyberte <strong>Save key</strong>.",
+        "Po overení pripojenia Nessie bude pripravené pre vybrané publikum."
+      ],
+      "goodToKnow": "Kľúč API zadávajte iba do maskovaného poľa, nikdy do konverzácie. Agenti môžu čítať záznamy, napríklad kontakty, produkty a predajné objednávky podľa oprávnení účtu Odoo, ale záznamy meniť nemôžu. V <strong>Accounts</strong> môžete účet znova pripojiť, obnoviť alebo odpojiť. Osobné pripojenie je dostupné agentom vo vašich spusteniach, pokiaľ im prístup neodmietnete. Pri pripojení projektu alebo kanála povoľte prístup jednotlivým agentom v časti <strong>Agents with access</strong>."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Pripojte Google Analytics 4, aby agent mohol čítať podrobnosti o vlastníctvach, prehľady a aktivitu v reálnom čase. Nessie žiada iba prístup na čítanie.",
+      "where": "Otvorte <strong>Apps</strong>, nájdite poličku <strong>Verified by Nessie</strong> a vyberte <strong>Google Analytics</strong>. Skontrolujte podrobnosti, vyberte, kto môže pripojenie používať, a potvrďte <strong>Connect Google Analytics</strong>.",
+      "before": "Prihláste sa účtom Google, ktorý môže čítať potrebné vlastníctva GA4. Ak prihlásenie nie je dostupné, požiadajte správcu Nessie o nastavenie pripojenia Google Analytics.",
+      "steps": [
+        "Vyberte <strong>Connect Google Analytics</strong>, prihláste sa do Google a schváľte prístup Google Analytics iba na čítanie.",
+        "Po overení pripojenia Nessie bude pripravené pre vybrané publikum."
+      ],
+      "goodToKnow": "Pripojenie nemôže meniť nastavenia ani údaje Analytics. V <strong>Accounts</strong> môžete obnoviť prístup alebo pripojenie odpojiť. Osobné pripojenie je dostupné agentom vo vašich spusteniach, pokiaľ im prístup neodmietnete. Pri pripojení projektu alebo kanála povoľte prístup jednotlivým agentom v časti <strong>Agents with access</strong>."
     }
   }
 }

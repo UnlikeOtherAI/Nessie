@@ -133,5 +133,32 @@
         "Comutatorul de conectare este o setare la nivel de organizație. Excepțiile la nivel de echipă și personale nu pot fi setate, deocamdată, nici de o echipă, nici de o persoană."
       ]
     }
+  },
+  "officialConnectors": {
+    "heading": "Conectori oficiali",
+    "intro": "Nessie oferă conectori oficiali pentru unele servicii. Îi găsești și îi gestionezi în <strong>Apps</strong>; acești pași descriu Odoo și Google Analytics.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Conectează un cont Odoo pentru ca un agent să poată citi înregistrări precum contacte, produse și comenzi de vânzare. Conexiunea este doar pentru citire, iar accesul respectă permisiunile contului Odoo.",
+      "where": "Deschide <strong>Apps</strong>, găsește raftul <strong>Verified by Nessie</strong> și selectează <strong>Odoo</strong>. Verifică detaliile, alege cine poate folosi conexiunea și confirmă <strong>Connect Odoo</strong>.",
+      "before": "Folosește Odoo 19 sau o versiune mai nouă, cu un plan Custom și acces la API-ul extern. Creează o cheie API în <strong>Preferences → Account Security → New API Key</strong>. Consultă <odooApi>ghidul Odoo pentru API-ul JSON-2 extern</odooApi>. Pregătește adresa HTTPS a site-ului Odoo. Adaugă numele bazei de date numai dacă serverul îl solicită.",
+      "steps": [
+        "Selectează <strong>Add a key</strong>.",
+        "Introdu adresa HTTPS a site-ului Odoo, numele opțional al bazei de date și cheia API. Selectează <strong>Save key</strong> pentru conectare.",
+        "După ce Nessie verifică conexiunea, aceasta este pregătită pentru publicul ales."
+      ],
+      "goodToKnow": "Introdu cheia API doar în câmpul mascat, niciodată într-o conversație. Agenții pot citi înregistrări precum contacte, produse și comenzi de vânzare conform permisiunilor contului Odoo, dar nu pot modifica înregistrări. În <strong>Accounts</strong> poți reconecta, reîmprospăta sau deconecta contul. O conexiune personală este disponibilă agenților din rulările tale, dacă accesul nu este refuzat. Pentru o conexiune de proiect sau canal, acordă acces fiecărui agent în <strong>Agents with access</strong>."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Conectează Google Analytics 4 pentru ca un agent să poată citi detalii despre proprietăți, rapoarte și activitate în timp real. Nessie solicită acces doar pentru citire.",
+      "where": "Deschide <strong>Apps</strong>, găsește raftul <strong>Verified by Nessie</strong> și selectează <strong>Google Analytics</strong>. Verifică detaliile, alege cine poate folosi conexiunea și confirmă <strong>Connect Google Analytics</strong>.",
+      "before": "Conectează-te cu un cont Google care poate citi proprietățile GA4 necesare. Dacă autentificarea nu este disponibilă, cere administratorului Nessie să configureze conexiunea Google Analytics.",
+      "steps": [
+        "Selectează <strong>Connect Google Analytics</strong>, conectează-te la Google și aprobă accesul Google Analytics doar pentru citire.",
+        "După ce Nessie verifică conexiunea, aceasta este pregătită pentru publicul ales."
+      ],
+      "goodToKnow": "Conexiunea nu poate modifica setările sau datele Analytics. În <strong>Accounts</strong> poți reîmprospăta accesul sau o poți deconecta. O conexiune personală este disponibilă agenților din rulările tale, dacă accesul nu este refuzat. Pentru o conexiune de proiect sau canal, acordă acces fiecărui agent în <strong>Agents with access</strong>."
+    }
   }
 }

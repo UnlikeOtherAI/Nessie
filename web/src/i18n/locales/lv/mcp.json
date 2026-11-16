@@ -133,5 +133,32 @@
         "Savienošanas slēdzis ir organizācijas līmeņa iestatījums. Komanda vai persona šodien nevar iestatīt komandas līmeņa vai personīgus pārrakstus."
       ]
     }
+  },
+  "officialConnectors": {
+    "heading": "Oficiālie savienotāji",
+    "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Atrodiet un pārvaldiet tos sadaļā <strong>Apps</strong>; šie soļi attiecas uz Odoo un Google Analytics.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Savienojiet Odoo kontu, lai aģents varētu lasīt ierakstus, piemēram, kontaktpersonas, produktus un pārdošanas pasūtījumus. Savienojums ir tikai lasāms, un piekļuvi nosaka Odoo konta atļaujas.",
+      "where": "Atveriet <strong>Apps</strong>, atrodiet plauktu <strong>Verified by Nessie</strong> un izvēlieties <strong>Odoo</strong>. Pārskatiet informāciju, izvēlieties, kas drīkst izmantot savienojumu, un apstipriniet <strong>Connect Odoo</strong>.",
+      "before": "Izmantojiet Odoo 19 vai jaunāku versiju ar Custom plānu un ārējā API piekļuvi. Izveidojiet API atslēgu sadaļā <strong>Preferences → Account Security → New API Key</strong>. Skatiet <odooApi>Odoo ārējā JSON-2 API ceļvedi</odooApi>. Sagatavojiet Odoo vietnes HTTPS adresi. Datu bāzes nosaukumu pievienojiet tikai tad, ja to pieprasa serveris.",
+      "steps": [
+        "Izvēlieties <strong>Add a key</strong>.",
+        "Ievadiet Odoo vietnes HTTPS adresi, neobligāto datu bāzes nosaukumu un API atslēgu. Lai izveidotu savienojumu, izvēlieties <strong>Save key</strong>.",
+        "Kad Nessie būs pārbaudījusi savienojumu, tas būs gatavs izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "API atslēgu ievadiet tikai maskētajā laukā, nekad sarunā. Aģenti var lasīt kontaktpersonas, produktus un pārdošanas pasūtījumus atbilstoši Odoo konta atļaujām, bet nevar mainīt Odoo ierakstus. Sadaļā <strong>Accounts</strong> varat atjaunot savienojumu, atsvaidzināt vai pārtraukt konta savienojumu. Personiskais savienojums ir pieejams aģentiem jūsu izpildēs, ja vien piekļuve nav liegta. Projekta vai kanāla savienojumam piešķiriet piekļuvi katram aģentam sadaļā <strong>Agents with access</strong>."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Savienojiet Google Analytics 4, lai aģents varētu lasīt īpašumu informāciju, pārskatus un reāllaika darbības. Nessie pieprasa tikai lasīšanas piekļuvi.",
+      "where": "Atveriet <strong>Apps</strong>, atrodiet plauktu <strong>Verified by Nessie</strong> un izvēlieties <strong>Google Analytics</strong>. Pārskatiet informāciju, izvēlieties, kas drīkst izmantot savienojumu, un apstipriniet <strong>Connect Google Analytics</strong>.",
+      "before": "Pierakstieties Google kontā, kas var lasīt vajadzīgos GA4 īpašumus. Ja pierakstīšanās nav pieejama, lūdziet Nessie administratoram konfigurēt Google Analytics savienojumu.",
+      "steps": [
+        "Izvēlieties <strong>Connect Google Analytics</strong>, pierakstieties Google un apstipriniet tikai lasāmu piekļuvi Google Analytics.",
+        "Kad Nessie būs pārbaudījusi savienojumu, tas būs gatavs izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Savienojums nevar mainīt Analytics iestatījumus vai datus. Sadaļā <strong>Accounts</strong> varat atsvaidzināt piekļuvi vai pārtraukt savienojumu. Personiskais savienojums ir pieejams aģentiem jūsu izpildēs, ja vien piekļuve nav liegta. Projekta vai kanāla savienojumam piešķiriet piekļuvi katram aģentam sadaļā <strong>Agents with access</strong>."
+    }
   }
 }
