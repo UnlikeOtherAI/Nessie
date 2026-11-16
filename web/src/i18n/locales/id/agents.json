@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Jelaskan tugasnya, lalu agen siap digunakan",
-    "text": "Buka <strong>Rekrut agen</strong>, lalu beri tahu Kepala HR dengan kata-kata sendiri apa yang menyita waktu Anda atau pekerjaan yang perlu dikerjakan. Kepala HR akan menanyakan informasi yang masih dibutuhkan, lalu merekomendasikan agen siap pakai dari Toko Agen atau mengisi draf di samping percakapan — nama, instruksi, model, akses web, serta untuk siapa agen bekerja. Ubah apa pun yang perlu, tekan <strong>Rekrut saya</strong>, lalu agen siap bekerja.",
+    "text": "Buka <strong>Rekrut agen</strong>, lalu beri tahu Kepala HR dengan kata-kata sendiri apa yang menyita waktu Anda atau pekerjaan yang perlu dikerjakan. Kepala HR akan menanyakan informasi yang masih dibutuhkan, lalu merekomendasikan agen siap pakai dari Agen untuk direkrut atau mengisi draf di samping percakapan — nama, instruksi, model, akses web, serta untuk siapa agen bekerja. Ubah apa pun yang perlu, tekan <strong>Rekrut</strong>, lalu agen siap bekerja.",
     "figureAlt": "Percakapan Kepala HR di samping draf agen baru bernama Delivery Helper",
     "link": "Panduan langkah demi langkah: <guide>rekrut agen</guide>."
   },

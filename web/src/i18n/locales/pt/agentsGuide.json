@@ -33,9 +33,9 @@
     "steps": [
       "Abra <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Contratar um agente</strong>. <strong>Descrever o trabalho</strong> está aberto.",
       "Na conversa, descreva o trabalho por palavras suas: o que é preciso fazer, com quem o agente trabalha e o que nunca deve fazer.",
-      "O Responsável de RH pergunta o que ainda precisa de saber e pode pedir para espreitar um sistema que a sua equipa ligou. Depois recomenda um agente pronto da Loja de Agentes, ou configura um novo e preenche o <strong>Rascunho</strong> ao lado da conversa: nome, função, instruções, modelo, acesso à web e para quem trabalha.",
+      "O Responsável de RH pergunta o que ainda precisa de saber e pode pedir para espreitar um sistema que a sua equipa ligou. Depois recomenda um agente pronto em Agentes para contratar, ou configura um novo e preenche o <strong>Rascunho</strong> ao lado da conversa: nome, função, instruções, modelo, acesso à web e para quem trabalha.",
       "Altere o que quiser no rascunho com <strong>Editar detalhes</strong>, ou continue a conversar. <strong>Recomeçar</strong> limpa-o.",
-      "Escolha para quem trabalha, <strong>Só eu</strong> ou <strong>Toda a equipa</strong>, e carregue em <strong>Contrate-me</strong>. A sua conversa com o novo agente abre-se e fica pronto a trabalhar. Se a conversa não abrir, escolha <strong>Abrir conversa</strong> para tentar novamente com o agente que acabou de contratar."
+      "Escolha para quem trabalha, <strong>Só eu</strong> ou <strong>Toda a equipa</strong>, e carregue em <strong>Contratar</strong>. A sua conversa com o novo agente abre-se e fica pronto a trabalhar. Se a conversa não abrir, escolha <strong>Abrir conversa</strong> para tentar novamente com o agente que acabou de contratar."
     ],
     "continue": "<strong>Continuar na conversa</strong> passa a conversa para a sua própria conversa com o Responsável de RH, com o rascunho transferido. Aí pode também configurar vários agentes que trabalham em conjunto e mostrar-lhe o plano antes de qualquer coisa ser guardada.",
     "figureAlt": "Contratar um agente com Descrever o trabalho aberto: a conversa do Responsável de RH de um lado e o agente em rascunho do outro",
@@ -50,22 +50,22 @@
       "Em <strong>O que faz</strong>, escreva as suas <strong>Instruções</strong>: para que serve e como deve trabalhar.",
       "Em <strong>Modelo</strong>, escolha o seu nível de capacidade.",
       "Escolha para quem trabalha: <strong>Toda a equipa</strong> para um agente que a sua equipa possa usar nos canais, ou <strong>Só eu</strong> para que só você o possa usar.",
-      "Em <strong>Ferramentas e apps</strong>, desligue o que ele não deve usar e carregue em <strong>Contrate-me</strong>. A sua conversa com o novo agente abre-se."
+      "Em <strong>Ferramentas e apps</strong>, desligue o que ele não deve usar e carregue em <strong>Contratar</strong>. A sua conversa com o novo agente abre-se."
     ],
     "note": "As ferramentas integradas ficam ativas, a menos que as desative; as apps ligadas e as ferramentas protegidas começam desativadas."
   },
   "hireFromStore": {
-    "title": "Contratar um agente da Loja de Agentes",
-    "intro": "A Loja de Agentes reúne agentes prontos publicados por equipas. Contratar um é mais rápido do que descrever o trabalho de raiz.",
+    "title": "Contratar um agente pronto",
+    "intro": "Agentes para contratar reúne agentes prontos publicados por equipas. Contratar um é mais rápido do que descrever o trabalho de raiz.",
     "steps": [
-      "Abra <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Loja de Agentes</strong> e encontre um agente que sirva para o trabalho.",
+      "Abra <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Agentes para contratar</strong> e encontre um agente que sirva para o trabalho.",
       "Abra-o para ler o que faz. <strong>O que inclui</strong> lista as suas instruções, documentos e agendamentos, e <strong>O que vai pedir</strong> lista o acesso e as apps de que ainda precisa.",
       "Carregue em <strong>Contrate-me</strong>.",
       "Escolha para quem trabalha: <strong>Só eu</strong> ou <strong>Toda a equipa</strong>. Depois de contratado, isto não pode ser alterado.",
-      "Escolha o seu <strong>Modelo</strong> e carregue de novo em <strong>Contrate-me</strong>."
+      "Escolha o seu <strong>Modelo</strong> e carregue em <strong>Contratar</strong>."
     ],
     "result": "O agente chega como uma cópia sua, sem histórico e com os agendamentos desligados. Pode ainda precisar de acesso ou de uma app ligada; a sua página mostra o que falta.",
-    "headOfHr": "Também pode dizer ao Responsável de RH o que precisa. Ele pode pesquisar na Loja de Agentes e contratar um agente por si, na própria conversa."
+    "headOfHr": "Também pode dizer ao Responsável de RH o que precisa. Ele pode pesquisar em Agentes para contratar e contratar um agente por si, na própria conversa."
   },
   "page": {
     "title": "A página do agente",
@@ -78,7 +78,7 @@
       "<strong>Gatilhos</strong> — tudo o que o acorda: agendamentos, eventos, webhooks e arranques manuais. Veja <automations>gatilhos e automatizações</automations>.",
       "<strong>Avançado</strong> — o que abre raramente: os seus <strong>Documentos</strong>, as suas <strong>Memórias</strong>, o seu <strong>Acesso</strong> (o que pode usar e quem o pode usar) e a sua <strong>Atividade</strong> (conversas e execuções que falharam), depois o interruptor das tarefas e a eliminação do agente."
     ],
-    "header": "No topo da página, <strong>Abrir conversa</strong> fala com o agente e <strong>Publicar na Loja de Agentes</strong> oferece uma cópia dele a outros. Num agente que não pode alterar, <strong>Criar uma cópia da qual é proprietário</strong> cria a sua própria cópia para ajustar. Por baixo do nome, em todos os separadores, a página indica o que o agente está a fazer agora, com <strong>Parar</strong> enquanto trabalha, e quem o gere.",
+    "header": "No topo da página, <strong>Abrir conversa</strong> fala com o agente e <strong>Oferecer para contratação</strong> oferece uma cópia dele a outros. Num agente que não pode alterar, <strong>Criar uma cópia da qual é proprietário</strong> cria a sua própria cópia para ajustar. Por baixo do nome, em todos os separadores, a página indica o que o agente está a fazer agora, com <strong>Parar</strong> enquanto trabalha, e quem o gere.",
     "figureAlt": "Página de um agente no separador Sobre, com a linha de separadores de Sobre a Avançado",
     "figureCaption": "A página de um agente. Cada separador é uma parte da sua configuração.",
     "assistantTitle": "Obter ajuda para alterar um agente",
@@ -194,7 +194,7 @@
       "<strong>Transferir a propriedade para a equipa</strong> — todos os que chegam ao agente através de um canal podem então editar as suas instruções, modelo, ferramentas e limites. Aparece como <strong>Propriedade da equipa</strong>.",
       "<strong>Assumir a propriedade</strong> — torna de novo seu um agente da equipa, para que só você e os proprietários e administradores da organização o possam editar."
     ],
-    "store": "Para dar a outras equipas uma cópia, publique-o na <strong>Loja de Agentes</strong> (<strong>Admin</strong> → <strong>Agentes</strong> → <strong>Loja de Agentes</strong>). A publicação cria uma cópia preparada: quem o contratar fica com um agente independente próprio, e o seu agente e o respetivo acesso continuam a ser seus.",
+    "store": "Para dar a outras equipas uma cópia, publique-o em <strong>Agentes para contratar</strong> (<strong>Admin</strong> → <strong>Agentes</strong> → <strong>Agentes para contratar</strong>). A publicação cria uma cópia preparada: quem o contratar fica com um agente independente próprio, e o seu agente e o respetivo acesso continuam a ser seus.",
     "figureAlt": "Acesso de um agente, aberto a partir de Avançado: quem pode usar, quem o pode alterar e o botão Transferir propriedade para a equipa",
     "figureCaption": "Acesso: quem pode usar o agente e quem o pode alterar."
   },

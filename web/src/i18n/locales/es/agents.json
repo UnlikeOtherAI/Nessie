@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Describe el trabajo y configura el agente",
-    "text": "Abre <strong>Contratar un agente</strong> y cuéntale al Responsable de RR. HH., con tus propias palabras, qué te quita tiempo o qué trabajo necesitas que se haga. Te preguntará lo que le falte por saber y luego te recomendará un agente ya preparado de la Tienda de agentes o completará un borrador junto al chat: nombre, instrucciones, modelo, acceso a la web y para quién trabaja. Cambia lo que quieras, pulsa <strong>Contrátame</strong> y estará listo para trabajar.",
+    "text": "Abre <strong>Contratar un agente</strong> y cuéntale al Responsable de RR. HH., con tus propias palabras, qué te quita tiempo o qué trabajo necesitas que se haga. Te preguntará lo que le falte por saber y luego te recomendará un agente ya preparado en Agentes para contratar o completará un borrador junto al chat: nombre, instrucciones, modelo, acceso a la web y para quién trabaja. Cambia lo que quieras, pulsa <strong>Contratar</strong> y estará listo para trabajar.",
     "figureAlt": "El chat del Responsable de RR. HH. junto al borrador de un agente nuevo llamado Delivery Helper",
     "link": "Instrucciones paso a paso: <guide>contratar un agente</guide>."
   },

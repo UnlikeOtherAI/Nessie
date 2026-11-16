@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Descreva o trabalho, e o agente fica configurado",
-    "text": "Abra <strong>Contratar um agente</strong> e diga ao Responsável de RH, por palavras suas, o que lhe ocupa o tempo ou o trabalho de que precisa. Ele pergunta o que ainda precisa de saber e depois recomenda um agente pronto da Loja de Agentes ou preenche um rascunho ao lado da conversa — nome, instruções, modelo, acesso à web, para quem trabalha. Altere o que quiser, carregue em <strong>Contrate-me</strong> e ele fica pronto a trabalhar.",
+    "text": "Abra <strong>Contratar um agente</strong> e diga ao Responsável de RH, por palavras suas, o que lhe ocupa o tempo ou o trabalho de que precisa. Ele pergunta o que ainda precisa de saber e depois recomenda um agente pronto em Agentes para contratar ou preenche um rascunho ao lado da conversa — nome, instruções, modelo, acesso à web, para quem trabalha. Altere o que quiser, carregue em <strong>Contratar</strong> e ele fica pronto a trabalhar.",
     "figureAlt": "A conversa do Responsável de RH ao lado do rascunho de um novo agente chamado Ajudante de Entregas",
     "link": "Passo a passo: <guide>contratar um agente</guide>."
   },

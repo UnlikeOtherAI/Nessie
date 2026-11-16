@@ -33,9 +33,9 @@
     "steps": [
       "Buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Rekrut agen</strong>. <strong>Jelaskan pekerjaan</strong> sudah terbuka.",
       "Dalam obrolan, jelaskan pekerjaannya dengan kata-kata Anda sendiri: apa yang perlu dikerjakan, siapa yang bekerja dengan agen itu, dan apa yang tidak boleh pernah dilakukannya.",
-      "Kepala HR menanyakan apa yang masih perlu ia ketahui dan dapat meminta Anda melihat sistem yang telah dihubungkan tim Anda. Setelah itu ia merekomendasikan agen siap pakai dari Toko Agen, atau menyiapkan agen baru dan mengisi <strong>Draf</strong> di samping obrolan: nama, peran, instruksi, model, akses web, dan untuk siapa agen bekerja.",
+      "Kepala HR menanyakan apa yang masih perlu ia ketahui dan dapat meminta Anda melihat sistem yang telah dihubungkan tim Anda. Setelah itu ia merekomendasikan agen siap pakai dari Agen untuk direkrut, atau menyiapkan agen baru dan mengisi <strong>Draf</strong> di samping obrolan: nama, peran, instruksi, model, akses web, dan untuk siapa agen bekerja.",
       "Ubah apa pun di draf dengan <strong>Edit rincian</strong>, atau teruskan percakapan. <strong>Mulai ulang</strong> mengosongkannya.",
-      "Pilih untuk siapa agen bekerja, <strong>Hanya saya</strong> atau <strong>Seluruh tim</strong>, lalu tekan <strong>Rekrut saya</strong>. Percakapan Anda dengan agen baru terbuka, dan agen siap bekerja. Jika percakapan tidak terbuka, pilih <strong>Buka percakapan</strong> untuk mencoba lagi dengan agen yang baru saja Anda rekrut."
+      "Pilih untuk siapa agen bekerja, <strong>Hanya saya</strong> atau <strong>Seluruh tim</strong>, lalu tekan <strong>Rekrut</strong>. Percakapan Anda dengan agen baru terbuka, dan agen siap bekerja. Jika percakapan tidak terbuka, pilih <strong>Buka percakapan</strong> untuk mencoba lagi dengan agen yang baru saja Anda rekrut."
     ],
     "continue": "<strong>Lanjutkan di obrolan</strong> memindahkan percakapan ke percakapan Anda sendiri dengan Kepala HR, dengan draf yang ikut terbawa. Di sana, ia juga dapat menyiapkan beberapa agen yang bekerja sama dan menunjukkan rencananya kepada Anda sebelum ada yang disimpan.",
     "figureAlt": "Rekrut agen dengan Jelaskan pekerjaan terbuka: obrolan Kepala HR di satu sisi dan agen draf di sisi lain",
@@ -50,22 +50,22 @@
       "Di bawah <strong>Apa yang dikerjakannya</strong>, tulis <strong>Instruksi</strong>-nya: untuk apa agen itu dan bagaimana sebaiknya ia bekerja.",
       "Di bawah <strong>Model</strong>, pilih seberapa cakap agen itu seharusnya.",
       "Pilih untuk siapa agen bekerja: <strong>Seluruh tim</strong> untuk agen yang dapat digunakan tim Anda di saluran, atau <strong>Hanya saya</strong> agar hanya Anda yang dapat menggunakannya.",
-      "Di bawah <strong>Alat dan aplikasi</strong>, matikan apa pun yang tidak boleh digunakannya, lalu tekan <strong>Rekrut saya</strong>. Percakapan Anda dengan agen baru terbuka."
+      "Di bawah <strong>Alat dan aplikasi</strong>, matikan apa pun yang tidak boleh digunakannya, lalu tekan <strong>Rekrut</strong>. Percakapan Anda dengan agen baru terbuka."
     ],
     "note": "Alat bawaan aktif kecuali Anda mematikannya; aplikasi terhubung dan alat yang dilindungi mati secara default."
   },
   "hireFromStore": {
-    "title": "Rekrut agen dari Toko Agen",
-    "intro": "Toko Agen berisi agen siap pakai yang diterbitkan oleh tim. Merekrut satu agen lebih cepat daripada menjelaskan pekerjaan dari nol.",
+    "title": "Rekrut agen siap pakai",
+    "intro": "Agen untuk direkrut berisi agen siap pakai yang diterbitkan oleh tim. Merekrut satu agen lebih cepat daripada menjelaskan pekerjaan dari nol.",
     "steps": [
-      "Buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Toko Agen</strong> dan temukan agen yang cocok untuk pekerjaan itu.",
+      "Buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Agen untuk direkrut</strong> dan temukan agen yang cocok untuk pekerjaan itu.",
       "Buka agen itu untuk membaca apa yang dikerjakannya. <strong>Yang disertakan</strong> mencantumkan instruksi, dokumen, dan jadwalnya, sedangkan <strong>Yang akan diminta</strong> mencantumkan akses dan aplikasi yang masih dibutuhkannya.",
       "Tekan <strong>Rekrut saya</strong>.",
       "Pilih untuk siapa agen bekerja: <strong>Hanya saya</strong> atau <strong>Seluruh tim</strong>. Pilihan ini tidak dapat diubah setelah perekrutan.",
-      "Pilih <strong>Model</strong>-nya, lalu tekan <strong>Rekrut saya</strong> sekali lagi."
+      "Pilih <strong>Model</strong>-nya, lalu tekan <strong>Rekrut</strong>."
     ],
     "result": "Agen datang sebagai salinan milik Anda, tanpa riwayat dan dengan jadwal yang dimatikan. Agen mungkin masih memerlukan akses atau aplikasi yang terhubung; halamannya menunjukkan apa yang masih kurang.",
-    "headOfHr": "Anda juga dapat memberi tahu Kepala HR apa yang Anda perlukan. Kepala HR dapat mencari di Toko Agen dan merekrut agen untuk Anda di dalam percakapan."
+    "headOfHr": "Anda juga dapat memberi tahu Kepala HR apa yang Anda perlukan. Kepala HR dapat mencari di Agen untuk direkrut dan merekrut agen untuk Anda di dalam percakapan."
   },
   "page": {
     "title": "Halaman agen",
@@ -78,7 +78,7 @@
       "<strong>Pemicu</strong> — semua yang membangunkannya: jadwal, peristiwa, webhook, dan pemicu manual. Lihat <automations>pemicu dan otomatisasi</automations>.",
       "<strong>Lanjutan</strong> — hal-hal yang jarang Anda buka: <strong>Dokumen</strong>-nya, <strong>Memori</strong>-nya, <strong>Akses</strong>-nya (yang boleh dipakainya dan siapa yang boleh memakainya), dan <strong>Aktivitas</strong>-nya (percakapan dan eksekusi yang gagal), lalu sakelar daftar tugas dan menghapus agen."
     ],
-    "header": "Di bagian atas halaman, <strong>Buka percakapan</strong> untuk berbicara dengan agen dan <strong>Terbitkan ke Toko Agen</strong> menawarkan salinannya kepada orang lain. Pada agen yang tidak dapat Anda ubah, <strong>Buat salinan yang Anda miliki</strong> membuat salinan milik Anda untuk disesuaikan. Di bawah nama, di setiap tab, halaman menampilkan apa yang sedang dikerjakan agen, dengan <strong>Berhenti</strong> saat ia bekerja, dan siapa yang mengelolanya.",
+    "header": "Di bagian atas halaman, <strong>Buka percakapan</strong> untuk berbicara dengan agen dan <strong>Terbitkan untuk direkrut</strong> menawarkan salinannya kepada orang lain. Pada agen yang tidak dapat Anda ubah, <strong>Buat salinan yang Anda miliki</strong> membuat salinan milik Anda untuk disesuaikan. Di bawah nama, di setiap tab, halaman menampilkan apa yang sedang dikerjakan agen, dengan <strong>Berhenti</strong> saat ia bekerja, dan siapa yang mengelolanya.",
     "figureAlt": "Halaman agen pada tab Tentang, dengan deretan tab dari Tentang sampai Lanjutan",
     "figureCaption": "Halaman agen. Setiap tab adalah satu bagian dari pengaturannya.",
     "assistantTitle": "Dapatkan bantuan untuk mengubah agen",
@@ -194,7 +194,7 @@
       "<strong>Serahkan kepemilikan ke tim</strong> — semua orang yang dapat menjangkau agen melalui saluran kemudian dapat mengedit instruksi, model, alat, dan batasannya. Statusnya ditampilkan sebagai <strong>Dimiliki tim</strong>.",
       "<strong>Ambil kepemilikan</strong> — mengembalikan agen yang dimiliki tim menjadi milik Anda, sehingga hanya Anda serta pemilik dan admin organisasi yang dapat mengeditnya."
     ],
-    "store": "Untuk memberikan salinan kepada tim lain, terbitkan di <strong>Toko Agen</strong> (<strong>Admin</strong> → <strong>Agen</strong> → <strong>Toko Agen</strong>). Penerbitan membuat salinan yang sudah disiapkan: siapa pun yang merekrutnya mendapatkan agen mandiri miliknya sendiri, dan agen Anda beserta aksesnya tetap menjadi milik Anda.",
+    "store": "Untuk memberikan salinan kepada tim lain, terbitkan di <strong>Agen untuk direkrut</strong> (<strong>Admin</strong> → <strong>Agen</strong> → <strong>Agen untuk direkrut</strong>). Penerbitan membuat salinan yang sudah disiapkan: siapa pun yang merekrutnya mendapatkan agen mandiri miliknya sendiri, dan agen Anda beserta aksesnya tetap menjadi milik Anda.",
     "figureAlt": "Akses agen, dibuka dari Lanjutan: siapa yang boleh menggunakannya, siapa yang boleh mengubahnya, dan tombol Serahkan kepemilikan ke tim",
     "figureCaption": "Akses: siapa yang boleh menggunakan agen dan siapa yang boleh mengubahnya."
   },
