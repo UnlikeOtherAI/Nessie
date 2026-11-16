@@ -3,7 +3,7 @@
   "where": {
     "title": "Dove trovarlo",
     "items": [
-      "<strong>Admin</strong> nella barra laterale → <strong>Agenti</strong>. L’elenco ha tre schede: <strong>I miei</strong>, <strong>Condivisi</strong> e <strong>Integrati</strong>.",
+      "<strong>Admin</strong> nella barra laterale → <strong>Agenti</strong>. Un unico elenco mostra tutti gli agenti che puoi vedere, con un campo di ricerca sopra. Un’etichetta accanto a ogni nome indica per chi lavora l’agente: <strong>Solo per me</strong> oppure <strong>Tutto il team</strong>.",
       "<strong>Assumi un agente</strong> in cima a quell’elenco, oppure il menu <strong>Crea</strong> → <strong>Agente</strong>, avvia lo stesso percorso.",
       "Seleziona un agente nell’elenco per aprire la sua pagina. <strong>Apri conversazione</strong> su quella pagina permette di parlarci.",
       "In una conversazione con un solo agente, <strong>Apri pagina agente</strong> nella barra del titolo apre la sua pagina. Su uno schermo piccolo si trova sotto <strong>Altre azioni della pagina</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Il tuo Assistente personale.</strong> Ognuno ne ha uno. La sua conversazione è privata per te, e lì lavora con i tuoi permessi: i tuoi documenti, i tuoi account, i tuoi progetti.",
       "<strong>Agenti integrati.</strong> Contrassegnati con <strong>Fornito da Nessie</strong> e uguali in ogni team. Ognuno ha una conversazione privata con te, lavora lì con i tuoi permessi e cambia solo quando Nessie viene aggiornato.",
-      "<strong>I tuoi agenti.</strong> Quelli che assumi tu. Un agente che lavora solo per te compare in <strong>I miei</strong>; uno che lavora per tutto il team in <strong>Condivisi</strong>."
+      "<strong>I tuoi agenti.</strong> Quelli che assumi tu. Un agente che lavora solo per te è contrassegnato da <strong>Solo per me</strong>; uno che lavora per tutto il team da <strong>Tutto il team</strong>."
     ],
     "builtInIntro": "Gli agenti integrati sono:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dashboard Designer</strong> — costruisce dashboard a partire dai tuoi dati.",
       "<strong>CFO</strong> — ricostruisce e tiene aggiornati i libri contabili di un’azienda a partire dai suoi registri reali, come bozze o per intero.",
       "<strong>Wireframe Designer</strong> — modifica wireframe cliccabili.",
-      "<strong>Agente per il rilascio delle app</strong> — Gestisce un processo di rilascio delle app esistente o aiuta a crearne uno. Apri la conversazione dall’elenco degli agenti integrati. Al primo utilizzo, scegli correzioni autonome o la tua approvazione finale. Collega gli account e i computer necessari. L’agente controlla note di rilascio, schermate, descrizioni e compatibilità API e segue il calendario e le autorizzazioni concordati. Se l’accesso scade, potrebbe servire un nuovo accesso."
+      "<strong>Agente per il rilascio delle app</strong> — Gestisce un processo di rilascio delle app esistente o aiuta a crearne uno. Aprilo dall’elenco degli agenti. Al primo utilizzo, scegli correzioni autonome o la tua approvazione finale. Collega gli account e i computer necessari. L’agente controlla note di rilascio, schermate, descrizioni e compatibilità API e segue il calendario e le autorizzazioni concordati. Se l’accesso scade, potrebbe servire un nuovo accesso."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Chi può usarlo e chi può modificarlo",
     "items": [
-      "<strong>Privato</strong> — solo tu puoi vedere l’agente e scrivergli, e lavora solo nella tua conversazione privata con lui.",
-      "<strong>Condiviso</strong> — l’agente può lavorare nei canali condivisi. Chi può vedere quei canali può trovarlo; chi può scrivere lì può rivolgerglisi. Aggiungilo a un canale da <strong>Dettagli</strong> → <strong>Agenti</strong> del canale.",
+      "<strong>Solo per me</strong> — solo tu puoi vedere l’agente e scrivergli, e lavora solo nella tua conversazione privata con lui.",
+      "<strong>Tutto il team</strong> — l’agente può lavorare nei canali condivisi. Chi può vedere quei canali può trovarlo; chi può scrivere lì può rivolgerglisi. Aggiungilo a un canale da <strong>Dettagli</strong> → <strong>Agenti</strong> del canale.",
       "Per chi lavora un agente, solo per te o per tutto il team, si sceglie quando lo assumi e non può essere cambiato in seguito."
     ],
     "ownershipIntro": "<strong>Avanzate</strong> → <strong>Accesso</strong> → <strong>Chi può usarlo</strong> indica chi gestisce l’agente:",
@@ -237,7 +237,7 @@
     "title": "Il significato dei termini",
     "items": [
       "<strong>Fornito da Nessie</strong> — un agente integrato. Puoi leggere la sua pagina, ma la sua configurazione cambia solo quando Nessie viene aggiornato.",
-      "<strong>Privato</strong> / <strong>Condiviso</strong> — chi può vedere e usare l’agente.",
+      "<strong>Solo per me</strong> / <strong>Tutto il team</strong> — per chi lavora l’agente.",
       "<strong>Di tua proprietà</strong> / <strong>Di proprietà del team</strong> — chi può modificarlo.",
       "<strong>Aiutante</strong> — un agente temporaneo che un altro agente ha avviato per una parte del suo lavoro.",
       "<strong>Richiede attenzione</strong> — nella scheda Informazioni: qualcosa impedisce all’agente di lavorare come dovrebbe, come un modello non più offerto o una pianificazione interrotta. Porta direttamente alla correzione."

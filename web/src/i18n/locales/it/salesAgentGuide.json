@@ -48,7 +48,7 @@
   "where": {
     "title": "Dove trovarlo",
     "items": [
-      "L’agente: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Condivisi</strong>, poi le sue schede <strong>Accesso</strong> e <strong>Impostazioni</strong>.",
+      "L’agente: <strong>Admin</strong> › <strong>Agenti</strong>, poi aprilo: <strong>Informazioni</strong> contiene le sue impostazioni e <strong>Avanzate</strong> › <strong>Accesso</strong> ciò a cui può accedere.",
       "La fonte: <strong>Docs</strong>, la cartella con la tua lista, poi <strong>Condivisione e impostazioni</strong>.",
       "Il canale: <strong>Admin</strong> › <strong>Clienti</strong>, poi la pagina del canale.",
       "Il risultato: <strong>Clienti</strong> › <strong>Outbox</strong> › <strong>Da verificare</strong>, e le schede in <strong>Clienti</strong> › <strong>Contatti</strong> e <strong>Aziende</strong>."
@@ -70,7 +70,7 @@
       "Usa il selettore dei team per scegliere il team per cui lavorerà l’agente. Tutto quello che segue avviene in quel team.",
       "Apri <strong>Admin</strong> › <strong>Agenti</strong> e premi <strong>Assumi un agente</strong>.",
       "Descrivi il lavoro al Responsabile HR, per esempio: «Un agente condiviso che fa ricerche sui pub della nostra lista nei Docs, conserva ciò che trova nel CRM e prepara una prima email da verificare. Non invia mai nulla.» Scegli <strong>Per tutto il team</strong>.",
-      "Controlla nome, istruzioni e modello nella <strong>Bozza</strong>, poi premi <strong>Assumi</strong>. Compare sotto <strong>Condivisi</strong>."
+      "Controlla nome, istruzioni e modello nella <strong>Bozza</strong>, poi premi <strong>Assumi</strong>. Compare nell’elenco degli agenti, contrassegnato da <strong>Tutto il team</strong>."
     ],
     "after": [
       "Altro su come assumere e configurare gli agenti: <agents>Agenti</agents>."

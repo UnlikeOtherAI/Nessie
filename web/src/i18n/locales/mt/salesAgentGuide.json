@@ -48,7 +48,7 @@
   "where": {
     "title": "Fejn issibu",
     "items": [
-      "L-aġent: <strong>Amministrazzjoni</strong> › <strong>Aġenti</strong> › <strong>Kondiviż</strong>, imbagħad it-tabs <strong>Aċċess</strong> u <strong>Impostazzjonijiet</strong> tiegħu.",
+      "L-aġent: <strong>Amministrazzjoni</strong> › <strong>Aġenti</strong>, imbagħad iftaħ: <strong>Dwar</strong> fih l-impostazzjonijiet tiegħu u <strong>Avvanzat</strong> › <strong>Aċċess</strong> dak li jista’ jilħaq.",
       "Is-sors: <strong>Dokumenti</strong>, il-folder bil-lista tiegħek, imbagħad <strong>Kondiviżjoni u impostazzjonijiet</strong>.",
       "Il-kanal: <strong>Amministrazzjoni</strong> › <strong>Clients</strong>, imbagħad il-paġna tal-kanal.",
       "Ir-riżultat: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Biex tirrevedi</strong>, u r-rekords fi <strong>Clients</strong> › <strong>Kuntatti</strong> u <strong>Negozji</strong>."
@@ -70,7 +70,7 @@
       "Uża l-bdil tat-tim biex tagħżel it-tim li għalih se jaħdem l-aġent. Kollox hawn taħt jiġri f’dak it-tim.",
       "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Aġenti</strong> u agħfas <strong>Qabbad aġent</strong>.",
       "Iddeskrivi x-xogħol lill-Kap tal-HR, pereżempju: “Aġent kondiviż li jirriċerka pubs mil-lista tagħna f’Dokumenti, iżomm dak li jsib fis-CRM u jħejji email ewwel għalina biex niċċekkjaw. Qatt ma jibgħat xejn.” Agħżel <strong>It-tim kollu</strong>.",
-      "Iċċekkja l-isem, l-istruzzjonijiet u l-mudell fl-<strong>Abbozz</strong>, imbagħad agħfas <strong>Qabbad</strong>. Jidher taħt <strong>Kondiviżi</strong>."
+      "Iċċekkja l-isem, l-istruzzjonijiet u l-mudell fl-<strong>Abbozz</strong>, imbagħad agħfas <strong>Qabbad</strong>. Jidher fil-lista tal-aġenti, immarkat <strong>It-tim kollu</strong>."
     ],
     "after": [
       "Aktar dwar it-tqabbid u l-issettjar ta’ aġenti: <agents>Aġenti</agents>."
