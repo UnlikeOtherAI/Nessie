@@ -83,6 +83,8 @@ const client = {
   },
   get: async (path: string) => {
     if (path === '/api/inference/routing-profiles') return []
+    // The card names its agent from the identity list; this fixture's agents are not built-in.
+    if (path === '/api/agents?scope=all') return []
     if (path === `/api/outcome-jobs/${id(91)}`) return structuredClone(outcomeJob)
     if (path === `/api/outcome-jobs/${id(91)}/graph`) return project({ ...current,
       rootRunId: id(90), canEdit: false,
