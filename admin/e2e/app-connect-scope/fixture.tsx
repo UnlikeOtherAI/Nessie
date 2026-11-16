@@ -217,7 +217,9 @@ const Fixture = () => {
         {connectorView === 'request' ? <AppSetupCardView
           card={{
             action: 'none', agent: { id: app.id, name: 'Fixture researcher' },
-            candidates: [{ authMethod: connectorApp.authMethod, capabilityCount: connectorTools.length, catalogEntryId: connectorApp.id,
+            candidates: [{
+              authMethod: connectorApp.authMethod, capabilityCount: connectorTools.length,
+              catalogEntryId: connectorApp.id,
               displayName: connectorApp.displayName, iconUrl: null, shortDescription: 'Read permitted business records.' }],
             detail: null, expiresAt: '2026-11-17T00:00:00.000Z', failureCode: null,
             requestId: app.id, scope: { label: 'Just you', scopeType: 'user' },
