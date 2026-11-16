@@ -29,7 +29,7 @@
       "Taħt <strong>Ipersonalizzaha</strong>, agħżel il-kulur, l-ikona, il-kantuniera, it-test tal-buttuna u l-messaġġ tat-tlissin.",
       "Iftaħ <strong>Lingwi u traduzzjonijiet</strong>. Agħżel <strong>F’Nessie</strong> biex iddaħħal traduzzjonijiet għal kull lingwa, inklużi t-tikketti u l-messaġġi tal-formola, jew <strong>Fuq is-sit tiegħi</strong> biex torbot iċ-ċwievet tat-traduzzjoni eżistenti. L-eżempju tal-konnessjoni jispjega lill-iżviluppatur kif jgħaqqad it-traduttur tas-sit. Il-lingwa awtomatika ssegwi l-paġna l-ewwel, imbagħad il-browser; traduzzjonijiet neqsin jużaw il-lingwa ta’ riżerva jew it-test integrat.",
       "Taħt <strong>Qabel jiktbu</strong>, iddeċiedi jekk titolbx isem u email, u jekk il-viżitaturi għandhomx jaqblu mat-termini tiegħek.",
-      "Taħt <strong>Min iwieġeb</strong>, żid in-nies li iwieġbu, u taħt <strong>Iwieġeb minn dawn il-folders</strong>, il-folders tad-Dokumenti li l-aġent jista’ jwieġeb minnhom. Mingħajr folder, kull chat imur għat-tim tiegħek.",
+      "Taħt <strong>Min iwieġeb</strong>, żid in-nies li jwieġbu, agħżel l-aġent li jwieġeb lill-viżitaturi, u taħt <strong>Iwieġeb minn dawn il-folders</strong>, il-folders tad-Dokumenti li jista’ jwieġeb minnhom. L-istruzzjonijiet tal-aġent għal dan il-chat jiġu ssettjati hemm ukoll. Mingħajr folder, kull chat imur għat-tim tiegħek.",
       "Taħt <strong>Żommha sigura</strong>, żid is-sit tiegħek taħt <strong>Websajts permessi</strong> u issettja kemm tweġiba awtomatika kuljum jista’ jibgħat.",
       "Taħt <strong>Poġġiha fuq il-websajt tiegħek</strong>, agħfas <strong>Ikkopja l-kodiċi</strong> u ipejst il-linja fis-sit tiegħek, ftit qabel it-tag tal-għeluq tal-body."
     ],
@@ -37,7 +37,8 @@
       "Il-paġna turi <strong>Live fuq …</strong> ladarba l-bużżula titgħabba fuq is-sit tiegħek. Il-messaġġi jaslu fl-inbox tal-Clients.",
       "Taħt <strong>Show on</strong>, agħżel mowbajl, tablet u/jew kompjuter. Fil-bidu jkunu magħżula t-tlieta; neħħi l-għażliet kollha biex taħbi ċ-chat kullimkien. L-għażla tiddependi mill-wisa’ tal-browser: mowbajl taħt 768 px, tablet 768–1023 px, kompjuter minn 1024 px. Il-previżjoni tad-disinn tibqa’ tidher.",
       "Kollox fil-paġna tad-disinn jiġi salvat hekk kif tibdel. Biex tbiddel iċ-chat aktar tard, iftaħ minn <strong>Kanali</strong>, jew agħfas <strong>Impostazzjonijiet tal-kanal</strong> fil-inbox meta juri biss dak iċ-chat.",
-      "Biex tneħħi l-bużżula mill-websajt tiegħek, itfi <strong>Uri fuq il-websajt tiegħek</strong> taħt <strong>Poġġiha fuq il-websajt tiegħek</strong>. Tisparixxi f'ftit minuti, u l-konversazzjonijiet tagħha jibqgħu fl-inbox."
+      "Biex tneħħi l-bużżula mill-websajt tiegħek, itfi <strong>Uri fuq il-websajt tiegħek</strong> taħt <strong>Poġġiha fuq il-websajt tiegħek</strong>. Tisparixxi f'ftit minuti, u l-konversazzjonijiet tagħha jibqgħu fl-inbox.",
+      "Sakemm l-ebda aġent ma jwieġeb lill-viżitaturi, l-istatus tal-paġna jgħid <strong>L-ebda aġent għadu ma jwieġeb lill-viżitaturi</strong>, u t-tim tiegħek iwieġeb kull chat fl-Inbox."
     ],
     "figure": {
       "alt": "Il-paġna tad-disinn tal-chat tal-websajt, bi passi fuq ix-xellug u preview ħaj tal-bużżula u tal-panew tal-chat fuq il-lemin.",
@@ -79,12 +80,30 @@
     "title": "Agħżel min iwieġeb",
     "text": [
       "Fuq il-paġna ta’ kanal, <strong>Min jista’ jwieġeb</strong> jelenka n-nies: <strong>Wieġeb</strong> jaqra u jwieġeb, <strong>Maniġer</strong> jiddeċiedi wkoll min għandu aċċess u kif jitwaqqaf il-kanal. Agħfas <strong>Żid persuna</strong>, agħżel <strong>Rwol</strong> u agħfas <strong>Żid aċċess</strong>.",
-      "Taħt <strong>Aġenti</strong>, agħfas <strong>Agħżel aġent</strong>, agħżel ir-rwol tiegħu u agħfas <strong>Żid aġent</strong>. Aġent wieħed għal kull kanal jabbozza jew iwieġeb. Kulmin fit-tim jista’ jieħu konversazzjoni minn għandu f’kull ħin."
+      "Taħt <strong>Aġenti</strong>, agħfas <strong>Agħżel aġent</strong>, agħżel ir-rwol tiegħu u agħfas <strong>Żid aġent</strong>. Aġent wieħed għal kull kanal jabbozza jew iwieġeb; l-aġenti l-oħra tal-kanal jgħinu meta jintalbu jew jaqraw biss. Kulmin fit-tim jista’ jieħu konversazzjoni minn għandu f’kull ħin.",
+      "Kull aġent ta’ kanal jista’ jaqrah: il-konversazzjonijiet tal-kanal, il-messaġġi tiegħu f’kull lista tal-Outbox, inklużi dawk mibgħuta, u l-batches tiegħu ta’ outreach. Jaqrahom meta xi ħadd jitlob u fix-xogħol skedat tiegħu. Aġent b’<strong>Qari biss</strong> jieqaf hemm. Ir-rwoli l-oħra jgħinu wkoll, jabbozzaw jew iwieġbu.",
+      "Meta ħadd fuq il-kanal ma jabbozza jew iwieġeb, il-għażla tal-aġent toffri <strong>Jew ħaddem id-Direttur tal-Bejgħ li jipprovdi Nessie</strong>. Ara <hire>Ħaddem aġent li jipprovdi Nessie</hire>."
     ],
     "figure": {
       "alt": "It-taqsima Aġenti tal-paġna ta’ kanal, b’aġent issettjat biex iwieġeb awtomatikament u t-tliet rwoli li tista’ tagħżel minnhom.",
       "caption": "Kull aġent fuq kanal għandu rwol wieħed, minn li jgħin meta jintalab sa li jwieġeb awtomatikament."
     }
+  },
+  "instructions": {
+    "title": "Għid lill-aġent kif iwieġeb fuq dan il-kanal",
+    "text": [
+      "Aġent li jabbozza jew iwieġeb fuq kanal għandu kaxxa taħt ir-rwol tiegħu: <strong>Struzzjonijiet għat-tweġibiet lill-klijenti fuq dan il-kanal</strong>. Ikteb hemm dak li japplika għal dan il-kanal biss, bħat-ton, x’għandu joffri u meta jgħaddi l-konversazzjoni. L-istruzzjonijiet tal-aġent stess xorta japplikaw."
+    ],
+    "steps": [
+      "Iftaħ il-paġna tal-kanal u sib l-aġent taħt <strong>Aġenti</strong>. Fuq chat tas-sit, jinsab fil-pass <strong>Min iwieġeb</strong>.",
+      "Agħtih <strong>Abbozzi għall-approvazzjoni</strong> jew <strong>Iwieġeb awtomatikament</strong>, jew <strong>Abbozz</strong> fuq l-email. Il-kaxxa tidher taħt ir-rwol.",
+      "Ikteb l-istruzzjonijiet. Jinħażnu hekk kif tikteb."
+    ],
+    "after": [
+      "L-aġent jirċevihom kull darba li jasal messaġġ ta’ klijent fuq dan il-kanal, separati minn dak li kiteb il-klijent. Ma jaslulux imkien ieħor.",
+      "Jistgħu jkunu sa 4,000 karattru. Battal il-kaxxa biex tneħħihom.",
+      "It-tab <strong>Aċċess</strong> tal-aġent, taħt <strong>Kanali tal-Clients</strong>, jelenka kull kanal li jinsab fih u jekk għandux struzzjonijiet hemm."
+    ]
   },
   "services": {
     "title": "Ħalli l-klijenti jitolbu affarijiet",
@@ -118,6 +137,10 @@
       {
         "term": "Jeħtieġ li terġa’ tikkonnettja",
         "meaning": "Is-servizz waqaf milli jaċċetta l-aċċess ta’ Nessie. Agħfas <strong>Erġa’ ikkonnettja</strong>."
+      },
+      {
+        "term": "Qari biss",
+        "meaning": "L-aġent jaqra l-konversazzjonijiet tal-kanal, il-messaġġi tiegħu fl-Outbox u l-outreach tiegħu. Qatt ma jwieġeb, jabbozza jew iħejji messaġġi."
       }
     ]
   },

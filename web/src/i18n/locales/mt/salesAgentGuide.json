@@ -38,7 +38,7 @@
       },
       {
         "term": "Għodod tal-Outbox",
-        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> u <strong>Rewrite Client Messages</strong>. Iqiegħdu messaġġi fl-Outbox; ebda wieħed minnhom ma jibgħat."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> u <strong>Rewrite Client Messages</strong>. Iqegħdu messaġġi fl-Outbox, jaqraw kull lista tiegħu u jerġgħu jiktbu dak li tibgħat lura; l-ebda waħda ma tibgħat."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "Is-CRM tat-tim. Ara <crm>Kuntatti u s-CRM</crm>.",
       "Kanal tal-email jew numru tat-telefon f’Clients li minnu jitilqu l-messaġġi. Ara <channels>Kanali tal-klijenti</channels>.",
       "Sid tal-organizzazzjoni jew amministratur biex jagħti l-għodod li huma biss jistgħu jagħtu."
+    ]
+  },
+  "hire": {
+    "title": "Jew ħaddem id-Direttur tal-Bejgħ",
+    "text": [
+      "Minflok toħloq aġent tiegħek fil-pass li jmiss, tista’ tħaddem id-<strong>Direttur tal-Bejgħ</strong> li jipprovdi Nessie. Isegwi l-metodu tal-bejgħ ta’ Nessie, li jaqra fil-bidu ta’ kull kompitu. Isir aġent maqsum ordinarju tat-tim tiegħek, u tista’ tibdlu."
+    ],
+    "steps": [
+      "Iftaħ <strong>Admin</strong> › <strong>Agent Store</strong> u, taħt <strong>Ipprovdut minn Nessie</strong>, agħfas <strong>Ħaddem</strong> fuq il-kartuna tad-<strong>Direttur tal-Bejgħ</strong>.",
+      "Fuq il-paġna tiegħu, mur mal-<strong>L-ewwel passi</strong>: żidu mal-konversazzjoni ta’ proġett, agħtih rwol fuq kanal tal-Clients, ħallih jagħmel riċerka u jaqra r-rekords tal-klijenti. Kull linja tiftaħ il-post fejn jiġi ssettjat.",
+      "Imbagħad agħtih il-lista fid-Dokumenti u x-xogħol, kif fil-passi hawn taħt."
+    ],
+    "after": [
+      "Sakemm Nessie jippubblika l-metodu tal-bejgħ, il-kartuna tgħid li d-Direttur tal-Bejgħ għadu mhux disponibbli u ma jistax jinħadem. Aktar dwar it-tħaddim u kull linja: <hire>Ħaddem aġent li jipprovdi Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Clients</strong> u l-kanal tal-email jew in-numru tat-telefon li minnu jitilqu l-messaġġi.",
       "Taħt <strong>Aġenti</strong>, agħfas <strong>Agħżel aġent</strong> u agħżlu. Fuq kanal tal-email agħżel <strong>Fuq talba</strong>: “Jaqra u jabbozza meta jintalab. Irrevedi l-email u agħfas Ibgħat int stess.” Fuq kanali oħra r-rwol l-istess jismu <strong>Jgħin meta jintalab</strong>.",
       "Agħfas <strong>Żid aġent</strong>. Żomm kull aġent li diġà jwieġeb fuq il-kanal; dan wieħed jgħin biss meta jintalab.",
-      "Fit-tab <strong>Aċċess</strong> tal-aġent, fittex l-għodod għal <strong>client</strong> u iċċekkja li <strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> u <strong>Rewrite Client Messages</strong> huma mixgħula."
+      "Fuq it-tab <strong>Aċċess</strong> tal-aġent, fittex l-għodod għal <strong>client</strong> u ċċekkja li <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> u <strong>Rewrite Client Messages</strong> huma mixgħulin."
     ],
     "after": [
       "L-għodod u l-kanal huma żewġ passi separati. Bl-għodod mixgħula iżda l-aġent mhux fuq il-kanal, m’għandux fejn jħejji messaġġi.",
@@ -151,7 +165,7 @@
       "Editja l-kliem jekk trid, imbagħad ibgħatu, iskedah, jew ħallih għall-persuna li twieġeb fuq dak il-kanal."
     ],
     "after": [
-      "Il-kliem ħażin? <strong>Ibgħat lura lill-aġent…</strong> bin-nota. L-aġent jaqrah bl-<strong>Read Sent-Back Messages</strong> u jirritorna kitba mill-ġdid immarkata <strong>Imerġa’ kitba</strong>.",
+      "Il-kliem ħażin? <strong>Ibgħat lura lill-aġent…</strong> b’nota. L-aġent jaqraha b’<strong>Read The Outbox</strong> u jirritorna kitba mill-ġdid immarkata <strong>Miktub mill-ġdid</strong>.",
       "L-evidenza ħażina, bħar-ringiela ħażina jew il-kumpanija ħażina? Kitba mill-ġdid tibdel biss is-subject, it-test u r-raġuni, mhux l-evidenza. Agħfas <strong>Aqbeż</strong>, għid lill-aġent x’kien ħażin, u itlobu jħejji sostitut bħala talba ġdida, billi jgħid fir-raġuni liema messaġġ qed jissostitwixxi. It-talba l-qadima diġà żżomm dak l-indirizz u ma tiħudux darbtejn. Messaġġ miċħud jibqa’ taħt <strong>Imqabbeż</strong>; jitqiegħed fil-ġenb, mhux imħassar."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Affarijiet utli li jridu jkunu magħrufa",
     "items": [
-      "Il-preparazzjoni ma tibgħat xejn. Persuna biss li tista’ twieġeb fuq dak il-kanal tista’ tibgħat messaġġi tiegħu.",
+      "Il-preparazzjoni ma tibgħat xejn. Kulħadd fit-tim jista’ jaqra l-Outbox, imma persuna biss li tista’ twieġeb fuq dak il-kanal tista’ tibgħat il-messaġġi tiegħu.",
       "<strong>Iċċekkja l-aċċess</strong> fit-tab <strong>Aċċess</strong> tal-aġent jgħid b’kliem sempliċi x’jista’ jilħaq u għaliex.",
       "Ir-riċerka tal-aġent taħdem fuq il-mudell tiegħu u tuża l-krediti tat-tim tiegħek, sakemm il-mudell tiegħu ma jaħdimx fuq kompjuter tiegħek: ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>.",
-      "Messaġġi tal-Outbox huma għal persuna waħda kull wieħed. Biex tibgħat l-istess messaġġ lil lista sħiħa, uża batch ta’ outreach: ara <outreach>Outreach u l-Outbox</outreach>."
+      "Messaġġi tal-Outbox huma għal persuna waħda kull wieħed. Biex tibgħat l-istess messaġġ lil lista sħiħa, uża batch ta’ outreach: ara <outreach>Outreach u l-Outbox</outreach>.",
+      "L-aġent jaqra l-Outbox tal-kanali tiegħu f’kull lista, inkluż dak li ntbagħat, jekk wasalx u jekk il-klijent weġibx. Ix-xogħol skedat tiegħu jista’ jaqra l-Clients ukoll, u għalhekk reviżjoni ta’ kull ġimgħa ma teħtieġ lil ħadd preżenti. Ir-rekords tal-klijenti fix-xogħol skedat jinqraw bħala l-persuna li ħolqot l-iskeda.",
+      "L-Outbox fih emails u messaġġi tat-test. L-ewwel messaġġ lil negozju fuq Facebook jew Instagram minflok jitlaq mill-browser tat-tim, waqt li int mal-aġent fil-konversazzjoni tal-proġett. L-aġent juri lilek il-kont u l-kliem eżatt u jibgħat biss wara li taqbel. Nessie ma jistaqsix għal darb’oħra qabel jibgħat, għalhekk aqra l-kliem qabel taqbel. Jibgħat messaġġ wieħed kull darba, qatt bil-massa jew fuq skeda. Il-browser tat-tim jeħtieġ permess minn sid jew amministratur: ara <browsers>aġenti bil-browsers</browsers>."
     ]
   }
 }

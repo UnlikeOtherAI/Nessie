@@ -38,7 +38,7 @@
       },
       {
         "term": "Strumenti dell’Outbox",
-        "meaning": "<strong>Prepara messaggi ai clienti</strong>, <strong>Leggi i messaggi rimandati</strong> e <strong>Riscrivi messaggi ai clienti</strong>. Mettono i messaggi nell’Outbox; nessuno di loro invia."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> e <strong>Rewrite Client Messages</strong>. Mettono messaggi nell’Outbox, leggono ogni suo elenco e riscrivono ciò che rimandi indietro; nessuno li invia."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "Il CRM del team. Vedi <crm>Contatti e CRM</crm>.",
       "Un canale email o un numero di telefono in Clienti da cui partiranno i messaggi. Vedi <channels>Canali con i clienti</channels>.",
       "Un proprietario o amministratore dell’organizzazione a cui passare il lavoro, per gli strumenti che solo loro possono concedere."
+    ]
+  },
+  "hire": {
+    "title": "Oppure assumi il Direttore commerciale",
+    "text": [
+      "Invece di creare un tuo agente nel passaggio successivo, puoi assumere il <strong>Direttore commerciale</strong> fornito da Nessie. Segue il metodo di vendita di Nessie, che legge all’inizio di ogni attività. Diventa un normale agente condiviso del tuo team e puoi modificarlo."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> › <strong>Store degli agenti</strong> e, in <strong>Forniti da Nessie</strong>, premi <strong>Assumi</strong> sulla scheda del <strong>Direttore commerciale</strong>.",
+      "Sulla sua pagina, scorri <strong>Per iniziare</strong>: aggiungilo alla conversazione di un progetto, dagli un ruolo su un canale Clienti, permettigli di fare ricerche e di leggere le schede clienti. Ogni riga apre il punto in cui si imposta.",
+      "Poi dagli l’elenco in Documenti e il lavoro, come nei passaggi seguenti."
+    ],
+    "after": [
+      "Finché Nessie non ha pubblicato il metodo di vendita, la scheda dice che il Direttore commerciale non è ancora disponibile e non si può assumere. Di più sull’assunzione e su ogni riga: <hire>Assumere un agente fornito da Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Apri <strong>Admin</strong> › <strong>Clienti</strong> e il canale email o il numero di telefono da cui partiranno i messaggi.",
       "In <strong>Agenti</strong>, premi <strong>Scegli un agente</strong> e selezionalo. Su un canale email scegli <strong>Su richiesta</strong>: «Legge e redige quando richiesto. Rivedi l’email e premi Invia tu stesso.» Sugli altri canali lo stesso ruolo si chiama <strong>Aiuta su richiesta</strong>.",
       "Premi <strong>Aggiungi agente</strong>. Mantieni qualsiasi agente che già risponde al canale; questo aiuta solo su richiesta.",
-      "Nella scheda <strong>Accesso</strong> dell’agente, cerca tra gli strumenti <strong>client</strong> e verifica che <strong>Prepara messaggi ai clienti</strong>, <strong>Leggi i messaggi rimandati</strong> e <strong>Riscrivi messaggi ai clienti</strong> siano attivi."
+      "Nella scheda <strong>Accesso</strong> dell’agente, cerca tra gli strumenti <strong>client</strong> e controlla che <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> e <strong>Rewrite Client Messages</strong> siano attivi."
     ],
     "after": [
       "Gli strumenti e il canale sono due passaggi separati. Con gli strumenti attivi ma l’agente non nel canale, non ha da dove preparare i messaggi.",
@@ -151,7 +165,7 @@
       "Modifica le parole se vuoi, poi invialo, pianificalo, oppure lascialo alla persona che risponde su quel canale."
     ],
     "after": [
-      "Parole sbagliate? <strong>Rimanda all’agente…</strong> con una nota. L’agente la legge con <strong>Leggi i messaggi rimandati</strong> e restituisce una riscrittura contrassegnata come <strong>Riscritto</strong>.",
+      "Parole sbagliate? <strong>Rimanda all’agente…</strong> con una nota. L’agente la legge con <strong>Read The Outbox</strong> e restituisce una riscrittura contrassegnata come <strong>Riscritto</strong>.",
       "Prove sbagliate, per esempio la riga sbagliata o l’azienda sbagliata? Una riscrittura cambia solo l’oggetto, il testo e il motivo, non le prove. Premi <strong>Salta</strong>, spiega all’agente cosa era sbagliato, e chiedigli di preparare un sostituto come nuova richiesta, indicando nel motivo quale messaggio sostituisce. La vecchia richiesta contiene già quell’indirizzo e non lo accetterà due volte. Un messaggio saltato resta sotto <strong>Saltati</strong>; viene messo da parte, non eliminato."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Da sapere",
     "items": [
-      "La preparazione non invia nulla. Solo una persona che può rispondere su quel canale può inviarne i messaggi.",
+      "La preparazione non invia nulla. Tutto il team può leggere l’Outbox, ma solo una persona che può rispondere su quel canale può inviarne i messaggi.",
       "<strong>Verifica accesso</strong> nella scheda <strong>Accesso</strong> dell’agente spiega con parole semplici cosa può raggiungere e perché.",
       "La ricerca dell’agente gira sul suo modello e usa i crediti del tuo team, a meno che il suo modello non giri su un computer tuo: vedi <localModels>Modelli IA sui tuoi computer</localModels>.",
-      "I messaggi dell’Outbox sono per una persona alla volta. Per inviare lo stesso messaggio a un intero elenco, usa un lotto di outreach: vedi <outreach>Outreach e Outbox</outreach>."
+      "I messaggi dell’Outbox sono per una persona alla volta. Per inviare lo stesso messaggio a un intero elenco, usa un lotto di outreach: vedi <outreach>Outreach e Outbox</outreach>.",
+      "L’agente legge l’Outbox dei suoi canali in ogni elenco, compreso ciò che è stato inviato, se è arrivato e se il cliente ha risposto. Anche il suo lavoro pianificato può leggere Clienti, quindi una revisione settimanale non richiede nessuno. Le schede clienti nel lavoro pianificato vengono lette come la persona che ha creato la pianificazione.",
+      "L’Outbox contiene email e messaggi di testo. Un primo messaggio a un’azienda su Facebook o Instagram parte invece dal browser del team, mentre sei con l’agente nella conversazione del progetto. L’agente ti mostra l’account e le parole esatte e invia solo dopo il tuo consenso. Nessie non chiede di nuovo prima di inviare, quindi leggi le parole prima di accettare. Invia un messaggio alla volta, mai in blocco né con una pianificazione. Il browser del team richiede un’autorizzazione di un proprietario o amministratore: vedi <browsers>agenti con browser</browsers>."
     ]
   }
 }
