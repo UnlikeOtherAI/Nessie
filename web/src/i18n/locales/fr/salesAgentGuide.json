@@ -48,7 +48,7 @@
   "where": {
     "title": "Où le trouver",
     "items": [
-      "L’agent : <strong>Admin</strong> › <strong>Agents</strong> › <strong>Partagés</strong>, puis ses onglets <strong>Accès</strong> et <strong>Réglages</strong>.",
+      "L’agent : <strong>Admin</strong> › <strong>Agents</strong>, puis ouvrez-le : <strong>À propos</strong> contient ses réglages et <strong>Avancé</strong> › <strong>Accès</strong> ce à quoi il peut accéder.",
       "La source : <strong>Docs</strong>, le dossier avec votre liste, puis <strong>Partage &amp; réglages</strong>.",
       "Le canal : <strong>Admin</strong> › <strong>Clients</strong>, puis la page du canal.",
       "Le résultat : <strong>Clients</strong> › <strong>Boîte d’envoi</strong> › <strong>À vérifier</strong>, et les fiches dans <strong>Clients</strong> › <strong>Contacts</strong> et <strong>Entreprises</strong>."
@@ -70,7 +70,7 @@
       "Utilisez le sélecteur d’équipe pour choisir l’équipe pour laquelle l’agent travaillera. Tout ce qui suit se passe dans cette équipe.",
       "Ouvrez <strong>Admin</strong> › <strong>Agents</strong> et appuyez sur <strong>Embaucher un agent</strong>.",
       "Décrivez le travail au Responsable RH, par exemple : « Un agent partagé qui recherche les bars de notre liste dans Docs, conserve ce qu’il trouve dans le CRM et prépare un premier e-mail que nous vérifierons. Il n’envoie jamais rien. » Choisissez <strong>Pour toute l’équipe</strong>.",
-      "Vérifiez le nom, les instructions et le modèle dans le <strong>Brouillon</strong>, puis appuyez sur <strong>Embaucher</strong>. Il apparaît sous <strong>Partagés</strong>."
+      "Vérifiez le nom, les instructions et le modèle dans le <strong>Brouillon</strong>, puis appuyez sur <strong>Embaucher</strong>. Il apparaît dans la liste des agents, marqué <strong>Toute l’équipe</strong>."
     ],
     "after": [
       "Pour en savoir plus sur l’embauche et la configuration des agents : <agents>Agents</agents>."

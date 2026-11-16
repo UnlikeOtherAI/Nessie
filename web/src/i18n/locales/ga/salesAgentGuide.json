@@ -48,7 +48,7 @@
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
-      "An gníomhaire: <strong>Admin</strong> › <strong>Gníomhairí</strong> › <strong>Comhroinnte</strong>, ansin a chluaisíní <strong>Rochtain</strong> agus <strong>Socruithe</strong>.",
+      "An gníomhaire: <strong>Admin</strong> › <strong>Gníomhairí</strong>, ansin oscail é: coinníonn <strong>Maidir leis</strong> a shocruithe agus <strong>Ardchéimnithe</strong> › <strong>Rochtain</strong> an méid a fhéadfaidh sé a bhaint amach.",
       "An fhoinse: <strong>Docs</strong>, an fillteán a bhfuil do liosta ann, ansin <strong>Roinnt & socruithe</strong>.",
       "An cainéal: <strong>Admin</strong> › <strong>Clients</strong>, ansin leathanach an chainéil.",
       "An toradh: <strong>Clients</strong> › <strong>Bosca Amach</strong> › <strong>Le athbhreithniú</strong>, agus na taifid i <strong>Clients</strong> › <strong>Teagmhálaithe</strong> agus <strong>Gnólachtaí</strong>."
@@ -70,7 +70,7 @@
       "Úsáid an athraitheoir foirne chun an fhoireann a roghnú a oibreoidh an gníomhaire di. Tarlaíonn gach rud thíos sa fhoireann sin.",
       "Oscail <strong>Admin</strong> › <strong>Gníomhairí</strong> agus brúigh <strong>Fostaigh gníomhaire</strong>.",
       "Déan cur síos ar an jab don Cheannasaí Acmhainní Daonna, mar shampla: “Gníomhaire comhroinnte a dhéanann taighde ar thábhairní ón liosta atá againn sna Doiciméid, a choinníonn an méid a aimsíonn sé sa CRM agus a ullmhaíonn ríomhphost tosaigh dúinn le seiceáil. Ní sheolann sé rud ar bith riamh.” Roghnaigh <strong>An fhoireann ar fad</strong>.",
-      "Seiceáil an t-ainm, na treoracha agus an tsamhail sa <strong>Dréacht</strong>, ansin brúigh <strong>Fostaigh</strong>. Léirítear é faoi <strong>Comhroinnte</strong>."
+      "Seiceáil an t-ainm, na treoracha agus an tsamhail sa <strong>Dréacht</strong>, ansin brúigh <strong>Fostaigh</strong>. Léirítear é i liosta na ngníomhairí, marcáilte <strong>An fhoireann ar fad</strong>."
     ],
     "after": [
       "Tuilleadh ar ghníomhairí a fhostú agus a shocrú: <agents>Gníomhairí</agents>."

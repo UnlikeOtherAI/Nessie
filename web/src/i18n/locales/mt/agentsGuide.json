@@ -3,7 +3,7 @@
   "where": {
     "title": "Fejn issibu",
     "items": [
-      "<strong>Amministrazzjoni</strong> fil-kolonna tax-xellug → <strong>Aġenti</strong>. Il-lista għandha tliet tabs: <strong>Tiegħi</strong>, <strong>Kondiviżi</strong> u <strong>Integrati</strong>.",
+      "<strong>Amministrazzjoni</strong> fil-kolonna tax-xellug → <strong>Aġenti</strong>. Lista waħda turi kull aġent li tista’ tara, b’qasam tat-tiftix fuqha. Tikketta ħdejn kull isem tgħid għal min jaħdem l-aġent: <strong>Jiena biss</strong> jew <strong>It-tim kollu</strong>.",
       "<strong>Qabbad aġent</strong> fuq nett ta’ din il-lista, jew il-menu <strong>Oħloq</strong> → <strong>Aġent</strong>, jibda l-istess fluss.",
       "Agħżel aġent fil-lista biex tiftaħ il-paġna tiegħu. <strong>Iftaħ konversazzjoni</strong> fuq dik il-paġna jitkellem miegħu.",
       "F’konversazzjoni ma’ aġent wieħed, <strong>Iftaħ il-paġna tal-aġent</strong> fl-intestatura tiftaħ il-paġna tiegħu. Fuq skrin żgħir tinsab taħt <strong>Azzjonijiet oħra tal-paġna</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>L-Assistent Personali tiegħek.</strong> Kulħadd għandu wieħed. Il-konversazzjoni tiegħu hija privata għalik, u hemm jaħdem bil-permessi tiegħek: id-dokumenti tiegħek, il-kontijiet tiegħek, il-proġetti tiegħek.",
       "<strong>Aġenti integrati.</strong> Immarkati <strong>Ipprovdut minn Nessie</strong> u l-istess fi kwalunkwe tim. Kull wieħed għandu konversazzjoni privata miegħek, jaħdem hemm bil-permessi tiegħek, u jinbidel biss meta Nessie jiġi aġġornat.",
-      "<strong>L-aġenti tiegħek stess.</strong> Dawk li tqabbad int. Aġent li jaħdem għalik biss jidher taħt <strong>Tiegħi</strong>; wieħed li jaħdem għat-tim kollu taħt <strong>Kondiviżi</strong>."
+      "<strong>L-aġenti tiegħek stess.</strong> Dawk li tqabbad int. Aġent li jaħdem għalik biss huwa mmarkat <strong>Jiena biss</strong>; wieħed li jaħdem għat-tim kollu huwa mmarkat <strong>It-tim kollu</strong>."
     ],
     "builtInIntro": "L-aġenti integrati huma:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Disinjatur tad-dashboards</strong> — jibni dashboards mid-dejta tiegħek.",
       "<strong>CFO</strong> — jerġa’ jibni u jżomm il-kotba ta’ kumpanija minn ir-rekords reali tagħha, bħala abbozzi jew b’mod sħiħ.",
       "<strong>Disinjatur tal-wireframes</strong> — jeditja wireframes li jistgħu jiġu kklikkjati.",
-      "<strong>App Release Agent</strong> — Jieħu f’idejh proċess eżistenti ta’ rilaxx tal-apps jew jgħin biex jinħoloq wieħed. Iftaħ il-konversazzjoni mil-lista tal-aġenti integrati. Mal-ewwel użu, agħżel korrezzjonijiet awtonomi jew l-approvazzjoni finali tiegħek. Qabbad il-kontijiet u l-kompjuters meħtieġa. L-aġent jiċċekkja n-noti tar-rilaxx, il-qbid tal-iskrin, id-deskrizzjonijiet u l-kompatibbiltà tal-API u jsegwi l-iskeda u l-permessi miftiehma. Jista’ jkun meħtieġ li terġa’ tidħol jekk l-aċċess jiskadi."
+      "<strong>App Release Agent</strong> — Jieħu f’idejh proċess eżistenti ta’ rilaxx tal-apps jew jgħin biex jinħoloq wieħed. Iftaħu mil-lista tal-aġenti. Mal-ewwel użu, agħżel korrezzjonijiet awtonomi jew l-approvazzjoni finali tiegħek. Qabbad il-kontijiet u l-kompjuters meħtieġa. L-aġent jiċċekkja n-noti tar-rilaxx, il-qbid tal-iskrin, id-deskrizzjonijiet u l-kompatibbiltà tal-API u jsegwi l-iskeda u l-permessi miftiehma. Jista’ jkun meħtieġ li terġa’ tidħol jekk l-aċċess jiskadi."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Min jista’ jużah u min jista’ jbiddlu",
     "items": [
-      "<strong>Privat</strong> — int biss tista’ tara u tibgħat messaġġ lill-aġent, u jaħdem biss fil-konversazzjoni privata tiegħek magħhu.",
-      "<strong>Kondiviż</strong> — l-aġent jista’ jaħdem fil-kanali kondiviżi. Nies li jistgħu jaraw dawk il-kanali jistgħu jsibuh; nies li jistgħu jippostjaw hemm jistgħu jindirizzawh. Żidu għal kanal mill-<strong>Dettalji</strong> → <strong>Aġenti</strong> tal-kanal.",
+      "<strong>Jiena biss</strong> — int biss tista’ tara u tibgħat messaġġ lill-aġent, u jaħdem biss fil-konversazzjoni privata tiegħek magħhu.",
+      "<strong>It-tim kollu</strong> — l-aġent jista’ jaħdem fil-kanali kondiviżi. Nies li jistgħu jaraw dawk il-kanali jistgħu jsibuh; nies li jistgħu jippostjaw hemm jistgħu jindirizzawh. Żidu għal kanal mill-<strong>Dettalji</strong> → <strong>Aġenti</strong> tal-kanal.",
       "Għal min jaħdem aġent, għalik biss jew għat-tim kollu, jintgħażel meta tqabbdu u ma jistax jinbidel wara."
     ],
     "ownershipIntro": "<strong>Avvanzat</strong> → <strong>Aċċess</strong> → <strong>Min jista’ juża</strong> jgħid min jimmaniġġa l-aġent:",
@@ -237,7 +237,7 @@
     "title": "X’ifissru l-kliem",
     "items": [
       "<strong>Ipprovdut minn Nessie</strong> — aġent integrat. Tista’ taqra l-paġna tiegħu, iżda l-issettjar tiegħu jinbidel biss meta Nessie jiġi aġġornat.",
-      "<strong>Privat</strong> / <strong>Kondiviż</strong> — min jista’ jara u juża l-aġent.",
+      "<strong>Jiena biss</strong> / <strong>It-tim kollu</strong> — għal min jaħdem l-aġent.",
       "<strong>Int proprjetarju</strong> / <strong>Tim proprjetarju</strong> — min jista’ jbiddlu.",
       "<strong>Għajnuna temporanja</strong> — aġent temporanju li aġent ieħor beda għal parti mix-xogħol tiegħu.",
       "<strong>Jeħtieġ attenzjoni</strong> — fit-tab Dwar: xi ħaġa tfixkel lill-aġent milli jaħdem kif suppost, bħal mudell li m’għadux joffru jew trigger li waqaf. Jgħaqqad għas-soluzzjoni."

@@ -3,7 +3,7 @@
   "where": {
     "title": "On trobar-ho",
     "items": [
-      "<strong>Admin</strong> a la barra de l'esquerra → <strong>Agents</strong>. La llista té tres pestanyes: <strong>Els meus</strong>, <strong>Compartits</strong> i <strong>Integrats</strong>.",
+      "<strong>Admin</strong> a la barra de l'esquerra → <strong>Agents</strong>. Una sola llista mostra tots els agents que pots veure, amb un camp de cerca a sobre. Una etiqueta al costat de cada nom indica per a qui treballa l'agent: <strong>Només jo</strong> o <strong>Tot l'equip</strong>.",
       "<strong>Contracta un agent</strong> a la part superior d'aquesta llista, o el menú <strong>Crea</strong> → <strong>Agent</strong>, inicia el mateix procés.",
       "Selecciona un agent de la llista per obrir la seva pàgina. <strong>Obre la conversa</strong> a aquesta pàgina et permet parlar-hi.",
       "En una conversa amb un sol agent, <strong>Obre la pàgina de l’agent</strong> a la barra de títol obre la seva pàgina. En una pantalla petita és a <strong>Més accions de la pàgina</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>El teu Assistent personal.</strong> Tothom en té un. La seva conversa és privada per a tu, i allà treballa amb els teus permisos: els teus documents, els teus comptes, els teus projectes.",
       "<strong>Agents integrats.</strong> Estan marcats com a <strong>Proporcionat per Nessie</strong> i són iguals a tots els equips. Cadascun té una conversa privada amb tu, hi treballa amb els teus permisos i només canvia quan s'actualitza Nessie.",
-      "<strong>Els teus propis agents.</strong> Els que contractes tu. Un agent que treballa només per a tu apareix a <strong>Els meus</strong>; un que treballa per a tot l'equip, a <strong>Compartits</strong>."
+      "<strong>Els teus propis agents.</strong> Els que contractes tu. Un agent que treballa només per a tu apareix marcat com a <strong>Només jo</strong>; un que treballa per a tot l'equip, com a <strong>Tot l'equip</strong>."
     ],
     "builtInIntro": "Els agents integrats són:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dissenyador de quadres de comandament</strong> — construeix quadres de comandament a partir de les teves dades.",
       "<strong>CFO</strong> — reconstrueix i manté els llibres d'una empresa a partir dels seus registres reals, com a esborranys o en tot el seu conjunt.",
       "<strong>Dissenyador de maquetes</strong> — edita maquetes clicables.",
-      "<strong>App Release Agent</strong> — Assumeix un procés de publicació d’aplicacions existent o ajuda a crear-ne un. Obriu la conversa des de la llista d’agents integrats. En el primer ús, trieu correccions autònomes o la vostra aprovació final. Connecteu els comptes i ordinadors necessaris. Revisa notes de versió, captures, descripcions i compatibilitat de l’API i respecta el calendari i els permisos acordats. Si l’accés caduca, pot caldre tornar a iniciar sessió."
+      "<strong>App Release Agent</strong> — Assumeix un procés de publicació d’aplicacions existent o ajuda a crear-ne un. Obriu-lo des de la llista d’agents. En el primer ús, trieu correccions autònomes o la vostra aprovació final. Connecteu els comptes i ordinadors necessaris. Revisa notes de versió, captures, descripcions i compatibilitat de l’API i respecta el calendari i els permisos acordats. Si l’accés caduca, pot caldre tornar a iniciar sessió."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Qui el pot fer servir i qui el pot canviar",
     "items": [
-      "<strong>Privat</strong> — només tu pots veure l'agent i enviar-li missatges, i només treballa a la teva conversa privada amb ell.",
-      "<strong>Compartit</strong> — l'agent pot treballar en canals compartits. Les persones que poden veure aquests canals el poden trobar; les que hi poden publicar li poden adreçar missatges. Afegeix-lo a un canal des de <strong>Detalls</strong> → <strong>Agents</strong> del canal.",
+      "<strong>Només jo</strong> — només tu pots veure l'agent i enviar-li missatges, i només treballa a la teva conversa privada amb ell.",
+      "<strong>Tot l'equip</strong> — l'agent pot treballar en canals compartits. Les persones que poden veure aquests canals el poden trobar; les que hi poden publicar li poden adreçar missatges. Afegeix-lo a un canal des de <strong>Detalls</strong> → <strong>Agents</strong> del canal.",
       "Per a qui treballa un agent, només per a tu o per a tot l'equip, s'escull en contractar-lo i després no es pot canviar."
     ],
     "ownershipIntro": "<strong>Avançat</strong> → <strong>Accés</strong> → <strong>Qui el pot fer servir</strong> indica qui gestiona l’agent:",
@@ -237,7 +237,7 @@
     "title": "Què volen dir les paraules",
     "items": [
       "<strong>Proporcionat per Nessie</strong> — un agent integrat. Pots llegir la seva pàgina, però la seva configuració només canvia quan s'actualitza Nessie.",
-      "<strong>Privat</strong> / <strong>Compartit</strong> — qui pot veure i fer servir l'agent.",
+      "<strong>Només jo</strong> / <strong>Tot l'equip</strong> — per a qui treballa l'agent.",
       "<strong>Propietat teva</strong> / <strong>Propietat de l'equip</strong> — qui el pot canviar.",
       "<strong>Ajudant</strong> — un agent temporal que un altre agent ha iniciat per a una part de la seva feina.",
       "<strong>Cal atenció</strong> — a la pestanya Quant a: alguna cosa impedeix que l’agent funcioni com hauria, com ara un model que ja no s’ofereix o un disparador que s’ha aturat. Enllaça amb la solució."

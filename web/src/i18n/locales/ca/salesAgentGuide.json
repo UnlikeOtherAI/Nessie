@@ -48,7 +48,7 @@
   "where": {
     "title": "On trobar-ho",
     "items": [
-      "L'agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Compartits</strong>, i després les seves pestanyes <strong>Accés</strong> i <strong>Configuració</strong>.",
+      "L'agent: <strong>Admin</strong> › <strong>Agents</strong>, i després obre'l: <strong>Quant a</strong> conté la seva configuració i <strong>Avançat</strong> › <strong>Accés</strong> allò a què pot arribar.",
       "La font: <strong>Docs</strong>, la carpeta amb la teva llista, i després <strong>Compartició &amp; configuració</strong>.",
       "El canal: <strong>Admin</strong> › <strong>Clients</strong>, i després la pàgina del canal.",
       "El resultat: <strong>Clients</strong> › <strong>Safata de sortida</strong> › <strong>Per revisar</strong>, i els registres a <strong>Clients</strong> › <strong>Contactes</strong> i <strong>Empreses</strong>."
@@ -70,7 +70,7 @@
       "Fes servir el selector d'equip per triar l'equip per al qual treballarà l'agent. Tot el que segueix passa en aquest equip.",
       "Obre <strong>Admin</strong> › <strong>Agents</strong> i prem <strong>Contracta un agent</strong>.",
       "Descriu la feina al Responsable de RH, per exemple: «Un agent compartit que investiga pubs de la nostra llista a Docs, desa el que troba al CRM i prepara un primer correu perquè el revisem. Mai no envia res.» Tria <strong>Tot l'equip</strong>.",
-      "Revisa el nom, les instruccions i el model a l'<strong>Esborrany</strong>, i després prem <strong>Contracta</strong>. Apareix a <strong>Compartits</strong>."
+      "Revisa el nom, les instruccions i el model a l'<strong>Esborrany</strong>, i després prem <strong>Contracta</strong>. Apareix a la llista d'agents, marcat com a <strong>Tot l'equip</strong>."
     ],
     "after": [
       "Més sobre la contractació i la configuració dels agents: <agents>Agents</agents>."
