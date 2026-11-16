@@ -1,4 +1,5 @@
 import { useCallback, useMemo, type FormEvent, type ReactNode } from 'react'
+import { useAgentDetail } from '../../../facades/agents/hooks'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type {
@@ -175,6 +176,9 @@ export const ChannelAgentInfoDrawer = ({
     [agents],
   )
   const selectedAgentRecord = agent && !isPersonalAssistantPresence(agent) ? agent : null
+  // The catalogue row leaves the instructions out; the agent's record has them.
+  const record = useAgentDetail(selectedAgentRecord?.id).data
+  const instructions = record?.id === selectedAgentRecord?.id ? record?.systemPrompt : undefined
   const agentMessages = useMemo(
     () =>
       selectedAgentRecord
@@ -330,9 +334,9 @@ export const ChannelAgentInfoDrawer = ({
                 {t('agentInfo.close')}
               </button>
             </div>
-            {agent.systemPrompt ? (
+            {instructions ? (
               <p className="mt-4 line-clamp-3 text-xs leading-5 text-[color:var(--tx2)]">
-                {agent.systemPrompt}
+                {instructions}
               </p>
             ) : null}
             <button

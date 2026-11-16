@@ -157,6 +157,7 @@ export const listAgentsForUser = async (
   const agents = await prisma.agent.findMany({
     where: buildAgentEntitlementWhere(scope),
     include: agentEntitlementInclude(scope),
+    ...(options.instructions === false ? { omit: { systemPrompt: true, speakingStyle: true } } : {}),
     orderBy: { createdAt: 'asc' },
   })
 
@@ -269,8 +270,8 @@ export const listAgentsPage = async (
  * `AgentRecordReadOptions`) and no instructions, which are the bulk of a
  * record and are read with the agent itself (`GET /api/agents/:id`).
  */
-const LIST_ROW: AgentRecordReadOptions = { activity: false }
-const LIST_ROW_OMIT = { systemPrompt: true } satisfies Prisma.AgentOmit
+const LIST_ROW: AgentRecordReadOptions = { activity: false, instructions: false }
+const LIST_ROW_OMIT = { systemPrompt: true, speakingStyle: true } satisfies Prisma.AgentOmit
 
 /**
  * A page of `where` by `lower(name)` then id, keyset in both directions.

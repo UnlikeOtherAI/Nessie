@@ -117,6 +117,11 @@ export type AgentRecordReadOptions = {
    * `updatedAt` and no run is live. The one-agent record keeps it.
    */
   activity?: boolean
+  /**
+   * Read the instructions and speaking style. Off for the catalogue every page
+   * reads: they are the bulk of a row and only the agent's own record shows them.
+   */
+  instructions?: boolean
 }
 
 /** Map entitled agent rows to records, with their activity read as above. */

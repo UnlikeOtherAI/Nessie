@@ -478,4 +478,20 @@ export const AgentRecordSchema = z.object({
 })
 export type AgentRecord = z.infer<typeof AgentRecordSchema>
 
+/**
+ * A row of the agent catalogue every page reads (`GET /api/agents`, with or
+ * without `?scope=all`): who an agent is, where it lives and who may use it.
+ * What configures it at length — its instructions, speaking style and tool
+ * policy — is read with
+ * the agent itself (`GET /api/agents/:id`), not sent to every page for every
+ * agent. The small fields stay: channel surfaces draw an agent's model and
+ * browser state from its row. Every field it leaves out is optional on
+ * `AgentRecordSchema`, so an older client still parses a catalogue row.
+ */
+export const AgentCatalogueRecordSchema = AgentRecordSchema.omit({
+  systemPrompt: true, speakingStyle: true, toolPolicy: true,
+  currentRunId: true, currentToolName: true, currentToolStartedAt: true,
+})
+export type AgentCatalogueRecord = z.infer<typeof AgentCatalogueRecordSchema>
+
 export * from './agent-trigger-records.js'

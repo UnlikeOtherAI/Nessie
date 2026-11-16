@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
 import { agentActivityChannelWhere, findEntitledAgent, listAgentsForUser, listAgentsPage, prepareAgentEntitlementScope } from '@nessie/team-admin'
-import { AgentRecordSchema, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
+import { AgentCatalogueRecordSchema, AgentRecordSchema, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
@@ -82,7 +82,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
         includeSystemManaged: true, sourceActor: actorContext,
       }, listQuery.listTab, { ...listQuery, q: listQuery.q || undefined })
       const owners = await hydrateAgentOwnerNames(deps, actorContext, page.data)
-      return createApiResponse(AgentRecordSchema.array().parse(owners), page.meta)
+      return createApiResponse(AgentCatalogueRecordSchema.array().parse(owners), page.meta)
     }
     const agents = await listAgentsForUser(
       prisma,
@@ -90,11 +90,12 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       actorContext.tenant.organizationId,
       selectedTeamIdOf(actorContext.tenant),
       isOrganizationAdmin,
-      // The shell's catalogue on every page: rows without activity probes. The
-      // drawer that shows an agent's last activity reads its record.
-      includeSystemManaged, actorContext, { activity: false },
+      // The shell's catalogue on every page: catalogue rows, without activity
+      // probes or instructions. What shows those reads the agent's record.
+      includeSystemManaged, actorContext, { activity: false, instructions: false },
     )
-    return createApiResponse(AgentRecordSchema.array().parse(await hydrateAgentOwnerNames(deps, actorContext, agents)))
+    return createApiResponse(AgentCatalogueRecordSchema.array().parse(
+      await hydrateAgentOwnerNames(deps, actorContext, agents)))
   })
 
 }

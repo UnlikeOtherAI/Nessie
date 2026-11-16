@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { useCallback, useMemo } from 'react'
 import { ApiClientError } from '@nessie/client-core'
-import { AgentAttentionResponseSchema, AgentAvailabilityProjectionSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
+import { AgentAttentionResponseSchema, AgentAvailabilityProjectionSchema, AgentCatalogueRecordSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
 import {
   infiniteQueryOptions,
   queryOptions,
@@ -14,6 +14,7 @@ import {
 } from '@tanstack/react-query'
 import type {
   AgentAttentionResponse,
+  AgentCatalogueRecord,
   AgentModelOption,
   AgentAvailabilityProjection,
   AgentActivityResponse,
@@ -37,8 +38,9 @@ export type AgentListScope = 'all' | 'visible'
 export type PausedPrivateAgentCount = { count: number }
 
 /** The default endpoint's rows: neither the Personal Assistant nor the managed system tier. */
-const isSystemTier = (agent: AgentRecord) => agent.systemManaged === true || agent.agentKind === 'personal_assistant'
-const visibleAgents = (rows: AgentRecord[]) => rows.filter((agent) => !isSystemTier(agent))
+const isSystemTier = (agent: AgentCatalogueRecord) =>
+  agent.systemManaged === true || agent.agentKind === 'personal_assistant'
+const visibleAgents = (rows: AgentCatalogueRecord[]) => rows.filter((agent) => !isSystemTier(agent))
 
 /**
  * The agents the caller is entitled to see, read once. `?scope=all` is the
@@ -51,9 +53,9 @@ export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope 
   const apiClient = useApiClient()
   const scope = options?.scope ?? 'visible'
 
-  return useQuery<AgentRecord[], Error, AgentRecord[]>({
+  return useQuery<AgentCatalogueRecord[], Error, AgentCatalogueRecord[]>({
     queryKey: agentKeys.allScopes,
-    queryFn: () => apiClient.get('/api/agents?scope=all', AgentRecordSchema.array()),
+    queryFn: () => apiClient.get('/api/agents?scope=all', AgentCatalogueRecordSchema.array()),
     ...(scope === 'visible' ? { select: visibleAgents } : {}),
     enabled: options?.enabled ?? true,
   })
