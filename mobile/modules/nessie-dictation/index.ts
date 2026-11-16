@@ -18,7 +18,7 @@ const native = requireNativeModule<{
   addListener(event: 'keyboardAudioCancelled', listener: (audio: { id: string; timedOut: boolean }) => void): { remove(): void }
   addListener(event: 'keyboardSessionEnded', listener: () => void): { remove(): void }
   addListener(event: 'recordingInterrupted', listener: () => void): { remove(): void }
-  /** A closed segment (30 s, or at least 15 s ending in 0.5 s of near-silence), in capture order. */
+  /** A closed segment, in capture order: at least 15 s ending in 0.5 s of near-silence, or at most 30 s split at its quietest 20 ms in the last 5 s. */
   addListener(event: 'recordingSegment', listener: (segment: { audioBase64: string }) => void): { remove(): void }
   /** The one-hour cap was reached; capture has stopped and `stopRecording()` returns the tail. */
   addListener(event: 'recordingLimit', listener: () => void): { remove(): void }
