@@ -29,7 +29,8 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
       ['import', 'unverified_import', 'user', ownerId])
     assert.equal(version.basisScopes.length, 0)
     assert.equal(version.disclosureSources.length, 0)
-    const response = await fetch(`${API_URL}/api/knowledge-base/attachments/${version.attachmentId}/download`,
+    // A version's bytes are read through that exact version's download, which rechecks its disclosure.
+    const response = await fetch(`${API_URL}/api/knowledge-base/pages/${page.id}/versions/${version.id}/download`,
       { headers: { authorization: `Bearer ${token}` } })
     assert.equal(response.status, 200)
     const text = await response.text()
@@ -43,8 +44,8 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
   assert.equal(document.publishedVersion.basisScopes.length, 0)
   assert.equal(document.publishedVersion.disclosureSources.length, 0)
   assert.ok(document.publishedVersion.attachmentId, 'the added document is a reachable artifact')
-  const documentResponse = await fetch(`${API_URL}/api/knowledge-base/attachments/`
-    + `${document.publishedVersion.attachmentId}/download`, { headers: { authorization: `Bearer ${token}` } })
+  const documentResponse = await fetch(`${API_URL}/api/knowledge-base/pages/${document.id}/versions/`
+    + `${document.publishedVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })
   assert.equal(documentResponse.status, 200)
   assert.equal(await documentResponse.text(), `# Handover method\n\n${DOCUMENT}`)
   const schedules = await prisma.agentTrigger.findMany({ where: { agentId: id } })
