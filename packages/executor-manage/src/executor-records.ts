@@ -94,11 +94,14 @@ export const getExecutorForUser = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   executorId: string,
+  // Only a pairing attempt's own outcome read looks past removal; every people-facing read hides it.
+  options: { includeRemoved?: boolean } = {},
 ): Promise<{ executor: ExecutorRecord; access: ExecutorHumanAccess } | null> => {
   const userId = requireHumanActor(actorContext)
   if (!userId) return null
   const executor = await prisma.executor.findFirst({
-    where: { id: executorId, organizationId: actorContext.tenant.organizationId, removedAt: null,
+    where: { id: executorId, organizationId: actorContext.tenant.organizationId,
+      ...(options.includeRemoved ? {} : { removedAt: null }),
       AND: [await executorInSelectedTeamWhere(prisma, actorContext.tenant)] },
     include: { teamAccess: { select: { everyone: true } }, _count: { select: { projectAccess: true } } },
   })

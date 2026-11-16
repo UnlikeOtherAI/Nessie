@@ -51,7 +51,8 @@ export const useAddComputer = (nessieAddress: string) => {
   const [slow, setSlow] = useState(false)
   const outcome = useExecutorPairingOutcome(attempt?.pairingId ?? null)
   const executorId = outcome.data?.status === 'reused' ? outcome.data.retainedExecutorId : attempt?.executorId ?? null
-  const status = useComputerConnection(executorId)
+  // A cancelled attempt left no computer behind, so there is nothing more to ask about it.
+  const status = useComputerConnection(outcome.data?.status === 'cancelled' ? null : executorId)
   const online = status.data?.status === 'online'
   const access = useExecutorAccess(online ? executorId ?? undefined : undefined)
   const teamId = me?.context.teamId

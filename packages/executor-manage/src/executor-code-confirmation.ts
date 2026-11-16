@@ -152,7 +152,7 @@ export const decideExecutorCodePairing = async (
     if (executor && executor.status !== 'revoked') {
       // An activated executor may already have connected and hold leases;
       // their holders hear once this commits.
-      ended = await revokePairingExecutor(tx, executor.id)
+      ended = await revokePairingExecutor(tx, executor.id, undefined, { discardUnseen: true })
       changedExecutorId = executor.id
       await audit(tx, {
         action: 'executor.pairing.rejected', executorId: executor.id,

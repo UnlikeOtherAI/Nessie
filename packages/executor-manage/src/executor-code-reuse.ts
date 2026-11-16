@@ -42,7 +42,8 @@ export const reuseExecutorCodePairing = async (
     }
     // Explicit cancellation is terminal; it cannot be relabelled as successful reuse.
     if (pairing.rejectedAt || redundant.status === 'revoked' || redundant.removedAt) pairingUnavailable()
-    ended = await revokePairingExecutor(tx, redundant.id)
+    ended = await revokePairingExecutor(tx, redundant.id, 'This computer was already connected to the team.',
+      { discardUnseen: true })
     await tx.executorPairingCode.update({ where: { id: pairing.id }, data: {
       rejectedAt: now, reusedAt: now, retainedExecutorId: retained.id,
     } })
@@ -72,9 +73,10 @@ export const readExecutorPairingOutcome = async (
   const pairing = await prisma.executorPairingCode.findUnique({
     where: { id: pairingId }, include: { executor: true },
   })
+  // The attempt's own row is removed once it is cancelled or reused; its owner still reads how it ended.
   if (actor.actor.actorType !== 'user' || !pairing?.executor
     || pairing.executor.pairingOwnerUserId !== actor.actor.actorId
-    || !await getExecutorForUser(prisma, actor, pairing.executor.id)) pairingUnavailable()
+    || !await getExecutorForUser(prisma, actor, pairing.executor.id, { includeRemoved: true })) pairingUnavailable()
   if (pairing.reusedAt && pairing.retainedExecutorId) {
     const retained = await getExecutorForUser(prisma, actor, pairing.retainedExecutorId)
     if (retained && retained.executor.status !== 'revoked') {
