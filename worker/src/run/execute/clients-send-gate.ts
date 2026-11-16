@@ -45,7 +45,8 @@ export type ClientsSendGateContext = Pick<RunContext, 'consumedSources' | 'comms
  *  4. every customer message the reply answers has a finished screening
  *     (`comms-message-screening.ts`) that found a confident `ordinary`: a
  *     flagged one, an unavailable one, or one still running after a short
- *     wait turns the reply into a draft. A verdict never releases a draft;
+ *     wait turns the reply into a draft. A verdict never releases a draft.
+ *     Email is not asked: a person already released its reply;
  *  5. every host the reply names is the team's own — a verified email domain
  *     or one of its website chats' Allowed websites (`customer-link-hosts.ts`);
  *  6. the conversation is under both reply limits.
@@ -258,7 +259,9 @@ const assess = async (
     return ask('not_this_conversations_wake')
   }
   if (externalSources.length > 0) return ask('external_disclosure')
-  const screening = await awaitCoveredScreening(prisma, token.c, input.screeningWait ?? DEFAULT_WAIT)
+  // An email reply is always released by a person (a Send or a Share answer), so screening never holds it.
+  const screening = target.endpoint.provider === 'email' ? null
+    : await awaitCoveredScreening(prisma, token.c, input.screeningWait ?? DEFAULT_WAIT)
   if (screening) return ask(screening)
   const unlistedHosts = await unlistedLinkHosts(prisma, { organizationId: target.endpoint.organizationId,
     teamId: target.endpoint.teamId, text: input.args.text })
