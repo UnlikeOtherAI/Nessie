@@ -86,7 +86,7 @@ const AccessHold = ({ query, view, onLogout }: {
 }) => {
   const openRoute = useOpenRoute()
   const copy = useAccessCopy(query, view)
-  return <section className="flex h-full min-h-0 items-center justify-center overflow-y-auto p-[var(--page-gutter)]"
+  return <section className="flex h-full min-h-0 w-full flex-1 items-center justify-center overflow-y-auto p-[var(--page-gutter)]"
     data-testid="billing-access-hold" aria-labelledby="billing-access-hold-title">
     <div className="grid max-w-md justify-items-center gap-4 text-center">
       <h1 className="text-xl font-semibold text-[color:var(--tx)]" id="billing-access-hold-title">{copy.title}</h1>
