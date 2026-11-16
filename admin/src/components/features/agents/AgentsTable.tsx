@@ -9,7 +9,8 @@ import { AgentAvatar } from '../../shared/AgentAvatar'
 import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
 import { getAgentScope } from '../../shared/agent-scope'
 import { AgentOwnerCell } from './AgentOwnerCell'
-import { AgentAvailability } from './AgentAvailability'
+import { AgentAvailability, agentNeedsAvailability } from './AgentAvailability'
+import { useAgentAvailabilities } from '../../../facades/agents/hooks'
 import { useCanDeleteAgent } from './agent-edit-authority'
 import { agentDisplayName, agentDisplayRole } from './agent-display-name'
 
@@ -34,6 +35,8 @@ export const AgentsTable = ({ agents, emptyMessage, isLoading, onDelete, onOpen,
   const { t: commonT } = useTranslation('common')
   const { me } = useAuthSession()
   const prewarm = usePrewarm()
+  // One availability read for the page, not one per row.
+  const availability = useAgentAvailabilities(agents.filter(agentNeedsAvailability).map((agent) => agent.id))
   const owner = (agent: AgentRecord) => <AgentOwnerCell owner={agent.owner}
     systemManaged={agent.systemManaged} token={token} />
   const columns: DataTableColumn<AgentRecord>[] = [
@@ -52,6 +55,7 @@ export const AgentsTable = ({ agents, emptyMessage, isLoading, onDelete, onOpen,
           <span data-testid="agent-row-state">{t(`identity.status.${agent.status}`)}</span>
         </div>
         <AgentAvailability agentId={agent.id} localBindingId={agent.localInferenceBindingId}
+          batched={{ data: availability.data?.[agent.id], isError: availability.isError }}
           systemManaged={agent.systemManaged}
           provider={agent.provider} canRepair={Boolean(!agent.systemManaged && agent.ownerUserId === me?.user.id)} />
         {/* The owner has its own column from `md` up; below it folds in here. */}

@@ -90,7 +90,8 @@ export const AgentAvatarQuickEdit = ({
   // it is the same setting the Agent Designer reads in chat — so the control
   // that owns it belongs where a person stands when they wonder why a portrait
   // came out the way it did.
-  const styleSettings = useScopedSettings('user', [SETTING_KEYS.agentAvatarStyle])
+  // Read when the dialog opens, not with every agent page: no key, no request.
+  const styleSettings = useScopedSettings('user', open ? [SETTING_KEYS.agentAvatarStyle] : [])
   const styleSetting = settingFor(styleSettings.data, SETTING_KEYS.agentAvatarStyle)
   const rememberedStyle = typeof styleSetting?.value === 'string' ? styleSetting.value : ''
   const writeStyle = useWriteScopedSetting()

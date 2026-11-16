@@ -101,7 +101,7 @@ export const useAgentRealtime = (input: {
       void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.all })
       setRecords(snapshotToRecords(message.snapshot))
       queryClient.setQueryData<AgentRecord[] | undefined>(
-        agentKeys.all,
+        agentKeys.allScopes,
         (current) => mergeAgentSnapshot(current, message.snapshot),
       )
       // Dashboard events are advisory invalidations rather than a replay log.
@@ -134,7 +134,7 @@ export const useAgentRealtime = (input: {
         },
       }))
       queryClient.setQueryData<AgentRecord[] | undefined>(
-        agentKeys.all,
+        agentKeys.allScopes,
         (current) =>
           patchAgentStatusRecord(current, {
             agentId: message.data.agentId,

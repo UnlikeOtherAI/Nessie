@@ -63,7 +63,7 @@ export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
     // `['agents', 'models', …]`). Falling through to every `['agents', …]`
     // query let a telephone-voice 404 retire the open agent page itself: the
     // Personal Assistant's Settings rendered, then said it could not be found.
-    if (key[1] === 'telephone-voice' || key[1] === 'models') return [key]
+    if (key[1] === 'telephone-voice' || key[1] === 'models' || key[1] === 'availability-page') return [key]
     // Only the agent's own record can say the agent is gone for this reader.
     // Its refusal retires that agent's reads and nothing of the list's: the
     // list is re-read on its own schedule and drops the row itself if so.

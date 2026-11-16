@@ -35,25 +35,25 @@ export type AgentListScope = 'all' | 'visible'
 
 export type PausedPrivateAgentCount = { count: number }
 
+/** The default endpoint's rows: neither the Personal Assistant nor the managed system tier. */
+const isSystemTier = (agent: AgentRecord) => agent.systemManaged === true || agent.agentKind === 'personal_assistant'
+const visibleAgents = (rows: AgentRecord[]) => rows.filter((agent) => !isSystemTier(agent))
+
 /**
- * The agents the caller is entitled to see. Default (`visible`) is the
- * non-system list every surface has always used. `all` additionally pulls the
- * read-only system tier (Personal Assistant + `systemManaged` agents) via
- * `?scope=all`, for the Agents page's Personal / Global tabs; it is cached
- * under its own key so it never overwrites the default list the rest of the app
- * reads.
+ * The agents the caller is entitled to see, read once. `?scope=all` is the
+ * default list plus the read-only system tier (the Personal Assistant and the
+ * `systemManaged` agents), so `visible` — what pickers, bindings and policy
+ * surfaces read — is that same cached answer without the system tier, not a
+ * second request for it. Every page used to ask for both.
  */
 export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope }) => {
   const apiClient = useApiClient()
   const scope = options?.scope ?? 'visible'
 
-  return useQuery<AgentRecord[]>({
-    queryKey: scope === 'all' ? agentKeys.allScopes : agentKeys.all,
-    queryFn: () =>
-      apiClient.get(
-        scope === 'all' ? '/api/agents?scope=all' : '/api/agents',
-        AgentRecordSchema.array(),
-      ),
+  return useQuery<AgentRecord[], Error, AgentRecord[]>({
+    queryKey: agentKeys.allScopes,
+    queryFn: () => apiClient.get('/api/agents?scope=all', AgentRecordSchema.array()),
+    ...(scope === 'visible' ? { select: visibleAgents } : {}),
     enabled: options?.enabled ?? true,
   })
 }
@@ -202,6 +202,32 @@ export const useAgentAvailability = (agentId?: string, enabled = true) => {
     queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get(
       `/api/agents/${agentId ?? ''}/availability`,
       AgentAvailabilityProjectionSchema,
+    )),
+    refetchInterval: 30_000,
+  })
+  return { ...query, data: content.key === null ? undefined : query.data }
+}
+
+const AvailabilityPageSchema = z.record(z.string().uuid(), AgentAvailabilityProjectionSchema)
+
+/**
+ * The availability of a page of agents in one read, polled like the one-agent
+ * read. An agent the reader cannot reach is simply absent from the answer.
+ */
+export const useAgentAvailabilities = (agentIds: readonly string[]) => {
+  const apiClient = useApiClient()
+  const content = useTeamContentContext()
+  const scope = content.generation
+  const ids = [...new Set(agentIds)].sort()
+  const query = useQuery<Record<string, AgentAvailabilityProjection>>({
+    enabled: content.key !== null && ids.length > 0,
+    // Keyed by agent inside the answer, so the previous page never paints on another agent.
+    placeholderData: (previousData, previousQuery) => (
+      previousQuery !== undefined && previousQuery.queryKey[2] === scope ? previousData : undefined
+    ),
+    queryKey: agentKeys.availabilityPage(ids, scope),
+    queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get(
+      `/api/agents/availability?ids=${ids.map(encodeURIComponent).join(',')}`, AvailabilityPageSchema,
     )),
     refetchInterval: 30_000,
   })

@@ -68,7 +68,11 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
     const includeSystemManaged =
       (request.query as { scope?: string }).scope === 'all'
     const listQuery = parseInput(PaginationParamsSchema.extend({
-      listTab: z.enum(['mine', 'shared', 'built-in']).optional(),
+      // `all` is the one list; the three tab values stay for an admin bundle
+      // from before it, which a deploy keeps serving for a while.
+      listTab: z.enum(['all', 'mine', 'shared', 'built-in']).optional(),
+      // A search box over two field values, matched in the database.
+      q: z.string().trim().max(80).optional(),
     }), request.query, reply)
     if (!listQuery) return reply
     if (listQuery.listTab) {
@@ -76,7 +80,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
         userId: actorContext.actor.actorId, organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant), includeUnbound: isOrganizationAdmin,
         includeSystemManaged: true, sourceActor: actorContext,
-      }, listQuery.listTab, listQuery)
+      }, listQuery.listTab, { ...listQuery, q: listQuery.q || undefined })
       const owners = await hydrateAgentOwnerNames(deps, actorContext, page.data)
       return createApiResponse(AgentRecordSchema.array().parse(owners), page.meta)
     }

@@ -5,6 +5,7 @@ export {
   useAgentActivity,
   useAgentDetail,
   useAgentAvailability,
+  useAgentAvailabilities,
   useAgentChildren,
   useAgentConversations,
   useAgentConversationSuggestions,

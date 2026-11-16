@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAgentModelFunding } from '../../../../facades/agents/model-funding'
 import { useAgentDocuments } from '../../../../facades/agents/hooks'
@@ -60,7 +60,11 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
   const views = useMemo(() => agentPageViews(agent), [agent])
   const [view, selectView] = useTabParam('tab', views, 'about')
   const modelOnly = builtIn || !canEdit
-  const form = useAgentConfigForm({ agent, coreDocuments, modelOnly, funding, instructionsReadable })
+  // The tools are read where they are shown (Access) or once the assistant,
+  // which may change them, has been asked something; About never shows them.
+  const [assistantAsked, setAssistantAsked] = useState(false)
+  const form = useAgentConfigForm({ agent, coreDocuments, modelOnly, funding, instructionsReadable,
+    toolCatalogWanted: view === 'access' || assistantAsked })
   // Leaving About, where the instructions are, or the page, seals the version this sitting wrote into.
   const sealInstructions = useRef(form.edit.sealInstructions)
   sealInstructions.current = form.edit.sealInstructions
@@ -136,7 +140,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
             messages={assistant.chat.messages}
             onContinueInChat={assistant.onContinueInChat}
             onInputChange={assistant.chat.setInput}
-            onSend={(message) => void assistant.chat.send(message)}
+            onSend={(message) => { setAssistantAsked(true); void assistant.chat.send(message) }}
             onStop={assistant.chat.stop}
             pageContext={agentPageAssistantContext(view, t)}
             status={assistant.chat.status}

@@ -18,6 +18,9 @@ export const agentKeys = {
   activity: (agentId?: string) => ['agents', agentId, 'activity'] as const,
   availability: (agentId?: string, contentScope: string | null = null) =>
     ['agents', agentId, 'availability', contentScope] as const,
+  // A page of agents' availability, read at once (the Agents list).
+  availabilityPage: (agentIds: readonly string[], contentScope: string | null) =>
+    ['agents', 'availability-page', contentScope, ...agentIds] as const,
   children: (agentId?: string) => ['agents', agentId, 'children'] as const,
   // Every conversation with this agent the caller is privy to
   // (docs/plans/2026-09-08-agent-conversations.md). Keyed on the agent because

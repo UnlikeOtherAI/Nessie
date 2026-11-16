@@ -60,7 +60,7 @@ export const resolvePageSize = (limit: number | undefined): number =>
     ? limit ?? DEFAULT_PAGE_LIMIT
     : DEFAULT_PAGE_LIMIT
 
-type BuildPageInput<T extends KeysetCursor> = {
+type BuildPageInput<T> = {
   /** True when the caller supplied a cursor, i.e. this is not the first page. */
   hasCursor: boolean
   /**
@@ -86,13 +86,20 @@ type BuildPageInput<T extends KeysetCursor> = {
  * lands on the page before this one. It is null on the first page, which is
  * how the Previous control knows to disable itself.
  */
-export const buildPage = <T extends KeysetCursor>({
+export const buildPage = <T extends KeysetCursor>(input: BuildPageInput<T>): { data: T[]; meta: PaginationMeta } =>
+  buildPageWith(input, encodeKeysetCursor)
+
+/**
+ * {@link buildPage} over a sort key other than `createdAt`: `encode` writes the
+ * opaque cursor for a row, and the caller's decoder is its only reader.
+ */
+export const buildPageWith = <T>({
   direction = 'forward',
   hasCursor,
   limit,
   rows,
   total,
-}: BuildPageInput<T>): { data: T[]; meta: PaginationMeta } => {
+}: BuildPageInput<T>, encode: (row: T) => string): { data: T[]; meta: PaginationMeta } => {
   if (direction === 'backward') {
     const hasPrevious = rows.length > limit
     // The query is in reverse canonical order, so the first `limit` rows are
@@ -108,8 +115,8 @@ export const buildPage = <T extends KeysetCursor>({
         // A backward request had to name the page it came from, so there is a
         // canonical next page whenever this result has rows.
         hasMore: Boolean(hasCursor && last),
-        nextCursor: hasCursor && last ? encodeKeysetCursor(last) : null,
-        prevCursor: hasPrevious && first ? encodeKeysetCursor(first) : null,
+        nextCursor: hasCursor && last ? encode(last) : null,
+        prevCursor: hasPrevious && first ? encode(first) : null,
         ...(total === undefined ? {} : { total }),
       },
     }
@@ -124,8 +131,8 @@ export const buildPage = <T extends KeysetCursor>({
     data,
     meta: {
       hasMore,
-      nextCursor: hasMore && last ? encodeKeysetCursor(last) : null,
-      prevCursor: hasCursor && first ? encodeKeysetCursor(first) : null,
+      nextCursor: hasMore && last ? encode(last) : null,
+      prevCursor: hasCursor && first ? encode(first) : null,
       ...(total === undefined ? {} : { total }),
     },
   }

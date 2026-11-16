@@ -34,9 +34,7 @@ export const cachePersonReferences = (
   const agent = (record: AgentRecord): AgentRecord => record.owner?.userId === id
     ? { ...record, owner: { ...record.owner, displayName: row?.displayName ?? undefined,
       avatarAttachmentId: null } } : record
-  for (const key of [agentKeys.all, agentKeys.allScopes]) {
-    cache.setQueryData<AgentRecord[]>(key, (rows) => rows?.map(agent))
-  }
+  cache.setQueryData<AgentRecord[]>(agentKeys.allScopes, (rows) => rows?.map(agent))
   cache.setQueriesData<AgentRecord>({ queryKey: agentKeys.all,
     predicate: (query) => query.queryKey[2] === 'detail',
   }, (record) => record && agent(record))

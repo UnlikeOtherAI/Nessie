@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import type { AgentAvailabilityProjection } from '@nessie/schemas'
 import { useAgentAvailability } from '../../../facades/agents/hooks'
 import { PresenceBadge } from '../../primitives/PresenceBadge'
 
 type AgentAvailabilityProps = {
   agentId: string
+  /** This row's part of a page read (`useAgentAvailabilities`); the row then asks nothing itself. */
+  batched?: { data: AgentAvailabilityProjection | undefined; isError: boolean }
   canRepair: boolean
   className?: string
   compact?: boolean
@@ -16,6 +19,12 @@ type AgentAvailabilityProps = {
   systemManaged?: boolean
 }
 
+/** Only a local-pinned or system agent has an availability to read. */
+export const agentNeedsAvailability = (agent: {
+  localInferenceBindingId?: string | null; provider?: string | null; systemManaged?: boolean
+}): boolean => agent.provider === 'local/ollama' || agent.provider === 'executor/chatgpt'
+  || Boolean(agent.localInferenceBindingId) || agent.systemManaged === true
+
 /**
  * A local agent's availability is not a person's PresenceProvider state.  It
  * is read from the server only for a local-pinned agent, so ordinary agents do
@@ -23,6 +32,7 @@ type AgentAvailabilityProps = {
  */
 export const AgentAvailability = ({
   agentId,
+  batched,
   canRepair,
   className,
   compact = false,
@@ -33,7 +43,8 @@ export const AgentAvailability = ({
 }: AgentAvailabilityProps) => {
   const { t } = useTranslation('agents')
   const isLocal = provider === 'local/ollama' || provider === 'executor/chatgpt' || Boolean(localBindingId)
-  const availability = useAgentAvailability(agentId, isLocal || systemManaged)
+  const own = useAgentAvailability(agentId, !batched && (isLocal || systemManaged))
+  const availability = batched ?? own
   const [now, setNow] = useState(Date.now)
   const value = availability.data
   const expiresAt = value ? Date.parse(value.validUntil) : NaN

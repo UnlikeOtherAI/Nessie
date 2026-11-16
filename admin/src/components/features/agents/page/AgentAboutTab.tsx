@@ -249,7 +249,8 @@ const ModelSection = ({
           />
           <div className="grid gap-3">
             <h3 className="text-sm font-medium text-[color:var(--tx)]">{t('settings.telephoneTitle')}</h3>
-            <AgentTelephoneVoiceSettings agentId={agent.id} readOnly={voiceReadOnly} />
+            {/* Its two reads wait for the fold to open; the heading stays findable. */}
+            {optionsOpen ? <AgentTelephoneVoiceSettings agentId={agent.id} readOnly={voiceReadOnly} /> : null}
           </div>
         </div>
       </Disclosure>

@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, conversableSiteAgentFilter } from '@nessie/db'
-import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord, type AuthorizedActionContext } from '@nessie/schemas'
+import { buildPage, buildPageWith, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord, type AuthorizedActionContext } from '@nessie/schemas'
 import { AgentAccessUnavailableError, consumeActorHumanAuthority, prepareDerivedActorHumanAuthority } from '@nessie/runtime'
 
 import { agentActivityChannelWhere, mapEntitledAgentRecords } from './agent-activity.js'
@@ -181,32 +181,75 @@ export const findEntitledAgent = async (
   return agent ? (await mapEntitledAgentRecords(prisma, [agent], scope))[0]! : null
 }
 
-/** The index is bounded; full selector catalogues keep using listAgentsForUser. */
+export type AgentListTab = 'all' | 'mine' | 'shared' | 'built-in'
+export type AgentListQuery = PaginationParams & {
+  /** Already trimmed: a case-insensitive substring of the agent's name or role. */
+  q?: string
+}
+
+/**
+ * The one list's cursor names its last row by sort key (`lower(name)`, id).
+ * It is opaque to clients; JSON inside base64url keeps a `|` in a name safe.
+ */
+const encodeNameCursor = (row: { sortName: string; id: string }): string =>
+  Buffer.from(JSON.stringify([row.sortName, row.id])).toString('base64url')
+
+const decodeNameCursor = (cursor: string | undefined): { sortName: string; id: string } | null => {
+  if (!cursor) return null
+  try {
+    const value: unknown = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'))
+    if (!Array.isArray(value) || value.length !== 2) return null
+    const [sortName, id] = value as unknown[]
+    return typeof sortName === 'string' && typeof id === 'string' && UUID.test(id) ? { sortName, id } : null
+  } catch {
+    return null
+  }
+}
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+const listTabWhere = (tab: AgentListTab): Prisma.AgentWhereInput => tab === 'mine'
+  ? { OR: [{ agentKind: 'personal_assistant' }, { systemManaged: false, visibility: 'private' }] }
+  : tab === 'built-in'
+    ? { systemManaged: true, agentKind: { not: 'personal_assistant' } }
+    : tab === 'shared'
+      ? { systemManaged: false, agentKind: { not: 'personal_assistant' }, visibility: { not: 'private' } }
+      // Everything the three tabs listed between them, once: the entitlement decides alone.
+      : {}
+
+/**
+ * The Agents page, bounded. `all` is the one list — every top-level agent the
+ * caller is entitled to in the selected team, ordered by name — and the three
+ * older tabs still answer for an admin bundle from before it (a deploy serves
+ * both). Full selector catalogues keep using listAgentsForUser.
+ */
 export const listAgentsPage = async (
   prisma: PrismaClient, scope: AgentEntitlementScope,
-  tab: 'mine' | 'shared' | 'built-in', query: PaginationParams = {},
+  tab: AgentListTab, query: AgentListQuery = {},
 ) => {
   const prepared = await prepareAgentEntitlementScope(prisma, { ...scope, includeSystemManaged: true })
+  const limit = resolvePageLimit(query.limit)
   if (!prepared) {
-    const empty = buildPage({ rows: [], total: 0, limit: resolvePageLimit(query.limit),
+    const empty = buildPage({ rows: [], total: 0, limit,
       direction: query.direction, hasCursor: Boolean(query.cursor) })
     return { meta: empty.meta, data: [] as AgentRecord[] }
   }
-  const tier: Prisma.AgentWhereInput = tab === 'mine'
-    ? { OR: [{ agentKind: 'personal_assistant' }, { systemManaged: false, visibility: 'private' }] }
-    : tab === 'built-in'
-      ? { systemManaged: true, agentKind: { not: 'personal_assistant' } }
-      : { systemManaged: false, agentKind: { not: 'personal_assistant' }, visibility: { not: 'private' } }
+  const search: Prisma.AgentWhereInput = query.q ? { OR: [
+    { name: { contains: query.q, mode: 'insensitive' } },
+    { role: { contains: query.q, mode: 'insensitive' } },
+  ] } : {}
   const where: Prisma.AgentWhereInput = {
-    AND: [buildAgentEntitlementWhere(prepared), tier], parentAgentId: null,
+    AND: [buildAgentEntitlementWhere(prepared), listTabWhere(tab), search], parentAgentId: null,
+  }
+  const backward = query.direction === 'backward'
+  if (tab === 'all') {
+    const page = await listByName(prisma, where, scope, { ...query, limit })
+    return { meta: page.meta, data: await mapEntitledAgentRecords(prisma, page.data, scope) }
   }
   const cursor = decodeKeysetCursor(query.cursor)
-  const backward = query.direction === 'backward'
   const boundary: Prisma.AgentWhereInput = cursor ? { OR: [
     { createdAt: backward ? { gt: cursor.createdAt } : { lt: cursor.createdAt } },
     { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
   ] } : {}
-  const limit = resolvePageLimit(query.limit)
   const [total, rows] = await prisma.$transaction([
     prisma.agent.count({ where }),
     prisma.agent.findMany({ where: { AND: [where, boundary] }, include: agentEntitlementInclude(scope),
@@ -215,3 +258,41 @@ export const listAgentsPage = async (
   const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
   return { meta: page.meta, data: await mapEntitledAgentRecords(prisma, page.data, scope) }
 }
+
+/**
+ * A page of `where` by `lower(name)` then id, keyset in both directions.
+ *
+ * Prisma cannot order by an expression, so the entitlement stays the one
+ * Prisma `where` (it decides which ids exist) and only the ordering and the
+ * boundary are SQL, over exactly those ids. One snapshot answers the total,
+ * the page and its rows.
+ */
+const listByName = (
+  prisma: PrismaClient, where: Prisma.AgentWhereInput, scope: AgentEntitlementScope,
+  query: AgentListQuery & { limit: number },
+) => prisma.$transaction(async (tx) => {
+  const cursor = decodeNameCursor(query.cursor)
+  const backward = query.direction === 'backward'
+  const ids = (await tx.agent.findMany({ where, select: { id: true } })).map((row) => row.id)
+  const order = Prisma.raw(backward ? 'DESC' : 'ASC')
+  const boundary = cursor
+    ? Prisma.sql`AND (lower(a.name), a.id) ${Prisma.raw(backward ? '<' : '>')} (${cursor.sortName}, ${cursor.id}::uuid)`
+    : Prisma.empty
+  const keys = ids.length === 0 ? [] : await tx.$queryRaw<Array<{ id: string; sort_name: string }>>(Prisma.sql`
+    SELECT a.id, lower(a.name) AS sort_name FROM "agents" a
+    WHERE a.id = ANY(${ids}::uuid[]) ${boundary}
+    ORDER BY lower(a.name) ${order}, a.id ${order}
+    LIMIT ${query.limit + 1}
+  `)
+  const records = keys.length === 0 ? [] : await tx.agent.findMany({
+    where: { id: { in: keys.map((key) => key.id) } }, include: agentEntitlementInclude(scope),
+  })
+  const byId = new Map(records.map((record) => [record.id, record]))
+  const rows = keys.flatMap((key) => {
+    const record = byId.get(key.id)
+    return record ? [{ ...record, sortName: key.sort_name }] : []
+  })
+  const page = buildPageWith({ rows, total: ids.length, limit: query.limit, direction: query.direction,
+    hasCursor: Boolean(cursor) }, encodeNameCursor)
+  return { meta: page.meta, data: page.data.map(({ sortName: _sortName, ...record }) => record) }
+}, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })

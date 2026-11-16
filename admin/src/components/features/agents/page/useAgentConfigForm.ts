@@ -35,6 +35,12 @@ type AgentConfigFormInput = {
   instructionsReadable?: boolean
   /** The audience a new agent starts with, when the doorway already chose one. */
   initialVisibility?: AgentVisibilityValue
+  /**
+   * Whether the tool catalogue is read. A new agent's tools are part of the
+   * form; an existing agent's page asks only once Access is open or its
+   * assistant has been asked something, since nothing else shows the tools.
+   */
+  toolCatalogWanted?: boolean
 }
 
 /**
@@ -56,12 +62,14 @@ export const useAgentConfigForm = ({
   coreDocuments,
   initialVisibility,
   instructionsReadable = true,
+  toolCatalogWanted = true,
 }: AgentConfigFormInput) => {
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const isEdit = Boolean(agent)
   // A new agent's tools are part of this form; an edit keeps the catalogue so
   // the assistant is told the policy the agent actually has.
-  const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin, false, agent?.agentKind !== 'personal_assistant')
+  const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin, false,
+    toolCatalogWanted && agent?.agentKind !== 'personal_assistant')
   const initialState = useMemo<Partial<AgentFormState> | undefined>(() => {
     if (!agent) return initialVisibility ? { visibility: initialVisibility } : undefined
     // A tier is held as a pair of its own, so the form reads one shape whatever the agent runs on.

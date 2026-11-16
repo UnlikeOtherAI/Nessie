@@ -6,17 +6,14 @@ import { cacheTaskIdentityReferences } from '../tasks/identity-reference-cache'
 /** Change one entitled row; never turn a detail read into another list's authority. */
 export const cacheAgentRecord = (client: QueryClient, agentId: string, agent: AgentRecord | null): void => {
   cacheTaskIdentityReferences(client, 'agent', agentId, agent?.name ?? null)
-  for (const scope of ['visible', 'all'] as const) {
-    const key = scope === 'all' ? agentKeys.allScopes : agentKeys.all
-    client.setQueryData<AgentRecord[]>(key, (current) => {
-      if (!current) return current
-      const next = agent && (scope === 'all' || !agent.systemManaged) ? agent : null
-      if (!next) return current.filter((row) => row.id !== agentId)
-      return current.some((row) => row.id === agentId)
-        ? current.map((row) => row.id === agentId ? next : row)
-        : [...current, next]
-    })
-  }
+  // The one full catalogue; the default list is a view of it (`useAgents`).
+  client.setQueryData<AgentRecord[]>(agentKeys.allScopes, (current) => {
+    if (!current) return current
+    if (!agent) return current.filter((row) => row.id !== agentId)
+    return current.some((row) => row.id === agentId)
+      ? current.map((row) => row.id === agentId ? agent : row)
+      : [...current, agent]
+  })
   // The menu is derived by useSavedProductRead from these canonical lists.
   // Detail queries also carry the content generation; only existing readers
   // are updated and the caller fences late results before reaching this code.

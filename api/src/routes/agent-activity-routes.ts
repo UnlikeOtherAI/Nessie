@@ -1,7 +1,7 @@
 import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { AgentMessagePageSchema, AgentRunFailuresResponseSchema } from '@nessie/schemas'
+import { AgentMessagePageSchema, AgentRunFailuresResponseSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { isAgentAccessibleToActor as isAgentReachable, resolveOriginalActorEntitlements } from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
@@ -72,15 +72,16 @@ export const registerAgentActivityRoutes = (
     return createApiResponse(status)
   })
 
-  app.get('/api/agents/:agentId/availability', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const { agentId } = request.params as { agentId: string }
+  // One agent's local-inference availability for this reader, or null when
+  // the reader cannot reach it — the same answer for one row or a page of them.
+  const readAvailability = async (
+    actorContext: AuthorizedActionContext, agentId: string,
+    liveEntitlements: Awaited<ReturnType<typeof resolveOriginalActorEntitlements>>,
+  ) => {
     // A person's system-managed assistant is absent from the ordinary agent
     // predicate, but its own DM admits the same reader to its conversations.
     // Availability projects only this reader's selected-team inference grant.
     // Both checks decide for the person asking, from the request's own admitted authority.
-    const liveEntitlements = await resolveOriginalActorEntitlements(prisma, actorContext)
     const visible = await isAgentReachable(prisma, actorContext, agentId, liveEntitlements)
       || (actorContext.actor.actorType === 'user'
         && await isAgentVisibleForConversations(prisma, {
@@ -91,15 +92,41 @@ export const registerAgentActivityRoutes = (
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         }))
-    if (!visible) {
-      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-      return reply
-    }
-    return createApiResponse(await projectAgentLocalInferenceAvailability(prisma, { humanAuthority: deps.humanAuthority,
+    if (!visible) return null
+    return projectAgentLocalInferenceAvailability(prisma, { humanAuthority: deps.humanAuthority,
       agentId, organizationId: actorContext.tenant.organizationId, config: deps.config,
       callerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
       selectedTeamId: selectedTeamIdOf(actorContext.tenant),
-    }))
+    })
+  }
+
+  // A page of agents asks once instead of once per row. Agents the reader
+  // cannot reach are absent from the answer, never reported offline.
+  app.get('/api/agents/availability', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const query = parseInput(z.object({
+      ids: z.string().transform((value) => [...new Set(value.split(','))])
+        .pipe(z.array(z.string().uuid()).min(1).max(100)),
+    }), request.query, reply)
+    if (!query) return reply
+    const liveEntitlements = await resolveOriginalActorEntitlements(prisma, actorContext)
+    const entries = await Promise.all(query.ids.map(async (agentId) =>
+      [agentId, await readAvailability(actorContext, agentId, liveEntitlements)] as const))
+    return createApiResponse(Object.fromEntries(entries.filter(([, value]) => value !== null)))
+  })
+
+  app.get('/api/agents/:agentId/availability', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const { agentId } = request.params as { agentId: string }
+    const availability = await readAvailability(actorContext, agentId,
+      await resolveOriginalActorEntitlements(prisma, actorContext))
+    if (!availability) {
+      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
+      return reply
+    }
+    return createApiResponse(availability)
   })
 
   app.get('/api/agents/:agentId/activity', async (request, reply) => {
