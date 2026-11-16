@@ -6,7 +6,11 @@ import { resolve } from 'node:path'
 
 import { REPO_ROOT } from '../navigation/lib/config.mjs'
 
-export const OUTPUT_ROOT = resolve(REPO_ROOT, 'e2e/screenshots/sidebar-menus')
+// Ignored by Git here; SIDEBAR_MENUS_OUTPUT_DIR puts the labels outside the
+// checkout instead, as a disposable worktree should.
+export const OUTPUT_ROOT = process.env.SIDEBAR_MENUS_OUTPUT_DIR
+  ? resolve(process.env.SIDEBAR_MENUS_OUTPUT_DIR)
+  : resolve(REPO_ROOT, 'e2e/screenshots/sidebar-menus')
 
 export const labelDirectory = (label) => {
   assert.match(label, /^[a-z0-9-]+$/u, `a label is lower-case letters, digits and dashes: "${label}"`)

@@ -15,7 +15,10 @@
 // menu's column runs the shell's full height beside the rail. The Documents
 // tree once stood between the Finder's header and its status strip instead.
 //
-// It needs the admin server and nothing else — no API, no database.
+// It needs the admin server and nothing else — no API, no database. It starts
+// its own from this checkout and refuses one already on the port
+// (NAV_E2E_ADMIN_PORT picks another): a server left behind by another suite or
+// another worktree draws whatever it last compiled, which is not this code.
 
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -49,6 +52,13 @@ const VIEWPORTS = {
 const FOLDED_SECTIONS = {
   channelsCollapsed: '1', dmCollapsed: '1', projectsCollapsed: '1', starredCollapsed: '1',
 }
+
+// Admin's homes as an owner reads them. Access keys went into Security and
+// Client tools became Clients; Workflows, Phone numbers and Email addresses
+// are homes of their own.
+const ADMIN_HOMES = ['Agents', 'Workflows', 'Computers', 'Usage + Billing', 'Security',
+  'Apps and connections', 'Profile', 'Appearance', 'People', 'AI models', 'Clients',
+  'Phone numbers', 'Email addresses', 'Advanced']
 
 const DESKTOP_STATES = [
   {
@@ -93,9 +103,7 @@ const DESKTOP_STATES = [
   {
     name: 'admin-people',
     path: '/admin/people',
-    holds: ['Agents', 'Computers', 'Usage + Billing', 'Security', 'Access keys',
-      'Apps and connections', 'Profile', 'Appearance', 'People', 'AI models',
-      'Client tools', 'Advanced'],
+    holds: ADMIN_HOMES,
   },
   { name: 'settings-profile', path: '/settings/profile', holds: ['Profile'] },
   {
@@ -132,9 +140,7 @@ const PHONE_STATES = [
   {
     name: 'admin-root',
     path: '/admin',
-    holds: ['Agents', 'Computers', 'Usage + Billing', 'Security', 'Access keys',
-      'Apps and connections', 'Profile', 'Appearance', 'People', 'AI models',
-      'Client tools', 'Advanced'],
+    holds: ADMIN_HOMES,
   },
   { name: 'settings-root', path: '/settings', holds: ['Profile'] },
   { name: 'clients-root', path: '/comms', holds: ['Dashboard', 'Inbox', 'Mine', 'Contacts'] },
@@ -208,6 +214,12 @@ const capture = async (context, viewportName, state, unanswered) => {
   page.setDefaultNavigationTimeout(180_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error).slice(0, 300)))
+  // A render error the router's boundary catches is no page error: React
+  // reports it on the console, and the screen says only "Something went wrong".
+  const consoleErrors = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 600))
+  })
   await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
   try {
     if (state.cookies) {
@@ -242,6 +254,7 @@ const capture = async (context, viewportName, state, unanswered) => {
     throw new Error(
       `${viewportName}/${state.name} at ${page.url()}: ${error.message}\n`
         + `picture: ${evidence}\npage errors: ${JSON.stringify(errors)}\n`
+        + `console errors: ${JSON.stringify(consoleErrors.slice(0, 8))}\n`
         + `reads answered with an empty list: ${JSON.stringify(unanswered())}`,
       { cause: error },
     )
@@ -252,7 +265,7 @@ const capture = async (context, viewportName, state, unanswered) => {
   }
 }
 
-const admin = await startAdmin()
+const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 const fixture = createSidebarMenuFixtures()
 const captures = []

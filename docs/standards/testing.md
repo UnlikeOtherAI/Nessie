@@ -275,6 +275,20 @@ their children) and stop them with `taskkill /t`, as
 [`admin/e2e/navigation/lib/servers.mjs`](../../admin/e2e/navigation/lib/servers.mjs)
 does; keep `detached` for the POSIX process-group kill.
 
+**A suite's servers stop when the suite does, however it ends.** A server left
+listening is adopted by the next suite on its port, which then draws whatever
+that server last compiled — another checkout's code, or a broken edit. Every
+server `servers.mjs` starts is therefore also killed, tree and all, on the
+process's `exit` (which a throw past the suite's `finally` still reaches), on
+`process.exit`, and on `SIGINT`, `SIGTERM` and `SIGHUP`; a suite with its own
+handler for one of those signals keeps it. A suite that compares source, such as
+`test:e2e:sidebar-menus` and `test:e2e:read-cache`, also refuses a server
+already on its port (`startAdmin({ reuseExisting: false })`): pick another with
+`NAV_E2E_ADMIN_PORT`. Route-mocked admin suites run the Vite source server, so
+a fresh worktree builds the admin's workspace dependencies first
+(`pnpm exec turbo run build --filter='@nessie/admin^...'`); without them Vite
+cannot resolve `@nessie/client-core` and every page is its error overlay.
+
 ## Process count and memory
 
 The executor test runner also caps file concurrency at four, including its
