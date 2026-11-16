@@ -29,7 +29,7 @@ export const operatingDiagram: AgentCardDiagram = {
 
 export const operatingCard: AgentCardPresenter = {
   cardId: '00000000-0000-4000-8000-000000000081',
-  agentId: '00000000-0000-4000-8000-000000000082', agentName: 'Agent Designer',
+  agentId: '00000000-0000-4000-8000-000000000082', agentName: 'Head of HR',
   messageId: '00000000-0000-4000-8000-000000000083',
   threadId: '00000000-0000-4000-8000-000000000084',
   title: 'Your delivery team', subtitle: 'Review the structure and connections before setup',

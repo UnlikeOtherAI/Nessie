@@ -69,7 +69,7 @@
     "managedTitle": "Managed by an active Deep Water grant. Revoke the dependent research tools first.",
     "personalAssistantAlwaysHeld": "The Personal Assistant always has every built-in tool.",
     "noEditableAgents": "No editable agents yet.",
-    "noAgents": "No agents yet — create one to grant this tool.",
+    "noAgents": "No agents yet — hire one to grant this tool.",
     "explicitCount": "{{granted}} of {{total}} agents explicitly granted",
     "count": "{{granted}} of {{total}} agents granted",
     "explicitLabel": "Explicit agent access",

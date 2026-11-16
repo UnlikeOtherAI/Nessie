@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { calls, leftTo, openAt, shoot } from './helpers.mjs'
 
 /**
- * Adding a listing: the model prefilled from the recommendation and changed,
- * Private chosen, a group unticked, a tool and an app switched off — and the
+ * Hiring a listing: the model prefilled from the recommendation and changed,
+ * Just me chosen, a group unticked, a tool and an app switched off — and the
  * posted body asserted field by field, because a dialog that posts the
  * listing's choices instead of the installer's looks identical.
  */
@@ -12,9 +12,9 @@ export const installSteps = async (context, viewport) => {
   const before = process.argv.includes('--before')
   const page = await openAt(context, '/admin/agent-store')
   await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
-  const dialog = page.getByRole('dialog', { name: 'Add Refund Desk to Customer Support' })
+  const dialog = page.getByRole('dialog', { name: 'Hire Refund Desk' })
   await dialog.waitFor()
-  await dialog.getByText('It starts with no history and can reach nothing you do not give it.', { exact: false }).waitFor()
+  await dialog.getByText('Refund Desk joins as your own copy. It starts with no history and can reach nothing you do not give it.', { exact: false }).waitFor()
   const form = dialog.getByTestId('install-listing-form')
 
   // The listing's recommended level, as this team is offered it.
@@ -35,8 +35,13 @@ export const installSteps = async (context, viewport) => {
   await form.getByTestId('install-app-northwind-erp').getByText('Not available on this Nessie').waitFor()
   assert.equal(
     await form.getByTestId('install-still-needs').innerText(),
-    'After it is added it will still need: A mailbox of its own, Permission to send mail.',
+    'After it is hired it will still need: A mailbox of its own, Permission to send mail.',
   )
+  // Who it works for: the one hiring picker, the whole team unless changed.
+  const hireFor = form.getByTestId('install-visibility')
+  await hireFor.getByRole('group', { name: 'Who will Refund Desk work for?' }).waitFor()
+  assert.equal(await hireFor.getByRole('radio', { name: 'The whole team' }).getAttribute('aria-checked'), 'true')
+  await hireFor.getByText('This cannot be changed after hiring.').waitFor()
   await shoot(page, viewport, 'install-dialog')
 
   // Required choices explain themselves at the field after an attempted submit.
@@ -60,7 +65,8 @@ export const installSteps = async (context, viewport) => {
 
   // Every choice is the installer's.
   await form.getByLabel('Name').fill('Refunds')
-  await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' }).click()
+  await hireFor.getByRole('radio', { name: 'Just me' }).click()
+  await hireFor.getByText('Only you can see and message it.').waitFor()
   await model.click()
   await page.getByRole('listbox').getByText('High', { exact: true }).click()
   assert.equal(await model.inputValue(), 'High')
@@ -73,8 +79,8 @@ export const installSteps = async (context, viewport) => {
 
   await page.getByTestId('left-to').waitFor()
   assert.equal(await leftTo(page), '/admin/agents/d0000000-0000-4000-8000-000000000099')
-  // It says so in the installer's own name for it, on the agent's page it lands on.
-  await page.getByText('Refunds is in your team.').waitFor()
+  // It says so in the person's own name for it, and for whom it now works, on the page it lands on.
+  await page.getByText('Refunds now works just for you.').waitFor()
   assert.deepEqual(await calls(page), [{
     body: {
       apps: [],
@@ -92,7 +98,7 @@ export const installSteps = async (context, viewport) => {
   // A listing without a model recommendation still requires the installer to choose one.
   const missingModel = await openAt(context, '/admin/agent-store', { modelMissing: '1' })
   await missingModel.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
-  const modelDialog = missingModel.getByRole('dialog', { name: 'Add Refund Desk to Customer Support' })
+  const modelDialog = missingModel.getByRole('dialog', { name: 'Hire Refund Desk' })
   const modelForm = modelDialog.getByTestId('install-listing-form')
   const modelField = modelForm.getByTestId('install-model').getByRole('combobox')
   assert.equal(await modelField.inputValue(), '')
@@ -124,6 +130,6 @@ export const installSteps = async (context, viewport) => {
 
   // A link an agent writes can land on the dialog; the instruction is consumed.
   const linked = await openAt(context, '/admin/agent-store/refund-desk?add=true')
-  await linked.getByRole('dialog', { name: 'Add Refund Desk to Customer Support' }).waitFor()
+  await linked.getByRole('dialog', { name: 'Hire Refund Desk' }).waitFor()
   await linked.close()
 }

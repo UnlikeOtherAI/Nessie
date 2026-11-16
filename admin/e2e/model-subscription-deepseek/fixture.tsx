@@ -125,7 +125,7 @@ const Fixture = () => {
         <AiPlanAccountControls onDisconnected={() => undefined} subscriptionId={kimiId} />
       </section>
       <section className="flex max-w-md flex-col gap-2">
-        <h2 className="text-base font-semibold text-[color:var(--tx1)]">Agent Designer</h2>
+        <h2 className="text-base font-semibold text-[color:var(--tx1)]">Head of HR</h2>
         <label className="text-sm text-[color:var(--tx2)]" htmlFor="deepseek-agent-model">
           Personal model
         </label>

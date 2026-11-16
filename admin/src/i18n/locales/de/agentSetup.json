@@ -1,43 +1,10 @@
 {
-  "mode": {
-    "ariaLabel": "Wie viel der Einrichtung angezeigt wird",
-    "simple": "Einfach",
-    "advanced": "Erweitert",
-    "simpleHelp": "Nur die wichtigsten Entscheidungen. Alles andere behält seine aktuelle Einstellung.",
-    "advancedHelp": "Alle Einstellungen für diesen Agenten."
-  },
   "newAgent": {
     "ariaLabel": "Wie der Agent eingerichtet wird",
-    "simple": "Einfach",
-    "simpleTitle": "Beantworten Sie ein paar Fragen, den Rest wählt Nessie",
     "advanced": "Erweitert",
     "advancedTitle": "Legen Sie alle Optionen des Agenten selbst fest",
-    "assistant": "Assistent",
-    "assistantTitle": "Beschreiben Sie den Agenten im Gespräch mit dem Agenten-Designer",
-    "create": "Erstellen",
-    "createTitle": "Beschreiben Sie den Agenten, der Agent Designer richtet ihn ein"
-  },
-  "simple": {
-    "what": {
-      "title": "Was soll er tun?",
-      "label": "In Ihren eigenen Worten",
-      "help": "Beschreiben Sie, wofür der Agent da ist und wie er vorgehen soll. Daraus werden seine Anweisungen, die Sie später verfeinern können.",
-      "placeholder": "Zum Beispiel: Beantworte Kundenfragen zu Lieferzeiten und übergib an eine Person, wenn eine Bestellung verloren gegangen ist."
-    },
-    "suggest": {
-      "action": "Einrichtung vorschlagen",
-      "running": "Wird eingerichtet…",
-      "stop": "Stoppen",
-      "help": "Der Agenten-Designer ergänzt den Rest anhand Ihrer Beschreibung. Verbraucht Credits."
-    },
-    "name": {
-      "title": "Name und Rolle"
-    },
-    "audience": {
-      "title": "Wer kann ihn verwenden?"
-    },
-    "more": "Denkaufwand, Laufgrenzen, Stimme, einzelne Tools und Aufgaben behalten ihre Standardwerte.",
-    "openAdvanced": "Erweitert öffnen"
+    "create": "Aufgabe beschreiben",
+    "createTitle": "Sagen Sie der HR-Leitung, was Sie brauchen, und lassen Sie sie den Agenten einrichten"
   },
   "settings": {
     "more": "Seine Anweisungen finden Sie unter Anweisungen, seine Tools unter Zugang. Denkaufwand, Laufgrenzen, Stimme, Aufgaben, Eigentümerschaft und Löschen finden Sie unter Erweitert."
@@ -82,9 +49,7 @@
     "edit": "Details bearbeiten",
     "untitled": "Unbenannter Agent",
     "webOn": "Nutzt das Web",
-    "webOff": "Kein Webzugriff",
-    "shared": "Mit dem Team geteilt",
-    "private": "Nur Sie"
+    "webOff": "Kein Webzugriff"
   },
   "advancedForm": {
     "identity": "Identität",
@@ -92,8 +57,6 @@
     "model": "Modell",
     "access": "Zugriff",
     "more": "Weitere Optionen",
-    "shared": "Mit dem Team geteilt",
-    "sharedHelp": "Aus: Nur Sie können ihn nutzen.",
     "tools": "Tools und Apps"
   }
 }

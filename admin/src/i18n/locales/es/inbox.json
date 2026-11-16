@@ -46,7 +46,7 @@
     "invitedTo": "Te han invitado a {{target}}",
     "triggerStopped": "Una tarea programada dejó de ejecutarse",
     "ticketTrigger": "Un disparador de tickets",
-    "machineAccess": "{{trigger}} necesita acceso al equipo: configúralo en Acceso al equipo o en el Diseñador de agentes",
+    "machineAccess": "{{trigger}} necesita acceso al equipo: configúralo en Acceso al equipo o con Responsable de RR. HH.",
     "automaticAccessTeam": "El acceso automático a {{team}} necesita una nueva autorización",
     "automaticAccess": "El acceso automático necesita una nueva autorización",
     "boardSourceStopped": "Una fuente del tablero dejó de sincronizarse",

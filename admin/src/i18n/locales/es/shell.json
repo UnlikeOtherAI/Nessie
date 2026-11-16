@@ -121,7 +121,7 @@
     "project": "Proyecto",
     "projectDescription": "Organizar el trabajo en un espacio compartido",
     "agent": "Agente",
-    "agentDescription": "Crear un agente privado o compartido",
+    "agentDescription": "Contrata un agente para ti o para el equipo",
     "new": "Crear nuevo",
     "tooltipDescription": "Crear un mensaje, un canal, un proyecto o un agente."
   },
@@ -198,7 +198,7 @@
         "appearance": "Apariencia"
       },
       "agentsHome": {
-        "storeDescription": "Explora y añade agentes que tu equipo pueda usar.",
+        "storeDescription": "Explora y contrata agentes que tu equipo pueda usar.",
         "automationsDescription": "Gestiona horarios, activadores, tareas por lotes y flujos de trabajo."
       },
       "items": {

@@ -6,9 +6,9 @@ import { agentDisplayName, agentDisplayRole, agentStatusLabel } from '../src/com
 
 test('fixed global blueprint names and roles are localized by structural identity', () => {
   const labels: Record<string, string> = {
-    'identity.blueprints.agentDesigner': 'Diseñador de agentes',
+    'identity.blueprints.agentDesigner': 'Responsable de RR. HH.',
     'identity.blueprints.dashboardDesigner': 'Diseñador de paneles',
-    'identity.roles.agentDesigner': 'Diseñador de agentes',
+    'identity.roles.agentDesigner': 'Contrata y configura agentes',
     'identity.roles.dashboardDesigner': 'Diseñador de paneles',
     'identity.roles.personalAssistant': 'Asistente personal',
     'personalAssistant.title': 'Asistente personal',
@@ -28,12 +28,12 @@ test('fixed global blueprint names and roles are localized by structural identit
     },
     {
       agentKind: 'shared' as const,
-      name: 'Agent Designer',
-      role: 'agent designer',
+      name: 'Head of HR',
+      role: 'hiring and agent setup',
       systemManaged: true,
       systemSlug: 'agent-designer',
-      nameLabel: 'Diseñador de agentes',
-      roleLabel: 'Diseñador de agentes',
+      nameLabel: 'Responsable de RR. HH.',
+      roleLabel: 'Contrata y configura agentes',
     },
     {
       agentKind: 'shared' as const,
@@ -69,7 +69,7 @@ test('Personal Assistant uses its localized fixed identity while authored agents
   // projections that omit systemManaged; authored names still pass through.
   assert.equal(agentDisplayName({ ...assistant, systemManaged: false }, translate), 'Asistente personal')
   assert.equal(agentDisplayRole({ ...assistant, systemManaged: false }, translate), 'Asistente personal')
-  assert.equal(agentDisplayName({ name: 'Agent Designer', systemManaged: false, systemSlug: 'agent-designer' }, translate), 'Agent Designer')
+  assert.equal(agentDisplayName({ name: 'Head of HR', systemManaged: false, systemSlug: 'agent-designer' }, translate), 'Head of HR')
   assert.equal(agentDisplayName({ agentKind: 'shared', name: 'Research helper', systemManaged: false }, translate), 'Research helper')
 })
 

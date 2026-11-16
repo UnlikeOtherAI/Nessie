@@ -82,11 +82,11 @@
     },
     "continueFailedBody": "Le brouillon reste ici ; essayer à nouveau.",
     "continueFailedTitle": "Impossible de continuer le chat",
-    "newDescription": "Un nouvel agent, pas encore enregistré. Créer un agent l'enregistre.",
-    "newTitle": "Nouvelle page d'agent",
+    "newDescription": "Un nouvel agent, pas encore embauché. Engagez-moi l’enregistre.",
+    "newTitle": "Embaucher un agent",
     "tabTitle": "Onglet {{tab}} de la page agent",
     "helpTitle": "Aide pour cet agent",
-    "helpBody": "Les onglets présentent les instructions, les accès et les paramètres de l’agent. Si vous pouvez le modifier, les changements sont enregistrés automatiquement. Le Concepteur d’agents peut vous aider lorsqu’il est disponible."
+    "helpBody": "Les onglets présentent les instructions, les accès et les paramètres de l’agent. Si vous pouvez le modifier, les changements sont enregistrés automatiquement. Responsable RH peut vous aider lorsque c’est possible."
   },
   "builtIn": {
     "description": "Nessie maintient cet agent ; sa configuration ne peut donc pas être modifiée ici. Vous pouvez choisir le modèle qu’il utilise dans vos propres conversations.",
@@ -133,9 +133,9 @@
   "create": {
     "back": "Retour",
     "cancel": "Annuler",
-    "createAgent": "Créer un agent",
-    "creating": "Création…",
-    "newAgent": "Nouvel agent",
+    "createAgent": "Engagez-moi",
+    "creating": "Embauche…",
+    "newAgent": "Embaucher un agent",
     "conversationFailed": "{{name}} a été créé, mais la conversation n’a pas pu être ouverte. Sélectionnez {{action}} pour réessayer.",
     "openingConversation": "Ouverture de votre conversation avec {{name}}…"
   },

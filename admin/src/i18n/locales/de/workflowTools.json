@@ -69,7 +69,7 @@
     "managedTitle": "Durch eine aktive Deep-Water-Freigabe verwaltet. Widerrufe zuerst die abhängigen Recherche-Tools.",
     "personalAssistantAlwaysHeld": "Der Persönliche Assistent hat immer alle integrierten Tools.",
     "noEditableAgents": "Noch keine bearbeitbaren Agenten.",
-    "noAgents": "Noch keine Agenten — erstelle einen, um dieses Tool freizugeben.",
+    "noAgents": "Noch keine Agenten — stell einen ein, um dieses Tool freizugeben.",
     "explicitCount": "Für {{granted}} von {{total}} Agenten ausdrücklich freigegeben",
     "count": "Für {{granted}} von {{total}} Agenten freigegeben",
     "explicitLabel": "Ausdrücklicher Agentenzugriff",

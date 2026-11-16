@@ -271,7 +271,7 @@ try {
           await shot(page, 'reopened-draft')
           await form.getByTestId('install-submit').click()
         } else {
-          await page.getByRole('button', { name: 'Create agent', exact: true }).click()
+          await page.getByRole('button', { name: 'Hire me', exact: true }).click()
         }
         await finish()
         assert.deepEqual(errors, [], 'no uncaught browser errors')
@@ -315,7 +315,7 @@ try {
       }
       if (isNew) {
         await name.fill('Immediate account draft')
-        await page.getByRole('button', { name: 'Create agent', exact: true }).click()
+        await page.getByRole('button', { name: 'Hire me', exact: true }).click()
       } else {
         await editInstall('Immediate account draft')
         await restartInstallDocument()

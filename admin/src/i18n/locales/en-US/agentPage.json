@@ -82,11 +82,11 @@
     },
     "continueFailedBody": "The draft stays here; try again.",
     "continueFailedTitle": "Could not continue in chat",
-    "newDescription": "A new agent, not saved yet. Create agent saves it.",
-    "newTitle": "New agent page",
+    "newDescription": "A new agent, not hired yet. Hire me saves it.",
+    "newTitle": "Hire an agent",
     "tabTitle": "{{tab}} tab of the agent page",
     "helpTitle": "Help with this agent",
-    "helpBody": "Use the tabs to read the agent’s instructions, access, and settings. Where you can edit the agent, changes save automatically. Design Assistant can help with those changes when it is available."
+    "helpBody": "Use the tabs to read the agent’s instructions, access, and settings. Where you can edit the agent, changes save automatically. The Head of HR can help with those changes when available."
   },
   "builtIn": {
     "description": "Nessie maintains this agent, so its setup cannot be changed here. You can choose the model it uses in your own conversations.",
@@ -133,9 +133,9 @@
   "create": {
     "back": "Back",
     "cancel": "Cancel",
-    "createAgent": "Create agent",
-    "creating": "Creating…",
-    "newAgent": "New agent",
+    "createAgent": "Hire me",
+    "creating": "Hiring…",
+    "newAgent": "Hire an agent",
     "conversationFailed": "{{name}} was created, but the conversation could not be opened. Select {{action}} to try again.",
     "openingConversation": "Opening your conversation with {{name}}…"
   },

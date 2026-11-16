@@ -21,8 +21,8 @@ const agent = (overrides: Partial<AgentRecord>): AgentRecord =>
 const designer = agent({
   dmAddressable: true,
   id: 'designer',
-  name: 'Agent Designer',
-  role: 'agent designer',
+  name: 'Head of HR',
+  role: 'hiring and agent setup',
   systemManaged: true,
   systemSlug: 'agent-designer',
 })
@@ -88,13 +88,13 @@ test('a system agent with no per-person home is not offered', () => {
   )
 })
 
-test('the Agent Designer is found by what a person types', () => {
+test('the Head of HR is found by what a person types', () => {
   const agents = selectAddressableAgents([designer, personalAssistant], { isAdmin: false })
-  for (const query of ['agent', 'des', 'Designer', 'DESIGN']) {
+  for (const query of ['head', 'HR', 'hr', 'HEAD OF']) {
     const labels = options(agents, query).map((entry) => entry.label)
     assert.ok(
-      labels.includes('Agent Designer'),
-      `typing "${query}" surfaces the Agent Designer`,
+      labels.includes('Head of HR'),
+      `typing "${query}" surfaces the Head of HR`,
     )
   }
   assert.deepEqual(

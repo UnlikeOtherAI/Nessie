@@ -1,43 +1,10 @@
 {
-  "mode": {
-    "ariaLabel": "Quanta parte della configurazione mostrare",
-    "simple": "Semplice",
-    "advanced": "Avanzata",
-    "simpleHelp": "Le poche scelte che contano di più. Tutto il resto mantiene l’impostazione attuale.",
-    "advancedHelp": "Tutte le impostazioni di questo agente."
-  },
   "newAgent": {
     "ariaLabel": "Come configurare l’agente",
-    "simple": "Semplice",
-    "simpleTitle": "Rispondi a qualche domanda e lascia che Nessie scelga il resto",
     "advanced": "Avanzata",
     "advancedTitle": "Imposta tu ogni opzione dell’agente",
-    "assistant": "Assistente",
-    "assistantTitle": "Descrivi l’agente in una conversazione con il Designer degli agenti",
-    "create": "Crea",
-    "createTitle": "Descrivi l’agente e lascia che Agent Designer lo configuri"
-  },
-  "simple": {
-    "what": {
-      "title": "Che cosa deve fare?",
-      "label": "Con parole tue",
-      "help": "Spiega a cosa serve l’agente e come deve procedere. Diventeranno le sue istruzioni, che potrai perfezionare in seguito.",
-      "placeholder": "Ad esempio: rispondi alle domande dei clienti sui tempi di consegna e passa la richiesta a una persona quando un ordine è andato perso."
-    },
-    "suggest": {
-      "action": "Suggerisci una configurazione",
-      "running": "Configurazione in corso…",
-      "stop": "Interrompi",
-      "help": "Il Designer degli agenti completa il resto a partire dalla tua descrizione. Consuma crediti."
-    },
-    "name": {
-      "title": "Nome e ruolo"
-    },
-    "audience": {
-      "title": "Chi può usarlo?"
-    },
-    "more": "Impegno di ragionamento, limiti di esecuzione, voce, singoli strumenti e attività mantengono i valori predefiniti.",
-    "openAdvanced": "Apri Avanzata"
+    "create": "Descrivi il lavoro",
+    "createTitle": "Di’ a Responsabile HR cosa ti serve e lascia che configuri l’agente"
   },
   "settings": {
     "more": "Le sue istruzioni sono in Istruzioni e i suoi strumenti in Accesso. Impegno di ragionamento, limiti di esecuzione, voce, attività, proprietà ed eliminazione sono in Avanzata."
@@ -82,9 +49,7 @@
     "edit": "Modifica dettagli",
     "untitled": "Agente senza nome",
     "webOn": "Usa il web",
-    "webOff": "Nessun accesso al web",
-    "shared": "Condiviso con il team",
-    "private": "Solo tu"
+    "webOff": "Nessun accesso al web"
   },
   "advancedForm": {
     "identity": "Identità",
@@ -92,8 +57,6 @@
     "model": "Modello",
     "access": "Accesso",
     "more": "Altre opzioni",
-    "shared": "Condiviso con il team",
-    "sharedHelp": "Disattivato: puoi usarlo solo tu.",
     "tools": "Strumenti e app"
   }
 }

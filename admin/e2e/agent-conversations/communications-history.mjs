@@ -85,7 +85,7 @@ export const exerciseAgentCommunicationHistory = async ({
     const history = page.getByTestId('agent-communication-history').last()
     await history.waitFor()
     for (const label of ['Right now', 'Idle and ready for its next request.', 'Runs that failed',
-      'No messages yet', 'Agent Designer', 'Describe your agent…']) {
+      'No messages yet', 'Head of HR', 'Describe the job…']) {
       assert.equal(await page.getByText(label, { exact: true }).count(), 0, `history excludes ${label}`)
     }
     assert.equal(await history.getByTestId('agent-conversations-browser-start').count(), 0)

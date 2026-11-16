@@ -10,6 +10,7 @@ import { PageBody } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { SettingsGroup, SettingsRow } from '../../../shared/SettingsRows'
 import { AgentAvatarDraftPanel } from '../AgentAvatarDraftPanel'
+import { AgentVisibilityPicker } from '../AgentVisibilityPicker'
 import { AgentCreationModeTabs, CREATION_MODE_VALUES, type CreationMode } from '../designer/AgentCreationModeTabs'
 import { DesignerChat } from '../designer/DesignerChat'
 import { NewAgentTools } from './AgentAccessTab'
@@ -35,14 +36,14 @@ type NewAgentFlowProps = {
 }
 
 /**
- * New agent, at `/admin/agents/new`: the agent before there is one.
+ * Hire an agent, at `/admin/agents/new`: the agent before there is one.
  *
- * Two modes over one draft. **Create** is a conversation — say what the agent
- * is for and the Agent Designer names it and fills the rest, shown beside the
- * chat as it takes shape. **Advanced** is that same draft as fields, grouped
- * by what they decide — who it is, what it does, what runs it, what it may
- * reach — with what most people never change folded away. Nothing exists
- * until Create agent is pressed, and nothing is lost moving between the two.
+ * Two modes over one draft. **Describe the job** is a conversation — say what
+ * the work is and the Head of HR names the agent and fills the rest, shown
+ * beside the chat as it takes shape. **Advanced** is that same draft as fields,
+ * grouped by what they decide — who it is, what it does, what runs it, what it
+ * may reach — with what most people never change folded away. Nothing exists
+ * until Hire me is pressed, and nothing is lost moving between the two.
  *
  * The mode a person lands on is the one they last used
  * (docs/plans/2026-10-05-agent-setup-modes.md).
@@ -66,7 +67,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
   const { dispatch } = form.actions
   const [modelOptionsOpen, setModelOptionsOpen] = useState(false)
 
-  // The first thing said is the description: the Agent Designer drafts the
+  // The first thing said is the description: the Head of HR drafts the
   // whole agent from it in one turn — name included — choosing among the
   // levels where there are any. Which turn it is is the conversation's own
   // length, never a reading of the message.
@@ -90,7 +91,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
   const create = () => {
     void form.create().then((agent) => {
       if (!agent) return
-      // The next New agent starts with no conversation, as it starts with no form.
+      // The next hire starts with no conversation, as it starts with no form.
       assistant.clearConversation()
       onCreated(agent)
     })
@@ -113,7 +114,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* A Flow that returns to an address the registry cannot know — wherever
-          New agent was pressed — so it owns its Back on every layout. */}
+          Hire an agent was pressed — so it owns its Back on every layout. */}
       <ScreenHeader
         actions={actions}
         backLabel={t('create.back')}
@@ -157,7 +158,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
           onStartOver={started ? startOver : undefined}
         />
       </div>
-      {/* The fields carry the fixed ids the Agent Designer writes to, so they
+      {/* The fields carry the fixed ids the Head of HR writes to, so they
           are mounted only while they are the mode on screen. */}
       {mode === 'configure' ? (
         <div
@@ -218,17 +219,13 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
                     />
                   </SettingsRow>
                 ) : null}
-                <SettingsRow
-                  description={setupT('advancedForm.sharedHelp')}
-                  layout="compact-action"
-                  title={setupT('advancedForm.shared')}
-                >
-                  <Switch
-                    checked={form.state.visibility !== 'private'}
-                    label={setupT('advancedForm.shared')}
-                    onChange={(shared) => form.actions.setVisibility(shared ? 'team' : 'private')}
+                <div className="settings-group-inset">
+                  <AgentVisibilityPicker
+                    name={form.state.name}
+                    onChange={form.actions.setVisibility}
+                    value={form.state.visibility}
                   />
-                </SettingsRow>
+                </div>
                 <SettingsRow layout="compact-action" title={t('settings.todos')}>
                   <Switch
                     checked={form.state.todosEnabled}

@@ -50,12 +50,12 @@
   "help": {
     "profiles": {
       "what": "What a profile is",
-      "whatText": "A model named for one kind of work — quick discovery, careful review — with a note on when to use it. The Agent Designer reads the note when it prepares a team of agents.",
+      "whatText": "A model named for one kind of work — quick discovery, careful review — with a note on when to use it. The Head of HR reads the note when they prepare a team of agents.",
       "whoDecides": "Who decides",
       "whoDecidesText": "Only the people who run this Nessie write profiles, because a profile names a model. Saving one offers it straight away, and it can be hidden at any time without deleting it.",
       "words": "What the words mean",
       "offered": "Offered",
-      "offeredMeaning": "available to the Agent Designer for this organisation.",
+      "offeredMeaning": "available to the Head of HR for this organisation.",
       "hidden": "Hidden",
       "hiddenMeaning": "saved, but not shown for now.",
       "retired": "Retired",
@@ -96,7 +96,7 @@
   "profiles": {
     "title": "Model profiles",
     "back": "Back to Super users",
-    "intro": "A model named for one kind of work, with a note on when to use it. The Agent Designer can use an offered profile when it prepares a team of agents for this organisation.",
+    "intro": "A model named for one kind of work, with a note on when to use it. The Head of HR can use an offered profile when they prepare a team of agents for this organisation.",
     "new": "New profile",
     "startFirst": "Start from an example:",
     "startMore": "Add an example:",

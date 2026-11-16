@@ -46,7 +46,7 @@
     "invitedTo": "Pozvánka do {{target}}",
     "triggerStopped": "Naplánovaný úkol se přestal spouštět",
     "ticketTrigger": "Spouštěč úkolů",
-    "machineAccess": "{{trigger}} potřebuje přístup k počítači: nastavte ho v části Přístup k počítači nebo v Návrháři agentů",
+    "machineAccess": "{{trigger}} potřebuje přístup k počítači: nastavte ho v části Přístup k počítači, nebo vám ho nastaví Vedoucí HR",
     "automaticAccessTeam": "Automatický přístup pro tým {{team}} vyžaduje nové oprávnění",
     "automaticAccess": "Automatický přístup vyžaduje nové oprávnění",
     "boardSourceStopped": "Zdroj nástěnky se přestal synchronizovat",

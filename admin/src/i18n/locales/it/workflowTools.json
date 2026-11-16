@@ -69,7 +69,7 @@
     "managedTitle": "Gestito da un’autorizzazione Deep Water attiva. Revoca prima gli strumenti di ricerca dipendenti.",
     "personalAssistantAlwaysHeld": "L’assistente personale ha sempre tutti gli strumenti integrati.",
     "noEditableAgents": "Nessun agente modificabile al momento.",
-    "noAgents": "Nessun agente: creane uno per concedergli questo strumento.",
+    "noAgents": "Nessun agente: assumine uno per concedergli questo strumento.",
     "explicitCount": "Autorizzato esplicitamente per {{granted}} agenti su {{total}}",
     "count": "Autorizzato per {{granted}} agenti su {{total}}",
     "explicitLabel": "Accesso esplicito degli agenti",

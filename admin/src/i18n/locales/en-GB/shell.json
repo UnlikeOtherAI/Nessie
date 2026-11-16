@@ -121,7 +121,7 @@
     "project": "Project",
     "projectDescription": "Organise work in a shared space",
     "agent": "Agent",
-    "agentDescription": "Create a private or shared agent",
+    "agentDescription": "Hire an agent for yourself or the team",
     "new": "Create new",
     "tooltipDescription": "Start a message, channel, project, or agent."
   },
@@ -198,7 +198,7 @@
         "appearance": "Appearance"
       },
       "agentsHome": {
-        "storeDescription": "Browse and add agents your team can use.",
+        "storeDescription": "Browse and hire agents your team can use.",
         "automationsDescription": "Manage schedules, triggers, batch jobs, and workflows."
       },
       "items": {

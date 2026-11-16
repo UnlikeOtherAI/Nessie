@@ -630,7 +630,7 @@
     "newRole": "Rolle für den neuen Agenten",
     "add": "Agent hinzufügen",
     "noCandidates": "Keine weiteren Agenten verfügbar.",
-    "createAgent": "Erstellen Sie einen unter Agenten",
+    "createAgent": "Stellen Sie einen unter Agenten ein",
     "candidatesError": "Verfügbare Agenten konnten nicht geladen werden.",
     "responderExists": "{{agent}} antwortet bereits auf diesem Kanal. Ändern Sie zuerst dessen Rolle.",
     "responderExistsUnnamed": "Ein anderer Agent antwortet bereits auf diesem Kanal. Ändern Sie zuerst dessen Rolle.",

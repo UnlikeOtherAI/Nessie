@@ -642,7 +642,7 @@
     "newRole": "Role nového agenta",
     "add": "Přidat agenta",
     "noCandidates": "Žádní další agenti nejsou k dispozici.",
-    "createAgent": "Vytvořte ho v Agentech",
+    "createAgent": "Najměte ho v Agentech",
     "candidatesError": "Agenty, které lze přidat, se nepodařilo načíst.",
     "responderExists": "{{agent}} už na tomto kanálu odpovídá. Nejdřív změňte jeho roli.",
     "responderExistsUnnamed": "Na tomto kanálu už odpovídá jiný agent. Nejdřív změňte jeho roli.",

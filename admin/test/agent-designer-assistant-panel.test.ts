@@ -18,7 +18,7 @@ import {
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
 
-test('the agent page contributes Design Assistant to the shared Help rail', () => {
+test('the agent page contributes the Head of HR to the shared Help rail', () => {
   const page = readSource('../src/components/features/agents/page/AgentPage.tsx')
   const rail = readSource('../src/components/shared/HelpRail.tsx')
 

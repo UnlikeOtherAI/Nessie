@@ -54,7 +54,7 @@ try {
     const capture = name => page.screenshot({ path: resolve(evidence, `${device}-${name}.png`) })
     await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}`)
     await page.getByTestId('agent-tab-about').waitFor()
-    await page.getByRole('button', { name: 'Close Agent Designer', exact: true }).click()
+    await page.getByRole('button', { name: 'Close Head of HR', exact: true }).click()
     await capture('agent-settings')
     // Access is opened from Advanced.
     await page.getByRole('tab', { name: 'Advanced', exact: true }).click()
@@ -73,7 +73,7 @@ try {
     assert.ok((await save).ok(), 'the protected browser grant saves through the real API')
     await page.reload()
     await toggle.waitFor()
-    await page.getByRole('button', { name: 'Close Agent Designer', exact: true }).click()
+    await page.getByRole('button', { name: 'Close Head of HR', exact: true }).click()
     await page.getByText('Loading tools…', { exact: true }).waitFor({ state: 'hidden' })
     await page.getByText('This team has no shared browser yet.', { exact: false }).waitFor()
     assert.equal(await toggle.getAttribute('aria-checked'), 'true', 'the browser grant survives reload')

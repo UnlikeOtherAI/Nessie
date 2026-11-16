@@ -139,7 +139,7 @@
   "draftCached": "Entwurf zwischengespeichert",
   "saveError": "Workflow konnte nicht gespeichert werden.",
   "workflowDiagram": "Workflow-Diagramm {{name}}",
-  "newAgent": "Neuer Agent",
+  "newAgent": "Agenten einstellen",
   "noTools": "Keine Tools",
   "noAgents": "Keine übergeordneten Agents",
   "tools": "Tools",

@@ -25,6 +25,7 @@ import { useInstallDraft } from './useInstallDraft'
 import { agentStoreErrorMessage } from './agent-store-errors'
 import {
   installBody,
+  installedMessage,
   installGroups,
   toggled,
 } from './install-view'
@@ -77,7 +78,10 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, slug }: InstallFo
       onError: (cause) => setError(agentStoreErrorMessage(cause, t, t('install.error'))),
       onSuccess: async (result) => {
         clear()
-        pushToast({ body: t('install.added', { name: result.name }), title: result.name })
+        pushToast({
+          body: installedMessage(t, { name: result.name, team: plan.teamName, visibility: body.visibility }),
+          title: result.name,
+        })
         await onClose()
         void navigate(`/admin/agents/${result.agentId}`)
       },
@@ -102,10 +106,9 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, slug }: InstallFo
         />
       </FormField>
 
-      <div className="grid gap-2" data-testid="install-visibility">
-        <p className="text-sm font-medium text-[color:var(--tx)]">{t('install.visibility')}</p>
-        <AgentVisibilityPicker onChange={(visibility) => patch({ visibility })} value={state.visibility} />
-        <p className="text-xs text-[color:var(--tx3)]">{t('install.visibilityHelp')}</p>
+      <div data-testid="install-visibility">
+        <AgentVisibilityPicker name={state.name} onChange={(visibility) => patch({ visibility })}
+          value={state.visibility} />
       </div>
 
       <div className="grid gap-1" data-testid="install-model">
@@ -255,9 +258,9 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, slug }: InstallFo
 }
 
 /**
- * Adding a listing to the selected team. Everything is the installer's to
- * choose — the name, who can use it, the model, what it starts with and what it
- * may use — and the listing only supplies what each starts as.
+ * Hiring a listing in the selected team. Everything is the person hiring's to
+ * choose — the name, who it works for, the model, what it starts with and what
+ * it may use — and the listing only supplies what each starts as.
  */
 export const InstallListingDialog = ({ listing, onClose, open }: InstallListingDialogProps) => {
   const { t } = useTranslation('agentStore')
@@ -280,7 +283,8 @@ export const InstallListingDialog = ({ listing, onClose, open }: InstallListingD
     : t('install.titleNoTeam', { name: listing.name })
 
   return (
-    <Dialog description={t('install.intro')} onClose={onClose} open={open} size="lg" title={title}>
+    <Dialog description={t('install.intro', { name: listing.name })} onClose={onClose} open={open} size="lg"
+      title={title}>
       {plan.isError ? (
         <Notice data-testid="install-plan-error" role="alert" tone="danger">{t('install.planError')}</Notice>
       ) : !plan.data || modelOptions.isPending || offers.isPending ? (

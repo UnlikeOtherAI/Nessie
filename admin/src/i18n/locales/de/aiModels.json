@@ -50,12 +50,12 @@
   "help": {
     "profiles": {
       "what": "Was ein Profil ist",
-      "whatText": "Ein Modell, benannt für eine Art von Arbeit — schnelle Erkundung, sorgfältige Prüfung — mit einem Hinweis, wann es zu verwenden ist. Der Agent Designer liest den Hinweis, wenn er ein Team von Agenten vorbereitet.",
+      "whatText": "Ein Modell, benannt für eine Art von Arbeit — schnelle Erkundung, sorgfältige Prüfung — mit einem Hinweis, wann es zu verwenden ist. Die HR-Leitung liest den Hinweis, wenn sie ein Team von Agenten vorbereitet.",
       "whoDecides": "Wer entscheidet",
       "whoDecidesText": "Nur wer dieses Nessie betreibt, schreibt Profile, weil ein Profil ein Modell benennt. Mit dem Speichern wird es sofort angeboten, und es lässt sich jederzeit ausblenden, ohne es zu löschen.",
       "words": "Was die Wörter bedeuten",
       "offered": "Angeboten",
-      "offeredMeaning": "für den Agent Designer in dieser Organisation verfügbar.",
+      "offeredMeaning": "für die HR-Leitung in dieser Organisation verfügbar.",
       "hidden": "Ausgeblendet",
       "hiddenMeaning": "gespeichert, aber vorerst nicht sichtbar.",
       "retired": "Ausgemustert",
@@ -96,7 +96,7 @@
   "profiles": {
     "title": "Modellprofile",
     "back": "Zurück zu Super-Benutzern",
-    "intro": "Ein Modell, benannt für eine Art von Arbeit, mit einem Hinweis, wann es zu verwenden ist. Ein angebotenes Profil kann der Agent Designer nutzen, wenn er für diese Organisation ein Team von Agenten vorbereitet.",
+    "intro": "Ein Modell, benannt für eine Art von Arbeit, mit einem Hinweis, wann es zu verwenden ist. Ein angebotenes Profil kann die HR-Leitung nutzen, wenn sie für diese Organisation ein Team von Agenten vorbereitet.",
     "new": "Neues Profil",
     "startFirst": "Mit einem Beispiel beginnen:",
     "startMore": "Ein Beispiel hinzufügen:",

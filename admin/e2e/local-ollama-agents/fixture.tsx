@@ -218,7 +218,7 @@ const Designer = () => {
   }
   return (
     <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] p-4" data-testid="designer">
-      <h2 className="text-lg font-semibold">Agent Designer · Model</h2>
+      <h2 className="text-lg font-semibold">Head of HR · Model</h2>
       <AgentModelField
         agentId="agent-exact"
         disabled={false}

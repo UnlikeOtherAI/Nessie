@@ -8,13 +8,13 @@ import { listingDetailTrust } from './agent-store-view'
 
 type AgentListingHeroProps = {
   listing: AgentListingDetail
-  /** Absent on a reviewer's reading of a submission: nobody adds from there. */
+  /** Absent on a reviewer's reading of a submission: nobody hires from there. */
   onInstall?: () => void
 }
 
 /**
  * The hero answers "what is this, who stands behind it, and what happens if I
- * add it" — the agent's picture, what it does, its trust mark in words, its
+ * hire it" — the agent's picture, what it does, its trust mark in words, its
  * version, and one control. It stands above the tabs, so that control is on
  * every tab.
  */

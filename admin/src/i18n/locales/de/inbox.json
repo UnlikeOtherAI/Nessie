@@ -46,7 +46,7 @@
     "invitedTo": "Du bist zu {{target}} eingeladen",
     "triggerStopped": "Eine geplante Aufgabe wird nicht mehr ausgeführt",
     "ticketTrigger": "Ein Ticket-Auslöser",
-    "machineAccess": "{{trigger}} benötigt Zugriff auf einen Computer: Richte ihn im Bereich „Computerzugriff“ oder im Agent Designer ein",
+    "machineAccess": "{{trigger}} benötigt Zugriff auf einen Computer: Richte ihn im Bereich „Computerzugriff“ ein oder lass das die HR-Leitung erledigen",
     "automaticAccessTeam": "Der automatische Zugriff auf {{team}} muss erneut autorisiert werden",
     "automaticAccess": "Der automatische Zugriff muss erneut autorisiert werden",
     "boardSourceStopped": "Eine Board-Quelle wird nicht mehr synchronisiert",

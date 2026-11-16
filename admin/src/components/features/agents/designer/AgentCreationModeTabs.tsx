@@ -2,9 +2,9 @@ import { TabBar, type TabBarItem } from '../../../primitives/TabBar'
 import { useTranslation } from 'react-i18next'
 
 /**
- * New agent's two ways in. Create is the conversation: say what the agent is
- * for and the Agent Designer drafts it. Advanced is the same draft as fields.
- * Both keep the addresses they always had (`?mode=create|configure`).
+ * Hire an agent's two ways in. Describe the job is the conversation: say what
+ * the work is and the Head of HR drafts the agent. Advanced is the same draft
+ * as fields. Both keep the addresses they always had (`?mode=create|configure`).
  */
 export type CreationMode = 'create' | 'configure'
 
@@ -15,7 +15,7 @@ type AgentCreationModeTabsProps = {
   value: CreationMode
 }
 
-/** New agent's ways in, as the header's one strip. */
+/** Hire an agent's ways in, as the header's one strip. */
 export const AgentCreationModeTabs = ({
   onChange,
   value,

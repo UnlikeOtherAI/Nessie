@@ -94,7 +94,7 @@ try {
       await page.route('**/__strata-model-option', route => route.fulfill({ json: mapped.option }))
       await page.goto(`${ADMIN_URL}/e2e/local-ollama-agents/index.html?strata-picker=1`)
       const designer = page.getByTestId('designer')
-      await designer.getByRole('heading', { name: 'Agent Designer · Model' }).waitFor()
+      await designer.getByRole('heading', { name: 'Head of HR · Model' }).waitFor()
       const picker = designer.getByRole('combobox')
       await picker.click()
       await picker.press('ControlOrMeta+A')

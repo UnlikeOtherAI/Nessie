@@ -352,7 +352,7 @@
   "agentsPanel": {
     "title": "Agentes de este canal",
     "description": "Abre uno para ver su identidad, herramientas, tareas y activadores.",
-    "create": "Crear agente",
+    "create": "Contratar un agente",
     "empty": "Aún no hay agentes asociados a este canal."
   },
   "userInfo": {

@@ -67,7 +67,7 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
     assert.equal(changedScope.searchParams.has(key), false, `${key} belongs to the previous tab`)
   }
 
-  // The shared header places secondary links beside New agent on wide screens;
+  // The shared header places secondary links beside Hire an agent on wide screens;
   // on phones its More menu preserves both destinations without clipping.
   for (const [name, path, heading] of [
     ['Agent Store', '/admin/agent-store', 'Agent Store'],
@@ -102,7 +102,7 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
     } else {
       if (viewport.width >= 1280) {
         const parent = page.locator('header .page-header-row')
-        assert.equal(await parent.getByRole('button', { name: 'New agent', exact: true }).isVisible(), true)
+        assert.equal(await parent.getByRole('button', { name: 'Hire an agent', exact: true }).isVisible(), true)
       }
       await link.first().click()
     }

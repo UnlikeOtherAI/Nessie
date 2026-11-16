@@ -53,7 +53,7 @@ try {
     await shot('documents')
     await open(`${profile}?tab=documents`)
     await page.getByTestId('agent-tab-documents').waitFor()
-    const closeDesigner = page.getByRole('button', { name: 'Close Agent Designer', exact: true })
+    const closeDesigner = page.getByRole('button', { name: 'Close Head of HR', exact: true })
     if (await closeDesigner.isVisible()) await closeDesigner.click()
     await page.locator('[data-finder-row="72000000-0000-4000-8000-000000000003"]').first().waitFor()
     await shot('instructions')
@@ -74,7 +74,7 @@ try {
     for (const state of ['loaded', 'empty', 'disconnected', 'loading', 'error']) {
       await open(phase === 'before' ? `${documents}?agentView=memories` : `${profile}?tab=memories`, `memoryState=${state}`)
       await page.getByTestId('agent-memories').waitFor()
-      const close = page.getByRole('button', { name: 'Close Agent Designer', exact: true })
+      const close = page.getByRole('button', { name: 'Close Head of HR', exact: true })
       if (await close.isVisible()) await close.click()
       if (state === 'loading') await page.getByRole('status').first().waitFor()
       else if (state === 'error') await page.getByRole('alert').waitFor()

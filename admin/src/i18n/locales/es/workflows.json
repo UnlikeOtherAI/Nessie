@@ -139,7 +139,7 @@
   "draftCached": "Borrador almacenado en caché",
   "saveError": "No se pudo guardar el workflow.",
   "workflowDiagram": "Diagrama del workflow {{name}}",
-  "newAgent": "Nuevo agente",
+  "newAgent": "Contratar un agente",
   "noTools": "Sin herramientas",
   "noAgents": "Sin agentes de nivel superior",
   "tools": "Herramientas",

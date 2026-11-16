@@ -139,7 +139,7 @@
   "draftCached": "Draft cached",
   "saveError": "Failed to save workflow.",
   "workflowDiagram": "{{name}} workflow diagram",
-  "newAgent": "New agent",
+  "newAgent": "Hire an agent",
   "noTools": "No tools yet",
   "noAgents": "No top-level agents",
   "tools": "Tools",

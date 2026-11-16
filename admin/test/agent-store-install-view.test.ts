@@ -7,15 +7,17 @@ import {
   canSubmitInstall,
   initialInstallState,
   installBody,
+  installedMessage,
   installGroups,
   planModelOption,
   toggled,
 } from '../src/components/features/agent-store/install-view.js'
 import { TIER_OPTION_PROVIDER } from '../src/components/features/model-tiers/tier-options.js'
 import type { AgentModelOption } from '../src/lib/api-client.js'
+import i18n from '../src/i18n/i18n.js'
 
 /**
- * Adding an agent from the store: the listing supplies what each choice starts
+ * Hiring an agent from the store: the listing supplies what each choice starts
  * as, and every choice — the model above all — is the installer's.
  */
 
@@ -150,4 +152,18 @@ test('install drafts retain choices while current plan and model availability re
   assert.deepEqual([...restored.tools], [])
   assert.equal(installBody(restored, plan()), null)
   assert.equal(installChoicesSchema.safeParse({ ...parsed, visibility: 'owner' }).success, false)
+})
+
+test('the hired toast says who the agent now works for, as the person chose', () => {
+  const t = i18n.getFixedT('en-GB', 'agentStore')
+  assert.equal(installedMessage(t, { name: 'Refund Desk', team: 'Customer Support', visibility: 'team' }),
+    'Refund Desk now works for Customer Support.')
+  assert.equal(installedMessage(t, { name: 'Refund Desk', team: 'Customer Support', visibility: 'private' }),
+    'Refund Desk now works just for you.')
+  // A plan with no team name still names who, never an empty team.
+  assert.equal(installedMessage(t, { name: 'Refund Desk', team: null, visibility: 'team' }),
+    'Refund Desk now works for your team.')
+  const cs = i18n.getFixedT('cs', 'agentStore')
+  assert.equal(installedMessage(cs, { name: 'Refund Desk', team: null, visibility: 'private' }),
+    'Refund Desk teď pracuje jen pro vás.')
 })

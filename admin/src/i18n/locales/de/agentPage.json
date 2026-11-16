@@ -82,11 +82,11 @@
     },
     "continueFailedBody": "Der Entwurf bleibt hier; versuchen Sie es erneut.",
     "continueFailedTitle": "Der Chat konnte nicht fortgesetzt werden",
-    "newDescription": "Ein neuer Agent, noch nicht gespeichert. Agent erstellen speichert es.",
-    "newTitle": "Neue Agentenseite",
+    "newDescription": "Ein neuer Agent, noch nicht eingestellt. „Stell mich ein“ speichert ihn.",
+    "newTitle": "Agenten einstellen",
     "tabTitle": "Registerkarte {{tab}} der Agentenseite",
     "helpTitle": "Hilfe zu diesem Agenten",
-    "helpBody": "Die Registerkarten zeigen die Anweisungen, den Zugriff und die Einstellungen des Agenten. Wenn Sie den Agenten bearbeiten dürfen, werden Änderungen automatisch gespeichert. Der Agenten-Designer kann Sie dabei unterstützen, wenn er verfügbar ist."
+    "helpBody": "Die Registerkarten zeigen die Anweisungen, den Zugriff und die Einstellungen des Agenten. Wenn Sie den Agenten bearbeiten dürfen, werden Änderungen automatisch gespeichert. Die HR-Leitung kann Sie dabei unterstützen, wenn sie verfügbar ist."
   },
   "builtIn": {
     "description": "Nessie pflegt diesen Agenten, daher lässt sich seine Einrichtung hier nicht ändern. Sie können das Modell wählen, das er in Ihren eigenen Unterhaltungen verwendet.",
@@ -133,9 +133,9 @@
   "create": {
     "back": "Zurück",
     "cancel": "Abbrechen",
-    "createAgent": "Agenten erstellen",
-    "creating": "Erstellen…",
-    "newAgent": "Neuer Agent",
+    "createAgent": "Stell mich ein",
+    "creating": "Wird eingestellt…",
+    "newAgent": "Agenten einstellen",
     "conversationFailed": "{{name}} wurde erstellt, aber das Gespräch konnte nicht geöffnet werden. Wählen Sie {{action}}, um es erneut zu versuchen.",
     "openingConversation": "Ihr Gespräch mit {{name}} wird geöffnet…"
   },

@@ -43,7 +43,7 @@ test('Agents and Agent Store keep their content home, with no Designer item', ()
   )
 })
 
-test('an agent, New agent and a mailbox keep "Agents" highlighted', () => {
+test('an agent, Hire an agent and a mailbox keep "Agents" highlighted', () => {
   assert.ok(agentsItem, 'Agents item exists')
   for (const path of [
     '/admin/agents',
@@ -56,13 +56,13 @@ test('an agent, New agent and a mailbox keep "Agents" highlighted', () => {
 })
 
 test('sibling pages own their own routes (no double-highlight)', () => {
-  // New agent lights up ONLY the Agents item.
+  // Hire an agent lights up ONLY the Agents item.
   const others = agentsGroup!.items.filter((item) => item.path !== '/admin/agents')
   for (const item of others) {
     assert.equal(
       isAdminNavItemActive(item, '/admin/agents/new'),
       false,
-      `${item.path} must not activate on New agent`,
+      `${item.path} must not activate on Hire an agent`,
     )
   }
   // And Agents does not steal a sibling's own route, nor a prefix look-alike.
