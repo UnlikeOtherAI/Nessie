@@ -70,7 +70,7 @@
       "Wählen Sie mit dem Team-Umschalter das Team, für das der Agent arbeiten soll. Alles Weitere geschieht in diesem Team.",
       "Öffnen Sie <strong>Admin</strong> › <strong>Agenten</strong> und drücken Sie <strong>Agenten einstellen</strong>.",
       "Beschreiben Sie der HR-Leitung die Aufgabe, zum Beispiel: „Ein gemeinsamer Agent, der Pubs aus unserer Liste in Docs recherchiert, das Gefundene im CRM speichert und eine erste E-Mail zur Prüfung durch uns vorbereitet. Er sendet nie etwas.“ Wählen Sie <strong>Für das ganze Team</strong>.",
-      "Prüfen Sie Name, Anweisungen und Modell im <strong>Entwurf</strong> und drücken Sie dann <strong>Stell mich ein</strong>. Er erscheint unter <strong>Geteilt</strong>."
+      "Prüfen Sie Name, Anweisungen und Modell im <strong>Entwurf</strong> und drücken Sie dann <strong>Einstellen</strong>. Er erscheint unter <strong>Geteilt</strong>."
     ],
     "after": [
       "Mehr zum Einstellen und Einrichten von Agenten: <agents>Agenten</agents>."

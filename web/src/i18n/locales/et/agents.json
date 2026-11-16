@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Kirjelda ülesannet ja agent seadistatakse",
-    "text": "Ava <strong>Palka agent</strong> ja ütle personalijuhile oma sõnadega, mis sinu aega võtab või millist tööd on vaja teha. Ta küsib, mida ta veel peab teadma, ning soovitab seejärel valmis agenti Agentide poest või täidab vestluse kõrvale mustandi: nimi, juhised, mudel, veebiligipääs ja see, kellele ta töötab. Muuda, mida vaja, vajuta <strong>Palka mind</strong> ja agent on tööks valmis.",
+    "text": "Ava <strong>Palka agent</strong> ja ütle personalijuhile oma sõnadega, mis sinu aega võtab või millist tööd on vaja teha. Ta küsib, mida ta veel peab teadma, ning soovitab seejärel valmis agenti jaotisest Palgatavad agendid või täidab vestluse kõrvale mustandi: nimi, juhised, mudel, veebiligipääs ja see, kellele ta töötab. Muuda, mida vaja, vajuta <strong>Palka</strong> ja agent on tööks valmis.",
     "figureAlt": "Personalijuhi vestlus uue Delivery Helperi-nimelise agendi mustandi kõrval",
     "link": "Samm-sammult: <guide>palka agent</guide>."
   },

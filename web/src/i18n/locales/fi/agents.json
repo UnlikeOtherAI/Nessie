@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Kuvaile tehtävä, niin agentti määritetään",
-    "text": "Avaa <strong>Palkkaa agentti</strong> ja kerro HR-päällikölle omin sanoin, mikä vie aikaasi tai minkä työn haluat hoidettavaksi. Se kysyy, mitä sen vielä pitää tietää, ja suosittelee sitten valmista agenttia Agent Storesta tai täyttää luonnoksen keskustelun viereen: nimen, ohjeet, mallin, verkkokäytön ja sen, kenelle se työskentelee. Muuta tarvittavia kohtia ja paina <strong>Palkkaa minut</strong>. Agentti on valmis työhön.",
+    "text": "Avaa <strong>Palkkaa agentti</strong> ja kerro HR-päällikölle omin sanoin, mikä vie aikaasi tai minkä työn haluat hoidettavaksi. Se kysyy, mitä sen vielä pitää tietää, ja suosittelee sitten valmista agenttia Palkattavat agentit -osiosta tai täyttää luonnoksen keskustelun viereen: nimen, ohjeet, mallin, verkkokäytön ja sen, kenelle se työskentelee. Muuta tarvittavia kohtia ja paina <strong>Palkkaa</strong>. Agentti on valmis työhön.",
     "figureAlt": "HR-päällikön keskustelu uuden Delivery Helper -nimisen agentin luonnoksen vieressä",
     "link": "Katso vaiheittaiset ohjeet: <guide>agentin palkkaaminen</guide>."
   },

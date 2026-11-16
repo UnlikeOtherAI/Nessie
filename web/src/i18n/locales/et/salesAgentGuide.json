@@ -70,7 +70,7 @@
       "Kasuta meeskonnavahetajat, et valida meeskond, kellele agent töötab. Kõik allpool toimub selles meeskonnas.",
       "Ava <strong>Admin</strong> › <strong>Agendid</strong> ja vajuta <strong>Palka agent</strong>.",
       "Kirjelda töö personalijuhile, näiteks: „Jagatud agent, mis uurib pube meie nimekirjast Dokumentides, hoiab leitud CRM-is ja koostab meie kontrollimiseks esimese e-kirja. Ta ei saada kunagi midagi.“ Vali <strong>Kogu meeskond</strong>.",
-      "Kontrolli nime, juhiseid ja mudelit jaotises <strong>Mustand</strong>, seejärel vajuta <strong>Palka mind</strong>. See ilmub jaotisse <strong>Jagatud</strong>."
+      "Kontrolli nime, juhiseid ja mudelit jaotises <strong>Mustand</strong>, seejärel vajuta <strong>Palka</strong>. See ilmub jaotisse <strong>Jagatud</strong>."
     ],
     "after": [
       "Rohkem agentide palkamise ja seadistamise kohta: <agents>Agendid</agents>."

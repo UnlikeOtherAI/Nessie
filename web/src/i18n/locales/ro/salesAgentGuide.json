@@ -70,7 +70,7 @@
       "Folosiți comutatorul de echipă ca să selectați echipa pentru care va lucra agentul. Tot ce urmează se petrece în acea echipă.",
       "Deschideți <strong>Admin</strong> › <strong>Agenți</strong> și apăsați <strong>Angajați un agent</strong>.",
       "Descrieți sarcina pentru managerul HR, de exemplu: „Un agent partajat care cercetează pub-urile din lista noastră din Documente, păstrează ce găsește în CRM și pregătește un prim e-mail pe care să-l verificăm noi. Nu trimite niciodată nimic.” Alegeți <strong>Toată echipa</strong>.",
-      "Verificați numele, instrucțiunile și modelul în <strong>Ciornă</strong>, apoi apăsați <strong>Angajați-mă</strong>. Apare sub <strong>Partajate</strong>."
+      "Verificați numele, instrucțiunile și modelul în <strong>Ciornă</strong>, apoi apăsați <strong>Angajați</strong>. Apare sub <strong>Partajate</strong>."
     ],
     "after": [
       "Mai multe despre angajarea și configurarea agenților: <agents>Agenții</agents>."

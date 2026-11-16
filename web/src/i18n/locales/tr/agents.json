@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "İşi tarif edin, ajan kurulmuş olsun",
-    "text": "<strong>Ajan işe al</strong> seçeneğini açın ve İK Müdürü’ne zamanınızı neyin aldığını ya da hangi işin yapılması gerektiğini kendi sözlerinizle anlatın. Hâlâ neyi bilmesi gerektiğini sorar, sonra Ajan Mağazası’ndan hazır bir ajan önerir ya da sohbetin yanında bir taslak doldurur — ad, talimatlar, model, web erişimi, kimin için çalışacağı. İstediğinizi değiştirin, <strong>Beni işe al</strong> düğmesine basın; artık çalışmaya hazırdır.",
+    "text": "<strong>Ajan işe al</strong> seçeneğini açın ve İK Müdürü’ne zamanınızı neyin aldığını ya da hangi işin yapılması gerektiğini kendi sözlerinizle anlatın. Hâlâ neyi bilmesi gerektiğini sorar, sonra İşe alınabilir ajanlar bölümünden hazır bir ajan önerir ya da sohbetin yanında bir taslak doldurur — ad, talimatlar, model, web erişimi, kimin için çalışacağı. İstediğinizi değiştirin, <strong>İşe al</strong> düğmesine basın; artık çalışmaya hazırdır.",
     "figureAlt": "İK Müdürü’nün sohbeti, yanında Delivery Helper adlı yeni bir ajanın taslağı",
     "link": "Adım adım: <guide>bir ajan işe alın</guide>."
   },

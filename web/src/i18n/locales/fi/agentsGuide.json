@@ -33,9 +33,9 @@
     "steps": [
       "Avaa <strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Palkkaa agentti</strong>. <strong>Kuvaile työ</strong> on auki.",
       "Kuvaile keskustelussa työ omin sanoin: mitä pitää tehdä, kenen kanssa agentti työskentelee ja mitä sen ei koskaan pidä tehdä.",
-      "HR-päällikkö kysyy, mitä sen vielä pitää tietää, ja voi pyytää lupaa katsoa tiimisi yhdistämää järjestelmää. Sitten se suosittelee valmista agenttia Agent Storesta tai asettaa uuden ja täyttää keskustelun vieressä olevan <strong>Luonnoksen</strong>: nimen, roolin, ohjeet, mallin, verkkokäytön ja sen, kenelle se työskentelee.",
+      "HR-päällikkö kysyy, mitä sen vielä pitää tietää, ja voi pyytää lupaa katsoa tiimisi yhdistämää järjestelmää. Sitten se suosittelee valmista agenttia Palkattavat agentit -osiosta tai asettaa uuden ja täyttää keskustelun vieressä olevan <strong>Luonnoksen</strong>: nimen, roolin, ohjeet, mallin, verkkokäytön ja sen, kenelle se työskentelee.",
       "Muuta mitä tahansa luonnoksessa kohdalla <strong>Muokkaa tietoja</strong> tai jatka keskustelua. <strong>Aloita alusta</strong> tyhjentää sen.",
-      "Valitse, kenelle se työskentelee, <strong>Vain minä</strong> tai <strong>Koko tiimi</strong>, ja paina <strong>Palkkaa minut</strong>. Keskustelusi uuden agentin kanssa avautuu, ja se on valmis työhön. Jos keskustelu ei avaudu, valitse <strong>Avaa keskustelu</strong> ja yritä uudelleen jo palkkaamasi agentin kanssa."
+      "Valitse, kenelle se työskentelee, <strong>Vain minä</strong> tai <strong>Koko tiimi</strong>, ja paina <strong>Palkkaa</strong>. Keskustelusi uuden agentin kanssa avautuu, ja se on valmis työhön. Jos keskustelu ei avaudu, valitse <strong>Avaa keskustelu</strong> ja yritä uudelleen jo palkkaamasi agentin kanssa."
     ],
     "continue": "<strong>Jatka keskustelussa</strong> siirtää keskustelun omaan keskusteluusi HR-päällikön kanssa luonnoksen mukana. Siellä se voi myös asettaa useita yhdessä toimivia agentteja ja näyttää suunnitelman ennen kuin mitään tallennetaan.",
     "figureAlt": "Palkkaa agentti, Kuvaile työ auki: HR-päällikön keskustelu toisella puolella ja luonnosagentti toisella",
@@ -50,22 +50,22 @@
       "Kohdassa <strong>Mitä se tekee</strong> kirjoita sen <strong>Ohjeet</strong>: mihin se on tarkoitettu ja miten sen pitää työskennellä.",
       "Kohdassa <strong>Malli</strong> valitse, kuinka kykenevän sen pitää olla.",
       "Valitse, kenelle se työskentelee: <strong>Koko tiimi</strong> agentille, jota tiimisi voi käyttää kanavilla, tai <strong>Vain minä</strong>, jolloin vain sinä voit käyttää sitä.",
-      "Kytke kohdassa <strong>Työkalut ja sovellukset</strong> pois kaikki, mitä sen ei pidä käyttää, ja paina sitten <strong>Palkkaa minut</strong>. Keskustelusi uuden agentin kanssa avautuu."
+      "Kytke kohdassa <strong>Työkalut ja sovellukset</strong> pois kaikki, mitä sen ei pidä käyttää, ja paina sitten <strong>Palkkaa</strong>. Keskustelusi uuden agentin kanssa avautuu."
     ],
     "note": "Sisäänrakennetut työkalut ovat päällä, ellet kytke niitä pois; yhdistetyt sovellukset ja suojatut työkalut ovat pois päältä."
   },
   "hireFromStore": {
-    "title": "Palkkaa agentti Agent Storesta",
-    "intro": "Agent Storessa on tiimien julkaisemia valmiita agentteja. Sellaisen palkkaaminen on nopeampaa kuin työn kuvaileminen alusta asti.",
+    "title": "Palkkaa valmis agentti",
+    "intro": "Palkattavat agentit -osiossa on tiimien julkaisemia valmiita agentteja. Sellaisen palkkaaminen on nopeampaa kuin työn kuvaileminen alusta asti.",
     "steps": [
-      "Avaa <strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Agent Store</strong> ja etsi työhön sopiva agentti.",
+      "Avaa <strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Palkattavat agentit</strong> ja etsi työhön sopiva agentti.",
       "Avaa se ja lue, mitä se tekee. <strong>Mukana tulee</strong> kertoo sen ohjeet, dokumentit ja aikataulut, ja <strong>Mitä se pyytää</strong> kertoo käyttöoikeudet ja sovellukset, joita se vielä tarvitsee.",
       "Paina <strong>Palkkaa minut</strong>.",
       "Valitse, kenelle se työskentelee: <strong>Vain minä</strong> tai <strong>Koko tiimi</strong>. Valintaa ei voi muuttaa palkkaamisen jälkeen.",
-      "Valitse sen <strong>Malli</strong> ja paina sitten <strong>Palkkaa minut</strong> uudelleen."
+      "Valitse sen <strong>Malli</strong> ja paina sitten <strong>Palkkaa</strong>."
     ],
     "result": "Agentti tulee omana kopionasi, ilman historiaa ja aikataulut pois päältä. Se voi vielä tarvita käyttöoikeuden tai yhdistetyn sovelluksen; sen sivu näyttää, mikä puuttuu.",
-    "headOfHr": "Voit myös kertoa HR-päällikölle, mitä tarvitset. Se voi hakea Agent Storesta ja palkata agentin puolestasi keskustelussa."
+    "headOfHr": "Voit myös kertoa HR-päällikölle, mitä tarvitset. Se voi hakea Palkattavat agentit -osiosta ja palkata agentin puolestasi keskustelussa."
   },
   "page": {
     "title": "Agentin sivu",
@@ -78,7 +78,7 @@
       "<strong>Triggerit</strong> — kaikki, mikä herättää sen: aikataulut, tapahtumat, webhookit ja käsin käynnistykset. Katso <automations>triggerit ja automaatiot</automations>.",
       "<strong>Tarkemmat</strong> — ne, joita avaat harvoin: <strong>Dokumentit</strong>, <strong>Muistot</strong>, <strong>Käyttöoikeudet</strong> (mitä se saa käyttää ja kuka saa käyttää sitä) ja <strong>Toiminta</strong> (keskustelut ja epäonnistuneet ajot), sitten tehtävien kytkin ja poistaminen."
     ],
-    "header": "Sivun yläreunassa <strong>Avaa keskustelu</strong> puhuu agentille ja <strong>Julkaise Agent Storeen</strong> tarjoaa sen kopiota muille. Agentissa, jota et voi muokata, <strong>Luo oma kopio</strong> tekee sinulle oman kopion muokattavaksi. Nimen alla jokaisella välilehdellä sivu kertoo, mitä agentti tekee juuri nyt, <strong>Pysäytä</strong>-painikkeen kanssa kun se työskentelee, ja kuka sitä hallinnoi.",
+    "header": "Sivun yläreunassa <strong>Avaa keskustelu</strong> puhuu agentille ja <strong>Julkaise palkattavaksi</strong> tarjoaa sen kopiota muille. Agentissa, jota et voi muokata, <strong>Luo oma kopio</strong> tekee sinulle oman kopion muokattavaksi. Nimen alla jokaisella välilehdellä sivu kertoo, mitä agentti tekee juuri nyt, <strong>Pysäytä</strong>-painikkeen kanssa kun se työskentelee, ja kuka sitä hallinnoi.",
     "figureAlt": "Agentin sivu Tietoja-välilehdellä, ja välilehtirivi Tietoja-välilehdestä Tarkemmat-välilehteen",
     "figureCaption": "Agentin sivu. Jokainen välilehti on yksi osa sen asetuksia.",
     "assistantTitle": "Hanki apua agentin muuttamiseen",
@@ -194,7 +194,7 @@
       "<strong>Siirrä omistajuus tiimille</strong> — kaikki, jotka voivat tavoittaa agentin kanavan kautta, voivat silloin muokata sen ohjeita, mallia, työkaluja ja rajoja. Se näkyy tilassa <strong>Tiimin omistama</strong>.",
       "<strong>Ota omistajuus</strong> — palauttaa tiimin omistaman agentin sinulle, jolloin vain sinä sekä organisaation omistajat ja ylläpitäjät voitte muokata sitä."
     ],
-    "store": "Antaaksesi kopion muille tiimeille julkaise se <strong>Agent Storessa</strong> (<strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Agent Store</strong>). Julkaisu tekee valmistellun kopion: jokainen, joka palkkaa sen, saa oman itsenäisen agenttinsa, ja sinun agenttisi ja sen käyttöoikeudet pysyvät sinun.",
+    "store": "Antaaksesi kopion muille tiimeille julkaise se osiossa <strong>Palkattavat agentit</strong> (<strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Palkattavat agentit</strong>). Julkaisu tekee valmistellun kopion: jokainen, joka palkkaa sen, saa oman itsenäisen agenttinsa, ja sinun agenttisi ja sen käyttöoikeudet pysyvät sinun.",
     "figureAlt": "Agentin Käyttöoikeudet, avattu Tarkemmat-välilehdeltä: kuka voi käyttää sitä, kuka voi muuttaa sitä ja painike Siirrä omistajuus tiimille",
     "figureCaption": "Käyttöoikeudet: kuka voi käyttää agenttia ja kuka voi muuttaa sitä."
   },

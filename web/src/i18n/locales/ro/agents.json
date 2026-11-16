@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Descrieți postul, iar agentul este configurat",
-    "text": "Deschideți <strong>Angajați un agent</strong> și spuneți-i managerului HR, cu propriile cuvinte, ce vă răpește timpul sau ce treabă trebuie făcută. Vă întreabă ce mai trebuie să știe, apoi recomandă un agent gata făcut din Agent Store sau completează o ciornă alături de conversație — nume, instrucțiuni, model, acces la web, pentru cine lucrează. Modificați ce doriți, apăsați <strong>Angajați-mă</strong> și este gata să lucreze.",
+    "text": "Deschideți <strong>Angajați un agent</strong> și spuneți-i managerului HR, cu propriile cuvinte, ce vă răpește timpul sau ce treabă trebuie făcută. Vă întreabă ce mai trebuie să știe, apoi recomandă un agent gata făcut din Agenți de angajat sau completează o ciornă alături de conversație — nume, instrucțiuni, model, acces la web, pentru cine lucrează. Modificați ce doriți, apăsați <strong>Angajați</strong> și este gata să lucreze.",
     "figureAlt": "Conversația cu managerul HR alături de ciorna unui agent nou numit Delivery Ajutor",
     "link": "Pas cu pas: <guide>angajați un agent</guide>."
   },

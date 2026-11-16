@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Írja le a feladatot, az ügynök pedig elkészül",
-    "text": "Nyissa meg az <strong>Ügynök felvétele</strong> lehetőséget, és mondja el a HR-vezetőnek a saját szavaival, mi viszi el az idejét, vagy milyen munkát kell elvégezni. Megkérdezi, mit kell még tudnia, majd kész ügynököt ajánl az Ügynök-áruházból, vagy a csevegés mellett kitölt egy piszkozatot: név, utasítások, modell, webes hozzáférés és az, hogy kinek dolgozik. Módosítsa, amit szeretne, nyomja meg a <strong>Vegyen fel</strong> gombot, és máris munkába állhat.",
+    "text": "Nyissa meg az <strong>Ügynök felvétele</strong> lehetőséget, és mondja el a HR-vezetőnek a saját szavaival, mi viszi el az idejét, vagy milyen munkát kell elvégezni. Megkérdezi, mit kell még tudnia, majd kész ügynököt ajánl a Felvehető ügynökök közül, vagy a csevegés mellett kitölt egy piszkozatot: név, utasítások, modell, webes hozzáférés és az, hogy kinek dolgozik. Módosítsa, amit szeretne, nyomja meg a <strong>Felvétel</strong> gombot, és máris munkába állhat.",
     "figureAlt": "A HR-vezető beszélgetése egy Delivery Helper nevű új ügynök piszkozata mellett",
     "link": "Lépésről lépésre: <guide>ügynök felvétele</guide>."
   },

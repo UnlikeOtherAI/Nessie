@@ -33,14 +33,14 @@
     "steps": [
       "Öffnen Sie <strong>Admin</strong> → <strong>Agenten</strong> → <strong>Agenten einstellen</strong>. <strong>Aufgabe beschreiben</strong> ist geöffnet.",
       "Beschreiben Sie die Aufgabe im Chat mit eigenen Worten: was zu tun ist, mit wem der Agent arbeitet und was er niemals tun darf.",
-      "Die HR-Leitung fragt nach, was sie noch wissen muss, und bittet gegebenenfalls darum, ein von Ihrem Team verbundenes System ansehen zu dürfen. Dann empfiehlt sie einen fertigen Agenten aus dem Agent Store oder richtet einen neuen ein und füllt den <strong>Entwurf</strong> neben dem Chat aus: Name, Rolle, Anweisungen, Modell, Webzugriff und für wen er arbeitet.",
+      "Die HR-Leitung fragt nach, was sie noch wissen muss, und bittet gegebenenfalls darum, ein von Ihrem Team verbundenes System ansehen zu dürfen. Dann empfiehlt sie einen fertigen Agenten aus dem Bereich Agenten zum Einstellen oder richtet einen neuen ein und füllt den <strong>Entwurf</strong> neben dem Chat aus: Name, Rolle, Anweisungen, Modell, Webzugriff und für wen er arbeitet.",
       "Ändern Sie im Entwurf, was nötig ist, mit <strong>Details bearbeiten</strong>, oder sprechen Sie einfach weiter. <strong>Neu beginnen</strong> leert ihn.",
-      "Wählen Sie, für wen er arbeitet, <strong>Nur für mich</strong> oder <strong>Für das ganze Team</strong>, und drücken Sie <strong>Stell mich ein</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich, und er ist arbeitsbereit. Wenn sich das Gespräch nicht öffnet, wählen Sie <strong>Unterhaltung öffnen</strong>, um es mit dem bereits eingestellten Agenten erneut zu versuchen."
+      "Wählen Sie, für wen er arbeitet, <strong>Nur für mich</strong> oder <strong>Für das ganze Team</strong>, und drücken Sie <strong>Einstellen</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich, und er ist arbeitsbereit. Wenn sich das Gespräch nicht öffnet, wählen Sie <strong>Unterhaltung öffnen</strong>, um es mit dem bereits eingestellten Agenten erneut zu versuchen."
     ],
     "continue": "<strong>Im Chat fortsetzen</strong> verschiebt die Unterhaltung in Ihre eigene Unterhaltung mit der HR-Leitung, der Entwurf wird übernommen. Dort kann sie außerdem mehrere Agenten einrichten, die zusammenarbeiten, und Ihnen den Plan zeigen, bevor etwas gespeichert wird.",
-    "figureAlt": "Agent einstellen mit geöffnetem Tab „Aufgabe beschreiben“: der Chat der HR-Leitung auf der einen Seite und der Entwurf des Agenten auf der anderen",
-    "figureCaption": "Agent einstellen → Aufgabe beschreiben. Der Entwurf füllt sich, während Sie die Aufgabe beschreiben.",
-    "phoneAlt": "Agent einstellen auf einem Telefon mit dem Chat der HR-Leitung"
+    "figureAlt": "Agenten einstellen mit geöffnetem Tab „Aufgabe beschreiben“: der Chat der HR-Leitung auf der einen Seite und der Entwurf des Agenten auf der anderen",
+    "figureCaption": "Agenten einstellen → Aufgabe beschreiben. Der Entwurf füllt sich, während Sie die Aufgabe beschreiben.",
+    "phoneAlt": "Agenten einstellen auf einem Telefon mit dem Chat der HR-Leitung"
   },
   "advanced": {
     "title": "Jede Option selbst festlegen",
@@ -50,22 +50,22 @@
       "Schreiben Sie unter <strong>Aufgabe</strong> seine <strong>Anweisungen</strong>: wofür er da ist und wie er vorgehen soll.",
       "Wählen Sie unter <strong>Modell</strong>, wie leistungsstark er sein soll.",
       "Wählen Sie, für wen er arbeitet: <strong>Für das ganze Team</strong> für einen Agenten, den Ihr Team in Kanälen nutzen kann, oder <strong>Nur für mich</strong>, damit nur Sie ihn nutzen können.",
-      "Schalten Sie unter <strong>Werkzeuge und Apps</strong> alles aus, was er nicht verwenden soll, und drücken Sie dann <strong>Stell mich ein</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich."
+      "Schalten Sie unter <strong>Werkzeuge und Apps</strong> alles aus, was er nicht verwenden soll, und drücken Sie dann <strong>Einstellen</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich."
     ],
     "note": "Eingebaute Werkzeuge sind eingeschaltet, sofern Sie sie nicht ausschalten; verbundene Apps und geschützte Werkzeuge sind ausgeschaltet."
   },
   "hireFromStore": {
-    "title": "Einen Agenten aus dem Agent Store einstellen",
-    "intro": "Der Agent Store enthält fertige Agenten, die Teams veröffentlicht haben. Einen davon einzustellen geht schneller, als die Aufgabe von Grund auf zu beschreiben.",
+    "title": "Einen fertigen Agenten einstellen",
+    "intro": "Agenten zum Einstellen enthält fertige Agenten, die Teams veröffentlicht haben. Einen davon einzustellen geht schneller, als die Aufgabe von Grund auf zu beschreiben.",
     "steps": [
-      "Öffnen Sie <strong>Admin</strong> → <strong>Agenten</strong> → <strong>Agent Store</strong> und suchen Sie einen Agenten, der zur Aufgabe passt.",
+      "Öffnen Sie <strong>Admin</strong> → <strong>Agenten</strong> → <strong>Agenten zum Einstellen</strong> und suchen Sie einen Agenten, der zur Aufgabe passt.",
       "Öffnen Sie ihn und lesen Sie, was er tut. Unter <strong>Was enthalten ist</strong> stehen seine Anweisungen, Dokumente und Zeitpläne, unter <strong>Was er anfordern wird</strong> die Zugriffe und Apps, die er noch benötigt.",
       "Drücken Sie <strong>Stell mich ein</strong>.",
       "Wählen Sie, für wen er arbeitet: <strong>Nur für mich</strong> oder <strong>Für das ganze Team</strong>. Das lässt sich nach dem Einstellen nicht mehr ändern.",
-      "Wählen Sie sein <strong>Modell</strong> und drücken Sie dann noch einmal <strong>Stell mich ein</strong>."
+      "Wählen Sie sein <strong>Modell</strong> und drücken Sie dann <strong>Einstellen</strong>."
     ],
     "result": "Der Agent kommt als Ihre eigene Kopie, ohne Verlauf und mit ausgeschalteten Zeitplänen. Möglicherweise braucht er noch Zugriff oder eine verbundene App; auf seiner Seite sehen Sie, was fehlt.",
-    "headOfHr": "Sie können der HR-Leitung auch sagen, was Sie brauchen. Sie kann den Agent Store durchsuchen und in der Unterhaltung einen Agenten für Sie einstellen."
+    "headOfHr": "Sie können der HR-Leitung auch sagen, was Sie brauchen. Sie kann in Agenten zum Einstellen suchen und in der Unterhaltung einen Agenten für Sie einstellen."
   },
   "page": {
     "title": "Die Seite des Agenten",
@@ -78,7 +78,7 @@
       "<strong>Trigger</strong> — alles, was ihn weckt: Zeitpläne, Ereignisse, Webhooks und manuelle Starts. Siehe <automations>Trigger und Automatisierungen</automations>.",
       "<strong>Erweitert</strong> — was Sie selten öffnen: seine <strong>Dokumente</strong>, seine <strong>Erinnerungen</strong>, sein <strong>Zugriff</strong> (was er verwenden darf und wer ihn verwenden darf) und seine <strong>Aktivität</strong> (Unterhaltungen und Läufe, die fehlgeschlagen sind), dann der To-dos-Schalter und das Löschen des Agenten."
     ],
-    "header": "Oben auf der Seite spricht <strong>Unterhaltung öffnen</strong> mit dem Agenten, und <strong>Im Agent Store veröffentlichen</strong> bietet anderen eine Kopie an. Bei einem Agenten, den Sie nicht ändern können, erstellt <strong>Eigene Kopie anlegen</strong> Ihre eigene Kopie zum Anpassen. Unter dem Namen zeigt die Seite auf jedem Tab, was der Agent gerade tut – mit <strong>Stopp</strong>, während er arbeitet – und wer ihn verwaltet.",
+    "header": "Oben auf der Seite spricht <strong>Unterhaltung öffnen</strong> mit dem Agenten, und <strong>Zum Einstellen anbieten</strong> bietet anderen eine Kopie an. Bei einem Agenten, den Sie nicht ändern können, erstellt <strong>Eigene Kopie anlegen</strong> Ihre eigene Kopie zum Anpassen. Unter dem Namen zeigt die Seite auf jedem Tab, was der Agent gerade tut – mit <strong>Stopp</strong>, während er arbeitet – und wer ihn verwaltet.",
     "figureAlt": "Die Seite eines Agenten auf dem Tab Info mit der Tab-Leiste von Info bis Erweitert",
     "figureCaption": "Die Seite eines Agenten. Jeder Tab ist ein Teil seiner Einrichtung.",
     "assistantTitle": "Hilfe beim Ändern eines Agenten",
@@ -194,7 +194,7 @@
       "<strong>Eigentümerschaft an das Team übertragen</strong> – alle, die den Agenten über einen Kanal erreichen können, dürfen dann seine Anweisungen, sein Modell, seine Werkzeuge und Grenzen bearbeiten. Er wird als <strong>Team-Eigentum</strong> angezeigt.",
       "<strong>Eigentümerschaft übernehmen</strong> – macht einen Team-Agenten wieder zu Ihrem, sodass nur Sie sowie Organisationsinhaber und Administratoren ihn bearbeiten können."
     ],
-    "store": "Um anderen Teams eine Kopie zu geben, veröffentlichen Sie ihn im <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agenten</strong> → <strong>Agent Store</strong>). Veröffentlichen erstellt eine vorbereitete Kopie: Wer sie einstellt, erhält einen eigenen, unabhängigen Agenten, während Ihr Agent und sein Zugriff bei Ihnen bleiben.",
+    "store": "Um anderen Teams eine Kopie zu geben, veröffentlichen Sie ihn in <strong>Agenten zum Einstellen</strong> (<strong>Admin</strong> → <strong>Agenten</strong> → <strong>Agenten zum Einstellen</strong>). Veröffentlichen erstellt eine vorbereitete Kopie: Wer sie einstellt, erhält einen eigenen, unabhängigen Agenten, während Ihr Agent und sein Zugriff bei Ihnen bleiben.",
     "figureAlt": "Der Zugriff eines Agenten, geöffnet über Erweitert: wer ihn verwenden darf, wer ihn ändern darf und die Schaltfläche Eigentum an das Team übertragen",
     "figureCaption": "Zugriff: wer den Agenten verwenden und wer ihn ändern darf."
   },
