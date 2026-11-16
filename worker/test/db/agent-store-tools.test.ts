@@ -37,7 +37,9 @@ const COUNTS = { checklists: 1, documents: 1, examples: 0, lessons: 0, procedure
 const publish = async (prisma: PrismaClient, input: {
   audience: 'organization' | 'team'; name: string; organizationId: string; teamId: string; userId: string
 }): Promise<string> => {
-  const slug = `store-tools-${randomUUID()}`
+  // The store's own slug shape (`agent-` and twelve base-32 characters): a longer
+  // opaque run would be masked as a possible secret in tool output.
+  const slug = `agent-${randomUUID().replace(/-/g, '').slice(0, 12)}`
   const listing = await prisma.agentListing.create({
     data: {
       audience: null, category: 'support', createdByUserId: input.userId, description: 'Answers refund questions.',
