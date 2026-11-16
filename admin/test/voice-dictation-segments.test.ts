@@ -42,6 +42,19 @@ test('a uniformly loud segment splits at the latest window and keeps every sampl
   assert.equal(segmenter.take().length, VOICE_SEGMENT_SPLIT_WINDOW_SAMPLES / 2 + 2)
 })
 
+test('a pause that runs across a split keeps counting in the carried samples', () => {
+  const segmenter = new VoiceSegmenter()
+  const recording = speech(VOICE_SEGMENT_MAX_SAMPLES)
+  // 7999 near-silent samples end the segment: no pause yet, so it splits inside them.
+  recording.fill(0, VOICE_SEGMENT_MAX_SAMPLES - (VOICE_SEGMENT_SILENCE_SAMPLES - 1))
+  const closed = segmenter.push(recording)
+  assert.equal(closed.length, 1)
+  assert.equal(closed[0]?.length, VOICE_SEGMENT_MAX_SAMPLES - VOICE_SEGMENT_SPLIT_WINDOW_SAMPLES / 2)
+  // The carried 160 silent samples count, but the next segment is under 15 s, so it stays open.
+  assert.deepEqual(segmenter.push(silence(VOICE_SEGMENT_SILENCE_SAMPLES)), [])
+  assert.equal(segmenter.take().length, VOICE_SEGMENT_SPLIT_WINDOW_SAMPLES / 2 + VOICE_SEGMENT_SILENCE_SAMPLES)
+})
+
 test('the quietest split searches only the last 5 seconds and prefers the latest tie', () => {
   const segment = speech(VOICE_SEGMENT_MAX_SAMPLES)
   segment.fill(0, 0, 16_000)
