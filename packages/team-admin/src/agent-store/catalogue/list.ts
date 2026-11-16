@@ -155,7 +155,7 @@ export const listAgentListings = async (
         ? loadCategoryPage(prisma, narrowed, query.category, query)
         : loadShelves(prisma, narrowed),
   ])
-  const installed = await listingsInstalledInTeam(prisma, viewer.teamId, page.rows.map((row) => row.id))
+  const installed = await listingsInstalledInTeam(prisma, actor, page.rows.map((row) => row.id))
   return {
     audienceCounts,
     categories: page.categories,

@@ -22,6 +22,7 @@ import {
 import {
   AgentStoreError,
   buildInstallPlan,
+  createAgentStoreAppNeedsResolver,
   getAgentListing,
   getAgentStorePublication,
   installAgentListing,
@@ -135,20 +136,8 @@ export const createAgentStoreDeps = (deps: RouteDeps): AgentStoreDeps => {
         && lineage.sources.every((source) => places.has(`channel:${source.sourceChannelId}`)))
         .map((lineage) => lineage.thoughtId))
     },
-    resolveAppNeeds: (actor, apps) => Promise.all(apps.map(async (app) => {
-      const record = await getStoreApp(prisma, actor, app.catalogueKey)
-      if (!record) {
-        return { appSlug: null, catalogueKey: app.catalogueKey, name: app.name, state: 'unavailable' as const }
-      }
-      return {
-        appSlug: record.slug,
-        catalogueKey: app.catalogueKey,
-        name: record.displayName,
-        state: record.connections.some((connection) => connection.status === 'connected')
-          ? 'connected' as const
-          : 'connectable' as const,
-      }
-    })),
+    resolveAppNeeds: createAgentStoreAppNeedsResolver((actor, catalogueKey) =>
+      getStoreApp(prisma, actor, catalogueKey)),
   }
 }
 
@@ -266,6 +255,7 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
       // person, as `POST /api/agents` arranges through its viewer.
       enterKnowledgeInferenceActorContext(input.actor)
       const installed = await installAgentListing(prisma, store, input.actor, input.params.slug, body)
+      // The store's one post-install step, which `agent_store_hire` runs too.
       await seedAgentStoreMemories(deps, input.actor, installed.agentId).catch(() => undefined)
       return reply.code(201).send(createApiResponse(AgentInstallResultSchema.parse(installed)))
     } catch (error) {

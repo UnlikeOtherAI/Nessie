@@ -12,12 +12,11 @@ import {
   isAgentStoreReviewer,
   mayCreateAgentsInSelectedTeam,
   type AgentStoreAuthorityDeps,
-  type AgentStoreDeps,
+  type AgentStoreCatalogueDeps,
 } from '../authority.js'
 import { AgentStoreError } from '../errors.js'
 import { FINDING_DECISION_SELECT, FINDING_ITEM_SELECT, keptFindingsOf } from '../publish/findings.js'
 import { AgentSnapshotConfigSchema } from '../snapshot-config.js'
-import { agentStoreViewerOf } from '../visibility.js'
 import { ITEM_SUMMARY_SELECT, loadItemLengths, presentItemSummary } from './items.js'
 import { buildListingManage } from './manage.js'
 import { LISTING_RECORD_SELECT, presentListingDetail } from './presenter.js'
@@ -81,14 +80,13 @@ const checksOf = async (
 /** `GET /api/agent-store/listings/:slug` — sees it, or manages it. */
 export const getAgentListing = async (
   prisma: PrismaClient,
-  deps: AgentStoreDeps,
+  deps: AgentStoreCatalogueDeps,
   actor: AuthorizedActionContext,
   slug: string,
 ): Promise<AgentListingDetail> => {
   const readable = await findReadableListing(prisma, deps, actor, slug)
   if (!readable) throw listingNotFound()
   const { authority, facts, visible } = readable
-  const viewer = agentStoreViewerOf(actor)
   const [row, published, history, installed, installs, reviewer] = await Promise.all([
     prisma.agentListing.findUniqueOrThrow({ select: LISTING_RECORD_SELECT, where: { id: facts.id } }),
     facts.publishedVersionId
@@ -101,7 +99,7 @@ export const getAgentListing = async (
       select: { changeNote: true, id: true, number: true, publishedAt: true },
       where: { listingId: facts.id, publishedAt: { not: null }, status: { in: ['published', 'superseded'] } },
     }),
-    listingsInstalledInTeam(prisma, viewer.teamId, [facts.id]),
+    listingsInstalledInTeam(prisma, actor, [facts.id]),
     teamInstallsOfListing(prisma, actor, facts.id),
     facts.status === 'listed' && facts.audience === 'global' ? isAgentStoreReviewer(prisma, actor) : false,
   ])

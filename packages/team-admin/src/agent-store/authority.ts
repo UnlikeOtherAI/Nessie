@@ -95,6 +95,13 @@ export type AgentStoreDeps = AgentStoreAuthorityDeps & {
   ledgerSigningConfigured: boolean
 }
 
+/**
+ * What reading the catalogue and hiring from it need: everything but the two
+ * publisher-side reads. The worker's store tools supply exactly this, so a
+ * hire from conversation never has to pretend it can read a source agent.
+ */
+export type AgentStoreCatalogueDeps = Omit<AgentStoreDeps, 'readAgentCore' | 'readableMemoryIds'>
+
 /** The agent fields publishability depends on — what the agent is, never who asks. */
 export type AgentPublishabilityRow = {
   executionMode: string

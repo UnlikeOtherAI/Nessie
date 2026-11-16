@@ -6,6 +6,7 @@ import { BUILTIN_TOOL_DEFINITIONS, parseEmailAccountToolArgs } from '@nessie/run
 import {
   AGENT_DESIGNER_BLUEPRINT,
   AGENT_DESIGNER_SLUG,
+  listGlobalAgentBlueprints,
 } from '@nessie/team-admin'
 
 import {
@@ -53,6 +54,8 @@ const DESIGNER_RESERVED_TOOLS = [
   'agent_tool_catalog',
   'agent_update',
 ]
+/** Hiring from the Agent Store: the Personal Assistant's and the Head of HR's, nobody else's. */
+const AGENT_STORE_TOOLS = ['agent_store_hire', 'agent_store_read', 'agent_store_search']
 /** The operational verbs on existing agents, which stay with the PA. */
 const PA_OPERATIONAL_AGENT_TOOLS = [
   'agent_bind_channel',
@@ -439,6 +442,41 @@ test('incoming-mail settings and Clients helper tools are callable only on the D
       const interactive = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, { [tool]: true }, null,
         'personal_assistant', { liveRequester: true })
       assert.equal(interactive.allowedIds.has(tool), true, `${tool} must remain discoverable by a live PA`)
+    }
+  }
+})
+
+test('the Agent Store tools reach the Personal Assistant and the Head of HR, and nobody else', () => {
+  const home = resolveIdentityDelegatedToolIds(designerHome, USER)
+  const paToolset = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'personal_assistant',
+    { liveRequester: true })
+  const designerToolset = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, AGENT_DESIGNER_BLUEPRINT.toolPolicy,
+    null, 'shared', { identityToolIds: home, liveRequester: true })
+  const ordinary = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'shared', { liveRequester: true })
+  for (const toolId of AGENT_STORE_TOOLS) {
+    const definition = BUILTIN_TOOL_DEFINITIONS.find((tool) => tool.id === toolId)
+    assert.equal(definition?.category, 'agents')
+    assert.equal(definition?.personalAssistantOnly, true, `${toolId} acts as the person`)
+    assert.notEqual(definition?.identityDelegatedOnly, true, `${toolId} stays with the Personal Assistant too`)
+    assert.notEqual(definition?.requiresExplicitGrant, true, `${toolId} needs no per-agent grant`)
+    assert.equal(definition?.requiresLiveRequester, true, `${toolId} runs only on a live person's turn`)
+
+    assert.deepEqual(authorize(toolId, 'personal_assistant', undefined, true), { allowed: true })
+    assert.equal(paToolset.allowedIds.has(toolId), true, `${toolId} is offered to a live Personal Assistant`)
+    assert.ok(AGENT_DESIGNER_BLUEPRINT.identityToolIds.includes(toolId), `${toolId} is derived into the Head of HR`)
+    assert.deepEqual(authorize(toolId, 'shared', home, true), { allowed: true })
+    assert.equal(designerToolset.allowedIds.has(toolId), true, `${toolId} is offered at the Head of HR's home`)
+
+    // Unattended, elsewhere, or any other agent: never.
+    assert.equal(authorize(toolId, 'personal_assistant', undefined, false).allowed, false)
+    assert.equal(authorize(toolId, 'shared', resolveIdentityDelegatedToolIds(designerHome, null), true).allowed, false)
+    assert.equal(authorize(toolId, 'shared', resolveIdentityDelegatedToolIds(
+      { ...designerHome, systemChannelType: null }, USER), true).allowed, false)
+    assert.equal(authorize(toolId, 'shared', undefined, true).allowed, false)
+    assert.equal(ordinary.allowedIds.has(toolId), false, `${toolId} is not offered to an ordinary agent`)
+    for (const blueprint of listGlobalAgentBlueprints()) {
+      if (blueprint.slug === AGENT_DESIGNER_SLUG) continue
+      assert.ok(!blueprint.identityToolIds.includes(toolId), `${blueprint.slug} must not hold ${toolId}`)
     }
   }
 })

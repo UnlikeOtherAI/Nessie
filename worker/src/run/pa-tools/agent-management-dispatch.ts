@@ -1,6 +1,9 @@
 import {
   runAgentCreateTool,
   runAgentDesignDiscoverTool,
+  runAgentStoreHireTool,
+  runAgentStoreReadTool,
+  runAgentStoreSearchTool,
   runAgentListTool,
   runAgentReadTool,
   runAgentUpdateTool,
@@ -32,6 +35,9 @@ type AgentManagementRunner = (
 const RUNNERS: Readonly<Record<string, AgentManagementRunner>> = {
   agent_create: runAgentCreateTool,
   agent_design_discover: runAgentDesignDiscoverTool,
+  agent_store_search: runAgentStoreSearchTool,
+  agent_store_read: runAgentStoreReadTool,
+  agent_store_hire: runAgentStoreHireTool,
   agent_list: runAgentListTool,
   agent_read: runAgentReadTool,
   agent_update: runAgentUpdateTool,

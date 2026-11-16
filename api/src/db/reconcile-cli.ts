@@ -6,6 +6,7 @@ import type { PrismaClient } from '@prisma/client'
 import { pathToFileURL } from 'node:url'
 import { Pool } from 'pg'
 import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
+import { reconcileGlobalAgentBlueprints } from '@nessie/team-admin'
 
 import { reconcileCommsContacts } from '../services/comms/contacts/backfill.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
@@ -35,6 +36,8 @@ export type ReconcileSummary = {
   contactNamesClaimed: number
   contactStreamsLinked: number
   contactStreamsUnresolved: number
+  globalAgentsReapplied: number
+  globalAgentHomesRelabelled: number
 }
 
 export type ReconcileLog = (message: string) => void
@@ -72,6 +75,15 @@ export const runReconcile = async (
   log(
     `policy defaults: ${organizations.length} organisation(s), `
     + `${policyRulesCreated} rule(s) and ${policyBindingsCreated} binding(s) created`,
+  )
+
+  // A run reads a global agent's stored row, and bootstrap rewrites it only
+  // when it runs for somebody: re-apply every blueprint now, so a home that
+  // stays open across the deploy runs on the current name and instructions.
+  const globalAgents = await reconcileGlobalAgentBlueprints(prisma)
+  log(
+    `global agents: blueprints re-applied to ${globalAgents.agentsReapplied} row(s), `
+    + `${globalAgents.homesRelabelled} home label(s) corrected`,
   )
 
   // The worker requires a descriptor-bound ToolGrant for protected MCP tools.
@@ -116,6 +128,8 @@ export const runReconcile = async (
     contactNamesFolded: contacts.named,
     contactStreamsLinked: contacts.linked,
     contactStreamsUnresolved: contacts.remaining,
+    globalAgentHomesRelabelled: globalAgents.homesRelabelled,
+    globalAgentsReapplied: globalAgents.agentsReapplied,
     assistantGrantAgents: assistantGrants.agentCount,
     assistantGrantsCreated: assistantGrants.grantCount,
     organizations: organizations.length,

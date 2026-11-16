@@ -2,6 +2,7 @@ export { runAgentCommunicationsListTool, runAgentCommunicationReadTool } from '.
 export { runAgentConversationSendTool } from './pa-tools/agent-conversation-send.js'
 export { runCardPostTool } from './pa-tools/cards.js'
 export { runAgentDesignDiscoverTool } from './pa-tools/agent-design-discovery.js'
+export { runAgentStoreHireTool, runAgentStoreReadTool, runAgentStoreSearchTool } from './pa-tools/agent-store.js'
 export {
   runAgentConversationStartTool,
   runAgentConversationsListTool,

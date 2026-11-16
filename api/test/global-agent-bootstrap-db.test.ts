@@ -17,6 +17,7 @@ import {
   ensureGlobalAgentsForUser,
   getChannelIfMember,
   listAgentsForUser,
+  reconcileGlobalAgentBlueprints,
   unbindAgentFromChannel,
 } from '@nessie/team-admin'
 
@@ -144,7 +145,7 @@ dbTest('bootstrap is idempotent and writes the sanctioned system tuple', async (
     assert.equal(agent.surfacePolicy, 'shared')
     assert.equal(agent.delegationMode, 'act_as_requesting_user')
     assert.equal(agent.systemSlug, 'agent-designer')
-    assert.equal(agent.name, 'Agent Designer')
+    assert.equal(agent.name, 'Head of HR')
     // The blueprint's policy, byte for byte: the deny-mode narrowing plus the
     // Designer's own configuration verbs. The identity-delegated set is stated
     // on the row (phase 2, D3) — deny-mode means the `true`s change nothing on
@@ -438,9 +439,9 @@ dbTest('an unbound global agent is still listed on the Global tab', async () => 
 
     const withSystem = await listAgentsForUser(prisma, otherUserId, organizationId, teamId, false, true)
     const designer = withSystem.find((agent) => agent.id === bootstrap.agentId)
-    assert.ok(designer, 'scope=all lists the Agent Designer for a member with no home DM')
+    assert.ok(designer, 'scope=all lists the Head of HR for a member with no home DM')
     assert.equal(designer.systemManaged, true)
-    assert.equal(designer.name, 'Agent Designer')
+    assert.equal(designer.name, 'Head of HR')
   } finally {
     await teardown(context)
   }
@@ -538,7 +539,7 @@ dbTest('a global agent binds to an ordinary channel through the route gates', as
       organizationId,
       userId,
     })
-    assert.ok(bound, 'the Agent Designer is no longer refused by the chokepoint')
+    assert.ok(bound, 'the Head of HR is no longer refused by the chokepoint')
     assert.equal(bound.systemManaged, true)
     assert.ok(
       bound.channelIds.includes(channelId),
@@ -640,6 +641,63 @@ dbTest('a private agent is still refused, and its owner is told why', async () =
         && error.code === AGENT_BINDING_ERROR_CODES.PRIVATE_VISIBILITY,
     )
     assert.equal(await prisma.agentBinding.count({ where: { channelId } }), 0)
+  } finally {
+    await teardown(context)
+  }
+})
+
+// Fails without the deploy step: a run reads the stored row, and nothing but a
+// bootstrap for that person rewrote it, so a home left open across a deploy
+// kept the old name, the old instructions and the old label.
+dbTest('the deploy reconcile re-applies a blueprint to existing rows and every home label', async () => {
+  const context = await seed('global-agent-reconcile')
+  const { organizationId, prisma, userId } = context
+
+  try {
+    const mine = await ensureGlobalAgentBootstrap(prisma, {
+      blueprint: AGENT_DESIGNER_BLUEPRINT, organizationId, teamId: context.teamId, userId,
+    })
+    const theirs = await ensureGlobalAgentBootstrap(prisma, {
+      blueprint: AGENT_DESIGNER_BLUEPRINT, organizationId, teamId: context.teamId, userId: context.otherUserId,
+    })
+    // The rows as the previous release left them.
+    await prisma.agent.update({
+      where: { id: mine.agentId },
+      data: { name: 'Agent Designer', role: 'Agent designer', systemPrompt: 'You are the Agent Designer.' },
+    })
+    await prisma.channel.updateMany({
+      where: { id: { in: [mine.channelId, theirs.channelId] } },
+      data: { label: 'Agent Designer' },
+    })
+
+    const first = await reconcileGlobalAgentBlueprints(prisma, { organizationIds: [organizationId] })
+    assert.ok(first.agentsReapplied >= 1)
+    assert.equal(first.homesRelabelled, 2)
+
+    const agent = await prisma.agent.findUniqueOrThrow({
+      where: { id: mine.agentId }, select: { name: true, role: true, systemPrompt: true },
+    })
+    assert.equal(agent.name, AGENT_DESIGNER_BLUEPRINT.name)
+    assert.equal(agent.role, AGENT_DESIGNER_BLUEPRINT.role)
+    assert.equal(agent.systemPrompt, AGENT_DESIGNER_BLUEPRINT.buildSystemPrompt({ organizationId }))
+    const homes = await prisma.channel.findMany({
+      where: { id: { in: [mine.channelId, theirs.channelId] } }, select: { label: true },
+    })
+    assert.deepEqual(homes.map((home) => home.label), [AGENT_DESIGNER_BLUEPRINT.name, AGENT_DESIGNER_BLUEPRINT.name])
+    assert.equal(
+      await prisma.agent.count({ where: { organizationId, systemSlug: AGENT_DESIGNER_BLUEPRINT.slug } }),
+      1,
+      'the reconcile provisions nothing new',
+    )
+
+    // A second deploy changes nothing in this organisation.
+    const second = await reconcileGlobalAgentBlueprints(prisma, { organizationIds: [organizationId] })
+    assert.equal(second.homesRelabelled, 0)
+    const stale = await prisma.channel.count({
+      where: { organizationId, systemChannelType: 'system_agent', label: { not: AGENT_DESIGNER_BLUEPRINT.name },
+        dmKey: { startsWith: `gagent:${AGENT_DESIGNER_BLUEPRINT.slug}:` } },
+    })
+    assert.equal(stale, 0)
   } finally {
     await teardown(context)
   }
