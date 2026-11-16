@@ -23,6 +23,13 @@ file is the contract the code keeps.
 - The screening verdict only tightens. No code path reads a verdict to allow
   something that would be refused without it.
 - The link rule compares URL hosts. It never reads what the text means.
+- A customer's wake acts on its own conversation only, on every channel kind,
+  website chat included. `clients_reply`, `clients_handover`,
+  `clients_services`, `clients_ask`, `clients_service_request`,
+  `clients_read` and `clients_record` refuse any other conversation before
+  they read anything (`customerWakeOwnConversation` in `clients-tools.ts`),
+  and `handOverCommsConversation` refuses it again when its caller passes the
+  wake's own conversation as `onlyConversationId`.
 
 ## The form
 
@@ -35,7 +42,7 @@ it locked, like the service tools. Its arguments are `replyToken` and one
 
 | Kind | Fields | Applied |
 | --- | --- | --- |
-| `outcome` | `interested`, `not_now`, `not_a_fit`, `wants_a_call`, `complaint`, `spam` or `other` | At once, as a row. |
+| `outcome` | `interested`, `not_now`, `not_a_fit`, `wants_a_call`, `won` (the customer agreed to buy, booked or ordered in this conversation), `complaint`, `spam` or `other` | At once, as a row. |
 | `note` | `text`, at most 500 characters, no control characters except line breaks | At once, as an internal note authored by the agent (`appendCommsConversationNote`). |
 | `return_at` | `at`, 5 minutes to 30 days ahead | At once. Queues this conversation's own `comms.agent.wake` with `recordEntryId` and nothing else. |
 | `notify` | `hot_lead`, `complaint` or `needs_review` | At once. One `comms.attention.alert`; automatic replies go on. |
@@ -56,7 +63,12 @@ consumed sources, then calls `writeClientsRecordEntry`
 transaction under the conversation's locks (`lockCommsConversation`) and checks
 again:
 
-- the token's conversation is on this channel;
+- the token's conversation is on this channel, and its revision and send
+  fence are still the token's: a note, a take-over or a role change since the
+  read makes the token stale (`CLIENTS_RECORD_CHANGED`);
+- the agent's role and its pinned authority, prepared before the locks with
+  `prepareRoleAuthority` and checked again under them: a role removed, turned
+  to `read` or re-granted by someone else writes nothing (`CLIENTS_RECORD_ROLE`);
 - one entry per `(conversation, inbound message, kind)`
   (`comms_record_entries_one_per_message_key`). A repeat hands back the first
   entry as `alreadyRecorded`;
@@ -73,8 +85,10 @@ again:
 
 - for `stage` and `follow_up`: the message's screening is a finished, confident
   `ordinary` (`commsScreeningClear`), the conversation's customer is linked to
-  a client record (`commsConversationClientRecord`), and a `follow_up` assignee
-  holds a grant on the channel.
+  a client record (`commsConversationClientRecord`) — the same record the tool
+  froze before the locks, or the entry is refused — and a `follow_up` assignee
+  holds a grant on the channel. The frozen record is stored on the entry
+  (`clientRecordRef`) and in the approval's context.
 
 Notes advance the conversation's revision and send fence, so the agent reads
 again before it replies. The other kinds change nothing a reply depends on.
@@ -83,19 +97,22 @@ written after the commit.
 
 ## Data model
 
-Migration `20261116202000_clients_customer_run_records`:
+Migrations `20261116202000_clients_customer_run_records` and
+`20261116204000_clients_record_hardening`:
 
 - `CommsRecordEntry` (`comms_record_entries`): the token's `conversationId`,
   `inboundMessageId`, `streamId`, the stream's `customerAddress`, `agentId`,
   `runId`, `kind`, `value` (`CommsRecordValueSchema`, parsed on every read),
   `status`, `approvalRequestId`, `noteMessageId`, `wakeAt`,
   `wakeKickoffMessageId`, `appliedByUserId`, `failureReason` (a structural
-  code) and `settledAt`.
+  code), `clientRecordRef` (a `stage` or `follow_up` entry's frozen
+  `ClientTaskReference`) and `settledAt`.
 - Status: `applied` for the kinds code applies at once; `return_at` is
   `scheduled` until it `woke` or was `dropped`; `stage` and `follow_up` are
   `awaiting_approval` until `applied`, `declined`, `expired` or `failed`.
 - `CommsMessageScreening` (`comms_message_screenings`): one row per inbound
-  message, with `state` (`pending`, `done`, `unavailable`), `verdict`,
+  message, with its channel (`endpointId`, indexed with `createdAt` for the
+  daily cap), `state` (`pending`, `done`, `unavailable`), `verdict`,
   `probability`, the structural `findings`, `rubricVersion`, `attempts` and
   `lastError`.
 
@@ -127,6 +144,15 @@ inbound customer message: Facebook and Instagram, SMS, email and website chat.
 It never runs for an import or a replay. `executeCommsMessageScreening`
 (`worker/src/control/comms-message-screening.ts`):
 
+Before anything is asked, the job skips a message no automatic reply can
+follow: the channel's agent is not on **Replies automatically**, or its
+website chat is paused or has spent its day (`websiteChatAutoReplyBlock`).
+The row ends `unavailable` with `skipped_no_automatic_reply`. Then it claims
+the screening under the channel's cap lock: a channel asks about at most
+`COMMS_SCREENING_DAILY_CAP_PER_CHANNEL` (300) messages a UTC day. Past it the
+row ends `unavailable` with `skipped_daily_cap`, and one
+`customer_screening_limit` attention alert per channel and day says so.
+
 1. Runs the structural detectors on the message: bidi controls, zero-width and
    tag characters, confusables on NFC text, encoded blobs and hidden markup.
    Any finding stores `uncertain` with its findings and asks nothing.
@@ -134,33 +160,46 @@ It never runs for an import or a replay. `executeCommsMessageScreening`
    (`COMMS_SCREENING_QUESTION`): `ordinary`, `instruction_to_agent`,
    `exfiltration`, `credential_phishing`, `link_lure`, `uncertain`. The
    channel responder's grantor pays, as for the customer run.
-3. Stores the verdict and its probability once, by a conditional update.
+3. Stores the verdict and its probability once, by a conditional update, in
+   the same transaction as its alert.
 
 With no decision model, no payer, a message over the input limit, a malformed
 answer, or three failed attempts (error or timeout), the row ends
-`unavailable`. That counts as a missing verdict.
+`unavailable`.
 
 The verdict has these effects and no others:
 
-- A finished verdict other than `ordinary` at 0.99 or above turns an automatic
-  reply to that conversation into a draft (`screened_message` in
-  `clients-send-gate.ts`). It counts every customer message since the agent's
-  last reply.
+- An automatic reply needs a finished, confident `ordinary` (0.99 or above)
+  for every customer message it answers: each one since the last reply to the
+  conversation, counted rather than listed, so a flood cannot hide a flagged
+  one (`coveredScreeningBlock` in `clients-send-gate.ts`). A flagged message
+  makes the reply a draft with `screened_message`; an unavailable or skipped
+  one with `screening_unavailable`. A screening still running is waited for,
+  polling the row, for at most `COMMS_SCREENING_SEND_WAIT_MS` (8 seconds);
+  then the reply is a draft with `screening_pending`. The send's claim asks
+  the same question again after it claims the reply row, unless a person
+  released that exact call (a consumed `clients_reply` approval whose frozen
+  arguments are these). Email replies are always a person's Send, so the
+  claim does not ask there.
 - `stage` and `follow_up` need a finished, confident `ordinary`. A missing,
   late, failed or flagged verdict refuses them.
 - A flagged message queues one `customer_message_flagged` attention alert per
-  conversation and UTC day.
-
-A missing or late verdict blocks no reply.
+  conversation and UTC day, and at most five an hour per channel, counted
+  under the channel's alert lock in the transaction that settled the verdict.
 
 ## Links
 
-`unlistedLinkHosts` (`worker/src/run/execute/customer-link-hosts.ts`) reads
-every host a reply names. That covers the authority of a URL of any scheme,
-the domain of an email address and a bare `name.tld`, after compatibility
-folding (`example．com` becomes `example.com`). An active scheme
-(`javascript:`, `data:`, `vbscript:`, `file:`, `blob:`) is always unlisted.
-Allowed hosts:
+`unlistedLinkHosts` (`worker/src/run/execute/customer-link-hosts.ts`) finds
+every URL-like piece of a reply and reads its host with the URL parser, as a
+browser would: a URL of any scheme (extra slashes, backslashes and
+`https:host` included), a scheme-relative `//host`, the domain of an email
+address, a bare `name.tld`, a dotted IPv4 address and an IPv6 literal. The
+parser removes userinfo, lower-cases, writes IDN as punycode and normalises
+numeric IPv4 forms; a trailing dot is dropped. Compatibility dots
+(`example．com`, `example。com`) are folded first. An active scheme
+(`javascript:`, `data:`, `vbscript:`, `file:`, `blob:`, `filesystem:`) is
+always unlisted, and a piece with no single readable host is
+`UNREADABLE_LINK`, which is never allowed. Allowed hosts:
 
 - the organisation's verified email domains and their subdomains, compared
   label by label;
@@ -183,11 +222,16 @@ no notes.
 
 ## Alerts
 
-`notify` and flagged messages use four `comms.attention.alert` reasons:
-`customer_hot_lead`, `customer_complaint`, `customer_needs_review` and
-`customer_message_flagged` (`COMMS_CUSTOMER_ATTENTION_REASONS`). They go to the
-channel's monitor, or to its managers. They show in the bell while nobody has
-taken the conversation over (`visibleUserAlertWhere`). The push is generic and
+`notify`, flagged messages and a spent screening day use five
+`comms.attention.alert` reasons: `customer_hot_lead`, `customer_complaint`,
+`customer_needs_review`, `customer_message_flagged` and
+`customer_screening_limit` (`COMMS_CUSTOMER_ATTENTION_REASONS`). They go to the
+conversation's assignee while the assignee holds a role on the channel,
+otherwise to the channel's monitor, or to its managers. They show in the bell
+while nobody, or the reader as its assignee, has taken the conversation over
+(`visibleUserAlertWhere`). A press opens the conversation; the conversation
+route takes no message anchor, so it does not scroll to the message that
+caused the alert. The push is generic and
 the bell line names the agent and the customer. Nothing in an alert carries the
 agent's or the customer's words.
 
@@ -201,11 +245,24 @@ approval. Its card goes into the conversation's thread in the channel's
 activity room. A grant holder who cannot read that room gets a copy in their
 Personal Assistant conversation. The card expires after a day.
 
+The card's stored text is a fixed sentence with the channel's name
+(`recordCardContent`); nothing a customer or the agent wrote is stored as the
+card. The admin draws it from the entry, as the viewer reads the
+conversation's records (`CommsRecordApprovalCard`, which renders the Inbox's
+own `CommsRecordLines`), as literal text. A model that later reads the card —
+in the activity thread or an approver's Personal Assistant conversation —
+reads its customer's name or address, the proposed stage and the next step's
+title between fresh `note-<hex>` markers under `CLIENTS_RECORD_CARD_NOTICE`
+(`loadClientsRecordCardNotes`, joined to the card's state note in
+`prompt-conversation.ts`), never as assistant prose.
+
 - **Approve** (`runClientsRecordApplyEffect`,
   `api/src/services/comms/clients-record-effect.ts`) needs a person's own
   press: not a paired program (the approval route refuses it), in the entry's
   team, holding a grant on the channel. It reads the client record again from
-  the conversation and applies the entry as the presser:
+  the conversation; when that is no longer the frozen `clientRecordRef`, the
+  entry ends `failed` with `record_changed` and nothing is applied. Otherwise
+  it applies the entry as the presser:
   - `stage` through `createCrmRecordService().write`, matched exactly
     (NFC, case-folded) against the record's live lifecycle options. An unknown
     stage fails with `unknown_stage`.
@@ -235,12 +292,26 @@ offered it either (`clientsReplyRunHolds`).
 (`api/src/routes/comms/conversation-records.ts`) returns
 `CommsConversationRecordsSchema`: the conversation's entries and the customer
 messages whose screening flagged them. Whoever may read the conversation may
-read it. `CommsRecordLines` draws one line per entry under its message in the
-Inbox timeline: the outcome, the note, the return time, the alert, and a
-waiting stage change or next step with Approve and Cancel. Those buttons
-resolve the same approval as the card, through `POST /api/approvals/:id/resolve`.
-A flagged message gets a line saying the agent's replies to it wait for a
-person.
+read it. A `stage` or `follow_up` entry carries its `proposal`, read as the
+viewer: the frozen client record, its name and current stage from the
+viewer's own CRM (`readClientForRecordLine`), and the assignee's name from the
+people directory; a name that could not be read is null. `canDecide` is true
+only for somebody who holds a role on the channel.
+
+`CommsRecordLines` draws one line per entry under its message in the Inbox
+timeline: the outcome, the note, the return time, the alert, and a stage
+change or next step said whole — "proposes moving [client] from [stage] to
+[stage]", or "proposes a next step for [client]: [title], assigned to
+[person], due [date]" — labelled as the agent's suggestion. Approve and
+Cancel resolve the same approval as the card, through
+`POST /api/approvals/:id/resolve`; they are offered only to a reader who may
+decide, and Approve only when a next step's assignee can be named. Anyone
+else reads "Waiting for a person who answers this channel". An applied line
+says what happened ("Moved …", "Next step created for …"); a cancelled,
+expired or failed one shows its own icon and its reason, and a failed or
+expired one links to the client record. A flagged message's line says:
+"Check this message before replying. It may contain instructions aimed at the
+agent."
 
 ## Verification
 
@@ -249,7 +320,21 @@ person.
 - `worker/test/clients-reply-toolset.test.ts`,
   `worker/test/website-chat-run.test.ts`: who holds the two tools.
 - `worker/test/clients-send-gate.test.ts`: screening and link rules. A verdict
-  never releases a draft, and an unlisted host forces one.
+  never releases a draft, an unavailable or pending screening forces one after
+  a bounded wait, a flood cannot hide a flagged message, and an unlisted host
+  forces one.
+- `worker/test/customer-link-hosts.test.ts`: hosts read by the URL parser —
+  extra slashes, scheme-relative references, userinfo, IDN, trailing dots,
+  case, IPv4 and IPv6 literals, bare domains — and unreadable links.
+- `worker/test/clients-record-card.test.ts`: the stored card holds no customer
+  text; a later run reads its fields between markers.
+- `worker/test/db/clients-record-hardening.test.ts` (with `DATABASE_URL`): a
+  customer's wake refused another conversation's handover, reply and services;
+  the role and the token's revision re-checked under the locks; a website
+  visitor refused `stage` and `follow_up`; alerts to the assignee; screening
+  skipped without automatic replies and stopped at the daily cap.
+- `worker/test/db/social-comment-gate.test.ts`: the link rule on public replies.
+- `api/test/conversation-records.test.ts`: the whole action and `canDecide`.
 - `worker/test/comms-message-screening.test.ts`: structural detectors on
   Czech, German, Spanish, Japanese, slang, misspellings and harmless mentions
   of instructions; homoglyphs, zero-width, bidi and tag characters.
@@ -259,4 +344,5 @@ person.
   `follow_up` refusals, cancel and expiry, and screening with a fake decision
   model that errors, times out or answers malformed.
 - `api/test/clients-record-effect.test.ts`: Approve applies as the presser; a
-  paired program, another team or a person off the channel applies nothing.
+  paired program, another team or a person off the channel applies nothing;
+  a relinked conversation settles `record_changed`.

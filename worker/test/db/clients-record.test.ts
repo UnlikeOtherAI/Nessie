@@ -180,10 +180,11 @@ databaseTest('return_at queues this conversation\'s own wake with no text, insid
     assert.equal(scheduled.state, 'scheduled')
     const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: COMMS_AGENT_WAKE_TOPIC,
       idempotencyKey: `clients-record-return:${conversationId}:${scheduled.entryId}` },
-    select: { payload: true, availableAt: true } })
+    select: { payload: true, enqueuedAt: true } })
     assert.deepEqual(CommsAgentWakeJobPayloadSchema.parse(job.payload), { conversationId,
       recordEntryId: scheduled.entryId })
-    assert.ok(Math.abs(job.availableAt.getTime() - soon.getTime()) < 1000)
+    // The queue holds a delayed job's due time in `enqueued_at` (`enqueueQueueJob` with `availableAt`).
+    assert.ok(Math.abs(job.enqueuedAt.getTime() - soon.getTime()) < 1000)
 
     // Due: the conversation's own wake, as the record says, and only once.
     const woke = await wakeClientsConversation(prisma, { conversationId, recordEntryId: scheduled.entryId })

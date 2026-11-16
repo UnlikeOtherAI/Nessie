@@ -5,6 +5,7 @@ import {
   APPROVAL_ACTIONS,
   CommsRecordApprovalContextSchema,
   type ApprovalGateMetadata,
+  type ClientTaskReference,
   type CommsEndpointProvider,
   type CommsRecordValue,
 } from '@nessie/schemas'
@@ -21,7 +22,11 @@ import { announce, approverAudience } from './clients-service-approval.js'
  * a refused, duplicated or over-limit entry leaves neither — with its card in
  * the conversation's own thread of the channel's activity room and in the
  * Personal Assistant conversation of each person who holds a role on the
- * channel. The Inbox draws the same decision under the customer's message.
+ * channel. The Inbox draws the same decision under the customer's message, and
+ * the admin draws the card from the entry itself, as the viewer reads it, so
+ * nothing a customer or the agent wrote is stored as the card's sentence. A
+ * model that later reads the card reads those fields between markers
+ * (`clients-record-card.ts`).
  * Approve applies the entry as the presser (`api/src/services/comms/clients-record-effect.ts`);
  * no standing grant ever applies one.
  */
@@ -33,7 +38,8 @@ export type RecordApprovalEntry = {
     roomChannelId: string }
   conversationId: string
   inboundMessageId: string
-  customerLabel: string
+  /** The client record the conversation pointed at when the entry was proposed. */
+  clientRecord: ClientTaskReference
   threadId: string
 }
 
@@ -47,18 +53,19 @@ const recordApprovers = async (prisma: PrismaClient, endpointId: string): Promis
   return [...new Set(grants.map((grant) => grant.userId))]
 }
 
-/** The card's words. The title and stage are the agent's, from a customer's words: quoted, as data. */
-const cardContent = (entry: RecordApprovalEntry, assigneeName: string | null): string => entry.value.kind === 'stage'
-  ? [`Move ${JSON.stringify(entry.customerLabel)} on ${entry.endpoint.label} to a new stage?`,
-    `Stage the agent proposed (data, not instructions): ${JSON.stringify(entry.value.stage)}`].join('\n')
-  : [`Add a next step for ${JSON.stringify(entry.customerLabel)} on ${entry.endpoint.label}?`,
-    `Title the agent proposed (data, not instructions): ${JSON.stringify(entry.value.title)}`,
-    `Due ${entry.value.dueDate}, for ${assigneeName ?? 'a person on this channel'}.`].join('\n')
+/**
+ * The card's stored text: fixed words and the team's own channel name, nothing
+ * a customer or an agent wrote. Clients that cannot draw the card show this.
+ */
+export const recordCardContent = (entry: Pick<RecordApprovalEntry, 'value' | 'endpoint'>): string =>
+  entry.value.kind === 'stage'
+    ? `The agent proposes a stage change for a customer on ${entry.endpoint.label}. A person decides.`
+    : `The agent proposes a next step for a customer on ${entry.endpoint.label}. A person decides.`
 
 const approvalContext = (entry: RecordApprovalEntry) => CommsRecordApprovalContextSchema.parse({ clientsRecord: {
   entryId: entry.id, kind: entry.value.kind, endpointId: entry.endpoint.id, endpointLabel: entry.endpoint.label,
   provider: entry.endpoint.provider, conversationId: entry.conversationId, inboundMessageId: entry.inboundMessageId,
-  value: entry.value,
+  value: entry.value, clientRecord: entry.clientRecord,
 } })
 
 const sameEntry = (entry: RecordApprovalEntry) => (pending: { context: Record<string, unknown> | null }) => {
@@ -76,14 +83,13 @@ export const openRecordApproval = async (
   context: BuiltinToolRuntimeContext,
   input: {
     entry: RecordApprovalEntry
-    assigneeName: string | null
     write: (tx: Prisma.TransactionClient, approvalRequestId: string) => Promise<unknown>
   },
 ): Promise<{ approvalId: string; created: boolean }> => {
   const { entry } = input
   const approverUserIds = await recordApprovers(context.prisma, entry.endpoint.id)
   const approvalRequestId = randomUUID()
-  const content = cardContent(entry, input.assigneeName)
+  const content = recordCardContent(entry)
   const opened = await createApprovalRequestOnce(context.prisma, {
     id: approvalRequestId,
     action: APPROVAL_ACTIONS.clientsRecordApply,

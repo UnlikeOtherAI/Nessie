@@ -61,6 +61,7 @@
     "clientsComplaint": "{{agent}} flagged a complaint from {{customer}}",
     "clientsNeedsReview": "{{agent}} asks you to look at the conversation with {{customer}}",
     "clientsMessageFlagged": "A message from {{customer}} did not read as an ordinary customer message",
+    "clientsScreeningLimit": "{{customer}}: today’s message checks on this channel are used up, so the agent’s replies wait for a person until tomorrow",
     "clientsACustomer": "a customer",
     "clientsAnAgent": "An agent",
     "clientsProvider": {

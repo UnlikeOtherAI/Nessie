@@ -1,7 +1,8 @@
 import { readClientsRunAuthorityBinding } from '../../control/clients-run-authority-binding.js'
 import type { PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_TOOL_ID } from '@nessie/runtime'
-import { CLIENTS_AGENT_REPLY_CAPS, CLIENTS_REPLY_PURPOSE, commsScreeningFlagged } from '@nessie/schemas'
+import { CLIENTS_AGENT_REPLY_CAPS, CLIENTS_REPLY_PURPOSE, COMMS_SCREENING_ORDINARY_PROBABILITY,
+  COMMS_SCREENING_SEND_WAIT_MS } from '@nessie/schemas'
 import { prepareCommsAgentEndpointAuthority, findAgentChannelRole, prepareCommsQuestionReplyAuthority,
   prepareCommsServiceReplyAuthority, type CommsSourceAuthorityDeps } from '@nessie/team-admin'
 
@@ -41,9 +42,10 @@ export type ClientsSendGateContext = Pick<RunContext, 'consumedSources' | 'comms
  *     organisation, project, team and channel of the room, and its agents,
  *     and on a website chat the folders its page names to answer visitors
  *     from (what a page in them was built from still counts on its own);
- *  4. no customer message the reply answers was flagged by its screening
- *     (`comms-message-screening.ts`): a verdict only ever turns a reply into a
- *     draft, and a missing or late one changes nothing here;
+ *  4. every customer message the reply answers has a finished screening
+ *     (`comms-message-screening.ts`) that found a confident `ordinary`: a
+ *     flagged one, an unavailable one, or one still running after a short
+ *     wait turns the reply into a draft. A verdict never releases a draft;
  *  5. every host the reply names is the team's own — a verified email domain
  *     or one of its website chats' Allowed websites (`customer-link-hosts.ts`);
  *  6. the conversation is under both reply limits.
@@ -55,7 +57,8 @@ export type ClientsSendGateContext = Pick<RunContext, 'consumedSources' | 'comms
 export type ClientsSendGateDecision = {
   required: boolean
   reason: 'role_needs_approval' | 'not_this_conversations_wake'
-    | 'external_disclosure' | 'screened_message' | 'unlisted_link' | 'limit_reached' | null
+    | 'external_disclosure' | 'screened_message' | 'screening_unavailable' | 'screening_pending'
+    | 'unlisted_link' | 'limit_reached' | null
   /** What the run read that the customer cannot reach, named for the approver. */
   externalSources: BasisScope[]
   /** Which limit was reached, for the card's sentence. */
@@ -81,6 +84,10 @@ export const clientsGateReason = (decision: ClientsSendGateDecision): string => 
         + decision.externalSources.map((scope) => `${scope.scopeType}:${scope.scopeId}`).join(', ')
     case 'screened_message':
       return 'A message this reply answers did not read as an ordinary customer message, so a person approves it.'
+    case 'screening_unavailable':
+      return 'A message this reply answers could not be checked, so a person approves it.'
+    case 'screening_pending':
+      return 'A message this reply answers was still being checked, so a person approves it.'
     case 'unlisted_link':
       return `This reply links to a site that is not the team’s own: ${(decision.unlistedHosts ?? []).join(', ')}`
     case 'limit_reached':
@@ -158,26 +165,61 @@ const agentRepliesSince = (prisma: PrismaClient, conversationId: string, since: 
     where: { conversationId, kind: 'outbound', authorAgentId: { not: null }, createdAt: { gt: since } },
   })
 
+/** Why the messages a reply answers keep it from going out on its own, or null when every one is clear. */
+export type CoveredScreeningBlock = 'screened_message' | 'screening_unavailable' | 'screening_pending'
+
+/** How the gate waits for a screening still running; a test hands in a short wait. */
+export type ScreeningWait = { totalMs: number; intervalMs: number; sleep?: (ms: number) => Promise<void> }
+const DEFAULT_WAIT: ScreeningWait = { totalMs: COMMS_SCREENING_SEND_WAIT_MS, intervalMs: 500 }
+
 /**
- * Whether a customer message since the agent's last reply was screened and
- * found anything but a confident `ordinary`. Only a finished screening counts:
- * a pending or unavailable one is a missing verdict and blocks no reply.
+ * The screenings of every customer message the reply answers — each one since
+ * the last reply to the conversation — counted, never sampled: a flood of
+ * ordinary messages cannot push a flagged one out of view. Flagged first, then
+ * unavailable (no model, no payer, a failure, a malformed answer, or skipped),
+ * then a message with no finished screening yet.
  */
-const answersFlaggedMessage = async (prisma: PrismaClient, conversationId: string): Promise<boolean> => {
+export const coveredScreeningBlock = async (
+  prisma: PrismaClient,
+  conversationId: string,
+): Promise<CoveredScreeningBlock | null> => {
   const lastReply = await prisma.commsMessage.findFirst({ where: { conversationId, kind: 'outbound' },
     orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { occurredAt: true } })
-  const screenings = await prisma.commsMessageScreening.findMany({
-    where: { conversationId, state: 'done',
-      message: { kind: 'inbound', ...(lastReply ? { occurredAt: { gte: lastReply.occurredAt } } : {}) } },
-    orderBy: { createdAt: 'desc' }, take: 100, select: { state: true, verdict: true, probability: true },
-  })
-  return screenings.some(commsScreeningFlagged)
+  const covered = { conversationId, kind: 'inbound' as const, importedAt: null, providerDeletedAt: null,
+    ...(lastReply ? { occurredAt: { gte: lastReply.occurredAt } } : {}) }
+  const [flagged, unavailable, unfinished] = await Promise.all([
+    prisma.commsMessageScreening.count({ where: { conversationId, state: 'done', message: covered,
+      OR: [{ verdict: { not: 'ordinary' } }, { verdict: null }, { probability: null },
+        { probability: { lt: COMMS_SCREENING_ORDINARY_PROBABILITY } }] } }),
+    prisma.commsMessageScreening.count({ where: { conversationId, state: 'unavailable', message: covered } }),
+    prisma.commsMessage.count({ where: { ...covered,
+      OR: [{ screening: { is: null } }, { screening: { is: { state: 'pending' } } }] } }),
+  ])
+  if (flagged > 0) return 'screened_message'
+  if (unavailable > 0) return 'screening_unavailable'
+  return unfinished > 0 ? 'screening_pending' : null
+}
+
+/** The same question, waiting a few seconds for a screening that is still running to finish. */
+const awaitCoveredScreening = async (
+  prisma: PrismaClient,
+  conversationId: string,
+  wait: ScreeningWait,
+): Promise<CoveredScreeningBlock | null> => {
+  const sleep = wait.sleep ?? ((ms: number) => new Promise<void>((resolve) => { setTimeout(resolve, ms) }))
+  let block = await coveredScreeningBlock(prisma, conversationId)
+  for (let waited = 0; block === 'screening_pending' && waited < wait.totalMs; waited += wait.intervalMs) {
+    await sleep(wait.intervalMs)
+    block = await coveredScreeningBlock(prisma, conversationId)
+  }
+  return block
 }
 
 const assess = async (
   prisma: PrismaClient,
   context: ClientsSendGateContext,
-  input: { args: Record<string, unknown>; purpose: string | null | undefined; now?: Date },
+  input: { args: Record<string, unknown>; purpose: string | null | undefined; now?: Date
+    screeningWait?: ScreeningWait },
   deps: CommsSourceAuthorityDeps = {},
 ): Promise<{ decision: ClientsSendGateDecision; target: ClientsSendTarget | null }> => {
   const token = decodeClientsReplyToken(input.args.replyToken)
@@ -216,7 +258,8 @@ const assess = async (
     return ask('not_this_conversations_wake')
   }
   if (externalSources.length > 0) return ask('external_disclosure')
-  if (await answersFlaggedMessage(prisma, token.c)) return ask('screened_message')
+  const screening = await awaitCoveredScreening(prisma, token.c, input.screeningWait ?? DEFAULT_WAIT)
+  if (screening) return ask(screening)
   const unlistedHosts = await unlistedLinkHosts(prisma, { organizationId: target.endpoint.organizationId,
     teamId: target.endpoint.teamId, text: input.args.text })
   if (unlistedHosts.length > 0) return ask('unlisted_link', { unlistedHosts })
@@ -237,7 +280,8 @@ const assess = async (
 export const evaluateClientsSendGate = async (
   prisma: PrismaClient,
   context: ClientsSendGateContext,
-  input: { args: Record<string, unknown>; purpose: string | null | undefined; now?: Date },
+  input: { args: Record<string, unknown>; purpose: string | null | undefined; now?: Date
+    screeningWait?: ScreeningWait },
   deps: CommsSourceAuthorityDeps = {},
 ): Promise<ClientsSendGateDecision> => (await assess(prisma, context, input, deps)).decision
 

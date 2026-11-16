@@ -369,11 +369,11 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
         clientsConversationStillPaused('agent_needs_help', input.organizationId),
         clientsConversationStillPaused('auto_replies_paused', input.organizationId),
         {
-          // A customer run's `notify` entry or a flagged customer message
-          // (docs/standards/clients-records.md): replies go on, so it shows
-          // while nobody has taken the conversation over.
+          // A customer run's alert (docs/standards/clients-records.md): replies go on, so it shows while
+          // nobody, or the reader as its assignee, has taken the conversation over.
           OR: COMMS_CUSTOMER_ATTENTION_REASONS.map((reason) => ({ metadata: { path: ['reason'], equals: reason } })),
-          commsConversation: { is: { organizationId: input.organizationId, assignedUserId: null } },
+          AND: [{ OR: [null, input.userId].map((assignedUserId) =>
+            ({ commsConversation: { is: { organizationId: input.organizationId, assignedUserId } } })) }],
         },
       ],
     },

@@ -61,6 +61,7 @@
     "clientsComplaint": "{{agent}} segnala un reclamo da {{customer}}",
     "clientsNeedsReview": "{{agent}} ti chiede di guardare la conversazione con {{customer}}",
     "clientsMessageFlagged": "Un messaggio di {{customer}} non sembra un normale messaggio di un cliente",
+    "clientsScreeningLimit": "{{customer}}: i controlli dei messaggi di questo canale sono esauriti per oggi, quindi le risposte dell’agente aspettano una persona fino a domani",
     "clientsACustomer": "un cliente",
     "clientsAnAgent": "Un agente",
     "clientsProvider": {

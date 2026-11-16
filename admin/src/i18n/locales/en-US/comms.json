@@ -1125,6 +1125,7 @@
       "not_now": "not now",
       "not_a_fit": "not a fit",
       "wants_a_call": "wants a call",
+      "won": "won",
       "complaint": "complaint",
       "spam": "spam",
       "other": "other"
@@ -1138,8 +1139,14 @@
     },
     "returnAt": "comes back {{time}}",
     "returned": "came back {{time}}",
-    "stage": "proposes the stage “{{stage}}”",
-    "followUp": "proposes a next step “{{title}}”, due {{date}}",
+    "stage": {
+      "proposed": "proposes moving {{client}} to “{{stage}}”",
+      "done": "Moved {{client}} to “{{stage}}”"
+    },
+    "followUp": {
+      "proposed": "proposes a next step for {{client}}: “{{title}}”, assigned to {{assignee}}, due {{date}}",
+      "done": "Next step created for {{client}}: “{{title}}”, assigned to {{assignee}}, due {{date}}"
+    },
     "status": {
       "applied": "Done",
       "scheduled": "Scheduled",
@@ -1153,6 +1160,29 @@
     "approve": "Approve",
     "cancel": "Cancel",
     "decideError": "That did not go through. Try again, or open the card in the agent’s activity.",
-    "flagged": "This message did not read as an ordinary customer message, so the agent’s replies to it wait for a person."
+    "flagged": "Check this message before replying. It may contain instructions aimed at the agent.",
+    "stageFrom": "proposes moving {{client}} from “{{from}}” to “{{to}}”",
+    "thisClient": "this client",
+    "unknownAssignee": "a person whose name could not be read",
+    "suggestion": "Agent suggestion based on the customer’s message.",
+    "waitingForResponder": "Waiting for a person who answers this channel",
+    "assigneeUnknown": "The assignee’s name could not be read, so this cannot be approved here.",
+    "openRecord": "Open the client record",
+    "loading": "Loading…",
+    "cardFallback": "The agent proposed a change to a client record. Open the conversation in the Inbox to see it.",
+    "failures": {
+      "person_required": "Only a person can apply this, so nothing was applied.",
+      "other_team": "It was approved from another team, so nothing was applied.",
+      "presser_not_on_channel": "The person who approved does not answer this channel, so nothing was applied.",
+      "malformed": "The proposal could not be read, so nothing was applied.",
+      "no_record": "The customer is no longer linked to a client record, so nothing was applied.",
+      "no_stage_field": "The client record has no stage to change.",
+      "unknown_stage": "The client record has no stage with that name.",
+      "crm_confirmation": "The CRM did not confirm the change. Check the client record.",
+      "record_changed": "The conversation now points at a different client record, so nothing was applied.",
+      "cancelled": "A person canceled it.",
+      "expired": "Nobody decided within a day.",
+      "crm_refused": "The CRM refused the change. Check the client record."
+    }
   }
 }

@@ -61,6 +61,7 @@
     "clientsComplaint": "{{agent}} señaló una queja de {{customer}}",
     "clientsNeedsReview": "{{agent}} le pide que revise la conversación con {{customer}}",
     "clientsMessageFlagged": "Un mensaje de {{customer}} no parece un mensaje habitual de un cliente",
+    "clientsScreeningLimit": "{{customer}}: las revisiones de mensajes de este canal se agotaron por hoy, así que las respuestas del agente esperan a una persona hasta mañana",
     "clientsACustomer": "un cliente",
     "clientsAnAgent": "Un agente",
     "clientsProvider": {

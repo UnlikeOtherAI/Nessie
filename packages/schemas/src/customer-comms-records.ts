@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { ClientTaskReferenceSchema } from './client-tasks.js'
 import { CommsEndpointProviderSchema } from './comms-provider.js'
 
 /**
@@ -18,8 +19,9 @@ export const CLIENTS_RECORD_TOOL_ID = 'clients_record'
 /** The weekly review's read of what customer runs recorded. */
 export const CLIENTS_OUTCOMES_READ_TOOL_ID = 'clients_outcomes_read'
 
+/** `won`: the customer agreed to buy, booked or ordered in this conversation. */
 export const CommsRecordOutcomeSchema = z.enum([
-  'interested', 'not_now', 'not_a_fit', 'wants_a_call', 'complaint', 'spam', 'other',
+  'interested', 'not_now', 'not_a_fit', 'wants_a_call', 'won', 'complaint', 'spam', 'other',
 ])
 export type CommsRecordOutcome = z.infer<typeof CommsRecordOutcomeSchema>
 
@@ -169,12 +171,26 @@ export const commsScreeningClear = (row: CommsScreeningRow | null | undefined): 
     && row.probability !== null && row.probability >= COMMS_SCREENING_ORDINARY_PROBABILITY
 
 /**
- * Whether a finished screening found anything but a confident `ordinary`. A
- * missing, pending or unavailable screening is not flagged: it blocks no
- * reply, and `commsScreeningClear` still refuses `stage` and `follow_up`.
+ * Whether a finished screening found anything but a confident `ordinary`.
+ * Pending and unavailable screenings are not flagged; they are not clear
+ * either (`commsScreeningClear`), so an automatic reply that answers one is
+ * a draft and `stage` and `follow_up` are refused.
  */
 export const commsScreeningFlagged = (row: CommsScreeningRow | null | undefined): boolean =>
   row?.state === 'done' && !commsScreeningClear(row)
+
+/** Why a screening ended `unavailable` without asking: no automatic reply could follow, or the day's cap. */
+export const COMMS_SCREENING_SKIPPED_REASONS = ['skipped_no_automatic_reply', 'skipped_daily_cap'] as const
+
+/**
+ * How many messages one channel screens in a UTC day. Past it, messages stay
+ * unscreened, so automatic replies to them are drafts, and the channel's
+ * people are told once that day.
+ */
+export const COMMS_SCREENING_DAILY_CAP_PER_CHANNEL = 300
+
+/** How long the send gate waits for a screening still running before the reply becomes a draft. */
+export const COMMS_SCREENING_SEND_WAIT_MS = 8_000
 
 // --- Outcomes read -------------------------------------------------------------
 
@@ -204,6 +220,21 @@ export const COMMS_CONVERSATION_RECORDS_LIMIT = 200
  * draws it. A note's text is the note in the timeline itself, so it is not
  * repeated; a `stage` or `follow_up` entry carries its approval while it waits.
  */
+/**
+ * What a waiting or settled `stage` or `follow_up` entry applies to, read as
+ * the viewer: the client record frozen when the agent proposed it, the
+ * record's name and current stage when the viewer's CRM read them, and the
+ * next step's assignee by name. A null name means it could not be read; the
+ * Inbox then offers no Approve.
+ */
+export const CommsRecordProposalSchema = z.object({
+  clientRecord: ClientTaskReferenceSchema.nullable(),
+  clientLabel: z.string().nullable(),
+  currentStage: z.string().nullable(),
+  assigneeName: z.string().nullable(),
+}).strict()
+export type CommsRecordProposal = z.infer<typeof CommsRecordProposalSchema>
+
 export const CommsConversationRecordSchema = z.object({
   id: z.string().uuid(),
   inboundMessageId: z.string().uuid(),
@@ -214,6 +245,10 @@ export const CommsConversationRecordSchema = z.object({
   approvalId: z.string().uuid().nullable(),
   /** A structural code for a `failed` entry, never customer text. */
   failureReason: z.string().nullable(),
+  /** Present on `stage` and `follow_up` entries. */
+  proposal: CommsRecordProposalSchema.nullable(),
+  /** Whether this reader may press Approve or Cancel: they answer or manage the channel. */
+  canDecide: z.boolean(),
   createdAt: z.string().datetime(),
   settledAt: z.string().datetime().nullable(),
 }).strict()
@@ -227,7 +262,11 @@ export const CommsConversationRecordsSchema = z.object({
 }).strict()
 export type CommsConversationRecords = z.infer<typeof CommsConversationRecordsSchema>
 
-/** The `clients.record.apply` approval's context: ids and the validated entry, never customer text. */
+/**
+ * The `clients.record.apply` approval's context: ids, the validated entry and
+ * the client record it was proposed for, never customer text. The card is
+ * drawn from the entry at read time, so no sentence about it is stored.
+ */
 export const CommsRecordApprovalContextSchema = z.object({
   clientsRecord: z.object({
     entryId: z.string().uuid(),
@@ -238,6 +277,7 @@ export const CommsRecordApprovalContextSchema = z.object({
     conversationId: z.string().uuid(),
     inboundMessageId: z.string().uuid(),
     value: CommsRecordValueSchema,
+    clientRecord: ClientTaskReferenceSchema,
   }).strict(),
 }).passthrough()
 export type CommsRecordApprovalContext = z.infer<typeof CommsRecordApprovalContextSchema>
