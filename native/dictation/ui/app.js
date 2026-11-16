@@ -5,6 +5,7 @@ const el = id => document.getElementById(id);
 const invoke = (action, args = {}) => window.__TAURI__.core.invoke('dictation_local', { action, ...args });
 const bar = new URLSearchParams(window.location.search).get('surface') === 'bar';
 const isMac = /Mac/.test(navigator.platform);
+const modifierShortcut = isMac || /Win/.test(navigator.platform);
 document.documentElement.lang = translations[language] ? language : 'en';
 for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[Number(node.dataset.text)];
 for (const [id, index] of [['search', 47], ['noteSearch', 95], ['wordSearch', 117], ['shortcut', 37],
@@ -14,6 +15,7 @@ for (const [id, index] of [['search', 47], ['noteSearch', 95], ['wordSearch', 11
 el('barCancel').title = t[4];
 el('barStop').title = t[3];
 el('paste').textContent = t[isMac ? 73 : 26];
+if (modifierShortcut) el('shortcutHelp').textContent = t[201];
 el('noteLiveText').dataset.placeholder = t[92];
 if (bar) {
   document.body.classList.add('bar');
@@ -23,6 +25,7 @@ if (bar) {
 let page = 'home', tab = 'general', last = { s: {}, p: {} }, lastHistory = '', lastShortcut = '', history = [], serviceOn = false;
 let toastTimer, actionError = '', busy = false, generation = 0, retain = true, confirmRun = null;
 let clockBase = null, clockNote = false;
+let modifierCandidate = '';
 const actionControls = ['scopeEnable', 'scopeNessie', 'systemWide', 'accessibilitySettings', 'download', 'record', 'turnOn', 'cancel', 'enabled', 'retain', 'shortcutChange', 'clear',
   'deleteConfirm', 'service', 'serviceKey', 'reveal', 'copyAddress', 'copyToken', 'barStop', 'barCancel',
   'phoneEnabled', 'phonePair', 'pairingCancel',
@@ -192,6 +195,7 @@ el('copyToken').onclick = async () => {
 
 // The shortcut is recorded from the keys themselves and saved as soon as it is complete.
 async function capture(on) {
+  modifierCandidate = '';
   try { await invoke('shortcutCapture', { enabled: on }); }
   catch (reason) { error(failure('shortcut', reason)); return; }
   el('shortcutShown').hidden = el('shortcutChange').hidden = on;
@@ -216,8 +220,16 @@ el('scopeNessie').onclick = () => chooseScope(false);
 el('systemWide').onchange = () => chooseScope(el('systemWide').checked);
 el('accessibilitySettings').onclick = () => act('accessibilitySettings');
 el('shortcut').onblur = event => { if (event.relatedTarget !== el('shortcutCancel')) capture(false); };
-el('shortcut').onkeyup = event => {
-  if (!event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) el('shortcut').value = '';
+async function saveShortcut(shortcut) {
+  if (await act('shortcut', { shortcut })) { await capture(false); toast(123); el('shortcutChange').focus(); }
+  else el('shortcut').value = '';
+}
+el('shortcut').onkeyup = async event => {
+  if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
+  const shortcut = modifierCandidate;
+  modifierCandidate = '';
+  if (shortcut) await saveShortcut(shortcut);
+  else el('shortcut').value = '';
 };
 el('shortcut').onkeydown = async event => {
   if (event.key === 'Tab') return;
@@ -229,10 +241,11 @@ el('shortcut').onkeydown = async event => {
   const keys = [event.ctrlKey && 'Control', event.altKey && 'Alt', event.shiftKey && 'Shift',
     event.metaKey && (isMac ? 'Command' : 'Super'), key].filter(Boolean);
   el('shortcut').value = keys.map(keyLabel).join(' + ');
-  // Shift alone would take over ordinary typing, so a complete shortcut needs Ctrl, Alt or Command.
+  // Wait for release: Alt+Shift+D must not save or activate Alt+Shift first.
+  modifierCandidate = !key && /^(Alt|Shift)(Left|Right)$/.test(code) && modifierShortcut
+    && event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey ? 'Alt+Shift' : '';
   if (!key || !(event.ctrlKey || event.altKey || event.metaKey)) return;
-  if (await act('shortcut', { shortcut: keys.join('+') })) { await capture(false); toast(123); el('shortcutChange').focus(); }
-  else el('shortcut').value = '';
+  await saveShortcut(keys.join('+'));
 };
 
 function dayGroups(rows, build) {
@@ -327,7 +340,7 @@ async function refresh() {
   el('shortcutInstruction').textContent = t[p.systemWide === false ? 200 : 36];
   el('editShortcut').textContent = t[p.systemWide === false ? 191 : 38];
   el('systemWide').checked = p.systemWide === true;
-  el('scopeSetting').hidden = p.systemWide === undefined;
+  el('scopeSetting').hidden = p.systemWideChoice === false || p.systemWide === undefined;
   el('systemWide').disabled = busy || live || note;
   const permissionParent = el(page === 'settings' ? 'generalPermissions' : 'homePermissions');
   if (el('accessibilityNotice').parentElement !== permissionParent) permissionParent.append(el('accessibilityNotice'));
