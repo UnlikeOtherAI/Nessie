@@ -67,10 +67,13 @@ Use a dedicated account with the access needed for the intended work.
 
 An Odoo conversation card opens the canonical Apps form because it needs both
 an address and a key. Secret-only conversation submissions are refused before
-storage. A successful probe of that same personal instance advances only the
-requester's unexpired pending cards in the selected team to the existing
-completion sweep. That sweep rechecks live authority and the requesting
-agent's grants before resuming the run.
+storage. A successful canonical Apps Connect retry or direct instance probe
+of that same personal instance advances only the requester's unexpired pending
+cards in the selected team to the existing completion sweep. That sweep
+rechecks live authority and the common effective tool policy before resuming
+the run, including a final locked readiness read. Odoo and Analytics setup
+preserves any explicit tool denials made while the connection was pending;
+personal setup does not create or replace grants.
 
 ## Google Analytics connection and calls
 
