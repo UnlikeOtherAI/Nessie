@@ -33,11 +33,24 @@
     "title": "Ver o que está por ler",
     "items": [
       "Um número junto de um canal, de uma mensagem direta ou de um agente indica quantas mensagens ainda não leu aí. Uma secção recolhida (<strong>Com estrela</strong>, <strong>Projetos</strong>, <strong>Canais partilhados</strong> ou <strong>Mensagens diretas</strong>) e um projeto recolhido mostram o total do que têm dentro.",
-      "Os botões na margem da janela também têm um número: <strong>Canais</strong> para as mensagens por ler, <strong>Projetos</strong> para os tickets que lhe foram atribuídos e <strong>Docs</strong> para os documentos publicados para si. Vê-o em qualquer parte do Nessie.",
+      "Os botões na margem da janela também têm um número: <strong>Canais</strong> para as mensagens por ler, <strong>Projetos</strong> para os tickets que lhe foram atribuídos, <strong>Docs</strong> para os documentos publicados para si, <strong>Clientes</strong> para as conversas de clientes à espera da sua equipa e <strong>Dev</strong> para as sessões de programação à espera da sua resposta. Vê-o em qualquer parte do Nessie.",
       "Abrir uma conversa marca como lido o que ela mostra. As respostas de um tópico ficam por ler até abrir esse tópico; a mensagem acima indica quantas são.",
-      "<strong>Tópicos</strong> lista os tópicos em que participa. Um tópico é marcado como lido quando as respostas mais recentes aparecem no ecrã, ou quando prime <strong>Marcar como lido</strong>. Com <strong>Apenas não lidos</strong> ativado, um tópico que acabou de ler fica no mesmo sítio até sair da lista.",
-      "Num canal em que os agentes trabalham em conversas próprias, o número pode pertencer a essas conversas e não às mensagens do canal. <strong>Chats</strong>, na margem direita do canal, indica quantas estão por ler e lista-as.",
+      "Para limpar um canal inteiro de uma vez, escolha <strong>Marcar como lido</strong> em <strong>⋯</strong> na linha do canal no menu, ou no topo do canal. A linha de um projeto faz o mesmo para todos os canais que tem. Marca tudo o que aí pode ler, incluindo as conversas e os tópicos lá dentro.",
+      "<strong>Tópicos</strong> lista os tópicos em que participa. Um tópico é marcado como lido quando as respostas mais recentes aparecem no ecrã, ou quando prime <strong>Marcar como lido</strong>; <strong>Marcar tudo como lido</strong> limpa a lista inteira. Com <strong>Apenas não lidos</strong> ativado, um tópico que acabou de ler fica no mesmo sítio até sair da lista.",
+      "Num canal em que os agentes trabalham em conversas próprias, o número pode pertencer a essas conversas e não às mensagens do canal. Uma linha por cima da caixa de mensagem indica quantas estão por ler aí, e <strong>Mostrar chats</strong> abre-as. <strong>Chats</strong>, na margem direita do canal ou no topo num telemóvel, mostra o mesmo número e lista-as.",
       "Nada é marcado como lido enquanto o Nessie estiver num separador em segundo plano ou numa janela minimizada. Enquanto o <strong>Foco</strong> estiver ativado, os números ficam ocultos."
+    ]
+  },
+  "notifications": {
+    "title": "O que o notifica",
+    "items": [
+      "Uma mensagem nova num canal a que pertence, uma mensagem direta e uma menção notificam-no cada uma: os seus dispositivos recebem uma notificação e uma janela do Nessie aberta mostra um aviso. A conversa que está a ver fica em silêncio.",
+      "Uma resposta num tópico notifica as pessoas desse tópico: quem escreveu a primeira mensagem, respondeu ou foi mencionado aí. O resto do canal fica de fora.",
+      "Quando um agente responde sem ninguém à espera (um lembrete, uma agenda, um acionador, trabalho num ticket), notifica a pessoa para quem estava a trabalhar. Numa conversa só entre si e um agente, é a si.",
+      "Um pedido de aprovação e uma tarefa de Clientes que venceu notificam-no em <strong>Trabalho atribuído</strong>. A notificação só diz que algo está à espera; abra-a para ver o quê.",
+      "<strong>Definições › Notificações</strong> decide o que o interrompe: <strong>Notificar-me sobre</strong> tem um interruptor para cada tipo, e <strong>Horas de silêncio</strong> silencia-os todos durante parte do dia. Ambos se aplicam ao seu telemóvel e ao aviso numa janela do Nessie aberta. Os números por ler continuam a contar.",
+      "Silenciar um canal para as suas notificações em todo o lado; uma menção aí ainda chega ao seu sino. Um anúncio chega ao seu público mesmo com <strong>Mensagens de canal</strong> e <strong>Menções</strong> desativadas.",
+      "O sino reúne tudo o que lhe é dirigido e atualiza-se à medida que as coisas acontecem. Na página <strong>Alertas</strong>, um alerta é marcado como lido depois de ter estado no seu ecrã; com <strong>Apenas não lidos</strong> ativado, fica até o abrir."
     ]
   },
   "watch": {

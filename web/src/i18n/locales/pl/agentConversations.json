@@ -33,11 +33,24 @@
     "title": "Zobacz, co jest nieprzeczytane",
     "items": [
       "Liczba obok kanału, wiadomości bezpośredniej lub agenta mówi, ilu wiadomości jeszcze tam nie przeczytano. Zwinięta sekcja (<strong>Oznaczone gwiazdką</strong>, <strong>Projekty</strong>, <strong>Kanały wspólne</strong> lub <strong>Wiadomości bezpośrednie</strong>) i zwinięty projekt pokazują sumę tego, co jest w środku.",
-      "Liczbę mają też przyciski na krawędzi okna: <strong>Kanały</strong> dla nieprzeczytanych wiadomości, <strong>Projekty</strong> dla zgłoszeń przypisanych do Ciebie i <strong>Dokumenty</strong> dla dokumentów opublikowanych dla Ciebie. Widać ją z każdego miejsca w Nessie.",
+      "Liczbę mają też przyciski na krawędzi okna: <strong>Kanały</strong> dla nieprzeczytanych wiadomości, <strong>Projekty</strong> dla zgłoszeń przypisanych do Ciebie, <strong>Dokumenty</strong> dla dokumentów opublikowanych dla Ciebie, <strong>Clients</strong> dla rozmów z klientami czekających na Twój zespół i <strong>Dev</strong> dla sesji kodowania czekających na Twoją odpowiedź. Widać ją z każdego miejsca w Nessie.",
       "Otwarcie rozmowy oznacza to, co pokazuje, jako przeczytane. Odpowiedzi w wątku pozostają nieprzeczytane, dopóki nie otworzysz tego wątku; wiadomość nad nimi pokazuje, ile ich jest.",
-      "<strong>Wątki</strong> zawierają listę wątków, w których bierzesz udział. Wątek zostaje oznaczony jako przeczytany, gdy jego najnowsze odpowiedzi pojawią się na ekranie albo gdy naciśniesz <strong>Oznacz jako przeczytane</strong>. Przy włączonej opcji <strong>Tylko nieprzeczytane</strong> właśnie przeczytany wątek zostaje na miejscu, dopóki nie opuścisz listy.",
-      "W kanale, w którym agenci pracują we własnych rozmowach, liczba może dotyczyć tych rozmów, a nie wiadomości samego kanału. <strong>Czaty</strong>, przy prawej krawędzi kanału, pokazują, ile jest nieprzeczytanych, i je wymieniają.",
+      "Aby wyczyścić cały kanał naraz, wybierz <strong>Oznacz jako przeczytane</strong> z <strong>⋯</strong> w jego wierszu w menu albo u góry kanału. Wiersz projektu robi to samo dla każdego kanału w nim. Oznacza wszystko, co możesz tam czytać, razem z rozmowami i wątkami w środku.",
+      "<strong>Wątki</strong> zawierają listę wątków, w których bierzesz udział. Wątek zostaje oznaczony jako przeczytany, gdy jego najnowsze odpowiedzi pojawią się na ekranie albo gdy naciśniesz <strong>Oznacz jako przeczytane</strong>; <strong>Oznacz wszystko jako przeczytane</strong> czyści całą listę. Przy włączonej opcji <strong>Tylko nieprzeczytane</strong> właśnie przeczytany wątek zostaje na miejscu, dopóki nie opuścisz listy.",
+      "W kanale, w którym agenci pracują we własnych rozmowach, liczba może dotyczyć tych rozmów, a nie wiadomości samego kanału. Wiersz nad polem wiadomości mówi, ile jest tam nieprzeczytanych, a <strong>Pokaż czaty</strong> je otwiera. <strong>Czaty</strong>, przy prawej krawędzi kanału albo u góry na telefonie, pokazują tę samą liczbę i je wymieniają.",
       "Nic nie zostaje oznaczone jako przeczytane, gdy Nessie jest na karcie w tle lub w zminimalizowanym oknie. Gdy włączony jest <strong>Fokus</strong>, liczby są ukryte."
+    ]
+  },
+  "notifications": {
+    "title": "Co wysyła Ci powiadomienia",
+    "items": [
+      "Nowa wiadomość na kanale, do którego należysz, wiadomość bezpośrednia i wzmianka — każde z tych zdarzeń wysyła Ci powiadomienie: urządzenia dostają powiadomienie, a otwarte okno Nessie pokazuje baner. Rozmowa, którą akurat oglądasz, milczy.",
+      "Odpowiedź w wątku powiadamia osoby z tego wątku: autora pierwszej wiadomości, każdego, kto odpowiedział, i każdego, kogo tam wspomniano. Reszta kanału zostaje w spokoju.",
+      "Gdy agent odpowiada, a nikt na to nie czeka (przypomnienie, harmonogram, wyzwalacz, praca nad zgłoszeniem), powiadamia osobę, dla której pracował. W rozmowie tylko między Tobą a agentem jesteś to Ty.",
+      "Prośba o zatwierdzenie i zadanie w Clients, którego termin minął, powiadamiają Cię w sekcji <strong>Przydzielona praca</strong>. Powiadomienie mówi tylko, że coś czeka; otwórz je, by zobaczyć, co.",
+      "<strong>Ustawienia › Powiadomienia</strong> decydują, co Ci przerywa: <strong>Powiadamiaj mnie o</strong> ma przełącznik dla każdego rodzaju, a <strong>Godziny ciszy</strong> wyciszają wszystkie na część doby. Oba ustawienia dotyczą telefonu i banera w otwartym oknie Nessie. Liczby nieprzeczytanych nadal rosną.",
+      "Wyciszenie kanału wyłącza jego powiadomienia wszędzie; wzmianka w nim nadal trafia do dzwonka. Ogłoszenie dociera do swoich odbiorców, nawet gdy <strong>Wiadomości na kanałach</strong> i <strong>Wzmianki</strong> są wyłączone.",
+      "Dzwonek zbiera wszystko, co jest do Ciebie skierowane, i odświeża się na bieżąco. Na stronie <strong>Alerty</strong> alert zostaje oznaczony jako przeczytany, gdy pojawi się na ekranie; przy włączonej opcji <strong>Tylko nieprzeczytane</strong> zostaje, dopóki go nie otworzysz."
     ]
   },
   "watch": {
