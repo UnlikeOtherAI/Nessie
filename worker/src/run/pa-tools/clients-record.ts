@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
 import type { Prisma } from '@prisma/client'
-import { clientsWritersEnabled } from '@nessie/config'
 import { writeAuditEntry } from '@nessie/db'
 import {
   CLIENTS_REPLY_PURPOSE,
@@ -34,10 +33,6 @@ import { prepareRoleAuthority } from './clients-tools.js'
  */
 
 type ClientsToolResult = { outputPreview: string; deliveredToConversation?: boolean }
-
-/** Until the writers release (`NESSIE_CLIENTS_WRITERS`), no run records: the previous build cannot read it. */
-export const CLIENTS_RECORD_NOT_AVAILABLE = 'clients_record is not available yet. Answer with clients_reply, '
-  + 'or use clients_handover for a person.'
 
 export const CLIENTS_RECORD_NOT_THIS_RUN = 'Record only on this customer’s Clients reply run, with the replyToken '
   + 'your latest clients_read gave you.'
@@ -98,7 +93,6 @@ export const runClientsRecordTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ClientsToolResult> => {
-  if (!clientsWritersEnabled()) throw new Error(CLIENTS_RECORD_NOT_AVAILABLE)
   const parsed = ClientsRecordInputSchema.safeParse(input)
   if (!parsed.success) throw new Error(inputRefusal(parsed.error))
   const token = decodeClientsReplyToken(parsed.data.replyToken)
