@@ -133,5 +133,32 @@
         "Sakelar penghubungan adalah pengaturan tingkat organisasi. Penggantian tingkat tim dan pribadi belum dapat diatur oleh tim atau orang saat ini."
       ]
     }
+  },
+  "officialConnectors": {
+    "heading": "Konektor resmi",
+    "intro": "Nessie menyediakan konektor resmi untuk beberapa layanan. Temukan dan kelola konektor tersebut di <strong>Apps</strong>; langkah ini membahas Odoo dan Google Analytics.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Hubungkan akun Odoo agar agen dapat membaca catatan seperti kontak, produk, dan pesanan penjualan. Koneksi ini hanya dapat membaca, dan akses mengikuti izin akun Odoo.",
+      "where": "Buka <strong>Apps</strong>, cari rak <strong>Verified by Nessie</strong>, lalu pilih <strong>Odoo</strong>. Tinjau detailnya, pilih siapa yang boleh menggunakan koneksi, lalu konfirmasikan <strong>Connect Odoo</strong>.",
+      "before": "Gunakan Odoo 19 atau yang lebih baru dengan paket Custom dan akses API eksternal. Buat kunci API dari <strong>Preferences → Account Security → New API Key</strong>. Lihat <odooApi>panduan Odoo untuk API JSON-2 eksternal</odooApi>. Siapkan alamat HTTPS situs Odoo Anda. Tambahkan nama database hanya jika server Anda memerlukannya.",
+      "steps": [
+        "Pilih <strong>Add a key</strong>.",
+        "Masukkan alamat HTTPS situs Odoo, nama database opsional, dan kunci API. Pilih <strong>Save key</strong> untuk menghubungkan.",
+        "Setelah Nessie memeriksa koneksi, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Masukkan kunci API hanya ke kolom bermasker, jangan pernah dalam percakapan. Agen dapat membaca catatan seperti kontak, produk, dan pesanan penjualan sesuai izin akun Odoo, tetapi tidak dapat mengubah catatan Odoo. Di <strong>Accounts</strong>, Anda dapat menyambungkan ulang, menyegarkan, atau memutus akun. Koneksi pribadi tersedia bagi agen dalam proses Anda kecuali aksesnya ditolak. Untuk koneksi proyek atau kanal, berikan akses kepada setiap agen di <strong>Agents with access</strong>."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Hubungkan Google Analytics 4 agar agen dapat membaca detail properti, laporan, dan aktivitas waktu nyata. Nessie meminta akses hanya-baca.",
+      "where": "Buka <strong>Apps</strong>, cari rak <strong>Verified by Nessie</strong>, lalu pilih <strong>Google Analytics</strong>. Tinjau detailnya, pilih siapa yang boleh menggunakan koneksi, lalu konfirmasikan <strong>Connect Google Analytics</strong>.",
+      "before": "Masuk dengan akun Google yang dapat membaca properti GA4 yang Anda perlukan. Jika tidak dapat masuk, minta administrator Nessie mengonfigurasi koneksi Google Analytics.",
+      "steps": [
+        "Pilih <strong>Connect Google Analytics</strong>, masuk ke Google, dan setujui akses hanya-baca ke Google Analytics.",
+        "Setelah Nessie memeriksa koneksi, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Koneksi tidak dapat mengubah setelan atau data Analytics. Di <strong>Accounts</strong>, Anda dapat menyegarkan akses atau memutus koneksi. Koneksi pribadi tersedia bagi agen dalam proses Anda kecuali aksesnya ditolak. Untuk koneksi proyek atau kanal, berikan akses kepada setiap agen di <strong>Agents with access</strong>."
+    }
   }
 }

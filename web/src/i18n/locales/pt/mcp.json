@@ -133,5 +133,32 @@
         "O interruptor de ligação é uma definição ao nível da organização. As substituições ao nível da equipa e pessoais não são algo que uma equipa ou uma pessoa possa definir hoje."
       ]
     }
+  },
+  "officialConnectors": {
+    "heading": "Conectores oficiais",
+    "intro": "A Nessie oferece conectores oficiais para alguns serviços. Encontre-os e faça a gestão em <strong>Apps</strong>; estes passos abrangem Odoo e Google Analytics.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Ligue uma conta Odoo para que um agente possa ler registos como contactos, produtos e encomendas de venda. A ligação é só de leitura e o acesso segue as permissões da conta Odoo.",
+      "where": "Abra <strong>Apps</strong>, encontre a prateleira <strong>Verified by Nessie</strong> e selecione <strong>Odoo</strong>. Reveja os detalhes, escolha quem pode utilizar a ligação e confirme <strong>Connect Odoo</strong>.",
+      "before": "Utilize Odoo 19 ou posterior com um plano Custom e acesso à API externa. Crie uma chave API em <strong>Preferences → Account Security → New API Key</strong>. Consulte o <odooApi>guia da Odoo para a API JSON-2 externa</odooApi>. Tenha à mão o endereço HTTPS do seu site Odoo. Indique o nome da base de dados apenas se o servidor o exigir.",
+      "steps": [
+        "Selecione <strong>Add a key</strong>.",
+        "Introduza o endereço HTTPS do site Odoo, o nome opcional da base de dados e a chave API. Selecione <strong>Save key</strong> para ligar.",
+        "Depois de a Nessie verificar a ligação, esta fica pronta para o público que selecionou."
+      ],
+      "goodToKnow": "Introduza a chave API apenas no campo mascarado, nunca numa conversa. Os agentes podem ler registos como contactos, produtos e encomendas de venda conforme as permissões da conta Odoo, mas não podem alterar registos. Em <strong>Accounts</strong>, pode voltar a ligar, atualizar ou desligar a conta. Uma ligação pessoal está disponível para os agentes nas suas execuções, salvo se o acesso for negado. Para uma ligação de projeto ou canal, conceda acesso a cada agente em <strong>Agents with access</strong>."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Ligue o Google Analytics 4 para que um agente possa ler detalhes das propriedades, relatórios e atividade em tempo real. A Nessie solicita acesso só de leitura.",
+      "where": "Abra <strong>Apps</strong>, encontre a prateleira <strong>Verified by Nessie</strong> e selecione <strong>Google Analytics</strong>. Reveja os detalhes, escolha quem pode utilizar a ligação e confirme <strong>Connect Google Analytics</strong>.",
+      "before": "Inicie sessão com uma conta Google que possa ler as propriedades GA4 necessárias. Se não conseguir iniciar sessão, peça ao administrador da Nessie para configurar a ligação ao Google Analytics.",
+      "steps": [
+        "Selecione <strong>Connect Google Analytics</strong>, inicie sessão na Google e autorize o acesso só de leitura ao Google Analytics.",
+        "Depois de a Nessie verificar a ligação, esta fica pronta para o público que selecionou."
+      ],
+      "goodToKnow": "A ligação não pode alterar as definições nem os dados do Analytics. Em <strong>Accounts</strong>, pode atualizar o acesso ou desligá-la. Uma ligação pessoal está disponível para os agentes nas suas execuções, salvo se o acesso for negado. Para uma ligação de projeto ou canal, conceda acesso a cada agente em <strong>Agents with access</strong>."
+    }
   }
 }

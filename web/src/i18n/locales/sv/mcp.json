@@ -133,5 +133,32 @@
         "Anslutningsomkopplaren är en inställning på organisationsnivå. Åsidosättanden på team- och personnivå är inget ett team eller en person kan ställa in idag."
       ]
     }
+  },
+  "officialConnectors": {
+    "heading": "Officiella anslutningar",
+    "intro": "Nessie erbjuder officiella anslutningar till vissa tjänster. Hitta och hantera dem under <strong>Apps</strong>; de här stegen gäller Odoo och Google Analytics.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Anslut ett Odoo-konto så att en agent kan läsa poster som kontakter, produkter och försäljningsorder. Anslutningen är skrivskyddad och åtkomsten följer Odoo-kontots behörigheter.",
+      "where": "Öppna <strong>Apps</strong>, hitta hyllan <strong>Verified by Nessie</strong> och välj <strong>Odoo</strong>. Granska informationen, välj vem som får använda anslutningen och bekräfta <strong>Connect Odoo</strong>.",
+      "before": "Använd Odoo 19 eller senare med en Custom-plan och åtkomst till det externa API:et. Skapa en API-nyckel under <strong>Preferences → Account Security → New API Key</strong>. Se <odooApi>Odoos guide till det externa JSON-2-API:et</odooApi>. Ha HTTPS-adressen till din Odoo-webbplats redo. Lägg till databasnamnet bara om servern kräver det.",
+      "steps": [
+        "Välj <strong>Add a key</strong>.",
+        "Ange HTTPS-adressen till din Odoo-webbplats, det valfria databasnamnet och API-nyckeln. Välj <strong>Save key</strong> för att ansluta.",
+        "När Nessie har kontrollerat anslutningen är den klar för målgruppen du valde."
+      ],
+      "goodToKnow": "Ange API-nyckeln bara i det maskerade fältet, aldrig i en konversation. Agenter kan läsa poster som kontakter, produkter och försäljningsorder enligt Odoo-kontots behörigheter, men inte ändra Odoo-poster. Under <strong>Accounts</strong> kan du ansluta kontot igen, uppdatera eller koppla från det. En personlig anslutning är tillgänglig för agenter i dina körningar om åtkomst inte nekas. För en projekt- eller kanalanslutning ger du varje agent åtkomst under <strong>Agents with access</strong>."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Anslut Google Analytics 4 så att en agent kan läsa egenskapsinformation, rapporter och aktivitet i realtid. Nessie begär endast läsåtkomst.",
+      "where": "Öppna <strong>Apps</strong>, hitta hyllan <strong>Verified by Nessie</strong> och välj <strong>Google Analytics</strong>. Granska informationen, välj vem som får använda anslutningen och bekräfta <strong>Connect Google Analytics</strong>.",
+      "before": "Logga in med ett Google-konto som får läsa de GA4-egenskaper du behöver. Om inloggning inte är tillgänglig ber du Nessie-administratören konfigurera Google Analytics-anslutningen.",
+      "steps": [
+        "Välj <strong>Connect Google Analytics</strong>, logga in på Google och godkänn skrivskyddad åtkomst till Google Analytics.",
+        "När Nessie har kontrollerat anslutningen är den klar för målgruppen du valde."
+      ],
+      "goodToKnow": "Anslutningen kan inte ändra Analytics-inställningar eller data. Under <strong>Accounts</strong> kan du uppdatera åtkomsten eller koppla från. En personlig anslutning är tillgänglig för agenter i dina körningar om åtkomst inte nekas. För en projekt- eller kanalanslutning ger du varje agent åtkomst under <strong>Agents with access</strong>."
+    }
   }
 }
