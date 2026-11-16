@@ -11,7 +11,6 @@ import android.media.MediaRecorder
 import android.util.Base64
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
-import java.io.ByteArrayOutputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -21,7 +20,8 @@ class NessieDictationModule : Module() {
         val running = AtomicBoolean(true)
         val ready = CountDownLatch(1)
         @Volatile var recorder: AudioRecord? = null
-        @Volatile var audio = ByteArray(0)
+        /** The open segment when the worker ended; closed segments were already emitted. */
+        @Volatile var tail = ShortArray(0)
         @Volatile var failed = false
         @Volatile var cancelled = false
         lateinit var worker: Thread
@@ -30,6 +30,10 @@ class NessieDictationModule : Module() {
     private var capture: Capture? = null
     override fun definition() = ModuleDefinition {
         Name("NessieDictation")
+        // `recordingSegment` { audioBase64, index }: one closed segment, in order, emitted before
+        // stopRecording resolves. `recordingLimit`: the hour is reached and capture has ended;
+        // stopRecording still returns the tail.
+        Events("recordingSegment", "recordingLimit")
         AsyncFunction("request") { action: String, value: String, session: String ->
             val context = requireNotNull(appContext.reactContext)
             DictationCore.request(DictationCore.database(context.filesDir), action, value, session)
@@ -38,7 +42,8 @@ class NessieDictationModule : Module() {
         AsyncFunction("engineLoad") { DictationEngine.load(requireNotNull(appContext.reactContext).filesDir) }
         AsyncFunction("engineTranscribe") { audioBase64: String ->
             val bytes = Base64.decode(audioBase64, Base64.NO_WRAP)
-            check(bytes.isNotEmpty() && bytes.size % 2 == 0 && bytes.size <= 55 * 16000 * 2)
+            // One engine call; a longer dictation arrives as segments.
+            check(bytes.isNotEmpty() && bytes.size % 2 == 0 && bytes.size <= ENGINE_SECONDS * 16000 * 2)
             val pcm = ShortArray(bytes.size / 2) {
                 ((bytes[it * 2].toInt() and 0xff) or (bytes[it * 2 + 1].toInt() shl 8)).toShort()
             }
@@ -55,7 +60,7 @@ class NessieDictationModule : Module() {
             val session = synchronized(captureLock) { requireNotNull(capture) }
             stop(session)
             check(!session.cancelled && !session.failed)
-            Base64.encodeToString(session.audio, Base64.NO_WRAP).also { session.audio = ByteArray(0) }
+            pcmBase64(session.tail).also { session.tail = ShortArray(0) }
         }
         AsyncFunction("cancelRecording") { cancel() }
         OnActivityEntersBackground { cancel() }
@@ -93,15 +98,25 @@ class NessieDictationModule : Module() {
                 check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING)
             }
             session.ready.countDown()
-            val buffer = ByteArray(size)
-            val output = ByteArrayOutputStream()
-            while (session.running.get() && output.size() < 55 * 16000 * 2) {
-                val count = recorder.read(buffer, 0, minOf(size, 55 * 16000 * 2 - output.size()))
+            var index = 0
+            val segments = PcmSegmenter { segment ->
+                // Emitted on this worker, so every segment precedes stopRecording's result.
+                if (!session.cancelled) {
+                    sendEvent("recordingSegment", mapOf("audioBase64" to pcmBase64(segment), "index" to index))
+                    index += 1
+                }
+            }
+            val buffer = ShortArray(maxOf(1, size / 2))
+            while (session.running.get()) {
+                val count = recorder.read(buffer, 0, buffer.size)
                 if (!session.running.get()) break
                 check(count > 0)
-                output.write(buffer, 0, count)
+                if (!segments.push(buffer, count)) {
+                    if (!session.cancelled) sendEvent("recordingLimit", emptyMap<String, Any>())
+                    break
+                }
             }
-            if (!session.cancelled) session.audio = output.toByteArray()
+            if (!session.cancelled) session.tail = segments.tail() else segments.clear()
         } catch (_: Exception) { if (!session.cancelled) session.failed = true }
         finally {
             session.ready.countDown()
@@ -123,6 +138,7 @@ class NessieDictationModule : Module() {
         val session = synchronized(captureLock) {
             capture?.also { it.cancelled = true; it.running.set(false) }
         } ?: return
-        stop(session); session.audio = ByteArray(0)
+        stop(session); session.tail = ShortArray(0)
     }
+    private companion object { const val ENGINE_SECONDS = 55 }
 }

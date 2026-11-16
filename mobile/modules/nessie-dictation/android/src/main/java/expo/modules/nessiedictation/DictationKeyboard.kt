@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.View
 import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
@@ -32,6 +33,8 @@ class DictationKeyboard : InputMethodService() {
     private lateinit var dictation: KeyboardDictation
     private var surface: LinearLayout? = null
     private var meter: ProgressBar? = null
+    private var clock: TextView? = null
+    private var recordingSince = 0L
     private var notice: Int? = null
 
     override fun onCreate() {
@@ -69,14 +72,21 @@ class DictationKeyboard : InputMethodService() {
     override fun onWindowHidden() { dictation.cancel(); super.onWindowHidden() }
 
     override fun onDestroy() {
-        dictation.cancel(); executor.shutdown(); surface = null; meter = null
+        dictation.cancel(); executor.shutdown(); surface = null; meter = null; clock = null
         super.onDestroy()
     }
 
     private val events = object : KeyboardDictation.Listener {
-        override fun phase(phase: KeyboardDictation.Phase) { if (phase != KeyboardDictation.Phase.IDLE) notice = null; render() }
+        override fun phase(phase: KeyboardDictation.Phase) {
+            if (phase != KeyboardDictation.Phase.IDLE) notice = null
+            if (phase == KeyboardDictation.Phase.RECORDING) recordingSince = SystemClock.elapsedRealtime()
+            render()
+        }
 
-        override fun level(level: Float) { meter?.progress = (level * 100).toInt() }
+        override fun level(level: Float) {
+            meter?.progress = (level * 100).toInt()
+            clock?.text = elapsed(SystemClock.elapsedRealtime() - recordingSince)
+        }
 
         override fun commit(text: String) { currentInputConnection?.commitText(text, 1); render() }
 
@@ -103,7 +113,7 @@ class DictationKeyboard : InputMethodService() {
 
     private fun render() {
         val layout = surface ?: return
-        layout.removeAllViews(); meter = null
+        layout.removeAllViews(); meter = null; clock = null
         fun text(id: Int) = layout.addView(TextView(this).apply { setText(id); setPadding(0, 4, 0, 4) })
         fun button(title: String, enabled: Boolean = true, action: () -> Unit) =
             layout.addView(Button(this).apply { text = title; isEnabled = enabled; setOnClickListener { action() } })
@@ -145,6 +155,10 @@ class DictationKeyboard : InputMethodService() {
             KeyboardDictation.Phase.IDLE -> button(getString(R.string.nessie_dictate), true) { dictation.toggle() }
             KeyboardDictation.Phase.RECORDING -> {
                 text(R.string.nessie_listening)
+                clock = TextView(this).apply {
+                    text = elapsed(SystemClock.elapsedRealtime() - recordingSince); setPadding(0, 4, 0, 4)
+                }
+                layout.addView(clock)
                 meter = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
                     max = 100; contentDescription = getString(R.string.nessie_level)
                 }
