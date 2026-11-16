@@ -151,8 +151,8 @@ export const storeSteps = async (context, viewport) => {
   assert.equal(await actionOf('ticket-triage'), 'Continue')
   assert.equal(await actionOf('refund-desk'), 'Open')
   assert.equal(await actionOf('lead-qualifier'), 'Open')
-  // Yours sits on the same footer as the Agents list.
-  await yours.getByRole('button', { name: 'Next page' }).waitFor()
+  // Everything fits on one page, so the standard footer stays away, as on the Agents list.
+  assert.equal(await yours.getByRole('button', { name: 'Next page' }).count(), 0)
   await shoot(yours, viewport, 'store-yours')
 
   // "Publish your agent" opens the picker; an agent that cannot be published says why.
