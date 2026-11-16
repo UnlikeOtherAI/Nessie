@@ -40,7 +40,6 @@ const withCache = async (run: (cache: QueryClient) => void | Promise<void>) => {
 test('an entitled rename replaces one agent in both catalogues and the open detail, without a list read', () =>
   withCache(async (cache) => {
     const other = { ...agent, id: id(8), name: 'Other' }
-    cache.setQueryData(agentKeys.all, [agent, other])
     cache.setQueryData(agentKeys.allScopes, [agent, other])
     const detail = agentKeys.detail(agent.id, 'current')
     cache.setQueryData(detail, agent)
@@ -51,7 +50,7 @@ test('an entitled rename replaces one agent in both catalogues and the open deta
     })
     await refreshAgentRecord(cache, api, agent.id, event)
     assert.deepEqual(paths, [`http://localhost/api/agents/${agent.id}`])
-    for (const key of [agentKeys.all, agentKeys.allScopes]) {
+    for (const key of [agentKeys.allScopes]) {
       const rows = cache.getQueryData<typeof agent[]>(key)!
       assert.equal(rows[0].name, 'The Sales Guy')
       assert.equal(rows[1], other)
@@ -60,38 +59,36 @@ test('an entitled rename replaces one agent in both catalogues and the open deta
     assert.equal(cache.getQueryData<typeof agent>(detail)?.name, 'The Sales Guy')
   }))
 
-test('new entitled agents appear once and system agents stay outside ordinary pickers', () => withCache((cache) => {
-  cache.setQueryData(agentKeys.all, [])
+test('new entitled agents appear once in the one catalogue, system agents included', () => withCache((cache) => {
   cache.setQueryData(agentKeys.allScopes, [])
   cacheAgentRecord(cache, agent.id, agent)
   cacheAgentRecord(cache, agent.id, agent)
-  assert.deepEqual(cache.getQueryData(agentKeys.all), [agent])
+  assert.deepEqual(cache.getQueryData(agentKeys.allScopes), [agent])
   const system = { ...agent, id: id(8), systemManaged: true }
   cacheAgentRecord(cache, system.id, system)
-  assert.deepEqual(cache.getQueryData(agentKeys.all), [agent])
+  // The default list is `useAgents()`'s view of this catalogue without the system tier.
   assert.deepEqual(cache.getQueryData(agentKeys.allScopes), [agent, system])
+  assert.equal(cache.getQueryData(agentKeys.all), undefined, 'no second list is cached')
 }))
 
 test('an inaccessible or deleted agent is removed without disclosing a name', () => withCache(async (cache) => {
-  cache.setQueryData(agentKeys.all, [agent])
   cache.setQueryData(agentKeys.allScopes, [agent])
   mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({
     error: { code: 'AGENT_NOT_FOUND', message: 'Agent not found' },
   }), { status: 404 }))
   await refreshAgentRecord(cache, api, agent.id, event)
-  assert.deepEqual(cache.getQueryData(agentKeys.all), [])
   assert.deepEqual(cache.getQueryData(agentKeys.allScopes), [])
 }))
 
 test('a late one-row read cannot enter the cache after switching team', () => withCache(async (cache) => {
   const held = Promise.withResolvers<Response>()
   mock.method(globalThis, 'fetch', () => held.promise)
-  cache.setQueryData(agentKeys.all, [agent])
+  cache.setQueryData(agentKeys.allScopes, [agent])
   const refresh = refreshAgentRecord(cache, api, agent.id, event)
   admitted(id(9))
   held.resolve(response({ ...agent, name: 'Wrong team' }))
   await refresh
-  assert.deepEqual(cache.getQueryData(agentKeys.all), [agent])
+  assert.deepEqual(cache.getQueryData(agentKeys.allScopes), [agent])
 }))
 
 test('subscribers coalesce one event while a subsequent edit during the read is retained', () => withCache(async (cache) => {
@@ -103,7 +100,7 @@ test('subscribers coalesce one event while a subsequent edit during the read is 
     started.resolve()
     return reads === 1 ? held.promise : response({ ...agent, name: 'Latest name' })
   })
-  cache.setQueryData(agentKeys.all, [agent])
+  cache.setQueryData(agentKeys.allScopes, [agent])
   const first = refreshAgentRecord(cache, api, agent.id, event)
   const duplicate = refreshAgentRecord(cache, api, agent.id, event)
   await started.promise
@@ -112,7 +109,7 @@ test('subscribers coalesce one event while a subsequent edit during the read is 
   held.resolve(response({ ...agent, name: 'Earlier name' }))
   await Promise.all([first, duplicate, next])
   assert.equal(reads, 2)
-  assert.equal(cache.getQueryData<typeof agent[]>(agentKeys.all)?.[0].name, 'Latest name')
+  assert.equal(cache.getQueryData<typeof agent[]>(agentKeys.allScopes)?.[0].name, 'Latest name')
 }))
 
 test('channel row changes add, rename and remove without replacing another room or refetching the list', () =>
@@ -181,7 +178,7 @@ test('a project rename settles initial channel breadcrumbs before applying the p
 test('an initial agent bootstrap settles before the exact changed-row read, so its old snapshot cannot win', () =>
   withCache(async (cache) => {
     let finishBootstrap!: (rows: typeof agent[]) => void
-    const bootstrap = cache.fetchQuery({ queryKey: agentKeys.all,
+    const bootstrap = cache.fetchQuery({ queryKey: agentKeys.allScopes,
       queryFn: () => new Promise<typeof agent[]>((resolve) => { finishBootstrap = resolve }) })
     let exactReads = 0
     mock.method(globalThis, 'fetch', async () => {
@@ -195,5 +192,5 @@ test('an initial agent bootstrap settles before the exact changed-row read, so i
     await bootstrap
     await updated
     assert.equal(exactReads, 1)
-    assert.equal(cache.getQueryData<typeof agent[]>(agentKeys.all)?.[0].name, 'The Sales Guy')
+    assert.equal(cache.getQueryData<typeof agent[]>(agentKeys.allScopes)?.[0].name, 'The Sales Guy')
   }))

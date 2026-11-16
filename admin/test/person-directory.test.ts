@@ -25,7 +25,7 @@ test('exact person replacement reaches existing author pages, additions and remo
   cache.setQueryData(taskKeys.assignees, [{ id: person.id, displayName: 'Jana' }])
   cache.setQueryData(teamKeys.fullRoster('selected-team', 'ACTIVE'), [{ uoaSub: person.uoaSub, displayName: 'Jana' }])
   cache.setQueryData(teamKeys.fullRoster('another-team', 'ACTIVE'), [{ uoaSub: person.uoaSub, displayName: 'Jana' }])
-  cache.setQueryData(agentKeys.all, [{ id: 'agent', owner: { userId: person.id, displayName: 'Jana', ownerState: 'active' } }])
+  cache.setQueryData(agentKeys.allScopes, [{ id: 'agent', owner: { userId: person.id, displayName: 'Jana', ownerState: 'active' } }])
   cachePersonRecord(cache, person.uoaSub!, { ...person, displayName: 'Jana Nová' }, 'selected-team')
   assert.equal(cache.getQueryData<UserRecord[]>(userKeys.all)?.[0].displayName, 'Jana Nová')
   assert.equal(cache.getQueryData<{ displayName: string }[]>(taskKeys.assignees)?.[0].displayName, 'Jana Nová')
@@ -88,7 +88,7 @@ test('person changes wait for pending member and owner projections before replac
   const snapshots = [
     cache.fetchQuery({ queryKey: memberKey, queryFn: async () => { await held.promise; return [member] } }),
     cache.fetchQuery({ queryKey: rosterKey, queryFn: async () => { await held.promise; return [roster] } }),
-    cache.fetchQuery({ queryKey: agentKeys.all, queryFn: async () => { await held.promise; return [owner] } }),
+    cache.fetchQuery({ queryKey: agentKeys.allScopes, queryFn: async () => { await held.promise; return [owner] } }),
   ]
   let reads = 0
   mock.method(globalThis, 'fetch', async () => {
@@ -104,7 +104,7 @@ test('person changes wait for pending member and owner projections before replac
     assert.equal(reads, 1)
     assert.equal(cache.getQueryData<typeof member[]>(memberKey)?.[0].displayName, 'Jana Nová')
     assert.equal(cache.getQueryData<typeof roster[]>(rosterKey)?.[0].displayName, 'Jana Nová')
-    assert.equal(cache.getQueryData<typeof owner[]>(agentKeys.all)?.[0].owner.displayName, 'Jana Nová')
+    assert.equal(cache.getQueryData<typeof owner[]>(agentKeys.allScopes)?.[0].owner.displayName, 'Jana Nová')
   } finally {
     held.resolve()
     await Promise.allSettled([...snapshots, update])

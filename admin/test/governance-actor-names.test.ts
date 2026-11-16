@@ -78,9 +78,6 @@ const directories = (): QueryClient => {
   queryClient.setQueryData(agentKeys.allScopes, [
     { id: SALES_AGENT, name: 'Sales Assistant', role: 'Sales' },
   ])
-  queryClient.setQueryData(agentKeys.all, [
-    { id: SALES_AGENT, name: 'Sales Assistant', role: 'Sales' },
-  ])
   queryClient.setQueryData(personalAssistantKeys.all, {
     agent: { id: ASSISTANT, name: 'Personal Assistant', role: 'Assistant' },
   })
