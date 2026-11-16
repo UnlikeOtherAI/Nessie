@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Opisz zadanie, a agent jest skonfigurowany",
-    "text": "Otwórz <strong>Zatrudnij agenta</strong> i własnymi słowami powiedz Kierownikowi HR, co zabiera ci czas albo jaką pracę trzeba wykonać. Zadaje pytania o to, czego jeszcze nie wie, a potem poleca gotowego agenta ze Sklepu z agentami albo wypełnia szkic obok czatu — nazwę, instrukcje, model, dostęp do sieci, dla kogo będzie pracować. Zmień, co chcesz, naciśnij <strong>Zatrudnij mnie</strong> i agent jest gotowy do pracy.",
+    "text": "Otwórz <strong>Zatrudnij agenta</strong> i własnymi słowami powiedz Kierownikowi HR, co zabiera ci czas albo jaką pracę trzeba wykonać. Zadaje pytania o to, czego jeszcze nie wie, a potem poleca gotowego agenta z sekcji Agenci do zatrudnienia albo wypełnia szkic obok czatu — nazwę, instrukcje, model, dostęp do sieci, dla kogo będzie pracować. Zmień, co chcesz, naciśnij <strong>Zatrudnij</strong> i agent jest gotowy do pracy.",
     "figureAlt": "Czat Kierownika HR obok szkicu nowego agenta o nazwie Pomocnik dostaw",
     "link": "Krok po kroku: <guide>zatrudnianie agenta</guide>."
   },

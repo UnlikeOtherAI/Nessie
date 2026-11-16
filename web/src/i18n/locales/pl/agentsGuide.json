@@ -33,9 +33,9 @@
     "steps": [
       "Otwórz <strong>Administracja</strong> → <strong>Agenci</strong> → <strong>Zatrudnij agenta</strong>. Otwarta jest karta <strong>Opisz zadanie</strong>.",
       "W czacie opisz zadanie własnymi słowami: co trzeba zrobić, z kim agent współpracuje i czego nigdy nie może robić.",
-      "Kierownik HR pyta, czego jeszcze potrzebuje, i może poprosić o wgląd w system, który twój zespół połączył. Potem poleca gotowego agenta ze Sklepu z agentami albo konfiguruje nowego i wypełnia <strong>Szkic</strong> obok czatu: nazwę, rolę, instrukcje, model, dostęp do sieci i to, dla kogo pracuje.",
+      "Kierownik HR pyta, czego jeszcze potrzebuje, i może poprosić o wgląd w system, który twój zespół połączył. Potem poleca gotowego agenta z sekcji Agenci do zatrudnienia albo konfiguruje nowego i wypełnia <strong>Szkic</strong> obok czatu: nazwę, rolę, instrukcje, model, dostęp do sieci i to, dla kogo pracuje.",
       "Zmień cokolwiek w szkicu przez <strong>Edytuj szczegóły</strong> albo rozmawiaj dalej. <strong>Zacznij od nowa</strong> czyści szkic.",
-      "Wybierz, dla kogo pracuje, <strong>Tylko ja</strong> albo <strong>Cały zespół</strong>, i naciśnij <strong>Zatrudnij mnie</strong>. Otworzy się twoja rozmowa z nowym agentem, gotowym do pracy. Jeśli rozmowa się nie otworzy, wybierz <strong>Otwórz rozmowę</strong>, aby spróbować ponownie z już zatrudnionym agentem."
+      "Wybierz, dla kogo pracuje, <strong>Tylko ja</strong> albo <strong>Cały zespół</strong>, i naciśnij <strong>Zatrudnij</strong>. Otworzy się twoja rozmowa z nowym agentem, gotowym do pracy. Jeśli rozmowa się nie otworzy, wybierz <strong>Otwórz rozmowę</strong>, aby spróbować ponownie z już zatrudnionym agentem."
     ],
     "continue": "<strong>Kontynuuj w czacie</strong> przenosi rozmowę do twojej własnej rozmowy z Kierownikiem HR, razem ze szkicem. Tam może też skonfigurować kilku agentów, którzy współpracują, i pokazać ci plan, zanim cokolwiek zostanie zapisane.",
     "figureAlt": "Zatrudnij agenta z otwartą kartą Opisz zadanie: czat Kierownika HR z jednej strony i szkic agenta z drugiej",
@@ -50,22 +50,22 @@
       "W sekcji <strong>Co robi</strong> napisz <strong>Instrukcje</strong>: do czego agent służy i jak ma to robić.",
       "W sekcji <strong>Model</strong> wybierz, jak zdolny ma być.",
       "Wybierz, dla kogo pracuje: <strong>Cały zespół</strong>, jeśli agent ma być dostępny dla zespołu na kanałach, albo <strong>Tylko ja</strong>, by korzystać z niego mógł tylko ty.",
-      "W sekcji <strong>Narzędzia i aplikacje</strong> wyłącz wszystko, czego nie powinien używać, a następnie naciśnij <strong>Zatrudnij mnie</strong>. Otworzy się twoja rozmowa z nowym agentem."
+      "W sekcji <strong>Narzędzia i aplikacje</strong> wyłącz wszystko, czego nie powinien używać, a następnie naciśnij <strong>Zatrudnij</strong>. Otworzy się twoja rozmowa z nowym agentem."
     ],
     "note": "Wbudowane narzędzia są włączone, dopóki ich nie wyłączysz; podłączone aplikacje i chronione narzędzia są wyłączone."
   },
   "hireFromStore": {
-    "title": "Zatrudnij agenta ze Sklepu z agentami",
-    "intro": "Sklep z agentami zawiera gotowych agentów opublikowanych przez zespoły. Zatrudnienie takiego agenta jest szybsze niż opisywanie zadania od zera.",
+    "title": "Zatrudnij gotowego agenta",
+    "intro": "Sekcja Agenci do zatrudnienia zawiera gotowych agentów opublikowanych przez zespoły. Zatrudnienie takiego agenta jest szybsze niż opisywanie zadania od zera.",
     "steps": [
-      "Otwórz <strong>Administracja</strong> → <strong>Agenci</strong> → <strong>Sklep z agentami</strong> i znajdź agenta, który pasuje do zadania.",
+      "Otwórz <strong>Administracja</strong> → <strong>Agenci</strong> → <strong>Agenci do zatrudnienia</strong> i znajdź agenta, który pasuje do zadania.",
       "Otwórz go i przeczytaj, co robi. <strong>Co zawiera</strong> wymienia jego instrukcje, dokumenty i harmonogramy, a <strong>O co poprosi</strong> dostęp i aplikacje, których jeszcze potrzebuje.",
       "Naciśnij <strong>Zatrudnij mnie</strong>.",
       "Wybierz, dla kogo pracuje: <strong>Tylko ja</strong> albo <strong>Cały zespół</strong>. Po zatrudnieniu nie można tego zmienić.",
-      "Wybierz jego <strong>Model</strong> i naciśnij <strong>Zatrudnij mnie</strong> jeszcze raz."
+      "Wybierz jego <strong>Model</strong> i naciśnij <strong>Zatrudnij</strong> jeszcze raz."
     ],
     "result": "Agent trafia do ciebie jako twoja własna kopia, bez historii i z wyłączonymi harmonogramami. Może jeszcze potrzebować dostępu albo połączonej aplikacji; na jego stronie zobaczysz, czego brakuje.",
-    "headOfHr": "Możesz też powiedzieć Kierownikowi HR, czego potrzebujesz. Potrafi przeszukać Sklep z agentami i zatrudnić agenta za ciebie w rozmowie."
+    "headOfHr": "Możesz też powiedzieć Kierownikowi HR, czego potrzebujesz. Potrafi przeszukać sekcję Agenci do zatrudnienia i zatrudnić agenta za ciebie w rozmowie."
   },
   "page": {
     "title": "Strona agenta",
@@ -78,7 +78,7 @@
       "<strong>Wyzwalacze</strong> — wszystko, co go budzi: harmonogramy, zdarzenia, webhooki i ręczne uruchomienia. Zobacz <automations>wyzwalacze i automatyzacje</automations>.",
       "<strong>Zaawansowane</strong> — rzeczy, które otwierasz rzadko: jego <strong>Dokumenty</strong>, <strong>Wspomnienia</strong>, <strong>Dostęp</strong> (czego może używać i kto może z niego korzystać) oraz <strong>Aktywność</strong> (rozmowy i uruchomienia, które się nie powiodły), a na końcu przełącznik zadań i usunięcie go."
     ],
-    "header": "U góry strony <strong>Otwórz rozmowę</strong> rozpoczyna rozmowę z agentem, a <strong>Opublikuj w Sklepie z agentami</strong> oferuje jego kopię innym. Przy agencie, którego nie możesz zmieniać, <strong>Utwórz kopię, którą posiadasz</strong> tworzy twoją własną kopię do dostosowania. Pod nazwą, na każdej karcie, strona pokazuje, co agent robi teraz, z przyciskiem <strong>Zatrzymaj</strong>, gdy pracuje, i kto nim zarządza.",
+    "header": "U góry strony <strong>Otwórz rozmowę</strong> rozpoczyna rozmowę z agentem, a <strong>Zaoferuj do zatrudnienia</strong> oferuje jego kopię innym. Przy agencie, którego nie możesz zmieniać, <strong>Utwórz kopię, którą posiadasz</strong> tworzy twoją własną kopię do dostosowania. Pod nazwą, na każdej karcie, strona pokazuje, co agent robi teraz, z przyciskiem <strong>Zatrzymaj</strong>, gdy pracuje, i kto nim zarządza.",
     "figureAlt": "Strona agenta na karcie O agencie, z rzędem kart od O agencie do Zaawansowane",
     "figureCaption": "Strona agenta. Każda karta to jedna część jego konfiguracji.",
     "assistantTitle": "Uzyskaj pomoc przy zmianie agenta",
@@ -194,7 +194,7 @@
       "<strong>Przekaż własność zespołowi</strong> — każdy, kto może dotrzeć do agenta przez kanał, może wtedy edytować jego instrukcje, model, narzędzia i limity. Pojawia się jako <strong>Należy do zespołu</strong>.",
       "<strong>Przejmij własność</strong> — przywraca agentowi należącemu do zespołu status twojego, tak że edytować go może tylko ty oraz właściciele i administratorzy organizacji."
     ],
-    "store": "Aby dać kopię innym zespołom, opublikuj ją w <strong>Sklepie z agentami</strong> (<strong>Administracja</strong> → <strong>Agenci</strong> → <strong>Sklep z agentami</strong>). Publikacja tworzy przygotowaną kopię: kto ją zatrudni, dostaje własnego, niezależnego agenta, a twój agent i jego dostęp pozostają twoje.",
+    "store": "Aby dać kopię innym zespołom, opublikuj ją w sekcji <strong>Agenci do zatrudnienia</strong> (<strong>Administracja</strong> → <strong>Agenci</strong> → <strong>Agenci do zatrudnienia</strong>). Publikacja tworzy przygotowaną kopię: kto ją zatrudni, dostaje własnego, niezależnego agenta, a twój agent i jego dostęp pozostają twoje.",
     "figureAlt": "Dostęp agenta, otwarty z Zaawansowane: kto może z niego korzystać, kto może go zmieniać oraz przycisk Przekaż własność zespołowi",
     "figureCaption": "Dostęp: kto może korzystać z agenta i kto może go zmieniać."
   },

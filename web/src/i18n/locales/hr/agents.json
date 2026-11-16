@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Opišite posao i agent će biti postavljen",
-    "text": "Otvorite <strong>Zaposli agenta</strong> i vlastitim riječima recite HR direktoru što vam oduzima vrijeme ili koji posao treba obaviti. Pitat će vas što još treba znati, a zatim preporučiti gotovog agenta iz Agent Storea ili pripremiti nacrt pored razgovora — ime, upute, model, pristup webu i za koga radi. Promijenite što želite, pritisnite <strong>Zaposli me</strong> i agent je spreman za rad.",
+    "text": "Otvorite <strong>Zaposli agenta</strong> i vlastitim riječima recite HR direktoru što vam oduzima vrijeme ili koji posao treba obaviti. Pitat će vas što još treba znati, a zatim preporučiti gotovog agenta iz odjeljka Agenti za zapošljavanje ili pripremiti nacrt pored razgovora — ime, upute, model, pristup webu i za koga radi. Promijenite što želite, pritisnite <strong>Zaposli</strong> i agent je spreman za rad.",
     "figureAlt": "Razgovor s HR direktorom pored nacrta novog agenta Delivery Helper",
     "link": "Upute korak po korak: <guide>zapošljavanje agenta</guide>."
   },

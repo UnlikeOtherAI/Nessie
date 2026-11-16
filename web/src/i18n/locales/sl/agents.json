@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Opišite delo, agent pa je nastavljen",
-    "text": "Odprite <strong>Zaposli agenta</strong> in z lastnimi besedami povejte vodji HR, kaj vam jemlje čas ali katero delo je treba opraviti. Vpraša, kaj še mora vedeti, nato priporoči že pripravljenega agenta iz trgovine Agent Store ali ob klepetu pripravi osnutek – ime, navodila, model, dostop do spleta, za koga dela. Spremenite, kar želite, pritisnite <strong>Zaposli me</strong> in agent je pripravljen za delo.",
+    "text": "Odprite <strong>Zaposli agenta</strong> in z lastnimi besedami povejte vodji HR, kaj vam jemlje čas ali katero delo je treba opraviti. Vpraša, kaj še mora vedeti, nato priporoči že pripravljenega agenta iz razdelka Agenti za zaposlitev ali ob klepetu pripravi osnutek – ime, navodila, model, dostop do spleta, za koga dela. Spremenite, kar želite, pritisnite <strong>Zaposli</strong> in agent je pripravljen za delo.",
     "figureAlt": "Klepet z vodjo HR ob osnutku novega agenta z imenom Pomočnik za dostavo",
     "link": "Korak za korakom: <guide>zaposlovanje agenta</guide>."
   },

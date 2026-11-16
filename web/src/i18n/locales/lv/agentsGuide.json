@@ -33,9 +33,9 @@
     "steps": [
       "Atveriet <strong>Admin</strong> → <strong>Aģenti</strong> → <strong>Pieņemt darbā aģentu</strong>. Ir atvērta cilne <strong>Aprakstīt darbu</strong>.",
       "Sarunā savos vārdos aprakstiet darbu: kas jāizdara, ar ko aģents strādā un ko tam nekad nedrīkst darīt.",
-      "HR vadītājs jautā, ko vēl jāzina, un var lūgt ielūkoties sistēmā, ko jūsu komanda ir savienojusi. Pēc tam iesaka gatavu aģentu no Aģentu veikala vai iestata jaunu un blakus sarunai aizpilda <strong>Melnrakstu</strong>: nosaukumu, lomu, norādījumus, modeli, piekļuvi tīmeklim un to, kam aģents strādā.",
+      "HR vadītājs jautā, ko vēl jāzina, un var lūgt ielūkoties sistēmā, ko jūsu komanda ir savienojusi. Pēc tam iesaka gatavu aģentu no sadaļas Aģenti pieņemšanai darbā vai iestata jaunu un blakus sarunai aizpilda <strong>Melnrakstu</strong>: nosaukumu, lomu, norādījumus, modeli, piekļuvi tīmeklim un to, kam aģents strādā.",
       "Mainiet jebko melnrakstā ar <strong>Rediģēt informāciju</strong> vai turpiniet sarunu. <strong>Sākt no jauna</strong> to notīra.",
-      "Izvēlieties, kam aģents strādā, — <strong>Tikai es</strong> vai <strong>Visa komanda</strong> — un nospiediet <strong>Pieņemiet mani darbā</strong>. Atveras jūsu saruna ar jauno aģentu, un tas ir gatavs darbam. Ja saruna neatveras, izvēlieties <strong>Atvērt sarunu</strong>, lai mēģinātu vēlreiz ar jau pieņemto aģentu."
+      "Izvēlieties, kam aģents strādā, — <strong>Tikai es</strong> vai <strong>Visa komanda</strong> — un nospiediet <strong>Pieņemt darbā</strong>. Atveras jūsu saruna ar jauno aģentu, un tas ir gatavs darbam. Ja saruna neatveras, izvēlieties <strong>Atvērt sarunu</strong>, lai mēģinātu vēlreiz ar jau pieņemto aģentu."
     ],
     "continue": "<strong>Turpināt sarunā</strong> pārceļ sarunu uz jūsu pašu sarunu ar HR vadītāju, un melnraksts tiek pārnests. Tur var arī iestatīt vairākus aģentus, kas strādā kopā, un parādīt plānu, pirms kaut kas tiek saglabāts.",
     "figureAlt": "Pieņemt darbā aģentu ar atvērtu cilni Aprakstīt darbu: HR vadītāja saruna vienā pusē un melnraksta aģents otrā",
@@ -50,22 +50,22 @@
       "Sadaļā <strong>Ko tas dara</strong> uzrakstiet tā <strong>Norādījumus</strong>: kam tas paredzēts un kā tam jāstrādā.",
       "Sadaļā <strong>Modelis</strong> izvēlieties, cik spējīgam tam jābūt.",
       "Izvēlieties, kam aģents strādā: <strong>Visa komanda</strong> aģentam, ko jūsu komanda var izmantot kanālos, vai <strong>Tikai es</strong>, lai to varat izmantot tikai jūs.",
-      "Sadaļā <strong>Rīki un lietotnes</strong> izslēdziet visu, ko aģents nedrīkst izmantot, un pēc tam nospiediet <strong>Pieņemiet mani darbā</strong>. Atveras jūsu saruna ar jauno aģentu."
+      "Sadaļā <strong>Rīki un lietotnes</strong> izslēdziet visu, ko aģents nedrīkst izmantot, un pēc tam nospiediet <strong>Pieņemt darbā</strong>. Atveras jūsu saruna ar jauno aģentu."
     ],
     "note": "Iebūvētie rīki ir ieslēgti, ja vien tos neizslēdzat; savienotās lietotnes un aizsargātie rīki sākumā ir izslēgti."
   },
   "hireFromStore": {
-    "title": "Pieņemiet darbā aģentu no Aģentu veikala",
-    "intro": "Aģentu veikalā ir gatavi aģenti, ko publicējušas komandas. Šādu aģentu pieņemt darbā ir ātrāk nekā aprakstīt darbu no nulles.",
+    "title": "Pieņemiet darbā gatavu aģentu",
+    "intro": "Sadaļā Aģenti pieņemšanai darbā ir gatavi aģenti, ko publicējušas komandas. Šādu aģentu pieņemt darbā ir ātrāk nekā aprakstīt darbu no nulles.",
     "steps": [
-      "Atveriet <strong>Admin</strong> → <strong>Aģenti</strong> → <strong>Aģentu veikals</strong> un atrodiet aģentu, kas der darbam.",
+      "Atveriet <strong>Admin</strong> → <strong>Aģenti</strong> → <strong>Aģenti pieņemšanai darbā</strong> un atrodiet aģentu, kas der darbam.",
       "Atveriet to un izlasiet, ko tas dara. <strong>Ko tas ietver</strong> uzskaita tā norādījumus, dokumentus un grafikus, bet <strong>Ko tas pieprasīs</strong> — piekļuvi un lietotnes, kas tam vēl vajadzīgas.",
       "Nospiediet <strong>Pieņemiet mani darbā</strong>.",
       "Izvēlieties, kam aģents strādā: <strong>Tikai es</strong> vai <strong>Visa komanda</strong>. Pēc pieņemšanas darbā to nevar mainīt.",
-      "Izvēlieties modeli laukā <strong>Modelis</strong> un vēlreiz nospiediet <strong>Pieņemiet mani darbā</strong>."
+      "Izvēlieties modeli laukā <strong>Modelis</strong> un vēlreiz nospiediet <strong>Pieņemt darbā</strong>."
     ],
     "result": "Aģents atnāk kā jūsu pašu kopija, bez vēstures un ar izslēgtiem grafikiem. Tam var būt vajadzīga vēl piekļuve vai savienota lietotne; tā lapā redzams, kas trūkst.",
-    "headOfHr": "Varat arī vienkārši pateikt HR vadītājam, kas jums vajadzīgs. Tas var meklēt Aģentu veikalā un pieņemt aģentu darbā jūsu vietā tieši sarunā."
+    "headOfHr": "Varat arī vienkārši pateikt HR vadītājam, kas jums vajadzīgs. Tas var meklēt sadaļā Aģenti pieņemšanai darbā un pieņemt aģentu darbā jūsu vietā tieši sarunā."
   },
   "page": {
     "title": "Aģenta lapa",
@@ -78,7 +78,7 @@
       "<strong>Trigeri</strong> — viss, kas to pamodina: grafiki, notikumi, webhook un manuālas palaišanas. Skatiet <automations>trigerus un automatizāciju</automations>.",
       "<strong>Papildu</strong> — ko atverat reti: <strong>Dokumenti</strong>, <strong>Atmiņas</strong>, <strong>Piekļuve</strong> (ko tas drīkst lietot un kas drīkst to lietot) un <strong>Aktivitāte</strong> (sarunas un neizdevušās izpildes), tad uzdevumu slēdzis un aģenta dzēšana."
     ],
-    "header": "Lapas augšdaļā <strong>Atvērt sarunu</strong> ļauj runāt ar aģentu, bet <strong>Publicēt Aģentu veikalā</strong> piedāvā tā kopiju citiem. Aģentam, ko nevarat mainīt, <strong>Izveidot savu kopiju</strong> izveido jūsu kopiju pielāgošanai. Zem nosaukuma visās cilnēs lapa rāda, ko aģents dara tieši tagad, ar <strong>Apturēt</strong>, kamēr tas strādā, un kas to pārvalda.",
+    "header": "Lapas augšdaļā <strong>Atvērt sarunu</strong> ļauj runāt ar aģentu, bet <strong>Piedāvāt pieņemšanai darbā</strong> piedāvā tā kopiju citiem. Aģentam, ko nevarat mainīt, <strong>Izveidot savu kopiju</strong> izveido jūsu kopiju pielāgošanai. Zem nosaukuma visās cilnēs lapa rāda, ko aģents dara tieši tagad, ar <strong>Apturēt</strong>, kamēr tas strādā, un kas to pārvalda.",
     "figureAlt": "Aģenta lapa cilnē Par, ar cilņu rindu no Par līdz Papildu",
     "figureCaption": "Aģenta lapa. Katra cilne ir viena tā iestatījumu daļa.",
     "assistantTitle": "Saņemiet palīdzību, mainot aģentu",
@@ -194,7 +194,7 @@
       "<strong>Nodot komandai</strong> — ikviens, kas var sasniegt aģentu caur kanālu, tad var rediģēt tā norādījumus, modeli, rīkus un ierobežojumus. Tas tiek rādīts kā <strong>Komandas īpašumā</strong>.",
       "<strong>Pārņemt</strong> — padara komandas īpašumā esošu aģentu atkal jūsu: tikai jūs un organizācijas īpašnieki un administratori to varat rediģēt."
     ],
-    "store": "Lai dotu citām komandām kopiju, publicējiet to <strong>Aģentu veikalā</strong> (<strong>Admin</strong> → <strong>Aģenti</strong> → <strong>Aģentu veikals</strong>). Publicēšana izveido sagatavotu kopiju: ikviens, kas to pieņem darbā, saņem neatkarīgu savu aģentu, un jūsu aģents un tā piekļuve paliek jūsu.",
+    "store": "Lai dotu citām komandām kopiju, publicējiet to sadaļā <strong>Aģenti pieņemšanai darbā</strong> (<strong>Admin</strong> → <strong>Aģenti</strong> → <strong>Aģenti pieņemšanai darbā</strong>). Publicēšana izveido sagatavotu kopiju: ikviens, kas to pieņem darbā, saņem neatkarīgu savu aģentu, un jūsu aģents un tā piekļuve paliek jūsu.",
     "figureAlt": "Aģenta piekļuve, atvērta no Papildu: kas drīkst lietot, kas drīkst mainīt un poga Nodot īpašumtiesības komandai",
     "figureCaption": "Piekļuve: kas drīkst lietot aģentu un kas drīkst to mainīt."
   },

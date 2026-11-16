@@ -70,7 +70,7 @@
       "Izmantojiet komandu pārslēdzēju, lai izvēlētos komandu, kurai aģents strādās. Viss tālāk notiek šajā komandā.",
       "Atveriet <strong>Admin</strong> › <strong>Aģenti</strong> un nospiediet <strong>Pieņemt darbā aģentu</strong>.",
       "Aprakstiet darbu HR vadītājam, piemēram: “Koplietots aģents, kas pēta krogus no mūsu saraksta Dokumentos, glabā atrasto CRM un sagatavo pirmo e-pastu, ko mēs pārbaudīsim. Tas nekad neko nenosūta.” Izvēlieties <strong>Visa komanda</strong>.",
-      "Pārbaudiet nosaukumu, norādījumus un modeli <strong>Melnrakstā</strong>, pēc tam nospiediet <strong>Pieņemiet mani darbā</strong>. Aģents parādās sadaļā <strong>Koplietotie</strong>."
+      "Pārbaudiet nosaukumu, norādījumus un modeli <strong>Melnrakstā</strong>, pēc tam nospiediet <strong>Pieņemt darbā</strong>. Aģents parādās sadaļā <strong>Koplietotie</strong>."
     ],
     "after": [
       "Vairāk par aģentu pieņemšanu darbā un iestatīšanu: <agents>Aģenti</agents>."

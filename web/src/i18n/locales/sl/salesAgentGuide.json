@@ -70,7 +70,7 @@
       "Z preklopnikom ekip izberite ekipo, za katero bo agent deloval. Vse spodaj se zgodi v tej ekipi.",
       "Odprite <strong>Admin</strong> › <strong>Agenti</strong> in pritisnite <strong>Zaposli agenta</strong>.",
       "Delo opišite vodji HR, na primer: „Skupni agent, ki raziskuje gostilne z našega seznama v Dokumentih, ohrani, kar najde, v CRM-ju in pripravi prvo e-pošto, ki jo bomo preverili. Nikoli ničesar ne pošlje.“ Izberite <strong>Celotna ekipa</strong>.",
-      "Preverite ime, navodila in model v <strong>Osnutku</strong>, nato pritisnite <strong>Zaposli me</strong>. Pojavi se pod <strong>Skupni</strong>."
+      "Preverite ime, navodila in model v <strong>Osnutku</strong>, nato pritisnite <strong>Zaposli</strong>. Pojavi se pod <strong>Skupni</strong>."
     ],
     "after": [
       "Več o zaposlovanju in nastavljanju agentov: <agents>Agenti</agents>."
