@@ -666,6 +666,11 @@
     "emailModeHelp": {
       "on_request": "Čte a připravuje koncepty na požádání. E-mail zkontrolujte a sami stiskněte Odeslat.",
       "draft": "Připravuje odpovědi na nové zprávy. Každý e-mail zkontrolujte a sami stiskněte Odeslat."
+    },
+    "instructions": {
+      "label": "Pokyny pro {{agent}} v tomto kanálu",
+      "placeholder": "Například: odpovídejte stručně a vlídně. Když se někdo ptá na ceny pro více než deset lidí, nabídněte hovor.",
+      "help": "Agent je čte s každou zprávou zákazníka, na kterou zde odpovídá, odděleně od toho, co zákazník napsal. Nejvýše 4 000 znaků."
     }
   },
   "agentLine": {

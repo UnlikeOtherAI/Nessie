@@ -654,6 +654,11 @@
     "emailModeHelp": {
       "on_request": "Lee y prepara borradores cuando se le pide. Revisa el correo y pulsa Enviar tú mismo.",
       "draft": "Prepara respuestas a mensajes nuevos. Revisa cada correo y pulsa Enviar tú mismo."
+    },
+    "instructions": {
+      "label": "Instrucciones para {{agent}} en este canal",
+      "placeholder": "Por ejemplo: responde de forma breve y cercana. Si alguien pregunta por precios para más de diez personas, ofrece una llamada.",
+      "help": "El agente las lee con cada mensaje de cliente que responde aquí, separadas de lo que escribió el cliente. Hasta 4.000 caracteres."
     }
   },
   "agentLine": {

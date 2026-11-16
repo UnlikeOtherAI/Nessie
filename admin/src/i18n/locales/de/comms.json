@@ -654,6 +654,11 @@
     "emailModeHelp": {
       "on_request": "Liest und erstellt Entwürfe auf Anfrage. Prüfen Sie die E-Mail und klicken Sie selbst auf Senden.",
       "draft": "Bereitet Antworten auf neue Nachrichten vor. Prüfen Sie jede E-Mail und klicken Sie selbst auf Senden."
+    },
+    "instructions": {
+      "label": "Anweisungen für {{agent}} in diesem Kanal",
+      "placeholder": "Zum Beispiel: Antworte kurz und freundlich. Wenn jemand nach Preisen für mehr als zehn Personen fragt, biete einen Anruf an.",
+      "help": "Der Agent liest sie bei jeder Kundennachricht, die er hier beantwortet, getrennt von dem, was der Kunde geschrieben hat. Höchstens 4.000 Zeichen."
     }
   },
   "agentLine": {
