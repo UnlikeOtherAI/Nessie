@@ -487,6 +487,32 @@ ordinary message, and an older admin ignores the field. Approval copies, the
 DeepCRM and Clients service approval cards and a conversation's opener alert
 nobody as mentioned and carry none.
 
+**An announcement is judged as the push judges it.** The push rings an
+announcement's audience under `announcements`, which no switch turns off. The
+frame carries `isAnnouncement: true` (`MessageIsAnnouncementSchema`, set by the
+envelope from the announced message's own `isAnnouncement`), and the open app
+judges that message under the same kind: Channel messages and Mentions do not
+silence its banner; quiet hours, Focus and "notifications off" do.
+
+**A redelivered run answer announces what was first announced.** A run's
+answer is announced under the key `…:message-created`, and a keyed publish
+refuses a replay whose payload differs from the stored one (`publishWsEvent`).
+The mention list is the one part of that frame resolved from live data, and
+the build that announced first may predate the field. So
+`executeRunCompletionFollowup` reads the stored frame back
+(`readAnnouncedMentionUserIds`, `worker/src/run/execute/realtime.ts`) and, when
+there is one, announces its list rather than the one it has just resolved; a
+follow-up retried after the room's people changed, or across a deploy, replays
+cleanly. A directory read that fails does not hold the answer back: the answer
+is announced naming nobody and the error is rethrown afterwards, so the
+redelivery writes the alerts. The alerts always go to the people the current
+attempt resolved.
+
+Known difference: a DeepWater notice (`worker/src/control/deepwater-announce.ts`)
+addresses its requester by an explicit alert and carries no `mentionUserIds`,
+so the open app judges its banner under Channel messages while the push rings
+the requester.
+
 ## Local development
 
 1. Generate keys with `node scripts/generate-vapid-keys.mjs` and set the three

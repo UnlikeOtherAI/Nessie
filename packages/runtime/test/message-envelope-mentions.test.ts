@@ -64,3 +64,16 @@ test('a frame from an older publisher, without the field, still parses', () => {
   })
   assert.equal('mentionUserIds' in (frame.data as unknown as object), false)
 })
+
+test('an announcement says so on its frame, and an ordinary message carries no mark', () => {
+  const marked = buildMessageEnvelope(announcement({
+    message: { content: 'All hands at ten', id: MESSAGE_ID, isAnnouncement: true, role: 'user' },
+  }))
+  assert.equal(marked.isAnnouncement, true)
+  const frame = asFrame('message.new', marked)
+  assert.equal((frame.data as unknown as { isAnnouncement?: boolean }).isAnnouncement, true)
+  assert.equal('isAnnouncement' in buildMessageEnvelope(announcement()), false)
+  assert.equal('isAnnouncement' in buildMessageEnvelope(announcement({
+    message: { content: 'Hello there', id: MESSAGE_ID, isAnnouncement: false, role: 'user' },
+  })), false)
+})

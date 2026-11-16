@@ -21,6 +21,7 @@ import {
   publishMessageUpdated,
   publishRunUpdated,
   publishTaskUpdated,
+  readAnnouncedMentionUserIds,
 } from './realtime.js'
 import { enqueueInteractiveReplyPush } from './reply-push.js'
 import { buildScopes } from './scopes.js'
@@ -125,12 +126,28 @@ export const executeRunCompletionFollowup = async (
       durableEventKey: key('mention-alert'),
       scopes: buildScopes(context),
     }
-    // Resolved once, before the announcement, so the frame says whom it alerts
-    // as mentioned and the alerts below go to exactly those people. A
-    // restricted answer alerts nobody, so its frame names nobody.
-    const mentionUserIds = delivery.restricted ? [] : await resolveMessageMentionRecipients(
-      mentionDeps, { ...mentionTarget, content: delivery.content },
-    )
+    // Resolved before the announcement, so the frame says whom the answer
+    // alerts as mentioned. A restricted answer alerts nobody, so its frame
+    // names nobody. A failed directory read must not hold the answer back: it
+    // is announced naming nobody, and the error is rethrown after the
+    // announcement so the redelivery writes the alerts.
+    let resolvedMentionUserIds: string[] = []
+    let mentionResolutionError: unknown = null
+    if (!delivery.restricted) {
+      try {
+        resolvedMentionUserIds = await resolveMessageMentionRecipients(
+          mentionDeps, { ...mentionTarget, content: delivery.content },
+        )
+      } catch (error) {
+        mentionResolutionError = error
+      }
+    }
+    // A redelivery announces what the first attempt announced
+    // (`readAnnouncedMentionUserIds`): the keyed publish below refuses a frame
+    // that differs from the stored one, and the room's people, or the build
+    // that announced first, may have changed since.
+    const mentionUserIds = await readAnnouncedMentionUserIds(deps.prisma, key('message-created'))
+      ?? resolvedMentionUserIds
     await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
       agentId: parseAgentId(context.agent.id),
       content: delivery.restricted ? '' : delivery.content,
@@ -164,9 +181,13 @@ export const executeRunCompletionFollowup = async (
         : {}),
     }, { idempotencyKey: key('message-created'), timestamp: payload.completedAt })
 
-    if (mentionUserIds.length > 0) {
+    if (mentionResolutionError) throw mentionResolutionError
+    // The alerts go to the people this attempt resolved. On a first delivery
+    // that is the list the frame carries; a redelivery writes the same rows
+    // again without duplicating them.
+    if (resolvedMentionUserIds.length > 0) {
       await authority.assertCurrent()
-      await alertMentionedRecipients(mentionDeps, { ...mentionTarget, recipientUserIds: mentionUserIds })
+      await alertMentionedRecipients(mentionDeps, { ...mentionTarget, recipientUserIds: resolvedMentionUserIds })
     }
   }
 

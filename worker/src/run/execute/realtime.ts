@@ -1,3 +1,4 @@
+import type { PrismaClient } from '@prisma/client'
 import { notificationPreview, publishMessageEnvelope, type PgRealtimeTransport } from '@nessie/runtime'
 import {
   parseAgentId,
@@ -134,6 +135,35 @@ export const publishMessageCreated = async (
       ...(options.timestamp ? { ts: options.timestamp } : {}),
     })
   }
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/**
+ * Whom an announced message's frame named as mentioned, read back from the
+ * realtime ledger by the announcement's idempotency key. Null when nothing has
+ * been announced under that key.
+ *
+ * A keyed announcement is replayed when its job is redelivered, and
+ * `publishWsEvent` refuses a replay whose payload differs from the stored one.
+ * The mention list is the one part of a message's frame resolved from live
+ * data (the room's people), and the build that announced first may predate the
+ * field. So a replay announces the list the first attempt announced; resolving
+ * it again would make every redelivery fail once the two differ.
+ */
+export const readAnnouncedMentionUserIds = async (
+  prisma: Pick<PrismaClient, 'realtimeEvent'>,
+  idempotencyKey: string,
+): Promise<string[] | null> => {
+  const announced = await prisma.realtimeEvent.findUnique({
+    select: { payload: true },
+    where: { idempotencyKey },
+  })
+  if (!announced) return null
+  const data = isRecord(announced.payload) ? announced.payload['data'] : null
+  const ids = isRecord(data) ? data['mentionUserIds'] : null
+  return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : []
 }
 
 export const publishTaskUpdated = async (

@@ -386,6 +386,20 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
   await executeRunCompletionFollowup(baseDeps, followup)
   await executeRunCompletionFollowup(baseDeps, followup)
 
+  // The room's people change before a later redelivery: the person the answer
+  // mentioned leaves the room, the team and the organisation, so today's
+  // directory resolves nobody. The redelivery must announce what the first
+  // attempt announced. A frame built from today's people differs from the
+  // stored one, and the keyed publish refuses it on every retry, which would
+  // strand the follow-up.
+  await prisma.channelMember.deleteMany({ where: { channelId: channel.id, userId: ids.mentionedUser } })
+  await prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: ids.mentionedUser } })
+  await prisma.organizationMember.updateMany({
+    data: { deactivatedAt: new Date() },
+    where: { organizationId: organization.id, userId: ids.mentionedUser },
+  })
+  await executeRunCompletionFollowup(baseDeps, followup)
+
   assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 1)
   assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
   assert.equal(

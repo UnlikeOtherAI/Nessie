@@ -104,6 +104,8 @@ export type WsEventMap = {
     restricted?: true
     // See `MessageMentionUserIdsSchema`: omitted when it alerts nobody.
     mentionUserIds?: UserId[]
+    // See `MessageIsAnnouncementSchema`.
+    isAnnouncement?: true
     threadId: ThreadId
   }
   // sp-messaging slice: message lifecycle events
@@ -139,6 +141,8 @@ export type WsEventMap = {
     restricted?: true
     // See `MessageMentionUserIdsSchema`: omitted when it alerts nobody.
     mentionUserIds?: UserId[]
+    // See `MessageIsAnnouncementSchema`.
+    isAnnouncement?: true
     threadId: ThreadId
   }
   'message.reply.meta': {

@@ -7,6 +7,8 @@ export type MessageCreatedPayload = {
   authorName?: string
   channelId?: string
   contentPreview: string
+  /** An organisation announcement (`MessageIsAnnouncementSchema`). */
+  isAnnouncement: boolean
   /**
    * Whom the message alerts as mentioned, as its writer resolved them
    * (`MessageMentionUserIdsSchema`). Empty for a frame that names nobody,
@@ -115,6 +117,7 @@ export const parseMessageCreatedPayload = (data: unknown): MessageCreatedPayload
     authorName: getAuthorName(data),
     channelId,
     contentPreview: readString(data, 'contentPreview') ?? readString(data, 'content') ?? '',
+    isAnnouncement: data['isAnnouncement'] === true,
     mentionUserIds: readStringArray(data, 'mentionUserIds'),
     messageId: readString(data, 'messageId'),
     raw: data,

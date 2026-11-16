@@ -69,3 +69,21 @@ test('the frame parser reads who is mentioned and treats an older frame as namin
   assert.deepEqual(parseMessageCreatedPayload({ ...base, mentionUserIds: 'nope' })?.mentionUserIds, [])
   assert.deepEqual(parseMessageCreatedPayload({ ...base, mentionUserIds: [ME, 7, null] })?.mentionUserIds, [ME])
 })
+
+test('an announcement is not silenced by Channel messages or Mentions, only by quiet hours, Focus and off', () => {
+  const announce = (preferences: unknown, now = NOON) => shouldSuppressMessageForPreferences({
+    currentUserId: ME, isAnnouncement: true, now, preferences,
+  })
+  assert.equal(announce({ pushMentions: false, pushMessages: false }), false)
+  assert.equal(announce({ pushEnabled: false }), true)
+  assert.equal(announce({ focusModeEnabled: true }), true)
+  const quiet = { pushQuietHours: { start: '22:00', end: '07:00', timezone: 'Europe/Prague' } }
+  assert.equal(announce(quiet, new Date('2026-01-10T22:30:00.000Z')), true)
+})
+
+test('the frame parser reads the announcement mark and treats an older frame as an ordinary message', () => {
+  const base = { channelId: 'channel-1', contentPreview: 'hi', messageId: 'm-1', role: 'user', threadId: 't-1' }
+  assert.equal(parseMessageCreatedPayload({ ...base, isAnnouncement: true })?.isAnnouncement, true)
+  assert.equal(parseMessageCreatedPayload(base)?.isAnnouncement, false)
+  assert.equal(parseMessageCreatedPayload({ ...base, isAnnouncement: 'yes' })?.isAnnouncement, false)
+})

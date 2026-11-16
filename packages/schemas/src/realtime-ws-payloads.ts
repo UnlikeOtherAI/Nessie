@@ -79,6 +79,13 @@ export const ApprovalNeededEventSchema = z.object({
  * discloses nothing that frame does not.
  */
 export const MessageMentionUserIdsSchema = z.array(UserIdSchema).min(1).optional()
+/**
+ * Set on an organisation announcement. The push rings an announcement's
+ * audience under `announcements`, which no switch turns off; the open app
+ * judges its banner the same way instead of under Channel messages. Absent
+ * from an older publisher, which reads as an ordinary message.
+ */
+export const MessageIsAnnouncementSchema = z.literal(true).optional()
 export const MessageNewEventSchema = z.object({
   agentId: AgentIdSchema.optional(),
   authorUserId: UserIdSchema.optional(),
@@ -95,6 +102,7 @@ export const MessageNewEventSchema = z.object({
   contentPreview: z.string().optional(),
   restricted: z.literal(true).optional(),
   mentionUserIds: MessageMentionUserIdsSchema,
+  isAnnouncement: MessageIsAnnouncementSchema,
   threadId: ThreadIdSchema,
 })
 export type MessageNewEvent = z.infer<typeof MessageNewEventSchema>
@@ -135,6 +143,7 @@ export const MessageReplyEventSchema = z.object({
   contentPreview: z.string().optional(),
   restricted: z.literal(true).optional(),
   mentionUserIds: MessageMentionUserIdsSchema,
+  isAnnouncement: MessageIsAnnouncementSchema,
   threadId: ThreadIdSchema,
 })
 export type MessageReplyEvent = z.infer<typeof MessageReplyEventSchema>

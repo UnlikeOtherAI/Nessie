@@ -50,6 +50,12 @@ export type AnnouncedMessage = {
   content: string
   id: string
   /**
+   * An organisation announcement. It rings its own audience under a preference
+   * no switch turns off, so the frame says so and the open app does not judge
+   * its banner as an ordinary channel message (`MessageNewEventSchema`).
+   */
+  isAnnouncement?: boolean | null
+  /**
    * Content-free announcement. WS scopes are channel- and organization-wide,
    * so a preview of a disclosure-restricted message would reach every
    * connected member regardless of entitlement; entitled clients refetch
@@ -90,6 +96,7 @@ export const buildMessageEnvelope = (input: MessageAnnouncement) => ({
     ? { restricted: true as const }
     // A browser or desktop notification shows this as raw text.
     : { contentPreview: notificationPreview(input.message.content, MESSAGE_CONTENT_PREVIEW_LENGTH) }),
+  ...(input.message.isAnnouncement ? { isAnnouncement: true as const } : {}),
   messageId: input.message.id,
   // Sorted and de-duplicated so a keyed replay of the same announcement
   // compares equal whatever order the writer resolved its people in.

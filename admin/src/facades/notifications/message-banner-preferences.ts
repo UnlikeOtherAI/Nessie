@@ -8,7 +8,9 @@ import { shouldSuppressPushForPreferences } from '@nessie/schemas'
  * message is judged under Mentions when its frame names the signed-in person
  * among the people it alerts as mentioned (`mentionUserIds`, resolved by the
  * message's writer — never read out of its text here), and under Channel
- * messages otherwise. Quiet hours, Focus and "notifications off" apply to both.
+ * messages otherwise. An announcement is judged as the push judges it, under a
+ * kind no switch turns off. Quiet hours, Focus and "notifications off" apply to
+ * all three.
  * A frame from an older publisher names nobody and reads as an ordinary
  * message.
  *
@@ -17,6 +19,7 @@ import { shouldSuppressPushForPreferences } from '@nessie/schemas'
  */
 export const shouldSuppressMessageForPreferences = (input: {
   currentUserId: string
+  isAnnouncement?: boolean
   mentionUserIds?: readonly string[]
   now: Date
   preferences: unknown
@@ -26,6 +29,6 @@ export const shouldSuppressMessageForPreferences = (input: {
   return shouldSuppressPushForPreferences(
     input.preferences,
     input.now,
-    mentioned ? 'mentions' : 'messages',
+    input.isAnnouncement ? 'announcements' : mentioned ? 'mentions' : 'messages',
   )
 }

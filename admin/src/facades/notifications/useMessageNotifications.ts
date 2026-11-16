@@ -353,6 +353,7 @@ export const useMessageNotifications = (input: {
     // mentioned) and Quiet hours stop the interruption here too.
     if (shouldSuppressMessageForPreferences({
       currentUserId: latest.currentUserId,
+      isAnnouncement: payload.isAnnouncement,
       mentionUserIds: payload.mentionUserIds,
       now: new Date(),
       preferences: latest.preferences,
