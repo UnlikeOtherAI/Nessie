@@ -111,9 +111,9 @@ export const firstPartyToolClassFromMetadata = (metadata: unknown): FirstPartyTo
 }
 
 /**
- * Every first-party tool needs an explicit per-agent grant, however its
- * connection was made: installing an app is not letting an agent use it, and
- * these tools read the books and write drafts.
+ * Shared first-party tools need an explicit per-agent descriptor grant.
+ * The common exposure policy still permits a personal connection only in
+ * its owner's requested runs, unless that agent has an explicit denial.
  */
 const classifyFirstPartyTools = (provider: McpFirstPartyProvider): McpToolProjectionClassifier =>
   (descriptor) => ({
@@ -190,7 +190,9 @@ export const probeFirstPartyConnection = async (input: {
       tenant,
       ...(input.http ? { http: input.http } : {}),
     })
-    if (!result.success) return { ...failed(result.output), ...(result.authStatusCode ? { authStatusCode: result.authStatusCode } : {}) }
+    if (!result.success) return {
+      ...failed(result.output), ...(result.authStatusCode ? { authStatusCode: result.authStatusCode } : {}),
+    }
   } catch (error) {
     return { ...failed(error instanceof Error ? error.message : String(error)),
       ...(error instanceof McpAuthError && (error.statusCode === 401 || error.statusCode === 403)

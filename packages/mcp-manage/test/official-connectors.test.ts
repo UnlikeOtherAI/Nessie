@@ -152,9 +152,13 @@ test('only 401 invokes credential recovery; errors and oversized bodies never ex
   for (const provider of ['odoo', 'google-analytics'] as const) {
     const name = provider === 'odoo' ? 'connection_info' : 'accounts_list'
     const accessToken = provider === 'odoo' ? odoo : token
-    await assert.rejects(callFirstPartyTool(provider, name, {}, { accessToken, tenant: null, http: wire(401, { secret: token }).http }), McpAuthError)
+    await assert.rejects(callFirstPartyTool(provider, name, {}, {
+      accessToken, tenant: null, http: wire(401, { secret: token }).http,
+    }), McpAuthError)
     for (const status of [302, 403, 429, 500]) {
-      const result = await callFirstPartyTool(provider, name, {}, { accessToken, tenant: null, http: wire(status, { secret: token }).http })
+      const result = await callFirstPartyTool(provider, name, {}, {
+        accessToken, tenant: null, http: wire(status, { secret: token }).http,
+      })
       assert.equal(result.success, false)
       assert.equal(result.output.includes(token), false)
     }

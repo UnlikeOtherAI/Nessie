@@ -67,7 +67,10 @@ const reportBody = (args: z.infer<typeof inputs.realtime_report_run>): Record<st
   limit: String(args.limit), returnPropertyQuota: true,
   ...(args.dimensionFilter ? { dimensionFilter: { filter: {
     fieldName: args.dimensionFilter.fieldName,
-    stringFilter: { matchType: args.dimensionFilter.matchType, value: args.dimensionFilter.value, caseSensitive: args.dimensionFilter.caseSensitive },
+    stringFilter: {
+      matchType: args.dimensionFilter.matchType,
+      value: args.dimensionFilter.value, caseSensitive: args.dimensionFilter.caseSensitive,
+    },
   } } } : {}),
 })
 
@@ -92,7 +95,8 @@ export const callGoogleAnalyticsTool = async (
     case 'report_run': {
       const args = inputs.report_run.parse(raw)
       return send(`https://analyticsdata.googleapis.com/v1beta/properties/${args.propertyId}:runReport`, {
-        ...reportBody(args), dateRanges: [{ startDate: args.startDate, endDate: args.endDate }], offset: String(args.offset),
+        ...reportBody(args), dateRanges: [{ startDate: args.startDate, endDate: args.endDate }],
+        offset: String(args.offset),
         ...(args.orderBy ? { orderBys: [{
           desc: args.orderBy.descending,
           ...(args.orderBy.kind === 'metric' ? { metric: { metricName: args.orderBy.field } }
