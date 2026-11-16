@@ -1,5 +1,5 @@
 import { agentMessageDisplayText } from '../../../i18n/agent-failure-notice'
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isCreditRefusalMessage } from '../../../facades/billing/message-notice'
 import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
@@ -15,7 +15,6 @@ import { AgentCardMessage } from './AgentCardMessage'
 import { OutcomeJobMessage, readOutcomeJobId } from './OutcomeJobMessage'
 import { AgentHandoffDoorway } from './AgentHandoffDoorway'
 import { AllowedByRuleCard } from './AllowedByRuleCard'
-import { AppSetupCard } from './AppSetupCard'
 import { CommsConnectCard } from './CommsConnectCard'
 import { ConversationCard } from './ConversationCard'
 import { DocumentRefChip } from './DocumentRefChip'
@@ -47,6 +46,10 @@ import { EmbeddedWidget, readMessageEmbedIds } from '../dashboards/EmbeddedWidge
 import { ReplySummaryBar } from './thread-panel/ReplySummaryBar'
 import { AnnouncementConfirmationControl } from './AnnouncementConfirmationControl'
 import { getReplyBroadcastRootId, type ThreadParticipant } from './thread-panel/thread-replies'
+
+// Ordinary messages do not load app connection UI or start its setup hooks.
+const AppSetupCard = lazy(() => import('./AppSetupCard')
+  .then(module => ({ default: module.AppSetupCard })))
 
 interface ChannelMessageBodyProps {
   /** A projected exchange can be copied, but has no message mutations. */
@@ -251,7 +254,9 @@ export const ChannelMessageBody = ({
       ) : null}
       {!isEditingMessage ? <GoogleScopeRequestCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <AllowedByRuleCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <AppSetupCard metadata={message.metadata} /> : null}
+      {!isEditingMessage && Boolean(message.metadata?.appSetupCard) ? (
+        <Suspense fallback={null}><AppSetupCard metadata={message.metadata} /></Suspense>
+      ) : null}
       {!isEditingMessage ? <RunStopContinue metadata={message.metadata} /> : null}
       {!isEditingMessage ? <RunRestart metadata={message.metadata} /> : null}
       {!isEditingMessage ? <AgentCardMessage metadata={message.metadata} /> : null}

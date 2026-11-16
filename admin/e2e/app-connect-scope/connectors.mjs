@@ -28,7 +28,11 @@ try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 } })
     // The provider is outside this fixture. Keep its link and blocked-popup recovery real.
-    await context.addInitScript(() => { window.open = () => null })
+    await context.addInitScript(() => {
+      window.open = () => null
+      // The source fixture loads more modules than the browser's default 250-entry buffer.
+      performance.setResourceTimingBufferSize(20_000)
+    })
     const page = await context.newPage()
     currentPage = page
     page.on('pageerror', (error) => console.error('Connector fixture page error:', error))
@@ -50,8 +54,18 @@ try {
       await page.getByRole('link', { name: 'Read the full guide' }).waitFor()
       await capture(page, `${connector}-detail-${width}`)
     }
+    await page.goto(`${fixture}?view=ordinary&connector=odoo`)
+    await page.getByText('A read-only connection for your work.', { exact: true }).waitFor()
+    assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
+      .some((entry) => new URL(entry.name).pathname.endsWith('/AppSetupCard.tsx'))), false)
+    assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
+      .some((call) => call.path.startsWith('/api/agent-app-connection-requests/'))), false)
     await page.goto(`${fixture}?view=request&connector=odoo`)
     await page.getByTestId('odoo-app-setup-doorway').waitFor()
+    assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
+      .some((entry) => new URL(entry.name).pathname.endsWith('/AppSetupCard.tsx'))), true)
+    assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
+      .some((call) => call.path.startsWith('/api/agent-app-connection-requests/'))), true)
     assert.equal(await page.locator('input[type="password"]').count(), 0)
     assert.equal(await page.getByRole('link', { name: 'Connect Odoo', exact: true }).getAttribute('href'),
       '/admin/apps/odoo?connect=true')

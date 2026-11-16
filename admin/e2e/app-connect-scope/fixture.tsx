@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
 import {
   GOOGLE_ANALYTICS_CATALOG_ID, ODOO_CATALOG_ID,
-  type AppConnectionSummaryRecord, type AppDetailRecord, type AppSummaryRecord,
+  type AppConnectionSummaryRecord, type AppDetailRecord, type AppSetupCardPresenter, type AppSummaryRecord,
 } from '@nessie/schemas'
 import { ApiClientProvider } from '@nessie/client-core'
 import type { ApiClient } from '@nessie/client-core'
@@ -16,7 +16,8 @@ import { IntegrationsShelf } from '../../src/components/features/apps/Integratio
 import { AppDetailHero } from '../../src/components/features/apps/AppDetailHero'
 import { AppConnectTab } from '../../src/components/features/apps/AppConnectTab'
 import type { AppConnectScopeChoice } from '../../src/components/features/apps/app-connect-scope'
-import { AppSetupCardView } from '../../src/components/features/channels/AppSetupCard'
+import { ChannelMessageBody } from '../../src/components/features/channels/ChannelMessageBody'
+import { ToastProvider } from '../../src/providers/ToastProvider'
 import { AppConnectDialog } from '../../src/components/features/apps/AppConnectDialog'
 import { AppConnectionsList } from '../../src/components/features/apps/AppConnectionsList'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
@@ -113,6 +114,18 @@ const connectorApp: AppDetailRecord = {
   trustLevel: 'nessie', madeByNessie: true,
 }
 
+const connectorCard: AppSetupCardPresenter = {
+  action: 'none', agent: { id: app.id, name: 'Fixture researcher' },
+  candidates: [{
+    authMethod: connectorApp.authMethod, capabilityCount: connectorTools.length,
+    catalogEntryId: connectorApp.id, trustLevel: 'nessie',
+    displayName: connectorApp.displayName, iconUrl: null, shortDescription: 'Read permitted business records.',
+  }],
+  detail: null, expiresAt: '2026-11-17T00:00:00.000Z', failureCode: null,
+  requestId: app.id, scope: { label: 'Just you', scopeType: 'user' },
+  selectedCatalogEntryId: connectorApp.id, status: 'needs_secret',
+}
+
 const calls: Array<{ body: unknown; path: string }> = []
 let secretSaved = false
 const policyCalls: string[] = []
@@ -130,6 +143,10 @@ declare global {
 const apiClient = {
   delete: async () => undefined,
   get: async (path: string) => {
+    if (path === `/api/agent-app-connection-requests/${app.id}`) {
+      calls.push({ body: null, path })
+      return connectorCard
+    }
     if (path === `/api/apps/${connector}`) return { ...connectorApp, connections: secretSaved ? [
       { ...recoveryConnection, id: '33333333-3333-3333-3333-333333333333', status: 'connected' },
     ] : [] }
@@ -212,21 +229,20 @@ const Fixture = () => {
   const [reconnecting, setReconnecting] = useState<AppConnectionSummaryRecord | null>(null)
   return (
   <QueryClientProvider client={queryClient}>
-    <AuthSessionProvider><ApiClientProvider client={apiClient}><BrowserRouter>
+    <AuthSessionProvider><ApiClientProvider client={apiClient}><BrowserRouter><ToastProvider>
       <main className="min-h-screen bg-[color:var(--bg)] p-4 text-[color:var(--tx)] sm:p-8">
-        {connectorView === 'request' ? <AppSetupCardView
-          card={{
-            action: 'none', agent: { id: app.id, name: 'Fixture researcher' },
-            candidates: [{
-              authMethod: connectorApp.authMethod, capabilityCount: connectorTools.length,
-              catalogEntryId: connectorApp.id, trustLevel: 'nessie',
-              displayName: connectorApp.displayName, iconUrl: null, shortDescription: 'Read permitted business records.' }],
-            detail: null, expiresAt: '2026-11-17T00:00:00.000Z', failureCode: null,
-            requestId: app.id, scope: { label: 'Just you', scopeType: 'user' },
-            selectedCatalogEntryId: connectorApp.id, status: 'needs_secret',
+        {connectorView === 'request' || connectorView === 'ordinary' ? <ChannelMessageBody readOnly
+          message={{ id: app.id, threadId: app.id, role: 'assistant', content: 'A read-only connection for your work.',
+            attachmentCount: 0, createdAt: '2026-11-16T00:00:00.000Z',
+            metadata: connectorView === 'request' ? { appSetupCard: { card: {
+              kind: 'app_connect_request', requestId: app.id, schemaVersion: 1,
+            } } } : {},
           }}
-          onSecret={() => { throw new Error('Odoo key must be entered on its Apps page') }}
-          requestId={app.id} unavailable={false}
+          canDelete={false} canEdit={false} meUserId={app.id} token={null} isExternalAgentConversation={false}
+          renderContent={(text) => text} isEditingMessage={false} editingContent="" updatePending={false}
+          onStartEdit={() => undefined} onChangeEditingContent={() => undefined} onSubmitEdit={() => undefined}
+          onCancelEdit={() => undefined} onAddReaction={() => undefined} onConfirmDelete={() => undefined}
+          resolveReactorName={() => 'Fixture owner'}
         /> : connectorView === 'shelf' ? <IntegrationsShelf onBrowseAll={() => undefined} /> : connectorView ? (
           <div className="grid gap-6">
             <AppDetailHero app={connectorApp} onConnect={() => setDialogOpen(true)} />
@@ -257,7 +273,7 @@ const Fixture = () => {
         </section>
         </> : null}
       </main>
-    </BrowserRouter></ApiClientProvider></AuthSessionProvider>
+    </ToastProvider></BrowserRouter></ApiClientProvider></AuthSessionProvider>
   </QueryClientProvider>
   )
 }
