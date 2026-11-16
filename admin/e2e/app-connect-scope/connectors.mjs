@@ -40,7 +40,7 @@ try {
       const card = page.getByTestId(`integration-${slug}`)
       await card.waitFor()
       assert.equal(await card.getAttribute('href'), `/admin/apps/${slug}`)
-      await card.getByLabel('Verified by Nessie').waitFor()
+      await card.getByTitle('Verified by Nessie', { exact: true }).waitFor()
     }
     await capture(page, `verified-connectors-${width}`)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
