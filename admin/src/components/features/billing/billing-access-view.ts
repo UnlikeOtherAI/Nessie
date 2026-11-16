@@ -34,20 +34,20 @@ export const billingAccessView = (state: BillingAccess): BillingAccessView | nul
     if (reason === 'transition_ended') return view('paused', 'trialEndedTitle', 'trialEndedBody', 'setUpBilling')
     if (reason === 'setup_required') return view('paused', 'setupTitle', 'setupBody', 'setUpBilling')
     if (reason === 'card_expired') return view('paused', 'cardExpiredTitle', 'cardExpiredPausedBody', 'updatePayment')
-    if (reason === 'payment_action_required') return view('paused', 'confirmTitle', 'confirmPausedBody', 'reviewPayment')
-    return view('paused', 'pausedTitle', 'pausedBody', 'payNow')
+    if (reason === 'payment_action_required') return view('paused', 'confirmTitle', 'confirmPausedBody', 'approvePayment')
+    return view('paused', 'pausedTitle', 'pausedBody', 'goToBilling')
   }
-  const creditsAlso = state.consumables.available ? null : 'creditsBody'
+  const creditsAlso = state.consumables.available ? null : 'creditsAlso'
   if (status === 'renewal_grace') {
     if (!manager) return view('deadline', 'memberDeadlineTitle', 'memberDeadlineBody', null)
     if (reason === 'card_expired') return view('deadline', 'cardExpiredTitle', 'cardExpiredBody', 'updatePayment', creditsAlso)
-    if (reason === 'payment_action_required') return view('deadline', 'confirmTitle', 'confirmBody', 'reviewPayment', creditsAlso)
-    return view('deadline', 'renewalTitle', 'renewalBody', 'payNow', creditsAlso)
+    if (reason === 'payment_action_required') return view('deadline', 'confirmTitle', 'confirmBody', 'approvePayment', creditsAlso)
+    return view('deadline', 'renewalTitle', 'renewalBody', 'goToBilling', creditsAlso)
   }
   if (status === 'transition' && manager) return view('trial', 'trialTitle', 'trialBody', 'setUpBilling', creditsAlso)
   if (state.consumables.available) return null
   return manager ? view('credits', 'creditsTitle', 'creditsBody', 'addCredits')
-    : view('credits', 'memberCreditsTitle', 'memberCreditsBody', null)
+    : view('credits', 'creditsTitle', 'memberCreditsBody', null)
 }
 
 /**
