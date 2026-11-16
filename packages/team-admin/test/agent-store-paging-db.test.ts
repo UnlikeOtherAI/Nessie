@@ -47,7 +47,8 @@ dbTest('store search, Yours and the publish picker page in the database', async 
       ] as const) {
         const everything = (await listMyListings(prisma, deps, actor)).listings.map((row) => row.slug).sort()
         let checks = 0
-        const counted = { ...deps, canReadAgentDocumentsHome: async (...args: Parameters<typeof deps.canReadAgentDocumentsHome>) => {
+        type CanRead = typeof deps.canReadAgentDocumentsHome
+        const counted = { ...deps, canReadAgentDocumentsHome: async (...args: Parameters<CanRead>) => {
           checks += 1
           return deps.canReadAgentDocumentsHome(...args)
         } }

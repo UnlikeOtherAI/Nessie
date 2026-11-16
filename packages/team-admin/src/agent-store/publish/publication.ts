@@ -307,8 +307,11 @@ export const listMyListingsPage = async (
   const last = onPage.at(-1)
   return {
     data: await presentMine(prisma, deps, actor, onPage),
-    meta: { hasMore, nextCursor: hasMore && last ? encodeKeysetCursor({ createdAt: last.updatedAt, id: last.id }) : null,
-      prevCursor: null },
+    meta: {
+      hasMore,
+      nextCursor: hasMore && last ? encodeKeysetCursor({ createdAt: last.updatedAt, id: last.id }) : null,
+      prevCursor: null,
+    },
   }
 }
 
