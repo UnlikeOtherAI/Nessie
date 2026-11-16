@@ -77,13 +77,16 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
       ? optionalDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }, deps)
       : Promise.resolve({}),
     prisma.agent.findUnique({ where: { id: input.agentId }, select: { modelTier: true, model: true, provider: true,
-      modelSubscriptionId: true, localInferenceBindingId: true } }),
+      modelSubscriptionId: true, localInferenceBindingId: true, ownerUserId: true } }),
   ])
   // A built-in's private local choice is named by the binding it activated.
-  const localBinding = grant?.localInferenceBindingId ? await prisma.agentLocalInferenceBinding.findFirst({
-    where: { id: grant.localInferenceBindingId, organizationId, agentId: input.agentId, scopeUserId: userId },
+  const localBindingId = grant?.localInferenceBindingId
+    ?? (sharedAgent?.ownerUserId === userId ? sharedAgent.localInferenceBindingId : null)
+  const localBinding = localBindingId ? await prisma.agentLocalInferenceBinding.findFirst({
+    where: { id: localBindingId, organizationId, agentId: input.agentId,
+      scopeUserId: input.systemManaged ? userId : '' },
     select: { capabilitySnapshot: true, hostId: true, id: true,
-      manifestDigest: true, modelName: true, inferenceSource: true },
+      manifestDigest: true, modelName: true, inferenceSource: true, numCtx: true },
   }) : null
   // A private tier choice names no model: it is `currentTier`, never `current`.
   const currentTier = grant?.modelTier ?? null
@@ -92,14 +95,17 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
   const subscriptionId = grant?.subscriptionId ?? null
   const parsedSource = ExecutorInferenceSourceSchema.safeParse(localBinding?.inferenceSource)
   const personalSource = parsedSource.success && parsedSource.data.kind === 'chatgpt' ? parsedSource.data : null
-  const current: AgentModelOption | null = localBinding ? {
+  const localDisplay: AgentModelOption | null = localBinding ? {
     displayName: localBinding.modelName, model: localBinding.modelName,
     provider: personalSource ? 'executor/chatgpt' : 'local/ollama',
     providerDisplayName: personalSource ? 'ChatGPT' : localProviderName(localBinding.capabilitySnapshot),
     localInferenceHostId: localBinding.hostId, localManifestDigest: localBinding.manifestDigest,
     source: personalSource ? 'personal_plan' : 'local',
     ...(personalSource ? { inferenceSource: personalSource } : {}),
-  } : named && subscriptionId ? {
+    ...(localBinding.numCtx ? { contextWindowTokens: localBinding.numCtx, localContextSource: 'entered' as const } : {}),
+  } : null
+  const current: AgentModelOption | null = grant?.localInferenceBindingId && localDisplay ? localDisplay
+    : named && subscriptionId ? {
     displayName: named.model, model: named.model, provider: named.provider,
     providerDisplayName: providerKey
       ? findSubscriptionAdapter(providerKey)?.displayName ?? named.provider : named.provider,
@@ -108,7 +114,9 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     modelSubscriptionId: subscriptionId,
     ...await optionalDisplayNames(prisma, actor, { supplierUserId: named.supplierUserId, teamId: input.teamId }, deps),
   } : null
-  const displayModel = current ?? (sharedAgent?.provider && sharedAgent.model ? {
+  const displayModel = current ?? localDisplay
+    ?? (sharedAgent?.provider && sharedAgent.model
+      && !['local/ollama', 'executor/chatgpt'].includes(sharedAgent.provider) ? {
     model: sharedAgent.model, provider: sharedAgent.provider, displayName: sharedAgent.model,
     providerDisplayName: sharedAgent.provider, source: sharedAgent.modelSubscriptionId ? 'subscription' as const
       : sharedAgent.provider === 'executor/chatgpt' ? 'personal_plan' as const
@@ -124,8 +132,9 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     providerDisplayName: resolved.provider, effort: resolved.kind === 'assigned' ? resolved.effort : 'medium' as const,
     estimate: null,
   } : null
-  return { displayModel, displayTier, current, currentLocalBindingId: localBinding?.id ?? null, currentTier,
-    sharedTier: sharedAgent?.modelTier ?? null, version: grant?.version ?? null,
+  return { displayModel, displayTier, current,
+    currentLocalBindingId: grant?.localInferenceBindingId ? localBinding?.id ?? null : null, currentTier,
+    sharedTier: input.systemManaged ? sharedAgent?.modelTier ?? null : null, version: grant?.version ?? null,
     canRevoke: grant?.supplierUserId === userId,
     options: input.includeOptions ? options.map((option): AgentModelOption => ({ ...option, ...ownNames })) : [] }
 }

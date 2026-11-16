@@ -123,13 +123,14 @@ export const useAgentConfigForm = ({
     const own = (options: readonly AgentModelOption[] | undefined) =>
       (options ?? []).filter((option) => modelOptionSource(option) !== 'ledger')
     const ordinary = own(modelOptionsQuery.data)
-    const display = funding?.displayModel
+    const display = !modelOptionsQuery.isSuccess ? funding?.displayModel : null
     if (display && !ordinary.some(option => modelOptionKey(option) === modelOptionKey(display))) ordinary.push(display)
     if (!privateCreate) return [...ordinary, ...tierChoices]
     const owned = own(privateModelsQuery.data)
     const keys = new Set(owned.map(modelOptionKey))
     return [...owned, ...ordinary.filter(option => !keys.has(modelOptionKey(option))), ...tierChoices]
-  }, [modelOptionsQuery.data, funding?.displayModel, privateCreate, privateModelsQuery.data, tierChoices])
+  }, [modelOptionsQuery.data, modelOptionsQuery.isSuccess, funding?.displayModel, privateCreate,
+    privateModelsQuery.data, tierChoices])
   const modelOptions = useMemo<AgentModelOption[]>(
     () => (modelOnly
       ? modelFundingOptions(allModelOptions ?? [], agent, funding)

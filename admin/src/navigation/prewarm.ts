@@ -32,7 +32,7 @@ import { executorKeys } from '../facades/executors/keys'
 import { knowledgeKeys } from '../facades/knowledge/keys'
 import { projectKeys } from '../facades/projects/keys'
 import { useApiClient } from '../providers/ApiClientProvider'
-import { agentDetailQueryOptions, fetchAgentDocuments } from '../facades/agents/queries'
+import { agentPageQueryOptions, fetchAgentDocuments } from '../facades/agents/queries'
 import { fetchAgentListing } from '../facades/agent-store/hooks'
 import { fetchApp } from '../facades/apps/hooks'
 import { fetchBoardTasks, fetchProjectBoards } from '../facades/boards/hooks'
@@ -165,7 +165,7 @@ export const PREWARM_REGISTRY: PrewarmEntry[] = [
       // Its 404 used to retire the detail record as the Settings page opened.
       const content = readTeamContentContext()
       if (content.key === null) return
-      void context.queryClient.prefetchQuery(agentDetailQueryOptions(context.apiClient, content, agentId))
+      void context.queryClient.prefetchQuery(agentPageQueryOptions(context.apiClient, content, agentId))
         .catch(() => undefined)
     },
   },

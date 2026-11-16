@@ -50,8 +50,10 @@ export const readAgentPage = async (operations: AgentPageOperations, read: Agent
     parseOutput(AgentRecordSchema, await operations.record(read)))
   const members = liveOnly ? ['status', 'availability'] as const : agentPageOptionalMembers
   const outcomes = await Promise.all(members.map(async member => [member,
-    await readCompositeOptionalMember(member, async () =>
-      parseOutput(agentPageMemberSchemas[member], await operations[member](read)), policy.resolve, policy.report),
+    await readCompositeOptionalMember(member, async () => {
+      const schema: z.ZodType<unknown> = agentPageMemberSchemas[member]
+      return parseOutput(schema, await operations[member](read))
+    }, policy.resolve, policy.report),
   ] as const))
   const answer: Record<string, unknown> = record ? { record } : {}
   const refusals: Record<string, CompositeRefusal> = {}

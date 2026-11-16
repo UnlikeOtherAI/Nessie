@@ -14,6 +14,8 @@ export const agentKeys = {
   allScopes: ['agents', 'all'] as const,
   detail: (agentId?: string, contentScope: string | null = null) =>
     ['agents', agentId, 'detail', contentScope] as const,
+  page: (agentId?: string, contentScope: string | null = null) =>
+    ['agents', agentId, 'page', contentScope] as const,
   live: (agentId?: string, contentScope: string | null = null) =>
     ['agents', agentId, 'live', contentScope] as const,
   menu: (scope: 'visible' | 'all') => scope === 'all'

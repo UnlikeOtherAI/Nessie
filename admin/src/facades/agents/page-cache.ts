@@ -1,13 +1,14 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { AgentPageSchema, AgentPageLiveSchema, type AgentPage } from '@nessie/schemas'
 import type { ApiClient } from '../../lib/api-client'
-import { seedCompositeMember } from '../composite-cache'
+import { seedCompositeData, seedCompositeMember } from '../composite-cache'
 import { agentMailboxKeys } from '../agent-mailbox/keys'
 import { agentStoreKeys } from '../agent-store/keys'
 import { agentKeys } from './keys'
 
 export const seedAgentPage = (cache: QueryClient, answer: AgentPage, generation: string | null): void => {
   const id = answer.record.id
+  seedCompositeData(cache, agentKeys.detail(id, generation), answer.record)
   seedCompositeMember(cache, agentKeys.documents(id), answer, 'documents')
   seedCompositeMember(cache, agentKeys.attention(id), answer, 'attention')
   seedCompositeMember(cache, agentKeys.status(id), answer, 'status')
@@ -24,7 +25,7 @@ export const fetchAgentPage = async (api: ApiClient, cache: QueryClient, agentId
   generation: string | null) => {
   const answer = await api.get(`/api/agents/${encodeURIComponent(agentId)}/page`, AgentPageSchema)
   seedAgentPage(cache, answer, generation)
-  return answer.record
+  return true
 }
 
 export const fetchAgentPageLive = async (api: ApiClient, cache: QueryClient, agentId: string,
