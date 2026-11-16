@@ -3,14 +3,14 @@ import { useMemo } from 'react'
 import { useEventStream } from '../realtime/event-stream'
 import { createCoalescedQueryRefresh } from '../realtime/coalesced-refresh'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { AgentIdentityRecordSchema } from '@nessie/schemas'
+import { AgentIdentityRecordSchema, type AgentIdentityRecord } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { agentKeys } from './keys'
 
 /** Name/picture readers must never mount the full agent catalogue. */
 export const useAgentIdentities = (enabled = true) => {
   const api = useApiClient()
-  return useQuery({
+  return useQuery<AgentIdentityRecord[]>({
     queryKey: agentKeys.identities,
     queryFn: async () => {
       try { return await api.get('/api/agents/identities', AgentIdentityRecordSchema.array()) }

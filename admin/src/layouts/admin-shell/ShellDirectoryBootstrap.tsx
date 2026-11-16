@@ -1,6 +1,7 @@
 import { shellKeys } from '../../facades/realtime/shell-keys'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ShellDirectorySchema } from '@nessie/schemas'
+import type { z } from 'zod'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useEventStream } from '../../facades/realtime/event-stream'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -12,6 +13,8 @@ import { projectKeys } from '../../facades/projects/keys'
 import { teamKeys } from '../../facades/team/keys'
 import { favoriteKeys } from '../../facades/favorites/keys'
 import { personalAssistantKeys } from '../../facades/personal-assistant/keys'
+
+type ShellDirectoryData = z.infer<typeof ShellDirectorySchema>
 
 /** Seed canonical keys before their observers mount, including StrictMode remounts. */
 export const ShellDirectoryBootstrap = ({ children }: { children: ReactNode }) => {
@@ -38,7 +41,7 @@ export const ShellDirectoryBootstrap = ({ children }: { children: ReactNode }) =
     } else if (frame.event) changedDuringRead.current = true
   } })
   const key = shellKeys.directory(content.generation)
-  const directory = useQuery({
+  const directory = useQuery<ShellDirectoryData>({
     queryKey: key,
     queryFn: async () => {
       changedDuringRead.current = false
