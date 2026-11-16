@@ -49,7 +49,7 @@
       "Bir ajan kimse beklemeden yanıt verdiğinde (bir hatırlatıcı, bir zamanlama, bir tetikleyici, bir talep üzerindeki iş), kimin için çalışıyorsa onu bilgilendirir. Yalnızca sizinle bir ajan arasındaki konuşmada bu kişi sizsiniz.",
       "Bir onay isteği ve zamanı gelmiş bir Clients görevi sizi <strong>Atanan işler</strong> altında bilgilendirir. Bildirim yalnızca bir şeyin beklediğini söyler; ne olduğunu görmek için açın.",
       "Sizi neyin böleceğine <strong>Ayarlar › Bildirimler</strong> karar verir: <strong>Beni şu konularda bilgilendir</strong> her tür için bir anahtar sunar, <strong>Sessiz saatler</strong> ise günün bir bölümünde hepsini susturur. İkisi de telefonunuz için ve açık bir Nessie penceresindeki afiş için geçerlidir. Okunmamış sayıları saymaya devam eder.",
-      "Bir kanalı susturmak, bildirimlerini her yerde durdurur; oradaki bir bahsetme yine de zilinize ulaşır. Bir duyuru, <strong>Kanal mesajları</strong> ve <strong>Bahsetmeler</strong> kapalı olsa bile hedef kitlesine ulaşır.",
+      "Bir kanalı susturmak, bildirimlerini her yerde durdurur; oradaki bir bahsetme yine de zilinize ulaşır. Bir duyuru, <strong>Kanal mesajları</strong> ve <strong>Anmalar</strong> kapalı olsa bile hedef kitlesine ulaşır.",
       "Zil, size yöneltilen her şeyi toplar ve olaylar oldukça güncellenir. <strong>Uyarılar</strong> sayfasında bir uyarı, ekranınızda göründükten sonra okundu olarak işaretlenir; <strong>Yalnızca okunmamışlar</strong> açıkken siz açana kadar kalır."
     ]
   },

@@ -32,25 +32,25 @@
   "unread": {
     "title": "Vegeu què hi ha sense llegir",
     "items": [
-      "Un nombre al costat d’un canal, d’un missatge directe o d’un agent indica quants missatges hi teniu sense llegir. Una secció plegada (<strong>Destacats</strong>, <strong>Projectes</strong>, <strong>Canals compartits</strong> o <strong>Missatges directes</strong>) i un projecte plegat mostren el total del que contenen.",
-      "Els botons de la vora de la finestra també porten un nombre: <strong>Canals</strong> per als missatges sense llegir, <strong>Projectes</strong> per als tiquets que teniu assignats, <strong>Documents</strong> per als documents publicats per a vós, <strong>Clients</strong> per a les converses de clients que espera el vostre equip i <strong>Dev</strong> per a les sessions de programació que esperen la vostra resposta. El veieu des de qualsevol lloc del Nessie.",
-      "En obrir una conversa, el que mostra queda marcat com a llegit. Les respostes d’un fil continuen sense llegir fins que obriu aquest fil; el missatge de sobre indica quantes n’hi ha.",
-      "Per netejar un canal sencer d’un cop, trieu <strong>Marca com a llegit</strong> des del <strong>⋯</strong> de la seva fila al menú, o des de la part superior del canal. La fila d’un projecte fa el mateix amb tots els canals que conté. Es marca tot el que hi podeu llegir, incloses les converses i els fils de dins.",
-      "<strong>Fils</strong> llista els fils en què participeu. Un fil queda marcat com a llegit quan les respostes més recents apareixen a la pantalla o quan premeu <strong>Marca com a llegit</strong>; <strong>Marca-ho tot com a llegit</strong> neteja tota la llista. Amb <strong>Només no llegits</strong> activat, un fil que acabeu de llegir es queda al seu lloc fins que sortiu de la llista.",
+      "Un nombre al costat d’un canal, d’un missatge directe o d’un agent indica quants missatges hi tens sense llegir. Una secció plegada (<strong>Destacats</strong>, <strong>Projectes</strong>, <strong>Canals compartits</strong> o <strong>Missatges directes</strong>) i un projecte plegat mostren el total del que contenen.",
+      "Els botons de la vora de la finestra també porten un nombre: <strong>Canals</strong> per als missatges sense llegir, <strong>Projectes</strong> per als tiquets que tens assignats, <strong>Documents</strong> per als documents publicats per a tu, <strong>Clients</strong> per a les converses de clients que esperen el teu equip i <strong>Dev</strong> per a les sessions de programació que esperen la teva resposta. El veus des de qualsevol lloc del Nessie.",
+      "En obrir una conversa, el que mostra queda marcat com a llegit. Les respostes d’un fil continuen sense llegir fins que obres aquest fil; el missatge de sobre indica quantes n’hi ha.",
+      "Per netejar un canal sencer d’un cop, tria <strong>Marca com a llegit</strong> des del <strong>⋯</strong> de la seva fila al menú, o des de la part superior del canal. La fila d’un projecte fa el mateix amb tots els canals que conté. Es marca tot el que hi pots llegir, incloses les converses i els fils de dins.",
+      "<strong>Fils</strong> llista els fils en què participes. Un fil queda marcat com a llegit quan les respostes més recents apareixen a la pantalla o quan prems <strong>Marca com a llegit</strong>; <strong>Marca-ho tot com a llegit</strong> neteja tota la llista. Amb <strong>Només no llegits</strong> activat, un fil que acabes de llegir es queda al seu lloc fins que surts de la llista.",
       "En un canal on els agents treballen en converses pròpies, el nombre pot correspondre a aquestes i no als missatges del canal. Una línia damunt del quadre de missatge indica quantes n’hi ha sense llegir, i <strong>Mostra els xats</strong> les obre. <strong>Xats</strong>, a la vora dreta del canal o a la part superior en un telèfon, indica el mateix nombre i les llista.",
       "No es marca res com a llegit mentre el Nessie és en una pestanya en segon pla o en una finestra minimitzada. Mentre <strong>Focus</strong> està activat, els nombres queden amagats."
     ]
   },
   "notifications": {
-    "title": "Què us avisa",
+    "title": "Què t’avisa",
     "items": [
-      "Un missatge nou en un canal del qual sou membre, un missatge directe i una menció us avisen: els vostres dispositius reben una notificació i una finestra oberta del Nessie mostra un bàner. La conversa que esteu mirant es manté en silenci.",
+      "Un missatge nou en un canal del qual ets membre, un missatge directe i una menció t’avisen: els teus dispositius reben una notificació i una finestra oberta del Nessie mostra un bàner. La conversa que estàs mirant es manté en silenci.",
       "Una resposta en un fil avisa les persones d’aquest fil: qui ha escrit el primer missatge, hi ha respost o hi ha estat mencionat. La resta del canal no rep res.",
-      "Quan un agent respon sense que ningú l’esperi (un recordatori, una programació, un activador, feina en un tiquet), avisa la persona per a qui treballava. En una conversa només entre vós i un agent, aquesta persona sou vós.",
-      "Una sol·licitud d’aprovació i una tasca de Clients que ha vençut us avisen a <strong>Feina assignada</strong>. L’avís només diu que hi ha alguna cosa pendent; obriu-lo per veure què.",
-      "<strong>Configuració › Notificacions</strong> decideix què us interromp: <strong>Avisa’m de</strong> té un interruptor per a cada tipus, i <strong>Hores de silenci</strong> els silencia tots durant una part del dia. Tots dos s’apliquen al telèfon i al bàner d’una finestra oberta del Nessie. Els nombres de no llegits continuen comptant.",
+      "Quan un agent respon sense que ningú l’esperi (un recordatori, una programació, un activador, feina en un tiquet), avisa la persona per a qui treballava. En una conversa només entre tu i un agent, aquesta persona ets tu.",
+      "Una sol·licitud d’aprovació i una tasca de Clients que ha vençut t’avisen a <strong>Feina assignada</strong>. L’avís només diu que hi ha alguna cosa pendent; obre’l per veure què.",
+      "<strong>Configuració › Notificacions</strong> decideix què t’interromp: <strong>Avisa’m de</strong> té un interruptor per a cada tipus, i <strong>Hores de silenci</strong> els silencia tots durant una part del dia. Tots dos s’apliquen al telèfon i al bàner d’una finestra oberta del Nessie. Els nombres de no llegits continuen comptant.",
       "Silenciar un canal atura les seves notificacions arreu; una menció allà encara arriba a la campana. Un anunci arriba al seu públic fins i tot amb <strong>Missatges de canal</strong> i <strong>Mencions</strong> desactivats.",
-      "La campana conté tot el que us va adreçat i s’actualitza a mesura que passen les coses. A la pàgina <strong>Alertes</strong> una alerta es marca com a llegida quan ha estat a la pantalla; amb <strong>Només no llegits</strong> activat, es queda fins que l’obriu."
+      "La campana conté tot el que et va adreçat i s’actualitza a mesura que passen les coses. A la pàgina <strong>Alertes</strong> una alerta es marca com a llegida quan ha estat a la pantalla; amb <strong>Només no llegits</strong> activat, es queda fins que l’obres."
     ]
   },
   "watch": {

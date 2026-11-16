@@ -32,25 +32,25 @@
   "unread": {
     "title": "Ver lo que está sin leer",
     "items": [
-      "Un número junto a un canal, un mensaje directo o un agente indica cuántos mensajes tiene allí sin leer. Una sección plegada (<strong>Destacados</strong>, <strong>Proyectos</strong>, <strong>Canales compartidos</strong> o <strong>Mensajes directos</strong>) y un proyecto plegado muestran el total de lo que contienen.",
-      "Los botones del borde de la ventana también llevan un número: <strong>Canales</strong> para los mensajes sin leer, <strong>Proyectos</strong> para los tickets que se le han asignado, <strong>Docs</strong> para los documentos publicados para usted, <strong>Clientes</strong> para las conversaciones de clientes que esperan a su equipo y <strong>Dev</strong> para las sesiones de programación que esperan su respuesta. Lo ve desde cualquier parte de Nessie.",
-      "Al abrir una conversación, lo que muestra queda marcado como leído. Las respuestas de un hilo siguen sin leer hasta que abre ese hilo; el mensaje que está encima indica cuántas son.",
-      "Para vaciar un canal entero de una vez, elija <strong>Marcar como leído</strong> en el <strong>⋯</strong> de su fila del menú, o en la parte superior del canal. La fila de un proyecto hace lo mismo con cada canal que contiene. Se marca todo lo que usted puede leer allí, incluidas las conversaciones y los hilos de dentro.",
-      "<strong>Hilos</strong> muestra los hilos en los que participa. Un hilo queda marcado como leído cuando sus respuestas más recientes aparecen en su pantalla o cuando pulsa <strong>Marcar como leído</strong>; <strong>Marcar todo como leído</strong> vacía toda la lista. Con <strong>Solo no leídos</strong> activado, un hilo que acaba de leer se queda en su sitio hasta que sale de la lista.",
+      "Un número junto a un canal, un mensaje directo o un agente indica cuántos mensajes tienes allí sin leer. Una sección plegada (<strong>Destacados</strong>, <strong>Proyectos</strong>, <strong>Canales compartidos</strong> o <strong>Mensajes directos</strong>) y un proyecto plegado muestran el total de lo que contienen.",
+      "Los botones del borde de la ventana también llevan un número: <strong>Canales</strong> para los mensajes sin leer, <strong>Proyectos</strong> para los tickets que se te han asignado, <strong>Docs</strong> para los documentos publicados para ti, <strong>Clientes</strong> para las conversaciones de clientes que esperan a tu equipo y <strong>Dev</strong> para las sesiones de programación que esperan tu respuesta. Lo ves desde cualquier parte de Nessie.",
+      "Al abrir una conversación, lo que muestra queda marcado como leído. Las respuestas de un hilo siguen sin leer hasta que abres ese hilo; el mensaje que está encima indica cuántas son.",
+      "Para vaciar un canal entero de una vez, elige <strong>Marcar como leído</strong> en el <strong>⋯</strong> de su fila del menú, o en la parte superior del canal. La fila de un proyecto hace lo mismo con cada canal que contiene. Se marca todo lo que puedes leer allí, incluidas las conversaciones y los hilos de dentro.",
+      "<strong>Hilos</strong> muestra los hilos en los que participas. Un hilo queda marcado como leído cuando sus respuestas más recientes aparecen en tu pantalla o cuando pulsas <strong>Marcar como leído</strong>; <strong>Marcar todo como leído</strong> vacía toda la lista. Con <strong>Solo no leídos</strong> activado, un hilo que acabas de leer se queda en su sitio hasta que sales de la lista.",
       "En un canal donde los agentes trabajan en conversaciones propias, el número puede corresponder a estas y no a los mensajes del canal. Una línea sobre el cuadro de mensaje indica cuántas hay sin leer allí, y <strong>Ver chats</strong> las abre. <strong>Chats</strong>, en el borde derecho del canal o arriba en un teléfono, indica el mismo número y las muestra.",
       "Nada se marca como leído mientras Nessie está en una pestaña en segundo plano o en una ventana minimizada. Mientras <strong>Foco</strong> está activado, los números están ocultos."
     ]
   },
   "notifications": {
-    "title": "Qué le avisa",
+    "title": "Qué te avisa",
     "items": [
-      "Un mensaje nuevo en un canal al que pertenece, un mensaje directo y una mención le avisan: sus dispositivos reciben una notificación y una ventana abierta de Nessie muestra un aviso. La conversación que está mirando permanece en silencio.",
+      "Un mensaje nuevo en un canal al que perteneces, un mensaje directo y una mención te avisan: tus dispositivos reciben una notificación y una ventana abierta de Nessie muestra un aviso. La conversación que estás mirando permanece en silencio.",
       "Una respuesta en un hilo avisa a las personas de ese hilo: quien escribió el primer mensaje, respondió o fue mencionado allí. El resto del canal no se entera.",
-      "Cuando un agente responde sin que nadie esté esperando (un recordatorio, una programación, un disparador, trabajo en un ticket), avisa a la persona para la que trabajaba. En una conversación solo entre usted y un agente, esa persona es usted.",
-      "Una solicitud de aprobación y una tarea de Clientes que ha vencido le avisan en <strong>Trabajo asignado</strong>. La notificación solo dice que hay algo pendiente; ábrala para ver qué.",
-      "<strong>Ajustes › Notificaciones</strong> decide qué le interrumpe: <strong>Avisarme sobre</strong> tiene un interruptor para cada tipo, y <strong>Horas de silencio</strong> los silencia todos durante parte del día. Ambos se aplican a su teléfono y al aviso de una ventana abierta de Nessie. Los números de no leídos siguen contando.",
-      "Silenciar un canal detiene sus notificaciones en todas partes; una mención allí sigue llegando a su campana. Un anuncio llega a su público incluso con <strong>Mensajes de canales</strong> y <strong>Menciones</strong> desactivados.",
-      "La campana reúne todo lo dirigido a usted y se actualiza a medida que ocurren las cosas. En la página <strong>Alertas</strong> una alerta se marca como leída cuando ha estado en su pantalla; con <strong>Solo no leídas</strong> activado, se queda hasta que la abre."
+      "Cuando un agente responde sin que nadie esté esperando (un recordatorio, una programación, un disparador, trabajo en un ticket), avisa a la persona para la que trabajaba. En una conversación solo entre tú y un agente, esa persona eres tú.",
+      "Una solicitud de aprobación y una tarea de Clientes que ha vencido te avisan en <strong>Trabajo asignado</strong>. La notificación solo dice que hay algo pendiente; ábrela para ver qué.",
+      "<strong>Configuración › Notificaciones</strong> decide qué te interrumpe: <strong>Avisarme sobre</strong> tiene un interruptor para cada tipo, y <strong>Horas de silencio</strong> los silencia todos durante parte del día. Ambos se aplican a tu teléfono y al aviso de una ventana abierta de Nessie. Los números de no leídos siguen contando.",
+      "Silenciar un canal detiene sus notificaciones en todas partes; una mención allí sigue llegando a tu campana. Un anuncio llega a su público incluso con <strong>Mensajes de canales</strong> y <strong>Menciones</strong> desactivados.",
+      "La campana reúne todo lo dirigido a ti y se actualiza a medida que ocurren las cosas. En la página <strong>Alertas</strong> una alerta se marca como leída cuando ha estado en tu pantalla; con <strong>Solo no leídas</strong> activado, se queda hasta que la abres."
     ]
   },
   "watch": {
