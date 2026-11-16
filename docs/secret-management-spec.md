@@ -241,23 +241,19 @@ or grant never authorizes through its UUID alone.
 ### The screens
 
 One component at every level (`admin/src/pages/settings/SecretsPanel.tsx`),
-on two pages — a person's own, and the organisation's with a scope switch
-between the organisation and each team:
+on one page, Security › Access keys, for everybody:
 
 | Page | Route | Shows | "Add a key" writes |
 | --- | --- | --- | --- |
-| Your settings → Saved keys | `/settings/keys` | organisation + team + project + own | personal; a project too, for an organisation owner or admin |
-| Admin → Keys, a team's scope | `/admin/keys?scope=team:<id>` | organisation + that team | that team |
-| Admin → Keys, the organisation's scope | `/admin/keys` | organisation | the organisation |
+| Security → Access keys | `/admin/security?tab=keys`, `/settings/security?tab=keys` (`/admin/keys` and `/settings/keys` redirect) | organisation + the working team + project + own | the person's own; for an organisation owner or admin also a project, the working team or the whole organisation — a choice in the form |
 
 Each level splits Active from Revoked with a `TabBar` in a `?status=` param,
-and the organisation's scope drops the Scope column — every row there is the
-organisation's. Keys is for organisation owners and admins, matching `canManageSecretScope`: nobody
-else is offered a scope there, and they are pointed at Saved keys, where what
-their team and organisation set is the part of the cascade that applies to
-them. A team's scope is named in the address and never taken from the team the
-owner happens to be working in; a team's page links to it from its Overrides
-tab.
+and the Scope column says whose each key is. Saving a shared key is for
+organisation owners and admins, matching `canManageSecretScope`: anybody else
+saves their own and the form says who saves the rest. The page never names
+another team — the server answers for the working team only — so another
+team's keys are reached by switching team; the working team's page links to
+Access keys from its Overrides tab.
 
 "Add a key" offers only what the viewer's role may write.
 

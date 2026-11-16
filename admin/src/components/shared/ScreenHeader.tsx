@@ -25,7 +25,7 @@ import { titleInputFrame, titleInputHandlers, type PageHeaderTitleInput } from '
 import { useAdminContentFrame } from './AdminContentFrame'
 import { RenameableTitle, type TitleRename } from './RenameableTitle'
 import { useHelpRailHeader } from './HelpRailHeaderContext'
-import { useSiteAgentDrawer, useSiteAgentHelp, useSiteAgentPageAssistant, useSiteAgentRail } from '../../providers/site-agent-context'
+import { useSiteAgentDrawer, useSiteAgentHelp, useSiteAgentRail } from '../../providers/site-agent-context'
 
 // The one header every screen renders (docs/navigation/overview.md §9, plan §4.9).
 //
@@ -117,10 +117,9 @@ export const ScreenHeader = ({
   const helpRail = useHelpRailHeader()
   const location = useLocation()
   const rail = useSiteAgentRail(location.pathname)
-  const pageAssistant = useSiteAgentPageAssistant(location.pathname)
   const hasHelp = useSiteAgentHelp(location.pathname) || Boolean(helpRail)
   const toggleHelp = siteAgent?.enabled
-    ? () => rail.open ? rail.close() : siteAgent.show(pageAssistant ? 'page' : hasHelp ? siteAgent.mode : 'chat')
+    ? () => rail.open ? rail.close() : siteAgent.show(siteAgent.mode)
     : helpRail ? () => helpRail.open ? helpRail.close() : helpRail.show() : null
   const actions: PageHeaderAction[] | undefined = toggleHelp && role === 'screen'
     ? [...suppliedActions ?? [], { id: 'site-agent-help',
@@ -148,9 +147,6 @@ export const ScreenHeader = ({
   const adminFrame = useAdminContentFrame()
   const ownsAdminDestination = adminFrame.owns(pathname)
   const adminHome = adminFrame.useHome(pathname)
-  const tabsContent = ownsAdminDestination && role === 'screen'
-    ? <adminFrame.ScopeSwitch pageTabs={tabs} pathname={pathname} />
-    : tabs
   useEffect(() => {
     if (role !== 'screen' || !active) return undefined
     publishScreenTitle(pathname, title)
@@ -227,7 +223,7 @@ export const ScreenHeader = ({
     // agent's avatar, a "System managed" note, the workflow-name field and the
     // board's assignee filter are content, not chrome — and dropping the field
     // would leave no way to rename at all.
-    const below = eyebrow || leading || subtitleContent || pageBelow || titleAside || tabsContent || titleInput
+    const below = eyebrow || leading || subtitleContent || pageBelow || titleAside || tabs || titleInput
       || rename || customActions.length > 0
     return (
       <>
@@ -265,7 +261,7 @@ export const ScreenHeader = ({
             {subtitleContent ? <div className="min-w-0">{subtitleContent}</div> : null}
             {titleAside}
             {pageBelow}
-            {tabsContent ? <div className="min-w-0">{tabsContent}</div> : null}
+            {tabs ? <div className="min-w-0">{tabs}</div> : null}
             {customActions.length > 0 ? (
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 {customActions.map((action) => (
@@ -287,12 +283,12 @@ export const ScreenHeader = ({
       items={published.bar.items}
       handlers={published.handlers}
       teamLeading={Boolean(root)}
-      below={(!root && subtitle) || subtitleContent || tabsContent || pageBelow ? (
+      below={(!root && subtitle) || subtitleContent || tabs || pageBelow ? (
         <div className="flex min-w-0 flex-col gap-2">
           {!root && subtitle ? <div className="min-w-0">{subtitle}</div> : null}
           {subtitleContent ? <div className="min-w-0">{subtitleContent}</div> : null}
           {pageBelow}
-          {tabsContent ? <div className="min-w-0">{tabsContent}</div> : null}
+          {tabs ? <div className="min-w-0">{tabs}</div> : null}
         </div>
       ) : null}
       eyebrow={eyebrow}

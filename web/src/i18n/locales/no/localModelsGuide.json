@@ -49,12 +49,12 @@
       "En eier eller administrator i organisasjonen gjør dette én gang. Det tillater oppsettet og ikke noe mer: ingens maskin eller modell velges av det."
     ],
     "steps": [
-      "Åpne <strong>Admin</strong> › <strong>KI-modeller</strong>, med organisasjonen din valgt under <strong>Hvis KI-modeller</strong>.",
+      "Åpne <strong>Admin</strong> › <strong>KI-modeller</strong>.",
       "Under <strong>KI på folks egne maskiner</strong> slår du på <strong>La folk bruke KI på sine egne maskiner</strong>. Den står nå på <strong>På for alle</strong>.",
       "For å hindre at hvert team endrer det for seg selv, slå også på <strong>Lås KI på folks egne maskiner for alle team</strong>."
     ],
     "after": [
-      "Velg et team under <strong>Hvis KI-modeller</strong> for å sette det for det teamet alene. Et team kan ikke slå på det organisasjonen slo av, og et team satt av en låst organisasjon viser <strong>Låst av organisasjonen</strong>."
+      "Raden under, oppkalt etter teamet du jobber i, setter det bare for det teamet. For å sette det for et annet team må du først bytte til det teamet. Et team kan ikke slå på det organisasjonen slo av, og når organisasjonen låser innstillingen, vises ikke teamets rad."
     ]
   },
   "plan": {

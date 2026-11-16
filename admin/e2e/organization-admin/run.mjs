@@ -25,32 +25,44 @@ try {
           await page.goto(`${ADMIN_URL}/admin/teams/${ids.team}?tab=overrides`, { waitUntil: 'domcontentloaded' })
           const doorway = page.getByRole('link', { name: /Available keys/ })
           await doorway.waitFor()
-          assert.equal(await doorway.getAttribute('href'), `/admin/keys?scope=team:${ids.team}`)
+          // Keys is one page for the organisation and the working team: its doorway names no team.
+          assert.equal(await doorway.getAttribute('href'), '/admin/keys')
           await page.screenshot({ path: resolve(output, `${name}-${role}-team-key-doorway.png`) })
           await doorway.click()
         } else {
-          await page.goto(`${ADMIN_URL}/admin/keys?scope=team:${ids.team}`, { waitUntil: 'domcontentloaded' })
+          await page.goto(`${ADMIN_URL}/admin/keys`, { waitUntil: 'domcontentloaded' })
         }
-        await page.getByRole('heading', { name: 'Access keys', exact: true }).waitFor()
+        await page.getByRole('heading', { name: 'Security', exact: true }).waitFor()
+        // Security is one page: no switch between a personal and an organisation copy of it.
+        assert.equal(new URL(page.url()).searchParams.get('scope'), null)
+        assert.equal(await page.locator('.admin-screen-scope-control').count(), 0, `${name}/${role}: Security has no scope switch`)
+        const add = page.getByRole('button', { name: 'Add a key', exact: true })
+        await add.waitFor()
         if (role === 'member') {
-          await page.getByText(/Only the organi[sz]ation owner or admin manages the organi[sz]ation/).waitFor()
-          assert.equal(await page.getByRole('button', { name: 'Add a key', exact: true }).count(), 0)
+          // Anybody saves a key of their own, and is told who saves one for more people.
+          await add.click()
+          const own = page.getByRole('dialog')
+          await own.getByText(/Saved as your own secret/).waitFor()
+          assert.equal(await own.getByRole('radio').count(), 0)
+          await page.screenshot({ path: resolve(output, `${name}-${role}-own-key-form.png`) })
+          await own.getByRole('button', { name: 'Cancel', exact: true }).click()
           assert.equal(fixture.writes.length, 0)
         } else {
-          const add = page.getByRole('button', { name: 'Add a key', exact: true })
-          await add.waitFor()
           if (name === 'desktop') {
             const advanced = page.getByRole('button', { name: /Advanced/ })
             if (await advanced.count()) await advanced.click()
             nav.set(role, await page.locator('[data-menu-part="link"]').evaluateAll((links) =>
               [...new Set(links.map((link) => link.textContent.trim()))].sort()))
-            assert.ok(nav.get(role).includes('Keys'))
-            assert.ok(nav.get(role).includes('Usage and limits'))
+            assert.ok(nav.get(role).includes('Security'))
+            assert.ok(nav.get(role).includes('Usage + Billing'))
           }
+          // Who a key is for is a field of the key: the form opens on the person's own.
           await add.click()
           const dialog = page.getByRole('dialog')
-          await dialog.getByLabel('Secret key', { exact: true }).fill('PARITY_TEAM_KEY')
-          await dialog.getByLabel('Value', { exact: true }).fill('parity-fixture-value')
+          assert.equal(await dialog.getByRole('radio', { name: 'Only me', exact: true }).getAttribute('aria-checked'), 'true')
+          await dialog.getByRole('radio', { name: 'This team', exact: true }).click()
+          await dialog.getByPlaceholder('API_KEY').fill('PARITY_TEAM_KEY')
+          await dialog.locator('input[type="password"]').fill('parity-fixture-value')
           await page.screenshot({ path: resolve(output, `${name}-${role}-team-key-form.png`) })
           await dialog.getByRole('button', { name: 'Save secret', exact: true }).click()
           await dialog.waitFor({ state: 'hidden' })
@@ -60,14 +72,12 @@ try {
           })
           assert.equal((await page.locator('body').innerText()).includes('parity-fixture-value'), false)
           await page.screenshot({ path: resolve(output, `${name}-${role}-team-key-saved.png`) })
-          // Organisation scope must be offered to the admin as it is to the owner.
-          await page.goto(`${ADMIN_URL}/admin/keys`)
-          await page.getByRole('button', { name: 'Add a key', exact: true }).waitFor()
-          assert.equal(await page.getByRole('radio', { name: /Organi[sz]ation/, exact: true }).isDisabled(), false)
+          // A key for the whole organisation is saved from the same page, by the admin as by the owner.
           await page.getByRole('button', { name: 'Add a key', exact: true }).click()
           const organisationDialog = page.getByRole('dialog')
-          await organisationDialog.getByLabel('Secret key', { exact: true }).fill('PARITY_ORG_KEY')
-          await organisationDialog.getByLabel('Value', { exact: true }).fill('parity-org-fixture-value')
+          await organisationDialog.getByRole('radio', { name: /The whole organi[sz]ation/ }).click()
+          await organisationDialog.getByPlaceholder('API_KEY').fill('PARITY_ORG_KEY')
+          await organisationDialog.locator('input[type="password"]').fill('parity-org-fixture-value')
           await organisationDialog.getByRole('switch', { name: 'Prevent overrides', exact: true }).click()
           await organisationDialog.getByRole('button', { name: 'Save secret', exact: true }).click()
           await organisationDialog.waitFor({ state: 'hidden' })
@@ -78,6 +88,55 @@ try {
           })
           await page.screenshot({ path: resolve(output, `${name}-${role}-organisation-key-saved.png`) })
         }
+        // The old personal copy's address opens the one page.
+        await page.goto(`${ADMIN_URL}/admin/personal/security?tab=devices`, { waitUntil: 'domcontentloaded' })
+        await page.waitForURL(/\/admin\/security\?tab=devices$/)
+        if (name === 'desktop') {
+          // The organisation's parts are tabs of the same page, for the people who run it and nobody else.
+          await page.getByRole('tab', { name: 'Access keys', exact: true }).waitFor()
+          const tabs = await page.getByRole('tab').evaluateAll((items) => items.map((item) => item.textContent.trim()))
+          assert.deepEqual(tabs, role === 'member'
+            ? ['Access keys', 'Nessie MCP', 'Active sessions']
+            : ['Access keys', 'Nessie MCP', 'Active sessions', 'Single sign-on', 'Audit log'])
+        }
+
+        // AI models and Company connections are each one page for the organisation and the working
+        // team together: no switch between them, and somebody who may not change them is told whom to ask.
+        const writesBefore = fixture.writes.length
+        await page.goto(`${ADMIN_URL}/admin/models`, { waitUntil: 'domcontentloaded' })
+        await page.getByRole('heading', { name: 'AI models', exact: true }).waitFor()
+        await page.getByTestId('models-level-medium').waitFor()
+        assert.equal(await page.locator('.admin-screen-scope-control').count(), 0, `${name}/${role}: AI models has no scope switch`)
+        if (role === 'member') {
+          await page.getByTestId('administrator-contact').getByText(/Ask /).waitFor()
+          assert.equal(await page.getByRole('radio').count(), 0)
+          assert.equal(await page.locator('main').getByRole('switch').count(), 0)
+        } else {
+          assert.deepEqual(
+            await page.getByTestId('models-residency').getByRole('radio').evaluateAll((radios) => radios.map((radio) => radio.value)),
+            ['eu', 'eu_us', 'global'])
+          assert.deepEqual(
+            await page.getByTestId('models-team-residency').getByRole('radio').evaluateAll((radios) => radios.map((radio) => radio.value)),
+            ['inherit', 'eu', 'eu_us'])
+          assert.equal(await page.getByTestId('administrator-contact').count(), 0)
+        }
+        await page.screenshot({ fullPage: true, path: resolve(output, `${name}-${role}-models.png`) })
+
+        await page.goto(`${ADMIN_URL}/admin/connections`, { waitUntil: 'domcontentloaded' })
+        await page.getByRole('heading', { name: 'Company connections', exact: true }).waitFor()
+        assert.equal(await page.locator('.admin-screen-scope-control').count(), 0, `${name}/${role}: Company connections has no scope switch`)
+        if (role === 'member') {
+          await page.getByTestId('administrator-contact').getByText(/Only organi[sz]ation owners and admins manage company connections/).waitFor()
+          assert.equal(await page.getByText('support@example.test', { exact: true }).count(), 0)
+        } else {
+          // The working team's account and the whole organisation's, in the one list.
+          await page.getByText('support@example.test', { exact: true }).first().waitFor()
+          await page.getByText('The company’s cloud browser account', { exact: true }).first().waitFor()
+          await page.getByRole('heading', { name: 'Shared mailboxes for Team', exact: true }).waitFor()
+        }
+        await page.screenshot({ fullPage: true, path: resolve(output, `${name}-${role}-connections.png`) })
+        assert.equal(fixture.writes.length, writesBefore, `${name}/${role}: reading the pages writes nothing`)
+
         assert.deepEqual(errors, [], `${name}/${role}: no application errors`)
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
       } catch (error) {

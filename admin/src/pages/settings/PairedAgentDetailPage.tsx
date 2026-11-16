@@ -2,7 +2,7 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 
 import { PairedAgentDetail } from '../../components/features/paired-agents/PairedAgentDetail'
 import { credentialLifecycle, credentialTone } from '../../components/features/paired-agents/paired-agent-presentation'
@@ -40,7 +40,10 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   const revoke = useRevokeAgentAccessCredential()
   const [actionError, setActionError] = useState<string | null>(null)
 
-  const listPath = organization ? '/admin/security?tab=programs' : settingsPath('/settings/security?tab=programs')
+  // Inside Admin both lists are the one Nessie MCP tab of the one Security page.
+  const { pathname } = useLocation()
+  const listPath = organization || pathname.startsWith('/admin/')
+    ? '/admin/security?tab=programs' : settingsPath('/settings/security?tab=programs')
   const eyebrow = organization ? t('pairedAgents.orgListTitle') : t('pairedAgents.userListTitle')
   const backToList = () => void navigate(listPath)
 

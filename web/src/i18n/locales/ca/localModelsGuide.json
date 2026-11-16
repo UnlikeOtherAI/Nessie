@@ -49,12 +49,12 @@
       "Un propietari o administrador de l'organització ho fa una vegada. Permet la configuració i res més: no tria l'ordinador ni el model de ningú."
     ],
     "steps": [
-      "Obre <strong>Admin</strong> › <strong>Models d'IA</strong>, amb la teva organització seleccionada a <strong>De quins models d'IA</strong>.",
+      "Obre <strong>Admin</strong> › <strong>Models d'IA</strong>.",
       "A <strong>IA als ordinadors de les persones</strong>, activa <strong>Permet que les persones facin servir la IA als seus propis ordinadors</strong>. Ara diu <strong>Activat per a tothom</strong>.",
       "Per evitar que cada equip ho canviï per si mateix, activa també <strong>Bloqueja la IA als ordinadors de les persones per a tots els equips</strong>."
     ],
     "after": [
-      "Tria un equip a <strong>De quins models d'IA</strong> per configurar-ho només per a aquest equip. Un equip no pot activar el que l'organització ha desactivat, i un equip configurat per una organització bloquejada mostra <strong>Bloquejat per l'organització</strong>."
+      "La fila de sota, amb el nom de l’equip en què treballes, ho configura només per a aquest equip. Per configurar-ho per a un altre equip, canvia primer a aquest equip. Un equip no pot activar el que l’organització ha desactivat, i quan l’organització bloqueja el paràmetre, la fila de l’equip no es mostra."
     ]
   },
   "plan": {

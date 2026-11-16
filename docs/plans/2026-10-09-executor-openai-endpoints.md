@@ -127,9 +127,11 @@ apply. An Ollama model that reports vision receives the same images through
 Ollama's `images` field.
 
 A message attachment retains the same original human author and inherited
-private sources as its carrying message. An owner's own photo is eligible for
-their selected computer; a third person's or untraceable private source still
-refuses delivery. Reading the fixed server `local_source_permission` notice
+private sources as its carrying message. A photo reaches the selected computer
+when the person the prompt is sent as can read the conversation it was posted
+in, whoever posted it
+([what a computer may be sent](../standards/local-ollama-agents.md#execution-and-storage)).
+Reading the fixed server `local_source_permission` notice
 does not carry the failed run's sources into a fresh retry: the exact notice
 key contains no prompt material. Ordinary agent replies retain their lineage.
 
