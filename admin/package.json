@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e:request-budget": "node e2e/request-budget/run.mjs",
     "test:e2e:credit-notice": "node e2e/app-store-purchases/recovery.mjs",
     "test:e2e:app-release-agent": "node e2e/app-release-agent/run.mjs",
     "test:mailbox-onboarding": "node scripts/run-tests.mjs unit test/mailbox-onboarding.test.ts",
