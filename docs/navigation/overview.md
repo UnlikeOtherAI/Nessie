@@ -149,7 +149,7 @@ separate routes, data and entitlement gates under the combined home.
 Computers is one shared Admin doorway because Admin and Your settings show the
 same set of computers the reader can use; the existing
 `/admin/personal/computers` route remains available and activates that shared
-Computers home. The AI models home keeps its own model scope switch, while
+Computers home. The AI models home is one page for the organisation and the working team, while
 Skills, Agent Store review and System tool feedback remain super-admin-only Advanced
 destinations. Skills owns `/admin/advanced/skills`: category and pagination are URL state,
 with nested skill bundles and document routes. Its Markdown editor is a nested

@@ -655,12 +655,14 @@
     "companyAccounts": "Unternehmenskonten",
     "accountsLoadError": "Diese Konten konnten nicht geladen werden.",
     "accountsLoading": "Konten werden geladen…",
-    "teamEmpty": "Für dieses Team ist noch nichts verbunden.",
     "companyEmpty": "Es ist noch kein Unternehmenskonto verbunden.",
-    "sharedMailboxes": "Geteilte Postfächer",
     "sharedMailboxDescription": "Verbinde ein geteiltes Postfach wie support@ oder hello@ und wähle aus, welche Agents damit arbeiten dürfen. Sie lesen und antworten live; in Nessie wird nichts kopiert.",
     "mailboxConnectedNotice": "Verbunden. Wähle oben das geteilte Postfach und lege fest, welcher Agent es verwenden darf.",
-    "companyConnectionsOnlyAdmins": "Nur Organisationsinhaber und Admins verwalten Unternehmensverbindungen."
+    "companyConnectionsOnlyAdmins": "Nur Organisationsinhaber und Admins verwalten Unternehmensverbindungen.",
+    "companySubtitle": "Was das Unternehmen für seine Agenten verbunden hat: für {{team}} und für die ganze Organisation.",
+    "sharedMailboxesFor": "Geteilte Postfächer für {{team}}",
+    "homepageOrganisation": "Startseite für die ganze Organisation",
+    "homepageTeam": "Startseite für {{team}}"
   },
   "mailboxAccountControls": {
     "live": "{{address}} · wird live gelesen und nie in Nessie kopiert",

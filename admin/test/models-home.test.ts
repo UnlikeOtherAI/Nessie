@@ -8,13 +8,14 @@ import type { ModelResidencySettings, ModelTierOffer } from '@nessie/schemas'
 import {
   ownComputersSentence,
   residencyChoiceOf,
-  residencyFixedSentence,
   residencyModels,
   residencyOptions,
-  type ModelsScope,
+  teamHasResidencyChoice,
+  teamOwnComputersSentence,
+  type ModelsTeam,
 } from '../src/components/features/inference-models/home/models-home-model.js'
 import { ownComputersOf } from '../src/components/features/inference-models/home/models-home-read.js'
-import { currentTeamScopes } from '../src/facades/admin-scope/entitlements.js'
+import { administratorContactNames } from '../src/facades/users/administrator-contacts.js'
 
 // The English catalogue, read as the screens read it, so a sentence is asserted
 // in the words a person sees rather than in key names.
@@ -32,33 +33,45 @@ const t = (key: string, options: Record<string, unknown> = {}): string => {
   return template.replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(options[name]))
 }
 
-const ORG: ModelsScope = { kind: 'organisation' }
-const PRODUCT: ModelsScope = { kind: 'team', teamId: 'team-1', teamName: 'Product' }
+const PRODUCT: ModelsTeam = { id: 'team-1', name: 'Product' }
 
-test('the scope switch offers the current team and a team the address names, in the teams’ order', () => {
-  const teams = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
-  assert.deepEqual(currentTeamScopes(teams, 'b', null), [{ id: 'b' }])
-  assert.deepEqual(currentTeamScopes(teams, 'b', 'c'), [{ id: 'b' }, { id: 'c' }])
-  assert.deepEqual(currentTeamScopes(teams, 'b', 'b'), [{ id: 'b' }])
-  // A team that is not the organisation's is not conjured up by the address.
-  assert.deepEqual(currentTeamScopes(teams, 'b', 'zz'), [{ id: 'b' }])
-  assert.deepEqual(currentTeamScopes(teams, null, null), [])
-})
-
-test('the own-computers row says what it does, then where it stands, for the standing that may read it', () => {
+test('the organisation’s own-computers row says what it does, then where it stands', () => {
   assert.equal(
-    ownComputersSentence({ canEdit: true, enabled: false, lockedForTeams: false, setAt: null, standing: 'allowed' }, ORG, t),
+    ownComputersSentence({ canEdit: true, enabled: false, lockedForTeams: false, setAt: null, standing: 'allowed' }, t),
     'Lets people use an AI model installed on their own computer. Off',
   )
   assert.equal(
-    ownComputersSentence({ canEdit: true, enabled: true, lockedForTeams: false, setAt: 'organisation', standing: 'allowed' }, PRODUCT, t),
+    ownComputersSentence({ canEdit: true, enabled: true, lockedForTeams: false, setAt: 'organisation', standing: 'allowed' }, t),
     'Lets people use an AI model installed on their own computer. On for everyone',
   )
-  assert.equal(
-    ownComputersSentence({ canEdit: false, enabled: true, lockedForTeams: false, setAt: 'team', standing: 'allowed' }, PRODUCT, t),
-    'Lets people use an AI model installed on their own computer. On for Product Locked by the organisation',
-  )
-  assert.equal(ownComputersSentence({ standing: 'forbidden' }, ORG, t), 'Only an organisation administrator sees or sets this.')
+  assert.equal(ownComputersSentence({ standing: 'forbidden' }, t), 'Only an organisation administrator sees or sets this.')
+})
+
+test('the working team’s row says whether it follows the organisation or answers for itself', () => {
+  const follows = { canEdit: true, enabled: true, lockedForTeams: false, setAt: 'organisation', standing: 'allowed' } as const
+  assert.equal(teamOwnComputersSentence(follows, PRODUCT, t), 'Same as the organisation')
+  assert.equal(teamOwnComputersSentence({ ...follows, setAt: null }, PRODUCT, t), 'Same as the organisation')
+  assert.equal(teamOwnComputersSentence({ ...follows, setAt: 'team' }, PRODUCT, t), 'On for Product')
+  assert.equal(teamOwnComputersSentence({ ...follows, enabled: false, setAt: 'team' }, PRODUCT, t), 'Off for Product')
+  assert.equal(teamOwnComputersSentence({ standing: 'forbidden' }, PRODUCT, t), '')
+})
+
+test('who to ask is the owners and admins the reader can see, never themselves', () => {
+  const person = (id: string, role: string, displayName: string | null, extra: Record<string, unknown> = {}) =>
+    ({ displayName, email: `${id}@example.test`, id, role, ...extra })
+  const people = [
+    person('me', 'admin', 'Me'),
+    person('olivia', 'owner', 'Olivia Owner'),
+    person('mia', 'member', 'Mia Member'),
+    person('adam', 'admin', null),
+    person('gone', 'admin', 'Gone Admin', { deactivatedAt: '2026-01-01T00:00:00.000Z' }),
+  ]
+  // A person with no name is asked for by address; a deactivated one is not asked at all.
+  assert.deepEqual(administratorContactNames(people, 'me'), ['Olivia Owner', 'adam@example.test'])
+  assert.deepEqual(administratorContactNames([person('mia', 'member', 'Mia Member')], 'me'), [])
+  // A handful of names is an answer; more is a roster.
+  const many = ['a', 'b', 'c', 'd', 'e'].map((id) => person(id, 'admin', id.toUpperCase()))
+  assert.deepEqual(administratorContactNames(many, 'me'), ['A', 'B', 'C'])
 })
 
 test('the own-computers policy is shown to the standing the server grants and no one else', () => {
@@ -121,7 +134,6 @@ test('an organisation chooses among all three places, and one with no model cann
   // An organisation that has chosen nothing may use every host.
   assert.equal(residencyChoiceOf(organisation()), 'global')
   assert.equal(residencyChoiceOf(organisation({ effective: 'eu', own: { locked: true, value: 'eu' } })), 'eu')
-  assert.equal(residencyFixedSentence(organisation(), t, tiersT), null)
 })
 
 test('a team follows its organisation or chooses somewhere narrower, never wider', () => {
@@ -133,16 +145,18 @@ test('a team follows its organisation or chooses somewhere narrower, never wider
   const narrowed = team({ locked: false, value: 'eu_us' }, 'eu')
   assert.deepEqual(residencyOptions(narrowed, t, tiersT).map((option) => option.value), ['inherit', 'eu'])
   assert.equal(residencyChoiceOf(narrowed), 'eu')
-  assert.equal(residencyFixedSentence(narrowed, t, tiersT), null)
+  assert.equal(teamHasResidencyChoice(narrowed), true)
 })
 
-test('a team with nothing to choose is told why instead of shown a choice', () => {
+test('a team with nothing to choose has no section of its own', () => {
   const narrowest = team({ locked: false, value: 'eu' })
   assert.deepEqual(residencyOptions(narrowest, t, tiersT), [])
-  assert.equal(residencyFixedSentence(narrowest, t, tiersT),
-    'The organisation allows residency.eu.name, which is already the narrowest choice.')
+  assert.equal(teamHasResidencyChoice(narrowest), false)
 
   const fixed = team({ locked: true, value: 'eu_us' })
   assert.deepEqual(residencyOptions(fixed, t, tiersT), [])
-  assert.equal(residencyFixedSentence(fixed, t, tiersT), 'The organisation has set residency.eu_us.name for every team.')
+  assert.equal(teamHasResidencyChoice(fixed), false)
+
+  // The organisation's own choice is never the team's section.
+  assert.equal(teamHasResidencyChoice(organisation()), false)
 })

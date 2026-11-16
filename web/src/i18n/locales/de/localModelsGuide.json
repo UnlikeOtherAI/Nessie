@@ -49,12 +49,12 @@
       "Ein Organisationsinhaber oder Administrator tut das einmal. Es erlaubt die Einrichtung und nichts weiter: Keines Computer oder Modell wird dadurch ausgewählt."
     ],
     "steps": [
-      "Öffnen Sie <strong>Admin</strong> › <strong>KI-Modelle</strong>, mit Ihrer Organisation unter <strong>Wessen KI-Modelle</strong>.",
+      "Öffnen Sie <strong>Admin</strong> › <strong>KI-Modelle</strong>.",
       "Schalten Sie unter <strong>KI auf den eigenen Computern der Personen</strong> <strong>Personen erlauben, KI auf ihren eigenen Computern zu nutzen</strong> ein. Es steht nun auf <strong>Für alle eingeschaltet</strong>.",
       "Damit kein Team es für sich selbst ändert, schalten Sie außerdem <strong>KI auf den eigenen Computern der Personen für jedes Team sperren</strong> ein."
     ],
     "after": [
-      "Wählen Sie unter <strong>Wessen KI-Modelle</strong> ein Team, um es nur für dieses Team festzulegen. Ein Team kann nicht einschalten, was die Organisation ausgeschaltet hat, und ein Team, das eine gesperrte Organisation festgelegt hat, zeigt <strong>Von der Organisation gesperrt</strong>."
+      "Die Zeile darunter, benannt nach dem Team, in dem Sie arbeiten, legt es nur für dieses Team fest. Um es für ein anderes Team festzulegen, wechseln Sie zuerst zu diesem Team. Ein Team kann nicht einschalten, was die Organisation ausgeschaltet hat, und wenn die Organisation die Einstellung sperrt, wird die Zeile des Teams nicht angezeigt."
     ]
   },
   "plan": {

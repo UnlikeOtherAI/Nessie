@@ -14,7 +14,7 @@ import { ModelsHome } from '../../src/components/features/inference-models/home/
 import { useModelsTab } from '../../src/components/features/inference-models/home/ModelsTabs'
 import { VoiceAudioHome } from '../../src/components/features/inference-models/home/VoiceAudioHome'
 import type {
-  ModelsHomeData, ModelsScope, OwnComputersPolicy, ResidencyPolicy,
+  LevelsPolicy, ModelsHomeData, ModelsTeam, OwnComputersPolicy, ResidencyPolicy,
 } from '../../src/components/features/inference-models/home/models-home-model'
 import {
   filterCatalogue, modelId, pageOf, type ModelTest,
@@ -22,7 +22,6 @@ import {
 import {
   TIER_PLAN_TABS, TierPlanScreen, type TierPlanTab,
 } from '../../src/components/features/model-tiers/TierPlanScreen'
-import { TabBar } from '../../src/components/primitives/TabBar'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
@@ -39,14 +38,17 @@ import '../../src/styles.css'
  *   help=0|1                  help rail closed or open; absent, open on a wide screen only
  *   theme=<id>                a built-in theme; the product default, nessie, when absent
  *   globalRail=1              installed site agent with Help in the shared shell rail
- * home (Admin › AI models):
- *   scope=organisation|team   whose models; the team is the one the person works in
+ * home (Admin › AI models): one page for the organisation and the working team
+ *   viewer=manager|reader     an owner or admin, who chooses, or anybody else, who reads
+ *   contacts=0                a reader with no owner or admin in their team to name
+ *   noteam=1                  a session with no team: the organisation's side alone
  *   org=eu|eu_us|global       the organisation's choice; absent, it has chosen nothing
  *   orglock=1                 the organisation fixed its choice for every team
  *   own=eu|eu_us              the team's own choice
  *   without=eu|eu_us|global   a residency this Nessie has no model for
  *   residency=loading|failed  the choice is being read, or could not be
  *   standing=allowed|forbidden|checking|unavailable   who may set AI on people's own computers
+ *   ownlock=1                 the organisation locked that policy for every team
  * plan (Super users › Models and levels):
  *   tab=eu|eu_us|global|models
  *   state=saved|builtin|nocatalogue|withdrawn
@@ -57,8 +59,8 @@ import '../../src/styles.css'
  *   editor=new|<profile id>   with its editor open
  */
 
-const TEAM: ModelsScope = { kind: 'team', teamId: '70000000-0000-4000-8000-000000000001', teamName: 'Product' }
-const ORGANISATION: ModelsScope = { kind: 'organisation' }
+const TEAM: ModelsTeam = { id: '70000000-0000-4000-8000-000000000001', name: 'Product' }
+const CONTACTS = ['Olivia Owner', 'Adam Admin']
 
 const residencyParam = (value: string | null): ModelResidency | null =>
   MODEL_RESIDENCIES.find((residency) => residency === value) ?? null
@@ -69,16 +71,42 @@ const seedOf = (search: string): ResidencySeed => {
   return {
     organisation: residencyParam(params.get('org')),
     organisationLocked: params.get('orglock') === '1',
-    scope: params.get('scope') === 'team' ? 'team' : 'organisation',
+    scope: 'organisation',
     team: residencyParam(params.get('own')),
     without: residencyParam(params.get('without')),
   }
 }
 
-const ownComputers = (standing: string | null): OwnComputersPolicy => {
-  if (standing === 'forbidden' || standing === 'checking' || standing === 'unavailable') return { standing }
-  return { canEdit: true, enabled: true, lockedForTeams: false, setAt: 'organisation', standing: 'allowed' }
+type OwnComputers = ModelsHomeData['ownComputers']
+
+/** The organisation's policy and, under it, the team's: locked for teams, the team has no answer of its own. */
+const ownComputers = (standing: string | null, lockedForTeams: boolean, team: boolean): OwnComputers => {
+  if (standing === 'forbidden' || standing === 'checking' || standing === 'unavailable') {
+    return { organisation: { standing }, team: team ? { standing } : null }
+  }
+  const organisation: OwnComputersPolicy = {
+    canEdit: true, enabled: true, lockedForTeams, setAt: 'organisation', standing: 'allowed',
+  }
+  return {
+    organisation,
+    team: team ? { ...organisation, canEdit: !lockedForTeams, lockedForTeams: false } : null,
+  }
 }
+
+/** What the address says about AI on people's own computers. */
+const policyOf = (search: string): OwnComputers => {
+  const params = new URLSearchParams(search)
+  return ownComputers(params.get('standing'), params.get('ownlock') === '1', params.get('noteam') !== '1')
+}
+
+const levelsOf = (residency: ResidencyPolicy): LevelsPolicy => residency.state !== 'ready'
+  ? residency
+  : {
+    offers: residency.settings.ladders[residency.settings.effective],
+    referenceCredits: residency.settings.referenceCredits,
+    residency: residency.settings.effective,
+    state: 'ready',
+  }
 
 const profile = (
   id: string, name: string, status: ProfileRow['status'], pair: ProfileModelOption, guidance: string,
@@ -187,17 +215,17 @@ const Fixture = () => {
   const location = useLocation()
   const navigate = useNavigate()
   const params = new URLSearchParams(location.search)
-  const scope = params.get('scope') === 'team' ? TEAM : ORGANISATION
   const page = params.get('page') ?? 'home'
   const help = params.get('help')
   const initialHelpOpen = help === '0' ? false : help === '1' ? true : undefined
-  const standing = params.get('standing')
-  const [policy, setPolicy] = useState<OwnComputersPolicy>(() => ownComputers(standing))
+  const canManage = params.get('viewer') !== 'reader'
+  const team = params.get('noteam') === '1' ? null : TEAM
+  const [policy, setPolicy] = useState<OwnComputers>(() => policyOf(location.search))
   const [seed, setSeed] = useState<ResidencySeed>(() => seedOf(location.search))
   // The address is the only input that changes these.
   const search = location.search
   useEffect(() => {
-    setPolicy(ownComputers(new URLSearchParams(search).get('standing')))
+    setPolicy(policyOf(search))
     setSeed(seedOf(search))
   }, [search])
 
@@ -210,22 +238,20 @@ const Fixture = () => {
     navigate(`${location.pathname}?${target.toString()}`)
   }
 
-  const residency: ResidencyPolicy = params.get('residency') === 'loading'
+  const residencyAt = (scope: ResidencySeed['scope']): ResidencyPolicy => params.get('residency') === 'loading'
     ? { state: 'loading' }
     : params.get('residency') === 'failed'
       ? { message: 'Where models run could not be loaded.', state: 'failed' }
-      : { settings: residencySettings(seed), state: 'ready' }
-  const data: ModelsHomeData = { ownComputers: policy, residency, scope }
-
-  const strip = (
-    <TabBar
-      ariaLabel="Whose AI models"
-      items={[{ label: 'Organisation', value: 'organisation' }, { label: TEAM.teamName, value: 'team' }]}
-      onChange={(value) => go({ scope: value })}
-      role="radiogroup"
-      value={scope.kind}
-    />
-  )
+      : { settings: residencySettings({ ...seed, scope }), state: 'ready' }
+  const data: ModelsHomeData = {
+    canManage,
+    contacts: canManage || params.get('contacts') === '0' ? [] : CONTACTS,
+    levels: levelsOf(residencyAt(team ? 'team' : 'organisation')),
+    organisation: canManage ? residencyAt('organisation') : null,
+    ownComputers: policy,
+    team,
+    teamResidency: canManage && team ? residencyAt('team') : null,
+  }
 
   const main = page === 'dictation' ? <DictationComposerFixture /> : page === 'plan' ? (
     <PlanFixture {...(initialHelpOpen === undefined ? {} : { initialHelpOpen })} />
@@ -244,15 +270,21 @@ const Fixture = () => {
     modelsTab === 'audio' ? <VoiceAudioHome /> : <ModelsHome
       data={data}
       {...(initialHelpOpen === undefined ? {} : { initialHelpOpen })}
-      onOwnComputersChange={(enabled) => setPolicy((current) =>
-        current.standing === 'allowed' ? { ...current, enabled, setAt: scope.kind === 'team' ? 'team' : 'organisation' } : current)}
-      onOwnComputersLockChange={(lockedForTeams) => setPolicy((current) =>
-        current.standing === 'allowed' ? { ...current, lockedForTeams } : current)}
-      onResidencyChange={(choice) => setSeed((current) => current.scope === 'team'
+      onOwnComputersChange={(level, enabled) => setPolicy((current) => {
+        const at = level === 'team' ? current.team : current.organisation
+        if (at?.standing !== 'allowed') return current
+        const next: OwnComputersPolicy = { ...at, enabled, setAt: level }
+        return level === 'team' ? { ...current, team: next } : { ...current, organisation: next }
+      })}
+      onOwnComputersLockChange={(lockedForTeams) => setPolicy((current) => ({
+        organisation: current.organisation.standing === 'allowed'
+          ? { ...current.organisation, lockedForTeams } : current.organisation,
+        team: current.team?.standing === 'allowed' ? { ...current.team, canEdit: !lockedForTeams } : current.team,
+      }))}
+      onResidencyChange={(level, choice) => setSeed((current) => level === 'team'
         ? { ...current, team: choice === 'inherit' ? null : choice }
         : { ...current, organisation: choice === 'inherit' ? null : choice })}
       onResidencyLockChange={(organisationLocked) => setSeed((current) => ({ ...current, organisationLocked }))}
-      scopeStrip={strip}
     />
   )
 

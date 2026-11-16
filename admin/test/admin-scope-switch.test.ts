@@ -4,9 +4,9 @@ import { JSDOM } from 'jsdom'
 
 import { stubResizeObserver } from './support/resize-observer-stub'
 
-// The scope switch mounted over a memory router, the way the AI models page
-// uses it: the landing team written into the address with a replace, a team
-// the address names but the page does not offer shown as an error rather
+// The scope switch mounted over a memory router, the way People uses it: the
+// landing team written into the address with a replace, a team the address
+// names but the page does not offer shown as an error rather
 // than swapped for another scope, and a scope change carrying the page's own
 // filters while dropping the list page that belonged to the old scope.
 
@@ -60,21 +60,25 @@ const mount = async (dom: JSDOM, viewer: Viewer, entry: string) => {
   const { createMemoryRouter, RouterProvider } = await import('react-router-dom')
   const { useAdminScope } = await import('../src/components/features/settings/useAdminScope')
   const { useTrackLocationKey } = await import('../src/navigation/redirect')
-  const { modelScopeOptions } = await import('../src/facades/admin-scope/entitlements')
+  const { peopleScopeOptions } = await import('../src/facades/admin-scope/entitlements')
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
-  const options = modelScopeOptions(viewer, [DESIGN, SALES])
+  // An install with no sign-in provider: its owner or admin has the organisation and every team.
+  const options = peopleScopeOptions(
+    { administration: 'allowed', bound: false, isOrganizationAdmin: viewer.isOrganizationAdmin },
+    [DESIGN, SALES],
+  )
   const Probe = () => {
     useTrackLocationKey()
     const { resolution, strip } = useAdminScope({
-      ariaLabel: 'Whose AI models',
+      ariaLabel: 'Whose people',
       clears: ['cursor', 'direction', 'page'],
       options,
       preferredTeamId: SALES.id,
     })
     return h('div', null, strip, h('p', { 'data-testid': 'status' }, resolution.status))
   }
-  const router = createMemoryRouter([{ element: h(Probe), path: '/admin/models' }], {
+  const router = createMemoryRouter([{ element: h(Probe), path: '/admin/people' }], {
     initialEntries: [entry],
   })
   const container = dom.window.document.createElement('div')
@@ -106,7 +110,7 @@ test('an admin lands on the organisation, with the same scope choices as an owne
     const view = await mount(
       dom,
       { isOrganizationAdmin: true },
-      '/admin/models?model=gpt&cursor=abc&page=2',
+      '/admin/people?model=gpt&cursor=abc&page=2',
     )
     try {
       // Management entitlement wins over the session's preferred team.
@@ -134,7 +138,7 @@ test('an admin lands on the organisation, with the same scope choices as an owne
 test('a team the page does not offer is an error on screen, and the address is left alone', async () => {
   await withDom(async (dom) => {
     const foreign = 'team:33333333-3333-4333-8333-333333333333'
-    const view = await mount(dom, { isOrganizationAdmin: true }, `/admin/models?scope=${foreign}`)
+    const view = await mount(dom, { isOrganizationAdmin: true }, `/admin/people?scope=${foreign}`)
     try {
       assert.equal(view.status(), 'unknown')
       assert.equal(view.scope(), foreign)
@@ -151,7 +155,7 @@ test('changing scope keeps the page’s filters and drops the old scope’s list
     const view = await mount(
       dom,
       { isOrganizationAdmin: true },
-      '/admin/models?model=gpt&cursor=abc&direction=forward&page=2',
+      '/admin/people?model=gpt&cursor=abc&direction=forward&page=2',
     )
     try {
       // The owner's address names no scope: the organisation, left unspelled.

@@ -1,6 +1,7 @@
 import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 
 import {
   CreateSecretDialog,
@@ -13,6 +14,7 @@ import {
   type SecretPageScope,
   type SecretsTab,
 } from '../../components/features/settings/SecretMetadataTable'
+import { AdministratorContact } from '../../components/shared/AdministratorContact'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
@@ -25,6 +27,7 @@ import {
   useRevokeSecret,
   useSecrets,
 } from '../../facades/secrets/hooks'
+import { useAdministratorContacts } from '../../facades/users/administrator-contacts'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTabParam } from '../../navigation/useTabParam'
 import { FeedbackBanner, type SettingsFeedback } from './FeedbackBanner'
@@ -33,16 +36,9 @@ import { SettingsPanel, type SettingsTabHostProps } from '../../components/share
 const SECRETS_TABS = ['active', 'revoked'] as const
 
 type SecretsPanelProps = {
-  /** The screen hosting this panel: Keys, whose scope switch owns the header's strip. */
+  /** The screen hosting this panel, whose own strip takes the header's. */
   host?: SettingsTabHostProps
   scope: SecretPageScope
-  /**
-   * The team a team-scope panel reads and writes. Named explicitly by the page
-   * that shows the team — Keys at `?scope=team:<id>` — never taken from the
-   * session's current team: a team's keys are that team's, whichever team the
-   * person is working in.
-   */
-  teamId?: string
 }
 
 export type SecretsPageWindow = {
@@ -84,13 +80,18 @@ export const secretsPageWindow = (
 }
 
 /**
- * The single Secrets page, used at personal, team and organisation scope — laid
- * out like the Agents list, which is the admin's reference for a tabbed list:
- * one header carrying the title, the description, the action and the tab strip
- * with its counts; the bare table alone in the scroll area; and the shared
- * `PaginationFooter` pinned under it. The three differ only in which rows they
- * show, which scope "New secret" writes into, and whether a Scope column earns
- * its place.
+ * The single Secrets page, used twice: Saved keys, a person's own and what
+ * reaches them, and Keys, the organisation's and the working team's together.
+ * It is laid out like the Agents list, which is the admin's reference for a
+ * tabbed list: one header carrying the title, the description, the action and
+ * the tab strip with its counts; the bare table alone in the scroll area; and
+ * the shared `PaginationFooter` pinned under it. The two differ only in which
+ * rows they show and what "Add a key" may save.
+ *
+ * Both read the cascade through the team the person is working in. Keys never
+ * names another team: an owner or admin who wants another team's keys switches
+ * to that team. Somebody who may not save a shared key still reads what is in
+ * force on Keys, and is told whom to ask.
  *
  * **Paging is client-side, as it is on Agents.** `GET /api/secrets` returns
  * every secret the viewer can see in one response and must: precedence is
@@ -98,20 +99,20 @@ export const secretsPageWindow = (
  * which of them is the effective one. The footer still carries the shared
  * contract — Page X of Y, the result range and the 10/25/50/100 picker.
  */
-export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelProps) => {
+export const SecretsPanel = ({ host, scope }: SecretsPanelProps) => {
   const { t } = useTranslation('settings')
+  const { t: operationsT } = useTranslation('operations')
   const { data: secrets = [], isLoading } = useSecrets()
   const { data: projects = [] } = useProjects()
   const { me } = useAuthSession()
   const userId = me?.user.id ?? ''
-  // Keys names its team in the address; the personal page resolves the
-  // cascade that reaches the person, through the team they are working in.
-  const teamId = (scope === 'team' ? namedTeamId : undefined) ?? me?.context.teamId ?? ''
+  // Both pages resolve the cascade through the team the person is working in.
+  const teamId = me?.context.teamId ?? ''
   const projectId = me?.context.projectId ?? ''
   const createSecret = useCreateSecret()
   const revokeSecret = useRevokeSecret()
   // `status`, not `tab`: the strip narrows the list rather than switching a
-  // section, and a host keeps `tab` (and Keys `scope`) for its own strip.
+  // section, and a host keeps `tab` for its own strip.
   const [tab, setTab] = useTabParam('status', SECRETS_TABS, 'active')
   const [createOpen, setCreateOpen] = useState(false)
   const [feedback, setFeedback] = useState<SettingsFeedback | null>(null)
@@ -122,21 +123,15 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
   const [pageSize, setPageSize] = usePageSizePreference(`access-keys:${scope}`)
   const copy = {
     cascade: t(`secrets.cascade.${scope}`),
-    eyebrow: t(scope === 'personal' ? 'common.user' : scope === 'team' ? 'team.team' : 'organization.organisation'),
+    eyebrow: t(scope === 'personal' ? 'common.user' : 'organization.organisation'),
     intro: t(`secrets.intro.${scope}`),
     title: t('secrets.title'),
   }
   const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
-  // Nothing this viewer may write here means no "New secret" at all: the
-  // upper pages are owner doorways, but their addresses still open for anyone.
+  // Nothing this viewer may write here means no "Add a key" at all: Keys is
+  // then what is in force, read, with whom to ask.
   const canCreate = secretCreationScopes(scope, { viewerIsOrganizationAdmin }).length > 0
-  // The level this page writes into. Personal needs none — the API binds a
-  // personal secret to the caller — and a project secret names its own.
-  const pageScopeId = scope === 'team'
-    ? teamId
-    : scope === 'organization'
-      ? me?.context.organizationId ?? ''
-      : ''
+  const contacts = useAdministratorContacts(scope === 'team' && !canCreate)
 
   const rowsByTab = useMemo(() => {
     const resolved = resolveSecretRows(secrets, scope, { projectId, teamId, userId })
@@ -228,6 +223,14 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
             then leads the body instead of stacking a second bar up there. */}
         {host?.tabs ? statusStrip : null}
         <FeedbackBanner feedback={feedback} />
+        {scope === 'team' && !canCreate ? (
+          <div className="grid justify-items-start gap-3">
+            <AdministratorContact names={contacts} what={operationsT('adminPages.keysRefusal')} />
+            <Link className="admin-button admin-button-secondary admin-button-compact" to="/settings/security?tab=keys">
+              {operationsT('adminPages.openSavedKeys')}
+            </Link>
+          </div>
+        ) : null}
         {/* The table owns its own frame and is never wrapped in a card
             (docs/standards/design-system.md → no nesting), which is also what
             gives the empty state room to breathe rather than pinning it to a
@@ -259,7 +262,7 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
           pageScope={scope}
           pending={createSecret.isPending}
           projects={projects}
-          scopeId={pageScopeId}
+          scopeIds={{ organization: me?.context.organizationId ?? '', team: teamId }}
           viewerIsOrganizationAdmin={viewerIsOrganizationAdmin}
         />
       ) : null}

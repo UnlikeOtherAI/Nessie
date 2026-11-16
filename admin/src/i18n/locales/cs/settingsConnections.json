@@ -655,12 +655,14 @@
     "companyAccounts": "Firemní účty",
     "accountsLoadError": "Tyto účty se nepodařilo načíst.",
     "accountsLoading": "Načítání účtů…",
-    "teamEmpty": "Tento tým zatím nemá nic připojeného.",
     "companyEmpty": "Zatím není připojen žádný firemní účet.",
-    "sharedMailboxes": "Sdílené schránky",
     "sharedMailboxDescription": "Připojte sdílenou schránku, například support@ nebo hello@, a vyberte, kteří agenti s ní mohou pracovat. Čtou a odpovídají živě; do Nessie se nic nekopíruje.",
     "mailboxConnectedNotice": "Připojeno. Vyberte, který sdílený agent může schránku používat: otevřete ji výše.",
-    "companyConnectionsOnlyAdmins": "Firemní připojení spravují pouze vlastníci a správci organizace."
+    "companyConnectionsOnlyAdmins": "Firemní připojení spravují pouze vlastníci a správci organizace.",
+    "companySubtitle": "Co firma připojila pro své agenty: pro tým {{team}} a pro celou organizaci.",
+    "sharedMailboxesFor": "Sdílené schránky týmu {{team}}",
+    "homepageOrganisation": "Domovská stránka pro celou organizaci",
+    "homepageTeam": "Domovská stránka pro tým {{team}}"
   },
   "mailboxAccountControls": {
     "live": "{{address}} · zprávy se čtou živě a do Nessie se nekopírují",

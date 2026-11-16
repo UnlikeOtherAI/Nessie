@@ -19,9 +19,10 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * - a place's model list holds only models hosted where it allows, and a
  *   model whose region is unknown fits only Anywhere;
  * - where models run is asked for before it is changed, Cancel sends
- *   nothing, and the levels shown follow the choice; a team is offered its
- *   organisation's place and the narrower ones, and nothing when the
- *   organisation fixed its choice;
+ *   nothing, and the levels shown follow the choice; on the same page the
+ *   team the person works in is offered its organisation's place and the
+ *   narrower ones, and nothing when the organisation fixed its choice;
+ *   somebody who does not choose is shown no control, only whom to ask;
  * - the agent picker lists a person's own plan and the levels by name, with
  *   the model in small type under each;
  * - an agent's level is named where it is shown.
@@ -175,20 +176,21 @@ try {
     await shoot(org, `${viewport.name}-residency-organisation-eu`)
     await org.close()
 
-    // A team: its organisation's place, or somewhere narrower.
-    const team = await open('scenario=residency-team')
-    const teamChoices = team.getByTestId('models-residency')
+    // The team the person is working in, on the same page: its organisation's place, or somewhere narrower.
+    const team = await open('scenario=residency&org=eu_us')
+    const teamChoices = team.getByTestId('models-team-residency')
     await teamChoices.waitFor({ timeout: 60_000 })
+    assert.equal(await team.getByRole('combobox').count(), 0, 'nothing on the page chooses whose models to show')
     assert.deepEqual(await teamChoices.getByRole('radio').evaluateAll((radios) => radios.map((radio) => radio.value)),
       ['inherit', 'eu'], 'nothing wider than the organisation is offered')
     await teamChoices.getByText('Same as the organisation (Europe and United States)', { exact: true }).waitFor()
-    assert.equal(await team.getByRole('switch', { name: 'Lock where models run for every team' }).count(), 0,
-      'a team locks nothing')
     await shoot(team, `${viewport.name}-residency-team`)
     await teamChoices.getByText('Europe only', { exact: true }).click()
     await team.getByRole('dialog').getByRole('button', { exact: true, name: 'Change' }).click()
     await team.waitForFunction(() => window.__modelTiersFixture.writes.length === 1)
     assert.deepEqual((await writesOf(team))[0].body, { scope: 'team', teamId: TEAM_ID, value: 'eu' })
+    // The levels shown are the team's: they follow its narrower choice.
+    await team.getByTestId('models-level-low').getByText('Runs on Ministral 3 8B · Mistral').waitFor()
     // Back to the organisation's is the team's own choice cleared.
     await teamChoices.getByText('Same as the organisation (Europe and United States)', { exact: true }).click()
     await team.getByRole('dialog').getByRole('button', { exact: true, name: 'Change' }).click()
@@ -196,13 +198,25 @@ try {
     assert.deepEqual((await writesOf(team))[1].body, { scope: 'team', teamId: TEAM_ID, value: null })
     await team.close()
 
-    const fixed = await open('scenario=residency-team&orglock=1')
-    await fixed.getByTestId('models-residency-fixed')
-      .getByText('The organisation has set Europe and United States for every team.', { exact: true })
-      .waitFor({ timeout: 60_000 })
-    assert.equal(await fixed.getByRole('radio').count(), 0, 'a fixed choice offers nothing to choose')
+    // Fixed for every team: the organisation's choice stays, and the team has none to make.
+    const fixed = await open('scenario=residency&org=eu_us&orglock=1')
+    await fixed.getByTestId('models-residency').waitFor({ timeout: 60_000 })
+    await fixed.getByTestId('models-level-low').waitFor()
+    assert.equal(await fixed.getByTestId('models-team-residency').count(), 0, 'a fixed choice offers the team nothing')
     await shoot(fixed, `${viewport.name}-residency-team-fixed`)
     await fixed.close()
+
+    // Somebody who does not choose reads what applies to their team, and whom to ask.
+    const member = await open('scenario=residency&org=eu_us&viewer=reader')
+    await member.getByTestId('administrator-contact').getByText('Ask Olivia Owner.', { exact: false })
+      .waitFor({ timeout: 60_000 })
+    await member.getByTestId('models-residency-in-force')
+      .getByText('Product uses Europe and United States.', { exact: false }).waitFor()
+    assert.equal(await member.getByRole('radio').count(), 0, 'a reader chooses nothing')
+    assert.equal(await member.getByRole('switch').count(), 0, 'a reader switches nothing')
+    assert.deepEqual(await writesOf(member), [])
+    await shoot(member, `${viewport.name}-residency-reader`)
+    await member.close()
 
     // The agent picker: a person's own plan, then the levels by name.
     const picker = await open('scenario=picker')

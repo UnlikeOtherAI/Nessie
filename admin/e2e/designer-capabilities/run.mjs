@@ -212,15 +212,14 @@ const main = async () => {
       }
     }
 
-    await page.goto(`${ADMIN_URL}/admin/connections?scope=team:${fixture.scope.teamId}`)
+    // Company connections is the working team's page; another team's account is reached by switching team.
+    await page.goto(`${ADMIN_URL}/admin/connections`)
     const browserRow = page.getByRole('row').filter({ hasText: 'cloud browser account' })
     const browserStatus = browserRow.locator('td').nth(1)
     await browserStatus.getByText('Connected', { exact: true }).waitFor()
     assert.equal(await browserStatus.getByText('Turned off', { exact: true }).count(), 0)
+    assert.equal(await page.getByText('Other browser team', { exact: true }).count(), 0)
     await page.screenshot({ path: resolve(screenshots, 'team-browser-connected.png'), fullPage: true })
-    await page.getByRole('radio', { name: 'Other browser team', exact: true }).click()
-    await browserStatus.getByText('Turned off', { exact: true }).waitFor()
-    await page.screenshot({ path: resolve(screenshots, 'other-team-browser-turned-off.png'), fullPage: true })
     await writeFile(resolve(screenshots, 'verification.json'), JSON.stringify({
       runIds, recoveries: truncatedInvocations, prematureFinalizations, result: 'passed', scriptedInference: true,
     }, null, 2))

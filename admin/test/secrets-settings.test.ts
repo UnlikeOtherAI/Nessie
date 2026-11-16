@@ -163,16 +163,14 @@ test('the two tabs split live secrets from dead ones, and each drops the column 
   assert.doesNotMatch(dead, />Revoke<\/button>/)
 })
 
-test('the organisation page drops the Scope column; the pages below keep it', () => {
-  const organization = renderTable({
-    pageScope: 'organization',
-    secrets: [organizationSecret],
-  })
+test('both pages name whose each key is, since each shows more than one level', () => {
+  const teamSecret = { ...secret, reference: 'secret_team', scopeId: 'team-1', scopeType: 'team' as const }
+  const keys = renderTable({ pageScope: 'team', secrets: [organizationSecret, teamSecret] })
   const personal = renderTable({ secrets: [organizationSecret, secret] })
 
-  // Every row there is the organisation's, so the column would say one word
-  // the page title already says.
-  assert.doesNotMatch(organization, /<span[^>]*>Scope<\/span>/)
+  assert.match(keys, /<span[^>]*>Scope<\/span>/)
+  assert.match(keys, /Organisation/)
+  assert.match(keys, /Team/)
   assert.match(personal, /<span[^>]*>Scope<\/span>/)
   assert.match(personal, /Organisation/)
   assert.match(personal, /Personal/)
@@ -181,10 +179,7 @@ test('the organisation page drops the Scope column; the pages below keep it', ()
 test('a page shows its own level and every level above it, never a sibling below', () => {
   const teamSecret = { ...secret, reference: 'secret_team', scopeId: 'team-1', scopeType: 'team' as const }
 
-  assert.equal(belongsToSecretsPage(organizationSecret, 'organization', precedenceContext), true)
-  assert.equal(belongsToSecretsPage(teamSecret, 'organization', precedenceContext), false)
-  assert.equal(belongsToSecretsPage(secret, 'organization', precedenceContext), false)
-
+  // Keys: the organisation's and the working team's, together.
   assert.equal(belongsToSecretsPage(organizationSecret, 'team', precedenceContext), true)
   assert.equal(belongsToSecretsPage(teamSecret, 'team', precedenceContext), true)
   assert.equal(belongsToSecretsPage(secret, 'team', precedenceContext), false)
@@ -434,9 +429,12 @@ test('an enabled content table opens in a near-fullscreen dialog', async () => {
   }
 })
 
+/** The form's "Available to" choice, when the page has more than one to offer. */
+const audiences = () => [...dom.window.document.querySelectorAll<HTMLElement>('[role="dialog"] [role="radio"]')]
+
 type DialogHarnessProps = {
   onCreate: (input: CreateSecretInput) => Promise<unknown>
-  pageScope?: 'personal' | 'team' | 'organization'
+  pageScope?: SecretPageScope
   viewerIsOrganizationAdmin?: boolean
 }
 
@@ -458,7 +456,7 @@ const SecretDialogHarness = ({
       pageScope,
       pending: false,
       projects: [project],
-      scopeId: pageScope === 'team' ? 'team-1' : 'org-1',
+      scopeIds: { organization: 'org-1', team: 'team-1' },
       viewerIsOrganizationAdmin,
     }),
   )
@@ -558,12 +556,15 @@ test('the lock switch exists exactly where something sits below', async () => {
     await openDialog(container, root, { onCreate: async () => undefined })
     assert.equal(lockSwitch(), null)
     // The personal page still offers Project, which does have levels below it.
-    assert.ok(dom.window.document.querySelector('select'))
+    assert.deepEqual(audiences().map((radio) => radio.textContent), ['Only me', 'A project'])
 
     await act(async () => root.render(h('div')))
     await openDialog(container, root, { onCreate: async () => undefined, pageScope: 'team' })
     assert.ok(lockSwitch())
-    // The team page writes one scope, so it shows no scope picker at all.
+    // Keys saves a key for the working team or for the whole organisation, and
+    // names no other team: nothing here is a list of teams to pick from.
+    assert.deepEqual(audiences().map((radio) => radio.textContent), ['This team', 'The whole organisation'])
+    assert.equal(audiences()[0]?.getAttribute('aria-checked'), 'true')
     assert.equal(dom.window.document.querySelector('select'), null)
   } finally {
     await act(async () => root.unmount())
@@ -656,9 +657,9 @@ test('a lock is sent only from a scope that can hold one', () => {
   )
 })
 
-test('no page offers a scope above its own level', () => {
-  assert.deepEqual(SECRET_CREATION_SCOPES.organization, ['organization'])
-  assert.deepEqual(SECRET_CREATION_SCOPES.team, ['team'])
+test('each page saves its own levels, opening on the narrower one', () => {
+  // Keys: the working team's, or the whole organisation's.
+  assert.deepEqual(SECRET_CREATION_SCOPES.team, ['team', 'organization'])
   assert.deepEqual(SECRET_CREATION_SCOPES.personal, ['personal', 'project'])
 })
 
@@ -676,8 +677,7 @@ test('only personal is anyone’s; every level above it is an organisation owner
   assert.deepEqual(secretCreationScopes('personal', other), ['personal'])
   // The owner doorways leave nothing for anyone else, reached by address or not.
   assert.deepEqual(secretCreationScopes('team', other), [])
-  assert.deepEqual(secretCreationScopes('organization', other), [])
-  assert.deepEqual(secretCreationScopes('team', owner), ['team'])
+  assert.deepEqual(secretCreationScopes('team', owner), ['team', 'organization'])
 })
 
 test('a page offers "New secret" only to a viewer with something to write there', () => {
@@ -695,18 +695,11 @@ test('a page offers "New secret" only to a viewer with something to write there'
   assert.match(panel, /viewerIsOrganizationAdmin=\{viewerIsOrganizationAdmin\}/)
 })
 
-// A select changes through React's `change` path, which its IE input fallback
-// never touches. That is why these cases assert what the form offers rather
-// than typing a key into it: once an earlier file left a focused input from
-// another window, the fallback throws on every focus and typed text never
-// reaches state. What a save posts is `buildSecretCreateInput`, above.
-const choose = async (select: HTMLSelectElement, value: string) => {
-  await act(async () => {
-    select.value = value
-    select.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
-  })
-}
-
+// Who a key is for is a row of radios; picking one is a click. These cases
+// assert what the form offers rather than typing a key into it: once an
+// earlier file left a focused input from another window, React's IE input
+// fallback throws on every focus and typed text never reaches state. What a
+// save posts is `buildSecretCreateInput`, above.
 const pickers = () => [...dom.window.document.querySelectorAll<HTMLSelectElement>('select')]
 
 test('an organisation owner may pick Project, and is then asked which project', async () => {
@@ -717,15 +710,15 @@ test('an organisation owner may pick Project, and is then asked which project', 
 
   try {
     await openDialog(container, root, { onCreate: async () => undefined, viewerIsOrganizationAdmin: true })
-    const [scope] = pickers()
-    assert.ok(scope, 'a Scope picker')
-    assert.deepEqual(Array.from(scope.options, (option) => option.value), ['personal', 'project'])
+    const [own, forProject] = audiences()
+    assert.ok(own && forProject, 'a choice of who the key is for')
+    assert.deepEqual(audiences().map((radio) => radio.textContent), ['Only me', 'A project'])
     // Personal first, as it always opens.
-    assert.equal(scope.value, 'personal')
+    assert.equal(own.getAttribute('aria-checked'), 'true')
     assert.doesNotMatch(dom.window.document.body.textContent ?? '', /Only an organisation owner/)
 
-    await choose(scope, 'project')
-    const [, project] = pickers()
+    await act(async () => forProject.click())
+    const [project] = pickers()
     assert.ok(project, 'picking Project asks which project')
     assert.deepEqual(Array.from(project.options, (option) => option.value), ['', 'project-1'])
     const form = project.closest('form')
@@ -753,7 +746,8 @@ test('anyone else is offered their own key only, and told who saves a project’
   try {
     await openDialog(container, root, { onCreate: async () => undefined, viewerIsOrganizationAdmin: false })
     assert.ok(dom.window.document.querySelector('[role="dialog"]'))
-    // No Project to pick, so no picker at all: Personal is the only write left.
+    // No Project to pick, so no choice at all: Personal is the only write left.
+    assert.equal(audiences().length, 0)
     assert.equal(pickers().length, 0)
     assert.match(
       dom.window.document.body.textContent ?? '',
