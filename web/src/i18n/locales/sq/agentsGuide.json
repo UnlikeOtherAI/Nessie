@@ -3,7 +3,7 @@
   "where": {
     "title": "Ku e gjeni",
     "items": [
-      "<strong>Admin</strong> në shiritin e majtë → <strong>Agjentët</strong>. Lista ka tre skeda: <strong>Të mi</strong>, <strong>Të përbashkëta</strong> dhe <strong>Të integruar</strong>.",
+      "<strong>Admin</strong> në shiritin e majtë → <strong>Agjentët</strong>. Një listë e vetme tregon çdo agjent që mund të shihni, me një fushë kërkimi sipër. Një etiketë pranë çdo emri tregon për kë punon agjenti: <strong>Vetëm unë</strong> ose <strong>I gjithë ekipi</strong>.",
       "<strong>Punëso një agjent</strong> në krye të kësaj liste, ose menuja <strong>Krijo</strong> → <strong>Agjent</strong>, nis të njëjtin rrjedhë.",
       "Zgjidhni një agjent në listë për të hapur faqen e tij. <strong>Hap bisedën</strong> në atë faqe bisedon me të.",
       "Në një bisedë me një agjent, <strong>Hap faqen e agjentit</strong> në shiritin e titullit hap faqen e tij. Në një ekran të vogël është nën <strong>Veprimet e tjera të faqes</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Asistenti juaj personal.</strong> Çdokush ka një. Biseda e tij është private për ju, dhe aty punon me lejet tuaja: dokumentet, llogaritë, projektet tuaja.",
       "<strong>Agjentët e integruar.</strong> Të shënuar me <strong>Ofruar nga Nessie</strong> dhe të njëjtë në çdo ekip. Secili ka një bisedë private me ju, punon aty me lejet tuaja dhe ndryshon vetëm kur përditësohet Nessie.",
-      "<strong>Agjentët tuaj.</strong> Ata që punësoni ju. Një agjent që punon vetëm për ju shfaqet te <strong>Të mi</strong>; një që punon për gjithë ekipin te <strong>Të përbashkëta</strong>."
+      "<strong>Agjentët tuaj.</strong> Ata që punësoni ju. Një agjent që punon vetëm për ju shënohet <strong>Vetëm unë</strong>; një që punon për gjithë ekipin shënohet <strong>I gjithë ekipi</strong>."
     ],
     "builtInIntro": "Agjentët e integruar janë:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dizajnuesi i paneleve</strong> — ndërton panele nga të dhënat tuaja.",
       "<strong>CFO</strong> — rindërton dhe mban librat e një kompanie nga regjistrat e saj reale, si drafte ose plotësisht.",
       "<strong>Dizajnuesi i wireframe-ve</strong> — redakton wireframe-e të klikueshme.",
-      "<strong>App Release Agent</strong> — Merr përsipër procesin ekzistues të publikimit të aplikacioneve ose ndihmon të krijohet një i ri. Hapni bisedën nga lista e agjentëve të integruar. Në përdorimin e parë, zgjidhni korrigjime të pavarura ose miratimin tuaj përfundimtar. Lidhni llogaritë dhe kompjuterët e nevojshëm. Agjenti kontrollon shënimet e versionit, pamjet e ekranit, përshkrimet dhe përputhshmërinë e API-së dhe ndjek orarin e lejet e dakorduara. Nëse qasja skadon, mund të duhet të hyni sërish."
+      "<strong>App Release Agent</strong> — Merr përsipër procesin ekzistues të publikimit të aplikacioneve ose ndihmon të krijohet një i ri. Hapeni nga lista e agjentëve. Në përdorimin e parë, zgjidhni korrigjime të pavarura ose miratimin tuaj përfundimtar. Lidhni llogaritë dhe kompjuterët e nevojshëm. Agjenti kontrollon shënimet e versionit, pamjet e ekranit, përshkrimet dhe përputhshmërinë e API-së dhe ndjek orarin e lejet e dakorduara. Nëse qasja skadon, mund të duhet të hyni sërish."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Kush mund ta përdorë dhe kush mund ta ndryshojë",
     "items": [
-      "<strong>Privat</strong> — vetëm ju mund ta shihni dhe t’i shkruani agjentit, dhe ai punon vetëm në bisedën tuaj private me të.",
-      "<strong>I përbashkët</strong> — agjenti mund të punojë në kanale të përbashkëta. Njerëzit që i shohin ato kanale mund ta gjejnë; ata që mund të postojnë atje mund t’i drejtohen. Shtojeni në një kanal nga <strong>Detajet</strong> e kanalit → <strong>Agjentët</strong>.",
+      "<strong>Vetëm unë</strong> — vetëm ju mund ta shihni dhe t’i shkruani agjentit, dhe ai punon vetëm në bisedën tuaj private me të.",
+      "<strong>I gjithë ekipi</strong> — agjenti mund të punojë në kanale të përbashkëta. Njerëzit që i shohin ato kanale mund ta gjejnë; ata që mund të postojnë atje mund t’i drejtohen. Shtojeni në një kanal nga <strong>Detajet</strong> e kanalit → <strong>Agjentët</strong>.",
       "Për kë punon një agjent, vetëm për ju apo për gjithë ekipin, zgjidhet kur e punësoni dhe nuk mund të ndryshohet më pas."
     ],
     "ownershipIntro": "<strong>Të avancuara</strong> → <strong>Qasja</strong> → <strong>Kush mund ta përdorë</strong> thotë kush e menaxhon agjentin:",
@@ -237,7 +237,7 @@
     "title": "Çfarë do të thonë fjalët",
     "items": [
       "<strong>Ofruar nga Nessie</strong> — agjent i integruar. Mund ta lexoni faqen e tij, por konfigurimi i tij ndryshon vetëm kur përditësohet Nessie.",
-      "<strong>Privat</strong> / <strong>I përbashkët</strong> — kush mund ta shohë agjentin dhe ta përdorë.",
+      "<strong>Vetëm unë</strong> / <strong>I gjithë ekipi</strong> — për kë punon agjenti.",
       "<strong>I zotëruar nga ju</strong> / <strong>I zotëruar nga ekipi</strong> — kush mund ta ndryshojë.",
       "<strong>Ndihmës</strong> — një agjent i përkohshëm që nisi një tjetër për një pjesë të punës së tij.",
       "<strong>Kërkon vëmendje</strong> — te skeda Rreth: diçka e ndalon agjentin të punojë siç duhet, si një model që nuk ofrohet më ose një aktivizues që u ndal. Lidhet me rregullimin."

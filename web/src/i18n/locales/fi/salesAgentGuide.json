@@ -48,7 +48,7 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
-      "Agentti: <strong>Ylläpito</strong> › <strong>Agentit</strong> › <strong>Jaetut</strong>, sitten sen <strong>Käyttöoikeudet</strong>- ja <strong>Asetukset</strong>-välilehdet.",
+      "Agentti: <strong>Ylläpito</strong> › <strong>Agentit</strong>, avaa sitten se: <strong>Tietoja</strong> sisältää sen asetukset ja <strong>Tarkemmat</strong> › <strong>Käyttöoikeudet</strong> sen, mihin se pääsee.",
       "Lähde: <strong>Docs</strong>, kansio, jossa listasi on, sitten <strong>Jakaminen ja asetukset</strong>.",
       "Kanava: <strong>Ylläpito</strong> › <strong>Clients</strong>, sitten kanavan sivu.",
       "Tulos: <strong>Clients</strong> › <strong>Lähtevät</strong> › <strong>Tarkistettavana</strong>, ja tietueet kohdissa <strong>Clients</strong> › <strong>Kontaktit</strong> ja <strong>Yritykset</strong>."
@@ -70,7 +70,7 @@
       "Valitse tiimin vaihtaja tiimi, jolle agentti työskentelee. Kaikki alla tapahtuu siinä tiimissä.",
       "Avaa <strong>Ylläpito</strong> › <strong>Agentit</strong> ja paina <strong>Palkkaa agentti</strong>.",
       "Kuvaile työ HR-päällikölle, esimerkiksi: ”Jaettu agentti, joka tutkii pubeja listastamme Docsissa, säilyttää löydöksensä CRM:ssä ja valmistelee ensimmäisen sähköpostin, jonka tarkistamme. Se ei koskaan lähetä mitään.” Valitse <strong>Koko tiimi</strong>.",
-      "Tarkista nimi, ohjeet ja malli <strong>Luonnoksesta</strong> ja paina sitten <strong>Palkkaa</strong>. Se ilmestyy kohtaan <strong>Jaetut</strong>."
+      "Tarkista nimi, ohjeet ja malli <strong>Luonnoksesta</strong> ja paina sitten <strong>Palkkaa</strong>. Se ilmestyy agenttiluetteloon merkittynä <strong>Koko tiimi</strong>."
     ],
     "after": [
       "Lisää agenttien palkkaamisesta ja pystyttämisestä: <agents>Agentit</agents>."

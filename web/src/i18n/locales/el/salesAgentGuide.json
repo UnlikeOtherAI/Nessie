@@ -48,7 +48,7 @@
   "where": {
     "title": "Πού το βρίσκετε",
     "items": [
-      "Ο agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Κοινόχρηστοι</strong>, και μετά οι καρτέλες <strong>Πρόσβαση</strong> και <strong>Ρυθμίσεις</strong>.",
+      "Ο agent: <strong>Admin</strong> › <strong>Agents</strong>, και μετά ανοίξτε τον: το <strong>Σχετικά</strong> περιέχει τις ρυθμίσεις του και το <strong>Για προχωρημένους</strong> › <strong>Πρόσβαση</strong> όσα μπορεί να φτάσει.",
       "Η πηγή: <strong>Docs</strong>, ο φάκελος με τη λίστα σας, και μετά <strong>Κοινοποίηση &amp; ρυθμίσεις</strong>.",
       "Το κανάλι: <strong>Admin</strong> › <strong>Clients</strong>, και μετά η σελίδα του καναλιού.",
       "Το αποτέλεσμα: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Προς έλεγχο</strong>, και οι εγγραφές στα <strong>Clients</strong> › <strong>Επαφές</strong> και <strong>Επιχειρήσεις</strong>."
@@ -70,7 +70,7 @@
       "Χρησιμοποιήστε τον επιλογέα ομάδας για να επιλέξετε την ομάδα για την οποία θα δουλεύει ο agent. Όλα όσα ακολουθούν γίνονται σε αυτή την ομάδα.",
       "Ανοίξτε <strong>Admin</strong> › <strong>Agents</strong> και πατήστε <strong>Πρόσληψη agent</strong>.",
       "Περιγράψτε τη δουλειά στον Υπεύθυνο HR, για παράδειγμα: «Ένας κοινόχρηστος agent που ερευνά pubs από τη λίστα μας στα Docs, κρατά ό,τι βρίσκει στο CRM και ετοιμάζει ένα πρώτο email για να το ελέγξουμε. Δεν στέλνει ποτέ τίποτα.» Επιλέξτε <strong>Όλη η ομάδα</strong>.",
-      "Ελέγξτε το όνομα, τις οδηγίες και το μοντέλο στο <strong>Προσχέδιο</strong> και μετά πατήστε <strong>Πρόσληψη</strong>. Εμφανίζεται κάτω από τους <strong>Κοινόχρηστους</strong>."
+      "Ελέγξτε το όνομα, τις οδηγίες και το μοντέλο στο <strong>Προσχέδιο</strong> και μετά πατήστε <strong>Πρόσληψη</strong>. Εμφανίζεται στη λίστα των agents με την ένδειξη <strong>Όλη η ομάδα</strong>."
     ],
     "after": [
       "Περισσότερα για την πρόσληψη και τη ρύθμιση agents: <agents>Agents</agents>."

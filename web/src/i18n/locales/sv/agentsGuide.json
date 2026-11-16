@@ -3,7 +3,7 @@
   "where": {
     "title": "Så hittar du det",
     "items": [
-      "<strong>Admin</strong> i den vänstra listen → <strong>Agenter</strong>. Listan har tre flikar: <strong>Mina</strong>, <strong>Delade</strong> och <strong>Inbyggda</strong>.",
+      "<strong>Admin</strong> i den vänstra listen → <strong>Agenter</strong>. En lista visar varje agent du kan se, med ett sökfält ovanför. En etikett vid varje namn visar vem agenten arbetar för: <strong>Bara jag</strong> eller <strong>Hela teamet</strong>.",
       "<strong>Anställ en agent</strong> överst i listan, eller menyn <strong>Skapa</strong> → <strong>Agent</strong>, startar samma flöde.",
       "Välj en agent i listan för att öppna dess sida. <strong>Öppna konversation</strong> på sidan startar en konversation med den.",
       "I en konversation med en agent öppnar <strong>Öppna agentsidan</strong> i namnraden dess sida. På en liten skärm finns den under <strong>Fler sidåtgärder</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Din personliga assistent.</strong> Alla har en. Dess konversation är privat för dig, och där arbetar den med dina behörigheter: dina dokument, dina konton, dina projekt.",
       "<strong>Inbyggda agenter.</strong> Markerade med <strong>Tillhandahålls av Nessie</strong> och likadana i varje team. Varje agent har en privat konversation med dig, arbetar med dina behörigheter där och ändras bara när Nessie uppdateras.",
-      "<strong>Dina egna agenter.</strong> De du anställer. En agent som bara arbetar för dig visas under <strong>Mina</strong>; en som arbetar för hela teamet under <strong>Delade</strong>."
+      "<strong>Dina egna agenter.</strong> De du anställer. En agent som bara arbetar för dig är märkt <strong>Bara jag</strong>; en som arbetar för hela teamet är märkt <strong>Hela teamet</strong>."
     ],
     "builtInIntro": "De inbyggda agenterna är:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dashboard Designer</strong> — bygger instrumentpaneler utifrån dina data.",
       "<strong>CFO</strong> — bygger upp och för ett företags bokföring från dess verkliga underlag, som utkast eller i sin helhet.",
       "<strong>Wireframe Designer</strong> — redigerar klickbara wireframes.",
-      "<strong>App Release Agent</strong> — Tar över en befintlig process för appreleaser eller hjälper till att skapa en. Öppna samtalet från listan över inbyggda agenter. Välj självständiga rättelser eller ditt slutliga godkännande vid första användningen. Anslut nödvändiga konton och datorer. Agenten kontrollerar versionsinformation, skärmbilder, beskrivningar och API-kompatibilitet och följer överenskommen tidsplan och publiceringsbehörighet. Utgången åtkomst kan kräva ny inloggning."
+      "<strong>App Release Agent</strong> — Tar över en befintlig process för appreleaser eller hjälper till att skapa en. Öppna den från agentlistan. Välj självständiga rättelser eller ditt slutliga godkännande vid första användningen. Anslut nödvändiga konton och datorer. Agenten kontrollerar versionsinformation, skärmbilder, beskrivningar och API-kompatibilitet och följer överenskommen tidsplan och publiceringsbehörighet. Utgången åtkomst kan kräva ny inloggning."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Vem som kan använda den och vem som kan ändra den",
     "items": [
-      "<strong>Privat</strong> — bara du kan se och skriva till agenten, och den arbetar bara i din privata konversation med den.",
-      "<strong>Delad</strong> — agenten kan arbeta i delade kanaler. Personer som kan se de kanalerna kan hitta den; personer som kan skriva där kan vända sig till den. Lägg till den i en kanal via kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>.",
+      "<strong>Bara jag</strong> — bara du kan se och skriva till agenten, och den arbetar bara i din privata konversation med den.",
+      "<strong>Hela teamet</strong> — agenten kan arbeta i delade kanaler. Personer som kan se de kanalerna kan hitta den; personer som kan skriva där kan vända sig till den. Lägg till den i en kanal via kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>.",
       "Vem en agent arbetar för, bara du eller hela teamet, väljs när du anställer den och kan inte ändras i efterhand."
     ],
     "ownershipIntro": "<strong>Avancerat</strong> → <strong>Åtkomst</strong> → <strong>Vem som får använda den</strong> visar vem som hanterar agenten:",
@@ -237,7 +237,7 @@
     "title": "Vad orden betyder",
     "items": [
       "<strong>Tillhandahålls av Nessie</strong> — en inbyggd agent. Du kan läsa dess sida, men dess uppsättning ändras bara när Nessie uppdateras.",
-      "<strong>Privat</strong> / <strong>Delad</strong> — vem som kan se och använda agenten.",
+      "<strong>Bara jag</strong> / <strong>Hela teamet</strong> — vem agenten arbetar för.",
       "<strong>Ägs av dig</strong> / <strong>Ägs av teamet</strong> — vem som kan ändra den.",
       "<strong>Hjälpare</strong> — en tillfällig agent som en annan agent startade för en del av sitt arbete.",
       "<strong>Behöver uppmärksamhet</strong> — på fliken Om: något hindrar agenten från att arbeta som den ska, till exempel en modell som inte längre erbjuds eller en utlösare som stannat. Det länkar till åtgärden."

@@ -48,7 +48,7 @@
   "where": {
     "title": "Så hittar du det",
     "items": [
-      "Agenten: <strong>Admin</strong> › <strong>Agenter</strong> › <strong>Delade</strong>, sedan dess flikar <strong>Åtkomst</strong> och <strong>Inställningar</strong>.",
+      "Agenten: <strong>Admin</strong> › <strong>Agenter</strong>, öppna den sedan: <strong>Om</strong> innehåller dess inställningar och <strong>Avancerat</strong> › <strong>Åtkomst</strong> vad den får nå.",
       "Källan: <strong>Dokument</strong>, mappen med din lista, sedan <strong>Delning & inställningar</strong>.",
       "Kanalen: <strong>Admin</strong> › <strong>Clients</strong>, sedan kanalens sida.",
       "Resultatet: <strong>Clients</strong> › <strong>Utkorg</strong> › <strong>Att granska</strong>, och posterna under <strong>Clients</strong> › <strong>Kontakter</strong> och <strong>Företag</strong>."
@@ -70,7 +70,7 @@
       "Använd teamväxlaren för att välja det team agenten ska arbeta för. Allt nedan sker i det teamet.",
       "Öppna <strong>Admin</strong> › <strong>Agenter</strong> och tryck på <strong>Anställ en agent</strong>.",
       "Beskriv uppdraget för HR-chefen, till exempel: ”En delad agent som researchar pubar från vår lista i Dokument, sparar det den hittar i CRM:et och förbereder ett första e-postmeddelande för oss att kontrollera. Den skickar aldrig något.” Välj <strong>Hela teamet</strong>.",
-      "Kontrollera namnet, instruktionerna och modellen i <strong>Utkastet</strong> och tryck sedan på <strong>Anställ</strong>. Den visas under <strong>Delade</strong>."
+      "Kontrollera namnet, instruktionerna och modellen i <strong>Utkastet</strong> och tryck sedan på <strong>Anställ</strong>. Den visas i agentlistan, märkt <strong>Hela teamet</strong>."
     ],
     "after": [
       "Mer om att anställa och sätta upp agenter: <agents>Agenter</agents>."

@@ -3,7 +3,7 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "Sol menüde <strong>Yönetici</strong> → <strong>Ajanlar</strong>. Listede üç sekme vardır: <strong>Benim</strong>, <strong>Paylaşılan</strong> ve <strong>Yerleşik</strong>.",
+      "Sol menüde <strong>Yönetici</strong> → <strong>Ajanlar</strong>. Tek bir liste görebildiğiniz her ajanı gösterir; üstünde bir arama alanı bulunur. Her adın yanındaki etiket ajanın kimin için çalıştığını söyler: <strong>Sadece ben</strong> ya da <strong>Tüm ekip</strong>.",
       "Bu listenin üstündeki <strong>Ajan işe al</strong> ya da <strong>Oluştur</strong> menüsü → <strong>Ajan</strong>, aynı akışı başlatır.",
       "Sayfasını açmak için listeden bir ajan seçin. Bu sayfadaki <strong>Sohbeti aç</strong>, onunla konuşmanızı sağlar.",
       "Tek bir ajanla olan bir sohbetin başlık çubuğundaki <strong>Ajan sayfasını aç</strong>, sayfasını açar. Küçük bir ekranda <strong>Diğer sayfa işlemleri</strong> altındadır."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Kişisel Asistanınız.</strong> Herkesin bir tanesi vardır. Sohbeti yalnızca size özeldir ve orada sizin izinlerinizle çalışır: belgeleriniz, hesaplarınız, projeleriniz.",
       "<strong>Yerleşik ajanlar.</strong> <strong>Nessie tarafından sağlanır</strong> olarak işaretlidirler ve her ekipte aynıdırlar. Her biri sizinle özel bir sohbete sahiptir, orada sizin izinlerinizle çalışır ve yalnızca Nessie güncellendiğinde değişir.",
-      "<strong>Kendi ajanlarınız.</strong> İşe aldıklarınız. Yalnızca sizin için çalışan bir ajan <strong>Benim</strong> altında, tüm ekip için çalışan bir ajan ise <strong>Paylaşılan</strong> altında görünür."
+      "<strong>Kendi ajanlarınız.</strong> İşe aldıklarınız. Yalnızca sizin için çalışan bir ajan <strong>Sadece ben</strong> etiketini, tüm ekip için çalışan bir ajan ise <strong>Tüm ekip</strong> etiketini taşır."
     ],
     "builtInIntro": "Yerleşik ajanlar şunlardır:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dashboard Designer</strong> — verilerinizden gösterge panoları oluşturur.",
       "<strong>CFO</strong> — bir şirketin defterlerini gerçek kayıtlarından yeniden oluşturur ve tutar; taslak olarak ya da tamamen.",
       "<strong>Wireframe Designer</strong> — tıklanabilir wireframe’leri düzenler.",
-      "<strong>App Release Agent</strong> — Mevcut uygulama yayımlama sürecini devralır veya yeni bir süreç oluşturmaya yardımcı olur. Yerleşik ajanlar listesinden görüşmeyi açın. İlk kullanımda bağımsız düzeltmeleri veya son onayınızı seçin. Gerekli hesapları ve bilgisayarları bağlayın. Ajan sürüm notlarını, ekran görüntülerini, açıklamaları ve API uyumluluğunu denetler; kararlaştırılan takvime ve yayımlama izinlerine uyar. Erişim süresi dolarsa yeniden oturum açmanız gerekebilir."
+      "<strong>App Release Agent</strong> — Mevcut uygulama yayımlama sürecini devralır veya yeni bir süreç oluşturmaya yardımcı olur. Ajanlar listesinden açın. İlk kullanımda bağımsız düzeltmeleri veya son onayınızı seçin. Gerekli hesapları ve bilgisayarları bağlayın. Ajan sürüm notlarını, ekran görüntülerini, açıklamaları ve API uyumluluğunu denetler; kararlaştırılan takvime ve yayımlama izinlerine uyar. Erişim süresi dolarsa yeniden oturum açmanız gerekebilir."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Kim kullanabilir ve kim değiştirebilir",
     "items": [
-      "<strong>Özel</strong> — ajanı yalnızca siz görebilir ve ona mesaj gönderebilirsiniz; ajan yalnızca sizinle olan özel sohbetinizde çalışır.",
-      "<strong>Paylaşılan</strong> — ajan paylaşılan kanallarda çalışabilir. Bu kanalları görebilen kişiler onu bulabilir; oraya yazabilen kişiler ona hitap edebilir. Kanala, kanalın <strong>Ayrıntılar</strong> → <strong>Ajanlar</strong> bölümünden ekleyin.",
+      "<strong>Sadece ben</strong> — ajanı yalnızca siz görebilir ve ona mesaj gönderebilirsiniz; ajan yalnızca sizinle olan özel sohbetinizde çalışır.",
+      "<strong>Tüm ekip</strong> — ajan paylaşılan kanallarda çalışabilir. Bu kanalları görebilen kişiler onu bulabilir; oraya yazabilen kişiler ona hitap edebilir. Kanala, kanalın <strong>Ayrıntılar</strong> → <strong>Ajanlar</strong> bölümünden ekleyin.",
       "Bir ajanın kimin için çalışacağı, yalnızca sizin için mi yoksa tüm ekip için mi, işe alırken seçilir ve sonradan değiştirilemez."
     ],
     "ownershipIntro": "<strong>Gelişmiş</strong> → <strong>Erişim</strong> → <strong>Kimin kullanabileceği</strong>, ajanı kimin yönettiğini söyler:",
@@ -237,7 +237,7 @@
     "title": "Sözcüklerin anlamı",
     "items": [
       "<strong>Nessie tarafından sağlanır</strong> — bir yerleşik ajan. Sayfasını okuyabilirsiniz, ama kurulumu yalnızca Nessie güncellendiğinde değişir.",
-      "<strong>Özel</strong> / <strong>Paylaşılan</strong> — ajanı kimin görebileceği ve kullanabileceği.",
+      "<strong>Sadece ben</strong> / <strong>Tüm ekip</strong> — ajanın kimin için çalıştığı.",
       "<strong>Size ait</strong> / <strong>Ekip sahipli</strong> — ajanı kimin değiştirebileceği.",
       "<strong>Yardımcı</strong> — başka bir ajanın işinin bir bölümü için başlattığı geçici ajan.",
       "<strong>Dikkat gerekiyor</strong> — Hakkında sekmesinde: ajanın olması gerektiği gibi çalışmasını engelleyen bir şey var, örneğin artık sunulmayan bir model ya da durmuş bir tetikleyici. Düzeltmeye bağlanır."
