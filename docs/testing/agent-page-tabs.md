@@ -31,3 +31,26 @@ Shell traffic belongs to the integrated request-budget gate.
 `AGENT_TABS_PHASE=before` labels base-revision evidence; the budget assertion
 must fail on that revision. Existing trigger, agent-skills, specialist-teams
 and to-do browser journeys retain their functional coverage.
+
+## Integrated browser verification
+
+Run these commands from the repository root. Use `NESSIE_API_PORT=5661`,
+`NESSIE_ADMIN_PORT=5662`, `NAV_E2E_API_PORT=5661`, `NAV_E2E_ADMIN_PORT=5662`
+and `CHROMIUM_PATH` pointing to the installed Chromium or Chrome executable.
+All evidence variables below must point outside the checkout.
+
+| Command | Evidence variable |
+| --- | --- |
+| `pnpm --filter @nessie/admin test:e2e:agent-tabs` | `AGENT_TABS_EVIDENCE_DIR` |
+| `pnpm --filter @nessie/admin test:e2e:agent-triggers` | `NESSIE_LOG_HISTORY_EVIDENCE_DIR` |
+| `pnpm --filter @nessie/admin test:e2e:agent-skills` | `PLATFORM_SKILLS_SCREENSHOT_DIRECTORY` |
+| `pnpm --filter @nessie/admin test:e2e:agent-skills-unreachable` | `PLATFORM_SKILLS_SCREENSHOT_DIRECTORY` |
+| `pnpm --filter @nessie/admin test:e2e:specialist-teams` | `NESSIE_SPECIALIST_TEAM_SCREENSHOTS` |
+| `pnpm --filter @nessie/admin test:e2e:todo-progress` | `TODO_PROGRESS_EVIDENCE` |
+| `pnpm --filter @nessie/admin test:e2e:personal-todos` | `PERSONAL_TODOS_EVIDENCE` |
+
+Use `NAV_E2E_ADMIN_MODE=preview` and the production admin bundle for the
+request-budget fixture (`agent-tabs`). Use `NAV_E2E_ADMIN_MODE=dev` for the
+existing functional fixtures; `todo-progress` explicitly requires Vite.
+The browser fixtures stub API transport and need no database. The server
+regressions require an isolated, migrated `DATABASE_URL`.
