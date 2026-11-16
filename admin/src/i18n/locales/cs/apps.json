@@ -558,7 +558,8 @@
     "setup": "Použijte Odoo 19 nebo novější s přístupem k externímu API. Zadejte adresu webu Odoo a klíč API ze svého účtu Odoo. Název databáze přidejte pouze tehdy, pokud jej server vyžaduje. Klíč nevkládejte do konverzací.",
     "urlLabel": "Adresa webu Odoo",
     "databaseLabel": "Název databáze (nepovinné)",
-    "invalidUrl": "Zadejte adresu webu HTTPS bez cesty, hesla nebo dotazu."
+    "invalidUrl": "Zadejte adresu webu HTTPS bez cesty, hesla nebo dotazu.",
+    "invalidDatabase": "Zadejte název databáze na jednom řádku, nejvýše 200 znaků."
   },
   "googleAnalytics": {
     "setup": "Přihlaste se účtem Google, který má přístup ke čtení vašich služeb Google Analytics 4. Nessie požaduje přístup k Analytics pouze pro čtení; vaše služby nemůže měnit."

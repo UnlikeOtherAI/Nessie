@@ -193,7 +193,7 @@ const Fixture = () => {
   return (
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider><ApiClientProvider client={apiClient}><BrowserRouter>
-      <main className="min-h-screen bg-[color:var(--bg)] p-8 text-[color:var(--tx)]">
+      <main className="min-h-screen bg-[color:var(--bg)] p-4 text-[color:var(--tx)] sm:p-8">
         {connectorView === 'shelf' ? <IntegrationsShelf onBrowseAll={() => undefined} /> : connectorView ? (
           <div className="grid gap-6">
             <AppDetailHero app={connectorApp} onConnect={() => setDialogOpen(true)} />
