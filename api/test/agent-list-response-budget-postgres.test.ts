@@ -43,6 +43,7 @@ databaseTest('the complete row response includes owner sources and page availabi
       tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: 'response-budget' } })
     registerAgentIndexRoutes(app, { prisma, personDisplays: createLivePersonDisplayResolver(),
       requireActorContext: () => actor } as unknown as RouteDeps)
+    const overBudget: string[] = []
     for (const mode of ['ordinary', 'mixed']) for (const limit of [1, 25, 100]) {
       await flush(); queries = 0
       const response = await app.inject({ method: 'GET',
@@ -58,10 +59,12 @@ databaseTest('the complete row response includes owner sources and page availabi
         assert.ok(rows[0]?.availability, 'a built-in availability arrives with its row')
       }
       console.log(`agents endpoint: ${mode}, ${limit} rows, ${queries} database queries, 0 UOA calls (local mode)`)
+      if (queries > 6) overBudget.push(`${mode}: ${limit} rows, ${queries} queries`)
     }
     const legacy = await app.inject({ method: 'GET', url: '/api/agents?scope=all&listTab=all&limit=1&q=Agent' })
     assert.equal(legacy.statusCode, 200, legacy.body)
     AgentCatalogueRecordSchema.array().parse(legacy.json().data)
+    assert.deepEqual(overBudget, [], 'the complete list response must use six database queries or fewer')
   } finally {
     await app.close()
     await prisma.agent.deleteMany({ where: { organizationId: org.id } })
