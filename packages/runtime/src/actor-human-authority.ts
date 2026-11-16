@@ -49,8 +49,11 @@ export const prepareActorHumanAuthority = async (
   if (prepared.decision.status !== 'allowed' || !prepared.receipt) return { decision: prepared.decision }
   if (scope.uoaIdentity) Object.freeze(scope.uoaIdentity)
   Object.freeze(scope)
+  const live = prepared.decision.entitlements
+  const readDecision = { ...prepared.decision, entitlements: live.kind === 'uoa'
+    ? { ...live, teamIds: [...live.teamIds], teamRoles: { ...live.teamRoles } } : { ...live } }
   const carrier: Carrier = Object.freeze({ admission, receipt: prepared.receipt,
-    scope, binding: bindingOf(actor, scope), readDecision: prepared.decision,
+    scope, binding: bindingOf(actor, scope), readDecision,
     readBy: Math.min(Date.now() + 60_000, prepared.decision.recheckBy?.getTime() ?? Infinity) })
   const actorContext: CarriedActor = { ...actor, [authorityCarrier]: carrier }
   return { decision: prepared.decision, actorContext }
