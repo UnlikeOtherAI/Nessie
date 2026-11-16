@@ -48,10 +48,7 @@ pub fn show(app: &AppHandle, focus: bool) -> Result<(), String> {
                     event,
                     tauri::WindowEvent::Focused(false) | tauri::WindowEvent::Destroyed
                 ) {
-                    *app.state::<super::NativeDictation>()
-                        .shortcut_suspended
-                        .lock()
-                        .unwrap() = false;
+                    super::end_shortcut_capture(&app);
                 }
             }
         });

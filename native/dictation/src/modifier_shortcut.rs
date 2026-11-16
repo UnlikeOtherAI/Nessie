@@ -161,6 +161,79 @@ mod platform {
             }
         }
     }
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        fn send(keys: &[(u16, bool)]) -> Result<(), std::io::Error> {
+            let inputs: Vec<INPUT> = keys
+                .iter()
+                .map(|&(key, down)| INPUT {
+                    r#type: INPUT_KEYBOARD,
+                    Anonymous: INPUT_0 {
+                        ki: KEYBDINPUT {
+                            wVk: key,
+                            wScan: 0,
+                            dwFlags: if down { 0 } else { KEYEVENTF_KEYUP },
+                            time: 0,
+                            dwExtraInfo: 0,
+                        },
+                    },
+                })
+                .collect();
+            let sent = unsafe {
+                SendInput(
+                    inputs.len() as u32,
+                    inputs.as_ptr(),
+                    std::mem::size_of::<INPUT>() as i32,
+                )
+            };
+            if sent == inputs.len() as u32 {
+                Ok(())
+            } else {
+                Err(std::io::Error::last_os_error())
+            }
+        }
+        struct Release;
+        impl Drop for Release {
+            fn drop(&mut self) {
+                let _ = send(&[(VK_LMENU, false), (VK_LSHIFT, false)]);
+            }
+        }
+        #[test]
+        #[ignore = "interactive Windows desktop: sends only Alt/Shift, outside CI"]
+        fn windows_delivers_each_modifier_order_once_after_release() {
+            let (send_event, receive) = mpsc::channel();
+            let listener = Listener::start(move || {
+                let _ = send_event.send(());
+            })
+            .unwrap();
+            let _release = Release;
+            for (first, second) in [(VK_LMENU, VK_LSHIFT), (VK_LSHIFT, VK_LMENU)] {
+                send(&[(first, true), (second, true)]).expect("interactive desktop input");
+                assert!(matches!(
+                    receive.recv_timeout(std::time::Duration::from_millis(150)),
+                    Err(mpsc::RecvTimeoutError::Timeout)
+                ));
+                send(&[(second, false), (first, false)]).expect("interactive desktop release");
+                receive
+                    .recv_timeout(std::time::Duration::from_secs(2))
+                    .expect("native modifier release");
+                assert!(receive.try_recv().is_err());
+            }
+            drop(listener);
+            send(&[
+                (VK_LMENU, true),
+                (VK_LSHIFT, true),
+                (VK_LSHIFT, false),
+                (VK_LMENU, false),
+            ])
+            .unwrap();
+            assert!(matches!(
+                receive.recv_timeout(std::time::Duration::from_millis(150)),
+                Err(mpsc::RecvTimeoutError::Disconnected)
+            ));
+        }
+    }
 }
 
 #[cfg(target_os = "macos")]

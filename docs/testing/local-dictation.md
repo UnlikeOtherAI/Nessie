@@ -362,6 +362,13 @@ and global event monitors, through one release-state recognizer. They observe
 physical key state without swallowing keys, reading text or keeping a key log.
 Mac global keyboard observation needs Accessibility, as automatic insertion does.
 Changing the shortcut or disabling bundled global dictation removes its listener.
+The editor temporarily uses the same native observer when the OS withholds a
+modifier keyup from its WebView; Cancel, losing focus and closing the window
+remove that temporary observer. A Windows-only acceptance test sends Alt/Shift
+through the real Win32 interface in an interactive desktop session:
+`cargo test --manifest-path native/dictation/Cargo.toml --features capture modifier_shortcut::platform::tests::windows_delivers_each_modifier_order_once_after_release -- --ignored --test-threads=1`.
+It covers both press/release orders and listener removal. It is explicitly
+ignored in ordinary suites and CI; service/session-0 shells cannot inject input.
 
 The iOS keyboard requests Full Access for a protected local result handoff.
 Record and finish in the foreground app, return using Back or the app switcher,
