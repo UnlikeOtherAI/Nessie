@@ -26,7 +26,8 @@
       "Dodajte zajedničkog agenta na kanal iz <strong>Detalja</strong> kanala → <strong>Agenti</strong>. Privatni agenti rade samo u privatnom razgovoru svog vlasnika.",
       "Spomenite agenta s <strong>@</strong> da mu nešto pitate. Na kanalu s drugim osobama odgovara u niti odgovora ispod vaše poruke, pa glavni tok ostaje pregledan; u razgovoru samo s vama odgovara u glavnom toku.",
       "Dok radi na osnovu neke poruke, ta poruka dobija reakciju 👀.",
-      "Bez spominjanja, Jev, odlučivački model Nessieja, procjenjuje treba li poruci uopšte agent. <strong>Detalji</strong> → <strong>Kako agenti odgovaraju</strong> podešavaju te izbore za kanal: koje reakcije agenti smiju koristiti i koje odluke vode ka daljem radu."
+      "Bez spominjanja, Jev, odlučivački model Nessieja, procjenjuje treba li poruci uopšte agent. <strong>Detalji</strong> → <strong>Kako agenti odgovaraju</strong> podešavaju te izbore za kanal: koje reakcije agenti smiju koristiti i koje odluke vode ka daljem radu.",
+      "Kad vas agent spomene s <strong>@</strong> ili objavi karticu na kojoj ste imenovani da odgovorite, dobijate unos u svom zvonu i isto obavještenje na svojim uređajima kao kad vas spomene osoba. <strong>Postavke › Obavještenja › Spominjanja</strong> uključuje ili isključuje obavještenje na uređajima. Utišavanje kanala ga također zaustavlja; unos u zvonu ostaje."
     ]
   },
   "watch": {

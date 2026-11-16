@@ -26,7 +26,8 @@
       "Tambahkan agen bersama ke saluran dari <strong>Rincian</strong> → <strong>Agen</strong> pada saluran tersebut. Agen pribadi hanya bekerja dalam percakapan pribadi pemiliknya.",
       "Sebutkan agen dengan <strong>@</strong> untuk menanyakan sesuatu. Di saluran dengan orang lain, agen menjawab di utas balasan di bawah pesan Anda, sehingga obrolan utama tetap mudah dibaca; dalam percakapan yang hanya berisi Anda, agen menjawab di obrolan utama.",
       "Selagi agen bekerja berdasarkan sebuah pesan, pesan tersebut diberi reaksi 👀.",
-      "Tanpa sebutan, Jev, model keputusan Nessie, menilai apakah sebuah pesan memerlukan agen. <strong>Rincian</strong> → <strong>Cara agen merespons</strong> mengatur pilihan tersebut untuk saluran: reaksi apa yang boleh digunakan agen, dan keputusan mana yang memicu pekerjaan lanjutan."
+      "Tanpa sebutan, Jev, model keputusan Nessie, menilai apakah sebuah pesan memerlukan agen. <strong>Rincian</strong> → <strong>Cara agen merespons</strong> mengatur pilihan tersebut untuk saluran: reaksi apa yang boleh digunakan agen, dan keputusan mana yang memicu pekerjaan lanjutan.",
+      "Saat agen menyebut Anda dengan <strong>@</strong>, atau mengirim kartu yang menunjuk Anda untuk menjawab, Anda mendapat entri di lonceng Anda dan notifikasi yang sama di perangkat Anda seperti saat seseorang menyebut Anda. <strong>Pengaturan › Notifikasi › Sebutan</strong> menghidupkan atau mematikan notifikasi di perangkat. Membisukan saluran juga menghentikannya; entri di lonceng Anda tetap ada."
     ]
   },
   "watch": {
