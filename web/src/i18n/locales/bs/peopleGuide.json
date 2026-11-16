@@ -1,0 +1,80 @@
+{
+  "intro": "Ljudi prikazuju ko je u timu u kojem radite. Odatle pozivate nove osobe i pratite pozivnice koje još čekaju. Vlasnici i administratori organizacije ovdje također upravljaju svim osobama u organizaciji.",
+  "sections": {
+    "where": {
+      "title": "Gdje to pronaći",
+      "items": [
+        "<strong>Admin</strong> u lijevoj traci → <strong>Ljudi</strong>.",
+        "<strong>Admin</strong> → <strong>Pregled</strong>: kada čekaju pozivnice, njihov red otvara Ljude na kartici <strong>Pozivnice na čekanju</strong>."
+      ],
+      "after": [
+        "Stranica uvijek prikazuje tim u kojem radite. Da biste vidjeli ljude drugog tima, prebacite se na taj tim preko prebacivača timova i ponovo otvorite Ljude."
+      ]
+    },
+    "team": {
+      "title": "Pogledajte ko je u vašem timu",
+      "text": [
+        "<strong>Članovi</strong> prikazuju sve u timu sa njihovom e-adresom i ulogom u timu."
+      ],
+      "steps": [
+        "Pritisnite osobu da je otvorite.",
+        "Promijenite joj <strong>Ulogu</strong> ili pritisnite <strong>Ukloni iz tima</strong>. Ona napušta samo ovaj tim; ostali njeni timovi nisu pogođeni."
+      ],
+      "after": [
+        "Ove kontrole vidite samo kada smijete mijenjati članove tima."
+      ]
+    },
+    "invite": {
+      "title": "Pozovite nekoga",
+      "steps": [
+        "Pritisnite <strong>Pozovi ljude</strong>.",
+        "Izaberite <strong>Iz vaše organizacije</strong> i pretražite ime ili izaberite <strong>Pozovi e-poštom</strong> i unesite adresu.",
+        "Izaberite osobu ili pritisnite <strong>Pošalji pozivnicu</strong>. Neko ko je već u vašoj organizaciji odmah se pridružuje timu. Nova osoba dobija e-poruku sa linkom za pridruživanje."
+      ],
+      "after": [
+        "Pozivnica ostaje na <strong>Pozivnice na čekanju</strong> dok je neko ne prihvati. Otvorite je tamo da biste pritisnuli <strong>Pošalji ponovo</strong> ili <strong>Otkaži pozivnicu</strong>.",
+        "Novoj osobi treba plaćeno mjesto. Pogledajte <billing>Mjesta i pozivnice</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Upravljajte svim osobama u organizaciji",
+      "text": [
+        "Vlasnici i administratori organizacije dobijaju još jednu karticu, <strong>Svi u organizaciji</strong>. Ona prikazuje svaku osobu sa njenom ulogom u organizaciji i timovima u kojima je."
+      ],
+      "steps": [
+        "Otvorite <strong>Svi u organizaciji</strong> i pritisnite osobu.",
+        "Promijenite joj <strong>Ulogu u organizaciji</strong> ili izaberite njene timove pod <strong>Pristup timovima</strong>.",
+        "Pritisnite <strong>Deaktiviraj u organizaciji</strong> da biste joj privremeno zaustavili pristup svim timovima. Kasnije je možete ponovo aktivirati."
+      ],
+      "after": [
+        "Za vlasnike i administratore, <strong>Pozivnice na čekanju</strong> prikazuju pozivnice svih timova u organizaciji, svaku sa nazivom njenog tima."
+      ]
+    },
+    "inactive": {
+      "title": "Prikaži neaktivne osobe",
+      "text": [
+        "Osobe kojima je pristup privremeno zaustavljen isključene su sa spiskova. Da biste ih vidjeli, uključite <strong>Prikaži neaktivne</strong> na kraju reda kartica, na <strong>Članovi</strong> ili <strong>Svi u organizaciji</strong>. Spisak tada prikazuje deaktivirane osobe umjesto aktivnih.",
+        "Da biste nekome vratili pristup, vlasnik ili administrator uključuje prekidač, otvara osobu na <strong>Svi u organizaciji</strong> i pritisne <strong>Ponovo aktiviraj u organizaciji</strong>."
+      ]
+    },
+    "words": {
+      "title": "Šta znače riječi",
+      "items": [
+        "<strong>Članovi</strong> — osobe u timu u kojem radite.",
+        "<strong>Pozivnice na čekanju</strong> — pozivnice koje još niko nije prihvatio.",
+        "<strong>Svi u organizaciji</strong> — svaka osoba u svakom timu. Samo vlasnici i administratori.",
+        "<strong>Prikaži neaktivne</strong> — prikazuje deaktivirane osobe umjesto aktivnih.",
+        "<strong>Deaktiviran</strong> — osoba ne može koristiti nijedan tim u organizaciji dok se ponovo ne aktivira.",
+        "<strong>Vlasnik</strong>, <strong>Administrator</strong>, <strong>Član</strong>, <strong>Gledalac</strong> — uloga osobe, u timu ili u organizaciji."
+      ]
+    },
+    "good": {
+      "title": "Dobro je znati",
+      "items": [
+        "Timovi su odvojeni. Ljudi prikazuju jedan tim u isto vrijeme, a cijelu organizaciju vide samo vlasnici i administratori.",
+        "Uklanjanje nekoga iz tima ne uklanja ga iz organizacije.",
+        "Vlasnika organizacije nije moguće deaktivirati."
+      ]
+    }
+  }
+}

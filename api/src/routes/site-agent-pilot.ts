@@ -53,7 +53,7 @@ export const readSiteAgentPilot = async (deps: SiteAgentPilotReadDeps,
   const surface = await resolvePilotSurface(deps, input.origin)
   if (!surface.pilot) throw new SiteAgentPilotOriginError()
   const service = siteAgentServiceFor(deps, surface.pilot, overrides.authorize)
-  const authority = await loadSiteAgentAuthority({ ...service, actor: input.actor })
+  const authority = await loadSiteAgentAuthority({ ...service, actor: input.actor, uoaReadScope: input.uoaReadScope })
   const apiOrigin = deps.config.api.publicUrl ? new URL(deps.config.api.publicUrl).origin : pilot.origin
   return { enabled: Boolean(service.modelClient), canTeach: authority.canTeach,
     installationPublicId: authority.installation.publicId, frameOrigin: pilot.origin, apiOrigin }

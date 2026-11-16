@@ -43,7 +43,8 @@ export const useAgentDisplayDirectory = ({ enabled = true, scope = 'visible' }: 
   enabled?: boolean; scope?: 'visible' | 'all'
 } = {}) => {
   const query = useAgentIdentities(enabled)
-  const data = useMemo(() => scope === 'all' ? query.data : query.data?.filter(agent => !agent.systemManaged),
+  const data = useMemo(() => scope === 'all' ? query.data : query.data?.filter(agent =>
+    !agent.systemManaged && agent.agentKind !== 'personal_assistant'),
     [query.data, scope])
   return { ...query, data }
 }

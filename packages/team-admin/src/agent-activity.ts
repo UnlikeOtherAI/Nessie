@@ -41,15 +41,31 @@ type AgentActivity = Pick<Parameters<typeof mapAgentRecord>[0], 'messages' | 'ru
  * LATERAL) on `messages_agent_id_created_at_id_keyset_idx` and
  * `runs_agent_id_created_at_idx`, restricted to the threads of the rooms
  * `agentActivityChannelWhere` admits — resolved first by that same Prisma
- * `where`, never restated in SQL.
+ * `where`, never restated in SQL. A one-agent read pushes that predicate
+ * directly into top-level probes, avoiding the channel enumeration entirely.
  */
-const loadAgentActivity = async (
+export const loadAgentActivity = async (
   prisma: PrismaClient,
   agentIds: string[],
   scope: AgentEntitlementScope,
 ): Promise<Map<string, AgentActivity>> => {
   const activity = new Map<string, AgentActivity>(agentIds.map((id) => [id, { messages: [], runs: [] }]))
   if (agentIds.length === 0) return activity
+  if (agentIds.length === 1) {
+    const agentId = agentIds[0]!
+    const thread = { channel: agentActivityChannelWhere(scope) }
+    const [message, run] = await Promise.all([
+      prisma.message.findFirst({ where: { agentId, thread },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { createdAt: true } }),
+      prisma.run.findFirst({ where: { agentId, thread }, orderBy: { createdAt: 'desc' },
+        select: { id: true, createdAt: true, status: true } }),
+    ])
+    const tool = run ? await prisma.toolCall.findFirst({ where: { runId: run.id },
+      orderBy: { startedAt: 'desc' }, select: { endedAt: true, startedAt: true, toolName: true } }) : null
+    activity.set(agentId, { messages: message ? [message] : [],
+      runs: run ? [{ ...run, toolCalls: tool ? [tool] : [] }] : [] })
+    return activity
+  }
   const channels = await prisma.channel.findMany({
     where: agentActivityChannelWhere(scope),
     select: { id: true },

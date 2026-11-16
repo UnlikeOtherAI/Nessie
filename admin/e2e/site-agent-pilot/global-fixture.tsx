@@ -140,8 +140,7 @@ const PageWithHelp = () => {
 }
 const PeopleFixture = () => {
   useEffect(() => { document.title = 'People' }, [])
-  return <MembersRosterPanel scope="team"
-    team={{ id: identity.teamId, name: 'Journey team', workingTeam: true }} />
+  return <MembersRosterPanel organisation={false} team={{ id: identity.teamId, name: 'Journey team' }} />
 }
 const router = createBrowserRouter([{ element: <Shell />, children: [
   { path: '/admin/site-agents', element: <PageWithHelp /> }, { path: '/projects', element: <Page /> },

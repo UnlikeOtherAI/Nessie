@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAgentModelFunding } from '../../../../facades/agents/model-funding'
 import { useAgentDocuments } from '../../../../facades/agents/hooks'
@@ -8,21 +8,13 @@ import { TabBar } from '../../../primitives/TabBar'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { PageBody } from '../../../shared/PageBody'
 import { useCanEditAgent } from '../agent-edit-authority'
-import { AgentDocumentsTab } from '../AgentDocumentsTab'
-import { AgentScheduleTab } from '../AgentScheduleTab'
-import { AgentLearningPane } from '../AgentLearningPane'
 import { HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, useHelpRail } from '../../../shared/HelpRail'
 import { DesignerAssistantPanelProvider } from '../designer/DesignerAssistantPanelContext'
 import { DesignerChat } from '../designer/DesignerChat'
 import { AgentAboutTab } from './AgentAboutTab'
-import { AgentAccessTab } from './AgentAccessTab'
-import { AgentAdvancedSurfaceBar, AgentAdvancedTab } from './AgentAdvancedTab'
-import { AgentSkillsTab } from './AgentSkillsTab'
-import { AgentActivityTab } from './AgentActivityTab'
+import { AgentAdvancedSurfaceBar } from './AgentAdvancedSurfaceBar'
 import { AgentPageHeader } from './AgentPageHeader'
 import { AgentPageBand, AgentPageIntro } from './AgentPageIntro'
-import { AgentSubAgentsTab } from './AgentSubAgentsTab'
-import { AgentTodosTab } from '../todos/AgentTodosTab'
 import {
   agentAdvancedSurfaces,
   agentPageAssistantContext,
@@ -35,6 +27,16 @@ import {
 } from './agent-page-tabs'
 import { useAgentConfigForm, type AgentCoreDocument } from './useAgentConfigForm'
 import { useAgentDesignAssistant } from './useAgentDesignAssistant'
+
+const AgentAdvancedTab = lazy(() => import('./AgentAdvancedTab').then(module => ({ default: module.AgentAdvancedTab })))
+const AgentDocumentsTab = lazy(() => import('../AgentDocumentsTab').then(module => ({ default: module.AgentDocumentsTab })))
+const AgentScheduleTab = lazy(() => import('../AgentScheduleTab').then(module => ({ default: module.AgentScheduleTab })))
+const AgentLearningPane = lazy(() => import('../AgentLearningPane').then(module => ({ default: module.AgentLearningPane })))
+const AgentAccessTab = lazy(() => import('./AgentAccessTab').then(module => ({ default: module.AgentAccessTab })))
+const AgentSkillsTab = lazy(() => import('./AgentSkillsTab').then(module => ({ default: module.AgentSkillsTab })))
+const AgentActivityTab = lazy(() => import('./AgentActivityTab').then(module => ({ default: module.AgentActivityTab })))
+const AgentSubAgentsTab = lazy(() => import('./AgentSubAgentsTab').then(module => ({ default: module.AgentSubAgentsTab })))
+const AgentTodosTab = lazy(() => import('../todos/AgentTodosTab').then(module => ({ default: module.AgentTodosTab })))
 
 type ReadyProps = {
   agent: AgentRecord
@@ -181,7 +183,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
         {isAdvancedSurface(view) ? (
           <AgentAdvancedSurfaceBar onBack={() => selectView('advanced')} surface={view} />
         ) : null}
-        <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${view}`}>{body}</div>
+        <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${view}`}><Suspense fallback={<Skeleton variant="detail" />}>{body}</Suspense></div>
         {/* The agent's own fields save as they change; nothing on this page holds unsaved work. */}
       </div>
     </HelpRailLayout>

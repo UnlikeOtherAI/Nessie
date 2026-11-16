@@ -226,6 +226,11 @@
       "navLabel": "Kredite dhe faturim",
       "title": "Kredite dhe faturim",
       "summary": "Konfiguroni pagesat, ftoni njerëz dhe riktheni qasjen."
+    },
+    "peopleGuide": {
+      "navLabel": "Njerëzit",
+      "title": "Njerëzit në ekipën tuaj",
+      "summary": "Shikoni kush është në ekipën tuaj, ftoni një person të ri dhe menaxhoni të gjithë në organizatë."
     }
   }
 }

@@ -3,9 +3,9 @@ import { selectedTeamIdOf } from '@nessie/db'
 import type { RouteDeps } from '../routes/types.js'
 
 /** Project an already-authorized index page; identity display never grants access. */
-export const hydrateAgentOwnerNames = async (
-  deps: Pick<RouteDeps, 'prisma' | 'personDisplays'>, actor: AuthorizedActionContext, rows: AgentRecord[],
-): Promise<AgentRecord[]> => {
+export const hydrateAgentOwnerNames = async <T extends Pick<AgentRecord, 'owner'>>(
+  deps: Pick<RouteDeps, 'prisma' | 'personDisplays'>, actor: AuthorizedActionContext, rows: T[],
+): Promise<T[]> => {
   const userIds = [...new Set(rows.flatMap(row => row.owner ? [row.owner.userId] : []))]
   if (!userIds.length) return rows
   const people = await deps.personDisplays.resolve(deps.prisma, { organizationId: actor.tenant.organizationId,
@@ -17,6 +17,8 @@ export const hydrateAgentOwnerNames = async (
     // Rebuild the owner projection: an absent canonical name cannot expose a stored mirror.
     return { ...row, owner: { userId: row.owner.userId,
       ownerState: row.owner.ownerState,
+      avatarSource: person?.subject ? 'uoa' as const
+        : person?.avatarAttachmentId ? 'attachment' as const : 'none' as const,
       ...(person?.displayName ? { displayName: person.displayName } : {}),
       ...(person?.subject === null && person.avatarAttachmentId
         ? { avatarAttachmentId: person.avatarAttachmentId } : {}),

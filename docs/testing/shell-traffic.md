@@ -148,3 +148,22 @@ summary change delegates the HTTP-free admitted operation and preserves the
 existing authority/materialization reader. C changes HelperOf's import and call
 in E's About file. Keep B's boot exports and provider implementation when
 resolving overlaps. C adds the carrier/fallback seam in B's me and billing hooks.
+
+## Integration follow-up
+
+C merged origin/t3/agents-fast at 078d734bb5. The merge preserves D's
+list-row hook/projection and E's page reads/keys. Other useAgents readers
+retain the integrated catalogue hook; directory seeds never write list/detail
+or availability keys. HelperOf and B's carrier-controlled fallbacks survive.
+A's user GET behavior (including unbound installations), alert capability cache,
+and archive request-read scope are preserved in their shared operations.
+
+ESLint checked 189 merge-touched/C-seam files: exit 0. TypeScript parser syntax
+check on those files: exit 0, zero diagnostics. Both package script inventories
+and both barrel inventories are retained. No Turbo, tests or browsers ran.
+
+Remaining cadence decisions belong to D/E: agents/list.ts still polls every
+60 seconds; the single-agent availability hook in agents/queries.ts still polls
+every 30 seconds for local/system agents. These can exceed the idle-four
+budget alongside attention and 25-second heartbeats. They were not removed
+on faith during conflict resolution.

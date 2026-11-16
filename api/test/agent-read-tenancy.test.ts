@@ -146,18 +146,18 @@ test('status and activity exclude foreign children linked to a local parent', as
   }
   const findParent = async ({
     include,
+    select,
     where,
   }: {
-    include: {
-      childAgents: { where?: { organizationId?: string } }
-    }
+    include?: { childAgents: { where?: { organizationId?: string } } }
+    select?: { childAgents: { where?: { organizationId?: string } } }
     where: { id: string; organizationId?: string }
   }) => ({
     ...parent,
     childAgents: children.filter(
       (child) =>
         child.organizationId
-        === (include.childAgents.where?.organizationId ?? child.organizationId),
+        === ((include ?? select)?.childAgents.where?.organizationId ?? child.organizationId),
     ),
     ...(where.id === parentId
       && where.organizationId === organizationId
@@ -169,6 +169,8 @@ test('status and activity exclude foreign children linked to a local parent', as
       findFirst: findParent,
       findUnique: findParent,
     },
+    message: { findFirst: async () => null },
+    run: { findFirst: async () => null },
   } as unknown as PrismaClient
 
   const status = await loadAgentStatus(prisma, parentId, { visibility })

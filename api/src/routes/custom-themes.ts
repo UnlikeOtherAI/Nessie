@@ -1,3 +1,4 @@
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { UoaOrgMeRequestScope } from '@nessie/runtime'
 import type { FastifyInstance } from 'fastify'
@@ -87,7 +88,8 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
 export const readCurrentThemes = async (deps: RouteDeps,
   input: { actor: AuthorizedActionContext; uoaReadScope?: UoaOrgMeRequestScope },
 ) => {
-  const access = await themePermissions(deps, input.actor, { uoaReadScope: input.uoaReadScope })
+  const access = await themePermissions(deps, input.actor,
+    { uoaReadScope: input.uoaReadScope ?? requestUoaReadOf(input.actor) })
   return ThemeSettingsSchema.parse(await readThemeSettings(deps.prisma,
     input.actor.tenant.organizationId, access.teamId, access))
 }

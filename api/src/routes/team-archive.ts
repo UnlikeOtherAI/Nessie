@@ -1,5 +1,5 @@
-import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { ShellReadRefusal, type ShellRead } from './shell-operation.js'
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import type { FastifyInstance } from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveSelectedTeamManagement, SelectedTeamManagementError,
@@ -19,7 +19,7 @@ const PrepareSchema = z.object({ requestId: z.string().uuid() }).strict()
 export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps, roster: UoaRosterDeps) => {
   const { prisma, requireActorContext, authSecret } = deps
   const rosterDeps = { ...roster, assuranceResolver: roster.assuranceResolver ?? deps.uoaAssuranceResolver }
-  const access = async (actor: AuthorizedActionContext, uoaReadScope?: ReturnType<typeof requestUoaReadOf>) => {
+  const access = async (actor: AuthorizedActionContext) => {
     if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId
       || !actor.actionContext.uoaIdentity || !actor.tenant.teamId) return { visible: false, canArchive: false }
     const team = await resolveUoaRosterTeam(prisma, { organizationId: actor.tenant.organizationId,
@@ -27,7 +27,8 @@ export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps,
     if (!team || team.externalOrgId !== actor.actionContext.uoaIdentity.organizationId
       || team.externalTeamId !== actor.actionContext.uoaIdentity.teamId) return { visible: false, canArchive: false }
     try {
-      const current = await resolveSelectedTeamManagement(prisma, actor, { ...rosterDeps, uoaReadScope })
+      const current = await resolveSelectedTeamManagement(prisma, actor,
+        { ...rosterDeps, uoaReadScope: requestUoaReadOf(actor) })
       return { visible: current.isTeamMember && current.canManageTeam,
         canArchive: current.isTeamMember && current.canManageOrganization }
     } catch (error) {
@@ -52,7 +53,7 @@ export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps,
     if (!actor) return reply
     const { teamId } = request.params as { teamId: string }
     if (teamId !== selectedTeamIdOf(actor.tenant)) return sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
-    try { return reply.header('Cache-Control', 'no-store').send(createApiResponse(await access(actor, requestUoaReadOf(actor)))) }
+    try { return reply.header('Cache-Control', 'no-store').send(createApiResponse(await access(actor))) }
     catch (error) {
       if (!(error instanceof UoaRosterUnavailableError)) throw error
       return sendApiError(reply, 503, 'TEAM_ARCHIVE_ACCESS_UNAVAILABLE', 'Could not verify team administration access')
@@ -131,8 +132,8 @@ export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps,
       throw error
     }
   })
-  const readArchiveAccess: ShellRead = async ({ actor, uoaReadScope }) => {
-    try { return await access(actor, uoaReadScope) }
+  const readArchiveAccess: ShellRead = async ({ actor }) => {
+    try { return await access(actor) }
     catch (error) {
       if (!(error instanceof UoaRosterUnavailableError)) throw error
       throw new ShellReadRefusal({ status: 503, code: 'TEAM_ARCHIVE_ACCESS_UNAVAILABLE',

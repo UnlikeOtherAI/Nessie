@@ -6,6 +6,7 @@
 export const agentKeys = {
   identities: ['agents', 'identities'] as const,
   all: ['agents'] as const,
+  list: (generation: string) => ['agents', 'list', generation] as const,
   retiredIdentities: ['agents', 'retired-identities'] as const,
   retired: (generation: string | null) => ['agents', 'retired-identities', generation] as const,
   pausedPrivateCount: ['agents', 'paused-private-count'] as const,

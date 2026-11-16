@@ -33,11 +33,17 @@ const DESIGN_ID = '10000000-0000-4000-8000-000000000017'
 const SALES_ID = '10000000-0000-4000-8000-000000000019'
 const SALES_RULE_ID = '10000000-0000-4000-8000-000000000020'
 
-// Every case but one runs signed out, as it always has. `?signedIn` is the one
-// that needs a session: an instance with automatic team access switched on,
-// which is what offers the Automatic team access tab at all.
+// A team's roster runs signed out, as it always has. `?signedIn` is a session
+// on an instance with automatic team access switched on, which is what offers
+// the Automatic team access tab at all.
+//
+// The organisation's roster always carries a session, as it does in the app:
+// it is handed no team, so its invitation form sends to the working team the
+// session names — Design, from the sign-in provider's directory (`?uoaActive`)
+// or from the person's own memberships.
 const TOKEN_KEY = 'nessie.admin.token'
-if (params.has('signedIn') || params.has('uoaActive')) {
+const automaticAccess = params.has('signedIn') || params.has('uoaActive')
+if (automaticAccess || scope === 'organization') {
   const me = {
     auth: { autoRedirectToSso: false, providerId: 'uoa',
       providerType: params.has('uoaActive') ? 'uoa' as const : 'local-bootstrap' as const },
@@ -47,10 +53,15 @@ if (params.has('signedIn') || params.has('uoaActive')) {
       projectId: '10000000-0000-4000-8000-000000000022',
       teamId: DESIGN_ID,
     },
-    features: { automaticMembership: true },
+    features: { automaticMembership: automaticAccess },
     ...(params.has('uoaActive') ? { uoaTeams: [{ active: true,
       label: 'Design', organizationId: '10000000-0000-4000-8000-000000000021',
       teamId: 'uoa-design-team' }] } : {}),
+    ...(scope === 'organization' && !params.has('uoaActive') ? { memberships: [{
+      organizationId: '10000000-0000-4000-8000-000000000021', organizationName: 'Parity',
+      projects: [{ projectId: '10000000-0000-4000-8000-000000000022', projectName: 'General',
+        teams: [{ teamId: DESIGN_ID, teamName: 'Design' }] }],
+    }] } : {}),
     session: { issuedAt: '2026-09-12T10:00:00.000Z', sessionId: 'member-management-e2e' },
     user: {
       displayName: 'Ada Admin', email: 'ada@example.test', id: '10000000-0000-4000-8000-000000000023',
@@ -258,7 +269,8 @@ createRoot(root).render(
       <SessionReady><ToastProvider>
         <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
           <div className="flex justify-end p-3"><AlertsBell /></div>
-          <MembersRosterPanel scope={scope} team={params.has('uoaActive') && !params.has('otherTeam') ? undefined : team} />
+          {/* `scope=organization` is the administrator's Everyone tab alone; otherwise the team's roster. */}
+          <MembersRosterPanel organisation={scope === 'organization'} {...(scope === 'team' ? { team } : {})} />
         </main>
       </ToastProvider></SessionReady>
     </BrowserRouter></FocusModeProvider></ApiClientProvider></AuthSessionProvider>

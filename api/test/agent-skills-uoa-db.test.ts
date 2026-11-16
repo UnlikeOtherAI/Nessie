@@ -12,6 +12,7 @@ import { createAgentRecord, getAgentStorePublication, resolveAgentPublishAuthori
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { registerAgentIndexRoutes } from '../src/routes/agent-index.js'
 import { registerAgentSkillRoutes } from '../src/routes/agent-skills.js'
+import { registerAgentPageTabRoutes } from '../src/routes/agent-page-tabs.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 const encryption = 'isolated-agent-skills-proof-test-key'
@@ -71,17 +72,21 @@ databaseTest('the Skills routes of a UOA team answer from the request’s origin
     clientDomain: settings.sourceDomain, expiresAt: new Date(Date.now() + 600_000),
     ...encryptWithKeyRing(toEncryptionKeyRing(encryption), 'uoa.assurance', 'confidential-reference'),
   } })
+  let uoaCalls = 0
   const uoaReadDeps = {
     settings, assuranceResolver: createUoaAssuranceResolver(prisma, encryption),
     resolveHost: async () => ['93.184.216.34'],
-    fetchImpl: async (url: URL) => new Response(JSON.stringify(url.pathname === '/org/assurance/validate' ? {
+    fetchImpl: async (url: URL) => {
+      uoaCalls++
+      return new Response(JSON.stringify(url.pathname === '/org/assurance/validate' ? {
       ok: true, active: true, assurance_id: 'agent-skills-assurance', method: 'sso', policy_generation: 1,
       expires_at: new Date(Date.now() + 600_000).toISOString(),
       recheck_by: new Date(Date.now() + 60_000).toISOString(),
     } : { org: {
       org_id: identity.organizationId, org_role: 'owner', teams: [identity.teamId],
       team_roles: { [identity.teamId]: 'admin' },
-    } }), { status: 200 }),
+    } }), { status: 200 })
+    },
   }
   const admission = createUoaHumanAdmission(prisma, uoaReadDeps)
   const prepared = await prepareActorHumanAuthority(admission, AuthorizedActionContextSchema.parse({
@@ -110,8 +115,10 @@ databaseTest('the Skills routes of a UOA team answer from the request’s origin
   registerApiErrorHandler(app)
   registerAgentIndexRoutes(app, deps as unknown as Parameters<typeof registerAgentIndexRoutes>[1])
   registerAgentSkillRoutes(app, deps as unknown as Parameters<typeof registerAgentSkillRoutes>[1])
-  // The three reads the Skills tab makes, exactly as the page asks for them.
-  const reads = ['/skills', '/skills/catalogue?direction=forward&limit=10', '/skills/categories?limit=50']
+  registerAgentPageTabRoutes(app, deps as unknown as Parameters<typeof registerAgentPageTabRoutes>[1])
+  // The separate reads and their initial tab composite share the original admission.
+  const reads = ['/skills', '/skills/catalogue?direction=forward&limit=10', '/skills/categories?limit=50',
+    '/page/skills?limit=10']
   const all = (status: number) => Object.fromEntries(reads.map(read => [read, status]))
   const answers = async (agentId: string) => {
     const statuses: Record<string, number> = {}
@@ -119,13 +126,18 @@ databaseTest('the Skills routes of a UOA team answer from the request’s origin
     return statuses
   }
 
-  // The agent's own record and its three Skills reads agree: all four answer.
+  // The agent record, separate Skills reads and composite agree on access.
   const detail = await app.inject({ url: `/api/agents/${agent.id}` })
   assert.equal(detail.statusCode, 200, detail.body)
   assert.deepEqual(await answers(agent.id), all(200), 'an agent whose record loads has readable skills')
   const policy = (await app.inject({ url: `/api/agents/${agent.id}/skills` })).json().data
   assert.equal(policy.canEdit, true, 'its owner, an organisation owner, may change its skills')
   assert.equal(policy.mode, 'all_published')
+  const beforeTab = uoaCalls
+  const tab = await app.inject({ url: `/api/agents/${agent.id}/page/skills?limit=10` })
+  assert.equal(tab.statusCode, 200, tab.body)
+  assert.deepEqual(tab.json().data.policy, policy)
+  assert.equal(uoaCalls, beforeTab, 'the composite consumes admission without another UOA round trip')
   const saved = await app.inject({ method: 'PUT', url: `/api/agents/${agent.id}/skills`,
     payload: { mode: 'selected_only', revision: 0, selections: [] } })
   assert.equal(saved.statusCode, 200, saved.body)

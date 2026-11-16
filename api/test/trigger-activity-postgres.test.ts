@@ -11,8 +11,8 @@ import { listAgentTriggerActivity } from '../src/services/trigger-activity.js'
 // two of the properties that matter cannot be shown with a fake: that a second
 // concurrent execution appears as a second row rather than overwriting the
 // first (the run/delivery relation is what keeps them distinct), and that
-// `DISTINCT ON` returns the newest finished run *per trigger* rather than the
-// newest few runs overall.
+// each indexed seek returns the newest finished run per trigger rather than
+// the newest few runs overall.
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 type Seed = {

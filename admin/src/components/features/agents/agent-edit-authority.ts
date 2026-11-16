@@ -1,4 +1,6 @@
 import type { AgentRecord } from '../../../lib/api-client'
+
+type AgentOwnership = Pick<AgentRecord, 'systemManaged' | 'agentKind' | 'visibility' | 'ownerUserId'>
 import { isOrganizationAdminSession } from '../../../facades/auth/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 
@@ -17,7 +19,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 
 export type AgentOwnershipState = 'private' | 'person_owned' | 'team_owned' | 'system'
 
-export const agentOwnershipState = (agent: AgentRecord): AgentOwnershipState => {
+export const agentOwnershipState = (agent: AgentOwnership): AgentOwnershipState => {
   if (agent.systemManaged === true || agent.agentKind === 'personal_assistant') return 'system'
   if (agent.visibility === 'private') return 'private'
   return agent.ownerUserId ? 'person_owned' : 'team_owned'
@@ -30,7 +32,7 @@ export type AgentEditViewer = {
 }
 
 export const canEditAgentRecord = (
-  agent: AgentRecord,
+  agent: AgentOwnership,
   viewer: AgentEditViewer,
 ): boolean => {
   switch (agentOwnershipState(agent)) {
@@ -57,7 +59,7 @@ export const canEditAgentRecord = (
  * a team-owned agent has no current owner to be.
  */
 export const canChangeAgentOwner = (
-  agent: AgentRecord,
+  agent: AgentOwnership,
   viewer: AgentEditViewer,
 ): boolean => {
   const state = agentOwnershipState(agent)
@@ -82,10 +84,10 @@ export const useAgentEditViewer = (): AgentEditViewer => {
  * `agentOwnershipState` already reports as `'system'` and `canEditAgentRecord`
  * already refuses.
  */
-export const useCanDeleteAgent = (agent: AgentRecord | null | undefined): boolean =>
+export const useCanDeleteAgent = (agent: AgentOwnership | null | undefined): boolean =>
   useCanEditAgent(agent)
 
-export const useCanEditAgent = (agent: AgentRecord | null | undefined): boolean => {
+export const useCanEditAgent = (agent: AgentOwnership | null | undefined): boolean => {
   const viewer = useAgentEditViewer()
   return agent ? canEditAgentRecord(agent, viewer) : false
 }

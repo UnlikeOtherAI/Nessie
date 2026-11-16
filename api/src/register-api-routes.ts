@@ -1,4 +1,6 @@
 import { registerShellRoutes } from './routes/shell.js'
+import { registerAgentPageTabRoutes } from './routes/agent-page-tabs.js'
+
 import { registerLocalUserDirectoryRoute } from './routes/user-directory.js'
 import { registerUserBySubjectRoute } from './routes/user-by-subject.js'
 import { registerUoaDirectoryWebhook } from './routes/uoa-directory-webhook.js'
@@ -443,6 +445,7 @@ export const registerApiRoutes = (
   registerModelTierPlanRoutes(app, deps)
   registerPlatformSkillRoutes(app, deps)
   registerAgentSkillRoutes(app, deps)
+  registerAgentPageTabRoutes(app, deps)
   registerPlatformSkillImportRoutes(app, deps)
   registerAppCurationRoutes(app, deps)
   registerCustomThemeRoutes(app, deps)

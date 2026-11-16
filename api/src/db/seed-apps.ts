@@ -3,6 +3,7 @@ import type {
   McpAppTrustLevel,
   PrismaClient,
 } from '@prisma/client'
+import { ODOO_CATALOG_ID, GOOGLE_ANALYTICS_CATALOG_ID } from '@nessie/schemas'
 
 /**
  * Give every connector that already exists a real App Store presence.
@@ -59,6 +60,26 @@ type AppListing = {
 }
 
 const APP_LISTINGS: AppListing[] = [
+  {
+    id: ODOO_CATALOG_ID,
+    name: 'odoo', slug: 'odoo', displayName: 'Odoo',
+    shortDescription: 'Let your agents search and read Odoo business records with your account permissions.',
+    longDescription: 'Connect Odoo 19 or later with a server address and API key. Your agents can find models, '
+      + 'inspect fields, search and count records, and read selected records. Odoo applies your account permissions. '
+      + 'This connection reads data; it does not create or change records.',
+    websiteUrl: 'https://www.odoo.com', primaryCategory: 'crm_sales', secondaryCategories: ['productivity', 'finance'],
+    tags: ['erp', 'crm', 'sales', 'inventory', 'records'], aliases: ['odoo', 'erp'], trustLevel: 'nessie',
+  },
+  {
+    id: GOOGLE_ANALYTICS_CATALOG_ID,
+    name: 'google-analytics', slug: 'google-analytics', displayName: 'Google Analytics',
+    shortDescription: 'Let your agents report on GA4 traffic, events and realtime activity.',
+    longDescription: 'Connect your Google account to list accessible Analytics accounts and properties, inspect '
+      + 'available dimensions and metrics, and run historical or realtime GA4 reports. Your agents can compare '
+      + 'traffic and events without changing property configuration.',
+    websiteUrl: 'https://analytics.google.com', primaryCategory: 'analytics', secondaryCategories: ['marketing'],
+    tags: ['analytics', 'ga4', 'traffic', 'reports', 'events'], aliases: ['google analytics', 'ga4'], trustLevel: 'nessie',
+  },
   {
     id: '8f3a5a00-0e64-4d10-a517-0d0b69c1d111',
     name: 'deep-water',

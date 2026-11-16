@@ -15,13 +15,14 @@ import {
   type McpInstanceRow,
   type McpUserAccess,
 } from '@nessie/mcp-manage'
-import { McpServerScopeTypeSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { McpServerScopeTypeSchema, OdooConnectionConfigSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { emitAuditEvent } from '../../services/audit.js'
+import { recordExternalAppConnectionVerification } from '../../services/app-connection-external-form.js'
 
 import { JsonRecordSchema, sendMcpError, type McpSubRegistrarContext } from './shared.js'
 import { requestMcpAccess } from './instance-access.js'
@@ -51,6 +52,7 @@ const CreateInstanceBodySchema = z.object({
 const SetSecretBodySchema = z.object({
   secret: z.string().trim().min(1).max(8192),
   shared: z.boolean().optional(),
+  odoo: OdooConnectionConfigSchema.optional(),
 }).strict()
 
 const publicInstance = <T extends { credentialRef: string | null }>(
@@ -275,6 +277,7 @@ export const registerMcpInstanceRoutes = (
         { sourceActor: actorContext, secretResolver: ctx.secretResolver, probeUserId: actorContext.actor.actorId,
           probeTeamId: actorContext.tenant.teamId },
       )
+      await recordExternalAppConnectionVerification(prisma, actorContext, instance)
       return createApiResponse(publicInstance(instance))
     } catch (error) {
       if (sendMcpError(reply, error)) return reply
@@ -403,6 +406,8 @@ export const registerMcpInstanceRoutes = (
         authConfig: catalogEntry.authConfig,
         secret: body.secret,
         shared: body.shared,
+        defaultTransportConfig: catalogEntry.defaultTransportConfig,
+        odoo: body.odoo,
       })
       // Where the credential landed, never the credential: the audit chain
       // records that a secret was written for this instance and by whom.

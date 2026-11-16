@@ -28,7 +28,6 @@ import type {
   ToolCallEntry,
 } from '@nessie/schemas'
 import type { AgentRecord, ApiClient } from '../../lib/api-client'
-import { usePagedList } from '../pagination/usePagedList'
 import { agentKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
@@ -496,16 +495,6 @@ export const useAgentConversationSuggestions = (agentId: string, channelId: stri
     refetchInterval: (query) => (query.state.data?.refreshing ? 3_000 : 60_000),
   })
 }
-
-/**
- * The Agents page's one list: every agent the reader may see in the selected
- * team, by name, optionally narrowed by a search the server applies.
- */
-export const useAgentList = (search = '') => usePagedList<AgentRecord>({
-  preferenceKey: 'agents',
-  path: '/api/agents', queryKey: agentKeys.all, schema: AgentRecordSchema.array(),
-  params: { scope: 'all', listTab: 'all', q: search || undefined },
-})
 
 /** Tombstones are identity-only and never enter an agent picker. */
 export const useRetiredAgentIds = () => {

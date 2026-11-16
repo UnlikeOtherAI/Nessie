@@ -1,19 +1,24 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { createAgentSpecialistsApi } from '@nessie/client-core'
+import { AgentSpecialistGraphSchema } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { specialistTeamKeys } from './keys'
 
 export const useSpecialistTeam = (agentId: string, options?: { revision?: string; rootRunId?: string },
   enabled = true) => {
-  const api = createAgentSpecialistsApi(useApiClient())
+  const client = useApiClient(), api = createAgentSpecialistsApi(client), cache = useQueryClient()
+  const key = specialistTeamKeys.graph(agentId, options?.revision, options?.rootRunId)
   return useQuery({
     enabled,
-    queryKey: specialistTeamKeys.graph(agentId, options?.revision, options?.rootRunId),
-    queryFn: () => api.graph(agentId, options),
-    // Snapshots still revalidate access on focus and mounting. Never persist a
-    // label-filled graph to the offline read cache or retain a prior root's data.
-    // Live job changes invalidate this query through the authenticated activity socket.
+    staleTime: Infinity,
+    queryKey: key,
+    queryFn: () => options?.revision || options?.rootRunId || cache.getQueryState(key)?.dataUpdatedAt
+      ? api.graph(agentId, options)
+      : client.get(`/api/agents/${agentId}/page/sub-agents`, AgentSpecialistGraphSchema),
+    // Revisit the same team snapshot without another read. Mutations and the
+    // authenticated activity socket invalidate it; keep label-filled graphs
+    // out of the offline read cache and isolate each root in its own key.
     refetchInterval: false,
   })
 }

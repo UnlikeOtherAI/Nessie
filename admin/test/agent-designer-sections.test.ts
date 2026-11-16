@@ -59,7 +59,8 @@ test('Advanced opens surfaces that keep an address of their own, and retired tab
   // Each row is a link that replaces, as a tab change does, and the surface owns the way back.
   const advanced = readSource('../src/components/features/agents/page/AgentAdvancedTab.tsx')
   assert.match(advanced, /<SettingsLinkRow\n[\s\S]+?replace\n[\s\S]+?to=\{`\?tab=\$\{surface\}`\}/)
-  assert.match(advanced, /priority: LOCAL_BACK_PRIORITY\.agentAdvancedSurface/)
+  const advancedBar = readSource('../src/components/features/agents/page/AgentAdvancedSurfaceBar.tsx')
+  assert.match(advancedBar, /priority: LOCAL_BACK_PRIORITY\.agentAdvancedSurface/)
 })
 
 test('About is one form with one reducer, saved as it changes', () => {

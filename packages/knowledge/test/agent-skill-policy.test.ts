@@ -65,7 +65,20 @@ dbTest('policy scopes, stale writes, direct references, continuation, restrictio
         state: 'clean', model: 'synthetic-review', completedAt: new Date() } })
       await publishPlatformSkill(prisma, userId, skill.id, (await getPlatformSkill(prisma, skill.id)).revision)
     }
-    assert.equal((await getAgentSkillPolicy(prisma, actor, agentId)).mode, 'all_published')
+    const releaseReads: string[] = []
+    const counted = prisma.$extends({ query: { platformSkillRelease: { findFirst: ({ args, query }) => {
+      if (typeof args.where?.skillId === 'string') releaseReads.push(args.where.skillId)
+      return query(args)
+    } } } }) as unknown as PrismaClient
+    const initialPolicy = await getAgentSkillPolicy(counted, actor, agentId)
+    assert.equal(initialPolicy.mode, 'all_published')
+    assert.equal(releaseReads.filter(id => skills.includes(id)).length, 0,
+      'the human policy does not read releases for unselected non-default skills')
+    const fullPolicy = await resolveAgentSkillPolicy(prisma, agentId)
+    assert.deepEqual(initialPolicy, { ...fullPolicy,
+      effective: fullPolicy.effective.filter(row => row.defaultLoadMode
+        || fullPolicy.selections.some(choice => choice.skillId === row.skillId)), canEdit: true, supported: true })
+
     await assert.rejects(getAgentSkillPolicy(prisma, actor, otherAgentId), /Agent not found/)
     const saved = await saveAgentSkillPolicy(prisma, actor, agentId, { mode: 'selected_only', revision: 0,
       selections: [{ skillId: skills[0], loadMode: 'always' }] })

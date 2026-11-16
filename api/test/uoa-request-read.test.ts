@@ -1,3 +1,5 @@
+import { registerRequestTiming } from '../src/lib/request-timing.js'
+import { registerBillingAccessHook } from '../src/lib/billing-access-hook.js'
 import assert from 'node:assert/strict'
 import { createPrivateKey, generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -78,7 +80,19 @@ databaseTest('reads rely on admission until recheck_by while writes, upgrades an
         team_directory: [{ orgId: identity.organizationId, teamId: identity.teamId, name: 'UOA team' }] },
     }), { status: revoked ? 403 : 200 })
   }) as PinnedFetch }
-  const prisma = new PrismaClient()
+  const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
+  let sqlQueries = 0
+  let releaseQueryBarrier: (() => void) | undefined
+  prisma.$on('query', event => {
+    if (event.query.includes('__fast_shell_query_barrier')) releaseQueryBarrier?.()
+    else sqlQueries += 1
+  })
+  const drainQueryEvents = async () => {
+    const observed = new Promise<void>(resolve => { releaseQueryBarrier = resolve })
+    await prisma.$queryRaw`SELECT 1 AS "__fast_shell_query_barrier"`
+    await observed
+    releaseQueryBarrier = undefined
+  }
   await prisma.organization.create({ data: { id, externalOrgId: identity.organizationId } })
   await prisma.project.create({ data: { id, organizationId: id, name: 'Product project' } })
   await prisma.team.create({ data: { id, projectId: id, externalOrgId: identity.organizationId,
@@ -160,9 +174,16 @@ databaseTest('reads rely on admission until recheck_by while writes, upgrades an
     authorizeUoaRequest: (org, session, scope) => authorizeUoaRequest(org, session, { ...scope, ...upstream }),
   })
   const app = Fastify()
+  registerRequestTiming(app, { allowedOrigins: new Set(), mode: 'local',
+    teamHostBaseDomain: 'nessie.test', uoaBaseUrl: settings.authBaseUrl })
   t.after(() => app.close())
   registerGlobalAuthHook(app, { config, prisma, authenticateRequest: admit,
     rateLimiter: { guard: async () => ({ allowed: true }) } as never })
+  let billingReads = 0
+  registerBillingAccessHook(app, prisma, { clock: () => now, readAccess: async () => {
+    billingReads += 1
+    return { generated_at: new Date(now).toISOString(), access: { allowed: true, deadline: null } } as never
+  } })
   registerAuthMeRoute(app, { authenticateRequest: admit, getAuthorizationToken,
     resolveBootstrapState: async () => null, prisma, config })
   registerAgentConversationRoutes(app, { prisma, uoaReadDeps: upstream,
@@ -215,6 +236,7 @@ databaseTest('reads rely on admission until recheck_by while writes, upgrades an
     return { role: decision.status === 'allowed' && decision.entitlements.kind === 'uoa'
       ? decision.entitlements.organizationRole : null }
   })
+  now = Date.now()
   const headers = { authorization: `Bearer ${token}` }
   const counted = async (expected: { calls: number; assurance: number; status?: number }, message: string,
     request: InjectOptions) => {
@@ -231,8 +253,45 @@ databaseTest('reads rely on admission until recheck_by while writes, upgrades an
   assert.deepEqual(read.json(), { kind: 'uoa', scoped: true })
   assert.ok(escaped)
   assert.throws(() => readUoaOrgMe(settings, identity, transport, escaped), UoaOrgMeRequestScopeError)
+  await app.listen({ host: '127.0.0.1', port: 5611 })
+  const listening = await fetch('http://127.0.0.1:5611/api/plain', { headers })
+  assert.equal(listening.status, 200)
+  assert.deepEqual(await listening.json(), { ok: true })
+  // Exercise real HTTP admission and the existing Me, tenant host and agent-conversation operations together.
+  invalidateUoaLiveCaches(identity.organizationId)
+  calls = 0; assuranceCalls = 0; billingReads = 0
+  const shellRoutes = ['/api/proof', '/api/context-me', '/api/plain',
+    '/api/hosts/team?host=acme.nessie.test&team=design', `/api/agents/${agent.id}/conversation-summaries`]
+  let sharedWaitResponses = 0
+  let missingTimingHeaders = 0
+  const burst = async () => {
+    const responses = await Promise.all(Array.from({ length: 25 }, (_, index) =>
+      fetch(`http://127.0.0.1:5611${shellRoutes[index % shellRoutes.length]}`, { headers })))
+    for (const response of responses) {
+      assert.equal(response.status, 200, await response.text())
+      const timing = response.headers.get('server-timing') ?? ''
+      if (!timing.includes('uoa_wait;dur=')) missingTimingHeaders += 1
+      if (Number(timing.match(/uoa_wait;dur=[^,]+;desc="(\d+) waits?"/)?.[1] ?? 0) > 0) sharedWaitResponses += 1
+    }
+  }
+  await burst()
+  const coldBurst = { me: calls, validate: assuranceCalls, billing: billingReads }
+  await burst()
+  const warmBurst = { me: calls - coldBurst.me, validate: assuranceCalls - coldBurst.validate,
+    billing: billingReads - coldBurst.billing }
+  console.info('selected-team shell burst', { cold: coldBurst, warm: warmBurst, sharedWaitResponses })
+  await drainQueryEvents()
+  sqlQueries = 0
+  assert.equal((await app.inject({ url: '/api/plain', headers })).statusCode, 200)
+  await drainQueryEvents()
+  console.info('warm admission SQL queries', sqlQueries)
+  assert.ok(sqlQueries <= 3, `warm admission ran ${sqlQueries} SQL queries`)
+  assert.deepEqual(coldBurst, { me: 1, validate: 1, billing: 1 })
+  assert.deepEqual(warmBurst, { me: 0, validate: 0, billing: 0 })
+  assert.equal(missingTimingHeaders, 0, 'every response exposes shared waits in Server-Timing')
+  assert.ok(sharedWaitResponses > 0, 'joining requests expose their wait in Server-Timing')
   await counted({ calls: 0, assurance: 0 }, 'a read inside recheck_by makes no UOA call', { url: '/api/plain', headers })
-  const warm = await counted({ calls: 1, assurance: 0 }, 'a handler read fills the scope itself',
+  const warm = await counted({ calls: 0, assurance: 0 }, 'a handler reuses the held admission answer',
     { url: '/api/proof', headers })
   assert.deepEqual(warm.json(), { kind: 'uoa', scoped: true })
   const write = await counted({ calls: 2, assurance: 1 }, 'a write is admitted freshly and gets no scope',
@@ -289,7 +348,7 @@ databaseTest('reads rely on admission until recheck_by while writes, upgrades an
   await counted({ calls: 1, assurance: 1 }, 'a write observes the demotion', { method: 'POST', url: '/api/plain', headers })
   const consumer = await app.inject({ url: '/api/consume-context', headers })
   assert.deepEqual(consumer.json(), { role: 'member' }, 'the fresh decision replaces the held role for later reads')
-  const currentMe = await counted({ calls: 1, assurance: 0 }, 'Me shares one /org/me with nothing else',
+  const currentMe = await counted({ calls: 0, assurance: 0 }, 'Me shares the admission answer',
     { url: '/api/context-me', headers })
   assert.deepEqual(currentMe.json().user.roleIds, ['member'], 'Me never falls back to signed owner roles')
   assert.equal((await prisma.user.findUniqueOrThrow({ where: { id } })).displayName, null)
@@ -341,7 +400,7 @@ databaseTest('reads rely on admission until recheck_by while writes, upgrades an
   ]) {
     hostScope = undefined
     // A path-shaped address needs no directory, so its request reads nothing from /org/me.
-    const response = await counted({ calls: url.includes('shape=path') ? 0 : 1, assurance: 0 },
+    const response = await counted({ calls: 0, assurance: 0 },
       `${url}: a held admission plus at most one request read; no duplicate hydration/directory read`, { url, headers })
     if (url.startsWith('/api/hosts/team')) {
       assert.deepEqual(response.json().data.team, {

@@ -89,12 +89,12 @@ const spans = (header: string | string[] | number | undefined): Map<string, stri
   }))
 }
 
-test('an unauthenticated route still reports all four spans, with nothing spent', async () => {
+test('an unauthenticated route still reports all five spans, with nothing spent', async () => {
   const app = await buildApp()
   const response = await app.inject({ method: 'GET', url: '/api/health' })
   const timing = spans(response.headers['server-timing'])
 
-  assert.deepEqual([...timing.keys()], ['admission', 'uoa', 'db', 'total'])
+  assert.deepEqual([...timing.keys()], ['admission', 'uoa', 'uoa_wait', 'db', 'total'])
   assert.match(timing.get('uoa') ?? '', /^dur=0\.0;desc="0 calls"$/)
   assert.match(timing.get('db') ?? '', /^dur=0\.0;desc="0 queries"$/)
   assert.equal(response.headers['timing-allow-origin'], undefined)

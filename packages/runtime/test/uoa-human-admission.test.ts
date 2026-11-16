@@ -24,7 +24,9 @@ const fixture = () => {
   let custodyReads = 0
   const prisma = {
     uoaAssuranceCredential: {},
-    $queryRaw: async () => [{ id: identity.assuranceCredentialId,
+    $queryRaw: async (query: { strings: string[] }) => query.strings.join('').includes('FROM organizations')
+      ? [{ externalOrgId: identity.organizationId, uoaSub: principal, teamExternalOrgId: identity.organizationId,
+        externalTeamId: identity.teamId, systemManaged: false }] : [{ id: identity.assuranceCredentialId,
       subject: identity.subject, organizationId: identity.organizationId,
       teamId: identity.teamId, tokenVersion: identity.tokenVersion, clientDomain: settings.sourceDomain,
       revokedAt: revoked ? new Date() : null, expiresAt: new Date(now + 600_000) }],
@@ -140,10 +142,10 @@ test('a request scope lets the handler reuse the admission read without another 
   retireUoaOrgMeRequestScope(uoaReadScope)
   const held = createUoaOrgMeRequestScope()
   assert.equal((await admit.prepare(scope, { uoaReadScope: held })).decision.status, 'allowed')
-  assert.equal(f.paths.length, 2, 'a held decision leaves the scope for the handler to fill')
+  assert.equal(f.paths.length, 2, 'a held decision supplies its own answer to the handler')
   await readUoaOrgMe(settings, identity, transport, held)
   await readUoaOrgMe(settings, identity, transport, held)
-  assert.deepEqual(f.paths.filter(path => path === '/org/me'), ['/org/me', '/org/me'])
+  assert.deepEqual(f.paths.filter(path => path === '/org/me'), ['/org/me'])
 })
 
 test('a receipt with a floor is never cut from a nearly spent held decision', async () => {
@@ -226,4 +228,23 @@ test('app admission retains only its own immutable resolver and never serializes
   assert.equal(Object.getOwnPropertyDescriptor(one, 'assuranceResolver')?.configurable, false)
   assert.throws(() => Object.defineProperty(one, 'assuranceResolver', { value: second }))
   assert.equal(JSON.stringify({ admission: one }), '{}')
+})
+
+test('25 shell readers receive the admission answer on cold and warm bursts', async () => {
+  const f = fixture()
+  const admit = createUoaHumanAdmission(f.prisma, f.deps, f.now)
+  const burst = () => Promise.all(Array.from({ length: 25 }, async () => {
+    const readScope = createUoaOrgMeRequestScope()
+    try {
+      assert.equal((await admit.prepare(scope, { uoaReadScope: readScope })).decision.status, 'allowed')
+      await readUoaOrgMe(settings, identity, f.deps, readScope)
+    } finally { retireUoaOrgMeRequestScope(readScope) }
+  }))
+  await burst()
+  const cold = [...f.paths]
+  await burst()
+  console.info('shell burst calls', { cold, warm: f.paths.slice(cold.length) })
+  assert.equal(cold.filter(path => path === '/org/assurance/validate').length, 1)
+  assert.equal(cold.filter(path => path === '/org/me').length, 1)
+  assert.equal(f.paths.length, cold.length, 'warm burst makes no UOA call')
 })

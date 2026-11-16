@@ -1,6 +1,6 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { UoaOrgMeRequestScope } from '@nessie/runtime'
-import { getUoaBillingAccess } from '../services/uoa-billing-access.js'
+import { billingAccessReuseFor } from '../services/billing-access-reuse.js'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { getUoaBillingOrganisationCapabilities, getUoaBillingOrganisationOverview } from '../services/uoa-billing-organisation.js'
@@ -14,7 +14,7 @@ import { reconcileUoaBillingAttentionAlerts, reserveUoaBillingAttentionGeneratio
 export const registerBillingOrganisationRoutes = (
   app: FastifyInstance, deps: RouteDeps, upstream: UoaBillingClientDeps = {},
 ) => {
-  const readOverview = async (actor: Parameters<typeof getUoaBillingAccess>[1],
+  const readOverview = async (actor: AuthorizedActionContext,
     query: ReturnType<typeof StatementQuerySchema.parse>, read: Pick<import('./shell-operation.js').ShellReadContext, 'log'>) => {
       const presentation = { ...upstream, ...billingPresentation(query.locale, deps.uoaAssuranceResolver) }
       const admission = await getUoaBillingOrganisationCapabilities(deps.prisma, actor, presentation)
@@ -83,4 +83,4 @@ export const registerBillingOrganisationRoutes = (
 
 export const readBillingAccess = (deps: Pick<RouteDeps, 'prisma' | 'uoaAssuranceResolver'>,
   input: { actor: AuthorizedActionContext; uoaReadScope?: UoaOrgMeRequestScope }, upstream: UoaBillingClientDeps = {},
-) => getUoaBillingAccess(deps.prisma, input.actor, { ...upstream, assuranceResolver: deps.uoaAssuranceResolver })
+) => billingAccessReuseFor(deps.prisma, { ...upstream, assuranceResolver: deps.uoaAssuranceResolver }).read(input.actor)

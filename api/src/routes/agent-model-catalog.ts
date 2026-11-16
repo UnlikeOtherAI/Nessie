@@ -46,7 +46,7 @@ export const registerAgentModelCatalogRoutes = (
     // (`GET /api/inference/tiers`), never listed here as models.
     const effectiveUserId = actorContext.actionContext.effectiveUserId ?? actorContext.actor.actorId
     const [subscriptions, localOptions] = await Promise.all([
-      listSubscriptionModelOptions(prisma, {
+      query.agentId ? Promise.resolve([]) : listSubscriptionModelOptions(prisma, {
         organizationId: actorContext.tenant.organizationId,
         subscriptionSecrets: deps.subscriptionSecrets,
         userId: effectiveUserId,

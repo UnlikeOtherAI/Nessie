@@ -1,13 +1,14 @@
 import { specialistHumanEntitlements } from './specialist-human-authority.js'
-import type { PrismaClient } from '@prisma/client'
-import { canUserReadRunDerivedRecord } from '@nessie/runtime'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { type LiveEntitlements, canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { GenericWorkerAssignmentSchema, GenericWorkerResultSchema } from '@nessie/schemas'
 import type { AgentSpecialistGraph, AuthorizedActionContext } from '@nessie/schemas'
 import { AgentSpecialistError, resolveSpecialistViewer } from './agent-specialist-access.js'
 
-const canReadRun = async (prisma: PrismaClient, context: AuthorizedActionContext, runId: string) =>
+const canReadRun = async (prisma: PrismaClient, context: AuthorizedActionContext, runId: string,
+  live?: LiveEntitlements) =>
   canUserReadRunDerivedRecord(prisma, {
-    liveEntitlements: await specialistHumanEntitlements(prisma, context),
+    liveEntitlements: live ?? await specialistHumanEntitlements(prisma, context),
     organizationId: context.tenant.organizationId, userId: context.actor.actorId,
     uoaIdentity: context.actionContext.uoaIdentity, runId,
   })
@@ -45,37 +46,46 @@ export const listSpecialistGraphJobs = async (
   prisma: PrismaClient,
   context: AuthorizedActionContext,
   agentId: string,
+  reader?: Awaited<ReturnType<typeof resolveSpecialistViewer>>,
 ): Promise<AgentSpecialistGraph['jobs']> => {
-  const viewer = await resolveSpecialistViewer(prisma, context)
-  const assignments = await prisma.agentDelegation.findMany({
+  const viewer = reader ?? await resolveSpecialistViewer(prisma, context)
+  const groups = await prisma.agentDelegation.groupBy({
+    by: ['rootRunId'],
     where: {
       organizationId: context.tenant.organizationId,
       OR: [{ coordinatorAgentId: agentId }, { targetAgentId: agentId }],
       rootRun: { agent: viewer.where },
     },
-    distinct: ['rootRunId'], orderBy: { createdAt: 'desc' }, take: 20,
-    select: { rootRun: { select: { id: true, createdAt: true, status: true, cancelRequestedAt: true } } },
+    _max: { createdAt: true }, orderBy: { _max: { createdAt: 'desc' } }, take: 20,
   })
-  const jobs: AgentSpecialistGraph['jobs'] = []
-  for (const { rootRun } of assignments) {
-    if (!await canReadRun(prisma, context, rootRun.id)) continue
-    const active = await prisma.agentDelegation.findFirst({
-      where: { rootRunId: rootRun.id, status: { in: ['queued', 'working', 'awaiting_input'] } },
-      select: { id: true },
-    })
-    const continuation = await prisma.run.findFirst({
-      where: {
-        OR: [{ id: rootRun.id }, { delegationRootRunId: rootRun.id }],
-        status: { in: ['pending', 'running', 'waiting_input', 'waiting_approval'] },
-      },
-      orderBy: { createdAt: 'desc' }, select: { status: true },
-    })
-    jobs.push({
-      rootRunId: rootRun.id, createdAt: rootRun.createdAt.toISOString(),
-      status: rootRun.cancelRequestedAt ? 'cancelled' : continuation?.status ?? (active ? 'running' : rootRun.status),
-    })
+  if (!groups.length) return []
+  const rows = await prisma.run.findMany({ where: {
+    id: { in: groups.map(row => row.rootRunId) }, agent: viewer.where,
+  }, select: { id: true, createdAt: true, status: true, cancelRequestedAt: true } })
+  const byId = new Map(rows.map(row => [row.id, row]))
+  const readable = []
+  for (const group of groups) {
+    const run = byId.get(group.rootRunId)
+    if (run && await canReadRun(prisma, context, run.id, viewer.entitlements)) readable.push(run)
   }
-  return jobs
+  if (!readable.length) return []
+  const states = await prisma.$queryRaw<{ id: string; active: boolean; continuation: string | null }[]>(Prisma.sql`
+    WITH roots(id) AS (VALUES ${Prisma.join(readable.map(run => Prisma.sql`(${run.id}::uuid)`))})
+    SELECT roots.id,
+      EXISTS (SELECT 1 FROM agent_delegations d WHERE d.root_run_id = roots.id
+        AND d.status IN ('queued', 'working', 'awaiting_input')) AS active,
+      (SELECT r.status::text FROM runs r
+        WHERE (r.id = roots.id OR r.delegation_root_run_id = roots.id)
+          AND r.status IN ('pending', 'running', 'waiting_input', 'waiting_approval')
+        ORDER BY r.created_at DESC LIMIT 1) AS continuation
+    FROM roots
+  `)
+  const stateById = new Map(states.map(row => [row.id, row]))
+  return readable.map(run => {
+    const state = stateById.get(run.id)!
+    return { rootRunId: run.id, createdAt: run.createdAt.toISOString(),
+      status: run.cancelRequestedAt ? 'cancelled' : state.continuation ?? (state.active ? 'running' : run.status) }
+  })
 }
 
 /** Actual job branches have the same destination + disclosure checks as runs. */
@@ -84,12 +94,13 @@ export const addSpecialistJobGraph = async (
   context: AuthorizedActionContext,
   graph: AgentSpecialistGraph,
   rootRunId: string,
+  reader?: Awaited<ReturnType<typeof resolveSpecialistViewer>>,
 ): Promise<void> => {
-  const viewer = await resolveSpecialistViewer(prisma, context)
+  const viewer = reader ?? await resolveSpecialistViewer(prisma, context)
   const root = await prisma.run.findFirst({
     where: { id: rootRunId, agent: viewer.where }, include: { agent: true },
   })
-  if (!root || !await canReadRun(prisma, context, rootRunId)) {
+  if (!root || !await canReadRun(prisma, context, rootRunId, viewer.entitlements)) {
     throw new AgentSpecialistError('SPECIALIST_JOB_NOT_FOUND', 'Delegation job not found.', 404)
   }
   const involved = await prisma.agentDelegation.findFirst({
@@ -126,8 +137,9 @@ export const addSpecialistJobGraph = async (
   rootNode.status = root.status
   for (const assignment of assignments) {
     if (!reached.has(assignment.coordinatorAgentId)
-      || !await canReadRun(prisma, context, assignment.parentRunId)
-      || assignment.targetRunId && !await canReadRun(prisma, context, assignment.targetRunId)) continue
+      || !await canReadRun(prisma, context, assignment.parentRunId, viewer.entitlements)
+      || assignment.targetRunId
+        && !await canReadRun(prisma, context, assignment.targetRunId, viewer.entitlements)) continue
     const temporary = assignment.kind === 'temporary'
     const target = assignment.targetAgent
     if (!temporary && !visible.has(target.id)) continue

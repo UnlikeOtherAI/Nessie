@@ -1,3 +1,4 @@
+import { useAgentSkillsTab } from '../../../../facades/platform-skills/tab-bootstrap'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import {
@@ -27,13 +28,15 @@ type SkillRow = { id: string; name: string; defaultLoadMode: 'available' | 'alwa
  * pressed, and once it may, whether every task starts by reading it. A Nessie
  * default is a switch that is already on.
  */
-export const AgentSkillsTab = ({ agentId, agentName }: { agentId: string; agentName: string }) => {
+const AgentSkillsContent = ({ agentId, agentName }: { agentId: string; agentName: string }) => {
   const { t } = useTranslation('platformSkills'), [params, setParams] = useSearchParams()
   const skills = useAgentSkillPolicy(agentId)
   const search = params.get('skillQuery') ?? '', categoryId = params.get('skillCategory') ?? ''
   const skillId = params.get('skill') ?? undefined, path = params.get('skillPath') ?? 'SKILL.md'
-  const catalogue = useAgentSkillCatalogue(agentId, search || undefined, categoryId || undefined)
-  const categories = useAgentSkillCategories(agentId), document = useAgentSkillDocument(agentId, skillId, path)
+  const supported = skills.saved?.supported !== false
+  const catalogue = useAgentSkillCatalogue(agentId, search || undefined, categoryId || undefined, supported)
+  const categories = useAgentSkillCategories(agentId, supported)
+  const document = useAgentSkillDocument(agentId, supported ? skillId : undefined, path)
   const go = (patch: Record<string, string | null>, replace = true) => setParams(current => {
     const next = new URLSearchParams(current)
     for (const [key, value] of Object.entries(patch)) value === null ? next.delete(key) : next.set(key, value)
@@ -124,4 +127,11 @@ export const AgentSkillsTab = ({ agentId, agentName }: { agentId: string; agentN
         : null}</QueryState> : null}
     </NestedStage>
   </div>
+}
+
+export const AgentSkillsTab = (props: { agentId: string; agentName: string }) => {
+  const query = useAgentSkillsTab(props.agentId)
+  const { t } = useTranslation('platformSkills')
+  return <QueryState query={query} errorLabel={formErrorMessage(query.error, t('loadError'))}
+    loadingLabel={t('loading')}>{() => <AgentSkillsContent {...props} />}</QueryState>
 }

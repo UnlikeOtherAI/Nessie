@@ -10,6 +10,7 @@ import { identityInitials } from '../../lib/identity-shape'
 // UnlikeOtherAI holds for them, then a locally uploaded attachment, then the
 // provider (Google) picture, then initials.
 export type AvatarSources = {
+  avatarSource?: 'attachment' | 'uoa' | 'none'
   avatarAttachmentId?: string
   avatarUrl?: string
   // Nessie user id. It resolves the UnlikeOtherAI-hosted avatar through the API
@@ -71,14 +72,16 @@ export const useResolvedAvatarUrl = (
   const { data: liveRevision } = useQuery({ queryKey: userKeys.avatarRevision(sources.userId ?? sources.uoaSub ?? ''),
     enabled: false, initialData: 0, queryFn: () => 0 })
   const revision = (sources.revision ?? 0) + liveRevision
-  const customUrl = useAuthedObjectUrl(sources.avatarAttachmentId ?? null, token)
+  const attachmentId = sources.avatarSource && sources.avatarSource !== 'attachment'
+    ? null : sources.avatarAttachmentId ?? null
+  const customUrl = useAuthedObjectUrl(attachmentId, token)
   // The relay answers image/png, image/jpeg, image/webp or (for UOA's generated
   // avatars) image/svg+xml, so the blob type is not pinned — it is rendered in
   // an <img>, which never runs scripts in an SVG, and the API allowlists the
   // upstream content type before any bytes reach the browser. The relay
   // authenticates with the bearer, so without one — the sign-in screen's
   // accounts — it could only refuse, and is not asked.
-  const relayPath = token ? uoaAvatarPath(sources) : null
+  const relayPath = token && (!sources.avatarSource || sources.avatarSource === 'uoa') ? uoaAvatarPath(sources) : null
   const uoaUrl = useAuthedObjectUrlFromPath(
     relayPath && revision ? `${relayPath}?v=${revision}` : relayPath,
     token,

@@ -1,3 +1,4 @@
+import { timeAdmission } from '../lib/request-timing.js'
 import { ShellReadRefusal, shellReadContext } from './shell-operation.js'
 import { readShellComposite } from './shell-composite.js'
 import type { ShellReads } from './shell.js'
@@ -14,7 +15,7 @@ import type { RouteDeps } from './types.js'
 
 export const registerShellDirectoryRoutes = (app: FastifyInstance, deps: RouteDeps, reads: ShellReads): void => {
   app.get('/api/shell/directory', { config: { public: true, sessionAuthority: 'selected-team' } }, async (request, reply) => {
-    const state = await deps.authenticateRequest(request, reply)
+    const state = await timeAdmission(() => deps.authenticateRequest(request, reply))
     if (!state) return reply
     if (state.authority !== 'selected-team') return sendApiError(reply, 401, 'REFRESH_REAUTH_REQUIRED',
       'Renew your session to verify your current team access.')
