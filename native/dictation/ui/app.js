@@ -225,11 +225,13 @@ async function saveShortcut(shortcut) {
   else el('shortcut').value = '';
 }
 el('shortcut').onkeyup = async event => {
-  if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
   const shortcut = modifierCandidate;
-  modifierCandidate = '';
-  if (shortcut) await saveShortcut(shortcut);
-  else el('shortcut').value = '';
+  if (shortcut) {
+    // Releasing either member completes the edited chord. Some native WebViews
+    // do not deliver a final keyup for an OS-managed modifier combination.
+    modifierCandidate = '';
+    await saveShortcut(shortcut);
+  } else if (!event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) el('shortcut').value = '';
 };
 el('shortcut').onkeydown = async event => {
   if (event.key === 'Tab') return;
