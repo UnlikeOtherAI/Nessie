@@ -29,7 +29,7 @@
       "A <strong>Tegye a magáévá</strong> részben válassza ki a színt, az ikont, a sarkot, a gomb szövegét és az üdvözlő üzenetet.",
       "Nyissa meg a <strong>Nyelvek és fordítások</strong> részt. Válassza a <strong>Nessie-ben</strong> lehetőséget a nyelvenkénti fordítások, köztük az űrlapcímkék és üzenetek megadásához, vagy <strong>A weboldalamon</strong> lehetőséget a meglévő fordítási kulcsok hozzárendeléséhez. A csatlakoztatási példa megmutatja a fejlesztőnek, hogyan kapcsolja össze a weboldal fordítóját. Az automatikus nyelv először az oldalt, majd a böngészőt követi; a hiányzó fordítások a tartalék nyelvet vagy a beépített szöveget használják.",
       "A <strong>Mielőtt írnak</strong> részben döntse el, kérjen-e nevet és e-mail-címet, és hogy a látogatóknak el kell-e fogadniuk a feltételeit.",
-      "A <strong>Kik válaszolnak</strong> részben adja hozzá azokat a személyeket, akik válaszolnak, és az <strong>Ezekből a mappákból válaszol</strong> alatt azokat a Dokumentumok-mappákat, ahonnan az ügynök válaszolhat. Mappa nélkül minden csevegés a csapatához kerül.",
+      "A <strong>Ki válaszol</strong> lépésben adja hozzá a válaszoló személyeket, válassza ki a látogatóknak válaszoló ügynököt, és a <strong>Válaszok ezekből a mappákból</strong> alatt a Dokumentumok mappáit, amelyekből válaszolhat. Az ügynök erre a csevegésre vonatkozó utasításai is itt állíthatók be. Mappa nélkül minden csevegés a csapatához kerül.",
       "A <strong>Védje meg</strong> részben adja hozzá a webhelyét az <strong>Engedélyezett weboldalak</strong> közé, és állítsa be, hány automatikus választ küldhet naponta.",
       "A <strong>Helyezze el a weboldalán</strong> részben nyomja meg a <strong>Kód másolása</strong> gombot, és illessze be a sort a webhelyére, közvetlenül a záró body-címke elé."
     ],
@@ -37,7 +37,8 @@
       "Az oldal <strong>Élőben itt: …</strong> feliratot mutat, amint a buborék betöltődik a webhelyén. Az üzenetek a Clients postafiókjába érkeznek.",
       "A <strong>Show on</strong> résznél válassza ki a mobilt, a táblagépet és/vagy az asztali gépet. Kezdetben mindhárom ki van jelölve; az összes kijelölés törlésével mindenhol elrejtheti a csevegést. A böngésző szélessége dönt: mobil 768 px alatt, táblagép 768–1023 px, asztali gép 1024 px-től. A megjelenés előnézete látható marad.",
       "A tervezőoldalon minden változtatás azonnal mentődik. A csevegést később a <strong>Csatornák</strong> menüből nyithatja meg, vagy a beérkezett üzenetek nézetben, ha csak ez a csevegés látszik, nyomja meg a <strong>Csatorna beállításai</strong> gombot.",
-      "A buborék weboldalról való eltávolításához kapcsolja ki a <strong>Megjelenítés a weboldalon</strong> kapcsolót a <strong>Helyezze el a weboldalán</strong> részben. Néhány percen belül eltűnik, a beszélgetései pedig megmaradnak a postafiókban."
+      "A buborék weboldalról való eltávolításához kapcsolja ki a <strong>Megjelenítés a weboldalon</strong> kapcsolót a <strong>Helyezze el a weboldalán</strong> részben. Néhány percen belül eltűnik, a beszélgetései pedig megmaradnak a postafiókban.",
+      "Amíg egyetlen ügynök sem válaszol a látogatóknak, az oldal állapota ezt mondja: <strong>No agent answers visitors yet</strong>, és a csapata minden csevegésre a postafiókban válaszol."
     ],
     "figure": {
       "alt": "A weboldali csevegés tervezőoldala: a lépések a bal oldalon, a csevegőbuborék és a panel élő előnézete a jobb oldalon.",
@@ -79,12 +80,30 @@
     "title": "Válassza ki, ki válaszol",
     "text": [
       "Egy csatorna oldalán a <strong>Ki válaszolhat</strong> sorolja fel a személyeket: a <strong>Válaszoló</strong> olvas és válaszol, a <strong>Kezelő</strong> pedig eldönti azt is, ki férhet hozzá, és hogyan van beállítva a csatorna. Nyomja meg a <strong>Személy hozzáadása</strong> gombot, válasszon <strong>Szerepkört</strong>, majd nyomja meg a <strong>Hozzáférés hozzáadása</strong> gombot.",
-      "Az <strong>Ügynökök</strong> alatt nyomja meg az <strong>Ügynök kiválasztása</strong> gombot, válassza ki a szerepkörét, majd nyomja meg az <strong>Ügynök hozzáadása</strong> gombot. Csatornánként egy ügynök ír piszkozatot vagy válaszol. A csapat bármely tagja bármikor átveheti tőle a beszélgetést."
+      "Az <strong>Ügynökök</strong> alatt nyomja meg az <strong>Ügynök választása</strong> gombot, válassza ki a szerepkörét, és nyomja meg az <strong>Ügynök hozzáadása</strong> gombot. Csatornánként egy ügynök ír piszkozatot vagy válaszol; a csatorna többi ügynöke kérésre segít, vagy csak olvas. A csapat bármely tagja bármikor átveheti tőle a beszélgetést.",
+      "A csatorna minden ügynöke olvashatja azt: a csatorna beszélgetéseit, az üzeneteit a Kimenő üzenetek minden listájában, az elküldötteket is, és a megkereséses köteget. Akkor olvassa őket, ha valaki kéri, és az ütemezett munkájában. A <strong>Csak olvas</strong> ügynök itt megáll. A többi szerepkör segít, piszkozatot ír vagy válaszol is.",
+      "Ha a csatornán senki sem ír piszkozatot vagy válaszol, az ügynökválasztó felkínálja: <strong>Vagy vegye fel a Nessie által biztosított Értékesítési vezetőt</strong>. Lásd: <hire>Nessie által biztosított ügynök felvétele</hire>."
     ],
     "figure": {
       "alt": "Egy csatorna oldalának Ügynökök része, egy automatikusan válaszoló ügynökkel és a három választható szerepkörrel.",
       "caption": "A csatornán lévő minden ügynöknek egy szerepköre van, a kérésre segítéstől az automatikus válaszig."
     }
+  },
+  "instructions": {
+    "title": "Mondja meg az ügynöknek, hogyan válaszoljon ezen a csatornán",
+    "text": [
+      "Annak az ügynöknek, amely egy csatornán piszkozatot ír vagy válaszol, a szerepköre alatt van egy mező: <strong>Utasítások az ügyfeleknek adott válaszokhoz ezen a csatornán</strong>. Írja ide azt, ami csak erre a csatornára igaz, például a hangnemet, mit ajánljon, és mikor adja át. Az ügynök saját utasításai továbbra is érvényesek."
+    ],
+    "steps": [
+      "Nyissa meg a csatorna oldalát, és keresse meg az ügynököt az <strong>Ügynökök</strong> alatt. Weboldali csevegésnél a <strong>Ki válaszol</strong> lépésben van.",
+      "Adja neki a <strong>Piszkozatok jóváhagyásra</strong> vagy az <strong>Automatikusan válaszol</strong> szerepkört, e-mailnél pedig a <strong>Piszkozat</strong> szerepkört. A mező a szerepkör alatt jelenik meg.",
+      "Írja meg az utasításokat. Gépelés közben mentődnek."
+    ],
+    "after": [
+      "Az ügynök minden alkalommal megkapja őket, amikor ügyfélüzenet érkezik erre a csatornára, az ügyfél szövegétől elkülönítve. Máshol nem jutnak el hozzá.",
+      "Legfeljebb 4000 karakteresek lehetnek. A törléshez ürítse ki a mezőt.",
+      "Az ügynök <strong>Hozzáférés</strong> lapja a <strong>Clients csatornák</strong> alatt felsorolja az összes csatornát, amelyen szerepel, és hogy van-e ott utasítása."
+    ]
   },
   "services": {
     "title": "Hagyja, hogy az ügyfelek kérjenek dolgokat",
@@ -118,6 +137,10 @@
       {
         "term": "Újracsatlakoztatást igényel",
         "meaning": "A szolgáltatás már nem fogadja el a Nessie hozzáférését. Nyomja meg az <strong>Újracsatlakozás</strong> gombot."
+      },
+      {
+        "term": "Csak olvas",
+        "meaning": "Az ügynök olvassa a csatorna beszélgetéseit, a Kimenő üzenetekben lévő üzeneteit és a megkereséseit. Soha nem válaszol, nem ír piszkozatot és nem készít elő üzeneteket."
       }
     ]
   },

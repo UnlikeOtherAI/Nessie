@@ -38,7 +38,7 @@
       },
       {
         "term": "Uirlisí an Bhosca Amach",
-        "meaning": "<strong>Ullmhaigh teachtaireachtaí custaiméirí</strong>, <strong>Léigh teachtaireachtaí seolta ar ais</strong> agus <strong>Athscríobh teachtaireachtaí custaiméirí</strong>. Cuireann siad teachtaireachtaí sa Bhosca Amach; ní sheolann ceann acu aon rud."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> agus <strong>Rewrite Client Messages</strong>. Cuireann siad teachtaireachtaí sa Bhosca Amach, léann siad gach liosta de agus athscríobhann siad an méid a sheolann tú ar ais; ní sheolann aon cheann acu."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "CRM na foirne. Féach <crm>Teagmhálaithe agus an CRM</crm>.",
       "Cainéal ríomhphoist nó uimhir ghutháin i Clients as a bhfágfaidh na teachtaireachtaí. Féach <channels>Cainéil custaiméirí</channels>.",
       "Úinéir nó riarthóir eagraíochta le haghaidh na n-uirlisí nach féidir ach leosan a dheonú."
+    ]
+  },
+  "hire": {
+    "title": "Nó fostaigh an Stiúrthóir Díolacháin",
+    "text": [
+      "In ionad do ghníomhaire féin a chruthú sa chéad chéim eile, is féidir leat an <strong>Stiúrthóir Díolacháin</strong> a chuireann Nessie ar fáil a fhostú. Leanann sé modh díolacháin Nessie, a léann sé ag tús gach tasc. Éiríonn sé ina ghnáthghníomhaire comhroinnte de chuid d’fhoirne agus is féidir leat é a athrú."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Agent Store</strong> agus, faoi <strong>Curtha ar fáil ag Nessie</strong>, brúigh <strong>Fostaigh</strong> ar chárta an <strong>Stiúrthóra Díolacháin</strong>.",
+      "Ar a leathanach, oibrigh tríd <strong>Ag tosú</strong>: cuir le comhrá tionscadail é, tabhair ról dó ar chainéal Clients, lig dó taighde a dhéanamh agus taifid chliant a léamh. Osclaíonn gach sraith an áit ina socraítear é sin.",
+      "Ansin tabhair an liosta sna Docs agus an post dó, mar sna céimeanna thíos."
+    ],
+    "after": [
+      "Go dtí go bhfoilseoidh Nessie an modh díolacháin, deir an cárta nach bhfuil an Stiúrthóir Díolacháin ar fáil go fóill, agus ní féidir é a fhostú. Tuilleadh faoin bhfostú agus faoi gach sraith: <hire>Fostaigh gníomhaire a chuireann Nessie ar fáil</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Oscail <strong>Admin</strong> › <strong>Clients</strong> agus an cainéal ríomhphoist nó an uimhir ghutháin as a bhfágfaidh na teachtaireachtaí.",
       "Faoi <strong>Gníomhairí</strong>, brúigh <strong>Roghnaigh gníomhaire</strong> agus roghnaigh é. Ar chainéal ríomhphoist roghnaigh <strong>Ar iarraidh</strong>: “Léann agus dréachtaíonn sé nuair a iarrtar air. Athbhreithnigh an ríomhphost agus brúigh Seol tú féin.” Ar chainéil eile is <strong>Cabhraíonn nuair a iarrtar</strong> an t-ainm ar an ról céanna.",
       "Brúigh <strong>Cuir gníomhaire leis</strong>. Coinnigh aon ghníomhaire atá ag freagairt don chainéal cheana; ní chabhraíonn an gníomhaire seo ach nuair a iarrtar air.",
-      "Ar chluaisín <strong>Rochtain</strong> an ghníomhaire, cuardaigh na huirlisí le haghaidh <strong>custaiméir</strong> agus seiceáil go bhfuil <strong>Ullmhaigh teachtaireachtaí custaiméirí</strong>, <strong>Léigh teachtaireachtaí seolta ar ais</strong> agus <strong>Athscríobh teachtaireachtaí custaiméirí</strong> ar siúl."
+      "Ar chluaisín <strong>Rochtain</strong> an ghníomhaire, cuardaigh na huirlisí le haghaidh <strong>client</strong> agus seiceáil go bhfuil <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> agus <strong>Rewrite Client Messages</strong> ar siúl."
     ],
     "after": [
       "Is dhá chéim ar leith iad na huirlisí agus an cainéal. Má tá na huirlisí ar siúl ach nach bhfuil an gníomhaire ar an gcainéal, níl aon áit aige chun teachtaireachtaí a ullmhú uaithi.",
@@ -151,7 +165,7 @@
       "Cuir na focail in eagar más maith leat, ansin seol é, sceidealaigh é, nó fág é don duine a fhreagraíonn an cainéal sin."
     ],
     "after": [
-      "Focail mhícheart? <strong>Seol ar ais chuig an ngníomhaire…</strong> le nóta. Léann an gníomhaire é le <strong>Léigh teachtaireachtaí seolta ar ais</strong> agus tugann sé athscríobh ar ais, marcáilte <strong>Athscríobhta</strong>.",
+      "Níl na focail ceart? <strong>Seol ar ais chuig an ngníomhaire…</strong> le nóta. Léann an gníomhaire é le <strong>Read The Outbox</strong> agus filleann sé athscríobh marcáilte <strong>Athscríofa</strong>.",
       "Fianaise mhícheart, mar shampla an líne mhícheart nó an chuideachta mhícheart? Ní athraíonn athscríobh ach an t-ábhar, an téacs agus an chúis, ní an fhianaise. Brúigh <strong>Scipeáil</strong>, inis don ghníomhaire cad a bhí mícheart, agus iarr air teachtaireacht ionadaíoch a ullmhú mar iarratas nua, ag rá ina chúis cén teachtaireacht a ionadaíonn sé. Tá an seoladh sin sa iarratas sean cheana agus ní ghlacfaidh sé faoi dhó é. Fanann teachtaireacht scipeáilte faoi <strong>Scipeáilte</strong>; tá sí curtha ar leataobh, ní scriosta."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Go maith le fios",
     "items": [
-      "Ní sheolann ullmhúchán rud ar bith. Ní féidir ach le duine a fhreagróidh ar an gcainéal sin a theachtaireachtaí a sheoladh.",
+      "Ní sheolann ullmhúchán rud ar bith. Is féidir le gach duine san fhoireann an Bosca Amach a léamh, ach ní féidir ach le duine a fhreagróidh ar an gcainéal sin a theachtaireachtaí a sheoladh.",
       "Insíonn <strong>Seiceáil rochtain</strong> ar chluaisín <strong>Rochtain</strong> an ghníomhaire, i bhfocail shoiléire, cad is féidir leis a shroicheadh agus cén fáth.",
       "Ritheann taighde an ghníomhaire ar a mhúnla agus úsáideann sé creidmheasanna d’fhoirne, mura rithfidh a mhúnla ar ríomhaire de do chuid féin: féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>.",
-      "Is teachtaireachtaí d’aon duine amháin iad teachtaireachtaí an Bhosca Amach. Chun an teachtaireacht chéanna a sheoladh chuig liosta iomlán, úsáid baisc chur chun cinn: féach <outreach>Cur chun cinn agus an Bosca Amach</outreach>."
+      "Is teachtaireachtaí d’aon duine amháin iad teachtaireachtaí an Bhosca Amach. Chun an teachtaireacht chéanna a sheoladh chuig liosta iomlán, úsáid baisc chur chun cinn: féach <outreach>Cur chun cinn agus an Bosca Amach</outreach>.",
+      "Léann an gníomhaire Bosca Amach a chainéal i ngach liosta, lena n-áirítear cad a seoladh, ar shroich sé agus ar scríobh an custaiméir ar ais. Is féidir lena obair sceidealta Clients a léamh freisin, mar sin ní theastaíonn aon duine i láthair le haghaidh athbhreithniú seachtainiúil. Léitear taifid chliant san obair sceidealta mar an duine a chruthaigh an sceideal.",
+      "Coinníonn an Bosca Amach teachtaireachtaí ríomhphoist agus téacs. Téann céad teachtaireacht chuig gnó ar Facebook nó ar Instagram ó bhrabhsálaí na foirne ina ionad, agus tú leis an ngníomhaire i gcomhrá an tionscadail. Taispeánann an gníomhaire an cuntas duit agus na focail cheart, agus ní sheolann sé ach tar éis duit aontú. Ní fhiafraíonn Nessie arís sula seolann sé, mar sin léigh na focail sula n-aontaíonn tú. Seolann sé teachtaireacht amháin ag an am, riamh i mórchóir nó ar sceideal. Teastaíonn cead ó úinéir nó riarthóir ó bhrabhsálaí na foirne: féach <browsers>Gníomhairí le brabhsálaithe</browsers>."
     ]
   }
 }

@@ -38,7 +38,7 @@
       },
       {
         "term": "Kimenő üzenetek eszközei",
-        "meaning": "A <strong>Ügyféltüzenetek előkészítése</strong>, a <strong>Visszaküldött üzenetek olvasása</strong> és az <strong>Ügyféltüzenetek átírása</strong>. Ezek a Kimenő üzenetekbe tesznek üzeneteket; egyik sem küld."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> és <strong>Rewrite Client Messages</strong>. Üzeneteket tesznek a Kimenő üzenetek közé, olvassák annak minden listáját, és átírják, amit visszaküld; egyik sem küld."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "A csapat CRM-je. Lásd: <crm>Kapcsolatok és a CRM</crm>.",
       "Egy e-mail-csatorna vagy telefonszám a Clients-ben, ahonnan az üzenetek kimennek. Lásd: <channels>Ügyfélcsatornák</channels>.",
       "Egy szervezeti tulajdonos vagy adminisztrátor, hogy megadja azokat az eszközöket, amelyeket csak ők adhatnak meg."
+    ]
+  },
+  "hire": {
+    "title": "Vagy vegye fel az Értékesítési vezetőt",
+    "text": [
+      "A következő lépésben saját ügynök létrehozása helyett felveheti a Nessie által biztosított <strong>Értékesítési vezetőt</strong>. A Nessie értékesítési módszerét követi, amelyet minden feladat elején elolvas. Közönséges megosztott ügynöke lesz a csapatának, és módosíthatja."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>Agent Store</strong> részt, és az <strong>A Nessie biztosítja</strong> alatt nyomja meg a <strong>Felvétel</strong> gombot az <strong>Értékesítési vezető</strong> kártyáján.",
+      "Az oldalán haladjon végig az <strong>Első lépések</strong> listán: adja hozzá egy projekt beszélgetéséhez, adjon neki szerepkört egy Clients csatornán, engedélyezze a kutatást, és hogy olvashasson ügyfélrekordokat. Minden sor megnyitja azt a helyet, ahol ez beállítható.",
+      "Ezután adja meg neki a listát a Docsban és a feladatot, ahogy az alábbi lépésekben."
+    ],
+    "after": [
+      "Amíg a Nessie nem tette közzé az értékesítési módszert, a kártya azt mondja, hogy az Értékesítési vezető még nem érhető el, és nem vehető fel. Bővebben a felvételről és az egyes sorokról: <hire>Nessie által biztosított ügynök felvétele</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Nyissa meg az <strong>Admin</strong> › <strong>Clients</strong> menüt, és azt az e-mail-csatornát vagy telefonszámot, ahonnan az üzenetek kimennek.",
       "Az <strong>Ügynökök</strong> alatt nyomja meg az <strong>Ügynök kiválasztása</strong> gombot, és válassza ki. E-mail-csatornánál válassza a <strong>Kérésre</strong> lehetőséget: „Kérésre olvas és piszkozatot készít. Nézze át az e-mailt, és nyomja meg Ön a Küldés gombot.” Más csatornákon ugyanezt a szerepet <strong>Kérésre segít</strong> néven hívják.",
       "Nyomja meg az <strong>Ügynök hozzáadása</strong> gombot. Tartsa meg azt az ügynököt, amely már válaszol a csatornán; ez csak kérésre segít.",
-      "Az ügynök <strong>Hozzáférés</strong> lapján keressen a <strong>client</strong> szóra, és ellenőrizze, hogy az <strong>Ügyféltüzenetek előkészítése</strong>, a <strong>Visszaküldött üzenetek olvasása</strong> és az <strong>Ügyféltüzenetek átírása</strong> be van-e kapcsolva."
+      "Az ügynök <strong>Hozzáférés</strong> lapján keressen az eszközök között a <strong>client</strong> szóra, és ellenőrizze, hogy a <strong>Prepare Client Messages</strong>, a <strong>Read The Outbox</strong> és a <strong>Rewrite Client Messages</strong> be van kapcsolva."
     ],
     "after": [
       "Az eszközök és a csatorna két külön lépés. Ha az eszközök be vannak kapcsolva, de az ügynök nincs a csatornán, nincs hol előkészítenie az üzeneteket.",
@@ -151,7 +165,7 @@
       "Szerkessze a szöveget, ha szeretné, majd küldje el, ütemezze be, vagy hagyja annak a személynek, aki azt a csatornát kezeli."
     ],
     "after": [
-      "Rosszak a szavak? A <strong>Visszaküldés az ügynöknek…</strong> egy megjegyzéssel. Az ügynök a <strong>Visszaküldött üzenetek olvasása</strong> eszközzel olvassa, és egy <strong>Átírva</strong> jelöléssel ellátott átírást küld vissza.",
+      "Nem jó? <strong>Visszaküldés az ügynöknek…</strong> megjegyzéssel. Az ügynök a <strong>Read The Outbox</strong> eszközzel elolvassa, és <strong>Átírva</strong> jelzéssel átírást ad vissza.",
       "Rossz a bizonyíték, például rossz sor vagy rossz cég? Az átírás csak a tárgyat, a szöveget és az indokot változtatja, a bizonyítékot nem. Nyomja meg a <strong>Kihagyás</strong> gombot, mondja meg az ügynöknek, mi volt rossz, és kérje, hogy új kérésként készítsen helyette másikat, az indokában megnevezve, melyik üzenetet váltja ki. A régi kérés már tartalmazza azt a címet, és nem fogadja el kétszer. A kihagyott üzenet a <strong>Kihagyva</strong> alatt marad; félretettük, nem töröltük."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Jó tudni",
     "items": [
-      "Az előkészítés nem küld semmit. Csak az a személy küldheti el az üzeneteit, aki válaszolhat azon a csatornán.",
+      "Az előkészítés nem küld semmit. A Kimenő üzeneteket a csapat minden tagja olvashatja, de az üzeneteit csak az a személy küldheti el, aki válaszolhat azon a csatornán.",
       "A <strong>Hozzáférés ellenőrzése</strong> az ügynök <strong>Hozzáférés</strong> lapján egyszerű szavakkal megmondja, mit érhet el, és miért.",
       "Az ügynök kutatása a modelljén fut, és a csapata kreditjeit használja, hacsak a modellje nem Ön egyik számítógépén fut: lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
-      "A Kimenő üzenetek személyenként egy-egy üzenetre valók. Ugyanazt az üzenetet egy teljes listának küldeni: használjon megkeresési köteget; lásd: <outreach>Megkeresés és a Kimenő üzenetek</outreach>."
+      "A Kimenő üzenetek személyenként egy-egy üzenetre valók. Ugyanazt az üzenetet egy teljes listának küldeni: használjon megkeresési köteget; lásd: <outreach>Megkeresés és a Kimenő üzenetek</outreach>.",
+      "Az ügynök a csatornái Kimenő üzeneteit minden listában olvassa, az elküldötteket is, azt, hogy megérkeztek-e, és hogy az ügyfél válaszolt-e. Az ütemezett munkája a Clients tartalmát is olvashatja, így egy heti áttekintéshez nem kell senkinek jelen lennie. Az ütemezett munkában az ügyfélrekordokat az olvassa, aki az ütemezést létrehozta.",
+      "A Kimenő üzenetek e-mail- és szöveges üzeneteket tartalmaznak. A Facebookon vagy Instagramon egy vállalkozásnak szóló első üzenet ehelyett a csapat böngészőjéből megy, miközben Ön az ügynökkel van a projekt beszélgetésében. Az ügynök megmutatja a fiókot és a pontos szöveget, és csak az Ön egyetértése után küld. A Nessie küldés előtt nem kérdez újra, ezért olvassa el a szöveget, mielőtt egyetért. Egyszerre egy üzenetet küld, soha nem tömegesen vagy ütemezve. A csapat böngészőjéhez tulajdonos vagy admin engedélye kell: lásd <browsers>Böngészős ügynökök</browsers>."
     ]
   }
 }
