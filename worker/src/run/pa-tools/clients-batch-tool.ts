@@ -27,6 +27,7 @@ import type { ZodError } from 'zod'
 
 import { openApprovalCard } from '../approval-card.js'
 import { clientsBatchApprover } from '../execute/clients-batch-gate.js'
+import { teamAudienceBeyond, teamAudienceRefusal } from '../execute/crm-write-disclosure.js'
 import { toolPersonReader } from '../person-displays.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
@@ -124,6 +125,25 @@ const skippedTotal = (preview: OutreachBatchPreview): number =>
 const leftOut = (preview: OutreachBatchPreview): string => Object.entries(preview.skipped)
   .filter(([, count]) => count > 0).map(([reason, count]) => `${reason} ${count}`).join(', ')
 
+/**
+ * A batch has no disclosure basis either: the team reads it and its
+ * customers receive it. What the run read must be the team's to read, as for
+ * the Outbox (`teamAudienceBeyond`); a shared agent's private conversation is
+ * refused outright, because no exact-request permit covers a batch.
+ */
+const assertBatchSourcesShareable = (context: BuiltinToolRuntimeContext): void => {
+  const sources = context.consumedSources
+  if (!sources) throw new Error(BATCH_NOT_PROPOSED)
+  const { blocking, privateConversation } = teamAudienceBeyond(sources, {
+    organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) })
+  if (blocking.length > 0) throw new Error(teamAudienceRefusal(blocking, 'an outreach batch', 'no batch was proposed'))
+  if (context.agentKind === 'shared' && (privateConversation.length > 0
+    || sources.privateConversationSources().length > 0)) {
+    throw new Error('This run read private messages, and a batch reaches the whole team and its customers. '
+      + 'Nothing was proposed. Ask in a conversation the team can read.')
+  }
+}
+
 export const runClientsBatchProposeTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
@@ -131,6 +151,7 @@ export const runClientsBatchProposeTool = async (
   const parsed = ClientsBatchProposeInputSchema.safeParse(input)
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
   const args = parsed.data
+  assertBatchSourcesShareable(context)
   const channel = await chooseChannel(context, args.endpointId)
   stampClientsRead(context, [channel])
   if (!context.toolCallId) throw new Error(BATCH_NOT_PROPOSED)

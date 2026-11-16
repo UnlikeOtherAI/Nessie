@@ -2,7 +2,11 @@ import { Prisma } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
-import { isDoneOneOffSchedule, liveTriggerWhere } from '@nessie/team-admin'
+import { isDoneOneOffSchedule, liveTriggerWhere, stampCarriedAuthority } from '@nessie/team-admin'
+import {
+  admitScheduledTaskDisclosure, captureScheduledTaskDisclosure, readScheduledTaskDisclosure,
+  TASK_DISCLOSURE_CONFIG_KEY,
+} from '../control/scheduled-task-disclosure.js'
 import { isDelegatingPersonalAssistant } from './pa-tools.js'
 import { resolveScheduleTarget } from './schedule-target.js'
 import { resolveToolPostBasis } from './pa-tools/tool-message-basis.js'
@@ -40,14 +44,14 @@ const requireString = (value: unknown, field: string): string => {
 }
 
 /**
- * A scheduled task's instructions are saved as `config.prompt`, and its fire
- * (`trigger-run.ts`) posts them as an unstamped kickoff in the target thread:
- * no basis and no private lineage travel with them. So after a shared agent
- * read private conversation, a task may only report into this same room, and
- * only when every private source came from this room — its readers already
- * saw those words, and the fired run reads them again from the room's own
- * history, with their lineage. `schedule_message` carries its sources on the
- * saved message itself, so it is not held to this.
+ * A scheduled task's instructions are saved as `config.prompt` with the basis
+ * and private lineage of the run that wrote them (`scheduled-task-disclosure.ts`),
+ * and its fire (`trigger-run.ts`) stamps both on the kickoff, so the fired
+ * run's reply is restricted as this run's would be. A shared agent's private
+ * conversation is held tighter still: a task made after reading it may only
+ * report into this same room, and only when every private source came from
+ * this room. `schedule_message` carries its sources on the saved message
+ * itself, so it is not held to this.
  */
 const assertPrivateScheduleStaysHome = (context: BuiltinToolRuntimeContext, targetChannelId: string | null): void => {
   const sources = context.consumedSources?.privateConversationSources() ?? []
@@ -57,6 +61,14 @@ const assertPrivateScheduleStaysHome = (context: BuiltinToolRuntimeContext, targ
   throw new Error('This conversation used private messages, so a scheduled task made here can only report back '
     + 'into this conversation. Ask in the other conversation to schedule it there.')
 }
+
+/**
+ * The schedule's creator, live, asking for it on their own turn: only then do
+ * its instructions and destination carry them as the person its Clients reads
+ * act for (`stampCarriedAuthority`). An unattended run never approves work.
+ */
+const approvedByLiveCreator = (context: BuiltinToolRuntimeContext, userId: string | null): userId is string =>
+  Boolean(userId) && context.run.interactive && context.consumedSources?.requester()?.userId === userId
 
 /**
  * Translate the tool's friendly schedule object into an AgentTrigger type +
@@ -198,7 +210,8 @@ export const runScheduleTaskTool = async (
   } : null
   const config: Record<string, unknown> = {
     ...parsed.config,
-    ...(messageDisclosure ? { scheduledMessage: messageDisclosure } : {}),
+    ...(messageDisclosure ? { scheduledMessage: messageDisclosure }
+      : { [TASK_DISCLOSURE_CONFIG_KEY]: captureScheduledTaskDisclosure(context.consumedSources) }),
     prompt: instructions,
     createdViaTool: true,
     ...(userId
@@ -232,10 +245,13 @@ export const runScheduleTaskTool = async (
     throw new Error('The schedule was invalid (check the cron expression or interval).')
   }
 
+  const saved = approvedByLiveCreator(context, userId)
+    ? stampCarriedAuthority(config, userId, { targetChannelId: target.channelId, targetThreadId: target.threadId })
+    : config
   const trigger = await context.prisma.agentTrigger.create({
     data: {
       agentId: context.agentId,
-      config: config as Prisma.InputJsonValue,
+      config: saved as Prisma.InputJsonValue,
       enabled: true,
       name,
       nextRunAt,
@@ -337,6 +353,7 @@ export const runListScheduledTasksTool = async (
   }
 
   const lines = triggers.map((trigger) => {
+    admitScheduledTaskDisclosure(context.consumedSources, readScheduledTaskDisclosure(trigger.config))
     const record = asRecord(trigger.config)
     const label = trigger.name
     const prompt = typeof record['prompt'] === 'string' ? record['prompt'] : ''
@@ -391,6 +408,11 @@ const amendScheduledTask = async (
   if (config['scheduledMessage']) {
     throw new Error('A saved message cannot be amended as a task. Cancel it and use schedule_message again.')
   }
+  config[TASK_DISCLOSURE_CONFIG_KEY] = captureScheduledTaskDisclosure(context.consumedSources,
+    readScheduledTaskDisclosure(trigger.config))
+  // Anybody else's amendment leaves the creator's approval of the old instructions, which then no longer holds.
+  const saved = approvedByLiveCreator(context, userId) ? stampCarriedAuthority(config, userId,
+    { targetChannelId: trigger.targetChannelId, targetThreadId: trigger.targetThreadId }) : config
   const nextRunAt = parsed
     ? computeInitialScheduleRunAt({ config, now: new Date(), type: parsed.type })
     : trigger.nextRunAt
@@ -403,7 +425,7 @@ const amendScheduledTask = async (
   const updated = await context.prisma.agentTrigger.updateMany({
     where: { ...owned, id, enabled: true, status: 'active', schedulerClaimId: null,
       updatedAt: trigger.updatedAt, AND: [...owned.AND, { config: { equals: trigger.config ?? Prisma.JsonNull } }] },
-    data: { config: config as Prisma.InputJsonValue, ...(input.name === undefined ? {} : { name }),
+    data: { config: saved as Prisma.InputJsonValue, ...(input.name === undefined ? {} : { name }),
       ...(parsed ? { nextRunAt, type: parsed.type } : {}) },
   })
   if (updated.count !== 1) {

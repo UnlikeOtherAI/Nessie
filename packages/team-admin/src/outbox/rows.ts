@@ -107,6 +107,21 @@ export const outboxSendableEndpoints = async (
   return new Set(grants.map((grant) => grant.endpointId))
 }
 
+/**
+ * The items the reader may change without sending (`outboxAnswerableWhere`),
+ * for the view to say so per item — the same predicate `lockOutboxItem`
+ * refuses an answer by, so the screen never offers a control that fails.
+ */
+export const outboxAnswerableItems = async (
+  db: OutboxDb, scope: OutboxScope, itemIds: readonly string[],
+): Promise<ReadonlySet<string>> => {
+  if (itemIds.length === 0) return new Set()
+  const rows = await db.outboxItem.findMany({
+    where: { AND: [{ id: { in: [...new Set(itemIds)] } }, outboxAnswerableWhere(scope)] }, select: { id: true },
+  })
+  return new Set(rows.map((row) => row.id))
+}
+
 /** The answer a person gave against the revision they saw; anything newer is refused, never merged. */
 export const requireOutboxRevision = (row: { revision: number }, expectedRevision: number): void => {
   if (row.revision !== expectedRevision) {

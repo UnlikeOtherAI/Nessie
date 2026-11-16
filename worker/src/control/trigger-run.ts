@@ -1,4 +1,5 @@
 import { deliverScheduledMessage, readScheduledMessage } from './scheduled-message.js'
+import { readScheduledTaskDisclosure, stampScheduledTaskKickoff } from './scheduled-task-disclosure.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   prepareScheduledAgentTodoTrigger,
@@ -368,20 +369,14 @@ export const queueTriggerRun = async (
       }
       const message = await tx.message.create({
         data: {
-          // A trigger kickoff is an internal directive that drives the run, not
-          // a post any human made — nobody types "A schedule trigger fired" or
-          // the memory nudge appended to a saved prompt. Rendering it as a
-          // `user` message attributed it to the trigger's owner, so a
-          // 15-minute sweep filled its own alert channel with plumbing signed
-          // by someone who never wrote it. `system` keeps the row (audit,
-          // restart replay by id) while excluding it from the channel feed and
-          // from future model context (see listThreadMessages /
-          // loadConversation) — the same treatment the PA path already used.
-          // The run still receives this content as its prompt via
-          // `payload.messageId`, which does not consult role, so the payload
-          // JSON stays useful to the model (webhook event data) without ever
-          // being shown to a person. Provenance for humans lives on the
-          // Triggers page delivery log.
+          // A trigger kickoff is an internal directive that drives the run, not a
+          // post any human made: as a `user` message it was attributed to the
+          // trigger's owner and filled alert channels with plumbing signed by
+          // someone who never wrote it. `system` keeps the row (audit, restart
+          // replay by id) out of the channel feed and future model context
+          // (listThreadMessages / loadConversation); the run still receives it as
+          // its prompt via `payload.messageId`, which does not consult role.
+          // Provenance for humans lives on the Triggers page delivery log.
           content,
           ...((isPersonalAssistantTrigger || scheduledTodo)
             ? {
@@ -401,6 +396,10 @@ export const queueTriggerRun = async (
         select: { id: true },
       })
 
+      // A scheduled task's instructions carry what they were written from (`scheduled-task-disclosure.ts`).
+      const taskDisclosure = readScheduledTaskDisclosure(input.trigger.config)
+      if (taskDisclosure) await stampScheduledTaskKickoff(tx, { messageId: message.id,
+        organizationId: executionOrigin.organizationId, disclosure: taskDisclosure })
       if (mailOwner) {
         await insertMessageBasis(tx, {
           messageId: message.id,

@@ -23,6 +23,7 @@ import {
 import { doneOneOffScheduleWhere, liveTriggerWhere } from './trigger-done.js'
 import { updateInternalEventTrigger } from './trigger-internal-event-write.js'
 import { mergeTriggerConfigPreservingIdentity, stripServerOwnedTriggerConfig } from './trigger-config-identity.js'
+import { approvesAsCarriedPerson, carriedWorkChanged, stampCarriedAuthority } from './trigger-carried-authority.js'
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 import {
   DOCUMENT_TRIGGER_NEEDS_A_PERSON,
@@ -431,7 +432,14 @@ export const updateAgentTrigger = async (
   const recompute = input.nextRunAt === undefined && input.config !== undefined
     && timingKeys.some(key => previousConfig[key] !== configRecord[key])
   const nextRunAt = existing.type === 'scheduled' || existing.type === 'interval' ? input.nextRunAt === undefined ? recompute ? normalizeNextRunAt({ config: isJsonRecord(normalizedConfig) ? normalizedConfig : undefined, type: existing.type }) : undefined : input.nextRunAt === null ? null : normalizeNextRunAt({ config: isJsonRecord(normalizedConfig) ? normalizedConfig : undefined, nextRunAt: input.nextRunAt, type: existing.type }) : input.nextRunAt === undefined ? undefined : input.nextRunAt === null ? null : new Date(input.nextRunAt)
-  const write = (tx: PrismaClient | Prisma.TransactionClient, destination = target) => tx.agentTrigger.update({ where: { id: existing.id }, data: { signingSecret: input.webhookSigningSecret, name: input.name === undefined ? undefined : input.name, description: input.description === undefined ? undefined : input.description, enabled: status === 'paused' ? false : input.enabled, status, config: shouldPersistConfig ? normalizedConfig as Prisma.InputJsonValue : undefined, ...(targetChanged ? { targetChannelId: destination.channelId, targetThreadId: destination.threadId } : {}), nextRunAt } })
+  // A schedule's carried person approves its work again only by changing it themself; anyone else's
+  // change to its instructions or destination leaves the old approval, which then no longer holds.
+  const work = { config: normalizedConfig, targetChannelId: target.channelId, targetThreadId: target.threadId }
+  const restamped = (existing.type === 'scheduled' || existing.type === 'interval')
+    && approvesAsCarriedPerson(options.actorContext, author) && carriedWorkChanged({ config: existing.config,
+      targetChannelId: existing.targetChannelId, targetThreadId: existing.targetThreadId }, work)
+    ? stampCarriedAuthority(configRecord, author, work) : null
+  const write = (tx: PrismaClient | Prisma.TransactionClient, destination = target) => tx.agentTrigger.update({ where: { id: existing.id }, data: { signingSecret: input.webhookSigningSecret, name: input.name === undefined ? undefined : input.name, description: input.description === undefined ? undefined : input.description, enabled: status === 'paused' ? false : input.enabled, status, config: restamped ? restamped as Prisma.InputJsonValue : shouldPersistConfig ? normalizedConfig as Prisma.InputJsonValue : undefined, ...(targetChanged ? { targetChannelId: destination.channelId, targetThreadId: destination.threadId } : {}), nextRunAt } })
   if (sharedMailDestination && agentId) {
     const updated = await withMailRoutingDestination(prisma, { triggerId: existing.id, agentId,
       organizationId: scope.organizationId, config: existing.config, actorContext: options.actorContext,
