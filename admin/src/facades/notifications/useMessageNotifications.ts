@@ -26,6 +26,13 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useEventStream } from '../realtime/event-stream'
 import type { EventStreamConnection } from '../realtime/event-stream-fanout'
 import { showBrowserNotification } from './browser-notification'
+import {
+  getAuthorUserId,
+  parseMessageCreatedPayload,
+  parseRealtimeEvent,
+  type MessageCreatedPayload,
+  type RealtimeEventFrame,
+} from './message-notification-frames'
 
 const MAX_NOTIFIED_MESSAGE_IDS = 500
 
@@ -43,23 +50,6 @@ type ChannelLookup = {
   byThreadId: Map<string, ChannelRecord>
 }
 
-type MessageCreatedPayload = {
-  authorName?: string
-  channelId?: string
-  contentPreview: string
-  messageId?: string
-  raw: Record<string, unknown>
-  rootMessageId?: string
-  role?: string
-  threadId?: string
-}
-
-type RealtimeEventFrame = {
-  data: unknown
-  event: string
-  ts?: string
-}
-
 type LatestNotificationState = {
   activeRootMessageId?: string
   activeThreadId?: string
@@ -75,17 +65,6 @@ const emptyChannelLookup: ChannelLookup = {
   byThreadId: new Map(),
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-
-const readString = (
-  record: Record<string, unknown>,
-  key: string,
-): string | undefined => {
-  const value = record[key]
-  return typeof value === 'string' && value.length > 0 ? value : undefined
-}
-
 const buildChannelLookup = (channels: ChannelRecord[]): ChannelLookup => ({
   byId: new Map(channels.map((channel) => [channel.id, channel])),
   // Deliberately the General threads only: it is the last-resort fallback for
@@ -95,85 +74,6 @@ const buildChannelLookup = (channels: ChannelRecord[]): ChannelLookup => ({
   // (docs/plans/2026-09-08-agent-conversations.md).
   byThreadId: new Map(channels.map((channel) => [channel.defaultThreadId, channel])),
 })
-
-const getAuthorName = (payload: Record<string, unknown>): string | undefined => {
-  const directName = readString(payload, 'authorName') ?? readString(payload, 'authorDisplayName')
-  if (directName) {
-    return directName
-  }
-
-  const author = payload.author
-  if (!isRecord(author)) {
-    return undefined
-  }
-
-  return readString(author, 'displayName') ?? readString(author, 'name')
-}
-
-const getAuthorUserId = (payload: Record<string, unknown>): string | undefined => {
-  const directUserId = readString(payload, 'authorUserId') ?? readString(payload, 'userId')
-  if (directUserId) {
-    return directUserId
-  }
-
-  const author = payload.author
-  if (!isRecord(author)) {
-    return undefined
-  }
-
-  const nestedUserId = readString(author, 'userId')
-  if (nestedUserId) {
-    return nestedUserId
-  }
-
-  const authorKind = readString(author, 'kind') ?? readString(author, 'type')
-  return authorKind === 'user' ? readString(author, 'id') : undefined
-}
-
-const parseRealtimeEvent = (data: string): RealtimeEventFrame | null => {
-  try {
-    const parsed = JSON.parse(data) as unknown
-    if (!isRecord(parsed) || readString(parsed, 'type') !== 'event') {
-      return null
-    }
-
-    const event = readString(parsed, 'event')
-    if (!event || !('data' in parsed)) {
-      return null
-    }
-
-    return {
-      data: parsed.data,
-      event,
-      ts: readString(parsed, 'ts'),
-    }
-  } catch {
-    return null
-  }
-}
-
-const parseMessageCreatedPayload = (data: unknown): MessageCreatedPayload | null => {
-  if (!isRecord(data)) {
-    return null
-  }
-
-  const channelId = readString(data, 'channelId')
-  const threadId = readString(data, 'threadId')
-  if (!channelId && !threadId) {
-    return null
-  }
-
-  return {
-    authorName: getAuthorName(data),
-    channelId,
-    contentPreview: readString(data, 'contentPreview') ?? readString(data, 'content') ?? '',
-    messageId: readString(data, 'messageId'),
-    raw: data,
-    rootMessageId: readString(data, 'rootMessageId'),
-    role: readString(data, 'role'),
-    threadId,
-  }
-}
 
 /**
  * The cutoff below which a frame is history rather than news.
@@ -198,33 +98,53 @@ const isInitialBacklogEvent = (
   return Number.isFinite(eventTime) && eventTime < connectedAt
 }
 
+/**
+ * Whether a new message raises no banner and no system notification here.
+ *
+ * A muted room is quiet, mention or not — the server's rule for every push
+ * (`worker/src/control/push-dispatch.ts`); its bell row is still written, and
+ * its unread count still moves. Otherwise only the exact conversation that is
+ * visible and focused stays quiet: a different reply root in the same thread
+ * is still work that needs attention, like a different room.
+ */
 export const shouldSuppressMessageBanner = (input: {
   activeRootMessageId?: string
   activeThreadId?: string
   foreground: boolean
+  muted?: boolean
   rootMessageId?: string
   threadId?: string
 }): boolean =>
-  input.foreground
-  && Boolean(input.threadId)
-  && input.threadId === input.activeThreadId
-  && (input.rootMessageId ?? null) === (input.activeRootMessageId ?? null)
+  input.muted === true || (
+    input.foreground
+    && Boolean(input.threadId)
+    && input.threadId === input.activeThreadId
+    && (input.rootMessageId ?? null) === (input.activeRootMessageId ?? null)
+  )
 
 export const isMessageCreatedEvent = (event: string): boolean =>
   event === 'message.new' || event === 'message.reply'
 
-const isActivelyViewingConversation = (
-  threadId: string | undefined,
-  rootMessageId: string | undefined,
-  activeThreadId?: string,
-  activeRootMessageId?: string,
+/**
+ * Frames after which a room's unread count may have changed. A deleted message
+ * leaves the count at once (the unread predicate skips deleted rows); an edit
+ * does not change what is unread, so `message.updated` is not one of them.
+ */
+export const refreshesChannelCounts = (event: string): boolean =>
+  isMessageCreatedEvent(event) || event === 'message.deleted'
+
+const isQuietHere = (
+  payload: MessageCreatedPayload,
+  channel: ChannelRecord | undefined,
+  latest: LatestNotificationState,
 ): boolean =>
   shouldSuppressMessageBanner({
-    activeRootMessageId,
-    activeThreadId,
+    activeRootMessageId: latest.activeRootMessageId,
+    activeThreadId: latest.activeThreadId,
     foreground: document.visibilityState === 'visible' && document.hasFocus(),
-    rootMessageId,
-    threadId,
+    muted: channel?.muted,
+    rootMessageId: payload.rootMessageId,
+    threadId: payload.threadId,
   })
 
 const resolveChannel = (
@@ -410,15 +330,8 @@ export const useMessageNotifications = (input: {
     }
     void queryClient.invalidateQueries({ queryKey: channelKeys.all })
 
-    // A foreground banner is suppressed only while this exact conversation is
-    // visible and focused. A different reply root in the same channel thread
-    // is still work that needs attention, just like a different channel.
-    if (!channelId || isActivelyViewingConversation(
-      payload.threadId,
-      payload.rootMessageId,
-      latest.activeThreadId,
-      latest.activeRootMessageId,
-    )) {
+    // Counts moved above; a muted room or the conversation on screen stops here.
+    if (!channelId || isQuietHere(payload, channel, latest)) {
       return
     }
 
@@ -466,16 +379,23 @@ export const useMessageNotifications = (input: {
     connection: EventStreamConnection,
   ): Promise<void> => {
     try {
-      if (!frame.data || !frame.event || !isMessageCreatedEvent(frame.event)) {
+      if (!frame.data || !frame.event || !refreshesChannelCounts(frame.event)) {
         return
       }
 
       const event = parseRealtimeEvent(frame.data)
       if (
         !event
-        || !isMessageCreatedEvent(event.event)
+        || !refreshesChannelCounts(event.event)
         || isInitialBacklogEvent(event, backlogWatermark(connection))
       ) {
+        return
+      }
+
+      // A deletion anywhere this session can read: the room's count falls now,
+      // not at the channel list's next refetch. Nothing to announce.
+      if (!isMessageCreatedEvent(event.event)) {
+        void queryClient.invalidateQueries({ queryKey: channelKeys.all })
         return
       }
 
@@ -486,7 +406,7 @@ export const useMessageNotifications = (input: {
     } catch {
       // A malformed event or notification failure must not break the stream.
     }
-  }, [handleMessageCreated])
+  }, [handleMessageCreated, queryClient])
 
   useEventStream({ enabled, onFrame })
 }

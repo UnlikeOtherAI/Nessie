@@ -15,6 +15,22 @@ import { useAuthSession } from '../providers/AuthSessionProvider'
 
 const HEARTBEAT_MS = 25_000
 const CLIENT_ID_KEY = 'nessie.push-surface-client-id'
+// Decision 6 of docs/plans/2026-11-16-unread-alerts-followups.md: a desktop
+// nobody has touched for this long stops holding back the phone's pushes.
+export const PRESENCE_IDLE_MS = 5 * 60_000
+// Input that means a person is at this window. Each only records a timestamp.
+const INPUT_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const
+
+/**
+ * Whether nobody has used this window for long enough that it no longer counts
+ * as somebody looking at it. A native shell is exempt: the phone reports its
+ * own foreground, and it locks its screen when nobody touches it.
+ */
+export const isPresenceIdle = (input: {
+  lastInputAt: number
+  native: boolean
+  now: number
+}): boolean => !input.native && input.now - input.lastInputAt >= PRESENCE_IDLE_MS
 
 type NativeAppForegroundWindow = Window & {
   __nessieNativeAppForeground?: boolean
@@ -70,6 +86,23 @@ export const PushSurfacePresenceHeartbeat = () => {
   const { me, token } = useAuthSession()
   const location = useLocation()
   const [foreground, setForeground] = useState(isForeground)
+  // When this window last had input, and whether that is now too long ago. The
+  // timestamp is written on every input; state changes only when idle flips.
+  const lastInputAt = useRef(Date.now())
+  const [idle, setIdle] = useState(false)
+  const idleRef = useRef(false)
+  const checkIdle = useCallback((): boolean => {
+    const nextIdle = isPresenceIdle({
+      lastInputAt: lastInputAt.current,
+      native: Boolean((window as NativeAppForegroundWindow).ReactNativeWebView),
+      now: Date.now(),
+    })
+    if (nextIdle !== idleRef.current) {
+      idleRef.current = nextIdle
+      setIdle(nextIdle)
+    }
+    return nextIdle
+  }, [])
   const clientId = useMemo(getClientId, [])
   // A client-side logical clock is included in every request. It makes the
   // background null signal win even if an earlier foreground request finishes
@@ -136,7 +169,23 @@ export const PushSurfacePresenceHeartbeat = () => {
   }, [])
 
   useEffect(() => {
-    const refreshVisibility = () => {
+    const recordInput = () => {
+      lastInputAt.current = Date.now()
+      // The first input after an idle spell reports the surface again, at once.
+      if (idleRef.current) checkIdle()
+    }
+    const options = { capture: true, passive: true }
+    for (const name of INPUT_EVENTS) window.addEventListener(name, recordInput, options)
+    return () => {
+      for (const name of INPUT_EVENTS) window.removeEventListener(name, recordInput, options)
+    }
+  }, [checkIdle])
+
+  useEffect(() => {
+    const refreshVisibility = (event: Event) => {
+      // Bringing the window forward is someone arriving at it.
+      if (event.type === 'focus') lastInputAt.current = Date.now()
+      checkIdle()
       const nextForeground = isForeground()
       // This must be a network call from the lifecycle event itself. Deferring
       // it to the render triggered by setForeground is too late once Safari or
@@ -163,7 +212,7 @@ export const PushSurfacePresenceHeartbeat = () => {
       window.removeEventListener(NATIVE_APP_FOREGROUND_EVENT, refreshVisibility)
       window.removeEventListener('pagehide', clearForPageHide)
     }
-  }, [heartbeat])
+  }, [checkIdle, heartbeat])
 
   // Keyed by the signed-in person, not the `me` object: every refetch of the
   // session hands back a new object, and each used to send another heartbeat.
@@ -176,11 +225,16 @@ export const PushSurfacePresenceHeartbeat = () => {
       lastSent.current = null
       return undefined
     }
-    const nextSurface = foreground ? effectiveSurface : null
+    const nextSurface = foreground && !idle ? effectiveSurface : null
     if (lastSent.current !== heartbeatKey(nextSurface, token)) void heartbeat(nextSurface)
-    const interval = window.setInterval(() => void heartbeat(nextSurface), HEARTBEAT_MS)
+    // Each tick looks at the input clock first: a window left on a conversation
+    // says "nobody here" once it has gone idle, and the render that follows
+    // repeats nothing.
+    const interval = window.setInterval(() => {
+      void heartbeat(checkIdle() ? null : nextSurface)
+    }, HEARTBEAT_MS)
     return () => window.clearInterval(interval)
-  }, [effectiveSurface, foreground, heartbeat, token, userId])
+  }, [checkIdle, effectiveSurface, foreground, heartbeat, idle, token, userId])
 
   return null
 }
