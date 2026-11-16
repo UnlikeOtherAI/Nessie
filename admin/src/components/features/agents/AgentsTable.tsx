@@ -1,4 +1,4 @@
-import type { AgentRecord } from '../../../lib/api-client'
+import type { AgentListRow } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Trash2 } from 'lucide-react'
 import { usePrewarm } from '../../../navigation/prewarm'
@@ -9,18 +9,17 @@ import { AgentAvatar } from '../../shared/AgentAvatar'
 import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
 import { getAgentScope } from '../../shared/agent-scope'
 import { AgentOwnerCell } from './AgentOwnerCell'
-import { AgentAvailability, agentNeedsAvailability } from './AgentAvailability'
-import { useAgentAvailabilities } from '../../../facades/agents/hooks'
+import { AgentAvailability } from './AgentAvailability'
 import { useCanDeleteAgent } from './agent-edit-authority'
 import { agentDisplayName, agentDisplayRole } from '../../shared/agent-display-name'
 
 type Props = {
-  agents: AgentRecord[]; emptyMessage: string; isLoading: boolean
-  onDelete?: (agent: AgentRecord) => void
+  agents: AgentListRow[]; emptyMessage: string; isLoading: boolean
+  onDelete?: (agent: AgentListRow) => void
   onOpen: (agentId: string) => void; token: string | null
 }
 
-const AgentActions = ({ agent, onDelete }: Pick<Props, 'onDelete'> & { agent: AgentRecord }) => {
+const AgentActions = ({ agent, onDelete }: Pick<Props, 'onDelete'> & { agent: AgentListRow }) => {
   const { t } = useTranslation('agents')
   const canDelete = useCanDeleteAgent(agent)
   return <div className="flex items-center justify-end gap-1">
@@ -34,12 +33,11 @@ export const AgentsTable = ({ agents, emptyMessage, isLoading, onDelete, onOpen,
   const { t } = useTranslation('agents')
   const { t: commonT } = useTranslation('common')
   const { me } = useAuthSession()
+  // Agent-page prefetch seam: navigation/prewarm owns tranche E's composite endpoint.
   const prewarm = usePrewarm()
-  // One availability read for the page, not one per row.
-  const availability = useAgentAvailabilities(agents.filter(agentNeedsAvailability).map((agent) => agent.id))
-  const owner = (agent: AgentRecord) => <AgentOwnerCell owner={agent.owner}
+  const owner = (agent: AgentListRow) => <AgentOwnerCell owner={agent.owner}
     systemManaged={agent.systemManaged} token={token} />
-  const columns: DataTableColumn<AgentRecord>[] = [
+  const columns: DataTableColumn<AgentListRow>[] = [
     { key: 'agent', header: t('table.agentColumn'), render: (agent) => <div className="flex min-w-0 items-center gap-3">
       <AgentAvatar agent={agent} size="md" token={token} />
       <div className="min-w-0">
@@ -55,7 +53,7 @@ export const AgentsTable = ({ agents, emptyMessage, isLoading, onDelete, onOpen,
           <span data-testid="agent-row-state">{t(`identity.status.${agent.status}`)}</span>
         </div>
         <AgentAvailability agentId={agent.id} localBindingId={agent.localInferenceBindingId}
-          batched={{ data: availability.data?.[agent.id], isError: availability.isError }}
+          batched={{ data: agent.availability ?? undefined, isError: false }}
           systemManaged={agent.systemManaged}
           provider={agent.provider} canRepair={Boolean(!agent.systemManaged && agent.ownerUserId === me?.user.id)} />
         {/* The owner has its own column from `md` up; below it folds in here. */}

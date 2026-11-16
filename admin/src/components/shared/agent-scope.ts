@@ -17,7 +17,7 @@ import type { AgentRecord } from '../../lib/api-client'
 // so kind is checked first to keep it in Personal rather than Global.
 export type AgentScope = 'personal' | 'team' | 'global'
 
-export const getAgentScope = (agent: AgentRecord): AgentScope => {
+export const getAgentScope = (agent: Pick<AgentRecord, 'systemManaged' | 'agentKind' | 'visibility'>): AgentScope => {
   if (agent.agentKind === 'personal_assistant') return 'personal'
   if (agent.systemManaged) return 'global'
   if (agent.visibility === 'private') return 'personal'

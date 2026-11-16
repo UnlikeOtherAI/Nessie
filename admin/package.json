@@ -305,6 +305,8 @@
     "test:finance-session": "node --test --import tsx test/finance-session*.test.ts test/finance-mock.test.ts",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/working-agent-composer.test.ts",
     "test:clients-lifecycle": "node scripts/run-tests.mjs unit test/clients-menu-model.test.ts test/comms-refresh.test.ts test/query-key-invariants.test.ts",
+    "test:agents-list": "node scripts/run-tests.mjs unit test/agents-one-list.test.ts test/agent-scope.test.ts test/page-size-preference.test.ts test/paged-list-cursor-trail.test.ts",
+    "test:ui:agents-list": "node scripts/run-tests.mjs ui test/agent-list-avatar-requests.test.ts test/user-avatar-precedence.test.ts",
     "test:admin-homes": "node scripts/run-tests.mjs unit test/admin-menu-model.test.ts test/agents-nav-designer.test.ts test/agents-list-state.test.ts test/instance-admin-nav.test.ts test/personal-settings-navigation.test.ts test/tab-param.test.ts test/super-users-navigation.test.ts test/phone-navigation-routes.test.ts test/navigation-surfaces-total.test.ts test/route-back-labels.test.ts test/route-code-splitting.test.ts test/session-debug-surface.test.ts test/session-debug-import.test.ts test/query-key-invariants.test.ts",
     "test:e2e:admin-homes": "node e2e/admin-homes/run.mjs",
     "test": "node scripts/run-tests.mjs unit \"test/**/*.test.ts\" \"test/**/*.test.tsx\" && node --test scripts/native-admin-bundle.test.mjs scripts/native-admin-archive.test.mjs scripts/admin-release-number.test.mjs",

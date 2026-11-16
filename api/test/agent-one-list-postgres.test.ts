@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, type AgentRecord } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, type AgentListRow } from '@nessie/schemas'
 import { listAgentsPage, type AgentEntitlementScope, type AgentListTab } from '@nessie/team-admin'
 import Fastify from 'fastify'
 import { registerAgentIndexRoutes } from '../src/routes/agent-index.js'
@@ -13,7 +13,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 /** Every page of a list, following `nextCursor`, so a test sees the whole set. */
 const readAll = async (prisma: PrismaClient, scope: AgentEntitlementScope, tab: AgentListTab, q?: string) => {
-  const rows: AgentRecord[] = []
+  const rows: AgentListRow[] = []
   let cursor: string | undefined
   for (let guard = 0; guard < 50; guard++) {
     const page = await listAgentsPage(prisma, scope, tab, { limit: 4, cursor, q })

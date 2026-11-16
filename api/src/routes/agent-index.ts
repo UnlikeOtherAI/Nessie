@@ -1,9 +1,10 @@
+import { projectAgentLocalInferenceAvailabilities } from '../services/local-inference-availability.js'
 import { hydrateAgentOwnerNames } from '../services/agent-owner-display.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
 import { agentActivityChannelWhere, findEntitledAgent, listAgentsForUser, listAgentsPage, prepareAgentEntitlementScope } from '@nessie/team-admin'
-import { AgentCatalogueRecordSchema, AgentRecordSchema, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
+import { AgentCatalogueRecordSchema, AgentListRowSchema, AgentRecordSchema, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
@@ -71,6 +72,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       // `all` is the one list; the three tab values stay for an admin bundle
       // from before it, which a deploy keeps serving for a while.
       listTab: z.enum(['all', 'mine', 'shared', 'built-in']).optional(),
+      projection: z.literal('list-row').optional(),
       // A search box over two field values, matched in the database.
       q: z.string().trim().max(80).optional(),
     }), request.query, reply)
@@ -80,9 +82,24 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
         userId: actorContext.actor.actorId, organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant), includeUnbound: isOrganizationAdmin,
         includeSystemManaged: true, sourceActor: actorContext,
-      }, listQuery.listTab, { ...listQuery, q: listQuery.q || undefined })
+      }, listQuery.listTab, { ...listQuery, q: listQuery.q || undefined,
+        catalogue: listQuery.projection !== 'list-row' })
       const owners = await hydrateAgentOwnerNames(deps, actorContext, page.data)
-      return createApiResponse(AgentCatalogueRecordSchema.array().parse(owners), page.meta)
+      if (listQuery.listTab !== 'all' || listQuery.projection !== 'list-row') {
+        return createApiResponse(AgentCatalogueRecordSchema.array().parse(owners), page.meta)
+      }
+      const availability = await projectAgentLocalInferenceAvailabilities(prisma, {
+        entitledAgents: 'availabilityAgents' in page ? page.availabilityAgents : undefined,
+        agentIds: owners.filter(row => row.provider === 'local/ollama' || row.provider === 'executor/chatgpt'
+          || row.localInferenceBindingId || row.systemManaged).map(row => row.id),
+        organizationId: actorContext.tenant.organizationId,
+        callerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
+        selectedTeamId: selectedTeamIdOf(actorContext.tenant), config: deps.config, humanAuthority: deps.humanAuthority,
+      })
+      const rows = owners.map(row => ({ ...row,
+        ...(availability[row.id] ? { availability: availability[row.id] } : {}),
+      }))
+      return createApiResponse(AgentListRowSchema.array().parse(rows), page.meta)
     }
     const agents = await listAgentsForUser(
       prisma,

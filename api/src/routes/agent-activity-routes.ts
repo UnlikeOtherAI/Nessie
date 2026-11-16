@@ -16,7 +16,7 @@ import { AgentMessageCursorError } from '../services/agent-message-cursor.js'
 import { countPausedPrivateAgents } from '../services/private-agent-lifecycle.js'
 import { canReadTemporaryDelegationRun, isAgentVisibleForConversations } from '@nessie/team-admin'
 import type { RouteDeps } from './types.js'
-import { projectAgentLocalInferenceAvailability } from '../services/local-inference-availability.js'
+import { projectAgentLocalInferenceAvailability, projectAgentLocalInferenceAvailabilities } from '../services/local-inference-availability.js'
 
 const AgentMessagesQuerySchema = z.object({
   cursor: z.string().min(1).max(2048).optional(),
@@ -74,7 +74,7 @@ export const registerAgentActivityRoutes = (
 
   // One agent's local-inference availability for this reader, or null when
   // the reader cannot reach it — the same answer for one row or a page of them.
-  const readAvailability = async (
+  const canReadAvailability = async (
     actorContext: AuthorizedActionContext, agentId: string,
     liveEntitlements: Awaited<ReturnType<typeof resolveOriginalActorEntitlements>>,
   ) => {
@@ -92,7 +92,14 @@ export const registerAgentActivityRoutes = (
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         }))
-    if (!visible) return null
+    return visible
+  }
+
+  const readAvailability = async (
+    actorContext: AuthorizedActionContext, agentId: string,
+    liveEntitlements: Awaited<ReturnType<typeof resolveOriginalActorEntitlements>>,
+  ) => {
+    if (!await canReadAvailability(actorContext, agentId, liveEntitlements)) return null
     return projectAgentLocalInferenceAvailability(prisma, { humanAuthority: deps.humanAuthority,
       agentId, organizationId: actorContext.tenant.organizationId, config: deps.config,
       callerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
@@ -111,9 +118,15 @@ export const registerAgentActivityRoutes = (
     }), request.query, reply)
     if (!query) return reply
     const liveEntitlements = await resolveOriginalActorEntitlements(prisma, actorContext)
-    const entries = await Promise.all(query.ids.map(async (agentId) =>
-      [agentId, await readAvailability(actorContext, agentId, liveEntitlements)] as const))
-    return createApiResponse(Object.fromEntries(entries.filter(([, value]) => value !== null)))
+    const visible = await Promise.all(query.ids.map(async agentId =>
+      await canReadAvailability(actorContext, agentId, liveEntitlements) ? agentId : null))
+    const availability = await projectAgentLocalInferenceAvailabilities(prisma, {
+      agentIds: visible.filter((id): id is string => id !== null),
+      organizationId: actorContext.tenant.organizationId, config: deps.config, humanAuthority: deps.humanAuthority,
+      callerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
+      selectedTeamId: selectedTeamIdOf(actorContext.tenant),
+    })
+    return createApiResponse(availability)
   })
 
   app.get('/api/agents/:agentId/availability', async (request, reply) => {

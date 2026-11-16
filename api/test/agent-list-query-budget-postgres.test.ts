@@ -62,7 +62,8 @@ dbTest('agent lists read no message or run history; the record still reads its a
     assert.equal(page.value.data.length, 12, tab)
     assert.deepEqual(page.history, [], `the ${tab} page reads no history`)
     assert.ok(page.total <= 7, `the ${tab} page is ${page.total} statements`)
-    assert.ok(page.value.data.every((row) => row.systemPrompt === undefined), `${tab} rows leave the instructions out`)
+    assert.ok(page.value.data.every((row) => !('systemPrompt' in row) || row.systemPrompt === undefined),
+      `${tab} rows leave the instructions out`)
   }
   const catalogue = await counted(() => listAgentsForUser(prisma, memberId, organization.id, team.id, false, true,
     undefined, { activity: false, instructions: false }))
