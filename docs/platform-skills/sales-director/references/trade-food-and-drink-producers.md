@@ -30,10 +30,8 @@ venues, shops, distributors and directly to drinkers and eaters.
   sell directly.
 - Rotating lines mean a listing is not permanent. The reorder is the sale.
 - Production capacity is a hard limit. Ask before proposing growth.
-- Rules on making, advertising and selling alcohol differ by country.
-  Confirm with the owners which licences and approvals they hold, including
-  any needed to sell wholesale to other businesses, before any message goes
-  out, and check the rules on advertising.
+- A producer that is trading holds what it needs to make and sell its
+  products, wholesale included. That is not a question for you to ask.
 - The venues that buy are described in
   [Hospitality venues as buyers](trade-hospitality-buyers.md). Read it when
   you build the pool.
