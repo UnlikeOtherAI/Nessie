@@ -70,7 +70,7 @@
       "Użyj przełącznika zespołu, by wybrać zespół, dla którego agent będzie pracować. Wszystko poniżej dzieje się w tym zespole.",
       "Otwórz <strong>Administracja</strong> › <strong>Agenci</strong> i naciśnij <strong>Zatrudnij agenta</strong>.",
       "Opisz zadanie Kierownikowi HR, na przykład: „Wspólny agent, który bada puby z naszej listy w Dokumentach, zachowuje to, co znajdzie, w CRM i przygotowuje dla nas pierwszy e-mail do sprawdzenia. Nigdy niczego nie wysyła.” Wybierz <strong>Cały zespół</strong>.",
-      "Sprawdź nazwę, instrukcje i model w <strong>Szkicu</strong>, a potem naciśnij <strong>Zatrudnij mnie</strong>. Pojawi się w sekcji <strong>Wspólne</strong>."
+      "Sprawdź nazwę, instrukcje i model w <strong>Szkicu</strong>, a potem naciśnij <strong>Zatrudnij</strong>. Pojawi się w sekcji <strong>Wspólne</strong>."
     ],
     "after": [
       "Więcej o zatrudnianiu i konfigurowaniu agentów: <agents>Agenci</agents>."

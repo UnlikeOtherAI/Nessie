@@ -70,7 +70,7 @@
       "Koristite birač tima da izaberete tim za koji će agent raditi. Sve dalje se dešava u tom timu.",
       "Otvorite <strong>Admin</strong> › <strong>Agenti</strong> i pritisnite <strong>Zaposli agenta</strong>.",
       "Opišite posao HR direktoru, na primjer: „Zajednički agent koji istražuje kafane s našeg spiska u Dokumentima, čuva što pronađe u CRM-u i priprema prvi e-mail koji ćemo provjeriti. Nikad ništa ne šalje.“ Izaberite <strong>Cijeli tim</strong>.",
-      "Provjerite ime, uputstva i model u <strong>Nacrtu</strong>, zatim pritisnite <strong>Zaposli me</strong>. Pojavljuje se pod <strong>Zajednički</strong>."
+      "Provjerite ime, uputstva i model u <strong>Nacrtu</strong>, zatim pritisnite <strong>Zaposli</strong>. Pojavljuje se pod <strong>Zajednički</strong>."
     ],
     "after": [
       "Više o zapošljavanju i podešavanju agenata: <agents>Agenti</agents>."

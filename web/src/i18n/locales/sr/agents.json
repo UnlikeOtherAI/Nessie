@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Opišite posao, a agent je podešen",
-    "text": "Otvorite <strong>Zaposli agenta</strong> i recite HR direktoru svojim rečima šta vam oduzima vreme ili koji posao treba obaviti. On pita šta još treba da zna, pa preporučuje gotovog agenta iz Prodavnice agenata ili popunjava nacrt pored razgovora — ime, uputstva, model, pristup vebu, za koga radi. Promenite šta god želite, pritisnite <strong>Zaposli me</strong>, i agent je spreman za rad.",
+    "text": "Otvorite <strong>Zaposli agenta</strong> i recite HR direktoru svojim rečima šta vam oduzima vreme ili koji posao treba obaviti. On pita šta još treba da zna, pa preporučuje gotovog agenta iz odeljka Agenti za zapošljavanje ili popunjava nacrt pored razgovora — ime, uputstva, model, pristup vebu, za koga radi. Promenite šta god želite, pritisnite <strong>Zaposli</strong>, i agent je spreman za rad.",
     "figureAlt": "Razgovor HR direktora pored nacrta novog agenta po imenu Pomoćnik za isporuke",
     "link": "Korak po korak: <guide>zapošljavanje agenta</guide>."
   },

@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Opíšte prácu a agent je nastavený",
-    "text": "Otvorte <strong>Najať agenta</strong> a vlastnými slovami povedzte Vedúcemu HR, čo vám zaberá čas alebo akú prácu treba spraviť. Opýta sa, čo ešte potrebuje vedieť, a potom odporučí hotového agenta z Obchodu s agentmi, alebo vedľa chatu vyplní koncept — meno, pokyny, model, prístup na web, pre koho bude pracovať. Čokoľvek zmeňte, stlačte <strong>Najmite ma</strong> a agent je pripravený pracovať.",
+    "text": "Otvorte <strong>Najať agenta</strong> a vlastnými slovami povedzte Vedúcemu HR, čo vám zaberá čas alebo akú prácu treba spraviť. Opýta sa, čo ešte potrebuje vedieť, a potom odporučí hotového agenta zo sekcie Agenti na najatie, alebo vedľa chatu vyplní koncept — meno, pokyny, model, prístup na web, pre koho bude pracovať. Čokoľvek zmeňte, stlačte <strong>Najať</strong> a agent je pripravený pracovať.",
     "figureAlt": "Chat Vedúceho HR vedľa konceptu nového agenta s názvom Pomocník doručení",
     "link": "Krok za krokom: <guide>najatie agenta</guide>."
   },

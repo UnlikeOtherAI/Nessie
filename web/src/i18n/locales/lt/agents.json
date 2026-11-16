@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Apibūdinkite darbą — ir agentas paruoštas",
-    "text": "Atidarykite <strong>Pasamdyti agentą</strong> ir savais žodžiais papasakokite HR vadovui, kas atima jūsų laiką arba koks darbas turi būti atliktas. Jis klausia, ko dar turi sužinoti, tada rekomenduoja paruoštą agentą iš Agentų parduotuvės arba šalia pokalbio parengia juodraštį — vardą, instrukcijas, modelį, prieigą prie interneto, kam jis dirba. Pakeiskite ką norite, paspauskite <strong>Pasamdyk mane</strong>, ir agentas pasirengęs dirbti.",
+    "text": "Atidarykite <strong>Pasamdyti agentą</strong> ir savais žodžiais papasakokite HR vadovui, kas atima jūsų laiką arba koks darbas turi būti atliktas. Jis klausia, ko dar turi sužinoti, tada rekomenduoja paruoštą agentą iš skilties Agentai samdymui arba šalia pokalbio parengia juodraštį — vardą, instrukcijas, modelį, prieigą prie interneto, kam jis dirba. Pakeiskite ką norite, paspauskite <strong>Pasamdyti</strong>, ir agentas pasirengęs dirbti.",
     "figureAlt": "HR vadovo pokalbis šalia naujo agento, vadinamo Delivery Helper, juodraščio",
     "link": "Žingsnis po žingsnio: <guide>agento samdymas</guide>."
   },

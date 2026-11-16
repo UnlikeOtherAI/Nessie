@@ -33,9 +33,9 @@
     "steps": [
       "Odprite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Zaposli agenta</strong>. Odprt je zavihek <strong>Opiši delo</strong>.",
       "V klepetu z lastnimi besedami opišite delo: kaj je treba narediti, s kom agent dela in česa nikoli ne sme početi.",
-      "Vodja HR vpraša, kaj še mora vedeti, in lahko prosi, da si ogleda sistem, ki ga je vaša ekipa povezala. Nato priporoči že pripravljenega agenta iz trgovine Agent Store ali nastavi novega in ob klepetu izpolni <strong>Osnutek</strong>: ime, vlogo, navodila, model, dostop do spleta in za koga dela.",
+      "Vodja HR vpraša, kaj še mora vedeti, in lahko prosi, da si ogleda sistem, ki ga je vaša ekipa povezala. Nato priporoči že pripravljenega agenta iz razdelka Agenti za zaposlitev ali nastavi novega in ob klepetu izpolni <strong>Osnutek</strong>: ime, vlogo, navodila, model, dostop do spleta in za koga dela.",
       "Kar koli v osnutku spremenite z <strong>Uredi podrobnosti</strong> ali se še pogovarjajte. <strong>Začni znova</strong> ga počisti.",
-      "Izberite, za koga dela, <strong>Samo jaz</strong> ali <strong>Celotna ekipa</strong>, in pritisnite <strong>Zaposli me</strong>. Odpre se vaš pogovor z novim agentom in je pripravljen za delo. Če se pogovor ne odpre, izberite <strong>Odpri pogovor</strong> in poskusite znova z že zaposlenim agentom."
+      "Izberite, za koga dela, <strong>Samo jaz</strong> ali <strong>Celotna ekipa</strong>, in pritisnite <strong>Zaposli</strong>. Odpre se vaš pogovor z novim agentom in je pripravljen za delo. Če se pogovor ne odpre, izberite <strong>Odpri pogovor</strong> in poskusite znova z že zaposlenim agentom."
     ],
     "continue": "<strong>Nadaljuj v klepetu</strong> prenese pogovor v vaš lastni pogovor z vodjo HR, osnutek pa ostane. Tam lahko nastavi tudi več agentov, ki delajo skupaj, in vam pokaže načrt, preden kaj shrani.",
     "figureAlt": "Zaposli agenta z odprtim zavihkom Opiši delo: klepet z vodjo HR na eni strani in osnutek agenta na drugi",
@@ -50,22 +50,22 @@
       "Pod <strong>Kaj počne</strong> napišite njegova <strong>Navodila</strong>: za kaj je in kako naj se loti dela.",
       "Pod <strong>Model</strong> izberite, kako zmogljiv naj bo.",
       "Izberite, za koga dela: <strong>Celotna ekipa</strong> za agenta, ki ga ekipa lahko uporablja v kanalih, ali <strong>Samo jaz</strong>, da ga lahko uporabljate samo vi.",
-      "Pod <strong>Orodja in aplikacije</strong> izklopite vse, česar ne sme uporabljati, nato pritisnite <strong>Zaposli me</strong>. Odpre se vaš pogovor z novim agentom."
+      "Pod <strong>Orodja in aplikacije</strong> izklopite vse, česar ne sme uporabljati, nato pritisnite <strong>Zaposli</strong>. Odpre se vaš pogovor z novim agentom."
     ],
     "note": "Vgrajena orodja so vklopljena, dokler jih ne izklopite; povezane aplikacije in zaščitena orodja so izklopljeni."
   },
   "hireFromStore": {
-    "title": "Zaposlite agenta iz trgovine Agent Store",
-    "intro": "Agent Store vsebuje že pripravljene agente, ki so jih objavile ekipe. Zaposlitev takega agenta je hitrejša, kot če delo opisujete od začetka.",
+    "title": "Zaposlite pripravljenega agenta",
+    "intro": "Razdelek Agenti za zaposlitev vsebuje že pripravljene agente, ki so jih objavile ekipe. Zaposlitev takega agenta je hitrejša, kot če delo opisujete od začetka.",
     "steps": [
-      "Odprite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agent Store</strong> in poiščite agenta, ki ustreza delu.",
+      "Odprite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agenti za zaposlitev</strong> in poiščite agenta, ki ustreza delu.",
       "Odprite ga in preberite, kaj počne. <strong>Kaj vključuje</strong> našteva njegova navodila, dokumente in urnike, <strong>Za kaj bo prosil</strong> pa dostop in aplikacije, ki jih še potrebuje.",
       "Pritisnite <strong>Zaposli me</strong>.",
       "Izberite, za koga dela: <strong>Samo jaz</strong> ali <strong>Celotna ekipa</strong>. Po zaposlitvi tega ni več mogoče spremeniti.",
-      "Izberite njegov <strong>Model</strong> in znova pritisnite <strong>Zaposli me</strong>."
+      "Izberite njegov <strong>Model</strong> in znova pritisnite <strong>Zaposli</strong>."
     ],
     "result": "Agent prispe kot vaša lastna kopija, brez zgodovine in z izklopljenimi urniki. Morda še potrebuje dostop ali povezano aplikacijo; na njegovi strani vidite, kaj manjka.",
-    "headOfHr": "Vodji HR lahko tudi preprosto poveste, kaj potrebujete. Lahko poišče po trgovini Agent Store in agenta zaposli namesto vas kar v pogovoru."
+    "headOfHr": "Vodji HR lahko tudi preprosto poveste, kaj potrebujete. Lahko poišče po razdelku Agenti za zaposlitev in agenta zaposli namesto vas kar v pogovoru."
   },
   "page": {
     "title": "Stran agenta",
@@ -78,7 +78,7 @@
       "<strong>Sprožilci</strong> — vse, kar ga prebudi: urniki, dogodki, webhooki in ročni zagoni. Glejte <automations>sprožilce in avtomatizacije</automations>.",
       "<strong>Napredno</strong> — kar odprete redko: njegovi <strong>Dokumenti</strong>, njegovi <strong>Spomini</strong>, njegov <strong>Dostop</strong> (kaj sme uporabljati in kdo ga sme uporabljati) ter njegova <strong>Dejavnost</strong> (pogovori in neuspeli zagoni), nato stikalo za opravila in brisanje."
     ],
-    "header": "Na vrhu strani <strong>Odpri pogovor</strong> omogoča pogovor z agentom, <strong>Objavi v Agent Store</strong> pa ponudi njegovo kopijo drugim. Pri agentu, ki ga ne smete spreminjati, <strong>Ustvari kopijo, ki jo imate</strong> naredi vašo kopijo za prilagajanje. Pod imenom, na vsakem zavihku, stran pove, kaj agent počne zdaj, z <strong>Ustavi</strong>, medtem ko dela, in kdo ga upravlja.",
+    "header": "Na vrhu strani <strong>Odpri pogovor</strong> omogoča pogovor z agentom, <strong>Ponudi za zaposlitev</strong> pa ponudi njegovo kopijo drugim. Pri agentu, ki ga ne smete spreminjati, <strong>Ustvari kopijo, ki jo imate</strong> naredi vašo kopijo za prilagajanje. Pod imenom, na vsakem zavihku, stran pove, kaj agent počne zdaj, z <strong>Ustavi</strong>, medtem ko dela, in kdo ga upravlja.",
     "figureAlt": "Stran agenta na zavihku O agentu, z vrsto zavihkov od O agentu do Napredno",
     "figureCaption": "Stran agenta. Vsak zavihek je en del njegove nastavitve.",
     "assistantTitle": "Dobite pomoč pri spreminjanju agenta",
@@ -194,7 +194,7 @@
       "<strong>Prenesi lastništvo na ekipo</strong> — vsak, ki lahko doseže agenta prek kanala, lahko zatem ureja njegova navodila, model, orodja in omejitve. Prikaže se kot <strong>V lasti ekipe</strong>.",
       "<strong>Prevzemi lastništvo</strong> — agenta v lasti ekipe spet naredi vašega, tako da ga lahko urejate samo vi ter lastniki in skrbniki organizacije."
     ],
-    "store": "Če želite drugim ekipam dati kopijo, jo objavite v <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agent Store</strong>). Objava ustvari pripravljeno kopijo: kdorkoli jo zaposli, dobi svojega neodvisnega agenta, vaš agent in njegov dostop pa ostaneta vaša.",
+    "store": "Če želite drugim ekipam dati kopijo, jo objavite v razdelku <strong>Agenti za zaposlitev</strong> (<strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agenti za zaposlitev</strong>). Objava ustvari pripravljeno kopijo: kdorkoli jo zaposli, dobi svojega neodvisnega agenta, vaš agent in njegov dostop pa ostaneta vaša.",
     "figureAlt": "Dostop agenta, odprt iz zavihka Napredno: kdo ga lahko uporablja, kdo ga lahko spreminja in gumb Prenesi lastništvo na ekipo",
     "figureCaption": "Dostop: kdo lahko uporablja agenta in kdo ga lahko spreminja."
   },
