@@ -10,7 +10,8 @@ export const createApiResponse = <T>(
 export type ApiFailure = { status: number } & ApiError['error']
 export const createApiFailure = (
   status: number, code: string, message: string, field?: string, details?: unknown,
-): ApiFailure => ({ status, code, message, field, details })
+): ApiFailure => ({ status, code, message,
+  ...(field === undefined ? {} : { field }), ...(details === undefined ? {} : { details }) })
 
 export const sendApiError = (
   reply: FastifyReply,
