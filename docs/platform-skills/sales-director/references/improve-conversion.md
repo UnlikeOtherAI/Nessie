@@ -54,7 +54,9 @@ cases, not in the totals.
 ## 5. One change, measured
 
 State one explanation, change one thing for part of the flow, and decide
-beforehand what result would count as better. Run it long enough to see, and
+beforehand what result would count as better. Choose that part by
+something unrelated to how likely a lead is to buy, such as the day it
+arrived being odd or even, so the two groups are alike. Run it long enough to see, and
 record it in the test log: what changed, for whom, from when, the numbers
 before and after.
 

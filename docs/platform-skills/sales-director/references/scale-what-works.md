@@ -19,7 +19,9 @@ rate is unknown, use a range and mark it as a bet.
 - customers wanted, and by when;
 - if only repeat or paying customers count, the first-time customers needed
   to get them;
-- the conversations, trials or quotes needed to win one customer;
+- the conversations, trials or quotes needed to win one customer, and the
+  step where a buyer must try it first, such as a sample, a tasting or a
+  visit;
 - the contacts needed to get one conversation;
 - so: the contacts needed in total, per month and per working day.
 
@@ -40,7 +42,7 @@ Set that beside four limits:
 - **Sending.** How many messages a day can go out through the channels the
   team has, and who sends them.
 - **Answering.** How many replies, quotes and calls the people here can
-  handle in a day.
+  handle in a day, and how many visits or tastings they can make in a week.
 - **Delivery.** How many new customers the business can serve, and what it
   must add at each stage: people, stock, partners. Set what one more
   customer costs to serve beside the price. If serving costs more than the

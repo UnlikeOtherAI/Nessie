@@ -20,7 +20,9 @@ silence, not to a competitor, and check that guess against the cases.
 - How long the first reply takes, on which channel, and how many times
   anyone tries again.
 - The step where most stop: a form, a verification, a payment detail, a
-  device to set up, a decision that belongs to someone else.
+  device to set up, a decision that belongs to someone else. Count it
+  before you look at follow-up. A step the buyer must do alone, before
+  anyone contacts them, can lose more people than a slow reply does.
 - What the leads who became customers did differently, and how fast.
 - How all of this differs by country, region, kind of buyer and source.
 - The backlog: how many leads from the last year were never followed up or
