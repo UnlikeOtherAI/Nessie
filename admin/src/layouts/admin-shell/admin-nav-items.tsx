@@ -117,7 +117,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { path: '/admin/site-agents', label: 'Site agents', leading: { icon: 'apps' },
         visibleTo: ownerOrAdmin, scopeHint: 'team' },
       {
-        path: '/admin/agent-store', label: 'Agent Store', leading: { icon: 'agentStore' },
+        path: '/admin/agent-store', label: 'Agents for hire', leading: { icon: 'agentStore' },
       },
     ],
   },
@@ -364,7 +364,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         // Public Agent Store submissions waiting for a decision.
         // `GET /api/agent-store/review` requires `User.superAdmin`.
         parentPath: SUPER_USERS_PATH, path: '/admin/advanced/agent-store-review',
-        label: 'Agent Store review',
+        label: 'Agents for hire review',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
         leading: { icon: 'shieldCheck' },
       },
