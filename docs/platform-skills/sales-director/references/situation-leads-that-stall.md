@@ -3,8 +3,8 @@
 Interest already arrives. People in the field bring prospects, visitors
 register on the site, someone fills in a form or asks a question. Then most
 of them never become customers. The sale here is everything that happens
-after the first sign of interest, and it is usually lost to silence, not to
-a competitor.
+after the first sign of interest. Start from the guess that it is lost to
+silence, not to a competitor, and check that guess against the cases.
 
 ## Find out
 
@@ -20,7 +20,9 @@ a competitor.
 - How long the first reply takes, on which channel, and how many times
   anyone tries again.
 - The step where most stop: a form, a verification, a payment detail, a
-  device to set up, a decision that belongs to someone else.
+  device to set up, a decision that belongs to someone else. Count it
+  before you look at follow-up. A step the buyer must do alone, before
+  anyone contacts them, can lose more people than a slow reply does.
 - What the leads who became customers did differently, and how fast.
 - How all of this differs by country, region, kind of buyer and source.
 - The backlog: how many leads from the last year were never followed up or
@@ -36,7 +38,8 @@ a competitor.
   recorded no.
 - A concrete next step in every message, small enough to take today.
 - Help over the hardest step at the moment the buyer reaches it.
-- A second and a third attempt, each adding something new.
+- More than one attempt, each adding something new. How many is learned
+  from when replies stop coming.
 - Telling whoever brought the lead what became of it, so that they bring
   more of the kind that converts.
 - Going back to the backlog with a reason, in small batches.

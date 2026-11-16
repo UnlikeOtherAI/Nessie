@@ -57,7 +57,12 @@
       "noFolders": "No folders to answer from",
       "dailyLimit": "{{today}} of {{limit}} automatic replies today",
       "paused": "Automatic replies paused",
-      "visitorRule": "On a website chat, a visitor’s message wakes this agent with only the reply tools and the folders listed above, whatever its tools and apps allow."
+      "visitorRule": "When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.",
+      "disconnected": "This channel is disconnected.",
+      "readOnly": "This channel can only read messages at the moment.",
+      "needsRenewal": "This agent’s access on this channel needs renewing.",
+      "openChannel": "Open the channel",
+      "addAnother": "Add to another channel"
     }
   },
   "activity": {

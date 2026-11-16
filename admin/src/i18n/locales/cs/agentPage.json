@@ -57,7 +57,12 @@
       "noFolders": "Žádné složky, ze kterých odpovídat",
       "dailyLimit": "Dnes {{today}} z {{limit}} automatických odpovědí",
       "paused": "Automatické odpovědi jsou pozastavené",
-      "visitorRule": "Ve webovém chatu probudí zpráva návštěvníka tohoto agenta jen s nástroji pro odpověď a se složkami uvedenými výše, ať mu jeho nástroje a aplikace dovolují cokoli."
+      "visitorRule": "Když odpovídá návštěvníkům webu, smí tento agent používat jen vybrané složky s odpověďmi a nástroje pro odpovědi zákazníkům.",
+      "disconnected": "Tento kanál je odpojený.",
+      "readOnly": "Tento kanál teď umí zprávy jen číst.",
+      "needsRenewal": "Přístup tohoto agenta v tomto kanálu je třeba obnovit.",
+      "openChannel": "Otevřít kanál",
+      "addAnother": "Přidat do dalšího kanálu"
     }
   },
   "activity": {

@@ -46,7 +46,9 @@ Sales here means understanding those routes and making each one carry more.
 
 ## Traps
 
-- Buying a list and writing to it. This trade punishes it.
+- Writing to a bought list before you know how clients in this trade react
+  to it. Where trust is what is sold, it usually costs more than it brings:
+  test small or not at all.
 - Treating referral as luck. It has routes, and they can be counted.
 - Asking introducers for work without giving them a reason.
 - Approaching a prospect before the conflict check.

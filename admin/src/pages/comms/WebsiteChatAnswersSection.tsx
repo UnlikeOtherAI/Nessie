@@ -4,7 +4,6 @@ import { ApiClientError } from '@nessie/client-core'
 import type { CommsEndpoint } from '@nessie/schemas'
 
 import type { WebsiteChatEditor } from '../../components/features/comms/website-chat/useWebsiteChatEditor'
-import { HireRecruitDoorway } from '../../components/features/recruits/RecruitSetupList'
 import { Icon } from '../../components/primitives/icons'
 import { Pill } from '../../components/primitives/Pill'
 import { AgentAvatar } from '../../components/shared/AgentAvatar'
@@ -146,7 +145,7 @@ export const WebsiteChatAnswersSection = ({ editor, endpoint }: {
           {supportError ? <p className="w-full text-sm text-[color:var(--danger-text)]" role="alert">{supportError}</p> : null}
         </div>
       ) : null}
-      {offerSupport ? <p className="text-sm"><HireRecruitDoorway /></p> : null}
+      {/* Its agent picker carries the doorway to hire the Sales Director while nobody drafts or replies. */}
       {endpoint.canManageAgents || endpoint.roomChannelId ? <ChannelAgentsSection endpoint={endpoint} /> : null}
       <AnswerFolders editor={editor} endpoint={endpoint} />
     </SetupStep>
