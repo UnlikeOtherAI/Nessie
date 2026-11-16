@@ -41,7 +41,10 @@ test('a boot refusal survives key/enable transitions without fetching and still 
         await act(async () => draw(key, true))
         assert.equal(reads, 0, changeKey ? 'changed key' : 'enabled existing key')
         assert.equal(status, 'error')
-        await act(async () => { await client.invalidateQueries({ queryKey: key, exact: true }) })
+        await act(async () => {
+          await client.invalidateQueries({ queryKey: key, exact: true })
+          await new Promise((resolve) => setTimeout(resolve, 0))
+        })
         assert.equal(reads, 1)
         assert.equal(status, 'success')
       } finally { await act(async () => root.unmount()); client.clear() }
