@@ -2,6 +2,8 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { DEFAULT_DEEPCRM_MCP_URL, DeepCrmMcpUrlSchema } from '@nessie/config'
 import {
   McpOAuth2AuthConfigSchema,
+  ODOO_CATALOG_ID,
+  GOOGLE_ANALYTICS_CATALOG_ID,
   type McpFirstPartyProvider,
   type McpOAuth2AuthConfig,
 } from '@nessie/schemas'
@@ -32,6 +34,7 @@ import {
 const NIL_UUID = '00000000-0000-0000-0000-000000000000'
 export const DEEPCRM_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003'
 export const XERO_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000004'
+export { ODOO_CATALOG_ID, GOOGLE_ANALYTICS_CATALOG_ID } from '@nessie/schemas'
 
 /**
  * A static OAuth entry as the catalogue row holds it: the provider's fixed
@@ -46,7 +49,7 @@ type SeedConnector = {
   name: string
   label: string
   description: string
-  authMethod?: 'bearer' | 'none'
+  authMethod?: 'bearer' | 'none' | 'api_key'
   /** A static OAuth entry; its method is the row's `authMethod`. */
   oauth?: SeedStaticOAuth
   vendor: string
@@ -72,6 +75,26 @@ type SeedConnector = {
  * installable and invokable.
  */
 const SEED_CONNECTORS: SeedConnector[] = [
+  {
+    id: ODOO_CATALOG_ID, name: 'odoo', label: 'Odoo',
+    description: 'Read Odoo records, search business data and inspect model fields with your account permissions.',
+    authMethod: 'api_key', vendor: 'Odoo',
+    sourceUrl: 'https://www.odoo.com/documentation/19.0/developer/reference/external_api.html',
+    firstParty: 'odoo', protocol: 'http',
+  },
+  {
+    id: GOOGLE_ANALYTICS_CATALOG_ID, name: 'google-analytics', label: 'Google Analytics',
+    description: 'Read GA4 accounts, property metadata, historical reports and realtime activity.',
+    oauth: {
+      method: 'oauth2',
+      authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent',
+      tokenUrl: 'https://oauth2.googleapis.com/token',
+      scopes: ['https://www.googleapis.com/auth/analytics.readonly'],
+      resourceIndicator: false, clientSource: 'operator_or_instance',
+    },
+    vendor: 'Google', sourceUrl: 'https://developers.google.com/analytics/devguides/reporting/data/v1',
+    firstParty: 'google-analytics', protocol: 'http',
+  },
   {
     id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000001',
     name: 'context7',
@@ -140,6 +163,7 @@ const SEED_CONNECTORS: SeedConnector[] = [
 ]
 
 const authConfigFor = (connector: SeedConnector): Prisma.InputJsonObject => {
+  if (connector.authMethod === 'api_key') return { method: 'api_key', headerName: 'Authorization', valuePrefix: 'Bearer ' }
   if (!connector.oauth) return { method: connector.authMethod ?? 'none' }
   // Validated against the catalogue contract so a seeded entry is one every
   // reader of `authConfig` accepts, and written exactly as declared.

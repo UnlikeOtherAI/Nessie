@@ -133,5 +133,32 @@
         "The connecting switch is an organization-level setting. Team-level and personal overrides are not something a team or a person can set today."
       ]
     }
+  },
+  "officialConnectors": {
+    "heading": "Official connectors",
+    "intro": "Nessie provides official connectors for some services. Find and manage them in <strong>Apps</strong>; these steps cover Odoo and Google Analytics.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Connect an Odoo account so an agent can read records such as contacts, products, and sales orders. The connection is read-only, and access follows the Odoo account's permissions.",
+      "where": "Open <strong>Apps</strong>, find the <strong>Verified by Nessie</strong> shelf, and select <strong>Odoo</strong>. Review the details, choose who may use the connection, then confirm <strong>Connect Odoo</strong>.",
+      "before": "Use Odoo 19 or later with external API access. If you use Odoo Online, you need a Custom plan. Create an API key from <strong>Preferences → Account Security → New API Key</strong>. See the <odooApi>Odoo External JSON-2 API guide</odooApi>. Have your HTTPS Odoo website address ready. Add the database name only if your server needs one.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "For a project or channel connection, choose <strong>Shared key</strong> so agents granted access can use it. A <strong>Personal key</strong> works only in runs acting for you. Enter your HTTPS Odoo website address, optional database name and API key. Select <strong>Save key</strong>.",
+        "After Nessie checks the connection, it is ready for the audience you selected."
+      ],
+      "goodToKnow": "Enter the API key only in the masked form, never in a conversation. Agents can read records such as contacts, products, and sales orders, subject to the Odoo account's permissions; they cannot change Odoo records. In <strong>Accounts</strong>, you can reconnect, refresh, or disconnect the account. A personal connection is available to agents in your runs unless access is denied. For a project or channel connection, grant each agent access in <strong>Agents with access</strong>."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Connect Google Analytics 4 so an agent can read property details, reports, and real-time activity. Nessie requests read-only access.",
+      "where": "Open <strong>Apps</strong>, find the <strong>Verified by Nessie</strong> shelf, and select <strong>Google Analytics</strong>. Review the details, choose who may use the connection, then confirm <strong>Connect Google Analytics</strong>.",
+      "before": "Sign in with a Google account that can read the GA4 properties you need. If sign-in is unavailable, ask your Nessie administrator to configure the Google Analytics connection.",
+      "steps": [
+        "Sign in to Google and approve read-only access to Google Analytics.",
+        "After Nessie checks the connection, it is ready for the audience you selected."
+      ],
+      "goodToKnow": "The connection cannot change Analytics settings or data. In <strong>Accounts</strong>, you can refresh access or disconnect it. A personal connection is available to agents in your runs unless access is denied. For a project or channel connection, grant each agent access in <strong>Agents with access</strong>. A project or channel connection does not share your Google sign-in; each person whose runs use it must connect their own Google account."
+    }
   }
 }

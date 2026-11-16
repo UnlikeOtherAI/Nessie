@@ -226,6 +226,11 @@
       "navLabel": "Credits and billing",
       "title": "Credits and billing",
       "summary": "Set up payments, invite people and restore access."
+    },
+    "peopleGuide": {
+      "navLabel": "People",
+      "title": "People in your team",
+      "summary": "See who is in your team, invite someone new and manage everyone in the organization."
     }
   }
 }

@@ -226,6 +226,11 @@
       "navLabel": "Dobroimetje in obračunavanje",
       "title": "Dobroimetje in obračunavanje",
       "summary": "Nastavite plačila, povabite ljudi in obnovite dostop."
+    },
+    "peopleGuide": {
+      "navLabel": "Osebe",
+      "title": "Osebe v vaši ekipi",
+      "summary": "Poglejte, kdo je v vaši ekipi, povabite novo osebo in upravljajte vse osebe v organizaciji."
     }
   }
 }

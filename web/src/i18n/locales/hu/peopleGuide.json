@@ -1,0 +1,80 @@
+{
+  "intro": "A Személyek oldalon látja, kik tartoznak ahhoz a csapathoz, amellyel dolgozik. Innen új személyt hívhat meg, és nyomon követheti a még függőben lévő meghívókat. A szervezet tulajdonosai és adminisztrátorai ugyanezen az oldalon kezelik a szervezet összes személyét is.",
+  "sections": {
+    "where": {
+      "title": "Hol találja",
+      "items": [
+        "<strong>Admin</strong> a bal oldali sávban → <strong>Személyek</strong>.",
+        "<strong>Admin</strong> → <strong>Áttekintés</strong>: ha függőben lévő meghívók vannak, a sorukra kattintva a Személyek oldal a <strong>Függőben lévő meghívók</strong> fülön nyílik meg."
+      ],
+      "after": [
+        "Az oldal mindig azt a csapatot mutatja, amellyel dolgozik. Másik csapat személyeinek megtekintéséhez váltson arra a csapatra a csapatváltóval, majd nyissa meg újra a Személyek oldalt."
+      ]
+    },
+    "team": {
+      "title": "Nézze meg, kik vannak a csapatában",
+      "text": [
+        "A <strong>Tagok</strong> listában szerepel a csapat minden tagja az e-mail-címével és a csapatbeli szerepével."
+      ],
+      "steps": [
+        "Kattintson a személyre a megnyitásához.",
+        "Módosítsa a <strong>Szerep</strong>ét, vagy nyomja meg az <strong>Eltávolítás a csapatból</strong> gombot. A személy csak ebből a csapatból távozik; a többi csapata nem változik."
+      ],
+      "after": [
+        "Ezeket a vezérlőket csak akkor látja, ha módosíthatja a csapat tagjait."
+      ]
+    },
+    "invite": {
+      "title": "Hívjon meg valakit",
+      "steps": [
+        "Nyomja meg a <strong>Személyek meghívása</strong> gombot.",
+        "Válassza az <strong>Az Ön szervezetéből</strong> lehetőséget, és keressen névre, vagy válassza a <strong>Meghívás e-mailben</strong> lehetőséget, és írja be a címet.",
+        "Válassza ki a személyt, vagy nyomja meg a <strong>Meghívó küldése</strong> gombot. Aki már a szervezetben van, azonnal csatlakozik a csapathoz. Egy új személy e-mailt kap a csatlakozáshoz vezető linkkel."
+      ],
+      "after": [
+        "A meghívó a <strong>Függőben lévő meghívók</strong> fülön marad, amíg valaki el nem fogadja. Itt nyissa meg, ha a <strong>Újraküldés</strong> vagy a <strong>Meghívó visszavonása</strong> gombot szeretné megnyomni.",
+        "Egy új személyhez fizetett felhasználói hely szükséges. Lásd: <billing>Felhasználói helyek és meghívók</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Kezelje a szervezet összes személyét",
+      "text": [
+        "A szervezet tulajdonosai és adminisztrátorai egy további fület kapnak: <strong>A szervezet összes tagja</strong>. Itt minden személy szerepel a szervezeti szerepével és a csapataival együtt."
+      ],
+      "steps": [
+        "Nyissa meg az <strong>A szervezet összes tagja</strong> fület, és kattintson egy személyre.",
+        "Módosítsa a <strong>Szervezeti szerep</strong>ét, vagy válassza ki a csapatait a <strong>Csapathozzáférés</strong> alatt.",
+        "Nyomja meg a <strong>Deaktiválás a szervezetben</strong> gombot, hogy minden csapathoz szüneteltesse a hozzáférését. Később újra aktiválhatja."
+      ],
+      "after": [
+        "A tulajdonosok és adminisztrátorok számára a <strong>Függőben lévő meghívók</strong> a szervezet minden csapatának meghívóit listázza, mindegyiket a csapat nevével."
+      ]
+    },
+    "inactive": {
+      "title": "Inaktív személyek megjelenítése",
+      "text": [
+        "A hozzáférésük szüneteltetett személyek kimaradnak a listákból. Ha látni szeretné őket, kapcsolja be az <strong>Inaktívak megjelenítése</strong> kapcsolót a fülsor végén, a <strong>Tagok</strong> vagy az <strong>A szervezet összes tagja</strong> oldalon. A lista ekkor a deaktivált személyeket mutatja az aktívak helyett.",
+        "Ha vissza szeretné adni valakinek a hozzáférését, egy tulajdonos vagy adminisztrátor bekapcsolja a kapcsolót, megnyitja a személyt az <strong>A szervezet összes tagja</strong> fülön, és megnyomja a <strong>Újraaktiválás a szervezetben</strong> gombot."
+      ]
+    },
+    "words": {
+      "title": "A szavak jelentése",
+      "items": [
+        "<strong>Tagok</strong> — a személyek a csapatban, amellyel dolgozik.",
+        "<strong>Függőben lévő meghívók</strong> — olyan meghívók, amelyeket még senki nem fogadott el.",
+        "<strong>A szervezet összes tagja</strong> — minden személy minden csapatban. Csak tulajdonosok és adminisztrátorok.",
+        "<strong>Inaktívak megjelenítése</strong> — a deaktivált személyeket mutatja az aktívak helyett.",
+        "<strong>Deaktivált</strong> — a személy a szervezet egyik csapatát sem használhatja, amíg újra nem aktiválják.",
+        "<strong>Tulajdonos</strong>, <strong>Adminisztrátor</strong>, <strong>Tag</strong>, <strong>Megtekintő</strong> — a személy szerepe, a csapatban vagy a szervezetben."
+      ]
+    },
+    "good": {
+      "title": "Jó tudni",
+      "items": [
+        "A csapatok elkülönülnek. A Személyek oldalon egyszerre egy csapat látszik, a teljes szervezetet pedig csak a tulajdonosok és adminisztrátorok láthatják.",
+        "Ha valakit eltávolít egy csapatból, az nem távolítja el a szervezetből is.",
+        "A szervezet tulajdonosa nem deaktiválható."
+      ]
+    }
+  }
+}

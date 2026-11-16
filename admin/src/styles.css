@@ -4728,38 +4728,10 @@ form.fb-address {
   width: 100%;
 }
 
-.admin-screen-navigation {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 20px;
-}
-
-.admin-screen-navigation-page-tabs {
-  min-width: 0;
-  margin-left: 0;
-}
-
 .admin-section-links {
   display: grid;
   gap: 2rem;
   margin-top: 2rem;
-}
-
-.admin-screen-scope-control {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-  color: var(--tx2);
-  font-size: 0.8125rem;
-}
-
-.admin-screen-scope-value {
-  color: var(--tx);
-  font-weight: var(--font-weight-medium);
 }
 
 .settings-panel-content {

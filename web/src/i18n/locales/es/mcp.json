@@ -133,5 +133,32 @@
         "El interruptor de conexión es un ajuste a nivel de organización. Los ajustes por equipo y los personales no los puede definir hoy un equipo ni una persona."
       ]
     }
+  },
+  "officialConnectors": {
+    "heading": "Conectores oficiales",
+    "intro": "Nessie ofrece conectores oficiales para algunos servicios. Puedes encontrarlos y gestionarlos en <strong>Apps</strong>; estos pasos explican Odoo y Google Analytics.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Conecta una cuenta de Odoo para que un agente pueda leer registros como contactos, productos y pedidos de venta. La conexión es de solo lectura y el acceso depende de los permisos de la cuenta de Odoo.",
+      "where": "Abre <strong>Apps</strong>, busca la sección <strong>Verificada por Nessie</strong> y selecciona <strong>Odoo</strong>. Revisa los detalles, elige quién puede usar la conexión y confirma <strong>Conectar Odoo</strong>.",
+      "before": "Usa Odoo 19 o posterior con acceso a la API externa. Odoo Online requiere un plan Custom. Crea una clave de API en <strong>Preferences → Account Security → New API Key</strong>. Consulta la <odooApi>guía de Odoo para la API JSON-2 externa</odooApi>. Ten a mano la dirección HTTPS de tu sitio de Odoo. Añade el nombre de la base de datos solo si tu servidor lo requiere.",
+      "steps": [
+        "Selecciona <strong>Añadir la clave</strong>.",
+        "Para una conexión de proyecto o canal, elige <strong>Clave compartida</strong> para que puedan usarla los agentes con acceso concedido. Una <strong>Clave personal</strong> solo funciona en ejecuciones en tu nombre. Introduce la dirección HTTPS de tu sitio de Odoo, el nombre opcional de la base de datos y la clave de API; después, selecciona <strong>Guardar clave</strong>.",
+        "Cuando Nessie compruebe la conexión, estará lista para el público que hayas elegido."
+      ],
+      "goodToKnow": "Introduce la clave de API solo en el campo enmascarado, nunca en una conversación. Los agentes pueden leer registros como contactos, productos y pedidos de venta según los permisos de la cuenta de Odoo, pero no pueden cambiar registros. En <strong>Cuentas</strong> puedes volver a conectar, actualizar o desconectar la cuenta. Una conexión personal está disponible para los agentes de tus ejecuciones, salvo que se les deniegue el acceso. Para una conexión de proyecto o canal, concede acceso a cada agente en <strong>Agentes con acceso</strong>."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Conecta Google Analytics 4 para que un agente pueda leer detalles de propiedades, informes y actividad en tiempo real. Nessie solicita acceso de solo lectura.",
+      "where": "Abre <strong>Apps</strong>, busca la sección <strong>Verificada por Nessie</strong> y selecciona <strong>Google Analytics</strong>. Revisa los detalles, elige quién puede usar la conexión y confirma <strong>Conectar Google Analytics</strong>.",
+      "before": "Inicia sesión con una cuenta de Google que pueda leer las propiedades de GA4 que necesitas. Si no está disponible el inicio de sesión, pide al administrador de Nessie que configure la conexión de Google Analytics.",
+      "steps": [
+        "Inicia sesión en Google y aprueba el acceso de solo lectura a Google Analytics.",
+        "Cuando Nessie compruebe la conexión, estará lista para el público que hayas elegido."
+      ],
+      "goodToKnow": "La conexión no puede cambiar la configuración ni los datos de Analytics. En <strong>Cuentas</strong> puedes actualizar el acceso o desconectarla. Una conexión personal está disponible para los agentes de tus ejecuciones, salvo que se les deniegue el acceso. Para una conexión de proyecto o canal, concede acceso a cada agente en <strong>Agentes con acceso</strong>. Una conexión de proyecto o canal no comparte tu inicio de sesión de Google; cada persona cuyas ejecuciones la utilicen debe conectar su propia cuenta de Google."
+    }
   }
 }

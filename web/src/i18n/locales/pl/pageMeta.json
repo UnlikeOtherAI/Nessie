@@ -226,6 +226,11 @@
       "navLabel": "Kredyty i rozliczenia",
       "title": "Kredyty i rozliczenia",
       "summary": "Skonfiguruj płatności, zaproś osoby i przywróć dostęp."
+    },
+    "peopleGuide": {
+      "navLabel": "Osoby",
+      "title": "Osoby w twoim zespole",
+      "summary": "Zobacz, kto jest w twoim zespole, zaproś nową osobę i zarządzaj wszystkimi w organizacji."
     }
   }
 }

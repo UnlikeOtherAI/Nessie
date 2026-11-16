@@ -1,0 +1,80 @@
+{
+  "intro": "Unter Personen sehen Sie, wer in dem Team ist, mit dem Sie gerade arbeiten. Von dort laden Sie neue Personen ein und verfolgen Einladungen, die noch offen sind. Eigentümer und Administratoren der Organisation verwalten auf derselben Seite auch alle Personen in der Organisation.",
+  "sections": {
+    "where": {
+      "title": "Wo Sie es finden",
+      "items": [
+        "<strong>Admin</strong> in der linken Leiste → <strong>Personen</strong>.",
+        "<strong>Admin</strong> → <strong>Übersicht</strong>: Wenn Einladungen warten, öffnet ihre Zeile die Personen mit <strong>Ausstehende Einladungen</strong>."
+      ],
+      "after": [
+        "Die Seite zeigt immer das Team, in dem Sie gerade arbeiten. Um die Personen eines anderen Teams zu sehen, wechseln Sie mit dem Teamwechsler in dieses Team und öffnen Sie Personen erneut."
+      ]
+    },
+    "team": {
+      "title": "Sehen Sie, wer in Ihrem Team ist",
+      "text": [
+        "<strong>Mitglieder</strong> zeigt alle Personen im Team mit ihrer E-Mail-Adresse und ihrer Rolle im Team."
+      ],
+      "steps": [
+        "Drücken Sie auf eine Person, um sie zu öffnen.",
+        "Ändern Sie deren <strong>Rolle</strong> oder drücken Sie <strong>Aus Team entfernen</strong>. Die Person verlässt nur dieses Team; ihre anderen Teams sind nicht betroffen."
+      ],
+      "after": [
+        "Diese Steuerelemente sehen Sie nur, wenn Sie die Mitglieder des Teams ändern dürfen."
+      ]
+    },
+    "invite": {
+      "title": "Jemanden einladen",
+      "steps": [
+        "Drücken Sie <strong>Personen einladen</strong>.",
+        "Wählen Sie <strong>Aus Ihrer Organisation</strong> und suchen Sie nach einem Namen, oder wählen Sie <strong>Per E-Mail einladen</strong> und geben Sie die Adresse ein.",
+        "Wählen Sie die Person aus oder drücken Sie <strong>Einladung senden</strong>. Wer schon in Ihrer Organisation ist, tritt dem Team sofort bei. Wer neu ist, erhält eine E-Mail mit einem Link zum Beitritt."
+      ],
+      "after": [
+        "Eine Einladung bleibt unter <strong>Ausstehende Einladungen</strong>, bis sie angenommen wird. Öffnen Sie sie dort, um <strong>Erneut senden</strong> oder <strong>Einladung abbrechen</strong> zu drücken.",
+        "Eine neue Person braucht einen bezahlten Platz. Siehe <billing>Plätze und Einladungen</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Alle in der Organisation verwalten",
+      "text": [
+        "Eigentümer und Administratoren der Organisation erhalten einen weiteren Tab, <strong>Alle in der Organisation</strong>. Er listet jede Person mit ihrer Organisationsrolle und den Teams, in denen sie ist."
+      ],
+      "steps": [
+        "Öffnen Sie <strong>Alle in der Organisation</strong> und drücken Sie auf eine Person.",
+        "Ändern Sie deren <strong>Organisationsrolle</strong> oder wählen Sie ihre Teams unter <strong>Teamzugriff</strong>.",
+        "Drücken Sie <strong>In der Organisation deaktivieren</strong>, um ihren Zugang zu allen Teams zu pausieren. Sie können die Person später wieder reaktivieren."
+      ],
+      "after": [
+        "Für Eigentümer und Administratoren listet <strong>Ausstehende Einladungen</strong> die Einladungen aller Teams der Organisation, jeweils mit dem Namen des Teams."
+      ]
+    },
+    "inactive": {
+      "title": "Inaktive Personen anzeigen",
+      "text": [
+        "Personen, deren Zugang pausiert ist, fehlen in den Listen. Um sie zu sehen, schalten Sie am Ende der Tab-Leiste <strong>Inaktive anzeigen</strong> ein, bei <strong>Mitglieder</strong> oder <strong>Alle in der Organisation</strong>. Die Liste zeigt dann die deaktivierten Personen anstelle der aktiven.",
+        "Damit eine Person ihren Zugang zurückbekommt, schaltet ein Eigentümer oder Administrator den Schalter ein, öffnet die Person unter <strong>Alle in der Organisation</strong> und drückt <strong>In der Organisation reaktivieren</strong>."
+      ]
+    },
+    "words": {
+      "title": "Was die Begriffe bedeuten",
+      "items": [
+        "<strong>Mitglieder</strong> — die Personen in dem Team, mit dem Sie gerade arbeiten.",
+        "<strong>Ausstehende Einladungen</strong> — Einladungen, die noch niemand angenommen hat.",
+        "<strong>Alle in der Organisation</strong> — jede Person in jedem Team. Nur für Eigentümer und Administratoren.",
+        "<strong>Inaktive anzeigen</strong> — zeigt die deaktivierten Personen anstelle der aktiven.",
+        "<strong>Deaktiviert</strong> — die Person kann kein Team der Organisation nutzen, bis sie reaktiviert wird.",
+        "<strong>Eigentümer</strong>, <strong>Admin</strong>, <strong>Mitglied</strong>, <strong>Betrachter</strong> — die Rolle einer Person, im Team oder in der Organisation."
+      ]
+    },
+    "good": {
+      "title": "Gut zu wissen",
+      "items": [
+        "Teams sind voneinander getrennt. Personen zeigt jeweils ein Team, und nur Eigentümer und Administratoren sehen die ganze Organisation.",
+        "Wer aus einem Team entfernt wird, wird damit nicht aus der Organisation entfernt.",
+        "Der Eigentümer der Organisation kann nicht deaktiviert werden."
+      ]
+    }
+  }
+}
