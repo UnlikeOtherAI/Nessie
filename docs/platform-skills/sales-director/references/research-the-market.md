@@ -15,7 +15,8 @@ For this business, in this country and trade:
 - How do buyers find and choose suppliers: search, referral, tender, a
   distributor, a trade show?
 - What do customers of the alternatives complain about?
-- What rules shape the sale: procurement law, certificates, licences?
+- What does a buyer require before it can buy from a supplier: a procurement
+  procedure, a certificate, a place on an approved list?
 - Where does our offer win, and where does it lose?
 
 Skip any question the Sales brief already answers from records.

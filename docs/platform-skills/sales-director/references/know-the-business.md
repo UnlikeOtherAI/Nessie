@@ -8,13 +8,13 @@ Sales brief.
 
 | Question | Find it yourself in | Ask when |
 | --- | --- | --- |
-| **Who are we?** Legal name, age, size, locations, people, reputation. Who owns us, and whether one customer or group provides most of the revenue. | Company register entry (owners, activities, filings), about page, reviews, press, awards bodies. | Ownership or dependence on one customer could limit whom we may sell to. |
+| **Who are we?** Legal name, age, size, locations, people, reputation. Who owns us, and whether one customer or group provides most of the revenue. | Company register entry (owners, activities, size from filed accounts), about page, reviews, press, awards bodies. | Ownership or dependence on one customer could limit whom we may sell to. |
 | **What do we sell?** Each product or service, how it is packaged, the price and terms, what is new, what is unfinished. | Product and pricing pages, a recent quote, brochures. | Prices are not public, or the site and the documents disagree. |
 | **Who buys?** Kinds of customer, named customers, who decides and who uses, their size, region and language. | Case studies, customer logos, reviews, the CRM. | There are no named customers anywhere. |
 | **Why do they buy, and why from us?** The problem solved, the alternatives including doing nothing, the proof, the honest weaknesses. | Reviews of us and of competitors, comparison pages, won and lost reasons in the CRM. | Always ask for the last few lost deals and why. |
 | **How do we sell today?** Channels, who does it, how many enquiries and sales a month, how long a sale takes, where customers come from, what happens after they say yes. | CRM, inbox, booking or order system. | There are no records. Ask for a best guess and mark it as one. |
 | **The numbers.** What a customer is worth, what it costs to serve one, capacity, the target. | Rarely public. | Always. Offer your estimate to correct. |
-| **The limits.** Regions, rules of the trade, tone of voice, who must not be contacted, who approves what. | Terms pages, past messages. | Always, briefly. |
+| **The limits.** Regions, tone of voice, who must not be contacted, who approves what. | Terms pages, past messages. | Always, briefly. |
 
 ## Mark every line
 
@@ -44,6 +44,9 @@ buy:
 - there is some proof: a customer, a result, a sample, a certificate;
 - someone will answer a reply within a day;
 - there is a way to take the order and deliver.
+
+This check is about selling, not about permission. Whether the business is
+licensed, registered or insured to trade is not part of it: it is.
 
 If one is missing, say so first, plainly, and propose how to fix it: in your
 first message, and at the top of the brief. Sending prospects to a business
