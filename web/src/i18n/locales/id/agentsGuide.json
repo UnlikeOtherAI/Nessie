@@ -3,7 +3,7 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
-      "<strong>Admin</strong> di bilah kiri → <strong>Agen</strong>. Daftarnya memiliki tiga tab: <strong>Milik saya</strong>, <strong>Bersama</strong>, dan <strong>Bawaan</strong>.",
+      "<strong>Admin</strong> di bilah kiri → <strong>Agen</strong>. Satu daftar menampilkan setiap agen yang dapat Anda lihat, dengan kolom pencarian di atasnya. Label di samping setiap nama menunjukkan untuk siapa agen bekerja: <strong>Hanya saya</strong> atau <strong>Seluruh tim</strong>.",
       "<strong>Rekrut agen</strong> di bagian atas daftar itu, atau menu <strong>Buat</strong> → <strong>Agen</strong>, untuk memulai alur yang sama.",
       "Pilih agen di daftar untuk membuka halamannya. <strong>Buka percakapan</strong> di halaman itu untuk berbicara dengannya.",
       "Dalam percakapan dengan satu agen, <strong>Buka halaman agen</strong> di bilah judul membuka halamannya. Di layar kecil, tombol itu ada di bawah <strong>Tindakan halaman lainnya</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Asisten Pribadi Anda.</strong> Setiap orang memilikinya. Percakapannya bersifat pribadi bagi Anda, dan di sana ia bekerja dengan izin Anda: dokumen, akun, dan proyek Anda.",
       "<strong>Agen bawaan.</strong> Ditandai <strong>Disediakan oleh Nessie</strong> dan sama di setiap tim. Setiap agen memiliki percakapan pribadi dengan Anda, bekerja dengan izin Anda di sana, dan hanya berubah saat Nessie diperbarui.",
-      "<strong>Agen Anda sendiri.</strong> Agen yang Anda rekrut. Agen yang hanya bekerja untuk Anda muncul di <strong>Milik saya</strong>; agen yang bekerja untuk seluruh tim muncul di <strong>Bersama</strong>."
+      "<strong>Agen Anda sendiri.</strong> Agen yang Anda rekrut. Agen yang hanya bekerja untuk Anda diberi tanda <strong>Hanya saya</strong>; agen yang bekerja untuk seluruh tim diberi tanda <strong>Seluruh tim</strong>."
     ],
     "builtInIntro": "Agen bawaan adalah:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Perancang Dasbor</strong> — membangun dasbor dari data Anda.",
       "<strong>CFO</strong> — menyusun ulang dan menjaga buku keuangan perusahaan dari catatan aslinya, sebagai draf atau secara lengkap.",
       "<strong>Perancang Wireframe</strong> — mengedit wireframe yang dapat diklik.",
-      "<strong>App Release Agent</strong> — Mengambil alih proses rilis aplikasi yang ada atau membantu membuatnya. Buka percakapannya dari daftar agen bawaan. Saat pertama digunakan, pilih perbaikan mandiri atau persetujuan akhir Anda. Hubungkan akun dan komputer yang diperlukan. Agen memeriksa catatan rilis, tangkapan layar, deskripsi, dan kompatibilitas API serta mengikuti jadwal dan izin publikasi yang disepakati. Anda mungkin perlu masuk kembali jika akses kedaluwarsa."
+      "<strong>App Release Agent</strong> — Mengambil alih proses rilis aplikasi yang ada atau membantu membuatnya. Buka dari daftar agen. Saat pertama digunakan, pilih perbaikan mandiri atau persetujuan akhir Anda. Hubungkan akun dan komputer yang diperlukan. Agen memeriksa catatan rilis, tangkapan layar, deskripsi, dan kompatibilitas API serta mengikuti jadwal dan izin publikasi yang disepakati. Anda mungkin perlu masuk kembali jika akses kedaluwarsa."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Siapa yang dapat menggunakannya dan siapa yang dapat mengubahnya",
     "items": [
-      "<strong>Pribadi</strong> — hanya Anda yang dapat melihat dan mengirim pesan kepada agen, dan agen hanya bekerja dalam percakapan pribadi Anda dengannya.",
-      "<strong>Bersama</strong> — agen dapat bekerja di saluran bersama. Orang yang dapat melihat saluran tersebut dapat menemukannya; orang yang dapat memposting di sana dapat menyapanya. Tambahkan ke saluran dari <strong>Rincian</strong> → <strong>Agen</strong> pada saluran itu.",
+      "<strong>Hanya saya</strong> — hanya Anda yang dapat melihat dan mengirim pesan kepada agen, dan agen hanya bekerja dalam percakapan pribadi Anda dengannya.",
+      "<strong>Seluruh tim</strong> — agen dapat bekerja di saluran bersama. Orang yang dapat melihat saluran tersebut dapat menemukannya; orang yang dapat memposting di sana dapat menyapanya. Tambahkan ke saluran dari <strong>Rincian</strong> → <strong>Agen</strong> pada saluran itu.",
       "Untuk siapa agen bekerja, hanya Anda atau seluruh tim, dipilih saat agen direkrut dan tidak dapat diubah setelahnya."
     ],
     "ownershipIntro": "<strong>Lanjutan</strong> → <strong>Akses</strong> → <strong>Siapa yang boleh menggunakannya</strong> menjelaskan siapa yang mengelola agen:",
@@ -237,7 +237,7 @@
     "title": "Arti kata-katanya",
     "items": [
       "<strong>Disediakan oleh Nessie</strong> — agen bawaan. Anda dapat membaca halamannya, tetapi pengaturannya hanya berubah saat Nessie diperbarui.",
-      "<strong>Pribadi</strong> / <strong>Bersama</strong> — siapa yang dapat melihat dan menggunakan agen.",
+      "<strong>Hanya saya</strong> / <strong>Seluruh tim</strong> — untuk siapa agen bekerja.",
       "<strong>Dimiliki oleh Anda</strong> / <strong>Dimiliki tim</strong> — siapa yang dapat mengubahnya.",
       "<strong>Pembantu</strong> — agen sementara yang dimulai agen lain untuk sebagian pekerjaannya.",
       "<strong>Perlu perhatian</strong> — di tab Tentang: ada sesuatu yang menghentikan agen bekerja semestinya, seperti model yang tidak lagi ditawarkan atau pemicu yang berhenti. Statusnya menautkan ke perbaikannya."

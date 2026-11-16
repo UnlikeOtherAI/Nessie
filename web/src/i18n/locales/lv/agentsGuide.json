@@ -3,7 +3,7 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
-      "<strong>Admin</strong> kreisajā joslā → <strong>Aģenti</strong>. Sarakstam ir trīs cilnes: <strong>Mani</strong>, <strong>Koplietotie</strong> un <strong>Iebūvētie</strong>.",
+      "<strong>Admin</strong> kreisajā joslā → <strong>Aģenti</strong>. Viens saraksts rāda katru aģentu, ko redzat, ar meklēšanas lauku virs tā. Zīme blakus katram nosaukumam norāda, kam aģents strādā: <strong>Tikai es</strong> vai <strong>Visa komanda</strong>.",
       "<strong>Pieņemt darbā aģentu</strong> šī saraksta augšā vai izvēlne <strong>Izveidot</strong> → <strong>Aģents</strong> sāk to pašu procesu.",
       "Atlasiet aģentu sarakstā, lai atvērtu tā lapu. <strong>Atvērt sarunu</strong> šajā lapā sāk sarunu ar to.",
       "Sarunā ar vienu aģentu nospiediet <strong>Atvērt aģenta lapu</strong> virsrakstu joslā, un tiks atvērta tā lapa. Mazā ekrānā tā atrodas zem <strong>Vairāk lapas darbību</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Jūsu Personīgais asistents.</strong> Katram ir savs. Tā saruna ir privāta jums, un tajā tas strādā ar jūsu tiesībām: jūsu dokumentiem, jūsu kontiem, jūsu projektiem.",
       "<strong>Iebūvētie aģenti.</strong> Atzīmēti kā <strong>Nodrošina Nessie</strong> un vienādi katrā komandā. Katram ir privāta saruna ar jums, tajā tas strādā ar jūsu tiesībām, un tas mainās tikai tad, kad Nessie tiek atjaunināts.",
-      "<strong>Jūsu paši aģenti.</strong> Tos pieņemat darbā jūs. Aģents, kas strādā tikai jums, parādās sadaļā <strong>Mani</strong>; aģents, kas strādā visai komandai — sadaļā <strong>Koplietotie</strong>."
+      "<strong>Jūsu paši aģenti.</strong> Tos pieņemat darbā jūs. Aģents, kas strādā tikai jums, ir atzīmēts kā <strong>Tikai es</strong>; aģents, kas strādā visai komandai, ir atzīmēts kā <strong>Visa komanda</strong>."
     ],
     "builtInIntro": "Iebūvētie aģenti ir:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Informācijas paneļu dizainers</strong> — veido informācijas paneļus no jūsu datiem.",
       "<strong>Finanšu direktors (CFO)</strong> — no uzņēmuma reālajiem ierakstiem atjauno un uztur tā grāmatvedību, kā melnrakstus vai pilnībā.",
       "<strong>Maketu dizainers</strong> — rediģē klikšķināmus maketus.",
-      "<strong>App Release Agent</strong> — Pārņem esošo lietotņu laidienu procesu vai palīdz izveidot jaunu. Atveriet sarunu iebūvēto aģentu sarakstā. Pirmajā reizē izvēlieties patstāvīgus labojumus vai savu galīgo apstiprinājumu. Pievienojiet vajadzīgos kontus un datorus. Aģents pārbauda laidiena piezīmes, ekrānuzņēmumus, aprakstus un API saderību un ievēro norunāto grafiku un publicēšanas atļaujas. Kad piekļuve beidzas, var būt jāpiesakās vēlreiz."
+      "<strong>App Release Agent</strong> — Pārņem esošo lietotņu laidienu procesu vai palīdz izveidot jaunu. Atveriet to aģentu sarakstā. Pirmajā reizē izvēlieties patstāvīgus labojumus vai savu galīgo apstiprinājumu. Pievienojiet vajadzīgos kontus un datorus. Aģents pārbauda laidiena piezīmes, ekrānuzņēmumus, aprakstus un API saderību un ievēro norunāto grafiku un publicēšanas atļaujas. Kad piekļuve beidzas, var būt jāpiesakās vēlreiz."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Kas to var izmantot un kas to var mainīt",
     "items": [
-      "<strong>Privāts</strong> — tikai jūs varat redzēt aģentu un rakstīt tam, un tas strādā tikai jūsu privātajā sarunā ar to.",
-      "<strong>Koplietots</strong> — aģents var strādāt koplietotos kanālos. Cilvēki, kas redz šos kanālus, var to atrast; cilvēki, kas tajos var rakstīt, var to uzrunāt. Pievienojiet to kanālam no kanāla <strong>Informācija</strong> → <strong>Aģenti</strong>.",
+      "<strong>Tikai es</strong> — tikai jūs varat redzēt aģentu un rakstīt tam, un tas strādā tikai jūsu privātajā sarunā ar to.",
+      "<strong>Visa komanda</strong> — aģents var strādāt koplietotos kanālos. Cilvēki, kas redz šos kanālus, var to atrast; cilvēki, kas tajos var rakstīt, var to uzrunāt. Pievienojiet to kanālam no kanāla <strong>Informācija</strong> → <strong>Aģenti</strong>.",
       "To, kam aģents strādā, tikai jums vai visai komandai, izvēlas pieņemšanas darbā brīdī, un vēlāk to nevar mainīt."
     ],
     "ownershipIntro": "<strong>Papildu</strong> → <strong>Piekļuve</strong> → <strong>Kas drīkst lietot</strong> norāda, kas pārvalda aģentu:",
@@ -237,7 +237,7 @@
     "title": "Ko nozīmē vārdi",
     "items": [
       "<strong>Nodrošina Nessie</strong> — iebūvēts aģents. Jūs varat lasīt tā lapu, bet tā iestatījums mainās tikai tad, kad Nessie tiek atjaunināts.",
-      "<strong>Privāts</strong> / <strong>Koplietots</strong> — kas var redzēt un izmantot aģentu.",
+      "<strong>Tikai es</strong> / <strong>Visa komanda</strong> — kam aģents strādā.",
       "<strong>Pieder jums</strong> / <strong>Komandas īpašumā</strong> — kas var to mainīt.",
       "<strong>Palīgs</strong> — pagaidu aģents, ko cits aģents sāka kādai daļai no sava darba.",
       "<strong>Nepieciešama uzmanība</strong> — cilnē Par: kaut kas traucē aģentam darboties kā jādarbojas, piemēram, modelis vairs nav pieejams vai trigeris apstājies. Saite ved uz labojumu."

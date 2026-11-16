@@ -3,7 +3,7 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
-      "<strong>Admin</strong> în bara din stânga → <strong>Agenți</strong>. Lista are trei file: <strong>Ale mele</strong>, <strong>Partajate</strong> și <strong>Încorporat</strong>.",
+      "<strong>Admin</strong> în bara din stânga → <strong>Agenți</strong>. O singură listă arată fiecare agent pe care îl puteți vedea, cu un câmp de căutare deasupra. O etichetă lângă fiecare nume spune pentru cine lucrează agentul: <strong>Doar eu</strong> sau <strong>Toată echipa</strong>.",
       "<strong>Angajați un agent</strong> din partea de sus a listei, sau meniul <strong>Creați</strong> → <strong>Agent</strong>, pornește același flux.",
       "Selectați un agent din listă ca să-i deschideți pagina. <strong>Deschide conversația</strong> de pe această pagină deschide discuția cu el.",
       "Într-o conversație cu un singur agent, <strong>Deschideți pagina agentului</strong> din bara de titlu deschide pagina lui. Pe un ecran mic se află sub <strong>Mai multe acțiuni pe pagină</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Asistentul dvs. personal.</strong> Îl are fiecare. Conversația lui vă este privată, iar acolo lucrează cu permisiunile dvs.: documentele, conturile și proiectele dvs.",
       "<strong>Agenții încorporați.</strong> Sunt marcați cu <strong>Furnizat de Nessie</strong> și sunt la fel în fiecare echipă. Fiecare are o conversație privată cu dvs., lucrează acolo cu permisiunile dvs. și se modifică doar când Nessie este actualizată.",
-      "<strong>Agenții proprii.</strong> Cei pe care îi angajați dvs. Un agent care lucrează doar pentru dvs. apare sub <strong>Ale mele</strong>; unul care lucrează pentru toată echipa, sub <strong>Partajate</strong>."
+      "<strong>Agenții proprii.</strong> Cei pe care îi angajați dvs. Un agent care lucrează doar pentru dvs. este marcat <strong>Doar eu</strong>; unul care lucrează pentru toată echipa este marcat <strong>Toată echipa</strong>."
     ],
     "builtInIntro": "Agenții încorporați sunt:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dashboard Designer</strong> — construiește tablouri de bord din datele dvs.",
       "<strong>CFO</strong> — reface și ține la zi contabilitatea unei companii din evidențele ei reale, ca ciorne sau în întregime.",
       "<strong>Wireframe Designer</strong> — editează machete interactive de tip wireframe.",
-      "<strong>App Release Agent</strong> — Preia un proces existent de lansare a aplicațiilor sau ajută la crearea unuia. Deschideți conversația din lista agenților integrați. La prima utilizare, alegeți corecții autonome sau aprobarea dumneavoastră finală. Conectați conturile și calculatoarele necesare. Agentul verifică notele versiunii, capturile, descrierile și compatibilitatea API și respectă programul și permisiunile convenite. Dacă accesul expiră, poate fi necesară o nouă autentificare."
+      "<strong>App Release Agent</strong> — Preia un proces existent de lansare a aplicațiilor sau ajută la crearea unuia. Deschideți-l din lista de agenți. La prima utilizare, alegeți corecții autonome sau aprobarea dumneavoastră finală. Conectați conturile și calculatoarele necesare. Agentul verifică notele versiunii, capturile, descrierile și compatibilitatea API și respectă programul și permisiunile convenite. Dacă accesul expiră, poate fi necesară o nouă autentificare."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Cine îl poate folosi și cine îl poate modifica",
     "items": [
-      "<strong>Privat</strong> — doar dumneavoastră puteți vedea agentul și îi puteți scrie, iar el lucrează doar în conversația dvs. privată cu el.",
-      "<strong>Partajate</strong> — agentul poate lucra în canalele partajate. Persoanele care pot vedea aceste canale îl pot găsi; cele care pot posta acolo îi pot scrie direct. Adăugați-l într-un canal din <strong>Detalii</strong> → <strong>Agenți</strong> al canalului.",
+      "<strong>Doar eu</strong> — doar dumneavoastră puteți vedea agentul și îi puteți scrie, iar el lucrează doar în conversația dvs. privată cu el.",
+      "<strong>Toată echipa</strong> — agentul poate lucra în canalele partajate. Persoanele care pot vedea aceste canale îl pot găsi; cele care pot posta acolo îi pot scrie direct. Adăugați-l într-un canal din <strong>Detalii</strong> → <strong>Agenți</strong> al canalului.",
       "Pentru cine lucrează un agent, doar pentru dvs. sau pentru toată echipa, se alege la angajare și nu mai poate fi schimbat ulterior."
     ],
     "ownershipIntro": "<strong>Avansat</strong> → <strong>Acces</strong> → <strong>Cine îl poate folosi</strong> arată cine gestionează agentul:",
@@ -237,7 +237,7 @@
     "title": "Ce înseamnă cuvintele",
     "items": [
       "<strong>Furnizat de Nessie</strong> — un agent încorporat. Îi puteți citi pagina, dar configurarea lui se modifică doar când Nessie este actualizată.",
-      "<strong>Privat</strong> / <strong>Partajate</strong> — cine poate vedea și folosi agentul.",
+      "<strong>Doar eu</strong> / <strong>Toată echipa</strong> — pentru cine lucrează agentul.",
       "<strong>Deținut de dvs.</strong> / <strong>Deținut de echipă</strong> — cine îl poate modifica.",
       "<strong>Ajutor</strong> — un agent temporar pe care alt agent l-a pornit pentru o parte a lucrului său.",
       "<strong>Necesită atenție</strong> — pe fila Despre: ceva oprește agentul să lucreze cum trebuie, de exemplu un model care nu mai este oferit sau un declanșator care s-a oprit. Trimite la remediere."

@@ -48,7 +48,7 @@
   "where": {
     "title": "Onde o encontrar",
     "items": [
-      "O agente: <strong>Admin</strong> › <strong>Agentes</strong> › <strong>Partilhados</strong>, depois os separadores <strong>Acesso</strong> e <strong>Definições</strong>.",
+      "O agente: <strong>Admin</strong> › <strong>Agentes</strong>, depois abra-o: <strong>Sobre</strong> reúne as suas definições e <strong>Avançado</strong> › <strong>Acesso</strong> aquilo a que pode aceder.",
       "A fonte: <strong>Docs</strong>, a pasta com a sua lista, depois <strong>Partilha & definições</strong>.",
       "O canal: <strong>Admin</strong> › <strong>Clientes</strong>, depois a página do canal.",
       "O resultado: <strong>Clientes</strong> › <strong>Caixa de saída</strong> › <strong>Para rever</strong>, e os registos em <strong>Clientes</strong> › <strong>Contactos</strong> e <strong>Empresas</strong>."
@@ -70,7 +70,7 @@
       "Use o seletor de equipas para escolher a equipa para que o agente vai trabalhar. Tudo o que se segue acontece nessa equipa.",
       "Abra <strong>Admin</strong> › <strong>Agentes</strong> e carregue em <strong>Contratar um agente</strong>.",
       "Descreva o trabalho ao Responsável de RH, por exemplo: «Um agente partilhado que pesquisa pubs da nossa lista nos Docs, guarda o que encontra no CRM e prepara um primeiro email para revermos. Nunca envia nada.» Escolha <strong>Toda a equipa</strong>.",
-      "Verifique o nome, as instruções e o modelo no <strong>Rascunho</strong> e carregue em <strong>Contratar</strong>. Aparece em <strong>Partilhados</strong>."
+      "Verifique o nome, as instruções e o modelo no <strong>Rascunho</strong> e carregue em <strong>Contratar</strong>. Aparece na lista de agentes, marcado como <strong>Toda a equipa</strong>."
     ],
     "after": [
       "Mais sobre a contratação e configuração de agentes: <agents>Agentes</agents>."

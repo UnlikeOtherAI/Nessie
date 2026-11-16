@@ -48,7 +48,7 @@
   "where": {
     "title": "Sådan finder du det",
     "items": [
-      "Agenten: <strong>Admin</strong> › <strong>Agenter</strong> › <strong>Delte</strong>, derefter dens faner <strong>Adgang</strong> og <strong>Indstillinger</strong>.",
+      "Agenten: <strong>Admin</strong> › <strong>Agenter</strong>, åbn den derefter: <strong>Om</strong> rummer dens indstillinger og <strong>Avanceret</strong> › <strong>Adgang</strong> det, den må nå.",
       "Kilden: <strong>Docs</strong>, mappen med din liste, derefter <strong>Deling & indstillinger</strong>.",
       "Kanalen: <strong>Admin</strong> › <strong>Clients</strong>, derefter kanalens side.",
       "Resultatet: <strong>Clients</strong> › <strong>Udbakke</strong> › <strong>Til gennemgang</strong>, og posterne i <strong>Clients</strong> › <strong>Kontakter</strong> og <strong>Virksomheder</strong>."
@@ -70,7 +70,7 @@
       "Brug teamvælgeren til at vælge det team, agenten skal arbejde for. Alt nedenfor sker i det team.",
       "Åbn <strong>Admin</strong> › <strong>Agenter</strong>, og tryk på <strong>Ansæt en agent</strong>.",
       "Beskriv opgaven for HR-chefen, fx: „En delt agent, der researcher pubber fra vores liste i Docs, gemmer det, den finder i CRM og udarbejder en første mail, vi kan kontrollere. Den sender aldrig noget.“ Vælg <strong>Hele teamet</strong>.",
-      "Kontrollér navnet, instruktionerne og modellen i <strong>Udkastet</strong>, og tryk derefter på <strong>Ansæt</strong>. Den vises under <strong>Delte</strong>."
+      "Kontrollér navnet, instruktionerne og modellen i <strong>Udkastet</strong>, og tryk derefter på <strong>Ansæt</strong>. Den vises i agentlisten, markeret <strong>Hele teamet</strong>."
     ],
     "after": [
       "Mere om at ansætte og opsætte agenter: <agents>Agenter</agents>."

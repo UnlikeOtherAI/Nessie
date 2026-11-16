@@ -48,7 +48,7 @@
   "where": {
     "title": "Hvar þetta er",
     "items": [
-      "Umboðsmaðurinn: <strong>Stjórnun</strong> › <strong>Umboðsmenn</strong> › <strong>Sameiginlegir</strong>, síðan flipana <strong>Aðgangur</strong> og <strong>Stillingar</strong>.",
+      "Umboðsmaðurinn: <strong>Stjórnun</strong> › <strong>Umboðsmenn</strong>, opnaðu hann síðan: <strong>Um</strong> geymir stillingar hans og <strong>Ítarlegt</strong> › <strong>Aðgangur</strong> það sem hann má ná til.",
       "Uppsprettan: <strong>Skjöl</strong>, mappan með listanum þínum, síðan <strong>Deiling og stillingar</strong>.",
       "Rásin: <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong>, síðan síða rásarinnar.",
       "Niðurstaðan: <strong>Viðskiptavinir</strong> › <strong>Útsendingarhólf</strong> › <strong>Til yfirferðar</strong>, og skrárnar í <strong>Viðskiptavinir</strong> › <strong>Tengiliðir</strong> og <strong>Fyrirtæki</strong>."
@@ -70,7 +70,7 @@
       "Notaðu teymisvalið til að velja teymið sem umboðsmaðurinn vinnur fyrir. Allt hér að neðan gerist í því teymi.",
       "Opnaðu <strong>Stjórnun</strong> › <strong>Umboðsmenn</strong> og ýttu á <strong>Ráða umboðsmann</strong>.",
       "Lýstu verkinu fyrir mannauðsstjóranum, til dæmis: „Sameiginlegur umboðsmaður sem rannsakar krár af listanum okkar í Skjölum, geymir það sem hann finnur í CRM-kerfinu og útbýr fyrsta tölvupóst til yfirferðar hjá okkur. Hann sendir aldrei neitt.“ Veldu <strong>Allt teymið</strong>.",
-      "Athugaðu heitið, fyrirmælin og líkanið í <strong>Drögunum</strong> og ýttu svo á <strong>Ráða</strong>. Hann birtist undir <strong>Sameiginlegir</strong>."
+      "Athugaðu heitið, fyrirmælin og líkanið í <strong>Drögunum</strong> og ýttu svo á <strong>Ráða</strong>. Hann birtist í listanum yfir umboðsmenn, merktur <strong>Allt teymið</strong>."
     ],
     "after": [
       "Meira um að ráða og setja upp umboðsmenn: <agents>Umboðsmenn</agents>."

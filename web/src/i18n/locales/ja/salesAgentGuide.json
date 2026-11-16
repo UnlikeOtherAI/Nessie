@@ -48,7 +48,7 @@
   "where": {
     "title": "場所",
     "items": [
-      "エージェント：<strong>管理</strong> › <strong>エージェント</strong> › <strong>共有</strong>を開き、その<strong>アクセス</strong>と<strong>設定</strong>タブを確認します。",
+      "エージェント：<strong>管理</strong> › <strong>エージェント</strong>を開き、対象のエージェントを開きます。<strong>概要</strong>に設定、<strong>詳細設定</strong> › <strong>アクセス</strong>に利用できる範囲があります。",
       "情報源：一覧が入っているフォルダーを<strong>Docs</strong>で開き、<strong>共有と設定</strong>を選びます。",
       "チャンネル：<strong>管理</strong> › <strong>Clients</strong>を開き、そのチャンネルのページを開きます。",
       "結果：<strong>Clients</strong> › <strong>Outbox</strong> › <strong>確認待ち</strong>と、<strong>Clients</strong> › <strong>連絡先</strong>および<strong>企業</strong>にある記録です。"
@@ -70,7 +70,7 @@
       "チームの切り替えで、エージェントが作業するチームを選びます。以下のすべての操作は、そのチームで行います。",
       "<strong>管理</strong> › <strong>エージェント</strong>を開き、<strong>エージェントを採用</strong>を押します。",
       "人事責任者に仕事を説明します。例：「Docsにある当社の一覧からパブを調べ、見つけた内容をCRMに保存し、確認用のメールを準備する共有エージェント。送信は一切しない」。<strong>チーム全体</strong>を選びます。",
-      "<strong>下書き</strong>で名前、指示、モデルを確認してから、<strong>採用</strong>を押します。採用されると、<strong>共有</strong>の下に表示されます。"
+      "<strong>下書き</strong>で名前、指示、モデルを確認してから、<strong>採用</strong>を押します。エージェントの一覧に、<strong>チーム全体</strong>と表示されて追加されます。"
     ],
     "after": [
       "エージェントの採用と設定について詳しくは、<agents>エージェント</agents>をご覧ください。"

@@ -48,7 +48,7 @@
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
-      "El agente: <strong>Admin</strong> › <strong>Agentes</strong> › <strong>Compartidos</strong>, y luego sus pestañas <strong>Acceso</strong> y <strong>Ajustes</strong>.",
+      "El agente: <strong>Admin</strong> › <strong>Agentes</strong>, y luego ábrelo: <strong>Acerca de</strong> reúne sus ajustes y <strong>Avanzado</strong> › <strong>Acceso</strong> lo que puede alcanzar.",
       "La fuente: <strong>Documentos</strong>, la carpeta con tu lista, y luego <strong>Compartir y ajustes</strong>.",
       "El canal: <strong>Admin</strong> › <strong>Clientes</strong>, y después la página del canal.",
       "El resultado: <strong>Clientes</strong> › <strong>Bandeja de salida</strong> › <strong>Por revisar</strong>, y los registros en <strong>Clientes</strong> › <strong>Contactos</strong> y <strong>Empresas</strong>."
@@ -70,7 +70,7 @@
       "Usa el selector de equipo para elegir el equipo para el que trabajará el agente. Todo lo siguiente ocurre en ese equipo.",
       "Abre <strong>Admin</strong> › <strong>Agentes</strong> y pulsa <strong>Contratar un agente</strong>.",
       "Describe el trabajo al Responsable de RR. HH., por ejemplo: «Un agente compartido que investiga bares de nuestra lista en Documentos, guarda lo que encuentra en el CRM y prepara un primer correo para que lo revisemos. Nunca envía nada.» Elige <strong>Para todo el equipo</strong>.",
-      "Revisa el nombre, las instrucciones y el modelo en el <strong>Borrador</strong> y pulsa <strong>Contratar</strong>. Aparece en <strong>Compartidos</strong>."
+      "Revisa el nombre, las instrucciones y el modelo en el <strong>Borrador</strong> y pulsa <strong>Contratar</strong>. Aparece en la lista de agentes, marcado como <strong>Todo el equipo</strong>."
     ],
     "after": [
       "Más sobre cómo contratar y configurar agentes: <agents>Agentes</agents>."

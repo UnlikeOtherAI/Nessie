@@ -48,7 +48,7 @@
   "where": {
     "title": "Kje ga najdete",
     "items": [
-      "Agent: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Skupni</strong>, nato njegova zavihka <strong>Dostop</strong> in <strong>Nastavitve</strong>.",
+      "Agent: <strong>Admin</strong> › <strong>Agenti</strong>, nato ga odprite: <strong>O agentu</strong> vsebuje njegove nastavitve, <strong>Napredno</strong> › <strong>Dostop</strong> pa to, do česar lahko seže.",
       "Vir: <strong>Dokumenti</strong>, mapa s seznamom, nato <strong>Deljenje in nastavitve</strong>.",
       "Kanal: <strong>Admin</strong> › <strong>Clients</strong>, nato stran kanala.",
       "Rezultat: <strong>Clients</strong> › <strong>Odhodni nabiralnik</strong> › <strong>Za pregled</strong>, zapisi pa v <strong>Clients</strong> › <strong>Stiki</strong> in <strong>Podjetja</strong>."
@@ -70,7 +70,7 @@
       "Z preklopnikom ekip izberite ekipo, za katero bo agent deloval. Vse spodaj se zgodi v tej ekipi.",
       "Odprite <strong>Admin</strong> › <strong>Agenti</strong> in pritisnite <strong>Zaposli agenta</strong>.",
       "Delo opišite vodji HR, na primer: „Skupni agent, ki raziskuje gostilne z našega seznama v Dokumentih, ohrani, kar najde, v CRM-ju in pripravi prvo e-pošto, ki jo bomo preverili. Nikoli ničesar ne pošlje.“ Izberite <strong>Celotna ekipa</strong>.",
-      "Preverite ime, navodila in model v <strong>Osnutku</strong>, nato pritisnite <strong>Zaposli</strong>. Pojavi se pod <strong>Skupni</strong>."
+      "Preverite ime, navodila in model v <strong>Osnutku</strong>, nato pritisnite <strong>Zaposli</strong>. Pojavi se na seznamu agentov, označen kot <strong>Celotna ekipa</strong>."
     ],
     "after": [
       "Več o zaposlovanju in nastavljanju agentov: <agents>Agenti</agents>."

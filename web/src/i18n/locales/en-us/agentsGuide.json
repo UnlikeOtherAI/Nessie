@@ -3,7 +3,7 @@
   "where": {
     "title": "Where to find it",
     "items": [
-      "<strong>Admin</strong> in the left rail → <strong>Agents</strong>. The list has three tabs: <strong>Mine</strong>, <strong>Shared</strong> and <strong>Built-in</strong>.",
+      "<strong>Admin</strong> in the left rail → <strong>Agents</strong>. One list shows every agent you can see, with a search field above it. A pill beside each name says who the agent works for: <strong>Just me</strong> or <strong>Whole team</strong>.",
       "<strong>Hire an agent</strong> at the top of that list, or the <strong>Create</strong> menu → <strong>Agent</strong>, starts the same flow.",
       "Select an agent in the list to open its page. <strong>Open conversation</strong> on that page talks to it.",
       "In a conversation with one agent, <strong>Open agent page</strong> in the title bar opens its page. On a small screen it is under <strong>More page actions</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Your Personal Assistant.</strong> Everybody has one. Its conversation is private to you, and there it works with your permissions: your documents, your accounts, your projects.",
       "<strong>Built-in agents.</strong> Marked <strong>Provided by Nessie</strong> and the same in every team. Each one has a private conversation with you, works with your permissions there, and changes only when Nessie is updated.",
-      "<strong>Your own agents.</strong> The ones you hire. An agent that works just for you appears under <strong>Mine</strong>; one that works for the whole team under <strong>Shared</strong>."
+      "<strong>Your own agents.</strong> The ones you hire. An agent that works just for you is marked <strong>Just me</strong>; one that works for the whole team is marked <strong>Whole team</strong>."
     ],
     "builtInIntro": "The built-in agents are:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dashboard Designer</strong> — builds dashboards from your data.",
       "<strong>CFO</strong> — rebuilds and keeps a company’s books from its real records, as drafts or in full.",
       "<strong>Wireframe Designer</strong> — edits clickable wireframes.",
-      "<strong>App Release Agent</strong> — Takes over an existing app release process or helps establish one. Open its conversation from the Built-in list. On first use, choose autonomous corrections or your final approval. Connect the required accounts and computers; the agent checks release notes, screenshots, descriptions and API compatibility, then follows the agreed schedule and publication permissions. Initial sign-in may be needed again if access expires."
+      "<strong>App Release Agent</strong> — Takes over an existing app release process or helps establish one. Open it from the Agents list. On first use, choose autonomous corrections or your final approval. Connect the required accounts and computers; the agent checks release notes, screenshots, descriptions and API compatibility, then follows the agreed schedule and publication permissions. Initial sign-in may be needed again if access expires."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Who can use it and who can change it",
     "items": [
-      "<strong>Private</strong> — only you can see and message the agent, and it works only in your private conversation with it.",
-      "<strong>Shared</strong> — the agent can work in shared channels. People who can see those channels can find it; people who can post there can address it. Add it to a channel from the channel’s <strong>Details</strong> → <strong>Agents</strong>.",
+      "<strong>Just me</strong> — only you can see and message the agent, and it works only in your private conversation with it.",
+      "<strong>Whole team</strong> — the agent can work in shared channels. People who can see those channels can find it; people who can post there can address it. Add it to a channel from the channel’s <strong>Details</strong> → <strong>Agents</strong>.",
       "Who an agent works for, just you or the whole team, is chosen when you hire it and cannot be changed afterwards."
     ],
     "ownershipIntro": "<strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may use it</strong> says who manages the agent:",
@@ -237,7 +237,7 @@
     "title": "What the words mean",
     "items": [
       "<strong>Provided by Nessie</strong> — a built-in agent. You can read its page, but its setup changes only when Nessie is updated.",
-      "<strong>Private</strong> / <strong>Shared</strong> — who can see and use the agent.",
+      "<strong>Just me</strong> / <strong>Whole team</strong> — who the agent works for.",
       "<strong>Owned by you</strong> / <strong>Team-owned</strong> — who can change it.",
       "<strong>Helper</strong> — a temporary agent another agent started for part of its work.",
       "<strong>Needs attention</strong> — on the About tab: something stops the agent working as it should, such as a model that is no longer offered or a trigger that stopped. It links to the fix."

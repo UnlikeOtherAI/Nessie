@@ -3,7 +3,7 @@
   "where": {
     "title": "Sådan finder du den",
     "items": [
-      "<strong>Admin</strong> i den venstre menu → <strong>Agenter</strong>. Listen har tre faner: <strong>Mine</strong>, <strong>Delte</strong> og <strong>Indbyggede</strong>.",
+      "<strong>Admin</strong> i den venstre menu → <strong>Agenter</strong>. Én liste viser alle agenter, du kan se, med et søgefelt over den. En markering ved hvert navn viser, hvem agenten arbejder for: <strong>Kun mig</strong> eller <strong>Hele teamet</strong>.",
       "<strong>Ansæt en agent</strong> øverst på listen, eller menuen <strong>Opret</strong> → <strong>Agent</strong>, starter det samme forløb.",
       "Vælg en agent på listen for at åbne dens side. <strong>Åbn samtale</strong> på siden taler med den.",
       "I en samtale med én agent åbner <strong>Åbn agentens side</strong> i titellinjen dens side. På en lille skærm står den under <strong>Flere sidehandlinger</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Din Personlige assistent.</strong> Alle har en. Dens samtale er privat for dig, og der arbejder den med dine tilladelser: dine dokumenter, dine konti, dine projekter.",
       "<strong>Indbyggede agenter.</strong> Mærket <strong>Leveret af Nessie</strong> og ens i hvert team. Hver har en privat samtale med dig, arbejder med dine tilladelser der, og ændrer sig kun, når Nessie opdateres.",
-      "<strong>Dine egne agenter.</strong> Dem, du ansætter. En agent, der kun arbejder for dig, vises under <strong>Mine</strong>; en, der arbejder for hele teamet, under <strong>Delte</strong>."
+      "<strong>Dine egne agenter.</strong> Dem, du ansætter. En agent, der kun arbejder for dig, er markeret <strong>Kun mig</strong>; en, der arbejder for hele teamet, er markeret <strong>Hele teamet</strong>."
     ],
     "builtInIntro": "De indbyggede agenter er:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dashboarddesigner</strong> — bygger dashboards ud fra dine data.",
       "<strong>CFO</strong> — genopbygger og fører en virksomheds regnskab ud fra de faktiske bilag, som kladder eller fuldt ud.",
       "<strong>Wireframedesigner</strong> — redigerer klikbare wireframes.",
-      "<strong>App Release Agent</strong> — Overtager en eksisterende proces for appudgivelser eller hjælper med at oprette en. Åbn samtalen fra listen over indbyggede agenter. Vælg ved første brug selvstændige rettelser eller din endelige godkendelse. Tilslut de nødvendige konti og computere. Agenten kontrollerer udgivelsesnoter, skærmbilleder, beskrivelser og API-kompatibilitet og følger den aftalte tidsplan og udgivelsestilladelser. Udløbet adgang kan kræve nyt login."
+      "<strong>App Release Agent</strong> — Overtager en eksisterende proces for appudgivelser eller hjælper med at oprette en. Åbn den fra agentlisten. Vælg ved første brug selvstændige rettelser eller din endelige godkendelse. Tilslut de nødvendige konti og computere. Agenten kontrollerer udgivelsesnoter, skærmbilleder, beskrivelser og API-kompatibilitet og følger den aftalte tidsplan og udgivelsestilladelser. Udløbet adgang kan kræve nyt login."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Hvem der kan bruge den, og hvem der kan ændre den",
     "items": [
-      "<strong>Privat</strong> — kun du kan se og skrive til agenten, og den arbejder kun i din private samtale med den.",
-      "<strong>Delt</strong> — agenten kan arbejde i delte kanaler. Personer, der kan se de kanaler, kan finde den; personer, der kan skrive dér, kan henvende sig til den. Tilføj den til en kanal under kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>.",
+      "<strong>Kun mig</strong> — kun du kan se og skrive til agenten, og den arbejder kun i din private samtale med den.",
+      "<strong>Hele teamet</strong> — agenten kan arbejde i delte kanaler. Personer, der kan se de kanaler, kan finde den; personer, der kan skrive dér, kan henvende sig til den. Tilføj den til en kanal under kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>.",
       "Hvem en agent arbejder for, kun dig eller hele teamet, vælges, når du ansætter den, og kan ikke ændres bagefter."
     ],
     "ownershipIntro": "<strong>Avanceret</strong> → <strong>Adgang</strong> → <strong>Hvem der må bruge den</strong> siger, hvem der administrerer agenten:",
@@ -237,7 +237,7 @@
     "title": "Hvad ordene betyder",
     "items": [
       "<strong>Leveret af Nessie</strong> — en indbygget agent. Du kan læse dens side, men dens opsætning ændres kun, når Nessie opdateres.",
-      "<strong>Privat</strong> / <strong>Delt</strong> — hvem der kan se og bruge agenten.",
+      "<strong>Kun mig</strong> / <strong>Hele teamet</strong> — hvem agenten arbejder for.",
       "<strong>Ejet af dig</strong> / <strong>Teamejet</strong> — hvem der kan ændre den.",
       "<strong>Hjælper</strong> — en midlertidig agent, en anden agent startede til en del af sit arbejde.",
       "<strong>Kræver opmærksomhed</strong> — på fanen Om: noget forhindrer agenten i at arbejde, som den skal, fx en model, der ikke længere tilbydes, eller en plan, der er stoppet. Det linker til rettelsen."

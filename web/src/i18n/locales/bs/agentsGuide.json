@@ -3,7 +3,7 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "<strong>Admin</strong> u lijevoj traci → <strong>Agenti</strong>. Spisak ima tri kartice: <strong>Moji</strong>, <strong>Zajednički</strong> i <strong>Ugrađeni</strong>.",
+      "<strong>Admin</strong> u lijevoj traci → <strong>Agenti</strong>. Jedan spisak prikazuje svakog agenta kojeg vidite, s poljem za pretragu iznad. Oznaka pored svakog imena kaže za koga agent radi: <strong>Samo ja</strong> ili <strong>Cijeli tim</strong>.",
       "<strong>Zaposli agenta</strong> na vrhu tog spiska, ili meni <strong>Kreiraj</strong> → <strong>Agent</strong>, pokreće isti postupak.",
       "Izaberite agenta na spisku da otvorite njegovu stranicu. <strong>Otvori razgovor</strong> na toj stranici razgovara s njim.",
       "U razgovoru s jednim agentom, <strong>Otvori stranicu agenta</strong> u naslovnoj traci otvara njegovu stranicu. Na malom ekranu nalazi se pod <strong>Više radnji na stranici</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Vaš Personalni asistent.</strong> Svako ga ima. Njegov razgovor je privatan za vas i tu radi s vašim dozvolama: vašim dokumentima, vašim nalozima, vašim projektima.",
       "<strong>Ugrađeni agenti.</strong> Označeni su s <strong>Obezbjeđuje Nessie</strong> i isti su u svakom timu. Svaki ima privatan razgovor s vama, tu radi s vašim dozvolama i mijenja se samo kad se Nessie ažurira.",
-      "<strong>Vaši vlastiti agenti.</strong> Oni koje zapošljavate. Agent koji radi samo za vas pojavljuje se pod <strong>Moji</strong>; onaj koji radi za cijeli tim pod <strong>Zajednički</strong>."
+      "<strong>Vaši vlastiti agenti.</strong> Oni koje zapošljavate. Agent koji radi samo za vas označen je kao <strong>Samo ja</strong>; onaj koji radi za cijeli tim označen je kao <strong>Cijeli tim</strong>."
     ],
     "builtInIntro": "Ugrađeni agenti su:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dizajner kontrolnih tabli</strong> — pravi kontrolne table iz vaših podataka.",
       "<strong>CFO</strong> — ponovo gradi i vodi poslovne knjige kompanije iz njenih stvarnih evidencija, kao nacrte ili u cijelosti.",
       "<strong>Dizajner wireframe-ova</strong> — uređuje klikabilne wireframe-ove.",
-      "<strong>App Release Agent</strong> — Preuzima postojeći proces objavljivanja aplikacija ili pomaže uspostaviti novi. Otvorite razgovor iz liste ugrađenih agenata. Pri prvom korištenju odaberite samostalne ispravke ili svoje konačno odobrenje. Povežite potrebne račune i računare. Agent provjerava bilješke izdanja, snimke ekrana, opise i API kompatibilnost te poštuje dogovoreni raspored i dozvole objavljivanja. Nakon isteka pristupa može biti potrebna ponovna prijava."
+      "<strong>App Release Agent</strong> — Preuzima postojeći proces objavljivanja aplikacija ili pomaže uspostaviti novi. Otvorite ga iz liste agenata. Pri prvom korištenju odaberite samostalne ispravke ili svoje konačno odobrenje. Povežite potrebne račune i računare. Agent provjerava bilješke izdanja, snimke ekrana, opise i API kompatibilnost te poštuje dogovoreni raspored i dozvole objavljivanja. Nakon isteka pristupa može biti potrebna ponovna prijava."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Ko ga može koristiti, a ko mijenjati",
     "items": [
-      "<strong>Privatan</strong> — samo vi možete vidjeti i slati poruke agentu, i radi samo u vašem privatnom razgovoru s njim.",
-      "<strong>Zajednički</strong> — agent može raditi na zajedničkim kanalima. Osobe koje vide te kanale mogu ga pronaći; osobe koje mogu objavljivati tamo mogu ga pozivati. Dodajte ga na kanal iz <strong>Detalja</strong> kanala → <strong>Agenti</strong>.",
+      "<strong>Samo ja</strong> — samo vi možete vidjeti i slati poruke agentu, i radi samo u vašem privatnom razgovoru s njim.",
+      "<strong>Cijeli tim</strong> — agent može raditi na zajedničkim kanalima. Osobe koje vide te kanale mogu ga pronaći; osobe koje mogu objavljivati tamo mogu ga pozivati. Dodajte ga na kanal iz <strong>Detalja</strong> kanala → <strong>Agenti</strong>.",
       "Za koga agent radi, samo za vas ili za cijeli tim, bira se pri zapošljavanju i kasnije se ne može promijeniti."
     ],
     "ownershipIntro": "<strong>Napredno</strong> → <strong>Pristup</strong> → <strong>Ko ga može koristiti</strong> kaže ko upravlja agentom:",
@@ -237,7 +237,7 @@
     "title": "Šta znače riječi",
     "items": [
       "<strong>Obezbjeđuje Nessie</strong> — ugrađeni agent. Možete pročitati njegovu stranicu, ali se njegovo podešavanje mijenja samo kad se Nessie ažurira.",
-      "<strong>Privatan</strong> / <strong>Zajednički</strong> — ko može vidjeti i koristiti agenta.",
+      "<strong>Samo ja</strong> / <strong>Cijeli tim</strong> — za koga agent radi.",
       "<strong>U vašem vlasništvu</strong> / <strong>U vlasništvu tima</strong> — ko ga može mijenjati.",
       "<strong>Pomoćnik</strong> — privremeni agent koji je drugi agent pokrenuo za dio svog posla.",
       "<strong>Treba pažnju</strong> — na kartici O agentu: nešto sprječava agenta da radi kako treba, kao model koji se više ne nudi ili okidač koji je prestao. Veza vodi do popravke."

@@ -3,7 +3,7 @@
   "where": {
     "title": "在哪里找到它",
     "items": [
-      "左侧导航栏中的<strong>管理后台</strong> → <strong>智能体</strong>。列表有三个选项卡：<strong>我的</strong>、<strong>共享</strong>和<strong>内置</strong>。",
+      "左侧导航栏中的<strong>管理后台</strong> → <strong>智能体</strong>。一个列表显示你能看到的所有智能体，上方有搜索框。每个名称旁的标签说明该智能体为谁工作：<strong>仅我自己</strong>或<strong>整个团队</strong>。",
       "列表顶部的<strong>聘用智能体</strong>，或<strong>创建</strong>菜单 → <strong>智能体</strong>，都会开始同一流程。",
       "在列表中选择一个智能体即可打开其页面。该页面上的<strong>打开对话</strong>可以与它交谈。",
       "在只与一个智能体的对话中，标题栏中的<strong>打开智能体页面</strong>可以打开其页面。在小屏幕上，它位于<strong>更多页面操作</strong>之下。"
@@ -14,7 +14,7 @@
     "items": [
       "<strong>你的个人助理。</strong>每个人都有一位。它的对话只有你自己能看到，并以你的权限工作：你的文档、你的账户、你的项目。",
       "<strong>内置智能体。</strong>标有<strong>由 Nessie 提供</strong>，每个团队中都相同。每位内置智能体都与你保有一段私人对话，在其中以你的权限工作，且只有在 Nessie 更新时才会改变。",
-      "<strong>你自己的智能体。</strong>即你聘用的智能体。只为你工作的智能体显示在<strong>我的</strong>下；为整个团队工作的智能体显示在<strong>共享</strong>下。"
+      "<strong>你自己的智能体。</strong>即你聘用的智能体。只为你工作的智能体标记为<strong>仅我自己</strong>；为整个团队工作的智能体标记为<strong>整个团队</strong>。"
     ],
     "builtInIntro": "内置智能体包括：",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>仪表盘设计师</strong>——基于你的数据构建仪表盘。",
       "<strong>CFO</strong>——依据企业真实的记录重建并维护其账目，可以是草稿，也可以是完整账目。",
       "<strong>线框图设计师</strong>——编辑可点击的线框图。",
-      "<strong>App Release Agent</strong> — 接管现有的应用发布流程，或帮助建立新流程。从内置代理列表打开对话。首次使用时，选择自主修正或由您最终批准。连接所需的账户和计算机后，代理会检查版本说明、截图、描述及 API 兼容性，并遵循约定的计划和发布权限。访问权限过期后，可能需要重新登录。"
+      "<strong>App Release Agent</strong> — 接管现有的应用发布流程，或帮助建立新流程。从智能体列表中打开。首次使用时，选择自主修正或由您最终批准。连接所需的账户和计算机后，代理会检查版本说明、截图、描述及 API 兼容性，并遵循约定的计划和发布权限。访问权限过期后，可能需要重新登录。"
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "谁可以使用它，谁可以更改它",
     "items": [
-      "<strong>私有</strong>——只有你能看到智能体并与其交谈，它只在你与它的私人对话中工作。",
-      "<strong>共享</strong>——智能体可以在共享频道中工作。能看到这些频道的人可以找到它；能在其中发帖的人可以直接向它发消息。在频道的<strong>详情</strong> → <strong>智能体</strong>中即可将其添加到频道。",
+      "<strong>仅我自己</strong>——只有你能看到智能体并与其交谈，它只在你与它的私人对话中工作。",
+      "<strong>整个团队</strong>——智能体可以在共享频道中工作。能看到这些频道的人可以找到它；能在其中发帖的人可以直接向它发消息。在频道的<strong>详情</strong> → <strong>智能体</strong>中即可将其添加到频道。",
       "智能体为谁工作，仅你自己还是整个团队，在聘用时选定，之后无法更改。"
     ],
     "ownershipIntro": "<strong>高级</strong> → <strong>权限</strong> → <strong>谁可以使用它</strong>说明由谁管理该智能体：",
@@ -237,7 +237,7 @@
     "title": "各词语的含义",
     "items": [
       "<strong>由 Nessie 提供</strong>——内置智能体。你可以阅读其页面，但其设置只在 Nessie 更新时才会改变。",
-      "<strong>私有</strong>/<strong>共享</strong>——谁可以看到并使用该智能体。",
+      "<strong>仅我自己</strong>/<strong>整个团队</strong>——智能体为谁工作。",
       "<strong>由你拥有</strong>/<strong>团队所有</strong>——谁可以更改它。",
       "<strong>助手</strong>——另一个智能体为其部分工作而启动的临时智能体。",
       "<strong>需要关注</strong>——位于“概览”选项卡中：有某事妨碍智能体正常工作，例如某个模型已不再提供，或某个触发器已停止。它会链接到修复方法。"

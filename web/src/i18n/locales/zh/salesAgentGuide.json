@@ -48,7 +48,7 @@
   "where": {
     "title": "在哪里找到它",
     "items": [
-      "智能体：<strong>管理后台</strong> › <strong>智能体</strong> › <strong>共享</strong>，然后是其<strong>权限</strong>和<strong>设置</strong>选项卡。",
+      "智能体：<strong>管理后台</strong> › <strong>智能体</strong>，然后打开它：<strong>关于</strong>中是它的设置，<strong>高级</strong> › <strong>权限</strong>中是它可触及的范围。",
       "来源：<strong>文档</strong>，即保存你名单的文件夹，然后是<strong>共享与设置</strong>。",
       "渠道：<strong>管理后台</strong> › <strong>客户</strong>，然后是该渠道的页面。",
       "结果：<strong>客户</strong> › <strong>发件箱</strong> › <strong>待审阅</strong>，以及<strong>客户</strong> › <strong>联系人</strong>和<strong>企业</strong>中的记录。"
@@ -70,7 +70,7 @@
       "使用团队切换器选择该智能体将为其工作的团队。以下所有操作都在该团队中进行。",
       "打开<strong>管理后台</strong> › <strong>智能体</strong>，然后按下<strong>聘用智能体</strong>。",
       "向人力资源主管描述工作内容，例如：“一个共享智能体，负责调研我们在“文档”中名单上的酒馆，将其发现的内容保存到 CRM 中，并为我们准备一封初步的电子邮件供我们检查。它绝不发送任何内容。”选择<strong>整个团队</strong>。",
-      "在<strong>草稿</strong>中检查名称、指令和模型，然后按下<strong>聘用</strong>。它会出现在<strong>共享</strong>下。"
+      "在<strong>草稿</strong>中检查名称、指令和模型，然后按下<strong>聘用</strong>。它会出现在智能体列表中，标记为<strong>整个团队</strong>。"
     ],
     "after": [
       "关于聘用和设置智能体的更多内容：<agents>智能体</agents>。"

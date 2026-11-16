@@ -3,7 +3,7 @@
   "where": {
     "title": "Où le trouver",
     "items": [
-      "<strong>Admin</strong> dans la barre de gauche → <strong>Agents</strong>. La liste comporte trois onglets : <strong>Mes agents</strong>, <strong>Partagés</strong> et <strong>Intégrés</strong>.",
+      "<strong>Admin</strong> dans la barre de gauche → <strong>Agents</strong>. Une seule liste montre tous les agents que vous pouvez voir, avec un champ de recherche au-dessus. Une pastille à côté de chaque nom indique pour qui l’agent travaille : <strong>Rien que pour moi</strong> ou <strong>Toute l’équipe</strong>.",
       "<strong>Embaucher un agent</strong>, en haut de cette liste, ou le menu <strong>Créer</strong> → <strong>Agent</strong>, lance la même démarche.",
       "Sélectionnez un agent dans la liste pour ouvrir sa page. <strong>Ouvrir la conversation</strong>, sur cette page, permet de lui parler.",
       "Dans une conversation avec un seul agent, <strong>Ouvrir la page de l’agent</strong>, dans la barre de titre, ouvre sa page. Sur un petit écran, il se trouve dans <strong>Autres actions de la page</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Votre Assistant personnel.</strong> Chacun en a un. Sa conversation vous est privée, et il y travaille avec vos droits : vos documents, vos comptes, vos projets.",
       "<strong>Les agents intégrés.</strong> Signalés par <strong>Fourni par Nessie</strong>, ils sont les mêmes dans chaque équipe. Chacun a avec vous une conversation privée, y travaille avec vos droits et ne change que lorsque Nessie est mis à jour.",
-      "<strong>Vos propres agents.</strong> Ceux que vous embauchez. Un agent qui travaille rien que pour vous apparaît sous <strong>Mes agents</strong> ; un agent qui travaille pour toute l’équipe apparaît sous <strong>Partagés</strong>."
+      "<strong>Vos propres agents.</strong> Ceux que vous embauchez. Un agent qui travaille rien que pour vous est marqué <strong>Rien que pour moi</strong> ; un agent qui travaille pour toute l’équipe est marqué <strong>Toute l’équipe</strong>."
     ],
     "builtInIntro": "Les agents intégrés sont :",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dashboard Designer</strong> — construit des tableaux de bord à partir de vos données.",
       "<strong>CFO</strong> — reconstruit et tient les comptes d’une entreprise à partir de ses justificatifs réels, sous forme de brouillons ou dans leur intégralité.",
       "<strong>Wireframe Designer</strong> — modifie des maquettes filaires cliquables.",
-      "<strong>Agent de publication d’applications</strong> — Reprend un processus de publication d’applications ou aide à en créer un. Ouvrez sa conversation dans la liste des agents intégrés. Au premier usage, choisissez les corrections autonomes ou votre validation finale. Connectez les comptes et ordinateurs nécessaires. L’agent vérifie les notes de version, captures, descriptions et la compatibilité de l’API, puis respecte le calendrier et les autorisations convenus. Une nouvelle connexion peut être nécessaire si l’accès expire."
+      "<strong>Agent de publication d’applications</strong> — Reprend un processus de publication d’applications ou aide à en créer un. Ouvrez-le depuis la liste des agents. Au premier usage, choisissez les corrections autonomes ou votre validation finale. Connectez les comptes et ordinateurs nécessaires. L’agent vérifie les notes de version, captures, descriptions et la compatibilité de l’API, puis respecte le calendrier et les autorisations convenus. Une nouvelle connexion peut être nécessaire si l’accès expire."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Qui peut l’utiliser et qui peut le modifier",
     "items": [
-      "<strong>Privé</strong> — vous seul pouvez voir l’agent et lui écrire, et il ne travaille que dans votre conversation privée avec lui.",
-      "<strong>Partagé</strong> — l’agent peut travailler dans les canaux partagés. Les personnes qui voient ces canaux peuvent le trouver ; celles qui peuvent y publier peuvent l’interpeller. Ajoutez-le à un canal depuis <strong>Détails</strong> → <strong>Agents</strong> du canal.",
+      "<strong>Rien que pour moi</strong> — vous seul pouvez voir l’agent et lui écrire, et il ne travaille que dans votre conversation privée avec lui.",
+      "<strong>Toute l’équipe</strong> — l’agent peut travailler dans les canaux partagés. Les personnes qui voient ces canaux peuvent le trouver ; celles qui peuvent y publier peuvent l’interpeller. Ajoutez-le à un canal depuis <strong>Détails</strong> → <strong>Agents</strong> du canal.",
       "Pour qui un agent travaille, vous seul ou toute l’équipe, se choisit à l’embauche et ne peut plus être modifié ensuite."
     ],
     "ownershipIntro": "<strong>Avancé</strong> → <strong>Accès</strong> → <strong>Qui peut l’utiliser</strong> indique qui gère l’agent :",
@@ -237,7 +237,7 @@
     "title": "Le sens des termes",
     "items": [
       "<strong>Fourni par Nessie</strong> — un agent intégré. Vous pouvez consulter sa page, mais sa configuration ne change que lorsque Nessie est mis à jour.",
-      "<strong>Privé</strong> / <strong>Partagé</strong> — qui peut voir et utiliser l’agent.",
+      "<strong>Rien que pour moi</strong> / <strong>Toute l’équipe</strong> — pour qui l’agent travaille.",
       "<strong>Possédé par vous</strong> / <strong>Propriété de l’équipe</strong> — qui peut le modifier.",
       "<strong>Auxiliaire</strong> — un agent temporaire qu’un autre agent a lancé pour une partie de son travail.",
       "<strong>Attention requise</strong> — dans l’onglet À propos : quelque chose empêche l’agent de fonctionner correctement, comme un modèle qui n’est plus proposé ou un déclencheur qui s’est arrêté. Un lien mène à la correction."

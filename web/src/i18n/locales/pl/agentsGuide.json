@@ -3,7 +3,7 @@
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
-      "<strong>Administracja</strong> w lewym pasku → <strong>Agenci</strong>. Lista ma trzy karty: <strong>Moje</strong>, <strong>Wspólne</strong> i <strong>Wbudowane</strong>.",
+      "<strong>Administracja</strong> w lewym pasku → <strong>Agenci</strong>. Jedna lista pokazuje wszystkich agentów, których widzisz, z polem wyszukiwania nad nią. Plakietka obok każdej nazwy mówi, dla kogo agent pracuje: <strong>Tylko ja</strong> albo <strong>Cały zespół</strong>.",
       "<strong>Zatrudnij agenta</strong> na górze tej listy albo menu <strong>Utwórz</strong> → <strong>Agent</strong> rozpoczyna ten sam proces.",
       "Wybierz agenta na liście, by otworzyć jego stronę. <strong>Otwórz rozmowę</strong> na tej stronie rozpoczyna rozmowę z nim.",
       "W rozmowie z jednym agentem <strong>Otwórz stronę agenta</strong> na pasku tytułu otwiera jego stronę. Na małym ekranie jest pod <strong>Więcej opcji strony</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Twój Osobisty asystent.</strong> Każdy go ma. Jego rozmowa jest prywatna i dostępna tylko dla ciebie; tam pracuje z twoimi uprawnieniami: twoimi dokumentami, twoimi kontami, twoimi projektami.",
       "<strong>Wbudowani agenci.</strong> Oznaczeni jako <strong>Dostarczony przez Nessie</strong> i tacy sami w każdym zespole. Każdy z nich ma z tobą prywatną rozmowę, pracuje tam z twoimi uprawnieniami i zmienia się tylko wtedy, gdy Nessie zostanie zaktualizowane.",
-      "<strong>Twoi własni agenci.</strong> Ci, których zatrudniasz. Agent, który pracuje tylko dla ciebie, pojawia się w sekcji <strong>Moje</strong>, a ten, który pracuje dla całego zespołu, w sekcji <strong>Wspólne</strong>."
+      "<strong>Twoi własni agenci.</strong> Ci, których zatrudniasz. Agent, który pracuje tylko dla ciebie, jest oznaczony jako <strong>Tylko ja</strong>, a ten, który pracuje dla całego zespołu, jako <strong>Cały zespół</strong>."
     ],
     "builtInIntro": "Wbudowani agenci to:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Projektant pulpitów</strong> — buduje pulpity z twoich danych.",
       "<strong>CFO</strong> — odtwarza i prowadzi księgi firmy na podstawie jej prawdziwych zapisów, jako szkice lub w całości.",
       "<strong>Projektant makiet</strong> — edytuje klikalne makiety.",
-      "<strong>App Release Agent</strong> — Przejmuje istniejący proces wydawania aplikacji lub pomaga go stworzyć. Otwórz rozmowę z listy wbudowanych agentów. Przy pierwszym użyciu wybierz samodzielne poprawki lub swoje ostateczne zatwierdzenie. Połącz potrzebne konta i komputery. Agent sprawdza informacje o wydaniu, zrzuty ekranu, opisy i zgodność API oraz przestrzega uzgodnionego harmonogramu i uprawnień publikacji. Po wygaśnięciu dostępu może być potrzebne ponowne logowanie."
+      "<strong>App Release Agent</strong> — Przejmuje istniejący proces wydawania aplikacji lub pomaga go stworzyć. Otwórz go z listy agentów. Przy pierwszym użyciu wybierz samodzielne poprawki lub swoje ostateczne zatwierdzenie. Połącz potrzebne konta i komputery. Agent sprawdza informacje o wydaniu, zrzuty ekranu, opisy i zgodność API oraz przestrzega uzgodnionego harmonogramu i uprawnień publikacji. Po wygaśnięciu dostępu może być potrzebne ponowne logowanie."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Kto może z niego korzystać, a kto go zmieniać",
     "items": [
-      "<strong>Prywatny</strong> — tylko ty możesz zobaczyć agenta i pisać do niego, a pracuje wyłącznie w twojej prywatnej rozmowie z nim.",
-      "<strong>Wspólny</strong> — agent może pracować na wspólnych kanałach. Osoby, które widzą te kanały, mogą go znaleźć; osoby, które mogą tam pisać, mogą się do niego zwracać. Dodaj go do kanału z <strong>Szczegóły</strong> → <strong>Agenci</strong> danego kanału.",
+      "<strong>Tylko ja</strong> — tylko ty możesz zobaczyć agenta i pisać do niego, a pracuje wyłącznie w twojej prywatnej rozmowie z nim.",
+      "<strong>Cały zespół</strong> — agent może pracować na wspólnych kanałach. Osoby, które widzą te kanały, mogą go znaleźć; osoby, które mogą tam pisać, mogą się do niego zwracać. Dodaj go do kanału z <strong>Szczegóły</strong> → <strong>Agenci</strong> danego kanału.",
       "To, dla kogo agent pracuje, tylko dla ciebie czy dla całego zespołu, wybiera się przy zatrudnianiu i potem nie można tego zmienić."
     ],
     "ownershipIntro": "<strong>Zaawansowane</strong> → <strong>Dostęp</strong> → <strong>Kto może z niego korzystać</strong> określa, kto zarządza agentem:",
@@ -237,7 +237,7 @@
     "title": "Znaczenie słów",
     "items": [
       "<strong>Dostarczony przez Nessie</strong> — wbudowany agent. Możesz czytać jego stronę, ale jego konfiguracja zmienia się tylko po aktualizacji Nessie.",
-      "<strong>Prywatny</strong> / <strong>Wspólny</strong> — kto może widzieć i używać agenta.",
+      "<strong>Tylko ja</strong> / <strong>Cały zespół</strong> — dla kogo agent pracuje.",
       "<strong>Należy do ciebie</strong> / <strong>Należy do zespołu</strong> — kto może go zmieniać.",
       "<strong>Pomocnik</strong> — tymczasowy agent, którego inny agent uruchomił do części swojej pracy.",
       "<strong>Wymaga uwagi</strong> — na karcie O agencie: coś uniemożliwia prawidłową pracę agenta, np. model, który nie jest już oferowany, albo wyzwalacz, który się zatrzymał. Odsyła do rozwiązania."

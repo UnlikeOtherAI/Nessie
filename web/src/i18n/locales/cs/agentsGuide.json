@@ -3,7 +3,7 @@
   "where": {
     "title": "Kde ho najdete",
     "items": [
-      "<strong>Admin</strong> v levém panelu → <strong>Agenti</strong>. Seznam má tři záložky: <strong>Moje</strong>, <strong>Sdílené</strong> a <strong>Vestavění</strong>.",
+      "<strong>Admin</strong> v levém panelu → <strong>Agenti</strong>. Jeden seznam ukazuje všechny agenty, které vidíte, s vyhledávacím polem nad ním. Štítek vedle každého jména říká, pro koho agent pracuje: <strong>Jen pro mě</strong> nebo <strong>Celý tým</strong>.",
       "<strong>Najmout agenta</strong> nahoře v seznamu nebo nabídka <strong>Vytvořit</strong> → <strong>Agent</strong> spustí stejný postup.",
       "Vyberte agenta v seznamu a otevře se jeho stránka. <strong>Otevřít konverzaci</strong> na této stránce s ním začne mluvit.",
       "V konverzaci s jedním agentem otevře <strong>Otevřít stránku agenta</strong> v liště názvu jeho stránku. Na malé obrazovce je pod <strong>Další akce stránky</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Váš Osobní asistent.</strong> Má ho každý. Jeho konverzace je jen vaše a pracuje v ní s vašimi oprávněními: s vašimi dokumenty, vašimi účty a vašimi projekty.",
       "<strong>Vestavění agenti.</strong> Označení <strong>Poskytuje Nessie</strong> a v každém týmu jsou stejní. Každý má s vámi soukromou konverzaci, v níž pracuje s vašimi oprávněními, a mění se jen při aktualizaci Nessie.",
-      "<strong>Vaši vlastní agenti.</strong> Ti, které si najmete. Agent, který pracuje jen pro vás, se zobrazí v <strong>Moje</strong>, agent pro celý tým v <strong>Sdílené</strong>."
+      "<strong>Vaši vlastní agenti.</strong> Ti, které si najmete. Agent, který pracuje jen pro vás, je označen <strong>Jen pro mě</strong>, agent pro celý tým je označen <strong>Celý tým</strong>."
     ],
     "builtInIntro": "Vestavění agenti jsou:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dashboard Designer</strong> — sestavuje dashboardy z vašich dat.",
       "<strong>CFO</strong> — z reálných záznamů firmy znovu sestavuje a průběžně vede její účetnictví, jako koncepty nebo v plném rozsahu.",
       "<strong>Wireframe Designer</strong> — upravuje klikatelné wireframy.",
-      "<strong>Agent pro vydávání aplikací</strong> — Převezme stávající postup vydávání aplikací nebo pomůže vytvořit nový. Otevřete jeho konverzaci v seznamu vestavěných agentů. Při prvním použití zvolte samostatné opravy, nebo své konečné schválení. Připojte potřebné účty a počítače. Agent kontroluje poznámky k vydání, snímky obrazovky, popisy a kompatibilitu API a dodržuje dohodnutý plán a oprávnění k publikování. Po vypršení přístupu může být nutné znovu se přihlásit."
+      "<strong>Agent pro vydávání aplikací</strong> — Převezme stávající postup vydávání aplikací nebo pomůže vytvořit nový. Otevřete ho v seznamu agentů. Při prvním použití zvolte samostatné opravy, nebo své konečné schválení. Připojte potřebné účty a počítače. Agent kontroluje poznámky k vydání, snímky obrazovky, popisy a kompatibilitu API a dodržuje dohodnutý plán a oprávnění k publikování. Po vypršení přístupu může být nutné znovu se přihlásit."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Kdo ho může používat a kdo ho může měnit",
     "items": [
-      "<strong>Soukromý</strong> — agenta vidíte a píšete mu jen vy a pracuje jen ve vaší soukromé konverzaci s ním.",
-      "<strong>Sdílený</strong> — agent může pracovat ve sdílených kanálech. Lidé, kteří ty kanály vidí, ho mohou najít; lidé, kteří tam mohou psát, ho mohou oslovit. Přidejte ho do kanálu v <strong>Podrobnostech</strong> kanálu → <strong>Agenti</strong>.",
+      "<strong>Jen pro mě</strong> — agenta vidíte a píšete mu jen vy a pracuje jen ve vaší soukromé konverzaci s ním.",
+      "<strong>Celý tým</strong> — agent může pracovat ve sdílených kanálech. Lidé, kteří ty kanály vidí, ho mohou najít; lidé, kteří tam mohou psát, ho mohou oslovit. Přidejte ho do kanálu v <strong>Podrobnostech</strong> kanálu → <strong>Agenti</strong>.",
       "Pro koho agent pracuje, zda jen pro vás, nebo pro celý tým, se volí při najmutí a později se to změnit nedá."
     ],
     "ownershipIntro": "<strong>Pokročilé</strong> → <strong>Přístup</strong> → <strong>Kdo ho může používat</strong> říká, kdo agenta spravuje:",
@@ -237,7 +237,7 @@
     "title": "Co znamenají pojmy",
     "items": [
       "<strong>Poskytuje Nessie</strong> — vestavěný agent. Jeho stránku můžete číst, ale jeho nastavení se mění jen při aktualizaci Nessie.",
-      "<strong>Soukromý</strong> / <strong>Sdílený</strong> — kdo agenta vidí a může ho používat.",
+      "<strong>Jen pro mě</strong> / <strong>Celý tým</strong> — pro koho agent pracuje.",
       "<strong>Vlastníte vy</strong> / <strong>Vlastní tým</strong> — kdo ho může měnit.",
       "<strong>Pomocník</strong> — dočasný agent, kterého spustil jiný agent pro část své práce.",
       "<strong>Vyžaduje pozornost</strong> — na kartě O agentovi: něco brání tomu, aby agent fungoval, jak má, například model, který už není nabízen, nebo spouštěč, který se zastavil. Odkazuje na opravu."

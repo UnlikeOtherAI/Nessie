@@ -3,7 +3,7 @@
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
-      "<strong>Admin</strong> sa cholún clé → <strong>Gníomhairí</strong>. Tá trí chluaisín ar an liosta: <strong>Liom</strong>, <strong>Comhroinnte</strong> agus <strong>Ionsuite</strong>.",
+      "<strong>Admin</strong> sa cholún clé → <strong>Gníomhairí</strong>. Taispeánann liosta amháin gach gníomhaire a fheiceann tú, agus réimse cuardaigh os a chionn. Insíonn lipéad beag in aice le gach ainm cé dó a n-oibríonn an gníomhaire: <strong>Mé féin amháin</strong> nó <strong>An fhoireann ar fad</strong>.",
       "<strong>Fostaigh gníomhaire</strong> ag barr an liosta sin, nó an roghchlár <strong>Cruthaigh</strong> → <strong>Gníomhaire</strong>, tosaíonn an próiseas céanna.",
       "Roghnaigh gníomhaire sa liosta chun a leathanach a oscailt. Labhraíonn <strong>Oscail comhrá</strong> ar an leathanach sin leis.",
       "I gcomhrá le gníomhaire amháin, osclaíonn <strong>Oscail leathanach an ghníomhaire</strong> sa bharra teidil a leathanach. Ar scáileán beag tá sé faoi <strong>Tuilleadh gníomhaíochtaí leathanaigh</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Do Chúntóir Pearsanta.</strong> Tá ceann ag gach duine. Is príobháideach duitse a chomhrá, agus oibríonn sé ann le do chuid ceadanna: do dhoiciméid, do chuntais, do thionscadail.",
       "<strong>Gníomhairí ionsuite.</strong> Marcáilte <strong>Curtha ar fáil ag Nessie</strong> agus mar an gcéanna i ngach foireann. Tá comhrá príobháideach ag gach ceann acu leat, oibríonn sé ann le do chuid ceadanna, agus athraíonn sé ach nuair a nuashonraítear Nessie.",
-      "<strong>Do ghníomhairí féin.</strong> Iad siúd a fhostaíonn tú. Feictear gníomhaire nach n-oibríonn ach duit féin faoi <strong>Liom</strong>; feictear gníomhaire a oibríonn don fhoireann ar fad faoi <strong>Comhroinnte</strong>."
+      "<strong>Do ghníomhairí féin.</strong> Iad siúd a fhostaíonn tú. Tá gníomhaire nach n-oibríonn ach duit féin marcáilte <strong>Mé féin amháin</strong>; tá gníomhaire a oibríonn don fhoireann ar fad marcáilte <strong>An fhoireann ar fad</strong>."
     ],
     "builtInIntro": "Is iad seo na gníomhairí ionsuite:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dearthóir Dashboard</strong> — tógann sé dashboards as do shonraí.",
       "<strong>CFO</strong> — atógann sé agus coinníonn sé leabhair cuideachta as a taifid fíora, mar dhréachtaí nó go hiomlán.",
       "<strong>Dearthóir Wireframe</strong> — eagraíonn sé wireframes inchliceáilte.",
-      "<strong>App Release Agent</strong> — Glacann sé freagracht as próiseas eisiúna aipeanna atá ann cheana nó cabhraíonn sé ceann a bhunú. Oscail an comhrá ó liosta na ngníomhairí ionsuite. Ar an gcéad úsáid, roghnaigh ceartúcháin neamhspleácha nó do cheadú deiridh. Ceangail na cuntais agus na ríomhairí riachtanacha. Seiceálann sé nótaí eisiúna, gabhálacha scáileáin, tuairiscí agus comhoiriúnacht API agus leanann sé an sceideal agus na ceadanna foilsithe comhaontaithe. D’fhéadfadh logáil isteach arís a bheith riachtanach má théann an rochtain in éag."
+      "<strong>App Release Agent</strong> — Glacann sé freagracht as próiseas eisiúna aipeanna atá ann cheana nó cabhraíonn sé ceann a bhunú. Oscail ó liosta na ngníomhairí é. Ar an gcéad úsáid, roghnaigh ceartúcháin neamhspleácha nó do cheadú deiridh. Ceangail na cuntais agus na ríomhairí riachtanacha. Seiceálann sé nótaí eisiúna, gabhálacha scáileáin, tuairiscí agus comhoiriúnacht API agus leanann sé an sceideal agus na ceadanna foilsithe comhaontaithe. D’fhéadfadh logáil isteach arís a bheith riachtanach má théann an rochtain in éag."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Cé a fhéadfaidh é a úsáid agus cé a fhéadfaidh athrú a dhéanamh air",
     "items": [
-      "<strong>Príobháideach</strong> — ní fhéadfaidh ach tusa an gníomhaire a fheiceáil nó teachtaireacht a sheoladh chuige, agus ní oibríonn sé ach i do chomhrá príobháideach leis.",
-      "<strong>Comhroinnte</strong> — is féidir leis an ngníomhaire oibriú i gcainéil chomhroinnte. Is féidir le daoine a fheiceann na cainéil sin é a aimsiú; is féidir le daoine a phostálann ansin labhairt leis. Cuir leis cainéal ó <strong>Sonraí</strong> an chainéil → <strong>Gníomhairí</strong>.",
+      "<strong>Mé féin amháin</strong> — ní fhéadfaidh ach tusa an gníomhaire a fheiceáil nó teachtaireacht a sheoladh chuige, agus ní oibríonn sé ach i do chomhrá príobháideach leis.",
+      "<strong>An fhoireann ar fad</strong> — is féidir leis an ngníomhaire oibriú i gcainéil chomhroinnte. Is féidir le daoine a fheiceann na cainéil sin é a aimsiú; is féidir le daoine a phostálann ansin labhairt leis. Cuir leis cainéal ó <strong>Sonraí</strong> an chainéil → <strong>Gníomhairí</strong>.",
       "Roghnaítear cé dó a n-oibríonn gníomhaire, tú féin amháin nó an fhoireann ar fad, nuair a fhostaíonn tú é, agus ní féidir é a athrú ina dhiaidh sin."
     ],
     "ownershipIntro": "<strong>Ardchéimnithe</strong> → <strong>Rochtain</strong> → <strong>Cé a fhéadfaidh é a úsáid</strong> insíonn cé a bhainistíonn an gníomhaire:",
@@ -237,7 +237,7 @@
     "title": "Cad atá i gciall na bhfocal",
     "items": [
       "<strong>Curtha ar fáil ag Nessie</strong> — gníomhaire ionsuite. Is féidir leat a leathanach a léamh, ach athraíonn a shocrú ach nuair a nuashonraítear Nessie.",
-      "<strong>Príobháideach</strong> / <strong>Comhroinnte</strong> — cé a fheiceann agus a úsáideann an gníomhaire.",
+      "<strong>Mé féin amháin</strong> / <strong>An fhoireann ar fad</strong> — cé dó a n-oibríonn an gníomhaire.",
       "<strong>Is leatsa</strong> / <strong>Le húinéireacht na foirne</strong> — cé a fhéadfaidh é a athrú.",
       "<strong>Cúntóir</strong> — gníomhaire sealadach a thosaigh gníomhaire eile le haghaidh cuid dá obair.",
       "<strong>Teastaíonn aird</strong> — ar an gcluaisín Faoi: rud éigin a stopann an gníomhaire ó obair mar ba chóir, mar shamhail nach dtairgtear a thuilleadh nó spreagadh a stop. Naisc sé leis an deisiú."

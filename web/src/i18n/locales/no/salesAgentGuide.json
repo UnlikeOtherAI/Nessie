@@ -48,7 +48,7 @@
   "where": {
     "title": "Slik finner du det",
     "items": [
-      "Agenten: <strong>Admin</strong> › <strong>Agenter</strong> › <strong>Delte</strong>, deretter fanene <strong>Tilgang</strong> og <strong>Innstillinger</strong>.",
+      "Agenten: <strong>Admin</strong> › <strong>Agenter</strong>, åpne den deretter: <strong>Om</strong> har innstillingene og <strong>Avansert</strong> › <strong>Tilgang</strong> det den kan nå.",
       "Kilden: <strong>Dokumenter</strong>, mappen med listen din, deretter <strong>Deling &amp; innstillinger</strong>.",
       "Kanalen: <strong>Admin</strong> › <strong>Clients</strong>, deretter kanalens side.",
       "Resultatet: <strong>Clients</strong> › <strong>Utboks</strong> › <strong>Til gjennomgang</strong>, og postene under <strong>Clients</strong> › <strong>Kontakter</strong> og <strong>Virksomheter</strong>."
@@ -70,7 +70,7 @@
       "Bruk teambytteren til å velge teamet agenten skal jobbe for. Alt nedenfor skjer i det teamet.",
       "Åpne <strong>Admin</strong> › <strong>Agenter</strong> og trykk på <strong>Ansett en agent</strong>.",
       "Beskriv jobben for HR-sjefen, for eksempel: «En delt agent som researcher puber fra listen vår i Dokumenter, beholder det den finner i CRM-et, og forbereder en første e-post for oss å kontrollere. Den sender aldri noe.» Velg <strong>Hele teamet</strong>.",
-      "Kontroller navn, instruksjoner og modell i <strong>Utkastet</strong>, og trykk deretter på <strong>Ansett</strong>. Den vises under <strong>Delte</strong>."
+      "Kontroller navn, instruksjoner og modell i <strong>Utkastet</strong>, og trykk deretter på <strong>Ansett</strong>. Den vises i agentlisten, merket <strong>Hele teamet</strong>."
     ],
     "after": [
       "Mer om å ansette og sette opp agenter: <agents>Agenter</agents>."
