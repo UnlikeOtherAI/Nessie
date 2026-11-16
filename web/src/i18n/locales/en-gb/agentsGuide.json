@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — rebuilds and keeps a company’s books from its real records, as drafts or in full.",
       "<strong>Wireframe Designer</strong> — edits clickable wireframes.",
       "<strong>App Release Agent</strong> — Takes over an existing app release process or helps establish one. Open its conversation from the Built-in list. On first use, choose autonomous corrections or your final approval. Connect the required accounts and computers; the agent checks release notes, screenshots, descriptions and API compatibility, then follows the agreed schedule and publication permissions. Initial sign-in may be needed again if access expires."
-    ]
+    ],
+    "hire": "The <strong>Agent Store</strong> also has a <strong>Provided by Nessie</strong> shelf of agents your team can hire, such as the <strong>Sales Director</strong>. A hired agent is not built-in: it joins your team as an ordinary shared agent that you can change. See <hire>Hire an agent Nessie provides</hire>."
   },
   "designer": {
     "title": "Create an agent with the Agent Designer",
@@ -54,11 +55,37 @@
     ],
     "note": "Built-in tools start on unless you switch them off; connected apps and protected tools start off."
   },
+  "hire": {
+    "title": "Hire an agent Nessie provides",
+    "intro": "Nessie provides agents made for one job. The first is the <strong>Sales Director</strong>: it finds work for the business and helps win it, following Nessie’s sales method. Hiring it adds it to your team as a shared agent that you own. You change its instructions, model and tools like those of any agent you made.",
+    "steps": [
+      "Use the team switcher to select the team the agent will work for.",
+      "Open <strong>Admin</strong> → <strong>Agent Store</strong>. The <strong>Provided by Nessie</strong> shelf is at the top. A search for “sales” in the store shows the card too.",
+      "On the <strong>Sales Director</strong> card, press <strong>Hire</strong>. The agent’s page opens, with a <strong>Getting started</strong> list on its <strong>About</strong> tab.",
+      "Work down the list. Each row opens the place where that step is set."
+    ],
+    "doorway": "You can also start from a Clients channel. When nobody on a channel drafts or replies, its agent picker offers <strong>Or hire the Sales Director Nessie provides</strong>, and so does a website chat’s <strong>Who answers</strong> step. After the hire you come back to the channel with the Sales Director chosen. Pick its role and press <strong>Add agent</strong>.",
+    "rowsIntro": "What each row of <strong>Getting started</strong> means:",
+    "rows": [
+      "<strong>Add it to a project's conversation, so the team can give it work</strong> — your team gives the Sales Director its work in a project’s conversation. An organisation owner or admin adds it there.",
+      "<strong>Give it a role on a Clients channel</strong> — with a role on a channel it reads that channel, and with a role that drafts or replies it answers customers there. A manager of the channel gives the role. When the row says the role needs renewing, open the channel and renew it.",
+      "<strong>Let it run research</strong> — lets it research companies and markets. An organisation owner or admin allows it on the research service’s page. When research is not on for the team, the row says to turn it on first.",
+      "<strong>Connect your team’s client records</strong> — the team chooses where its client records are kept. Shown until that choice is made.",
+      "<strong>Let this agent read client records</strong> — switches on the tool that reads client records. An organisation owner or admin does it; the row opens the switch on the agent’s Access."
+    ],
+    "rowsAfter": "A row you cannot do yourself says who can, and has no link. When every row is done, the list is replaced by one line: <strong>Ready.</strong> <strong>Open its project conversation to give it work.</strong>",
+    "notes": [
+      "Until Nessie has published the sales method the Sales Director works from, its card says <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> It cannot be hired until then.",
+      "A team has one Sales Director. Once it is hired the card says <strong>In this team</strong> and opens it. If another agent in the team already has its name, rename that agent and hire again.",
+      "Hiring switches on no protected tool. Research, client records, a browser and the rest are granted by the people who always grant them.",
+      "It reads its sales method at the start of every task. If the method is withdrawn, it cannot start a task until it is published again."
+    ]
+  },
   "page": {
     "title": "The agent’s page",
     "intro": "Everything about one agent is on its page, in six tabs. A person who manages the agent edits in place, and each change saves as it is made; anybody else sees the same tabs read-only.",
     "items": [
-      "<strong>About</strong> — anything that needs attention, its name and short description, its instructions, its model, and where it works.",
+      "<strong>About</strong> — anything that needs attention, its name and short description, its instructions, its model, and where it works. An agent hired from <strong>Provided by Nessie</strong> also shows <strong>Getting started</strong> here.",
       "<strong>Skills</strong> — the skills that guide how it works.",
       "<strong>To-dos</strong> — reusable checklists it works through, when to-dos are on.",
       "<strong>Sub-agents</strong> — the specialists it can hand work to.",
@@ -80,6 +107,15 @@
       "Keep secrets out of instructions and documents: anyone who can read the agent’s documents can read them."
     ]
   },
+  "skills": {
+    "title": "Give it skills",
+    "intro": "A skill is a published set of instructions for one kind of job, such as Nessie’s sales method. The agent’s <strong>Skills</strong> tab lists the skills it may use, each with two switches.",
+    "items": [
+      "<strong>… can use this</strong>, with the agent’s name — the agent knows the skill exists and opens it when a task needs it.",
+      "<strong>Read it at the start of every task</strong> — the agent gets the skill’s main page at the start of every task. A skill can have more pages. The agent is told their names and reads a page only when the task needs it."
+    ],
+    "note": "So a skill read at the start of every task should hold what every task needs on its main page. If a skill set to be read at the start of every task is withdrawn, the agent cannot start a task until it is published again."
+  },
   "access": {
     "title": "Choose what it may use",
     "intro": "Open the agent’s <strong>Advanced</strong> tab and choose <strong>Access</strong>. Each switch saves as you press it, and a section’s own switch turns the whole section on or off.",
@@ -89,7 +125,8 @@
       "<strong>Coding sessions</strong> — separate permissions for reading and controlling sessions. Turning a permission on does not make an unsupported operation available.",
       "<strong>Cloud browser</strong> — lets the agent use websites in the team’s browser. An organisation owner or admin switches it on. See <browsers>agents with browsers</browsers>.",
       "<strong>Email</strong> — gives the agent an email address of its own.",
-      "<strong>Computers, apps and research</strong> — which computers it may work on is chosen on each computer’s <strong>Agents</strong> tab, which connected apps on each app’s <strong>Agents with access</strong>, and research on the research service’s page. Each line links there."
+      "<strong>Computers, apps and research</strong> — which computers it may work on is chosen on each computer’s <strong>Agents</strong> tab, which connected apps on each app’s <strong>Agents with access</strong>, and research on the research service’s page. Each line links there.",
+      "<strong>Clients channels</strong> — every Clients channel the agent is on in this team: its kind, the agent’s role there, whether the agent has instructions for it, and for a website chat the folders it answers from and today’s automatic replies. Each row opens the channel’s page, where the role and instructions are changed. The section also says: “When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
     ],
     "check": "<strong>Check access</strong> explains in plain words what the agent can reach and why.",
     "protected": "Cloud browser, project and other protected tools are for an organisation owner or admin to grant.",
@@ -223,7 +260,7 @@
   "words": {
     "title": "What the words mean",
     "items": [
-      "<strong>Provided by Nessie</strong> — a built-in agent. You can read its page, but its setup changes only when Nessie is updated.",
+      "<strong>Provided by Nessie</strong> — on an agent: a built-in agent. You can read its page, but its setup changes only when Nessie is updated. In the Agent Store: the shelf of agents your team can hire, which then become your team’s own.",
       "<strong>Private</strong> / <strong>Shared</strong> — who can see and use the agent.",
       "<strong>Owned by you</strong> / <strong>Team-owned</strong> — who can change it.",
       "<strong>Helper</strong> — a temporary agent another agent started for part of its work.",

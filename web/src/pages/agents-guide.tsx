@@ -6,8 +6,8 @@ import { DocFigure } from './doc-media'
 
 // /docs/agents: setting up an agent — the kinds there are, creating one with
 // the Agent Designer or by hand, its page and tabs, instructions, access,
-// email, telephone voice, model, sharing and ownership, memories, specialists
-// and deleting it. Conversations, approvals and stopping a run are
+// email, telephone voice, model, sharing and ownership, memories, specialists,
+// hiring an agent Nessie provides, skills and deleting it. Conversations, approvals and stopping a run are
 // /docs/agent-conversations; schedules and triggers /docs/agent-automations.
 // Labels in bold are the admin's own (admin/src/i18n/locales/en-GB).
 
@@ -17,6 +17,7 @@ const tags = linkTags({
   computers: '/docs/executors',
   conversations: '/docs/agent-conversations',
   crm: '/crm#phone',
+  hire: '/docs/agents#hire',
   residency: '/docs/agents#where-models-run',
   localModels: '/docs/local-models',
 })
@@ -34,6 +35,7 @@ export const AgentsGuidePage = () => {
       <RichItems items={copy.kinds.items} />
       <p>{copy.kinds.builtInIntro}</p>
       <RichItems items={copy.kinds.builtIn} />
+      <p><Rich tags={tags} text={copy.kinds.hire} /></p>
 
       <h2 id="create">{copy.designer.title}</h2>
       <p>{copy.designer.intro}</p>
@@ -48,6 +50,15 @@ export const AgentsGuidePage = () => {
       <RichSteps items={copy.advanced.steps} />
       <p>{copy.advanced.note}</p>
 
+      <h2 id="hire">{copy.hire.title}</h2>
+      <p><Rich text={copy.hire.intro} /></p>
+      <RichSteps items={copy.hire.steps} />
+      <p><Rich text={copy.hire.doorway} /></p>
+      <p><Rich text={copy.hire.rowsIntro} /></p>
+      <RichItems items={copy.hire.rows} />
+      <p><Rich text={copy.hire.rowsAfter} /></p>
+      <RichItems items={copy.hire.notes} />
+
       <h2 id="agent-page">{copy.page.title}</h2>
       <p>{copy.page.intro}</p>
       <DocFigure alt={copy.page.figureAlt} caption={copy.page.figureCaption} {...agentMedia.page} />
@@ -58,6 +69,11 @@ export const AgentsGuidePage = () => {
 
       <h2 id="instructions">{copy.instructions.title}</h2>
       <RichItems items={copy.instructions.items} />
+
+      <h2 id="skills">{copy.skills.title}</h2>
+      <p><Rich text={copy.skills.intro} /></p>
+      <RichItems items={copy.skills.items} />
+      <p>{copy.skills.note}</p>
 
       <h2 id="access">{copy.access.title}</h2>
       <p><Rich text={copy.access.intro} /></p>

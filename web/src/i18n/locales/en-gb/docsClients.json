@@ -52,6 +52,47 @@
       "Press <strong>Take over</strong> to answer yourself; the agent stops replying in that conversation. Press <strong>Resume auto replies</strong> to hand it back, or <strong>Resume drafting</strong> on email. A draft waiting for you has <strong>Review</strong>. <strong>Agent activity</strong> shows everything the agent did on the channel."
     ]
   },
+  "records": {
+    "title": "What the agent records after it talks to a customer",
+    "text": [
+      "When an agent answers a customer, it can record how the conversation stands. Each entry is a line under the customer’s message, with the agent’s name, and your team sees it in the conversation."
+    ],
+    "items": [
+      "<strong>The outcome</strong> — interested, not now, not a fit, wants a call, won, complaint, spam or other.",
+      "<strong>A note</strong> — a short internal note, up to 500 characters, that only your team sees.",
+      "<strong>A time to come back</strong> — up to 30 days ahead, the agent looks at the conversation again. If the customer writes first, the agent answers that message instead. On Facebook and Instagram it does not come back once the 24 hours to reply have passed.",
+      "<strong>An alert</strong> — a hot lead, a complaint, or a conversation that needs a look. It goes to <strong>Alerts</strong> of the person the conversation is assigned to, or else of the channel’s managers. Automatic replies carry on."
+    ]
+  },
+  "approval": {
+    "title": "Approve a stage change or a next step",
+    "text": [
+      "An agent does not change a client record from a customer’s message. It proposes the change, and a person who answers the channel decides. It can propose two things: moving the client to another lifecycle stage, or a next step with a title, the person it is for and a due date."
+    ],
+    "steps": [
+      "The proposal is a line under the customer’s message, marked <strong>Agent suggestion based on the customer’s message.</strong> It names the client and the whole change: the stage now and the stage proposed, or the next step, who it is for and when it is due. A card with the same proposal is in the channel’s <strong>Agent activity</strong>.",
+      "To check the record first, press <strong>Open the client record</strong>.",
+      "Press <strong>Approve</strong> to make the change as yourself, or <strong>Cancel</strong>."
+    ],
+    "after": [
+      "Only a person who answers the channel can decide. Anyone else sees <strong>Waiting for a person who answers this channel</strong>. If you can decide but cannot open the channel’s activity, the card also comes to your Personal Assistant conversation.",
+      "A proposal nobody decides within a day expires and shows <strong>Nobody decided in time</strong>. Nothing changes, and the conversation carries on.",
+      "If the conversation now points at another client record, or the CRM refuses the change, the line shows <strong>Could not be applied</strong> with the reason, and nothing is changed.",
+      "A website chat visitor has no client record, so there an agent records outcomes, notes, times to come back and alerts only."
+    ]
+  },
+  "flagged": {
+    "title": "Messages that try to instruct the agent",
+    "text": [
+      "On a channel where an agent replies automatically, Nessie checks each new customer message before the agent’s reply goes out. A message that reads like instructions to the agent, or tries to get private information, passwords or a click on a doubtful link, gets a line under it: <strong>Check this message before replying. It may contain instructions aimed at the agent.</strong>",
+      "The agent’s reply in that conversation then waits as a draft for a person instead of being sent. The person the conversation is assigned to, or else the channel’s managers, get an alert: <strong>A message from … did not read as an ordinary customer message</strong>. The agent cannot propose a stage change or a next step from that message."
+    ],
+    "after": [
+      "An automatic reply goes out only when every message it answers was checked and read as an ordinary customer message. When the check cannot run or takes too long, the reply waits as a draft too.",
+      "An automatic reply with a link to any website other than your organisation’s verified email domains and your website chats’ <strong>Allowed websites</strong> also waits as a draft.",
+      "A channel checks up to 300 messages a day. After that the agent’s replies wait for a person until the next day, and an alert says so."
+    ]
+  },
   "email": {
     "title": "Write an email",
     "text": [
