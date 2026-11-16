@@ -37,14 +37,18 @@ export const replyRecipientUserIds = (
   const soleMember = isSinglePersonRoom({ type: channel.type ?? '', memberCount: members.length })
     ? members[0]
     : undefined
-  return [...new Set([...(actor ? [actor] : []), ...(soleMember ? [soleMember] : [])])]
+  return [...new Set([
+    ...(actor ? [actor] : []),
+    ...(soleMember ? [soleMember] : []),
+  ])]
 }
 
 /**
  * Queue a run's answer for the people {@link replyRecipientUserIds} names.
  * This intentionally bypasses the normal "members minus author" fan-out: an
- * agent has no user author id, and the requester must not be excluded. The run-scoped idempotency key means a terminalization retry never
- * sends a second notification. The dispatch worker still rechecks live
+ * agent has no user author id, and the requester must not be excluded. The
+ * run-scoped idempotency key means a terminalization retry never sends a
+ * second notification. The dispatch worker still rechecks live
  * membership, preferences, foreground surface, registered devices, and
  * (for a protected reply) disclosure entitlement before sending. A live turn's
  * job is flagged `interactiveReply`: a reply that landed in a reply thread is
