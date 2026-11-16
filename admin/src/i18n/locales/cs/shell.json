@@ -121,7 +121,7 @@
     "project": "Projekt",
     "projectDescription": "Organizovat práci ve sdíleném prostoru",
     "agent": "Agent",
-    "agentDescription": "Vytvořit soukromého nebo sdíleného agenta",
+    "agentDescription": "Najmout agenta pro sebe nebo pro tým",
     "new": "Vytvořit nový",
     "tooltipDescription": "Vytvořit zprávu, kanál, projekt nebo agenta."
   },
@@ -198,7 +198,7 @@
         "appearance": "Vzhled"
       },
       "agentsHome": {
-        "storeDescription": "Procházejte a přidávejte agenty, které může váš tým používat.",
+        "storeDescription": "Procházejte a najímejte agenty, které může váš tým využít.",
         "automationsDescription": "Spravujte plány, spouštěče, dávkové úlohy a pracovní postupy."
       },
       "items": {

@@ -118,7 +118,9 @@ export const install = async (person, slug, name) => {
   assert.equal(response.status(), 201, response.status() === 201 ? undefined : await response.text())
   const result = (await response.json()).data
   await page.waitForURL(`**/admin/agents/${result.agentId}`)
-  await page.getByText(`${name} is in your team.`, { exact: true }).waitFor()
+  // Hired for the whole team, the default: the toast names the team it now works for.
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  await page.getByText(new RegExp(`^${escaped} now works for .+\\.$`)).waitFor()
   await page.getByRole('heading', { exact: true, name }).waitFor()
   await page.getByTestId('agent-manager').waitFor()
   await snap('installed')

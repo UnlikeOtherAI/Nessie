@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-import { address, chooseSegment, openAt, shoot } from './helpers.mjs'
+import { address, chooseSegment, leftTo, openAt, shoot } from './helpers.mjs'
 
 /**
  * The store: its shelves, what a card says, the audience strip and search
@@ -36,13 +36,13 @@ export const storeSteps = async (context, viewport) => {
       'Instructions only',
     )
   }
-  assert.equal(await refund.getByTestId('agent-listing-card-state').innerText(), 'Added by 37 teams')
-  assert.equal(await refund.getByTestId('agent-listing-card-action').innerText(), 'Add')
+  assert.equal(await refund.getByTestId('agent-listing-card-state').innerText(), 'Hired by 37 teams')
+  assert.equal(await refund.getByTestId('agent-listing-card-action').innerText(), 'Hire me')
   await refund.getByTestId('listing-trust-reviewed').waitFor()
   // A narrow shelf shows two rows of one column, so the third card waits behind "Show all".
   if (!desktop) await page.getByTestId('agent-store-shelf-toggle-support').click()
   const returns = page.getByTestId('agent-listing-card-returns-helper')
-  assert.equal(await returns.getByTestId('agent-listing-card-state').innerText(), 'In this team')
+  assert.equal(await returns.getByTestId('agent-listing-card-state').innerText(), 'Works here')
   assert.equal(await returns.getByTestId('agent-listing-card-action').innerText(), 'Open')
   await returns.getByTestId('listing-trust-team').waitFor()
   await page.getByTestId('agent-listing-card-ticket-triage').getByTestId('listing-trust-organization').waitFor()
@@ -53,6 +53,17 @@ export const storeSteps = async (context, viewport) => {
   const hint = await refund.getByRole('tooltip').boundingBox()
   assert.ok(hint && hint.x >= 0 && hint.x + hint.width <= viewport.width, 'the trust hint is on the screen')
   await shoot(page, viewport, 'store-shelves')
+
+  // Under the shelves, a job none of them fits goes to the Head of HR, who is
+  // briefed in Hire an agent and sends the person back to this store view.
+  const askHr = page.getByTestId('agent-store-ask-hr')
+  await askHr.getByText('Nobody here fits? Tell the Head of HR what you need.').waitFor()
+  await askHr.getByRole('button', { name: 'Brief the Head of HR' }).click()
+  await page.getByTestId('left-to').waitFor()
+  assert.equal(await leftTo(page), '/admin/agents/new?mode=create')
+  assert.equal(await page.getByTestId('left-to').getAttribute('data-return-to'), '/admin/agent-store')
+  await page.evaluate(() => window.__agentStoreRouter.navigate(-1))
+  await page.getByTestId('agent-store-shelf-support').waitFor()
 
   // "Show all" opens the shelf in place.
   const engineering = page.getByTestId('agent-store-shelf-engineering')
@@ -94,6 +105,7 @@ export const storeSteps = async (context, viewport) => {
   const empty = await openAt(context, '/admin/agent-store', { store: 'empty' })
   await empty.getByText('Nothing has been published here yet.').waitFor()
   await empty.getByTestId('agent-store-empty-publish').waitFor()
+  await empty.getByTestId('agent-store-empty').getByTestId('agent-store-ask-hr-action').waitFor()
   await shoot(empty, viewport, 'store-empty')
   await empty.close()
 

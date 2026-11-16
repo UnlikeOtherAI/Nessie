@@ -46,7 +46,7 @@
     "invitedTo": "You’re invited to {{target}}",
     "triggerStopped": "A scheduled task stopped running",
     "ticketTrigger": "A ticket trigger",
-    "machineAccess": "{{trigger}} needs machine access: set it up from its Machine access section, or with the Agent Designer",
+    "machineAccess": "{{trigger}} needs machine access: set it up from its Machine access section, or with the Head of HR",
     "automaticAccessTeam": "Automatic access to {{team}} needs reauthorization",
     "automaticAccess": "Automatic access needs reauthorization",
     "boardSourceStopped": "A board source stopped syncing",

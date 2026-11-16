@@ -69,7 +69,7 @@
     "managedTitle": "Spravováno aktivním oprávněním Deep Water. Nejprve odeberte závislé výzkumné nástroje.",
     "personalAssistantAlwaysHeld": "Osobní asistent má vždy všechny vestavěné nástroje.",
     "noEditableAgents": "Zatím tu nejsou žádní upravitelní agenti.",
-    "noAgents": "Zatím tu nejsou žádní agenti — vytvořte agenta a udělte mu přístup k tomuto nástroji.",
+    "noAgents": "Zatím tu nejsou žádní agenti — najměte agenta a udělte mu přístup k tomuto nástroji.",
     "explicitCount": "Výslovné oprávnění uděleno {{granted}} z {{total}} agentů",
     "count": "Přístup udělen {{granted}} z {{total}} agentů",
     "explicitLabel": "Výslovný přístup agentů",

@@ -82,11 +82,11 @@
     },
     "continueFailedBody": "Návrh zůstává zde; zkuste to znovu.",
     "continueFailedTitle": "V chatu nelze pokračovat",
-    "newDescription": "Nový agent, ještě neuložený. Vytvořit agenta to uloží.",
-    "newTitle": "Nová stránka agenta",
+    "newDescription": "Nový agent, zatím nenajatý. Uloží ho tlačítko Najměte mě.",
+    "newTitle": "Najmout agenta",
     "tabTitle": "{{tab}} na stránce agenta",
     "helpTitle": "Pomoc s tímto agentem",
-    "helpBody": "Na kartách najdete pokyny, přístup a nastavení agenta. Pokud smíte agenta upravovat, změny se ukládají automaticky. S úpravami vám může pomoci Návrhář agentů, pokud je dostupný."
+    "helpBody": "Na kartách najdete pokyny, přístup a nastavení agenta. Pokud smíte agenta upravovat, změny se ukládají automaticky. S úpravami vám může pomoci Vedoucí HR, pokud je k dispozici."
   },
   "builtIn": {
     "description": "Tohoto agenta spravuje Nessie, takže jeho nastavení tady změnit nejde. Můžete si vybrat model, který používá ve vašich vlastních konverzacích.",
@@ -133,9 +133,9 @@
   "create": {
     "back": "Zpět",
     "cancel": "Zrušit",
-    "createAgent": "Vytvořit agenta",
-    "creating": "Vytváření…",
-    "newAgent": "Nový agent",
+    "createAgent": "Najměte mě",
+    "creating": "Najímání…",
+    "newAgent": "Najmout agenta",
     "conversationFailed": "Agent {{name}} byl vytvořen, ale konverzaci se nepodařilo otevřít. Zkuste to znovu tlačítkem {{action}}.",
     "openingConversation": "Otevírání konverzace s agentem {{name}}…"
   },

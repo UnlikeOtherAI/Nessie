@@ -139,7 +139,7 @@
   "draftCached": "Bozza memorizzata nella cache",
   "saveError": "Impossibile salvare il workflow.",
   "workflowDiagram": "Diagramma workflow {{name}}",
-  "newAgent": "Nuovo agente",
+  "newAgent": "Assumi un agente",
   "noTools": "Nessuno strumento",
   "noAgents": "Nessun agente di primo livello",
   "tools": "Strumenti",

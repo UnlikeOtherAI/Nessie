@@ -173,7 +173,7 @@ try {
     `Stop draws a 22px frame under a mouse, got ${desktopFrame.width}×${desktopFrame.height}`)
   for (const [bubble, name] of [
     [ctoBubble, 'CTO'],
-    [replyThread.getByTestId('thinking-bubble'), 'Agent Designer'],
+    [replyThread.getByTestId('thinking-bubble'), 'Head of HR'],
     [channel.getByTestId('thinking-bubble').filter({ hasText: 'Researcher' }), 'Researcher'],
   ]) {
     assert.equal(await bubble.getAttribute('data-one-line'), 'true', `${name}: one line on a bigger screen`)

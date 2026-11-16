@@ -1,43 +1,10 @@
 {
-  "mode": {
-    "ariaLabel": "Quelle part de la configuration afficher",
-    "simple": "Simple",
-    "advanced": "Avancé",
-    "simpleHelp": "Les quelques choix les plus importants. Tout le reste conserve son réglage actuel.",
-    "advancedHelp": "Tous les paramètres de cet agent."
-  },
   "newAgent": {
     "ariaLabel": "Comment configurer l’agent",
-    "simple": "Simple",
-    "simpleTitle": "Répondez à quelques questions et laissez Nessie choisir le reste",
     "advanced": "Avancé",
     "advancedTitle": "Définissez vous-même toutes les options de l’agent",
-    "assistant": "Assistant",
-    "assistantTitle": "Décrivez l’agent au fil d’une conversation avec le concepteur d’agents",
-    "create": "Créer",
-    "createTitle": "Décrivez l’agent et laissez l’Agent Designer le configurer"
-  },
-  "simple": {
-    "what": {
-      "title": "Que doit-il faire ?",
-      "label": "Avec vos propres mots",
-      "help": "Dites à quoi sert l’agent et comment il doit s’y prendre. Cela devient ses instructions, que vous pourrez affiner plus tard.",
-      "placeholder": "Par exemple : répondre aux questions des clients sur les délais de livraison, et passer la main à une personne quand une commande s’est perdue."
-    },
-    "suggest": {
-      "action": "Suggérer une configuration",
-      "running": "Configuration en cours…",
-      "stop": "Arrêter",
-      "help": "Le concepteur d’agents complète le reste à partir de votre description. Consomme des crédits."
-    },
-    "name": {
-      "title": "Nom et rôle"
-    },
-    "audience": {
-      "title": "Qui peut l’utiliser ?"
-    },
-    "more": "L’effort de raisonnement, les limites d’exécution, la voix, les outils individuels et les tâches gardent leurs valeurs par défaut.",
-    "openAdvanced": "Ouvrir Avancé"
+    "create": "Décrire le travail",
+    "createTitle": "Dites à Responsable RH ce dont vous avez besoin et laissez-lui configurer l’agent"
   },
   "settings": {
     "more": "Ses instructions se trouvent dans l’onglet Instructions et ses outils dans l’onglet Accéder. L’effort de raisonnement, les limites d’exécution, la voix, les tâches, la propriété et la suppression se trouvent dans Avancé."
@@ -82,9 +49,7 @@
     "edit": "Modifier les détails",
     "untitled": "Agent sans nom",
     "webOn": "Utilise le web",
-    "webOff": "Pas d’accès au web",
-    "shared": "Partagé avec l’équipe",
-    "private": "Vous seul"
+    "webOff": "Pas d’accès au web"
   },
   "advancedForm": {
     "identity": "Identité",
@@ -92,8 +57,6 @@
     "model": "Modèle",
     "access": "Accès",
     "more": "Plus d’options",
-    "shared": "Partagé avec l’équipe",
-    "sharedHelp": "Désactivé : vous seul pouvez l’utiliser.",
     "tools": "Outils et applications"
   }
 }

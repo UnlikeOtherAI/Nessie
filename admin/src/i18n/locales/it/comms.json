@@ -630,7 +630,7 @@
     "newRole": "Ruolo del nuovo agente",
     "add": "Aggiungi agente",
     "noCandidates": "Non ci sono altri agenti disponibili.",
-    "createAgent": "Creane uno in Agenti",
+    "createAgent": "Assumine uno in Agenti",
     "candidatesError": "Impossibile caricare gli agenti disponibili.",
     "responderExists": "{{agent}} risponde già su questo canale. Prima cambiane il ruolo.",
     "responderExistsUnnamed": "Un altro agente risponde già su questo canale. Prima cambiane il ruolo.",

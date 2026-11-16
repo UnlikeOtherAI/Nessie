@@ -352,7 +352,7 @@
   "agentsPanel": {
     "title": "Agents in diesem Kanal",
     "description": "Öffne einen Agent, um Identität, Tools, Aufgaben und Trigger anzuzeigen.",
-    "create": "Agent erstellen",
+    "create": "Agenten einstellen",
     "empty": "Diesem Kanal sind noch keine Agents zugeordnet."
   },
   "userInfo": {

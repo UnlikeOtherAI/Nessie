@@ -40,7 +40,7 @@ test('a machine-access item names the trigger it is for', () => {
   const html = renderToStaticMarkup(createElement(AlertRow, { alert: machineAccess }))
   // It says where the reader, the trigger's author, sets it up.
   assert.match(html, />CTO pickup needs machine access: set it up from its Machine access section, /)
-  assert.match(html, /Machine access section, or with the Agent Designer</)
+  assert.match(html, /Machine access section, or with the Head of HR</)
 
   const unnamed = renderToStaticMarkup(createElement(AlertRow, { alert: { ...machineAccess, triggerName: null } }))
   assert.match(unnamed, />A ticket trigger needs machine access: /)

@@ -119,7 +119,7 @@ export const levelCards = (page) => page.locator('[data-testid^="agent-capabilit
     suggested: card.textContent.includes('Suggested'),
   })))
 
-/** New agent's web switch, in Advanced › Access: 'true', 'false' or 'mixed'. */
+/** Hire an agent's web switch, in Advanced › Access: 'true', 'false' or 'mixed'. */
 export const webSwitch = (page) => page.getByRole('switch', { exact: true, name: 'Search and read public web pages' })
 
 /**
@@ -136,10 +136,10 @@ export const pressHeaderAction = async (page, name) => {
   await page.getByRole('menuitem', { exact: true, name }).click()
 }
 
-const CREATION_MODES = { configure: 'Advanced', create: 'Create' }
+const CREATION_MODES = { configure: 'Advanced', create: 'Describe the job' }
 
 /**
- * New agent's mode as the strip shows it. A strip with no room becomes one
+ * Hire an agent's mode as the strip shows it. A strip with no room becomes one
  * dropdown, whose trigger names the selection, so read whichever is drawn.
  */
 export const creationMode = async (page) => {
@@ -162,7 +162,7 @@ export const chooseCreationMode = async (page, value) => {
     await page.getByRole('button', { name: 'How to set up the agent' }).click()
     await page.getByRole('option', { exact: true, name: CREATION_MODES[value] }).click()
   }
-  await expectEventually(() => creationMode(page), value, `New agent's mode after choosing ${value}`)
+  await expectEventually(() => creationMode(page), value, `Hire an agent's mode after choosing ${value}`)
 }
 
 /** Poll a reading until it equals what is expected, then assert it once more for the message. */

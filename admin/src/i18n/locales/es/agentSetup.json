@@ -1,43 +1,10 @@
 {
-  "mode": {
-    "ariaLabel": "Cuánto de la configuración mostrar",
-    "simple": "Sencilla",
-    "advanced": "Avanzada",
-    "simpleHelp": "Las pocas opciones que más importan. Todo lo demás conserva su ajuste actual.",
-    "advancedHelp": "Todos los ajustes de este agente."
-  },
   "newAgent": {
     "ariaLabel": "Cómo configurar el agente",
-    "simple": "Sencilla",
-    "simpleTitle": "Responde unas pocas preguntas y deja que Nessie elija el resto",
     "advanced": "Avanzada",
     "advancedTitle": "Define tú mismo todas las opciones del agente",
-    "assistant": "Asistente",
-    "assistantTitle": "Describe el agente en una conversación con el Diseñador de agentes",
-    "create": "Crear",
-    "createTitle": "Describe el agente y deja que Agent Designer lo configure"
-  },
-  "simple": {
-    "what": {
-      "title": "¿Qué debe hacer?",
-      "label": "Con tus propias palabras",
-      "help": "Explica para qué sirve el agente y cómo debe trabajar. Esto se convierte en sus instrucciones, que podrás afinar más adelante.",
-      "placeholder": "Por ejemplo: responde las preguntas de los clientes sobre plazos de entrega y pasa el caso a una persona cuando un pedido se haya perdido."
-    },
-    "suggest": {
-      "action": "Sugerir una configuración",
-      "running": "Configurando…",
-      "stop": "Detener",
-      "help": "El Diseñador de agentes completa el resto a partir de tu descripción. Consume créditos."
-    },
-    "name": {
-      "title": "Nombre y rol"
-    },
-    "audience": {
-      "title": "¿Quién puede usarlo?"
-    },
-    "more": "El esfuerzo de razonamiento, los límites de ejecución, la voz, las herramientas individuales y las tareas mantienen sus valores predeterminados.",
-    "openAdvanced": "Abrir Avanzada"
+    "create": "Describir el trabajo",
+    "createTitle": "Cuéntale a Responsable de RR. HH. lo que necesitas y deja que configure el agente"
   },
   "settings": {
     "more": "Sus instrucciones están en Instrucciones y sus herramientas en Acceso. El esfuerzo de razonamiento, los límites de ejecución, la voz, las tareas, la propiedad y la eliminación están en Avanzada."
@@ -82,9 +49,7 @@
     "edit": "Editar detalles",
     "untitled": "Agente sin nombre",
     "webOn": "Usa la web",
-    "webOff": "Sin acceso a la web",
-    "shared": "Compartido con el equipo",
-    "private": "Solo tú"
+    "webOff": "Sin acceso a la web"
   },
   "advancedForm": {
     "identity": "Identidad",
@@ -92,8 +57,6 @@
     "model": "Modelo",
     "access": "Acceso",
     "more": "Más opciones",
-    "shared": "Compartido con el equipo",
-    "sharedHelp": "Desactivado: solo tú puedes usarlo.",
     "tools": "Herramientas y aplicaciones"
   }
 }

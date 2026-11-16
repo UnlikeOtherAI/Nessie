@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { IdentityTile } from '../../../primitives/IdentityTile'
 import { getInitials } from '../../../../lib/avatar'
+import { AgentVisibilityPicker } from '../AgentVisibilityPicker'
 import type { AgentConfigForm } from '../page/useAgentConfigForm'
 import { webAccessState, webAccessTools } from './web-access'
 
@@ -16,9 +17,10 @@ type AgentDraftSummaryProps = {
 
 /**
  * The agent taking shape beside the conversation that describes it: its name,
- * what it is, what runs it and who may use it, read straight from the one
- * draft the Agent Designer fills and Advanced edits. Nothing here is a second
- * copy — it is the form, said in five lines.
+ * what it is and what runs it, read straight from the one draft the Head of HR
+ * fills and Advanced edits, and who it will work for — the one choice the Head
+ * of HR leaves to the person, so it is made here with the same picker as
+ * everywhere else. Nothing here is a second copy — it is the form, said short.
  */
 export const AgentDraftSummary = ({ form, onEdit, onStartOver }: AgentDraftSummaryProps) => {
   const { t } = useTranslation('agentSetup')
@@ -31,7 +33,6 @@ export const AgentDraftSummary = ({ form, onEdit, onStartOver }: AgentDraftSumma
   const facts = [
     model,
     webTools.length > 0 ? t(webAccessState(webTools, form.state.tools) === false ? 'draft.webOff' : 'draft.webOn') : null,
-    t(form.state.visibility === 'private' ? 'draft.private' : 'draft.shared'),
   ].filter((fact): fact is string => Boolean(fact))
 
   return (
@@ -53,17 +54,22 @@ export const AgentDraftSummary = ({ form, onEdit, onStartOver }: AgentDraftSumma
               {role ? <div className="truncate text-xs text-[color:var(--tx3)]">{role}</div> : null}
             </div>
           </div>
-          <ul className="grid gap-1.5 text-sm text-[color:var(--tx2)]">
-            {facts.map((fact) => <li key={fact}>{fact}</li>)}
-          </ul>
-          <button className="admin-button admin-button-secondary admin-button-compact justify-self-start"
-            onClick={onEdit} type="button">
-            {t('draft.edit')}
-          </button>
+          {facts.length > 0 ? (
+            <ul className="grid gap-1.5 text-sm text-[color:var(--tx2)]">
+              {facts.map((fact) => <li key={fact}>{fact}</li>)}
+            </ul>
+          ) : null}
         </>
       ) : (
         <p className="text-sm text-[color:var(--tx3)]">{t('draft.empty')}</p>
       )}
+      <AgentVisibilityPicker name={name} onChange={form.actions.setVisibility} value={form.state.visibility} />
+      {started ? (
+        <button className="admin-button admin-button-secondary admin-button-compact justify-self-start"
+          onClick={onEdit} type="button">
+          {t('draft.edit')}
+        </button>
+      ) : null}
       {onStartOver ? (
         <button className="admin-button admin-button-secondary admin-button-compact justify-self-start"
           onClick={onStartOver} type="button">

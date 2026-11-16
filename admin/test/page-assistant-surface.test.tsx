@@ -14,11 +14,11 @@ test('the specialist is a distinct primary choice after Help and Assistant', () 
       items={[
         { value: 'help', label: 'Help' },
         { value: 'chat', label: 'Assistant' },
-        { value: 'page', label: 'Design Assistant', tone: 'primary' },
+        { value: 'page', label: 'Head of HR', tone: 'primary' },
       ]} onChange={() => undefined} value={value} />)
     assert.equal((html.match(/role="tab"/g) ?? []).length, 3)
     assert.ok(html.indexOf('>Help<') < html.indexOf('>Assistant<'))
-    assert.ok(html.indexOf('>Assistant<') < html.indexOf('>Design Assistant<'))
+    assert.ok(html.indexOf('>Assistant<') < html.indexOf('>Head of HR<'))
     assert.match(html, /data-tone="primary"[^>]*id="rail-tab-page"/)
     assert.match(html, /aria-controls="rail-tabpanel-page"/)
   }

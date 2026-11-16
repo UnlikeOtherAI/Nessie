@@ -31,7 +31,7 @@ const DESCRIPTION = 'Answer customers\' questions about delivery times, and hand
 const FOOTNOTE = 'Estimates for typical work at today\'s model prices. What an agent actually uses depends on the work.'
 const WEB_TOOLS_OFF = { http_fetch: false, web_fetch: false, web_search: false }
 
-const chatInput = (page) => page.getByPlaceholder('Describe your agent…')
+const chatInput = (page) => page.getByPlaceholder('Describe the job…')
 const draftSummary = (page) => page.getByTestId('agent-draft-summary')
 // The draft sits beside the conversation on a wide layout only; on a phone
 // the conversation has the screen, and Advanced is where the draft is read.
@@ -43,7 +43,7 @@ const describe = async (page) => {
   await page.locator('#agent-system-prompt').fill(DESCRIPTION)
 }
 
-/** The first message to the Agent Designer, from Create. */
+/** The first message to the Head of HR, from Describe the job. */
 const tellDesigner = async (page) => {
   await chatInput(page).waitFor({ timeout: SETTLE_MS })
   await chatInput(page).fill(DESCRIPTION)
@@ -56,12 +56,12 @@ export const createdConversationCases = async (harness) => {
     const page = await harness.open(`scenario=new&navigation=1&mode=create${fail ? '&conversation=fail' : ''}`)
     await tellDesigner(page)
     await page.getByText(/^I chose Medium/).waitFor({ timeout: SETTLE_MS })
-    await pressHeaderAction(page, 'Create agent')
+    await pressHeaderAction(page, 'Hire me')
     await waitForWrites(page, '/api/agents', 1)
     if (fail) {
       await page.getByRole('alert').filter({ hasText: 'Delivery Helper was created' }).waitFor()
       assert.equal(await page.getByTestId('navigation-created-agent').count(), 0)
-      assert.equal(await page.getByRole('button', { name: 'Create agent', exact: true }).count(), 0)
+      assert.equal(await page.getByRole('button', { name: 'Hire me', exact: true }).count(), 0)
       assert.equal(await page.evaluate(() => window.__agentSetupRouter.state.location.pathname), '/admin/agents/new')
       await harness.shoot(page, 'created-conversation-retry')
       await page.evaluate(() => { window.__modelAccountFixture.failConversation = false })
@@ -81,7 +81,7 @@ export const createdConversationCases = async (harness) => {
 const landing = async (harness) => {
   const page = await harness.open('scenario=new')
   await chatInput(page).waitFor({ timeout: SETTLE_MS })
-  assert.equal(await creationMode(page), 'create', 'New agent lands on Create')
+  assert.equal(await creationMode(page), 'create', 'Hire an agent lands on Describe the job')
   if (await draftShown(page)) {
     await draftSummary(page).getByText('Describe the agent and its draft fills in here.', { exact: true }).waitFor()
   }
@@ -155,7 +155,7 @@ const cards = async (harness) => {
   await harness.close(bare)
 }
 
-/** Case 3: Create agent posts the chosen level, never a model, and the web answer as tool policy. */
+/** Case 3: Hire me posts the chosen level, never a model, and the web answer as tool policy. */
 const create = async (harness) => {
   for (const web of [false, true]) {
     const page = await harness.open('scenario=new&mode=configure')
@@ -170,7 +170,7 @@ const create = async (harness) => {
       assert.equal(await webSwitch(page).getAttribute('aria-checked'), 'false')
       await harness.shoot(page, 'new-advanced-filled')
     }
-    await pressHeaderAction(page, 'Create agent')
+    await pressHeaderAction(page, 'Hire me')
     const [created] = await waitForWrites(page, '/api/agents', 1)
     assert.equal(created.method, 'POST')
     assert.equal(created.body.modelTier, 'high')
@@ -191,7 +191,7 @@ const create = async (harness) => {
 const INSTRUCTIONS_START = 'You answer customers\' questions about delivery times for Kilo Mayo.'
 
 /**
- * Case 4: the Agent Designer drafts the whole agent from the first message —
+ * Case 4: the Head of HR drafts the whole agent from the first message —
  * the request it is sent, the draft beside the conversation, the same draft
  * as fields — and Stop, and a refusal with a way on.
  */
@@ -205,6 +205,11 @@ const designer = async (harness) => {
     await summary.getByText('Delivery Helper', { exact: true }).waitFor({ timeout: SETTLE_MS })
     await summary.getByText('Customer support', { exact: true }).waitFor()
     await summary.getByText('No web access', { exact: true }).waitFor()
+    // The Head of HR leaves who it works for to the person: chosen here, with Advanced's picker.
+    await summary.getByRole('group', { exact: true, name: 'Who will Delivery Helper work for?' }).waitFor()
+    assert.equal(await summary.getByRole('radio', { exact: true, name: 'The whole team' }).getAttribute('aria-checked'),
+      'true')
+    await summary.getByRole('radio', { exact: true, name: 'Just me' }).click()
   }
 
   const { designerRequests } = await fixtureState(page)
@@ -232,6 +237,10 @@ const designer = async (harness) => {
   assert.ok((await page.locator('#agent-system-prompt').inputValue()).startsWith(INSTRUCTIONS_START))
   assert.equal(await checkedLevel(page), 'medium')
   assert.equal(await webSwitch(page).getAttribute('aria-checked'), 'false')
+  // The choice made beside the conversation is the draft's, so Advanced shows it.
+  if (shown) {
+    assert.equal(await page.getByRole('radio', { exact: true, name: 'Just me' }).getAttribute('aria-checked'), 'true')
+  }
   await harness.shoot(page, 'new-advanced-drafted')
   await harness.close(page)
 

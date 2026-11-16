@@ -19,8 +19,8 @@ export const listingSteps = async (context, viewport) => {
     await hero.getByTestId('agent-listing-line').innerText(),
     'Published by Northwind · Version 3 · 4 Oct 2026',
   )
-  assert.equal(await hero.getByTestId('agent-listing-add').innerText(), 'Add to my team')
-  assert.equal(await hero.getByTestId('agent-listing-install-count').innerText(), 'Added by 37 teams')
+  assert.equal(await hero.getByTestId('agent-listing-add').innerText(), 'Hire me')
+  assert.equal(await hero.getByTestId('agent-listing-install-count').innerText(), 'Hired by 37 teams')
 
   // About: what it comes with, from true counts; an app in each state; what needs granting; the model.
   const comes = page.getByTestId('listing-comes-with')
@@ -74,7 +74,7 @@ export const listingSteps = async (context, viewport) => {
   assert.equal(await checks.getByTestId('listing-reviewed').innerText(), 'Read by Nessie staff · 4 Oct 2026')
   assert.equal(
     await checks.getByTestId('listing-not-guarantee').innerText(),
-    'This is not a guarantee. Read its instructions before you add it.',
+    'This is not a guarantee. Read its instructions before you hire it.',
   )
   assert.equal(await checks.getByText(/safe/i).count(), 0)
   await shoot(page, viewport, 'listing-checks')
@@ -91,16 +91,16 @@ export const listingSteps = async (context, viewport) => {
   assert.equal(await page.getByRole('tab', { name: 'Manage' }).count(), 0)
   await page.close()
 
-  // Already added here: named, linked, and a second copy is the secondary action.
+  // Already hired here: named, linked, and a second copy is the secondary action.
   const installed = await openAt(context, LISTING, { viewer: 'installed' })
   await installed.getByTestId('agent-listing-installs').getByRole('link', { name: 'Refund Desk' }).waitFor()
-  assert.equal(await installed.getByTestId('agent-listing-add').innerText(), 'Add another copy')
+  assert.equal(await installed.getByTestId('agent-listing-add').innerText(), 'Hire another copy')
   await installed.close()
 
-  // May not create an agent here: the control stays, disabled, with who can.
+  // May not hire an agent here: the control stays, disabled, and says so.
   const refused = await openAt(context, LISTING, { viewer: 'refused' })
   assert.equal(await refused.getByTestId('agent-listing-add').isDisabled(), true)
-  await refused.getByTestId('agent-listing-refused').getByText('An owner or admin can.', { exact: false }).waitFor()
+  assert.equal(await refused.getByTestId('agent-listing-refused').innerText(), 'You cannot hire agents in this team.')
   await refused.close()
 
   // A team's own listing: nobody at Nessie read it, and what its publisher kept is said.
@@ -134,11 +134,11 @@ export const listingSteps = async (context, viewport) => {
     await panel.getByTestId('listing-manage-publish').getAttribute('href'),
     '/admin/agents/d0000000-0000-4000-8000-000000000001/publish',
   )
-  assert.equal(await panel.getByTestId('listing-manage-installs').innerText(), 'Added by 37 teams.')
+  assert.equal(await panel.getByTestId('listing-manage-installs').innerText(), 'Hired by 37 teams.')
   await shoot(manage, viewport, 'listing-manage')
   await panel.getByTestId('listing-manage-withdraw').click()
   const confirm = manage.getByRole('dialog')
-  await confirm.getByText('Agents already added keep working.', { exact: false }).waitFor()
+  await confirm.getByText('Agents already hired keep working.', { exact: false }).waitFor()
   await confirm.getByRole('button', { name: 'Withdraw from the store' }).click()
   await manage.getByTestId('listing-manage-state').getByText('Withdrawn.', { exact: false }).waitFor()
   assert.deepEqual((await calls(manage)).map((call) => `${call.method} ${call.path}`), [

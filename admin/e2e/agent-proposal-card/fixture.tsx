@@ -31,7 +31,7 @@ const card: AgentCardPresenter = {
     { key: 'decline', label: 'Decline', style: 'danger', submits: false },
   ],
   agentId: '88888888-8888-4888-8888-888888888888',
-  agentName: 'Agent Designer',
+  agentName: 'Head of HR',
   blocks: [
     {
       markdown:

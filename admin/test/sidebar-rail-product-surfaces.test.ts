@@ -22,7 +22,7 @@ test('the left rail exposes the shared create actions immediately above the acco
   assert.ok(rail.indexOf('<CreateMenuTrigger') < rail.indexOf('<UserMenuTrigger'))
 })
 
-test('Create ends with Agent, opening New agent', () => {
+test('Create ends with Agent, opening Hire an agent', () => {
   const createMenu = readSource('../src/layouts/admin-shell/CreateMenuTrigger.tsx')
   const shell = readSource('../src/layouts/AdminShellLayout.tsx')
   const shellHook = readSource('../src/layouts/admin-shell/useAdminShell.ts')
@@ -47,12 +47,12 @@ test('the New message composer is one address book with no agent creation', () =
   const newAgent = readSource('../src/components/features/agents/page/NewAgentFlow.tsx')
 
   assert.doesNotMatch(compose, /DirectMessageTargetTabs|DirectMessageAgentCreator|agents\/new/)
-  // Visibility is still chosen when creating an agent — in New agent itself.
+  // Who it works for is still chosen when hiring an agent — in Hire an agent itself.
   assert.match(fields, /<AgentVisibilityPicker/)
-  assert.match(newAgent, /form\.actions\.setVisibility\(shared \? 'team' : 'private'\)/)
-  assert.match(visibility, /label: t\('visibility\.private'\)/)
-  assert.match(visibility, /label: t\('visibility\.shared'\)/)
-  assert.match(visibility, /t\('visibility\.sharedHelp'\)/)
+  assert.match(newAgent, /<AgentVisibilityPicker/)
+  assert.match(visibility, /label: t\('hireFor\.me'\), value: 'private'/)
+  assert.match(visibility, /label: t\('hireFor\.team'\), value: 'team'/)
+  assert.match(visibility, /t\('hireFor\.teamHelp', \{ team \}\)/)
 })
 
 test('the Create control uses the same desktop rail tooltip as Focus', () => {

@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import {
   resolveModelTierAssignment,
   type AgentInstallBody,
@@ -10,7 +11,7 @@ import { tierOfOption } from '../model-tiers/tier-options'
 import { listingLearnedTotal } from './agent-store-view'
 
 /**
- * The add dialog's choices, as plain state: what the plan offers, what the
+ * The hire dialog's choices, as plain state: what the plan offers, what the
  * installer changed, and the body that posts. Every choice is the installer's —
  * the listing only supplies what each starts as.
  */
@@ -101,4 +102,18 @@ export const toggled = (set: ReadonlySet<string>, value: string, on: boolean): R
   if (on) next.add(value)
   else next.delete(value)
   return next
+}
+
+/**
+ * What the toast says once an agent is hired: who it now works for, as the
+ * person chose in the dialog — never a team for an agent hired just for them.
+ */
+export const installedMessage = (
+  t: TFunction<'agentStore'>,
+  hired: { name: string; team: string | null; visibility: InstallFormState['visibility'] },
+): string => {
+  if (hired.visibility === 'private') return t('install.addedPrivate', { name: hired.name })
+  return hired.team
+    ? t('install.added', { name: hired.name, team: hired.team })
+    : t('install.addedNoTeam', { name: hired.name })
 }

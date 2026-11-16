@@ -352,7 +352,7 @@
   "agentsPanel": {
     "title": "Agents in this channel",
     "description": "Open one to see its identity, tools, to-dos, and triggers.",
-    "create": "Create agent",
+    "create": "Hire an agent",
     "empty": "No agents are bound to this channel yet."
   },
   "userInfo": {

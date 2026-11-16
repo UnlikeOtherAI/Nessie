@@ -36,7 +36,7 @@
   },
   "list": {
     "title": "Agenti",
-    "newAgent": "Nový agent",
+    "newAgent": "Najmout agenta",
     "noAgents": "Žádní agenti",
     "range": "{{start}}–{{end}} z {{total}}",
     "deleteAgent": "Smazat agenta",
@@ -44,24 +44,6 @@
     "deleteTitleNamed": "Smazat agenta {{name}}?",
     "deleteBody": "{{name}} bude odebrán ze všech kanálů, jeho spouštěče budou smazány a probíhající běhy zrušeny. Jeho složky s dokumenty a soubory budou smazány. U dřívějších zpráv a odkazů bude uvedeno „Vyřazený agent“.",
     "deleteFailed": "Agenta se nepodařilo smazat.",
-    "scope": {
-      "ariaLabel": "Rozsahy agentů",
-      "personal": {
-        "label": "Osobní agenti",
-        "description": "Váš osobní asistent a agenti, které vidíte pouze vy.",
-        "empty": "Zatím nemáte žádné osobní agenty. Začněte konverzaci s asistentem nebo vytvořte soukromého agenta."
-      },
-      "team": {
-        "label": "Sdílení agenti",
-        "description": "Sdílení agenti, které váš tým vytváří, přiřazuje ke kanálům a spouští.",
-        "empty": "Zatím nemáte žádné sdílené agenty. Vytvořte agenta a zapojte ho do svých kanálů."
-      },
-      "global": {
-        "label": "Globální agenti",
-        "description": "Agenti poskytovaní systémem. Jsou spravováni za vás a zde je nelze upravovat.",
-        "empty": "V tomto týmu nejsou dostupní žádní globální agenti."
-      }
-    },
     "deleteNamed": "Smazat {{name}}",
     "builtInNote": "Poskytuje Nessie, v každém týmu stejní.",
     "tabs": {
@@ -73,13 +55,13 @@
       },
       "mine": {
         "label": "Moji",
-        "description": "Váš osobní asistent a agenti, které vidíte jen vy.",
-        "empty": "Zatím nemáte žádné vlastní agenty. Vytvořte soukromého pomocí tlačítka Nový agent."
+        "description": "Váš osobní asistent a agenti, kteří pracují jen pro vás.",
+        "empty": "Zatím pro vás nikdo nepracuje. Najměte si agenta."
       },
       "shared": {
         "label": "Sdílení",
-        "description": "Agenti pracující ve sdílených kanálech, které vytváří a spouští váš tým.",
-        "empty": "Zatím tu nejsou žádní sdílení agenti. Vytvořte jednoho pro práci ve svých kanálech."
+        "description": "Agenti, kteří pracují pro celý tým ve sdílených kanálech.",
+        "empty": "Zatím nikdo nepracuje pro celý tým. Najměte agenta, aby pracoval ve vašich kanálech."
       }
     },
     "conversationFailed": "S tímto agentem se nepodařilo otevřít konverzaci.",
@@ -110,7 +92,7 @@
     "useThis": "Použít",
     "style": "Styl portrétu",
     "stylePlaceholder": "Kreslený, fotografický, plochá ilustrace…",
-    "styleHelp": "Uloží se při generování a poté se použije pro portréty všech agentů — zde i v návrháři agentů.",
+    "styleHelp": "Uloží se při generování a poté se použije pro portréty všech agentů — ať je vytvoříte tady, nebo je připraví Vedoucí HR.",
     "describe": "Popište avatar",
     "promptPlaceholder": "Něco konkrétního pro tento obrázek (volitelné)",
     "generating": "Generování…",
@@ -191,13 +173,17 @@
   "visibility": {
     "title": "Viditelnost",
     "private": "Soukromý",
-    "privateTitle": "Tohoto agenta můžete vidět a kontaktovat pouze vy",
-    "shared": "Sdílený",
-    "sharedTitle": "Tento agent může pracovat ve sdílených kanálech",
-    "ariaLabel": "Viditelnost agenta",
-    "privateHelp": "Soukromý — tohoto agenta můžete vidět a kontaktovat pouze vy.",
-    "sharedHelp": "Sdílený — agent může pracovat ve sdílených kanálech. Lidé, kteří vidí jeho kanály, ho mohou najít; ti, kteří do nich mohou přispívat, ho mohou oslovit.",
-    "lockedHelp": "Viditelnost se nastavuje při vytvoření agenta a později ji nelze změnit."
+    "shared": "Sdílený"
+  },
+  "hireFor": {
+    "legend": "Pro koho bude {{name}} pracovat?",
+    "legendUnnamed": "Pro koho bude pracovat?",
+    "me": "Jen pro mě",
+    "team": "Pro celý tým",
+    "meHelp": "Vidět ho a psát mu můžete jen vy.",
+    "teamHelp": "Psát mu může kdokoli z týmu {{team}} a může pracovat ve sdílených kanálech.",
+    "teamHelpUnnamed": "Psát mu může kdokoli z vašeho týmu a může pracovat ve sdílených kanálech.",
+    "locked": "Po najmutí už to nelze změnit."
   },
   "tabs": {
     "ariaLabel": "Sekce agenta",
@@ -299,10 +285,10 @@
     "needs_reauthorization": "Vyžaduje opětovné ověření"
   },
   "designer": {
-    "chatFailed": "Návrhář agentů nemohl odpovědět. Zkuste to znovu.",
+    "chatFailed": "Vedoucí HR teď neodpovídá. Zkuste to znovu.",
     "configureManually": "Nastavit ručně",
     "errors": {
-      "budgetExceeded": "Návrhář nemůže odpovědět, protože byl vyčerpán dostupný rozpočet využití. Agenta můžete nastavit ručně."
+      "budgetExceeded": "Vedoucí HR nemůže odpovědět, protože byl vyčerpán dostupný rozpočet využití. Agenta můžete nastavit ručně."
     },
     "sections": {
       "ariaLabel": "Sekce nastavení agenta",
@@ -353,7 +339,7 @@
     "tools": {
       "title": "Nástroje",
       "accessHelp": "Přístup k projektům se uděluje výslovně. Chráněné nástroje se spravují na stránkách Nástroje a Aplikace.",
-      "protectedHelp": "Nástroje vyžadující výslovné oprávnění nelze upravovat v návrháři agentů.",
+      "protectedHelp": "Nástroje vyžadující výslovné oprávnění Vedoucí HR upravovat nemůže.",
       "manageIn": "Spravujte je v části",
       "ownerManages": "Spravuje je vlastník nebo správce organizace v části Nástroje.",
       "executorGrantHelp": "Práce na počítači vyžaduje pro tohoto agenta samostatné oprávnění ke každé věci, kterou tam smí dělat.",
@@ -388,12 +374,10 @@
       "subscriptions": "Vaše AI tarify",
       "ledger": "Modely vaší organizace"
     },
-    "openAssistant": "Otevřít návrháře agentů",
-    "assistant": "Návrhář agentů",
+    "assistant": "Vedoucí HR",
     "mode": {
       "ariaLabel": "Způsob vytvoření agenta",
       "create": "Vytvořit",
-      "createTitle": "Popište agenta a návrhář agentů připraví návrh",
       "configure": "Nastavit",
       "configureTitle": "Nastavte všechny možnosti agenta sami"
     },
@@ -418,16 +402,16 @@
       }
     },
     "chat": {
-      "name": "Návrhář agentů",
+      "name": "Vedoucí HR",
       "continueTitle": "Přesunout do vaší konverzace s agentem {{name}} včetně aktuálního návrhu",
       "opening": "Otevírání…",
       "continue": "Pokračovat v chatu",
       "close": "Zavřít {{name}}",
-      "guidedIntro": "Řekněte mi, co má agent dělat, a připravím jeho návrh.",
-      "guidedDetails": "Pojmenuji ho a doplním zbytek. Až bude návrh sedět, stiskněte Vytvořit agenta.",
+      "guidedIntro": "Řekněte mi, co vám zabírá čas, nebo jakou práci potřebujete udělat. Najdu vhodného agenta, nebo ho nastavím.",
+      "guidedDetails": "Pojmenuji ho a doplním zbytek. Až bude sedět, stiskněte Najměte mě.",
       "configureIntro": "Řekněte mi, co má agent dělat, a připravím návrh.",
       "configureDetails": "Návrh můžete upravit zde nebo pokračovat v chatu; vaše zadání i návrh se přenesou.",
-      "placeholder": "Popište svého agenta…",
+      "placeholder": "Popište práci…",
       "stop": "Zastavit",
       "send": "Odeslat",
       "pageIntro": "Stránka: {{title}}. {{description}}",
@@ -479,9 +463,7 @@
     "cancel": "Zrušit",
     "saving": "Ukládání…",
     "creating": "Vytváření…",
-    "createAgent": "Vytvořit agenta",
     "editTitle": "Upravit agenta",
-    "createTitle": "Návrhář agentů",
     "saveBlocked": {
       "create": {
         "nameAndModel": "Pro vytvoření agenta zadejte název a vyberte model.",
@@ -733,7 +715,7 @@
       "offline": "Offline"
     },
     "blueprints": {
-      "agentDesigner": "Návrhář agentů",
+      "agentDesigner": "Vedoucí HR",
       "dashboardDesigner": "Návrhář řídicích panelů",
       "deliveryManager": "Manažer realizace",
       "cfo": "CFO",
@@ -741,7 +723,7 @@
     },
     "roles": {
       "personalAssistant": "Asistent",
-      "agentDesigner": "Návrhář agentů",
+      "agentDesigner": "Najímá a nastavuje agenty",
       "dashboardDesigner": "Návrhář řídicích panelů",
       "deliveryManager": "Manažer realizace",
       "cfo": "Účetnictví a finance",

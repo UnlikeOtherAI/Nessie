@@ -139,7 +139,7 @@
   "draftCached": "Koncept uložen do mezipaměti",
   "saveError": "Workflow se nepodařilo uložit.",
   "workflowDiagram": "Diagram workflow {{name}}",
-  "newAgent": "Nový agent",
+  "newAgent": "Najmout agenta",
   "noTools": "Žádné nástroje",
   "noAgents": "Žádní agenti nejvyšší úrovně",
   "tools": "Nástroje",

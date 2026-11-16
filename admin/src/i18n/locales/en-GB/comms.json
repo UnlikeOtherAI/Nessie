@@ -630,7 +630,7 @@
     "newRole": "Role for the new agent",
     "add": "Add agent",
     "noCandidates": "No other agents are available.",
-    "createAgent": "Create one in Agents",
+    "createAgent": "Hire one in Agents",
     "candidatesError": "Agents that could be added couldn't be loaded.",
     "responderExists": "{{agent}} already answers this channel. Change its role first.",
     "responderExistsUnnamed": "Another agent already answers this channel. Change its role first.",

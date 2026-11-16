@@ -78,7 +78,7 @@ try {
         if (baseline) await page.waitForTimeout(800)
         else await rows().first().waitFor()
         if (state === 'agent') {
-          await page.getByRole('button', { name: 'Close Agent Designer', exact: true }).click()
+          await page.getByRole('button', { name: 'Close Head of HR', exact: true }).click()
           await page.getByTestId('agent-documents-frame')
             .last().scrollIntoViewIfNeeded()
           assert.equal(await page.getByText('Read-only', { exact: true }).count(), 0)

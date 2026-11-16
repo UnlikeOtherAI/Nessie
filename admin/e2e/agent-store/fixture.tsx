@@ -78,7 +78,9 @@ window.fetch = async (input) => {
 /** A doorway followed out of the screens under test lands here, and says where it went. */
 const LeftTo = () => {
   const location = useLocation()
-  return <p data-testid="left-to">{`${location.pathname}${location.search}`}</p>
+  const state: unknown = location.state
+  const returnTo = state && typeof state === 'object' && 'returnTo' in state ? String(state.returnTo) : undefined
+  return <p data-return-to={returnTo} data-testid="left-to">{`${location.pathname}${location.search}`}</p>
 }
 
 const framed = (body: ReactNode) => {

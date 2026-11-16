@@ -84,7 +84,7 @@ const states = async (browser, { name, options }) => {
     const location = section.getByTestId('machine-access-card-location')
     if (access === 'awaiting') {
       assert.equal(await location.innerText(),
-        'Confirm the card in your conversation with the Agent Designer. Open the conversation')
+        'Confirm the card in your conversation with the Head of HR. Open the conversation')
       assert.equal(await location.getByRole('link', { name: 'Open the conversation' }).getAttribute('href'), DESIGNER_DM)
       assert.equal(await section.getByRole('button', { name: 'Prepare it again…' }).count(), 0)
     } else if (access === 'awaiting_here') {

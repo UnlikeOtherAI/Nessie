@@ -132,8 +132,10 @@ open Documents, Memories, Access and Activity as tab values of their own (`?tab=
 linkable and survives a reload; opening one replaces the entry as any tab change does, and Back returns
 to Advanced before it leaves the agent. Documents keeps
 its own workspace without a Documents/Memories switch. The Agents header keeps
-New agent as its creation action. Creation replaces the flow with the new
-agent's conversation. A failed conversation open stays in the flow and retries
+Hire an agent as its creation action; the Agent Store's Brief the Head of HR,
+under its shelves and in its no-results state, opens the same flow on Describe
+the job (`?mode=create`) with the store view as its `returnTo`. Hiring replaces
+the flow with the new agent's conversation. A failed conversation open stays in the flow and retries
 with the saved agent; it never redirects to the agent's detail page.
 Workflows sits between Agents and Computers
 in the Admin menu, opens `/admin/automations?tab=workflows`, and carries the

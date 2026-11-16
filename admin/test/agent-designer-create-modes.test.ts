@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
 
-test('New agent offers Create and Advanced through the shared tab bar', () => {
+test('Hire an agent offers Describe the job and Advanced through the shared tab bar', () => {
   const flow = readSource('../src/components/features/agents/page/NewAgentFlow.tsx')
   const modes = readSource(
     '../src/components/features/agents/designer/AgentCreationModeTabs.tsx',
@@ -28,7 +28,7 @@ test('New agent offers Create and Advanced through the shared tab bar', () => {
   assert.match(flow, /rememberSetupMode\(next === 'configure' \? 'advanced' : 'simple'\)/)
 })
 
-test('one draft sits above the modes, and the conversation is only in Create', () => {
+test('one draft sits above the modes, and the conversation is only in Describe the job', () => {
   const flow = readSource('../src/components/features/agents/page/NewAgentFlow.tsx')
 
   // The fields carry the fixed ids the assistant's reveal looks up, so they
@@ -49,14 +49,16 @@ test('one draft sits above the modes, and the conversation is only in Create', (
   assert.match(flow, /const first = assistant\.chat\.messages\.length === 0/)
 })
 
-test('Advanced reuses the agent page’s fields and visibility switch', () => {
+test('Advanced reuses the agent page’s fields and the one who-it-works-for picker', () => {
   const flow = readSource('../src/components/features/agents/page/NewAgentFlow.tsx')
 
   for (const field of ['AgentNameRoleFields', 'AgentModelFields', 'AgentInstructionsField', 'AgentMannerFields', 'NewAgentTools', 'CapabilitySection']) {
     assert.match(flow, new RegExp(`<${field} form=\\{form\\}`), `${field} is the page's own field`)
   }
-  // Yes/no settings are switches, visibility included.
-  assert.match(flow, /form\.actions\.setVisibility\(shared \? 'team' : 'private'\)/)
+  // Who it works for is the one picker every hiring surface draws, never a switch.
+  assert.match(flow,
+    /<AgentVisibilityPicker\n\s+name=\{form\.state\.name\}\n\s+onChange=\{form\.actions\.setVisibility\}/)
+  assert.doesNotMatch(flow, /setVisibility\(shared/)
   // Creation, failed conversation opening and retry without duplicate creation
   // are exercised through the real UI in agent-setup's --conversation-only journey.
 })

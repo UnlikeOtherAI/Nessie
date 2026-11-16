@@ -82,11 +82,11 @@
     },
     "continueFailedBody": "El borrador se queda aquí; intentar otra vez.",
     "continueFailedTitle": "No se pudo continuar en el chat",
-    "newDescription": "Un nuevo agente, aún no salvado. Crear agente lo guarda.",
-    "newTitle": "Nueva página de agente",
+    "newDescription": "Un agente nuevo, aún sin contratar. Contrátame lo guarda.",
+    "newTitle": "Contratar un agente",
     "tabTitle": "Pestaña {{tab}} de la página del agente",
     "helpTitle": "Ayuda con este agente",
-    "helpBody": "Las pestañas muestran las instrucciones, el acceso y la configuración del agente. Si tienes permiso para editarlo, los cambios se guardan automáticamente. El Diseñador de agentes puede ayudarte con estos cambios cuando esté disponible."
+    "helpBody": "Las pestañas muestran las instrucciones, el acceso y la configuración del agente. Si tienes permiso para editarlo, los cambios se guardan automáticamente. Responsable de RR. HH. puede ayudarte con estos cambios cuando esté disponible."
   },
   "builtIn": {
     "description": "Nessie mantiene este agente, por lo que su configuración no se puede cambiar aquí. Puedes elegir el modelo que usa en tus propias conversaciones.",
@@ -133,9 +133,9 @@
   "create": {
     "back": "Volver",
     "cancel": "Cancelar",
-    "createAgent": "Crear agente",
-    "creating": "Creando…",
-    "newAgent": "Nuevo agente",
+    "createAgent": "Contrátame",
+    "creating": "Contratando…",
+    "newAgent": "Contratar un agente",
     "conversationFailed": "Se ha creado {{name}}, pero no se ha podido abrir la conversación. Selecciona {{action}} para volver a intentarlo.",
     "openingConversation": "Abriendo tu conversación con {{name}}…"
   },

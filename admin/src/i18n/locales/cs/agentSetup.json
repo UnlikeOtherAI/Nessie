@@ -1,43 +1,10 @@
 {
-  "mode": {
-    "ariaLabel": "Kolik z nastavení zobrazit",
-    "simple": "Jednoduché",
-    "advanced": "Pokročilé",
-    "simpleHelp": "Jen několik nejdůležitějších voleb. Vše ostatní si ponechá současné nastavení.",
-    "advancedHelp": "Všechna nastavení tohoto agenta."
-  },
   "newAgent": {
     "ariaLabel": "Jak agenta nastavit",
-    "simple": "Jednoduché",
-    "simpleTitle": "Odpovězte na několik otázek a zbytek vybere Nessie",
     "advanced": "Pokročilé",
     "advancedTitle": "Nastavte všechny možnosti agenta sami",
-    "assistant": "Asistent",
-    "assistantTitle": "Popište agenta v rozhovoru s návrhářem agentů",
-    "create": "Vytvořit",
-    "createTitle": "Popište agenta a Agent Designer ho nastaví"
-  },
-  "simple": {
-    "what": {
-      "title": "Co má dělat?",
-      "label": "Vlastními slovy",
-      "help": "Napište, k čemu agent slouží a jak má postupovat. Z toho vzniknou jeho pokyny, které můžete později upřesnit.",
-      "placeholder": "Například: odpovídej zákazníkům na dotazy k termínům doručení, a když se objednávka ztratí, předej to člověku."
-    },
-    "suggest": {
-      "action": "Navrhnout nastavení",
-      "running": "Probíhá nastavení…",
-      "stop": "Zastavit",
-      "help": "Návrhář agentů podle vašeho popisu doplní zbytek. Spotřebovává kredity."
-    },
-    "name": {
-      "title": "Jméno a role"
-    },
-    "audience": {
-      "title": "Kdo ho může používat?"
-    },
-    "more": "Úsilí uvažování, limity běhu, hlas, jednotlivé nástroje a úkoly si ponechají výchozí nastavení.",
-    "openAdvanced": "Otevřít Pokročilé"
+    "create": "Popsat práci",
+    "createTitle": "Řekněte Vedoucí HR, co potřebujete, a agenta vám nastaví"
   },
   "settings": {
     "more": "Jeho pokyny najdete na kartě Pokyny a nástroje na kartě Přístup. Úsilí uvažování, limity běhu, hlas, úkoly, vlastnictví a smazání jsou v Pokročilém nastavení."
@@ -84,9 +51,7 @@
     "edit": "Upravit podrobnosti",
     "untitled": "Agent bez názvu",
     "webOn": "Používá web",
-    "webOff": "Bez přístupu na web",
-    "shared": "Sdílený s týmem",
-    "private": "Jen vy"
+    "webOff": "Bez přístupu na web"
   },
   "advancedForm": {
     "identity": "Identita",
@@ -94,8 +59,6 @@
     "model": "Model",
     "access": "Přístup",
     "more": "Další možnosti",
-    "shared": "Sdílený s týmem",
-    "sharedHelp": "Když je vypnuto, může ho používat jen vy.",
     "tools": "Nástroje a aplikace"
   }
 }

@@ -46,7 +46,7 @@
     "invitedTo": "Sei stato invitato a {{target}}",
     "triggerStopped": "Un’attività pianificata ha smesso di essere eseguita",
     "ticketTrigger": "Un trigger dei ticket",
-    "machineAccess": "{{trigger}} richiede l’accesso a un computer: configuralo nella sezione Accesso al computer o nel Designer degli agenti",
+    "machineAccess": "{{trigger}} richiede l’accesso a un computer: configuralo nella sezione Accesso al computer o con Responsabile HR",
     "automaticAccessTeam": "L’accesso automatico a {{team}} richiede una nuova autorizzazione",
     "automaticAccess": "L’accesso automatico richiede una nuova autorizzazione",
     "boardSourceStopped": "Una fonte della bacheca ha smesso di sincronizzarsi",

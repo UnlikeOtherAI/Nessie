@@ -1,43 +1,10 @@
 {
-  "mode": {
-    "ariaLabel": "How much of the setup to show",
-    "simple": "Simple",
-    "advanced": "Advanced",
-    "simpleHelp": "The few choices that matter most. Everything else keeps its current setting.",
-    "advancedHelp": "Every setting for this agent."
-  },
   "newAgent": {
     "ariaLabel": "How to set up the agent",
-    "simple": "Simple",
-    "simpleTitle": "Answer a few questions and let Nessie pick the rest",
     "advanced": "Advanced",
     "advancedTitle": "Set every agent option yourself",
-    "assistant": "Assistant",
-    "assistantTitle": "Describe the agent in a conversation with the Agent Designer",
-    "create": "Create",
-    "createTitle": "Describe the agent and let the Agent Designer set it up"
-  },
-  "simple": {
-    "what": {
-      "title": "What should it do?",
-      "label": "In your own words",
-      "help": "Say what the agent is for and how it should go about it. This becomes its instructions, and you can refine them later.",
-      "placeholder": "For example: answer customers' questions about delivery times, and hand off to a person when an order has gone missing."
-    },
-    "suggest": {
-      "action": "Suggest a setup",
-      "running": "Setting it up…",
-      "stop": "Stop",
-      "help": "The Agent Designer fills in the rest from your description. Uses credits."
-    },
-    "name": {
-      "title": "Name and role"
-    },
-    "audience": {
-      "title": "Who can use it?"
-    },
-    "more": "Reasoning effort, run limits, voice, individual tools, and to-dos keep their defaults.",
-    "openAdvanced": "Open Advanced"
+    "create": "Describe the job",
+    "createTitle": "Tell the Head of HR what you need and let them set the agent up"
   },
   "settings": {
     "more": "Its instructions are on Instructions and its tools on Access. Reasoning effort, run limits, voice, to-dos, ownership, and deleting are in Advanced."
@@ -82,9 +49,7 @@
     "edit": "Edit details",
     "untitled": "Untitled agent",
     "webOn": "Uses the web",
-    "webOff": "No web access",
-    "shared": "Shared with the team",
-    "private": "Only you"
+    "webOff": "No web access"
   },
   "advancedForm": {
     "identity": "Identity",
@@ -92,8 +57,6 @@
     "model": "Model",
     "access": "Access",
     "more": "More options",
-    "shared": "Shared with the team",
-    "sharedHelp": "Off, only you can use it.",
     "tools": "Tools and apps"
   }
 }

@@ -322,8 +322,8 @@ const client = {
 
 const agent = {
   id: agentId,
-  name: appRelease ? 'App Release Agent' : persona === 'personal-assistant' ? 'Personal Assistant' : 'Agent Designer',
-  role: appRelease ? 'app release management' : persona === 'personal-assistant' ? 'Personal Assistant' : 'Agent Designer',
+  name: appRelease ? 'App Release Agent' : persona === 'personal-assistant' ? 'Personal Assistant' : 'Head of HR',
+  role: appRelease ? 'app release management' : persona === 'personal-assistant' ? 'Personal Assistant' : 'hiring and agent setup',
   status: 'idle',
   lastActivityAt: time,
   model: 'fixture-model',

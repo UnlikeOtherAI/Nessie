@@ -36,7 +36,7 @@
   },
   "list": {
     "title": "Agents",
-    "newAgent": "New agent",
+    "newAgent": "Hire an agent",
     "noAgents": "No agents",
     "range": "{{start}}–{{end}} of {{total}}",
     "deleteAgent": "Delete agent",
@@ -44,24 +44,6 @@
     "deleteTitleNamed": "Delete {{name}}?",
     "deleteBody": "{{name}} will be removed from every channel, its triggers deleted and current runs canceled. Its document folders and files will be deleted. Past messages and references will identify it as “Retired Agent”.",
     "deleteFailed": "Unable to delete this agent.",
-    "scope": {
-      "ariaLabel": "Agent scopes",
-      "personal": {
-        "label": "Personal agents",
-        "description": "Your Personal Assistant and agents only you can see.",
-        "empty": "No personal agents yet. Start a conversation with your assistant or create a private agent."
-      },
-      "team": {
-        "label": "Shared agents",
-        "description": "Shared agents your team builds, binds to channels, and runs.",
-        "empty": "No shared agents yet. Create one to put an agent to work in your channels."
-      },
-      "global": {
-        "label": "Global agents",
-        "description": "System-provided agents. These are managed for you and cannot be edited here.",
-        "empty": "No global agents are available in this team."
-      }
-    },
     "deleteNamed": "Delete {{name}}",
     "builtInNote": "Provided by Nessie, the same in every team.",
     "tabs": {
@@ -73,13 +55,13 @@
       },
       "mine": {
         "label": "Mine",
-        "description": "Your Personal Assistant and the agents only you can see.",
-        "empty": "You have no agents of your own yet. Create a private one with New agent."
+        "description": "Your Personal Assistant and the agents that work just for you.",
+        "empty": "Nobody works just for you yet. Hire an agent to change that."
       },
       "shared": {
         "label": "Shared",
-        "description": "Agents that work in shared channels, built and run by your team.",
-        "empty": "No shared agents yet. Create one to put an agent to work in your channels."
+        "description": "Agents that work for the whole team, in shared channels.",
+        "empty": "Nobody works for the whole team yet. Hire an agent to put one to work in your channels."
       }
     },
     "conversationFailed": "A conversation with this agent could not be opened.",
@@ -110,7 +92,7 @@
     "useThis": "Use this",
     "style": "Portrait style",
     "stylePlaceholder": "Cartoon, photographic, flat illustration…",
-    "styleHelp": "Saved when you generate, and used for every agent portrait after that — here and in the Agent Designer.",
+    "styleHelp": "Saved when you generate, and used for every agent portrait after that — here and by the Head of HR.",
     "describe": "Describe the avatar",
     "promptPlaceholder": "Anything specific to this one picture (optional)",
     "generating": "Generating…",
@@ -190,13 +172,17 @@
   "visibility": {
     "title": "Visibility",
     "private": "Private",
-    "privateTitle": "Only you can see and message this agent",
-    "shared": "Shared",
-    "sharedTitle": "This agent can work in shared channels",
-    "ariaLabel": "Agent visibility",
-    "privateHelp": "Private — only you can see and message this agent.",
-    "sharedHelp": "Shared — this agent can work in shared channels. People who can see its channels can find it; people who can post there can address it.",
-    "lockedHelp": "Visibility is set when an agent is created and cannot be changed."
+    "shared": "Shared"
+  },
+  "hireFor": {
+    "legend": "Who will {{name}} work for?",
+    "legendUnnamed": "Who will it work for?",
+    "me": "Just me",
+    "team": "The whole team",
+    "meHelp": "Only you can see and message it.",
+    "teamHelp": "Everyone in {{team}} can message it, and it can work in shared channels.",
+    "teamHelpUnnamed": "Everyone in your team can message it, and it can work in shared channels.",
+    "locked": "This cannot be changed after hiring."
   },
   "tabs": {
     "ariaLabel": "Agent sections",
@@ -298,10 +284,10 @@
     "needs_reauthorization": "Needs reauthorization"
   },
   "designer": {
-    "chatFailed": "The Agent Designer couldn’t respond. Try again.",
+    "chatFailed": "The Head of HR couldn’t respond. Try again.",
     "configureManually": "Configure manually",
     "errors": {
-      "budgetExceeded": "The Agent Designer cannot reply because the available usage budget has been reached. You can configure the agent manually."
+      "budgetExceeded": "The Head of HR cannot reply because the available usage budget has been reached. You can configure the agent manually."
     },
     "sections": {
       "ariaLabel": "Agent configuration sections",
@@ -352,7 +338,7 @@
     "tools": {
       "title": "Tools",
       "accessHelp": "Project access is granted explicitly. Protected tools are managed on the Tools and Apps pages.",
-      "protectedHelp": "Explicit-grant tools are protected from Agent Designer edits.",
+      "protectedHelp": "Explicit-grant tools are protected from Head of HR edits.",
       "manageIn": "Manage them in",
       "ownerManages": "An organization owner or admin manages them in Tools.",
       "executorGrantHelp": "Work on a computer needs its own grant for this agent and each thing it may do there.",
@@ -387,12 +373,10 @@
       "subscriptions": "Your AI plans",
       "ledger": "Your organization’s models"
     },
-    "openAssistant": "Open Design Assistant",
-    "assistant": "Design Assistant",
+    "assistant": "Head of HR",
     "mode": {
       "ariaLabel": "Agent creation method",
       "create": "Create",
-      "createTitle": "Describe the agent and let the Agent Designer build the draft",
       "configure": "Configure",
       "configureTitle": "Set every agent option yourself"
     },
@@ -417,16 +401,16 @@
       }
     },
     "chat": {
-      "name": "Agent Designer",
+      "name": "Head of HR",
       "continueTitle": "Move this into your own conversation with {{name}}, carrying the current draft",
       "opening": "Opening…",
       "continue": "Continue in chat",
       "close": "Close {{name}}",
-      "guidedIntro": "Tell me what you want the agent to do and I’ll build the draft for you.",
-      "guidedDetails": "I’ll name it and fill in the rest. Press Create agent when it looks right.",
+      "guidedIntro": "Tell me what is taking your time, or the job you need done. I’ll find the right agent or set one up.",
+      "guidedDetails": "I’ll name it and fill in the rest. Press Hire me when it looks right.",
       "configureIntro": "Tell me what you want the agent to do and I’ll prepare the draft.",
       "configureDetails": "You can adjust the draft here, or continue our conversation in chat with your request and draft carried over.",
-      "placeholder": "Describe your agent…",
+      "placeholder": "Describe the job…",
       "stop": "Stop",
       "send": "Send",
       "pageIntro": "You’re viewing {{title}}. {{description}}",
@@ -478,9 +462,7 @@
     "cancel": "Cancel",
     "saving": "Saving…",
     "creating": "Creating…",
-    "createAgent": "Create agent",
     "editTitle": "Edit Agent",
-    "createTitle": "Agent Designer",
     "saveBlocked": {
       "create": {
         "nameAndModel": "Add a name and pick a model to create this agent.",
@@ -731,7 +713,7 @@
       "offline": "Offline"
     },
     "blueprints": {
-      "agentDesigner": "Agent Designer",
+      "agentDesigner": "Head of HR",
       "dashboardDesigner": "Dashboard Designer",
       "deliveryManager": "Delivery Manager",
       "cfo": "CFO",
@@ -739,7 +721,7 @@
     },
     "roles": {
       "personalAssistant": "Assistant",
-      "agentDesigner": "Agent designer",
+      "agentDesigner": "Hires and sets up agents",
       "dashboardDesigner": "Dashboard designer",
       "deliveryManager": "Delivery manager",
       "cfo": "Bookkeeping and finance",

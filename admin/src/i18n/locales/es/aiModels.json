@@ -50,12 +50,12 @@
   "help": {
     "profiles": {
       "what": "Qué es un perfil",
-      "whatText": "Un modelo con nombre para un tipo de trabajo — exploración rápida, revisión cuidadosa — con una nota sobre cuándo usarlo. El Diseñador de agentes lee la nota cuando prepara un equipo de agentes.",
+      "whatText": "Un modelo con nombre para un tipo de trabajo — exploración rápida, revisión cuidadosa — con una nota sobre cuándo usarlo. Responsable de RR. HH. lee la nota cuando prepara un equipo de agentes.",
       "whoDecides": "Quién decide",
       "whoDecidesText": "Solo quienes gestionan este Nessie escriben perfiles, porque un perfil nombra un modelo. Al guardarlo se ofrece enseguida, y se puede ocultar en cualquier momento sin eliminarlo.",
       "words": "Qué significan las palabras",
       "offered": "Ofrecido",
-      "offeredMeaning": "disponible para el Diseñador de agentes en esta organización.",
+      "offeredMeaning": "disponible para Responsable de RR. HH. en esta organización.",
       "hidden": "Oculto",
       "hiddenMeaning": "guardado, pero no visible por ahora.",
       "retired": "Retirado",
@@ -96,7 +96,7 @@
   "profiles": {
     "title": "Perfiles de modelos",
     "back": "Volver a Superusuarios",
-    "intro": "Un modelo con nombre para un tipo de trabajo, con una nota sobre cuándo usarlo. El Diseñador de agentes puede usar un perfil ofrecido cuando prepara un equipo de agentes para esta organización.",
+    "intro": "Un modelo con nombre para un tipo de trabajo, con una nota sobre cuándo usarlo. Responsable de RR. HH. puede usar un perfil ofrecido cuando prepara un equipo de agentes para esta organización.",
     "new": "Nuevo perfil",
     "startFirst": "Empieza con un ejemplo:",
     "startMore": "Añadir un ejemplo:",

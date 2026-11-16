@@ -10,6 +10,7 @@ import { CATALOGUE_GRID_CLASS, useCatalogueShelfPageSize } from '../../shared/ca
 import { EmptyState } from '../../shared/EmptyState'
 import { PageArrival } from '../../shared/PageArrival'
 import { AgentListingCard } from './AgentListingCard'
+import { AgentStoreAskHr } from './AgentStoreAskHr'
 import { AgentStoreBuiltIn } from './AgentStoreBuiltIn'
 import { AgentStoreShelf } from './AgentStoreShelf'
 import { AgentStoreToolbar } from './AgentStoreToolbar'
@@ -30,8 +31,9 @@ type AgentStoreCatalogueProps = {
 }
 
 /**
- * Agent Store › Browse — every agent this reader can add, on shelves by
- * category, behind search and the audience strip.
+ * Agent Store › Browse — every agent this reader can hire, on shelves by
+ * category, behind search and the audience strip, with the Head of HR under
+ * them for a job none of them fits.
  *
  * The page never narrates data it is not showing: while a request is in flight
  * the previous cards stay painted, so the results line, the empty state and the
@@ -137,6 +139,7 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
               >
                 {emptyMessage[emptyKind]}
               </EmptyState>
+              <div className="mt-6 flex justify-center"><AgentStoreAskHr /></div>
             </div>
           ) : searching ? (
             <div className="mt-6" data-testid="agent-store-search-results">
@@ -157,18 +160,22 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
               </div>
             </div>
           ) : (
-            bodyShelves.map((shelf) => (
-              <AgentStoreShelf
-                audience={shownAudience}
-                expanded={expanded[shelf.category] === true}
-                key={shelf.category}
-                onToggleExpanded={() =>
-                  setExpanded((current) => ({ ...current, [shelf.category]: current[shelf.category] !== true }))}
-                pageSize={pageSize}
-                shelf={shelf}
-                standalone={activeCategory !== null}
-              />
-            ))
+            <>
+              {bodyShelves.map((shelf) => (
+                <AgentStoreShelf
+                  audience={shownAudience}
+                  expanded={expanded[shelf.category] === true}
+                  key={shelf.category}
+                  onToggleExpanded={() =>
+                    setExpanded((current) => ({ ...current, [shelf.category]: current[shelf.category] !== true }))}
+                  pageSize={pageSize}
+                  shelf={shelf}
+                  standalone={activeCategory !== null}
+                />
+              ))}
+              {/* Under the shelves, for the person who looked and found nothing that fits. */}
+              <div className="mt-8"><AgentStoreAskHr /></div>
+            </>
           )}
           {/* What already comes with Nessie, under what people published. A
               search is for a published listing, so it does not show here. */}

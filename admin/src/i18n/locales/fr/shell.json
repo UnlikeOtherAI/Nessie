@@ -121,7 +121,7 @@
     "project": "Projet",
     "projectDescription": "Organiser le travail dans un espace partagé",
     "agent": "Agent",
-    "agentDescription": "Créer un agent privé ou partagé",
+    "agentDescription": "Embaucher un agent pour vous ou pour l’équipe",
     "new": "Créer un élément",
     "tooltipDescription": "Créer un message, un canal, un projet ou un agent."
   },
@@ -198,7 +198,7 @@
         "appearance": "Apparence"
       },
       "agentsHome": {
-        "storeDescription": "Parcourez et ajoutez des agents que votre équipe peut utiliser.",
+        "storeDescription": "Parcourez et embauchez des agents que votre équipe peut utiliser.",
         "automationsDescription": "Gérez les horaires, les déclencheurs, les tâches par lots et les workflows."
       },
       "items": {

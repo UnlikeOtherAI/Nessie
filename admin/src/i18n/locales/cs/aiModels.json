@@ -52,12 +52,12 @@
   "help": {
     "profiles": {
       "what": "Co je profil",
-      "whatText": "Model pojmenovaný pro jeden druh práce — rychlý průzkum, pečlivá kontrola — s poznámkou, kdy ho použít. Poznámku čte Návrhář agentů, když připravuje tým agentů.",
+      "whatText": "Model pojmenovaný pro jeden druh práce — rychlý průzkum, pečlivá kontrola — s poznámkou, kdy ho použít. Poznámku čte Vedoucí HR, když připravuje tým agentů.",
       "whoDecides": "Kdo rozhoduje",
       "whoDecidesText": "Profily píší jen lidé, kteří tuto Nessie provozují, protože profil jmenuje model. Uložením se profil hned nabídne a kdykoli ho lze skrýt, aniž by se smazal.",
       "words": "Co znamenají slova",
       "offered": "Nabízený",
-      "offeredMeaning": "k dispozici Návrháři agentů pro tuto organizaci.",
+      "offeredMeaning": "v této organizaci ho může použít Vedoucí HR.",
       "hidden": "Skrytý",
       "hiddenMeaning": "uložený, ale prozatím se nezobrazuje.",
       "retired": "Vyřazený",
@@ -98,7 +98,7 @@
   "profiles": {
     "title": "Profily modelů",
     "back": "Zpět na Super uživatele",
-    "intro": "Model pojmenovaný pro jeden druh práce, s poznámkou, kdy ho použít. Nabízený profil může Návrhář agentů použít, když pro tuto organizaci připravuje tým agentů.",
+    "intro": "Model pojmenovaný pro jeden druh práce, s poznámkou, kdy ho použít. Nabízený profil může Vedoucí HR použít, když pro tuto organizaci připravuje tým agentů.",
     "new": "Nový profil",
     "startFirst": "Začněte z příkladu:",
     "startMore": "Přidat příklad:",

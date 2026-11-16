@@ -139,7 +139,7 @@
   "draftCached": "Brouillon mis en cache",
   "saveError": "Impossible d’enregistrer le workflow.",
   "workflowDiagram": "Diagramme du workflow {{name}}",
-  "newAgent": "Nouvel agent",
+  "newAgent": "Embaucher un agent",
   "noTools": "Aucun outil",
   "noAgents": "Aucun agent de premier niveau",
   "tools": "Outils",

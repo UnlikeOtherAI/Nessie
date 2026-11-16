@@ -43,7 +43,7 @@ const AGENT_PAGE_ID = '00000000-0000-4000-8000-0000000000b3'
 
 const cto: AgentIdentity = { id: '00000000-0000-4000-8000-0000000000b1', name: 'CTO', role: 'Chief technology officer' }
 const researcher: AgentIdentity = { id: '00000000-0000-4000-8000-0000000000b2', name: 'Researcher', role: 'Web researcher' }
-const designer: AgentIdentity = { id: '00000000-0000-4000-8000-0000000000b4', name: 'Agent Designer', role: 'Agent designer' }
+const designer: AgentIdentity = { id: '00000000-0000-4000-8000-0000000000b4', name: 'Head of HR', role: 'Hires and sets up agents' }
 
 const initialEntries: PendingStreamMessage[] = [
   {

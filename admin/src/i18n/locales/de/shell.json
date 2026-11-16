@@ -121,7 +121,7 @@
     "project": "Projekt",
     "projectDescription": "Arbeit in einem gemeinsamen Bereich organisieren",
     "agent": "Agent",
-    "agentDescription": "Privaten oder gemeinsamen Agenten erstellen",
+    "agentDescription": "Einen Agenten für dich oder das Team einstellen",
     "new": "Neu erstellen",
     "tooltipDescription": "Nachricht, Kanal, Projekt oder Agenten erstellen."
   },
@@ -198,7 +198,7 @@
         "appearance": "Erscheinungsbild"
       },
       "agentsHome": {
-        "storeDescription": "Durchsuchen und fügen Sie Agents hinzu, die Ihr Team verwenden kann.",
+        "storeDescription": "Durchsuchen Sie Agenten, die Ihr Team nutzen kann, und stellen Sie sie ein.",
         "automationsDescription": "Verwalten Sie Zeitpläne, Auslöser, Stapelaufträge und Workflows."
       },
       "items": {

@@ -162,15 +162,15 @@ test('the DM on screen never ages out underneath the reader', () => {
   assert.equal(isListedPersonDm(stale, { currentChannelId: 'dm-1', now: NOW }), true)
 })
 
-test("the Agent Designer's provisioned home DM is not listed until it is used", () => {
+test("the Head of HR's provisioned home DM is not listed until it is used", () => {
   const designerChannel = channel({
     id: 'dm-designer',
-    label: 'Agent Designer',
+    label: 'Head of HR',
     systemChannelType: 'system_agent',
   })
   const systemAgents = [{
-    ...agent('agent-designer', 'Agent Designer', ['dm-designer']),
-    role: 'agent designer',
+    ...agent('agent-designer', 'Head of HR', ['dm-designer']),
+    role: 'hiring and agent setup',
     systemManaged: true,
     systemSlug: 'agent-designer',
   }]
@@ -191,7 +191,7 @@ test("the Agent Designer's provisioned home DM is not listed until it is used", 
       dmChannelId: 'dm-designer',
       id: 'agent-designer',
       agentId: 'agent-designer',
-      label: 'Agent Designer',
+      label: 'Head of HR',
       displayIdentity: {
         agentKind: undefined,
         systemManaged: true,

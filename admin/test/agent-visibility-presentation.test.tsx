@@ -49,19 +49,25 @@ test('an owner label does not rename a shared agent as team-owned', () => {
   assert.notEqual(teamOwnedLabel, agentSelectionLabel('Morning Joke', 'team'))
 })
 
-test('the shared visibility choice explains channel-scoped addressability', () => {
-  const document = documentFor(
+test('the hiring choice asks who the agent works for, and says it is final', () => {
+  const team = documentFor(
     createElement(AgentVisibilityPicker, {
+      name: 'Morning Joke',
       onChange: () => undefined,
       value: 'team',
     }),
   )
 
-  assert.equal(document.querySelector('[role="radio"]')?.textContent, 'Private')
-  assert.match(document.body.textContent ?? '', /Shared/)
-  assert.match(
-    document.body.textContent ?? '',
-    /People who can see its channels can find it; people who can post there can address it\./,
-  )
-  assert.doesNotMatch(document.body.textContent ?? '', /Public/)
+  assert.equal(team.querySelector('legend')?.textContent, 'Who will Morning Joke work for?')
+  // The strip may keep a hidden copy of itself to measure against.
+  assert.deepEqual([...new Set([...team.querySelectorAll('[role="radio"]')].map((radio) => radio.textContent))],
+    ['Just me', 'The whole team'])
+  // Outside a signed-in session there is no team name to give.
+  assert.match(team.body.textContent ?? '', /Everyone in your team can message it, and it can work in shared channels\./)
+  assert.match(team.body.textContent ?? '', /This cannot be changed after hiring\./)
+  assert.doesNotMatch(team.body.textContent ?? '', /Public|Private|Shared/)
+
+  const me = documentFor(createElement(AgentVisibilityPicker, { onChange: () => undefined, value: 'private' }))
+  assert.equal(me.querySelector('legend')?.textContent, 'Who will it work for?')
+  assert.match(me.body.textContent ?? '', /Only you can see and message it\./)
 })

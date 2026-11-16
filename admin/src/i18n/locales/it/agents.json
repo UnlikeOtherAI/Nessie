@@ -36,7 +36,7 @@
   },
   "list": {
     "title": "Agenti",
-    "newAgent": "Nuovo agente",
+    "newAgent": "Assumi un agente",
     "noAgents": "Nessun agente",
     "range": "{{start}}–{{end}} di {{total}}",
     "deleteAgent": "Elimina agente",
@@ -44,24 +44,6 @@
     "deleteTitleNamed": "Eliminare {{name}}?",
     "deleteBody": "{{name}} verrà rimosso da tutti i canali, i suoi attivatori verranno eliminati e le esecuzioni in corso annullate. Le sue cartelle di documenti e i suoi file verranno eliminati. I messaggi e i riferimenti precedenti lo indicheranno come “Agente ritirato”.",
     "deleteFailed": "Impossibile eliminare questo agente.",
-    "scope": {
-      "ariaLabel": "Ambiti degli agenti",
-      "personal": {
-        "label": "Agenti personali",
-        "description": "Il tuo Assistente personale e gli agenti visibili solo a te.",
-        "empty": "Non ci sono ancora agenti personali. Avvia una conversazione con l’assistente o crea un agente privato."
-      },
-      "team": {
-        "label": "Agenti condivisi",
-        "description": "Agenti condivisi creati dal team, associati ai canali ed eseguiti.",
-        "empty": "Non ci sono ancora agenti condivisi. Creane uno per usarlo nei tuoi canali."
-      },
-      "global": {
-        "label": "Agenti globali",
-        "description": "Agenti forniti dal sistema. Sono gestiti per te e non puoi modificarli qui.",
-        "empty": "Nessun agente globale è disponibile in questo team."
-      }
-    },
     "deleteNamed": "Elimina {{name}}",
     "builtInNote": "Forniti da Nessie, uguali in ogni team.",
     "tabs": {
@@ -73,13 +55,13 @@
       },
       "mine": {
         "label": "I miei",
-        "description": "Il tuo Assistente personale e gli agenti che solo tu puoi vedere.",
-        "empty": "Non hai ancora agenti personali. Creane uno privato con Nuovo agente."
+        "description": "Il tuo Assistente personale e gli agenti che lavorano solo per te.",
+        "empty": "Nessuno lavora ancora solo per te. Assumi un agente per cambiare le cose."
       },
       "shared": {
         "label": "Condivisi",
-        "description": "Agenti che lavorano nei canali condivisi, creati ed eseguiti dal tuo team.",
-        "empty": "Non ci sono ancora agenti condivisi. Creane uno per farlo lavorare nei tuoi canali."
+        "description": "Agenti che lavorano per tutto il team, nei canali condivisi.",
+        "empty": "Nessuno lavora ancora per tutto il team. Assumi un agente per farlo lavorare nei tuoi canali."
       }
     },
     "conversationFailed": "Impossibile aprire una conversazione con questo agente.",
@@ -110,7 +92,7 @@
     "useThis": "Usa questo",
     "style": "Stile del ritratto",
     "stylePlaceholder": "Cartoon, fotografico, illustrazione piatta…",
-    "styleHelp": "Salvato al momento della generazione, verrà usato per tutti i ritratti degli agenti, qui e nel Designer degli agenti.",
+    "styleHelp": "Salvato al momento della generazione, verrà usato per tutti i ritratti degli agenti, qui e da Responsabile HR.",
     "describe": "Descrivi l’avatar",
     "promptPlaceholder": "Un dettaglio specifico per questa immagine (facoltativo)",
     "generating": "Generazione…",
@@ -190,13 +172,17 @@
   "visibility": {
     "title": "Visibilità",
     "private": "Privato",
-    "privateTitle": "Solo tu puoi vedere e contattare questo agente",
-    "shared": "Condiviso",
-    "sharedTitle": "Questo agente può lavorare nei canali condivisi",
-    "ariaLabel": "Visibilità agente",
-    "privateHelp": "Privato — solo tu puoi vedere e contattare questo agente.",
-    "sharedHelp": "Condiviso — l’agente può lavorare nei canali condivisi. Chi può vedere i suoi canali può trovarlo; chi può scrivere lì può contattarlo.",
-    "lockedHelp": "La visibilità viene impostata quando l’agente viene creato e non può essere modificata."
+    "shared": "Condiviso"
+  },
+  "hireFor": {
+    "legend": "Per chi lavorerà {{name}}?",
+    "legendUnnamed": "Per chi lavorerà?",
+    "me": "Solo per me",
+    "team": "Per tutto il team",
+    "meHelp": "Solo tu puoi vederlo e scrivergli.",
+    "teamHelp": "Tutti in {{team}} possono scrivergli e può lavorare nei canali condivisi.",
+    "teamHelpUnnamed": "Tutti nel tuo team possono scrivergli e può lavorare nei canali condivisi.",
+    "locked": "Non si può cambiare dopo l’assunzione."
   },
   "tabs": {
     "ariaLabel": "Sezioni agente",
@@ -298,10 +284,10 @@
     "needs_reauthorization": "Nuova autorizzazione richiesta"
   },
   "designer": {
-    "chatFailed": "Il Designer degli agenti non ha potuto rispondere. Riprova.",
+    "chatFailed": "Responsabile HR non ha potuto rispondere. Riprova.",
     "configureManually": "Configura manualmente",
     "errors": {
-      "budgetExceeded": "Il Designer degli agenti non può rispondere perché è stato raggiunto il budget di utilizzo disponibile. Puoi configurare l’agente manualmente."
+      "budgetExceeded": "Responsabile HR non può rispondere perché è stato raggiunto il budget di utilizzo disponibile. Puoi configurare l’agente manualmente."
     },
     "sections": {
       "ariaLabel": "Sezioni di configurazione agente",
@@ -352,7 +338,7 @@
     "tools": {
       "title": "Strumenti",
       "accessHelp": "L’accesso ai progetti viene concesso esplicitamente. Gli strumenti protetti si gestiscono nelle pagine Strumenti e App.",
-      "protectedHelp": "Gli strumenti con autorizzazione esplicita non possono essere modificati nel Designer degli agenti.",
+      "protectedHelp": "Gli strumenti con autorizzazione esplicita non possono essere modificati da Responsabile HR.",
       "manageIn": "Gestisci in",
       "ownerManages": "Un proprietario o amministratore dell’organizzazione li gestisce in Strumenti.",
       "executorGrantHelp": "Il lavoro su un computer richiede un’autorizzazione propria per questo agente e per ogni azione che può svolgervi.",
@@ -387,12 +373,10 @@
       "subscriptions": "I tuoi piani IA",
       "ledger": "Modelli della tua organizzazione"
     },
-    "openAssistant": "Apri Designer degli agenti",
-    "assistant": "Designer degli agenti",
+    "assistant": "Responsabile HR",
     "mode": {
       "ariaLabel": "Sezioni agente",
       "create": "Crea",
-      "createTitle": "Descrivi l’agente e il Designer ne preparerà una bozza",
       "configure": "Configura",
       "configureTitle": "Imposta tutte le opzioni dell’agente"
     },
@@ -417,16 +401,16 @@
       }
     },
     "chat": {
-      "name": "Designer degli agenti",
+      "name": "Responsabile HR",
       "continueTitle": "Sposta nella tua conversazione con {{name}} mantenendo la bozza attuale",
       "opening": "Apertura…",
       "continue": "Continua nella chat",
       "close": "Chiudi {{name}}",
-      "guidedIntro": "Dimmi cosa deve fare l’agente e ne preparerò la bozza.",
-      "guidedDetails": "Gli do un nome e compilo il resto. Quando ti convince, premi Crea agente.",
+      "guidedIntro": "Dimmi cosa ti porta via tempo, o il lavoro che serve. Troverò l’agente giusto o ne configurerò uno.",
+      "guidedDetails": "Gli do un nome e compilo il resto. Quando ti convince, premi Assumimi.",
       "configureIntro": "Dimmi cosa deve fare l’agente e preparerò una bozza.",
       "configureDetails": "Puoi modificare la bozza qui o continuare nella chat; la tua richiesta e la bozza verranno conservate.",
-      "placeholder": "Descrivi l’agente…",
+      "placeholder": "Descrivi il lavoro…",
       "stop": "Interrompi",
       "send": "Invia",
       "pageIntro": "Stai visualizzando {{title}}. {{description}}",
@@ -478,9 +462,7 @@
     "cancel": "Annulla",
     "saving": "Salvataggio…",
     "creating": "Creazione…",
-    "createAgent": "Crea agente",
     "editTitle": "Modifica agente",
-    "createTitle": "Progettazione agenti",
     "saveBlocked": {
       "create": {
         "nameAndModel": "Inserisci un nome e scegli un modello per creare questo agente.",
@@ -731,7 +713,7 @@
       "offline": "Offline"
     },
     "blueprints": {
-      "agentDesigner": "Progettista di agenti",
+      "agentDesigner": "Responsabile HR",
       "dashboardDesigner": "Progettista di dashboard",
       "deliveryManager": "Responsabile delle consegne",
       "cfo": "CFO",
@@ -739,7 +721,7 @@
     },
     "roles": {
       "personalAssistant": "Assistente",
-      "agentDesigner": "Progettista di agenti",
+      "agentDesigner": "Assume e configura gli agenti",
       "dashboardDesigner": "Progettista di dashboard",
       "deliveryManager": "Responsabile delle consegne",
       "cfo": "Contabilità e finanza",

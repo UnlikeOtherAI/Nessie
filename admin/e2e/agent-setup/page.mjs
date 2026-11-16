@@ -71,7 +71,7 @@ try {
         })
         return false
       }
-      const closeDesigner = page.getByRole('button', { exact: true, name: 'Close Agent Designer' })
+      const closeDesigner = page.getByRole('button', { exact: true, name: 'Close Head of HR' })
       if (await closeDesigner.isVisible().catch(() => false)) await closeDesigner.click()
       return true
     }

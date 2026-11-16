@@ -18,6 +18,8 @@ import {
   useRespondToAgentCard,
 } from '../../../facades/agent-cards/hooks'
 import { useOpenDm } from '../../../facades/channels/hooks'
+import { useAgents } from '../../../facades/agents/queries'
+import { agentDisplayName } from '../agents/agent-display-name'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { FormError } from '../../shared/FormActions'
 import { AppIcon } from '../apps/AppIcon'
@@ -108,6 +110,9 @@ export const AgentCardMessage = ({
 }) => {
   const { t, i18n } = useTranslation('channels')
   const { t: commonT } = useTranslation('common')
+  const { t: agentsT } = useTranslation('agents')
+  // The same read the identity directory runs, so naming the card's agent costs nothing extra.
+  const { data: knownAgents } = useAgents({ scope: 'all' })
   const bodyRef = useRef<HTMLDivElement>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const parsed = AgentCardMessageMetadataSchema.safeParse(metadata)
@@ -157,7 +162,9 @@ export const AgentCardMessage = ({
   // A choice is always answered when its card is submitted.
   const choicesAnswered = choices.every((block) =>
     hasChoiceAnswer(choiceAnswerOf(block, effectiveValues, effectiveOwnAnswers)))
-  const agentName = card.agentName ?? t('child.agentCard.theAgent')
+  // A built-in agent's name is the product's, in the reader's language; the server sends its stored one.
+  const cardAgent = knownAgents?.find((agent) => agent.id === card.agentId)
+  const agentName = cardAgent ? agentDisplayName(cardAgent, agentsT) : card.agentName ?? t('child.agentCard.theAgent')
   // A sign-in card's pill and primary action follow the hand-off.
   const signIn = card.browserLogin ? signInPill(card.browserLogin, card.status) : null
   const readyToHandBack = card.browserLogin ? signInState(card.browserLogin) === 'signed_in' : false

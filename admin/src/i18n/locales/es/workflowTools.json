@@ -69,7 +69,7 @@
     "managedTitle": "Gestionado por un permiso activo de Deep Water. Revoca primero las herramientas de investigación dependientes.",
     "personalAssistantAlwaysHeld": "El asistente personal siempre tiene todas las herramientas integradas.",
     "noEditableAgents": "Aún no hay agentes editables.",
-    "noAgents": "Aún no hay agentes; crea uno para concederle esta herramienta.",
+    "noAgents": "Aún no hay agentes; contrata uno para concederle esta herramienta.",
     "explicitCount": "Permiso explícito para {{granted}} de {{total}} agentes",
     "count": "Acceso concedido a {{granted}} de {{total}} agentes",
     "explicitLabel": "Acceso explícito de agentes",

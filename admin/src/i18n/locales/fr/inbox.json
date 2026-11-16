@@ -46,7 +46,7 @@
     "invitedTo": "Vous êtes invité à rejoindre {{target}}",
     "triggerStopped": "Une tâche planifiée a cessé de s’exécuter",
     "ticketTrigger": "Un déclencheur de ticket",
-    "machineAccess": "{{trigger}} nécessite un accès à une machine : configurez-le dans Accès aux machines ou dans le concepteur d’agents",
+    "machineAccess": "{{trigger}} nécessite un accès à une machine : configurez-le dans Accès aux machines ou avec Responsable RH",
     "automaticAccessTeam": "L’accès automatique à {{team}} doit être de nouveau autorisé",
     "automaticAccess": "L’accès automatique doit être de nouveau autorisé",
     "boardSourceStopped": "Une source de tableau a cessé de se synchroniser",

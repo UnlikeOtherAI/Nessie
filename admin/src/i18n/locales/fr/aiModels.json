@@ -50,12 +50,12 @@
   "help": {
     "profiles": {
       "what": "Ce qu’est un profil",
-      "whatText": "Un modèle nommé pour un type de travail — découverte rapide, relecture soignée — avec une note sur le moment où l’utiliser. Le Concepteur d’agents lit la note lorsqu’il prépare une équipe d’agents.",
+      "whatText": "Un modèle nommé pour un type de travail — découverte rapide, relecture soignée — avec une note sur le moment où l’utiliser. Responsable RH lit la note pour préparer une équipe d’agents.",
       "whoDecides": "Qui décide",
       "whoDecidesText": "Seules les personnes qui gèrent ce Nessie rédigent des profils, car un profil nomme un modèle. L’enregistrer le propose aussitôt, et il peut être masqué à tout moment sans être supprimé.",
       "words": "Ce que veulent dire les mots",
       "offered": "Proposé",
-      "offeredMeaning": "disponible pour le Concepteur d’agents dans cette organisation.",
+      "offeredMeaning": "disponible pour Responsable RH dans cette organisation.",
       "hidden": "Masqué",
       "hiddenMeaning": "enregistré, mais pas visible pour l’instant.",
       "retired": "Retiré",
@@ -96,7 +96,7 @@
   "profiles": {
     "title": "Profils de modèles",
     "back": "Retour aux super utilisateurs",
-    "intro": "Un modèle nommé pour un type de travail, avec une note sur le moment où l’utiliser. Le Concepteur d’agents peut utiliser un profil proposé lorsqu’il prépare une équipe d’agents pour cette organisation.",
+    "intro": "Un modèle nommé pour un type de travail, avec une note sur le moment où l’utiliser. Responsable RH peut utiliser un profil proposé pour préparer une équipe d’agents pour cette organisation.",
     "new": "Nouveau profil",
     "startFirst": "Partir d’un exemple :",
     "startMore": "Ajouter un exemple :",
