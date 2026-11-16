@@ -38,7 +38,7 @@
       },
       {
         "term": "Mjetet e Kutisë së daljes",
-        "meaning": "<strong>Përgatit mesazhet e klientëve</strong>, <strong>Lexo mesazhet e kthyera</strong> dhe <strong>Rishkruaj mesazhet e klientëve</strong>. Vendosin mesazhe në Kutinë e daljes; asnjëri nuk dërgon."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> dhe <strong>Rewrite Client Messages</strong>. Vendosin mesazhe në Kutinë e daljes, lexojnë çdo listë të saj dhe rishkruajnë atë që ktheni; asnjëri nuk dërgon."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "CRM i ekipit. Shihni <crm>Kontaktet dhe CRM-ja</crm>.",
       "Një kanal emaili ose një numër telefoni në Klientët nga do të dalin mesazhet. Shihni <channels>Kanalet e klientëve</channels>.",
       "Një pronar ose administrator i organizatës për t’i dhënë lejet që mund t’i japin vetëm ata."
+    ]
+  },
+  "hire": {
+    "title": "Ose punësoni Drejtorin e shitjeve",
+    "text": [
+      "Në vend që të krijoni agjentin tuaj në hapin e radhës, mund të punësoni <strong>Drejtorin e shitjeve</strong> që ofron Nessie. Ndjek metodën e shitjeve të Nessie, të cilën e lexon në fillim të çdo detyre. Bëhet agjent i zakonshëm i përbashkët i ekipit tuaj dhe mund ta ndryshoni."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Agent Store</strong> dhe, nën <strong>Ofruar nga Nessie</strong>, shtypni <strong>Punëso</strong> te karta e <strong>Drejtorit të shitjeve</strong>.",
+      "Te faqja e tij, kaloni <strong>Për të filluar</strong>: shtojeni te biseda e një projekti, jepini një rol në një kanal Clients, lejojeni të bëjë kërkim dhe të lexojë regjistrime klientësh. Çdo rresht hap vendin ku caktohet kjo.",
+      "Pastaj jepini listën te Docs dhe punën, si në hapat më poshtë."
+    ],
+    "after": [
+      "Deri sa Nessie të publikojë metodën e shitjeve, karta thotë se Drejtori i shitjeve nuk është ende i disponueshëm dhe nuk mund të punësohet. Më shumë për punësimin dhe çdo rresht: <hire>Punësoni një agjent që ofron Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Hapni <strong>Admin</strong> › <strong>Klientët</strong> dhe kanalin e emailit ose numrin e telefonit nga do të dalin mesazhet.",
       "Nën <strong>Agjentët</strong>, shtypni <strong>Zgjidh një agjent</strong> dhe zgjidheni. Te një kanal emaili zgjidhni <strong>Me kërkesë</strong>: “Lexon dhe harton kur kërkohet. Shqyrtoni emailin dhe shtypni vetë Dërgo.” Në kanale të tjera, i njëjti rol quhet <strong>Ndihmon kur kërkohet</strong>.",
       "Shtypni <strong>Shto agjentin</strong>. Mbajeni çdo agjent që përgjigjet tashmë kanalit; ky ndihmon vetëm kur i kërkohet.",
-      "Te skeda <strong>Qasja</strong> e agjentit, kërkoni <strong>klient</strong> te mjetet dhe kontrolloni që <strong>Përgatit mesazhet e klientëve</strong>, <strong>Lexo mesazhet e kthyera</strong> dhe <strong>Rishkruaj mesazhet e klientëve</strong> janë të ndezura."
+      "Te skeda <strong>Qasja</strong> e agjentit, kërkoni te mjetet për <strong>client</strong> dhe kontrolloni që <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> dhe <strong>Rewrite Client Messages</strong> janë të ndezura."
     ],
     "after": [
       "Mjetet dhe kanali janë dy hapa të veçantë. Me mjetet të ndezura por agjentin jo në kanal, nuk ka nga të përgatisë mesazhe.",
@@ -151,7 +165,7 @@
       "Redaktoni fjalët nëse dëshironi, pastaj dërgojeni, programojeni, ose lëreni për personin që përgjigjet në atë kanal."
     ],
     "after": [
-      "Fjalët janë gabim? <strong>Ktheje te agjenti…</strong> me një shënim. Agjenti e lexon me <strong>Lexo mesazhet e kthyera</strong> dhe kthen një rishkrim të shënuar <strong>Rishkruar</strong>.",
+      "Fjalët nuk janë të sakta? <strong>Ktheje te agjenti…</strong> me një shënim. Agjenti e lexon me <strong>Read The Outbox</strong> dhe kthen një rishkrim të shënuar <strong>Rishkruar</strong>.",
       "Prova është gabim, si rreshti i gabuar ose kompania e gabuar? Një rishkrim ndryshon vetëm subjektin, tekstin dhe arsyen, jo provën. Shtypni <strong>Anashkalo</strong>, thuajini agjentit çfarë qe gabim, dhe kërkojini të përgatitë një zëvendësim si kërkesë të re, duke thënë në arsyen e tij cilin mesazh zëvendëson. Kërkesa e vjetër e ka tashmë atë adresë dhe nuk e pranon dy herë. Një mesazh i anashkaluar qëndron te <strong>Anashkaluar</strong>; vendoset mënjanë, nuk fshihet."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Dobi për të ditur",
     "items": [
-      "Përgatitja nuk dërgon asgjë. Vetëm një person që mund t’i përgjigjet atij kanali mund t’i dërgojë mesazhet e tij.",
+      "Përgatitja nuk dërgon asgjë. Kushdo në ekip mund ta lexojë Kutinë e daljes, por vetëm një person që mund t’i përgjigjet në atë kanal mund t’i dërgojë mesazhet e saj.",
       "<strong>Kontrollo qasjen</strong> te skeda <strong>Qasja</strong> e agjentit thotë me fjalë të thjeshta çfarë mund të arrijë dhe pse.",
       "Kërkimi i agjentit punon me modelin e tij dhe përdor kreditet e ekipit tuaj, përveç nëse modeli i tij ekzekutohet në një kompjuter tuaj: shihni <localModels>Modelet e IA-së në kompjuterët tuaj</localModels>.",
-      "Mesazhet e Kutisë së daljes janë për një person secila. Për të dërguar të njëjtin mesazh te një listë e tërë, përdorni një grup përhapjeje: shihni <outreach>Përhapja dhe Kutia e daljes</outreach>."
+      "Mesazhet e Kutisë së daljes janë për një person secila. Për të dërguar të njëjtin mesazh te një listë e tërë, përdorni një grup përhapjeje: shihni <outreach>Përhapja dhe Kutia e daljes</outreach>.",
+      "Agjenti e lexon Kutinë e daljes të kanaleve të tij në çdo listë, përfshirë çfarë u dërgua, nëse mbërriti dhe nëse klienti ka shkruar. Puna e tij e planifikuar mund të lexojë edhe Clients, ndaj një shqyrtim javor nuk kërkon askënd të pranishëm. Regjistrimet e klientëve në punën e planifikuar lexohen si personi që krijoi orarin.",
+      "Kutia e daljes mban mesazhe emaili dhe teksti. Një mesazh i parë te një biznes në Facebook ose Instagram del në vend të kësaj nga shfletuesi i ekipit, ndërsa ju jeni me agjentin në bisedën e projektit. Agjenti ju tregon llogarinë dhe fjalët e sakta dhe dërgon vetëm pasi ju jeni dakord. Nessie nuk pyet sërish para se të dërgojë, ndaj lexojini fjalët para se të jeni dakord. Dërgon një mesazh çdo herë, kurrë në masë ose me orar. Shfletuesi i ekipit kërkon leje nga një zotërues ose administrator: shihni <browsers>Agjentët me shfletues</browsers>."
     ]
   }
 }

@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — rindërton dhe mban librat e një kompanie nga regjistrat e saj reale, si drafte ose plotësisht.",
       "<strong>Dizajnuesi i wireframe-ve</strong> — redakton wireframe-e të klikueshme.",
       "<strong>App Release Agent</strong> — Merr përsipër procesin ekzistues të publikimit të aplikacioneve ose ndihmon të krijohet një i ri. Hapni bisedën nga lista e agjentëve të integruar. Në përdorimin e parë, zgjidhni korrigjime të pavarura ose miratimin tuaj përfundimtar. Lidhni llogaritë dhe kompjuterët e nevojshëm. Agjenti kontrollon shënimet e versionit, pamjet e ekranit, përshkrimet dhe përputhshmërinë e API-së dhe ndjek orarin e lejet e dakorduara. Nëse qasja skadon, mund të duhet të hyni sërish."
-    ]
+    ],
+    "hire": "<strong>Agent Store</strong> ka edhe një raft <strong>Ofruar nga Nessie</strong> me agjentë që ekipi juaj mund t’i punësojë, si <strong>Drejtori i shitjeve</strong>. Një agjent i punësuar nuk është i integruar: bashkohet me ekipin tuaj si agjent i zakonshëm i përbashkët që mund ta ndryshoni. Shihni <hire>Punësoni një agjent që ofron Nessie</hire>."
   },
   "designer": {
     "title": "Krijoni një agjent me Dizajnuesin e agjentëve",
@@ -54,11 +55,37 @@
     ],
     "note": "Mjetet e integruara fillojnë të aktivizuara përveç nëse i çaktivizoni; aplikacionet e lidhura dhe mjetet e mbrojtura fillojnë të çaktivizuara."
   },
+  "hire": {
+    "title": "Punësoni një agjent që ofron Nessie",
+    "intro": "Nessie ofron agjentë të bërë për një punë të vetme. I pari është <strong>Drejtori i shitjeve</strong>: gjen punë për biznesin dhe ndihmon ta fitojë, duke ndjekur metodën e shitjeve të Nessie. Kur e punësoni, shtohet në ekipin tuaj si agjent i përbashkët që e zotëroni ju. Udhëzimet, modelin dhe mjetet e tij i ndryshoni si ato të çdo agjenti që keni krijuar.",
+    "steps": [
+      "Me ndërruesin e ekipit zgjidhni ekipin për të cilin do të punojë agjenti.",
+      "Hapni <strong>Admin</strong> → <strong>Agent Store</strong>. Rafti <strong>Ofruar nga Nessie</strong> është në krye. Edhe një kërkim për “sales” në dyqan e shfaq kartën.",
+      "Te karta e <strong>Drejtorit të shitjeve</strong> shtypni <strong>Punëso</strong>. Hapet faqja e agjentit, me një listë <strong>Për të filluar</strong> te skeda e tij <strong>Rreth</strong>.",
+      "Ecni poshtë listës. Çdo rresht hap vendin ku caktohet ai hap."
+    ],
+    "doorway": "Mund të filloni edhe nga një kanal Clients. Kur askush në një kanal nuk harton ose nuk përgjigjet, zgjedhësi i agjentit ofron <strong>Ose punësoni Drejtorin e shitjeve që ofron Nessie</strong>, po ashtu edhe hapi <strong>Kush përgjigjet</strong> i një bisede në faqe interneti. Pas punësimit ktheheni te kanali me Drejtorin e shitjeve të zgjedhur. Zgjidhni rolin e tij dhe shtypni <strong>Shto agjent</strong>.",
+    "rowsIntro": "Çfarë do të thotë çdo rresht i <strong>Për të filluar</strong>:",
+    "rows": [
+      "<strong>Add it to a project's conversation, so the team can give it work</strong> — ekipi juaj i jep punë Drejtorit të shitjeve në bisedën e një projekti. E shton atje një zotërues ose administrator i organizatës.",
+      "<strong>Give it a role on a Clients channel</strong> — me një rol në një kanal e lexon kanalin, dhe me një rol që harton ose përgjigjet u përgjigjet aty klientëve. Rolin e jep një menaxher i kanalit. Kur rreshti thotë se roli duhet rinovuar, hapni kanalin dhe rinovojeni.",
+      "<strong>Let it run research</strong> — e lejon të hulumtojë kompani dhe tregje. E lejon një zotërues ose administrator i organizatës te faqja e shërbimit të kërkimit. Kur kërkimi nuk është i ndezur për ekipin, rreshti thotë ta ndizni së pari.",
+      "<strong>Connect your team’s client records</strong> — ekipi zgjedh ku ruhen regjistrimet e klientëve të tij. Shfaqet deri sa të bëhet ky zgjedhje.",
+      "<strong>Let this agent read client records</strong> — ndez mjetin që lexon regjistrimet e klientëve. E bën një zotërues ose administrator i organizatës; rreshti hap çelësin te Qasja e agjentit."
+    ],
+    "rowsAfter": "Një rresht që nuk mund ta bëni vetë thotë kush mund ta bëjë dhe nuk ka lidhje. Kur çdo rresht është bërë, lista zëvendësohet nga një rresht i vetëm: <strong>Ready.</strong> <strong>Open its project conversation to give it work.</strong>",
+    "notes": [
+      "Deri sa Nessie të publikojë metodën e shitjeve me të cilën punon Drejtori i shitjeve, karta e tij thotë <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> Deri atëherë nuk mund të punësohet.",
+      "Një ekip ka një Drejtor shitjesh. Kur të punësohet, karta thotë <strong>In this team</strong> dhe e hap. Nëse një agjent tjetër i ekipit e ka tashmë emrin e tij, riemërtoni atë agjent dhe punësoni përsëri.",
+      "Punësimi nuk ndez asnjë mjet të mbrojtur. Kërkimin, regjistrimet e klientëve, një shfletues dhe pjesën tjetër i japin ata që i japin gjithmonë.",
+      "E lexon metodën e shitjeve në fillim të çdo detyre. Nëse metoda tërhiqet, nuk mund të nisë detyrë derisa të publikohet përsëri."
+    ]
+  },
   "page": {
     "title": "Faqja e agjentit",
     "intro": "Çdo gjë për një agjent është në faqen e tij, në gjashtë skeda. Një person që e menaxhon agjentin redakton drejtpërdrejt, dhe çdo ndryshim ruhet sapo bëhet; çdokush tjetër i sheh të njëjtat skeda vetëm për lexim.",
     "items": [
-      "<strong>Rreth</strong> — çdo gjë që kërkon vëmendje, emri dhe përshkrimi i shkurtër, udhëzimet e tij, modeli i tij dhe ku punon.",
+      "<strong>Rreth</strong> — çdo gjë që kërkon vëmendje, emri dhe përshkrimi i shkurtër i tij, udhëzimet, modeli dhe ku punon. Një agjent i punësuar nga <strong>Ofruar nga Nessie</strong> shfaq këtu edhe <strong>Për të filluar</strong>.",
       "<strong>Aftësitë</strong> — aftësitë që udhëheqin mënyrën si punon.",
       "<strong>Detyrat</strong> — lista të ripërdorshme kontrolli që ai i kalon, kur detyrat janë të aktivizuara.",
       "<strong>Nën-agjentët</strong> — specialistët ku mund t’i kalojë punë.",
@@ -80,6 +107,15 @@
       "Mbajini sekretet jashtë udhëzimeve dhe dokumenteve: kushdo që mund t’i lexojë dokumentet e agjentit mund t’i lexojë edhe ato."
     ]
   },
+  "skills": {
+    "title": "Jepini aftësi",
+    "intro": "Një aftësi është një set udhëzimesh i publikuar për një lloj pune, si metoda e shitjeve e Nessie. Skeda <strong>Aftësitë</strong> e agjentit liston aftësitë që mund të përdorë, secila me dy çelësa.",
+    "items": [
+      "<strong>… can use this</strong>, me emrin e agjentit — agjenti e di që aftësia ekziston dhe e hap kur e kërkon një detyrë.",
+      "<strong>Read it at the start of every task</strong> — agjenti merr faqen kryesore të aftësisë në fillim të çdo detyre. Një aftësi mund të ketë më shumë faqe. Agjentit i thuhen emrat e tyre dhe lexon një faqe vetëm kur e kërkon detyra."
+    ],
+    "note": "Prandaj një aftësi që lexohet në fillim të çdo detyre duhet të mbajë në faqen kryesore çfarë i duhet çdo detyre. Nëse një aftësi e caktuar të lexohet në fillim të çdo detyre tërhiqet, agjenti nuk mund të nisë detyrë derisa të publikohet përsëri."
+  },
   "access": {
     "title": "Zgjidhni çfarë mund të përdorë",
     "intro": "Hapni skedën <strong>Të avancuara</strong> të agjentit dhe zgjidhni <strong>Qasja</strong>. Çdo ndërrues ruhet sapo e shtypni, dhe ndërruesi i një seksioni e ndez ose e fik të gjithë seksionin.",
@@ -89,7 +125,8 @@
       "<strong>Seancat e programimit</strong> — leje të veçanta për leximin dhe kontrollin e seancave. Aktivizimi i një lejeje nuk e bën të disponueshëm një veprim që nuk mbështetet.",
       "<strong>Shfletuesi në cloud</strong> — e lejon agjentin të përdorë faqe interneti në shfletuesin e ekipit. Një pronar ose administrator i organizatës e aktivizon. Shihni <browsers>agjentët me shfletues</browsers>.",
       "<strong>Email</strong> — i jep agjentit një adresë emaili të vet.",
-      "<strong>Kompjuterët, aplikacionet dhe kërkimi</strong> — në cilët kompjuterë mund të punojë zgjidhet te skeda <strong>Agjentët</strong> e secilit kompjuter, cilat aplikacione të lidhura te <strong>Agjentët me qasje</strong> të secilës aplikacion, dhe kërkimi te faqja e shërbimit të kërkimit. Çdo rresht lidhet atje."
+      "<strong>Kompjuterët, aplikacionet dhe kërkimi</strong> — në cilët kompjuterë mund të punojë zgjidhet te skeda <strong>Agjentët</strong> e secilit kompjuter, cilat aplikacione të lidhura te <strong>Agjentët me qasje</strong> të secilës aplikacion, dhe kërkimi te faqja e shërbimit të kërkimit. Çdo rresht lidhet atje.",
+      "<strong>Kanalet Clients</strong> — çdo kanal Clients ku është agjenti në këtë ekip: lloji i tij, roli i agjentit aty, nëse agjenti ka udhëzime për të, dhe për një bisedë në faqe interneti dosjet nga të cilat përgjigjet dhe përgjigjet automatike të sotme. Çdo rresht hap faqen e kanalit, ku ndryshohen roli dhe udhëzimet. Seksioni thotë edhe: “When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
     ],
     "check": "<strong>Kontrollo qasjen</strong> shpjegon me fjalë të thjeshta çfarë mund të arrijë agjenti dhe pse.",
     "protected": "Shfletuesi në cloud, projektet dhe mjetet e tjera të mbrojtura i jepen nga një pronar ose administrator i organizatës.",
@@ -223,7 +260,7 @@
   "words": {
     "title": "Çfarë do të thonë fjalët",
     "items": [
-      "<strong>Ofruar nga Nessie</strong> — agjent i integruar. Mund ta lexoni faqen e tij, por konfigurimi i tij ndryshon vetëm kur përditësohet Nessie.",
+      "<strong>Ofruar nga Nessie</strong> — te një agjent: një agjent i integruar. Mund ta lexoni faqen e tij, por konfigurimi i tij ndryshon vetëm kur përditësohet Nessie. Në Agent Store: rafti i agjentëve që ekipi juaj mund t’i punësojë dhe që pastaj bëhen të ekipit tuaj.",
       "<strong>Privat</strong> / <strong>I përbashkët</strong> — kush mund ta shohë agjentin dhe ta përdorë.",
       "<strong>I zotëruar nga ju</strong> / <strong>I zotëruar nga ekipi</strong> — kush mund ta ndryshojë.",
       "<strong>Ndihmës</strong> — një agjent i përkohshëm që nisi një tjetër për një pjesë të punës së tij.",
