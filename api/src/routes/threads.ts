@@ -239,6 +239,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       rootMessageId: body.rootMessageId,
       lastReadMessageId: body.lastReadMessageId,
+      sourceActor: actorContext,
       threadId: thread.id,
       userId: actorContext.actor.actorId,
     })

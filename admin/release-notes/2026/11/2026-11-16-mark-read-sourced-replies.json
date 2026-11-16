@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Mark read works for replies an agent wrote from your team's sources",
+  "changes": [
+    "Mark read in Threads, and opening a reply thread, now clear the unread count for a reply an agent wrote from a project, team or other restricted source. The server refused these acknowledgements, so the thread stayed unread however often it was opened.",
+    "Unread direct-message previews no longer show a message you can read as restricted."
+  ]
+}
