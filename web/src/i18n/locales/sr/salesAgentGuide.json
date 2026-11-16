@@ -38,7 +38,7 @@
       },
       {
         "term": "Alati Odlazne pošte",
-        "meaning": "<strong>Pripremi poruke klijentima</strong>, <strong>Pročitaj vraćene poruke</strong> i <strong>Ponovo napiši poruke klijentima</strong>. Stavljaju poruke u Odlaznu poštu; nijedan od njih ne šalje."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong>. Stavljaju poruke u Odlaznu poštu, u njoj čitaju sve liste i prepisuju ono što vratite; nijedan od njih ne šalje."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "CRM vašeg tima. Pogledajte <crm>Kontakti i CRM</crm>.",
       "Imejl kanal ili broj telefona u Klijentima sa kojeg će poruke izlaziti. Pogledajte <channels>Kanali za kupce</channels>.",
       "Vlasnik ili administrator organizacije za alate koje samo oni mogu dodeliti."
+    ]
+  },
+  "hire": {
+    "title": "Ili angažujte Direktora prodaje",
+    "text": [
+      "Umesto da u sledećem koraku pravite sopstvenog agenta, možete da angažujete <strong>Direktora prodaje</strong> koga obezbeđuje Nessie. Radi prema Nessie-jevoj prodajnoj metodi, koju čita na početku svakog zadatka. Postaje običan deljeni agent vašeg tima i možete da ga menjate."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> › <strong>Prodavnica agenata</strong> i pod <strong>Obezbeđuje Nessie</strong> pritisnite <strong>Angažuj</strong> na kartici <strong>Direktor prodaje</strong>.",
+      "Na njegovoj stranici prođite <strong>Prvi koraci</strong>: dodajte ga u razgovor projekta, dajte mu ulogu na kanalu u Klijentima, dozvolite mu istraživanje i čitanje zapisa klijenata. Svaki red otvara mesto na kome se to podešava.",
+      "Zatim mu dajte listu u Dokumentima i zadatak, kao u koracima ispod."
+    ],
+    "after": [
+      "Dok Nessie ne objavi prodajnu metodu, kartica kaže da Direktor prodaje još nije dostupan i ne može se angažovati. Više o angažovanju i svakom redu: <hire>Angažujte agenta koga obezbeđuje Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Otvorite <strong>Admin</strong> › <strong>Klijenti</strong> i imejl kanal ili broj telefona sa kog će poruke izlaziti.",
       "Pod <strong>Agenti</strong>, pritisnite <strong>Izaberi agenta</strong> i izaberite ga. Na imejl kanalu izaberite <strong>Na zahtev</strong>: „Čita i priprema nacrte kada se zatraži. Pregledajte imejl i sami pritisnite Pošalji.“ Na drugim kanalima ista uloga se zove <strong>Pomaže na zahtev</strong>.",
       "Pritisnite <strong>Dodaj agenta</strong>. Zadržite svakog agenta koji već odgovara na kanal; ovaj samo pomaže kada se zatraži.",
-      "Na kartici <strong>Pristup</strong> agenta, pretražite alate za <strong>klijent</strong> i proverite da su <strong>Pripremi poruke klijentima</strong>, <strong>Pročitaj vraćene poruke</strong> i <strong>Ponovo napiši poruke klijentima</strong> uključeni."
+      "Na kartici <strong>Pristup</strong> agenta, pretražite alate za <strong>client</strong> i proverite da su <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong> uključeni."
     ],
     "after": [
       "Alati i kanal su dva zasebna koraka. Sa uključenim alatima, ali bez agenta na kanalu, nema odakle da priprema poruke.",
@@ -151,7 +165,7 @@
       "Izmenite reči ako želite, pa je pošaljite, zakažite ili ostavite osobi koja odgovara na taj kanal."
     ],
     "after": [
-      "Reči pogrešne? <strong>Vrati agentu…</strong> sa beleškom. Agent je čita pomoću <strong>Pročitaj vraćene poruke</strong> i vraća ponovno napisanu verziju označenu sa <strong>Ponovo napisano</strong>.",
+      "Reči pogrešne? <strong>Vrati agentu…</strong> sa beleškom. Agent je čita pomoću <strong>Read The Outbox</strong> i vraća ponovno napisanu verziju označenu sa <strong>Ponovo napisano</strong>.",
       "Dokazi pogrešni, na primer pogrešan red ili pogrešna firma? Ponovno pisanje menja samo predmet, tekst i razlog, a ne dokaze. Pritisnite <strong>Preskoči</strong>, recite agentu šta nije u redu i zamolite ga da pripremi zamenu kao novi zahtev, navodeći u razlogu koju poruku zamenjuje. Stari zahtev već drži tu adresu i neće je primiti dvaput. Preskočena poruka ostaje pod <strong>Preskočeno</strong>; odložena je, a ne obrisana."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Dobro je znati",
     "items": [
-      "Priprema ništa ne šalje. Samo osoba koja može da odgovara na tom kanalu može da šalje njegove poruke.",
+      "Priprema ništa ne šalje. Odlaznu poštu može da čita svako u timu, ali njene poruke može da šalje samo osoba koja može da odgovara na tom kanalu.",
       "<strong>Proveri pristup</strong> na kartici <strong>Pristup</strong> agenta jednostavnim rečima kaže čemu može da dođe i zašto.",
       "Istraživanje agenta radi na njegovom modelu i troši timske kredite, osim ako njegov model radi na vašem računaru: pogledajte <localModels>AI modeli na sopstvenim računarima</localModels>.",
-      "Poruke iz Odlazne pošte su za jednu osobu. Da pošaljete istu poruku celoj listi, koristite seriju masovnih poruka: pogledajte <outreach>Masovne poruke i Odlaznu poštu</outreach>."
+      "Poruke iz Odlazne pošte su za jednu osobu. Da pošaljete istu poruku celoj listi, koristite seriju masovnih poruka: pogledajte <outreach>Masovne poruke i Odlaznu poštu</outreach>.",
+      "Agent čita Odlaznu poštu svojih kanala u svim listama, uključujući šta je poslato, da li je stiglo i da li je kupac odgovorio. Njegov planirani rad može da čita i Klijente, pa nedeljni pregled ne treba nikoga uz sebe. Zapisi klijenata u planiranom radu čitaju se kao osoba koja je napravila raspored.",
+      "Odlazna pošta sadrži imejlove i tekstualne poruke. Prva poruka firmi na Facebooku ili Instagramu umesto toga odlazi iz pregledača tima, dok ste sa agentom u razgovoru projekta. Agent vam pokazuje nalog i tačne reči i šalje tek kada pristanete. Nessie vas pre slanja ne pita ponovo, zato pročitajte reči pre nego što pristanete. Šalje jednu po jednu poruku, nikada skupno niti po rasporedu. Pregledaču tima treba dozvola vlasnika ili administratora: pogledajte <browsers>Agenti sa pregledačima</browsers>."
     ]
   }
 }

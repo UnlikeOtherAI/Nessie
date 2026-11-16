@@ -38,7 +38,7 @@
       },
       {
         "term": "Orodja odhodnega nabiralnika",
-        "meaning": "<strong>Pripravi sporočila strankam</strong>, <strong>Preberi vrnjena sporočila</strong> in <strong>Prepiši sporočila strankam</strong>. Postavijo sporočila v odhodni nabiralnik; nobeno ne pošlje."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> in <strong>Rewrite Client Messages</strong>. Postavijo sporočila v Odhodni nabiralnik, v njem berejo vse sezname in prepišejo, kar pošljete nazaj; nobeno ne pošlje."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "CRM vaše ekipe. Glejte <crm>Stiki in CRM</crm>.",
       "Kanal e-pošte ali telefonska številka v Clients, s katerih bodo odšla sporočila. Glejte <channels>Kanali za stranke</channels>.",
       "Lastnik ali skrbnik organizacije, ki mu lahko predate orodja, ki jih lahko dodeli samo on."
+    ]
+  },
+  "hire": {
+    "title": "Ali najemite direktorja prodaje",
+    "text": [
+      "Namesto da v naslednjem koraku ustvarite lastnega agenta, lahko najamete <strong>Direktorja prodaje</strong>, ki ga zagotavlja Nessie. Dela po Nessiejevi prodajni metodi, ki jo prebere na začetku vsake naloge. Postane navaden skupni agent vaše ekipe in ga lahko spreminjate."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> › <strong>Agent Store</strong> in pod <strong>Zagotavlja Nessie</strong> pritisnite <strong>Najemi</strong> na kartici <strong>Direktor prodaje</strong>.",
+      "Na njegovi strani pojdite po <strong>Prvi koraki</strong>: dodajte ga v pogovor projekta, dajte mu vlogo na kanalu v Clients, dovolite mu raziskave in branje zapisov strank. Vsaka vrstica odpre mesto, kjer se to nastavi.",
+      "Nato mu dajte seznam v Dokumentih in nalogo, kot v korakih spodaj."
+    ],
+    "after": [
+      "Dokler Nessie ne objavi prodajne metode, kartica pravi, da Direktor prodaje še ni na voljo, in ga ni mogoče najeti. Več o najemu in vsaki vrstici: <hire>Najemite agenta, ki ga zagotavlja Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Odprite <strong>Admin</strong> › <strong>Clients</strong> in kanal e-pošte ali telefonsko številko, s katere bodo odšla sporočila.",
       "Pod <strong>Agenti</strong> pritisnite <strong>Izberi agenta</strong> in ga izberite. Pri kanalu e-pošte izberite <strong>Na zahtevo</strong>: „Bere in pripravlja, ko je vprašan. Pregledajte e-pošto in jo sami pošljite.“ Pri drugih kanalih se ista vloga imenuje <strong>Pomaga, ko ga kdo prosi</strong>.",
       "Pritisnite <strong>Dodaj agenta</strong>. Ohranite vsakega agenta, ki že odgovarja na kanal; ta samo pomaga, ko ga kdo prosi.",
-      "Na zavihku <strong>Dostop</strong> agenta poiščite orodja za <strong>stranke</strong> in preverite, ali so <strong>Pripravi sporočila strankam</strong>, <strong>Preberi vrnjena sporočila</strong> in <strong>Prepiši sporočila strankam</strong> vklopljeni."
+      "Na zavihku <strong>Dostop</strong> agenta poiščite orodja za <strong>client</strong> in preverite, ali so <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> in <strong>Rewrite Client Messages</strong> vklopljeni."
     ],
     "after": [
       "Orodja in kanal sta dva ločena koraka. Če so orodja vklopljena, agent pa ni dodan kanalu, nima kje pripravljati sporočil.",
@@ -151,7 +165,7 @@
       "Po želji uredite besedilo, nato ga pošljite, načrtujte ali pustite osebi, ki odgovarja na ta kanal."
     ],
     "after": [
-      "Besedila niso prava? <strong>Pošlji nazaj agentu…</strong> z opombo. Agent jo prebere z <strong>Preberi vrnjena sporočila</strong> in vrne prepis, označen z <strong>Prepisano</strong>.",
+      "Besedila niso prava? <strong>Pošlji nazaj agentu…</strong> z opombo. Agent jo prebere z <strong>Read The Outbox</strong> in vrne prepis, označen z <strong>Prepisano</strong>.",
       "Dokazi niso pravi, na primer napačna vrstica ali napačno podjetje? Prepis spremeni samo zadevo, besedilo in razlog, ne pa dokazov. Pritisnite <strong>Preskoči</strong>, agentu povejte, kaj je bilo narobe, in ga prosite, naj pripravi nadomestilo kot novo zahtevo, v razlogu pa navede, katero sporočilo nadomešča. Stara zahteva že ima ta naslov in ga ne sprejme dvakrat. Preskočeno sporočilo ostane pod <strong>Preskočeno</strong>; je odloženo, ne izbrisano."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Dobro je vedeti",
     "items": [
-      "Priprava ne pošlje ničesar. Samo oseba, ki lahko odgovori na tem kanalu, lahko pošlje njegova sporočila.",
+      "Priprava ne pošlje ničesar. Odhodni nabiralnik lahko bere vsak v ekipi, njegova sporočila pa lahko pošlje samo oseba, ki lahko odgovarja na tem kanalu.",
       "<strong>Preveri dostop</strong> na zavihku <strong>Dostop</strong> agenta z besedami pove, kaj lahko doseže in zakaj.",
       "Raziskave agenta tečejo na njegovem modelu in porabljajo kredite vaše ekipe, razen če njegov model teče na vašem računalniku: glejte <localModels>modele UI na lastnih računalnikih</localModels>.",
-      "Sporočila v odhodnem nabiralniku so za eno osebo vsako. Za pošiljanje istega sporočila celotnemu seznamu uporabite serijo obveščanja: glejte <outreach>Obveščanje in odhodni nabiralnik</outreach>."
+      "Sporočila v odhodnem nabiralniku so za eno osebo vsako. Za pošiljanje istega sporočila celotnemu seznamu uporabite serijo obveščanja: glejte <outreach>Obveščanje in odhodni nabiralnik</outreach>.",
+      "Agent bere Odhodni nabiralnik svojih kanalov v vseh seznamih, tudi kaj je bilo poslano, ali je prispelo in ali je stranka odgovorila. Njegovo načrtovano delo lahko bere tudi Clients, zato tedenski pregled ne potrebuje nikogar zraven. Zapisi strank se pri načrtovanem delu berejo kot oseba, ki je ustvarila urnik.",
+      "Odhodni nabiralnik vsebuje e-pošto in besedilna sporočila. Prvo sporočilo podjetju na Facebooku ali Instagramu namesto tega odide iz brskalnika ekipe, medtem ko ste z agentom v pogovoru projekta. Agent vam pokaže račun in točne besede ter pošlje šele, ko se strinjate. Nessie pred pošiljanjem ne vpraša znova, zato besede preberite, preden se strinjate. Pošilja eno sporočilo naenkrat, nikoli skupinsko ali po urniku. Brskalnik ekipe potrebuje dovoljenje lastnika ali skrbnika: glejte <browsers>Agenti z brskalniki</browsers>."
     ]
   }
 }
