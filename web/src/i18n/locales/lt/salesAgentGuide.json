@@ -38,7 +38,7 @@
       },
       {
         "term": "Siuntimo dėžutės įrankiai",
-        "meaning": "<strong>Ruošti kliento žinutes</strong>, <strong>Skaityti grąžintas žinutes</strong> ir <strong>Perrašyti kliento žinutes</strong>. Jie deda žinutes į Siuntimo dėžutę; nė vienas neišsiunčia."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ir <strong>Rewrite Client Messages</strong>. Jie deda žinutes į Siuntimo dėžutę, skaito visus joje esančius sąrašus ir perrašo tai, ką grąžinate; nė vienas neišsiunčia."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "Komandos CRM. Žr. <crm>Kontaktai ir CRM</crm>.",
       "El. pašto kanalas ar telefono numeris „Klientuose“, iš kurio išeis žinutės. Žr. <channels>Klientų kanalai</channels>.",
       "Organizacijos savininkas ar administratorius, kurie suteiktų įrankius, kuriuos gali suteikti tik jie."
+    ]
+  },
+  "hire": {
+    "title": "Arba pasamdykite Pardavimų direktorių",
+    "text": [
+      "Užuot kitame žingsnyje kūrę savo agentą, galite pasamdyti Nessie teikiamą <strong>Pardavimų direktorių</strong>. Jis laikosi Nessie pardavimų metodo, kurį skaito kiekvienos užduoties pradžioje. Jis tampa įprastu jūsų komandos bendru agentu, ir galite jį keisti."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>Agentų parduotuvė</strong> ir skiltyje <strong>Teikia Nessie</strong> paspauskite <strong>Pasamdyti</strong> kortelėje <strong>Pardavimų direktorius</strong>.",
+      "Jo puslapyje atlikite <strong>Darbo pradžia</strong>: pridėkite jį prie projekto pokalbio, suteikite vaidmenį Klientų kanale, leiskite atlikti tyrimus ir skaityti klientų įrašus. Kiekviena eilutė atidaro vietą, kur tai nustatoma.",
+      "Tada duokite jam sąrašą Docs ir užduotį, kaip nurodyta toliau esančiuose žingsniuose."
+    ],
+    "after": [
+      "Kol Nessie nepaskelbs pardavimų metodo, kortelėje parašyta, kad Pardavimų direktorius dar nepasiekiamas, ir jo pasamdyti negalima. Daugiau apie samdymą ir kiekvieną eilutę: <hire>Pasamdykite Nessie teikiamą agentą</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Atidarykite <strong>Administravimas</strong> › <strong>Klientai</strong> ir el. pašto kanalą ar telefono numerį, iš kurio išeis žinutės.",
       "Skiltyje <strong>Agentai</strong> paspauskite <strong>Pasirinkti agentą</strong> ir jį pasirinkite. El. pašto kanale pasirinkite <strong>Pagal prašymą</strong>: „Skaito ir rengia juodraščius, kai paprašoma. Peržiūrėkite laišką ir patys paspauskite Siųsti.“ Kituose kanaluose tas pats vaidmuo vadinasi <strong>Padeda, kai paprašoma</strong>.",
       "Paspauskite <strong>Pridėti agentą</strong>. Palikite bet kurį agentą, kuris jau atsako kanale; šis tik padeda, kai paprašoma.",
-      "Agento skirtuke <strong>Prieiga</strong> ieškokite įrankių pagal <strong>klientas</strong> ir patikrinkite, ar įjungti <strong>Ruošti kliento žinutes</strong>, <strong>Skaityti grąžintas žinutes</strong> ir <strong>Perrašyti kliento žinutes</strong>."
+      "Agento skirtuke <strong>Prieiga</strong> ieškokite įrankių pagal <strong>client</strong> ir patikrinkite, ar įjungti <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ir <strong>Rewrite Client Messages</strong>."
     ],
     "after": [
       "Įrankiai ir kanalas yra du atskiri žingsniai. Jei įrankiai įjungti, bet agento nėra kanale, jis neturi iš kur ruošti žinučių.",
@@ -151,7 +165,7 @@
       "Pakeiskite žodžius, jei norite, tada išsiųskite, suplanuokite ar palikite asmeniui, kuris atsako tame kanale."
     ],
     "after": [
-      "Žodžiai netinka? <strong>Grąžinti agentui…</strong> su pastaba. Agentas ją perskaito su <strong>Skaityti grąžintas žinutes</strong> ir grąžina perrašymą, pažymėtą <strong>Perrašyta</strong>.",
+      "Žodžiai netinka? <strong>Grąžinti agentui…</strong> su pastaba. Agentas ją perskaito su <strong>Read The Outbox</strong> ir grąžina perrašymą, pažymėtą <strong>Perrašyta</strong>.",
       "Įrodymai netinka, pavyzdžiui, netinkama eilutė ar įmonė? Perrašymas keičia tik temą, tekstą ir priežastį, o ne įrodymus. Paspauskite <strong>Praleisti</strong>, pasakykite agentui, kas buvo neteisinga, ir paprašykite parengti pakaitalą kaip naują užklausą, priežastyje nurodydami, kurią žinutę jis pakeičia. Senoji užklausa jau turi tą adresą ir jo dar kartą nepriims. Praleista žinutė lieka skiltyje <strong>Praleista</strong>; ji nukelta į šalį, o ne ištrinta."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Verta žinoti",
     "items": [
-      "Ruošimas nieko neišsiunčia. Tik asmuo, kuris gali atsakyti tame kanale, gali siųsti jo žinutes.",
+      "Ruošimas nieko neišsiunčia. Siuntimo dėžutę gali skaityti visi komandos nariai, bet jos žinutes siųsti gali tik asmuo, galintis atsakyti tame kanale.",
       "<strong>Patikrinti prieigą</strong> agento skirtuke <strong>Prieiga</strong> paprastais žodžiais nurodo, ką jis gali pasiekti ir kodėl.",
       "Agento tyrimas veikia pagal jo modelį ir naudoja jūsų komandos kreditus, nebent jo modelis veikia jūsų kompiuteryje: žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
-      "Siuntimo dėžutės žinutės skirtos po vienam asmeniui. Norėdami išsiųsti tą pačią žinutę visam sąrašui, naudokite siuntimo paketą: žr. <outreach>Siuntimas ir Siuntimo dėžutė</outreach>."
+      "Siuntimo dėžutės žinutės skirtos po vienam asmeniui. Norėdami išsiųsti tą pačią žinutę visam sąrašui, naudokite siuntimo paketą: žr. <outreach>Siuntimas ir Siuntimo dėžutė</outreach>.",
+      "Agentas skaito savo kanalų Siuntimo dėžutę kiekviename sąraše, įskaitant tai, kas išsiųsta, ar pasiekė ir ar klientas atsakė. Jo suplanuotas darbas taip pat gali skaityti Klientus, todėl savaitinei peržiūrai niekam nereikia būti šalia. Klientų įrašai suplanuotame darbe skaitomi kaip tas, kas sukūrė tvarkaraštį.",
+      "Siuntimo dėžutėje yra el. laiškai ir tekstinės žinutės. Pirma žinutė įmonei „Facebook“ ar „Instagram“ vietoj to išeina iš komandos naršyklės, kol esate su agentu projekto pokalbyje. Agentas parodo jums paskyrą ir tikslius žodžius ir siunčia tik jums sutikus. Nessie prieš siųsdama nebeklausia dar kartą, todėl perskaitykite žodžius prieš sutikdami. Jis siunčia po vieną žinutę, niekada ne partijomis ir ne pagal tvarkaraštį. Komandos naršyklei reikia savininko ar administratoriaus leidimo: žr. <browsers>agentai su naršyklėmis</browsers>."
     ]
   }
 }
