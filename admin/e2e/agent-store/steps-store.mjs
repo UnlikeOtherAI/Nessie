@@ -106,7 +106,8 @@ export const storeSteps = async (context, viewport) => {
   const paged = await openAt(context, '/admin/agent-store', { searchPage: '4' })
   await paged.getByTestId('agent-store-search-input').fill('helper')
   await paged.getByTestId('agent-store-search-results').waitFor()
-  const cards = paged.getByTestId('agent-store-search-shelf').locator('[data-testid^="agent-listing-card-"]')
+  // One "open" control per card; a card's other parts carry test ids of their own.
+  const cards = paged.getByTestId('agent-store-search-shelf').getByTestId('agent-listing-card-open')
   await paged.getByTestId('agent-store-search-load-more').waitFor()
   assert.equal(await cards.count(), 4, 'the first page of matches')
   assert.match(await paged.getByTestId('agent-store-search-load-more').innerText(), /^Load more \(\d+ left\)$/)
@@ -114,7 +115,7 @@ export const storeSteps = async (context, viewport) => {
   await shoot(paged, viewport, 'store-search-load-more')
   await paged.getByTestId('agent-store-search-load-more').click()
   await paged.waitForFunction(() => document.querySelectorAll(
-    '[data-testid="agent-store-search-shelf"] [data-testid^="agent-listing-card-"]').length > 4)
+    '[data-testid="agent-store-search-shelf"] [data-testid="agent-listing-card-open"]').length > 4)
   await paged.close()
 
   // Nothing published at all: the one way forward is to publish.
