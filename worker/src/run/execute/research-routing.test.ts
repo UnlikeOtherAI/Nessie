@@ -44,7 +44,7 @@ test('the brief contract routes deep work to a DeepWater brief, with consent fir
   assert.match(block, /mcp_research_scope_launch at the brief's current revision/)
   assert.match(block, /Never start a second research/)
   // N7: a refusal in a private conversation hands the person the Research button.
-  assert.match(block, /refused because this conversation is private, do not retry/)
+  assert.match(block, /from someone other than the person asking, do not retry/)
   assert.match(block, /Research button in this chat/)
   assert.match(block, /web_search directly/)
   assert.doesNotMatch(block, /mcp_research_start\b/)
@@ -129,7 +129,7 @@ test('the smart gathering doorway uses only admitted methods and replaces compet
   const deep = buildResearchRoutingBlock(facts({ hasCapabilityUse: true, hasWebFetch: true,
     researchTools: new Set(BRIEF_TOOLS) }))!
   assert.match(deep, /go-ahead in this thread/)
-  assert.match(deep, /refused because this conversation is private, do not retry/)
+  assert.match(deep, /from someone other than the person asking, do not retry/)
   assert.match(deep, /capability_use/)
   assert.equal(buildResearchRoutingBlock(facts({ hasCapabilityUse: true, hasWebFetch: true,
     isHandoffTurn: true })), null)
