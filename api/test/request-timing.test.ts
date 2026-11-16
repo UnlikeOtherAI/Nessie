@@ -137,3 +137,15 @@ test('Timing-Allow-Origin is granted only to an origin CORS trusts', async () =>
   assert.equal(await allowedFor(), undefined)
   await app.close()
 })
+
+
+test('explicit admission returns its result and records timing on success and failure', async () => {
+  const { createRequestTiming, runWithRequestTiming } = await import('@nessie/runtime')
+  const { timeAdmission } = await import('../src/lib/request-timing.js')
+  const timing = createRequestTiming({ uoaOrigin: null, route: '/api/shell/boot', method: 'GET' })
+  const result = { admitted: true }
+  assert.equal(await runWithRequestTiming(timing, () => timeAdmission(async () => result)), result)
+  const failure = new Error('Fixture admission failure')
+  await assert.rejects(runWithRequestTiming(timing, () => timeAdmission(async () => { throw failure })), failure)
+  assert.equal(timing.admission.count, 2)
+})

@@ -1,3 +1,5 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { UoaOrgMeRequestScope } from '@nessie/runtime'
 import { getUoaBillingAccess } from '../services/uoa-billing-access.js'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput } from '../lib/api.js'
@@ -17,8 +19,7 @@ export const registerBillingOrganisationRoutes = (
     if (!actor) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(await getUoaBillingAccess(deps.prisma, actor,
-        { ...upstream, assuranceResolver: deps.uoaAssuranceResolver }))
+      return createApiResponse(await readBillingAccess(deps, { actor }, upstream))
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response
@@ -71,3 +72,7 @@ export const registerBillingOrganisationRoutes = (
     }
   })
 }
+
+export const readBillingAccess = (deps: Pick<RouteDeps, 'prisma' | 'uoaAssuranceResolver'>,
+  input: { actor: AuthorizedActionContext; uoaReadScope?: UoaOrgMeRequestScope }, upstream: UoaBillingClientDeps = {},
+) => getUoaBillingAccess(deps.prisma, input.actor, { ...upstream, assuranceResolver: deps.uoaAssuranceResolver })

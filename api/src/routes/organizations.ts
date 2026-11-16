@@ -1,3 +1,4 @@
+import type { UoaOrgMeRequestScope } from '@nessie/runtime'
 import { organizationLiveSummary } from '../services/organization-live-summary.js'
 import { registerOrganizationSsoRoutes } from './organization-sso.js'
 import { Prisma } from '@prisma/client'
@@ -160,35 +161,11 @@ export const registerOrganizationRoutes = (
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const organizationId = actorContext.tenant.organizationId
-    const userId = actorContext.actor.actorId
-
-    const organization = await prisma.organization.findUnique({ where: { id: organizationId } })
-    if (!organization) {
-      sendApiError(reply, 404, 'ORGANIZATION_NOT_FOUND', 'Organization not found')
-      return reply
+    try { return createApiResponse(await readCurrentOrganization(deps, { actor: actorContext }, rosterDeps)) }
+    catch (error) {
+      if (!(error instanceof CurrentOrganizationNotFoundError)) throw error
+      return sendApiError(reply, 404, 'ORGANIZATION_NOT_FOUND', 'Organization not found')
     }
-
-    const membership = await prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-    })
-    const administration = await resolveOrganizationAdministrationAccess(
-      { actorContext, localRole: membership?.role ?? null, organization },
-      rosterDeps,
-    )
-
-    return createApiResponse(
-      OrganizationSummarySchema.parse({
-        id: organization.id,
-        ...await organizationLiveSummary(organization, actorContext.actionContext.uoaIdentity,
-          membership?.role ?? null, rosterDeps),
-        logoAttachmentId: organization.logoAttachmentId ?? null,
-        stripImageMetadata: organization.stripImageMetadata,
-        nameManagedExternally: organization.externalOrgId !== null,
-        administration,
-        theme: organization.theme ?? null,
-      }),
-    )
   })
 
   app.patch('/api/organizations/current', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
@@ -357,5 +334,41 @@ export const registerOrganizationRoutes = (
       operation: 'download',
     }).catch(() => undefined)
     return reply.send(opened.stream)
+  })
+}
+
+export class CurrentOrganizationNotFoundError extends Error {}
+
+export const readCurrentOrganization = async (deps: Pick<RouteDeps, 'prisma' | 'uoaAssuranceResolver'>,
+  input: { actor: AuthorizedActionContext; uoaReadScope?: UoaOrgMeRequestScope }, upstream: UoaRosterDeps = {},
+) => {
+  const { prisma } = deps
+  const actorContext = input.actor
+  const rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...upstream, uoaReadScope: input.uoaReadScope }
+  const organizationId = actorContext.tenant.organizationId
+  const userId = actorContext.actor.actorId
+
+  const organization = await prisma.organization.findUnique({ where: { id: organizationId } })
+  if (!organization) {
+    throw new CurrentOrganizationNotFoundError()
+  }
+
+  const membership = await prisma.organizationMember.findUnique({
+    where: { organizationId_userId: { organizationId, userId } },
+  })
+  const administration = await resolveOrganizationAdministrationAccess(
+    { actorContext, localRole: membership?.role ?? null, organization },
+    rosterDeps,
+  )
+
+  return OrganizationSummarySchema.parse({
+    id: organization.id,
+    ...await organizationLiveSummary(organization, actorContext.actionContext.uoaIdentity,
+      membership?.role ?? null, rosterDeps),
+    logoAttachmentId: organization.logoAttachmentId ?? null,
+    stripImageMetadata: organization.stripImageMetadata,
+    nameManagedExternally: organization.externalOrgId !== null,
+    administration,
+    theme: organization.theme ?? null,
   })
 }
