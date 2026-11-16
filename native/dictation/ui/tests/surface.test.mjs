@@ -230,7 +230,7 @@ test('Alt+Shift saves on release in either order on Windows and Mac, without los
     await element('shortcut').onkeydown(chord(first === 'Alt' ? 'ShiftLeft' : 'AltLeft', { altKey: true, shiftKey: true }))
     assert.equal(calls.includes('shortcut'), false)
     await element('shortcut').onkeyup(chord(first + 'Left', first === 'Alt' ? { shiftKey: true } : { altKey: true }))
-    assert.equal(calls.includes('shortcut'), false)
+    assert.equal(state.settings.shortcut, 'Alt+Shift')
     await element('shortcut').onkeyup(chord(first === 'Alt' ? 'ShiftLeft' : 'AltLeft'))
     assert.equal(state.settings.shortcut, 'Alt+Shift')
     assert.equal(element('shortcut').hidden, true)
