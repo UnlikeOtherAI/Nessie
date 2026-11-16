@@ -7,12 +7,17 @@
     "inTeam": "In diesem Team",
     "hired": "Ist dem Team beigetreten. Seine Seite zeigt, was noch fehlt.",
     "hireError": "Der Agent konnte nicht eingestellt werden. Versuchen Sie es erneut.",
-    "nameTaken": "Dieses Team hat schon einen Agenten namens {{name}}. Benennen Sie ihn um und stellen Sie dann erneut ein."
+    "nameTaken": "Dieses Team hat schon einen Agenten namens {{name}}. Benennen Sie ihn um und stellen Sie dann erneut ein.",
+    "beforeHire": "Nach dem Einstellen legen Sie fest, wo er arbeitet und was er verwenden darf. Kunden antwortet er nur in Kanälen, denen Sie ihn hinzufügen.",
+    "openSkill": "Fähigkeit öffnen",
+    "loading": "Agenten von Nessie werden geladen…",
+    "error": "Die Agenten von Nessie konnten nicht geladen werden."
   },
   "recruit": {
     "salesDirector": {
       "name": "Vertriebsleiter",
-      "summary": "Findet Aufträge für das Unternehmen und hilft, sie zu gewinnen. Arbeitet aus einer Projektunterhaltung und Ihren Kunden-Kanälen."
+      "summary": "Findet Aufträge für das Unternehmen und hilft, sie zu gewinnen. Arbeitet aus einer Projektunterhaltung und Ihren Kunden-Kanälen.",
+      "unavailable": "Der Vertriebsleiter ist noch nicht verfügbar. Nessie muss zuerst seine Vertriebsmethode veröffentlichen."
     }
   },
   "setup": {
@@ -20,26 +25,42 @@
     "description": "Was dieser Agent noch für seine Arbeit braucht. Jeder Schritt öffnet die Stelle, an der er eingestellt wird.",
     "projectChannel": {
       "todo": "Fügen Sie ihn einer Projektunterhaltung hinzu, damit das Team ihm Arbeit geben kann",
-      "done": "Arbeitet in einer Projektunterhaltung"
+      "done": "Arbeitet in einer Projektunterhaltung",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, ihn einer Projektunterhaltung hinzuzufügen"
     },
     "clientsRole": {
       "todo": "Geben Sie ihm eine Rolle in einem Kunden-Kanal",
-      "done": "Hat eine Rolle in einem Kunden-Kanal"
+      "done": "Hat eine Rolle in einem Kunden-Kanal",
+      "renew": "Seine Rolle in einem Kunden-Kanal muss erneuert werden: Öffnen Sie den Kanal und erneuern Sie sie",
+      "ask": "Bitten Sie den Verwalter eines Kunden-Kanals, ihm dort eine Rolle zu geben",
+      "askRenew": "Seine Rolle in einem Kunden-Kanal muss erneuert werden: Bitten Sie den Verwalter dieses Kanals, sie zu erneuern"
     },
     "research": {
       "todo": "Erlauben Sie ihm Recherchen",
       "done": "Darf recherchieren",
-      "unavailable": "Schalten Sie Recherche für dieses Team ein und erlauben Sie sie dann dem Agenten"
+      "unavailable": "Schalten Sie Recherche für dieses Team ein und erlauben Sie sie dann dem Agenten",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, diesem Agenten Recherchen zu erlauben"
     },
     "clientRecords": {
-      "todo": "Erlauben Sie ihm, Kundendatensätze zu lesen",
-      "done": "Darf Kundendatensätze lesen"
+      "todo": "Erlauben Sie diesem Agenten, Kundendatensätze zu lesen",
+      "done": "Dieser Agent darf Kundendatensätze lesen",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, diesem Agenten das Lesen von Kundendatensätzen zu erlauben"
     },
     "skillPublished": {
-      "todo": "Veröffentlichen Sie die Fähigkeit sales-director. Bis dahin arbeitet der Agent ohne seine Methode."
+      "todo": "Veröffentlichen Sie die Fähigkeit sales-director. Bis sie veröffentlicht ist, kann dieser Agent keine Aufgabe beginnen."
+    },
+    "loading": "Wird geladen, was dieser Agent noch braucht…",
+    "error": "Was dieser Agent noch braucht, konnte nicht geladen werden.",
+    "ready": "Bereit.",
+    "readyOpen": "Öffnen Sie seine Projektunterhaltung, um ihm Arbeit zu geben.",
+    "clientRecordsConnected": {
+      "todo": "Verbinden Sie die Kundendatensätze Ihres Teams",
+      "done": "Die Kundendatensätze Ihres Teams sind verbunden",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, die Kundendatensätze Ihres Teams zu verbinden"
     }
   },
   "doorway": {
-    "hireSalesDirector": "Oder stellen Sie den Vertriebsleiter von Nessie ein"
+    "hireSalesDirector": "Oder stellen Sie den Vertriebsleiter von Nessie ein",
+    "hiredOnChannel": "Der Vertriebsleiter ist eingestellt. Geben Sie ihm eine Rolle in diesem Kanal."
   }
 }

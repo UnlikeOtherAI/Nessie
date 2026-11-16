@@ -7,12 +7,17 @@
     "inTeam": "In questo team",
     "hired": "Si è unito al team. La sua pagina mostra cosa gli serve ancora.",
     "hireError": "Non è stato possibile assumere l’agente. Riprova.",
-    "nameTaken": "Questo team ha già un agente chiamato {{name}}. Rinominalo, poi assumi di nuovo."
+    "nameTaken": "Questo team ha già un agente chiamato {{name}}. Rinominalo, poi assumi di nuovo.",
+    "beforeHire": "Dopo l’assunzione scegli dove lavora e cosa può usare. Risponde ai clienti solo sui canali a cui lo aggiungi.",
+    "openSkill": "Apri la competenza",
+    "loading": "Caricamento degli agenti forniti da Nessie…",
+    "error": "Non è stato possibile caricare gli agenti forniti da Nessie."
   },
   "recruit": {
     "salesDirector": {
       "name": "Direttore commerciale",
-      "summary": "Trova lavoro per l’azienda e aiuta a ottenerlo. Lavora dalla conversazione di un progetto e dai tuoi canali Clienti."
+      "summary": "Trova lavoro per l’azienda e aiuta a ottenerlo. Lavora dalla conversazione di un progetto e dai tuoi canali Clienti.",
+      "unavailable": "Il Direttore commerciale non è ancora disponibile. Nessie deve prima pubblicare il suo metodo di vendita."
     }
   },
   "setup": {
@@ -20,26 +25,42 @@
     "description": "Cosa serve ancora a questo agente per fare il suo lavoro. Ogni passaggio apre il punto in cui si imposta.",
     "projectChannel": {
       "todo": "Aggiungilo alla conversazione di un progetto, così il team può affidargli lavoro",
-      "done": "Lavora nella conversazione di un progetto"
+      "done": "Lavora nella conversazione di un progetto",
+      "ask": "Chiedi a un proprietario o amministratore del team di aggiungerlo alla conversazione di un progetto"
     },
     "clientsRole": {
       "todo": "Dagli un ruolo su un canale Clienti",
-      "done": "Ha un ruolo su un canale Clienti"
+      "done": "Ha un ruolo su un canale Clienti",
+      "renew": "Il suo ruolo su un canale Clienti va rinnovato: apri il canale e rinnovalo",
+      "ask": "Chiedi al responsabile di un canale Clienti di dargli un ruolo lì",
+      "askRenew": "Il suo ruolo su un canale Clienti va rinnovato: chiedi al responsabile di quel canale di rinnovarlo"
     },
     "research": {
       "todo": "Permettigli di fare ricerche",
       "done": "Può fare ricerche",
-      "unavailable": "Attiva la ricerca per questo team, poi permettila all’agente"
+      "unavailable": "Attiva la ricerca per questo team, poi permettila all’agente",
+      "ask": "Chiedi a un proprietario o amministratore del team di consentire le ricerche a questo agente"
     },
     "clientRecords": {
-      "todo": "Permettigli di leggere le schede clienti",
-      "done": "Può leggere le schede clienti"
+      "todo": "Permetti a questo agente di leggere le schede clienti",
+      "done": "Questo agente può leggere le schede clienti",
+      "ask": "Chiedi a un proprietario o amministratore del team di permettere a questo agente di leggere le schede clienti"
     },
     "skillPublished": {
-      "todo": "Pubblica la competenza sales-director. Fino ad allora l’agente lavora senza il suo metodo."
+      "todo": "Pubblica la competenza sales-director. Finché non è pubblicata, questo agente non può iniziare alcuna attività."
+    },
+    "loading": "Caricamento di ciò che serve ancora a questo agente…",
+    "error": "Non è stato possibile caricare ciò che serve ancora a questo agente.",
+    "ready": "Pronto.",
+    "readyOpen": "Apri la conversazione del suo progetto per dargli lavoro.",
+    "clientRecordsConnected": {
+      "todo": "Collega le schede clienti del tuo team",
+      "done": "Le schede clienti del tuo team sono collegate",
+      "ask": "Chiedi a un proprietario o amministratore del team di collegare le schede clienti del tuo team"
     }
   },
   "doorway": {
-    "hireSalesDirector": "Oppure assumi il direttore commerciale fornito da Nessie"
+    "hireSalesDirector": "Oppure assumi il direttore commerciale fornito da Nessie",
+    "hiredOnChannel": "Il Direttore commerciale è assunto. Dagli un ruolo su questo canale."
   }
 }

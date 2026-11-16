@@ -156,6 +156,8 @@ export type CreateAgentRecordInput = AgentOwnerSource & {
   provider?: string
   /** Internal creation path pins the selected curated route identity. */
   routingProfileId?: string
+  /** The Nessie recruit this agent is hired as; only `hireNessieRecruit` sets it (docs/standards/nessie-recruits.md). */
+  recruitKey?: string
   role: string
   runLimits?: AgentRunLimits | null
   todosEnabled?: boolean
@@ -301,6 +303,7 @@ export const createAgentRecord = async (
     projectId: input.projectId,
     provider: input.provider,
     routingProfileId: input.routingProfileId,
+    ...(input.recruitKey ? { recruitKey: input.recruitKey } : {}),
     role: input.role,
     runLimits: runLimitsWriteValue(input.runLimits),
     surfacePolicy: 'shared',

@@ -1,70 +1,127 @@
 import type { TFunction } from 'i18next'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
-import { useNessieRecruitSetup } from '../../../facades/recruits/hooks'
+import { useNessieRecruits, useNessieRecruitSetup } from '../../../facades/recruits/hooks'
 import { Section } from '../../shared/PageBody'
+import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
 import { TodoStepMark } from '../agents/todos/TodoStepMark'
-import { NESSIE_RECRUITS_SHELF_PATH, recruitSetupRows, type RecruitSetupRow } from './recruit-setup-view'
+import { recruitSetupView, recruitShelfPath, type RecruitSetupRow } from './recruit-setup-view'
 
 /** Each row's sentence; one literal key per state so the translation lint checks every one. */
 const rowSentence = (row: RecruitSetupRow, t: TFunction<'recruits'>): string => {
   switch (row.kind) {
     case 'project_channel':
-      return row.done ? t('setup.projectChannel.done') : t('setup.projectChannel.todo')
+      if (row.done) return t('setup.projectChannel.done')
+      return row.canAct ? t('setup.projectChannel.todo') : t('setup.projectChannel.ask')
     case 'clients_role':
-      return row.done ? t('setup.clientsRole.done') : t('setup.clientsRole.todo')
+      if (row.done) return t('setup.clientsRole.done')
+      if (row.needsRenewal) return row.canAct ? t('setup.clientsRole.renew') : t('setup.clientsRole.askRenew')
+      return row.canAct ? t('setup.clientsRole.todo') : t('setup.clientsRole.ask')
     case 'research':
       if (row.done) return t('setup.research.done')
+      if (!row.canAct) return t('setup.research.ask')
       return row.unavailable ? t('setup.research.unavailable') : t('setup.research.todo')
+    case 'client_records_connected':
+      if (row.done) return t('setup.clientRecordsConnected.done')
+      return row.canAct ? t('setup.clientRecordsConnected.todo') : t('setup.clientRecordsConnected.ask')
     case 'client_records':
-      return row.done ? t('setup.clientRecords.done') : t('setup.clientRecords.todo')
+      if (row.done) return t('setup.clientRecords.done')
+      return row.canAct ? t('setup.clientRecords.todo') : t('setup.clientRecords.ask')
     case 'skill_published':
       return t('setup.skillPublished.todo')
   }
 }
 
+/** Whether this viewer has already seen the ready line for this agent; a per-viewer convenience only. */
+const READY_SEEN_KEY = (agentId: string) => `nessie.recruitSetupReady.${agentId}`
+const readReadySeen = (agentId: string): boolean => {
+  try {
+    return window.localStorage.getItem(READY_SEEN_KEY(agentId)) === '1'
+  } catch {
+    return false
+  }
+}
+const rememberReadySeen = (agentId: string): void => {
+  try {
+    window.localStorage.setItem(READY_SEEN_KEY(agentId), '1')
+  } catch {
+    // Without storage the line shows again next time; nothing is lost.
+  }
+}
+
+/** Once every step is done the list gives way to one line, once per viewer. */
+const ReadyLine = ({ agentId, channelId }: { agentId: string; channelId: string | null }) => {
+  const { t } = useTranslation('recruits')
+  // Read before the effect marks it, so this visit still shows the line.
+  const [seen] = useState(() => readReadySeen(agentId))
+  useEffect(() => { rememberReadySeen(agentId) }, [agentId])
+  if (seen) return null
+  return (
+    <p className="text-sm text-[color:var(--tx2)]" data-testid="recruit-setup-ready">
+      {t('setup.ready')}{' '}
+      {channelId ? (
+        <Link className="text-[color:var(--lnk)] hover:underline" to={`/channels/${encodeURIComponent(channelId)}`}>
+          {t('setup.readyOpen')}
+        </Link>
+      ) : t('setup.readyOpen')}
+    </p>
+  )
+}
+
 /**
  * A hired recruit's setup list, on its About page (docs/standards/nessie-recruits.md
- * → "Setup"). Each row is a live reading of the place that decides it and
- * opens the control that changes it; nothing is ticked here. It is absent for
- * any other agent and once every step is done.
+ * → "Setup"). Each row is a live reading of the place that decides it: one the
+ * reader can do opens the exact control, one they cannot names who can.
+ * Nothing is ticked here. It is absent for any other agent.
  */
 export const RecruitSetupList = ({ agentId }: { agentId: string }) => {
   const { t } = useTranslation('recruits')
   const setup = useNessieRecruitSetup(agentId)
-  const rows = recruitSetupRows(setup.data, agentId)
-  if (rows.length === 0) return null
+  const view = recruitSetupView(setup.data, agentId)
+  // Loading and a failed read keep the section, so neither reads as "nothing to set up".
+  if (setup.isSuccess && view.kind === 'none') return null
+  if (view.kind === 'ready') return <ReadyLine agentId={agentId} channelId={view.channelId} />
   return (
     <Section description={t('setup.description')} title={t('setup.title')}>
-      <RowList label={t('setup.title')}>
-        {rows.map((row) => (
-          <Row
-            data={{ 'data-setup-step': row.kind, 'data-setup-done': String(row.done) }}
-            href={row.href}
-            key={row.kind}
-            leading={<TodoStepMark status={row.done ? 'completed' : 'pending'} />}
-            title={rowSentence(row, t)}
-            wrapTitle
-          />
-        ))}
-      </RowList>
+      <QueryState className="py-4" errorLabel={t('setup.error')} loadingLabel={t('setup.loading')} query={setup}>
+        {() => view.kind !== 'rows' ? null : (
+          <RowList label={t('setup.title')}>
+            {view.rows.map((row) => (
+              <Row
+                data={{ 'data-setup-step': row.kind, 'data-setup-done': String(row.done) }}
+                href={row.href ?? undefined}
+                key={row.kind}
+                leading={<TodoStepMark status={row.done ? 'completed' : 'pending'} />}
+                title={rowSentence(row, t)}
+                wrapTitle
+              />
+            ))}
+          </RowList>
+        )}
+      </QueryState>
     </Section>
   )
 }
 
 /**
- * A doorway to the "Provided by Nessie" shelf, for a place where somebody
- * finds they have no agent for a job — a Clients channel's empty agent picker,
- * the website chat's "Who answers" step. It only links: hiring happens on the
- * shelf, where the person sees what they are hiring.
+ * A doorway to the "Provided by Nessie" shelf, for a Clients channel that has
+ * no agent drafting or replying — its agent picker, the website chat's "Who
+ * answers" step. It carries the channel, so the hire returns to it. It shows
+ * only while the team can still hire a recruit there; a hired one is already
+ * in the picker. It only links: hiring happens on the shelf, where the person
+ * sees what they are hiring.
  */
-export const HireRecruitDoorway = ({ className }: { className?: string }) => {
+export const HireRecruitDoorway = ({ className, endpointId }: { className?: string; endpointId: string }) => {
   const { t } = useTranslation('recruits')
+  const recruits = useNessieRecruits()
+  const hireable = recruits.data?.recruits.some((recruit) => recruit.canHire && !recruit.hiredAgentId) ?? false
+  if (!hireable) return null
   return (
     <Link className={className ?? 'text-[color:var(--lnk)] hover:underline'} data-testid="recruit-doorway"
-      to={NESSIE_RECRUITS_SHELF_PATH}>
+      to={recruitShelfPath(endpointId)}>
       {t('doorway.hireSalesDirector')}
     </Link>
   )

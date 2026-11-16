@@ -24,7 +24,7 @@ import type { RouteDeps } from './types.js'
  * Thin: authenticate, parse, call one `@nessie/team-admin` function, map its
  * refusal. The selected team is the session's (`tenant.teamId`), never a body
  * or path value; hiring takes exactly what adding an agent from the Agent
- * Store takes.
+ * Store takes. Hiring is a person's act in the admin: there is no MCP tool.
  */
 
 const KeyParamsSchema = z.object({ key: z.string().min(1).max(80) }).strict()
@@ -39,7 +39,11 @@ const sendRecruitError = (reply: FastifyReply, error: unknown): boolean => {
 export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
   const recruits = createNessieRecruitDeps({
-    fileService: deps.fileService, knowledge: createKnowledgeAccess(deps).provider, prisma,
+    fileService: deps.fileService,
+    humanAuthority: deps.humanAuthority,
+    knowledge: createKnowledgeAccess(deps).provider,
+    prisma,
+    uoaAssuranceResolver: deps.uoaAssuranceResolver,
   })
 
   app.get('/api/recruits', async (request, reply) => {
