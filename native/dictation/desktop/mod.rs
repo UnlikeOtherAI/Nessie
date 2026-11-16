@@ -141,6 +141,23 @@ fn ensure_modifier_listener(app: &AppHandle) -> Result<(), String> {
     )?);
     Ok(())
 }
+pub fn end_shortcut_capture(app: &AppHandle) {
+    *app.state::<NativeDictation>()
+        .shortcut_suspended
+        .lock()
+        .unwrap() = false;
+    let app = app.clone();
+    // A main-thread focus event must not wait on registration or a hook thread.
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<NativeDictation>();
+        let _scope = state.system_wide.lock().unwrap();
+        let editing = *state.shortcut_suspended.lock().unwrap();
+        let active = state.shortcut.lock().unwrap().as_deref() == Some("Alt+Shift");
+        if !editing && !active {
+            state.modifier_shortcut.lock().unwrap().take();
+        }
+    });
+}
 fn shortcut_pressed(app: &AppHandle) {
     if *app
         .state::<NativeDictation>()
@@ -534,6 +551,7 @@ pub async fn dictation_local(
                 notes::action(&app, &action, payload.unwrap_or(json!({})))
             }
             "shortcutCapture" => {
+                let _scope = state.system_wide.lock().map_err(|_| "runtime")?;
                 let editing = enabled.ok_or("request")?;
                 *state.shortcut_suspended.lock().map_err(|_| "runtime")? = editing;
                 if cfg!(any(windows, target_os = "macos")) {

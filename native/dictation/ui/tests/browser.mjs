@@ -41,6 +41,7 @@ try {
       }
       const listeners = new Map()
       window.fixtureUpdated = () => listeners.get('dictation-updated')?.({ payload: null })
+      window.fixtureShortcut = () => listeners.get('dictation-shortcut')?.({ payload: 'Alt+Shift' })
       window.__TAURI__ = { event: { listen: async (name, listener) => {
         listeners.set(name, listener)
         return () => listeners.delete(name)
@@ -206,6 +207,11 @@ try {
     await page.locator('#shortcut').waitFor({ state: 'visible' })
     await page.locator('#shortcut').focus()
     await page.keyboard.press('Alt+Shift')
+    await page.locator('#shortcutChange').waitFor({ state: 'visible' })
+    assert.equal(await page.evaluate(() => window.fixture.settings.shortcut), 'Alt+Shift')
+    await page.locator('#shortcutChange').click()
+    await page.locator('#shortcut').waitFor({ state: 'visible' })
+    await page.evaluate(() => window.fixtureShortcut())
     await page.locator('#shortcutChange').waitFor({ state: 'visible' })
     assert.equal(await page.evaluate(() => window.fixture.settings.shortcut), 'Alt+Shift')
     // Native persistence of the chord is exercised separately on each desktop OS.
