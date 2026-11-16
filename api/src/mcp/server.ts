@@ -30,7 +30,6 @@ import { documentFileTools } from './tools/document-files.js'
 import { documentPackageTools } from './tools/document-packages.js'
 import { labelTools } from './tools/labels.js'
 import { projectTools } from './tools/projects.js'
-import { recruitTools } from './tools/recruits.js'
 import { spreadsheetTools } from './tools/spreadsheets.js'
 import { sitePageTools } from './tools/site-pages.js'
 import { codingSessionTools } from './tools/coding-sessions.js'
@@ -83,7 +82,6 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsTemplateTools(),
   ...clientsServiceTools(),
   ...sitePageTools(),
-  ...recruitTools(),
 ]
 
 /**

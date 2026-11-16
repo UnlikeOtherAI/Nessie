@@ -139,7 +139,7 @@ export const createCommsEndpointAgentAccess = (deps: Deps) => {
       if (!agent) throw notFound('Agent not found')
       const [teamId] = await visibleCommsTeamIds(prisma, actor)
       if (!teamId) return { channels: [] }
-      const rows = await listAgentCommsChannels(prisma, { organizationId, teamId, agentId })
+      const rows = await listAgentCommsChannels(prisma, { organizationId, teamId, agentId }, sourceDeps)
       const today = websiteChatUtcDay(new Date())
       const channels = await Promise.all(rows.map(async (row) => {
         const widget = row.provider === 'web' ? await prisma.commsWebsiteChatWidget.findUnique({

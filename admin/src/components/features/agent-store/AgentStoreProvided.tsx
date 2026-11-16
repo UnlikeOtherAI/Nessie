@@ -3,52 +3,118 @@ import type { NessieRecruitKey, NessieRecruitSummary } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link, useSearchParams } from 'react-router-dom'
 
+import { useCommsEndpoints } from '../../../facades/comms/hooks'
 import { useHireNessieRecruit, useNessieRecruits } from '../../../facades/recruits/hooks'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useToasts } from '../../../providers/ToastProvider'
 import { IdentityTile } from '../../primitives/IdentityTile'
 import { Notice } from '../../primitives/Notice'
 import { Section } from '../../shared/PageBody'
+import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
+import {
+  RECRUIT_FOR_CHANNEL_PARAM,
+  recruitHiredChannelPath,
+  recruitParamId,
+} from '../recruits/recruit-setup-view'
 
 /** The recruit's words; one case per key, so every key is a literal the translation lint checks. */
 const recruitCopy = (key: NessieRecruitKey, t: TFunction<'recruits'>) => {
   switch (key) {
     case 'sales-director':
-      return { name: t('recruit.salesDirector.name'), summary: t('recruit.salesDirector.summary') }
+      return {
+        name: t('recruit.salesDirector.name'),
+        summary: t('recruit.salesDirector.summary'),
+        unavailable: t('recruit.salesDirector.unavailable'),
+      }
   }
+}
+
+/** Whether a recruit's own words hold the search text: the store's search, over the shelf. */
+const matchesQuery = (copy: { name: string; summary: string }, query: string): boolean => {
+  const needle = query.trim().toLocaleLowerCase()
+  return needle.length === 0 || `${copy.name} ${copy.summary}`.toLocaleLowerCase().includes(needle)
+}
+
+/** The recruits a store search shows, so the catalogue can tell "no results" from "results only here". */
+export const useProvidedRecruitMatches = (query: string): NessieRecruitKey[] => {
+  const { t } = useTranslation('recruits')
+  const recruits = useNessieRecruits()
+  return (recruits.data?.recruits ?? [])
+    .filter((recruit) => matchesQuery(recruitCopy(recruit.key, t), query))
+    .map((recruit) => recruit.key)
+}
+
+/**
+ * The customer channel a doorway was pressed on, only once it is a channel of
+ * the selected team whose agents this person manages; anything else is ignored.
+ */
+const useForChannel = (): string | null => {
+  const [params] = useSearchParams()
+  const requested = recruitParamId(params.get(RECRUIT_FOR_CHANNEL_PARAM))
+  const endpoints = useCommsEndpoints(requested !== null)
+  if (!requested) return null
+  const endpoint = endpoints.data?.endpoints.find((candidate) => candidate.id === requested)
+  return endpoint?.canManageAgents ? endpoint.id : null
 }
 
 const initialsOf = (name: string): string =>
   name.split(/\s+/u).filter(Boolean).slice(0, 2).map((word) => word[0]?.toUpperCase() ?? '').join('')
 
+const RecruitUnavailable = ({ recruit, sentence }: { recruit: NessieRecruitSummary; sentence: string }) => {
+  const { t } = useTranslation('recruits')
+  const review = recruit.skillReview
+  return (
+    <span className="text-xs text-[color:var(--tx3)]" data-testid={`recruit-unavailable-${recruit.key}`}>
+      {sentence}
+      {review ? (
+        <>
+          {' '}
+          <Link className="text-[color:var(--lnk)] hover:underline" to={review.skillId
+            ? `/admin/advanced/skills/${encodeURIComponent(review.skillId)}` : '/admin/advanced/skills'}>
+            {t('shelf.openSkill')}
+          </Link>
+        </>
+      ) : null}
+    </span>
+  )
+}
+
 /**
  * "Provided by Nessie": agents Nessie made for a job, which a team hires as
  * its own (docs/standards/nessie-recruits.md). Hire makes an ordinary shared
- * agent owned by the person pressing it and opens its page, where the setup
- * list says what it still needs; once the team has one, the row opens it.
+ * agent owned by the person pressing it and opens its page — or, from a
+ * customer channel's doorway, returns to that channel to give it a role.
+ * Once the team has one, the row opens it. A store search narrows the shelf
+ * to the recruits whose words match (`keys`).
  */
-export const AgentStoreProvided = () => {
+export const AgentStoreProvided = ({ keys }: { keys?: readonly NessieRecruitKey[] }) => {
   const { t } = useTranslation('recruits')
   const recruits = useNessieRecruits()
   const hire = useHireNessieRecruit()
   const navigate = useOpenRoute()
+  const forChannel = useForChannel()
   const { pushToast } = useToasts()
   const [error, setError] = useState<string | null>(null)
-  const rows = recruits.data?.recruits ?? []
-  if (rows.length === 0) return null
+  const rows = (recruits.data?.recruits ?? []).filter((recruit) => !keys || keys.includes(recruit.key))
+  if (recruits.isSuccess && rows.length === 0) return null
 
   const hireRecruit = (recruit: NessieRecruitSummary) => {
     setError(null)
-    const { name } = recruitCopy(recruit.key, t)
+    const copy = recruitCopy(recruit.key, t)
     hire.mutate(recruit.key, {
-      onError: (cause) => setError(cause instanceof ApiClientError && cause.code === 'RECRUIT_NAME_TAKEN'
-        ? t('shelf.nameTaken', { name })
-        : t('shelf.hireError')),
+      onError: (cause) => {
+        const code = cause instanceof ApiClientError ? cause.code : undefined
+        setError(code === 'RECRUIT_NAME_TAKEN' ? t('shelf.nameTaken', { name: copy.name })
+          : code === 'RECRUIT_UNAVAILABLE' ? copy.unavailable : t('shelf.hireError'))
+      },
       onSuccess: (result) => {
         if (result.created) pushToast({ body: t('shelf.hired'), title: result.name })
-        void navigate(`/admin/agents/${encodeURIComponent(result.agentId)}`)
+        void navigate(forChannel
+          ? recruitHiredChannelPath(forChannel, result.agentId)
+          : `/admin/agents/${encodeURIComponent(result.agentId)}`)
       },
     })
   }
@@ -56,46 +122,57 @@ export const AgentStoreProvided = () => {
   return (
     <div className="mt-8" data-testid="agent-store-provided">
       <Section description={t('shelf.description')} title={t('shelf.title')}>
-        <RowList label={t('shelf.title')}>
-          {rows.map((recruit) => {
-            const copy = recruitCopy(recruit.key, t)
-            const leading = <IdentityTile fallback={{ kind: 'initials', text: initialsOf(copy.name) }}
-              imageUrl={null} label={copy.name} size={32} />
-            if (recruit.hiredAgentId) {
-              return (
-                <Row
-                  data={{ 'data-recruit': recruit.key }}
-                  href={`/admin/agents/${encodeURIComponent(recruit.hiredAgentId)}`}
-                  key={recruit.key}
-                  leading={leading}
-                  subtitle={copy.summary}
-                  title={copy.name}
-                  trailing={<span className="text-xs text-[color:var(--tx3)]">{t('shelf.inTeam')}</span>}
-                />
-              )
-            }
-            return (
-              <Row
-                data={{ 'data-recruit': recruit.key }}
-                key={recruit.key}
-                leading={leading}
-                subtitle={copy.summary}
-                title={copy.name}
-                trailing={recruit.canHire ? (
-                  <button
-                    className="admin-button admin-button-primary admin-button-compact"
-                    data-testid={`recruit-hire-${recruit.key}`}
-                    disabled={hire.isPending}
-                    onClick={() => hireRecruit(recruit)}
-                    type="button"
-                  >
-                    {hire.isPending ? t('shelf.hiring') : t('shelf.hire')}
-                  </button>
-                ) : undefined}
-              />
-            )
-          })}
-        </RowList>
+        <QueryState className="py-4" errorLabel={t('shelf.error')} loadingLabel={t('shelf.loading')} query={recruits}>
+          {() => (
+            <RowList label={t('shelf.title')}>
+              {rows.map((recruit) => {
+                const copy = recruitCopy(recruit.key, t)
+                const leading = <IdentityTile fallback={{ kind: 'initials', text: initialsOf(copy.name) }}
+                  imageUrl={null} label={copy.name} size={32} />
+                if (recruit.hiredAgentId) {
+                  return (
+                    <Row
+                      data={{ 'data-recruit': recruit.key }}
+                      href={`/admin/agents/${encodeURIComponent(recruit.hiredAgentId)}`}
+                      key={recruit.key}
+                      leading={leading}
+                      subtitle={copy.summary}
+                      title={copy.name}
+                      trailing={<span className="text-xs text-[color:var(--tx3)]">{t('shelf.inTeam')}</span>}
+                    />
+                  )
+                }
+                return (
+                  <Row
+                    data={{ 'data-recruit': recruit.key }}
+                    key={recruit.key}
+                    leading={leading}
+                    subtitle={(
+                      <span className="grid gap-1">
+                        <span>{copy.summary}</span>
+                        {recruit.available
+                          ? <span>{t('shelf.beforeHire')}</span>
+                          : <RecruitUnavailable recruit={recruit} sentence={copy.unavailable} />}
+                      </span>
+                    )}
+                    title={copy.name}
+                    trailing={recruit.canHire && recruit.available ? (
+                      <button
+                        className="admin-button admin-button-primary admin-button-compact"
+                        data-testid={`recruit-hire-${recruit.key}`}
+                        disabled={hire.isPending}
+                        onClick={() => hireRecruit(recruit)}
+                        type="button"
+                      >
+                        {hire.isPending ? t('shelf.hiring') : t('shelf.hire')}
+                      </button>
+                    ) : undefined}
+                  />
+                )
+              })}
+            </RowList>
+          )}
+        </QueryState>
         {error ? <Notice role="alert" size="sm" tone="danger">{error}</Notice> : null}
       </Section>
     </div>
