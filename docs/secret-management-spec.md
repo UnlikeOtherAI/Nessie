@@ -241,23 +241,23 @@ or grant never authorizes through its UUID alone.
 ### The screens
 
 One component at every level (`admin/src/pages/settings/SecretsPanel.tsx`),
-on two pages — a person's own, and the organisation's with a scope switch
-between the organisation and each team:
+on two pages — a person's own, and Keys, which shows the organisation's and
+the working team's together:
 
 | Page | Route | Shows | "Add a key" writes |
 | --- | --- | --- | --- |
 | Your settings → Saved keys | `/settings/keys` | organisation + team + project + own | personal; a project too, for an organisation owner or admin |
-| Admin → Keys, a team's scope | `/admin/keys?scope=team:<id>` | organisation + that team | that team |
-| Admin → Keys, the organisation's scope | `/admin/keys` | organisation | the organisation |
+| Admin → Keys | `/admin/keys` | organisation + the working team | the working team, or the whole organisation: a choice in the form |
 
 Each level splits Active from Revoked with a `TabBar` in a `?status=` param,
-and the organisation's scope drops the Scope column — every row there is the
-organisation's. Keys is for organisation owners and admins, matching `canManageSecretScope`: nobody
-else is offered a scope there, and they are pointed at Saved keys, where what
+and both pages keep the Scope column, since each shows more than one level.
+Saving or revoking on Keys is for organisation owners and admins, matching
+`canManageSecretScope`: anybody else reads what is in force there, is told
+whom to ask (`AdministratorContact`) and is pointed at Saved keys, where what
 their team and organisation set is the part of the cascade that applies to
-them. A team's scope is named in the address and never taken from the team the
-owner happens to be working in; a team's page links to it from its Overrides
-tab.
+them. Keys never names another team — the server answers for the working
+team only — so another team's keys are reached by switching team; the working
+team's page links to Keys from its Overrides tab.
 
 "Add a key" offers only what the viewer's role may write.
 

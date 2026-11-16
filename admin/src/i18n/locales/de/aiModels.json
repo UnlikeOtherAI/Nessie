@@ -1,8 +1,8 @@
 {
-  "scopeLabel": "Wessen KI-Modelle",
   "intro": {
     "organisation": "Legen Sie fest, wo die KI-Modelle Ihrer Organisation laufen dürfen.",
-    "team": "Legen Sie fest, wo die vom Team {{team}} genutzten KI-Modelle laufen dürfen."
+    "manager": "Legen Sie fest, wo KI-Modelle für Ihre Organisation und für {{team}} laufen dürfen.",
+    "reader": "Die KI-Modelle, die die Leute in {{team}} nutzen können."
   },
   "rows": {
     "label": "Einstellungen",
@@ -13,7 +13,6 @@
       "off": "Aus",
       "onEveryone": "An für alle",
       "onTeam": "An für {{team}}",
-      "lockedAbove": "Von der Organisation gesperrt",
       "lock": "KI auf eigenen Computern für jedes Team sperren",
       "turnOn": "Den Leuten KI auf eigenen Computern erlauben",
       "turnOff": "Den Leuten KI auf eigenen Computern untersagen",
@@ -21,7 +20,12 @@
       "unavailable": "Wir konnten nicht prüfen, ob Sie das festlegen dürfen. Versuchen Sie es gleich noch einmal.",
       "forbidden": "Nur eine Organisationsadministratorin oder ein Organisationsadministrator sieht und setzt das.",
       "saved": "KI auf eigenen Computern gespeichert.",
-      "saveFailed": "KI auf eigenen Computern konnte nicht gespeichert werden."
+      "saveFailed": "KI auf eigenen Computern konnte nicht gespeichert werden.",
+      "sameAsOrganisation": "Wie die Organisation",
+      "offTeam": "Aus für {{team}}",
+      "teamTitle": "KI auf eigenen Computern in {{team}}",
+      "teamTurnOn": "Den Leuten in {{team}} KI auf eigenen Computern erlauben",
+      "teamTurnOff": "Den Leuten in {{team}} KI auf eigenen Computern untersagen"
     }
   },
   "models": {
@@ -66,8 +70,6 @@
       "ownComputers": "KI auf eigenen Computern",
       "ownComputersText": "Erlaubt den Leuten, ein auf ihrem eigenen Computer installiertes Modell zu verwenden, etwa ein lokales Ollama. Es erlaubt nur die Einrichtung; jede Person wählt weiterhin Computer und Modell selbst. Die Sperre für jedes Team hindert ein Team daran, das für sich zu ändern.",
       "words": "Was die Wörter bedeuten",
-      "whoDecidesOrganisation": "Wer dieses Nessie betreibt, wählt das Modell hinter jeder Stufe. Eigentümer und Admins der Organisation legen fest, wo diese Modelle laufen dürfen. Ein Team kann einen engeren Ort wählen, nie einen weiteren. Das Team neben Organisation ist das, in dem Sie gerade arbeiten.",
-      "whoDecidesTeam": "{{team}} kann einen engeren Ort wählen als die Organisation, nie einen weiteren. Eigentümer und Admins ändern die Auswahl der Organisation auf dem Tab Organisation.",
       "residency": "Wo Modelle laufen",
       "residencyText": "Jedes Modell läuft auf den Computern seines Anbieters. Nur Europa hält die Modelle der Organisation in der Europäischen Union. Europa und Vereinigte Staaten nimmt in den Vereinigten Staaten gehostete Anbieter hinzu. Überall nimmt jeden weiteren Anbieter hinzu, auch in China gehostete. Die beiden engeren Auswahlen nutzen nur Anbieter, deren Standort Nessie kennt.",
       "levels": "Stufen",
@@ -77,7 +79,8 @@
       "runsOn": "Läuft auf",
       "runsOnMeaning": "das Modell, das hier für eine Stufe antwortet.",
       "ownModel": "Eigenes Modell einer Person",
-      "ownModelMeaning": "ein Modell auf dem eigenen Computer einer Person oder ein KI-Tarif, den sie selbst bezahlt. Die Organisation wählt es nicht aus und bezahlt es nicht."
+      "ownModelMeaning": "ein Modell auf dem eigenen Computer einer Person oder ein KI-Tarif, den sie selbst bezahlt. Die Organisation wählt es nicht aus und bezahlt es nicht.",
+      "whoDecidesText": "Wer dieses Nessie betreibt, wählt das Modell hinter jeder Stufe. Eigentümer und Admins der Organisation legen fest, wo diese Modelle laufen dürfen, und können für das Team, in dem sie gerade arbeiten, einen engeren Ort wählen, nie einen weiteren. Um die Auswahl eines anderen Teams zu ändern, wechseln Sie zu diesem Team."
     },
     "plan": {
       "words": "Was die Wörter bedeuten",
@@ -251,8 +254,6 @@
     "models": "Modelle: {{models}}.",
     "unavailable": "Dafür ist auf diesem Nessie kein Modell eingerichtet. Fragen Sie, wer es betreibt.",
     "sameAsOrganisation": "Wie die Organisation ({{residency}})",
-    "lockedByOrganisation": "Die Organisation hat für jedes Team festgelegt: {{residency}}.",
-    "nothingNarrower": "Die Organisation erlaubt {{residency}}, und das ist bereits die engste Auswahl.",
     "lock": "Den Ort, an dem Modelle laufen, für jedes Team sperren",
     "lockDetail": "Wenn aus, kann ein Eigentümer oder Admin für ein Team einen engeren Ort wählen.",
     "saved": "Der Ort, an dem Modelle laufen, wurde gespeichert.",
@@ -262,7 +263,9 @@
     "confirmBodyOrganisation": "Ab seinem nächsten Lauf nutzt jeder Agent auf den Modellen der Organisation die Modelle dieser Auswahl. Teams, die einen engeren Ort gewählt haben, behalten ihre Auswahl. Agenten auf dem eigenen Modell einer Person sind nicht betroffen.",
     "confirmBodyTeam": "Ab seinem nächsten Lauf nutzt jeder Agent im Team {{team}} auf den Modellen der Organisation die Modelle dieser Auswahl. Agenten auf dem eigenen Modell einer Person sind nicht betroffen.",
     "confirm": "Ändern",
-    "notChosen": "Bisher wurde nichts gewählt, daher gilt {{residency}}."
+    "notChosen": "Bisher wurde nichts gewählt, daher gilt {{residency}}.",
+    "teamTitle": "Wo Modelle für {{team}} laufen",
+    "inForce": "{{team}} nutzt: {{residency}}."
   },
   "levels": {
     "title": "Stufen, aus denen die Leute wählen",

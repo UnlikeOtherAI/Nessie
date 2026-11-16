@@ -655,12 +655,14 @@
     "companyAccounts": "Comptes de l’entreprise",
     "accountsLoadError": "Impossible de charger ces comptes.",
     "accountsLoading": "Chargement des comptes…",
-    "teamEmpty": "Aucun compte n’est encore connecté à cette équipe.",
     "companyEmpty": "Aucun compte d’entreprise n’est encore connecté.",
-    "sharedMailboxes": "Boîtes partagées",
     "sharedMailboxDescription": "Connectez une boîte partagée comme support@ ou hello@ et choisissez les agents autorisés à l’utiliser. Ils lisent et répondent en direct; rien n’est copié dans Nessie.",
     "mailboxConnectedNotice": "Connecté. Choisissez ci-dessus la boîte partagée et les agents qui peuvent l’utiliser.",
-    "companyConnectionsOnlyAdmins": "Seuls les propriétaires et administrateurs de l’organisation gèrent ces connexions."
+    "companyConnectionsOnlyAdmins": "Seuls les propriétaires et administrateurs de l’organisation gèrent ces connexions.",
+    "companySubtitle": "Ce que l’entreprise a connecté pour ses agents : pour {{team}} et pour toute l’organisation.",
+    "sharedMailboxesFor": "Boîtes partagées de {{team}}",
+    "homepageOrganisation": "Page d’accueil pour toute l’organisation",
+    "homepageTeam": "Page d’accueil pour {{team}}"
   },
   "mailboxAccountControls": {
     "live": "{{address}} · lecture en direct, sans copie dans Nessie",

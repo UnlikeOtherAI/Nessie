@@ -655,12 +655,14 @@
     "companyAccounts": "Cuentas de la empresa",
     "accountsLoadError": "No se pudieron cargar estas cuentas.",
     "accountsLoading": "Cargando cuentas…",
-    "teamEmpty": "Todavía no hay nada conectado para este equipo.",
     "companyEmpty": "Todavía no hay ninguna cuenta de la empresa conectada.",
-    "sharedMailboxes": "Buzones compartidos",
     "sharedMailboxDescription": "Conecta un buzón compartido, como support@ o hello@, y elige qué agentes pueden usarlo. Leen y responden en directo; Nessie no copia los mensajes.",
     "mailboxConnectedNotice": "Conectado. Elige arriba el buzón compartido y los agentes que pueden usarlo.",
-    "companyConnectionsOnlyAdmins": "Solo los propietarios y administradores de la organización gestionan las conexiones de la empresa."
+    "companyConnectionsOnlyAdmins": "Solo los propietarios y administradores de la organización gestionan las conexiones de la empresa.",
+    "companySubtitle": "Lo que la empresa ha conectado para sus agentes: para {{team}} y para toda la organización.",
+    "sharedMailboxesFor": "Buzones compartidos de {{team}}",
+    "homepageOrganisation": "Página de inicio para toda la organización",
+    "homepageTeam": "Página de inicio para {{team}}"
   },
   "mailboxAccountControls": {
     "live": "{{address}} · se lee en directo y nunca se copia en Nessie",

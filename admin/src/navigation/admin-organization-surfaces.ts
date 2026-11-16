@@ -70,9 +70,9 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     type: 'detail',
   },
   {
-    // One team, pushed from the Teams list. Its two sections, General and
-    // Overrides, are a tab strip; what the team overrides is changed on the
-    // Organisation pages at its scope, which its rows open.
+    // One team, pushed from the Teams list. Its sections, General and
+    // Overrides, are a tab strip; what the working team overrides is changed
+    // on the Organisation pages, which its rows open.
     fillsViewport: true,
     depth: 2,
     identityOf: (match) => `team:${match[1]}`,
@@ -86,12 +86,12 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   },
   {
     // Every organisation page shares one screen identity, so page A → page B
-    // swaps in place. These three are one page per concern behind the scope
-    // switch (`?scope=organisation|team:<id>`): AI models with where its
-    // models may run, and Keys with its status strip.
+    // swaps in place. Each of these three is one page for the organisation
+    // and the working team together: AI models with where its models may
+    // run, and Keys with its status strip.
     fillsViewport: true,
     depth: 1,
-    intent: { state: ['scope', 'status'] },
+    intent: { state: ['status'] },
     parentOf: toAdmin,
     pattern: /^\/admin\/(?:models|connections|keys)$/,
     root: adminRoot,
@@ -140,7 +140,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     // filtered trail is an address an entry's doorways can write.
     fillsViewport: true,
     depth: 1,
-    intent: { state: ['tab', 'scope', 'status', 'actor', 'action', 'outcome', 'from', 'to', 'team', 'project'] },
+    intent: { state: ['tab', 'status', 'actor', 'action', 'outcome', 'from', 'to', 'team', 'project'] },
     parentOf: toAdmin,
     pattern: /^\/admin\/security$/,
     root: adminRoot,
