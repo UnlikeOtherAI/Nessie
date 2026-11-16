@@ -81,16 +81,17 @@ without changing their public methods, locks, caps or SQL.
 ## Identity audit
 
 Sidebar menus, direct-message shell rows, AgentIdentityProvider, HelperOf,
-Designer identity labels and AgentCardMessage labels use the identity directory.
+Designer identity labels, AgentCardMessage labels, mailbox headers, knowledge
+comment authors and account access-check selectors use the identity directory.
 It selects scalar display fields plus entitled binding ids, with the catalogue's
 selected-team/system entitlement. Retired ids reuse their existing separate
 operation and key. No instructions, model or tool policy are selected.
 Provider/binding ids remain because sidebar availability treatment reads them.
 
 All remaining useAgents callers still get the unchanged full catalogue hook:
-agent todo/mailbox/history pages; workflow designer/installation, trigger,
+agent todo/history pages; workflow designer/installation, trigger,
 task-set, SMS, Kanban, executor, knowledge-space/document-trigger/comment,
-connection/account, search, local people roster, address-book and Threads
+other connection/account, search, local people roster, address-book and Threads
 consumers. No slim record was substituted into their full-record inputs.
 
 ## Qualification commands for the integrator
@@ -123,7 +124,7 @@ reported once, explicit inputs, and refusal seeding into canonical query keys.
 ## Checks actually observed
 
 - Final changed-source/test ESLint (direct executable, --max-warnings 0): exit 0.
-- TypeScript transpileModule syntax check over 131 changed TS/TSX files: 0 diagnostics, exit 0.
+- TypeScript transpileModule syntax check over 134 changed TS/TSX files: 0 diagnostics, exit 0.
 - node --check admin/e2e/shell-traffic/run.mjs: exit 0.
 - git diff --check: exit 0.
 - Earlier Maxis filtered typecheck at 9711498668: exit 0, 92 tasks. This predates the composite carrier and does not qualify the final code.

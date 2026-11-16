@@ -37,3 +37,13 @@ export const useAgentIdentityEvents = (): void => {
       || frame.event === 'agent.deleted' || frame.event === 'directory.updated') refresh()
   } })
 }
+
+/** Name/avatar selectors retain the catalogue's visible versus system-inclusive choice. */
+export const useAgentDisplayDirectory = ({ enabled = true, scope = 'visible' }: {
+  enabled?: boolean; scope?: 'visible' | 'all'
+} = {}) => {
+  const query = useAgentIdentities(enabled)
+  const data = useMemo(() => scope === 'all' ? query.data : query.data?.filter(agent => !agent.systemManaged),
+    [query.data, scope])
+  return { ...query, data }
+}
