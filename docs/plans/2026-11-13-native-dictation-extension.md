@@ -19,8 +19,10 @@ JavaScript cannot round the token. A late success or failure cannot save history
 or cancel a newer session. Error text is an owned snapshot; adapters serialize
 operation/error reads when attributing it to one call. CPU-engine adapters supply recognition; downloaded files
 must pass the existing immutable manifest's size/hash checks before the adapter
-marks an engine ready. Rust and Expo bind the same C++ source. Audio is bounded
-to 55 seconds of 16 kHz mono PCM and is never retained on disk. No account,
+marks an engine ready. Rust and Expo bind the same C++ source. One dictation
+admits up to an hour (`ND_DICTATION_SECONDS`) of 16 kHz mono PCM; each engine
+call sees at most 55 seconds (`ND_SEGMENT_SECONDS`), and audio is never retained
+on disk. No account,
 identity, membership or server profile appears in the database.
 
 The app is the database writer and migrator. Keyboard readers must not migrate
@@ -58,8 +60,8 @@ explicit confirmation with Cancel focused first. Search filters only local trans
 text and never sends it to a server.
 
 A separate compact recording window appears without taking keyboard focus.
-It exposes labelled Stop and Cancel controls, elapsed recording time and a
-countdown in the final ten seconds of the 55-second limit. The window is
+It exposes labelled Stop and Cancel controls, elapsed recording time (m:ss)
+and a countdown in the final minute of the one-hour safety limit. The window is
 configured not to take focus; preservation of a real target still needs testing. The bar
 is hidden after completion or cancellation; the main window holds recovery
 errors. Both windows load the same bundled surface and translated catalogue,
