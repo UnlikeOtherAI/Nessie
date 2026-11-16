@@ -8,5 +8,6 @@
     "Pending invitations and Automatic team access are one tab each. Organisation administrators see the organisation's invitations and rules there; a team's administrator sees the team's.",
     "Access keys has a Show revoked switch in place of its Active and Revoked tabs.",
     "Links from the Overview and from alerts open the right tab of the one page. A team's page links to People only for the team you are working in."
-  ]
+  ],
+  "pullRequest": 1765
 }
