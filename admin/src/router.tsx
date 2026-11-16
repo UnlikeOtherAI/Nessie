@@ -74,8 +74,9 @@ import {
   NotificationsPage,
   OpsHealthPage,
   OrganizationPage,
+  AdminSecurityPage,
   OrganizationPairedAgentDetailPage,
-  OrganizationSecurityPage,
+  PersonalSecurityRedirect,
   OverviewPage,
   PairedAgentDetailPage,
   PeoplePage,
@@ -398,7 +399,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/admin/billing', element: lazyElement(BillingPage, 'detail') },
       { path: '/admin/billing/cycles', element: lazyElement(BillingCyclesPage, 'detail') },
       { path: '/admin/billing/invoices', element: lazyElement(BillingInvoicesPage, 'detail') },
-      { path: '/admin/security', element: lazyElement(OrganizationSecurityPage, 'list') },
+      { path: '/admin/security', element: lazyElement(AdminSecurityPage, 'list') },
       { path: '/admin/security/audit/:entryId', element: lazyElement(AuditEntryPage, 'detail') },
       {
         path: '/admin/security/programs/:credentialId',
@@ -443,7 +444,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/admin/personal/computers', element: lazyElement(YourComputersPage, 'list') },
       { path: '/admin/personal/keys', element: lazyElement(SecretsPage, 'list') },
       { path: '/admin/personal/usage', element: lazyElement(PersonalUsagePage, 'detail') },
-      { path: '/admin/personal/security', element: lazyElement(SecurityPage, 'detail') },
+      { path: '/admin/personal/security', element: lazyElement(PersonalSecurityRedirect, 'detail') },
       {
         path: '/admin/personal/security/programs/:credentialId',
         element: lazyElement(PairedAgentDetailPage, 'detail'),

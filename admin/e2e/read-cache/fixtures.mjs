@@ -159,6 +159,11 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     if (path === '/api/direct-messages/unread/summary') return json({ unreadTotal: 0 })
     if (path === '/api/personal-assistant' || path === '/api/organizations/current') return json(null)
     if (path === '/api/voice/capability') return json({ available: false })
+    // Appearance resolves before the first paint: an unanswered theme read holds the whole app.
+    if (path === '/api/themes') return json({
+      themes: [], organizationDefault: null, teamDefault: null, effectiveDefault: 'nessie',
+      canManageOrganization: false, canManageTeam: false,
+    })
     if (path === '/api/users') return json([
       { ...me().user, role: 'owner', createdAt: timestamp, updatedAt: timestamp, channelIds: channels.map((c) => c.id) },
       {

@@ -49,12 +49,12 @@
       "To vienreiz dara organizācijas īpašnieks vai administrators. Tas atļauj tikai iestatīšanu un nekas vairāk: ar to nekādu personas datoru vai modeli nav izvēlēts."
     ],
     "steps": [
-      "Atveriet <strong>Admin</strong> › <strong>MI modeļi</strong>, ar izvēlētu savu organizāciju sadaļā <strong>Kuru MI modeļi</strong>.",
+      "Atveriet <strong>Admin</strong> › <strong>MI modeļi</strong>.",
       "Sadaļā <strong>MI cilvēku paša datoros</strong> ieslēdziet <strong>Ļaut cilvēkiem izmantot MI savos datoros</strong>. Tagad tur rakstīts <strong>Ieslēgts visiem</strong>.",
       "Lai katra komanda to nemainītu savā labā, ieslēdziet arī <strong>Bloķēt MI cilvēku paša datoros visām komandām</strong>."
     ],
     "after": [
-      "Izvēlieties komandu sadaļā <strong>Kuru MI modeļi</strong>, lai iestatītu to tikai šai komandai. Komanda nevar ieslēgt to, ko organizācija izslēdza, un komanda, kuru bloķējusi organizācija, rāda <strong>Bloķējis organizācija</strong>."
+      "Rinda zem tās, nosaukta pēc komandas, kurā strādājat, iestata to tikai šai komandai. Lai to iestatītu citai komandai, vispirms pārslēdzieties uz šo komandu. Komanda nevar ieslēgt to, ko organizācija izslēdza, un, kad organizācija bloķē iestatījumu, komandas rinda netiek rādīta."
     ]
   },
   "plan": {

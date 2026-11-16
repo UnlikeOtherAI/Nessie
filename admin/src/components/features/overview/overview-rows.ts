@@ -1,7 +1,6 @@
 import type { AdminOverviewItem, AdminOverviewUncheckable } from '@nessie/schemas'
 import type { BillingOrganisationOverviewV1 } from '@unlikeotherai/billing-statement-protocol'
 
-import { teamScopedPath } from '../../../lib/admin-scope'
 
 export type OverviewTone = 'attention' | 'stopped'
 
@@ -63,7 +62,7 @@ export const overviewRow = (item: AdminOverviewItem, teamName: TeamNames): Overv
     case 'accounts_need_attention':
       return {
         detail: copy('overview.accounts.detail', { count: item.count }),
-        href: item.teamId ? teamScopedPath('/admin/connections', item.teamId) : '/admin/connections',
+        href: '/admin/connections',
         id: `accounts:${item.teamId ?? 'organisation'}`,
         title: copy(item.teamId ? 'overview.accounts.teamTitle' : 'overview.accounts.companyTitle', {
           count: item.count,
@@ -94,7 +93,7 @@ export const overviewRow = (item: AdminOverviewItem, teamName: TeamNames): Overv
     case 'models_disabled_in_use':
       return {
         detail: copy('overview.models.detail'),
-        href: item.teamId ? teamScopedPath('/admin/models', item.teamId) : '/admin/models',
+        href: '/admin/models',
         id: `models:${item.teamId ?? 'organisation'}`,
         title: copy(item.teamId ? 'overview.models.teamTitle' : 'overview.models.title', {
           agentCount: item.agents,

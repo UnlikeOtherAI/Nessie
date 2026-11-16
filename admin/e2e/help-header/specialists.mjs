@@ -46,7 +46,7 @@ try {
     try {
       await page.goto(agent('scenario=list'))
       await page.getByRole('row').filter({ hasText: 'Shared Helper' }).click()
-      await page.getByTestId('agent-tab-settings').waitFor()
+      await page.getByTestId('agent-tab-about').waitFor()
       if (before) {
         await page.locator('#agent-designer-assistant-drawer textarea').waitFor()
         await page.locator('#agent-designer-assistant-drawer textarea').fill('Keep my unfinished design request')
@@ -81,7 +81,8 @@ try {
         await rail.waitFor({ state: 'hidden' })
         await shot('agent-closed')
         await pressHeaderAction(page, 'Assistant')
-        await selected('Design Assistant')
+        await selected('Assistant')
+        await rail.getByRole('tab', { name: 'Design Assistant', exact: true }).click()
         assert.equal(await input.inputValue(), 'Keep my unfinished design request')
         await rail.getByRole('tab', { name: 'Assistant', exact: true }).click()
         assert.equal(await rail.getByRole('textbox', { name: 'Message', exact: true }).inputValue(), 'Keep the general assistant draft')
@@ -101,17 +102,17 @@ try {
         await page.getByTestId('agent-tab-memories').waitFor()
         await pressHeaderAction(page, 'Assistant')
         assert.equal(await rail.getByRole('tab', { name: 'Design Assistant', exact: true }).count(), 0)
-        await selected('Help')
+        await selected('Assistant')
         for (const extra of ['readonly=1', 'instructions=refused']) {
-          await page.goto(agent(`scenario=settings&${extra}&at=${encodeURIComponent(`/admin/agents/${agentId}?tab=settings`)}`))
-          await page.getByTestId('agent-tab-settings').waitFor()
+          await page.goto(agent(`scenario=settings&${extra}&at=${encodeURIComponent(`/admin/agents/${agentId}?tab=about`)}`))
+          await page.getByTestId('agent-tab-about').waitFor()
           if (!await rail.isVisible()) await pressHeaderAction(page, 'Assistant')
           await rail.waitFor()
           assert.equal(await rail.getByRole('tab', { name: 'Design Assistant', exact: true }).count(), 0)
         }
         for (const response of ['slow', 'no-credits']) {
           await page.goto(agent(`scenario=settings&designer=${response}`))
-          await page.getByTestId('agent-tab-settings').waitFor()
+          await page.getByTestId('agent-tab-about').waitFor()
           if (!await rail.isVisible()) await pressHeaderAction(page, 'Assistant')
           await rail.getByRole('tab', { name: 'Design Assistant', exact: true }).click()
           await rail.locator('textarea:visible').fill('Help me change this agent')
@@ -137,7 +138,8 @@ try {
         await shot('newsletter-assistant')
       }
       else {
-        await pressHeaderAction(page, 'Assistant')
+        if (!await rail.isVisible()) await pressHeaderAction(page, 'Assistant')
+        await rail.getByRole('tab', { name: 'Newsletter designer', exact: true }).click()
         await selected('Newsletter designer')
         await shot('newsletter-designer')
         const input = rail.locator('textarea:visible')
@@ -151,6 +153,8 @@ try {
         await rail.waitFor({ state: 'hidden' })
         await shot('newsletter-closed')
         await pressHeaderAction(page, 'Assistant')
+        await selected('Assistant')
+        await rail.getByRole('tab', { name: 'Newsletter designer', exact: true }).click()
         await selected('Newsletter designer')
         assert.equal(await input.inputValue(), 'Keep my newsletter draft')
         // The specialist remains inside its Puck and picture providers through the shared rail's portal.

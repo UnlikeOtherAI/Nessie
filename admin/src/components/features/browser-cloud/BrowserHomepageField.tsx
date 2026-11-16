@@ -19,6 +19,8 @@ import { browserHomepageFieldState, decideBrowserHomepageSave } from './browser-
 type HomepageRow = { locked: boolean; value: string | null }
 
 type BrowserHomepageFieldProps = {
+  /** Whose home page this is, where a panel holds more than one level's. */
+  label?: string
   scope: SettingScope
   /** The `browser.homepage` row from the panel's one settings query. */
   setting: ResolvedSetting | undefined
@@ -39,6 +41,7 @@ type BrowserHomepageFieldProps = {
  * stop.
  */
 export const BrowserHomepageField = ({
+  label,
   scope,
   setting,
   teamId = null,
@@ -110,7 +113,7 @@ export const BrowserHomepageField = ({
           <FormField
             error={invalid ?? undefined}
             help={t('homepage.help')}
-            label={t('homepage.label')}
+            label={label ?? t('homepage.label')}
           >
             <div className="relative">
               <Input

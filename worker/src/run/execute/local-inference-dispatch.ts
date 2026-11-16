@@ -7,7 +7,8 @@ import {
   personalInferenceRequestAuthority, reservePersonalInferenceAttempt, retainPersonalInferenceAttemptUnknown,
 } from './personal-inference-attempt.js'
 import { decodeReceipt } from './local-inference-dispatch-receipt.js'
-import { LocalInferenceDispatchError, localInferenceExpiryError } from './local-inference-dispatch-error.js'
+import { LocalInferenceDispatchError, localInferenceExpiryError,
+  localInferenceRecipientError } from './local-inference-dispatch-error.js'
 export { recoverCompletedLocalInferenceResult } from './local-inference-dispatch-receipt.js'
 export { LocalInferenceDispatchError, localInferenceExpiryError } from './local-inference-dispatch-error.js'
 import { createHash } from 'node:crypto'
@@ -185,7 +186,7 @@ export const dispatchLocalInference = async (input: {
   // Independent live checks run together so their identical UOA entitlement
   // reads can share the existing in-flight request. Both must settle before
   // any attempt is persisted; no decision survives this admission boundary.
-  const [current, recipientAuthorized] = await Promise.all([
+  const [current, recipient] = await Promise.all([
     resolveRunLocalInferenceBinding(input.deps, input.context),
     authorizeLocalInferenceRecipient(input.deps, input.context),
   ])
@@ -201,8 +202,11 @@ export const dispatchLocalInference = async (input: {
     || current.binding.numCtx !== input.binding.numCtx
     || current.binding.hostId !== input.binding.hostId
   ) throw new LocalInferenceDispatchError('The selected local host needs repair.')
-  if (!recipientAuthorized) {
-    throw new LocalInferenceDispatchError('source_not_allowed')
+  if (!recipient.allowed) {
+    // The durable trace of which check refused; it names no source and no person.
+    console.warn(JSON.stringify({ event: 'local_inference.recipient_refused', reason: recipient.reason,
+      runId: input.context.run.id }))
+    throw localInferenceRecipientError(recipient.reason)
   }
 
   input.signal?.throwIfAborted()

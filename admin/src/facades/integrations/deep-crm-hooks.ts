@@ -14,7 +14,7 @@ import {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { approvalKeys } from '../approvals/keys'
-import { useTeams } from '../projects/hooks'
+import { useSessionTeam } from '../projects/hooks'
 import { useIntegratedProducts } from './hooks'
 import { integratedProductsKeyPrefix, mcpKeys } from './keys'
 
@@ -181,12 +181,7 @@ export const useDeepCrmReadiness = () => {
  * The name of the team this session acts in — the team every `crm` verdict,
  * Refresh and Sync as me are about. Null until the team list is read.
  */
-export const useSessionTeamName = (): string | null => {
-  const { me } = useAuthSession()
-  const teams = useTeams()
-  const teamId = me?.context.teamId
-  return teams.data?.find((team) => team.id === teamId)?.name ?? null
-}
+export const useSessionTeamName = (): string | null => useSessionTeam()?.name ?? null
 
 /**
  * Refresh tools, or Sync as me (`adoptIdentity: true`): read DeepCRM's tool

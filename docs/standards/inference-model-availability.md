@@ -289,26 +289,29 @@ shares that page's authenticated context.
 | Super users → AI models, a place tab | a model field, an effort and Remove per level; the reference amount and credits per dollar | the plan itself. No Save: a model, an effort or a removal sends the whole plan; a number is sent once it is left, and a number that is not one is held, unsent, with its rule shown |
 | Super users → AI models → All models | every model Ledger lists, where it is hosted, which levels use it, its prices, Test | finding what to put on a level. Nothing is switched on or off here |
 | Super users → "Model profiles" (super admin only) | the named models for kinds of work | `/admin/advanced/model-profiles` |
-| Admin sidebar → "AI models" (owners and admins) | — | `/admin/models` — home of where models run, for the organisation and for one team |
-| AI models, either scope | "Where models run": three choices, each listing its models; a choice with no model set up is greyed and says so; a change is confirmed first | the residency itself |
-| AI models, organisation | "Lock where models run for every team" | the organisation's lock |
-| AI models, either scope | "Levels people choose from": all six levels with what each runs on and its estimate; "Not offered here" for a level with no model | — |
-| AI models, either scope | "AI on people's own computers" with its switch and the organisation's lock | the policy itself (`LocalInferenceEnablement`), shown to the organisation-administration standing only |
-| A team's page → Overrides | "Where models run" with its inheritance chip | `/admin/models?scope=team:<id>` |
+| Admin sidebar → "AI models" (everybody) | — | `/admin/models` — where models run for the organisation and for the working team, on one page; somebody who is not an owner or admin reads what applies to their team and whom to ask |
+| AI models, owners and admins | "Where models run": the organisation's three choices, each listing its models; a choice with no model set up is greyed and says so; a change is confirmed first | the organisation's residency |
+| AI models, owners and admins | "Where models run for *team*": "Same as the organisation" and the narrower choices, shown only when the working team has one to make | the working team's residency |
+| AI models, owners and admins | "Lock where models run for every team" | the organisation's lock |
+| AI models, everybody | "Levels people choose from": the working team's six levels with what each runs on and its estimate; "Not offered here" for a level with no model | — |
+| AI models, owners and admins | "AI on people's own computers": the organisation's switch and lock, and the working team's switch while it is not locked | the policy itself (`LocalInferenceEnablement`), shown to the organisation-administration standing only |
+| The working team's page → Overrides | "Where models run" with its inheritance chip | `/admin/models` |
 | New agent and an agent's Settings → model field | the levels offered to the agent's team, by name, with a cost meter and the model in small type; then the person's own models | picks a level, or an own model |
 | An agent's page → About, and a channel's agent drawer | the level's name and cost, the model in small type | — |
 | The model field, with nothing offered | `ModelUnavailableNotice`: no model is set up for where this team's models may run; owner-or-admin link | `/admin/models` |
 
-**One page, a scope switch.** `/admin/models` is the organisation's choice
-and the narrowing of it by the team the person is working in, chosen by
-`?scope=organisation|team:<id>` (the Organisation pages' switch,
-[scoped-settings.md](scoped-settings.md)). The switch offers the organisation
-and the **current team only** — teams are wholly independent
-([team model](team-model.md)) — plus a team the address already names, so a
-team page's Overrides doorway still opens (`currentTeamScopes`,
-`useModelsScope`). Each scope carries its own "AI on people's own computers"
-policy, shown only to the standing its reads require
-(`resolveOrganizationAdministrationAccess`,
+**One page, no switch.** `/admin/models` shows the organisation's choice and,
+under it, the narrowing of it by the team the person is working in
+(`ModelsHomeScreen`). An owner or admin changes either in place; each level is
+read and written through its own `scope` of the one route. Another team's
+choice is that team's: teams are wholly independent
+([team model](team-model.md)), so the page names no other team and an owner
+or admin switches team to reach it. Anybody else sees no control: the page
+shows the residency and levels in force for their team (`GET
+/api/inference/tiers`, which any member may read) and names the owners and
+admins to ask (`AdministratorContact`, [scoped-settings.md](scoped-settings.md)).
+Each level carries its own "AI on people's own computers" policy, shown only
+to the standing its reads require (`resolveOrganizationAdministrationAccess`,
 `useOrganizationAdministration`).
 
 **A tier in the admin's pickers** is an `AgentModelOption` with provider

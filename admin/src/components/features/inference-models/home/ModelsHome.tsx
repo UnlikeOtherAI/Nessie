@@ -1,11 +1,12 @@
 import { Skeleton } from '../../../primitives/Skeleton'
-import { AGENT_MODEL_TIERS, type ModelResidencySettings } from '@nessie/schemas'
+import { AGENT_MODEL_TIERS } from '@nessie/schemas'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon, type IconName } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
 import { Switch } from '../../../primitives/Switch'
+import { AdministratorContact } from '../../../shared/AdministratorContact'
 import { ChoiceGroup } from '../../../shared/ChoiceGroup'
 import { HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
 import { PageArrival } from '../../../shared/PageArrival'
@@ -15,16 +16,21 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { SwitchRow } from '../../../shared/SwitchRow'
 import { CostMeter } from '../../model-tiers/CostMeter'
 import { estimateLine } from '../../model-tiers/estimate-copy'
-import { modelTierDescription, modelTierName, residencyName } from '../../model-tiers/tier-copy'
+import {
+  modelTierDescription, modelTierName, residencyDescription, residencyName,
+} from '../../model-tiers/tier-copy'
 import { offerRunsOn } from '../../model-tiers/tier-options'
 import { ModelsHelpRail } from './ModelsHelpRail'
 import { ModelsTabs } from './ModelsTabs'
 import {
   ownComputersSentence,
   residencyChoiceOf,
-  residencyFixedSentence,
   residencyOptions,
+  teamHasResidencyChoice,
+  teamOwnComputersSentence,
+  type LevelsPolicy,
   type ModelsHomeData,
+  type ModelsLevel,
   type ResidencyChoice,
 } from './models-home-model'
 
@@ -34,14 +40,13 @@ export type ModelsHomeProps = {
   initialHelpOpen?: boolean
   /** What the last action said — a save, a refusal — above the sections. */
   notice?: ReactNode
-  onOwnComputersChange: (enabled: boolean) => void
+  onOwnComputersChange: (level: ModelsLevel, enabled: boolean) => void
+  /** The organisation's: teams may not set their own. */
   onOwnComputersLockChange: (locked: boolean) => void
   /** A press on one of the residencies; the caller asks first, then saves. */
-  onResidencyChange: (choice: ResidencyChoice) => void
-  /** Organisation only: teams may not choose their own. */
+  onResidencyChange: (level: ModelsLevel, choice: ResidencyChoice) => void
+  /** The organisation's: teams may not choose their own. */
   onResidencyLockChange: (locked: boolean) => void
-  /** The Organisation pages' one scope switch, already resolved for this viewer. */
-  scopeStrip: ReactNode
 }
 
 /** The thing's own mark, in the title row. */
@@ -68,14 +73,14 @@ const RowSentence = ({ children }: { children: string }) => (
  * people who run this Nessie choose the models — so an owner can see what a
  * residency gives before and after choosing it.
  */
-const LevelsInForce = ({ settings }: { settings: ModelResidencySettings }) => {
+const LevelsInForce = ({ levels }: { levels: Extract<LevelsPolicy, { state: 'ready' }> }) => {
   const { i18n, t } = useTranslation('aiModels')
   const { t: tiersT } = useTranslation('modelTiers')
   const { t: setupT } = useTranslation('agentSetup')
-  const offers = settings.ladders[settings.effective]
+  const { offers } = levels
   return (
     <Section
-      description={t('levels.intro', { residency: residencyName(settings.effective, tiersT) })}
+      description={t('levels.intro', { residency: residencyName(levels.residency, tiersT) })}
       title={t('levels.title')}
     >
       {offers.length === 0 ? (
@@ -98,7 +103,7 @@ const LevelsInForce = ({ settings }: { settings: ModelResidencySettings }) => {
                 </Row>
               )
             }
-            const estimate = estimateLine(offer.estimate, settings.referenceCredits, setupT, i18n.language)
+            const estimate = estimateLine(offer.estimate, levels.referenceCredits, setupT, i18n.language)
             return (
               <Row
                 data={{ 'data-testid': `models-level-${offer.tier}` }}
@@ -123,12 +128,14 @@ const LevelsInForce = ({ settings }: { settings: ModelResidencySettings }) => {
 }
 
 /**
- * Admin › AI models: one screen for one scope — the organisation, or the team
- * the person is working in. An owner or admin decides one thing here: where
- * the organisation's models may run. The models themselves are the instance
- * operator's, shown below as the levels people choose from; AI on people's
- * own computers keeps its one switch. The help rail explains the rest and
- * never repeats the page.
+ * Admin › AI models: one screen for everybody. An organisation owner or admin
+ * decides where the organisation's models may run and, under it, whether the
+ * team they are working in runs somewhere narrower — both on this page, with
+ * no switch between them; another team's is reached by switching team.
+ * Anybody else reads what applies to their team and whom to ask. The models
+ * themselves are the instance operator's, shown as the levels people choose
+ * from; AI on people's own computers keeps its switches. The help rail
+ * explains the rest and never repeats the page.
  */
 export const ModelsHome = ({
   data,
@@ -138,108 +145,157 @@ export const ModelsHome = ({
   onOwnComputersLockChange,
   onResidencyChange,
   onResidencyLockChange,
-  scopeStrip,
 }: ModelsHomeProps) => {
   const { t } = useTranslation('aiModels')
   const { t: tiersT } = useTranslation('modelTiers')
   const { t: pagesT } = useTranslation('operations')
   const help = useHelpRail('admin-models', initialHelpOpen)
-  const { ownComputers, residency, scope } = data
-  const team = scope.kind === 'team'
-  const settings = residency.state === 'ready' ? residency.settings : null
-  const options = settings ? residencyOptions(settings, t, tiersT) : []
-  const fixed = settings ? residencyFixedSentence(settings, t, tiersT) : null
+  const { canManage, levels, organisation, ownComputers, team, teamResidency } = data
+  const teamSettings = teamResidency?.state === 'ready' && teamHasResidencyChoice(teamResidency.settings)
+    ? teamResidency.settings : null
+  const subtitle = !team
+    ? t('intro.organisation')
+    : t(canManage ? 'intro.manager' : 'intro.reader', { team: team.name })
 
   return (
     <HelpRailLayout
       onClose={() => help.setOpen(false)} onOpen={() => help.setOpen(true)}
-      open={help.open} rail={<ModelsHelpRail onClose={() => help.setOpen(false)} scope={scope} />} wide={help.wide}
+      open={help.open} rail={<ModelsHelpRail onClose={() => help.setOpen(false)} />} wide={help.wide}
     >
-      <ScreenHeader
-        subtitle={team ? t('intro.team', { team: scope.teamName }) : t('intro.organisation')}
-        title={pagesT('adminPages.models')}
-      />
+      <ScreenHeader subtitle={subtitle} title={pagesT('adminPages.models')} />
       <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-5">
         <PageArrival>
           <div className="admin-content-page-stack grid min-w-0 grid-cols-1 content-start gap-6">
             <ModelsTabs />
-            {scopeStrip ? <div className="grid gap-2">
-              <p className="text-sm text-[color:var(--tx2)]">{t('scopeLabel')}</p>
-              {scopeStrip}
-            </div> : null}
+            {canManage ? null : (
+              <AdministratorContact names={data.contacts} what={pagesT('adminPages.modelsRefusal')} />
+            )}
             {notice}
 
-            <Section
-              description={team ? t('residency.intro.team', { team: scope.teamName }) : t('residency.intro.organisation')}
-              title={t('residency.title')}
-            >
-              {residency.state === 'loading' ? (
-                <Skeleton label={t('rows.loading')} variant="list" />
-              ) : residency.state === 'failed' ? (
-                <Notice role="alert" size="sm" tone="danger">{residency.message}</Notice>
-              ) : fixed ? (
-                <p className="text-sm text-[color:var(--tx2)]" data-testid="models-residency-fixed">{fixed}</p>
-              ) : (
-                <div data-testid="models-residency">
+            {organisation ? (
+              <Section description={t('residency.intro.organisation')} title={t('residency.title')}>
+                {organisation.state === 'loading' ? (
+                  <Skeleton label={t('rows.loading')} variant="list" />
+                ) : organisation.state === 'failed' ? (
+                  <Notice role="alert" size="sm" tone="danger">{organisation.message}</Notice>
+                ) : (
+                  <>
+                    <div data-testid="models-residency">
+                      <ChoiceGroup
+                        label={t('residency.title')}
+                        labelHidden
+                        onChange={(choice) => onResidencyChange('organisation', choice)}
+                        options={residencyOptions(organisation.settings, t, tiersT)}
+                        value={residencyChoiceOf(organisation.settings)}
+                        variant="card"
+                      />
+                      {/* The highlighted card is what applies; an organisation that never chose is told so. */}
+                      {organisation.settings.own.value === null ? (
+                        <p className="mt-2 text-xs text-[color:var(--tx3)]" data-testid="models-residency-not-chosen">
+                          {t('residency.notChosen', { residency: residencyName(organisation.settings.effective, tiersT) })}
+                        </p>
+                      ) : null}
+                    </div>
+                    <SwitchRow
+                      checked={organisation.settings.own.locked}
+                      description={t('residency.lockDetail')}
+                      label={t('residency.lock')}
+                      onChange={onResidencyLockChange}
+                    />
+                  </>
+                )}
+              </Section>
+            ) : levels?.state === 'ready' && team ? (
+              // Somebody who does not choose reads what applies to their team.
+              <Section title={t('residency.title')}>
+                <p className="text-sm text-[color:var(--tx2)]" data-testid="models-residency-in-force">
+                  {t('residency.inForce', { residency: residencyName(levels.residency, tiersT), team: team.name })}
+                  {' '}
+                  {residencyDescription(levels.residency, tiersT)}
+                </p>
+              </Section>
+            ) : null}
+
+            {/* The team's own choice is a section only when it has one: a team that must follow says nothing. */}
+            {team && teamSettings ? (
+              <Section
+                description={t('residency.intro.team', { team: team.name })}
+                title={t('residency.teamTitle', { team: team.name })}
+              >
+                <div data-testid="models-team-residency">
                   <ChoiceGroup
-                    label={t('residency.title')}
+                    label={t('residency.teamTitle', { team: team.name })}
                     labelHidden
-                    onChange={onResidencyChange}
-                    options={options}
-                    value={residencyChoiceOf(residency.settings)}
+                    onChange={(choice) => onResidencyChange('team', choice)}
+                    options={residencyOptions(teamSettings, t, tiersT)}
+                    value={residencyChoiceOf(teamSettings)}
                     variant="card"
                   />
-                  {/* The highlighted card is what applies; an organisation that never chose is told so. */}
-                  {!residency.settings.organisation && residency.settings.own.value === null ? (
-                    <p className="mt-2 text-xs text-[color:var(--tx3)]" data-testid="models-residency-not-chosen">
-                      {t('residency.notChosen', { residency: residencyName(residency.settings.effective, tiersT) })}
-                    </p>
-                  ) : null}
                 </div>
-              )}
-              {settings && !team ? (
-                <SwitchRow
-                  checked={settings.own.locked}
-                  description={t('residency.lockDetail')}
-                  label={t('residency.lock')}
-                  onChange={onResidencyLockChange}
-                />
-              ) : null}
-            </Section>
+              </Section>
+            ) : null}
 
-            {settings ? <LevelsInForce settings={settings} /> : null}
+            {levels === null ? null : levels.state === 'ready' ? (
+              <LevelsInForce levels={levels} />
+            ) : levels.state === 'failed' ? (
+              <Notice role="alert" size="sm" tone="danger">{levels.message}</Notice>
+            ) : (
+              <Skeleton label={t('rows.loading')} variant="list" />
+            )}
 
-            {/* Set once, revisited rarely: the row says where it stands and carries its own switch. */}
-            <RowList label={t('rows.label')}>
-              <Row
-                className={ownComputers.standing === 'allowed' ? undefined : 'opacity-60'}
-                leading={<RowIcon name="computer" />}
-                title={t('rows.ownComputers.title')}
-                trailing={ownComputers.standing === 'allowed' ? (
-                  <Switch
-                    checked={ownComputers.enabled}
-                    disabled={!ownComputers.canEdit}
-                    label={t(ownComputers.enabled ? 'rows.ownComputers.turnOff' : 'rows.ownComputers.turnOn')}
-                    onChange={onOwnComputersChange}
+            {/* Set once, revisited rarely: each row says where it stands and carries its own switch.
+                Somebody who neither sees nor sets the policy is not shown a row about it. */}
+            {canManage ? (
+              <RowList label={t('rows.label')}>
+                <Row
+                  className={ownComputers.organisation.standing === 'allowed' ? undefined : 'opacity-60'}
+                  leading={<RowIcon name="computer" />}
+                  title={t('rows.ownComputers.title')}
+                  trailing={ownComputers.organisation.standing === 'allowed' ? (
+                    <Switch
+                      checked={ownComputers.organisation.enabled}
+                      disabled={!ownComputers.organisation.canEdit}
+                      label={t(ownComputers.organisation.enabled ? 'rows.ownComputers.turnOff' : 'rows.ownComputers.turnOn')}
+                      onChange={(enabled) => onOwnComputersChange('organisation', enabled)}
+                    />
+                  ) : null}
+                >
+                  <RowSentence>{ownComputersSentence(ownComputers.organisation, t)}</RowSentence>
+                </Row>
+                {/* Its own row, so the switches line up at the list's edge. */}
+                {ownComputers.organisation.standing === 'allowed' ? (
+                  <Row
+                    title={t('rows.ownComputers.lock')}
+                    trailing={(
+                      <Switch
+                        checked={ownComputers.organisation.lockedForTeams}
+                        label={t('rows.ownComputers.lock')}
+                        onChange={onOwnComputersLockChange}
+                      />
+                    )}
                   />
                 ) : null}
-              >
-                <RowSentence>{ownComputersSentence(ownComputers, scope, t)}</RowSentence>
-              </Row>
-              {/* Its own row, so the two switches line up at the list's edge. */}
-              {ownComputers.standing === 'allowed' && !team ? (
-                <Row
-                  title={t('rows.ownComputers.lock')}
-                  trailing={(
-                    <Switch
-                      checked={ownComputers.lockedForTeams}
-                      label={t('rows.ownComputers.lock')}
-                      onChange={onOwnComputersLockChange}
-                    />
-                  )}
-                />
-              ) : null}
-            </RowList>
+                {/* A team that may answer for itself; under the lock it has no answer of its own to show. */}
+                {team && ownComputers.team?.standing === 'allowed' && ownComputers.team.canEdit ? (
+                  <Row
+                    data={{ 'data-testid': 'models-team-own-computers' }}
+                    title={t('rows.ownComputers.teamTitle', { team: team.name })}
+                    trailing={(
+                      <Switch
+                        checked={ownComputers.team.enabled}
+                        label={t(
+                          ownComputers.team.enabled ? 'rows.ownComputers.teamTurnOff' : 'rows.ownComputers.teamTurnOn',
+                          { team: team.name },
+                        )}
+                        onChange={(enabled) => onOwnComputersChange('team', enabled)}
+                      />
+                    )}
+                  >
+                    <RowSentence>{teamOwnComputersSentence(ownComputers.team, team, t)}</RowSentence>
+                  </Row>
+                ) : null}
+              </RowList>
+            ) : null}
           </div>
         </PageArrival>
       </div>

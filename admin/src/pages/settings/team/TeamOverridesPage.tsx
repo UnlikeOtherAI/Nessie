@@ -7,6 +7,7 @@ import {
   teamInheritanceChips,
   type InheritanceChip,
 } from '../../../components/features/settings/setting-inheritance'
+import { Notice } from '../../../components/primitives/Notice'
 import { Pill } from '../../../components/primitives/Pill'
 import { SkeletonBlock } from '../../../components/primitives/Skeleton'
 import { SectionLabel } from '../../../components/primitives/SectionLabel'
@@ -25,15 +26,14 @@ import {
   type SettingScope,
 } from '../../../facades/settings/hooks'
 import type { TeamRecord } from '../../../lib/api-client'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import {
-  connectionScopeOptions,
-  keyScopeOptions,
-  modelScopeOptions,
+  connectionsDoorway,
+  keysDoorway,
+  modelsDoorway,
   ownComputersDoorway,
-  teamDoorway,
-  type ScopeDoorway,
-  type ScopeViewer,
-} from '../../../facades/admin-scope/entitlements'
+  type SettingDoorway,
+} from './team-setting-doorways'
 
 const BROWSER_KEYS = [SETTING_KEYS.browserConnection, SETTING_KEYS.browserHomepage]
 const POLICY_KEYS = [SETTING_KEYS.localInferenceEnabled]
@@ -46,7 +46,7 @@ const POLICY_KEYS = [SETTING_KEYS.localInferenceEnabled]
  */
 const Setting = ({ chips = [], target, title, value }: {
   chips?: readonly InheritanceChip[]
-  target: ScopeDoorway
+  target: SettingDoorway
   title: string
   value: ReactNode
 }) => (
@@ -93,26 +93,47 @@ const browserAccountSentence = (lockedAt: SettingScope | null, t: (key: string) 
 /**
  * What this team sets over the organisation, read, not edited: each value in
  * force here, where it comes from and who locked it, and a row that opens the
- * page owning the setting with this team already chosen. The team page never
- * re-implements a setting (docs/plans/2026-09-26-admin-ux-overhaul.md §6.8).
+ * page owning the setting. The team page never re-implements a setting.
+ *
+ * It is drawn for the team the person is working in. Those pages show that
+ * team's values and no other's, so another team's tab says to switch to it
+ * rather than summarising settings its rows could not open.
  */
 export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps; team: TeamRecord }) => {
+  const { me } = useAuthSession()
+  return me?.context.teamId === team.id
+    ? <WorkingTeamOverrides host={host} team={team} />
+    : <OtherTeamOverrides host={host} team={team} />
+}
+
+const OtherTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; team: TeamRecord }) => {
+  const { t } = useTranslation('settings')
+  return (
+    <SettingsPanel eyebrow={t('team.teams')} host={host} title={t('team.overrides.title')}>
+      <Notice data-testid="team-overrides-switch" tone="info">
+        {t('team.overrides.switchTeam', { team: team.name })}
+      </Notice>
+    </SettingsPanel>
+  )
+}
+
+const WorkingTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; team: TeamRecord }) => {
   const { t } = useTranslation('settings')
   const { t: tiersT } = useTranslation('modelTiers')
-  const viewer: ScopeViewer = {  isOrganizationAdmin: useIsOrganizationAdmin() }
-  const models = teamDoorway(modelScopeOptions(viewer, [team]), '/admin/models', team.id)
-  const connections = teamDoorway(connectionScopeOptions(viewer, [team]), '/admin/connections', team.id)
-  const keys = teamDoorway(keyScopeOptions(viewer, [team]), '/admin/keys', team.id)
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const models = modelsDoorway(isOrganizationAdmin)
+  const connections = connectionsDoorway(isOrganizationAdmin)
+  const keys = keysDoorway(isOrganizationAdmin)
   // The own-computers policy is an administrator-authored key: its row is read,
   // and opens AI models, only with the organisation-administration standing.
   const ownComputers = ownComputersDoorway(models, useOrganizationAdministration())
   const policyReadable = 'href' in ownComputers
-  // Read with the same standing that opens AI models at this team's scope.
+  // Read with the same standing that opens AI models.
   const residency = useModelResidency('team', team.id, 'href' in models)
   const browser = useScopedSettings('team', BROWSER_KEYS, team.id)
   const policy = useScopedSettings('team', policyReadable ? POLICY_KEYS : [], team.id)
   const mailboxes = useMailboxConnections()
-  const secrets = useSecrets(viewer.isOrganizationAdmin)
+  const secrets = useSecrets(isOrganizationAdmin)
 
   const policySetting = settingFor(policy.data, SETTING_KEYS.localInferenceEnabled)
   const connectionSetting = settingFor(browser.data, SETTING_KEYS.browserConnection)

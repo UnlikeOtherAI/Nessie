@@ -22,7 +22,6 @@ import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { useAccount, useAccessCheckCapability } from '../../facades/accounts/hooks'
 import { useCommsConnections } from '../../facades/connections/hooks'
 import { useMailboxConnections } from '../../facades/mailbox-connections/hooks'
-import { ORGANISATION_SCOPE, teamScopedPath } from '../../lib/admin-scope'
 import { AiPlanAccountControls } from './connections/AiPlanAccountControls'
 import { CommsAccountSections } from './connections/CommsAccountSections'
 import { TicketsAccountControls } from './connections/TicketsAccountControls'
@@ -59,13 +58,12 @@ const TAB_FOR_PURPOSE: Record<AccountRecord['purpose'], ConnectionTab> = {
   tickets: 'tickets',
 }
 
-/** Where Back returns: the tab or the scope that lists this account. */
+/** Where Back returns: the tab or the page that lists this account. */
 const listPath = (home: Home, account: AccountRecord | undefined): string => {
   if (home === 'google') return '/settings/google'
   if (home === 'email') return EMAIL_ADDRESSES_PATH
   if (home === 'personal') return connectedAccountsPath(account ? TAB_FOR_PURPOSE[account.purpose] : 'mail')
-  if (account?.owner.kind === 'team') return teamScopedPath('/admin/connections', account.owner.teamId)
-  return `/admin/connections?scope=${ORGANISATION_SCOPE}`
+  return '/admin/connections'
 }
 
 const CommsKind = ({ account }: { account: AccountRecord }) => {
@@ -113,8 +111,10 @@ const KindSections = ({ account, onGone }: { account: AccountRecord; onGone: () 
       // its home page are one scope's settings, drawn by the one panel.
       return (
         <CloudBrowserPanel
-          scope={account.scope === 'person' ? 'user' : account.scope === 'team' ? 'team' : 'organization'}
-          teamId={account.owner.kind === 'team' ? account.owner.teamId : null}
+          levels={[{
+            scope: account.scope === 'person' ? 'user' : account.scope === 'team' ? 'team' : 'organization',
+            teamId: account.owner.kind === 'team' ? account.owner.teamId : null,
+          }]}
         />
       )
     case 'app':

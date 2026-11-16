@@ -69,7 +69,7 @@
     "figureAlt": "Stranica agenta na kartici O agentu, s nizom kartica od O agentu do Napredno",
     "figureCaption": "Stranica agenta. Svaka kartica je jedan dio njegovog podešavanja.",
     "assistantTitle": "Zatražite pomoć za izmjenu agenta",
-    "assistant": "Kod agenta kojim upravljate, otvorite <strong>Asistent</strong> na krajnjoj desnoj strani naslovne trake, ili iz <strong>Više radnji na stranici</strong> na manjem ekranu. Istaknuti <strong>Asistent za dizajn</strong> otvara se prvi. Zamolite ga da promijeni uputstva, ime, ulogu, model ili alate agenta. Možete preći na <strong>Pomoć</strong> za pisana uputstva ili na <strong>Asistent</strong> za opštu pomoć oko stranice. Zatvaranje i ponovno otvaranje panela vraća na Asistenta za dizajn i čuva vaš razgovor i nedovršenu poruku. Asistent za dizajn dostupan je kad se uputstva učitaju, osim na karticama Vještine i Sjećanja."
+    "assistant": "Kod agenta kojim upravljate, otvorite <strong>Asistent</strong> na krajnjoj desnoj strani naslovne trake, ili iz <strong>Više radnji na stranici</strong> na manjem ekranu. Odaberite <strong>Asistent za dizajn</strong>. Zamolite ga da promijeni uputstva, ime, ulogu, model ili alate agenta. Možete preći na <strong>Pomoć</strong> za pisana uputstva ili na <strong>Asistent</strong> za opštu pomoć oko stranice. Panel na ovom uređaju pamti je li otvoren ili zatvoren i izbor Pomoći ili Asistenta na svim stranicama. Kad napustite dizajner, prikazuje se opšti Asistent. Razgovor i nedovršena poruka ostaju sačuvani. Asistent za dizajn dostupan je kad se uputstva učitaju, osim na karticama Vještine i Sjećanja."
   },
   "instructions": {
     "title": "Recite mu šta da radi",
