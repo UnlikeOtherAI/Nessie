@@ -27,8 +27,9 @@ changed afterwards.
 
 - **Just the person**: a private agent only they can see and message. It
   cannot work in a shared channel.
-- **The whole team**: it can work in shared channels and every member of the
-  team can message it.
+- **The whole team**: it can work in shared channels, and the people in those
+  channels can find and message it. Until it is in a channel, only its owner
+  and the organisation's owners and admins see it, so place it.
 
 Work in a shared channel, on a project board or for customers needs a team
 agent. A personal errand needs a private one. Ask when the job does not

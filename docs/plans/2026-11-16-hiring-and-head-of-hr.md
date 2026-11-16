@@ -93,7 +93,7 @@ use.
 | `agents:hireFor.me` (new) | Just me |
 | `agents:hireFor.team` (new) | The whole team |
 | `agents:hireFor.meHelp` (new) | Only you can see and message it. |
-| `agents:hireFor.teamHelp` (new) | Everyone in {{team}} can message it, and it can work in shared channels. |
+| `agents:hireFor.teamHelp` (new) | It can work in shared channels. People in those channels can find and message it. |
 | `agents:hireFor.locked` (new) | This cannot be changed after hiring. |
 | `agentSetup:newAgent.create` | Describe the job |
 | `agentSetup:newAgent.createTitle` | Tell the Head of HR what you need and let them set the agent up |
