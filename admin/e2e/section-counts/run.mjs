@@ -30,6 +30,17 @@ const badgeOn = async (page, role, name) => {
   return await badge.count() ? (await badge.innerText()).trim() : null
 }
 
+/**
+ * The phone's More button has no label of its own, so its accessible name
+ * carries its badge's number; it is found by its visible word instead.
+ */
+const moreBadge = async (page) => {
+  const more = page.locator('.mobile-tabbar-item').filter({ hasText: 'More' }).filter({ visible: true })
+  if (await more.count() === 0) return undefined
+  const badge = more.locator('[data-nav-part="unread"]')
+  return await badge.count() ? (await badge.innerText()).trim() : null
+}
+
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 await mkdir(output, { recursive: true })
@@ -56,7 +67,7 @@ try {
         assert.equal(await badgeOn(page, role, 'Clients'), String(COUNTS.comms))
         const dev = await badgeOn(page, role, 'Dev')
         // On a phone Dev may be folded into More, which then says its count.
-        assert.equal(dev === undefined ? await badgeOn(page, 'button', 'More') : dev, String(COUNTS.dev))
+        assert.equal(dev === undefined ? await moreBadge(page) : dev, String(COUNTS.dev))
         assert.deepEqual([...new Set(fixture.counted)].sort(),
           ['/api/comms/conversations/attention-count', '/api/executor-sessions/waiting-count'])
         assert.deepEqual(errors, [])
@@ -130,8 +141,9 @@ try {
       await page.waitForTimeout(300)
       await page.screenshot({ path: shot(`${name}-clients-menu`) })
       await check(async () => {
-        assert.equal((await forms.getByTestId('clients-contact-forms-unread').innerText()).trim().split('\n')[0],
-          String(UNREAD_SUBMISSIONS))
+        // The number is the badge's visible part; its label is for screen readers.
+        assert.equal((await forms.getByTestId('clients-contact-forms-unread').locator('[aria-hidden="true"]')
+          .innerText()).trim(), String(UNREAD_SUBMISSIONS))
         assert.match(await forms.innerText(), /4 unread contact form messages/)
         assert.deepEqual(errors, [])
       })
