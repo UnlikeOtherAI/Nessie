@@ -304,8 +304,10 @@ export const runClientsReplyTool = async (
   }
   const files = await loadRunEmailAttachments(context, args.attachmentIds)
   // The send gate let an automatic reply out only for screened, ordinary customer messages; the claim
-  // asks again, after the reply row is claimed, unless a person released this exact call.
-  const screeningRecheck = isCustomersWake(context) && !await humanReleasedReply(context, input)
+  // asks again, after the reply row is claimed, unless a person released this exact call. An email reply
+  // is always a person's Send or Share answer, so the claim does not ask there.
+  const screeningRecheck = target.channel.provider !== 'email' && isCustomersWake(context)
+    && !await humanReleasedReply(context, input)
   try {
     const expectedAuthority = context.actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE
       ? await readClientsRunAuthorityBinding(context.prisma, { runId: context.run.id, agentId: context.agentId,
