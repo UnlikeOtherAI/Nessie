@@ -49,12 +49,12 @@
       "Vlastník nebo správce organizace to udělá jednou. Povoluje jen nastavení a nic dalšího: nikdo tím nevybírá počítač ani model."
     ],
     "steps": [
-      "Otevřete <strong>Admin</strong> › <strong>Modely AI</strong>, s vaší organizací vybranou v <strong>Čí modely AI</strong>.",
+      "Otevřete <strong>Admin</strong> › <strong>Modely AI</strong>.",
       "V části <strong>AI na vlastních počítačích lidí</strong> zapněte <strong>Umožnit lidem používat AI na jejich vlastních počítačích</strong>. Nyní bude stát <strong>Zapnuto pro všechny</strong>.",
       "Aby to žádný tým nemohl změnit sám za sebe, zapněte také <strong>Zamknout AI na vlastních počítačích lidí pro každý tým</strong>."
     ],
     "after": [
-      "Chcete-li to nastavit jen pro jeden tým, vyberte ho v <strong>Čí modely AI</strong>. Tým nemůže zapnout to, co organizace vypnula, a tým nastavený zamknutou organizací ukazuje <strong>Zamknuto organizací</strong>."
+      "Řádek pod ním, pojmenovaný podle týmu, ve kterém právě pracujete, to nastavuje jen pro tento tým. Chcete-li to nastavit pro jiný tým, nejprve se na něj přepněte. Tým nemůže zapnout to, co organizace vypnula, a když organizace nastavení zamkne, řádek týmu se nezobrazí."
     ]
   },
   "plan": {
@@ -220,7 +220,7 @@
   },
   "article": {
     "caption": "Z anglické nahrávky vznikne upravitelný návrh. Jde o ukázku; tato stránka nepoužívá váš mikrofon.",
-    "limits": "Diktujte anglicky až 55 sekund najednou. Potřebujete 64bitové zařízení s alespoň 8 GB paměti a 2 GB volného úložiště. Nahrávka zůstane na vašem zařízení. Po odeslání textu platí běžná pravidla konverzace.",
+    "limits": "Diktujte anglicky, jak dlouho potřebujete, až hodinu v kuse. Potřebujete 64bitové zařízení s alespoň 8 GB paměti a 2 GB volného úložiště. Nahrávka zůstane na vašem zařízení. Po odeslání textu platí běžná pravidla konverzace.",
     "guide": "Nastavit místní diktování",
     "cta": "Stáhnout Nessie"
   },

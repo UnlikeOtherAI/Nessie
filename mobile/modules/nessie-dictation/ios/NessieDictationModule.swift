@@ -7,9 +7,16 @@ public class NessieDictationModule: Module {
     private var audioOwner: KeyboardAudioOwner?
     private var collecting = true
     private var engine: AVAudioEngine?
+    /// Keyboard sessions: raw capture the owner drains every tick. In-app: unused.
     private var pcm = Data()
+    /// In-app recording: the open segment, closed segments awaiting emission, and the hour cap.
+    private var segmenter = DictationSegmenter()
+    private var closed: [Data] = []
+    /// Segments emitted for the current recording; `stopRecording` reports it so JavaScript can wait for the last one.
+    private var emitted = 0
+    private var recorded = 0
+    private var limited = false
     private let lock = NSLock()
-    private var timer: DispatchWorkItem?
     private var captureGeneration: UInt64 = 0
     private var starting = false
     private var interrupted = false
@@ -39,7 +46,8 @@ public class NessieDictationModule: Module {
     // swiftlint:disable:next function_body_length
     public func definition() -> ModuleDefinition {
         Name("NessieDictation")
-        Events("recordingInterrupted", "keyboardAudio", "keyboardAudioCancelled", "keyboardSessionEnded")
+        Events("recordingInterrupted", "recordingSegment", "recordingLimit", "keyboardAudio", "keyboardAudioCancelled",
+               "keyboardSessionEnded")
         AsyncFunction("keyboardSessionStart") { (promise: Promise) in
             self.requestStart(promise, keyboard: true)
         }.runOnQueue(.main)
@@ -86,14 +94,16 @@ public class NessieDictationModule: Module {
         AsyncFunction("startRecording") { (promise: Promise) in
             self.requestStart(promise)
         }.runOnQueue(.main)
-        AsyncFunction("stopRecording") { () -> String in
+        AsyncFunction("stopRecording") { () -> [String: Any] in
             guard self.audioOwner?.active != true else { throw NSError(domain: "dictation.busy", code: 1) }
             self.captureGeneration &+= 1; self.starting = false
             self.stop()
             guard !self.interrupted else { throw NSError(domain: "dictation.interrupted", code: 1) }
+            // The tap is gone: emit closed segments before resolving, so JavaScript sees them before the tail.
+            self.flush(limit: false)
             self.lock.lock(); defer { self.lock.unlock() }
-            let value = self.pcm.base64EncodedString(); self.pcm.removeAll()
-            return value
+            self.collecting = false; self.limited = false
+            return ["tail": self.segmenter.take().base64EncodedString(), "segments": self.emitted]
         }.runOnQueue(.main)
         AsyncFunction("cancelRecording") { self.cancel() }.runOnQueue(.main)
         OnCreate { KeyboardHandoff.shared()?.sweep(); self.observeAudio() }
@@ -168,8 +178,35 @@ public class NessieDictationModule: Module {
         guard audioOwner?.active != true else { return }
         if let id = keyboardSession { try? KeyboardHandoff.shared()?.cancel(id); keyboardSession = nil }
         captureGeneration &+= 1; starting = false
-        stop(); lock.lock(); pcm.removeAll(); lock.unlock()
+        stop(); lock.lock(); resetCapture(collecting: false); lock.unlock()
     }
+    /// Caller holds `lock`.
+    private func resetCapture(collecting: Bool) {
+        pcm.removeAll(); segmenter = DictationSegmenter(); closed.removeAll()
+        recorded = 0; limited = false; emitted = 0; self.collecting = collecting
+    }
+    /// Caller holds `lock`. Bounded by `ND_DICTATION_SECONDS`; reaching it stops capture, never drops it silently.
+    private func record(_ bytes: Data) -> Bool {
+        let room = max(0, Self.limitSamples - recorded)
+        let accepted = bytes.prefix(min(bytes.count / 2, room) * 2)
+        recorded += accepted.count / 2
+        closed.append(contentsOf: segmenter.push(accepted))
+        if recorded >= Self.limitSamples { collecting = false; limited = true }
+        return !closed.isEmpty || limited
+    }
+    /// Main thread: the only path that emits in-app segments, so their order is the capture order.
+    private func flush(limit: Bool = true) {
+        lock.lock()
+        let segments = closed; closed.removeAll()
+        let reached = limit && limited; if reached { limited = false }
+        lock.unlock()
+        for segment in segments {
+            sendEvent("recordingSegment", ["audioBase64": segment.base64EncodedString(), "index": emitted])
+            emitted += 1
+        }
+        if reached { sendEvent("recordingLimit", [:]) }
+    }
+    private static let limitSamples = 3600 * DictationSegmenter.rate
     private func start(keyboard: Bool = false) throws {
         guard engine == nil else { throw NSError(domain: "dictation.busy", code: 1) }
         let session = AVAudioSession.sharedInstance()
@@ -183,7 +220,7 @@ public class NessieDictationModule: Module {
               let converter = AVAudioConverter(from: format, to: target) else {
             throw NSError(domain: "dictation.audio", code: 1)
         }
-        lock.lock(); pcm.removeAll(); collecting = !keyboard; lock.unlock()
+        lock.lock(); resetCapture(collecting: !keyboard); lock.unlock()
         input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
             let capacity = AVAudioFrameCount(Double(buffer.frameLength) * 16000 / format.sampleRate + 32)
             guard let output = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
@@ -194,18 +231,17 @@ public class NessieDictationModule: Module {
                 supplied = true; status.pointee = .haveData; return buffer
             }
             guard error == nil, let bytes = output.int16ChannelData?[0] else { return }
-            self.lock.lock(); defer { self.lock.unlock() }
-            guard self.collecting else { return }
-            let count = min(Int(output.frameLength) * 2, max(0, 55 * 16000 * 2 - self.pcm.count))
-            self.pcm.append(UnsafeRawPointer(bytes).assumingMemoryBound(to: UInt8.self), count: count)
+            let audio = Data(bytes: bytes, count: Int(output.frameLength) * 2)
+            self.lock.lock()
+            // A keyboard dictation is bounded by its five-minute session and drained every 200 ms.
+            var emit = false
+            if self.collecting { if keyboard { self.pcm.append(audio) } else { emit = self.record(audio) } }
+            self.lock.unlock()
+            if emit { DispatchQueue.main.async { self.flush() } }
         }
         interrupted = false
         self.engine = engine
         try engine.start()
-        guard !keyboard else { return }
-        let timer = DispatchWorkItem { [weak self] in self?.stop() }
-        self.timer = timer
-        DispatchQueue.main.asyncAfter(deadline: .now() + 55, execute: timer)
     }
     private func startKeyboardOwner() throws {
         guard let store = KeyboardHandoff.shared() else { throw NSError(domain: "dictation.app-group", code: 1) }
@@ -222,7 +258,6 @@ public class NessieDictationModule: Module {
         try owner.start(); audioOwner = owner
     }
     private func stop() {
-        timer?.cancel(); timer = nil
         engine?.stop(); engine?.inputNode.removeTap(onBus: 0); engine = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }

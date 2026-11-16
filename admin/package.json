@@ -200,6 +200,7 @@
     "video:browser-pip": "node e2e/browser-pip/video/record.mjs",
     "test:e2e:secure-entry": "node e2e/secure-entry/run.mjs",
     "test:e2e:app-connect-scope": "node e2e/app-connect-scope/run.mjs",
+    "test:e2e:verified-connectors": "node e2e/app-connect-scope/connectors.mjs",
     "test:e2e:app-auth-recovery": "node e2e/app-auth-recovery/run.mjs",
     "test:e2e:session-team-recovery": "node e2e/session-team-recovery/run.mjs",
     "test:e2e:selected-team-recovery": "node e2e/selected-team-recovery/run.mjs",
@@ -424,6 +425,9 @@
     "test:live-directory": "node scripts/run-tests.mjs unit test/live-directory.test.ts test/person-directory.test.ts test/knowledge-directory.test.ts test/clients-directory.test.ts test/task-identity-directory.test.ts test/spreadsheet-directory.test.ts test/spreadsheet-live.test.ts",
     "test:e2e:clients-directory": "node e2e/clients-directory/run.mjs",
     "test:e2e:helper-availability": "node e2e/help-header/availability.mjs",
+    "test:e2e:help-persistence": "node e2e/help-header/persistence.mjs",
+    "test:help-persistence": "node scripts/run-tests.mjs unit test/site-agent-rail-store.test.ts test/site-agent-presentation.test.ts",
+    "test:ui:help-persistence": "node scripts/run-tests.mjs ui test/help-rail-preference.test.tsx test/page-assistant-surface.test.tsx",
     "test:e2e:page-assistant-layout": "node e2e/help-header/layout.mjs",
     "test:e2e:site-agent-locale": "node --max-old-space-size=5120 e2e/site-agent-pilot/locale-run.mjs",
     "test:tool-groups": "node scripts/run-tests.mjs unit test/tool-group-evaluation-webmcp.test.ts",
@@ -467,9 +471,8 @@
     "test:e2e:board-research": "node e2e/agent-triggers/board-research-run.mjs",
     "test:ui:loading-states": "node scripts/run-tests.mjs ui test/query-state-render.test.ts test/page-arrival-render.test.ts",
     "test:browser-billing": "node scripts/run-tests.mjs unit test/browser-billing-recovery.test.ts test/instance-admin-nav.test.ts test/mutation-feedback.test.ts test/personal-settings-navigation.test.ts test/site-agent-pilot.test.ts test/super-users-navigation.test.ts",
-    "test:local-dictation": "node scripts/run-tests.mjs unit test/dictation-text.test.ts test/voice-dictation-state.test.ts test/voice-dictation-surfaces.test.ts test/local-dictation-contract.test.ts",
-    "test:e2e:local-dictation": "node e2e/models-home/dictation-run.mjs",
-    "test:e2e:verified-connectors": "node e2e/app-connect-scope/connectors.mjs"
+    "test:local-dictation": "node scripts/run-tests.mjs unit test/dictation-text.test.ts test/voice-dictation-state.test.ts test/voice-dictation-segments.test.ts test/voice-dictation-surfaces.test.ts test/local-dictation-contract.test.ts",
+    "test:e2e:local-dictation": "node e2e/models-home/dictation-run.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

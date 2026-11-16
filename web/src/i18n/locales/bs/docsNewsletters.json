@@ -34,7 +34,7 @@
       "Pritisnite <strong>Pošalji…</strong>. Nessie čita spisak i kaže vam ko je izostavljen i zašto. Pritisnite <strong>Pošalji … osobama</strong>, ili koristite <strong>Zakaži…</strong> da izaberete vrijeme."
     ],
     "after": [
-      "U alatu za sastavljanje, otvorite <strong>Asistent</strong> u naslovnoj traci ili pod <strong>Više radnji na stranici</strong>. Istaknuti <strong>Dizajner newslettera</strong> otvara se prvi: zamolite ga da napiše, preraspodijeli ili stilizuje e-mail. <strong>Pomoć</strong> daje pisana uputstva, a <strong>Asistent</strong> nudi opštu pomoć oko stranice. Zatvaranje i ponovno otvaranje vraća na Dizajnera newslettera s vašim razgovorom netaknutim.",
+      "U alatu za sastavljanje, otvorite <strong>Asistent</strong> u naslovnoj traci ili pod <strong>Više radnji na stranici</strong>. Odaberite <strong>Dizajner newslettera</strong>: zamolite ga da napiše, preraspodijeli ili stilizuje e-mail. <strong>Pomoć</strong> daje pisana uputstva, a <strong>Asistent</strong> nudi opštu pomoć oko stranice. Panel na ovom uređaju pamti je li otvoren ili zatvoren i izbor Pomoći ili Asistenta na svim stranicama. Kad napustite dizajner, prikazuje se opšti Asistent. Razgovor i nedovršena poruka ostaju sačuvani.",
       "E-mailovi odlaze oko dvadeset u minuti. Poslati e-mail se ne može vratiti, a poslata kampanja se ne može uređivati; koristite <strong>Dupliraj</strong> da započnete novu iz nje."
     ],
     "figure": {

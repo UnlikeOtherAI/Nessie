@@ -49,12 +49,12 @@
       "Vlasnik ili administrator organizacije to radi jednom. Dozvoljava postavljanje i ništa više: time se ne bira ničiji računar ili model."
     ],
     "steps": [
-      "Otvorite <strong>Admin</strong> › <strong>AI modeli</strong>, sa vašom organizacijom izabranom pod <strong>Čiji su AI modeli</strong>.",
+      "Otvorite <strong>Admin</strong> › <strong>AI modeli</strong>.",
       "Pod <strong>AI na računarima ljudi</strong>, uključite <strong>Dozvoli ljudima da koriste AI na njihovim računarima</strong>. Sada piše <strong>Uključeno za sve</strong>.",
       "Da nijedan tim ne bi to menjao za sebe, uključite i <strong>Zaključaj AI na računarima ljudi za sve timove</strong>."
     ],
     "after": [
-      "Izaberite tim pod <strong>Čiji su AI modeli</strong> da to podesite samo za njega. Tim ne može da uključi ono što je organizacija isključila, a tim koji je podešen zaključanom organizacijom prikazuje <strong>Zaključano od organizacije</strong>."
+      "Red ispod njega, nazvan po timu u kojem radite, to podešava samo za taj tim. Da biste to podesili za drugi tim, prvo pređite na taj tim. Tim ne može da uključi ono što je organizacija isključila, a kada organizacija zaključa podešavanje, red tima se ne prikazuje."
     ]
   },
   "plan": {
@@ -220,7 +220,7 @@
   },
   "article": {
     "caption": "Snimak na engleskom postaje nacrt koji možete urediti. Ovo je samo ilustracija; stranica ne koristi vaš mikrofon.",
-    "limits": "Diktirajte na engleskom do 55 sekundi odjednom. Potreban je 64-bitni uređaj sa najmanje 8 GB memorije i 2 GB slobodnog prostora. Snimak ostaje na uređaju. Kada pošaljete tekst, važe uobičajena pravila razgovora.",
+    "limits": "Diktirajte na engleskom koliko god vam treba, do sat vremena odjednom. Potreban je 64-bitni uređaj sa najmanje 8 GB memorije i 2 GB slobodnog prostora. Snimak ostaje na uređaju. Kada pošaljete tekst, važe uobičajena pravila razgovora.",
     "guide": "Podesite lokalno diktiranje",
     "cta": "Preuzmite Nessie"
   },

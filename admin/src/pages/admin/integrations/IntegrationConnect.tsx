@@ -128,7 +128,7 @@ export const IntegrationConnect = ({
       // where the key, the home page and Disconnect live.
       return accounts.some((account) => account.scope === 'person')
         ? null
-        : <CloudBrowserPanel scope="user" teamId={me?.context.teamId ?? null} />
+        : <CloudBrowserPanel levels={[{ scope: 'user', teamId: me?.context.teamId ?? null }]} />
     case 'local-ai':
       return <LocalOllamaSection />
     case 'memory':

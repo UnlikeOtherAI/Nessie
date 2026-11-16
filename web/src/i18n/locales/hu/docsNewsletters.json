@@ -34,7 +34,7 @@
       "Nyomja meg a <strong>Küldés…</strong> gombot. A Nessie beolvassa a listát, és megmondja, kik maradnak ki, és miért. Nyomja meg a <strong>Küldés ennyi személynek: …</strong> gombot, vagy az <strong>Ütemezés…</strong> gombbal válasszon időpontot."
     ],
     "after": [
-      "A szerkesztőben nyissa meg a címsorban vagy a <strong>További oldalműveletek</strong> alatt lévő <strong>Asszisztenst</strong>. A kiemelt <strong>Hírlevél-tervező</strong> nyílik meg először: kérje meg, hogy írja, rendezze át vagy formázza az e-mailt. A <strong>Súgó</strong> írásos útmutatást ad, az <strong>Asszisztens</strong> pedig általános oldalsegítséget. Bezárás és újranyitás után a Hírlevél-tervezőhöz tér vissza, a beszélgetése érintetlenül marad.",
+      "A szerkesztőben nyissa meg a címsorban vagy a <strong>További oldalműveletek</strong> alatt lévő <strong>Asszisztenst</strong>. Válassza ezt: <strong>Hírlevél-tervező</strong>: kérje meg, hogy írja, rendezze át vagy formázza az e-mailt. A <strong>Súgó</strong> írásos útmutatást ad, az <strong>Asszisztens</strong> pedig általános oldalsegítséget. Ezen az eszközön a panel minden oldalon megjegyzi, hogy nyitva vagy zárva van-e, és hogy a Súgót vagy az Asszisztenst választotta. A tervezőből kilépve az általános Asszisztens jelenik meg. A beszélgetés és a félbehagyott üzenet megmarad.",
       "Az e-mailek percenként nagyjából húszat mennek ki. Egy elküldött e-mailt nem lehet visszavonni, egy elküldött kampány pedig nem szerkeszthető; a <strong>Másolat</strong> gombbal indítson belőle újat."
     ],
     "figure": {

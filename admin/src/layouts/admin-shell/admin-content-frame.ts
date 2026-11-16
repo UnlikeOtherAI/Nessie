@@ -1,14 +1,12 @@
 import type { AdminContentFrame } from '../../components/shared/AdminContentFrame'
-import { AdminScopeSwitch } from './AdminScopeSwitch'
 import { AdminSectionLinks } from './AdminSectionLinks'
 import { useAdminNavViewer } from './admin-menu/useAdminNavViewer'
 import { ADMIN_NAV, getAdminNavHome, isAdminNavGroupVisible, isAdminNavItemActive } from './admin-nav-items'
 
 /**
  * A group's other destinations are reached from its home's link rows, so the
- * home is where their Back leads. A scope group's items are one page at two
- * audiences, switched in place. Shared home tabs likewise have no sibling
- * home to go back to.
+ * home is where their Back leads. Shared home tabs have no sibling home to go
+ * back to.
  */
 const useAdminHome = (pathname: string): { path: string } | null => {
   const viewer = useAdminNavViewer()
@@ -29,5 +27,4 @@ export const adminContentFrame: AdminContentFrame = {
     group.items.some((item) => isAdminNavItemActive(item, pathname))),
   useHome: useAdminHome,
   SectionLinks: AdminSectionLinks,
-  ScopeSwitch: AdminScopeSwitch,
 }

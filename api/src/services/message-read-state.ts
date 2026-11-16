@@ -209,6 +209,12 @@ export const markThreadRead = async (
     uoaIdentity?: UoaSessionIdentity
     rootMessageId?: string
     lastReadMessageId?: string
+    /**
+     * The request that is reading. The feed and the Threads inbox judge a
+     * reply's disclosure with it, so the acknowledgement must too: without it
+     * a reply they had just shown could be refused here and stay unread.
+     */
+    sourceActor?: AuthorizedActionContext
     threadId: string
     userId: string
   },
@@ -294,6 +300,7 @@ export const markThreadRead = async (
     const viewer = disclosureMayApply
       ? await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
         requiredScopes: [root, ...candidates].flatMap((message) => message.basisScopes),
+        sourceActor: input.sourceActor,
         teamId: input.teamId ?? null,
         uoaIdentity: input.uoaIdentity,
       })
@@ -322,6 +329,7 @@ export const markThreadRead = async (
           messageId: message.id,
         })),
         organizationId: input.organizationId,
+        sourceActor: input.sourceActor,
         viewerChannelIds: viewer.scopes
           .filter((scope) => scope.scopeType === 'channel')
           .map((scope) => scope.scopeId),

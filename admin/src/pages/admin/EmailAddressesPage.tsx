@@ -15,10 +15,9 @@ import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../co
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
-import { useAccounts } from '../../facades/accounts/hooks'
+import { teamAccountsScope, useAccounts } from '../../facades/accounts/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
-import { teamScopeValue } from '../../lib/admin-scope'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
@@ -40,7 +39,7 @@ export const EmailAddressesPage = () => {
   const teamId = me?.context.teamId ?? null
   const teams = useTeams()
   const teamName = teams.data?.find((team) => team.id === teamId)?.name
-  const accounts = useAccounts(teamId ? teamScopeValue(teamId) : '', canManage && Boolean(teamId))
+  const accounts = useAccounts(teamId ? teamAccountsScope(teamId) : '', canManage && Boolean(teamId))
   const personal = useAccounts('me', canManage && Boolean(teamId))
   const addresses = [...(accounts.data?.accounts ?? []), ...(personal.data?.accounts ?? [])]
     .filter((account) => account.purpose === 'mail' && (account.kind === 'mailbox' || account.kind === 'comms'))

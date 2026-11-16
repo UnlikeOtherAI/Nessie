@@ -54,7 +54,7 @@ export const recoverCompletedLocalInferenceResult = async (input: {
     || current.binding.hostId !== input.binding.hostId || current.binding.revision !== input.binding.revision
     || current.binding.manifestDigest !== input.binding.manifestDigest
     || current.binding.modelName !== input.binding.modelName || current.binding.numCtx !== input.binding.numCtx
-    || !await authorizeLocalInferenceRecipient(input.deps, input.context)) return null
+    || !(await authorizeLocalInferenceRecipient(input.deps, input.context)).allowed) return null
   const attempts = await input.deps.prisma.localInferenceAttempt.findMany({
     where: { runId: input.context.run.id }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: 33,
   })

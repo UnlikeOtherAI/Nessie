@@ -176,7 +176,11 @@ test('the recording bar never requests history or exposes library controls', asy
   assert.equal(element('app').hidden, true)
   assert.equal(element('recordingBar').hidden, false)
   assert.equal(element('barStatus').textContent, translations.en[59] + ' · 0:00')
-  state.settings.recordingSeconds = 49
+  // A dictation runs past the engine's 55 seconds; only the hour's last minute counts down.
+  state.settings.recordingSeconds = 75
+  await refresh()
+  assert.equal(element('barStatus').textContent, translations.en[59] + ' · 1:15')
+  state.settings.recordingSeconds = 3594
   await refresh()
   assert.equal(element('barStatus').textContent, translations.en[76].replace('{seconds}', '6'))
   assert.equal(element('barStop').disabled, false)

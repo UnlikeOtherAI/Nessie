@@ -1,0 +1,62 @@
+# Keep in touch
+
+Some sales come from being remembered: a venue by the offices around it, a
+supplier by its past customers, a practice by the public bodies it has worked
+for. This page covers building that network and staying in contact without
+becoming a nuisance.
+
+## 1. Decide who is in the network
+
+Existing and past customers. People who refer work. For a local business, the
+organisations close enough to use it: find them by postcode in the company
+register, on maps, in business parks, through the chamber of commerce and
+local groups. Build the list as
+[Build the prospect pool](build-the-prospect-pool.md) describes, with one
+difference: here the relationship matters more than the score.
+
+## 2. Find the person
+
+The person who decides differs by purpose. For a team event it may be an
+office manager or whoever organised the last one. For a repeat order it is
+whoever placed the last one. Note the role you want and the name when it is
+public. Ask the owners whom they already know; a warm name beats any list.
+
+## 3. Agree how often
+
+With the owners, set the most a contact should hear from the business. Then
+keep under it. People forgive silence sooner than noise.
+
+## 4. Keep a calendar of reasons
+
+List the real reasons to write over the next months: a season that suits the
+offer, new capacity, an event, a date that matters to that kind of customer,
+news about work done for someone like them. No reason, no message.
+
+## 5. First contact is personal, later contact can be shared
+
+- A first message to someone who does not know the business follows
+  [First contact](first-contact.md): one person, one reason, prepared in the
+  Outbox for a person to send.
+- Once someone has agreed to hear from the business, regular news can go as
+  a newsletter (`newsletter_campaign_create`, then `newsletter_content_set`;
+  a person sends it) or as an outreach batch with `clients_batch_propose`,
+  purpose `marketing`, which reaches only people with confirmed consent.
+- Record every agreement and every refusal in the client record on the day.
+
+## 6. Use what existing customers know
+
+After good work, ask for an introduction to one named person or
+organisation. Ask what made them choose the business. Ask who else they
+would expect to need it.
+
+## 7. Notice changes
+
+Watch the client records that matter with `clients_crm_watch`. A new
+contact, a move or a change of plans is a reason to write.
+
+## 8. Measure and prune
+
+Count the bookings or orders that came from the network, by reason and by
+kind of contact. Drop the messages nobody answers. Read
+`newsletter_report_read` after each newsletter and take unsubscribes
+seriously.
