@@ -65,6 +65,9 @@ Odoo enforces account permissions, record rules and field access. A connection
 probe proves the key can read its user context, not permission to every model.
 Use a dedicated account with the access needed for the intended work.
 
+App setup UI loads only when a conversation message carries its structured card
+pointer; ordinary messages do not start its hooks or load its connection flow.
+
 An Odoo conversation card opens the canonical Apps form because it needs both
 an address and a key. Secret-only conversation submissions are refused before
 storage. A successful canonical Apps Connect retry or direct instance probe
