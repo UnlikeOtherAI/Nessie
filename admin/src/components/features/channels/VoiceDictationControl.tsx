@@ -11,11 +11,9 @@ import {
   voiceDictationElapsed,
   type VoiceDictationState,
 } from './voice-dictation-state'
-import { VoiceSegmenter } from './voice-dictation-segmenter'
+import type { VoiceSegmenter } from './voice-dictation-segmenter'
 
-import { hasLocalDictation, localDictationRequest, readLocalDictation } from '../../../facades/voice/local-dictation'
-import { CloudDictationSegments } from '../../../facades/voice/cloud-dictation'
-import { DictationSegments } from '../../../../../native/dictation/transcription'
+import { hasLocalDictation, readLocalDictation } from '../../../facades/voice/local-dictation'
 import { LocalDictationSetup } from './LocalDictationSetup'
 
 let activeOwner: symbol | null = null
@@ -53,7 +51,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
   const mounted = useRef(true)
   const owner = useRef(Symbol('voice-dictation'))
   const capture = useRef<VoiceCapture | null>(null)
-  const segmenter = useRef(new VoiceSegmenter())
+  const segmenter = useRef<VoiceSegmenter | null>(null)
   const session = useRef<DictationSession | null>(null)
   const capturedSamples = useRef(0)
   const transcriptionAbort = useRef<AbortController | null>(null)
@@ -88,7 +86,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
   const discardDictation = useCallback(() => {
     session.current?.cancel()
     session.current = null
-    segmenter.current.take()
+    segmenter.current = null
     capturedSamples.current = 0
   }, [])
 
@@ -116,7 +114,8 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     if (controller.signal.aborted) return
     const dictation = session.current
     session.current = null
-    const tail = segmenter.current.take()
+    const tail = segmenter.current?.take() ?? new Int16Array(0)
+    segmenter.current = null
     const samples = capturedSamples.current
     capturedSamples.current = 0
     if (samples === 0 || !dictation) {
@@ -152,6 +151,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     if (starting.current) return
     starting.current = true
     setError(null)
+    let continuous: typeof import('./voice-dictation-session')
     try {
       if (useConfigured) configuredChosen.current = true
       localRecording.current = false
@@ -171,6 +171,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
           configuredChosen.current = false; setConfiguredAvailable(false); setSetupOpen(true); return
         }
       }
+      continuous = await import('./voice-dictation-session')
     } catch {
       setError(t('child.voice.local.failed'))
       return
@@ -187,10 +188,10 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     const attempt = captureAttempt.current + 1
     captureAttempt.current = attempt
     discardDictation()
-    const dictation: DictationSession = localRecording.current
-      ? new DictationSegments(localDictationRequest)
-      : new CloudDictationSegments(recognizeInCloud)
+    const dictation: DictationSession = continuous.createDictationSession(localRecording.current, recognizeInCloud)
     session.current = dictation
+    const cutter = new continuous.VoiceSegmenter()
+    segmenter.current = cutter
     setError(null)
     setElapsedSeconds(0)
     setVoiceState('requestingPermission')
@@ -206,7 +207,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
           const accepted = bounded.frame
           capturedSamples.current = bounded.collectedSamples
           try {
-            for (const segment of segmenter.current.push(accepted)) dictation.add(encodePcmFrame(segment))
+            for (const segment of cutter.push(accepted)) dictation.add(encodePcmFrame(segment))
           } catch {
             // The session keeps the failure; Stop reports it through the error UI.
           }
