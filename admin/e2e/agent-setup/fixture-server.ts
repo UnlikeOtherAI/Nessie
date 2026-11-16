@@ -122,6 +122,7 @@ const get = async (path: string): Promise<unknown> => {
     case `/api/agents/${AGENT_ID}/mailbox`: return null
     case `/api/agents/${AGENT_ID}/triggers`: return []
     case `/api/agents/${AGENT_ID}/run-failures`: return { failures: [] }
+    case `/api/agents/${AGENT_ID}/attention`: return { mailboxSuspended: null, stoppedSchedules: 0, failedRuns: 0 }
     case `/api/agents/${AGENT_ID}/availability`: return null
     case `/api/agents/${AGENT_ID}/docs`:
       if (params.get('instructions') === 'refused') throw new Error('The instructions could not be read.')

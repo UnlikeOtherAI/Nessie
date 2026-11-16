@@ -12,6 +12,7 @@ import { registerAgentTelephoneVoiceRoutes } from './agent-telephone-voice.js'
 import { registerAgentAppearanceRoutes } from './agent-appearance-routes.js'
 import { registerAgentBindingsRoutes } from './agent-bindings-routes.js'
 import { registerAgentPrivateCountRoutes, registerAgentActivityRoutes } from './agent-activity-routes.js'
+import { registerAgentAttentionRoutes } from './agent-attention.js'
 
 /** Preserve registration order and one canonical core provider for creation, configuration and cloning. */
 export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -29,4 +30,5 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
   registerAgentBindingsRoutes(app, deps)
   registerAgentCloneRoutes(app, deps, coreKnowledge)
   registerAgentActivityRoutes(app, deps)
+  registerAgentAttentionRoutes(app, deps)
 }

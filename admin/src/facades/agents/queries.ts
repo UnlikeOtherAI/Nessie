@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { useCallback, useMemo } from 'react'
 import { ApiClientError } from '@nessie/client-core'
-import { AgentAvailabilityProjectionSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
+import { AgentAttentionResponseSchema, AgentAvailabilityProjectionSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
 import {
   infiniteQueryOptions,
   queryOptions,
@@ -13,6 +13,7 @@ import {
   type QueryKey,
 } from '@tanstack/react-query'
 import type {
+  AgentAttentionResponse,
   AgentModelOption,
   AgentAvailabilityProjection,
   AgentActivityResponse,
@@ -241,6 +242,18 @@ export const useAgentActivity = (agentId?: string) => {
     placeholderData: keepPreviousData,
     queryKey: agentKeys.activity(agentId),
     queryFn: () => apiClient.get(`/api/agents/${agentId}/activity`),
+    enabled: Boolean(agentId),
+  })
+}
+
+/** What on this agent somebody has to act on, in one read (its About tab). */
+export const useAgentAttention = (agentId?: string) => {
+  const apiClient = useApiClient()
+
+  return useQuery<AgentAttentionResponse>({
+    placeholderData: keepPreviousData,
+    queryKey: agentKeys.attention(agentId),
+    queryFn: () => apiClient.get(`/api/agents/${agentId}/attention`, AgentAttentionResponseSchema),
     enabled: Boolean(agentId),
   })
 }

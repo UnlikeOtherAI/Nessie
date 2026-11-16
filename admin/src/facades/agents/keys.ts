@@ -66,6 +66,8 @@ export const agentKeys = {
   modelOptions: (agentId?: string, contentScope: string | null = null, privateCreate = false) =>
     ['agents', 'models', agentId ?? (privateCreate ? 'private-create' : 'create'), contentScope] as const,
   runFailures: (agentId?: string) => ['agents', agentId, 'run-failures'] as const,
+  // The About tab's "Needs attention": mailbox, stopped schedules and failed runs in one read.
+  attention: (agentId?: string) => ['agents', agentId, 'attention'] as const,
   runTools: (agentId?: string, runId?: string) =>
     ['agents', agentId, 'runs', runId, 'tools'] as const,
   status: (agentId?: string) => ['agents', agentId, 'status'] as const,

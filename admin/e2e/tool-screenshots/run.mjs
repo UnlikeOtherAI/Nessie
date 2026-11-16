@@ -177,6 +177,8 @@ const openCase = async (browser, surface, contextOptions) => {
     }
     if (path === `/api/agents/${AGENT_ID}/children`) return route.fulfill({ json: { data: [] } })
     if (path === `/api/agents/${AGENT_ID}/run-failures`) return route.fulfill({ json: { data: { failures: [] } } })
+    if (path === `/api/agents/${AGENT_ID}/attention`) return route.fulfill({ json: { data: {
+      mailboxSuspended: null, stoppedSchedules: 0, failedRuns: 0 } } })
     if (path === `/api/agents/${AGENT_ID}/messages`) return route.fulfill({ json: pagedEmpty })
     if (path === `/api/agents/${AGENT_ID}/conversations`) return route.fulfill({ json: pagedEmpty })
     // The agent has no email address: the Activity tab reads that as no Mailbox section.

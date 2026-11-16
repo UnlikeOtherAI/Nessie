@@ -34,7 +34,7 @@ export const retainCachedRead = (key: QueryKey): boolean => same(key, executorKe
  * part is recognised by its name rather than by its position.
  */
 const PER_AGENT_READS: ReadonlySet<unknown> = new Set([
-  'activity', 'children', 'communication', 'communications', 'conversations', 'documents',
+  'activity', 'attention', 'children', 'communication', 'communications', 'conversations', 'documents',
   'email-trigger-options', 'messages', 'model-funding', 'run-failures', 'runs', 'skills', 'status',
   'todo-items', 'todo-templates', 'todos', 'trigger-sources', 'triggers',
 ])

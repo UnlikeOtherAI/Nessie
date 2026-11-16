@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { AgentDoneTriggerListQuerySchema, AgentDoneTriggerRecordSchema, AgentTriggerActivityRecordSchema,
   AgentTriggerListQuerySchema, AgentTriggerRecordSchema, PaginationParamsSchema,
-  type AuthorizedActionContext } from '@nessie/schemas'
+  isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
 import { EmailTriggerSetupError, listAgentTriggers, readOwnPersonalAssistantTriggerHolder } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -9,6 +9,32 @@ import { listAgentTriggerActivity, listDoneAgentTriggerRows } from '../services/
 import { listTriggerDeliveryHistory } from '../services/trigger-history.js'
 import { createTriggerReader } from './trigger-readable.js'
 import type { RouteDeps } from './types.js'
+
+type TriggerHolder = NonNullable<Awaited<ReturnType<RouteDeps['resolveAgentTriggerHolder']>>>
+
+/**
+ * Whose triggers on this agent the reader may list, or the refusal they get:
+ * an organisation owner or admin for an agent's own triggers, the person
+ * themselves for their Personal Assistant's. The agent's Triggers tab and the
+ * About tab's attention read both ask this.
+ */
+export const readAgentTriggerHolder = async (
+  deps: Pick<RouteDeps, 'prisma' | 'resolveAgentTriggerHolder'>, actor: AuthorizedActionContext, agentId: string,
+): Promise<{ holder: TriggerHolder } | { status: number; code: string; message: string }> => {
+  const holder = await deps.resolveAgentTriggerHolder(actor, agentId)
+  if (!holder) return { status: 404, code: 'AGENT_NOT_FOUND', message: 'Agent not found' }
+  if (holder.authorUserId === null) {
+    return isAdminActor(actor) ? { holder }
+      : { status: 403, code: 'FORBIDDEN', message: 'Owner or admin access required' }
+  }
+  try {
+    const own = await readOwnPersonalAssistantTriggerHolder(deps.prisma, actor, agentId)
+    return own ? { holder: own } : { status: 404, code: 'AGENT_NOT_FOUND', message: 'Agent not found' }
+  } catch (error) {
+    if (!(error instanceof EmailTriggerSetupError)) throw error
+    return { status: error.status, code: error.code, message: error.message }
+  }
+}
 
 /**
  * The owning history and bounded activity previews share the trigger's reader gate.
@@ -30,18 +56,10 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
   }
   const holderForRead = async (actor: AuthorizedActionContext, agentId: string, reply: FastifyReply) => {
-    const holder = await deps.resolveAgentTriggerHolder(actor, agentId)
-    if (!holder) { sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found'); return null }
-    if (holder.authorUserId === null) return deps.requireOrgAdmin(actor, reply) ? holder : null
-    try {
-      const own = await readOwnPersonalAssistantTriggerHolder(deps.prisma, actor, agentId)
-      if (!own) sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-      return own
-    } catch (error) {
-      if (!(error instanceof EmailTriggerSetupError)) throw error
-      sendApiError(reply, error.status, error.code, error.message)
-      return null
-    }
+    const read = await readAgentTriggerHolder(deps, actor, agentId)
+    if ('holder' in read) return read.holder
+    sendApiError(reply, read.status, read.code, read.message)
+    return null
   }
   const AgentParams = z.object({ agentId: z.string().uuid() })
   app.get('/api/agents/:agentId/triggers', async (request, reply) => {

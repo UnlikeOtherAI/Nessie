@@ -70,6 +70,10 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
           status: state === 'attention' ? 'suspended' : 'active',
           statusReason: state === 'attention' ? 'too many bounced messages' : null,
         }
+      // About's "Needs attention", in one read: the same suspended mailbox and failed runs.
+      case `${agentPath}/attention`:
+        return { mailboxSuspended: state === 'attention' ? { reason: 'too many bounced messages' } : null,
+          stoppedSchedules: 0, failedRuns: state === 'attention' ? 2 : 0 }
       case `${agentPath}/run-failures`:
         return { failures: state === 'attention' ? [
           { failedAt: '2026-11-09T06:00:00.000Z', message: 'The carrier lookup timed out.', runId: '73000000-0000-4000-8000-00000000000a' },

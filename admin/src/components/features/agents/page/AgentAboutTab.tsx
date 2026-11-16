@@ -5,12 +5,11 @@ import { Link } from 'react-router-dom'
 import type { AgentDocumentsResponse } from '@nessie/schemas'
 import { useAgentMailbox } from '../../../../facades/agent-mailbox/hooks'
 import { useAgents } from '../../../../facades/agents/hooks'
-import { useAgentRunFailures } from '../../../../facades/agents/queries'
+import { useAgentAttention } from '../../../../facades/agents/queries'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { useChannels } from '../../../../facades/channels/hooks'
 import { useCurrentOrganization } from '../../../../facades/organization/hooks'
 import { useProjects } from '../../../../facades/projects/hooks'
-import { useAgentTriggers } from '../../../../facades/triggers/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { Notice } from '../../../primitives/Notice'
 import { Skeleton } from '../../../primitives/Skeleton'
@@ -63,13 +62,11 @@ const AttentionItems = ({
   onSelectView,
 }: Pick<AgentAboutTabProps, 'agent' | 'builtIn' | 'form' | 'onSelectView'>) => {
   const { t } = useTranslation('agentPage')
-  const isOrganizationAdmin = useIsOrganizationAdmin()
-  const mailbox = useAgentMailbox(builtIn ? undefined : agent.id)
-  const triggers = useAgentTriggers(agent.id, isOrganizationAdmin && !builtIn)
-  // A built-in agent's run read is closed, like its other operational reads.
-  const failures = useAgentRunFailures(builtIn ? undefined : agent.id).data?.failures.length ?? 0
-  const stopped = (triggers.data ?? []).filter((trigger) =>
-    trigger.status === 'error' || trigger.status === 'needs_reauthorization')
+  // One read for all three; a built-in agent's operational reads are closed.
+  // Stopped schedules are an organisation owner or admin's, decided by the server.
+  const attention = useAgentAttention(builtIn ? undefined : agent.id).data
+  const failures = attention?.failedRuns ?? 0
+  const stoppedCount = attention?.stoppedSchedules ?? 0
   const modelGone = !form.modelsLoading && Boolean(form.state.model || form.state.provider) && !form.selectedModel
   const items: Array<{ id: string; node: ReactNode }> = []
   if (modelGone) {
@@ -86,24 +83,25 @@ const AttentionItems = ({
       ),
     })
   }
-  if (mailbox.data?.status === 'suspended') {
+  if (attention?.mailboxSuspended) {
+    const reason = attention.mailboxSuspended.reason
     items.push({
       id: 'mailbox',
       node: (
         <>
-          {t('about.emailSuspended')}{mailbox.data.statusReason ? `: ${mailbox.data.statusReason}.` : '.'}{' '}
+          {t('about.emailSuspended')}{reason ? `: ${reason}.` : '.'}{' '}
           <LinkButton onClick={() => onSelectView('access')}>{t('about.openEmailSettings')}</LinkButton>
         </>
       ),
     })
   }
-  if (stopped.length > 0) {
+  if (stoppedCount > 0) {
     items.push({
       id: 'schedules',
       node: (
         <>
-          {t(stopped.length === 1 ? 'about.oneScheduleStopped' : 'about.schedulesStopped',
-            { count: stopped.length })}{' '}
+          {t(stoppedCount === 1 ? 'about.oneScheduleStopped' : 'about.schedulesStopped',
+            { count: stoppedCount })}{' '}
           <LinkButton onClick={() => onSelectView('schedule')}>{t('about.openSchedule')}</LinkButton>
         </>
       ),

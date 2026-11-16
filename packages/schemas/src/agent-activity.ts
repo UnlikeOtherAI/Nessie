@@ -96,6 +96,21 @@ export const AgentRunFailuresResponseSchema = z.object({
 })
 export type AgentRunFailuresResponse = z.infer<typeof AgentRunFailuresResponseSchema>
 
+/**
+ * What on an agent somebody has to act on, read at once for its About tab.
+ * Each part is decided where it always was: a part the reader may not see is
+ * null, never zero (stopped schedules are an organisation owner or admin's).
+ */
+export const AgentAttentionResponseSchema = z.object({
+  /** The agent's own mailbox is suspended, with the reason it was given. */
+  mailboxSuspended: z.object({ reason: z.string().nullable() }).nullable(),
+  /** Live schedules that stopped (an error, or a sign-in to renew). */
+  stoppedSchedules: z.number().int().nonnegative().nullable(),
+  /** Runs it started on its own that failed recently. */
+  failedRuns: z.number().int().nonnegative(),
+})
+export type AgentAttentionResponse = z.infer<typeof AgentAttentionResponseSchema>
+
 export const AgentMessageSchema = z.object({
   messageId: NonEmptyStringSchema,
   role: MessageRoleSchema,
