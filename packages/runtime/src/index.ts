@@ -192,3 +192,4 @@ export { projectContentReadLevel } from './project-read-policy.js'
 export { clientsRecordCreateArgumentsHash } from './clients-record-dispatch.js'
 
 export { loadRunBillingOrigin } from './run-billing-origin.js'
+export { decodePrismaJsonRow } from './prisma-json-row.js'
