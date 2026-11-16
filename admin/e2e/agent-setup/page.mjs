@@ -105,6 +105,19 @@ try {
       return `${pathname}${search}`
     })
 
+    // Native details hides mounted children. The model controls must instead
+    // mount with their owning fold, so a closed fold cannot start their reads.
+    if (phase === 'after' && await open(profile)) {
+      await page.locator('#agent-system-prompt').waitFor({ state: 'visible' })
+      const more = page.getByTestId('agent-model-more')
+      assert.equal(await more.locator('#agent-custom-model').count(), 0,
+        'closed More options must not mount model controls')
+      await more.locator('summary').click()
+      await more.locator('#agent-custom-model').waitFor({ state: 'visible' })
+      await more.locator('summary').click()
+      await page.waitForFunction(() => !document.querySelector('#agent-custom-model'))
+    }
+
     // Somebody who manages the agent: every tab, and every surface Advanced opens.
     for (const view of views) {
       if (await open(view === 'about' ? profile : `${profile}?tab=${view}`)) await shot(`manager-${view}`)

@@ -534,3 +534,5 @@ export * from './task-document-links.js'
 export { providerInputSourceReceiptsAreAuthorized } from './provider-input-source-authority.js'
 
 export * from './uoa.js'
+
+export { countStoppedAgentTriggers } from './agent-page/attention.js'
