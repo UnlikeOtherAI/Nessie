@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { agentInTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
 
-import { listAgentsForUser } from '../src/agent-list.js'
+import { buildAgentEntitlementWhere, listAgentsForUser, prepareAgentEntitlementScope } from '../src/agent-list.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'
@@ -31,7 +31,6 @@ test('the ordinary agent list keeps the shared non-system visibility fragment in
     AND: [buildAgentVisibilityWhere({ organizationId, userId })],
     deletedAt: null,
     organizationId,
-    siteAgentInstallation: { isNot: { conversationEnabled: false } },
     OR: [buildVisibleAgentWhere({ organizationId, teamId, userId })],
   })
 })
@@ -46,7 +45,6 @@ test('scope=all adds the whole system tier without widening the ordinary tier', 
     AND: [buildAgentVisibilityWhere({ organizationId, userId })],
     deletedAt: null,
     organizationId,
-    siteAgentInstallation: { isNot: { conversationEnabled: false } },
     OR: [
       buildVisibleAgentWhere({ organizationId, teamId, userId }),
       { organizationId, systemManaged: true },
@@ -60,8 +58,24 @@ test('an owner’s widening arms never reach past a deletion', async () => {
   // reaches every agent of the selected team, bound or not, and no other.
   const where = await listWhere(true, true) as { deletedAt?: unknown; OR: unknown[] }
   assert.equal(where.deletedAt, null)
-  assert.deepEqual(where.OR.slice(1), [
+  assert.deepEqual(where.OR, [
     { systemManaged: false, AND: [agentInTeamWhere(teamId)] },
     { organizationId, systemManaged: true },
   ])
+})
+
+test('a verified reader prepares one exact-team scope without consuming authority again', async () => {
+  const prisma = {} as PrismaClient // Any IO is a failure: this scope was verified by the caller.
+  const scope = { organizationId, userId, teamId, includeUnbound: false }
+  const live = { kind: 'uoa' as const, organizationId, userId, organizationRole: 'admin',
+    teamIds: [teamId], teamRoles: { external: 'admin' } }
+  const prepared = await prepareAgentEntitlementScope(prisma, scope, live)
+  assert.ok(prepared)
+  assert.equal(prepared.includeUnbound, true)
+  const predicate = JSON.stringify(buildAgentEntitlementWhere(prepared))
+  assert.ok(!predicate.includes('organizationMembers'), 'UOA authority never falls back to local membership')
+  for (const other of [{ ...live, organizationId: 'other' }, { ...live, userId: 'other' },
+    { ...live, teamIds: [] }, { kind: 'denied' as const }]) {
+    assert.equal(await prepareAgentEntitlementScope(prisma, scope, other), null)
+  }
 })

@@ -1,7 +1,8 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
 import { AgentListRowSchema, buildPage, buildPageWith, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord, type AuthorizedActionContext } from '@nessie/schemas'
-import { AgentAccessUnavailableError, consumeActorHumanAuthority, prepareDerivedActorHumanAuthority } from '@nessie/runtime'
+import { AgentAccessUnavailableError, consumeActorHumanAuthority, prepareDerivedActorHumanAuthority,
+  liveEntitlementsMatchReader, type LiveEntitlements } from '@nessie/runtime'
 
 import { agentActivityChannelWhere, mapEntitledAgentRecords, type AgentRecordReadOptions } from './agent-activity.js'
 import { agentOwnerPrincipalSelect, readAgentAvatarBackgroundColor, resolveAgentOwner } from './agent-record.js'
@@ -48,7 +49,15 @@ const canonicalScopes = new WeakSet<AgentEntitlementScope>()
 /** A stable owner reference grants no access without this request's original current authority. */
 export const prepareAgentEntitlementScope = async (
   prisma: PrismaClient, scope: AgentEntitlementScope,
+  verified?: LiveEntitlements,
 ): Promise<AgentEntitlementScope | null> => {
+  if (verified !== undefined) {
+    if (!liveEntitlementsMatchReader(verified, scope.organizationId, scope.userId, scope.teamId)) return null
+    if (verified.kind !== 'uoa') return scope
+    const prepared = { ...scope, includeUnbound: ['owner', 'admin'].includes(verified.organizationRole) }
+    canonicalScopes.add(prepared)
+    return prepared
+  }
   const organization = await prisma.organization.findUnique({ where: { id: scope.organizationId },
     select: { externalOrgId: true } })
   if (!organization?.externalOrgId) return scope
