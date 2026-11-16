@@ -89,8 +89,9 @@ dbTest('the one Agents list is the three old tabs together, by name, searchable 
   })
   const viewers = [
     { name: 'member', scope: scopeOf(memberId, false), sees: [assistant, designer, ...ties, researcher, percent, mine] },
+    // An owner reaches every team agent, bound or not, and nobody else's private one.
     { name: 'owner', scope: scopeOf(ownerId, true),
-      sees: [assistant, designer, ...ties, researcher, percent, colleagues, mine, unbound] },
+      sees: [assistant, designer, ...ties, researcher, percent, unbound] },
   ]
   for (const viewer of viewers) {
     const all = await readAll(prisma, viewer.scope, 'all')
@@ -101,7 +102,8 @@ dbTest('the one Agents list is the three old tabs together, by name, searchable 
     assert.deepEqual([...ids].sort(), tabs.flatMap((tab) => tab.rows.map((row) => row.id)).sort(),
       `${viewer.name}: the one list is exactly the three old tabs together`)
     assert.deepEqual([...ids].sort(), viewer.sees.map((agent) => agent.id).sort(), `${viewer.name}: entitlement unchanged`)
-    for (const absent of [child, foreign, deleted, elsewhere, ...(viewer.name === 'member' ? [colleagues, unbound] : [])]) {
+    for (const absent of [child, foreign, deleted, elsewhere, colleagues,
+      ...(viewer.name === 'member' ? [unbound] : [mine])]) {
       assert.ok(!ids.includes(absent.id), `${viewer.name}: ${absent.name} stays out`)
     }
     // By lower(name), then id.
