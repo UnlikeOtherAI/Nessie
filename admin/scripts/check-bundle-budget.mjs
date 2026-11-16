@@ -22,8 +22,12 @@ import { ASSETS_DIR, precompressedPath } from './precompress-dist.mjs'
 
 export const BUDGETS = {
   // 2026-11-03: entry 3,733,264 raw / 1,127,992 gzip; initial 4,383,987 raw / 1,328,824 gzip.
+  // 2026-11-16: the hosted image measured initial 4,790,056 raw / 1,458,956 gzip on main, 1 kB under the
+  // budget. Customer-run records, the alerts they raise and the schemas behind them add 11 kB raw / 2.8 kB
+  // gzip to what every screen loads (the shared schemas, the alert row and the approval card), so the
+  // initial budget moves by about one per cent. The entry budget is unchanged.
   entry: { raw: 4_200_000, gzip: 1_280_000 },
-  initial: { raw: 4_800_000, gzip: 1_460_000 },
+  initial: { raw: 4_860_000, gzip: 1_480_000 },
 }
 
 const assetPaths = (html, pattern) => [...html.matchAll(pattern)].map((match) => match[1])
