@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { AgentCatalogueRecordSchema, AuthorizedActionContextSchema } from '@nessie/schemas'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { createUoaHumanAdmission, createUoaAssuranceResolver, encryptWithKeyRing, toEncryptionKeyRing,
+  prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { registerAgentIndexRoutes } from '../src/routes/agent-index.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { projectAgentLocalInferenceAvailability } from '../src/services/local-inference-availability.js'
@@ -12,11 +14,15 @@ import { projectAgentLocalInferenceAvailability } from '../src/services/local-in
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 databaseTest('the complete row response includes owner sources and page availability within six queries', async t => {
-  const previous = { domain: process.env.UOA_DOMAIN, config: process.env.UOA_CONFIG_URL }
+  const envKeys = ['UOA_DOMAIN', 'UOA_CONFIG_URL', 'UOA_BASE_URL', 'UOA_CLIENT_SECRET', 'UOA_CONFIG_JWT_KID',
+    'UOA_CONFIG_JWT_PRIVATE_KEY_B64', 'UOA_JWKS_URL', 'UOA_REDIRECT_URL']
+  const previous = Object.fromEntries(envKeys.map(key => [key, process.env[key]]))
   delete process.env.UOA_DOMAIN; delete process.env.UOA_CONFIG_URL
   t.after(() => {
-    if (previous.domain !== undefined) process.env.UOA_DOMAIN = previous.domain
-    if (previous.config !== undefined) process.env.UOA_CONFIG_URL = previous.config
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
   })
   const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
   let queries = 0
@@ -33,6 +39,8 @@ databaseTest('the complete row response includes owner sources and page availabi
   const org = await prisma.organization.create({ data: { name: `response-${randomUUID()}` } })
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Owner' } })
   const app = Fastify()
+  const proofIds: string[] = []
+  let uoaCalls = 0
   try {
     const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Selected' } })
     const team = await prisma.team.create({ data: { projectId: project.id, name: 'Selected' } })
@@ -45,14 +53,18 @@ databaseTest('the complete row response includes owner sources and page availabi
     await prisma.agent.create({ data: { organizationId: org.id, name: 'AAA Personal', systemManaged: true,
       agentKind: 'personal_assistant', systemSlug: 'personal-assistant',
       surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user' } })
-    const actor = AuthorizedActionContextSchema.parse({
+    let actor = AuthorizedActionContextSchema.parse({
       actor: { actorType: 'user', actorId: user.id, roles: ['owner'] },
       tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: 'response-budget' } })
-    registerAgentIndexRoutes(app, { prisma, personDisplays: createLivePersonDisplayResolver(),
-      requireActorContext: () => actor } as unknown as RouteDeps)
+    const deps = { prisma, personDisplays: createLivePersonDisplayResolver(),
+      humanAuthority: undefined as HumanAuthorityAdmission | undefined, requireActorContext: () => actor }
+    registerAgentIndexRoutes(app, deps as unknown as RouteDeps)
     const overBudget: string[] = []
-    const measure = async (mode: 'ordinary' | 'mixed' | 'configured', limit: number) => {
+    const measure = async (mode: 'ordinary' | 'mixed' | 'configured' | 'hosted', limit: number) => {
+      if (mode === 'configured' || mode === 'hosted') await prisma.localInferenceHost.updateMany({
+        where: { organizationId: org.id }, data: { lastSeenAt: new Date(), inventoryObservedAt: new Date() } })
       await flush(); queries = 0
+      const beforeUoa = uoaCalls
       const response = await app.inject({ method: 'GET',
         url: `/api/agents?scope=all&listTab=all&projection=list-row&limit=${limit}${mode !== 'mixed' ? '&q=Agent' : ''}` })
       await flush()
@@ -68,7 +80,8 @@ databaseTest('the complete row response includes owner sources and page availabi
         assert.ok(rows.every(row => (row.availability as { availability: string }).availability === 'online'),
           'every configured local row has its current availability')
       }
-      console.log(`agents endpoint: ${mode}, ${limit} rows, ${queries} database queries, 0 UOA calls (local mode)`)
+      console.log(`agents endpoint: ${mode}, ${limit} rows, ${queries} database queries, ${uoaCalls - beforeUoa} UOA calls`)
+      if (mode === 'hosted') assert.equal(queries, 6, 'hosted configured rows include both live authority source reads')
       if (queries > 6) overBudget.push(`${mode}: ${limit} rows, ${queries} queries`)
     }
     for (const mode of ['ordinary', 'mixed'] as const) for (const limit of [1, 25, 100]) await measure(mode, limit)
@@ -110,6 +123,56 @@ databaseTest('the complete row response includes owner sources and page availabi
       assert.deepEqual([batch.availability, batch.reason, batch.revision, batch.inference],
         [single.availability, single.reason, single.revision, single.inference])
     }
+    // The real bound-owner path includes roster proof custody and batched UOA
+    // authority. No local membership or persisted profile may answer for it.
+    const externalOrgId = randomUUID(), externalTeamId = randomUUID(), subject = randomUUID()
+    await prisma.organization.update({ where: { id: org.id }, data: { externalOrgId, name: null } })
+    await prisma.team.update({ where: { id: team.id }, data: { externalOrgId, externalTeamId, name: null } })
+    await prisma.user.update({ where: { id: user.id }, data: { uoaSub: subject, displayName: null, email: null } })
+    await prisma.organizationMember.deleteMany({ where: { organizationId: org.id } })
+    await prisma.teamMember.deleteMany({ where: { teamId: team.id } })
+    const privateKeyPem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
+      type: 'pkcs8', format: 'pem' }).toString()
+    const settings = { authBaseUrl: 'https://uoa.test', sourceDomain: 'nessie.test', kid: 'fixture',
+      configUrl: 'https://nessie.test/config', clientSecret: 'fixture', privateKeyPem }
+    Object.assign(process.env, { UOA_DOMAIN: settings.sourceDomain, UOA_CONFIG_URL: settings.configUrl,
+      UOA_BASE_URL: settings.authBaseUrl, UOA_CLIENT_SECRET: settings.clientSecret, UOA_CONFIG_JWT_KID: settings.kid,
+      UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(privateKeyPem).toString('base64'),
+      UOA_JWKS_URL: 'https://nessie.test/.well-known/jwks.json', UOA_REDIRECT_URL: 'https://nessie.test/login' })
+    const proofId = randomUUID(), familyId = randomUUID()
+    proofIds.push(proofId)
+    const identity = { subject, organizationId: externalOrgId, teamId: externalTeamId,
+      tokenVersion: 3, assuranceCredentialId: proofId }
+    const encryption = 'isolated-list-response-encryption-key'
+    await prisma.uoaAssuranceCredential.create({ data: { id: proofId, familyId, assuranceId: 'fixture-assurance',
+      subject, organizationId: externalOrgId, teamId: externalTeamId, tokenVersion: 3,
+      clientDomain: settings.sourceDomain, expiresAt: new Date(Date.now() + 600_000),
+      ...encryptWithKeyRing(toEncryptionKeyRing(encryption), 'uoa.assurance', 'fixture-confidential-reference') } })
+    const token = await prisma.refreshToken.create({ data: { userId: user.id, familyId, sessionId: randomUUID(),
+      providerId: 'fixture-uoa', providerType: 'uoa', tokenHash: randomUUID(), expiresAt: new Date(Date.now() + 600_000) } })
+    await prisma.uoaSessionCredential.create({ data: { familyId, userId: user.id, providerId: 'fixture-uoa',
+      subject, organizationId: externalOrgId, teamId: externalTeamId, tokenVersion: 3, assuranceCredentialId: proofId,
+      configUrl: settings.configUrl, refreshTokenHash: randomUUID(), refreshTokenCiphertext: 'fixture',
+      refreshTokenIv: 'fixture', refreshTokenAuthTag: 'fixture', refreshTokenExpiresAt: new Date(Date.now() + 600_000),
+      lastLocalTokenId: token.id } })
+    const transport = { assuranceResolver: createUoaAssuranceResolver(prisma, encryption),
+      resolveHost: async () => ['93.184.216.34'], fetchImpl: async (url: URL) => {
+        uoaCalls++
+        if (url.pathname === '/org/assurance/validate') return Response.json({ ok: true, active: true,
+          assurance_id: 'fixture-assurance', method: 'sso', policy_generation: 1,
+          expires_at: new Date(Date.now() + 600_000).toISOString(),
+          recheck_by: new Date(Date.now() + 60_000).toISOString() })
+        if (url.pathname === '/org/me') return Response.json({ org: { org_id: externalOrgId, org_role: 'owner',
+          teams: [externalTeamId], team_roles: { [externalTeamId]: 'owner' } } })
+        return Response.json({ data: [{ subject, displayName: 'Live owner', status: 'ACTIVE' }], meta: { hasMore: false } })
+      } }
+    deps.humanAuthority = createUoaHumanAdmission(prisma, { ...transport, settings })
+    deps.personDisplays = createLivePersonDisplayResolver(transport)
+    const admitted = await prepareActorHumanAuthority(deps.humanAuthority, { ...actor,
+      actionContext: { ...actor.actionContext, uoaIdentity: identity } })
+    assert.ok(admitted.actorContext)
+    actor = admitted.actorContext
+    for (const limit of [1, 25, 100]) await measure('hosted', limit)
     const legacy = await app.inject({ method: 'GET', url: '/api/agents?scope=all&listTab=all&limit=1&q=Agent' })
     assert.equal(legacy.statusCode, 200, legacy.body)
     AgentCatalogueRecordSchema.array().parse(legacy.json().data)
@@ -122,6 +185,7 @@ databaseTest('the complete row response includes owner sources and page availabi
     await prisma.executor.deleteMany({ where: { organizationId: org.id } })
     await prisma.scopedSetting.deleteMany({ where: { organizationId: org.id } })
     await prisma.agent.deleteMany({ where: { organizationId: org.id } })
+    await prisma.uoaAssuranceCredential.deleteMany({ where: { id: { in: proofIds } } })
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
