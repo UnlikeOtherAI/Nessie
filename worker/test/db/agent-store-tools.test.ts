@@ -106,9 +106,11 @@ const seed = async (prisma: PrismaClient): Promise<StoreSeed> => {
     },
   })
   const thread = await prisma.thread.create({ data: { channelId: channel.id, title: 'general' } })
+  // The running agent's row; the context below runs it as the Personal Assistant's face,
+  // since the dispatch reads the kind from the context, not from this row.
   const agent = await prisma.agent.create({
-    data: { agentKind: 'personal_assistant', name: `PA ${suffix}`, organizationId: organization.id,
-      ownerUserId: owner.id, role: 'assistant', teamId: team.id },
+    data: { agentKind: 'shared', name: `Assistant ${suffix}`, organizationId: organization.id,
+      role: 'assistant', teamId: team.id },
   })
   const run = await prisma.run.create({ data: { agentId: agent.id, status: 'running', threadId: thread.id } })
   const slug = await publish(prisma, {
