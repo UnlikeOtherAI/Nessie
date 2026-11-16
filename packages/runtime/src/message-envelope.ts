@@ -64,6 +64,13 @@ export type MessageAnnouncement = {
   channelId: string
   message: AnnouncedMessage
   /**
+   * The people this message alerts as mentioned: the list its writer already
+   * resolved and handed to the `mention` alerts and the push, never one parsed
+   * here. The open app judges its banner under the Mentions switch for them
+   * (`MessageMentionUserIdsSchema`). Empty or absent publishes no field.
+   */
+  mentionUserIds?: readonly string[]
+  /**
    * Set when the message is a reply (#233). It selects `message.reply` over
    * `message.new`, so clients can update the reply panel without touching the
    * top-level feed.
@@ -84,6 +91,11 @@ export const buildMessageEnvelope = (input: MessageAnnouncement) => ({
     // A browser or desktop notification shows this as raw text.
     : { contentPreview: notificationPreview(input.message.content, MESSAGE_CONTENT_PREVIEW_LENGTH) }),
   messageId: input.message.id,
+  // Sorted and de-duplicated so a keyed replay of the same announcement
+  // compares equal whatever order the writer resolved its people in.
+  ...(input.mentionUserIds && input.mentionUserIds.length > 0
+    ? { mentionUserIds: [...new Set(input.mentionUserIds)].sort().map((id) => parseUserId(id)) }
+    : {}),
   ...(input.rootMessageId ? { rootMessageId: input.rootMessageId } : {}),
   role: MessageRoleSchema.parse(input.message.role),
   threadId: parseThreadId(input.threadId),
