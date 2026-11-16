@@ -216,3 +216,26 @@ number acquisition, SMS and voice liability/stop cases. Finish required release
 checks, then open and merge green UOA
 and Nessie PRs in that order. Preserve the unfinished worktrees and branches
 until those checks are complete. Production financial state remains unchanged.
+
+## Notices and outage behaviour revised on 16 November 2026
+
+The owner reported two states from the iPhone app: a four-paragraph "14 days of
+free seats" dialog with a support email in place of a billing button, and
+"Access check failed" over a blank page with no route to billing. He ruled that
+the free trial is one week, that every period is a UOA billing setting, and
+that only paid consumables stop the moment credits run out.
+
+Nessie now shows one reminder below the screen bar while access continues and
+one hold page once it is held, never a dialog; a failed read of UOA's access
+projection pauses nothing; and App Store apps open Credits and billing. The
+rules are in [payment admission](../standards/payment-admission.md). UOA holds
+the trial length and renewal grace as operator settings (UOA pull request 159),
+with one week as the trial default.
+
+Verified on Maxis at Nessie `486a16bab8`: typecheck and lint for admin, API and
+web, root lint, translations, navigation surfaces, the admin unit suite, the
+API access-hook test, and the payment-gate journey (12 states at 1280 and 390
+px, 24 of 24). Not verified: the installed iPhone app, hosted UOA, and provider
+collection, which remain as listed above. `test:e2e:app-store-purchases` fails
+on `main` independently: it expects a "Manage credits" label that no longer
+exists.
