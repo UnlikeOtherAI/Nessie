@@ -133,5 +133,32 @@
         "Vypínač připojování je nastavení na úrovni organizace. Přepsání na úrovni týmu a osobní přepsání tým ani osoba dnes nastavit nemůže."
       ]
     }
+  },
+  "officialConnectors": {
+    "heading": "Oficiální konektory",
+    "intro": "Nessie nabízí oficiální konektory pro některé služby. Najdete je a můžete je spravovat v <strong>Apps</strong>; tento návod popisuje Odoo a Google Analytics.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Připojte účet Odoo, aby agent mohl číst záznamy, například kontakty, produkty a prodejní objednávky. Připojení je pouze pro čtení a přístup se řídí oprávněními účtu Odoo.",
+      "where": "Otevřete <strong>Apps</strong>, najděte poličku <strong>Ověřeno týmem Nessie</strong> a vyberte <strong>Odoo</strong>. Prohlédněte si podrobnosti, zvolte, kdo smí připojení používat, a potvrďte <strong>Připojit Odoo</strong>.",
+      "before": "Použijte Odoo 19 nebo novější s přístupem k externímu API. Odoo Online vyžaduje tarif Custom. Vytvořte klíč API v nabídce <strong>Preferences → Account Security → New API Key</strong>. Viz <odooApi>průvodce Odoo pro externí JSON-2 API</odooApi>. Připravte si HTTPS adresu webu Odoo. Název databáze přidejte jen tehdy, pokud ho váš server vyžaduje.",
+      "steps": [
+        "Vyberte <strong>Přidat klíč</strong>.",
+        "U připojení projektu nebo kanálu vyberte <strong>Sdílený klíč</strong>, aby ho mohli používat agenti s uděleným přístupem. <strong>Osobní klíč</strong> funguje pouze v bězích vaším jménem. Zadejte HTTPS adresu webu Odoo, případný název databáze a klíč API, potom vyberte <strong>Uložit klíč</strong>.",
+        "Až Nessie připojení ověří, bude připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Klíč API zadávejte pouze do maskovaného pole, nikdy do konverzace. Agenti mohou číst záznamy, například kontakty, produkty a prodejní objednávky, podle oprávnění účtu Odoo; záznamy měnit nemohou. V <strong>Účty</strong> můžete účet znovu připojit, obnovit nebo odpojit. Osobní připojení je dostupné agentům ve vašich bězích, pokud jim přístup neodepřete. U připojení projektu nebo kanálu udělte přístup jednotlivým agentům v části <strong>Agenti s přístupem</strong>."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Připojte Google Analytics 4, aby agent mohl číst podrobnosti o službě, přehledy a aktivitu v reálném čase. Nessie žádá pouze o přístup pro čtení.",
+      "where": "Otevřete <strong>Apps</strong>, najděte poličku <strong>Ověřeno týmem Nessie</strong> a vyberte <strong>Google Analytics</strong>. Prohlédněte si podrobnosti, zvolte, kdo smí připojení používat, a potvrďte <strong>Připojit Google Analytics</strong>.",
+      "before": "Přihlaste se účtem Google, který může číst potřebné služby GA4. Pokud přihlášení není dostupné, požádejte správce Nessie o nastavení připojení Google Analytics.",
+      "steps": [
+        "Přihlaste se ke Googlu a schvalte přístup Google Analytics pouze pro čtení.",
+        "Až Nessie připojení ověří, bude připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Připojení nemůže měnit nastavení ani data Analytics. V <strong>Účty</strong> můžete obnovit přístup nebo ho odpojit. Osobní připojení je dostupné agentům ve vašich bězích, pokud jim přístup neodepřete. U připojení projektu nebo kanálu udělte přístup jednotlivým agentům v části <strong>Agenti s přístupem</strong>. Připojení projektu nebo kanálu nesdílí vaše přihlášení ke Googlu; každý, jehož běhy ho používají, musí připojit vlastní účet Google."
+    }
   }
 }

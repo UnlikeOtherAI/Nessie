@@ -8,6 +8,10 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:official-connectors": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "@nessie/api#test:credit-notice": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:browser-contract": { "dependsOn": ["^build", "build"], "cache": false, "env": ["DATABASE_URL", "UOA_BROWSER_CONTRACT_ROOT", "UOA_BROWSER_CONTRACT_DATABASE_URL", "TZ"] },
     "test:browser-billing": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"], "passThroughEnv": ["NESSIE_BROWSERBASE_BILLING_PROOF", "BROWSERBASE_API_KEY", "BROWSERBASE_PROJECT_ID"] },
