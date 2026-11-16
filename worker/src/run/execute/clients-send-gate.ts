@@ -179,13 +179,21 @@ const DEFAULT_WAIT: ScreeningWait = { totalMs: COMMS_SCREENING_SEND_WAIT_MS, int
  * ordinary messages cannot push a flagged one out of view. Flagged first, then
  * unavailable (no model, no payer, a failure, a malformed answer, or skipped),
  * then a message with no finished screening yet.
+ *
+ * A reply that failed answered nothing, and the reply being sent is not a
+ * reply yet: the send's claim writes its `pending` row before asking again, so
+ * that row (`claimId`, its send key) is not "the last reply" — counting it
+ * covered no message at all and let every unscreened one through.
  */
 export const coveredScreeningBlock = async (
   prisma: PrismaClient,
   conversationId: string,
+  claimId?: string,
 ): Promise<CoveredScreeningBlock | null> => {
-  const lastReply = await prisma.commsMessage.findFirst({ where: { conversationId, kind: 'outbound' },
-    orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { occurredAt: true } })
+  const lastReply = await prisma.commsMessage.findFirst({ where: { conversationId, kind: 'outbound',
+    AND: [{ OR: [{ deliveryState: null }, { deliveryState: { not: 'failed' } }] },
+      ...(claimId ? [{ OR: [{ clientRequestId: null }, { clientRequestId: { not: claimId } }] }] : [])] },
+  orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { occurredAt: true } })
   const covered = { conversationId, kind: 'inbound' as const, importedAt: null, providerDeletedAt: null,
     ...(lastReply ? { occurredAt: { gte: lastReply.occurredAt } } : {}) }
   const [flagged, unavailable, unfinished] = await Promise.all([
