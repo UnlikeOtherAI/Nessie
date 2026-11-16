@@ -1,6 +1,21 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import { ODOO_CATALOG_ID, type AuthorizedActionContext } from '@nessie/schemas'
+import type { AppConnectOutcome } from '@nessie/mcp-manage'
+
+/** Called after the canonical Apps connect/reconnect handshake has verified a connection. */
+export const recordExternalAppConnectOutcome = async (
+  prisma: Pick<PrismaClient, 'mcpServerInstance' | 'agentAppConnectionRequest'>,
+  actor: AuthorizedActionContext,
+  outcome: AppConnectOutcome,
+): Promise<void> => {
+  if (outcome.status !== 'connected') return
+  const instance = await prisma.mcpServerInstance.findFirst({ where: {
+    id: outcome.connectionId, organizationId: actor.tenant.organizationId,
+    catalogEntryId: ODOO_CATALOG_ID, scopeType: 'user', scopeId: actor.actor.actorId,
+  } })
+  if (instance) await recordExternalAppConnectionVerification(prisma, actor, instance)
+}
 
 /**
  * Odoo's secure form needs a destination as well as a key, so its chat card

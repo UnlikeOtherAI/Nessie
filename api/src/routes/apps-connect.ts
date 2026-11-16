@@ -32,6 +32,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { PublicOriginConfigError } from '../lib/public-origin.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { recordExternalAppConnectOutcome } from '../services/app-connection-external-form.js'
 
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import { buildOAuthCallbackUrl } from './mcp/oauth.js'
@@ -263,6 +264,7 @@ export const registerAppsConnectRoutes = (
         scopeType: body.scopeType,
         scopeId,
       })
+      await recordExternalAppConnectOutcome(prisma, actorContext, outcome)
       await auditConnect(actorContext, {
         appId: record.id,
         connectionId: outcome.connectionId,
@@ -343,6 +345,7 @@ export const registerAppsConnectRoutes = (
 
     try {
       const outcome = await reconnectAppConnection(ctx, params.id)
+      await recordExternalAppConnectOutcome(prisma, actorContext, outcome)
       await emitAuditEvent(prisma, {
         actorContext,
         action: 'app.connected',
