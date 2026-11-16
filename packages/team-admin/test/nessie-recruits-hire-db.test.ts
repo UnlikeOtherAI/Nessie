@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import { readCanonicalAgentCore, readPortableAgentSkillPolicy } from '@nessie/knowledge'
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import type { NessieRecruitSetupItem } from '@nessie/schemas'
 
 import {
@@ -200,7 +200,11 @@ dbTest('deleting the hired agent frees its key, and the next hire makes a new on
     await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {
       const asOwner = seed.actor(seed.owner.id, 'member', seed.teamA.id)
       const first = await hireNessieRecruit(prisma, deps, asOwner, KEY)
-      assert.equal((await deleteAgent(prisma, asOwner, first.agentId)).kind, 'deleted')
+      // A delete consumes the person's admitted authority, as the route's admitted session carries it.
+      const admitted = await prepareActorHumanAuthority(createUoaHumanAdmission(prisma, { uoaConfigured: false }),
+        asOwner)
+      assert.ok(admitted.actorContext, 'the owner is an active member of the selected team')
+      assert.equal((await deleteAgent(prisma, admitted.actorContext, first.agentId)).kind, 'deleted')
       assert.deepEqual((await listNessieRecruits(prisma, asOwner)).recruits.map((row) => row.hiredAgentId), [null])
       const second = await hireNessieRecruit(prisma, deps, asOwner, KEY)
       assert.equal(second.created, true)
