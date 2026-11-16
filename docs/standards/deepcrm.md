@@ -285,11 +285,11 @@ between CRM stores. HubSpot is only an agent connector; see [HubSpot](../hubspot
   is the app-wide list, one partial-aware switch per agent over the team
   instance's explicit rows (owners), each with **Choose tools** →
   `/admin/agents/<id>?tab=access#agent-tool-deep-crm`. The Clients page carries
-  the same line under the automatic DeepCRM connection. The Designer grants a whole group
+  the same line under the automatic DeepCRM connection. The Head of HR grants a whole group
   in one `agent_tool_access_set` naming exactly one of `toolRegistryEntryId` or
   `toolRegistryEntryIds` (1–100, all or none; a standard row is refused as
-  `TOOL_EXPLICIT_POLICY_NOT_SUPPORTED` — the Designer switches those through the
-  agent update it already holds). The Designer's catalogue block and the
+  `TOOL_EXPLICIT_POLICY_NOT_SUPPORTED` — the Head of HR switches those through the
+  agent update it already holds). The Head of HR's catalogue block and the
   Personal Assistant's `agent_tool_catalog` list DeepCRM by team and group with
   each group's standard and explicit counts, never seventy-five rows among the
   connectors (`packages/team-admin/src/deepcrm-catalogue.ts`). When UOA owns the

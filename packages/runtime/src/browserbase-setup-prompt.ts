@@ -59,7 +59,7 @@ export const buildBrowserbaseSetupPrompt = (facts: BrowserbaseSetupPromptFacts):
     ? 'Call `account_connections_list` to check cloud browser availability and linked personal model plans. '
       + 'A failed inventory read is unknown, not evidence that a connection is missing. '
       + 'For a linked model plan, ask whether to use it on the ordinary agent they own unless they already chose it. '
-      + 'The Personal Assistant hands model changes to Agent Designer.'
+      + 'The Personal Assistant hands model changes to the Head of HR.'
     : 'Your toolset does not tell you whether the cloud browser service is available. '
       + 'Without an availability read, say you cannot check instead of claiming setup is missing.',
   'Provider configuration is separate from website sign-ins and agent tool access. '
@@ -84,6 +84,6 @@ export const buildBrowserbaseSetupPrompt = (facts: BrowserbaseSetupPromptFacts):
       + "organisation owner or admin's authority. Do not send them to a registry for work you can do. "
       + 'Never claim a grant succeeded before the tool returns.'
     : 'An organisation owner or admin grants browser tools at Admin > Advanced > Tool registry '
-      + '(`/admin/advanced/tools`). The Personal Assistant can offer an `agent_handoff` to Agent Designer '
+      + '(`/admin/advanced/tools`). The Personal Assistant can offer an `agent_handoff` to the Head of HR '
       + 'to arrange that grant. Never imply a grant you did not make.',
 ].join('\n')

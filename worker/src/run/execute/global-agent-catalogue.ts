@@ -137,7 +137,7 @@ export const loadGlobalAgentCatalogueBlock = async (
       + 'Read what this design needs. '
       + (writeSurface === 'agent_tools'
         ? 'This private conversation can apply the design verbs it has been granted.'
-        : 'In this shared conversation, discuss the design and hand creation or edits to the private Designer.'),
+        : 'In this shared conversation, discuss the design and hand creation or edits to the private Head of HR.'),
     guide,
     sourceUserId: requesterUserId,
   }

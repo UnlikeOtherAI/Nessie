@@ -3,7 +3,7 @@
 The existing Models settings surface owns profile curation. Its suggested
 Discovery, Planning, Production, Visual and Review entries are editable
 starting points, not mandatory roles or a classifier of permitted work.
-The Designer discovers eligible profiles; a job's chat details and Sub-agents
+The Head of HR discovers eligible profiles; a job's chat details and Sub-agents
 view show the selected route, revision and guidance.
 
 Use `InferenceRoutingProfile` and the existing owner-or-admin

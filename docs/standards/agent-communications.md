@@ -156,7 +156,7 @@ other-person, copied and revoked authority without creating another channel or
 local membership records.
 
 The local headless `@nessie/admin test:e2e:agent-setup -- --conversation-only`
-journey covers describing an agent to the Designer, creating it, opening its
+journey covers describing an agent to the Head of HR, creating it, opening its
 chat, and retrying a refused open without entering details or creating twice,
 at 1280 and 390 px. Set `AGENT_SETUP_SCREENSHOTS` outside the checkout.
 

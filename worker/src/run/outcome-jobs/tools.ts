@@ -143,7 +143,7 @@ export const runOutcomeJobDesignTool = async (
   })
   return {
     toolName: 'outcome_job_design', inputSummary: `jobId=${args.jobId}`,
-    outputPreview: `Design request ${record.id} is ${record.status}. Finish this turn; the Designer’s bounded proposal returns here.`,
+    outputPreview: `Design request ${record.id} is ${record.status}. Finish this turn; the Head of HR’s bounded proposal returns here.`,
   }
 }
 

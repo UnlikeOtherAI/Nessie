@@ -149,7 +149,7 @@ export const CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
     + 'It replaces this ticket\'s pending reminder. In ticket work every reminder that fires counts as '
     + 'one of the ticket\'s wakes. Outside ticket work you wake as yourself, with nobody behind the run, '
     + `and a conversation holds at most ${AGENT_REMINDER_CAPS.pendingPerThread} pending reminders; it is `
-    + 'refused in a direct conversation with the Personal Assistant or the Agent Designer.',
+    + 'refused in a direct conversation with the Personal Assistant or the Head of HR.',
   parameters: {
     type: 'object',
     properties: {

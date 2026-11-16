@@ -35,7 +35,7 @@ the row badge).
   (`save` | `publish`, default `save`), `quietSeconds` (10–3600, default 180),
   `includeAgentEdits` (default false) and `instructions { general }`
   (required). It is strict, and every field is described, so the agent tools'
-  enum and the Designer's catalogue are generated from it
+  enum and the Head of HR's catalogue are generated from it
   ([ticket-work.md](ticket-work.md) → "Nothing is half-exposed"). Taking
   `document_changed` off `UNRELEASED_TRIGGER_TYPES` released it; the list is
   empty now.

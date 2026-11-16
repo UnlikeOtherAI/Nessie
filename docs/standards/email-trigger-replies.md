@@ -31,7 +31,7 @@ information and **Allow for**).
 
 The assistant may read, request or stop the owner's permission through
 `email_trigger_reply_permission_read`, `_request` and `_revoke`, on a live turn
-in the owner's private PA or Agent Designer conversation. A request is pending;
+in the owner's private PA or Head of HR conversation. A request is pending;
 only the owner can activate it. The trigger detail answers it in one line,
 "{agent} asked to reply automatically to {address}.", with **Allow for**,
 **Allow** and **Decline** (Decline is the existing revoke). The review card's

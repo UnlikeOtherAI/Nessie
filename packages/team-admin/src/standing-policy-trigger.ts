@@ -81,7 +81,7 @@ export const loadStandingPolicyTrigger = async (
   if (stored !== input.authorUserId) {
     throw new StandingPolicyRefusal(`Only ${authorName}, who set this trigger up, can set up machine access for it: `
       + `the work would run on their own machines, as them. Ask ${authorName} to set it up from the trigger's `
-      + 'Machine access section or with the Agent Designer.')
+      + 'Machine access section or with the Head of HR.')
   }
   if (trigger.type !== 'ticket_changed') {
     throw new StandingPolicyRefusal('Machine access is for ticket triggers only.')

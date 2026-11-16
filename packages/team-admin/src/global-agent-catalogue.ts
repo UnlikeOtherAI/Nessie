@@ -255,7 +255,7 @@ const cloudBrowserSetupSection = (
   ...(writeSurface === 'designer_form'
     ? [bullet(
         'Only an instance superuser configures the shared Browserbase connection at '
-        + 'Admin > Super users > Cloud browsers. Neither this page nor the Agent Designer '
+        + 'Admin > Super users > Cloud browsers. Neither this page nor the Head of HR '
         + 'conversation collects provider keys.',
       )]
     : []),

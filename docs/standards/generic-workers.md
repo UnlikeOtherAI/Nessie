@@ -219,7 +219,7 @@ A configured named specialist or authorized outcome Delivery Manager may admit i
 existing root, depth, fanout and authority limits. This is the same generic
 assignment engine at the specialist's actual delegation depth, with its resolved
 model snapshot. Delivery Manager admission reuses the current outcome job lead
-authority; Designer assignments remain restricted. A generic assignment never spawns generic grandchildren; reduced
+authority; Head of HR assignments remain restricted. A generic assignment never spawns generic grandchildren; reduced
 Personal Assistant presence scope and current binding revocation still apply.
 
 The same named coordinator may extend its parked helper’s requested discovery

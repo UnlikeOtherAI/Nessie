@@ -2,13 +2,13 @@
 
 The owning surface is **Agent → Sub-agents**. Adding a specialist there is a
 button; an existing relationship's purpose and delegation switch save as they
-change, as the whole relationship. The Agent Designer's conversation
+change, as the whole relationship. The Head of HR's conversation
 is the other editing doorway and can post the same saved team diagram. A node
 opens that ordinary agent; a selected job exposes its actual branches and Stop.
-Before setup, the Designer discovers the surrounding systems and presents an
+Before setup, the Head of HR discovers the surrounding systems and presents an
 expandable operating-plan thumbnail in its review card. Discovery, readiness,
 system connections and applying the reviewed plan follow
-[Agent Designer operating proposals](agent-design-proposals.md).
+[Head of HR operating proposals](agent-design-proposals.md).
 
 For dynamically proposed teams, [outcome-led cooperation](outcome-cooperation.md)
 adds a durable job, one exact setup approval, job-only membership, profile pins,
@@ -47,7 +47,7 @@ refuses with an explanation; inline workers retain the parent's approved lane.
 
 ## Configuration and authority
 
-The API and Designer call the same `@nessie/team-admin` services. Reads use live
+The API and Head of HR call the same `@nessie/team-admin` services. Reads use live
 entitlements, with no silent project filter. Creating or updating an edge
 requires edit authority over both regular agents in the same organisation.
 System agents and temporary children cannot be enlisted in a saved roster. A
@@ -57,7 +57,7 @@ endpoint can remove the edge. Enlistment records its authorizer and target
 owner; dispatch revalidates them. A readable agent is not necessarily an agent
 the caller can enlist.
 
-The coordinator does not lend its grants, Designer identity, project-operator
+The coordinator does not lend its grants, Head of HR identity, project-operator
 authority, approval proofs or executor conversation leases. Each assignment
 uses the target's own configuration and the original requester's current
 access. Removing an edge, disabling it, deleting an agent or stopping the job
@@ -73,11 +73,11 @@ The REST surface is:
 | `PUT /:specialistId` | Set `purpose` and `enabled` |
 | `DELETE /:specialistId` | Revoke the relationship; keep the agents |
 
-Designer tools are `agent_specialists_read`, `agent_specialists_set`,
+Head of HR tools are `agent_specialists_read`, `agent_specialists_set`,
 `agent_specialists_remove` and `agent_specialists_present`. Create or configure
 each agent with the normal agent tools, including explicit grants. The form
-Design Assistant can propose diagrams and edit its one unsaved form; **Continue
-in chat** reaches the Designer's whole-team tools. An economical model is an
+Head of HR can propose diagrams and edit its one unsaved form; **Continue
+in chat** reaches the Head of HR's whole-team tools. An economical model is an
 explicit catalogue choice; a name alone is not evidence that it is cheapest.
 
 ## Assignments and return
@@ -147,7 +147,7 @@ Status and edit rights are live. Hidden agents must not leak through Mermaid
 source or alternate text. Graphs are bounded at 80 nodes and 160 edges and say
 when truncated.
 
-The Designer's proposal card uses a structured `diagram` block for the planned
+The Head of HR's proposal card uses a structured `diagram` block for the planned
 agents, internal/external systems, directional flows and triggers. It reuses
 the shared renderer, labels readiness with evidence and is never a saved team.
 Model-authored Mermaid, including the form preview, is a **Proposed** draft.

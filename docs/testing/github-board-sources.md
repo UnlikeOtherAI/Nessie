@@ -32,7 +32,7 @@ UI checks stay local: `pnpm --filter @nessie/admin test:e2e:agent-triggers
 --issue-triage-only` uses the existing real editor/detail fixture at desktop
 and phone widths. It covers no connected repository, a configured source,
 the saved config sent to the server, and its repository name on the detail page.
-The live acceptance follows a normal conversation with CTO or Agent Designer,
+The live acceptance follows a normal conversation with CTO or the Head of HR,
 reads the saved rule, creates controlled GitHub issues and checks labels,
 Nessie priority, duplicate comments/closure, and no work on imported backlog.
 

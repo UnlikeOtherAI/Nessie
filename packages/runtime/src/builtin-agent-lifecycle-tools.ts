@@ -29,7 +29,7 @@ export const LIFECYCLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] =
   personalAssistantOnly: true,
   identityDelegatedOnly: true,
   ...(id.startsWith('agent_trigger_') ? { projectOperator: true } : {}),
-  description: `${summary} Available to the Agent Designer for an organisation owner acting with a live member identity. A project operator may manage its own triggers in a direct conversation while that person is asking.`,
+  description: `${summary} Available to the Head of HR for an organisation owner acting with a live member identity. A project operator may manage its own triggers in a direct conversation while that person is asking.`,
   parameters: { type: 'object' as const, properties: Object.fromEntries(required.map((key) => [key, { type: 'string' }])), required },
   safe: id === 'agent_trigger_list',
 }))

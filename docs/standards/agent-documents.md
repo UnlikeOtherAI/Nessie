@@ -116,7 +116,7 @@ instructions (`AGENTS.md`) and manner (`personality.md`) save as they change —
 when typing rests or the field is left — through the agent's existing PUT.
 The quiet-session collapse, pinned-version protection and explicit sealing
 rules above apply to both fields.
-What the Design Assistant writes into them is a proposal on the fields until
+What the Head of HR writes into them is a proposal on the fields until
 the person applies it. An agent tool may read those
 files but cannot revise, restore or publish them, even in its own home. The
 one other writer is post-run learning: a private agent's owner's stated working
@@ -229,7 +229,7 @@ always requires `expectedVersionId`; Finder publication pins the selected row's
 version, and create-and-publish pins the version created from the submitted body.
 An old browser omitting it is refused rather than publishing an unseen successor.
 
-Every read—eager core, Designer `agent_read`, search, list or page read—applies
+Every read—eager core, Head of HR `agent_read`, search, list or page read—applies
 the intersection of live home entitlement and the exact version's retained
 source basis. Authorization and provenance stamping happen before bytes are
 opened. Empty basis means no additional restriction. Current source-room access

@@ -114,7 +114,7 @@ Its provider, opening credit and Stripe account identity remain synthetic;
 neither gate proves a live paid deployment.
 Manual verification and screenshots must use Kelpie on the user's Mac.
 
-Agent Designer, including its design form, never collects Browserbase keys in chat.
+The Head of HR, including its design form, never collects Browserbase keys in chat.
 Clients services use the installation connection and direct provider setup or repair to
 Admin → Super users → Cloud browsers. Retired tenant credentials do not appear in
 company account lists or their attention counts.

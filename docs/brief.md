@@ -242,7 +242,7 @@ its authorization rules. See the
 
 ## Reusable specialist teams (2026-09-28)
 
-The Agent Designer configures ordinary reusable agents as a team of
+The Head of HR configures ordinary reusable agents as a team of
 specialists available to a coordinator, each retaining its own instructions,
 model, documents and tools. Coordinators discover their authorized colleague
 roster, assign isolated work and resume automatically to review its results,
@@ -254,12 +254,12 @@ record the original audit and acceptance requirements; its implementation
 status distinguishes automated verification from remaining live-model evaluation.
 Temporary workers remain available to coordinators and invoked specialists:
 specialization adds reusable colleagues while preserving temporary branching.
-The Designer presents the team as a Mermaid diagram in chat; the same diagram
+The Head of HR presents the team as a Mermaid diagram in chat; the same diagram
 and relationship editor live in the agent's Sub-agents tab, making coordination
 and nested specialist relationships visible. The plan's rendered chart is the
 visual reference, with temporary job branches distinguished from the saved team.
 
-Before building, the Designer discovers existing work systems and proposes the
+Before building, the Head of HR discovers existing work systems and proposes the
 complete operating setup in a review card with an expandable diagram thumbnail.
 The plan includes internal/external systems, source-of-truth and import/sync
 choices, browser or connector paths, event or scheduled activation, and visible

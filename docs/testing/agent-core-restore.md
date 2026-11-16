@@ -3,7 +3,7 @@
 The owning surface is **Agents → an agent → Instructions**. Its existing
 Agent sections selector remains available when required instructions cannot
 be read, so Activity, Settings and the other sections still work. Only the
-instruction editor and its Design Assistant are fenced.
+instruction editor and its Head of HR are fenced.
 
 A retained archived `AGENTS.md` or `personality.md` has an explicit **Restore
 required file** action. It restores the exact mapped page at its expected

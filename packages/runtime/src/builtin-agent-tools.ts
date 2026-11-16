@@ -89,7 +89,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     identityDelegatedOnly: true,
     description:
       'Create a new team-visible or private agent — a colleague with its own instructions, model, '
-      + 'and tool policy — the same record the Agent Designer writes. The agent '
+      + 'and tool policy — the same record the Head of HR writes. The agent '
       + 'gets an owner-only home conversation when private; a team agent starts '
       + 'in no channel and an owner or admin puts it to work with agent_bind_channel. '
       + 'Any member can do this. Explicit-grant tools (browser, research, '
@@ -174,7 +174,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'change any of it. Use agent_list to turn a name into an agentId first. '
       + 'You only see agents you could see in the Agents list; an agent you '
       + 'cannot reach reads as missing. A Nessie-managed agent (a Personal '
-      + 'Assistant, or a built-in one like this Designer) answers with its '
+      + 'Assistant, or a built-in one like this Head of HR) answers with its '
       + 'configuration only — no activity, messages or other people’s channels.',
     parameters: {
       type: 'object',

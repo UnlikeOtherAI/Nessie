@@ -1,8 +1,8 @@
-# Agent Designer capability and output recovery evaluation
+# Head of HR capability and output recovery evaluation
 
 This evaluation uses the real API, embedded worker and admin chat with scripted
 inference. It creates one isolated local organisation, its owner, a CTO agent,
-and the owner's Agent Designer home. It does not use production data or claim
+and the owner's Head of HR home. It does not use production data or claim
 to prove live-model reasoning quality.
 
 Use an isolated, migrated PostgreSQL database and built workspace dependencies:
@@ -24,7 +24,7 @@ and `other-team-browser-turned-off.png`.
 The owner submits a Czech request through the rendered conversation composer.
 Before any tool executes, scripted reasoning returns `finish_reason=length`
 without a visible answer. Recovery must retain the tools needed to complete
-the authorized work: Designer reads exact tool schemas from private context,
+the authorized work: Head of HR reads exact tool schemas from private context,
 inspects target access, grants browser access and changes the target's voice. The
 evaluation requires a successful automatic recovery, a useful final answer on
 desktop and phone, one execution of each mutation, and no false token-budget
@@ -59,7 +59,7 @@ prevented all requested mutations. Its assertions check stored changes and exact
 tool-call counts, so a premature success message cannot make this evaluation pass.
 
 The evaluation also seeds an active team Browserbase connection and a Kimi
-plan, then requires successful metadata discovery in both Designer and Personal
+plan, then requires successful metadata discovery in both Head of HR and Personal
 Assistant conversations. Settings is checked with two teams whose connections
 have different states; switching the team must switch the displayed state.
 `worker/test/account-connections.test.ts` covers membership revocation,

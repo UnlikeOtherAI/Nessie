@@ -32,7 +32,7 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'outcome_job_discover', category: 'agents', label: 'Inspect Job Setup',
     summary: 'Inspect entitled work systems, agents and model profiles for this job.',
-    description: 'A bounded read for a job lead or background Designer. Inspect only the systems relevant to '
+    description: 'A bounded read for a job lead or background Head of HR. Inspect only the systems relevant to '
       + 'the requested outcome; missing inventory is unknown. This grants no setup authority or identity tools.',
     safe: true,
     parameters: { type: 'object', properties: {
@@ -41,9 +41,9 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: 'outcome_job_design', category: 'agents', label: 'Request Job Design',
-    summary: 'Ask Agent Designer for a team proposal that returns to this job.',
-    description: 'Ask the built-in Agent Designer for a design when the job needs a configured team or new '
-      + 'capabilities. Give the outcome and the systems or constraints already known. The Designer can inspect '
+    summary: 'Ask the Head of HR for a team proposal that returns to this job.',
+    description: 'Ask the built-in Head of HR for a design when the job needs a configured team or new '
+      + 'capabilities. Give the outcome and the systems or constraints already known. The Head of HR can inspect '
       + 'authorized information but cannot change setup on this background assignment. Its design returns to '
       + 'the lead; review it and present one concrete setup proposal for the person to accept.',
     safe: false,
@@ -98,7 +98,7 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'outcome_job_present', category: 'agents', label: 'Present Job Setup',
     summary: 'Show the saved team proposal for approval in the original conversation.',
-    description: 'Use after a background lead or Designer returns a proposal. Present the exact saved revision '
+    description: 'Use after a background lead or Head of HR returns a proposal. Present the exact saved revision '
       + 'in the originating conversation as one Accept/Edit/Decline card. No setup is applied before acceptance.',
     safe: false,
     parameters: { type: 'object', properties: { jobId, revisionId: {

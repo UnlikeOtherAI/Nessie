@@ -136,7 +136,7 @@ approval gate. On an enrolled connection, ordinary `mailbox_send` and the
 ordinary `/mail` composer cannot send: only Clients replies carry the durable
 stream claim and sender fence. A separately selected incoming-mail agent can
 keep **Helps when asked** access alongside the existing responder. PA and
-Agent Designer use `email_account_clients_access` with the shared mailbox ID
+the Head of HR use `email_account_clients_access` with the shared mailbox ID
 to read enrollment, current roles, eligible agents and the canonical Clients
 doorway. With `agentId`, explicit `mode: on_request` or `draft` mirrors
 On request or Draft; `mode: null`
@@ -150,7 +150,7 @@ arguments cannot be combined with `mode`. The same endpoint writer rechecks the
 manager, active same-team mailbox, live selected-team entitlement, eligible
 same-team shared agent and endpoint fence. UOA authority is fetched before locks
 and its request subject/epoch/team proof is revalidated under the existing lock;
-local-only installations re-read local membership. A live PA or Designer
+local-only installations re-read local membership. A live PA or Head of HR
 requester is required. The tool does not enroll or activate a Clients account.
 `email_account_actions_read` returns this tool and the Clients
 doorway for enrolled accounts. Give the incoming agent
@@ -164,7 +164,7 @@ in Incoming mail actions: choose Inbox No action, or Inbox Same as whole mailbox
 with Whole mailbox No action. A selected incoming reader takes that arrival and suppresses
 the Clients wake. A named reply role does not override that incoming reader.
 Role read/set returns saved root, Inbox and
-effective Inbox action. A PA or Designer must inspect the routing and obtain the
+effective Inbox action. A PA or Head of HR must inspect the routing and obtain the
 person's explicit choice through the existing incoming-action control; changing
 a role never rewrites routing, clears another folder or replaces another agent.
 Ordinary Clients email requires human Send, including legacy `auto` rows.
@@ -791,7 +791,7 @@ retain their strict single-correspondent inputs. See [Reply all verification](..
 ### Conversational incoming actions
 
 `email_account_actions_read` and `email_account_actions_set` are callable builtins
-for the Personal Assistant and Agent Designer, under their live requesting
+for the Personal Assistant and the Head of HR, under their live requesting
 member’s authority. Both call the same `@nessie/team-admin` settings service as
 `GET`/`PUT /api/accounts/:accountId/mail-automation`. Read accepts the `accountId`
 and `accountKind` (`provider` or `mailbox`) from `email_account_list` and returns
@@ -804,9 +804,9 @@ are refused. The tool never writes mailbox grants, tool policy or Clients roles.
 Mail content and credentials are absent from both tool arguments and results.
 
 
-The focused gate also assembles and authorizes the actual Designer toolset on its
+The focused gate also assembles and authorizes the actual Head of HR toolset on its
 live requester home DM, denying these verbs unattended and outside that home.
-The Designer blueprint derives the same non-explicit-grant act-as-user tools from
+The Head of HR blueprint derives the same non-explicit-grant act-as-user tools from
 the builtin definitions; dispatch uses the same live requesting-member handlers
 as the PA, with each account's existing authorization.
 
@@ -851,7 +851,7 @@ the question target. Off is the default. A current account manager can select
 one standard project channel in the selected team which they can read and the
 named responder already belongs to. The adjacent link opens that same channel;
 the existing Email Trigger's Clients source doorway leads to this account setup.
-The live PA or Agent Designer uses the same `email_account_clients_access`
+The live PA or Head of HR uses the same `email_account_clients_access`
 writer: read its named agent's `questionChannels`, then set `questionChannelId`
 to an eligible ID (or null to disable). Omission preserves the target; legacy
 `allowed` remains helper-only and cannot be combined with a target. Roles,

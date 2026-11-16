@@ -64,7 +64,7 @@ app loads, its predecessor's accounts/tools are not offered as its own.
 | `CLIENTS_SERVICE_PURPOSE` | `clients.service`; drains alone (`DRAINS_ALONE_PURPOSES`, `@nessie/db`) |
 | `CLIENTS_SERVICES_TOOL_ID`, `CLIENTS_SERVICE_REQUEST_TOOL_ID` | the customer run's two tools |
 | `CLIENTS_SERVICE_RESULT_TOOL_ID` | the service run's only way to speak |
-| `CLIENTS_SERVICE_CONFIGURE_TOOL_ID` | the PA/Designer mirror of the writer |
+| `CLIENTS_SERVICE_CONFIGURE_TOOL_ID` | the PA/Head of HR mirror of the writer |
 | `CommsServiceFieldsSchema` | `date` · `time` (`HH:MM`) · `integer` · `enum` (options) · `text` (`maxLength` ≤ 200) |
 | `CommsServiceCapabilitySchema` | `team_browser` (exact `https://` origins, ≤ 10) · `connector` (instance + tools) · `calendar` (account, calendar, `freebusy`/`create`) |
 | `CommsServiceLimitsSchema` | `perCustomerPerDay` 5 (cap 20), `perEndpointPerHour` 20 (cap 100) |
@@ -81,7 +81,7 @@ app loads, its predecessor's accounts/tools are not offered as its own.
 ## Writer, routes and authority
 
 One writer, `@nessie/team-admin` `comms-endpoint-services.ts`, called alike by
-the routes and by the PA/Designer tool `clients_service_configure`; reads live
+the routes and by the PA/Head of HR tool `clients_service_configure`; reads live
 beside it in `comms-endpoint-service-records.ts`.
 
 | Route | Writer |
@@ -132,7 +132,7 @@ beside it in `comms-endpoint-service-records.ts`.
   service and endpoint ids, the change, revision, effect, approval and
   capability kind — never the name, procedure, fields or origins.
 - **`clients_service_configure`** is `personalAssistantOnly` and
-  `requiresLiveRequester` (the Designer reaches it through its derived
+  `requiresLiveRequester` (the Head of HR reaches it through its derived
   identity tools), in the `channels` category rather than `clients`, because
   a customer's wake holds every `clients` builtin. Without `endpointId` it
   lists the channels the person may configure; with it, `read`, `save`,

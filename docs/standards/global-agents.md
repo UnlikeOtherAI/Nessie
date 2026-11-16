@@ -8,12 +8,13 @@ file is the rule**.
 Reusable teams of ordinary designed agents have their separate relationship,
 invocation and diagram contract in [specialist teams](specialist-teams.md).
 `agent_handoff` remains the doorway into a built-in agent's conversation.
-The Delivery Manager's bounded background lead and Designer assignments follow
+The Delivery Manager's bounded background lead and Head of HR assignments follow
 [outcome-led cooperation](outcome-cooperation.md). They use per-requester
 conversations and existing return queues without widening identity-tool access.
 
 - **A global agent is a blueprint in code, one row per organisation, and a
-  single-agent DM.** App-provided agents (the Agent Designer is the first) live
+  single-agent DM.** App-provided agents (the Head of HR is the first; it keeps
+  the durable slug `agent-designer` and was formerly called the Agent Designer) live
   in a registry in `@nessie/team-admin`; `ensureGlobalAgent` instantiates
   each as one `systemManaged` row per organisation, keyed by `Agent.systemSlug` —
   unique on `(organizationId, systemSlug)` with a CHECK requiring `systemManaged`
@@ -167,7 +168,7 @@ conversations and existing return queues without widening identity-tool access.
   interactive predicate above, and the trigger and every message of a drained
   batch carry the person-composer marker; the full definition is in
   [conversation-leases.md](../executor-protocol/conversation-leases.md). No
-  agent binds itself, the PA and the Designer included, and a handoff, peer
+  agent binds itself, the PA and the Head of HR included, and a handoff, peer
   delegation or subtask never carries a lease, because a lease and its
   bindings pin one agent. The run is told its reach in one system fact outside
   the cache anchor — the servers it can use this turn, or that it has none and
@@ -200,14 +201,14 @@ conversations and existing return queues without widening identity-tool access.
   Personal Assistant's kind.** `worker/src/run/pa-tools/executors.ts` keyed its
   gate on `agentKind === 'personal_assistant'` AND the PA's own
   `systemChannelType`, which is exactly the defect
-  `runDelegatesToRequestingPerson` was written to remove — the Agent Designer is
+  `runDelegatesToRequestingPerson` was written to remove — the Head of HR is
   `agentKind: 'shared'` and delegates as completely inside its own home DM, so
   the whole executor estate was invisible to it with no failing check anywhere.
   The predicate replaces the kind test and nothing else: both its arms are
   surface-keyed, so a shared channel and a non-delegating agent are still
   refused, and `run.originatingUserId === actingUserId` still refuses an
   unattended run, which has no requester to act as and must never reconstruct
-  one. A run with no loaded conversation fails closed. What the Designer reads
+  one. A run with no loaded conversation fails closed. What the Head of HR reads
   through it is `listVisibleExecutors`' own entitlement — the person's, never
   wider — and the reviewed policy and local MCP report stay the administrator's
   read they already were. What it prepares is confirmed from a confirmation
@@ -217,7 +218,7 @@ conversations and existing return queues without widening identity-tool access.
   ([agent-cards.md](agent-cards.md) → "An executor review card holds an id").
 
 - **A new agent lives where the person puts it, or nowhere yet.** Asked for a
-  CTO, the Designer made a channel for it that nobody had asked for: its
+  CTO, the Head of HR made a channel for it that nobody had asked for: its
   prompt said to "find or create" the channels the work happens in, the
   handoff summary named "the channel it works in", and the proposal card
   required "the channel it will work in" — so Accept, which builds exactly
@@ -231,9 +232,9 @@ conversations and existing return queues without widening identity-tool access.
   a project's board is lent its `ticket_*` tools only in a channel of that
   project it is bound to (`resolveProjectDelegatedToolIds`), so unplaced it
   holds grants no run ever lends. Such an agent lives in at least one existing
-  channel of that project: the Designer asks which, or says plainly that its
+  channel of that project: the Head of HR asks which, or says plainly that its
   board tools do nothing until someone adds it to one. `channel_create` stays
-  in the Designer's toolset and `identityToolIds` for a person who asks for a
+  in the Head of HR's toolset and `identityToolIds` for a person who asks for a
   channel; it is never a default step. Pinned by
   `packages/team-admin/test/agent-designer-blueprint.test.ts`, the catalogue
   test and the proposal-card fixture suite (`admin/e2e/agent-proposal-card`),
@@ -241,11 +242,11 @@ conversations and existing return queues without widening identity-tool access.
   needs no room, with no `#` anywhere on its card.
 - **A tool policy is a sparse override map, not an allowlist.** Omitted keys
   retain their catalogue defaults on creation and remain unchanged on update.
-  Enabling a research tool does not disable other tools. The Designer reads
+  Enabling a research tool does not disable other tools. The Head of HR reads
   `agent_tool_catalog`, writes explicit false entries for requested restrictions,
   and verifies the resulting access before claiming that only named tools are
   enabled. Protected grants retain their separate admission and mutation path.
-- **The Designer hands a person links, and its tools hand it data.**
+- **The Head of HR hands a person links, and its tools hand it data.**
   `agent_create`, `agent_bind_channel`, `agent_list`, `channel_create`,
   `project_create`, `project_list`, `team_create`, `agent_trigger_create`,
   `agent_trigger_list` and `agent_trigger_update` answer with markdown links —
@@ -258,7 +259,7 @@ conversations and existing return queues without widening identity-tool access.
   instruction addressed to the model. It relayed both verbatim: the person
   read UUIDs and "give them this reason word for word". A later call takes the
   id from the link's last segment, and the model is told so — in the
-  Designer's prompt and in each of those tools' own descriptions — rather than
+  Head of HR's prompt and in each of those tools' own descriptions — rather than
   left to guess; every tool that takes one of those ids takes it exactly as
   before. Trigger and agent links once shared one prefix, and
   `agent_trigger_create` prints the trigger's before the agent's, so the
@@ -287,11 +288,11 @@ conversations and existing return queues without widening identity-tool access.
   print raw ids. `agent_avatar_generate` reports a pinned style as
   `style: pinned at the <scope> level; the requested "…" was not applied`
   rather than "Say so". Quoting the portrait reason, reporting a pinned style
-  and never showing a raw id are rules in the Designer's own prompt, where
+  and never showing a raw id are rules in the Head of HR's own prompt, where
   instructions belong.
 - **A ticket-driven agent is set up from the project's real structure, and a
   refusal names the field.** `project_structure_read(projectId, agentId?)`
-  (`worker/src/run/pa-tools/provisioning-structure.ts`) is the Designer's read
+  (`worker/src/run/pa-tools/provisioning-structure.ts`) is the Head of HR's read
   of what a project is made of: its boards with every column and category,
   the live ordinary channels in it the person can read
   (`buildVisibleChannelWhere`) with their visibility and whether the named
@@ -423,10 +424,10 @@ catalogue that tells an author how to grant a tool treats a
 explicit grant: the agent page's own catalogue
 (`admin/src/facades/designer/tool-catalog.ts`, behind its Access tab and New
 agent) and the member-safe projection
-the Designer's prompt and `agent_tool_catalog` render
+the Head of HR's prompt and `agent_tool_catalog` render
 (`loadAgentToolCatalog`, which also marks each one `projectChannelOnly`). A
 catalogue that derived the mode from `requiresExplicitGrant` alone told the
-Designer these tools were "on by default", and it built a board-owning agent
+Head of HR these tools were "on by default", and it built a board-owning agent
 without a single ticket tool. Only `ticket_board_create` is also
 `requiresExplicitGrant`, so it alone stays with the owner grant verbs; the rest
 are ordinary policy keys `agent_create` and `agent_update` accept.
@@ -503,7 +504,7 @@ recall the same way against its own room rather than the project
 Moved verbatim out of the former `AGENTS.md` → "Global agents — one blueprint, one row per organisation".
 
 
-App-provided agents (the **Agent Designer**, `agent-designer`, is the first) are
+App-provided agents (the **Head of HR**, `agent-designer`, is the first) are
 blueprints in `@nessie/team-admin`, instantiated by `ensureGlobalAgent` as
 one `systemManaged` row per organisation keyed by `Agent.systemSlug`, reachable
 through a per-user, per-team private home DM
@@ -522,13 +523,13 @@ upstream credential is already consumed and the switch must land
 (`attemptSystemAgentsBootstrap`, `api/src/services/system-agents-bootstrap.ts`,
 which is also the one function the four login and provisioning sites call as
 `ensureSystemAgentsForMember`). Before that, a brand-new team created as a new
-organisation had no Personal Assistant and no Agent Designer until the person's
+organisation had no Personal Assistant and no Head of HR until the person's
 next interactive sign-in. Pinned by
 `api/test/uoa-team-switch-system-agents-db.test.ts`. Invariants — the CHECKs, the ensure/policy-merge shape, the
 binding, trigger and run-placement refusals, the un-gated list arm, the
 delegation predicate with its one-arm identity-tool gate, and the handoff
 bounds: stated above. The mechanics —
-the Designer's toolset and shared reads (the three executor verbs included),
+the Head of HR's toolset and shared reads (the three executor verbs included),
 the generated capability catalogue and its executor section,
 `agent_handoff`'s delivery, the sidebar's second face, the address book and
 the read-only agent page: [docs/global-agents.md](../global-agents.md). Spec:
@@ -537,7 +538,7 @@ the read-only agent page: [docs/global-agents.md](../global-agents.md). Spec:
 **Direct messages lists conversations, not a directory.** Every DM channel there
 is provisioned before anybody speaks — a person's DM, a private agent's home, a
 global agent's home the moment the account exists — so listing provisioned
-channels made the section a roster of the team, with the Agent Designer
+channels made the section a roster of the team, with the Head of HR
 pinned in it from day one. A row appears once its channel carries a message,
 plus the channel the viewer is standing in, so opening a fresh conversation
 never pulls its own row out from under them
@@ -579,9 +580,9 @@ and inviteable to any normal channel; Private means owner-only and DM-only.
 **Create → Message** opens the same address book rather than maintaining
 another creation path.
 
-## Designer discovery and communication
+## Head of HR discovery and communication
 
-The conversational Designer, form sidebar, and shared-room advisory face use
+The conversational Head of HR, form sidebar, and shared-room advisory face use
 the same `tool_catalog` contract. A bounded initial brief points to the
 `agent-design` reference guide. That guide pages the current tool options,
 model choices, computers, setup limits, and design workflow. A shared-room
@@ -589,9 +590,9 @@ read-only run can inspect that reference without receiving a write verb;
 opening a person's private reference records its disclosure source. Callable
 read and write operations remain subject to their own authorization.
 
-When a person continues from New agent into the Designer's DM, the hidden
+When a person continues from New agent into the Head of HR's DM, the hidden
 handoff carries the inline conversation as well as the unsaved form. The
-Designer resumes the person's stated job even if the form is still blank;
+Head of HR resumes the person's stated job even if the form is still blank;
 it does not recite empty fields or model/provider identifiers. The New agent
 intro asks for the work in ordinary language. A form-side model response with
 no visible text reports an error instead of ending as an empty reply. The
@@ -605,11 +606,11 @@ switched off in the tool registry is `turned_off`, a connected app's tool
 awaiting review or switched off is `app_tool_inactive`, and a paired
 computer's operation is `machine_operation` under Computers — granted with that
 computer's access, never offered as a policy key (`loadAgentToolCatalog`), so
-the Designer never tells a person a tool does not exist when it is only off.
+the Head of HR never tells a person a tool does not exist when it is only off.
 Restricted tool labels never override the resolved callable toolset. Integration
-schemas stay deferred even when Designer's blueprint grants them explicitly.
+schemas stay deferred even when Head of HR's blueprint grants them explicitly.
 
-The Designer preserves accepted choices and completes creation and grants in
+The Head of HR preserves accepted choices and completes creation and grants in
 one workflow. Full DeepWater setup uses its bundle control; individual protected
 grants follow the existing dependency checks. See the
 [prompt review](../plans/2026-09-27-agent-prompt-review.md) for the remaining
@@ -624,7 +625,7 @@ verification. Signed capability reports activate automatically.
 ## Private internal checklists
 
 The shared blueprint is configuration, not a working-state or permission owner.
-Personal Assistant, Agent Designer, Dashboard Designer, Delivery Manager and
+Personal Assistant, Head of HR, Dashboard Designer, Delivery Manager and
 Project Manager have requester-private to-do instances and templates in their exact home DMs.
 The trusted actor context supplies `principalUserId`; model arguments cannot
 choose it. Queued/restored runs keep that actor context, and admission, prompt

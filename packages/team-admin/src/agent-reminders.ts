@@ -118,7 +118,7 @@ export const agentReminderThreadRefusal = async (
     return 'This conversation is gone or archived, so a reminder here would wake nobody.'
   }
   if (channel.systemChannelType) {
-    return 'check_back_in is refused in a direct conversation with the Personal Assistant, the Agent Designer '
+    return 'check_back_in is refused in a direct conversation with the Personal Assistant, the Head of HR '
       + 'or another system agent: a reminder there would wake without the person the conversation belongs to.'
   }
   const bound = await tx.agentBinding.count({ where: { agentId: input.agentId, channelId: channel.id } })

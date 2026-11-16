@@ -257,7 +257,7 @@ original liability; never-accepted interruption closes dispatch before unused.
 Public host reads expose the closed role (`local_weights` or `chatgpt`), product
 computer label, and nullable stable profile/team references. ChatGPT rows are
 scoped to the authenticated caller's selected team; local weights retain their
-existing own-host list. Global PA/Designer availability admits the caller
+existing own-host list. Global PA/Head of HR availability admits the caller
 through their own selected-team agent DM, as the conversation list does, and
 resolves only that caller's exact private grant, then checks current source,
 resource, model, principal and cloud policy. Optional `inference` detail exposes
@@ -301,7 +301,7 @@ plane disconnect withdraws agent access and directs the owner to sign out on
 the computer to remove local provider credentials. It does not claim a browser
 request erased local credentials.
 
-The private PA/Designer drawer reads the owner's current funding projection
+The private PA/Head of HR drawer reads the owner's current funding projection
 before naming its model. A shared channel uses the shared agent definition;
 its model chip and readiness never borrow the reader's private plan choice.
 Usage links point to ChatGPT's usage settings and display no estimated quota.
@@ -323,7 +323,7 @@ choices include `max`. Shared agent configuration is not changed by private fund
 
 Optional message embeddings retain server-derived per-message source admission.
 Send and completion producers stamp it under the same agent model Save lock;
-private PA/Designer choices resolve the channel's exact sole-reader grant before
+private PA/Head of HR choices resolve the channel's exact sole-reader grant before
 first-use input is loaded. Explicit executor choices and earlier personal run
 provenance omit deployment embeddings. Omission is monotonic in storage and
 cannot be cleared by changing a later model, channel choice or backfill payload.

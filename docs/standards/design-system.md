@@ -54,12 +54,12 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `blckwhte` is the paper-white, near-black and grey built-in palette.
   Its selected Knowledge tree row uses a stronger grey fill so it remains
   visible against the white sidebar without an outline.
-  The Agent Designer's black user-message bubble uses `--on-accent` for its
+  The Head of HR's black user-message bubble uses `--on-accent` for its
   foreground, and the Markdown inside it inherits that foreground rather than
   painting `--tx`, so the message remains legible. A designer conversation
   centres its header, thread and composer on one 48rem measure
   (`.designer-chat-gutter`) so a wide New agent screen does not pull the
-  person's bubble a screen-width from the Designer's.
+  person's bubble a screen-width from the Head of HR's.
 - **Classic (`nebula`) has a near-white page and panel surface**, neutral charcoal
   content text and plum actions. Its plum navigation and warm lavender labels
   use the shared `--navigation-*` path. The selected menu row uses a pale lavender

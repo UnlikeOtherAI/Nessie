@@ -498,7 +498,7 @@ claim to have answered. The column is nullable with no default on purpose.
 ### Two readers, one renderer
 
 The three states above have to survive being summarised into prose twice now:
-`executor_inspect`'s answer, and the Agent Designer's generated design
+`executor_inspect`'s answer, and the Head of HR's generated design
 catalogue. `formatExecutorLocalMcp` (`@nessie/executor-manage`) is the one
 renderer both use — the Personal Assistant's `formatLocalMcp` re-exports it —
 because a second copy is precisely how one of the three quietly becomes two.

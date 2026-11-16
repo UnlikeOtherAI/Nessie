@@ -120,7 +120,7 @@ export const resolveTaskSetProcessor = async (
       id: binding.hostId, custodianUserId: userId, organizationId: actor.tenant.organizationId, revokedAt: null,
     } }) : null
     if (!binding || !agent || !host) {
-      throw new TaskSetError('TASK_SET_LOCAL_CONSENT', 'Save this local model on one of your agents in Agent Designer first.', 403)
+      throw new TaskSetError('TASK_SET_LOCAL_CONSENT', 'Save this local model on one of your agents with the Head of HR first.', 403)
     }
     return { agentId: agent.id, capacityKey: `local:${host.inferenceResourceId ?? host.id}`, pin: {
       kind: 'local', bindingId: binding.id, hostId: host.id,

@@ -89,7 +89,7 @@ surfaces'). **Every system team hangs from its team's channel-root project**
 which no person can delete and whose team keeps every home inside it. They
 used to hang from the project of whichever user team happened to seed them
 first, and deleting that project soft-deleted every member's Personal
-Assistant and Agent Designer DM with it — and nothing healed them. The root's
+Assistant and the Head of HR DM with it — and nothing healed them. The root's
 own team is resolved **by name** (`STANDALONE_CHANNEL_TEAM_NAME`) for exactly
 this reason: "any system team under the root" would hand standalone channels
 to the Personal Assistant's team. A home's `Channel.teamId` is therefore a

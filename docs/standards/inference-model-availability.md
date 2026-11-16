@@ -166,7 +166,7 @@ serves it to any member, for the agent's own team or the session's.
   validator**: a built-in agent's private choice (`selection` is `null`,
   `{ modelTier }` or a named personal model; a tier grant row is `model_tier`
   with everything else NULL, enforced by a CHECK constraint), the personal
-  assistant's and the Designer's agent tools, the Agent Store's install
+  assistant's and the Head of HR's agent tools, the Agent Store's install
   (`modelTier` or a personal pair, exactly one), and a team's Clients
   translation policy (a tier).
 - **Effort on the organisation's lane is the tier's.** An agent's own

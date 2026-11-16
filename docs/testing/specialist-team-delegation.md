@@ -1,7 +1,7 @@
 # Specialist team delegation verification
 
 The implementation contract is [specialist teams](../standards/specialist-teams.md).
-Its configuration home is **Agent → Sub-agents**; the Agent Designer uses the
+Its configuration home is **Agent → Sub-agents**; the Head of HR uses the
 same services. [Diagram verification](specialist-team-diagrams.md) covers the
 shared chat/tab renderer and local headless browser fixture.
 
@@ -13,7 +13,7 @@ shared chat/tab renderer and local headless browser fixture.
 | Revocation and Stop | The same database suite checks mixed specialist/temporary descendants, completed roots and parked work |
 | Public ancestry | `api/test/agent-parent-lineage-contract.test.ts` rejects caller-supplied temporary-agent ancestry |
 | Checkpoint continuation | `api/test/delegated-system-dm-identity-db.test.ts` preserves durable lineage when resuming delegated work |
-| Designer tools | `worker/test/db/specialist-designer.test.ts` exercises the shared editing service and saved presentation reference |
+| Head of HR tools | `worker/test/db/specialist-designer.test.ts` exercises the shared editing service and saved presentation reference |
 | Queue and return | `worker/test/db/specialist-lifecycle.test.ts` exercises parallel jobs, dependencies, nested return and exactly-once continuation |
 | Admission | `worker/test/db/specialist-admission.test.ts` rechecks queued dependency/return evidence and closes revoked parked work |
 | Follow-up status | `worker/test/db/specialist-status.test.ts` checks fresh-turn visibility, requester isolation and live result access |
@@ -41,7 +41,7 @@ No provider credentials were configured in the implementation environment, so
 live-model quality, multilingual judgment, latency and cost comparisons remain
 unevaluated.
 
-With a configured provider, ask the Designer to prepare a CTO with a
+With a configured provider, ask the Head of HR to prepare a CTO with a
 documentation researcher, project manager and reviewer, giving each explicit
 instructions, tools and a model from the current catalogue. Share the researcher
 with the project manager. Inspect the saved chart in chat and the Sub-agents tab.
