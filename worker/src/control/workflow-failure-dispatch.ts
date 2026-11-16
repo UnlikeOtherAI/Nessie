@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { WorkflowRunFailureDispatchJobPayload } from '@nessie/schemas'
 import { queueUserAlertDelivery } from '@nessie/runtime'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
-import { shouldSuppressPushForPreferences } from './push-preferences.js'
+import { shouldSuppressPushForPreferences } from '@nessie/schemas'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import { formatPushCopy } from './push-notification-copy.js'
 import {

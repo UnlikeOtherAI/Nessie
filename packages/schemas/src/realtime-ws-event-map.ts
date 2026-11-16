@@ -102,6 +102,8 @@ export type WsEventMap = {
     // Absent exactly when `restricted` is set — see `MessageNewEventSchema`.
     contentPreview?: string
     restricted?: true
+    // See `MessageMentionUserIdsSchema`: omitted when it alerts nobody.
+    mentionUserIds?: UserId[]
     threadId: ThreadId
   }
   // sp-messaging slice: message lifecycle events
@@ -135,6 +137,8 @@ export type WsEventMap = {
     // Absent exactly when `restricted` is set — see `MessageReplyEventSchema`.
     contentPreview?: string
     restricted?: true
+    // See `MessageMentionUserIdsSchema`: omitted when it alerts nobody.
+    mentionUserIds?: UserId[]
     threadId: ThreadId
   }
   'message.reply.meta': {

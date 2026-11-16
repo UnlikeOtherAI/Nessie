@@ -9,7 +9,7 @@ import { LedgerAttributionError } from '@nessie/runtime'
 
 import { settleGoalTurn } from '../outcome-jobs/goal-dispatch.js'
 import { enqueueRunMemoryConsolidation } from '../memory-consolidation.js'
-import { createMessageMentionAlerts } from '../mention-alerts.js'
+import { alertMentionedRecipients, resolveMessageMentionRecipients } from '../mention-alerts.js'
 import { markDelegationStepFinished, markRunPlanFinished } from '../plans.js'
 import { drainPendingThreadMessagesBestEffort } from '../thread-serialization.js'
 import { cleanupTerminalRun } from './terminal-cleanup.js'
@@ -106,6 +106,31 @@ export const executeRunCompletionFollowup = async (
       ...(delivery.restricted ? { restricted: true } : {}),
     }, { idempotencyKey: key('stream-done') })
   } else {
+    const mentionDeps = { prisma: deps.prisma, realtimeTransport: deps.realtimeTransport,
+      personDisplays: deps.personDisplays, uoaAssuranceResolver: deps.uoaAssuranceResolver }
+    const mentionTarget = {
+      organizationId: context.channel.organizationId,
+      channelId: context.channel.id,
+      actorContext: payload.source.actorContext,
+      threadId: context.run.threadId,
+      messageId: delivery.messageId,
+      messageCreatedAt: new Date(delivery.createdAt),
+      actorUserId: delivery.authoredByOwner
+        ? payload.source.actorContext.actionContext.effectiveUserId
+          ?? (payload.source.actorContext.actor.actorType === 'user'
+            ? payload.source.actorContext.actor.actorId
+            : null)
+        : null,
+      actorAgentId: context.agent.id,
+      durableEventKey: key('mention-alert'),
+      scopes: buildScopes(context),
+    }
+    // Resolved once, before the announcement, so the frame says whom it alerts
+    // as mentioned and the alerts below go to exactly those people. A
+    // restricted answer alerts nobody, so its frame names nobody.
+    const mentionUserIds = delivery.restricted ? [] : await resolveMessageMentionRecipients(
+      mentionDeps, { ...mentionTarget, content: delivery.content },
+    )
     await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
       agentId: parseAgentId(context.agent.id),
       content: delivery.restricted ? '' : delivery.content,
@@ -119,6 +144,7 @@ export const executeRunCompletionFollowup = async (
     await publishMessageCreated(deps.realtimeTransport, context, {
       authoredByOwner: delivery.authoredByOwner,
       content: readAgentMessageNotice(delivery.metadata) ? '' : delivery.content,
+      mentionUserIds,
       messageId: delivery.messageId,
       role: delivery.role,
       ...(delivery.restricted ? { restricted: true } : {}),
@@ -138,30 +164,9 @@ export const executeRunCompletionFollowup = async (
         : {}),
     }, { idempotencyKey: key('message-created'), timestamp: payload.completedAt })
 
-    if (!delivery.restricted) {
+    if (mentionUserIds.length > 0) {
       await authority.assertCurrent()
-      await createMessageMentionAlerts(
-        { prisma: deps.prisma, realtimeTransport: deps.realtimeTransport,
-          personDisplays: deps.personDisplays, uoaAssuranceResolver: deps.uoaAssuranceResolver },
-        {
-          organizationId: context.channel.organizationId,
-          channelId: context.channel.id,
-          actorContext: payload.source.actorContext,
-          threadId: context.run.threadId,
-          messageId: delivery.messageId,
-          messageCreatedAt: new Date(delivery.createdAt),
-          content: delivery.content,
-          actorUserId: delivery.authoredByOwner
-            ? payload.source.actorContext.actionContext.effectiveUserId
-              ?? (payload.source.actorContext.actor.actorType === 'user'
-                ? payload.source.actorContext.actor.actorId
-                : null)
-            : null,
-          actorAgentId: context.agent.id,
-          durableEventKey: key('mention-alert'),
-          scopes: buildScopes(context),
-        },
-      )
+      await alertMentionedRecipients(mentionDeps, { ...mentionTarget, recipientUserIds: mentionUserIds })
     }
   }
 

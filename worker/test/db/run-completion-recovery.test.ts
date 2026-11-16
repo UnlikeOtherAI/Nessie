@@ -436,6 +436,16 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
     'mention persistence is replay-idempotent',
   )
   assert.equal(eventRows.filter((event) => event.eventType === 'alert.created').length, 1)
+  // The frame names exactly the people the mention alerts went to, and every
+  // replay above published that same frame (a different one would have thrown).
+  const announced = eventRows.find((event) => event.eventType === 'message.new')?.payload as
+    { data?: { mentionUserIds?: string[] } } | undefined
+  const alertedRows = await prisma.userAlert.findMany({
+    select: { userId: true },
+    where: { kind: 'mention', messageId: followup.delivery.kind === 'message' ? followup.delivery.messageId : '' },
+  })
+  assert.deepEqual(announced?.data?.mentionUserIds, alertedRows.map((row) => row.userId))
+  assert.deepEqual(announced?.data?.mentionUserIds, [ids.mentionedUser])
   assert.equal(
     await prisma.queueJob.count({
       where: { idempotencyKey: `memory-run-consolidate:${run.id}` },

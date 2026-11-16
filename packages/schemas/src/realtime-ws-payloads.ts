@@ -66,6 +66,19 @@ export const ApprovalNeededEventSchema = z.object({
   action: NonEmptyStringSchema,
   reason: z.string(),
 })
+/**
+ * The people this message alerts as mentioned — the list its writer handed to
+ * the `mention` alerts and to the push (`mentionUserIds` on `push.dispatch`),
+ * card respondents included. Omitted when it alerts nobody, and absent from an
+ * older publisher, which reads as an ordinary message. The open app uses it to
+ * judge its banner under the person's Mentions switch rather than Channel
+ * messages (`shouldSuppressPushForPreferences`).
+ *
+ * Carried on a restricted message too: the `mention` `alert.created` frame
+ * already names each of these people on the same channel scope, so the list
+ * discloses nothing that frame does not.
+ */
+export const MessageMentionUserIdsSchema = z.array(UserIdSchema).min(1).optional()
 export const MessageNewEventSchema = z.object({
   agentId: AgentIdSchema.optional(),
   authorUserId: UserIdSchema.optional(),
@@ -81,6 +94,7 @@ export const MessageNewEventSchema = z.object({
   // run instead of closing the wire.
   contentPreview: z.string().optional(),
   restricted: z.literal(true).optional(),
+  mentionUserIds: MessageMentionUserIdsSchema,
   threadId: ThreadIdSchema,
 })
 export type MessageNewEvent = z.infer<typeof MessageNewEventSchema>
@@ -120,6 +134,7 @@ export const MessageReplyEventSchema = z.object({
   // published content-free rather than previewed to the whole channel.
   contentPreview: z.string().optional(),
   restricted: z.literal(true).optional(),
+  mentionUserIds: MessageMentionUserIdsSchema,
   threadId: ThreadIdSchema,
 })
 export type MessageReplyEvent = z.infer<typeof MessageReplyEventSchema>

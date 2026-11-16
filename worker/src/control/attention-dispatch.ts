@@ -5,7 +5,7 @@ import { QueueRetryAfterError, type PgRealtimeTransport } from '@nessie/runtime'
 import { parseOrganizationId, parseUserId, type AttentionDispatchJobPayload } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 
-import { shouldSuppressPushForPreferences } from './push-preferences.js'
+import { shouldSuppressPushForPreferences } from '@nessie/schemas'
 import { loadPushBadgeCount, type PushBadgePrisma } from './push-badge.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import { formatPushCopy, type PushCopyKey } from './push-notification-copy.js'

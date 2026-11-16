@@ -7,6 +7,12 @@ export type MessageCreatedPayload = {
   authorName?: string
   channelId?: string
   contentPreview: string
+  /**
+   * Whom the message alerts as mentioned, as its writer resolved them
+   * (`MessageMentionUserIdsSchema`). Empty for a frame that names nobody,
+   * including one from an older publisher.
+   */
+  mentionUserIds: string[]
   messageId?: string
   raw: Record<string, unknown>
   rootMessageId?: string
@@ -65,6 +71,13 @@ export const getAuthorUserId = (payload: Record<string, unknown>): string | unde
   return authorKind === 'user' ? readString(author, 'id') : undefined
 }
 
+const readStringArray = (record: Record<string, unknown>, key: string): string[] => {
+  const value = record[key]
+  return Array.isArray(value)
+    ? value.filter((entry): entry is string => typeof entry === 'string' && entry.length > 0)
+    : []
+}
+
 export const parseRealtimeEvent = (data: string): RealtimeEventFrame | null => {
   try {
     const parsed = JSON.parse(data) as unknown
@@ -102,6 +115,7 @@ export const parseMessageCreatedPayload = (data: unknown): MessageCreatedPayload
     authorName: getAuthorName(data),
     channelId,
     contentPreview: readString(data, 'contentPreview') ?? readString(data, 'content') ?? '',
+    mentionUserIds: readStringArray(data, 'mentionUserIds'),
     messageId: readString(data, 'messageId'),
     raw: data,
     rootMessageId: readString(data, 'rootMessageId'),

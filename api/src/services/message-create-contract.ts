@@ -25,6 +25,12 @@ export type CreateThreadMessageResult =
       channelAgents: ChannelAgent[]
       // Direct @mentions (excluding the author) that received a durable alert.
       alertedUserIds: string[]
+      // The people the message addresses, exactly as handed to the mention
+      // alerts and the push (`mentionUserIds` on `push.dispatch`). The
+      // announcement carries them so the open app can judge its banner under
+      // the Mentions switch. Optional so a hand-built result still type-checks;
+      // absent reads as nobody.
+      mentionUserIds?: string[]
       // Agents @mentioned in the message that are not members of the channel.
       // They are NOT dispatched; the client offers to invite them.
       pendingAgentInvites: { id: string; name: string }[]
