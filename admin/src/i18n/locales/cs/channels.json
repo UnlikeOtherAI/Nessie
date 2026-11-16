@@ -858,6 +858,7 @@
       "cancelRecording": "Zrušit nahrávání hlasu",
       "transcribing": "Přepisování hlasu",
       "recordingSeconds": "Nahrávání hlasu, {{count}} s",
+      "recordingMinutes": "Nahrávání hlasu, {{minutes}} min {{seconds}} s",
       "stopTranscribe": "Zastavit a přepsat",
       "recordMessage": "Nahrát hlasovou zprávu",
       "showAllTurns_one": "Zobrazit všech {{count}} tah",
