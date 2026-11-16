@@ -59,7 +59,7 @@ export const admitRunSkills = async (prisma: PrismaClient, context: RunContext):
   context.admittedSkillReleases = Object.fromEntries(snapshot.releases.map(row => [row.skillId, row.releaseId]))
 }
 
-/** Complete linked documents fit a bounded part of the model window; overflow is an actionable failure. */
+/** Each root `SKILL.md` fits a bounded part of the model window; overflow is an actionable failure. */
 export const loadRunAlwaysSkills = async (prisma: PrismaClient, context: RunContext): Promise<void> => {
   const row = await prisma.run.findUniqueOrThrow({ where: { id: context.run.id },
     select: { skillPolicySnapshot: true } })
