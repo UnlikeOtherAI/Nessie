@@ -61,7 +61,7 @@ import { useTeamSessionRecovery } from './useTeamSessionRecovery'
 import { useCrossTabSessionRecovery } from './useCrossTabSessionRecovery'
 import { authKeys } from '../facades/auth/keys'
 import { seedShellBoot } from '../facades/auth/shell-boot'
-import { createShellBootSessionApi, prepareShellBootSession } from './shell-boot-session-api'
+import { createShellBootSessionApi } from './shell-boot-session-api'
 
 export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefined }: PropsWithChildren<{
   onHandoffConsumed?: (path: string) => void | Promise<void>
@@ -80,11 +80,9 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   // Every cookie-bearing auth call reads it at call time, so a switch applied
   // by the coordinator is what the very next refresh renews.
   const accountSlotRef = useRef<string | null>(startup.accountSlot)
-  const { api: authApi, staging: bootStaging } = useMemo(
+  const { api: authApi, staging: bootStaging, prepareSession } = useMemo(
     () => createShellBootSessionApi(() => accountSlotRef.current), [],
   )
-  const prepareSession = useCallback((payload: SessionPayload) =>
-    prepareShellBootSession(bootStaging, payload), [bootStaging])
   // Restoration callbacks read the current credential without restarting on token changes.
   const tokenRef = useRef(token)
   tokenRef.current = token

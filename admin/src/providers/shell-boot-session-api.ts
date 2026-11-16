@@ -8,7 +8,8 @@ import { refreshSiteAgentFrameSession } from '../lib/site-agent-frame-refresh'
 export const createShellBootSessionApi = (accountSlot: () => string | null) => {
   const staging = createShellBootStaging()
   const api = createAuthSessionApi(getBaseUrl(), { accountSlot, sessionClient: getSessionClientType })
-  return { staging, api: isSiteAgentFrame() ? { ...api, refresh: refreshSiteAgentFrameSession }
+  return { staging, prepareSession: (payload: SessionPayload) => prepareShellBootSession(staging, payload),
+    api: isSiteAgentFrame() ? { ...api, refresh: refreshSiteAgentFrameSession }
     : { ...api, fetchSession: (bearer: string | null) => fetchBootSession(api, bearer, staging) } }
 }
 
