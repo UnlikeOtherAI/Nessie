@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agents",
-        "summary": "Create agents, talk to them, and put them to work on schedules and events."
+        "summary": "Hire agents, talk to them, and put them to work on schedules and events."
       },
       "projects": {
         "label": "Projects and boards",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agents",
       "title": "Agents",
-      "summary": "Create an agent, tell it what to do, and choose what it may use and who can work with it."
+      "summary": "Hire an agent, tell it what to do, and choose what it may use and who works with it."
     },
     "agentConversations": {
       "navLabel": "Working with an agent",

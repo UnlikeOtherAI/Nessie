@@ -4,7 +4,7 @@
     "title": "Where to find it",
     "items": [
       "<strong>Admin</strong> in the left rail → <strong>Agents</strong>. The list has three tabs: <strong>Mine</strong>, <strong>Shared</strong> and <strong>Built-in</strong>.",
-      "<strong>New agent</strong> at the top of that list, or the <strong>Create</strong> menu → <strong>Agent</strong>, starts a new one.",
+      "<strong>Hire an agent</strong> at the top of that list, or the <strong>Create</strong> menu → <strong>Agent</strong>, starts the same flow.",
       "Select an agent in the list to open its page. <strong>Open conversation</strong> on that page talks to it.",
       "In a conversation with one agent, <strong>Open agent page</strong> in the title bar opens its page. On a small screen it is under <strong>More page actions</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Your Personal Assistant.</strong> Everybody has one. Its conversation is private to you, and there it works with your permissions: your documents, your accounts, your projects.",
       "<strong>Built-in agents.</strong> Marked <strong>Provided by Nessie</strong> and the same in every team. Each one has a private conversation with you, works with your permissions there, and changes only when Nessie is updated.",
-      "<strong>Your own agents.</strong> The ones your team creates. A private agent appears under <strong>Mine</strong>; a shared one under <strong>Shared</strong>."
+      "<strong>Your own agents.</strong> The ones you hire. An agent that works just for you appears under <strong>Mine</strong>; one that works for the whole team under <strong>Shared</strong>."
     ],
     "builtInIntro": "The built-in agents are:",
     "builtIn": [
-      "<strong>Agent Designer</strong> — designs and sets up agents and teams of agents with you.",
+      "<strong>Head of HR</strong> — hires and sets up agents, and teams of agents, with you.",
       "<strong>Delivery Manager</strong> — leads a requested outcome through planning, specialist work, checking and delivery.",
       "<strong>Project Manager</strong> — organises project boards and decides which agents work tickets and how.",
       "<strong>Dashboard Designer</strong> — builds dashboards from your data.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Create an agent with the Agent Designer",
-    "intro": "The quickest way is to describe the agent and let the Agent Designer set it up.",
+    "title": "Hire an agent with the Head of HR",
+    "intro": "The quickest way is to tell the Head of HR what is taking your time, or the job you need done.",
     "steps": [
-      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>. The <strong>Create</strong> tab is open.",
-      "In the chat, describe the agent in your own words: what it is for, who it works with, and what it must never do.",
-      "The Agent Designer asks what it still needs to know and fills in the <strong>Draft</strong> beside the chat: name, role, instructions, model, web access and who can use it.",
+      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Hire an agent</strong>. <strong>Describe the job</strong> is open.",
+      "In the chat, describe the job in your own words: what needs doing, who it works with, and what it must never do.",
+      "The Head of HR asks what it still needs to know, and may ask to look at a system your team has connected. It then recommends a ready-made agent from the Agent Store, or sets up a new one and fills in the <strong>Draft</strong> beside the chat: name, role, instructions, model, web access and who it works for.",
       "Change anything in the draft with <strong>Edit details</strong>, or keep talking. <strong>Start over</strong> clears it.",
-      "Press <strong>Create agent</strong>. Your conversation with the new agent opens, and it is ready to work. If the conversation does not open, choose <strong>Open conversation</strong> to try again with the agent you already created."
+      "Choose who it works for, <strong>Just me</strong> or <strong>The whole team</strong>, and press <strong>Hire me</strong>. Your conversation with the new agent opens, and it is ready to work. If the conversation does not open, choose <strong>Open conversation</strong> to try again with the agent you already hired."
     ],
-    "continue": "<strong>Continue in chat</strong> moves the conversation into your own conversation with the Agent Designer, with the draft carried over. There it can also set up several agents that work together and show you the plan before anything is saved.",
-    "figureAlt": "New agent on the Create tab: the Agent Designer’s chat on one side and the draft agent on the other",
-    "figureCaption": "New agent → Create. The draft fills in as you describe the agent.",
-    "phoneAlt": "New agent on a phone, with the Agent Designer’s chat"
+    "continue": "<strong>Continue in chat</strong> moves the conversation into your own conversation with the Head of HR, with the draft carried over. There it can also set up several agents that work together and show you the plan before anything is saved.",
+    "figureAlt": "Hire an agent with Describe the job open: the Head of HR’s chat on one side and the draft agent on the other",
+    "figureCaption": "Hire an agent → Describe the job. The draft fills in as you describe the job.",
+    "phoneAlt": "Hire an agent on a phone, with the Head of HR’s chat"
   },
   "advanced": {
     "title": "Set every option yourself",
     "steps": [
-      "Open <strong>New agent</strong> and choose the <strong>Advanced</strong> tab.",
+      "Open <strong>Hire an agent</strong> and choose <strong>Advanced</strong>.",
       "Under <strong>Identity</strong>, give it a <strong>Name</strong> and a <strong>Short description</strong>, which is shown beside its name.",
       "Under <strong>What it does</strong>, write its <strong>Instructions</strong>: what it is for and how it should go about it.",
       "Under <strong>Model</strong>, choose how capable it should be.",
-      "Under <strong>Access</strong>, switch <strong>Shared with the team</strong> on for an agent your team can use in channels, or leave it off so only you can use it.",
-      "Under <strong>Tools and apps</strong>, switch off anything it should not use, then press <strong>Create agent</strong>. Your conversation with the new agent opens."
+      "Choose who it works for: <strong>The whole team</strong> for an agent your team can use in channels, or <strong>Just me</strong> so only you can use it.",
+      "Under <strong>Tools and apps</strong>, switch off anything it should not use, then press <strong>Hire me</strong>. Your conversation with the new agent opens."
     ],
     "note": "Built-in tools start on unless you switch them off; connected apps and protected tools start off."
+  },
+  "hireFromStore": {
+    "title": "Hire an agent from the Agent Store",
+    "intro": "The Agent Store holds ready-made agents that teams have published. Hiring one is quicker than describing the job from scratch.",
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> and find an agent that fits the job.",
+      "Open it to read what it does. <strong>What it comes with</strong> lists its instructions, documents and schedules, and <strong>What it will ask for</strong> lists the access and apps it still needs.",
+      "Press <strong>Hire me</strong>.",
+      "Choose who it works for: <strong>Just me</strong> or <strong>The whole team</strong>. This cannot be changed after hiring.",
+      "Choose its <strong>Model</strong>, then press <strong>Hire me</strong> again."
+    ],
+    "result": "The agent arrives as your own copy, with no history and its schedules switched off. It may still need access or a connected app; its page shows what is missing.",
+    "headOfHr": "You can also tell the Head of HR what you need. It can search the Agent Store and hire an agent for you in the conversation."
   },
   "page": {
     "title": "The agent’s page",
@@ -69,7 +82,7 @@
     "figureAlt": "An agent’s page on the About tab, with the row of tabs from About to Advanced",
     "figureCaption": "An agent’s page. Each tab is one part of its setup.",
     "assistantTitle": "Get help changing an agent",
-    "assistant": "On an agent you manage, open <strong>Assistant</strong> at the far right of the title bar, or from <strong>More page actions</strong> on a small screen. The highlighted <strong>Design Assistant</strong> opens first. Ask it to change the agent’s instructions, name, role, model or tools. You can switch to <strong>Help</strong> for written guidance or <strong>Assistant</strong> for general help with the page. Closing and reopening the panel returns to Design Assistant and keeps your conversation and unfinished message. Design Assistant is available once the instructions have loaded, except on Skills and Memories."
+    "assistant": "On an agent you manage, open <strong>Assistant</strong> at the far right of the title bar, or from <strong>More page actions</strong> on a small screen. The highlighted <strong>Head of HR</strong> opens first. Ask it to change the agent’s instructions, name, role, model or tools. You can switch to <strong>Help</strong> for written guidance or <strong>Assistant</strong> for general help with the page. Closing and reopening the panel returns to the Head of HR and keeps your conversation and unfinished message. The Head of HR is available once the instructions have loaded, except on Skills and Memories."
   },
   "instructions": {
     "title": "Tell it what to do",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Private</strong> — only you can see and message the agent, and it works only in your private conversation with it.",
       "<strong>Shared</strong> — the agent can work in shared channels. People who can see those channels can find it; people who can post there can address it. Add it to a channel from the channel’s <strong>Details</strong> → <strong>Agents</strong>.",
-      "Whether an agent is private or shared is chosen when it is created and cannot be changed afterwards."
+      "Who an agent works for, just you or the whole team, is chosen when you hire it and cannot be changed afterwards."
     ],
     "ownershipIntro": "<strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may use it</strong> says who manages the agent:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Transfer ownership to team</strong> — everyone who can reach the agent through a channel can then edit its instructions, model, tools and limits. It shows as <strong>Team-owned</strong>.",
       "<strong>Take ownership</strong> — makes a team-owned agent yours again, so that only you and organisation owners and admins can edit it."
     ],
-    "store": "To give other teams a copy, publish it in the <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publishing makes a prepared copy: whoever installs it gets an independent agent of their own, and your agent and its access stay yours.",
+    "store": "To give other teams a copy, publish it in the <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong>). Publishing makes a prepared copy: whoever hires it gets an independent agent of their own, and your agent and its access stay yours.",
     "figureAlt": "An agent’s Access, opened from Advanced: who may use it, who may change it, and the Transfer ownership to team button",
     "figureCaption": "Access: who may use the agent and who may change it."
   },
@@ -208,7 +221,7 @@
       "Press <strong>Add specialist</strong>. Later, switch off <strong>Available for delegation</strong> to stop handing it work, or <strong>Remove</strong> it from the team."
     ],
     "notes": [
-      "The Agent Designer can design the whole team with you in its conversation, and shows the diagram before saving it.",
+      "The Head of HR can design the whole team with you in its conversation, and shows the diagram before saving it.",
       "A coordinator never lends its own access. Each specialist works with its own setup and the access of the person who asked.",
       "For a single job, an agent may also start a temporary helper. Helpers appear under <strong>Advanced</strong> → <strong>Activity</strong> → <strong>Helpers it started</strong> and are never saved to the team.",
       "When a job is running, select it on the diagram to see its branches; <strong>Stop job</strong> stops it."

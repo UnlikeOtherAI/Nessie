@@ -26,12 +26,12 @@
     "title": "Set up the CTO agent",
     "intro": "The CTO is an ordinary Nessie agent that you create and name; Nessie does not install one for you. Give it the job in plain words and it plans with you, writes tickets and does the coding work.",
     "steps": [
-      "Open <strong>Agents</strong>, choose <strong>New agent</strong> and describe the job to the <strong>Agent Designer</strong> — for example, “A CTO who turns our plans into tickets on the Website board and builds them on our build Mac.”",
+      "Open <strong>Agents</strong>, choose <strong>Hire an agent</strong> and describe the job to the <strong>Head of HR</strong> — for example, “A CTO who turns our plans into tickets on the Website board and builds them on our build Mac.”",
       "Add the agent to the project’s channel, so it can read the board and talk to the team there.",
       "On the computer’s page, open <strong>Agents</strong> and switch the CTO on. Changes save at once.",
       "Ask it for a plan in its conversation or the project channel. It can create tickets, write their descriptions and checklists, label them and put them in the right column."
     ],
-    "operator": "To let the CTO also set up projects, boards, columns, labels and ticket workflows for you, an organization owner or admin can give it the <strong>project operator</strong> grant — ask the Agent Designer or your personal assistant. It then acts with exactly the rights of the person talking to it, only in a project channel it is in, and never on its own schedule or ticket work. It cannot change who is in a project or who may use a computer."
+    "operator": "To let the CTO also set up projects, boards, columns, labels and ticket workflows for you, an organization owner or admin can give it the <strong>project operator</strong> grant — ask the Head of HR or your personal assistant. It then acts with exactly the rights of the person talking to it, only in a project channel it is in, and never on its own schedule or ticket work. It cannot change who is in a project or who may use a computer."
   },
   "tickets": {
     "title": "Send tickets to a computer",

@@ -200,7 +200,7 @@
       "If the browser does not open, read the red message in the dialog. <strong>Check again</strong> keeps the name you typed and retries the check. A computer update, server connection and account problem have different messages.",
       "The connection works with hosted Nessie too: hosted Nessie does not sign in to OpenAI or receive your ChatGPT credentials. Your computer must remain on and connected.",
       "Each connection has its own sign-in. Signing out removes that connection’s credentials from this computer. Background work stays off until you allow it explicitly.",
-      "The model choice applies to your private agents already using this connection, including your own Personal Assistant and Designer choices. If a task is using the connection, wait for it to finish and choose again. A connection without a model choice keeps its existing per-agent choices.",
+      "The model choice applies to your private agents already using this connection, including your own Personal Assistant and Head of HR choices. If a task is using the connection, wait for it to finish and choose again. A connection without a model choice keeps its existing per-agent choices.",
       "You can reach the same model control from <strong>Admin</strong> › <strong>Computers</strong>: open the computer and its ChatGPT plans. Your account credentials and OpenAI requests remain on Nessie Computer when you change the model in Nessie."
     ]
   },

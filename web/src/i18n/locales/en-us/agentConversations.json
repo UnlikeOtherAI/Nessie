@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Each card is answered once. A card nobody answers expires, and nothing happens.",
-      "Some cards offer more than one answer. The Agent Designer’s proposal, for example, has <strong>Accept</strong>, <strong>Edit</strong> and <strong>Decline</strong>.",
+      "Some cards offer more than one answer. The Head of HR’s proposal, for example, has <strong>Hire me</strong>, <strong>Edit</strong> and <strong>Decline</strong>.",
       "If you are the person who must approve but cannot see that conversation, the card also comes to your Personal Assistant conversation.",
       "For email from your own Gmail, <strong>Approve, and don’t ask again</strong> or <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> or <strong>until I turn it off</strong>) saves a rule. You can take it back in <strong>Connected accounts</strong>. It never applies to a schedule or an automation.",
       "There is no separate list of approvals. They are always in the conversation they came from."
     ],
-    "figureAlt": "A card from the Agent Designer proposing a sales agent, with Accept, Edit and Decline",
+    "figureAlt": "A card from the Head of HR proposing a sales agent, with Hire me, Edit and Decline",
     "figureCaption": "A card is the question and the answer in one place."
   },
   "cards": {
