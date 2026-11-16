@@ -75,6 +75,10 @@ export const publishMessageCreated = async (
     // A delegated owner-authored post (the personal assistant acting for its
     // owner) carries no agent author, mirroring a human-authored message.
     authoredByOwner?: boolean
+    // The people this message alerts as mentioned, as its writer resolved them
+    // for the alerts (`resolveMessageMentionRecipients`, a card's
+    // respondents). Rides on the frame; see `MessageMentionUserIdsSchema`.
+    mentionUserIds?: readonly string[]
     // When present, the message is a reply: publish `message.reply` INSTEAD of
     // `message.new`, followed by the root's updated `message.reply.meta`.
     reply?: ReplyPlacement
@@ -98,6 +102,7 @@ export const publishMessageCreated = async (
   // two that drift; what stays here is the scope set and the failure policy.
   await publishMessageEnvelope(realtimeTransport, scopes, {
     channelId: context.channel.id,
+    ...(input.mentionUserIds ? { mentionUserIds: input.mentionUserIds } : {}),
     message: {
       // A delegated owner-authored post carries no agent author.
       agentId: input.authoredByOwner ? null : context.agent.id,

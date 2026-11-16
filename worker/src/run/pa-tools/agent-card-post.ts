@@ -167,6 +167,9 @@ export const postAgentCard = async (
   await afterCommit('message publish', created.cardId, () =>
     publishMessageCreated(context.realtimeTransport, presentationContext, {
       content: created.message.content,
+      // The respondents alerted below, so the open app treats the card as
+      // mentioning them (`MessageMentionUserIdsSchema`).
+      mentionUserIds: input.respondentUserIds,
       messageId: created.message.id,
       role: 'assistant',
       ...(created.message.basis.length > 0 ? { restricted: true } : {}),

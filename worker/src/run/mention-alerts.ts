@@ -168,22 +168,38 @@ const alertRecipients = async (
   }
 }
 
-export const createMessageMentionAlerts = async (
+/**
+ * Who a message's content addresses, resolved once by the writer before it
+ * announces the message: the same list then rides on the `message.new` /
+ * `message.reply` frame (`mentionUserIds`, so the open app judges its banner
+ * under the person's Mentions switch) and is handed to
+ * `alertMentionedRecipients`, so the frame and the alerts cannot disagree.
+ *
+ * Structural only: `resolveMessageMentions` matches explicit @handles against
+ * the room's people, the same resolver a person's send uses. An author who
+ * names themselves stays in the list, as in a person's own send
+ * (`mentionUserIds` on `push.dispatch`): their follow is kept, the alert step
+ * skips them, and the open app never announces a person's own message.
+ *
+ * Best-effort like the alerts: a failure is logged and resolves nobody, unless
+ * the caller is a durable replay, which must retry instead.
+ */
+export const resolveMessageMentionRecipients = async (
   deps: AlertDeps,
   input: AlertTarget & { content: string },
-): Promise<void> => {
+): Promise<string[]> => {
   if (!input.content.includes('@')) {
-    return
+    return []
   }
 
-  let mentionedUserIds: string[]
   try {
     // The same audience a person's send resolves against: members, plus every
     // active organisation member in an open channel. A non-member of a private
     // channel is never addressed, so they get no alert and no follow.
-    mentionedUserIds = resolveMessageMentions(input.content, {
+    const { userIds } = resolveMessageMentions(input.content, {
       members: await readWorkerMentionPeople(deps, input),
-    }).userIds
+    })
+    return userIds
   } catch (error) {
     if (input.durableEventKey) throw error
     console.error(
@@ -191,11 +207,26 @@ export const createMessageMentionAlerts = async (
       input.messageId,
       error,
     )
-    return
+    return []
   }
-  if (mentionedUserIds.length === 0) return
+}
 
-  await alertRecipients(deps, input, mentionedUserIds)
+/** Alert the people `resolveMessageMentionRecipients` returned for this message. */
+export const alertMentionedRecipients = async (
+  deps: AlertDeps,
+  input: AlertTarget & { recipientUserIds: string[] },
+): Promise<void> => {
+  if (input.recipientUserIds.length === 0) return
+  await alertRecipients(deps, input, input.recipientUserIds)
+}
+
+/** Resolve and alert in one step, for a writer that announces nothing itself. */
+export const createMessageMentionAlerts = async (
+  deps: AlertDeps,
+  input: AlertTarget & { content: string },
+): Promise<void> => {
+  const recipientUserIds = await resolveMessageMentionRecipients(deps, input)
+  await alertMentionedRecipients(deps, { ...input, recipientUserIds })
 }
 
 /**

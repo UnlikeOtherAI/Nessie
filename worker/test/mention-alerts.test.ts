@@ -4,7 +4,13 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { parseChannelId, type WsScope } from '@nessie/schemas'
 
-import { createMessageMentionAlerts } from '../src/run/mention-alerts.js'
+import { publishMessageEnvelope } from '@nessie/runtime'
+
+import {
+  alertMentionedRecipients,
+  createMessageMentionAlerts,
+  resolveMessageMentionRecipients,
+} from '../src/run/mention-alerts.js'
 
 // Agent-authored mention alerts (#246): an agent/PA message that @mentions a
 // user must create the same durable alert rows (and alert.created fan-out) as
@@ -254,5 +260,62 @@ test('an agent @mention of a non-member alerts nobody in a private channel', asy
   assert.deepEqual(deps.created, [])
   assert.deepEqual(deps.published, [])
   // Nobody was alerted, so nobody is rung.
+  assert.deepEqual(deps.queued, [])
+})
+
+// The fake records `data` as a record; the envelope publisher hands it `unknown`.
+const envelopePublisher = (deps: ReturnType<typeof makeDeps>) => ({
+  publishWs: async (scopes: WsScope[], input: { data: unknown; event: string }) =>
+    deps.realtimeTransport.publishWs(scopes, input as { data: Record<string, unknown>; event: string }),
+})
+
+// T8 (docs/plans/2026-11-16-unread-alerts-followups.md): a writer resolves the
+// people once, announces the message with them, then alerts exactly them, so
+// the open app's banner and the bell/push agree on who was mentioned.
+test('the frame names exactly the people the mention alerts and push go to', async () => {
+  const deps = makeDeps({
+    members: [
+      { id: MEMBER, displayName: 'Mentioned One' },
+      { id: OUTSIDER, displayName: 'Otto Outsider' },
+    ],
+  })
+  const writerDeps = { prisma: deps.prisma, realtimeTransport: deps.realtimeTransport }
+  const target = { ...baseInput, actorAgentId: AGENT }
+
+  const mentionUserIds = await resolveMessageMentionRecipients(
+    writerDeps, { ...target, content: '@Otto Outsider and @Mentioned One, please look' },
+  )
+  await publishMessageEnvelope(envelopePublisher(deps), SCOPES, {
+    channelId: CHANNEL,
+    mentionUserIds,
+    message: { agentId: AGENT, content: 'see above', id: MESSAGE, role: 'assistant' },
+    threadId: THREAD,
+  })
+  await alertMentionedRecipients(writerDeps, { ...target, recipientUserIds: mentionUserIds })
+
+  const frame = deps.published.find((event) => event.event === 'message.new')
+  const alerted = deps.created.map((row) => row.userId).sort()
+  assert.deepEqual(alerted, [MEMBER, OUTSIDER])
+  assert.deepEqual(frame?.data['mentionUserIds'], alerted)
+  assert.deepEqual([...(deps.queued[0]?.payload['mentionUserIds'] as string[])].sort(), alerted)
+})
+
+test('a message that names nobody is announced without the field and alerts nobody', async () => {
+  const deps = makeDeps({ members: [{ id: MEMBER, displayName: 'Mentioned One' }] })
+  const writerDeps = { prisma: deps.prisma, realtimeTransport: deps.realtimeTransport }
+  const target = { ...baseInput, actorAgentId: AGENT }
+
+  const mentionUserIds = await resolveMessageMentionRecipients(writerDeps, { ...target, content: 'all done' })
+  await publishMessageEnvelope(envelopePublisher(deps), SCOPES, {
+    channelId: CHANNEL,
+    mentionUserIds,
+    message: { agentId: AGENT, content: 'all done', id: MESSAGE, role: 'assistant' },
+    threadId: THREAD,
+  })
+  await alertMentionedRecipients(writerDeps, { ...target, recipientUserIds: mentionUserIds })
+
+  assert.deepEqual(mentionUserIds, [])
+  assert.equal('mentionUserIds' in (deps.published[0]?.data ?? {}), false)
+  assert.deepEqual(deps.created, [])
   assert.deepEqual(deps.queued, [])
 })

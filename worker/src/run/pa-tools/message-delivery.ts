@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { grantMessageDisclosure, notificationPreview } from '@nessie/runtime'
+import { grantMessageDisclosure, publishMessageEnvelope } from '@nessie/runtime'
 import { captureUserMessageMemory } from '@nessie/memory'
 import {
   CHAT_MESSAGE_MAX_CHARS,
@@ -20,7 +20,7 @@ import {
   TICKET_WORK_THREAD_READ_ONLY_SENTENCE,
 } from '@nessie/team-admin'
 import { isDelegatedSystemDmChannelType } from '../delegated-identity.js'
-import { createMessageMentionAlerts } from '../mention-alerts.js'
+import { alertMentionedRecipients, resolveMessageMentionRecipients } from '../mention-alerts.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { requireActingUserId, resolveRunTeamId } from './access.js'
 import {
@@ -250,54 +250,49 @@ const deliverToolMessage = async (
     )
   }
 
-  await context.realtimeTransport.publishWs(
-    buildRealtimeScopesForChannel({
-      channelId: destination.channelId,
-      organizationId: context.channel.organizationId,
-      systemChannelType: destination.systemChannelType,
-    }),
-    {
-      data: {
-        agentId: delegatedUser ? undefined : context.agentId,
-        channelId: parseChannelId(destination.channelId),
-        // Channel-wide push: a restricted post goes out content-free, since the
-        // wire reaches every connected member regardless of entitlement.
-        ...(destinationBasis.length > 0
-          ? { restricted: true }
-          : { contentPreview: notificationPreview(content, 200) }),
-        messageId: message.id,
-        role,
-        threadId: parseThreadId(destination.threadId),
-      },
-      event: 'message.new',
-    },
-  )
-
+  const scopes = buildRealtimeScopesForChannel({
+    channelId: destination.channelId,
+    organizationId: context.channel.organizationId,
+    systemChannelType: destination.systemChannelType,
+  })
+  const mentionDeps = { prisma: context.prisma, realtimeTransport: context.realtimeTransport,
+    personDisplays: context.personDisplays, uoaAssuranceResolver: context.uoaAssuranceResolver }
+  const mentionTarget = {
+    organizationId: context.channel.organizationId,
+    channelId: destination.channelId,
+    threadId: destination.threadId,
+    actorContext: context.actorContext,
+    messageId: message.id,
+    messageCreatedAt: message.createdAt,
+    actorUserId: userId,
+    actorAgentId: context.agentId,
+    scopes,
+  }
   // Agent-authored @mentions (the PA posting as its owner) create the same
   // durable alerts as human-authored ones — but never for a restricted post,
   // which would hand a non-entitled recipient its existence and a way in.
-  if (delegatedUser && destinationBasis.length === 0) {
-    await createMessageMentionAlerts(
-      { prisma: context.prisma, realtimeTransport: context.realtimeTransport,
-        personDisplays: context.personDisplays, uoaAssuranceResolver: context.uoaAssuranceResolver },
-      {
-        organizationId: context.channel.organizationId,
-        channelId: destination.channelId,
-        threadId: destination.threadId,
-        actorContext: context.actorContext,
-        messageId: message.id,
-        messageCreatedAt: message.createdAt,
-        content,
-        actorUserId: userId,
-        actorAgentId: context.agentId,
-        scopes: buildRealtimeScopesForChannel({
-          channelId: destination.channelId,
-          organizationId: context.channel.organizationId,
-          systemChannelType: destination.systemChannelType,
-        }),
-      },
-    )
-  }
+  // Resolved before the announcement so the frame names the same people.
+  const mentionUserIds = delegatedUser && destinationBasis.length === 0
+    ? await resolveMessageMentionRecipients(mentionDeps, { ...mentionTarget, content })
+    : []
+
+  // The shared envelope (`publishMessageEnvelope`): a restricted post goes out
+  // content-free, since the wire reaches every connected member regardless of
+  // entitlement, and the frame names whom the post alerts as mentioned.
+  await publishMessageEnvelope(context.realtimeTransport, scopes, {
+    channelId: destination.channelId,
+    mentionUserIds,
+    message: {
+      agentId: delegatedUser ? null : context.agentId,
+      content,
+      id: message.id,
+      ...(destinationBasis.length > 0 ? { restricted: true } : {}),
+      role,
+    },
+    threadId: destination.threadId,
+  })
+
+  await alertMentionedRecipients(mentionDeps, { ...mentionTarget, recipientUserIds: mentionUserIds })
 
   let queuedReplyCount = 0
   // A work thread's message starts no ordinary run: the job enqueued above is
