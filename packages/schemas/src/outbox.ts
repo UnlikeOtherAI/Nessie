@@ -191,9 +191,10 @@ export const OutboxItemSchema = z.object({
   /**
    * Whether the reader may change it without sending it: edit, skip, send it
    * back, take it back, cancel its schedule or restore it. A reader with
-   * neither only reads.
+   * neither only reads. Absent from a server that does not send it yet
+   * (`NESSIE_CLIENTS_WRITERS`), and then read as `canSend`.
    */
-  canChange: z.boolean(),
+  canChange: z.boolean().optional(),
 }).strict()
 export type OutboxItem = z.infer<typeof OutboxItemSchema>
 
