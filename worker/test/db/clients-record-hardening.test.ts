@@ -13,7 +13,7 @@ import { executeCommsMessageScreening } from '../../src/control/comms-message-sc
 import { CLIENTS_NOT_FOUND } from '../../src/run/pa-tools/clients-conversations.js'
 import { CLIENTS_RECORD_WEBSITE, runClientsRecordTool } from '../../src/run/pa-tools/clients-record.js'
 import { runClientsServicesTool } from '../../src/run/pa-tools/clients-service-request.js'
-import { prepareRoleAuthority, runClientsHandoverTool, runClientsReadTool,
+import { CLIENTS_NOT_SENT, prepareRoleAuthority, runClientsHandoverTool, runClientsReadTool,
   runClientsReplyTool } from '../../src/run/pa-tools/clients-tools.js'
 import { CUSTOMER_TEXT, withClients, type ClientsFixture } from './clients-fixture.js'
 import { markScreenedOrdinary } from './screening-fixture.js'
@@ -77,6 +77,11 @@ databaseTest('a customer\'s wake hands over, answers and lists services for its 
     await assert.rejects(handOverCommsConversation(fixture.prisma, { organizationId: fixture.organizationId,
       conversationId: theirs.conversationId, agentId: fixture.agentId, reason: 'x',
       onlyConversationId: mine.conversationId }), CommsHandoverRefusedError)
+    // Its own customer's message was never screened: the send's claim refuses the automatic reply.
+    const ownToken = await readToken(fixture, mine.conversationId)
+    assert.equal(await refusal(runClientsReplyTool(fixture.toolContext({ conversationId: mine.conversationId }),
+      { replyToken: ownToken, text: 'Dobrý den, máme skladem.' })), CLIENTS_NOT_SENT)
+    assert.equal(fixture.meta.callsTo('sendText').length, 0, 'nothing reached Meta')
     // Its own conversation still hands over.
     const own = await runClientsHandoverTool(wake, { reason: 'Needs a refund' })
     assert.match(own.outputPreview, /^Handed to a person\./)
