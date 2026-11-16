@@ -147,7 +147,9 @@ When neither an executor nor a live attempt has that key, the result is
 service refuses recovery and leaves the local key intact. Older polls without
 the optional key retain their existing behavior while the code row exists.
 
-Minting is rate-limited by source, and preview/claim share per-account and
+Minting is rate-limited by source (twenty codes in ten minutes: Nessie Computer
+asks for one each time its Add dialog opens, and an office shares one address),
+and preview/claim share per-account and
 per-source limits backed by the distributed rate limiter. Codes are single-use;
 concurrent claims cannot produce two executors, and a second claim of the same
 code by anyone but the same person repeating the same claim is refused.

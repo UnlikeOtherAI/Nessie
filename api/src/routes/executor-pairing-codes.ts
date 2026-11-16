@@ -25,6 +25,14 @@ import { notifyExecutorLeaseChanges } from './executor-leases.js'
 import { sendExecutorError, sendTeamNamesUnavailable } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
 
+/**
+ * Codes one source address may ask for in ten minutes. Nessie Computer asks
+ * for a code each time its Add dialog opens, and an office's computers share
+ * one address, so five ran out during ordinary setup. Guessing a code is bound
+ * by the separate lookup limit, which this does not loosen.
+ */
+export const EXECUTOR_PAIRING_MINT_LIMIT = 20
+
 export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma } = deps
   // A claim's names never need a person: UOA's public team lookup, or the
@@ -36,7 +44,8 @@ export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: Ro
     ip: string, kind: 'mint' | 'lookup' | 'machine', reply: FastifyReply, userId?: string,
   ): Promise<boolean> => {
     const bucket = `executor.pairing.${kind}`
-    const rule = { max: kind === 'mint' ? 5 : kind === 'lookup' ? 10 : 120, windowMs: kind === 'machine' ? 60_000 : 600_000 }
+    const rule = { max: kind === 'mint' ? EXECUTOR_PAIRING_MINT_LIMIT : kind === 'lookup' ? 10 : 120,
+      windowMs: kind === 'machine' ? 60_000 : 600_000 }
     try {
       const identities = [`ip:${canonicalizeIpIdentity(ip)}`, ...(userId ? [`account:${userId}`] : [])]
       const decisions = await Promise.all(identities.map((identity) => countRateLimitHit(prisma, {

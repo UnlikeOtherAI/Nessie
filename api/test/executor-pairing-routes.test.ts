@@ -5,7 +5,7 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, canonicalExecutorPayload, type AuthorizedActionContext } from '@nessie/schemas'
 import { rateLimitKeyHash } from '@nessie/db'
-import { registerExecutorPairingCodeRoutes } from '../src/routes/executor-pairing-codes.js'
+import { EXECUTOR_PAIRING_MINT_LIMIT, registerExecutorPairingCodeRoutes } from '../src/routes/executor-pairing-codes.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { canonicalizeIpIdentity } from '../src/services/rate-limit-identity.js'
 
@@ -44,7 +44,7 @@ dbTest('pairing guesses share source and account budgets across replicas, before
   })
   try {
     hashes.push(rateLimitKeyHash('executor.pairing.mint', `ip:${canonicalizeIpIdentity(source)}`))
-    for (let index = 0; index < 5; index += 1) {
+    for (let index = 0; index < EXECUTOR_PAIRING_MINT_LIMIT; index += 1) {
       assert.equal((await hit('/api/executor-pairing/start', source, index % 2)).statusCode, 400)
     }
     const blocked = await hit('/api/executor-pairing/start', source.replace('::1', '::ffff'), 1)
@@ -91,7 +91,7 @@ dbTest('lost-mint cancellation shares the mint budget while an acknowledged retr
   const prisma = new PrismaClient()
   const apps = [appFor(prisma), appFor(prisma)]
   const source = sourceAddress()
-  const requests = Array.from({ length: 6 }, () => {
+  const requests = Array.from({ length: EXECUTOR_PAIRING_MINT_LIMIT + 1 }, () => {
     const machine = startRequest()
     const payload = { pairingId: machine.payload.requestId, timestamp: new Date().toISOString(),
       machinePublicKey: machine.payload.machinePublicKey }
@@ -106,10 +106,10 @@ dbTest('lost-mint cancellation shares the mint budget while an acknowledged retr
       assert.equal(response.statusCode, 200, response.body)
       assert.equal(response.json().data.status, 'rejected')
     }
-    const refused = await cancel(5, 1)
+    const refused = await cancel(EXECUTOR_PAIRING_MINT_LIMIT, 1)
     assert.equal(refused.statusCode, 429, refused.body)
     assert.ok(Number(refused.headers['retry-after']) > 0)
-    assert.equal(await prisma.executorPairingCode.findUnique({ where: { id: requests[5]!.pairingId } }), null)
+    assert.equal(await prisma.executorPairingCode.findUnique({ where: { id: requests[EXECUTOR_PAIRING_MINT_LIMIT]!.pairingId } }), null)
     const retried = await cancel(0, 1)
     assert.equal(retried.statusCode, 200, retried.body)
     assert.equal(retried.json().data.status, 'rejected')
