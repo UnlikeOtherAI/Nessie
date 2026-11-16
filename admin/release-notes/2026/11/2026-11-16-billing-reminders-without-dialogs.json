@@ -7,5 +7,6 @@
     "If Nessie cannot check your organisation's access, nothing is paused and no warning appears. Before, a failed check hid every page behind \"Access check failed\".",
     "The iPhone app and the Mac App Store app now open Credits and billing from the reminder and say that payment is made in a web browser. Before, they offered only a support email.",
     "The free trial is one week. Members who do not manage billing see no reminder during it. You can dismiss the trial reminder for the day and the empty-credits reminder until credits next run out."
-  ]
+  ],
+  "pullRequest": 1754
 }
