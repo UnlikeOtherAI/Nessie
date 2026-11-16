@@ -20,13 +20,12 @@ account-wide navigation keep their existing workflows. Remote images remain
 blocked until explicitly revealed in the full reader.
 
 The shared-mailbox connect dialog inherits its destination from its doorway,
-without asking for the team again. Company connections passes the explicit
-`team:<id>` administrative scope selected in its header; the chat doorway uses
-the authenticated active team (`me.context.teamId`). Switching that scope or
-the authenticated account/organization resets
+without asking for the team again. Company connections and the chat doorway
+both use the authenticated active team (`me.context.teamId`). Switching the
+authenticated team, account or organization resets
 the open form. No destination falls back to the first accessible team, and a
-missing team cannot submit a shared-mailbox connection. The Company connections
-scope switch remains an intentional cross-team administration control.
+missing team cannot submit a shared-mailbox connection. Another team's shared
+mailbox is connected after switching to that team.
 
 ### Direct private mailbox transfer
 

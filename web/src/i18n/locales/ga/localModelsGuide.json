@@ -49,12 +49,12 @@
       "Déanann úinéir nó riarthóir na heagraíochta é seo uair amháin. Ceadaíonn sé an socrú agus níos mó ná sin ní hea: ní roghnaíonn sé ríomhaire ná samhail do dhuine ar bith."
     ],
     "steps": [
-      "Oscail <strong>Admin</strong> › <strong>Samhlacha AI</strong>, le d’eagraíocht roghnaithe faoi <strong>Cé na samhlacha AI</strong>.",
+      "Oscail <strong>Admin</strong> › <strong>Samhlacha AI</strong>.",
       "Ar <strong>AI ar ríomhairí daoine</strong>, cas ar <strong>Lig do dhaoine AI a úsáid ar a ríomhairí féin</strong>. Léann sé anois <strong>Ar siúl do gach duine</strong>.",
       "Chun nach athraíonn gach foireann é di féin, cas ar <strong>Glas AI ar ríomhairí daoine do gach foireann</strong> freisin."
     ],
     "after": [
-      "Roghnaigh foireann faoi <strong>Cé na samhlacha AI</strong> chun é a shocrú don fhoireann sin amháin. Ní féidir le foireann rud a chasadh ar a bhfuil an eagraíocht casta as, agus taispeánann foireann a shocraíonn eagraíocht ghlasáilte <strong>Glasáilte ag an eagraíocht</strong>."
+      "Socraíonn an tsraith thíos, a bhfuil ainm na foirne ina bhfuil tú ag obair uirthi, é don fhoireann sin amháin. Chun é a shocrú d’fhoireann eile, athraigh chuig an bhfoireann sin ar dtús. Ní féidir le foireann rud a chasadh ar a bhfuil an eagraíocht casta as, agus nuair a ghlasálann an eagraíocht an socrú, ní thaispeántar sraith na foirne."
     ]
   },
   "plan": {

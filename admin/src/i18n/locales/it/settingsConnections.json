@@ -655,12 +655,14 @@
     "companyAccounts": "Account aziendali",
     "accountsLoadError": "Impossibile caricare questi account.",
     "accountsLoading": "Caricamento account…",
-    "teamEmpty": "Non è ancora collegato nulla per questo team.",
     "companyEmpty": "Non è ancora collegato alcun account aziendale.",
-    "sharedMailboxes": "Caselle condivise",
     "sharedMailboxDescription": "Collega una casella condivisa, ad esempio support@ o hello@, e scegli quali agenti possono usarla. Leggono e rispondono in tempo reale; Nessie non copia i messaggi.",
     "mailboxConnectedNotice": "Connesso. Scegli sopra la casella condivisa e l’agente autorizzato a usarla.",
-    "companyConnectionsOnlyAdmins": "Solo proprietari e amministratori dell’organizzazione gestiscono le connessioni aziendali."
+    "companyConnectionsOnlyAdmins": "Solo proprietari e amministratori dell’organizzazione gestiscono le connessioni aziendali.",
+    "companySubtitle": "Ciò che l’azienda ha collegato per i suoi agenti: per {{team}} e per tutta l’organizzazione.",
+    "sharedMailboxesFor": "Caselle condivise di {{team}}",
+    "homepageOrganisation": "Pagina iniziale per tutta l’organizzazione",
+    "homepageTeam": "Pagina iniziale per {{team}}"
   },
   "mailboxAccountControls": {
     "live": "{{address}} · letta in tempo reale e mai copiata in Nessie",

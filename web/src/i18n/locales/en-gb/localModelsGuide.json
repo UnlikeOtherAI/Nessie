@@ -49,12 +49,12 @@
       "An organisation owner or admin does this once. It allows the setup and nothing more: nobody's computer or model is chosen by it."
     ],
     "steps": [
-      "Open <strong>Admin</strong> › <strong>AI models</strong>, with your organisation selected under <strong>Whose AI models</strong>.",
+      "Open <strong>Admin</strong> › <strong>AI models</strong>.",
       "On <strong>AI on people’s own computers</strong>, switch on <strong>Let people use AI on their own computers</strong>. It now reads <strong>On for everyone</strong>.",
       "To keep every team from changing it for itself, also switch on <strong>Lock AI on people’s own computers for every team</strong>."
     ],
     "after": [
-      "Choose a team under <strong>Whose AI models</strong> to set it for that team alone. A team cannot turn on what the organisation turned off, and a team set by a locked organisation shows <strong>Locked by the organisation</strong>."
+      "The row below it, named for the team you are working in, sets it for that team alone. To set it for another team, switch to that team first. A team cannot turn on what the organisation turned off, and when the organisation locks the setting, the team’s row is not shown."
     ]
   },
   "plan": {

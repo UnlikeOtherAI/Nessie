@@ -3,6 +3,7 @@ import type { Surface, SurfaceParent } from './page-types'
 import {
   toAdmin,
   toConnectedAccounts,
+  toOrganizationSecurity,
   toSettings,
   toSettingsSecurity,
   toStatus,
@@ -132,7 +133,8 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
       depth: 2,
       identityOf: (match) => `paired-agent:${match[1]}`,
       keyScope: () => 'paired-agent',
-      parentOf: () => parent(toSettingsSecurity()),
+      // Admin has one Security page; a person's own credential goes back to its Nessie MCP tab.
+      parentOf: () => (admin ? toOrganizationSecurity('programs') : toSettingsSecurity()),
       ...patterns.programs,
       root,
       section: 'admin',

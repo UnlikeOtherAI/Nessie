@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { ProjectDirectoryEntrySchema, ProjectRecordSchema, TeamDirectoryRecordSchema, type ProjectDirectoryDisplayEntry } from '@nessie/schemas'
@@ -12,6 +13,7 @@ import { projectKeys } from './keys'
 import { refreshDirectoryRecord } from '../navigation-directory/refresh'
 import { usePagedList } from '../pagination/usePagedList'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 /**
  * How every team-directory mutation refreshes the team list. `exact` is
@@ -72,6 +74,20 @@ export const useTeams = () => {
     staleTime: 60_000,
     refetchOnWindowFocus: true,
   })
+}
+
+/**
+ * The team the session is working in — the team every settings page reads and
+ * writes. Another team's settings are reached by switching team, never by a
+ * choice on the page. Null until the team list is read, and for a session
+ * with no team.
+ */
+export const useSessionTeam = (): Pick<TeamRecord, 'id' | 'name'> | null => {
+  const { me } = useAuthSession()
+  const teams = useTeams()
+  const teamId = me?.context.teamId
+  const team = teams.data?.find((entry) => entry.id === teamId)
+  return useMemo(() => (team ? { id: team.id, name: team.name } : null), [team])
 }
 
 /**

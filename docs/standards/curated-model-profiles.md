@@ -16,9 +16,9 @@ executable cooperation routes.
 
 ## Who sees what
 
-Only organisation owners and admins manage profiles, and only they see the
-Model profiles row on Admin › AI models (`ModelsScopeHome` gates it on
-`useIsOrganizationAdmin`; the page itself refuses everyone else). Every member
+Only the people who run this Nessie manage profiles, on Super users › Model
+profiles (`/admin/advanced/model-profiles`; `ModelProfilesPage` gates it on
+`useIsSuperAdmin` and refuses everyone else). Every member
 meets the offered profiles in their model pickers instead: the agent model
 picker (`ModelCombobox`, through `AgentModelField` on the agent page, Simple
 setup and Agent Store install) lists them in their own **Purpose profiles**

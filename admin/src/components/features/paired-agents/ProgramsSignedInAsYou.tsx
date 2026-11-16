@@ -1,7 +1,7 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { usePageSizePreference } from '../../../facades/pagination/usePageSizePreference'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -43,12 +43,16 @@ const pairedAgentsListStore = createListPageStore()
  * never type anything, because the program prints a link that carries the code.
  */
 export const ProgramsSignedInAsYou = ({
-  actions, authorize, host, linked, onAuthorizeOffered, onLinkedOffered,
+  actions, authorize, detailPath, host, linked, onAuthorizeOffered, onLinkedOffered, organisation,
 }: {
   actions?: PageHeaderAction[]
   /** `?authorize=`, a program signing in through OAuth (ChatGPT, Claude). */
   authorize: IntentValue
+  /** Where one of the person's own credentials opens; absent, its page in Your settings. */
+  detailPath?: (credentialId: string) => string
   host: SettingsTabHostProps
+  /** What the organisation's administrators see under their own programs: everybody's. */
+  organisation?: ReactNode
   /** `?code=`, an agent's device-code verification link. */
   linked: IntentValue
   onAuthorizeOffered: (serial: number) => void
@@ -154,7 +158,8 @@ export const ProgramsSignedInAsYou = ({
           credentials={pageRows}
           emptyMessage={t('pairedAgents.nothingPairedDescription')}
           isLoading={credentials.isPending}
-          onOpen={(credentialId) => void navigate(settingsPath(`/settings/security/programs/${credentialId}`))}
+          onOpen={(credentialId) => void navigate(detailPath
+            ? detailPath(credentialId) : settingsPath(`/settings/security/programs/${credentialId}`))}
           onRevoke={(credentialId) => {
             setActionError(null)
             revoke.mutate(credentialId, {
@@ -183,6 +188,7 @@ export const ProgramsSignedInAsYou = ({
       </Section>
 
       <ConnectAiApps />
+      {organisation ? <div className="mt-8">{organisation}</div> : null}
     </SettingsPanel>
   )
 }
