@@ -680,7 +680,7 @@ when one changes, the same turn updates it, not this section.
   the agent's own access says; the key is public, Allowed websites locks
   browsers only, and the limits bound every other caller. Text ownership and host adapters follow [translation checks](docs/testing/website-chat-translations.md). Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
   before writing code here.
-- **A customer's message drives real work only as a typed request a separate, confined run carries out**; read [customer services](docs/standards/clients-services.md) before writing code here.
+- **A customer's message drives real work only as a typed request a separate, confined run carries out**; read [customer services](docs/standards/clients-services.md) before writing code here. A customer's run records outcomes, notes, returns and alerts only through the closed `clients_record` form that code applies, and a stage or next step only on a person's Approve; read [customer-run records](docs/standards/clients-records.md).
 - **Clients sender identities use one typed assignment flow per address or number.**
   Read [contact identities](docs/standards/comms-contacts.md),
   [message CRM suggestions](docs/standards/clients-crm-message-suggestions.md) and
