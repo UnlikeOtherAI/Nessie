@@ -1,5 +1,8 @@
 # Focused verification gates
 
+Browser request budgets: `pnpm --filter @nessie/admin test:e2e:request-budget`
+(real local stack, production preview, never CI); see [request budgets](request-budget.md).
+
 App Release Agent: [registration, access, UI and release-skill verification](app-release-agent.md).
 
 [Stripe, UOA database, Nessie funding and billing browser evaluations](billing-evaluation.md).
