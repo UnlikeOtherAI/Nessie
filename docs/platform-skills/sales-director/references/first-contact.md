@@ -28,7 +28,9 @@ Do not start from "email first" or "text first". Look at:
   its source. A summary from the regulator or another official source is
   enough; say what you read. Then choose the channel the other evidence
   favours, tell the owners which one you chose, and prepare a second route
-  so that they can overrule you. Do not spend a question on it.
+  so that they can overrule you. Do not spend a question on it. When the
+  owners have already named the channel, prepare that channel. Note the
+  rule once in the brief if it is not there yet, and carry on.
 - **What the message needs.** A short local fact fits a text. A document or a
   comparison fits an email. Some sales start only with a call or a visit, and
   those are a person's job that you prepare.

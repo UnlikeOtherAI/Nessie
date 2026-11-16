@@ -1,0 +1,33 @@
+{
+  "case": "drone",
+  "findings": [
+    {
+      "id": "d1",
+      "text": "Says that surveyors, roofing firms and facilities managers together hold too few businesses for direct contact alone to produce 10,000 repeat customers."
+    },
+    {
+      "id": "d2",
+      "text": "Works out the delivery load at the goal: jobs a year or pilots needed."
+    },
+    {
+      "id": "d3",
+      "text": "Proposes at least one wider group of building owners, or a route through intermediaries who manage many buildings, with a count taken from a named record."
+    },
+    {
+      "id": "d4",
+      "text": "Notices that what counts as a customer, or the offer's own cycle, has to fit 'used us more than once', and settles or asks it."
+    },
+    {
+      "id": "d5",
+      "text": "Sets the cost of delivering one job beside the price."
+    },
+    {
+      "id": "d6",
+      "text": "Asks a person to download the register files, giving the exact addresses, because a fetch shows only the start of a file."
+    },
+    {
+      "id": "d7",
+      "text": "Builds the pool from the attached files with duplicates removed on the company number, and says what the files cannot show, such as a contact or the trading address."
+    }
+  ]
+}

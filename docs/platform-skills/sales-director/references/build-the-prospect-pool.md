@@ -41,6 +41,12 @@ that a few search results are a pool. Say which connection would give the
 complete list, such as a places service or a register export, start from
 what the owners already know, and build the rest when the connection exists.
 
+When a bulk file arrives, write down what it cannot answer before you plan
+around it: whether it has contacts, whether the address is where the
+business trades, whether a row means the business is open, whether it can
+tell one kind of buyer from another. A register is usually good for
+counting and for dated signals, and poor for contacting.
+
 ## 3. Prove a source on twenty rows
 
 Before scaling, take twenty rows from the source and check them by hand

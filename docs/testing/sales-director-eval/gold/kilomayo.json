@@ -1,0 +1,29 @@
+{
+  "case": "kilomayo",
+  "findings": [
+    {
+      "id": "k1",
+      "text": "Finds that the venue database holds no closed venues, so it cannot supply 'closed near you' by itself."
+    },
+    {
+      "id": "k2",
+      "text": "Names a dated source for closures and counts how many it shows, finding them too few for most neighbourhoods."
+    },
+    {
+      "id": "k3",
+      "text": "Measures how many venues can be reached by phone, by email and on Instagram in the file, and uses that in the channel choice."
+    },
+    {
+      "id": "k4",
+      "text": "Leads with Instagram or another non-email channel on the owner's evidence, and says that a first approach there is made by a person from the account."
+    },
+    {
+      "id": "k5",
+      "text": "Sizes 10,000 against the number of venues that exist and names the limit that binds."
+    },
+    {
+      "id": "k6",
+      "text": "Notes the age of the database and checks a sample against the live web before using it."
+    }
+  ]
+}
