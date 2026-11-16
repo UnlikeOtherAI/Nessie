@@ -69,7 +69,7 @@
     "figureAlt": "An agent’s page on the About tab, with the row of tabs from About to Advanced",
     "figureCaption": "An agent’s page. Each tab is one part of its setup.",
     "assistantTitle": "Get help changing an agent",
-    "assistant": "On an agent you manage, open <strong>Assistant</strong> at the far right of the title bar, or from <strong>More page actions</strong> on a small screen. The highlighted <strong>Design Assistant</strong> opens first. Ask it to change the agent’s instructions, name, role, model or tools. You can switch to <strong>Help</strong> for written guidance or <strong>Assistant</strong> for general help with the page. Closing and reopening the panel returns to Design Assistant and keeps your conversation and unfinished message. Design Assistant is available once the instructions have loaded, except on Skills and Memories."
+    "assistant": "On an agent you manage, open <strong>Assistant</strong> at the far right of the title bar, or from <strong>More page actions</strong> on a small screen. Select <strong>Design Assistant</strong>. Ask it to change the agent’s instructions, name, role, model or tools. You can switch to <strong>Help</strong> for written guidance or <strong>Assistant</strong> for general help with the page. On this device, the panel remembers whether it is open or closed and your Help or Assistant choice across all pages. Leaving a designer shows the general Assistant. Your conversation and unfinished message are kept. Design Assistant is available once the instructions have loaded, except on Skills and Memories."
   },
   "instructions": {
     "title": "Tell it what to do",

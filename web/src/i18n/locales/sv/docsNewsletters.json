@@ -34,7 +34,7 @@
       "Tryck på <strong>Skicka…</strong>. Nessie läser listan och säger vem som lämnats utanför och varför. Tryck på <strong>Skicka till … personer</strong>, eller använd <strong>Schemalägg…</strong> för att välja en tid."
     ],
     "after": [
-      "I redigeraren öppnar du <strong>Assistent</strong> i namnraden eller under <strong>Fler sidåtgärder</strong>. Den markerade <strong>Nyhetsbrevsdesignern</strong> öppnas först: be den skriva, ordna om eller formge e-postmeddelandet. <strong>Hjälp</strong> ger skriftlig vägledning och <strong>Assistent</strong> erbjuder allmän sidhjälp. Att stänga och öppna igen går tillbaka till Nyhetsbrevsdesignern med din konversation kvar.",
+      "I redigeraren öppnar du <strong>Assistent</strong> i namnraden eller under <strong>Fler sidåtgärder</strong>. Välj <strong>Nyhetsbrevsdesignern</strong>: be den skriva, ordna om eller formge e-postmeddelandet. <strong>Hjälp</strong> ger skriftlig vägledning och <strong>Assistent</strong> erbjuder allmän sidhjälp. På den här enheten minns panelen på alla sidor om den är öppen eller stängd och valet av Hjälp eller Assistent. När du lämnar designern visas den vanliga Assistenten. Samtalet och det ofärdiga meddelandet sparas.",
       "E-post skickas ut med ungefär tjugo i minuten. Ett skickat e-postmeddelande kan inte tas tillbaka, och en skickad kampanj kan inte redigeras; använd <strong>Duplicera</strong> för att börja en ny utifrån den."
     ],
     "figure": {

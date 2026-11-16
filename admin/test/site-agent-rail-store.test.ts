@@ -23,7 +23,7 @@ test('a page specialist is scoped to its route and an old cleanup cannot remove 
 
 test('unavailable specialist and Help addresses resolve to a usable panel', () => {
   assert.equal(siteAgentRailMode('page', true, true), 'page')
-  assert.equal(siteAgentRailMode('page', true, false), 'help')
+  assert.equal(siteAgentRailMode('page', true, false), 'chat')
   assert.equal(siteAgentRailMode('page', false, false), 'chat')
   assert.equal(siteAgentRailMode('help', false, true), 'chat')
   assert.equal(siteAgentRailMode('chat', true, true), 'chat')
