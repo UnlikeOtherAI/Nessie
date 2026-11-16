@@ -86,7 +86,8 @@ export const localInferenceRecipientRefusal = (
   return null
 }
 
-const refused = (reason: LocalInferenceRecipientRefusal): LocalInferenceRecipientDecision => ({ allowed: false, reason })
+const refused = (reason: LocalInferenceRecipientRefusal): LocalInferenceRecipientDecision =>
+  ({ allowed: false, reason })
 
 /**
  * Resolve the custodian's entitlement afresh for every provider call. The
