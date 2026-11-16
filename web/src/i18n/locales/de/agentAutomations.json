@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Sentry-Probleme in Fehlertickets verwandeln",
     "steps": [
-      "Legen Sie auf Ihrem Projekt-Board drei Epics für die überwachten Bereiche an, etwa Bugs - Admin, Bugs - API und Bugs - Apps. Legen Sie einen Agenten für die Triage an und wählen Sie sein Modell.",
+      "Legen Sie auf Ihrem Projekt-Board drei Epics für die überwachten Bereiche an, etwa Bugs - Admin, Bugs - API und Bugs - Apps. Stellen Sie einen Agenten für die Triage ein und wählen Sie sein Modell.",
       "Öffnen Sie die Seite des Agenten → <strong>Trigger</strong> → <strong>Trigger selbst hinzufügen</strong>. Wählen Sie <strong>Webhook</strong> und unter <strong>Webhook-Quelle</strong> den Eintrag <strong>Sentry</strong>.",
       "Wählen Sie das <strong>Nessie-Projekt</strong>, das <strong>Board</strong> und den <strong>Ticket-Typ</strong> Bug. Tragen Sie unter <strong>Sentry-Projekte den Epics zuordnen</strong> für jedes Sentry-Projekt den Slug ein und wählen Sie das passende Epic.",
       "Belassen Sie <strong>Neue und wieder aufgetretene Probleme</strong>, um das Aufkommen zu begrenzen. <strong>Jedes Fehlerereignis</strong> setzt Sentry Business oder Enterprise und ein Abonnement für Fehler-Webhooks voraus.",

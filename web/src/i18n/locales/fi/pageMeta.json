@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agentit",
-        "summary": "Luo agentteja, keskustele niiden kanssa ja anna niille töitä aikataulujen ja tapahtumien mukaan."
+        "summary": "Palkkaa agentteja, keskustele niiden kanssa ja anna niille töitä aikataulujen ja tapahtumien mukaan."
       },
       "projects": {
         "label": "Projektit ja taulut",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agentit",
       "title": "Agentit",
-      "summary": "Luo agentti, kerro sille tehtävä ja valitse, mitä se saa käyttää ja ketkä voivat työskennellä sen kanssa."
+      "summary": "Palkkaa agentti, kerro sille tehtävä ja valitse, mitä se saa käyttää ja ketkä työskentelevät sen kanssa."
     },
     "agentConversations": {
       "navLabel": "Työskentely agentin kanssa",

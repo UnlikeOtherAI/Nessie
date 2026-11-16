@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Krijoni agjentin",
+    "title": "Punësoni agjentin",
     "steps": [
       "Përdorni ndërruesin e ekipit për të zgjedhur ekipin për të cilin do të punojë agjenti. Gjithçka më poshtë ndodh në atë ekip.",
-      "Hapni <strong>Admin</strong> › <strong>Agjentët</strong> dhe shtypni <strong>Agjent i ri</strong>.",
-      "Përshkruajani punën Dizajnuesit të agjentëve, për shembull: “Një agjent i përbashkët që kërkon lokale nga lista jonë në Dokumente, mban në CRM atë që gjen dhe përgatit një email të parë që ta kontrollojmë. Asgjë nuk dërgon kurrë.” Bëjeni <strong>të përbashkët</strong>.",
-      "Kontrolloni emrin, udhëzimet dhe modelin te <strong>Drafti</strong>, pastaj krijojeni. Shfaqet te <strong>Të përbashkëta</strong>."
+      "Hapni <strong>Admin</strong> › <strong>Agjentët</strong> dhe shtypni <strong>Punëso një agjent</strong>.",
+      "Përshkruajani punën Drejtuesit të HR-së, për shembull: “Një agjent i përbashkët që kërkon lokale nga lista jonë në Dokumente, mban në CRM atë që gjen dhe përgatit një email të parë që ta kontrollojmë. Asgjë nuk dërgon kurrë.” Zgjidhni <strong>I gjithë ekipi</strong>.",
+      "Kontrolloni emrin, udhëzimet dhe modelin te <strong>Drafti</strong>, pastaj shtypni <strong>Më punëso</strong>. Shfaqet te <strong>Të përbashkëta</strong>."
     ],
     "after": [
-      "Më shumë për krijimin dhe konfigurimin e agjentëve: <agents>Agjentët</agents>."
+      "Më shumë për punësimin dhe konfigurimin e agjentëve: <agents>Agjentët</agents>."
     ]
   },
   "source": {

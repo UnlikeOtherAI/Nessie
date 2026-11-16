@@ -92,11 +92,11 @@
   "triage": {
     "title": "Nieuwe GitHub-issues triëren",
     "text": [
-      "Vraag je CTO of Agent Designer nieuwe issues uit een gekoppelde GitHub-repository te triëren. Zeg welk bord moet worden gebruikt, hoe labels en prioriteit worden gekozen, en wanneer een duplicaat mag worden gesloten. Bijvoorbeeld: „Voor nieuwe Kelpie-issues: label bugs en functieverzoeken, stel de prioriteit in, en koppel echte duplicaten en sluit ze. Laat onzekere duplicaten open. Alleen triëren; implementeer niets.” De agent zoekt het project, de repository en zijn eigen identiteit voor je op; je hoeft geen interne ID’s op te geven."
+      "Vraag je CTO of de HR-manager nieuwe issues uit een gekoppelde GitHub-repository te triëren. Zeg welk bord moet worden gebruikt, hoe labels en prioriteit worden gekozen, en wanneer een duplicaat mag worden gesloten. Bijvoorbeeld: „Voor nieuwe Kelpie-issues: label bugs en functieverzoeken, stel de prioriteit in, en koppel echte duplicaten en sluit ze. Laat onzekere duplicaten open. Alleen triëren; implementeer niets.” De agent zoekt het project, de repository en zijn eigen identiteit voor je op; je hoeft geen interne ID’s op te geven."
     ],
     "steps": [
       "Koppel de repository in <strong>Bordinstellingen…</strong> → <strong>Gekoppelde bronnen</strong> met <strong>Lezen en schrijven</strong>. Nessie registreert live-updates wanneer het gekoppelde GitHub-account webhooks toestaat.",
-      "Een eigenaar of beheerder van de organisatie moet om de regel vragen. In een direct gesprek kan de CTO zijn eigen triggers instellen wanneer zijn eigenaar het recht <strong>Projectoperator</strong> heeft ingeschakeld. Of vraag de Agent Designer de CTO in te stellen. De CTO moet al lid zijn van een openbaar kanaal van dat project en de ticket-tools hebben die hij nodig heeft.",
+      "Een eigenaar of beheerder van de organisatie moet om de regel vragen. In een direct gesprek kan de CTO zijn eigen triggers instellen wanneer zijn eigenaar het recht <strong>Projectoperator</strong> heeft ingeschakeld. Of vraag de HR-manager de CTO in te stellen. De CTO moet al lid zijn van een openbaar kanaal van dat project en de ticket-tools hebben die hij nodig heeft.",
       "De agent antwoordt met een link naar de opgeslagen trigger. Open die om de repository, instructies en bestemming te controleren. Dezelfde regel staat onder <strong>Admin</strong> → <strong>Automatiseringen</strong>, met gebeurtenis <strong>Nieuw GitHub-issue</strong>. Pauzeer of bewerk hem daar, of vraag het de agent."
     ],
     "after": [

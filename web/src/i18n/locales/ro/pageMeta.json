@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agenți",
-        "summary": "Creați agenți, vorbiți cu ei și puneți-i la lucru după programe și evenimente."
+        "summary": "Angajați agenți, vorbiți cu ei și puneți-i la lucru după programe și evenimente."
       },
       "projects": {
         "label": "Proiecte și tablouri",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agenți",
       "title": "Agenți",
-      "summary": "Creează un agent, spune-i ce să facă și alege ce poate folosi și cine poate lucra cu el."
+      "summary": "Angajați un agent, spuneți-i ce să facă și alegeți ce poate folosi și cine lucrează cu el."
     },
     "agentConversations": {
       "navLabel": "Lucrul cu un agent",

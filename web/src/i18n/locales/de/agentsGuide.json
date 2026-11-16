@@ -4,7 +4,7 @@
     "title": "So finden Sie ihn",
     "items": [
       "<strong>Admin</strong> in der linken Leiste → <strong>Agenten</strong>. Die Liste hat drei Tabs: <strong>Meine</strong>, <strong>Geteilt</strong> und <strong>Eingebaut</strong>.",
-      "<strong>Neuer Agent</strong> oben in dieser Liste oder das Menü <strong>Erstellen</strong> → <strong>Agent</strong> legt einen neuen an.",
+      "<strong>Agent einstellen</strong> oben in dieser Liste oder das Menü <strong>Erstellen</strong> → <strong>Agent</strong> startet denselben Ablauf.",
       "Wählen Sie einen Agenten in der Liste, um seine Seite zu öffnen. <strong>Unterhaltung öffnen</strong> auf dieser Seite startet ein Gespräch mit ihm.",
       "In einer Unterhaltung mit einem Agenten öffnet <strong>Agentenseite öffnen</strong> in der Titelleiste seine Seite. Auf einem kleinen Bildschirm steht sie unter <strong>Weitere Seitenaktionen</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Ihr Personal Assistant.</strong> Jede Person hat einen. Seine Unterhaltung ist nur für Sie sichtbar, und dort arbeitet er mit Ihren Berechtigungen: Ihre Dokumente, Ihre Konten, Ihre Projekte.",
       "<strong>Eingebaute Agenten.</strong> Sie sind mit <strong>Von Nessie bereitgestellt</strong> gekennzeichnet und in jedem Team gleich. Jeder von ihnen führt eine private Unterhaltung mit Ihnen, arbeitet dort mit Ihren Berechtigungen und ändert sich nur, wenn Nessie aktualisiert wird.",
-      "<strong>Ihre eigenen Agenten.</strong> Diejenigen, die Ihr Team erstellt. Ein privater Agent erscheint unter <strong>Meine</strong>, ein geteilter unter <strong>Geteilt</strong>."
+      "<strong>Ihre eigenen Agenten.</strong> Diejenigen, die Sie einstellen. Ein Agent, der nur für Sie arbeitet, erscheint unter <strong>Meine</strong>, einer, der für das ganze Team arbeitet, unter <strong>Geteilt</strong>."
     ],
     "builtInIntro": "Die eingebauten Agenten sind:",
     "builtIn": [
-      "<strong>Agent Designer</strong> – entwirft und richtet gemeinsam mit Ihnen Agenten und Agententeams ein.",
+      "<strong>HR-Leitung</strong> – stellt Agenten und Agententeams ein und richtet sie gemeinsam mit Ihnen ein.",
       "<strong>Delivery Manager</strong> – führt ein gewünschtes Ergebnis durch Planung, Facharbeit, Prüfung und Auslieferung.",
       "<strong>Project Manager</strong> – organisiert Projekt-Boards und entscheidet, welche Agenten an welchen Tickets arbeiten und wie.",
       "<strong>Dashboard Designer</strong> – erstellt Dashboards aus Ihren Daten.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Einen Agenten mit dem Agent Designer erstellen",
-    "intro": "Am schnellsten geht es, wenn Sie den Agenten beschreiben und den Agent Designer ihn einrichten lassen.",
+    "title": "Einen Agenten mit der HR-Leitung einstellen",
+    "intro": "Am schnellsten geht es, wenn Sie der HR-Leitung sagen, was Ihnen Zeit raubt oder welche Aufgabe erledigt werden soll.",
     "steps": [
-      "Öffnen Sie <strong>Admin</strong> → <strong>Agenten</strong> → <strong>Neuer Agent</strong>. Der Tab <strong>Erstellen</strong> ist geöffnet.",
-      "Beschreiben Sie den Agenten im Chat mit eigenen Worten: wofür er da ist, mit wem er arbeitet und was er niemals tun darf.",
-      "Der Agent Designer fragt nach, was er noch wissen muss, und füllt den <strong>Entwurf</strong> neben dem Chat aus: Name, Rolle, Anweisungen, Modell, Webzugriff und wer ihn nutzen darf.",
+      "Öffnen Sie <strong>Admin</strong> → <strong>Agenten</strong> → <strong>Agent einstellen</strong>. <strong>Aufgabe beschreiben</strong> ist geöffnet.",
+      "Beschreiben Sie die Aufgabe im Chat mit eigenen Worten: was zu tun ist, mit wem der Agent arbeitet und was er niemals tun darf.",
+      "Die HR-Leitung fragt nach, was sie noch wissen muss, und bittet gegebenenfalls darum, ein von Ihrem Team verbundenes System ansehen zu dürfen. Dann empfiehlt sie einen fertigen Agenten aus dem Agent Store oder richtet einen neuen ein und füllt den <strong>Entwurf</strong> neben dem Chat aus: Name, Rolle, Anweisungen, Modell, Webzugriff und für wen er arbeitet.",
       "Ändern Sie im Entwurf, was nötig ist, mit <strong>Details bearbeiten</strong>, oder sprechen Sie einfach weiter. <strong>Neu beginnen</strong> leert ihn.",
-      "Drücken Sie <strong>Agent erstellen</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich, und er ist arbeitsbereit. Wenn sich das Gespräch nicht öffnet, wählen Sie <strong>Unterhaltung öffnen</strong>, um es mit dem bereits erstellten Agenten erneut zu versuchen."
+      "Wählen Sie, für wen er arbeitet, <strong>Nur ich</strong> oder <strong>Das ganze Team</strong>, und drücken Sie <strong>Mich einstellen</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich, und er ist arbeitsbereit. Wenn sich das Gespräch nicht öffnet, wählen Sie <strong>Unterhaltung öffnen</strong>, um es mit dem bereits eingestellten Agenten erneut zu versuchen."
     ],
-    "continue": "<strong>Im Chat fortsetzen</strong> verschiebt die Unterhaltung in Ihre eigene Unterhaltung mit dem Agent Designer, der Entwurf wird übernommen. Dort kann er außerdem mehrere Agenten einrichten, die zusammenarbeiten, und Ihnen den Plan zeigen, bevor etwas gespeichert wird.",
-    "figureAlt": "Neuer Agent auf dem Tab Erstellen: der Chat des Agent Designers auf der einen Seite und der Entwurf des Agenten auf der anderen",
-    "figureCaption": "Neuer Agent → Erstellen. Der Entwurf füllt sich, während Sie den Agenten beschreiben.",
-    "phoneAlt": "Neuer Agent auf einem Telefon mit dem Chat des Agent Designers"
+    "continue": "<strong>Im Chat fortsetzen</strong> verschiebt die Unterhaltung in Ihre eigene Unterhaltung mit der HR-Leitung, der Entwurf wird übernommen. Dort kann sie außerdem mehrere Agenten einrichten, die zusammenarbeiten, und Ihnen den Plan zeigen, bevor etwas gespeichert wird.",
+    "figureAlt": "Agent einstellen mit geöffnetem Tab „Aufgabe beschreiben“: der Chat der HR-Leitung auf der einen Seite und der Entwurf des Agenten auf der anderen",
+    "figureCaption": "Agent einstellen → Aufgabe beschreiben. Der Entwurf füllt sich, während Sie die Aufgabe beschreiben.",
+    "phoneAlt": "Agent einstellen auf einem Telefon mit dem Chat der HR-Leitung"
   },
   "advanced": {
     "title": "Jede Option selbst festlegen",
     "steps": [
-      "Öffnen Sie <strong>Neuer Agent</strong> und wählen Sie den Tab <strong>Erweitert</strong>.",
+      "Öffnen Sie <strong>Agent einstellen</strong> und wählen Sie <strong>Erweitert</strong>.",
       "Geben Sie unter <strong>Identität</strong> einen <strong>Namen</strong> und eine <strong>Kurzbeschreibung</strong> ein; sie wird neben seinem Namen angezeigt.",
       "Schreiben Sie unter <strong>Aufgabe</strong> seine <strong>Anweisungen</strong>: wofür er da ist und wie er vorgehen soll.",
       "Wählen Sie unter <strong>Modell</strong>, wie leistungsstark er sein soll.",
-      "Schalten Sie unter <strong>Zugriff</strong> <strong>Mit dem Team geteilt</strong> ein, wenn Ihr Team ihn in Kanälen nutzen soll, oder lassen Sie es aus, damit nur Sie ihn nutzen können.",
-      "Schalten Sie unter <strong>Werkzeuge und Apps</strong> alles aus, was er nicht verwenden soll, und drücken Sie dann <strong>Agent erstellen</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich."
+      "Wählen Sie, für wen er arbeitet: <strong>Das ganze Team</strong> für einen Agenten, den Ihr Team in Kanälen nutzen kann, oder <strong>Nur ich</strong>, damit nur Sie ihn nutzen können.",
+      "Schalten Sie unter <strong>Werkzeuge und Apps</strong> alles aus, was er nicht verwenden soll, und drücken Sie dann <strong>Mich einstellen</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich."
     ],
     "note": "Eingebaute Werkzeuge sind eingeschaltet, sofern Sie sie nicht ausschalten; verbundene Apps und geschützte Werkzeuge sind ausgeschaltet."
+  },
+  "hireFromStore": {
+    "title": "Einen Agenten aus dem Agent Store einstellen",
+    "intro": "Der Agent Store enthält fertige Agenten, die Teams veröffentlicht haben. Einen davon einzustellen geht schneller, als die Aufgabe von Grund auf zu beschreiben.",
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Agenten</strong> → <strong>Agent Store</strong> und suchen Sie einen Agenten, der zur Aufgabe passt.",
+      "Öffnen Sie ihn und lesen Sie, was er tut. Unter <strong>Das bringt er mit</strong> stehen seine Anweisungen, Dokumente und Zeitpläne, unter <strong>Das braucht er</strong> die Zugriffe und Apps, die er noch benötigt.",
+      "Drücken Sie <strong>Mich einstellen</strong>.",
+      "Wählen Sie, für wen er arbeitet: <strong>Nur ich</strong> oder <strong>Das ganze Team</strong>. Das lässt sich nach dem Einstellen nicht mehr ändern.",
+      "Wählen Sie sein <strong>Modell</strong> und drücken Sie dann noch einmal <strong>Mich einstellen</strong>."
+    ],
+    "result": "Der Agent kommt als Ihre eigene Kopie, ohne Verlauf und mit ausgeschalteten Zeitplänen. Möglicherweise braucht er noch Zugriff oder eine verbundene App; auf seiner Seite sehen Sie, was fehlt.",
+    "headOfHr": "Sie können der HR-Leitung auch sagen, was Sie brauchen. Sie kann den Agent Store durchsuchen und in der Unterhaltung einen Agenten für Sie einstellen."
   },
   "page": {
     "title": "Die Seite des Agenten",
@@ -69,7 +82,7 @@
     "figureAlt": "Die Seite eines Agenten auf dem Tab Info mit der Tab-Leiste von Info bis Erweitert",
     "figureCaption": "Die Seite eines Agenten. Jeder Tab ist ein Teil seiner Einrichtung.",
     "assistantTitle": "Hilfe beim Ändern eines Agenten",
-    "assistant": "Bei einem Agenten, den Sie verwalten, öffnen Sie <strong>Assistent</strong> ganz rechts in der Titelleiste oder bei einem kleinen Bildschirm über <strong>Weitere Seitenaktionen</strong>. Zuerst öffnet sich der hervorgehobene <strong>Design Assistant</strong>. Bitten Sie ihn, die Anweisungen, den Namen, die Rolle, das Modell oder die Werkzeuge des Agenten zu ändern. Für schriftliche Anleitung können Sie zu <strong>Hilfe</strong> wechseln, für allgemeine Hilfe zur Seite zu <strong>Assistent</strong>. Schließen und erneutes Öffnen des Bereichs führt zurück zum Design Assistant und behält Ihre Unterhaltung und Ihre noch nicht abgeschickte Nachricht. Der Design Assistant steht zur Verfügung, sobald die Anweisungen geladen sind, außer auf Skills und Erinnerungen."
+    "assistant": "Bei einem Agenten, den Sie verwalten, öffnen Sie <strong>Assistent</strong> ganz rechts in der Titelleiste oder bei einem kleinen Bildschirm über <strong>Weitere Seitenaktionen</strong>. Zuerst öffnet sich die hervorgehobene <strong>HR-Leitung</strong>. Bitten Sie sie, die Anweisungen, den Namen, die Rolle, das Modell oder die Werkzeuge des Agenten zu ändern. Für schriftliche Anleitung können Sie zu <strong>Hilfe</strong> wechseln, für allgemeine Hilfe zur Seite zu <strong>Assistent</strong>. Schließen und erneutes Öffnen des Bereichs führt zurück zur HR-Leitung und behält Ihre Unterhaltung und Ihre noch nicht abgeschickte Nachricht. Die HR-Leitung steht zur Verfügung, sobald die Anweisungen geladen sind, außer auf Skills und Erinnerungen."
   },
   "instructions": {
     "title": "Sagen Sie ihm, was er tun soll",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Privat</strong> – nur Sie können den Agenten sehen und ihm schreiben, und er arbeitet nur in Ihrer privaten Unterhaltung mit ihm.",
       "<strong>Geteilt</strong> – der Agent kann in gemeinsamen Kanälen arbeiten. Personen, die diese Kanäle sehen können, finden ihn; Personen, die dort posten können, können ihn ansprechen. Fügen Sie ihn über <strong>Details</strong> → <strong>Agenten</strong> des Kanals zu einem Kanal hinzu.",
-      "Ob ein Agent privat oder geteilt ist, wird bei seiner Erstellung festgelegt und lässt sich danach nicht mehr ändern."
+      "Für wen ein Agent arbeitet – nur für Sie oder für das ganze Team –, wird beim Einstellen festgelegt und lässt sich danach nicht mehr ändern."
     ],
     "ownershipIntro": "<strong>Erweitert</strong> → <strong>Zugriff</strong> → <strong>Wer ihn verwenden darf</strong> legt fest, wer den Agenten verwaltet:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Eigentümerschaft an das Team übertragen</strong> – alle, die den Agenten über einen Kanal erreichen können, dürfen dann seine Anweisungen, sein Modell, seine Werkzeuge und Grenzen bearbeiten. Er wird als <strong>Team-Eigentum</strong> angezeigt.",
       "<strong>Eigentümerschaft übernehmen</strong> – macht einen Team-Agenten wieder zu Ihrem, sodass nur Sie sowie Organisationsinhaber und Administratoren ihn bearbeiten können."
     ],
-    "store": "Um anderen Teams eine Kopie zu geben, veröffentlichen Sie ihn im <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Veröffentlichen erstellt eine vorbereitete Kopie: Wer sie installiert, erhält einen eigenen, unabhängigen Agenten, während Ihr Agent und sein Zugriff bei Ihnen bleiben.",
+    "store": "Um anderen Teams eine Kopie zu geben, veröffentlichen Sie ihn im <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agenten</strong> → <strong>Agent Store</strong>). Veröffentlichen erstellt eine vorbereitete Kopie: Wer sie einstellt, erhält einen eigenen, unabhängigen Agenten, während Ihr Agent und sein Zugriff bei Ihnen bleiben.",
     "figureAlt": "Der Zugriff eines Agenten, geöffnet über Erweitert: wer ihn verwenden darf, wer ihn ändern darf und die Schaltfläche Eigentum an das Team übertragen",
     "figureCaption": "Zugriff: wer den Agenten verwenden und wer ihn ändern darf."
   },
@@ -208,7 +221,7 @@
       "Drücken Sie <strong>Spezialisten hinzufügen</strong>. Später schalten Sie <strong>Für Delegation verfügbar</strong> aus, um keine Arbeit mehr an ihn zu übergeben, oder entfernen ihn mit <strong>Entfernen</strong> aus dem Team."
     ],
     "notes": [
-      "Der Agent Designer kann mit Ihnen in seiner Unterhaltung das ganze Team entwerfen und zeigt das Diagramm, bevor er es speichert.",
+      "Die HR-Leitung kann mit Ihnen in ihrer Unterhaltung das ganze Team entwerfen und zeigt das Diagramm, bevor sie es speichert.",
       "Ein Koordinator gibt seinen eigenen Zugriff nie weiter. Jeder Spezialist arbeitet mit seiner eigenen Einrichtung und dem Zugriff der Person, die gefragt hat.",
       "Für eine einzelne Aufgabe kann ein Agent auch einen vorübergehenden Helfer starten. Helfer erscheinen unter <strong>Erweitert</strong> → <strong>Aktivität</strong> → <strong>Gestartete Helfer</strong> und werden nie im Team gespeichert.",
       "Läuft eine Aufgabe, wählen Sie sie im Diagramm aus, um ihre Zweige zu sehen; <strong>Aufgabe stoppen</strong> beendet sie."

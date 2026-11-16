@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "De agent aanmaken",
+    "title": "De agent aannemen",
     "steps": [
       "Gebruik de teamwisselaar om het team te kiezen waarvoor de agent werkt. Alles hieronder gebeurt in dat team.",
-      "Open <strong>Admin</strong> › <strong>Agents</strong> en druk op <strong>Nieuwe agent</strong>.",
-      "Beschrijf de klus aan de Agent Designer, bijvoorbeeld: „Een gedeelde agent die kroegen uit onze lijst in Docs onderzoekt, wat hij vindt in de CRM bewaart en een eerste e-mail voorbereidt die wij controleren. Hij verstuurt nooit iets.” Maak hem <strong>Gedeeld</strong>.",
-      "Controleer de naam, instructies en het model in het <strong>Concept</strong>, en maak hem daarna aan. Hij verschijnt onder <strong>Gedeeld</strong>."
+      "Open <strong>Admin</strong> › <strong>Agents</strong> en druk op <strong>Agent aannemen</strong>.",
+      "Beschrijf de klus aan de HR-manager, bijvoorbeeld: „Een gedeelde agent die kroegen uit onze lijst in Docs onderzoekt, wat hij vindt in de CRM bewaart en een eerste e-mail voorbereidt die wij controleren. Hij verstuurt nooit iets.” Kies <strong>Het hele team</strong>.",
+      "Controleer de naam, instructies en het model in het <strong>Concept</strong> en klik daarna op <strong>Neem mij aan</strong>. Hij verschijnt onder <strong>Gedeeld</strong>."
     ],
     "after": [
-      "Meer over het aanmaken en instellen van agents: <agents>Agents</agents>."
+      "Meer over het aannemen en instellen van agents: <agents>Agents</agents>."
     ]
   },
   "source": {

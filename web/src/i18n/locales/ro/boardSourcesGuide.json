@@ -92,11 +92,11 @@
   "triage": {
     "title": "Triajul problemelor noi din GitHub",
     "text": [
-      "Cereți CTO-ului dvs. sau Agent Designer să facă triajul problemelor noi dintr-un depozit GitHub conectat. Spuneți ce panou să folosească, cum să aleagă etichetele și prioritatea și când poate fi închis un duplicat. De exemplu: „Pentru problemele noi din Kelpie, etichetați erorile și cererile de funcționalități, setați prioritatea, legați și închideți duplicatele reale. Lăsați deschise duplicatele incerte. Doar triaj; nu implementați nimic.” Agentul rezolvă proiectul, depozitul și propria identitate în locul dvs.; nu trebuie să furnizați identificatori interni."
+      "Cereți CTO-ului dvs. sau managerului HR să facă triajul problemelor noi dintr-un depozit GitHub conectat. Spuneți ce panou să folosească, cum să aleagă etichetele și prioritatea și când poate fi închis un duplicat. De exemplu: „Pentru problemele noi din Kelpie, etichetați erorile și cererile de funcționalități, setați prioritatea, legați și închideți duplicatele reale. Lăsați deschise duplicatele incerte. Doar triaj; nu implementați nimic.” Agentul rezolvă proiectul, depozitul și propria identitate în locul dvs.; nu trebuie să furnizați identificatori interni."
     ],
     "steps": [
       "Conectați depozitul în <strong>Setările tabloului…</strong> → <strong>Surse conectate</strong> cu <strong>Citire și scriere</strong>. Nessie înregistrează actualizările în timp real când contul GitHub conectat permite webhook-uri.",
-      "Un proprietar sau administrator al organizației trebuie să ceară regula. Într-o conversație directă, CTO poate configura propriile declanșatoare când proprietarul său a activat permisiunea <strong>Operator de proiect</strong>. Sau cereți Agent Designer să configureze CTO. CTO trebuie să facă deja parte dintr-un canal public al proiectului și să aibă instrumentele de tichete de care are nevoie.",
+      "Un proprietar sau administrator al organizației trebuie să ceară regula. Într-o conversație directă, CTO poate configura propriile declanșatoare când proprietarul său a activat permisiunea <strong>Operator de proiect</strong>. Sau cereți managerului HR să configureze CTO. CTO trebuie să facă deja parte dintr-un canal public al proiectului și să aibă instrumentele de tichete de care are nevoie.",
       "Agentul răspunde cu un link către declanșatorul salvat. Deschideți-l ca să verificați depozitul, instrucțiunile și destinația. Aceeași regulă se află la <strong>Admin</strong> → <strong>Automatizări</strong>, cu evenimentul <strong>Problemă nouă în GitHub</strong>. O puteți pune pe pauză sau modifica acolo ori îi puteți cere agentului."
     ],
     "after": [

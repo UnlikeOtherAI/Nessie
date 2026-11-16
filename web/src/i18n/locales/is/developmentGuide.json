@@ -26,12 +26,12 @@
     "title": "Settu upp CTO-umboðsmanninn",
     "intro": "CTO er venjulegur Nessie-umboðsmaður sem þú býrð til og nefnir; Nessie setur hann ekki upp fyrir þig. Gefðu honum verkið með einföldum orðum og hann skipuleggur með þér, skrifar verkmiða og vinnur forritunarverkin.",
     "steps": [
-      "Opnaðu <strong>Umboðsmenn</strong>, veldu <strong>Nýr umboðsmaður</strong> og lýstu verkinu fyrir <strong>Umboðsmannahönnuðinum</strong> — til dæmis „CTO sem breytir áætlunum okkar í verkmiða á Vefsíðu-borðinu og smíðar þá á Mac-tölvunni okkar fyrir smíðar“.",
+      "Opnaðu <strong>Umboðsmenn</strong>, veldu <strong>Ráða umboðsmann</strong> og lýstu verkinu fyrir <strong>mannauðsstjóranum</strong> — til dæmis „CTO sem breytir áætlunum okkar í verkmiða á Vefsíðu-borðinu og smíðar þá á Mac-tölvunni okkar fyrir smíðar“.",
       "Bættu umboðsmanninum við rás verkefnisins, svo hann geti lesið borðið og talað við teymið þar.",
       "Á síðu tölvunnar opnarðu <strong>Umboðsmenn</strong> og kveikir á CTO-inum. Breytingar vistast strax.",
       "Biddu hann um áætlun í samtalinu eða rás verkefnisins. Hann getur búið til verkmiða, skrifað lýsingar þeirra og gátlista, merkt þá og sett þá í réttan dálk."
     ],
-    "operator": "Til að CTO-inn geti líka sett upp verkefni, borð, dálka, merkimiða og vinnuflæði verkmiða fyrir þig getur eigandi eða stjórnandi fyrirtækisins veitt honum heimildina <strong>verkefnastjórnandi</strong> — spurðu Umboðsmannahönnuðinn eða Persónulega aðstoðarmanninn þinn. Hann starfar þá með nákvæmlega sömu réttindum og sá sem talar við hann, aðeins í verkefnisrás sem hann er í, og aldrei á eigin áætlun eða í vinnu við verkmiða. Hann getur ekki breytt því hver er í verkefni eða hver má nota tölvu."
+    "operator": "Til að CTO-inn geti líka sett upp verkefni, borð, dálka, merkimiða og vinnuflæði verkmiða fyrir þig getur eigandi eða stjórnandi fyrirtækisins veitt honum heimildina <strong>verkefnastjórnandi</strong> — spurðu mannauðsstjórann eða Persónulega aðstoðarmanninn þinn. Hann starfar þá með nákvæmlega sömu réttindum og sá sem talar við hann, aðeins í verkefnisrás sem hann er í, og aldrei á eigin áætlun eða í vinnu við verkmiða. Hann getur ekki breytt því hver er í verkefni eða hver má nota tölvu."
   },
   "tickets": {
     "title": "Sendu verkmiða á tölvu",

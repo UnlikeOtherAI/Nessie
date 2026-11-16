@@ -92,11 +92,11 @@
   "triage": {
     "title": "Yeni GitHub sorunlarını ayıklayın",
     "text": [
-      "CTO’nuzdan ya da Agent Designer’dan bağlı bir GitHub deposundaki yeni sorunları ayıklamasını isteyin. Hangi panonun kullanılacağını, etiketlerin ve önceliğin nasıl seçileceğini ve bir yinelenen sorunun ne zaman kapatılabileceğini söyleyin. Örneğin: “Yeni Kelpie sorunları için hataları ve özellik isteklerini etiketle, önceliği belirle, gerçek yinelenenleri bağla ve kapat. Emin olmadığın yinelenenleri açık bırak. Yalnızca ayıkla; hiçbir şeyi uygulama.” Ajan proje, depo ve kendi kimliğini sizin için çözer; dahili kimlikleri sağlamanız gerekmez."
+      "CTO’nuzdan ya da İK Müdürü’nden bağlı bir GitHub deposundaki yeni sorunları ayıklamasını isteyin. Hangi panonun kullanılacağını, etiketlerin ve önceliğin nasıl seçileceğini ve bir yinelenen sorunun ne zaman kapatılabileceğini söyleyin. Örneğin: “Yeni Kelpie sorunları için hataları ve özellik isteklerini etiketle, önceliği belirle, gerçek yinelenenleri bağla ve kapat. Emin olmadığın yinelenenleri açık bırak. Yalnızca ayıkla; hiçbir şeyi uygulama.” Ajan proje, depo ve kendi kimliğini sizin için çözer; dahili kimlikleri sağlamanız gerekmez."
     ],
     "steps": [
       "Depoyu <strong>Pano ayarları…</strong> → <strong>Bağlı kaynaklar</strong> bölümünde <strong>Okuma ve yazma</strong> ile bağlayın. Bağlı GitHub hesabı webhook’lara izin verdiğinde Nessie canlı güncellemeleri kaydeder.",
-      "Kuralı bir kuruluş sahibi ya da yöneticisi istemelidir. Doğrudan bir sohbette, CTO’nun <strong>Proje operatörü</strong> izni sahibi tarafından açıldığında kendi tetikleyicilerini yapılandırabilir. Ya da Agent Designer’dan CTO’yu yapılandırmasını isteyin. CTO, o projenin herkese açık bir kanalına zaten üye olmalı ve ihtiyaç duyduğu görev araçlarına sahip olmalıdır.",
+      "Kuralı bir kuruluş sahibi ya da yöneticisi istemelidir. Doğrudan bir sohbette, CTO’nun <strong>Proje operatörü</strong> izni sahibi tarafından açıldığında kendi tetikleyicilerini yapılandırabilir. Ya da İK Müdürü’nden CTO’yu yapılandırmasını isteyin. CTO, o projenin herkese açık bir kanalına zaten üye olmalı ve ihtiyaç duyduğu görev araçlarına sahip olmalıdır.",
       "Ajan, kaydedilen tetikleyiciye bir bağlantıyla yanıt verir. Depoyu, talimatları ve hedefi incelemek için açın. Aynı kural <strong>Yönetici</strong> → <strong>Otomasyonlar</strong> altında, <strong>Yeni GitHub sorunu</strong> olayıyla bulunur. Orada duraklatabilir ya da düzenleyebilir, ya da ajana sorabilirsiniz."
     ],
     "after": [

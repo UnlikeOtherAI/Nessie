@@ -200,7 +200,7 @@
       "Nëse shfletuesi nuk hapet, lexoni mesazhin e kuq në dialog. <strong>Kontrollo sërish</strong> e mban emrin që keni shkruar dhe e ribën kontrollin. Një përditësim i kompjuterit, një lidhje serveri dhe një problem llogarie kanë mesazhe të ndryshme.",
       "Lidhja funksionon edhe me Nessie të strehuar: Nessie i strehuar nuk hyn në OpenAI dhe nuk merr kredencialet tuaja të ChatGPT. Kompjuteri juaj duhet të mbetet i ndezur dhe i lidhur.",
       "Çdo lidhje ka hyrjen e vet. Daljen nga llogaria e heq kredencialet e asaj lidhjeje nga ky kompjuter. Puna në sfond mbetet e fikur derisa ta lejoni shprehimisht.",
-      "Zgjedhja e modelit zbatohet për agjentët tuaj privatë që tashmë e përdorin këtë lidhje, përfshirë zgjedhjet tuaja për Personal Assistant dhe Designer. Nëse një detyrë po e përdor lidhjen, prisni të përfundojë dhe zgjidhni përsëri. Një lidhje pa zgjedhje modeli e mban zgjedhjen ekzistuese të çdo agjenti.",
+      "Zgjedhja e modelit zbatohet për agjentët tuaj privatë që tashmë e përdorin këtë lidhje, përfshirë zgjedhjet tuaja për Personal Assistant dhe Drejtuesin e HR-së. Nëse një detyrë po e përdor lidhjen, prisni të përfundojë dhe zgjidhni përsëri. Një lidhje pa zgjedhje modeli e mban zgjedhjen ekzistuese të çdo agjenti.",
       "Të njëjtin kontroll të modelit e gjeni te <strong>Admin</strong> › <strong>Kompjuterët</strong>: hapni kompjuterin dhe planet e tij ChatGPT. Llogaria juaj dhe kërkesat te OpenAI qëndrojnë te Nessie Computer kur e ndryshoni modelin në Nessie."
     ]
   },

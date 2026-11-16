@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Hvert spjald er svarað einu sinni. Spjald sem enginn svarar rennur út og ekkert gerist.",
-      "Sum spjöld bjóða upp á fleiri en eitt svar. Tillaga Umboðsmannahönnuðarins hefur til dæmis <strong>Samþykkja</strong>, <strong>Breyta</strong> og <strong>Hafna</strong>.",
+      "Sum spjöld bjóða upp á fleiri en eitt svar. Tillaga mannauðsstjórans hefur til dæmis <strong>Ráða mig</strong>, <strong>Breyta</strong> og <strong>Hafna</strong>.",
       "Ef þú ert sá sem þarf að samþykkja en sérð ekki það samtal kemur spjaldið einnig í samtalið við Persónulega aðstoðarmanninn þinn.",
       "Fyrir tölvupóst úr þínu eigin Gmail vistar <strong>Samþykkja og ekki spyrja aftur</strong> eða <strong>Hætta að spyrja áður en tölvupóstur er sendur</strong> (<strong>fyrir í dag</strong>, <strong>í 30 daga</strong> eða <strong>þar til ég slekk á því</strong>) reglu. Þú getur afturkallað hana undir <strong>Tengdir reikningar</strong>. Hún gildir aldrei um áætlun eða sjálfvirkni.",
       "Það er enginn sérstakur listi yfir samþykki. Þau eru alltaf í því samtali sem þau komu úr."
     ],
-    "figureAlt": "Spjald frá Umboðsmannahönnuðinum sem leggur til sölumann, með Samþykkja, Breyta og Hafna",
+    "figureAlt": "Spjald frá mannauðsstjóranum sem leggur til sölumann, með Ráða mig, Breyta og Hafna",
     "figureCaption": "Spjald er spurningin og svarið á einum stað."
   },
   "cards": {

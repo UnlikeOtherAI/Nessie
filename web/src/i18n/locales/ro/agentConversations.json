@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Fiecare card primește un singur răspuns. Un card la care nu răspunde nimeni expiră, iar nimic nu se întâmplă.",
-      "Unele carduri oferă mai multe răspunsuri. Propunerea Agent Designer, de exemplu, are <strong>Acceptă</strong>, <strong>Editați</strong> și <strong>Refuză</strong>.",
+      "Unele carduri oferă mai multe răspunsuri. Propunerea managerului HR, de exemplu, are <strong>Angajați-mă</strong>, <strong>Editați</strong> și <strong>Refuză</strong>.",
       "Dacă dvs. sunteți persoana care trebuie să aprobe, dar nu puteți vedea acea conversație, cardul ajunge și în conversația dvs. cu Personal Assistant.",
       "Pentru e-mailurile din Gmail-ul dvs., <strong>Aprobă și nu mai întreba</strong> sau <strong>Nu mai cere aprobare înainte de a trimite e-mailuri</strong> (<strong>pentru azi</strong>, <strong>pentru 30 de zile</strong> sau <strong>până o opresc</strong>) salvează o regulă. O puteți retrage din <strong>Conturi conectate</strong>. Nu se aplică niciodată unui program sau unei automatizări.",
       "Nu există o listă separată de aprobări. Acestea se află mereu în conversația din care provin."
     ],
-    "figureAlt": "Un card din Agent Designer care propune un agent de vânzări, cu Acceptă, Editează și Refuză",
+    "figureAlt": "Un card de la managerul HR care propune un agent de vânzări, cu Angajați-mă, Editează și Refuză",
     "figureCaption": "Un card este întrebarea și răspunsul, laolaltă."
   },
   "cards": {

@@ -4,7 +4,7 @@
     "title": "Nerede bulunur",
     "items": [
       "Sol menüde <strong>Yönetici</strong> → <strong>Ajanlar</strong>. Listede üç sekme vardır: <strong>Benim</strong>, <strong>Paylaşılan</strong> ve <strong>Yerleşik</strong>.",
-      "Bu listenin üstündeki <strong>Yeni ajan</strong> ya da <strong>Oluştur</strong> menüsü → <strong>Ajan</strong>, yeni bir ajan başlatır.",
+      "Bu listenin üstündeki <strong>Ajan işe al</strong> ya da <strong>Oluştur</strong> menüsü → <strong>Ajan</strong>, aynı akışı başlatır.",
       "Sayfasını açmak için listeden bir ajan seçin. Bu sayfadaki <strong>Sohbeti aç</strong>, onunla konuşmanızı sağlar.",
       "Tek bir ajanla olan bir sohbetin başlık çubuğundaki <strong>Ajan sayfasını aç</strong>, sayfasını açar. Küçük bir ekranda <strong>Diğer sayfa işlemleri</strong> altındadır."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kişisel Asistanınız.</strong> Herkesin bir tanesi vardır. Sohbeti yalnızca size özeldir ve orada sizin izinlerinizle çalışır: belgeleriniz, hesaplarınız, projeleriniz.",
       "<strong>Yerleşik ajanlar.</strong> <strong>Nessie tarafından sağlanır</strong> olarak işaretlidirler ve her ekipte aynıdırlar. Her biri sizinle özel bir sohbete sahiptir, orada sizin izinlerinizle çalışır ve yalnızca Nessie güncellendiğinde değişir.",
-      "<strong>Kendi ajanlarınız.</strong> Ekibinizin oluşturduğu ajanlar. Özel bir ajan <strong>Benim</strong> altında, paylaşılan bir ajan ise <strong>Paylaşılan</strong> altında görünür."
+      "<strong>Kendi ajanlarınız.</strong> İşe aldıklarınız. Yalnızca sizin için çalışan bir ajan <strong>Benim</strong> altında, tüm ekip için çalışan bir ajan ise <strong>Paylaşılan</strong> altında görünür."
     ],
     "builtInIntro": "Yerleşik ajanlar şunlardır:",
     "builtIn": [
-      "<strong>Agent Designer</strong> — sizinle birlikte ajanları ve ajan ekiplerini tasarlar ve kurar.",
+      "<strong>İK Müdürü</strong> — sizinle birlikte ajanları ve ajan ekiplerini işe alır ve kurar.",
       "<strong>Delivery Manager</strong> — istenen bir sonucu planlama, uzman işi, kontrol ve teslim aşamalarından geçirerek yönetir.",
       "<strong>Project Manager</strong> — proje panolarını düzenler ve hangi ajanların görevlerde nasıl çalışacağına karar verir.",
       "<strong>Dashboard Designer</strong> — verilerinizden gösterge panoları oluşturur.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Agent Designer ile bir ajan oluşturun",
-    "intro": "En hızlı yol, ajanı tarif etmek ve Agent Designer’ın onu kurmasına izin vermektir.",
+    "title": "İK Müdürü ile bir ajan işe alın",
+    "intro": "En hızlı yol, İK Müdürü’ne zamanınızı neyin aldığını ya da hangi işin yapılması gerektiğini söylemektir.",
     "steps": [
-      "<strong>Yönetici</strong> → <strong>Ajanlar</strong> → <strong>Yeni ajan</strong>’ı açın. <strong>Oluştur</strong> sekmesi açık olur.",
-      "Sohbette ajanı kendi sözlerinizle tarif edin: ne için olduğunu, kiminle çalışacağını ve asla ne yapmaması gerektiğini.",
-      "Agent Designer hâlâ neyi bilmesi gerektiğini sorar ve sohbetin yanındaki <strong>Taslak</strong>’ı doldurur: ad, rol, talimatlar, model, web erişimi ve kimin kullanabileceği.",
+      "<strong>Yönetici</strong> → <strong>Ajanlar</strong> → <strong>Ajan işe al</strong> seçeneğini açın. <strong>İşi tarif et</strong> açık olur.",
+      "Sohbette işi kendi sözlerinizle tarif edin: neyin yapılması gerektiğini, ajanın kiminle çalışacağını ve asla ne yapmaması gerektiğini.",
+      "İK Müdürü hâlâ neyi bilmesi gerektiğini sorar ve ekibinizin bağladığı bir sisteme bakmak için izin isteyebilir. Sonra Ajan Mağazası’ndan hazır bir ajan önerir ya da yeni bir ajan kurup sohbetin yanındaki <strong>Taslak</strong>’ı doldurur: ad, rol, talimatlar, model, web erişimi ve kimin için çalışacağı.",
       "Taslaktaki herhangi bir şeyi <strong>Ayrıntıları düzenle</strong> ile değiştirin ya da konuşmaya devam edin. <strong>Baştan başla</strong> taslağı temizler.",
-      "<strong>Ajan oluştur</strong>’a basın. Yeni ajanla sohbetiniz açılır ve çalışmaya hazırdır. Sohbet açılmazsa daha önce oluşturduğunuz ajanla yeniden denemek için <strong>Sohbeti aç</strong> seçeneğini kullanın."
+      "Kimin için çalışacağını seçin, <strong>Sadece ben</strong> ya da <strong>Tüm ekip</strong>, ve <strong>Beni işe al</strong> düğmesine basın. Yeni ajanla sohbetiniz açılır ve çalışmaya hazırdır. Sohbet açılmazsa daha önce işe aldığınız ajanla yeniden denemek için <strong>Sohbeti aç</strong> seçeneğini kullanın."
     ],
-    "continue": "<strong>Sohbette devam et</strong>, konuşmayı taslak ile birlikte Agent Designer ile kendi sohbetinize taşır. Orada birlikte çalışan birkaç ajanı da kurabilir ve hiçbir şey kaydedilmeden önce size planı gösterebilir.",
-    "figureAlt": "Oluştur sekmesinde yeni ajan: bir yanda Agent Designer’ın sohbeti, diğer yanda taslak ajan",
-    "figureCaption": "Yeni ajan → Oluştur. Ajanı tarif ettikçe taslak dolar.",
-    "phoneAlt": "Telefonda yeni ajan ve Agent Designer’ın sohbeti"
+    "continue": "<strong>Sohbette devam et</strong>, konuşmayı taslak ile birlikte İK Müdürü ile kendi sohbetinize taşır. Orada birlikte çalışan birkaç ajanı da kurabilir ve hiçbir şey kaydedilmeden önce size planı gösterebilir.",
+    "figureAlt": "İşi tarif et sekmesi açıkken ajan işe alma: bir yanda İK Müdürü’nün sohbeti, diğer yanda taslak ajan",
+    "figureCaption": "Ajan işe al → İşi tarif et. İşi tarif ettikçe taslak dolar.",
+    "phoneAlt": "Telefonda ajan işe alma ve İK Müdürü’nün sohbeti"
   },
   "advanced": {
     "title": "Her seçeneği kendiniz ayarlayın",
     "steps": [
-      "<strong>Yeni ajan</strong>’ı açın ve <strong>Gelişmiş</strong> sekmesini seçin.",
+      "<strong>Ajan işe al</strong> seçeneğini açın ve <strong>Gelişmiş</strong> sekmesini seçin.",
       "<strong>Kimlik</strong> altında bir <strong>Ad</strong> ve adının yanında gösterilen bir <strong>Kısa açıklama</strong> verin.",
       "<strong>Ne yapar</strong> altında <strong>Talimatlar</strong>’ı yazın: ne için olduğunu ve bunu nasıl yapması gerektiğini.",
       "<strong>Model</strong> altında ne kadar yetenekli olması gerektiğini seçin.",
-      "<strong>Erişim</strong> altında, ekibinizin kanallarda kullanabileceği bir ajan için <strong>Ekiple paylaş</strong> seçeneğini açın ya da yalnızca sizin kullanmanız için kapalı bırakın.",
-      "<strong>Araçlar ve uygulamalar</strong> altında kullanmaması gereken her şeyi kapatın, ardından <strong>Ajan oluştur</strong>’a basın. Yeni ajanla sohbetiniz açılır."
+      "Kimin için çalışacağını seçin: ekibinizin kanallarda kullanabileceği bir ajan için <strong>Tüm ekip</strong>, yalnızca sizin kullanmanız için <strong>Sadece ben</strong>.",
+      "<strong>Araçlar ve uygulamalar</strong> altında kullanmaması gereken her şeyi kapatın, ardından <strong>Beni işe al</strong> düğmesine basın. Yeni ajanla sohbetiniz açılır."
     ],
     "note": "Yerleşik araçlar siz kapatmadıkça açık başlar; bağlı uygulamalar ve korumalı araçlar ise kapalı başlar."
+  },
+  "hireFromStore": {
+    "title": "Ajan Mağazası’ndan bir ajan işe alın",
+    "intro": "Ajan Mağazası, ekiplerin yayınladığı hazır ajanları barındırır. Birini işe almak, işi sıfırdan tarif etmekten daha hızlıdır.",
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Ajanlar</strong> → <strong>Ajan Mağazası</strong> yolunu açın ve işe uygun bir ajan bulun.",
+      "Ne yaptığını okumak için açın. <strong>Neler içerir</strong> talimatlarını, belgelerini ve zamanlamalarını, <strong>Neler isteyecek</strong> ise hâlâ ihtiyaç duyduğu erişimi ve uygulamaları listeler.",
+      "<strong>Beni işe al</strong> düğmesine basın.",
+      "Kimin için çalışacağını seçin: <strong>Sadece ben</strong> ya da <strong>Tüm ekip</strong>. İşe aldıktan sonra değiştirilemez.",
+      "<strong>Model</strong>ini seçin, sonra <strong>Beni işe al</strong> düğmesine yeniden basın."
+    ],
+    "result": "Ajan, geçmişi olmayan ve zamanlamaları kapalı kendi kopyanız olarak gelir. Yine de erişime ya da bağlı bir uygulamaya ihtiyaç duyabilir; sayfası nelerin eksik olduğunu gösterir.",
+    "headOfHr": "İK Müdürü’ne neye ihtiyacınız olduğunu da söyleyebilirsiniz. Ajan Mağazası’nda arama yapabilir ve sohbette sizin için bir ajan işe alabilir."
   },
   "page": {
     "title": "Ajanın sayfası",
@@ -69,7 +82,7 @@
     "figureAlt": "Bir ajanın Hakkında sekmesindeki sayfası; Hakkında’dan Gelişmiş’e kadar sekmeler sırasında",
     "figureCaption": "Bir ajanın sayfası. Her sekme kurulumunun bir parçasıdır.",
     "assistantTitle": "Bir ajanı değiştirmek için yardım alın",
-    "assistant": "Yönettiğiniz bir ajanda, başlık çubuğunun en sağındaki <strong>Asistan</strong>’ı açın ya da küçük bir ekranda <strong>Diğer sayfa işlemleri</strong>’nden açın. Vurgulanan <strong>Tasarım Asistanı</strong> önce açılır. Ajanın talimatlarını, adını, rolünü, modelini ya da araçlarını değiştirmesini isteyin. Yazılı rehberlik için <strong>Yardım</strong>’a, sayfayla ilgili genel yardım için <strong>Asistan</strong>’a geçebilirsiniz. Paneli kapatıp yeniden açmak sizi Tasarım Asistanı’na döndürür ve sohbetinizi ile yarım kalan mesajınızı korur. Tasarım Asistanı, talimatlar yüklendikten sonra kullanılabilir; Beceriler ve Hatıralar sekmeleri hariç."
+    "assistant": "Yönettiğiniz bir ajanda, başlık çubuğunun en sağındaki <strong>Asistan</strong>’ı açın ya da küçük bir ekranda <strong>Diğer sayfa işlemleri</strong>’nden açın. Vurgulanan <strong>İK Müdürü</strong> önce açılır. Ajanın talimatlarını, adını, rolünü, modelini ya da araçlarını değiştirmesini isteyin. Yazılı rehberlik için <strong>Yardım</strong>’a, sayfayla ilgili genel yardım için <strong>Asistan</strong>’a geçebilirsiniz. Paneli kapatıp yeniden açmak sizi İK Müdürü’ne döndürür ve sohbetinizi ile yarım kalan mesajınızı korur. İK Müdürü, talimatlar yüklendikten sonra kullanılabilir; Beceriler ve Hatıralar sekmeleri hariç."
   },
   "instructions": {
     "title": "Ona ne yapacağını söyleyin",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Özel</strong> — ajanı yalnızca siz görebilir ve ona mesaj gönderebilirsiniz; ajan yalnızca sizinle olan özel sohbetinizde çalışır.",
       "<strong>Paylaşılan</strong> — ajan paylaşılan kanallarda çalışabilir. Bu kanalları görebilen kişiler onu bulabilir; oraya yazabilen kişiler ona hitap edebilir. Kanala, kanalın <strong>Ayrıntılar</strong> → <strong>Ajanlar</strong> bölümünden ekleyin.",
-      "Bir ajanın özel mi yoksa paylaşılan mı olacağı oluşturulduğunda seçilir ve sonradan değiştirilemez."
+      "Bir ajanın kimin için çalışacağı, yalnızca sizin için mi yoksa tüm ekip için mi, işe alırken seçilir ve sonradan değiştirilemez."
     ],
     "ownershipIntro": "<strong>Gelişmiş</strong> → <strong>Erişim</strong> → <strong>Kimin kullanabileceği</strong>, ajanı kimin yönettiğini söyler:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Sahipliği ekibe devret</strong> — bir kanal üzerinden ajana ulaşabilen herkes talimatlarını, modelini, araçlarını ve sınırlarını düzenleyebilir. <strong>Ekip sahipli</strong> olarak görünür.",
       "<strong>Sahipliği al</strong> — ekip sahipli bir ajanı yeniden size verir; böylece yalnızca siz ve kuruluş sahipleri ile yöneticiler onu düzenleyebilir."
     ],
-    "store": "Başka ekiplere bir kopya vermek için onu <strong>Ajan Mağazası</strong>’nda (<strong>Yönetici</strong> → <strong>Ajan Mağazası</strong>) yayınlayın. Yayınlamak hazırlanmış bir kopya oluşturur: onu kuran herkes kendi bağımsız ajanını alır; sizin ajanınız ve erişimi sizde kalır.",
+    "store": "Başka ekiplere bir kopya vermek için onu <strong>Ajan Mağazası</strong>’nda (<strong>Yönetici</strong> → <strong>Ajanlar</strong> → <strong>Ajan Mağazası</strong>) yayınlayın. Yayınlamak hazırlanmış bir kopya oluşturur: onu işe alan herkes kendi bağımsız ajanını alır; sizin ajanınız ve erişimi sizde kalır.",
     "figureAlt": "Gelişmiş’ten açılan Erişim; kimin kullanabileceği, kimin değiştirebileceği ve Sahipliği ekibe devret düğmesi",
     "figureCaption": "Erişim: ajanı kimin kullanabileceği ve kimin değiştirebileceği."
   },
@@ -208,7 +221,7 @@
       "<strong>Uzman ekle</strong>’ye basın. Daha sonra işi devretmeyi durdurmak için <strong>Devir için kullanılabilir</strong> seçeneğini kapatın ya da ekipten <strong>Kaldır</strong>’ın."
     ],
     "notes": [
-      "Agent Designer, sohbetinizde bütün ekibi sizinle birlikte tasarlayabilir ve kaydetmeden önce diyagramı gösterir.",
+      "İK Müdürü, sohbetinizde bütün ekibi sizinle birlikte tasarlayabilir ve kaydetmeden önce diyagramı gösterir.",
       "Bir koordinatör kendi erişimini asla ödünç vermez. Her uzman, kendi kurulumu ve işi isteyen kişinin erişimiyle çalışır.",
       "Tek bir iş için bir ajan, geçici bir yardımcı da başlatabilir. Yardımcılar <strong>Gelişmiş</strong> → <strong>Etkinlik</strong> → <strong>Başlattığı yardımcılar</strong> altında görünür ve asla ekibe kaydedilmez.",
       "Bir iş çalışırken, dallarını görmek için diyagramda seçin; <strong>İşi durdur</strong> onu durdurur."

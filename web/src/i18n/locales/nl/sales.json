@@ -36,7 +36,7 @@
     "title": "Stel je eerste onderzoeksagent in",
     "text": "Begin met iets wat je al hebt: een spreadsheet met bedrijven in Docs. Een onderzoeksagent leest die, zoekt elk bedrijf op het web op, bewaart de bevindingen in het CRM en schrijft een eerste bericht voor elk bedrijf dat contact waard is. De berichten wachten in de Outbox op goedkeuring.",
     "steps": [
-      "Maak een gedeelde agent aan en beschrijf de taak: onderzoeken, vastleggen en voorbereiden, nooit versturen.",
+      "Neem een agent aan voor het hele team en beschrijf de taak: onderzoeken, vastleggen en voorbereiden, nooit versturen.",
       "Deel de map met je lijst en aanbod met de agent en geef toestemming om op het web te zoeken.",
       "Geef de agent lees- en schrijfrechten voor CRM-records, zodat elk feit met de bron wordt bewaard.",
       "Voeg de agent toe aan het e-mailkanaal van waaruit de berichten zouden worden verstuurd, met de rol die alleen helpt als je erom vraagt.",

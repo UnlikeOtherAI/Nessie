@@ -26,12 +26,12 @@
     "title": "Konfiguroni agjentin CTO",
     "intro": "CTO është një agjent i zakonshëm i Nessie që ju e krijoni dhe e emërtoni; Nessie nuk e instalon një të tillë për ju. Jepini punën me fjalë të thjeshta dhe ai planifikon me ju, shkruan bileta dhe kryen punën e kodimit.",
     "steps": [
-      "Hapni <strong>Agjentët</strong>, zgjidhni <strong>Agjent i ri</strong> dhe përshkruajeni punën te <strong>Dizajnuesi i agjentëve</strong> — për shembull, “Një CTO që i shndërron planet tona në bileta te tabela e Faqes së internetit dhe i ndërton në Mac-un tonë të ndërtimit.”",
+      "Hapni <strong>Agjentët</strong>, zgjidhni <strong>Punëso një agjent</strong> dhe përshkruajeni punën te <strong>Drejtuesi i HR-së</strong> — për shembull, “Një CTO që i shndërron planet tona në bileta te tabela e Faqes së internetit dhe i ndërton në Mac-un tonë të ndërtimit.”",
       "Shtojeni agjentin në kanalin e projektit, që të mund ta lexojë tabelën dhe të flasë me ekipin aty.",
       "Te faqja e kompjuterit, hapni <strong>Agjentët</strong> dhe aktivizoni CTO-në. Ndryshimet ruhen menjëherë.",
       "Kërkojini një plan në bisedën e tij ose në kanalin e projektit. Ai mund të krijojë bileta, të shkruajë përshkrimet dhe listat e kontrollit, t’i etiketojë dhe t’i vendosë në kolonën e duhur."
     ],
-    "operator": "Për ta lejuar CTO-në të konfigurojë edhe projekte, tabela, kolona, etiketa dhe rrjedha pune për biletat për ju, një pronar ose administrator i organizatës mund t’i japë lejen <strong>operator i projektit</strong> — kërkojani Dizajnuesit të agjentëve ose asistentit tuaj personal. Atëherë vepron me të drejtat saktësisht të personit që flet me të, vetëm në një kanal projekti ku është, dhe kurrë sipas orarit të vet ose në punën e biletave. Nuk mund të ndryshojë kush është në një projekt ose kush mund të përdorë një kompjuter."
+    "operator": "Për ta lejuar CTO-në të konfigurojë edhe projekte, tabela, kolona, etiketa dhe rrjedha pune për biletat për ju, një pronar ose administrator i organizatës mund t’i japë lejen <strong>operator i projektit</strong> — kërkojani Drejtuesit të HR-së ose asistentit tuaj personal. Atëherë vepron me të drejtat saktësisht të personit që flet me të, vetëm në një kanal projekti ku është, dhe kurrë sipas orarit të vet ose në punën e biletave. Nuk mund të ndryshojë kush është në një projekt ose kush mund të përdorë një kompjuter."
   },
   "tickets": {
     "title": "Dërgoni bileta te një kompjuter",

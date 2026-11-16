@@ -36,7 +36,7 @@
     "title": "Sätt upp din första researchagent",
     "text": "Börja med något du redan har: ett kalkylblad med företag i Dokument. En researchagent läser det, kontrollerar varje företag på webben, sparar det den hittade i CRM:et och skriver ett första meddelande till varje företag som är värt att kontakta. Meddelandena väntar på en person i utkorgen.",
     "steps": [
-      "Skapa en delad agent och berätta uppdraget: researcha, registrera, förbered, skicka aldrig.",
+      "Anställ en agent för hela teamet och berätta uppdraget: researcha, registrera, förbered, skicka aldrig.",
       "Dela mappen med din lista och ditt erbjudande med agenten, och låt den söka på webben.",
       "Låt den läsa och skriva CRM-poster, så att varje fakta sparas med sin källa.",
       "Lägg den på e-postkanalen som meddelandena skulle lämna ifrån, med rollen som bara hjälper när den ombeds.",

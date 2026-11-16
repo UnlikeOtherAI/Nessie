@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Her kart bir kez yanıtlanır. Kimsenin yanıtlamadığı bir kart süresi dolar ve hiçbir şey olmaz.",
-      "Bazı kartlar birden fazla yanıt sunar. Örneğin Agent Designer’ın önerisinde <strong>Kabul et</strong>, <strong>Düzenle</strong> ve <strong>Reddet</strong> bulunur.",
+      "Bazı kartlar birden fazla yanıt sunar. Örneğin İK Müdürü’nün önerisinde <strong>Beni işe al</strong>, <strong>Düzenle</strong> ve <strong>Reddet</strong> bulunur.",
       "Onaylaması gereken kişi sizseniz ama o sohbeti göremiyorsanız, kart ayrıca Kişisel Asistan sohbetinize de gelir.",
       "Kendi Gmail hesabınızdan gelen e-postalar için <strong>Onayla ve bir daha sorma</strong> ya da <strong>E-posta göndermeden önce sormayı durdur</strong> (<strong>bugün için</strong>, <strong>30 gün için</strong> ya da <strong>ben kapatana kadar</strong>) bir kural kaydeder. Bunu <strong>Bağlı hesaplar</strong> bölümünden geri alabilirsiniz. Hiçbir zaman bir zamanlamaya ya da otomasyona uygulanmaz.",
       "Ayrı bir onay listesi yoktur. Onaylar her zaman geldikleri sohbettedir."
     ],
-    "figureAlt": "Agent Designer’dan bir satış ajanı önerisi içeren bir kart; Kabul et, Düzenle ve Reddet seçenekleriyle",
+    "figureAlt": "İK Müdürü’nden bir satış ajanı önerisi içeren bir kart; Beni işe al, Düzenle ve Reddet seçenekleriyle",
     "figureCaption": "Bir kart, soru ve yanıt tek bir yerde."
   },
   "cards": {

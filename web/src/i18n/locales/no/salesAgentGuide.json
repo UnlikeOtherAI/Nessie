@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Opprett agenten",
+    "title": "Ansett agenten",
     "steps": [
       "Bruk teambytteren til å velge teamet agenten skal jobbe for. Alt nedenfor skjer i det teamet.",
-      "Åpne <strong>Admin</strong> › <strong>Agenter</strong> og trykk på <strong>Ny agent</strong>.",
-      "Beskriv jobben for Agent Designer, for eksempel: «En delt agent som researcher puber fra listen vår i Dokumenter, beholder det den finner i CRM-et, og forbereder en første e-post for oss å kontrollere. Den sender aldri noe.» Gjør den <strong>Delt</strong>.",
-      "Kontroller navn, instruksjoner og modell i <strong>Utkastet</strong>, og opprett den. Den vises under <strong>Delte</strong>."
+      "Åpne <strong>Admin</strong> › <strong>Agenter</strong> og trykk på <strong>Ansett en agent</strong>.",
+      "Beskriv jobben for HR-sjefen, for eksempel: «En delt agent som researcher puber fra listen vår i Dokumenter, beholder det den finner i CRM-et, og forbereder en første e-post for oss å kontrollere. Den sender aldri noe.» Velg <strong>Hele teamet</strong>.",
+      "Kontroller navn, instruksjoner og modell i <strong>Utkastet</strong>, og trykk deretter på <strong>Ansett meg</strong>. Den vises under <strong>Delte</strong>."
     ],
     "after": [
-      "Mer om å opprette og sette opp agenter: <agents>Agenter</agents>."
+      "Mer om å ansette og sette opp agenter: <agents>Agenter</agents>."
     ]
   },
   "source": {

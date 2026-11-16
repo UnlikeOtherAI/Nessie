@@ -26,12 +26,12 @@
     "title": "Sett opp CTO-agenten",
     "intro": "CTO-en er en vanlig Nessie-agent som du oppretter og navngir; Nessie installerer ikke en for deg. Gi den jobben med enkle ord, så planlegger den sammen med deg, skriver saker og gjør kodearbeidet.",
     "steps": [
-      "Åpne <strong>Agenter</strong>, velg <strong>Ny agent</strong> og beskriv jobben for <strong>Agent Designer</strong> – for eksempel «En CTO som gjør planene våre til saker på Nettside-tavlen og bygger dem på bygg-Mac-en vår».",
+      "Åpne <strong>Agenter</strong>, velg <strong>Ansett en agent</strong> og beskriv jobben for <strong>HR-sjefen</strong> – for eksempel «En CTO som gjør planene våre til saker på Nettside-tavlen og bygger dem på bygg-Mac-en vår».",
       "Legg agenten til i prosjektets kanal, så den kan lese tavlen og snakke med teamet der.",
       "På maskinens side åpner du <strong>Agenter</strong> og slår på CTO-en. Endringer lagres med én gang.",
       "Be den om en plan i samtalen eller prosjektkanalen. Den kan opprette saker, skrive beskrivelsene og sjekklistene deres, sette etiketter på dem og legge dem i riktig kolonne."
     ],
-    "operator": "For at CTO-en også skal kunne sette opp prosjekter, tavler, kolonner, etiketter og arbeidsflyter for saker for deg, kan en eier eller administrator i organisasjonen gi den tillatelsen <strong>prosjektoperatør</strong> – be Agent Designer eller din personlige assistent. Den handler da med nøyaktig rettighetene til personen som snakker med den, bare i en prosjektkanal den er i, og aldri etter sin egen tidsplan eller i sakene. Den kan ikke endre hvem som er i et prosjekt, eller hvem som kan bruke en maskin."
+    "operator": "For at CTO-en også skal kunne sette opp prosjekter, tavler, kolonner, etiketter og arbeidsflyter for saker for deg, kan en eier eller administrator i organisasjonen gi den tillatelsen <strong>prosjektoperatør</strong> – be HR-sjefen eller din personlige assistent. Den handler da med nøyaktig rettighetene til personen som snakker med den, bare i en prosjektkanal den er i, og aldri etter sin egen tidsplan eller i sakene. Den kan ikke endre hvem som er i et prosjekt, eller hvem som kan bruke en maskin."
   },
   "tickets": {
     "title": "Send saker til en maskin",

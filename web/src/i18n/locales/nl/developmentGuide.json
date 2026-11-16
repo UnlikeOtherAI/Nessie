@@ -26,12 +26,12 @@
     "title": "De CTO-agent instellen",
     "intro": "De CTO is een gewone Nessie-agent die jij maakt en benoemt; Nessie installeert er niet een voor je. Geef hem de klus in gewone woorden, en hij plant met je, schrijft tickets en doet het codeerwerk.",
     "steps": [
-      "Open <strong>Agents</strong>, kies <strong>Nieuwe agent</strong> en beschrijf de klus aan de <strong>Agent Designer</strong> — bijvoorbeeld: „Een CTO die onze plannen omzet in tickets op het Website-bord en ze bouwt op onze build-Mac.”",
+      "Open <strong>Agents</strong>, kies <strong>Agent aannemen</strong> en beschrijf de klus aan de <strong>HR-manager</strong> — bijvoorbeeld: „Een CTO die onze plannen omzet in tickets op het Website-bord en ze bouwt op onze build-Mac.”",
       "Voeg de agent toe aan het kanaal van het project, zodat hij het bord kan lezen en met het team kan praten.",
       "Open op de pagina van de computer <strong>Agents</strong> en zet de CTO aan. Wijzigingen worden meteen opgeslagen.",
       "Vraag hem om een plan in zijn gesprek of het projectkanaal. Hij kan tickets maken, hun beschrijvingen en checklists schrijven, ze labelen en in de juiste kolom zetten."
     ],
-    "operator": "Om de CTO ook projecten, borden, kolommen, labels en ticketworkflows voor jou te laten instellen, kan een eigenaar of beheerder van de organisatie hem het recht <strong>projectoperator</strong> geven — vraag het aan de Agent Designer of je Personal Assistant. Hij handelt dan met precies de rechten van de persoon die met hem praat, alleen in een projectkanaal waar hij in zit, en nooit op eigen schema of bij het werk aan tickets. Hij kan niet wijzigen wie in een project zit of wie een computer mag gebruiken."
+    "operator": "Om de CTO ook projecten, borden, kolommen, labels en ticketworkflows voor jou te laten instellen, kan een eigenaar of beheerder van de organisatie hem het recht <strong>projectoperator</strong> geven — vraag het aan de HR-manager of je Personal Assistant. Hij handelt dan met precies de rechten van de persoon die met hem praat, alleen in een projectkanaal waar hij in zit, en nooit op eigen schema of bij het werk aan tickets. Hij kan niet wijzigen wie in een project zit of wie een computer mag gebruiken."
   },
   "tickets": {
     "title": "Tickets naar een computer sturen",

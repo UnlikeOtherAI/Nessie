@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agenter",
-        "summary": "Skapa agenter, prata med dem och sätt dem igång med scheman och händelser."
+        "summary": "Anställ agenter, prata med dem och sätt dem igång med scheman och händelser."
       },
       "projects": {
         "label": "Projekt och tavlor",
@@ -60,7 +60,7 @@
     "boardSourcesGuide": { "navLabel": "Anslutna källor", "title": "Anslut GitHub, Jira, Linear eller Trello", "summary": "Visa arbete från GitHub, Jira, Linear eller Trello på en projekttavla och välj om Nessie får ändra det." },
     "dashboardsGuide": { "navLabel": "Instrumentpaneler", "title": "Instrumentpaneler", "summary": "Visa aktuella siffror från projektets anslutna tjänster och ärenden genom att beskriva vad du vill se." },
     "agents": { "navLabel": "AI-agenter", "title": "Agenter som arbetar som kollegor och svarar inför dig", "summary": "Beskriv en agent i en konversation, ge den bara den åtkomst den behöver och behåll kontrollen medan den arbetar." },
-    "agentsGuide": { "navLabel": "Agenter", "title": "Agenter", "summary": "Skapa en agent, berätta vad den ska göra och välj vad den får använda och vem som får arbeta med den." },
+    "agentsGuide": { "navLabel": "Agenter", "title": "Agenter", "summary": "Anställ en agent, berätta vad den ska göra och välj vad den får använda och vem som arbetar med den." },
     "agentConversations": { "navLabel": "Arbeta med en agent", "title": "Arbeta med en agent", "summary": "Prata med agenter i konversationer och kanaler, styr eller stoppa deras arbete och svara på frågor de ställer." },
     "agentAutomations": { "navLabel": "Utlösare och automatiseringar", "title": "Utlösare och automatiseringar", "summary": "Schemalägg en agent eller starta den när ett e-postmeddelande kommer in, ett ärende flyttas eller ett dokument sparas." },
     "documents": { "navLabel": "Dokument", "title": "Dokument", "summary": "Organisera, skriv, dela och granska dokument och filer tillsammans med människor och agenter." },

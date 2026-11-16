@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Transformați problemele Sentry în tichete de eroare",
     "steps": [
-      "Creați trei epice pe panoul proiectului pentru zonele pe care le monitorizați, de exemplu Bugs - Admin, Bugs - API și Bugs - Apps. Creați un agent pentru triaj și alegeți modelul lui.",
+      "Creați trei epice pe panoul proiectului pentru zonele pe care le monitorizați, de exemplu Bugs - Admin, Bugs - API și Bugs - Apps. Angajați un agent pentru triaj și alegeți modelul lui.",
       "Deschideți pagina agentului → <strong>Declanșatoare</strong> → <strong>Adaugă singur un declanșator</strong>. Alegeți <strong>Webhook</strong>, apoi <strong>Sentry</strong> sub <strong>Sursa webhook-ului</strong>.",
       "Alegeți <strong>Proiectul Nessie</strong>, <strong>Tablou</strong> și <strong>Tipul tichetului</strong> Bug. La <strong>Direcționează proiectele Sentry către epicuri</strong>, introduceți identificatorul fiecărui proiect Sentry și alegeți epicul lui.",
       "Lăsați <strong>Probleme noi și regresii</strong> pentru a limita traficul. <strong>Fiecare eveniment de eroare</strong> necesită Sentry Business sau Enterprise și un abonament webhook pentru erori.",

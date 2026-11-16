@@ -26,12 +26,12 @@
     "title": "Configurați agentul CTO",
     "intro": "CTO este un agent Nessie obișnuit, pe care îl creați și îl numiți; Nessie nu instalează unul în locul dvs. Dați-i sarcina în cuvinte simple, iar el planifică împreună cu dumneavoastră, scrie tichete și face lucrul de programare.",
     "steps": [
-      "Deschideți <strong>Agenți</strong>, alegeți <strong>Agent nou</strong> și descrieți sarcina pentru <strong>Agent Designer</strong> — de exemplu, „Un CTO care transformă planurile noastre în tichete pe panoul Website și le construiește pe Mac-ul nostru de build”.",
+      "Deschideți <strong>Agenți</strong>, alegeți <strong>Angajați un agent</strong> și descrieți sarcina pentru <strong>managerul HR</strong> — de exemplu, „Un CTO care transformă planurile noastre în tichete pe panoul Website și le construiește pe Mac-ul nostru de build”.",
       "Adăugați agentul în canalul proiectului, ca să poată citi panoul și să vorbească acolo cu echipa.",
       "Pe pagina computerului, deschideți <strong>Agenți</strong> și activați CTO. Modificările se salvează imediat.",
       "Cereți-i un plan în conversația lui sau în canalul proiectului. Poate crea tichete, le poate scrie descrierile și listele de verificare, le poate eticheta și le poate pune în coloana potrivită."
     ],
-    "operator": "Ca CTO să configureze și el pentru dumneavoastră proiecte, panouri, coloane, etichete și fluxuri de lucru pentru tichete, un proprietar sau administrator al organizației îi poate acorda permisiunea <strong>operator de proiect</strong> — cereți-o lui Agent Designer sau asistentului dvs. personal. Atunci acționează cu exact drepturile persoanei care vorbește cu el, doar într-un canal de proiect în care se află, și niciodată pe programul său propriu sau la lucrul pe tichete. Nu poate schimba cine se află într-un proiect sau cine poate folosi un computer."
+    "operator": "Ca CTO să configureze și el pentru dumneavoastră proiecte, panouri, coloane, etichete și fluxuri de lucru pentru tichete, un proprietar sau administrator al organizației îi poate acorda permisiunea <strong>operator de proiect</strong> — cereți-o managerului HR sau asistentului dvs. personal. Atunci acționează cu exact drepturile persoanei care vorbește cu el, doar într-un canal de proiect în care se află, și niciodată pe programul său propriu sau la lucrul pe tichete. Nu poate schimba cine se află într-un proiect sau cine poate folosi un computer."
   },
   "tickets": {
     "title": "Trimiteți tichete către un computer",

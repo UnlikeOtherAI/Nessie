@@ -92,11 +92,11 @@
   "triage": {
     "title": "Flokkaðu ný GitHub-mál",
     "text": [
-      "Biddu CTO-inn þinn eða Umboðsmannahönnuðinn að flokka ný mál úr tengdri GitHub-geymslu. Segðu hvaða borð á að nota, hvernig eigi að velja merkimiða og forgang, og hvenær megi loka afriti. Til dæmis: „Fyrir ný Kelpie-mál: merktu villur og beiðnir um eiginleika, settu forgang, og tengdu og lokaðu raunverulegum afritum. Láttu óvissu afrit vera opin. Flokkaðu aðeins; útfærðu ekkert.“ Umboðsmaðurinn finnur verkefnið, geymsluna og sína eigin auðkenningu fyrir þig; þú þarft ekki að gefa upp innri auðkenni."
+      "Biddu CTO-inn þinn eða mannauðsstjórann að flokka ný mál úr tengdri GitHub-geymslu. Segðu hvaða borð á að nota, hvernig eigi að velja merkimiða og forgang, og hvenær megi loka afriti. Til dæmis: „Fyrir ný Kelpie-mál: merktu villur og beiðnir um eiginleika, settu forgang, og tengdu og lokaðu raunverulegum afritum. Láttu óvissu afrit vera opin. Flokkaðu aðeins; útfærðu ekkert.“ Umboðsmaðurinn finnur verkefnið, geymsluna og sína eigin auðkenningu fyrir þig; þú þarft ekki að gefa upp innri auðkenni."
     ],
     "steps": [
       "Tengdu geymsluna í <strong>Stillingar borðs…</strong> → <strong>Tengdar uppsprettur</strong> með <strong>Lesa og skrifa</strong>. Nessie skráir lifandi uppfærslur þegar tengdi GitHub-reikningurinn leyfir vefkróka.",
-      "Eigandi eða stjórnandi fyrirtækisins þarf að biðja um regluna. Í beinu samtali getur CTO-inn stillt eigin kveikjur þegar eigandi hans hefur virkjað heimild sína <strong>Verkefnastjórnandi</strong>. Eða biddu Umboðsmannahönnuðinn að stilla CTO-inn. CTO-inn verður þegar að vera í opinberri rás þessa verkefnis og hafa verkmiðaverkfærin sem hann þarfnast.",
+      "Eigandi eða stjórnandi fyrirtækisins þarf að biðja um regluna. Í beinu samtali getur CTO-inn stillt eigin kveikjur þegar eigandi hans hefur virkjað heimild sína <strong>Verkefnastjórnandi</strong>. Eða biddu mannauðsstjórann að stilla CTO-inn. CTO-inn verður þegar að vera í opinberri rás þessa verkefnis og hafa verkmiðaverkfærin sem hann þarfnast.",
       "Umboðsmaðurinn svarar með tengli á vistuðu kveikjuna. Opnaðu hann til að skoða geymsluna, fyrirmælin og áfangastaðinn. Sama regla er undir <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong>, með atburðinum <strong>Nýtt GitHub-mál</strong>. Gerðu hlé á henni eða breyttu henni þar, eða biddu umboðsmanninn um það."
     ],
     "after": [

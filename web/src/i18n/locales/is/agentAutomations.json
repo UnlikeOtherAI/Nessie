@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Breyttu Sentry-atvikum í villuverkmiða",
     "steps": [
-      "Búðu til þrjá yfirflokka (epics) á verkefnaborðinu þínu fyrir þau svæði sem þú fylgist með, til dæmis Villur - Stjórnun, Villur - API og Villur - Forrit. Búðu til umboðsmann fyrir flokkun og veldu líkan hans.",
+      "Búðu til þrjá yfirflokka (epics) á verkefnaborðinu þínu fyrir þau svæði sem þú fylgist með, til dæmis Villur - Stjórnun, Villur - API og Villur - Forrit. Ráddu umboðsmann í flokkun og veldu líkan hans.",
       "Opnaðu síðu umboðsmannsins → <strong>Kveikjur</strong> → <strong>Bæta við kveikju sjálfur</strong>. Veldu <strong>Vefkrók</strong>, og síðan <strong>Sentry</strong> undir <strong>Uppspretta vefkróks</strong>.",
       "Veldu <strong>Nessie-verkefni</strong>, <strong>Borð</strong> og <strong>Tegund verkmiða</strong> Villa. Undir <strong>Beina Sentry-verkefnum í yfirflokka</strong> skaltu slá inn slóðarheiti hvers Sentry-verkefnis og velja yfirflokk þess.",
       "Hafðu <strong>Ný og endurkomin atvik</strong> stillt til að takmarka umferð. <strong>Sérhver villuatburður</strong> krefst Sentry Business eða Enterprise og áskriftar að villuvefkróki.",

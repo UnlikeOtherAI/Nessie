@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Skapa agenten",
+    "title": "Anställ agenten",
     "steps": [
       "Använd teamväxlaren för att välja det team agenten ska arbeta för. Allt nedan sker i det teamet.",
-      "Öppna <strong>Admin</strong> › <strong>Agenter</strong> och tryck på <strong>Ny agent</strong>.",
-      "Beskriv uppdraget för Agent Designer, till exempel: ”En delad agent som researchar pubar från vår lista i Dokument, sparar det den hittar i CRM:et och förbereder ett första e-postmeddelande för oss att kontrollera. Den skickar aldrig något.” Gör den <strong>Delad</strong>.",
-      "Kontrollera namnet, instruktionerna och modellen i <strong>Utkastet</strong>, skapa sedan agenten. Den visas under <strong>Delade</strong>."
+      "Öppna <strong>Admin</strong> › <strong>Agenter</strong> och tryck på <strong>Anställ en agent</strong>.",
+      "Beskriv uppdraget för HR-chefen, till exempel: ”En delad agent som researchar pubar från vår lista i Dokument, sparar det den hittar i CRM:et och förbereder ett första e-postmeddelande för oss att kontrollera. Den skickar aldrig något.” Välj <strong>Hela teamet</strong>.",
+      "Kontrollera namnet, instruktionerna och modellen i <strong>Utkastet</strong> och tryck sedan på <strong>Anställ mig</strong>. Den visas under <strong>Delade</strong>."
     ],
     "after": [
-      "Mer om att skapa och sätta upp agenter: <agents>Agenter</agents>."
+      "Mer om att anställa och sätta upp agenter: <agents>Agenter</agents>."
     ]
   },
   "source": {

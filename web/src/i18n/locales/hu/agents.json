@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Írja le a feladatot, az ügynök pedig elkészül",
-    "text": "Nyissa meg az <strong>Új ügynök</strong> lehetőséget, és mondja el az Agent Designernek a saját szavaival, mire van szüksége. Rákérdez, ha még valamit tudnia kell, és a beszélgetés mellett kitölti a piszkozatot: név, utasítások, modell, webhozzáférés és a használatára jogosultak. Módosítsa, amit szeretne, nyomja meg az <strong>Ügynök létrehozása</strong> gombot, és máris munkába állhat.",
-    "figureAlt": "Az Agent Designer beszélgetése egy Delivery Helper nevű új ügynök piszkozata mellett",
-    "link": "Lépésről lépésre: <guide>ügynök létrehozása</guide>."
+    "text": "Nyissa meg az <strong>Ügynök felvétele</strong> lehetőséget, és mondja el a HR-vezetőnek a saját szavaival, mi viszi el az idejét, vagy milyen munkát kell elvégezni. Megkérdezi, mit kell még tudnia, majd kész ügynököt ajánl az Ügynök-áruházból, vagy a csevegés mellett kitölt egy piszkozatot: név, utasítások, modell, webes hozzáférés és az, hogy kinek dolgozik. Módosítsa, amit szeretne, nyomja meg a <strong>Vegyen fel</strong> gombot, és máris munkába állhat.",
+    "figureAlt": "A HR-vezető beszélgetése egy Delivery Helper nevű új ügynök piszkozata mellett",
+    "link": "Lépésről lépésre: <guide>ügynök felvétele</guide>."
   },
   "access": {
     "title": "Csak a megadott hozzáférések",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Szakértők csapata, nem egy mindent végző ügynök",
-    "text": "Egy koordináló ügynök a feladat részeit szakértőkre bízhatja — például kutatóra, ellenőrre vagy szövegíróra —, mindegyik saját modellel, utasításokkal és hozzáférésekkel dolgozik. Az Agent Designer az egész csapat megtervezésében segít, és mentés előtt diagramon mutatja be. Az ügynökök munka közben tanulnak is; elolvashatja, kijavíthatja vagy elfeledtetheti velük, amire emlékeznek.",
+    "text": "Egy koordináló ügynök a feladat részeit szakértőkre bízhatja — például kutatóra, ellenőrre vagy szövegíróra —, mindegyik saját modellel, utasításokkal és hozzáférésekkel dolgozik. A HR-vezető az egész csapat megtervezésében segít, és mentés előtt diagramon mutatja be. Az ügynökök munka közben tanulnak is; elolvashatja, kijavíthatja vagy elfeledtetheti velük, amire emlékeznek.",
     "link": "Ismerje meg a <guide>szakértői csapatokat</guide> és azt, <memories>mire emlékszik</memories> az ügynök."
   },
   "start": {

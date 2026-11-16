@@ -4,7 +4,7 @@
     "title": "Mistä sen löytää",
     "items": [
       "Vasemman reunan <strong>Ylläpito</strong> → <strong>Agentit</strong>. Luettelossa on kolme välilehteä: <strong>Omat</strong>, <strong>Jaetut</strong> ja <strong>Sisäänrakennetut</strong>.",
-      "<strong>Uusi agentti</strong> luettelon yläreunassa tai <strong>Luo</strong>-valikko → <strong>Agentti</strong> aloittaa uuden.",
+      "<strong>Palkkaa agentti</strong> luettelon yläreunassa tai <strong>Luo</strong>-valikko → <strong>Agentti</strong> aloittaa saman kulun.",
       "Valitse agentti luettelosta avataksesi sen sivun. Sivun <strong>Avaa keskustelu</strong> puhuu sille.",
       "Keskustelussa yhden agentin kanssa otsikkopalkin <strong>Avaa agentin sivu</strong> avaa sen sivun. Pienellä näytöllä se on kohdassa <strong>Lisätoiminnot</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Oma Personal Assistant.</strong> Jokaisella on oma. Sen keskustelu on vain sinun, ja siellä se toimii sinun oikeuksillasi: sinun dokumenttisi, tilisi ja projektisi.",
       "<strong>Sisäänrakennetut agentit.</strong> Merkitty <strong>Nessien tarjoamaksi</strong> ja samanlaisia jokaisessa tiimissä. Jokaisella on sinun kanssasi yksityinen keskustelu, jossa se toimii oikeuksillasi, ja se muuttuu vain, kun Nessie päivitetään.",
-      "<strong>Omat agentit.</strong> Tiimisi luomat agentit. Yksityinen agentti näkyy kohdassa <strong>Omat</strong>, jaettu kohdassa <strong>Jaetut</strong>."
+      "<strong>Omat agentit.</strong> Ne, jotka palkkaat. Agentti, joka työskentelee vain sinulle, näkyy kohdassa <strong>Omat</strong>; koko tiimille työskentelevä kohdassa <strong>Jaetut</strong>."
     ],
     "builtInIntro": "Sisäänrakennetut agentit ovat:",
     "builtIn": [
-      "<strong>Agent Designer</strong> — suunnittelee ja asettaa agentteja ja agenttitiimejä kanssasi.",
+      "<strong>HR-päällikkö</strong> — palkkaa ja asettaa agentteja ja agenttitiimejä kanssasi.",
       "<strong>Delivery Manager</strong> — johtaa pyydettyä lopputulosta suunnittelun, asiantuntijatyön, tarkistuksen ja toimituksen läpi.",
       "<strong>Project Manager</strong> — järjestää projektitauluja ja päättää, mitkä agentit työstävät tikettejä ja miten.",
       "<strong>Dashboard Designer</strong> — rakentaa kojelautoja datastasi.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Luo agentti Agent Designerilla",
-    "intro": "Nopein tapa on kuvailla agentti ja antaa Agent Designerin asettaa se.",
+    "title": "Palkkaa agentti HR-päällikön avulla",
+    "intro": "Nopein tapa on kertoa HR-päällikölle, mikä vie aikaasi tai minkä työn haluat hoidettavaksi.",
     "steps": [
-      "Avaa <strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Uusi agentti</strong>. Välilehti <strong>Luo</strong> on auki.",
-      "Kuvaile keskustelussa agentti omin sanoin: mihin se on tarkoitettu, kenen kanssa se työskentelee ja mitä sen ei koskaan pidä tehdä.",
-      "Agent Designer kysyy, mitä sen vielä pitää tietää, ja täyttää keskustelun vieressä olevan <strong>Luonnoksen</strong>: nimen, roolin, ohjeet, mallin, verkkokäytön ja sen, kuka voi käyttää sitä.",
+      "Avaa <strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Palkkaa agentti</strong>. <strong>Kuvaile työ</strong> on auki.",
+      "Kuvaile keskustelussa työ omin sanoin: mitä pitää tehdä, kenen kanssa agentti työskentelee ja mitä sen ei koskaan pidä tehdä.",
+      "HR-päällikkö kysyy, mitä sen vielä pitää tietää, ja voi pyytää lupaa katsoa tiimisi yhdistämää järjestelmää. Sitten se suosittelee valmista agenttia Agent Storesta tai asettaa uuden ja täyttää keskustelun vieressä olevan <strong>Luonnoksen</strong>: nimen, roolin, ohjeet, mallin, verkkokäytön ja sen, kenelle se työskentelee.",
       "Muuta mitä tahansa luonnoksessa kohdalla <strong>Muokkaa tietoja</strong> tai jatka keskustelua. <strong>Aloita alusta</strong> tyhjentää sen.",
-      "Paina <strong>Luo agentti</strong>. Keskustelusi uuden agentin kanssa avautuu, ja se on valmis työhön. Jos keskustelu ei avaudu, valitse <strong>Avaa keskustelu</strong> ja yritä uudelleen jo luomasi agentin kanssa."
+      "Valitse, kenelle se työskentelee, <strong>Vain minä</strong> tai <strong>Koko tiimi</strong>, ja paina <strong>Palkkaa minut</strong>. Keskustelusi uuden agentin kanssa avautuu, ja se on valmis työhön. Jos keskustelu ei avaudu, valitse <strong>Avaa keskustelu</strong> ja yritä uudelleen jo palkkaamasi agentin kanssa."
     ],
-    "continue": "<strong>Jatka keskustelussa</strong> siirtää keskustelun omaan keskusteluusi Agent Designerin kanssa luonnoksen mukana. Siellä se voi myös asettaa useita yhdessä toimivia agentteja ja näyttää suunnitelman ennen kuin mitään tallennetaan.",
-    "figureAlt": "Uusi agentti Luo-välilehdellä: Agent Designerin keskustelu toisella puolella ja luonnosagentti toisella",
-    "figureCaption": "Uusi agentti → Luo. Luonnos täyttyy, kun kuvailet agentin.",
-    "phoneAlt": "Uusi agentti puhelimella Agent Designerin keskustelun kanssa"
+    "continue": "<strong>Jatka keskustelussa</strong> siirtää keskustelun omaan keskusteluusi HR-päällikön kanssa luonnoksen mukana. Siellä se voi myös asettaa useita yhdessä toimivia agentteja ja näyttää suunnitelman ennen kuin mitään tallennetaan.",
+    "figureAlt": "Palkkaa agentti, Kuvaile työ auki: HR-päällikön keskustelu toisella puolella ja luonnosagentti toisella",
+    "figureCaption": "Palkkaa agentti → Kuvaile työ. Luonnos täyttyy, kun kuvailet työn.",
+    "phoneAlt": "Palkkaa agentti puhelimella HR-päällikön keskustelun kanssa"
   },
   "advanced": {
     "title": "Aseta jokainen vaihtoehto itse",
     "steps": [
-      "Avaa <strong>Uusi agentti</strong> ja valitse välilehti <strong>Tarkemmat</strong>.",
+      "Avaa <strong>Palkkaa agentti</strong> ja valitse <strong>Tarkemmat</strong>.",
       "Kohdassa <strong>Tunnistetiedot</strong> anna sille <strong>Nimi</strong> ja <strong>Lyhyt kuvaus</strong>, joka näkyy sen nimen vieressä.",
       "Kohdassa <strong>Mitä se tekee</strong> kirjoita sen <strong>Ohjeet</strong>: mihin se on tarkoitettu ja miten sen pitää työskennellä.",
       "Kohdassa <strong>Malli</strong> valitse, kuinka kykenevän sen pitää olla.",
-      "Kohdassa <strong>Käyttöoikeudet</strong> kytke <strong>Jaettu tiimin kanssa</strong> päälle agentille, jota tiimisi voi käyttää kanavilla, tai jätä se pois, jolloin vain sinä voit käyttää sitä.",
-      "Kohdassa <strong>Työkalut ja sovellukset</strong> kytke pois kaikki, mitä sen ei pidä käyttää, ja paina sitten <strong>Luo agentti</strong>. Keskustelusi uuden agentin kanssa avautuu."
+      "Valitse, kenelle se työskentelee: <strong>Koko tiimi</strong> agentille, jota tiimisi voi käyttää kanavilla, tai <strong>Vain minä</strong>, jolloin vain sinä voit käyttää sitä.",
+      "Kytke kohdassa <strong>Työkalut ja sovellukset</strong> pois kaikki, mitä sen ei pidä käyttää, ja paina sitten <strong>Palkkaa minut</strong>. Keskustelusi uuden agentin kanssa avautuu."
     ],
     "note": "Sisäänrakennetut työkalut ovat päällä, ellet kytke niitä pois; yhdistetyt sovellukset ja suojatut työkalut ovat pois päältä."
+  },
+  "hireFromStore": {
+    "title": "Palkkaa agentti Agent Storesta",
+    "intro": "Agent Storessa on tiimien julkaisemia valmiita agentteja. Sellaisen palkkaaminen on nopeampaa kuin työn kuvaileminen alusta asti.",
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Agent Store</strong> ja etsi työhön sopiva agentti.",
+      "Avaa se ja lue, mitä se tekee. <strong>Mukana tulee</strong> kertoo sen ohjeet, dokumentit ja aikataulut, ja <strong>Mitä se pyytää</strong> kertoo käyttöoikeudet ja sovellukset, joita se vielä tarvitsee.",
+      "Paina <strong>Palkkaa minut</strong>.",
+      "Valitse, kenelle se työskentelee: <strong>Vain minä</strong> tai <strong>Koko tiimi</strong>. Valintaa ei voi muuttaa palkkaamisen jälkeen.",
+      "Valitse sen <strong>Malli</strong> ja paina sitten <strong>Palkkaa minut</strong> uudelleen."
+    ],
+    "result": "Agentti tulee omana kopionasi, ilman historiaa ja aikataulut pois päältä. Se voi vielä tarvita käyttöoikeuden tai yhdistetyn sovelluksen; sen sivu näyttää, mikä puuttuu.",
+    "headOfHr": "Voit myös kertoa HR-päällikölle, mitä tarvitset. Se voi hakea Agent Storesta ja palkata agentin puolestasi keskustelussa."
   },
   "page": {
     "title": "Agentin sivu",
@@ -69,7 +82,7 @@
     "figureAlt": "Agentin sivu Tietoja-välilehdellä, ja välilehtirivi Tietoja-välilehdestä Tarkemmat-välilehteen",
     "figureCaption": "Agentin sivu. Jokainen välilehti on yksi osa sen asetuksia.",
     "assistantTitle": "Hanki apua agentin muuttamiseen",
-    "assistant": "Agentissa, jota hallinnoit, avaa <strong>Avustaja</strong> otsikkopalkin oikeasta reunasta tai pienellä näytöllä kohdasta <strong>Lisätoiminnot</strong>. Korostettu <strong>Suunnitteluavustaja</strong> avautuu ensin. Pyydä sitä muuttamaan agentin ohjeita, nimeä, roolia, mallia tai työkaluja. Voit vaihtaa <strong>Ohje</strong>-välilehteen kirjallista opastusta varten tai <strong>Avustaja</strong>-välilehteen yleistä apua sivusta. Paneelin sulkeminen ja uudelleen avaaminen palaa Suunnitteluavustajaan ja säilyttää keskustelusi ja keskeneräisen viestin. Suunnitteluavustaja on käytettävissä, kun ohjeet on ladattu, paitsi Taidot- ja Muistot-välilehdillä."
+    "assistant": "Agentissa, jota hallinnoit, avaa <strong>Avustaja</strong> otsikkopalkin oikeasta reunasta tai pienellä näytöllä kohdasta <strong>Lisätoiminnot</strong>. Korostettu <strong>HR-päällikkö</strong> avautuu ensin. Pyydä sitä muuttamaan agentin ohjeita, nimeä, roolia, mallia tai työkaluja. Voit vaihtaa <strong>Ohje</strong>-välilehteen kirjallista opastusta varten tai <strong>Avustaja</strong>-välilehteen yleistä apua sivusta. Paneelin sulkeminen ja uudelleen avaaminen palaa HR-päällikköön ja säilyttää keskustelusi ja keskeneräisen viestin. HR-päällikkö on käytettävissä, kun ohjeet on ladattu, paitsi Taidot- ja Muistot-välilehdillä."
   },
   "instructions": {
     "title": "Kerro sille, mitä tehdä",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Yksityinen</strong> — vain sinä voit nähdä agentin ja lähettää sille viestejä, ja se toimii vain yksityisessä keskustelussasi sen kanssa.",
       "<strong>Jaettu</strong> — agentti voi työskennellä jaetuilla kanavilla. Ihmiset, jotka näkevät nämä kanavat, löytävät sen; ihmiset, jotka voivat kirjoittaa niihin, voivat osoittaa sille viestejä. Lisää se kanavalle kanavan <strong>Tiedot</strong> → <strong>Agentit</strong> -kohdasta.",
-      "Onko agentti yksityinen vai jaettu, valitaan luomisen yhteydessä, eikä sitä voi myöhemmin muuttaa."
+      "Se, kenelle agentti työskentelee, vain sinulle vai koko tiimille, valitaan palkkaamisen yhteydessä, eikä sitä voi myöhemmin muuttaa."
     ],
     "ownershipIntro": "<strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> → <strong>Kuka voi käyttää sitä</strong> kertoo, kuka agenttia hallinnoi:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Siirrä omistajuus tiimille</strong> — kaikki, jotka voivat tavoittaa agentin kanavan kautta, voivat silloin muokata sen ohjeita, mallia, työkaluja ja rajoja. Se näkyy tilassa <strong>Tiimin omistama</strong>.",
       "<strong>Ota omistajuus</strong> — palauttaa tiimin omistaman agentin sinulle, jolloin vain sinä sekä organisaation omistajat ja ylläpitäjät voitte muokata sitä."
     ],
-    "store": "Antaaksesi kopion muille tiimeille julkaise se <strong>Agent Storessa</strong> (<strong>Ylläpito</strong> → <strong>Agent Store</strong>). Julkaisu tekee valmistellun kopion: jokainen, joka asentaa sen, saa oman itsenäisen agenttinsa, ja sinun agenttisi ja sen käyttöoikeudet pysyvät sinun.",
+    "store": "Antaaksesi kopion muille tiimeille julkaise se <strong>Agent Storessa</strong> (<strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Agent Store</strong>). Julkaisu tekee valmistellun kopion: jokainen, joka palkkaa sen, saa oman itsenäisen agenttinsa, ja sinun agenttisi ja sen käyttöoikeudet pysyvät sinun.",
     "figureAlt": "Agentin Käyttöoikeudet, avattu Tarkemmat-välilehdeltä: kuka voi käyttää sitä, kuka voi muuttaa sitä ja painike Siirrä omistajuus tiimille",
     "figureCaption": "Käyttöoikeudet: kuka voi käyttää agenttia ja kuka voi muuttaa sitä."
   },
@@ -208,7 +221,7 @@
       "Paina <strong>Lisää asiantuntija</strong>. Myöhemmin voit kytkeä pois <strong>Käytettävissä siirrettäväksi</strong> -kytkimen, jotta työtä ei enää anneta sille, tai <strong>Poista</strong> sen tiimistä."
     ],
     "notes": [
-      "Agent Designer voi suunnitella koko tiimin kanssasi keskustelussaan ja näyttää kaavion ennen tallentamista.",
+      "HR-päällikkö voi suunnitella koko tiimin kanssasi keskustelussaan ja näyttää kaavion ennen tallentamista.",
       "Koordinoija ei koskaan lainaa omia käyttöoikeuksiaan. Jokainen asiantuntija työskentelee omilla asetuksillaan ja sen henkilön käyttöoikeuksilla, joka pyysi työtä.",
       "Yhtä työtä varten agentti voi myös käynnistää tilapäisen apurin. Apurit näkyvät kohdassa <strong>Tarkemmat</strong> → <strong>Toiminta</strong> → <strong>Käynnistämänsä apurit</strong>, eivätkä ne koskaan tallennu tiimiin.",
       "Kun työ on käynnissä, valitse se kaaviosta nähdäksesi sen haarat; <strong>Pysäytä työ</strong> pysäyttää sen."

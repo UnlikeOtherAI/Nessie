@@ -4,7 +4,7 @@
     "title": "Hol találja",
     "items": [
       "A bal oldali sávban: <strong>Admin</strong> → <strong>Ügynökök</strong>. A listának három lapja van: <strong>Sajátjaim</strong>, <strong>Megosztott</strong> és <strong>Beépített</strong>.",
-      "A lista tetején az <strong>Új ügynök</strong>, vagy a <strong>Létrehozás</strong> menü → <strong>Ügynök</strong> új ügynököt indít.",
+      "A lista tetején az <strong>Ügynök felvétele</strong>, vagy a <strong>Létrehozás</strong> menü → <strong>Ügynök</strong> ugyanezt a folyamatot indítja.",
       "Válasszon ki egy ügynököt a listából az oldalának megnyitásához. Az oldalon a <strong>Beszélgetés megnyitása</strong> gombbal beszélhet vele.",
       "Egy ügynökkel folytatott beszélgetésben az <strong>Ügynök oldalának megnyitása</strong> a címsorban megnyitja az oldalát. Kis képernyőn a <strong>További oldalműveletek</strong> alatt található."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Az Ön Személyi asszisztense.</strong> Mindenkinek van ilyen. A beszélgetése csak Önnek látható, és ott az Ön jogosultságaival dolgozik: az Ön dokumentumaival, fiókjaival, projektjeivel.",
       "<strong>Beépített ügynökök.</strong> A <strong>A Nessie biztosítja</strong> jelöléssel szerepelnek, és minden csapatban ugyanazok. Mindegyikkel van Önnek egy privát beszélgetése, ott az Ön jogosultságaival dolgozik, és csak akkor változnak, amikor a Nessie frissül.",
-      "<strong>Saját ügynökei.</strong> Azok, amelyeket a csapata hoz létre. Egy privát ügynök a <strong>Sajátjaim</strong> alatt, egy megosztott pedig a <strong>Megosztott</strong> alatt jelenik meg."
+      "<strong>Saját ügynökei.</strong> Azok, amelyeket Ön vesz fel. Az az ügynök, amely csak Önnek dolgozik, a <strong>Sajátjaim</strong> alatt jelenik meg; az, amely az egész csapatnak dolgozik, a <strong>Megosztott</strong> alatt."
     ],
     "builtInIntro": "A beépített ügynökök:",
     "builtIn": [
-      "<strong>Ügynöktervező</strong> — Önnel együtt tervez és állít be ügynököket és ügynökcsapatokat.",
+      "<strong>HR-vezető</strong> — Önnel együtt vesz fel és állít be ügynököket és ügynökcsapatokat.",
       "<strong>Szállítási vezető</strong> — egy kért eredményt visz végig a tervezésen, a szakértői munkán, az ellenőrzésen és a kézbesítésen.",
       "<strong>Projektvezető</strong> — szervezi a projekttáblákat, és eldönti, mely ügynökök dolgoznak a jegyeken, és hogyan.",
       "<strong>Irányítópult-tervező</strong> — az Ön adataiból irányítópultokat épít.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Ügynök létrehozása az Ügynöktervezővel",
-    "intro": "A leggyorsabb mód, ha leírja az ügynököt, és az Ügynöktervező beállítja.",
+    "title": "Ügynök felvétele a HR-vezetővel",
+    "intro": "A leggyorsabb mód, ha elmondja a HR-vezetőnek, mi viszi el az idejét, vagy milyen munkát kell elvégezni.",
     "steps": [
-      "Nyissa meg az <strong>Admin</strong> → <strong>Ügynökök</strong> → <strong>Új ügynök</strong> menüpontot. A <strong>Létrehozás</strong> lap van megnyitva.",
-      "A csevegésben a saját szavaival írja le az ügynököt: mire való, kivel dolgozik, és mit nem tehet soha.",
-      "Az Ügynöktervező megkérdezi, mit kell még tudnia, és kitölti a csevegés melletti <strong>Vázlatot</strong>: név, szerep, utasítások, modell, webes hozzáférés és az, hogy ki használhatja.",
+      "Nyissa meg az <strong>Admin</strong> → <strong>Ügynökök</strong> → <strong>Ügynök felvétele</strong> menüpontot. A <strong>Feladat leírása</strong> lap van megnyitva.",
+      "A csevegésben a saját szavaival írja le a feladatot: mit kell elvégezni, kivel dolgozik az ügynök, és mit nem tehet soha.",
+      "A HR-vezető megkérdezi, mit kell még tudnia, és kérheti, hogy megnézhessen egy olyan rendszert, amelyet a csapata csatlakoztatott. Ezután kész ügynököt ajánl az Ügynök-áruházból, vagy új ügynököt állít be, és kitölti a csevegés melletti <strong>Vázlatot</strong>: név, szerep, utasítások, modell, webes hozzáférés és az, hogy kinek dolgozik.",
       "A vázlat bármely részét módosíthatja a <strong>Részletek szerkesztése</strong> gombbal, vagy folytathatja a beszélgetést. Az <strong>Újrakezdés</strong> kiüríti a vázlatot.",
-      "Nyomja meg az <strong>Ügynök létrehozása</strong> gombot. Megnyílik a beszélgetése az új ügynökkel, és készen áll a munkára. Ha a beszélgetés nem nyílik meg, válassza a <strong>Beszélgetés megnyitása</strong> lehetőséget, és próbálja újra a már létrehozott ügynökkel."
+      "Válassza ki, kinek dolgozik: <strong>Csak én</strong> vagy <strong>Az egész csapat</strong>, majd nyomja meg a <strong>Vegyen fel</strong> gombot. Megnyílik a beszélgetése az új ügynökkel, és készen áll a munkára. Ha a beszélgetés nem nyílik meg, válassza a <strong>Beszélgetés megnyitása</strong> lehetőséget, és próbálja újra a már felvett ügynökkel."
     ],
-    "continue": "A <strong>Folytatás a csevegésben</strong> a beszélgetést az Ön saját beszélgetésébe viszi át az Ügynöktervezővel, a vázlattal együtt. Ott több, egymással együtt dolgozó ügynököt is be lehet állítani, és a mentés előtt megmutatja a tervet.",
-    "figureAlt": "Új ügynök a Létrehozás lapon: az Ügynöktervező csevegése az egyik oldalon, a vázlatban lévő ügynök a másikon",
-    "figureCaption": "Új ügynök → Létrehozás. A vázlat kitöltődik, ahogy leírja az ügynököt.",
-    "phoneAlt": "Új ügynök telefonon, az Ügynöktervező csevegésével"
+    "continue": "A <strong>Folytatás a csevegésben</strong> a beszélgetést az Ön saját beszélgetésébe viszi át a HR-vezetővel, a vázlattal együtt. Ott több, egymással együtt dolgozó ügynököt is be lehet állítani, és a mentés előtt megmutatja a tervet.",
+    "figureAlt": "Ügynök felvétele megnyitott Feladat leírása lappal: a HR-vezető csevegése az egyik oldalon, a vázlatban lévő ügynök a másikon",
+    "figureCaption": "Ügynök felvétele → Feladat leírása. A vázlat kitöltődik, ahogy leírja a feladatot.",
+    "phoneAlt": "Ügynök felvétele telefonon, a HR-vezető csevegésével"
   },
   "advanced": {
     "title": "Minden beállítást maga adjon meg",
     "steps": [
-      "Nyissa meg az <strong>Új ügynök</strong> pontot, és válassza a <strong>Speciális</strong> lapot.",
+      "Nyissa meg az <strong>Ügynök felvétele</strong> pontot, és válassza a <strong>Speciális</strong> lehetőséget.",
       "Az <strong>Azonosság</strong> alatt adjon neki <strong>Nevet</strong> és <strong>Rövid leírást</strong>, amely a neve mellett jelenik meg.",
       "A <strong>Mit csinál</strong> alatt írja meg az <strong>Utasításait</strong>: mire való, és hogyan közelítse meg a munkát.",
       "A <strong>Modell</strong> alatt válassza ki, mennyire legyen képes.",
-      "A <strong>Hozzáférés</strong> alatt kapcsolja be a <strong>Megosztás a csapattal</strong> lehetőséget, ha a csapata csatornákban is használhatja, vagy hagyja kikapcsolva, hogy csak Ön használhassa.",
-      "A <strong>Eszközök és alkalmazások</strong> alatt kapcsoljon ki mindent, amit nem használhat, majd nyomja meg az <strong>Ügynök létrehozása</strong> gombot. Megnyílik a beszélgetése az új ügynökkel."
+      "Válassza ki, kinek dolgozik: <strong>Az egész csapat</strong>, ha a csapata csatornákban is használhatja, vagy <strong>Csak én</strong>, hogy csak Ön használhassa.",
+      "Az <strong>Eszközök és alkalmazások</strong> alatt kapcsoljon ki mindent, amit nem szabad használnia, majd nyomja meg a <strong>Vegyen fel</strong> gombot. Megnyílik a beszélgetése az új ügynökkel."
     ],
     "note": "A beépített eszközök bekapcsolva indulnak, hacsak ki nem kapcsolja őket; a csatlakoztatott alkalmazások és a védett eszközök kikapcsolva indulnak."
+  },
+  "hireFromStore": {
+    "title": "Ügynök felvétele az Ügynök-áruházból",
+    "intro": "Az Ügynök-áruházban a csapatok által közzétett, kész ügynökök vannak. Egyet felvenni gyorsabb, mint a feladatot a semmiből leírni.",
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Ügynökök</strong> → <strong>Ügynök-áruház</strong> menüpontot, és keressen a feladathoz illő ügynököt.",
+      "Nyissa meg, és olvassa el, mit csinál. A <strong>Mit tartalmaz</strong> felsorolja az utasításait, dokumentumait és ütemezéseit, a <strong>Mit fog kérni</strong> pedig a hozzáféréseket és alkalmazásokat, amelyekre még szüksége van.",
+      "Nyomja meg a <strong>Vegyen fel</strong> gombot.",
+      "Válassza ki, kinek dolgozik: <strong>Csak én</strong> vagy <strong>Az egész csapat</strong>. Ez a felvétel után már nem módosítható.",
+      "Válassza ki a <strong>Modell</strong>jét, majd nyomja meg még egyszer a <strong>Vegyen fel</strong> gombot."
+    ],
+    "result": "Az ügynök az Ön saját másolataként érkezik, előzmények nélkül, kikapcsolt ütemezésekkel. Még szüksége lehet hozzáférésre vagy egy csatlakoztatott alkalmazásra; az oldala megmutatja, mi hiányzik.",
+    "headOfHr": "A HR-vezetőnek azt is elmondhatja, mire van szüksége. Az Ügynök-áruházban tud keresni, és a beszélgetésben felvehet Önnek egy ügynököt."
   },
   "page": {
     "title": "Az ügynök oldala",
@@ -69,7 +82,7 @@
     "figureAlt": "Egy ügynök oldala a Névjegy lapon, a lapok sorával a Névjegytől a Speciálisig",
     "figureCaption": "Egy ügynök oldala. Minden lap a beállítás egy részét fedi le.",
     "assistantTitle": "Segítség egy ügynök módosításához",
-    "assistant": "Olyan ügynöknél, amelyet kezel, nyissa meg a cím sorának jobb szélén lévő <strong>Asszisztens</strong> gombot, kis képernyőn pedig a <strong>További oldalműveletek</strong> menüből. Először a kiemelt <strong>Tervezési asszisztens</strong> nyílik meg. Kérje, hogy módosítsa az ügynök utasításait, nevét, szerepét, modelljét vagy eszközeit. Írásos útmutatóért váltson a <strong>Súgó</strong> lapra, az oldallal kapcsolatos általános segítségért pedig az <strong>Asszisztens</strong> lapra. A panel bezárása és újranyitása a Tervezési asszisztenshez visz vissza, és megőrzi a beszélgetését és a félbehagyott üzenetét. A Tervezési asszisztens az utasítások betöltése után érhető el, kivéve a Készségek és az Emlékek lapon."
+    "assistant": "Olyan ügynöknél, amelyet kezel, nyissa meg a cím sorának jobb szélén lévő <strong>Asszisztens</strong> gombot, kis képernyőn pedig a <strong>További oldalműveletek</strong> menüből. Először a kiemelt <strong>HR-vezető</strong> nyílik meg. Kérje, hogy módosítsa az ügynök utasításait, nevét, szerepét, modelljét vagy eszközeit. Írásos útmutatóért váltson a <strong>Súgó</strong> lapra, az oldallal kapcsolatos általános segítségért pedig az <strong>Asszisztens</strong> lapra. A panel bezárása és újranyitása a HR-vezetőhöz visz vissza, és megőrzi a beszélgetését és a félbehagyott üzenetét. A HR-vezető az utasítások betöltése után érhető el, kivéve a Készségek és az Emlékek lapon."
   },
   "instructions": {
     "title": "Mondja meg neki, mit tegyen",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Privát</strong> — csak Ön láthatja és üzenhet az ügynöknek, és az csak az Ön privát beszélgetésében dolgozik.",
       "<strong>Megosztott</strong> — az ügynök megosztott csatornákban dolgozhat. Akik látják ezeket a csatornákat, megtalálhatják; akik ide írhatnak, megszólíthatják. A csatornához a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából adhatja hozzá.",
-      "Hogy egy ügynök privát vagy megosztott, azt létrehozáskor választja ki, és utólag nem lehet megváltoztatni."
+      "Hogy egy ügynök kinek dolgozik, csak Önnek vagy az egész csapatnak, azt felvételkor választja ki, és utólag nem lehet megváltoztatni."
     ],
     "ownershipIntro": "A <strong>Speciális</strong> → <strong>Hozzáférés</strong> → <strong>Ki használhatja</strong> menüpontban látható, ki kezeli az ügynököt:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Tulajdonjog átadása a csapatnak</strong> — mindenki, aki csatornán keresztül elérheti az ügynököt, szerkesztheti annak utasításait, modelljét, eszközeit és korlátait. A <strong>Csapat tulajdona</strong> jelöléssel szerepel.",
       "<strong>Tulajdonjog átvétele</strong> — a csapat tulajdonában lévő ügynököt ismét Önéve teszi, így azt csak Ön és a szervezet tulajdonosai és adminisztrátorai szerkeszthetik."
     ],
-    "store": "Ha más csapatoknak is másolatot szeretne adni, tegye közzé az <strong>Ügynök-áruházban</strong> (<strong>Admin</strong> → <strong>Ügynök-áruház</strong>). A közzététel előkészített másolatot készít: aki telepíti, saját, független ügynököt kap, az Ön ügynöke és annak hozzáférése pedig az Öné marad.",
+    "store": "Ha más csapatoknak is másolatot szeretne adni, tegye közzé az <strong>Ügynök-áruházban</strong> (<strong>Admin</strong> → <strong>Ügynökök</strong> → <strong>Ügynök-áruház</strong>). A közzététel előkészített másolatot készít: aki felveszi, saját, független ügynököt kap, az Ön ügynöke és annak hozzáférése pedig az Öné marad.",
     "figureAlt": "Egy ügynök Hozzáférés része a Speciálisból megnyitva: ki használhatja, ki módosíthatja, és a Csapatnak átadás gomb",
     "figureCaption": "Hozzáférés: ki használhatja az ügynököt, és ki módosíthatja."
   },
@@ -208,7 +221,7 @@
       "Nyomja meg a <strong>Szakértő hozzáadása</strong> gombot. Később az <strong>Elérhető átadásra</strong> lehetőség kikapcsolásával leállíthatja a munkaátadást, vagy az <strong>Eltávolítás</strong> gombbal kiveheti a csapatból."
     ],
     "notes": [
-      "Az Ügynöktervező a csevegésében Önnel együtt megtervezheti az egész csapatot, és mentés előtt megmutatja a diagramot.",
+      "A HR-vezető a csevegésében Önnel együtt megtervezheti az egész csapatot, és mentés előtt megmutatja a diagramot.",
       "A koordinátor soha nem adja kölcsön a saját hozzáférését. Minden szakértő a saját beállításaival és a kérő személy hozzáférésével dolgozik.",
       "Egy konkrét feladathoz az ügynök ideiglenes segítőt is indíthat. A segítők a <strong>Speciális</strong> → <strong>Aktivitás</strong> → <strong>Az általa indított segítők</strong> alatt jelennek meg, és soha nem mentődnek a csapatba.",
       "Ha egy feladat fut, a diagramon kiválasztva láthatja az ágait; a <strong>Feladat leállítása</strong> megállítja."

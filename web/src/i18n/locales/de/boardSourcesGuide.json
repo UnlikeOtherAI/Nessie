@@ -92,11 +92,11 @@
   "triage": {
     "title": "Neue GitHub-Issues sichten",
     "text": [
-      "Bitten Sie Ihren CTO oder den Agent Designer, neue Issues aus einem verbundenen GitHub-Repository zu sichten. Sagen Sie, welches Board verwendet werden soll, wie Labels und Priorität vergeben werden und wann ein Duplikat geschlossen werden darf. Zum Beispiel: „Ordne neue Kelpie-Issues den Labels Bugs und Feature-Wünsche zu, setze die Priorität, und verknüpfe echte Duplikate und schließe sie. Lass unsichere Duplikate offen. Nur sichten; nichts umsetzen.“ Der Agent ermittelt Projekt, Repository und seine eigene Identität für Sie; interne IDs müssen Sie nicht angeben."
+      "Bitten Sie Ihren CTO oder die HR-Leitung, neue Issues aus einem verbundenen GitHub-Repository zu sichten. Sagen Sie, welches Board verwendet werden soll, wie Labels und Priorität vergeben werden und wann ein Duplikat geschlossen werden darf. Zum Beispiel: „Ordne neue Kelpie-Issues den Labels Bugs und Feature-Wünsche zu, setze die Priorität, und verknüpfe echte Duplikate und schließe sie. Lass unsichere Duplikate offen. Nur sichten; nichts umsetzen.“ Der Agent ermittelt Projekt, Repository und seine eigene Identität für Sie; interne IDs müssen Sie nicht angeben."
     ],
     "steps": [
       "Verbinden Sie das Repository unter <strong>Board-Einstellungen…</strong> → <strong>Verbundene Quellen</strong> mit <strong>Lesen und schreiben</strong>. Nessie registriert Live-Aktualisierungen, sofern das verbundene GitHub-Konto Webhooks erlaubt.",
-      "Die Regel muss ein Organisationsinhaber oder Administrator anfordern. In einer direkten Unterhaltung kann der CTO seine eigenen Trigger einrichten, wenn sein Besitzer ihm die Berechtigung <strong>Projektbediener</strong> erteilt hat. Oder bitten Sie den Agent Designer, den CTO einzurichten. Der CTO muss bereits einem öffentlichen Kanal dieses Projekts angehören und die nötigen Ticket-Werkzeuge haben.",
+      "Die Regel muss ein Organisationsinhaber oder Administrator anfordern. In einer direkten Unterhaltung kann der CTO seine eigenen Trigger einrichten, wenn sein Besitzer ihm die Berechtigung <strong>Projektbediener</strong> erteilt hat. Oder bitten Sie die HR-Leitung, den CTO einzurichten. Der CTO muss bereits einem öffentlichen Kanal dieses Projekts angehören und die nötigen Ticket-Werkzeuge haben.",
       "Der Agent antwortet mit einem Link zum gespeicherten Trigger. Öffnen Sie ihn, um Repository, Anweisungen und Ziel zu prüfen. Dieselbe Regel finden Sie unter <strong>Admin</strong> → <strong>Automatisierungen</strong> mit dem Ereignis <strong>Neues GitHub-Issue</strong>. Dort können Sie sie pausieren oder bearbeiten, oder Sie bitten den Agenten darum."
     ],
     "after": [

@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agenter",
-        "summary": "Lag agenter, snakk med dem og sett dem i arbeid etter planer og hendelser."
+        "summary": "Ansett agenter, snakk med dem og sett dem i arbeid etter planer og hendelser."
       },
       "projects": {
         "label": "Prosjekter og tavler",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agenter",
       "title": "Agenter",
-      "summary": "Opprett en agent, fortell den hva den skal gjøre, og velg hva den kan bruke og hvem som kan arbeide med den."
+      "summary": "Ansett en agent, fortell den hva den skal gjøre, og velg hva den kan bruke og hvem som arbeider med den."
     },
     "agentConversations": {
       "navLabel": "Arbeide med en agent",

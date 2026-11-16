@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agents",
-        "summary": "Maak agents, praat met ze en zet ze aan het werk met planningen en gebeurtenissen."
+        "summary": "Neem agents aan, praat met ze en zet ze aan het werk met planningen en gebeurtenissen."
       },
       "projects": {
         "label": "Projecten en borden",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agents",
       "title": "Agents",
-      "summary": "Maak een agent, beschrijf de taak en bepaal welke tools die mag gebruiken en wie ermee kan werken."
+      "summary": "Neem een agent aan, beschrijf de taak en bepaal welke tools die mag gebruiken en wie ermee werkt."
     },
     "agentConversations": {
       "navLabel": "Met een agent werken",

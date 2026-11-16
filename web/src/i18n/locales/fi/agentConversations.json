@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Jokainen kortti vastataan kerran. Kortti, johon ei vastata, vanhenee, eikä mitään tapahdu.",
-      "Joissakin korteissa on useampi vastausvaihtoehto. Agent Designerin ehdotuksessa on esimerkiksi <strong>Hyväksy</strong>, <strong>Muokkaa</strong> ja <strong>Hylkää</strong>.",
+      "Joissakin korteissa on useampi vastausvaihtoehto. HR-päällikön ehdotuksessa on esimerkiksi <strong>Palkkaa minut</strong>, <strong>Muokkaa</strong> ja <strong>Hylkää</strong>.",
       "Jos sinun pitää hyväksyä asia, mutta et näe kyseistä keskustelua, kortti tulee myös Personal Assistant -keskusteluusi.",
       "Omasta Gmailistasi lähtevästä sähköpostista <strong>Hyväksy, äläkä kysy uudelleen</strong> tai <strong>Lopeta sähköpostin lähettämisen kysyminen</strong> (<strong>tänään</strong>, <strong>30 päivän ajan</strong> tai <strong>kunnes kytken pois</strong>) tallentaa säännön. Voit perua sen kohdassa <strong>Yhdistetyt tilit</strong>. Sääntö ei koskaan koske aikataulua tai automaatiota.",
       "Hyväksyntöjen erillistä luetteloa ei ole. Ne ovat aina siinä keskustelussa, josta ne tulivat."
     ],
-    "figureAlt": "Agent Designerin kortti, joka ehdottaa myyntiagenttia, ja vaihtoehdot Hyväksy, Muokkaa ja Hylkää",
+    "figureAlt": "HR-päällikön kortti, joka ehdottaa myyntiagenttia, ja vaihtoehdot Palkkaa minut, Muokkaa ja Hylkää",
     "figureCaption": "Kortti on kysymys ja vastaus samassa paikassa."
   },
   "cards": {

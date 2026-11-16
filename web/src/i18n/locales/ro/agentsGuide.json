@@ -4,7 +4,7 @@
     "title": "Unde îl găsiți",
     "items": [
       "<strong>Admin</strong> în bara din stânga → <strong>Agenți</strong>. Lista are trei file: <strong>Ale mele</strong>, <strong>Partajate</strong> și <strong>Încorporat</strong>.",
-      "<strong>Agent nou</strong> din partea de sus a listei, sau meniul <strong>Creați</strong> → <strong>Agent</strong>, pornește unul nou.",
+      "<strong>Angajați un agent</strong> din partea de sus a listei, sau meniul <strong>Creați</strong> → <strong>Agent</strong>, pornește același flux.",
       "Selectați un agent din listă ca să-i deschideți pagina. <strong>Deschide conversația</strong> de pe această pagină deschide discuția cu el.",
       "Într-o conversație cu un singur agent, <strong>Deschideți pagina agentului</strong> din bara de titlu deschide pagina lui. Pe un ecran mic se află sub <strong>Mai multe acțiuni pe pagină</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Asistentul dvs. personal.</strong> Îl are fiecare. Conversația lui vă este privată, iar acolo lucrează cu permisiunile dvs.: documentele, conturile și proiectele dvs.",
       "<strong>Agenții încorporați.</strong> Sunt marcați cu <strong>Furnizat de Nessie</strong> și sunt la fel în fiecare echipă. Fiecare are o conversație privată cu dvs., lucrează acolo cu permisiunile dvs. și se modifică doar când Nessie este actualizată.",
-      "<strong>Agenții proprii.</strong> Cei pe care îi creează echipa dvs. Un agent privat apare sub <strong>Ale mele</strong>; unul partajat, sub <strong>Partajate</strong>."
+      "<strong>Agenții proprii.</strong> Cei pe care îi angajați dvs. Un agent care lucrează doar pentru dvs. apare sub <strong>Ale mele</strong>; unul care lucrează pentru toată echipa, sub <strong>Partajate</strong>."
     ],
     "builtInIntro": "Agenții încorporați sunt:",
     "builtIn": [
-      "<strong>Agent Designer</strong> — proiectează și configurează, împreună cu dvs., agenți și echipe de agenți.",
+      "<strong>Manager HR</strong> — angajează și configurează, împreună cu dvs., agenți și echipe de agenți.",
       "<strong>Delivery Manager</strong> — conduce un rezultat solicitat prin planificare, lucru de specialitate, verificare și livrare.",
       "<strong>Project Manager</strong> — organizează panourile de proiect și decide ce agenți lucrează tichetele și cum.",
       "<strong>Dashboard Designer</strong> — construiește tablouri de bord din datele dvs.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Creați un agent cu Agent Designer",
-    "intro": "Cel mai rapid mod este să descrieți agentul și să lăsați Agent Designer să-l configureze.",
+    "title": "Angajați un agent cu managerul HR",
+    "intro": "Cel mai rapid mod este să-i spuneți managerului HR ce vă răpește timpul sau ce treabă trebuie făcută.",
     "steps": [
-      "Deschideți <strong>Admin</strong> → <strong>Agenți</strong> → <strong>Agent nou</strong>. Fila <strong>Creați</strong> este deschisă.",
-      "În chat, descrieți agentul cu propriile cuvinte: pentru ce este, cu cine lucrează și ce nu trebuie să facă niciodată.",
-      "Agent Designer vă întreabă ce mai trebuie să știe și completează <strong>Ciornă</strong>-ul de lângă chat: nume, rol, instrucțiuni, model, acces la web și cine îl poate folosi.",
+      "Deschideți <strong>Admin</strong> → <strong>Agenți</strong> → <strong>Angajați un agent</strong>. <strong>Descrieți sarcina</strong> este deschisă.",
+      "În chat, descrieți sarcina cu propriile cuvinte: ce trebuie făcut, cu cine lucrează agentul și ce nu trebuie să facă niciodată.",
+      "Managerul HR vă întreabă ce mai trebuie să știe și poate cere să se uite într-un sistem conectat de echipa dvs. Apoi recomandă un agent gata făcut din Agent Store sau configurează unul nou și completează <strong>Ciornă</strong>-ul de lângă chat: nume, rol, instrucțiuni, model, acces la web și pentru cine lucrează.",
       "Modificați orice în ciornă cu <strong>Editați detaliile</strong> sau continuați discuția. <strong>Începeți din nou</strong> o golește.",
-      "Apăsați <strong>Creați agent</strong>. Se deschide conversația dvs. cu noul agent, iar acesta este gata să lucreze. Dacă conversația nu se deschide, alegeți <strong>Deschide conversația</strong> pentru a încerca din nou cu agentul deja creat."
+      "Alegeți pentru cine lucrează, <strong>Doar eu</strong> sau <strong>Toată echipa</strong>, și apăsați <strong>Angajați-mă</strong>. Se deschide conversația dvs. cu noul agent, iar acesta este gata să lucreze. Dacă conversația nu se deschide, alegeți <strong>Deschide conversația</strong> pentru a încerca din nou cu agentul deja angajat."
     ],
-    "continue": "<strong>Continuați în chat</strong> mută conversația în propria conversație cu Agent Designer, cu ciorna preluată. Acolo poate configura și mai mulți agenți care lucrează împreună și vă poate arăta planul înainte ca ceva să fie salvat.",
-    "figureAlt": "Agent nou pe fila Creați: chatul Agent Designer pe o parte și agentul din ciornă pe cealaltă",
-    "figureCaption": "Agent nou → Creați. Ciorna se completează pe măsură ce descrieți agentul.",
-    "phoneAlt": "Agent nou pe un telefon, cu chatul Agent Designer"
+    "continue": "<strong>Continuați în chat</strong> mută conversația în propria conversație cu managerul HR, cu ciorna preluată. Acolo poate configura și mai mulți agenți care lucrează împreună și vă poate arăta planul înainte ca ceva să fie salvat.",
+    "figureAlt": "Angajați un agent cu Descrieți sarcina deschis: chatul managerului HR pe o parte și agentul din ciornă pe cealaltă",
+    "figureCaption": "Angajați un agent → Descrieți sarcina. Ciorna se completează pe măsură ce descrieți sarcina.",
+    "phoneAlt": "Angajați un agent pe un telefon, cu chatul managerului HR"
   },
   "advanced": {
     "title": "Setați singur fiecare opțiune",
     "steps": [
-      "Deschideți <strong>Agent nou</strong> și alegeți fila <strong>Avansat</strong>.",
+      "Deschideți <strong>Angajați un agent</strong> și alegeți <strong>Avansat</strong>.",
       "La <strong>Identitate</strong>, dați-i un <strong>Nume</strong> și o <strong>Descriere scurtă</strong>, care se afișează lângă numele lui.",
       "La <strong>Ce face</strong>, scrieți <strong>Instrucțiuni</strong>: pentru ce este și cum trebuie să lucreze.",
       "La <strong>Model</strong>, alegeți cât de capabil trebuie să fie.",
-      "La <strong>Acces</strong>, activați <strong>Partajat cu echipa</strong> pentru un agent pe care echipa îl poate folosi în canale sau lăsați-l dezactivat, ca doar dumneavoastră să-l folosiți.",
-      "La <strong>Instrumente și aplicații</strong>, dezactivați tot ce nu trebuie să folosească, apoi apăsați <strong>Creați agent</strong>. Se deschide conversația dvs. cu noul agent."
+      "Alegeți pentru cine lucrează: <strong>Toată echipa</strong> pentru un agent pe care echipa îl poate folosi în canale, sau <strong>Doar eu</strong>, ca doar dumneavoastră să-l folosiți.",
+      "La <strong>Instrumente și aplicații</strong>, dezactivați tot ce nu trebuie să folosească, apoi apăsați <strong>Angajați-mă</strong>. Se deschide conversația dvs. cu noul agent."
     ],
     "note": "Instrumentele încorporate sunt pornite, dacă nu le dezactivați; aplicațiile conectate și instrumentele protejate sunt dezactivate implicit."
+  },
+  "hireFromStore": {
+    "title": "Angajați un agent din Agent Store",
+    "intro": "Agent Store conține agenți gata făcuți, publicați de echipe. Să angajați unul este mai rapid decât să descrieți sarcina de la zero.",
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Agenți</strong> → <strong>Agent Store</strong> și găsiți un agent potrivit sarcinii.",
+      "Deschideți-l pentru a citi ce face. <strong>Ce include</strong> enumeră instrucțiunile, documentele și programele lui, iar <strong>Ce va cere</strong> enumeră accesul și aplicațiile de care mai are nevoie.",
+      "Apăsați <strong>Angajați-mă</strong>.",
+      "Alegeți pentru cine lucrează: <strong>Doar eu</strong> sau <strong>Toată echipa</strong>. Nu se mai poate schimba după angajare.",
+      "Alegeți <strong>Modelul</strong> lui, apoi apăsați din nou <strong>Angajați-mă</strong>."
+    ],
+    "result": "Agentul sosește ca propria dvs. copie, fără istoric și cu programele dezactivate. Poate avea încă nevoie de acces sau de o aplicație conectată; pagina lui arată ce lipsește.",
+    "headOfHr": "Îi puteți spune și managerului HR ce vă trebuie. Poate căuta în Agent Store și poate angaja un agent pentru dvs. în conversație."
   },
   "page": {
     "title": "Pagina agentului",
@@ -69,7 +82,7 @@
     "figureAlt": "Pagina unui agent pe fila Despre, cu rândul de file de la Despre până la Avansat",
     "figureCaption": "Pagina unui agent. Fiecare filă este o parte a configurării lui.",
     "assistantTitle": "Obțineți ajutor pentru modificarea unui agent",
-    "assistant": "Pentru un agent pe care îl gestionați, deschideți <strong>Asistent</strong> din dreapta extremă a barei de titlu sau din <strong>Mai multe acțiuni pe pagină</strong> pe un ecran mic. Se deschide mai întâi <strong>Design Assistant</strong>, evidențiat. Cereți-i să schimbe instrucțiunile, numele, rolul, modelul sau instrumentele agentului. Puteți comuta la <strong>Ajutor</strong> pentru ghidaj scris sau la <strong>Asistent</strong> pentru ajutor general pe pagină. Închiderea și redeschiderea panoului vă readuce la Design Assistant și păstrează conversația și mesajul nefinalizat. Design Assistant este disponibil după încărcarea instrucțiunilor, cu excepția paginilor Competențe și Amintiri."
+    "assistant": "Pentru un agent pe care îl gestionați, deschideți <strong>Asistent</strong> din dreapta extremă a barei de titlu sau din <strong>Mai multe acțiuni pe pagină</strong> pe un ecran mic. Se deschide mai întâi <strong>Managerul HR</strong>, evidențiat. Cereți-i să schimbe instrucțiunile, numele, rolul, modelul sau instrumentele agentului. Puteți comuta la <strong>Ajutor</strong> pentru ghidaj scris sau la <strong>Asistent</strong> pentru ajutor general pe pagină. Închiderea și redeschiderea panoului vă readuce la managerul HR și păstrează conversația și mesajul nefinalizat. Managerul HR este disponibil după încărcarea instrucțiunilor, cu excepția paginilor Competențe și Amintiri."
   },
   "instructions": {
     "title": "Spuneți-i ce să facă",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Privat</strong> — doar dumneavoastră puteți vedea agentul și îi puteți scrie, iar el lucrează doar în conversația dvs. privată cu el.",
       "<strong>Partajate</strong> — agentul poate lucra în canalele partajate. Persoanele care pot vedea aceste canale îl pot găsi; cele care pot posta acolo îi pot scrie direct. Adăugați-l într-un canal din <strong>Detalii</strong> → <strong>Agenți</strong> al canalului.",
-      "Dacă un agent este privat sau partajat se alege la creare și nu mai poate fi schimbat ulterior."
+      "Pentru cine lucrează un agent, doar pentru dvs. sau pentru toată echipa, se alege la angajare și nu mai poate fi schimbat ulterior."
     ],
     "ownershipIntro": "<strong>Avansat</strong> → <strong>Acces</strong> → <strong>Cine îl poate folosi</strong> arată cine gestionează agentul:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Transferați proprietatea echipei</strong> — oricine poate ajunge la agent printr-un canal poate modifica apoi instrucțiunile, modelul, instrumentele și limitele lui. Apare ca <strong>Deținut de echipă</strong>.",
       "<strong>Preiați proprietatea</strong> — redă un agent deținut de echipă în proprietatea dumneavoastră, astfel încât să-l puteți modifica doar dumneavoastră și proprietarii și administratorii organizației."
     ],
-    "store": "Ca să dați altor echipe o copie, publicați-l în <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicarea creează o copie pregătită: oricine o instalează primește un agent independent, propriu, iar agentul dvs. și accesul lui rămân ale dvs.",
+    "store": "Ca să dați altor echipe o copie, publicați-l în <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agenți</strong> → <strong>Agent Store</strong>). Publicarea creează o copie pregătită: oricine o angajează primește un agent independent, propriu, iar agentul dvs. și accesul lui rămân ale dvs.",
     "figureAlt": "Accesul unui agent, deschis din Avansat: cine îl poate folosi, cine îl poate modifica și butonul Transferați proprietatea echipei",
     "figureCaption": "Acces: cine poate folosi agentul și cine îl poate modifica."
   },
@@ -208,7 +221,7 @@
       "Apăsați <strong>Adăugați specialist</strong>. Mai târziu, dezactivați <strong>Disponibil pentru delegare</strong> ca să nu-i mai dați lucru sau <strong>Elimină</strong> ca să-l scoateți din echipă."
     ],
     "notes": [
-      "Agent Designer poate proiecta împreună cu dvs. întreaga echipă, în conversația sa, și arată diagrama înainte de salvare.",
+      "Managerul HR poate proiecta împreună cu dvs. întreaga echipă, în conversația sa, și arată diagrama înainte de salvare.",
       "Un coordonator nu își împrumută niciodată propriul acces. Fiecare specialist lucrează cu propria configurare și cu accesul persoanei care a cerut lucrul.",
       "Pentru o singură sarcină, un agent poate porni și un ajutor temporar. Ajutoarele apar sub <strong>Avansat</strong> → <strong>Activitate</strong> → <strong>Ajutoarele pornite</strong> și nu se salvează niciodată în echipă.",
       "Când o sarcină rulează, selectați-o pe diagramă ca să vedeți ramurile; <strong>Oprește lucrarea</strong> o oprește."

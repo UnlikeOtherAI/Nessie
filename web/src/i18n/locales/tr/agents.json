@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "İşi tarif edin, ajan kurulmuş olsun",
-    "text": "<strong>Yeni ajan</strong>’ı açın ve Agent Designer’a neye ihtiyacınız olduğunu kendi sözlerinizle anlatın. Hâlâ neyi bilmesi gerektiğini sorar ve sohbetin yanında bir taslak doldurur — ad, talimatlar, model, web erişimi, kimin kullanabileceği. Herhangi bir şeyi değiştirin, <strong>Ajan oluştur</strong>’a basın; artık çalışmaya hazırdır.",
-    "figureAlt": "Agent Designer’ın sohbeti, yanında Delivery Helper adlı yeni bir ajanın taslağı",
-    "link": "Adım adım: <guide>bir ajan oluşturun</guide>."
+    "text": "<strong>Ajan işe al</strong> seçeneğini açın ve İK Müdürü’ne zamanınızı neyin aldığını ya da hangi işin yapılması gerektiğini kendi sözlerinizle anlatın. Hâlâ neyi bilmesi gerektiğini sorar, sonra Ajan Mağazası’ndan hazır bir ajan önerir ya da sohbetin yanında bir taslak doldurur — ad, talimatlar, model, web erişimi, kimin için çalışacağı. İstediğinizi değiştirin, <strong>Beni işe al</strong> düğmesine basın; artık çalışmaya hazırdır.",
+    "figureAlt": "İK Müdürü’nün sohbeti, yanında Delivery Helper adlı yeni bir ajanın taslağı",
+    "link": "Adım adım: <guide>bir ajan işe alın</guide>."
   },
   "access": {
     "title": "Yalnızca verdiğiniz erişim",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Her şeyi yapan tek bir ajan değil, uzman bir ekip",
-    "text": "Koordine eden bir ajan, işin parçalarını uzmanlara devredebilir — bir araştırmacıya, bir gözden geçirene, bir yazara — her birinin kendi modeli, talimatları ve erişimi olur. Agent Designer, bütün ekibi sizinle birlikte tasarlayabilir ve hiçbir şey kaydedilmeden önce bunu bir diyagram olarak gösterir. Ajanlar çalışırken de öğrenir; neyi hatırladıklarını okuyabilir, düzeltebilir ya da unutturabilirsiniz.",
+    "text": "Koordine eden bir ajan, işin parçalarını uzmanlara devredebilir — bir araştırmacıya, bir gözden geçirene, bir yazara — her birinin kendi modeli, talimatları ve erişimi olur. İK Müdürü, bütün ekibi sizinle birlikte tasarlayabilir ve hiçbir şey kaydedilmeden önce bunu bir diyagram olarak gösterir. Ajanlar çalışırken de öğrenir; neyi hatırladıklarını okuyabilir, düzeltebilir ya da unutturabilirsiniz.",
     "link": "Bkz. <guide>uzman ekipler</guide> ve <memories>neleri hatırladığı</memories>."
   },
   "start": {

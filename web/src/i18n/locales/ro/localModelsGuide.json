@@ -200,7 +200,7 @@
       "Dacă browserul nu se deschide, citiți mesajul roșu din dialog. <strong>Verificați din nou</strong> păstrează numele pe care l-ați scris și reia verificarea. O actualizare a computerului, conexiunea la server și o problemă de cont au mesaje diferite.",
       "Conexiunea funcționează și cu Nessie găzduit: Nessie găzduit nu se autentifică la OpenAI și nu primește datele dvs. ChatGPT. Computerul dvs. trebuie să rămână pornit și conectat.",
       "Fiecare conexiune are propria autentificare. Deconectarea elimină datele de autentificare ale acelei conexiuni de pe acest computer. Lucrul în fundal rămâne oprit până îl permiteți explicit.",
-      "Alegerea modelului se aplică agenților dvs. privați care folosesc deja această conexiune, inclusiv alegerile proprii pentru Asistentul personal și Designer. Dacă o sarcină folosește conexiunea, așteptați să se termine și alegeți din nou. O conexiune fără alegere de model păstrează alegerile existente pentru fiecare agent.",
+      "Alegerea modelului se aplică agenților dvs. privați care folosesc deja această conexiune, inclusiv alegerile proprii pentru Asistentul personal și managerul HR. Dacă o sarcină folosește conexiunea, așteptați să se termine și alegeți din nou. O conexiune fără alegere de model păstrează alegerile existente pentru fiecare agent.",
       "Același control de model îl găsiți la <strong>Admin</strong> › <strong>Computere</strong>: deschideți computerul și planurile sale ChatGPT. Datele contului dvs. și cererile către OpenAI rămân la Nessie Computer când schimbați modelul în Nessie."
     ]
   },

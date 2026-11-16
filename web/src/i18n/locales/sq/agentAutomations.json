@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Ktheni problemet e Sentry në bileta gabimesh",
     "steps": [
-      "Krijoni tri epika në tabelën e projektit për zonat që monitoroni, si Gabime - Admin, Gabime - API dhe Gabime - Aplikacione. Krijoni një agjent për triazhimin dhe zgjidhni modelin e tij.",
+      "Krijoni tri epika në tabelën e projektit për zonat që monitoroni, si Gabime - Admin, Gabime - API dhe Gabime - Aplikacione. Punësoni një agjent për triazhimin dhe zgjidhni modelin e tij.",
       "Hapni faqen e agjentit → <strong>Aktivizuesit</strong> → <strong>Shto vetë një aktivizues</strong>. Zgjidhni <strong>Webhook</strong>, pastaj <strong>Sentry</strong> te <strong>Burimi i webhook-ut</strong>.",
       "Zgjidhni <strong>Projektin e Nessie</strong>, <strong>Tabelën</strong> dhe <strong>Llojin e biletës</strong> Gabim. Te <strong>Drejto projektet e Sentry te epikat</strong>, shkruani slug-un e çdo projekti Sentry dhe zgjidhni epikën e tij.",
       "Mbajeni <strong>Problemet e reja dhe të rikthyera</strong> për të kufizuar trafikun. <strong>Çdo ngjarje gabimi</strong> kërkon Sentry Business ose Enterprise dhe një abonim në webhook gabimesh.",

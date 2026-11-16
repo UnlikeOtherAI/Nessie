@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Búðu til umboðsmanninn",
+    "title": "Ráða umboðsmanninn",
     "steps": [
       "Notaðu teymisvalið til að velja teymið sem umboðsmaðurinn vinnur fyrir. Allt hér að neðan gerist í því teymi.",
-      "Opnaðu <strong>Stjórnun</strong> › <strong>Umboðsmenn</strong> og ýttu á <strong>Nýr umboðsmaður</strong>.",
-      "Lýstu verkinu fyrir Umboðsmannahönnuðinum, til dæmis: „Sameiginlegur umboðsmaður sem rannsakar krár af listanum okkar í Skjölum, geymir það sem hann finnur í CRM-kerfinu og útbýr fyrsta tölvupóst til yfirferðar hjá okkur. Hann sendir aldrei neitt.“ Gerðu hann <strong>Sameiginlegan</strong>.",
-      "Athugaðu heitið, fyrirmælin og líkanið í <strong>Drögunum</strong>, og búðu hann síðan til. Hann birtist undir <strong>Sameiginlegir</strong>."
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Umboðsmenn</strong> og ýttu á <strong>Ráða umboðsmann</strong>.",
+      "Lýstu verkinu fyrir mannauðsstjóranum, til dæmis: „Sameiginlegur umboðsmaður sem rannsakar krár af listanum okkar í Skjölum, geymir það sem hann finnur í CRM-kerfinu og útbýr fyrsta tölvupóst til yfirferðar hjá okkur. Hann sendir aldrei neitt.“ Veldu <strong>Allt teymið</strong>.",
+      "Athugaðu heitið, fyrirmælin og líkanið í <strong>Drögunum</strong> og ýttu svo á <strong>Ráða mig</strong>. Hann birtist undir <strong>Sameiginlegir</strong>."
     ],
     "after": [
-      "Meira um að búa til og setja upp umboðsmenn: <agents>Umboðsmenn</agents>."
+      "Meira um að ráða og setja upp umboðsmenn: <agents>Umboðsmenn</agents>."
     ]
   },
   "source": {

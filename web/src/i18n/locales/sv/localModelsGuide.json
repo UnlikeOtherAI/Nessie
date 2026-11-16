@@ -200,7 +200,7 @@
       "Om webbläsaren inte öppnas läser du det röda meddelandet i dialogrutan. <strong>Kontrollera igen</strong> behåller namnet du skrev och försöker kontrollen igen. En datoruppdatering, serveranslutning och kontoproblem har var sitt meddelande.",
       "Anslutningen fungerar även med hostad Nessie: hostad Nessie loggar inte in hos OpenAI och tar inte emot dina ChatGPT-uppgifter. Din dator måste vara påslagen och ansluten.",
       "Varje anslutning har sin egen inloggning. Om du loggar ut tas den anslutningens uppgifter bort från den här datorn. Bakgrundsarbete är avstängt tills du uttryckligen tillåter det.",
-      "Modellvalet gäller för dina privata agenter som redan använder den här anslutningen, inklusive dina egna val för Personal Assistant och Designer. Om en uppgift använder anslutningen väntar du tills den är klar och väljer igen. En anslutning utan modellval behåller de befintliga valen per agent.",
+      "Modellvalet gäller för dina privata agenter som redan använder den här anslutningen, inklusive dina egna val för Personal Assistant och HR-chef. Om en uppgift använder anslutningen väntar du tills den är klar och väljer igen. En anslutning utan modellval behåller de befintliga valen per agent.",
       "Du når samma modellinställning från <strong>Admin</strong> › <strong>Datorer</strong>: öppna datorn och dess ChatGPT-planer. Dina kontouppgifter och OpenAI-förfrågningar stannar på Nessie Computer när du ändrar modellen i Nessie."
     ]
   },

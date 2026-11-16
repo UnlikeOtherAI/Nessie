@@ -26,12 +26,12 @@
     "title": "Seadista CTO agent",
     "intro": "CTO on tavaline Nessie agent, mille loot ja nimetad ise; Nessie ei paigalda sulle ühte valmis. Anna talle töö lihtsate sõnadega ja ta planeerib koos sinuga, kirjutab pileteid ning teeb kodeerimise töö.",
     "steps": [
-      "Ava <strong>Agendid</strong>, vali <strong>Uus agent</strong> ja kirjelda tööd <strong>Agendi kujundajale</strong> — näiteks „CTO, mis muudab meie plaanid piletiteks veebisaidi tahvlil ja ehitab need meie ehitamise Macis“.",
+      "Ava <strong>Agendid</strong>, vali <strong>Palka agent</strong> ja kirjelda tööd <strong>personalijuhile</strong> — näiteks „CTO, mis muudab meie plaanid piletiteks veebisaidi tahvlil ja ehitab need meie ehitamise Macis“.",
       "Lisa agent projekti kanalisse, et ta saaks tahvlit lugeda ja seal meeskonnaga rääkida.",
       "Arvuti lehel ava <strong>Agendid</strong> ja lülita CTO sisse. Muudatused salvestuvad kohe.",
       "Palu tal plaan koostada tema vestluses või projekti kanalis. Ta saab luua pileteid, kirjutada nende kirjeldused ja kontrollnimekirjad, panna neile sildid ning asetada need õigesse veergu."
     ],
-    "operator": "Selleks, et CTO saaks sinu eest seadistada ka projekte, tahvleid, veerge, silte ja pileti töövooge, saab organisatsiooni omanik või administraator talle anda <strong>projektioperaatori</strong> õiguse — küsi agendi kujundajalt või oma isiklikult assistendilt. Siis tegutseb ta täpselt sinna vestlusega inimese õigustega, ainult projekti kanalis, kus ta on, ja mitte kunagi oma ajastuse ega pileti töö kaudu. Ta ei saa muuta, kes on projektis või kes tohib arvutit kasutada."
+    "operator": "Selleks, et CTO saaks sinu eest seadistada ka projekte, tahvleid, veerge, silte ja pileti töövooge, saab organisatsiooni omanik või administraator talle anda <strong>projektioperaatori</strong> õiguse — küsi personalijuhilt või oma isiklikult assistendilt. Siis tegutseb ta täpselt sinna vestlusega inimese õigustega, ainult projekti kanalis, kus ta on, ja mitte kunagi oma ajastuse ega pileti töö kaudu. Ta ei saa muuta, kes on projektis või kes tohib arvutit kasutada."
   },
   "tickets": {
     "title": "Saada piletid arvutisse",

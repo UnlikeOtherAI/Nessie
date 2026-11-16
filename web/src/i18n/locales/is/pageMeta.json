@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Umboðsmenn",
-        "summary": "Búðu til umboðsmenn, talaðu við þá og láttu þá vinna samkvæmt áætlunum og atburðum."
+        "summary": "Ráðu umboðsmenn, talaðu við þá og láttu þá vinna samkvæmt áætlunum og atburðum."
       },
       "projects": {
         "label": "Verkefni og borð",
@@ -60,7 +60,7 @@
     "boardSourcesGuide": { "navLabel": "Tengdar heimildir", "title": "Tengdu GitHub, Jira, Linear eða Trello", "summary": "Taktu vinnu frá GitHub, Jira, Linear eða Trello inn á verkefnaspjald og veldu hvort Nessie megi breyta henni." },
     "dashboardsGuide": { "navLabel": "Mælaborð", "title": "Mælaborð", "summary": "Sýndu rauntölur úr tengdum þjónustum verkefnis og verkbeiðnum með því að lýsa því sem þú vilt sjá." },
     "agents": { "navLabel": "Gervigreindarumboðsmenn", "title": "Umboðsmenn sem vinna eins og samstarfsfólk og svara þér", "summary": "Lýstu umboðsmanni í samtali, gefðu honum aðeins þann aðgang sem hann þarf og haltu stjórninni á meðan hann vinnur." },
-    "agentsGuide": { "navLabel": "Umboðsmenn", "title": "Umboðsmenn", "summary": "Búðu til umboðsmann, segðu honum hvað hann á að gera og veldu hvað hann má nota og hverjir mega vinna með honum." },
+    "agentsGuide": { "navLabel": "Umboðsmenn", "title": "Umboðsmenn", "summary": "Ráddu umboðsmann, segðu honum hvað hann á að gera og veldu hvað hann má nota og hverjir vinna með honum." },
     "agentConversations": { "navLabel": "Vinna með umboðsmanni", "title": "Vinna með umboðsmanni", "summary": "Talaðu við umboðsmenn í samtölum og rásum, stýrðu vinnu þeirra eða stöðvaðu hana og svaraðu spurningum þeirra." },
     "agentAutomations": { "navLabel": "Kveikjur og sjálfvirkni", "title": "Kveikjur og sjálfvirkni", "summary": "Settu umboðsmann á tímaáætlun eða ræstu hann þegar tölvupóstur berst, verkbeiðni færist eða skjal er vistað." },
     "documents": { "navLabel": "Skjöl", "title": "Skjöl", "summary": "Skipuleggðu, skrifaðu, deildu og yfirfarðu skjöl og skrár þar sem fólk og umboðsmenn vinna saman." },

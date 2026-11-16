@@ -26,12 +26,12 @@
     "title": "Den CTO-Agenten einrichten",
     "intro": "Der CTO ist ein gewöhnlicher Nessie-Agent, den Sie selbst anlegen und benennen; Nessie installiert keinen für Sie. Geben Sie ihm die Aufgabe in einfachen Worten, dann plant er gemeinsam mit Ihnen, schreibt Tickets und erledigt die Programmierarbeit.",
     "steps": [
-      "Öffnen Sie <strong>Agenten</strong>, wählen Sie <strong>Neuer Agent</strong> und beschreiben Sie dem <strong>Agent Designer</strong> die Aufgabe – zum Beispiel: „Ein CTO, der unsere Pläne auf dem Website-Board in Tickets verwandelt und sie auf unserem Build-Mac umsetzt.“",
+      "Öffnen Sie <strong>Agenten</strong>, wählen Sie <strong>Agent einstellen</strong> und beschreiben Sie der <strong>HR-Leitung</strong> die Aufgabe – zum Beispiel: „Ein CTO, der unsere Pläne auf dem Website-Board in Tickets verwandelt und sie auf unserem Build-Mac umsetzt.“",
       "Fügen Sie den Agenten dem Projektkanal hinzu, damit er das Board lesen und dort mit dem Team sprechen kann.",
       "Öffnen Sie auf der Seite des Computers <strong>Agenten</strong> und schalten Sie den CTO ein. Änderungen werden sofort gespeichert.",
       "Bitten Sie ihn in seiner Unterhaltung oder im Projektkanal um einen Plan. Er kann Tickets anlegen, ihre Beschreibungen und Checklisten schreiben, sie mit Labels versehen und in die richtige Spalte setzen."
     ],
-    "operator": "Damit der CTO für Sie auch Projekte, Boards, Spalten, Labels und Ticket-Workflows einrichten kann, kann ein Organisationsinhaber oder Administrator ihm die Berechtigung <strong>Projektbediener</strong> erteilen – fragen Sie den Agent Designer oder Ihren Personal Assistant. Er handelt dann genau mit den Rechten der Person, die mit ihm spricht, nur in einem Projektkanal, dem er angehört, und nie nach eigenem Zeitplan oder bei eigener Ticketarbeit. Er kann nicht ändern, wer einem Projekt angehört oder wer einen Computer nutzen darf."
+    "operator": "Damit der CTO für Sie auch Projekte, Boards, Spalten, Labels und Ticket-Workflows einrichten kann, kann ein Organisationsinhaber oder Administrator ihm die Berechtigung <strong>Projektbediener</strong> erteilen – fragen Sie die HR-Leitung oder Ihren Personal Assistant. Er handelt dann genau mit den Rechten der Person, die mit ihm spricht, nur in einem Projektkanal, dem er angehört, und nie nach eigenem Zeitplan oder bei eigener Ticketarbeit. Er kann nicht ändern, wer einem Projekt angehört oder wer einen Computer nutzen darf."
   },
   "tickets": {
     "title": "Tickets an einen Computer schicken",

@@ -92,11 +92,11 @@
   "triage": {
     "title": "Triazhoni çështjet e reja të GitHub",
     "text": [
-      "Kërkojini CTO-së ose Dizajnuesit të agjentëve të triazhojë çështjet e reja nga një depo GitHub e lidhur. Thoni cilën tabelë të përdorë, si të zgjedhë etiketat dhe prioritetin, dhe kur mund të mbyllet një dublikatë. Për shembull: “Për çështjet e reja të Kelpie, etiketo gabimet dhe kërkesat për veçori, vendos prioritetin, dhe lidh dhe mbyll dublikatat e vërteta. Lëri të hapura dublikatat e pasigurta. Vetëm triazh; mos implemento asgjë.” Agjenti zgjidh vetë projektin, depon dhe identitetin e vet për ju; nuk keni nevojë të jepni ID-të e brendshme."
+      "Kërkojini CTO-së ose Drejtuesit të HR-së të triazhojë çështjet e reja nga një depo GitHub e lidhur. Thoni cilën tabelë të përdorë, si të zgjedhë etiketat dhe prioritetin, dhe kur mund të mbyllet një dublikatë. Për shembull: “Për çështjet e reja të Kelpie, etiketo gabimet dhe kërkesat për veçori, vendos prioritetin, dhe lidh dhe mbyll dublikatat e vërteta. Lëri të hapura dublikatat e pasigurta. Vetëm triazh; mos implemento asgjë.” Agjenti zgjidh vetë projektin, depon dhe identitetin e vet për ju; nuk keni nevojë të jepni ID-të e brendshme."
     ],
     "steps": [
       "Lidheni depon te <strong>Cilësimet e tabelës…</strong> → <strong>Burimet e lidhura</strong> me <strong>Lexim dhe shkrim</strong>. Nessie regjistron përditësimet e drejtpërdrejta kur llogaria e lidhur e GitHub lejon webhook-et.",
-      "Një pronar ose administrator i organizatës duhet ta kërkojë rregullin. Në një bisedë të drejtpërdrejtë, CTO mund të konfigurojë aktivizuesit e veta kur pronari i saj ka aktivizuar lejen <strong>Operator i projektit</strong>. Ose kërkoni Dizajnuesit të agjentëve ta konfigurojë CTO-në. CTO duhet të jetë tashmë anëtar i një kanali publik të atij projekti dhe të ketë mjetet e biletave që i duhen.",
+      "Një pronar ose administrator i organizatës duhet ta kërkojë rregullin. Në një bisedë të drejtpërdrejtë, CTO mund të konfigurojë aktivizuesit e veta kur pronari i saj ka aktivizuar lejen <strong>Operator i projektit</strong>. Ose kërkoni Drejtuesit të HR-së ta konfigurojë CTO-në. CTO duhet të jetë tashmë anëtar i një kanali publik të atij projekti dhe të ketë mjetet e biletave që i duhen.",
       "Agjenti përgjigjet me një lidhje te aktivizuesi i ruajtur. Hapeni për të shqyrtuar depon, udhëzimet dhe destinacionin. I njëjti rregull gjendet te <strong>Admin</strong> → <strong>Automatizimet</strong>, me ngjarjen <strong>Çështje e re GitHub</strong>. Pauzoni ose redaktoni aty, ose pyesni agjentin."
     ],
     "after": [

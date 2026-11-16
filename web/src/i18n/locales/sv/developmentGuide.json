@@ -26,12 +26,12 @@
     "title": "Sätt upp CTO-agenten",
     "intro": "CTO:n är en vanlig Nessie-agent som du skapar och namnger; Nessie installerar ingen åt dig. Ge den uppdraget med vanliga ord, så planerar den tillsammans med dig, skriver ärenden och utför kodningsarbetet.",
     "steps": [
-      "Öppna <strong>Agenter</strong>, välj <strong>Ny agent</strong> och beskriv uppdraget för <strong>Agent Designer</strong> — till exempel ”En CTO som omvandlar våra planer till ärenden på webbplatstavlan och bygger dem på vår Mac för bygget”.",
+      "Öppna <strong>Agenter</strong>, välj <strong>Anställ en agent</strong> och beskriv uppdraget för <strong>HR-chefen</strong> — till exempel ”En CTO som omvandlar våra planer till ärenden på webbplatstavlan och bygger dem på vår Mac för bygget”.",
       "Lägg till agenten i projektets kanal, så att den kan läsa tavlan och prata med teamet där.",
       "På datorns sida öppnar du <strong>Agenter</strong> och slår på CTO:n. Ändringar sparas direkt.",
       "Be den om en plan i dess konversation eller i projektkanalen. Den kan skapa ärenden, skriva deras beskrivningar och checklistor, sätta etiketter på dem och placera dem i rätt kolumn."
     ],
-    "operator": "För att låta CTO:n också sätta upp projekt, tavlor, kolumner, etiketter och ärendearbetsflöden åt dig kan en ägare eller administratör i organisationen ge den behörigheten <strong>projektoperatör</strong> — fråga Agent Designer eller din personliga assistent. Den agerar då med exakt rättigheterna hos personen som talar med den, bara i en projektkanal där den finns, och aldrig på eget schema eller i eget ärendearbete. Den kan inte ändra vem som finns i ett projekt eller vem som får använda en dator."
+    "operator": "För att låta CTO:n också sätta upp projekt, tavlor, kolumner, etiketter och ärendearbetsflöden åt dig kan en ägare eller administratör i organisationen ge den behörigheten <strong>projektoperatör</strong> — fråga HR-chefen eller din personliga assistent. Den agerar då med exakt rättigheterna hos personen som talar med den, bara i en projektkanal där den finns, och aldrig på eget schema eller i eget ärendearbete. Den kan inte ändra vem som finns i ett projekt eller vem som får använda en dator."
   },
   "tickets": {
     "title": "Skicka ärenden till en dator",

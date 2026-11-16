@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Hvert kort besvares én gang. Et kort ingen svarer på, utløper, og ingenting skjer.",
-      "Noen kort tilbyr mer enn ett svar. Agent Designers forslag har for eksempel <strong>Godta</strong>, <strong>Rediger</strong> og <strong>Avslå</strong>.",
+      "Noen kort tilbyr mer enn ett svar. Forslaget fra HR-sjefen har for eksempel <strong>Ansett meg</strong>, <strong>Rediger</strong> og <strong>Avslå</strong>.",
       "Hvis du er personen som må godkjenne, men ikke kan se samtalen, kommer kortet også til samtalen med din Personlige assistent.",
       "For e-post fra din egen Gmail lagrer <strong>Godkjenn, og ikke spør igjen</strong> eller <strong>Slutt å spørre før e-post sendes</strong> (<strong>for i dag</strong>, <strong>for 30 dager</strong> eller <strong>til jeg slår det av</strong>) en regel. Du kan trekke den tilbake under <strong>Tilkoblede kontoer</strong>. Den gjelder aldri en tidsplan eller en automatisering.",
       "Det finnes ingen egen liste over godkjenninger. De ligger alltid i samtalen de kom fra."
     ],
-    "figureAlt": "Et kort fra Agent Designer som foreslår en salgsagent, med Godta, Rediger og Avslå",
+    "figureAlt": "Et kort fra HR-sjefen som foreslår en salgsagent, med Ansett meg, Rediger og Avslå",
     "figureCaption": "Et kort er spørsmålet og svaret på ett sted."
   },
   "cards": {

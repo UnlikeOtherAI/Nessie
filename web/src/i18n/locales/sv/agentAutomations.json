@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Gör Sentry-fel till felärenden",
     "steps": [
-      "Skapa tre epics på din projekttavla för de områden du övervakar, till exempel Buggar - Admin, Buggar - API och Buggar - Appar. Skapa en agent för triage och välj dess modell.",
+      "Skapa tre epics på din projekttavla för de områden du övervakar, till exempel Buggar - Admin, Buggar - API och Buggar - Appar. Anställ en agent för triage och välj dess modell.",
       "Öppna agentens sida → <strong>Utlösare</strong> → <strong>Lägg till en utlösare själv</strong>. Välj <strong>Webhook</strong> och sedan <strong>Sentry</strong> under <strong>Webhook-källa</strong>.",
       "Välj <strong>Nessie-projekt</strong>, <strong>Tavla</strong> och ärendetypen Bugg under <strong>Ärendetyp</strong>. Under <strong>Dirigera Sentry-projekt till epics</strong> anger du varje Sentry-projekts slug och väljer dess epic.",
       "Behåll <strong>Nya och återkommande fel</strong> för att begränsa trafiken. <strong>Varje felhändelse</strong> kräver Sentry Business eller Enterprise och en prenumeration på felwebhooken.",

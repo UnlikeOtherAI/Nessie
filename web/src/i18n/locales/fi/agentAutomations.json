@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Muuta Sentry-ongelmat virheilmoituksiksi",
     "steps": [
-      "Luo projektitaululle kolme epicia valvomillesi alueille, kuten Bugs - Admin, Bugs - API ja Bugs - Apps. Luo agentti lajitteluun ja valitse sen malli.",
+      "Luo projektitaululle kolme epicia valvomillesi alueille, kuten Bugs - Admin, Bugs - API ja Bugs - Apps. Palkkaa agentti lajitteluun ja valitse sen malli.",
       "Avaa agentin sivu → <strong>Triggerit</strong> → <strong>Lisää trigger itse</strong>. Valitse <strong>Webhook</strong> ja kohdasta <strong>Webhook-lähde</strong> <strong>Sentry</strong>.",
       "Valitse <strong>Nessie-projekti</strong>, <strong>Taulu</strong> ja virheen <strong>Tiketin tyyppi</strong>. Kohdassa <strong>Ohjaa Sentry-projektit epiceihin</strong> syötä jokaisen Sentry-projektin tunniste ja valitse sille epic.",
       "Pidä <strong>Uudet ja uudelleen ilmenevät ongelmat</strong> valittuna liikenteen rajoittamiseksi. <strong>Jokainen virhetapahtuma</strong> vaatii Sentry Business- tai Enterprise-tilauksen ja virhe-webhook-tilauksen.",
