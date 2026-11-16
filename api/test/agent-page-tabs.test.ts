@@ -75,6 +75,8 @@ dbTest('tab composites preserve the separate answers for owners, admins, readers
       const get = (path: string) => h.app.inject({ url: base + path })
       const skills = await get('/page/skills?limit=20')
       const policy = await get('/skills')
+      const readable = agentId === h.ids.agentShared || person === 'member'
+      assert.equal(policy.statusCode, readable ? 200 : 404, `${person}: expected Skills access: ${policy.body}`)
       assert.equal(skills.statusCode, policy.statusCode, `${person}: skills access`)
       if (skills.statusCode === 200) {
         const catalogue = await get('/skills/catalogue?limit=20'), categories = await get('/skills/categories?limit=50')
@@ -96,6 +98,8 @@ dbTest('tab composites preserve the separate answers for owners, admins, readers
       const compositeTriggerReads = triggerReadCount
       triggerReadCount = 0
       const live = await get('/triggers?state=live')
+      const expectedTriggers = !readable ? 404 : person === 'owner' || person === 'admin' ? 200 : 403
+      assert.equal(live.statusCode, expectedTriggers, `${person}: expected trigger access: ${live.body}`)
       assert.equal(triggers.statusCode, live.statusCode, `${person}: trigger access`)
       if (triggers.statusCode === 200) {
         const activity = await get('/triggers/activity?state=live'), done = await get('/triggers/done?limit=20')
@@ -115,6 +119,7 @@ dbTest('tab composites preserve the separate answers for owners, admins, readers
         } else assert.deepEqual(triggers.json().data.sources, [])
       }
       const team = await get('/page/sub-agents'), separate = await get('/specialists')
+      assert.equal(separate.statusCode, readable ? 200 : 404, `${person}: expected team access: ${separate.body}`)
       assert.equal(team.statusCode, separate.statusCode, `${person}: specialist access`)
       if (team.statusCode === 200) assert.deepEqual(team.json().data, separate.json().data)
     }
