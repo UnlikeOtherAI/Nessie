@@ -228,7 +228,8 @@ const Fixture = () => {
         /> : connectorView === 'shelf' ? <IntegrationsShelf onBrowseAll={() => undefined} /> : connectorView ? (
           <div className="grid gap-6">
             <AppDetailHero app={connectorApp} onConnect={() => setDialogOpen(true)} />
-            <AppConnectTab app={connectorApp} onConnect={(scope) => { setConnectorScope(scope); setDialogOpen(true) }} />
+            <AppConnectTab app={connectorApp}
+              onConnect={(scope) => { setConnectorScope(scope); setDialogOpen(true) }} />
           </div>
         ) : null}
         <AppConnectDialog
