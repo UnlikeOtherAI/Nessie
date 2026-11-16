@@ -48,6 +48,10 @@ export const fixtureState = {
   listingAudience: params.get('listingAudience') ?? 'global',
   /** Makes the install refuse with a known code. */
   failInstall: params.get('failInstall') === '1',
+  /** Caps a page of search results, so a handful of matches needs Load more. */
+  searchPage: Number(params.get('searchPage') ?? '100'),
+  /** Caps a page of Yours, so its footer has a next page. */
+  minePage: params.get('minePage') ? Number(params.get('minePage')) : null,
 }
 Object.assign(window, { __agentStore: fixtureState })
 
@@ -77,8 +81,9 @@ const answerList = (search: URLSearchParams): AgentStoreListResponse => {
     organization: all.filter((entry) => entry.audience === 'organization').length,
     team: all.filter((entry) => entry.audience === 'team').length,
   }
+  const searchLimit = Math.min(Number(search.get('limit') ?? '100'), fixtureState.searchPage)
   const listings = query
-    ? matching.slice(0, 100)
+    ? matching.filter((entry) => !category || entry.category === category).slice(offset, offset + searchLimit)
     : category
       ? matching.filter((entry) => entry.category === category).slice(offset, offset + PAGE_LIMIT)
       : CATEGORY_ORDER.flatMap((entry) => matching.filter((row) => row.category === entry).slice(0, SHELF_LIMIT))
@@ -185,8 +190,19 @@ const get = async (path: string): Promise<unknown> => {
   if (url.pathname === '/api/agents/models') return MODEL_OPTIONS
   if (url.pathname === '/api/inference/tiers') return MODEL_TIERS
   if (url.pathname === '/api/agent-store/listings') return answerList(url.searchParams)
-  if (url.pathname === '/api/agent-store/mine') return { listings: MINE_ROWS }
-  if (url.pathname === '/api/agent-store/publishable-agents') return { agents: PUBLISHABLE_AGENTS }
+  if (url.pathname === '/api/agent-store/mine') {
+    // Paged (`limit`): the rows, a page at a time from the cursor; else the older whole answer.
+    if (!url.searchParams.has('limit')) return { listings: MINE_ROWS }
+    const size = fixtureState.minePage ?? Number(url.searchParams.get('limit'))
+    const from = Number(url.searchParams.get('cursor') ?? '0')
+    return MINE_ROWS.slice(from, from + size)
+  }
+  if (url.pathname === '/api/agent-store/publishable-agents') {
+    const q = (url.searchParams.get('q') ?? '').toLowerCase()
+    const matching = PUBLISHABLE_AGENTS.filter((agent) => agent.notPublishableReason !== 'built_in'
+      && (!q || `${agent.name} ${agent.role}`.toLowerCase().includes(q)))
+    return { agents: matching.slice(0, Number(url.searchParams.get('limit') ?? '25')), total: matching.length }
+  }
   // /api/agent-store/listings/:slug[/items[/:itemId] | /install-plan]
   if (segments[1] === 'agent-store' && segments[2] === 'listings' && segments[3]) {
     const slug = decodeURIComponent(segments[3])
@@ -234,7 +250,15 @@ const write = (method: string) => async (path: string, body?: unknown): Promise<
 export const fixtureClient = {
   delete: write('DELETE'),
   get,
-  getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
+  getPage: async (path: string) => {
+    const data = await get(path)
+    const url = new URL(path, location.origin)
+    if (url.pathname !== '/api/agent-store/mine' || !Array.isArray(data)) return { data, meta: { hasMore: false } }
+    // Yours pages forwards; the cursor is the next row's index.
+    const next = Number(url.searchParams.get('cursor') ?? '0') + data.length
+    const hasMore = next < MINE_ROWS.length
+    return { data, meta: { hasMore, nextCursor: hasMore ? String(next) : null, prevCursor: null } }
+  },
   patch: write('PATCH'),
   post: write('POST'),
   put: write('PUT'),

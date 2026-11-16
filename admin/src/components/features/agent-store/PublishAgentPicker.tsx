@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { usePublishableAgents } from '../../../facades/agent-store/publish-hooks'
+import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Notice } from '../../primitives/Notice'
 import { Skeleton } from '../../primitives/Skeleton'
@@ -32,21 +33,19 @@ export const PublishAgentPicker = ({ onClose, open }: PublishAgentPickerProps) =
   const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const [query, setQuery] = useState('')
-  const { data, isError, isPending } = usePublishableAgents(open)
-  const needle = query.trim().toLowerCase()
+  // The search runs in the database and the first page is shown; a person
+  // with more agents than fit narrows by typing.
+  const needle = useDebouncedValue(query, 200).trim()
+  const { data, isError, isPending } = usePublishableAgents(open, needle)
   // A built-in agent is nobody's to publish, so it is not offered here at all;
   // the store lists those itself. Every other agent stays, with its reason.
-  const own = useMemo(
+  const agents = useMemo(
     () => (data?.agents ?? []).filter((agent) => agent.notPublishableReason !== 'built_in'),
     [data],
   )
-  const agents = useMemo(
-    () => own.filter((agent) =>
-      needle.length === 0
-      || agent.name.toLowerCase().includes(needle)
-      || agent.role.toLowerCase().includes(needle)),
-    [own, needle],
-  )
+  const total = data?.total ?? agents.length
+  // The search field stays once there is anything to search, including while a search finds nothing.
+  const searchable = agents.length > 0 || needle.length > 0
   const reasonLabel: Record<AgentStoreNotPublishableReason, string> = {
     built_in: t('doorway.notPublishableBuiltIn'),
     external_product: t('doorway.notPublishableExternal'),
@@ -70,7 +69,7 @@ export const PublishAgentPicker = ({ onClose, open }: PublishAgentPickerProps) =
   return (
     <Dialog onClose={onClose} open={open} size="md" title={t('picker.title')}>
       <div className="grid gap-3" data-testid="publish-agent-picker">
-        {own.length > 0 ? (
+        {searchable ? (
           <Input
             aria-label={t('picker.search')}
             onChange={(event) => setQuery(event.target.value)}
@@ -103,6 +102,12 @@ export const PublishAgentPicker = ({ onClose, open }: PublishAgentPickerProps) =
             </EmptyState>
           )
         ) : (
+          <>
+          {total > agents.length ? (
+            <p className="text-xs text-[color:var(--tx3)]" data-testid="publish-agent-picker-capped">
+              {t('store.truncated', { shown: agents.length })}
+            </p>
+          ) : null}
           <RowList label={t('picker.title')}>
             {agents.map((agent) => (
               <Row
@@ -119,6 +124,7 @@ export const PublishAgentPicker = ({ onClose, open }: PublishAgentPickerProps) =
               />
             ))}
           </RowList>
+          </>
         )}
       </div>
     </Dialog>

@@ -20,6 +20,9 @@ export const agentStoreKeys = {
     ] as const,
   // "Show all" walks one category's own pages under the audience narrowing.
   shelf: (category: string, audience: string) => [...agentStoreRoot, 'shelf', category, audience] as const,
+  // "Load more" under search results walks the ranked matches after the first page.
+  searchPages: (query: string, audience: string, category: string | null) =>
+    [...agentStoreRoot, 'search-pages', query, audience, category] as const,
   detail: (slug?: string) => [...agentStoreRoot, 'detail', slug ?? null] as const,
   items: (slug?: string) => [...agentStoreRoot, 'items', slug ?? null] as const,
   itemText: (slug?: string, itemId?: string) =>
@@ -27,6 +30,8 @@ export const agentStoreKeys = {
   installPlan: (slug?: string) => [...agentStoreRoot, 'install-plan', slug ?? null] as const,
   mine: [...agentStoreRoot, 'mine'] as const,
   publishableAgents: [...agentStoreRoot, 'publishable-agents'] as const,
+  // The publish picker's first page for one search; under the family above.
+  publishableAgentsSearch: (query: string) => [...agentStoreRoot, 'publishable-agents', query] as const,
   // One agent's relation to the store (publishing and origin), and what of it could travel.
   publication: (agentId?: string) => [...agentStoreRoot, 'publication', agentId ?? null] as const,
   inventory: (agentId?: string) => [...agentStoreRoot, 'inventory', agentId ?? null] as const,

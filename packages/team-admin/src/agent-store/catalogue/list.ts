@@ -113,12 +113,16 @@ const loadSearchPage = async (
     audience: AgentStoreAudience | null
     category?: AgentStoreCategory
     text: string
+    limit?: number
+    offset?: number
   },
 ): Promise<Page> => {
   const found = await searchAgentListings(prisma, {
     audience: input.audience,
     ...(input.category ? { category: input.category } : {}),
-    limit: AGENT_STORE_SEARCH_LIMIT,
+    // A page of ranked matches; the next one starts where this one ended.
+    limit: Math.min(input.limit ?? AGENT_STORE_SEARCH_LIMIT, AGENT_STORE_SEARCH_LIMIT),
+    offset: input.offset ?? 0,
     query: input.text,
     viewer: agentStoreViewerOf(input.actor),
   })
@@ -150,6 +154,7 @@ export const listAgentListings = async (
     text.length > 0
       ? loadSearchPage(prisma, narrowed, {
         actor, audience, ...(query.category ? { category: query.category } : {}), text,
+        ...(query.limit ? { limit: query.limit } : {}), ...(query.offset ? { offset: query.offset } : {}),
       })
       : query.category
         ? loadCategoryPage(prisma, narrowed, query.category, query)

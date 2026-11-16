@@ -51,7 +51,10 @@ try {
         if (path === '/api/agent-store/listings') return route.fulfill({ json: { data: {
           audienceCounts: { all: 0, global: 0, organization: 0, team: 0 }, categories: [], listings: [],
         } } })
-        if (path === '/api/agent-store/mine') return route.fulfill({ json: { data: { listings: [] } } })
+        if (path === '/api/agent-store/mine') return route.fulfill({ json: new URL(route.request().url())
+          .searchParams.has('limit')
+          ? { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } }
+          : { data: { listings: [] } } })
         return fixture.respond(route)
       })
       const page = await context.newPage()

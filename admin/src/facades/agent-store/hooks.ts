@@ -120,6 +120,36 @@ export const useAgentStoreShelfPages = (input: {
   })
 }
 
+/**
+ * The ranked search matches after the first page, a page at a time, once
+ * somebody asks for them. `from` is how many the first page showed; `total`
+ * is the server's match count.
+ */
+export const useAgentStoreSearchPages = (input: {
+  audience: AgentStoreAudienceFilter
+  category?: AgentStoreCategory
+  enabled: boolean
+  from: number
+  query: string
+  total: number
+}) => {
+  const apiClient = useApiClient()
+
+  return useInfiniteQuery({
+    enabled: input.enabled,
+    initialPageParam: input.from,
+    queryKey: agentStoreKeys.searchPages(input.query, input.audience, input.category ?? null),
+    queryFn: ({ pageParam }): Promise<AgentStoreListResponse> =>
+      apiClient.get<AgentStoreListResponse>(`/api/agent-store/listings${buildSearch({
+        audience: input.audience, category: input.category, offset: pageParam, query: input.query,
+      })}`),
+    getNextPageParam: (lastPage: AgentStoreListResponse, allPages: AgentStoreListResponse[]) => {
+      const loaded = input.from + allPages.reduce((sum, page) => sum + page.listings.length, 0)
+      return lastPage.listings.length > 0 && loaded < input.total ? loaded : undefined
+    },
+  })
+}
+
 /** Shared with `navigation/prewarm.ts`. */
 export const fetchAgentListing = (apiClient: ApiClient, slug: string): Promise<AgentListingDetail> =>
   apiClient.get(`/api/agent-store/listings/${encodeURIComponent(slug)}`)

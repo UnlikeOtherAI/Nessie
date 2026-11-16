@@ -6,6 +6,8 @@ import { Notice } from '../../primitives/Notice'
 import { Pill, type PillTone } from '../../primitives/Pill'
 import { Skeleton } from '../../primitives/Skeleton'
 import { EmptyState } from '../../shared/EmptyState'
+import { PageFooter } from '../../shared/PageBody'
+import { PaginationFooter } from '../../shared/PaginationFooter'
 import { Row, RowList } from '../../shared/RowList'
 import { ListingAvatar } from './ListingAvatar'
 import { useStoreDates } from './agent-store-dates'
@@ -39,7 +41,11 @@ const STATE_TONE: Record<MineRowState, PillTone> = {
 export const AgentStoreMine = ({ onPublishAgent }: AgentStoreMineProps) => {
   const { t } = useTranslation('agentStore')
   const dates = useStoreDates()
-  const { data, isError, isPending } = useMyAgentListings(true)
+  // A page at a time under the same footer as the Agents list.
+  const list = useMyAgentListings()
+  const { isError, isPending } = list.query
+  const rows = list.items
+  const nothingAtAll = rows.length === 0 && list.page === 0 && !list.canNext
 
   const stateLabel = (row: AgentStoreMineRow, state: MineRowState): string => {
     const labels: Record<MineRowState, string> = {
@@ -66,12 +72,13 @@ export const AgentStoreMine = ({ onPublishAgent }: AgentStoreMineProps) => {
   }
 
   return (
+    <>
     <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-4">
       {isPending ? (
         <Skeleton variant="list" />
       ) : isError ? (
         <Notice data-testid="agent-store-mine-error" role="alert" tone="danger">{t('mine.loadError')}</Notice>
-      ) : data.listings.length === 0 ? (
+      ) : nothingAtAll ? (
         <div data-testid="agent-store-mine-empty">
           <EmptyState
             action={(
@@ -90,7 +97,7 @@ export const AgentStoreMine = ({ onPublishAgent }: AgentStoreMineProps) => {
         </div>
       ) : (
         <RowList label={t('store.yours')}>
-          {data.listings.map((row) => {
+          {rows.map((row) => {
             const state = mineRowState(row)
             const action = mineRowAction(row, state)
             const version = row.openVersion?.number ?? row.version
@@ -144,5 +151,7 @@ export const AgentStoreMine = ({ onPublishAgent }: AgentStoreMineProps) => {
         </RowList>
       )}
     </div>
+    {nothingAtAll ? null : <PageFooter><PaginationFooter {...list} /></PageFooter>}
+    </>
   )
 }

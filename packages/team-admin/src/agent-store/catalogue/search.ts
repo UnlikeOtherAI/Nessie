@@ -75,10 +75,12 @@ export type AgentListingSearchOptions = SearchInput & {
   /** Narrows the slice only; the counts still describe every category. */
   category?: AgentStoreCategory
   limit: number
+  /** How many ranked matches earlier pages already showed. */
+  offset?: number
 }
 
 export type AgentListingSearchResult = {
-  /** In the server's order, already cut to `limit`. */
+  /** In the server's order, the page `offset` and `limit` name. */
   ids: string[]
   /** Totals over the whole match set, before the category narrowing or the limit. */
   countsByCategory: Map<AgentStoreCategory, number>
@@ -100,7 +102,7 @@ const runLane = async (
       FROM matched m
       WHERE ${category}
       ORDER BY m."rank" DESC, m."sort_name" ASC, m."id" ASC
-      LIMIT ${options.limit}
+      LIMIT ${options.limit} OFFSET ${options.offset ?? 0}
     `),
     prisma.$queryRaw<CategoryRow[]>(Prisma.sql`
       WITH matched AS (${matches})

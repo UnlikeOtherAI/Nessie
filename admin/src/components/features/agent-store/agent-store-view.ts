@@ -39,9 +39,6 @@ export const AGENT_STORE_SEARCH_MIN_LENGTH = 2
 export const isAgentStoreSearchActive = (query: string): boolean =>
   query.trim().length >= AGENT_STORE_SEARCH_MIN_LENGTH
 
-/** The server's cap on a ranked result list. */
-export const AGENT_STORE_SEARCH_LIMIT = 100
-
 // ─── Trust ──────────────────────────────────────────────────────────────────
 
 /**

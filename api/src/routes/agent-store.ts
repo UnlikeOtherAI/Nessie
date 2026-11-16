@@ -12,7 +12,9 @@ import {
   AgentListingItemsResponseSchema,
   AgentStoreListQuerySchema,
   AgentStoreListResponseSchema,
+  AgentStoreMineQuerySchema,
   AgentStoreMineResponseSchema,
+  AgentStorePublishableAgentsQuerySchema,
   AgentStorePublicationSchema,
   AgentStoreOriginSchema,
   AgentStorePublishableAgentsResponseSchema,
@@ -30,6 +32,7 @@ import {
   listAgentListings,
   listListingItems,
   listMyListings,
+  listMyListingsPage,
   listPublishableAgents,
   readListingItemText,
   removeListing,
@@ -292,15 +295,26 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
   app.get('/api/agent-store/mine', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    return createApiResponse(AgentStoreMineResponseSchema.parse(await listMyListings(prisma, store, actor)))
+    const query = parseInput(AgentStoreMineQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    if (query.limit === undefined) {
+      return createApiResponse(AgentStoreMineResponseSchema.parse(await listMyListings(prisma, store, actor)))
+    }
+    // Paged: the rows are the data, the cursors beside them (`usePagedList`).
+    const page = await listMyListingsPage(prisma, store, actor, {
+      limit: query.limit, ...(query.cursor ? { cursor: query.cursor } : {}),
+    })
+    return createApiResponse(AgentStoreMineResponseSchema.shape.listings.parse(page.data), page.meta)
   })
 
   app.get('/api/agent-store/publishable-agents', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    return createApiResponse(
-      AgentStorePublishableAgentsResponseSchema.parse(await listPublishableAgents(prisma, store, actor)),
-    )
+    const query = parseInput(AgentStorePublishableAgentsQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    return createApiResponse(AgentStorePublishableAgentsResponseSchema.parse(await listPublishableAgents(
+      prisma, store, actor, query.limit === undefined ? undefined : { limit: query.limit, q: query.q || undefined },
+    )))
   })
 
   app.post('/api/agents/:agentId/store/load-learned', async (request, reply) => {

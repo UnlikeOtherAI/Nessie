@@ -4,7 +4,7 @@ import type {
   AgentStoreDraftResult,
   AgentStoreInventory,
   AgentStoreItemPatch,
-  AgentStoreMineResponse,
+  AgentStoreMineRow,
   AgentStorePublication,
   AgentStorePublishableAgentsResponse,
   AgentStorePublishResult,
@@ -12,8 +12,10 @@ import type {
   AgentStoreVersionItemDetail,
   AgentStoreVersionPatch,
 } from '@nessie/schemas'
+import { AgentStoreMineRowSchema } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { agentStoreKeys } from './keys'
+import { usePagedList } from '../pagination/usePagedList'
 
 /**
  * Publishing an agent to the store: what could travel, the prepared version a
@@ -49,25 +51,36 @@ export const useAgentStoreInventory = (agentId: string | undefined, enabled: boo
 }
 
 /** The agents this person may edit, for the picker behind "Publish an agent". Read when it opens. */
-export const usePublishableAgents = (enabled: boolean) => {
+/** How many agents the publish picker shows at once; its search narrows the rest in the database. */
+export const PUBLISH_PICKER_PAGE_SIZE = 25
+
+/** The picker's first page of agents, searched in the database, with the total that match. */
+export const usePublishableAgents = (enabled: boolean, query: string) => {
   const apiClient = useApiClient()
+  const q = query.trim()
+  const search = new URLSearchParams({ limit: String(PUBLISH_PICKER_PAGE_SIZE), ...(q ? { q } : {}) })
 
   return useQuery<AgentStorePublishableAgentsResponse>({
     enabled,
-    queryKey: agentStoreKeys.publishableAgents,
-    queryFn: () => apiClient.get('/api/agent-store/publishable-agents'),
+    // The rows stay painted between keystrokes rather than blanking the dialog.
+    placeholderData: keepPreviousData,
+    queryKey: agentStoreKeys.publishableAgentsSearch(q),
+    queryFn: () => apiClient.get(`/api/agent-store/publishable-agents?${search.toString()}`),
   })
 }
 
-export const useMyAgentListings = (enabled: boolean) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentStoreMineResponse>({
-    enabled,
-    queryKey: agentStoreKeys.mine,
-    queryFn: () => apiClient.get('/api/agent-store/mine'),
-  })
-}
+/**
+ * Yours, a page at a time, under the standard footer. The server pages
+ * forwards over what this person could manage and decides each row on the
+ * page, so a page can be short (`trail`).
+ */
+export const useMyAgentListings = () => usePagedList<AgentStoreMineRow>({
+  backward: 'trail',
+  path: '/api/agent-store/mine',
+  preferenceKey: 'agent-store-mine',
+  queryKey: agentStoreKeys.mine,
+  schema: AgentStoreMineRowSchema.array(),
+})
 
 /** How often step 2 re-reads a version while anything in it is being prepared or checked. */
 export const AGENT_STORE_PREPARING_POLL_MS = 2_000

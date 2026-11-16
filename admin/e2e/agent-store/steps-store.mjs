@@ -87,6 +87,7 @@ export const storeSteps = async (context, viewport) => {
   await page.getByTestId('agent-store-search-results').waitFor()
   await page.getByText('1 agent matches “refund”').waitFor()
   await page.getByTestId('agent-store-search-results').locator('mark', { hasText: 'Refund' }).first().waitFor()
+  assert.equal(await page.getByTestId('agent-store-search-load-more').count(), 0, 'every match is on the page')
   await shoot(page, viewport, 'store-search')
 
   // No match: the sentence names the query and the button clears it.
@@ -100,6 +101,21 @@ export const storeSteps = async (context, viewport) => {
   await page.getByRole('link', { name: 'Build Helper 14' }).waitFor()
   assert.equal(await page.getByTestId('agent-store-shelf-support').count(), 0)
   await page.close()
+
+  // More matches than a page: the shelf's own Load more brings the next page from the server.
+  const paged = await openAt(context, '/admin/agent-store', { searchPage: '4' })
+  await paged.getByTestId('agent-store-search-input').fill('helper')
+  await paged.getByTestId('agent-store-search-results').waitFor()
+  const cards = paged.getByTestId('agent-store-search-shelf').locator('[data-testid^="agent-listing-card-"]')
+  await paged.getByTestId('agent-store-search-load-more').waitFor()
+  assert.equal(await cards.count(), 4, 'the first page of matches')
+  assert.match(await paged.getByTestId('agent-store-search-load-more').innerText(), /^Load more \(\d+ left\)$/)
+  assert.equal(await paged.getByTestId('agent-store-search-capped').count(), 0, 'no "Showing the first" line')
+  await shoot(paged, viewport, 'store-search-load-more')
+  await paged.getByTestId('agent-store-search-load-more').click()
+  await paged.waitForFunction(() => document.querySelectorAll(
+    '[data-testid="agent-store-search-shelf"] [data-testid^="agent-listing-card-"]').length > 4)
+  await paged.close()
 
   // Nothing published at all: the one way forward is to publish.
   const empty = await openAt(context, '/admin/agent-store', { store: 'empty' })
@@ -134,6 +150,8 @@ export const storeSteps = async (context, viewport) => {
   assert.equal(await actionOf('ticket-triage'), 'Continue')
   assert.equal(await actionOf('refund-desk'), 'Open')
   assert.equal(await actionOf('lead-qualifier'), 'Open')
+  // Yours sits on the same footer as the Agents list.
+  await yours.getByRole('button', { name: 'Next page' }).waitFor()
   await shoot(yours, viewport, 'store-yours')
 
   // "Publish your agent" opens the picker; an agent that cannot be published says why.
@@ -149,4 +167,21 @@ export const storeSteps = async (context, viewport) => {
   await yours.waitForFunction((at) => window.__agentStoreRouter.state.location.pathname === at, publishAt)
   await yours.getByTestId('agent-publish-page').waitFor()
   await yours.close()
+
+  // Yours a page at a time: Next reads the following rows from the server.
+  const pagedYours = await openAt(context, '/admin/agent-store?view=yours', { minePage: '3' })
+  await pagedYours.getByTestId('agent-store-mine-row-refund-desk').waitFor()
+  assert.equal(await pagedYours.locator('[data-testid^="agent-store-mine-row-"]').count(), 3)
+  await shoot(pagedYours, viewport, 'store-yours-footer')
+  await pagedYours.getByRole('button', { name: 'Next page' }).click()
+  await pagedYours.getByTestId('agent-store-mine-row-refund-desk').waitFor({ state: 'detached' })
+  assert.equal(await pagedYours.locator('[data-testid^="agent-store-mine-row-"]').count(), 3)
+
+  // The picker searches in the database: typing asks the server again.
+  await pagedYours.getByRole('button', { name: 'Publish your agent' }).first().click()
+  const searching = pagedYours.getByTestId('publish-agent-picker')
+  await searching.getByText('Shipping Tracker').waitFor()
+  await searching.getByRole('textbox').fill('zzzz')
+  await searching.getByText('Shipping Tracker').waitFor({ state: 'detached' })
+  await pagedYours.close()
 }

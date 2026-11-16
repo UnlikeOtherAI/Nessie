@@ -85,7 +85,21 @@ export type AgentStorePublishableAgent = z.infer<typeof AgentStorePublishableAge
 
 export const AgentStorePublishableAgentsResponseSchema = z.object({
   agents: z.array(AgentStorePublishableAgentSchema),
+  /** Every match, when the picker asked for its first page (`limit`). */
+  total: z.number().int().nonnegative().optional(),
 })
+
+/** The picker's search and first page; with neither, every agent (an older admin bundle). */
+export const AgentStorePublishableAgentsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+  q: z.string().trim().max(80).optional(),
+}).strict()
+
+/** Yours a page at a time; with no `limit`, every listing (an older admin bundle). */
+export const AgentStoreMineQuerySchema = z.object({
+  cursor: z.string().min(1).max(200).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+}).strict()
 export type AgentStorePublishableAgentsResponse = z.infer<typeof AgentStorePublishableAgentsResponseSchema>
 
 // ─── Step 1: what could travel ──────────────────────────────────────────────

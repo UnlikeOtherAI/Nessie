@@ -6,16 +6,15 @@ import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { Notice } from '../../primitives/Notice'
 import { Skeleton } from '../../primitives/Skeleton'
-import { CATALOGUE_GRID_CLASS, useCatalogueShelfPageSize } from '../../shared/catalogue/catalogue-grid'
+import { useCatalogueShelfPageSize } from '../../shared/catalogue/catalogue-grid'
 import { EmptyState } from '../../shared/EmptyState'
 import { PageArrival } from '../../shared/PageArrival'
-import { AgentListingCard } from './AgentListingCard'
 import { AgentStoreAskHr } from './AgentStoreAskHr'
+import { AgentStoreSearchResults } from './AgentStoreSearchResults'
 import { AgentStoreShelf } from './AgentStoreShelf'
 import { AgentStoreToolbar } from './AgentStoreToolbar'
 import {
   AGENT_STORE_AUDIENCE_ORDER,
-  AGENT_STORE_SEARCH_LIMIT,
   agentStoreEmptyKind,
   agentStoreMatchTotal,
   buildAgentStoreShelves,
@@ -144,21 +143,20 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
             </div>
           ) : searching ? (
             <div className="mt-6" data-testid="agent-store-search-results">
-              <div className="mb-4">
-                <p className="text-sm text-[color:var(--tx3)]">
-                  {t('store.results', { count: matchTotal, query: shownQuery.trim() })}
-                </p>
-                {matchTotal > results.length ? (
-                  <p className="mt-1 text-xs text-[color:var(--tx3)]" data-testid="agent-store-search-capped">
-                    {t('store.truncated', { shown: Math.min(results.length, AGENT_STORE_SEARCH_LIMIT) })}
-                  </p>
-                ) : null}
-              </div>
-              <div className={CATALOGUE_GRID_CLASS}>
-                {results.map((listing) => (
-                  <AgentListingCard key={listing.id} listing={listing} query={shownQuery} />
-                ))}
-              </div>
+              <p className="text-sm text-[color:var(--tx3)]">
+                {t('store.results', { count: matchTotal, query: shownQuery.trim() })}
+              </p>
+              <AgentStoreSearchResults
+                audience={shownAudience}
+                {...(data?.applied.category ? { category: data.applied.category } : {})}
+                first={results}
+                // A new question starts its pages over.
+                key={`${shownQuery.trim()}|${shownAudience}|${data?.applied.category ?? ''}`}
+                query={shownQuery.trim()}
+                total={data?.applied.category
+                  ? response?.categories.find((entry) => entry.category === data.applied.category)?.count ?? 0
+                  : matchTotal}
+              />
             </div>
           ) : (
             <>

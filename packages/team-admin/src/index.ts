@@ -312,6 +312,7 @@ export {
 export {
   getAgentStorePublication,
   listMyListings,
+  listMyListingsPage,
   listPublishableAgents,
 } from './agent-store/publish/publication.js'
 export { buildPublishInventory } from './agent-store/publish/inventory.js'

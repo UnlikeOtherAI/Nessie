@@ -1,8 +1,11 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { resolveAgentEditAuthority, resolveOriginalActorEntitlements, type LiveEntitlements } from '@nessie/runtime'
 import {
+  decodeKeysetCursor,
+  encodeKeysetCursor,
   evaluateAgentStoreGate,
   isAdminActor,
+  type PaginationMeta,
   type AgentStoreAudience,
   type AgentStoreMineResponse,
   type AgentStoreNotPublishableReason,
@@ -181,18 +184,33 @@ export const listPublishableAgents = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,
   actor: AuthorizedActionContext,
+  /**
+   * The picker's first page: its search in the database, built-in agents (which
+   * it never offers) left out, `limit` rows, and the total. Absent, every agent
+   * — what an admin bundle from before the page asks.
+   */
+  page?: { limit: number; q?: string },
 ): Promise<AgentStorePublishableAgentsResponse> => {
-  if (actor.actor.actorType !== 'user') return { agents: [] }
+  if (actor.actor.actorType !== 'user') return { agents: [], ...(page ? { total: 0 } : {}) }
   const where = await entitledAgentsWhere(prisma, actor)
-  if (!where) return { agents: [] }
+  if (!where) return { agents: [], ...(page ? { total: 0 } : {}) }
   const viewer = agentStoreViewerOf(actor)
-  const [agents, entitlements] = await Promise.all([
+  const literal = page?.q?.replace(/[\\%_]/g, (character) => `\\${character}`)
+  const narrowed: Prisma.AgentWhereInput = { AND: [where, { parentAgentId: null },
+    ...(page ? [{ systemManaged: false }] : []),
+    ...(literal ? [{ OR: [
+      { name: { contains: literal, mode: 'insensitive' as const } },
+      { role: { contains: literal, mode: 'insensitive' as const } },
+    ] }] : [])] }
+  const [agents, entitlements, total] = await Promise.all([
     prisma.agent.findMany({
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
       select: AGENT_SELECT,
-      where: { AND: [where, { parentAgentId: null }] },
+      where: narrowed,
+      ...(page ? { take: page.limit } : {}),
     }),
     liveEntitlementsOf(prisma, actor),
+    page ? prisma.agent.count({ where: narrowed }) : Promise.resolve(undefined),
   ])
   const listings = await prisma.agentListing.findMany({
     select: {
@@ -223,7 +241,7 @@ export const listPublishableAgents = async (
       role: agent.role,
     })
   }
-  return { agents: rows }
+  return { agents: rows, ...(total === undefined ? {} : { total }) }
 }
 
 /** The first words of a reviewer's note or reason, for the row that quotes it. */
@@ -243,21 +261,77 @@ export const listMyListings = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,
   actor: AuthorizedActionContext,
-): Promise<AgentStoreMineResponse> => {
-  const candidates = await prisma.agentListing.findMany({
+): Promise<AgentStoreMineResponse> => ({
+  listings: await presentMine(prisma, deps, actor, await prisma.agentListing.findMany({
     orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
-    select: {
-      audience: true, avatarAttachmentId: true, avatarBackgroundColor: true, createdByUserId: true, id: true,
-      name: true, organizationId: true, publishedVersion: { select: { number: true } }, removalReason: true, role: true,
-      slug: true, sourceAgentId: true, status: true, teamId: true, updatedAt: true,
-      versions: {
-        orderBy: { number: 'desc' },
-        select: { audience: true, id: true, number: true, reviewNote: true, status: true, updatedAt: true },
-        take: 1,
-      },
-    },
+    select: MINE_SELECT,
     where: agentListingManageCandidatesWhere(agentStoreViewerOf(actor)),
+  })),
+})
+
+/**
+ * Yours, a page at a time, newest first. The page is cut in the database over
+ * the listings this person could manage — ones they created, ones whose agent
+ * is theirs, a team-owned agent's for its team's members, and every one of the
+ * team's for an organisation owner or admin — and the full manage decision
+ * then runs only for the rows on the page. A row it refuses is left out, so a
+ * page can be short; the list pages forwards (`backward: 'trail'` on the client).
+ */
+export const listMyListingsPage = async (
+  prisma: PrismaClient,
+  deps: AgentStoreDeps,
+  actor: AuthorizedActionContext,
+  query: { limit: number; cursor?: string },
+): Promise<{ data: AgentStoreMineResponse['listings']; meta: PaginationMeta }> => {
+  const viewer = agentStoreViewerOf(actor)
+  const cursor = decodeKeysetCursor(query.cursor)
+  const could: Prisma.AgentListingWhereInput = isAdminActor(actor) ? {} : { OR: [
+    { createdByUserId: viewer.userId },
+    { sourceAgentId: { in: (await prisma.agent.findMany({ select: { id: true }, where: {
+      organizationId: viewer.organizationId, deletedAt: null, systemManaged: false,
+      OR: [{ ownerUserId: viewer.userId }, { visibility: 'team', ownerUserId: null }],
+    } })).map((agent) => agent.id) } },
+  ] }
+  const boundary: Prisma.AgentListingWhereInput = cursor ? { OR: [
+    { updatedAt: { lt: cursor.createdAt } },
+    { updatedAt: cursor.createdAt, id: { lt: cursor.id } },
+  ] } : {}
+  const candidates = await prisma.agentListing.findMany({
+    orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+    select: MINE_SELECT,
+    take: query.limit + 1,
+    where: { AND: [agentListingManageCandidatesWhere(viewer), could, boundary] },
   })
+  const hasMore = candidates.length > query.limit
+  const onPage = candidates.slice(0, query.limit)
+  const last = onPage.at(-1)
+  return {
+    data: await presentMine(prisma, deps, actor, onPage),
+    meta: { hasMore, nextCursor: hasMore && last ? encodeKeysetCursor({ createdAt: last.updatedAt, id: last.id }) : null,
+      prevCursor: null },
+  }
+}
+
+const MINE_SELECT = {
+  audience: true, avatarAttachmentId: true, avatarBackgroundColor: true, createdByUserId: true, id: true,
+  name: true, organizationId: true, publishedVersion: { select: { number: true } }, removalReason: true, role: true,
+  slug: true, sourceAgentId: true, status: true, teamId: true, updatedAt: true,
+  versions: {
+    orderBy: { number: 'desc' },
+    select: { audience: true, id: true, number: true, reviewNote: true, status: true, updatedAt: true },
+    take: 1,
+  },
+} as const satisfies Prisma.AgentListingSelect
+
+type MineCandidate = Prisma.AgentListingGetPayload<{ select: typeof MINE_SELECT }>
+
+/** Each candidate this person manages, decided per row, with its gate counts and a reviewer's words. */
+const presentMine = async (
+  prisma: PrismaClient,
+  deps: AgentStoreDeps,
+  actor: AuthorizedActionContext,
+  candidates: MineCandidate[],
+): Promise<AgentStoreMineResponse['listings']> => {
   const listings: AgentStoreMineResponse['listings'] = []
   for (const listing of candidates) {
     const authority = await resolveListingManageAuthority(prisma, deps, actor, listing)
@@ -284,7 +358,7 @@ export const listMyListings = async (
       version: listing.publishedVersion?.number ?? null,
     })
   }
-  return { listings }
+  return listings
 }
 
 /** How much is left to fix and to decide on an open version: the gate's own counts over its items. */
