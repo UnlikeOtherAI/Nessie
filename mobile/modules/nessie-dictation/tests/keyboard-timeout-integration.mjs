@@ -14,6 +14,7 @@ try {
   const binary = path.join(scratch, 'native-timeout')
   const events = path.join(scratch, 'events.json')
   run('swiftc', ['modules/nessie-dictation/ios/KeyboardHandoff.swift',
+    'modules/nessie-dictation/ios/DictationSegmenter.swift',
     'modules/nessie-dictation/ios/KeyboardAudioOwner.swift',
     'modules/nessie-dictation/tests/KeyboardAudioOwnerTests.swift', '-o', binary])
   run(binary, [events])
