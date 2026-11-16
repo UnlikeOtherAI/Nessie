@@ -58,7 +58,10 @@ export const AppSecretDialog = ({ appSlug, canShare, connectionId, onClose, onSa
       baseUrl: baseUrl.trim(), ...(database.trim() ? { database: database.trim() } : {}),
     }) : null
     if (configuration && !configuration.success) {
-      setErrors({ fieldErrors: { baseUrl: appText('odoo.invalidUrl') }, formError: undefined })
+      const databaseError = configuration.error.issues.some((issue) => issue.path[0] === 'database')
+      setErrors({ fieldErrors: databaseError
+        ? { database: appText('odoo.invalidDatabase') }
+        : { baseUrl: appText('odoo.invalidUrl') }, formError: undefined })
       return
     }
 
@@ -109,8 +112,8 @@ export const AppSecretDialog = ({ appSlug, canShare, connectionId, onClose, onSa
               <Input autoComplete="url" onChange={(event) => setBaseUrl(event.target.value)}
                 placeholder="https://example.odoo.com" required type="url" value={baseUrl} ref={initialFieldRef} />
             </FormField>
-            <FormField label={appText('odoo.databaseLabel')}>
-              <Input autoComplete="off" onChange={(event) => setDatabase(event.target.value)} value={database} />
+            <FormField error={errors.fieldErrors.database} label={appText('odoo.databaseLabel')}>
+              <Input autoComplete="off" maxLength={200} onChange={(event) => setDatabase(event.target.value)} value={database} />
             </FormField>
           </>
         ) : null}
