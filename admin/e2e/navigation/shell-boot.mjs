@@ -22,6 +22,8 @@ try {
     const held = new Promise((resolve) => { release = resolve })
     let releaseHost
     const hostHeld = new Promise((resolve) => { releaseHost = resolve })
+    let releaseContent
+    const contentHeld = new Promise((resolve) => { releaseContent = resolve })
     const capture = async (path) => {
       let value
       await base.respond({ fulfill: (options) => {
@@ -52,7 +54,8 @@ try {
     }
     const fixture = { respond: async (route, request) => {
       const path = new URL(request.url()).pathname
-      calls.push({ path, authenticated: Boolean(request.headers().authorization) })
+      const call = { path, authenticated: Boolean(request.headers().authorization), answered: false }
+      calls.push(call)
       if (hosted && path === '/api/hosts/resolve') {
         await hostHeld
         return route.fulfill({ json: { data: { kind: 'organisation', signInOrigin: 'https://acme.nessie.test',
@@ -60,8 +63,13 @@ try {
       }
       if (path === '/api/shell/boot') {
         await held
+        call.answered = true
         return route.fulfill({ json: { data: boot } })
       }
+      // Shell and page reads may start after boot, but none of their answers
+      // can be a prerequisite for the first content paint.
+      if (call.authenticated) await contentHeld
+      call.answered = true
       return base.respond(route, request)
     } }
     const { context, page } = await createCommsPage(browser, fixture, width, 900)
@@ -94,6 +102,11 @@ try {
         else await page.getByRole('heading', { name: 'Agents', exact: true }).waitFor()
         assert.equal(await page.locator('html').getAttribute('data-theme'), 'forest')
       }
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve())))
+      assert.deepEqual(calls.filter((call) => call.authenticated && call.answered).map((call) => call.path),
+        ['/api/shell/boot'], 'first content paints with only the boot authenticated answer')
+      assert.deepEqual(calls.filter((call) => seededPaths.includes(call.path)), [])
+      releaseContent()
       await page.waitForTimeout(1000)
       assert.deepEqual(calls.filter((call) => seededPaths.includes(call.path)), [])
       assert.equal(calls.filter((call) => call.path === '/api/shell/boot').length, 1)
@@ -102,6 +115,6 @@ try {
     } catch (error) {
       console.error({ width, paymentHeld, hosted, memberFailure, calls, errors })
       throw error
-    } finally { release(); releaseHost(); await context.close() }
+    } finally { release(); releaseHost(); releaseContent(); await context.close() }
   }
 } finally { await browser.close(); await stopProcess(server) }
