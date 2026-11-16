@@ -12,6 +12,7 @@ import {
   useRemoveCommsEndpointAgent,
   useSetCommsEndpointAgent,
 } from '../../facades/comms/agents'
+import { HireRecruitDoorway } from '../../components/features/recruits/RecruitSetupList'
 import { ChannelAgentInstructions } from './ChannelAgentInstructions'
 
 /** A refusal in words, placed under the control that caused it. */
@@ -196,6 +197,7 @@ const AddAgent = ({ endpointId, provider }: { endpointId: string; provider: Comm
       <p className="text-sm text-[color:var(--tx3)]">
         {t('agents.noCandidates')}{' '}
         <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/agents/new">{t('agents.createAgent')}</Link>
+        {' '}<HireRecruitDoorway />
       </p>
     )
   }
