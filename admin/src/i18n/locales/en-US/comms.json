@@ -654,6 +654,11 @@
     "emailModeHelp": {
       "on_request": "Reads and drafts when asked. Review the email and press Send yourself.",
       "draft": "Prepares replies to new messages. Review each email and press Send yourself."
+    },
+    "instructions": {
+      "label": "Instructions for {{agent}} on this channel",
+      "placeholder": "For example: answer briefly and warmly. When someone asks about prices for more than ten people, offer a call.",
+      "help": "The agent reads these with every customer message it answers here, apart from what the customer wrote. Up to 4,000 characters."
     }
   },
   "agentLine": {

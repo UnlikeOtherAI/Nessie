@@ -15170,6 +15170,9 @@ model CommsEndpointAgentAccess {
   /// Explicit project channel where this responder may ask for customer answers.
   questionChannelId String? @map("question_channel_id") @db.Uuid
   questionRevision Int @default(0) @map("question_revision")
+  /// What the channel's team tells this agent about this channel: trusted,
+  /// at most 4,000 characters, null when none. A customer wake's kickoff shows it.
+  instructions    String?  @db.Text
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 

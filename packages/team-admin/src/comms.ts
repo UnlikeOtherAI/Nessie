@@ -58,6 +58,7 @@ export * from './comms-sms-reply.js'
 export * from './comms-web-reply.js'
 export * from './comms-web-auto-replies.js'
 export * from './comms-web-intake.js'
+export * from './website-chat-host.js'
 export * from './comms-sms-start.js'
 export { authorizeCommsMailboxAgent, commsMailboxAgentAuthority,
   prepareCommsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
