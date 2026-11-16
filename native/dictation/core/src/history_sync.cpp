@@ -47,7 +47,7 @@ extern "C" char *nd_sync(nd_core *c, const char *action, const char *payload) {
             const int deleted = sqlite3_column_int(q.value, 3);
             if (id.size() != 32 || !std::all_of(id.begin(), id.end(), [](char ch) {
                     return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'); })
-                || sqlite3_column_int64(q.value, 1) < 0 || text.size() > 65536
+                || sqlite3_column_int64(q.value, 1) < 0 || text.size() > ND_TRANSCRIPT_BYTES
                 || (deleted != 0 && deleted != 1) || (deleted && !text.empty())) throw std::runtime_error("request");
             // History off on this device means nothing new is kept here, from any
             // device. Deletions still apply so a later re-enable cannot revive them.
