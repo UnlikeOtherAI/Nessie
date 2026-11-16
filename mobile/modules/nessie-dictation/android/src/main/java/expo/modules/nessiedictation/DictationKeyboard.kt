@@ -156,7 +156,7 @@ class DictationKeyboard : InputMethodService() {
             KeyboardDictation.Phase.RECORDING -> {
                 text(R.string.nessie_listening)
                 clock = TextView(this).apply {
-                    text = elapsed(SystemClock.elapsedRealtime() - recordingSince); setPadding(0, 4, 0, 4)
+                    setText(elapsed(SystemClock.elapsedRealtime() - recordingSince)); setPadding(0, 4, 0, 4)
                 }
                 layout.addView(clock)
                 meter = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {

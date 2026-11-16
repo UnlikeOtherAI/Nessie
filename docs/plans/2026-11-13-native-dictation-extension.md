@@ -19,8 +19,11 @@ JavaScript cannot round the token. A late success or failure cannot save history
 or cancel a newer session. Error text is an owned snapshot; adapters serialize
 operation/error reads when attributing it to one call. CPU-engine adapters supply recognition; downloaded files
 must pass the existing immutable manifest's size/hash checks before the adapter
-marks an engine ready. Rust and Expo bind the same C++ source. Audio is bounded
-to 55 seconds of 16 kHz mono PCM and is never retained on disk. No account,
+marks an engine ready. Rust and Expo bind the same C++ source. One dictation
+runs until it is stopped, up to an hour (`ND_DICTATION_SECONDS`); the engine sees
+at most 55 seconds of 16 kHz mono PCM per call, so platforms cut the recording
+into segments and admit one core session for the whole dictation. Audio is
+never retained on disk. No account,
 identity, membership or server profile appears in the database.
 
 The app is the database writer and migrator. Keyboard readers must not migrate
@@ -101,10 +104,19 @@ lifetimes, permission/recovery behavior, checks and platform limitations.
 ### Android keyboard recording
 
 The Android IME (`DictationKeyboard`) records with `AudioRecord` at 16 kHz mono
-(voice-recognition source, at most 55 seconds) and transcribes on a single
-background thread. Tap **Dictate** to start and **Stop and insert** to finish;
-a level bar shows the input while recording. The corrected transcript goes into
-the field with `InputConnection.commitText`. **Cancel**, `onFinishInputView`,
+(voice-recognition source) until **Stop and insert**, up to an hour, which stops
+as if pressed. `PcmSegmenter` cuts the recording by the Notes rule: a segment
+closes at 30 seconds, or at 15 seconds or more once half a second stays below
+1% of full scale; only the open segment is in memory. Each closed segment is
+recognized on the keyboard's single background thread while the person keeps
+talking, without a core session; more than two segments waiting fails the
+dictation instead of dropping audio. Tap **Dictate** to start; a level bar and
+the elapsed time show while recording. Stop queues behind those segments, admits
+one core session for the total sample count, recognizes the tail and completes
+the session with every segment's text joined, so the field and history get one
+dictionary-corrected transcript. It goes into the field at Stop with
+`InputConnection.commitText`, not per segment: live insertion would bypass the
+dictionary and leave text Cancel could not remove. **Cancel**, `onFinishInputView`,
 `onWindowHidden` and `onDestroy` stop the recorder, release the microphone and
 cancel the core session, so a late recognition can neither insert text nor be
 saved. Each dictation uses the core's existing token API through the existing

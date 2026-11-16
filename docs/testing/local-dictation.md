@@ -91,7 +91,22 @@ The phone free-space check subtracts kept bytes. Focused gates:
 `pnpm exec turbo run test:dictation-download --filter=@nessie/mobile` and
 `cargo test --manifest-path native/dictation/Cargo.toml model::`.
 
-Local recordings are bounded to 55 seconds and remain in memory. A local
+A local dictation runs until it is stopped, up to an hour, and only its open
+segment is in memory. On phones the native recorder (`startRecording`) cuts it
+into segments — 30 seconds, or 15 seconds or more after half a second below 1%
+of full scale — and emits each as a `recordingSegment` event
+(`{ audioBase64, index }`, 16 kHz mono s16le, in order, all before
+`stopRecording` resolves). `stopRecording` returns only the open tail (possibly
+empty). At an hour native stops capturing and emits `recordingLimit`; the app
+then stops as if Stop were pressed. The app recognizes each segment in the
+background with the `transcribeSegment` bridge action (engine only, at most 55
+seconds, no core session or history) through `DictationSegments`; Stop admits
+one core session for the whole sample count and `transcribe` completes it with
+`prefix` (the segments' joined text) plus the tail, which may be empty. History
+and the dictionary therefore see one transcript. A recognizer more than two
+segments behind, or a missing segment index, fails the dictation with the
+existing error rather than dropping audio. The app's screen and the computer
+keyboard show elapsed recording time. A local
 recognition failure does not retry through Ledger. Inference is serialized;
 the desktop API returns a busy response instead of accumulating audio jobs.
 

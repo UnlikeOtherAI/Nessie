@@ -47,8 +47,9 @@ USB keyboard) remains uninvestigated hardware; none is implemented or claimed.
   connection confirmation is required. An observed Caps Lock LED prevents or
   cancels text. The protocol cannot independently prove the host's input source;
   when no LED report has arrived, the user's Caps Lock confirmation is required.
-- Printable ASCII only, 1–2,000 characters; no Unicode normalization or loss.
-  Validate the entire transcript before sending. Reject CR/LF, Tab, accents,
+- Printable ASCII only, 1–2,000 characters per send; no Unicode normalization
+  or loss. A longer draft is sent as consecutive pieces of at most 2,000
+  characters. Validate the entire transcript before sending the first piece. Reject CR/LF, Tab, accents,
   emoji and other unsupported characters. Separate Enter/Tab/Backspace/Escape
   and arrow buttons intentionally send control keys. Shift is generated only
   for the characters that require it; no latched Ctrl/Alt/GUI shortcuts.
@@ -111,10 +112,20 @@ title and Back, the transport's connection panel, then a key deck with a text
 field and **Type on computer**, Enter/Backspace/Tab/Esc key caps (Android adds
 arrows) and one large hold-or-tap dictation key (`DictationKey` in
 `DictationSurface.tsx`). Hold to talk and release to finish, or tap to start and
-tap again. `useBluetoothKeyboard` (`PhoneKeyboardBluetooth.tsx`, Android) keeps
+tap again. A dictation runs until it is finished (up to an hour, which finishes
+it as if released), with the elapsed time under the key. Each segment the
+recorder closes (30 s, or 15 s or more after half a second of quiet) is
+recognized while the person keeps talking and shown in the preview; finishing
+replaces the preview with the one dictionary-corrected transcript the core
+completes, which is also the single history row. Nothing is typed while
+recording: live per-segment typing would put uncorrected text on the computer
+that Cancel could not take back. Text is typed in pieces of at most 2,000
+characters, broken after spaces, so a long dictation fits each transport's
+per-send limit; the whole draft is validated before the first piece is sent.
+`useBluetoothKeyboard` (`PhoneKeyboardBluetooth.tsx`, Android) keeps
 the HID rules above and fills a preview; `useLanKeyboard` (`PhoneKeyboardLan.tsx`,
-iOS) types recognised text straight away with `/v1/type`, keeping it in the
-field only when typing failed. The doorway is unchanged: **Nessie Dictation →
+iOS) types the finished transcript straight away with `/v1/type`, keeping it in
+the field only when typing failed. The doorway is unchanged: **Nessie Dictation →
 Computer keyboard** in both apps. A `nessie-dictation://pair?…` link (the QR
 scanned with the Camera app opens the standalone app) opens the screen and asks
 before pairing with the named address.
