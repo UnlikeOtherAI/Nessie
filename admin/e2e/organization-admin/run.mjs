@@ -234,12 +234,19 @@ try {
     const { page, errors } = await context.newPage()
     await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
     try {
-      await page.goto(`${ADMIN_URL}/admin/people`, { waitUntil: 'domcontentloaded' })
-      await page.getByText('Mia Member', { exact: true }).waitFor()
-      if (source === 'provider') await page.getByRole('button', { name: 'Open Mia Member', exact: true }).click()
-      const member = source === 'local'
-        ? page.locator('.admin-card').filter({ hasText: 'Mia Member' }) : page.getByRole('dialog')
-      await member.getByRole('button', { name: 'Hand over ownership', exact: true }).click()
+      // The organisation's roster is the Everyone tab of People.
+      await page.goto(`${ADMIN_URL}/admin/people?tab=organisation`, { waitUntil: 'domcontentloaded' })
+      await page.getByText('Mia Member', { exact: true }).first().waitFor()
+      const openHandover = async () => {
+        if (source === 'provider') {
+          await page.getByRole('button', { name: 'Open Mia Member', exact: true }).click()
+          await page.getByRole('dialog').getByRole('button', { name: 'Hand over ownership', exact: true }).click()
+        } else {
+          await page.getByRole('button', { name: 'More actions for Mia Member', exact: true }).click()
+          await page.getByRole('menuitem', { name: 'Hand over ownership', exact: true }).click()
+        }
+      }
+      await openHandover()
       const confirm = page.getByRole('dialog', { name: 'Make Mia Member the owner?', exact: true })
       await confirm.getByRole('button', { name: 'Hand over ownership', exact: true }).click()
       await confirm.getByText('You do not have permission to do that.', { exact: true }).waitFor()
@@ -247,15 +254,18 @@ try {
       assert.deepEqual(errors, [], `${source}: a stale owner refusal is an ordinary form error`)
       await page.screenshot({ path: resolve(output, `phone-${source}-ownership-refused.png`) })
       await confirm.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await confirm.waitFor({ state: 'hidden' })
+      // Membership is left alone: the hand-over is still the owner's to offer.
       if (source === 'provider') {
-        await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
-        await page.getByRole('button', { name: 'Open Mia Member', exact: true }).click()
+        assert.ok(await page.getByRole('dialog').getByRole('button', { name: 'Hand over ownership', exact: true }).count() > 0)
+      } else {
+        await page.getByRole('button', { name: 'More actions for Mia Member', exact: true }).click()
+        await page.getByRole('menuitem', { name: 'Hand over ownership', exact: true }).waitFor()
       }
-      assert.ok(await page.getByRole('button', { name: 'Hand over ownership', exact: true }).count() > 0)
     } finally { await context.close() }
   }
   assert.deepEqual(nav.get('admin'), nav.get('owner'), 'owners and admins have identical administration navigation')
-  console.log('Organisation administration: owner/admin navigation and team/organisation key creation match; members refused at both widths.')
+  console.log('Organisation administration: owner and admin navigation, key creation, the single Security, AI models, Company connections and People pages, and ownership hand-over hold at both widths.')
 } finally {
   await browser.close()
   await stopProcess(admin)

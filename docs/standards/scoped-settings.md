@@ -69,21 +69,12 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   new item is for, where a page creates one, is a field of the item (Access
   keys' "Available to": only me, a project, this team or the whole
   organisation).
-  People still switches between the organisation's roster and a team's with
-  `?scope=organisation|team:<id>`, through `useAdminScope` (the rules in
-  `admin/src/lib/admin-scope.ts`, its scopes in
-  `admin/src/facades/admin-scope/entitlements.ts`). Its scopes follow the API
-  gate behind each one, never the session's team: one the viewer could hold
-  with more standing is listed disabled with the reason; an address naming a
-  team the page does not offer is an error, never a fall-back to the
-  organisation or the working team; and when the organisation is not the
-  viewer's, the team they land on is written into the address before anything
-  is shown, so a write always targets a scope the address names. People reads
-  one route at both scopes (`GET /api/people`, the people read model in
-  [team-model.md](team-model.md)), which answers for the team the address
-  names, so its team scopes are every team for the organisation's
-  administrators and the viewer's own teams for anybody else — never only the
-  team the session is working in — and each roster action sends that team as
+  People follows the same rule for its two rosters: the page is the working
+  team's people, and whoever administers the organisation gets the whole
+  roster as one more tab, Everyone (`?tab=organisation`), never a choice of
+  another team. It reads one route for both (`GET /api/people`, the people
+  read model in [team-model.md](team-model.md)) and each roster action sends
+  the working team as
   `?team=`. A team's page never re-implements a setting: its Overrides tab,
   drawn for the working team, reads each value at the team level and shows
   where it comes from and who locked it as chips — "Set by organisation",
