@@ -157,7 +157,7 @@ test('truthful sponsored ticket.work reaches the supported local fixture request
     await f.prisma.run.update({ where: { id: f.run.id }, data: { status: 'running', executorToken: f.token } })
     registerExecutorFence(f.run.id, f.token)
     await assert.rejects(consumeAdmission(), /AUTHORITY_CHANGED/, 'dispatch must prepare a new claimed receipt')
-    assert.equal(await authorizeLocalInferenceRecipient(f.deps, f.context), true)
+    assert.deepEqual(await authorizeLocalInferenceRecipient(f.deps, f.context), { allowed: true })
     const controller = new AbortController()
     const pending = start(f, controller.signal)
     f.beforeCleanup.unshift(async () => { controller.abort(); await pending.catch(() => undefined) })

@@ -322,6 +322,44 @@ Before each local request, independent live binding and prompt-recipient checks
 run together. Their UOA reads can share the existing in-flight request, but
 both must allow before dispatch and no entitlement result is cached afterward.
 
+**What a computer may be sent** (`localInferenceRecipientRefusal`,
+`worker/src/run/execute/local-inference-recipient.ts`). The person the prompt
+is sent as (the computer's owner, or the asking teammate on a shared computer)
+must be able to read every source the run holds, and from private conversations
+the prompt carries only what that person or the computer's owner wrote. Another
+person's private words refuse delivery. So does material whose author was never
+recorded, with one exception:
+
+- **A person's own one-person conversation always reaches the computer.** When
+  the run's conversation has exactly one reader (`soleReaderUserId`: the
+  Personal Assistant's home, a global agent's home, a private agent's home or
+  a person's DM with a shared agent, each held to one member by the database)
+  and that reader is the person the prompt is sent as, an unknown author *of
+  that same conversation* is accepted. Nothing in such a room reaches anyone
+  else, so its unrecorded authorship withholds it from nobody.
+  An unknown author naming any other conversation still refuses, and so does a
+  known author who is somebody else.
+
+  The marker is not rare. An agent post that recorded no author is read back as
+  unknown: anything older than source lineage, a watch's or a schedule's post,
+  a recalled home memory. Every later reply inherits and stores the marker, so
+  it never leaves the conversation. Refusing it meant a Personal Assistant on
+  its person's own computer answered "hey" with the source-permission notice,
+  for good. All five refusals production had recorded by 2026-11-16 were this
+  case; none involved another person's words. The exception is the computer's
+  alone: sharing, export and external writes still need the original author
+  ([private lineage](disclosure-boundaries/private-conversation-lineage.md)).
+
+**A refusal is told as its cause.** Only a refused source shows the
+source-permission notice. A sign-in UOA refused says to sign in again
+(`requester_identity`), UOA being unreachable says access could not be
+confirmed (`identity_authority_unavailable`), and a run with no person whose
+computer it is says the model's configuration changed (`local_configuration`).
+All six refusals used to share the source-permission sentence, which sent a
+person with an expired sign-in looking for a source setting that does not
+exist. The worker logs `local_inference.recipient_refused` with the exact
+reason and the run id, and nothing that names a source or a person.
+
 Settings edits that retain the selected local binding (for example, changing
 effort) omit the activation field. Only a newly chosen local model submits a
 binding for activation; an active binding is never prepared again.
