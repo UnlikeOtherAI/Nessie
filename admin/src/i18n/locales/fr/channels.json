@@ -165,7 +165,8 @@
     "searchMessages": "Rechercher des messages",
     "systemManaged": "Géré par le système",
     "details": "Détails",
-    "openAgentPage": "Ouvrir la page de l’agent"
+    "openAgentPage": "Ouvrir la page de l’agent",
+    "markRead": "Marquer comme lu"
   },
   "tabs": {
     "conversations": "Conversations",
@@ -242,7 +243,8 @@
     "alsoSendTo": "Envoyer aussi dans {{channel}}",
     "replyCount": "{{count}} réponses",
     "earlierReplies": "{{count}} réponses précédentes",
-    "openEarlierReplies": "Ouvrir {{count}} réponses précédentes"
+    "openEarlierReplies": "Ouvrir {{count}} réponses précédentes",
+    "markAllRead": "Tout marquer comme lu"
   },
   "handoff": {
     "continueThere": "Continuer là-bas"
@@ -420,7 +422,13 @@
       "browser": "Navigateur",
       "browsingNow": "Navigation en cours",
       "conversationRunning": "Une autre conversation est en cours",
-      "crowdedReason": "Il n’y a pas assez de place à côté de cette conversation. Fermez le fil ou le tableau de bord, ou élargissez la fenêtre."
+      "crowdedReason": "Il n’y a pas assez de place à côté de cette conversation. Fermez le fil ou le tableau de bord, ou élargissez la fenêtre.",
+      "unreadElsewhere": "{{count}} messages non lus dans les chats de ce salon",
+      "unreadElsewhere_one": "{{count}} message non lu dans les chats de ce salon",
+      "unreadElsewhere_few": "{{count}} messages non lus dans les chats de ce salon",
+      "unreadElsewhere_many": "{{count}} messages non lus dans les chats de ce salon",
+      "unreadElsewhere_other": "{{count}} messages non lus dans les chats de ce salon",
+      "openConversations": "Voir les chats"
     },
     "automation": {
       "startFailed": "Impossible de démarrer l’exécution",

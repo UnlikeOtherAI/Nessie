@@ -57,6 +57,11 @@ type ChatToolDockProps = {
   agentWorking?: boolean
   onClose: () => void
   onToggle: (tool: ChatToolId) => void
+  /**
+   * The room's unread outside the conversation on screen, for the doorways the
+   * dock does not draw: the phone header's Chats tool and the main chat's line.
+   */
+  onUnreadConversations?: (total: number) => void
   openTool: ChatToolId | null
   /**
    * A reply thread or a presented dashboard already holds the right-hand
@@ -138,6 +143,7 @@ export const ChatToolDock = ({
   onClose,
   onSelectAgent,
   onToggle,
+  onUnreadConversations,
   openTool,
   otherPanelOpen,
   pipSlot = null,
@@ -222,10 +228,14 @@ export const ChatToolDock = ({
   const reportUnread = useCallback((agentId: string, unreadByThread: Record<string, number>) => {
     setUnreadByAgentId((current) => ({ ...current, [agentId]: unreadByThread }))
   }, [])
+  const unreadTotal = conversationsEnabled ? unreadConversationTotal(unreadByAgentId, agents) : 0
   const unreadTools = useMemo(
-    () => (conversationsEnabled ? { conversations: unreadConversationTotal(unreadByAgentId, agents) } : {}),
-    [agents, conversationsEnabled, unreadByAgentId],
+    () => (conversationsEnabled ? { conversations: unreadTotal } : {}),
+    [conversationsEnabled, unreadTotal],
   )
+  useEffect(() => { onUnreadConversations?.(unreadTotal) }, [onUnreadConversations, unreadTotal])
+  // A room the dock no longer stands in says nothing is waiting there.
+  useEffect(() => () => onUnreadConversations?.(0), [onUnreadConversations])
 
   const liveTools = useMemo(() => {
     const live = new Set<ChatToolId>()
@@ -241,7 +251,9 @@ export const ChatToolDock = ({
           activeChannelId={activeChannelId}
           activeThreadId={activeThreadId}
           agentId={agent.id}
-          enabled={conversationsOpen || !single}
+          // The count stands on the header's Chats tool on a phone, so the
+          // watch runs on every layout, at the rail's pace when nothing is open.
+          enabled
           key={agent.id}
           onChange={reportRunning}
           onUnread={reportUnread}

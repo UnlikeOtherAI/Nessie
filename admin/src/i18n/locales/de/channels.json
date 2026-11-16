@@ -165,7 +165,8 @@
     "searchMessages": "Nachrichten suchen",
     "systemManaged": "Systemverwaltet",
     "details": "Details",
-    "openAgentPage": "Agentenseite öffnen"
+    "openAgentPage": "Agentenseite öffnen",
+    "markRead": "Als gelesen markieren"
   },
   "tabs": {
     "conversations": "Unterhaltungen",
@@ -242,7 +243,8 @@
     "alsoSendTo": "Auch an {{channel}} senden",
     "replyCount": "{{count}} Antworten",
     "earlierReplies": "{{count}} frühere Antworten",
-    "openEarlierReplies": "{{count}} frühere Antworten öffnen"
+    "openEarlierReplies": "{{count}} frühere Antworten öffnen",
+    "markAllRead": "Alle als gelesen markieren"
   },
   "handoff": {
     "continueThere": "Dort fortfahren"
@@ -420,7 +422,13 @@
       "browser": "Browser",
       "browsingNow": "Durchsucht gerade",
       "conversationRunning": "Eine andere Unterhaltung läuft",
-      "crowdedReason": "Neben dieser Unterhaltung ist kein Platz. Schließen Sie den Thread oder das Dashboard oder verbreitern Sie das Fenster."
+      "crowdedReason": "Neben dieser Unterhaltung ist kein Platz. Schließen Sie den Thread oder das Dashboard oder verbreitern Sie das Fenster.",
+      "unreadElsewhere": "{{count}} ungelesene Nachrichten in den Chats dieses Raums",
+      "unreadElsewhere_one": "{{count}} ungelesene Nachricht in den Chats dieses Raums",
+      "unreadElsewhere_few": "{{count}} ungelesene Nachrichten in den Chats dieses Raums",
+      "unreadElsewhere_many": "{{count}} ungelesene Nachrichten in den Chats dieses Raums",
+      "unreadElsewhere_other": "{{count}} ungelesene Nachrichten in den Chats dieses Raums",
+      "openConversations": "Chats anzeigen"
     },
     "automation": {
       "startFailed": "Ausführung konnte nicht gestartet werden",

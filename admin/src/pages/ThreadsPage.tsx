@@ -9,6 +9,7 @@ import { useAgents } from '../facades/agents/hooks'
 import { useChannels } from '../facades/channels/hooks'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useThreadActivityPage, type ThreadActivity } from '../facades/threads/activity-hooks'
+import { useMarkThreadsInboxRead } from '../facades/threads/room-read'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { PageFooter } from '../components/shared/PageBody'
 import { useUsers } from '../facades/users/hooks'
@@ -19,6 +20,8 @@ import { holdReadThreadCards, useThreadInboxUnreadOnly } from './thread-inbox-fi
 
 export const ThreadsPage = () => {
   const { t } = useTranslation('inbox')
+  const { t: tChannels } = useTranslation('channels')
+  const markAllRead = useMarkThreadsInboxRead()
   const navigate = useOpenRoute()
   const { me, token } = useAuthSession()
   const { toggleUnreadOnly, unreadOnly } = useThreadInboxUnreadOnly()
@@ -36,7 +39,17 @@ export const ThreadsPage = () => {
     current.some((card) => card.rootMessageId === activity.rootMessageId)
       ? current
       : [...current, { ...activity, unread: false }])
-  const headerActions: PageHeaderAction[] = [{
+  // Every reply thread the inbox lists as unread, in one press; only while
+  // there is one, since a press that does nothing is not offered.
+  const unreadTotal = activity.data?.data.unreadTotal ?? 0
+  const headerActions: PageHeaderAction[] = [...(unreadTotal > 0 ? [{
+    disabled: markAllRead.isPending,
+    icon: 'check',
+    id: 'mark-all-read',
+    label: tChannels('threadInbox.markAllRead'),
+    onSelect: () => markAllRead.mutate(),
+    priority: 70,
+  } satisfies PageHeaderAction] : []), {
     checked: unreadOnly,
     id: 'unread-only',
     kind: 'toggle',

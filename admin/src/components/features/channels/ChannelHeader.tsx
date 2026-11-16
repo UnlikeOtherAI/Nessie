@@ -28,6 +28,8 @@ interface ChannelHeaderProps {
    * rail beside the chat to hold them.
    */
   chatToolAgents: readonly AgentRecord[]
+  /** Unread in the room's other conversations, drawn on the header's Chats tool. */
+  chatToolUnread?: number
   /** The viewer's conversation with themselves carries their own Browser. */
   selfBrowser?: boolean
   hideConversations: boolean
@@ -64,6 +66,8 @@ interface ChannelHeaderProps {
   /** The conversation's Details (`/channels/:id/info`). */
   onOpenDetails: () => void
   onJoin: () => void
+  /** Marks everything in the room read; absent while nothing in it is unread. */
+  onMarkRead?: () => void
   /** Details › People (`/channels/:id/info/members`). */
   onOpenMembers: () => void
   /** Opens a route as the person's own navigation; the caller owns it. */
@@ -92,6 +96,7 @@ export const ChannelHeader = ({
   callStarting,
   channelUsers,
   chatToolAgents,
+  chatToolUnread = 0,
   selfBrowser = false,
   hideConversations,
   conversation,
@@ -105,6 +110,7 @@ export const ChannelHeader = ({
   joinPending,
   onCallButton,
   onJoin,
+  onMarkRead,
   onOpenChatTool,
   onOpenDetails,
   onOpenMembers,
@@ -197,6 +203,7 @@ export const ChannelHeader = ({
       selfBrowser,
       single,
       t,
+      unread: { conversations: chatToolUnread },
     }),
     // The agent's own page, where a conversation is with one agent: who it is,
     // what it may use and how it is set up are read and changed there.
@@ -236,6 +243,16 @@ export const ChannelHeader = ({
           priority: 50,
           selected: voiceCallSupported ? voiceCallActive : activeCall,
         } satisfies PageHeaderAction,
+    // The whole room, every conversation in it included: a room's count is
+    // the sum of them, so this is the one press that clears it.
+    ...(onMarkRead ? [{
+      compact: true,
+      icon: 'check',
+      id: 'mark-read',
+      label: t('header.markRead'),
+      onSelect: onMarkRead,
+      priority: 30,
+    } satisfies PageHeaderAction] : []),
     {
       compact: true,
       icon: 'search',

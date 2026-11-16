@@ -82,9 +82,11 @@ export const markThreadActivityReadInCache = (
   }
 }
 
+// A main-chat or room-wide acknowledgement names only its thread; a reply
+// thread's names its root too.
 const parseThreadReadEvent = (
   frameData: string | undefined,
-): { rootMessageId: string; threadId: string } | null => {
+): { rootMessageId?: string; threadId: string } | null => {
   if (!frameData) return null
   try {
     const envelope = JSON.parse(frameData) as unknown
@@ -92,9 +94,8 @@ const parseThreadReadEvent = (
     const data = 'data' in envelope ? envelope.data : envelope
     if (typeof data !== 'object' || data === null || Array.isArray(data)) return null
     const { rootMessageId, threadId } = data as Record<string, unknown>
-    return typeof rootMessageId === 'string' && typeof threadId === 'string'
-      ? { rootMessageId, threadId }
-      : null
+    if (typeof threadId !== 'string') return null
+    return typeof rootMessageId === 'string' ? { rootMessageId, threadId } : { threadId }
   } catch {
     return null
   }

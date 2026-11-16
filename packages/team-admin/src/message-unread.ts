@@ -126,3 +126,35 @@ export const loadUnreadReplyCounts = async (
   `)
   return new Map(rows.map((row) => [row.root_message_id, Number(row.unread_count)]))
 }
+
+/**
+ * The reply threads, among these threads, that still hold something unread
+ * for this person: what a room-wide acknowledgement has left to visit once
+ * the threads' own roots are read. Newest unread reply first, so a bounded
+ * call reaches the conversations a person most recently missed.
+ *
+ * The same cursor rule as every count, so a room whose badge is clear asks
+ * for nothing here, and nothing is said about who may read a reply: each
+ * thread is still acknowledged through `markThreadRead`, which refuses a root
+ * or a reply the reader may not read.
+ */
+export const loadRootsWithUnreadReplies = async (
+  prisma: PrismaClient,
+  threadIds: string[],
+  userId: string,
+  limit: number,
+): Promise<Array<{ rootMessageId: string; threadId: string }>> => {
+  if (threadIds.length === 0 || limit <= 0) return []
+  const rows = await prisma.$queryRaw<Array<{ root_message_id: string; thread_id: string }>>(Prisma.sql`
+    SELECT m.root_message_id, m.thread_id
+    FROM "messages" m
+    ${messageReadStateJoins(userId)}
+    WHERE m.thread_id IN (${Prisma.join(threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))})
+      AND m.root_message_id IS NOT NULL
+      AND ${unreadMessagePredicate(userId)}
+    GROUP BY m.root_message_id, m.thread_id
+    ORDER BY MAX(m.created_at) DESC, m.root_message_id
+    LIMIT ${limit}
+  `)
+  return rows.map((row) => ({ rootMessageId: row.root_message_id, threadId: row.thread_id }))
+}

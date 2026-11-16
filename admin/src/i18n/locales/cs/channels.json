@@ -165,7 +165,8 @@
     "searchMessages": "Hledat zprávy",
     "systemManaged": "Spravováno systémem",
     "details": "Podrobnosti",
-    "openAgentPage": "Otevřít stránku agenta"
+    "openAgentPage": "Otevřít stránku agenta",
+    "markRead": "Označit jako přečtené"
   },
   "tabs": {
     "conversations": "Konverzace",
@@ -242,7 +243,8 @@
     "alsoSendTo": "Poslat také do {{channel}}",
     "replyCount": "{{count}} odpovědí",
     "earlierReplies": "{{count}} starších odpovědí",
-    "openEarlierReplies": "Otevřít {{count}} starších odpovědí"
+    "openEarlierReplies": "Otevřít {{count}} starších odpovědí",
+    "markAllRead": "Označit vše jako přečtené"
   },
   "handoff": {
     "continueThere": "Pokračovat tam"
@@ -422,7 +424,13 @@
       "browser": "Prohlížeč",
       "browsingNow": "Právě prohlíží",
       "conversationRunning": "Probíhá jiná konverzace",
-      "crowdedReason": "Vedle této konverzace není místo. Zavřete vlákno nebo nástěnku, případně rozšiřte okno."
+      "crowdedReason": "Vedle této konverzace není místo. Zavřete vlákno nebo nástěnku, případně rozšiřte okno.",
+      "unreadElsewhere": "{{count}} nepřečtených zpráv v chatech této místnosti",
+      "unreadElsewhere_one": "{{count}} nepřečtená zpráva v chatech této místnosti",
+      "unreadElsewhere_few": "{{count}} nepřečtené zprávy v chatech této místnosti",
+      "unreadElsewhere_many": "{{count}} nepřečtené zprávy v chatech této místnosti",
+      "unreadElsewhere_other": "{{count}} nepřečtených zpráv v chatech této místnosti",
+      "openConversations": "Zobrazit chaty"
     },
     "automation": {
       "startFailed": "Spuštění se nezdařilo",

@@ -108,7 +108,9 @@
     "resize": "Seitenleiste vergrößern oder verkleinern",
     "you": "du",
     "star": "{{name}} mit Stern markieren",
-    "unstar": "Stern von {{name}} entfernen"
+    "unstar": "Stern von {{name}} entfernen",
+    "markRead": "Als gelesen markieren",
+    "actionsFor": "Aktionen für {{name}}"
   },
   "create": {
     "title": "Erstellen",

@@ -165,7 +165,8 @@
     "searchMessages": "Cerca messaggi",
     "systemManaged": "Gestito dal sistema",
     "details": "Dettagli",
-    "openAgentPage": "Apri la pagina dell’agente"
+    "openAgentPage": "Apri la pagina dell’agente",
+    "markRead": "Segna come letto"
   },
   "tabs": {
     "conversations": "Conversazioni",
@@ -242,7 +243,8 @@
     "alsoSendTo": "Invia anche a {{channel}}",
     "replyCount": "{{count}} risposte",
     "earlierReplies": "{{count}} risposte precedenti",
-    "openEarlierReplies": "Apri {{count}} risposte precedenti"
+    "openEarlierReplies": "Apri {{count}} risposte precedenti",
+    "markAllRead": "Segna tutto come letto"
   },
   "handoff": {
     "continueThere": "Continua lì"
@@ -420,7 +422,13 @@
       "browser": "Browser",
       "browsingNow": "Sta navigando",
       "conversationRunning": "È in corso un’altra conversazione",
-      "crowdedReason": "Non c’è spazio accanto a questa conversazione. Chiudi il thread o la dashboard, oppure allarga la finestra."
+      "crowdedReason": "Non c’è spazio accanto a questa conversazione. Chiudi il thread o la dashboard, oppure allarga la finestra.",
+      "unreadElsewhere": "{{count}} messaggi non letti nelle chat di questa stanza",
+      "unreadElsewhere_one": "{{count}} messaggio non letto nelle chat di questa stanza",
+      "unreadElsewhere_few": "{{count}} messaggi non letti nelle chat di questa stanza",
+      "unreadElsewhere_many": "{{count}} messaggi non letti nelle chat di questa stanza",
+      "unreadElsewhere_other": "{{count}} messaggi non letti nelle chat di questa stanza",
+      "openConversations": "Mostra le chat"
     },
     "automation": {
       "startFailed": "Impossibile avviare l’esecuzione",

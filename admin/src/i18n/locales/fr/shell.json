@@ -108,7 +108,9 @@
     "resize": "Redimensionner la barre latérale",
     "you": "vous",
     "star": "Ajouter {{name}} aux favoris",
-    "unstar": "Retirer {{name}} des favoris"
+    "unstar": "Retirer {{name}} des favoris",
+    "markRead": "Marquer comme lu",
+    "actionsFor": "Actions pour {{name}}"
   },
   "create": {
     "title": "Créer",

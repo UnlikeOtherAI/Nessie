@@ -22,6 +22,8 @@ export type ChannelsMenuInput = {
   currentProjectId?: string
   /** A person's status as it is now. */
   getPresence: (userId: string) => { statusEmoji: string | null; statusLabel: string | null } | null
+  /** "Mark as read" on a room's row, or on a project's for each of its channels. */
+  onMarkRoomsRead?: (channelIds: string[]) => void
   onNavigateAgent: (agentId: string) => void
   onNavigateChannel: (channelId: string) => void
   openFromMenu: (to: string, state: Record<string, unknown>) => void

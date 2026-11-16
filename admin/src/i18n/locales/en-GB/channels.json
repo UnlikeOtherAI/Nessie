@@ -165,7 +165,8 @@
     "searchMessages": "Search messages",
     "systemManaged": "System managed",
     "details": "Details",
-    "openAgentPage": "Open agent page"
+    "openAgentPage": "Open agent page",
+    "markRead": "Mark as read"
   },
   "tabs": {
     "conversations": "Conversations",
@@ -242,7 +243,8 @@
     "alsoSendTo": "Also send to {{channel}}",
     "replyCount": "{{count}} replies",
     "earlierReplies": "{{count}} earlier replies",
-    "openEarlierReplies": "Open {{count}} earlier replies"
+    "openEarlierReplies": "Open {{count}} earlier replies",
+    "markAllRead": "Mark all read"
   },
   "handoff": {
     "continueThere": "Continue there"
@@ -420,7 +422,13 @@
       "browser": "Browser",
       "browsingNow": "Browsing now",
       "conversationRunning": "Another conversation is running",
-      "crowdedReason": "No room beside this conversation. Close the thread or dashboard, or widen the window."
+      "crowdedReason": "No room beside this conversation. Close the thread or dashboard, or widen the window.",
+      "unreadElsewhere": "{{count}} unread in this room’s chats",
+      "unreadElsewhere_one": "{{count}} unread in this room’s chats",
+      "unreadElsewhere_few": "{{count}} unread in this room’s chats",
+      "unreadElsewhere_many": "{{count}} unread in this room’s chats",
+      "unreadElsewhere_other": "{{count}} unread in this room’s chats",
+      "openConversations": "Show chats"
     },
     "automation": {
       "startFailed": "Could not start the run",

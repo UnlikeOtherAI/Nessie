@@ -108,7 +108,9 @@
     "resize": "Změnit šířku postranního panelu",
     "you": "vy",
     "star": "Přidat {{name}} mezi označené hvězdičkou",
-    "unstar": "Odebrat {{name}} z označených hvězdičkou"
+    "unstar": "Odebrat {{name}} z označených hvězdičkou",
+    "markRead": "Označit jako přečtené",
+    "actionsFor": "Akce pro {{name}}"
   },
   "create": {
     "title": "Vytvořit",

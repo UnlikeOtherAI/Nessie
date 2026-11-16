@@ -108,7 +108,9 @@
     "resize": "Cambiar el tamaño de la barra lateral",
     "you": "tú",
     "star": "Añadir {{name}} a Destacados",
-    "unstar": "Quitar {{name}} de Destacados"
+    "unstar": "Quitar {{name}} de Destacados",
+    "markRead": "Marcar como leído",
+    "actionsFor": "Acciones de {{name}}"
   },
   "create": {
     "title": "Crear",

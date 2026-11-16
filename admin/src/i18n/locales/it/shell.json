@@ -108,7 +108,9 @@
     "resize": "Ridimensiona la barra laterale",
     "you": "tu",
     "star": "Aggiungi {{name}} ai preferiti",
-    "unstar": "Rimuovi {{name}} dai preferiti"
+    "unstar": "Rimuovi {{name}} dai preferiti",
+    "markRead": "Segna come letto",
+    "actionsFor": "Azioni per {{name}}"
   },
   "create": {
     "title": "Crea",
