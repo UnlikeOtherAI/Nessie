@@ -205,7 +205,7 @@ export const prepareRoleAuthority = async (
   const binding = context.actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE
     ? await readClientsRunAuthorityBinding(context.prisma, { runId: context.run.id, agentId: context.agentId,
       organizationId: context.channel.organizationId, threadId: context.run.threadId }) : undefined
-  const authority = await prepareCommsAgentEndpointAuthority(context.prisma, {
+  return prepareCommsAgentEndpointAuthority(context.prisma, {
     endpointId: channel.endpointId, agentId: context.agentId,
     organizationId: context.channel.organizationId, teamId, sending: true, expectedBinding: binding,
   }, { humanAuthority: context.humanAuthorityAdmission, assuranceResolver: context.uoaAssuranceResolver })
