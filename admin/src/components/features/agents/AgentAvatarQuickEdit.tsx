@@ -21,7 +21,7 @@ import {
   useAgentAvatarChanges,
 } from './useAgentAvatarChanges'
 import { AgentAvatarGenerationIndicator } from './AgentAvatarGenerationIndicator'
-import { agentDisplayName } from './agent-display-name'
+import { agentDisplayName } from '../../shared/agent-display-name'
 
 export type AgentAvatarContext = {
   name: string

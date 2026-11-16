@@ -12,10 +12,12 @@ import type { AgentRecord } from '../../lib/api-client'
 import {
   buildRecipientOptions,
   recipientKey,
+  type DescribeAgent,
   type Recipient,
   type RecipientOption,
   type RecipientUser,
 } from '../../lib/channel-compose-recipients'
+import { agentDisplayName, agentDisplayRole } from './agent-display-name'
 import { AgentVisibilityPill } from './AgentVisibilityPill'
 import { UserAvatar } from './UserAvatar'
 import { AgentAvatar } from './AgentAvatar'
@@ -56,10 +58,14 @@ const nameOf = (
   recipient: Recipient,
   usersById: Map<string, RecipientUser>,
   agentsById: Map<string, AgentRecord>,
-): string =>
-  recipient.kind === 'user'
-    ? usersById.get(recipient.id)?.displayName ?? i18n.t('unknownUser', { ns: 'common' })
-    : agentsById.get(recipient.id)?.name ?? i18n.t('unknownAgent', { ns: 'common' })
+  describeAgent: DescribeAgent,
+): string => {
+  if (recipient.kind === 'user') {
+    return usersById.get(recipient.id)?.displayName ?? i18n.t('unknownUser', { ns: 'common' })
+  }
+  const agent = agentsById.get(recipient.id)
+  return agent ? describeAgent(agent).label : i18n.t('unknownAgent', { ns: 'common' })
+}
 
 /**
  * Choosing people and agents, as chips with an autocomplete beneath.
@@ -88,6 +94,11 @@ export const RecipientBar = ({
   self = null,
 }: RecipientBarProps) => {
   const { t } = useTranslation('common')
+  const { t: agentsT } = useTranslation('agents')
+  const describeAgent = useCallback<DescribeAgent>((agent) => ({
+    detail: agentDisplayRole(agent, agentsT),
+    label: agentDisplayName(agent, agentsT),
+  }), [agentsT])
   const categoryLabels: Record<RecipientOption['category'], string> = {
     person: t('recipientCategory.person'),
     'private agent': t('recipientCategory.privateAgent'),
@@ -112,8 +123,8 @@ export const RecipientBar = ({
     [recipients],
   )
   const options = useMemo<RecipientOption[]>(
-    () => buildRecipientOptions({ agents, limit, query, selectedKeys, self, users }),
-    [agents, limit, query, selectedKeys, self, users],
+    () => buildRecipientOptions({ agents, describeAgent, limit, query, selectedKeys, self, users }),
+    [agents, describeAgent, limit, query, selectedKeys, self, users],
   )
 
   const add = useCallback(
@@ -188,7 +199,7 @@ export const RecipientBar = ({
             const agent = recipient.kind === 'agent'
               ? agentsById.get(recipient.id)
               : undefined
-            const name = nameOf(recipient, usersById, agentsById)
+            const name = nameOf(recipient, usersById, agentsById, describeAgent)
             return (
               <span
                 key={recipientKey(recipient)}

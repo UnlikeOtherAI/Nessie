@@ -19,7 +19,7 @@ import {
 } from '../../../facades/agent-cards/hooks'
 import { useOpenDm } from '../../../facades/channels/hooks'
 import { useAgents } from '../../../facades/agents/queries'
-import { agentDisplayName } from '../agents/agent-display-name'
+import { agentDisplayName } from '../../shared/agent-display-name'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { FormError } from '../../shared/FormActions'
 import { AppIcon } from '../apps/AppIcon'
