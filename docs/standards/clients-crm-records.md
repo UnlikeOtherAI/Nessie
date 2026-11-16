@@ -408,7 +408,18 @@ unchanged. Their UOA authority is then admitted afresh on every call, never
 only when the schedule was saved. A person UOA refuses is answered
 `CLIENTS_CARRIED_PERSON_REFUSED`; the worker fails the run once as a
 requester-identity refusal and moves the trigger to `needs_reauthorization`
-with one health alert (`readClientsAsPerson`). Only reads take this arm: every
+with one health alert (`readClientsAsPerson`). The person carries only the
+work they approved: a digest of the schedule's instructions and destination,
+named for them (`config.carriedAuthority`, `trigger-carried-authority.ts`), is
+stored when they create the schedule or change it themself, as a signed-in
+person on their own request (the API, a live `schedule_task`, Reauthorize or
+Take over). A change by anybody else — an administrator's edit, a paired
+agent's, an unattended amendment — leaves the old digest; the schedule keeps
+running, but its next carried read finds it does not match, is refused
+`CLIENTS_CARRIED_PERSON_REFUSED`, and the trigger moves to
+`needs_reauthorization`. The editor carries it only by reauthorizing or taking
+it over, an explicit act of their own. A schedule nobody approved this way
+carries nobody. Only reads take this arm: every
 record, schema and profile write keeps needing a live person. A record read
 keeps stamping `user:<person>`, so a reply built from it stays restricted in a
 room with other readers. A customer's wake and an untrusted event's wake never

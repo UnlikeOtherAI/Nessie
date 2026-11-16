@@ -81,8 +81,16 @@ Clients channel row that still stands, and the conversation rule is the one
 above (`clientTaskReadProject`). In a scheduled run it reads as the person the
 run carries, verified afresh on every call, and a refused person pauses the
 schedule for reauthorization
-([CRM record reads](clients-crm-records.md#reads)). `clients_tasks` keeps every
-action, and the writes keep needing a live person. A customer's wake and an
+([CRM record reads](clients-crm-records.md#reads)). What it returns is what
+that person may read, so every result stamps `user:<person>` beside the team,
+attended or scheduled, as a record read does: a reply built from it stays
+restricted in a room with other readers, and a team-wide write after it (a
+next step with no project, the Outbox) refuses. `clients_tasks` keeps every
+action, and the writes keep needing a live person. A write after the person's
+own direct conversation consumes their exact-request permit in the handler,
+which then no longer counts that conversation's own scope; every other scope
+and the destination are still checked, and without the permit, with a spent
+one or with another author's words the write is refused. A customer's wake and an
 untrusted event's wake hold neither.
 
 Reply or decline meaning is the model's decision. A person can ask the agent

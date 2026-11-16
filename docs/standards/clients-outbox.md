@@ -74,9 +74,14 @@ same functions.
   or manager grant on the channel, or being the person whose request it
   answers (`outboxAnswerableWhere`, checked under the item's lock by
   `lockOutboxItem`). Anyone else who reads it is refused
-  `OUTBOX_NOT_AUTHORIZED`. The admin still shows those buttons to every
-  reader; hiding them needs an answerability flag on the item view, which is
-  not built yet.
+  `OUTBOX_NOT_AUTHORIZED`.
+- **What the reader may do is the server's answer, per item.** The item view
+  carries `canSend` (send or schedule now) and `canChange` (edit, skip, send
+  back, take back, cancel a schedule, restore), computed by the same
+  predicates (`outboxSendableEndpoints`, `outboxAnswerableItems`). The admin
+  draws only the controls the reader can use. A reader with neither sees the
+  message and its reasoning under one line: "You can read these messages.
+  Someone who answers this channel can change and send them."
 - **Send back** also needs the reader to be able to write in the conversation the
   request came from (`findThreadForUser`), because the note is their message
   there. Anyone else is told so (`OUTBOX_NOT_ANSWERABLE`, `reason:
@@ -192,8 +197,16 @@ channel at invocation. The Personal Assistant and global agents never prepare
 (`sharedAgentOnly` and source admission), and a customer's wake holds none of
 these tools (`clientsReplyRunHolds`).
 
-**Source admission.** An Outbox item has no disclosure basis: every grantee of
-its channel reads it, and a customer once a person sends it. So after a shared
+**Source admission.** An Outbox item has no disclosure basis: every member of
+its channel's team reads it, and a customer once a person sends it. So
+everything the run read must be the team's to read (`teamAudienceBeyond` in
+`crm-write-disclosure.ts`): the team and its organisation are implied, and any
+other scope — a person's (a client record or next step read as them), a
+project's, a restricted message's room, a document's — refuses
+`clients_message_prepare` and `clients_message_revise`, attended or not, for
+every kind of agent, naming the kind of source and saying a person can
+prepare the message with it instead. No permit releases those. A private
+conversation's own words are the one exception: after a shared
 agent read private conversation, `clients_message_prepare` and
 `clients_message_revise` need the exact-request permit: the live person asking
 wrote every private source and the model judged that their message asked for
@@ -203,7 +216,9 @@ once against the exact call before anything is written
 (`assertOutboxSourcesShareable`). A second or unknown author, a run nobody is
 live in, or another person's words in the run is refused, and nothing is
 prepared ([own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export)).
-A run with no private source prepares as before, live or not.
+A run whose sources are all the team's prepares, live or not.
+`clients_batch_propose` is held to the same team test, and refuses a shared
+agent's private conversation outright: no permit covers a batch.
 
 The Tools switches alone do not grant channel access. Save the shared agent's
 **On request** role on a same-team connected channel first. Run setup projects
@@ -236,7 +251,11 @@ authority. A read-only channel may hold prepared messages but cannot send them.
   `view` (`with_agent` by default, `to_review`, `scheduled`, `sent`,
   `skipped`), `requestId`, `conversationId`, `since` and `until` on the list's
   own time (prepared, scheduled for, sent, skipped, sent back), `cursor` and
-  `limit` (1–100, default 25). Each item is the person's item view, plus for
+  `limit` (1–100, default 25). The cursor is a keyset: the last item's own
+  list time and id (`outboxPagePosition`), so an item moving to another list
+  between reads never shifts the next page. It names the view and filters it
+  was given for, and a read with any other view, request, conversation or
+  window refuses it. Each item is the person's item view, plus for
   a sent one its message's `delivery` (state, delivered and read times) and
   `repliedAfter`: whether a customer message arrived in its conversation after
   it was sent. The read stamps the team.
