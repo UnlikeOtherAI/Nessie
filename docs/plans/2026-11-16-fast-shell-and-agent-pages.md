@@ -137,6 +137,12 @@ billing calls only), `packages/runtime/src/uoa-*.ts`,
   or from tranche C's one-a-minute attention read. The API client is rebuilt whenever session or
   context changes (`providers/ApiClientProvider.tsx`), which re-runs effects that depend on it; give
   it a stable identity.
+- B's visible-tab fallback reads `me` and billing access once a minute. C's attention
+  carrier can replace both by carrying `sessionMe: MeResponse` and
+  `billingAccess: BillingAccess`: publish the former to the session client's `authKeys.me`
+  and the latter to the selected team's `billingKeys.access(user, organization, team, session)`.
+  Remove those two fallback intervals when the carrier is joined. The existing live-Me applier
+  retains the preference and entitlement fences.
 
 Owns: `api/src/routes/shell-boot.ts`, `packages/schemas/src/shell.ts` (boot part),
 `admin/src/providers/{AppProvider,AuthSessionProvider,ThemeProvider,ApiClientProvider}.tsx`,

@@ -29,7 +29,9 @@ checks one report and one log entry, and rejects private error text in the DTO.
 cold desktop and phone load. While held, it asserts that boot is the only
 authenticated request and that the Agents screen has not mounted. Once released,
 the screen must render with the live account theme and none of the six individual
-endpoints may be requested. This fixture counts browser requests; it does not
+endpoints may be requested. Other authenticated content answers remain held until
+the first rendered frame, proving they are not prerequisites for it. This fixture
+counts browser requests; it does not
 establish database or UOA call counts.
 
 `pnpm --filter @nessie/admin test:e2e:startup-appearance` is a local, headless
