@@ -1,4 +1,6 @@
 import {
+  CLIENTS_MESSAGE_PREPARE_TOOL_ID,
+  CLIENTS_MESSAGE_REVISE_TOOL_ID,
   ClientsMessagePrepareInputSchema,
   ClientsMessageReviseInputSchema,
   ClientsOutboxReadInputSchema,
@@ -16,6 +18,7 @@ import {
 import type { ZodError } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { consumeCrmWriteDisclosure } from '../execute/crm-write-disclosure.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { agentClientChannels, channelName, chooseAgentChannel, stampClientsRead } from './clients-conversations.js'
 import { postOutboxRequestCard } from './outbox-request-card.js'
@@ -52,11 +55,37 @@ const scopeOf = (context: BuiltinToolRuntimeContext) => ({
   agentId: context.agentId, organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context),
 })
 
+/**
+ * An Outbox item has no disclosure basis: every grantee of its channel reads
+ * it, and a customer once it is sent. So after a shared agent read private
+ * conversation, a prepare or revise needs the exact-request permit the run
+ * authorizer mints only when the live person asking wrote every private source
+ * and asked for exactly this (`crm-write-disclosure.ts`); it is consumed here,
+ * once, against this exact call.
+ */
+const assertOutboxSourcesShareable = async (
+  context: BuiltinToolRuntimeContext, toolName: string, args: Record<string, unknown>,
+): Promise<void> => {
+  const sources = context.consumedSources
+  if (context.agentKind !== 'shared' || !sources || sources.privateConversationSources().length === 0) return
+  const permit = context.crmWriteDisclosurePermit
+  if (!permit || !await consumeCrmWriteDisclosure(permit, {
+    actorContext: context.actorContext, agentId: context.agentId, runId: context.run.id,
+    threadId: context.run.threadId, messageId: context.run.messageId, channelId: context.channel.id,
+    organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context),
+    toolCallId: context.toolCallId ?? '', toolName, args, sources,
+  })) {
+    throw new Error('This run read private messages, so these messages need an exact request from the person '
+      + 'who wrote all of them. Nothing was prepared.')
+  }
+}
+
 export const runClientsMessagePrepareTool = async (
   context: BuiltinToolRuntimeContext, input: Record<string, unknown>,
 ): Promise<ToolResult> => {
   const parsed = ClientsMessagePrepareInputSchema.safeParse(input)
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
+  await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID, input)
   const args = parsed.data
   const channel = await chooseAgentChannel(context, args.endpointId, isOutboxChannel,
     'You were not added to an SMS or email channel, so there is no account a message could leave from.')
@@ -93,6 +122,7 @@ export const runClientsMessageReviseTool = async (
 ): Promise<ToolResult> => {
   const parsed = ClientsMessageReviseInputSchema.safeParse(input)
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
+  await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_REVISE_TOOL_ID, input)
   stampClientsRead(context, [{ teamId: resolveRunTeamId(context) }])
   const result = await context.prisma.$transaction((tx) =>
     reviseOutboxItems(tx, scopeOf(context), parsed.data.messages, new Date()))

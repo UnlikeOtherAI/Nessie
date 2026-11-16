@@ -182,6 +182,19 @@ channel at invocation. The Personal Assistant and global agents never prepare
 (`sharedAgentOnly` and source admission), and a customer's wake holds none of
 these tools (`clientsReplyRunHolds`).
 
+**Source admission.** An Outbox item has no disclosure basis: every grantee of
+its channel reads it, and a customer once a person sends it. So after a shared
+agent read private conversation, `clients_message_prepare` and
+`clients_message_revise` need the exact-request permit: the live person asking
+wrote every private source and the model judged that their message asked for
+exactly these messages. The private-conversation gate refuses the call without
+the first fact, the run authorizer mints the permit, and the handler consumes it
+once against the exact call before anything is written
+(`assertOutboxSourcesShareable`). A second or unknown author, a run nobody is
+live in, or another person's words in the run is refused, and nothing is
+prepared ([own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export)).
+A run with no private source prepares as before, live or not.
+
 The Tools switches alone do not grant channel access. Save the shared agent's
 **On request** role on a same-team connected channel first. Run setup projects
 Clients operations from that membership and the agent's tool policy; removing

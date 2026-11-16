@@ -25,9 +25,11 @@ const CONSENT = 'Research is slower and runs as a metered job, so get the person
   + ' first; if they have already agreed — or already declined — in this conversation, honour that instead'
   + ' of asking again.'
 
-const PRIVATE_REFUSAL = '- If a DeepWater tool is refused because this conversation is private, do not retry.'
-  + ' Tell the person you cannot send this conversation to DeepWater, and that they can start the research'
-  + ' themselves with the Research button in this chat.'
+// The gate opens DeepWater to a private conversation only while the person asking wrote every private
+// message the run read (`requesterOwnsPrivateSources`), so a refusal means somebody else's words are in it.
+const PRIVATE_REFUSAL = '- If a DeepWater tool is refused because this conversation holds private messages from'
+  + ' someone other than the person asking, do not retry. Tell the person you cannot send this conversation to'
+  + ' DeepWater, and that they can start the research themselves with the Research button in this chat.'
 
 const GATHERING_LINE = '- Gather public-web information with capability_use, capabilityId "web" and '
   + 'groupId "gathering". Pass the question, source URLs and needed context.'
