@@ -111,7 +111,7 @@ const framed = (body: ReactNode) => {
 const entry = (() => {
   switch (scenario) {
     case 'retired': return '/retired-references'
-    case 'list': return `/admin/agents?scope=${params.get('scope') ?? 'shared'}`
+    case 'list': return '/admin/agents'
     case 'settings': return `/admin/agents/${AGENT_ID}`
     default: return `/admin/agents/new${params.get('mode') ? `?mode=${params.get('mode')}` : ''}`
   }

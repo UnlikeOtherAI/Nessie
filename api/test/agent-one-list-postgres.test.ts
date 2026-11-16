@@ -65,9 +65,14 @@ dbTest('the one Agents list is the three old tabs together, by name, searchable 
   const assistant = await make({ name: 'Personal Assistant', agentKind: 'personal_assistant', systemManaged: true,
     systemSlug: 'personal-assistant', surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user' })
   const designer = await make({ name: 'agent designer', systemManaged: true, systemSlug: 'agent-designer' })
-  // Ties on the sort key, in several cases, so the id decides between them.
-  const ties = await Promise.all(['Same', 'same', 'SAME', 'sAme', 'Same'].map((name) =>
-    make({ name, role: 'Writer', teamId: team.id, visibility: 'team' }, room.id)))
+  // Ties on the sort key. A name is unique within a team, so a tie is a team
+  // agent beside system agents (which have no team) of the same name; the id
+  // decides between them.
+  const ties = [
+    await make({ name: 'Same', role: 'Writer', teamId: team.id, visibility: 'team' }, room.id),
+    ...await Promise.all(['same', 'SAME', 'sAme'].map((name, i) =>
+      make({ name, role: 'Writer', systemManaged: true, systemSlug: `same-${i}` }))),
+  ]
   const researcher = await make({ name: 'Zed', role: 'Market Researcher', teamId: team.id, visibility: 'team' }, room.id)
   const percent = await make({ name: '100% sure', teamId: team.id, visibility: 'team' }, room.id)
   const mine = await make({ name: 'my notes', teamId: team.id, visibility: 'private', ownerUserId: memberId })
@@ -129,7 +134,7 @@ dbTest('the one Agents list is the three old tabs together, by name, searchable 
   assert.deepEqual(await search('market res'), [researcher.id], 'the role matches too')
   assert.deepEqual(await search('%'), [percent.id], 'a wildcard character is matched as itself')
   assert.deepEqual(await search('their'), [], 'a search never widens the entitlement')
-  assert.equal((await listAgentsPage(prisma, member, 'all', { q: 'same', limit: 2 })).meta.total, 5,
+  assert.equal((await listAgentsPage(prisma, member, 'all', { q: 'same', limit: 2 })).meta.total, 4,
     'the total counts the filtered set')
 
   // The route: `all` and the old tabs answer, and the search box is bounded.
@@ -146,7 +151,7 @@ dbTest('the one Agents list is the three old tabs together, by name, searchable 
   const get = (query: string) => app.inject({ method: 'GET', url: `/api/agents?scope=all&${query}` })
   const listed = await get('listTab=all&limit=100&q=%20%20same%20')
   assert.equal(listed.statusCode, 200, listed.body)
-  assert.equal(listed.json().meta.total, 5, 'the search text is trimmed')
+  assert.equal(listed.json().meta.total, 4, 'the search text is trimmed')
   for (const tab of ['mine', 'shared', 'built-in']) assert.equal((await get(`listTab=${tab}`)).statusCode, 200, tab)
   assert.equal((await get(`listTab=all&q=${'x'.repeat(81)}`)).statusCode, 400, 'a search over 80 characters is refused')
   assert.equal((await get('listTab=all&q=')).json().meta.total, viewers[0]!.sees.length, 'an empty search is no filter')
