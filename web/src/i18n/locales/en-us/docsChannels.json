@@ -29,7 +29,7 @@
       "In <strong>Make it yours</strong>, choose the color, icon, corner, button text and welcome message.",
       "Open <strong>Languages and translations</strong>. Choose <strong>In Nessie</strong> to enter translations for each language, including form labels and messages, or <strong>On my website</strong> to map your existing translation keys. The connection example explains how your developer links the website’s translator. Automatic language follows the page before the browser; missing translations use the fallback language or built-in text.",
       "In <strong>Before they write</strong>, decide whether to ask for a name and email, and whether visitors must agree to your terms.",
-      "In <strong>Who answers</strong>, add the people who reply and, under <strong>Answers from these folders</strong>, the Documents folders the agent may answer from. Without a folder, every chat goes to your team.",
+      "In <strong>Who answers</strong>, add the people who reply, choose the agent that answers visitors and, under <strong>Answers from these folders</strong>, the Documents folders it may answer from. The agent’s instructions for this chat are set there too. Without a folder, every chat goes to your team.",
       "In <strong>Keep it safe</strong>, add your site under <strong>Allowed websites</strong> and set how many automatic replies a day it may send.",
       "In <strong>Put it on your website</strong>, press <strong>Copy code</strong> and paste the line into your site, just before the closing body tag."
     ],
@@ -37,7 +37,8 @@
       "The page shows <strong>Live on …</strong> once the bubble loads on your site. Messages arrive in the Clients inbox.",
       "Under <strong>Show on</strong>, select Mobile, Tablet and/or Desktop. All three start selected; clear all three to hide the chat everywhere. The choice follows browser width: mobile below 768 px, tablet 768–1023 px, desktop from 1024 px. The design preview stays visible.",
       "Everything on the design page saves as you change it. To change the chat later, open it from <strong>Channels</strong>, or press <strong>Channel settings</strong> in the inbox while it shows only that chat.",
-      "To take the bubble off your website, turn off <strong>Show on your website</strong> in <strong>Put it on your website</strong>. It disappears within a few minutes, and its conversations stay in the inbox."
+      "To take the bubble off your website, turn off <strong>Show on your website</strong> in <strong>Put it on your website</strong>. It disappears within a few minutes, and its conversations stay in the inbox.",
+      "While no agent answers visitors, the page’s status says <strong>No agent answers visitors yet</strong>, and your team answers every chat in the inbox."
     ],
     "figure": {
       "alt": "The website chat design page, with the steps on the left and a live preview of the chat bubble and panel on the right.",
@@ -79,12 +80,30 @@
     "title": "Choose who answers",
     "text": [
       "On a channel's page, <strong>Who can answer</strong> lists the people: a <strong>Responder</strong> reads and answers, a <strong>Manager</strong> also decides who has access and how the channel is set up. Press <strong>Add a person</strong>, choose a <strong>Role</strong> and press <strong>Add access</strong>.",
-      "Under <strong>Agents</strong>, press <strong>Choose an agent</strong>, pick its role and press <strong>Add agent</strong>. One agent per channel drafts or replies. Anyone on the team can take a conversation over from it at any time."
+      "Under <strong>Agents</strong>, press <strong>Choose an agent</strong>, pick its role and press <strong>Add agent</strong>. One agent per channel drafts or replies; other agents on it help when asked or only read. Anyone on the team can take a conversation over from it at any time.",
+      "Every agent on a channel can read it: the channel’s conversations, its messages in every list of the Outbox, sent ones included, and its outreach batches. It reads them when someone asks and in its scheduled work. An agent with <strong>Reads only</strong> stops there. The other roles also help, draft or reply.",
+      "When nobody on the channel drafts or replies, the agent picker offers <strong>Or hire the Sales Director Nessie provides</strong>. See <hire>Hire an agent Nessie provides</hire>."
     ],
     "figure": {
       "alt": "The Agents section of a channel's page, with an agent set to reply automatically and the three roles to choose from.",
       "caption": "Each agent on a channel has one role, from helping when asked to replying automatically."
     }
+  },
+  "instructions": {
+    "title": "Tell the agent how to answer on this channel",
+    "text": [
+      "An agent that drafts or replies on a channel has a box under its role: <strong>Instructions for replies to customers on this channel</strong>. Write there what is true of this channel only, such as the tone, what to offer and when to hand over. The agent’s own instructions still apply."
+    ],
+    "steps": [
+      "Open the channel’s page and find the agent under <strong>Agents</strong>. On a website chat, it is in the <strong>Who answers</strong> step.",
+      "Give it <strong>Drafts for approval</strong> or <strong>Replies automatically</strong>, or <strong>Draft</strong> on email. The box appears under the role.",
+      "Write the instructions. They save as you type."
+    ],
+    "after": [
+      "The agent gets them each time a customer’s message arrives on this channel, kept apart from what the customer wrote. They do not reach it anywhere else.",
+      "They can be up to 4,000 characters. Clear the box to remove them.",
+      "The agent’s <strong>Access</strong>, under <strong>Clients channels</strong>, lists every channel it is on and whether it has instructions there."
+    ]
   },
   "services": {
     "title": "Let customers ask for things",
@@ -118,6 +137,10 @@
       {
         "term": "Needs reconnecting",
         "meaning": "The service stopped accepting Nessie's access. Press <strong>Reconnect</strong>."
+      },
+      {
+        "term": "Reads only",
+        "meaning": "The agent reads the channel’s conversations, its Outbox messages and its outreach. It never answers, drafts or prepares messages."
       }
     ]
   },
