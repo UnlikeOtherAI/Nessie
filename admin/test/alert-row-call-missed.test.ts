@@ -115,7 +115,7 @@ test('automatic-membership health alerts name the remedy and exact rule setting'
 
   assert.match(html, /Automatic access to Research needs reauthorization/)
   assert.deepEqual(getAlertLink(alert), {
-    to: '/admin/people?scope=organisation&tab=automatic&automaticMembershipRule=55555555-5555-4555-8555-555555555555',
+    to: '/admin/people?tab=automatic&automaticMembershipRule=55555555-5555-4555-8555-555555555555',
   })
 })
 

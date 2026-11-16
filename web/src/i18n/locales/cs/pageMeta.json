@@ -226,6 +226,11 @@
       "navLabel": "Kredity a fakturace",
       "title": "Kredity a fakturace",
       "summary": "Nastavte platby, pozvěte lidi a obnovte přístup."
+    },
+    "peopleGuide": {
+      "navLabel": "Lidé",
+      "title": "Lidé ve vašem týmu",
+      "summary": "Zjistěte, kdo je ve vašem týmu, pozvěte nového člověka a spravujte všechny v organizaci."
     }
   }
 }

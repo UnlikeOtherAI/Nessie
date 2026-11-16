@@ -226,6 +226,11 @@
       "navLabel": "Krediit ja arveldus",
       "title": "Krediit ja arveldus",
       "summary": "Seadista maksed, kutsu inimesi ja taasta juurdepääs."
+    },
+    "peopleGuide": {
+      "navLabel": "Inimesed",
+      "title": "Inimesed sinu meeskonnas",
+      "summary": "Vaata, kes on sinu meeskonnas, kutsu uus inimene ja halda kõiki organisatsioonis."
     }
   }
 }

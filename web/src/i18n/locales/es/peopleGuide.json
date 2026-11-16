@@ -1,0 +1,80 @@
+{
+  "intro": "Personas muestra quién está en el equipo en el que estás trabajando. Desde ahí puedes invitar a alguien nuevo y seguir las invitaciones que aún están pendientes. Los propietarios y administradores de la organización también gestionan a todas las personas de la organización en la misma página.",
+  "sections": {
+    "where": {
+      "title": "Dónde encontrarlo",
+      "items": [
+        "<strong>Admin</strong> en la barra izquierda → <strong>Personas</strong>.",
+        "<strong>Admin</strong> → <strong>Resumen</strong>: cuando hay invitaciones pendientes, su fila abre Personas en <strong>Invitaciones pendientes</strong>."
+      ],
+      "after": [
+        "La página siempre muestra el equipo en el que estás trabajando. Para ver las personas de otro equipo, cambia a ese equipo con el selector de equipos y vuelve a abrir Personas."
+      ]
+    },
+    "team": {
+      "title": "Ver quién está en tu equipo",
+      "text": [
+        "<strong>Miembros</strong> muestra a todas las personas del equipo con su correo electrónico y su rol en el equipo."
+      ],
+      "steps": [
+        "Pulsa en una persona para abrirla.",
+        "Cambia su <strong>Rol</strong>, o pulsa <strong>Quitar del equipo</strong>. Solo sale de este equipo; sus otros equipos no se ven afectados."
+      ],
+      "after": [
+        "Solo verás estos controles si tienes permiso para cambiar los miembros del equipo."
+      ]
+    },
+    "invite": {
+      "title": "Invitar a alguien",
+      "steps": [
+        "Pulsa <strong>Invitar a personas</strong>.",
+        "Elige <strong>De tu organización</strong> y busca un nombre, o elige <strong>Invitar por correo</strong> e introduce la dirección.",
+        "Elige la persona o pulsa <strong>Enviar invitación</strong>. Alguien que ya está en tu organización se une al equipo de inmediato. Alguien nuevo recibe un correo con un enlace para unirse."
+      ],
+      "after": [
+        "Una invitación permanece en <strong>Invitaciones pendientes</strong> hasta que se acepta. Ábrela allí para pulsar <strong>Volver a enviar</strong> o <strong>Cancelar invitación</strong>.",
+        "Una persona nueva necesita una plaza de pago. Consulta <billing>Plazas e invitaciones</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Gestionar a todas las personas de la organización",
+      "text": [
+        "Los propietarios y administradores de la organización tienen una pestaña más, <strong>Todos en la organización</strong>. Enumera a cada persona con su rol en la organización y los equipos en los que está."
+      ],
+      "steps": [
+        "Abre <strong>Todos en la organización</strong> y pulsa en una persona.",
+        "Cambia su <strong>Rol en la organización</strong>, o elige sus equipos en <strong>Acceso a equipos</strong>.",
+        "Pulsa <strong>Desactivar en la organización</strong> para pausar su acceso a todos los equipos. Puedes reactivarla más tarde."
+      ],
+      "after": [
+        "Para propietarios y administradores, <strong>Invitaciones pendientes</strong> muestra las invitaciones de todos los equipos de la organización, cada una con el nombre de su equipo."
+      ]
+    },
+    "inactive": {
+      "title": "Mostrar personas inactivas",
+      "text": [
+        "Las personas cuyo acceso está pausado no aparecen en las listas. Para verlas, activa <strong>Mostrar inactivos</strong> al final de la fila de pestañas, en <strong>Miembros</strong> o en <strong>Todos en la organización</strong>. La lista muestra entonces las personas desactivadas en lugar de las activas.",
+        "Para devolver el acceso a alguien, un propietario o administrador activa el interruptor, abre la persona en <strong>Todos en la organización</strong> y pulsa <strong>Reactivar en la organización</strong>."
+      ]
+    },
+    "words": {
+      "title": "Qué significan las palabras",
+      "items": [
+        "<strong>Miembros</strong> — las personas del equipo en el que estás trabajando.",
+        "<strong>Invitaciones pendientes</strong> — invitaciones que nadie ha aceptado todavía.",
+        "<strong>Todos en la organización</strong> — todas las personas de todos los equipos. Solo propietarios y administradores.",
+        "<strong>Mostrar inactivos</strong> — muestra las personas desactivadas en lugar de las activas.",
+        "<strong>Desactivado</strong> — la persona no puede usar ningún equipo de la organización hasta que se reactive.",
+        "<strong>Propietario</strong>, <strong>Administrador</strong>, <strong>Miembro</strong>, <strong>Lector</strong> — el rol de una persona, en el equipo o en la organización."
+      ]
+    },
+    "good": {
+      "title": "Conviene saber",
+      "items": [
+        "Los equipos están separados. Personas muestra un equipo a la vez, y solo los propietarios y administradores ven toda la organización.",
+        "Quitar a alguien de un equipo no lo quita de la organización.",
+        "El propietario de la organización no puede desactivarse."
+      ]
+    }
+  }
+}

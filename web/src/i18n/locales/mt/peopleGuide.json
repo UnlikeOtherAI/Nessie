@@ -1,0 +1,80 @@
+{
+  "intro": "Persuni juri min qiegħed fit-tim li qiegħed taħdem fih. Minn hemm tista’ tistieden lil xi ħadd ġdid u ssegwi l-istediniet li għadhom qed jistennew. Sidien u amministraturi tal-organizzazzjoni jmexxu wkoll lil kulħadd fl-organizzazzjoni fl-istess paġna.",
+  "sections": {
+    "where": {
+      "title": "Fejn tinsab",
+      "items": [
+        "<strong>Amministrazzjoni</strong> fil-barra tax-xellug → <strong>Persuni</strong>.",
+        "<strong>Amministrazzjoni</strong> → <strong>Ħarsa ġenerali</strong>: meta jkun hemm stediniet li qed jistennew, ir-ringiela tagħhom tiftaħ Persuni fuq <strong>Stedinet pendenti</strong>."
+      ],
+      "after": [
+        "Il-paġna dejjem turi t-tim li qiegħed taħdem fih. Biex tara n-nies ta’ tim ieħor, aqleb għal dak it-tim bl-għażla tat-timijiet u erġa’ fetaħ Persuni."
+      ]
+    },
+    "team": {
+      "title": "Ara min hu fit-tim tiegħek",
+      "text": [
+        "<strong>Membri</strong> jelenka lil kull persuna fit-tim bl-indirizz tal-email tagħha u r-rwol tagħha fit-tim."
+      ],
+      "steps": [
+        "Agħfas fuq persuna biex tiftaħha.",
+        "Ibdel ir-<strong>Rwol</strong> tagħha, jew agħfas <strong>Neħħi mit-tim</strong>. Titlaq biss minn dan it-tim; it-timijiet l-oħra tagħha ma jinbidlux."
+      ],
+      "after": [
+        "Dawn il-kontrolli jidhru biss jekk għandek id-dritt li tbiddel il-membri tat-tim."
+      ]
+    },
+    "invite": {
+      "title": "Stieden lil xi ħadd",
+      "steps": [
+        "Agħfas <strong>Stieden persuni</strong>.",
+        "Agħżel <strong>Mill-organizzazzjoni tiegħek</strong> u fittex isem, jew agħżel <strong>Stieden bl-email</strong> u daħħal l-indirizz.",
+        "Agħżel il-persuna, jew agħfas <strong>Ibgħat l-istedina</strong>. Min diġà jinsab fl-organizzazzjoni tiegħek jingħaqad mat-tim minnufih. Min hu ġdid jirċievi email b’link biex jingħaqad."
+      ],
+      "after": [
+        "Stedina tibqa’ fuq <strong>Stedinet pendenti</strong> sakemm tiġi aċċettata. Iftaħha hemm biex tagħfas <strong>Ibgħat mill-ġdid</strong> jew <strong>Ikkanċella l-istedina</strong>.",
+        "Persuna ġdida teħtieġ post b’ħlas. Ara <billing>Postijiet u stediniet</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Immaniġġja lil kulħadd fl-organizzazzjoni",
+      "text": [
+        "Sidien u amministraturi tal-organizzazzjoni jkollhom tab ieħor, <strong>Kulħadd fl-organizzazzjoni</strong>. Jelenka kull persuna bir-rwol tagħha fl-organizzazzjoni u t-timijiet li fihom hija."
+      ],
+      "steps": [
+        "Iftaħ <strong>Kulħadd fl-organizzazzjoni</strong> u agħfas fuq persuna.",
+        "Ibdel ir-<strong>Rwol fl-organizzazzjoni</strong> tagħha, jew agħżel it-timijiet tagħha taħt <strong>Aċċess għat-timijiet</strong>.",
+        "Agħfas <strong>Iddiżattiva fl-organizzazzjoni</strong> biex tpoġġi l-aċċess tagħha għat-timijiet kollha fuq pawża. Tista’ terġa’ tattivaha aktar tard."
+      ],
+      "after": [
+        "Għas-sidien u l-amministraturi, <strong>Stedinet pendenti</strong> jelenka l-istediniet ta’ kull tim fl-organizzazzjoni, u kull wieħed bl-isem tat-tim tiegħu."
+      ]
+    },
+    "inactive": {
+      "title": "Uri n-nies inattivi",
+      "text": [
+        "Nies li l-aċċess tagħhom huwa mwaqqaf ma jidhrux fil-listi. Biex tarahom, ixgħel <strong>Uri l-inattivi</strong> fl-aħħar tar-ringiela tat-tabs, fuq <strong>Membri</strong> jew fuq <strong>Kulħadd fl-organizzazzjoni</strong>. Il-lista mbagħad turi n-nies iddiżattivati minflok dawk attivi.",
+        "Biex terġa’ tagħti l-aċċess lil xi ħadd, sid jew amministratur jixgħel l-iswiċċ, jiftaħ il-persuna fuq <strong>Kulħadd fl-organizzazzjoni</strong> u jagħfas <strong>Erġa’ attiva fl-organizzazzjoni</strong>."
+      ]
+    },
+    "words": {
+      "title": "X’tfissir il-kliem",
+      "items": [
+        "<strong>Membri</strong> — in-nies fit-tim li qiegħed taħdem fih.",
+        "<strong>Stedinet pendenti</strong> — stediniet li ħadd ma aċċetta għadu.",
+        "<strong>Kulħadd fl-organizzazzjoni</strong> — kull persuna f’kull tim. Sidien u amministraturi biss.",
+        "<strong>Uri l-inattivi</strong> — juri n-nies iddiżattivati minflok dawk attivi.",
+        "<strong>Iddiżattivat</strong> — il-persuna ma tistax tuża l-ebda tim fl-organizzazzjoni sakemm tiġi attivata mill-ġdid.",
+        "<strong>Sid</strong>, <strong>Amministratur</strong>, <strong>Membru</strong>, <strong>Osservatur</strong> — ir-rwol ta’ persuna, fit-tim jew fl-organizzazzjoni."
+      ]
+    },
+    "good": {
+      "title": "Ħaġa utli li tkun taf",
+      "items": [
+        "It-timijiet huma separati. Persuni turi tim wieħed kull darba, u sidien u amministraturi biss jaraw l-organizzazzjoni kollha.",
+        "Li tneħħi lil xi ħadd minn tim ma jneħħihx mill-organizzazzjoni.",
+        "Is-sid tal-organizzazzjoni ma jistax jiġi ddiżattivat."
+      ]
+    }
+  }
+}

@@ -48,12 +48,12 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     type: 'detail',
   },
   {
-    // One roster behind the scope switch — the organisation, or a team the
-    // viewer is in — with the roster's own status strip and the automatic
-    // team access rule a health alert points at.
+    // The working team's roster, with its own status strip, the organisation's
+    // whole roster as one more tab for whoever administers it (and that tab's
+    // `status`), and the automatic team access rule a health alert points at.
     fillsViewport: true,
     depth: 1,
-    intent: { state: ['scope', 'tab', 'automaticMembershipRule'] },
+    intent: { state: ['tab', 'status', 'automaticMembershipRule'] },
     parentOf: toAdmin,
     pattern: /^\/admin\/people$/,
     root: adminRoot,
