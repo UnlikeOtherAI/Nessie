@@ -43,8 +43,9 @@ So write what you will need as a document and get the owners to agree it.
 Put it in a knowledge space that the whole team can see and that holds only
 what customers may be told. For website chat, ask the chat's manager to add
 that space under **Answers from these folders**. A chat reads the whole
-space it is given, so never use the space that holds the Sales folder. The
-guide says:
+space it is given, so never use the space that holds the Sales folder. Ask
+an owner to publish the guide: a run that answers customers reads only
+published documents. The guide says:
 
 - what the business sells and what it does not;
 - the two or three questions that decide whether and what to quote: the need,

@@ -78,16 +78,23 @@ by one.
   capped exports.
 - Exports are often capped. Split one query into several under the cap, by
   region, date range or first letter, and check that the parts add up.
-- `http_fetch` shows you only the first twelve thousand characters. A larger
-  file has to arrive as an attachment or through a connection. Ask a person
-  to download it, or ask for the connection. A download request is one line
-  per file: the address to open, the button to press, the name to save it
-  under. See [Tools and connections](tools-and-connections.md).
+- `http_fetch` shows about twelve thousand characters of a response, the
+  start and the end with a note where it cut. A larger file has to arrive
+  as a file. If you hold the browser tools, `browser_download` saves one of
+  up to 25 MB; otherwise ask a person to download it, or ask for the
+  connection. A download request is one line per file: the address to open,
+  the button to press, the name to save it under. Ask for Excel, not CSV:
+  see [Evaluate what you are given](evaluate-what-you-are-given.md).
+- Your own tools work on thousands of rows, not hundreds of thousands, and
+  cannot join files. For a whole register, say exactly which rows and
+  columns you need and ask a person to cut and join it in a spreadsheet
+  program, or ask for a connection that does. Name this as the limit it is.
 - Record for each file the source, the query, the date and the row count.
 
 ## 4. Run each batch through the same line
 
-1. Join the files and remove duplicates on the register id.
+1. Start from one file with duplicates removed on the register id. Above a
+   few thousand rows, a person prepares that file.
 2. Remove customers, past refusals and do-not-contact entries.
 3. Keep only the rows that meet the definition, using fields the file has.
 4. Score with fields the file has. Look-ups on the web are the expensive
@@ -149,7 +156,8 @@ A customer kept counts the same as a customer won, and usually costs less.
 ## 8. Keep it honest
 
 - A recurring `schedule_task` re-reads each source and marks new entrants.
-  New entrants are often the best signal.
+  New entrants are often the best signal. Keep your schedules few: at most
+  25 can be active at once.
 - Send the owners one table a week: the rung, contacts, replies, customers,
   the cost of one customer, which limit binds next, and the decision you
   need from them.

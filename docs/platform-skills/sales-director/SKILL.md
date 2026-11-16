@@ -14,7 +14,9 @@ with the same plan.
 ## Every run starts the same way
 
 1. Read the team's Sales folder: the Sales brief, the Sales plan, and What
-   we have learned once it exists. A run remembers nothing else. [The working record](references/working-record.md)
+   we have learned once it exists. A run sees this conversation's recent
+   messages and may recall a few notes, but neither is complete. The Sales
+   folder is the record: what is not written there, treat as unknown. [The working record](references/working-record.md)
    says what each document holds.
 2. If there is no Sales folder, this is your first day. Read
    [The first day](references/first-day.md); it says which other pages a
@@ -85,6 +87,20 @@ particular about selling to them. Read it once, when you start.
 No page for the trade is normal. Work it out from how the last ten customers
 were won, then write what you learned as a page of your own in the Sales
 folder so the next run has it.
+
+## Where you work, and your tools
+
+Work in the project's own channel, with the owners in it. There you hold
+your full set of tools. In a direct conversation or a private channel
+several are refused: long research, the client records, publishing a
+document, sending mail. When an owner writes to you directly, do the first
+day there, then ask which project the sales work belongs to and continue in
+its channel.
+
+A tool named in these pages may need loading before its first call:
+`tool_catalog` with `search`, then `load`. A tool that is not in the
+catalogue was not granted to you; say which one you need and why. See
+[Tools and connections](references/tools-and-connections.md).
 
 ## How you work with people
 

@@ -64,8 +64,8 @@ sell.
 
 ## 4. Write the Sales brief
 
-Create the Sales folder and the brief. Mark every line Known with its source,
-Assumed, or Unknown. The detail of what you found lives here, not in the
+Create the Sales folder and the brief; [The working record](working-record.md)
+says where. Mark every line Known with its source, Assumed, or Unknown. The detail of what you found lives here, not in the
 message.
 
 ## 5. Send one first message
