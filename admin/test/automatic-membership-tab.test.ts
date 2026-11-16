@@ -47,15 +47,16 @@ test('the rules panel is parameterised by scope, serving both surfaces', () => {
   assert.match(rulesPanel, /useAutomaticMembership\(scope, true, teamId\)/)
 })
 
-test('a team’s rules are the team on screen’s, for any team, not the working team’s', () => {
-  // The roster hands the panel its team, and the panel's read, toggle and
-  // repair all name it — so the tab is offered on every team the viewer
-  // administers, and never shows the working team's rules under another name.
-  assert.match(rosterPanel, /<AutomaticMembershipRulesPanel[\s\S]*?teamId=\{teamId\}/)
+test('the tab shows the organisation’s rules to its administrators and the working team’s to the team’s', () => {
+  // One tab, no choice of whose rules: whoever administers the organisation
+  // manages its rules there, and a team's administrator the team's own — and
+  // the panel's read, toggle and repair all name the team it was handed.
+  assert.match(rosterPanel, /scope=\{organisation \? 'organization' : 'team'\}/)
+  assert.match(rosterPanel, /teamId=\{organisation \? undefined : team\?\.id\}/)
   assert.match(rulesPanel, /useSetTeamAutomaticMembership\(teamId\)/)
   assert.match(rulesPanel, /useReauthorizeAutomaticMembershipRule\(scope, teamId\)/)
   assert.doesNotMatch(rosterPanel, /rulesReachThisRoster|ROSTER_LIST_VALUES/)
-  assert.match(rosterPanel, /useTabParam\('tab', ROSTER_TAB_VALUES,/)
+  assert.match(rosterPanel, /useTabParam\('tab', tabValues,/)
 })
 
 test('the rules panel is not gated on the roster query', () => {
@@ -64,20 +65,21 @@ test('the rules panel is not gated on the roster query', () => {
   // all. What must not happen is the rules panel depending on it: `current` is
   // null here, so no QueryState wraps the panel and no footer pages an empty
   // list.
-  assert.match(rosterPanel, /const current = tab === 'automatic' \? null/)
+  assert.match(rosterPanel, /const list: RosterList \| null = everyone \? status : tab === 'automatic' \? null : tab/)
+  assert.match(rosterPanel, /const current = list === null \? null/)
   assert.match(rosterPanel, /const permissions = \(current \?\? roster\)\.query\.data/)
 })
 
 test('the tab is hidden unless the flag is on and the caller may administer', () => {
   assert.match(rosterPanel, /me\?\.features\?\.automaticMembership === true/)
-  assert.match(rosterPanel, /permissions\?\.addMember === true \|\| tab === 'automatic'/)
-  assert.match(rosterPanel, /const tabs = \(canSeeAutomatic \? \[\.\.\.ROSTER_TABS, AUTOMATIC_TAB\] : ROSTER_TABS\)/)
+  assert.match(rosterPanel, /organisation \|\| permissions\?\.addMember === true \|\| tab === 'automatic'/)
+  assert.match(rosterPanel, /\.\.\.\(canSeeAutomatic \? \[AUTOMATIC_TAB\] : \[\]\)/)
 })
 
 test('Send invitation does not render on the Automatic team access tab', () => {
   assert.match(
     rosterPanel,
-    /const canInvite = permissions\?\.addMember === true && tab !== 'automatic'/,
+    /const canInvite = permissions\?\.addMember === true && list !== null/,
   )
 })
 
@@ -94,7 +96,7 @@ test('a roster error cannot blank the rules panel', () => {
 
 test('the pagination footer never renders under the rules panel', () => {
   assert.match(rosterPanel, /footer=\{current \? <PaginationFooter/)
-  assert.match(rosterPanel, /const current = tab === 'automatic' \? null/)
+  assert.match(rosterPanel, /const current = list === null \? null/)
 })
 
 test('the rules panel renders Sections, never a nested SettingsPanel', () => {

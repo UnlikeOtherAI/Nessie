@@ -21,7 +21,7 @@ test('invitations open People’s pending list, and say how many need approval',
   const waiting = row({ awaitingApproval: 1, capped: false, count: 3, kind: 'invitations_waiting' })
   assert.deepEqual(waiting.title, { key: 'overview.invitations.title', values: { count: 3 } })
   assert.deepEqual(waiting.detail, { key: 'overview.invitations.approvalWaiting', values: { count: 1 } })
-  assert.equal(waiting.href, '/admin/people?scope=organisation&tab=pending')
+  assert.equal(waiting.href, '/admin/people?tab=organisation&status=pending')
   assert.deepEqual(
     row({ awaitingApproval: 0, capped: true, count: 1000, kind: 'invitations_waiting' }).title,
     { key: 'overview.invitations.capped', values: { count: 1000 } },
@@ -66,7 +66,7 @@ test('accounts needing attention open Company connections, which lists the team�
 test('a rule to re-authorise opens itself on People’s automatic access tab', () => {
   assert.equal(
     row({ count: 1, kind: 'automatic_access_needs_reauthorization', ruleId: 'rule-1' }).href,
-    '/admin/people?scope=organisation&tab=automatic&automaticMembershipRule=rule-1',
+    '/admin/people?tab=automatic&automaticMembershipRule=rule-1',
   )
   assert.deepEqual(
     row({ count: 2, kind: 'automatic_access_needs_reauthorization' }).title,

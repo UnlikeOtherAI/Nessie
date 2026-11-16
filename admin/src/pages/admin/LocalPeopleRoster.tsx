@@ -17,33 +17,47 @@ import { useLocalRoster, type MemberRosterScope } from '../../facades/users/memb
 import { useTabParam } from '../../navigation/useTabParam'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
-const LOCAL_TABS = ['active', 'deactivated'] as const
+const LOCAL_LISTS = ['active', 'deactivated'] as const
+type LocalList = (typeof LOCAL_LISTS)[number]
+type LocalTab = LocalList | 'organisation'
 
 // A tab's own list position: its cursor and page mean nothing on the other.
 const TAB_OWNED_PARAMS = ['cursor', 'direction', 'page'] as const
 
 type LocalPeopleRosterProps = {
   host?: SettingsTabHostProps
-  scope: MemberRosterScope
-  /** The team a team-scoped roster shows. */
+  /** The viewer is the install's owner or admin, so its whole roster is one more tab. */
+  organisation: boolean
+  /** The working team, whose roster this is. Absent, the organisation's tab is all there is. */
   team?: { id: string; name: string }
 }
 
 /**
- * People on an install with no sign-in provider, at the organisation's scope
- * or any team's: the install is the authority for its own people, so the
- * roster is its own rows (`GET /api/people`), each person with their role,
- * their teams and, at the organisation's scope, the agents they steward. The
- * owner changes roles and access at the organisation's scope, adds members
- * there, and adds people to a team at that team's; anybody else reading a
- * roster sees those controls greyed, saying who holds them.
+ * People on an install with no sign-in provider: the install is the authority
+ * for its own people, so the roster is its own rows (`GET /api/people`). The
+ * page is the working team's — who is in it, and adding somebody already on
+ * the install to it. The owner or an admin gets one more tab, Everyone, with
+ * each person's role, their teams and the agents they steward, where roles
+ * and access change and new people are added. Anybody else reading the team's
+ * roster sees its one control greyed, saying who holds it.
  */
-export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps) => {
+export const LocalPeopleRoster = ({ host, organisation, team }: LocalPeopleRosterProps) => {
   const { t } = useTranslation('operations')
+  const { t: settingsT } = useTranslation('settings')
   const { me, token } = useAuthSession()
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const [tab, setTab] = useTabParam('tab', LOCAL_TABS, 'active', { clears: TAB_OWNED_PARAMS })
-  const roster = useLocalRoster(scope, tab === 'deactivated' ? 'DEACTIVATED' : 'ACTIVE', true, team?.id)
+  const tabValues: readonly LocalTab[] = [...(team ? LOCAL_LISTS : []), ...(organisation ? ['organisation' as const] : [])]
+  const [tab, setTab] = useTabParam('tab', tabValues, team ? 'active' : 'organisation', {
+    clears: [...TAB_OWNED_PARAMS, 'status'],
+  })
+  // Everyone's own strip: the install's people, and the ones switched off.
+  const [status, setStatus] = useTabParam('status', LOCAL_LISTS, 'active', { clears: TAB_OWNED_PARAMS })
+  const everyone = tab === 'organisation'
+  const scope: MemberRosterScope = everyone ? 'organization' : 'team'
+  const list: LocalList = everyone ? status : tab
+  const roster = useLocalRoster(
+    scope, list === 'deactivated' ? 'DEACTIVATED' : 'ACTIVE', true, everyone ? undefined : team?.id,
+  )
   const permissions = roster.query.data?.data.permissions
   const [adding, setAdding] = useState(false)
 
@@ -81,7 +95,7 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
 
   if (!me) return null
 
-  const emptyLabel = tab === 'deactivated'
+  const emptyLabel = list === 'deactivated'
     ? t('adminPages.deactivatedEmpty')
     : scope === 'team'
       ? t('adminPages.teamPeopleEmpty', { team: team?.name ?? t('adminPages.teamPlaceholder') })
@@ -115,15 +129,37 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
         <TabBar
           ariaLabel={t('adminPages.memberStatus')}
           collapse="never"
-          idPrefix={`local-members-${scope}`}
+          idPrefix="local-members"
           items={[
-            { compactLabel: t('adminPages.active'), label: t('adminPages.activeMembers'), value: 'active' },
-            { compactLabel: t('adminPages.inactive'), label: t('adminPages.deactivatedMembers'), value: 'deactivated' },
+            ...(team ? [
+              { compactLabel: t('adminPages.active'), label: t('adminPages.activeMembers'), value: 'active' as const },
+              {
+                compactLabel: t('adminPages.inactive'), label: t('adminPages.deactivatedMembers'),
+                value: 'deactivated' as const,
+              },
+            ] : []),
+            ...(organisation ? [{
+              compactLabel: settingsT('members.everyoneCompact'), label: settingsT('members.everyone'),
+              value: 'organisation' as const,
+            }] : []),
           ]}
           onChange={setTab}
           touchTarget
           value={tab}
         />
+        {everyone ? (
+          <TabBar
+            ariaLabel={settingsT('members.everyoneStatus')}
+            idPrefix="local-members-everyone"
+            items={[
+              { label: t('adminPages.active'), value: 'active' },
+              { label: t('adminPages.inactive'), value: 'deactivated' },
+            ]}
+            onChange={setStatus}
+            role="radiogroup"
+            value={status}
+          />
+        ) : null}
         <QueryState
           emptyLabel={emptyLabel}
           errorLabel={t('adminPages.peopleLoadFailed')}

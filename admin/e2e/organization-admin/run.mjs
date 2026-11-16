@@ -35,7 +35,7 @@ try {
         await page.getByRole('heading', { name: 'Security', exact: true }).waitFor()
         // Security is one page: no switch between a personal and an organisation copy of it.
         assert.equal(new URL(page.url()).searchParams.get('scope'), null)
-        assert.equal(await page.locator('.admin-screen-scope-control').count(), 0, `${name}/${role}: Security has no scope switch`)
+        assert.equal(await page.getByRole('combobox', { name: /Scope|Whose/ }).count(), 0, `${name}/${role}: Security has no scope switch`)
         const add = page.getByRole('button', { name: 'Add a key', exact: true })
         await add.waitFor()
         if (role === 'member') {
@@ -106,7 +106,7 @@ try {
         await page.goto(`${ADMIN_URL}/admin/models`, { waitUntil: 'domcontentloaded' })
         await page.getByRole('heading', { name: 'AI models', exact: true }).waitFor()
         await page.getByTestId('models-level-medium').waitFor()
-        assert.equal(await page.locator('.admin-screen-scope-control').count(), 0, `${name}/${role}: AI models has no scope switch`)
+        assert.equal(await page.getByRole('combobox', { name: /Scope|Whose/ }).count(), 0, `${name}/${role}: AI models has no scope switch`)
         if (role === 'member') {
           await page.getByTestId('administrator-contact').getByText(/Ask /).waitFor()
           assert.equal(await page.getByRole('radio').count(), 0)
@@ -124,7 +124,7 @@ try {
 
         await page.goto(`${ADMIN_URL}/admin/connections`, { waitUntil: 'domcontentloaded' })
         await page.getByRole('heading', { name: 'Company connections', exact: true }).waitFor()
-        assert.equal(await page.locator('.admin-screen-scope-control').count(), 0, `${name}/${role}: Company connections has no scope switch`)
+        assert.equal(await page.getByRole('combobox', { name: /Scope|Whose/ }).count(), 0, `${name}/${role}: Company connections has no scope switch`)
         if (role === 'member') {
           await page.getByTestId('administrator-contact').getByText(/Only organi[sz]ation owners and admins manage company connections/).waitFor()
           assert.equal(await page.getByText('support@example.test', { exact: true }).count(), 0)
@@ -154,22 +154,36 @@ try {
         page.setDefaultTimeout(60_000)
         await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
         try {
+          // People opens on the working team's roster, with nothing to choose whose people to show.
+          // Whoever administers the organisation gets its whole roster as one more tab.
           await page.goto(`${ADMIN_URL}/admin/people`, { waitUntil: 'domcontentloaded' })
-          await page.getByText('Olivia Owner', { exact: true }).waitFor()
+          await page.getByText('Olivia Owner', { exact: true }).first().waitFor()
+          assert.equal(new URL(page.url()).searchParams.get('scope'), null)
+          assert.equal(await page.getByRole('combobox', { name: /Scope|Whose/ }).count(), 0)
+          await page.screenshot({ path: resolve(output, `${name}-${source}-${role}-team-people.png`) })
+          await page.getByRole('tab', { name: /Everyone/ }).click()
+          await page.waitForURL(/tab=organisation/)
+          await page.getByText('Olivia Owner', { exact: true }).first().waitFor()
+          const moreFor = (person) => page.getByRole('button', { name: `More actions for ${person}`, exact: true })
           if (source === 'local') {
-            const owner = page.locator('.admin-card').filter({ hasText: 'Olivia Owner' })
-            assert.equal(await owner.getByRole('combobox').count(), 0)
-            assert.equal(await owner.getByRole('button', { name: 'Deactivate', exact: true }).count(), 0)
+            // The owner's own row offers nothing to change; a member's offers their role and, to the owner, the hand-over.
+            assert.equal(await page.getByRole('combobox', { name: 'Role for Olivia Owner' }).isEnabled().catch(() => false), false)
             const options = await page.getByRole('combobox', { name: 'Role for Mia Member' }).locator('option').evaluateAll((items) => items.map((item) => item.value))
             assert.deepEqual(options, ['admin', 'member', 'viewer'])
-            const member = page.locator('.admin-card').filter({ hasText: 'Mia Member' })
-            if (role === 'owner') await member.getByRole('button', { name: 'Hand over ownership', exact: true }).click()
+            if (role === 'owner') {
+              await moreFor('Mia Member').click()
+              await page.getByRole('menuitem', { name: 'Hand over ownership', exact: true }).click()
+            } else {
+              await moreFor('Mia Member').click()
+              assert.equal(await page.getByRole('menuitem', { name: 'Hand over ownership', exact: true }).count(), 0)
+              await page.keyboard.press('Escape')
+            }
           } else {
             await page.getByRole('button', { name: 'Open Olivia Owner', exact: true }).click()
             const owner = page.getByRole('dialog')
             assert.equal(await owner.getByRole('combobox').count(), 0)
             assert.equal(await owner.getByRole('button', { name: /Deactivate|Remove/ }).count(), 0)
-            await owner.getByRole('button', { name: 'Cancel', exact: true }).click()
+            await owner.getByRole('button', { name: 'Close', exact: true }).last().click()
             await page.getByRole('button', { name: 'Open Mia Member', exact: true }).click()
             const member = page.getByRole('dialog')
             const options = await member.getByLabel(/Organi[sz]ation role/, { exact: true }).locator('option').evaluateAll((items) => items.map((item) => item.value))
@@ -191,16 +205,15 @@ try {
             await page.getByText('Mia Member', { exact: true }).waitFor()
             assert.equal(await page.getByRole('button', { name: 'Hand over ownership', exact: true }).count(), 0)
             if (source === 'local') {
-              const recipient = page.locator('.admin-card').filter({ hasText: 'Mia Member' })
-              await recipient.getByText('Owner', { exact: true }).waitFor()
-              assert.equal(await recipient.getByRole('combobox').count(), 0)
-              assert.equal(await recipient.getByRole('button', { name: 'Deactivate', exact: true }).count(), 0)
+              // The new owner's row is no longer anybody's to change.
+              await page.getByRole('combobox', { name: 'Role for Mia Member' }).waitFor({ state: 'detached' })
+              assert.equal(await moreFor('Mia Member').count(), 0)
             } else {
               await page.getByRole('button', { name: 'Open Mia Member', exact: true }).click()
               const recipient = page.getByRole('dialog')
               assert.equal(await recipient.getByRole('combobox').count(), 0)
               assert.equal(await recipient.getByRole('button', { name: /Deactivate|Remove/ }).count(), 0)
-              await recipient.getByRole('button', { name: 'Cancel', exact: true }).click()
+              await recipient.getByRole('button', { name: 'Close', exact: true }).last().click()
             }
           }
           assert.deepEqual(errors, [], `${name}/${source}/${role}: no errors`)
