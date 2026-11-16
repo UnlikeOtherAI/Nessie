@@ -29,7 +29,7 @@
       "Under <strong>Gör den till din</strong> väljer du färg, ikon, hörn, knapptext och välkomstmeddelande.",
       "Öppna <strong>Språk och översättningar</strong>. Välj <strong>I Nessie</strong> för att skriva översättningar för varje språk, inklusive formulärets etiketter och meddelanden, eller <strong>På min webbplats</strong> för att koppla befintliga översättningsnycklar. Anslutningsexemplet förklarar för utvecklaren hur webbplatsens översättare kopplas in. Automatiskt språk följer först sidan, sedan webbläsaren; saknade översättningar använder reservspråket eller inbyggd text.",
       "Under <strong>Innan de skriver</strong> bestämmer du om du vill fråga efter namn och e-post, och om besökare måste godkänna dina villkor.",
-      "Under <strong>Vem svarar</strong> lägger du till de personer som svarar, och under <strong>Svarar från dessa mappar</strong> de Dokument-mappar agenten får svara från. Utan en mapp går varje chatt till ditt team.",
+      "Under <strong>Vem svarar</strong> lägger du till de personer som svarar, väljer den agent som svarar besökare och, under <strong>Svarar från dessa mappar</strong>, de Dokument-mappar den får svara från. Agentens instruktioner för den här chatten ställs också in där. Utan en mapp går varje chatt till ditt team.",
       "Under <strong>Håll den säker</strong> lägger du till din webbplats under <strong>Tillåtna webbplatser</strong> och anger hur många automatiska svar per dygn den får skicka.",
       "Under <strong>Sätt den på din webbplats</strong> trycker du på <strong>Kopiera kod</strong> och klistrar in raden på din webbplats, precis före den avslutande body-taggen."
     ],
@@ -37,7 +37,8 @@
       "Sidan visar <strong>Live på …</strong> när bubblan har laddats på din webbplats. Meddelanden kommer in i Clients-inkorgen.",
       "Välj mobil, surfplatta och/eller dator under <strong>Show on</strong>. Alla tre är valda från början; avmarkera alla för att dölja chatten överallt. Valet följer webbläsarens bredd: mobil under 768 px, surfplatta 768–1023 px, dator från 1024 px. Förhandsvisningen av utseendet förblir synlig.",
       "Allt på designsidan sparas medan du ändrar det. Om du vill ändra chatten senare öppnar du den under <strong>Kanaler</strong>, eller trycker på <strong>Kanalinställningar</strong> i inkorgen när den bara visar den chatten.",
-      "Om du vill ta bort bubblan från din webbplats stänger du av <strong>Visa på din webbplats</strong> under <strong>Sätt den på din webbplats</strong>. Den försvinner inom några minuter, och dess konversationer finns kvar i inkorgen."
+      "Om du vill ta bort bubblan från din webbplats stänger du av <strong>Visa på din webbplats</strong> under <strong>Sätt den på din webbplats</strong>. Den försvinner inom några minuter, och dess konversationer finns kvar i inkorgen.",
+      "Så länge ingen agent svarar besökare står det i sidans status <strong>Ingen agent svarar besökare ännu</strong>, och ditt team besvarar varje chatt i inkorgen."
     ],
     "figure": {
       "alt": "Designsidan för webbplatschatten, med stegen till vänster och en levande förhandsvisning av chattbubblan och panelen till höger.",
@@ -79,12 +80,30 @@
     "title": "Välj vem som svarar",
     "text": [
       "På en kanals sida listar <strong>Vem kan svara</strong> personerna: en <strong>Svarare</strong> läser och svarar, en <strong>Chef</strong> bestämmer dessutom vem som har åtkomst och hur kanalen är inställd. Tryck på <strong>Lägg till en person</strong>, välj en <strong>Roll</strong> och tryck på <strong>Lägg till åtkomst</strong>.",
-      "Under <strong>Agenter</strong> trycker du på <strong>Välj en agent</strong>, väljer dess roll och trycker på <strong>Lägg till agent</strong>. En agent per kanal skriver utkast eller svarar. Vem som helst i teamet kan ta över en konversation från agenten när som helst."
+      "Under <strong>Agenter</strong> trycker du på <strong>Välj en agent</strong>, väljer dess roll och trycker på <strong>Lägg till agent</strong>. En agent per kanal skriver utkast eller svarar; andra agenter på kanalen hjälper till när de ombeds eller läser bara. Vem som helst i teamet kan ta över en konversation från agenten när som helst.",
+      "Varje agent på en kanal kan läsa den: kanalens konversationer, dess meddelanden i varje lista i Utkorgen, även de skickade, och dess outreach-omgångar. Den läser dem när någon ber om det och i sitt schemalagda arbete. En agent med <strong>Endast läsning</strong> stannar där. De andra rollerna hjälper dessutom till, skriver utkast eller svarar.",
+      "När ingen på kanalen skriver utkast eller svarar erbjuder agentväljaren <strong>Eller anlita den Säljchef som Nessie tillhandahåller</strong>. Se <hire>Anlita en agent som Nessie tillhandahåller</hire>."
     ],
     "figure": {
       "alt": "Avsnittet Agenter på en kanals sida, med en agent inställd att svara automatiskt och de tre rollerna att välja mellan.",
       "caption": "Varje agent på en kanal har en roll, från att hjälpa till när den ombeds till att svara automatiskt."
     }
+  },
+  "instructions": {
+    "title": "Berätta för agenten hur den svarar på den här kanalen",
+    "text": [
+      "En agent som skriver utkast eller svarar på en kanal har en ruta under sin roll: <strong>Instruktioner för svar till kunder på den här kanalen</strong>. Skriv där vad som bara gäller den här kanalen, som tonen, vad den ska erbjuda och när den ska lämna över. Agentens egna instruktioner gäller fortfarande."
+    ],
+    "steps": [
+      "Öppna kanalens sida och hitta agenten under <strong>Agenter</strong>. På en webbplatschatt finns den i steget <strong>Vem svarar</strong>.",
+      "Ge den <strong>Utkast för godkännande</strong> eller <strong>Svarar automatiskt</strong>, eller <strong>Utkast</strong> på e-post. Rutan visas under rollen.",
+      "Skriv instruktionerna. De sparas medan du skriver."
+    ],
+    "after": [
+      "Agenten får dem varje gång en kunds meddelande kommer in på den här kanalen, hållna isär från det kunden skrev. Någon annanstans når de den inte.",
+      "De kan vara upp till 4 000 tecken. Töm rutan för att ta bort dem.",
+      "Under agentens <strong>Åtkomst</strong> listar <strong>Clients-kanaler</strong> varje kanal den finns på och om den har instruktioner där."
+    ]
   },
   "services": {
     "title": "Låt kunder be om saker",
@@ -118,6 +137,10 @@
       {
         "term": "Behöver anslutas igen",
         "meaning": "Tjänsten slutade godta Nessies åtkomst. Tryck på <strong>Anslut igen</strong>."
+      },
+      {
+        "term": "Endast läsning",
+        "meaning": "Agenten läser kanalens konversationer, dess meddelanden i Utkorgen och dess outreach. Den svarar, skriver utkast eller förbereder aldrig meddelanden."
       }
     ]
   },

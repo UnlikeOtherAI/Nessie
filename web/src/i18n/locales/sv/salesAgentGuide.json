@@ -38,7 +38,7 @@
       },
       {
         "term": "Verktyg för utkorgen",
-        "meaning": "<strong>Förbered kundmeddelanden</strong>, <strong>Läs tillbakaskickade meddelanden</strong> och <strong>Skriv om kundmeddelanden</strong>. De lägger meddelanden i utkorgen; inget av dem skickar."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> och <strong>Rewrite Client Messages</strong>. De lägger meddelanden i Utkorgen, läser varje lista i den och skriver om det du skickar tillbaka; inget av dem skickar."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "Teamets CRM. Se <crm>Kontakter och CRM</crm>.",
       "En e-postkanal eller ett telefonnummer i Clients som meddelandena ska skickas från. Se <channels>Kundkanaler</channels>.",
       "En ägare eller administratör i organisationen att räcka över, för verktygen som bara de kan bevilja."
+    ]
+  },
+  "hire": {
+    "title": "Eller anlita Säljchefen",
+    "text": [
+      "I stället för att skapa din egen agent i nästa steg kan du anlita den <strong>Säljchef</strong> som Nessie tillhandahåller. Den följer Nessies säljmetod, som den läser i början av varje uppgift. Den blir en vanlig delad agent i ditt team, och du kan ändra den."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> › <strong>Agent Store</strong> och tryck under <strong>Tillhandahålls av Nessie</strong> på <strong>Anlita</strong> på kortet <strong>Säljchef</strong>.",
+      "Gå igenom <strong>Kom igång</strong> på dess sida: lägg till den i ett projekts konversation, ge den en roll på en Clients-kanal, låt den göra research och låt den läsa kundposter. Varje rad öppnar stället där det ställs in.",
+      "Ge den sedan listan i Docs och uppdraget, som i stegen nedan."
+    ],
+    "after": [
+      "Tills Nessie har publicerat säljmetoden säger kortet att Säljchefen inte är tillgänglig ännu, och den kan inte anlitas. Mer om att anlita och varje rad: <hire>Anlita en agent som Nessie tillhandahåller</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Öppna <strong>Admin</strong> › <strong>Clients</strong> och e-postkanalen eller telefonnumret meddelandena ska lämna ifrån.",
       "Under <strong>Agenter</strong> trycker du på <strong>Välj en agent</strong> och väljer den. På en e-postkanal väljer du <strong>På begäran</strong>: ”Läser och skriver utkast när den ombeds. Granska e-postmeddelandet och tryck på Skicka själv.” På andra kanaler heter samma roll <strong>Hjälper till när den ombeds</strong>.",
       "Tryck på <strong>Lägg till agent</strong>. Behåll alla agenter som redan svarar på kanalen; den här hjälper bara när den ombeds.",
-      "På agentens flik <strong>Åtkomst</strong>, sök efter <strong>client</strong> bland verktygen och kontrollera att <strong>Förbered kundmeddelanden</strong>, <strong>Läs tillbakaskickade meddelanden</strong> och <strong>Skriv om kundmeddelanden</strong> är på."
+      "På agentens flik <strong>Åtkomst</strong>, sök efter <strong>client</strong> bland verktygen och kontrollera att <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> och <strong>Rewrite Client Messages</strong> är påslagna."
     ],
     "after": [
       "Verktygen och kanalen är två separata steg. Med verktygen på men agenten inte på kanalen har den ingenstans att förbereda meddelanden från.",
@@ -151,7 +165,7 @@
       "Redigera orden om du vill, och skicka sedan, schemalägg det, eller lämna det till personen som svarar på den kanalen."
     ],
     "after": [
-      "Orden fel? <strong>Skicka tillbaka till agenten…</strong> med en anteckning. Agenten läser den med <strong>Läs tillbakaskickade meddelanden</strong> och returnerar en omskrivning markerad <strong>Omskriven</strong>.",
+      "Orden fel? <strong>Skicka tillbaka till agenten…</strong> med en anteckning. Agenten läser den med <strong>Read The Outbox</strong> och returnerar en omskrivning markerad <strong>Omskriven</strong>.",
       "Underlaget fel, till exempel fel rad eller fel företag? En omskrivning ändrar bara ämnet, texten och skälet, inte underlaget. Tryck på <strong>Hoppa över</strong>, berätta för agenten vad som var fel, och be den förbereda ett ersättningsmeddelande som en ny begäran, och ange i skälet vilket meddelande det ersätter. Den gamla begäran håller redan den adressen och tar den inte två gånger. Ett överhoppat meddelande ligger kvar under <strong>Hoppade över</strong>; det läggs åt sidan, det raderas inte."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Bra att veta",
     "items": [
-      "Att förbereda skickar ingenting. Bara en person som kan svara på den kanalen kan skicka dess meddelanden.",
+      "Att förbereda skickar ingenting. Alla i teamet kan läsa Utkorgen, men bara en person som kan svara på den kanalen kan skicka dess meddelanden.",
       "<strong>Kontrollera åtkomst</strong> på agentens flik <strong>Åtkomst</strong> säger med enkla ord vad den kan nå och varför.",
       "Agentens research körs på dess modell och använder ditt teams krediter, om inte dess modell körs på en dator du äger: se <localModels>AI-modeller på dina egna datorer</localModels>.",
-      "Utkorgsmeddelanden är till en person i taget. För att skicka samma meddelande till en hel lista, använd ett utskicksbatch: se <outreach>Utskick och utkorgen</outreach>."
+      "Utkorgsmeddelanden är till en person i taget. För att skicka samma meddelande till en hel lista, använd ett utskicksbatch: se <outreach>Utskick och utkorgen</outreach>.",
+      "Agenten läser Utkorgen för sina kanaler i varje lista, även vad som skickades, om det kom fram och om kunden svarade. Dess schemalagda arbete kan också läsa Clients, så en veckogranskning kräver att ingen är närvarande. Kundposter läses i schemalagt arbete som den person som skapade schemat.",
+      "Utkorgen innehåller e-post och sms. Ett första meddelande till ett företag på Facebook eller Instagram går i stället från teamets webbläsare, medan du är med agenten i projektets konversation. Agenten visar dig kontot och de exakta orden och skickar först när du går med på det. Nessie frågar inte igen innan det skickas, så läs orden innan du går med på det. Den skickar ett meddelande i taget, aldrig i bulk eller enligt schema. Teamets webbläsare behöver ett tillstånd från en ägare eller administratör: se <browsers>Agenter med webbläsare</browsers>."
     ]
   }
 }

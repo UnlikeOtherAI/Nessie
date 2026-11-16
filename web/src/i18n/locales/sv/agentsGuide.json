@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — bygger upp och för ett företags bokföring från dess verkliga underlag, som utkast eller i sin helhet.",
       "<strong>Wireframe Designer</strong> — redigerar klickbara wireframes.",
       "<strong>App Release Agent</strong> — Tar över en befintlig process för appreleaser eller hjälper till att skapa en. Öppna samtalet från listan över inbyggda agenter. Välj självständiga rättelser eller ditt slutliga godkännande vid första användningen. Anslut nödvändiga konton och datorer. Agenten kontrollerar versionsinformation, skärmbilder, beskrivningar och API-kompatibilitet och följer överenskommen tidsplan och publiceringsbehörighet. Utgången åtkomst kan kräva ny inloggning."
-    ]
+    ],
+    "hire": "<strong>Agent Store</strong> har också en hylla <strong>Tillhandahålls av Nessie</strong> med agenter som ditt team kan anlita, till exempel <strong>Säljchefen</strong>. En anlitad agent är inte inbyggd: Den kommer in i ditt team som en vanlig delad agent som du kan ändra. Se <hire>Anlita en agent som Nessie tillhandahåller</hire>."
   },
   "designer": {
     "title": "Skapa en agent med Agent Designer",
@@ -54,11 +55,37 @@
     ],
     "note": "Inbyggda verktyg är på om du inte stänger av dem; anslutna appar och skyddade verktyg är av från början."
   },
+  "hire": {
+    "title": "Anlita en agent som Nessie tillhandahåller",
+    "intro": "Nessie tillhandahåller agenter som är gjorda för ett jobb. Den första är <strong>Säljchefen</strong>: Den hittar jobb åt företaget och hjälper till att vinna dem enligt Nessies säljmetod. När du anlitar den kommer den in i ditt team som en delad agent som du äger. Du ändrar dess instruktioner, modell och verktyg som på vilken agent du än har gjort själv.",
+    "steps": [
+      "Välj med teamväljaren det team som agenten ska arbeta för.",
+      "Öppna <strong>Admin</strong> → <strong>Agent Store</strong>. Hyllan <strong>Tillhandahålls av Nessie</strong> ligger överst. En sökning efter “sälj” i storen visar också kortet.",
+      "Tryck på <strong>Anlita</strong> på kortet <strong>Säljchef</strong>. Agentens sida öppnas, med en lista <strong>Kom igång</strong> på fliken <strong>Om</strong>.",
+      "Gå igenom listan. Varje rad öppnar stället där steget ställs in."
+    ],
+    "doorway": "Du kan också börja från en Clients-kanal. När ingen på en kanal skriver utkast eller svarar, erbjuder kanalens agentväljare <strong>Eller anlita den Säljchef som Nessie tillhandahåller</strong>, och det gör även steget <strong>Vem svarar</strong> i en webbplatschatt. Efter anlitandet kommer du tillbaka till kanalen med Säljchefen vald. Välj dess roll och tryck på <strong>Lägg till agent</strong>.",
+    "rowsIntro": "Vad varje rad i <strong>Kom igång</strong> betyder:",
+    "rows": [
+      "<strong>Lägg till den i ett projekts konversation, så att teamet kan ge den arbete</strong> — ditt team ger Säljchefen arbete i ett projekts konversation. En organisationsägare eller administratör lägger till den där.",
+      "<strong>Ge den en roll på en Clients-kanal</strong> — med en roll på en kanal läser den kanalen, och med en roll som skriver utkast eller svarar svarar den kunder där. En chef för kanalen ger rollen. När raden säger att rollen behöver förnyas öppnar du kanalen och förnyar den.",
+      "<strong>Låt den göra research</strong> — låter den undersöka företag och marknader. En organisationsägare eller administratör tillåter det på forskningstjänstens sida. Är research inte påslagen för teamet säger raden att du först ska slå på den.",
+      "<strong>Anslut ditt teams kundposter</strong> — teamet väljer var dess kundposter sparas. Visas tills valet är gjort.",
+      "<strong>Låt den här agenten läsa kundposter</strong> — slår på verktyget som läser kundposter. En organisationsägare eller administratör gör det; raden öppnar reglaget under agentens Åtkomst."
+    ],
+    "rowsAfter": "En rad som du inte kan göra själv säger vem som kan, och har ingen länk. När alla rader är klara ersätts listan av en rad: <strong>Redo.</strong> <strong>Öppna dess projektkonversation för att ge den arbete.</strong>",
+    "notes": [
+      "Tills Nessie har publicerat den säljmetod som Säljchefen arbetar efter står det på dess kort <strong>Säljchefen är inte tillgänglig ännu. Nessie måste först publicera sin säljmetod.</strong> Den kan inte anlitas före dess.",
+      "Ett team har en Säljchef. När den är anlitad står det <strong>I det här teamet</strong> på kortet, och kortet öppnar den. Om en annan agent i teamet redan har dess namn, byt namn på den agenten och anlita igen.",
+      "Att anlita slår inte på något skyddat verktyg. Research, kundposter, en webbläsare och resten ges av de personer som alltid ger dem.",
+      "Den läser sin säljmetod i början av varje uppgift. Om metoden dras tillbaka kan den inte starta en uppgift förrän den publiceras igen."
+    ]
+  },
   "page": {
     "title": "Agentens sida",
     "intro": "Allt om en agent finns på dess sida, i sex flikar. En person som hanterar agenten redigerar på plats, och varje ändring sparas när den görs; andra ser samma flikar skrivskyddade.",
     "items": [
-      "<strong>Om</strong> — det som kräver uppmärksamhet, dess namn och korta beskrivning, dess instruktioner, dess modell och var den arbetar.",
+      "<strong>Om</strong> — det som kräver uppmärksamhet, dess namn och korta beskrivning, dess instruktioner, dess modell och var den arbetar. En agent som anlitats från <strong>Tillhandahålls av Nessie</strong> visar också <strong>Kom igång</strong> här.",
       "<strong>Färdigheter</strong> — de färdigheter som styr hur den arbetar.",
       "<strong>Att göra</strong> — återanvändbara checklistor som den arbetar igenom, när att-göra-listor är på.",
       "<strong>Underagenter</strong> — de specialister den kan lämna arbete till.",
@@ -80,6 +107,15 @@
       "Håll hemligheter borta från instruktioner och dokument: alla som kan läsa agentens dokument kan läsa dem."
     ]
   },
+  "skills": {
+    "title": "Ge den skills",
+    "intro": "En skill är en publicerad uppsättning instruktioner för en sorts jobb, till exempel Nessies säljmetod. Agentens flik <strong>Skills</strong> listar de skills den får använda, var och en med två reglage.",
+    "items": [
+      "<strong>… får använda den här</strong>, med agentens namn — agenten vet att skillen finns och öppnar den när en uppgift behöver den.",
+      "<strong>Läs den i början av varje uppgift</strong> — agenten får skillens huvudsida i början av varje uppgift. En skill kan ha fler sidor. Agenten får veta deras namn och läser en sida bara när uppgiften behöver den."
+    ],
+    "note": "En skill som läses i början av varje uppgift bör alltså ha det som varje uppgift behöver på sin huvudsida. Om en skill som är inställd på att läsas i början av varje uppgift dras tillbaka kan agenten inte starta en uppgift förrän den publiceras igen."
+  },
   "access": {
     "title": "Välj vad den får använda",
     "intro": "Öppna agentens flik <strong>Avancerat</strong> och välj <strong>Åtkomst</strong>. Varje reglage sparas när du trycker på det, och ett avsnitts eget reglage slår på eller av hela avsnittet.",
@@ -89,7 +125,8 @@
       "<strong>Kodningssessioner</strong> — separata behörigheter för att läsa och styra sessioner. Att aktivera en behörighet gör inte en åtgärd som inte stöds tillgänglig.",
       "<strong>Molnwebbläsare</strong> — låter agenten använda webbplatser i teamets webbläsare. En ägare eller administratör i organisationen slår på det. Se <browsers>agenter med webbläsare</browsers>.",
       "<strong>E-post</strong> — ger agenten en egen e-postadress.",
-      "<strong>Datorer, appar och research</strong> — vilka datorer den får arbeta på väljs på varje dators flik <strong>Agenter</strong>, vilka anslutna appar på varje apps <strong>Agenter med åtkomst</strong>, och research på forskningstjänstens sida. Varje rad länkar dit."
+      "<strong>Datorer, appar och research</strong> — vilka datorer den får arbeta på väljs på varje dators flik <strong>Agenter</strong>, vilka anslutna appar på varje apps <strong>Agenter med åtkomst</strong>, och research på forskningstjänstens sida. Varje rad länkar dit.",
+      "<strong>Clients-kanaler</strong> — varje Clients-kanal som agenten finns på i det här teamet: dess typ, agentens roll där, om agenten har instruktioner för den, och för en webbplatschatt de mappar den svarar från och dagens automatiska svar. Varje rad öppnar kanalens sida, där roll och instruktioner ändras. Avsnittet säger också: “När den här agenten svarar webbplatsbesökare kan den bara använda de valda svarsmapparna och verktygen för kundsvar.”"
     ],
     "check": "<strong>Kontrollera åtkomst</strong> förklarar med enkla ord vad agenten kan nå och varför.",
     "protected": "Molnwebbläsaren, projektverktyg och andra skyddade verktyg är för en ägare eller administratör i organisationen att bevilja.",
@@ -223,7 +260,7 @@
   "words": {
     "title": "Vad orden betyder",
     "items": [
-      "<strong>Tillhandahålls av Nessie</strong> — en inbyggd agent. Du kan läsa dess sida, men dess uppsättning ändras bara när Nessie uppdateras.",
+      "<strong>Tillhandahålls av Nessie</strong> — på en agent: en inbyggd agent. Du kan läsa dess sida, men dess uppsättning ändras bara när Nessie uppdateras. I Agent Store: hyllan med agenter som ditt team kan anlita och som då blir teamets egna.",
       "<strong>Privat</strong> / <strong>Delad</strong> — vem som kan se och använda agenten.",
       "<strong>Ägs av dig</strong> / <strong>Ägs av teamet</strong> — vem som kan ändra den.",
       "<strong>Hjälpare</strong> — en tillfällig agent som en annan agent startade för en del av sitt arbete.",

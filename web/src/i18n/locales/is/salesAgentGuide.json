@@ -38,7 +38,7 @@
       },
       {
         "term": "Verkfæri Útsendingarhólfsins",
-        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> og <strong>Rewrite Client Messages</strong>. Þau setja skilaboð í Útsendingarhólfið; ekkert þeirra sendir."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> og <strong>Rewrite Client Messages</strong>. Þau setja skilaboð í Útsendingarhólfið, lesa hvern lista í því og endurskrifa það sem þú sendir til baka; ekkert þeirra sendir."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "CRM-kerfi teymisins. Sjá <crm>Tengiliðir og CRM</crm>.",
       "Tölvupóstrás eða símanúmer í Viðskiptavinum sem skilaboðin fara frá. Sjá <channels>Rásir viðskiptavina</channels>.",
       "Eigandi eða stjórnandi fyrirtækisins til að afhenda þá verkfærin sem aðeins þeir geta veitt."
+    ]
+  },
+  "hire": {
+    "title": "Eða ráðið Sölustjórann",
+    "text": [
+      "Í stað þess að búa til þinn eigin umboðsmann í næsta skrefi geturðu ráðið <strong>Sölustjórann</strong> sem Nessie býður. Hann fylgir söluaðferð Nessie, sem hann les í upphafi hvers verkefnis. Hann verður venjulegur sameiginlegur umboðsmaður teymisins þíns og þú getur breytt honum."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Umboðsmannaverslun</strong> og ýttu undir <strong>Frá Nessie</strong> á <strong>Ráða</strong> á spjaldinu <strong>Sölustjóri</strong>.",
+      "Farðu í gegnum <strong>Fyrstu skref</strong> á síðu hans: bættu honum í samtal verkefnis, gefðu honum hlutverk á rás í Viðskiptavinum, leyfðu honum að gera rannsóknir og lesa viðskiptavinaskrár. Hver lína opnar staðinn þar sem það er stillt.",
+      "Gefðu honum síðan listann í Skjölum og verkið, eins og í skrefunum hér að neðan."
+    ],
+    "after": [
+      "Þar til Nessie hefur gefið út söluaðferðina segir spjaldið að Sölustjórinn sé ekki tiltækur ennþá og ekki er hægt að ráða hann. Meira um ráðningu og hverja línu: <hire>Ráða umboðsmann sem Nessie býður</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Opnaðu <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong> og tölvupóstrásina eða símanúmerið sem skilaboðin fara frá.",
       "Undir <strong>Umboðsmenn</strong> ýtirðu á <strong>Veldu umboðsmann</strong> og velur hann. Á tölvupóstrás velurðu <strong>Eftir beiðni</strong>: „Les og semur drög þegar hann er beðinn. Yfirfarðu tölvupóstinn og sendu hann handvirkt með Senda.“ Á öðrum rásum heitir sama hlutverk <strong>Hjálpar þegar beðið er</strong>.",
       "Ýttu á <strong>Bæta við umboðsmanni</strong>. Haltu öllum umboðsmönnum sem þegar svara rásinni; þessi hjálpar aðeins þegar beðið er.",
-      "Á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum leitarðu í verkfærunum að <strong>client</strong> og athugar að <strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> og <strong>Rewrite Client Messages</strong> séu kveikt."
+      "Á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum leitarðu í verkfærunum að <strong>client</strong> og athugar að kveikt sé á <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> og <strong>Rewrite Client Messages</strong>."
     ],
     "after": [
       "Verkfærin og rásin eru tvö aðskilin skref. Með verkfærin kveikt en umboðsmanninn ekki á rásinni hefur hann hvergi til að útbúa skilaboð frá.",
@@ -151,7 +165,7 @@
       "Breyttu orðalaginu ef þú vilt, og sendu það síðan, tímasettu það, eða láttu manneskjuna sem svarar þeirri rás um það."
     ],
     "after": [
-      "Orðalagið rangt? <strong>Senda aftur til umboðsmanns…</strong> með athugasemd. Umboðsmaðurinn les hana með <strong>Read Sent-Back Messages</strong> og skilar endurskrifun merktri <strong>Endurskrifað</strong>.",
+      "Orðalagið rangt? <strong>Senda aftur til umboðsmanns…</strong> með athugasemd. Umboðsmaðurinn les hana með <strong>Read The Outbox</strong> og skilar endurskrifun merktri <strong>Endurskrifað</strong>.",
       "Gögnin röng, til dæmis röng lína eða rangt fyrirtæki? Endurskrifun breytir aðeins efnislínunni, textanum og ástæðunni, ekki gögnunum. Ýttu á <strong>Sleppa</strong>, segðu umboðsmanninum hvað var rangt, og biddu hann um að útbúa staðgengil sem nýja beiðni, og tilgreindu í ástæðunni hvaða skilaboð hann kemur í staðinn fyrir. Eldri beiðnin heldur þegar því vistfangi og tekur það ekki aftur tvisvar. Sleppt skilaboð haldast undir <strong>Sleppt</strong>; þau eru lögð til hliðar, ekki eydd."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Gott að vita",
     "items": [
-      "Að útbúa sendir ekkert. Aðeins manneskja sem getur svarað á þeirri rás getur sent skilaboð hennar.",
+      "Að útbúa sendir ekkert. Allir í teyminu geta lesið Útsendingarhólfið, en aðeins manneskja sem getur svarað á þeirri rás getur sent skilaboð hennar.",
       "<strong>Athuga aðgang</strong> á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum segir með einföldum orðum hvað hann nær til og hvers vegna.",
       "Rannsóknir umboðsmannsins keyra á líkani hans og nota einingar teymisins þíns, nema líkanið hans keyri á tölvu sem þú átt: sjá <localModels>Gervigreindarlíkön á þínum eigin tölvum</localModels>.",
-      "Skilaboð í Útsendingarhólfinu eru fyrir eina manneskju hvert. Til að senda sömu skilaboð á heilan lista skaltu nota útsendingarhóp: sjá <outreach>Útsendingar og Útsendingarhólfið</outreach>."
+      "Skilaboð í Útsendingarhólfinu eru fyrir eina manneskju hvert. Til að senda sömu skilaboð á heilan lista skaltu nota útsendingarhóp: sjá <outreach>Útsendingar og Útsendingarhólfið</outreach>.",
+      "Umboðsmaðurinn les Útsendingarhólf rása sinna í hverjum lista, líka það sem var sent, hvort það barst og hvort viðskiptavinurinn svaraði. Tímasett vinna hans getur einnig lesið Viðskiptavini, svo vikuleg yfirferð krefst þess að enginn sé viðstaddur. Viðskiptavinaskrár eru lesnar í tímasettri vinnu sem sá sem bjó til tímaáætlunina.",
+      "Útsendingarhólfið geymir tölvupóst og textaskilaboð. Fyrstu skilaboð til fyrirtækis á Facebook eða Instagram fara þess í stað úr vafra teymisins, meðan þú ert með umboðsmanninum í samtali verkefnisins. Umboðsmaðurinn sýnir þér reikninginn og nákvæm orð og sendir aðeins þegar þú samþykkir. Nessie spyr ekki aftur áður en sent er, svo lestu orðin áður en þú samþykkir. Hann sendir ein skilaboð í einu, aldrei í lotum eða eftir tímaáætlun. Vafri teymisins þarf heimild frá eiganda eða stjórnanda: sjá <browsers>Umboðsmenn með vafra</browsers>."
     ]
   }
 }
