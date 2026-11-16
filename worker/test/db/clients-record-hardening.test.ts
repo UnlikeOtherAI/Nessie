@@ -178,6 +178,8 @@ databaseTest('a website visitor is refused a stage change and a next step, and m
   async () => {
     await withWebsiteChat(async (fixture) => {
       const visit = await fixture.visitorWrites(VISITOR_TEXT.slang)
+      // The visitor's wake opens the conversation's thread in the channel's room, where a record's card goes.
+      assert.deepEqual(await fixture.wake(visit), { kind: 'started' })
       const context = () => ({ ...fixture.toolContext({ answerSpaceIds: [fixture.spaces.help],
         conversationId: visit.conversationId }), toolCallId: randomUUID() })
       const replyToken = tokenOf((await runClientsReadTool(context(), {})).outputPreview)
