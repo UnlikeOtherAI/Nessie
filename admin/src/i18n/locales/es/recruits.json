@@ -7,12 +7,17 @@
     "inTeam": "En este equipo",
     "hired": "Se ha unido al equipo. Su página muestra lo que aún necesita.",
     "hireError": "No se pudo contratar al agente. Inténtalo de nuevo.",
-    "nameTaken": "Este equipo ya tiene un agente llamado {{name}}. Cambia su nombre y vuelve a contratar."
+    "nameTaken": "Este equipo ya tiene un agente llamado {{name}}. Cambia su nombre y vuelve a contratar.",
+    "beforeHire": "Después de contratarlo, eliges dónde trabaja y qué puede usar. Solo responde a clientes en los canales a los que lo añadas.",
+    "openSkill": "Abrir la habilidad",
+    "loading": "Cargando los agentes que ofrece Nessie…",
+    "error": "No se pudieron cargar los agentes que ofrece Nessie."
   },
   "recruit": {
     "salesDirector": {
       "name": "Director de ventas",
-      "summary": "Busca trabajo para la empresa y ayuda a conseguirlo. Trabaja desde la conversación de un proyecto y tus canales de Clientes."
+      "summary": "Busca trabajo para la empresa y ayuda a conseguirlo. Trabaja desde la conversación de un proyecto y tus canales de Clientes.",
+      "unavailable": "El Director de ventas aún no está disponible. Nessie tiene que publicar su método de ventas."
     }
   },
   "setup": {
@@ -20,26 +25,42 @@
     "description": "Lo que este agente aún necesita para hacer su trabajo. Cada paso abre el lugar donde se configura.",
     "projectChannel": {
       "todo": "Añádelo a la conversación de un proyecto para que el equipo pueda darle trabajo",
-      "done": "Trabaja en la conversación de un proyecto"
+      "done": "Trabaja en la conversación de un proyecto",
+      "ask": "Pide a un propietario o administrador del equipo que lo añada a la conversación de un proyecto"
     },
     "clientsRole": {
       "todo": "Dale un rol en un canal de Clientes",
-      "done": "Tiene un rol en un canal de Clientes"
+      "done": "Tiene un rol en un canal de Clientes",
+      "renew": "Su rol en un canal de Clientes tiene que renovarse: abre el canal y renuévalo",
+      "ask": "Pide al responsable de un canal de Clientes que le dé un rol allí",
+      "askRenew": "Su rol en un canal de Clientes tiene que renovarse: pide al responsable de ese canal que lo renueve"
     },
     "research": {
       "todo": "Permítele hacer investigaciones",
       "done": "Puede hacer investigaciones",
-      "unavailable": "Activa la investigación para este equipo y luego permítesela"
+      "unavailable": "Activa la investigación para este equipo y luego permítesela",
+      "ask": "Pide a un propietario o administrador del equipo que permita investigaciones a este agente"
     },
     "clientRecords": {
-      "todo": "Permítele leer los registros de clientes",
-      "done": "Puede leer los registros de clientes"
+      "todo": "Permite a este agente leer los registros de clientes",
+      "done": "Este agente puede leer los registros de clientes",
+      "ask": "Pide a un propietario o administrador del equipo que permita a este agente leer los registros de clientes"
     },
     "skillPublished": {
-      "todo": "Publica la habilidad sales-director. Hasta entonces el agente trabaja sin su método."
+      "todo": "Publica la habilidad sales-director. Hasta que esté publicada, este agente no puede empezar ninguna tarea."
+    },
+    "loading": "Cargando lo que este agente aún necesita…",
+    "error": "No se pudo cargar lo que este agente aún necesita.",
+    "ready": "Listo.",
+    "readyOpen": "Abre la conversación de su proyecto para darle trabajo.",
+    "clientRecordsConnected": {
+      "todo": "Conecta los registros de clientes de tu equipo",
+      "done": "Los registros de clientes de tu equipo están conectados",
+      "ask": "Pide a un propietario o administrador del equipo que conecte los registros de clientes de tu equipo"
     }
   },
   "doorway": {
-    "hireSalesDirector": "O contrata al director de ventas de Nessie"
+    "hireSalesDirector": "O contrata al director de ventas de Nessie",
+    "hiredOnChannel": "El Director de ventas está contratado. Dale un rol en este canal."
   }
 }

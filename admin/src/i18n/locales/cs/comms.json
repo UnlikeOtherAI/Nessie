@@ -672,9 +672,9 @@
       "draft": "Připravuje odpovědi na nové zprávy. Každý e-mail zkontrolujte a sami stiskněte Odeslat."
     },
     "instructions": {
-      "label": "Pokyny pro {{agent}} v tomto kanálu",
+      "label": "Pokyny pro odpovědi zákazníkům v tomto kanálu",
       "placeholder": "Například: odpovídejte stručně a vlídně. Když se někdo ptá na ceny pro více než deset lidí, nabídněte hovor.",
-      "help": "Agent je čte s každou zprávou zákazníka, na kterou zde odpovídá, odděleně od toho, co zákazník napsal. Nejvýše 4 000 znaků."
+      "help": "Agent je dostane, když přijde zpráva od zákazníka, odděleně od toho, co zákazník napsal. Nejvýše 4 000 znaků."
     }
   },
   "agentLine": {

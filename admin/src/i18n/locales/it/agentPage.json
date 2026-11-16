@@ -57,7 +57,12 @@
       "noFolders": "Nessuna cartella da cui rispondere",
       "dailyLimit": "Oggi {{today}} di {{limit}} risposte automatiche",
       "paused": "Risposte automatiche in pausa",
-      "visitorRule": "In una chat del sito web, il messaggio di un visitatore sveglia questo agente solo con gli strumenti di risposta e le cartelle indicate sopra, qualunque cosa consentano i suoi strumenti e le sue app."
+      "visitorRule": "Quando risponde ai visitatori del sito, questo agente può usare solo le cartelle di risposta scelte e gli strumenti per rispondere ai clienti.",
+      "disconnected": "Questo canale è scollegato.",
+      "readOnly": "Per ora questo canale può solo leggere i messaggi.",
+      "needsRenewal": "L’accesso di questo agente a questo canale va rinnovato.",
+      "openChannel": "Apri il canale",
+      "addAnother": "Aggiungi a un altro canale"
     }
   },
   "activity": {

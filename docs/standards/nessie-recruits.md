@@ -29,50 +29,75 @@ do when the skill cannot be read. Do not restate the skill there.
 ## Hiring
 
 `hireNessieRecruit` (`recruits/hire.ts`) is the one function behind
-`POST /api/recruits/:key/hire` and the paired-agent tool `nessie_recruit_hire`.
+`POST /api/recruits/:key/hire`.
 
 - **Authority** is an Agent Store install's: `mayCreateAgentsInSelectedTeam`,
   a person's session in a real team. The team is the session's
   (`tenant.teamId`), never a body or path value. An unknown key is
   `404 RECRUIT_NOT_FOUND`; no team to create in is `403 RECRUIT_HIRE_REFUSED`.
+- **Only while its skill is published.** Every run of an agent whose
+  always-read skill is unavailable is refused (`run-skill-admission.ts`), so a
+  new agent is made only while `readRecruitSkillPublication`
+  (`recruits/publication.ts`) finds the skill with an unrevoked published
+  release. Otherwise the hire is `409 RECRUIT_UNAVAILABLE` and nothing is made.
+  The shelf says so to everyone; a platform superuser also gets a link to the
+  skill.
 - **What it makes**, through `createAgentRecord`: `visibility: 'team'`,
   `agentKind: 'shared'`, owned by the hirer, in the selected team, on the
-  default model tier. `systemPrompt` and `speakingStyle` carry the two texts,
-  and `ensureCanonicalAgentCore` moves them into the agent's canonical
-  `AGENTS.md` and `personality.md`, exactly as for an agent made from the form
-  ([agent documents](agent-documents.md)). The audit entry is `agent.created`
-  with `recruitKey`.
+  default model tier, with `recruitKey` set. `systemPrompt` and
+  `speakingStyle` carry the two texts, and `ensureCanonicalAgentCore` moves
+  them into the agent's canonical `AGENTS.md` and `personality.md`, exactly as
+  for an agent made from the form ([agent documents](agent-documents.md)).
+  The audit entry is `agent.created` with `recruitKey`.
+- **Documents on every hire.** The core provisioning runs for a new agent and
+  for the team's existing one alike, before the hire answers. It is
+  idempotent: a complete core is left alone, so a hire that failed after the
+  agent committed finishes its documents on the next press.
 - **Skills**: `mode: all_published`, plus the recruit's skill with load mode
-  `always` ("Read it at the start of every task"). A slug the installation
-  does not hold yet is kept as an unavailable choice and binds when it exists
+  `always` ("Read it at the start of every task")
   ([platform skills](platform-skills.md)).
 - **Tools**: the hire writes no tool policy, so the agent starts on the
   ordinary defaults. It never sets an explicit-grant tool. Research, client
   records and the rest are granted by a person, where they always are, and
   the setup list names each one.
-- **Once per team.** The team's hired recruit is the live, team-visible,
-  shared agent whose skill choices read the recruit's skill at the start of
-  every task (`recruitAgentWhere`). A second hire returns it with
-  `created: false`, and the admin opens it. Two presses at once meet the
-  team's unique agent name: the loser finds the winner's agent and returns
-  it. If another agent already has the name, the hire is
-  `409 RECRUIT_NAME_TAKEN` and nothing is taken over.
-- If a person switches the skill's "Read it at the start of every task" off,
-  the agent stops being recognised as the recruit; its setup list disappears
-  and a later hire makes a new agent once the name is free. There is no
-  stored marker. A durable recruit column would need a migration and is not
-  built.
+- **Once per team, by its key.** `Agent.recruitKey` is the stored marker; the
+  partial unique index `agents_team_recruit_key_live` holds one live agent per
+  team and key. The team's hired recruit is the live agent with that key
+  (`findHiredRecruitAgent`), whatever it is now called and whatever skills it
+  now reads. A second hire returns it with `created: false`, and the admin
+  opens it. Two presses at once meet the unique index or the team's unique
+  agent name: the loser finds the winner's agent by its key and returns it.
+  If another agent already has the name, the hire is `409 RECRUIT_NAME_TAKEN`
+  and nothing is taken over.
+- **Deletion frees the key.** Deleting the agent ([agent deletion](../testing/agent-deletion.md))
+  sets `deletedAt` and renames the retained row; the row keeps its
+  `recruitKey` for history, but the live index and every read ignore a deleted
+  agent, so the next hire makes a new Sales Director.
 
 ## Where a person meets it
 
 - **Home**: the **Provided by Nessie** shelf in Admin → Agents → Agent Store
   (`AgentStoreProvided.tsx`), above the agents that come with Nessie. Each
-  recruit has a card with its job and **Hire**; once the team has it, the
-  card opens the agent instead. `GET /api/recruits` answers which recruits
-  the team already has and whether the reader may hire.
+  recruit has a card with its job, what happens after hiring ("After hiring,
+  you choose where it works and what it may use. It answers customers only on
+  channels you add it to.") and **Hire**; while its skill is not published the
+  card says the recruit is not available yet instead. Once the team has it,
+  the card opens the agent. The shelf has loading and error-with-retry states.
+  `GET /api/recruits` answers, per recruit, `available`, whether the team has
+  it, whether the reader may hire, and `skillReview` for a superuser.
+- **Search**: the store's search covers the recruits too: a query that their
+  name or job contains ("sales") shows the card above the published results,
+  with the same Hire or Open.
 - **Doorways**: `HireRecruitDoorway` (`components/features/recruits/RecruitSetupList.tsx`)
-  links to the shelf from the empty state of a Clients channel's agent picker
-  and from the website chat's "Who answers" step.
+  shows in a Clients channel's agent picker whenever the channel has no agent
+  that drafts or replies and the team can still hire a recruit; the website
+  chat's "Who answers" step reaches it through the same picker. It opens
+  `/admin/agent-store?forChannel=<endpoint>`. The shelf uses that channel only
+  once it is one of the selected team's channels whose agents the person
+  manages; after the hire it returns to `/comms/accounts/<endpoint>?hired=<agent>`,
+  where the picker preselects the new agent (only when the server offers it
+  as a candidate there) with "The Sales Director is hired. Give it a role on
+  this channel."
 - **Setup**: the hired agent's About page shows **Getting started**
   (`RecruitSetupList`), read from `GET /api/recruits/agents/:agentId/setup`.
 
@@ -81,37 +106,46 @@ do when the skill cannot be read. Do not restate the skill there.
 `readNessieRecruitSetup` (`recruits/setup.ts`) reads every row from the
 store that decides it and stores nothing. The agent must be in the selected
 team and reachable through `isAgentAccessibleToActor`; otherwise the answer is
-`404 AGENT_NOT_FOUND`. An agent that is not a hired recruit answers
+`404 AGENT_NOT_FOUND`. An agent without a known `recruitKey` answers
 `recruitKey: null` and no rows.
 
-| Row | Done when | Opens |
-| --- | --- | --- |
-| `project_channel` | the agent is bound to a live standard room of one of the team's projects (not a channel root) | that room, else Projects |
-| `clients_role` | it has a row on a Clients channel of the team that is not disconnected | that channel, else Channels |
-| `research` | the research service's own access read says the agent holds the team's bundle; `available` is false while the team has no research service | the research service's Agents tab |
-| `client_records` | the agent holds `clients_crm_read` | the agent's Access tab |
-| `skill_published` | shown only to a platform superuser, and only while the skill has no published release | the skill in Admin → Skills |
+Each row carries `canAct`: whether this reader can do the step. A reader who
+can gets a link to the exact control; a reader who cannot gets a sentence
+naming who can ("Ask a team owner or admin to allow research for this agent")
+and no link.
 
-The list disappears once every row is done. Each row is a link the person
-follows; nothing is ticked on the list itself.
+| Row | Done when | Who can | Opens |
+| --- | --- | --- | --- |
+| `project_channel` | the agent is bound to a live standard room of one of the team's projects (not a channel root) | an organisation owner or admin | that room, else Projects |
+| `clients_role` | it has a role on a connected Clients channel of the team whose authority still holds, judged by `isCommsAgentRoleAuthorized`, the check the channel's page uses; a lapsed role is `needsRenewal` | a manager of that channel (an admin with its `manager` grant) | that channel, else Channels |
+| `research` | the research service's own access read says the agent holds the team's bundle; `available` is false while the team has no research service | an organisation owner or admin | the research service's Agents tab, or its Connect tab while research is off for the team |
+| `client_records_connected` | the team has a CRM choice (`CommsCrmAuthority`) | `canConfigureTeamCrm` | Clients › CRM settings |
+| `client_records` | the agent holds `clients_crm_read` and the team's records are connected | an organisation owner or admin | the agent's Access tab at `#agent-tool-clients_crm_read`, which opens the tool's group and scrolls to it |
+| `skill_published` | shown only to a platform superuser, and only while the skill is not published | the superuser | the skill in Admin → Skills |
 
-## The paired-agent tool
+While the list loads or fails it keeps its section, with a skeleton or an
+error and Retry. Once every row is done the list is replaced by one line,
+"Ready. Open its project conversation to give it work.", shown once per
+viewer (remembered in that browser only).
 
-`nessie_recruit_hire` (`api/src/mcp/tools/recruits.ts`) takes
-`recruit: "sales-director"` and returns the hire's result with its setup
-rows. It needs `clients_write`: a recruit is made to work the team's Clients
-channels, and no scope reaches agents in general. The granting person's own
-right to add an agent to the connection's team stays the ceiling
-([paired agents](paired-agents.md)).
+## No MCP tool
+
+Hiring is done by a person in the admin, as a deliberate decision. No
+paired-agent scope reaches agents in general ([paired agents](paired-agents.md)):
+`clients_write` is for the team's Clients data, and lending it must not let a
+program add agents to the team. There is no `nessie_recruit_hire` tool.
 
 ## Verification
 
 - `packages/team-admin/test/nessie-recruits-registry.test.ts` — the registry
   matches the wire and the instruction file.
 - `packages/team-admin/test/nessie-recruits-hire-db.test.ts` (needs
-  `DATABASE_URL`) — the hire, its documents and skill choice, no explicit
-  grant, a second hire, another team, the refusals and each setup row.
-- `admin/test/recruit-setup-view.test.ts` — each row's state and destination.
+  `DATABASE_URL`) — the hire, its key, documents and skill choice, no explicit
+  grant, a second hire after a rename, the unpublished-skill refusal, the
+  retry that finishes the documents, deletion freeing the key, another team,
+  the refusals and each setup row with who may do it.
+- `admin/test/recruit-setup-view.test.ts` — each row's state, actionability
+  and destination, the ready line, and the doorway's channel round trip.
 
 Run them through Turbo: `pnpm exec turbo run test --filter=@nessie/team-admin`
 and `--filter=@nessie/admin`.

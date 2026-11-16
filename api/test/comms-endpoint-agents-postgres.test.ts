@@ -165,7 +165,7 @@ databaseTest('a channel\'s instructions save with the role, and the agent\'s pag
         assert.equal(listed.statusCode, 200, listed.body)
         assert.deepEqual(listed.json().data, { channels: [{
           endpointId: fixture.facebookEndpointId, label: 'Harbour Books', provider: 'facebook', status: 'active',
-          mode: 'auto', hasInstructions: true, websiteChat: null,
+          mode: 'auto', authorized: true, hasInstructions: true, websiteChat: null,
         }] })
         // A teammate without a grant on the channel reads where the agent works, as the agent's page shows it.
         const teammate = agentsApp(fixture, fixture.outsiderId)
