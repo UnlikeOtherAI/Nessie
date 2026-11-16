@@ -23,7 +23,7 @@ import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
   CLIENTS_CRM_WATCH_TOOL_ID, CLIENTS_OUTREACH_MANAGE_TOOL_ID, CLIENTS_TEMPLATE_MANAGE_TOOL_ID,
   CLIENTS_CRM_PROFILE_READ_TOOL_ID, CLIENTS_CRM_PROFILE_WRITE_TOOL_ID,
   CLIENTS_CRM_READ_TOOL_ID, CLIENTS_CRM_RECORD_WRITE_TOOL_ID, CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID,
-  CLIENTS_OUTREACH_READ_TOOL_ID } from '@nessie/schemas'
+  CLIENTS_OUTREACH_READ_TOOL_ID, CLIENTS_OUTCOMES_READ_TOOL_ID, CLIENTS_RECORD_TOOL_ID } from '@nessie/schemas'
 import { runClientsManagementTool } from './pa-tools/clients-management.js'
 
 import { runClientsBatchProposeTool, runClientsTemplateListTool } from './pa-tools/clients-batch-tool.js'
@@ -43,6 +43,8 @@ import { runClientsIdentityTool, runClientsTasksReadTool } from './pa-tools/clie
 import { runClientsOutreachReadTool } from './pa-tools/clients-outreach-read.js'
 import { runClientsAskTool } from './pa-tools/clients-question.js'
 import { runClientsServiceRequestTool, runClientsServicesTool } from './pa-tools/clients-service-request.js'
+import { runClientsRecordTool } from './pa-tools/clients-record.js'
+import { runClientsOutcomesReadTool } from './pa-tools/clients-outcomes-read.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { wrapTool } from './tool-util.js'
 
@@ -73,6 +75,10 @@ export const dispatchClientsTool = (
       return wrapTool(inputSummary, () => runClientsServicesTool(context, args))
     case CLIENTS_SERVICE_REQUEST_TOOL_ID:
       return wrapTool(inputSummary, () => runClientsServiceRequestTool(context, args))
+    case CLIENTS_RECORD_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsRecordTool(context, args))
+    case CLIENTS_OUTCOMES_READ_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsOutcomesReadTool(context, args))
     case CLIENTS_LIST_TOOL_ID:
       return wrapTool(inputSummary, () => runClientsListTool(context, args))
     case CLIENTS_READ_TOOL_ID:

@@ -1116,5 +1116,43 @@
       },
       "open": "Abrir"
     }
+  },
+  "records": {
+    "by": "{{agent}}: {{what}}",
+    "outcome": "resultado {{outcome}}",
+    "outcomes": {
+      "interested": "interesado",
+      "not_now": "ahora no",
+      "not_a_fit": "no encaja",
+      "wants_a_call": "quiere una llamada",
+      "complaint": "queja",
+      "spam": "spam",
+      "other": "otro"
+    },
+    "note": "guardó una nota",
+    "notify": "avisó al equipo: {{reason}}",
+    "notifyReasons": {
+      "hot_lead": "cliente potencial caliente",
+      "complaint": "queja",
+      "needs_review": "conviene revisarlo"
+    },
+    "returnAt": "volverá {{time}}",
+    "returned": "volvió {{time}}",
+    "stage": "propone la etapa «{{stage}}»",
+    "followUp": "propone un siguiente paso «{{title}}» para el {{date}}",
+    "status": {
+      "applied": "Hecho",
+      "scheduled": "Programado",
+      "woke": "Hecho",
+      "dropped": "No volvió",
+      "awaiting_approval": "Esperando a una persona",
+      "declined": "Cancelado",
+      "expired": "Nadie decidió a tiempo",
+      "failed": "No se pudo aplicar"
+    },
+    "approve": "Aprobar",
+    "cancel": "Cancelar",
+    "decideError": "No se ha podido completar. Inténtelo de nuevo o abra la tarjeta en la actividad del agente.",
+    "flagged": "Este mensaje no parece un mensaje habitual de un cliente, así que las respuestas del agente esperan a una persona."
   }
 }

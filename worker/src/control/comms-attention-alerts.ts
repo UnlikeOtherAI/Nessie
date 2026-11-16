@@ -3,7 +3,8 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { CLIENTS_ATTENTION_PAUSE_REASONS } from '@nessie/db'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
-import type { CommsAttentionAlertJobPayload, UiLanguage } from '@nessie/schemas'
+import { COMMS_CUSTOMER_ATTENTION_REASONS, type CommsAttentionAlertJobPayload, type CommsCustomerAttentionReason,
+  type UiLanguage } from '@nessie/schemas'
 
 import { formatPushCopy, type PushCopyKey } from './push-notification-copy.js'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
@@ -32,7 +33,8 @@ import {
 type Reason = CommsAttentionAlertJobPayload['reason']
 type ChannelPayload = Extract<CommsAttentionAlertJobPayload, { reason: 'channel_needs_reconnecting' }>
 type ServicePayload = Extract<CommsAttentionAlertJobPayload, { reason: 'service_paused' }>
-type ConversationPayload = Exclude<CommsAttentionAlertJobPayload, ChannelPayload | ServicePayload>
+type CustomerPayload = Extract<CommsAttentionAlertJobPayload, { reason: CommsCustomerAttentionReason }>
+type ConversationPayload = Exclude<CommsAttentionAlertJobPayload, ChannelPayload | ServicePayload | CustomerPayload>
 
 /** What one alert is about, as it stands when the job runs. */
 export type CommsAttentionCause = {
@@ -200,6 +202,43 @@ const conversationCause = async (
   }
 }
 
+/**
+ * A customer run's `notify` entry or a flagged customer message
+ * (docs/standards/clients-records.md): automatic replies go on, so the cause
+ * stands while nobody has taken the conversation over. Its key is the entry,
+ * or the conversation and day of the flagged message, so each rings once.
+ */
+const customerCause = async (
+  prisma: PrismaClient,
+  payload: CustomerPayload,
+): Promise<CommsAttentionCause | null> => {
+  const conversation = await prisma.commsConversation.findUnique({
+    where: { id: payload.conversationId },
+    select: {
+      organizationId: true, assignedUserId: true,
+      streams: { orderBy: { streamId: 'asc' }, take: 1,
+        select: { stream: { select: { endpoint: { select: { id: true, status: true, monitorUserId: true } } } } } },
+    },
+  })
+  const endpoint = conversation?.streams[0]?.stream.endpoint
+  if (!conversation || !endpoint || endpoint.status === 'disconnected' || conversation.assignedUserId) return null
+  const agent = payload.agentId ? await prisma.agent.findFirst({
+    where: { id: payload.agentId, organizationId: conversation.organizationId }, select: { id: true } }) : null
+  return {
+    reason: payload.reason,
+    organizationId: conversation.organizationId,
+    endpointId: endpoint.id,
+    conversationId: payload.conversationId,
+    agentId: agent?.id ?? null,
+    eventKey: payload.eventKey,
+    path: `/comms/conversations/${payload.conversationId}`,
+    recipientUserIds: await monitorElseManagers(prisma, conversation.organizationId, endpoint),
+  }
+}
+
+const isCustomerPayload = (payload: CommsAttentionAlertJobPayload): payload is CustomerPayload =>
+  (COMMS_CUSTOMER_ATTENTION_REASONS as readonly string[]).includes(payload.reason)
+
 /** The cause as it stands now, or null when it is gone or has passed. */
 export const resolveCommsAttentionCause = (
   prisma: PrismaClient,
@@ -207,6 +246,7 @@ export const resolveCommsAttentionCause = (
 ): Promise<CommsAttentionCause | null> =>
   payload.reason === 'channel_needs_reconnecting' ? channelCause(prisma, payload)
     : payload.reason === 'service_paused' ? serviceCause(prisma, payload)
+    : isCustomerPayload(payload) ? customerCause(prisma, payload)
     : conversationCause(prisma, payload)
 
 /**
@@ -249,6 +289,10 @@ const PUSH_TITLES: Readonly<Record<Reason, PushCopyKey>> = {
   agent_needs_help: 'clientsHelpTitle',
   auto_replies_paused: 'clientsPausedTitle',
   service_paused: 'clientsServicePausedTitle',
+  customer_hot_lead: 'clientsCustomerAttentionTitle',
+  customer_complaint: 'clientsCustomerAttentionTitle',
+  customer_needs_review: 'clientsCustomerAttentionTitle',
+  customer_message_flagged: 'clientsCustomerAttentionTitle',
 }
 
 /**

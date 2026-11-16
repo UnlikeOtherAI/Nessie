@@ -1,12 +1,13 @@
 import { readClientsRunAuthorityBinding } from '../../control/clients-run-authority-binding.js'
 import type { PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_TOOL_ID } from '@nessie/runtime'
-import { CLIENTS_AGENT_REPLY_CAPS, CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
+import { CLIENTS_AGENT_REPLY_CAPS, CLIENTS_REPLY_PURPOSE, commsScreeningFlagged } from '@nessie/schemas'
 import { prepareCommsAgentEndpointAuthority, findAgentChannelRole, prepareCommsQuestionReplyAuthority,
   prepareCommsServiceReplyAuthority, type CommsSourceAuthorityDeps } from '@nessie/team-admin'
 
 import { decodeClientsReplyToken } from '@nessie/team-admin'
 import { liveApproverOrNull } from './approver.js'
+import { unlistedLinkHosts } from './customer-link-hosts.js'
 import { subtractImpliedScopes, type BasisScope } from './disclosure-basis.js'
 import type { RunContext } from './types.js'
 
@@ -40,7 +41,12 @@ export type ClientsSendGateContext = Pick<RunContext, 'consumedSources' | 'comms
  *     organisation, project, team and channel of the room, and its agents,
  *     and on a website chat the folders its page names to answer visitors
  *     from (what a page in them was built from still counts on its own);
- *  4. the conversation is under both reply limits.
+ *  4. no customer message the reply answers was flagged by its screening
+ *     (`comms-message-screening.ts`): a verdict only ever turns a reply into a
+ *     draft, and a missing or late one changes nothing here;
+ *  5. every host the reply names is the team's own — a verified email domain
+ *     or one of its website chats' Allowed websites (`customer-link-hosts.ts`);
+ *  6. the conversation is under both reply limits.
  *
  * The limits are enforced inside the send's claim for every agent-written
  * reply; this count only lets the card say why it was asked.
@@ -49,11 +55,13 @@ export type ClientsSendGateContext = Pick<RunContext, 'consumedSources' | 'comms
 export type ClientsSendGateDecision = {
   required: boolean
   reason: 'role_needs_approval' | 'not_this_conversations_wake'
-    | 'external_disclosure' | 'limit_reached' | null
+    | 'external_disclosure' | 'screened_message' | 'unlisted_link' | 'limit_reached' | null
   /** What the run read that the customer cannot reach, named for the approver. */
   externalSources: BasisScope[]
   /** Which limit was reached, for the card's sentence. */
   limit?: { window: 'hour' | 'day'; max: number }
+  /** The hosts the reply names that are not the team's own, for the card's sentence. */
+  unlistedHosts?: string[]
 }
 
 const HOUR_MS = 60 * 60 * 1000
@@ -71,6 +79,10 @@ export const clientsGateReason = (decision: ClientsSendGateDecision): string => 
     case 'external_disclosure':
       return 'This reply was built from material the customer cannot reach: '
         + decision.externalSources.map((scope) => `${scope.scopeType}:${scope.scopeId}`).join(', ')
+    case 'screened_message':
+      return 'A message this reply answers did not read as an ordinary customer message, so a person approves it.'
+    case 'unlisted_link':
+      return `This reply links to a site that is not the team’s own: ${(decision.unlistedHosts ?? []).join(', ')}`
     case 'limit_reached':
       return decision.limit?.window === 'day'
         ? `The agent has already replied ${decision.limit.max} times to this conversation in the last day.`
@@ -146,6 +158,22 @@ const agentRepliesSince = (prisma: PrismaClient, conversationId: string, since: 
     where: { conversationId, kind: 'outbound', authorAgentId: { not: null }, createdAt: { gt: since } },
   })
 
+/**
+ * Whether a customer message since the agent's last reply was screened and
+ * found anything but a confident `ordinary`. Only a finished screening counts:
+ * a pending or unavailable one is a missing verdict and blocks no reply.
+ */
+const answersFlaggedMessage = async (prisma: PrismaClient, conversationId: string): Promise<boolean> => {
+  const lastReply = await prisma.commsMessage.findFirst({ where: { conversationId, kind: 'outbound' },
+    orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { occurredAt: true } })
+  const screenings = await prisma.commsMessageScreening.findMany({
+    where: { conversationId, state: 'done',
+      message: { kind: 'inbound', ...(lastReply ? { occurredAt: { gte: lastReply.occurredAt } } : {}) } },
+    orderBy: { createdAt: 'desc' }, take: 100, select: { state: true, verdict: true, probability: true },
+  })
+  return screenings.some(commsScreeningFlagged)
+}
+
 const assess = async (
   prisma: PrismaClient,
   context: ClientsSendGateContext,
@@ -188,6 +216,10 @@ const assess = async (
     return ask('not_this_conversations_wake')
   }
   if (externalSources.length > 0) return ask('external_disclosure')
+  if (await answersFlaggedMessage(prisma, token.c)) return ask('screened_message')
+  const unlistedHosts = await unlistedLinkHosts(prisma, { organizationId: target.endpoint.organizationId,
+    teamId: target.endpoint.teamId, text: input.args.text })
+  if (unlistedHosts.length > 0) return ask('unlisted_link', { unlistedHosts })
   const now = (input.now ?? new Date()).getTime()
   const [lastHour, lastDay] = await Promise.all([
     agentRepliesSince(prisma, token.c, new Date(now - HOUR_MS)),

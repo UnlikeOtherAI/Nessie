@@ -6,6 +6,7 @@ import {
   CLIENTS_REPLY_TOOL_ID,
 } from '@nessie/runtime'
 import {
+  CLIENTS_RECORD_TOOL_ID,
   CLIENTS_SERVICE_REQUEST_TOOL_ID,
   CLIENTS_SERVICES_TOOL_ID,
   type AgentAvatarBackgroundColor,
@@ -79,6 +80,8 @@ export const SUPPORT_AGENT_TOOLS: readonly string[] = [
   CLIENTS_HANDOVER_TOOL_ID,
   CLIENTS_SERVICES_TOOL_ID,
   CLIENTS_SERVICE_REQUEST_TOOL_ID,
+  // The customer run's closed form (docs/standards/clients-records.md).
+  CLIENTS_RECORD_TOOL_ID,
   'kb_search',
   'kb_page_read',
   'kb_list',
