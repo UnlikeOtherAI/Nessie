@@ -38,7 +38,7 @@
       },
       {
         "term": "Narzędzia Skrzynki wychodzącej",
-        "meaning": "<strong>Przygotuj wiadomości klientów</strong>, <strong>Odczytaj odesłane wiadomości</strong> i <strong>Przepisz wiadomości klientów</strong>. Umieszczają wiadomości w Skrzynce wychodzącej; żadne z nich nie wysyła."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong>. Umieszczają wiadomości w Skrzynce wychodzącej, czytają w niej wszystkie listy i przepisują to, co odeślesz; żadne z nich nie wysyła."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "CRM zespołu. Zobacz <crm>Kontakty i CRM</crm>.",
       "Kanał e-mail albo numer telefonu w Clients, z którego wychodziłyby wiadomości. Zobacz <channels>Kanały z klientami</channels>.",
       "Właściciela albo administratora organizacji, który przekaże uprawnienia, jakich mogą udzielić tylko oni."
+    ]
+  },
+  "hire": {
+    "title": "Lub zatrudnij Dyrektora sprzedaży",
+    "text": [
+      "Zamiast tworzyć własnego agenta w następnym kroku, możesz zatrudnić <strong>Dyrektora sprzedaży</strong>, którego dostarcza Nessie. Pracuje według metody sprzedaży Nessie, którą czyta na początku każdego zadania. Staje się zwykłym wspólnym agentem twojego zespołu i możesz go zmieniać."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Sklep z agentami</strong> i w sekcji <strong>Dostarczane przez Nessie</strong> naciśnij <strong>Zatrudnij</strong> na karcie <strong>Dyrektor sprzedaży</strong>.",
+      "Na jego stronie przejdź <strong>Pierwsze kroki</strong>: dodaj go do rozmowy projektu, daj mu rolę na kanale w Clients, pozwól mu prowadzić badania i czytać rekordy klientów. Każdy wiersz otwiera miejsce, w którym się to ustawia.",
+      "Potem daj mu listę w Dokumentach i zadanie, jak w krokach poniżej."
+    ],
+    "after": [
+      "Dopóki Nessie nie opublikuje metody sprzedaży, karta mówi, że Dyrektor sprzedaży nie jest jeszcze dostępny, i nie można go zatrudnić. Więcej o zatrudnianiu i każdym wierszu: <hire>Zatrudnij agenta od Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Otwórz <strong>Administracja</strong> › <strong>Clients</strong> i kanał e-mail albo numer telefonu, z którego wychodziłyby wiadomości.",
       "W sekcji <strong>Agenci</strong> naciśnij <strong>Wybierz agenta</strong> i go wybierz. Na kanale e-mail wybierz <strong>Na żądanie</strong>: „Czyta i przygotowuje szkice na prośbę. Sprawdź e-mail i naciśnij Wyślij samodzielnie.” Na innych kanałach ta sama rola nazywa się <strong>Pomaga na prośbę</strong>.",
       "Naciśnij <strong>Dodaj agenta</strong>. Zachowaj każdego agenta, który już odpowiada na kanale; ten pomaga tylko na prośbę.",
-      "Na karcie <strong>Dostęp</strong> agenta wyszukaj narzędzia dla <strong>client</strong> i sprawdź, czy <strong>Przygotuj wiadomości klientów</strong>, <strong>Odczytaj odesłane wiadomości</strong> i <strong>Przepisz wiadomości klientów</strong> są włączone."
+      "Na karcie <strong>Dostęp</strong> agenta wyszukaj narzędzia dla <strong>client</strong> i sprawdź, czy <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong> są włączone."
     ],
     "after": [
       "Narzędzia i kanał to dwa osobne kroki. Gdy narzędzia są włączone, a agent nie jest na kanale, nie ma skąd przygotowywać wiadomości.",
@@ -151,7 +165,7 @@
       "Jeśli chcesz, zmień słowa, a potem wyślij, zaplanuj albo zostaw to osobie, która odpowiada na tym kanale."
     ],
     "after": [
-      "Słowa nie są w porządku? <strong>Odeślij do agenta…</strong> z notatką. Agent czyta ją za pomocą <strong>Odczytaj odesłane wiadomości</strong> i zwraca przepisaną wersję oznaczoną jako <strong>Przepisana</strong>.",
+      "Słowa nie są w porządku? <strong>Odeślij do agenta…</strong> z notatką. Agent czyta ją za pomocą <strong>Read The Outbox</strong> i zwraca przepisaną wersję oznaczoną jako <strong>Przepisana</strong>.",
       "Dowody błędne, na przykład zły wiersz albo zła firma? Przepisanie zmienia tylko temat, tekst i powód, a nie dowody. Naciśnij <strong>Pomiń</strong>, powiedz agentowi, co było nie tak, i poproś o przygotowanie zamiennika jako nowego żądania, wskazując w powodzie, którą wiadomość zastępuje. Stare żądanie już posiada ten adres i nie przyjmie go drugi raz. Pominięta wiadomość zostaje w <strong>Pominięte</strong>; jest odłożona, a nie usunięta."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Warto wiedzieć",
     "items": [
-      "Przygotowanie niczego nie wysyła. Tylko osoba, która może odpowiadać na tym kanale, może wysłać jego wiadomości.",
+      "Przygotowanie niczego nie wysyła. Skrzynkę wychodzącą może czytać każdy w zespole, ale wiadomości z niej może wysłać tylko osoba, która może odpowiadać na tym kanale.",
       "<strong>Sprawdź dostęp</strong> na karcie <strong>Dostęp</strong> agenta mówi prostymi słowami, do czego może sięgać i dlaczego.",
       "Badania agenta działają na jego modelu i zużywają kredyty zespołu, chyba że jego model działa na twoim komputerze: zobacz <localModels>Modele AI na twoich własnych komputerach</localModels>.",
-      "Wiadomości ze Skrzynki wychodzącej są dla jednej osoby każda. Aby wysłać tę samą wiadomość do całej listy, użyj partii wysyłkowej: zobacz <outreach>Wysyłka zbiorcza i skrzynka wychodząca</outreach>."
+      "Wiadomości ze Skrzynki wychodzącej są dla jednej osoby każda. Aby wysłać tę samą wiadomość do całej listy, użyj partii wysyłkowej: zobacz <outreach>Wysyłka zbiorcza i skrzynka wychodząca</outreach>.",
+      "Agent czyta Skrzynkę wychodzącą swoich kanałów we wszystkich listach, także to, co zostało wysłane, czy dotarło i czy klient odpisał. Jego zaplanowana praca może też czytać Clients, więc cotygodniowy przegląd nie wymaga niczyjej obecności. Rekordy klientów w zaplanowanej pracy są czytane jako osoba, która utworzyła harmonogram.",
+      "Skrzynka wychodząca zawiera e-maile i SMS-y. Pierwsza wiadomość do firmy na Facebooku lub Instagramie wychodzi natomiast z przeglądarki zespołu, gdy jesteś z agentem w rozmowie projektu. Agent pokazuje ci konto i dokładne słowa, a wysyła dopiero po twojej zgodzie. Nessie nie pyta ponownie przed wysłaniem, więc przeczytaj słowa, zanim się zgodzisz. Wysyła jedną wiadomość naraz, nigdy zbiorczo ani według harmonogramu. Przeglądarka zespołu potrzebuje zgody właściciela lub administratora: zobacz <browsers>Agenci z przeglądarkami</browsers>."
     ]
   }
 }
