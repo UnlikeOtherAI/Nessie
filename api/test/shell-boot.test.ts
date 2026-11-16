@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import Fastify from 'fastify'
 import { MeResponseSchema, parseOrganizationId, type ShellBoot } from '@nessie/schemas'
-import { registerShellBootRoute, type ShellBootOperations } from '../src/routes/shell-boot.js'
+import { registerShellBootRoute, ShellBootReadError, type ShellBootOperations } from '../src/routes/shell-boot.js'
+import { shellBootFailureOf } from '../src/routes/shell-boot-operations.js'
+import { CurrentOrganizationNotFoundError } from '../src/routes/organizations.js'
+import { SiteAgentPilotOriginError } from '../src/routes/site-agent-pilot.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { registerBillingAccessHook } from '../src/lib/billing-access-hook.js'
 import type { PrismaClient } from '@prisma/client'
@@ -30,6 +33,16 @@ const boot: ShellBoot = {
     canManageOrganization: false, canManageTeam: false },
   billingAccess: null, tenantTeam: { team: null }, siteAgentPilot: { enabled: false, canTeach: false },
 }
+
+test('boot preserves fixed endpoint messages for typed marker errors', () => {
+  assert.deepEqual(shellBootFailureOf(new ShellBootReadError('organization', new CurrentOrganizationNotFoundError())), {
+    status: 404, code: 'ORGANIZATION_NOT_FOUND', message: 'Organization not found',
+  })
+  assert.deepEqual(shellBootFailureOf(new ShellBootReadError('siteAgentPilot', new SiteAgentPilotOriginError())), {
+    status: 403, code: 'ORIGIN_FORBIDDEN', message: 'Use the configured Nessie application.',
+  })
+  assert.equal(shellBootFailureOf(new ShellBootReadError('siteAgentPilot', new Error('unknown'))), null)
+})
 
 test('boot calls all six existing operations once under one actor, with host and team intact', async () => {
   const app = Fastify()

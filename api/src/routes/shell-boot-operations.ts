@@ -26,10 +26,10 @@ export const createShellBootOperations = (deps: RouteDeps): ShellBootOperations 
 
 export const shellBootFailureOf = ({ member, cause }: ShellBootReadError): ApiFailure | null => {
   if (member === 'organization' && cause instanceof CurrentOrganizationNotFoundError) {
-    return createApiFailure(404, 'ORGANIZATION_NOT_FOUND', cause.message)
+    return createApiFailure(404, 'ORGANIZATION_NOT_FOUND', 'Organization not found')
   }
   if (member === 'siteAgentPilot' && cause instanceof SiteAgentPilotOriginError) {
-    return createApiFailure(403, 'ORIGIN_FORBIDDEN', cause.message)
+    return createApiFailure(403, 'ORIGIN_FORBIDDEN', 'Use the configured Nessie application.')
   }
   if (member === 'themes') return themeFailureOf(cause)
   if (member === 'billingAccess') return billingFailureOf(cause)
