@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Describe the job, and the agent is set up",
-    "text": "Open <strong>Hire an agent</strong> and tell the Head of HR what is taking your time, or the job you need done, in your own words. It asks what it still needs to know, then recommends a ready-made agent from the Agent Store or fills in a draft beside the chat — name, instructions, model, web access, who it works for. Change anything, press <strong>Hire me</strong>, and it is ready to work.",
+    "text": "Open <strong>Hire an agent</strong> and tell the Head of HR what is taking your time, or the job you need done, in your own words. It asks what it still needs to know, then recommends a ready-made agent from Agents for hire or fills in a draft beside the chat — name, instructions, model, web access, who it works for. Change anything, press <strong>Hire</strong>, and it is ready to work.",
     "figureAlt": "The Head of HR’s chat beside the draft of a new agent called Delivery Helper",
     "link": "Step by step: <guide>hire an agent</guide>."
   },

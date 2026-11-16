@@ -1,10 +1,14 @@
 # Agent Store — publication, preparation and independent installs
 
 The store publishes a prepared copy of an agent. It never shares the source
-agent or lends its authority. The owning surface is **Admin → Agent Store**;
-the agent's About page opens its publication or starts **Publish**. Installed
-agents show their publication origin there, including incomplete memory loading.
-Public submissions are managed in **Admin → Agent Store review**.
+agent or lends its authority. In the product the store is called **Agents for
+hire**, an agent on it says **Hire me**, and the person's confirming button
+says **Hire**; this standard, the routes, the tables and the tool names keep
+the name Agent Store. The owning surface is **Admin → Agents → Agents for
+hire**; the agent's About page opens its publication or starts **Publish for
+hire**. Hired agents show their publication origin there, including incomplete
+memory loading. Public submissions are managed in **Admin → Agents for hire
+review**.
 
 The agent detail publication read and the publishable-agent picker prepare the
 original actor's agent entitlement scope before applying the shared visibility

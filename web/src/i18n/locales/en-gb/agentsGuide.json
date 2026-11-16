@@ -33,9 +33,9 @@
     "steps": [
       "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Hire an agent</strong>. <strong>Describe the job</strong> is open.",
       "In the chat, describe the job in your own words: what needs doing, who it works with, and what it must never do.",
-      "The Head of HR asks what it still needs to know, and may ask to look at a system your team has connected. It then recommends a ready-made agent from the Agent Store, or sets up a new one and fills in the <strong>Draft</strong> beside the chat: name, role, instructions, model, web access and who it works for.",
+      "The Head of HR asks what it still needs to know, and may ask to look at a system your team has connected. It then recommends a ready-made agent from Agents for hire, or sets up a new one and fills in the <strong>Draft</strong> beside the chat: name, role, instructions, model, web access and who it works for.",
       "Change anything in the draft with <strong>Edit details</strong>, or keep talking. <strong>Start over</strong> clears it.",
-      "Choose who it works for, <strong>Just me</strong> or <strong>The whole team</strong>, and press <strong>Hire me</strong>. Your conversation with the new agent opens, and it is ready to work. If the conversation does not open, choose <strong>Open conversation</strong> to try again with the agent you already hired."
+      "Choose who it works for, <strong>Just me</strong> or <strong>The whole team</strong>, and press <strong>Hire</strong>. Your conversation with the new agent opens, and it is ready to work. If the conversation does not open, choose <strong>Open conversation</strong> to try again with the agent you already hired."
     ],
     "continue": "<strong>Continue in chat</strong> moves the conversation into your own conversation with the Head of HR, with the draft carried over. There it can also set up several agents that work together and show you the plan before anything is saved.",
     "figureAlt": "Hire an agent with Describe the job open: the Head of HR’s chat on one side and the draft agent on the other",
@@ -50,22 +50,22 @@
       "Under <strong>What it does</strong>, write its <strong>Instructions</strong>: what it is for and how it should go about it.",
       "Under <strong>Model</strong>, choose how capable it should be.",
       "Choose who it works for: <strong>The whole team</strong> for an agent your team can use in channels, or <strong>Just me</strong> so only you can use it.",
-      "Under <strong>Tools and apps</strong>, switch off anything it should not use, then press <strong>Hire me</strong>. Your conversation with the new agent opens."
+      "Under <strong>Tools and apps</strong>, switch off anything it should not use, then press <strong>Hire</strong>. Your conversation with the new agent opens."
     ],
     "note": "Built-in tools start on unless you switch them off; connected apps and protected tools start off."
   },
   "hireFromStore": {
-    "title": "Hire an agent from the Agent Store",
-    "intro": "The Agent Store holds ready-made agents that teams have published. Hiring one is quicker than describing the job from scratch.",
+    "title": "Hire a ready-made agent",
+    "intro": "Agents for hire holds ready-made agents that teams have published. Hiring one is quicker than describing the job from scratch.",
     "steps": [
-      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> and find an agent that fits the job.",
+      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agents for hire</strong> and find an agent that fits the job.",
       "Open it to read what it does. <strong>What it comes with</strong> lists its instructions, documents and schedules, and <strong>What it will ask for</strong> lists the access and apps it still needs.",
       "Press <strong>Hire me</strong>.",
       "Choose who it works for: <strong>Just me</strong> or <strong>The whole team</strong>. This cannot be changed after hiring.",
-      "Choose its <strong>Model</strong>, then press <strong>Hire me</strong> again."
+      "Choose its <strong>Model</strong>, then press <strong>Hire</strong>."
     ],
     "result": "The agent arrives as your own copy, with no history and its schedules switched off. It may still need access or a connected app; its page shows what is missing.",
-    "headOfHr": "You can also tell the Head of HR what you need. It can search the Agent Store and hire an agent for you in the conversation."
+    "headOfHr": "You can also tell the Head of HR what you need. It can search Agents for hire and hire an agent for you in the conversation."
   },
   "page": {
     "title": "The agent’s page",
@@ -78,7 +78,7 @@
       "<strong>Triggers</strong> — everything that wakes it: schedules, events, webhooks and manual starts. See <automations>triggers and automations</automations>.",
       "<strong>Advanced</strong> — what you open rarely: its <strong>Documents</strong>, its <strong>Memories</strong>, its <strong>Access</strong> (what it may use and who may use it) and its <strong>Activity</strong> (conversations and runs that failed), then the to-dos switch and deleting it."
     ],
-    "header": "At the top of the page, <strong>Open conversation</strong> talks to the agent and <strong>Publish to the Agent Store</strong> offers a copy of it to others. On an agent you cannot change, <strong>Create a copy you own</strong> makes your own copy to adjust. Under the name, on every tab, the page says what the agent is doing now, with <strong>Stop</strong> while it works, and who manages it.",
+    "header": "At the top of the page, <strong>Open conversation</strong> talks to the agent and <strong>Publish for hire</strong> offers a copy of it to others. On an agent you cannot change, <strong>Create a copy you own</strong> makes your own copy to adjust. Under the name, on every tab, the page says what the agent is doing now, with <strong>Stop</strong> while it works, and who manages it.",
     "figureAlt": "An agent’s page on the About tab, with the row of tabs from About to Advanced",
     "figureCaption": "An agent’s page. Each tab is one part of its setup.",
     "assistantTitle": "Get help changing an agent",
@@ -194,7 +194,7 @@
       "<strong>Transfer ownership to team</strong> — everyone who can reach the agent through a channel can then edit its instructions, model, tools and limits. It shows as <strong>Team-owned</strong>.",
       "<strong>Take ownership</strong> — makes a team-owned agent yours again, so that only you and organisation owners and admins can edit it."
     ],
-    "store": "To give other teams a copy, publish it in the <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong>). Publishing makes a prepared copy: whoever hires it gets an independent agent of their own, and your agent and its access stay yours.",
+    "store": "To give other teams a copy, publish it in <strong>Agents for hire</strong> (<strong>Admin</strong> → <strong>Agents</strong> → <strong>Agents for hire</strong>). Publishing makes a prepared copy: whoever hires it gets an independent agent of their own, and your agent and its access stay yours.",
     "figureAlt": "An agent’s Access, opened from Advanced: who may use it, who may change it, and the Transfer ownership to team button",
     "figureCaption": "Access: who may use the agent and who may change it."
   },

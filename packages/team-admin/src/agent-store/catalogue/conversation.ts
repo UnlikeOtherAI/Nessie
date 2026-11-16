@@ -80,15 +80,15 @@ export const searchAgentStoreForConversation = async (
     ? response.categories.find((entry) => entry.category === input.category)?.count ?? page.length
     : response.listings.length
   const scope = [
-    query ? `matching "${query}"` : input.category ? null : 'on the store’s shelves',
+    query ? `matching "${query}"` : input.category ? null : 'listed',
     input.category ? `in category ${input.category}` : null,
     input.audience && input.audience !== 'all' ? `audience ${input.audience}` : null,
   ].filter(Boolean).join(', ')
   const categories = response.categories.map((entry) => `${entry.category} ${entry.count}`).join(', ')
   const text = [
     page.length === 0
-      ? `No Agent Store agent ${scope} that you may see here.`
-      : `Agent Store agents ${scope}: ${offset + 1}–${offset + page.length} of ${total}.`,
+      ? `No agent for hire ${scope} that you may see here.`
+      : `Agents for hire ${scope}: ${offset + 1}–${offset + page.length} of ${total}.`,
     ...page.map(describeListing),
     offset + page.length < total ? `More: call again with offset ${offset + page.length}.` : null,
     categories ? `Categories with agents you may see: ${categories}.` : null,

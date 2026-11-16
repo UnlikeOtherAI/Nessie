@@ -1,20 +1,20 @@
 # Hiring and the first day
 
-## Hire from the store or design a new agent
+## Hire a ready-made agent or design a new one
 
 Check the team's own agents first. An existing colleague who does most of the
 job may only need wider instructions, which `agent_update` gives it when the
 person may edit that agent.
 
-Then search the Agent Store with `agent_store_search`, using the role and the
+Then search Agents for hire with `agent_store_search`, using the role and the
 trade in the person's own words and in plain synonyms. An empty result for one
-phrase does not mean the store has nobody. Read a likely candidate with
+phrase does not mean nobody there fits. Read a likely candidate with
 `agent_store_read`: its description, what it comes with, the tools it used
 where it was published, and what it will still need in this team.
 
-Recommend a store agent when it covers the outcome, start and output of the
+Recommend a ready-made agent when it covers the outcome, start and output of the
 job specification. Say what it does not cover and what you would adjust after
-hiring. A store agent arrives as the person's own independent copy with no
+hiring. A ready-made agent arrives as an independent copy with no
 history. It does not change when its listing later changes.
 
 Design a new agent when nobody fits, or when the job depends on how this
@@ -41,7 +41,7 @@ Present the candidate with a card: who it is, what it will do for them, what
 it needs before it can start, and the choices Hire me for just the person or
 for the whole team. Hire only on their answer.
 
-`agent_store_hire` hires a store agent as the person you are talking to, with
+`agent_store_hire` hires that agent as the person you are talking to, with
 their authority. Creating a designed agent uses `agent_create` after the
 person accepts the proposal card.
 
@@ -57,7 +57,7 @@ A hire is finished when the agent can do its first piece of work.
 2. **Place.** A team agent that works in a channel is bound to that channel.
    An agent that works a project's board lives in one of that project's
    channels.
-3. **Start.** A store agent's schedules arrive switched off. Switch on what
+3. **Start.** A ready-made agent's schedules arrive switched off. Switch on what
    should run, or create the trigger the job specification names with
    `agent_trigger_create`. Email received is set up with
    `email_trigger_setup`.

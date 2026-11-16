@@ -143,7 +143,7 @@ export const AGENT_DESIGNER_BLUEPRINT: GlobalAgentBlueprint = {
   name: 'Head of HR',
   role: 'hiring and agent setup',
   handoffSummary:
-    'hiring agents — finding a ready-made agent in the Agent Store or designing a new '
+    'hiring agents — finding a ready-made agent in Agents for hire or designing a new '
     + 'one, and reshaping existing agents: what an agent should do, what it needs '
     + 'access to, where it lives and the schedule it runs on',
   buildSystemPrompt: () => AGENT_DESIGNER_PROMPT,

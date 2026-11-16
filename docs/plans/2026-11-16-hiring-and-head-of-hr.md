@@ -28,9 +28,9 @@ updating a hired agent when its listing changes; zip import and export of
 skill bundles; mobile native strings; the pictures inside website guides.
 
 Unchanged on purpose: the slug `agent-designer`, every identifier, route,
-table and file name containing "designer", the names Dashboard Designer,
-Wireframe Designer, workflow designer and newsletter designer, the name
-"Agent Store", and "publish" for putting an agent into the store.
+table and file name containing "designer" or "agent-store", the names
+Dashboard Designer, Wireframe Designer, workflow designer and newsletter
+designer, and "publish" for putting an agent up for hire.
 
 ## Vocabulary
 
@@ -38,9 +38,12 @@ Wireframe Designer, workflow designer and newsletter designer, the name
 | --- | --- |
 | Agent Designer, Design Assistant, "the Designer" (this agent) | Head of HR |
 | its role line "Agent designer" | Hires and sets up agents |
+| Agent Store (the page and every mention a person reads) | Agents for hire |
+| Publish to the Agent Store | Publish for hire |
 | New agent, Create agent (header and menu actions) | Hire an agent |
-| Create agent (the button that saves a new agent), Add, Add to my team, Add agent | Hire me |
-| Add another copy | Hire another copy |
+| Add, Add to my team (the button on an individual agent: store card, listing page, proposal card) | Hire me |
+| Add another copy | Hire me again |
+| Create agent, Add agent (the button a person confirms with: the hire page and the hire dialog) | Hire |
 | added, installed (a store agent in a team) | hired |
 | Private / Shared, as a choice while hiring | Just me / The whole team |
 | In this team | Works here |
@@ -270,6 +273,14 @@ fails without its fix.
 
 Differences from the contract above that were decided during the work:
 
+- **Who says what (owner's ruling, 16 November).** "Hire me" belongs to an
+  individual agent: the store card, the listing page and the Head of HR's
+  proposal card. A button the person confirms with says "Hire": the hire page
+  and the hire dialog. The store is "Agents for hire" wherever a person or a
+  model reads its name. The copy table above predates this ruling where it
+  says "Hire me" for `agentPage:create.createAgent` and
+  `agentStore:install.submit`, and where it keeps "Agent Store".
+
 - **Who reaches a team agent.** The first wording said everyone in the team can
   message an agent hired for the whole team. An ordinary member reaches a team
   agent only through a channel it is in
@@ -301,11 +312,11 @@ Advanced and its "cannot be changed" note is body text; the hire dialog says
 "Talk to" replaces "Brief"; the help rail on an existing agent asks about that
 agent; the empty Mine tab and empty draft panel were reworded.
 
+The reviewer's point that "Hire me" on the hire page reads as hiring the Head
+of HR was settled by the owner's ruling above.
+
 Not adopted:
 
-- "Hire me" on the hire page reads as hiring the Head of HR, and Advanced has
-  no "me"; the reviewer proposed "Hire {{name}}" there. Kept as "Hire me"
-  because the brief asked for that button; the owner decides.
 - The bare level name in the draft panel, the "Shared" pill on built-in rows
   and the wording at the end of the hire dialog predate this change.
 

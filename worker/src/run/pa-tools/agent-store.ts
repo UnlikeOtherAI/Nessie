@@ -50,11 +50,11 @@ const ITEM_TEXT_LIMIT = 12_000
 
 const requireStoreRequester = async (context: BuiltinToolRuntimeContext): Promise<ActingMember> => {
   if (context.run.interactive !== true || context.actorContext.actor.actorType !== 'user') {
-    throw new Error('The Agent Store tools need the requesting person’s live turn.')
+    throw new Error('The Agents for hire tools need the requesting person’s live turn.')
   }
   const member = await resolveActingMember(context)
   if (member.userId !== context.actorContext.actor.actorId) {
-    throw new Error('The Agent Store is searched and hired from for the person making this request.')
+    throw new Error('Agents for hire is searched and hired from for the person making this request.')
   }
   return member
 }
@@ -67,7 +67,7 @@ const stampRequester = (context: BuiltinToolRuntimeContext, member: ActingMember
 const storeRefusal = (error: unknown): never => {
   if (error instanceof AgentStoreError) {
     const reason = (error.details as { reason?: unknown } | undefined)?.reason
-    throw new Error(`The Agent Store refused this: ${error.message}${typeof reason === 'string' ? ` (${reason})` : ''}.`)
+    throw new Error(`Agents for hire refused this: ${error.message}${typeof reason === 'string' ? ` (${reason})` : ''}.`)
   }
   throw error
 }
