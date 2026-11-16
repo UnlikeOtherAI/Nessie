@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, type HumanAuthorityAdmission,
   resolveScopedSetting } from '@nessie/runtime'
@@ -15,20 +15,66 @@ const projection = (availability: AgentAvailabilityProjection['availability'],
 ): AgentAvailabilityProjection => ({ availability, reason, revision, serverTime: now.toISOString(),
   validUntil: new Date(now.getTime() + 60_000).toISOString(), ...(inference ? { inference } : {}) })
 
-/** Reader-first source availability; a global builtin is resolved only through this caller's selected-team overlay. */
-export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClient, input: {
+type AvailabilityInput = {
   agentId: string; organizationId: string; callerUserId?: string | null
   selectedTeamId?: string | null; config?: NessieConfig; humanAuthority?: HumanAuthorityAdmission
-}): Promise<AgentAvailabilityProjection> => {
+}
+const agentAvailabilitySelect = {
+  id: true, localInferenceBindingId: true, ownerUserId: true, provider: true, model: true,
+  teamId: true, visibility: true, systemManaged: true, agentKind: true, systemSlug: true,
+} satisfies Prisma.AgentSelect
+const builtinGrantSelect = { provider: true, model: true, localInferenceBindingId: true } as const
+
+type AvailabilityAgent = Prisma.AgentGetPayload<{ select: typeof agentAvailabilitySelect }>
+type BuiltinGrant = Prisma.ModelSubscriptionAgentGrantGetPayload<{ select: typeof builtinGrantSelect }>
+const needsBuiltinGrant = (agent: AvailabilityAgent, input: AvailabilityInput) =>
+  agent.systemManaged && isPersonalInferenceBuiltin(agent) && Boolean(input.callerUserId && input.selectedTeamId)
+
+/** The same projection for a single record and an already-entitled page. */
+export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClient, input: AvailabilityInput) => {
+  const agent = await prisma.agent.findFirst({ where: { id: input.agentId, deletedAt: null,
+    OR: [{ organizationId: input.organizationId }, { organizationId: null, systemManaged: true }] },
+    select: agentAvailabilitySelect })
+  const grant = agent && needsBuiltinGrant(agent, input)
+    ? await prisma.modelSubscriptionAgentGrant.findUnique({ where: { organizationId_agentId_scopeUserId: {
+      organizationId: input.organizationId, agentId: agent.id, scopeUserId: input.callerUserId!,
+    } }, select: builtinGrantSelect }) : null
+  return projectAvailability(prisma, input, agent, grant)
+}
+
+/** Reuse facts from an entitled page; otherwise read them once. Grants are always reader-specific. */
+export const projectAgentLocalInferenceAvailabilities = async (
+  prisma: PrismaClient, input: Omit<AvailabilityInput, 'agentId'> & {
+    agentIds: string[]; entitledAgents?: AvailabilityAgent[]
+  },
+): Promise<Record<string, AgentAvailabilityProjection>> => {
+  const ids = [...new Set(input.agentIds)]
+  if (!ids.length) return {}
+  const requested = new Set(ids)
+  const agents = input.entitledAgents?.filter(agent => requested.has(agent.id))
+    ?? await prisma.agent.findMany({ where: { id: { in: ids }, deletedAt: null,
+    OR: [{ organizationId: input.organizationId }, { organizationId: null, systemManaged: true }] },
+    select: agentAvailabilitySelect })
+  const builtins = agents.filter(agent => needsBuiltinGrant(agent, { ...input, agentId: agent.id }))
+  const grants = builtins.length ? await prisma.modelSubscriptionAgentGrant.findMany({ where: {
+    organizationId: input.organizationId, agentId: { in: builtins.map(agent => agent.id) },
+    scopeUserId: input.callerUserId!,
+  }, select: { ...builtinGrantSelect, agentId: true } }) : []
+  const byId = new Map(grants.map(grant => [grant.agentId, grant]))
+  return Object.fromEntries(await Promise.all(agents.map(async agent => [agent.id,
+    await projectAvailability(prisma, { ...input, agentId: agent.id }, agent, byId.get(agent.id) ?? null),
+  ] as const)))
+}
+
+/** Reader-first source availability; built-ins use only this caller's selected-team overlay. */
+const projectAvailability = async (
+  prisma: PrismaClient, input: AvailabilityInput, agent: AvailabilityAgent | null, grant: BuiltinGrant | null,
+): Promise<AgentAvailabilityProjection> => {
   const now = new Date()
   let inference: AgentAvailabilityProjection['inference']
   const describe = (availability: AgentAvailabilityProjection['availability'],
     reason: AgentAvailabilityProjection['reason'], revision = 0) =>
     projection(availability, reason, revision, now, inference)
-  const agent = await prisma.agent.findFirst({ where: { id: input.agentId, deletedAt: null,
-    OR: [{ organizationId: input.organizationId }, { organizationId: null, systemManaged: true }] },
-    select: { id: true, localInferenceBindingId: true, ownerUserId: true, provider: true, model: true,
-      teamId: true, visibility: true, systemManaged: true, agentKind: true, systemSlug: true } })
   if (!agent) return describe('offline', 'unconfigured')
   let bindingId = agent.localInferenceBindingId, provider = agent.provider, modelName = agent.model
   let ownerUserId = agent.ownerUserId, teamId = agent.teamId, scopeUserId = ''
@@ -36,9 +82,6 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
     if (!isPersonalInferenceBuiltin(agent) || !input.callerUserId || !input.selectedTeamId) {
       return describe('offline', 'unconfigured')
     }
-    const grant = await prisma.modelSubscriptionAgentGrant.findUnique({ where: { organizationId_agentId_scopeUserId: {
-      organizationId: input.organizationId, agentId: agent.id, scopeUserId: input.callerUserId,
-    } }, select: { provider: true, model: true, localInferenceBindingId: true } })
     bindingId = grant?.localInferenceBindingId ?? null
     provider = grant?.provider ?? null; modelName = grant?.model ?? null
     ownerUserId = input.callerUserId; teamId = input.selectedTeamId; scopeUserId = input.callerUserId

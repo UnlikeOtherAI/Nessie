@@ -229,7 +229,7 @@ const toToolPolicyRecord = (
   return Object.keys(policy).length > 0 ? policy : undefined
 }
 
-const readAgentAvatarBackgroundColor = (
+export const readAgentAvatarBackgroundColor = (
   value: string | null | undefined,
 ): AgentAvatarBackgroundColor | undefined => {
   const parsed = AgentAvatarBackgroundColorSchema.safeParse(value)

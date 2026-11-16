@@ -13,7 +13,6 @@ export {
   useAgentDocuments,
   useAgentModelOptions,
   useAgents,
-  useAgentList,
   useAgentStatus,
   useChannelPlaceableAgents,
   useLatestAgentConversation,
@@ -31,3 +30,4 @@ export {
   useUpdateAgentAvatar,
 } from './mutations'
 export { useAgentRealtime } from './realtime'
+export { useAgentList } from './list'
