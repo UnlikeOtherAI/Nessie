@@ -715,3 +715,10 @@ Unclaimed callbacks leave newer PKCE state, tenant return, notices and navigatio
 untouched; only the matching attempt owns terminal cleanup. An orphan callback
 with neither pending state nor a saved return shows the expired sign-in notice
 and returns to ordinary login instead of waiting indefinitely.
+
+Address lookup outages return `503 UOA_AUTHORIZATION_UNAVAILABLE` from
+`GET /api/hosts/address` for team hosts, team paths and organisations. A missing
+address still returns `200` with `url: null`. Existing GET clients apply their
+bounded 503 retries; healthy lookups make no extra calls. The existing API HTTP
+error reporter records the route template and status without query values or
+upstream bodies. Membership and address disclosure rules are unchanged.

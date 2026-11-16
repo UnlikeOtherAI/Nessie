@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — organizza le bacheche di progetto e decide quali agenti lavorano sui ticket e come.",
       "<strong>Dashboard Designer</strong> — costruisce dashboard a partire dai tuoi dati.",
       "<strong>CFO</strong> — ricostruisce e tiene aggiornati i libri contabili di un’azienda a partire dai suoi registri reali, come bozze o per intero.",
-      "<strong>Wireframe Designer</strong> — modifica wireframe cliccabili."
+      "<strong>Wireframe Designer</strong> — modifica wireframe cliccabili.",
+      "<strong>Agente per il rilascio delle app</strong> — Gestisce un processo di rilascio delle app esistente o aiuta a crearne uno. Apri la conversazione dall’elenco degli agenti integrati. Al primo utilizzo, scegli correzioni autonome o la tua approvazione finale. Collega gli account e i computer necessari. L’agente controlla note di rilascio, schermate, descrizioni e compatibilità API e segue il calendario e le autorizzazioni concordati. Se l’accesso scade, potrebbe servire un nuovo accesso."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "Nella chat, descrivi l’agente con parole tue: a cosa serve, con chi lavora e cosa non deve mai fare.",
       "L’Agent Designer chiede cos’altro deve sapere e compila la <strong>Bozza</strong> accanto alla chat: nome, ruolo, istruzioni, modello, accesso al web e chi può usarlo.",
       "Cambia ciò che vuoi nella bozza con <strong>Modifica dettagli</strong>, oppure continua a parlare. <strong>Ricomincia</strong> la svuota.",
-      "Premi <strong>Crea agente</strong>. Si apre la tua conversazione con il nuovo agente, ed è pronto a lavorare."
+      "Premi <strong>Crea agente</strong>. Si apre la tua conversazione con il nuovo agente, ed è pronto a lavorare. Se la conversazione non si apre, scegli <strong>Apri conversazione</strong> per riprovare con l’agente già creato."
     ],
     "continue": "<strong>Continua in chat</strong> sposta la conversazione nella tua conversazione personale con l’Agent Designer, portando con sé la bozza. Lì può anche configurare più agenti che lavorano insieme e mostrarti il piano prima di salvare qualsiasi cosa.",
     "figureAlt": "Nuovo agente nella scheda Crea: da un lato la chat dell’Agent Designer, dall’altro l’agente in bozza",

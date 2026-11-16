@@ -4,12 +4,13 @@
     "error": "The website chat couldn't be loaded.",
     "preview": "Preview",
     "status": {
-      "notLive": "Not on any site yet",
+      "notLive": "Not on any site yet · it becomes a channel once the code from step 5 is on your website",
       "live": "Live on {{domain}}",
       "paused": "Automatic replies paused · turn them back on in step 4",
       "removed": "Removed",
       "refused": "Live on {{domain}} · a website was refused (step 4)",
-      "noFolders": "Live on {{domain}} · no folders to answer from (step 3)"
+      "noFolders": "Live on {{domain}} · no folders to answer from (step 3)",
+      "hidden": "Turned off · not shown on any website (step 5)"
     },
     "removedBody": "This website chat was removed. Its conversations stay in the Inbox.",
     "openInbox": "Open the Inbox",
@@ -36,7 +37,9 @@
       "chat": "Conversation"
     },
     "address": "your-website.com",
-    "caption": "This is how it looks to a visitor. Changes reach your website the next time a page loads."
+    "caption": "This is how it looks to a visitor. Changes reach your website the next time a page loads.",
+    "language": "Preview: {{language}}",
+    "websiteCaption": "This preview uses text saved in Nessie. On your website, matching translation keys supply your website’s wording."
   },
   "look": {
     "title": "Make it yours",
@@ -74,7 +77,7 @@
     "panelTitle": "Panel heading",
     "panelTitleHelp": "The heading at the top of the chat panel.",
     "welcome": "Welcome message",
-    "welcomeHelp": "Visitors see this message in their browser’s primary language when team AI translation is enabled.",
+    "welcomeHelp": "The first message visitors see. Manage its translations under Languages and translations.",
     "translationSettings": "Team AI translation",
     "more": "More options",
     "theme": "Appearance",
@@ -84,8 +87,8 @@
       "dark": "Dark"
     },
     "language": "Language",
-    "languageAuto": "Follow the visitor's browser",
-    "languageHelp": "Buttons and hints follow this setting. The welcome message follows the visitor’s primary browser language when team AI translation is enabled.",
+    "languageAuto": "Follow the website’s language",
+    "languageHelp": "Follows the page language, then the browser. Choose a language to keep the chat in it.",
     "offset": "Distance from the corner",
     "offsetUnit": "px",
     "poweredBy": "Show \"Powered by Nessie\"",
@@ -204,7 +207,10 @@
     "rotateTitle": "Get a new key?",
     "rotateBody": "Pages with the old snippet stop showing the chat until you update them.",
     "rotateConfirm": "Get a new key",
-    "rotateError": "A new key couldn't be made. Try again."
+    "rotateError": "A new key couldn't be made. Try again.",
+    "shown": "Show on your website",
+    "shownHelp": "Turn it off to take the bubble off every website within a few minutes. Conversations stay in the Inbox.",
+    "shownOffHelp": "Off: no website shows the bubble. Pages that load now show nothing, and an open page loses it the next time it checks in. Turn it on to bring it back."
   },
   "remove": {
     "action": "Remove website chat",
@@ -257,5 +263,26 @@
         "meaning": "answers an agent sends on its own, counted against the day's limit."
       }
     }
+  },
+  "translations": {
+    "title": "Languages and translations",
+    "mode": "Where do you keep translations?",
+    "modeHelp": "Type each language here, or use your website’s existing translations.",
+    "nessie": "In Nessie",
+    "website": "On my website",
+    "fallback": "Fallback language",
+    "websiteHelp": "Enter your website’s translation keys below. A developer connects them to your existing translator. Missing keys use the saved Nessie text.",
+    "connect": "Connect your website’s translator",
+    "adapterHelp": "Run this example after i18next has loaded its translations. With another library, provide the same locale and translate function. Call setI18n after loading a language or changing it. The preview shows Nessie text; check website keys on your site.",
+    "example": "i18next example",
+    "editLanguage": "Language to edit and preview",
+    "editHelp": "Enter your translations. Empty fields use the built-in text or the fallback language. Your saved translations replace the automatic welcome translation.",
+    "languageTag": "Language tag",
+    "addLanguage": "Add language",
+    "controls": "Buttons, labels and messages",
+    "placeholderHelp": "Keep {name} in the message that announces someone joining. Text is displayed as plain text.",
+    "disclosure": "The notice that an AI is answering stays visible and uses Nessie’s built-in translations.",
+    "keyExample": "chat.{{slot}}",
+    "languageExample": "pt-BR"
   }
 }

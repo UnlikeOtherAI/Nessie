@@ -27,6 +27,7 @@
       "<strong>Kanallar</strong>’a gidin, <strong>Kanal ekle</strong>’ye basın ve <strong>Web sitesi sohbeti ekle</strong>’yi seçin.",
       "Bir <strong>Ad</strong> verin, isterseniz web sitenizi ekleyin ve <strong>Oluştur</strong>’a basın. Tasarım sayfası canlı önizlemeyle açılır.",
       "<strong>Size özel yapın</strong> altında rengi, simgeyi, köşeyi, düğme metnini ve karşılama mesajını seçin.",
+      "<strong>Diller ve çeviriler</strong> bölümünü açın. Form etiketleri ve mesajları dahil her dil için çeviri girmek üzere <strong>Nessie’de</strong> seçeneğini, mevcut çeviri anahtarlarını eşlemek için <strong>Web sitemde</strong> seçeneğini seçin. Bağlantı örneği, geliştiricinize sitenin çeviricisini nasıl bağlayacağını açıklar. Otomatik dil önce sayfayı, sonra tarayıcıyı izler; eksik çeviriler yedek dili veya yerleşik metni kullanır.",
       "<strong>Yazmadan önce</strong> altında bir ad ve e-posta isteyip istemeyeceğinize, ziyaretçilerin şartlarınızı kabul etmesi gerekip gerekmediğine karar verin.",
       "<strong>Kimler yanıtlar</strong> altında yanıt verecek kişileri ekleyin ve <strong>Bu klasörlerden yanıtla</strong> altında ajanın yanıt verebileceği Belgeler klasörlerini seçin. Klasör olmadan her sohbet ekibinize gider.",
       "<strong>Güvende tutun</strong> altında, sitenizi <strong>İzin verilen web siteleri</strong> altına ekleyin ve bir günde gönderebileceği otomatik yanıt sayısını belirleyin.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "Balon sitenizde yüklendiğinde sayfa <strong>Şurada canlı …</strong> yazar. Mesajlar Clients gelen kutusuna düşer.",
-      "<strong>Show on</strong> altında telefon, tablet ve/veya masaüstünü seçin. Başlangıçta üçü de seçilidir; sohbeti her yerde gizlemek için tüm seçimleri kaldırın. Tarayıcı genişliği esas alınır: telefon 768 px altı, tablet 768–1023 px, masaüstü 1024 px ve üzeri. Tasarım önizlemesi görünür kalır."
+      "<strong>Show on</strong> altında telefon, tablet ve/veya masaüstünü seçin. Başlangıçta üçü de seçilidir; sohbeti her yerde gizlemek için tüm seçimleri kaldırın. Tarayıcı genişliği esas alınır: telefon 768 px altı, tablet 768–1023 px, masaüstü 1024 px ve üzeri. Tasarım önizlemesi görünür kalır.",
+      "Tasarım sayfasındaki her şey değiştirdikçe kaydedilir. Sohbeti daha sonra değiştirmek için <strong>Kanallar</strong>’dan açın ya da yalnızca bu sohbet görünürken gelen kutusunda <strong>Kanal ayarları</strong>’na basın.",
+      "Balonu web sitenizden kaldırmak için <strong>Web sitenizde yayınlayın</strong> altındaki <strong>Web sitenizde göster</strong> seçeneğini kapatın. Birkaç dakika içinde kaybolur, konuşmaları ise gelen kutusunda kalır."
     ],
     "figure": {
       "alt": "Web sitesi sohbet tasarım sayfası; solda adımlar, sağda sohbet balonunun ve panelinin canlı önizlemesi.",

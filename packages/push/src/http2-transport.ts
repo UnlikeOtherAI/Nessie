@@ -61,7 +61,6 @@ class Http2ApnsTransport implements ApnsTransport {
       })
       stream.on('error', reject)
 
-      stream.setEncoding('utf8')
       stream.end(request.body)
     })
   }

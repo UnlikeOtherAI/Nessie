@@ -15,6 +15,31 @@ export const packageScopeForFiles = (files, readFile) => {
     && posix.matchesGlob(directory, pattern)) && !patterns.some(pattern => pattern.startsWith('!')
     && posix.matchesGlob(directory, pattern.slice(1)))
   const packages = new Set()
+  // The WebView and phone app share this native-owned wire contract and its cancellation helper.
+  if (files.some(file => ['native/dictation/contract.ts', 'native/dictation/transcription.ts'].includes(file))) {
+    packages.add('@nessie/admin')
+    packages.add('@nessie/mobile')
+  }
+  // Mobile also imports the model manifest and both shared native UI catalogues.
+  if (files.some(file => ['native/dictation/catalog.json', 'native/dictation/ui/strings.json',
+    'native/dictation/ui/mobile-strings.json'].includes(file))) packages.add('@nessie/mobile')
+  // The account-free entry imports these files from the Nessie mobile package.
+  // Keep its selection aligned with the external typecheck inputs in turbo.json.
+  if (ownsPackage('native/dictation-mobile') && files.some(file => file.startsWith('native/dictation/')
+    || file.startsWith('mobile/modules/nessie-dictation/') || file.startsWith('mobile/modules/nessie-phone-keyboard/')
+    || file.startsWith('mobile/src/i18n/locales/')
+    || ['mobile/metro-dictation.js', 'mobile/dictation-entry.tsx', 'mobile/src/components/NativeDictation.tsx',
+      'mobile/src/lib/local-dictation.ts', 'mobile/src/lib/dictation-catalogue.ts', 'mobile/src/lib/dictation-download.ts',
+      'mobile/src/lib/dictation-download-store.ts', 'mobile/src/lib/dictation-capture.ts', 'mobile/src/i18n/native.tsx',
+      'mobile/plugins/with-dictation-keyboard.js', 'mobile/plugins/with-android-gradle-version.js',
+      'mobile/plugins/with-android-release-signing.js', 'mobile/plugins/with-computer-keyboard.js',
+      'mobile/src/components/DictationSurface.tsx', 'mobile/src/components/KeyboardSessionControl.tsx',
+      'mobile/src/components/PhoneKeyboard.tsx', 'mobile/src/components/phone-keyboard-strings.json',
+      'mobile/src/components/PhoneKeyboardBluetooth.tsx', 'mobile/src/components/PhoneKeyboardLan.tsx',
+      'mobile/src/components/ComputerPairing.tsx', 'mobile/src/components/phone-keyboard-transport.ts',
+      'mobile/src/lib/computer-link.ts'].includes(file))) {
+    packages.add('@nessie/dictation-mobile')
+  }
   for (const file of files) {
     let directory = posix.dirname(file)
     while (directory !== '.') {

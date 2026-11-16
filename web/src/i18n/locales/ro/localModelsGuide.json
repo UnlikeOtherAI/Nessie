@@ -203,5 +203,39 @@
       "Alegerea modelului se aplică agenților dvs. privați care folosesc deja această conexiune, inclusiv alegerile proprii pentru Asistentul personal și Designer. Dacă o sarcină folosește conexiunea, așteptați să se termine și alegeți din nou. O conexiune fără alegere de model păstrează alegerile existente pentru fiecare agent.",
       "Același control de model îl găsiți la <strong>Admin</strong> › <strong>Computere</strong>: deschideți computerul și planurile sale ChatGPT. Datele contului dvs. și cererile către OpenAI rămân la Nessie Computer când schimbați modelul în Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Dictare locală în engleză",
+    "text": [
+      "În aplicația nativă Nessie, deschideți Admin → Modele AI → Voce și audio și descărcați modelul gratuit pentru engleză. Aplicația afișează dimensiunea descărcării. Vorbirea este procesată pe dispozitiv, fără taxe de utilizare.",
+      "Atingeți microfonul pentru a dicta. Descărcarea continuă după închiderea ferestrei cât timp Nessie este deschisă. Pe Mac și Windows, alte aplicații de pe computer pot folosi dictarea locală fără configurare: citesc adresa și cheia de acces dintr-un fișier pe care doar contul dvs. îl poate deschide. Dezactivați partajarea sau creați o cheie nouă din Alte aplicații, în Voce și audio.",
+      "Deschideți dictarea și istoricul pentru a înregistra sau copia textul salvat. Pe telefon, urmați configurarea tastaturii. Pe dispozitivele Apple, istoricul se sincronizează prin iCloud când este disponibil; aplicația afișează starea. Ștergerile se sincronizează și ele. Sunetul nu este sincronizat niciodată.",
+      "Pe computer, deschideți fereastra de dictare din Voce și audio. Căutați în istoric și faceți clic pe o transcriere pentru a o copia. Deschideți setările din bara laterală pentru a schimba comanda rapidă, păstrarea istoricului sau partajarea cu alte aplicații.",
+      "Pentru a scrie pe computer de pe telefon, deschideți Setări → Telefon în fereastra de dictare și activați Telefonul ca tastatură. Alegeți Afișează codul de asociere și scanați-l cu Nessie Dictation pe un telefon din aceeași rețea sau introduceți codul din șase cifre și verificați dacă telefonul afișează aceeași amprentă. Fiecare cod funcționează o singură dată, timp de două minute. Textul scris pe telefon apare în aplicația pe care o folosiți; pe Mac, permiteți mai întâi aplicația în Accesibilitate. Tot acolo puteți elimina un telefon.",
+      "Pe iOS, adăugați Nessie Dictation în Configurări → General → Tastatură → Tastaturi și permiteți accesul complet pentru transferul local al textului. Înregistrați în Nessie, reveniți și atingeți textul în două minute, chiar și fără istoric. Nimic nu se copiază automat. Tastarea funcționează fără acces complet; câmpurile de parolă folosesc tastatura Apple.",
+      "Pentru a dicta fără a redeschide Nessie de fiecare dată, activați microfonul tastaturii timp de cinci minute din configurarea tastaturii și reveniți la câmpul de text. Înregistrați, finalizați și anulați de pe tastatură. Opriți microfonul din oricare ecran. Sunetul dintre dictări este eliminat; expirarea, întreruperile și blocarea ecranului opresc microfonul.",
+      "Dacă se întrerupe conexiunea sau aplicația se închide, descărcarea modelului continuă de unde s-a oprit când Nessie este din nou deschis. Fișierele finalizate sunt verificate înainte de utilizare.",
+      "Pe Android, activați Nessie Dictation în setările de tastatură ale telefonului și comutați la ea în orice câmp de text. Atingeți Dictează, vorbiți, apoi atingeți Oprește și inserează: vorbirea este transcrisă pe telefon, iar textul ajunge direct în câmp, fără să deschideți Nessie. Fiecare dictare apare și în istoricul aplicației, dacă istoricul nu este dezactivat. Dacă tastatura afișează Permite microfonul sau Configurează dictarea, atingeți opțiunea pentru a finaliza în aplicație. Câmpurile pentru parole nu afișează dictare sau text salvat."
+    ]
+  },
+  "article": {
+    "caption": "O înregistrare în engleză devine o ciornă editabilă. Este doar o ilustrație; această pagină nu folosește microfonul.",
+    "limits": "Dictează în engleză până la 55 de secunde odată. Ai nevoie de un dispozitiv pe 64 de biți cu cel puțin 8 GB de memorie și 2 GB de stocare liberă. Înregistrarea rămâne pe dispozitiv. Când trimiți textul, se aplică regulile obișnuite ale conversației.",
+    "guide": "Configurează dictarea locală",
+    "cta": "Descarcă Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Tastatură pentru calculator",
+    "text": [
+      "Pe Android, deschideți Nessie Dictation → Computer keyboard. Porniți tastatura, faceți dispozitivul vizibil și aprobați asocierea în setările Bluetooth ale calculatorului. Alegeți aici acel calculator. Dictați o previzualizare, verificați-o și alegeți Type on computer.",
+      "Folosiți aranjamentul american standard cu Caps Lock dezactivat. Sunt acceptate doar caractere ASCII imprimabile; accentele, emoji și rândurile noi sunt respinse. Cancel oprește trimiterea; Disconnect sau părăsirea aplicației încheie conexiunea. Verificați textul parțial înainte de a reîncerca. Tastarea fizică pe PC și Mac nu a fost încă verificată.",
+      "Un iPhone nu poate fi tastatură Bluetooth, așa că tastează prin Wi‑Fi. Pe computer, deschideți aplicația de dictare Nessie și începeți asocierea unui telefon. Pe iPhone, deschideți Computer keyboard și alegeți Scan pairing code sau Enter code by hand: alegeți computerul, verificați dacă amprenta se potrivește și introduceți codul său de 6 cifre. Țineți apăsată tasta mare pentru a vorbi sau atingeți pentru a începe și din nou pentru a termina; textul ajunge direct în aplicația din prim-plan de pe computer. Forget computer elimină asocierea."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Note, dicționar și modele",
+    "text": [
+      "Pe computer, Notes salvează transcrierile microfonului: opriți înregistrarea, apoi redenumiți sau copiați nota. Notele rămân pe dispozitiv. Dictionary înlocuiește formele adăugate cu cuvintele alese. În Settings → Models, selectați limbile, comparați notele măsurate, descărcați un model compatibil și alegeți Use. O liniuță indică lipsa măsurării. Catalogul se actualizează automat. Telefoanele oferă momentan modelul pentru engleză."
+    ]
   }
 }

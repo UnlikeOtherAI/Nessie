@@ -279,5 +279,10 @@
     "regionUnknown": "Neznámý region",
     "usedBy": "Používá ho",
     "use": "{{residency}} · {{tier}}"
+  },
+  "tabs": {
+    "label": "Nastavení AI modelů",
+    "models": "Modely",
+    "audio": "Hlas a zvuk"
   }
 }

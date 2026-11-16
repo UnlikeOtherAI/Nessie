@@ -5,24 +5,15 @@ import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError, isCloudBrowserError } fro
 import { BLOCKING_SESSION_STATUSES } from './session-lifecycle.js'
 import { listCloudBrowserConnectionMetadata, type ConnectionDirectoryViewer } from './connection-directory.js'
 
-/**
- * Connecting and disconnecting a Browserbase account.
- *
- * Two scopes, one flow. Which scope a key lands in is decided entirely by the
- * surface that accepted it — the owner-only organization settings, or a
- * member's own connections page — never by anything about the key, because
- * Browserbase authenticates by API key alone and its keys carry no
- * personal-vs-company signal.
- */
-
-export type ConnectionScope = 'organization' | 'team' | 'user'
+/** One encrypted provider account, managed by a whole-instance superuser. Legacy rows remain for cleanup. */
+export type ConnectionScope = 'platform' | 'organization' | 'team' | 'user'
 
 export type ConnectionSummary = {
   id: string
   scope: ConnectionScope
   userId: string | null
   teamId: string | null
-  /** Null for every connection made since the project id stopped being asked for. */
+  /** The provider project that owns this connection and its saved contexts. */
   projectId: string | null
   status: 'active' | 'needs_attention' | 'disabled'
   healthReason: string | null
@@ -30,12 +21,12 @@ export type ConnectionSummary = {
   createdAt: Date
   /** Live sessions right now, for the "is this being used" line. */
   liveSessions: number
-  /** Minutes of browser time this connection has spent, all time. */
-  usedMinutes: number
+  pendingBillingSessions: number
+  reconciliationSessions: number
 }
 
 export type ConnectCloudBrowserInput = {
-  organizationId: string
+  organizationId: string | null
   scope: ConnectionScope
   /** Required for team scope, refused for the others. */
   teamId?: string | null
@@ -43,11 +34,7 @@ export type ConnectCloudBrowserInput = {
   userId: string | null
   actingUserId: string
   apiKey: string
-  /**
-   * Not asked for and not needed: Browserbase resolves the project from the
-   * key. Accepted so an install that wants its sessions pinned to one
-   * project can still say so.
-   */
+  /** Explicit project binding, verified without starting a paid session. */
   projectId?: string | null
 }
 
@@ -63,6 +50,13 @@ export type CloudBrowserConnectionProbeDeps = Pick<ConnectionDeps, 'clientFactor
 export type CloudBrowserConnectionPersistenceDeps = {
   prisma: Prisma.TransactionClient
   storeSecret: (apiKey: string) => Promise<string>
+}
+
+const lockInstanceSuperuser = async (tx: Prisma.TransactionClient, userId: string): Promise<void> => {
+  const users = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+    SELECT id FROM users WHERE id = ${userId}::uuid AND super_admin = true FOR SHARE`)
+  if (users.length !== 1) throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.FORBIDDEN,
+    'Only a Nessie instance superuser can change the shared browser account.')
 }
 
 const browserbaseSecretRef = (ref: string): boolean => ref.startsWith('secret_browserbase_')
@@ -91,12 +85,7 @@ const lockConnectionScope = async (
   )
 }
 
-/**
- * Probe before persisting: create a session and immediately release it. A
- * connection that cannot open a browser is a dead toggle, and the DeepWater
- * precedent is to refuse loudly rather than store one and fail later at the
- * moment somebody actually needs it.
- */
+/** Verify access without starting a paid browser. The end-to-end browser flow is billed normally. */
 export const probeCloudBrowserConnection = async (
   deps: CloudBrowserConnectionProbeDeps,
   credentials: { apiKey: string; projectId?: string | null },
@@ -104,31 +93,17 @@ export const probeCloudBrowserConnection = async (
   const client = deps.clientFactory
     ? deps.clientFactory(credentials)
     : createBrowserbaseClient(credentials)
-  const session = await client.createSession({ timeoutSeconds: 60 })
-  // Best-effort: a probe session that outlives this call is reaped by
-  // Browserbase's own timeout, so a release failure must not fail the connect.
-  await client.endSession(session.id).catch(() => undefined)
+  await client.verifyProject()
 }
 
 export const validateCloudBrowserConnectionInput = (
   input: ConnectCloudBrowserInput,
 ): void => {
-  if (input.scope === 'team' && !input.teamId) {
+  if (input.scope !== 'platform' || input.organizationId !== null || input.teamId || input.userId
+    || !input.projectId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.projectId)) {
     throw new CloudBrowserError(
       CLOUD_BROWSER_ERROR_CODES.NO_CONNECTION,
-      'A team connection needs a team.',
-    )
-  }
-  if (input.scope === 'user' && !input.userId) {
-    throw new CloudBrowserError(
-      CLOUD_BROWSER_ERROR_CODES.NO_CONNECTION,
-      'A personal connection needs an owner.',
-    )
-  }
-  if (input.scope !== 'user' && input.userId) {
-    throw new CloudBrowserError(
-      CLOUD_BROWSER_ERROR_CODES.NO_CONNECTION,
-      'A shared connection has no individual owner.',
+      'An instance superuser must configure the shared Browserbase key and project id.',
     )
   }
 }
@@ -143,6 +118,7 @@ export const persistCloudBrowserConnection = async (
   input: ConnectCloudBrowserInput,
 ): Promise<{ id: string }> => {
   validateCloudBrowserConnectionInput(input)
+  await lockInstanceSuperuser(deps.prisma, input.actingUserId)
 
   const userId = input.scope === 'user' ? input.userId : null
   const teamId = input.scope === 'team' ? input.teamId ?? null : null
@@ -151,7 +127,7 @@ export const persistCloudBrowserConnection = async (
 
   const existing = await deps.prisma.cloudBrowserConnection.findFirst({
     where: { organizationId: input.organizationId, scope: input.scope, teamId, userId },
-    select: { apiKeyRef: true, id: true, status: true },
+    select: { apiKeyRef: true, id: true, status: true, projectId: true },
   })
 
   if (existing) {
@@ -159,7 +135,8 @@ export const persistCloudBrowserConnection = async (
       apiKeyRef: string
       id: string
       status: 'active' | 'disabled' | 'needs_attention'
-    }>>(Prisma.sql`SELECT id, api_key_ref AS "apiKeyRef", status
+      projectId: string | null
+    }>>(Prisma.sql`SELECT id, api_key_ref AS "apiKeyRef", status, project_id AS "projectId"
       FROM cloud_browser_connections
       WHERE id = ${existing.id}::uuid
       FOR UPDATE`)
@@ -170,28 +147,18 @@ export const persistCloudBrowserConnection = async (
         'This Browserbase connection changed while it was being updated. Retry the connection.',
       )
     }
-    const [liveSessions, durableBrowsers, retiringBrowsers] = await Promise.all([
-      deps.prisma.cloudBrowser.count({
-        where: { connectionId: lockedConnection.id, status: { in: [...BLOCKING_SESSION_STATUSES] } },
-      }),
-      deps.prisma.agentBrowser.count({ where: { connectionId: lockedConnection.id, status: 'active' } }),
-      deps.prisma.agentBrowser.count({
-        where: { connectionId: lockedConnection.id, status: { in: ['tombstoned', 'deleting'] } },
-      }),
-    ])
-    if (liveSessions > 0 || retiringBrowsers > 0) {
-      throw new CloudBrowserError(
-        CLOUD_BROWSER_ERROR_CODES.CAPACITY,
-        liveSessions > 0
-          ? 'Close every open browser before replacing this Browserbase connection.'
-          : 'A saved browser is still being cleared. Wait for its reset to finish before reconnecting.',
-      )
-    }
-    if (lockedConnection.status === 'active' && durableBrowsers > 0) {
-      throw new CloudBrowserError(
-        CLOUD_BROWSER_ERROR_CODES.CAPACITY,
-        'Disconnect first, then reconnect the Browserbase account that owns these saved sign-ins.',
-      )
+    // Rotating a key for the same provider project repairs cleanup and settlement too.
+    // Moving projects must never orphan a remote browser, saved context or unpaid receipt.
+    if (lockedConnection.projectId !== input.projectId) {
+      const [obligations, contexts] = await Promise.all([
+        deps.prisma.cloudBrowser.count({ where: { connectionId: lockedConnection.id,
+          OR: [{ status: { in: [...BLOCKING_SESSION_STATUSES] } },
+            { billingState: { in: ['pending', 'reserved', 'reconciliation'] } }] } }),
+        deps.prisma.agentBrowser.count({ where: { connectionId: lockedConnection.id,
+          status: { in: ['active', 'tombstoned', 'deleting'] } } }),
+      ])
+      if (obligations > 0 || contexts > 0) throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.CAPACITY,
+        'Finish browser usage and reset saved browsers before changing the Browserbase project.')
     }
     const apiKeyRef = await deps.storeSecret(input.apiKey)
     await deps.prisma.cloudBrowserConnection.update({
@@ -254,11 +221,6 @@ export const listCloudBrowserConnections = async (
   const rows = await listCloudBrowserConnectionMetadata(prisma, input)
   if (rows.length === 0) return []
 
-  const usage = await prisma.cloudBrowser.groupBy({
-    by: ['connectionId'],
-    where: { connectionId: { in: rows.map((row) => row.id) } },
-    _count: { _all: true },
-  })
   const live = await prisma.cloudBrowser.groupBy({
     by: ['connectionId'],
     where: {
@@ -267,26 +229,14 @@ export const listCloudBrowserConnections = async (
     },
     _count: { _all: true },
   })
-  const sessions = await prisma.cloudBrowser.findMany({
-    where: { connectionId: { in: rows.map((row) => row.id) }, endedAt: { not: null } },
-    select: { connectionId: true, startedAt: true, endedAt: true },
+  const unsettled = await prisma.cloudBrowser.groupBy({
+    by: ['connectionId', 'billingState'], where: { connectionId: { in: rows.map(row => row.id) },
+      billingState: { in: ['pending', 'reserved', 'reconciliation'] } }, _count: { _all: true },
   })
-
-  const minutesByConnection = new Map<string, number>()
-  for (const session of sessions) {
-    if (!session.endedAt) continue
-    const elapsed = session.endedAt.getTime() - session.startedAt.getTime()
-    // Browserbase bills a minimum of one minute per created session, so a
-    // 5-second visit that reports 0.08 would understate the real allowance.
-    const minutes = Math.max(1, Math.ceil(elapsed / 60_000))
-    minutesByConnection.set(
-      session.connectionId,
-      (minutesByConnection.get(session.connectionId) ?? 0) + minutes,
-    )
-  }
-
   const liveByConnection = new Map(live.map((row) => [row.connectionId, row._count._all]))
-  void usage
+  const count = (id: string, states: string[]) => unsettled.filter(row => row.connectionId === id
+    && row.billingState !== null && states.includes(row.billingState))
+    .reduce((total, row) => total + row._count._all, 0)
 
   return rows.map((row) => ({
     id: row.id,
@@ -299,7 +249,8 @@ export const listCloudBrowserConnections = async (
     healthDetail: row.healthDetail,
     createdAt: row.createdAt,
     liveSessions: liveByConnection.get(row.id) ?? 0,
-    usedMinutes: minutesByConnection.get(row.id) ?? 0,
+    pendingBillingSessions: count(row.id, ['pending', 'reserved']),
+    reconciliationSessions: count(row.id, ['reconciliation']),
   }))
 }
 
@@ -310,14 +261,15 @@ export const listCloudBrowserConnections = async (
  */
 export const disconnectCloudBrowser = async (
   prisma: PrismaClient,
-  input: { organizationId: string; connectionId: string },
+  input: { organizationId: string | null; connectionId: string; actingUserId: string },
 ): Promise<void> => {
   await prisma.$transaction(async (tx) => {
+    await lockInstanceSuperuser(tx, input.actingUserId)
     const rows = await tx.$queryRaw<Array<{ apiKeyRef: string; id: string }>>(
       Prisma.sql`SELECT id, api_key_ref AS "apiKeyRef"
         FROM cloud_browser_connections
         WHERE id = ${input.connectionId}::uuid
-          AND organization_id = ${input.organizationId}::uuid
+          AND organization_id IS NOT DISTINCT FROM ${input.organizationId}::uuid
         FOR UPDATE`,
     )
     const row = rows[0]
@@ -329,10 +281,11 @@ export const disconnectCloudBrowser = async (
     }
     const [live, retiringBrowsers] = await Promise.all([
       tx.cloudBrowser.count({
-        where: { connectionId: row.id, status: { in: [...BLOCKING_SESSION_STATUSES] } },
+        where: { connectionId: row.id, OR: [{ status: { in: [...BLOCKING_SESSION_STATUSES] } },
+          { billingState: { in: ['pending', 'reserved', 'reconciliation'] } }] },
       }),
       tx.agentBrowser.count({
-        where: { connectionId: row.id, status: { in: ['tombstoned', 'deleting'] } },
+        where: { connectionId: row.id, status: { in: ['active', 'tombstoned', 'deleting'] } },
       }),
     ])
     if (live > 0) {
@@ -345,7 +298,7 @@ export const disconnectCloudBrowser = async (
     if (retiringBrowsers > 0) {
       throw new CloudBrowserError(
         CLOUD_BROWSER_ERROR_CODES.CAPACITY,
-        'A saved browser is still being cleared. Wait for its reset to finish before disconnecting.',
+        'Reset saved browsers and wait for their cleanup before disconnecting this provider account.',
       )
     }
     await tx.cloudBrowserConnection.update({

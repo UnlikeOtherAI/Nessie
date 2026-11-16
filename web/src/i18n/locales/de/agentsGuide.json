@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> – organisiert Projekt-Boards und entscheidet, welche Agenten an welchen Tickets arbeiten und wie.",
       "<strong>Dashboard Designer</strong> – erstellt Dashboards aus Ihren Daten.",
       "<strong>CFO</strong> – baut die Bücher eines Unternehmens aus seinen tatsächlichen Belegen neu auf und führt sie weiter, als Entwürfe oder vollständig.",
-      "<strong>Wireframe Designer</strong> – bearbeitet klickbare Wireframes."
+      "<strong>Wireframe Designer</strong> – bearbeitet klickbare Wireframes.",
+      "<strong>Agent für App-Veröffentlichungen</strong> — Übernimmt einen bestehenden App-Veröffentlichungsprozess oder hilft, einen einzurichten. Öffnen Sie die Unterhaltung in der Liste der integrierten Agenten. Wählen Sie beim ersten Einsatz zwischen selbstständigen Korrekturen und Ihrer abschließenden Freigabe. Verbinden Sie Konten und Computer. Der Agent prüft Versionshinweise, Screenshots, Beschreibungen und API-Kompatibilität und beachtet den vereinbarten Zeitplan und die Veröffentlichungsrechte. Nach Ablauf des Zugriffs kann eine erneute Anmeldung nötig sein."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "Beschreiben Sie den Agenten im Chat mit eigenen Worten: wofür er da ist, mit wem er arbeitet und was er niemals tun darf.",
       "Der Agent Designer fragt nach, was er noch wissen muss, und füllt den <strong>Entwurf</strong> neben dem Chat aus: Name, Rolle, Anweisungen, Modell, Webzugriff und wer ihn nutzen darf.",
       "Ändern Sie im Entwurf, was nötig ist, mit <strong>Details bearbeiten</strong>, oder sprechen Sie einfach weiter. <strong>Neu beginnen</strong> leert ihn.",
-      "Drücken Sie <strong>Agent erstellen</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich, und er ist arbeitsbereit."
+      "Drücken Sie <strong>Agent erstellen</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich, und er ist arbeitsbereit. Wenn sich das Gespräch nicht öffnet, wählen Sie <strong>Unterhaltung öffnen</strong>, um es mit dem bereits erstellten Agenten erneut zu versuchen."
     ],
     "continue": "<strong>Im Chat fortsetzen</strong> verschiebt die Unterhaltung in Ihre eigene Unterhaltung mit dem Agent Designer, der Entwurf wird übernommen. Dort kann er außerdem mehrere Agenten einrichten, die zusammenarbeiten, und Ihnen den Plan zeigen, bevor etwas gespeichert wird.",
     "figureAlt": "Neuer Agent auf dem Tab Erstellen: der Chat des Agent Designers auf der einen Seite und der Entwurf des Agenten auf der anderen",

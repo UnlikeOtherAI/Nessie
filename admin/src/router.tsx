@@ -94,6 +94,7 @@ import {
   SecurityPage,
   SessionDebugPage,
   SuperUsersPage,
+  CloudBrowserSettingsPage,
   SettingsProfilePage,
   StatusDetailPage,
   StatusesPage,
@@ -406,6 +407,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       // Advanced — folded shut, for owners and instance operators.
       { path: '/admin/advanced/tools', element: lazyElement(ToolsPage, 'list') },
       { path: '/admin/advanced/tools/:toolId', element: lazyElement(ToolDetailPage, 'detail') },
+      { path: '/admin/advanced/browsers', element: lazyElement(CloudBrowserSettingsPage, 'list', true) },
       { path: '/admin/advanced/super-users', element: lazyElement(SuperUsersPage, 'list', true) },
       { path: '/admin/advanced/access-rules', element: lazyElement(PolicyPage, 'detail', true) },
       { path: '/admin/advanced/announcements', element: lazyElement(AnnouncementsPage, 'detail', true) },

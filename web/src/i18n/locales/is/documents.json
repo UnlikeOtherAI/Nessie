@@ -93,7 +93,8 @@
         "Fylgstu með framvindu upphleðslu neðst í möppunni. Þú getur hlaðið upp allt að 500 skrám og 5 GB í einu."
       ],
       "items": [
-        "<strong>Forskoðun.</strong> PDF-skjöl, myndir, myndskeið, hljóð og textaskrár opnast í Skjölum. Skrifstofuskrár, bækur og aðrar löngar skrár opnast sem lesanleg textaforskoðun sem þú getur leitað í; sæktu skrána fyrir upprunalega útlitið.",
+        "<strong>Forskoðanir.</strong> PDF-skjöl, myndir, myndbönd, hljóð og textaskrár opnast í Skjölum. Aðrar Office-skrár, bækur og langar skrár opnast sem leitanleg textaforskoðun; sæktu skrána til að sjá upprunalegt útlit hennar.",
+        "<strong>Word-skjöl.</strong> Hladdu upp .docx-skrá til að flytja texta hennar og grunnskipan inn í breytanlegt Nessie-skjal. Snið getur verið frábrugðið. Upprunalega skráin er áfram tiltæk til niðurhals, jafnvel eftir að skjalinu hefur verið breytt.",
         "<strong>Töflureiknaskrár.</strong> Innhlaðin .xlsx-, .csv- eða .tsv-skrá verður töflureikni sem þú getur breytt hér. Sjá <spreadsheets>Töflureikna</spreadsheets>.",
         "<strong>Textaskrár.</strong> Markdown-, HTML- og venjulegar textaskrár er hægt að breyta á staðnum með <strong>Breyta Markdown</strong>, <strong>Breyta HTML</strong> eða <strong>Breyta textaskrá</strong>.",
         "<strong>Ný útgáfa af skrá.</strong> Veldu <strong>Hlaða upp nýrri útgáfu…</strong> úr valmynd skrárinnar. Eldri útgáfurnar haldast í sögu hennar.",

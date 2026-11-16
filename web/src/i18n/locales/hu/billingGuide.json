@@ -14,7 +14,8 @@
   "credits": {
     "title": "Előre fizetett használat",
     "text": [
-      "Vásároljon krediteket a Nessie által fizetett AI, kutatás és más szolgáltatások használata előtt. A mentett kártya és az ingyenes helyek nem tartalmaznak krediteket. Kredit nélkül új fizetős munka nem indul. A feltöltés nem próbálja újra automatikusan. A telefonszámokhoz külön fizetős előfizetés kell. A saját fiókjára számlázott böngészők és a helyi modellek finanszírozása külön marad."
+      "Vásároljon krediteket a Nessie által fizetett AI, kutatás és más szolgáltatások használata előtt. A mentett kártya és az ingyenes helyek nem tartalmaznak krediteket. Kredit nélkül új fizetős munka nem indul. A feltöltés nem próbálja újra automatikusan. A telefonszámokhoz külön fizetős előfizetés kell. A saját fiókjára számlázott böngészők és a helyi modellek finanszírozása külön marad.",
+      "Amikor elfogynak a kreditek, mindenki ugyanazt az üzenetet látja: a szervezetnek elfogytak a tokenjei, és fel kell tölteni őket. A szervezet tulajdonosai és adminisztrátorai egy, a számlázásra vezető gombot is kapnak; mindenki mást arra kérünk, hogy forduljon a csapata adminisztrátorához."
     ]
   },
   "recovery": {

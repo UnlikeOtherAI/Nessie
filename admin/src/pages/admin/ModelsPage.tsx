@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 
 import { ModelsScopeHome } from '../../components/features/inference-models/home/ModelsScopeHome'
+import { ModelsTabs, useModelsTab } from '../../components/features/inference-models/home/ModelsTabs'
+import { VoiceAudioHome } from '../../components/features/inference-models/home/VoiceAudioHome'
 import { AdminScopeNotice } from '../../components/features/settings/AdminScopeNotice'
 import type { SettingsTabHostProps } from '../../components/shared/SettingsPanel'
 import { useModelsScope } from './useModelsScope'
@@ -16,9 +18,14 @@ import { useModelsScope } from './useModelsScope'
  * Organisation owners and admins choose the organisation or the current team.
  */
 export const ModelsPage = () => {
+  const [tab] = useModelsTab()
+  return tab === 'audio' ? <VoiceAudioHome /> : <ScopedModelsPage />
+}
+
+const ScopedModelsPage = () => {
   const { t } = useTranslation('operations')
   const { resolution, scopeOf, strip } = useModelsScope()
-  const host: SettingsTabHostProps = { tabs: strip, title: t('adminPages.models') }
+  const host: SettingsTabHostProps = { tabs: <ModelsTabs />, title: t('adminPages.models') }
 
   if (resolution.status !== 'ready') {
     return (

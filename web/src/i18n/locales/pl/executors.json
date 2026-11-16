@@ -71,7 +71,7 @@
     },
     "pairing": {
       "heading": "Połączenie potwierdza maszynę, a osoba to zatwierdza",
-      "twoSided": "Połączenie to dowód dwustronny. Nessie Computer prosi Nessie o ośmiocyfrowy kod parowania, który obowiązuje dziesięć minut i działa jednorazowo; Nessie zachowuje tylko to, czego potrzebuje, by odnaleźć tę próbę.",
+      "twoSided": "Połączenie to dowód dwustronny. Nessie Computer prosi Nessie o ośmiocyfrowy kod parowania, który obowiązuje dziesięć minut i działa jednorazowo; Nessie zachowuje tylko to, czego potrzebuje, by odnaleźć tę próbę. Wygaśnięcie kodu nie rozłącza wcześniej sparowanego komputera.",
       "machine": "Na maszynie Nessie Computer generuje parę kluczy Ed25519, przechowuje ją w magazynie chronionym przez system operacyjny, dostępnym tylko dla właściciela, i zapisuje dokładne podpisane żądanie na dysk <em>zanim</em> wykona jakiekolwiek wywołanie sieciowe — tak aby utracona odpowiedź mogła zostać ponowiona z tym samym przygotowanym kluczem, zamiast po cichu połączyć się dwa razy. Nessie przechowuje klucz publiczny i jego odcisk. Nigdy nie przechowuje klucza prywatnego.",
       "confirm": "Zalogowana osoba wpisuje następnie kod w Nessie albo podąża za linkiem samej aplikacji. Nessie pokazuje jej nazwę i system komputera oraz pyta o <strong>Połącz</strong>; niczego nie uznaje się przed tym naciśnięciem. Połączenia nigdy nie da się dokończyć z tekstu czatu ani z zapisu terminala: wymaga to świadomego działania człowieka w interfejsie webowym lub desktopowym.",
       "lostKey": "Maszyna, która straciła klucz, nie może odzyskać swojego rekordu. Zostaje rozłączona i połączona ponownie jako nowy komputer. Rotacja klucza natomiast to pojedyncza transakcja podpisana zarówno starym, jak i nowym kluczem."

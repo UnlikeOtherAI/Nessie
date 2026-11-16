@@ -93,7 +93,8 @@
         "Følg opplastingsfremdriften nederst i mappen. Du kan laste opp inntil 500 filer, og 5 GB, om gangen."
       ],
       "items": [
-        "<strong>Forhåndsvisninger.</strong> PDF-er, bilder, video, lyd og tekstfiler åpnes i Dokumenter. Kontorfiler, bøker og andre lange filer åpnes som en lesbar tekstforhåndsvisning du kan søke i; last ned filen for det originale oppsettet.",
+        "<strong>Forhåndsvisninger.</strong> PDF-filer, bilder, video, lyd og tekstfiler åpnes i Dokumenter. Andre Office-filer, bøker og lange filer åpnes som en søkbar tekstforhåndsvisning; last ned filen for den opprinnelige utformingen.",
+        "<strong>Word-dokumenter.</strong> Last opp en .docx-fil for å importere teksten og grunnstrukturen til et redigerbart Nessie-dokument. Formateringen kan være annerledes. Den opprinnelige filen kan fortsatt lastes ned etter at du har redigert dokumentet.",
         "<strong>Regnearkfiler.</strong> En opplastet .xlsx-, .csv- eller .tsv-fil blir et regneark du kan redigere her. Se <spreadsheets>Regneark</spreadsheets>.",
         "<strong>Tekstfiler.</strong> Markdown-, HTML- og rene tekstfiler kan redigeres på stedet med <strong>Rediger Markdown</strong>, <strong>Rediger HTML</strong> eller <strong>Rediger tekstfil</strong>.",
         "<strong>En ny versjon av en fil.</strong> Velg <strong>Last opp ny versjon…</strong> fra filens meny. De eldre versjonene blir i historikken.",

@@ -217,6 +217,11 @@
       "title": "Lejupielādēt Nessie",
       "summary": "Nessie lietotne Mac un Windows datoriem un Nessie Computer, kas ļauj jūsu aģentiem strādāt datorā, kuru izvēlaties."
     },
+    "dictation": {
+      "title": "Bezmaksas diktēšana angļu valodā",
+      "summary": "Nodiktējiet melnrakstu, pārbaudiet tekstu un nosūtiet, kad esat gatavs. Bez maksas par minūti.",
+      "navLabel": "Bezmaksas diktēšana angļu valodā"
+    },
     "billingGuide": {
       "navLabel": "Kredīti un norēķini",
       "title": "Kredīti un norēķini",

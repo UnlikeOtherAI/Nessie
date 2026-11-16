@@ -217,6 +217,11 @@
       "title": "Descărcați Nessie",
       "summary": "Aplicația Nessie pentru Mac și Windows, precum și Nessie Computer, care le permite agenților dvs. să lucreze pe un calculator pe care îl alegeți."
     },
+    "dictation": {
+      "title": "Dictare gratuită în engleză",
+      "summary": "Dictează o ciornă, verifică textul și trimite-l când ești gata. Fără tarif pe minut.",
+      "navLabel": "Dictare gratuită în engleză"
+    },
     "billingGuide": {
       "navLabel": "Credite și facturare",
       "title": "Credite și facturare",

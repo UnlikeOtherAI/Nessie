@@ -217,6 +217,11 @@
       "title": "Lataa Nessie",
       "summary": "Nessie-sovellus Macille ja Windowsille sekä Nessie Computer, jonka avulla agenttisi voivat työskennellä tietokoneella, jonka valitset."
     },
+    "dictation": {
+      "title": "Maksuton englanninkielinen sanelu",
+      "summary": "Sanele luonnos, tarkista teksti ja lähetä, kun olet valmis. Ei minuuttiveloitusta.",
+      "navLabel": "Maksuton englanninkielinen sanelu"
+    },
     "billingGuide": {
       "navLabel": "Krediitit ja laskutus",
       "title": "Krediitit ja laskutus",

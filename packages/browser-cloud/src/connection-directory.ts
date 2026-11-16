@@ -4,7 +4,7 @@ import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schema
 
 export type ConnectionDirectoryViewer = {
   organizationId: string
-  /** The selected team: only its team account is listed (docs/standards/team-model.md). */
+  /** The selected team whose current membership authorizes the availability read. */
   teamId: string
   userId: string
   uoaIdentity?: UoaSessionIdentity
@@ -31,30 +31,8 @@ export const listCloudBrowserConnectionMetadata = async (
   if (decision.status === 'expired') throw new Error('Browser account access could not be checked.')
   if (decision.status === 'unavailable') throw new Error('Browser account access could not be checked.')
   if (decision.status === 'denied') throw new Error('Browser account access is no longer available.')
-  const entitlement = decision.entitlements
-  const membership = entitlement.kind === 'local'
-    ? await prisma.organizationMember.findUnique({
-        where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
-        select: { role: true },
-      })
-    : null
-  const role = entitlement.kind === 'uoa' ? entitlement.organizationRole : membership?.role
-  const canManageOrganization = role === 'owner' || role === 'admin'
   return prisma.cloudBrowserConnection.findMany({
-    where: {
-      organizationId: input.organizationId,
-      OR: [
-        { scope: 'organization' },
-        { scope: 'user', userId: input.userId },
-        {
-          scope: 'team',
-          teamId: input.teamId,
-          ...(canManageOrganization ? {} : entitlement.kind === 'uoa'
-            ? (entitlement.teamIds.includes(input.teamId) ? {} : { id: { in: [] } })
-            : { team: { members: { some: { userId: input.userId } } } }),
-        },
-      ],
-    },
+    where: { scope: 'platform', organizationId: null },
     select: {
       id: true, scope: true, userId: true, teamId: true, projectId: true,
       status: true, healthReason: true, healthDetail: true, createdAt: true,

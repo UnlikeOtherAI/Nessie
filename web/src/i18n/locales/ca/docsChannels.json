@@ -27,6 +27,7 @@
       "Ves a <strong>Canals</strong>, prem <strong>Afegeix un canal</strong> i tria <strong>Afegeix un xat web</strong>.",
       "Posa-li un <strong>Nom</strong>, afegeix-hi la teva web si vols, i prem <strong>Crea</strong>. S'obre la pàgina de disseny amb una vista prèvia en directe.",
       "A <strong>Fes-lo teu</strong>, tria el color, la icona, la cantonada, el text del botó i el missatge de benvinguda.",
+      "Obriu <strong>Idiomes i traduccions</strong>. Trieu <strong>A Nessie</strong> per introduir traduccions per idioma, incloses les etiquetes i els missatges del formulari, o <strong>Al meu lloc web</strong> per assignar les claus existents. L’exemple de connexió explica al desenvolupador com connectar el traductor del lloc. L’idioma automàtic segueix primer la pàgina i després el navegador; les traduccions que falten utilitzen l’idioma de reserva o el text integrat.",
       "A <strong>Abans que escriguin</strong>, decideix si demanes un nom i un correu electrònic, i si els visitants han d'acceptar les teves condicions.",
       "A <strong>Qui respon</strong>, afegeix les persones que contesten i, sota <strong>Respon des d'aquestes carpetes</strong>, les carpetes de Documents des de les quals pot respondre l'agent. Sense cap carpeta, cada xat va a l'equip.",
       "A <strong>Mantén-lo segur</strong>, afegeix la teva web sota <strong>Llocs web permesos</strong> i defineix quantes respostes automàtiques al dia pot enviar.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "La pàgina mostra <strong>En línia a …</strong> quan la bombolla es carrega a la teva web. Els missatges arriben a la safata de Clients.",
-      "A <strong>Show on</strong>, selecciona mòbil, tauleta i/o ordinador. Inicialment estan seleccionades les tres opcions; desmarca-les totes per amagar el xat a tot arreu. Es fa servir l’amplada del navegador: mòbil per sota de 768 px, tauleta de 768 a 1023 px i ordinador a partir de 1024 px. La previsualització del disseny continua visible."
+      "A <strong>Show on</strong>, selecciona mòbil, tauleta i/o ordinador. Inicialment estan seleccionades les tres opcions; desmarca-les totes per amagar el xat a tot arreu. Es fa servir l’amplada del navegador: mòbil per sota de 768 px, tauleta de 768 a 1023 px i ordinador a partir de 1024 px. La previsualització del disseny continua visible.",
+      "Tot el que hi ha a la pàgina de disseny es desa a mesura que ho canvieu. Per canviar el xat més endavant, cal obrir-lo des de <strong>Canals</strong>, o prémer <strong>Configuració del canal</strong> a la safata d'entrada quan només mostra aquest xat.",
+      "Per treure la bombolla de la teva web, cal desactivar <strong>Mostra-ho a la teva web</strong> a <strong>Posa-ho a la teva web</strong>. Desapareix en pocs minuts i les converses es queden a la safata d'entrada."
     ],
     "figure": {
       "alt": "La pàgina de disseny del xat web, amb els passos a l'esquerra i una vista prèvia en directe de la bombolla i el panell del xat a la dreta.",

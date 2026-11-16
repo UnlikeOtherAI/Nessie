@@ -93,7 +93,8 @@
         "Watch the upload progress at the bottom of the folder. You can upload up to 500 files, and 5 GB, at a time."
       ],
       "items": [
-        "<strong>Previews.</strong> PDFs, images, video, audio and text files open in Documents. Office files, books and other long files open as a readable text preview you can search; download the file for its original layout.",
+        "<strong>Previews.</strong> PDFs, images, video, audio and text files open in Documents. Other Office files, books and other long files open as a readable text preview you can search; download the file for its original layout.",
+        "<strong>Word documents.</strong> Upload a .docx file to import its text and basic structure into an editable Nessie document. Formatting may differ. The original file stays available to download, even after you edit the document.",
         "<strong>Spreadsheet files.</strong> An uploaded .xlsx, .csv or .tsv file becomes a spreadsheet you can edit here. See <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Text files.</strong> Markdown, HTML and plain text files can be edited in place with <strong>Edit Markdown</strong>, <strong>Edit HTML</strong> or <strong>Edit text file</strong>.",
         "<strong>A new version of a file.</strong> Choose <strong>Upload new version…</strong> from the file’s menu. The older versions stay in its history.",

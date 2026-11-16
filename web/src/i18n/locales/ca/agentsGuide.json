@@ -23,7 +23,8 @@
       "<strong>Gestor de projectes</strong> — organitza els taulers de projecte i decideix quins agents treballen les tasques i com.",
       "<strong>Dissenyador de quadres de comandament</strong> — construeix quadres de comandament a partir de les teves dades.",
       "<strong>CFO</strong> — reconstrueix i manté els llibres d'una empresa a partir dels seus registres reals, com a esborranys o en tot el seu conjunt.",
-      "<strong>Dissenyador de maquetes</strong> — edita maquetes clicables."
+      "<strong>Dissenyador de maquetes</strong> — edita maquetes clicables.",
+      "<strong>App Release Agent</strong> — Assumeix un procés de publicació d’aplicacions existent o ajuda a crear-ne un. Obriu la conversa des de la llista d’agents integrats. En el primer ús, trieu correccions autònomes o la vostra aprovació final. Connecteu els comptes i ordinadors necessaris. Revisa notes de versió, captures, descripcions i compatibilitat de l’API i respecta el calendari i els permisos acordats. Si l’accés caduca, pot caldre tornar a iniciar sessió."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "Al xat, descriu l'agent amb les teves paraules: per a què serveix, amb qui treballa i què no ha de fer mai.",
       "L'Agent Dissenyador pregunta què li cal saber encara i omple l'<strong>Esborrany</strong> al costat del xat: nom, rol, instruccions, model, accés al web i qui el pot fer servir.",
       "Canvia qualsevol cosa de l'esborrany amb <strong>Edita els detalls</strong>, o segueix parlant. <strong>Comença de nou</strong> l'esborra.",
-      "Prem <strong>Crea l’agent</strong>. S’obre la teva conversa amb el nou agent, i és a punt per treballar."
+      "Prem <strong>Crea l’agent</strong>. S’obre la teva conversa amb el nou agent, i és a punt per treballar. Si la conversa no s’obre, tria <strong>Obre la conversa</strong> per tornar-ho a provar amb l’agent que ja has creat."
     ],
     "continue": "<strong>Continua al xat</strong> mou la conversa a la teva pròpia conversa amb l'Agent Dissenyador, amb l'esborrany incorporat. Allà també pot configurar diversos agents que treballin junts i mostrar-te el pla abans de desar res.",
     "figureAlt": "Agent nou a la pestanya Crea: el xat de l'Agent Dissenyador a un costat i l'agent en esborrany a l'altre",

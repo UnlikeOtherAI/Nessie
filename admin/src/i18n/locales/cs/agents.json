@@ -736,14 +736,16 @@
       "agentDesigner": "Návrhář agentů",
       "dashboardDesigner": "Návrhář řídicích panelů",
       "deliveryManager": "Manažer realizace",
-      "cfo": "CFO"
+      "cfo": "CFO",
+      "appReleaseAgent": "Agent pro vydávání aplikací"
     },
     "roles": {
       "personalAssistant": "Asistent",
       "agentDesigner": "Návrhář agentů",
       "dashboardDesigner": "Návrhář řídicích panelů",
       "deliveryManager": "Manažer realizace",
-      "cfo": "Účetnictví a finance"
+      "cfo": "Účetnictví a finance",
+      "appReleaseAgent": "Správa vydávání aplikací"
     }
   },
   "overhaul": {

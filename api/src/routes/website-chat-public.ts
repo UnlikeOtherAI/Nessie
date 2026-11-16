@@ -165,6 +165,10 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
         return sendApiError(reply, 403, 'ORIGIN_NOT_ALLOWED', 'This website may not load this chat')
       }
       reply.headers(websiteChatCorsHeaders(page.origin))
+      // Turned off in the admin: refused after the CORS headers, so the widget can read why and take itself down.
+      if (widget.limits.hiddenOnWebsites) {
+        return sendApiError(reply, 404, 'WIDGET_TURNED_OFF', 'This chat is turned off')
+      }
       admitted.set(request, { widget, origin: page.origin })
       return undefined
     })
@@ -225,7 +229,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       const query = ConfigQuerySchema.safeParse(request.query)
       const locale = query.success ? canonicalWebsiteChatLocale(query.data.language) : null
       let translated: Awaited<ReturnType<typeof translateWebsiteChatWelcome>> = null
-      if (locale) {
+      if (locale && !admittedWidget.appearance.localization) {
         translated = await translateWebsiteChatWelcome(prisma, {
           ip: request.ip,
           key: admittedWidget.key,
@@ -269,7 +273,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       const input = parseInput(WebsiteChatStartInputSchema, request.body, reply)
       if (!input) return reply
       const now = new Date()
-      const checked = visitorFactsFor(input, { intake: widget.intake, origin })
+      const checked = visitorFactsFor(input, { intake: widget.intake, appearance: widget.appearance, origin })
       if ('refused' in checked) {
         const { status, code, message, field } = checked.refused
         return sendApiError(reply, status, code, message, field)

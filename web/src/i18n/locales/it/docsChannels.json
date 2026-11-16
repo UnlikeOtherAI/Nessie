@@ -27,6 +27,7 @@
       "Vai su <strong>Canali</strong>, premi <strong>Aggiungi canale</strong> e scegli <strong>Aggiungi chat del sito</strong>.",
       "Dagli un <strong>Nome</strong>, aggiungi il tuo sito se vuoi, e premi <strong>Crea</strong>. Si apre la pagina di progettazione con un’anteprima in tempo reale.",
       "In <strong>Personalizzala</strong>, scegli il colore, l’icona, l’angolo, il testo del pulsante e il messaggio di benvenuto.",
+      "Apri <strong>Lingue e traduzioni</strong>. Scegli <strong>In Nessie</strong> per inserire le traduzioni per ogni lingua, incluse etichette e messaggi del modulo, oppure <strong>Sul mio sito</strong> per associare le chiavi esistenti. L’esempio di collegamento spiega allo sviluppatore come connettere il traduttore del sito. La lingua automatica segue prima la pagina, poi il browser; le traduzioni mancanti usano la lingua di riserva o il testo integrato.",
       "In <strong>Prima che scrivano</strong>, decidi se chiedere nome ed email, e se i visitatori devono accettare le tue condizioni.",
       "In <strong>Chi risponde</strong>, aggiungi le persone che rispondono e, sotto <strong>Risponde da queste cartelle</strong>, le cartelle dei Documenti da cui l’agente può rispondere. Senza una cartella, ogni chat va al tuo team.",
       "In <strong>Tienila al sicuro</strong>, aggiungi il tuo sito in <strong>Siti web consentiti</strong> e imposta quante risposte automatiche al giorno può inviare.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "La pagina mostra <strong>In linea su …</strong> una volta che la bolla si carica sul tuo sito. I messaggi arrivano nella casella di Clienti.",
-      "In <strong>Mostra su</strong>, seleziona Cellulare, Tablet e/o Computer. All’inizio sono selezionati tutti e tre; deselezionali tutti per nascondere la chat ovunque. Conta la larghezza del browser: cellulare sotto 768 px, tablet da 768 a 1023 px, computer da 1024 px. L’anteprima del design resta visibile."
+      "In <strong>Mostra su</strong>, seleziona Cellulare, Tablet e/o Computer. All’inizio sono selezionati tutti e tre; deselezionali tutti per nascondere la chat ovunque. Conta la larghezza del browser: cellulare sotto 768 px, tablet da 768 a 1023 px, computer da 1024 px. L’anteprima del design resta visibile.",
+      "Tutto ciò che modifichi nella pagina di progettazione viene salvato man mano. Per cambiare la chat in seguito, aprila da <strong>Canali</strong> oppure premi <strong>Impostazioni canale</strong> nella posta in arrivo quando mostra solo quella chat.",
+      "Per rimuovere la bolla dal tuo sito, disattiva <strong>Mostra sul tuo sito</strong> in <strong>Mettila sul tuo sito</strong>. Scompare entro pochi minuti e le sue conversazioni restano nella casella."
     ],
     "figure": {
       "alt": "La pagina di progettazione della chat del sito, con i passaggi a sinistra e un’anteprima in tempo reale della bolla e del pannello della chat a destra.",

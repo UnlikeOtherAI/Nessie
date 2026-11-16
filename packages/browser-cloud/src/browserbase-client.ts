@@ -1,6 +1,8 @@
 import type { BrowserViewport } from '@nessie/schemas'
 import { safeFetch } from '@nessie/runtime'
 
+import { parseBrowserbaseReceipt, TERMINAL_BROWSERBASE_STATUSES, type BrowserbaseSessionReceipt } from './browserbase-receipt.js'
+
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
 
 /**
@@ -23,7 +25,6 @@ import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
  */
 
 const BROWSERBASE_API_ORIGIN = 'https://api.browserbase.com'
-const TERMINAL_SESSION_STATUSES = new Set(['COMPLETED', 'ERROR', 'TIMED_OUT'])
 const RELEASE_CONFIRM_ATTEMPTS = 8
 const RELEASE_CONFIRM_DELAY_MS = 250
 
@@ -64,18 +65,15 @@ export const assertBrowserbaseUrl = (raw: string): URL => {
 
 export type BrowserbaseCredentials = {
   apiKey: string
-  /**
-   * Browserbase resolves the project from the API key, so this is optional and
-   * nothing in Nessie asks for one. It is still sent when a connection carries
-   * one — installs made before 2026-09-06 stored it, and their sessions and
-   * profiles are already scoped to it.
-   */
+  /** Required for the shared account; legacy rows may lack one during cleanup. */
   projectId?: string | null
 }
 
 export type CreateSessionInput = {
   /** Seconds. Mirrored from the Nessie session TTL. */
   timeoutSeconds: number
+  /** Persisted Nessie browser id, for recovery when a create response is lost. */
+  dispatchId?: string
   /** Attach a persistent context. Absent = ephemeral. */
   contextId?: string
   persistContext?: boolean
@@ -122,8 +120,11 @@ export type BrowserbaseLiveView = {
 }
 
 export type BrowserbaseClient = {
+  verifyProject: () => Promise<void>
   createSession: (input: CreateSessionInput) => Promise<BrowserbaseSession>
   endSession: (sessionId: string) => Promise<void>
+  receipt: (sessionId: string) => Promise<BrowserbaseSessionReceipt>
+  findByDispatch: (dispatchId: string) => Promise<BrowserbaseSessionReceipt[]>
   liveView: (sessionId: string) => Promise<BrowserbaseLiveView>
   /** Persistent browser state — cookies, localStorage — encrypted at rest. */
   createContext: () => Promise<BrowserbaseContext>
@@ -132,28 +133,19 @@ export type BrowserbaseClient = {
 
 type FetchLike = typeof safeFetch
 
-const readErrorBody = async (response: Response): Promise<string> => {
-  try {
-    const text = await response.text()
-    return text.slice(0, 500)
-  } catch {
-    return ''
-  }
-}
-
 /**
  * Browserbase reuses 429 for both concurrency exhaustion and the
  * session-creation rate limit; both are the same thing to a caller — capacity.
  * 401/403 is a key problem the connection must surface as `needs_attention`
  * rather than retry forever.
  */
-const failFor = async (response: Response, action: string): Promise<never> => {
-  const detail = await readErrorBody(response)
+const failFor = async (response: Response, action: string, createRejected: boolean): Promise<never> => {
   if (response.status === 401 || response.status === 403) {
     throw new CloudBrowserError(
       CLOUD_BROWSER_ERROR_CODES.AUTH_FAILED,
       `Browserbase rejected the API key while ${action}.`,
       response.status,
+      createRejected,
     )
   }
   if (response.status === 429) {
@@ -161,12 +153,14 @@ const failFor = async (response: Response, action: string): Promise<never> => {
       CLOUD_BROWSER_ERROR_CODES.CAPACITY,
       'Browserbase is at its concurrency or session-creation limit.',
       response.status,
+      createRejected,
     )
   }
   throw new CloudBrowserError(
     CLOUD_BROWSER_ERROR_CODES.UNREACHABLE,
-    `Browserbase failed while ${action} (${response.status}). ${detail}`.trim(),
+    `Browserbase failed while ${action} (${response.status}).`,
     response.status,
+    createRejected,
   )
 }
 
@@ -202,23 +196,35 @@ export const createBrowserbaseClient = (
     try {
       response = await fetchImpl(`${origin}${path}`, {
         method: init.method,
+        signal: AbortSignal.timeout(30_000),
         headers: {
           ...headers,
           ...(init.body === undefined ? {} : { 'content-type': 'application/json' }),
         },
         ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
       })
-    } catch (error) {
+    } catch {
       throw new CloudBrowserError(
         CLOUD_BROWSER_ERROR_CODES.UNREACHABLE,
-        `Browserbase could not be reached while ${action}: ${(error as Error).message}`,
+        `Browserbase could not be reached while ${action}.`,
       )
     }
-    if (!response.ok) return failFor(response, action)
+    if (!response.ok) return failFor(response, action, init.method === 'POST' && path === '/v1/sessions'
+      && [400, 401, 403, 404, 422, 429].includes(response.status))
     return response
   }
 
   return {
+    verifyProject: async () => {
+      if (!credentials.projectId) throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.NO_CONNECTION,
+        'The shared Browserbase project id is required.')
+      const response = await request(`/v1/projects/${encodeURIComponent(credentials.projectId)}`,
+        { method: 'GET' }, 'verifying the browser project')
+      const project = await response.json() as { id?: unknown }
+      if (project.id !== credentials.projectId) throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.AUTH_FAILED,
+        'This key cannot access the configured Browserbase project.')
+    },
+
     createSession: async (input) => {
       const response = await request(
         '/v1/sessions',
@@ -227,6 +233,8 @@ export const createBrowserbaseClient = (
           body: {
             ...projectScope,
             timeout: input.timeoutSeconds,
+            proxies: false,
+            ...(input.dispatchId ? { userMetadata: { nessieBrowserId: input.dispatchId } } : {}),
             ...(input.keepAlive ? { keepAlive: true } : {}),
             browserSettings: {
               // See the file header: none of these are cosmetic.
@@ -266,16 +274,23 @@ export const createBrowserbaseClient = (
     },
 
     endSession: async (sessionId) => {
-      await request(
-        `/v1/sessions/${encodeURIComponent(sessionId)}`,
-        {
-          method: 'POST',
-          // The documented release body is `{status}` alone; the project was
-          // never needed here and is not sent even when one is stored.
-          body: { status: 'REQUEST_RELEASE' },
-        },
-        'releasing a browser session',
-      )
+      let releaseError: unknown
+      try {
+        await request(
+          `/v1/sessions/${encodeURIComponent(sessionId)}`,
+          {
+            method: 'POST',
+            // The documented release body is `{status}` alone; the project was
+            // never needed here and is not sent even when one is stored.
+            body: { status: 'REQUEST_RELEASE' },
+          },
+          'releasing a browser session',
+        )
+      } catch (error) {
+        // A failed response does not prove the stop failed. The original
+        // browser may already be terminal after a lost response or timeout.
+        releaseError = error
+      }
       for (let attempt = 0; attempt < releaseConfirmAttempts; attempt += 1) {
         const response = await request(
           `/v1/sessions/${encodeURIComponent(sessionId)}`,
@@ -283,15 +298,44 @@ export const createBrowserbaseClient = (
           'confirming a browser session release',
         )
         const body = (await response.json()) as { status?: unknown }
-        if (typeof body.status === 'string' && TERMINAL_SESSION_STATUSES.has(body.status.toUpperCase())) {
+        if (typeof body.status === 'string' && TERMINAL_BROWSERBASE_STATUSES.has(body.status.toUpperCase())) {
           return
         }
         if (attempt + 1 < releaseConfirmAttempts) await sleep(releaseConfirmDelayMs)
       }
+      if (releaseError) throw releaseError
       throw new CloudBrowserError(
         CLOUD_BROWSER_ERROR_CODES.UNREACHABLE,
         'Browserbase did not confirm that the browser session reached a terminal state.',
       )
+    },
+
+    receipt: async (sessionId) => {
+      const response = await request(`/v1/sessions/${encodeURIComponent(sessionId)}`,
+        { method: 'GET' }, 'reading session usage')
+      const receipt = parseBrowserbaseReceipt(await response.json())
+      if (receipt.id !== sessionId || (credentials.projectId && receipt.projectId !== credentials.projectId)) {
+        throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.UNREACHABLE, 'Browserbase returned usage for a different session.')
+      }
+      return receipt
+    },
+
+    findByDispatch: async (dispatchId) => {
+      if (!/^[A-Za-z0-9:-]{1,160}$/.test(dispatchId)) {
+        throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.NO_SESSION, 'Invalid browser dispatch reference.')
+      }
+      const query = encodeURIComponent(`user_metadata['nessieBrowserId']:'${dispatchId}'`)
+      const response = await request(`/v1/sessions?q=${query}`, { method: 'GET' }, 'reconciling session creation')
+      const body: unknown = await response.json()
+      if (!Array.isArray(body)) {
+        throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.UNREACHABLE, 'Browserbase returned an invalid session directory.')
+      }
+      const rows = body.map(parseBrowserbaseReceipt)
+      if (rows.some((row) => row.dispatchId !== dispatchId
+        || (credentials.projectId && row.projectId !== credentials.projectId))) {
+        throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.UNREACHABLE, 'Browserbase returned unrelated session usage.')
+      }
+      return rows
     },
 
     createContext: async () => {

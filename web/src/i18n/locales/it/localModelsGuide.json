@@ -203,5 +203,39 @@
       "La scelta del modello si applica ai tuoi agenti privati che già usano questa connessione, comprese le tue scelte per Personal Assistant e Designer. Se un’attività sta usando la connessione, attendi che finisca e scegli di nuovo. Una connessione senza scelta del modello mantiene le scelte esistenti per ciascun agente.",
       "Puoi raggiungere lo stesso controllo del modello da <strong>Amministrazione</strong> › <strong>Computer</strong>: apri il computer e i suoi piani ChatGPT. Le credenziali del tuo account e le richieste a OpenAI restano in Nessie Computer quando cambi il modello in Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Dettatura locale in inglese",
+    "text": [
+      "Nell’app nativa Nessie, apri Admin → Modelli IA → Voce e audio e scarica il modello inglese gratuito. L’app mostra le dimensioni del download. La voce viene elaborata sul dispositivo senza costi di utilizzo.",
+      "Tocca il microfono per dettare. La chiusura della finestra non interrompe il download finché Nessie rimane aperto. Su Mac e Windows, le altre app del computer possono usare la dettatura locale senza configurazione: leggono l’indirizzo e la chiave di accesso da un file che solo il tuo account può aprire. Disattiva la condivisione o crea una nuova chiave in Altre app, dentro Voce e audio.",
+      "Apri dettatura e cronologia per registrare o copiare il testo salvato. Sul telefono, segui la configurazione della tastiera. Sui dispositivi Apple, la cronologia si sincronizza tramite iCloud quando disponibile; l’app ne mostra lo stato. Anche le eliminazioni si sincronizzano. L’audio non viene mai sincronizzato.",
+      "Sul computer, apri la finestra di dettatura da Voce e audio. Cerca nella cronologia e fai clic su una trascrizione per copiarla. Apri Impostazioni nella barra laterale per modificare la scorciatoia, la conservazione della cronologia o la condivisione con altre app.",
+      "Per scrivere sul computer dal telefono, apri Impostazioni → Telefono nella finestra di dettatura e attiva Telefono come tastiera. Scegli Mostra codice di associazione e scansionalo con Nessie Dictation su un telefono della stessa rete, oppure inserisci il codice a sei cifre e verifica che il telefono mostri la stessa impronta. Ogni codice vale una volta, per due minuti. Il testo scritto sul telefono compare nell’app che stai usando; sul Mac, consenti prima l’app in Accessibilità. Da lì puoi anche rimuovere un telefono.",
+      "Su iOS, aggiungi Nessie Dictation in Impostazioni → Generali → Tastiera → Tastiere e consenti l’accesso completo per trasferire il testo localmente. Registra in Nessie, torna e tocca il testo entro due minuti, anche senza cronologia. Nulla viene copiato automaticamente. Puoi scrivere senza accesso completo; i campi password usano la tastiera Apple.",
+      "Per dettare senza riaprire Nessie ogni volta, attiva il microfono della tastiera per cinque minuti nella configurazione della tastiera, poi torna al campo di testo. Registra, termina e annulla dalla tastiera. Disattiva il microfono da una delle due schermate. L’audio tra le dettature viene eliminato; scadenza, interruzioni e blocco dello schermo fermano il microfono.",
+      "Se la connessione si interrompe o l’app si chiude, il download del modello riprende da dove si era fermato quando Nessie è di nuovo aperto. I file completati vengono verificati prima dell’uso.",
+      "Su Android, attiva Nessie Dictation nelle impostazioni della tastiera del telefono e passa a questa tastiera in qualsiasi campo di testo. Tocca Detta, parla e poi tocca Ferma e inserisci: il parlato viene trascritto sul telefono e il testo entra direttamente nel campo, senza aprire Nessie. Ogni dettatura compare anche nella cronologia dell’app, a meno che la cronologia non sia disattivata. Se la tastiera mostra Consenti il microfono o Configura la dettatura, toccalo per completare nell’app. Nei campi password non compaiono né dettatura né testi salvati."
+    ]
+  },
+  "article": {
+    "caption": "Una registrazione in inglese diventa una bozza modificabile. È solo un’illustrazione: questa pagina non usa il microfono.",
+    "limits": "Detta in inglese fino a 55 secondi alla volta. Serve un dispositivo a 64 bit con almeno 8 GB di memoria e 2 GB di spazio libero. La registrazione resta sul dispositivo. Quando invii il testo, valgono le normali regole della conversazione.",
+    "guide": "Configurare la dettatura locale",
+    "cta": "Scarica Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Tastiera per computer",
+    "text": [
+      "Su Android apri Nessie Dictation → Tastiera per computer. Avvia la tastiera, rendi visibile il dispositivo e approva l’abbinamento nelle impostazioni Bluetooth del computer. Scegli quel computer qui. Detta un’anteprima, controllala e scegli Scrivi sul computer.",
+      "Usa il layout statunitense standard con Bloc Maiusc disattivato. È supportato solo ASCII stampabile; accenti, emoji e ritorni a capo vengono rifiutati. Annulla interrompe l’invio; Disconnetti o uscire dall’app termina la connessione. Controlla il testo parziale prima di riprovare. La digitazione fisica su PC e Mac non è ancora verificata.",
+      "Un iPhone non può essere una tastiera Bluetooth, quindi scrive tramite Wi‑Fi. Sul computer apri l’app di dettatura Nessie e avvia l’abbinamento di un telefono. Sull’iPhone apri Tastiera per computer e scegli Scansiona il codice di abbinamento o Inserisci il codice a mano: scegli il computer, controlla che l’impronta corrisponda e digita il codice a 6 cifre. Tieni premuto il tasto grande per parlare, oppure tocca per iniziare e tocca di nuovo per finire; il testo va direttamente all’app in primo piano sul computer. Dimentica computer rimuove l’abbinamento."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Note, dizionario e modelli",
+    "text": [
+      "Sul computer, Note salva le trascrizioni del microfono: interrompi la registrazione, poi rinomina o copia la nota. Le note restano sul dispositivo. Il Dizionario sostituisce le grafie aggiunte con le parole scelte. In Impostazioni → Modelli, seleziona le lingue, confronta i voti misurati, scarica un modello compatibile e scegli Usa. Un trattino indica che manca una misurazione. Il catalogo si aggiorna automaticamente. I telefoni offrono attualmente il modello inglese."
+    ]
   }
 }

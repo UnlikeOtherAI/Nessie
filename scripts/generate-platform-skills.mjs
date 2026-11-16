@@ -9,7 +9,8 @@ const sourceRoot = sourceArgument < 0 ? root : resolve(process.argv[sourceArgume
 const source = resolve(sourceRoot, 'docs/platform-skills')
 const MarkdownIt = createRequire(resolve(root, 'packages/knowledge/package.json'))('markdown-it')
 const groups = { browser: 'Browser', 'navigate-nessie': 'Product guidance', clients: 'Product guidance',
-  'setup-clients': 'Product guidance', 'author-skills': 'Authoring', 'wireframe-authoring': 'Authoring' }
+  'setup-clients': 'Product guidance', 'author-skills': 'Authoring', 'wireframe-authoring': 'Authoring',
+  'app-release-takeover': 'Product guidance', 'app-release-setup': 'Product guidance' }
 const validPath = (path) => path && !/[\\\u0000-\u001f:%?#]/u.test(path)
   && !path.startsWith('/') && path.split('/').every((part) => part && part !== '..' && part !== '.')
 
@@ -53,7 +54,8 @@ for (const [slug, category] of Object.entries(groups)) {
     }
   }
   corpus.push({ slug, name, description, category, documents,
-    ...(slug === 'wireframe-authoring' ? { defaultLoadMode: 'available' } : {}) })
+    ...(slug === 'wireframe-authoring' || slug.startsWith('app-release-')
+      ? { defaultLoadMode: 'available' } : {}) })
 }
 const output = '// Generated from docs/platform-skills by scripts/generate-platform-skills.mjs.\n'
   + '// Edit the Markdown source, then regenerate. This data is compiled into the API image.\n'

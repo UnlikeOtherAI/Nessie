@@ -23,7 +23,8 @@
       "<strong>Projektijuht</strong> — korraldab projektitahvleid ja otsustab, milline agent millist piletit töötab ja kuidas.",
       "<strong>Armatuurlaua kujundaja</strong> — ehitab armatuurlaudu sinu andmetest.",
       "<strong>CFO</strong> — koostab ja hoiab ettevõtte raamatupidamist uuesti ta tegelikest kirjetest, mustanditena või tervikuna.",
-      "<strong>Vaateraami kujundaja</strong> — muudab klõpsatavaid vaateraame."
+      "<strong>Vaateraami kujundaja</strong> — muudab klõpsatavaid vaateraame.",
+      "<strong>App Release Agent</strong> — Võtab üle olemasoleva rakenduste väljalaskeprotsessi või aitab selle luua. Avage vestlus sisseehitatud agentide loendist. Esimesel kasutamisel valige iseseisvad parandused või teie lõplik heakskiit. Ühendage vajalikud kontod ja arvutid. Agent kontrollib väljalaskemärkmeid, kuvatõmmiseid, kirjeldusi ja API ühilduvust ning järgib kokkulepitud ajakava ja avaldamisõigusi. Juurdepääsu aegumisel võib olla vaja uuesti sisse logida."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "Vestluses kirjelda agenti oma sõnadega: milleks ta on, kellega ta töötab ja mida ta ei tohi kunagi teha.",
       "Agendi kujundaja küsib, mida ta veel peab teadma, ja täidab vestluse kõrval oleva <strong>Mustandi</strong>: nimi, roll, juhised, mudel, veebiligipääs ja see, kes teda kasutada tohib.",
       "Muuda midagi mustandis nupuga <strong>Muuda üksikasju</strong> või jätka rääkimist. <strong>Alusta uuesti</strong> tühjendab mustandi.",
-      "Vajuta <strong>Loo agent</strong>. Sinu vestlus uue agendiga avaneb ja ta on töövalmis."
+      "Vajuta <strong>Loo agent</strong>. Sinu vestlus uue agendiga avaneb ja ta on töövalmis. Kui vestlus ei avane, valige <strong>Ava vestlus</strong>, et juba loodud agendiga uuesti proovida."
     ],
     "continue": "<strong>Jätka vestluses</strong> viib vestluse sinu enda vestlusse agendi kujundajaga, mustand kaasa toodud. Seal saab ta seadistada ka mitu koos töötavat agenti ja näidata sulle plaani enne, kui midagi salvestatakse.",
     "figureAlt": "Uus agent vahekaardil Loo: agendi kujundaja vestlus ühel pool ja mustandiagent teisel pool",

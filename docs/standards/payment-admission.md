@@ -74,6 +74,19 @@ Ordinary employees receive a neutral notice such as "There is a problem with
 your organisation's access. Please contact your administrator." Never disclose
 a declined card, arrears, balance or financial details to them.
 
+An AI or other paid request refused for empty credits shows one message to
+everyone, decided by the owner on 15 November 2026: the organisation has run
+out of tokens and needs a top-up. Only organisation owners and admins (UOA's
+`organisation_manager` billing access) also get a button to Credits and
+billing, because only they can top up there. Everyone else, team-only admins
+included, reads one more line asking them to contact their team admin, with no
+billing link: for them it would be dead. `BillingRecoveryNotice` is that one
+message wherever a credit refusal appears (the Designer, agent chats, the
+embedded helper); a refused SMS keeps its own wording and request button.
+The Designer answers on an already-open event stream, so it logs its failures
+(`designer_chat_failed`, `designer_chat_empty_answer`; an empty balance is a
+`designer_chat_credits_exhausted` warning) for Sentry to see them.
+
 Organisation administrators receive the actionable cause and permitted recovery:
 expired card, payment requiring attention, missing setup or exhausted credits.
 Team administrators receive only the action/status UOA authorizes for that team;
@@ -138,3 +151,9 @@ origin. Both reservation transactions validate that origin against the live job
 grant, apply Nessie's seat gate and require prepaid child usage (or an explicit
 usage subsidy). Direct customers of the other product retain their agreements.
 The originating product cannot be omitted or relabelled to avoid admission.
+
+The local `@nessie/admin test:e2e:credit-notice` journey checks the shared
+out-of-tokens notice for organisation admins, team-only admins and members at
+desktop and phone widths using synthetic billing authority.
+Run `test:credit-notice --filter=@nessie/api` through Turbo with `DATABASE_URL`
+exported for Designer credit-refusal classification and sanitized failure reporting.

@@ -23,7 +23,8 @@
       "<strong>Gestor de proyectos</strong> — organiza los tableros de proyecto y decide qué agentes trabajan los tickets y cómo.",
       "<strong>Diseñador de paneles</strong> — crea paneles a partir de tus datos.",
       "<strong>CFO</strong> — reconstruye y mantiene los libros de una empresa a partir de sus registros reales, como borradores o por completo.",
-      "<strong>Diseñador de wireframes</strong> — edita wireframes interactivos."
+      "<strong>Diseñador de wireframes</strong> — edita wireframes interactivos.",
+      "<strong>Agente de publicación de aplicaciones</strong> — Asume un proceso existente de publicación de aplicaciones o ayuda a crear uno. Abra su conversación en la lista de agentes integrados. Al empezar, elija correcciones autónomas o su aprobación final. Conecte las cuentas y los equipos necesarios. El agente revisa las notas de versión, capturas, descripciones y compatibilidad de la API y respeta el calendario y los permisos acordados. Puede ser necesario volver a iniciar sesión si caduca el acceso."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "En el chat, describe el agente con tus propias palabras: para qué sirve, con quién trabaja y qué no debe hacer nunca.",
       "El Diseñador de agentes pregunta lo que aún necesita saber y completa el <strong>Borrador</strong> junto al chat: nombre, función, instrucciones, modelo, acceso a la web y quién puede usarlo.",
       "Cambia lo que quieras del borrador con <strong>Editar detalles</strong>, o sigue hablando. <strong>Empezar de nuevo</strong> lo vacía.",
-      "Pulsa <strong>Crear agente</strong>. Se abre tu conversación con el nuevo agente, y está listo para trabajar."
+      "Pulsa <strong>Crear agente</strong>. Se abre tu conversación con el nuevo agente, y está listo para trabajar. Si la conversación no se abre, elige <strong>Abrir conversación</strong> para volver a intentarlo con el agente que ya has creado."
     ],
     "continue": "<strong>Continuar en el chat</strong> traslada la conversación a tu propia conversación con el Diseñador de agentes, con el borrador incluido. Allí también puede configurar varios agentes que trabajen juntos y mostrarte el plan antes de guardar nada.",
     "figureAlt": "Nuevo agente en la pestaña Crear: el chat del Diseñador de agentes a un lado y el agente en borrador al otro",

@@ -2,14 +2,13 @@
 
 Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction plan](docs/plans/2026-11-05-executor-public-repository.md). T3 architecture, authority, source composition and qualification follow [the integration guide](docs/plans/2026-11-07-t3-coding-sessions/integration.md); bounded source-producer and derived privacy checks follow [the focused gates](docs/testing/focused-gates/t3-sessions.md). Shared T3 source build/typecheck ordering follows [the package contract](executor/docs/session-engine-package.md). Production MCP registration, fenced catalog tools, persisted launch reconciliation and per-call grants follow [coding-session tools](docs/plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
 
-When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md); anything a person connects to Nessie (a computer, an AI app, an account) follows [setup flows](docs/standards/setup-flows.md).
+When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md); anything a person connects to Nessie (a computer, an AI app, an account) follows [setup flows](docs/standards/setup-flows.md). Native dictation downloads, the desktop loopback API (on by default, port 17861) and the LAN phone keyboard receiver (HTTPS port 17862, `_nessie-dictation._tcp`) follow [local dictation](docs/testing/local-dictation.md). Mac distribution profiles must authorize the shared iCloud container; the bundle hooks and required profile variables follow [Apple bundle preparation](docs/standards/build-and-release.md). Notes, Dictionary, desktop GGUF models and Apple iCloud history follow [dictation library and shared Cloudflare catalogue](docs/testing/dictation-library.md). The reusable C++/SQLite core, native keyboards and account-free build targets follow [native dictation](docs/plans/2026-11-13-native-dictation-extension.md). Phone-to-computer Bluetooth HID transport (Android), the iPhone pinned-HTTPS LAN transport, layout limits and physical acceptance follow [computer keyboard](docs/testing/phone-computer-keyboard.md). The iOS dictation keyboard, five-minute native background audio session, expiring local handoff and simulator checks follow [iOS dictation keyboard](docs/testing/ios-dictation-keyboard.md).
 
-Human execution-key enrollment stays outside page tools and follows [the enrollment UI contract](docs/testing/t3-execution-issuer-ui.md). MCP OAuth issuance, refresh and retry recovery use the API instance's captured-proof authority; follow [paired agents](docs/standards/paired-agents.md#oauth-credential-issuance-and-recovery).
-Original catalog WebMCP uses the existing directory, shared method table and local-only `test:ui:t3-catalog` gate under [catalog page tools](docs/testing/t3-catalog-webmcp.md).
+Human execution-key enrollment stays outside page tools and follows [the enrollment UI contract](docs/testing/t3-execution-issuer-ui.md). MCP OAuth issuance, refresh and retry recovery use the API instance's captured-proof authority; follow [paired agents](docs/standards/paired-agents.md#oauth-credential-issuance-and-recovery). Original catalog WebMCP uses the existing directory, shared method table and local-only `test:ui:t3-catalog` gate under [catalog page tools](docs/testing/t3-catalog-webmcp.md).
 
-MCP launch retries use the broker's persisted-attempt guard and [receipt reconciliation](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md#launch-receipt-reconciliation), never a replacement reader or command.
+MCP launch retries use the broker's persisted-attempt guard and [receipt reconciliation](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md#launch-receipt-reconciliation), never a replacement reader or command. Session-effect fixture setup failures release their resources under [T3 focused checks](docs/testing/focused-gates/t3-sessions.md).
 
-Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
+Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition. App Release Agent, its skills and publication prerequisites follow [app releases](docs/standards/app-release-agent.md).
 The local app is **Nessie Computer** ("Computers" in navigation): user-visible copy never says executor, while identifiers, routes and tables keep it ([vocabulary](executor/docs/plans/2026-11-08-nessie-computer.md#2-vocabulary-user-visible-cli-help-uses-the-same-words)). Installation copy distinguishes Nessie Computer on a person's machine from enterprise hosting of the Nessie platform.
 
 ## Rule zero — a capability is not done until a person can reach it
@@ -98,7 +97,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - Linux CI dependency installation uses bounded retries; see [CI dependencies](docs/standards/testing.md#ci-with-isolated-databases).
 - Commit and push after every turn. No exceptions. If there is nothing to commit, skip.
 - Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations. The raw UI copy CLI gate and its cross-platform regression follow [focused gates](docs/testing/focused-gates.md#ui-copy). Website docs and Solutions follow [website localisation](docs/standards/website-localisation.md).
-- **No screenshots in the repository; every PR embeds its screenshots in its description** with `gh pr create|edit|comment --attach`, which uploads them to GitHub rather than the repo, and `pnpm lint` rejects any tracked image outside the product asset folders: follow [pull request screenshots](docs/standards/pull-request-screenshots.md).
+- **No screenshots in the repository; each PR embeds only its most significant visible changes, at most 20 final images unless approved** with `gh pr create|edit|comment --attach`, which uploads them to GitHub rather than the repo, and `pnpm lint` rejects any tracked image outside the product asset folders: follow [pull request screenshots](docs/standards/pull-request-screenshots.md).
 - **Production promotion is exact-SHA gated.** The serialized Deploy workflow
   Server Codex retirement and UOA identity cutover require the protected external compatibility floor (UOA capability `2`) and non-rolling holder stop proof; follow [credential-authority cutover](docs/deployment/server-codex-retirement.md), including its exception to backup rollback.
   promotes the newest commit on `main` that CI has verified — by its own
@@ -259,7 +258,7 @@ Failing CI uses the selected team’s GitHub app, with device-local repository c
 The per-feature focused Turbo gates and headless journeys are catalogued in
 [docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including [popover dismissal](docs/testing/popover-dismiss.md) and the opt-in [UI catalog](docs/design-system/catalog.md)); find every
 component the diff touches there before verifying, and add a new gate there,
-never here. Team rename verification is listed there under General settings.
+never here. Team rename verification is listed there under General settings; private-agent creation, conversation opening and store reads share its original-owner authority gate.
 
 Project archive permissions and retained datasets follow [project archives](docs/testing/project-archives.md); shared UOA team archive, held deletion, billing and signed-out recovery follow [team archives](docs/testing/team-archives.md).
 
@@ -678,7 +677,7 @@ when one changes, the same turn updates it, not this section.
   `web` endpoint designed on a page of its own; a visitor's wake holds only
   the Clients reply tools and reads only the folders the page names, whatever
   the agent's own access says; the key is public, Allowed websites locks
-  browsers only, and the limits bound every other caller. Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
+  browsers only, and the limits bound every other caller. Text ownership and host adapters follow [translation checks](docs/testing/website-chat-translations.md). Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
   before writing code here.
 - **A customer's message drives real work only as a typed request a separate, confined run carries out**; read [customer services](docs/standards/clients-services.md) before writing code here.
 - **Clients sender identities use one typed assignment flow per address or number.**
@@ -778,11 +777,11 @@ when one changes, the same turn updates it, not this section.
 - **HubSpot is an agent connector only**, never CRM storage or a dedicated sync
   surface. Agents orchestrate authorized transfers; legacy history stays intact.
   Read [HubSpot](docs/hubspot-sync.md) and [verification](docs/testing/hubspot-sync.md).
-- **Customer billing stays in UOA.** Tariffs, statements, credits, top-ups,
-  subscriptions and Stripe lifecycle are authoritative in UOA; Nessie renders
-  UOA-authored display models and stores no commercial state.
+- **Customer billing stays in UOA.** Tariffs, statements, credits, top-ups, subscriptions and Stripe lifecycle are authoritative in UOA.
+  Nessie renders UOA-authored display models and stores no commercial state.
   Read [`docs/standards/customer-billing.md`](docs/standards/customer-billing.md)
   before writing code here. **Paid work requires funding first.** The default is the regular paid plan; free seats and free usage require separate explicit UOA assignments. Platform-funded consumables have no credit grace and must reserve funded coverage before dispatch. Invitations collect before activation; adding a person during the existing members' 14-day free-to-paid seat transition requires payment for all seats. Billing recovery uses an initial dialog and persistent banner, generic employee notices and actionable authorized-admin notices; retain the existing renewal grace rules. See [payment admission](docs/standards/payment-admission.md) and its [manual checks](docs/testing/paid-operation-manual.md).
+  Shared browser setup and funding follow [central browser billing](docs/standards/central-browser-billing.md); its [focused gate](docs/testing/focused-gates/central-browser-billing.md) covers the real UOA adapter boundary and opt-in provider proof.
 - **Builtin `web_search` is Ledger-only, and Ledger picks the engine.** Every
   call posts to Ledger with signed provenance — the multi-provider Purpose API
   route when one is configured, else the single Serper route — so adding

@@ -1,3 +1,4 @@
+import { DocxImportNotice } from './DocxImportNotice'
 import type { KeyboardEvent, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
@@ -200,6 +201,7 @@ export const PageEditorForm = ({
           </p>
         ) : null}
 
+        <DocxImportNotice page={page} />
         <FormError className="mt-4">{formError}</FormError>
         {page?.kind !== 'folder' ? <div className="mt-8 flex min-h-[28rem] flex-1 flex-col">
           {bodyFormat === 'markdown' || (page?.latestVersion?.body && !isKnowledgeHtml(page.latestVersion.body)) ? (

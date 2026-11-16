@@ -197,3 +197,6 @@ export {
 } from './secure-entry-field.js'
 
 export { LOCAL_CDP_ENDPOINT_ENV, localCdpProviderFromEnv } from './local-cdp-provider.js'
+
+export type { CloudBrowserBilling, CloudBrowserPayer } from './billing.js'
+export type { BrowserbaseSessionReceipt } from './browserbase-receipt.js'

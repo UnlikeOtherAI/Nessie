@@ -122,7 +122,12 @@ API-wide per-IP limit):
    `refusedAt` by one conditional update that matches only when the last
    stamp is over an hour old, so a page that keeps reloading cannot keep the
    row hot. A request with no usable `Origin` is refused and stamps nothing.
-4. An admitted page's answer carries `Access-Control-Allow-Origin: <its exact
+4. A widget whose **Show on your website** switch is off
+   (`limits.hiddenOnWebsites`) answers an allowed page on every public route
+   with `404 WIDGET_TURNED_OFF`, after the CORS headers so the page can read
+   it; nothing is stamped. Config is `no-store`, so the next page load shows
+   nothing, and an open page's widget removes itself at its next request.
+5. An admitted page's answer carries `Access-Control-Allow-Origin: <its exact
    origin>`, `Vary: Origin` and `Access-Control-Expose-Headers: Retry-After`,
    never `Access-Control-Allow-Credentials` (the widget sends no cookie).
    Every answer, admitted or not, is `Cache-Control: no-store`.
@@ -640,3 +645,13 @@ holds, so nobody relies on a lock that is not there.
   CRM suggestion review that reads messages runs only where the team has a
   CRM, and the CRM capture writes a visitor's own name and email, never
   their words.
+
+## Localized visitor text
+
+`appearance.localization` is optional JSON in the existing appearance column:
+mode (`nessie` or `website`), fallback language, bounded per-locale text maps,
+and translation-key maps. Both the admin patch and public config use the shared
+schema. Explicit settings suppress the legacy model-translated welcome.
+The public start accepts `consentSourceText` beside the actual `consentText`.
+It checks the live source plus saved localized text, or explicit website-key
+ownership, before recording the displayed sentence. See the [widget contract](widget.md#words).

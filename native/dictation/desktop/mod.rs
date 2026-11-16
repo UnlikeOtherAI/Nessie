@@ -1,0 +1,439 @@
+//! Shared native desktop controller, used by Nessie and the account-free app.
+use base64::{engine::general_purpose::STANDARD, Engine};
+use nessie_dictation::{capture::Capture, insertion::Target, Dictation};
+use serde_json::{json, Value};
+use std::sync::Mutex;
+use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
+mod delivery;
+mod monitor;
+mod notes;
+mod sharing;
+mod window;
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
+pub use window::{protocol, show};
+
+#[derive(Default)]
+pub struct NativeDictation {
+    model: Mutex<Option<Dictation>>,
+    note: Mutex<Option<notes::Session>>,
+    note_processing: Mutex<bool>,
+    shortcut_suspended: Mutex<bool>,
+    capture: Mutex<Option<(Capture, Target, std::time::Instant)>>,
+    shortcut: Mutex<Option<String>>,
+    shortcut_error: Mutex<bool>,
+    processing: Mutex<bool>,
+    capture_error: Mutex<Option<String>>,
+}
+impl NativeDictation {
+    pub fn model(&self, app: &AppHandle) -> Result<Dictation, String> {
+        let mut model = self.model.lock().map_err(|_| "runtime")?;
+        if model.is_none() {
+            let directory = app
+                .path()
+                .app_local_data_dir()
+                .map_err(|_| "storage")?
+                .join("dictation")
+                .join("local-english-v1");
+            *model = Some(Dictation::new(directory));
+        }
+        Ok(model.as_ref().unwrap().clone())
+    }
+}
+pub fn configure(app: &AppHandle, binding: &str) -> Result<(), String> {
+    let parsed: Shortcut = binding.parse().map_err(|_| "shortcut")?;
+    let state = app.state::<NativeDictation>();
+    let mut current = state.shortcut.lock().map_err(|_| "runtime")?;
+    if current.as_deref() == Some(binding) {
+        return Ok(());
+    }
+    app.global_shortcut()
+        .on_shortcut(parsed, |app, _, event| {
+            if event.state == ShortcutState::Pressed {
+                if *app
+                    .state::<NativeDictation>()
+                    .shortcut_suspended
+                    .lock()
+                    .unwrap()
+                {
+                    return;
+                }
+                let app = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    let copy = app.clone();
+                    let result = tauri::async_runtime::spawn_blocking(move || {
+                        activation(&copy.state::<NativeDictation>(), || toggle(&copy, false))
+                    })
+                    .await;
+                    if !matches!(result, Ok(Ok(_))) {
+                        // Join failures also remain visible to the next poll.
+                        if result.is_err() {
+                            *app.state::<NativeDictation>().capture_error.lock().unwrap() =
+                                Some("runtime".into());
+                        }
+                        // Persist the error for a newly opened window and ordinary polling.
+                        // Showing without focus preserves the intended destination field.
+                        let _ = show(&app, false);
+                    }
+                });
+            }
+        })
+        .map_err(|_| "shortcut_conflict")?;
+    let model = state.model(app)?;
+    if let Err(reason) = model.set_shortcut(binding) {
+        let _ = app.global_shortcut().unregister(parsed);
+        return Err(reason);
+    }
+    if let Some(previous) = current.take() {
+        let _ = app.global_shortcut().unregister(previous.as_str());
+    }
+    *current = Some(binding.to_owned());
+    *state.shortcut_error.lock().map_err(|_| "runtime")? = false;
+    Ok(())
+}
+pub fn initialize(app: &AppHandle) {
+    monitor::start(app.clone());
+    if let Ok(model) = app.state::<NativeDictation>().model(app) {
+        sharing::start(app, &model);
+    }
+    let result = app
+        .state::<NativeDictation>()
+        .model(app)
+        .and_then(|model| model.settings())
+        .and_then(|settings| configure(app, settings["shortcut"].as_str().ok_or("shortcut")?));
+    if result.is_err() {
+        *app.state::<NativeDictation>()
+            .shortcut_error
+            .lock()
+            .unwrap() = true;
+    }
+}
+fn activation(
+    state: &NativeDictation,
+    run: impl FnOnce() -> Result<Value, String>,
+) -> Result<Value, String> {
+    *state.capture_error.lock().map_err(|_| "runtime")? = None;
+    let result = run();
+    *state.capture_error.lock().map_err(|_| "runtime")? = result.as_ref().err().cloned();
+    result
+}
+fn toggle(app: &AppHandle, expired_only: bool) -> Result<Value, String> {
+    notes::settle(app)?;
+    let state = app.state::<NativeDictation>();
+    let mut processing = state.processing.lock().map_err(|_| "runtime")?;
+    if *processing {
+        return Err("busy".into());
+    }
+    let mut capture = state.capture.lock().map_err(|_| "runtime")?;
+    if state.note.lock().map_err(|_| "runtime")?.is_some() {
+        return if expired_only {
+            Ok(json!({}))
+        } else {
+            Err("note_active".into())
+        };
+    }
+    // Check expiry while holding the capture lock: a stale poll must never stop
+    // a newer recording or accidentally start one after a concurrent stop.
+    if expired_only
+        && !capture.as_ref().is_some_and(|(recording, _, started)| {
+            recording.finished() || started.elapsed().as_secs() >= 55
+        })
+    {
+        return Ok(json!({}));
+    }
+    if let Some((recording, target, _)) = capture.take() {
+        *processing = true;
+        drop(capture);
+        drop(processing);
+        let _ = app.emit("dictation-updated", ());
+        let outcome = (|| {
+            let pcm = recording.finish()?;
+            let model = state.model(app)?;
+            let text = model.transcribe_queued(&STANDARD.encode(pcm))?;
+            // Preserve recovery even when the intended target changed or the OS
+            // refuses synthesized input. An event receipt is not insertion proof.
+            let sent = delivery::paste(target, &text)?;
+            Ok(json!({ "transcript": text, "pasteSent": sent }))
+        })();
+        *state.processing.lock().map_err(|_| "runtime")? = false;
+        window::hide_bar(app);
+        let _ = app.emit("dictation-updated", ());
+        outcome
+    } else {
+        let model = state.model(app)?;
+        if !model.status().enabled {
+            show(app, true)?;
+            return Err("not_ready".into());
+        }
+        let target = Target::capture();
+        *capture = Some((Capture::start()?, target, std::time::Instant::now()));
+        if let Err(reason) = window::show_bar(app) {
+            capture.take();
+            return Err(reason);
+        }
+        Ok(json!({ "recording": true }))
+    }
+}
+pub fn action(
+    app: &AppHandle,
+    action: &str,
+    enabled: Option<bool>,
+    shortcut: Option<String>,
+) -> Result<Value, String> {
+    let state = app.state::<NativeDictation>();
+    let model = state.model(app)?;
+    match action {
+        "microphoneSettings" => {
+            #[cfg(target_os = "macos")]
+            let result = std::process::Command::new("open")
+                .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
+                .spawn();
+            #[cfg(windows)]
+            let result = std::process::Command::new("explorer.exe")
+                .arg("ms-settings:privacy-microphone")
+                .spawn();
+            #[cfg(not(any(windows, target_os = "macos")))]
+            let result = std::process::Command::new("gnome-control-center")
+                .arg("sound")
+                .spawn();
+            result.map_err(|_| "microphone")?;
+            Ok(json!({}))
+        }
+        "open" => {
+            show(app, true)?;
+            Ok(json!({}))
+        }
+        "enable" => {
+            let enabled = enabled.ok_or("request")?;
+            if !enabled {
+                notes::finish(app, false)?;
+            }
+            // Serialize with shortcut activation so it cannot start a capture
+            // between stopping the microphone and disabling the core.
+            let mut capture = state.capture.lock().map_err(|_| "runtime")?;
+            if !enabled {
+                capture.take();
+            }
+            let result = model.set_enabled(enabled);
+            drop(capture);
+            if !enabled {
+                window::hide_bar(app);
+            }
+            serde_json::to_value(result?).map_err(|_| "runtime".into())
+        }
+        "settings" => {
+            let mut value = model.settings()?;
+            value["features"] = json!(["notes", "dictionary", "models", "phone"]);
+            value["phone"] = model.phone_status()?;
+            value["note"] = state
+                .note
+                .lock()
+                .map_err(|_| "runtime")?
+                .as_ref()
+                .map(notes::Session::status)
+                .unwrap_or(Value::Null);
+            value["noteProcessing"] =
+                json!(*state.note_processing.lock().map_err(|_| "runtime")?);
+            value["shortcutConflict"] =
+                json!(*state.shortcut_error.lock().map_err(|_| "runtime")?);
+            let capture = state.capture.lock().map_err(|_| "runtime")?;
+            value["recording"] = json!(capture.is_some());
+            value["recordingSeconds"] = json!(capture
+                .as_ref()
+                .map(|(_, _, start)| start.elapsed().as_secs()));
+            drop(capture);
+            value["captureError"] = json!(*state.capture_error.lock().map_err(|_| "runtime")?);
+            value["processing"] = json!(*state.processing.lock().map_err(|_| "runtime")?);
+            Ok(value)
+        }
+        "shortcut" => {
+            configure(app, &shortcut.ok_or("shortcut")?)?;
+            model.settings()
+        }
+        "history" => model.history(),
+        "clearHistory" => {
+            model.clear_history()?;
+            model.history()
+        }
+        "retainHistory" => {
+            model.retain_history(enabled.ok_or("request")?)?;
+            model.settings()
+        }
+        "record" => {
+            let result = activation(&state, || toggle(app, false));
+            // The compact bar closes after transcription. Show recovery in the
+            // library if that operation failed, including clicks on the bar.
+            if result.is_err() {
+                let _ = show(app, false);
+            }
+            result
+        }
+        "cancel" => {
+            state.capture.lock().map_err(|_| "runtime")?.take();
+            window::hide_bar(app);
+            Ok(json!({}))
+        }
+        _ => Err("request".into()),
+    }
+}
+fn notify_mutation(action: &str, notify: impl FnOnce()) {
+    if sharing::MUTATIONS.contains(&action) || matches!(
+        action,
+        "download"
+            | "enable"
+            | "languages"
+            | "modelDownload"
+            | "modelUse"
+            | "modelRemove"
+            | "noteStart"
+            | "noteStop"
+            | "noteDiscard"
+            | "noteSave"
+            | "noteRemove"
+            | "dictionarySave"
+            | "dictionaryRemove"
+            | "shortcut"
+            | "clearHistory"
+            | "retainHistory"
+            | "record"
+            | "cancel"
+    ) {
+        notify();
+    }
+}
+#[tauri::command]
+pub async fn dictation_local(
+    app: AppHandle,
+    webview: WebviewWindow,
+    action: String,
+    enabled: Option<bool>,
+    shortcut: Option<String>,
+    text: Option<String>,
+    payload: Option<Value>,
+) -> Result<Value, String> {
+    let url = webview.url().map_err(|_| "origin")?;
+    let is_bar = webview.label() == "dictation-bar";
+    if !matches!(webview.label(), "dictation" | "dictation-bar")
+        || !((url.scheme() == "dictation" && url.host_str() == Some("localhost"))
+            || (cfg!(windows)
+                && url.scheme() == "http"
+                && url.host_str() == Some("dictation.localhost")))
+    {
+        return Err("origin".into());
+    }
+    if is_bar
+        && !matches!(
+            action.as_str(),
+            "status" | "settings" | "record" | "cancel" | "noteStop"
+        )
+    {
+        return Err("request".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let model = app.state::<NativeDictation>().model(&app)?;
+        let result = match action.as_str() {
+            "status" => serde_json::to_value(model.status()).map_err(|_| "runtime".into()),
+            "download" => serde_json::to_value(model.download()?).map_err(|_| "runtime".into()),
+            "copy" => {
+                let text = text.ok_or("request")?;
+                // Notes hold up to four million characters (four UTF-8 bytes each at most).
+                if text.chars().count() > 4_000_000 {
+                    return Err("request".into());
+                }
+                delivery::copy(&text)?;
+                Ok(json!({}))
+            }
+            "models" => model.models(),
+            "languages" => model.languages(&payload.ok_or("request")?["languages"]),
+            "modelDownload" | "modelUse" | "modelRemove" => {
+                let data = payload.ok_or("request")?;
+                let id = data["id"].as_str().ok_or("request")?;
+                let state = app.state::<NativeDictation>();
+                let processing = state.processing.lock().map_err(|_| "runtime")?;
+                let capture = state.capture.lock().map_err(|_| "runtime")?;
+                if *processing || capture.is_some() {
+                    return Err("busy".into());
+                }
+                match action.as_str() {
+                    "modelDownload" => serde_json::to_value(model.model_download(id, false)?)
+                        .map_err(|_| "runtime".into()),
+                    "modelUse" => model.model_use(id),
+                    _ => model.model_remove(id),
+                }
+            }
+            "notes" | "note" | "noteStart" | "noteStop" | "noteDiscard" | "noteSave"
+            | "noteRemove" | "dictionary" | "dictionarySave" | "dictionaryRemove" => {
+                notes::action(&app, &action, payload.unwrap_or(json!({})))
+            }
+            "shortcutCapture" => {
+                *app.state::<NativeDictation>()
+                    .shortcut_suspended
+                    .lock()
+                    .map_err(|_| "runtime")? = enabled.ok_or("request")?;
+                Ok(json!({}))
+            }
+            _ => sharing::action(&model, &action, enabled, payload.as_ref())
+                .unwrap_or_else(|| self::action(&app, &action, enabled, shortcut)),
+        };
+        // A refresh reads these same commands. Publishing a change on a read
+        // recursively refreshes every window and fills the Windows message queue.
+        notify_mutation(&action, || {
+            let _ = app.emit("dictation-updated", ());
+        });
+        result
+    })
+    .await
+    .map_err(|_| "runtime")?
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn refresh_reads_never_publish_another_refresh() {
+        let mut events = 0;
+        for action in [
+            "status",
+            "settings",
+            "history",
+            "models",
+            "notes",
+            "note",
+            "dictionary",
+            "token",
+            "copy",
+            "phone",
+        ] {
+            notify_mutation(action, || events += 1);
+        }
+        assert_eq!(events, 0);
+        for action in [
+            "download",
+            "dictionarySave",
+            "clearHistory",
+            "noteStop",
+            "modelUse",
+            "enable",
+            "service",
+            "phonePair",
+        ] {
+            notify_mutation(action, || events += 1);
+        }
+        assert_eq!(events, 8);
+    }
+    #[test]
+    fn shortcut_failure_survives_until_the_next_activation() {
+        let state = NativeDictation::default();
+        assert!(activation(&state, || Err("microphone".into())).is_err());
+        // Polling reads this same persisted value, including after window creation.
+        assert_eq!(
+            state.capture_error.lock().unwrap().as_deref(),
+            Some("microphone")
+        );
+        assert!(activation(&state, || Err("clipboard".into())).is_err());
+        assert_eq!(
+            state.capture_error.lock().unwrap().as_deref(),
+            Some("clipboard")
+        );
+        assert!(activation(&state, || Ok(json!({ "recording": true }))).is_ok());
+        assert!(state.capture_error.lock().unwrap().is_none());
+    }
+}

@@ -217,6 +217,11 @@
       "title": "Atsisiųsti Nessie",
       "summary": "Nessie programa, skirta Mac ir Windows, ir Nessie Computer, leidžianti jūsų agentams dirbti jūsų pasirinktame kompiuteryje."
     },
+    "dictation": {
+      "title": "Nemokamas diktavimas anglų kalba",
+      "summary": "Padiktuokite juodraštį, patikrinkite tekstą ir siųskite, kai būsite pasiruošę. Be mokesčio už minutę.",
+      "navLabel": "Nemokamas diktavimas anglų kalba"
+    },
     "billingGuide": {
       "navLabel": "Kreditai ir atsiskaitymas",
       "title": "Kreditai ir atsiskaitymas",

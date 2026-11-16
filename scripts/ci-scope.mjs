@@ -64,7 +64,7 @@ const DOCS_SUFFIXES = ['.md'];
 // frontend from https://app.nessie.works, not from a local admin build, so
 // admin/api/worker changes cannot affect it. The Rust crate does pull in
 // executor/windows-provenance through a Cargo path dependency.
-const DESKTOP_PREFIXES = ['desktop/', 'executor/windows-provenance/'];
+const DESKTOP_PREFIXES = [ 'native/dictation/', 'desktop/', 'executor/windows-provenance/'];
 const DESKTOP_BUILD_FILES = ['.github/workflows/desktop-ci.yml',
   'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json'];
 const NATIVE_BUILD_FILES = ['.github/workflows/desktop-ci.yml',
@@ -75,10 +75,10 @@ const NATIVE_BUILD_FILES = ['.github/workflows/desktop-ci.yml',
 // tray, Hyper-V bridge, guest payload, and WiX authoring all live under
 // executor/. An unrelated root script or Turbo test configuration does not
 // change an installer and must not trigger its compiler.
-const WINDOWS_NATIVE_PREFIXES = [...KELPIE_WINDOWS_INPUTS, 'desktop/', 'executor/', 'executor/packages/executor-console/', ...EXECUTOR_PACKAGE_INPUTS];
+const WINDOWS_NATIVE_PREFIXES = [ 'native/dictation/', ...KELPIE_WINDOWS_INPUTS, 'desktop/', 'executor/', 'executor/packages/executor-console/', ...EXECUTOR_PACKAGE_INPUTS];
 const WINDOWS_SIGNING_FILES = ['scripts/prepare-windows-signing.ps1', 'scripts/sign-windows-artifact.ps1'];
 const PACKAGE_PREFIXES = ['api/', 'worker/', 'admin/', 'web/', 'cli/', 'gateway/',
-  'packages/', 'executor/', 'desktop/', 'mobile/', 'macos/'];
+  'packages/', 'executor/', 'desktop/', 'mobile/', 'macos/', 'native/dictation/', 'native/dictation-app/', 'native/dictation-mobile/'];
 
 // Inputs to the three production container images Deploy builds and ships:
 //   admin ← admin/ + packages/ + api/prisma (its Prisma client)
@@ -92,7 +92,7 @@ const T3_CONTRACT_INPUTS = ['executor/pnpm-lock.yaml', 'executor/packages/t3-ses
   'executor/packaging/session-engine/', 'executor/patches/t3-session/', 'executor/src/t3-session/requests/'];
 const IMAGE_INPUTS = {
   app: [...T3_CONTRACT_INPUTS, 'api/', 'worker/', 'cli/', 'gateway/', 'packages/', 'executor/packages/'],
-  admin: [...T3_CONTRACT_INPUTS, 'admin/', 'packages/', 'api/prisma/', 'executor/packages/protocol/'],
+  admin: [...T3_CONTRACT_INPUTS, 'native/dictation/contract.ts', 'native/dictation/transcription.ts', 'admin/', 'packages/', 'api/prisma/', 'executor/packages/protocol/'],
   web: [...T3_CONTRACT_INPUTS, 'web/', 'packages/', 'executor/packages/protocol/'],
 };
 const IMAGE_BUILD_FILES = ['.dockerignore', 'executor/LICENSE', 'scripts/with-private-package-tokens.sh',

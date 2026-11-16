@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import {
   WebsiteChatDeviceSchema,
-  WebsiteChatLanguageSchema,
   WebsiteChatPositionSchema,
   WebsiteChatShapeSchema,
   WebsiteChatSizeSchema,
@@ -132,13 +131,15 @@ export const WebsiteChatLookSection = ({ editor }: { editor: WebsiteChatEditor }
             validate={() => true}
             value={look.welcome}
           />
-          <button
-            className="mt-2 inline-block text-sm text-[color:var(--accent)] underline underline-offset-2"
-            onClick={() => void openRoute('/comms/translation-settings')}
-            type="button"
-          >
-            {t('look.translationSettings')}
-          </button>
+          {!look.localization ? (
+            <button
+              className="mt-2 inline-block text-sm text-[color:var(--accent)] underline underline-offset-2"
+              onClick={() => void openRoute('/comms/translation-settings')}
+              type="button"
+            >
+              {t('look.translationSettings')}
+            </button>
+          ) : null}
         </SettingsRow>
       </Card>
       <Disclosure data-testid="website-chat-look-more" label={t('look.more')}>
@@ -152,20 +153,6 @@ export const WebsiteChatLookSection = ({ editor }: { editor: WebsiteChatEditor }
             >
               {WebsiteChatThemeSchema.options.map((theme) => (
                 <option key={theme} value={theme}>{t(`look.themes.${theme}`)}</option>
-              ))}
-            </Select>
-          </SettingsRow>
-          <SettingsRow description={t('look.languageHelp')} title={t('look.language')}>
-            <Select
-              aria-label={t('look.language')}
-              onChange={(event) => set({ language: WebsiteChatLanguageSchema.parse(event.target.value) })}
-              size="compact"
-              value={look.language}
-            >
-              {WebsiteChatLanguageSchema.options.map((language) => (
-                <option key={language} value={language}>
-                  {language === 'auto' ? t('look.languageAuto') : t(`look.languages.${language}`)}
-                </option>
               ))}
             </Select>
           </SettingsRow>

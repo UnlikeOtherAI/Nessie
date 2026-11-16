@@ -57,7 +57,7 @@ export const registerKnowledgeBaseRoutes = (
     return ownSpreadsheetContext
   }
 
-  app.patch('/api/knowledge-base/pages/:pageId', async (request, reply) => {
+  app.patch('/api/knowledge-base/pages/:pageId', { bodyLimit: 10 * 1024 * 1024 }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(UpdateKnowledgePageBodySchema, request.body, reply)

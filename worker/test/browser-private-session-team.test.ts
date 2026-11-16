@@ -6,14 +6,8 @@ import { BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
 
 import { cloudBrowserTool } from '../src/run/browser-cloud/browser-tools.js'
 
-/**
- * A private session saves nothing in a team, but the Browserbase account and
- * settings it opens with are the conversation's team's, resolved like the
- * team and personal sessions' (`browserTeamForChannel`): the team of its
- * channel's project. In an assistant home the channel's own `teamId` is a
- * hidden system team, which holds no account; the home's project is its
- * team's channel root.
- */
+/** Private browser custody is platform-wide; the assistant home still resolves
+ * its actual selected team for content and billing attribution. */
 
 const AUTH_SECRET = 'test-auth-secret-for-private-session-team'
 // `browser_open` seals the connect URL with the ring `loadConfig()` reads.
@@ -33,19 +27,16 @@ const CONNECTION = '66666666-6666-4666-8666-666666666666'
 const ADMITTED = 'admission reached'
 
 const harness = () => {
-  const teamsAsked: Array<string | undefined> = []
+  const lookups: unknown[] = []
+  let teamReads = 0
   const prisma = {
     channelMember: { findMany: async () => [{ userId: PERSON }] },
     // The Personal Assistant's home sits under its team's channel root.
-    channel: { findFirst: async () => ({ project: { teamId: SELECTED_TEAM } }) },
-    // Only the selected team has a Browserbase account.
+    channel: { findFirst: async () => { teamReads++; return { project: { teamId: SELECTED_TEAM } } } },
     cloudBrowserConnection: {
-      findMany: async ({ where }: { where: { OR: Array<{ scope: string; teamId?: string }> } }) => {
-        const team = where.OR.find((clause) => clause.scope === 'team')
-        teamsAsked.push(team?.teamId)
-        return team?.teamId === SELECTED_TEAM
-          ? [{ id: CONNECTION, scope: 'team', projectId: null, apiKeyRef: 'ref', userId: null }]
-          : []
+      findFirst: async ({ where }: { where: unknown }) => {
+        lookups.push(where)
+        return { id: CONNECTION, scope: 'platform', projectId: 'provider-project', apiKeyRef: 'ref' }
       },
     },
     scopedSetting: { findMany: async () => [] },
@@ -54,26 +45,30 @@ const harness = () => {
     $transaction: async () => { throw new Error(ADMITTED) },
   } as unknown as PrismaClient
   const context = {
-    actorContext: { tenant: { organizationId: ORG, teamId: SELECTED_TEAM } },
+    actorContext: { tenant: { organizationId: ORG, teamId: SELECTED_TEAM }, actionContext: {
+      billingOrigin: { userId: PERSON, uoaIdentity: { subject: 'browser-test-payer' } },
+    } },
     agentId: '77777777-7777-4777-8777-777777777777',
     agentIdentity: { visibility: 'team', ownerUserId: null },
     channel: { id: HOME, organizationId: ORG, teamId: SYSTEM_TEAM, systemChannelType: 'personal_assistant' },
-    cloudBrowser: { prisma, resolveSecret: async () => 'key' },
+    // This test stops at the admission transaction, before any billing call.
+    cloudBrowser: { prisma, billing: {}, resolveSecret: async () => 'key' },
     consumedSources: { add: () => undefined },
     prisma,
     run: { id: '88888888-8888-4888-8888-888888888888', threadId: '99999999-9999-4999-8999-999999999999', interactive: true },
   }
-  return { context, teamsAsked }
+  return { context, lookups, teamReads: () => teamReads }
 }
 
-test('a private session in an assistant home opens with its team’s account, not the system team’s', async () => {
-  const { context, teamsAsked } = harness()
+test('a private assistant-home session resolves its selected team and uses the platform connection', async () => {
+  const { context, lookups, teamReads } = harness()
   const result = await cloudBrowserTool(
     BROWSER_OPEN_TOOL_ID,
     { session: 'private', url: 'https://example.com/' },
     context as never,
   )
-  assert.deepEqual(teamsAsked, [SELECTED_TEAM])
+  assert.deepEqual(lookups, [{ organizationId: null, scope: 'platform', status: 'active' }])
+  assert.equal(teamReads(), 1)
   assert.equal(result?.success, false)
   assert.match(result?.output ?? '', new RegExp(ADMITTED))
 })

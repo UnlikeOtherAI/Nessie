@@ -71,7 +71,7 @@
     },
     "pairing": {
       "heading": "Conectarea dovedește o mașină, iar o persoană o confirmă",
-      "twoSided": "Conectarea este o dovadă cu două părți. Nessie Computer cere Nessie un cod de asociere din opt cifre, valabil zece minute și folosibil o singură dată; Nessie păstrează doar ce îi trebuie ca să găsească acea încercare.",
+      "twoSided": "Conectarea este o dovadă cu două părți. Nessie Computer cere Nessie un cod de asociere din opt cifre, valabil zece minute și folosibil o singură dată; Nessie păstrează doar ce îi trebuie ca să găsească acea încercare. Expirarea codului nu deconectează un computer deja asociat.",
       "machine": "Pe mașină, Nessie Computer generează o pereche de chei Ed25519, o stochează într-un depozit protejat de sistemul de operare, accesibil doar proprietarului, și scrie pe disc cererea semnată exactă <em>înainte</em> să facă orice apel de rețea — astfel încât un răspuns pierdut poate fi reîncercat cu aceeași cheie pregătită, în loc să se conecteze discret de două ori. Nessie stochează cheia publică și amprenta ei. Niciodată nu stochează cheia privată.",
       "confirm": "O persoană autentificată introduce apoi codul în Nessie sau urmează linkul propriu al aplicației. Nessie îi arată numele computerului și sistemul și cere <strong>Conectați</strong>; nimic nu este revendicat înainte de această apăsare. Conectarea nu poate fi finalizată niciodată din text de chat sau din transcrierea unui terminal: cere o acțiune umană deliberată, în interfața web sau desktop.",
       "lostKey": "O mașină care își pierde cheia nu își poate recupera înregistrarea. Este deconectată și conectată din nou ca un computer nou. Rotația cheii, în schimb, este o singură tranzacție semnată atât de cheia veche, cât și de cea nouă."

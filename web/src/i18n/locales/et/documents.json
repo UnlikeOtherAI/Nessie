@@ -93,7 +93,8 @@
         "Jälgi üleslaadimise edenemist kausta allservas. Korraga saad üles laadida kuni 500 faili ja 5 GB."
       ],
       "items": [
-        "<strong>Eelvaated.</strong> PDF-id, pildid, video, heli ja tekstifailid avanevad Dokumentides. Kontoritöö failid, raamatud ja muud pikad failid avanevad loetava tekstieelvaatena, mida saab otsida; algse paigutuse saamiseks laadi fail alla.",
+        "<strong>Eelvaated.</strong> PDF-id, pildid, videod, helifailid ja tekstifailid avanevad dokumentides. Muud Office’i failid, raamatud ja pikad failid avanevad otsitava tekstieelvaatena; algse paigutuse nägemiseks laadige fail alla.",
+        "<strong>Wordi dokumendid.</strong> Laadige üles .docx-fail, et importida selle tekst ja põhistruktuur redigeeritavasse Nessie dokumenti. Vorming võib erineda. Algne fail jääb allalaadimiseks kättesaadavaks ka pärast dokumendi muutmist.",
         "<strong>Tabelifailid.</strong> Üleslaaditud fail .xlsx, .csv või .tsv muutub tabeliks, mida saad siin muuta. Vaata <spreadsheets>Tabelid</spreadsheets>.",
         "<strong>Tekstifailid.</strong> Markdowni, HTML-i ja lihttekstifaile saab muuta kohapeal nuppudega <strong>Muuda Markdowni</strong>, <strong>Muuda HTML-i</strong> või <strong>Muuda tekstifaili</strong>.",
         "<strong>Faili uus versioon.</strong> Vali faili menüüst <strong>Laadi üles uus versioon…</strong>. Vanemad versioonid jäävad ajalukku.",

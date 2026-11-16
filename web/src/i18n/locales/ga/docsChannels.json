@@ -27,6 +27,7 @@
       "Téigh go <strong>Cainéil</strong>, brúigh <strong>Cuir cainéal leis</strong> agus roghnaigh <strong>Cuir comhrá suímh ghréasáin leis</strong>.",
       "Tabhair <strong>Ainm</strong> dó, cuir do shuíomh gréasáin leis más mian leat, agus brúigh <strong>Cruthaigh</strong>. Osclaítear an leathanach dearaidh le réamhamharc beo.",
       "Faoi <strong>Déan leatsa é</strong>, roghnaigh an dath, an deilbhín, an cúinne, téacs an chnaipe agus an teachtaireacht fáilte.",
+      "Oscail <strong>Teangacha agus aistriúcháin</strong>. Roghnaigh <strong>In Nessie</strong> chun aistriúcháin a chur isteach do gach teanga, lipéid agus teachtaireachtaí na foirme san áireamh, nó <strong>Ar mo shuíomh gréasáin</strong> chun na heochracha aistriúcháin atá agat a cheangal. Míníonn an sampla ceangail don fhorbróir conas aistritheoir an tsuímh a cheangal. Leanann an teanga uathoibríoch an leathanach ar dtús, ansin an brabhsálaí; úsáidtear an teanga chúltaca nó an téacs ionsuite nuair atá aistriúchán ar iarraidh.",
       "Faoi <strong>Sula scríobhfaidh siad</strong>, socraigh an iarrfar ainm agus ríomhphost, agus an gcaithfidh cuairteoirí aontú le do théarmaí.",
       "Faoi <strong>Cé a fhreagraíonn</strong>, cuir leis na daoine a fhreagraíonn, agus faoi <strong>Freagraí ó na fillteáin seo</strong>, na fillteáin Doiciméad a fhéadfaidh an gníomhaire freagairt astu. Gan fillteán, téann gach comhrá chuig d’fhoireann.",
       "Faoi <strong>Coinnigh sábháilte é</strong>, cuir do shuíomh leis faoi <strong>Láithreáin ghréasáin cheadaithe</strong> agus socraigh cé mhéad freagra uathoibríoch sa lá is féidir leis a sheoladh.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "Taispeánann an leathanach <strong>Beo ar …</strong> nuair a luchtaítear an cnap ar do shuíomh. Tagann teachtaireachtaí isteach i mbosca isteach Clients.",
-      "Faoi <strong>Show on</strong>, roghnaigh fón póca, táibléad agus/nó ríomhaire deisce. Bíonn na trí cinn roghnaithe ar dtús; díroghnaigh iad uile chun an comhrá a cheilt i ngach áit. Braitheann sé ar leithead an bhrabhsálaí: fón póca faoi 768 px, táibléad 768–1023 px, ríomhaire deisce ó 1024 px. Fanann réamhamharc an dearaidh le feiceáil."
+      "Faoi <strong>Show on</strong>, roghnaigh fón póca, táibléad agus/nó ríomhaire deisce. Bíonn na trí cinn roghnaithe ar dtús; díroghnaigh iad uile chun an comhrá a cheilt i ngach áit. Braitheann sé ar leithead an bhrabhsálaí: fón póca faoi 768 px, táibléad 768–1023 px, ríomhaire deisce ó 1024 px. Fanann réamhamharc an dearaidh le feiceáil.",
+      "Sábhálann gach rud ar an leathanach dearaidh de réir mar a athraíonn tú é. Chun an comhrá a athrú níos déanaí, oscail ó <strong>Cainéil</strong> é, nó brúigh <strong>Socruithe an chainéil</strong> sa bhosca isteach nuair a thaispeánann sé an comhrá sin amháin.",
+      "Chun an cnap a bhaint de do shuíomh gréasáin, cas as <strong>Taispeáin ar do shuíomh gréasáin</strong> faoi <strong>Cuir ar do shuíomh gréasáin é</strong>. Imíonn sé laistigh de chúpla nóiméad, agus fanann a chomhráite sa bhosca isteach."
     ],
     "figure": {
       "alt": "Leathanach dearaidh comhrá an tsuímh ghréasáin, leis na céimeanna ar thaobh na láimhe clé agus réamhamharc beo den chnap comhrá agus den phainéal ar thaobh na láimhe deise.",

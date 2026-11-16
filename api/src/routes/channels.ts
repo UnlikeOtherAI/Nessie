@@ -437,6 +437,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     // is not placement, it is the conversation they already have.
     const outcome = agentIds.length > 0 && actorContext.actor.actorType === 'user'
       ? await resolveHomeAgentConversation(prisma, {
+        sourceActor: actorContext,
         agentIds,
         organizationId: actorContext.tenant.organizationId,
         teamId,

@@ -203,5 +203,39 @@
       "Wybór modelu dotyczy twoich prywatnych agentów, które już korzystają z tego połączenia, w tym twoich wyborów dla Personal Assistant i Designer. Jeśli zadanie korzysta z połączenia, poczekaj, aż się zakończy, i wybierz ponownie. Połączenie bez wyboru modelu zachowuje istniejące wybory dla poszczególnych agentów.",
       "Tę samą kontrolę modelu znajdziesz w <strong>Administracja</strong> › <strong>Komputery</strong>: otwórz komputer i jego plany ChatGPT. Dane logowania do twojego konta i żądania do OpenAI pozostają w Nessie Computer, gdy zmienisz model w Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Lokalne dyktowanie po angielsku",
+    "text": [
+      "W natywnej aplikacji Nessie otwórz Admin → Modele AI → Głos i dźwięk i pobierz bezpłatny model angielski. Aplikacja pokazuje rozmiar pobierania. Mowa jest przetwarzana na urządzeniu bez opłat za użycie.",
+      "Dotknij mikrofonu, aby dyktować. Pobieranie trwa po zamknięciu okna, dopóki Nessie jest otwarta. Na Macu i Windowsie inne aplikacje na komputerze mogą korzystać z lokalnego dyktowania bez konfiguracji: adres i klucz dostępu odczytują z pliku, który może otworzyć tylko Twoje konto. Udostępnianie wyłączysz lub nowy klucz utworzysz w sekcji Inne aplikacje na karcie Głos i dźwięk.",
+      "Otwórz dyktowanie i historię, aby nagrywać lub kopiować zapisany tekst. Na telefonie postępuj zgodnie z konfiguracją klawiatury. Na urządzeniach Apple historia synchronizuje się przez iCloud, gdy jest dostępny; aplikacja pokazuje stan. Usunięcia również się synchronizują. Dźwięk nigdy nie jest synchronizowany.",
+      "Na komputerze otwórz okno dyktowania z karty Głos i dźwięk. Przeszukaj historię i kliknij transkrypcję, aby ją skopiować. W ustawieniach na pasku bocznym możesz zmienić skrót, zapisywanie historii lub udostępnianie innym aplikacjom.",
+      "Aby pisać na komputerze z telefonu, otwórz w oknie dyktowania Ustawienia → Telefon i włącz Telefon jako klawiatura. Wybierz Pokaż kod parowania i zeskanuj go aplikacją Nessie Dictation na telefonie w tej samej sieci albo wpisz sześciocyfrowy kod i sprawdź, czy telefon pokazuje ten sam odcisk. Każdy kod działa raz, przez dwie minuty. Tekst wpisany na telefonie pojawia się w aplikacji, której używasz; na Macu najpierw zezwól aplikacji w sekcji Dostępność. Tam też usuniesz telefon.",
+      "Na iOS dodaj Nessie Dictation w Ustawienia → Ogólne → Klawiatura → Klawiatury i zezwól na pełny dostęp do lokalnego przesyłania tekstu. Nagraj w Nessie, wróć i stuknij tekst w ciągu dwóch minut, także przy wyłączonej historii. Nic nie jest kopiowane automatycznie. Pisanie działa bez pełnego dostępu; pola haseł używają klawiatury Apple.",
+      "Aby dyktować bez ponownego otwierania Nessie, w konfiguracji klawiatury włącz mikrofon na pięć minut i wróć do pola tekstowego. Nagrywaj, kończ i anuluj na klawiaturze. Mikrofon można wyłączyć na obu ekranach. Dźwięk między dyktowaniami jest odrzucany; upływ czasu, przerwanie i blokada ekranu zatrzymują mikrofon.",
+      "Jeśli połączenie zostanie przerwane lub aplikacja się zamknie, pobieranie modelu będzie kontynuowane od miejsca, w którym się zatrzymało, gdy Nessie znów będzie otwarty. Ukończone pliki są sprawdzane przed użyciem.",
+      "Na Androidzie włącz Nessie Dictation w ustawieniach klawiatury telefonu i przełącz się na nią w dowolnym polu tekstowym. Stuknij Dyktuj, mów, a potem stuknij Zatrzymaj i wstaw: mowa jest transkrybowana w telefonie, a tekst trafia prosto do pola bez otwierania Nessie. Każde dyktowanie pojawia się też w historii aplikacji, chyba że historia jest wyłączona. Jeśli klawiatura pokazuje Zezwól na mikrofon lub Skonfiguruj dyktowanie, stuknij to, aby dokończyć w aplikacji. W polach hasła nie ma dyktowania ani zapisanych tekstów."
+    ]
+  },
+  "article": {
+    "caption": "Z nagrania po angielsku powstaje edytowalny szkic. To tylko ilustracja; ta strona nie używa mikrofonu.",
+    "limits": "Dyktuj po angielsku do 55 sekund naraz. Potrzebujesz urządzenia 64-bitowego z co najmniej 8 GB pamięci i 2 GB wolnego miejsca. Nagranie pozostaje na urządzeniu. Po wysłaniu tekstu obowiązują zwykłe zasady rozmowy.",
+    "guide": "Skonfiguruj lokalne dyktowanie",
+    "cta": "Pobierz Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Klawiatura do komputera",
+    "text": [
+      "Na Androidzie otwórz Nessie Dictation → Computer keyboard. Uruchom klawiaturę, ustaw widoczność urządzenia i zatwierdź parowanie w ustawieniach Bluetooth komputera. Wybierz tutaj ten komputer. Podyktuj podgląd, sprawdź go i wybierz Type on computer.",
+      "Użyj standardowego układu amerykańskiego z wyłączonym Caps Lock. Obsługiwane są tylko drukowalne znaki ASCII; akcenty, emoji i nowe wiersze są odrzucane. Cancel zatrzymuje wysyłanie; Disconnect lub opuszczenie aplikacji kończy połączenie. Sprawdź częściowy tekst przed ponowieniem. Fizyczne pisanie na PC i Macu nie zostało jeszcze zweryfikowane.",
+      "iPhone nie może być klawiaturą Bluetooth, więc zamiast tego pisze przez Wi‑Fi. Na komputerze otwórz aplikację do dyktowania Nessie i rozpocznij parowanie telefonu. Na iPhonie otwórz Computer keyboard i wybierz Scan pairing code lub Enter code by hand: wybierz komputer, sprawdź, czy odcisk się zgadza, i wpisz jego 6-cyfrowy kod. Przytrzymaj duży klawisz, aby mówić, lub dotknij, aby zacząć, i ponownie, aby zakończyć; tekst trafia prosto do aplikacji na pierwszym planie na komputerze. Forget computer usuwa parowanie."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Notatki, słownik i modele",
+    "text": [
+      "Na komputerze Notes zapisuje transkrypcje z mikrofonu: zatrzymaj nagrywanie, a następnie zmień nazwę lub skopiuj notatkę. Notatki pozostają na tym urządzeniu. Dictionary zastępuje dodane warianty pisowni wybranymi słowami. W Settings → Models wybierz języki, porównaj oceny z pomiarów, pobierz zgodny model i wybierz Use. Kreska oznacza brak pomiaru. Katalog aktualizuje się automatycznie. Telefony oferują obecnie model angielski."
+    ]
   }
 }

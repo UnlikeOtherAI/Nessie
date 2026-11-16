@@ -80,7 +80,9 @@ const fakeReply = (): { chunks: string[]; reply: FastifyReply } => {
     end: () => {},
     socket: { setNoDelay: () => {} },
   }
-  return { chunks, reply: { raw } as unknown as FastifyReply }
+  // A designer logs the failures it reports into the stream; these fakes keep that quiet.
+  const log = { error: () => {}, warn: () => {} }
+  return { chunks, reply: { log, raw } as unknown as FastifyReply }
 }
 
 type Sent = {

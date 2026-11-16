@@ -71,7 +71,7 @@
     },
     "pairing": {
       "heading": "Tenging sannar vél og manneskja staðfestir hana",
-      "twoSided": "Tenging er tvíhliða sönnun. Nessie Computer biður Nessie um átta stafa parkóða sem gildir í tíu mínútur og virkar einu sinni; Nessie geymir aðeins það sem þarf til að finna þá tilraun.",
+      "twoSided": "Tenging er tvíhliða sönnun. Nessie Computer biður Nessie um átta stafa parkóða sem gildir í tíu mínútur og virkar einu sinni; Nessie geymir aðeins það sem þarf til að finna þá tilraun. Þegar kóðinn rennur út rofnar ekki tenging við tölvu sem hefur þegar verið pöruð.",
       "machine": "Á vélinni býr Nessie Computer til Ed25519-lyklapar, geymir hann í geymslu sem stýrikerfið verndar og eigandinn einn hefur aðgang að, og skrifar nákvæmlega undirritaða beiðnina á disk <em>áður</em> en neitt netkall er gert — þannig að týnt svar er hægt að endurreyna með sama undirbúna lyklinum í stað þess að tengjast tvisvar án þess að nokkur viti. Nessie geymir opinberu lykilinn og fingrafar hans. Það geymir aldrei einkalykilinn.",
       "confirm": "Innskráð manneskja slær síðan kóðann inn í Nessie, eða fylgir eigin tengli forritsins. Nessie sýnir þeim heiti tölvunnar og stýrikerfi hennar og biður um <strong>Tengja</strong>; ekkert er staðfest fyrr en sá hnappur er ýttur. Ekki er hægt að ljúka tengingu úr spjalltexta eða flugstöðvarskrá: hún krefst ásetts mannlegs verks í vef- eða skjáforritinu.",
       "lostKey": "Vél sem týnir lyklinum sínum getur ekki endurheimt skrána sína. Hún er aftengd og tengd aftur sem ný tölva. Lyklaskipti eru hins vegar ein færsla undirrituð bæði af gamla og nýja lyklinum."

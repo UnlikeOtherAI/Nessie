@@ -27,6 +27,7 @@
       "Gå til <strong>Kanaler</strong>, tryk på <strong>Tilføj kanal</strong>, og vælg <strong>Tilføj chat på hjemmesiden</strong>.",
       "Giv den et <strong>Navn</strong>, tilføj din hjemmeside, hvis du vil, og tryk på <strong>Opret</strong>. Designsiden åbner med en live-forhåndsvisning.",
       "Under <strong>Gør den til din</strong> vælger du farve, ikon, hjørne, knaptekst og velkomstbesked.",
+      "Åbn <strong>Sprog og oversættelser</strong>. Vælg <strong>I Nessie</strong> for at indtaste oversættelser for hvert sprog, herunder formularens etiketter og beskeder, eller <strong>På mit websted</strong> for at tilknytte eksisterende oversættelsesnøgler. Forbindelseseksemplet forklarer udvikleren, hvordan webstedets oversætter tilsluttes. Automatisk sprog følger først siden, derefter browseren; manglende oversættelser bruger reservesproget eller den indbyggede tekst.",
       "Under <strong>Før de skriver</strong> beslutter du, om du vil bede om navn og e-mail, og om besøgende skal acceptere dine vilkår.",
       "Under <strong>Hvem svarer</strong> tilføjer du de personer, der svarer, og under <strong>Svarer fra disse mapper</strong> de Dokumenter-mapper, agenten må svare ud fra. Uden en mappe går hver chat til dit team.",
       "Under <strong>Hold det sikkert</strong> tilføjer du din side under <strong>Tilladte hjemmesider</strong> og angiver, hvor mange automatiske svar den må sende om dagen.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "Siden viser <strong>Live på …</strong>, når boblen er indlæst på din side. Beskeder kommer ind i Clients-indbakken.",
-      "Vælg mobil, tablet og/eller computer under <strong>Show on</strong>. Alle tre er valgt fra starten; fjern alle markeringer for at skjule chatten overalt. Det afhænger af browserens bredde: mobil under 768 px, tablet 768–1023 px, computer fra 1024 px. Forhåndsvisningen af designet forbliver synlig."
+      "Vælg mobil, tablet og/eller computer under <strong>Show on</strong>. Alle tre er valgt fra starten; fjern alle markeringer for at skjule chatten overalt. Det afhænger af browserens bredde: mobil under 768 px, tablet 768–1023 px, computer fra 1024 px. Forhåndsvisningen af designet forbliver synlig.",
+      "Alt på designsiden gemmes, mens du ændrer det. Du kan ændre chatten senere ved at åbne den under <strong>Kanaler</strong> eller trykke på <strong>Kanalindstillinger</strong> i indbakken, når den kun viser den chat.",
+      "Vil du fjerne boblen fra din hjemmeside, slår du <strong>Vis på din hjemmeside</strong> fra under <strong>Sæt den på din hjemmeside</strong>. Den forsvinder i løbet af få minutter, og samtalerne bliver liggende i indbakken."
     ],
     "figure": {
       "alt": "Designsiden for chat på hjemmesiden, med trinene til venstre og en live forhåndsvisning af chatboblen og panelet til højre.",

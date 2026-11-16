@@ -27,6 +27,7 @@
       "Ve a <strong>Canales</strong>, pulsa <strong>Añadir canal</strong> y elige <strong>Añadir chat de la web</strong>.",
       "Ponle un <strong>Nombre</strong>, añade tu web si quieres, y pulsa <strong>Crear</strong>. Se abre la página de diseño con una vista previa en directo.",
       "En <strong>Hazlo tuyo</strong>, elige el color, el icono, la esquina, el texto del botón y el mensaje de bienvenida.",
+      "Abre <strong>Idiomas y traducciones</strong>. Elige <strong>En Nessie</strong> para introducir traducciones por idioma, incluidas etiquetas y mensajes del formulario, o <strong>En mi sitio web</strong> para asignar tus claves existentes. El ejemplo de conexión explica al desarrollador cómo conectar el traductor del sitio. El idioma automático sigue primero la página y luego el navegador; las traducciones que faltan usan el idioma de respaldo o el texto integrado.",
       "En <strong>Antes de que escriban</strong>, decide si pides un nombre y un correo, y si los visitantes deben aceptar tus condiciones.",
       "En <strong>Quién responde</strong>, añade a las personas que contestan y, bajo <strong>Responde desde estas carpetas</strong>, las carpetas de Documentos de las que puede responder el agente. Sin ninguna carpeta, cada chat va a tu equipo.",
       "En <strong>Mantenlo seguro</strong>, añade tu web en <strong>Sitios web permitidos</strong> y define cuántas respuestas automáticas al día puede enviar.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "La página muestra <strong>En directo en …</strong> cuando el globo se carga en tu sitio. Los mensajes llegan a la bandeja de Clientes.",
-      "En <strong>Mostrar en</strong>, selecciona Móvil, Tableta u Ordenador. Las tres opciones están seleccionadas inicialmente; desmárcalas todas para ocultar el chat en todas partes. Se usa el ancho del navegador: móvil por debajo de 768 px, tableta de 768 a 1023 px y ordenador desde 1024 px. La vista previa del diseño sigue visible."
+      "En <strong>Mostrar en</strong>, selecciona Móvil, Tableta u Ordenador. Las tres opciones están seleccionadas inicialmente; desmárcalas todas para ocultar el chat en todas partes. Se usa el ancho del navegador: móvil por debajo de 768 px, tableta de 768 a 1023 px y ordenador desde 1024 px. La vista previa del diseño sigue visible.",
+      "Todo lo de la página de diseño se guarda a medida que lo cambia. Para cambiar el chat más adelante, ábralo desde <strong>Canales</strong> o pulse <strong>Configuración del canal</strong> en la bandeja de entrada cuando solo muestre ese chat.",
+      "Para quitar el globo de tu web, desactiva <strong>Mostrar en tu sitio web</strong> en <strong>Ponlo en tu web</strong>. Desaparece en pocos minutos y sus conversaciones se quedan en la bandeja de entrada."
     ],
     "figure": {
       "alt": "La página de diseño del chat de la web, con los pasos a la izquierda y una vista previa en directo del globo y el panel del chat a la derecha.",

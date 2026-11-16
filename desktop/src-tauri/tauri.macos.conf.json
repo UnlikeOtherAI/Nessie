@@ -23,8 +23,12 @@
   "bundle": {
     "macOS": {
       "files": {
-        "Resources/PrivacyInfo.xcprivacy": "./PrivacyInfo.xcprivacy"
+        "Resources/PrivacyInfo.xcprivacy": "./PrivacyInfo.xcprivacy",
+        "embedded.provisionprofile": "./apple/embedded.provisionprofile"
       }
     }
+  },
+  "build": {
+    "beforeBundleCommand": "node ../native/dictation/scripts/prepare-apple-profile.mjs desktop"
   }
 }

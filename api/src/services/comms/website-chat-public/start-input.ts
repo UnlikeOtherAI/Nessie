@@ -1,4 +1,6 @@
-import type { WebsiteChatIntake, WebsiteChatStartInput } from '@nessie/schemas'
+import {
+  websiteChatLocaleTexts, type WebsiteChatAppearance, type WebsiteChatIntake, type WebsiteChatStartInput,
+} from '@nessie/schemas'
 import type { CommsWebVisitorFacts } from '@nessie/team-admin'
 
 /*
@@ -47,7 +49,7 @@ const parsePage = (pageUrl: string): URL | null => {
 
 export const visitorFactsFor = (
   input: WebsiteChatStartInput,
-  widget: { intake: WebsiteChatIntake; origin: string },
+  widget: { intake: WebsiteChatIntake; origin: string; appearance?: WebsiteChatAppearance },
 ): { facts: CommsWebVisitorFacts } | { refused: StartInputRefusal } => {
   const { intake } = widget
   if (!isWidgetChosenId(input.visitorId)) {
@@ -69,7 +71,17 @@ export const visitorFactsFor = (
   if (intake.consent.required && input.consentAcceptedAt === undefined) {
     return refuse('INTAKE_FIELD_REQUIRED', 'consentAcceptedAt', 'Agreement to the terms is required')
   }
-  if (intake.consent.required && input.consentText !== undefined && input.consentText !== intake.consent.text) {
+  const localization = widget.appearance?.localization
+  const translatedConsent = websiteChatLocaleTexts(localization, input.language ?? 'en-GB').consentText
+    ?? intake.consent.text
+  // The website owner explicitly delegates these words to their catalogue. Retain the exact text seen,
+  // but still bind it to the current source terms; Nessie-managed translations must match saved text.
+  const websiteConsent = localization?.mode === 'website' && Boolean(localization.keys.consentText)
+  const sourceMatches = input.consentSourceText === intake.consent.text
+  const consentMatches = input.consentSourceText === undefined
+    ? input.consentText === undefined || input.consentText === intake.consent.text
+    : sourceMatches && Boolean(input.consentText) && (websiteConsent || input.consentText === translatedConsent)
+  if (intake.consent.required && !consentMatches) {
     return refuse('CONSENT_CHANGED', 'consentText',
       'The terms changed since this page loaded; ask the visitor to agree again', 409)
   }
@@ -79,7 +91,8 @@ export const visitorFactsFor = (
       name: input.name,
       email: input.email?.trim().toLowerCase(),
       // Recorded only where the page asked for it, with the sentence and the terms it showed then.
-      consent: intake.consent.required ? { text: intake.consent.text, url: intake.consent.url } : undefined,
+      consent: intake.consent.required
+        ? { text: input.consentText ?? intake.consent.text, url: intake.consent.url } : undefined,
       // The page, never its query or fragment: a site's addresses often carry tokens or a person's details.
       pageUrl: `${page.origin}${page.pathname}`,
     },

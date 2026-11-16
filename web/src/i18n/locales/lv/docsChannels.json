@@ -27,6 +27,7 @@
       "Dodieties uz <strong>Kanāli</strong>, nospiediet <strong>Pievienot kanālu</strong> un izvēlieties <strong>Pievienot tīmekļa vietnes tērzēšanu</strong>.",
       "Dodiet tam <strong>Nosaukumu</strong>, pievienojiet savu tīmekļa vietni, ja vēlaties, un nospiediet <strong>Izveidot</strong>. Atveras dizaina lapa ar tiešraides priekšskatījumu.",
       "Sadaļā <strong>Padariet to savu</strong> izvēlieties krāsu, ikonu, stūri, pogas tekstu un sveiciena ziņu.",
+      "Atveriet <strong>Valodas un tulkojumi</strong>. Izvēlieties <strong>Nessie</strong>, lai ievadītu tulkojumus katrai valodai, tostarp veidlapas lauku nosaukumus un ziņojumus, vai <strong>Manā vietnē</strong>, lai piesaistītu esošās tulkojumu atslēgas. Savienojuma piemērs izskaidro izstrādātājam, kā pievienot vietnes tulkotāju. Automātiskā valoda vispirms seko lapai, tad pārlūkam; trūkstošiem tulkojumiem izmanto rezerves valodu vai iebūvēto tekstu.",
       "Sadaļā <strong>Pirms viņi raksta</strong> izlemiet, vai prasīt vārdu un e-pastu un vai apmeklētājiem jāpiekrīt jūsu noteikumiem.",
       "Sadaļā <strong>Kas atbild</strong> pievienojiet cilvēkus, kas atbild, un zem <strong>Atbild no šīm mapēm</strong> — Dokumentu mapes, no kurām aģents drīkst atbildēt. Bez mapes katra tērzēšana nonāk pie jūsu komandas.",
       "Sadaļā <strong>Nodrošiniet</strong> pievienojiet savu vietni zem <strong>Atļautās tīmekļa vietnes</strong> un iestatiet, cik automātisko atbilžu dienā tā drīkst nosūtīt.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "Lapa rāda <strong>Tiešraidē …</strong>, kad burbulis ielādējas jūsu vietnē. Ziņas nonāk Klientu iesūtnē.",
-      "Sadaļā <strong>Show on</strong> izvēlieties tālruni, planšetdatoru un/vai datoru. Sākumā ir atlasītas visas trīs iespējas; noņemiet visas atzīmes, lai paslēptu tērzēšanu visur. Izvēli nosaka pārlūka platums: tālrunis zem 768 px, planšetdators 768–1023 px, dators no 1024 px. Noformējuma priekšskatījums paliek redzams."
+      "Sadaļā <strong>Show on</strong> izvēlieties tālruni, planšetdatoru un/vai datoru. Sākumā ir atlasītas visas trīs iespējas; noņemiet visas atzīmes, lai paslēptu tērzēšanu visur. Izvēli nosaka pārlūka platums: tālrunis zem 768 px, planšetdators 768–1023 px, dators no 1024 px. Noformējuma priekšskatījums paliek redzams.",
+      "Viss dizaina lapā tiek saglabāts, kamēr to maināt. Lai vēlāk mainītu tērzēšanu, atveriet to sadaļā <strong>Kanāli</strong> vai nospiediet <strong>Kanāla iestatījumi</strong> iesūtnē, kad tur rādās tikai šī tērzēšana.",
+      "Lai noņemtu burbuli no jūsu vietnes, sadaļā <strong>Ievietojiet savā tīmekļa vietnē</strong> izslēdziet <strong>Rādīt jūsu vietnē</strong>. Tas pazūd dažu minūšu laikā, un tā sarunas paliek iesūtnē."
     ],
     "figure": {
       "alt": "Tīmekļa vietnes tērzēšanas dizaina lapa: soļi kreisajā pusē un tiešraides priekšskatījums tērzēšanas burbulim un panelim labajā pusē.",

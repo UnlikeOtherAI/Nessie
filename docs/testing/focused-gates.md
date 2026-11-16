@@ -1,6 +1,9 @@
 # Focused verification gates
 
+App Release Agent: [registration, access, UI and release-skill verification](app-release-agent.md).
+
 [Stripe, UOA database, Nessie funding and billing browser evaluations](billing-evaluation.md).
+Private-agent creation and post-create chat recovery: [API authority and local browser gates](../standards/agent-communications.md#creation-verification).
 
 Lifecycle-disabled private Git dependencies: [scoped preparation](private-git-preparation.md).
 The tooling gate is `node --test scripts/private-git-package-build.test.mjs`;
@@ -97,6 +100,11 @@ Required instruction repair and same-run recovery: see the
 
 Document extraction and Mistral OCR recovery: `turbo run test:document-extraction --filter=@nessie/worker` with `DATABASE_URL` exported; see [document extraction](../standards/document-extraction.md#verification).
 
+Native Word uploads: `pnpm exec turbo run test:docx-import --filter=@nessie/knowledge --filter=@nessie/api --concurrency=1` with a migrated `DATABASE_URL` exported.
+The knowledge leg checks synthetic DOCX bytes without workspace builds; the API leg builds its dependencies and checks native edits, original downloads and team boundaries.
+Run `node scripts/run-tests.mjs ui test/knowledge-rich-text-image.test.ts` from `admin/` for the image round-trip check, then `pnpm --filter @nessie/admin test:e2e:docx-import` for desktop and phone evidence.
+`DOCX_IMPORT_EVIDENCE_DIR` selects an output directory outside the checkout. See [Word uploads](../standards/document-extraction.md#word-uploads-as-native-documents).
+
 Document-trigger configuration and live reader permissions use
 `turbo run test:document-triggers --filter=@nessie/team-admin` with a migrated
 `DATABASE_URL` exported; see [document triggers](../standards/document-triggers.md#tests-that-hold-these-rules).
@@ -176,25 +184,8 @@ ordinary `test` command includes only `*.test.ts`, while `test:ui` includes
 
 ## Website languages
 
-`pnpm lint:translations` holds every website language to the British English
-catalogs (keys, array lengths, placeholders, markup tags, address slugs), and
-`pnpm audit:translations` adds the English-left-behind check.
-`pnpm --filter @nessie/web build` prerenders every page in every language and
-fails on any component that touches the browser during render;
-`NESSIE_PRERENDER_LOCALES=en-gb,ar,ja` limits a local check to a few languages.
-See [website localisation](../standards/website-localisation.md).
-
-Run `pnpm --filter @nessie/web test:e2e:region-badge` locally and headless for
-changes to the homepage's hosting-region badge, its regions or its copy; the
-region table and first-render rules are in `web/test/hosting-regions.test.ts`
-and `web/test/region-badge.test.tsx`. See
-[the badge](../standards/website-localisation.md#hosting-region-badge).
-
-Run `pnpm --filter @nessie/web test:e2e:team-links` locally and headless for
-changes to the signed-in team cards or adjacent hero geometry. It checks every
-card's pointer targets, hover, click/tap destinations and keyboard navigation
-across desktop, tall desktop, tablet and phone viewports. This browser command
-never runs in CI. See [homepage team links](home-team-links/README.md).
+[Website language gates](focused-gates/website-languages.md) covers catalog
+checks, prerendering, hosting-region badges and signed-in homepage team links.
 
 ## Download page
 
@@ -733,6 +724,9 @@ exported. It covers host validation, signed config/code-exchange continuity, PKC
 binding and stored refresh URL validation. Browser verification uses the tenant
 handoff journey and UOA's organisation chooser journey on desktop and phone.
 
+Queued switch user/slot binding and bearer-rotation checks are described in
+[team session source queue checks](team-session-source-queue.md).
+
 Targeted reauthorization also uses the local-only
 `test:ui:team-reauthorization --filter=@nessie/admin --concurrency=2` Turbo gate,
 with `DATABASE_URL` exported. It exercises the actual callback provider's stale
@@ -992,3 +986,8 @@ and Retry. It captures no screenshots.
 runs local component checks for QueryState's skeleton shapes, accessible loading
 labels, error/retry separation and PageArrival's existing handoff. UI checks do
 not run in CI. Computer detail uses the detail variant of the same loader.
+
+## Central browser billing
+
+Use the [browser billing checks](focused-gates/central-browser-billing.md) for
+the PostgreSQL lifecycle tests, UOA refusal mapping and manual Kelpie fixture.

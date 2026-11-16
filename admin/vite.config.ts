@@ -134,14 +134,16 @@ export default defineConfig(({ command, mode }) => {
   const includeNewsletterFixture = env.NESSIE_NEWSLETTER_E2E_FIXTURE === '1'
 
   return {
-    ...(executorApiPublicUrl ? {
-      define: {
+    define: {
+      // SDK diagnostics are optional production code; error capture stays enabled.
+      ...(command === 'build' ? { __SENTRY_DEBUG__: false } : {}),
+      ...(executorApiPublicUrl ? {
         'import.meta.env.VITE_API_PUBLIC_URL': JSON.stringify(executorApiPublicUrl),
         'import.meta.env.VITE_ADMIN_PUBLIC_URL': JSON.stringify(
           env.VITE_ADMIN_PUBLIC_URL || env.NESSIE_ADMIN_PUBLIC_URL || env.NESSIE_ADMIN_ORIGIN,
         ),
-      },
-    } : {}),
+      } : {}),
+    },
   plugins: [react(), tailwindcss(), ...(uploadSourceMaps ? [sentryVitePlugin({
     org: env.SENTRY_ORG ?? 'unlikeotherai',
     project: env.SENTRY_PROJECT ?? 'nessie-admin',

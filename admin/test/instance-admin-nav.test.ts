@@ -102,6 +102,7 @@ test('Super users owns platform controls separately from Advanced', () => {
       ['/admin/advanced/super-users', 'Super users'],
       ['/admin/advanced/skills', 'Skills'],
       ['/admin/advanced/access-rules', 'Access rules'],
+      ['/admin/advanced/browsers', 'Cloud browsers'],
       ['/admin/advanced/pricing', 'Model pricing'],
       ['/admin/advanced/models', 'AI models'],
       ['/admin/advanced/model-profiles', 'Model profiles'],

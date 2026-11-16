@@ -21,7 +21,8 @@ use identity::{
     identity_from_store, provision_identity, rotate_identity, MachineIdentityStore,
     PlatformMachineIdentityStore,
 };
-use origins::{configured_api_origin, configured_desktop_origin, require_local_inference_caller};
+use origins::{configured_api_origin, configured_desktop_origin};
+pub(crate) use origins::require_local_inference_caller;
 
 #[derive(Default)]
 pub struct LocalInferenceState {

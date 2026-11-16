@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e:credit-notice": "node e2e/app-store-purchases/recovery.mjs",
+    "test:e2e:app-release-agent": "node e2e/app-release-agent/run.mjs",
     "test:mailbox-onboarding": "node scripts/run-tests.mjs unit test/mailbox-onboarding.test.ts",
     "test:e2e:sentry-webhooks": "node e2e/agent-triggers/sentry-run.mjs",
     "test:sentry-webhooks": "node --test --import tsx test/sentry-webhook-form.test.ts",
@@ -166,6 +168,7 @@
     "test:e2e:agent-email-review": "node e2e/agent-email/review.mjs",
     "test:agent-email": "node scripts/run-tests.mjs unit test/mail-send-approval-preview.test.ts test/agent-email-notices.test.ts",
     "test:e2e:document-preview": "node e2e/attachment-viewer/document-preview-run.mjs",
+    "test:e2e:docx-import": "node e2e/attachment-viewer/docx-run.mjs",
     "test:e2e:attachment-viewer": "node e2e/attachment-viewer/run.mjs",
     "test:e2e:attachment-docs": "node e2e/attachment-viewer/docs-save-run.mjs",
     "test:e2e:mail-reader": "node e2e/connected-mail/reader.mjs",
@@ -462,7 +465,10 @@
     "test:e2e:board-columns": "node e2e/board-columns/run.mjs",
     "test:ui:board-settings": "node scripts/run-tests.mjs ui test/task-types.test.ts",
     "test:e2e:board-research": "node e2e/agent-triggers/board-research-run.mjs",
-    "test:ui:loading-states": "node scripts/run-tests.mjs ui test/query-state-render.test.ts test/page-arrival-render.test.ts"
+    "test:ui:loading-states": "node scripts/run-tests.mjs ui test/query-state-render.test.ts test/page-arrival-render.test.ts",
+    "test:browser-billing": "node scripts/run-tests.mjs unit test/browser-billing-recovery.test.ts test/instance-admin-nav.test.ts test/mutation-feedback.test.ts test/personal-settings-navigation.test.ts test/site-agent-pilot.test.ts test/super-users-navigation.test.ts",
+    "test:local-dictation": "node scripts/run-tests.mjs unit test/dictation-text.test.ts test/voice-dictation-state.test.ts test/voice-dictation-surfaces.test.ts test/local-dictation-contract.test.ts",
+    "test:e2e:local-dictation": "node e2e/models-home/dictation-run.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

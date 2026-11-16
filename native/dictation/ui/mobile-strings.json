@@ -1,0 +1,50 @@
+{
+  "en": [
+    "Open dictation and history",
+    "Keyboard setup",
+    "Enable Nessie Dictation in your system keyboard settings, then switch to it in any text field. Tap Dictate, speak and tap Stop and insert. Speech is recognised on this device, and each dictation appears in History here. Allow the microphone here first; the keyboard cannot ask for it.",
+    "Close",
+    "History is off. The keyboard still inserts what you dictate, but nothing is kept here.",
+    "Recognition took too long. Wait for recovery, or close and reopen Nessie if it stays unavailable."
+  ],
+  "cs": [
+    "Otevřít diktování a historii",
+    "Nastavení klávesnice",
+    "Povolte Nessie Dictation v nastavení systémové klávesnice a přepněte na ni v libovolném textovém poli. Klepněte na Diktovat, mluvte a klepněte na Zastavit a vložit. Řeč se rozpoznává v tomto zařízení a každý diktát se objeví zde v Historii. Nejdřív zde povolte mikrofon; klávesnice o něj požádat nemůže.",
+    "Zavřít",
+    "Historie je vypnutá. Klávesnice nadiktovaný text dál vkládá, ale nic se zde neukládá.",
+    "Rozpoznávání trvalo příliš dlouho. Počkejte na obnovení, nebo Nessie zavřete a znovu otevřete, pokud zůstane nedostupné."
+  ],
+  "de": [
+    "Diktieren und Verlauf öffnen",
+    "Tastatur einrichten",
+    "Aktivieren Sie Nessie Dictation in den Tastatureinstellungen des Systems und wechseln Sie in einem beliebigen Textfeld zu ihr. Tippen Sie auf Diktieren, sprechen Sie und tippen Sie auf „Stoppen und einfügen“. Die Sprache wird auf diesem Gerät erkannt, und jedes Diktat erscheint hier im Verlauf. Erlauben Sie zuerst hier das Mikrofon; die Tastatur kann nicht danach fragen.",
+    "Schließen",
+    "Der Verlauf ist aus. Die Tastatur fügt Diktate weiterhin ein, hier wird aber nichts gespeichert.",
+    "Die Erkennung hat zu lange gedauert. Warten Sie auf die Wiederherstellung oder schließen und öffnen Sie Nessie erneut, falls es nicht wieder verfügbar wird."
+  ],
+  "fr": [
+    "Ouvrir la dictée et l’historique",
+    "Configurer le clavier",
+    "Activez Nessie Dictation dans les réglages du clavier, puis choisissez-le dans n’importe quel champ de texte. Touchez Dicter, parlez, puis touchez Arrêter et insérer. La parole est reconnue sur cet appareil et chaque dictée apparaît ici dans l’historique. Autorisez d’abord le micro ici ; le clavier ne peut pas le demander.",
+    "Fermer",
+    "L’historique est désactivé. Le clavier insère toujours vos dictées, mais rien n’est conservé ici.",
+    "La reconnaissance a pris trop de temps. Attendez le rétablissement ou fermez puis rouvrez Nessie si elle reste indisponible."
+  ],
+  "it": [
+    "Apri dettatura e cronologia",
+    "Configura tastiera",
+    "Abilita Nessie Dictation nelle impostazioni della tastiera di sistema, poi passa a questa tastiera in un campo di testo. Tocca Detta, parla e tocca Ferma e inserisci. Il parlato viene riconosciuto su questo dispositivo e ogni dettatura compare qui nella cronologia. Consenti prima il microfono qui; la tastiera non può chiederlo.",
+    "Chiudi",
+    "La cronologia è disattivata. La tastiera inserisce comunque le dettature, ma qui non viene conservato nulla.",
+    "Il riconoscimento ha impiegato troppo tempo. Attendi il ripristino oppure chiudi e riapri Nessie se resta non disponibile."
+  ],
+  "es": [
+    "Abrir dictado e historial",
+    "Configurar teclado",
+    "Activa Nessie Dictation en los ajustes del teclado del sistema y cámbiate a él en cualquier campo de texto. Toca Dictar, habla y toca Detener e insertar. La voz se reconoce en este dispositivo y cada dictado aparece aquí en el historial. Permite primero el micrófono aquí; el teclado no puede pedirlo.",
+    "Cerrar",
+    "El historial está desactivado. El teclado sigue insertando lo que dictas, pero aquí no se guarda nada.",
+    "El reconocimiento tardó demasiado. Espera a que se recupere o cierra y vuelve a abrir Nessie si sigue sin estar disponible."
+  ]
+}

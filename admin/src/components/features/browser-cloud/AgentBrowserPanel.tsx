@@ -99,7 +99,7 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
           </p>
           <div className="flex items-start justify-between gap-4">
             <p className="text-sm text-[color:var(--tx2)]">
-              {row.connectionScope === 'organization'
+              {row.connectionScope === 'platform' ? t('agent.platformAccount') : row.connectionScope === 'organization'
                 ? t('agent.companyAccount')
                 : t('agent.personalAccount')}
               {' '}{row.lastUsedAt

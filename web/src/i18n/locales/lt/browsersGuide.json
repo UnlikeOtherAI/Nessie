@@ -12,7 +12,8 @@
   "before": {
     "title": "Prieš pradedant",
     "steps": [
-      "Prijunkite debesies naršyklės paskyrą. Jūsų pačių — <strong>Prijungtos paskyros</strong> jūsų nustatymuose; organizacijos savininkas ar administratorius prijungia įmonės ar komandos paskyrą skiltyje <strong>Įmonės jungtys</strong>. Nessie debesies naršykles valdo Browserbase.",
+      "Visos Nessie instancijos supernaudotojas bendrą Browserbase paskyrą nustato skiltyje <strong>Supernaudotojai → Debesijos naršyklės</strong>. API rakto nereikia. Iš anksto apmokėtą likutį rasite skiltyje <strong>Atsiskaitymas</strong>. Naršyklės laikas apmokestinamas už kiekvieną pradėtą minutę pagal naršyklės nustatymuose rodomą kainą. Fiksuotą mėnesinį abonementą apmoka Nessie.",
+      "Jei naršyklė praneša, kad reikia patikrinti atsiskaitymą, pasirinkite <strong>Atidaryti atsiskaitymą</strong> arba susisiekite su savo organizacijos administratoriumi.",
       "Įjunkite <strong>Naršyklė</strong> agento skirtuke <strong>Prieiga</strong>. Agentas be jo niekada neatidaro naršyklės.",
       "Prisijunkite vieną kartą prie paskyrų, kurias agentas turi naudoti, kaip aprašyta skiltyje <signIn>Prisijungimai ir slaptažodžiai</signIn>."
     ]

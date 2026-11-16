@@ -23,7 +23,8 @@
       "<strong>Projektvezető</strong> — szervezi a projekttáblákat, és eldönti, mely ügynökök dolgoznak a jegyeken, és hogyan.",
       "<strong>Irányítópult-tervező</strong> — az Ön adataiból irányítópultokat épít.",
       "<strong>Pénzügyi igazgató (CFO)</strong> — egy cég könyveit a valós bizonylatai alapján építi újra és vezeti, vázlatként vagy teljes körűen.",
-      "<strong>Vázlattervező</strong> — kattintható vázlatokat szerkeszt."
+      "<strong>Vázlattervező</strong> — kattintható vázlatokat szerkeszt.",
+      "<strong>App Release Agent</strong> — Átveszi a meglévő alkalmazáskiadási folyamatot, vagy segít újat kialakítani. Nyissa meg a beszélgetést a beépített ügynökök listájából. Első használatkor válasszon önálló javításokat vagy saját végső jóváhagyást. Csatlakoztassa a szükséges fiókokat és számítógépeket. Az ügynök ellenőrzi a kiadási megjegyzéseket, képernyőképeket, leírásokat és API-kompatibilitást, és követi a megbeszélt ütemezést és közzétételi jogosultságokat. Lejárt hozzáférésnél új bejelentkezésre lehet szükség."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "A csevegésben a saját szavaival írja le az ügynököt: mire való, kivel dolgozik, és mit nem tehet soha.",
       "Az Ügynöktervező megkérdezi, mit kell még tudnia, és kitölti a csevegés melletti <strong>Vázlatot</strong>: név, szerep, utasítások, modell, webes hozzáférés és az, hogy ki használhatja.",
       "A vázlat bármely részét módosíthatja a <strong>Részletek szerkesztése</strong> gombbal, vagy folytathatja a beszélgetést. Az <strong>Újrakezdés</strong> kiüríti a vázlatot.",
-      "Nyomja meg az <strong>Ügynök létrehozása</strong> gombot. Megnyílik a beszélgetése az új ügynökkel, és készen áll a munkára."
+      "Nyomja meg az <strong>Ügynök létrehozása</strong> gombot. Megnyílik a beszélgetése az új ügynökkel, és készen áll a munkára. Ha a beszélgetés nem nyílik meg, válassza a <strong>Beszélgetés megnyitása</strong> lehetőséget, és próbálja újra a már létrehozott ügynökkel."
     ],
     "continue": "A <strong>Folytatás a csevegésben</strong> a beszélgetést az Ön saját beszélgetésébe viszi át az Ügynöktervezővel, a vázlattal együtt. Ott több, egymással együtt dolgozó ügynököt is be lehet állítani, és a mentés előtt megmutatja a tervet.",
     "figureAlt": "Új ügynök a Létrehozás lapon: az Ügynöktervező csevegése az egyik oldalon, a vázlatban lévő ügynök a másikon",

@@ -11,3 +11,7 @@ export * from './uoa-billing/client.js'
 export * from './uoa-billing/organisation.js'
 export * from './uoa-billing/sms.js'
 export * from './uoa-billing/person-sms-prepaid.js'
+
+export * from './uoa-billing/browser.js'
+
+export { uoaBillingAdministrationUrl } from './uoa-billing/settings.js'

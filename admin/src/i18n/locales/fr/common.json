@@ -370,7 +370,9 @@
     "saved": "Enregistré",
     "failed": "Impossible d’enregistrer.",
     "retry": "Réessayer",
-    "conflict": "Mis à jour par quelqu’un d’autre à l’instant"
+    "conflict": "Mis à jour par quelqu’un d’autre à l’instant",
+    "automatic": "Les modifications sont enregistrées automatiquement",
+    "savedAutomatically": "Enregistré automatiquement"
   },
   "siteAgent": {
     "tabs": "Aide et assistant",

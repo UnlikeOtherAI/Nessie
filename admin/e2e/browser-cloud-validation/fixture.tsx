@@ -1,4 +1,4 @@
-import { ApiClientProvider, type ApiClient, type CloudBrowserScope } from '@nessie/client-core'
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -35,11 +35,10 @@ const Fixture = () => {
     onSwitchTab: () => undefined, onViewport: () => undefined,
     presetId: 'laptop', tabs: [], viewport: { height: 800, width: 1280 }, viewportDisabled: false,
   }
-  const scope: CloudBrowserScope = 'user'
   return <main className="min-h-screen bg-[var(--main)] p-6 text-[var(--tx)]">
     <section className="mb-8 max-w-2xl" data-testid="connection">
-      <h1 className="text-lg font-semibold">Connect a browser account</h1>
-      <CloudBrowserConnectionForm blurb="Connect a cloud browser for this account." connected={false} scope={scope} />
+      <h1 className="text-lg font-semibold">Configure cloud browsers</h1>
+      <CloudBrowserConnectionForm blurb="Configure the shared cloud browser account." connected={false} />
     </section>
     <section className="max-w-4xl" data-testid="navigation">
       <h1 className="mb-3 text-lg font-semibold">Control the browser</h1>

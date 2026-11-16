@@ -152,16 +152,16 @@ jobs:
       # packages/schemas left @nessie/memory's typecheck hash byte-identical, so
       # a cached pass would replay green over a breaking change. The speed comes
       # from the cache instead — unchanged packages replay in milliseconds.
-      # Every tsc that loads the generated Prisma client holds ~2.2 GB. When a
-      # change invalidates most of the cache, Turbo's default of 10 concurrent
-      # tasks starts a wave of those at once and the runner's OOM killer ends
-      # the step; 2 bounds the heavier compiler and Vite waves.
+      # API and admin are independent heavy leaves in this full graph. Keep
+      # them separate, as in Build, and retain resource evidence for failures.
       - name: Typecheck packages
         if: steps.scope.outputs.code == '1'
-        run: pnpm typecheck
+        run: |
+          free -m
+          /usr/bin/time -v pnpm typecheck
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          TURBO_CONCURRENCY: 2
+          TURBO_CONCURRENCY: 1
 
       - name: Report skip
         if: steps.scope.outputs.code != '1'
@@ -212,14 +212,16 @@ jobs:
 
       # Still the lint-gated root build, per AGENTS.md — the gate is inside
       # `pnpm build` and must not be swapped for a raw turbo invocation.
-      # Same memory ceiling as the Type Check step: an uncached wave of
-      # Prisma-loading tsc processes is OOM-killed at Turbo's default of 10.
+      # Keep Vite chunk rendering separate from other large compilers on a cold
+      # runner. Resource output helps diagnose any further host interruption.
       - name: Build all packages
         if: steps.scope.outputs.code == '1'
-        run: pnpm build
+        run: |
+          free -m
+          /usr/bin/time -v pnpm build
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          TURBO_CONCURRENCY: 2
+          TURBO_CONCURRENCY: 1
 
       - name: Report skip
         if: steps.scope.outputs.code != '1'
@@ -445,8 +447,9 @@ jobs:
         if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
         run: >-
           node --test scripts/credential-authority-cutover.test.mjs scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs scripts/purge-artifacts.test.mjs
-          scripts/turbo-scoped.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/native-build-inputs.test.mjs scripts/release-components.test.mjs scripts/reuse-ci-image.test.mjs scripts/github-board-credentials.test.mjs
-          scripts/install-ios-device.test.mjs scripts/downloads-manifest.test.mjs
+          scripts/turbo-scoped.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/native-build-inputs.test.mjs scripts/release-components.test.mjs scripts/reuse-ci-image.test.mjs scripts/github-board-credentials.test.mjs scripts/browser-billing-credentials.test.mjs
+          scripts/install-ios-device.test.mjs scripts/downloads-manifest.test.mjs scripts/dictation-catalogue.test.mjs
+          scripts/apple-dictation-profile.test.mjs
 
       # The macOS installer's plan: the refusals that keep an unsigned image from
       # being called installable, and its agreement with the release workflow.

@@ -93,7 +93,8 @@
         "Sigue el progreso de la subida en la parte inferior de la carpeta. Puedes subir hasta 500 archivos, y 5 GB, a la vez."
       ],
       "items": [
-        "<strong>Vistas previas.</strong> Los PDF, las imágenes, los vídeos, los audios y los archivos de texto se abren en Documentos. Los archivos de Office, los libros y otros archivos largos se abren como una vista previa de texto legible que puedes buscar; descarga el archivo para ver su diseño original.",
+        "<strong>Vistas previas.</strong> Los PDF, las imágenes, el vídeo, el audio y los archivos de texto se abren en Documentos. Otros archivos de Office, libros y archivos largos se abren como una vista previa de texto legible y con búsqueda; descarga el archivo para conservar su diseño original.",
+        "<strong>Documentos de Word.</strong> Sube un archivo .docx para importar su texto y estructura básica a un documento de Nessie editable. El formato puede variar. El archivo original seguirá disponible para descargar, incluso después de editar el documento.",
         "<strong>Hojas de cálculo.</strong> Un archivo .xlsx, .csv o .tsv subido se convierte en una hoja de cálculo que puedes editar aquí. Consulta <spreadsheets>Hojas de cálculo</spreadsheets>.",
         "<strong>Archivos de texto.</strong> Los archivos Markdown, HTML y de texto plano pueden editarse en su sitio con <strong>Editar Markdown</strong>, <strong>Editar HTML</strong> o <strong>Editar archivo de texto</strong>.",
         "<strong>Una nueva versión de un archivo.</strong> Elige <strong>Subir nueva versión…</strong> desde el menú del archivo. Las versiones anteriores permanecen en su historial.",

@@ -27,6 +27,7 @@
       "Go to <strong>Channels</strong>, press <strong>Add channel</strong> and choose <strong>Add website chat</strong>.",
       "Give it a <strong>Name</strong>, add your website if you like, and press <strong>Create</strong>. The design page opens with a live preview.",
       "In <strong>Make it yours</strong>, choose the color, icon, corner, button text and welcome message.",
+      "Open <strong>Languages and translations</strong>. Choose <strong>In Nessie</strong> to enter translations for each language, including form labels and messages, or <strong>On my website</strong> to map your existing translation keys. The connection example explains how your developer links the website’s translator. Automatic language follows the page before the browser; missing translations use the fallback language or built-in text.",
       "In <strong>Before they write</strong>, decide whether to ask for a name and email, and whether visitors must agree to your terms.",
       "In <strong>Who answers</strong>, add the people who reply and, under <strong>Answers from these folders</strong>, the Documents folders the agent may answer from. Without a folder, every chat goes to your team.",
       "In <strong>Keep it safe</strong>, add your site under <strong>Allowed websites</strong> and set how many automatic replies a day it may send.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "The page shows <strong>Live on …</strong> once the bubble loads on your site. Messages arrive in the Clients inbox.",
-      "Under <strong>Show on</strong>, select Mobile, Tablet and/or Desktop. All three start selected; clear all three to hide the chat everywhere. The choice follows browser width: mobile below 768 px, tablet 768–1023 px, desktop from 1024 px. The design preview stays visible."
+      "Under <strong>Show on</strong>, select Mobile, Tablet and/or Desktop. All three start selected; clear all three to hide the chat everywhere. The choice follows browser width: mobile below 768 px, tablet 768–1023 px, desktop from 1024 px. The design preview stays visible.",
+      "Everything on the design page saves as you change it. To change the chat later, open it from <strong>Channels</strong>, or press <strong>Channel settings</strong> in the inbox while it shows only that chat.",
+      "To take the bubble off your website, turn off <strong>Show on your website</strong> in <strong>Put it on your website</strong>. It disappears within a few minutes, and its conversations stay in the inbox."
     ],
     "figure": {
       "alt": "The website chat design page, with the steps on the left and a live preview of the chat bubble and panel on the right.",

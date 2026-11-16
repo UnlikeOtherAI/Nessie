@@ -203,5 +203,39 @@
       "Mudeli valik kehtib sinu privaatsetele agentidele, kes juba seda ühendust kasutavad, sealhulgas sinu Personal Assistanti ja Designeri valikutele. Kui ülesanne kasutab ühendust, oota, kuni see lõpeb, ja vali siis uuesti. Ühendus ilma mudeli valikuta säilitab olemasolevad agendipõhised valikud.",
       "Sama mudeli juhtimise leiad jaotisest <strong>Admin</strong> › <strong>Arvutid</strong>: ava arvuti ja tema ChatGPT paketid. Sinu konto mandaadid ja OpenAI päringud jäävad Nessie Computeri juurde, kui muudad Nessies mudelit."
     ]
+  },
+  "dictation": {
+    "title": "Kohalik ingliskeelne dikteerimine",
+    "text": [
+      "Avage Nessie omarakenduses Admin → Tehisintellekti mudelid → Hääl ja heli ning laadige alla tasuta inglise keele mudel. Rakendus näitab allalaadimise mahtu. Kõnet töödeldakse teie seadmes ilma kasutustasuta.",
+      "Dikteerimiseks puudutage mikrofoni. Allalaadimine jätkub pärast akna sulgemist, kuni Nessie on avatud. Macis ja Windowsis saavad teised arvuti rakendused kohalikku dikteerimist kasutada ilma seadistamiseta: nad loevad aadressi ja pääsuvõtme failist, mida saab avada ainult teie konto. Jagamise saate välja lülitada või uue võtme luua jaotises Teised rakendused vahekaardil Hääl ja heli.",
+      "Avage dikteerimine ja ajalugu, et salvestada või kopeerida salvestatud teksti. Telefonis järgige klaviatuuri seadistust. Apple’i seadmetes sünkroonitakse ajalugu iCloudi kaudu, kui see on saadaval; rakendus näitab olekut. Sünkroonitakse ka kustutamised. Heli ei sünkroonita kunagi.",
+      "Arvutis avage dikteerimisaken vahekaardilt Hääl ja heli. Saate ajaloost otsida ja teksti kopeerimiseks transkriptsioonil klõpsata. Külgriba seadetest saate muuta kiirklahvi, ajaloo salvestamist või jagamist teiste rakendustega.",
+      "Telefonist arvutisse kirjutamiseks avage dikteerimisaknas Seaded → Telefon ja lülitage sisse Telefon klaviatuurina. Valige Näita sidumiskoodi ja skannige see sama võrgu telefonis rakendusega Nessie Dictation või sisestage kuuekohaline kood ja kontrollige, et telefon näitab sama sõrmejälge. Iga kood kehtib üks kord, kaks minutit. Telefonis kirjutatud tekst ilmub rakendusse, mida kasutate; Macis lubage rakendus esmalt jaotises Hõlbustus. Samas saate telefoni ka eemaldada.",
+      "iOS-is lisage Nessie Dictation menüüs Seaded → Üldine → Klaviatuur → Klaviatuurid ja lubage teksti kohalikuks edastamiseks täielik juurdepääs. Salvestage Nessies, naaske ja puudutage teksti kahe minuti jooksul, ka väljalülitatud ajalooga. Midagi ei kopeerita automaatselt. Tippimine töötab täieliku juurdepääsuta; parooliväljad kasutavad Apple’i klaviatuuri.",
+      "Nessie korduva avamiseta dikteerimiseks lülita klaviatuuri seadistuses mikrofon viieks minutiks sisse ja naase tekstiväljale. Salvesta, lõpeta ja tühista klaviatuuril. Mikrofoni saad välja lülitada mõlemalt kuvalt. Dikteerimiste vaheline heli visatakse ära; aja lõppemine, katkestused ja ekraani lukustamine peatavad mikrofoni.",
+      "Kui ühendus katkeb või rakendus suletakse, jätkub mudeli allalaadimine kohast, kus see peatus, kui Nessie on jälle avatud. Valmis faile kontrollitakse enne kasutamist.",
+      "Androidis lülitage Nessie Dictation telefoni klaviatuuriseadetes sisse ja valige see mis tahes tekstiväljal. Puudutage Dikteeri, rääkige ja seejärel puudutage Peata ja sisesta: kõne muudetakse tekstiks telefonis ja tekst läheb otse väljale ilma Nessiet avamata. Iga dikteering ilmub ka rakenduse ajalukku, kui ajalugu pole välja lülitatud. Kui klaviatuur näitab Luba mikrofon või Seadista dikteerimine, puudutage seda ja lõpetage rakenduses. Parooliväljadel pole dikteerimist ega salvestatud teksti."
+    ]
+  },
+  "article": {
+    "caption": "Ingliskeelsest salvestisest saab muudetav mustand. See on ainult illustratsioon; leht ei kasuta sinu mikrofoni.",
+    "limits": "Dikteeri inglise keeles kuni 55 sekundit korraga. Vaja on 64-bitist seadet vähemalt 8 GB mälu ja 2 GB vaba salvestusruumiga. Salvestis jääb sinu seadmesse. Teksti saatmisel kehtivad vestluse tavapärased reeglid.",
+    "guide": "Seadista kohalik dikteerimine",
+    "cta": "Laadi Nessie alla"
+  },
+  "phoneKeyboard": {
+    "title": "Arvuti klaviatuur",
+    "text": [
+      "Avage Androidis Nessie Dictation → Computer keyboard. Käivitage klaviatuur, tehke seade nähtavaks ja kinnitage sidumine arvuti Bluetoothi seadetes. Valige siin see arvuti. Dikteerige eelvaade, kontrollige seda ja valige Type on computer.",
+      "Kasutage USA standardpaigutust, Caps Lock välja lülitatud. Toetatud on ainult prinditavad ASCII-märgid; diakriitikud, emotikonid ja reavahetused lükatakse tagasi. Cancel peatab saatmise; Disconnect või rakendusest lahkumine lõpetab ühenduse. Enne kordamist kontrollige osaliselt sisestatud teksti. Füüsilist tippimist PC-s ja Macis pole veel kontrollitud.",
+      "iPhone ei saa olla Bluetooth-klaviatuur, seega kirjutab see hoopis Wi‑Fi kaudu. Avage arvutis Nessie dikteerimisrakendus ja alustage telefoni sidumist. Avage iPhone’is Computer keyboard ja valige Scan pairing code või Enter code by hand: valige arvuti, kontrollige, et sõrmejälg ühtib, ja sisestage selle 6-kohaline kood. Rääkimiseks hoidke suurt klahvi all või puudutage alustamiseks ja lõpetamiseks uuesti; tekst läheb otse arvuti esiplaanil olevasse rakendusse. Forget computer eemaldab sidumise."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Märkmed, sõnastik ja mudelid",
+    "text": [
+      "Arvutis salvestab Notes mikrofoni transkriptsioone: lõpetage salvestamine, seejärel nimetage märge ümber või kopeerige see. Märkmed jäävad seadmesse. Dictionary asendab lisatud kirjapildid teie valitud sõnadega. Valige jaotises Settings → Models keeled, võrrelge mõõdetud hindeid, laadige alla ühilduv mudel ja valige Use. Kriips tähendab, et mõõtmine puudub. Kataloog uueneb automaatselt. Telefonides on praegu inglise keele mudel."
+    ]
   }
 }

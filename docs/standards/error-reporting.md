@@ -97,6 +97,10 @@ by [the testing standard](testing.md). The reporting tests use no database and
 must not be described as database coverage.
 
 - Admin: test:error-reporting, plus the local headless test:e2e:error-reporting journey.
+  Add `--production` to build and serve the diagnostics fixture with the real
+  production Vite configuration, including removal of internal Sentry SDK debug
+  statements. This verifies exception, console, HTTP and navigation capture in
+  the compiled output. The fixture uses a local collector and sends no live events.
 - API: verify handled 404/500 responses and error logs against a test collector.
 - Computer: use the real CLI entry for success and failure, and verify an SDK
   uncaught-exception report against a local collector.
@@ -128,3 +132,34 @@ regressed issues. Add uptime checks for the public entry points and alert on
 sustained API failures. Define a small number of actual journeys before measuring
 abandonment. Consider Sentry Session Replay separately for diagnosing confusing
 navigation; it is not enabled by this error-reporting change.
+
+## External sign-in launch failures
+
+The shared external-auth launcher records client-attempt-scoped stage breadcrumbs
+and one terminal failure message through Sentry Browser. Fields are limited to a
+random attempt ID, switch/reconcile/address/handoff/provider-launch stage, allowlisted code,
+bounded HTTP status, elapsed milliseconds, reason and source disposition. The
+original switch code/status survives into a launch failure. Disposition stays
+unknown unless a missing local launch credential, reconciliation with no session,
+or a definitive source-session refusal establishes that the source cannot carry
+the handoff. This does not assert revocation.
+Raw exceptions and messages, URLs and identity fields are never forwarded by
+this reporter. Reporting is synchronous and best effort; it adds no requests to
+the auth protocol. Expected interaction-required and cancellation failures do not
+produce an application error. Existing SDK HTTP reporting remains independent.
+No attempt identifier is added to network headers or authorize URLs, so correlation
+across server requests is outside this contract.
+
+To investigate a report, find `External sign-in launch failed` in the hosted
+admin's Sentry project and filter by release and the reported time. The
+`auth_stage`, `auth_code` and `auth_reason` tags distinguish an address outage
+from an invalid source handoff or provider-launch failure. Inspect the event's
+`switch_code`, `switch_http_status`, elapsed time and same-attempt breadcrumbs
+to see the failure that started recovery. A `HANDOFF_SESSION_INVALID` verdict
+means the source cannot be transferred; it does not prove the person was logged
+out. Repeated `UOA_AUTHORIZATION_UNAVAILABLE` events point to a service outage.
+
+The added fields exclude raw credentials and profiles; the SDK's existing
+diagnostic context remains unchanged. No new success events or cross-origin
+tracking identifiers are sent. This provides failure-stage evidence, not a
+latency benchmark or proof of the cause of an incident without its event.

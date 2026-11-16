@@ -1,3 +1,4 @@
+import { openFundedTestBrowser as openCloudBrowserSession } from './browser-funding-fixture.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -6,7 +7,6 @@ import { PrismaClient } from '@prisma/client'
 
 import type { BrowserbaseClient } from '../src/browserbase-client.js'
 import {
-  openCloudBrowserSession,
   releaseCloudBrowser,
   type CloudBrowserDeps,
 } from '../src/session-lifecycle.js'
@@ -51,12 +51,12 @@ const seed = async (prisma: PrismaClient, label: string): Promise<Seed> => {
     data: { name: `a-${suffix}`, organizationId: organization.id, projectId: project.id, teamId: team.id },
   })
   const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id } })
-  await prisma.cloudBrowserConnection.create({
+  const connection = await prisma.cloudBrowserConnection.create({
     data: {
       apiKeyRef: `secret_browserbase_${suffix.replaceAll('-', '')}`,
       createdByUserId: user.id,
-      organizationId: organization.id,
-      scope: 'organization',
+      organizationId: null,
+      scope: 'platform', projectId: randomUUID(),
     },
   })
   return {
@@ -67,6 +67,7 @@ const seed = async (prisma: PrismaClient, label: string): Promise<Seed> => {
     userId: user.id,
     cleanup: async () => {
       await prisma.organization.delete({ where: { id: organization.id } })
+      await prisma.cloudBrowserConnection.delete({ where: { id: connection.id } })
       await prisma.user.delete({ where: { id: user.id } })
     },
   }

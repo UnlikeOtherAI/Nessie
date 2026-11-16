@@ -1,9 +1,28 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
-import { ADMIN_URL, chromiumPath } from '../navigation/lib/config.mjs'
-import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { preview } from 'vite'
+import { ADMIN_PORT, ADMIN_ROOT, ADMIN_URL, REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
+import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
-const admin = await startAdmin({ reuseExisting: false })
+let admin, productionServer
+if (process.argv.includes('--production')) {
+  await assertFreshServersAvailable()
+  const outDir = resolve(REPO_ROOT, '.artifacts/error-reporting-production')
+  const compiled = spawnSync(process.execPath, ['--max-old-space-size=5120', '--input-type=module', '-e',
+    'import { build } from "vite"; await build(JSON.parse(process.argv[1]))', JSON.stringify({
+      root: ADMIN_ROOT, configFile: resolve(ADMIN_ROOT, 'vite.config.ts'),
+      build: { outDir, emptyOutDir: true,
+        rollupOptions: { input: resolve(ADMIN_ROOT, 'e2e/error-reporting/index.html') } },
+    })], { cwd: ADMIN_ROOT, stdio: 'inherit', windowsHide: true })
+  if (compiled.error) throw compiled.error
+  assert.equal(compiled.status, 0, 'production diagnostics fixture builds')
+  productionServer = await preview({ root: ADMIN_ROOT, configFile: false,
+    build: { outDir }, preview: { host: '127.0.0.1', port: ADMIN_PORT, strictPort: true } })
+} else {
+  admin = await startAdmin({ reuseExisting: false })
+}
 const browser = await chromium.launch({ executablePath: chromiumPath(), headless: true })
 const events = []
 try {
@@ -53,4 +72,7 @@ try {
 } finally {
   await browser.close()
   await stopProcess(admin)
+  if (productionServer) await new Promise((resolve, reject) => {
+    productionServer.httpServer.close(error => error ? reject(error) : resolve())
+  })
 }

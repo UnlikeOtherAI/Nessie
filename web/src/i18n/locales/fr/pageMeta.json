@@ -217,6 +217,11 @@
       "title": "Télécharger Nessie",
       "summary": "L’application Nessie pour Mac et Windows, et Nessie Computer, qui permet à vos agents de travailler sur un ordinateur de votre choix."
     },
+    "dictation": {
+      "title": "Dictée gratuite en anglais",
+      "summary": "Dictez un brouillon, vérifiez le texte et envoyez-le quand vous êtes prêt. Sans facturation à la minute.",
+      "navLabel": "Dictée gratuite en anglais"
+    },
     "billingGuide": {
       "navLabel": "Crédits et facturation",
       "title": "Crédits et facturation",

@@ -75,9 +75,9 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     data: {
       apiKeyRef: `secret_browserbase_${suffix}`,
       createdByUserId: owner.id,
-      organizationId: organization.id,
-      projectId: 'company',
-      scope: 'organization',
+      organizationId: null,
+      projectId: randomUUID(),
+      scope: 'platform',
     },
   })
   return {
@@ -92,7 +92,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   }
 }
 
-/** What the sign-in card's session needs: a store on the organisation's account. */
+/** What the sign-in card's session needs: a store on the shared provider account. */
 const browserDeps = (prisma: PrismaClient) => ({
   prisma,
   resolveSecret: async () => 'bb-key',
@@ -109,6 +109,7 @@ const browserDeps = (prisma: PrismaClient) => ({
 const cleanup = async (prisma: PrismaClient, s: Seed): Promise<void> => {
   await prisma.project.updateMany({ where: { organizationId: s.organizationId }, data: { teamId: null } })
   await prisma.organization.deleteMany({ where: { id: s.organizationId } })
+  await prisma.cloudBrowserConnection.deleteMany({ where: { scope: 'platform', createdByUserId: s.ownerId } })
   await prisma.user.deleteMany({ where: { id: s.ownerId } })
 }
 

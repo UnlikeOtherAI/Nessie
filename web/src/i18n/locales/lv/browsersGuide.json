@@ -12,7 +12,8 @@
   "before": {
     "title": "Pirms sākat",
     "steps": [
-      "Pievienojiet mākoņa pārlūkprogrammas kontu. Jūsu pašu konts ir iestatījumos sadaļā <strong>Savienotie konti</strong>; organizācijas īpašnieks vai administrators uzņēmuma vai komandas kontu pievieno sadaļā <strong>Uzņēmuma savienojumi</strong>. Nessie darbina mākoņa pārlūkprogrammas ar Browserbase.",
+      "Visas Nessie instances superlietotājs iestata kopīgo Browserbase kontu sadaļā <strong>Superlietotāji → Mākoņa pārlūkprogrammas</strong>. API atslēga nav vajadzīga. Priekšapmaksas atlikumu skatiet sadaļā <strong>Norēķini</strong>. Pārlūka laiks tiek apmaksāts par katru iesākto minūti pēc pārlūka iestatījumos norādītās cenas. Fiksēto mēneša abonementu apmaksā Nessie.",
+      "Ja pārlūks norāda, ka norēķiniem jāpievērš uzmanība, izvēlieties <strong>Atvērt norēķinus</strong> vai sazinieties ar savas organizācijas administratoru.",
       "Ieslēdziet <strong>Pārlūkprogramma</strong> aģenta cilnē <strong>Piekļuve</strong>. Aģents bez tās nekad neatver pārlūkprogrammu.",
       "Vienreiz pieteicieties kontos, ko aģentam vajadzētu izmantot, kā aprakstīts sadaļā <signIn>Pieteikšanās un paroles</signIn>."
     ]

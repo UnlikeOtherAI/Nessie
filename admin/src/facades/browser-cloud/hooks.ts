@@ -6,7 +6,6 @@ import type {
   AgentBrowserRecord,
   AgentBrowserTabsResponse,
   CloudBrowserConnectionRecord,
-  CloudBrowserScope,
   CloudBrowserSessionDetail,
   CloudBrowserSessionSummary,
   DirectBrowserResponse,
@@ -19,19 +18,29 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 
 export const useCloudBrowserConnections = () => {
   const apiClient = useApiClient()
-  return useQuery<{ connections: CloudBrowserConnectionRecord[] }>({
+  return useQuery<{ connections: CloudBrowserConnectionRecord[]; billingAdministrationUrl: string }>({
     queryKey: browserCloudKeys.connections,
     queryFn: () => apiClient.get('/api/browser-cloud/connections'),
   })
 }
 
+export const useCloudBrowserAvailability = () => {
+  const apiClient = useApiClient()
+  return useQuery<{
+    available: boolean
+    reason: 'ready' | 'provider_setup_required' | 'provider_attention' | 'billing_setup_required'
+      | 'billing_access_required' | 'billing_unavailable'
+    tariff: { pricePerMinute: string; roundingSeconds: number; minimumSeconds: number } | null
+  }>({
+    queryKey: browserCloudKeys.availability,
+    queryFn: () => apiClient.get('/api/browser-cloud/availability'),
+  })
+}
+
 export type ConnectCloudBrowserInput = {
-  scope: CloudBrowserScope
-  /** Required at team scope. */
-  teamId?: string
+  scope: 'platform'
   apiKey: string
-  /** Optional: Browserbase resolves the project from the key. */
-  projectId?: string
+  projectId: string
 }
 
 export const useConnectCloudBrowser = () => {
@@ -42,6 +51,7 @@ export const useConnectCloudBrowser = () => {
       apiClient.post<{ id: string }>('/api/browser-cloud/connections', input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: browserCloudKeys.connections })
+      void queryClient.invalidateQueries({ queryKey: browserCloudKeys.availability })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
@@ -55,6 +65,7 @@ export const useDisconnectCloudBrowser = () => {
       apiClient.delete<void>(`/api/browser-cloud/connections/${connectionId}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: browserCloudKeys.connections })
+      void queryClient.invalidateQueries({ queryKey: browserCloudKeys.availability })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
