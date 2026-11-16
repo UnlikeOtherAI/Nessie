@@ -1,46 +1,46 @@
-import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
+import { agentPairingAllowed } from '@nessie/schemas'
 import { useEffect, useState } from 'react'
-
 import { useTranslation } from 'react-i18next'
 
-import { PairedAgentsTable } from '../../components/features/paired-agents/PairedAgentsTable'
-import { FormError } from '../../components/shared/FormActions'
-import { PaginationFooter } from '../../components/shared/PaginationFooter'
-import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
-import { createListPageStore } from '../../components/shared/list-page-state'
-import { Switch } from '../../components/primitives/Switch'
-import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
-import { OrganizationAdministrationGate } from './OrganizationAdministrationGate'
 import {
   useOrgAgentAccessCredentials,
   useRevokeAgentAccessCredential,
-} from '../../facades/agent-access/hooks'
+} from '../../../facades/agent-access/hooks'
+import { usePageSizePreference } from '../../../facades/pagination/usePageSizePreference'
 import {
   SETTING_KEYS,
   settingFor,
   useScopedSettings,
   useWriteScopedSetting,
-} from '../../facades/settings/hooks'
-import { agentPairingAllowed } from '@nessie/schemas'
+} from '../../../facades/settings/hooks'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { Switch } from '../../primitives/Switch'
+import { FormError } from '../../shared/FormActions'
+import { Section } from '../../shared/PageBody'
+import { PaginationFooter } from '../../shared/PaginationFooter'
+import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
+import { createListPageStore } from '../../shared/list-page-state'
+import { PairedAgentsTable } from './PairedAgentsTable'
 
 const orgPairedAgentsListStore = createListPageStore()
 
 /**
- * Every paired agent in the organisation, and whether pairing happens at all.
+ * Every paired agent in the organisation, and whether pairing happens at all:
+ * the part of Security › Nessie MCP that only the people who administer the
+ * organisation are shown, under their own programs on the same tab.
  *
- * This surface exists because the personal one is deliberately self-only, and
- * that left a real hole: any member could hand a ninety-day credential that
- * acts as them to an arbitrary program, and nobody accountable for the
- * organisation had a list of those, a way to end one, or a way to say no. A
- * product that ships an Audit log and a Policy page cannot also ship that.
+ * It exists because the personal list is deliberately self-only, and that left
+ * a real hole: any member could hand a ninety-day credential that acts as them
+ * to an arbitrary program, and nobody accountable for the organisation had a
+ * list of those, a way to end one, or a way to say no. A product that ships an
+ * Audit log and a Policy page cannot also ship that.
  *
  * It is a governance view, not a management one. It shows that a credential
  * exists, whose account it borrows, what it can reach and whether it is live —
  * and it can revoke. It deliberately does not show token prefixes: an owner
  * needs to end somebody's credential, not to tell two of them apart.
  */
-const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps }) => {
+export const OrganizationProgramsSection = () => {
   const { t } = useTranslation('settings')
   const navigate = useOpenRoute()
   // A revoke or a switch that silently failed would leave an owner believing
@@ -71,8 +71,7 @@ const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps })
   }, [page])
 
   // Whether pairing is allowed at all is a standing rule, not an action you
-  // fire, so it is a switch in the body above the list it governs — the
-  // header keeps only a page's way to add something.
+  // fire, so it is a switch above the list it governs.
   const setAllowed = (checked: boolean) => {
     setActionError(null)
     writeSetting.mutate({
@@ -88,32 +87,8 @@ const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps })
   }
 
   return (
-    <SettingsPanel
-      eyebrow={t('organization.organisation')}
-      host={host}
-      footer={
-        <PaginationFooter
-          canNext={page < totalPages - 1}
-          canPrevious={page > 0}
-          label={rows.length === 0 ? t('pairedAgents.nothingPaired') : t('pairedAgents.range', { start: rangeStart, end: rangeEnd, total: rows.length })}
-          onPageChange={setRequestedPage}
-          onPageSizeChange={(next) => {
-            setPageSize(next)
-            setRequestedPage(0)
-          }}
-          page={page}
-          pageCount={totalPages}
-          pageSize={pageSize}
-        />
-      }
-      subtitle={
-        <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-          {t('pairedAgents.organizationIntro')}
-        </p>
-      }
-      title={t('pairedAgents.orgListTitle')}
-    >
-      <div className="grid gap-3">
+    <Section description={t('pairedAgents.organizationIntro')} title={t('pairedAgents.orgListTitle')}>
+      <div className="grid gap-3" data-testid="organization-programs">
         <SettingsGroup title={t('pairedAgents.title')}>
           <SettingsRow
             description={<span id="allow-pairing-state">{allowed
@@ -143,13 +118,23 @@ const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps })
           revokePending={revoke.isPending}
           showOwner
         />
+        {/* Its own pager: the tab's footer is the list above's, the person's own programs. */}
+        {rows.length > pageSize ? (
+          <PaginationFooter
+            canNext={page < totalPages - 1}
+            canPrevious={page > 0}
+            label={t('pairedAgents.range', { start: rangeStart, end: rangeEnd, total: rows.length })}
+            onPageChange={setRequestedPage}
+            onPageSizeChange={(next) => {
+              setPageSize(next)
+              setRequestedPage(0)
+            }}
+            page={page}
+            pageCount={totalPages}
+            pageSize={pageSize}
+          />
+        ) : null}
       </div>
-    </SettingsPanel>
+    </Section>
   )
 }
-
-export const OrganizationPairedAgentsPage = ({ host }: { host?: SettingsTabHostProps }) => (
-  <OrganizationAdministrationGate host={host}>
-    <OrganizationPairedAgentsBody host={host} />
-  </OrganizationAdministrationGate>
-)

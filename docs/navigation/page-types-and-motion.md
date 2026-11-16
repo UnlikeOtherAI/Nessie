@@ -106,7 +106,7 @@ shrinks.
 | a computer (`ComputerPage`) | `tab` | `overview` · `agents` · `people` · `sessions` · `activity` |
 | the Computers home (`ComputersHome`; Admin › Computers, Your computers) | `tab` | `install` · `cli` (while a terminal install is published) · `computers`; its terminal's own strip (`InstallTerminal`) writes `system`: `homebrew` · `apt` · `dnf` |
 | Automations (`AutomationsPage`) | `tab` | `triggers` · `batch-jobs` · `workflows`; a change clears the list's own search, filters, selection and page |
-| Admin › Security (`OrganizationSecurityPage`) | `tab` | `audit` · `programs` (default: `audit` for an owner, `programs` otherwise); a change drops the audit log's filters and page |
+| Security (`SecurityPage`, at `/admin/security` and `/settings/security`) | `tab` | `keys` (default) · `programs` · `devices`, and in Admin `sso` · `audit` for the organisation's administrators; a change drops the audit log's filters and page and Access keys' `status` |
 | Security's audit log (`AuditLogPage`) | `outcome` | `all` · `success` · `denied` · `error`; a change drops the list's page. Its other filters (`actor`, `action`, `from`, `to`, `team`, `project`) are plain state params beside it |
 | Admin › Organisation (`OrganizationPage`) | `tab` | `profile` · `appearance` |
 | a team (`TeamPage`) | `tab` | `general` · `overrides` |

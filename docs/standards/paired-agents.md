@@ -466,10 +466,12 @@ configured origins of this same server and nothing else.
   which discovery's `resource_documentation` names. No older address forwards
   here: a URI an agent printed before the page moved no longer resolves, and
   that pairing is simply started again.
-- `/admin/security?tab=programs` (**Programs signed in as people**) — owner
-  and organisation admin. Every credential in the organisation, whose account
-  each borrows, and the pairing switch; each opens
-  `/admin/security/programs/:id`.
+- `/admin/security?tab=programs` (**Programs signed in as people**) — the
+  same Nessie MCP tab everybody has, where an owner or organisation admin
+  sees, under their own programs, every credential in the organisation, whose
+  account each borrows, and the pairing switch (`OrganizationProgramsSection`);
+  each opens `/admin/security/programs/:id`. There is no organisation copy of
+  Security to switch to.
 
 **Do not call either of these "agent access".** Four other surfaces in the admin
 use "agent access" / "agents with access" to mean *which of Nessie's own agents

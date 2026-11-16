@@ -148,9 +148,6 @@ export const ScreenHeader = ({
   const adminFrame = useAdminContentFrame()
   const ownsAdminDestination = adminFrame.owns(pathname)
   const adminHome = adminFrame.useHome(pathname)
-  const tabsContent = ownsAdminDestination && role === 'screen'
-    ? <adminFrame.ScopeSwitch pageTabs={tabs} pathname={pathname} />
-    : tabs
   useEffect(() => {
     if (role !== 'screen' || !active) return undefined
     publishScreenTitle(pathname, title)
@@ -227,7 +224,7 @@ export const ScreenHeader = ({
     // agent's avatar, a "System managed" note, the workflow-name field and the
     // board's assignee filter are content, not chrome — and dropping the field
     // would leave no way to rename at all.
-    const below = eyebrow || leading || subtitleContent || pageBelow || titleAside || tabsContent || titleInput
+    const below = eyebrow || leading || subtitleContent || pageBelow || titleAside || tabs || titleInput
       || rename || customActions.length > 0
     return (
       <>
@@ -265,7 +262,7 @@ export const ScreenHeader = ({
             {subtitleContent ? <div className="min-w-0">{subtitleContent}</div> : null}
             {titleAside}
             {pageBelow}
-            {tabsContent ? <div className="min-w-0">{tabsContent}</div> : null}
+            {tabs ? <div className="min-w-0">{tabs}</div> : null}
             {customActions.length > 0 ? (
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 {customActions.map((action) => (
@@ -287,12 +284,12 @@ export const ScreenHeader = ({
       items={published.bar.items}
       handlers={published.handlers}
       teamLeading={Boolean(root)}
-      below={(!root && subtitle) || subtitleContent || tabsContent || pageBelow ? (
+      below={(!root && subtitle) || subtitleContent || tabs || pageBelow ? (
         <div className="flex min-w-0 flex-col gap-2">
           {!root && subtitle ? <div className="min-w-0">{subtitle}</div> : null}
           {subtitleContent ? <div className="min-w-0">{subtitleContent}</div> : null}
           {pageBelow}
-          {tabsContent ? <div className="min-w-0">{tabsContent}</div> : null}
+          {tabs ? <div className="min-w-0">{tabs}</div> : null}
         </div>
       ) : null}
       eyebrow={eyebrow}

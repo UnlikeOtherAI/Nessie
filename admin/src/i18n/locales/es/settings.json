@@ -659,14 +659,8 @@
       "active": "Activos",
       "revoked": "Revocados"
     },
-    "intro": {
-      "personal": "Secretos disponibles para ti.",
-      "team": "Secretos disponibles para este equipo."
-    },
-    "cascade": {
-      "personal": "Los secretos de niveles superiores pueden sustituir estos valores.",
-      "team": "Aquí también se aplican los secretos de la organización; los del equipo pueden sustituirlos."
-    },
+    "intro": "Secretos disponibles para ti.",
+    "cascade": "Los secretos de niveles superiores pueden sustituir estos valores.",
     "revoked": "Secreto revocado.",
     "revokeFailed": "No se pudo revocar este secreto.",
     "noSecrets": "Sin secretos",
@@ -707,14 +701,8 @@
       "revoked": "Revocado"
     },
     "empty": {
-      "personal": {
-        "active": "Aún no tienes secretos disponibles. Guarda uno propio.",
-        "revoked": "No se ha revocado nada aquí."
-      },
-      "team": {
-        "active": "Este equipo aún no tiene secretos disponibles. Añade uno.",
-        "revoked": "No se ha revocado ningún secreto de este equipo."
-      }
+      "active": "Aún no tienes secretos disponibles. Guarda uno propio.",
+      "revoked": "No se ha revocado nada aquí."
     },
     "copyLabel": "Copy {{label}}",
     "project": "Proyecto",

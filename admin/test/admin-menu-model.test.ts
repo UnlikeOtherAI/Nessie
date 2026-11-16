@@ -245,7 +245,7 @@ test('Admin Clients keeps the former settings destinations accessible to members
   assert.equal(row(model, 'admin-homes', '/comms/accounts').selection, 'current')
 })
 
-test('Admin route groups use vertical home doorways and preserve only true scope switches', () => {
+test('Admin route groups use vertical home doorways, and none switches scope', () => {
   const viewers: AdminNavViewer[] = [
     member,
     { ...member, billingAvailable: true },
@@ -253,8 +253,8 @@ test('Admin route groups use vertical home doorways and preserve only true scope
     { ...member, isAdmin: true },
     { ...member, isSuperAdmin: true, isAdmin: true, canManageOrganization: true },
   ]
-  assert.deepEqual(ADMIN_NAV.filter((group) => group.navigationMode === 'scope').map((group) => group.id),
-    ['security'])
+  // No group switches between a personal and an organisation copy of a page: Security is one page.
+  assert.deepEqual(ADMIN_NAV.filter((group) => group.navigationMode).map((group) => group.id), ['agents'])
 
   for (const viewer of viewers) {
     const model = admin({ viewer })

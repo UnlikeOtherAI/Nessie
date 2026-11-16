@@ -241,23 +241,19 @@ or grant never authorizes through its UUID alone.
 ### The screens
 
 One component at every level (`admin/src/pages/settings/SecretsPanel.tsx`),
-on two pages — a person's own, and Keys, which shows the organisation's and
-the working team's together:
+on one page, Security › Access keys, for everybody:
 
 | Page | Route | Shows | "Add a key" writes |
 | --- | --- | --- | --- |
-| Your settings → Saved keys | `/settings/keys` | organisation + team + project + own | personal; a project too, for an organisation owner or admin |
-| Admin → Keys | `/admin/keys` | organisation + the working team | the working team, or the whole organisation: a choice in the form |
+| Security → Access keys | `/admin/security?tab=keys`, `/settings/security?tab=keys` (`/admin/keys` and `/settings/keys` redirect) | organisation + the working team + project + own | the person's own; for an organisation owner or admin also a project, the working team or the whole organisation — a choice in the form |
 
 Each level splits Active from Revoked with a `TabBar` in a `?status=` param,
-and both pages keep the Scope column, since each shows more than one level.
-Saving or revoking on Keys is for organisation owners and admins, matching
-`canManageSecretScope`: anybody else reads what is in force there, is told
-whom to ask (`AdministratorContact`) and is pointed at Saved keys, where what
-their team and organisation set is the part of the cascade that applies to
-them. Keys never names another team — the server answers for the working
-team only — so another team's keys are reached by switching team; the working
-team's page links to Keys from its Overrides tab.
+and the Scope column says whose each key is. Saving a shared key is for
+organisation owners and admins, matching `canManageSecretScope`: anybody else
+saves their own and the form says who saves the rest. The page never names
+another team — the server answers for the working team only — so another
+team's keys are reached by switching team; the working team's page links to
+Access keys from its Overrides tab.
 
 "Add a key" offers only what the viewer's role may write.
 

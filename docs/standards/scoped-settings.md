@@ -54,17 +54,21 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   `ScopedSettingGate` is built on, so there is one greyed-and-says-who look.
 - **A setting with levels is one page for everybody; a team's page only
   summarises it.** The Organisation pages whose data exists at the
-  organisation and at each team — AI models, Company connections and Keys —
-  each show the organisation's value and the working team's together, on one
-  page, with no choice of whose to show. Whoever may change a level changes
+  organisation and at each team — AI models, Company connections and Access
+  keys — each show the organisation's value and the working team's together,
+  on one page, with no choice of whose to show. A page that also has a
+  person's own level is still one page: Security shows a person's keys,
+  programs and devices to everybody and adds the organisation's parts for its
+  administrators, with no personal and organisation copies to switch between. Whoever may change a level changes
   it in place; anybody else reads what is in force and is told whom to ask
   (`AdministratorContact`: the owners and admins among the people the viewer
   already sees, `useAdministratorContacts`, and the role alone when none is in
   their team). The working team is the session's (`useSessionTeam`): another
   team's settings are reached by switching team, never by naming a team on
   the page or in its address — an older link's `?scope=` is ignored. Who a
-  new item is for, where a page creates one, is a field of the item (Keys'
-  "Available to": the working team or the whole organisation).
+  new item is for, where a page creates one, is a field of the item (Access
+  keys' "Available to": only me, a project, this team or the whole
+  organisation).
   People still switches between the organisation's roster and a team's with
   `?scope=organisation|team:<id>`, through `useAdminScope` (the rules in
   `admin/src/lib/admin-scope.ts`, its scopes in
