@@ -11,7 +11,6 @@ import { EmptyState } from '../../shared/EmptyState'
 import { PageArrival } from '../../shared/PageArrival'
 import { AgentListingCard } from './AgentListingCard'
 import { AgentStoreAskHr } from './AgentStoreAskHr'
-import { AgentStoreBuiltIn } from './AgentStoreBuiltIn'
 import { AgentStoreShelf } from './AgentStoreShelf'
 import { AgentStoreToolbar } from './AgentStoreToolbar'
 import {
@@ -179,9 +178,6 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
               <div className="mt-8"><AgentStoreAskHr /></div>
             </>
           )}
-          {/* What already comes with Nessie, under what people published. A
-              search is for a published listing, so it does not show here. */}
-          {searching || isPending ? null : <AgentStoreBuiltIn />}
         </div>
       </PageArrival>
     </div>

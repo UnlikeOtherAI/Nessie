@@ -37,6 +37,12 @@
   "list": {
     "title": "Agents",
     "newAgent": "Hire an agent",
+    "description": "Every agent you can see: your own, your team’s, and the ones that come with Nessie.",
+    "searchLabel": "Search agents",
+    "searchPlaceholder": "Search agents…",
+    "clearSearch": "Clear search",
+    "emptySearch": "No agent matches “{{query}}”.",
+    "empty": "No agents yet. Hire one to get started.",
     "noAgents": "No agents",
     "range": "{{start}}–{{end}} of {{total}}",
     "deleteAgent": "Delete agent",
@@ -46,24 +52,6 @@
     "deleteFailed": "Unable to delete this agent.",
     "deleteNamed": "Delete {{name}}",
     "builtInNote": "Provided by Nessie, the same in every team.",
-    "tabs": {
-      "ariaLabel": "Whose agents",
-      "built-in": {
-        "label": "Built-in",
-        "description": "Agents provided by Nessie, available in every team.",
-        "empty": "No built-in agents are available in this team."
-      },
-      "mine": {
-        "label": "Mine",
-        "description": "Your Personal Assistant and the agents that work just for you.",
-        "empty": "No agents of your own yet. Hire one to work just for you."
-      },
-      "shared": {
-        "label": "Shared",
-        "description": "Agents that work for the whole team, in shared channels.",
-        "empty": "Nobody works for the whole team yet. Hire an agent to put one to work in your channels."
-      }
-    },
     "conversationFailed": "A conversation with this agent could not be opened.",
     "conversationFailedTitle": "No conversation opened",
     "message": "Message",
@@ -171,8 +159,8 @@
   },
   "visibility": {
     "title": "Visibility",
-    "private": "Private",
-    "shared": "Shared"
+    "private": "Just me",
+    "shared": "Whole team"
   },
   "hireFor": {
     "legend": "Who will {{name}} work for?",

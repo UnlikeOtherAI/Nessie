@@ -7,6 +7,7 @@ import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { SharedActionButton } from '../../shared/ActionToolbar'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
+import { getAgentScope } from '../../shared/agent-scope'
 import { AgentOwnerCell } from './AgentOwnerCell'
 import { AgentAvailability } from './AgentAvailability'
 import { useCanDeleteAgent } from './agent-edit-authority'
@@ -41,7 +42,10 @@ export const AgentsTable = ({ agents, emptyMessage, isLoading, onDelete, onOpen,
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="break-words font-medium">{agentDisplayName(agent, t)}</span>
-          <AgentVisibilityPill visibility={agent.visibility} />
+          {/* Who it works for. The Personal Assistant is the reader's own
+              whatever its stored visibility says, so the shared classification
+              decides, not the column. */}
+          <AgentVisibilityPill visibility={getAgentScope(agent) === 'personal' ? 'private' : 'team'} />
         </div>
         <div className="mt-0.5 text-xs text-[color:var(--tx3)]">
           {agentDisplayRole(agent, t)}{' · '}

@@ -37,6 +37,12 @@
   "list": {
     "title": "Agenti",
     "newAgent": "Assumi un agente",
+    "description": "Tutti gli agenti che puoi vedere: i tuoi, quelli del tuo team e quelli inclusi in Nessie.",
+    "searchLabel": "Cerca agenti",
+    "searchPlaceholder": "Cerca agenti…",
+    "clearSearch": "Cancella ricerca",
+    "emptySearch": "Nessun agente corrisponde a “{{query}}”.",
+    "empty": "Ancora nessun agente. Assumi il primo.",
     "noAgents": "Nessun agente",
     "range": "{{start}}–{{end}} di {{total}}",
     "deleteAgent": "Elimina agente",
@@ -46,24 +52,6 @@
     "deleteFailed": "Impossibile eliminare questo agente.",
     "deleteNamed": "Elimina {{name}}",
     "builtInNote": "Forniti da Nessie, uguali in ogni team.",
-    "tabs": {
-      "ariaLabel": "Gruppi di agenti",
-      "built-in": {
-        "label": "Integrati",
-        "description": "Agenti forniti da Nessie, disponibili in ogni team.",
-        "empty": "In questo team non sono disponibili agenti integrati."
-      },
-      "mine": {
-        "label": "I miei",
-        "description": "Il tuo Assistente personale e gli agenti che lavorano solo per te.",
-        "empty": "Non hai ancora agenti tuoi. Assumine uno che lavori solo per te."
-      },
-      "shared": {
-        "label": "Condivisi",
-        "description": "Agenti che lavorano per tutto il team, nei canali condivisi.",
-        "empty": "Nessuno lavora ancora per tutto il team. Assumi un agente per farlo lavorare nei tuoi canali."
-      }
-    },
     "conversationFailed": "Impossibile aprire una conversazione con questo agente.",
     "conversationFailedTitle": "Nessuna conversazione aperta",
     "message": "Messaggio",
@@ -171,8 +159,8 @@
   },
   "visibility": {
     "title": "Visibilità",
-    "private": "Privato",
-    "shared": "Condiviso"
+    "private": "Solo per me",
+    "shared": "Tutto il team"
   },
   "hireFor": {
     "legend": "Per chi lavorerà {{name}}?",

@@ -455,10 +455,14 @@ export const useAgentConversationSuggestions = (agentId: string, channelId: stri
   })
 }
 
-export const useAgentList = (tab: 'mine' | 'shared' | 'built-in') => usePagedList<AgentRecord>({
-    preferenceKey: 'agents',
+/**
+ * The Agents page's one list: every agent the reader may see in the selected
+ * team, by name, optionally narrowed by a search the server applies.
+ */
+export const useAgentList = (search = '') => usePagedList<AgentRecord>({
+  preferenceKey: 'agents',
   path: '/api/agents', queryKey: agentKeys.all, schema: AgentRecordSchema.array(),
-  params: { scope: 'all', listTab: tab }, scope: tab,
+  params: { scope: 'all', listTab: 'all', q: search || undefined },
 })
 
 /** Tombstones are identity-only and never enter an agent picker. */

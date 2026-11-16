@@ -125,7 +125,9 @@ Selecting Danger hides the registry controls and makes no registry request.
 Agents has shared route-backed Agents, Site agents (owners and
 admins only) and Agents for hire tabs. Their existing URLs remain valid; switching
 tabs replaces the current entry, and each tab returns to Admin rather than
-another tab. Mine, Shared and Built-in remain URL-backed list filters inside Agents.
+another tab. Agents is one list of every agent the reader may see, searched and paged on the
+server, with a pill on each row for who it works for (Just me or Whole team); there are no
+Mine, Shared or Built-in filters, and an old `?scope=` link opens the list.
 Every agent row opens its page on About, which holds its settings; the list has no Message action.
 An agent page's strip is About · Skills · To-dos · Sub-agents · Triggers · Advanced. Advanced's rows
 open Documents, Memories, Access and Activity as tab values of their own (`?tab=memories`), so each is

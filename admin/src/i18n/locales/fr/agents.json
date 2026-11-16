@@ -37,6 +37,12 @@
   "list": {
     "title": "Agents",
     "newAgent": "Embaucher un agent",
+    "description": "Tous les agents que vous pouvez voir : les vôtres, ceux de votre équipe et ceux fournis avec Nessie.",
+    "searchLabel": "Rechercher des agents",
+    "searchPlaceholder": "Rechercher des agents…",
+    "clearSearch": "Effacer la recherche",
+    "emptySearch": "Aucun agent ne correspond à « {{query}} ».",
+    "empty": "Aucun agent pour l’instant. Embauchez le premier.",
     "noAgents": "Aucun agent",
     "range": "{{start}}–{{end}} sur {{total}}",
     "deleteAgent": "Supprimer l’agent",
@@ -46,24 +52,6 @@
     "deleteFailed": "Impossible de supprimer cet agent.",
     "deleteNamed": "Supprimer {{name}}",
     "builtInNote": "Fournis par Nessie, identiques dans chaque équipe.",
-    "tabs": {
-      "ariaLabel": "Groupes d’agents",
-      "built-in": {
-        "label": "Intégrés",
-        "description": "Agents fournis par Nessie, disponibles dans chaque équipe.",
-        "empty": "Aucun agent intégré n’est disponible dans cette équipe."
-      },
-      "mine": {
-        "label": "Les miens",
-        "description": "Votre assistant personnel et les agents qui travaillent rien que pour vous.",
-        "empty": "Vous n’avez pas encore d’agent à vous. Embauchez-en un qui travaillera rien que pour vous."
-      },
-      "shared": {
-        "label": "Partagés",
-        "description": "Agents qui travaillent pour toute l’équipe, dans des canaux partagés.",
-        "empty": "Personne ne travaille encore pour toute l’équipe. Embauchez un agent pour le faire travailler dans vos canaux."
-      }
-    },
     "conversationFailed": "Impossible d’ouvrir une conversation avec cet agent.",
     "conversationFailedTitle": "Aucune conversation ouverte",
     "message": "Message",
@@ -171,8 +159,8 @@
   },
   "visibility": {
     "title": "Visibilité",
-    "private": "Privé",
-    "shared": "Partagé"
+    "private": "Rien que pour moi",
+    "shared": "Toute l’équipe"
   },
   "hireFor": {
     "legend": "Pour qui travaillera {{name}} ?",

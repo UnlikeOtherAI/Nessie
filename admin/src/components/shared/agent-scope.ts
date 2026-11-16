@@ -1,8 +1,7 @@
 import type { AgentRecord } from '../../lib/api-client'
 
-// Which of three kinds an agent is — the Agents list's Mine, Shared and Built-in
-// tabs (`features/agents/agents-list-tabs.ts`) and the channel members list both
-// read it. None of this is a new column: the scope is derived from fields the
+// Which of three kinds an agent is — the Agents list's "who it works for" pill
+// and the channel members list both read it. None of this is a new column: the scope is derived from fields the
 // record already carries, so it is real, not a stored flag that can drift from
 // the agent's behaviour.
 //

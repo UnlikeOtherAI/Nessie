@@ -1,55 +1,45 @@
+
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { PageFooter } from '../../shared/PageBody'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { useTranslation } from 'react-i18next'
 import { useAgentList } from '../../../facades/agents/hooks'
+import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import { useScrollMemory } from '../../../hooks/useScrollMemory'
 import type { AgentRecord } from '../../../lib/api-client'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { useTabParam } from '../../../navigation/useTabParam'
-import { TabBar } from '../../primitives/TabBar'
+import { CatalogueSearchInput } from '../../shared/catalogue/CatalogueSearchInput'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { AgentDeleteDialog } from './AgentDeleteDialog'
 import { AgentsTable } from './AgentsTable'
 import { AgentsHomeTabs } from './AgentsHomeTabs'
-import { AGENT_LIST_TABS } from './agents-list-tabs'
-import { loadAgentsListState, saveAgentsListState } from './agents-list-state'
 
+/**
+ * Everyone who works here, in one list: the reader's own agents, the team's and
+ * the ones every team starts with. Who an agent works for is a pill on its row,
+ * never a tab to look behind, so nobody has to know which of three places an
+ * agent lives in before they can find it. The list is paged and searched on the
+ * server; the page and its size live in the URL (`usePagedList`).
+ */
 export const AgentsList = () => {
   const { t } = useTranslation('agents')
   const navigate = useOpenRoute()
   const { token } = useAuthSession()
-  const [initialState] = useState(loadAgentsListState)
-  // `scope` in the URL, seeded from the session ledger: a pasted
-  // `/admin/agents?scope=mine` opens on Mine, and arriving with no param
-  // restores the tab this reader left on (docs/navigation/overview.md §1, "Tab hosts").
-  const [activeTab, setActiveTab] = useTabParam(
-    'scope',
-    AGENT_LIST_TABS,
-    initialState.activeTab,
-    { clears: ['cursor', 'direction', 'page', 'trail'] },
-  )
-  const scope = activeTab
-  const list = useAgentList(scope)
+  const [query, setQuery] = useState('')
+  // Typing narrows the list without a request per keystroke; the trimmed text
+  // is what the server filters by, so a trailing space does not empty the list.
+  const search = useDebouncedValue(query, 200).trim()
+  const list = useAgentList(search)
   const isPending = list.query.isPending
   // Agents → Admin is the owning surface for deleting an agent (Rule zero: it
   // is where a person already stands when the question arises). The row draws
   // the control only for an agent they may edit; this owns the confirmation and
   // the failure message.
   const [pendingDelete, setPendingDelete] = useState<AgentRecord | null>(null)
-
-  useEffect(() => {
-    saveAgentsListState({ activeTab, pageByTab: initialState.pageByTab, pageSize: list.pageSize })
-  }, [activeTab, initialState.pageByTab, list.pageSize])
-  const tabCopy = (tab: typeof activeTab) => ({
-    description: t(`list.tabs.${tab}.description`), empty: t(`list.tabs.${tab}.empty`),
-    label: t(`list.tabs.${tab}.label`),
-  })
-
-  const scroll = useScrollMemory(`agents:list:${scope}`)
+  const scroll = useScrollMemory('agents:list')
 
   return (
     <div className="settings-page agents-admin-home flex h-full flex-col">
@@ -72,20 +62,22 @@ export const AgentsList = () => {
         ref={scroll.ref}
       >
         <div className="settings-panel-content flex flex-col gap-4">
-          <p className="text-sm text-[color:var(--tx3)]" data-testid="agents-tab-note">
-            {tabCopy(scope).description}
+          <p className="text-sm text-[color:var(--tx3)]" data-testid="agents-list-note">
+            {t('list.description')}
           </p>
-          <TabBar
-            ariaLabel={t('list.tabs.ariaLabel')}
-            items={AGENT_LIST_TABS.map((tab) => ({ label: tabCopy(tab).label, value: tab }))}
-            onChange={setActiveTab}
-            role="radiogroup"
-            touchTarget
-            value={scope}
-          />
+          <div className="flex max-w-[32rem]">
+            <CatalogueSearchInput
+              ariaLabel={t('list.searchLabel')}
+              clearLabel={t('list.clearSearch')}
+              onChange={setQuery}
+              placeholder={t('list.searchPlaceholder')}
+              testIdPrefix="agents"
+              value={query}
+            />
+          </div>
           <AgentsTable
             agents={list.items}
-            emptyMessage={tabCopy(scope).empty}
+            emptyMessage={search ? t('list.emptySearch', { query: search }) : t('list.empty')}
             isLoading={isPending}
             onDelete={(agent) => {
               setPendingDelete(agent)
@@ -99,7 +91,7 @@ export const AgentsList = () => {
       <AgentDeleteDialog key={pendingDelete?.id ?? 'none'} agent={pendingDelete}
         onClose={() => setPendingDelete(null)} />
 
-      {/* Always visible: an empty or single-page scope keeps its size control,
+      {/* Always visible: an empty or single-page list keeps its size control,
           and the table above it does not grow and shrink as pages change. */}
       <PageFooter><PaginationFooter {...list} /></PageFooter>
     </div>

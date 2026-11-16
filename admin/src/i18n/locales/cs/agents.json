@@ -37,6 +37,12 @@
   "list": {
     "title": "Agenti",
     "newAgent": "Najmout agenta",
+    "description": "Všichni agenti, které vidíte: vaši vlastní, týmoví a ti, kteří jsou součástí Nessie.",
+    "searchLabel": "Hledat agenty",
+    "searchPlaceholder": "Hledat agenty…",
+    "clearSearch": "Vymazat hledání",
+    "emptySearch": "Hledání „{{query}}“ neodpovídá žádný agent.",
+    "empty": "Zatím žádní agenti. Najměte prvního.",
     "noAgents": "Žádní agenti",
     "range": "{{start}}–{{end}} z {{total}}",
     "deleteAgent": "Smazat agenta",
@@ -46,24 +52,6 @@
     "deleteFailed": "Agenta se nepodařilo smazat.",
     "deleteNamed": "Smazat {{name}}",
     "builtInNote": "Poskytuje Nessie, v každém týmu stejní.",
-    "tabs": {
-      "ariaLabel": "Skupiny agentů",
-      "built-in": {
-        "label": "Vestavění",
-        "description": "Agenti od Nessie, dostupní v každém týmu.",
-        "empty": "V tomto týmu nejsou dostupní žádní vestavění agenti."
-      },
-      "mine": {
-        "label": "Moji",
-        "description": "Váš osobní asistent a agenti, kteří pracují jen pro vás.",
-        "empty": "Zatím nemáte žádného vlastního agenta. Najměte si agenta, který bude pracovat jen pro vás."
-      },
-      "shared": {
-        "label": "Sdílení",
-        "description": "Agenti, kteří pracují pro celý tým ve sdílených kanálech.",
-        "empty": "Zatím nikdo nepracuje pro celý tým. Najměte agenta, aby pracoval ve vašich kanálech."
-      }
-    },
     "conversationFailed": "S tímto agentem se nepodařilo otevřít konverzaci.",
     "conversationFailedTitle": "Konverzace se neotevřela",
     "message": "Napsat",
@@ -172,8 +160,8 @@
   },
   "visibility": {
     "title": "Viditelnost",
-    "private": "Soukromý",
-    "shared": "Sdílený"
+    "private": "Jen pro mě",
+    "shared": "Celý tým"
   },
   "hireFor": {
     "legend": "Pro koho bude {{name}} pracovat?",

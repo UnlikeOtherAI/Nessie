@@ -37,6 +37,12 @@
   "list": {
     "title": "Agenten",
     "newAgent": "Agenten einstellen",
+    "description": "Alle Agenten, die du sehen kannst: deine eigenen, die deines Teams und die, die Nessie mitbringt.",
+    "searchLabel": "Agenten suchen",
+    "searchPlaceholder": "Agenten suchen…",
+    "clearSearch": "Suche löschen",
+    "emptySearch": "Kein Agent passt zu „{{query}}“.",
+    "empty": "Noch keine Agenten. Stell den ersten ein.",
     "noAgents": "Keine Agenten",
     "range": "{{start}}–{{end}} von {{total}}",
     "deleteAgent": "Agent löschen",
@@ -46,24 +52,6 @@
     "deleteFailed": "Dieser Agent konnte nicht gelöscht werden.",
     "deleteNamed": "{{name}} löschen",
     "builtInNote": "Von Nessie bereitgestellt, in jedem Team gleich.",
-    "tabs": {
-      "ariaLabel": "Agentengruppen",
-      "built-in": {
-        "label": "Integriert",
-        "description": "Von Nessie bereitgestellte Agenten, die in jedem Team verfügbar sind.",
-        "empty": "In diesem Team sind keine integrierten Agenten verfügbar."
-      },
-      "mine": {
-        "label": "Meine",
-        "description": "Dein persönlicher Assistent und die Agenten, die nur für dich arbeiten.",
-        "empty": "Noch keine eigenen Agenten. Stell einen ein, der nur für dich arbeitet."
-      },
-      "shared": {
-        "label": "Geteilt",
-        "description": "Agenten, die für das ganze Team in geteilten Kanälen arbeiten.",
-        "empty": "Noch arbeitet niemand für das ganze Team. Stell einen Agenten ein, damit er in deinen Kanälen arbeitet."
-      }
-    },
     "conversationFailed": "Eine Unterhaltung mit diesem Agenten konnte nicht geöffnet werden.",
     "conversationFailedTitle": "Keine Unterhaltung geöffnet",
     "message": "Nachricht",
@@ -171,8 +159,8 @@
   },
   "visibility": {
     "title": "Sichtbarkeit",
-    "private": "Privat",
-    "shared": "Geteilt"
+    "private": "Nur für mich",
+    "shared": "Ganzes Team"
   },
   "hireFor": {
     "legend": "Für wen wird {{name}} arbeiten?",
