@@ -1,3 +1,4 @@
+import { seedCompositeMember } from '../composite-cache'
 import { ShellReadPolicyContext } from './shell-read-policy'
 import { seedShellAttention, type ShellAttention } from './shell-attention-cache'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -22,7 +23,9 @@ import { personalAssistantKeys } from '../personal-assistant/keys'
 type ShellDirectoryData = z.infer<typeof ShellDirectorySchema>
 
 /** Seed canonical keys before their observers mount, including StrictMode remounts. */
-export const ShellReadsProvider = ({ children, sessionClient }: { children: ReactNode; sessionClient: QueryClient }) => {
+export const ShellReadsProvider = ({ children, sessionClient }: {
+  children: ReactNode; sessionClient: QueryClient
+}) => {
   const { me } = useAuthSession()
   const api = useApiClient()
   const client = useQueryClient()
@@ -52,16 +55,17 @@ export const ShellReadsProvider = ({ children, sessionClient }: { children: Reac
     queryFn: async () => {
       changedDuringRead.current = false
       const data = await runInAdmittedTeamContent(content, () => api.get('/api/shell/directory', ShellDirectorySchema))
-      client.setQueryData(userKeys.all, data.people)
-      client.setQueryData(agentKeys.retired(content.generation), data.retiredAgentIds)
-      if (me) client.setQueryData(integratedProductsKey({ userId: me.user.id, organizationId: me.context.organizationId,
-        teamId: me.context.teamId, isOrganizationAdmin: me.user.roleIds.includes('owner') || me.user.roleIds.includes('admin') }), data.products)
-      client.setQueryData(channelKeys.all, data.channels)
-      client.setQueryData(projectKeys.all, data.projects)
-      client.setQueryData(teamKeys.all, data.teams)
-      client.setQueryData(favoriteKeys.all, data.favorites)
-      client.setQueryData(personalAssistantKeys.all, data.personalAssistant)
-      client.setQueryData(agentKeys.identities, data.agentIdentities)
+      const members = [
+        [userKeys.all, 'people'], [agentKeys.retired(content.generation), 'retiredAgentIds'],
+        [channelKeys.all, 'channels'], [projectKeys.all, 'projects'], [teamKeys.all, 'teams'],
+        [favoriteKeys.all, 'favorites'], [personalAssistantKeys.all, 'personalAssistant'],
+        [agentKeys.identities, 'agentIdentities'],
+      ] as const
+      for (const [queryKey, member] of members) seedCompositeMember(client, queryKey, data, member)
+      if (me) seedCompositeMember(client, integratedProductsKey({ userId: me.user.id,
+        organizationId: me.context.organizationId,
+        teamId: me.context.teamId, isOrganizationAdmin: me.user.roleIds.some(role => role === 'owner' || role === 'admin')
+      }), data, 'products')
       // REST snapshots start after the head acknowledgement. If an event came
       // during those snapshots, observers re-read on mount rather than missing
       // a change in the interval before their own handlers attach.

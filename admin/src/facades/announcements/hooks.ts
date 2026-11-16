@@ -1,4 +1,4 @@
-import { useShellReadPolicy } from '../realtime/shell-read-policy'
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -56,6 +56,7 @@ export const useBanner = () => {
   const policy = useShellReadPolicy()
   return useQuery<Banner | null>({
     enabled: policy.attentionEnabled,
+    ...useShellQuerySubscription(announcementKeys.banner),
     queryKey: announcementKeys.banner,
     queryFn: () => apiClient.get('/api/announcements/banner'),
     refetchInterval: policy.attentionPolling ? 60_000 : false,
@@ -187,6 +188,7 @@ export const useNewsSummary = ({ enabled = true }: { enabled?: boolean } = {}) =
   const { me } = useAuthSession()
   const policy = useShellReadPolicy()
   return useQuery<NewsFeed>({
+    ...useShellQuerySubscription(announcementKeys.newsSummary(me?.user.id)),
     queryKey: announcementKeys.newsSummary(me?.user.id),
     queryFn: () => apiClient.get('/api/news/summary'),
     enabled: enabled && Boolean(me?.user.id) && policy.attentionEnabled,

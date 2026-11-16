@@ -1,4 +1,4 @@
-import { shellSingleRead, ShellReadRefusal, type ShellRead } from './shell-operation.js'
+import { shellSingleRead, type ShellRead } from './shell-operation.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { PushSurface } from '@nessie/schemas'
 import {

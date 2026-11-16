@@ -1,4 +1,4 @@
-import { useShellReadPolicy } from '../realtime/shell-read-policy'
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { ApiClientError } from '@nessie/client-core'
 import { useMemo } from 'react'
 import { useEventStream } from '../realtime/event-stream'
@@ -13,6 +13,7 @@ export const useAgentIdentities = (enabled = true) => {
   const policy = useShellReadPolicy()
   const api = useApiClient()
   return useQuery<AgentIdentityRecord[]>({
+    ...useShellQuerySubscription(agentKeys.identities),
     queryKey: agentKeys.identities,
     queryFn: async () => {
       try { return await api.get('/api/agents/identities', AgentIdentityRecordSchema.array()) }

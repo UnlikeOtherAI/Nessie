@@ -1,4 +1,4 @@
-import { useShellReadPolicy } from '../realtime/shell-read-policy'
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { MAX_PAGE_LIMIT } from '@nessie/schemas'
@@ -130,6 +130,7 @@ export const useFailedWorkflowRuns = (enabled = true) => {
   const apiClient = useApiClient()
 
   return useQuery<WorkflowRunRecord[]>({
+    ...useShellQuerySubscription(workflowKeys.failedRuns),
     queryKey: workflowKeys.failedRuns,
     queryFn: () => apiClient.get('/api/workflow-runs?status=failed'),
     enabled: enabled && policy.attentionEnabled,

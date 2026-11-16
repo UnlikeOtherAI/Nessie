@@ -11,7 +11,6 @@ import {
   CreateUserBodySchema,
   UpdateUserRoleBodySchema,
   UserRecordSchema,
-  type UserRecord,
 } from '../contracts/users-presence.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { sendAvatarImage, sendAvatarNotFound } from './avatar-response.js'
@@ -30,7 +29,6 @@ import {
   createUserForOrganization,
   getOrganizationMembership,
   getOrganizationUserRecord,
-  listUsersForOrganization,
   toMemberDirectoryView,
   UoaIdentityMappingError,
 } from '../services/users.js'
@@ -69,7 +67,8 @@ export const registerUserRoutes = (
   const readUsers: ShellRead = async ({ actor: actorContext }) => {
     try {
       const users = await listSelectedTeamPeopleForDisplay(prisma, { organizationId: actorContext.tenant.organizationId,
-        teamId: selectedTeamIdOf(actorContext.tenant), identity: actorContext.actionContext.uoaIdentity }, identityDirectory)
+        teamId: selectedTeamIdOf(actorContext.tenant), identity: actorContext.actionContext.uoaIdentity,
+      }, identityDirectory)
       return UserRecordSchema.array().parse(isAdminActor(actorContext)
         ? users : toMemberDirectoryView(users, actorContext.actor.actorId))
     } catch (error) {

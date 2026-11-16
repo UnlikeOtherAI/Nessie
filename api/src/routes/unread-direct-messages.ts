@@ -1,9 +1,8 @@
-import { shellSingleRead, ShellReadRefusal, type ShellRead } from './shell-operation.js'
+import { shellSingleRead, type ShellRead } from './shell-operation.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { UnreadDirectMessagesResponseSchema } from '@nessie/schemas'
 
-import { createApiResponse } from '../lib/api.js'
 import { listUnreadDirectMessages } from '../services/unread-direct-messages.js'
 import type { RouteDeps } from './types.js'
 

@@ -8,6 +8,9 @@ export const createApiResponse = <T>(
 ): ApiResponse<T> => (meta ? { data, meta } : { data })
 
 export type ApiFailure = { status: number } & ApiError['error']
+export class ApiReadRefusal extends Error {
+  constructor(readonly failure: ApiFailure) { super(failure.message) }
+}
 export const createApiFailure = (
   status: number, code: string, message: string, field?: string, details?: unknown,
 ): ApiFailure => ({ status, code, message,

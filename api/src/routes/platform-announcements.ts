@@ -107,9 +107,11 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     const [articles, unreadCount] = await Promise.all([
       prisma.platformNewsArticle.findMany({ where: { publicationVersion: { not: null } },
         orderBy: { publicationVersion: 'desc' }, take: 1 }),
-      prisma.platformNewsArticle.count({ where: { publicationVersion: { gt: state?.lastSeenPublicationVersion ?? 0 } } }),
+      prisma.platformNewsArticle.count({ where: {
+        publicationVersion: { gt: state?.lastSeenPublicationVersion ?? 0 } } }),
     ])
-    return { articles: articles.map(articleForWire), unreadCount, notificationsMuted: state?.notificationsMuted ?? false }
+    return { articles: articles.map(articleForWire), unreadCount,
+      notificationsMuted: state?.notificationsMuted ?? false }
   }
 
   const reader = (request: FastifyRequest, reply: FastifyReply): string | null => {

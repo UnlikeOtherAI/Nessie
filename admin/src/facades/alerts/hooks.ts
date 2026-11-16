@@ -1,4 +1,4 @@
-import { useShellReadPolicy } from '../realtime/shell-read-policy'
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { useCallback } from 'react'
@@ -104,6 +104,7 @@ export const useAttentionSummary = () => {
   const policy = useShellReadPolicy()
   const apiClient = useApiClient()
   return useQuery<AttentionSummary>({
+    ...useShellQuerySubscription(alertKeys.summary),
     queryKey: alertKeys.summary,
     queryFn: () => apiClient.get('/api/alerts/summary'),
     enabled: policy.attentionEnabled,

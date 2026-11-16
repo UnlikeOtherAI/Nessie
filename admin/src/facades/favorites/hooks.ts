@@ -1,4 +1,4 @@
-import { useShellReadPolicy } from '../realtime/shell-read-policy'
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 
@@ -41,6 +41,7 @@ export const useFavorites = () => {
 
   return useQuery<FavoriteRecord[]>({
     enabled: policy.directoryEnabled,
+    ...useShellQuerySubscription(favoriteKeys.all),
     queryKey: favoriteKeys.all,
     queryFn: () => apiClient.get('/api/favorites'),
     staleTime: Infinity,

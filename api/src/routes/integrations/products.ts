@@ -1,4 +1,4 @@
-import { shellSingleRead, ShellReadRefusal, type ShellRead } from '../shell-operation.js'
+import { shellSingleRead, type ShellRead } from '../shell-operation.js'
 import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import {
@@ -105,7 +105,7 @@ export const registerIntegrationProductRoutes = (
       userId: actorContext.actor.actorId,
     })
 
-    return IntegratedProductResponseSchema.array(.parse(
+    return IntegratedProductResponseSchema.array().parse(
       await withTeamReadiness(products, actorContext, actorContext.tenant.teamId),
     )
   }

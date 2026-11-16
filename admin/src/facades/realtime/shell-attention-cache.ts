@@ -1,3 +1,5 @@
+import { seedCompositeMember, seedCompositeData, seedCompositeRefusal } from '../composite-cache'
+import type { CompositeRefusal } from '@nessie/schemas'
 import type { QueryClient, InfiniteData } from '@tanstack/react-query'
 import type { BillingAccess, MeResponse } from '@nessie/schemas'
 import type { PresenceListResponse, UnreadDirectMessagesResponse, WorkflowRunRecord } from '../../lib/api-client'
@@ -13,8 +15,9 @@ import { billingKeys } from '../billing/keys'
 import { authKeys } from '../auth/keys'
 
 export type ShellAttention = {
-  sessionMe: MeResponse
-  billingAccess: BillingAccess | null
+  refusals?: Record<string, CompositeRefusal>
+  sessionMe?: MeResponse
+  billingAccess?: BillingAccess | null
   summary?: AttentionSummary
   unreadDirectMessages?: UnreadDirectMessagesResponse
   threadActivity?: ThreadActivityResponse
@@ -27,27 +30,26 @@ export type ShellAttention = {
 
 /** Session preferences must reach FocusModeProvider above the per-team client. */
 export const seedShellAttention = (client: QueryClient, sessionClient: QueryClient, data: ShellAttention): void => {
-  const me = data.sessionMe
-  sessionClient.setQueryData(authKeys.me, me)
+  const me = data.sessionMe ?? sessionClient.getQueryData<MeResponse>(authKeys.me)
+  seedCompositeMember(sessionClient, authKeys.me, data, 'sessionMe')
+  if (!me) return
   const billingKey = billingKeys.access(me.user.id, me.context.organizationId, me.context.teamId, me.session.sessionId)
-  if (data.billingAccess !== null) {
-    client.setQueryData(billingKey, data.billingAccess)
-    sessionClient.setQueryData(billingKey, data.billingAccess)
+  seedCompositeMember(client, billingKey, data, 'billingAccess')
+  seedCompositeMember(sessionClient, billingKey, data, 'billingAccess')
+  for (const [key, member] of [[alertKeys.summary, 'summary'], [presenceKeys.all, 'presence'],
+    [workflowKeys.failedRuns, 'failedWorkflowRuns'], [announcementKeys.banner, 'banner'],
+    [announcementKeys.newsSummary(me.user.id), 'news'],
+    [authKeys.teamArchiveAccess(me.user.id, me.context.organizationId, me.context.teamId), 'archiveAccess']] as const) {
+    seedCompositeMember(client, key, data, member)
   }
-  if (data.summary) client.setQueryData(alertKeys.summary, data.summary)
-  if (data.unreadDirectMessages) client.setQueryData(threadKeys.unreadDirectMessages, data.unreadDirectMessages.items)
-  if (data.threadActivity) {
-    // Do not splice a new first-page cursor into a paginated Inbox snapshot.
-    const key = threadKeys.activity(false)
-    const current = client.getQueryData<InfiniteData<ThreadActivityResponse>>(key)
-    if (!current || current.pages.length <= 1) {
-      client.setQueryData(key, { pages: [data.threadActivity], pageParams: [undefined] })
-    }
+  const unreadKey = threadKeys.unreadDirectMessages
+  if (data.refusals?.unreadDirectMessages) seedCompositeRefusal(client, unreadKey, data.refusals.unreadDirectMessages)
+  else if (data.unreadDirectMessages) seedCompositeData(client, unreadKey, data.unreadDirectMessages.items)
+  const activityKey = threadKeys.activity(false)
+  if (data.refusals?.threadActivity) seedCompositeRefusal(client, activityKey, data.refusals.threadActivity)
+  else if (data.threadActivity) {
+    const current = client.getQueryData<InfiniteData<ThreadActivityResponse>>(activityKey)
+    if (!current || current.pages.length <= 1) seedCompositeData(client, activityKey, {
+      pages: [data.threadActivity], pageParams: [undefined] })
   }
-  if (data.presence) client.setQueryData(presenceKeys.all, data.presence)
-  if (data.failedWorkflowRuns) client.setQueryData(workflowKeys.failedRuns, data.failedWorkflowRuns)
-  if (data.archiveAccess) client.setQueryData(authKeys.teamArchiveAccess(me.user.id, me.context.organizationId, me.context.teamId),
-    data.archiveAccess)
-  if (data.banner !== undefined) client.setQueryData(announcementKeys.banner, data.banner)
-  if (data.news) client.setQueryData(announcementKeys.newsSummary(me.user.id), data.news)
 }

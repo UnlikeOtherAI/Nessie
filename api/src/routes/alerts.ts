@@ -1,5 +1,5 @@
 import { shellSingleRead, ShellReadRefusal, type ShellRead } from './shell-operation.js'
-import type { FastifyInstance, FastifyReply } from 'fastify'
+import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
 

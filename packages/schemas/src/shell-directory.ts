@@ -30,4 +30,5 @@ export const ShellDirectoryMembersSchema = z.object({
 
 export const ShellDirectorySchema = ShellDirectoryMembersSchema.partial().extend({
   refusals: z.record(CompositeRefusalSchema),
-}).superRefine((value, context) => validateCompositeOutcomes(value, Object.keys(ShellDirectoryMembersSchema.shape), context))
+}).superRefine((value, context) => validateCompositeOutcomes(value,
+  Object.keys(ShellDirectoryMembersSchema.shape), context))

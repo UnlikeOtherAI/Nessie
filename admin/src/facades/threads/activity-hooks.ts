@@ -1,4 +1,4 @@
-import { useShellReadPolicy } from '../realtime/shell-read-policy'
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { unreadDirectMessageRefresh } from './unread-direct-message-refresh'
 import { invalidateThreadReadProjections } from './read-invalidation'
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
@@ -106,6 +106,7 @@ export const useThreadActivity = ({ unreadOnly = false }: { unreadOnly?: boolean
   const policy = useShellReadPolicy()
   const apiClient = useApiClient()
   const query = useInfiniteQuery<ThreadActivityResponse>({
+    ...useShellQuerySubscription(threadKeys.activity(unreadOnly)),
     queryKey: threadKeys.activity(unreadOnly),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => {

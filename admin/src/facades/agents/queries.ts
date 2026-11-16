@@ -1,4 +1,4 @@
-import { useShellReadPolicy } from '../realtime/shell-read-policy'
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { z } from 'zod'
 import { useCallback, useMemo } from 'react'
 import { ApiClientError } from '@nessie/client-core'
@@ -513,6 +513,7 @@ export const useRetiredAgentIds = () => {
   const api = useApiClient()
   const content = useTeamContentContext()
   return useQuery<string[]>({
+    ...useShellQuerySubscription(agentKeys.retired(content.generation)),
     queryKey: agentKeys.retired(content.generation),
     queryFn: () => runInAdmittedTeamContent(content, () => api.get('/api/agents/retired-identities', z.string().uuid().array())),
     enabled: content.key !== null && policy.directoryEnabled,

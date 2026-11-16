@@ -1,4 +1,4 @@
-import { useShellReadPolicy } from '../realtime/shell-read-policy'
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { useQuery } from '@tanstack/react-query'
 
 import type {
@@ -13,6 +13,7 @@ export const useUnreadDirectMessages = () => {
   const apiClient = useApiClient()
 
   return useQuery<UnreadDirectMessageRecord[]>({
+    ...useShellQuerySubscription(threadKeys.unreadDirectMessages),
     queryKey: threadKeys.unreadDirectMessages,
     queryFn: async () => {
       const response = await apiClient.get<UnreadDirectMessagesResponse>(

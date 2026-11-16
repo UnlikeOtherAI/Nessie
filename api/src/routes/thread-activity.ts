@@ -3,7 +3,6 @@ import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
 import { ListThreadActivityQuerySchema, ThreadActivityResponseSchema } from '../contracts/thread-activity.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listThreadActivity, ThreadActivityReadChangedError } from '../services/thread-activity.js'
 import type { RouteDeps } from './types.js'
 

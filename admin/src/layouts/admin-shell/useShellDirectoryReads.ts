@@ -14,9 +14,9 @@ export const useShellDirectoryReads = () => {
   const projectsQuery = useProjects()
   const { data: teams = [] } = useTeams()
   const agents = useAgentMenu('visible') ?? []
-  const allScopeAgents = useAgentMenu('all') ?? []
+  const allScopeAgents = useAgentMenu('all')
   const systemAgents = useMemo(
-    () => allScopeAgents.filter((agent) => agent.systemManaged === true), [allScopeAgents],
+    () => (allScopeAgents ?? []).filter((agent) => agent.systemManaged === true), [allScopeAgents],
   )
   const { data: favorites = [] } = useFavorites()
   const usersQuery = useUsers()

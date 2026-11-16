@@ -1,4 +1,4 @@
-import { useShellReadPolicy } from '../realtime/shell-read-policy'
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { useMemo } from 'react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
@@ -42,6 +42,7 @@ export const useIntegratedProducts = () => {
   const scope = useIntegrationQueryScope()
 
   return useQuery<IntegratedProductResponse[]>({
+    ...useShellQuerySubscription(scope ? integratedProductsKey(scope) : integratedProductsKeyPrefix),
     queryKey: scope
       ? integratedProductsKey(scope)
       : [...integratedProductsKeyPrefix, 'signed-out'],

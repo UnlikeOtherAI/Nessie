@@ -28,7 +28,8 @@ export const registerShellAttentionRoutes = (app: FastifyInstance, deps: RouteDe
     reply.header('Cache-Control', 'private, no-store')
     const read = shellReadContext(actor, request, {})
     const session = await readShellComposite(request, {
-      sessionMe: () => readAuthMe(deps, { actor, authenticatedState: state, uoaReadScope: read.uoaReadScope, ip: request.ip }),
+      sessionMe: () => readAuthMe(deps, { actor, authenticatedState: state,
+        uoaReadScope: read.uoaReadScope, ip: request.ip }),
       billingAccess: () => actor.actionContext.uoaIdentity ? readBillingAccess(deps, read) : Promise.resolve(null),
     }, { sessionMe: '/api/auth/me', billingAccess: '/api/billing/access' })
     const billing = BillingAccessSchema.safeParse('billingAccess' in session ? session.billingAccess : undefined)

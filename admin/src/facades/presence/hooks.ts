@@ -1,4 +1,4 @@
-import { useShellReadPolicy } from '../realtime/shell-read-policy'
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type { PresenceListResponse, PresenceManualState } from '../../lib/api-client'
@@ -12,6 +12,7 @@ export const usePresenceList = (enabled: boolean) => {
   const apiClient = useApiClient()
 
   return useQuery<PresenceListResponse>({
+    ...useShellQuerySubscription(presenceKeys.all),
     queryKey: presenceKeys.all,
     queryFn: () => apiClient.get('/api/presence'),
     enabled: enabled && policy.attentionEnabled,

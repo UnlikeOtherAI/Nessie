@@ -1,4 +1,4 @@
-import { useShellReadPolicy } from '../realtime/shell-read-policy'
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { refreshPersonDirectory } from './directory-realtime'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
@@ -12,6 +12,7 @@ export const useUsers = (enabled = true) => {
 
   return useQuery<UserRecord[]>({
     enabled: enabled && policy.directoryEnabled,
+    ...useShellQuerySubscription(userKeys.all),
     queryKey: userKeys.all,
     queryFn: () => apiClient.get('/api/users'),
   })
