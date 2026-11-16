@@ -141,10 +141,10 @@
       "heading": "Odoo",
       "purpose": "连接 Odoo 账号后，代理可以读取联系人、产品和销售订单等记录。此连接为只读，访问权限遵循 Odoo 账号的权限设置。",
       "where": "打开 <strong>Apps</strong>，找到 <strong>Verified by Nessie</strong> 货架并选择 <strong>Odoo</strong>。查看详情，选择谁可以使用此连接，然后确认 <strong>Connect Odoo</strong>。",
-      "before": "请使用具有外部 API 访问权限的 Custom 套餐以及 Odoo 19 或更高版本。在 <strong>Preferences → Account Security → New API Key</strong> 中创建 API 密钥。请参阅 <odooApi>Odoo 外部 JSON-2 API 指南</odooApi>。准备好 Odoo 网站的 HTTPS 地址。仅当服务器需要时才填写数据库名称。",
+      "before": "请使用具有外部 API 访问权限的 Odoo 19 或更高版本。Odoo Online 需要 Custom 套餐。在 <strong>Preferences → Account Security → New API Key</strong> 中创建 API 密钥。请参阅 <odooApi>Odoo 外部 JSON-2 API 指南</odooApi>。准备好 Odoo 网站的 HTTPS 地址。仅当服务器需要时才填写数据库名称。",
       "steps": [
-        "选择 <strong>Add a key</strong>。",
-        "输入 Odoo 网站的 HTTPS 地址、可选的数据库名称和 API 密钥。选择 <strong>Save key</strong> 以连接。",
+        "选择 <strong>Add the key</strong>。",
+        "对于项目或频道连接，请选择 <strong>Shared key</strong>，这样获得访问权限的代理才能使用。<strong>Personal key</strong> 仅适用于代表你运行的任务。输入 Odoo 网站的 HTTPS 地址、可选的数据库名称和 API 密钥，然后选择 <strong>Save key</strong>。",
         "Nessie 检查连接后，即可供你选择的对象使用。"
       ],
       "goodToKnow": "只能在已遮蔽的输入框中填写 API 密钥，切勿在对话中发送。代理可根据 Odoo 账号的权限读取联系人、产品和销售订单等记录，但不能更改 Odoo 记录。在 <strong>Accounts</strong> 中可以重新连接、刷新或断开账号。 除非拒绝访问，否则个人连接可供你运行中的代理使用。对于项目或频道连接，请在 <strong>Agents with access</strong> 中向每个代理授予访问权限。"
@@ -155,10 +155,10 @@
       "where": "打开 <strong>Apps</strong>，找到 <strong>Verified by Nessie</strong> 货架并选择 <strong>Google Analytics</strong>。查看详情，选择谁可以使用此连接，然后确认 <strong>Connect Google Analytics</strong>。",
       "before": "使用有权读取所需 GA4 媒体资源的 Google 账号登录。如果无法登录，请联系 Nessie 管理员配置 Google Analytics 连接。",
       "steps": [
-        "选择 <strong>Connect Google Analytics</strong>，登录 Google，并批准 Google Analytics 只读访问权限。",
+        "登录 Google 并批准 Google Analytics 只读访问权限。",
         "Nessie 检查连接后，即可供你选择的对象使用。"
       ],
-      "goodToKnow": "此连接不能更改 Analytics 设置或数据。在 <strong>Accounts</strong> 中可以刷新访问权限或断开连接。 除非拒绝访问，否则个人连接可供你运行中的代理使用。对于项目或频道连接，请在 <strong>Agents with access</strong> 中向每个代理授予访问权限。"
+      "goodToKnow": "此连接不能更改 Analytics 设置或数据。在 <strong>Accounts</strong> 中可以刷新访问权限或断开连接。 除非拒绝访问，否则个人连接可供你运行中的代理使用。对于项目或频道连接，请在 <strong>Agents with access</strong> 中向每个代理授予访问权限。 项目或频道连接不会共享你的 Google 登录信息；每位在运行中使用该连接的人都必须连接自己的 Google 账号。"
     }
   }
 }

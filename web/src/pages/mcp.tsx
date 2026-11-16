@@ -89,7 +89,11 @@ export const McpPage = () => {
       <p>
         <Rich
           tags={{
-            odooApi: (children) => <a href="https://www.odoo.com/documentation/19.0/developer/reference/external_api.html">{children}</a>,
+            odooApi: (children) => (
+              <a href="https://www.odoo.com/documentation/19.0/developer/reference/external_api.html">
+                {children}
+              </a>
+            ),
           }}
           text={copy.officialConnectors.odoo.before}
         />

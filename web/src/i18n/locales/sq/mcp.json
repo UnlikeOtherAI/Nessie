@@ -141,10 +141,10 @@
       "heading": "Odoo",
       "purpose": "Lidhni një llogari Odoo që agjenti të mund të lexojë regjistrime si kontaktet, produktet dhe porositë e shitjes. Lidhja është vetëm për lexim dhe qasja ndjek lejet e llogarisë Odoo.",
       "where": "Hapni <strong>Apps</strong>, gjeni raftin <strong>Verified by Nessie</strong> dhe zgjidhni <strong>Odoo</strong>. Shqyrtoni hollësitë, zgjidhni kush mund ta përdorë lidhjen dhe konfirmoni <strong>Connect Odoo</strong>.",
-      "before": "Përdorni Odoo 19 ose më të ri me planin Custom dhe qasje në API-në e jashtme. Krijoni një çelës API te <strong>Preferences → Account Security → New API Key</strong>. Shihni <odooApi>udhëzuesin e Odoo për API-në e jashtme JSON-2</odooApi>. Përgatitni adresën HTTPS të faqes suaj Odoo. Shtoni emrin e bazës së të dhënave vetëm nëse e kërkon serveri.",
+      "before": "Përdorni Odoo 19 ose më të ri me qasje në API-në e jashtme. Odoo Online kërkon planin Custom. Krijoni një çelës API te <strong>Preferences → Account Security → New API Key</strong>. Shihni <odooApi>udhëzuesin e Odoo për API-në e jashtme JSON-2</odooApi>. Përgatitni adresën HTTPS të faqes suaj Odoo. Shtoni emrin e bazës së të dhënave vetëm nëse e kërkon serveri.",
       "steps": [
-        "Zgjidhni <strong>Add a key</strong>.",
-        "Vendosni adresën HTTPS të faqes Odoo, emrin opsional të bazës së të dhënave dhe çelësin API. Zgjidhni <strong>Save key</strong> për t'u lidhur.",
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Për një lidhje projekti ose kanali, zgjidhni <strong>Shared key</strong> që agjentët me qasje të miratuar ta përdorin. <strong>Personal key</strong> funksionon vetëm në ekzekutime në emrin tuaj. Vendosni adresën HTTPS të faqes Odoo, emrin opsional të bazës së të dhënave dhe çelësin API, pastaj zgjidhni <strong>Save key</strong>.",
         "Pasi Nessie të kontrollojë lidhjen, ajo është gati për audiencën që zgjodhët."
       ],
       "goodToKnow": "Vendoseni çelësin API vetëm në fushën e maskuar, asnjëherë në bisedë. Agjentët mund të lexojnë regjistrime si kontaktet, produktet dhe porositë e shitjes sipas lejeve të llogarisë Odoo, por nuk mund t'i ndryshojnë ato. Te <strong>Accounts</strong> mund ta rilidhni, rifreskoni ose shkëputni llogarinë. Një lidhje personale është e disponueshme për agjentët në ekzekutimet tuaja, përveç rastit kur u mohohet qasja. Për lidhjen e projektit ose kanalit, jepini qasje çdo agjenti te <strong>Agents with access</strong>."
@@ -155,10 +155,10 @@
       "where": "Hapni <strong>Apps</strong>, gjeni raftin <strong>Verified by Nessie</strong> dhe zgjidhni <strong>Google Analytics</strong>. Shqyrtoni hollësitë, zgjidhni kush mund ta përdorë lidhjen dhe konfirmoni <strong>Connect Google Analytics</strong>.",
       "before": "Hyni me një llogari Google që mund të lexojë pronat GA4 që ju duhen. Nëse hyrja nuk është e disponueshme, kërkojini administratorit të Nessie të konfigurojë lidhjen Google Analytics.",
       "steps": [
-        "Zgjidhni <strong>Connect Google Analytics</strong>, hyni në Google dhe miratoni qasje vetëm për lexim në Google Analytics.",
+        "Hyni në Google dhe miratoni qasje vetëm për lexim në Google Analytics.",
         "Pasi Nessie të kontrollojë lidhjen, ajo është gati për audiencën që zgjodhët."
       ],
-      "goodToKnow": "Lidhja nuk mund të ndryshojë cilësimet ose të dhënat e Analytics. Te <strong>Accounts</strong> mund të rifreskoni qasjen ose ta shkëputni. Një lidhje personale është e disponueshme për agjentët në ekzekutimet tuaja, përveç rastit kur u mohohet qasja. Për lidhjen e projektit ose kanalit, jepini qasje çdo agjenti te <strong>Agents with access</strong>."
+      "goodToKnow": "Lidhja nuk mund të ndryshojë cilësimet ose të dhënat e Analytics. Te <strong>Accounts</strong> mund të rifreskoni qasjen ose ta shkëputni. Një lidhje personale është e disponueshme për agjentët në ekzekutimet tuaja, përveç rastit kur u mohohet qasja. Për lidhjen e projektit ose kanalit, jepini qasje çdo agjenti te <strong>Agents with access</strong>. Lidhja e projektit ose kanalit nuk ndan hyrjen tuaj në Google; çdo person, ekzekutimet e të cilit e përdorin, duhet të lidhë llogarinë e vet Google."
     }
   }
 }

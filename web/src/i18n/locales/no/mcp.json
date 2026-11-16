@@ -141,10 +141,10 @@
       "heading": "Odoo",
       "purpose": "Koble til en Odoo-konto slik at en agent kan lese oppføringer som kontakter, produkter og salgsordrer. Tilkoblingen er skrivebeskyttet, og tilgangen følger tillatelsene til Odoo-kontoen.",
       "where": "Åpne <strong>Apps</strong>, finn hyllen <strong>Verified by Nessie</strong>, og velg <strong>Odoo</strong>. Se gjennom detaljene, velg hvem som kan bruke tilkoblingen, og bekreft <strong>Connect Odoo</strong>.",
-      "before": "Bruk Odoo 19 eller nyere med Custom-abonnement og tilgang til det eksterne API-et. Opprett en API-nøkkel under <strong>Preferences → Account Security → New API Key</strong>. Se <odooApi>Odoos veiledning for det eksterne JSON-2-API-et</odooApi>. Ha HTTPS-adressen til Odoo-nettstedet klart. Legg til databasenavnet bare hvis serveren krever det.",
+      "before": "Bruk Odoo 19 eller nyere med tilgang til det eksterne API-et. Odoo Online krever et Custom-abonnement. Opprett en API-nøkkel under <strong>Preferences → Account Security → New API Key</strong>. Se <odooApi>Odoos veiledning for det eksterne JSON-2-API-et</odooApi>. Ha HTTPS-adressen til Odoo-nettstedet klart. Legg til databasenavnet bare hvis serveren krever det.",
       "steps": [
-        "Velg <strong>Add a key</strong>.",
-        "Skriv inn HTTPS-adressen til Odoo-nettstedet, eventuelt databasenavnet og API-nøkkelen. Velg <strong>Save key</strong> for å koble til.",
+        "Velg <strong>Add the key</strong>.",
+        "Velg <strong>Shared key</strong> for en prosjekt- eller kanalkobling, slik at agenter med tilgang kan bruke nøkkelen. <strong>Personal key</strong> fungerer bare i kjøringer på dine vegne. Skriv inn HTTPS-adressen til Odoo-nettstedet, eventuelt databasenavnet og API-nøkkelen, og velg deretter <strong>Save key</strong>.",
         "Når Nessie har kontrollert tilkoblingen, er den klar for målgruppen du valgte."
       ],
       "goodToKnow": "Skriv bare inn API-nøkkelen i det maskerte feltet, aldri i en samtale. Agenter kan lese oppføringer som kontakter, produkter og salgsordrer i henhold til tillatelsene til Odoo-kontoen, men kan ikke endre Odoo-oppføringer. Under <strong>Accounts</strong> kan du koble til kontoen på nytt, oppdatere eller koble den fra. En personlig tilkobling er tilgjengelig for agenter i dine kjøringer med mindre tilgangen er avslått. For en prosjekt- eller kanalkobling gir du hver agent tilgang under <strong>Agents with access</strong>."
@@ -155,10 +155,10 @@
       "where": "Åpne <strong>Apps</strong>, finn hyllen <strong>Verified by Nessie</strong>, og velg <strong>Google Analytics</strong>. Se gjennom detaljene, velg hvem som kan bruke tilkoblingen, og bekreft <strong>Connect Google Analytics</strong>.",
       "before": "Logg på med en Google-konto som kan lese GA4-egenskapene du trenger. Hvis pålogging ikke er tilgjengelig, ber du Nessie-administratoren konfigurere Google Analytics-tilkoblingen.",
       "steps": [
-        "Velg <strong>Connect Google Analytics</strong>, logg på Google, og godkjenn skrivebeskyttet tilgang til Google Analytics.",
+        "Logg på Google og godkjenn skrivebeskyttet tilgang til Google Analytics.",
         "Når Nessie har kontrollert tilkoblingen, er den klar for målgruppen du valgte."
       ],
-      "goodToKnow": "Tilkoblingen kan ikke endre Analytics-innstillinger eller data. Under <strong>Accounts</strong> kan du oppdatere tilgangen eller koble fra. En personlig tilkobling er tilgjengelig for agenter i dine kjøringer med mindre tilgangen er avslått. For en prosjekt- eller kanalkobling gir du hver agent tilgang under <strong>Agents with access</strong>."
+      "goodToKnow": "Tilkoblingen kan ikke endre Analytics-innstillinger eller data. Under <strong>Accounts</strong> kan du oppdatere tilgangen eller koble fra. En personlig tilkobling er tilgjengelig for agenter i dine kjøringer med mindre tilgangen er avslått. For en prosjekt- eller kanalkobling gir du hver agent tilgang under <strong>Agents with access</strong>. En prosjekt- eller kanalkobling deler ikke Google-påloggingen din; hver person hvis kjøringer bruker den, må koble til sin egen Google-konto."
     }
   }
 }

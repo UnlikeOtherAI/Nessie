@@ -141,10 +141,10 @@
       "heading": "Odoo",
       "purpose": "Ühenda Odoo konto, et agent saaks lugeda kirjeid, näiteks kontakte, tooteid ja müügitellimusi. Ühendus on kirjutuskaitstud ning juurdepääs järgib Odoo konto õigusi.",
       "where": "Ava <strong>Apps</strong>, leia riiul <strong>Verified by Nessie</strong> ja vali <strong>Odoo</strong>. Vaata üksikasjad üle, vali, kes võib ühendust kasutada, ja kinnita <strong>Connect Odoo</strong>.",
-      "before": "Kasuta Odoo versiooni 19 või uuemat Custom-paketiga, mis võimaldab välise API kasutust. Loo API-võti menüüs <strong>Preferences → Account Security → New API Key</strong>. Vaata <odooApi>Odoo välise JSON-2 API juhendit</odooApi>. Hoia Odoo veebisaidi HTTPS-aadress käepärast. Lisa andmebaasi nimi ainult siis, kui server seda nõuab.",
+      "before": "Kasuta Odoo versiooni 19 või uuemat koos välise API juurdepääsuga. Odoo Online'i jaoks on vaja Custom-paketti. Loo API-võti menüüs <strong>Preferences → Account Security → New API Key</strong>. Vaata <odooApi>Odoo välise JSON-2 API juhendit</odooApi>. Hoia Odoo veebisaidi HTTPS-aadress käepärast. Lisa andmebaasi nimi ainult siis, kui server seda nõuab.",
       "steps": [
-        "Vali <strong>Add a key</strong>.",
-        "Sisesta Odoo veebisaidi HTTPS-aadress, soovi korral andmebaasi nimi ja API-võti. Ühendamiseks vali <strong>Save key</strong>.",
+        "Vali <strong>Add the key</strong>.",
+        "Vali projekti- või kanaliühenduse jaoks <strong>Shared key</strong>, et juurdepääsu saanud agendid saaksid seda kasutada. <strong>Personal key</strong> toimib ainult sinu nimel käitatavates protsessides. Sisesta Odoo veebisaidi HTTPS-aadress, soovi korral andmebaasi nimi ja API-võti ning vali seejärel <strong>Save key</strong>.",
         "Kui Nessie on ühenduse kontrollinud, on see valitud sihtrühma jaoks valmis."
       ],
       "goodToKnow": "Sisesta API-võti ainult maskitud väljale, mitte kunagi vestlusse. Agendid saavad lugeda kirjeid, näiteks kontakte, tooteid ja müügitellimusi vastavalt Odoo konto õigustele, kuid ei saa kirjeid muuta. Jaotises <strong>Accounts</strong> saad konto uuesti ühendada, värskendada või katkestada. Isiklik ühendus on sinu käivitatud agentidele saadaval, kui neile pole juurdepääsu keelatud. Projekti- või kanaliühenduse korral anna igale agendile juurdepääs jaotises <strong>Agents with access</strong>."
@@ -155,10 +155,10 @@
       "where": "Ava <strong>Apps</strong>, leia riiul <strong>Verified by Nessie</strong> ja vali <strong>Google Analytics</strong>. Vaata üksikasjad üle, vali, kes võib ühendust kasutada, ja kinnita <strong>Connect Google Analytics</strong>.",
       "before": "Logi sisse Google'i kontoga, millel on vajalikule GA4 atribuudile lugemisõigus. Kui sisselogimine pole saadaval, palu Nessie administraatoril Google Analyticsi ühendus seadistada.",
       "steps": [
-        "Vali <strong>Connect Google Analytics</strong>, logi Google'isse sisse ja kinnita Google Analyticsi lugemisõigus.",
+        "Logi Google'i sisse ja kinnita Google Analyticsi lugemisõigus.",
         "Kui Nessie on ühenduse kontrollinud, on see valitud sihtrühma jaoks valmis."
       ],
-      "goodToKnow": "Ühendus ei saa Analyticsi seadeid ega andmeid muuta. Jaotises <strong>Accounts</strong> saad juurdepääsu värskendada või ühenduse katkestada. Isiklik ühendus on sinu käivitatud agentidele saadaval, kui neile pole juurdepääsu keelatud. Projekti- või kanaliühenduse korral anna igale agendile juurdepääs jaotises <strong>Agents with access</strong>."
+      "goodToKnow": "Ühendus ei saa Analyticsi seadeid ega andmeid muuta. Jaotises <strong>Accounts</strong> saad juurdepääsu värskendada või ühenduse katkestada. Isiklik ühendus on sinu käivitatud agentidele saadaval, kui neile pole juurdepääsu keelatud. Projekti- või kanaliühenduse korral anna igale agendile juurdepääs jaotises <strong>Agents with access</strong>. Projekti- või kanaliühendus ei jaga sinu Google'i sisselogimist; iga inimene, kelle käivitused seda kasutavad, peab ühendama oma Google'i konto."
     }
   }
 }

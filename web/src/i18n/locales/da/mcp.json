@@ -141,10 +141,10 @@
       "heading": "Odoo",
       "purpose": "Forbind en Odoo-konto, så en agent kan læse poster som kontakter, produkter og salgsordrer. Forbindelsen er skrivebeskyttet, og adgangen følger Odoo-kontoens tilladelser.",
       "where": "Åbn <strong>Apps</strong>, find hylden <strong>Verified by Nessie</strong>, og vælg <strong>Odoo</strong>. Gennemgå oplysningerne, vælg hvem der må bruge forbindelsen, og bekræft <strong>Connect Odoo</strong>.",
-      "before": "Brug Odoo 19 eller nyere med en Custom-plan og adgang til den eksterne API. Opret en API-nøgle under <strong>Preferences → Account Security → New API Key</strong>. Se <odooApi>Odoos vejledning til den eksterne JSON-2 API</odooApi>. Hav HTTPS-adressen til dit Odoo-websted klar. Tilføj kun databasenavnet, hvis din server kræver det.",
+      "before": "Brug Odoo 19 eller nyere med adgang til det eksterne API. Odoo Online kræver en Custom-plan. Opret en API-nøgle under <strong>Preferences → Account Security → New API Key</strong>. Se <odooApi>Odoos vejledning til det eksterne JSON-2 API</odooApi>. Hav HTTPS-adressen til dit Odoo-websted klar. Tilføj databasenavnet kun hvis din server kræver det.",
       "steps": [
-        "Vælg <strong>Add a key</strong>.",
-        "Indtast HTTPS-adressen til dit Odoo-websted, det valgfrie databasenavn og API-nøglen. Vælg <strong>Save key</strong> for at forbinde.",
+        "Vælg <strong>Add the key</strong>.",
+        "Vælg <strong>Shared key</strong> til en projekt- eller kanalforbindelse, så agenter med adgang kan bruge den. En <strong>Personal key</strong> virker kun i kørsler på dine vegne. Indtast HTTPS-adressen til dit Odoo-websted, et eventuelt databasenavn og API-nøglen, og vælg derefter <strong>Save key</strong>.",
         "Når Nessie har kontrolleret forbindelsen, er den klar til den målgruppe, du valgte."
       ],
       "goodToKnow": "Indtast kun API-nøglen i det maskerede felt, aldrig i en samtale. Agenter kan læse poster som kontakter, produkter og salgsordrer i henhold til Odoo-kontoens tilladelser; de kan ikke ændre Odoo-poster. Under <strong>Accounts</strong> kan du forbinde kontoen igen, opdatere eller afbryde den. En personlig forbindelse er tilgængelig for agenter i dine kørsler, medmindre adgangen er afvist. For en projekt- eller kanalforbindelse skal du give hver agent adgang under <strong>Agents with access</strong>."
@@ -155,10 +155,10 @@
       "where": "Åbn <strong>Apps</strong>, find hylden <strong>Verified by Nessie</strong>, og vælg <strong>Google Analytics</strong>. Gennemgå oplysningerne, vælg hvem der må bruge forbindelsen, og bekræft <strong>Connect Google Analytics</strong>.",
       "before": "Log ind med en Google-konto, der kan læse de GA4-ejendomme, du har brug for. Hvis login ikke er tilgængeligt, kan du bede din Nessie-administrator om at konfigurere Google Analytics-forbindelsen.",
       "steps": [
-        "Vælg <strong>Connect Google Analytics</strong>, log ind hos Google, og godkend skrivebeskyttet adgang til Google Analytics.",
+        "Log ind hos Google, og godkend skrivebeskyttet adgang til Google Analytics.",
         "Når Nessie har kontrolleret forbindelsen, er den klar til den målgruppe, du valgte."
       ],
-      "goodToKnow": "Forbindelsen kan ikke ændre Analytics-indstillinger eller data. Under <strong>Accounts</strong> kan du opdatere adgangen eller afbryde forbindelsen. En personlig forbindelse er tilgængelig for agenter i dine kørsler, medmindre adgangen er afvist. For en projekt- eller kanalforbindelse skal du give hver agent adgang under <strong>Agents with access</strong>."
+      "goodToKnow": "Forbindelsen kan ikke ændre Analytics-indstillinger eller data. Under <strong>Accounts</strong> kan du opdatere adgangen eller afbryde forbindelsen. En personlig forbindelse er tilgængelig for agenter i dine kørsler, medmindre adgangen er afvist. For en projekt- eller kanalforbindelse skal du give hver agent adgang under <strong>Agents with access</strong>. En projekt- eller kanalforbindelse deler ikke dit Google-login; hver person, hvis kørsler bruger den, skal forbinde sin egen Google-konto."
     }
   }
 }

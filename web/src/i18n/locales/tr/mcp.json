@@ -141,10 +141,10 @@
       "heading": "Odoo",
       "purpose": "Bir ajanın kişiler, ürünler ve satış siparişleri gibi kayıtları okuyabilmesi için bir Odoo hesabı bağlayın. Bağlantı salt okunurdur ve erişim Odoo hesabının izinlerine tabidir.",
       "where": "<strong>Apps</strong> bölümünü açın, <strong>Verified by Nessie</strong> rafını bulun ve <strong>Odoo</strong>'yu seçin. Ayrıntıları inceleyin, bağlantıyı kimlerin kullanabileceğini seçin ve <strong>Connect Odoo</strong> işlemini onaylayın.",
-      "before": "Harici API erişimi bulunan Custom planında Odoo 19 veya daha yenisini kullanın. <strong>Preferences → Account Security → New API Key</strong> bölümünden API anahtarı oluşturun. <odooApi>Odoo harici JSON-2 API kılavuzuna</odooApi> bakın. Odoo web sitenizin HTTPS adresini hazır bulundurun. Veritabanı adını yalnızca sunucunuz gerektiriyorsa ekleyin.",
+      "before": "Harici API erişimi olan Odoo 19 veya daha yenisini kullanın. Odoo Online için Custom planı gerekir. <strong>Preferences → Account Security → New API Key</strong> bölümünden API anahtarı oluşturun. <odooApi>Odoo harici JSON-2 API kılavuzuna</odooApi> bakın. Odoo web sitenizin HTTPS adresini hazır bulundurun. Veritabanı adını yalnızca sunucunuz gerektiriyorsa ekleyin.",
       "steps": [
-        "<strong>Add a key</strong> seçeneğini seçin.",
-        "Odoo web sitenizin HTTPS adresini, isteğe bağlı veritabanı adını ve API anahtarını girin. Bağlanmak için <strong>Save key</strong> seçeneğini seçin.",
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "Proje veya kanal bağlantısı için erişim verilen ajanların kullanabilmesi amacıyla <strong>Shared key</strong> seçin. <strong>Personal key</strong> yalnızca sizin adınıza çalışan işlemlerde kullanılabilir. Odoo web sitenizin HTTPS adresini, isteğe bağlı veritabanı adını ve API anahtarını girin, ardından <strong>Save key</strong> seçeneğini seçin.",
         "Nessie bağlantıyı denetledikten sonra seçtiğiniz kitle için hazır olur."
       ],
       "goodToKnow": "API anahtarını yalnızca maskeli alana girin; sohbete asla yazmayın. Ajanlar Odoo hesabının izinlerine göre kişiler, ürünler ve satış siparişleri gibi kayıtları okuyabilir, ancak Odoo kayıtlarını değiştiremez. <strong>Accounts</strong> bölümünden hesabı yeniden bağlayabilir, yenileyebilir veya bağlantıyı kesebilirsiniz. Kişisel bağlantı, erişim reddedilmediği sürece kendi çalıştırmalarınızdaki ajanlar tarafından kullanılabilir. Proje veya kanal bağlantısı için <strong>Agents with access</strong> bölümünden her ajana erişim izni verin."
@@ -155,10 +155,10 @@
       "where": "<strong>Apps</strong> bölümünü açın, <strong>Verified by Nessie</strong> rafını bulun ve <strong>Google Analytics</strong>'i seçin. Ayrıntıları inceleyin, bağlantıyı kimlerin kullanabileceğini seçin ve <strong>Connect Google Analytics</strong> işlemini onaylayın.",
       "before": "Gereken GA4 mülklerini okuyabilen bir Google hesabıyla oturum açın. Oturum açma kullanılamıyorsa Nessie yöneticinizden Google Analytics bağlantısını yapılandırmasını isteyin.",
       "steps": [
-        "<strong>Connect Google Analytics</strong> seçeneğini seçin, Google'da oturum açın ve Google Analytics salt okunur erişimini onaylayın.",
+        "Google'da oturum açın ve Google Analytics salt okunur erişimini onaylayın.",
         "Nessie bağlantıyı denetledikten sonra seçtiğiniz kitle için hazır olur."
       ],
-      "goodToKnow": "Bağlantı Analytics ayarlarını veya verilerini değiştiremez. <strong>Accounts</strong> bölümünden erişimi yenileyebilir veya bağlantıyı kesebilirsiniz. Kişisel bağlantı, erişim reddedilmediği sürece kendi çalıştırmalarınızdaki ajanlar tarafından kullanılabilir. Proje veya kanal bağlantısı için <strong>Agents with access</strong> bölümünden her ajana erişim izni verin."
+      "goodToKnow": "Bağlantı Analytics ayarlarını veya verilerini değiştiremez. <strong>Accounts</strong> bölümünden erişimi yenileyebilir veya bağlantıyı kesebilirsiniz. Kişisel bağlantı, erişim reddedilmediği sürece kendi çalıştırmalarınızdaki ajanlar tarafından kullanılabilir. Proje veya kanal bağlantısı için <strong>Agents with access</strong> bölümünden her ajana erişim izni verin. Proje veya kanal bağlantısı Google oturum açma bilgilerinizi paylaşmaz; bu bağlantıyı çalıştırmalarında kullanan herkes kendi Google hesabını bağlamalıdır."
     }
   }
 }

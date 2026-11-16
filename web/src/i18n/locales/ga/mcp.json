@@ -141,10 +141,10 @@
       "heading": "Odoo",
       "purpose": "Ceangail cuntas Odoo ionas gur féidir le gníomhaire taifid amhail teagmhálacha, táirgí agus orduithe díolacháin a léamh. Is nasc inléite amháin é, agus leanann an rochtain ceadanna an chuntais Odoo.",
       "where": "Oscail <strong>Apps</strong>, aimsigh an tseilf <strong>Verified by Nessie</strong>, agus roghnaigh <strong>Odoo</strong>. Athbhreithnigh na sonraí, roghnaigh cé a fhéadfaidh an nasc a úsáid, agus deimhnigh <strong>Connect Odoo</strong>.",
-      "before": "Úsáid Odoo 19 nó níos nuaí le plean Custom agus rochtain ar an API seachtrach. Cruthaigh eochair API in <strong>Preferences → Account Security → New API Key</strong>. Féach ar <odooApi>threoir Odoo don API seachtrach JSON-2</odooApi>. Bíodh seoladh HTTPS do shuíomh Odoo réidh agat. Cuir ainm an bhunachair sonraí leis ach amháin má theastaíonn sé ó do fhreastalaí.",
+      "before": "Úsáid Odoo 19 nó níos nuaí le rochtain ar an API seachtrach. Teastaíonn plean Custom le haghaidh Odoo Online. Cruthaigh eochair API in <strong>Preferences → Account Security → New API Key</strong>. Féach ar <odooApi>threoir Odoo don API seachtrach JSON-2</odooApi>. Bíodh seoladh HTTPS do shuíomh Odoo réidh agat. Cuir ainm an bhunachair sonraí leis ach amháin má theastaíonn sé ó do fhreastalaí.",
       "steps": [
-        "Roghnaigh <strong>Add a key</strong>.",
-        "Cuir isteach seoladh HTTPS do shuíomh Odoo, ainm roghnach an bhunachair sonraí agus an eochair API. Roghnaigh <strong>Save key</strong> chun nascadh.",
+        "Roghnaigh <strong>Add the key</strong>.",
+        "I gcás nasc tionscadail nó cainéil, roghnaigh <strong>Shared key</strong> ionas gur féidir le gníomhairí a bhfuil rochtain acu é a úsáid. Ní oibríonn <strong>Personal key</strong> ach i rith ar do shon. Cuir isteach seoladh HTTPS do shuíomh Odoo, ainm roghnach an bhunachair sonraí agus an eochair API, ansin roghnaigh <strong>Save key</strong>.",
         "Nuair a sheiceálann Nessie an nasc, beidh sé réidh don lucht féachana a roghnaigh tú."
       ],
       "goodToKnow": "Cuir an eochair API isteach sa réimse folaithe amháin, ní i gcomhrá riamh. Is féidir le gníomhairí taifid amhail teagmhálacha, táirgí agus orduithe díolacháin a léamh de réir cheadanna an chuntais Odoo, ach ní féidir leo taifid a athrú. In <strong>Accounts</strong> is féidir leat an cuntas a athnascadh, a athnuachan nó a dhínascadh. Tá nasc pearsanta ar fáil do ghníomhairí i do rith, mura ndiúltaítear rochtain. I gcás nasc tionscadail nó cainéil, tabhair rochtain do gach gníomhaire in <strong>Agents with access</strong>."
@@ -155,10 +155,10 @@
       "where": "Oscail <strong>Apps</strong>, aimsigh an tseilf <strong>Verified by Nessie</strong>, agus roghnaigh <strong>Google Analytics</strong>. Athbhreithnigh na sonraí, roghnaigh cé a fhéadfaidh an nasc a úsáid, agus deimhnigh <strong>Connect Google Analytics</strong>.",
       "before": "Sínigh isteach le cuntas Google atá in ann na hairíonna GA4 atá uait a léamh. Mura bhfuil síniú isteach ar fáil, iarr ar riarthóir Nessie an nasc Google Analytics a chumrú.",
       "steps": [
-        "Roghnaigh <strong>Connect Google Analytics</strong>, sínigh isteach in Google agus ceadaigh rochtain inléite amháin ar Google Analytics.",
+        "Sínigh isteach in Google agus ceadaigh rochtain inléite amháin ar Google Analytics.",
         "Nuair a sheiceálann Nessie an nasc, beidh sé réidh don lucht féachana a roghnaigh tú."
       ],
-      "goodToKnow": "Ní féidir leis an nasc socruithe ná sonraí Analytics a athrú. In <strong>Accounts</strong> is féidir leat an rochtain a athnuachan nó an nasc a dhínascadh. Tá nasc pearsanta ar fáil do ghníomhairí i do rith, mura ndiúltaítear rochtain. I gcás nasc tionscadail nó cainéil, tabhair rochtain do gach gníomhaire in <strong>Agents with access</strong>."
+      "goodToKnow": "Ní féidir leis an nasc socruithe ná sonraí Analytics a athrú. In <strong>Accounts</strong> is féidir leat an rochtain a athnuachan nó an nasc a dhínascadh. Tá nasc pearsanta ar fáil do ghníomhairí i do rith, mura ndiúltaítear rochtain. I gcás nasc tionscadail nó cainéil, tabhair rochtain do gach gníomhaire in <strong>Agents with access</strong>. Ní chomhroinneann nasc tionscadail nó cainéil do shíniú isteach Google; ní mór do gach duine a n-úsáideann a rith an nasc a chuntas Google féin a cheangal."
     }
   }
 }
