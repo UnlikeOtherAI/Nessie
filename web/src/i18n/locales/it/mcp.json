@@ -147,7 +147,7 @@
         "Per una connessione di progetto o canale, scegli <strong>Chiave condivisa</strong> così gli agenti autorizzati possono usarla. Una <strong>Chiave personale</strong> funziona solo nelle esecuzioni per tuo conto. Inserisci l'indirizzo HTTPS del sito Odoo, il nome facoltativo del database e la chiave API, quindi seleziona <strong>Salva chiave</strong>.",
         "Dopo il controllo di Nessie, la connessione è pronta per il pubblico selezionato."
       ],
-      "goodToKnow": "Inserisci la chiave API solo nel campo mascherato, mai in una conversazione. Gli agenti possono leggere record come contatti, prodotti e ordini di vendita in base alle autorizzazioni dell'account Odoo, ma non possono modificarli. In <strong>Account collegati</strong> puoi ricollegare, aggiornare o disconnettere l'account. Una connessione personale è disponibile agli agenti nelle tue esecuzioni, salvo che l'accesso venga negato. Per una connessione di progetto o canale, concedi l'accesso a ciascun agente in <strong>Agenti con accesso</strong>."
+      "goodToKnow": "Inserisci la chiave API solo nel campo mascherato, mai in una conversazione. Gli agenti possono leggere record come contatti, prodotti e ordini di vendita in base alle autorizzazioni dell'account Odoo, ma non possono modificarli. In <strong>Account</strong> puoi ricollegare, aggiornare o disconnettere l'account. Una connessione personale è disponibile agli agenti nelle tue esecuzioni, salvo che l'accesso venga negato. Per una connessione di progetto o canale, concedi l'accesso a ciascun agente in <strong>Agenti con accesso</strong>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -158,7 +158,7 @@
         "Accedi a Google e approva l'accesso in sola lettura a Google Analytics.",
         "Dopo il controllo di Nessie, la connessione è pronta per il pubblico selezionato."
       ],
-      "goodToKnow": "La connessione non può modificare le impostazioni o i dati di Analytics. In <strong>Account collegati</strong> puoi aggiornare l'accesso o disconnetterla. Una connessione personale è disponibile agli agenti nelle tue esecuzioni, salvo che l'accesso venga negato. Per una connessione di progetto o canale, concedi l'accesso a ciascun agente in <strong>Agenti con accesso</strong>. Una connessione di progetto o canale non condivide il tuo accesso Google; ogni persona le cui esecuzioni la utilizzano deve collegare il proprio account Google."
+      "goodToKnow": "La connessione non può modificare le impostazioni o i dati di Analytics. In <strong>Account</strong> puoi aggiornare l'accesso o disconnetterla. Una connessione personale è disponibile agli agenti nelle tue esecuzioni, salvo che l'accesso venga negato. Per una connessione di progetto o canale, concedi l'accesso a ciascun agente in <strong>Agenti con accesso</strong>. Una connessione di progetto o canale non condivide il tuo accesso Google; ogni persona le cui esecuzioni la utilizzano deve collegare il proprio account Google."
     }
   }
 }
