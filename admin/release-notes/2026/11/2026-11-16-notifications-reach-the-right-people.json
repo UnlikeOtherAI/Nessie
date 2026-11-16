@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "title": "Notifications reach the people they are for, and a whole channel can be marked read",
+  "changes": [
+    "A channel can be marked read in one action: Mark as read on its row in the Channels menu, or at the top of the channel. A project's row does it for every channel in the project. Threads has Mark all read. Replies you may not read stay unread.",
+    "A channel's main chat says when its chats hold unread messages and offers Show chats. On a phone the Chats button shows the count.",
+    "The Clients and Dev buttons show what is waiting: customer conversations waiting on your team, and coding sessions waiting on your answer. In the menus, Contact forms shows unopened messages and each computer shows its waiting sessions.",
+    "A reply in a thread notifies the people in that thread and anyone it mentions, not every member of the channel.",
+    "An agent's answer from a reminder, a schedule, a trigger or ticket work notifies the person the agent was working for. Before, it notified nobody.",
+    "An approval request and a Clients task that falls due now notify your phone, under the Assigned work switch. The notification says only that something is waiting.",
+    "Every alert appears in an open app as it happens. Before, all but mentions waited for the bell's next refresh.",
+    "The Alerts page updates live and marks an alert read once it has been on screen. Agent Store alerts say what happened to which listing and open it. Approval alerts open the approval card, including the copy in your Personal Assistant conversation.",
+    "Settings > Notifications governs the banner in an open window as it governs the phone: Channel messages, Mentions and Quiet hours now silence it. A muted channel is quiet on the desktop too. Unread counts keep updating.",
+    "The phone's app icon no longer counts deleted rooms, dashboard conversations or Clients rooms.",
+    "A read acknowledgement for a main chat now refreshes your other open sessions.",
+    "The Conversations guide on nessie.works says what notifies you and how to clear a channel, in every language."
+  ]
+}
