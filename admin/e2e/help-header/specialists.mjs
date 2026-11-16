@@ -58,7 +58,7 @@ try {
         await rail.getByRole('textbox', { name: 'Message', exact: true }).fill('Keep the general assistant draft')
         await shot('agent-assistant')
       } else {
-        assert.equal(await page.getByRole('button', { name: 'Open Design Assistant', exact: true }).count(), 0)
+        assert.equal(await page.getByRole('button', { name: 'Open Head of HR', exact: true }).count(), 0)
         if (await rail.isVisible()) await rail.getByRole('button', { name: 'Hide help', exact: true }).click()
         await pressHeaderAction(page, 'Assistant')
         await selected('Head of HR')
