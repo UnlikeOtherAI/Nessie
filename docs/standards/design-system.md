@@ -725,9 +725,11 @@ rules.
   over ownership) goes behind the row's one `ContextMenu` button beside the
   value, not as more buttons. `wrapTitle` shows a complete filename or path
   when it is needed for a decision; other titles keep single-line truncation.
-- **Whose version of a page is showing is a `ScopeSelect`** — one labelled
-  dropdown at the right end of the header's navigation row, for Personal /
-  Team / Organisation. The Agents list uses a segmented `TabBar`
+- **A page has one version.** No header control switches a page between a
+  personal, a team's and the organisation's copy: one page shows what applies
+  to the viewer and adds controls for those who may change more
+  ([scoped settings](scoped-settings.md)). People's `ScopeSelect` is the one
+  remaining switch. The Agents list uses a segmented `TabBar`
   (`radiogroup`) for Mine / Shared / Built-in at the top of its page body.
   Each choice owns one list and its pagination; built-ins never repeat below
   another tab.

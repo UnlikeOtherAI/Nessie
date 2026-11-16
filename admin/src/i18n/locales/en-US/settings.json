@@ -659,14 +659,8 @@
       "active": "Active",
       "revoked": "Revoked"
     },
-    "intro": {
-      "personal": "Secrets available to you.",
-      "team": "Secrets available to this team."
-    },
-    "cascade": {
-      "personal": "Higher-level secrets can override these values.",
-      "team": "Organization secrets apply here too; team values can override them."
-    },
+    "intro": "Secrets available to you.",
+    "cascade": "Higher-level secrets can override these values.",
     "revoked": "Secret revoked.",
     "revokeFailed": "Could not revoke this secret.",
     "noSecrets": "No secrets",
@@ -707,14 +701,8 @@
       "revoked": "Revoked"
     },
     "empty": {
-      "personal": {
-        "active": "No secrets reach you yet. Use “New secret” to save one of your own.",
-        "revoked": "Nothing here has been revoked."
-      },
-      "team": {
-        "active": "No secrets reach this team yet. Use “New secret” to add one.",
-        "revoked": "No secret in this team has been revoked."
-      }
+      "active": "No keys reach you yet. Use “Add a key” to save one.",
+      "revoked": "Nothing here has been revoked."
     },
     "copyLabel": "Copy {{label}}",
     "project": "Project",

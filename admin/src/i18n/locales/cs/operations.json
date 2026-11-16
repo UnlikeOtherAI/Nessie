@@ -381,8 +381,6 @@
     "companyConnections": "Firemní připojení",
     "companyConnectionsRefusal": "Firemní připojení spravují pouze vlastníci a správci organizace.",
     "keys": "Přístupové klíče",
-    "keysRefusal": "Klíče organizace a týmů spravuje pouze vlastník nebo správce organizace. Klíče, které vám byly přiděleny, a vaše vlastní najdete na stránce Uložené klíče.",
-    "openSavedKeys": "Otevřít Uložené klíče",
     "models": "Modely AI",
     "whoseModels": "Čí modely AI",
     "modelsRefusal": "Modely AI vybírají pouze vlastníci a správci organizace.",

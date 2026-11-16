@@ -3,8 +3,10 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useChangePassword,
+  useIsOrganizationAdmin,
   useSessions,
 } from '../../facades/auth/hooks'
+import { useOrganizationAdministration } from '../../facades/organization/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { SecretsPanel } from './SecretsPanel'
 import { FeedbackBanner, type SettingsFeedback } from './FeedbackBanner'
@@ -18,7 +20,11 @@ import { stripIntentParams, useConsumedIntent } from '../../navigation/intent'
 import { Section } from '../../components/shared/PageBody'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { ActiveSessionsTable } from '../../components/features/settings/ActiveSessionsTable'
+import { AUDIT_FILTER_PARAMS, AUDIT_PAGE_PARAMS } from '../../components/features/audit/audit-filters'
+import { OrganizationProgramsSection } from '../../components/features/paired-agents/OrganizationProgramsSection'
 import { ProgramsSignedInAsYou } from '../../components/features/paired-agents/ProgramsSignedInAsYou'
+import { OrganizationSsoPage } from '../admin/OrganizationSsoPage'
+import { AuditLogPage } from '../AuditLogPage'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { FormField } from '../../components/shared/FormField'
 import { Input } from '../../components/shared/FormControls'
@@ -118,7 +124,7 @@ const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
   )
 }
 
-type SelectTab = (next: 'devices' | 'programs') => void
+type SelectTab = (next: 'programs') => void
 
 /**
  * A program's own link into Programs: `?code=` (a device code the agent
@@ -144,19 +150,42 @@ const useProgramsArrival = (name: 'authorize' | 'code', tab: string, selectTab: 
   }
 }
 
+const PERSONAL_TABS = ['keys', 'programs', 'devices'] as const
+type SecurityTab = (typeof PERSONAL_TABS)[number] | 'sso' | 'audit'
+
+// The audit log's filters and its page belong to that tab's list, and Keys'
+// status strip to Keys: coming back to either starts it afresh.
+const TAB_OWNED_PARAMS = [...AUDIT_FILTER_PARAMS, ...AUDIT_PAGE_PARAMS, 'status'] as const
+
 /**
- * Everything that holds your login, on one page: the devices signed in as
- * you, the programs signed in as you, your password where Nessie keeps one,
- * and the session this device is using. Sessions and paired programs used to
- * be two pages in two places; they answer the same question.
+ * Security, one page for everybody: the keys that reach you, the programs and
+ * devices signed in as you, and your password where Nessie keeps one. The
+ * people who administer the organisation get more on the same page, with no
+ * switch to another version of it: every program signed in as anybody and
+ * whether pairing is allowed, under their own on Nessie MCP; single sign-on;
+ * and the audit trail.
+ *
+ * `organisation` is the Admin mount (`/admin/security`), which carries those
+ * parts. The avatar menu's Your settings (`/settings/security`) is a person's
+ * own and shows only theirs.
  */
-export const SecurityPage = () => {
+export const SecurityPage = ({ organisation = false }: { organisation?: boolean }) => {
   const { t } = useTranslation('settings')
   const { t: tc } = useTranslation('settingsConnections')
+  const { t: shellT } = useTranslation('shell')
   const { me } = useAuthSession()
   const { data: sessions = [], isLoading } = useSessions()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const administers = useOrganizationAdministration() === 'allowed'
+  // Single sign-on is the owner's or admin's; the programs list and the audit
+  // trail also open to the sign-in provider's administration standing.
+  const showSso = organisation && isOrganizationAdmin
+  const showOrganisation = organisation && (isOrganizationAdmin || administers)
+  const tabs: readonly SecurityTab[] = [
+    ...PERSONAL_TABS, ...(showSso ? ['sso' as const] : []), ...(showOrganisation ? ['audit' as const] : []),
+  ]
 
-  const [tab, selectTab] = useTabParam('tab', ['keys', 'programs', 'devices'] as const, 'keys', { clears: ['status'] })
+  const [tab, selectTab] = useTabParam('tab', tabs, 'keys', { clears: TAB_OWNED_PARAMS })
   const pairing = useProgramsArrival('code', tab, selectTab)
   const authorizing = useProgramsArrival('authorize', tab, selectTab)
   const [passwordOpen, setPasswordOpen] = useState(false)
@@ -166,15 +195,26 @@ export const SecurityPage = () => {
   const currentPage = Math.min(page, pageCount - 1)
   if (!me) return null
   const isLocalAccount = me.auth.providerType === 'local-bootstrap'
+  const labels: Record<SecurityTab, string> = {
+    audit: shellT('adminNav.items.auditLog'),
+    devices: t('security.activeSessions'),
+    keys: t('secrets.title'),
+    programs: t('security.nessieMcp'),
+    sso: t('sso.title'),
+  }
   const host = { title: t('security.title'), tabs: <TabBar
-    ariaLabel={t('security.sections')} items={[{ value: 'keys' as const, label: t('secrets.title') },
-      { value: 'programs' as const, label: t('security.nessieMcp') },
-      { value: 'devices' as const, label: t('security.activeSessions') }]} onChange={selectTab} value={tab} /> }
-  if (tab === 'keys') return <SecretsPanel host={host} scope="personal" />
+    ariaLabel={t('security.sections')} items={tabs.map((value) => ({ label: labels[value], value }))}
+    onChange={selectTab} value={tab} /> }
+  if (tab === 'keys') return <SecretsPanel host={host} />
+  if (tab === 'sso') return <OrganizationSsoPage host={host} />
+  if (tab === 'audit') return <AuditLogPage host={host} />
   return <>
     {tab === 'programs' ? <ProgramsSignedInAsYou authorize={authorizing.linked} host={host}
       linked={pairing.linked} onAuthorizeOffered={authorizing.onOffered}
-      onLinkedOffered={pairing.onOffered} /> : (
+      onLinkedOffered={pairing.onOffered}
+      // Inside Admin a credential opens beside the page it came from, not in Your settings.
+      {...(organisation ? { detailPath: adminProgramPath } : {})}
+      organisation={organisation && administers ? <OrganizationProgramsSection /> : undefined} /> : (
       <SettingsPanel host={host} title={t('security.title')} footer={(
         <PaginationFooter canNext={currentPage + 1 < pageCount} canPrevious={currentPage > 0}
           label={t('security.sessionRange', { start: sessions.length ? currentPage * pageSize + 1 : 0,
@@ -203,3 +243,8 @@ export const SecurityPage = () => {
     {passwordOpen ? <ChangePasswordForm onClose={() => setPasswordOpen(false)} /> : null}
   </>
 }
+
+const adminProgramPath = (credentialId: string): string => `/admin/personal/security/programs/${credentialId}`
+
+/** Admin › Security: everybody's own, and the organisation's for the people who administer it. */
+export const AdminSecurityPage = () => <SecurityPage organisation />

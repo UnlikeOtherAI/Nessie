@@ -67,7 +67,7 @@ export type AdminNavGroup = {
   /** Stable mark for the content home, independent of viewer-specific children. */
   leading: SidebarMenuRow['leading'];
   /** Destinations presented as audience switches or tabs in their shared home. */
-  navigationMode?: 'scope' | 'tabs';
+  navigationMode?: 'tabs';
   /** Initial URL state when opening this home from the Admin menu. */
   homeSearch?: string;
   /** Specific copy for the destination section placed on this group's home. */
@@ -163,15 +163,11 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     id: 'security',
     heading: 'Security',
     leading: { icon: 'security' },
-    navigationMode: 'scope',
     collapsedByDefault: true,
     items: [
-      personalAdminItem('security'),
-      {
-        path: '/admin/security', label: 'Security',
-        visibleTo: ({ canManageOrganization, isAdmin, isOwner }) => isOwner || isAdmin || canManageOrganization,
-        leading: { icon: 'security' }, scopeHint: 'organisation',
-      },
+      // Everybody's: their own keys, programs and devices, with the organisation's
+      // programs, single sign-on and audit trail beside them for the people who run it.
+      { path: '/admin/security', label: 'Security', leading: { icon: 'security' } },
     ],
   },
   {
