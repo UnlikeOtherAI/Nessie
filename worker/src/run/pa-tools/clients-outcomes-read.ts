@@ -39,7 +39,7 @@ export const runClientsOutcomesReadTool = async (
   if (purpose === CLIENTS_REPLY_PURPOSE || purpose === CLIENTS_SERVICE_PURPOSE
     || confinedInternalEventRun(context.actorContext)) throw new Error(CLIENTS_OUTCOMES_NOT_HERE)
   const args = ClientsOutcomesReadInputSchema.parse(input)
-  const channels = await agentClientChannels(context)
+  const channels = await agentClientChannels(context, 'read')
   const chosen = args.endpointId ? channels.filter((channel) => channel.endpointId === args.endpointId) : channels
   if (chosen.length === 0) throw new Error('That is not a Clients channel you were added to.')
   stampClientsRead(context, chosen)

@@ -6,7 +6,10 @@ import {
   COMMS_RECORD_BOUNDS,
   ClientsOutcomesReadInputSchema,
   ClientsRecordInputSchema,
+  CommsRecordOutcomeSchema,
 } from '@nessie/schemas'
+
+const OUTCOMES = [...CommsRecordOutcomeSchema.options]
 
 /**
  * The customer run's closed form and the review's read of it
@@ -22,8 +25,8 @@ export const CLIENTS_RECORD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Record an outcome, a note, a return time, an alert or a proposed change on this conversation.',
     inputSchema: ClientsRecordInputSchema,
     description: 'Record how this conversation stands, on this customer’s own conversation. One entry per call. '
-      + '`outcome` says where the customer is: interested, not_now, not_a_fit, wants_a_call, complaint, spam or '
-      + 'other. `note` keeps one short fact for the team. `return_at` brings you back to this conversation at a '
+      + '`outcome` says where the customer is: interested, not_now, not_a_fit, wants_a_call, won (they agreed to '
+      + 'buy, booked or ordered in this conversation), complaint, spam or other. `note` keeps one short fact for the team. `return_at` brings you back to this conversation at a '
       + 'time within 30 days. `notify` alerts the team without stopping your replies. `stage` and `follow_up` ask '
       + 'a person to approve a stage change or a next step. You cannot name another customer or record: this tool '
       + 'always writes to the conversation you are answering.',
@@ -34,8 +37,7 @@ export const CLIENTS_RECORD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         description: 'One entry. Give kind and only the fields that kind uses.',
         properties: {
           kind: { type: 'string', enum: ['outcome', 'note', 'return_at', 'notify', 'stage', 'follow_up'] },
-          outcome: { type: 'string', enum: ['interested', 'not_now', 'not_a_fit', 'wants_a_call', 'complaint',
-            'spam', 'other'], description: 'For outcome.' },
+          outcome: { type: 'string', enum: OUTCOMES, description: 'For outcome.' },
           text: { type: 'string', maxLength: COMMS_RECORD_BOUNDS.noteCharacters,
             description: 'For note: one short fact, in the team’s language.' },
           at: { type: 'string', description: 'For return_at: an ISO time with offset, 5 minutes to 30 days ahead.' },
@@ -63,8 +65,7 @@ export const CLIENTS_RECORD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       until: { type: 'string', description: 'ISO time with offset.' },
       period: { type: 'string', enum: ['day', 'week', 'total'], description: 'For counts. Default total.' },
       endpointId: { type: 'string', description: 'Exact Clients channel ID.' },
-      outcome: { type: 'string', enum: ['interested', 'not_now', 'not_a_fit', 'wants_a_call', 'complaint',
-        'spam', 'other'] },
+      outcome: { type: 'string', enum: OUTCOMES },
       limit: { type: 'integer', minimum: 1, maximum: COMMS_OUTCOMES_LIST_LIMIT, description: 'For list.' },
       cursor: { type: 'string', description: 'For list: nextCursor from the previous page.' },
     } }, safe: true, sharedAgentOnly: true,

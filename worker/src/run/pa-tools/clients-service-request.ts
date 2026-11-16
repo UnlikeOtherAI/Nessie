@@ -30,6 +30,7 @@ import { loadOfferedServices, type OfferedService } from '../../control/clients-
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { openServiceApproval, type ServiceApprovalRequest } from './clients-service-approval.js'
 import { agentClientChannels, agentConversation, channelName, runConversationId, stampClientsRead } from './clients-conversations.js'
+import { customerWakeOwnConversation } from './clients-tools.js'
 import { renderClientsServices } from './clients-services-render.js'
 
 /*
@@ -105,8 +106,10 @@ export const runClientsServicesTool = async (
   input: Record<string, unknown>,
 ): Promise<ClientsToolResult> => {
   const args = ServicesSchema.parse(input)
+  // A customer's wake lists the services of its own conversation's channel only.
+  const own = customerWakeOwnConversation(context, args.conversationId)
   const target = await agentConversation(context, await agentClientChannels(context),
-    args.conversationId ?? runConversationId(context))
+    own ?? args.conversationId ?? runConversationId(context))
   stampClientsRead(context, [target.channel])
   const services = await loadOfferedServices(context.prisma, {
     endpointId: target.channel.endpointId, anonymous: target.channel.provider === 'web',

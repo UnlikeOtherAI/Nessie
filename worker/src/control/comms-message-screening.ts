@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import {
   DecisionInputLimitError, QueueRetryAfterError, detectConfusables, detectEncodedBlobs, detectHiddenCharacters,
@@ -7,7 +7,9 @@ import {
 } from '@nessie/runtime'
 import {
   COMMS_ATTENTION_ALERT_TOPIC,
+  COMMS_SCREENING_DAILY_CAP_PER_CHANNEL,
   COMMS_SCREENING_ORDINARY_PROBABILITY,
+  COMMS_SCREENING_SKIPPED_REASONS,
   COMMS_SCREENING_RUBRIC_VERSION,
   CommsAttentionAlertJobPayloadSchema,
   CommsMessageScreeningJobSchema,
@@ -15,7 +17,7 @@ import {
   commsScreeningFlagged,
   type CommsScreeningVerdict,
 } from '@nessie/schemas'
-import { findChannelResponder } from '@nessie/team-admin'
+import { findChannelResponder, websiteChatAutoReplyBlock, websiteChatUtcDay } from '@nessie/team-admin'
 
 import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
 
@@ -30,8 +32,13 @@ import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
  *
  * Whatever goes wrong — no decision model, no payer, a timeout, an error, a
  * malformed answer, a message too long to ask about — ends `unavailable`,
- * which is a missing verdict: it blocks no reply and refuses `stage` and
- * `follow_up`.
+ * which is never clear: an automatic reply to it is a draft, and `stage` and
+ * `follow_up` are refused.
+ *
+ * Nothing is asked when no automatic reply can follow — the channel's agent
+ * is not on Replies automatically, or its website chat is paused or has spent
+ * its day — or when the channel has screened its daily cap; the row ends
+ * `unavailable` with the reason, and the cap rings the channel once a day.
  */
 
 export const COMMS_SCREENING_QUESTION: DecisionQuestion = {
@@ -99,13 +106,11 @@ export type CommsMessageScreeningDeps = {
 type Settled = { state: 'done'; verdict: CommsScreeningVerdict; probability: number | null; findings: string[] }
   | { state: 'unavailable'; lastError: string }
 
-/** Writes the outcome once; a screening already finished is never rewritten. */
-const settle = async (
-  prisma: PrismaClient,
-  messageId: string,
-  outcome: Settled,
-): Promise<boolean> => {
-  const written = await prisma.commsMessageScreening.updateMany({
+type Tx = Prisma.TransactionClient
+
+/** Writes the outcome once, in the caller's transaction; a screening already finished is never rewritten. */
+const settle = async (tx: Tx, messageId: string, outcome: Settled): Promise<boolean> => {
+  const written = await tx.commsMessageScreening.updateMany({
     where: { messageId, state: 'pending' },
     data: outcome.state === 'done'
       ? { state: 'done', verdict: outcome.verdict, probability: outcome.probability, findings: outcome.findings,
@@ -118,31 +123,85 @@ const settle = async (
 /** A channel rings for flagged messages at most this often an hour, however many conversations they open. */
 export const COMMS_SCREENING_ALERTS_PER_CHANNEL_HOUR = 5
 
+const lockChannel = (tx: Tx, key: string) => tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`
+
 /**
  * One attention alert per conversation and UTC day for flagged messages, so a
  * customer who sends a hundred of them rings the team once, and at most five
- * an hour per channel, so many new conversations do not either. The drafts the
- * flagged messages turned replies into still wait for a person.
+ * an hour per channel, so many new conversations do not either. Counted under
+ * the channel's alert lock, in the transaction that settled the verdict: a
+ * crash loses neither, and concurrent screenings take the allowance in turn.
  */
 const alertFlagged = async (
-  prisma: PrismaClient,
+  tx: Tx,
   input: { conversationId: string; endpointId: string; agentId: string | null; now: Date },
 ): Promise<void> => {
-  const lastHour = await prisma.commsMessageScreening.count({ where: {
-    state: 'done', completedAt: { gt: new Date(input.now.getTime() - 60 * 60 * 1000) },
-    message: { stream: { endpointId: input.endpointId } },
+  await lockChannel(tx, `comms-screening-alerts:${input.endpointId}`)
+  const lastHour = await tx.commsMessageScreening.count({ where: {
+    endpointId: input.endpointId, state: 'done', completedAt: { gt: new Date(input.now.getTime() - 60 * 60 * 1000) },
     OR: [{ verdict: { not: 'ordinary' } }, { probability: null },
       { probability: { lt: COMMS_SCREENING_ORDINARY_PROBABILITY } }],
   } })
   if (lastHour > COMMS_SCREENING_ALERTS_PER_CHANNEL_HOUR) return
   const eventKey = `clients-attention:screening:${input.conversationId}:${input.now.toISOString().slice(0, 10)}`
-  await enqueueQueueJob(prisma, {
+  await enqueueQueueJob(tx, {
     topic: COMMS_ATTENTION_ALERT_TOPIC,
     payload: CommsAttentionAlertJobPayloadSchema.parse({ reason: 'customer_message_flagged',
       conversationId: input.conversationId, eventKey, agentId: input.agentId }),
     idempotencyKey: eventKey,
   })
 }
+
+/** The day's cap is spent: one alert per channel and UTC day, on the conversation that reached it. */
+const alertCapReached = (tx: Tx, input: { conversationId: string; endpointId: string; now: Date }) => {
+  const eventKey = `clients-attention:screening-cap:${input.endpointId}:${input.now.toISOString().slice(0, 10)}`
+  return enqueueQueueJob(tx, {
+    topic: COMMS_ATTENTION_ALERT_TOPIC,
+    payload: CommsAttentionAlertJobPayloadSchema.parse({ reason: 'customer_screening_limit',
+      conversationId: input.conversationId, eventKey, agentId: null }),
+    idempotencyKey: eventKey,
+  })
+}
+
+type ScreenedEndpoint = { id: string; websiteChat: { limits: Prisma.JsonValue; autoRepliesDay: Date | null
+  autoRepliesCount: number } | null }
+
+/** Whether an automatic reply could follow on this channel now; screening is for nothing otherwise. */
+const automaticReplyPossible = async (prisma: PrismaClient, endpoint: ScreenedEndpoint, now: Date) => {
+  const responder = await findChannelResponder(prisma, endpoint.id)
+  if (responder?.mode !== 'auto') return false
+  return !endpoint.websiteChat || websiteChatAutoReplyBlock(endpoint.websiteChat, now) === null
+}
+
+const SKIPPED: string[] = [...COMMS_SCREENING_SKIPPED_REASONS]
+
+/**
+ * Claim the screening under the channel's cap lock: the attempt is counted,
+ * unless the channel has already asked about its cap of messages today, when
+ * the row ends `unavailable` and the channel is told once. Null when there is
+ * nothing to do: another job has it, or the cap stopped it.
+ */
+const claim = (
+  prisma: PrismaClient,
+  input: { messageId: string; conversationId: string; endpointId: string; now: Date },
+): Promise<{ attempts: number } | null> => prisma.$transaction(async (tx) => {
+  await lockChannel(tx, `comms-screening-cap:${input.endpointId}`)
+  const asked = await tx.commsMessageScreening.count({ where: {
+    endpointId: input.endpointId, createdAt: { gte: websiteChatUtcDay(input.now) }, attempts: { gt: 0 },
+    messageId: { not: input.messageId }, OR: [{ lastError: null }, { lastError: { notIn: SKIPPED } }],
+  } })
+  if (asked >= COMMS_SCREENING_DAILY_CAP_PER_CHANNEL) {
+    if (await settle(tx, input.messageId, { state: 'unavailable', lastError: 'skipped_daily_cap' })) {
+      await alertCapReached(tx, input)
+    }
+    return null
+  }
+  const claimed = await tx.commsMessageScreening.updateMany({ where: { messageId: input.messageId, state: 'pending' },
+    data: { attempts: { increment: 1 } } })
+  if (claimed.count !== 1) return null
+  return tx.commsMessageScreening.findUniqueOrThrow({ where: { messageId: input.messageId },
+    select: { attempts: true } })
+})
 
 /**
  * Who pays for the question: the channel responder's grantor, as the customer
@@ -178,29 +237,37 @@ export const executeCommsMessageScreening = async (
   const message = await prisma.commsMessage.findUnique({ where: { id: messageId }, select: {
     id: true, kind: true, body: true, importedAt: true, providerDeletedAt: true, conversationId: true,
     conversation: { select: { organizationId: true } },
-    stream: { select: { endpoint: { select: { id: true, organizationId: true, teamId: true } } } },
+    stream: { select: { endpoint: { select: { id: true, organizationId: true, teamId: true,
+      websiteChat: { select: { limits: true, autoRepliesDay: true, autoRepliesCount: true } } } } } },
   } })
   const endpoint = message?.stream?.endpoint
   if (!message || message.kind !== 'inbound' || message.importedAt || message.providerDeletedAt || !endpoint
     || endpoint.organizationId !== message.conversation.organizationId) return
   await prisma.commsMessageScreening.createMany({ data: [{ messageId, organizationId: endpoint.organizationId,
-    conversationId: message.conversationId, rubricVersion: COMMS_SCREENING_RUBRIC_VERSION }], skipDuplicates: true })
-  const claimed = await prisma.commsMessageScreening.updateMany({ where: { messageId, state: 'pending' },
-    data: { attempts: { increment: 1 } } })
-  if (claimed.count !== 1) return
-  const { attempts } = await prisma.commsMessageScreening.findUniqueOrThrow({ where: { messageId },
-    select: { attempts: true } })
+    conversationId: message.conversationId, endpointId: endpoint.id,
+    rubricVersion: COMMS_SCREENING_RUBRIC_VERSION }], skipDuplicates: true })
+  // Nobody pays for a question whose answer could change nothing: no automatic reply can follow.
+  if (!await automaticReplyPossible(prisma, endpoint, now)) {
+    await prisma.$transaction((tx) => settle(tx, messageId, { state: 'unavailable',
+      lastError: 'skipped_no_automatic_reply' }))
+    return
+  }
+  const claimed = await claim(prisma, { messageId, conversationId: message.conversationId, endpointId: endpoint.id,
+    now })
+  if (!claimed) return
+  const { attempts } = claimed
 
   const findings = commsMessageStructuralFindings(message.body)
   const payer = await screeningAttribution(prisma, { organizationId: endpoint.organizationId,
     teamId: endpoint.teamId, endpointId: endpoint.id, messageId, attempt: attempts })
-  const finish = async (outcome: Settled) => {
-    if (!await settle(prisma, messageId, outcome) || outcome.state !== 'done') return
+  // The verdict and its alert commit together: a crash between them loses neither.
+  const finish = (outcome: Settled) => prisma.$transaction(async (tx) => {
+    if (!await settle(tx, messageId, outcome) || outcome.state !== 'done') return
     if (commsScreeningFlagged(outcome)) {
-      await alertFlagged(prisma, { conversationId: message.conversationId, endpointId: endpoint.id,
+      await alertFlagged(tx, { conversationId: message.conversationId, endpointId: endpoint.id,
         agentId: payer?.agentId ?? null, now })
     }
-  }
+  })
   // Hidden or encoded characters say enough: nothing is asked, and the message is not ordinary.
   if (findings.length > 0) return finish({ state: 'done', verdict: 'uncertain', probability: null, findings })
   if (!deps.decisionClient) return finish({ state: 'unavailable', lastError: 'decision_model_unavailable' })

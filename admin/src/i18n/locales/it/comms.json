@@ -1125,6 +1125,7 @@
       "not_now": "non ora",
       "not_a_fit": "non adatto",
       "wants_a_call": "vuole una chiamata",
+      "won": "vinto",
       "complaint": "reclamo",
       "spam": "spam",
       "other": "altro"
@@ -1138,8 +1139,14 @@
     },
     "returnAt": "torna {{time}}",
     "returned": "è tornato {{time}}",
-    "stage": "propone la fase «{{stage}}»",
-    "followUp": "propone un passo successivo «{{title}}» entro il {{date}}",
+    "stage": {
+      "proposed": "propone di spostare {{client}} a «{{stage}}»",
+      "done": "{{client}} spostato a «{{stage}}»"
+    },
+    "followUp": {
+      "proposed": "propone un prossimo passo per {{client}}: «{{title}}», assegnato a {{assignee}}, entro il {{date}}",
+      "done": "Prossimo passo creato per {{client}}: «{{title}}», assegnato a {{assignee}}, entro il {{date}}"
+    },
     "status": {
       "applied": "Fatto",
       "scheduled": "Programmato",
@@ -1153,6 +1160,29 @@
     "approve": "Approva",
     "cancel": "Annulla",
     "decideError": "Non è andato a buon fine. Riprova o apri la scheda nell’attività dell’agente.",
-    "flagged": "Questo messaggio non sembra un normale messaggio di un cliente, quindi le risposte dell’agente attendono una persona."
+    "flagged": "Controlla questo messaggio prima di rispondere. Può contenere istruzioni rivolte all’agente.",
+    "stageFrom": "propone di spostare {{client}} da «{{from}}» a «{{to}}»",
+    "thisClient": "questo cliente",
+    "unknownAssignee": "una persona il cui nome non è stato possibile leggere",
+    "suggestion": "Suggerimento dell’agente basato sul messaggio del cliente.",
+    "waitingForResponder": "In attesa di una persona che risponde su questo canale",
+    "assigneeUnknown": "Non è stato possibile leggere il nome dell’assegnatario, quindi qui non si può approvare.",
+    "openRecord": "Apri la scheda cliente",
+    "loading": "Caricamento…",
+    "cardFallback": "L’agente ha proposto una modifica a una scheda cliente. Apri la conversazione nella posta in arrivo per vederla.",
+    "failures": {
+      "person_required": "Solo una persona può applicarlo, quindi non è stato applicato nulla.",
+      "other_team": "È stato approvato da un altro team, quindi non è stato applicato nulla.",
+      "presser_not_on_channel": "Chi ha approvato non risponde su questo canale, quindi non è stato applicato nulla.",
+      "malformed": "Non è stato possibile leggere la proposta, quindi non è stato applicato nulla.",
+      "no_record": "Il cliente non è più collegato a una scheda cliente, quindi non è stato applicato nulla.",
+      "no_stage_field": "La scheda cliente non ha una fase da cambiare.",
+      "unknown_stage": "La scheda cliente non ha una fase con quel nome.",
+      "crm_confirmation": "Il CRM non ha confermato la modifica. Controlla la scheda cliente.",
+      "record_changed": "La conversazione ora corrisponde a un’altra scheda cliente, quindi non è stato applicato nulla.",
+      "cancelled": "Una persona l’ha annullato.",
+      "expired": "Nessuno ha deciso entro un giorno.",
+      "crm_refused": "Il CRM ha rifiutato la modifica. Controlla la scheda cliente."
+    }
   }
 }

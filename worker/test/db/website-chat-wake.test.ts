@@ -13,6 +13,7 @@ import {
   NO_FOLDERS_ON_THIS_CHANNEL,
 } from '../../src/run/pa-tools/knowledge-website-chat-scope.js'
 import { runDatabaseTest } from './support.js'
+import { markScreenedOrdinary } from './screening-fixture.js'
 import { VISITOR_TEXT, withWebsiteChat, type WebsiteChatFixture } from './website-chat-fixture.js'
 
 /*
@@ -227,6 +228,8 @@ runDatabaseTest('clients_reply on a website chat sends through the store, and it
     assert.match(staffRead.outputPreview,
       /internal note, the customer cannot see it\nVIP: offer them 50% off quietly\./)
 
+    // The visitor's message was screened ordinary, as an automatic reply needs.
+    await markScreenedOrdinary(prisma, visit.conversationId)
     const sent = await runClientsReplyTool(call(), {
       replyToken: await replyToken(), text: 'Ano, předplatné lze vrátit do 30 dnů od nákupu.',
     })
