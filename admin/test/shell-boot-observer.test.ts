@@ -24,7 +24,9 @@ test('a boot refusal survives key/enable transitions without fetching and still 
       let status = ''
       const Probe = ({ queryKey, enabled }: { queryKey: QueryKey; enabled: boolean }) => {
         const subscribed = useShellBootRefusalSubscription(client, queryKey, enabled)
-        const query = useQuery({ queryKey, enabled, subscribed, retryOnMount: false,
+        const query = useQuery({ queryKey, enabled,
+          subscribed: process.env.NESSIE_BOOT_REFUSAL_NEGATIVE_CONTROL === '1' ? true : subscribed,
+          retryOnMount: false,
           queryFn: async () => { reads += 1; return 'recovered' } })
         status = query.status
         return h('output', null, status)
