@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   partitionByDisclosure,
   viewerSatisfiesBasis,
@@ -30,6 +31,8 @@ export const evaluateMessageReadAccess = async (
     channelId: string
     message: DisclosureMessage
     organizationId: string
+    /** The request that is reading; a grant's own source is re-admitted with it. */
+    sourceActor?: AuthorizedActionContext
     viewer: DisclosureViewer
   },
 ): Promise<MessageReadAccess> => {
@@ -48,6 +51,7 @@ export const evaluateMessageReadAccess = async (
       disclosureSources: input.message.disclosureSources,
       messageId: input.message.id,
       organizationId: input.organizationId,
+      sourceActor: input.sourceActor,
       viewerChannelIds: input.viewer.scopes
         .filter((scope) => scope.scopeType === 'channel')
         .map((scope) => scope.scopeId),
