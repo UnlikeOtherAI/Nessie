@@ -3,6 +3,7 @@ import {
   type AgentToolCatalog,
 } from '@nessie/team-admin'
 import type { GlobalAgentExecutorFacts } from '@nessie/executor-manage'
+import { AGENT_STORE_CATEGORIES } from '@nessie/schemas'
 import type { z } from 'zod'
 
 import type { DesignerChatBodySchema } from '../contracts/designer.js'/**
@@ -150,6 +151,26 @@ export const DESIGNER_TOOLS = [
           },
         },
         required: ['tools'],
+      },
+    },
+  },
+  {
+    type: 'function' as const,
+    function: {
+      name: 'agent_store_search',
+      description:
+        'Look in the Agent Store for ready-made agents this person may hire here, by what the agent'
+        + ' should do. Read-only: this form cannot hire. When one fits, name it and link its store page,'
+        + ' where the person presses Hire me. An empty result for one phrase is not proof that nothing fits.',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'What the agent should do, in plain words.' },
+          category: { type: 'string', enum: [...AGENT_STORE_CATEGORIES] },
+          audience: { type: 'string', enum: ['all', 'global', 'organization', 'team'] },
+          limit: { type: 'integer', minimum: 1, maximum: 50 },
+          offset: { type: 'integer', minimum: 0, maximum: 1000 },
+        },
       },
     },
   },
@@ -310,6 +331,8 @@ export const buildDesignerSystemPrompt = (
     '- Restricted and explicit-grant tools remain outside this form: do not try',
     '  to enable them, and point the person to the stated owner surface when one',
     '  is genuinely required.',
+    '- agent_store_search reads the Agent Store as this person. It cannot hire:',
+    '  when a store agent fits, link its store page and say Hire me is there.',
     input.webSearchAvailable
       ? '- web_search is available for grounding a domain you do not know well.'
         + ' Do not search for generic topics you already know.'

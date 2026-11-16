@@ -8,7 +8,7 @@ import {
   TOOL_CATALOG_NAME,
   type ModelClient,
 } from '@nessie/runtime'
-import { loadAgentToolCatalog } from '@nessie/team-admin'
+import { AgentStoreSearchInputSchema, loadAgentToolCatalog, searchAgentStoreForConversation } from '@nessie/team-admin'
 import { listExecutorCatalogueFacts } from '@nessie/executor-manage'
 import type { FastifyReply } from 'fastify'
 import {
@@ -124,6 +124,25 @@ const executeWebSearch = async (
   }
 }
 
+/**
+ * The store read `agent_store_search` makes in a run, here as the person whose
+ * session this is: the same function over the same visibility rule, which is
+ * what `GET /api/agent-store/listings` answers this person. Read-only — this
+ * face cannot hire.
+ */
+const executeAgentStoreSearch = async (argsBuffer: string, usageContext: DesignerUsageContext): Promise<string> => {
+  let args: unknown
+  try {
+    args = JSON.parse(argsBuffer || '{}')
+  } catch {
+    return 'Invalid Agent Store search arguments.'
+  }
+  const parsed = AgentStoreSearchInputSchema.safeParse(args)
+  if (!parsed.success) return 'Invalid Agent Store search arguments: use query, category, audience, limit and offset.'
+  const { text } = await searchAgentStoreForConversation(usageContext.prisma, usageContext.actorContext, parsed.data)
+  return text
+}
+
 export const streamDesignerChat = async (
   reply: FastifyReply,
   input: DesignerChatInput,
@@ -205,6 +224,10 @@ export const streamDesignerChat = async (
       })
 
       return executeWebSearch(query, usageContext, tc.id)
+    }
+    if (tc.name === 'agent_store_search') {
+      writeSseEvent(reply, 'status', { message: 'Looking in the Agent Store' })
+      return executeAgentStoreSearch(tc.argsBuffer, usageContext)
     }
     // Non-search tool calls get a simple ack so the model can continue
     return DESIGNER_FORM_TOOLS.has(tc.name)

@@ -4,7 +4,7 @@ import type {
 } from '@nessie/schemas'
 
 import { listAdmittedModelTiers } from '../../agent-model-tier-admission.js'
-import type { AgentStoreDeps, AgentStoreModelCatalogueAccess } from '../authority.js'
+import type { AgentStoreCatalogueDeps, AgentStoreModelCatalogueAccess } from '../authority.js'
 import { parseListingCounts } from '../catalogue/presenter.js'
 import { findVisibleListing, listingNotFound, type ListingFacts } from '../catalogue/reader.js'
 import { AgentSnapshotConfigSchema, type AgentSnapshotConfig } from '../snapshot-config.js'
@@ -69,7 +69,7 @@ export const resolveRecommendedTier = async (
 /** `GET /api/agent-store/listings/:slug/install-plan` — sees it. */
 export const buildInstallPlan = async (
   prisma: PrismaClient,
-  deps: AgentStoreDeps,
+  deps: AgentStoreCatalogueDeps,
   actor: AuthorizedActionContext,
   slug: string,
 ): Promise<AgentInstallPlan> => {

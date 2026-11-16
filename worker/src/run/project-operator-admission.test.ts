@@ -267,7 +267,8 @@ test('standing work and account discovery run only on a live person\'s turn, on 
       'clients_crm_watch', 'clients_crm_profile_read', 'clients_crm_profile_write',
       'clients_outreach_manage', 'clients_template_manage',
       'email_trigger_setup_read', 'email_trigger_setup',
-      'email_trigger_reply_permission_read', 'email_trigger_reply_permission_request', 'email_trigger_reply_permission_revoke']
+      'email_trigger_reply_permission_read', 'email_trigger_reply_permission_request', 'email_trigger_reply_permission_revoke',
+      'agent_store_search', 'agent_store_read', 'agent_store_hire']
   assert.deepEqual(
     BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresLiveRequester).map((tool) => tool.id).sort(),
     [...live, ...sharedOnly, ...retained, 'agent_design_discover', 'app_connect_request'].sort(),

@@ -100,44 +100,22 @@ export const findReadableListing = async (
 }
 
 /**
- * The listings among `listingIds` the reader's selected team already has an
- * agent from: an install of that team whose agent is not deleted. An install
- * names its agent by id (agents are soft-deleted), so liveness is read from
- * the agents themselves.
+ * The live agents in the reader's selected team that came from these
+ * listings and that the reader may see — the Agents page's own entitlement,
+ * so a colleague's private copy is not named or counted. An install names its
+ * agent by id (agents are soft-deleted); liveness and visibility are read
+ * from the agents themselves.
  */
-export const listingsInstalledInTeam = async (
-  prisma: PrismaClient,
-  teamId: string,
-  listingIds: readonly string[],
-): Promise<Set<string>> => {
-  if (listingIds.length === 0) return new Set()
-  const installs = await prisma.agentListingInstall.findMany({
-    select: { agentId: true, listingId: true },
-    where: { listingId: { in: [...listingIds] }, teamId },
-  })
-  if (installs.length === 0) return new Set()
-  const alive = new Set((await prisma.agent.findMany({
-    select: { id: true },
-    where: { deletedAt: null, id: { in: installs.map((install) => install.agentId) } },
-  })).map((agent) => agent.id))
-  return new Set(installs.filter((install) => alive.has(install.agentId)).map((install) => install.listingId))
-}
-
-/**
- * The agents in the reader's selected team added from this listing that the
- * reader may see — through the Agents page's own entitlement, so a colleague's
- * private copy is not named.
- */
-export const teamInstallsOfListing = async (
+const visibleTeamInstalls = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
-  listingId: string,
-): Promise<AgentListingInstallRecord[]> => {
+  where: { listingId: string | { in: string[] } },
+): Promise<Array<{ agentId: string; agentName: string; listingId: string; version: number }>> => {
   const viewer = agentStoreViewerOf(actor)
   const installs = await prisma.agentListingInstall.findMany({
     orderBy: { createdAt: 'asc' },
-    select: { agentId: true, version: { select: { number: true } } },
-    where: { listingId, teamId: viewer.teamId },
+    select: { agentId: true, listingId: true, version: { select: { number: true } } },
+    where: { ...where, teamId: viewer.teamId },
   })
   if (installs.length === 0) return []
   const agents = await prisma.agent.findMany({
@@ -157,6 +135,36 @@ export const teamInstallsOfListing = async (
   const names = new Map(agents.map((agent) => [agent.id, agent.name]))
   return installs.flatMap((install) => {
     const agentName = names.get(install.agentId)
-    return agentName ? [{ agentId: install.agentId, agentName, version: install.version.number }] : []
+    return agentName
+      ? [{ agentId: install.agentId, agentName, listingId: install.listingId, version: install.version.number }]
+      : []
   })
 }
+
+/**
+ * The listings among `listingIds` the reader's selected team already has an
+ * agent from that the reader may see: "Works here" on a card never names an
+ * agent the listing page cannot.
+ */
+export const listingsInstalledInTeam = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  listingIds: readonly string[],
+): Promise<Set<string>> => {
+  if (listingIds.length === 0) return new Set()
+  const installs = await visibleTeamInstalls(prisma, actor, { listingId: { in: [...listingIds] } })
+  return new Set(installs.map((install) => install.listingId))
+}
+
+/**
+ * The agents in the reader's selected team added from this listing that the
+ * reader may see — through the Agents page's own entitlement, so a colleague's
+ * private copy is not named.
+ */
+export const teamInstallsOfListing = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  listingId: string,
+): Promise<AgentListingInstallRecord[]> =>
+  (await visibleTeamInstalls(prisma, actor, { listingId }))
+    .map(({ agentId, agentName, version }) => ({ agentId, agentName, version }))

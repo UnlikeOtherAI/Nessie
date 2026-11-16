@@ -295,6 +295,15 @@ export {
 } from './agent-store/catalogue/list.js'
 export { searchAgentListings } from './agent-store/catalogue/search.js'
 export {
+  AGENT_STORE_SEARCH_DEFAULT_LIMIT,
+  AgentStoreSearchInputSchema,
+  agentStoreListingPath,
+  describeListingTrust,
+  formatAgentStoreListingLink,
+  searchAgentStoreForConversation,
+  type AgentStoreSearchInput,
+} from './agent-store/catalogue/conversation.js'
+export {
   getAgentListing,
   listListingItems,
   readListingItemText,
@@ -330,6 +339,21 @@ export {
 } from './agent-store/review/queue.js'
 export { buildInstallPlan } from './agent-store/install/plan.js'
 export { installAgentListing, type AgentInstalled } from './agent-store/install/apply.js'
+export {
+  createAgentStoreAppNeedsResolver,
+  type AgentStoreAppReader,
+} from './agent-store/install/app-needs.js'
+export {
+  resolveAgentInstallChoices,
+  type AgentInstallChoices,
+  type AgentInstallChoicesResolved,
+} from './agent-store/install/defaults.js'
+export {
+  seedAgentStoreMemories,
+  type AgentStoreMemorySeedDeps,
+  type AgentStoreSeedThought,
+} from './agent-store/install/seed-memories.js'
+export { reconcileGlobalAgentBlueprints, type GlobalAgentReconcileSummary } from './global-agent-reconcile.js'
 export {
   agentStoreAlertEventKey,
   alertPeopleBehindListing,

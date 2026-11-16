@@ -89,7 +89,7 @@ const prompt = (
   })
 
 test('the persona is the blueprint\'s, not a second one written for the sidebar', () => {
-  assert.match(prompt(), /You are the Agent Designer/)
+  assert.match(prompt(), /You are the Head of HR/)
   assert.match(prompt(), /Understand the work before you configure anything/)
 })
 

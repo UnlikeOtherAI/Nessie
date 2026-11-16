@@ -19,6 +19,11 @@ file is the rule**.
   person's access. Rejected credentials also produce server-authored recovery
   cards for ordinary agents and their saved routines. See
   [the Apps standard](app-store.md).
+- **Hiring from the Agent Store.** `agent_store_search`, `agent_store_read` and
+  `agent_store_hire` mirror the store's catalogue, listing, install-plan and
+  install routes as the live person in their selected team. The Personal
+  Assistant and the Head of HR hold them, on a live turn only. See
+  [Agent Store agent tools](agent-store.md#agent-tools).
 - **A personal-assistant tool that does what a person does by clicking calls
   the same function that person's button calls, and mirrors that route's
   authorization exactly — no weaker, no stronger.** The provisioning builtins in

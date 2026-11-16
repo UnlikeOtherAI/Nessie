@@ -116,7 +116,18 @@ const executorRow = {
  * executor reads as well as the tool ones: the pair is exactly what the
  * service queries, and a delegate it does not model is a runtime TypeError.
  */
+/** The visibility clauses the store read was asked with, newest last. */
+const storeQueries: unknown[] = []
+
 const fakePrisma = (overrides: { failExecutors?: boolean; withExecutors?: boolean } = {}): PrismaClient => ({
+  agentListing: {
+    findMany: async () => [],
+    groupBy: async (args: { where: unknown }) => {
+      storeQueries.push(args.where)
+      return []
+    },
+  },
+  agentListingInstall: { findMany: async () => [] },
   organization: { findUnique: async () => ({ externalOrgId: null }) },
   user: { findUnique: async () => ({ uoaSub: null }) },
   team: { findFirst: async () => ({ externalTeamId: null }) },
@@ -246,7 +257,7 @@ test('the tool catalogue reaches the on-demand guide from the database, not the 
     /5e1b3c8a-0000-4000-8000-00000000abcd/)
   assert.doesNotMatch(systemPromptSent, /5e1b3c8a-0000-4000-8000-00000000abcd/)
   // And the persona is the blueprint's, not a second one written here.
-  assert.match(systemPromptSent, /You are the Agent Designer/)
+  assert.match(systemPromptSent, /You are the Head of HR/)
   // The sidebar drives an unsaved form; it must never claim it created an agent.
   assert.match(systemPromptSent, /never say an agent has been created or changed/)
 })
@@ -290,6 +301,24 @@ test('an explicit page context with no actions stays read-only', async () => {
     pageContext: { actions: [], description: 'Review only.', title: 'Overview' },
   })
   assert.match(systemPromptSent, /Controls available on this page: none/)
+})
+
+test('the form chat searches the Agent Store as the session person and cannot hire', async () => {
+  storeQueries.length = 0
+  const { calls, messagesSent, systemPromptSent } = await runDesignerChat({ messages: [], formState: baseFormState }, [
+    fakeToolResponse('tool_catalog', { action: 'load', operationIds: ['agent_store_search'] }, 'load'),
+    fakeToolResponse('agent_store_search', { query: '' }, 'store'),
+    fakeDoneResponse(),
+  ])
+  assert.equal(calls, 3)
+  const answer = messagesSent.filter((message) => message.role === 'tool').at(-1)?.content ?? ''
+  assert.match(answer, /No Agent Store agent on the store’s shelves that you may see here/)
+  assert.match(answer, /not proof that nothing fits/)
+  // Every read is the store's one visibility rule, pinned to this session's organisation and team.
+  assert.ok(storeQueries.length > 0)
+  assert.ok(storeQueries.every((where) => JSON.stringify(where).includes(actorContext.tenant.organizationId)))
+  assert.ok(storeQueries.every((where) => JSON.stringify(where).includes(String(actorContext.tenant.teamId))))
+  assert.match(systemPromptSent, /agent_store_search reads the Agent Store as this person\. It cannot hire/)
 })
 
 test('sequential draft updates continue through the bounded Designer loop', async () => {

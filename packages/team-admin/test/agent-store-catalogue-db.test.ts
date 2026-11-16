@@ -111,3 +111,44 @@ dbTest('every catalogue read answers by the one visibility rule', async () => {
     }
   })
 })
+
+// Fails without the fix: the card's "Works here" counted every live copy in
+// the team, so a colleague's private hire lit it for a reader whose listing
+// page could not name that agent.
+dbTest('"Works here" names only a copy the reader may see, as the listing page does', async () => {
+  await withPublisher('catalogue-works-here', async (prisma, seed) => {
+    const { cleanup, deps } = agentStoreTestDeps(prisma)
+    try {
+      const word = `qw${randomUUID().slice(0, 8)}`
+      const listed = await createPublishedListing(prisma, {
+        audience: 'organization', createdByUserId: seed.owner.id, name: `${word} desk`,
+        organizationId: seed.organization.id, teamId: seed.teamA.id,
+      })
+      // The owner's private copy of it, in team A.
+      await prisma.agentListingInstall.create({
+        data: {
+          agentId: seed.agents.private.id, installedByUserId: seed.owner.id, includeLearned: false,
+          listingId: listed.listing.id, organizationId: seed.organization.id, teamId: seed.teamA.id,
+          versionId: listed.version.id,
+        },
+      })
+      const worksHere = async (actor: ReturnType<typeof seed.actor>) => {
+        const card = AgentStoreListResponseSchema.parse(
+          await listAgentListings(prisma, actor, { audience: 'all', query: word }),
+        ).listings.find((listing) => listing.id === listed.listing.id)
+        const page = AgentListingDetailSchema.parse(await getAgentListing(prisma, deps, actor, listed.listing.slug))
+        return { card: card?.installedHere, names: page.installs.map((install) => install.agentName),
+          page: page.installedHere }
+      }
+
+      assert.deepEqual(await worksHere(seed.actor(seed.colleague.id, 'member', seed.teamA.id)),
+        { card: false, names: [], page: false }, 'a colleague is not told about somebody else’s private copy')
+      assert.deepEqual(await worksHere(seed.actor(seed.owner.id, 'member', seed.teamA.id)),
+        { card: true, names: ['Private'], page: true }, 'its owner sees their own copy on the card and the page')
+      assert.deepEqual(await worksHere(seed.actor(seed.owner.id, 'member', seed.teamB.id)),
+        { card: false, names: [], page: false }, 'another team has no copy at all')
+    } finally {
+      await cleanup()
+    }
+  })
+})

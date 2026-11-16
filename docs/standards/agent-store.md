@@ -16,8 +16,8 @@ read, and authority outages remain retryable.
 The [product plan](../plans/2026-10-05-agent-store/overview.md) defines the MVP;
 its [delivery checklist](../plans/2026-10-05-agent-store/05-delivery.md) records
 verification and implementation decisions. Ratings, payment, cross-installation
-distribution, agent tools and updating an installed agent in place are outside
-this version.
+distribution and updating an installed agent in place are outside this version.
+Agents can search the store and hire from it; see [Agent tools](#agent-tools).
 
 ## Authority and visibility
 
@@ -39,6 +39,7 @@ including item text, picture, install plan and install.
 | Edit, prepare, publish, take back, discard | Live listing management authority in the publishing team |
 | Publish to Public | Organisation owner or admin, followed by super-admin review |
 | Install | Visible listed version and permission to create an agent in the selected team |
+| "Works here" on a card or page | An agent from the listing in the selected team that the reader may see on the Agents page |
 | Load remaining memories | The installing person, with current edit access to that agent in its team |
 | Withdraw | Listing manager; organisation administrators may withdraw organisation/public listings from another team |
 | Review or remove | The caller's freshly read `User.superAdmin`; an organisation role never substitutes |
@@ -138,6 +139,47 @@ Memory admission uses the published item as artifact evidence and the existing
 `learn` authorization. It creates no alternate recall permission. Recall still
 uses the current agent, team, audience and source gates. See
 [agent memories](agent-memories.md) and [disclosure boundaries](disclosure-boundaries.md).
+
+## Agent tools
+
+Three builtins in category `agents` let the Head of HR and the Personal
+Assistant find and hire a store agent in conversation. They are
+`personalAssistantOnly` and `requiresLiveRequester`: the Personal Assistant holds
+them, the Head of HR receives them through its derived identity-delegated set
+on its own home conversation, and both use them only on a live person's turn.
+No other agent can hold them. Each acts as that person, with their live role,
+in the run's team as the selected team, and calls the route's own function:
+
+| Tool | Does | Calls |
+| --- | --- | --- |
+| `agent_store_search` | Lists the store agents the person may see, by free-text query, category and audience, bounded and paged. Each result has its name, role, summary, category, trust, whether it already works here, slug and store link. The result says an empty answer for one phrase is not proof that nothing fits. | `listAgentListings` through `searchAgentStoreForConversation` |
+| `agent_store_read` | Reads one listing by slug: description, version, what it comes with by kind, and its hire plan (recommended level, tools offered, apps with their connected state, access still needed, schedules). Says whether the person may hire it. Optionally returns one item's text, bounded. | `getAgentListing`, `listListingItems`, `readListingItemText`, `buildInstallPlan` |
+| `agent_store_hire` | Hires it: `worksFor` `me` is `visibility: private`, `team` is `visibility: team`. Omitted choices take the hire dialog's defaults through `resolveAgentInstallChoices`. Returns the new agent's link, where it lives, what it came with and what it still needs. | `installAgentListing`, then `seedAgentStoreMemories` |
+
+An invisible listing answers as missing in every tool, exactly as on its
+routes. Tool results carry markdown links (`/admin/agent-store/<slug>`,
+`/admin/agents/<id>`), never bare ids. The tools stamp the person's scope as a
+consumed source, because "works here" and an app's connected state are read
+through their own entitlement.
+
+`seedAgentStoreMemories` (`@nessie/team-admin`) is the one post-install step.
+The install route, **Load the rest** and `agent_store_hire` all call it, each
+with its own process's thought writer. A hire writes the listing's published
+text with an empty basis, like the route. The worker's store dependencies use
+the knowledge provider without the run's consumed basis: folding in what the
+conversation read would restrict the new agent's own instructions to the
+person who hired it.
+
+A hire with schedules needs a signed-in session to run them as
+(`captureScheduledLaunchOrigin`, as `agent_trigger_create` captures it). When
+the run cannot supply one, `agent_store_hire` hires without the schedules and
+says so in its result, rather than failing with
+`schedules_need_a_signed_in_session`.
+
+The Head of HR's form chat (`api/src/services/designer.ts`) has a read-only
+`agent_store_search` over the same function with the session person's own
+entitlement. It cannot hire: when a store agent fits, it links the store page,
+where the person presses **Hire me**.
 
 ## Audit, alerts and proof
 

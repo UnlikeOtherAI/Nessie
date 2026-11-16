@@ -22,7 +22,7 @@ import { createAgentTodoTemplate } from '../../agent-todo-templates.js'
 import { normalizeNextRunAt } from '../../trigger-core.js'
 import { createAgentTrigger } from '../../trigger-create.js'
 import { captureScheduledLaunchOrigin } from '../../trigger-launch-origin.js'
-import { mayCreateAgentsInSelectedTeam, type AgentStoreDeps } from '../authority.js'
+import { mayCreateAgentsInSelectedTeam, type AgentStoreCatalogueDeps } from '../authority.js'
 import { parseChecklistItemText, parseScheduleItemText } from '../checks/item-text.js'
 import { AgentStoreError } from '../errors.js'
 import { agentStoreViewerOf } from '../visibility.js'
@@ -48,7 +48,7 @@ import { removeUnfinishedAgentInstall } from './cleanup.js'
  */
 
 const installRefused = (reason: string): AgentStoreError =>
-  new AgentStoreError('AGENT_STORE_INSTALL_REFUSED', 'You cannot add this agent here.', { reason })
+  new AgentStoreError('AGENT_STORE_INSTALL_REFUSED', 'You cannot hire this agent here.', { reason })
 
 type InstallItem = {
   documentRole: string | null
@@ -69,7 +69,7 @@ type InstallContext = {
   actor: AuthorizedActionContext
   agent: { homeChannelId: string | null; id: string; name: string }
   attribution: LedgerAttribution
-  deps: AgentStoreDeps
+  deps: AgentStoreCatalogueDeps
   place: { organizationId: string; teamId: string }
   prisma: PrismaClient
 }
@@ -226,7 +226,7 @@ export type AgentInstalled = AgentInstallResult & {
 /** `POST /api/agent-store/listings/:slug/install` — sees it, and may create an agent here. */
 export const installAgentListing = async (
   prisma: PrismaClient,
-  deps: AgentStoreDeps,
+  deps: AgentStoreCatalogueDeps,
   actor: AuthorizedActionContext,
   slug: string,
   body: AgentInstallBody,
@@ -386,7 +386,7 @@ export const installAgentListing = async (
  */
 const copyListingPicture = async (
   prisma: PrismaClient,
-  deps: AgentStoreDeps,
+  deps: AgentStoreCatalogueDeps,
   actor: AuthorizedActionContext,
   listingId: string,
   attribution: LedgerAttribution,

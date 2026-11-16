@@ -6,6 +6,19 @@ import type { AgentModelOption } from '@nessie/schemas'
 
 import { DESIGNER_TOOLS } from './designer-prompt.js'
 
+const capabilityOf = (toolName: string): Pick<CatalogOperation, 'capabilityBrief' | 'capabilityId' | 'capabilityLabel'> => {
+  if (toolName === 'web_search') {
+    return { capabilityBrief: 'Search current public information to ground an agent design.',
+      capabilityId: 'research', capabilityLabel: 'Research' }
+  }
+  if (toolName === 'agent_store_search') {
+    return { capabilityBrief: 'Find ready-made Agent Store agents this person may hire, before drafting a new one.',
+      capabilityId: 'agent-store', capabilityLabel: 'Agent Store' }
+  }
+  return { capabilityBrief: 'Change the open agent draft: name, role, instructions, model and tool selection.',
+    capabilityId: 'draft-controls', capabilityLabel: 'Draft controls' }
+}
+
 /** The sidebar transport projects the same catalog contract as a worker run. */
 export const createDesignerToolCatalog = (input: {
   catalogue: AgentToolCatalog
@@ -16,11 +29,7 @@ export const createDesignerToolCatalog = (input: {
   const operations: CatalogOperation[] = DESIGNER_TOOLS
     .filter((tool) => input.webSearchAvailable || tool.function.name !== 'web_search')
     .map((tool) => ({
-      capabilityId: tool.function.name === 'web_search' ? 'research' : 'draft-controls',
-      capabilityLabel: tool.function.name === 'web_search' ? 'Research' : 'Draft controls',
-      capabilityBrief: tool.function.name === 'web_search'
-        ? 'Search current public information to ground an agent design.'
-        : 'Change the open agent draft: name, role, instructions, model and tool selection.',
+      ...capabilityOf(tool.function.name),
       descriptor: { toolName: tool.function.name, description: tool.function.description,
         inputSchema: tool.function.parameters as Record<string, unknown> },
       summary: tool.function.description,
