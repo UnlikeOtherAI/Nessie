@@ -16,6 +16,10 @@ import {
 } from '@nessie/xero-connect'
 
 import type { McpProbeResult } from './mcp-instance-probe.js'
+import { ZodError } from 'zod'
+import { callOdooTool, ODOO_TOOL_DESCRIPTORS } from './providers/odoo.js'
+import { callGoogleAnalyticsTool, GOOGLE_ANALYTICS_TOOL_DESCRIPTORS } from './providers/google-analytics.js'
+import { FirstPartyAuthError } from './providers/first-party-http.js'
 import { projectMcpToolDescriptors, type McpToolProjectionClassifier } from './mcp-tool-registry-projection.js'
 import type { SecretResolver } from './secret-resolver.js'
 import { readFirstPartyTenant, type FirstPartyTenant } from './first-party-tenant.js'
@@ -51,7 +55,7 @@ type ProviderTools = {
   call: (toolName: string, args: unknown, connection: FirstPartyCall) => Promise<FirstPartyToolResult>
 }
 
-export type FirstPartyToolResult = { success: boolean; output: string }
+export type FirstPartyToolResult = { success: boolean; output: string; authStatusCode?: 403 }
 
 /** One call's connection: the credential resolved exactly as for any connector, and the organisation. */
 export type FirstPartyCall = {
@@ -62,6 +66,8 @@ export type FirstPartyCall = {
 }
 
 const PROVIDERS: Readonly<Record<McpFirstPartyProvider, ProviderTools>> = {
+  odoo: { descriptors: () => ODOO_TOOL_DESCRIPTORS, call: callOdooTool },
+  'google-analytics': { descriptors: () => GOOGLE_ANALYTICS_TOOL_DESCRIPTORS, call: callGoogleAnalyticsTool },
   xero: {
     descriptors: () => XERO_TOOL_DESCRIPTORS.map((tool) => ({
       name: tool.name,
@@ -146,13 +152,18 @@ export const callFirstPartyTool = async (
   try {
     return await PROVIDERS[provider].call(toolName, args, connection)
   } catch (error) {
-    if (isXeroAuthError(error)) throw new McpAuthError(error.message, { cause: error, statusCode: 401 })
+    if (isXeroAuthError(error) || error instanceof FirstPartyAuthError) {
+      throw new McpAuthError(error.message, { cause: error, statusCode: 401 })
+    }
+    if (error instanceof ZodError) return { success: false, output: 'Invalid input. Use only the fields and values listed in this tool schema.' }
     throw error
   }
 }
 
 /** The tool a probe calls: the cheapest read that proves the token and the organisation. */
-const PROBE_TOOL: Readonly<Record<McpFirstPartyProvider, string>> = { xero: 'organisation_get' }
+const PROBE_TOOL: Readonly<Record<McpFirstPartyProvider, string>> = {
+  xero: 'organisation_get', odoo: 'connection_info', 'google-analytics': 'accounts_list',
+}
 
 /**
  * A first-party connection's probe: resolve its credential as any probe does,
@@ -172,16 +183,19 @@ export const probeFirstPartyConnection = async (input: {
     : null
   if (!accessToken) return failed('This connection has no current sign-in.')
   const tenant = readFirstPartyTenant(input.instance.transportConfig)
-  if (!tenant) return failed('No organisation is chosen for this connection yet.')
+  if (input.provider === 'xero' && !tenant) return failed('No organisation is chosen for this connection yet.')
   try {
     const result = await callFirstPartyTool(input.provider, PROBE_TOOL[input.provider], {}, {
       accessToken,
       tenant,
       ...(input.http ? { http: input.http } : {}),
     })
-    if (!result.success) return failed(result.output)
+    if (!result.success) return { ...failed(result.output), ...(result.authStatusCode ? { authStatusCode: result.authStatusCode } : {}) }
   } catch (error) {
-    return failed(error instanceof Error ? error.message : String(error))
+    return { ...failed(error instanceof Error ? error.message : String(error)),
+      ...(error instanceof McpAuthError && (error.statusCode === 401 || error.statusCode === 403)
+        ? { authStatusCode: error.statusCode } : {}),
+    }
   }
   const descriptors = firstPartyToolDescriptors(input.provider)
   return { ok: true, latencyMs: Date.now() - startedAt, toolCount: descriptors.length, descriptors }
