@@ -38,7 +38,7 @@
       },
       {
         "term": "Alat Kotak Keluar",
-        "meaning": "<strong>Siapkan Pesan Klien</strong>, <strong>Baca Pesan yang Dikirim Kembali</strong>, dan <strong>Tulis Ulang Pesan Klien</strong>. Mereka menempatkan pesan di Kotak Keluar; tidak ada yang mengirim."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong>, dan <strong>Rewrite Client Messages</strong>. Alat-alat itu menempatkan pesan di Kotak Keluar, membaca setiap daftarnya, dan menulis ulang apa yang Anda kirim kembali; tidak ada yang mengirim."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "CRM tim. Lihat <crm>Kontak dan CRM</crm>.",
       "Saluran email atau nomor telepon di Klien yang akan digunakan untuk mengirim pesan. Lihat <channels>Saluran pelanggan</channels>.",
       "Pemilik atau admin organisasi untuk alat-alat yang hanya mereka yang dapat memberikannya."
+    ]
+  },
+  "hire": {
+    "title": "Atau pekerjakan Direktur Penjualan",
+    "text": [
+      "Alih-alih membuat agen sendiri di langkah berikutnya, Anda dapat mempekerjakan <strong>Direktur Penjualan</strong> yang disediakan Nessie. Ia mengikuti metode penjualan Nessie, yang dibacanya di awal setiap tugas. Ia menjadi agen bersama biasa milik tim Anda, dan Anda dapat mengubahnya."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Toko Agen</strong> dan, di bawah <strong>Disediakan oleh Nessie</strong>, tekan <strong>Pekerjakan</strong> pada kartu <strong>Direktur Penjualan</strong>.",
+      "Di halamannya, kerjakan <strong>Memulai</strong>: tambahkan ke percakapan proyek, beri peran di saluran Klien, izinkan menjalankan riset, dan izinkan membaca catatan klien. Setiap baris membuka tempat hal itu diatur.",
+      "Lalu beri ia daftar di Dokumen dan pekerjaannya, seperti pada langkah di bawah."
+    ],
+    "after": [
+      "Sampai Nessie menerbitkan metode penjualan, kartu menyebut Direktur Penjualan belum tersedia, dan ia tidak dapat dipekerjakan. Selengkapnya tentang mempekerjakan dan setiap baris: <hire>Pekerjakan agen yang disediakan Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Buka <strong>Admin</strong> › <strong>Klien</strong> dan saluran email atau nomor telepon tempat pesan akan dikirim.",
       "Di bawah <strong>Agen</strong>, tekan <strong>Pilih agen</strong> dan pilih agen itu. Pada saluran email, pilih <strong>Atas permintaan</strong>: “Membaca dan menyusun konsep saat diminta. Tinjau emailnya dan tekan Kirim sendiri.” Pada saluran lain, peran yang sama disebut <strong>Membantu saat diminta</strong>.",
       "Tekan <strong>Tambah agen</strong>. Pertahankan agen mana pun yang sudah menjawab saluran itu; yang ini hanya membantu saat diminta.",
-      "Di tab <strong>Akses</strong> agen, cari kata <strong>client</strong> dan periksa bahwa <strong>Siapkan Pesan Klien</strong>, <strong>Baca Pesan yang Dikirim Kembali</strong>, dan <strong>Tulis Ulang Pesan Klien</strong> aktif."
+      "Di tab <strong>Akses</strong> agen, cari alat dengan kata <strong>client</strong> dan periksa bahwa <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong>, dan <strong>Rewrite Client Messages</strong> aktif."
     ],
     "after": [
       "Alat dan saluran adalah dua langkah yang terpisah. Dengan alatnya aktif tetapi agen tidak berada di saluran, ia tidak punya tempat untuk menyiapkan pesan.",
@@ -151,7 +165,7 @@
       "Sunting kata-katanya jika Anda mau, lalu kirim, jadwalkan, atau serahkan kepada orang yang menjawab saluran itu."
     ],
     "after": [
-      "Kata-katanya salah? <strong>Kirim kembali ke agen…</strong> dengan catatan. Agen membacanya dengan <strong>Baca Pesan yang Dikirim Kembali</strong> dan mengembalikan tulisan ulang yang ditandai <strong>Ditulis ulang</strong>.",
+      "Kata-katanya salah? <strong>Kirim kembali ke agen…</strong> dengan catatan. Agen membacanya dengan <strong>Read The Outbox</strong> dan mengembalikan tulisan ulang yang ditandai <strong>Ditulis ulang</strong>.",
       "Buktinya salah, misalnya baris atau perusahaan yang keliru? Tulis ulang hanya mengubah subjek, teks, dan alasan, bukan buktinya. Tekan <strong>Lewati</strong>, beri tahu agen apa yang salah, dan minta ia menyiapkan pengganti sebagai permintaan baru, dengan menyebutkan dalam alasannya pesan mana yang digantikannya. Permintaan lama sudah menyimpan alamat itu dan tidak akan menerimanya dua kali. Pesan yang dilewati tetap berada di <strong>Dilewati</strong>; ia disisihkan, bukan dihapus."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Perlu diketahui",
     "items": [
-      "Menyiapkan tidak mengirim apa pun. Hanya orang yang dapat menjawab di saluran itu yang dapat mengirim pesannya.",
+      "Menyiapkan tidak mengirim apa pun. Semua orang di tim dapat membaca Kotak Keluar, tetapi hanya orang yang dapat menjawab di saluran itu yang dapat mengirim pesannya.",
       "<strong>Periksa akses</strong> di tab <strong>Akses</strong> agen menjelaskan dengan kata-kata sederhana apa yang dapat dijangkaunya dan mengapa.",
       "Riset agen berjalan dengan modelnya dan menggunakan kredit tim Anda, kecuali modelnya berjalan di komputer milik Anda: lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
-      "Pesan Kotak Keluar untuk satu orang masing-masing. Untuk mengirim pesan yang sama ke seluruh daftar, gunakan kumpulan penjangkauan: lihat <outreach>Penjangkauan dan Kotak Keluar</outreach>."
+      "Pesan Kotak Keluar untuk satu orang masing-masing. Untuk mengirim pesan yang sama ke seluruh daftar, gunakan kumpulan penjangkauan: lihat <outreach>Penjangkauan dan Kotak Keluar</outreach>.",
+      "Agen membaca Kotak Keluar saluran-salurannya di setiap daftar, termasuk yang terkirim, apakah sudah sampai, dan apakah pelanggan membalas. Pekerjaan terjadwalnya juga dapat membaca Klien, jadi tinjauan mingguan tidak membutuhkan siapa pun hadir. Catatan klien dalam pekerjaan terjadwal dibaca sebagai orang yang membuat jadwalnya.",
+      "Kotak Keluar berisi pesan email dan teks. Pesan pertama kepada bisnis di Facebook atau Instagram justru dikirim dari peramban tim, saat Anda bersama agen di percakapan proyek. Agen menunjukkan akun dan kata-kata persisnya, dan hanya mengirim setelah Anda setuju. Nessie tidak bertanya lagi sebelum mengirim, jadi baca kata-katanya sebelum Anda setuju. Ia mengirim satu pesan sekali, tidak pernah massal atau terjadwal. Peramban tim membutuhkan izin dari pemilik atau admin: lihat <browsers>Agen dengan peramban</browsers>."
     ]
   }
 }
