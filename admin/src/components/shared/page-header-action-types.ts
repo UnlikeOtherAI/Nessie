@@ -53,6 +53,8 @@ export type PageHeaderMenuItem =
   | PageHeaderMenuSeparatorItem
 
 type PageHeaderActionBase = {
+  /** A count drawn on the action, as on the rail: what is waiting behind it. */
+  badge?: number
   /** Stays after page actions, overflow and shell controls. */
   trailing?: boolean
   /** Web-only anchor for a pinned button; never serialized into the native bar. */
