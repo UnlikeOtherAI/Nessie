@@ -44,10 +44,12 @@ export const reconcileGlobalAgentBlueprints = async (
       select: { organizationId: true },
       where: {
         systemSlug: blueprint.slug,
-        ...(options.organizationIds ? { organizationId: { in: [...options.organizationIds] } } : {}),
+        organizationId: options.organizationIds ? { in: [...options.organizationIds] } : { not: null },
       },
     })
-    for (const { organizationId } of rows) {
+    for (const row of rows) {
+      const organizationId = row.organizationId
+      if (organizationId === null) continue
       try {
         await ensureGlobalAgent(prisma, blueprint, organizationId)
       } catch (error) {
