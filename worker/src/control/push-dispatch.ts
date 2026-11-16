@@ -56,6 +56,7 @@ export type PushDispatchPrisma = PushDeliveryPrisma &
     | 'channel'
     | 'disclosureGrant'
     | 'message'
+    | 'messageThreadFollow'
     | 'organizationMember'
     | 'organization'
     | 'productAccountLink'
@@ -126,7 +127,27 @@ export const handlePushDispatch = async (
   if (!organization) return summary
   const bound = Boolean(organization.externalOrgId)
   const recipientUserIds = payload.recipientUserIds
-  const members = await deps.prisma.channelMember.findMany({
+  const channel = await deps.prisma.channel.findUnique({
+    where: { id: payload.channelId },
+    select: { label: true, systemChannelType: true, type: true, visibility: true,
+      teamId: true, project: { select: { teamId: true } },
+    },
+  })
+  // A reply rings its thread, not its room: the root's followers and the
+  // people the reply mentions (docs/web-push.md → "Who a reply rings").
+  // Following is structural — authoring the root, replying, or being
+  // mentioned in a reply (`followReplyThread`). A top-level message, a direct
+  // message and a job that names its recipients keep their audience.
+  const threadAudience = payload.rootMessageId && !recipientUserIds && channel && channel.type !== 'dm'
+    ? new Set([
+      ...(await deps.prisma.messageThreadFollow.findMany({
+        where: { rootMessageId: payload.rootMessageId },
+        select: { userId: true },
+      })).map((follow) => follow.userId),
+      ...payload.mentionUserIds,
+    ])
+    : null
+  const roomMembers = await deps.prisma.channelMember.findMany({
     where: {
       channelId: payload.channelId,
       userId: recipientUserIds
@@ -138,12 +159,9 @@ export const handlePushDispatch = async (
     },
     select: { muted: true, userId: true },
   })
-  const channel = await deps.prisma.channel.findUnique({
-    where: { id: payload.channelId },
-    select: { label: true, systemChannelType: true, type: true, visibility: true,
-      teamId: true, project: { select: { teamId: true } },
-    },
-  })
+  const members = threadAudience
+    ? roomMembers.filter((member) => threadAudience.has(member.userId))
+    : roomMembers
   const announcementMessage = await deps.prisma.message.findUnique({
     where: { id: payload.messageId }, select: { isAnnouncement: true, deletedAt: true },
   })
@@ -181,9 +199,13 @@ export const handlePushDispatch = async (
   // a non-member in `mentionUserIds` there. An explicitly addressed message (a
   // DeepWater result naming its requester) follows the same rule, and never
   // rings anyone it does not address.
-  const memberIds = new Set(members.map((member) => member.userId))
+  // A follower who never joined an open room reads it as any organisation
+  // member does, so they are rung on the same terms as a mentioned non-member.
+  const memberIds = new Set(roomMembers.map((member) => member.userId))
   const addressed = (userId: string): boolean => !recipientUserIds || recipientUserIds.includes(userId)
-  const openChannelMentionCandidates = payload.mentionUserIds.filter(
+  // An announcement keeps its own audience rule below.
+  const nonMemberFollowers = announcementMessage?.isAnnouncement ? [] : [...threadAudience ?? []]
+  const openChannelMentionCandidates = [...new Set([...payload.mentionUserIds, ...nonMemberFollowers])].filter(
     (userId) => userId !== payload.authorUserId && !memberIds.has(userId) && addressed(userId),
   )
   const openChannelMentionIds = openChannelMentionCandidates.length > 0 && channel && isOpenMentionChannel({

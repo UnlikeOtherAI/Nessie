@@ -140,6 +140,7 @@ test('delivers when another reply conversation is open in the same thread contai
     creds: [apnsCred()],
     deleted: [],
     members: [member('u2')],
+    followers: ['u2'],
     secrets: [apnsSecret()],
     surfaceViewers: [{
       userId: 'u2',
@@ -234,6 +235,7 @@ test('an agent reply in a reply thread rings a requester who is not on the chann
 test('a person’s own thread reply is not quieted by the feed being open', async () => {
   const state = askingUserState([viewer(null)])
   state.members = [member('asking-user'), member('colleague')]
+  state.followers = ['asking-user', 'colleague']
   assert.deepEqual(
     await pushedTokens(state, payload({ authorUserId: 'colleague', rootMessageId: 'root-1' })),
     ['tok-iphone'],

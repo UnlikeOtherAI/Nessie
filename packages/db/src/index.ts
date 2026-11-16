@@ -75,6 +75,7 @@ export {
   teamContentProjectWhere,
 } from './team-scope.js'
 export { CLIENTS_ATTENTION_PAUSE_REASONS, visibleUserAlertWhere } from './user-alerts.js'
+export { listedChannelWhere } from './listed-channel-where.js'
 export type { UserAlertReaderAuthority } from './user-alert-authority.js'
 export {
   withSweepLock,

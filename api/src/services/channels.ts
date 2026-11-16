@@ -1,7 +1,7 @@
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, listedChannelWhere } from '@nessie/db'
 import {
   ChannelDecisionPolicySchema,
   isAdminRole,
@@ -56,35 +56,21 @@ export {
  * channel is public within its own team. `teamId` is the caller's optional
  * `?teamId` narrowing inside that, never a replacement for it. The channel
  * list and the unread direct-message inbox both read through this, so the
- * inbox can never show a DM the list would not.
+ * inbox can never show a DM the list would not. Which rooms list at all is
+ * `listedChannelWhere` (`@nessie/db`), shared with the phone's icon total.
  */
 export const buildChannelListWhere = (
   userId: string,
   organizationId: string,
   scope: { selectedTeamId: string; teamId?: string },
   includeArchived = false,
-): Prisma.ChannelWhereInput => {
-  const where: Prisma.ChannelWhereInput = {
-    organizationId,
-    // Soft-deleted channels never list, not even with `includeArchived`.
-    deletedAt: null,
-    dashboardId: null,
-    AND: [channelInTeamWhere(scope.selectedTeamId), { OR: [
-      { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
-    ] }],
-    OR: [
-      { visibility: 'public' },
-      { members: { some: { userId } } },
-    ],
-  }
-  if (scope.teamId) {
-    where.teamId = scope.teamId
-  }
-  if (!includeArchived) {
-    where.archivedAt = null
-  }
-  return where
-}
+): Prisma.ChannelWhereInput => ({
+  AND: [
+    listedChannelWhere(userId, organizationId, { includeArchived }),
+    channelInTeamWhere(scope.selectedTeamId),
+    ...(scope.teamId ? [{ teamId: scope.teamId }] : []),
+  ],
+})
 
 export const listChannelsForUser = async (
   prisma: PrismaClient,

@@ -178,6 +178,46 @@ unit-testable without a live database or network
 deliberate exception: they sit outside that guard, so a database error taking or
 completing a claim fails the job rather than sending unguarded.
 
+### Who a reply rings
+
+A message posted inside a reply thread (`payload.rootMessageId`) rings that
+thread, not the whole room: the members who follow its root
+(`MessageThreadFollow`: authoring the root, replying, or being mentioned in a
+reply follows it) and the people the reply mentions, minus its author and
+anyone who muted the room. In an open room a follower who never joined is rung
+on the same terms as a mentioned non-member, without the mention framing; a
+private or protected room never adds anyone. A top-level message, any message
+in a direct message, an announcement and a job that names its
+`recipientUserIds` keep their audience (`handlePushDispatch`,
+`worker/test/push-dispatch-thread-audience.test.ts`).
+
+### Who a run's answer rings
+
+`enqueueInteractiveReplyPush` (`worker/src/run/execute/reply-push.ts`) names
+the recipients of an agent run's answer. A live turn rings the person who asked
+it, flagged `interactiveReply`. A run nobody is waiting on — a reminder, a
+schedule, a trigger, ticket work, a delegation — rings the person it acts for
+(its actor context's effective user, else its human actor) and, in a
+one-on-one room (`isSinglePersonRoom`), that room's one person. It never fans
+out to a shared room's members. The dispatch's membership check decides
+whether that person may read the room, so a non-member is never rung. The key
+stays `push:reply:<runId>`, so a retried run never rings twice, and the device
+claim `push:message:<id>` rings a person reached by two jobs for one message
+once. A notice that only makes sense to someone waiting (an agent reacted to
+your message) passes `liveTurnOnly`. A rolling watch status edit and a silent
+completion are not pushed at all, and a hidden `system` kickoff is never a
+push.dispatch message.
+
+### The icon total
+
+`loadPushBadgeCount` (`worker/src/control/push-badge.ts`) counts unread
+messages in exactly the rooms the channel list can show:
+`listedChannelWhere` (`@nessie/db`) is shared with the API's
+`buildChannelListWhere`, which adds the selected team to it. A deleted room, a
+dashboard's conversation and a Clients room never count. The total still spans
+the organisation's rooms the person can see, and an organisation whose sign-in
+is UOA's still gets no icon total (`docs/standards/user-alerts.md`).
+
 ### One notification, one device, one send
 
 **The guarantee is that a send a provider accepted is never sent again.** It is
