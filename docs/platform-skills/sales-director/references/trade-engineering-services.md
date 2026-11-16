@@ -11,8 +11,8 @@ and their suppliers.
   attendee lists.
 - Supplier portals, where a company must register and qualify before it can
   receive a request for a quote.
-- Job adverts: a buyer hiring many engineers in a field is short of exactly
-  that capacity.
+- Job adverts: a buyer hiring many engineers in a field may be short of
+  that capacity. It is a reason to ask, not proof that they buy the work in.
 - Standards bodies, consortia and funded research projects, whose
   participant lists are published.
 - Conferences and trade fairs: speakers, exhibitors, programme committees.
@@ -46,8 +46,8 @@ and their suppliers.
 - The split of revenue by customer.
 - Whether and where new customers are wanted.
 - What can be said publicly about past work.
-- Which certificates and audit levels they can show a buyer, if the site
-  does not say.
+- Which certificates and audit levels a named buyer's portal or request
+  asks for, and the copies of those.
 - Which supplier portals they are registered on.
 - Who has relationships with whom.
 

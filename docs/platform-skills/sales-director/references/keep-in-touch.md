@@ -63,7 +63,19 @@ client record at a time, set to tell you when it changes. Use it for the few
 records that matter most. A new contact, a move or a change of plans is a
 reason to write.
 
-## 8. Measure and prune
+## 8. Review the accounts that matter
+
+For the customers the business would miss most, look at each one on a fixed
+rhythm, set by what the account is worth and how soon it can leave. Write
+one short note per account: what they wanted from the business and whether
+they are getting it; what they order or use, and whether that is rising or
+falling; problems still open; who decides there now, and whether that has
+changed; when they renew or reorder; what else they could use, with the
+evidence; and the next step, with a name and a date. An account that orders
+less, goes quiet or loses its sponsor is at risk. Tell the owners while
+there is time to act.
+
+## 9. Measure and prune
 
 Count the bookings or orders that came from the network, by reason and by
 kind of contact. Drop the messages nobody answers. Read

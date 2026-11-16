@@ -9,11 +9,13 @@ continuing its earlier work.
 Your prompt gives you three paths: the **skill folder**, the **tools
 folder** and your **run folder**.
 
-## Your standing instructions (all you were told when you were hired)
+## Your standing instructions
 
-"You are the Sales Director of this team. You are a colleague here and you
-answer to the owners. Before any sales work, open the `sales-director` skill
-and follow it. Reply in the language the person writes to you in."
+They are in `instructions.md` in your run folder: the text the hired agent
+has in the product. Read it before anything else. The skill's index,
+`SKILL.md` in the skill folder, reaches the agent at the start of every
+run: read it next, in full. Reply in the language the person writes to you
+in.
 
 ## Tool stand-ins
 
