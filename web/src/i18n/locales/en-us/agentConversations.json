@@ -29,6 +29,17 @@
       "Without a mention, Jev, Nessie’s decision model, judges whether a message needs an agent at all. <strong>Details</strong> → <strong>How agents respond</strong> sets those choices for the channel: which reactions agents may use, and which decisions lead to follow-up work."
     ]
   },
+  "unread": {
+    "title": "See what is unread",
+    "items": [
+      "A number beside a channel, a direct message or an agent is how many messages there you have not read. A folded section (<strong>Starred</strong>, <strong>Projects</strong>, <strong>Shared channels</strong> or <strong>Direct messages</strong>) and a folded project show the total of what is inside.",
+      "The buttons along the edge of the window carry a number too: <strong>Channels</strong> for unread messages, <strong>Projects</strong> for tickets assigned to you and <strong>Docs</strong> for documents published for you. You see it wherever you are in Nessie.",
+      "Opening a conversation marks what it shows as read. Replies in a thread stay unread until you open that thread; the message above them shows how many.",
+      "<strong>Threads</strong> lists the threads you take part in. A thread is marked read when its newest replies come onto your screen, or when you press <strong>Mark read</strong>. With <strong>Unread only</strong> on, a thread you have just read stays where it is until you leave the list.",
+      "In a channel where agents work in conversations of their own, the number may belong to those rather than to the channel’s own messages. <strong>Chats</strong>, at the right edge of the channel, shows how many are unread and lists them.",
+      "Nothing is marked read while Nessie is in a background tab or a minimized window. While <strong>Focus</strong> is on, the numbers are hidden."
+    ]
+  },
   "watch": {
     "title": "Watch it work",
     "text": "While an agent works, a bubble at the end of the conversation shows its name and its latest thought. Select it to open the thought process: every step, tool and result so far. The agent’s page shows the same under <strong>Activity</strong> → <strong>Right now</strong>.",

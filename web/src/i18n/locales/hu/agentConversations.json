@@ -29,6 +29,17 @@
       "Megemlítés nélkül a Jev, a Nessie döntési modellje megítéli, hogy egy üzenethez kell-e egyáltalán ügynök. A <strong>Részletek</strong> → <strong>Hogyan válaszolnak az ügynökök</strong> menüpontban állítható be ez a csatornára: mely reakciókat használhatnak az ügynökök, és mely döntések vezetnek további munkához."
     ]
   },
+  "unread": {
+    "title": "Nézze meg, mi olvasatlan",
+    "items": [
+      "A csatorna, a közvetlen üzenet vagy az ügynök melletti szám azt mutatja, hány üzenetet nem olvasott még el ott. Az összecsukott szakasz (<strong>Csillagozott</strong>, <strong>Projektek</strong>, <strong>Megosztott csatornák</strong> vagy <strong>Közvetlen üzenetek</strong>) és az összecsukott projekt a bennük lévők összegét mutatja.",
+      "Az ablak szélén lévő gombokon is van szám: a <strong>Csatornák</strong> az olvasatlan üzeneteket, a <strong>Projektek</strong> az Önhöz rendelt jegyeket, a <strong>Dokumentumok</strong> pedig az Önnek közzétett dokumentumokat jelzi. A Nessie bármely részéből látja.",
+      "Egy beszélgetés megnyitásakor az, amit az megjelenít, olvasottnak számít. A szálban lévő válaszok olvasatlanok maradnak, amíg meg nem nyitja a szálat; a felettük lévő üzenet mutatja, hány van belőlük.",
+      "A <strong>Szálak</strong> azokat a szálakat sorolja fel, amelyekben részt vesz. Egy szál akkor lesz olvasott, amikor a legújabb válaszai megjelennek a képernyőjén, vagy amikor megnyomja az <strong>Megjelölés olvasottként</strong> gombot. Ha a <strong>Csak olvasatlan</strong> be van kapcsolva, az éppen elolvasott szál a helyén marad, amíg el nem hagyja a listát.",
+      "Olyan csatornában, ahol az ügynökök saját beszélgetéseikben dolgoznak, a szám azokhoz tartozhat, nem a csatorna saját üzeneteihez. A csatorna jobb szélén lévő <strong>Csevegések</strong> megmutatja, hány olvasatlan van, és felsorolja őket.",
+      "Semmi sem lesz olvasottként megjelölve, amíg a Nessie háttérben lévő lapon vagy kis méretűre állított ablakban van. Amíg a <strong>Fókusz</strong> be van kapcsolva, a számok rejtve vannak."
+    ]
+  },
   "watch": {
     "title": "Figyelje a munkáját",
     "text": "Miközben egy ügynök dolgozik, a beszélgetés végén egy buborék mutatja a nevét és a legutóbbi gondolatát. Kattintson rá a gondolatmenet megnyitásához: minden eddigi lépés, eszköz és eredmény látható. Az ügynök oldala ugyanezt mutatja az <strong>Aktivitás</strong> → <strong>Éppen most</strong> alatt.",

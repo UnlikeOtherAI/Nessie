@@ -8,7 +8,7 @@ import {
   setDesktopBadgeCount,
   showDesktopNativeNotification,
 } from '../src/facades/notifications/desktop-native-notification.js'
-import { attentionBadgeCounts } from '../src/bridges/AttentionDisplayManager.js'
+import { navigationItemWaiting, sectionAttentionCounts } from '../src/facades/alerts/section-attention.js'
 
 const withDesktopWindow = async (run: (notifications: unknown[]) => void | Promise<void>): Promise<void> => {
   const originalWindow = globalThis.window
@@ -72,13 +72,23 @@ test('projects the authoritative total to the desktop badge bridge', async () =>
   }
 })
 
-test('uses one channel, project, and knowledge total for every native badge', () => {
-  assert.deepEqual(attentionBadgeCounts(
-    [{ unreadCount: 2 }, { unreadCount: 3 }],
-    { assignedWork: { total: 4 }, knowledge: { total: 5 } },
-  ), {
+test('uses one channel, project, and knowledge total for every badge', () => {
+  const counts = sectionAttentionCounts(
+    [{ unreadCount: 2 }, { projectId: 'delivery', unreadCount: 3 }, { projectId: 'website' }],
+    {
+      assignedWork: { projects: { delivery: 3, website: 1 }, total: 4 },
+      knowledge: { projects: { delivery: 5 }, total: 5 },
+    },
+  )
+  assert.deepEqual(counts, {
     // Keyed by surface-registry section, the vocabulary `nessie:screen` uses.
     badges: { channels: 5, knowledge: 5, projects: 4 },
+    // A project shortcut says everything waiting in that project.
+    projects: { delivery: 11, website: 1 },
     total: 14,
   })
+  assert.equal(navigationItemWaiting(counts, { id: 'channels' }), 5)
+  assert.equal(navigationItemWaiting(counts, { id: 'project:delivery' }), 11)
+  assert.equal(navigationItemWaiting(counts, { id: 'project:unknown' }), 0)
+  assert.equal(navigationItemWaiting(counts, { id: 'admin' }), 0)
 })

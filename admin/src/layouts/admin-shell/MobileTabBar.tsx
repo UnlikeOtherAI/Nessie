@@ -8,6 +8,11 @@ import { useCloseTransientMenus, useTransientMenu } from './TransientMenuContext
 import { useNavLabel } from '../../navigation/useNavLabel';
 import { TabNavigationMenu } from './TabNavigationMenu';
 import { NavigationItemIcon } from '../../components/shared/NavigationItemIcon';
+import {
+  attentionBadgeText,
+  navigationItemWaiting,
+  useSectionAttention,
+} from '../../facades/alerts/section-attention';
 
 // Bottom tab bar for mobile web (browser). The native app provides its own
 // native glass tab bar instead, so this is only mounted when NOT in the native
@@ -52,6 +57,12 @@ export const MobileTabBar = () => {
 
   const tabItems = collapsed ? items.slice(0, 4) : items;
   const moreActive = items.slice(4).some((item) => item.isActive(pathname));
+  const attention = useSectionAttention();
+  // The sections folded into More are still waiting: it says their total.
+  const moreWaiting = items.slice(4).reduce((total, item) => total + navigationItemWaiting(attention, item), 0);
+  const badge = (id: string, waiting: number) => (waiting > 0 ? (
+    <span className="nav-attention-badge" data-nav-part="unread" id={id}>{attentionBadgeText(waiting)}</span>
+  ) : null);
 
   return (
     <nav aria-label={t('navigation.main')} className="mobile-tabbar" ref={barRef}>
@@ -63,9 +74,12 @@ export const MobileTabBar = () => {
       </div>
       {tabItems.map((item) => {
         const active = item.isActive(pathname);
+        const waiting = navigationItemWaiting(attention, item);
+        const badgeId = `${menuId}badge-${item.id}`;
         return (
           <button
             aria-current={active ? 'page' : undefined}
+            aria-describedby={waiting > 0 ? badgeId : undefined}
             aria-label={navLabel(item.id, item.label)}
             className={`mobile-tabbar-item${active ? ' active' : ''}`}
             key={item.id}
@@ -77,16 +91,21 @@ export const MobileTabBar = () => {
           >
             <span className="mobile-tabbar-icon">
               <NavigationItemIcon item={item} size={22} />
+              {badge(badgeId, waiting)}
             </span>
             <span className="mobile-tabbar-label">{navLabel(item.id, item.label)}</span>
           </button>
         );
       })}
       {collapsed ? <button aria-controls={menuId} aria-current={moreActive ? 'page' : undefined}
+        aria-describedby={moreWaiting > 0 ? `${menuId}badge-more` : undefined}
         aria-expanded={isOpen} aria-haspopup="menu"
         className={`mobile-tabbar-item${moreActive ? ' active' : ''}`}
         onClick={toggle} ref={moreRef} type="button">
-        <span className="mobile-tabbar-icon"><NavigationIcon className="h-[22px] w-[22px]" name="ellipsis" /></span>
+        <span className="mobile-tabbar-icon">
+          <NavigationIcon className="h-[22px] w-[22px]" name="ellipsis" />
+          {badge(`${menuId}badge-more`, moreWaiting)}
+        </span>
         <span className="mobile-tabbar-label">{t('navigation.more')}</span>
       </button> : null}
       <TabNavigationMenu anchorRef={moreRef} id={menuId} onClose={close} open={collapsed && isOpen} />

@@ -770,6 +770,63 @@ test('unread counts come from the room each row opens', () => {
   assert.equal(row(model, 'dms', 'user:new').unread, 0)
 })
 
+test('a starred agent carries its DM’s unread, because Direct messages no longer lists it', () => {
+  const model = build({
+    ...directMessages,
+    personalAssistantUnreadCount: 3,
+    starredAgentIds: new Set(['pa', 'cto']),
+    unreadCountByChannelId: new Map([['dm-cto', 5], ['home-designer', 2]]),
+    visibleStarredEntries: [
+      { agent: assistant, type: 'agent' },
+      { agent: agent('cto'), type: 'agent' },
+      { agent: agent('designer', { homeChannelId: 'home-designer' as never }), type: 'agent' },
+      { agent: agent('solo'), type: 'agent' },
+    ],
+  })
+
+  assert.equal(row(model, 'starred', 'starred:agent:pa').unread, 3)
+  assert.equal(row(model, 'starred', 'starred:agent:cto').unread, 5)
+  assert.equal(row(model, 'starred', 'starred:agent:designer').unread, 2)
+  // No DM yet: nothing can be waiting in it.
+  assert.equal(row(model, 'starred', 'starred:agent:solo').unread, undefined)
+  assert.equal(rows(model, 'dms').some((held) => held.id === 'agent:cto' || held.id === 'assistant'), false)
+})
+
+test('every folding section says what is waiting under it, for when it is folded', () => {
+  const delivery = project('delivery', [
+    channel('design', { unreadCount: 2 }),
+    channel('build', { unreadCount: 1 }),
+  ])
+  const website = project('website', [channel('launch', { unreadCount: 4 })])
+  const input = {
+    ...directMessages,
+    attentionCountByProjectId: new Map([['delivery', 4]]),
+    personalAssistantUnreadCount: 6,
+    standaloneChannels: [channel('general', { unreadCount: 7 }), channel('random')],
+    starredAgentIds: new Set(['cto']),
+    unreadCountByChannelId: new Map([['dm-jakub', 2], ['dm-cto', 5], ['dm-group', 1]]),
+    visibleSidebarProjects: [delivery, website],
+    visibleStarredEntries: [
+      { agent: agent('cto'), type: 'agent' as const },
+      { channels: website.channels, project: website, starred: true, type: 'project' as const },
+    ],
+  }
+  const model = build(input)
+
+  // Channels and the board and docs of every project, whichever of them is folded.
+  assert.equal(group(model, 'projects').header?.unread, 3 + 4 + 4)
+  assert.equal(
+    group(build({ ...input, collapsedProjectIds: new Set(['delivery']) }), 'projects').header?.unread,
+    3 + 4 + 4,
+  )
+  assert.equal(group(model, 'channels').header?.unread, 7)
+  // The assistant, a person and a group; the starred agent is counted in Starred.
+  assert.equal(group(model, 'dms').header?.unread, 6 + 2 + 1)
+  assert.equal(group(model, 'starred').header?.unread, 5 + 4)
+  assert.equal(group(build(), 'projects').header?.unread, 0)
+  assert.equal(group(model, 'top').header, undefined)
+})
+
 test('row ids are the menu’s own, so no two rows share one', () => {
   const delivery = project('delivery', [channel('design')])
   const model = build({

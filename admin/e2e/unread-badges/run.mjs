@@ -7,6 +7,15 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { channels, sidebar } from '../read-cache/fixtures.mjs'
 import { conversationIds, createUnreadFixtures, rootIds } from './fixtures.mjs'
 
+// Moves inside the running app, as a link would, without a reload: the
+// router is made inside the app's provider and has not been an export of
+// `router.tsx` since team addresses moved into the path, so the suite asks the
+// browser's own history, which the router listens to.
+const navigateInApp = (page, path) => page.evaluate((target) => {
+  window.history.pushState({}, '', target)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}, path)
+
 const output = resolve(REPO_ROOT, 'e2e/screenshots/unread-badges')
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
@@ -18,10 +27,7 @@ try {
     const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'unread-fixture' })
     const { page, errors } = await context.newPage()
     await page.routeWebSocket('**/api/activity*', (ws) => ws.onMessage(() => {}))
-    const navigate = (path) => page.evaluate(async (target) => {
-      const { router } = await import('/src/router.tsx')
-      await router.navigate(target)
-    }, path)
+    const navigate = (path) => navigateInApp(page, path)
     try {
       await page.goto(`${ADMIN_URL}/channels/${channels[0].id}`, { waitUntil: 'domcontentloaded' })
       await page.getByText('Question 2', { exact: true }).waitFor()
@@ -82,10 +88,7 @@ try {
       await first.click()
       await page.getByText('Latest answer in opened conversation', { exact: true }).waitFor()
       if (name === 'phone') {
-        await page.evaluate(async (id) => {
-          const { router } = await import('/src/router.tsx')
-          await router.navigate(`/channels/${id}`)
-        }, sidebar.dmId)
+        await navigateInApp(page, `/channels/${sidebar.dmId}`)
       }
       await page.waitForFunction((testId) => {
         const row = [...document.querySelectorAll(`[data-testid="${testId}"]`)]
@@ -100,5 +103,47 @@ try {
       await page.screenshot({ path: resolve(output, `${name}-classic-failure.png`) })
       throw error
     } finally { await context.close() }
+  }
+  // Reading is seeing: a Threads card is acknowledged when its replies come on
+  // screen, with no press; and the section's count stands on its button.
+  for (const name of ['desktop', 'phone']) {
+    for (const unreadOnly of [false, true]) {
+      const fixture = createUnreadFixtures('tree')
+      const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'unread-fixture' })
+      const { page, errors } = await context.newPage()
+      await page.routeWebSocket('**/api/activity*', (ws) => ws.onMessage(() => {}))
+      const step = `${name}-threads-${unreadOnly ? 'unread-only' : 'all'}`
+      try {
+        await page.addInitScript((on) => {
+          window.localStorage.setItem('nessie.threads.unreadOnly', String(on))
+        }, unreadOnly)
+        await page.goto(`${ADMIN_URL}/channels/${channels[0].id}`, { waitUntil: 'domcontentloaded' })
+        await page.getByText('Question 2', { exact: true }).first().waitFor()
+        // What is unread across every room, on the Channels button. Opening the
+        // chat reads its two messages, which leaves its 2 replies and the CTO's 2.
+        await page.waitForFunction(() => [...document.querySelectorAll('[data-nav-part="unread"]')]
+          .some((node) => node.getBoundingClientRect().width > 0 && node.textContent.trim() === '4'))
+        if (!unreadOnly) await page.screenshot({ path: resolve(output, `${name}-section-count.png`) })
+        const before = fixture.acknowledgements.length
+        await navigateInApp(page, '/threads')
+        await page.getByText('Answer for question 2', { exact: true }).waitFor()
+        // No press: the card's own replies coming on screen acknowledge it.
+        await page.waitForFunction(() => !document.body.innerText.includes('Mark read'))
+        const seen = fixture.acknowledgements.slice(before)
+        assert.equal(seen.length, 1, 'one acknowledgement, not one per render')
+        assert.deepEqual(seen[0].body, { rootMessageId: rootIds[1], lastReadMessageId: '22222222-2222-4222-8222-000000000021' })
+        // The unread-only list no longer holds it, and it stays where it is being read.
+        await page.waitForTimeout(1_500)
+        await page.getByText('Answer for question 2', { exact: true }).waitFor()
+        assert.equal(fixture.acknowledgements.length, before + 1, 'a read card is not acknowledged again')
+        await page.screenshot({ path: resolve(output, `${step}-read-by-seeing.png`) })
+        assert.deepEqual(errors, [])
+        console.log(`unread-badges: ${step} section count shown; thread read by seeing`)
+      } catch (error) {
+        await page.screenshot({ path: resolve(output, `${step}-failure.png`) })
+        console.error({ errors, acknowledgements: fixture.acknowledgements })
+        throw error
+      } finally { await context.close() }
+    }
   }
 } finally { await browser.close(); await stopProcess(admin) }

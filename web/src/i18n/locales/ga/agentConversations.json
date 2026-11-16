@@ -29,6 +29,17 @@
       "Gan luaíocht, déanann Jev, samhail chinnidh Nessie, breithiúnas an gá gníomhaire ar theachtaireacht ar bith. Socraíonn <strong>Sonraí</strong> → <strong>Conas a fhreagraíonn gníomhairí</strong> na roghanna don chainéal: cad iad na freagairtí a fhéadann gníomhairí a úsáid, agus cad iad na cinntí a threoraíonn chuig obair leantach."
     ]
   },
+  "unread": {
+    "title": "Féach cad atá gan léamh",
+    "items": [
+      "Léiríonn uimhir in aice le cainéal, teachtaireacht dhíreach nó gníomhaire cé mhéad teachtaireacht nár léigh tú ansin. Taispeánann rannán fillte (<strong>Le réiltín</strong>, <strong>Tionscadail</strong>, <strong>Cainéil chomhroinnte</strong> nó <strong>Teachtaireachtaí díreacha</strong>) agus tionscadal fillte iomlán a bhfuil istigh iontu.",
+      "Tá uimhir ar na cnaipí ar imeall na fuinneoige freisin: <strong>Cainéil</strong> le haghaidh teachtaireachtaí gan léamh, <strong>Tionscadail</strong> le haghaidh ticéad a sannadh duit agus <strong>Doiciméid</strong> le haghaidh doiciméad a foilsíodh duit. Feiceann tú í cibé áit a bhfuil tú in Nessie.",
+      "Nuair a osclaíonn tú comhrá, marcáiltear a dtaispeánann sé mar léite. Fanann freagraí i snáithe gan léamh go dtí go n-osclaíonn tú an snáithe sin; taispeánann an teachtaireacht os a gcionn cé mhéad atá ann.",
+      "Liostaíonn <strong>Snáitheanna</strong> na snáitheanna a bhfuil tú páirteach iontu. Marcáiltear snáithe mar léite nuair a thagann a fhreagraí is déanaí ar do scáileán, nó nuair a bhrúnn tú <strong>Marcáil mar léite</strong>. Agus <strong>Gan léamh amháin</strong> ar siúl, fanann snáithe atá díreach léite agat san áit a bhfuil sé go dtí go bhfágann tú an liosta.",
+      "I gcainéal ina n-oibríonn gníomhairí ina gcomhráite féin, d’fhéadfadh an uimhir baint leo sin seachas le teachtaireachtaí an chainéil féin. Taispeánann <strong>Comhráite</strong>, ar imeall deas an chainéil, cé mhéad atá gan léamh agus liostaíonn sé iad.",
+      "Ní mharcáiltear aon rud mar léite fad is atá Nessie i gcluaisín sa chúlra nó i bhfuinneog íoslaghdaithe. Fad is atá <strong>Fócas</strong> ar siúl, bíonn na huimhreacha i bhfolach."
+    ]
+  },
   "watch": {
     "title": "Féach air ag obair",
     "text": "Agus gníomhaire ag obair, taispeánann burbhoilg ag deireadh na comhrá a ainm agus a smaoineamh is deireanaí. Roghnaigh é chun an próiseas smaoinimh a oscailt: gach céim, uirlis agus toradh go dtí seo. Taispeánann leathanach an ghníomhaire an rud céanna faoi <strong>Gníomhaíocht</strong> → <strong>Díreach anois</strong>.",

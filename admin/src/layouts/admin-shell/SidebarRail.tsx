@@ -1,6 +1,6 @@
 import type { NavSectionId } from '../../navigation/nav-items';
 import { FocusModeButton } from '../../components/shared/FocusModeButton';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useViewport } from '../../hooks/useViewport';
 import { CreateMenuTrigger } from './CreateMenuTrigger';
@@ -14,6 +14,11 @@ import { useFocusMode } from '../../providers/FocusModeProvider';
 import { useTranslation } from 'react-i18next';
 import { useNavLabel } from '../../navigation/useNavLabel';
 import { NavigationItemIcon } from '../../components/shared/NavigationItemIcon';
+import {
+  attentionBadgeText,
+  navigationItemWaiting,
+  useSectionAttention,
+} from '../../facades/alerts/section-attention';
 
 type SidebarRailProps = {
   onCreateAgent: () => void;
@@ -43,6 +48,8 @@ export const SidebarRail = ({
 }: SidebarRailProps) => {
   const SIDEBAR_RAIL_ITEMS = useMainNavigation().filter((item) => !searchVisible || item.id !== 'search');
   const navigation = usePhoneNavigation();
+  const attention = useSectionAttention();
+  const badgeIdPrefix = useId();
   const { focusModeEnabled, toggleFocusMode, updating } = useFocusMode();
   const { t } = useTranslation('shell');
   const navLabel = useNavLabel();
@@ -92,9 +99,14 @@ export const SidebarRail = ({
           // its URL state. The active section's own button resolves to the
           // current location, which is a harmless no-op navigation.
           const isActive = item.isActive(pathname);
+          // What is waiting in the section, said on its button: from anywhere
+          // else in the app this is the only place it can be seen.
+          const waiting = navigationItemWaiting(attention, item);
+          const badgeId = `${badgeIdPrefix}${item.id}`;
           return (
             <Link
               aria-label={fullLabel}
+              aria-describedby={waiting > 0 ? badgeId : undefined}
               aria-current={sidebarAriaCurrent(isActive)}
               className={`admin-rail-btn ${isActive ? 'active' : ''}`}
               key={item.id}
@@ -103,6 +115,11 @@ export const SidebarRail = ({
             >
               <span className="admin-rail-btn-icon">
                 <NavigationItemIcon item={item} />
+                {waiting > 0 ? (
+                  <span className="nav-attention-badge" data-nav-part="unread" id={badgeId}>
+                    {attentionBadgeText(waiting)}
+                  </span>
+                ) : null}
               </span>
               <span className="admin-rail-btn-label">
                 {item.id === 'knowledge' ? t('navigation.knowledgeRail')

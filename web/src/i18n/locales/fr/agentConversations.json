@@ -29,6 +29,17 @@
       "Sans mention, Jev, le modèle de décision de Nessie, détermine si un message a besoin d’un agent. <strong>Détails</strong> → <strong>Comment les agents répondent</strong> règle ces choix pour le canal : quelles réactions les agents peuvent utiliser et quelles décisions déclenchent un travail de suivi."
     ]
   },
+  "unread": {
+    "title": "Voir ce qui n’est pas lu",
+    "items": [
+      "Un nombre à côté d’un canal, d’un message direct ou d’un agent indique combien de messages vous n’y avez pas lus. Une section repliée (<strong>Favoris</strong>, <strong>Projets</strong>, <strong>Canaux partagés</strong> ou <strong>Messages directs</strong>) et un projet replié affichent le total de ce qu’ils contiennent.",
+      "Les boutons au bord de la fenêtre portent aussi un nombre : <strong>Canaux</strong> pour les messages non lus, <strong>Projets</strong> pour les tickets qui vous sont attribués et <strong>Docs</strong> pour les documents publiés pour vous. Vous le voyez où que vous soyez dans Nessie.",
+      "Ouvrir une conversation marque comme lu ce qu’elle affiche. Les réponses d’un fil restent non lues tant que vous n’ouvrez pas ce fil ; le message au-dessus indique combien il y en a.",
+      "<strong>Fils de discussion</strong> liste les fils auxquels vous participez. Un fil est marqué comme lu quand ses réponses les plus récentes arrivent à l’écran, ou quand vous appuyez sur <strong>Marquer comme lu</strong>. Avec <strong>Non lus uniquement</strong> activé, un fil que vous venez de lire reste en place jusqu’à ce que vous quittiez la liste.",
+      "Dans un canal où des agents travaillent dans leurs propres conversations, le nombre peut concerner celles-ci plutôt que les messages du canal. <strong>Chats</strong>, au bord droit du canal, indique combien sont non lues et les liste.",
+      "Rien n’est marqué comme lu tant que Nessie est dans un onglet en arrière-plan ou une fenêtre réduite. Tant que <strong>Focus</strong> est activé, les nombres sont masqués."
+    ]
+  },
   "watch": {
     "title": "Suivre son travail",
     "text": "Pendant qu’un agent travaille, une bulle à la fin de la conversation affiche son nom et sa dernière réflexion. Sélectionnez-la pour ouvrir le détail du raisonnement : chaque étape, chaque outil et chaque résultat jusqu’à présent. La page de l’agent affiche la même chose sous <strong>Activité</strong> → <strong>En ce moment</strong>.",

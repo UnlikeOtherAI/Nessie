@@ -37,7 +37,32 @@ export const createUnreadFixtures = (navigationStyle) => {
         type: 'dm', visibility: 'private', scope: undefined, lastMessageAt: at,
         unreadCount: conversationRead ? 1 : 2 },
     ])
-    if (path === `/api/agents/${sidebar.agentId}/conversations`) return page(conversations())
+    // The Threads inbox follows the second question: unread until its reply
+    // thread is acknowledged, and then gone from the unread-only list.
+    if (path === '/api/threads/activity') {
+      const unread = !replyRead.has(rootIds[1])
+      const followed = {
+        rootMessageId: rootIds[1], threadId: channels[0].defaultThreadId, threadTitle: null,
+        threadAgentId: null, channelId: channels[0].id, channelLabel: channels[0].label,
+        root: { id: rootIds[1], content: 'Question 2', createdAt: at },
+        latestReply: { id: uuid(21), content: 'Answer for question 2', createdAt: at },
+        replyCount: 1, unread,
+      }
+      const listed = url.searchParams.get('unread') === 'true' && !unread ? [] : [followed]
+      return route.fulfill({ json: {
+        data: { hasMore: false, items: listed, unreadTotal: unread ? 1 : 0 },
+        meta: { hasMore: false, nextCursor: null, prevCursor: null },
+      } })
+    }
+    // The DM's column also lists the agent's exchanges with other agents: none here.
+    if (path === `/api/agents/${sidebar.agentId}/communications`) {
+      return route.fulfill({ json: {
+        data: { items: [] }, meta: { hasMore: false, nextCursor: null, prevCursor: null },
+      } })
+    }
+    // The DM's column reads the first; the menu's tree reads the summaries.
+    if (path === `/api/agents/${sidebar.agentId}/conversations`
+      || path === `/api/agents/${sidebar.agentId}/conversation-summaries`) return page(conversations())
     for (const [index, id] of conversationIds.entries()) {
       if (path === `/api/threads/${id}/conversation`) return json(conversations()[index])
       if (path === `/api/threads/${id}/messages`) return page([{

@@ -1,21 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { CommsMarkSeenResponseSchema, type CommsConversationDetail, type CommsMessage } from '@nessie/schemas'
 
+import { useDocumentVisible } from '../../hooks/useDocumentVisible'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 
 /** The networks that can show a customer their messages were seen. */
 const TELLS_THE_CUSTOMER = new Set(['facebook', 'instagram'])
-
-const useDocumentVisible = (): boolean => {
-  const [visible, setVisible] = useState(() => document.visibilityState === 'visible')
-  useEffect(() => {
-    const update = () => setVisible(document.visibilityState === 'visible')
-    document.addEventListener('visibilitychange', update)
-    return () => document.removeEventListener('visibilitychange', update)
-  }, [])
-  return visible
-}
 
 /**
  * The open conversation tells the customer their newest message was seen

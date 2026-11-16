@@ -29,6 +29,17 @@
       "Bez pieminēšanas Jev, Nessie lēmumu modelis, izvērtē, vai ziņai vispār vajadzīgs aģents. <strong>Informācija</strong> → <strong>Kā aģenti reaģē</strong> nosaka šīs izvēles kanālam: kuras reakcijas aģenti drīkst izmantot un kuri lēmumi noved pie turpmākā darba."
     ]
   },
+  "unread": {
+    "title": "Skatiet, kas nav izlasīts",
+    "items": [
+      "Skaitlis pie kanāla, tiešās ziņas vai aģenta rāda, cik ziņu tur vēl neesat izlasījis. Sakļauta sadaļa (<strong>Ar zvaigznīti</strong>, <strong>Projekti</strong>, <strong>Kopīgie kanāli</strong> vai <strong>Tiešās ziņas</strong>) un sakļauts projekts rāda tajos esošā kopsummu.",
+      "Skaitlis ir arī pogām loga malā: <strong>Kanāli</strong> — nelasītām ziņām, <strong>Projekti</strong> — jums piešķirtiem uzdevumiem un <strong>Dokumenti</strong> — jums publicētiem dokumentiem. Tas redzams no jebkuras Nessie vietas.",
+      "Atverot sarunu, tajā redzamais tiek atzīmēts kā izlasīts. Atbildes pavedienā paliek nelasītas, līdz atverat šo pavedienu; ziņa virs tām rāda, cik to ir.",
+      "<strong>Pavedieni</strong> uzskaita pavedienus, kuros piedalāties. Pavediens tiek atzīmēts kā izlasīts, kad tā jaunākās atbildes parādās jūsu ekrānā vai kad nospiežat <strong>Atzīmēt kā izlasītu</strong>. Ja ieslēgts <strong>Tikai nelasītie</strong>, tikko izlasīts pavediens paliek savā vietā, līdz pametat sarakstu.",
+      "Kanālā, kur aģenti strādā savās sarunās, skaitlis var attiekties uz tām, nevis uz paša kanāla ziņām. <strong>Tērzēšanas</strong> kanāla labajā malā rāda, cik ir nelasītu, un tās uzskaita.",
+      "Nekas netiek atzīmēts kā izlasīts, kamēr Nessie ir fona cilnē vai minimizētā logā. Kamēr ieslēgts <strong>Fokuss</strong>, skaitļi ir paslēpti."
+    ]
+  },
   "watch": {
     "title": "Vērojiet, kā tas strādā",
     "text": "Kamēr aģents strādā, sarunas beigās redzams burbulis ar tā nosaukumu un pēdējo domu. Atlasiet to, lai atvērtu domāšanas procesu: katru soli, rīku un līdzšinējo rezultātu. Aģenta lapā to pašu redzat sadaļā <strong>Aktivitāte</strong> → <strong>Tieši tagad</strong>.",

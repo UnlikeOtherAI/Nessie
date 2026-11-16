@@ -5,6 +5,7 @@ import { useMutation } from '../../../providers/useContentMutation'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { userDisplayLabel } from '../../../lib/user-display-label'
 import { QueryState } from '../../shared/QueryState'
+import { useSeenInForeground } from '../../../hooks/useSeenInForeground'
 
 type OwnReceipt = { eligible: boolean; seen: boolean; acknowledged: boolean }
 type Person = { id: string; displayName: string | null; seenAt: string | null;
@@ -60,27 +61,14 @@ export const AnnouncementConfirmationControl = ({
   useEffect(() => {
     seenSent.current = false
   }, [messageId])
-  useEffect(() => {
-    if (isAuthor || !own.data?.eligible || own.data.seen || seenSent.current) return
-    const element = controlRef.current
-    if (!element) return
-    let intersecting = false
-    const reportVisible = () => {
-      if (!intersecting || document.visibilityState !== 'visible' || seenSent.current) return
+  useSeenInForeground(controlRef, {
+    enabled: !isAuthor && Boolean(own.data?.eligible) && !own.data?.seen,
+    onSeen: () => {
+      if (seenSent.current) return
       seenSent.current = true
       markSeen()
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      intersecting = Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.5)
-      reportVisible()
-    }, { threshold: 0.5 })
-    observer.observe(element)
-    document.addEventListener('visibilitychange', reportVisible)
-    return () => {
-      observer.disconnect()
-      document.removeEventListener('visibilitychange', reportVisible)
-    }
-  }, [isAuthor, markSeen, own.data?.eligible, own.data?.seen, messageId])
+    },
+  })
 
   return <div className="mt-2 grid gap-2 text-xs" ref={controlRef}>
     {canViewStatus ? <div>

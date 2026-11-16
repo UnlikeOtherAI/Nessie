@@ -29,6 +29,17 @@
       "Bez označenia Jev, rozhodovací model Nessie, posúdi, či správa vôbec potrebuje agenta. <strong>Podrobnosti</strong> → <strong>Ako agenti reagujú</strong> nastavujú tieto voľby pre kanál: ktoré reakcie môžu agenti používať a ktoré rozhodnutia vedú k ďalšej práci."
     ]
   },
+  "unread": {
+    "title": "Zistite, čo je neprečítané",
+    "items": [
+      "Číslo pri kanáli, priamej správe alebo agentovi hovorí, koľko správ ste tam ešte nečítali. Zbalená sekcia (<strong>Označené hviezdičkou</strong>, <strong>Projekty</strong>, <strong>Zdieľané kanály</strong> alebo <strong>Priame správy</strong>) a zbalený projekt ukazujú súčet toho, čo je vnútri.",
+      "Číslo nesú aj tlačidlá na okraji okna: <strong>Kanály</strong> pre neprečítané správy, <strong>Projekty</strong> pre tikety, ktoré vám boli priradené, a <strong>Dokumenty</strong> pre dokumenty, ktoré boli pre vás zverejnené. Vidíte ho odkiaľkoľvek v Nessie.",
+      "Otvorením konverzácie sa to, čo zobrazuje, označí ako prečítané. Odpovede vo vlákne zostávajú neprečítané, kým to vlákno neotvoríte; správa nad nimi ukazuje, koľko ich je.",
+      "<strong>Vlákna</strong> vypisujú vlákna, na ktorých sa zúčastňujete. Vlákno sa označí ako prečítané, keď sa jeho najnovšie odpovede objavia na vašej obrazovke alebo keď stlačíte <strong>Označiť ako prečítané</strong>. Ak je zapnuté <strong>Iba neprečítané</strong>, práve prečítané vlákno zostane na mieste, kým zoznam neopustíte.",
+      "V kanáli, kde agenti pracujú vo vlastných konverzáciách, môže číslo patriť im, a nie správam samotného kanála. <strong>Chaty</strong> na pravom okraji kanála ukazujú, koľko je neprečítaných, a vypisujú ich.",
+      "Nič sa neoznačí ako prečítané, kým je Nessie na karte na pozadí alebo v minimalizovanom okne. Kým je zapnutý <strong>Fokus</strong>, čísla sú skryté."
+    ]
+  },
   "watch": {
     "title": "Sledujte, ako pracuje",
     "text": "Kým agent pracuje, na konci konverzácie sa zobrazuje bublina s jeho menom a jeho posledným krokom úvahy. Kliknutím ju otvoríte a uvidíte proces uvažovania: každý krok, nástroj a výsledok doteraz. Stránka agenta zobrazuje to isté v časti <strong>Aktivita</strong> → <strong>Práve teraz</strong>.",

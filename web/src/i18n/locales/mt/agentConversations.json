@@ -29,6 +29,17 @@
       "Mingħajr mention, Jev, il-mudell ta’ Nessie għad-deċiżjonijiet, jiddeċiedi jekk messaġġ għandux bżonn aġent. <strong>Dettalji</strong> → <strong>Kif jirrispondu l-aġenti</strong> jiffissa dawk l-għażliet għall-kanal: liema reazzjonijiet jistgħu jużaw l-aġenti, u liema deċiżjonijiet iwasslu għal xogħol segwit."
     ]
   },
+  "unread": {
+    "title": "Ara x’għadu mhux moqri",
+    "items": [
+      "Numru ħdejn kanal, messaġġ dirett jew aġent juri kemm hemm messaġġi li għadek ma qrajtx hemm. Taqsima magħluqa (<strong>Bl-istilla</strong>, <strong>Proġetti</strong>, <strong>Kanali kondiviżi</strong> jew <strong>Messaġġi diretti</strong>) u proġett magħluq juru t-total ta’ dak li hemm ġo fihom.",
+      "Il-buttuni mat-tarf tat-tieqa wkoll għandhom numru: <strong>Kanali</strong> għall-messaġġi mhux moqrija, <strong>Proġetti</strong> għat-tickets assenjati lilek u <strong>Dokumenti</strong> għad-dokumenti ppubblikati għalik. Tarah minn kull fejn tkun f’Nessie.",
+      "Meta tiftaħ konverżazzjoni, dak li turi jiġi mmarkat bħala moqri. It-tweġibiet f’thread jibqgħu mhux moqrija sakemm tiftaħ dak it-thread; il-messaġġ ta’ fuqhom juri kemm hemm.",
+      "<strong>Threads</strong> jelenka t-threads li tieħu sehem fihom. Thread jiġi mmarkat bħala moqri meta l-aħħar tweġibiet tiegħu jidhru fuq l-iskrin tiegħek, jew meta tagħfas <strong>Immarka bħala moqri</strong>. Meta <strong>Mhux moqrija biss</strong> ikun mixgħul, thread li għadek kif qrajt jibqa’ f’postu sakemm titlaq mil-lista.",
+      "F’kanal fejn l-aġenti jaħdmu f’konverżazzjonijiet tagħhom stess, in-numru jista’ jkun ta’ dawk u mhux tal-messaġġi tal-kanal innifsu. <strong>Chats</strong>, fit-tarf tal-lemin tal-kanal, juri kemm hemm mhux moqrija u jelenkahom.",
+      "Xejn ma jiġi mmarkat bħala moqri waqt li Nessie jkun f’tab fl-isfond jew f’tieqa minimizzata. Sakemm <strong>Fokus</strong> ikun mixgħul, in-numri jkunu moħbija."
+    ]
+  },
   "watch": {
     "title": "Araw jaħdem",
     "text": "Waqt li aġent jaħdem, bużżula fl-aħħar tal-konversazzjoni turi ismu u l-aħħar ħsieb tiegħu. Agħfas fuqha biex tiftaħ il-proċess tal-ħsieb: kull pass, kull għodda u kull riżultat s’issa. Il-paġna tal-aġent turi l-istess taħt <strong>Attività</strong> → <strong>Issa stess</strong>.",

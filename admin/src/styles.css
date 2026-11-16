@@ -3740,6 +3740,25 @@ form.fb-address {
   margin-left: auto;
 }
 
+/* What is waiting under a folded group: at the header's end, in the count's
+   own type rather than the header's spaced capitals. */
+.sidebar-menu-header-unread {
+  margin-left: auto;
+  letter-spacing: normal;
+}
+
+.sidebar-menu-header-unread ~ .sidebar-menu-chevron {
+  margin-left: 0;
+}
+
+.sidebar-menu-header[data-unread='true'] .sidebar-menu-header-press {
+  color: var(--tx);
+}
+
+.focus-mode .sidebar-menu-header[data-unread='true'] .sidebar-menu-header-press {
+  color: var(--tx3);
+}
+
 .sidebar-menu-header-icon[data-icon='star'] {
   color: var(--warning-text);
 }
@@ -4362,6 +4381,40 @@ form.fb-address {
 
 .admin-rail-btn:hover {
   color: var(--tx);
+}
+
+/* What is waiting in a section, on its button in the rail and the phone tab
+   bar. The ring is the bar's own colour, so the count reads as standing on the
+   mark rather than cut into it. */
+.admin-rail-btn-icon,
+.mobile-tabbar-icon {
+  position: relative;
+}
+
+.nav-attention-badge {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  display: flex;
+  min-width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--rail);
+  padding: 0 4px;
+  color: var(--on-accent);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.mobile-tabbar-icon .nav-attention-badge {
+  top: -2px;
+  right: 2px;
+  box-shadow: 0 0 0 2px var(--sb);
 }
 
 .admin-rail-btn:hover .admin-rail-btn-icon {

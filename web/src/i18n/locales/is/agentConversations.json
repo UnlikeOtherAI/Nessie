@@ -29,6 +29,17 @@
       "Án þess að vera nefndur metur Jev, ákvarðanalíkan Nessie, hvort skilaboð þurfi umboðsmann yfirhöfuð. <strong>Upplýsingar</strong> → <strong>Hvernig umboðsmenn svara</strong> stillir þá valkosti fyrir rásina: hvaða viðbrögð umboðsmenn mega nota og hvaða ákvarðanir leiða til eftirfylgni."
     ]
   },
+  "unread": {
+    "title": "Sjáðu hvað er ólesið",
+    "items": [
+      "Tala við hlið rásar, beinna skilaboða eða fulltrúa sýnir hve mörg skilaboð þú átt ólesin þar. Samanbrotinn hluti (<strong>Stjörnumerkt</strong>, <strong>Verkefni</strong>, <strong>Sameiginlegar rásir</strong> eða <strong>Bein skilaboð</strong>) og samanbrotið verkefni sýna samtölu þess sem í þeim er.",
+      "Hnapparnir við jaðar gluggans bera líka tölu: <strong>Rásir</strong> fyrir ólesin skilaboð, <strong>Verkefni</strong> fyrir verkbeiðnir sem þér hefur verið úthlutað og <strong>Skjöl</strong> fyrir skjöl sem hafa verið birt fyrir þig. Þú sérð hana hvar sem þú ert í Nessie.",
+      "Þegar þú opnar samtal er það sem það sýnir merkt sem lesið. Svör í þræði haldast ólesin þar til þú opnar þráðinn; skilaboðin fyrir ofan þau sýna hve mörg þau eru.",
+      "<strong>Þræðir</strong> telja upp þræðina sem þú tekur þátt í. Þráður er merktur lesinn þegar nýjustu svörin í honum koma á skjáinn hjá þér, eða þegar þú ýtir á <strong>Merkja sem lesið</strong>. Þegar <strong>Aðeins ólesið</strong> er á helst þráður sem þú varst að lesa á sínum stað þar til þú ferð af listanum.",
+      "Í rás þar sem fulltrúar vinna í eigin samtölum getur talan átt við þau en ekki skilaboð rásarinnar sjálfrar. <strong>Spjall</strong>, við hægri jaðar rásarinnar, sýnir hve mörg eru ólesin og telur þau upp.",
+      "Ekkert er merkt sem lesið á meðan Nessie er í flipa í bakgrunni eða í lágmörkuðum glugga. Á meðan <strong>Fókus</strong> er á eru tölurnar faldar."
+    ]
+  },
   "watch": {
     "title": "Fylgstu með vinnunni",
     "text": "Á meðan umboðsmaður vinnur birtist blaðra í lok samtalsins með nafni hans og nýjustu hugsun. Veldu hana til að opna hugsanaferlið: hvert skref, verkfæri og niðurstöðu hingað til. Síða umboðsmannsins sýnir það sama undir <strong>Virkni</strong> → <strong>Núna</strong>.",

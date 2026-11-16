@@ -29,6 +29,17 @@
       "Bez spominjanja Jev, Nessieov model odlučivanja, procjenjuje treba li poruci uopće agent. <strong>Pojedinosti</strong> → <strong>Kako agenti odgovaraju</strong> postavlja te izbore za kanal: koje reakcije agenti smiju koristiti i koje odluke vode do daljnjeg rada."
     ]
   },
+  "unread": {
+    "title": "Pogledajte što je nepročitano",
+    "items": [
+      "Broj uz kanal, izravnu poruku ili agenta govori koliko poruka ondje još niste pročitali. Sažeti odjeljak (<strong>Označeno zvjezdicom</strong>, <strong>Projekti</strong>, <strong>Zajednički kanali</strong> ili <strong>Izravne poruke</strong>) i sažeti projekt prikazuju zbroj onoga što je u njima.",
+      "Broj imaju i gumbi uz rub prozora: <strong>Kanali</strong> za nepročitane poruke, <strong>Projekti</strong> za zadatke dodijeljene vama i <strong>Dokumenti</strong> za dokumente objavljene za vas. Vidite ga gdje god se nalazili u Nessieju.",
+      "Otvaranjem razgovora ono što on prikazuje označava se kao pročitano. Odgovori u niti ostaju nepročitani dok ne otvorite tu nit; poruka iznad njih pokazuje koliko ih je.",
+      "<strong>Niti</strong> navodi niti u kojima sudjelujete. Nit se označava kao pročitana kada se njezini najnoviji odgovori pojave na vašem zaslonu ili kada pritisnete <strong>Označi kao pročitano</strong>. Kada je uključeno <strong>Samo nepročitano</strong>, nit koju ste upravo pročitali ostaje na mjestu dok ne napustite popis.",
+      "U kanalu u kojem agenti rade u vlastitim razgovorima broj se može odnositi na te razgovore, a ne na poruke samog kanala. <strong>Razgovori</strong> uz desni rub kanala pokazuju koliko ih je nepročitano i navode ih.",
+      "Ništa se ne označava kao pročitano dok je Nessie u kartici u pozadini ili u minimiziranom prozoru. Dok je uključen <strong>Fokus</strong>, brojevi su skriveni."
+    ]
+  },
   "watch": {
     "title": "Pratite rad",
     "text": "Dok agent radi, na kraju razgovora prikazuje se oblačić s njegovim imenom i njegovom zadnjom mišlju. Odaberite ga da otvorite tijek razmišljanja: svaki korak, alat i rezultat do sada. Stranica agenta prikazuje isto pod <strong>Aktivnost</strong> → <strong>Upravo sada</strong>.",

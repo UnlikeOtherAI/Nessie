@@ -29,6 +29,17 @@
       "Ohne Erwähnung prüft Jev, das Entscheidungsmodell von Nessie, ob eine Nachricht überhaupt einen Agenten braucht. Unter <strong>Details</strong> → <strong>Wie Agenten reagieren</strong> legen Sie das für den Kanal fest: welche Reaktionen Agenten verwenden dürfen und welche Entscheidungen Folgearbeit auslösen."
     ]
   },
+  "unread": {
+    "title": "Sehen, was ungelesen ist",
+    "items": [
+      "Eine Zahl neben einem Kanal, einer Direktnachricht oder einem Agenten gibt an, wie viele Nachrichten Sie dort noch nicht gelesen haben. Ein eingeklappter Abschnitt (<strong>Mit Stern markiert</strong>, <strong>Projekte</strong>, <strong>Gemeinsame Kanäle</strong> oder <strong>Direktnachrichten</strong>) und ein eingeklapptes Projekt zeigen die Summe dessen, was darin liegt.",
+      "Auch die Schaltflächen am Fensterrand tragen eine Zahl: <strong>Kanäle</strong> für ungelesene Nachrichten, <strong>Projekte</strong> für Tickets, die Ihnen zugewiesen wurden, und <strong>Docs</strong> für Dokumente, die für Sie veröffentlicht wurden. Sie sehen sie überall in Nessie.",
+      "Wenn Sie eine Unterhaltung öffnen, gilt das Angezeigte als gelesen. Antworten in einem Thread bleiben ungelesen, bis Sie diesen Thread öffnen; die Nachricht darüber zeigt, wie viele es sind.",
+      "<strong>Threads</strong> listet die Threads auf, an denen Sie beteiligt sind. Ein Thread gilt als gelesen, sobald seine neuesten Antworten auf Ihrem Bildschirm erscheinen oder Sie <strong>Als gelesen markieren</strong> drücken. Ist <strong>Nur ungelesene</strong> eingeschaltet, bleibt ein gerade gelesener Thread an seinem Platz, bis Sie die Liste verlassen.",
+      "In einem Kanal, in dem Agenten in eigenen Unterhaltungen arbeiten, kann die Zahl zu diesen gehören und nicht zu den Nachrichten des Kanals selbst. <strong>Chats</strong> am rechten Rand des Kanals zeigt, wie viele ungelesen sind, und listet sie auf.",
+      "Nichts wird als gelesen markiert, solange Nessie in einem Tab im Hintergrund oder in einem minimierten Fenster liegt. Solange <strong>Fokus</strong> eingeschaltet ist, sind die Zahlen ausgeblendet."
+    ]
+  },
   "watch": {
     "title": "Bei der Arbeit zusehen",
     "text": "Während ein Agent arbeitet, zeigt eine Sprechblase am Ende der Unterhaltung seinen Namen und seinen jüngsten Gedanken. Wählen Sie sie aus, um den Denkverlauf zu öffnen: jeden bisherigen Schritt, jedes Werkzeug und jedes Ergebnis. Die Seite des Agenten zeigt dasselbe unter <strong>Aktivität</strong> → <strong>Gerade jetzt</strong>.",

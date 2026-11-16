@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type {
@@ -24,6 +24,7 @@ import { OversizePasteDialog } from '../../components/shared/OversizePasteDialog
 import { useResearchComposerButton } from '../../components/features/deep-water/useResearchComposerButton'
 import { mentionableUsers } from '../../components/features/channels/mention-invite'
 import { useChannelMentions } from '../../components/features/channels/workspace/useChannelMentions'
+import { useSeenInForeground } from '../../hooks/useSeenInForeground'
 import { splitThreadInboxMessages } from './thread-inbox-presentation'
 
 type ThreadInboxCardProps = {
@@ -39,6 +40,8 @@ type ThreadInboxCardProps = {
   token: string | null
   users: UserRecord[]
   onOpen: () => void
+  /** The card's newest reply has been acknowledged, by sight or by the button. */
+  onRead?: (activity: ThreadActivity) => void
 }
 
 const channelContextLabel = (channel: ChannelRecord | undefined, fallback: string) =>
@@ -55,6 +58,7 @@ export const ThreadInboxCard = ({
   token,
   users,
   onOpen,
+  onRead,
 }: ThreadInboxCardProps) => {
   const { t } = useTranslation('channels')
   const channel = channels.find((entry) => entry.id === activity.channelId) ?? null
@@ -107,6 +111,26 @@ export const ThreadInboxCard = ({
   const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
   const isLoading = rootQuery.isLoading || repliesQuery.isLoading
   const hasFailed = rootQuery.isError || repliesQuery.isError
+  const acknowledge = (): void => markRead.mutate({
+    lastReadMessageId: activity.latestReply.id,
+    rootMessageId: activity.rootMessageId,
+    threadId: activity.threadId,
+  }, { onSuccess: () => onRead?.(activity) })
+  // Reading is seeing: once the end of the card's replies is on screen in
+  // front of the person, the card is acknowledged without a press. Asked once
+  // per newest reply — a refusal leaves the button, and is not asked again by
+  // sight, so a card the server will not mark cannot ask in a loop.
+  const repliesEnd = useRef<HTMLDivElement>(null)
+  const seenReplyId = useRef<string | null>(null)
+  useSeenInForeground(repliesEnd, {
+    enabled: activity.unread && !isLoading && !hasFailed,
+    onSeen: () => {
+      if (seenReplyId.current === activity.latestReply.id) return
+      seenReplyId.current = activity.latestReply.id
+      acknowledge()
+    },
+    ratio: 1,
+  })
 
   return (
     <article
@@ -150,11 +174,7 @@ export const ThreadInboxCard = ({
             <button
               className="admin-button admin-button-primary"
               disabled={markRead.isPending}
-              onClick={() => markRead.mutate({
-                lastReadMessageId: activity.latestReply.id,
-                rootMessageId: activity.rootMessageId,
-                threadId: activity.threadId,
-              })}
+              onClick={acknowledge}
               type="button"
             >
               {markRead.isPending ? t('threadInbox.markingRead') : t('threadInbox.markRead')}
@@ -262,6 +282,7 @@ export const ThreadInboxCard = ({
             onStartEdit={messageActions.startEdit}
             onSubmitEdit={(messageId) => void messageActions.submitEdit(messageId)}
           />
+          <div aria-hidden="true" className="h-px" data-testid="thread-inbox-replies-end" ref={repliesEnd} />
           <AlsoSendToChannel
             checked={alsoSendToChannel}
             disabled={composer.isSendPending || composer.hasUnresolvedAttempt}

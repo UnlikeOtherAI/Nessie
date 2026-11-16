@@ -1,6 +1,7 @@
 export { SidebarMenu } from './SidebarMenu'
 export {
   groupExpansionId,
+  isSidebarBranch,
   nothingFolds,
   sidebarBranch,
   type SidebarBranchAdapter,

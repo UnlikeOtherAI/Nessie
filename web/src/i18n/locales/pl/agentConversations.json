@@ -29,6 +29,17 @@
       "Bez wzmianki Jev, model decyzyjny Nessie, ocenia, czy wiadomość w ogóle wymaga agenta. <strong>Szczegóły</strong> → <strong>Jak agenci odpowiadają</strong> ustawiają wybory dla kanału: jakich reakcji agenci mogą używać i które decyzje prowadzą do dalszej pracy."
     ]
   },
+  "unread": {
+    "title": "Zobacz, co jest nieprzeczytane",
+    "items": [
+      "Liczba obok kanału, wiadomości bezpośredniej lub agenta mówi, ilu wiadomości jeszcze tam nie przeczytano. Zwinięta sekcja (<strong>Oznaczone gwiazdką</strong>, <strong>Projekty</strong>, <strong>Kanały wspólne</strong> lub <strong>Wiadomości bezpośrednie</strong>) i zwinięty projekt pokazują sumę tego, co jest w środku.",
+      "Liczbę mają też przyciski na krawędzi okna: <strong>Kanały</strong> dla nieprzeczytanych wiadomości, <strong>Projekty</strong> dla zgłoszeń przypisanych do Ciebie i <strong>Dokumenty</strong> dla dokumentów opublikowanych dla Ciebie. Widać ją z każdego miejsca w Nessie.",
+      "Otwarcie rozmowy oznacza to, co pokazuje, jako przeczytane. Odpowiedzi w wątku pozostają nieprzeczytane, dopóki nie otworzysz tego wątku; wiadomość nad nimi pokazuje, ile ich jest.",
+      "<strong>Wątki</strong> zawierają listę wątków, w których bierzesz udział. Wątek zostaje oznaczony jako przeczytany, gdy jego najnowsze odpowiedzi pojawią się na ekranie albo gdy naciśniesz <strong>Oznacz jako przeczytane</strong>. Przy włączonej opcji <strong>Tylko nieprzeczytane</strong> właśnie przeczytany wątek zostaje na miejscu, dopóki nie opuścisz listy.",
+      "W kanale, w którym agenci pracują we własnych rozmowach, liczba może dotyczyć tych rozmów, a nie wiadomości samego kanału. <strong>Czaty</strong>, przy prawej krawędzi kanału, pokazują, ile jest nieprzeczytanych, i je wymieniają.",
+      "Nic nie zostaje oznaczone jako przeczytane, gdy Nessie jest na karcie w tle lub w zminimalizowanym oknie. Gdy włączony jest <strong>Fokus</strong>, liczby są ukryte."
+    ]
+  },
   "watch": {
     "title": "Obserwuj pracę",
     "text": "Gdy agent pracuje, na końcu rozmowy widać dymek z jego nazwą i ostatnią myślą. Kliknij go, aby otworzyć tok myślenia: każdy krok, narzędzie i wynik do tej pory. Strona agenta pokazuje to samo w sekcji <strong>Aktywność</strong> → <strong>Teraz</strong>.",

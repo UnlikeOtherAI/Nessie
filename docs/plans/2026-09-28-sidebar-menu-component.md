@@ -156,6 +156,7 @@ type SidebarMenuGroup = {
     collapsible?: boolean       // false: a title — Your settings
     startsCollapsed?: boolean   // how it stands when nothing is remembered
     action?: SidebarMenuAction  // the "+"
+    unread?: number             // what is waiting under it; drawn only while folded
   }
   items: SidebarMenuChildren
 }
@@ -226,6 +227,14 @@ same place whatever is drawn there.
 
 A row with anything unread is drawn bold with its count, Threads included,
 which the Channels menu draws at its ordinary weight today.
+
+A folded group draws none of its rows, so its header says what they would
+have: `header.unread` is the total waiting under it, drawn at the header's end
+only while the group is folded. The Channels menu sets it on Starred, Projects,
+Shared channels and Direct messages (`waitingIn`; Projects asks its projects,
+because a project says its board and docs only while it is itself folded).
+With Projects folded and seven messages unread in a project channel, the menu
+used to show nothing at all.
 
 ### What opens, and who decides
 

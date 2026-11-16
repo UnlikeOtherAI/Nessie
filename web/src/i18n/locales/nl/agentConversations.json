@@ -29,6 +29,17 @@
       "Zonder vermelding beoordeelt Jev, het beslismodel van Nessie, of een bericht een agent nodig heeft. <strong>Details</strong> → <strong>Hoe agents reageren</strong> stelt die keuzes voor het kanaal in: welke reacties agents mogen gebruiken en welke beslissingen leiden tot vervolgwerk."
     ]
   },
+  "unread": {
+    "title": "Zien wat ongelezen is",
+    "items": [
+      "Een getal naast een kanaal, een direct bericht of een agent geeft aan hoeveel berichten je daar nog niet hebt gelezen. Een ingeklapte sectie (<strong>Met ster</strong>, <strong>Projecten</strong>, <strong>Gedeelde kanalen</strong> of <strong>Directe berichten</strong>) en een ingeklapt project tonen het totaal van wat erin zit.",
+      "Ook de knoppen aan de rand van het venster dragen een getal: <strong>Kanalen</strong> voor ongelezen berichten, <strong>Projecten</strong> voor tickets die aan jou zijn toegewezen en <strong>Docs</strong> voor documenten die voor jou zijn gepubliceerd. Je ziet het overal in Nessie.",
+      "Als je een gesprek opent, wordt wat het toont als gelezen gemarkeerd. Antwoorden in een thread blijven ongelezen totdat je die thread opent; het bericht erboven toont hoeveel het er zijn.",
+      "<strong>Threads</strong> toont de threads waaraan je deelneemt. Een thread wordt als gelezen gemarkeerd zodra de nieuwste antwoorden op je scherm komen, of wanneer je op <strong>Markeren als gelezen</strong> drukt. Met <strong>Alleen ongelezen</strong> aan blijft een thread die je net hebt gelezen op zijn plaats totdat je de lijst verlaat.",
+      "In een kanaal waar agenten in eigen gesprekken werken, kan het getal bij die gesprekken horen en niet bij de berichten van het kanaal zelf. <strong>Chats</strong>, aan de rechterrand van het kanaal, toont hoeveel er ongelezen zijn en somt ze op.",
+      "Er wordt niets als gelezen gemarkeerd zolang Nessie in een tabblad op de achtergrond of in een geminimaliseerd venster staat. Zolang <strong>Focus</strong> aan staat, zijn de getallen verborgen."
+    ]
+  },
   "watch": {
     "title": "Volg hem terwijl hij werkt",
     "text": "Terwijl een agent werkt, toont een tekstballon aan het eind van het gesprek zijn naam en zijn laatste gedachte. Selecteer de ballon om het denkproces te openen: elke stap, tool en uitkomst tot nu toe. De pagina van de agent toont hetzelfde onder <strong>Activiteit</strong> → <strong>Nu bezig</strong>.",

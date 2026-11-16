@@ -29,6 +29,17 @@
       "Utan en nämning avgör Jev, Nessies beslutsmodell, om ett meddelande över huvud taget behöver en agent. <strong>Detaljer</strong> → <strong>Hur agenter svarar</strong> anger de valen för kanalen: vilka reaktioner agenter får använda och vilka beslut som leder till uppföljningsarbete."
     ]
   },
+  "unread": {
+    "title": "Se vad som är oläst",
+    "items": [
+      "En siffra bredvid en kanal, ett direktmeddelande eller en agent visar hur många meddelanden du inte har läst där. En hopfälld sektion (<strong>Stjärnmärkta</strong>, <strong>Projekt</strong>, <strong>Delade kanaler</strong> eller <strong>Direktmeddelanden</strong>) och ett hopfällt projekt visar summan av det som finns i dem.",
+      "Knapparna längs fönstrets kant har också en siffra: <strong>Kanaler</strong> för olästa meddelanden, <strong>Projekt</strong> för ärenden som tilldelats dig och <strong>Dokument</strong> för dokument som publicerats för dig. Du ser den var du än är i Nessie.",
+      "När du öppnar en konversation markeras det som visas som läst. Svar i en tråd förblir olästa tills du öppnar tråden; meddelandet ovanför visar hur många de är.",
+      "<strong>Trådar</strong> listar de trådar du deltar i. En tråd markeras som läst när dess senaste svar kommer in på din skärm, eller när du trycker på <strong>Markera som läst</strong>. När <strong>Endast olästa</strong> är på ligger en tråd du just har läst kvar tills du lämnar listan.",
+      "I en kanal där agenter arbetar i egna konversationer kan siffran höra till dem och inte till kanalens egna meddelanden. <strong>Chattar</strong> vid kanalens högra kant visar hur många som är olästa och listar dem.",
+      "Ingenting markeras som läst medan Nessie ligger i en flik i bakgrunden eller i ett minimerat fönster. Så länge <strong>Fokus</strong> är på är siffrorna dolda."
+    ]
+  },
   "watch": {
     "title": "Följ arbetet",
     "text": "Medan en agent arbetar visar en bubbla i slutet av konversationen dess namn och dess senaste tanke. Välj den för att öppna tankeprocessen: varje steg, verktyg och resultat hittills. Agentens sida visar samma sak under <strong>Aktivitet</strong> → <strong>Just nu</strong>.",

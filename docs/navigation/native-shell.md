@@ -297,7 +297,13 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   today; a section the admin does not count is absent and reads as 0). It
   replaced the old `{ assignedWork, channels, knowledge, total }` shape, whose
   keys were a vocabulary of their own; `total` stays local to the admin, where
-  the desktop and browser app badges read it.
+  the desktop and browser app badges read it. The same counts
+  (`useSectionAttention`, `admin/src/facades/alerts/section-attention.ts`) are
+  drawn on the web's own section buttons — the rail and the phone tab bar,
+  whose More button carries the total of the sections folded into it — and a
+  project shortcut says everything waiting in that project. One function
+  feeds all of them, so the app icon's number is the sum of the numbers a
+  person can see inside the window.
 - **Android hardware Back installs on every Android form factor.**
   `shouldInstallNativeBackHandler` (`mobile/src/lib/native-phone-navigation.ts`)
   is just `isAndroid` now — it used to also require the iOS-only

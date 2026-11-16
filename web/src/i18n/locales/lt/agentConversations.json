@@ -29,6 +29,17 @@
       "Be paminėjimo Jev, Nessie sprendimų modelis, nusprendžia, ar žinutei apskritai reikia agento. <strong>Išsami informacija</strong> → <strong>Kaip agentai reaguoja</strong> nustato kanalo pasirinkimus: kokias reakcijas agentai gali naudoti ir kokie sprendimai veda prie tolesnio darbo."
     ]
   },
+  "unread": {
+    "title": "Pamatykite, kas neperskaityta",
+    "items": [
+      "Skaičius šalia kanalo, tiesioginės žinutės ar agento rodo, kiek žinučių ten dar neperskaitėte. Suskleistas skyrius (<strong>Pažymėti žvaigždute</strong>, <strong>Projektai</strong>, <strong>Bendri kanalai</strong> arba <strong>Tiesioginės žinutės</strong>) ir suskleistas projektas rodo bendrą to, kas viduje, skaičių.",
+      "Skaičių turi ir mygtukai lango pakraštyje: <strong>Kanalai</strong> – neperskaitytoms žinutėms, <strong>Projektai</strong> – jums priskirtoms užduotims, o <strong>Dokumentai</strong> – jums paskelbtiems dokumentams. Jį matote iš bet kurios Nessie vietos.",
+      "Atidarius pokalbį, tai, ką jis rodo, pažymima kaip perskaityta. Atsakymai gijoje lieka neperskaityti, kol neatidarote tos gijos; virš jų esanti žinutė rodo, kiek jų yra.",
+      "<strong>Gijos</strong> išvardija gijas, kuriose dalyvaujate. Gija pažymima kaip perskaityta, kai naujausi jos atsakymai atsiranda jūsų ekrane arba kai paspaudžiate <strong>Žymėti kaip perskaitytą</strong>. Kai įjungta <strong>Tik neperskaitytos</strong>, ką tik perskaityta gija lieka savo vietoje, kol paliekate sąrašą.",
+      "Kanale, kuriame agentai dirba savo pokalbiuose, skaičius gali priklausyti jiems, o ne paties kanalo žinutėms. <strong>Pokalbiai</strong> dešiniajame kanalo krašte rodo, kiek yra neperskaitytų, ir juos išvardija.",
+      "Niekas nepažymima kaip perskaityta, kol Nessie yra fone esančiame skirtuke arba sumažintame lange. Kol įjungtas <strong>Fokusas</strong>, skaičiai paslėpti."
+    ]
+  },
   "watch": {
     "title": "Stebėkite, kaip jis dirba",
     "text": "Kol agentas dirba, pokalbio pabaigoje rodomas burbulas su jo vardu ir paskutine mintimi. Spustelėkite jį, kad atvertumėte minčių procesą: visus žingsnius, įrankius ir rezultatus iki šiol. Agento puslapyje tą patį rodo skiltyje <strong>Veikla</strong> → <strong>Dabar</strong>.",

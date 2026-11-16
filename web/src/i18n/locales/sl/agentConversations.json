@@ -29,6 +29,17 @@
       "Brez omembe Jev, Nessiejev model odločanja, presodi, ali sporočilo sploh potrebuje agenta. <strong>Podrobnosti</strong> → <strong>Kako agenti odgovarjajo</strong> nastavijo te možnosti za kanal: katere reakcije smejo agenti uporabljati in katere odločitve vodijo do nadaljnjega dela."
     ]
   },
+  "unread": {
+    "title": "Poglejte, kaj je neprebrano",
+    "items": [
+      "Številka ob kanalu, neposrednem sporočilu ali agentu pove, koliko sporočil tam še niste prebrali. Strnjen razdelek (<strong>Z zvezdico</strong>, <strong>Projekti</strong>, <strong>Skupni kanali</strong> ali <strong>Neposredna sporočila</strong>) in strnjen projekt prikazujeta vsoto tega, kar je v njiju.",
+      "Številko imajo tudi gumbi ob robu okna: <strong>Kanali</strong> za neprebrana sporočila, <strong>Projekti</strong> za zahtevke, ki so vam dodeljeni, in <strong>Dokumenti</strong> za dokumente, objavljene za vas. Vidite jo kjer koli v Nessie.",
+      "Ko odprete pogovor, se to, kar prikazuje, označi kot prebrano. Odgovori v niti ostanejo neprebrani, dokler te niti ne odprete; sporočilo nad njimi pove, koliko jih je.",
+      "<strong>Niti</strong> našteva niti, v katerih sodelujete. Nit se označi kot prebrana, ko se njeni najnovejši odgovori pojavijo na vašem zaslonu ali ko pritisnete <strong>Označi kot prebrano</strong>. Ko je vklopljeno <strong>Samo neprebrano</strong>, pravkar prebrana nit ostane na mestu, dokler ne zapustite seznama.",
+      "V kanalu, kjer agenti delajo v svojih pogovorih, lahko številka pripada tem pogovorom in ne sporočilom samega kanala. <strong>Klepeti</strong> ob desnem robu kanala povedo, koliko jih je neprebranih, in jih naštejejo.",
+      "Nič se ne označi kot prebrano, dokler je Nessie v zavihku v ozadju ali v pomanjšanem oknu. Dokler je vklopljen <strong>Fokus</strong>, so številke skrite."
+    ]
+  },
   "watch": {
     "title": "Spremljajte delo",
     "text": "Medtem ko agent dela, se na koncu pogovora prikaže oblaček z njegovim imenom in zadnjo mislijo. Kliknite nanj, da odprete potek razmišljanja: vsak korak, orodje in rezultat do zdaj. Stran agenta prikazuje isto pod <strong>Dejavnost</strong> → <strong>Trenutno</strong>.",

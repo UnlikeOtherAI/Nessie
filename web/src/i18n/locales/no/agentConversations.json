@@ -29,6 +29,17 @@
       "Uten en nevning avgjør Jev, Nessies beslutningsmodell, om en melding i det hele tatt trenger en agent. <strong>Detaljer</strong> → <strong>Hvordan agenter svarer</strong> setter disse valgene for kanalen: hvilke reaksjoner agenter kan bruke, og hvilke avgjørelser som fører til oppfølgingsarbeid."
     ]
   },
+  "unread": {
+    "title": "Se hva som er ulest",
+    "items": [
+      "Et tall ved siden av en kanal, en direktemelding eller en agent viser hvor mange meldinger du ikke har lest der. En sammenslått seksjon (<strong>Stjernemerket</strong>, <strong>Prosjekter</strong>, <strong>Delte kanaler</strong> eller <strong>Direktemeldinger</strong>) og et sammenslått prosjekt viser summen av det som ligger i dem.",
+      "Knappene langs kanten av vinduet har også et tall: <strong>Kanaler</strong> for uleste meldinger, <strong>Prosjekter</strong> for saker som er tildelt deg, og <strong>Dokumenter</strong> for dokumenter som er publisert for deg. Du ser det uansett hvor du er i Nessie.",
+      "Når du åpner en samtale, merkes det den viser, som lest. Svar i en tråd forblir uleste til du åpner tråden; meldingen over dem viser hvor mange det er.",
+      "<strong>Tråder</strong> viser trådene du deltar i. En tråd merkes som lest når de nyeste svarene kommer inn på skjermen din, eller når du trykker på <strong>Merk som lest</strong>. Når <strong>Bare uleste</strong> er på, blir en tråd du nettopp har lest, stående til du forlater listen.",
+      "I en kanal der agenter arbeider i egne samtaler, kan tallet høre til dem og ikke til kanalens egne meldinger. <strong>Chatter</strong> ved høyre kant av kanalen viser hvor mange som er uleste, og lister dem opp.",
+      "Ingenting merkes som lest mens Nessie ligger i en fane i bakgrunnen eller i et minimert vindu. Så lenge <strong>Fokus</strong> er på, er tallene skjult."
+    ]
+  },
   "watch": {
     "title": "Følg med mens den jobber",
     "text": "Mens en agent jobber, viser en boble nederst i samtalen navnet og den siste tanken til agenten. Velg den for å åpne tankeprosessen: hvert steg, verktøy og resultat så langt. Agentens side viser det samme under <strong>Aktivitet</strong> → <strong>Akkurat nå</strong>.",

@@ -5,7 +5,8 @@ import { agentMedia, Narrow, RichItems, RichSteps } from './agent-docs'
 import { DocFigure } from './doc-media'
 
 // /docs/agent-conversations: working with an agent day to day — where its
-// conversations are, agents in channels and reply threads, watching a run,
+// conversations are, agents in channels and reply threads, what the unread
+// counts mean and how a message becomes read, watching a run,
 // steering it at its next step (docs/standards/working-run-messages.md),
 // stopping it, approval cards (docs/approval-gating-spec.md), cards and
 // secure entry, the Files tab, and failed runs.
@@ -29,6 +30,9 @@ export const AgentConversationsPage = () => {
 
       <h2 id="channels">{copy.channels.title}</h2>
       <RichItems items={copy.channels.items} />
+
+      <h2 id="unread">{copy.unread.title}</h2>
+      <RichItems items={copy.unread.items} />
 
       <h2 id="watch">{copy.watch.title}</h2>
       <p><Rich text={copy.watch.text} /></p>

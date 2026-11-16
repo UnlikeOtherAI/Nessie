@@ -29,6 +29,17 @@
       "Sense menció, Jev, el model de decisió de Nessie, jutja si un missatge necessita un agent. <strong>Detalls</strong> → <strong>Com responen els agents</strong> defineix aquestes opcions per al canal: quines reaccions poden fer servir els agents i quines decisions porten a una feina de seguiment."
     ]
   },
+  "unread": {
+    "title": "Vegeu què hi ha sense llegir",
+    "items": [
+      "Un nombre al costat d’un canal, d’un missatge directe o d’un agent indica quants missatges hi teniu sense llegir. Una secció plegada (<strong>Destacats</strong>, <strong>Projectes</strong>, <strong>Canals compartits</strong> o <strong>Missatges directes</strong>) i un projecte plegat mostren el total del que contenen.",
+      "Els botons de la vora de la finestra també porten un nombre: <strong>Canals</strong> per als missatges sense llegir, <strong>Projectes</strong> per als tiquets que teniu assignats i <strong>Documents</strong> per als documents publicats per a vós. El veieu des de qualsevol lloc del Nessie.",
+      "En obrir una conversa, el que mostra queda marcat com a llegit. Les respostes d’un fil continuen sense llegir fins que obriu aquest fil; el missatge de sobre indica quantes n’hi ha.",
+      "<strong>Fils</strong> llista els fils en què participeu. Un fil queda marcat com a llegit quan les respostes més recents apareixen a la pantalla o quan premeu <strong>Marca com a llegit</strong>. Amb <strong>Només no llegits</strong> activat, un fil que acabeu de llegir es queda al seu lloc fins que sortiu de la llista.",
+      "En un canal on els agents treballen en converses pròpies, el nombre pot correspondre a aquestes i no als missatges del canal. <strong>Xats</strong>, a la vora dreta del canal, indica quants n’hi ha sense llegir i els llista.",
+      "No es marca res com a llegit mentre el Nessie és en una pestanya en segon pla o en una finestra minimitzada. Mentre <strong>Focus</strong> està activat, els nombres queden amagats."
+    ]
+  },
   "watch": {
     "title": "Mira'l treballar",
     "text": "Mentre un agent treballa, una bombolla al final de la conversa mostra el seu nom i el seu darrer pensament. Selecciona-la per obrir el procés de pensament: cada pas, eina i resultat fins ara. La pàgina de l'agent mostra el mateix sota <strong>Activitat</strong> → <strong>Ara mateix</strong>.",

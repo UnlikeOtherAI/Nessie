@@ -35,3 +35,22 @@ export const useThreadInboxUnreadOnly = () => {
 
   return { toggleUnreadOnly, unreadOnly }
 }
+
+type HeldCard = { latestReply: { createdAt: string }; rootMessageId: string; unread: boolean }
+
+/**
+ * The unread-only list with the cards read during this visit kept in place.
+ *
+ * A card is acknowledged as it is seen, and the server's unread-only page then
+ * leaves it out. Dropping it from the screen at that moment would pull the
+ * page out from under the person who is still reading it, so a read card
+ * stays where it was, without its unread mark, until the filter or the page
+ * changes. Newest reply first, the order the server lists them in.
+ */
+export const holdReadThreadCards = <T extends HeldCard>(items: readonly T[], held: readonly T[]): T[] => {
+  const listed = new Set(items.map((item) => item.rootMessageId))
+  const kept = held.filter((item) => !listed.has(item.rootMessageId))
+  if (kept.length === 0) return [...items]
+  return [...items, ...kept].sort((left, right) =>
+    right.latestReply.createdAt.localeCompare(left.latestReply.createdAt))
+}

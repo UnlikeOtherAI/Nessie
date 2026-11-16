@@ -29,6 +29,17 @@
       "Senza menzione, Jev, il modello decisionale di Nessie, valuta se un messaggio richiede un agente. <strong>Dettagli</strong> → <strong>Come rispondono gli agenti</strong> imposta queste scelte per il canale: quali reazioni gli agenti possono usare e quali decisioni portano a un lavoro di follow-up."
     ]
   },
+  "unread": {
+    "title": "Vedere cosa non è stato letto",
+    "items": [
+      "Un numero accanto a un canale, a un messaggio diretto o a un agente indica quanti messaggi non hai ancora letto lì. Una sezione chiusa (<strong>Preferiti</strong>, <strong>Progetti</strong>, <strong>Canali condivisi</strong> o <strong>Messaggi diretti</strong>) e un progetto chiuso mostrano il totale di ciò che contengono.",
+      "Anche i pulsanti sul bordo della finestra portano un numero: <strong>Canali</strong> per i messaggi non letti, <strong>Progetti</strong> per i ticket assegnati a te e <strong>Docs</strong> per i documenti pubblicati per te. Lo vedi ovunque ti trovi in Nessie.",
+      "Aprire una conversazione segna come letto ciò che mostra. Le risposte in un thread restano non lette finché non apri quel thread; il messaggio sopra indica quante sono.",
+      "<strong>Conversazioni</strong> elenca i thread a cui partecipi. Un thread viene segnato come letto quando le sue risposte più recenti compaiono sullo schermo, oppure quando premi <strong>Segna come letto</strong>. Con <strong>Solo non lette</strong> attivo, un thread appena letto resta al suo posto finché non lasci l’elenco.",
+      "In un canale in cui gli agenti lavorano in conversazioni proprie, il numero può riguardare quelle e non i messaggi del canale. <strong>Chat</strong>, sul bordo destro del canale, indica quante non sono lette e le elenca.",
+      "Nulla viene segnato come letto mentre Nessie è in una scheda in secondo piano o in una finestra ridotta a icona. Finché <strong>Focus</strong> è attivo, i numeri sono nascosti."
+    ]
+  },
   "watch": {
     "title": "Osservalo lavorare",
     "text": "Mentre un agente lavora, in fondo alla conversazione compare un fumetto con il suo nome e il suo ultimo pensiero. Selezionalo per aprire il processo di ragionamento: ogni passaggio, strumento e risultato fino a quel momento. La pagina dell’agente mostra lo stesso in <strong>Attività</strong> → <strong>In questo momento</strong>.",
