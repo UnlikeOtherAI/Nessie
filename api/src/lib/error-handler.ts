@@ -12,9 +12,10 @@ import { UoaSessionAdmissionError } from '../services/uoa-session-admission.js'
 /**
  * Fastify's own errors (unsupported content-type, request/body too large, a
  * malformed JSON body caught by our content-type parser) carry a numeric
- * `statusCode` in the 4xx range and their own `code`. They are the caller's
+ * `statusCode` in the 4xx range and a code in Fastify's error catalogue. They are the caller's
  * mistake, so the message is safe to forward — unlike an unclassified 5xx,
  * where the underlying error can contain request data we must not echo back.
+ * Arbitrary status/code properties do not establish a known protocol failure.
  */
 const isClientFastifyError = (
   error: unknown,
