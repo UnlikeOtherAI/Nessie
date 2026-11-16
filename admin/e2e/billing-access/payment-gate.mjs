@@ -122,7 +122,7 @@ try {
             await page.waitForTimeout(500)
             assert.equal(await banner.count(), 0, 'A dismissed reminder stays dismissed until its news changes')
           }
-          // The last answer stands while the check fails.
+          // A check that fails on the next visit pauses nothing either.
           unavailable = true
           await page.reload()
           await page.waitForTimeout(500)
@@ -133,6 +133,11 @@ try {
           assert.equal(await work.count(), 0, 'Held access shows no work')
           assert.equal(await banner.count(), 0, 'The page carries the hold; a second notice would repeat it')
           await hold.getByRole('button', { name: 'Sign out', exact: true }).waitFor()
+          const area = await hold.boundingBox()
+          const heading = await hold.getByRole('heading', { name: state.title, exact: true }).boundingBox()
+          assert.ok(area.x + area.width >= viewport.width - 2
+            && Math.abs(heading.x + heading.width / 2 - (area.x + area.width / 2)) <= 2,
+          'The hold page fills the content area and centres its message')
           if (!state.manager) assert.doesNotMatch(await hold.innerText(), FINANCIAL)
           await shot('')
           if (state.manager) {
