@@ -32,7 +32,13 @@ export const agentListSqlWhere = (where: Prisma.AgentWhereInput): Prisma.Sql => 
         const joins = from.relationFromFields.map((name, index) => {
           const left = (owns ? model : related).fields.find(item => item.name === name)!
           const right = (owns ? related : model).fields.find(item => item.name === from.relationToFields![index])!
-          return Prisma.sql`${ident(owns ? alias : target)}.${ident(left.dbName ?? left.name)}
+          // An owned-agent arm already fixes ownerUserId. Use that same equality
+          // in its relation lookup, so the owner's membership is an InitPlan once
+          // per request rather than a correlated subplan costed for every agent.
+          const fixed = owns ? (input as Record<string, unknown>)[name] : undefined
+          const source = typeof fixed === 'string' && left.nativeType?.[0] === 'Uuid'
+            ? Prisma.sql`${fixed}::uuid` : Prisma.sql`${ident(owns ? alias : target)}.${ident(left.dbName ?? left.name)}`
+          return Prisma.sql`${source}
             = ${ident(owns ? target : alias)}.${ident(right.dbName ?? right.name)}`
         })
         const relation = value && typeof value === 'object' ? value as Record<string, unknown> : null
