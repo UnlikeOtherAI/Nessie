@@ -12,6 +12,8 @@ public class NessieDictationModule: Module {
     /// In-app recording: the open segment, closed segments awaiting emission, and the hour cap.
     private var segmenter = DictationSegmenter()
     private var closed: [Data] = []
+    /// Segments emitted for the current recording; `stopRecording` reports it so JavaScript can wait for the last one.
+    private var emitted = 0
     private var recorded = 0
     private var limited = false
     private let lock = NSLock()
@@ -92,7 +94,7 @@ public class NessieDictationModule: Module {
         AsyncFunction("startRecording") { (promise: Promise) in
             self.requestStart(promise)
         }.runOnQueue(.main)
-        AsyncFunction("stopRecording") { () -> String in
+        AsyncFunction("stopRecording") { () -> [String: Any] in
             guard self.audioOwner?.active != true else { throw NSError(domain: "dictation.busy", code: 1) }
             self.captureGeneration &+= 1; self.starting = false
             self.stop()
@@ -101,7 +103,7 @@ public class NessieDictationModule: Module {
             self.flush(limit: false)
             self.lock.lock(); defer { self.lock.unlock() }
             self.collecting = false; self.limited = false
-            return self.segmenter.take().base64EncodedString()
+            return ["tail": self.segmenter.take().base64EncodedString(), "segments": self.emitted]
         }.runOnQueue(.main)
         AsyncFunction("cancelRecording") { self.cancel() }.runOnQueue(.main)
         OnCreate { KeyboardHandoff.shared()?.sweep(); self.observeAudio() }
@@ -181,7 +183,7 @@ public class NessieDictationModule: Module {
     /// Caller holds `lock`.
     private func resetCapture(collecting: Bool) {
         pcm.removeAll(); segmenter = DictationSegmenter(); closed.removeAll()
-        recorded = 0; limited = false; self.collecting = collecting
+        recorded = 0; limited = false; emitted = 0; self.collecting = collecting
     }
     /// Caller holds `lock`. Bounded by `ND_DICTATION_SECONDS`; reaching it stops capture, never drops it silently.
     private func record(_ bytes: Data) -> Bool {
@@ -198,7 +200,10 @@ public class NessieDictationModule: Module {
         let segments = closed; closed.removeAll()
         let reached = limit && limited; if reached { limited = false }
         lock.unlock()
-        for segment in segments { sendEvent("recordingSegment", ["audioBase64": segment.base64EncodedString()]) }
+        for segment in segments {
+            sendEvent("recordingSegment", ["audioBase64": segment.base64EncodedString(), "index": emitted])
+            emitted += 1
+        }
         if reached { sendEvent("recordingLimit", [:]) }
     }
     private static let limitSamples = 3600 * DictationSegmenter.rate
