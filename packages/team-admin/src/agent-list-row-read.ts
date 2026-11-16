@@ -10,18 +10,18 @@ type Row = Prisma.AgentGetPayload<{ select: {
 } }>
 
 /** Bounded ordered scan; relation predicates remain EXISTS rather than outer joins and sorts. */
-export const readAgentListRows = async (
-  prisma: PrismaClient, where: Prisma.AgentWhereInput, organizationId: string, limit: number,
+export const agentListRowQueries = (
+  where: Prisma.AgentWhereInput, organizationId: string, limit: number,
   backward: boolean, cursor: { sortName: string; id: string } | null,
-): Promise<{ rows: Row[]; total: number }> => {
+) => {
   const predicate = agentListSqlWhere(where)
   const comparison = Prisma.raw(backward ? '<' : '>')
   const order = Prisma.raw(backward ? 'DESC' : 'ASC')
   const boundary = cursor ? Prisma.sql`(a.list_sort_name, a.id) ${comparison}
     (${cursor.sortName}, ${cursor.id}::uuid)` : Prisma.sql`TRUE`
-  const [counts, rows] = await Promise.all([
-    prisma.$queryRaw<{ total: number }[]>(Prisma.sql`SELECT count(*)::integer AS total FROM agents a WHERE ${predicate}`),
-    prisma.$queryRaw<Row[]>(Prisma.sql`
+  return {
+    count: Prisma.sql`SELECT count(*)::integer AS total FROM agents a WHERE ${predicate}`,
+    page: Prisma.sql`
       SELECT a.id, a.name, a.role, a.status, a.owner_user_id AS "ownerUserId",
         a.agent_kind AS "agentKind", a.system_managed AS "systemManaged", a.system_slug AS "systemSlug",
         a.visibility, a.provider, a.model, a.team_id AS "teamId",
@@ -34,7 +34,18 @@ export const readAgentListRows = async (
           FROM users u WHERE u.id = a.owner_user_id) AS "ownerPrincipal"
       FROM agents a WHERE ${predicate} AND ${boundary}
       ORDER BY a.list_sort_name ${order}, a.id ${order} LIMIT ${limit + 1}
-    `),
+    `,
+  }
+}
+
+export const readAgentListRows = async (
+  prisma: PrismaClient, where: Prisma.AgentWhereInput, organizationId: string, limit: number,
+  backward: boolean, cursor: { sortName: string; id: string } | null,
+): Promise<{ rows: Row[]; total: number }> => {
+  const sql = agentListRowQueries(where, organizationId, limit, backward, cursor)
+  const [counts, rows] = await Promise.all([
+    prisma.$queryRaw<{ total: number }[]>(sql.count),
+    prisma.$queryRaw<Row[]>(sql.page),
   ])
   return { rows, total: counts[0]?.total ?? 0 }
 }

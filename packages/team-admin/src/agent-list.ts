@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, conversableSiteAgentFilter } from '@nessie/db'
+import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
 import { AgentListRowSchema, buildPage, buildPageWith, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord, type AuthorizedActionContext } from '@nessie/schemas'
 import { AgentAccessUnavailableError, consumeActorHumanAuthority, prepareDerivedActorHumanAuthority } from '@nessie/runtime'
 
@@ -85,7 +85,10 @@ export const buildAgentEntitlementWhere = (
   scope: AgentEntitlementScope,
 ): Prisma.AgentWhereInput => {
   const { includeSystemManaged = false, includeUnbound, organizationId, teamId, userId } = scope
-  const visibilityFilters: Prisma.AgentWhereInput[] = [
+  // For managers the ordinary audience is already a subset of the unbound arm.
+  // Keeping both forces PostgreSQL to cost (and sometimes JIT) redundant channel
+  // and membership subplans even though that arm cannot add a single row.
+  const visibilityFilters: Prisma.AgentWhereInput[] = includeUnbound ? [] : [
     buildVisibleAgentWhere({ organizationId, teamId, userId, uoaMembershipVerified: canonicalScopes.has(scope) }),
   ]
 
@@ -118,7 +121,6 @@ export const buildAgentEntitlementWhere = (
     AND: [buildAgentVisibilityWhere({ organizationId, userId, uoaMembershipVerified: canonicalScopes.has(scope) })],
     deletedAt: null,
     organizationId,
-    siteAgentInstallation: conversableSiteAgentFilter(),
     OR: visibilityFilters,
   }
 }
