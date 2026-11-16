@@ -26,12 +26,12 @@
     "title": "Nustatykite CTO agentą",
     "intro": "CTO yra įprastas „Nessie“ agentas, kurį kuriate ir pavadinate; „Nessie“ jo jums neįdiegia. Suteikite jam darbą paprastais žodžiais, ir jis planuoja kartu su jumis, rašo užduotis ir atlieka kodavimo darbą.",
     "steps": [
-      "Atidarykite <strong>Agentai</strong>, pasirinkite <strong>Naujas agentas</strong> ir aprašykite darbą <strong>Agento kūrėjui</strong> — pavyzdžiui: „CTO, kuris mūsų planus paverčia užduotimis Svetainės lentoje ir jas kuria mūsų kūrimo Mac“.",
+      "Atidarykite <strong>Agentai</strong>, pasirinkite <strong>Pasamdyti agentą</strong> ir aprašykite darbą <strong>HR vadovui</strong> — pavyzdžiui: „CTO, kuris mūsų planus paverčia užduotimis Svetainės lentoje ir jas kuria mūsų kūrimo Mac“.",
       "Pridėkite agentą prie projekto kanalo, kad jis galėtų skaityti lentą ir ten bendrauti su komanda.",
       "Kompiuterio puslapyje atidarykite <strong>Agentai</strong> ir įjunkite CTO. Pakeitimai išsaugomi iš karto.",
       "Pokalbyje ar projekto kanale paprašykite plano. Jis gali kurti užduotis, rašyti jų aprašymus ir kontrolinius sąrašus, žymėti jas ir dėti į tinkamą stulpelį."
     ],
-    "operator": "Kad CTO galėtų jums taip pat nustatyti projektus, lentas, stulpelius, žymas ir užduočių darbo eigas, organizacijos savininkas ar administratorius gali jam suteikti <strong>projekto operatoriaus</strong> leidimą — paprašykite Agento kūrėjo ar savo Asmeninio asistento. Tada jis veikia tik su tiksliai tomis teisėmis, kurias turi su juo kalbantis asmuo, tik projekto kanale, kuriame yra, ir niekada pagal savo tvarkaraštį ar užduočių darbą. Jis negali keisti, kas yra projekte ar kas gali naudoti kompiuterį."
+    "operator": "Kad CTO galėtų jums taip pat nustatyti projektus, lentas, stulpelius, žymas ir užduočių darbo eigas, organizacijos savininkas ar administratorius gali jam suteikti <strong>projekto operatoriaus</strong> leidimą — paprašykite HR vadovo ar savo Asmeninio asistento. Tada jis veikia tik su tiksliai tomis teisėmis, kurias turi su juo kalbantis asmuo, tik projekto kanale, kuriame yra, ir niekada pagal savo tvarkaraštį ar užduočių darbą. Jis negali keisti, kas yra projekte ar kas gali naudoti kompiuterį."
   },
   "tickets": {
     "title": "Siųskite užduotis į kompiuterį",

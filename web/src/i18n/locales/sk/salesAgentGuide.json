@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Vytvorte agenta",
+    "title": "Najmite agenta",
     "steps": [
       "Prepínačom tímu vyberte tím, pre ktorý bude agent pracovať. Všetko nižšie sa stane v tomto tíme.",
-      "Otvorte <strong>Admin</strong> › <strong>Agenti</strong> a stlačte <strong>Nový agent</strong>.",
-      "Opíšte úlohu Dizajnérovi agentov, napríklad: „Zdieľaný agent, ktorý skúma pivnice z nášho zoznamu v Dokumentoch, ukladá, čo nájde, do CRM a pripravuje prvý e-mail na našu kontrolu. Nikdy nič neodosiela.“ Nastavte ho ako <strong>Zdieľaný</strong>.",
-      "Skontrolujte meno, pokyny a model v <strong>Koncepte</strong>, potom ho vytvorte. Objaví sa v sekcii <strong>Zdieľané</strong>."
+      "Otvorte <strong>Admin</strong> › <strong>Agenti</strong> a stlačte <strong>Najať agenta</strong>.",
+      "Opíšte prácu Vedúcemu HR, napríklad: „Zdieľaný agent, ktorý skúma pivnice z nášho zoznamu v Dokumentoch, ukladá, čo nájde, do CRM a pripravuje prvý e-mail na našu kontrolu. Nikdy nič neodosiela.“ Vyberte <strong>Celý tím</strong>.",
+      "Skontrolujte meno, pokyny a model v <strong>Koncepte</strong> a stlačte <strong>Najmite ma</strong>. Objaví sa v sekcii <strong>Zdieľané</strong>."
     ],
     "after": [
-      "Viac o vytváraní a nastavovaní agentov: <agents>Agenti</agents>."
+      "Viac o najímaní a nastavovaní agentov: <agents>Agenti</agents>."
     ]
   },
   "source": {

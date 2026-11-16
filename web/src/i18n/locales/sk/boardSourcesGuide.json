@@ -92,11 +92,11 @@
   "triage": {
     "title": "Triedenie nových problémov z GitHubu",
     "text": [
-      "Požiadajte svojho CTO alebo Dizajnéra agentov, aby triedili nové problémy z pripojeného repozitára GitHub. Povedzte, akú nástenku použiť, ako vyberať štítky a prioritu a kedy možno zatvoriť duplicitu. Napríklad: „Pre nové problémy v Kelpie označ chyby a požiadavky na funkcie, nastav prioritu a prepoj a zatvor skutočné duplicity. Neisté duplicity nechaj otvorené. Iba triedenie; nič neimplementuj.“ Agent za vás vyrieši projekt, repozitár a svoju vlastnú identitu; interné ID nemusíte zadávať."
+      "Požiadajte svojho CTO alebo Vedúceho HR, aby triedili nové problémy z pripojeného repozitára GitHub. Povedzte, akú nástenku použiť, ako vyberať štítky a prioritu a kedy možno zatvoriť duplicitu. Napríklad: „Pre nové problémy v Kelpie označ chyby a požiadavky na funkcie, nastav prioritu a prepoj a zatvor skutočné duplicity. Neisté duplicity nechaj otvorené. Iba triedenie; nič neimplementuj.“ Agent za vás vyrieši projekt, repozitár a svoju vlastnú identitu; interné ID nemusíte zadávať."
     ],
     "steps": [
       "Pripojte repozitár v <strong>Nastavenia nástenky…</strong> → <strong>Prepojené zdroje</strong> s <strong>Čítanie a zápis</strong>. Nessie zaregistruje aktualizácie v reálnom čase, ak pripojený účet GitHub povoľuje webhooky.",
-      "Pravidlo musí vyžiadať vlastník alebo správca organizácie. V priamej konverzácii môže CTO nastaviť svoje vlastné spúšťače, keď jeho vlastník povolil jeho oprávnenie <strong>Prevádzkovateľ projektu</strong>. Alebo požiadajte Dizajnéra agentov, aby nastavil CTO. CTO už musí byť členom verejného kanála daného projektu a mať tikety nástroje, ktoré potrebuje.",
+      "Pravidlo musí vyžiadať vlastník alebo správca organizácie. V priamej konverzácii môže CTO nastaviť svoje vlastné spúšťače, keď jeho vlastník povolil jeho oprávnenie <strong>Prevádzkovateľ projektu</strong>. Alebo požiadajte Vedúceho HR, aby nastavil CTO. CTO už musí byť členom verejného kanála daného projektu a mať tikety nástroje, ktoré potrebuje.",
       "Agent odpovie odkazom na uložený spúšťač. Otvorte ho, ak chcete skontrolovať repozitár, pokyny a cieľ. To isté pravidlo je v <strong>Admin</strong> → <strong>Automatizácie</strong> s udalosťou <strong>Nový problém v GitHube</strong>. Tam ho môžete pozastaviť alebo upraviť, alebo sa o to opýtajte agenta."
     ],
     "after": [

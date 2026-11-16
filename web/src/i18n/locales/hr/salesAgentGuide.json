@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Stvorite agenta",
+    "title": "Zaposlite agenta",
     "steps": [
       "Pomoću prebacivača tima odaberite tim za kojeg će agent raditi. Sve u nastavku događa se u tom timu.",
-      "Otvorite <strong>Administracija</strong> › <strong>Agenti</strong> i pritisnite <strong>Novi agent</strong>.",
-      "Opišite posao Agent Designeru, na primjer: „Zajednički agent koji istražuje pubove s našeg popisa u Dokumentima, zadržava što pronađe u CRM-u i priprema prvu e-poruku koju ćemo provjeriti. Ništa nikad ne šalje.” Neka bude <strong>Dijeljeni</strong>.",
-      "Provjerite ime, upute i model u <strong>Nacrt</strong>, zatim ga stvorite. Pojavljuje se pod <strong>Dijeljeni</strong>."
+      "Otvorite <strong>Administracija</strong> › <strong>Agenti</strong> i pritisnite <strong>Zaposli agenta</strong>.",
+      "Opišite posao HR direktoru, na primjer: „Zajednički agent koji istražuje pubove s našeg popisa u Dokumentima, zadržava što pronađe u CRM-u i priprema prvu e-poruku koju ćemo provjeriti. Ništa nikad ne šalje.” Odaberite <strong>Cijeli tim</strong>.",
+      "Provjerite ime, upute i model u <strong>Nacrtu</strong>, zatim pritisnite <strong>Zaposli me</strong>. Pojavljuje se pod <strong>Dijeljeni</strong>."
     ],
     "after": [
-      "Više o stvaranju i postavljanju agenata: <agents>Agenti</agents>."
+      "Više o zapošljavanju i postavljanju agenata: <agents>Agenti</agents>."
     ]
   },
   "source": {

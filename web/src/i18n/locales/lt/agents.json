@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Apibūdinkite darbą — ir agentas paruoštas",
-    "text": "Atidarykite <strong>Naujas agentas</strong> ir savais žodžiais papasakokite Agento kūrėjui, ko jums reikia. Jis klausia, ko dar turi sužinoti, ir šalia pokalbio parengia juodraštį — vardą, instrukcijas, modelį, prieigą prie interneto, kas gali juo naudotis. Pakeiskite ką norite, paspauskite <strong>Sukurti agentą</strong>, ir jis pasirengęs dirbti.",
-    "figureAlt": "Agento kūrėjo pokalbis šalia naujo agento, vadinamo Delivery Helper, juodraščio",
-    "link": "Žingsnis po žingsnio: <guide>sukurti agentą</guide>."
+    "text": "Atidarykite <strong>Pasamdyti agentą</strong> ir savais žodžiais papasakokite HR vadovui, kas atima jūsų laiką arba koks darbas turi būti atliktas. Jis klausia, ko dar turi sužinoti, tada rekomenduoja paruoštą agentą iš Agentų parduotuvės arba šalia pokalbio parengia juodraštį — vardą, instrukcijas, modelį, prieigą prie interneto, kam jis dirba. Pakeiskite ką norite, paspauskite <strong>Pasamdyk mane</strong>, ir agentas pasirengęs dirbti.",
+    "figureAlt": "HR vadovo pokalbis šalia naujo agento, vadinamo Delivery Helper, juodraščio",
+    "link": "Žingsnis po žingsnio: <guide>agento samdymas</guide>."
   },
   "access": {
     "title": "Tik tokia prieiga, kokią suteikiate",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Specialistų komanda, o ne vienas agentas, kuris daro viską",
-    "text": "Koordinuojantis agentas gali perduoti dalį darbo specialistams — tyrėjui, peržiūrėtojui, rašytojui —, kiekvienam su savu modeliu, instrukcijomis ir prieiga. Agento kūrėjas gali kartu su jumis suprojektuoti visą komandą ir parodyti ją schema prieš ką nors išsaugant. Agentai mokosi ir dirbdami, o tai, ką jie prisimena, galite perskaityti, ištaisyti ar pamiršti.",
+    "text": "Koordinuojantis agentas gali perduoti dalį darbo specialistams — tyrėjui, peržiūrėtojui, rašytojui —, kiekvienam su savu modeliu, instrukcijomis ir prieiga. HR vadovas gali kartu su jumis suprojektuoti visą komandą ir parodyti ją schema prieš ką nors išsaugant. Agentai mokosi ir dirbdami, o tai, ką jie prisimena, galite perskaityti, ištaisyti ar pamiršti.",
     "link": "Žr. <guide>specialistų komandos</guide> ir <memories>ką jis prisimena</memories>."
   },
   "start": {

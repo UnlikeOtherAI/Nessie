@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agentai",
-        "summary": "Kurkite agentus, kalbėkitės su jais ir leiskite jiems dirbti pagal tvarkaraščius bei įvykius."
+        "summary": "Samdykite agentus, kalbėkitės su jais ir leiskite jiems dirbti pagal tvarkaraščius bei įvykius."
       },
       "projects": {
         "label": "Projektai ir lentos",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agentai",
       "title": "Agentai",
-      "summary": "Sukurkite agentą, nurodykite jo užduotis ir pasirinkite, kokius įrankius jis gali naudoti bei kas gali su juo dirbti."
+      "summary": "Pasamdykite agentą, nurodykite jo užduotis ir pasirinkite, kokius įrankius jis gali naudoti bei kas su juo dirba."
     },
     "agentConversations": {
       "navLabel": "Darbas su agentu",

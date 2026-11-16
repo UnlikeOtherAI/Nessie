@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Zamieniaj problemy z Sentry w zgłoszenia błędów",
     "steps": [
-      "Utwórz na tablicy projektu trzy epiki dla obszarów, które monitorujesz, na przykład Błędy - Administracja, Błędy - API i Błędy - Aplikacje. Utwórz agenta do selekcji i wybierz jego model.",
+      "Utwórz na tablicy projektu trzy epiki dla obszarów, które monitorujesz, na przykład Błędy - Administracja, Błędy - API i Błędy - Aplikacje. Zatrudnij agenta do selekcji i wybierz jego model.",
       "Otwórz stronę agenta → <strong>Wyzwalacze</strong> → <strong>Dodaj wyzwalacz samodzielnie</strong>. Wybierz <strong>Webhook</strong>, a następnie <strong>Sentry</strong> w polu <strong>Źródło webhooka</strong>.",
       "Wybierz <strong>Projekt Nessie</strong>, <strong>Tablicę</strong> i <strong>Typ zgłoszenia</strong> Błąd. W polu <strong>Kieruj projekty Sentry do epików</strong> wpisz identyfikator każdego projektu Sentry i wybierz jego epik.",
       "Ustaw <strong>Nowe i ponownie otwarte problemy</strong>, aby ograniczyć ruch. <strong>Każde zdarzenie błędu</strong> wymaga planu Sentry Business lub Enterprise oraz subskrypcji webhooka błędów.",

@@ -26,12 +26,12 @@
     "title": "Nastavite agenta CTO",
     "intro": "CTO je običajen agent Nessie, ki ga ustvarite in poimenujete; Nessie ga vam ne namesti. Dajte mu delo z običajnimi besedami, in načrtuje z vami, piše naloge in opravlja delo kodiranja.",
     "steps": [
-      "Odprite <strong>Agente</strong>, izberite <strong>Nov agent</strong> in delo opišite <strong>Oblikovalcu agentov</strong> – na primer: „CTO, ki naše načrte pretvori v naloge na tabli Spletno mesto in jih zgradi na našem Macu za izgradnjo.“",
+      "Odprite <strong>Agente</strong>, izberite <strong>Zaposli agenta</strong> in delo opišite <strong>vodji HR</strong> – na primer: „CTO, ki naše načrte pretvori v naloge na tabli Spletno mesto in jih zgradi na našem Macu za izgradnjo.“",
       "Dodajte agenta v kanal projekta, da lahko bere tablo in se tam pogovarja z ekipo.",
       "Na strani računalnika odprite <strong>Agenti</strong> in vklopite CTO-ja. Spremembe se shranijo takoj.",
       "V njegovem pogovoru ali kanalu projekta zahtevajte načrt. Lahko ustvari naloge, napiše njihove opise in kontrolne sezname, jih označi in postavi v pravi stolpec."
     ],
-    "operator": "Če želite, da CTO za vas tudi nastavlja projekte, table, stolpce, oznake in delovne tokove nalog, mu lastnik ali skrbnik organizacije lahko dodeli dovoljenje <strong>vodja projekta</strong> – vprašajte Oblikovalca agentov ali svojega osebnega pomočnika. Nato deluje z natanko pravicami osebe, ki se z njim pogovarja, samo v kanalu projekta, v katerem je, in nikoli po lastnem urniku ali pri delu na nalogah. Ne more spremeniti, kdo je v projektu ali kdo sme uporabljati računalnik."
+    "operator": "Če želite, da CTO za vas tudi nastavlja projekte, table, stolpce, oznake in delovne tokove nalog, mu lastnik ali skrbnik organizacije lahko dodeli dovoljenje <strong>vodja projekta</strong> – vprašajte vodjo HR ali svojega osebnega pomočnika. Nato deluje z natanko pravicami osebe, ki se z njim pogovarja, samo v kanalu projekta, v katerem je, in nikoli po lastnem urniku ali pri delu na nalogah. Ne more spremeniti, kdo je v projektu ali kdo sme uporabljati računalnik."
   },
   "tickets": {
     "title": "Pošljite naloge na računalnik",

@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Opišite delo, agent pa je nastavljen",
-    "text": "Odprite <strong>Nov agent</strong> in z lastnimi besedami povejte Oblikovalcu agentov, kaj potrebujete. Vpraša, kaj še mora vedeti, in ob klepetu pripravi osnutek – ime, navodila, model, dostop do spleta, kdo ga lahko uporablja. Spremenite, kar želite, pritisnite <strong>Ustvari agenta</strong> in je pripravljen za delo.",
-    "figureAlt": "Klepet Oblikovalca agentov ob osnutku novega agenta z imenom Pomočnik za dostavo",
-    "link": "Korak za korakom: <guide>ustvarjanje agenta</guide>."
+    "text": "Odprite <strong>Zaposli agenta</strong> in z lastnimi besedami povejte vodji HR, kaj vam jemlje čas ali katero delo je treba opraviti. Vpraša, kaj še mora vedeti, nato priporoči že pripravljenega agenta iz trgovine Agent Store ali ob klepetu pripravi osnutek – ime, navodila, model, dostop do spleta, za koga dela. Spremenite, kar želite, pritisnite <strong>Zaposli me</strong> in agent je pripravljen za delo.",
+    "figureAlt": "Klepet z vodjo HR ob osnutku novega agenta z imenom Pomočnik za dostavo",
+    "link": "Korak za korakom: <guide>zaposlovanje agenta</guide>."
   },
   "access": {
     "title": "Samo dostop, ki mu ga dodelite",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Ekipa specialistov, ne en agent, ki dela vse",
-    "text": "Usklajevalni agent lahko dele dela preda specialistom – raziskovalcu, recenzentu, piscu – in vsak ima svoj model, navodila in dostop. Oblikovalec agentov lahko z vami oblikuje celotno ekipo in jo pokaže kot diagram, preden kaj shrani. Agenti se tudi učijo med delom, vi pa lahko preberete, popravite ali pozabite, kar si zapomnijo.",
+    "text": "Usklajevalni agent lahko dele dela preda specialistom – raziskovalcu, recenzentu, piscu – in vsak ima svoj model, navodila in dostop. Vodja HR lahko z vami oblikuje celotno ekipo in jo pokaže kot diagram, preden kaj shrani. Agenti se tudi učijo med delom, vi pa lahko preberete, popravite ali pozabite, kar si zapomnijo.",
     "link": "Glejte <guide>ekipe specialistov</guide> in <memories>kaj si zapomni</memories>."
   },
   "start": {

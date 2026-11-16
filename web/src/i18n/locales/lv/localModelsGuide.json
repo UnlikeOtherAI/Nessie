@@ -200,7 +200,7 @@
       "Ja pārlūkprogramma neatveras, izlasiet dialoga sarkano ziņojumu. <strong>Pārbaudīt vēlreiz</strong> saglabā ievadīto nosaukumu un atkārto pārbaudi. Datora atjauninājumam, servera savienojumam un konta problēmai ir atšķirīgi ziņojumi.",
       "Savienojums darbojas arī ar mitināto Nessie: mitinātais Nessie nepieslēdzas OpenAI un nesaņem jūsu ChatGPT akreditācijas datus. Jūsu datoram jāpaliek ieslēgtam un savienotam.",
       "Katram savienojumam ir sava pieteikšanās. Izrakstīšanās noņem šā savienojuma akreditācijas datus no šā datora. Fona darbs paliek izslēgts, līdz to skaidri atļaujat.",
-      "Modeļa izvēle attiecas uz jūsu privātajiem aģentiem, kas jau izmanto šo savienojumu, tostarp uz jūsu Personal Assistant un Designer izvēlēm. Ja uzdevums izmanto savienojumu, pagaidiet, kamēr tas beigsies, un izvēlieties vēlreiz. Savienojums bez modeļa izvēles saglabā esošās izvēles katram aģentam.",
+      "Modeļa izvēle attiecas uz jūsu privātajiem aģentiem, kas jau izmanto šo savienojumu, tostarp uz jūsu Personal Assistant un HR vadītāja izvēlēm. Ja uzdevums izmanto savienojumu, pagaidiet, kamēr tas beigsies, un izvēlieties vēlreiz. Savienojums bez modeļa izvēles saglabā esošās izvēles katram aģentam.",
       "To pašu modeļa vadību atradīsiet sadaļā <strong>Admin</strong> › <strong>Datori</strong>: atveriet datoru un tā ChatGPT plānus. Jūsu konta akreditācijas dati un OpenAI pieprasījumi paliek Nessie Computer, kad Nessie maināt modeli."
     ]
   },

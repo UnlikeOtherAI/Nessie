@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Premeňte problémy zo Sentry na chybové tikety",
     "steps": [
-      "Na nástenke projektu vytvorte tri epiky pre oblasti, ktoré sledujete, napríklad Chyby - Admin, Chyby - API a Chyby - Apps. Vytvorte agenta na triáž a vyberte jeho model.",
+      "Na nástenke projektu vytvorte tri epiky pre oblasti, ktoré sledujete, napríklad Chyby - Admin, Chyby - API a Chyby - Apps. Najmite agenta na triáž a vyberte jeho model.",
       "Otvorte stránku agenta → <strong>Spúšťače</strong> → <strong>Pridať spúšťač sami</strong>. Vyberte <strong>Webhook</strong>, potom <strong>Sentry</strong> pri <strong>Zdroj webhooku</strong>.",
       "Vyberte <strong>projekt Nessie</strong>, <strong>Nástenku</strong> a <strong>Typ tiketu</strong> Chyba. Pri <strong>Smerovanie projektov Sentry do epikov</strong> zadajte slug každého projektu Sentry a vyberte jeho epik.",
       "Ponechajte <strong>Nové a znovu otvorené problémy</strong>, aby ste obmedzili prenos. <strong>Každá chybová udalosť</strong> vyžaduje Sentry Business alebo Enterprise a odber webhooku chýb.",

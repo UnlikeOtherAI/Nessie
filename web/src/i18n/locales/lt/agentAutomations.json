@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Paverskite Sentry problemas klaidų užduotimis",
     "steps": [
-      "Projekto lentoje sukurkite tris epus monitoruojamoms sritims, pavyzdžiui Bugs - Admin, Bugs - API ir Bugs - Apps. Sukurkite agentą klasifikavimui ir pasirinkite jo modelį.",
+      "Projekto lentoje sukurkite tris epus monitoruojamoms sritims, pavyzdžiui Bugs - Admin, Bugs - API ir Bugs - Apps. Pasamdykite agentą klasifikavimui ir pasirinkite jo modelį.",
       "Atidarykite agento puslapį → <strong>Paleidikliai</strong> → <strong>Pridėti paleidiklį pačiam</strong>. Pasirinkite <strong>Webhook</strong>, tada <strong>Sentry</strong> skiltyje <strong>Webhook šaltinis</strong>.",
       "Pasirinkite <strong>Nessie projektą</strong>, <strong>Lentą</strong> ir klaidos <strong>Užduoties tipą</strong>. Skiltyje <strong>Nukreipti Sentry projektus į epus</strong> įveskite kiekvieno Sentry projekto trumpinį ir pasirinkite jo epą.",
       "Kad sumažintumėte srautą, palikite <strong>Naujas ir grįžusias problemas</strong>. <strong>Kiekvieną klaidos įvykį</strong> reikia Sentry Business ar Enterprise plano ir klaidų webhook prenumeratos.",

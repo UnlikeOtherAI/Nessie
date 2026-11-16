@@ -2,7 +2,7 @@
   "docs": {
     "sidebar": "Dokumentácia",
     "categories": {
-      "agents": { "label": "Agenti", "summary": "Vytvárajte agentov, rozprávajte sa s nimi a nechajte ich pracovať podľa plánov a udalostí." },
+      "agents": { "label": "Agenti", "summary": "Najímajte agentov, rozprávajte sa s nimi a nechajte ich pracovať podľa plánov a udalostí." },
       "projects": { "label": "Projekty a nástenky", "summary": "Organizujte prácu do projektov, nástenok a tiketov a sledujte ju na prehľadových nástenkách." },
       "documents": { "label": "Dokumenty", "summary": "Pište, zdieľajte a synchronizujte dokumenty a tabuľky s ľuďmi a agentmi." },
       "clients": { "label": "Klienti a predaj", "summary": "Odpovedajte zákazníkom na každom kanáli, veďte CRM a oslovujte zoznamy." },
@@ -40,7 +40,7 @@
     "boardSourcesGuide": { "navLabel": "Pripojené zdroje", "title": "Prepojenie GitHubu, Jira, Linear alebo Trello", "summary": "Preneste prácu z GitHubu, Jira, Linear alebo Trello na nástenku projektu a určte, či ju Nessie smie meniť." },
     "dashboardsGuide": { "navLabel": "Prehľadové nástenky", "title": "Prehľadové nástenky", "summary": "Zobrazte živé čísla z pripojených služieb a úloh projektu. Prehľad vytvoríte opisom toho, čo chcete vidieť." },
     "agents": { "navLabel": "AI agenti", "title": "Agenti, ktorí pracujú ako kolegovia a zodpovedajú sa vám", "summary": "Opíšte agenta v konverzácii, dajte mu iba potrebné oprávnenia a majte jeho prácu pod kontrolou." },
-    "agentsGuide": { "navLabel": "Agenti", "title": "Agenti", "summary": "Vytvorte agenta, zadajte mu prácu a určte, čo smie používať a kto s ním môže spolupracovať." },
+    "agentsGuide": { "navLabel": "Agenti", "title": "Agenti", "summary": "Najmite agenta, zadajte mu prácu a určte, čo smie používať a kto s ním pracuje." },
     "agentConversations": { "navLabel": "Práca s agentom", "title": "Práca s agentom", "summary": "Rozprávajte sa s agentmi v konverzáciách a kanáloch, usmerňujte alebo zastavujte ich prácu a odpovedajte na ich otázky." },
     "agentAutomations": { "navLabel": "Spúšťače a automatizácie", "title": "Spúšťače a automatizácie", "summary": "Nastavte agentovi plán alebo ho prebuďte, keď príde e-mail, zmení sa úloha alebo sa uloží dokument." },
     "documents": { "navLabel": "Dokumenty", "title": "Dokumenty", "summary": "Organizujte, píšte, zdieľajte a kontrolujte dokumenty aj súbory spoločne s ľuďmi a agentmi." },

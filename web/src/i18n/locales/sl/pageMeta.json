@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agenti",
-        "summary": "Ustvarite agente, se z njimi pogovarjajte in jih pustite delati po urnikih in dogodkih."
+        "summary": "Zaposlujte agente, se z njimi pogovarjajte in jih pustite delati po urnikih in dogodkih."
       },
       "projects": {
         "label": "Projekti in table",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agenti",
       "title": "Agenti",
-      "summary": "Ustvarite agenta, povejte mu, kaj naj počne, in izberite, kaj sme uporabljati in kdo lahko dela z njim."
+      "summary": "Zaposlite agenta, povejte mu, kaj naj počne, in izberite, kaj sme uporabljati in kdo dela z njim."
     },
     "agentConversations": {
       "navLabel": "Delo z agentom",

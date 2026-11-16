@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Pārvērtiet Sentry problēmas kļūdu uzdevumos",
     "steps": [
-      "Izveidojiet trīs epikus savā projektu dēlī uzraugāmajām jomām, piemēram, Bugs - Admin, Bugs - API un Bugs - Apps. Izveidojiet aģentu sākotnējai pārskatīšanai un izvēlieties tā modeli.",
+      "Izveidojiet trīs epikus savā projektu dēlī uzraugāmajām jomām, piemēram, Bugs - Admin, Bugs - API un Bugs - Apps. Pieņemiet darbā aģentu sākotnējai pārskatīšanai un izvēlieties tā modeli.",
       "Atveriet aģenta lapu → <strong>Trigeri</strong> → <strong>Pievienot trigeri pašam</strong>. Izvēlieties <strong>Webhook</strong>, pēc tam <strong>Sentry</strong> zem <strong>Webhook avots</strong>.",
       "Izvēlieties <strong>Nessie projektu</strong>, <strong>Dēli</strong> un kļūdas <strong>Uzdevuma veidu</strong>. Sadaļā <strong>Maršrutēt Sentry projektus uz epikiem</strong> ievadiet katra Sentry projekta slug un izvēlieties tā epiku.",
       "Lai ierobežotu noslogojumu, atstājiet <strong>Jaunas un atkārtoti parādījušās problēmas</strong>. <strong>Katrs kļūdas notikums</strong> prasa Sentry Business vai Enterprise un kļūdu webhook abonementu.",

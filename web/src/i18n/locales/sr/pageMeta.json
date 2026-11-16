@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agenti",
-        "summary": "Pravite agente, razgovarajte s njima i dajte im posao po rasporedima i događajima."
+        "summary": "Zapošljavajte agente, razgovarajte s njima i dajte im posao po rasporedima i događajima."
       },
       "projects": {
         "label": "Projekti i table",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agenti",
       "title": "Agenti",
-      "summary": "Napravite agenta, recite mu šta da radi i izaberite šta sme da koristi i ko može da radi sa njim."
+      "summary": "Zaposlite agenta, recite mu šta da radi i izaberite šta sme da koristi i ko radi sa njim."
     },
     "agentConversations": {
       "navLabel": "Rad sa agentom",

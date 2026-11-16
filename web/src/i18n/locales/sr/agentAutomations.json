@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Pretvorite Sentry probleme u zadatke za greške",
     "steps": [
-      "Na tabli projekta napravite tri epika za oblasti koje pratite, na primer Greške - Admin, Greške - API i Greške - Aplikacije. Napravite agenta za trijažu i izaberite njegov model.",
+      "Na tabli projekta napravite tri epika za oblasti koje pratite, na primer Greške - Admin, Greške - API i Greške - Aplikacije. Zaposlite agenta za trijažu i izaberite njegov model.",
       "Otvorite stranicu agenta → <strong>Okidači</strong> → <strong>Dodaj okidač sam</strong>. Izaberite <strong>Webhook</strong>, pa <strong>Sentry</strong> pod <strong>Izvor webhook-a</strong>.",
       "Izaberite <strong>Nessie projekat</strong>, <strong>Tablu</strong> i <strong>Vrstu zadatka</strong> Greška. Pod <strong>Usmeri Sentry projekte u epike</strong> unesite skraćenicu svakog Sentry projekta i izaberite njegov epik.",
       "Držite <strong>Nove i ponovljene probleme</strong> da ograničite saobraćaj. <strong>Svaki događaj greške</strong> zahteva Sentry Business ili Enterprise i pretplatu na webhook za greške.",

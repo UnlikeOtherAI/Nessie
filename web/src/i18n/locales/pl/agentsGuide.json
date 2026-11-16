@@ -4,7 +4,7 @@
     "title": "Gdzie to znaleźć",
     "items": [
       "<strong>Administracja</strong> w lewym pasku → <strong>Agenci</strong>. Lista ma trzy karty: <strong>Moje</strong>, <strong>Wspólne</strong> i <strong>Wbudowane</strong>.",
-      "<strong>Nowy agent</strong> na górze tej listy albo menu <strong>Utwórz</strong> → <strong>Agent</strong> rozpoczyna nowego.",
+      "<strong>Zatrudnij agenta</strong> na górze tej listy albo menu <strong>Utwórz</strong> → <strong>Agent</strong> rozpoczyna ten sam proces.",
       "Wybierz agenta na liście, by otworzyć jego stronę. <strong>Otwórz rozmowę</strong> na tej stronie rozpoczyna rozmowę z nim.",
       "W rozmowie z jednym agentem <strong>Otwórz stronę agenta</strong> na pasku tytułu otwiera jego stronę. Na małym ekranie jest pod <strong>Więcej opcji strony</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Twój Osobisty asystent.</strong> Każdy go ma. Jego rozmowa jest prywatna i dostępna tylko dla ciebie; tam pracuje z twoimi uprawnieniami: twoimi dokumentami, twoimi kontami, twoimi projektami.",
       "<strong>Wbudowani agenci.</strong> Oznaczeni jako <strong>Dostarczony przez Nessie</strong> i tacy sami w każdym zespole. Każdy z nich ma z tobą prywatną rozmowę, pracuje tam z twoimi uprawnieniami i zmienia się tylko wtedy, gdy Nessie zostanie zaktualizowane.",
-      "<strong>Twoi własni agenci.</strong> Ci, których tworzy twój zespół. Prywatny agent pojawia się w sekcji <strong>Moje</strong>, a wspólny w sekcji <strong>Wspólne</strong>."
+      "<strong>Twoi własni agenci.</strong> Ci, których zatrudniasz. Agent, który pracuje tylko dla ciebie, pojawia się w sekcji <strong>Moje</strong>, a ten, który pracuje dla całego zespołu, w sekcji <strong>Wspólne</strong>."
     ],
     "builtInIntro": "Wbudowani agenci to:",
     "builtIn": [
-      "<strong>Projektant agentów</strong> — projektuje i konfiguruje agentów oraz zespoły agentów wraz z tobą.",
+      "<strong>Kierownik HR</strong> — razem z tobą zatrudnia i konfiguruje agentów oraz zespoły agentów.",
       "<strong>Menedżer dostaw</strong> — prowadzi zamówiony efekt przez planowanie, pracę specjalistów, sprawdzanie i dostarczenie.",
       "<strong>Menedżer projektu</strong> — organizuje tablice projektów i decyduje, którzy agenci obsługują zgłoszenia i w jaki sposób.",
       "<strong>Projektant pulpitów</strong> — buduje pulpity z twoich danych.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Utwórz agenta z Projektantem agentów",
-    "intro": "Najszybciej opisać agenta i pozwolić Projektantowi agentów go skonfigurować.",
+    "title": "Zatrudnij agenta z Kierownikiem HR",
+    "intro": "Najszybciej powiedzieć Kierownikowi HR, co zabiera ci czas albo jaką pracę trzeba wykonać.",
     "steps": [
-      "Otwórz <strong>Administracja</strong> → <strong>Agenci</strong> → <strong>Nowy agent</strong>. Otwarta jest karta <strong>Utwórz</strong>.",
-      "W czacie opisz agenta własnymi słowami: do czego służy, z kim współpracuje i czego nigdy nie może robić.",
-      "Projektant agentów pyta, czego jeszcze potrzebuje, i wypełnia <strong>Szkic</strong> obok czatu: nazwę, rolę, instrukcje, model, dostęp do sieci i to, kto może z niego korzystać.",
+      "Otwórz <strong>Administracja</strong> → <strong>Agenci</strong> → <strong>Zatrudnij agenta</strong>. Otwarta jest karta <strong>Opisz zadanie</strong>.",
+      "W czacie opisz zadanie własnymi słowami: co trzeba zrobić, z kim agent współpracuje i czego nigdy nie może robić.",
+      "Kierownik HR pyta, czego jeszcze potrzebuje, i może poprosić o wgląd w system, który twój zespół połączył. Potem poleca gotowego agenta ze Sklepu z agentami albo konfiguruje nowego i wypełnia <strong>Szkic</strong> obok czatu: nazwę, rolę, instrukcje, model, dostęp do sieci i to, dla kogo pracuje.",
       "Zmień cokolwiek w szkicu przez <strong>Edytuj szczegóły</strong> albo rozmawiaj dalej. <strong>Zacznij od nowa</strong> czyści szkic.",
-      "Naciśnij <strong>Utwórz agenta</strong>. Otworzy się twoja rozmowa z nowym agentem, gotowym do pracy. Jeśli rozmowa się nie otworzy, wybierz <strong>Otwórz rozmowę</strong>, aby spróbować ponownie z już utworzonym agentem."
+      "Wybierz, dla kogo pracuje, <strong>Tylko ja</strong> albo <strong>Cały zespół</strong>, i naciśnij <strong>Zatrudnij mnie</strong>. Otworzy się twoja rozmowa z nowym agentem, gotowym do pracy. Jeśli rozmowa się nie otworzy, wybierz <strong>Otwórz rozmowę</strong>, aby spróbować ponownie z już zatrudnionym agentem."
     ],
-    "continue": "<strong>Kontynuuj w czacie</strong> przenosi rozmowę do twojej własnej rozmowy z Projektantem agentów, razem ze szkicem. Tam może też skonfigurować kilku agentów, którzy współpracują, i pokazać ci plan, zanim cokolwiek zostanie zapisane.",
-    "figureAlt": "Nowy agent na karcie Utwórz: czat Projektanta agentów z jednej strony i szkic agenta z drugiej",
-    "figureCaption": "Nowy agent → Utwórz. Szkic wypełnia się, gdy opisujesz agenta.",
-    "phoneAlt": "Nowy agent na telefonie, z czatem Projektanta agentów"
+    "continue": "<strong>Kontynuuj w czacie</strong> przenosi rozmowę do twojej własnej rozmowy z Kierownikiem HR, razem ze szkicem. Tam może też skonfigurować kilku agentów, którzy współpracują, i pokazać ci plan, zanim cokolwiek zostanie zapisane.",
+    "figureAlt": "Zatrudnij agenta z otwartą kartą Opisz zadanie: czat Kierownika HR z jednej strony i szkic agenta z drugiej",
+    "figureCaption": "Zatrudnij agenta → Opisz zadanie. Szkic wypełnia się, gdy opisujesz zadanie.",
+    "phoneAlt": "Zatrudnij agenta na telefonie, z czatem Kierownika HR"
   },
   "advanced": {
     "title": "Ustaw każdą opcję samodzielnie",
     "steps": [
-      "Otwórz <strong>Nowy agent</strong> i wybierz kartę <strong>Zaawansowane</strong>.",
+      "Otwórz <strong>Zatrudnij agenta</strong> i wybierz <strong>Zaawansowane</strong>.",
       "W sekcji <strong>Tożsamość</strong> nadaj <strong>Nazwę</strong> i <strong>Krótki opis</strong>, który wyświetla się obok jego nazwy.",
       "W sekcji <strong>Co robi</strong> napisz <strong>Instrukcje</strong>: do czego agent służy i jak ma to robić.",
       "W sekcji <strong>Model</strong> wybierz, jak zdolny ma być.",
-      "W sekcji <strong>Dostęp</strong> włącz <strong>Udostępniony zespołowi</strong>, jeśli agent ma być dostępny dla zespołu na kanałach, albo zostaw wyłączone, by korzystać z niego mógł tylko ty.",
-      "W sekcji <strong>Narzędzia i aplikacje</strong> wyłącz wszystko, czego nie powinien używać, a następnie naciśnij <strong>Utwórz agenta</strong>. Otworzy się twoja rozmowa z nowym agentem."
+      "Wybierz, dla kogo pracuje: <strong>Cały zespół</strong>, jeśli agent ma być dostępny dla zespołu na kanałach, albo <strong>Tylko ja</strong>, by korzystać z niego mógł tylko ty.",
+      "W sekcji <strong>Narzędzia i aplikacje</strong> wyłącz wszystko, czego nie powinien używać, a następnie naciśnij <strong>Zatrudnij mnie</strong>. Otworzy się twoja rozmowa z nowym agentem."
     ],
     "note": "Wbudowane narzędzia są włączone, dopóki ich nie wyłączysz; podłączone aplikacje i chronione narzędzia są wyłączone."
+  },
+  "hireFromStore": {
+    "title": "Zatrudnij agenta ze Sklepu z agentami",
+    "intro": "Sklep z agentami zawiera gotowych agentów opublikowanych przez zespoły. Zatrudnienie takiego agenta jest szybsze niż opisywanie zadania od zera.",
+    "steps": [
+      "Otwórz <strong>Administracja</strong> → <strong>Agenci</strong> → <strong>Sklep z agentami</strong> i znajdź agenta, który pasuje do zadania.",
+      "Otwórz go i przeczytaj, co robi. <strong>Co zawiera</strong> wymienia jego instrukcje, dokumenty i harmonogramy, a <strong>O co poprosi</strong> dostęp i aplikacje, których jeszcze potrzebuje.",
+      "Naciśnij <strong>Zatrudnij mnie</strong>.",
+      "Wybierz, dla kogo pracuje: <strong>Tylko ja</strong> albo <strong>Cały zespół</strong>. Po zatrudnieniu nie można tego zmienić.",
+      "Wybierz jego <strong>Model</strong> i naciśnij <strong>Zatrudnij mnie</strong> jeszcze raz."
+    ],
+    "result": "Agent trafia do ciebie jako twoja własna kopia, bez historii i z wyłączonymi harmonogramami. Może jeszcze potrzebować dostępu albo połączonej aplikacji; na jego stronie zobaczysz, czego brakuje.",
+    "headOfHr": "Możesz też powiedzieć Kierownikowi HR, czego potrzebujesz. Potrafi przeszukać Sklep z agentami i zatrudnić agenta za ciebie w rozmowie."
   },
   "page": {
     "title": "Strona agenta",
@@ -69,7 +82,7 @@
     "figureAlt": "Strona agenta na karcie O agencie, z rzędem kart od O agencie do Zaawansowane",
     "figureCaption": "Strona agenta. Każda karta to jedna część jego konfiguracji.",
     "assistantTitle": "Uzyskaj pomoc przy zmianie agenta",
-    "assistant": "Przy agencie, którym zarządzasz, otwórz <strong>Asystent</strong> po prawej stronie paska tytułu albo z menu <strong>Więcej działań na stronie</strong> na małym ekranie. Najpierw otwiera się wyróżniony <strong>Asystent projektowania</strong>. Poproś go o zmianę instrukcji, nazwy, roli, modelu lub narzędzi agenta. Możesz przełączyć się na <strong>Pomoc</strong>, by dostać pisemne wskazówki, albo na <strong>Asystent</strong>, by uzyskać ogólną pomoc przy stronie. Zamknięcie i ponowne otwarcie panelu wraca do Asystenta projektowania i zachowuje twoją rozmowę oraz niedokończoną wiadomość. Asystent projektowania jest dostępny, gdy instrukcje się wczytają, z wyjątkiem kart Umiejętności i Wspomnienia."
+    "assistant": "Przy agencie, którym zarządzasz, otwórz <strong>Asystent</strong> po prawej stronie paska tytułu albo z menu <strong>Więcej działań na stronie</strong> na małym ekranie. Najpierw otwiera się wyróżniony <strong>Kierownik HR</strong>. Poproś go o zmianę instrukcji, nazwy, roli, modelu lub narzędzi agenta. Możesz przełączyć się na <strong>Pomoc</strong>, by dostać pisemne wskazówki, albo na <strong>Asystent</strong>, by uzyskać ogólną pomoc przy stronie. Zamknięcie i ponowne otwarcie panelu wraca do Kierownika HR i zachowuje twoją rozmowę oraz niedokończoną wiadomość. Kierownik HR jest dostępny, gdy instrukcje się wczytają, z wyjątkiem kart Umiejętności i Wspomnienia."
   },
   "instructions": {
     "title": "Powiedz mu, co ma robić",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Prywatny</strong> — tylko ty możesz zobaczyć agenta i pisać do niego, a pracuje wyłącznie w twojej prywatnej rozmowie z nim.",
       "<strong>Wspólny</strong> — agent może pracować na wspólnych kanałach. Osoby, które widzą te kanały, mogą go znaleźć; osoby, które mogą tam pisać, mogą się do niego zwracać. Dodaj go do kanału z <strong>Szczegóły</strong> → <strong>Agenci</strong> danego kanału.",
-      "To, czy agent jest prywatny czy wspólny, wybiera się przy tworzeniu i potem nie można tego zmienić."
+      "To, dla kogo agent pracuje, tylko dla ciebie czy dla całego zespołu, wybiera się przy zatrudnianiu i potem nie można tego zmienić."
     ],
     "ownershipIntro": "<strong>Zaawansowane</strong> → <strong>Dostęp</strong> → <strong>Kto może z niego korzystać</strong> określa, kto zarządza agentem:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Przekaż własność zespołowi</strong> — każdy, kto może dotrzeć do agenta przez kanał, może wtedy edytować jego instrukcje, model, narzędzia i limity. Pojawia się jako <strong>Należy do zespołu</strong>.",
       "<strong>Przejmij własność</strong> — przywraca agentowi należącemu do zespołu status twojego, tak że edytować go może tylko ty oraz właściciele i administratorzy organizacji."
     ],
-    "store": "Aby dać kopię innym zespołom, opublikuj ją w <strong>Sklepie z agentami</strong> (<strong>Administracja</strong> → <strong>Sklep z agentami</strong>). Publikacja tworzy przygotowaną kopię: kto ją zainstaluje, dostaje własnego, niezależnego agenta, a twój agent i jego dostęp pozostają twoje.",
+    "store": "Aby dać kopię innym zespołom, opublikuj ją w <strong>Sklepie z agentami</strong> (<strong>Administracja</strong> → <strong>Agenci</strong> → <strong>Sklep z agentami</strong>). Publikacja tworzy przygotowaną kopię: kto ją zatrudni, dostaje własnego, niezależnego agenta, a twój agent i jego dostęp pozostają twoje.",
     "figureAlt": "Dostęp agenta, otwarty z Zaawansowane: kto może z niego korzystać, kto może go zmieniać oraz przycisk Przekaż własność zespołowi",
     "figureCaption": "Dostęp: kto może korzystać z agenta i kto może go zmieniać."
   },
@@ -208,7 +221,7 @@
       "Naciśnij <strong>Dodaj specjalistę</strong>. Później wyłącz <strong>Dostępny do delegowania</strong>, by przestać mu przekazywać pracę, albo <strong>Usuń</strong> go z zespołu."
     ],
     "notes": [
-      "Projektant agentów może zaprojektować z tobą cały zespół w swojej rozmowie i pokazać diagram przed zapisaniem.",
+      "Kierownik HR może zaprojektować z tobą cały zespół w swojej rozmowie i pokazać diagram przed zapisaniem.",
       "Koordynator nigdy nie udostępnia własnego dostępu. Każdy specjalista pracuje z własną konfiguracją i dostępem osoby, która poprosiła.",
       "Do jednego zadania agent może też uruchomić tymczasowego pomocnika. Pomocnicy pojawiają się w <strong>Zaawansowane</strong> → <strong>Aktywność</strong> → <strong>Pomocnicy, których uruchomił</strong> i nigdy nie są zapisywani w zespole.",
       "Gdy zadanie trwa, wybierz je na diagramie, by zobaczyć jego gałęzie; <strong>Zatrzymaj zadanie</strong> je przerywa."

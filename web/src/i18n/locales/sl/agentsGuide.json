@@ -4,7 +4,7 @@
     "title": "Kje ga najdete",
     "items": [
       "<strong>Admin</strong> v levi vrstici → <strong>Agenti</strong>. Seznam ima tri zavihke: <strong>Moji</strong>, <strong>Skupni</strong> in <strong>Vgrajeni</strong>.",
-      "<strong>Nov agent</strong> na vrhu tega seznama ali meni <strong>Ustvari</strong> → <strong>Agent</strong> začne novega.",
+      "<strong>Zaposli agenta</strong> na vrhu tega seznama ali meni <strong>Ustvari</strong> → <strong>Agent</strong> sproži isti postopek.",
       "Izberite agenta na seznamu, da odprete njegovo stran. <strong>Odpri pogovor</strong> na tej strani omogoča pogovor z njim.",
       "V pogovoru z enim agentom <strong>Odpri stran agenta</strong> v naslovni vrstici odpre njegovo stran. Na majhnem zaslonu je pod <strong>Več dejanj na strani</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Vaš Osebni pomočnik.</strong> Ima ga vsak. Njegov pogovor je zaseben za vas in tam deluje z vašimi pravicami: vašimi dokumenti, vašimi računi, vašimi projekti.",
       "<strong>Vgrajeni agenti.</strong> Označeni so z <strong>Zagotavlja Nessie</strong> in so v vsaki ekipi enaki. Vsak ima zasebni pogovor z vami, tam deluje z vašimi pravicami in se spremeni samo takrat, ko se posodobi Nessie.",
-      "<strong>Vaši lastni agenti.</strong> Tisti, ki jih ustvari vaša ekipa. Zasebni agent se prikaže pod <strong>Moji</strong>, skupni pa pod <strong>Skupni</strong>."
+      "<strong>Vaši lastni agenti.</strong> Tisti, ki jih zaposlite. Agent, ki dela samo za vas, se prikaže pod <strong>Moji</strong>, tisti, ki dela za celotno ekipo, pa pod <strong>Skupni</strong>."
     ],
     "builtInIntro": "Vgrajeni agenti so:",
     "builtIn": [
-      "<strong>Oblikovalec agentov</strong> — z vami oblikuje in nastavi agente in ekipe agentov.",
+      "<strong>Vodja HR</strong> — z vami zaposluje in nastavlja agente in ekipe agentov.",
       "<strong>Vodja dostave</strong> — vodi zahtevani rezultat skozi načrtovanje, specialistično delo, preverjanje in dostavo.",
       "<strong>Vodja projekta</strong> — ureja projektne table in odloča, kateri agenti in kako delajo naloge.",
       "<strong>Oblikovalec nadzornih plošč</strong> — gradi nadzorne plošče iz vaših podatkov.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Ustvarite agenta z Oblikovalcem agentov",
-    "intro": "Najhitreje je, da agenta opišete in Oblikovalec agentov ga nastavi.",
+    "title": "Zaposlite agenta z vodjo HR",
+    "intro": "Najhitreje je, da vodji HR poveste, kaj vam jemlje čas ali katero delo je treba opraviti.",
     "steps": [
-      "Odprite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Nov agent</strong>. Odprt je zavihek <strong>Ustvari</strong>.",
-      "V klepetu z lastnimi besedami opišite agenta: za kaj je, s kom dela in česa nikoli ne sme početi.",
-      "Oblikovalec agentov vpraša, kaj še mora vedeti, in ob klepetu izpolni <strong>Osnutek</strong>: ime, vlogo, navodila, model, dostop do spleta in kdo ga lahko uporablja.",
+      "Odprite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Zaposli agenta</strong>. Odprt je zavihek <strong>Opiši delo</strong>.",
+      "V klepetu z lastnimi besedami opišite delo: kaj je treba narediti, s kom agent dela in česa nikoli ne sme početi.",
+      "Vodja HR vpraša, kaj še mora vedeti, in lahko prosi, da si ogleda sistem, ki ga je vaša ekipa povezala. Nato priporoči že pripravljenega agenta iz trgovine Agent Store ali nastavi novega in ob klepetu izpolni <strong>Osnutek</strong>: ime, vlogo, navodila, model, dostop do spleta in za koga dela.",
       "Kar koli v osnutku spremenite z <strong>Uredi podrobnosti</strong> ali se še pogovarjajte. <strong>Začni znova</strong> ga počisti.",
-      "Pritisnite <strong>Ustvari agenta</strong>. Odpre se vaš pogovor z novim agentom in je pripravljen za delo. Če se pogovor ne odpre, izberite <strong>Odpri pogovor</strong> in poskusite znova z že ustvarjenim agentom."
+      "Izberite, za koga dela, <strong>Samo jaz</strong> ali <strong>Celotna ekipa</strong>, in pritisnite <strong>Zaposli me</strong>. Odpre se vaš pogovor z novim agentom in je pripravljen za delo. Če se pogovor ne odpre, izberite <strong>Odpri pogovor</strong> in poskusite znova z že zaposlenim agentom."
     ],
-    "continue": "<strong>Nadaljuj v klepetu</strong> prenese pogovor v vaš lastni pogovor z Oblikovalcem agentov, osnutek pa ostane. Tam lahko nastavi tudi več agentov, ki delajo skupaj, in vam pokaže načrt, preden kaj shrani.",
-    "figureAlt": "Nov agent na zavihku Ustvari: klepet Oblikovalca agentov na eni strani in osnutek agenta na drugi",
-    "figureCaption": "Nov agent → Ustvari. Osnutek se izpolnjuje, medtem ko opisujete agenta.",
-    "phoneAlt": "Nov agent na telefonu s klepetom Oblikovalca agentov"
+    "continue": "<strong>Nadaljuj v klepetu</strong> prenese pogovor v vaš lastni pogovor z vodjo HR, osnutek pa ostane. Tam lahko nastavi tudi več agentov, ki delajo skupaj, in vam pokaže načrt, preden kaj shrani.",
+    "figureAlt": "Zaposli agenta z odprtim zavihkom Opiši delo: klepet z vodjo HR na eni strani in osnutek agenta na drugi",
+    "figureCaption": "Zaposli agenta → Opiši delo. Osnutek se izpolnjuje, medtem ko opisujete delo.",
+    "phoneAlt": "Zaposli agenta na telefonu s klepetom z vodjo HR"
   },
   "advanced": {
     "title": "Vsako možnost nastavite sami",
     "steps": [
-      "Odprite <strong>Nov agent</strong> in izberite zavihek <strong>Napredno</strong>.",
+      "Odprite <strong>Zaposli agenta</strong> in izberite <strong>Napredno</strong>.",
       "Pod <strong>Identiteta</strong> vnesite <strong>Ime</strong> in <strong>Kratek opis</strong>, ki se prikaže ob njegovem imenu.",
       "Pod <strong>Kaj počne</strong> napišite njegova <strong>Navodila</strong>: za kaj je in kako naj se loti dela.",
       "Pod <strong>Model</strong> izberite, kako zmogljiv naj bo.",
-      "Pod <strong>Dostop</strong> vklopite <strong>Deljeno z ekipo</strong> za agenta, ki ga ekipa lahko uporablja v kanalih, ali ga pustite izklopljenega, da ga lahko uporabljate samo vi.",
-      "Pod <strong>Orodja in aplikacije</strong> izklopite vse, česar ne sme uporabljati, nato pritisnite <strong>Ustvari agenta</strong>. Odpre se vaš pogovor z novim agentom."
+      "Izberite, za koga dela: <strong>Celotna ekipa</strong> za agenta, ki ga ekipa lahko uporablja v kanalih, ali <strong>Samo jaz</strong>, da ga lahko uporabljate samo vi.",
+      "Pod <strong>Orodja in aplikacije</strong> izklopite vse, česar ne sme uporabljati, nato pritisnite <strong>Zaposli me</strong>. Odpre se vaš pogovor z novim agentom."
     ],
     "note": "Vgrajena orodja so vklopljena, dokler jih ne izklopite; povezane aplikacije in zaščitena orodja so izklopljeni."
+  },
+  "hireFromStore": {
+    "title": "Zaposlite agenta iz trgovine Agent Store",
+    "intro": "Agent Store vsebuje že pripravljene agente, ki so jih objavile ekipe. Zaposlitev takega agenta je hitrejša, kot če delo opisujete od začetka.",
+    "steps": [
+      "Odprite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agent Store</strong> in poiščite agenta, ki ustreza delu.",
+      "Odprite ga in preberite, kaj počne. <strong>Kaj vključuje</strong> našteva njegova navodila, dokumente in urnike, <strong>Za kaj bo prosil</strong> pa dostop in aplikacije, ki jih še potrebuje.",
+      "Pritisnite <strong>Zaposli me</strong>.",
+      "Izberite, za koga dela: <strong>Samo jaz</strong> ali <strong>Celotna ekipa</strong>. Po zaposlitvi tega ni več mogoče spremeniti.",
+      "Izberite njegov <strong>Model</strong> in znova pritisnite <strong>Zaposli me</strong>."
+    ],
+    "result": "Agent prispe kot vaša lastna kopija, brez zgodovine in z izklopljenimi urniki. Morda še potrebuje dostop ali povezano aplikacijo; na njegovi strani vidite, kaj manjka.",
+    "headOfHr": "Vodji HR lahko tudi preprosto poveste, kaj potrebujete. Lahko poišče po trgovini Agent Store in agenta zaposli namesto vas kar v pogovoru."
   },
   "page": {
     "title": "Stran agenta",
@@ -69,7 +82,7 @@
     "figureAlt": "Stran agenta na zavihku O agentu, z vrsto zavihkov od O agentu do Napredno",
     "figureCaption": "Stran agenta. Vsak zavihek je en del njegove nastavitve.",
     "assistantTitle": "Dobite pomoč pri spreminjanju agenta",
-    "assistant": "Pri agentu, ki ga upravljate, odprite <strong>Pomočnik</strong> na skrajni desni naslovne vrstice ali pod <strong>Več dejanj na strani</strong> na majhnem zaslonu. Najprej se odpre poudarjen <strong>Oblikovalec pomočnika</strong>. Prosite ga, naj spremeni navodila, ime, vlogo, model ali orodja agenta. Lahko preklopite na <strong>Pomoč</strong> za pisna navodila ali <strong>Pomočnik</strong> za splošno pomoč pri strani. Ko panel zaprete in znova odprete, se vrnete k Oblikovalcu pomočnika ter ohranite svoj pogovor in nedokončano sporočilo. Oblikovalec pomočnika je na voljo, ko so se navodila naložila, razen na zavihkih Veščine in Spomini."
+    "assistant": "Pri agentu, ki ga upravljate, odprite <strong>Pomočnik</strong> na skrajni desni naslovne vrstice ali pod <strong>Več dejanj na strani</strong> na majhnem zaslonu. Najprej se odpre poudarjena <strong>Vodja HR</strong>. Prosite jo, naj spremeni navodila, ime, vlogo, model ali orodja agenta. Lahko preklopite na <strong>Pomoč</strong> za pisna navodila ali <strong>Pomočnik</strong> za splošno pomoč pri strani. Ko panel zaprete in znova odprete, se vrnete k vodji HR ter ohranite svoj pogovor in nedokončano sporočilo. Vodja HR je na voljo, ko so se navodila naložila, razen na zavihkih Veščine in Spomini."
   },
   "instructions": {
     "title": "Povejte mu, kaj naj počne",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Zasebno</strong> — samo vi lahko vidite agenta in mu pišete, dela pa samo v vašem zasebnem pogovoru z njim.",
       "<strong>Deljeno</strong> — agent lahko dela v skupnih kanalih. Ljudje, ki vidijo te kanale, ga lahko najdejo; ljudje, ki lahko tam objavljajo, mu lahko pišejo. Dodate ga v kanal prek <strong>Podrobnosti</strong> kanala → <strong>Agenti</strong>.",
-      "Ali je agent zasebni ali deljeni, izberete ob ustvarjanju; kasneje tega ne morete spremeniti."
+      "Za koga agent dela, samo za vas ali za celotno ekipo, izberete ob zaposlitvi; kasneje tega ne morete spremeniti."
     ],
     "ownershipIntro": "<strong>Napredno</strong> → <strong>Dostop</strong> → <strong>Kdo ga lahko uporablja</strong> povedo, kdo upravlja agenta:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Prenesi lastništvo na ekipo</strong> — vsak, ki lahko doseže agenta prek kanala, lahko zatem ureja njegova navodila, model, orodja in omejitve. Prikaže se kot <strong>V lasti ekipe</strong>.",
       "<strong>Prevzemi lastništvo</strong> — agenta v lasti ekipe spet naredi vašega, tako da ga lahko urejate samo vi ter lastniki in skrbniki organizacije."
     ],
-    "store": "Če želite drugim ekipam dati kopijo, jo objavite v <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Objava ustvari pripravljeno kopijo: kdorkoli jo namesti, dobi svojega neodvisnega agenta, vaš agent in njegov dostop pa ostaneta vaša.",
+    "store": "Če želite drugim ekipam dati kopijo, jo objavite v <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agent Store</strong>). Objava ustvari pripravljeno kopijo: kdorkoli jo zaposli, dobi svojega neodvisnega agenta, vaš agent in njegov dostop pa ostaneta vaša.",
     "figureAlt": "Dostop agenta, odprt iz zavihka Napredno: kdo ga lahko uporablja, kdo ga lahko spreminja in gumb Prenesi lastništvo na ekipo",
     "figureCaption": "Dostop: kdo lahko uporablja agenta in kdo ga lahko spreminja."
   },
@@ -208,7 +221,7 @@
       "Pritisnite <strong>Dodaj specialista</strong>. Kasneje izklopite <strong>Na voljo za dodeljevanje</strong>, da mu ne predajate več dela, ali ga <strong>Odstranite</strong> iz ekipe."
     ],
     "notes": [
-      "Oblikovalec agentov lahko z vami v svojem pogovoru oblikuje celotno ekipo in pokaže diagram, preden ga shrani.",
+      "Vodja HR lahko z vami v svojem pogovoru oblikuje celotno ekipo in pokaže diagram, preden ga shrani.",
       "Usklajevalec nikoli ne posoja lastnega dostopa. Vsak specialist dela s svojo nastavitvijo in dostopom osebe, ki je vprašala.",
       "Za eno nalogo lahko agent zažene tudi začasnega pomočnika. Pomočniki se prikažejo pod <strong>Napredno</strong> → <strong>Dejavnost</strong> → <strong>Pomočniki, ki jih je zagnal</strong> in se nikoli ne shranijo v ekipo.",
       "Ko naloga teče, jo na diagramu izberite, da vidite njene veje; <strong>Ustavi nalogo</strong> jo ustavi."

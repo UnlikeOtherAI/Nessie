@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Na svaku karticu odgovara se jednom. Kartica na koju niko ne odgovori istekne, i ništa se ne dešava.",
-      "Neke kartice nude više od jednog odgovora. Prijedlog Dizajnera agenata, na primjer, ima <strong>Prihvati</strong>, <strong>Uredi</strong> i <strong>Odbij</strong>.",
+      "Neke kartice nude više od jednog odgovora. Prijedlog HR direktora, na primjer, ima <strong>Zaposli me</strong>, <strong>Uredi</strong> i <strong>Odbij</strong>.",
       "Ako ste osoba koja mora odobriti, ali ne vidi taj razgovor, kartica dolazi i u vaš razgovor s Personalnim asistentom.",
       "Za e-poštu iz vašeg Gmaila, <strong>Odobri i ne pitaj ponovo</strong> ili <strong>Prestani pitati prije slanja e-pošte</strong> (<strong>za danas</strong>, <strong>za 30 dana</strong> ili <strong>dok ne isključim</strong>) čuva pravilo. Možete ga poništiti u <strong>Povezanim nalozima</strong>. Nikad se ne primjenjuje na raspored ili automatizaciju.",
       "Ne postoji zaseban spisak odobrenja. Uvijek su u razgovoru iz kojeg potiču."
     ],
-    "figureAlt": "Kartica iz Dizajnera agenata koja predlaže prodajnog agenta, s dugmadima Prihvati, Uredi i Odbij",
+    "figureAlt": "Kartica od HR direktora koja predlaže prodajnog agenta, s dugmadima Zaposli me, Uredi i Odbij",
     "figureCaption": "Kartica je pitanje i odgovor na jednom mjestu."
   },
   "cards": {

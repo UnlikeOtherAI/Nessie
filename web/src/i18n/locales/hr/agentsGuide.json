@@ -4,7 +4,7 @@
     "title": "Gdje ga pronaći",
     "items": [
       "<strong>Administracija</strong> u lijevoj traci → <strong>Agenti</strong>. Popis ima tri kartice: <strong>Moji</strong>, <strong>Dijeljeni</strong> i <strong>Ugrađeni</strong>.",
-      "<strong>Novi agent</strong> na vrhu tog popisa ili izbornik <strong>Stvori</strong> → <strong>Agent</strong> pokreće novog.",
+      "<strong>Zaposli agenta</strong> na vrhu tog popisa ili izbornik <strong>Stvori</strong> → <strong>Agent</strong> pokreće isti postupak.",
       "Odaberite agenta na popisu da otvorite njegovu stranicu. <strong>Otvori razgovor</strong> na toj stranici otvara razgovor s njim.",
       "U razgovoru s jednim agentom, <strong>Otvori stranicu agenta</strong> u naslovnoj traci otvara njegovu stranicu. Na malom zaslonu nalazi se pod <strong>Više radnji na stranici</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Vaš Personal Assistant.</strong> Svatko ga ima. Njegov razgovor privatan je samo vama i u njemu radi s vašim dopuštenjima: vašim dokumentima, vašim računima, vašim projektima.",
       "<strong>Ugrađeni agenti.</strong> Označeni su s <strong>Pruža Nessie</strong> i isti su u svakom timu. Svaki ima privatni razgovor s vama, u njemu radi s vašim dopuštenjima i mijenja se samo kad se Nessie ažurira.",
-      "<strong>Vaši vlastiti agenti.</strong> Oni koje stvara vaš tim. Privatni agent pojavljuje se pod <strong>Moji</strong>; dijeljeni pod <strong>Dijeljeni</strong>."
+      "<strong>Vaši vlastiti agenti.</strong> Oni koje zapošljavate. Agent koji radi samo za vas pojavljuje se pod <strong>Moji</strong>; onaj koji radi za cijeli tim pod <strong>Dijeljeni</strong>."
     ],
     "builtInIntro": "Ugrađeni agenti su:",
     "builtIn": [
-      "<strong>Agent Designer</strong> — s vama osmišljava i postavlja agente i timove agenata.",
+      "<strong>HR direktor</strong> — s vama zapošljava i postavlja agente i timove agenata.",
       "<strong>Delivery Manager</strong> — vodi traženi ishod kroz planiranje, rad specijalista, provjeru i isporuku.",
       "<strong>Project Manager</strong> — organizira ploče projekata i odlučuje koji agenti rade zadatke i kako.",
       "<strong>Dashboard Designer</strong> — gradi nadzorne ploče iz vaših podataka.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Stvorite agenta s Agent Designerom",
-    "intro": "Najbrži način je opisati agenta i pustiti Agent Designer da ga postavi.",
+    "title": "Zaposlite agenta uz HR direktora",
+    "intro": "Najbrži način je reći HR direktoru što vam oduzima vrijeme ili koji posao treba obaviti.",
     "steps": [
-      "Otvorite <strong>Administracija</strong> → <strong>Agenti</strong> → <strong>Novi agent</strong>. Kartica <strong>Stvori</strong> je otvorena.",
-      "U razgovoru opišite agenta svojim riječima: čemu služi, s kim radi i što nikad ne smije činiti.",
-      "Agent Designer pita što još treba znati i popunjava <strong>Nacrt</strong> pokraj razgovora: ime, ulogu, upute, model, pristup webu i tko ga može koristiti.",
+      "Otvorite <strong>Administracija</strong> → <strong>Agenti</strong> → <strong>Zaposli agenta</strong>. Kartica <strong>Opiši posao</strong> je otvorena.",
+      "U razgovoru opišite posao svojim riječima: što treba napraviti, s kim agent radi i što nikad ne smije činiti.",
+      "HR direktor pita što još treba znati i može zatražiti uvid u sustav koji je vaš tim povezao. Zatim preporučuje gotovog agenta iz Agent Storea ili postavlja novog i popunjava <strong>Nacrt</strong> pokraj razgovora: ime, ulogu, upute, model, pristup webu i za koga radi.",
       "Promijenite bilo što u nacrtu pomoću <strong>Uredi pojedinosti</strong> ili nastavite razgovor. <strong>Počni ispočetka</strong> briše nacrt.",
-      "Pritisnite <strong>Stvori agenta</strong>. Otvara se vaš razgovor s novim agentom, i on je spreman za rad. Ako se razgovor ne otvori, odaberite <strong>Otvori razgovor</strong> i pokušajte ponovno s već stvorenim agentom."
+      "Odaberite za koga radi, <strong>Samo ja</strong> ili <strong>Cijeli tim</strong>, i pritisnite <strong>Zaposli me</strong>. Otvara se vaš razgovor s novim agentom, i on je spreman za rad. Ako se razgovor ne otvori, odaberite <strong>Otvori razgovor</strong> i pokušajte ponovno s već zaposlenim agentom."
     ],
-    "continue": "<strong>Nastavi u razgovoru</strong> premješta razgovor u vaš vlastiti razgovor s Agent Designerom, uz prenesen nacrt. Tamo može postaviti i nekoliko agenata koji rade zajedno te vam prikazati plan prije nego što išta bude spremljeno.",
-    "figureAlt": "Novi agent na kartici Stvori: razgovor s Agent Designerom s jedne strane i nacrt agenta s druge",
-    "figureCaption": "Novi agent → Stvori. Nacrt se popunjava dok opisujete agenta.",
-    "phoneAlt": "Novi agent na telefonu, s razgovorom s Agent Designerom"
+    "continue": "<strong>Nastavi u razgovoru</strong> premješta razgovor u vaš vlastiti razgovor s HR direktorom, uz prenesen nacrt. Tamo može postaviti i nekoliko agenata koji rade zajedno te vam prikazati plan prije nego što išta bude spremljeno.",
+    "figureAlt": "Zaposli agenta s otvorenom karticom Opiši posao: razgovor s HR direktorom s jedne strane i nacrt agenta s druge",
+    "figureCaption": "Zaposli agenta → Opiši posao. Nacrt se popunjava dok opisujete posao.",
+    "phoneAlt": "Zaposli agenta na telefonu, s razgovorom s HR direktorom"
   },
   "advanced": {
     "title": "Sve opcije postavite sami",
     "steps": [
-      "Otvorite <strong>Novi agent</strong> i odaberite karticu <strong>Napredno</strong>.",
+      "Otvorite <strong>Zaposli agenta</strong> i odaberite <strong>Napredno</strong>.",
       "Pod <strong>Identitet</strong> upišite <strong>Ime</strong> i <strong>Kratki opis</strong>, koji se prikazuje uz njegovo ime.",
       "Pod <strong>Čemu služi</strong> napišite njegove <strong>Upute</strong>: čemu služi i kako treba pristupiti poslu.",
       "Pod <strong>Model</strong> odaberite koliko sposoban treba biti.",
-      "Pod <strong>Pristup</strong> uključite <strong>Dijeljeno s timom</strong> za agenta kojeg tim može koristiti u kanalima ili ga ostavite isključenog da ga samo vi možete koristiti.",
-      "Pod <strong>Alati i aplikacije</strong> isključite sve što ne bi smio koristiti, zatim pritisnite <strong>Stvori agenta</strong>. Otvara se vaš razgovor s novim agentom."
+      "Odaberite za koga radi: <strong>Cijeli tim</strong> za agenta kojeg tim može koristiti u kanalima ili <strong>Samo ja</strong> da ga možete koristiti samo vi.",
+      "Pod <strong>Alati i aplikacije</strong> isključite sve što ne bi smio koristiti, zatim pritisnite <strong>Zaposli me</strong>. Otvara se vaš razgovor s novim agentom."
     ],
     "note": "Ugrađeni alati su uključeni dok ih ne isključite; povezane aplikacije i zaštićeni alati su isključeni."
+  },
+  "hireFromStore": {
+    "title": "Zaposlite agenta iz Agent Storea",
+    "intro": "Agent Store sadrži gotove agente koje su objavili timovi. Zapošljavanje takvog agenta brže je od opisivanja posla ispočetka.",
+    "steps": [
+      "Otvorite <strong>Administracija</strong> → <strong>Agenti</strong> → <strong>Agent Store</strong> i pronađite agenta koji odgovara poslu.",
+      "Otvorite ga i pročitajte što radi. <strong>Što uključuje</strong> navodi njegove upute, dokumente i rasporede, a <strong>Što će tražiti</strong> pristup i aplikacije koje mu još trebaju.",
+      "Pritisnite <strong>Zaposli me</strong>.",
+      "Odaberite za koga radi: <strong>Samo ja</strong> ili <strong>Cijeli tim</strong>. To se nakon zapošljavanja ne može promijeniti.",
+      "Odaberite njegov <strong>Model</strong> i ponovno pritisnite <strong>Zaposli me</strong>."
+    ],
+    "result": "Agent stiže kao vaša vlastita kopija, bez povijesti i s isključenim rasporedima. Možda će mu i dalje trebati pristup ili povezana aplikacija; njegova stranica prikazuje što nedostaje.",
+    "headOfHr": "Možete i reći HR direktoru što vam treba. Može pretražiti Agent Store i zaposliti agenta za vas u razgovoru."
   },
   "page": {
     "title": "Stranica agenta",
@@ -69,7 +82,7 @@
     "figureAlt": "Stranica agenta na kartici O agentu, s nizom kartica od O agentu do Napredno",
     "figureCaption": "Stranica agenta. Svaka kartica je jedan dio njegovog postavljanja.",
     "assistantTitle": "Zatražite pomoć za promjenu agenta",
-    "assistant": "Kod agenta kojim upravljate otvorite <strong>Pomoćnik</strong> s krajnje desne strane naslovne trake ili iz <strong>Više radnji na stranici</strong> na manjem zaslonu. Istaknuti <strong>Pomoćnik za dizajn</strong> otvara se prvi. Zamolite ga da promijeni upute, ime, ulogu, model ili alate agenta. Možete prijeći na <strong>Pomoć</strong> za pisane upute ili na <strong>Pomoćnik</strong> za opću pomoć oko stranice. Zatvaranje i ponovno otvaranje panela vraća na Pomoćnika za dizajn i zadržava vaš razgovor i nedovršenu poruku. Pomoćnik za dizajn dostupan je nakon učitavanja uputa, osim na stranicama Vještine i Sjećanja."
+    "assistant": "Kod agenta kojim upravljate otvorite <strong>Pomoćnik</strong> s krajnje desne strane naslovne trake ili iz <strong>Više radnji na stranici</strong> na manjem zaslonu. Istaknuti <strong>HR direktor</strong> otvara se prvi. Zamolite ga da promijeni upute, ime, ulogu, model ili alate agenta. Možete prijeći na <strong>Pomoć</strong> za pisane upute ili na <strong>Pomoćnik</strong> za opću pomoć oko stranice. Zatvaranje i ponovno otvaranje panela vraća na HR direktora i zadržava vaš razgovor i nedovršenu poruku. HR direktor dostupan je nakon učitavanja uputa, osim na stranicama Vještine i Sjećanja."
   },
   "instructions": {
     "title": "Recite mu što treba raditi",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Privatno</strong> — samo vi možete vidjeti agenta i slati mu poruke, a radi samo u vašem privatnom razgovoru s njim.",
       "<strong>Dijeljeno</strong> — agent može raditi u dijeljenim kanalima. Ljudi koji vide te kanale mogu ga pronaći; ljudi koji u njima mogu objavljivati mogu ga oslovljavati. Dodajte ga u kanal iz <strong>Pojedinosti</strong> → <strong>Agenti</strong> tog kanala.",
-      "Je li agent privatan ili dijeljen odabire se pri stvaranju i kasnije se ne može promijeniti."
+      "Za koga agent radi, samo za vas ili za cijeli tim, odabire se pri zapošljavanju i kasnije se ne može promijeniti."
     ],
     "ownershipIntro": "<strong>Napredno</strong> → <strong>Pristup</strong> → <strong>Tko ga smije koristiti</strong> kaže tko upravlja agentom:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Prenesi vlasništvo na tim</strong> — svatko tko može doći do agenta preko kanala tada može uređivati njegove upute, model, alate i ograničenja. Prikazuje se kao <strong>U vlasništvu tima</strong>.",
       "<strong>Preuzmi vlasništvo</strong> — agenta u vlasništvu tima vraća vama, pa ga mogu uređivati samo vi te vlasnici i administratori organizacije."
     ],
-    "store": "Da drugim timovima dadite kopiju, objavite je u <strong>Agent Store</strong> (<strong>Administracija</strong> → <strong>Agent Store</strong>). Objava stvara pripremljenu kopiju: tko je instalira, dobiva vlastitog neovisnog agenta, a vaš agent i njegov pristup ostaju vaši.",
+    "store": "Da biste drugim timovima dali kopiju, objavite je u <strong>Agent Storeu</strong> (<strong>Administracija</strong> → <strong>Agenti</strong> → <strong>Agent Store</strong>). Objava stvara pripremljenu kopiju: tko je zaposli, dobiva vlastitog neovisnog agenta, a vaš agent i njegov pristup ostaju vaši.",
     "figureAlt": "Pristup agenta, otvoren iz Naprednog: tko ga smije koristiti, tko ga smije mijenjati i gumb Prenesi vlasništvo na tim",
     "figureCaption": "Pristup: tko smije koristiti agenta i tko ga smije mijenjati."
   },
@@ -208,7 +221,7 @@
       "Pritisnite <strong>Dodaj specijalista</strong>. Kasnije isključite <strong>Dostupan za delegiranje</strong> da mu prestanete predavati posao ili ga <strong>Ukloni</strong> iz tima."
     ],
     "notes": [
-      "Agent Designer može s vama osmisliti cijeli tim u svom razgovoru i prikazati dijagram prije spremanja.",
+      "HR direktor može s vama osmisliti cijeli tim u svom razgovoru i prikazati dijagram prije spremanja.",
       "Koordinator nikad ne posuđuje vlastiti pristup. Svaki specijalist radi sa svojim postavkama i s pristupom osobe koja je pitala.",
       "Za jedan posao agent može pokrenuti i privremenog pomoćnika. Pomoćnici se pojavljuju pod <strong>Napredno</strong> → <strong>Aktivnost</strong> → <strong>Pomoćnici koje je pokrenuo</strong> i nikad se ne spremaju u tim.",
       "Dok posao traje, odaberite ga na dijagramu da vidite njegove grane; <strong>Zaustavi posao</strong> ga zaustavlja."

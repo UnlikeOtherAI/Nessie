@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Spremenite težave v Sentryju v napake v nalogah",
     "steps": [
-      "Na projektni tabli ustvarite tri epike za področja, ki jih spremljate, na primer Napake – Admin, Napake – API in Napake – Aplikacije. Ustvarite agenta za razvrščanje in izberite njegov model.",
+      "Na projektni tabli ustvarite tri epike za področja, ki jih spremljate, na primer Napake – Admin, Napake – API in Napake – Aplikacije. Zaposlite agenta za razvrščanje in izberite njegov model.",
       "Odprite stran agenta → <strong>Sprožilci</strong> → <strong>Dodajte sprožilec sami</strong>. Izberite <strong>Webhook</strong>, nato pod <strong>Vir webhooka</strong> izberite <strong>Sentry</strong>.",
       "Izberite <strong>projekt Nessie</strong>, <strong>Tablo</strong> in <strong>Vrsto naloge</strong> Napaka. Pod <strong>Usmeri projekte Sentry v epike</strong> vnesite kratico vsakega projekta Sentry in izberite njegov epik.",
       "Da omejite promet, pustite <strong>Nove in ponovno odprte težave</strong>. Možnost <strong>Vsak dogodek napake</strong> zahteva Sentry Business ali Enterprise in naročnino na webhook za napake.",

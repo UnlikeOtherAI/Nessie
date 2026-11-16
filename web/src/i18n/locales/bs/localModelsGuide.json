@@ -200,7 +200,7 @@
       "Ako se pregledač ne otvori, pročitajte crvenu poruku u dijalogu. <strong>Provjeri ponovo</strong> zadržava naziv koji ste upisali i ponavlja provjeru. Ažuriranje računara, veza sa serverom i problem s nalogom imaju različite poruke.",
       "Veza radi i s hostovanim Nessiejem: hostovani Nessie se ne prijavljuje na OpenAI i ne prima vaše ChatGPT vjerodajnice. Vaš računar mora ostati uključen i povezan.",
       "Svaka veza ima vlastitu prijavu. Odjava uklanja vjerodajnice te veze s ovog računara. Pozadinski rad ostaje isključen dok ga izričito ne dozvolite.",
-      "Izbor modela važi za vaše privatne agente koji već koriste ovu vezu, uključujući vaše izbore za Personal Assistant i Designer. Ako zadatak koristi vezu, sačekajte da završi i izaberite ponovo. Veza bez izbora modela zadržava postojeće izbore za pojedinog agenta.",
+      "Izbor modela važi za vaše privatne agente koji već koriste ovu vezu, uključujući vaše izbore za Personal Assistant i HR direktora. Ako zadatak koristi vezu, sačekajte da završi i izaberite ponovo. Veza bez izbora modela zadržava postojeće izbore za pojedinog agenta.",
       "Istu kontrolu modela pronaći ćete pod <strong>Admin</strong> › <strong>Računari</strong>: otvorite računar i njegove ChatGPT planove. Vaši podaci o nalogu i zahtjevi prema OpenAI ostaju u Nessie Computeru kad promijenite model u Nessieju."
     ]
   },

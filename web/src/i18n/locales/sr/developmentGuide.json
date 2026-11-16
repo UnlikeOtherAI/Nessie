@@ -26,12 +26,12 @@
     "title": "Podesite CTO agenta",
     "intro": "CTO je običan Nessie agent koga sami pravite i imenujete; Nessie ga ne instalira umesto vas. Recite mu posao običnim rečima i on planira s vama, piše zadatke i obavlja posao kodiranja.",
     "steps": [
-      "Otvorite <strong>Agenti</strong>, izaberite <strong>Novi agent</strong> i opišite posao <strong>Dizajneru agenata</strong> — na primer: „CTO koji naše planove pretvara u zadatke na tabli Sajt i gradi ih na našem build Mac-u.“",
+      "Otvorite <strong>Agenti</strong>, izaberite <strong>Zaposli agenta</strong> i opišite posao <strong>HR direktoru</strong> — na primer: „CTO koji naše planove pretvara u zadatke na tabli Sajt i gradi ih na našem build Mac-u.“",
       "Dodajte agenta u kanal projekta, da može da čita tablu i razgovara s timom tamo.",
       "Na stranici računara, otvorite <strong>Agenti</strong> i uključite CTO-a. Izmene se čuvaju odmah.",
       "Zamolite ga za plan u njegovom razgovoru ili u kanalu projekta. Može da pravi zadatke, piše njihove opise i kontrolne liste, označava ih i stavlja u pravu kolonu."
     ],
-    "operator": "Da bi CTO za vas podešavao i projekte, table, kolone, oznake i tokove rada zadataka, vlasnik ili administrator organizacije mu može dodeliti dozvolu <strong>operatera projekta</strong> — zamolite Dizajnera agenata ili svog ličnog asistenta. Tada deluje sa tačno pravima osobe koja razgovara s njim, samo u kanalu projekta u kome se nalazi, i nikada po sopstvenom rasporedu ili u radu na zadacima. Ne može da menja ko je u projektu ili ko sme da koristi računar."
+    "operator": "Da bi CTO za vas podešavao i projekte, table, kolone, oznake i tokove rada zadataka, vlasnik ili administrator organizacije mu može dodeliti dozvolu <strong>operatera projekta</strong> — zamolite HR direktora ili svog ličnog asistenta. Tada deluje sa tačno pravima osobe koja razgovara s njim, samo u kanalu projekta u kome se nalazi, i nikada po sopstvenom rasporedu ili u radu na zadacima. Ne može da menja ko je u projektu ili ko sme da koristi računar."
   },
   "tickets": {
     "title": "Pošaljite zadatke na računar",

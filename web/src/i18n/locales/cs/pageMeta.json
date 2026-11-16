@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agenti",
-        "summary": "Vytvářejte agenty, mluvte s nimi a dávejte je do práce podle plánů a událostí."
+        "summary": "Najímejte agenty, mluvte s nimi a dávejte je do práce podle plánů a událostí."
       },
       "projects": {
         "label": "Projekty a nástěnky",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agenti",
       "title": "Agenti",
-      "summary": "Vytvořte agenta, zadejte mu práci a určete, co smí používat a kdo s ním může spolupracovat."
+      "summary": "Najměte agenta, zadejte mu práci a určete, co smí používat a kdo s ním pracuje."
     },
     "agentConversations": {
       "navLabel": "Práce s agentem",

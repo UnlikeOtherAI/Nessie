@@ -92,11 +92,11 @@
   "triage": {
     "title": "Sašķiriet jaunas GitHub problēmas",
     "text": [
-      "Lūdziet savam CTO vai Aģentu dizaineram sašķirt jaunas problēmas no savienota GitHub repozitorija. Pasakiet, kuru dēli izmantot, kā izvēlēties etiķetes un prioritāti un kad dublikātu drīkst slēgt. Piemēram: “Jaunām Kelpie problēmām uzlieciet etiķetes kļūdām un funkciju pieprasījumiem, iestatiet prioritāti, saistiet īstos dublikātus un slēdziet tos. Nenoteiktos dublikātus atstājiet atvērtus. Tikai sašķiršana; neko neimplementējiet.” Aģents jums atrisina projektu, repozitoriju un tā paša identitāti; iekšējos ID nav jāsniedz."
+      "Lūdziet savam CTO vai HR vadītājam sašķirot jaunas problēmas no savienota GitHub repozitorija. Pasakiet, kuru dēli izmantot, kā izvēlēties etiķetes un prioritāti un kad dublikātu drīkst slēgt. Piemēram: “Jaunām Kelpie problēmām uzlieciet etiķetes kļūdām un funkciju pieprasījumiem, iestatiet prioritāti, saistiet īstos dublikātus un slēdziet tos. Nenoteiktos dublikātus atstājiet atvērtus. Tikai sašķiršana; neko neimplementējiet.” Aģents jums atrisina projektu, repozitoriju un tā paša identitāti; iekšējos ID nav jāsniedz."
     ],
     "steps": [
       "Savienojiet repozitoriju sadaļā <strong>Dēļa iestatījumi…</strong> → <strong>Savienotie avoti</strong> ar <strong>Lasīšana un rakstīšana</strong>. Nessie reģistrē tiešraides atjauninājumus, ja savienotais GitHub konts atļauj webhook.",
-      "Noteikumu drīkst pieprasīt tikai organizācijas īpašnieks vai administrators. Tiešajā sarunā CTO var konfigurēt savus trigerus, ja tā īpašnieks iespējojis CTO atļauju <strong>Projekta operators</strong>. Vai lūdziet Aģentu dizaineram konfigurēt CTO. CTO jau jābūt kāda šī projekta publiskā kanāla dalībniekam un tam jābūt nepieciešamajiem uzdevumu rīkiem.",
+      "Noteikumu drīkst pieprasīt tikai organizācijas īpašnieks vai administrators. Tiešajā sarunā CTO var konfigurēt savus trigerus, ja tā īpašnieks iespējojis CTO atļauju <strong>Projekta operators</strong>. Vai lūdziet HR vadītājam konfigurēt CTO. CTO jau jābūt kāda šī projekta publiskā kanāla dalībniekam un tam jābūt nepieciešamajiem uzdevumu rīkiem.",
       "Aģents atbild ar saiti uz saglabāto trigeri. Atveriet to, lai pārbaudītu repozitoriju, norādījumus un galamērķi. Tas pats noteikums atrodas sadaļā <strong>Admin</strong> → <strong>Automatizācija</strong> ar notikumu <strong>Jauna GitHub problēma</strong>. Tur to varat pauzēt vai rediģēt vai lūgt to aģentam."
     ],
     "after": [

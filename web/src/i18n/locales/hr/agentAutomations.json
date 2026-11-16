@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Pretvorite Sentry probleme u zadatke o greškama",
     "steps": [
-      "Na ploči projekta stvorite tri epica za područja koja pratite, primjerice Bugs - Admin, Bugs - API i Bugs - Apps. Stvorite agenta za trijažu i odaberite njegov model.",
+      "Na ploči projekta stvorite tri epica za područja koja pratite, primjerice Bugs - Admin, Bugs - API i Bugs - Apps. Zaposlite agenta za trijažu i odaberite njegov model.",
       "Otvorite stranicu agenta → <strong>Okidači</strong> → <strong>Dodajte okidač sami</strong>. Odaberite <strong>Webhook</strong>, zatim <strong>Sentry</strong> pod <strong>Izvor webhooka</strong>.",
       "Odaberite <strong>Nessie projekt</strong>, <strong>Ploča</strong> i vrstu zadatka Bug pod <strong>Vrsta zadatka</strong>. Pod <strong>Usmjeri Sentry projekte na epice</strong> upišite oznaku (slug) svakog Sentry projekta i odaberite njegov epic.",
       "Zadržite <strong>Novi i ponovno nastali problemi</strong> radi ograničenja prometa. <strong>Svaki događaj greške</strong> zahtijeva Sentry Business ili Enterprise i pretplatu na webhook za greške.",

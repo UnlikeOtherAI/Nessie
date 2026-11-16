@@ -36,7 +36,7 @@
     "title": "Nastavte svého prvního výzkumného agenta",
     "text": "Začněte s něčím, co už máte: s tabulkou firem v Dokumentech. Výzkumný agent ji přečte, zkontroluje každou firmu na webu, uchová, co našel, v CRM a každé firmě, která stojí za kontakt, napíše první zprávu. Zprávy čekají na člověka ve frontě K odeslání.",
     "steps": [
-      "Vytvořte sdíleného agenta a řekněte mu úkol: zkoumat, zaznamenávat, připravovat, nikdy neodesílat.",
+      "Najměte agenta pro celý tým a řekněte mu úkol: zkoumat, zaznamenávat, připravovat, nikdy neodesílat.",
       "Sdílejte složku se seznamem a svou nabídku s agentem a nechte ho prohledávat web.",
       "Nechte ho číst a zapisovat záznamy CRM, aby každý údaj byl uložen se svým zdrojem.",
       "Přidejte ho do e-mailového kanálu, ze kterého by zprávy odcházely, s rolí, která pomáhá jen na vyžádání.",

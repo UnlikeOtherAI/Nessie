@@ -26,12 +26,12 @@
     "title": "Podesite CTO agenta",
     "intro": "CTO je običan Nessie agent koji vi kreirate i imenujete; Nessie ga ne instalira umjesto vas. Dajte mu posao običnim riječima, pa planira s vama, piše tikete i obavlja programerski rad.",
     "steps": [
-      "Otvorite <strong>Agente</strong>, izaberite <strong>Novi agent</strong> i opišite posao <strong>Dizajneru agenata</strong> — na primjer, „CTO koji naše planove pretvara u tikete na tabli Website i gradi ih na našem Macu za izgradnju.“",
+      "Otvorite <strong>Agente</strong>, izaberite <strong>Zaposli agenta</strong> i opišite posao <strong>HR direktoru</strong> — na primjer, „CTO koji naše planove pretvara u tikete na tabli Website i gradi ih na našem Macu za izgradnju.“",
       "Dodajte agenta na kanal projekta, da može čitati tablu i razgovarati s timom tamo.",
       "Na stranici računara otvorite <strong>Agenti</strong> i uključite CTO-a. Promjene se odmah čuvaju.",
       "Zamolite ga za plan u njegovom razgovoru ili na kanalu projekta. Može kreirati tikete, napisati njihove opise i spiskove zadataka, označiti ih i staviti u pravu kolonu."
     ],
-    "operator": "Da CTO-u omogućite i da za vas podešava projekte, table, kolone, oznake i tokove rada tiketa, vlasnik ili administrator organizacije može mu dodijeliti odobrenje <strong>projektni operater</strong> — pitajte Dizajnera agenata ili svog Personalnog asistenta. Tada djeluje s tačno onim pravima koja ima osoba koja razgovara s njim, samo u kanalu projekta u kojem se nalazi, i nikad po vlastitom rasporedu ili u radu na tiketima. Ne može mijenjati ko je u projektu niti ko smije koristiti računar."
+    "operator": "Da CTO-u omogućite i da za vas podešava projekte, table, kolone, oznake i tokove rada tiketa, vlasnik ili administrator organizacije može mu dodijeliti odobrenje <strong>projektni operater</strong> — pitajte HR direktora ili svog Personalnog asistenta. Tada djeluje s tačno onim pravima koja ima osoba koja razgovara s njim, samo u kanalu projekta u kojem se nalazi, i nikad po vlastitom rasporedu ili u radu na tiketima. Ne može mijenjati ko je u projektu niti ko smije koristiti računar."
   },
   "tickets": {
     "title": "Pošaljite tikete na računar",

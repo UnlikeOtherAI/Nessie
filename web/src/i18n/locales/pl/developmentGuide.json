@@ -26,12 +26,12 @@
     "title": "Skonfiguruj agenta CTO",
     "intro": "CTO to zwykły agent Nessie, który tworzysz i nazywasz; Nessie nie instaluje go za ciebie. Opisz mu zadanie zwykłymi słowami, a zaplanuje z tobą, napisze zgłoszenia i wykona pracę programistyczną.",
     "steps": [
-      "Otwórz <strong>Agenci</strong>, wybierz <strong>Nowy agent</strong> i opisz zadanie <strong>Projektantowi agentów</strong> — na przykład: „CTO, które zamienia nasze plany w zgłoszenia na tablicy Strona internetowa i buduje je na naszym Macu do budowania”.",
+      "Otwórz <strong>Agenci</strong>, wybierz <strong>Zatrudnij agenta</strong> i opisz zadanie <strong>Kierownikowi HR</strong> — na przykład: „CTO, które zamienia nasze plany w zgłoszenia na tablicy Strona internetowa i buduje je na naszym Macu do budowania”.",
       "Dodaj agenta do kanału projektu, aby mógł czytać tablicę i rozmawiać tam z zespołem.",
       "Na stronie komputera otwórz <strong>Agenci</strong> i włącz CTO. Zmiany zapisują się od razu.",
       "Poproś go o plan w jego rozmowie albo na kanale projektu. Może tworzyć zgłoszenia, pisać ich opisy i listy kontrolne, nadawać etykiety i umieszczać je we właściwej kolumnie."
     ],
-    "operator": "Aby CTO mogło także za ciebie konfigurować projekty, tablice, kolumny, etykiety i przepływy pracy zgłoszeń, właściciel lub administrator organizacji może przydzielić mu uprawnienie <strong>operatora projektu</strong> — poproś o to Projektanta agentów albo swojego osobistego asystenta. Wtedy działa dokładnie z uprawnieniami osoby, która z nim rozmawia, tylko na kanale projektu, do którego należy, i nigdy według własnego harmonogramu ani przy pracy nad zgłoszeniami. Nie może zmieniać tego, kto należy do projektu ani kto może korzystać z komputera."
+    "operator": "Aby CTO mogło także za ciebie konfigurować projekty, tablice, kolumny, etykiety i przepływy pracy zgłoszeń, właściciel lub administrator organizacji może przydzielić mu uprawnienie <strong>operatora projektu</strong> — poproś o to Kierownika HR albo swojego osobistego asystenta. Wtedy działa dokładnie z uprawnieniami osoby, która z nim rozmawia, tylko na kanale projektu, do którego należy, i nigdy według własnego harmonogramu ani przy pracy nad zgłoszeniami. Nie może zmieniać tego, kto należy do projektu ani kto może korzystać z komputera."
   },
   "tickets": {
     "title": "Wysyłaj zgłoszenia na komputer",
