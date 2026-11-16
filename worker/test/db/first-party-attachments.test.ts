@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { blocksPrivateConversationWrite } from '../../src/run/execute/private-conversation-write-gate.js'
 import { admitRunAttachmentRead, createRunAttachmentLoader } from '../../src/run/first-party-attachments.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
-import { localInferenceRecipientIsAuthorized } from '../../src/run/execute/local-inference-recipient.js'
+import { localInferenceRecipientRefusal } from '../../src/run/execute/local-inference-recipient.js'
 import { seedSpreadsheetRun } from './spreadsheet-fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -65,24 +65,29 @@ runDatabaseTest('first-party receipts inherit private message provenance and ref
   assert.equal((await createRunAttachmentLoader(f.prisma, scope, files)(attachment.id, { maxBytes: 1024 })).kind, 'file')
   assert.ok(sink.list().some((entry) => entry.scopeType === 'channel' && entry.scopeId === channel.id))
   assert.deepEqual(sink.privateConversationSources(), [{ sourceChannelId: channel.id, sourceAuthorUserId: f.userId }])
-  const maySendToOwner = (consumedSources: typeof sink) => localInferenceRecipientIsAuthorized({
-    context: { consumedSources }, ownerUserId: f.userId,
-    viewer: { kind: 'user', userId: f.userId, scopes: consumedSources.list() },
-  })
+  // A computer is sent what its person can read; who wrote a private message decides sharing, not this.
+  const maySendToOwner = (consumedSources: typeof sink, scopes = consumedSources.list()) =>
+    localInferenceRecipientRefusal({
+      context: { consumedSources }, ownerUserId: f.userId, viewer: { kind: 'user', userId: f.userId, scopes },
+    }) === null
   assert.equal(maySendToOwner(sink), true, 'an owner may send their own message file to their selected model')
+  assert.equal(maySendToOwner(sink, []), false, 'a file from a room its person cannot read is not sent')
   const source = await f.prisma.messageDisclosureSource.create({ data: {
     organizationId: f.organizationId, messageId: message.id, sourceChannelId: channel.id,
     sourceAuthorUserId: foreign.userId,
   } })
   const inherited = createConsumedSourceSink()
   assert.ok(await admitRunAttachmentRead(f.prisma, { ...scope, consumedSources: inherited }, attachment.id))
-  assert.equal(maySendToOwner(inherited), false, 'reading a file retains another private author')
+  assert.deepEqual(inherited.privateConversationSources().map((entry) => entry.sourceAuthorUserId).sort(),
+    [f.userId, foreign.userId].sort(), 'reading a file retains another private author')
+  assert.equal(maySendToOwner(inherited), true, 'a room member may send a colleague\'s message file to their model')
   await f.prisma.messageDisclosureSource.delete({ where: { id: source.id } })
   await f.prisma.message.update({ where: { id: message.id },
     data: { role: 'assistant', userId: null, agentId: f.context.agentId } })
   const legacy = createConsumedSourceSink()
   assert.ok(await admitRunAttachmentRead(f.prisma, { ...scope, consumedSources: legacy }, attachment.id))
-  assert.equal(maySendToOwner(legacy), false, 'a legacy file never borrows its uploader as its source author')
+  assert.deepEqual(legacy.privateConversationSources(), [{ sourceChannelId: channel.id, sourceAuthorUserId: null }],
+    'a legacy file never borrows its uploader as its source author')
   assert.equal(blocksPrivateConversationWrite({
     context: { consumedSources: sink, agent: { agentKind: 'shared' } } as never,
     isExternal: true, toolName: 'xero_bill_attach',
