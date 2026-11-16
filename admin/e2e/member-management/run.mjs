@@ -12,14 +12,8 @@ const SALES_ID = '10000000-0000-4000-8000-000000000019'
 const browser = await launchBrowser()
 await mkdir(output, { recursive: true })
 const calls = (page) => page.evaluate(() => window.memberManagementCalls)
-const tab = async (page, label) => {
-  const direct = page.getByRole('tab', { name: label, exact: true })
-  if (await direct.isVisible()) await direct.click()
-  else {
-    await page.getByRole('button', { name: 'Member status', exact: true }).click()
-    await page.getByRole('option', { name: label, exact: true }).click()
-  }
-}
+// The roster's strip never collapses into a menu, so its choices are always tabs.
+const tab = (page, label) => page.getByRole('tab', { name: label, exact: true }).click()
 try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: width === 390 })
@@ -27,6 +21,8 @@ try {
     await context.route('**/api/auth/me', (route) => route.fulfill({ status: 401 }))
     await context.route('**/api/auth/refresh', (route) => route.fulfill({ status: 401 }))
     const page = await context.newPage()
+    // The dev server compiles on demand; a cold page on a busy machine outlasts the default.
+    page.setDefaultNavigationTimeout(180_000)
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     const open = async (params = '') => {
@@ -60,7 +56,7 @@ try {
       return card
     }
     await open()
-    await page.locator('button[aria-label="Alerts"]').click()
+    await page.locator('button[title="Alerts"]').click()
     await page.getByText('Automatic access to Design needs reauthorization', { exact: true }).click()
     await page.waitForFunction(() => (
       window.location.pathname === '/admin/people'
@@ -93,12 +89,16 @@ try {
     await page.getByText('They won’t be able to use any team in your organisation until you reactivate them.').waitFor()
     await page.getByTestId('confirm-dialog-confirm').click()
     await dialogClosed()
-    await tab(page, 'Deactivated members')
+    // Inactive people are the same list behind the "Show inactive" switch.
+    const showInactive = page.getByRole('switch', { name: 'Show inactive', exact: true })
+    await showInactive.click()
+    await page.getByRole('heading', { name: 'Deactivated members', exact: true }).waitFor()
     await member().click()
     await page.getByRole('button', { name: 'Reactivate in organisation', exact: true }).click()
     await page.getByTestId('confirm-dialog-confirm').click()
     await dialogClosed()
-    await tab(page, 'Active members')
+    await showInactive.click()
+    await page.getByRole('heading', { name: 'Active members', exact: true }).waitFor()
     await member().click()
     await page.getByRole('button', { name: 'Remove from team', exact: true }).click()
     await page.getByTestId('confirm-dialog-cancel').click()
@@ -131,7 +131,7 @@ try {
         assert.equal(await page.getByText('Items per page', { exact: true }).count(), 0)
       }
       assert.equal(await page.getByLabel('Name (optional)', { exact: true }).getAttribute('maxlength'), '120')
-      await page.getByLabel('Email', { exact: true }).fill('new@example.test')
+      await page.locator('#invite-email').fill('new@example.test')
       await settled()
       await page.screenshot({ path: resolve(output, `${width}-${scope}-invitation-name-limit.png`) })
       await page.getByRole('button', { name: 'Send invitation', exact: true }).last().click()
@@ -148,7 +148,7 @@ try {
       await page.getByRole('button', { name: 'Invite people', exact: true }).click()
       assert.equal(await page.getByText('Set up automatic team access', { exact: true }).count(), 0)
       if (scope === 'team') await page.getByRole('tab', { name: 'Invite by email', exact: true }).click()
-      await page.getByLabel('Email', { exact: true }).fill('new@example.test')
+      await page.locator('#invite-email').fill('new@example.test')
       await page.getByRole('button', { name: 'Send invitation', exact: true }).last().click()
       await dialogClosed()
       const repeated = (await calls(page)).filter((call) =>
@@ -191,7 +191,7 @@ try {
     await close()
     await member().click()
     assert.equal(await page.getByLabel('Organisation role', { exact: true }).inputValue(), 'admin')
-    const designTeam = page.getByRole('checkbox', { name: 'Design', exact: true })
+    const designTeam = page.getByRole('switch', { name: 'Design', exact: true })
     for (let attempt = 0; attempt < 40 && !(await designTeam.isChecked()); attempt += 1) {
       await page.waitForTimeout(25)
     }
@@ -205,7 +205,7 @@ try {
     assert.equal(await designTeam.isChecked(), false)
     await close()
     await member().click()
-    assert.equal(await page.getByRole('checkbox', { name: 'Design', exact: true }).isChecked(), false)
+    assert.equal(await page.getByRole('switch', { name: 'Design', exact: true }).isChecked(), false)
 
     await open('?readOnly=1')
     await member().click()
@@ -267,10 +267,11 @@ try {
     await open('?fail=invite')
     await page.getByRole('button', { name: 'Invite people', exact: true }).click()
     await page.getByRole('tab', { name: 'Invite by email', exact: true }).click()
-    await page.getByLabel('Email', { exact: true }).fill('draft@example.test')
+    await page.locator('#invite-email').fill('draft@example.test')
     await page.getByRole('button', { name: 'Send invitation', exact: true }).last().click()
-    await page.getByText('Your permission to send invitations has changed. Reload members and try again.').waitFor()
-    assert.equal(await page.getByLabel('Email', { exact: true }).inputValue(), 'draft@example.test')
+    // The refusal is said in the shared words for a 403, as a role refusal is.
+    await page.getByRole('dialog').getByText('You do not have permission to do that.', { exact: true }).waitFor()
+    assert.equal(await page.locator('#invite-email').inputValue(), 'draft@example.test')
     // A refused send keeps the dialog and its draft, and confirms nothing.
     assert.equal(await page.locator('.card-viewport').count(), 0)
 
@@ -282,7 +283,7 @@ try {
     await open('?fail=search')
     await page.getByRole('button', { name: 'Invite people', exact: true }).click()
     await page.getByLabel('Search your organisation').fill('Ondřej')
-    await page.getByText('People could not be searched.', { exact: false }).waitFor()
+    await page.getByText('Members could not be searched.', { exact: false }).waitFor()
     assert.equal(await page.getByText('No one to add by that name. Try inviting them by email.', { exact: true }).count(), 0)
     await page.getByRole('button', { name: 'Retry', exact: true }).click()
 
@@ -300,7 +301,7 @@ try {
     await close()
     await page.getByRole('button', { name: 'Invite people', exact: true }).click()
     await page.getByRole('tab', { name: 'Invite by email', exact: true }).click()
-    await page.getByLabel('Email', { exact: true }).fill('sales@example.test')
+    await page.locator('#invite-email').fill('sales@example.test')
     await page.getByRole('button', { name: 'Send invitation', exact: true }).last().click()
     await dialogClosed()
     assert.ok((await calls(page)).some((call) => call.method === 'POST'
@@ -312,9 +313,9 @@ try {
     // the tab there without working in it; the rules read and the repair both
     // name Sales, and what is on screen is Sales's rule, not the working team's.
     await open('?otherTeam=1&signedIn=1')
-    const automaticTab = page.getByRole('tab', { name: 'Automatic team access', exact: true })
+    const automaticTab = page.getByRole('tab', { name: 'Automatic team access after sign-in', exact: true })
     await automaticTab.waitFor()
-    await tab(page, 'Automatic team access')
+    await tab(page, 'Automatic team access after sign-in')
     const salesRepair = page.getByRole('button', { name: 'Re-authorize Sales', exact: true })
     await salesRepair.waitFor()
     assert.equal(await page.getByRole('button', { name: 'Re-authorize Design', exact: true }).count(), 0)

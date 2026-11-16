@@ -22,6 +22,7 @@ export type RequestTiming = {
   readonly method: string
   /** Time spent in the auth gate (`preHandler`), including its own UOA and database work. */
   readonly admission: TimingTotal
+  readonly uoaWait: TimingTotal
   readonly uoa: TimingTotal
   readonly db: TimingTotal
 }
@@ -35,6 +36,7 @@ export const createRequestTiming = (input: {
 }): RequestTiming => ({
   ...input,
   admission: { count: 0, durationMs: 0 },
+  uoaWait: { count: 0, durationMs: 0 },
   uoa: { count: 0, durationMs: 0 },
   db: { count: 0, durationMs: 0 },
 })
@@ -114,5 +116,14 @@ export const createDatabaseOperationObserver = (input: {
         method: timing?.method ?? null,
       })
     }
+  }
+}
+
+/** Attribute waiting to the joining request, without counting a second outbound call. */
+export const timeSharedUoaRead = async <T>(read: Promise<T>): Promise<T> => {
+  const timing = timingStore.getStore()
+  const started = performance.now()
+  try { return await read } finally {
+    if (timing) add(timing.uoaWait, performance.now() - started)
   }
 }

@@ -1241,6 +1241,33 @@ test('operator client is available to fixed endpoint entries with no catalogue c
   assert.equal(new URL(flow.authorizationUrl).searchParams.get('client_id'), 'operator-app')
 })
 
+test('Google Analytics uses the configured Google client with offline consent, PKCE and no resource', async () => {
+  const store = createInMemoryStateStore()
+  const { prisma } = makePrismaStub({ catalogEntry: { ...oauthCatalogEntry,
+    authConfig: { method: 'oauth2',
+      authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent',
+      tokenUrl: 'https://oauth2.googleapis.com/token', scopes: ['https://www.googleapis.com/auth/analytics.readonly'],
+      clientSource: 'operator_or_instance', resourceIndicator: false },
+    defaultTransportConfig: { transport: 'first_party', provider: 'google-analytics' },
+  } })
+  const flow = await startOAuth({ prisma, actorContext, instanceId: baseInstance.id, store,
+    callbackUrl: 'https://nessie.example/callback', resolveHost: publicResolver,
+    clientResolution: { operatorClients: [{ issuer: 'https://oauth2.googleapis.com', clientId: 'google-app', clientSecret: 'synthetic-client-secret' }] },
+  })
+  const url = new URL(flow.authorizationUrl)
+  assert.equal(url.origin + url.pathname, 'https://accounts.google.com/o/oauth2/v2/auth')
+  assert.equal(url.searchParams.get('client_id'), 'google-app')
+  assert.equal(url.searchParams.get('access_type'), 'offline')
+  assert.equal(url.searchParams.get('prompt'), 'consent')
+  assert.equal(url.searchParams.get('scope'), 'https://www.googleapis.com/auth/analytics.readonly')
+  assert.equal(url.searchParams.get('code_challenge_method'), 'S256')
+  assert.equal(url.searchParams.has('resource'), false)
+  assert.equal(url.searchParams.has('client_secret'), false)
+  const state = await store.take(flow.state)
+  assert.equal(state?.tokenEndpoint, 'https://oauth2.googleapis.com/token')
+  assert.equal(JSON.stringify(state).includes('synthetic-client-secret'), false)
+})
+
 test('token endpoint invalid_client has a classified failure without reflecting provider text', async () => {
   const originalFetch = globalThis.fetch
   globalThis.fetch = async () => new Response(JSON.stringify({ error: 'invalid_client',

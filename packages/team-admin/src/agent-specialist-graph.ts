@@ -1,3 +1,4 @@
+import { specialistHumanEntitlements } from './specialist-human-authority.js'
 import { createHash } from 'node:crypto'
 import type { Agent, PrismaClient } from '@prisma/client'
 import {
@@ -52,27 +53,41 @@ export const projectConnectedSpecialistGraph = (
 
 const currentSnapshot = async (
   prisma: PrismaClient,
-  context: AuthorizedActionContext,
+  viewer: Awaited<ReturnType<typeof resolveSpecialistViewer>>,
   rootAgentId: string,
 ): Promise<GraphSnapshot> => {
-  const viewer = await resolveSpecialistViewer(prisma, context)
-  await requireSpecialistAgent(prisma, viewer, rootAgentId)
-  const agents = await prisma.agent.findMany({ where: viewer.where, orderBy: { id: 'asc' } })
-  const permitted = agents.map((agent) => agent.id)
-  const rows = await prisma.agentSpecialist.findMany({
-    where: {
+  const ids = new Set([rootAgentId]), queue = [rootAgentId]
+  let truncated = false
+  // Traverse only visible neighbours of the connected graph, never the team's
+  // entire agent directory. Bound each frontier before materialising rows.
+  for (let index = 0; index < queue.length; index++) {
+    const rows = await prisma.agentSpecialist.findMany({ where: {
       organizationId: viewer.actor.organizationId,
-      coordinatorAgentId: { in: permitted }, specialistAgentId: { in: permitted },
-    },
-    orderBy: { id: 'asc' },
-  })
+      coordinator: { is: viewer.where }, specialist: { is: viewer.where },
+      OR: [{ coordinatorAgentId: queue[index] }, { specialistAgentId: queue[index] }],
+    }, orderBy: { id: 'asc' }, take: SPECIALIST_GRAPH_MAX_EDGES + 1,
+    select: { coordinatorAgentId: true, specialistAgentId: true } })
+    if (rows.length > SPECIALIST_GRAPH_MAX_EDGES) truncated = true
+    for (const row of rows) {
+      const next = row.coordinatorAgentId === queue[index] ? row.specialistAgentId : row.coordinatorAgentId
+      if (ids.has(next)) continue
+      if (ids.size >= SPECIALIST_GRAPH_MAX_NODES) { truncated = true; continue }
+      ids.add(next); queue.push(next)
+    }
+  }
+  const [agents, rows] = await Promise.all([
+    prisma.agent.findMany({ where: { AND: [viewer.where], id: { in: [...ids] } }, orderBy: { id: 'asc' } }),
+    prisma.agentSpecialist.findMany({ where: { organizationId: viewer.actor.organizationId,
+      coordinatorAgentId: { in: [...ids] }, specialistAgentId: { in: [...ids] } },
+    orderBy: { id: 'asc' }, take: SPECIALIST_GRAPH_MAX_EDGES + 1,
+    select: { id: true, coordinatorAgentId: true, specialistAgentId: true, purpose: true, enabled: true } }),
+  ])
   const projected = projectConnectedSpecialistGraph(rootAgentId,
-    agents.map((agent) => projectSpecialistNode(agent, false)),
-    rows.map((edge) => ({
+    agents.map(agent => projectSpecialistNode(agent, false)), rows.map(edge => ({
       id: edge.id, coordinatorAgentId: edge.coordinatorAgentId, specialistAgentId: edge.specialistAgentId,
       purpose: edge.purpose, enabled: edge.enabled, canEdit: false, canRemove: false,
     })))
-  return projected
+  return { ...projected, truncated: projected.truncated || truncated }
 }
 
 export const loadAgentSpecialistGraph = async (
@@ -81,7 +96,8 @@ export const loadAgentSpecialistGraph = async (
   rootAgentId: string,
   options: { revision?: string; rootRunId?: string } = {},
 ): Promise<AgentSpecialistGraph> => {
-  const viewer = await resolveSpecialistViewer(prisma, context)
+  const live = await specialistHumanEntitlements(prisma, context)
+  const viewer = await resolveSpecialistViewer(prisma, context, live)
   const root = await requireSpecialistAgent(prisma, viewer, rootAgentId)
   let snapshot: GraphSnapshot
   let revision: string
@@ -93,7 +109,7 @@ export const loadAgentSpecialistGraph = async (
     snapshot = SnapshotSchema.parse(saved.snapshot)
     revision = saved.id
   } else {
-    snapshot = await currentSnapshot(prisma, context, rootAgentId)
+    snapshot = await currentSnapshot(prisma, viewer, rootAgentId)
     // Runtime status and viewer edit controls are not configuration revisions.
     const contentHash = createHash('sha256').update(JSON.stringify({
       ...snapshot, nodes: snapshot.nodes.map(({ status: _status, ...node }) => node),
@@ -125,7 +141,7 @@ export const loadAgentSpecialistGraph = async (
         canEdit: Boolean(editable.get(edge.coordinatorAgentId) && editable.get(edge.specialistAgentId)),
         canRemove: Boolean(editable.get(edge.coordinatorAgentId) || editable.get(edge.specialistAgentId)),
       })),
-    jobs: await listSpecialistGraphJobs(prisma, context, rootAgentId), assignments: [],
+    jobs: await listSpecialistGraphJobs(prisma, context, rootAgentId, viewer), assignments: [],
   }
   // A hidden intermediary must not leave a readable but disconnected branch
   // advertising the private historical relationship through its presence.
@@ -133,7 +149,7 @@ export const loadAgentSpecialistGraph = async (
   graph.nodes = connected.nodes
   graph.edges = connected.edges
   graph.truncated ||= connected.truncated
-  if (options.rootRunId) await addSpecialistJobGraph(prisma, context, graph, options.rootRunId)
+  if (options.rootRunId) await addSpecialistJobGraph(prisma, context, graph, options.rootRunId, viewer)
   return AgentSpecialistGraphSchema.parse(graph)
 }
 
@@ -142,7 +158,8 @@ export const listAgentSpecialistCandidates = async (
   context: AuthorizedActionContext,
   rootAgentId: string,
 ): Promise<{ agents: AgentSpecialistNode[] }> => {
-  const viewer = await resolveSpecialistViewer(prisma, context)
+  const live = await specialistHumanEntitlements(prisma, context)
+  const viewer = await resolveSpecialistViewer(prisma, context, live)
   const root = await requireSpecialistAgent(prisma, viewer, rootAgentId)
   if (!await viewer.canEdit(root)) throw new AgentSpecialistError('SPECIALIST_EDIT_DENIED', 'You cannot edit this agent’s team.')
   const agents = await prisma.agent.findMany({

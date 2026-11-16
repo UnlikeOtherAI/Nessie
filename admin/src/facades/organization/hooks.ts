@@ -7,6 +7,7 @@ import { organizationKeys, themeSettingsKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useSessionQueryClient } from '../../providers/session-query-client'
+import { useShellBootRefusalSubscription } from '../auth/shell-boot'
 
 export const useCurrentOrganization = () => {
   const apiClient = useApiClient()
@@ -14,12 +15,15 @@ export const useCurrentOrganization = () => {
   // The same organisation whichever team is showing: one entry, in the
   // session's client, not one per content generation (session-query-client.ts).
   const queryClient = useSessionQueryClient()
+  const enabled = sessionState === 'authenticated' && startupSettled !== false
+  const subscribed = useShellBootRefusalSubscription(queryClient, organizationKeys.current, enabled)
 
   return useQuery<OrganizationSummary>({
     // ThemeProvider observes this to paint the organisation's palette, so it
     // must not fire on the sign-in screen, which has no session to answer with.
-    enabled: sessionState === 'authenticated' && startupSettled !== false,
+    enabled, subscribed,
     queryKey: organizationKeys.current,
+    retryOnMount: false,
     queryFn: () => apiClient.get('/api/organizations/current'),
   }, queryClient)
 }

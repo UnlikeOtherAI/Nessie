@@ -26,6 +26,7 @@ import { chromium } from 'playwright-core'
 import { ADMIN_PORT, ADMIN_URL, REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 
 const copy = JSON.parse(await readFile(resolve(REPO_ROOT, 'admin/src/i18n/locales/en-GB/auth.json'), 'utf8'))
 const HOST = 'acme.localhost'
@@ -86,7 +87,8 @@ const SCENARIOS = [
     check: async ({ page, world }) => {
       await page.locator(SHELL).waitFor()
       assert.equal(new URL(page.url()).host, `${HOST}:${ADMIN_PORT}`, 'the address stays the organisation\'s')
-      assert.deepEqual(world.teamAsks, [HOST, HOST], 'the root and named team both verify membership')
+      assert.deepEqual(world.bootTeamAsks, [HOST], 'boot verifies the root membership')
+      assert.deepEqual(world.teamAsks, [HOST], 'the new named path verifies its own membership')
       assert.match(new URL(page.url()).pathname, /^\/general\/channels(?:\/[^/]+)?$/)
       assert.deepEqual(world.switches, [], 'already on that team: a second switch races the refresh')
       assert.equal(await signIn(page).count(), 0)
@@ -308,7 +310,8 @@ const json = (route, data, status = 200) => route.fulfill({ json: { data }, stat
 
 const openWorld = (scenario) => {
   const teams = scenario.teams?.map((team) => ({ ...team })) ?? []
-  const world = { addressAsks: [], switches: [], teamAsks: [], canonicalTeamIds: [], hostResolveAuthorizations: [] }
+  const world = { addressAsks: [], switches: [], teamAsks: [], bootTeamAsks: [],
+    canonicalTeamIds: [], hostResolveAuthorizations: [] }
   let switched = false
   world.switchAsked = new Promise((asked) => { world.markSwitchAsked = asked })
   const released = new Promise((release) => { world.releaseSwitch = release })
@@ -325,6 +328,18 @@ const openWorld = (scenario) => {
     }
   }
   const fixture = createSidebarMenuFixtures({ session: signedIn })
+  const readTeam = (url, boot = false) => {
+    ;(boot ? world.bootTeamAsks : world.teamAsks).push(url.searchParams.get('host'))
+    if (scenario.hostTeamFailure && world.teamAsks.length + world.bootTeamAsks.length <= 2) {
+      return { status: 503, error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } }
+    }
+    const slug = url.searchParams.get('team')
+    const picked = slug === 'general' ? GENERAL : slug === 'design' ? DESIGN : null
+    return { status: 200, data: { team: slug
+      ? picked && teams.some((team) => team.teamId === picked.teamId)
+        ? { externalOrgId: picked.organizationId, externalTeamId: picked.teamId } : null
+      : scenario.hostTeam } }
+  }
 
   world.respond = async (route) => {
     const request = route.request()
@@ -359,15 +374,9 @@ const openWorld = (scenario) => {
         : { kind: null })
     }
     if (path === '/api/hosts/team') {
-      world.teamAsks.push(url.searchParams.get('host'))
-      if (scenario.hostTeamFailure && world.teamAsks.length <= 2) return route.fulfill({ status: 503,
-        json: { error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } } })
-      const slug = url.searchParams.get('team')
-      const picked = slug === 'general' ? GENERAL : slug === 'design' ? DESIGN : null
-      return json(route, { team: slug
-        ? picked && teams.some((team) => team.teamId === picked.teamId)
-          ? { externalOrgId: picked.organizationId, externalTeamId: picked.teamId } : null
-        : scenario.hostTeam })
+      const answer = readTeam(url)
+      return answer.error ? route.fulfill({ status: answer.status, json: { error: answer.error } })
+        : json(route, answer.data)
     }
     if (scenario.name === 'team-profile' && path === '/api/teams') return json(route, [{
       id: ids.team, name: 'General', projectId: ids.delivery, callProvider: 'jitsi', memberCount: 3,
@@ -381,11 +390,25 @@ const openWorld = (scenario) => {
       return json(route, { url: scenario.name === 'portal-no-address' ? null
         : scenario.addresses?.[teamId] ?? (teamId === GENERAL.teamId ? ORIGIN + '/general' : null) })
     }
-    if (scenario.teams === null && path.startsWith('/api/auth/')) {
+    if (scenario.teams === null && (path.startsWith('/api/auth/') || path === '/api/shell/boot')) {
       return route.fulfill({
         json: { error: { code: 'UNAUTHENTICATED', message: 'Sign in to continue' } },
         status: 401,
       })
+    }
+    if (path === '/api/shell/boot') {
+      let me = fixture.me()
+      if (scenario.name === 'portal-no-address' && url.origin === ADMIN_URL) {
+        world.canonicalTeamIds.push(me.context.teamId)
+        me = { ...me, uoaTeams: [{ ...GENERAL, active: true }, DESIGN] }
+      }
+      const boot = shellBootFixture(me)
+      const answer = readTeam(url, true)
+      if (answer.error) {
+        delete boot.tenantTeam
+        boot.refusals = { tenantTeam: { status: answer.status, ...answer.error } }
+      } else boot.tenantTeam = answer.data
+      return json(route, boot)
     }
     if (path === '/api/auth/uoa/team' && request.method() === 'POST') {
       const body = request.postDataJSON()

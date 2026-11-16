@@ -47,10 +47,9 @@ const isTerminalOutcome = (status: RunStatus): status is TerminalOutcome =>
   status === 'completed' || status === 'failed' || status === 'cancelled'
 
 /**
- * The newest finished run per trigger, in one pass. `DISTINCT ON` rides the
- * existing `runs (trigger_id, created_at)` index; fetching "the last N runs"
- * and picking in JavaScript would silently drop a quiet trigger whose noisy
- * neighbour filled the window.
+ * Seek one finished run per trigger on the existing (trigger_id, created_at)
+ * index. Limit each seek before joining, so a busy trigger's accumulated
+ * history is not scanned just to choose its newest outcome.
  */
 const findLatestFinishedRunByTrigger = async (
   prisma: PrismaClient,
@@ -59,16 +58,15 @@ const findLatestFinishedRunByTrigger = async (
   if (triggerIds.length === 0) return new Map()
 
   const rows = await prisma.$queryRaw<LatestFinishedRow[]>(Prisma.sql`
-    SELECT DISTINCT ON (r.trigger_id)
-      r.trigger_id,
-      r.status::text AS status,
-      COALESCE(r.finished_at, r.started_at, r.created_at) AS finished_at
-    FROM "runs" r
-    WHERE r.trigger_id IN (${Prisma.join(
-      triggerIds.map((triggerId) => Prisma.sql`${triggerId}::uuid`),
-    )})
-      AND r.status IN ('completed', 'failed', 'cancelled')
-    ORDER BY r.trigger_id, r.created_at DESC, r.id DESC
+    SELECT requested.id AS trigger_id, latest.status::text AS status,
+      COALESCE(latest.finished_at, latest.started_at, latest.created_at) AS finished_at
+    FROM (VALUES ${Prisma.join(triggerIds.map(id => Prisma.sql`(${id}::uuid)`))}) AS requested(id)
+    CROSS JOIN LATERAL (
+      SELECT r.status, r.finished_at, r.started_at, r.created_at
+      FROM runs r
+      WHERE r.trigger_id = requested.id AND r.status IN ('completed', 'failed', 'cancelled')
+      ORDER BY r.created_at DESC, r.id DESC LIMIT 1
+    ) latest
   `)
 
   return new Map(
@@ -81,8 +79,9 @@ export const listAgentTriggerActivity = async (
   agentId: string,
   holder: AgentTriggerHolder = { authorUserId: null },
   query: AgentTriggerListQuery = {},
+  liveTriggerIds?: readonly string[],
 ): Promise<AgentTriggerActivityRecord[]> => {
-  const triggers = await prisma.agentTrigger.findMany({
+  const triggers = liveTriggerIds ? liveTriggerIds.map(id => ({ id })) : await prisma.agentTrigger.findMany({
     // On the Personal Assistant, only the caller's own triggers, as its list;
     // `live` covers the same rows the live list does, never every done one-off.
     where: query.state === 'live'

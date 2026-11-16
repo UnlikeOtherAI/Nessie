@@ -1,4 +1,7 @@
-import { registerUoaLiveCache } from '@nessie/runtime'
+import type { PrismaClient } from '@prisma/client'
+import { getUoaBillingAccess } from './uoa-billing-access.js'
+import type { UoaBillingClientDeps } from './uoa-billing-client.js'
+import { registerUoaLiveCache, timeSharedUoaRead } from '@nessie/runtime'
 import type { AuthorizedActionContext, BillingAccess } from '@nessie/schemas'
 
 /** The longest UOA's projection may be relied on, matching `getUoaBillingAccess`'s own freshness check. */
@@ -6,7 +9,7 @@ export const BILLING_ACCESS_REUSE_MS = 30_000
 const MAX_ENTRIES = 1024
 
 type Read = (actor: AuthorizedActionContext) => Promise<BillingAccess>
-type Held = { deadline: number; externalOrgId: string }
+type Held = { deadline: number; externalOrgId: string; access: BillingAccess }
 type Pending = { read: Promise<BillingAccess>; externalOrgId: string; invalidated: boolean }
 
 /** The exact subject UOA's answer binds, plus the credential epoch and custody it was read with. */
@@ -61,15 +64,16 @@ export const createBillingAccessReuse = (read: Read, clock: () => number = Date.
   registerUoaLiveCache(cache)
 
   /** Whether UOA currently allows this actor's ordinary access. Throws when UOA could not answer. */
-  const isAllowed = async (actor: AuthorizedActionContext): Promise<boolean> => {
+  const readAccess = async (actor: AuthorizedActionContext): Promise<BillingAccess> => {
     const key = subjectKey(actor)
-    if (!key) return (await read(actor)).access.allowed
+    if (!key) return read(actor)
     const { allowed, inFlight } = cache
     const held = allowed.get(key)
-    if (held && held.deadline > clock()) return true
+    if (held && held.deadline > clock()) return structuredClone(held.access)
     allowed.delete(key)
     const joined = inFlight.get(key)
-    if (joined) return (await joined.read).access.allowed
+    if (joined) return structuredClone(await timeSharedUoaRead(joined.read))
+    if (inFlight.size >= MAX_ENTRIES) return read(actor)
     const externalOrgId = actor.actionContext.uoaIdentity?.organizationId ?? ''
     const startedAt = clock()
     const pending: Pending = { externalOrgId, invalidated: false, read: read(actor) }
@@ -79,12 +83,41 @@ export const createBillingAccessReuse = (read: Read, clock: () => number = Date.
       const deadline = reusableUntil(access, startedAt)
       if (access.access.allowed && !pending.invalidated && deadline > clock()) {
         if (allowed.size >= MAX_ENTRIES) allowed.delete(allowed.keys().next().value!)
-        allowed.set(key, { deadline, externalOrgId })
+        allowed.set(key, { deadline, externalOrgId, access: structuredClone(access) })
       }
-      return access.access.allowed
+      return structuredClone(access)
     } finally {
       if (inFlight.get(key) === pending) inFlight.delete(key)
     }
   }
-  return { isAllowed }
+  return {
+    read: readAccess,
+    readFresh: (actor: AuthorizedActionContext) => {
+      const organizationId = actor.actionContext.uoaIdentity?.organizationId
+      if (organizationId) cache.invalidateOrganization(organizationId)
+      return read(actor)
+    },
+    isAllowed: async (actor: AuthorizedActionContext) => (await readAccess(actor)).access.allowed,
+  }
+}
+
+
+type ReuseDeps = UoaBillingClientDeps & { readAccess?: typeof getUoaBillingAccess; clock?: () => number }
+type InstanceReuse = { binding: unknown[]; reuse: ReturnType<typeof createBillingAccessReuse> }
+// eslint-disable-next-line no-restricted-syntax -- Weak app ownership; bounded, revocation-aware 30 s reuse.
+const instanceReads = new WeakMap<PrismaClient, InstanceReuse[]>()
+
+/** The gate and the explicit GET operation use the same reader and transport on this app instance. */
+export const billingAccessReuseFor = (prisma: PrismaClient, deps: ReuseDeps = {}) => {
+  const binding = [deps.assuranceResolver, deps.fetchImpl, deps.resolveHost, deps.env, deps.now,
+    deps.randomId, deps.presentationLocale, deps.authorityProtocol, deps.clock, deps.readAccess]
+  const entries = instanceReads.get(prisma) ?? []
+  const existing = entries.find(entry => entry.binding.every((value, index) => value === binding[index]))
+  if (existing) return existing.reuse
+  const reuse = createBillingAccessReuse(
+    actor => (deps.readAccess ?? getUoaBillingAccess)(prisma, actor, deps), deps.clock)
+  if (entries.length >= 8) entries.shift()
+  entries.push({ binding, reuse })
+  instanceReads.set(prisma, entries)
+  return reuse
 }

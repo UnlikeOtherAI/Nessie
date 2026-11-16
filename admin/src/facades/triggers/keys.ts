@@ -21,3 +21,9 @@ export const triggerKeys = {
    */
   agentDone: (agentId: string | undefined) => ['triggers', 'agent-done', agentId] as const,
 }
+
+/** Initial seeding receipt; live data stays in its existing resource keys. */
+export const agentTriggersTabKeys = {
+  all: ['agent-triggers-tab-bootstrap'] as const,
+  ready: (agentId: string) => ['agent-triggers-tab-bootstrap', agentId] as const,
+}

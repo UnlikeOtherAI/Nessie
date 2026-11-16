@@ -1,14 +1,12 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { AgentAttentionResponseSchema, isAdminActor } from '@nessie/schemas'
-import { listAgentTriggers } from '@nessie/team-admin'
+import { countStoppedAgentTriggers } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { loadAgentRunFailures } from '../services/agents.js'
+import { countAgentRunFailures } from '../services/agents.js'
 import { readableMailboxForAgent } from '../services/agent-mailbox.js'
 import { readAgentTriggerHolder } from './trigger-reads.js'
 import type { RouteDeps } from './types.js'
-
-const STOPPED = new Set(['error', 'needs_reauthorization'])
 
 /**
  * `GET /api/agents/:agentId/attention` — the About tab's "Needs attention" in
@@ -38,15 +36,14 @@ export const registerAgentAttentionRoutes = (app: FastifyInstance, deps: RouteDe
         if (!isAdminActor(actor)) return null
         const read = await readAgentTriggerHolder(deps, actor, agentId)
         if (!('holder' in read)) return null
-        const live = await listAgentTriggers(prisma, agentId, read.holder, { state: 'live' })
-        return live.filter((trigger) => STOPPED.has(trigger.status)).length
+        return countStoppedAgentTriggers(prisma, agentId, read.holder)
       })(),
-      createAgentVisibilityScope(actor).then((visibility) => loadAgentRunFailures(prisma, agentId, { visibility })),
+      createAgentVisibilityScope(actor).then((visibility) => countAgentRunFailures(prisma, agentId, visibility)),
     ])
     return createApiResponse(AgentAttentionResponseSchema.parse({
       mailboxSuspended: mailbox?.status === 'suspended' ? { reason: mailbox.statusReason ?? null } : null,
       stoppedSchedules,
-      failedRuns: failures.length,
+      failedRuns: failures,
     }))
   })
 }

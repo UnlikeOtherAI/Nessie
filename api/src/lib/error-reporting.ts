@@ -1,17 +1,25 @@
 import { redactRequestLogUrl } from './request-log-url.js'
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyRequest } from 'fastify'
 import * as Sentry from '@sentry/node'
+
+/** Both whole HTTP failures and composite members use the same reporting path. */
+export const reportApiResponseFailure = (request: FastifyRequest, status: number,
+  route = request.routeOptions.url ?? 'unmatched route',
+): void => {
+  Sentry.captureEvent({
+    message: request.method + ' ' + route + ': HTTP ' + status,
+    level: status >= 500 ? 'error' : 'warning',
+    tags: { 'http.status_code': status },
+    extra: { requestId: request.id },
+  })
+}
 
 /** Includes handled failures and unmatched routes that never throw an exception. */
 export const registerApiErrorReporting = (app: FastifyInstance): void => {
   app.addHook('onResponse', (request, reply, done) => {
     if (reply.statusCode >= 400) {
       // A handled response is a message, not an exception at this hook's stack frame.
-      Sentry.captureEvent({
-        message: request.method + ' ' + (request.routeOptions.url ?? 'unmatched route') + ': HTTP ' + reply.statusCode,
-        level: reply.statusCode >= 500 ? 'error' : 'warning',
-        tags: { 'http.status_code': reply.statusCode },
-      })
+      reportApiResponseFailure(request, reply.statusCode)
     }
     done()
   })

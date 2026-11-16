@@ -73,7 +73,9 @@ test('ticket goal reader is limited to the owning work and original bound proof'
     team: { findFirst: async () => ({ externalOrgId: 'org', externalTeamId: 'team' }),
       findMany: async () => [{ id }] },
     uoaAssuranceCredential: {},
-    $queryRaw: async () => [{ id, ...origin.uoaIdentity, clientDomain: 'nessie.test',
+    $queryRaw: async (query: { strings: string[] }) => query.strings.join('').includes('FROM organizations')
+      ? [{ externalOrgId: 'org', uoaSub: 'owner', teamExternalOrgId: 'org', externalTeamId: 'team', systemManaged: false }]
+      : [{ id, ...origin.uoaIdentity, clientDomain: 'nessie.test',
       revokedAt: revoked ? new Date() : null, expiresAt: new Date(Date.now() + 600_000) }],
     productAccountLink: { findUnique: async () => { throw new Error('No current login adoption') } },
     organizationMember: { findUnique: async () => { throw new Error('No copied membership authority') } },

@@ -1,0 +1,80 @@
+{
+  "intro": "Personer viser, hvem der er i det team, du arbejder i. Herfra inviterer du en ny person og følger invitationer, der stadig venter. Organisationens ejere og administratorer administrerer også alle i organisationen på samme side.",
+  "sections": {
+    "where": {
+      "title": "Sådan finder du det",
+      "items": [
+        "<strong>Admin</strong> i den venstre menu → <strong>Personer</strong>.",
+        "<strong>Admin</strong> → <strong>Oversigt</strong>: Når invitationer venter, åbner deres række Personer på <strong>Ventende invitationer</strong>."
+      ],
+      "after": [
+        "Siden viser altid det team, du arbejder i. Vil du se et andet teams personer, skifter du til det team med team-skifteren og åbner Personer igen."
+      ]
+    },
+    "team": {
+      "title": "Se, hvem der er i dit team",
+      "text": [
+        "<strong>Medlemmer</strong> viser alle i teamet med deres e-mailadresse og deres rolle i teamet."
+      ],
+      "steps": [
+        "Tryk på en person for at åbne vedkommende.",
+        "Skift deres <strong>Rolle</strong>, eller tryk på <strong>Fjern fra team</strong>. De forlader kun dette team; deres andre teams berøres ikke."
+      ],
+      "after": [
+        "Du får kun disse funktioner, når du må ændre teamets medlemmer."
+      ]
+    },
+    "invite": {
+      "title": "Inviter nogen",
+      "steps": [
+        "Tryk på <strong>Inviter personer</strong>.",
+        "Vælg <strong>Fra din organisation</strong> og søg efter et navn, eller vælg <strong>Inviter via e-mail</strong> og indtast adressen.",
+        "Vælg personen, eller tryk på <strong>Send invitation</strong>. Nogen, der allerede er i din organisation, kommer straks med i teamet. Nogen ny får en e-mail med et link til at deltage."
+      ],
+      "after": [
+        "En invitation bliver under <strong>Ventende invitationer</strong>, indtil den er accepteret. Åbn den dér for at trykke på <strong>Send igen</strong> eller <strong>Annuller invitation</strong>.",
+        "En ny person har brug for en betalt plads. Se <billing>Pladser og invitationer</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Administrer alle i organisationen",
+      "text": [
+        "Organisationens ejere og administratorer får en fane mere, <strong>Alle i organisationen</strong>. Den viser hver person med deres organisationsrolle og de teams, de er i."
+      ],
+      "steps": [
+        "Åbn <strong>Alle i organisationen</strong> og tryk på en person.",
+        "Skift deres <strong>Organisationsrolle</strong>, eller vælg deres teams under <strong>Teamadgang</strong>.",
+        "Tryk på <strong>Deaktiver i organisationen</strong> for at sætte deres adgang til alle teams på pause. Du kan genaktivere dem senere."
+      ],
+      "after": [
+        "For ejere og administratorer viser <strong>Ventende invitationer</strong> invitationerne for alle teams i organisationen, hver med sit teams navn."
+      ]
+    },
+    "inactive": {
+      "title": "Vis inaktive personer",
+      "text": [
+        "Personer, hvis adgang er sat på pause, er udeladt af listerne. For at se dem slår du <strong>Vis inaktive</strong> til i enden af fanerækken, på <strong>Medlemmer</strong> eller <strong>Alle i organisationen</strong>. Listen viser så de deaktiverede personer i stedet for de aktive.",
+        "For at give nogen adgangen tilbage slår en ejer eller administrator kontakten til, åbner personen under <strong>Alle i organisationen</strong> og trykker på <strong>Genaktiver i organisationen</strong>."
+      ]
+    },
+    "words": {
+      "title": "Hvad ordene betyder",
+      "items": [
+        "<strong>Medlemmer</strong> — personerne i det team, du arbejder i.",
+        "<strong>Ventende invitationer</strong> — invitationer, som ingen har accepteret endnu.",
+        "<strong>Alle i organisationen</strong> — hver person i alle teams. Kun for ejere og administratorer.",
+        "<strong>Vis inaktive</strong> — viser de deaktiverede personer i stedet for de aktive.",
+        "<strong>Deaktiveret</strong> — personen kan ikke bruge noget team i organisationen, før vedkommende genaktiveres.",
+        "<strong>Ejer</strong>, <strong>Admin</strong>, <strong>Medlem</strong>, <strong>Læser</strong> — en persons rolle, i teamet eller i organisationen."
+      ]
+    },
+    "good": {
+      "title": "Godt at vide",
+      "items": [
+        "Teams er adskilt. Personer viser ét team ad gangen, og kun ejere og administratorer ser hele organisationen.",
+        "Hvis du fjerner nogen fra et team, fjerner du dem ikke fra organisationen.",
+        "Organisationens ejer kan ikke deaktiveres."
+      ]
+    }
+  }
+}

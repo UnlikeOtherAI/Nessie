@@ -13,7 +13,7 @@ import i18n from '../../../i18n/i18n'
 export type SettingDoorway = { href: string } | { reason: string }
 
 const copy = (key: string, fallback: string): string =>
-  i18n.isInitialized ? i18n.t(`adminScope.${key}`, { ns: 'settings' }) : fallback
+  i18n.isInitialized ? i18n.t(`team.overrides.${key}`, { ns: 'settings' }) : fallback
 
 const doorway = (path: string, isOrganizationAdmin: boolean, reason: () => string): SettingDoorway =>
   isOrganizationAdmin ? { href: path } : { reason: reason() }

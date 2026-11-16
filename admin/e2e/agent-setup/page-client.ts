@@ -12,6 +12,8 @@ import { AGENT_ID, PROJECT } from './fixture-data'
 const params = new URLSearchParams(location.search)
 const state = params.get('state') ?? 'ready'
 const docs = params.get('docs') ?? 'ready'
+const reads: string[] = []
+Object.assign(window, { __agentPageReads: reads })
 const PARENT = '73000000-0000-4000-8000-000000000001'
 const CHANNEL = '73000000-0000-4000-8000-000000000002'
 const SUPPORT = '73000000-0000-4000-8000-000000000003'
@@ -34,6 +36,7 @@ const channel = (id: string, label: string) => ({
 export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
   const builtIn = params.get('builtin') === '1'
   const get = async (path: string): Promise<unknown> => {
+    reads.push(path)
     const url = new URL(path, location.origin)
     const agentPath = `/api/agents/${AGENT_ID}`
     switch (url.pathname) {

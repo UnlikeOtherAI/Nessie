@@ -187,7 +187,7 @@ export const getAlertLink = (
     // tab. The rule id is retained as URL state so the shared panel can put
     // the precise reauthorization control in view after a cold bell click.
     return {
-      to: `/admin/people?scope=organisation&tab=automatic&automaticMembershipRule=${alert.automaticMembershipRuleId}`,
+      to: `/admin/people?tab=automatic&automaticMembershipRule=${alert.automaticMembershipRuleId}`,
     }
   }
   if (alert.kind === 'board_source_health' && alert.projectId && alert.boardSourceId) {

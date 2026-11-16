@@ -18,14 +18,16 @@ import type { IntegrationSlug } from '@nessie/schemas'
 // The path is spelled here because a component may not import a page module;
 // admin/test/apps-integrations-shelf.test.ts pins it to the pages' own helper.
 export const integrationPath = (slug: IntegrationSlug): string =>
-  `/admin/apps/integrations/${slug}`
+  slug === 'odoo' || slug === 'google-analytics'
+    ? `/admin/apps/${slug}`
+    : `/admin/apps/integrations/${slug}`
 
 export type Integration = {
   slug: IntegrationSlug
 }
 
 export type IntegrationGroup = {
-  id: 'ai' | 'browsers' | 'chat' | 'mail' | 'tickets'
+  id: 'ai' | 'analytics' | 'browsers' | 'business' | 'chat' | 'mail' | 'tickets'
   items: readonly Integration[]
 }
 
@@ -52,6 +54,8 @@ export const INTEGRATION_GROUPS: readonly IntegrationGroup[] = [
       { slug: 'trello' },
     ],
   },
+  { id: 'business', items: [{ slug: 'odoo' }] },
+  { id: 'analytics', items: [{ slug: 'google-analytics' }] },
   {
     id: 'browsers',
     items: [

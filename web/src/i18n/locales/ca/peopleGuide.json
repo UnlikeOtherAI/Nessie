@@ -1,0 +1,80 @@
+{
+  "intro": "Persones mostra qui hi ha a l’equip en què treballes. Des d’allà pots convidar algú de nou i seguir les invitacions que encara estan pendents. Els propietaris i administradors de l’organització també gestionen totes les persones de l’organització a la mateixa pàgina.",
+  "sections": {
+    "where": {
+      "title": "On trobar-ho",
+      "items": [
+        "<strong>Admin</strong> a la barra de l’esquerra → <strong>Persones</strong>.",
+        "<strong>Admin</strong> → <strong>Resum</strong>: quan hi ha invitacions pendents, la seva fila obre Persones a <strong>Invitacions pendents</strong>."
+      ],
+      "after": [
+        "La pàgina sempre mostra l’equip en què treballes. Per veure les persones d’un altre equip, canvia a aquest equip amb el selector d’equips i torna a obrir Persones."
+      ]
+    },
+    "team": {
+      "title": "Veure qui hi ha a l’equip",
+      "text": [
+        "<strong>Membres</strong> llista totes les persones de l’equip amb la seva adreça de correu i el seu rol a l’equip."
+      ],
+      "steps": [
+        "Prem una persona per obrir-la.",
+        "Canvia el seu <strong>Rol</strong>, o prem <strong>Treu de l’equip</strong>. Només surt d’aquest equip; els seus altres equips no es veuen afectats."
+      ],
+      "after": [
+        "Només tens aquests controls si pots canviar els membres de l’equip."
+      ]
+    },
+    "invite": {
+      "title": "Convidar algú",
+      "steps": [
+        "Prem <strong>Convida persones</strong>.",
+        "Tria <strong>De la teva organització</strong> i cerca un nom, o tria <strong>Convida per correu electrònic</strong> i escriu l’adreça.",
+        "Tria la persona o prem <strong>Envia la invitació</strong>. Algú que ja és a la teva organització entra a l’equip de seguida. Algú de nou rep un correu amb un enllaç per unir-se."
+      ],
+      "after": [
+        "Una invitació es queda a <strong>Invitacions pendents</strong> fins que s’accepta. Obre-la allà per prémer <strong>Torna a enviar</strong> o <strong>Cancel·la la invitació</strong>.",
+        "Una persona nova necessita una plaça de pagament. Consulta <billing>Places i invitacions</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Gestionar totes les persones de l’organització",
+      "text": [
+        "Els propietaris i administradors de l’organització tenen una pestanya més, <strong>Tothom a l’organització</strong>. Llista cada persona amb el seu rol a l’organització i els equips als quals pertany."
+      ],
+      "steps": [
+        "Obre <strong>Tothom a l’organització</strong> i prem una persona.",
+        "Canvia el seu <strong>Rol a l’organització</strong>, o tria els seus equips a <strong>Accés als equips</strong>.",
+        "Prem <strong>Desactiva a l’organització</strong> per pausar-ne l’accés a tots els equips. Més endavant la pots reactivar."
+      ],
+      "after": [
+        "Per als propietaris i administradors, <strong>Invitacions pendents</strong> llista les invitacions de tots els equips de l’organització, cadascuna amb el nom del seu equip."
+      ]
+    },
+    "inactive": {
+      "title": "Mostrar persones inactives",
+      "text": [
+        "Les persones amb l’accés pausat no apareixen a les llistes. Per veure-les, activa <strong>Mostra els inactius</strong> al final de la fila de pestanyes, a <strong>Membres</strong> o a <strong>Tothom a l’organització</strong>. La llista mostra llavors les persones desactivades en lloc de les actives.",
+        "Per tornar l’accés a algú, un propietari o administrador activa l’interruptor, obre la persona a <strong>Tothom a l’organització</strong> i prem <strong>Reactiva a l’organització</strong>."
+      ]
+    },
+    "words": {
+      "title": "Què volen dir les paraules",
+      "items": [
+        "<strong>Membres</strong> — les persones de l’equip en què treballes.",
+        "<strong>Invitacions pendents</strong> — invitacions que ningú no ha acceptat encara.",
+        "<strong>Tothom a l’organització</strong> — totes les persones de tots els equips. Només propietaris i administradors.",
+        "<strong>Mostra els inactius</strong> — mostra les persones desactivades en lloc de les actives.",
+        "<strong>Desactivat</strong> — la persona no pot fer servir cap equip de l’organització fins que es reactivi.",
+        "<strong>Propietari</strong>, <strong>Administrador</strong>, <strong>Membre</strong>, <strong>Visualitzador</strong> — el rol d’una persona, a l’equip o a l’organització."
+      ]
+    },
+    "good": {
+      "title": "Bo de saber",
+      "items": [
+        "Els equips són independents. Persones mostra un equip cada vegada, i només els propietaris i administradors veuen tota l’organització.",
+        "Treure algú d’un equip no el treu de l’organització.",
+        "El propietari de l’organització no es pot desactivar."
+      ]
+    }
+  }
+}
