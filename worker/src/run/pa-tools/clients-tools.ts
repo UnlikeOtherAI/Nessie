@@ -330,7 +330,7 @@ export const runClientsReplyTool = async (
       author: { kind: 'agent' as const, agentId: context.agentId },
       authorize: async () => await roleStillAuthorized(context, target.channel)
         && !await hasOpenCommsQuestion(context.prisma, questionTarget)
-        && (!screeningRecheck || await coveredScreeningBlock(context.prisma, token.c) === null),
+        && (!screeningRecheck || await coveredScreeningBlock(context.prisma, token.c, idempotencyKey) === null),
       authorizeDraftSend: clientsEmailReplyAuthorizer(context, input, token),
       // Every agent-written send is bounded, whatever the role: counted in the claim.
       limits: {
