@@ -5,6 +5,9 @@ import {
   VOICE_SEGMENT_MAX_SAMPLES,
   VOICE_SEGMENT_MIN_SAMPLES,
   VOICE_SEGMENT_SILENCE_SAMPLES,
+  VOICE_SEGMENT_SPLIT_SEARCH_SAMPLES,
+  VOICE_SEGMENT_SPLIT_WINDOW_SAMPLES,
+  quietestSplit,
   VoiceSegmenter,
 } from '../src/components/features/channels/voice-dictation-segmenter.js'
 import { CloudDictationSegments } from '../src/facades/voice/cloud-dictation.js'
@@ -13,12 +16,40 @@ import { DictationSegments } from '../../native/dictation/transcription.js'
 const speech = (samples: number) => new Int16Array(samples).fill(4_000)
 const silence = (samples: number) => new Int16Array(samples).fill(100)
 
-test('continuous speech closes a segment at exactly 30 seconds', () => {
+test('speech without a pause splits at 30 seconds in its quietest moment of the last 5 seconds', () => {
+  const segmenter = new VoiceSegmenter()
+  // A softer 100 ms dip at 27 s (still louder than near-silence, so no pause closes it).
+  const recording = speech(VOICE_SEGMENT_MAX_SAMPLES + 50)
+  const dipStart = 27 * 16_000
+  recording.fill(1_000, dipStart, dipStart + 1_600)
+  recording.fill(600, dipStart + 800, dipStart + 800 + VOICE_SEGMENT_SPLIT_WINDOW_SAMPLES)
+  // A quieter moment before the last 5 s is out of the search range.
+  recording.fill(400, 20 * 16_000, 20 * 16_000 + 1_000)
+  const closed = segmenter.push(recording)
+  assert.equal(closed.length, 1)
+  assert.equal(closed[0]?.length, dipStart + 800 + VOICE_SEGMENT_SPLIT_WINDOW_SAMPLES / 2)
+  // Everything after the split carries into the next segment.
+  const rest = segmenter.take()
+  assert.equal((closed[0]?.length ?? 0) + rest.length, recording.length)
+  assert.deepEqual(Array.from(rest.slice(0, 4)), [600, 600, 600, 600])
+})
+
+test('a uniformly loud segment splits at the latest window and keeps every sample', () => {
   const segmenter = new VoiceSegmenter()
   const closed = [...segmenter.push(speech(VOICE_SEGMENT_MAX_SAMPLES - 1)), ...segmenter.push(speech(3))]
   assert.equal(closed.length, 1)
-  assert.equal(closed[0]?.length, VOICE_SEGMENT_MAX_SAMPLES)
-  assert.equal(segmenter.take().length, 2)
+  assert.equal(closed[0]?.length, VOICE_SEGMENT_MAX_SAMPLES - VOICE_SEGMENT_SPLIT_WINDOW_SAMPLES / 2)
+  assert.equal(segmenter.take().length, VOICE_SEGMENT_SPLIT_WINDOW_SAMPLES / 2 + 2)
+})
+
+test('the quietest split searches only the last 5 seconds and prefers the latest tie', () => {
+  const segment = speech(VOICE_SEGMENT_MAX_SAMPLES)
+  segment.fill(0, 0, 16_000)
+  assert.equal(quietestSplit(segment), VOICE_SEGMENT_MAX_SAMPLES - VOICE_SEGMENT_SPLIT_WINDOW_SAMPLES / 2)
+  const searchStart = VOICE_SEGMENT_MAX_SAMPLES - VOICE_SEGMENT_SPLIT_SEARCH_SAMPLES
+  segment.fill(10, searchStart, searchStart + 320)
+  segment.fill(10, 28 * 16_000, 28 * 16_000 + 320)
+  assert.equal(quietestSplit(segment), 28 * 16_000 + 160)
 })
 
 test('half a second of near-silence closes a segment only after 15 seconds', () => {
@@ -47,11 +78,20 @@ test('the threshold is 1 % of full scale and negative samples count by magnitude
 test('a long recording keeps every sample across segments and the tail', () => {
   const segmenter = new VoiceSegmenter()
   let total = 0
-  for (let index = 0; index < 200; index += 1) {
-    for (const segment of segmenter.push(speech(4_000 + index))) total += segment.length
+  let segments = 0
+  for (let index = 0; index < 400; index += 1) {
+    // Speech with irregular soft moments and occasional pauses.
+    const frame = speech(4_000 + index).map((sample, offset) => (offset + index * 37) % 911 < 40 ? 500 : sample)
+    if (index % 97 === 0) frame.fill(0)
+    for (const segment of segmenter.push(frame)) {
+      assert.ok(segment.length <= VOICE_SEGMENT_MAX_SAMPLES)
+      total += segment.length
+      segments += 1
+    }
   }
+  assert.ok(segments >= 3)
   total += segmenter.take().length
-  assert.equal(total, Array.from({ length: 200 }, (_, index) => 4_000 + index).reduce((a, b) => a + b, 0))
+  assert.equal(total, Array.from({ length: 400 }, (_, index) => 4_000 + index).reduce((a, b) => a + b, 0))
 })
 
 test('cloud segments are recognized one at a time, in order, and joined with the tail once', async () => {

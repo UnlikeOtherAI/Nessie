@@ -159,8 +159,11 @@ focused gate, immutable migration and verification limits.
   browser provider call.** Every chat composer uses the same `getUserMedia` +
   AudioWorklet capture core to collect fixed mono 16 kHz LINEAR16 PCM locally.
   A dictation runs until Stop, up to an hour; the composer cuts it into
-  segments with the Notes rule (close at 30 seconds, or at 15 seconds or more
-  once half a second is below 1 % of full scale) and sends each closed segment
+  segments with the shared rule (close at 15 seconds or more once half a
+  second is below 1 % of full scale; a segment that reaches 30 seconds without
+  that pause splits at the centre of its quietest 20 ms window in the last 5
+  seconds, latest on a tie, and carries the rest into the next segment, so no
+  sample is lost) and sends each closed segment
   as its own request, one at a time, while the person keeps talking; Stop
   sends the open tail and inserts the joined text once. Each segment is metered
   and settled as its own request. If recognition fails or two segments are

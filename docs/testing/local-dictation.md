@@ -92,8 +92,10 @@ The phone free-space check subtracts kept bytes. Focused gates:
 `cargo test --manifest-path native/dictation/Cargo.toml model::`.
 
 A composer dictation runs until Stop, up to an hour, and stays in memory: only
-the open segment is held. Closed segments (30 seconds, or 15 seconds or more
-once half a second is near-silent, the Notes rule) are recognized in order with
+the open segment is held. A segment closes at 15 seconds or more once half a
+second is near-silent; at 30 seconds without that pause it splits at the centre
+of its quietest 20 ms window in the last 5 seconds and carries the rest forward.
+Closed segments are recognized in order with
 `transcribeSegment` while the person keeps talking; Stop sends the tail with
 `transcribe` and the earlier text as `prefix`, admitted once for the whole
 recording, so history keeps one row. With two segments waiting, or a failed
