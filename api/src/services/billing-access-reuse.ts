@@ -104,7 +104,7 @@ export const createBillingAccessReuse = (read: Read, clock: () => number = Date.
 
 type ReuseDeps = UoaBillingClientDeps & { readAccess?: typeof getUoaBillingAccess; clock?: () => number }
 type InstanceReuse = { binding: unknown[]; reuse: ReturnType<typeof createBillingAccessReuse> }
-// eslint-disable-next-line no-restricted-syntax -- Weak app/client ownership; bounded, revocation-aware 30 s read reuse.
+// eslint-disable-next-line no-restricted-syntax -- Weak app ownership; bounded, revocation-aware 30 s reuse.
 const instanceReads = new WeakMap<PrismaClient, InstanceReuse[]>()
 
 /** The gate and the explicit GET operation use the same reader and transport on this app instance. */
@@ -114,7 +114,8 @@ export const billingAccessReuseFor = (prisma: PrismaClient, deps: ReuseDeps = {}
   const entries = instanceReads.get(prisma) ?? []
   const existing = entries.find(entry => entry.binding.every((value, index) => value === binding[index]))
   if (existing) return existing.reuse
-  const reuse = createBillingAccessReuse(actor => (deps.readAccess ?? getUoaBillingAccess)(prisma, actor, deps), deps.clock)
+  const reuse = createBillingAccessReuse(
+    actor => (deps.readAccess ?? getUoaBillingAccess)(prisma, actor, deps), deps.clock)
   if (entries.length >= 8) entries.shift()
   entries.push({ binding, reuse })
   instanceReads.set(prisma, entries)

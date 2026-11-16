@@ -83,7 +83,8 @@ export const loadSiteAgentAuthority = async (input: {
     throw new SiteAgentError('SITE_AGENT_SCOPE_REQUIRED', 'The selected team is no longer available.')
   }
   const live = await (input.authorize ?? authorizeUoaRequest)(identity.organizationId, identity,
-    { assuranceResolver: input.humanAuthority?.assuranceResolver, uoaReadScope: input.uoaReadScope ?? requestUoaReadOf(actor) })
+    { assuranceResolver: input.humanAuthority?.assuranceResolver,
+      uoaReadScope: input.uoaReadScope ?? requestUoaReadOf(actor) })
   if (live.status === 'unavailable') {
     throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Team access could not be verified. Please retry.')
   }
