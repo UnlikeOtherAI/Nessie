@@ -32,7 +32,7 @@ function fixture({ bar = false, platform = 'Win32' } = {}) {
     history: [],
   }
   let rejectCopy = false, rejectShortcut = false
-  const calls = [], requests = [], timers = new Map()
+  const calls = [], requests = [], timers = new Map(), listeners = new Map()
   let timerId = 0
   const context = vm.createContext({
     translations, URLSearchParams, navigator: { language: 'en-GB', platform },
@@ -42,7 +42,9 @@ function fixture({ bar = false, platform = 'Win32' } = {}) {
     },
     window: {
       location: { search: bar ? '?surface=bar' : '' },
-      __TAURI__: { core: { invoke: async (_, { action, ...args }) => {
+      __TAURI__: { event: { listen: async (name, handler) => {
+        listeners.set(name, handler); return () => listeners.delete(name)
+      } }, core: { invoke: async (_, { action, ...args }) => {
         calls.push(action); requests.push({ action, ...args })
         if (state.hold === action) await state.pending
         if (state.reject === action) throw new Error(state.rejectWith || 'failure')
@@ -60,7 +62,8 @@ function fixture({ bar = false, platform = 'Win32' } = {}) {
   })
   vm.runInContext(source, context)
   const refresh = () => vm.runInContext('refresh()', context)
-  return { element, state, refresh, calls, requests, expireToast: () => {
+  return { element, state, refresh, calls, requests,
+    nativeShortcut: payload => listeners.get('dictation-shortcut')?.({ payload }), expireToast: () => {
     for (const [id, timer] of timers) if (timer.delay === 2000) { timers.delete(id); timer.callback() }
   }, rejectCopy: value => { rejectCopy = value },
     rejectShortcut: value => { rejectShortcut = value } }
@@ -230,7 +233,7 @@ test('Alt+Shift saves on release in either order on Windows and Mac, without los
     await element('shortcut').onkeydown(chord(first === 'Alt' ? 'ShiftLeft' : 'AltLeft', { altKey: true, shiftKey: true }))
     assert.equal(calls.includes('shortcut'), false)
     await element('shortcut').onkeyup(chord(first + 'Left', first === 'Alt' ? { shiftKey: true } : { altKey: true }))
-    assert.equal(state.settings.shortcut, 'Alt+Shift')
+    assert.equal(calls.includes('shortcut'), false)
     await element('shortcut').onkeyup(chord(first === 'Alt' ? 'ShiftLeft' : 'AltLeft'))
     assert.equal(state.settings.shortcut, 'Alt+Shift')
     assert.equal(element('shortcut').hidden, true)
@@ -250,6 +253,21 @@ test('modifier capture accepts OS key events without physical key codes', async 
   await element('shortcut').onkeyup({ ...chord(''), key: 'Shift', altKey: true })
   await element('shortcut').onkeyup({ ...chord(''), key: 'Alt' })
   assert.equal(state.settings.shortcut, 'Alt+Shift')
+})
+
+test('native modifier releases complete capture once when the WebView misses keyup', async () => {
+  const { element, state, refresh, calls, nativeShortcut } = fixture()
+  await refresh(); await nativeShortcut('Alt+Shift')
+  assert.equal(calls.includes('shortcut'), false)
+  await element('editShortcut').onclick()
+  await nativeShortcut('unexpected')
+  assert.equal(calls.includes('shortcut'), false)
+  await nativeShortcut('Alt+Shift')
+  assert.equal(state.settings.shortcut, 'Alt+Shift')
+  assert.equal(element('shortcut').hidden, true)
+  await nativeShortcut('Alt+Shift')
+  assert.equal(calls.filter(action => action === 'shortcut').length, 1)
+  assert.equal(calls.includes('record'), false)
 })
 
 test('the recording bar never requests history or exposes library controls', async () => {

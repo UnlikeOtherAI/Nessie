@@ -60,10 +60,21 @@ mod platform {
                         return;
                     };
                     let modifier = match key.vkCode as u16 {
+                        VK_MENU => Some(if key.flags & LLKHF_EXTENDED != 0 {
+                            1
+                        } else {
+                            0
+                        }),
                         VK_LMENU => Some(0),
                         VK_RMENU => Some(1),
+                        VK_SHIFT => Some(if key.scanCode == 0x36 { 3 } else { 2 }),
                         VK_LSHIFT => Some(2),
                         VK_RSHIFT => Some(3),
+                        VK_CONTROL => Some(if key.flags & LLKHF_EXTENDED != 0 {
+                            5
+                        } else {
+                            4
+                        }),
                         VK_LCONTROL => Some(4),
                         VK_RCONTROL => Some(5),
                         VK_LWIN => Some(6),

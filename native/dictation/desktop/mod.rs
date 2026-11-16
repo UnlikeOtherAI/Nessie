@@ -75,10 +75,7 @@ pub fn configure(app: &AppHandle, binding: &str, active: bool) -> Result<(), Str
             })
             .map_err(|_| "shortcut_conflict")?;
     } else {
-        let copy = app.clone();
-        let listener =
-            nessie_dictation::modifier_shortcut::Listener::start(move || shortcut_pressed(&copy))?;
-        *state.modifier_shortcut.lock().map_err(|_| "runtime")? = Some(listener);
+        ensure_modifier_listener(app)?;
     }
     let model = state.model(app)?;
     if let Err(reason) = model.set_shortcut(binding) {
@@ -115,6 +112,34 @@ fn unregister_shortcut(app: &AppHandle, binding: &str) -> Result<(), String> {
             .unregister(binding)
             .map_err(|_| "shortcut".into())
     }
+}
+fn ensure_modifier_listener(app: &AppHandle) -> Result<(), String> {
+    let state = app.state::<NativeDictation>();
+    let mut listener = state.modifier_shortcut.lock().map_err(|_| "runtime")?;
+    if listener.is_some() {
+        return Ok(());
+    }
+    let app = app.clone();
+    *listener = Some(nessie_dictation::modifier_shortcut::Listener::start(
+        move || {
+            let state = app.state::<NativeDictation>();
+            let editing = *state.shortcut_suspended.lock().unwrap();
+            // Never wait on registration or WebView work inside a keyboard hook.
+            let active = state
+                .shortcut
+                .try_lock()
+                .is_ok_and(|binding| binding.as_deref() == Some("Alt+Shift"));
+            let app = app.clone();
+            tauri::async_runtime::spawn(async move {
+                if editing {
+                    let _ = app.emit_to("dictation", "dictation-shortcut", "Alt+Shift");
+                } else if active {
+                    shortcut_pressed(&app);
+                }
+            });
+        },
+    )?);
+    Ok(())
 }
 fn shortcut_pressed(app: &AppHandle) {
     if *app
@@ -509,10 +534,24 @@ pub async fn dictation_local(
                 notes::action(&app, &action, payload.unwrap_or(json!({})))
             }
             "shortcutCapture" => {
-                *app.state::<NativeDictation>()
-                    .shortcut_suspended
-                    .lock()
-                    .map_err(|_| "runtime")? = enabled.ok_or("request")?;
+                let editing = enabled.ok_or("request")?;
+                *state.shortcut_suspended.lock().map_err(|_| "runtime")? = editing;
+                if cfg!(any(windows, target_os = "macos")) {
+                    if editing {
+                        if let Err(error) = ensure_modifier_listener(&app) {
+                            *state.shortcut_suspended.lock().map_err(|_| "runtime")? = false;
+                            return Err(error);
+                        }
+                    } else if state.shortcut.lock().map_err(|_| "runtime")?.as_deref()
+                        != Some("Alt+Shift")
+                    {
+                        state
+                            .modifier_shortcut
+                            .lock()
+                            .map_err(|_| "runtime")?
+                            .take();
+                    }
+                }
                 Ok(json!({}))
             }
             _ => sharing::action(&model, &action, enabled, payload.as_ref())
