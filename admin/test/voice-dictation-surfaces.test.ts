@@ -30,7 +30,9 @@ test('dictation is fixed-format, segmented, bounded, cancellable and never auto-
   const control = source('components/features/channels/VoiceDictationControl.tsx')
   assert.doesNotMatch(control, /setTimeout|MAX_RECORDING_MS/u)
   assert.match(control, /startVoiceCapture/u)
-  assert.match(control, /segmenter\.current\.push\(accepted\)/u)
+  assert.match(control, /cutter\.push\(accepted\)/u)
+  // Continuous dictation loads with the first recording, outside the initial bundle.
+  assert.match(control, /await import\(.\.\/voice-dictation-session.\)/u)
   assert.match(control, /dictation\.finish\(/u)
   assert.match(control, /session\.current\?\.cancel\(\)/u)
   assert.match(control, /\/api\/voice\/transcriptions/u)
