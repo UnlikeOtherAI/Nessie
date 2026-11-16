@@ -7,7 +7,9 @@ import { DocFigure } from './doc-media'
 // /docs/agent-conversations: working with an agent day to day — where its
 // conversations are, agents in channels and reply threads, watching a run,
 // steering it at its next step (docs/standards/working-run-messages.md),
-// stopping it, approval cards (docs/approval-gating-spec.md), cards and
+// stopping it, a person's own conversation with a shared agent
+// (docs/standards/disclosure-boundaries/private-conversation-lineage.md),
+// approval cards (docs/approval-gating-spec.md), cards and
 // secure entry, the Files tab, and failed runs.
 
 const tags = linkTags({
@@ -29,6 +31,11 @@ export const AgentConversationsPage = () => {
 
       <h2 id="channels">{copy.channels.title}</h2>
       <RichItems items={copy.channels.items} />
+
+      <h2 id="direct-conversations">{copy.direct.title}</h2>
+      <p><Rich text={copy.direct.intro} /></p>
+      <RichItems items={copy.direct.items} />
+      <RichItems items={copy.direct.notes} />
 
       <h2 id="watch">{copy.watch.title}</h2>
       <p><Rich text={copy.watch.text} /></p>
