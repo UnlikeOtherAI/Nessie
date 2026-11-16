@@ -36,7 +36,7 @@ export const DevSidebarContent = ({ pathname }: { pathname: string }) => {
     dashboardPath: layout === 'split' ? '/dev' : '/dev/dashboard',
     currentComputerId: /^\/dev\/computers\/([^/]+)/.exec(pathname)?.[1] ?? null,
     since: updatedAt => formatRelativeTime(updatedAt, locale),
-    state: { status: 'ready' }, t, tasks: groupDevTasks([]),
+    state: { status: 'ready' }, t, tasks: groupDevTasks(tasks),
   })
   return <ExecutorSessionCatalog home="dev" sidebar={{ expansion: controller,
     model: { ...model, groups: model.groups.slice(0, 1) } }} />

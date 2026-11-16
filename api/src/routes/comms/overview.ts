@@ -1,6 +1,7 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import {
   CommsAccountAttentionSchema,
+  CommsAttentionCountSchema,
   CommsConversationCountsQuerySchema,
   CommsConversationCountsSchema,
   CommsOverviewLifecycleQuerySchema,
@@ -18,7 +19,7 @@ import { z } from 'zod'
 import { visibleCommsTeamIds } from '../../services/comms/access.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
-import { countCommsAccountAttention } from '../../services/comms/account-attention.js'
+import { countCommsAccountAttention, countCommsAttentionConversations } from '../../services/comms/account-attention.js'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import {
   countOpenCommsConversations,
@@ -93,6 +94,16 @@ export const registerCommsOverviewRoutes = (
     const actor = actorFor(request, reply)
     if (!actor) return reply
     return createApiResponse(CommsAccountAttentionSchema.parse(await countCommsAccountAttention(prisma, actor)))
+  })
+
+  // The section's one number, read from every screen: the route above's
+  // authorization and clause, counted once per conversation.
+  app.get('/api/comms/conversations/attention-count', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    if (!actor) return reply
+    return createApiResponse(CommsAttentionCountSchema.parse({
+      count: await countCommsAttentionConversations(prisma, actor),
+    }))
   })
 
   app.get('/api/comms/conversations/counts', async (request, reply) => {

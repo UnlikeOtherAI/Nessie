@@ -8,6 +8,7 @@ import {
 import { useCallback } from 'react'
 import {
   CommsAccountAttentionSchema,
+  CommsAttentionCountSchema,
   CommsConversationCountsSchema,
   CommsConversationStageCountsSchema,
   CommsOverviewLifecycleSchema,
@@ -40,6 +41,9 @@ export type {
   CommsOverviewTrendDays,
 }
 
+/** How often a section button's count is re-read when nothing announces a change. */
+export const SECTION_COUNT_POLL_MS = 30_000
+
 const withTeam = (params: Record<string, string>, teamId: string): string =>
   new URLSearchParams({ ...params, ...(teamId ? { teamId } : {}) }).toString()
 
@@ -63,6 +67,21 @@ export const useCommsAccountAttention = (enabled: boolean) => {
   return useQuery({
     queryKey: customerCommsKeys.accountAttention, enabled, refetchInterval: 15_000,
     queryFn: async () => CommsAccountAttentionSchema.parse(await api.get('/api/comms/conversations/account-attention')),
+  })
+}
+
+/**
+ * The Clients button's number: conversations waiting on the reader's team,
+ * each once. It is read from every screen, so it is one small read on a
+ * half-minute clock; `comms.updated` refreshes it sooner (`useCommsRealtime`).
+ */
+export const useCommsAttentionCount = (enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery({
+    queryKey: customerCommsKeys.attentionCount, enabled, refetchInterval: SECTION_COUNT_POLL_MS,
+    queryFn: async () => CommsAttentionCountSchema.parse(
+      await api.get('/api/comms/conversations/attention-count'),
+    ).count,
   })
 }
 

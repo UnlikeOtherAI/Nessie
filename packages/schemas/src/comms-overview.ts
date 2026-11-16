@@ -19,6 +19,10 @@ export const CommsAccountAttentionSchema = z.array(z.object({
   endpointId: z.string().uuid(), count,
 }).strict())
 
+/** The same new work as one number, each conversation once: what the Clients button says. */
+export const CommsAttentionCountSchema = z.object({ count }).strict()
+export type CommsAttentionCount = z.infer<typeof CommsAttentionCountSchema>
+
 export const CommsConversationCountsQuerySchema = z.object(TeamQuery).strict()
 
 export const CommsConversationCountsSchema = z.object({

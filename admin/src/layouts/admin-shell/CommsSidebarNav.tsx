@@ -8,6 +8,7 @@ import { DeleteListDialog, NewListDialog } from '../../components/features/comms
 import { ConnectMailboxDialog } from '../../components/features/connected-mail/ConnectMailboxDialog'
 import { mailboxProblem, mailboxProblemStatus } from '../../components/features/connected-mail/mailbox-problem'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
+import { useContactForms } from '../../facades/comms-contact-forms/hooks'
 import { useContactLists } from '../../facades/comms-contact-lists/hooks'
 import { useContactCounts } from '../../facades/comms-contacts/hooks'
 import {
@@ -61,6 +62,9 @@ export const CommsSidebarNav = () => {
   const authorities = useCustomerAuthorities()
   const hasCrm = (authorities.data?.authorities.length ?? 0) > 0
   const lists = useContactLists()
+  // The Contact forms row says how many messages wait unopened across the team's forms.
+  const contactForms = useContactForms()
+  const unreadSubmissions = contactForms.data?.reduce((total, form) => total + form.counts.unread, 0)
   const dialogList = lists.data?.find((list) => list.id === listDialog?.id)
   const onContacts = pathname === '/comms/customers'
   const onList = (id: string) => onContacts && new URLSearchParams(search).get('list') === id
@@ -154,6 +158,7 @@ export const CommsSidebarNav = () => {
           t: { comms },
           teamOpenCounts,
           teams,
+          unreadSubmissions,
         }), isReactNativeWebView() && sectionFeatures.enabled('finance'), finance('title'))}
       />
       <AddContactsDialog

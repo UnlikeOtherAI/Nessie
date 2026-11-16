@@ -70,6 +70,8 @@
     "label": "{{name}} — {{readings}}",
     "running_one": "{{count}} running here",
     "running_other": "{{count}} running here",
+    "waiting_one": "{{count}} session waiting for your answer",
+    "waiting_other": "{{count}} sessions waiting for your answer",
     "none": "No computer is connected yet."
   },
   "monitor": {
