@@ -1,6 +1,8 @@
 # Payment before access and supplier cost
 
-Required policy confirmed on 15 November 2026. This specification is not a
+Required policy confirmed on 15 November 2026 and revised by the owner on
+16 November 2026: the free trial is one week, every period is a UOA billing
+setting, and only paid consumables stop immediately. This specification is not a
 claim that the gates are deployed; [delivery evidence](../plans/2026-11-15-billing-recovery.md)
 tracks implementation and verification.
 
@@ -19,16 +21,21 @@ a second server-side card, balance, customer, subscription or membership record.
 
 ## Seats and free-to-paid transitions
 
-When an organisation moves from free to paid, the people already included get
-14 days of free seats. UOA freezes the eligible people and the start/end at
-that transition. This is free seat access, not free consumables and not a pool
-of three seats. Re-login, retries and another team must not reset the deadline
-or add someone to the original cohort. Paid-to-paid changes do not implicitly
-award another free period.
+A new organisation gets a free trial of one week for its creator: one person,
+free to sign in and try Nessie. An organisation that existed before 16 November
+2026, or one moving from free to paid, gets the same week for the people already
+in it. UOA freezes the eligible people and the start/end at that transition.
+This is free seat access, not free consumables and not a pool of seats.
+Re-login, retries and another team must not reset the deadline or add someone
+to the original cohort. Paid-to-paid changes do not implicitly award another
+free period. After the trial, only billing recovery and sign-out remain until
+the seats are paid.
 
-Apply the same rules to a new organisation, with its initial included people
-(normally its creator). Require the regular plan and visible billing setup;
-the seat transition does not make the organisation a free-usage account.
+The trial length and the seat-renewal grace are UOA billing settings, edited by
+a UOA operator and read by UOA when a period starts. Nessie holds neither
+number: it renders the deadline UOA returns, so its copy names a date and never
+a length. Require the regular plan and visible billing setup; the trial does
+not make the organisation a free-usage account.
 
 Adding anyone during the transition ends the free-seat period: disclose and
 collect payment for all current seats plus the intended addition before the
@@ -65,14 +72,29 @@ switch to an unfunded platform provider. Do not double bill an external account.
 ## Recovery and privacy
 
 Use the existing Credits and billing surface, with a doorway from the affected
-invitation or paid action. Show the billing problem in an initial dialog and
-retain a banner below the screen bar afterward. The server gate remains in
-force if either notice is dismissed. Preserve drafts; returning from payment
-refreshes authoritative status without automatically repeating the paid action.
+invitation or paid action. Every notice names one state and, for a billing
+manager, carries the one action that resolves it; nothing opens a dialog.
 
-Ordinary employees receive a neutral notice such as "There is a problem with
-your organisation's access. Please contact your administrator." Never disclose
-a declined card, arrears, balance or financial details to them.
+- **While access continues** (free trial, a failed renewal inside its grace,
+  empty credits) one reminder sits below the screen bar and the work stays in
+  reach. A billing manager can dismiss the trial and empty-credits reminders:
+  the trial reminder returns the next day, the credits one the next time credits
+  run out. A payment deadline stays in front of the manager who can meet it.
+- **Once access is held** the page itself is replaced by the reason and the way
+  back: a billing manager's button to Credits and billing, a member's Check
+  again, and Sign out for both. Credits and billing keeps its own content with
+  the reminder above it.
+- **When the access check itself fails** nothing is shown and nothing is paused
+  (see [the admission contract](#admission-contract-and-focused-checks)).
+
+The server gate remains in force whatever is dismissed. Preserve drafts;
+returning from payment refreshes authoritative status without automatically
+repeating the paid action.
+
+Ordinary employees see no notice during the free trial. A coming deadline and
+held access ask them to tell an organisation admin, in neutral words. Never
+disclose a declined card, arrears, balance or financial details to them. Empty
+credits are the stated exception below.
 
 An AI or other paid request refused for empty credits shows one message to
 everyone, decided by the owner on 15 November 2026: the organisation has run
@@ -94,7 +116,7 @@ being a team admin does not expose the organisation's financial records or grant
 payment authority. If another administrator must act, say so plainly.
 
 Keep the existing agreed seat-renewal recovery period, with UOA's exact deadline;
-do not substitute the new 14-day transition for every failed renewal. The retained
+do not substitute the free trial for every failed renewal. The retained
 commercial-policy candidate specifies 24 weekday hours for seat failures and
 seven calendar days with warnings for number renewals; these are historical
 candidate terms, not proof of deployed configuration. After the applicable seat
@@ -116,18 +138,28 @@ authority. This read never charges a card or reserves credit.
 
 Nessie reads that projection at `/api/billing/access`; its API admission hook
 checks ordinary authenticated requests, including delegated human credentials.
-The shell owns the dialog and the banner below the screen bar. Credits and
-billing is their recovery destination. The shell keeps only that recovery page
-and sign-out reachable while ordinary access is held. Identity and organisation
-API routes remain reachable for recovery and switching to another organisation;
-invitation and supplier boundaries retain their own payment checks. Local
-installations without UOA retain their existing local authority.
+The shell owns the reminder below the screen bar and the page that replaces the
+work during a hold (`BillingAccessNotice`, `BillingAccessHold`); one view model,
+`billing-access-view.ts`, maps UOA's answer to a title, a sentence and an action.
+Credits and billing is their recovery destination. The shell keeps only that
+recovery page and sign-out reachable while ordinary access is held. Identity and
+organisation API routes remain reachable for recovery and switching to another
+organisation; invitation and supplier boundaries retain their own payment
+checks. Local installations without UOA retain their existing local authority.
 
-Members without billing rights see no seat-transition notice while their access
-and consumables are available. Empty credits, a coming access deadline and a
-current access hold have distinct neutral notices. Payment reasons and financial
-instructions appear only for organisation billing managers. App Store surfaces
-reuse the support doorway instead of adding purchase controls.
+**Only UOA's answer holds access.** A read of the projection that fails (UOA
+unreachable, an expired assurance, an invalid response) is not that answer: the
+API hook logs the failure and lets the request continue, and the shell keeps its
+last answer and pauses nothing. An outage of the billing authority must never
+lock an organisation out of its own work. This does not loosen paid work: every
+funded dispatch still reserves through UOA, which refuses when it cannot answer.
+
+Members without billing rights see no trial reminder while their access and
+consumables are available. Empty credits, a coming access deadline and a current
+access hold have distinct notices. Payment reasons and financial instructions
+appear only for organisation billing managers. An App Store app takes no
+payment: its manager notice says so in one sentence and its button opens Credits
+and billing to view the plan, never a purchase control.
 
 A provider's active subscription status alone cannot establish payment. UOA
 records collected, bound invoice periods and checks retained cash after refunds
@@ -141,9 +173,10 @@ Run `pnpm exec turbo run test:billing-admission --filter=@nessie/api` with
 `DATABASE_URL` exported, plus `test:billing-funding` for the worker. The browser
 commands are `@nessie/admin test:e2e:billing-payment-gate`,
 `test:e2e:billing-region-creation` and the member-management invitation journey.
-The payment-gate journey covers desktop and phone: original-member allowance,
-renewal warning, expired recovery, empty credits, employee privacy, reopening,
-billing-authority outage and payment recovery. Mocked browser results must stay
+The payment-gate journey covers desktop and phone: the free trial, a failed
+renewal, empty credits, held access and its recovery, the App Store app,
+employee privacy, dismissal, and a billing-authority outage that pauses nothing.
+`admin/test/billing-access-view.test.ts` covers the state mapping. Mocked browser results must stay
 separate from actual Stripe collection evidence.
 
 Research delegated to another product retains Nessie as its verified billing

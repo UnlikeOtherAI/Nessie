@@ -1,5 +1,5 @@
 import { useBillingAccess } from '../facades/billing/access'
-import { BillingAccessNotice } from '../components/features/billing/BillingAccessNotice'
+import { BillingAccessHold, BillingAccessNotice } from '../components/features/billing/BillingAccessNotice'
 import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
@@ -414,7 +414,7 @@ const AuthenticatedAdminShellLayout = () => {
                     />
                   )}
 
-                  <BillingAccessNotice query={billingAccess} onLogout={shell.logoutAndRedirect}
+                  <BillingAccessNotice query={billingAccess} onBilling={shell.pathname.startsWith('/admin/billing')}
                     bannerTarget={hideTopBar && !nativeShell ? noticeTarget : null} />
                   <div className="admin-shell">
                     {!mobileLayout && (
@@ -431,7 +431,9 @@ const AuthenticatedAdminShellLayout = () => {
                       />
                     )}
 
-                    <SiteAgentGlobalRail>{billingAccess.blocked && !shell.pathname.startsWith('/admin/billing') ? null : shell.isKnowledgeRoute ? (
+                    <SiteAgentGlobalRail>{billingAccess.blocked && !shell.pathname.startsWith('/admin/billing') ? (
+                      billingAccess.held ? <BillingAccessHold query={billingAccess} onLogout={shell.logoutAndRedirect} /> : null
+                    ) : shell.isKnowledgeRoute ? (
                       <KnowledgeProvider>{contentRegion}</KnowledgeProvider>
                     ) : (
                       contentRegion

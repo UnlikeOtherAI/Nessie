@@ -7,33 +7,38 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 
+// One reminder below the screen bar while access continues, one page in place of the work once it is held,
+// and neither when the check itself fails. No state opens a dialog, and none submits a payment.
 const output = process.env.BILLING_PAYMENT_GATE_PROOF_DIR ?? join(homedir(), '.nessie/testing/billing-payment-gate')
 await mkdir(output, { recursive: true })
 const subject = { product: 'nessie', organisation_id: ids.org, team_id: ids.team, user_id: ids.user }
+const FINANCIAL = /card|expired|declined|payment|invoice|seat/i
 const states = [
-  { name: 'transition', manager: true, allowed: true, status: 'transition', reason: 'setup_required',
-    message: 'Your current members have 14 days of free seats.' },
-  { name: 'renewal', manager: true, allowed: true, status: 'renewal_grace', reason: 'card_expired',
-    message: 'The card used for the seat renewal had expired.' },
-  { name: 'held', manager: true, allowed: false, status: 'payment_required', reason: 'payment_required',
-    message: 'Nessie is paused for everyone in your organisation until the seat payment is confirmed.' },
+  { name: 'trial', manager: true, allowed: true, status: 'transition', reason: 'setup_required',
+    title: 'Your free trial ends on', body: 'Add a payment method before then to keep using Nessie.',
+    extra: 'Nessie’s AI models and cloud browsers are paused until you add credits.', action: 'Set up billing', dismiss: true },
+  { name: 'card-expired', manager: true, allowed: true, status: 'renewal_grace', reason: 'card_expired', credits: true,
+    title: 'Your card has expired', body: 'to keep Nessie running for your team.', action: 'Update payment method' },
+  { name: 'bank-confirmation', manager: true, allowed: true, status: 'renewal_grace', reason: 'payment_action_required',
+    credits: true, title: 'Your bank needs to confirm a payment', body: 'Confirm it by', action: 'Review payment' },
   { name: 'credits', manager: true, allowed: true, status: 'paid', reason: null,
-    message: 'AI, research and other services that Nessie pays for need prepaid credits.' },
-  { name: 'employee', manager: false, allowed: false, status: 'payment_required',
-    message: 'Nessie is unavailable for your organisation. Contact your organisation administrator to restore access.' },
-  { name: 'team-admin', manager: false, allowed: false, status: 'payment_required',
-    message: 'Nessie is unavailable for your organisation. Contact your organisation administrator to restore access.' },
-  { name: 'employee-grace', manager: false, allowed: true, status: 'renewal_grace', credits: true,
-    message: 'Contact your organisation administrator to keep access to Nessie.' },
-  { name: 'employee-usage', manager: false, allowed: true, status: 'paid',
-    message: 'Some features are unavailable right now. Contact your organisation administrator.' },
-  { name: 'employee-transition', manager: false, allowed: true, status: 'transition', credits: true, quiet: true },
-  { name: 'ended', manager: true, allowed: false, status: 'payment_required', reason: 'transition_ended',
-    message: 'The 14 days of free seats have ended.' },
-  { name: 'confirmation', manager: true, allowed: true, status: 'renewal_grace', reason: 'payment_action_required',
-    message: 'Your bank needs you to confirm the seat payment.' },
-  { name: 'app-store', manager: true, allowed: false, status: 'payment_required', reason: 'payment_required', appStore: true,
-    message: 'Nessie is paused for everyone in your organisation until the seat payment is confirmed.' },
+    title: 'You’re out of credits', body: 'Nessie’s AI models and cloud browsers are paused until you add credits.',
+    action: 'Add credits', dismiss: true },
+  { name: 'paused', manager: true, allowed: false, status: 'payment_required', reason: 'payment_required',
+    title: 'Nessie is paused', body: 'Pay for your seats to bring Nessie back for your team.', action: 'Pay now' },
+  { name: 'trial-ended', manager: true, allowed: false, status: 'payment_required', reason: 'transition_ended',
+    title: 'Your free trial has ended', body: 'Add a payment method to keep using Nessie.', action: 'Set up billing' },
+  { name: 'app-store', manager: true, allowed: false, status: 'payment_required', reason: 'transition_ended', appStore: true,
+    title: 'Your free trial has ended', body: 'You can’t pay in this app. Open Nessie in a web browser to pay.',
+    action: 'View billing' },
+  { name: 'member-paused', manager: false, allowed: false, status: 'payment_required',
+    title: 'Nessie is paused', body: 'Ask an organisation admin to restore access.' },
+  { name: 'member-deadline', manager: false, allowed: true, status: 'renewal_grace', credits: true,
+    title: 'Nessie may pause on', body: 'Ask an organisation admin to keep it running.', dismiss: true },
+  { name: 'member-credits', manager: false, allowed: true, status: 'paid',
+    title: 'Your organisation is out of credits', body: 'Ask an organisation admin to add credits.', dismiss: true, credit: true },
+  { name: 'member-trial', manager: false, allowed: true, status: 'transition', credits: true, quiet: true },
+  { name: 'check-failed', manager: true, allowed: true, status: 'paid', credits: true, quiet: true, outage: true },
 ]
 const server = await startAdmin({ reuseExisting: false })
 let browser
@@ -47,13 +52,13 @@ try {
       if (state.appStore) await context.addInitScript(() => { window.__nessieAppStore = true })
       const shell = createSidebarMenuFixtures({ session: me => ({ ...me,
         auth: { ...me.auth, providerId: 'uoa', providerType: 'uoa' } }) })
-      let recovered = false, unavailable = false, writes = 0
+      let recovered = false, unavailable = state.outage === true, writes = 0
       const deadline = new Date(Date.now() + 86400_000).toISOString()
       await context.route('**/api/**', async route => {
         const request = route.request(), path = new URL(request.url()).pathname
         if (path.startsWith('/api/billing/') && request.method() !== 'GET') writes += 1
         if (path === '/api/billing/access') {
-          if (unavailable) return route.fulfill({ status: 503, json: { error: { code: 'BILLING_ACCESS_UNAVAILABLE' } } })
+          if (unavailable) return route.fulfill({ status: 502, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } } })
           return route.fulfill({ json: { data: { schema_version: 1, generated_at: new Date().toISOString(), subject,
             can_manage_billing: state.manager,
             access: { allowed: recovered || state.allowed, status: recovered ? 'paid' : state.status,
@@ -66,62 +71,96 @@ try {
       })
       const page = await context.newPage(), errors = []
       page.on('pageerror', error => errors.push(String(error)))
+      const work = page.locator('[data-phone-navigation-viewport]')
+      const banner = page.getByTestId('billing-access-notice')
+      const hold = page.getByTestId('billing-access-hold')
+      const shot = name => page.screenshot({ path: resolve(output, `${viewport.name}-${state.name}${name}.png`) })
+      const billing = page.getByRole('heading', { name: 'Credits and billing', exact: true })
       try {
         await page.goto(`${ADMIN_URL}/channels`, { timeout: 300_000 })
-        const dialog = page.getByRole('dialog')
         if (state.quiet) {
-          await page.locator('[data-phone-navigation-viewport]').waitFor()
-          assert.equal(await dialog.count(), 0, 'An allowed free-seat period does not warn employees')
-          assert.equal(await page.getByRole('status').filter({ hasText: 'organisation administrator' }).count(), 0)
+          await work.waitFor()
+          await page.waitForTimeout(300)
+          assert.equal(await banner.count() + await hold.count(), 0,
+            state.outage ? 'A check that fails pauses nothing and warns nobody' : 'A member sees nothing during the free trial')
+          await shot('')
           await page.reload()
-          await page.locator('[data-phone-navigation-viewport]').waitFor()
-          assert.equal(await dialog.count(), 0)
-          console.log(`PASS ${viewport.name} ${state.name}: ordinary access without a false warning`)
-          continue
-        }
-        await dialog.getByText(state.message, { exact: false }).waitFor()
-        assert.equal(await dialog.getByRole('button', { name: 'Open Credits and billing', exact: true }).count(), Number(state.manager && !state.appStore))
-        if (state.appStore) await dialog.getByRole('link', { name: 'Contact support', exact: true }).waitFor()
-        if (!state.manager) assert.doesNotMatch(await dialog.innerText(), /card|expired|declined|payment|credits/i)
-        if (!state.allowed) assert.doesNotMatch(await dialog.innerText(), /local models|prepaid credits/i,
-          'A seat hold does not claim the credit balance is empty or local work is still accessible')
-        if (!state.allowed) assert.equal(await page.locator('[data-phone-navigation-viewport]').count(), 0)
-        await page.screenshot({ path: resolve(output, `${viewport.name}-${state.name}-dialog.png`) })
-        await page.keyboard.press('Escape')
-        await dialog.waitFor({ state: 'hidden' })
-        const banner = page.getByRole('status').filter({ has: page.getByRole('button', { name: 'Check again', exact: true }) })
-        await banner.waitFor()
-        assert.ok((await banner.boundingBox()).height <= (viewport.width < 1024 ? 280 : 200),
-          'The persistent reminder leaves room for the page')
-        if (state.manager && !state.appStore) {
-          await banner.getByRole('button', { name: 'Open Credits and billing', exact: true }).click()
-          await page.getByRole('heading', { name: 'Credits and billing', exact: true }).waitFor()
-          if (viewport.name === 'phone') {
-            const anchor = page.locator('[data-shell-notice-anchor]')
-            await anchor.getByRole('status').waitFor()
-            assert.equal(await anchor.count(), 1, 'Retained screens do not duplicate the notice')
-            const bar = await page.getByRole('heading', { name: 'Credits and billing', exact: true })
-              .locator('xpath=ancestor::header').boundingBox()
-            assert.ok((await banner.boundingBox()).y >= bar.y + bar.height,
-              'The phone reminder sits below the screen header')
+          await work.waitFor()
+          assert.equal(await banner.count() + await hold.count(), 0)
+        } else if (state.allowed) {
+          await banner.getByText(state.title, { exact: false }).waitFor()
+          await banner.getByText(state.body, { exact: false }).waitFor()
+          if (state.extra) await banner.getByText(state.extra, { exact: false }).waitFor()
+          await work.waitFor()
+          assert.equal(await hold.count(), 0, 'Work continues beside a reminder')
+          assert.ok((await banner.boundingBox()).height <= (viewport.width < 1024 ? 220 : 110),
+            'The reminder leaves the page to the work')
+          assert.equal(await banner.getByRole('button', { name: 'Dismiss', exact: true }).count(), Number(state.dismiss === true),
+            'A payment deadline stays in front of the person who can meet it')
+          if (!state.manager) {
+            assert.equal(await banner.getByRole('button').count(), 1, 'A member is offered no billing action')
+            if (!state.credit) assert.doesNotMatch(await banner.innerText(), FINANCIAL)
+          }
+          await shot('')
+          if (state.manager) {
+            await banner.getByRole('button', { name: state.action, exact: true }).click()
+            await billing.waitFor()
+            assert.equal(await banner.getByRole('button', { name: state.action, exact: true }).count(), 0,
+              'The billing page does not offer a way to itself')
+            if (viewport.name === 'phone') {
+              const anchor = page.locator('[data-shell-notice-anchor]')
+              await anchor.getByTestId('billing-access-notice').waitFor()
+              assert.equal(await anchor.count(), 1, 'Retained screens do not duplicate the reminder')
+              const bar = await billing.locator('xpath=ancestor::header').boundingBox()
+              assert.ok((await banner.boundingBox()).y >= bar.y + bar.height, 'The phone reminder sits below the screen header')
+            }
+          }
+          if (state.dismiss) {
+            await banner.getByRole('button', { name: 'Dismiss', exact: true }).click()
+            await banner.waitFor({ state: 'detached' })
+            await page.reload()
+            await page.waitForTimeout(500)
+            assert.equal(await banner.count(), 0, 'A dismissed reminder stays dismissed until its news changes')
+          }
+          // The last answer stands while the check fails.
+          unavailable = true
+          await page.reload()
+          await page.waitForTimeout(500)
+          assert.equal(await hold.count(), 0)
+        } else {
+          await hold.getByRole('heading', { name: state.title, exact: true }).waitFor()
+          await hold.getByText(state.body, { exact: false }).waitFor()
+          assert.equal(await work.count(), 0, 'Held access shows no work')
+          assert.equal(await banner.count(), 0, 'The page carries the hold; a second notice would repeat it')
+          await hold.getByRole('button', { name: 'Sign out', exact: true }).waitFor()
+          if (!state.manager) assert.doesNotMatch(await hold.innerText(), FINANCIAL)
+          await shot('')
+          if (state.manager) {
+            await hold.getByRole('button', { name: state.action, exact: true }).click()
+            await billing.waitFor()
+            await banner.getByText(state.title, { exact: false }).waitFor()
+            await shot('-billing')
+            recovered = true
+            await page.reload()
+            await billing.waitFor()
+            await banner.waitFor({ state: 'detached' })
+          } else {
+            // A failed check after UOA's refusal changes nothing; its next answer does.
+            unavailable = true
+            await hold.getByRole('button', { name: 'Check again', exact: true }).click()
+            await page.waitForTimeout(500)
+            await hold.getByRole('heading', { name: state.title, exact: true }).waitFor()
+            unavailable = false; recovered = true
+            await hold.getByRole('button', { name: 'Check again', exact: true }).click()
+            await work.waitFor()
+            assert.equal(await hold.count(), 0)
           }
         }
-        await page.screenshot({ path: resolve(output, `${viewport.name}-${state.name}-banner.png`) })
+        assert.equal(await page.getByRole('dialog').count(), 0, 'No access state interrupts with a dialog')
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
-        // The next login/entry must not inherit dismissal from a previous document.
-        await page.reload()
-        await dialog.waitFor()
-        await page.keyboard.press('Escape')
-        unavailable = true
-        await banner.getByRole('button', { name: 'Check again', exact: true }).click()
-        await dialog.getByText('We couldn’t check your organisation’s access, so Nessie is paused for now. Check again in a moment.', { exact: true }).waitFor()
-        unavailable = false; recovered = true
-        await dialog.getByRole('button', { name: 'Check again', exact: true }).click()
-        await dialog.waitFor({ state: 'hidden' })
-        await page.locator('[data-phone-navigation-viewport]').waitFor()
-        assert.equal(writes, 0, 'A notice, retry or reload never submits a payment')
+        assert.equal(writes, 0, 'A reminder, retry or reload never submits a payment')
         assert.deepEqual(errors, [])
-        console.log(`PASS ${viewport.name} ${state.name}: dialog, banner, entry, outage and paid recovery`)
+        console.log(`PASS ${viewport.name} ${state.name}`)
       } catch (error) {
         console.error({ state: state.name, viewport: viewport.name, url: page.url(), errors,
           text: (await page.locator('body').innerText()).slice(0, 2500) })

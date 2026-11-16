@@ -8,7 +8,7 @@
   "seats": {
     "title": "Vende dhe ftesa",
     "text": [
-      "Organizatat e reja dhe ato që kalojnë nga falas në pagesë marrin 14 ditë vende falas për anëtarët aktualë. Ftesa e një personi të ri e mbyll këtë periudhë: të gjitha vendet, përfshirë të riun, duhen paguar para dërgimit të ftesës. Në një plan me pagesë, vendi i ri tarifohet kur dërgohet ftesa. Pasi të paguani një ftesë të mbajtur pezull, dërgojeni sërish. Pranimi nuk tarifohet sërish."
+      "Organizatat e reja dhe ato që kalojnë nga falas në pagesë marrin 7 ditë vende falas për anëtarët aktualë. Ftesa e një personi të ri e mbyll këtë periudhë: të gjitha vendet, përfshirë të riun, duhen paguar para dërgimit të ftesës. Në një plan me pagesë, vendi i ri tarifohet kur dërgohet ftesa. Pasi të paguani një ftesë të mbajtur pezull, dërgojeni sërish. Pranimi nuk tarifohet sërish."
     ]
   },
   "credits": {
@@ -21,7 +21,7 @@
   "recovery": {
     "title": "Rikthimi i qasjes",
     "text": [
-      "Kur kërkohet veprim, hapet një njoftim gjatë hyrjes. Pas mbylljes mbetet një kujtesë poshtë shiritit të sipërm. Menaxherët e faturimit shohin hollësitë e pagesës dhe afatet; anëtarët e tjerë drejtohen te administratori i organizatës. Pas afatit, askush në organizatë nuk mund të përdorë Nessie derisa vendet të paguhen. Faturimi dhe dalja mbeten të disponueshme. Paguani, kontrolloni sërish dhe përsëritni veprimin fillestar."
+      "Kur kërkohet veprim, shfaqet një kujtesë poshtë shiritit të sipërm. Menaxherët e faturimit shohin hollësitë e pagesës dhe afatet; anëtarët e tjerë drejtohen te administratori i organizatës. Pas afatit, askush në organizatë nuk mund të përdorë Nessie derisa vendet të paguhen. Faturimi dhe dalja mbeten të disponueshme. Paguani, kontrolloni sërish dhe përsëritni veprimin fillestar."
     ]
   }
 }
