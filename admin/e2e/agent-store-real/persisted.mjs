@@ -9,8 +9,9 @@ import { DOCUMENT, INSTRUCTIONS, PROCEDURE, RULES } from './seed.mjs'
 export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token, visibility = 'team') => {
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id } })
   assert.equal(agent.visibility, visibility, `hired ${visibility === 'private' ? 'just for its owner' : 'for the team'}`)
-  assert.deepEqual([agent.ownerUserId, agent.teamId, agent.organizationId, agent.model, agent.provider],
-    [ownerId, scope.teamId, scope.organizationId, 'store-installed', 'openai'])
+  assert.deepEqual(
+    [agent.ownerUserId, agent.teamId, agent.organizationId, agent.modelTier, agent.model, agent.provider],
+    [ownerId, scope.teamId, scope.organizationId, 'medium', null, null], 'the chosen level, never a named pair')
   assert.equal(agent.systemPrompt, null, 'the canonical documents own instructions')
   assert.equal(agent.speakingStyle, null, 'the canonical documents own working rules')
   const origin = await prisma.agentListingInstall.findUniqueOrThrow({ where: { agentId: id } })
@@ -74,8 +75,8 @@ export const invisible = async (slug, token, itemId) => {
   for (const suffix of ['', '/items', `/items/${itemId}`, '/avatar', '/install-plan', '/install']) {
     const result = await request(`/api/agent-store/listings/${slug}${suffix}`, {
       ...(suffix === '/install' ? { body: { apps: [], include: { checklists: true,
-        documents: true, learned: true, schedules: true }, model: 'store-installed',
-      modelSubscriptionId: null, name: 'Forbidden install', provider: 'openai', tools: [], visibility: 'team' },
+        documents: true, learned: true, schedules: true }, modelTier: 'medium',
+      modelSubscriptionId: null, name: 'Forbidden install', tools: [], visibility: 'team' },
       method: 'POST' } : {}), token,
     })
     assert.equal(result.status, 404, `${suffix}: ${JSON.stringify(result.body)}`)
@@ -99,7 +100,8 @@ export const runRecalls = async (prisma, model, scope, ownerToken, installer, ag
       where: { agentId, createdAt: { gte: startedAt }, threadId: channel.defaultThreadId } })
     assert.ok(run, 'the addressed agent started a durable run')
     assert.equal(run.status, 'completed', `run ${run.id}: ${run.status} ${run.errorMessage ?? ''}`)
-    const inference = model.calls.slice(before).filter((entry) => entry.body.model === 'store-installed')
+    // The Medium level runs on the deployment's model, `store-source` (NESSIE_MODEL_NAME).
+    const inference = model.calls.slice(before).filter((entry) => entry.body.model === 'store-source')
     assert.ok(inference.some((entry) => JSON.stringify(entry.body.messages).includes(PROCEDURE)),
       'the real worker inference request recalls the seeded procedure')
     return run.id

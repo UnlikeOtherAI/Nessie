@@ -107,10 +107,11 @@ export const install = async (person, slug, name, worksFor = 'team') => {
   await page.getByTestId('agent-listing-add').click()
   const form = page.getByTestId('install-listing-form')
   await form.getByLabel('Name').fill(name)
+  // The dialog starts on the level the listing was published on; the installer picks it in the real picker.
   const model = form.getByTestId('install-model').getByRole('combobox')
   await model.click()
-  await page.getByRole('listbox').getByText('store-installed', { exact: true }).click()
-  assert.equal(await model.inputValue(), 'store-installed')
+  await page.getByRole('listbox').getByText('Medium', { exact: true }).click()
+  assert.equal(await model.inputValue(), 'Medium')
   const hireFor = form.getByTestId('agent-hire-for')
   if (worksFor === 'me') await hireFor.getByRole('radio', { exact: true, name: 'Just me' }).click()
   assert.equal(await hireFor.getByRole('radio', { exact: true, name: worksFor === 'me' ? 'Just me' : 'The whole team' })
