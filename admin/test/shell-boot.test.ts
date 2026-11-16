@@ -31,7 +31,7 @@ test('boot seeds the existing facade keys and a new team replaces every projecti
         siteAgentPilot: { enabled: false, canTeach: false },
       }
       seedShellBoot(client, boot)
-      assert.equal(client.getQueryData(authKeys.me), me)
+      assert.deepEqual(client.getQueryData(authKeys.me), me)
       assert.deepEqual(client.getQueryData(organizationKeys.current), boot.organization)
       assert.deepEqual(client.getQueryData(themeSettingsKeys.scope(me.user.id, me.context.organizationId, team)),
         boot.themes)

@@ -2,7 +2,9 @@ import type { FastifyInstance } from 'fastify'
 import { ShellBootQuerySchema, ShellBootSchema,
   type ShellBoot, type ShellBootMembers, type ShellBootRefusal } from '@nessie/schemas'
 import { createApiResponse, parseInput, parseOutput, sendApiError, type ApiFailure } from '../lib/api.js'
-import { apiFailureOf, unexpectedApiFailure } from '../lib/error-handler.js'
+import { CompositeReadError as ShellBootReadError, readCompositeMember, readCompositeOptionalMember,
+  compositeFailureOf, reportCompositeMemberFailure } from '../lib/composite-read.js'
+export { CompositeReadError as ShellBootReadError } from '../lib/composite-read.js'
 import { reportApiResponseFailure } from '../lib/error-reporting.js'
 import { timeAdmission } from '../lib/request-timing.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
@@ -25,12 +27,6 @@ export type ShellBootOperations = {
   [Key in keyof ShellBootMembers]: (read: BootRead) => Promise<ShellBootMembers[Key]>
 }
 
-export class ShellBootReadError extends Error {
-  constructor(readonly member: keyof ShellBootMembers, cause: unknown) {
-    super('Shell boot read failed', { cause })
-  }
-}
-
 const readMember = async <Key extends keyof ShellBootMembers>(
   operations: ShellBootOperations, member: Key, read: BootRead,
 ): Promise<ShellBootMembers[Key]> => {
@@ -49,13 +45,7 @@ const MEMBER_PATHS = { organization: '/api/organizations/current', themes: '/api
 const readOptionalMember = async <Key extends OptionalMember>(
   operations: ShellBootOperations, member: Key, read: BootRead, policy: FailurePolicy,
 ): Promise<{ data: ShellBootMembers[Key] } | { failure: ShellBootRefusal }> => {
-  try { return { data: await readMember(operations, member, read) } }
-  catch (error) {
-    if (!(error instanceof ShellBootReadError)) throw error
-    const failure = policy.resolve(error)
-    policy.report(member, failure)
-    return { failure }
-  }
+  return readCompositeOptionalMember(member, () => operations[member](read), policy.resolve, policy.report)
 }
 
 export const readShellBoot = async (operations: ShellBootOperations, read: BootRead,
@@ -110,13 +100,8 @@ export const registerShellBootRoute = (
         actor, authenticatedState, uoaReadScope: requestUoaReadOf(actor), ...query,
         ip: request.ip, origin: request.headers.origin,
       }, heldRefusal, {
-        resolve: (failure) => {
-          try {
-            return knownFailureOf?.(failure) ?? apiFailureOf(failure.cause)
-              ?? unexpectedApiFailure(request, failure.cause)
-          } catch (error) { return unexpectedApiFailure(request, error) }
-        },
-        report: (member, failure) => reportApiResponseFailure(request, failure.status, MEMBER_PATHS[member]),
+        resolve: (failure) => compositeFailureOf(request, failure, knownFailureOf),
+        report: (member, failure) => reportCompositeMemberFailure(request, MEMBER_PATHS[member], failure),
       }))
     } catch (error) {
       if (!(error instanceof ShellBootReadError)) throw error

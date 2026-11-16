@@ -3,7 +3,7 @@ import { MeResponseSchema, OrganizationSummarySchema } from './identity.js'
 import { ThemeSettingsSchema } from './custom-theme.js'
 import { BillingAccessSchema } from './billing-access.js'
 import { SiteAgentPilotSchema } from './site-agent-chat.js'
-import { ApiErrorSchema } from '@nessie/executor-protocol/api'
+import { CompositeRefusalSchema, validateCompositeOutcomes } from './composite.js'
 
 export const ShellBootQuerySchema = z.object({
   host: z.string().trim().min(1).max(253).optional(),
@@ -21,9 +21,7 @@ export const ShellBootMembersSchema = z.object({
   siteAgentPilot: SiteAgentPilotSchema,
 })
 export type ShellBootMembers = z.infer<typeof ShellBootMembersSchema>
-export const ShellBootRefusalSchema = ApiErrorSchema.shape.error.extend({
-  status: z.number().int().min(400).max(599),
-})
+export const ShellBootRefusalSchema = CompositeRefusalSchema
 export type ShellBootRefusal = z.infer<typeof ShellBootRefusalSchema>
 export const ShellBootSchema = ShellBootMembersSchema.extend({
   organization: OrganizationSummarySchema.optional(),
@@ -35,10 +33,6 @@ export const ShellBootSchema = ShellBootMembersSchema.extend({
     billingAccess: ShellBootRefusalSchema.optional(), tenantTeam: ShellBootRefusalSchema.optional(),
     siteAgentPilot: ShellBootRefusalSchema.optional() }).optional(),
 }).superRefine((value, context) => {
-  for (const key of ['organization', 'themes', 'billingAccess', 'tenantTeam', 'siteAgentPilot'] as const) {
-    if ((value[key] === undefined) === (value.refusals?.[key] === undefined)) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: [key], message: 'Expected an answer or its refusal' })
-    }
-  }
+  validateCompositeOutcomes(value, ['organization', 'themes', 'billingAccess', 'tenantTeam', 'siteAgentPilot'], context)
 })
 export type ShellBoot = z.infer<typeof ShellBootSchema>
