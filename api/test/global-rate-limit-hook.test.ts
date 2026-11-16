@@ -224,3 +224,12 @@ test('a route with no bucket and no public flag consults no limiter', async () =
 
   await app.close()
 })
+
+
+test('shell boot shares the auth metadata rate bucket', async () => {
+  const { resolveGlobalRateLimitBucket } = await import('../src/routes/auth-rate-limit.js')
+  const input = { method: 'GET', isPublic: true }
+  assert.equal(resolveGlobalRateLimitBucket({ ...input, routePath: '/api/shell/boot' }),
+    resolveGlobalRateLimitBucket({ ...input, routePath: '/api/auth/me' }))
+  assert.equal(resolveGlobalRateLimitBucket({ ...input, routePath: '/api/shell/boot' }), 'authMeIp')
+})

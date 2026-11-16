@@ -9,18 +9,22 @@ export const BillingLocaleQuerySchema = z.object({
   locale: z.enum(BILLING_CUSTOMER_LOCALES).default('en-US'),
 }).strict()
 
+export const billingFailureOf = (error: unknown) => error instanceof UoaBillingError
+  ? { status: error.statusCode, code: error.code, message: error.message } : null
+
 export const sendBillingError = (
   reply: FastifyReply,
   error: unknown,
 ): FastifyReply | null => {
-  if (!(error instanceof UoaBillingError)) return null
-  reply.log.warn({
+  const failure = billingFailureOf(error)
+  if (!failure) return null
+  if (error instanceof UoaBillingError) reply.log.warn({
     billingErrorCode: error.code,
     statusCode: error.statusCode,
     upstreamStatusCode: error.upstream?.statusCode,
     upstreamErrorCode: error.upstream?.code,
   }, 'Billing request refused')
-  sendApiError(reply, error.statusCode, error.code, error.message)
+  sendApiError(reply, failure.status, failure.code, failure.message)
   return reply
 }
 
