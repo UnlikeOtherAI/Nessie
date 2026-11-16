@@ -118,6 +118,17 @@ A local recognition failure does not retry through Ledger. Inference is
 serialized; the desktop API returns a busy response instead of accumulating
 audio jobs, including while a dictation's segment is being recognized. Cloud (Ledger) dictation sends each closed segment as its own `/api/voice/transcriptions` request and inserts the joined text once at Stop.
 
+On phones the native recorder (`startRecording`) applies the same rule and emits
+each closed segment as a `recordingSegment` event (`{ audioBase64, index }`,
+in order, emitted before `stopRecording` resolves). `stopRecording` returns
+`{ tail, segments }`: the open tail (possibly empty) and how many segments were
+emitted, so the app waits up to three seconds for one still crossing the bridge
+and fails rather than finishing without it. At an hour native
+stops capturing and emits `recordingLimit`; the app then stops as if Stop were
+pressed. The app recognizes segments through `DictationSegments` with the
+`transcribeSegment` bridge action; a missing segment index fails the dictation.
+The app's screen and the computer keyboard show elapsed recording time.
+
 ## Mac and Windows local API
 
 The loopback API is on by default and starts with the app, Nessie desktop or

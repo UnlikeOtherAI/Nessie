@@ -4,7 +4,8 @@ import { Alert, AppState, DeviceEventEmitter, Linking, Modal, PermissionsAndroid
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { dictationCore, dictationMicrophone } from '../../modules/nessie-dictation'
 import { DictationCapture } from '../lib/dictation-capture'
-import { transcribeLocalDictation, localDictation } from '../lib/local-dictation'
+import { localDictationSegments, localDictation } from '../lib/local-dictation'
+import { useElapsed } from '../lib/dictation-elapsed'
 import type { DictationStatus } from '../../../native/dictation/contract'
 import strings from '../../../native/dictation/ui/strings.json'
 import mobileStrings from '../../../native/dictation/ui/mobile-strings.json'
@@ -26,8 +27,11 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   const [recording, setRecording] = useState(false)
   const [busy, setBusy] = useState(false)
   const [starting, setStarting] = useState(false)
+  const segmentFailed = useRef<() => void>(() => undefined)
   const [capture] = useState(() => new DictationCapture(dictationMicrophone, () => AppState.currentState === 'active',
-    (phase) => { setRecording(phase === 'recording'); setStarting(phase === 'starting' || phase === 'stopping') }))
+    (phase) => { setRecording(phase === 'recording'); setStarting(phase === 'starting' || phase === 'stopping') },
+    () => localDictationSegments(), () => segmentFailed.current()))
+  const elapsed = useElapsed(recording)
   const keyboardId = useRef<string | null>(null)
   const transcription = useRef<AbortController | null>(null)
   const generation = useRef(0)
@@ -119,9 +123,9 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     await act(async () => {
       const controller = new AbortController()
       transcription.current = controller
-      const audioBase64 = await capture.stop()
-      if (audioBase64 === null) return
-      const result = await transcribeLocalDictation(audioBase64, controller.signal).catch((error: unknown) => {
+      const recording = await capture.stop()
+      if (recording === null) return
+      const result = await recording.segments.finish(recording.tail, controller.signal).catch((error: unknown) => {
         if (controller.signal.aborted) return null
         throw error
       })
@@ -139,13 +143,23 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     }
     stopLock.current = false; setBusy(false)
   }
+  // A dictation runs until Stop. Native reports its closed segments, and the hour limit as a Stop.
+  const latestStop = useRef(stop)
+  latestStop.current = stop
+  segmentFailed.current = () => {
+    generation.current += 1
+    transcription.current?.abort()
+    const id = keyboardId.current; keyboardId.current = null
+    if (id) void dictationMicrophone.keyboardRetry(id).catch(() => undefined)
+    void capture.cancel().finally(() => setFailed(true)).catch(() => undefined)
+  }
   useEffect(() => {
-    if (!recording) return undefined
-    const timer = setTimeout(() => { void stop() }, 55_000)
-    return () => clearTimeout(timer)
-    // The recording owns this timer; status polling must not restart it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recording])
+    const segments = dictationMicrophone.addListener('recordingSegment', (segment) => capture.segment(segment))
+    const limit = dictationMicrophone.addListener('recordingLimit', () => {
+      if (capture.recording) void latestStop.current()
+    })
+    return () => { segments.remove(); limit.remove() }
+  }, [capture])
   const start = () => act(async () => {
     if (startLock.current || stopLock.current || recording) return
     startLock.current = true
@@ -205,6 +219,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
           <Text style={styles.status} accessibilityLiveRegion="polite">
             {t[busy ? 17 : recording ? 16 : ready ? status?.enabled ? 15 : 31 : status?.phase === 'unsupported' ? 58 : downloading ? 19 : 32]}
           </Text>
+          {elapsed ? <Text style={[styles.clock, { color: colours.muted }]}>{elapsed}</Text> : null}
           {timedOut ? <Text accessibilityRole="alert">{m[5]}</Text> : null}
           {!ready && !timedOut ? <><Text>{t[0]}</Text><Text style={{ color: colours.muted }}>{t[27]}</Text>
             {downloading ? <>
@@ -269,7 +284,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   </Modal>
 }
 const styles = StyleSheet.create({
-  result: { gap: 12 },
+  result: { gap: 12 }, clock: { fontSize: 15, fontVariant: ['tabular-nums'] },
   safe: { flex: 1 }, body: { padding: 20, gap: 18, width: '100%', maxWidth: 700, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12 },
   brand: { fontSize: 13, fontWeight: '600', letterSpacing: 1 }, heading: { fontSize: 30, lineHeight: 38, fontWeight: '700' },

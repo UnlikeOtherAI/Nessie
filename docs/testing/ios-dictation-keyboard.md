@@ -235,8 +235,8 @@ checks the segment rule itself: the quiet-window split in the last 5 seconds (in
 the gap, ties to the latest, unchanged carry-over), the half-second pause close
 only after 15 seconds, the 1% threshold, the tail, and that odd-sized capture
 chunks lose no samples. The same segmenter drives in-app recording, which emits
-`recordingSegment` per closed segment, returns only the tail from
-`stopRecording()`, and emits `recordingLimit` at the one-hour core cap.
+`recordingSegment` (`{ audioBase64, index }`) per closed segment, returns only
+the tail and the emitted segment count from `stopRecording()`, and emits `recordingLimit` at the one-hour core cap.
 
 Physical qualification must activate the microphone from the host with a verified
 local model, return to another app, Record/Finish/insert twice (one dictation
