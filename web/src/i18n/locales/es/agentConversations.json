@@ -29,6 +29,22 @@
       "Sin mención, Jev, el modelo de decisión de Nessie, valora si un mensaje necesita un agente. <strong>Detalles</strong> → <strong>Cómo responden los agentes</strong> fija esas opciones para el canal: qué reacciones pueden usar los agentes y qué decisiones dan lugar a trabajo de seguimiento."
     ]
   },
+  "direct": {
+    "title": "Hablar a solas con un agente compartido",
+    "intro": "Tu propia conversación con un agente compartido, que se abre con <strong>Abrir conversación</strong> en su página, es privada para ti. Allí el agente puede usar lo que tú mismo podrías usar, siempre que todo lo privado que lea allí venga de ti.",
+    "items": [
+      "<strong>Investigación.</strong> Puede iniciar una investigación a partir de lo que escribiste, si puede hacer investigaciones. Solo pueden leer el informe las personas que pueden leer aquello en lo que se basó la investigación.",
+      "<strong>Registros de clientes.</strong> Si puede usar registros de clientes, los lee como tú y puede guardar por ti una vigilancia sobre un registro. Solo cambia un registro cuando pediste exactamente ese cambio.",
+      "<strong>Documentos, tickets y próximos pasos.</strong> Cuando lo pides exactamente, puede comentar un documento, crear o actualizar un ticket, añadir un próximo paso de un cliente o preparar mensajes en la Bandeja de salida."
+    ],
+    "notes": [
+      "Lo que el agente escribe allí es tuyo hasta que lo compartas. Un borrador o informe hecho a partir de tu conversación puedes leerlo tú, no el resto del equipo.",
+      "Desde allí no envía correo. Envíalo tú, o pídeselo al agente en la conversación de un proyecto.",
+      "Desde allí no usa el navegador del equipo.",
+      "Una programación que hace allí informa a esa conversación.",
+      "En un canal privado o una conversación de grupo puede haber palabras privadas de otra persona en la ejecución. Entonces el agente las mantiene donde se escribieron, y lo anterior no se aplica."
+    ]
+  },
   "watch": {
     "title": "Mira cómo trabaja",
     "text": "Mientras un agente trabaja, una burbuja al final de la conversación muestra su nombre y su último pensamiento. Selecciónala para abrir el proceso de pensamiento: cada paso, herramienta y resultado hasta ese momento. La página del agente muestra lo mismo en <strong>Actividad</strong> → <strong>Ahora mismo</strong>.",

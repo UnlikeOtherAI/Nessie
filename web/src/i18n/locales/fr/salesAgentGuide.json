@@ -38,7 +38,7 @@
       },
       {
         "term": "Outils de la Boîte d’envoi",
-        "meaning": "<strong>Préparer les messages clients</strong>, <strong>Lire les messages renvoyés</strong> et <strong>Réécrire les messages clients</strong>. Ils placent des messages dans la Boîte d’envoi ; aucun ne les envoie."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> et <strong>Rewrite Client Messages</strong>. Ils placent des messages dans la Boîte d’envoi, lisent chacune de ses listes et réécrivent ce que vous renvoyez ; aucun ne les envoie."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "Le CRM de l’équipe. Voir <crm>Contacts et CRM</crm>.",
       "Un canal d’e-mail ou un numéro de téléphone dans Clients d’où partiront les messages. Voir <channels>Canaux clients</channels>.",
       "Un propriétaire ou administrateur de l’organisation à solliciter, pour les outils que seuls eux peuvent accorder."
+    ]
+  },
+  "hire": {
+    "title": "Ou embauchez le Directeur commercial",
+    "text": [
+      "Au lieu de créer votre propre agent à l’étape suivante, vous pouvez embaucher le <strong>Directeur commercial</strong> proposé par Nessie. Il suit la méthode de vente de Nessie, qu’il lit au début de chaque tâche. Il devient un agent partagé ordinaire de votre équipe, que vous pouvez modifier."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> › <strong>Boutique d’agents</strong> et, sous <strong>Proposés par Nessie</strong>, appuyez sur <strong>Embaucher</strong> sur la fiche du <strong>Directeur commercial</strong>.",
+      "Sur sa page, parcourez <strong>Pour commencer</strong> : ajoutez-le à la conversation d’un projet, donnez-lui un rôle sur un canal Clients, autorisez-le à faire des recherches et à lire les fiches clients. Chaque ligne ouvre l’endroit où cela se règle.",
+      "Donnez-lui ensuite la liste dans Documents et la mission, comme dans les étapes ci-dessous."
+    ],
+    "after": [
+      "Tant que Nessie n’a pas publié la méthode de vente, la fiche indique que le Directeur commercial n’est pas encore disponible, et il ne peut pas être embauché. Plus de détails sur l’embauche et chaque ligne : <hire>Embaucher un agent fourni par Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Ouvrez <strong>Admin</strong> › <strong>Clients</strong>, puis le canal d’e-mail ou le numéro de téléphone d’où partiront les messages.",
       "Sous <strong>Agents</strong>, appuyez sur <strong>Choisir un agent</strong> et sélectionnez-le. Sur un canal d’e-mail, choisissez <strong>Sur demande</strong> : « Lit et rédige lorsqu’on le lui demande. Relisez l’e-mail et appuyez vous-même sur Envoyer. » Sur les autres canaux, le même rôle s’appelle <strong>Aide sur demande</strong>.",
       "Appuyez sur <strong>Ajouter l’agent</strong>. Conservez tout agent qui répond déjà sur le canal ; celui-ci n’aide que sur demande.",
-      "Dans l’onglet <strong>Accès</strong> de l’agent, recherchez les outils pour <strong>client</strong> et vérifiez que <strong>Préparer les messages clients</strong>, <strong>Lire les messages renvoyés</strong> et <strong>Réécrire les messages clients</strong> sont activés."
+      "Dans l’onglet <strong>Accès</strong> de l’agent, recherchez les outils pour <strong>client</strong> et vérifiez que <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> et <strong>Rewrite Client Messages</strong> sont activés."
     ],
     "after": [
       "Les outils et le canal sont deux étapes distinctes. Avec les outils activés mais l’agent absent du canal, il n’a nulle part d’où préparer des messages.",
@@ -151,7 +165,7 @@
       "Modifiez le texte si vous le souhaitez, puis envoyez-le, planifiez-le, ou laissez-le à la personne qui répond sur ce canal."
     ],
     "after": [
-      "Le texte est faux ? <strong>Renvoyer à l’agent…</strong> avec une note. L’agent la lit grâce à <strong>Lire les messages renvoyés</strong> et renvoie une réécriture marquée <strong>Réécrit</strong>.",
+      "Le texte est faux ? <strong>Renvoyer à l’agent…</strong> avec une note. L’agent la lit avec <strong>Read The Outbox</strong> et renvoie une réécriture marquée <strong>Réécrit</strong>.",
       "Les preuves sont fausses, par exemple la mauvaise ligne ou la mauvaise entreprise ? Une réécriture ne modifie que l’objet, le texte et la raison, pas les preuves. Appuyez sur <strong>Ignorer</strong>, indiquez à l’agent ce qui était faux, et demandez-lui de préparer un remplaçant comme nouvelle demande, en précisant dans sa raison quel message il remplace. L’ancienne demande détient déjà cette adresse et ne l’acceptera pas deux fois. Un message ignoré reste sous <strong>Ignorés</strong> ; il est mis de côté, et non supprimé."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Bon à savoir",
     "items": [
-      "La préparation n’envoie rien. Seule une personne qui peut répondre sur ce canal peut envoyer ses messages.",
+      "La préparation n’envoie rien. Toute l’équipe peut lire la Boîte d’envoi, mais seule une personne qui peut répondre sur ce canal peut en envoyer les messages.",
       "<strong>Vérifier l’accès</strong>, dans l’onglet <strong>Accès</strong> de l’agent, indique en termes simples ce qu’il peut atteindre et pourquoi.",
       "La recherche de l’agent fonctionne avec son modèle et utilise les crédits de votre équipe, sauf si son modèle tourne sur un de vos ordinateurs : voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>.",
-      "Les messages de la Boîte d’envoi concernent une seule personne chacun. Pour envoyer le même message à une liste entière, utilisez un lot de prospection : voir <outreach>Prospection et Boîte d’envoi</outreach>."
+      "Les messages de la Boîte d’envoi concernent une seule personne chacun. Pour envoyer le même message à une liste entière, utilisez un lot de prospection : voir <outreach>Prospection et Boîte d’envoi</outreach>.",
+      "L’agent lit la Boîte d’envoi de ses canaux dans chaque liste, y compris ce qui a été envoyé, si c’est arrivé et si le client a répondu. Son travail planifié peut aussi lire Clients : une revue hebdomadaire n’a donc besoin de personne. Dans un travail planifié, les fiches clients sont lues comme la personne qui a créé la planification.",
+      "La Boîte d’envoi contient des e-mails et des SMS. Un premier message à une entreprise sur Facebook ou Instagram part plutôt du navigateur de l’équipe, pendant que vous êtes avec l’agent dans la conversation du projet. L’agent vous montre le compte et les mots exacts, et n’envoie qu’après votre accord. Nessie ne redemande pas avant l’envoi : relisez donc les mots avant d’accepter. Il envoie un message à la fois, jamais en masse ni selon une planification. Le navigateur de l’équipe demande une autorisation d’un propriétaire ou d’un administrateur : voir <browsers>agents avec navigateurs</browsers>."
     ]
   }
 }

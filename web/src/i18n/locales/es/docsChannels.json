@@ -29,7 +29,7 @@
       "En <strong>Hazlo tuyo</strong>, elige el color, el icono, la esquina, el texto del botón y el mensaje de bienvenida.",
       "Abre <strong>Idiomas y traducciones</strong>. Elige <strong>En Nessie</strong> para introducir traducciones por idioma, incluidas etiquetas y mensajes del formulario, o <strong>En mi sitio web</strong> para asignar tus claves existentes. El ejemplo de conexión explica al desarrollador cómo conectar el traductor del sitio. El idioma automático sigue primero la página y luego el navegador; las traducciones que faltan usan el idioma de respaldo o el texto integrado.",
       "En <strong>Antes de que escriban</strong>, decide si pides un nombre y un correo, y si los visitantes deben aceptar tus condiciones.",
-      "En <strong>Quién responde</strong>, añade a las personas que contestan y, bajo <strong>Responde desde estas carpetas</strong>, las carpetas de Documentos de las que puede responder el agente. Sin ninguna carpeta, cada chat va a tu equipo.",
+      "En <strong>Quién responde</strong>, añade a las personas que contestan, elige el agente que responde a los visitantes y, bajo <strong>Responde desde estas carpetas</strong>, las carpetas de Documentos de las que puede responder. Allí también se fijan las instrucciones del agente para este chat. Sin ninguna carpeta, cada chat va a tu equipo.",
       "En <strong>Mantenlo seguro</strong>, añade tu web en <strong>Sitios web permitidos</strong> y define cuántas respuestas automáticas al día puede enviar.",
       "En <strong>Ponlo en tu web</strong>, pulsa <strong>Copiar código</strong> y pega la línea en tu sitio, justo antes de la etiqueta de cierre del body."
     ],
@@ -37,7 +37,8 @@
       "La página muestra <strong>En directo en …</strong> cuando el globo se carga en tu sitio. Los mensajes llegan a la bandeja de Clientes.",
       "En <strong>Mostrar en</strong>, selecciona Móvil, Tableta u Ordenador. Las tres opciones están seleccionadas inicialmente; desmárcalas todas para ocultar el chat en todas partes. Se usa el ancho del navegador: móvil por debajo de 768 px, tableta de 768 a 1023 px y ordenador desde 1024 px. La vista previa del diseño sigue visible.",
       "Todo lo de la página de diseño se guarda a medida que lo cambia. Para cambiar el chat más adelante, ábralo desde <strong>Canales</strong> o pulse <strong>Configuración del canal</strong> en la bandeja de entrada cuando solo muestre ese chat.",
-      "Para quitar el globo de tu web, desactiva <strong>Mostrar en tu sitio web</strong> en <strong>Ponlo en tu web</strong>. Desaparece en pocos minutos y sus conversaciones se quedan en la bandeja de entrada."
+      "Para quitar el globo de tu web, desactiva <strong>Mostrar en tu sitio web</strong> en <strong>Ponlo en tu web</strong>. Desaparece en pocos minutos y sus conversaciones se quedan en la bandeja de entrada.",
+      "Mientras ningún agente responde a los visitantes, el estado de la página dice <strong>Ningún agente responde todavía a los visitantes</strong>, y tu equipo responde todos los chats en la bandeja de entrada."
     ],
     "figure": {
       "alt": "La página de diseño del chat de la web, con los pasos a la izquierda y una vista previa en directo del globo y el panel del chat a la derecha.",
@@ -79,12 +80,30 @@
     "title": "Elige quién responde",
     "text": [
       "En la página de un canal, <strong>Quién puede responder</strong> enumera a las personas: un <strong>Responsable</strong> lee y responde, y un <strong>Gestor</strong> además decide quién tiene acceso y cómo se configura el canal. Pulsa <strong>Añadir una persona</strong>, elige un <strong>Rol</strong> y pulsa <strong>Añadir acceso</strong>.",
-      "En <strong>Agentes</strong>, pulsa <strong>Elegir un agente</strong>, elige su rol y pulsa <strong>Añadir agente</strong>. Un agente por canal redacta o responde. Cualquiera del equipo puede tomar una conversación de manos del agente en cualquier momento."
+      "En <strong>Agentes</strong>, pulsa <strong>Elegir un agente</strong>, elige su rol y pulsa <strong>Añadir agente</strong>. Un agente por canal redacta o responde; los demás agentes del canal ayudan cuando se les pide o solo leen. Cualquiera del equipo puede tomar una conversación de manos del agente en cualquier momento.",
+      "Todo agente de un canal puede leerlo: las conversaciones del canal, sus mensajes en cada lista de la Bandeja de salida, también los enviados, y sus lotes de envío masivo. Los lee cuando alguien se lo pide y en su trabajo programado. Un agente con <strong>Solo lectura</strong> se queda ahí. Los demás roles además ayudan, redactan o responden.",
+      "Cuando nadie en el canal redacta ni responde, el selector de agente ofrece <strong>O contrata al director de ventas de Nessie</strong>. Consulta <hire>Contratar un agente que ofrece Nessie</hire>."
     ],
     "figure": {
       "alt": "La sección Agentes de la página de un canal, con un agente configurado para responder automáticamente y los tres roles entre los que elegir.",
       "caption": "Cada agente de un canal tiene un solo rol, desde ayudar cuando se le pide hasta responder automáticamente."
     }
+  },
+  "instructions": {
+    "title": "Dile al agente cómo responder en este canal",
+    "text": [
+      "Un agente que redacta o responde en un canal tiene un cuadro bajo su rol: <strong>Instrucciones para las respuestas a clientes en este canal</strong>. Escribe ahí lo que solo vale para este canal, como el tono, qué ofrecer y cuándo pasar la conversación a una persona. Las instrucciones propias del agente se siguen aplicando."
+    ],
+    "steps": [
+      "Abre la página del canal y busca al agente en <strong>Agentes</strong>. En un chat web está en el paso <strong>Quién responde</strong>.",
+      "Dale <strong>Borradores para aprobar</strong> o <strong>Responde automáticamente</strong>, o <strong>Borrador</strong> en el correo. El cuadro aparece bajo el rol.",
+      "Escribe las instrucciones. Se guardan mientras escribes."
+    ],
+    "after": [
+      "El agente las recibe cada vez que llega un mensaje de un cliente a este canal, separadas de lo que escribió el cliente. No le llegan en ningún otro sitio.",
+      "Pueden tener hasta 4000 caracteres. Vacía el cuadro para quitarlas.",
+      "La pestaña <strong>Acceso</strong> del agente, en <strong>Canales de Clientes</strong>, lista todos los canales en los que está y si tiene instrucciones en ellos."
+    ]
   },
   "services": {
     "title": "Deja que los clientes pidan cosas",
@@ -118,6 +137,10 @@
       {
         "term": "Necesita volver a conectarse",
         "meaning": "El servicio dejó de aceptar el acceso de Nessie. Pulsa <strong>Volver a conectar</strong>."
+      },
+      {
+        "term": "Solo lectura",
+        "meaning": "El agente lee las conversaciones del canal, sus mensajes de la Bandeja de salida y sus envíos masivos. Nunca responde, redacta ni prepara mensajes."
       }
     ]
   },

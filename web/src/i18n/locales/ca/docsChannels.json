@@ -29,7 +29,7 @@
       "A <strong>Fes-lo teu</strong>, tria el color, la icona, la cantonada, el text del botó i el missatge de benvinguda.",
       "Obriu <strong>Idiomes i traduccions</strong>. Trieu <strong>A Nessie</strong> per introduir traduccions per idioma, incloses les etiquetes i els missatges del formulari, o <strong>Al meu lloc web</strong> per assignar les claus existents. L’exemple de connexió explica al desenvolupador com connectar el traductor del lloc. L’idioma automàtic segueix primer la pàgina i després el navegador; les traduccions que falten utilitzen l’idioma de reserva o el text integrat.",
       "A <strong>Abans que escriguin</strong>, decideix si demanes un nom i un correu electrònic, i si els visitants han d'acceptar les teves condicions.",
-      "A <strong>Qui respon</strong>, afegeix les persones que contesten i, sota <strong>Respon des d'aquestes carpetes</strong>, les carpetes de Documents des de les quals pot respondre l'agent. Sense cap carpeta, cada xat va a l'equip.",
+      "A <strong>Qui respon</strong>, afegeix les persones que contesten, tria l'agent que respon els visitants i, sota <strong>Respon des d'aquestes carpetes</strong>, les carpetes de Documents des de les quals pot respondre. Allà també es fixen les instruccions de l'agent per a aquest xat. Sense cap carpeta, cada xat va a l'equip.",
       "A <strong>Mantén-lo segur</strong>, afegeix la teva web sota <strong>Llocs web permesos</strong> i defineix quantes respostes automàtiques al dia pot enviar.",
       "A <strong>Posa-ho a la teva web</strong>, prem <strong>Copia el codi</strong> i enganxa la línia a la teva web, just abans de l'etiqueta de tancament del body."
     ],
@@ -37,7 +37,8 @@
       "La pàgina mostra <strong>En línia a …</strong> quan la bombolla es carrega a la teva web. Els missatges arriben a la safata de Clients.",
       "A <strong>Show on</strong>, selecciona mòbil, tauleta i/o ordinador. Inicialment estan seleccionades les tres opcions; desmarca-les totes per amagar el xat a tot arreu. Es fa servir l’amplada del navegador: mòbil per sota de 768 px, tauleta de 768 a 1023 px i ordinador a partir de 1024 px. La previsualització del disseny continua visible.",
       "Tot el que hi ha a la pàgina de disseny es desa a mesura que ho canvieu. Per canviar el xat més endavant, cal obrir-lo des de <strong>Canals</strong>, o prémer <strong>Configuració del canal</strong> a la safata d'entrada quan només mostra aquest xat.",
-      "Per treure la bombolla de la teva web, cal desactivar <strong>Mostra-ho a la teva web</strong> a <strong>Posa-ho a la teva web</strong>. Desapareix en pocs minuts i les converses es queden a la safata d'entrada."
+      "Per treure la bombolla de la teva web, cal desactivar <strong>Mostra-ho a la teva web</strong> a <strong>Posa-ho a la teva web</strong>. Desapareix en pocs minuts i les converses es queden a la safata d'entrada.",
+      "Mentre cap agent no respon els visitants, l'estat de la pàgina diu <strong>Cap agent respon encara els visitants</strong>, i el teu equip respon cada xat a la safata d'entrada."
     ],
     "figure": {
       "alt": "La pàgina de disseny del xat web, amb els passos a l'esquerra i una vista prèvia en directe de la bombolla i el panell del xat a la dreta.",
@@ -79,12 +80,30 @@
     "title": "Tria qui respon",
     "text": [
       "A la pàgina d'un canal, <strong>Qui pot respondre</strong> enumera les persones: un <strong>Responedor</strong> llegeix i respon, un <strong>Gestor</strong> també decideix qui té accés i com està configurat el canal. Prem <strong>Afegeix una persona</strong>, tria un <strong>Rol</strong> i prem <strong>Afegeix l'accés</strong>.",
-      "Sota <strong>Agents</strong>, prem <strong>Tria un agent</strong>, tria'n el rol i prem <strong>Afegeix l'agent</strong>. Un agent per canal redacta o respon. Qualsevol persona de l'equip pot prendre una conversa de l'agent en qualsevol moment."
+      "Sota <strong>Agents</strong>, prem <strong>Tria un agent</strong>, tria'n el rol i prem <strong>Afegeix l'agent</strong>. Un agent per canal redacta o respon; els altres agents del canal ajuden quan se'ls demana o només llegeixen. Qualsevol persona de l'equip pot prendre una conversa de l'agent en qualsevol moment.",
+      "Tot agent d'un canal el pot llegir: les converses del canal, els seus missatges a cada llista de la Safata de sortida, també els enviats, i els seus lots de contacte. Els llegeix quan algú li ho demana i en la seva feina programada. Un agent amb <strong>Només lectura</strong> s'atura aquí. Els altres rols també ajuden, redacten o responen.",
+      "Quan ningú del canal redacta ni respon, el selector d'agent ofereix <strong>O contracta el Director de vendes que ofereix Nessie</strong>. Consulta <hire>Contracta un agent que ofereix Nessie</hire>."
     ],
     "figure": {
       "alt": "La secció Agents de la pàgina d'un canal, amb un agent configurat per respondre automàticament i els tres rols per triar.",
       "caption": "Cada agent d'un canal té un sol rol, des d'ajudar quan se li demana fins a respondre automàticament."
     }
+  },
+  "instructions": {
+    "title": "Digues a l'agent com ha de respondre en aquest canal",
+    "text": [
+      "Un agent que redacta o respon en un canal té una caixa sota el seu rol: <strong>Instruccions per a les respostes a clients en aquest canal</strong>. Escriu-hi el que només val per a aquest canal, com el to, què oferir i quan passar la conversa a una persona. Les instruccions pròpies de l'agent continuen aplicant-se."
+    ],
+    "steps": [
+      "Obre la pàgina del canal i troba l'agent a <strong>Agents</strong>. En un xat web, és al pas <strong>Qui respon</strong>.",
+      "Dona-li <strong>Esborranys per aprovar</strong> o <strong>Respon automàticament</strong>, o <strong>Esborrany</strong> al correu. La caixa apareix sota el rol.",
+      "Escriu les instruccions. Es desen mentre escrius."
+    ],
+    "after": [
+      "L'agent les rep cada vegada que arriba un missatge d'un client en aquest canal, separades del que ha escrit el client. No li arriben enlloc més.",
+      "Poden tenir fins a 4.000 caràcters. Buida la caixa per treure-les.",
+      "La pestanya <strong>Accés</strong> de l'agent, a <strong>Canals de Clients</strong>, llista tots els canals en què és i si hi té instruccions."
+    ]
   },
   "services": {
     "title": "Deixa que els clients demanin coses",
@@ -118,6 +137,10 @@
       {
         "term": "Cal tornar a connectar",
         "meaning": "El servei ha deixat d'acceptar l'accés de Nessie. Prem <strong>Torna a connectar</strong>."
+      },
+      {
+        "term": "Només lectura",
+        "meaning": "L'agent llegeix les converses del canal, els seus missatges de la Safata de sortida i el seu contacte. Mai no respon, redacta ni prepara missatges."
       }
     ]
   },
