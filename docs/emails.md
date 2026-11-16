@@ -45,7 +45,7 @@ The confirmed base domain is **nessie.works**.
 | --- | --- | --- |
 | Ordinary agent named Research | `research@design.acme.nessie.works` | `Research` |
 | Private agent named Scout | `scout@design.acme.nessie.works` | `Scout` |
-| Built-in team specialist | `agent-designer@design.acme.nessie.works` | `Agent Designer` |
+| Built-in team specialist | `agent-designer@design.acme.nessie.works` | `Head of HR` |
 | Jane Smith’s Personal Assistant | `jane.smith.pa@design.acme.nessie.works` | `Jane Smith.PA` |
 | A second Jane Smith in Acme | `jane.smith.2.pa@design.acme.nessie.works` | `Jane Smith.PA (2)` |
 
@@ -67,7 +67,7 @@ routing record, never an alternative human identity or organisation directory.
 Ordinary persistent agent names are unique within the selected team, not across
 the whole deployment or every team in the organisation. Compare names without
 case differences, leading/trailing whitespace or Unicode normalization differences.
-Enforce this atomically for creation, rename, Designer tools, imports and Store
+Enforce this atomically for creation, rename, Head of HR tools, imports and Store
 installation. A preflight check alone is insufficient when two creates race.
 Do not reveal the owner or name of an inaccessible private agent in a collision
 error. Existing duplicate names require explicit remediation. On 2026-10-13 the

@@ -13,7 +13,7 @@ export const EMAIL_TRIGGER_REPLY_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   { ...common, id: 'email_trigger_reply_permission_read', label: 'Read Automatic Reply Permission', safe: true,
     summary: 'Read this owner’s exact email trigger reply permission.', inputSchema: TriggerSchema,
     description: 'Inspect pending, active, expired or stopped permission for the requesting owner’s saved '
-      + 'Email received trigger. Only their own private PA or Agent Designer conversation can inspect it. '
+      + 'Email received trigger. Only their own private PA or Head of HR conversation can inspect it. '
       + 'Permission is separate from routing and from ordinary Gmail human Send approval.' },
   { ...common, id: 'email_trigger_reply_permission_request', label: 'Request Automatic Replies', safe: false,
     summary: 'Prepare an exact sender-scoped reply permission for owner review.', inputSchema: RequestSchema,

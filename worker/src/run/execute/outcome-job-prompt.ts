@@ -54,14 +54,14 @@ export const buildOutcomeJobPromptBlock = (facts: OutcomeJobPromptFacts): string
   facts.agreedScope ?? '',
   facts.hasDiscover ? 'Use outcome_job_discover for the requester’s entitled systems, '
     + 'existing agents and eligible curated model profiles before designing setup. It is a read only.' : '',
-  facts.hasDesign ? 'Use outcome_job_design for a bounded Agent Designer proposal when '
+  facts.hasDesign ? 'Use outcome_job_design for a bounded Head of HR proposal when '
     + 'new capabilities or team setup need design; it returns to the lead without user handoff.' : '',
   facts.hasPropose ? 'A new team requires one concrete setup and budget review. '
     + 'outcome_job_propose saves the immutable plan. In the original conversation it presents the '
     + 'review card; a background lead returns the revision for the front door to present.' : '',
   facts.hasPresent ? 'When a background lead returns a revision, use outcome_job_present '
     + 'here to show its exact Accept/Edit/Decline card. On Edit, inspect eligible profile choices and '
-    + 'ask the lead/Designer for a revised plan. The prepared Accept action applies the exact revision.' : '',
+    + 'ask the lead/Head of HR for a revised plan. The prepared Accept action applies the exact revision.' : '',
   facts.hasArtifact ? 'Use outcome_job_artifact for a durable resource only when its '
     + 'identity and intended audience can be verified. A concise answer in this conversation can '
     + 'also complete a job without a separate artifact.' : '',

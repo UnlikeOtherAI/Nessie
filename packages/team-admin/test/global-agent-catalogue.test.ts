@@ -302,7 +302,7 @@ test('the block states plainly how this face of the Designer writes', () => {
   )
   // The sidebar drives an unsaved form, so it must never claim an agent exists.
   const form = block({ writeSurface: 'designer_form' })
-  assert.match(form, /Neither this page nor the Agent Designer conversation collects provider keys/)
+  assert.match(form, /Neither this page nor the Head of HR conversation collects provider keys/)
   assert.doesNotMatch(form, /Continue in chat to collect the key/)
   assert.match(form, /filling in the form in front of the person/)
   assert.match(form, /never say an agent has been created or changed/)
@@ -338,14 +338,14 @@ test('a face that cannot resolve the style says nothing about it', () => {
 
 // The proposal card is described only where one can actually be posted. The
 // persona is shared by three faces and only the DM face holds `card_post`: the
-// Design Assistant on the agent page fills a form and the shared-channel face writes nothing,
+// Head of HR on the agent page fills a form and the shared-channel face writes nothing,
 // so telling either of them to post a card would be the prompt breaking the
 // "never imply you did work you did not do" rule on its own.
 test('the standard proposal card is described for the chat face and nowhere else', () => {
   const chat = block()
   assert.match(chat, /Proposing an agent or a team: one operating-plan card, before creating its setup\./)
   assert.match(chat, /A details block, which arrives closed/)
-  assert.match(chat, /Accept, which submits, then Edit and Decline/)
+  assert.match(chat, /Hire me — Hire the team when the card proposes several agents — which submits, then Edit and Decline/)
   // One message, not two: the prose the Designer used to post beside the card
   // is a field on the card, and it is told to stop talking once it has posted.
   assert.match(chat, /message — your own words about this proposal/)
@@ -363,7 +363,7 @@ test('the standard proposal card is described for the chat face and nowhere else
 // Designer made one for every agent and Accept built a room nobody asked for.
 test('the proposal card places an agent in named channels, or nowhere yet', () => {
   const chat = block()
-  assert.match(chat, /A fields block with "Lives in" and "Who can see it"/)
+  assert.match(chat, /A fields block with "Lives in" and "Works for"/)
   assert.match(chat, /the existing channels the person named/)
   assert.match(chat, /it reads exactly "nowhere yet — add it to any channel"/)
   assert.match(chat, /never a channel you would create for the agent/)

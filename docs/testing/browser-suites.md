@@ -219,7 +219,7 @@ They run locally on request, never in GitHub Actions; the rules are in
   `pnpm --filter @nessie/admin test:e2e:agent-proposal-card`. A pure fixture
   suite — it drives the real card renderer over a stubbed presenter, so it
   needs no database. The manual project-usability lifecycle runs it after the
-  app-connect-scope suite. It pins the Agent Designer's standard proposal
+  app-connect-scope suite. It pins the Head of HR's standard proposal
   card: name and role, the three-line description, where the agent lives, the
   model dropdown, the tool/app fold that arrives closed, and a ticket-driven
   agent's "Starts work when" and "Runs on" rows — its machines by name only

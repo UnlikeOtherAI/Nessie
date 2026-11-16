@@ -3,7 +3,7 @@
 Mail arrivals use IMAP IDLE, Gmail Pub/Sub or Graph change notifications. Every
 account also retains a separate reconciliation poll, default ten minutes. Its
 existing account page owns the optional 1–1440 minute interval; personal owners
-and selected-team managers can edit it. The PA and Agent Designer mirror this
+and selected-team managers can edit it. The PA and the Head of HR mirror this
 control through `email_account_sync_settings` on a live requesting person's
 turn: omit `pollIntervalMinutes` to inspect, set integer 1–1440 to change, or
 set `null` to restore ten minutes. The output includes the saved, default and

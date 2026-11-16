@@ -631,7 +631,7 @@ launcher run only.
   because a grant belongs to one exact agent; Personal Assistant bootstrap
   config cannot inject them. Server provenance markers are also redacted from
   generic agent responses even though the locked database row retains them.
-  Agent Designer hides the protected switches and links owners to
+  The Head of HR hides the protected switches and links owners to
   Tools/Integrations.
 - **The bundle is derived, and readiness is not a grant.** The team's
   projections plus `deep_water_run_update` are managed as one explicit bundle
@@ -1330,7 +1330,7 @@ Generated plugins and execution environments are part of the same capability sys
 
 ## 5. Temporary Context and Tool Resolution
 
-> **Current implementation:** Builtin, MCP, executor, Designer, and voice
+> **Current implementation:** Builtin, MCP, executor, Head of HR, and voice
 > operations use the same `ToolCatalog` contract described in
 > [the unified catalog design](done/2026-09-28-unified-tool-catalog.md).
 > The always-visible gateway carries bounded capability briefs; its `open`

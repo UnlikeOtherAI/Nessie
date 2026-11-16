@@ -22,7 +22,7 @@ import { postAgentCard } from './agent-card-post.js'
  */
 
 const SURFACE_REFUSAL = 'Machine access is set up only by the person who set up the trigger, on their own turn, '
-  + 'in their own conversation with the Agent Designer or their Personal Assistant, or from the trigger\'s Machine '
+  + 'in their own conversation with the Head of HR or their Personal Assistant, or from the trigger\'s Machine '
   + 'access section. Say so, and name who can.'
 
 const requireAuthorSurface = (context: BuiltinToolRuntimeContext): AuthorizedActionContext => {

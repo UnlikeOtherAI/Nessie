@@ -57,7 +57,7 @@ file is the rule**.
   requester attribution and run-team scope for shared route predicates. Caller
   admission still decides whether the operation requires a live private turn.
 - **Project cleanup mirrors the ordinary project delete.** `project_delete`
-  is callable on the requester's live private PA or Designer turn, resolved
+  is callable on the requester's live private PA or Head of HR turn, resolved
   with `project_list`; ordinary grants, schedules and shared-room presences
   cannot invoke it. It uses `resolveLiveActingMember`, `canModifyProject` and
   the same `deleteProject` transaction as the UI. Soft deletion, selected-team
@@ -86,7 +86,7 @@ file is the rule**.
   asks `agentHoldsExplicitBuiltin` (`@nessie/runtime`) instead of reading the
   stored policy — the cloud browser's routes and private-access grant,
   `browserEnabled`, Check access's Gmail/Calendar, mailbox and browser steps,
-  and the Designer's `agent_tool_access_inspect`. What still bounds the PA is
+  and the Head of HR's `agent_tool_access_inspect`. What still bounds the PA is
   structural: the organisation's registry switch, `requiresLiveRequester`, a
   presence's withholding in a shared room — a presence acts as its principal
   while anyone in the room may be asking, so it keeps the old rule and an
@@ -161,7 +161,7 @@ sets up new projects and flows for the person talking to it.
   `requiresExplicitGrant` key, listed on the agent page's Access tab and by
   `agent_tool_access_inspect` (with what it lets the agent do), and written only
   by the one explicit-grant writer — the owner's protected switch on that tab or the
-  Designer's `agent_tool_access_set` — while no run is ever offered it as a
+  Head of HR's `agent_tool_access_set` — while no run is ever offered it as a
   function. An owner who switches its registry row off switches the arm off for
   the organisation.
 - **The arm opens only on a live person's own turn**
@@ -241,7 +241,7 @@ sets up new projects and flows for the person talking to it.
   so every shared agent could author, install, arm (webhook, event, cron) and
   start workflows as the speaking owner, and on a scheduled fire as the creator
   it reconstructed. They are `personalAssistantOnly` + `projectOperator` +
-  `requiresLiveRequester` now; the PA and the Designer keep them on their own
+  `requiresLiveRequester` now; the PA and the Head of HR keep them on their own
   arms, on live turns. `workflow_list`, `workflow_preview` and
   `workflow_run_status` stay ordinary: a list of names an owner may read, a card
   that re-reads the workflow under each viewer's own access, and a status-only
@@ -271,7 +271,7 @@ sets up new projects and flows for the person talking to it.
   (`raiseTriggerMachineAccessAttention`), worded so it is true before the
   trigger page has its Machine access section: "<trigger> needs machine access:
   ask the machines' owner to set it up, from the trigger's page or the Agent
-  Designer", opening the trigger's page. It surfaces while the trigger's agent
+  Head of HR", opening the trigger's page. It surfaces while the trigger's agent
   is live, no standing policy for it is `preparing` or `live`
   (`executor_standing_policies`), and the recipient is still an organisation
   owner; it is written with no push and no realtime frame, which is why it
@@ -298,7 +298,7 @@ The operator arm opens only in a project room, which is exactly where a person
 with no project for the work yet is not. `project_creator`, the second entry in
 `CAPABILITY_GRANT_DEFINITIONS`, is the narrow grant for that: an owner or admin
 switches it on as "Create projects" in the agent's Tools and apps (Projects),
-or the Designer grants it with `agent_tool_access_set`, and it opens
+or the Head of HR grants it with `agent_tool_access_set`, and it opens
 `project_create` and `project_list` (`PROJECT_CREATOR_TOOL_IDS`) and nothing
 that builds inside a project.
 
@@ -325,7 +325,7 @@ that builds inside a project.
 - **Off by default, never a tool.** It is protected like every explicit grant:
   generic agent writes cannot carry it (`findProtectedExplicitToolPolicyKeys`),
   and `project_create` itself stays an ordinary identity-arm verb, so the
-  Designer and Project Manager keep it without a grant.
+  Head of HR and Project Manager keep it without a grant.
 
 Pinned by `worker/src/run/project-operator-admission.test.ts` (both verdicts,
 both sets, the gate and the live-turn words),
@@ -359,7 +359,7 @@ Per-tool facts:
   else the session tenant/action team, else the team of the channel the
   conversation is in — never an invented default.
 - `agent_create` is in this file but **not reachable from the PA** — it carries
-  `identityDelegatedOnly`, so only the Agent Designer calls it (above), and the
+  `identityDelegatedOnly`, so only the Head of HR calls it (above), and the
   PA hands the conversation over with `agent_handoff`. It maps to
   `assertAgentModelSelection` + `createAgentRecord`, is member-level like
   `POST /api/agents`, accepts optional `visibility`, and exposes no
@@ -372,7 +372,7 @@ Per-tool facts:
   routes do: `modelTier` for the organisation's models (refused when the
   team's residency does not offer it), or a person's own `provider` + `model`.
   A named organisation-paid pair is refused (`AGENT_MODEL_TIER_REQUIRED`), and
-  the Designer's catalogue lists the offered tiers with the model each runs on.
+  the Head of HR's catalogue lists the offered tiers with the model each runs on.
 - `agent_conversations_list` → `listAgentConversationsForUser` (`safe: true`),
   mirroring `GET /api/agents/:agentId/conversations`, and
   `agent_conversation_start` → `startAgentConversation`, mirroring
@@ -402,7 +402,7 @@ Per-tool facts:
   (`TriggerConfigRefusalError`) reaches the model field by field, as the route
   answers it (`TRIGGER_CONFIG_REFUSED`); the other types keep the generic
   sentence ([ticket-work.md](ticket-work.md)).
-- `agent_avatar_generate` (also `identityDelegatedOnly`, so the Designer's
+- `agent_avatar_generate` (also `identityDelegatedOnly`, so the Head of HR's
   alone) → `generateAgentAvatar` + `updateAgentAvatar`, mirroring
   `POST /api/agents/:agentId/avatar/generate` in its exact order — the
   accessibility read first, then `assertAgentEditAuthority`, and only then the
@@ -454,7 +454,7 @@ Owner-gated tools stay **visible** to non-owners and refuse in words (the
 at call time (`resolveActingMember`), because a run's `actorContext` is an
 enqueue-time snapshot while the API re-resolves per request; a deactivated
 membership is refused. Deliberately **not** included: agent creation or
-redesign (the Designer's, above), agent delete, policy-target mutation, or
+redesign (the Head of HR's, above), agent delete, policy-target mutation, or
 anything touching the DeepWater bundle. `schedule_task` remains the un-gated "schedule *me*"
 tool; `agent_trigger_create` is the owner action on *another* agent.
 
@@ -596,7 +596,7 @@ the existing connected-account access and approval rules.
 ## Saved browser accounts and model plans
 
 `account_connections_list` is a metadata-only read for the Personal Assistant
-and Agent Designer on a live person's turn. It calls the same Browserbase
+and the Head of HR on a live person's turn. It calls the same Browserbase
 directory as Settings and `listUserSubscriptions` with inactive plans included,
 so a broken connection is reported as needing attention rather than missing.
 The directory rechecks UOA entitlement, includes permitted team accounts, and
@@ -614,10 +614,10 @@ Browserbase or Kimi is not linked. They reuse eligible shared or personal connec
 report the outcome and next action. Scope, setup and permission details appear
 only when they change a decision. They preserve accepted model choices and
 complete creation and its authorised grants together. An accepted design already authorizes its
-listed tool grants. The Designer uses its existing protected grant verbs; the
-Personal Assistant offers the existing Designer handoff. A Personal Assistant
+listed tool grants. The Head of HR uses its existing protected grant verbs; the
+Personal Assistant offers the existing Head of HR handoff. A Personal Assistant
 is an editable protected-tool target, although its general configuration and
-model remain managed by Nessie. Global specialists such as Agent Designer
+model remain managed by Nessie. Global specialists such as the Head of HR
 retain their fixed toolsets. Connection discovery grants nothing and does not
 change browser scope or model billing.
 
@@ -686,7 +686,7 @@ authoritative definition and grants no access; the per-call route and approval
 gates still decide execution. The model chooses structured capability and
 operation IDs, without code reading the user's wording. A Personal Assistant
 discovers agent creation and redesign as a specialist-assisted capability and
-uses `agent_handoff` to the Agent Designer; the Designer's protected verbs do
+uses `agent_handoff` to the Head of HR; the Head of HR's protected verbs do
 not become direct PA authority. Existing email, communication, app, secret and
 permission cards remain the in-conversation doors; Settings remains their
 owning surface.
@@ -705,7 +705,7 @@ Reference entries can belong to a catalogue group. Opening a capability lists
 its ungrouped references and group doorways; opening a group pages its references
 alongside any operations in that group. A reference-only group has no operation
 to load, and a mixed group load activates only the operations. The Agent
-Designer's `agent-design` capability uses a short workflow and authority overview,
+Head of HR's `agent-design` capability uses a short workflow and authority overview,
 with generated parameters, models, computers, triggers, access, browser setup,
 and tool groups available on demand. Its form assistant still receives the
 complete shared fact block. Opening any `agent-design` group records the
@@ -750,7 +750,7 @@ to continue. Results stay within 8,000 serialized bytes. Oversized individual
 metadata entries are counted in `oversizedChildCount` and advance the cursor;
 exact IDs in recovery calls are never truncated. The result remains
 `success: false`, `correctable: true`, with no `loaded` receipt. Connector and
-Designer metadata actually exposed by a refusal feeds the existing disclosure
+Head of HR metadata actually exposed by a refusal feeds the existing disclosure
 sink independently of success. Withdrawn and policy-excluded members provide
 no matches or child metadata, and a dynamic refresh changes diagnostics with
 the catalogue rather than retaining a separate index.

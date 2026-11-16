@@ -223,7 +223,7 @@ freeze a tool count or copy historical passes into a new run.
 ## Connected-mail incoming journeys
 
 When requested, exercise both manual email-account setup and short ordinary
-requests to the Personal Assistant or Agent Designer. Let the agent ask for
+requests to the Personal Assistant or the Head of HR. Let the agent ask for
 missing project, mailbox and document details. Separate spontaneous discovery,
 natural follow-up and manual configuration evidence.
 
@@ -236,7 +236,7 @@ natural follow-up and manual configuration evidence.
   conversation. An ordinary member can reopen their own saved triggers.
 - [ ] Existing notification triggers show their actual mailbox and keep their
   saved filters, instructions, destination and paused state when reopened.
-- [ ] A live PA or Designer uses `email_trigger_setup_read` and
+- [ ] A live PA or Head of HR uses `email_trigger_setup_read` and
   `email_trigger_setup` for the same registered choices and canonical writer;
   a natural follow-up supplies missing choices rather than one large prompt.
 - [ ] Explicit Inbox overrides and another primary responder are shown before
@@ -247,11 +247,11 @@ natural follow-up and manual configuration evidence.
 - [ ] An assistant can read and save the same folder policy with
   `email_account_actions_read` and `email_account_actions_set`, preserving
   unrelated folder choices and existing permission/approval boundaries.
-- [ ] A live PA or Designer can inspect, set and reset recovery cadence through
+- [ ] A live PA or Head of HR can inspect, set and reset recovery cadence through
   `email_account_sync_settings`; saved and effective intervals agree with the
   same account UI, without changing credentials, cursors or incoming policy.
 - [ ] New mail controls use fresh selected-team UOA authority; revoked roles
-  fail closed, and unattended PA/Designer turns cannot change actions, helper
+  fail closed, and unattended PA/Head of HR turns cannot change actions, helper
   access or recovery cadence.
 - [ ] A decision-capture agent reads the colleague thread, amends the existing
   canonical project document, and incorporates a later correction without
@@ -288,7 +288,7 @@ natural follow-up and manual configuration evidence.
   automatic preference alone creates no permission to send until the owner's
   own Save or Allow, which names From, Reply only to emails from, instructions
   and duration (project information on the trigger page).
-- [ ] The PA or Designer can read, request and revoke that permission through
+- [ ] The PA or Head of HR can read, request and revoke that permission through
   the corresponding `email_trigger_reply_permission_*` tools; activation remains
   the owner's review action, with no agent self-approval verb.
 - [ ] After activation, a fresh allowed request receives one physical threaded
@@ -311,7 +311,7 @@ natural follow-up and manual configuration evidence.
   revoke test reply permission and restore mailbox settings; retain evidence
   outside removed worktrees.
   Verify `project_delete` can perform the same authorized cleanup through PA or
-  Designer, while unattended runs and protected structural projects are refused.
+  Head of HR, while unattended runs and protected structural projects are refused.
 
 Routing and authority: [connected mailboxes](../standards/connected-mailboxes.md).
 Common setup: [Email triggers](../standards/email-triggers.md).
@@ -330,7 +330,7 @@ delivery evidence separate from the controlled [email responder gate](clients-em
 
 - [ ] The existing email channel controls assign an agent with On request or Draft;
   legacy auto rows display as Draft and never grant standing email sending.
-- [ ] A live PA or Designer mirrors named On request, Draft and removal
+- [ ] A live PA or Head of HR mirrors named On request, Draft and removal
   through `email_account_clients_access`; unrestricted auto is refused;
   current UOA/team/endpoint-manager authority is required, and unattended calls fail.
 - [ ] A second primary responder is refused without changing the current agent;

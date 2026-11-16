@@ -21,10 +21,10 @@ export const runEmailTriggerSetupTool = async (
     organizationId: context.channel.organizationId }
   if (!requester || (context.agentKind === 'personal_assistant' ? !runDelegatesToRequestingPerson(facts)
     : !resolveIdentityDelegatedToolIds(facts, requester).has(toolName))) {
-    throw new Error('Email trigger setup requires the requesting person’s live private PA or Designer turn.')
+    throw new Error('Email trigger setup requires the requesting person’s live private PA or Head of HR turn.')
   }
   if (args.agentId === undefined && context.agentKind !== 'personal_assistant') {
-    throw new Error('Agent Designer must name the target agentId for email setup; only a live private PA defaults to itself.')
+    throw new Error('Head of HR must name the target agentId for email setup; only a live private PA defaults to itself.')
   }
   const agentId = z.string().uuid().parse(args.agentId === undefined ? context.agentId : args.agentId)
   const member = await resolveLiveActingMember(context)

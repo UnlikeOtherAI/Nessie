@@ -103,9 +103,9 @@ out of tokens and needs a top-up. Only organisation owners and admins (UOA's
 billing, because only they can top up there. Everyone else, team-only admins
 included, reads one more line asking them to contact their team admin, with no
 billing link: for them it would be dead. `BillingRecoveryNotice` is that one
-message wherever a credit refusal appears (the Designer, agent chats, the
+message wherever a credit refusal appears (the Head of HR, agent chats, the
 embedded helper); a refused SMS keeps its own wording and request button.
-The Designer answers on an already-open event stream, so it logs its failures
+The Head of HR answers on an already-open event stream, so it logs its failures
 (`designer_chat_failed`, `designer_chat_empty_answer`; an empty balance is a
 `designer_chat_credits_exhausted` warning) for Sentry to see them.
 
@@ -189,4 +189,4 @@ The local `@nessie/admin test:e2e:credit-notice` journey checks the shared
 out-of-tokens notice for organisation admins, team-only admins and members at
 desktop and phone widths using synthetic billing authority.
 Run `test:credit-notice --filter=@nessie/api` through Turbo with `DATABASE_URL`
-exported for Designer credit-refusal classification and sanitized failure reporting.
+exported for Head of HR credit-refusal classification and sanitized failure reporting.

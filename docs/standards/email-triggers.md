@@ -115,14 +115,14 @@ detail admit their current owner in the selected team without granting ordinary
 agent management. Reading legacy filters never stamps a new source or consent.
 
 `email_trigger_setup_read` and `email_trigger_setup` require a live private PA
-or Designer requester. They reuse fresh UOA authority and the same options and
+or Head of HR requester. They reuse fresh UOA authority and the same options and
 configuration writer as HTTP. Ordinary grants, shared-room PA presences and
 unattended work do not acquire this capability. Strict input parsing happens
 before audit or approval persistence. On the live private PA, omit `agentId` to
 address that exact PA rather than searching `agent_list`, which is not the PA's
 self-discovery surface. The setup read returns its resolved `agentId`; a write
 without destination overrides keeps the current exact private channel and child
-thread. An explicit agent ID remains supported. Designer must name its target
+thread. An explicit agent ID remains supported. Head of HR must name its target
 agent explicitly and never defaults to its own global identity. Self discovery
 does not broaden selected-team visibility or create account/tool grants.
 Neither tool activates automatic-reply

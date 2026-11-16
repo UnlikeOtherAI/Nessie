@@ -178,14 +178,14 @@ consulted. The typed conversion duplicates one commercial term UOA owns —
 should replace it when UOA offers one. The rule and its routes are in
 [model availability](inference-model-availability.md#simple-model-choices).
 
-The Agent Designer carries a Ledger-classified credit refusal as the typed
+The Head of HR carries a Ledger-classified credit refusal as the typed
 `CREDITS_EXHAUSTED` reason. Its recovery notice uses the UOA billing capability
 to send billing managers to Credits and billing; other members get the sentence
 and one "Ask for credits" button (below), never a link to a page they cannot act
-on. The Designer's `BUDGET_EXCEEDED` response remains a separate
+on. The Head of HR's `BUDGET_EXCEEDED` response remains a separate
 operational budget state; a generic provider HTTP 402 is never treated as
 customer credit exhaustion. New-agent creation keeps its manual Configure
-doorway available when the Designer cannot reply.
+doorway available when the Head of HR cannot reply.
 
 Chat run failures carry the same typed reason in the existing
 `orchestrationNotice` metadata. The assistant message renders the shared recovery

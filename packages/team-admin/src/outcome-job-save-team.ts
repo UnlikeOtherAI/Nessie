@@ -91,7 +91,7 @@ export const saveOutcomeJobTeam = async (
     const agent = agents.get(member.specialistAgentId)!
     if (member.routingProfileId && member.routingProfileId !== agent.routingProfileId) {
       throw new OutcomeJobError('OUTCOME_JOB_SAVE_PROFILE_REVIEW_REQUIRED',
-        'Ask the Designer to review permanent model settings for this specialist before saving.', 409)
+        'Ask the Head of HR to review permanent model settings for this specialist before saving.', 409)
     }
   }
   const savedLeadAgentId = providedLead

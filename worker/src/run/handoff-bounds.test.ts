@@ -104,7 +104,7 @@ test('the routing block is rendered from the registry, and only with the tool', 
 
   const block = buildHandoffRoutingBlock({ hasHandoffTool: true })
   assert.ok(block)
-  assert.ok(block.includes('Agent Designer'))
+  assert.ok(block.includes('Head of HR'))
   assert.ok(block.includes(AGENT_DESIGNER_SLUG))
   assert.ok(block.includes('agent_handoff'))
 })

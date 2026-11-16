@@ -19,21 +19,21 @@ export const EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description: 'Read the same Email received setup shown by the Triggers builder. '
       + 'Returns registered receiving accounts, eligible reading agents, registered correspondents, '
       + 'existing email watches and derived Clients reply roles with their owning links and the resolved agentId. '
-      + 'Omit agentId to read your own live private PA; Designer must name the target agent explicitly. '
+      + 'Omit agentId to read your own live private PA; Head of HR must name the target agent explicitly. '
       + 'Use exact account refs with email_trigger_setup; neither this read nor a preference grants automatic sending.',
     inputSchema: EmailTriggerSetupReadInputSchema,
     parameters: { type: 'object', properties: { agentId: { type: 'string',
-      description: 'Optional on the live private PA: defaults to this PA. Designer must name an agent from agent_list.' } } },
+      description: 'Optional on the live private PA: defaults to this PA. Head of HR must name an agent from agent_list.' } } },
     personalAssistantOnly: true, requiresLiveRequester: true, safe: true,
   },
   {
     id: 'email_trigger_setup', category: 'email-calendar', label: 'Set Up Email Trigger',
     summary: 'Set up Email received through the same mailbox or Clients writer as the UI.',
-    description: 'On the live requester’s private PA or Designer turn, configure Email received '
+    description: 'On the live requester’s private PA or Head of HR turn, configure Email received '
       + 'using exact registered choices from email_trigger_setup_read. Review creates or reuses a real event trigger. '
       + 'Shared Review requires the agent binding and the captured person’s current channel membership. '
       + 'A Join refusal gives the channel doorway; do not join the person or grant access silently. '
-      + 'Omit agentId for this live private PA and its current exact conversation; Designer must name a target. '
+      + 'Omit agentId for this live private PA and its current exact conversation; Head of HR must name a target. '
       + 'A private PA watch preserves account routing and legacy notifications. Its senderAccount is the allowed '
       + 'correspondent, never an outgoing From override. Draft or automatic PA reply preferences require that '
       + 'correspondent; automatic sending still needs separate exact owner approval on the trigger page. '
@@ -46,7 +46,7 @@ export const EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     inputSchema: EmailTriggerSetupInputSchema,
     parameters: { type: 'object', properties: {
       agentId: { type: 'string',
-        description: 'Optional on the live private PA: defaults to this PA. Designer must name an agent from agent_list.' },
+        description: 'Optional on the live private PA: defaults to this PA. Head of HR must name an agent from agent_list.' },
       account: { type: 'object', properties: { kind: { type: 'string', enum: ['mailbox', 'provider'] },
         id: { type: 'string' } }, required: ['kind', 'id'], description: 'Receiving account from the setup read.' },
       senderAccount: { type: 'object', properties: { kind: { type: 'string', enum: ['mailbox', 'provider'] },

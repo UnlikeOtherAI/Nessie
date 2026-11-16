@@ -35,7 +35,7 @@ Start with Nessie's built-in agents:
 | Agent | A helping hand with… |
 | --- | --- |
 | **Personal Assistant** | Everyday questions, tasks, reminders, and work across your connected tools. |
-| **Agent Designer** | Turning “I need help with…” into an agent or a whole team of specialists. |
+| **Head of HR** | Turning “I need help with…” into an agent or a whole team of specialists. |
 | **Librarian** | Finding useful answers in the documents and knowledge your agents can access. |
 | **Dashboard Designer** | Turning connected data into dashboards your project can use. |
 
@@ -85,7 +85,7 @@ Use **hosted Nessie** or **self-host on your own infrastructure**. Start with on
 
 1. **[Open Nessie](https://nessie.works/login)** and meet your Personal Assistant.
 2. **Create a project** and bring in your people, documents, and tickets.
-3. **Ask Agent Designer for help** building the specialist you need.
+3. **Ask the Head of HR for help** building the specialist you need.
 4. **Connect your tools** — a mailbox, CRM, or computer — and get to work.
 
 ---

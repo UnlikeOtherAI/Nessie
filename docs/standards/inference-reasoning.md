@@ -11,7 +11,7 @@ invariant and points here; **this file is the rule**.
    `delta.reasoning_content` is DeepSeek's name, adopted by DashScope, vLLM
    and SGLang; OpenRouter normalises every upstream to `delta.reasoning`.
    `reasoningTextFromOpenAi` (`@nessie/runtime`) is the one reader, used by
-   the connector and the Designer alike. A reader that knew only the first
+   the connector and the Head of HR alike. A reader that knew only the first
    spelling showed no thinking on OpenRouter — the bubble sat on "Thinking…"
    until the answer landed.
 2. **The thinking switch is a dialect decision made at the transport
@@ -19,7 +19,7 @@ invariant and points here; **this file is the rule**.
    service id — never a caller, a stored record or a model — onto one of
    four dialects, and `applyReasoningDialect` normalises every body the
    OpenAI-like connector sends, for `invoke`, `stream` **and** the raw
-   `fetchCompletion` escape hatch the Designer uses:
+   `fetchCompletion` escape hatch the Head of HR uses:
 
    | dialect | when | asks for thinking with | output cap field | replays reasoning |
    |---|---|---|---|---|
@@ -72,7 +72,7 @@ invariant and points here; **this file is the rule**.
    the transport also omits `reasoning_effort`; sending a positive effort with
    `enable_thinking: false` caused the Qwen 3.8 27B follow-up review to fail
    after its requested document had already been saved. This applies to silent
-   calls, streamed JSON and explicit effort `none`, including raw Designer
+   calls, streamed JSON and explicit effort `none`, including raw Head of HR
    bodies. It does not change the configured effort or switch models. See the
    [Model Studio Chat API](https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions)
    for thinking and effort parameters.
@@ -212,7 +212,7 @@ response side.
   `reasoningText` / `reasoning_text.delta` and text chunks to the content,
   for every dialect, since the shape is structural. An unknown chunk type is
   `invalid_chunk`, never dropped text. `contentTextFromOpenAi` is exported
-  beside `reasoningTextFromOpenAi` for the Designer's own stream reader.
+  beside `reasoningTextFromOpenAi` for the Head of HR's own stream reader.
 - **Reasoning is replayed as a chunk** ("Do not strip ThinkChunk from
   assistant messages before replaying them"): an assistant message carrying
   reasoning goes out with `content: [thinking, text]` on every call, silent
@@ -233,7 +233,7 @@ response side.
 
 **Verified by scripted tests only** (`mistral-dialect-wire.test.ts`, in the
 `test:provider-compatibility` gate): emitted bodies for an agent tool round,
-a silent utility call, a JSON call and a raw Designer body; stream decoding of
+a silent utility call, a JSON call and a raw Head of HR body; stream decoding of
 chunk lists, including thinking across frames and an SSE frame split across
 network reads; non-streamed chunk lists; tool-call deltas beside thinking.
 **Still needs a live replay through Ledger's `mistral` service**: that each
@@ -302,7 +302,7 @@ prefill with no later application instruction is not padded. Source
 `ProviderMessage` objects and their provenance remain unchanged; tool call IDs,
 tool results and ordering survive. Normalization happens before wire receipt
 hashing in the common request function, covering main/worker inference,
-silent and JSON utilities, follow-up review and raw Designer requests.
+silent and JSON utilities, follow-up review and raw Head of HR requests.
 
 The focused `test:provider-compatibility` gate inspects these final emitted
 bodies with synthetic data. Real model acceptance, a successful repeated task
@@ -355,7 +355,7 @@ The worker's `ThinkingRecorder` coalesces `reasoning_text.delta` into
 `run_thinking_chunks` rows and `stream.reasoning` SSE events; the admin's
 thinking bubble and the thought-process dialog read those
 ([agent-voice.md](agent-voice.md) for the bubble's place in the feed). The
-Agent Designer streams its own `reasoning.delta` events from the same reader.
+Head of HR streams its own `reasoning.delta` events from the same reader.
 A provider that streams nothing under either spelling shows an empty bubble
 by design — the bubble is the honest signal that a run is in flight.
 

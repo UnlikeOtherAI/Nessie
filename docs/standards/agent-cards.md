@@ -203,7 +203,7 @@ this standard, not an exception to it.
   Mermaid source, URLs or callbacks. It is top-level, reuses the team diagram
   renderer and expansion, and retains all evidence in accessible and plaintext
   representations. It changes no setup or card authority. See
-  [Agent Designer operating proposals](agent-design-proposals.md).
+  [Head of HR operating proposals](agent-design-proposals.md).
 - **A card is one message, prose included.** `AgentCardSpec.message` is the
   agent's own covering note — the sentence it would otherwise have typed beside
   the card. It renders above the card's header inside the same bubble, with the
@@ -283,7 +283,7 @@ this standard, not an exception to it.
   `worker/src/run/pa-tools/executors.ts` — used to come back as a review link
   with `#confirmationToken=` in the fragment. The token is a secret no model
   may see, the secret scanner redacted it from the tool output, and the link
-  the Designer posted opened a review that could not confirm. The tool now
+  the Head of HR posted opened a review that could not confirm. The tool now
   posts a system-authored card — server-written copy, one `review` action
   (`EXECUTOR_REVIEW_CARD_ACTION_KEY`), `respondentUserIds` the preparer alone,
   expiring with the change — through the same `postAgentCard` door `card_post`
@@ -353,7 +353,7 @@ this standard, not an exception to it.
     one action is the `review` above, so the
     press, the token and the close follow the same rules, and the review
     dialog names the change (`executorChangePresentation`). It is posted
-    only on the trigger author's own interactive turn in their own Designer
+    only on the trigger author's own interactive turn in their own Head of HR
     or Personal Assistant DM, never in a project room. Pinned by
     `worker/test/db/standing-policy-prepare-tool.test.ts`,
     `packages/team-admin/test/standing-policy-db.test.ts` and

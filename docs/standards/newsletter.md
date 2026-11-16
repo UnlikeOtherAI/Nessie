@@ -572,7 +572,7 @@ sees who it goes to, and presses Send.
 
 ### The newsletter designer
 
-The designer beside the canvas is the Agent Designer's chat panel and loop
+The designer beside the canvas is the Head of HR's chat panel and loop
 with seven tools that edit the email open in the browser
 (`POST /api/comms/newsletter/designer/chat`, `NEWSLETTER_DESIGNER_TOOLS`):
 `email_set`, `email_insert_block`, `email_update_block`,
@@ -590,8 +590,8 @@ beside it (`BuilderLayout.tsx`).
 - **The request carries the email**: the conversation, the document as it is
   on the canvas, the subject and preview text, and the team's pictures by id
   and name. The route reads and writes no campaign. It answers a member of
-  the selected Clients team, behind the Designer's budget gate, on the
-  Designer's model (`resolveDesignerModel`), in at most eight turns.
+  the selected Clients team, behind the Head of HR's budget gate, on the
+  Head of HR's model (`resolveDesignerModel`), in at most eight turns.
 - **The model writes a compact form**: a block's kind and its settings, and a
   Text block's words as markup — paragraphs, lists, a quotation, bold, italic
   and links (`newsletter-designer-markup.ts`). That one conversion produces
@@ -613,7 +613,7 @@ beside it (`BuilderLayout.tsx`).
   meanwhile stays. A change the canvas can no longer take is sent with the
   next message (`notApplied`) for the model to correct.
 - **One loop, two designers.** `api/src/services/chat-tool-loop.ts` is the
-  stream reader and the bounded rounds both the Agent Designer's sidebar and
+  stream reader and the bounded rounds both the Head of HR's sidebar and
   this route run on, and `admin/src/facades/designer/chat-stream.ts` the
   transport both hooks share (`useDesignerChat`,
   `useNewsletterDesignerChat`). Neither has a copy of its own.

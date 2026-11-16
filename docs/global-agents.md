@@ -32,7 +32,7 @@ opens that same canvas in the standard full-screen dialog.
 
 A global agent is **bindable to ordinary channels**, like any other shared
 agent. Projects have no separate mechanism: a project's reach *is* its
-channels, so putting the Agent Designer in a project's channels is what "add it
+channels, so putting the Head of HR in a project's channels is what "add it
 to the project" means, and there is deliberately no project-level agent picker
 to build. The decision is `docs/plans/2026-08-30-agent-scopes-personal-team-global.md`
 open question 1, resolved as recommended there.
@@ -79,7 +79,7 @@ runs nowhere at all, bound or not.
 **A shared channel is advice-only, and that is the point.** The
 `personalAssistantOnly` identity-delegated arm
 (`resolveIdentityDelegatedToolIds`) requires the agent's own home DM, so in a
-shared channel the Designer has no `agent_create`, `agent_update`,
+shared channel the Head of HR has no `agent_create`, `agent_update`,
 `agent_bind_channel` or the rest — the tools are *omitted* from its schema, not
 offered and denied. `loadGlobalAgentCatalogueBlock` reads that same resolved
 toolset and picks the `read_only` closing instruction, which tells it to work
@@ -122,7 +122,7 @@ agent — `cloneAgent` refuses a `systemManaged` source, and a button whose only
 outcome is a 404 is worse than none — and a `global` pill names the tier.
 Server-side, `message-create.ts`'s pending-invite candidate query dropped its
 `systemManaged: false` filter (keeping `agentKind: 'shared'`, which excludes the
-PA, and adding an `external_mcp` exclusion), so @mentioning the Designer in a
+PA, and adding an `external_mcp` exclusion), so @mentioning the Head of HR in a
 channel offers the same Invite & reply chip every other agent gets. Portraits
 need nothing: `AgentAvatar` already resolves through `AgentIdentityProvider`,
 which runs at `scope: 'all'`.
@@ -132,13 +132,13 @@ which runs at `scope: 'all'`.
 Each blueprint declares a tier of the organisation's models (`modelTier`), and
 its agent row stores that tier with no provider or model, so it runs on
 whatever the installation's plan assigns the tier under each team's residency.
-The Agent Designer, Dashboard Designer, Delivery Manager and Project Manager
+The Head of HR, Dashboard Designer, Delivery Manager and Project Manager
 are Medium, the CFO is High and the Wireframe Designer is Low. A person may
 choose a private tier, or a model of their own, for their copy (model
-funding). The page sidebar's Designer answers on the deployment's configured
+funding). The page sidebar's Head of HR answers on the deployment's configured
 chat model.
 
-## The Designer's toolset
+## The Head of HR's toolset
 
 The toolset is the blueprint's `identityToolIds`: the five Personal Assistant
 provisioning verbs, the three team-structure verbs below, the three executor
@@ -153,7 +153,7 @@ The set is derived, not listed (`DESIGNER_ACT_AS_USER_TOOL_IDS`): every
 `personalAssistantOnly` builtin that is not an explicit grant. It therefore
 also holds the project-operator verbs that are not explicit grants — the
 workflow writes, `ticket_board_column_create`/`_update` and `kb_space_create`
-among them — on its own arm, in its own home DM. The Designer never holds the
+among them — on its own arm, in its own home DM. The Head of HR never holds the
 `project_operator` grant itself; it gives it to agents such as a CTO with
 `agent_tool_access_set`
 ([personal-assistant-tools.md](standards/personal-assistant-tools.md) → "The
@@ -163,9 +163,9 @@ Six of them additionally carry **`identityDelegatedOnly`**: `agent_create`,
 `agent_read`, `agent_update`, `agent_tool_catalog`, `agent_avatar_generate` and
 `agent_avatar_update`.
 That flag removes the PA's own arm from the `personalAssistantOnly` gate, so
-creating and redesigning an agent is the Designer's work alone and the PA hands
+creating and redesigning an agent is the Head of HR's work alone and the PA hands
 the conversation over with `agent_handoff` instead. The tools are not deleted —
-the Designer needs them — and they are *omitted* from the PA's schema array
+the Head of HR needs them — and they are *omitted* from the PA's schema array
 rather than offered and then denied.
 
 - `readAgentRecordForActor` applies exactly the list entitlement
@@ -187,7 +187,7 @@ rather than offered and then denied.
   `agent_create`'s tool output states whether a portrait was drawn and, when it
   was not, why (`portrait: none (reason: "…")`), because the failure a person
   actually met was a blank tile nobody mentioned. The reason is data; the rule
-  that the Designer quotes it word for word lives in its prompt, not in the
+  that the Head of HR quotes it word for word lives in its prompt, not in the
   tool output, where it was once relayed to the person as it stood. The prompt writer runs at `reasoningEffort: 'low'` with
   2 000 output tokens: at 500 a reasoning model spent the whole allowance
   thinking and answered nothing. An empty answer therefore names the
@@ -227,14 +227,14 @@ message's JSON, never a line of the prompt writer's system rules — for the sam
 reason the dialog's free-text box always has: they are the person's words about
 a picture, not instructions to the run reading them. For the same reason the
 catalogue block states only **that** a style exists, never its words: that block
-is assembled into the Designer's system prompt, and an organisation-level style
+is assembled into the Head of HR's system prompt, and an organisation-level style
 would put one person's free text in instruction position inside every member's
 run. `style` is durable and remembered; `instructions` describe one portrait and
 are forgotten.
 
 ## The executors an agent can be given
 
-The Designer could not see a paired executor at all. Asked to show the ones it
+The Head of HR could not see a paired executor at all. Asked to show the ones it
 could assign to an agent, it answered that it could only see agents — truthfully
 for what it held: the generated catalogue had sections for parameters, tools,
 models, cloud-browser setup and the proposal card and none for executors, and
@@ -293,7 +293,7 @@ lists every operation it is about to be able to run. The stored change is
 `{"kind":"agent_executor_grant","agentId":"…","state":"allowed"}` — a bare kind
 string and a uuid — so this is the one kind whose JSON tells a person nothing.
 
-**Confirming from chat.** A change the Designer (or the Personal Assistant)
+**Confirming from chat.** A change the Head of HR (or the Personal Assistant)
 prepares is confirmed from a card it posts in the person's own DM, not from a
 link. The link carried the confirmation token in its fragment; the secret
 scanner redacted the token from the tool output, so the review it opened could
@@ -314,7 +314,7 @@ over one or two of their machines — each machine's agent assignment,
 whole-suite grant and tool enablement, and the policy itself — and posts it as
 one plain-words card in their own DM. The catalogue says for every executor
 whether ticket work can run there (`pairedByYou` and `codingSessionsReviewed`,
-"ticket work: yes / not yet / no"), so the Designer offers only machines that
+"ticket work: yes / not yet / no"), so the Head of HR offers only machines that
 qualify and says why the others do not. The rules are in
 [ticket work: standing machine access](standards/ticket-work-machine-access.md).
 
@@ -370,11 +370,11 @@ refuse in words naming who can do it — the `connector_*` precedent, never "I
 have no such capability". Role comes from the live `OrganizationMember` row at
 call time (`resolveActingMember`), never the run's enqueue-time snapshot.
 `project_list` exists for the same reason `agent_list` does: a tool that takes
-an id ships with the read that resolves it, and a person hands the Designer
+an id ships with the read that resolves it, and a person hands the Head of HR
 *names*.
 
 There is deliberately **no** project-shaped shortcut inside
-`createChannelForUser`. The Designer chains the three calls exactly as a person
+`createChannelForUser`. The Head of HR chains the three calls exactly as a person
 chains the three clicks, so `loadChannelTeamProject`'s organisation/hierarchy
 check stays the one path a channel is attached through, and creating a team is
 an owner's visible act rather than a hidden side effect of asking for a channel.
@@ -515,7 +515,7 @@ actor context, so an unstamped original stayed unstamped through the resume.
 from the contracts that validate them, tools from `BUILTIN_TOOL_DEFINITIONS`
 plus the organisation's live registry rows, and models from the same two
 sources the model picker reads. Hand-written parameter or tool prose is
-forbidden: a new tool is in the Designer's knowledge the deploy it ships.
+forbidden: a new tool is in the Head of HR's knowledge the deploy it ships.
 
 **Models are the picker's two halves.** The home-DM face reads the tiers the
 requester's team is offered (`listAdmittedModelTiers`, the same offers as
@@ -529,7 +529,7 @@ subscription/kimi, model kimi-for-coding` — the `provider/model` shorthand
 would read as three segments), and the id that tells two accounts at one
 provider apart is printed only when there are two. Unreadable tiers, and a
 residency with no model, are each said as exactly that. The plans are read
-only for the face that acts as the person: a shared room's Designer advises
+only for the face that acts as the person: a shared room's Head of HR advises
 everyone and holds no write verb. The page sidebar receives the browser's
 own picker list. `agent_create` and `agent_update` take `modelTier`, or a
 plan's pair with `modelSubscriptionId`. Pinned by
@@ -604,11 +604,11 @@ is gone.
   `LEDGER_PROXY_TOKEN` and signed identity headers. The DuckDuckGo HTML scrape
   it replaced predated and violated the Ledger-only rule. A deployment without
   Ledger says so in the prompt and returns no results; there is no fallback.
-- The panel renders the Designer's own name and portrait, resolved from
+- The panel renders the Head of HR's own name and portrait, resolved from
   `AgentRecord.systemSlug` (read-only and server-written) through the identity
   directory — never by matching a display name.
 - **Continue in chat** (`POST /api/designer/continue-in-chat`) hands the open
-  draft to the person's own Designer DM through `deliverGlobalAgentBrief`, so it
+  draft to the person's own Head of HR DM through `deliverGlobalAgentBrief`, so it
   is the same hidden server-authored briefing a handoff writes.
 - New agent (`/admin/agents/new`) presents this same assistant and the agent
   page's own fields as the **Create** and **Configure** modes (`?mode=`).
@@ -627,7 +627,7 @@ mode: About (role, model, what it may use, its state from the record), then
 Instructions (instructions and manner), Access (tools and apps) and Settings
 (name, role, visibility, model and limits) — every input, select, combobox and
 switch `disabled`, no Save bar rendered at all (there is nothing to save), and
-no Design Assistant dock (it exists to fill in a form this reader cannot
+no Head of HR dock (it exists to fill in a form this reader cannot
 submit). A "Provided by Nessie" note (`BuiltInAgentNote`) leads each tab and
 stands in the header where another agent names who manages it: the agent ships
 with Nessie and changes only when the deployment is updated. Nobody is offered
@@ -637,7 +637,7 @@ This replaced a bespoke `SystemAgentConfigPanel` card, deleted 2026-09-02: it wa
 a second implementation of a view that already existed, re-rendering name, role,
 model, effort, limits, prompt and tools in its own layout — the defect Rule zero
 #4 names. With it went `GET /api/agents/:agentId/config` and
-`readAgentConfigView`, its only consumers. `agent_read` (the Designer's own tool)
+`readAgentConfigView`, its only consumers. `agent_read` (the Head of HR's own tool)
 still answers configuration for a `systemManaged` agent through
 `readAgentRecordForActor`, and `agent_tool_catalog` still describes the reserved
 blueprint tools; the admin needs neither, because `GET /api/agents?scope=all`
@@ -661,7 +661,7 @@ catalogue, the same search, the switches disabled.
 
 The Direct-messages list shows *conversations*: a row appears once its channel
 carries a message. Its `+` opens one address book with people and agents side by
-side. It includes addressable system agents such as the Agent Designer and
+side. It includes addressable system agents such as the Head of HR and
 Personal Assistant. Choosing one starts a conversation; agent creation has its
 own doorway.
 

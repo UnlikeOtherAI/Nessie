@@ -4,7 +4,7 @@ The owning surface is the job in its **originating conversation**. Its message
 opens live details, the shared team diagram, deliverables and lifecycle controls.
 **Agent → Sub-agents** reuses those details for an ordinary lead's selected job;
 after saving a Delivery Manager team it links to the new ordinary coordinator.
-**Settings → Models** owns curated profiles and their publication. The Designer
+**Settings → Models** owns curated profiles and their publication. The Head of HR
 discovers those profiles when preparing a team. No separate work dashboard,
 provider catalogue or execution engine is introduced.
 
@@ -20,9 +20,9 @@ Delivery Manager. The Manager has one blueprint row per organisation, while
 each person's assignments use that person's private system-agent conversation.
 Job state stays in the job. Background `lead` and `design` assignments use the
 existing durable delegation queue and return contract. They do not relax
-`agent_handoff`, copy Designer identity tools or grant unattended setup access.
+`agent_handoff`, copy Head of HR identity tools or grant unattended setup access.
 
-The Designer's bounded job discovery reads entitled work systems, available
+The Head of HR's bounded job discovery reads entitled work systems, available
 agents and enabled published model profiles. Relevant follow-up inspection
 uses existing authorized tools. Missing or stale inventory is unknown. The
 model chooses roles, dependencies, lead, model, output form and questions;
@@ -113,7 +113,7 @@ the global blueprint never acquires a person's saved roster. Repeated saves
 reuse the reserved coordinator. The historical job keeps its original lead.
 Saving starts no runs, triggers or schedules, and copies no private job inputs
 or grants into reusable instructions. Per-job overrides cannot silently rewrite
-a borrowed agent's permanent configuration; those changes return to Designer
+a borrowed agent's permanent configuration; those changes return to Head of HR
 review. Saved teams resolve their agents' current permitted profiles next time.
 
 ## Public and machine surfaces

@@ -354,7 +354,7 @@ The model-judged channel engagement router normally fails open to no action
 when its own model call fails. It rethrows only this typed credit refusal, so
 the worker can post the same one in-thread “request was not run” notice even
 though no agent run was created. Structural @mentions and personal-assistant
-DMs remain on their existing run paths. The Design Assistant sends the same
+DMs remain on their existing run paths. The Head of HR sends the same
 safe message over SSE. Generic provider billing or quota failures retain their
 separate provider-account guidance and do not claim that the team's UOA credits
 are exhausted.

@@ -133,6 +133,6 @@ test('delegates check saved accounts before proposing a key or permission', () =
   assert.match(prompt, /cloud browser availability and linked personal model plans/)
   assert.match(prompt, /failed inventory read is unknown/)
   assert.match(prompt, /Never ask a person for a Browserbase key/)
-  assert.match(prompt, /The Personal Assistant hands model changes to Agent Designer/)
+  assert.match(prompt, /The Personal Assistant hands model changes to the Head of HR/)
   assert.doesNotMatch(prompt, /your toolset is fixed by the deployment/)
 })

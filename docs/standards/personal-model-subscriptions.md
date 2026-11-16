@@ -79,17 +79,17 @@ instead of the organization's Ledger credits. Rules that must not drift:
   catalogue, under a "Your subscriptions" heading — a Ledger catalogue runs to
   hundreds of models and their own handful was unreachable at the bottom of it.
   Order carries meaning everywhere else, and there it stays Ledger-first: the
-  model a new agent is preselected with, and the shortlist the Design Assistant
+  model a new agent is preselected with, and the shortlist the Head of HR
   is shown, both come off the Ledger entries, because a default nobody chose
   must never put an agent's spend on somebody's personal plan. So the
   presentation order is the client's (`orderModelOptionsForPicker`), never the
-  catalogue's. **The Designer still sees every plan the person linked.** Its
+  catalogue's. **The Head of HR still sees every plan the person linked.** Its
   generated catalogue lists them in their own group, in full and never behind
   the deployment shortlist, with the exact pair to pass
   (`global-agent-model-catalogue.ts`): the home-DM face reads them through
   the picker's own `listAgentModelOptionsForUser`, the page sidebar receives
   them in the picker's list, and the shared-channel face — advising everyone,
-  holding no write verb — reads none. A Designer handed the Ledger catalogue
+  holding no write verb — reads none. A Head of HR handed the Ledger catalogue
   alone told a person who had just linked Kimi that no such connector existed.
   The rule the group states is the picker's: a plan goes on an agent when the
   person asks for it, never as a recommendation nobody chose.
@@ -170,7 +170,7 @@ Facts not restated there:
   (`/admin/agents/:id`) and in New agent's Configure mode
   (`/admin/agents/new?mode=configure`), which also carries the "Link a
   personal subscription…" doorway to that tab when none is linked, and the
-  Designer's own conversation: its catalogue's "own linked plans" group, and
+  Head of HR's own conversation: its catalogue's "own linked plans" group, and
   `agent_create` / `agent_update` taking the `subscription/<key>` pair plus
   `modelSubscriptionId` when two accounts at one provider must be told apart
   (`worker/test/db/designer-model-catalogue.test.ts`).
@@ -179,17 +179,17 @@ Facts not restated there:
   section says the feature is unavailable and linking is refused, unless the
   explicit local-only temporary store is enabled.
 
-Both the Personal Assistant and Agent Designer can refresh linked-plan metadata
+Both the Personal Assistant and the Head of HR can refresh linked-plan metadata
 through `account_connections_list`, including a plan needing reauthorization.
 They check before asserting that an unlisted plan is unlinked. The read carries
 no credential or account label into the model and does not choose a billing
-lane. The Personal Assistant hands model changes to the Designer; selection
+lane. The Personal Assistant hands model changes to the Head of HR; selection
 remains limited to the person's own ordinary agents.
 
 ## Account model discovery
 
 `resolveSubscriptionModels` is the single owner-scoped catalogue used by the
-Connected accounts AI-plan page, Agent Designer picker, selection validation,
+Connected accounts AI-plan page, Head of HR picker, selection validation,
 assistant tools and run admission. The four active adapters use authenticated provider metadata at code-owned
 endpoints. Legacy Codex discovery is refused before credential resolution.
 A provider listing confirms a listed identifier, not successful paid access.
@@ -216,7 +216,7 @@ lookup returns an explicit error rather than a guessed catalogue. The database
 stores selections and provider refusals, never an authoritative model list.
 
 The account page owns model details and Refresh models. Its doorway is the linked
-AI plan under Your settings → Connected accounts → AI plans. The Agent Designer
+AI plan under Your settings → Connected accounts → AI plans. The Head of HR
 picker provides the in-context selection doorway and shows known context and
 unverified access. Exact account IDs distinguish two accounts at one provider.
 

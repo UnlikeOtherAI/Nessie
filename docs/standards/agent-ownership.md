@@ -85,7 +85,7 @@ file is the rule**.
   `assertAgentFieldAuthority` (`@nessie/team-admin`
   `agent-edit-authority.ts`) replace `requireOrgAdmin` at `PUT /api/agents/:id` and
   both avatar routes, and are the one rule chat tools consume too, so routes and
-  the Agent Designer cannot disagree. They decide ownership and the admin arm,
+  the Head of HR cannot disagree. They decide ownership and the admin arm,
   never the team: every agent write first finds the agent inside the selected
   team — `isAgentAccessibleToActor` at the route, or `agentWorkingInTeamWhere`
   composed into the write's own agent lookup (`deleteAgent`,

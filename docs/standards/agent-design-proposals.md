@@ -1,20 +1,20 @@
-# Agent Designer operating proposals
+# Head of HR operating proposals
 
-The owning surface is the **Agent Designer conversation**. Its proposal card
-shows an expandable diagram thumbnail before Accept, Edit and Decline. The
+The owning surface is the **Head of HR conversation**. Its proposal card
+shows an expandable diagram thumbnail before Hire me, Edit and Decline. The
 form assistant's **Continue in chat** is the doorway for discovering and
 building a complete team. After creation, **Agent → Sub-agents** owns the saved
-relationships and the Designer can present that same saved graph.
+relationships and the Head of HR can present that same saved graph.
 
 For a team requested through another agent, [outcome-led cooperation](outcome-cooperation.md)
 provides a bounded background design assignment. Discovery and the proposed
 operating diagram return to the originating conversation, where one exact
 setup card authorizes agent materialization, scope and budget. This path does
-not lend the background Designer its interactive identity/setup tools.
+not lend the background Head of HR its interactive identity/setup tools.
 
 ## Discover before recommending
 
-Design the work and its connections before configuring agents. The Designer's
+Design the work and its connections before configuring agents. The Head of HR's
 `agent_design_discover` tool reads the live requester's entitled projects,
 existing boards, readable ticket counts, native external-board sources, their
 own board connections and registered provider capabilities. An explicit
@@ -31,7 +31,7 @@ Unavailable or unread inventory is **unknown**, never evidence of absence.
 Reuse suitable existing resources; discovery is no reason to install an app,
 create an agent, grant permissions, import records or activate a trigger.
 
-The new inspection is a machine-only read on the Designer's live identity
+The new inspection is a machine-only read on the Head of HR's live identity
 delegation surface. The worker records the requesting person's disclosure
 scope before returning any data, including an empty personal connection list.
 Private configuration therefore follows the existing run and card disclosure
@@ -68,7 +68,7 @@ Every proposed node and connection includes an evidence or setup explanation
 and one of `ready`, `needs_setup`, or `unverified`. New agents are
 `needs_setup`. Readiness is an assessment in a dated proposal, never a claim of
 live remote verification by the renderer. Unsupported setup remains explicit
-and uses its existing product doorway; the Designer must not silently replace
+and uses its existing product doorway; the Head of HR must not silently replace
 a missing connector with browser automation.
 
 ## One card and one diagram renderer
@@ -93,19 +93,19 @@ Proposed flows use solid arrows; saved job charts reserve dashed arrows for
 actual temporary workers. A form-only Mermaid draft marks unknowns and leads
 to chat for full discovery. Neither draft is a saved team revision.
 
-Accept, Edit and Decline use the ordinary card press and real user response.
+Hire me (Hire the team when the card proposes several agents), Edit and Decline use the ordinary card press and real user response.
 There is no new proposal table, approval lifecycle or execution engine.
-The Designer posts the proposal with `wait: true` and stops for that response.
+The Head of HR posts the proposal with `wait: true` and stops for that response.
 A pending proposal is not acceptance, including when the person asked to retry
 an earlier interrupted request. After acceptance it checks which setup this
 request already created and reuses it, so a recovery does not create duplicates.
 Presenting or expanding a proposal creates no agents, grants, connections,
-imports or schedules. The Designer rechecks current access and relevant setup
+imports or schedules. The Head of HR rechecks current access and relevant setup
 after acceptance, then uses normal authorized configuration tools for the
 reviewed choices. A change to the source of truth, action scope or connection
 method must be resolved with the person. The final report distinguishes
 completed configuration from outstanding setup instead of declaring the whole
-plan ready. These ordering and review rules are part of the Designer prompt;
+plan ready. These ordering and review rules are part of the Head of HR prompt;
 the individual configuration tools retain their existing server enforcement.
 
 ## Verification

@@ -67,11 +67,11 @@ Focused boundaries and the desktop/phone journey are in
 
 The account detail owns the recovery poll interval (default ten minutes,
 optional 1–1440 minutes). `email_account_sync_settings` exposes the same
-read/set/reset control to the PA and Agent Designer: omit `pollIntervalMinutes`
+read/set/reset control to the PA and the Head of HR: omit `pollIntervalMinutes`
 to read, integer minutes to set, or `null` to reset. It returns effective cadence
 and the canonical account doorway. A live requester is required for this
 control, incoming-action writes and Clients helper access; unattended PA or
-Designer runs cannot configure standing work or grants. New email controls
+Head of HR runs cannot configure standing work or grants. New email controls
 resolve the requester's fresh UOA role/team entitlement in a bound organisation
 and fail closed on denied or unavailable authority. Local-only installations
 use their current local membership. Both UI and tool cadence changes share one
@@ -198,7 +198,7 @@ until it holds.
 
 Incoming mailbox actions share the account-detail UI and callable
 `email_account_actions_read` / `email_account_actions_set` tools for the PA and
-Agent Designer. `email_account_sync_settings` mirrors recovery cadence read/set/reset;
+the Head of HR. `email_account_sync_settings` mirrors recovery cadence read/set/reset;
 mutating mail controls require a live requester and fresh UOA authority.
 `email_account_clients_access` mirrors named Clients reply roles on enrolled mailboxes;
 legacy helper controls remain helper-only, and a second primary responder is refused. Whole mailbox

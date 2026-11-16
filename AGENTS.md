@@ -323,7 +323,7 @@ when one changes, the same turn updates it, not this section.
 
 - All standards, specs, and design decisions live in `docs/`; bounded skill discovery, exact-release search and empty-page recovery follow [platform skills](docs/standards/platform-skills.md).
 - AI model customer prices are advisory UOA-rated credits; the backend-only Ledger card path and disclosure contract follow [model availability](docs/standards/inference-model-availability.md#customer-price-disclosure).
-- Designer tool-policy overrides and their catalogue defaults follow
+- Head of HR tool-policy overrides and their catalogue defaults follow
   [global agents](docs/standards/global-agents.md); positive entries are not an allowlist.
 - Generic task workers, purpose metadata, inherited model lanes and their durable receipt/resume contract follow [generic workers](docs/standards/generic-workers.md).
 - Agent Store publication, preparation, review and independent installation follow [the Agent Store standard](docs/standards/agent-store.md).
@@ -479,14 +479,14 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/personal-assistant-tools.md`](docs/standards/personal-assistant-tools.md)
   before writing code here.
 - **Designed specialist teams and temporary workers.** Ordinary agents form
-  reusable teams; the Designer and Sub-agents tab share the graph, authority
+  reusable teams; the Head of HR and Sub-agents tab share the graph, authority
   and durable return contract. Read [specialist teams](docs/standards/specialist-teams.md)
   before changing delegation, its tools or diagrams.
 - **Outcome-led cooperation.** Job setup approval, model profile pins, bounded
   Manager–Designer assignments, access resume and team lifecycle follow
   [outcome cooperation](docs/standards/outcome-cooperation.md).
 - **Agent design starts with system discovery and a reviewable operating plan.**
-  The Designer's `agent_design_discover` read and diagram proposal cards follow
+  The Head of HR's `agent_design_discover` read and diagram proposal cards follow
   [operating proposals](docs/standards/agent-design-proposals.md).
 - **Global agents, specialist delegation and `agent_handoff`.** App-provided
   agents are blueprints in code, one `systemManaged` row per organisation,
@@ -822,10 +822,10 @@ when one changes, the same turn updates it, not this section.
 - Incoming mailbox actions, cadence, named Clients roles and exact human-answer continuations
   follow the [mail setup controls](docs/standards/connected-mailboxes/incoming-mail.md#setup-tools-and-verification)
   contract; Google email onboarding unit and browser gates follow [browser suites](docs/testing/browser-suites.md).
-- Live private PA/Designer project cleanup uses `project_delete` and the canonical
+- Live private PA/Head of HR project cleanup uses `project_delete` and the canonical
   project authority/deletion service; its focused worker identity gate and unchanged
   resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).
-- Common Email received setup, live private PA self discovery and explicit bound shared Review/Designer destinations with captured human membership and queued admission use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
+- Common Email received setup, live private PA self discovery and explicit bound shared Review/Head of HR destinations with captured human membership and queued admission use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
 
 ## Personal model subscriptions (Your AI plans on Connected accounts)
 
@@ -890,9 +890,9 @@ writing code here.
 
 Read [shared browser control](docs/standards/browser-control.md#cloud-and-private-browser-transport-invariants) before changing cloud transport, private browser grants, login stores or saved tabs.
 
-## Conversational Agent Designer access
+## Conversational Head of HR access
 
-The Designer acts only with the live requesting member's authority. Generic
+The Head of HR acts only with the live requesting member's authority. Generic
 agent updates must continue to reject protected keys; protected builtins and
 MCP tools use their specialist grant service, and DeepWater remains an atomic
 bundle whose revocation waits for that agent's unlaunched briefs and any open

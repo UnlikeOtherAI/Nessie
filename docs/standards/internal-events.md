@@ -43,7 +43,7 @@ finance example, a test and preview fixture that is never shipped.
   catalogue imports the entry).
 - **An entry declares** its `name` (`<area>.<noun_verb>`,
   `INTERNAL_EVENT_NAME_PATTERN`), `labelKey`/`descriptionKey` (the admin's
-  words) and an English `description` (the agent tools' and the Designer's),
+  words) and an English `description` (the agent tools' and the Head of HR's),
   its run `purpose`, `payloadSchema` (what the agent is told, never stored)
   and `summarySchema` (what the delivery stores — metadata only), `scope`
   (`{ kind, configKey }` or null for organisation-wide), `threads`
@@ -62,7 +62,7 @@ finance example, a test and preview fixture that is never shipped.
   before). The server tells them apart by `event`
   (`isInternalEventTriggerConfig`), never by trying the union. The describer
   (`describeAgentTriggerType('event')`) prints the open shape and every
-  catalogue arm with its fields, so the agent tools' prose and the Designer's
+  catalogue arm with its fields, so the agent tools' prose and the Head of HR's
   catalogue name each event.
 - **The rules every entry follows** are code
   (`internalEventRuleViolations`, `internal-event-rules.ts`) and the schemas

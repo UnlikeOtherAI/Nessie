@@ -264,7 +264,7 @@ runDatabaseTest('outside ticket work check_back_in is refused in a system conver
     await agentRunContext(prisma, s, dmThread.id, { id: dm.id, systemChannelType: 'personal_assistant' }),
   )
   assert.equal(inDm.success, false)
-  assert.match(inDm.output, /refused in a direct conversation with the Personal Assistant, the Agent Designer/)
+  assert.match(inDm.output, /refused in a direct conversation with the Personal Assistant, the Head of HR/)
 
   const thread = await prisma.thread.create({ data: { channelId: s.channelId, agentId: s.agentId, title: 'Room' } })
   const presence = await executeBuiltinTool(

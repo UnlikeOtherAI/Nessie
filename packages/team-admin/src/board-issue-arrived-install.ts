@@ -18,7 +18,7 @@ export const boardIssueArrivedInstallHooks: InternalEventInstallHooks = {
     if (!source || !eligible || config['projectId'] !== source.projectId) return { path: 'sourceId', reason: 'choose a writable GitHub source and a shared agent in its team' }
     const policy = eligible.toolPolicy as Record<string, unknown> | null
     const missing = BOARD_ISSUE_TRIAGE_TOOLS.filter((tool) => policy?.[tool] !== true)
-    if (missing.length) return { path: 'config', reason: 'Ask Agent Designer or the agent’s owner to grant these triage tools first: ' + missing.join(', ') }
+    if (missing.length) return { path: 'config', reason: 'Ask the Head of HR or the agent’s owner to grant these triage tools first: ' + missing.join(', ') }
     const container = source.container as Record<string, unknown>
     if (container['kind'] !== 'repository') return { path: 'sourceId', reason: 'triage needs a GitHub repository source' }
     const channel = targetChannelId ? await tx.channel.count({

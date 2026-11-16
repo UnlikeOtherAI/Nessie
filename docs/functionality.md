@@ -225,12 +225,12 @@ Root app layout:
   function as its REST route and reproduces that route's authorization exactly —
   no weaker, no stronger.
 - **`agent_create` lives in the same file but is not reachable from the PA.**
-  Creating and redesigning an agent belongs to the Agent Designer: those tools
+  Creating and redesigning an agent belongs to the Head of HR: those tools
   carry `identityDelegatedOnly`, which removes the Personal Assistant's own arm
   from the `personalAssistantOnly` gate, and the PA hands the conversation over
   with `agent_handoff` instead (see the global-agent surface,
   `docs/global-agents.md`). The tool itself is unchanged — member-level, mapping
-  to `POST /api/agents` — it is simply the Designer's to call.
+  to `POST /api/agents` — it is simply the Head of HR's to call.
 - `agent_list` (`GET /api/agents` → `listAgentsForUser`) is the read the two
   id-taking tools depend on: an owner clicking picks the agent from a list, so
   without it the assistant could only bind or schedule an agent it had created
@@ -248,7 +248,7 @@ Root app layout:
   state in words and offer **Message**; **New agent** opens
   `/admin/agents/new`. Selecting a row opens the agent's page
   (`/admin/agents/:id?tab=about|instructions|access|schedule|activity|settings`),
-  the single doorway for editing it beside the docked Design Assistant
+  the single doorway for editing it beside the docked Head of HR
   (`admin/src/components/features/agents/AgentsList.tsx`). One Save covers
   Instructions and Settings; the Access tab saves tools with its own writer, so
   an edit never re-sends a stale tool policy. A reader who does
@@ -277,7 +277,7 @@ Root app layout:
   key and DeepWater provenance marker, so an agent authored from chat can never
   arrive with research already granted. There is no assistant tool for agent
   delete or tool-policy targets; agent *update* exists but, like creation, is the
-  Agent Designer's alone.
+  the Head of HR's alone.
 - The acting user's role is re-read from the live `OrganizationMember` row on
   every call, and a deactivated membership is refused — the run's
   `actorContext` is an enqueue-time snapshot, while the API re-resolves the role

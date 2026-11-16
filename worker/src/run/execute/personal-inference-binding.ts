@@ -36,7 +36,7 @@ export const resolvePersonalInferenceBinding = async (
     agentKind: true, systemSlug: true, localInferenceBindingId: true, provider: true, model: true } })
   if (!agent || (agent.systemManaged ? !isPersonalInferenceBuiltin(agent)
     : agent.visibility !== 'private' || agent.ownerUserId !== ownerUserId || agent.teamId !== teamId)) {
-    return unavailable('Only your private agent or private Personal Assistant and Designer can use ChatGPT')
+    return unavailable('Only your private agent or private Personal Assistant and Head of HR can use ChatGPT')
   }
   const scopeUserId = agent.systemManaged ? ownerUserId : ''
   const bindingId = pin?.bindingId ?? context.agent.localInferenceBindingId
