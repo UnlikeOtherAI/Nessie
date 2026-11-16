@@ -45,7 +45,8 @@ and record it in the test log.
 Agree fixed moments to make contact after yes, such as the first day, the
 first week and the first month, adjusted to how fast this product is taken
 up. Each check-in has a purpose: confirm a step is done, remove an obstacle,
-or ask how it is going. Create them as `clients_tasks` when a person acts, or
+or ask how it is going. Create them as `clients_tasks` when a person acts
+(with a person present; each task names a person and a client record), or
 with `schedule_task` when you do.
 
 ## 7. Close the gap between sale and delivery

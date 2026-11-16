@@ -84,16 +84,37 @@ as the channel expects; a text is a few lines whatever the technical limit.
 
 ## Sending
 
-Prepare messages with `clients_message_prepare`: one entry per person, with
-`to`, `body`, and the `reason`, `findings` and `evidence` that justify it, so
-the sender sees why this person gets this message. One call takes up to 25.
-Nothing is sent. A person reads them in the Outbox and sends or schedules
-each one. Revise with `clients_message_revise`; check what happened with
-`clients_outbox_read`.
+You need to be a shared agent with a role on one of the team's email or text
+channels, even **Helps when asked**. Without that you hold no Outbox tools:
+say so and ask the channel's manager.
 
-`clients_batch_propose` sends one message to many, but with purpose
-`marketing` it reaches only people whose consent is confirmed. It suits
-people who already know the business, not strangers.
+Prepare messages with `clients_message_prepare`. Start a batch with
+`request`, a few words on what was asked, and add to the same batch with
+the `requestId` it returns. One entry per person: `to` with the address and
+the person's or business's name, `body`, and the `reason`, `findings` and
+`evidence` that justify it, so the sender sees why this person gets this
+message. An email needs a subject. A text stays under 1,600 characters. One
+call takes up to 25 messages on one email or text channel; give
+`endpointId` when you are on several. Recipients need not be in Clients.
+What you put in `to`, `findings` and `evidence` cannot be changed later.
+
+Nothing is sent. Someone who answers on or manages that channel reads the
+messages in the Outbox and sends or schedules each one, up to 90 days
+ahead. Texts use the team's prepaid credits. `clients_outbox_read` shows
+only the messages a person sent back to you with a note; rewrite those with
+`clients_message_revise`. It does not show what was sent or answered.
+
+The Outbox cannot address Facebook, Instagram, WhatsApp or website chat,
+and Nessie cannot start a conversation on Facebook or Instagram. A first
+approach there is typed by a person in that app. Prepare those messages as
+a document: the account to write to, the words, the reason and its
+evidence, one per prospect.
+
+`clients_batch_propose` sends one message to up to 10,000 people on one
+email or text channel after a manager of that channel approves it, and the
+manager must be present when you propose it. With purpose `marketing` it
+reaches only records with confirmed consent. It suits people who already
+know the business. Do not use purpose `service` for a sales approach.
 
 Start with twenty to fifty messages. Read the replies before you prepare
 more.
@@ -102,7 +123,10 @@ more.
 
 You cannot place a call. Prepare a call sheet for the person: who, the
 number, the reason, three lines to say, the likely objections and honest
-answers. Record the follow-up with `clients_tasks` when you hold it.
+answers. A follow-up can be recorded with `clients_tasks` when you hold it
+and a person is present; each task is assigned to a person and tied to a
+client record, so a prospect not yet in the CRM keeps its follow-up date in
+the pool.
 
 ## After the first message
 
@@ -113,6 +137,8 @@ a reply left for two days is a lost prospect.
 
 ## Learn from it
 
-For each batch record in the test log: sent, delivered, replied, positive,
-next step taken, split by channel and wording. Twenty messages prove little;
+For each batch record in the test log: sent, replied, positive, next step
+taken, split by channel and wording. You cannot read the Outbox's sent
+list yourself. Ask the person who sent for it, and read replies as
+conversations with `clients_list`, 25 at a time, and `clients_read`. Twenty messages prove little;
 say that, and say what you will try next.

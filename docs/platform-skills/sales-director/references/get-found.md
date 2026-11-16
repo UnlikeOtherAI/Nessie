@@ -73,12 +73,19 @@ hear of us" question.
 
 Look for tools first with `tool_catalog`. When this page was written:
 
-- You can prepare a newsletter with the `newsletter_*` tools. It goes to the
-  team's own contact list, not to strangers, and a person approves the send.
-- You can read and answer comments on the team's connected social pages with
-  the `social_comment_*` tools, when they are granted.
-- You answer website chat, forms and messages as
-  [Handle enquiries](handle-enquiries.md) describes.
+- You can draft a newsletter with `newsletter_campaign_create`,
+  `newsletter_campaign_update` and `newsletter_content_set`, and read its
+  results with `newsletter_report_read`. A person presses Send. It goes to
+  one of the team's contact lists.
+- You can read, answer and hide public comments on the team's connected
+  Facebook and Instagram pages with `social_comments_list`,
+  `social_comment_reply` and `social_comment_hide`. They work when a Social
+  comment trigger on that page woke you, or when the person you are working
+  for manages the page. A reply waits for that person's approval unless the
+  trigger is set to answer automatically.
+- You answer website chat and messages on Clients channels as
+  [Handle enquiries](handle-enquiries.md) describes. A contact form reaches
+  you through its notify mailbox.
 - You cannot publish a web page, edit a listing, post for the business, buy
   an advert or ask a customer for a review yourself. Write the text, the
   settings, the budget and the measure, hand it to a named person, and say

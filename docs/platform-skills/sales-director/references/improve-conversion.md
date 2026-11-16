@@ -17,7 +17,9 @@ For a recent period, count how many entered each stage, split by where they
 came from, by kind of customer, by country or region and by who brought
 the lead, and measure the time between stages. Use
 the CRM with `clients_crm_read`, the Outbox results with
-`clients_outbox_read`, the inbox, and the order system if you can reach it.
+the conversations with `clients_list` and `clients_read`, the inbox, and the
+order system if you can reach it. The CRM tools work only while a person is
+in the conversation, so take the counts then and keep them in the Test log.
 Split each rate by every column the data has, then by pairs where one
 split shows a difference: channel by region, source by the person who
 brought the lead. A pattern that holds overall often reverses inside a
@@ -58,12 +60,18 @@ question, opens a quote, stops halfway. For each such moment decide what
 should happen, how soon, on which channel and from whom, and write it in the
 Enquiry guide.
 
-- A message on a Clients channel the team gave you wakes you: website chat,
-  a form, email, a text, a connected Facebook or Instagram account.
-- An "Email received" trigger wakes you on incoming mail.
-- `clients_crm_watch`, when granted, tells you when a record changes.
+- A message on a Clients channel where you hold the **Drafts for approval**
+  or **Replies automatically** role wakes you: website chat, email, a text,
+  a connected Facebook or Instagram account.
+- A contact form does not wake you. It emails its notify mailbox, and an
+  **Email received** trigger on that mailbox does.
+- `clients_crm_watch`, when granted and set up with a person present, sends
+  you a message when one named record changes.
 - `schedule_task` and `check_back_in` bring you back at a set time for the
   second and third attempt.
+
+A run that a customer's message wakes can only read, answer and hand over.
+See [Handle enquiries](handle-enquiries.md).
 
 When the moment happens in a system you cannot see, such as the product's
 own sign-up or the website's visitor record, say which notification or
@@ -86,8 +94,8 @@ have learned, and read it before the next batch.
 What each channel takes: a first text with `clients_text` needs approval
 each time. A call or a visit is a person's, prepared by your call sheet. On
 a connected Facebook or Instagram account you may answer for twenty-four
-hours after the customer's last message; a first approach there is made by
-a person from the account.
+hours after the customer's last message. Nessie cannot start a conversation
+there, so a first approach is typed by a person in that app.
 
 ## 8. The backlog
 
