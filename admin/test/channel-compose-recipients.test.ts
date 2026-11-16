@@ -115,7 +115,7 @@ test('an empty query lists everyone addressable', () => {
     [user],
   )
   assert.deepEqual(listed.map((entry) => entry.kind), ['user', 'agent'])
-  assert.deepEqual(listed.map((entry) => entry.detail), ['ondrej@test.local', 'agent designer'])
+  assert.deepEqual(listed.map((entry) => entry.detail), ['ondrej@test.local', 'hiring and agent setup'])
   assert.deepEqual(listed.map((entry) => entry.category), ['person', 'shared agent'])
 })
 
