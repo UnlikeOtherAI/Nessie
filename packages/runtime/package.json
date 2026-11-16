@@ -30,6 +30,7 @@
     }
   },
   "scripts": {
+    "test:agents-list": "node --test --test-concurrency=1 --import tsx test/prisma-json-row.test.ts test/uoa-human-read-batch.test.ts test/actor-human-authority.test.ts test/uoa-human-admission.test.ts test/uoa-human-admission-postgres.test.ts test/uoa-assurance-custody.test.ts",
     "test:fast-shell": "node --test --test-concurrency=1 --import tsx test/uoa-human-admission.test.ts test/uoa-human-admission-postgres.test.ts test/uoa-org-me.test.ts test/request-timing.test.ts test/actor-human-authority.test.ts test/uoa-live-entitlements.test.ts test/private-ticket-owner-grant.test.ts",
     "test:document-agents": "node --test --test-concurrency=1 --import tsx test/file-service.test.ts test/file-service-ranges.test.ts test/attachment-download.test.ts",
     "test:clients-services": "node --test --test-concurrency=1 --import tsx test/clients-service-configure-tool.test.ts",
