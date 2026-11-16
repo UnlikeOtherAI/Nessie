@@ -73,7 +73,7 @@ type RestrictedMessage = Prisma.MessageGetPayload<{ select: typeof restrictedMes
  */
 const loadWithheldMessageIds = async (
   prisma: PrismaClient,
-  input: { organizationId: string; viewer: DisclosureViewer },
+  input: { organizationId: string; sourceActor?: AuthorizedActionContext; viewer: DisclosureViewer },
   restricted: RestrictedMessage[],
 ): Promise<string[]> => {
   const withheld: string[] = []
@@ -83,6 +83,7 @@ const loadWithheldMessageIds = async (
       channelId: message.thread.channelId,
       message,
       organizationId: input.organizationId,
+      sourceActor: input.sourceActor,
       viewer: input.viewer,
     })))
     batch.forEach((message, index) => { if (!access[index]!.readable) withheld.push(message.id) })
@@ -216,7 +217,7 @@ export const listThreadActivity = async (
   })
   if (viewer.kind !== 'user') return empty
   const withheld = new Set(await loadWithheldMessageIds(prisma,
-    { organizationId: input.organizationId, viewer }, restricted))
+    { organizationId: input.organizationId, sourceActor: input.sourceActor, viewer }, restricted))
   const readableRestricted = JSON.stringify(
     restricted.filter(message => !withheld.has(message.id)).map(approvedDisclosure))
 
@@ -276,7 +277,8 @@ export const listThreadActivity = async (
       }) : viewer
     if (currentViewer.kind !== 'user') return empty
     const denied = await loadWithheldMessageIds(prisma,
-      { organizationId: input.organizationId, viewer: currentViewer }, privateMessages)
+      { organizationId: input.organizationId, sourceActor: input.sourceActor, viewer: currentViewer },
+      privateMessages)
     const missing = pageRows.flatMap(row => [row.root_id, row.latest_id]).filter(id => !byId.has(id))
     if (denied.length > 0 || missing.length > 0) {
       for (const id of [...denied, ...missing]) withheld.add(id)

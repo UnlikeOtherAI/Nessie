@@ -492,7 +492,10 @@
       "lockedKeys_many": "{{count}} clés verrouillées à un niveau supérieur",
       "ownKeys_few": "{{count}} clés disponibles pour cette équipe",
       "ownKeys_many": "{{count}} clés disponibles pour cette équipe",
-      "residencyTitle": "Où fonctionnent les modèles"
+      "residencyTitle": "Où fonctionnent les modèles",
+      "homepageConfigured": "{{homepage}}",
+      "homepageDefault": "{{homepage}} (par défaut)",
+      "switchTeam": "Ce sont les paramètres de {{team}}. Passez à {{team}} pour les voir et les modifier."
     },
     "inOrganization": "une équipe de {{organization}}",
     "inOrganizationTitle": "Une équipe de {{organization}}",
@@ -656,16 +659,8 @@
       "active": "Actifs",
       "revoked": "Révoqués"
     },
-    "intro": {
-      "personal": "Secrets accessibles pour vous.",
-      "team": "Secrets accessibles à cette équipe.",
-      "organization": "Secrets accessibles dans toute cette organisation."
-    },
-    "cascade": {
-      "personal": "Les secrets de niveau supérieur peuvent remplacer ces valeurs.",
-      "team": "Les secrets de l’organisation s’appliquent aussi ici ; ceux de l’équipe peuvent les remplacer.",
-      "organization": "Les équipes et les personnes héritent de ces valeurs, sauf remplacement."
-    },
+    "intro": "Secrets accessibles pour vous.",
+    "cascade": "Les secrets de niveau supérieur peuvent remplacer ces valeurs.",
     "revoked": "Secret révoqué.",
     "revokeFailed": "Impossible de révoquer ce secret.",
     "noSecrets": "Aucun secret",
@@ -706,18 +701,8 @@
       "revoked": "Révoqué"
     },
     "empty": {
-      "organization": {
-        "active": "Aucun secret d’organisation pour le moment. Ajoutez-en un pour le rendre accessible à tous.",
-        "revoked": "Aucun secret d’organisation n’a été révoqué."
-      },
-      "personal": {
-        "active": "Aucun secret ne vous est encore accessible. Enregistrez-en un pour vous.",
-        "revoked": "Rien n’a été révoqué ici."
-      },
-      "team": {
-        "active": "Aucun secret n’est encore accessible à cette équipe. Ajoutez-en un.",
-        "revoked": "Aucun secret de cette équipe n’a été révoqué."
-      }
+      "active": "Aucun secret ne vous est encore accessible. Enregistrez-en un pour vous.",
+      "revoked": "Rien n’a été révoqué ici."
     },
     "copyLabel": "Copy {{label}}",
     "project": "Projet",
@@ -725,7 +710,14 @@
     "createDescription": "Créez un secret pour une intégration. Sa valeur ne s’affiche qu’une fois et ne peut pas être récupérée ensuite.",
     "addKey": "Ajouter une clé",
     "whereFrom": "Origine",
-    "revokeKeyTitle": "Révoquer cette clé ?"
+    "revokeKeyTitle": "Révoquer cette clé ?",
+    "availableTo": "Disponible pour",
+    "audience": {
+      "personal": "Moi uniquement",
+      "project": "Un projet",
+      "team": "Cette équipe",
+      "organization": "Toute l’organisation"
+    }
   },
   "pairedAgents": {
     "lifecycle": {
@@ -1236,7 +1228,6 @@
     "accessCheckFailed": "Vos droits dans l’organisation n’ont pas pu être vérifiés. Réessayez dans un instant.",
     "checkingPolicy": "Vérification des personnes autorisées à consulter cette règle…",
     "ownerModels": "Seul le propriétaire ou administrateur de l’organisation choisit ses modèles.",
-    "adminsTeamModels": "Seuls les propriétaires et administrateurs de l’organisation peuvent restreindre les modèles d’une équipe.",
     "ownerKeys": "Seul le propriétaire ou administrateur de l’organisation gère les clés.",
     "adminsConnections": "Seuls les propriétaires et administrateurs de l’organisation gèrent les connexions de l’entreprise.",
     "ownerLocalPeople": "Seul le propriétaire ou administrateur de l’organisation gère les personnes de cette installation.",
@@ -1292,5 +1283,9 @@
     "privacy": "Aucun nom, identifiant de compte ou d’appareil, texte de message, titre de document, URL ou position précise. UnlikeOtherAI utilise brièvement l’IP de connexion pour déterminer le pays, puis l’efface. Google ne reçoit que des totaux quotidiens.",
     "retentionTitle": "Conservation et désactivation",
     "retention": "Les comptages non envoyés restent en mémoire dix minutes au maximum. La désactivation les efface ainsi que la date locale. UnlikeOtherAI conserve les totaux quotidiens 395 jours et Google les données d’événements deux mois. Les rapports agrégés de Google peuvent rester plus longtemps. Les totaux déjà regroupés ne peuvent pas être retirés pour une seule personne."
+  },
+  "adminContact": {
+    "askNamed": "Demandez à {{names}}.",
+    "askAnyone": "Demandez à un propriétaire ou à un admin de votre organisation."
   }
 }

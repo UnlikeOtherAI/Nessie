@@ -16,7 +16,9 @@ export const useBillingAccess = () => {
   })
   // Only UOA's own answer holds access. A check that fails pauses nothing: the last
   // answer stands, and every paid action still asks UOA before it is dispatched.
+  // Nor does a check still on its way: the page's own reads start beside it, the API
+  // refuses them while access is held, and the hold page replaces the work once UOA says so.
   const held = enabled && query.data?.access.allowed === false
-  return { ...query, required: enabled, held, blocked: held || (enabled && query.isPending) }
+  return { ...query, required: enabled, held }
 }
 export type BillingAccessQuery = ReturnType<typeof useBillingAccess>

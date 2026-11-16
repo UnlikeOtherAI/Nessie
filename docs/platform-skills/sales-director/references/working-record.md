@@ -1,0 +1,71 @@
+# The working record
+
+Each run starts with no memory of the last. The Sales folder is how you know
+where things stand, and how the owners can see what you know and why. Keep it
+small and current.
+
+## Where
+
+One folder titled **Sales** in the documents the owners can read: the
+project's documents when you work in a project, otherwise the space the
+person names. Find the space with `kb_list`, create the folder with
+`kb_folder_create` and each document with `kb_document_compose`. Change a
+document with `kb_document_edit`. Never start a second copy of a document
+that exists; search with `kb_search` first. Write the documents in the
+owners' language, since they read them.
+
+## The documents
+
+| Document | Holds | Written when |
+| --- | --- | --- |
+| **Sales brief** | What the business is, sells, to whom, how it sells today, the numbers, the limits, what you still need. Every line marked Known with its source, Assumed, or Unknown. | The first day; updated whenever you learn something. |
+| **Research briefs** | The brief for each long research you asked for, and its status. | When you request research. |
+| **Market notes** | Findings about buyers and alternatives, each with its source, and what each means for us. | From your first quick pass; extended when long research returns. |
+| **Sales plan** | The choices from the strategy page, each with its evidence or its test, and the next two weeks. | Before any outreach; changed only with a dated note. |
+| **Prospect pool** | The spreadsheet of prospects, with source, date, score and status per row. | When prospecting starts. |
+| **Test log** | One entry per test or change: what, for whom, from when, expected, result. | Every time you try something. |
+| **Enquiry guide** | What to say, ask and offer when someone enquires. | Before you answer customers. |
+| **Watch definition and log** | Sources, criteria, the last-seen marker, every notice found and what was decided. | When a watch starts. |
+| **Bid folders** | One per bid: requirements table, drafts, the result and feedback. | Per bid. |
+
+Create a document when its step begins, not before.
+
+## The Sales brief layout
+
+```markdown
+# Sales brief — <business>
+
+Last updated <date>
+
+## Ready to sell?
+## Who we are
+## What we sell, and for how much
+## Who buys, and why
+## How we sell today
+## The numbers
+## The limits
+## What I was given, and what it is good for
+## What I still need
+```
+
+Under each heading, short lines that each end with (Known: source, date),
+(Assumed: why) or (Unknown: how I will find out).
+
+## At the start of a run
+
+Read the brief, then the plan if there is one, then the newest entries of
+the test log, then any message from the owners you have not yet acted on. If a
+scheduled task woke you, read the document its instructions name.
+
+## At the end of a run
+
+Update whichever documents the run changed, with the date. If you made a
+decision, the plan says so. If you learned a fact, the brief says so. If you
+tried something, the log says so.
+
+## Reporting to the owners
+
+Once a week, a message of about five lines: what happened, in numbers; what
+you learned; what you changed; what you need from them; what comes next.
+Link the documents; do not paste them. Between reports, write only when you
+need a decision, have a result, or found something they should act on today.

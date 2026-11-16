@@ -49,12 +49,12 @@
       "An organization owner or admin does this once. It allows the setup and nothing more: nobody's computer or model is chosen by it."
     ],
     "steps": [
-      "Open <strong>Admin</strong> › <strong>AI models</strong>, with your organization selected under <strong>Whose AI models</strong>.",
+      "Open <strong>Admin</strong> › <strong>AI models</strong>.",
       "On <strong>AI on people’s own computers</strong>, switch on <strong>Let people use AI on their own computers</strong>. It now reads <strong>On for everyone</strong>.",
       "To keep every team from changing it for itself, also switch on <strong>Lock AI on people’s own computers for every team</strong>."
     ],
     "after": [
-      "Choose a team under <strong>Whose AI models</strong> to set it for that team alone. A team cannot turn on what the organization turned off, and a team set by a locked organization shows <strong>Locked by the organization</strong>."
+      "The row below it, named for the team you are working in, sets it for that team alone. To set it for another team, switch to that team first. A team cannot turn on what the organization turned off, and when the organization locks the setting, the team’s row is not shown."
     ]
   },
   "plan": {
@@ -220,7 +220,7 @@
   },
   "article": {
     "caption": "An English recording becomes an editable draft. Illustration only; this page does not use your microphone.",
-    "limits": "Dictate in English for up to 55 seconds at a time. You need a 64-bit device with at least 8 GB of memory and 2 GB of free storage. The recording stays on your device. When you send the text, the conversation’s normal rules apply.",
+    "limits": "Dictate in English for as long as you need, up to an hour at a time. You need a 64-bit device with at least 8 GB of memory and 2 GB of free storage. The recording stays on your device. When you send the text, the conversation’s normal rules apply.",
     "guide": "Set up local dictation",
     "cta": "Download Nessie"
   },

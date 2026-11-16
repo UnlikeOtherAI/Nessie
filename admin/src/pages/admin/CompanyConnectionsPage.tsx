@@ -1,92 +1,37 @@
 import type { AccountRecord } from '@nessie/schemas'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
 import { LockedAppsList } from '../../components/features/apps/LockedAppsList'
-import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
+import { CloudBrowserPanel, type CloudBrowserLevel } from '../../components/features/browser-cloud/CloudBrowserPanel'
 import { MailboxConnectionForm } from '../../components/features/mailbox-connections/MailboxConnectionForm'
-import { AdminScopeNotice } from '../../components/features/settings/AdminScopeNotice'
-import { useAdminScope } from '../../components/features/settings/useAdminScope'
+import { AdministratorContact } from '../../components/shared/AdministratorContact'
 import { EmptyState } from '../../components/shared/EmptyState'
 import { Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
-import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
-import { useAccounts } from '../../facades/accounts/hooks'
+import { SettingsPanel } from '../../components/shared/SettingsPanel'
+import { ORGANISATION_ACCOUNTS, teamAccountsScope, useAccounts } from '../../facades/accounts/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
-import { useTeams } from '../../facades/projects/hooks'
+import { useSessionTeam } from '../../facades/projects/hooks'
+import { useAdministratorContacts } from '../../facades/users/administrator-contacts'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { connectionScopeOptions } from '../../facades/admin-scope/entitlements'
 
-type Listed = { accounts: AccountRecord[]; query: ReturnType<typeof useAccounts> }
-
-const AccountsSection = ({ empty, listed, label }: { empty: string; label: string; listed: Listed }) => {
-  const { t } = useTranslation('settingsConnections')
-  return (
-  <Section title={t('accountPage.accountsTitle')}>
-    <QueryState errorLabel={t('accountPage.accountsLoadError')} loadingLabel={t('accountPage.accountsLoading')} query={listed.query}>
-      {() => (
-        <AccountsList accounts={listed.accounts} empty={<EmptyState>{empty}</EmptyState>} label={label} />
-      )}
-    </QueryState>
-  </Section>
-  )
-}
-
-/**
- * A team's side: its shared mailboxes and its cloud browser account as rows of
- * the one list, a way to connect another shared mailbox for it alone, and —
- * until the team has one — the form that connects its cloud browser account.
- */
-const TeamConnections = ({ listed, teamId }: { listed: Listed; teamId: string }) => {
-  const { t } = useTranslation('settingsConnections')
-  const [notice, setNotice] = useState<string | null>(null)
-  const hasBrowser = listed.accounts.some((account) => account.kind === 'browser')
-  return (
-    <div className="grid gap-8">
-      {notice ? <p aria-live="polite" className="text-sm text-[color:var(--tx2)]">{notice}</p> : null}
-      <AccountsSection empty={t('accountPage.teamEmpty')} label={t('accountPage.companyAccounts')} listed={listed} />
-      <Section
-        description={t('accountPage.sharedMailboxDescription')}
-        title={t('accountPage.sharedMailboxes')}
-      >
-        <div>
-          <MailboxConnectionForm
-            onConnected={() => setNotice(t('accountPage.mailboxConnectedNotice'))}
-            scope="team"
-            teamId={teamId}
-          />
-        </div>
-      </Section>
-      {listed.query.isSuccess && !hasBrowser ? <CloudBrowserPanel scope="team" teamId={teamId} /> : null}
-    </div>
-  )
-}
-
-/**
- * The organisation's own side: the company cloud browser account as a row of
- * the one list — its form until one is connected — and the apps it has locked.
- * The account is the owner's to connect, which the panel shows an admin
- * greyed and saying so; its lock and home page are theirs to set.
- */
-const OrganisationConnections = ({ listed }: { listed: Listed }) => {
-  const { t } = useTranslation('settingsConnections')
-  const hasBrowser = listed.accounts.some((account) => account.kind === 'browser')
-  return (
-    <div className="grid gap-8">
-      <AccountsSection empty={t('accountPage.companyEmpty')} label={t('accountPage.companyAccounts')} listed={listed} />
-      {listed.query.isSuccess && !hasBrowser ? <CloudBrowserPanel scope="organization" /> : null}
-      <LockedAppsList />
-    </div>
-  )
-}
+const hasBrowser = (accounts: readonly AccountRecord[]): boolean =>
+  accounts.some((account) => account.kind === 'browser')
 
 /**
  * Company connections: what the company has signed in to on its agents'
- * behalf, at the organisation and at each team — one page with a scope switch,
- * listing from the one accounts read (`GET /api/accounts?scope=…`). Each row
- * opens that account's page (`/admin/connections/:accountId`). Named apart
- * from Apps on purpose: an app is a capability from the catalogue, and this is
+ * behalf — the working team's shared mailboxes and cloud browser account, and
+ * the whole organisation's, in the one list (`GET /api/accounts`, read once
+ * for each owner). Each row says whose it is and opens that account's page
+ * (`/admin/connections/:accountId`). Beneath it: a way to connect another
+ * shared mailbox for the team, the cloud browser's home page for whichever of
+ * the two has no account yet, and the apps the organisation has locked.
+ *
+ * There is no choice of whose connections to show. Another team's are that
+ * team's: an owner or admin switches team to reach them. Named apart from
+ * Apps on purpose: an app is a capability from the catalogue, and this is
  * what the company has connected. Where each team's calls are hosted is that
  * team's own setting, on its page under Teams.
  */
@@ -94,50 +39,80 @@ export const CompanyConnectionsPage = () => {
   const { t: operationsT } = useTranslation('operations')
   const { t } = useTranslation('settingsConnections')
   const { me } = useAuthSession()
-  const isOrganizationAdmin = useIsOrganizationAdmin()
-  const teams = useTeams()
-  const options = useMemo(
-    () => (teams.data ? connectionScopeOptions({ isOrganizationAdmin }, teams.data) : null),
-    [isOrganizationAdmin, teams.data],
-  )
-  const { resolution, strip } = useAdminScope({
-    ariaLabel: operationsT('adminPages.whoseConnections'),
-    failed: teams.isError,
-    options,
-    preferredTeamId: me?.context.teamId ?? null,
-  })
-  const ready = resolution.status === 'ready'
-  // The address's own scope, never the session's: `organisation` or `team:<id>`.
-  const query = useAccounts(ready ? resolution.option.value : 'organisation', ready)
-  const host: SettingsTabHostProps = {
-    eyebrow: operationsT('adminPages.organisation'),
-    tabs: strip,
-    title: operationsT('adminPages.companyConnections'),
-  }
+  const canManage = useIsOrganizationAdmin()
+  const team = useSessionTeam()
+  const teamId = me?.context.teamId ?? null
+  const contacts = useAdministratorContacts(!canManage)
+  // Both reads are the owner's or admin's; nobody else is refused on arrival.
+  const company = useAccounts(ORGANISATION_ACCOUNTS, canManage)
+  const shared = useAccounts(teamId ? teamAccountsScope(teamId) : '', canManage && Boolean(teamId))
+  const [notice, setNotice] = useState<string | null>(null)
+  const title = operationsT('adminPages.companyConnections')
 
-  if (resolution.status !== 'ready') {
+  if (!canManage) {
     return (
-      <AdminScopeNotice
-        host={host}
-        refusal={t('accountPage.companyConnectionsOnlyAdmins')}
-        resolution={resolution}
-        title={operationsT('adminPages.companyConnections')}
-      />
+      <SettingsPanel eyebrow={operationsT('adminPages.organisation')} title={title}>
+        <AdministratorContact names={contacts} what={t('accountPage.companyConnectionsOnlyAdmins')} />
+      </SettingsPanel>
     )
   }
 
-  const { option, scope } = resolution
-  const listed: Listed = { accounts: query.data?.accounts ?? [], query }
+  // The team's own first: it is the team the person is working in.
+  const teamAccounts = shared.data?.accounts ?? []
+  const companyAccounts = company.data?.accounts ?? []
+  const listed = {
+    isError: company.isError || shared.isError,
+    isLoading: company.isLoading || (Boolean(teamId) && shared.isLoading),
+    refetch: () => Promise.all([company.refetch(), ...(teamId ? [shared.refetch()] : [])]),
+  }
+  // The home page is set here only until an account holds it: then it is on that account's page.
+  const browserLevels: CloudBrowserLevel[] = [
+    ...(company.isSuccess && !hasBrowser(companyAccounts)
+      ? [{ label: t('accountPage.homepageOrganisation'), scope: 'organization' as const }] : []),
+    ...(team && shared.isSuccess && !hasBrowser(teamAccounts)
+      ? [{ label: t('accountPage.homepageTeam', { team: team.name }), scope: 'team' as const, teamId: team.id }] : []),
+  ]
+
   return (
     <SettingsPanel
       eyebrow={operationsT('adminPages.organisation')}
-      host={host}
-      key={option.value}
-      title={operationsT('adminPages.companyConnections')}
+      subtitle={team ? t('accountPage.companySubtitle', { team: team.name }) : undefined}
+      title={title}
     >
-      {scope.kind === 'team'
-        ? <TeamConnections listed={listed} teamId={scope.teamId} />
-        : <OrganisationConnections listed={listed} />}
+      <div className="grid gap-8">
+        {notice ? <p aria-live="polite" className="text-sm text-[color:var(--tx2)]">{notice}</p> : null}
+        <Section title={t('accountPage.accountsTitle')}>
+          <QueryState
+            errorLabel={t('accountPage.accountsLoadError')}
+            loadingLabel={t('accountPage.accountsLoading')}
+            query={listed}
+          >
+            {() => (
+              <AccountsList
+                accounts={[...teamAccounts, ...companyAccounts]}
+                empty={<EmptyState>{t('accountPage.companyEmpty')}</EmptyState>}
+                label={t('accountPage.companyAccounts')}
+              />
+            )}
+          </QueryState>
+        </Section>
+        {team ? (
+          <Section
+            description={t('accountPage.sharedMailboxDescription')}
+            title={t('accountPage.sharedMailboxesFor', { team: team.name })}
+          >
+            <div>
+              <MailboxConnectionForm
+                onConnected={() => setNotice(t('accountPage.mailboxConnectedNotice'))}
+                scope="team"
+                teamId={team.id}
+              />
+            </div>
+          </Section>
+        ) : null}
+        {browserLevels.length > 0 ? <CloudBrowserPanel levels={browserLevels} /> : null}
+        <LockedAppsList />
+      </div>
     </SettingsPanel>
   )
 }

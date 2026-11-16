@@ -49,12 +49,12 @@
       "Bunu bir kuruluş sahibi ya da yöneticisi bir kez yapar. Yalnızca kurulumu serbest bırakır, daha fazlasını değil: hiçbir kişinin bilgisayarı ya da modeli bununla seçilmez."
     ],
     "steps": [
-      "<strong>Kimin yapay zekâ modelleri</strong> altında kuruluşunuz seçiliyken <strong>Yönetici</strong> › <strong>Yapay zekâ modelleri</strong>’ni açın.",
+      "<strong>Yönetici</strong> › <strong>Yapay zekâ modelleri</strong>’ni açın.",
       "<strong>İnsanların kendi bilgisayarlarında yapay zekâ</strong> altında <strong>İnsanların kendi bilgisayarlarında yapay zekâ kullanmasına izin ver</strong>’i açın. Şimdi <strong>Herkes için açık</strong> yazar.",
       "Her ekibin bunu kendisi için değiştirmesini önlemek için <strong>İnsanların kendi bilgisayarlarındaki yapay zekâyı tüm ekipler için kilitle</strong>’yi de açın."
     ],
     "after": [
-      "Yalnızca o ekip için ayarlamak üzere <strong>Kimin yapay zekâ modelleri</strong> altından bir ekip seçin. Bir ekip, kuruluşun kapattığını açamaz; kilitli bir kuruluş tarafından ayarlanan bir ekip <strong>Kuruluş tarafından kilitlendi</strong> gösterir."
+      "Altındaki, çalıştığınız ekibin adını taşıyan satır, bunu yalnızca o ekip için ayarlar. Başka bir ekip için ayarlamak üzere önce o ekibe geçin. Bir ekip, kuruluşun kapattığını açamaz; kuruluş ayarı kilitlediğinde ekibin satırı gösterilmez."
     ]
   },
   "plan": {
@@ -220,7 +220,7 @@
   },
   "article": {
     "caption": "İngilizce bir kayıt düzenlenebilir taslağa dönüşür. Bu yalnızca bir gösterimdir; sayfa mikrofonunuzu kullanmaz.",
-    "limits": "Bir seferde en fazla 55 saniye İngilizce dikte edin. En az 8 GB belleği ve 2 GB boş depolama alanı olan 64 bit bir cihaz gerekir. Kayıt cihazınızda kalır. Metni gönderdiğinizde konuşmanın normal kuralları geçerli olur.",
+    "limits": "Bir seferde en fazla bir saat olmak üzere, ihtiyacınız olduğu kadar İngilizce dikte edin. En az 8 GB belleği ve 2 GB boş depolama alanı olan 64 bit bir cihaz gerekir. Kayıt cihazınızda kalır. Metni gönderdiğinizde konuşmanın normal kuralları geçerli olur.",
     "guide": "Yerel dikteyi ayarlayın",
     "cta": "Nessie’yi indirin"
   },

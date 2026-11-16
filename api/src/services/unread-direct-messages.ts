@@ -4,7 +4,7 @@ import {
   UnreadDirectMessageRecordSchema,
   type UnreadDirectMessageRecord,
 } from '@nessie/schemas'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
 import { resolveDisclosureViewer } from '@nessie/runtime'
 import { loadUnreadCountsByThread, messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin'
@@ -96,7 +96,14 @@ const listUnreadDirectMessageChannels = async (
 
 export const listUnreadDirectMessages = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity; userId: string },
+  input: {
+    organizationId: string
+    /** The request that is reading, as the feed judges the same messages. */
+    sourceActor?: AuthorizedActionContext
+    teamId: string
+    uoaIdentity?: UoaSessionIdentity
+    userId: string
+  },
 ): Promise<UnreadDirectMessageRecord[]> => {
   const unreadChannels = await listUnreadDirectMessageChannels(prisma, input)
   const latestMessageIdByThread = await findLatestUnreadMessageByThread(prisma, {
@@ -112,6 +119,7 @@ export const listUnreadDirectMessages = async (
   const messagesById = new Map(messages.map((message) => [message.id, message]))
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
     requiredScopes: messages.flatMap((message) => message.basisScopes),
+    sourceActor: input.sourceActor,
     teamId: input.teamId ?? null,
     uoaIdentity: input.uoaIdentity,
   })
@@ -126,6 +134,7 @@ export const listUnreadDirectMessages = async (
         channelId: channel.id,
         message,
         organizationId: input.organizationId,
+        sourceActor: input.sourceActor,
         viewer,
       })
       const record = {

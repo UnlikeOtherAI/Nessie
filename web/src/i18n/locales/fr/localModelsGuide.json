@@ -49,12 +49,12 @@
       "Un propriétaire ou administrateur de l’organisation le fait une seule fois. Cela autorise la configuration et rien de plus : cela ne choisit à la place de personne ni son ordinateur ni son modèle."
     ],
     "steps": [
-      "Ouvrez <strong>Admin</strong> › <strong>Modèles d’IA</strong>, avec votre organisation sélectionnée sous <strong>Modèles d’IA de qui</strong>.",
+      "Ouvrez <strong>Admin</strong> › <strong>Modèles d’IA</strong>.",
       "Sous <strong>IA sur les ordinateurs des personnes</strong>, activez <strong>Autoriser les personnes à utiliser l’IA sur leurs propres ordinateurs</strong>. Il indique désormais <strong>Activé pour tout le monde</strong>.",
       "Pour empêcher chaque équipe de le modifier pour elle-même, activez aussi <strong>Verrouiller l’IA sur les ordinateurs des personnes pour chaque équipe</strong>."
     ],
     "after": [
-      "Choisissez une équipe sous <strong>Modèles d’IA de qui</strong> pour ne la régler que pour cette équipe. Une équipe ne peut pas activer ce que l’organisation a désactivé, et une équipe réglée par une organisation verrouillée affiche <strong>Verrouillé par l’organisation</strong>."
+      "La ligne en dessous, qui porte le nom de l’équipe dans laquelle vous travaillez, le règle pour cette équipe seulement. Pour le régler pour une autre équipe, passez d’abord à cette équipe. Une équipe ne peut pas activer ce que l’organisation a désactivé, et lorsque l’organisation verrouille le réglage, la ligne de l’équipe n’est pas affichée."
     ]
   },
   "plan": {
@@ -220,7 +220,7 @@
   },
   "article": {
     "caption": "Un enregistrement en anglais devient un brouillon modifiable. Simple illustration : cette page n’utilise pas votre microphone.",
-    "limits": "Dictez en anglais jusqu’à 55 secondes à la fois. Il faut un appareil 64 bits avec au moins 8 Go de mémoire et 2 Go de stockage libre. L’enregistrement reste sur votre appareil. Une fois le texte envoyé, les règles habituelles de la conversation s’appliquent.",
+    "limits": "Dictez en anglais aussi longtemps que nécessaire, jusqu’à une heure à la fois. Il faut un appareil 64 bits avec au moins 8 Go de mémoire et 2 Go de stockage libre. L’enregistrement reste sur votre appareil. Une fois le texte envoyé, les règles habituelles de la conversation s’appliquent.",
     "guide": "Configurer la dictée locale",
     "cta": "Télécharger Nessie"
   },

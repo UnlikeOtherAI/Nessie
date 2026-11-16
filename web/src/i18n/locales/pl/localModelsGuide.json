@@ -49,12 +49,12 @@
       "Właściciel lub administrator organizacji robi to raz. Pozwala to tylko na konfigurację i nic więcej: nie wybiera niczyjego komputera ani modelu."
     ],
     "steps": [
-      "Otwórz <strong>Administracja</strong> › <strong>Modele AI</strong>, z wybraną twoją organizacją w sekcji <strong>Czyje modele AI</strong>.",
+      "Otwórz <strong>Administracja</strong> › <strong>Modele AI</strong>.",
       "W sekcji <strong>AI na własnych komputerach ludzi</strong> włącz <strong>Pozwól ludziom korzystać z AI na ich własnych komputerach</strong>. Teraz widnieje <strong>Włączone dla wszystkich</strong>.",
       "Aby żaden zespół nie zmieniał tego dla siebie, włącz też <strong>Zablokuj AI na własnych komputerach ludzi dla każdego zespołu</strong>."
     ],
     "after": [
-      "Wybierz zespół w sekcji <strong>Czyje modele AI</strong>, aby ustawić to tylko dla niego. Zespół nie może włączyć tego, co organizacja wyłączyła, a zespół ustawiony przez zablokowaną organizację pokazuje <strong>Zablokowane przez organizację</strong>."
+      "Wiersz poniżej, nazwany od zespołu, w którym pracujesz, ustawia to tylko dla tego zespołu. Aby ustawić to dla innego zespołu, najpierw przełącz się na ten zespół. Zespół nie może włączyć tego, co organizacja wyłączyła, a gdy organizacja zablokuje ustawienie, wiersz zespołu nie jest wyświetlany."
     ]
   },
   "plan": {
@@ -220,7 +220,7 @@
   },
   "article": {
     "caption": "Z nagrania po angielsku powstaje edytowalny szkic. To tylko ilustracja; ta strona nie używa mikrofonu.",
-    "limits": "Dyktuj po angielsku do 55 sekund naraz. Potrzebujesz urządzenia 64-bitowego z co najmniej 8 GB pamięci i 2 GB wolnego miejsca. Nagranie pozostaje na urządzeniu. Po wysłaniu tekstu obowiązują zwykłe zasady rozmowy.",
+    "limits": "Dyktuj po angielsku tak długo, jak potrzebujesz, do godziny naraz. Potrzebujesz urządzenia 64-bitowego z co najmniej 8 GB pamięci i 2 GB wolnego miejsca. Nagranie pozostaje na urządzeniu. Po wysłaniu tekstu obowiązują zwykłe zasady rozmowy.",
     "guide": "Skonfiguruj lokalne dyktowanie",
     "cta": "Pobierz Nessie"
   },

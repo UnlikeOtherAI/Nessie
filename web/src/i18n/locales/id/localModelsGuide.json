@@ -49,12 +49,12 @@
       "Pemilik atau admin organisasi melakukan ini sekali. Ini hanya mengizinkan penyiapannya dan tidak lebih: tidak ada komputer atau model seseorang yang dipilih olehnya."
     ],
     "steps": [
-      "Buka <strong>Admin</strong> › <strong>Model AI</strong>, dengan organisasi Anda dipilih di bawah <strong>Model AI milik siapa</strong>.",
+      "Buka <strong>Admin</strong> › <strong>Model AI</strong>.",
       "Pada <strong>AI di komputer milik orang</strong>, aktifkan <strong>Izinkan orang menggunakan AI di komputer mereka sendiri</strong>. Sekarang tertulis <strong>Aktif untuk semua orang</strong>.",
       "Agar setiap tim tidak mengubahnya untuk dirinya sendiri, aktifkan juga <strong>Kunci AI di komputer milik orang untuk setiap tim</strong>."
     ],
     "after": [
-      "Pilih sebuah tim di bawah <strong>Model AI milik siapa</strong> untuk mengaturnya hanya untuk tim itu. Sebuah tim tidak dapat menyalakan apa yang dimatikan organisasi, dan tim yang diatur oleh organisasi yang terkunci menampilkan <strong>Dikunci oleh organisasi</strong>."
+      "Baris di bawahnya, dinamai sesuai tim tempat Anda bekerja, mengaturnya hanya untuk tim itu. Untuk mengaturnya bagi tim lain, beralihlah dulu ke tim tersebut. Sebuah tim tidak dapat menyalakan apa yang dimatikan organisasi, dan ketika organisasi mengunci pengaturan, baris tim tidak ditampilkan."
     ]
   },
   "plan": {
@@ -220,7 +220,7 @@
   },
   "article": {
     "caption": "Rekaman bahasa Inggris menjadi draf yang dapat diedit. Ini hanya ilustrasi; halaman ini tidak menggunakan mikrofon Anda.",
-    "limits": "Diktekan dalam bahasa Inggris hingga 55 detik sekali rekam. Diperlukan perangkat 64-bit dengan memori minimal 8 GB dan penyimpanan kosong 2 GB. Rekaman tetap di perangkat Anda. Saat teks dikirim, aturan percakapan yang biasa berlaku.",
+    "limits": "Diktekan dalam bahasa Inggris selama yang Anda perlukan, hingga satu jam sekali rekam. Diperlukan perangkat 64-bit dengan memori minimal 8 GB dan penyimpanan kosong 2 GB. Rekaman tetap di perangkat Anda. Saat teks dikirim, aturan percakapan yang biasa berlaku.",
     "guide": "Siapkan dikte lokal",
     "cta": "Unduh Nessie"
   },

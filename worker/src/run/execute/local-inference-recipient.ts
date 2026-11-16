@@ -9,11 +9,31 @@ import {
 import { runLocalInferenceScope } from './private-builtin-choice.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
+/**
+ * Why a computer may not be sent a prompt. The first three are about who is
+ * asking, never about what was read, and each is told to the person as what it
+ * is (`localInferenceRecipientError`): a "source permission" notice for a
+ * sign-in that could not be confirmed sends them looking for a setting that
+ * does not exist.
+ */
+export type LocalInferenceRecipientRefusal =
+  /** The run has no person whose computer this is. */
+  | 'no_owner'
+  /** The live person is not the one this prompt may be sent as, or UOA refused them. */
+  | 'sender_refused'
+  /** UOA could not be asked. */
+  | 'authority_unavailable'
+  /** The run holds a source the person it is sent as may not read. */
+  | 'source_unreadable'
+
+export type LocalInferenceRecipientDecision =
+  | { allowed: true }
+  | { allowed: false; reason: LocalInferenceRecipientRefusal }
+
 type RecipientAuthorizationInput = {
   ownerUserId: string | null | undefined
-  /** The person sending the prompt, when it is not the computer's owner: a teammate on a shared computer. */
-  senderUserId?: string | null
   context: Pick<RunContext, 'consumedSources'>
+  /** Who the prompt is sent as: the computer's owner, or the asking teammate on a shared computer. */
   viewer: DisclosureViewer
 }
 
@@ -24,23 +44,31 @@ export const runRequesterUserId = (context: Pick<RunContext, 'originalHumanActor
 }
 
 /**
- * A host is a prompt recipient, not merely a route for its agent's output.
- * Keep this source-basis and exact-author check separate from reply disclosure:
- * no destination-implied scope is subtracted for a computer. On a computer
- * shared with the team the asking teammate is the sender: the prompt carries
- * only what they may read (the viewer is theirs), and from private
- * conversations only what they or the computer's owner wrote.
+ * A computer runs the model and shows the prompt to nobody, so one rule
+ * decides what it may be sent: the person the prompt is sent as can read every
+ * source the run holds. That is the whole consumed basis, with nothing
+ * subtracted for the destination, and a private conversation counts as its
+ * channel, so its every word is covered by that person being in the room.
+ * Whose computer it is and who may use it are decided elsewhere (the binding,
+ * the team share).
+ *
+ * Who wrote a private message is not asked here. It used to be: only the
+ * sender's or the owner's own words went to a computer, and an unrecorded
+ * author refused the request. An agent post that recorded no author is read
+ * back as unrecorded, every later reply inherits that, and a Personal
+ * Assistant on its person's own computer answered "hey" with the
+ * source-permission notice for good. Authors still decide sharing, export and
+ * external writes, which have their own gates.
  */
-export const localInferenceRecipientIsAuthorized = (
+export const localInferenceRecipientRefusal = (
   input: RecipientAuthorizationInput,
-): boolean => Boolean(
-  input.ownerUserId
-  && viewerSatisfiesBasis(input.context.consumedSources.list(), input.viewer)
-  && input.context.consumedSources.privateConversationSources().every(
-    (source) => source.sourceAuthorUserId !== null && (source.sourceAuthorUserId === input.ownerUserId
-      || source.sourceAuthorUserId === input.senderUserId),
-  ),
-)
+): LocalInferenceRecipientRefusal | null => {
+  if (!input.ownerUserId) return 'no_owner'
+  return viewerSatisfiesBasis(input.context.consumedSources.list(), input.viewer) ? null : 'source_unreadable'
+}
+
+const refused = (reason: LocalInferenceRecipientRefusal): LocalInferenceRecipientDecision =>
+  ({ allowed: false, reason })
 
 /**
  * Resolve the custodian's entitlement afresh for every provider call. The
@@ -50,9 +78,9 @@ export const localInferenceRecipientIsAuthorized = (
 export const authorizeLocalInferenceRecipient = async (
   deps: ExecutionDependencies,
   context: RunContext,
-): Promise<boolean> => {
+): Promise<LocalInferenceRecipientDecision> => {
   const { ownerUserId } = runLocalInferenceScope(context)
-  if (!ownerUserId) return false
+  if (!ownerUserId) return refused('no_owner')
   const boardResearch = await prepareBoardResearchLocalAuthority(deps.prisma, context, deps.humanAuthorityAdmission)
   const actor = context.originalHumanActor
   const userId = runRequesterUserId(context)
@@ -64,8 +92,8 @@ export const authorizeLocalInferenceRecipient = async (
     && !context.agent.systemManaged
     && context.agent.visibility === 'team' ? userId : ownerUserId)
   if (!boardResearch && actor && (userId !== sender || actor.tenant.organizationId !== context.channel.organizationId
-    || (actor.tenant.teamId ?? actor.actionContext.teamId) !== teamId)) return false
-  if (actor?.actionContext.uoaIdentity && !deps.humanAuthorityAdmission) return false
+    || (actor.tenant.teamId ?? actor.actionContext.teamId) !== teamId)) return refused('sender_refused')
+  if (actor?.actionContext.uoaIdentity && !deps.humanAuthorityAdmission) return refused('authority_unavailable')
   const scope = { organizationId: context.channel.organizationId, teamId, userId: sender,
     uoaIdentity: actor?.actionContext.uoaIdentity }
   const decision = boardResearch ? { status: 'allowed' as const, entitlements: await deps.prisma.$transaction(
@@ -75,7 +103,9 @@ export const authorizeLocalInferenceRecipient = async (
     }) }
     : deps.humanAuthorityAdmission ? await deps.humanAuthorityAdmission(scope)
     : await resolveLiveEntitlementDecision(deps.prisma, scope)
-  if (decision.status !== 'allowed') return false
+  if (decision.status !== 'allowed') {
+    return refused(decision.status === 'unavailable' ? 'authority_unavailable' : 'sender_refused')
+  }
   const viewer = await resolveDisclosureViewer(
     deps.prisma,
     context.channel.organizationId,
@@ -86,6 +116,6 @@ export const authorizeLocalInferenceRecipient = async (
       requiredScopes: context.consumedSources.list(),
     },
   )
-  return localInferenceRecipientIsAuthorized({ context, ownerUserId, viewer,
-    ...(sender === ownerUserId ? {} : { senderUserId: sender }) })
+  const refusal = localInferenceRecipientRefusal({ context, ownerUserId, viewer })
+  return refusal ? refused(refusal) : { allowed: true }
 }

@@ -34,7 +34,7 @@
       "Press <strong>Send…</strong>. Nessie reads the list and tells you who is left out and why. Press <strong>Send to … people</strong>, or use <strong>Schedule…</strong> to pick a time."
     ],
     "after": [
-      "In the builder, open <strong>Assistant</strong> in the title bar or under <strong>More page actions</strong>. The highlighted <strong>Newsletter designer</strong> opens first: ask it to write, rearrange or style the email. <strong>Help</strong> gives written guidance and <strong>Assistant</strong> offers general page help. Closing and reopening returns to Newsletter designer with your conversation intact.",
+      "In the builder, open <strong>Assistant</strong> in the title bar or under <strong>More page actions</strong>. Select <strong>Newsletter designer</strong>: ask it to write, rearrange or style the email. <strong>Help</strong> gives written guidance and <strong>Assistant</strong> offers general page help. On this device, the panel remembers whether it is open or closed and your Help or Assistant choice across all pages. Leaving a designer shows the general Assistant. Your conversation and unfinished message are kept.",
       "Emails go out about twenty a minute. A sent email cannot be taken back, and a sent campaign cannot be edited; use <strong>Duplicate</strong> to start a new one from it."
     ],
     "figure": {

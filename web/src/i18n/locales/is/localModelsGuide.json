@@ -49,12 +49,12 @@
       "Eigandi eða stjórnandi fyrirtækisins gerir þetta einu sinni. Það leyfir uppsetninguna og ekkert meira: engin tölva eða líkan einhvers er valin með því."
     ],
     "steps": [
-      "Opnaðu <strong>Stjórnun</strong> › <strong>Gervigreindarlíkön</strong>, með fyrirtækinu þínu valdu undir <strong>Hvaða gervigreindarlíkön</strong>.",
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Gervigreindarlíkön</strong>.",
       "Undir <strong>Gervigreind á eigin tölvum fólks</strong> kveikirðu á <strong>Leyfa fólki að nota gervigreind á eigin tölvum</strong>. Það stendur nú <strong>Kveikt fyrir alla</strong>.",
       "Til að koma í veg fyrir að sérhvert teymi breyti því fyrir sig, kveiktu líka á <strong>Læsa gervigreind á eigin tölvum fólks fyrir hvert teymi</strong>."
     ],
     "after": [
-      "Veldu teymi undir <strong>Hvaða gervigreindarlíkön</strong> til að stilla það aðeins fyrir það teymi. Teymi getur ekki kveikt á því sem fyrirtækið slökkti á, og teymi sem læst fyrirtæki hefur stillt sýnir <strong>Læst af fyrirtækinu</strong>."
+      "Línan fyrir neðan, kennd við teymið sem þú vinnur í, stillir það aðeins fyrir það teymi. Til að stilla það fyrir annað teymi skaltu fyrst skipta yfir í það teymi. Teymi getur ekki kveikt á því sem fyrirtækið slökkti á, og þegar fyrirtækið læsir stillingunni birtist lína teymisins ekki."
     ]
   },
   "plan": {
@@ -220,7 +220,7 @@
   },
   "article": {
     "caption": "Upptaka á ensku verður að drögum sem má breyta. Aðeins skýringarmynd; þessi síða notar ekki hljóðnemann þinn.",
-    "limits": "Lestu inn á ensku í allt að 55 sekúndur í einu. Þú þarft 64 bita tæki með að minnsta kosti 8 GB vinnsluminni og 2 GB lausu geymsluplássi. Upptakan verður áfram á tækinu þínu. Þegar þú sendir textann gilda venjulegar reglur samtalsins.",
+    "limits": "Lestu inn á ensku eins lengi og þú þarft, í allt að klukkustund í einu. Þú þarft 64 bita tæki með að minnsta kosti 8 GB vinnsluminni og 2 GB lausu geymsluplássi. Upptakan verður áfram á tækinu þínu. Þegar þú sendir textann gilda venjulegar reglur samtalsins.",
     "guide": "Setja upp innlestur á tækinu",
     "cta": "Sækja Nessie"
   },

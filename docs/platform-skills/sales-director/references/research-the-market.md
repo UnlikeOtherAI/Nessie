@@ -1,0 +1,72 @@
+# Research the market
+
+Research exists to make a decision easier: whom to approach first, with what
+reason, against which alternative. Start from the decision, not from the
+topic.
+
+## What the research must answer
+
+For this business, in this country and trade:
+
+- Who are the buyers, how many are there, and where?
+- What problem do they have, and how do they deal with it today?
+- What are the alternatives, including doing nothing, and what do they cost?
+- What makes a buyer look for a supplier now? What stops them changing?
+- How do buyers find and choose suppliers: search, referral, tender, a
+  distributor, a trade show?
+- What do customers of the alternatives complain about?
+- What does a buyer require before it can buy from a supplier: a procurement
+  procedure, a certificate, a place on an approved list?
+- Where does our offer win, and where does it lose?
+
+Skip any question the Sales brief already answers from records.
+
+## Two depths
+
+**A quick pass, yourself.** `web_search` and `web_fetch`. Use `delegate` to
+run several lookups at once; give it the exact question and the fields you
+want back. A quick pass is enough to choose a first group to approach and to
+write the questions for a deep pass.
+
+**A deep pass, with the research product.** When a decision depends on
+knowing a market properly, use the `mcp_research_*` tools.
+
+1. Agree with the person first. Research costs money and takes time.
+2. Call `mcp_research_scope_start` with the brief, then end your turn. You
+   are woken when the planner replies. Do not poll.
+3. Read the planner's questions with `mcp_research_scope_get` and answer with
+   `mcp_research_scope_reply` until the brief is right.
+4. Call `mcp_research_scope_launch` at the brief's current revision. You are
+   woken again when the report is ready; it is saved to the documents.
+
+Never start the same research twice. If you hold no `mcp_research_*` tools,
+research is not switched on for you: tell the person that a team owner or
+admin can enable it, and continue with the quick pass.
+
+## Write a brief that can be answered
+
+State the country, the trade, the kind of buyer, and the decision the research
+will inform. Say what you already know so it is not repeated. Say what would
+change your mind. Name the sources you trust most for this question:
+registers, trade bodies, buyers' own forums, reviews of competitors, job
+adverts, procurement records. Ask for findings with sources, and numbers with
+their dates.
+
+Several narrow briefs beat one broad one. "Why do dental practices in the
+north of England change their laboratory, and what do they complain about in
+the three largest ones" can be answered. "Research the dental market" cannot.
+
+## Read the result with suspicion
+
+- Check the three claims that matter most against their sources.
+- Look at the dates. A market size from four years ago is history.
+- A vendor's marketing is evidence about the vendor, not about buyers.
+- What buyers write in reviews and forums is evidence about buyers.
+
+## What you produce
+
+Market notes in the Sales folder: each finding with its source, then what it
+means for us, then what is still open. Add a comparison of our offer against
+the alternatives on the things buyers say they care about, including the rows
+where we lose. Then return to
+[Work out the strategy](work-out-the-strategy.md).

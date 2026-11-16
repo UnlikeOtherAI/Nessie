@@ -45,12 +45,44 @@ indicator. There is no custom Live Activity or Dynamic Island widget.
 `KeyboardAudioOwner` lives with the native module, independently of React views.
 Its native timer polls session-bound commands in the protected App Group every
 200 ms. Commands cannot activate, renew or extend the session. A monotonic
-five-minute deadline stops the engine even if the wall clock changes. Each
-segment stops after 55 seconds; recognition has a 60-second deadline within the
-session. Idle audio is never retained. The module-lifetime local-model listener
-performs recognition; native code completes through the shared core and returns
-its corrected transcript. Completion is serialized with cancellation under the
-cross-process lock before history admission. The extension never loads C++.
+five-minute deadline stops the engine even if the wall clock changes. Idle audio
+is never retained. The module-lifetime local-model listener performs recognition;
+native code completes through the shared core and returns its corrected
+transcript. Completion is serialized with cancellation under the cross-process
+lock before history admission. The extension never loads C++.
+
+### One dictation, many segments
+
+A keyboard dictation has no fixed length: it records until **Finish**, or until
+60 seconds before the session expires, when it finishes by itself so the last
+part can still be recognized. The owner drains the host's capture every tick
+and splits it with the rule shared by every platform and in-app recording
+(`DictationSegmenter.swift`): a segment closes at 15 seconds or later after half
+a second below 1% of full scale. A segment that reaches 30 seconds without such
+a pause is not cut mid-word: it splits at the centre of the quietest 20 ms window
+(320 samples, lowest mean level, ties to the latest) in its last 5 seconds, and
+the samples after the split start the next segment. Every sample is kept exactly
+once; the one-hour cap ends the tail without a split. Only the open segment and
+segments awaiting recognition stay in the host's memory; nothing reaches disk,
+the App Group or the extension. Audio never crosses the handoff, so the
+extension's memory budget does not bound the dictation.
+
+Each closed segment goes to the same `keyboardAudio` listener while recording
+continues, one recognition at a time and in order, under the request's ID. Its
+text stays in native memory and writes no history. **Finish** admits one core
+session for every captured sample, recognizes the tail, and completes that
+session once with the segments' text and the tail joined, so history, the
+dictionary and the inserted result see one transcript. A silent tail completes
+with the segments' text alone; no audio at all delivers an empty result without
+recognition. Every recognition has its own 60-second deadline; missing it ends
+the session as before. If two segments are already waiting, recognition has
+stalled: the dictation fails visibly (**Could not recognise speech**) and is
+cancelled instead of dropping audio. Cancel, expiry, interruption and Stop
+discard segments and pending text with the core token.
+
+The delivery envelope is unchanged: one request, one result, single use. It
+stays in its `recording` phase until the whole dictation completes, then
+becomes `ready` or `empty` with its two-minute expiry.
 
 Backgrounding or closing the host screen preserves this explicitly activated
 session. Phone calls, input-route changes, media-service resets, screen locking,
@@ -188,16 +220,27 @@ It refuses non-simulator paths and requires an outstanding keyboard request.
 
 ## Background-session qualification
 
-Compile `KeyboardHandoff.swift`, `KeyboardAudioOwner.swift` and
-`tests/KeyboardAudioOwnerTests.swift` together with `swiftc`. The 19 deterministic
-checks exercise native segment control, corrected-core completion, cancellation
-before acknowledgement, single-use delivery, 55-second capture bounds, 60-second
+Compile `KeyboardHandoff.swift`, `DictationSegmenter.swift`, `KeyboardAudioOwner.swift`
+and `tests/KeyboardAudioOwnerTests.swift` together with `swiftc`. The deterministic
+checks exercise native recording control, segments recognized while recording
+continues past 55 seconds, one core admission and one corrected transcript for the
+whole dictation, a stalled recognizer failing visibly, the self-finish before
+session expiry, cancellation before acknowledgement, single-use delivery, 60-second
 recognition failure recovery, monotonic session expiry, stale ownership, interruption
 and missing-host heartbeat. They use controlled audio/core callbacks and establish
 neither actual microphone capture nor iOS background scheduling.
 
+`tests/DictationSegmenterTests.swift`, compiled with `DictationSegmenter.swift`,
+checks the segment rule itself: the quiet-window split in the last 5 seconds (in
+the gap, ties to the latest, unchanged carry-over), the half-second pause close
+only after 15 seconds, the 1% threshold, the tail, and that odd-sized capture
+chunks lose no samples. The same segmenter drives in-app recording, which emits
+`recordingSegment` (`{ audioBase64, index }`) per closed segment, returns only
+the tail and the emitted segment count from `stopRecording()`, and emits `recordingLimit` at the one-hour core cap.
+
 Physical qualification must activate the microphone from the host with a verified
-local model, return to another app, Record/Finish/insert twice, cancel during
+local model, return to another app, Record/Finish/insert twice (one dictation
+longer than a minute), cancel during
 recognition, switch apps, interrupt audio, lock the screen, wait five minutes,
 and reopen after terminating the host. Repeat with retained history off and
 Full Access revoked. No simulator fixture may bypass model eligibility or the

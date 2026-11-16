@@ -204,7 +204,9 @@ role, team roles and team membership; it does not read `/org/me` a second time.
 Every request first checks locally, uncached: the signed token, the person's
 token version, the session's revocation and live refresh row, the selected team's
 bindings and the encrypted custody row. Local revocation therefore refuses at
-once.
+once. The person, session revocation, session row, organisation and selected
+team are read together in one database round trip; their refusals are decided
+in that order, as before (`api/test/request-admission-round-trips.test.ts`).
 
 A GET or HEAD without an Upgrade header may then rely on a decision this
 instance already holds, until UOA's `recheck_by` (at most sixty seconds from

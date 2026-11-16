@@ -130,12 +130,12 @@ const walkSettings = async (page, viewport, accounts) => {
 }
 
 const walkCompany = async (page, viewport, accounts) => {
-  await visit(page, '/admin/connections?scope=organisation', seen(page, 'The company’s cloud browser account'))
+  // One page: the working team's accounts and the whole organisation's, in the one list.
+  await visit(page, '/admin/connections', seen(page, 'The company’s cloud browser account'))
   check(true, `${viewport}: the company’s own account is listed`)
-  await shot(page, viewport, '11-company-organisation')
-  await visit(page, `/admin/connections?scope=team:${accounts.teamId}`, seen(page, accounts.labels.shared))
-  check(await has(page, 'cloud browser account'), `${viewport}: a team’s own cloud browser account is listed`)
-  await shot(page, viewport, '12-company-team')
+  check(await has(page, accounts.labels.shared), `${viewport}: the team’s shared mailbox is listed beside it`)
+  check(await page.locator('.admin-screen-scope-control').count() === 0, `${viewport}: nothing chooses whose connections to show`)
+  await shot(page, viewport, '11-company-connections')
   await visit(page, `/admin/connections/mailbox:${accounts.ids.shared}`, heading(page, accounts.labels.shared))
   await seen(page, accounts.agent.name).first().waitFor({ timeout: 60_000 })
   check(await has(page, 'Needs attention'), `${viewport}: a shared mailbox that stopped says so`)

@@ -5,8 +5,8 @@ import type { SecretScopeType } from '@nessie/schemas'
 import type { ProjectRecord } from '../../../lib/api-client'
 import { secretScopeWritable } from '../../../lib/secret-scopes'
 import type { CreateSecretInput } from '../../../facades/secrets/hooks'
-import { secretScopeLabel, type SecretPageScope } from './SecretMetadataTable'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
@@ -18,33 +18,26 @@ type CreateSecretDialogProps = {
   onCreate: (input: CreateSecretInput) => Promise<unknown>
   onSaved: () => void
   open: boolean
-  /** The page's level; it decides which scopes this form may write into. */
-  pageScope: SecretPageScope
   pending: boolean
   projects: ProjectRecord[]
-  /** The organisation or team the page is standing in. Unused at personal scope. */
-  scopeId: string
+  /** The organisation and the working team, which a shared key is saved for. */
+  scopeIds: { organization: string; team: string }
   /** From `useIsOrganizationAdmin`: owners and admins may write shared scopes. */
   viewerIsOrganizationAdmin: boolean
 }
 
-/** The scopes each page may create into. A page never writes above its own level. */
-export const SECRET_CREATION_SCOPES: Record<SecretPageScope, readonly SecretScopeType[]> = {
-  organization: ['organization'],
-  personal: ['personal', 'project'],
-  team: ['team'],
-}
-
 /**
- * The scopes this viewer may create into from `pageScope`: the page's own,
- * less any their role may not write. Empty means the page has nothing for them
- * to create, so it offers no "New secret" at all.
+ * Who a key may be saved for, narrowest first — the one the form opens on. A
+ * person's own is anybody's; a project's, the working team's and the whole
+ * organisation's are the organisation owner's or admin's.
  */
+export const SECRET_CREATION_SCOPES: readonly SecretScopeType[] = ['personal', 'project', 'team', 'organization']
+
+/** The scopes this viewer may save a key for: those their role may write. */
 export const secretCreationScopes = (
-  pageScope: SecretPageScope,
   viewer: { viewerIsOrganizationAdmin: boolean },
 ): readonly SecretScopeType[] =>
-  SECRET_CREATION_SCOPES[pageScope].filter((scope) => secretScopeWritable(scope, viewer))
+  SECRET_CREATION_SCOPES.filter((scope) => secretScopeWritable(scope, viewer))
 
 type SecretFormValues = {
   locked: boolean
@@ -91,29 +84,28 @@ export const buildSecretCreateInput = ({
  * boundary; this dialog owns only the temporary form state, including the
  * secret value until it is submitted.
  *
- * A level never offers a scope above its own: Keys at the organisation's scope
- * writes organisation secrets, at a team's scope that team's, and Saved keys a
- * person's own (or, for an organisation owner or admin, a project's). That is why there
- * is no scope picker on Keys — the scope switch *is* the scope, which is also
- * why the organisation's table dropped the Scope column. Nor does it offer a
- * scope the viewer's role may not write (`secretCreationScopes`); the page
- * renders this dialog only when at least one is left.
+ * Who a key is for is a field of the key, chosen here: the person alone, a
+ * project, the team they are working in, or the whole organisation. No other
+ * team is offered — another team's keys are saved from that team. The form
+ * offers only what the viewer's role may write (`secretCreationScopes`), and
+ * says who saves the rest.
  */
 export const CreateSecretDialog = ({
   onClose,
   onCreate,
   onSaved,
   open,
-  pageScope,
   pending,
   projects,
-  scopeId: pageScopeId,
+  scopeIds,
   viewerIsOrganizationAdmin,
 }: CreateSecretDialogProps) => {
   const { t } = useTranslation('settings')
-  const scopes = secretCreationScopes(pageScope, { viewerIsOrganizationAdmin })
-  // What this page writes but the viewer may not, said where the choice would be.
-  const withheld = SECRET_CREATION_SCOPES[pageScope].filter((scope) => !scopes.includes(scope))
+  const permitted = secretCreationScopes({ viewerIsOrganizationAdmin })
+  // A session with no team has no team to save a key for.
+  const scopes = permitted.filter((scope) => scope !== 'team' || scopeIds.team !== '')
+  // What the viewer may not save, said where the choice would be.
+  const withheld = SECRET_CREATION_SCOPES.filter((scope) => !permitted.includes(scope))
   const defaultScope = scopes[0] as SecretScopeType
   const [name, setName] = useState('')
   const [value, setValue] = useState('')
@@ -123,9 +115,11 @@ export const CreateSecretDialog = ({
   const [formError, setFormError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<SecretFieldErrors>({})
 
-  // A project secret names a project the person picks; every other non-personal
-  // scope is the page's own level and is not a choice.
-  const scopeId = scopeType === 'project' ? projectId : pageScopeId
+  // A project secret names a project the person picks; a team's is the working
+  // team's and the organisation's the organisation's — neither is a choice.
+  const scopeId = scopeType === 'project'
+    ? projectId
+    : scopeType === 'team' ? scopeIds.team : scopeType === 'organization' ? scopeIds.organization : ''
 
   const resetForm = () => {
     setName('')
@@ -211,19 +205,15 @@ export const CreateSecretDialog = ({
         </FormField>
 
         {scopes.length > 1 ? (
-          <FormField label={t('secrets.scope')}>
-            <Select
-              onChange={(event) => {
-                setScopeType(event.target.value as SecretScopeType)
-                setFieldErrors((current) => ({ ...current, project: undefined }))
-              }}
-              value={scopeType}
-            >
-              {scopes.map((scope) => (
-                <option key={scope} value={scope}>{secretScopeLabel(scope, t)}</option>
-              ))}
-            </Select>
-          </FormField>
+          <ChoiceGroup
+            label={t('secrets.availableTo')}
+            onChange={(next) => {
+              setScopeType(next)
+              setFieldErrors((current) => ({ ...current, project: undefined }))
+            }}
+            options={scopes.map((scope) => ({ label: t(`secrets.audience.${scope}`), value: scope }))}
+            value={scopeType}
+          />
         ) : withheld.length > 0 ? (
           // Where Project would have been: this one is theirs alone, and a
           // project's is someone else's to save, so they know whom to ask.

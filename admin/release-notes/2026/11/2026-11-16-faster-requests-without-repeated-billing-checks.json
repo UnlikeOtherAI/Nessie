@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Pages load faster: the billing check no longer delays every request",
+  "changes": [
+    "The server reuses UnlikeOtherAI's answer that your organisation's access is current for up to 30 seconds instead of asking again on every request. A paused organisation is still refused, and a hold is always checked afresh.",
+    "Pages start loading their own content immediately instead of waiting for the billing check to finish.",
+    "A burst of new messages refreshes the unread list once or twice instead of once per message."
+  ]
+}

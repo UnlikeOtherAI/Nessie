@@ -83,7 +83,7 @@ try {
     await page.waitForFunction(() => document.querySelector('[role="switch"][aria-label="Browser"]')
       ?.getAttribute('aria-checked') === 'false')
 
-    await page.goto(`${ADMIN_URL}/admin/connections?scope=${encodeURIComponent(`team:${me.context.teamId}`)}`)
+    await page.goto(`${ADMIN_URL}/admin/connections`)
     const key = page.getByLabel('API key', { exact: false })
     await key.waitFor()
     assert.equal(await key.getAttribute('type'), 'password')

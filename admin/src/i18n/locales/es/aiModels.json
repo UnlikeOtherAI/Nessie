@@ -1,8 +1,8 @@
 {
-  "scopeLabel": "Modelos de IA de quién",
   "intro": {
     "organisation": "Elige dónde pueden funcionar los modelos de IA de tu organización.",
-    "team": "Elige dónde pueden funcionar los modelos de IA que usa el equipo {{team}}."
+    "manager": "Elige dónde pueden funcionar los modelos de IA de tu organización y de {{team}}.",
+    "reader": "Los modelos de IA que puede usar la gente de {{team}}."
   },
   "rows": {
     "label": "Ajustes",
@@ -13,7 +13,6 @@
       "off": "Desactivado",
       "onEveryone": "Activado para todos",
       "onTeam": "Activado para {{team}}",
-      "lockedAbove": "Bloqueado por la organización",
       "lock": "Bloquear la IA en los ordenadores propios para todos los equipos",
       "turnOn": "Permitir la IA en los ordenadores propios",
       "turnOff": "Impedir la IA en los ordenadores propios",
@@ -21,7 +20,12 @@
       "unavailable": "No pudimos comprobar si puedes ajustarlo. Inténtalo de nuevo en un momento.",
       "forbidden": "Solo un administrador de la organización lo ve y lo ajusta.",
       "saved": "IA en los ordenadores propios guardada.",
-      "saveFailed": "No se pudo guardar la IA en los ordenadores propios."
+      "saveFailed": "No se pudo guardar la IA en los ordenadores propios.",
+      "sameAsOrganisation": "Igual que la organización",
+      "offTeam": "Desactivado para {{team}}",
+      "teamTitle": "IA en los ordenadores propios en {{team}}",
+      "teamTurnOn": "Permitir la IA en los ordenadores propios en {{team}}",
+      "teamTurnOff": "Impedir la IA en los ordenadores propios en {{team}}"
     }
   },
   "models": {
@@ -66,8 +70,6 @@
       "ownComputers": "IA en los ordenadores propios",
       "ownComputersText": "Permite a la gente usar un modelo instalado en su propio ordenador, por ejemplo un Ollama local. Solo permite la configuración; cada persona sigue eligiendo su ordenador y su modelo. Bloquear para todos los equipos impide que un equipo lo cambie para sí mismo.",
       "words": "Qué significan las palabras",
-      "whoDecidesOrganisation": "Quien gestiona este Nessie elige el modelo que hay detrás de cada nivel. Los propietarios y los administradores de la organización eligen dónde pueden funcionar esos modelos. Un equipo puede elegir un lugar más restringido, nunca más amplio. El equipo junto a Organización es en el que estás trabajando.",
-      "whoDecidesTeam": "{{team}} puede elegir un lugar más restringido que la organización, nunca más amplio. Los propietarios y los administradores cambian la elección de la organización en la pestaña Organización.",
       "residency": "Dónde funcionan los modelos",
       "residencyText": "Cada modelo funciona en los ordenadores de su proveedor. Solo Europa mantiene los modelos de la organización en la Unión Europea. Europa y Estados Unidos añade los proveedores alojados en Estados Unidos. En cualquier lugar añade todos los demás proveedores, incluidos los alojados en China. Las dos opciones más restringidas solo usan proveedores cuya ubicación conoce Nessie.",
       "levels": "Niveles",
@@ -77,7 +79,8 @@
       "runsOn": "Funciona con",
       "runsOnMeaning": "el modelo que responde aquí por un nivel.",
       "ownModel": "Modelo propio de una persona",
-      "ownModelMeaning": "un modelo en el ordenador de alguien, o un plan de IA que esa persona paga por su cuenta. La organización ni lo elige ni lo paga."
+      "ownModelMeaning": "un modelo en el ordenador de alguien, o un plan de IA que esa persona paga por su cuenta. La organización ni lo elige ni lo paga.",
+      "whoDecidesText": "Quien gestiona este Nessie elige el modelo que hay detrás de cada nivel. Los propietarios y los administradores de la organización eligen dónde pueden funcionar esos modelos y, para el equipo en el que están trabajando, pueden elegir un lugar más restringido, nunca más amplio. Para cambiar la elección de otro equipo, cambia a ese equipo."
     },
     "plan": {
       "words": "Qué significan las palabras",
@@ -251,8 +254,6 @@
     "models": "Modelos: {{models}}.",
     "unavailable": "En este Nessie no hay ningún modelo configurado para esta opción. Pregunta a quien lo gestiona.",
     "sameAsOrganisation": "Igual que la organización ({{residency}})",
-    "lockedByOrganisation": "La organización ha fijado {{residency}} para todos los equipos.",
-    "nothingNarrower": "La organización permite {{residency}}, que ya es la opción más restringida.",
     "lock": "Bloquear dónde funcionan los modelos para todos los equipos",
     "lockDetail": "Si está desactivado, un propietario o administrador puede elegir un lugar más restringido para un equipo.",
     "saved": "Se ha guardado dónde funcionan los modelos.",
@@ -262,7 +263,9 @@
     "confirmBodyOrganisation": "Desde su próxima ejecución, cada agente que usa los modelos de la organización emplea los modelos de esta opción. Los equipos que eligieron un lugar más restringido conservan su elección. Los agentes que usan el modelo propio de una persona no se ven afectados.",
     "confirmBodyTeam": "Desde su próxima ejecución, cada agente del equipo {{team}} que usa los modelos de la organización emplea los modelos de esta opción. Los agentes que usan el modelo propio de una persona no se ven afectados.",
     "confirm": "Cambiar",
-    "notChosen": "Todavía no se ha elegido nada, así que se aplica {{residency}}."
+    "notChosen": "Todavía no se ha elegido nada, así que se aplica {{residency}}.",
+    "teamTitle": "Dónde funcionan los modelos de {{team}}",
+    "inForce": "{{team}} usa: {{residency}}."
   },
   "levels": {
     "title": "Niveles entre los que se elige",
