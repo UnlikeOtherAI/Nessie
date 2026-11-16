@@ -168,9 +168,9 @@ The pages were corrected. The main ones:
 
 - A platform superuser runs Check content on `sales-director` and
   publishes it.
-- Leave "Read it at the start of every task" off for this skill. The whole
-  bundle is larger than that setting allows, and every run would be
-  refused.
+- "Read it at the start of every task" may be on for this skill. It loads
+  only `SKILL.md`, and only that page counts toward the setting's limit; the
+  agent reads the linked pages with `skill_read` when a task needs them.
 - Create the agent as a shared agent and add it to the project's public
   channel. Tell it to find the skill with `skills_list` and read it with
   `skill_read`.
