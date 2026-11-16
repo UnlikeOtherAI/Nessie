@@ -56,7 +56,8 @@ const loadExecutorOwnerPrincipal = async (
     systemManaged: false }, select: { id: true, externalTeamId: true } })
     const original = UoaSessionIdentitySchema.safeParse(input.capturedIdentity
       ? input.capturedIdentity.value : executor.pairingUoaIdentity)
-    if (!team?.externalTeamId || facts && (team.systemManaged || team.externalOrgId !== organization.externalOrgId
+    if (!team?.externalTeamId || facts && (facts.team?.systemManaged
+      || facts.team?.externalOrgId !== organization.externalOrgId
       || team.id !== executor.pairingTeamId && team.externalTeamId !== executor.pairingTeamId)
       || !original.success || !original.data.assuranceCredentialId
       || original.data.subject !== user.uoaSub || original.data.organizationId !== organization.externalOrgId

@@ -10,6 +10,9 @@ export const decodePrismaJsonRow = <Row>(modelName: string, input: unknown): Row
   return Object.fromEntries(model.fields.filter(field => field.kind !== 'object').map(field => {
     const value = raw[field.dbName ?? field.name]
     if (value === undefined) throw new Error(`MISSING_PRISMA_JSON_COLUMN:${modelName}.${field.name}`)
+    if (field.type === 'BigInt' && typeof value === 'number' && !Number.isSafeInteger(value)) {
+      throw new Error(`LOSSY_PRISMA_JSON_BIGINT:${modelName}.${field.name}`)
+    }
     return [field.name, value === null ? null : field.type === 'DateTime' ? new Date(String(value))
       : field.type === 'BigInt' ? BigInt(String(value))
       : field.type === 'Decimal' ? new Prisma.Decimal(String(value)) : value]

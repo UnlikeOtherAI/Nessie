@@ -54,10 +54,12 @@ export const availabilityPageFactsSql = (
       (SELECT jsonb_agg(to_jsonb(g)) FROM grants g) AS grants,
       (SELECT jsonb_agg(to_jsonb(b)) FROM bindings b) AS bindings,
       (SELECT jsonb_agg(to_jsonb(h)) FROM hosts h) AS hosts,
-      (SELECT jsonb_agg(to_jsonb(c)) FROM computers c) AS executors,
+      (SELECT jsonb_agg(to_jsonb(c) || jsonb_build_object('active_connection_epoch', c.active_connection_epoch::text))
+        FROM computers c) AS executors,
       (SELECT jsonb_agg(to_jsonb(s)) FROM executor_team_access s WHERE s.executor_id IN (SELECT id FROM computers)
         AND s.team_id = ${input.selectedTeamId ?? null}::uuid) AS shares,
-      (SELECT jsonb_agg(to_jsonb(d)) FROM executor_personal_inference_delegations d
+      (SELECT jsonb_agg(to_jsonb(d) || jsonb_build_object('parent_connection_epoch', d.parent_connection_epoch::text))
+        FROM executor_personal_inference_delegations d
         WHERE d.id IN (SELECT personal_delegation_id FROM hosts)) AS delegations,
       (SELECT jsonb_agg(to_jsonb(r)) FROM local_inference_resources r
         WHERE r.id IN (SELECT inference_resource_id FROM hosts)) AS resources,
