@@ -33,11 +33,24 @@
     "title": "Voir ce qui n’est pas lu",
     "items": [
       "Un nombre à côté d’un canal, d’un message direct ou d’un agent indique combien de messages vous n’y avez pas lus. Une section repliée (<strong>Favoris</strong>, <strong>Projets</strong>, <strong>Canaux partagés</strong> ou <strong>Messages directs</strong>) et un projet replié affichent le total de ce qu’ils contiennent.",
-      "Les boutons au bord de la fenêtre portent aussi un nombre : <strong>Canaux</strong> pour les messages non lus, <strong>Projets</strong> pour les tickets qui vous sont attribués et <strong>Docs</strong> pour les documents publiés pour vous. Vous le voyez où que vous soyez dans Nessie.",
+      "Les boutons au bord de la fenêtre portent aussi un nombre : <strong>Canaux</strong> pour les messages non lus, <strong>Projets</strong> pour les tickets qui vous sont attribués, <strong>Docs</strong> pour les documents publiés pour vous, <strong>Clients</strong> pour les conversations clients en attente de votre équipe et <strong>Dev</strong> pour les sessions de code en attente de votre réponse. Vous le voyez où que vous soyez dans Nessie.",
       "Ouvrir une conversation marque comme lu ce qu’elle affiche. Les réponses d’un fil restent non lues tant que vous n’ouvrez pas ce fil ; le message au-dessus indique combien il y en a.",
-      "<strong>Fils de discussion</strong> liste les fils auxquels vous participez. Un fil est marqué comme lu quand ses réponses les plus récentes arrivent à l’écran, ou quand vous appuyez sur <strong>Marquer comme lu</strong>. Avec <strong>Non lus uniquement</strong> activé, un fil que vous venez de lire reste en place jusqu’à ce que vous quittiez la liste.",
-      "Dans un canal où des agents travaillent dans leurs propres conversations, le nombre peut concerner celles-ci plutôt que les messages du canal. <strong>Chats</strong>, au bord droit du canal, indique combien sont non lues et les liste.",
+      "Pour vider un canal entier d’un coup, choisissez <strong>Marquer comme lu</strong> dans le <strong>⋯</strong> de sa ligne dans le menu, ou en haut du canal. La ligne d’un projet fait de même pour chaque canal qu’il contient. Tout ce que vous pouvez y lire est marqué, conversations et fils compris.",
+      "<strong>Fils de discussion</strong> liste les fils auxquels vous participez. Un fil est marqué comme lu quand ses réponses les plus récentes arrivent à l’écran, ou quand vous appuyez sur <strong>Marquer comme lu</strong> ; <strong>Tout marquer comme lu</strong> vide toute la liste. Avec <strong>Non lus uniquement</strong> activé, un fil que vous venez de lire reste en place jusqu’à ce que vous quittiez la liste.",
+      "Dans un canal où des agents travaillent dans leurs propres conversations, le nombre peut concerner celles-ci plutôt que les messages du canal. Une ligne au-dessus de la zone de message indique combien sont non lues, et <strong>Voir les chats</strong> les ouvre. <strong>Chats</strong>, au bord droit du canal ou en haut sur un téléphone, affiche le même nombre et les liste.",
       "Rien n’est marqué comme lu tant que Nessie est dans un onglet en arrière-plan ou une fenêtre réduite. Tant que <strong>Focus</strong> est activé, les nombres sont masqués."
+    ]
+  },
+  "notifications": {
+    "title": "Ce qui vous notifie",
+    "items": [
+      "Un nouveau message dans un canal dont vous faites partie, un message direct et une mention vous notifient chacun : vos appareils reçoivent une notification, et une fenêtre Nessie ouverte affiche une bannière. La conversation que vous regardez reste silencieuse.",
+      "Une réponse dans un fil notifie les personnes de ce fil : celle qui a écrit le premier message, qui a répondu ou qui y a été mentionnée. Le reste du canal n’est pas dérangé.",
+      "Quand un agent répond sans que personne n’attende (un rappel, une planification, un déclencheur, du travail sur un ticket), il notifie la personne pour qui il travaillait. Dans une conversation entre vous et un agent seulement, c’est vous.",
+      "Une demande d’approbation et une tâche Clients arrivée à échéance vous notifient sous <strong>Travail attribué</strong>. La notification dit seulement que quelque chose attend ; ouvrez-la pour voir quoi.",
+      "<strong>Réglages › Notifications</strong> décide de ce qui vous interrompt : <strong>Me prévenir pour</strong> a un interrupteur pour chaque type, et <strong>Heures de silence</strong> les coupe tous pour une partie de la journée. Les deux s’appliquent à votre téléphone et à la bannière d’une fenêtre Nessie ouverte. Les nombres de non lus continuent de compter.",
+      "Mettre un canal en sourdine arrête ses notifications partout ; une mention dans ce canal atteint toujours votre cloche. Une annonce atteint son public même avec <strong>Messages des canaux</strong> et <strong>Mentions</strong> désactivés.",
+      "La cloche contient tout ce qui vous est adressé et se met à jour au fil de l’eau. Sur la page <strong>Alertes</strong>, une alerte est marquée comme lue dès qu’elle est passée à l’écran ; avec <strong>Non lues uniquement</strong> activé, elle reste jusqu’à ce que vous l’ouvriez."
     ]
   },
   "watch": {

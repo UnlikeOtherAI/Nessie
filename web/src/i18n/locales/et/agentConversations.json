@@ -33,11 +33,24 @@
     "title": "Vaadake, mis on lugemata",
     "items": [
       "Kanali, otsesõnumi või agendi kõrval olev arv näitab, mitu sõnumit teil seal lugemata on. Kokkupandud jaotis (<strong>Tärniga märgitud</strong>, <strong>Projektid</strong>, <strong>Jagatud kanalid</strong> või <strong>Otsesõnumid</strong>) ja kokkupandud projekt näitavad oma sisu kogusummat.",
-      "Arv on ka akna servas olevatel nuppudel: <strong>Kanalid</strong> lugemata sõnumite jaoks, <strong>Projektid</strong> teile määratud piletite jaoks ja <strong>Dokumendid</strong> teile avaldatud dokumentide jaoks. Näete seda kõikjal Nessies.",
+      "Arv on ka akna servas olevatel nuppudel: <strong>Kanalid</strong> lugemata sõnumite jaoks, <strong>Projektid</strong> teile määratud piletite jaoks, <strong>Dokumendid</strong> teile avaldatud dokumentide jaoks, <strong>Kliendid</strong> teie meeskonda ootavate kliendivestluste jaoks ja <strong>Dev</strong> teie vastust ootavate kodeerimisseansside jaoks. Näete seda kõikjal Nessies.",
       "Vestluse avamisel märgitakse selles kuvatu loetuks. Lõime vastused jäävad lugemata, kuni selle lõime avate; nende kohal olev sõnum näitab, mitu neid on.",
-      "<strong>Lõimed</strong> loetleb lõimed, milles osalete. Lõim märgitakse loetuks, kui selle uusimad vastused teie ekraanile ilmuvad või kui vajutate <strong>Märgi loetuks</strong>. Kui <strong>Ainult lugemata</strong> on sees, jääb äsja loetud lõim oma kohale, kuni loendist lahkute.",
-      "Kanalis, kus agendid töötavad oma vestlustes, võib arv kuuluda neile, mitte kanali enda sõnumitele. Kanali paremas servas olev <strong>Vestlused</strong> näitab, mitu on lugemata, ja loetleb need.",
+      "Terve kanali korraga puhastamiseks valige <strong>Märgi loetuks</strong> menüüs selle rea <strong>⋯</strong> alt või kanali ülaosast. Projekti rida teeb sama kõigi selle kanalitega. Märgitakse kõik seal, mida te lugeda tohite, kaasa arvatud vestlused ja lõimed sees.",
+      "<strong>Lõimed</strong> loetleb lõimed, milles osalete. Lõim märgitakse loetuks, kui selle uusimad vastused teie ekraanile ilmuvad või kui vajutate <strong>Märgi loetuks</strong>; <strong>Märgi kõik loetuks</strong> puhastab kogu loendi. Kui <strong>Ainult lugemata</strong> on sees, jääb äsja loetud lõim oma kohale, kuni loendist lahkute.",
+      "Kanalis, kus agendid töötavad oma vestlustes, võib arv kuuluda neile, mitte kanali enda sõnumitele. Sõnumivälja kohal olev rida ütleb, mitu neist on lugemata, ja <strong>Näita vestlusi</strong> avab need. Kanali paremas servas (telefonis ülaosas) olev <strong>Vestlused</strong> näitab sama arvu ja loetleb need.",
       "Midagi ei märgita loetuks, kui Nessie on taustal oleval vahekaardil või minimeeritud aknas. Kuni <strong>Fookus</strong> on sees, on arvud peidetud."
+    ]
+  },
+  "notifications": {
+    "title": "Mis teile teatab",
+    "items": [
+      "Uus sõnum kanalis, kuhu kuulute, otsesõnum ja mainimine teavitavad teid kõik: teie seadmed saavad teavituse ja avatud Nessie aken näitab bännerit. Vestlus, mida parajasti vaatate, jääb vaikseks.",
+      "Vastus lõimes teavitab selle lõime inimesi: kes kirjutas esimese sõnumi, vastas või sai seal mainitud. Ülejäänud kanalit ei häirita.",
+      "Kui agent vastab ilma, et keegi ootaks (meeldetuletus, ajakava, päästik, töö piletiga), teavitab ta inimest, kelle jaoks ta töötas. Vestluses ainult teie ja agendi vahel olete see teie.",
+      "Kinnitustaotlus ja tähtaja ületanud Klientide ülesanne teavitavad teid jaotises <strong>Määratud töö</strong>. Teavitus ütleb ainult, et miski ootab; avage see, et näha, mis.",
+      "<strong>Seaded › Teatised</strong> otsustab, mis teid katkestab: <strong>Teavita mind teemadel</strong> sisaldab lülitit iga liigi jaoks ja <strong>Vaikuse tunnid</strong> summutavad kõik osa päevast. Mõlemad kehtivad teie telefonile ja avatud Nessie akna bännerile. Lugemata arvud loevad edasi.",
+      "Kanali vaigistamine peatab selle teavitused kõikjal; sealne mainimine jõuab siiski teie kellukesse. Teadaanne jõuab oma publikuni ka siis, kui <strong>Kanali sõnumid</strong> ja <strong>Mainimised</strong> on välja lülitatud.",
+      "Kelluke hoiab kõike, mis on teile adresseeritud, ja uueneb sedamööda, kuidas asju juhtub. Lehel <strong>Märguanded</strong> märgitakse märguanne loetuks, kui see on olnud teie ekraanil; kui <strong>Ainult lugemata</strong> on sees, jääb see, kuni selle avate."
     ]
   },
   "watch": {
