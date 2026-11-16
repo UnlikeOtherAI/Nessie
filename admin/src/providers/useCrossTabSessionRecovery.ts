@@ -22,6 +22,7 @@ export const useCrossTabSessionRecovery = (input: {
   ambientRefreshGate: AmbientRefreshGateHost
   applySession: (payload: SessionPayload) => void
   authApi: AuthSessionApi
+  prepareSession: (payload: SessionPayload) => Promise<void>
   clearTenantQueries: () => Promise<void>
   importedApplyTracker: ReturnType<typeof createImportedSessionApplyTracker>
   importedSessionTokenRef: { current: string | null }
@@ -36,7 +37,7 @@ export const useCrossTabSessionRecovery = (input: {
   setToken: (value: string | null) => void
   tokenRef: { current: string | null }
 }): void => {
-  const { accountSlotRef, ambientRefreshGate, applySession, authApi, clearTenantQueries,
+  const { accountSlotRef, ambientRefreshGate, applySession, authApi, prepareSession, clearTenantQueries,
     importedApplyTracker, importedSessionTokenRef, invalidate, isExplicitRestorationPending, meRef, setBootstrapState,
     setCoordinatorGeneration, setMe, setSessionState, setSignedOutReason, setToken, tokenRef } = input
   useEffect(() => {
@@ -120,6 +121,8 @@ export const useCrossTabSessionRecovery = (input: {
             const refreshed = await authApi.refresh({ accountSlot: stored.accountSlot })
             if (!current()) return
             if (refreshed) {
+              await prepareSession(refreshed)
+              if (!current()) return
               verified(refreshed)
               return
             }
@@ -139,7 +142,7 @@ export const useCrossTabSessionRecovery = (input: {
       if (retry) clearTimeout(retry)
       window.removeEventListener('storage', onStorage)
     }
-  }, [accountSlotRef, ambientRefreshGate, applySession, authApi, clearTenantQueries,
+  }, [accountSlotRef, ambientRefreshGate, applySession, authApi, prepareSession, clearTenantQueries,
     importedApplyTracker, importedSessionTokenRef, invalidate, isExplicitRestorationPending, meRef, setBootstrapState,
     setCoordinatorGeneration, setMe, setSessionState, setSignedOutReason, setToken, tokenRef])
 }

@@ -6,15 +6,16 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { createAdminProxy } from '../tenant-handoff/admin-proxy.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 
 // A return visit to a team address, on the real admin served from a synthetic
 // tenant origin. Only HTTP is synthetic: the API answers fixtures, every one
 // of its requests is recorded with when it started and when it was answered,
-// and `/api/auth/me` can be held to prove what paints before it answers.
+// and `/api/shell/boot` can be held to prove what paints before it answers.
 //
-//   first-visit   no snapshot: `/api/hosts/team` is asked while `/me` is held
-//   cold-return   snapshot + remembered team: the shell paints with `/me` held
-//   expired         an expired bearer and nothing saved: renewal first, no `/me`, no request with it
+//   first-visit   no snapshot: boot holds the shell and includes the tenant check
+//   cold-return   snapshot + remembered team: the shell paints with `/shell/boot` held
+//   expired         an expired bearer and nothing saved: renewal before boot, no request with the expired token
 //   expired-return  an expired bearer with its snapshot: the shell paints while the renewal is held,
 //                   the renewal is the first auth request, and nothing is sent with the expired bearer
 const TENANT = 'https://acme.nessie.test'
@@ -38,7 +39,7 @@ const run = async (browser, scenario, width) => {
   const renewedToken = bearer(7_200)
   const log = []
   let holdMe = false
-  // Every held /me waits here; the dev build's StrictMode can send two.
+  // Every held boot waits here; the dev build's StrictMode can send two.
   const heldMe = new Set()
   const releaseMe = () => { for (const done of heldMe) done(); heldMe.clear() }
   let holdRefresh = false
@@ -75,10 +76,12 @@ const run = async (browser, scenario, width) => {
       const entry = { path, startedAt: Date.now(), answeredAt: null,
         bearer: (await request.allHeaders()).authorization ?? null }
       log.push(entry)
-      if (path === '/api/auth/me') {
+      if (path === '/api/shell/boot') {
         if (holdMe) await new Promise((done) => { heldMe.add(done) })
         if (closing) return route.abort().catch(() => undefined)
-        return answer(route, entry, fixture.me())
+        return answer(route, entry, shellBootFixture(fixture.me(), {
+          tenantTeam: { team: { externalOrgId: TEAM.organizationId, externalTeamId: TEAM.teamId } },
+        }))
       }
       if (path === '/api/auth/refresh') {
         if (holdRefresh) await new Promise((done) => { heldRefresh.add(done) })
@@ -120,9 +123,9 @@ const run = async (browser, scenario, width) => {
       await page.goto(`${TENANT}/design/channels`)
       await shell.waitFor({ timeout: 300_000 })
       await page.locator('.entry-stage').waitFor({ state: 'detached' })
-      const sessionReads = log.filter((entry) => entry.path === '/api/auth/me' || entry.path === '/api/auth/refresh')
+      const sessionReads = log.filter((entry) => entry.path === '/api/shell/boot' || entry.path === '/api/auth/refresh')
       assert.equal(sessionReads[0]?.path, '/api/auth/refresh', 'renewal is the first session request')
-      assert.equal(log.filter((entry) => entry.path === '/api/auth/me').length, 0, 'the doomed /me is never sent')
+      assert.ok(first('/api/shell/boot'), 'renewal prepares boot with the renewed bearer')
       assert.equal(log.filter((entry) => entry.bearer === `Bearer ${startToken}`).length, 0,
         'nothing at all is sent with the expired bearer')
       assert.equal(await page.evaluate(() => localStorage.getItem('nessie.admin.token')), renewedToken)
@@ -155,7 +158,7 @@ const run = async (browser, scenario, width) => {
       const authReads = log.filter((entry) => entry.path.startsWith('/api/auth/'))
       assert.equal(authReads[0]?.path, '/api/auth/refresh', 'the renewal is the first auth request')
       assert.equal(first('/api/auth/refresh').answeredAt, null, 'the shell painted before the renewal answered')
-      assert.equal(first('/api/auth/me'), undefined, 'no doomed /me')
+      assert.equal(first('/api/shell/boot'), undefined, 'no doomed boot')
       await page.screenshot({ path: resolve(SHOTS, `expired-return-first-paint-${width}.png`) })
       releaseRefresh()
       await page.waitForFunction((token) => localStorage.getItem('nessie.admin.token') === token, renewedToken)
@@ -169,28 +172,25 @@ const run = async (browser, scenario, width) => {
       assert.deepEqual(sentExpired.map((entry) => entry.path), [],
         'data reads waited for the renewal and went with the new bearer')
       assert.ok(log.some((entry) => entry.bearer === `Bearer ${renewedToken}`), 'data reads ran after the renewal')
-      assert.equal(first('/api/auth/me'), undefined)
+      assert.ok(first('/api/shell/boot'), 'renewal seeds the shell before publishing its candidate')
       assert.deepEqual(errors, [])
       return
     }
 
-    // First visit: nothing remembered. /me starts while the host lookup is
-    // still unanswered, and the address check then runs beside /me.
+    // First visit: nothing remembered. boot starts while the host lookup is
+    // still unanswered; the authenticated tenant check is included in boot.
     holdMe = true
     holdResolve = true
     await page.goto(`${TENANT}/design/channels`)
     const deadline = Date.now() + 300_000
-    while (!first('/api/auth/me') && Date.now() < deadline) await page.waitForTimeout(100)
-    assert.ok(first('/api/auth/me'), 'the first visit reads /me')
+    while (!first('/api/shell/boot') && Date.now() < deadline) await page.waitForTimeout(100)
+    assert.ok(first('/api/shell/boot'), 'the first visit reads boot')
     assert.ok(first('/api/hosts/resolve'), 'the host lookup is in flight')
-    assert.equal(first('/api/hosts/resolve').answeredAt, null, '/api/auth/me started before /api/hosts/resolve answered')
+    assert.equal(first('/api/hosts/resolve').answeredAt, null, '/api/shell/boot started before /api/hosts/resolve answered')
     releaseResolve()
-    while (!first('/api/hosts/team') && Date.now() < deadline && Date.now() - first('/api/auth/me').startedAt < 20_000) {
-      await page.waitForTimeout(100)
-    }
-    assert.ok(first('/api/hosts/team'), '/api/hosts/team is asked while /api/auth/me is still unanswered')
-    assert.equal(first('/api/auth/me').answeredAt, null)
-    assert.equal(await shell.count(), 0, 'without a snapshot the shell waits for /me')
+    assert.equal(first('/api/hosts/team'), undefined, 'the tenant answer will arrive in boot')
+    assert.equal(first('/api/shell/boot').answeredAt, null)
+    assert.equal(await shell.count(), 0, 'without a snapshot the shell waits for boot')
     holdMe = false
     releaseMe()
     await shell.waitFor()
@@ -204,7 +204,7 @@ const run = async (browser, scenario, width) => {
     await page.waitForFunction(() => Boolean(localStorage.getItem('nessie.admin.session-snapshot')
       && localStorage.getItem('nessie.admin.tenant-teams')))
 
-    // Cold return: a new document, /me held for good this time.
+    // Cold return: a new document, boot held for good this time.
     log.length = 0
     holdMe = true
     const navigationStarted = Date.now()
@@ -212,19 +212,18 @@ const run = async (browser, scenario, width) => {
     await shell.waitFor({ timeout: 300_000 })
     await page.locator('.entry-stage').waitFor({ state: 'detached' })
     const paintedAt = Date.now()
-    assert.ok(first('/api/auth/me'), 'the return visit still re-reads /me')
-    assert.equal(first('/api/auth/me').answeredAt, null, 'the shell painted before /api/auth/me answered')
-    assert.ok(first('/api/hosts/team'), 'the address check still runs behind its seed')
-    assert.ok(first('/api/hosts/team').startedAt < paintedAt)
+    assert.ok(first('/api/shell/boot'), 'the return visit still re-reads boot')
+    assert.equal(first('/api/shell/boot').answeredAt, null, 'the shell painted before /api/shell/boot answered')
+    assert.equal(first('/api/hosts/team'), undefined, 'the remembered address waits for the boot tenant answer')
     await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
     await page.screenshot({ path: resolve(SHOTS, `cold-return-first-paint-${width}.png`) })
-    console.log(`  ${width}px: shell painted ${paintedAt - navigationStarted} ms after reload with /me unanswered`)
+    console.log(`  ${width}px: shell painted ${paintedAt - navigationStarted} ms after reload with boot unanswered`)
     holdMe = false
     releaseMe()
     const answerDeadline = Date.now() + 60_000
-    while (first('/api/auth/me').answeredAt === null && Date.now() < answerDeadline) await page.waitForTimeout(50)
-    assert.notEqual(first('/api/auth/me').answeredAt, null, 'the held /me was answered')
-    assert.equal(await shell.count(), 1, 'the admitted /me keeps the shell')
+    while (first('/api/shell/boot').answeredAt === null && Date.now() < answerDeadline) await page.waitForTimeout(50)
+    assert.notEqual(first('/api/shell/boot').answeredAt, null, 'the held boot was answered')
+    assert.equal(await shell.count(), 1, 'the admitted boot keeps the shell')
     assert.deepEqual(errors, [])
   } catch (error) {
     await page.screenshot({ path: resolve(SHOTS, `${scenario}-failed-${width}.png`) }).catch(() => undefined)

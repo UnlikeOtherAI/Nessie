@@ -18,6 +18,8 @@
 // Nothing here is a second implementation of the product: the router, the
 // shell, the facades and every component run unchanged in Chromium.
 
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
+
 const uuid = (n) => `33333333-3333-4333-8333-${String(n).padStart(12, '0')}`
 const at = '2026-09-20T08:00:00.000Z'
 // Rows are ordered by `createdAt`, so each record's is derived from its number.
@@ -343,6 +345,7 @@ export const createSidebarMenuFixtures = ({
     : conversations
 
   const answer = (path, url) => {
+    if (path === '/api/shell/boot') return shellBootFixture(currentMe(), { themes: answer('/api/themes', url) })
     if (path === '/api/auth/me' || path === '/api/auth/me/preferences') return currentMe()
     if (path === '/api/auth/providers' || path === '/api/presence') return []
     if (path === '/api/auth/accounts') return { accounts: [] }

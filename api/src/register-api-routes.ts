@@ -4,6 +4,7 @@ import { registerUserBySubjectRoute } from './routes/user-by-subject.js'
 import { registerUoaDirectoryWebhook } from './routes/uoa-directory-webhook.js'
 import { registerGoalRoutes } from './routes/goals.js'
 import { registerSiteAgentPilotRoutes } from './routes/site-agent-pilot.js'
+import { registerShellBoot } from './routes/shell-boot-operations.js'
 import { registerSiteAgentEmbedRoutes } from './routes/site-agent-embed.js'
 import { registerSiteAgentScriptRoute } from './routes/site-agent-script.js'
 import { registerPlatformSkillRoutes } from './routes/platform-skills.js'
@@ -230,6 +231,7 @@ export const registerApiRoutes = (
   )
 
   registerHealthRoutes(app, deps)
+  registerShellBoot(app, deps)
   registerSiteAgentPilotRoutes(app, deps)
   registerSiteAgentEmbedRoutes(app, deps)
   registerSiteAgentScriptRoute(app)

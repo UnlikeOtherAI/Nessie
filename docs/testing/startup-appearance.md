@@ -1,5 +1,59 @@
 # Startup appearance and native account pictures
 
+Shell startup now reads `GET /api/shell/boot` for the admitted account,
+organisation, themes, billing access, tenant-team answer and helper pilot. The
+public host lookup runs beside it. The boot answer seeds the existing facade
+keys before appearance mounts; billing and pilot observers copy their fresh
+seed into each new team client. Session and team retirement still fence late
+answers. Sign-in, refresh and team/account changes prepare a boot answer before
+the session coordinator applies the candidate session. A verified cross-origin
+handoff leaves immediately and boots on the destination after redeeming its proof.
+
+When payment access is held, boot still returns `me`, `organization` and
+`billingAccess`. It omits `themes`, `tenantTeam` and `siteAgentPilot`, with each
+endpoint's `402 BILLING_ACCESS_REQUIRED` answer under `refusals`. Those operations
+do not run. Their facade keys receive the same error without another request.
+An explicit built-in theme can paint the billing hold; an inherited or uploaded
+theme keeps the existing neutral appearance/retry surface when its catalogue is
+refused. The browser fixture covers both states.
+
+`me` remains required. Other reads can fail independently: boot omits that
+member and seeds its endpoint refusal into the existing query. Known failures
+use the endpoint's shared mapper. Unknown faults use the same log, generic 500
+and Sentry reporting function as the global error handler, with the boot request
+id and the member's endpoint. A failed helper read therefore leaves the page
+usable. The API regression compares the standalone and composite failure,
+checks one report and one log entry, and rejects private error text in the DTO.
+
+`pnpm --filter @nessie/admin test:e2e:shell-boot` holds the boot answer on a
+cold desktop and phone load. While held, it asserts that boot is the only
+authenticated request and that the Agents screen has not mounted. Once released,
+the screen must render with the live account theme and none of the six individual
+endpoints may be requested. Other authenticated content answers remain held until
+the first rendered frame, proving they are not prerequisites for it. This fixture
+counts browser requests; it does not
+establish database or UOA call counts.
+
+For integrated verification, build the production admin with a relative API
+base (`VITE_API_BASE_URL` empty), then run `test:e2e:shell-boot` with
+`NAV_E2E_ADMIN_MODE=preview`. Unset that mode for the existing development-server
+journeys: `test:e2e:startup-appearance`, `test:e2e:session-team-recovery`,
+`test:e2e:selected-team-recovery`, `test:e2e:tenant-handoff`,
+`test:e2e:startup-snapshot`, `test:e2e:tenant-org-address`,
+`test:e2e:landing-entry` and `test:e2e:app-auth-recovery`. All commands run through
+`pnpm --filter @nessie/admin <task>` and accept `CHROMIUM_PATH`.
+Set `NESSIE_API_PORT`/`NAV_E2E_API_PORT` to the assigned API port and
+`NESSIE_ADMIN_PORT`/`NAV_E2E_ADMIN_PORT` to the admin port. Landing entry also
+needs a free `NESSIE_LANDING_ENTRY_WEB_PORT` for its real website server.
+
+Evidence paths stay outside the checkout: `NESSIE_SESSION_TEAM_EVIDENCE`,
+`SELECTED_TEAM_RECOVERY_EVIDENCE_DIR`, `NESSIE_TENANT_HANDOFF_EVIDENCE`,
+`NESSIE_STARTUP_SNAPSHOT_EVIDENCE`, `NESSIE_TENANT_PATH_EVIDENCE`,
+`NESSIE_LANDING_ENTRY_EVIDENCE` and `NESSIE_APP_AUTH_EVIDENCE`. Startup appearance
+already writes under the person's home directory. These controlled HTTP suites
+do not establish database or live UOA coverage; the API focused gate needs its
+migrated throwaway `DATABASE_URL` and test encryption ring.
+
 `pnpm --filter @nessie/admin test:e2e:startup-appearance` is a local, headless
 journey. It runs the real providers and router with a renewable fixture session
 snapshot whose old theme and font size disagree with the live account. The
@@ -10,21 +64,20 @@ The local `test:ui:site-agents` gate also restores the login page with browser
 Back after an SSO attempt. Repeated refresh refusals must settle as signed out,
 leave the sign-in button enabled and never launch another authorization.
 
-The journey holds `/api/auth/me`, `/api/themes` and organization metadata
-independently. It checks these materially different startup states:
+The journey holds `/api/shell/boot`. It checks these startup states:
 
 - A saved account snapshot and global theme names cannot mount screens while
   the live session is unresolved. Screen-data calls wait behind appearance.
 - Authenticated appearance reads start after session reconciliation, so a
   returning display snapshot cannot start requests for a stale account/team.
-- A live explicit built-in theme does not wait for the theme catalog or
-  organization metadata. Team defaults and uploaded themes require the catalog;
-  an organization palette requires the organization response.
+- Appearance resolves from the boot answer before content mounts. Team defaults
+  and uploaded themes use the catalog; an organization palette uses the
+  organization response from that same answer.
 - A removed uploaded choice resolves through the current team default and
   waits for organization metadata when that default is the organization
   palette. It cannot briefly mount the built-in fallback while that read waits.
-- A failed required theme read leaves the neutral waiting/retry surface. Retry
-  recovers without painting a guessed theme or clearing the session.
+- A transient boot outage retries without painting a guessed theme or clearing
+  the session. A refused required theme keeps the neutral waiting/retry surface.
 - An account without a choice inherits the team default. An old browser name
   and reading size do not generate preference writes onto that account.
 - Every rendered content frame has the correct theme and reading size. A

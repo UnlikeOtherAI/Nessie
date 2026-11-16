@@ -601,6 +601,14 @@ Browser journeys: `test:e2e:tenant-handoff` (including `incoming-retry` and `dep
 Startup snapshot bindings, restoration, renewal and local browser verification
 follow [the return-visit startup guide](startup-snapshot.md).
 
+Shell boot response parity, held members and unknown-fault reporting run in the
+API `test:selected-team-admission` task. Admin boot seeding runs in
+`test:admin-architecture`; local `test:ui:admin-architecture` covers cached
+refusal activation and stable, fenced API-client identity. The headless
+`test:e2e:shell-boot` requires `NAV_E2E_ADMIN_MODE=preview` and an admin production
+bundle: it counts one authenticated startup request and zero requests for the
+six seeded endpoints. See [startup appearance](startup-appearance.md).
+
 ## Chat transcripts
 
 See [chat transcript verification](focused-gates/chat-transcripts.md) for history,

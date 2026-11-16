@@ -344,3 +344,5 @@ export * from './billing-access.js'
 export * from './agent-list-row.js'
 
 export * from './agent-page-tabs.js'
+export * from './shell.js'
+export * from './composite.js'
