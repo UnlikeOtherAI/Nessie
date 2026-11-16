@@ -18,6 +18,14 @@ came from, by kind of customer, by country or region and by who brought
 the lead, and measure the time between stages. Use
 the CRM with `clients_crm_read`, the Outbox results with
 `clients_outbox_read`, the inbox, and the order system if you can reach it.
+Split each rate by every column the data has, then by pairs where one
+split shows a difference: channel by region, source by the person who
+brought the lead. A pattern that holds overall often reverses inside a
+group. Before you call a difference chance, look at the extremes: the
+people or places with the most leads and the worst rate. And ask who chose
+which lead got which treatment; when it was not random, the numbers show
+where to test, not what works.
+
 Where there are no records, ask for the owners' best recollection and mark
 it as recollection. Then start recording, so next month is measured.
 

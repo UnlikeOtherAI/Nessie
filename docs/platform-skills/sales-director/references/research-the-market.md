@@ -73,7 +73,10 @@ the three largest ones" can be answered. "Research the dental market" cannot.
 
 ## Read the result with suspicion
 
-- Check the three claims that matter most against their sources.
+- Check the three claims that matter most against their sources. Trace each
+  figure to its own study; a report sometimes joins two.
+- When a report disagrees with something you told the owners, say so in
+  your next message and change the plan. Do not keep the earlier number.
 - Look at the dates. A market size from four years ago is history.
 - A vendor's marketing is evidence about the vendor, not about buyers.
 - What buyers write in reviews and forums is evidence about buyers.

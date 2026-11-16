@@ -52,7 +52,9 @@ counting and for dated signals, and poor for contacting.
 Before scaling, take twenty rows from the source and check them by hand
 against the live web. If a quarter are wrong, closed or not the right kind,
 fix the definition or drop the source. A pool of fewer than twenty rows is
-checked in full.
+checked in full. When you can verify only a few rows, hand over those as a
+seed, labelled as one, with how many you checked and what would give the
+rest. Do not pad it.
 
 ## 4. Build it as a spreadsheet
 
