@@ -317,6 +317,30 @@ Its bundle/package identity is `com.unlikeotherai.dictation`, distinct from
 Nessie. Never replace an installed Nessie app with this identity.
 
 The default global shortcut is Control+Shift+Space. In the native window,
+first use asks **Use dictation in any app?**. **Enable in any app** activates
+the shortcut; **Only in Nessie** unregisters it while retaining local recording
+and conversation dictation. Change the choice under **Settings → General →
+Use dictation in any app**. The nullable `systemWide` key lives in the existing
+per-device SQLite settings table without a schema-version change. Older stores
+ask once on their next local use; the choice survives restart. While unanswered,
+the previously registered shortcut only opens setup, never the microphone.
+The conversation microphone likewise opens the shared native setup before its
+first local capture. Choosing a configured model still uses that provider.
+Enabling never starts recording or requests microphone access by itself.
+
+On Mac, the native window reads Accessibility permission and offers **Open
+Accessibility settings** while system-wide dictation lacks it. The same notice
+appears on Home and General; revoking or granting permission updates it.
+Without Accessibility, clipboard/history recovery remains available. Microphone
+permission is requested on the first explicit recording.
+
+The native browser fixture covers both choices, remembered decline after reload,
+registration failure/retry and permission guidance; the composer fixture checks
+that unanswered setup opens without starting browser audio, and that declining
+still permits local capture. C++ tests cover persistence and read-only older
+stores. These fixtures do not prove OS shortcut delivery or physical insertion.
+
+In the native window,
 Settings → General → Change records the keys pressed and saves a complete
 combination at once: Ctrl, Alt or Command with a letter, number or Space; Shift
 is optional and never enough alone. Escape or Cancel keeps the saved one. Voice

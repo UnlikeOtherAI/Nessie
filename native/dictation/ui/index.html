@@ -37,9 +37,18 @@
 
       <div id="homePage" class="page">
         <header class="page-header">
-          <div><h1 data-text="30"></h1><p class="subtitle" data-text="33"></p></div>
+          <div><h1 data-text="30"></h1><p id="homeSubtitle" class="subtitle" data-text="33"></p></div>
           <span id="status" class="pill" role="status"></span>
         </header>
+        <section id="scopeCard" class="card setup-card" aria-labelledby="scopeTitle" hidden>
+          <div class="setup-mark"><svg><use href="#mic-icon"/></svg></div>
+          <h2 id="scopeTitle" data-text="187"></h2>
+          <p data-text="188"></p>
+          <div class="actions"><button id="scopeEnable" class="primary" data-text="189"></button><button id="scopeNessie" data-text="190"></button><button id="scopeShortcutChange" class="text-button" data-text="38" hidden></button></div>
+        </section>
+        <div id="homePermissions"><section id="accessibilityNotice" class="notice hint" role="status" hidden>
+          <h2 data-text="193"></h2><p data-text="194"></p><button id="accessibilitySettings" class="text-button" data-text="195"></button>
+        </section></div>
         <section id="setupCard" class="card setup-card" aria-labelledby="setupTitle">
           <div class="setup-mark"><svg><use href="#download-icon"/></svg></div>
           <h2 id="setupTitle" data-text="34"></h2>
@@ -124,6 +133,8 @@
         <header class="page-header"><div><h1 data-text="6"></h1><p class="subtitle" data-text="40"></p></div></header>
         <div class="settings-tabs" role="tablist"><button id="generalTab" role="tab" aria-controls="generalPanel" aria-selected="true" data-text="41"></button><button id="modelsTab" role="tab" aria-controls="modelsPanel" aria-selected="false" data-text="127" hidden></button><button id="privacyTab" role="tab" aria-controls="privacyPanel" aria-selected="false" data-text="42"></button><button id="sharingTab" role="tab" aria-controls="sharingPanel" aria-selected="false" data-text="43"></button><button id="phoneTab" role="tab" aria-controls="phonePanel" aria-selected="false" data-text="160" hidden></button></div>
         <section id="generalPanel" role="tabpanel" aria-labelledby="generalTab">
+          <div id="scopeSetting" class="setting-row"><div><h2 id="systemWideLabel" data-text="191"></h2><p id="systemWideHelp" class="muted small" data-text="192"></p></div><label class="switch"><input type="checkbox" id="systemWide" aria-labelledby="systemWideLabel" aria-describedby="systemWideHelp"><span class="switch-track"></span></label></div>
+          <div id="generalPermissions"></div>
           <div class="setting-row"><div><h2 id="modelTitle" data-text="32"></h2><p id="modelStatus" class="muted small"></p><button id="changeModel" class="text-button" data-text="139" hidden></button></div><label class="switch"><input type="checkbox" id="enabled"><span class="switch-track"></span><span class="sr-only" data-text="7"></span></label></div>
           <div class="setting-row">
             <div><h2 id="shortcutLabel" data-text="8"></h2><p id="shortcutHelp" class="muted small" data-text="10"></p></div>

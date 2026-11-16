@@ -21,6 +21,7 @@ pub struct NativeDictation {
     capture: Mutex<Option<(dictate::Recording, Target, std::time::Instant)>>,
     shortcut: Mutex<Option<String>>,
     shortcut_error: Mutex<bool>,
+    system_wide: Mutex<()>,
     processing: Mutex<bool>,
     capture_error: Mutex<Option<String>>,
 }
@@ -39,9 +40,13 @@ impl NativeDictation {
         Ok(model.as_ref().unwrap().clone())
     }
 }
-pub fn configure(app: &AppHandle, binding: &str) -> Result<(), String> {
+pub fn configure(app: &AppHandle, binding: &str, active: bool) -> Result<(), String> {
     let parsed: Shortcut = binding.parse().map_err(|_| "shortcut")?;
     let state = app.state::<NativeDictation>();
+    if !active {
+        state.model(app)?.set_shortcut(binding)?;
+        return disable_shortcut(app);
+    }
     let mut current = state.shortcut.lock().map_err(|_| "runtime")?;
     if current.as_deref() == Some(binding) {
         return Ok(());
@@ -61,7 +66,19 @@ pub fn configure(app: &AppHandle, binding: &str) -> Result<(), String> {
                 tauri::async_runtime::spawn(async move {
                     let copy = app.clone();
                     let result = tauri::async_runtime::spawn_blocking(move || {
-                        activation(&copy.state::<NativeDictation>(), || toggle(&copy, false))
+                        let state = copy.state::<NativeDictation>();
+                        let _scope = state.system_wide.lock().map_err(|_| "runtime")?;
+                        let settings = state.model(&copy)?.settings()?;
+                        match settings["systemWide"].as_bool() {
+                            Some(true) => activation(&state, || toggle(&copy, false)),
+                            Some(false) => Ok(json!({})),
+                            // The existing shortcut remains a first-use doorway,
+                            // but never opens the microphone before the choice.
+                            None => {
+                                show(&copy, true)?;
+                                Ok(json!({}))
+                            }
+                        }
                     })
                     .await;
                     if !matches!(result, Ok(Ok(_))) {
@@ -90,6 +107,46 @@ pub fn configure(app: &AppHandle, binding: &str) -> Result<(), String> {
     *state.shortcut_error.lock().map_err(|_| "runtime")? = false;
     Ok(())
 }
+fn disable_shortcut(app: &AppHandle) -> Result<(), String> {
+    let state = app.state::<NativeDictation>();
+    let mut current = state.shortcut.lock().map_err(|_| "runtime")?;
+    if let Some(binding) = current.as_ref() {
+        app.global_shortcut()
+            .unregister(binding.as_str())
+            .map_err(|_| "shortcut")?;
+    }
+    *current = None;
+    *state.shortcut_error.lock().map_err(|_| "runtime")? = false;
+    Ok(())
+}
+fn set_system_wide(app: &AppHandle, enabled: bool) -> Result<Value, String> {
+    let state = app.state::<NativeDictation>();
+    // Serialize the saved choice and OS registration with queued shortcut events.
+    let _scope = state.system_wide.lock().map_err(|_| "runtime")?;
+    let processing = state.processing.lock().map_err(|_| "runtime")?;
+    let capture = state.capture.lock().map_err(|_| "runtime")?;
+    if *processing || capture.is_some() || state.note.lock().map_err(|_| "runtime")?.is_some() {
+        return Err("busy".into());
+    }
+    let model = state.model(app)?;
+    let before = model.settings()?;
+    let binding = before["shortcut"].as_str().ok_or("shortcut")?;
+    if enabled {
+        if let Err(error) = configure(app, binding, true) {
+            *state.shortcut_error.lock().map_err(|_| "runtime")? = true;
+            return Err(error);
+        }
+    } else {
+        disable_shortcut(app)?;
+    }
+    if let Err(error) = model.library("systemWide", &json!({ "enabled": enabled })) {
+        if configure(app, binding, before["systemWide"] != false).is_err() {
+            *state.shortcut_error.lock().map_err(|_| "runtime")? = true;
+        }
+        return Err(error);
+    }
+    model.settings()
+}
 pub fn initialize(app: &AppHandle) {
     monitor::start(app.clone());
     if let Ok(model) = app.state::<NativeDictation>().model(app) {
@@ -99,7 +156,13 @@ pub fn initialize(app: &AppHandle) {
         .state::<NativeDictation>()
         .model(app)
         .and_then(|model| model.settings())
-        .and_then(|settings| configure(app, settings["shortcut"].as_str().ok_or("shortcut")?));
+        .and_then(|settings| {
+            configure(
+                app,
+                settings["shortcut"].as_str().ok_or("shortcut")?,
+                settings["systemWide"] != false,
+            )
+        });
     if result.is_err() {
         *app.state::<NativeDictation>()
             .shortcut_error
@@ -164,7 +227,11 @@ fn toggle(app: &AppHandle, expired_only: bool) -> Result<Value, String> {
             return Err("not_ready".into());
         }
         let target = Target::capture();
-        *capture = Some((dictate::Recording::start(model)?, target, std::time::Instant::now()));
+        *capture = Some((
+            dictate::Recording::start(model)?,
+            target,
+            std::time::Instant::now(),
+        ));
         if let Err(reason) = window::show_bar(app) {
             capture.take();
             return Err(reason);
@@ -181,6 +248,20 @@ pub fn action(
     let state = app.state::<NativeDictation>();
     let model = state.model(app)?;
     match action {
+        "accessibilitySettings" => {
+            #[cfg(target_os = "macos")]
+            {
+                std::process::Command::new("open")
+                    .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+                    .spawn().map_err(|_| "permission")?;
+                Ok(json!({}))
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                Err("unsupported".into())
+            }
+        }
+        "systemWide" => set_system_wide(app, enabled.ok_or("request")?),
         "microphoneSettings" => {
             #[cfg(target_os = "macos")]
             let result = std::process::Command::new("open")
@@ -221,6 +302,7 @@ pub fn action(
         }
         "settings" => {
             let mut value = model.settings()?;
+            value["accessibility"] = json!(nessie_dictation::insertion::accessibility_allowed());
             value["features"] = json!(["notes", "dictionary", "models", "phone"]);
             value["phone"] = model.phone_status()?;
             value["note"] = state
@@ -245,7 +327,12 @@ pub fn action(
             Ok(value)
         }
         "shortcut" => {
-            configure(app, &shortcut.ok_or("shortcut")?)?;
+            let _scope = state.system_wide.lock().map_err(|_| "runtime")?;
+            configure(
+                app,
+                &shortcut.ok_or("shortcut")?,
+                model.settings()?["systemWide"] != false,
+            )?;
             model.settings()
         }
         "history" => model.history(),
@@ -275,27 +362,30 @@ pub fn action(
     }
 }
 fn notify_mutation(action: &str, notify: impl FnOnce()) {
-    if sharing::MUTATIONS.contains(&action) || matches!(
-        action,
-        "download"
-            | "enable"
-            | "languages"
-            | "modelDownload"
-            | "modelUse"
-            | "modelRemove"
-            | "noteStart"
-            | "noteStop"
-            | "noteDiscard"
-            | "noteSave"
-            | "noteRemove"
-            | "dictionarySave"
-            | "dictionaryRemove"
-            | "shortcut"
-            | "clearHistory"
-            | "retainHistory"
-            | "record"
-            | "cancel"
-    ) {
+    if sharing::MUTATIONS.contains(&action)
+        || matches!(
+            action,
+            "download"
+                | "systemWide"
+                | "enable"
+                | "languages"
+                | "modelDownload"
+                | "modelUse"
+                | "modelRemove"
+                | "noteStart"
+                | "noteStop"
+                | "noteDiscard"
+                | "noteSave"
+                | "noteRemove"
+                | "dictionarySave"
+                | "dictionaryRemove"
+                | "shortcut"
+                | "clearHistory"
+                | "retainHistory"
+                | "record"
+                | "cancel"
+        )
+    {
         notify();
     }
 }
@@ -329,6 +419,12 @@ pub async fn dictation_local(
     }
     tauri::async_runtime::spawn_blocking(move || {
         let model = app.state::<NativeDictation>().model(&app)?;
+        if matches!(action.as_str(), "record" | "noteStart")
+            && model.settings()?["systemWide"].is_null()
+        {
+            show(&app, true)?;
+            return Ok(json!({ "setup": true }));
+        }
         let result = match action.as_str() {
             "status" => serde_json::to_value(model.status()).map_err(|_| "runtime".into()),
             "download" => serde_json::to_value(model.download()?).map_err(|_| "runtime".into()),
