@@ -105,6 +105,25 @@ try {
       return `${pathname}${search}`
     })
 
+    // Keep native-details controls mounted so closing the fold retains drafts;
+    // gate the inventory reads rather than relying on the fold to unmount them.
+    if (phase === 'after' && await open(profile, 'personal=1&current=personal')) {
+      await page.locator('#agent-system-prompt').waitFor({ state: 'visible' })
+      const more = page.getByTestId('agent-model-more')
+      const inventoryReads = () => page.evaluate(() => window.__agentPageReads.filter(path =>
+        ['/api/local-inference/hosts', '/api/executors'].includes(new URL(path, location.origin).pathname)))
+      assert.deepEqual(await inventoryReads(), [], 'a closed local-model notice must not read inventories')
+      assert.equal(await more.locator('#agent-custom-model').count(), 1, 'the draft control stays mounted')
+      await more.locator('summary').click()
+      await more.locator('#agent-custom-model').waitFor({ state: 'visible' })
+      await page.waitForFunction(() => window.__agentPageReads.some(read =>
+        new URL(read, location.origin).pathname === '/api/local-inference/hosts'))
+      assert.ok(!(await inventoryReads()).some(path => new URL(path, ADMIN_URL).pathname === '/api/executors'),
+        'a personal plan already names its computer through the host; it needs no computer directory')
+      await more.locator('summary').click()
+      assert.equal(await more.locator('#agent-custom-model').count(), 1, 'closing the fold retains its fields')
+    }
+
     // Somebody who manages the agent: every tab, and every surface Advanced opens.
     for (const view of views) {
       if (await open(view === 'about' ? profile : `${profile}?tab=${view}`)) await shot(`manager-${view}`)

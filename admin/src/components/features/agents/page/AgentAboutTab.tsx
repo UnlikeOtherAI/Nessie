@@ -243,6 +243,7 @@ const ModelSection = ({
             form={form}
             includeModel={!readOnly && !capabilityIsModelField(form)}
             modelFieldId="agent-custom-model"
+            localNoticeEnabled={optionsOpen}
             readOnly={readOnly}
           />
           <div className="grid gap-3">

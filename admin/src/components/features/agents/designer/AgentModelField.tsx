@@ -19,6 +19,7 @@ type AgentModelFieldProps = {
   agentId?: string
   error?: string
   loading: boolean
+  localNoticeEnabled?: boolean
   model: string
   /** The stored local model's binding no longer verifies; the person chooses it again. */
   needsReselect?: boolean
@@ -66,7 +67,7 @@ const SelectionDetail = ({ selected }: { selected: AgentModelOption }) => {
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
   disabled, error, id = 'agent-model', loading, model, needsReselect = false, onSelect, options,
-  provider, selected, streaming, teamAgent = false,
+  provider, selected, streaming, teamAgent = false, localNoticeEnabled = true,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
   const navigate = useOpenRoute()
@@ -93,7 +94,7 @@ export const AgentModelField = ({
       {unavailable ? <ModelUnavailableNotice model={model} provider={provider} /> : null}
       {selected ? <SelectionDetail selected={selected} /> : null}
       {selected && modelOptionUsesExecutor(selected)
-        ? <LocalModelNotice option={selected} teamAgent={teamAgent} /> : null}
+        ? <LocalModelNotice enabled={localNoticeEnabled} option={selected} teamAgent={teamAgent} /> : null}
       {selected && modelOptionUsesExecutor(selected) && !disabled
         ? <LocalModelContextField onEntered={onSelect} option={selected} /> : null}
       {selected && needsReselect ? (
