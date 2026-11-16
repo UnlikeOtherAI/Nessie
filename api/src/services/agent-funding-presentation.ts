@@ -73,7 +73,9 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     } } }),
     input.includeOptions ? listSubscriptionModelOptions(prisma, { organizationId, userId,
       subscriptionSecrets: input.subscriptionSecrets }) : Promise.resolve([]),
-    optionalDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }, deps),
+    input.includeOptions
+      ? optionalDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }, deps)
+      : Promise.resolve({}),
     prisma.agent.findUnique({ where: { id: input.agentId }, select: { modelTier: true, model: true, provider: true,
       modelSubscriptionId: true, localInferenceBindingId: true } }),
   ])

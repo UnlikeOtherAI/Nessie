@@ -7,7 +7,7 @@ import { countAgentRunFailures } from '../services/agents.js'
 import { readableMailboxForAgent } from '../services/agent-mailbox.js'
 import { readAgentTriggerHolder } from './trigger-reads.js'
 import type { RouteDeps } from './types.js'
-import { AgentPageReadRefusal, agentNotFound, type AgentPageRead } from '../services/agent-page-read.js'
+import { AgentPageReadRefusal, agentNotFound, type AgentPageRead } from './agent-page-read.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 export const readAgentAttention = async (deps: RouteDeps, actor: AuthorizedActionContext,

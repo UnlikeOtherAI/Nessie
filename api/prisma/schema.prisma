@@ -7449,6 +7449,7 @@ model Task {
   // only by `task-hierarchy.ts` (docs/standards/ticket-types-and-epics.md);
   // the migration adds `tasks_parent_not_self`, which Prisma cannot express.
   @@index([parentTaskId, parentPosition, id])
+  @@index([agentId, createdAt(sort: Desc)], map: "tasks_agent_id_created_at_idx")
   @@map("tasks")
 }
 

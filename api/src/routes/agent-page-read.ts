@@ -2,9 +2,11 @@ import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import { isAgentAccessibleToActor, resolveOriginalActorEntitlements } from '@nessie/runtime'
 import { findEntitledAgentWithPreparedScope, prepareAgentEntitlementScope } from '@nessie/team-admin'
-import type { RouteDeps } from '../routes/types.js'
+import type { RouteDeps } from './types.js'
 import type { ApiFailure } from '../lib/api.js'
-import { readableMailboxForAgent } from './agent-mailbox.js'
+import { readableMailboxForAgent } from '../services/agent-mailbox.js'
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
+import { createKnowledgeAccess } from './knowledge-base-access.js'
 
 /** A known endpoint refusal, projected identically by the single and composite routes. */
 export class AgentPageReadRefusal extends Error {
@@ -45,8 +47,12 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
   const mailbox = () => mailboxRead ??= live().then(liveEntitlements => readableMailboxForAgent(deps.prisma, {
     agentId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
     userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
-  }, { actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver, liveEntitlements }))
-  return { actor, agentId, live, accessible, visibility, record, scope, mailbox }
+  }, { actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver, liveEntitlements,
+    uoaReadScope: requestUoaReadOf(actor) }))
+  let viewerRead: ReturnType<ReturnType<typeof createKnowledgeAccess>['buildViewer']> | undefined
+  const knowledgeViewer = () => viewerRead ??= live().then(verified =>
+    createKnowledgeAccess(deps).buildViewer(actor, verified))
+  return { actor, agentId, live, accessible, visibility, record, scope, mailbox, knowledgeViewer }
 }
 
 export type AgentPageRead = ReturnType<typeof createAgentPageRead>

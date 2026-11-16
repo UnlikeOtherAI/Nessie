@@ -76,6 +76,7 @@ export const AgentPageIntro = ({ agent, builtIn, canEdit, tabs }: AgentPageIntro
             canRepair={canEdit}
             localBindingId={agent.localInferenceBindingId}
             provider={agent.provider}
+            poll={false}
             systemManaged={agent.systemManaged}
           />
           <p className="min-w-0 text-sm text-[color:var(--tx2)]">

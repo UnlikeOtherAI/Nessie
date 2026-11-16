@@ -57,6 +57,24 @@ const agentWithRun = (status: RunStatus) => {
 
 const scopes: WsScope[] = [{ agentId, kind: 'agent' }]
 
+test('status reads a child latest task with an SQL limit rather than a nested relation take', async () => {
+  const prisma = agentWithRun('completed')
+  let latestTaskReads = 0
+  prisma.agent.findFirst = (async (query: { select: { childAgents: { select: Record<string, unknown> } } }) => {
+    assert.equal(query.select.childAgents.select.tasks, undefined, 'never materialise the task history')
+    return { id: agentId, agentKind: 'shared', systemManaged: false, status: 'idle', updatedAt: now,
+      childAgents: [{ id: 'child', status: 'idle' }] }
+  }) as unknown as typeof prisma.agent.findFirst
+  prisma.task = { findFirst: async (query: unknown) => {
+    latestTaskReads++
+    assert.deepEqual(query, { where: { agentId: 'child' }, orderBy: { createdAt: 'desc' },
+      select: { id: true, runId: true } })
+    return null
+  } } as unknown as typeof prisma.task
+  await loadAgentStatus(prisma, agentId)
+  assert.equal(latestTaskReads, 1)
+})
+
 for (const status of ['waiting_approval', 'waiting_input'] as const) {
   test(`a ${status} run is the agent's current run, with no active tool`, async () => {
     const prisma = agentWithRun(status)

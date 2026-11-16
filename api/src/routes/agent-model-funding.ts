@@ -11,7 +11,7 @@ import { emitAuditEvent } from '../services/audit.js'
 import { sendAgentManagementError } from './agent-route-errors.js'
 import type { RouteDeps } from './types.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { agentNotFound, AgentPageReadRefusal, type AgentPageRead } from '../services/agent-page-read.js'
+import { agentNotFound, AgentPageReadRefusal, type AgentPageRead } from './agent-page-read.js'
 
 const MODEL_CHOICE_REFUSALS: ReadonlySet<string> = new Set([
   ...Object.values(AGENT_MODEL_TIER_ERROR_CODES), AGENT_MODEL_SELECTION_ERROR_CODES.CONFLICT,

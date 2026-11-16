@@ -193,7 +193,7 @@ export const useAgentConfigForm = ({
   const localSelection = Boolean(selectedModel && modelOptionUsesExecutor(selectedModel))
   // A stored local choice whose saved proof no longer holds (the session it
   // was saved in ended, or it was saved in another team) is chosen again here.
-  const availability = useAgentAvailability(agent?.id, isEdit && localSelection)
+  const availability = useAgentAvailability(agent?.id, isEdit && localSelection, false)
   const localNeedsReselect = isEdit && localSelection && availability.data?.reason === 'needs_reauthorization'
   // What Create still needs, said on its button.
   const blocker = state.provider === 'executor/chatgpt' && state.effort === 'none'

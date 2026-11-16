@@ -7,7 +7,7 @@ import { createApiResponse, parseInput, parseOutput } from '../lib/api.js'
 import { readCompositeMember, readCompositeOptionalMember, compositeFailureOf,
   reportCompositeMemberFailure, CompositeReadError } from '../lib/composite-read.js'
 import { createAgentPageRead, AgentPageReadRefusal, agentNotFound,
-  type AgentPageRead } from '../services/agent-page-read.js'
+  type AgentPageRead } from './agent-page-read.js'
 import { readAgentDocuments } from './agent-documents.js'
 import { readAgentAttention } from './agent-attention.js'
 import { readAgentMailbox } from './agent-mailbox.js'
@@ -33,7 +33,8 @@ export const createAgentPageOperations = (deps: RouteDeps): AgentPageOperations 
   publication: async read => {
     const scope = await read.scope()
     if (!scope) return agentNotFound()
-    return getAgentStorePublication(deps.prisma, createAgentStoreDeps(deps), read.actor, read.agentId,
+    return getAgentStorePublication(deps.prisma, createAgentStoreDeps(deps, read.knowledgeViewer),
+      read.actor, read.agentId,
       { scope, live: await read.live() })
   },
 })

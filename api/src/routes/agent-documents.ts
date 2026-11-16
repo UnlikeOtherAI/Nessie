@@ -23,7 +23,7 @@ type AgentDocumentRouteDeps = RouteDeps & {
 }
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { AgentPageReadRefusal, agentNotFound, type AgentPageRead } from '../services/agent-page-read.js'
+import { AgentPageReadRefusal, agentNotFound, type AgentPageRead } from './agent-page-read.js'
 
 /** The docs endpoint's response operation, also used by the page composite. */
 export const readAgentDocuments = async (deps: AgentDocumentRouteDeps, actorContext: AuthorizedActionContext,
@@ -71,7 +71,7 @@ export const readAgentDocuments = async (deps: AgentDocumentRouteDeps, actorCont
     })
     // Establish the request's durable inference origin before the provider
     // transaction queues its derived Markdown projection for indexing.
-    const viewer = await buildViewer(actorContext, read ? await read.live() : undefined)
+    const viewer = await (read?.knowledgeViewer() ?? buildViewer(actorContext))
     let archived: CoreDocumentArchivedError | undefined
     await migrateLegacyAgentCoreDocuments(prisma, provider, deps.fileService, {
       agentId: agent.id,

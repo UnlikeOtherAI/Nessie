@@ -11,7 +11,7 @@ import { emitAuditEvent } from '../services/audit.js'
 import { proposeAgentMailbox, type AgentMailboxAddressDeps } from '../services/agent-mailbox-address.js'
 import { listMailboxConversations, listConversationMessages, presentMailbox, presentMailboxWithSignature,
   readableMailboxForAgent, manageableMailboxForAgent } from '../services/agent-mailbox.js'
-import { AgentPageReadRefusal, type AgentPageRead } from '../services/agent-page-read.js'
+import { AgentPageReadRefusal, type AgentPageRead } from './agent-page-read.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RouteDeps } from './types.js'
 

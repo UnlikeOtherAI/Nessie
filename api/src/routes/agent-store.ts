@@ -57,6 +57,7 @@ import {
 import { createKnowledgeAccess } from './knowledge-base-access.js'
 import type { RouteDeps } from './types.js'
 import { sendAttachmentDownload } from './uploads.js'
+import type { SpaceViewer } from '@nessie/knowledge'
 
 /**
  * The Agent Store's catalogue, adding an agent, and an agent's own store read
@@ -66,7 +67,8 @@ import { sendAttachmentDownload } from './uploads.js'
  * the session's (`tenant.teamId`), never a body or query value.
  */
 
-export const createAgentStoreDeps = (deps: RouteDeps): AgentStoreDeps => {
+export const createAgentStoreDeps = (deps: RouteDeps,
+  preparedViewer?: () => Promise<SpaceViewer>): AgentStoreDeps => {
   const { prisma } = deps
   const knowledge = createKnowledgeAccess(deps)
   const canReadAgentDocumentsHome = async (actor: AuthorizedActionContext, agentId: string): Promise<boolean> => {
@@ -78,7 +80,7 @@ export const createAgentStoreDeps = (deps: RouteDeps): AgentStoreDeps => {
     if (!home) return true
     const [space, viewer] = await Promise.all([
       knowledge.provider.getSpace(actor.tenant.organizationId, home.id),
-      knowledge.buildViewer(actor),
+      preparedViewer ? preparedViewer() : knowledge.buildViewer(actor),
     ])
     return space !== null && canReadSpace(space, viewer)
   }

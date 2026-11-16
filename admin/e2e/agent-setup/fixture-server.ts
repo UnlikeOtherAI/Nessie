@@ -92,7 +92,15 @@ const get = async (path: string): Promise<unknown> => {
     // The model field names the computer a personal plan runs on from the reader's computers.
     case '/api/executors': return []
     case '/api/local-inference/hosts': return { hosts: params.get('personal') ? [personalHost] : [], meta: { total: 1 } }
-    case `/api/agents/${AGENT_ID}/model-funding`: return state.funding
+    case `/api/agents/${AGENT_ID}/model-funding`: return { ...state.funding,
+      displayModel: state.funding.current ?? (state.agent.provider
+        ? (state.agent.provider === 'executor/chatgpt' ? personalModel
+          : modelOptions().find(option => option.model === state.agent.model
+            && option.provider === state.agent.provider))
+        : null),
+      displayTier: state.agent.provider ? null : tierOffers(levels).tiers.find(row =>
+        row.tier === (state.funding.currentTier ?? state.agent.modelTier ?? 'medium')) ?? null,
+    }
     case '/api/voice/telephone/models': return {
       protocolVersion: '2',
       models: [{ provider: 'openai', model: 'gpt-realtime',

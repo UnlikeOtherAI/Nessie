@@ -29,7 +29,6 @@ import type {
 import type { AgentRecord, ApiClient } from '../../lib/api-client'
 import { agentKeys } from './keys'
 import { fetchAgentPage } from './page-cache'
-import { useWithinAgentPage } from './page-context'
 import { useCompositeRefusalSubscription } from '../composite-cache'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
@@ -192,11 +191,10 @@ export const useAgentStatus = (agentId?: string) => {
 }
 
 /** A local agent's server-derived host readiness, never human presence. */
-export const useAgentAvailability = (agentId?: string, enabled = true) => {
+export const useAgentAvailability = (agentId?: string, enabled = true, poll = true) => {
   const apiClient = useApiClient()
   const content = useTeamContentContext()
   const scope = content.generation
-  const withinPage = useWithinAgentPage()
   const cache = useQueryClient()
   const subscribed = useCompositeRefusalSubscription(cache, agentKeys.availability(agentId, scope), enabled)
 
@@ -213,7 +211,7 @@ export const useAgentAvailability = (agentId?: string, enabled = true) => {
       `/api/agents/${agentId ?? ''}/availability`,
       AgentAvailabilityProjectionSchema,
     )),
-    refetchInterval: withinPage ? false : 30_000,
+    refetchInterval: poll ? 30_000 : false,
     staleTime: Infinity, retryOnMount: false,
   })
   return { ...query, data: content.key === null ? undefined : query.data }

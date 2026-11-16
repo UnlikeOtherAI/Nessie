@@ -13,7 +13,7 @@ import {
   loadRunToolCalls,
 } from '../services/agents.js'
 import { AgentMessageCursorError } from '../services/agent-message-cursor.js'
-import { AgentPageReadRefusal, agentNotFound, type AgentPageRead } from '../services/agent-page-read.js'
+import { AgentPageReadRefusal, agentNotFound, type AgentPageRead } from './agent-page-read.js'
 import { countPausedPrivateAgents } from '../services/private-agent-lifecycle.js'
 import { canReadTemporaryDelegationRun, isAgentVisibleForConversations } from '@nessie/team-admin'
 import type { RouteDeps } from './types.js'

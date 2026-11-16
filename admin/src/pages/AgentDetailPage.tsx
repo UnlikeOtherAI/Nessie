@@ -10,7 +10,6 @@ import { AgentAvatar } from '../components/shared/AgentAvatar'
 import { PageBody } from '../components/shared/PageBody'
 import { Notice } from '../components/primitives/Notice'
 import type { AgentRecord } from '../lib/api-client'
-import { AgentPageReadContext } from '../facades/agents/page-context'
 import { useAgentPageLive } from '../facades/agents/page-live'
 import { useOverlayLayerCovered } from '../navigation/overlay-layer'
 import { useAgentDetail } from '../facades/agents/hooks'
@@ -70,9 +69,7 @@ export const AgentDetailPage = () => {
     )
   }
 
-  return <AgentPageReadContext.Provider value>
-    <AgentPage agent={agent} onBack={onBack} />
-  </AgentPageReadContext.Provider>
+  return <AgentPage agent={agent} onBack={onBack} />
 }
 
 /**
