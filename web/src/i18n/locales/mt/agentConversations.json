@@ -33,11 +33,24 @@
     "title": "Ara x’għadu mhux moqri",
     "items": [
       "Numru ħdejn kanal, messaġġ dirett jew aġent juri kemm hemm messaġġi li għadek ma qrajtx hemm. Taqsima magħluqa (<strong>Bl-istilla</strong>, <strong>Proġetti</strong>, <strong>Kanali kondiviżi</strong> jew <strong>Messaġġi diretti</strong>) u proġett magħluq juru t-total ta’ dak li hemm ġo fihom.",
-      "Il-buttuni mat-tarf tat-tieqa wkoll għandhom numru: <strong>Kanali</strong> għall-messaġġi mhux moqrija, <strong>Proġetti</strong> għat-tickets assenjati lilek u <strong>Dokumenti</strong> għad-dokumenti ppubblikati għalik. Tarah minn kull fejn tkun f’Nessie.",
+      "Il-buttuni mat-tarf tat-tieqa wkoll għandhom numru: <strong>Kanali</strong> għall-messaġġi mhux moqrija, <strong>Proġetti</strong> għat-tickets assenjati lilek, <strong>Dokumenti</strong> għad-dokumenti ppubblikati għalik, <strong>Klijenti</strong> għall-konverżazzjonijiet tal-klijenti li qed jistennew lit-tim tiegħek u <strong>Dev</strong> għas-sessjonijiet tal-kodifikazzjoni li qed jistennew it-tweġiba tiegħek. Tarah minn kull fejn tkun f’Nessie.",
       "Meta tiftaħ konverżazzjoni, dak li turi jiġi mmarkat bħala moqri. It-tweġibiet f’thread jibqgħu mhux moqrija sakemm tiftaħ dak it-thread; il-messaġġ ta’ fuqhom juri kemm hemm.",
-      "<strong>Threads</strong> jelenka t-threads li tieħu sehem fihom. Thread jiġi mmarkat bħala moqri meta l-aħħar tweġibiet tiegħu jidhru fuq l-iskrin tiegħek, jew meta tagħfas <strong>Immarka bħala moqri</strong>. Meta <strong>Mhux moqrija biss</strong> ikun mixgħul, thread li għadek kif qrajt jibqa’ f’postu sakemm titlaq mil-lista.",
-      "F’kanal fejn l-aġenti jaħdmu f’konverżazzjonijiet tagħhom stess, in-numru jista’ jkun ta’ dawk u mhux tal-messaġġi tal-kanal innifsu. <strong>Chats</strong>, fit-tarf tal-lemin tal-kanal, juri kemm hemm mhux moqrija u jelenkahom.",
+      "Biex tneħħi kanal sħiħ f’daqqa, agħżel <strong>Immarka bħala moqri</strong> mill-<strong>⋯</strong> fuq ir-ringiela tiegħu fil-menu, jew minn fuq nett tal-kanal. Ir-ringiela ta’ proġett tagħmel l-istess għal kull kanal fih. Timmarka dak kollu li tista’ taqra hemmhekk, inklużi l-konverżazzjonijiet u t-threads ġo fih.",
+      "<strong>Threads</strong> jelenka t-threads li tieħu sehem fihom. Thread jiġi mmarkat bħala moqri meta l-aħħar tweġibiet tiegħu jidhru fuq l-iskrin tiegħek, jew meta tagħfas <strong>Immarka bħala moqri</strong>; <strong>Immarka kollox bħala moqri</strong> jbattal il-lista kollha. Meta <strong>Mhux moqrija biss</strong> ikun mixgħul, thread li għadek kif qrajt jibqa’ f’postu sakemm titlaq mil-lista.",
+      "F’kanal fejn l-aġenti jaħdmu f’konverżazzjonijiet tagħhom stess, in-numru jista’ jkun ta’ dawk u mhux tal-messaġġi tal-kanal innifsu. Linja fuq il-kaxxa tal-messaġġ tgħid kemm hemm mhux moqrija hemmhekk, u <strong>Uri l-chats</strong> tiftaħhom. <strong>Chats</strong>, fit-tarf tal-lemin tal-kanal jew fuq nett tiegħu fuq it-telefon, juri l-istess numru u jelenkahom.",
       "Xejn ma jiġi mmarkat bħala moqri waqt li Nessie jkun f’tab fl-isfond jew f’tieqa minimizzata. Sakemm <strong>Fokus</strong> ikun mixgħul, in-numri jkunu moħbija."
+    ]
+  },
+  "notifications": {
+    "title": "Ara x’jinnotifikak",
+    "items": [
+      "Messaġġ ġdid f’kanal li tappartjeni għalih, messaġġ dirett u semmija kull wieħed jinnotifikak: l-apparati tiegħek jirċievu notifika, u tieqa ta’ Nessie miftuħa turi banner. Il-konverżazzjoni li qed tħares lejha tibqa’ kwieta.",
+      "Tweġiba f’thread tinnotifika lin-nies f’dak it-thread: min kiteb l-ewwel messaġġ, wieġeb jew ġie msemmi hemmhekk. Il-bqija tal-kanal jitħalla għalih.",
+      "Meta aġent iwieġeb mingħajr ma hemm min qed jistenna (tfakkira, skeda, trigger, xogħol fuq ticket), jinnotifika lill-persuna li kien qed jaħdem għaliha. F’konverżazzjoni bejnek u bejn aġent biss, dik int.",
+      "Talba għall-approvazzjoni, u kompitu ta’ Klijenti li skada, jinnotifikawk taħt <strong>Xogħol assenjat</strong>. In-notifika tgħid biss li xi ħaġa qed tistenna; iftaħha biex tara x’inhi.",
+      "<strong>Impostazzjonijiet › Notifiki</strong> jiddeċiedi x’jinterrompik: <strong>Avża lili dwar</strong> għandu swiċċ għal kull tip, u <strong>Sigħat kwieti</strong> jisktu kollox għal parti mill-ġurnata. It-tnejn japplikaw għat-telefon tiegħek u għall-banner f’tieqa ta’ Nessie miftuħa. In-numri mhux moqrija jkomplu jingħaddu.",
+      "Meta tagħmel kanal siekta, in-notifiki tiegħu jieqfu kullimkien; semmija hemmhekk xorta tilħaq il-kampnella tiegħek. Avviż jilħaq l-udjenza tiegħu anki meta <strong>Messaġġi tal-kanal</strong> u <strong>Menzjonijiet</strong> ikunu mitfija.",
+      "Il-kampnella żżomm kollox li hu indirizzat lilek u tiġġedded hekk kif jiġru l-affarijiet. Fil-paġna <strong>Twissijiet</strong> twissija tiġi mmarkata bħala moqrija malli tkun dehret fuq l-iskrin tiegħek; bil-<strong>Mhux moqrija biss</strong> mixgħul, tibqa’ sakemm tiftaħha."
     ]
   },
   "watch": {

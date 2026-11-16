@@ -100,7 +100,7 @@
         "answer": "Le coller dans son propre champ et l’enregistrer. Il va directement à l’ordinateur, n’apparaît jamais dans la conversation, et Nessie ne le conserve pas"
       }
     ],
-    "alerts": "Vous en êtes informé lorsque vous êtes ailleurs : un avis avec <strong>Ouvrir la session</strong> pendant que Nessie est ouvert, et une entrée dans votre cloche lorsqu’une session de votre ordinateur attend votre réponse, termine un tour, échoue ou se ferme. <strong>Réglages › Notifications › Sessions de code</strong> active ou désactive les notifications push sur vos appareils."
+    "alerts": "Vous en êtes informé lorsque vous êtes ailleurs : un avis avec <strong>Ouvrir la session</strong> pendant que Nessie est ouvert, et une entrée dans votre cloche lorsqu’une session de votre ordinateur attend votre réponse, termine un tour, échoue ou se ferme. <strong>Paramètres › Notifications › Sessions de code</strong> active ou désactive les notifications push sur vos appareils."
   },
   "words": {
     "title": "Le sens des termes",

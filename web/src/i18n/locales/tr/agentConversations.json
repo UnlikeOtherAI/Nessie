@@ -33,11 +33,24 @@
     "title": "Neyin okunmadığını görün",
     "items": [
       "Bir kanalın, doğrudan mesajın veya ajanın yanındaki sayı, orada kaç mesajı okumadığınızı gösterir. Daraltılmış bir bölüm (<strong>Yıldızlı</strong>, <strong>Projeler</strong>, <strong>Paylaşılan kanallar</strong> veya <strong>Doğrudan mesajlar</strong>) ve daraltılmış bir proje, içindekilerin toplamını gösterir.",
-      "Pencerenin kenarındaki düğmelerde de bir sayı bulunur: okunmamış mesajlar için <strong>Kanallar</strong>, size atanan talepler için <strong>Projeler</strong> ve sizin için yayımlanan belgeler için <strong>Belgeler</strong>. Nessie’nin neresinde olursanız olun bunu görürsünüz.",
+      "Pencerenin kenarındaki düğmelerde de bir sayı bulunur: okunmamış mesajlar için <strong>Kanallar</strong>, size atanan talepler için <strong>Projeler</strong>, sizin için yayımlanan belgeler için <strong>Belgeler</strong>, ekibinizi bekleyen müşteri konuşmaları için <strong>Clients</strong> ve yanıtınızı bekleyen kodlama oturumları için <strong>Dev</strong>. Nessie’nin neresinde olursanız olun bunu görürsünüz.",
       "Bir konuşmayı açtığınızda, gösterdiği içerik okundu olarak işaretlenir. Bir yazışma dizisindeki yanıtlar, o diziyi açana kadar okunmamış kalır; üstlerindeki mesaj kaç tane olduğunu gösterir.",
-      "<strong>Diziler</strong>, katıldığınız yazışma dizilerini listeler. Bir dizi, en yeni yanıtları ekranınıza geldiğinde veya <strong>Okundu olarak işaretle</strong> düğmesine bastığınızda okundu olarak işaretlenir. <strong>Yalnızca okunmamışlar</strong> açıkken, az önce okuduğunuz dizi listeden ayrılana kadar yerinde kalır.",
-      "Ajanların kendi konuşmalarında çalıştığı bir kanalda sayı, kanalın kendi mesajlarına değil bu konuşmalara ait olabilir. Kanalın sağ kenarındaki <strong>Sohbetler</strong>, kaçının okunmadığını gösterir ve bunları listeler.",
+      "Bir kanalın tamamını tek seferde temizlemek için menüdeki satırındaki ya da kanalın üstündeki <strong>⋯</strong> düğmesinden <strong>Okundu olarak işaretle</strong> seçeneğini seçin. Bir projenin satırı, içindeki her kanal için aynısını yapar. Orada okuma izniniz olan her şeyi, içindeki konuşmalar ve diziler dahil, işaretler.",
+      "<strong>Diziler</strong>, katıldığınız yazışma dizilerini listeler. Bir dizi, en yeni yanıtları ekranınıza geldiğinde veya <strong>Okundu olarak işaretle</strong> düğmesine bastığınızda okundu olarak işaretlenir; <strong>Tümünü okundu olarak işaretle</strong> listenin tamamını temizler. <strong>Yalnızca okunmamışlar</strong> açıkken, az önce okuduğunuz dizi listeden ayrılana kadar yerinde kalır.",
+      "Ajanların kendi konuşmalarında çalıştığı bir kanalda sayı, kanalın kendi mesajlarına değil bu konuşmalara ait olabilir. Mesaj kutusunun üstündeki bir satır orada kaçının okunmadığını söyler, <strong>Sohbetleri göster</strong> ise bunları açar. Kanalın sağ kenarındaki, telefonda ise üstündeki <strong>Sohbetler</strong> aynı sayıyı gösterir ve bunları listeler.",
       "Nessie arka plandaki bir sekmede veya simge durumuna küçültülmüş bir penceredeyken hiçbir şey okundu olarak işaretlenmez. <strong>Odak</strong> açıkken sayılar gizlenir."
+    ]
+  },
+  "notifications": {
+    "title": "Sizi ne bilgilendirir",
+    "items": [
+      "Üyesi olduğunuz bir kanaldaki yeni mesaj, doğrudan mesaj ve bahsetme sizi ayrı ayrı bilgilendirir: cihazlarınıza bildirim gelir, açık bir Nessie penceresi de bir afiş gösterir. Baktığınız konuşma sessiz kalır.",
+      "Bir dizideki yanıt, o dizideki kişileri bilgilendirir: ilk mesajı yazanı, yanıt verenleri veya orada bahsedilenleri. Kanalın geri kalanı rahatsız edilmez.",
+      "Bir ajan kimse beklemeden yanıt verdiğinde (bir hatırlatıcı, bir zamanlama, bir tetikleyici, bir talep üzerindeki iş), kimin için çalışıyorsa onu bilgilendirir. Yalnızca sizinle bir ajan arasındaki konuşmada bu kişi sizsiniz.",
+      "Bir onay isteği ve zamanı gelmiş bir Clients görevi sizi <strong>Atanan işler</strong> altında bilgilendirir. Bildirim yalnızca bir şeyin beklediğini söyler; ne olduğunu görmek için açın.",
+      "Sizi neyin böleceğine <strong>Ayarlar › Bildirimler</strong> karar verir: <strong>Beni şu konularda bilgilendir</strong> her tür için bir anahtar sunar, <strong>Sessiz saatler</strong> ise günün bir bölümünde hepsini susturur. İkisi de telefonunuz için ve açık bir Nessie penceresindeki afiş için geçerlidir. Okunmamış sayıları saymaya devam eder.",
+      "Bir kanalı susturmak, bildirimlerini her yerde durdurur; oradaki bir bahsetme yine de zilinize ulaşır. Bir duyuru, <strong>Kanal mesajları</strong> ve <strong>Anmalar</strong> kapalı olsa bile hedef kitlesine ulaşır.",
+      "Zil, size yöneltilen her şeyi toplar ve olaylar oldukça güncellenir. <strong>Uyarılar</strong> sayfasında bir uyarı, ekranınızda göründükten sonra okundu olarak işaretlenir; <strong>Yalnızca okunmamışlar</strong> açıkken siz açana kadar kalır."
     ]
   },
   "watch": {

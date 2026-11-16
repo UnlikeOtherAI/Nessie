@@ -33,11 +33,24 @@
     "title": "Shihni çfarë është e palexuar",
     "items": [
       "Një numër pranë një kanali, një mesazhi të drejtpërdrejtë ose një agjenti tregon sa mesazhe nuk i keni lexuar atje. Një seksion i palosur (<strong>Me yll</strong>, <strong>Projektet</strong>, <strong>Kanalet e përbashkëta</strong> ose <strong>Mesazhet e drejtpërdrejta</strong>) dhe një projekt i palosur tregojnë totalin e asaj që kanë brenda.",
-      "Edhe butonat në anë të dritares kanë një numër: <strong>Kanalet</strong> për mesazhet e palexuara, <strong>Projektet</strong> për biletat që ju janë caktuar dhe <strong>Dokumentet</strong> për dokumentet e publikuara për ju. E shihni kudo që të jeni në Nessie.",
+      "Edhe butonat në anë të dritares kanë një numër: <strong>Kanalet</strong> për mesazhet e palexuara, <strong>Projektet</strong> për biletat që ju janë caktuar, <strong>Dokumentet</strong> për dokumentet e publikuara për ju, <strong>Klientët</strong> për bisedat e klientëve që presin ekipin tuaj dhe <strong>Zhvillimi</strong> për seancat e kodimit që presin përgjigjen tuaj. E shihni kudo që të jeni në Nessie.",
       "Kur hapni një bisedë, ajo që shfaq shënohet si e lexuar. Përgjigjet në një fill mbeten të palexuara derisa ta hapni atë fill; mesazhi sipër tyre tregon sa janë.",
-      "<strong>Fijet</strong> rendit fijet ku merrni pjesë. Një fill shënohet si i lexuar kur përgjigjet e tij më të reja shfaqen në ekranin tuaj, ose kur shtypni <strong>Shëno si të lexuar</strong>. Me <strong>Vetëm të palexuarat</strong> të ndezur, një fill që sapo e keni lexuar mbetet në vend derisa të largoheni nga lista.",
-      "Në një kanal ku agjentët punojnë në bisedat e tyre, numri mund t’u përkasë atyre dhe jo mesazheve të vetë kanalit. <strong>Bisedat</strong>, në anën e djathtë të kanalit, tregon sa janë të palexuara dhe i rendit.",
+      "Për të pastruar një kanal të tërë njëherësh, zgjidhni <strong>Shëno si të lexuar</strong> nga <strong>⋯</strong> te rreshti i tij në meny, ose nga maja e kanalit. Rreshti i një projekti bën të njëjtën gjë për çdo kanal në të. Shënon gjithçka atje që keni të drejtë ta lexoni, përfshirë bisedat dhe fijet brenda.",
+      "<strong>Fijet</strong> rendit fijet ku merrni pjesë. Një fill shënohet si i lexuar kur përgjigjet e tij më të reja shfaqen në ekranin tuaj, ose kur shtypni <strong>Shëno si të lexuar</strong>; <strong>Shëno të gjitha si të lexuara</strong> pastron të gjithë listën. Me <strong>Vetëm të palexuarat</strong> të ndezur, një fill që sapo e keni lexuar mbetet në vend derisa të largoheni nga lista.",
+      "Në një kanal ku agjentët punojnë në bisedat e tyre, numri mund t’u përkasë atyre dhe jo mesazheve të vetë kanalit. Një rresht mbi kutinë e mesazhit tregon sa janë të palexuara atje, dhe <strong>Shfaq bisedat</strong> i hap. <strong>Bisedat</strong>, në anën e djathtë të kanalit ose në krye në telefon, tregon të njëjtin numër dhe i rendit.",
       "Asgjë nuk shënohet si e lexuar ndërsa Nessie është në një skedë në sfond ose në një dritare të minimizuar. Ndërsa <strong>Fokusi</strong> është i ndezur, numrat janë të fshehur."
+    ]
+  },
+  "notifications": {
+    "title": "Çfarë ju njofton",
+    "items": [
+      "Një mesazh i ri në një kanal ku bëni pjesë, një mesazh i drejtpërdrejtë dhe një përmendje ju njoftojnë secili: pajisjet tuaja marrin një njoftim dhe një dritare e hapur e Nessie shfaq një banderolë. Biseda që po shikoni qëndron e heshtur.",
+      "Një përgjigje në një fill njofton njerëzit në atë fill: kush shkroi mesazhin e parë, u përgjigj ose u përmend aty. Pjesa tjetër e kanalit lihet në paqe.",
+      "Kur një agjent përgjigjet pa pritur askush (një kujtesë, një orar, një nxitës, punë në një biletë), njofton personin për të cilin po punonte. Në një bisedë vetëm mes jush dhe një agjenti, ky jeni ju.",
+      "Një kërkesë për miratim dhe një detyrë te Klientët që ka kaluar afatin ju njoftojnë te <strong>Puna e caktuar</strong>. Njoftimi thotë vetëm se diçka po pret; hapeni për të parë çfarë.",
+      "<strong>Cilësimet › Njoftimet</strong> vendos çfarë ju ndërpret: <strong>Më njofto për</strong> ka një çelës për çdo lloj, dhe <strong>Orët e qetësisë</strong> i heshtin të gjitha për një pjesë të ditës. Të dyja vlejnë për telefonin tuaj dhe për banderolën në një dritare të hapur të Nessie. Numrat e palexuarave vazhdojnë të numërohen.",
+      "Heshtja e një kanali ndalon njoftimet e tij kudo; një përmendje aty prapë arrin te zilja juaj. Një shpallje arrin audiencën e vet edhe me <strong>Mesazhet e kanalit</strong> dhe <strong>Përmendjet</strong> të fikura.",
+      "Zilja përmban gjithçka që ju drejtohet dhe përditësohet sapo ndodhin gjërat. Te faqja <strong>Sinjalizimet</strong> një sinjalizim shënohet si i lexuar pasi të ketë qenë në ekranin tuaj; me <strong>Vetëm të palexuarat</strong> të ndezur, mbetet derisa ta hapni."
     ]
   },
   "watch": {

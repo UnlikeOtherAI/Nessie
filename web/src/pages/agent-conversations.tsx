@@ -34,6 +34,9 @@ export const AgentConversationsPage = () => {
       <h2 id="unread">{copy.unread.title}</h2>
       <RichItems items={copy.unread.items} />
 
+      <h2 id="notifications">{copy.notifications.title}</h2>
+      <RichItems items={copy.notifications.items} />
+
       <h2 id="watch">{copy.watch.title}</h2>
       <p><Rich text={copy.watch.text} /></p>
       <DocFigure alt={copy.watch.figureAlt} caption={copy.watch.figureCaption} {...agentMedia.working} />

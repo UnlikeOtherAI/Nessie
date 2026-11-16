@@ -33,11 +33,24 @@
     "title": "Féach cad atá gan léamh",
     "items": [
       "Léiríonn uimhir in aice le cainéal, teachtaireacht dhíreach nó gníomhaire cé mhéad teachtaireacht nár léigh tú ansin. Taispeánann rannán fillte (<strong>Le réiltín</strong>, <strong>Tionscadail</strong>, <strong>Cainéil chomhroinnte</strong> nó <strong>Teachtaireachtaí díreacha</strong>) agus tionscadal fillte iomlán a bhfuil istigh iontu.",
-      "Tá uimhir ar na cnaipí ar imeall na fuinneoige freisin: <strong>Cainéil</strong> le haghaidh teachtaireachtaí gan léamh, <strong>Tionscadail</strong> le haghaidh ticéad a sannadh duit agus <strong>Doiciméid</strong> le haghaidh doiciméad a foilsíodh duit. Feiceann tú í cibé áit a bhfuil tú in Nessie.",
+      "Tá uimhir ar na cnaipí ar imeall na fuinneoige freisin: <strong>Cainéil</strong> le haghaidh teachtaireachtaí gan léamh, <strong>Tionscadail</strong> le haghaidh ticéad a sannadh duit, <strong>Doiciméid</strong> le haghaidh doiciméad a foilsíodh duit, <strong>Clients</strong> le haghaidh comhráite custaiméirí atá ag fanacht le do fhoireann agus <strong>Dev</strong> le haghaidh seisiún códaithe atá ag fanacht le do fhreagra. Feiceann tú í cibé áit a bhfuil tú in Nessie.",
       "Nuair a osclaíonn tú comhrá, marcáiltear a dtaispeánann sé mar léite. Fanann freagraí i snáithe gan léamh go dtí go n-osclaíonn tú an snáithe sin; taispeánann an teachtaireacht os a gcionn cé mhéad atá ann.",
-      "Liostaíonn <strong>Snáitheanna</strong> na snáitheanna a bhfuil tú páirteach iontu. Marcáiltear snáithe mar léite nuair a thagann a fhreagraí is déanaí ar do scáileán, nó nuair a bhrúnn tú <strong>Marcáil mar léite</strong>. Agus <strong>Gan léamh amháin</strong> ar siúl, fanann snáithe atá díreach léite agat san áit a bhfuil sé go dtí go bhfágann tú an liosta.",
-      "I gcainéal ina n-oibríonn gníomhairí ina gcomhráite féin, d’fhéadfadh an uimhir baint leo sin seachas le teachtaireachtaí an chainéil féin. Taispeánann <strong>Comhráite</strong>, ar imeall deas an chainéil, cé mhéad atá gan léamh agus liostaíonn sé iad.",
+      "Chun cainéal iomlán a ghlanadh ag an am céanna, roghnaigh <strong>Marcáil mar léite</strong> ón <strong>⋯</strong> ar a shraith sa roghchlár, nó ó bharr an chainéil. Déanann sraith tionscadail an rud céanna do gach cainéal ann. Marcáiltear gach rud ansin ar féidir leat a léamh, comhráite agus snáitheanna istigh san áireamh.",
+      "Liostaíonn <strong>Snáitheanna</strong> na snáitheanna a bhfuil tú páirteach iontu. Marcáiltear snáithe mar léite nuair a thagann a fhreagraí is déanaí ar do scáileán, nó nuair a bhrúnn tú <strong>Marcáil mar léite</strong>; glanann <strong>Marcáil gach rud mar léite</strong> an liosta ar fad. Agus <strong>Gan léamh amháin</strong> ar siúl, fanann snáithe atá díreach léite agat san áit a bhfuil sé go dtí go bhfágann tú an liosta.",
+      "I gcainéal ina n-oibríonn gníomhairí ina gcomhráite féin, d’fhéadfadh an uimhir baint leo sin seachas le teachtaireachtaí an chainéil féin. Deir líne os cionn an bhosca teachtaireachta cé mhéad atá gan léamh ansin, agus osclaíonn <strong>Taispeáin comhráite</strong> iad. Taispeánann <strong>Comhráite</strong>, ar imeall deas an chainéil nó ar a bharr ar ghuthán, an uimhir chéanna agus liostaíonn sé iad.",
       "Ní mharcáiltear aon rud mar léite fad is atá Nessie i gcluaisín sa chúlra nó i bhfuinneog íoslaghdaithe. Fad is atá <strong>Fócas</strong> ar siúl, bíonn na huimhreacha i bhfolach."
+    ]
+  },
+  "notifications": {
+    "title": "Cad a chuireann fógra chugat",
+    "items": [
+      "Cuireann teachtaireacht nua i gcainéal a bhfuil tú ann, teachtaireacht dhíreach agus lua fógra chugat gach ceann acu: faigheann do ghléasanna fógra, agus taispeánann fuinneog oscailte Nessie meirge. Fanann an comhrá atá á fhéachaint agat ciúin.",
+      "Cuireann freagra i snáithe fógra chuig na daoine sa snáithe sin: an té a scríobh an chéad teachtaireacht, a d’fhreagair nó a luadh ansin. Ní chuirtear isteach ar an gcuid eile den chainéal.",
+      "Nuair a fhreagraíonn gníomhaire gan duine ar bith ag fanacht (meabhrúchán, sceideal, truicear, obair ar thicéad), cuireann sé fógra chuig an duine a raibh sé ag obair dó. I gcomhrá idir tusa agus gníomhaire amháin, is tusa é sin.",
+      "Cuireann iarratas ar cheadú agus tasc Clients atá thar téarma fógra chugat faoi <strong>Obair shannta</strong>. Ní deir an fógra ach go bhfuil rud éigin ag fanacht; oscail é le feiceáil cad é.",
+      "Socraíonn <strong>Socruithe › Fógraí</strong> cad a chuireann isteach ort: tá lasc do gach cineál i <strong>Cuir fógra chugam faoi</strong>, agus ciúnaíonn <strong>Uaireanta ciúin</strong> iad uile ar feadh cuid den lá. Baineann an dá cheann le do ghuthán agus leis an meirge i bhfuinneog oscailte Nessie. Leanann na huimhreacha gan léamh orthu ag comhaireamh.",
+      "Má bhalbhaíonn tú cainéal, stopann a fhógraí i ngach áit; sroicheann lua ansin do chloigín fós. Sroicheann fógairt a lucht féachana fiú le <strong>Teachtaireachtaí cainéil</strong> agus <strong>Luanna</strong> as.",
+      "Coinníonn an cloigín gach rud atá dírithe ort agus nuashonraítear é de réir mar a tharlaíonn rudaí. Ar an leathanach <strong>Foláirimh</strong> marcáiltear foláireamh mar léite nuair a bhí sé ar do scáileán; agus <strong>Gan léamh amháin</strong> ar siúl, fanann sé go n-osclaíonn tú é."
     ]
   },
   "watch": {

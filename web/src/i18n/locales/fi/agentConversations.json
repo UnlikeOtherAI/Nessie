@@ -33,11 +33,24 @@
     "title": "Näe, mikä on lukematta",
     "items": [
       "Kanavan, yksityisviestin tai agentin vieressä oleva luku kertoo, montako viestiä siellä on lukematta. Suljettu osio (<strong>Tähdellä merkityt</strong>, <strong>Projektit</strong>, <strong>Jaetut kanavat</strong> tai <strong>Yksityisviestit</strong>) ja suljettu projekti näyttävät sisältönsä yhteismäärän.",
-      "Myös ikkunan reunan painikkeissa on luku: <strong>Kanavat</strong> lukemattomille viesteille, <strong>Projektit</strong> sinulle osoitetuille tiketeille ja <strong>Dokumentit</strong> sinulle julkaistuille asiakirjoille. Näet sen kaikkialla Nessiessä.",
+      "Myös ikkunan reunan painikkeissa on luku: <strong>Kanavat</strong> lukemattomille viesteille, <strong>Projektit</strong> sinulle osoitetuille tiketeille, <strong>Dokumentit</strong> sinulle julkaistuille asiakirjoille, <strong>Clients</strong> tiimiäsi odottaville asiakaskeskusteluille ja <strong>Dev</strong> vastaustasi odottaville koodaussessioille. Näet sen kaikkialla Nessiessä.",
       "Kun avaat keskustelun, sen näyttämä sisältö merkitään luetuksi. Ketjun vastaukset pysyvät lukemattomina, kunnes avaat ketjun; niiden yläpuolella oleva viesti näyttää, montako niitä on.",
-      "<strong>Ketjut</strong> luettelee ketjut, joihin osallistut. Ketju merkitään luetuksi, kun sen uusimmat vastaukset tulevat näytöllesi tai kun painat <strong>Merkitse luetuksi</strong>. Kun <strong>Vain lukemattomat</strong> on päällä, juuri lukemasi ketju pysyy paikallaan, kunnes poistut luettelosta.",
-      "Kanavassa, jossa agentit työskentelevät omissa keskusteluissaan, luku voi kuulua niille eikä kanavan omille viesteille. Kanavan oikeassa reunassa oleva <strong>Keskustelut</strong> näyttää, montako on lukematta, ja luettelee ne.",
+      "Voit tyhjentää kokonaisen kanavan kerralla valitsemalla <strong>Merkitse luetuksi</strong> kanavan rivin <strong>⋯</strong>-valikosta tai kanavan yläreunasta. Projektin rivi tekee saman jokaiselle sen kanavalle. Merkitään kaikki, mitä siellä saat lukea, myös sisällä olevat keskustelut ja ketjut.",
+      "<strong>Ketjut</strong> luettelee ketjut, joihin osallistut. Ketju merkitään luetuksi, kun sen uusimmat vastaukset tulevat näytöllesi tai kun painat <strong>Merkitse luetuksi</strong>; <strong>Merkitse kaikki luetuiksi</strong> tyhjentää koko luettelon. Kun <strong>Vain lukemattomat</strong> on päällä, juuri lukemasi ketju pysyy paikallaan, kunnes poistut luettelosta.",
+      "Kanavassa, jossa agentit työskentelevät omissa keskusteluissaan, luku voi kuulua niille eikä kanavan omille viesteille. Viestikentän yläpuolella oleva rivi kertoo, montako niistä on lukematta, ja <strong>Näytä keskustelut</strong> avaa ne. Kanavan oikeassa reunassa (puhelimessa ylhäällä) oleva <strong>Keskustelut</strong> näyttää saman luvun ja luettelee ne.",
       "Mitään ei merkitä luetuksi, kun Nessie on taustalla olevassa välilehdessä tai pienennetyssä ikkunassa. Kun <strong>Fokus</strong> on päällä, luvut ovat piilossa."
+    ]
+  },
+  "notifications": {
+    "title": "Mikä ilmoittaa sinulle",
+    "items": [
+      "Uusi viesti kanavassa, johon kuulut, yksityisviesti ja maininta ilmoittavat sinulle: laitteesi saavat ilmoituksen, ja avoin Nessie-ikkuna näyttää bannerin. Keskustelu, jota katsot, pysyy hiljaisena.",
+      "Vastaus ketjussa ilmoittaa ketjun ihmisille: sille, joka kirjoitti ensimmäisen viestin, vastasi tai tuli siellä mainituksi. Muuta kanavaa ei häiritä.",
+      "Kun agentti vastaa, vaikka kukaan ei odota (muistutus, aikataulu, laukaisin, tiketin työ), se ilmoittaa henkilölle, jonka puolesta se työskenteli. Keskustelussa vain sinun ja agentin välillä se henkilö olet sinä.",
+      "Hyväksyntäpyyntö ja erääntynyt Clients-tehtävä ilmoittavat sinulle kohdassa <strong>Osoitettu työ</strong>. Ilmoitus kertoo vain, että jokin odottaa; avaa se nähdäksesi, mikä.",
+      "<strong>Asetukset › Ilmoitukset</strong> päättää, mikä keskeyttää sinut: <strong>Ilmoita minulle</strong> -kohdassa on kytkin jokaiselle lajille, ja <strong>Hiljaiset tunnit</strong> vaimentavat kaikki osaksi päivää. Molemmat koskevat puhelintasi ja avoimen Nessie-ikkunan banneria. Lukemattomien luvut jatkavat laskemista.",
+      "Kanavan mykistys pysäyttää sen ilmoitukset kaikkialla; maininta siellä yltää silti kelloosi. Tiedote tavoittaa yleisönsä, vaikka <strong>Kanavaviestit</strong> ja <strong>Maininnat</strong> olisivat pois päältä.",
+      "Kello sisältää kaiken sinulle osoitetun ja päivittyy sitä mukaa kuin asioita tapahtuu. <strong>Hälytykset</strong>-sivulla hälytys merkitään luetuksi, kun se on ollut näytölläsi; kun <strong>Vain lukemattomat</strong> on päällä, se pysyy, kunnes avaat sen."
     ]
   },
   "watch": {

@@ -100,7 +100,7 @@
         "answer": "Pegarla en su propio campo y guardarla. Va directamente al ordenador, nunca aparece en la conversación, y Nessie no la conserva"
       }
     ],
-    "alerts": "Te enteras cuando estás en otra cosa: un aviso con <strong>Abrir sesión</strong> mientras Nessie está abierto, y una entrada en tu campana cuando una sesión de tu ordenador te espera, termina su turno, falla o se cierra. <strong>Ajustes › Notificaciones › Sesiones de programación</strong> activa o desactiva las notificaciones push en tus dispositivos."
+    "alerts": "Te enteras cuando estás en otra cosa: un aviso con <strong>Abrir sesión</strong> mientras Nessie está abierto, y una entrada en tu campana cuando una sesión de tu ordenador te espera, termina su turno, falla o se cierra. <strong>Configuración › Notificaciones › Sesiones de programación</strong> activa o desactiva las notificaciones push en tus dispositivos."
   },
   "words": {
     "title": "Qué significan las palabras",

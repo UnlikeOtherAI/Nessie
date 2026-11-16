@@ -33,11 +33,24 @@
     "title": "Se hva som er ulest",
     "items": [
       "Et tall ved siden av en kanal, en direktemelding eller en agent viser hvor mange meldinger du ikke har lest der. En sammenslått seksjon (<strong>Stjernemerket</strong>, <strong>Prosjekter</strong>, <strong>Delte kanaler</strong> eller <strong>Direktemeldinger</strong>) og et sammenslått prosjekt viser summen av det som ligger i dem.",
-      "Knappene langs kanten av vinduet har også et tall: <strong>Kanaler</strong> for uleste meldinger, <strong>Prosjekter</strong> for saker som er tildelt deg, og <strong>Dokumenter</strong> for dokumenter som er publisert for deg. Du ser det uansett hvor du er i Nessie.",
+      "Knappene langs kanten av vinduet har også et tall: <strong>Kanaler</strong> for uleste meldinger, <strong>Prosjekter</strong> for saker som er tildelt deg, <strong>Dokumenter</strong> for dokumenter som er publisert for deg, <strong>Clients</strong> for kundesamtaler som venter på teamet ditt og <strong>Dev</strong> for kodeøkter som venter på svar fra deg. Du ser det uansett hvor du er i Nessie.",
       "Når du åpner en samtale, merkes det den viser, som lest. Svar i en tråd forblir uleste til du åpner tråden; meldingen over dem viser hvor mange det er.",
-      "<strong>Tråder</strong> viser trådene du deltar i. En tråd merkes som lest når de nyeste svarene kommer inn på skjermen din, eller når du trykker på <strong>Merk som lest</strong>. Når <strong>Bare uleste</strong> er på, blir en tråd du nettopp har lest, stående til du forlater listen.",
-      "I en kanal der agenter arbeider i egne samtaler, kan tallet høre til dem og ikke til kanalens egne meldinger. <strong>Chatter</strong> ved høyre kant av kanalen viser hvor mange som er uleste, og lister dem opp.",
+      "For å tømme en hel kanal på én gang velger du <strong>Merk som lest</strong> fra <strong>⋯</strong> på raden i menyen, eller øverst i kanalen. Raden til et prosjekt gjør det samme for alle kanalene i det. Den merker alt der du har lov til å lese, også samtalene og trådene inni.",
+      "<strong>Tråder</strong> viser trådene du deltar i. En tråd merkes som lest når de nyeste svarene kommer inn på skjermen din, eller når du trykker på <strong>Merk som lest</strong>; <strong>Merk alle som lest</strong> tømmer hele listen. Når <strong>Bare uleste</strong> er på, blir en tråd du nettopp har lest, stående til du forlater listen.",
+      "I en kanal der agenter arbeider i egne samtaler, kan tallet høre til dem og ikke til kanalens egne meldinger. En linje over meldingsfeltet viser hvor mange som er uleste der, og <strong>Vis chatter</strong> åpner dem. <strong>Chatter</strong>, ved høyre kant av kanalen eller øverst på en telefon, viser samme tall og lister dem opp.",
       "Ingenting merkes som lest mens Nessie ligger i en fane i bakgrunnen eller i et minimert vindu. Så lenge <strong>Fokus</strong> er på, er tallene skjult."
+    ]
+  },
+  "notifications": {
+    "title": "Hva som varsler deg",
+    "items": [
+      "En ny melding i en kanal du er med i, en direktemelding og en omtale gir deg hver sitt varsel: enhetene dine får en melding, og et åpent Nessie-vindu viser et banner. Samtalen du ser på, forblir stille.",
+      "Et svar i en tråd varsler de som er med i tråden: den som skrev den første meldingen, svarte eller ble nevnt der. Resten av kanalen blir latt i fred.",
+      "Når en agent svarer uten at noen venter (en påminnelse, en tidsplan, en trigger, arbeid på en sak), varsler den personen den jobbet for. I en samtale mellom deg og en agent alene er det deg.",
+      "En godkjenningsforespørsel og en Clients-oppgave som har forfalt, varsler deg under <strong>Tildelt arbeid</strong>. Varselet sier bare at noe venter; åpne det for å se hva.",
+      "<strong>Innstillinger › Varsler</strong> bestemmer hva som avbryter deg: <strong>Varsle meg om</strong> har en bryter for hver type, og <strong>Stille timer</strong> demper alle for en del av døgnet. Begge gjelder telefonen din og banneret i et åpent Nessie-vindu. Ulest-tallene fortsetter å telle.",
+      "Å dempe en kanal stopper varslene fra den overalt; en omtale der når likevel varselklokken din. En kunngjøring når målgruppen selv om <strong>Kanalmeldinger</strong> og <strong>Omtaler</strong> er av.",
+      "Varselklokken samler alt som er adressert til deg og oppdateres underveis. På siden <strong>Beskjeder</strong> merkes en beskjed som lest når den har vært på skjermen din; med <strong>Bare uleste</strong> på blir den stående til du åpner den."
     ]
   },
   "watch": {

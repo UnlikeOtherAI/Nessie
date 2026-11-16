@@ -33,11 +33,24 @@
     "title": "Zistite, čo je neprečítané",
     "items": [
       "Číslo pri kanáli, priamej správe alebo agentovi hovorí, koľko správ ste tam ešte nečítali. Zbalená sekcia (<strong>Označené hviezdičkou</strong>, <strong>Projekty</strong>, <strong>Zdieľané kanály</strong> alebo <strong>Priame správy</strong>) a zbalený projekt ukazujú súčet toho, čo je vnútri.",
-      "Číslo nesú aj tlačidlá na okraji okna: <strong>Kanály</strong> pre neprečítané správy, <strong>Projekty</strong> pre tikety, ktoré vám boli priradené, a <strong>Dokumenty</strong> pre dokumenty, ktoré boli pre vás zverejnené. Vidíte ho odkiaľkoľvek v Nessie.",
+      "Číslo nesú aj tlačidlá na okraji okna: <strong>Kanály</strong> pre neprečítané správy, <strong>Projekty</strong> pre tikety, ktoré vám boli priradené, <strong>Dokumenty</strong> pre dokumenty, ktoré boli pre vás zverejnené, <strong>Clients</strong> pre konverzácie so zákazníkmi, ktoré čakajú na váš tím, a <strong>Dev</strong> pre programátorské relácie, ktoré čakajú na vašu odpoveď. Vidíte ho odkiaľkoľvek v Nessie.",
       "Otvorením konverzácie sa to, čo zobrazuje, označí ako prečítané. Odpovede vo vlákne zostávajú neprečítané, kým to vlákno neotvoríte; správa nad nimi ukazuje, koľko ich je.",
-      "<strong>Vlákna</strong> vypisujú vlákna, na ktorých sa zúčastňujete. Vlákno sa označí ako prečítané, keď sa jeho najnovšie odpovede objavia na vašej obrazovke alebo keď stlačíte <strong>Označiť ako prečítané</strong>. Ak je zapnuté <strong>Iba neprečítané</strong>, práve prečítané vlákno zostane na mieste, kým zoznam neopustíte.",
-      "V kanáli, kde agenti pracujú vo vlastných konverzáciách, môže číslo patriť im, a nie správam samotného kanála. <strong>Chaty</strong> na pravom okraji kanála ukazujú, koľko je neprečítaných, a vypisujú ich.",
+      "Ak chcete vyčistiť celý kanál naraz, vyberte <strong>Označiť ako prečítané</strong> cez <strong>⋯</strong> na jeho riadku v ponuke alebo v hornej časti kanála. Riadok projektu urobí to isté pre každý kanál v ňom. Označí všetko, čo tam smiete čítať, vrátane konverzácií a vlákien vnútri.",
+      "<strong>Vlákna</strong> vypisujú vlákna, na ktorých sa zúčastňujete. Vlákno sa označí ako prečítané, keď sa jeho najnovšie odpovede objavia na vašej obrazovke alebo keď stlačíte <strong>Označiť ako prečítané</strong>; <strong>Označiť všetko ako prečítané</strong> vyčistí celý zoznam. Ak je zapnuté <strong>Iba neprečítané</strong>, práve prečítané vlákno zostane na mieste, kým zoznam neopustíte.",
+      "V kanáli, kde agenti pracujú vo vlastných konverzáciách, môže číslo patriť im, a nie správam samotného kanála. Riadok nad poľom správy hovorí, koľko ich je tam neprečítaných, a <strong>Zobraziť chaty</strong> ich otvorí. <strong>Chaty</strong> na pravom okraji kanála alebo hore v telefóne ukazujú rovnaké číslo a vypisujú ich.",
       "Nič sa neoznačí ako prečítané, kým je Nessie na karte na pozadí alebo v minimalizovanom okne. Kým je zapnutý <strong>Fokus</strong>, čísla sú skryté."
+    ]
+  },
+  "notifications": {
+    "title": "Čo vás upozorňuje",
+    "items": [
+      "Nová správa v kanáli, ktorého ste členom, priama správa a zmienka vás upozornia každá zvlášť: vaše zariadenia dostanú upozornenie a otvorené okno Nessie zobrazí banner. Konverzácia, na ktorú sa pozeráte, zostane ticho.",
+      "Odpoveď vo vlákne upozorní ľudí z tohto vlákna: toho, kto napísal prvú správu, odpovedal alebo tam bol spomenutý. Zvyšok kanála zostane na pokoji.",
+      "Keď agent odpovie bez toho, aby naňho niekto čakal (pripomienka, plán, spúšťač, práca na tikete), upozorní osobu, pre ktorú pracoval. V konverzácii len medzi vami a agentom ste to vy.",
+      "Žiadosť o schválenie a úloha v Clients, ktorej termín uplynul, vás upozornia v časti <strong>Pridelená práca</strong>. Upozornenie hovorí len to, že niečo čaká; otvorte ho, aby ste videli, čo.",
+      "<strong>Nastavenia › Upozornenia</strong> rozhodujú, čo vás vyrušuje: <strong>Upozorňovať ma na</strong> má vypínač pre každý druh a <strong>Tiché hodiny</strong> ich všetky na časť dňa umlčia. Obe platia pre váš telefón aj pre banner v otvorenom okne Nessie. Čísla neprečítaného sa počítajú ďalej.",
+      "Stlmenie kanála zastaví jeho upozornenia všade; zmienka v ňom stále dorazí do vášho zvončeka. Oznam dorazí k svojmu publiku, aj keď sú <strong>Správy v kanáloch</strong> a <strong>Zmienky</strong> vypnuté.",
+      "Zvonček zhromažďuje všetko, čo je určené vám, a aktualizuje sa, ako sa veci dejú. Na stránke <strong>Oznámenia</strong> sa oznámenie označí ako prečítané, keď bolo na vašej obrazovke; so zapnutým <strong>Iba neprečítané</strong> zostane, kým ho neotvoríte."
     ]
   },
   "watch": {

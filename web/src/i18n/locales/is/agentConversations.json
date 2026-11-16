@@ -33,11 +33,24 @@
     "title": "Sjáðu hvað er ólesið",
     "items": [
       "Tala við hlið rásar, beinna skilaboða eða fulltrúa sýnir hve mörg skilaboð þú átt ólesin þar. Samanbrotinn hluti (<strong>Stjörnumerkt</strong>, <strong>Verkefni</strong>, <strong>Sameiginlegar rásir</strong> eða <strong>Bein skilaboð</strong>) og samanbrotið verkefni sýna samtölu þess sem í þeim er.",
-      "Hnapparnir við jaðar gluggans bera líka tölu: <strong>Rásir</strong> fyrir ólesin skilaboð, <strong>Verkefni</strong> fyrir verkbeiðnir sem þér hefur verið úthlutað og <strong>Skjöl</strong> fyrir skjöl sem hafa verið birt fyrir þig. Þú sérð hana hvar sem þú ert í Nessie.",
+      "Hnapparnir við jaðar gluggans bera líka tölu: <strong>Rásir</strong> fyrir ólesin skilaboð, <strong>Verkefni</strong> fyrir verkbeiðnir sem þér hefur verið úthlutað, <strong>Skjöl</strong> fyrir skjöl sem hafa verið birt fyrir þig, <strong>Viðskiptavinir</strong> fyrir samtöl við viðskiptavini sem bíða teymisins þíns og <strong>Þróun</strong> fyrir forritunarsetur sem bíða svars frá þér. Þú sérð hana hvar sem þú ert í Nessie.",
       "Þegar þú opnar samtal er það sem það sýnir merkt sem lesið. Svör í þræði haldast ólesin þar til þú opnar þráðinn; skilaboðin fyrir ofan þau sýna hve mörg þau eru.",
-      "<strong>Þræðir</strong> telja upp þræðina sem þú tekur þátt í. Þráður er merktur lesinn þegar nýjustu svörin í honum koma á skjáinn hjá þér, eða þegar þú ýtir á <strong>Merkja sem lesið</strong>. Þegar <strong>Aðeins ólesið</strong> er á helst þráður sem þú varst að lesa á sínum stað þar til þú ferð af listanum.",
-      "Í rás þar sem fulltrúar vinna í eigin samtölum getur talan átt við þau en ekki skilaboð rásarinnar sjálfrar. <strong>Spjall</strong>, við hægri jaðar rásarinnar, sýnir hve mörg eru ólesin og telur þau upp.",
+      "Til að hreinsa heila rás í einu skaltu velja <strong>Merkja sem lesið</strong> undir <strong>⋯</strong> í línu hennar í valmyndinni, eða efst í rásinni. Lína verkefnis gerir það sama fyrir hverja rás í því. Það merkir allt sem þú mátt lesa þar, þar á meðal samtölin og þræðina inni í því.",
+      "<strong>Þræðir</strong> telja upp þræðina sem þú tekur þátt í. Þráður er merktur lesinn þegar nýjustu svörin í honum koma á skjáinn hjá þér, eða þegar þú ýtir á <strong>Merkja sem lesið</strong>; <strong>Merkja allt sem lesið</strong> hreinsar allan listann. Þegar <strong>Aðeins ólesið</strong> er á helst þráður sem þú varst að lesa á sínum stað þar til þú ferð af listanum.",
+      "Í rás þar sem fulltrúar vinna í eigin samtölum getur talan átt við þau en ekki skilaboð rásarinnar sjálfrar. Lína fyrir ofan skilaboðareitinn segir hve mörg eru ólesin þar og <strong>Sýna spjall</strong> opnar þau. <strong>Spjall</strong>, við hægri jaðar rásarinnar eða efst í henni í síma, sýnir sömu tölu og telur þau upp.",
       "Ekkert er merkt sem lesið á meðan Nessie er í flipa í bakgrunni eða í lágmörkuðum glugga. Á meðan <strong>Fókus</strong> er á eru tölurnar faldar."
+    ]
+  },
+  "notifications": {
+    "title": "Sjáðu hvað lætur þig vita",
+    "items": [
+      "Ný skilaboð í rás sem þú tilheyrir, bein skilaboð og nefning láta þig öll vita: tækin þín fá tilkynningu og opinn Nessie-gluggi sýnir borða. Samtalið sem þú ert að skoða er hljótt.",
+      "Svar í þræði lætur þá vita sem eru í þræðinum: þann sem skrifaði fyrstu skilaboðin, svaraði eða var nefndur þar. Restin af rásinni er látin í friði.",
+      "Þegar fulltrúi svarar án þess að nokkur bíði (áminning, tímasetning, kveikja, vinna við verkbeiðni) lætur hann þann vita sem hann var að vinna fyrir. Í samtali aðeins milli þín og fulltrúa ert það þú.",
+      "Beiðni um samþykki og verkefni í Viðskiptavinum sem er komið á tíma láta þig vita undir <strong>Úthlutað verk</strong>. Tilkynningin segir aðeins að eitthvað bíði; opnaðu hana til að sjá hvað.",
+      "<strong>Stillingar › Tilkynningar</strong> ákveða hvað truflar þig: <strong>Láta mig vita um</strong> er með rofa fyrir hverja gerð og <strong>Kyrrðartímar</strong> þagga allt hluta úr degi. Hvort tveggja gildir um símann þinn og borðann í opnum Nessie-glugga. Ólesnar tölur halda áfram að telja.",
+      "Þöggun á rás stöðvar tilkynningar hennar alls staðar; nefning þar berst samt í bjölluna þína. Tilkynning til allra nær til áhorfenda sinna jafnvel þótt <strong>Rásarskilaboð</strong> og <strong>Nefningar</strong> séu slökkt.",
+      "Bjallan geymir allt sem er beint til þín og uppfærist jafnóðum. Á síðunni <strong>Viðvaranir</strong> er viðvörun merkt lesin þegar hún hefur verið á skjánum þínum; með <strong>Aðeins ólesið</strong> á helst hún þar til þú opnar hana."
     ]
   },
   "watch": {

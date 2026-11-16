@@ -33,11 +33,24 @@
     "title": "Poglejte, kaj je neprebrano",
     "items": [
       "Številka ob kanalu, neposrednem sporočilu ali agentu pove, koliko sporočil tam še niste prebrali. Strnjen razdelek (<strong>Z zvezdico</strong>, <strong>Projekti</strong>, <strong>Skupni kanali</strong> ali <strong>Neposredna sporočila</strong>) in strnjen projekt prikazujeta vsoto tega, kar je v njiju.",
-      "Številko imajo tudi gumbi ob robu okna: <strong>Kanali</strong> za neprebrana sporočila, <strong>Projekti</strong> za zahtevke, ki so vam dodeljeni, in <strong>Dokumenti</strong> za dokumente, objavljene za vas. Vidite jo kjer koli v Nessie.",
+      "Številko imajo tudi gumbi ob robu okna: <strong>Kanali</strong> za neprebrana sporočila, <strong>Projekti</strong> za zahtevke, ki so vam dodeljeni, <strong>Dokumenti</strong> za dokumente, objavljene za vas, <strong>Clients</strong> za pogovore s strankami, ki čakajo na vašo ekipo, in <strong>Razvoj</strong> za seje kodiranja, ki čakajo na vaš odgovor. Vidite jo kjer koli v Nessie.",
       "Ko odprete pogovor, se to, kar prikazuje, označi kot prebrano. Odgovori v niti ostanejo neprebrani, dokler te niti ne odprete; sporočilo nad njimi pove, koliko jih je.",
-      "<strong>Niti</strong> našteva niti, v katerih sodelujete. Nit se označi kot prebrana, ko se njeni najnovejši odgovori pojavijo na vašem zaslonu ali ko pritisnete <strong>Označi kot prebrano</strong>. Ko je vklopljeno <strong>Samo neprebrano</strong>, pravkar prebrana nit ostane na mestu, dokler ne zapustite seznama.",
-      "V kanalu, kjer agenti delajo v svojih pogovorih, lahko številka pripada tem pogovorom in ne sporočilom samega kanala. <strong>Klepeti</strong> ob desnem robu kanala povedo, koliko jih je neprebranih, in jih naštejejo.",
+      "Če želite počistiti cel kanal naenkrat, izberite <strong>Označi kot prebrano</strong> v meniju <strong>⋯</strong> na njegovi vrstici ali na vrhu kanala. Vrstica projekta naredi enako za vse kanale v njem. Označi vse, kar tam smete brati, vključno s pogovori in nitmi v njem.",
+      "<strong>Niti</strong> našteva niti, v katerih sodelujete. Nit se označi kot prebrana, ko se njeni najnovejši odgovori pojavijo na vašem zaslonu ali ko pritisnete <strong>Označi kot prebrano</strong>; <strong>Označi vse kot prebrano</strong> počisti cel seznam. Ko je vklopljeno <strong>Samo neprebrano</strong>, pravkar prebrana nit ostane na mestu, dokler ne zapustite seznama.",
+      "V kanalu, kjer agenti delajo v svojih pogovorih, lahko številka pripada tem pogovorom in ne sporočilom samega kanala. Vrstica nad poljem za sporočilo pove, koliko jih je tam neprebranih, <strong>Pokaži klepete</strong> pa jih odpre. <strong>Klepeti</strong> ob desnem robu kanala ali na vrhu na telefonu kažejo isto številko in jih naštejejo.",
       "Nič se ne označi kot prebrano, dokler je Nessie v zavihku v ozadju ali v pomanjšanem oknu. Dokler je vklopljen <strong>Fokus</strong>, so številke skrite."
+    ]
+  },
+  "notifications": {
+    "title": "Kaj vas obvešča",
+    "items": [
+      "Vsako od teh vas obvesti: novo sporočilo v kanalu, katerega član ste, neposredno sporočilo in omemba. Vaše naprave dobijo obvestilo, odprto okno Nessie pa prikaže pasico. Pogovor, ki ga gledate, ostane tih.",
+      "Odgovor v niti obvesti ljudi v tej niti: tistega, ki je napisal prvo sporočilo, odgovoril ali bil tam omenjen. Preostanek kanala ostane pri miru.",
+      "Ko agent odgovori, ne da bi kdo čakal (opomnik, urnik, sprožilec, delo na zahtevku), obvesti osebo, za katero je delal. V pogovoru samo med vami in agentom ste to vi.",
+      "Zahteva za odobritev in naloga v Clients, ki je zapadla, vas obvestita v razdelku <strong>Dodeljeno delo</strong>. Obvestilo pove le, da nekaj čaka; odprite ga, da vidite, kaj.",
+      "<strong>Nastavitve › Obvestila</strong> določajo, kaj vas moti: <strong>Obveščaj me o</strong> ima stikalo za vsako vrsto, <strong>Ure miru</strong> pa utišajo vsa za del dneva. Oboje velja za vaš telefon in pasico v odprtem oknu Nessie. Števila neprebranega se še naprej štejejo.",
+      "Utišanje kanala povsod ustavi njegova obvestila; omemba tam še vedno pride do vašega zvona. Objava doseže svoje občinstvo, tudi ko sta <strong>Sporočila kanalov</strong> in <strong>Omembe</strong> izklopljena.",
+      "Zvon zbira vse, kar je naslovljeno na vas, in se sproti posodablja. Na strani <strong>Opozorila</strong> se opozorilo označi kot prebrano, ko je bilo na vašem zaslonu; ko je vklopljeno <strong>Samo neprebrano</strong>, ostane, dokler ga ne odprete."
     ]
   },
   "watch": {

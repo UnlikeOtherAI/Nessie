@@ -33,11 +33,24 @@
     "title": "Se vad som är oläst",
     "items": [
       "En siffra bredvid en kanal, ett direktmeddelande eller en agent visar hur många meddelanden du inte har läst där. En hopfälld sektion (<strong>Stjärnmärkta</strong>, <strong>Projekt</strong>, <strong>Delade kanaler</strong> eller <strong>Direktmeddelanden</strong>) och ett hopfällt projekt visar summan av det som finns i dem.",
-      "Knapparna längs fönstrets kant har också en siffra: <strong>Kanaler</strong> för olästa meddelanden, <strong>Projekt</strong> för ärenden som tilldelats dig och <strong>Dokument</strong> för dokument som publicerats för dig. Du ser den var du än är i Nessie.",
+      "Knapparna längs fönstrets kant har också en siffra: <strong>Kanaler</strong> för olästa meddelanden, <strong>Projekt</strong> för ärenden som tilldelats dig, <strong>Dokument</strong> för dokument som publicerats för dig, <strong>Clients</strong> för kundkonversationer som väntar på ditt team och <strong>Dev</strong> för kodsessioner som väntar på ditt svar. Du ser den var du än är i Nessie.",
       "När du öppnar en konversation markeras det som visas som läst. Svar i en tråd förblir olästa tills du öppnar tråden; meddelandet ovanför visar hur många de är.",
-      "<strong>Trådar</strong> listar de trådar du deltar i. En tråd markeras som läst när dess senaste svar kommer in på din skärm, eller när du trycker på <strong>Markera som läst</strong>. När <strong>Endast olästa</strong> är på ligger en tråd du just har läst kvar tills du lämnar listan.",
-      "I en kanal där agenter arbetar i egna konversationer kan siffran höra till dem och inte till kanalens egna meddelanden. <strong>Chattar</strong> vid kanalens högra kant visar hur många som är olästa och listar dem.",
+      "Om du vill rensa en hel kanal på en gång väljer du <strong>Markera som läst</strong> från <strong>⋯</strong> på dess rad i menyn, eller högst upp i kanalen. Ett projekts rad gör detsamma för varje kanal i det. Den markerar allt där som du får läsa, även konversationerna och trådarna inuti.",
+      "<strong>Trådar</strong> listar de trådar du deltar i. En tråd markeras som läst när dess senaste svar kommer in på din skärm, eller när du trycker på <strong>Markera som läst</strong>; <strong>Markera alla som lästa</strong> rensar hela listan. När <strong>Endast olästa</strong> är på ligger en tråd du just har läst kvar tills du lämnar listan.",
+      "I en kanal där agenter arbetar i egna konversationer kan siffran höra till dem och inte till kanalens egna meddelanden. En rad ovanför meddelanderutan visar hur många som är olästa där, och <strong>Visa chattar</strong> öppnar dem. <strong>Chattar</strong>, vid kanalens högra kant eller högst upp på en telefon, visar samma siffra och listar dem.",
       "Ingenting markeras som läst medan Nessie ligger i en flik i bakgrunden eller i ett minimerat fönster. Så länge <strong>Fokus</strong> är på är siffrorna dolda."
+    ]
+  },
+  "notifications": {
+    "title": "Vad som aviserar dig",
+    "items": [
+      "Ett nytt meddelande i en kanal du tillhör, ett direktmeddelande och ett omnämnande aviserar dig var för sig: dina enheter får en avisering och ett öppet Nessie-fönster visar en banderoll. Konversationen du tittar på förblir tyst.",
+      "Ett svar i en tråd aviserar personerna i den tråden: den som skrev det första meddelandet, svarade eller nämndes där. Resten av kanalen lämnas ifred.",
+      "När en agent svarar utan att någon väntar (en påminnelse, ett schema, en trigger, arbete på ett ärende) aviserar den personen den arbetade för. I en konversation bara mellan dig och en agent är det du.",
+      "En begäran om godkännande och en Clients-uppgift som har förfallit aviserar dig under <strong>Tilldelat arbete</strong>. Aviseringen säger bara att något väntar; öppna den för att se vad.",
+      "<strong>Inställningar › Aviseringar</strong> bestämmer vad som avbryter dig: <strong>Avisera mig om</strong> har en switch för varje slag, och <strong>Tysta timmar</strong> tystar alla under en del av dygnet. Båda gäller din telefon och banderollen i ett öppet Nessie-fönster. Siffrorna för olästa fortsätter räkna.",
+      "Att tysta en kanal stoppar dess aviseringar överallt; ett omnämnande där når fortfarande din klocka. Ett tillkännagivande når sin publik även när <strong>Kanalmeddelanden</strong> och <strong>Omnämnanden</strong> är av.",
+      "Klockan samlar allt som är riktat till dig och uppdateras allteftersom. På sidan <strong>Varningar</strong> markeras en varning som läst när den har funnits på din skärm; med <strong>Endast olästa</strong> på ligger den kvar tills du öppnar den."
     ]
   },
   "watch": {

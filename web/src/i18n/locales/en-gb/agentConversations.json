@@ -33,11 +33,24 @@
     "title": "See what is unread",
     "items": [
       "A number beside a channel, a direct message or an agent is how many messages there you have not read. A folded section (<strong>Starred</strong>, <strong>Projects</strong>, <strong>Shared channels</strong> or <strong>Direct messages</strong>) and a folded project show the total of what is inside.",
-      "The buttons along the edge of the window carry a number too: <strong>Channels</strong> for unread messages, <strong>Projects</strong> for tickets assigned to you and <strong>Docs</strong> for documents published for you. You see it wherever you are in Nessie.",
+      "The buttons along the edge of the window carry a number too: <strong>Channels</strong> for unread messages, <strong>Projects</strong> for tickets assigned to you, <strong>Docs</strong> for documents published for you, <strong>Clients</strong> for customer conversations waiting for your team and <strong>Dev</strong> for coding sessions waiting for your answer. You see it wherever you are in Nessie.",
       "Opening a conversation marks what it shows as read. Replies in a thread stay unread until you open that thread; the message above them shows how many.",
-      "<strong>Threads</strong> lists the threads you take part in. A thread is marked read when its newest replies come onto your screen, or when you press <strong>Mark read</strong>. With <strong>Unread only</strong> on, a thread you have just read stays where it is until you leave the list.",
-      "In a channel where agents work in conversations of their own, the number may belong to those rather than to the channel’s own messages. <strong>Chats</strong>, at the right edge of the channel, shows how many are unread and lists them.",
+      "To clear a whole channel at once, choose <strong>Mark as read</strong> from the <strong>⋯</strong> on its row in the menu, or from the top of the channel. A project’s row does the same for every channel in it. It marks everything there that you may read, the conversations and threads inside included.",
+      "<strong>Threads</strong> lists the threads you take part in. A thread is marked read when its newest replies come onto your screen, or when you press <strong>Mark read</strong>; <strong>Mark all read</strong> clears the whole list. With <strong>Unread only</strong> on, a thread you have just read stays where it is until you leave the list.",
+      "In a channel where agents work in conversations of their own, the number may belong to those rather than to the channel’s own messages. A line above the message box says how many are unread there, and <strong>Show chats</strong> opens them. <strong>Chats</strong>, at the right edge of the channel or at its top on a phone, shows the same number and lists them.",
       "Nothing is marked read while Nessie is in a background tab or a minimised window. While <strong>Focus</strong> is on, the numbers are hidden."
+    ]
+  },
+  "notifications": {
+    "title": "What notifies you",
+    "items": [
+      "A new message in a channel you belong to, a direct message and a mention each notify you: your devices get a notification, and an open Nessie window shows a banner. The conversation you are looking at stays quiet.",
+      "A reply in a thread notifies the people in that thread: whoever wrote the first message, replied or was mentioned there. The rest of the channel is left alone.",
+      "When an agent answers without anyone waiting (a reminder, a schedule, a trigger, work on a ticket), it notifies the person it was working for. In a conversation between you and an agent alone, that is you.",
+      "An approval request, and a Clients task that has fallen due, notify you under <strong>Assigned work</strong>. The notification says only that something is waiting; open it to see what.",
+      "<strong>Settings › Notifications</strong> decides what interrupts you: <strong>Notify me about</strong> has a switch for each kind, and <strong>Quiet hours</strong> silences them all for part of the day. Both apply to your phone and to the banner in an open Nessie window. Unread numbers keep counting.",
+      "Muting a channel stops its notifications everywhere; a mention there still reaches your bell. An announcement reaches its audience even with <strong>Channel messages</strong> and <strong>Mentions</strong> off.",
+      "The bell holds everything addressed to you and updates as things happen. On the <strong>Alerts</strong> page an alert is marked read once it has been on your screen; with <strong>Unread only</strong> on, it stays until you open it."
     ]
   },
   "watch": {

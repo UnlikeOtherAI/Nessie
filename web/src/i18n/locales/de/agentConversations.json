@@ -33,11 +33,24 @@
     "title": "Sehen, was ungelesen ist",
     "items": [
       "Eine Zahl neben einem Kanal, einer Direktnachricht oder einem Agenten gibt an, wie viele Nachrichten Sie dort noch nicht gelesen haben. Ein eingeklappter Abschnitt (<strong>Mit Stern markiert</strong>, <strong>Projekte</strong>, <strong>Gemeinsame Kanäle</strong> oder <strong>Direktnachrichten</strong>) und ein eingeklapptes Projekt zeigen die Summe dessen, was darin liegt.",
-      "Auch die Schaltflächen am Fensterrand tragen eine Zahl: <strong>Kanäle</strong> für ungelesene Nachrichten, <strong>Projekte</strong> für Tickets, die Ihnen zugewiesen wurden, und <strong>Docs</strong> für Dokumente, die für Sie veröffentlicht wurden. Sie sehen sie überall in Nessie.",
+      "Auch die Schaltflächen am Fensterrand tragen eine Zahl: <strong>Kanäle</strong> für ungelesene Nachrichten, <strong>Projekte</strong> für Tickets, die Ihnen zugewiesen wurden, <strong>Docs</strong> für Dokumente, die für Sie veröffentlicht wurden, <strong>Klienten</strong> für Kundenunterhaltungen, die auf Ihr Team warten, und <strong>Dev</strong> für Coding-Sitzungen, die auf Ihre Antwort warten. Sie sehen sie überall in Nessie.",
       "Wenn Sie eine Unterhaltung öffnen, gilt das Angezeigte als gelesen. Antworten in einem Thread bleiben ungelesen, bis Sie diesen Thread öffnen; die Nachricht darüber zeigt, wie viele es sind.",
-      "<strong>Threads</strong> listet die Threads auf, an denen Sie beteiligt sind. Ein Thread gilt als gelesen, sobald seine neuesten Antworten auf Ihrem Bildschirm erscheinen oder Sie <strong>Als gelesen markieren</strong> drücken. Ist <strong>Nur ungelesene</strong> eingeschaltet, bleibt ein gerade gelesener Thread an seinem Platz, bis Sie die Liste verlassen.",
-      "In einem Kanal, in dem Agenten in eigenen Unterhaltungen arbeiten, kann die Zahl zu diesen gehören und nicht zu den Nachrichten des Kanals selbst. <strong>Chats</strong> am rechten Rand des Kanals zeigt, wie viele ungelesen sind, und listet sie auf.",
+      "Um einen ganzen Kanal auf einmal zu leeren, wählen Sie <strong>Als gelesen markieren</strong> unter <strong>⋯</strong> in seiner Zeile im Menü oder oben im Kanal. Die Zeile eines Projekts tut dasselbe für jeden Kanal darin. Markiert wird alles dort, was Sie lesen dürfen, einschließlich der Unterhaltungen und Threads darin.",
+      "<strong>Threads</strong> listet die Threads auf, an denen Sie beteiligt sind. Ein Thread gilt als gelesen, sobald seine neuesten Antworten auf Ihrem Bildschirm erscheinen oder Sie <strong>Als gelesen markieren</strong> drücken; <strong>Alle als gelesen markieren</strong> leert die ganze Liste. Ist <strong>Nur ungelesene</strong> eingeschaltet, bleibt ein gerade gelesener Thread an seinem Platz, bis Sie die Liste verlassen.",
+      "In einem Kanal, in dem Agenten in eigenen Unterhaltungen arbeiten, kann die Zahl zu diesen gehören und nicht zu den Nachrichten des Kanals selbst. Eine Zeile über dem Nachrichtenfeld sagt, wie viele dort ungelesen sind, und <strong>Chats anzeigen</strong> öffnet sie. <strong>Chats</strong> am rechten Rand des Kanals, auf einem Telefon oben, zeigt dieselbe Zahl und listet sie auf.",
       "Nichts wird als gelesen markiert, solange Nessie in einem Tab im Hintergrund oder in einem minimierten Fenster liegt. Solange <strong>Fokus</strong> eingeschaltet ist, sind die Zahlen ausgeblendet."
+    ]
+  },
+  "notifications": {
+    "title": "Was Sie benachrichtigt",
+    "items": [
+      "Eine neue Nachricht in einem Kanal, dem Sie angehören, eine Direktnachricht und eine Erwähnung benachrichtigen Sie jeweils: Ihre Geräte erhalten eine Benachrichtigung, und ein geöffnetes Nessie-Fenster zeigt ein Banner. Die Unterhaltung, die Sie gerade ansehen, bleibt still.",
+      "Eine Antwort in einem Thread benachrichtigt die Personen in diesem Thread: wer die erste Nachricht geschrieben hat, geantwortet hat oder dort erwähnt wurde. Der übrige Kanal bleibt außen vor.",
+      "Wenn ein Agent antwortet, ohne dass jemand wartet (eine Erinnerung, ein Zeitplan, ein Trigger, Arbeit an einem Ticket), benachrichtigt er die Person, für die er gearbeitet hat. In einer Unterhaltung nur zwischen Ihnen und einem Agenten sind das Sie.",
+      "Eine Freigabeanfrage und eine fällig gewordene Aufgabe in Klienten benachrichtigen Sie unter <strong>Zugewiesene Arbeit</strong>. Die Benachrichtigung sagt nur, dass etwas wartet; öffnen Sie sie, um zu sehen, was.",
+      "<strong>Einstellungen › Benachrichtigungen</strong> legt fest, was Sie unterbricht: <strong>Benachrichtigungen zu</strong> hat für jede Art einen Schalter, und <strong>Ruhezeiten</strong> schalten alle für einen Teil des Tages stumm. Beides gilt für Ihr Telefon und für das Banner in einem geöffneten Nessie-Fenster. Die Zahlen für Ungelesenes zählen weiter.",
+      "Wenn Sie einen Kanal stummschalten, stoppt das seine Benachrichtigungen überall; eine Erwähnung dort erreicht weiterhin Ihre Glocke. Eine Ankündigung erreicht ihr Publikum auch dann, wenn <strong>Kanalnachrichten</strong> und <strong>Erwähnungen</strong> ausgeschaltet sind.",
+      "Die Glocke enthält alles, was an Sie gerichtet ist, und aktualisiert sich laufend. Auf der Seite <strong>Benachrichtigungen</strong> gilt eine Meldung als gelesen, sobald sie auf Ihrem Bildschirm war; bei eingeschaltetem <strong>Nur ungelesene</strong> bleibt sie, bis Sie sie öffnen."
     ]
   },
   "watch": {
