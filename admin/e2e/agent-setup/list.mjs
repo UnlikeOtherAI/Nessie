@@ -98,7 +98,14 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
         await openHome(name)
       }
       await expectEventually(() => routerLocation(page), path, `${name} home tab`)
-      await page.getByRole('heading', { name, exact: true }).waitFor()
+      // Site agents is one of the Agents homes: the shared Agents heading, its own tab selected.
+      await page.getByRole('heading', { name: 'Agents', exact: true }).waitFor()
+      const selected = homes.getByRole('tab', { name, exact: true })
+      if (await selected.count() > 0 && await selected.first().isVisible()) {
+        assert.equal(await selected.first().getAttribute('aria-selected'), 'true')
+      } else {
+        assert.equal((await homes.getByRole('button').first().innerText()).trim(), name)
+      }
       await inspectWebMcp(page, 'Site agents destination')
       await page.getByRole('button', { name: 'Add site agent', exact: true }).first().waitFor()
       await shoot(page, 'site-agents-doorway')
