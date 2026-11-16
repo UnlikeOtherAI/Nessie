@@ -80,7 +80,8 @@ export const installTransport = async (context) => {
     visibility: 'team', teamId: id(3), systemManaged: false, channelIds: [], todosEnabled: false,
     lastActivityAt: date, createdAt: date, updatedAt: date, systemPrompt: 'Explain findings clearly.' }
   state.policy = { mode: 'all_published', revision: 0, selections: [], unavailableSelections: [] }
-  const policy = () => ({ ...state.policy, canEdit: !state.agent.systemManaged && state.role === 'owner', supported: true,
+  const policy = () => ({ ...state.policy, canEdit: state.agent.executionMode !== 'external_mcp'
+    && !state.agent.systemManaged && state.role === 'owner', supported: state.agent.executionMode !== 'external_mcp',
     effective: state.skills.filter(skill => skill.defaultLoadMode
       || state.policy.selections.some(row => row.skillId === skill.id))
       .map(skill => ({ skillId: skill.id, name: skill.name, slug: skill.slug,
@@ -218,6 +219,23 @@ export const installTransport = async (context) => {
         page.revision++; current.revision++
       }
       return send(page)
+    }
+    if (path === `/api/agents/${state.agent.id}/page/skills`) {
+      state.calls.push({ path: path + url.search, method, body })
+      if (state.denied) return error(404, 'Agent not found')
+      if (state.unavailable) return route.fulfill({ status: 503, json: { error: {
+        code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'UnlikeOtherAI could not verify your access. Please retry.' } } })
+      if (state.agent.executionMode === 'external_mcp') return send({ policy: policy() })
+      const query = url.searchParams.get('query'), categoryId = url.searchParams.get('categoryId')
+      const rows = state.skills.filter(skill => skill.publishedReleaseId
+        && (!categoryId || skill.categoryId === categoryId)
+        && (!query || skill.name.toLowerCase().includes(query.toLowerCase())))
+        .map(skill => ({ ...skill, classification: classification(skill), releaseId: skill.publishedReleaseId }))
+      const cursor = url.searchParams.get('cursor'), limit = Number(url.searchParams.get('limit') ?? 20)
+      const start = cursor ? rows.findIndex(row => row.id === cursor) + 1 : 0
+      const data = rows.slice(start, start + limit), hasMore = start + limit < rows.length
+      return send({ policy: policy(), categories: state.categories,
+        catalogue: { data, meta: { hasMore, nextCursor: hasMore ? data.at(-1).id : null, prevCursor: null } } })
     }
     if (path.startsWith(`/api/agents/${state.agent.id}/skills`)) {
       state.calls.push({ path: path + url.search, method, body })

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { ClientsEmailTriggerSourceSchema, EmailTriggerSetupOptionsSchema,
   EmailTriggerSetupResultSchema, EmailTriggerSetupSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { configureEmailTrigger, EmailTriggerSetupError, CommsEndpointAgentError,
-  readClientsEmailTriggerSources, readEmailTriggerSetupOptions } from '@nessie/team-admin'
+  readAgentEmailTriggerSources, readEmailTriggerSetupOptions } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 import { accountViewer } from './accounts.js'
@@ -45,8 +45,8 @@ export const registerEmailTriggerSetupRoutes = (app: FastifyInstance, deps: Rout
     if (!params) return reply
     try {
       const viewer = accountViewer(actor, deps)
-      if (!await readEmailTriggerSetupOptions(deps.prisma, viewer, params.agentId, actor)) return missing(reply)
-      const sources = await readClientsEmailTriggerSources(deps.prisma, viewer, params.agentId, actor)
+      const sources = await readAgentEmailTriggerSources(deps.prisma, viewer, params.agentId, actor)
+      if (!sources) return missing(reply)
       return createApiResponse(ClientsEmailTriggerSourceSchema.array().parse(sources))
     } catch (error) {
       if (handleSetupError(reply, error)) return reply
