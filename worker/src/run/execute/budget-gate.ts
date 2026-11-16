@@ -81,7 +81,10 @@ export const terminalizeBudgetBlockedRun = async (
     ...(context.run.principalUserId ? { principalUserId: context.run.principalUserId } : {}),
     threadId: context.run.threadId,
   })
-  await enqueueInteractiveReplyPush(deps, payload, context, replyPushMessage)
+  // Only somebody waiting is rung. A schedule or trigger blocked on every fire
+  // would otherwise ring the person it acts for each time; what stopped it has
+  // its own alert, raised once (budget and capability health).
+  await enqueueInteractiveReplyPush(deps, payload, context, replyPushMessage, { liveTurnOnly: true })
   console.warn(`[worker] run ${context.run.id} blocked by budget: ${reason}`)
 }
 

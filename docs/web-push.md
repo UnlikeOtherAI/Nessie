@@ -204,7 +204,10 @@ whether that person may read the room, so a non-member is never rung. The key
 stays `push:reply:<runId>`, so a retried run never rings twice, and the device
 claim `push:message:<id>` rings a person reached by two jobs for one message
 once. A notice that only makes sense to someone waiting (an agent reacted to
-your message) passes `liveTurnOnly`. A rolling watch status edit and a silent
+your message) passes `liveTurnOnly`. So does the notice that a run was not
+started (`terminalizeBudgetBlockedRun`: a budget block, or a model or
+subscription that is unavailable): a schedule blocked on every fire must not
+ring its person each time, and what stopped it raises its own alert once. A rolling watch status edit and a silent
 completion are not pushed at all, and a hidden `system` kickoff is never a
 push.dispatch message.
 
