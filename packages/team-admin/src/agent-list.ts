@@ -1,10 +1,12 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, conversableSiteAgentFilter } from '@nessie/db'
+import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
 import { AgentListRowSchema, buildPage, buildPageWith, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord, type AuthorizedActionContext } from '@nessie/schemas'
-import { AgentAccessUnavailableError, consumeActorHumanAuthority, prepareDerivedActorHumanAuthority } from '@nessie/runtime'
+import { AgentAccessUnavailableError, consumeActorHumanAuthority, prepareDerivedActorHumanAuthority,
+  liveEntitlementsMatchReader, type LiveEntitlements } from '@nessie/runtime'
 
 import { agentActivityChannelWhere, mapEntitledAgentRecords, type AgentRecordReadOptions } from './agent-activity.js'
 import { agentOwnerPrincipalSelect, readAgentAvatarBackgroundColor, resolveAgentOwner } from './agent-record.js'
+import { readAgentListRows } from './agent-list-row-read.js'
 
 /**
  * The agents a person is entitled to see, as `GET /api/agents` answers it and
@@ -47,7 +49,15 @@ const canonicalScopes = new WeakSet<AgentEntitlementScope>()
 /** A stable owner reference grants no access without this request's original current authority. */
 export const prepareAgentEntitlementScope = async (
   prisma: PrismaClient, scope: AgentEntitlementScope,
+  verified?: LiveEntitlements,
 ): Promise<AgentEntitlementScope | null> => {
+  if (verified !== undefined) {
+    if (!liveEntitlementsMatchReader(verified, scope.organizationId, scope.userId, scope.teamId)) return null
+    if (verified.kind !== 'uoa') return scope
+    const prepared = { ...scope, includeUnbound: ['owner', 'admin'].includes(verified.organizationRole) }
+    canonicalScopes.add(prepared)
+    return prepared
+  }
   const organization = await prisma.organization.findUnique({ where: { id: scope.organizationId },
     select: { externalOrgId: true } })
   if (!organization?.externalOrgId) return scope
@@ -84,7 +94,10 @@ export const buildAgentEntitlementWhere = (
   scope: AgentEntitlementScope,
 ): Prisma.AgentWhereInput => {
   const { includeSystemManaged = false, includeUnbound, organizationId, teamId, userId } = scope
-  const visibilityFilters: Prisma.AgentWhereInput[] = [
+  // For managers the ordinary audience is already a subset of the unbound arm.
+  // Keeping both forces PostgreSQL to cost (and sometimes JIT) redundant channel
+  // and membership subplans even though that arm cannot add a single row.
+  const visibilityFilters: Prisma.AgentWhereInput[] = includeUnbound ? [] : [
     buildVisibleAgentWhere({ organizationId, teamId, userId, uoaMembershipVerified: canonicalScopes.has(scope) }),
   ]
 
@@ -117,7 +130,6 @@ export const buildAgentEntitlementWhere = (
     AND: [buildAgentVisibilityWhere({ organizationId, userId, uoaMembershipVerified: canonicalScopes.has(scope) })],
     deletedAt: null,
     organizationId,
-    siteAgentInstallation: conversableSiteAgentFilter(),
     OR: visibilityFilters,
   }
 }
@@ -301,9 +313,8 @@ const listByName = async (
     where: { AND: [where, boundary] }, take: query.limit + 1,
     orderBy: [{ listSortName: backward ? 'desc' : 'asc' }, { id: backward ? 'desc' : 'asc' }],
   } satisfies Prisma.AgentFindManyArgs
-  const count = prisma.agent.count({ where })
   if (query.catalogue) {
-    const [total, records] = await Promise.all([count, prisma.agent.findMany({ ...read,
+    const [total, records] = await Promise.all([prisma.agent.count({ where }), prisma.agent.findMany({ ...read,
       include: agentEntitlementInclude(scope), omit: LIST_ROW_OMIT,
     })])
     const page = buildPageWith({ rows: records.map(row => ({ ...row, sortName: row.listSortName })),
@@ -311,18 +322,7 @@ const listByName = async (
     return { meta: page.meta, availabilityAgents: [],
       data: await mapEntitledAgentRecords(prisma, page.data, scope, LIST_ROW) }
   }
-  const [total, rows] = await Promise.all([
-    count,
-    prisma.agent.findMany({ ...read,
-      select: {
-        id: true, name: true, role: true, status: true, ownerUserId: true,
-        ownerPrincipal: agentOwnerPrincipalSelect(scope.organizationId),
-        agentKind: true, systemManaged: true, systemSlug: true, visibility: true,
-        provider: true, model: true, teamId: true, localInferenceBindingId: true, avatarAttachmentId: true,
-        avatarBackgroundColor: true, listSortName: true,
-      },
-    }),
-  ])
+  const { total, rows } = await readAgentListRows(prisma, where, scope.organizationId, query.limit, backward, cursor)
   const keyed = rows.map(row => ({ ...row, sortName: row.listSortName }))
   const page = buildPageWith({ rows: keyed, total, limit: query.limit, direction: query.direction,
     hasCursor: Boolean(cursor) }, encodeNameCursor)
