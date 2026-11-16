@@ -181,13 +181,17 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
                   <AgentNameRoleFields form={form} readOnly={false} sideBySide />
                 </div>
                 {/* Who it works for is fixed at hiring, so it is asked beside
-                    the name and not below the fold under Access. */}
+                    the name and not below the fold under Access. Two choices
+                    stretched across a wide form read as one bar, so the strip
+                    keeps the width of the name field. */}
                 <div className="settings-group-inset">
-                  <AgentVisibilityPicker
-                    name={form.state.name}
-                    onChange={form.actions.setVisibility}
-                    value={form.state.visibility}
-                  />
+                  <div className="max-w-xl">
+                    <AgentVisibilityPicker
+                      name={form.state.name}
+                      onChange={form.actions.setVisibility}
+                      value={form.state.visibility}
+                    />
+                  </div>
                 </div>
               </SettingsGroup>
 
