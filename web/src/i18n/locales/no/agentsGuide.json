@@ -82,7 +82,7 @@
     "figureAlt": "Agentens side på fanen Om, med raden av faner fra Om til Avansert",
     "figureCaption": "En agents side. Hver fane er én del av oppsettet.",
     "assistantTitle": "Få hjelp til å endre en agent",
-    "assistant": "På en agent du administrerer, åpner du <strong>Assistent</strong> helt til høyre i tittellinjen, eller fra <strong>Flere sidehandlinger</strong> på en liten skjerm. Velg <strong>HR-sjefen</strong>. Be den endre agentens instruksjoner, navn, rolle, modell eller verktøy. Du kan bytte til <strong>Hjelp</strong> for skriftlig veiledning, eller <strong>Assistent</strong> for generell hjelp med siden. På denne enheten husker panelet på alle sider om det er åpent eller lukket, og valget av Hjelp eller Assistent. Når du forlater designeren, vises den vanlige Assistenten. Samtalen og den uferdige meldingen bevares. HR-sjefen er tilgjengelig når instruksjonene er lastet, unntatt på Ferdigheter og Minner."
+    "assistant": "På en agent du administrerer, åpner du <strong>Assistent</strong> helt til høyre i tittellinjen, eller fra <strong>Flere sidehandlinger</strong> på en liten skjerm. Velg <strong>HR-sjefen</strong>. Be den endre agentens instruksjoner, navn, rolle, modell eller verktøy. Du kan bytte til <strong>Hjelp</strong> for skriftlig veiledning, eller <strong>Assistent</strong> for generell hjelp med siden. På denne enheten husker panelet på alle sider om det er åpent eller lukket, og valget av Hjelp eller Assistent. Når du forlater HR-sjefen, vises den vanlige Assistenten. Samtalen og den uferdige meldingen bevares. HR-sjefen er tilgjengelig når instruksjonene er lastet, unntatt på Ferdigheter og Minner."
   },
   "instructions": {
     "title": "Si hva den skal gjøre",
