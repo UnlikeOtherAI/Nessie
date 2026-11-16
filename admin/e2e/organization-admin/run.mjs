@@ -166,7 +166,8 @@ try {
           await page.getByText('Olivia Owner', { exact: true }).first().waitFor()
           const moreFor = (person) => page.getByRole('button', { name: `More actions for ${person}`, exact: true })
           if (source === 'local') {
-            // The owner's own row offers nothing to change; a member's offers their role and, to the owner, the hand-over.
+            // The owner's own row offers nothing to change; a member's offers their role and,
+            // to the owner, the hand-over.
             assert.equal(await page.getByRole('combobox', { name: 'Role for Olivia Owner' }).isEnabled().catch(() => false), false)
             const options = await page.getByRole('combobox', { name: 'Role for Mia Member' }).locator('option').evaluateAll((items) => items.map((item) => item.value))
             assert.deepEqual(options, ['admin', 'member', 'viewer'])

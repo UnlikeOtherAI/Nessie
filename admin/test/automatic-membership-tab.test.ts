@@ -65,7 +65,7 @@ test('the rules panel is not gated on the roster query', () => {
   // all. What must not happen is the rules panel depending on it: `current` is
   // null here, so no QueryState wraps the panel and no footer pages an empty
   // list.
-  assert.match(rosterPanel, /const list: RosterList \| null = everyone \? status : tab === 'automatic' \? null : tab/)
+  assert.match(rosterPanel, /const list: RosterList \| null = people \? status : tab === 'pending' \? 'pending' : null/)
   assert.match(rosterPanel, /const current = list === null \? null/)
   assert.match(rosterPanel, /const permissions = \(current \?\? roster\)\.query\.data/)
 })
@@ -125,7 +125,8 @@ test('the tab label is the agreed wording', () => {
 
 test('the member status choices stay as adjacent taps on narrow screens', () => {
   assert.match(rosterPanel, /collapse="never"/)
-  assert.match(rosterPanel, /fullWidth/)
+  // The strip shares its row with the "Show inactive" switch, which drops beneath it when the row is too narrow.
+  assert.match(rosterPanel, /flex flex-wrap items-center justify-between/)
   assert.match(rosterPanel, /touchTarget/)
   assert.match(rosterPanel, /compactLabel: 'members\.pending'/)
   assert.doesNotMatch(rosterPanel, /<DataTable/)

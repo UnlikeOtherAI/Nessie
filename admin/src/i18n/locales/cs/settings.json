@@ -659,10 +659,6 @@
       "team": "Tým",
       "organization": "Organizace"
     },
-    "tabs": {
-      "active": "Aktivní",
-      "revoked": "Odebrané"
-    },
     "intro": "Tajemství dostupná vám.",
     "cascade": "Hodnoty mohou přepsat tajemství z vyšších úrovní.",
     "revoked": "Tajemství odebráno.",
@@ -721,7 +717,8 @@
       "project": "Projekt",
       "team": "Tento tým",
       "organization": "Celá organizace"
-    }
+    },
+    "showRevoked": "Zobrazit odebrané"
   },
   "pairedAgents": {
     "lifecycle": {
@@ -918,12 +915,10 @@
     "advanced": "Pokročilá nastavení"
   },
   "members": {
-    "active": "Aktivní",
     "activeMembers": "Aktivní členové",
     "pendingInvitations": "Nevyřízená pozvání",
     "pending": "Čekající",
     "deactivatedMembers": "Deaktivovaní členové",
-    "inactive": "Neaktivní",
     "automaticLogins": "Automatická přihlášení",
     "access": "Přístup",
     "invitePeople": "Pozvat lidi",
@@ -1115,7 +1110,7 @@
     "teamNotLinked": "Tým {{team}} není připojený k UnlikeOtherAI. Znovu ho připojte, abyste zobrazili jeho členy.",
     "everyone": "Všichni v organizaci",
     "everyoneCompact": "Všichni",
-    "everyoneStatus": "Kteří lidé v organizaci"
+    "showInactive": "Zobrazit neaktivní"
   },
   "automaticMembership": {
     "copied": "Zkopírováno",
