@@ -29,16 +29,28 @@ dbTest('a shared agent reaches Clients management and client Tasks only in the p
     organizationId: seed.organizationId, ownerUserId: seed.manager.id, teamId: seed.teamA, visibility: 'team',
     toolPolicy: { [TOOL]: true, clients_tasks: true } } })
 
+  /** A DM key is unique, so a person's DM is one room: a later case sets its members afresh. */
+  const dmRoom = async (dmFor: string, members: string[]) => {
+    const dmKey = sharedAgentDmKey({ organizationId: seed.organizationId, teamId: seed.teamA, userId: dmFor,
+      agentId: agent.id })
+    const existing = await prisma.channel.findUnique({ where: { dmKey }, select: { id: true } })
+    if (!existing) return null
+    await prisma.channelMember.deleteMany({ where: { channelId: existing.id } })
+    await prisma.channelMember.createMany({ data: members.map(userId => ({ channelId: existing.id, userId })) })
+    return existing
+  }
+
   /** A room the agent is bound to, with one message from `author` as the trigger of a running run. */
   const room = async (input: { dmFor?: string; members: string[]; author?: string; visibility?: 'private' }) => {
-    const channel = await prisma.channel.create({ data: {
+    const reused = input.dmFor ? await dmRoom(input.dmFor, input.members) : null
+    const channel = reused ?? await prisma.channel.create({ data: {
       label: 'Room', organizationId: seed.organizationId, projectId: team.projectId, teamId: seed.teamA,
       visibility: 'private',
       ...(input.dmFor ? { type: 'dm' as const, dmKey: sharedAgentDmKey({ organizationId: seed.organizationId,
         teamId: seed.teamA, userId: input.dmFor, agentId: agent.id }) } : { slug: `room-${randomUUID()}` }),
       members: { create: input.members.map(userId => ({ userId })) },
     } })
-    await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
+    if (!reused) await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
     const trigger = await prisma.message.create({ data: { threadId: thread.id, role: 'user',
       userId: input.author ?? seed.manager.id, content: 'Najdi mi prosím kontakt na pana Nováka.' } })
@@ -69,6 +81,7 @@ dbTest('a shared agent reaches Clients management and client Tasks only in the p
   const outside = await room({ members: [seed.responder.id] })
   await assert.rejects(outside.manage(), /CLIENTS_MANAGEMENT_FORBIDDEN/, 'a private channel they are not in')
 
+  // The person's DM again, with them its only member once more.
   const relayed = await room({ dmFor: seed.manager.id, members: [seed.manager.id], author: seed.responder.id })
   await assert.rejects(relayed.manage(), /CLIENTS_MANAGEMENT_FORBIDDEN/, 'a turn somebody else wrote')
 

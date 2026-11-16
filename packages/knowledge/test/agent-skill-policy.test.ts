@@ -64,6 +64,8 @@ dbTest('the always-load cap counts each root only, however large its linked page
   try {
     await prisma.user.create({ data: { id: userId, email: `${userId}@skill.test`, displayName: 'Cap test', superAdmin: true } })
     await prisma.organization.create({ data: { id: organizationId, name: 'Skill cap test' } })
+    // A local organisation's agent owner must be its member (the agents_local_owner_guard trigger).
+    await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
     await prisma.project.create({ data: { id: projectId, organizationId, name: 'Skill cap project' } })
     await prisma.team.create({ data: { id: teamId, projectId, name: teamId } })
     await prisma.agent.create({ data: { id: agentId, teamId, organizationId, name: 'Cap agent', role: 'assistant',
