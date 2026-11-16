@@ -61,7 +61,10 @@ export const registerShellDirectoryRoutes = (app: FastifyInstance, deps: RouteDe
         const parsed = schema.safeParse(await operation())
         if (!parsed.success) throw new Error('Invalid server response', { cause: parsed.error })
         return parsed.data
-      }])), {}))
+      }])), { people: '/api/users', products: '/api/integrations/products',
+      retiredAgentIds: '/api/agents/retired-identities', channels: '/api/channels', projects: '/api/projects',
+      teams: '/api/teams', favorites: '/api/favorites', personalAssistant: '/api/personal-assistant',
+      agentIdentities: '/api/agents/identities' }))
   })
   app.get('/api/agents/identities', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)

@@ -14,7 +14,7 @@ export const readShellComposite = async (request: FastifyRequest,
     const result = await readCompositeOptionalMember(member, read,
       error => compositeFailureOf(request, error, wrapped => wrapped.cause instanceof ShellReadRefusal
         ? wrapped.cause.failure : billingFailureOf(wrapped.cause)),
-      (name, failure) => reportCompositeMemberFailure(request, paths[name] ?? request.url, failure))
+      (name, failure) => reportCompositeMemberFailure(request, paths[name] ?? request.routeOptions.url ?? '/api/shell', failure))
     if ('failure' in result) refusals[member] = result.failure
     else data[member] = result.data
   }))
