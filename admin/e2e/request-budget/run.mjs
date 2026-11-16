@@ -8,6 +8,7 @@ const runs = Number(process.env.REQUEST_BUDGET_RUNS ?? 1)
 if (!Number.isSafeInteger(runs) || runs < 1) throw new Error('REQUEST_BUDGET_RUNS must be a positive integer')
 const stack = await prepare()
 const evidence = { host: hostname(),
+  databaseTransport: stack.databaseTransport,
   uoa: 'NOT MEASURED: local install with no identity provider', runs: [] }
 let api, admin, browser, model
 let stopProcess = async () => {}
@@ -25,6 +26,7 @@ try {
     throw new Error('Expected a nonempty version 1 budget manifest')
   }
   evidence.revision = await command('git', ['rev-parse', 'HEAD'])
+  console.log(`Database transport: ${stack.databaseTransport}`)
   await assertFreshServersAvailable()
   model = await openModel()
   Object.assign(process.env, { LEDGER_PUBLIC_URL: model.url, NESSIE_MODEL_BASE_URL: model.url,
@@ -120,7 +122,11 @@ try {
   for (const server of [api, admin].filter(Boolean)) {
     await writeFile(join(stack.scratch, `${server.label}.log`), server.output())
   }
-  await stack.cleanup()
+  try { await stack.cleanup() } catch (error) {
+    evidence.cleanupError = String(error)
+    console.error(`Cleanup failed: ${error}`)
+    process.exitCode = 1
+  }
   await writeFile(join(stack.scratch, 'result.json'), JSON.stringify(evidence, null, 2))
   console.log(`request-budget evidence: ${stack.scratch}`)
 }

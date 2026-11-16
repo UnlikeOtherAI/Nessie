@@ -1,14 +1,15 @@
 # Browser request budget
 
 Run `pnpm --filter @nessie/admin test:e2e:request-budget` on a local machine
-with Docker, pnpm dependencies and Playwright Chromium installed. It refuses CI.
+with pnpm dependencies and Playwright Chromium installed. It refuses CI.
+By default Docker supplies Postgres; an external local fixture is supported below.
 It owns ports 5671/5672/55871 and container `nessie-fast-g-pg`; occupied resources
 are an error, never adopted or deleted. The Postgres image comes from the existing
 `nessie-agents-speed-pg` container. No existing database is read or changed.
 
-The command generates Prisma, deploys migrations into its throwaway Postgres,
+The command generates a missing Prisma client, deploys migrations into its throwaway Postgres,
 builds the worker with its dependencies and the production admin through Turbo
-(two tasks maximum), starts the API with its embedded worker and Vite preview,
+(`TURBO_CONCURRENCY`, default 2), starts the API with its embedded worker and Vite preview,
 bootstraps a local owner, and seeds 300 named agents plus projects, rooms, people
 and messages. It signs in through the bootstrap/session APIs and gives Chromium
 that session in the admin's normal localStorage key. No browser request is mocked.
@@ -23,6 +24,29 @@ and temporary uploaded bytes are removed in `finally`, including on failure.
 JSON evidence and server logs remain in the printed OS temporary directory,
 outside the checkout. Force-killing Node bypasses `finally`; inspect ownership
 before removing any surviving resource. Do not use a shared developer database.
+
+## External database and SSH tunnel
+
+On a build host without Docker, set `REQUEST_BUDGET_DATABASE_URL` to the connection
+URL of a dedicated local test server. The connection role must be able to create
+databases. The suite creates a unique `request_budget_*` database, migrates and
+seeds only that database, then drops it in `finally`. The supplied database and
+server are left in place. No existing users or application data are changed.
+
+For Maxis using the fixture server on Minis, keep this tunnel open on Maxis for
+the complete command, including cleanup:
+
+```powershell
+ssh -N -L 55871:127.0.0.1:55871 ondre@Minis.local
+```
+
+In the shell running the suite, set `REQUEST_BUDGET_DATABASE_URL` to the same
+loopback fixture connection URL used on Minis, and `TURBO_CONCURRENCY=3`.
+Set `REQUEST_BUDGET_DATABASE_TRANSPORT` to describe that tunnel. The runner prints
+and records this label with its host and revision. API, preview and Chromium run
+on Maxis; Postgres runs on Minis. Browser and `Server-Timing` durations include
+the database tunnel's latency; the request and SQL counts retain the same meaning.
+Without an explicit label an external fixture is recorded as external PostgreSQL.
 
 ## Read the result
 
