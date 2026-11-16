@@ -56,9 +56,13 @@ lock before history admission. The extension never loads C++.
 A keyboard dictation has no fixed length: it records until **Finish**, or until
 60 seconds before the session expires, when it finishes by itself so the last
 part can still be recognized. The owner drains the host's capture every tick
-and splits it with the same rule as Notes and in-app recording
-(`DictationSegmenter.swift`): a segment closes at 30 seconds, or at 15 seconds
-or later after half a second below 1% of full scale. Only the open segment and
+and splits it with the rule shared by every platform and in-app recording
+(`DictationSegmenter.swift`): a segment closes at 15 seconds or later after half
+a second below 1% of full scale. A segment that reaches 30 seconds without such
+a pause is not cut mid-word: it splits at the centre of the quietest 20 ms window
+(320 samples, lowest mean level, ties to the latest) in its last 5 seconds, and
+the samples after the split start the next segment. Every sample is kept exactly
+once; the one-hour cap ends the tail without a split. Only the open segment and
 segments awaiting recognition stay in the host's memory; nothing reaches disk,
 the App Group or the extension. Audio never crosses the handoff, so the
 extension's memory budget does not bound the dictation.
@@ -227,7 +231,8 @@ and missing-host heartbeat. They use controlled audio/core callbacks and establi
 neither actual microphone capture nor iOS background scheduling.
 
 `tests/DictationSegmenterTests.swift`, compiled with `DictationSegmenter.swift`,
-checks the segment rule itself: the 30-second close, the half-second pause close
+checks the segment rule itself: the quiet-window split in the last 5 seconds (in
+the gap, ties to the latest, unchanged carry-over), the half-second pause close
 only after 15 seconds, the 1% threshold, the tail, and that odd-sized capture
 chunks lose no samples. The same segmenter drives in-app recording, which emits
 `recordingSegment` per closed segment, returns only the tail from
