@@ -43,6 +43,9 @@ mod tests {
         for language in ["en-GB", "en-US", "cs", "de", "fr", "it", "es"] {
             assert_ne!(text(language, "prepareTitle"), "prepareTitle", "{language}");
             assert_ne!(text(language, "cancel"), "cancel", "{language}");
+            for key in ["tools", "dictation", "dictationOpenFailed"] {
+                assert_ne!(text(language, key), key, "{language}");
+            }
         }
     }
 

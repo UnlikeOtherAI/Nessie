@@ -908,7 +908,8 @@
         "serviceReady": "Other apps can use dictation now.",
         "newKey": "Make a new key",
         "newKeyDescription": "Apps using the current key stop working until they read the new one.",
-        "newKeyDone": "New key made."
+        "newKeyDone": "New key made.",
+        "appName": "Nessie Dictation"
       }
     },
     "shareThisReply": "Share this reply",

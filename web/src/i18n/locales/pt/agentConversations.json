@@ -26,7 +26,8 @@
       "Adicione um agente partilhado a um canal em <strong>Detalhes</strong> → <strong>Agentes</strong> do canal. Os agentes privados trabalham apenas na conversa privada do seu proprietário.",
       "Mencione o agente com <strong>@</strong> para lhe perguntar algo. Num canal com outras pessoas, responde no fio de respostas por baixo da sua mensagem, para que a conversa principal continue legível; numa conversa só consigo, responde na conversa principal.",
       "Enquanto trabalha a partir de uma mensagem, essa mensagem tem uma reação 👀.",
-      "Sem menção, o Jev, o modelo de decisão do Nessie, avalia se uma mensagem precisa de um agente. <strong>Detalhes</strong> → <strong>Como os agentes respondem</strong> define essas escolhas para o canal: que reações os agentes podem usar e que decisões levam a trabalho de seguimento."
+      "Sem menção, o Jev, o modelo de decisão do Nessie, avalia se uma mensagem precisa de um agente. <strong>Detalhes</strong> → <strong>Como os agentes respondem</strong> define essas escolhas para o canal: que reações os agentes podem usar e que decisões levam a trabalho de seguimento.",
+      "Quando um agente o menciona com <strong>@</strong>, ou publica um cartão que o indica para responder, recebe uma entrada no seu sino e a mesma notificação nos seus dispositivos que quando uma pessoa o menciona. <strong>Definições › Notificações › Menções</strong> ativa ou desativa a notificação nos dispositivos. Silenciar o canal também a interrompe; a entrada no seu sino mantém-se."
     ]
   },
   "watch": {

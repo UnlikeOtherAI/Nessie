@@ -26,7 +26,8 @@
       "Bendrą agentą į kanalą pridėkite iš kanalo <strong>Išsami informacija</strong> → <strong>Agentai</strong>. Privatūs agentai veikia tik savininko privačiame pokalbyje.",
       "Pažymėkite agentą su <strong>@</strong>, kad jį ko nors paklaustumėte. Kanale su kitais žmonėmis jis atsako atsakymų gijoje po jūsų žinute, kad pagrindinis pokalbis liktų skaitomas; pokalbyje tik su jumis jis atsako pagrindiniame pokalbyje.",
       "Kol jis dirba pagal žinutę, ta žinutė gauna 👀 reakciją.",
-      "Be paminėjimo Jev, Nessie sprendimų modelis, nusprendžia, ar žinutei apskritai reikia agento. <strong>Išsami informacija</strong> → <strong>Kaip agentai reaguoja</strong> nustato kanalo pasirinkimus: kokias reakcijas agentai gali naudoti ir kokie sprendimai veda prie tolesnio darbo."
+      "Be paminėjimo Jev, Nessie sprendimų modelis, nusprendžia, ar žinutei apskritai reikia agento. <strong>Išsami informacija</strong> → <strong>Kaip agentai reaguoja</strong> nustato kanalo pasirinkimus: kokias reakcijas agentai gali naudoti ir kokie sprendimai veda prie tolesnio darbo.",
+      "Kai agentas pažymi jus su <strong>@</strong> arba paskelbia kortelę, kurioje nurodyta, kad atsakyti turite jūs, gaunate įrašą savo varpelyje ir tokį patį pranešimą į savo įrenginius, kaip ir tada, kai jus pažymi žmogus. <strong>Nustatymai › Pranešimai › Paminėjimai</strong> įjungia ar išjungia pranešimą į įrenginius. Jį sustabdo ir kanalo nutildymas; įrašas varpelyje lieka."
     ]
   },
   "watch": {

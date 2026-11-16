@@ -16,5 +16,8 @@
   "forgetMessage": "Supprimer la clé locale protégée d’Ollama de cet ordinateur et l’état local mis en cache. Cela ne révoque pas la relation avec le serveur ; révoquez-la séparément dans Nessie lorsque vous serez en ligne.",
   "forgetAction": "Supprimer l’état local",
   "forgetCancelled": "La suppression de l’état local d’Ollama a été annulée.",
-  "documentUntitled": "Document"
+  "documentUntitled": "Document",
+  "tools": "Outils",
+  "dictation": "Dictée",
+  "dictationOpenFailed": "Impossible d’ouvrir Nessie Dictation. Réessayez depuis le menu Nessie."
 }
