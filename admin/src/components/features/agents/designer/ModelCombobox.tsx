@@ -24,6 +24,7 @@ type ModelComboboxProps = {
   highlighted?: boolean
   id: string
   onSelect: (option: AgentModelOption) => void
+  onOpen?: () => void
   /** Opens the place a person links their own plan. Omit to hide the row. */
   onLinkSubscription?: () => void
   options: AgentModelOption[]
@@ -71,6 +72,7 @@ export const ModelCombobox = ({
   highlighted,
   id,
   onLinkSubscription,
+  onOpen,
   onSelect,
   options,
   placeholder,
@@ -108,6 +110,7 @@ export const ModelCombobox = ({
 
   const openList = () => {
     if (disabled) return
+    onOpen?.()
     setQuery(null)
     // Against the unfiltered list, which is exactly what an untyped open
     // renders: the current model is the row the list opens on, and the effect
@@ -177,6 +180,7 @@ export const ModelCombobox = ({
         disabled={disabled}
         id={id}
         onChange={(event) => {
+          if (!open) onOpen?.()
           setQuery(typedQuery(event.target.value))
           setActiveIndex(0)
           setOpen(true)

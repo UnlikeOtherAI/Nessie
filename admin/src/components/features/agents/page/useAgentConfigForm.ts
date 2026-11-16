@@ -100,7 +100,9 @@ export const useAgentConfigForm = ({
 
   const designerState = useAgentDesignerState(initialState, agent?.id)
   const privateCreate = !agent && designerState.state.visibility === 'private'
-  const modelOptionsQuery = useAgentModelOptions(agent?.id)
+  const [modelPickerOpened, setModelPickerOpened] = useState(false)
+  const catalogWanted = !agent || modelPickerOpened
+  const modelOptionsQuery = useAgentModelOptions(agent?.id, { enabled: catalogWanted })
   // Owner-private sources arrive independently: Ledger failure or latency must
   // not block free creation. The ordinary catalogue still offers other keys.
   const privateModelsQuery = useAgentModelOptions(undefined, { enabled: privateCreate, privateCreate: true })
@@ -108,8 +110,9 @@ export const useAgentConfigForm = ({
   // its residency, each a model and an effort the instance operator chose. The
   // agent's own tier stays listed when the operator has since taken it off.
   const { t: tiersT } = useTranslation('modelTiers')
-  const offersQuery = useModelTierOffers(agent?.id)
-  const offers = offersQuery.data?.tiers
+  const offersQuery = useModelTierOffers(agent?.id, catalogWanted)
+  const offers = useMemo(() => offersQuery.data?.tiers
+    ?? (funding?.displayTier ? [funding.displayTier] : undefined), [offersQuery.data?.tiers, funding?.displayTier])
   const storedTier = agent && !agent.provider ? agent.modelTier ?? null : null
   const tierChoices = useMemo(
     () => tierOptions(offers ?? [], tiersT, storedTier),
@@ -120,11 +123,13 @@ export const useAgentConfigForm = ({
     const own = (options: readonly AgentModelOption[] | undefined) =>
       (options ?? []).filter((option) => modelOptionSource(option) !== 'ledger')
     const ordinary = own(modelOptionsQuery.data)
+    const display = funding?.displayModel
+    if (display && !ordinary.some(option => modelOptionKey(option) === modelOptionKey(display))) ordinary.push(display)
     if (!privateCreate) return [...ordinary, ...tierChoices]
     const owned = own(privateModelsQuery.data)
     const keys = new Set(owned.map(modelOptionKey))
     return [...owned, ...ordinary.filter(option => !keys.has(modelOptionKey(option))), ...tierChoices]
-  }, [modelOptionsQuery.data, privateCreate, privateModelsQuery.data, tierChoices])
+  }, [modelOptionsQuery.data, funding?.displayModel, privateCreate, privateModelsQuery.data, tierChoices])
   const modelOptions = useMemo<AgentModelOption[]>(
     () => (modelOnly
       ? modelFundingOptions(allModelOptions ?? [], agent, funding)
@@ -285,6 +290,7 @@ export const useAgentConfigForm = ({
     /** The amount of credits the tiers' estimates are stated for; null when none is. */
     referenceCredits: modelOnly ? null : offersQuery.data?.referenceCredits ?? null,
     onModelSelect,
+    onModelPickerOpen: () => setModelPickerOpened(true),
     /** The stored local model must be chosen again before this agent can answer on it. */
     localNeedsReselect,
     /** The Design Assistant's changes to an existing agent, waiting for Apply. */

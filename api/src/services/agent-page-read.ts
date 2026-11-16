@@ -32,10 +32,10 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
     }
   }
   let prepared: ReturnType<typeof prepareAgentEntitlementScope> | undefined
-  const scope = () => prepared ??= prepareAgentEntitlementScope(deps.prisma, {
+  const scope = () => prepared ??= live().then(verified => prepareAgentEntitlementScope(deps.prisma, {
       organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
       sourceActor: actor, userId: actor.actor.actorId, includeUnbound: isAdminActor(actor), includeSystemManaged: true,
-    })
+    }, verified))
   const record = async () => {
     const ready = await scope()
     const answer = ready && await findEntitledAgentWithPreparedScope(deps.prisma, agentId, ready)

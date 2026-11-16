@@ -1,12 +1,14 @@
 import { ExecutorInferenceSourceSchema, LOCAL_CLI_ENGINES, LocalCliEngineSchema, type AuthorizedActionContext,
-  type AgentModelOption } from '@nessie/schemas'
+  DEFAULT_AGENT_MODEL_TIER, type AgentModelOption } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
-import { listSubscriptionModelOptions } from '@nessie/team-admin'
+import { resolveOrganisationModel, listSubscriptionModelOptions } from '@nessie/team-admin'
 import { parseSubscriptionProviderColumn, findSubscriptionAdapter, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { RouteDeps } from '../routes/types.js'
+import { requestUoaReadOf } from './request-uoa-read.js'
 import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
 
 type FundingDisplayDeps = Pick<RouteDeps, 'personDisplays' | 'uoaAssuranceResolver'> & {
+  config?: RouteDeps['config']
   readDirectory?: typeof readCurrentUoaTeamDirectory
 }
 
@@ -26,7 +28,8 @@ export const fundingDisplayNames = async (prisma: PrismaClient, actor: Authorize
         userIds: [input.supplierUserId], identity }) : [],
       input.teamId ? prisma.team.findFirst({ where: { id: input.teamId, project: { organizationId } },
         select: { externalTeamId: true } }) : null,
-      (deps.readDirectory ?? readCurrentUoaTeamDirectory)(identity, { assuranceResolver: deps.uoaAssuranceResolver }),
+      (deps.readDirectory ?? readCurrentUoaTeamDirectory)(identity, { assuranceResolver: deps.uoaAssuranceResolver,
+        uoaReadScope: requestUoaReadOf(actor) }),
     ])
     const ownerName = people.find(person => person.userId === input.supplierUserId)?.displayName ?? undefined
     const teamName = directory.entries.find((entry) =>
@@ -68,11 +71,11 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     prisma.modelSubscriptionAgentGrant.findUnique({ where: { organizationId_agentId_scopeUserId: {
       organizationId, agentId: input.agentId, scopeUserId: input.systemManaged ? userId : '',
     } } }),
-    listSubscriptionModelOptions(prisma, { organizationId, userId, subscriptionSecrets: input.subscriptionSecrets,
-      cachedOnly: !input.includeOptions }),
+    input.includeOptions ? listSubscriptionModelOptions(prisma, { organizationId, userId,
+      subscriptionSecrets: input.subscriptionSecrets }) : Promise.resolve([]),
     optionalDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }, deps),
-    input.systemManaged ? prisma.agent.findUnique({ where: { id: input.agentId },
-      select: { modelTier: true } }) : null,
+    prisma.agent.findUnique({ where: { id: input.agentId }, select: { modelTier: true, model: true, provider: true,
+      modelSubscriptionId: true, localInferenceBindingId: true } }),
   ])
   // A built-in's private local choice is named by the binding it activated.
   const localBinding = grant?.localInferenceBindingId ? await prisma.agentLocalInferenceBinding.findFirst({
@@ -98,12 +101,28 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     displayName: named.model, model: named.model, provider: named.provider,
     providerDisplayName: providerKey
       ? findSubscriptionAdapter(providerKey)?.displayName ?? named.provider : named.provider,
-    source: 'subscription', selectionDisabled: !options.some((option) =>
+    source: 'subscription', selectionDisabled: input.includeOptions && !options.some((option) =>
       option.modelSubscriptionId === subscriptionId && option.model === named.model),
     modelSubscriptionId: subscriptionId,
     ...await optionalDisplayNames(prisma, actor, { supplierUserId: named.supplierUserId, teamId: input.teamId }, deps),
   } : null
-  return { current, currentLocalBindingId: localBinding?.id ?? null, currentTier,
+  const displayModel = current ?? (sharedAgent?.provider && sharedAgent.model ? {
+    model: sharedAgent.model, provider: sharedAgent.provider, displayName: sharedAgent.model,
+    providerDisplayName: sharedAgent.provider, source: sharedAgent.modelSubscriptionId ? 'subscription' as const
+      : sharedAgent.provider === 'executor/chatgpt' ? 'personal_plan' as const
+      : sharedAgent.provider === 'local/ollama' ? 'local' as const : 'ledger' as const,
+    ...(sharedAgent.modelSubscriptionId ? { modelSubscriptionId: sharedAgent.modelSubscriptionId } : {}),
+  } : null)
+  const tier = currentTier ?? sharedAgent?.modelTier ?? DEFAULT_AGENT_MODEL_TIER
+  const resolved = !displayModel && deps.config ? await resolveOrganisationModel(prisma, {
+    organizationId, teamId: input.teamId, tier, config: deps.config.model,
+  }) : null
+  const displayTier = resolved && resolved.kind !== 'unavailable' ? {
+    tier, model: resolved.model, provider: resolved.provider, displayName: resolved.model,
+    providerDisplayName: resolved.provider, effort: resolved.kind === 'assigned' ? resolved.effort : 'medium' as const,
+    estimate: null,
+  } : null
+  return { displayModel, displayTier, current, currentLocalBindingId: localBinding?.id ?? null, currentTier,
     sharedTier: sharedAgent?.modelTier ?? null, version: grant?.version ?? null,
     canRevoke: grant?.supplierUserId === userId,
     options: input.includeOptions ? options.map((option): AgentModelOption => ({ ...option, ...ownNames })) : [] }

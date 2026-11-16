@@ -68,7 +68,8 @@ type AgentRow = {
 }
 
 /** The Agents page's own entitlement, built-in agents included: a reader sees here what they see there. */
-const entitledAgentsWhere = async (prisma: PrismaClient, actor: AuthorizedActionContext) => {
+const entitledAgentsWhere = async (prisma: PrismaClient, actor: AuthorizedActionContext,
+  live?: LiveEntitlements) => {
   const viewer = agentStoreViewerOf(actor)
   const scope = await prepareAgentEntitlementScope(prisma, {
     sourceActor: actor,
@@ -77,7 +78,7 @@ const entitledAgentsWhere = async (prisma: PrismaClient, actor: AuthorizedAction
     organizationId: viewer.organizationId,
     teamId: viewer.teamId,
     userId: viewer.userId,
-  })
+  }, live)
   return scope ? buildAgentEntitlementWhere(scope) : null
 }
 
@@ -121,8 +122,9 @@ export const getAgentStorePublication = async (
   agentId: string,
   prepared?: { scope: AgentEntitlementScope; live: LiveEntitlements },
 ): Promise<AgentStorePublication> => {
+  const live = prepared?.live ?? await liveEntitlementsOf(prisma, actor)
   const where = actor.actor.actorType === 'user'
-    ? prepared ? buildAgentEntitlementWhere(prepared.scope) : await entitledAgentsWhere(prisma, actor) : null
+    ? prepared ? buildAgentEntitlementWhere(prepared.scope) : await entitledAgentsWhere(prisma, actor, live) : null
   const agent = where
     ? await prisma.agent.findFirst({
       select: AGENT_SELECT, where: { AND: [where, { id: agentId }] },
@@ -131,7 +133,7 @@ export const getAgentStorePublication = async (
   if (!agent) throw new AgentStoreError(AGENT_STORE_AGENT_NOT_FOUND, 'Agent not found')
   const viewer = agentStoreViewerOf(actor)
   const [standing, listing] = await Promise.all([
-    publishStanding(prisma, deps, actor, agent, prepared?.live ?? await liveEntitlementsOf(prisma, actor)),
+    publishStanding(prisma, deps, actor, agent, live),
     prisma.agentListing.findUnique({
       select: {
         audience: true, id: true, name: true, publishedVersion: { select: { number: true } }, slug: true, status: true,

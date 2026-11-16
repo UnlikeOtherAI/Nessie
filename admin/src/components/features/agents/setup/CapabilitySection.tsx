@@ -75,9 +75,11 @@ export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = n
           disabled={false}
           error={form.modelOptionsError}
           loading={form.modelsLoading}
+          localNoticeEnabled={!form.isEdit}
           model={form.state.model}
           needsReselect={form.localNeedsReselect}
           onSelect={form.onModelSelect}
+      onOpen={form.onModelPickerOpen}
           options={form.modelOptions}
           provider={form.state.provider}
           selected={form.selectedModel}

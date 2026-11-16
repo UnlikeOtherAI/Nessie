@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { useCallback, useMemo } from 'react'
 import { ApiClientError } from '@nessie/client-core'
-import { AgentAttentionResponseSchema, AgentAvailabilityProjectionSchema, AgentCatalogueRecordSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
+import { AgentAttentionResponseSchema, AgentAvailabilityProjectionSchema, AgentCatalogueRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
 import {
   infiniteQueryOptions,
   queryOptions,
@@ -28,6 +28,9 @@ import type {
 } from '@nessie/schemas'
 import type { AgentRecord, ApiClient } from '../../lib/api-client'
 import { agentKeys } from './keys'
+import { fetchAgentPage } from './page-cache'
+import { useWithinAgentPage } from './page-context'
+import { useCompositeRefusalSubscription } from '../composite-cache'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { type TeamContentContext, runInAdmittedTeamContent } from '../../lib/team-content-context'
@@ -64,10 +67,8 @@ export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope 
 export const agentDetailQueryOptions = (apiClient: ApiClient, content: TeamContentContext, agentId?: string) =>
   queryOptions<AgentRecord>({
     queryKey: agentKeys.detail(agentId, content.generation),
-    queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get(
-      `/api/agents/${encodeURIComponent(agentId ?? '')}`,
-      AgentRecordSchema,
-    )),
+    queryFn: ({ client }) => runInAdmittedTeamContent(content, () =>
+      fetchAgentPage(apiClient, client, agentId ?? '', content.generation)),
     enabled: content.key !== null && Boolean(agentId),
     // A failed mobile read should repair itself while the page remains open.
     refetchInterval: (query) => query.state.status === 'error'
@@ -178,11 +179,15 @@ export const fetchAgentStatus = (
 export const useAgentStatus = (agentId?: string) => {
   const apiClient = useApiClient()
 
+  const cache = useQueryClient()
+  const key = agentKeys.status(agentId)
+  const subscribed = useCompositeRefusalSubscription(cache, key, Boolean(agentId))
   return useQuery<AgentStatusResponse>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.status(agentId),
     queryFn: () => fetchAgentStatus(apiClient, agentId ?? ''),
-    enabled: Boolean(agentId),
+    enabled: Boolean(agentId) && subscribed,
+    staleTime: Infinity, retryOnMount: false,
   })
 }
 
@@ -191,9 +196,12 @@ export const useAgentAvailability = (agentId?: string, enabled = true) => {
   const apiClient = useApiClient()
   const content = useTeamContentContext()
   const scope = content.generation
+  const withinPage = useWithinAgentPage()
+  const cache = useQueryClient()
+  const subscribed = useCompositeRefusalSubscription(cache, agentKeys.availability(agentId, scope), enabled)
 
   const query = useQuery<AgentAvailabilityProjection>({
-    enabled: content.key !== null && Boolean(agentId) && enabled,
+    enabled: content.key !== null && Boolean(agentId) && enabled && subscribed,
     // Availability may stay visible through a refetch for this same agent, but
     // must never flash one agent's host readiness on another agent's identity.
     placeholderData: (previousData, previousQuery) => (
@@ -205,7 +213,8 @@ export const useAgentAvailability = (agentId?: string, enabled = true) => {
       `/api/agents/${agentId ?? ''}/availability`,
       AgentAvailabilityProjectionSchema,
     )),
-    refetchInterval: 30_000,
+    refetchInterval: withinPage ? false : 30_000,
+    staleTime: Infinity, retryOnMount: false,
   })
   return { ...query, data: content.key === null ? undefined : query.data }
 }
@@ -251,11 +260,15 @@ export const useAgentActivity = (agentId?: string) => {
 export const useAgentAttention = (agentId?: string) => {
   const apiClient = useApiClient()
 
+  const cache = useQueryClient()
+  const key = agentKeys.attention(agentId)
+  const subscribed = useCompositeRefusalSubscription(cache, key, Boolean(agentId))
   return useQuery<AgentAttentionResponse>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.attention(agentId),
     queryFn: () => apiClient.get(`/api/agents/${agentId}/attention`, AgentAttentionResponseSchema),
-    enabled: Boolean(agentId),
+    enabled: Boolean(agentId) && subscribed,
+    staleTime: Infinity, retryOnMount: false,
   })
 }
 
@@ -289,11 +302,15 @@ export const fetchAgentDocuments = (
 export const useAgentDocuments = (agentId?: string) => {
   const apiClient = useApiClient()
 
+  const cache = useQueryClient()
+  const key = agentKeys.documents(agentId)
+  const subscribed = useCompositeRefusalSubscription(cache, key, Boolean(agentId))
   return useQuery<AgentDocumentsResponse>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.documents(agentId),
     queryFn: () => fetchAgentDocuments(apiClient, agentId as string),
-    enabled: Boolean(agentId),
+    enabled: Boolean(agentId) && subscribed,
+    staleTime: Infinity, retryOnMount: false,
   })
 }
 

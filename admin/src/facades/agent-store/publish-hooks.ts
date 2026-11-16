@@ -1,3 +1,4 @@
+import { useCompositeRefusalSubscription } from '../composite-cache'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   AgentStoreDraftBody,
@@ -31,9 +32,12 @@ const versionPath = (versionId: string | undefined): string =>
 export const useAgentStorePublication = (agentId: string | undefined, enabled = true) => {
   const apiClient = useApiClient()
 
+  const cache = useQueryClient()
+  const subscribed = useCompositeRefusalSubscription(cache, agentStoreKeys.publication(agentId),
+    enabled && Boolean(agentId))
   return useQuery<AgentStorePublication>({
-    enabled: enabled && Boolean(agentId),
-    placeholderData: keepPreviousData,
+    enabled: subscribed && enabled && Boolean(agentId),
+    placeholderData: keepPreviousData, staleTime: Infinity, retryOnMount: false,
     queryKey: agentStoreKeys.publication(agentId),
     queryFn: () => apiClient.get(`${agentPath(agentId)}/store`),
   })
