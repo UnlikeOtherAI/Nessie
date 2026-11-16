@@ -407,7 +407,7 @@
       "continue": "Continue in chat",
       "close": "Close {{name}}",
       "guidedIntro": "I’m the Head of HR, Nessie’s built-in recruiter. Tell me what is taking your time, or the job you need done, and I’ll find the right agent or set one up.",
-      "guidedDetails": "I’ll name it and fill in the rest. Press Hire me when it looks right.",
+      "guidedDetails": "I’ll name it and fill in the rest. Press Hire when it looks right.",
       "configureIntro": "Tell me what you want the agent to do and I’ll prepare the draft.",
       "configureDetails": "You can adjust the draft here, or continue our conversation in chat with your request and draft carried over.",
       "placeholder": "Describe the job…",

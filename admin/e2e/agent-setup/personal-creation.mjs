@@ -29,7 +29,7 @@ export const personalCreationCases = async (harness) => {
   await justMe.click()
   await page.getByText('Using ChatGPT plan', { exact: true }).waitFor()
   await harness.shoot(page, 'private-chatgpt-create')
-  await pressHeaderAction(page, 'Hire me')
+  await pressHeaderAction(page, 'Hire')
   const [created] = await waitForWrites(page, '/api/agents', 1)
   assert.equal(created.method, 'POST')
   assert.equal(created.body.visibility, 'private')

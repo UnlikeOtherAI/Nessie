@@ -407,7 +407,7 @@
       "continue": "Im Chat fortfahren",
       "close": "{{name}} schließen",
       "guidedIntro": "Ich bin die HR-Leitung, Nessies eingebaute Personalvermittlung. Sag mir, was dich Zeit kostet oder welche Aufgabe erledigt werden soll, und ich finde den passenden Agenten oder richte einen ein.",
-      "guidedDetails": "Ich gebe ihm einen Namen und fülle den Rest aus. Wenn alles passt, drücke auf Stell mich ein.",
+      "guidedDetails": "Ich gebe ihm einen Namen und fülle den Rest aus. Wenn alles passt, drücke auf Einstellen.",
       "configureIntro": "Sag mir, was der Agent tun soll, dann bereite ich einen Entwurf vor.",
       "configureDetails": "Du kannst den Entwurf hier anpassen oder im Chat fortfahren; deine Anfrage und der Entwurf kommen mit.",
       "placeholder": "Beschreibe die Aufgabe…",

@@ -123,7 +123,7 @@ Danger uses `/admin/advanced/tools?source=danger`; the old standalone route is r
 Only admins of the selected team or organisation see its tab.
 Selecting Danger hides the registry controls and makes no registry request.
 Agents has shared route-backed Agents, Site agents (owners and
-admins only) and Agent Store tabs. Their existing URLs remain valid; switching
+admins only) and Agents for hire tabs. Their existing URLs remain valid; switching
 tabs replaces the current entry, and each tab returns to Admin rather than
 another tab. Mine, Shared and Built-in remain URL-backed list filters inside Agents.
 Every agent row opens its page on About, which holds its settings; the list has no Message action.
@@ -132,7 +132,7 @@ open Documents, Memories, Access and Activity as tab values of their own (`?tab=
 linkable and survives a reload; opening one replaces the entry as any tab change does, and Back returns
 to Advanced before it leaves the agent. Documents keeps
 its own workspace without a Documents/Memories switch. The Agents header keeps
-Hire an agent as its creation action; the Agent Store's Brief the Head of HR,
+Hire an agent as its creation action; the Agents for hire tab's Talk to the Head of HR,
 under its shelves and in its no-results state, opens the same flow on Describe
 the job (`?mode=create`) with the store view as its `returnTo`. Hiring replaces
 the flow with the new agent's conversation. A failed conversation open stays in the flow and retries
@@ -152,7 +152,7 @@ Computers is one shared Admin doorway because Admin and Your settings show the
 same set of computers the reader can use; the existing
 `/admin/personal/computers` route remains available and activates that shared
 Computers home. The AI models home keeps its own model scope switch, while
-Skills, Agent Store review and System tool feedback remain super-admin-only Advanced
+Skills, Agents for hire review and System tool feedback remain super-admin-only Advanced
 destinations. Skills owns `/admin/advanced/skills`: category and pagination are URL state,
 with nested skill bundles and document routes. Its Markdown editor is a nested
 stage; history uses a dialog and a scoped cursor trail. Folder, category and

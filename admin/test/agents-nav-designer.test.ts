@@ -11,14 +11,14 @@ const agentsItem = agentsGroup?.items.find((item) => item.path === '/admin/agent
 const computersItem = ADMIN_NAV.find((group) => group.id === 'computers')?.items
   .find((item) => item.path === '/admin/computers')
 
-test('Agents and Agent Store keep their content home, with no Designer item', () => {
+test('Agents and Agents for hire keep their content home, with no Designer item', () => {
   assert.ok(agentsGroup, 'agents group exists')
   assert.deepEqual(
     agentsGroup.items.map((item) => [item.path, item.label]),
     [
       ['/admin/agents', 'Agents'],
       ['/admin/site-agents', 'Site agents'],
-      ['/admin/agent-store', 'Agent Store'],
+      ['/admin/agent-store', 'Agents for hire'],
     ],
   )
   assert.equal(agentsGroup.navigationMode, 'tabs')

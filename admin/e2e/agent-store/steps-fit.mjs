@@ -93,7 +93,7 @@ const smallTargets = (page) => page.evaluate(() => {
 })
 
 /** The store's own name in each language: one sentence that proves the catalogue is the translated one. */
-const STORE_TITLE = { cs: 'Obchod s agenty', de: 'Agenten-Store' }
+const STORE_TITLE = { cs: 'Agenti k najmutí', de: 'Agenten zum Einstellen' }
 
 const fitIn = async (browser, locale, language) => {
   const context = await openContext(browser, PHONE, locale)

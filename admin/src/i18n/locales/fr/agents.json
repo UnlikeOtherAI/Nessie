@@ -407,7 +407,7 @@
       "continue": "Continuer dans la conversation",
       "close": "Fermer {{name}}",
       "guidedIntro": "Je suis Responsable RH et je m’occupe du recrutement dans Nessie. Dites-moi ce qui vous prend du temps ou le travail à accomplir : je trouverai le bon agent ou j’en configurerai un.",
-      "guidedDetails": "Je lui donne un nom et je complète le reste. Quand tout vous convient, appuyez sur Engagez-moi.",
+      "guidedDetails": "Je lui donne un nom et je complète le reste. Quand tout vous convient, appuyez sur Embaucher.",
       "configureIntro": "Dites-moi ce que l’agent doit faire et je préparerai une ébauche.",
       "configureDetails": "Vous pouvez ajuster l’ébauche ici ou poursuivre la conversation ; votre demande et l’ébauche seront conservées.",
       "placeholder": "Décrivez le travail…",

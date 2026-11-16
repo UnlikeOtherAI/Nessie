@@ -94,7 +94,7 @@ export const listingSteps = async (context, viewport) => {
   // Already hired here: named, linked, and a second copy is the secondary action.
   const installed = await openAt(context, LISTING, { viewer: 'installed' })
   await installed.getByTestId('agent-listing-installs').getByRole('link', { name: 'Refund Desk' }).waitFor()
-  assert.equal(await installed.getByTestId('agent-listing-add').innerText(), 'Hire another copy')
+  assert.equal(await installed.getByTestId('agent-listing-add').innerText(), 'Hire me again')
   await installed.close()
 
   // May not hire an agent here: the control stays, disabled, and says so.
