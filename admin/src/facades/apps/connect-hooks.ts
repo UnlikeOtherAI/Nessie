@@ -173,10 +173,11 @@ export const useSetAppConnectionSecret = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: { connectionId: string; secret: string; shared: boolean }) =>
+    mutationFn: (input: { connectionId: string; secret: string; shared: boolean; odoo?: { baseUrl: string; database?: string } }) =>
       apiClient.post<{ placement: string }>(`/api/mcp/instances/${input.connectionId}/secret`, {
         secret: input.secret,
         shared: input.shared,
+        ...(input.odoo ? { odoo: input.odoo } : {}),
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })

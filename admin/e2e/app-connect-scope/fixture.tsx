@@ -8,6 +8,10 @@ import { BrowserRouter } from 'react-router-dom'
 import { requestUrl } from '../support/request-url'
 
 import { AppAgentAccessList } from '../../src/components/features/apps/AppAgentAccessList'
+import { IntegrationsShelf } from '../../src/components/features/apps/IntegrationsShelf'
+import { AppDetailHero } from '../../src/components/features/apps/AppDetailHero'
+import { AppConnectTab } from '../../src/components/features/apps/AppConnectTab'
+import type { AppConnectScopeChoice } from '../../src/components/features/apps/app-connect-scope'
 import { AppConnectDialog } from '../../src/components/features/apps/AppConnectDialog'
 import { AppConnectionsList } from '../../src/components/features/apps/AppConnectionsList'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
@@ -75,6 +79,20 @@ const recoveryApp: AppDetailRecord = {
   connections: [recoveryConnection],
 }
 
+const params = new URLSearchParams(window.location.search)
+const connector = params.get('connector') === 'google-analytics' ? 'google-analytics' : 'odoo'
+const connectorView = params.get('view')
+const connectorApp: AppDetailRecord = {
+  ...mixedAccessApp,
+  agentsWithAccess: [], connections: [], connectionCount: 0,
+  authMethod: connector === 'odoo' ? 'api_key' : 'oauth2',
+  displayName: connector === 'odoo' ? 'Odoo' : 'Google Analytics',
+  id: connector === 'odoo' ? 'b0c7e6d2-7e2a-4f1a-9c3e-000000000005' : 'b0c7e6d2-7e2a-4f1a-9c3e-000000000006',
+  longDescription: null, name: connector, slug: connector,
+  primaryCategory: connector === 'odoo' ? 'commerce' : 'analytics', state: 'available',
+  trustLevel: 'nessie', madeByNessie: true,
+}
+
 const calls: Array<{ body: unknown; path: string }> = []
 let secretSaved = false
 const policyCalls: string[] = []
@@ -92,6 +110,9 @@ declare global {
 const apiClient = {
   delete: async () => undefined,
   get: async (path: string) => {
+    if (path === `/api/apps/${connector}`) return { ...connectorApp, connections: secretSaved ? [
+      { ...recoveryConnection, id: '33333333-3333-3333-3333-333333333333', status: 'connected' },
+    ] : [] }
     if (path === '/api/projects') return [{ id: '22222222-2222-2222-2222-222222222222', name: 'Fixture project' }]
     if (path === '/api/mcp/tools') return [
       { enabled: true, id: 'tool-active-a', mcpInstanceId: '33333333-3333-3333-8333-333333333333', policyKey: 'tool-active-a', requiresExplicitGrant: true, status: 'active' },
@@ -114,6 +135,7 @@ const apiClient = {
   post: async (path: string, body: unknown) => {
     calls.push({ body, path })
     if (path.endsWith('/secret')) {
+      if (params.get('failSecret') === '1') throw new Error('The key could not be saved. Check the details and try again.')
       secretSaved = true
       return { placement: 'personal' }
     }
@@ -134,6 +156,11 @@ const apiClient = {
         return { connectionId: recoveryConnection.id, status: 'error', toolCount: 0 }
       }
       return { connectionId: recoveryConnection.id, status: 'connected', toolCount: 3 }
+    }
+    if (connectorView && secretSaved) return { connectionId: '33333333-3333-3333-3333-333333333333', status: 'connected' }
+    if (connectorView && connector === 'google-analytics') return {
+      connectionId: '33333333-3333-3333-3333-333333333333',
+      status: 'authorize', authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?fixture=1',
     }
     return { connectionId: '33333333-3333-3333-3333-333333333333', status: 'needs_secret' }
   },
@@ -160,14 +187,22 @@ window.fetch = async (input) => {
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('App connection fixture root is missing.')
 const Fixture = () => {
-  const [dialogOpen, setDialogOpen] = useState(true)
+  const [dialogOpen, setDialogOpen] = useState(!connectorView || connectorView === 'connect')
+  const [connectorScope, setConnectorScope] = useState<AppConnectScopeChoice>('user')
   const [reconnecting, setReconnecting] = useState<AppConnectionSummaryRecord | null>(null)
   return (
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider><ApiClientProvider client={apiClient}><BrowserRouter>
       <main className="min-h-screen bg-[color:var(--bg)] p-8 text-[color:var(--tx)]">
+        {connectorView === 'shelf' ? <IntegrationsShelf onBrowseAll={() => undefined} /> : connectorView ? (
+          <div className="grid gap-6">
+            <AppDetailHero app={connectorApp} onConnect={() => setDialogOpen(true)} />
+            <AppConnectTab app={connectorApp} onConnect={(scope) => { setConnectorScope(scope); setDialogOpen(true) }} />
+          </div>
+        ) : null}
         <AppConnectDialog
-          app={app}
+          app={connectorView ? connectorApp : app}
+          initialScope={connectorScope}
           onClose={() => {
             setDialogOpen(false)
             setReconnecting(null)
@@ -175,6 +210,7 @@ const Fixture = () => {
           open={dialogOpen || reconnecting !== null}
           reconnectConnection={reconnecting}
         />
+        {!connectorView ? <>
         <section className="mx-auto mt-8 max-w-3xl" aria-label="Mixed review access fixture">
           <AppAgentAccessList app={mixedAccessApp} />
         </section>
@@ -185,6 +221,7 @@ const Fixture = () => {
             onReconnect={setReconnecting}
           />
         </section>
+        </> : null}
       </main>
     </BrowserRouter></ApiClientProvider></AuthSessionProvider>
   </QueryClientProvider>

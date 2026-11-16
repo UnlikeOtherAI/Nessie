@@ -375,7 +375,9 @@
       "chat": "Chat",
       "tickets": "Ticket e codice",
       "browsers": "Browser",
-      "ai": "IA"
+      "ai": "IA",
+      "business": "Azienda",
+      "analytics": "Analisi"
     },
     "items": {
       "google-workspace": {
@@ -421,6 +423,14 @@
       "memory": {
         "name": "Memoria",
         "description": "Ciò che gli agenti imparano, da leggere e correggere nei Documenti di ogni agente."
+      },
+      "odoo": {
+        "name": "Odoo",
+        "description": "Consulta contatti, prodotti e ordini di vendita di Odoo."
+      },
+      "google-analytics": {
+        "name": "Google Analytics",
+        "description": "Consulta proprietà, traffico e report di Google Analytics 4."
       }
     },
     "footerLead": "Cerchi qualcos’altro?",
@@ -542,5 +552,14 @@
     },
     "incompleteHelp": "Questo editor richiede metadati pubblici completi di strumenti e risorse, senza accesso a un account o modelli di prompt irrisolti. Chiedi all’editore un endpoint pubblico supportato nelle impostazioni di trasporto, poi verifica di nuovo. Le modifiche salvate restano disponibili; la classificazione può cambiare se il testo resta invariato.",
     "unavailableHelp": "La verifica non è partita. Ripristina l’endpoint pubblico dei metadati o il servizio di verifica, poi salva e verifica di nuovo. Le modifiche salvate restano disponibili."
+  },
+  "odoo": {
+    "setup": "Usa Odoo 19 o successivo con accesso all’API esterna. Inserisci l’indirizzo del tuo sito Odoo e una chiave API del tuo account Odoo. Aggiungi il nome del database solo se il server lo richiede. Non condividere la chiave nelle conversazioni.",
+    "urlLabel": "Indirizzo del sito Odoo",
+    "databaseLabel": "Nome del database (facoltativo)",
+    "invalidUrl": "Inserisci un indirizzo HTTPS senza percorso, password o query."
+  },
+  "googleAnalytics": {
+    "setup": "Accedi con un account Google che possa leggere le tue proprietà di Google Analytics 4. Nessie richiede l’accesso in sola lettura ad Analytics; non può modificare le tue proprietà."
   }
 }

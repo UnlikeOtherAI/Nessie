@@ -375,7 +375,9 @@
       "chat": "Chat",
       "tickets": "Tickety a kód",
       "browsers": "Prohlížeče",
-      "ai": "AI"
+      "ai": "AI",
+      "business": "Podnikání",
+      "analytics": "Analytika"
     },
     "items": {
       "google-workspace": {
@@ -421,6 +423,14 @@
       "memory": {
         "name": "Paměť",
         "description": "Co se agenti naučí, ke čtení a opravě v Dokumentech každého agenta."
+      },
+      "odoo": {
+        "name": "Odoo",
+        "description": "Čtěte kontakty, produkty a prodejní objednávky z Odoo."
+      },
+      "google-analytics": {
+        "name": "Google Analytics",
+        "description": "Čtěte služby, návštěvnost a přehledy Google Analytics 4."
       }
     },
     "footerLead": "Hledáte něco jiného?",
@@ -543,5 +553,14 @@
     },
     "incompleteHelp": "Editor potřebuje úplná veřejná metadata nástrojů a zdrojů bez přístupu k účtu a nevyřešených šablon promptů. Požádejte vydavatele o podporovaný veřejný endpoint v nastavení přenosu a spusťte kontrolu znovu. Uložené změny zůstávají dostupné; při nezměněném textu lze změnit zařazení.",
     "unavailableHelp": "Kontrolu se nepodařilo spustit. Obnovte veřejný endpoint metadat nebo kontrolní službu, poté změny znovu uložte a zkontrolujte. Uložené změny zůstávají dostupné."
+  },
+  "odoo": {
+    "setup": "Použijte Odoo 19 nebo novější s přístupem k externímu API. Zadejte adresu webu Odoo a klíč API ze svého účtu Odoo. Název databáze přidejte pouze tehdy, pokud jej server vyžaduje. Klíč nevkládejte do konverzací.",
+    "urlLabel": "Adresa webu Odoo",
+    "databaseLabel": "Název databáze (nepovinné)",
+    "invalidUrl": "Zadejte adresu webu HTTPS bez cesty, hesla nebo dotazu."
+  },
+  "googleAnalytics": {
+    "setup": "Přihlaste se účtem Google, který má přístup ke čtení vašich služeb Google Analytics 4. Nessie požaduje přístup k Analytics pouze pro čtení; vaše služby nemůže měnit."
   }
 }
