@@ -43,6 +43,6 @@ test('the picker asks who the agent will work for, by name once it has one', () 
   assert.equal(t('hireFor.me'), 'Just me')
   assert.equal(t('hireFor.team'), 'The whole team')
   assert.equal(t('hireFor.teamHelp', { team: 'Customer Support' }),
-    'Everyone in Customer Support can message it, and it can work in shared channels.')
+    'It can work in shared channels in Customer Support. People in those channels can find and message it.')
   assert.equal(t('hireFor.locked'), 'This cannot be changed after hiring.')
 })

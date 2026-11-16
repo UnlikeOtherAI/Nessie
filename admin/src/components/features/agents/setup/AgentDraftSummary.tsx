@@ -36,7 +36,11 @@ export const AgentDraftSummary = ({ form, onEdit, onStartOver }: AgentDraftSumma
   ].filter((fact): fact is string => Boolean(fact))
 
   return (
-    <aside className="agent-draft-summary" data-testid="agent-draft-summary">
+    <aside
+      className="agent-draft-summary"
+      data-started={started ? 'true' : undefined}
+      data-testid="agent-draft-summary"
+    >
       <div className="agent-draft-summary-label">{t('draft.title')}</div>
       {started ? (
         <>

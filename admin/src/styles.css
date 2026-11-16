@@ -10625,11 +10625,38 @@ select.admin-input:disabled {
 .agent-create-chat:not([hidden]) {
   display: flex;
   min-height: 0;
+  flex-direction: column;
 }
 
 .agent-create-chat-conversation {
   min-width: 0;
+  min-height: 0;
   flex: 1 1 auto;
+}
+
+/* Where there is no room for the draft beside the conversation, the one choice
+   the Head of HR leaves to the person — who the agent will work for — sits
+   above the conversation as soon as there is a draft to hire. It is the same
+   picker in the same panel, so a phone never hires blind. */
+@media not all and (min-width: 64rem) {
+  .agent-draft-summary[data-started='true'] {
+    display: grid;
+    order: -1;
+    width: auto;
+    border-bottom: 1px solid var(--sep);
+    border-left: 0;
+    padding: 12px var(--page-gutter);
+  }
+
+  .agent-draft-summary[data-started='true'] > :not(fieldset) {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .agent-create-chat:not([hidden]) {
+    flex-direction: row;
+  }
 }
 
 .agent-draft-summary {

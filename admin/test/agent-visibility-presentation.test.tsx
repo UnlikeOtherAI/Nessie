@@ -63,7 +63,8 @@ test('the hiring choice asks who the agent works for, and says it is final', () 
   assert.deepEqual([...new Set([...team.querySelectorAll('[role="radio"]')].map((radio) => radio.textContent))],
     ['Just me', 'The whole team'])
   // Outside a signed-in session there is no team name to give.
-  assert.match(team.body.textContent ?? '', /Everyone in your team can message it, and it can work in shared channels\./)
+  assert.match(team.body.textContent ?? '',
+    /It can work in shared channels in your team\. People in those channels can find and message it\./)
   assert.match(team.body.textContent ?? '', /This cannot be changed after hiring\./)
   assert.doesNotMatch(team.body.textContent ?? '', /Public|Private|Shared/)
 

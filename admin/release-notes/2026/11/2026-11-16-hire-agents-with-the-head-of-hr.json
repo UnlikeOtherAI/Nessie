@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "title": "Hire agents: Hire me, a clear choice of who they work for, and the Head of HR",
+  "changes": [
+    "Agents are colleagues, so you now hire them. New agent is Hire an agent, and the buttons that bring an agent into Nessie say Hire me, on the Agent Store and when you set one up yourself.",
+    "Every hire asks one question: who will this agent work for? Just me makes a private agent only you can see and message. The whole team makes one that can work in shared channels, where the people in those channels can find and message it. The choice is in the same place in the Agent Store, in Describe the job and in Advanced, and it cannot be changed after hiring.",
+    "The Agent Designer is now the Head of HR. Tell it what is taking your time or the job you need done. It works out the job, can ask to look at a system your team has connected, checks whether a colleague or an Agent Store agent already does the work, and otherwise sets up a new agent. The Design Assistant on an agent's page is the same Head of HR.",
+    "In your own conversation with the Head of HR it can search the Agent Store, show you what a ready-made agent does and what it would still need, and hire it for you, for just you or for the whole team.",
+    "The Agent Store has a way to the Head of HR when nobody there fits: Brief the Head of HR.",
+    "An Agent Store card says Works here only when you can see the copy that works in your team. Before, a colleague's private copy also counted.",
+    "The website guides describe hiring in all 41 languages and have a new section, Hire an agent from the Agent Store.",
+    "A hiring guide for common roles (purchasing, testing, customer support, sales, bookkeeping, research, project delivery, content, inbox and engineering) ships as a skill for the Head of HR. A platform superuser has to check and publish it under Admin, Advanced, Skills before agents can read it."
+  ]
+}
