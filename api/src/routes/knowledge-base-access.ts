@@ -22,7 +22,7 @@ import {
   type SpaceViewerPrincipal,
 } from '@nessie/knowledge'
 import { AgentEditAuthorityError, assertAgentFieldAuthority } from '@nessie/runtime'
-import { resolveDisclosureViewer, resolveLiveEntitlements, type DisclosureViewer } from '@nessie/runtime'
+import { resolveDisclosureViewer, resolveLiveEntitlements, type DisclosureViewer, type LiveEntitlements } from '@nessie/runtime'
 import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 import type {
   AuthorizedActionContext,
@@ -195,7 +195,8 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
 
   // Build the live organization proof once, then reuse it for the document
   // basis and ordinary space entitlement. UOA remains the authority for both.
-  const buildViewer = async (actorContext: AuthorizedActionContext): Promise<SpaceViewer> => {
+  const buildViewer = async (actorContext: AuthorizedActionContext,
+    verified?: LiveEntitlements): Promise<SpaceViewer> => {
     enterKnowledgeInferenceActorContext(actorContext)
     const { actorType, actorId } = actorContext.actor
     const principal: SpaceViewerPrincipal =
@@ -209,14 +210,14 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     }
     const userId = actorContext.actionContext.effectiveUserId
       ?? (actorType === 'user' ? actorId : null)
-    const liveEntitlements = userId
+    const liveEntitlements = verified ?? (userId
       ? await resolveLive(prisma, {
           organizationId: actorContext.tenant.organizationId,
           userId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           uoaReadScope: requestUoaReadOf(actorContext),
         }, deps.uoaReadDeps)
-      : undefined
+      : undefined)
     const disclosureViewer = await resolveViewer(
       prisma,
       actorContext.tenant.organizationId,

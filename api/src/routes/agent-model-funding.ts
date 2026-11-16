@@ -10,6 +10,8 @@ import { readAgentModelFunding } from '../services/agent-funding-presentation.js
 import { emitAuditEvent } from '../services/audit.js'
 import { sendAgentManagementError } from './agent-route-errors.js'
 import type { RouteDeps } from './types.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { agentNotFound, AgentPageReadRefusal, type AgentPageRead } from '../services/agent-page-read.js'
 
 const MODEL_CHOICE_REFUSALS: ReadonlySet<string> = new Set([
   ...Object.values(AGENT_MODEL_TIER_ERROR_CODES), AGENT_MODEL_SELECTION_ERROR_CODES.CONFLICT,
@@ -17,6 +19,24 @@ const MODEL_CHOICE_REFUSALS: ReadonlySet<string> = new Set([
 
 const Params = z.object({ id: z.string().uuid() })
 const Query = z.object({ teamId: z.string().uuid().optional() }).strict()
+
+export const readAgentFunding = async (deps: RouteDeps, actor: AuthorizedActionContext,
+  agentId: string, read?: AgentPageRead) => {
+  const agent = await deps.prisma.agent.findFirst({ where: { id: agentId, deletedAt: null,
+    OR: [{ organizationId: actor.tenant.organizationId }, { organizationId: null, systemManaged: true }] },
+    select: { id: true, systemManaged: true, teamId: true } })
+  if (!agent || (!agent.systemManaged
+    && !await (read?.accessible() ?? deps.isAgentAccessibleToActor(actor, agentId)))) return agentNotFound()
+  const teamId = agent.teamId ?? actor.tenant.teamId ?? null
+  if (teamId && !await deps.prisma.team.findFirst({ where: {
+    id: teamId, project: { organizationId: actor.tenant.organizationId },
+  }, select: { id: true } })) {
+    throw new AgentPageReadRefusal({ status: 404, code: 'TEAM_NOT_FOUND', message: 'Team not found' })
+  }
+  return AgentModelFundingSchema.parse(await readAgentModelFunding(deps.prisma, actor, {
+    agentId, systemManaged: agent.systemManaged, teamId, subscriptionSecrets: deps.subscriptionSecrets,
+  }, deps))
+}
 
 export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const readTarget = async (request: Parameters<RouteDeps['requireActorContext']>[0],

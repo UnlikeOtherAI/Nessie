@@ -444,6 +444,7 @@ export const registerApiRoutes = (
   registerPlatformSkillRoutes(app, deps)
   registerAgentSkillRoutes(app, deps)
   registerAgentPageTabRoutes(app, deps)
+  registerAgentPageRoutes(app, deps)
   registerPlatformSkillImportRoutes(app, deps)
   registerAppCurationRoutes(app, deps)
   registerCustomThemeRoutes(app, deps)
@@ -475,3 +476,6 @@ export const registerApiRoutes = (
   registerLedgerRoutes(app, deps)
   registerVoiceRoutes(app, deps)
 }
+
+// Agent detail composes the existing reads after their individual refresh routes.
+import { registerAgentPageRoutes } from './routes/agent-page.js'

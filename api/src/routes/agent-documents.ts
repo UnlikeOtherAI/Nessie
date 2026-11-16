@@ -22,29 +22,15 @@ type AgentDocumentRouteDeps = RouteDeps & {
   knowledgeProvider?: KnowledgeProvider
 }
 
-/**
- * The thin human-facing reference from an agent to its documents home. Page,
- * file, and settings requests continue through the knowledge routes and their
- * canonical per-space read/write checks.
- */
-export const registerAgentDocumentRoutes = (
-  app: FastifyInstance,
-  deps: AgentDocumentRouteDeps,
-): void => {
-  registerAgentCoreRestoreRoute(app, deps)
-  const { prisma, requireActorContext, isAgentAccessibleToActor } = deps
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { AgentPageReadRefusal, agentNotFound, type AgentPageRead } from '../services/agent-page-read.js'
+
+/** The docs endpoint's response operation, also used by the page composite. */
+export const readAgentDocuments = async (deps: AgentDocumentRouteDeps, actorContext: AuthorizedActionContext,
+  agentId: string, read?: AgentPageRead) => {
+  const { prisma } = deps
   const { provider, buildViewer, canReadVersion } = createKnowledgeAccess(deps)
-
-  app.get('/api/agents/:agentId/docs', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-
-    const { agentId } = request.params as { agentId: string }
-    if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
-      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-      return reply
-    }
-
+  if (!await (read?.accessible() ?? deps.isAgentAccessibleToActor(actorContext, agentId))) agentNotFound()
     const agent = await prisma.agent.findFirst({
       where: { id: agentId, organizationId: actorContext.tenant.organizationId },
       select: {
@@ -58,16 +44,16 @@ export const registerAgentDocumentRoutes = (
       },
     })
     if (!agent) {
-      return createApiResponse(AgentDocumentsResponseSchema.parse({ space: null }))
+      return AgentDocumentsResponseSchema.parse({ space: null })
     }
     if (agent.systemManaged) {
-      return createApiResponse(AgentDocumentsResponseSchema.parse({
+      return AgentDocumentsResponseSchema.parse({
         projectedCoreDocuments: [
           { filename: 'AGENTS.md', markdown: agent.systemPrompt ?? '', role: 'identity' },
           { filename: 'personality.md', markdown: agent.speakingStyle ?? '', role: 'working_rules' },
         ],
         space: null,
-      }))
+      })
     }
     const documentProjectId = await resolveAgentDocumentProjectId(prisma, {
       agentId: agent.id,
@@ -85,7 +71,7 @@ export const registerAgentDocumentRoutes = (
     })
     // Establish the request's durable inference origin before the provider
     // transaction queues its derived Markdown projection for indexing.
-    const viewer = await buildViewer(actorContext)
+    const viewer = await buildViewer(actorContext, read ? await read.live() : undefined)
     let archived: CoreDocumentArchivedError | undefined
     await migrateLegacyAgentCoreDocuments(prisma, provider, deps.fileService, {
       agentId: agent.id,
@@ -99,25 +85,25 @@ export const registerAgentDocumentRoutes = (
     const reference = await prisma.knowledgeSpace.findUnique({
       where: { id: ensured.spaceId }, select: { id: true, name: true },
     })
-    if (!reference) return createApiResponse(AgentDocumentsResponseSchema.parse({ space: null }))
+    if (!reference) return AgentDocumentsResponseSchema.parse({ space: null })
 
     // Agent visibility and document readability are separate entitlements.
     // Resolve the canonical knowledge read verdict so the tab can explain an
     // unreadable home instead of mounting a team whose requests all 403.
     const space = await provider.getSpace(actorContext.tenant.organizationId, reference.id)
     if (!space) {
-      return createApiResponse(AgentDocumentsResponseSchema.parse({ space: null }))
+      return AgentDocumentsResponseSchema.parse({ space: null })
     }
     if (!canReadSpace(space, viewer)) {
-      return createApiResponse(AgentDocumentsResponseSchema.parse({
+      return AgentDocumentsResponseSchema.parse({
         space: { canRead: false },
-      }))
+      })
     }
 
     if (archived) {
       if (!archived.sources.every(source => source.document.spaceId === space.id
         && canReadVersion(viewer, source.document))) {
-        return createApiResponse(AgentDocumentsResponseSchema.parse({ space: { canRead: false } }))
+        return AgentDocumentsResponseSchema.parse({ space: { canRead: false } })
       }
       let canRestore = actorContext.actor.actorType === 'user'
       try {
@@ -128,12 +114,12 @@ export const registerAgentDocumentRoutes = (
         if (!(error instanceof AgentEditAuthorityError)) throw error
         canRestore = false
       }
-      return createApiResponse(AgentDocumentsResponseSchema.parse({
+      return AgentDocumentsResponseSchema.parse({
         space: { id: space.id, name: space.name, canRead: true },
         core: { state: 'restore_required', canRestore, files: archived.archived.map(({ document }) => ({
           role: document.role, filename: document.title, pageId: document.pageId, versionId: document.versionId,
         })) },
-      }))
+      })
     }
 
     const versionReadDenied = new Error('Agent core version read denied')
@@ -154,7 +140,7 @@ export const registerAgentDocumentRoutes = (
       if (error !== versionReadDenied) throw error
     }
 
-    return createApiResponse(AgentDocumentsResponseSchema.parse({
+    return AgentDocumentsResponseSchema.parse({
       ...(canonicalCore
         ? {
             core: { state: canonicalCore.estimatedTokens > agentCoreTokenBudget()
@@ -174,6 +160,20 @@ export const registerAgentDocumentRoutes = (
         name: space.name,
         canRead: true,
       },
-    }))
+    })
+}
+
+export const registerAgentDocumentRoutes = (app: FastifyInstance, deps: AgentDocumentRouteDeps): void => {
+  registerAgentCoreRestoreRoute(app, deps)
+  app.get('/api/agents/:agentId/docs', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor) return reply
+    try {
+      return createApiResponse(await readAgentDocuments(deps, actor, (request.params as { agentId: string }).agentId))
+    } catch (error) {
+      if (!(error instanceof AgentPageReadRefusal)) throw error
+      const failure = error.failure
+      return sendApiError(reply, failure.status, failure.code, failure.message, failure.field, failure.details)
+    }
   })
 }

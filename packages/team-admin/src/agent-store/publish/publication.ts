@@ -14,7 +14,8 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { buildAgentEntitlementWhere, prepareAgentEntitlementScope } from '../../agent-list.js'
+import { buildAgentEntitlementWhere, prepareAgentEntitlementScope,
+  type AgentEntitlementScope } from '../../agent-list.js'
 import {
   publishAudiencesFor,
   resolveAgentPublishability,
@@ -118,8 +119,10 @@ export const getAgentStorePublication = async (
   deps: AgentStoreDeps,
   actor: AuthorizedActionContext,
   agentId: string,
+  prepared?: { scope: AgentEntitlementScope; live: LiveEntitlements },
 ): Promise<AgentStorePublication> => {
-  const where = actor.actor.actorType === 'user' ? await entitledAgentsWhere(prisma, actor) : null
+  const where = actor.actor.actorType === 'user'
+    ? prepared ? buildAgentEntitlementWhere(prepared.scope) : await entitledAgentsWhere(prisma, actor) : null
   const agent = where
     ? await prisma.agent.findFirst({
       select: AGENT_SELECT, where: { AND: [where, { id: agentId }] },
@@ -128,7 +131,7 @@ export const getAgentStorePublication = async (
   if (!agent) throw new AgentStoreError(AGENT_STORE_AGENT_NOT_FOUND, 'Agent not found')
   const viewer = agentStoreViewerOf(actor)
   const [standing, listing] = await Promise.all([
-    publishStanding(prisma, deps, actor, agent, await liveEntitlementsOf(prisma, actor)),
+    publishStanding(prisma, deps, actor, agent, prepared?.live ?? await liveEntitlementsOf(prisma, actor)),
     prisma.agentListing.findUnique({
       select: {
         audience: true, id: true, name: true, publishedVersion: { select: { number: true } }, slug: true, status: true,

@@ -60,7 +60,7 @@ const optionalDisplayNames = (...args: Parameters<typeof fundingDisplayNames>) =
 
 export const readAgentModelFunding = async (prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { agentId: string; systemManaged: boolean; teamId: string | null;
-    subscriptionSecrets?: SubscriptionSecretStore | null },
+    subscriptionSecrets?: SubscriptionSecretStore | null; includeOptions?: boolean },
   deps: FundingDisplayDeps) => {
   const userId = actor.actor.actorId
   const organizationId = actor.tenant.organizationId
@@ -68,7 +68,8 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     prisma.modelSubscriptionAgentGrant.findUnique({ where: { organizationId_agentId_scopeUserId: {
       organizationId, agentId: input.agentId, scopeUserId: input.systemManaged ? userId : '',
     } } }),
-    listSubscriptionModelOptions(prisma, { organizationId, userId, subscriptionSecrets: input.subscriptionSecrets }),
+    listSubscriptionModelOptions(prisma, { organizationId, userId, subscriptionSecrets: input.subscriptionSecrets,
+      cachedOnly: !input.includeOptions }),
     optionalDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }, deps),
     input.systemManaged ? prisma.agent.findUnique({ where: { id: input.agentId },
       select: { modelTier: true } }) : null,
@@ -105,5 +106,5 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
   return { current, currentLocalBindingId: localBinding?.id ?? null, currentTier,
     sharedTier: sharedAgent?.modelTier ?? null, version: grant?.version ?? null,
     canRevoke: grant?.supplierUserId === userId,
-    options: options.map((option): AgentModelOption => ({ ...option, ...ownNames })) }
+    options: input.includeOptions ? options.map((option): AgentModelOption => ({ ...option, ...ownNames })) : [] }
 }
