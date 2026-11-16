@@ -58,7 +58,9 @@ export class DictationSegments {
   private samples = 0
   private readonly controller = new AbortController()
 
-  constructor(private readonly request: Request, private readonly maxPending = 2) {}
+  /** `recognized` receives the joined text of every segment recognized so far, for a live preview. */
+  constructor(private readonly request: Request, private readonly maxPending = 2,
+    private readonly recognized?: (text: string) => void) {}
 
   /** Throws when recognition has fallen behind or failed; audio is never dropped silently. */
   add(audioBase64: string) {
@@ -75,6 +77,7 @@ export class DictationSegments {
         throw new Error('transcription')
       }
       this.texts[index] = value.text
+      if (!this.controller.signal.aborted) this.recognized?.(joinTranscripts(this.texts))
     }).catch((error: unknown) => { this.failure ??= error }).finally(() => { this.pending -= 1 })
   }
 

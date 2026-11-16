@@ -1,18 +1,31 @@
+import type { DictationSegments } from '../../../native/dictation/transcription'
+
 type Microphone = {
   startRecording(): Promise<void>
   stopRecording(): Promise<string>
   cancelRecording(): Promise<void>
 }
 type Phase = 'idle' | 'starting' | 'recording' | 'stopping'
+/** A stopped recording: its closed segments (recognized or still recognizing) and the open tail. */
+export type Recording = { segments: DictationSegments; tail: string }
 
-/** Permission and native callbacks can outlive the screen that requested them. */
+/**
+ * Permission and native callbacks can outlive the screen that requested them.
+ * One continuous recording: native `recordingSegment` events go to `segment`,
+ * and each recording gets its own `DictationSegments` from `segments()`.
+ */
 export class DictationCapture {
   private generation = 0
   private phase: Phase = 'idle'
+  private current: DictationSegments | null = null
+  private expected = 0
   constructor(private microphone: Microphone, private foreground: () => boolean,
-    private changed: (phase: Phase) => void) {}
+    private changed: (phase: Phase) => void, private segments: () => DictationSegments,
+    private failed: (error: unknown) => void = () => undefined) {}
   private is(phase: Phase) { return this.phase === phase }
+  get recording() { return this.phase === 'recording' }
   private set(phase: Phase) { this.phase = phase; this.changed(phase) }
+  private drop() { this.current?.cancel(); this.current = null }
   async start(permission: () => Promise<void>): Promise<boolean> {
     if (this.phase !== 'idle' || !this.foreground()) return false
     const generation = ++this.generation
@@ -20,6 +33,7 @@ export class DictationCapture {
     try {
       await permission()
       if (generation !== this.generation || !this.foreground()) return false
+      this.current = this.segments(); this.expected = 0
       await this.microphone.startRecording()
       if (generation !== this.generation) return false
       if (!this.foreground()) { await this.cancel(); return false }
@@ -27,22 +41,40 @@ export class DictationCapture {
       return true
     } catch (error) {
       if (generation !== this.generation) return false
+      this.drop()
       throw error
     } finally {
       if (generation === this.generation && this.is('starting')) this.set('idle')
     }
   }
-  async stop(): Promise<string | null> {
+  /** One native `recordingSegment` event. A gap or a recognizer that fell behind fails the recording. */
+  segment(event: { audioBase64: string; index?: number }) {
+    const segments = this.current
+    if (!segments || (this.phase !== 'recording' && this.phase !== 'stopping')) return
+    try {
+      if (typeof event.index === 'number' && event.index !== this.expected) throw new Error('segment')
+      this.expected += 1
+      segments.add(event.audioBase64)
+    } catch (error) { this.failed(error) }
+  }
+  async stop(): Promise<Recording | null> {
     if (this.phase !== 'recording') return null
     const generation = this.generation
     this.set('stopping')
     try {
-      const pcm = await this.microphone.stopRecording()
-      return generation === this.generation && this.foreground() ? pcm : null
+      const tail = await this.microphone.stopRecording()
+      const segments = this.current
+      this.current = null
+      if (!segments || generation !== this.generation || !this.foreground()) { segments?.cancel(); return null }
+      return { segments, tail }
+    } catch (error) {
+      if (generation === this.generation) this.drop()
+      throw error
     } finally { if (generation === this.generation) this.set('idle') }
   }
   async cancel(): Promise<void> {
     const generation = ++this.generation
+    this.drop()
     this.set('stopping')
     try { await this.microphone.cancelRecording() }
     finally { if (generation === this.generation) this.set('idle') }
