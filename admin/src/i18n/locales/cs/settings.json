@@ -492,7 +492,10 @@
       "mailboxesConnected": "Připojeno {{count}} schránky",
       "lockedKeys": "{{count}} klíče uzamčené na vyšší úrovni",
       "ownKeys": "{{count}} klíče dostupné pro tento tým",
-      "residencyTitle": "Kde modely běží"
+      "residencyTitle": "Kde modely běží",
+      "homepageConfigured": "{{homepage}}",
+      "homepageDefault": "{{homepage}} (výchozí)",
+      "switchTeam": "Toto jsou nastavení týmu {{team}}. Chcete-li je zobrazit a změnit, přepněte se do týmu {{team}}."
     },
     "inOrganization": "týmu v organizaci {{organization}}",
     "inOrganizationTitle": "Tým v organizaci {{organization}}",
@@ -656,16 +659,8 @@
       "active": "Aktivní",
       "revoked": "Odebrané"
     },
-    "intro": {
-      "personal": "Tajemství dostupná vám.",
-      "team": "Tajemství dostupná tomuto týmu.",
-      "organization": "Tajemství dostupná v celé organizaci."
-    },
-    "cascade": {
-      "personal": "Hodnoty mohou přepsat tajemství z vyšších úrovní.",
-      "team": "Platí zde i organizační tajemství; týmové hodnoty je mohou přepsat.",
-      "organization": "Tyto hodnoty dědí týmy a lidé, pokud nejsou přepsány."
-    },
+    "intro": "Tajemství dostupná vám.",
+    "cascade": "Hodnoty mohou přepsat tajemství z vyšších úrovní.",
     "revoked": "Tajemství odebráno.",
     "revokeFailed": "Tajemství se nepodařilo odebrat.",
     "noSecrets": "Žádná tajemství",
@@ -706,18 +701,8 @@
       "revoked": "Odebrané"
     },
     "empty": {
-      "organization": {
-        "active": "Zatím tu nejsou žádná organizační tajemství. Přidejte nové a budou dostupná všem.",
-        "revoked": "Žádné organizační tajemství nebylo odebráno."
-      },
-      "personal": {
-        "active": "Zatím k vám nedosahují žádná tajemství. Uložte si vlastní.",
-        "revoked": "Zatím tu nebylo nic odebráno."
-      },
-      "team": {
-        "active": "K tomuto týmu zatím nedosahují žádná tajemství. Přidejte nové.",
-        "revoked": "Žádné tajemství v tomto týmu nebylo odebráno."
-      }
+      "active": "Zatím k vám nedosahují žádná tajemství. Uložte si vlastní.",
+      "revoked": "Zatím tu nebylo nic odebráno."
     },
     "copyLabel": "Copy {{label}}",
     "project": "Projekt",
@@ -725,7 +710,14 @@
     "createDescription": "Vytvořte tajný klíč pro integraci. Jeho hodnota se zobrazí pouze jednou a později ji nelze získat.",
     "addKey": "Přidat klíč",
     "whereFrom": "Původ",
-    "revokeKeyTitle": "Odvolat tento klíč?"
+    "revokeKeyTitle": "Odvolat tento klíč?",
+    "availableTo": "Dostupné pro",
+    "audience": {
+      "personal": "Jen já",
+      "project": "Projekt",
+      "team": "Tento tým",
+      "organization": "Celá organizace"
+    }
   },
   "pairedAgents": {
     "lifecycle": {
@@ -1236,7 +1228,6 @@
     "accessCheckFailed": "Vaše oprávnění v organizaci se nepodařilo ověřit. Zkuste to za chvíli znovu.",
     "checkingPolicy": "Ověřuje se, kdo může tyto zásady zobrazit…",
     "ownerModels": "Modely organizace vybírá jen její vlastník nebo správce.",
-    "adminsTeamModels": "Výběr modelů týmu mohou omezit jen vlastníci a správci organizace.",
     "ownerKeys": "Klíče spravuje jen vlastník nebo správce organizace.",
     "adminsConnections": "Firemní připojení spravují jen vlastníci a správci organizace.",
     "ownerLocalPeople": "Uživatele v této instalaci spravuje jen vlastník nebo správce organizace.",
@@ -1292,5 +1283,9 @@
     "privacy": "Žádná jména, identifikátory účtů nebo zařízení, texty zpráv, názvy dokumentů, URL ani přesná poloha. UnlikeOtherAI krátce použije IP spojení k určení země a poté ji zahodí. Google dostává pouze denní součty.",
     "retentionTitle": "Ukládání a vypnutí",
     "retention": "Neodeslané počty zůstávají v paměti nejvýše deset minut. Vypnutí je smaže spolu s místním datem. UnlikeOtherAI uchovává denní součty 395 dní, Google údaje o událostech dva měsíce. Souhrnné přehledy Google mohou zůstat déle. Již spojené součty nelze smazat pro jednotlivce."
+  },
+  "adminContact": {
+    "askNamed": "Požádejte: {{names}}.",
+    "askAnyone": "Požádejte vlastníka nebo správce vaší organizace."
   }
 }

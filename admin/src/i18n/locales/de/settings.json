@@ -492,7 +492,10 @@
       "lockedKeys_many": "{{count}} Schlüssel auf höherer Ebene gesperrt",
       "ownKeys_few": "{{count}} Schlüssel für dieses Team verfügbar",
       "ownKeys_many": "{{count}} Schlüssel für dieses Team verfügbar",
-      "residencyTitle": "Wo Modelle laufen"
+      "residencyTitle": "Wo Modelle laufen",
+      "homepageConfigured": "{{homepage}}",
+      "homepageDefault": "{{homepage}} (Standard)",
+      "switchTeam": "Das sind die Einstellungen von {{team}}. Wechseln Sie zu {{team}}, um sie zu sehen und zu ändern."
     },
     "inOrganization": "einem Team in {{organization}}",
     "inOrganizationTitle": "Ein Team in {{organization}}",
@@ -656,16 +659,8 @@
       "active": "Aktiv",
       "revoked": "Widerrufen"
     },
-    "intro": {
-      "personal": "Geheimnisse, die Ihnen zur Verfügung stehen.",
-      "team": "Geheimnisse, die diesem Team zur Verfügung stehen.",
-      "organization": "Geheimnisse, die in dieser Organisation verfügbar sind."
-    },
-    "cascade": {
-      "personal": "Geheimnisse höherer Ebenen können diese Werte überschreiben.",
-      "team": "Auch Organisationsgeheimnisse gelten hier; Teamwerte können sie überschreiben.",
-      "organization": "Teams und Personen übernehmen diese Werte, sofern sie nicht überschrieben werden."
-    },
+    "intro": "Geheimnisse, die Ihnen zur Verfügung stehen.",
+    "cascade": "Geheimnisse höherer Ebenen können diese Werte überschreiben.",
     "revoked": "Geheimnis widerrufen.",
     "revokeFailed": "Das Geheimnis konnte nicht widerrufen werden.",
     "noSecrets": "Keine Geheimnisse",
@@ -706,18 +701,8 @@
       "revoked": "Widerrufen"
     },
     "empty": {
-      "organization": {
-        "active": "Es gibt noch keine Organisationsgeheimnisse. Fügen Sie ein neues hinzu, damit es alle erben.",
-        "revoked": "Es wurde noch kein Organisationsgeheimnis widerrufen."
-      },
-      "personal": {
-        "active": "Es sind noch keine Geheimnisse für Sie verfügbar. Speichern Sie ein eigenes.",
-        "revoked": "Hier wurde noch nichts widerrufen."
-      },
-      "team": {
-        "active": "Für dieses Team sind noch keine Geheimnisse verfügbar. Fügen Sie eines hinzu.",
-        "revoked": "In diesem Team wurde noch kein Geheimnis widerrufen."
-      }
+      "active": "Es sind noch keine Geheimnisse für Sie verfügbar. Speichern Sie ein eigenes.",
+      "revoked": "Hier wurde noch nichts widerrufen."
     },
     "copyLabel": "Copy {{label}}",
     "project": "Projekt",
@@ -725,7 +710,14 @@
     "createDescription": "Erstelle ein Geheimnis für eine Integration. Der Wert wird nur einmal angezeigt und kann später nicht abgerufen werden.",
     "addKey": "Schlüssel hinzufügen",
     "whereFrom": "Herkunft",
-    "revokeKeyTitle": "Diesen Schlüssel widerrufen?"
+    "revokeKeyTitle": "Diesen Schlüssel widerrufen?",
+    "availableTo": "Verfügbar für",
+    "audience": {
+      "personal": "Nur ich",
+      "project": "Ein Projekt",
+      "team": "Dieses Team",
+      "organization": "Die ganze Organisation"
+    }
   },
   "pairedAgents": {
     "lifecycle": {
@@ -1236,7 +1228,6 @@
     "accessCheckFailed": "Ihre Berechtigung in der Organisation konnte nicht geprüft werden. Versuchen Sie es gleich noch einmal.",
     "checkingPolicy": "Es wird geprüft, wer diese Richtlinie einsehen darf…",
     "ownerModels": "Nur der Eigentümer oder Administrator der Organisation wählt ihre Modelle aus.",
-    "adminsTeamModels": "Nur Eigentümer und Administratoren der Organisation können die Modellauswahl eines Teams einschränken.",
     "ownerKeys": "Nur der Eigentümer oder Administrator der Organisation verwaltet Schlüssel.",
     "adminsConnections": "Nur Eigentümer und Administratoren der Organisation verwalten Firmenverbindungen.",
     "ownerLocalPeople": "Nur der Eigentümer oder Administrator der Organisation verwaltet die Personen dieser Installation.",
@@ -1292,5 +1283,9 @@
     "privacy": "Keine Namen, Konto- oder Gerätekennungen, Nachrichtentexte, Dokumenttitel, URLs oder genauen Standorte. UnlikeOtherAI nutzt die Verbindungs-IP kurz zur Länderbestimmung und verwirft sie dann. Google erhält nur Tagessummen.",
     "retentionTitle": "Speicherung und Ausschalten",
     "retention": "Ungesendete Zählwerte bleiben höchstens zehn Minuten im Arbeitsspeicher. Ausschalten löscht sie und das lokale Datum. UnlikeOtherAI speichert Tagessummen 395 Tage, Google Ereignisdaten zwei Monate. Zusammengefasste Google-Berichte können länger bestehen bleiben. Bereits zusammengefasste Summen lassen sich nicht für einzelne Personen entfernen."
+  },
+  "adminContact": {
+    "askNamed": "Fragen Sie {{names}}.",
+    "askAnyone": "Fragen Sie einen Eigentümer oder Admin Ihrer Organisation."
   }
 }

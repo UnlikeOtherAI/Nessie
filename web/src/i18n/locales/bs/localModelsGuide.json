@@ -49,12 +49,12 @@
       "Vlasnik ili administrator organizacije to radi jednom. Dozvoljava samo podešavanje i ništa više: time se nečiji računar ili model ne bira."
     ],
     "steps": [
-      "Otvorite <strong>Admin</strong> › <strong>AI modeli</strong>, s vašom organizacijom izabranom pod <strong>Čiji AI modeli</strong>.",
+      "Otvorite <strong>Admin</strong> › <strong>AI modeli</strong>.",
       "Na <strong>AI na vlastitim računarima ljudi</strong>, uključite <strong>Dozvoli ljudima da koriste AI na svojim računarima</strong>. Sada piše <strong>Uključeno za sve</strong>.",
       "Da spriječite da svaki tim to mijenja za sebe, takođe uključite <strong>Zaključaj AI na vlastitim računarima ljudi za svaki tim</strong>."
     ],
     "after": [
-      "Izaberite tim pod <strong>Čiji AI modeli</strong> da to podesite samo za taj tim. Tim ne može uključiti ono što je organizacija isključila, a tim podešen zaključanom organizacijom prikazuje <strong>Zaključala organizacija</strong>."
+      "Red ispod njega, nazvan po timu u kojem radite, podešava to samo za taj tim. Da biste to podesili za drugi tim, prvo se prebacite na taj tim. Tim ne može uključiti ono što je organizacija isključila, a kada organizacija zaključa postavku, red tima se ne prikazuje."
     ]
   },
   "plan": {
