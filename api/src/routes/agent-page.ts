@@ -82,11 +82,25 @@ export const registerAgentPageRoutes = (app: FastifyInstance, deps: RouteDeps,
       const params = parseInput(z.object({ agentId: z.string().uuid() }), request.params, reply, 'params')
       if (!actor || !params) return reply
       reply.header('Cache-Control', 'private, no-store')
+      // A shared mailbox/viewer promise can fail two members with the same fault.
+      // Keep the framework's fixed failure and global log once for that cause.
+      const unknowns = new Map<unknown, CompositeRefusal>()
+      const reported = new Set<CompositeRefusal>()
       try {
         return createApiResponse(await readAgentPage(operations, createAgentPageRead(deps, actor, params.agentId), {
-          resolve: error => compositeFailureOf(request, error, agentPageFailureOf),
-          report: (member, failure) => reportCompositeMemberFailure(request,
-            `/api/agents/${params.agentId}/${paths[member]}`, failure),
+          resolve: error => {
+            const seen = unknowns.get(error.cause)
+            if (seen) return seen
+            const failure = compositeFailureOf(request, error, agentPageFailureOf)
+            if (failure.status === 500 && failure.code === 'INTERNAL_ERROR'
+              && error.cause !== null && typeof error.cause === 'object') unknowns.set(error.cause, failure)
+            return failure
+          },
+          report: (member, failure) => {
+            if (reported.has(failure)) return
+            reported.add(failure)
+            reportCompositeMemberFailure(request, `/api/agents/${params.agentId}/${paths[member]}`, failure)
+          },
         }, liveOnly))
       } catch (error) {
         if (!(error instanceof CompositeReadError)) throw error

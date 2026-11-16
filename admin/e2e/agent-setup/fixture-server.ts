@@ -98,7 +98,7 @@ const get = async (path: string): Promise<unknown> => {
           : modelOptions().find(option => option.model === state.agent.model
             && option.provider === state.agent.provider))
         : null),
-      displayTier: state.agent.provider ? null : tierOffers(levels).tiers.find(row =>
+      displayTier: tierOffers(levels).tiers.find(row =>
         row.tier === (state.funding.currentTier ?? state.agent.modelTier ?? 'medium')) ?? null,
     }
     case '/api/voice/telephone/models': return {

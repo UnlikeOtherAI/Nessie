@@ -30,6 +30,7 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
     sourceActor: actor, organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
     userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
     includeAllOrgChannels: current.kind === 'uoa' ? isAdminRole(current.organizationRole) : isAdminActor(actor),
+    liveEntitlements: current,
     uoaMembershipVerified: current.kind === 'uoa',
     }
   }

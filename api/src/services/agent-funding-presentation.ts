@@ -76,18 +76,23 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     input.includeOptions
       ? optionalDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }, deps)
       : Promise.resolve({}),
-    prisma.agent.findUnique({ where: { id: input.agentId }, select: { modelTier: true, model: true, provider: true,
-      modelSubscriptionId: true, localInferenceBindingId: true, ownerUserId: true } }),
+    !input.includeOptions || input.systemManaged
+      ? prisma.agent.findUnique({ where: { id: input.agentId },
+        select: { modelTier: true, model: true, provider: true, modelSubscriptionId: true,
+          localInferenceBindingId: true, ownerUserId: true } }) : Promise.resolve(null),
   ])
   // A built-in's private local choice is named by the binding it activated.
-  const localBindingId = grant?.localInferenceBindingId
-    ?? (sharedAgent?.ownerUserId === userId ? sharedAgent.localInferenceBindingId : null)
-  const localBinding = localBindingId ? await prisma.agentLocalInferenceBinding.findFirst({
-    where: { id: localBindingId, organizationId, agentId: input.agentId,
-      scopeUserId: input.systemManaged ? userId : '' },
-    select: { capabilitySnapshot: true, hostId: true, id: true,
-      manifestDigest: true, modelName: true, inferenceSource: true, numCtx: true },
+  const bindingSelect = { capabilitySnapshot: true, hostId: true, id: true,
+    manifestDigest: true, modelName: true, inferenceSource: true, numCtx: true } as const
+  const currentBinding = grant?.localInferenceBindingId ? await prisma.agentLocalInferenceBinding.findFirst({
+    where: { id: grant.localInferenceBindingId, organizationId, agentId: input.agentId, scopeUserId: userId },
+    select: bindingSelect,
   }) : null
+  // The shared row's local binding is displayable only to its owner. In particular,
+  // reaching a teammate's agent must not reveal a host their catalogue would withhold.
+  const localBinding = currentBinding ?? (sharedAgent?.ownerUserId === userId && sharedAgent.localInferenceBindingId
+    ? await prisma.agentLocalInferenceBinding.findFirst({ where: { id: sharedAgent.localInferenceBindingId,
+      organizationId, agentId: input.agentId, scopeUserId: '' }, select: bindingSelect }) : null)
   // A private tier choice names no model: it is `currentTier`, never `current`.
   const currentTier = grant?.modelTier ?? null
   const named = grant?.provider && grant.model ? { ...grant, model: grant.model, provider: grant.provider } : null
@@ -104,7 +109,7 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     ...(personalSource ? { inferenceSource: personalSource } : {}),
     ...(localBinding.numCtx ? { contextWindowTokens: localBinding.numCtx, localContextSource: 'entered' as const } : {}),
   } : null
-  const current: AgentModelOption | null = grant?.localInferenceBindingId && localDisplay ? localDisplay
+  const current: AgentModelOption | null = currentBinding && localDisplay ? localDisplay
     : named && subscriptionId ? {
     displayName: named.model, model: named.model, provider: named.provider,
     providerDisplayName: providerKey
@@ -124,7 +129,8 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     ...(sharedAgent.modelSubscriptionId ? { modelSubscriptionId: sharedAgent.modelSubscriptionId } : {}),
   } : null)
   const tier = currentTier ?? sharedAgent?.modelTier ?? DEFAULT_AGENT_MODEL_TIER
-  const resolved = !displayModel && deps.config ? await resolveOrganisationModel(prisma, {
+  const resolved = !input.includeOptions && deps.config
+    ? await resolveOrganisationModel(prisma, {
     organizationId, teamId: input.teamId, tier, config: deps.config.model,
   }) : null
   const displayTier = resolved && resolved.kind !== 'unavailable' ? {
@@ -133,7 +139,7 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     estimate: null,
   } : null
   return { displayModel, displayTier, current,
-    currentLocalBindingId: grant?.localInferenceBindingId ? localBinding?.id ?? null : null, currentTier,
+    currentLocalBindingId: currentBinding?.id ?? null, currentTier,
     sharedTier: input.systemManaged ? sharedAgent?.modelTier ?? null : null, version: grant?.version ?? null,
     canRevoke: grant?.supplierUserId === userId,
     options: input.includeOptions ? options.map((option): AgentModelOption => ({ ...option, ...ownNames })) : [] }

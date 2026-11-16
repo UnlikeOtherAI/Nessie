@@ -7,6 +7,7 @@ import { CompositeRefusalError } from '../src/facades/composite-cache'
 import { agentKeys } from '../src/facades/agents/keys'
 import { agentMailboxKeys } from '../src/facades/agent-mailbox/keys'
 import { agentStoreKeys } from '../src/facades/agent-store/keys'
+import { deniedReadFamilies, projectCachedRead, retireDeniedRead } from '../src/providers/read-cache-policy'
 
 const id = '74000000-0000-4000-8000-000000000001'
 const team = '74000000-0000-4000-8000-000000000002'
@@ -50,4 +51,23 @@ test('a composite cannot omit, or both answer and refuse, any optional member', 
   assert.equal(AgentPageSchema.safeParse({ ...answer,
     refusals: { ...answer.refusals, attention: { status: 403, code: 'FORBIDDEN', message: 'Forbidden' } },
   }).success, false)
+})
+
+test('page and live refusals keep the existing retirement boundary and receipts never persist', () => {
+  assert.deepEqual(deniedReadFamilies(agentKeys.page(id, 'generation')), [[agentKeys.all[0], id]])
+  assert.deepEqual(deniedReadFamilies(agentKeys.live(id, 'generation')), [[agentKeys.all[0], id, 'live']])
+  assert.equal(projectCachedRead(agentKeys.page(id, 'generation'), true), undefined)
+})
+
+test('an optional bootstrap refusal does not refetch the required record; later refusals still recheck it', () => {
+  const cache = new QueryClient()
+  try {
+    const page = cache.getQueryCache().build(cache, { queryKey: agentKeys.page(id, 'generation') })
+    page.setState({ fetchStatus: 'fetching' })
+    assert.deepEqual(retireDeniedRead(cache, agentKeys.status(id)), { families: [], revisions: [] })
+    page.setState({ fetchStatus: 'idle' })
+    assert.deepEqual(retireDeniedRead(cache, agentKeys.status(id)), {
+      families: [], revisions: [], recheck: [[agentKeys.all[0], id, 'detail']],
+    })
+  } finally { cache.clear() }
 })

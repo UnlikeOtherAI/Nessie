@@ -203,7 +203,7 @@ export const useAgentStatus = (agentId?: string, refresh = true) => {
     placeholderData: keepPreviousData,
     queryKey: agentKeys.status(agentId),
     queryFn: () => fetchAgentStatus(apiClient, agentId ?? ''),
-    enabled: Boolean(agentId) && subscribed && refresh,
+    enabled: Boolean(agentId) && refresh, subscribed,
     staleTime: Infinity, retryOnMount: false,
   })
 }
@@ -217,7 +217,7 @@ export const useAgentAvailability = (agentId?: string, enabled = true, poll = tr
   const subscribed = useCompositeRefusalSubscription(cache, agentKeys.availability(agentId, scope), enabled)
 
   const query = useQuery<AgentAvailabilityProjection>({
-    enabled: content.key !== null && Boolean(agentId) && enabled && subscribed && poll,
+    enabled: content.key !== null && Boolean(agentId) && enabled && poll, subscribed,
     // Availability may stay visible through a refetch for this same agent, but
     // must never flash one agent's host readiness on another agent's identity.
     placeholderData: (previousData, previousQuery) => (
@@ -283,7 +283,7 @@ export const useAgentAttention = (agentId?: string) => {
     placeholderData: keepPreviousData,
     queryKey: agentKeys.attention(agentId),
     queryFn: () => apiClient.get(`/api/agents/${agentId}/attention`, AgentAttentionResponseSchema),
-    enabled: Boolean(agentId) && subscribed,
+    enabled: Boolean(agentId), subscribed,
     staleTime: Infinity, retryOnMount: false,
   })
 }
@@ -325,7 +325,7 @@ export const useAgentDocuments = (agentId?: string) => {
     placeholderData: keepPreviousData,
     queryKey: agentKeys.documents(agentId),
     queryFn: () => fetchAgentDocuments(apiClient, agentId as string),
-    enabled: Boolean(agentId) && subscribed,
+    enabled: Boolean(agentId), subscribed,
     staleTime: Infinity, retryOnMount: false,
   })
 }

@@ -36,7 +36,7 @@ export const useAgentStorePublication = (agentId: string | undefined, enabled = 
   const subscribed = useCompositeRefusalSubscription(cache, agentStoreKeys.publication(agentId),
     enabled && Boolean(agentId))
   return useQuery<AgentStorePublication>({
-    enabled: subscribed && enabled && Boolean(agentId),
+    enabled: enabled && Boolean(agentId), subscribed,
     placeholderData: keepPreviousData, staleTime: Infinity, retryOnMount: false,
     queryKey: agentStoreKeys.publication(agentId),
     queryFn: () => apiClient.get(`${agentPath(agentId)}/store`),

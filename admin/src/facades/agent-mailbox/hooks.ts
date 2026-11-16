@@ -42,7 +42,7 @@ export const useAgentMailbox = (agentId: string | undefined) => {
   const cache = useQueryClient()
   const subscribed = useCompositeRefusalSubscription(cache, agentMailboxKeys.mailbox(agentId), Boolean(agentId))
   return useQuery<AgentMailboxRecord | null>({
-    enabled: Boolean(agentId) && subscribed,
+    enabled: Boolean(agentId), subscribed,
     staleTime: Infinity, retryOnMount: false,
     queryFn: async () => {
       try {

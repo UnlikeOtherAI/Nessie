@@ -27,7 +27,7 @@ export const useAgentModelFunding = (agentId: string, teamId?: string, enabled =
   const cache = useQueryClient()
   const subscribed = useCompositeRefusalSubscription(cache, agentKeys.funding(agentId, teamId, scope),
     content.key !== null && enabled)
-  const query = useQuery({ enabled: subscribed && content.key !== null && enabled,
+  const query = useQuery({ enabled: content.key !== null && enabled, subscribed,
     queryKey: agentKeys.funding(agentId, teamId, scope), placeholderData: undefined,
     staleTime: Infinity, retryOnMount: false,
     queryFn: () => runInAdmittedTeamContent(content,

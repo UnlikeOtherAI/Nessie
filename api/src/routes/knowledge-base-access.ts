@@ -223,7 +223,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
       actorContext.tenant.organizationId,
       userId,
       {
-        sourceActor: actorContext,
+        ...(verified ? {} : { sourceActor: actorContext }),
         ...(actorType === 'agent' ? { agentId: actorId } : {}),
         ...(liveEntitlements ? { liveEntitlements } : {
           uoaIdentity: actorContext.actionContext.uoaIdentity,
