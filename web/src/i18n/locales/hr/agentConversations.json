@@ -33,11 +33,24 @@
     "title": "Pogledajte što je nepročitano",
     "items": [
       "Broj uz kanal, izravnu poruku ili agenta govori koliko poruka ondje još niste pročitali. Sažeti odjeljak (<strong>Označeno zvjezdicom</strong>, <strong>Projekti</strong>, <strong>Zajednički kanali</strong> ili <strong>Izravne poruke</strong>) i sažeti projekt prikazuju zbroj onoga što je u njima.",
-      "Broj imaju i gumbi uz rub prozora: <strong>Kanali</strong> za nepročitane poruke, <strong>Projekti</strong> za zadatke dodijeljene vama i <strong>Dokumenti</strong> za dokumente objavljene za vas. Vidite ga gdje god se nalazili u Nessieju.",
+      "Broj imaju i gumbi uz rub prozora: <strong>Kanali</strong> za nepročitane poruke, <strong>Projekti</strong> za zadatke dodijeljene vama, <strong>Dokumenti</strong> za dokumente objavljene za vas, <strong>Klijenti</strong> za razgovore s klijentima koji čekaju vaš tim i <strong>Dev</strong> za programske sesije koje čekaju vaš odgovor. Vidite ga gdje god se nalazili u Nessieju.",
       "Otvaranjem razgovora ono što on prikazuje označava se kao pročitano. Odgovori u niti ostaju nepročitani dok ne otvorite tu nit; poruka iznad njih pokazuje koliko ih je.",
-      "<strong>Niti</strong> navodi niti u kojima sudjelujete. Nit se označava kao pročitana kada se njezini najnoviji odgovori pojave na vašem zaslonu ili kada pritisnete <strong>Označi kao pročitano</strong>. Kada je uključeno <strong>Samo nepročitano</strong>, nit koju ste upravo pročitali ostaje na mjestu dok ne napustite popis.",
-      "U kanalu u kojem agenti rade u vlastitim razgovorima broj se može odnositi na te razgovore, a ne na poruke samog kanala. <strong>Razgovori</strong> uz desni rub kanala pokazuju koliko ih je nepročitano i navode ih.",
+      "Da biste odjednom očistili cijeli kanal, odaberite <strong>Označi kao pročitano</strong> pod <strong>⋯</strong> u njegovu retku u izborniku ili na vrhu kanala. Redak projekta radi isto za svaki kanal u njemu. Označava sve što ondje smijete čitati, uključujući razgovore i niti unutar njega.",
+      "<strong>Niti</strong> navodi niti u kojima sudjelujete. Nit se označava kao pročitana kada se njezini najnoviji odgovori pojave na vašem zaslonu ili kada pritisnete <strong>Označi kao pročitano</strong>; <strong>Označi sve kao pročitano</strong> čisti cijeli popis. Kada je uključeno <strong>Samo nepročitano</strong>, nit koju ste upravo pročitali ostaje na mjestu dok ne napustite popis.",
+      "U kanalu u kojem agenti rade u vlastitim razgovorima broj se može odnositi na te razgovore, a ne na poruke samog kanala. Redak iznad okvira za poruke kaže koliko ih je ondje nepročitano, a <strong>Prikaži razgovore</strong> ih otvara. <strong>Razgovori</strong>, uz desni rub kanala ili na vrhu na telefonu, pokazuju isti broj i navode ih.",
       "Ništa se ne označava kao pročitano dok je Nessie u kartici u pozadini ili u minimiziranom prozoru. Dok je uključen <strong>Fokus</strong>, brojevi su skriveni."
+    ]
+  },
+  "notifications": {
+    "title": "Saznajte što vas obavještava",
+    "items": [
+      "Nova poruka u kanalu čiji ste član, izravna poruka i spominjanje obavještavaju vas: vaši uređaji dobivaju obavijest, a otvoreni prozor Nessieja prikazuje traku s obavijesti. Razgovor koji gledate ostaje tih.",
+      "Odgovor u niti obavještava ljude u toj niti: tko je napisao prvu poruku, odgovorio ili bio spomenut. Ostatak kanala ne dobiva ništa.",
+      "Kad agent odgovori a da ga nitko ne čeka (podsjetnik, raspored, okidač, rad na zadatku), obavještava osobu za koju je radio. U razgovoru samo između vas i agenta to ste vi.",
+      "Zahtjev za odobrenje i zadatak u Klijentima kojemu je istekao rok obavještavaju vas pod <strong>Dodijeljeni rad</strong>. Obavijest samo kaže da nešto čeka; otvorite je da vidite što.",
+      "<strong>Postavke › Obavijesti</strong> određuju što vas prekida: <strong>Obavijesti me o</strong> ima prekidač za svaku vrstu, a <strong>Tihi sati</strong> utišavaju sve na dio dana. Oboje vrijedi za vaš telefon i za traku u otvorenom prozoru Nessieja. Brojevi nepročitanog i dalje se broje.",
+      "Utišavanje kanala zaustavlja njegove obavijesti posvuda; spominjanje u njemu i dalje stiže u vaše zvono. Najava stiže do svoje publike čak i kad su <strong>Poruke kanala</strong> i <strong>Spominjanja</strong> isključeni.",
+      "Zvono sadrži sve što je upućeno vama i ažurira se kako se stvari događaju. Na stranici <strong>Upozorenja</strong> upozorenje se označava kao pročitano čim je bilo na vašem zaslonu; kada je uključeno <strong>Samo nepročitano</strong>, ostaje dok ga ne otvorite."
     ]
   },
   "watch": {

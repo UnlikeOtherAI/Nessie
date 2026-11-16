@@ -33,11 +33,24 @@
     "title": "Nézze meg, mi olvasatlan",
     "items": [
       "A csatorna, a közvetlen üzenet vagy az ügynök melletti szám azt mutatja, hány üzenetet nem olvasott még el ott. Az összecsukott szakasz (<strong>Csillagozott</strong>, <strong>Projektek</strong>, <strong>Megosztott csatornák</strong> vagy <strong>Közvetlen üzenetek</strong>) és az összecsukott projekt a bennük lévők összegét mutatja.",
-      "Az ablak szélén lévő gombokon is van szám: a <strong>Csatornák</strong> az olvasatlan üzeneteket, a <strong>Projektek</strong> az Önhöz rendelt jegyeket, a <strong>Dokumentumok</strong> pedig az Önnek közzétett dokumentumokat jelzi. A Nessie bármely részéből látja.",
+      "Az ablak szélén lévő gombokon is van szám: a <strong>Csatornák</strong> az olvasatlan üzeneteket, a <strong>Projektek</strong> az Önhöz rendelt jegyeket, a <strong>Dokumentumok</strong> az Önnek közzétett dokumentumokat, az <strong>Ügyfelek</strong> a csapatára váró ügyfélbeszélgetéseket, a <strong>Dev</strong> pedig az Ön válaszára váró kódolási munkameneteket jelzi. A Nessie bármely részéből látja.",
       "Egy beszélgetés megnyitásakor az, amit az megjelenít, olvasottnak számít. A szálban lévő válaszok olvasatlanok maradnak, amíg meg nem nyitja a szálat; a felettük lévő üzenet mutatja, hány van belőlük.",
-      "A <strong>Szálak</strong> azokat a szálakat sorolja fel, amelyekben részt vesz. Egy szál akkor lesz olvasott, amikor a legújabb válaszai megjelennek a képernyőjén, vagy amikor megnyomja az <strong>Megjelölés olvasottként</strong> gombot. Ha a <strong>Csak olvasatlan</strong> be van kapcsolva, az éppen elolvasott szál a helyén marad, amíg el nem hagyja a listát.",
-      "Olyan csatornában, ahol az ügynökök saját beszélgetéseikben dolgoznak, a szám azokhoz tartozhat, nem a csatorna saját üzeneteihez. A csatorna jobb szélén lévő <strong>Csevegések</strong> megmutatja, hány olvasatlan van, és felsorolja őket.",
+      "Egy egész csatorna egyszerre való kiürítéséhez válassza a <strong>Megjelölés olvasottként</strong> lehetőséget a menüben a sora végén lévő <strong>⋯</strong> alatt, vagy a csatorna tetején. A projekt sora ugyanezt teszi a benne lévő összes csatornával. Mindent megjelöl, amit ott olvashat, a benne lévő beszélgetéseket és szálakat is beleértve.",
+      "A <strong>Szálak</strong> azokat a szálakat sorolja fel, amelyekben részt vesz. Egy szál akkor lesz olvasott, amikor a legújabb válaszai megjelennek a képernyőjén, vagy amikor megnyomja a <strong>Megjelölés olvasottként</strong> gombot; az <strong>Összes megjelölése olvasottként</strong> az egész listát kiüríti. Ha a <strong>Csak olvasatlan</strong> be van kapcsolva, az éppen elolvasott szál a helyén marad, amíg el nem hagyja a listát.",
+      "Olyan csatornában, ahol az ügynökök saját beszélgetéseikben dolgoznak, a szám azokhoz tartozhat, nem a csatorna saját üzeneteihez. Az üzenetmező feletti sor megmondja, hány olvasatlan van ott, a <strong>Csevegések megjelenítése</strong> pedig megnyitja őket. A <strong>Csevegések</strong> a csatorna jobb szélén, telefonon a tetején ugyanazt a számot mutatja, és felsorolja őket.",
       "Semmi sem lesz olvasottként megjelölve, amíg a Nessie háttérben lévő lapon vagy kis méretűre állított ablakban van. Amíg a <strong>Fókusz</strong> be van kapcsolva, a számok rejtve vannak."
+    ]
+  },
+  "notifications": {
+    "title": "Tudja meg, mi értesíti",
+    "items": [
+      "Értesítést kap az új üzenetről egy csatornában, amelynek tagja, a közvetlen üzenetről és az említésről: az eszközei értesítést mutatnak, a megnyitott Nessie-ablak pedig szalagot. Az a beszélgetés, amelyet éppen néz, csendben marad.",
+      "A szálban írt válasz azokat értesíti, akik a szálban részt vesznek: aki az első üzenetet írta, válaszolt vagy akit megemlítettek. A csatorna többi tagját nem.",
+      "Ha egy ügynök úgy válaszol, hogy senki nem vár rá (emlékeztető, ütemezés, eseményindító, jegyen végzett munka), azt a személyt értesíti, akinek dolgozott. Egy Ön és az ügynök közötti beszélgetésben ez Ön.",
+      "A jóváhagyási kérelem és az esedékessé vált Ügyfelek-feladat a <strong>Hozzárendelt munka</strong> alatt értesíti Önt. Az értesítés csak annyit mond, hogy valami vár; nyissa meg, hogy lássa, mi.",
+      "A <strong>Beállítások › Értesítések</strong> dönti el, mi szakíthatja meg Önt: az <strong>Értesítsen ezekről</strong> minden fajtához kapcsolót ad, a <strong>Csendes órák</strong> pedig a nap egy részében mindet elnémítja. Mindkettő a telefonjára és a megnyitott Nessie-ablak szalagjára vonatkozik. Az olvasatlan számok tovább számolnak.",
+      "Egy csatorna némítása mindenhol leállítja az értesítéseit; az ott kapott említés ettől még eljut a harangjához. A közlemény akkor is eléri a közönségét, ha a <strong>Csatornaüzenetek</strong> és az <strong>Említések</strong> ki van kapcsolva.",
+      "A harang mindent tartalmaz, ami Önnek szól, és a történésekkel együtt frissül. A <strong>Riasztások</strong> oldalon a riasztás olvasottnak lesz jelölve, amint a képernyőjén volt; a <strong>Csak olvasatlan</strong> bekapcsolva addig marad, amíg meg nem nyitja."
     ]
   },
   "watch": {

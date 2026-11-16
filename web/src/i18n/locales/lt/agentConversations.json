@@ -33,11 +33,24 @@
     "title": "Pamatykite, kas neperskaityta",
     "items": [
       "Skaičius šalia kanalo, tiesioginės žinutės ar agento rodo, kiek žinučių ten dar neperskaitėte. Suskleistas skyrius (<strong>Pažymėti žvaigždute</strong>, <strong>Projektai</strong>, <strong>Bendri kanalai</strong> arba <strong>Tiesioginės žinutės</strong>) ir suskleistas projektas rodo bendrą to, kas viduje, skaičių.",
-      "Skaičių turi ir mygtukai lango pakraštyje: <strong>Kanalai</strong> – neperskaitytoms žinutėms, <strong>Projektai</strong> – jums priskirtoms užduotims, o <strong>Dokumentai</strong> – jums paskelbtiems dokumentams. Jį matote iš bet kurios Nessie vietos.",
+      "Skaičių turi ir mygtukai lango pakraštyje: <strong>Kanalai</strong> – neperskaitytoms žinutėms, <strong>Projektai</strong> – jums priskirtoms užduotims, <strong>Dokumentai</strong> – jums paskelbtiems dokumentams, <strong>Klientai</strong> – klientų pokalbiams, laukiantiems jūsų komandos, o <strong>Dev</strong> – kodavimo sesijoms, laukiančioms jūsų atsakymo. Jį matote iš bet kurios Nessie vietos.",
       "Atidarius pokalbį, tai, ką jis rodo, pažymima kaip perskaityta. Atsakymai gijoje lieka neperskaityti, kol neatidarote tos gijos; virš jų esanti žinutė rodo, kiek jų yra.",
-      "<strong>Gijos</strong> išvardija gijas, kuriose dalyvaujate. Gija pažymima kaip perskaityta, kai naujausi jos atsakymai atsiranda jūsų ekrane arba kai paspaudžiate <strong>Žymėti kaip perskaitytą</strong>. Kai įjungta <strong>Tik neperskaitytos</strong>, ką tik perskaityta gija lieka savo vietoje, kol paliekate sąrašą.",
-      "Kanale, kuriame agentai dirba savo pokalbiuose, skaičius gali priklausyti jiems, o ne paties kanalo žinutėms. <strong>Pokalbiai</strong> dešiniajame kanalo krašte rodo, kiek yra neperskaitytų, ir juos išvardija.",
+      "Norėdami iškart išvalyti visą kanalą, meniu pasirinkite <strong>Žymėti kaip perskaitytą</strong> iš <strong>⋯</strong> jo eilutėje arba kanalo viršuje. Projekto eilutė tą patį padaro su kiekvienu jo kanalu. Pažymima viskas, ką ten galite skaityti, įskaitant joje esančius pokalbius ir gijas.",
+      "<strong>Gijos</strong> išvardija gijas, kuriose dalyvaujate. Gija pažymima kaip perskaityta, kai naujausi jos atsakymai atsiranda jūsų ekrane arba kai paspaudžiate <strong>Žymėti kaip perskaitytą</strong>; <strong>Žymėti viską kaip perskaitytą</strong> išvalo visą sąrašą. Kai įjungta <strong>Tik neperskaitytos</strong>, ką tik perskaityta gija lieka savo vietoje, kol paliekate sąrašą.",
+      "Kanale, kuriame agentai dirba savo pokalbiuose, skaičius gali priklausyti jiems, o ne paties kanalo žinutėms. Eilutė virš žinutės lauko nurodo, kiek ten neperskaitytų, o <strong>Rodyti pokalbius</strong> juos atidaro. <strong>Pokalbiai</strong> dešiniajame kanalo krašte arba telefone jo viršuje rodo tą patį skaičių ir juos išvardija.",
       "Niekas nepažymima kaip perskaityta, kol Nessie yra fone esančiame skirtuke arba sumažintame lange. Kol įjungtas <strong>Fokusas</strong>, skaičiai paslėpti."
+    ]
+  },
+  "notifications": {
+    "title": "Sužinokite, kas jums pranešama",
+    "items": [
+      "Nauja žinutė kanale, kuriam priklausote, tiesioginė žinutė ir paminėjimas jums praneša: jūsų įrenginiai gauna pranešimą, o atidarytame Nessie lange rodoma juosta. Pokalbis, į kurį žiūrite, lieka tylus.",
+      "Atsakymas gijoje praneša gijos dalyviams: tam, kas parašė pirmąją žinutę, atsakė arba buvo paminėtas. Likusi kanalo dalis netrikdoma.",
+      "Kai agentas atsako, o niekas nelaukia (priminimas, tvarkaraštis, paleidiklis, darbas su užduotimi), jis praneša tam, kam dirbo. Pokalbyje tik tarp jūsų ir agento tai esate jūs.",
+      "Patvirtinimo prašymas ir pasibaigusio termino Klientų užduotis jums praneša skiltyje <strong>Priskirtas darbas</strong>. Pranešime tik parašyta, kad kažkas laukia; atidarykite jį ir pamatysite, kas.",
+      "<strong>Nustatymai › Pranešimai</strong> nusprendžia, kas jus trikdo: <strong>Pranešti man apie</strong> turi jungiklį kiekvienai rūšiai, o <strong>Tylos valandos</strong> nutildo visus pranešimus tam tikrą dienos dalį. Abu galioja telefonui ir juostai atidarytame Nessie lange. Neperskaitytų skaičiai skaičiuojami toliau.",
+      "Nutildžius kanalą, jo pranešimai sustoja visur; paminėjimas jame vis tiek pasiekia jūsų varpelį. Skelbimas pasiekia savo auditoriją, net kai <strong>Kanalų žinutės</strong> ir <strong>Paminėjimai</strong> išjungti.",
+      "Varpelyje yra viskas, kas skirta jums, ir jis atsinaujina vykstant įvykiams. Puslapyje <strong>Įspėjimai</strong> įspėjimas pažymimas kaip perskaitytas, kai pabuvo jūsų ekrane; kai įjungta <strong>Tik neperskaitytos</strong>, jis lieka, kol jį atidarote."
     ]
   },
   "watch": {
