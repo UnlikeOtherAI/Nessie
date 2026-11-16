@@ -105,9 +105,11 @@ lifetimes, permission/recovery behavior, checks and platform limitations.
 
 The Android IME (`DictationKeyboard`) records with `AudioRecord` at 16 kHz mono
 (voice-recognition source) until **Stop and insert**, up to an hour, which stops
-as if pressed. `PcmSegmenter` cuts the recording by the Notes rule: a segment
-closes at 30 seconds, or at 15 seconds or more once half a second stays below
-1% of full scale; only the open segment is in memory. Each closed segment is
+as if pressed. `PcmSegmenter` cuts the recording by the shared rule: a segment
+closes at 15 seconds or more once half a second stays at |s16| ≤ 327; at 30
+seconds without such a pause it splits at the centre of the quietest 20 ms of
+the last 5 seconds and carries the rest forward, so no word is cut mid-sound
+and no sample is lost. Only the open segment is in memory. Each closed segment is
 recognized on the keyboard's single background thread while the person keeps
 talking, without a core session; more than two segments waiting fails the
 dictation instead of dropping audio. Tap **Dictate** to start; a level bar and
