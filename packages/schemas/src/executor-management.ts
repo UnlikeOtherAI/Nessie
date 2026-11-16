@@ -27,3 +27,7 @@ export const ExecutorAttentionSummarySchema = z.object({
   }).strict()),
 }).strict()
 export type ExecutorAttentionSummary = z.infer<typeof ExecutorAttentionSummarySchema>
+
+/** How many coding sessions wait on the reader for an answer they can give: the Dev button's number. */
+export const ExecutorSessionsWaitingCountSchema = z.object({ count: z.number().int().nonnegative() }).strict()
+export type ExecutorSessionsWaitingCount = z.infer<typeof ExecutorSessionsWaitingCountSchema>

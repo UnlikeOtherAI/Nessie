@@ -293,8 +293,8 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   badge becomes quieter. All doorways navigate to `/alerts` through the web's
   existing handler and authorization.
 - **`nessie:attention { badges }`** carries one unread count per section, keyed
-  by the same registry section names (`{ channels, knowledge, projects }`
-  today; a section the admin does not count is absent and reads as 0). It
+  by the same registry section names (`{ channels, comms, dev, knowledge,
+  projects }` today; a section the admin does not count is absent and reads as 0). It
   replaced the old `{ assignedWork, channels, knowledge, total }` shape, whose
   keys were a vocabulary of their own; `total` stays local to the admin, where
   the desktop and browser app badges read it. The same counts
@@ -304,6 +304,23 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   project shortcut says everything waiting in that project. One function
   feeds all of them, so the app icon's number is the sum of the numbers a
   person can see inside the window.
+- **Clients and Dev count their own waiting work.** `comms` is the customer
+  conversations waiting on the reader's selected team, each once
+  (`GET /api/comms/conversations/attention-count`, the same clause and
+  authorization as the per-account `account-attention` read the Clients menu
+  badges its accounts with); `dev` is the reader's own coding sessions holding
+  a request they can answer here (`GET /api/executor-sessions/waiting-count`,
+  the session list's authorization, the rule Dev's session rows badge by).
+  Each is one bounded read on a 30-second clock, re-read sooner by
+  `comms.updated` and `executor.session.changed` on the shell's activity
+  socket. A section the reader does not have (`useSectionFeatures`, so Dev
+  outside the superuser preview) is never asked about and reads 0; Focus asks
+  about neither. Inside the menus, a computer's row badges its sessions
+  waiting on the reader and Contact forms badges the messages nobody in the
+  team has opened. Mailbox rows carry no count: the mailbox list holds none,
+  and a badge never costs a call to a mail provider. The route-mocked
+  `test:e2e:section-counts` suite covers the buttons, the native message and
+  the Contact forms row.
 - **Android hardware Back installs on every Android form factor.**
   `shouldInstallNativeBackHandler` (`mobile/src/lib/native-phone-navigation.ts`)
   is just `isAndroid` now — it used to also require the iOS-only

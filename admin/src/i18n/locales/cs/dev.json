@@ -74,6 +74,9 @@
     "running_one": "{{count}} běží zde",
     "running_few": "{{count}} běží zde",
     "running_other": "{{count}} běží zde",
+    "waiting_one": "{{count}} relace čeká na vaši odpověď",
+    "waiting_few": "{{count}} relace čekají na vaši odpověď",
+    "waiting_other": "{{count}} relací čeká na vaši odpověď",
     "none": "Zatím není připojen žádný počítač."
   },
   "monitor": {

@@ -164,6 +164,10 @@ suggestions, and alert reads use the [page-loading gates](page-loading.md). Pers
 Whether a screen moves while its reads arrive is measured by the local headless
 `@nessie/admin test:e2e:loading-stability` suite ([loading stability](loading-stability.md)).
 
+## Section counts
+
+Clients and Dev section-button counts follow [section counts](focused-gates/section-counts.md).
+
 ## Optional product counts
 
 `pnpm exec turbo run test:product-usage --filter=@nessie/admin --concurrency=2`

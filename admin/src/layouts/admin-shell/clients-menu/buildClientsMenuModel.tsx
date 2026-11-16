@@ -150,6 +150,8 @@ export type ClientsMenuInput = {
   mailboxes?: readonly ClientsMenuMailbox[] | undefined
   /** The team's lists, oldest first; absent until the read lands. */
   lists?: readonly ClientsMenuList[] | undefined
+  /** Contact form messages nobody in the team has opened yet; absent until the read lands. */
+  unreadSubmissions?: number | undefined
   mailboxOrder?: readonly string[]
   /**
    * The Outbox section, above the Inbox: messages agents prepared for a person
@@ -203,6 +205,7 @@ export const buildClientsMenuModel = ({
   t,
   teamOpenCounts,
   teams,
+  unreadSubmissions,
 }: ClientsMenuInput): SidebarMenuModel => {
   const section = commsMenuSection(pathname)
   const sortedTeams = [...teams].sort((a, b) => compareClientsNames(a.name, b.name) || a.id.localeCompare(b.id))
@@ -366,8 +369,13 @@ export const buildClientsMenuModel = ({
         )]
       : []),
     // The forms on the team's websites that people write in through; each fills a list of its own.
-    page('contacts:forms', t.comms('navigation.contactForms'), 'message', '/comms/contact-forms',
+    // Its badge is the messages nobody in the team has opened: what is waiting there.
+    { ...page('contacts:forms', t.comms('navigation.contactForms'), 'message', '/comms/contact-forms',
       pathname === '/comms/contact-forms' || pathname.startsWith('/comms/contact-forms/')),
+    badge: unreadSubmissions ? {
+      count: unreadSubmissions, label: t.comms('menu.unreadSubmissions', { count: unreadSubmissions }),
+      testId: 'clients-contact-forms-unread',
+    } : undefined },
     // The team's lists, each a door onto its members. Renaming and deleting
     // are the row's own "⋯", so a list with nothing in it is still one row.
     ...(lists && lists.length > 0

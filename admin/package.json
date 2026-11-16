@@ -255,6 +255,7 @@
     "test:e2e:model-subscription-deepseek": "node e2e/model-subscription-deepseek/run.mjs",
     "test:e2e:navigation": "node e2e/navigation/run.mjs",
     "test:e2e:unread-badges": "node e2e/unread-badges/run.mjs",
+    "test:e2e:section-counts": "node e2e/section-counts/run.mjs",
     "test:e2e:read-cache": "node e2e/read-cache/run.mjs",
     "test:e2e:organization-theme": "node e2e/organization-theme/run.mjs",
     "test:e2e:popover-dismiss": "node e2e/overlay-layer/outside-press.mjs",

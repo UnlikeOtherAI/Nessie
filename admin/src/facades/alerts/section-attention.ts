@@ -1,7 +1,13 @@
 import { useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { ExecutorSessionsWaitingCountSchema } from '@nessie/schemas'
 
+import { useApiClient } from '../../providers/ApiClientProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
+import { useSectionFeatures } from '../../providers/useSectionFeatures'
 import { useChannels } from '../channels/hooks'
+import { SECTION_COUNT_POLL_MS, useCommsAttentionCount } from '../comms/overview'
+import { executorKeys } from '../executors/keys'
 import { useAttentionSummary, type AttentionSummary } from './hooks'
 
 /**
@@ -15,7 +21,7 @@ import { useAttentionSummary, type AttentionSummary } from './hooks'
  * vocabulary `nessie:screen` posts (docs/navigation/overview.md §9/§10); the
  * names are spelled here because a facade may not import the navigation layer.
  */
-export type CountedSection = 'channels' | 'knowledge' | 'projects'
+export type CountedSection = 'channels' | 'comms' | 'dev' | 'knowledge' | 'projects'
 
 export type SectionAttention = {
   badges: Record<CountedSection, number>
@@ -26,11 +32,20 @@ export type SectionAttention = {
 
 type CountedChannel = { projectId?: string | null; unreadCount?: number }
 
+/**
+ * The two sections whose number is a read of their own: Clients, the
+ * customer conversations waiting on the reader's team, and Dev, the coding
+ * sessions waiting on the reader's answer. Absent while unread or not the
+ * reader's section.
+ */
+export type SectionReads = { comms?: number | undefined; dev?: number | undefined }
+
 // Projects and Docs do not own another unread store: this combines the channel
-// records with the server-owned alert summary.
+// records with the server-owned alert summary and the two sections' own reads.
 export const sectionAttentionCounts = (
   channels: readonly CountedChannel[],
   attention: Pick<AttentionSummary, 'assignedWork' | 'knowledge'> | undefined,
+  reads: SectionReads = {},
 ): SectionAttention => {
   const projects: Record<string, number> = {}
   const add = (projectId: string, count: number): void => {
@@ -47,28 +62,55 @@ export const sectionAttentionCounts = (
   }
   const assignedWork = attention?.assignedWork.total ?? 0
   const knowledge = attention?.knowledge.total ?? 0
+  const comms = reads.comms ?? 0
+  const dev = reads.dev ?? 0
   return {
-    badges: { channels: channelCount, knowledge, projects: assignedWork },
+    badges: { channels: channelCount, comms, dev, knowledge, projects: assignedWork },
     projects,
-    total: channelCount + assignedWork + knowledge,
+    total: channelCount + comms + dev + assignedWork + knowledge,
   }
 }
 
 const QUIET: SectionAttention = {
-  badges: { channels: 0, knowledge: 0, projects: 0 },
+  badges: { channels: 0, comms: 0, dev: 0, knowledge: 0, projects: 0 },
   projects: {},
   total: 0,
 }
 const NO_CHANNELS: readonly CountedChannel[] = []
 
-/** The counts as they stand; nothing calls out while Focus is on. */
+/**
+ * The Dev button's number: the reader's coding sessions waiting on an answer
+ * they can give here. One small read on a half-minute clock; a session change
+ * on the activity socket re-reads it sooner (`executorKeys.waitingCount`).
+ */
+const useDevWaitingCount = (enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery({
+    queryKey: executorKeys.waitingCount, enabled, refetchInterval: SECTION_COUNT_POLL_MS,
+    queryFn: async () => ExecutorSessionsWaitingCountSchema.parse(
+      await api.get('/api/executor-sessions/waiting-count'),
+    ).count,
+  })
+}
+
+/**
+ * The counts as they stand; nothing calls out while Focus is on. A section
+ * the reader does not have is never asked about, so it costs no request.
+ */
 export const useSectionAttention = (): SectionAttention => {
   const { focusModeEnabled } = useFocusMode()
+  const sections = useSectionFeatures()
   const { data: channels = NO_CHANNELS } = useChannels()
   const { data: attention } = useAttentionSummary()
+  const commsShown = sections.enabled('comms')
+  const devShown = sections.enabled('dev')
+  const { data: comms } = useCommsAttentionCount(!focusModeEnabled && commsShown)
+  const { data: dev } = useDevWaitingCount(!focusModeEnabled && devShown)
   return useMemo(
-    () => (focusModeEnabled ? QUIET : sectionAttentionCounts(channels, attention)),
-    [attention, channels, focusModeEnabled],
+    () => (focusModeEnabled ? QUIET : sectionAttentionCounts(channels, attention, {
+      comms: commsShown ? comms : undefined, dev: devShown ? dev : undefined,
+    })),
+    [attention, channels, comms, commsShown, dev, devShown, focusModeEnabled],
   )
 }
 

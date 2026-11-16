@@ -3,13 +3,13 @@ import {
   exchangeExecutorSessionViews, readExecutorSessionView, listExecutorHostSessions,
   requestExecutorSessionAction, readExecutorSessionAction,
   changeExecutorSessionShare, publishExecutorSessionChanges,
-  listExecutorSessionCatalog, readExecutorT3Catalog,
+  listExecutorSessionCatalog, readExecutorT3Catalog, countExecutorSessionsWaitingOnReader,
 } from '@nessie/executor-manage'
 import {
   ExecutorSessionActionBodySchema, ExecutorSessionActionStatusSchema,
   ExecutorSessionViewExchangeSchema, ExecutorSessionViewOffersSchema, ExecutorSessionViewResponseSchema,
   ExecutorHostSessionListSchema, ExecutorSessionSharesSchema, PaginationParamsSchema,
-  ExecutorSessionCatalogQuerySchema, ExecutorSessionCatalogSchema,
+  ExecutorSessionCatalogQuerySchema, ExecutorSessionCatalogSchema, ExecutorSessionsWaitingCountSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -67,6 +67,16 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     reply.header('Cache-Control', 'no-store')
     const page = await listExecutorHostSessions(deps.prisma, actor, query.executorId, query)
     return createApiResponse(ExecutorHostSessionListSchema.parse(page.data), page.meta)
+  })
+  // The Dev button's number, read from every screen: the list above's
+  // authorization, counting the sessions waiting on this reader's answer.
+  app.get('/api/executor-sessions/waiting-count', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    reply.header('Cache-Control', 'no-store')
+    return createApiResponse(ExecutorSessionsWaitingCountSchema.parse({
+      count: await countExecutorSessionsWaitingOnReader(deps.prisma, actor),
+    }))
   })
   const sharePath = '/api/executors/:executorId/coding-sessions/:sessionId/shares'
   app.get(sharePath, async (request, reply) => {

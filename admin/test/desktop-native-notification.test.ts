@@ -82,7 +82,7 @@ test('uses one channel, project, and knowledge total for every badge', () => {
   )
   assert.deepEqual(counts, {
     // Keyed by surface-registry section, the vocabulary `nessie:screen` uses.
-    badges: { channels: 5, knowledge: 5, projects: 4 },
+    badges: { channels: 5, comms: 0, dev: 0, knowledge: 5, projects: 4 },
     // A project shortcut says everything waiting in that project.
     projects: { delivery: 11, website: 1 },
     total: 14,

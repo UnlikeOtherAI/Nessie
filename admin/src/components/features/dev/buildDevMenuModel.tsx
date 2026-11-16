@@ -91,7 +91,7 @@ const taskRow = (task: DevTask, input: DevMenuInput): SidebarMenuItem => {
     }),
     // Only a request this reader can answer here is an alert: one waiting in
     // another client, or on somebody else's session, is news, not a task.
-    badge: task.pending?.answerable && !task.shared
+    badge: waitsOnReader(task)
       ? { count: task.pending.count, label: pending ?? undefined, testId: `dev-task-pending-${task.id}` }
       : undefined,
     id: task.id,
@@ -172,14 +172,26 @@ const parkedGroup = (stage: 'idle' | 'finished', input: DevMenuInput): SidebarMe
  * says so there, because the row's job is to tell a person whether to send
  * work to it.
  */
+/**
+ * A session waits on this reader when it holds a request they can answer
+ * here: their own, not finished. The same rule badges the session's own row.
+ */
+const waitsOnReader = (task: DevTask): boolean =>
+  task.stage === 'attention' && Boolean(task.pending?.answerable) && !task.shared
+
 const computerRow = (computer: DevComputer, input: DevMenuInput): SidebarMenuItem => {
   const online = computer.status === 'online' || computer.status === 'draining'
+  // How many of its sessions wait on the reader, said on the computer's row.
+  const waiting = input.tasks.attention.filter((task) => task.computerId === computer.id && waitsOnReader(task)).length
   const line = online
     ? input.more || input.state.status !== 'ready' || computer.running === 0 ? input.t('monitor.online')
       : input.t('computer.running', { count: computer.running })
     : input.t(`presence.${computer.status}`)
   return {
     ariaLabel: input.t('computer.label', { name: computer.name, readings: line }),
+    badge: waiting ? {
+      count: waiting, label: input.t('computer.waiting', { count: waiting }), testId: `dev-computer-waiting-${computer.id}`,
+    } : undefined,
     id: `dev-computer-${computer.id}`,
     kind: 'row',
     label: computer.name,

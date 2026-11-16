@@ -70,6 +70,8 @@
     "label": "{{name}} — {{readings}}",
     "running_one": "{{count}} en marcha aquí",
     "running_other": "{{count}} en marcha aquí",
+    "waiting_one": "{{count}} sesión espera tu respuesta",
+    "waiting_other": "{{count}} sesiones esperan tu respuesta",
     "none": "Todavía no hay ningún ordenador conectado."
   },
   "monitor": {

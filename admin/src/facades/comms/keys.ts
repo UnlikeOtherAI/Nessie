@@ -28,6 +28,8 @@ export const customerCommsKeys = {
   websiteChatFolders: (endpointId: string) => ['customer-comms', 'website-chat', endpointId, 'folders'] as const,
   metaConnectSession: (id: string) => ['customer-comms', 'meta', 'connect', id] as const,
   accountAttention: ['customer-comms', 'counts', 'account-attention'] as const,
+  /** The Clients button's one number, read from every screen. */
+  attentionCount: ['customer-comms', 'counts', 'attention-count'] as const,
   countsRoot: ['customer-comms', 'counts'] as const,
   counts: (teamId: string) => ['customer-comms', 'counts', teamId] as const,
   stageCounts: (teamId: string) => ['customer-comms', 'counts', 'stages', teamId] as const,

@@ -48,6 +48,24 @@ export const listExecutorHostSessions = async (
   })) }
 }
 
+/** The wire statuses of work that is over; a request it left behind waits on nobody. */
+const FINISHED_SESSION_STATUSES = ['closed', 'failed', 'interrupted']
+
+/**
+ * How many coding sessions wait on this reader for an answer they can give
+ * here: the Dev button's number. The same sessions `listExecutorHostSessions`
+ * answers, narrowed to the reader's own computers — a request on somebody
+ * else's session is theirs to answer — that are not finished and hold an
+ * answerable request. It counts what Dev's rows badge, one per session.
+ */
+export const countExecutorSessionsWaitingOnReader = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext,
+): Promise<number> => prisma.executorHostSession.count({ where: { AND: [
+  await sessionAccessWhere(prisma, actor),
+  { executor: { pairingOwnerUserId: actor.actor.actorId } },
+  { pendingKind: { not: null }, pendingAnswerable: true, status: { notIn: FINISHED_SESSION_STATUSES } },
+] } })
+
 export const listExecutorSessionShares = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, input: HostSessionId,
 ) => {

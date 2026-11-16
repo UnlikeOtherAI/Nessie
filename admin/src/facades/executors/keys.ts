@@ -41,6 +41,12 @@ export const executorKeys = {
     ['executors', 'session-catalog', context, source, executorId ?? 'all'] as const,
   /** The host sessions the viewer may open, on one machine or on every one. */
   hostSessions: (executorId?: string) => ['executors', 'host-sessions', executorId ?? 'all'] as const,
+  /**
+   * The Dev button's number: sessions waiting on the reader's answer. Under
+   * every-machine `hostSessions()`, so a session change that re-reads the
+   * lists (`applySessionChange`) re-reads it too.
+   */
+  waitingCount: ['executors', 'host-sessions', 'all', 'waiting-count'] as const,
   /** Who a session's owner shared its view with. */
   sessionShares: (executorId: string, sessionId: string) =>
     ['executors', executorId, 'session', sessionId, 'shares'] as const,
