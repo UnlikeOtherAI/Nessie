@@ -84,7 +84,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
         includeSystemManaged: true, sourceActor: actorContext,
       }, listQuery.listTab, { ...listQuery, q: listQuery.q || undefined,
         catalogue: listQuery.projection !== 'list-row' })
-      const owners = await hydrateAgentOwnerNames(deps, actorContext, page.data)
+      const owners = await hydrateAgentOwnerNames(deps, actorContext, page.data, listQuery.projection === 'list-row')
       if (listQuery.listTab !== 'all' || listQuery.projection !== 'list-row') {
         return createApiResponse(AgentCatalogueRecordSchema.array().parse(owners), page.meta)
       }

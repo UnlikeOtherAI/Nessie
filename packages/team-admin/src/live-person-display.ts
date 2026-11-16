@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import type { TeamMemberRecord, UoaSessionIdentity } from '@nessie/schemas'
 import { createLiveOrganizationCache, liveCacheKey } from '@nessie/runtime'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
@@ -16,6 +16,7 @@ export type LivePersonDisplayInput = {
 }
 export type LivePersonDisplayResolver = {
   resolve(prisma: DisplayPrisma, input: LivePersonDisplayInput): Promise<LivePersonDisplay[]>
+  resolvePage?(prisma: Pick<PrismaClient, '$queryRaw'>, input: LivePersonDisplayInput): Promise<LivePersonDisplay[]>
   invalidateOrganization(externalOrgId: string): void
 }
 
@@ -82,5 +83,43 @@ export const createLivePersonDisplayResolver = (deps: UoaRosterDeps = {}): LiveP
       })
     })
   }
-  return { resolve, invalidateOrganization: externalOrgId => displays.invalidateOrganization(externalOrgId) }
+  const resolvePage = async (prisma: Pick<PrismaClient, '$queryRaw'>, input: LivePersonDisplayInput) => {
+    const ids = [...new Set(input.userIds)]
+    if (!ids.length) return []
+    if (ids.length > 1000) throw new UoaRosterUnavailableError('The requested people page is too large.')
+    const rows = await prisma.$queryRaw<Array<{ organization: { externalOrgId: string | null };
+      team: { externalTeamId: string } | null; people: Array<{ id: string; uoaSub: string | null;
+        displayName: string | null; email: string | null; avatarUrl: string | null;
+        avatarAttachmentId: string | null; localActive: boolean }> }>>(Prisma.sql`
+      SELECT jsonb_build_object('externalOrgId', o.external_org_id) AS organization,
+        CASE WHEN t.id IS NOT NULL AND t.external_org_id = o.external_org_id AND p.id IS NOT NULL
+          THEN jsonb_build_object('externalTeamId', t.external_team_id) END AS team,
+        COALESCE((SELECT jsonb_agg(jsonb_build_object('id', u.id, 'uoaSub', u.uoa_sub,
+          'displayName', CASE WHEN u.uoa_sub IS NULL THEN u.display_name END,
+          'email', CASE WHEN u.uoa_sub IS NULL THEN u.email END,
+          'avatarUrl', CASE WHEN u.uoa_sub IS NULL THEN u.avatar_url END,
+          'avatarAttachmentId', CASE WHEN u.uoa_sub IS NULL THEN u.avatar_attachment_id END,
+          'localActive', EXISTS (SELECT 1 FROM organization_members m WHERE m.organization_id = o.id
+            AND m.user_id = u.id AND m.deactivated_at IS NULL)
+            AND EXISTS (SELECT 1 FROM team_members m
+              WHERE m.team_id = ${input.teamId}::uuid AND m.user_id = u.id)))
+          FROM users u WHERE u.id IN (${Prisma.join(ids.map(id => Prisma.sql`${id}::uuid`))})), '[]'::jsonb) AS people
+      FROM organizations o LEFT JOIN teams t ON t.id = ${input.teamId}::uuid
+        AND t.external_team_id IS NOT NULL
+      LEFT JOIN projects p ON p.id = t.project_id AND p.organization_id = o.id
+      WHERE o.id = ${input.organizationId}::uuid
+    `)
+    const source = rows[0]
+    // Reuse the canonical resolver, including its identity fence, UOA paging,
+    // bounded display cache and unavailable/error contracts. Only IO is batched.
+    const references = {
+      organization: { findUnique: async () => source?.organization ?? null },
+      team: { findFirst: async () => source?.team ?? null },
+      user: { findMany: async () => source?.people.filter(person => source.organization.externalOrgId
+        ? true : person.uoaSub === null && person.localActive) ?? [] },
+    } as unknown as DisplayPrisma
+    return resolve(references, input)
+  }
+  return { resolve, resolvePage,
+    invalidateOrganization: externalOrgId => displays.invalidateOrganization(externalOrgId) }
 }

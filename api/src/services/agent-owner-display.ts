@@ -5,11 +5,14 @@ import type { RouteDeps } from '../routes/types.js'
 /** Project an already-authorized index page; identity display never grants access. */
 export const hydrateAgentOwnerNames = async <T extends Pick<AgentRecord, 'owner'>>(
   deps: Pick<RouteDeps, 'prisma' | 'personDisplays'>, actor: AuthorizedActionContext, rows: T[],
+  page = false,
 ): Promise<T[]> => {
   const userIds = [...new Set(rows.flatMap(row => row.owner ? [row.owner.userId] : []))]
   if (!userIds.length) return rows
-  const people = await deps.personDisplays.resolve(deps.prisma, { organizationId: actor.tenant.organizationId,
-    teamId: selectedTeamIdOf(actor.tenant), identity: actor.actionContext.uoaIdentity, userIds })
+  const input = { organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
+    identity: actor.actionContext.uoaIdentity, userIds }
+  const people = page && deps.personDisplays.resolvePage
+    ? await deps.personDisplays.resolvePage(deps.prisma, input) : await deps.personDisplays.resolve(deps.prisma, input)
   const byUserId = new Map(people.map(person => [person.userId, person]))
   return rows.map(row => {
     if (!row.owner) return row
