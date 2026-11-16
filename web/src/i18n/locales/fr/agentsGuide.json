@@ -4,7 +4,7 @@
     "title": "Où le trouver",
     "items": [
       "<strong>Admin</strong> dans la barre de gauche → <strong>Agents</strong>. La liste comporte trois onglets : <strong>Mes agents</strong>, <strong>Partagés</strong> et <strong>Intégrés</strong>.",
-      "<strong>Nouvel agent</strong>, en haut de cette liste, ou le menu <strong>Créer</strong> → <strong>Agent</strong>, en crée un nouveau.",
+      "<strong>Embaucher un agent</strong>, en haut de cette liste, ou le menu <strong>Créer</strong> → <strong>Agent</strong>, lance la même démarche.",
       "Sélectionnez un agent dans la liste pour ouvrir sa page. <strong>Ouvrir la conversation</strong>, sur cette page, permet de lui parler.",
       "Dans une conversation avec un seul agent, <strong>Ouvrir la page de l’agent</strong>, dans la barre de titre, ouvre sa page. Sur un petit écran, il se trouve dans <strong>Autres actions de la page</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Votre Assistant personnel.</strong> Chacun en a un. Sa conversation vous est privée, et il y travaille avec vos droits : vos documents, vos comptes, vos projets.",
       "<strong>Les agents intégrés.</strong> Signalés par <strong>Fourni par Nessie</strong>, ils sont les mêmes dans chaque équipe. Chacun a avec vous une conversation privée, y travaille avec vos droits et ne change que lorsque Nessie est mis à jour.",
-      "<strong>Vos propres agents.</strong> Ceux que votre équipe crée. Un agent privé apparaît sous <strong>Mes agents</strong> ; un agent partagé sous <strong>Partagés</strong>."
+      "<strong>Vos propres agents.</strong> Ceux que vous embauchez. Un agent qui travaille rien que pour vous apparaît sous <strong>Mes agents</strong> ; un agent qui travaille pour toute l’équipe apparaît sous <strong>Partagés</strong>."
     ],
     "builtInIntro": "Les agents intégrés sont :",
     "builtIn": [
-      "<strong>Agent Designer</strong> — conçoit et configure avec vous des agents et des équipes d’agents.",
+      "<strong>Responsable RH</strong> — embauche et configure avec vous des agents et des équipes d’agents.",
       "<strong>Delivery Manager</strong> — mène un résultat demandé de la planification au travail des spécialistes, à la vérification puis à la livraison.",
       "<strong>Project Manager</strong> — organise les tableaux de projet et décide quels agents traitent les tickets, et comment.",
       "<strong>Dashboard Designer</strong> — construit des tableaux de bord à partir de vos données.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Créer un agent avec l’Agent Designer",
-    "intro": "Le moyen le plus rapide consiste à décrire l’agent et à laisser l’Agent Designer le configurer.",
+    "title": "Embaucher un agent avec le Responsable RH",
+    "intro": "Le moyen le plus rapide consiste à dire au Responsable RH ce qui vous prend du temps, ou le travail à confier.",
     "steps": [
-      "Ouvrez <strong>Admin</strong> → <strong>Agents</strong> → <strong>Nouvel agent</strong>. L’onglet <strong>Créer</strong> est ouvert.",
-      "Dans la conversation, décrivez l’agent avec vos mots : à quoi il sert, avec qui il travaille et ce qu’il ne doit jamais faire.",
-      "L’Agent Designer demande ce qu’il lui reste à savoir et remplit le <strong>Brouillon</strong> à côté de la conversation : nom, rôle, instructions, modèle, accès au web et personnes autorisées à l’utiliser.",
+      "Ouvrez <strong>Admin</strong> → <strong>Agents</strong> → <strong>Embaucher un agent</strong>. <strong>Décrire la mission</strong> est ouvert.",
+      "Dans la conversation, décrivez la mission avec vos mots : ce qu’il y a à faire, avec qui l’agent travaille et ce qu’il ne doit jamais faire.",
+      "Le Responsable RH demande ce qu’il lui reste à savoir, et peut vous proposer de regarder un système que votre équipe a connecté. Il vous recommande ensuite un agent prêt à l’emploi de la Boutique d’agents, ou en configure un nouveau et remplit le <strong>Brouillon</strong> à côté de la conversation : nom, rôle, instructions, modèle, accès au web et pour qui il travaille.",
       "Modifiez n’importe quel élément du brouillon avec <strong>Modifier les détails</strong>, ou poursuivez la conversation. <strong>Recommencer</strong> le vide.",
-      "Appuyez sur <strong>Créer l’agent</strong>. Votre conversation avec le nouvel agent s’ouvre, et il est prêt à travailler. Si la conversation ne s’ouvre pas, choisissez <strong>Ouvrir la conversation</strong> pour réessayer avec l’agent déjà créé."
+      "Choisissez pour qui il travaille, <strong>Moi uniquement</strong> ou <strong>Toute l’équipe</strong>, puis appuyez sur <strong>Embauchez-moi</strong>. Votre conversation avec le nouvel agent s’ouvre, et il est prêt à travailler. Si la conversation ne s’ouvre pas, choisissez <strong>Ouvrir la conversation</strong> pour réessayer avec l’agent que vous venez d’embaucher."
     ],
-    "continue": "<strong>Poursuivre dans la conversation</strong> transfère l’échange dans votre propre conversation avec l’Agent Designer, avec le brouillon. Là, il peut aussi configurer plusieurs agents qui travaillent ensemble et vous montrer le plan avant tout enregistrement.",
-    "figureAlt": "Nouvel agent dans l’onglet Créer : la conversation avec l’Agent Designer d’un côté et l’agent en brouillon de l’autre",
-    "figureCaption": "Nouvel agent → Créer. Le brouillon se remplit au fur et à mesure que vous décrivez l’agent.",
-    "phoneAlt": "Nouvel agent sur un téléphone, avec la conversation de l’Agent Designer"
+    "continue": "<strong>Poursuivre dans la conversation</strong> transfère l’échange dans votre propre conversation avec le Responsable RH, avec le brouillon. Là, il peut aussi configurer plusieurs agents qui travaillent ensemble et vous montrer le plan avant tout enregistrement.",
+    "figureAlt": "Embaucher un agent avec Décrire la mission ouvert : la conversation avec le Responsable RH d’un côté et l’agent en brouillon de l’autre",
+    "figureCaption": "Embaucher un agent → Décrire la mission. Le brouillon se remplit au fur et à mesure que vous décrivez la mission.",
+    "phoneAlt": "Embaucher un agent sur un téléphone, avec la conversation du Responsable RH"
   },
   "advanced": {
     "title": "Régler chaque option vous-même",
     "steps": [
-      "Ouvrez <strong>Nouvel agent</strong> et choisissez l’onglet <strong>Avancé</strong>.",
+      "Ouvrez <strong>Embaucher un agent</strong> et choisissez <strong>Avancé</strong>.",
       "Sous <strong>Identité</strong>, donnez-lui un <strong>Nom</strong> et une <strong>Courte description</strong>, affichée à côté de son nom.",
       "Sous <strong>Ce qu’il fait</strong>, rédigez ses <strong>Instructions</strong> : à quoi il sert et comment il doit procéder.",
       "Sous <strong>Modèle</strong>, choisissez son niveau de capacité.",
-      "Sous <strong>Accès</strong>, activez <strong>Partagé avec l’équipe</strong> pour un agent que votre équipe peut utiliser dans les canaux, ou laissez-le désactivé pour que vous seul puissiez l’utiliser.",
-      "Sous <strong>Outils et applications</strong>, désactivez ce qu’il ne doit pas utiliser, puis appuyez sur <strong>Créer l’agent</strong>. Votre conversation avec le nouvel agent s’ouvre."
+      "Choisissez pour qui il travaille : <strong>Toute l’équipe</strong> pour un agent que votre équipe peut utiliser dans les canaux, ou <strong>Moi uniquement</strong> pour que vous seul puissiez l’utiliser.",
+      "Sous <strong>Outils et applications</strong>, désactivez ce qu’il ne doit pas utiliser, puis appuyez sur <strong>Embauchez-moi</strong>. Votre conversation avec le nouvel agent s’ouvre."
     ],
     "note": "Les outils intégrés sont activés, sauf si vous les désactivez ; les applications connectées et les outils protégés sont désactivés par défaut."
+  },
+  "hireFromStore": {
+    "title": "Embaucher un agent de la Boutique d’agents",
+    "intro": "La Boutique d’agents réunit des agents prêts à l’emploi publiés par des équipes. En embaucher un est plus rapide que de décrire la mission de zéro.",
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Agents</strong> → <strong>Boutique d’agents</strong> et trouvez un agent qui correspond à la mission.",
+      "Ouvrez-le pour lire ce qu’il fait. <strong>Ce qui est inclus</strong> liste ses instructions, ses documents et ses planifications, et <strong>Ce qu’il demandera</strong> liste les accès et les applications dont il a encore besoin.",
+      "Appuyez sur <strong>Embauchez-moi</strong>.",
+      "Choisissez pour qui il travaille : <strong>Moi uniquement</strong> ou <strong>Toute l’équipe</strong>. Ce choix ne peut plus être modifié après l’embauche.",
+      "Choisissez son <strong>Modèle</strong>, puis appuyez de nouveau sur <strong>Embauchez-moi</strong>."
+    ],
+    "result": "L’agent arrive sous forme de copie qui vous appartient, sans historique et avec ses planifications désactivées. Il peut encore avoir besoin d’un accès ou d’une application connectée ; sa page indique ce qui manque.",
+    "headOfHr": "Vous pouvez aussi dire au Responsable RH ce dont vous avez besoin. Il peut chercher dans la Boutique d’agents et embaucher un agent pour vous, directement dans la conversation."
   },
   "page": {
     "title": "La page de l’agent",
@@ -69,7 +82,7 @@
     "figureAlt": "La page d’un agent sur l’onglet À propos, avec la rangée d’onglets de À propos à Avancé",
     "figureCaption": "La page d’un agent. Chaque onglet correspond à une partie de sa configuration.",
     "assistantTitle": "Obtenir de l’aide pour modifier un agent",
-    "assistant": "Sur un agent que vous gérez, ouvrez <strong>Assistant</strong>, à l’extrême droite de la barre de titre, ou depuis <strong>Autres actions de la page</strong> sur un petit écran. L’<strong>Assistant de conception</strong>, mis en évidence, s’ouvre en premier. Demandez-lui de modifier les instructions, le nom, le rôle, le modèle ou les outils de l’agent. Vous pouvez passer à <strong>Aide</strong> pour des indications écrites, ou à <strong>Assistant</strong> pour une aide générale sur la page. Fermer puis rouvrir le panneau revient à l’Assistant de conception et conserve votre conversation et votre message en cours. L’Assistant de conception est disponible une fois les instructions chargées, sauf sur Compétences et Souvenirs."
+    "assistant": "Sur un agent que vous gérez, ouvrez <strong>Assistant</strong>, à l’extrême droite de la barre de titre, ou depuis <strong>Autres actions de la page</strong> sur un petit écran. Le <strong>Responsable RH</strong>, mis en évidence, s’ouvre en premier. Demandez-lui de modifier les instructions, le nom, le rôle, le modèle ou les outils de l’agent. Vous pouvez passer à <strong>Aide</strong> pour des indications écrites, ou à <strong>Assistant</strong> pour une aide générale sur la page. Fermer puis rouvrir le panneau revient au Responsable RH et conserve votre conversation et votre message en cours. Le Responsable RH est disponible une fois les instructions chargées, sauf sur Compétences et Souvenirs."
   },
   "instructions": {
     "title": "Dites-lui quoi faire",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Privé</strong> — vous seul pouvez voir l’agent et lui écrire, et il ne travaille que dans votre conversation privée avec lui.",
       "<strong>Partagé</strong> — l’agent peut travailler dans les canaux partagés. Les personnes qui voient ces canaux peuvent le trouver ; celles qui peuvent y publier peuvent l’interpeller. Ajoutez-le à un canal depuis <strong>Détails</strong> → <strong>Agents</strong> du canal.",
-      "Le choix entre agent privé et agent partagé se fait à la création et ne peut plus être modifié ensuite."
+      "Pour qui un agent travaille, vous seul ou toute l’équipe, se choisit à l’embauche et ne peut plus être modifié ensuite."
     ],
     "ownershipIntro": "<strong>Avancé</strong> → <strong>Accès</strong> → <strong>Qui peut l’utiliser</strong> indique qui gère l’agent :",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Transférer la propriété à l’équipe</strong> — toute personne qui peut atteindre l’agent par un canal peut alors modifier ses instructions, son modèle, ses outils et ses limites. Il apparaît comme <strong>Propriété de l’équipe</strong>.",
       "<strong>Reprendre la propriété</strong> — redonne à un agent appartenant à l’équipe un propriétaire personnel, de sorte que vous seul et les propriétaires et administrateurs de l’organisation puissiez le modifier."
     ],
-    "store": "Pour donner une copie à d’autres équipes, publiez-la dans la <strong>Boutique d’agents</strong> (<strong>Admin</strong> → <strong>Boutique d’agents</strong>). La publication crée une copie préparée : quiconque l’installe obtient un agent indépendant qui lui appartient, tandis que votre agent et ses accès restent les vôtres.",
+    "store": "Pour donner une copie à d’autres équipes, publiez-la dans la <strong>Boutique d’agents</strong> (<strong>Admin</strong> → <strong>Agents</strong> → <strong>Boutique d’agents</strong>). La publication crée une copie préparée : quiconque l’embauche obtient un agent indépendant qui lui appartient, tandis que votre agent et ses accès restent les vôtres.",
     "figureAlt": "L’Accès d’un agent, ouvert depuis Avancé : qui peut l’utiliser, qui peut le modifier et le bouton Transférer la propriété à l’équipe",
     "figureCaption": "Accès : qui peut utiliser l’agent et qui peut le modifier."
   },
@@ -208,7 +221,7 @@
       "Appuyez sur <strong>Ajouter un spécialiste</strong>. Plus tard, désactivez <strong>Disponible pour délégation</strong> pour cesser de lui confier du travail, ou <strong>Retirer</strong> le spécialiste de l’équipe."
     ],
     "notes": [
-      "L’Agent Designer peut concevoir toute l’équipe avec vous dans sa conversation, et montre le schéma avant de l’enregistrer.",
+      "Le Responsable RH peut concevoir toute l’équipe avec vous dans sa conversation, et montre le schéma avant de l’enregistrer.",
       "Un coordinateur ne prête jamais ses propres accès. Chaque spécialiste travaille avec sa propre configuration et avec les accès de la personne qui a fait la demande.",
       "Pour une seule tâche, un agent peut aussi lancer un assistant temporaire. Les auxiliaires apparaissent sous <strong>Avancé</strong> → <strong>Activité</strong> → <strong>Auxiliaires qu’il a lancés</strong> et ne sont jamais enregistrés dans l’équipe.",
       "Lorsqu’un travail est en cours, sélectionnez-le sur le schéma pour voir ses branches ; <strong>Arrêter le travail</strong> l’interrompt."

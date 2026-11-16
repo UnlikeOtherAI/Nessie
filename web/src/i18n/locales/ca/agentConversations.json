@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Cada targeta es respon una sola vegada. Una targeta que ningú no respon caduca i no passa res.",
-      "Algunes targetes ofereixen més d'una resposta. La proposta de l'Agent Dissenyador, per exemple, té <strong>Accepta</strong>, <strong>Edita</strong> i <strong>Refusa</strong>.",
+      "Algunes targetes ofereixen més d'una resposta. La proposta del Responsable de RH, per exemple, té <strong>Contracta'm</strong>, <strong>Edita</strong> i <strong>Refusa</strong>.",
       "Si ets la persona que ha d'aprovar però no pot veure aquella conversa, la targeta també arriba a la conversa del teu Assistent personal.",
       "Per al correu del teu propi Gmail, <strong>Aprova i no tornis a preguntar</strong> o <strong>Deixa de preguntar abans d'enviar correus</strong> (<strong>per avui</strong>, <strong>per 30 dies</strong> o <strong>fins que ho desactivi</strong>) desa una regla. Pots desfer-la a <strong>Comptes connectats</strong>. Mai no s'aplica a una programació ni a una automatització.",
       "No hi ha cap llista separada d'aprovacions. Sempre són a la conversa d'on venen."
     ],
-    "figureAlt": "Una targeta de l'Agent Dissenyador que proposa un agent de vendes, amb Accepta, Edita i Refusa",
+    "figureAlt": "Una targeta del Responsable de RH que proposa un agent de vendes, amb Contracta'm, Edita i Refusa",
     "figureCaption": "Una targeta és la pregunta i la resposta en un sol lloc."
   },
   "cards": {

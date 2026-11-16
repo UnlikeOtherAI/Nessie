@@ -4,7 +4,7 @@
     "title": "Di mana menemukannya",
     "items": [
       "<strong>Admin</strong> di bilah kiri → <strong>Agen</strong>. Daftarnya memiliki tiga tab: <strong>Milik saya</strong>, <strong>Bersama</strong>, dan <strong>Bawaan</strong>.",
-      "<strong>Agen baru</strong> di bagian atas daftar itu, atau menu <strong>Buat</strong> → <strong>Agen</strong>, untuk membuat agen baru.",
+      "<strong>Rekrut agen</strong> di bagian atas daftar itu, atau menu <strong>Buat</strong> → <strong>Agen</strong>, untuk memulai alur yang sama.",
       "Pilih agen di daftar untuk membuka halamannya. <strong>Buka percakapan</strong> di halaman itu untuk berbicara dengannya.",
       "Dalam percakapan dengan satu agen, <strong>Buka halaman agen</strong> di bilah judul membuka halamannya. Di layar kecil, tombol itu ada di bawah <strong>Tindakan halaman lainnya</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Asisten Pribadi Anda.</strong> Setiap orang memilikinya. Percakapannya bersifat pribadi bagi Anda, dan di sana ia bekerja dengan izin Anda: dokumen, akun, dan proyek Anda.",
       "<strong>Agen bawaan.</strong> Ditandai <strong>Disediakan oleh Nessie</strong> dan sama di setiap tim. Setiap agen memiliki percakapan pribadi dengan Anda, bekerja dengan izin Anda di sana, dan hanya berubah saat Nessie diperbarui.",
-      "<strong>Agen Anda sendiri.</strong> Agen yang dibuat tim Anda. Agen pribadi muncul di <strong>Milik saya</strong>; agen bersama muncul di <strong>Bersama</strong>."
+      "<strong>Agen Anda sendiri.</strong> Agen yang Anda rekrut. Agen yang hanya bekerja untuk Anda muncul di <strong>Milik saya</strong>; agen yang bekerja untuk seluruh tim muncul di <strong>Bersama</strong>."
     ],
     "builtInIntro": "Agen bawaan adalah:",
     "builtIn": [
-      "<strong>Perancang Agen</strong> — merancang dan menyiapkan agen serta tim agen bersama Anda.",
+      "<strong>Kepala HR</strong> — merekrut dan menyiapkan agen serta tim agen bersama Anda.",
       "<strong>Manajer Pengiriman</strong> — memimpin hasil yang diminta melalui perencanaan, pekerjaan spesialis, pemeriksaan, dan pengiriman.",
       "<strong>Manajer Proyek</strong> — mengatur papan proyek dan memutuskan agen mana yang mengerjakan tiket dan caranya.",
       "<strong>Perancang Dasbor</strong> — membangun dasbor dari data Anda.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Buat agen dengan Perancang Agen",
-    "intro": "Cara tercepat adalah menjelaskan agen tersebut dan membiarkan Perancang Agen menyiapkannya.",
+    "title": "Rekrut agen dengan Kepala HR",
+    "intro": "Cara tercepat adalah memberi tahu Kepala HR apa yang menyita waktu Anda atau pekerjaan yang perlu dikerjakan.",
     "steps": [
-      "Buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Agen baru</strong>. Tab <strong>Buat</strong> sudah terbuka.",
-      "Dalam obrolan, jelaskan agen itu dengan kata-kata Anda sendiri: untuk apa agen itu, siapa yang bekerja dengannya, dan apa yang tidak boleh pernah dilakukannya.",
-      "Perancang Agen menanyakan apa yang masih perlu ia ketahui dan mengisi <strong>Draf</strong> di samping obrolan: nama, peran, instruksi, model, akses web, dan siapa yang dapat menggunakannya.",
+      "Buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Rekrut agen</strong>. <strong>Jelaskan pekerjaan</strong> sudah terbuka.",
+      "Dalam obrolan, jelaskan pekerjaannya dengan kata-kata Anda sendiri: apa yang perlu dikerjakan, siapa yang bekerja dengan agen itu, dan apa yang tidak boleh pernah dilakukannya.",
+      "Kepala HR menanyakan apa yang masih perlu ia ketahui dan dapat meminta Anda melihat sistem yang telah dihubungkan tim Anda. Setelah itu ia merekomendasikan agen siap pakai dari Toko Agen, atau menyiapkan agen baru dan mengisi <strong>Draf</strong> di samping obrolan: nama, peran, instruksi, model, akses web, dan untuk siapa agen bekerja.",
       "Ubah apa pun di draf dengan <strong>Edit rincian</strong>, atau teruskan percakapan. <strong>Mulai ulang</strong> mengosongkannya.",
-      "Tekan <strong>Buat agen</strong>. Percakapan Anda dengan agen baru terbuka, dan agen siap bekerja. Jika percakapan tidak terbuka, pilih <strong>Buka percakapan</strong> untuk mencoba lagi dengan agen yang sudah Anda buat."
+      "Pilih untuk siapa agen bekerja, <strong>Hanya saya</strong> atau <strong>Seluruh tim</strong>, lalu tekan <strong>Rekrut saya</strong>. Percakapan Anda dengan agen baru terbuka, dan agen siap bekerja. Jika percakapan tidak terbuka, pilih <strong>Buka percakapan</strong> untuk mencoba lagi dengan agen yang baru saja Anda rekrut."
     ],
-    "continue": "<strong>Lanjutkan di obrolan</strong> memindahkan percakapan ke percakapan Anda sendiri dengan Perancang Agen, dengan draf yang ikut terbawa. Di sana, perancang juga dapat menyiapkan beberapa agen yang bekerja sama dan menunjukkan rencananya kepada Anda sebelum ada yang disimpan.",
-    "figureAlt": "Agen baru di tab Buat: obrolan Perancang Agen di satu sisi dan agen draf di sisi lain",
-    "figureCaption": "Agen baru → Buat. Draf terisi saat Anda menjelaskan agen itu.",
-    "phoneAlt": "Agen baru di ponsel, dengan obrolan Perancang Agen"
+    "continue": "<strong>Lanjutkan di obrolan</strong> memindahkan percakapan ke percakapan Anda sendiri dengan Kepala HR, dengan draf yang ikut terbawa. Di sana, ia juga dapat menyiapkan beberapa agen yang bekerja sama dan menunjukkan rencananya kepada Anda sebelum ada yang disimpan.",
+    "figureAlt": "Rekrut agen dengan Jelaskan pekerjaan terbuka: obrolan Kepala HR di satu sisi dan agen draf di sisi lain",
+    "figureCaption": "Rekrut agen → Jelaskan pekerjaan. Draf terisi saat Anda menjelaskan pekerjaannya.",
+    "phoneAlt": "Rekrut agen di ponsel, dengan obrolan Kepala HR"
   },
   "advanced": {
     "title": "Atur setiap opsi sendiri",
     "steps": [
-      "Buka <strong>Agen baru</strong> dan pilih tab <strong>Lanjutan</strong>.",
+      "Buka <strong>Rekrut agen</strong> dan pilih <strong>Lanjutan</strong>.",
       "Di bawah <strong>Identitas</strong>, beri <strong>Nama</strong> dan <strong>Deskripsi singkat</strong>, yang ditampilkan di samping namanya.",
       "Di bawah <strong>Apa yang dikerjakannya</strong>, tulis <strong>Instruksi</strong>-nya: untuk apa agen itu dan bagaimana sebaiknya ia bekerja.",
       "Di bawah <strong>Model</strong>, pilih seberapa cakap agen itu seharusnya.",
-      "Di bawah <strong>Akses</strong>, aktifkan <strong>Dibagikan dengan tim</strong> untuk agen yang dapat digunakan tim Anda di saluran, atau biarkan mati agar hanya Anda yang dapat menggunakannya.",
-      "Di bawah <strong>Alat dan aplikasi</strong>, matikan apa pun yang tidak boleh digunakannya, lalu tekan <strong>Buat agen</strong>. Percakapan Anda dengan agen baru terbuka."
+      "Pilih untuk siapa agen bekerja: <strong>Seluruh tim</strong> untuk agen yang dapat digunakan tim Anda di saluran, atau <strong>Hanya saya</strong> agar hanya Anda yang dapat menggunakannya.",
+      "Di bawah <strong>Alat dan aplikasi</strong>, matikan apa pun yang tidak boleh digunakannya, lalu tekan <strong>Rekrut saya</strong>. Percakapan Anda dengan agen baru terbuka."
     ],
     "note": "Alat bawaan aktif kecuali Anda mematikannya; aplikasi terhubung dan alat yang dilindungi mati secara default."
+  },
+  "hireFromStore": {
+    "title": "Rekrut agen dari Toko Agen",
+    "intro": "Toko Agen berisi agen siap pakai yang diterbitkan oleh tim. Merekrut satu agen lebih cepat daripada menjelaskan pekerjaan dari nol.",
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Toko Agen</strong> dan temukan agen yang cocok untuk pekerjaan itu.",
+      "Buka agen itu untuk membaca apa yang dikerjakannya. <strong>Yang disertakan</strong> mencantumkan instruksi, dokumen, dan jadwalnya, sedangkan <strong>Yang akan diminta</strong> mencantumkan akses dan aplikasi yang masih dibutuhkannya.",
+      "Tekan <strong>Rekrut saya</strong>.",
+      "Pilih untuk siapa agen bekerja: <strong>Hanya saya</strong> atau <strong>Seluruh tim</strong>. Pilihan ini tidak dapat diubah setelah perekrutan.",
+      "Pilih <strong>Model</strong>-nya, lalu tekan <strong>Rekrut saya</strong> sekali lagi."
+    ],
+    "result": "Agen datang sebagai salinan milik Anda, tanpa riwayat dan dengan jadwal yang dimatikan. Agen mungkin masih memerlukan akses atau aplikasi yang terhubung; halamannya menunjukkan apa yang masih kurang.",
+    "headOfHr": "Anda juga dapat memberi tahu Kepala HR apa yang Anda perlukan. Kepala HR dapat mencari di Toko Agen dan merekrut agen untuk Anda di dalam percakapan."
   },
   "page": {
     "title": "Halaman agen",
@@ -69,7 +82,7 @@
     "figureAlt": "Halaman agen pada tab Tentang, dengan deretan tab dari Tentang sampai Lanjutan",
     "figureCaption": "Halaman agen. Setiap tab adalah satu bagian dari pengaturannya.",
     "assistantTitle": "Dapatkan bantuan untuk mengubah agen",
-    "assistant": "Pada agen yang Anda kelola, buka <strong>Asisten</strong> di ujung kanan bilah judul, atau dari <strong>Tindakan halaman lainnya</strong> di layar kecil. <strong>Perancang Asisten</strong> yang disorot terbuka lebih dulu. Mintalah ia mengubah instruksi, nama, peran, model, atau alat agen. Anda dapat beralih ke <strong>Bantuan</strong> untuk panduan tertulis atau <strong>Asisten</strong> untuk bantuan umum pada halaman. Menutup dan membuka kembali panel akan kembali ke Perancang Asisten dan tetap menyimpan percakapan serta pesan Anda yang belum selesai. Perancang Asisten tersedia setelah instruksi dimuat, kecuali pada Keterampilan dan Memori."
+    "assistant": "Pada agen yang Anda kelola, buka <strong>Asisten</strong> di ujung kanan bilah judul, atau dari <strong>Tindakan halaman lainnya</strong> di layar kecil. <strong>Kepala HR</strong> yang disorot terbuka lebih dulu. Mintalah ia mengubah instruksi, nama, peran, model, atau alat agen. Anda dapat beralih ke <strong>Bantuan</strong> untuk panduan tertulis atau <strong>Asisten</strong> untuk bantuan umum pada halaman. Menutup dan membuka kembali panel akan kembali ke Kepala HR dan tetap menyimpan percakapan serta pesan Anda yang belum selesai. Kepala HR tersedia setelah instruksi dimuat, kecuali pada Keterampilan dan Memori."
   },
   "instructions": {
     "title": "Beri tahu apa yang harus dikerjakan",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Pribadi</strong> — hanya Anda yang dapat melihat dan mengirim pesan kepada agen, dan agen hanya bekerja dalam percakapan pribadi Anda dengannya.",
       "<strong>Bersama</strong> — agen dapat bekerja di saluran bersama. Orang yang dapat melihat saluran tersebut dapat menemukannya; orang yang dapat memposting di sana dapat menyapanya. Tambahkan ke saluran dari <strong>Rincian</strong> → <strong>Agen</strong> pada saluran itu.",
-      "Apakah agen pribadi atau bersama dipilih saat dibuat dan tidak dapat diubah setelahnya."
+      "Untuk siapa agen bekerja, hanya Anda atau seluruh tim, dipilih saat agen direkrut dan tidak dapat diubah setelahnya."
     ],
     "ownershipIntro": "<strong>Lanjutan</strong> → <strong>Akses</strong> → <strong>Siapa yang boleh menggunakannya</strong> menjelaskan siapa yang mengelola agen:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Serahkan kepemilikan ke tim</strong> — semua orang yang dapat menjangkau agen melalui saluran kemudian dapat mengedit instruksi, model, alat, dan batasannya. Statusnya ditampilkan sebagai <strong>Dimiliki tim</strong>.",
       "<strong>Ambil kepemilikan</strong> — mengembalikan agen yang dimiliki tim menjadi milik Anda, sehingga hanya Anda serta pemilik dan admin organisasi yang dapat mengeditnya."
     ],
-    "store": "Untuk memberikan salinan kepada tim lain, terbitkan di <strong>Toko Agen</strong> (<strong>Admin</strong> → <strong>Toko Agen</strong>). Penerbitan membuat salinan yang sudah disiapkan: siapa pun yang memasangnya mendapatkan agen mandiri miliknya sendiri, dan agen Anda beserta aksesnya tetap menjadi milik Anda.",
+    "store": "Untuk memberikan salinan kepada tim lain, terbitkan di <strong>Toko Agen</strong> (<strong>Admin</strong> → <strong>Agen</strong> → <strong>Toko Agen</strong>). Penerbitan membuat salinan yang sudah disiapkan: siapa pun yang merekrutnya mendapatkan agen mandiri miliknya sendiri, dan agen Anda beserta aksesnya tetap menjadi milik Anda.",
     "figureAlt": "Akses agen, dibuka dari Lanjutan: siapa yang boleh menggunakannya, siapa yang boleh mengubahnya, dan tombol Serahkan kepemilikan ke tim",
     "figureCaption": "Akses: siapa yang boleh menggunakan agen dan siapa yang boleh mengubahnya."
   },
@@ -208,7 +221,7 @@
       "Tekan <strong>Tambah spesialis</strong>. Nanti, matikan <strong>Tersedia untuk didelegasikan</strong> untuk berhenti memberinya pekerjaan, atau <strong>Hapus</strong> dari tim."
     ],
     "notes": [
-      "Perancang Agen dapat merancang seluruh tim bersama Anda dalam percakapannya, dan menunjukkan diagramnya sebelum menyimpan.",
+      "Kepala HR dapat merancang seluruh tim bersama Anda dalam percakapannya, dan menunjukkan diagramnya sebelum menyimpan.",
       "Koordinator tidak pernah meminjamkan aksesnya sendiri. Setiap spesialis bekerja dengan pengaturannya sendiri dan akses dari orang yang memintanya.",
       "Untuk satu pekerjaan, agen juga dapat memulai pembantu sementara. Pembantu muncul di <strong>Lanjutan</strong> → <strong>Aktivitas</strong> → <strong>Pembantu yang dimulainya</strong> dan tidak pernah disimpan ke tim.",
       "Ketika sebuah pekerjaan sedang berjalan, pilih pada diagram untuk melihat cabangnya; <strong>Hentikan pekerjaan</strong> menghentikannya."

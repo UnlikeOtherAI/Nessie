@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Converteix les incidències de Sentry en tiquets d'error",
     "steps": [
-      "Crea tres èpiques al tauler del projecte per a les àrees que vigiles, per exemple Errors - Admin, Errors - API i Errors - Apps. Crea un agent per a la triatge i tria'n el model.",
+      "Crea tres èpiques al tauler del projecte per a les àrees que vigiles, per exemple Errors - Admin, Errors - API i Errors - Apps. Contracta un agent per a la triatge i tria'n el model.",
       "Obre la pàgina de l’agent → <strong>Disparadors</strong> → <strong>Afegeix un disparador tu mateix</strong>. Tria <strong>Webhook</strong> i després <strong>Sentry</strong> a <strong>Font del webhook</strong>.",
       "Tria el <strong>Projecte de Nessie</strong>, el <strong>Tauler</strong> i el <strong>Tipus de tasca</strong> Error. A <strong>Encamina els projectes de Sentry a èpiques</strong>, escriu l'identificador de cada projecte de Sentry i tria'n l'èpica.",
       "Deixa <strong>Incidències noves i regressions</strong> per limitar el trànsit. <strong>Cada esdeveniment d'error</strong> requereix Sentry Business o Enterprise i una subscripció a webhooks d'errors.",

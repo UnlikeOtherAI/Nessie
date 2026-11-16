@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Freagraítear gach cárta uair amháin. Imíonn cárta nach bhfreagraíonn duine ar bith as feidhm, agus ní tharlaíonn aon rud.",
-      "Tairgeann cuid de na cártaí níos mó ná freagra amháin. Tá <strong>Glac leis</strong>, <strong>Cuir in eagar</strong> agus <strong>Diúltaigh</strong> ar thairiscint Dearthóir na nGníomhairí, mar shampla.",
+      "Tairgeann cuid de na cártaí níos mó ná freagra amháin. Tá <strong>Fostaigh mé</strong>, <strong>Cuir in eagar</strong> agus <strong>Diúltaigh</strong> ar thairiscint an Ceannasaí Acmhainní Daonna, mar shampla.",
       "Má tusa an duine a chaithfidh ceadú a thabhairt ach nach féidir leat an comhrá sin a fheiceáil, tagann an cárta chuig do chomhrá Chúntóra Pearsanta freisin.",
       "Maidir le ríomhphost ó do Gmail féin, sábhálann <strong>Ceadaigh, agus ná fiafraigh arís</strong> nó <strong>Stop ag fiafraí sula seoltar ríomhphost</strong> (<strong>don lá inniu</strong>, <strong>ar feadh 30 lá</strong> nó <strong>go dtí go múchaim é</strong>) riail. Is féidir leat é a chúlghairm i <strong>Cuntais nasctha</strong>. Ní bhaineann sé riamh le sceideal ná le huathoibriú.",
       "Níl liosta ar leith de cheaduithe ann. Bíonn siad i gcónaí sa chomhrá ónar tháinig siad."
     ],
-    "figureAlt": "Cárta ó Dhearthóir na nGníomhairí a mholann gníomhaire díolacháin, le Glac leis, Cuir in eagar agus Diúltaigh",
+    "figureAlt": "Cárta ó Cheannasaí Acmhainní Daonna a mholann gníomhaire díolacháin, le Fostaigh mé, Cuir in eagar agus Diúltaigh",
     "figureCaption": "Is é cárta an cheist agus an fhreagra in aon áit amháin."
   },
   "cards": {

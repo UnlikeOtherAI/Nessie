@@ -4,7 +4,7 @@
     "title": "Dove trovarlo",
     "items": [
       "<strong>Admin</strong> nella barra laterale → <strong>Agenti</strong>. L’elenco ha tre schede: <strong>I miei</strong>, <strong>Condivisi</strong> e <strong>Integrati</strong>.",
-      "<strong>Nuovo agente</strong> in cima a quell’elenco, oppure il menu <strong>Crea</strong> → <strong>Agente</strong>, ne avvia uno nuovo.",
+      "<strong>Assumi un agente</strong> in cima a quell’elenco, oppure il menu <strong>Crea</strong> → <strong>Agente</strong>, avvia lo stesso percorso.",
       "Seleziona un agente nell’elenco per aprire la sua pagina. <strong>Apri conversazione</strong> su quella pagina permette di parlarci.",
       "In una conversazione con un solo agente, <strong>Apri pagina agente</strong> nella barra del titolo apre la sua pagina. Su uno schermo piccolo si trova sotto <strong>Altre azioni della pagina</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Il tuo Assistente personale.</strong> Ognuno ne ha uno. La sua conversazione è privata per te, e lì lavora con i tuoi permessi: i tuoi documenti, i tuoi account, i tuoi progetti.",
       "<strong>Agenti integrati.</strong> Contrassegnati con <strong>Fornito da Nessie</strong> e uguali in ogni team. Ognuno ha una conversazione privata con te, lavora lì con i tuoi permessi e cambia solo quando Nessie viene aggiornato.",
-      "<strong>I tuoi agenti.</strong> Quelli creati dal tuo team. Un agente privato compare in <strong>I miei</strong>; uno condiviso in <strong>Condivisi</strong>."
+      "<strong>I tuoi agenti.</strong> Quelli che assumi tu. Un agente che lavora solo per te compare in <strong>I miei</strong>; uno che lavora per tutto il team in <strong>Condivisi</strong>."
     ],
     "builtInIntro": "Gli agenti integrati sono:",
     "builtIn": [
-      "<strong>Agent Designer</strong> — progetta e imposta con te agenti e team di agenti.",
+      "<strong>Responsabile HR</strong> — assume e imposta con te agenti e team di agenti.",
       "<strong>Delivery Manager</strong> — guida un risultato richiesto attraverso pianificazione, lavoro specialistico, verifica e consegna.",
       "<strong>Project Manager</strong> — organizza le bacheche di progetto e decide quali agenti lavorano sui ticket e come.",
       "<strong>Dashboard Designer</strong> — costruisce dashboard a partire dai tuoi dati.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Creare un agente con l’Agent Designer",
-    "intro": "Il modo più rapido è descrivere l’agente e lasciare che l’Agent Designer lo configuri.",
+    "title": "Assumere un agente con il Responsabile HR",
+    "intro": "Il modo più rapido è dire al Responsabile HR cosa ti porta via tempo o quale lavoro ti serve.",
     "steps": [
-      "Apri <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Nuovo agente</strong>. È aperta la scheda <strong>Crea</strong>.",
-      "Nella chat, descrivi l’agente con parole tue: a cosa serve, con chi lavora e cosa non deve mai fare.",
-      "L’Agent Designer chiede cos’altro deve sapere e compila la <strong>Bozza</strong> accanto alla chat: nome, ruolo, istruzioni, modello, accesso al web e chi può usarlo.",
+      "Apri <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Assumi un agente</strong>. È aperta <strong>Descrivi il lavoro</strong>.",
+      "Nella chat descrivi il lavoro con parole tue: cosa c’è da fare, con chi lavora l’agente e cosa non deve mai fare.",
+      "Il Responsabile HR chiede ciò che ancora non sa e può chiederti di dare un’occhiata a un sistema che il tuo team ha collegato. Poi ti consiglia un agente già pronto dell’Agent Store oppure ne imposta uno nuovo e compila la <strong>Bozza</strong> accanto alla chat: nome, ruolo, istruzioni, modello, accesso al web e per chi lavora.",
       "Cambia ciò che vuoi nella bozza con <strong>Modifica dettagli</strong>, oppure continua a parlare. <strong>Ricomincia</strong> la svuota.",
-      "Premi <strong>Crea agente</strong>. Si apre la tua conversazione con il nuovo agente, ed è pronto a lavorare. Se la conversazione non si apre, scegli <strong>Apri conversazione</strong> per riprovare con l’agente già creato."
+      "Scegli per chi lavora, <strong>Solo io</strong> oppure <strong>Tutto il team</strong>, e premi <strong>Assumimi</strong>. Si apre la tua conversazione con il nuovo agente, ed è pronto a lavorare. Se la conversazione non si apre, scegli <strong>Apri conversazione</strong> per riprovare con l’agente che hai appena assunto."
     ],
-    "continue": "<strong>Continua in chat</strong> sposta la conversazione nella tua conversazione personale con l’Agent Designer, portando con sé la bozza. Lì può anche configurare più agenti che lavorano insieme e mostrarti il piano prima di salvare qualsiasi cosa.",
-    "figureAlt": "Nuovo agente nella scheda Crea: da un lato la chat dell’Agent Designer, dall’altro l’agente in bozza",
-    "figureCaption": "Nuovo agente → Crea. La bozza si compila mentre descrivi l’agente.",
-    "phoneAlt": "Nuovo agente su telefono, con la chat dell’Agent Designer"
+    "continue": "<strong>Continua nella chat</strong> sposta la conversazione nella tua conversazione con il Responsabile HR, con la bozza al seguito. Lì può anche impostare più agenti che lavorano insieme e mostrarti il piano prima di salvare qualsiasi cosa.",
+    "figureAlt": "Assumi un agente con Descrivi il lavoro aperta: la chat del Responsabile HR da un lato e l’agente in bozza dall’altro",
+    "figureCaption": "Assumi un agente → Descrivi il lavoro. La bozza si compila mentre descrivi il lavoro.",
+    "phoneAlt": "Assumi un agente su un telefono, con la chat del Responsabile HR"
   },
   "advanced": {
     "title": "Impostare ogni opzione da solo",
     "steps": [
-      "Apri <strong>Nuovo agente</strong> e scegli la scheda <strong>Avanzate</strong>.",
+      "Apri <strong>Assumi un agente</strong> e scegli <strong>Avanzate</strong>.",
       "In <strong>Identità</strong>, dagli un <strong>Nome</strong> e una <strong>Breve descrizione</strong>, che viene mostrata accanto al suo nome.",
       "In <strong>Cosa fa</strong>, scrivi le sue <strong>Istruzioni</strong>: a cosa serve e come deve procedere.",
       "In <strong>Modello</strong>, scegli quanto deve essere capace.",
-      "In <strong>Accesso</strong>, attiva <strong>Condiviso con il team</strong> per un agente che il tuo team può usare nei canali, oppure lascialo disattivato così solo tu puoi usarlo.",
-      "In <strong>Strumenti e app</strong>, disattiva ciò che non deve usare, poi premi <strong>Crea agente</strong>. Si apre la tua conversazione con il nuovo agente."
+      "Scegli per chi lavora: <strong>Tutto il team</strong> per un agente che il tuo team può usare nei canali, oppure <strong>Solo io</strong> così solo tu puoi usarlo.",
+      "In <strong>Strumenti e app</strong>, disattiva ciò che non deve usare, poi premi <strong>Assumimi</strong>. Si apre la tua conversazione con il nuovo agente."
     ],
     "note": "Gli strumenti integrati sono attivi finché non li disattivi; le app collegate e gli strumenti protetti partono disattivati."
+  },
+  "hireFromStore": {
+    "title": "Assumere un agente dall’Agent Store",
+    "intro": "L’Agent Store raccoglie agenti già pronti pubblicati dai team. Assumerne uno è più rapido che descrivere il lavoro da zero.",
+    "steps": [
+      "Apri <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agent Store</strong> e trova un agente adatto al lavoro.",
+      "Aprilo per leggere cosa fa. <strong>Cosa include</strong> elenca le sue istruzioni, i documenti e le pianificazioni, mentre <strong>Cosa richiederà</strong> elenca gli accessi e le app che gli servono ancora.",
+      "Premi <strong>Assumimi</strong>.",
+      "Scegli per chi lavora: <strong>Solo io</strong> oppure <strong>Tutto il team</strong>. Dopo l’assunzione la scelta non si può cambiare.",
+      "Scegli il suo <strong>Modello</strong>, poi premi di nuovo <strong>Assumimi</strong>."
+    ],
+    "result": "L’agente arriva come copia tutta tua, senza cronologia e con le pianificazioni disattivate. Potrebbe servirgli ancora un accesso o un’app collegata; la sua pagina mostra cosa manca.",
+    "headOfHr": "Puoi anche dire al Responsabile HR di cosa hai bisogno. Può cercare nell’Agent Store e assumere un agente per te, direttamente nella conversazione."
   },
   "page": {
     "title": "La pagina dell’agente",
@@ -69,7 +82,7 @@
     "figureAlt": "La pagina di un agente nella scheda Informazioni, con la riga di schede da Informazioni ad Avanzate",
     "figureCaption": "La pagina di un agente. Ogni scheda è una parte della sua configurazione.",
     "assistantTitle": "Ricevere aiuto per modificare un agente",
-    "assistant": "Su un agente che gestisci, apri <strong>Assistente</strong> all’estremità destra della barra del titolo, oppure da <strong>Altre azioni della pagina</strong> su uno schermo piccolo. Si apre per primo l’<strong>Assistente di progettazione</strong>, evidenziato. Chiedigli di cambiare le istruzioni, il nome, il ruolo, il modello o gli strumenti dell’agente. Puoi passare a <strong>Aiuto</strong> per indicazioni scritte o ad <strong>Assistente</strong> per un aiuto generale sulla pagina. Chiudere e riaprire il pannello torna all’Assistente di progettazione e conserva la conversazione e il messaggio non terminato. L’Assistente di progettazione è disponibile dopo il caricamento delle istruzioni, tranne nelle schede Competenze e Memorie."
+    "assistant": "Su un agente che gestisci, apri <strong>Assistente</strong> all’estremità destra della barra del titolo, oppure da <strong>Altre azioni della pagina</strong> su uno schermo piccolo. Si apre per primo il <strong>Responsabile HR</strong>, evidenziato. Chiedigli di cambiare le istruzioni, il nome, il ruolo, il modello o gli strumenti dell’agente. Puoi passare a <strong>Aiuto</strong> per indicazioni scritte o ad <strong>Assistente</strong> per un aiuto generale sulla pagina. Chiudere e riaprire il pannello torna al Responsabile HR e conserva la conversazione e il messaggio non terminato. Il Responsabile HR è disponibile dopo il caricamento delle istruzioni, tranne nelle schede Competenze e Memorie."
   },
   "instructions": {
     "title": "Dire all’agente cosa fare",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Privato</strong> — solo tu puoi vedere l’agente e scrivergli, e lavora solo nella tua conversazione privata con lui.",
       "<strong>Condiviso</strong> — l’agente può lavorare nei canali condivisi. Chi può vedere quei canali può trovarlo; chi può scrivere lì può rivolgerglisi. Aggiungilo a un canale da <strong>Dettagli</strong> → <strong>Agenti</strong> del canale.",
-      "Se un agente è privato o condiviso si sceglie al momento della creazione e non può essere cambiato in seguito."
+      "Per chi lavora un agente, solo per te o per tutto il team, si sceglie quando lo assumi e non può essere cambiato in seguito."
     ],
     "ownershipIntro": "<strong>Avanzate</strong> → <strong>Accesso</strong> → <strong>Chi può usarlo</strong> indica chi gestisce l’agente:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Trasferisci la proprietà al team</strong> — chiunque possa raggiungere l’agente tramite un canale può quindi modificarne istruzioni, modello, strumenti e limiti. Compare come <strong>Di proprietà del team</strong>.",
       "<strong>Prendi la proprietà</strong> — riporta un agente di proprietà del team sotto il tuo controllo, così che lo possano modificare solo tu e i proprietari e gli amministratori dell’organizzazione."
     ],
-    "store": "Per dare a altri team una copia, pubblicala nell’<strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). La pubblicazione crea una copia pronta: chi la installa ottiene un agente indipendente tutto suo, mentre il tuo agente e il suo accesso restano tuoi.",
+    "store": "Per dare a altri team una copia, pubblicala nell’<strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agent Store</strong>). La pubblicazione crea una copia pronta: chi la assume ottiene un agente indipendente tutto suo, mentre il tuo agente e il suo accesso restano tuoi.",
     "figureAlt": "La scheda Accesso di un agente, aperta da Avanzate: chi può usarlo, chi può modificarlo e il pulsante Trasferisci la proprietà al team",
     "figureCaption": "Accesso: chi può usare l’agente e chi può modificarlo."
   },
@@ -208,7 +221,7 @@
       "Premi <strong>Aggiungi specialista</strong>. Più tardi, disattiva <strong>Disponibile per la delega</strong> per smettere di affidargli lavoro, oppure <strong>Rimuovi</strong> dal team."
     ],
     "notes": [
-      "L’Agent Designer può progettare con te l’intero team nella sua conversazione, e mostra lo schema prima di salvarlo.",
+      "Il Responsabile HR può progettare con te l’intero team nella sua conversazione e mostra il schema prima di salvarlo.",
       "Un coordinatore non presta mai il proprio accesso. Ogni specialista lavora con la propria configurazione e con l’accesso della persona che ha fatto la richiesta.",
       "Per un singolo lavoro, un agente può anche avviare un aiutante temporaneo. Gli aiutanti compaiono in <strong>Avanzate</strong> → <strong>Attività</strong> → <strong>Aiutanti avviati</strong> e non vengono mai salvati nel team.",
       "Quando un lavoro è in corso, selezionalo sullo schema per vederne i rami; <strong>Interrompi lavoro</strong> lo ferma."

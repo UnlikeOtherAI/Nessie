@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agentes",
-        "summary": "Crie agentes, converse com eles e ponha-os a trabalhar em agendamentos e eventos."
+        "summary": "Contrate agentes, converse com eles e ponha-os a trabalhar em agendamentos e eventos."
       },
       "projects": {
         "label": "Projetos e quadros",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agentes",
       "title": "Agentes",
-      "summary": "Crie um agente, diga-lhe o que fazer e escolha o que pode utilizar e quem pode trabalhar com ele."
+      "summary": "Contrate um agente, diga-lhe o que fazer e escolha o que pode utilizar e quem trabalha com ele."
     },
     "agentConversations": {
       "navLabel": "Trabalhar com um agente",

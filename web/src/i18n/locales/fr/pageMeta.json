@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agents",
-        "summary": "Créez des agents, parlez-leur et confiez-leur du travail selon des planifications et des événements."
+        "summary": "Embauchez des agents, parlez-leur et confiez-leur du travail selon des planifications et des événements."
       },
       "projects": {
         "label": "Projets et tableaux",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agents",
       "title": "Agents",
-      "summary": "Créez un agent, indiquez-lui quoi faire, choisissez les ressources auxquelles il peut accéder et les personnes qui peuvent travailler avec lui."
+      "summary": "Embauchez un agent, indiquez-lui quoi faire, choisissez les ressources auxquelles il peut accéder et les personnes qui travaillent avec lui."
     },
     "agentConversations": {
       "navLabel": "Travailler avec un agent",

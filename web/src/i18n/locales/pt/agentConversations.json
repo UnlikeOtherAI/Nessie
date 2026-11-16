@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Cada cartão é respondido uma única vez. Um cartão sem resposta expira, e nada acontece.",
-      "Alguns cartões oferecem mais de uma resposta. A proposta do Designer de Agentes, por exemplo, tem <strong>Aceitar</strong>, <strong>Editar</strong> e <strong>Recusar</strong>.",
+      "Alguns cartões oferecem mais de uma resposta. A proposta do Responsável de RH, por exemplo, tem <strong>Contrate-me</strong>, <strong>Editar</strong> e <strong>Recusar</strong>.",
       "Se é a pessoa que deve aprovar mas não consegue ver essa conversa, o cartão chega também à sua conversa com o Assistente Pessoal.",
       "Para email do seu próprio Gmail, <strong>Aprovar e não perguntar novamente</strong> ou <strong>Parar de perguntar antes de enviar email</strong> (<strong>por hoje</strong>, <strong>durante 30 dias</strong> ou <strong>até eu desativar</strong>) guarda uma regra. Pode revogá-la em <strong>Contas ligadas</strong>. Nunca se aplica a um agendamento ou a uma automatização.",
       "Não existe uma lista separada de aprovações. Estão sempre na conversa de onde vieram."
     ],
-    "figureAlt": "Um cartão do Designer de Agentes a propor um agente de vendas, com Aceitar, Editar e Recusar",
+    "figureAlt": "Um cartão do Responsável de RH a propor um agente de vendas, com Contrate-me, Editar e Recusar",
     "figureCaption": "Um cartão é a pergunta e a resposta no mesmo lugar."
   },
   "cards": {

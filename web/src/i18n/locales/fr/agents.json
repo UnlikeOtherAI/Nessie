@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Décrivez la tâche : l’agent est prêt",
-    "text": "Ouvrez <strong>Nouvel agent</strong> et expliquez à l’Agent Designer ce dont vous avez besoin, avec vos propres mots. Il vous demande les précisions nécessaires et prépare un brouillon à côté de la conversation : nom, instructions, modèle, accès au Web et personnes autorisées à l’utiliser. Modifiez ce que vous voulez, cliquez sur <strong>Créer l’agent</strong> et il est prêt à travailler.",
-    "figureAlt": "La conversation de l’Agent Designer à côté du brouillon d’un nouvel agent nommé Assistant livraison",
-    "link": "Suivez les étapes pour <guide>créer un agent</guide>."
+    "text": "Ouvrez <strong>Embaucher un agent</strong> et dites au Responsable RH, avec vos propres mots, ce qui vous prend du temps ou le travail à confier. Il vous demande les précisions nécessaires, puis vous recommande un agent prêt à l’emploi de la Boutique d’agents ou prépare un brouillon à côté de la conversation : nom, instructions, modèle, accès au Web et pour qui il travaille. Modifiez ce que vous voulez, appuyez sur <strong>Embauchez-moi</strong> et il est prêt à travailler.",
+    "figureAlt": "La conversation du Responsable RH à côté du brouillon d’un nouvel agent nommé Assistant livraison",
+    "link": "Suivez les étapes pour <guide>embaucher un agent</guide>."
   },
   "access": {
     "title": "Uniquement les accès que vous lui accordez",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Des spécialistes qui travaillent en équipe",
-    "text": "Un agent coordinateur peut confier différentes parties d’une tâche à des spécialistes — recherche, relecture, rédaction — chacun avec son propre modèle, ses instructions et ses accès. L’Agent Designer peut concevoir toute l’équipe avec vous et en afficher un schéma avant l’enregistrement. Les agents apprennent aussi au fil du travail ; vous pouvez consulter leurs souvenirs, les corriger ou les effacer.",
+    "text": "Un agent coordinateur peut confier différentes parties d’une tâche à des spécialistes — recherche, relecture, rédaction — chacun avec son propre modèle, ses instructions et ses accès. Le Responsable RH peut concevoir toute l’équipe avec vous et en afficher un schéma avant l’enregistrement. Les agents apprennent aussi au fil du travail ; vous pouvez consulter leurs souvenirs, les corriger ou les effacer.",
     "link": "Découvrez les <guide>équipes de spécialistes</guide> et <memories>ce dont l’agent se souvient</memories>."
   },
   "start": {

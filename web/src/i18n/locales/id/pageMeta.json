@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agen",
-        "summary": "Buat agen, ajak bicara dengan mereka, dan minta mereka bekerja sesuai jadwal dan peristiwa."
+        "summary": "Rekrut agen, ajak mereka bicara, dan minta mereka bekerja sesuai jadwal dan peristiwa."
       },
       "projects": {
         "label": "Proyek dan papan",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agen",
       "title": "Agen",
-      "summary": "Buat agen, jelaskan tugasnya, lalu tentukan alat yang boleh digunakan dan siapa yang dapat bekerja dengannya."
+      "summary": "Rekrut agen, jelaskan tugasnya, lalu tentukan alat yang boleh digunakan dan siapa yang bekerja dengannya."
     },
     "agentConversations": {
       "navLabel": "Bekerja dengan agen",

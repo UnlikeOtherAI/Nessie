@@ -200,7 +200,7 @@
       "Jekk il-browser ma jinfetaħx, aqra l-messaġġ aħmar fid-djalogu. <strong>Iċċekkja mill-ġdid</strong> iżomm l-isem li daħħalt u jerġa’ jwettaq il-kontroll. Aġġornament tal-kompjuter, konnessjoni tas-server u problema tal-kont għandhom messaġġi differenti.",
       "Il-konnessjoni taħdem ukoll ma’ Nessie ospitat: Nessie ospitat ma jidħolx f’OpenAI u ma jirċievi l-kredenzjali tiegħek ta’ ChatGPT. Il-kompjuter tiegħek irid jibqa’ mixgħul u konness.",
       "Kull konnessjoni għandha d-dħul tagħha stess. Meta toħroġ, il-kredenzjali ta’ dik il-konnessjoni jitneħħew minn dan il-kompjuter. Ix-xogħol fl-isfond jibqa’ mitfi sakemm tagħtih permess b’mod espliċitu.",
-      "L-għażla tal-mudell tapplika għall-aġenti privati tiegħek li diġà jużaw din il-konnessjoni, inklużi l-għażliet tiegħek għall-Personal Assistant u d-Designer. Jekk xi kompitu qed juża l-konnessjoni, stenna sakemm jitlesta u agħżel mill-ġdid. Konnessjoni mingħajr għażla ta’ mudell iżżomm l-għażliet eżistenti ta’ kull aġent.",
+      "L-għażla tal-mudell tapplika għall-aġenti privati tiegħek li diġà jużaw din il-konnessjoni, inklużi l-għażliet tiegħek għall-Personal Assistant u l-Kap tal-HR. Jekk xi kompitu qed juża l-konnessjoni, stenna sakemm jitlesta u agħżel mill-ġdid. Konnessjoni mingħajr għażla ta’ mudell iżżomm l-għażliet eżistenti ta’ kull aġent.",
       "Tista’ tasal għall-istess kontroll tal-mudell minn <strong>Amministrazzjoni</strong> › <strong>Kompjuters</strong>: iftaħ il-kompjuter u l-pjanijiet ChatGPT tiegħu. Il-kredenzjali tal-kont tiegħek u t-talbiet lil OpenAI jibqgħu fuq Nessie Computer meta tbiddel il-mudell f’Nessie."
     ]
   },

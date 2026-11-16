@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Iddeskrivi x-xogħol, u l-aġent ikun imwaqqaf",
-    "text": "Iftaħ <strong>Aġent ġdid</strong> u għid lid-Disinjatur tal-Aġenti x’teħtieġ bil-kliem tiegħek. Jistaqsik x’għad iridu jafu, u jimla abbozz ma’ naħa tal-chat — isem, istruzzjonijiet, mudell, aċċess għall-web, min jista’ juża. Ibdel xi ħaġa, agħfas <strong>Oħloq aġent</strong>, u jkun lest biex jaħdem.",
-    "figureAlt": "Iċ-chat tad-Disinjatur tal-Aġenti ma’ naħa tal-abbozz ta’ aġent ġdid jismu Delivery Helper",
-    "link": "Pass b’pass: <guide>oħloq aġent</guide>."
+    "text": "Iftaħ <strong>Qabbad aġent</strong> u għid lill-Kap tal-HR bil-kliem tiegħek x’qed jieħu ħinek jew liema xogħol għandu jsir. Jistaqsik x’għad irid jaf, imbagħad jirrakkomanda aġent lest mill-Agent Store jew jimla abbozz ma’ naħa tal-chat — isem, istruzzjonijiet, mudell, aċċess għall-web, għal min jaħdem. Ibdel xi ħaġa, agħfas <strong>Qabbadni</strong>, u jkun lest biex jaħdem.",
+    "figureAlt": "Iċ-chat tal-Kap tal-HR ma’ naħa tal-abbozz ta’ aġent ġdid jismu Delivery Helper",
+    "link": "Pass b’pass: <guide>qabbad aġent</guide>."
   },
   "access": {
     "title": "Biss l-aċċess li tagħtih",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Tim ta’ speċjalisti, mhux aġent wieħed li jagħmel kollox",
-    "text": "Aġent li jikkoordina jista’ jgħaddi partijiet mix-xogħol lil speċjalisti — riċerkatur, reviżur, kittieb — kull wieħed bil-mudell, l-istruzzjonijiet u l-aċċess tiegħu. Id-Disinjatur tal-Aġenti jista’ jfassal it-tim kollu miegħek u juriehulek bħala dijagramma qabel ma jsejvja xejn. L-aġenti jitgħallmu wkoll waqt li jaħdmu, u tista’ taqra, tikkoreġi jew tinsa dak li jiftakru.",
+    "text": "Aġent li jikkoordina jista’ jgħaddi partijiet mix-xogħol lil speċjalisti — riċerkatur, reviżur, kittieb — kull wieħed bil-mudell, l-istruzzjonijiet u l-aċċess tiegħu. Il-Kap tal-HR jista’ jfassal it-tim kollu miegħek u juriehulek bħala dijagramma qabel ma jsejvja xejn. L-aġenti jitgħallmu wkoll waqt li jaħdmu, u tista’ taqra, tikkoreġi jew tinsa dak li jiftakru.",
     "link": "Ara <guide>timijiet ta’ speċjalisti</guide> u <memories>dak li jiftakar</memories>."
   },
   "start": {

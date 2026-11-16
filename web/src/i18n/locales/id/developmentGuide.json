@@ -26,12 +26,12 @@
     "title": "Siapkan agen CTO",
     "intro": "CTO adalah agen Nessie biasa yang Anda buat dan beri nama; Nessie tidak memasangkannya untuk Anda. Berikan tugasnya dengan kata-kata sederhana dan ia akan merencanakan bersama Anda, menulis tiket, dan mengerjakan pekerjaan pengodean.",
     "steps": [
-      "Buka <strong>Agen</strong>, pilih <strong>Agen baru</strong>, dan jelaskan pekerjaannya kepada <strong>Perancang Agen</strong> — misalnya, “CTO yang mengubah rencana kami menjadi tiket di papan Website dan membangunnya di Mac build kami.”",
+      "Buka <strong>Agen</strong>, pilih <strong>Rekrut agen</strong>, dan jelaskan pekerjaannya kepada <strong>Kepala HR</strong> — misalnya, “CTO yang mengubah rencana kami menjadi tiket di papan Website dan membangunnya di Mac build kami.”",
       "Tambahkan agen ke saluran proyek, sehingga ia dapat membaca papan dan berbicara dengan tim di sana.",
       "Di halaman komputer, buka <strong>Agen</strong> dan aktifkan CTO. Perubahan langsung tersimpan.",
       "Minta rencana darinya dalam percakapan atau saluran proyek. Ia dapat membuat tiket, menulis deskripsi dan daftar periksanya, memberi label, dan menempatkannya di kolom yang tepat."
     ],
-    "operator": "Agar CTO juga dapat menyiapkan proyek, papan, kolom, label, dan alur kerja tiket untuk Anda, pemilik atau admin organisasi dapat memberinya izin <strong>operator proyek</strong> — mintalah kepada Perancang Agen atau Asisten Pribadi Anda. Ia kemudian bertindak dengan hak yang sama persis dengan orang yang sedang berbicara dengannya, hanya di saluran proyek tempat ia berada, dan tidak pernah pada jadwal atau pekerjaan tiketnya sendiri. Ia tidak dapat mengubah siapa yang berada di proyek atau siapa yang boleh menggunakan komputer."
+    "operator": "Agar CTO juga dapat menyiapkan proyek, papan, kolom, label, dan alur kerja tiket untuk Anda, pemilik atau admin organisasi dapat memberinya izin <strong>operator proyek</strong> — mintalah kepada Kepala HR atau Asisten Pribadi Anda. Ia kemudian bertindak dengan hak yang sama persis dengan orang yang sedang berbicara dengannya, hanya di saluran proyek tempat ia berada, dan tidak pernah pada jadwal atau pekerjaan tiketnya sendiri. Ia tidak dapat mengubah siapa yang berada di proyek atau siapa yang boleh menggunakan komputer."
   },
   "tickets": {
     "title": "Kirim tiket ke komputer",

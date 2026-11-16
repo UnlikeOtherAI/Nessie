@@ -200,7 +200,7 @@
       "Se o navegador não abrir, leia a mensagem a vermelho no diálogo. <strong>Verificar novamente</strong> mantém o nome que escreveu e repete a verificação. Uma atualização do computador, a ligação ao servidor e um problema na conta têm mensagens diferentes.",
       "A ligação funciona também com o Nessie alojado: o Nessie alojado não inicia sessão na OpenAI nem recebe as suas credenciais do ChatGPT. O seu computador tem de continuar ligado e disponível.",
       "Cada ligação tem o seu próprio início de sessão. Terminar a sessão remove as credenciais dessa ligação deste computador. O trabalho em segundo plano continua desligado até o permitir explicitamente.",
-      "A escolha do modelo aplica-se aos seus agentes privados que já usam esta ligação, incluindo as suas próprias escolhas para o Assistente Pessoal e o Designer. Se uma tarefa estiver a usar a ligação, espere que termine e escolha de novo. Uma ligação sem escolha de modelo mantém as escolhas existentes de cada agente.",
+      "A escolha do modelo aplica-se aos seus agentes privados que já usam esta ligação, incluindo as suas próprias escolhas para o Assistente Pessoal e o Responsável de RH. Se uma tarefa estiver a usar a ligação, espere que termine e escolha de novo. Uma ligação sem escolha de modelo mantém as escolhas existentes de cada agente.",
       "Pode chegar ao mesmo controlo de modelo em <strong>Admin</strong> › <strong>Computadores</strong>: abra o computador e os respetivos planos do ChatGPT. As credenciais da sua conta e os pedidos à OpenAI continuam no Nessie Computer quando altera o modelo no Nessie."
     ]
   },

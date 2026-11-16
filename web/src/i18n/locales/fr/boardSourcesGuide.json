@@ -92,11 +92,11 @@
   "triage": {
     "title": "Trier les nouveaux tickets GitHub",
     "text": [
-      "Demandez à votre CTO ou à l’Agent Designer de trier les nouveaux tickets d’un dépôt GitHub connecté. Indiquez quel tableau utiliser, comment choisir les libellés et la priorité, et quand un doublon peut être fermé. Par exemple : « Pour les nouveaux tickets Kelpie, applique les libellés bug et demande de fonctionnalité, définis la priorité, relie et ferme les vrais doublons. Laisse ouverts les doublons incertains. Tri uniquement ; n’implémente rien. » L’agent résout pour vous le projet, le dépôt et sa propre identité ; vous n’avez pas à fournir d’identifiants internes."
+      "Demandez à votre CTO ou au Responsable RH de trier les nouveaux tickets d’un dépôt GitHub connecté. Indiquez quel tableau utiliser, comment choisir les libellés et la priorité, et quand un doublon peut être fermé. Par exemple : « Pour les nouveaux tickets Kelpie, applique les libellés bug et demande de fonctionnalité, définis la priorité, relie et ferme les vrais doublons. Laisse ouverts les doublons incertains. Tri uniquement ; n’implémente rien. » L’agent résout pour vous le projet, le dépôt et sa propre identité ; vous n’avez pas à fournir d’identifiants internes."
     ],
     "steps": [
       "Connectez le dépôt dans <strong>Réglages du tableau…</strong> → <strong>Sources connectées</strong> avec <strong>Lecture et écriture</strong>. Nessie enregistre les mises à jour en direct lorsque le compte GitHub connecté autorise les webhooks.",
-      "Un propriétaire ou administrateur de l’organisation doit demander la règle. Dans une conversation directe, le CTO peut configurer ses propres déclencheurs lorsque son propriétaire a activé son autorisation <strong>Opérateur de projet</strong>. Vous pouvez aussi demander à l’Agent Designer de configurer le CTO. Le CTO doit déjà appartenir à un canal public de ce projet et disposer des outils de ticket nécessaires.",
+      "Un propriétaire ou administrateur de l’organisation doit demander la règle. Dans une conversation directe, le CTO peut configurer ses propres déclencheurs lorsque son propriétaire a activé son autorisation <strong>Opérateur de projet</strong>. Vous pouvez aussi demander au Responsable RH de configurer le CTO. Le CTO doit déjà appartenir à un canal public de ce projet et disposer des outils de ticket nécessaires.",
       "L’agent répond avec un lien vers le déclencheur enregistré. Ouvrez-le pour vérifier le dépôt, les instructions et la destination. La même règle se trouve sous <strong>Admin</strong> → <strong>Automatisations</strong>, avec l’événement <strong>Nouveau ticket GitHub</strong>. Vous pouvez la suspendre ou la modifier à cet endroit, ou le demander à l’agent."
     ],
     "after": [

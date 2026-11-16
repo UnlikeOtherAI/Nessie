@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Déan cur síos ar an obair agus socraítear an gníomhaire",
-    "text": "Oscail <strong>Gníomhaire nua</strong> agus inis don Dearthóir Gníomhairí cad atá uait i d’fhocail féin. Fiafraíonn sé de cad eile a chaithfidh sé a fháil amach agus líonann sé dréacht in aice leis an gcomhrá — ainm, treoracha, samhail, rochtain ghréasáin, agus cé atá in ann é a úsáid. Athraigh a bhfuil uait agus brúigh <strong>Cruthaigh gníomhaire</strong>; ansin beidh sé réidh le hobair.",
-    "figureAlt": "Comhrá an Dearthóra Gníomhairí in aice le dréacht de ghníomhaire nua darb ainm Delivery Helper",
-    "link": "Céim ar chéim: <guide>cruthaigh gníomhaire</guide>."
+    "text": "Oscail <strong>Fostaigh gníomhaire</strong> agus inis don Cheannasaí Acmhainní Daonna, i d’fhocail féin, cad atá ag tógáil do chuid ama nó an jab atá le déanamh. Fiafraíonn sé de cad eile a chaithfidh sé a fháil amach, agus ansin molann sé gníomhaire réamhdhéanta ón Stór Gníomhairí nó líonann sé dréacht in aice leis an gcomhrá — ainm, treoracha, samhail, rochtain ghréasáin, agus cé dó a n-oibríonn sé. Athraigh a bhfuil uait, brúigh <strong>Fostaigh mé</strong>, agus beidh sé réidh le hobair.",
+    "figureAlt": "Comhrá an Ceannasaí Acmhainní Daonna in aice le dréacht de ghníomhaire nua darb ainm Delivery Helper",
+    "link": "Céim ar chéim: <guide>fostaigh gníomhaire</guide>."
   },
   "access": {
     "title": "An rochtain a thugann tú dó amháin",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Foireann speisialtóirí, seachas gníomhaire amháin a dhéanann gach rud",
-    "text": "Is féidir le gníomhaire comhordaithe codanna d’obair a thabhairt do speisialtóirí — taighdeoir, athbhreithneoir, scríbhneoir — agus a shamhail, a threoracha agus a rochtain féin ag gach duine acu. Is féidir leis an Dearthóir Gníomhairí an fhoireann ar fad a dhearadh leat agus léaráid a thaispeáint sula sábhálfar aon rud. Foghlaimíonn gníomhairí agus iad ag obair freisin; is féidir leat a gcuimhní a léamh, a cheartú nó a scriosadh.",
+    "text": "Is féidir le gníomhaire comhordaithe codanna d’obair a thabhairt do speisialtóirí — taighdeoir, athbhreithneoir, scríbhneoir — agus a shamhail, a threoracha agus a rochtain féin ag gach duine acu. Is féidir leis an gCeannasaí Acmhainní Daonna an fhoireann ar fad a dhearadh leat agus léaráid a thaispeáint sula sábhálfar aon rud. Foghlaimíonn gníomhairí agus iad ag obair freisin; is féidir leat a gcuimhní a léamh, a cheartú nó a scriosadh.",
     "link": "Féach <guide>ar fhoirne speisialtóirí</guide> agus <memories>ar an méid a chuimhníonn sé</memories>."
   },
   "start": {

@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Descrivi il compito e configura l’agente",
-    "text": "Apri <strong>Nuovo agente</strong> e spiega all’Agent Designer, con parole tue, di cosa hai bisogno. Ti chiederà le informazioni mancanti e compilerà una bozza accanto alla chat: nome, istruzioni, modello, accesso al web e persone che possono usarlo. Modifica ciò che vuoi, premi <strong>Crea agente</strong> e sarà pronto a lavorare.",
-    "figureAlt": "La chat dell’Agent Designer accanto alla bozza di un nuovo agente chiamato Delivery Helper",
-    "link": "Istruzioni passo passo: <guide>creare un agente</guide>."
+    "text": "Apri <strong>Assumi un agente</strong> e racconta al Responsabile HR, con parole tue, cosa ti porta via tempo o quale lavoro ti serve. Ti chiederà le informazioni mancanti, poi ti consiglierà un agente già pronto dell’Agent Store oppure compilerà una bozza accanto alla chat: nome, istruzioni, modello, accesso al web e per chi lavora. Modifica ciò che vuoi, premi <strong>Assumimi</strong> e sarà pronto a lavorare.",
+    "figureAlt": "La chat del Responsabile HR accanto alla bozza di un nuovo agente chiamato Delivery Helper",
+    "link": "Passo per passo: <guide>assumere un agente</guide>."
   },
   "access": {
     "title": "Solo gli accessi che gli concedi",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Un team di specialisti, non un solo agente che fa tutto",
-    "text": "Un agente coordinatore può affidare parti del lavoro a specialisti — un ricercatore, un revisore, un redattore — ciascuno con il proprio modello, le proprie istruzioni e i propri accessi. L’Agent Designer può progettare insieme a te l’intero team e mostrarlo in un diagramma prima di salvare. Gli agenti imparano anche durante il lavoro: puoi leggere, correggere o cancellare ciò che ricordano.",
+    "text": "Un agente coordinatore può affidare parti di un lavoro a specialisti — un ricercatore, un revisore, un autore — ciascuno con il proprio modello, le proprie istruzioni e il proprio accesso. Il Responsabile HR può progettare con te l’intero team e lo mostra in un diagramma prima di salvare qualsiasi cosa. Gli agenti imparano anche mentre lavorano, e puoi leggere, correggere o far dimenticare ciò che ricordano.",
     "link": "Scopri i <guide>team di specialisti</guide> e <memories>cosa ricorda</memories>."
   },
   "start": {

@@ -200,7 +200,7 @@
       "Si le navigateur ne s’ouvre pas, lisez le message rouge dans la boîte de dialogue. <strong>Vérifier à nouveau</strong> conserve le nom que vous avez saisi et relance la vérification. Une mise à jour de l’ordinateur, une connexion au serveur et un problème de compte ont des messages différents.",
       "La connexion fonctionne aussi avec Nessie hébergé : Nessie hébergé ne se connecte pas à OpenAI et ne reçoit pas vos identifiants ChatGPT. Votre ordinateur doit rester allumé et connecté.",
       "Chaque connexion a sa propre authentification. Se déconnecter supprime les identifiants de cette connexion de cet ordinateur. Le travail en arrière-plan reste désactivé tant que vous ne l’autorisez pas explicitement.",
-      "Le choix de modèle s’applique à vos agents privés qui utilisent déjà cette connexion, y compris vos choix pour Personal Assistant et Designer. Si une tâche utilise la connexion, attendez qu’elle se termine puis choisissez à nouveau. Une connexion sans choix de modèle conserve les choix existants de chaque agent.",
+      "Le choix de modèle s’applique à vos agents privés qui utilisent déjà cette connexion, y compris vos choix pour Personal Assistant et Responsable RH. Si une tâche utilise la connexion, attendez qu’elle se termine puis choisissez à nouveau. Une connexion sans choix de modèle conserve les choix existants de chaque agent.",
       "Vous retrouvez la même commande de modèle dans <strong>Administration</strong> › <strong>Ordinateurs</strong> : ouvrez l’ordinateur et ses offres ChatGPT. Vos identifiants de compte et les requêtes vers OpenAI restent sur Nessie Computer lorsque vous changez le modèle dans Nessie."
     ]
   },

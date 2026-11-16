@@ -200,7 +200,7 @@
       "Si el navegador no se abre, lee el mensaje rojo del diálogo. <strong>Comprobar de nuevo</strong> conserva el nombre que escribiste y repite la comprobación. Una actualización del ordenador, la conexión con el servidor y un problema de la cuenta tienen mensajes distintos.",
       "La conexión también funciona con el Nessie alojado: el Nessie alojado no inicia sesión en OpenAI ni recibe tus credenciales de ChatGPT. Tu ordenador debe seguir encendido y conectado.",
       "Cada conexión tiene su propio inicio de sesión. Cerrar sesión elimina las credenciales de esa conexión de este ordenador. El trabajo en segundo plano sigue desactivado hasta que lo permitas explícitamente.",
-      "La elección de modelo se aplica a tus agentes privados que ya usan esta conexión, incluidas tus elecciones para Personal Assistant y Designer. Si una tarea está usando la conexión, espera a que termine y elige de nuevo. Una conexión sin elección de modelo conserva las elecciones existentes de cada agente.",
+      "La elección de modelo se aplica a tus agentes privados que ya usan esta conexión, incluidas tus elecciones para Personal Assistant y Responsable de RR. HH. Si una tarea está usando la conexión, espera a que termine y elige de nuevo. Una conexión sin elección de modelo conserva las elecciones existentes de cada agente.",
       "Puedes llegar al mismo control de modelo desde <strong>Administración</strong> › <strong>Ordenadores</strong>: abre el ordenador y sus planes de ChatGPT. Las credenciales de tu cuenta y las solicitudes a OpenAI siguen en Nessie Computer cuando cambias el modelo en Nessie."
     ]
   },

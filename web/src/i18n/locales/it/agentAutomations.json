@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Trasformare i problemi di Sentry in ticket di bug",
     "steps": [
-      "Crea tre epic nella bacheca del progetto per le aree che monitori, per esempio Bug - Admin, Bug - API e Bug - App. Crea un agente per la classificazione e scegli il suo modello.",
+      "Crea tre epic nella bacheca del progetto per le aree che monitori, per esempio Bug - Admin, Bug - API e Bug - App. Assumi un agente per la classificazione e scegli il suo modello.",
       "Apri la pagina dell’agente → <strong>Trigger</strong> → <strong>Aggiungi un trigger tu stesso</strong>. Scegli <strong>Webhook</strong>, poi <strong>Sentry</strong> in <strong>Fonte del webhook</strong>.",
       "Scegli il <strong>Progetto Nessie</strong>, la <strong>Bacheca</strong> e il <strong>Tipo di ticket</strong> Bug. In <strong>Instrada i progetti Sentry verso gli epic</strong>, inserisci lo slug di ogni progetto Sentry e scegli il suo epic.",
       "Mantieni <strong>Problemi nuovi e regrediti</strong> per limitare il traffico. <strong>Ogni evento di errore</strong> richiede Sentry Business o Enterprise e una sottoscrizione al webhook degli errori.",

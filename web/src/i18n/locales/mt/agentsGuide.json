@@ -4,7 +4,7 @@
     "title": "Fejn issibu",
     "items": [
       "<strong>Amministrazzjoni</strong> fil-kolonna tax-xellug → <strong>Aġenti</strong>. Il-lista għandha tliet tabs: <strong>Tiegħi</strong>, <strong>Kondiviżi</strong> u <strong>Integrati</strong>.",
-      "<strong>Aġent ġdid</strong> fuq nett ta’ din il-lista, jew il-menu <strong>Oħloq</strong> → <strong>Aġent</strong>, jibda wieħed ġdid.",
+      "<strong>Qabbad aġent</strong> fuq nett ta’ din il-lista, jew il-menu <strong>Oħloq</strong> → <strong>Aġent</strong>, jibda l-istess fluss.",
       "Agħżel aġent fil-lista biex tiftaħ il-paġna tiegħu. <strong>Iftaħ konversazzjoni</strong> fuq dik il-paġna jitkellem miegħu.",
       "F’konversazzjoni ma’ aġent wieħed, <strong>Iftaħ il-paġna tal-aġent</strong> fl-intestatura tiftaħ il-paġna tiegħu. Fuq skrin żgħir tinsab taħt <strong>Azzjonijiet oħra tal-paġna</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>L-Assistent Personali tiegħek.</strong> Kulħadd għandu wieħed. Il-konversazzjoni tiegħu hija privata għalik, u hemm jaħdem bil-permessi tiegħek: id-dokumenti tiegħek, il-kontijiet tiegħek, il-proġetti tiegħek.",
       "<strong>Aġenti integrati.</strong> Immarkati <strong>Ipprovdut minn Nessie</strong> u l-istess fi kwalunkwe tim. Kull wieħed għandu konversazzjoni privata miegħek, jaħdem hemm bil-permessi tiegħek, u jinbidel biss meta Nessie jiġi aġġornat.",
-      "<strong>L-aġenti tiegħek stess.</strong> Dawk li joħloq it-tim tiegħek. Aġent privat jidher taħt <strong>Tiegħi</strong>; wieħed kondiviż taħt <strong>Kondiviżi</strong>."
+      "<strong>L-aġenti tiegħek stess.</strong> Dawk li tqabbad int. Aġent li jaħdem għalik biss jidher taħt <strong>Tiegħi</strong>; wieħed li jaħdem għat-tim kollu taħt <strong>Kondiviżi</strong>."
     ],
     "builtInIntro": "L-aġenti integrati huma:",
     "builtIn": [
-      "<strong>Disinjatur tal-Aġenti</strong> — ifassal u jwaqqaf aġenti u timijiet ta’ aġenti miegħek.",
+      "<strong>Kap tal-HR</strong> — iqabbad u jwaqqaf aġenti u timijiet ta’ aġenti miegħek.",
       "<strong>Maniġer tal-Kunsinni</strong> — imexxi riżultat mitlub permezz ta’ ppjanar, xogħol ta’ speċjalisti, kontroll u kunsinna.",
       "<strong>Maniġer tal-Proġett</strong> — jorganizza bordijiet tal-proġetti u jiddeċiedi liema aġenti jaħdmu fuq biljetti u kif.",
       "<strong>Disinjatur tad-dashboards</strong> — jibni dashboards mid-dejta tiegħek.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Oħloq aġent bl-Agent Designer",
-    "intro": "L-iktar mod mgħaġġel huwa li tiddeskrivi l-aġent u tħalli l-Agent Designer iwaqqfu.",
+    "title": "Qabbad aġent mal-Kap tal-HR",
+    "intro": "L-iktar mod mgħaġġel huwa li tgħid lill-Kap tal-HR x’qed jieħu ħinek jew liema xogħol għandu jsir.",
     "steps": [
-      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Aġenti</strong> → <strong>Aġent ġdid</strong>. It-tab <strong>Oħloq</strong> jinfetaħ.",
-      "Fiċ-chat, iddeskrivi l-aġent bil-kliem tiegħek: x’inhu għalih, ma’ min jaħdem, u x’m’għandux qatt jagħmel.",
-      "Id-Disinjatur tal-Aġenti jistaqsi x’għad iridu jafu, u jimla l-<strong>Abbozz</strong> ma’ naħa taċ-chat: isem, rwol, istruzzjonijiet, mudell, aċċess għall-web u min jista’ juża.",
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Aġenti</strong> → <strong>Qabbad aġent</strong>. <strong>Iddeskrivi x-xogħol</strong> jinfetaħ.",
+      "Fiċ-chat, iddeskrivi x-xogħol bil-kliem tiegħek: x’jeħtieġ isir, ma’ min jaħdem l-aġent, u x’m’għandux qatt jagħmel.",
+      "Il-Kap tal-HR jistaqsi x’għad irid jaf, u jista’ jitolbok tħares lejn sistema konnessa mat-tim tiegħek. Imbagħad jirrakkomanda aġent lest mill-Agent Store, jew iwaqqaf wieħed ġdid u jimla l-<strong>Abbozz</strong> ma’ naħa taċ-chat: isem, rwol, istruzzjonijiet, mudell, aċċess għall-web u għal min jaħdem.",
       "Ibdel xi ħaġa fl-abbozz b’<strong>Editja d-dettalji</strong>, jew kompli titkellem. <strong>Erġa’ tibda</strong> jnaddfu.",
-      "Agħfas <strong>Oħloq aġent</strong>. Il-konversazzjoni tiegħek mal-aġent il-ġdid tinfetaħ, u hu lest biex jaħdem. Jekk il-konversazzjoni ma tinfetaħx, agħżel <strong>Iftaħ konversazzjoni</strong> biex terġa’ tipprova mal-aġent li diġà ħloqt."
+      "Agħżel għal min jaħdem, <strong>Jiena biss</strong> jew <strong>It-tim kollu</strong>, u agħfas <strong>Qabbadni</strong>. Il-konversazzjoni tiegħek mal-aġent il-ġdid tinfetaħ, u hu lest biex jaħdem. Jekk il-konversazzjoni ma tinfetaħx, agħżel <strong>Iftaħ konversazzjoni</strong> biex terġa’ tipprova mal-aġent li għadek kemm qabbadt."
     ],
-    "continue": "<strong>Kompli fiċ-chat</strong> ittella’ l-konversazzjoni fil-konversazzjoni privata tiegħek mad-Disinjatur tal-Aġenti, bl-abbozz magħha. Hemm jista’ wkoll iwaqqaf diversi aġenti li jaħdmu flimkien u juri l-pjan qabel ma jsejvja xejn.",
-    "figureAlt": "Aġent ġdid fit-tab Oħloq: iċ-chat tad-Disinjatur tal-Aġenti minn naħa, u l-aġent fl-abbozz min-naħa l-oħra",
-    "figureCaption": "Aġent ġdid → Oħloq. L-abbozz jimtela hekk kif tiddeskrivi l-aġent.",
-    "phoneAlt": "Aġent ġdid fuq telefon, b’ċ-chat tad-Disinjatur tal-Aġenti"
+    "continue": "<strong>Kompli fiċ-chat</strong> ittella’ l-konversazzjoni fil-konversazzjoni privata tiegħek mal-Kap tal-HR, bl-abbozz magħha. Hemm jista’ wkoll iwaqqaf diversi aġenti li jaħdmu flimkien u juri l-pjan qabel ma jsejvja xejn.",
+    "figureAlt": "Qabbad aġent b’Iddeskrivi x-xogħol miftuħ: iċ-chat tal-Kap tal-HR minn naħa, u l-aġent fl-abbozz min-naħa l-oħra",
+    "figureCaption": "Qabbad aġent → Iddeskrivi x-xogħol. L-abbozz jimtela hekk kif tiddeskrivi x-xogħol.",
+    "phoneAlt": "Qabbad aġent fuq telefon, b’ċ-chat tal-Kap tal-HR"
   },
   "advanced": {
     "title": "Issettja kull għażla bil-jeddijiet tiegħek",
     "steps": [
-      "Iftaħ <strong>Aġent ġdid</strong> u agħżel it-tab <strong>Avvanzat</strong>.",
+      "Iftaħ <strong>Qabbad aġent</strong> u agħżel <strong>Avvanzat</strong>.",
       "Taħt <strong>Identità</strong>, agħtih <strong>Isem</strong> u <strong>Deskrizzjoni qasira</strong>, li jidher ħdejn ismu.",
       "Taħt <strong>X’jagħmel</strong>, ikteb l-<strong>Istruzzjonijiet</strong> tiegħu: x’inhu għalih u kif għandu jaħdem.",
       "Taħt <strong>Mudell</strong>, agħżel kemm għandu jkun kapaċi.",
-      "Taħt <strong>Aċċess</strong>, ixgħel <strong>Kondiviż mat-tim</strong> għal aġent li t-tim tiegħek jista’ juża fil-kanali, jew itfih biex ikun int biss li tista’ tużah.",
-      "Taħt <strong>Għodod u apps</strong>, itfi kull ħaġa li m’għandux juża, imbagħad agħfas <strong>Oħloq aġent</strong>. Il-konversazzjoni tiegħek mal-aġent il-ġdid tinfetaħ."
+      "Agħżel għal min jaħdem: <strong>It-tim kollu</strong> għal aġent li t-tim tiegħek jista’ juża fil-kanali, jew <strong>Jiena biss</strong> biex ikun int biss li tista’ tużah.",
+      "Taħt <strong>Għodod u apps</strong>, itfi kull ħaġa li m’għandux juża, imbagħad agħfas <strong>Qabbadni</strong>. Il-konversazzjoni tiegħek mal-aġent il-ġdid tinfetaħ."
     ],
     "note": "L-għodod integrati jibdew mixgħula sakemm titfihom; l-apps konnessi u l-għodod protetti jibdew mitfija."
+  },
+  "hireFromStore": {
+    "title": "Qabbad aġent mill-Agent Store",
+    "intro": "L-Agent Store fih aġenti lesti ppubblikati minn timijiet. Li tqabbad wieħed huwa aktar mgħaġġel milli tiddeskrivi x-xogħol mill-bidu.",
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Aġenti</strong> → <strong>Agent Store</strong> u sib aġent li jaqbel max-xogħol.",
+      "Iftaħu biex taqra x’jagħmel. <strong>Dak li jiġi miegħu</strong> jelenka l-istruzzjonijiet, id-dokumenti u l-iskedi tiegħu, u <strong>Dak li se jitlob</strong> jelenka l-aċċess u l-apps li għadu jeħtieġ.",
+      "Agħfas <strong>Qabbadni</strong>.",
+      "Agħżel għal min jaħdem: <strong>Jiena biss</strong> jew <strong>It-tim kollu</strong>. Dan ma jistax jinbidel wara li tqabbdu.",
+      "Agħżel il-<strong>Mudell</strong> tiegħu, imbagħad agħfas <strong>Qabbadni</strong> għal darb’oħra."
+    ],
+    "result": "L-aġent jasal bħala kopja tiegħek, mingħajr storja u bl-iskedi tiegħu mitfija. Jista’ jkun li xorta jkollu bżonn aċċess jew app konnessa; il-paġna tiegħu turi dak li jkun nieqes.",
+    "headOfHr": "Tista’ wkoll tgħid lill-Kap tal-HR dak li għandek bżonn. Jista’ jfittex fl-Agent Store u jqabbad aġent għalik fil-konversazzjoni."
   },
   "page": {
     "title": "Il-paġna tal-aġent",
@@ -69,7 +82,7 @@
     "figureAlt": "Il-paġna ta’ aġent fit-tab Dwar, bir-ringiela tat-tabs minn Dwar sa Avvanzat",
     "figureCaption": "Il-paġna ta’ aġent. Kull tab hija parti waħda mill-issettjar tiegħu.",
     "assistantTitle": "Ikseb għajnuna biex tbiddel aġent",
-    "assistant": "Fuq aġent li timmaniġġa, iftaħ <strong>Assistent</strong> fuq l-aktar nett fuq il-lemin tal-barra tal-intestatura, jew minn <strong>Azzjonijiet oħra tal-paġna</strong> fuq skrin żgħir. L-<strong>Assistent tad-Disinn</strong> evidenzjat jinfetaħ l-ewwel. Itlobu jbiddel l-istruzzjonijiet, l-isem, ir-rwol, il-mudell jew l-għodod tal-aġent. Tista’ tmur għal <strong>Għajnuna</strong> għal gwida bil-miktub jew <strong>Assistent</strong> għal għajnuna ġenerali fil-paġna. Jekk tagħlaq u terġa’ tiftaħ il-pannell, terġa’ tasal fl-Assistent tad-Disinn u l-konversazzjoni tiegħek u l-messaġġ mhux lest jibqgħu. L-Assistent tad-Disinn huwa disponibbli ladarba l-istruzzjonijiet jitgħabbew, ħlief fuq Ħiliet u Memorji."
+    "assistant": "Fuq aġent li timmaniġġa, iftaħ <strong>Assistent</strong> fuq l-aktar nett fuq il-lemin tal-barra tal-intestatura, jew minn <strong>Azzjonijiet oħra tal-paġna</strong> fuq skrin żgħir. Il-<strong>Kap tal-HR</strong> evidenzjat jinfetaħ l-ewwel. Itlobu jbiddel l-istruzzjonijiet, l-isem, ir-rwol, il-mudell jew l-għodod tal-aġent. Tista’ tmur għal <strong>Għajnuna</strong> għal gwida bil-miktub jew <strong>Assistent</strong> għal għajnuna ġenerali fil-paġna. Jekk tagħlaq u terġa’ tiftaħ il-pannell, terġa’ tasal fil-Kap tal-HR u l-konversazzjoni tiegħek u l-messaġġ mhux lest jibqgħu. Il-Kap tal-HR huwa disponibbli ladarba l-istruzzjonijiet jitgħabbew, ħlief fuq Ħiliet u Memorji."
   },
   "instructions": {
     "title": "Għidlu x’għandu jagħmel",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Privat</strong> — int biss tista’ tara u tibgħat messaġġ lill-aġent, u jaħdem biss fil-konversazzjoni privata tiegħek magħhu.",
       "<strong>Kondiviż</strong> — l-aġent jista’ jaħdem fil-kanali kondiviżi. Nies li jistgħu jaraw dawk il-kanali jistgħu jsibuh; nies li jistgħu jippostjaw hemm jistgħu jindirizzawh. Żidu għal kanal mill-<strong>Dettalji</strong> → <strong>Aġenti</strong> tal-kanal.",
-      "Jekk aġent ikunx privat jew kondiviż jintgħażel meta jinħoloq u ma jistax jinbidel wara."
+      "Għal min jaħdem aġent, għalik biss jew għat-tim kollu, jintgħażel meta tqabbdu u ma jistax jinbidel wara."
     ],
     "ownershipIntro": "<strong>Avvanzat</strong> → <strong>Aċċess</strong> → <strong>Min jista’ juża</strong> jgħid min jimmaniġġa l-aġent:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Ittrasferixxi s-sjieda lit-tim</strong> — kulmin jista’ jaqsam mal-aġent permezz ta’ kanal jista’ mbagħad jeditja l-istruzzjonijiet, il-mudell, l-għodod u l-limiti tiegħu. Jidher bħala <strong>Tim proprjetarju</strong>.",
       "<strong>Ieħu s-sjieda</strong> — jerġa’ jagħmel l-aġent tat-tim tiegħek, sabiex ikunu int u sidien tal-organizzazzjoni u amministraturi biss li tistgħu teditjuh."
     ],
-    "store": "Biex tagħti kopja lil timijiet oħra, ippubblikaha fl-<strong>Agent Store</strong> (<strong>Amministrazzjoni</strong> → <strong>Agent Store</strong>). Il-pubblikazzjoni tagħmel kopja ppreparata: kull min jinstallaha jieħu aġent indipendenti tiegħu stess, u l-aġent tiegħek u l-aċċess tiegħu jibqgħu tiegħek.",
+    "store": "Biex tagħti kopja lil timijiet oħra, ippubblikaha fl-<strong>Agent Store</strong> (<strong>Amministrazzjoni</strong> → <strong>Aġenti</strong> → <strong>Agent Store</strong>). Il-pubblikazzjoni tagħmel kopja ppreparata: kull min iqabbadha jieħu aġent indipendenti tiegħu stess, u l-aġent tiegħek u l-aċċess tiegħu jibqgħu tiegħek.",
     "figureAlt": "L-Aċċess ta’ aġent, miftuħ minn Avvanzat: min jista’ juża, min jista’ jbiddel, u l-buttuna Ittrasferixxi s-sjieda lit-tim",
     "figureCaption": "Aċċess: min jista’ juża l-aġent u min jista’ jbiddlu."
   },
@@ -208,7 +221,7 @@
       "Agħfas <strong>Żid speċjalista</strong>. Aktar tard, itfi <strong>Disponibbli għad-delegazzjoni</strong> biex tieqaf tgħaddi xogħol lilu, jew agħfas <strong>Neħħi</strong> biex titneħħa mit-tim."
     ],
     "notes": [
-      "Id-Disinjatur tal-Aġenti jista’ jfassal it-tim kollu miegħek fil-konversazzjoni tiegħu, u juri d-dijagramma qabel ma jsejvjaha.",
+      "Il-Kap tal-HR jista’ jfassal it-tim kollu miegħek fil-konversazzjoni tiegħu, u juri d-dijagramma qabel ma jsejvjaha.",
       "Koordinatur qatt ma jagħti l-aċċess tiegħu stess. Kull speċjalist jaħdem bl-issettjar tiegħu stess u bl-aċċess tal-persuna li staqsiet.",
       "Għal xogħol wieħed, aġent jista’ wkoll jibda għajnuna temporanja. L-għajnuniet jidhru taħt <strong>Avvanzat</strong> → <strong>Attività</strong> → <strong>Għajnuniet li beda</strong> u qatt ma jiġu ssejvjati mat-tim.",
       "Meta xogħol ikun qed jaħdem, agħżlu fuq id-dijagramma biex tara l-fergħat tiegħu; <strong>Waqqaf ix-xogħol</strong> jwaqqfuh."

@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Describe el trabajo y configura el agente",
-    "text": "Abre <strong>Nuevo agente</strong> y explícale al Diseñador de agentes, con tus propias palabras, qué necesitas. Te preguntará lo que le falte por saber y preparará un borrador junto al chat: nombre, instrucciones, modelo, acceso a la web y quién puede usarlo. Cambia lo que quieras, pulsa <strong>Crear agente</strong> y estará listo para trabajar.",
-    "figureAlt": "El chat del Diseñador de agentes junto al borrador de un agente nuevo llamado Delivery Helper",
-    "link": "Instrucciones paso a paso: <guide>crear un agente</guide>."
+    "text": "Abre <strong>Contratar un agente</strong> y cuéntale al Responsable de RR. HH., con tus propias palabras, qué te quita tiempo o qué trabajo necesitas que se haga. Te preguntará lo que le falte por saber y luego te recomendará un agente ya preparado de la Tienda de agentes o completará un borrador junto al chat: nombre, instrucciones, modelo, acceso a la web y para quién trabaja. Cambia lo que quieras, pulsa <strong>Contrátame</strong> y estará listo para trabajar.",
+    "figureAlt": "El chat del Responsable de RR. HH. junto al borrador de un agente nuevo llamado Delivery Helper",
+    "link": "Instrucciones paso a paso: <guide>contratar un agente</guide>."
   },
   "access": {
     "title": "Solo los permisos que le concedas",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Un equipo de especialistas, no un agente que lo hace todo",
-    "text": "Un agente coordinador puede repartir partes del trabajo entre especialistas: un investigador, un revisor o un redactor, cada uno con su propio modelo, instrucciones y permisos. El Diseñador de agentes puede ayudarte a diseñar el equipo completo y mostrarte un diagrama antes de guardar nada. Los agentes también aprenden mientras trabajan; puedes consultar, corregir o borrar lo que recuerdan.",
+    "text": "Un agente coordinador puede repartir partes del trabajo entre especialistas: un investigador, un revisor o un redactor, cada uno con su propio modelo, instrucciones y permisos. El Responsable de RR. HH. puede ayudarte a diseñar el equipo completo y mostrarte un diagrama antes de guardar nada. Los agentes también aprenden mientras trabajan; puedes consultar, corregir o borrar lo que recuerdan.",
     "link": "Descubre los <guide>equipos de especialistas</guide> y <memories>lo que recuerda</memories>."
   },
   "start": {

@@ -92,11 +92,11 @@
   "triage": {
     "title": "Ikklassifika kwistjonijiet ġodda tal-GitHub",
     "text": [
-      "Staqsi lis-CTO tiegħek jew lid-Disinjatur tal-Aġenti biex jikklassifika kwistjonijiet ġodda minn repożitorju tal-GitHub konness. Għid liema bord għandu jintuża, kif tintgħażel it-tikketta u l-prijorità, u meta jista’ jingħalaq duplikat. Pereżempju: “Għal kwistjonijiet ġodda ta’ Kelpie, ittikketta l-bugs u t-talbiet għal funzjonijiet, issettja l-prijorità, u għaqqad u agħlaq id-duplikati veri. Ħalli l-duplikati li ma jkunux ċari miftuħa. Ikklassifika biss; timplimenta xejn.” L-aġent isolvi l-proġett, ir-repożitorju u l-identità tiegħu għalik; m’intix obbligat tipprovdi ID interni."
+      "Staqsi lis-CTO tiegħek jew lill-Kap tal-HR biex jikklassifika kwistjonijiet ġodda minn repożitorju tal-GitHub konness. Għid liema bord għandu jintuża, kif tintgħażel it-tikketta u l-prijorità, u meta jista’ jingħalaq duplikat. Pereżempju: “Għal kwistjonijiet ġodda ta’ Kelpie, ittikketta l-bugs u t-talbiet għal funzjonijiet, issettja l-prijorità, u għaqqad u agħlaq id-duplikati veri. Ħalli l-duplikati li ma jkunux ċari miftuħa. Ikklassifika biss; timplimenta xejn.” L-aġent isolvi l-proġett, ir-repożitorju u l-identità tiegħu għalik; m’intix obbligat tipprovdi ID interni."
     ],
     "steps": [
       "Ikkonnettja r-repożitorju f’<strong>Issettjar tal-bord…</strong> → <strong>Sorsi konnessi</strong> b’<strong>Qari u kitba</strong>. Nessie jirreġistra aġġornamenti ħajjin meta l-kont konness tal-GitHub jippermetti webhooks.",
-      "Sid tal-organizzazzjoni jew amministratur irid jitlob ir-regola. F’konversazzjoni diretta, is-CTO jista’ jissettja l-triggers tiegħu stess meta s-sid tiegħu jkun ixgħel il-permess tiegħu <strong>Operatur tal-proġett</strong>. Jew staqsi lid-Disinjatur tal-Aġenti biex jissettja s-CTO. Is-CTO irid ikun diġà membru ta’ kanal pubbliku ta’ dak il-proġett u jkollu l-għodod tal-biljetti li jeħtieġ.",
+      "Sid tal-organizzazzjoni jew amministratur irid jitlob ir-regola. F’konversazzjoni diretta, is-CTO jista’ jissettja l-triggers tiegħu stess meta s-sid tiegħu jkun ixgħel il-permess tiegħu <strong>Operatur tal-proġett</strong>. Jew staqsi lill-Kap tal-HR biex jissettja s-CTO. Is-CTO irid ikun diġà membru ta’ kanal pubbliku ta’ dak il-proġett u jkollu l-għodod tal-biljetti li jeħtieġ.",
       "L-aġent iwieġeb b’link għall-trigger salvat. Iftaħ dak il-link biex tiċċekkja r-repożitorju, l-istruzzjonijiet u d-destinazzjoni. L-istess regola tinsab taħt <strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong>, bl-avveniment <strong>Kwistjoni ġdida fuq GitHub</strong>. Ipawżha jew editjaha hemm, jew staqsi lill-aġent."
     ],
     "after": [

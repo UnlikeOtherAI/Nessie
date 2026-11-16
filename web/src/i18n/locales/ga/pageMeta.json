@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Gníomhairí",
-        "summary": "Cruthaigh gníomhairí, labhair leo, agus cuir ag obair iad ar sceidil agus imeachtaí."
+        "summary": "Fostaigh gníomhairí, labhair leo, agus cuir ag obair iad ar sceidil agus imeachtaí."
       },
       "projects": {
         "label": "Tionscadail agus clár",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Gníomhairí",
       "title": "Gníomhairí",
-      "summary": "Cruthaigh gníomhaire, inis dó cad atá le déanamh agus roghnaigh cad is féidir leis a úsáid agus cé atá in ann oibriú leis."
+      "summary": "Fostaigh gníomhaire, inis dó cad atá le déanamh agus roghnaigh cad is féidir leis a úsáid agus cé a oibríonn leis."
     },
     "agentConversations": {
       "navLabel": "Oibriú le gníomhaire",

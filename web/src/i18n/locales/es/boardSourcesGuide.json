@@ -92,11 +92,11 @@
   "triage": {
     "title": "Clasificar las nuevas incidencias de GitHub",
     "text": [
-      "Pide a tu CTO o al Diseñador de agentes que clasifique las nuevas incidencias de un repositorio de GitHub conectado. Indica qué tablero usar, cómo elegir las etiquetas y la prioridad, y cuándo se puede cerrar un duplicado. Por ejemplo: «Para las nuevas incidencias de Kelpie, etiqueta los errores y las peticiones de funcionalidad, asigna la prioridad, y enlaza y cierra los duplicados genuinos. Deja abiertos los duplicados dudosos. Solo clasificar; no implementes nada.» El agente resuelve por ti el proyecto, el repositorio y su propia identidad; no necesitas facilitar identificadores internos."
+      "Pide a tu CTO o al Responsable de RR. HH. que clasifique las nuevas incidencias de un repositorio de GitHub conectado. Indica qué tablero usar, cómo elegir las etiquetas y la prioridad, y cuándo se puede cerrar un duplicado. Por ejemplo: «Para las nuevas incidencias de Kelpie, etiqueta los errores y las peticiones de funcionalidad, asigna la prioridad, y enlaza y cierra los duplicados genuinos. Deja abiertos los duplicados dudosos. Solo clasificar; no implementes nada.» El agente resuelve por ti el proyecto, el repositorio y su propia identidad; no necesitas facilitar identificadores internos."
     ],
     "steps": [
       "Conecta el repositorio en <strong>Ajustes del tablero…</strong> → <strong>Fuentes conectadas</strong> con <strong>Lectura y escritura</strong>. Nessie registra las actualizaciones en directo cuando la cuenta de GitHub conectada permite los webhooks.",
-      "Un propietario o administrador de la organización debe pedir la regla. En una conversación directa, el CTO puede configurar sus propios disparadores cuando su propietario ha activado su permiso de <strong>Operador de proyecto</strong>. O pide al Diseñador de agentes que configure al CTO. El CTO debe pertenecer ya a un canal público de ese proyecto y tener las herramientas de tickets que necesita.",
+      "Un propietario o administrador de la organización debe pedir la regla. En una conversación directa, el CTO puede configurar sus propios disparadores cuando su propietario ha activado su permiso de <strong>Operador de proyecto</strong>. O pide al Responsable de RR. HH. que configure al CTO. El CTO debe pertenecer ya a un canal público de ese proyecto y tener las herramientas de tickets que necesita.",
       "El agente responde con un enlace al disparador guardado. Ábrelo para revisar el repositorio, las instrucciones y el destino. La misma regla está en <strong>Admin</strong> → <strong>Automatizaciones</strong>, con el evento <strong>Nueva incidencia de GitHub</strong>. Puedes pausarla o editarla allí, o pedírselo al agente."
     ],
     "after": [

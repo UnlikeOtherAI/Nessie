@@ -92,11 +92,11 @@
   "triage": {
     "title": "Triagem de novas questões do GitHub",
     "text": [
-      "Peça ao seu CTO ou ao Designer de Agentes que faça a triagem das novas questões de um repositório GitHub ligado. Diga qual quadro usar, como escolher as etiquetas e a prioridade, e quando um duplicado pode ser fechado. Por exemplo: «Para as novas questões do Kelpie, etiquete os erros e os pedidos de funcionalidades, defina a prioridade, e ligue e feche os duplicados verdadeiros. Deixe abertos os duplicados incertos. Apenas triagem; não implemente nada.» O agente resolve por si o projeto, o repositório e a sua própria identidade; não precisa de fornecer identificadores internos."
+      "Peça ao seu CTO ou ao Responsável de RH que faça a triagem das novas issues de um repositório GitHub ligado. Diga que quadro usar, como escolher etiquetas e prioridade, e quando é possível fechar um duplicado. Por exemplo: «Nas novas issues do Kelpie, etiquete bugs e pedidos de funcionalidade, defina a prioridade, e ligue e feche os duplicados genuínos. Deixe abertos os duplicados incertos. Apenas triagem; não implemente nada.» O agente resolve por si o projeto, o repositório e a sua própria identidade; não precisa de fornecer IDs internos."
     ],
     "steps": [
       "Ligue o repositório em <strong>Definições do quadro…</strong> → <strong>Fontes ligadas</strong> com <strong>Leitura e escrita</strong>. O Nessie regista as atualizações em tempo real quando a conta GitHub ligada permite webhooks.",
-      "Um proprietário ou administrador da organização tem de pedir a regra. Numa conversa direta, o CTO pode configurar os seus próprios gatilhos quando o seu proprietário ativou a permissão <strong>Operador de projeto</strong>. Ou peça ao Designer de Agentes que configure o CTO. O CTO tem de já pertencer a um canal público desse projeto e ter as ferramentas de ticket de que precisa.",
+      "Um proprietário ou administrador da organização tem de pedir a regra. Numa conversa direta, o CTO pode configurar os seus próprios gatilhos quando o seu proprietário ativou a permissão <strong>Operador de projeto</strong>. Ou peça ao Responsável de RH que configure o CTO. O CTO tem de já pertencer a um canal público desse projeto e ter as ferramentas de ticket de que precisa.",
       "O agente responde com uma ligação para o gatilho guardado. Abra-a para inspecionar o repositório, as instruções e o destino. A mesma regra está em <strong>Admin</strong> → <strong>Automatizações</strong>, com o evento <strong>Nova questão do GitHub</strong>. Pode pausá-la ou editá-la aí, ou pedir ao agente."
     ],
     "after": [

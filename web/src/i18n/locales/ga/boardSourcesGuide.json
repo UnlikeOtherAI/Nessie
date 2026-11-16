@@ -92,11 +92,11 @@
   "triage": {
     "title": "Scagadh saincheisteanna nua GitHub",
     "text": [
-      "Iarr ar do CTO nó ar Dhearthóir na nGníomhairí saincheisteanna nua ó stór GitHub nasctha a scagadh. Abair cén clár a úsáidfear, conas lipéid agus tosaíocht a roghnú, agus nuair is féidir dúbailt a dhúnadh. Mar shampla: “Le haghaidh saincheisteanna nua Kelpie, lipéadaigh fabhtanna agus iarratais ghnéithe, socraigh tosaíocht, agus nasc agus dún dúbailtí fíora. Fág dúbailtí éiginnte oscailte. Scagadh amháin; ná cur aon rud i bhfeidhm.” Réitíonn an gníomhaire an tionscadal, an stór agus a fhéiniúlacht féin duit; ní gá duit ID inmheánacha a sholáthar."
+      "Iarr ar do CTO nó ar an gCeannasaí Acmhainní Daonna saincheisteanna nua ó stór GitHub nasctha a scagadh. Abair cén clár a úsáidfear, conas lipéid agus tosaíocht a roghnú, agus nuair is féidir dúbailt a dhúnadh. Mar shampla: “Le haghaidh saincheisteanna nua Kelpie, lipéadaigh fabhtanna agus iarratais ghnéithe, socraigh tosaíocht, agus nasc agus dún dúbailtí fíora. Fág dúbailtí éiginnte oscailte. Scagadh amháin; ná cur aon rud i bhfeidhm.” Réitíonn an gníomhaire an tionscadal, an stór agus a fhéiniúlacht féin duit; ní gá duit ID inmheánacha a sholáthar."
     ],
     "steps": [
       "Nasc an stór ó <strong>Socruithe clár…</strong> → <strong>Foinsí nasctha</strong> le <strong>Léigh agus scríobh</strong>. Cláraíonn Nessie nuashonruithe beo nuair a cheadaíonn cuntas GitHub nasctha webhooks.",
-      "Caithfidh úinéir nó riarthóir eagraíochta an riail a iarraidh. I gcomhrá díreach, is féidir leis an CTO a spreagthaí féin a chumrú nuair a chumasaigh a úinéir an cead <strong>Oibreoir tionscadail</strong> dó. Nó iarr ar Dhearthóir na nGníomhairí an CTO a chumrú. Caithfidh an CTO a bheith ina bhall de chainéal poiblí den tionscadal sin cheana agus na huirlisí ticéad a theastaíonn uaidh a bheith aige.",
+      "Caithfidh úinéir nó riarthóir eagraíochta an riail a iarraidh. I gcomhrá díreach, is féidir leis an CTO a spreagthaí féin a chumrú nuair a chumasaigh a úinéir an cead <strong>Oibreoir tionscadail</strong> dó. Nó iarr ar an gCeannasaí Acmhainní Daonna an CTO a chumrú. Caithfidh an CTO a bheith ina bhall de chainéal poiblí den tionscadal sin cheana agus na huirlisí ticéad a theastaíonn uaidh a bheith aige.",
       "Freagraíonn an gníomhaire le nasc chuig an spreagadh sábháilte. Oscail é chun an stór, na treoracha agus an ceann scríbe a iniúchadh. Tá an riail chéanna faoi <strong>Admin</strong> → <strong>Uathoibriúcháin</strong>, le teagmhas <strong>Saincheist GitHub nua</strong>. Cuir ar sos nó cuir in eagar é ansin, nó iarr ar an ngníomhaire é."
     ],
     "after": [

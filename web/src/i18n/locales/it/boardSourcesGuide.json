@@ -92,11 +92,11 @@
   "triage": {
     "title": "Smistare le nuove issue di GitHub",
     "text": [
-      "Chiedi al tuo CTO o all’Agent Designer di smistare le nuove issue di un repository GitHub collegato. Indica quale bacheca usare, come scegliere etichette e priorità, e quando un duplicato può essere chiuso. Per esempio: «Per le nuove issue di Kelpie, etichetta come bug e richieste di funzionalità, imposta la priorità, e collega e chiudi i duplicati autentici. Lascia aperti i duplicati incerti. Solo smistamento; non implementare nulla.» L’agente risolve per te il progetto, il repository e la sua stessa identità; non devi fornire ID interni."
+      "Chiedi al tuo CTO o al Responsabile HR di smistare le nuove issue di un repository GitHub collegato. Indica quale bacheca usare, come scegliere etichette e priorità e quando un duplicato può essere chiuso. Per esempio: «Per le nuove issue di Kelpie, etichetta bug e richieste di funzionalità, imposta la priorità, collega e chiudi i duplicati veri. Lascia aperti i duplicati incerti. Solo smistamento; non implementare nulla.» L’agente risolve per te il progetto, il repository e la sua stessa identità; non devi fornire ID interni."
     ],
     "steps": [
       "Collega il repository in <strong>Impostazioni bacheca…</strong> → <strong>Fonti collegate</strong> con <strong>Lettura e scrittura</strong>. Nessie registra gli aggiornamenti in tempo reale quando l’account GitHub collegato consente i webhook.",
-      "Un proprietario o amministratore dell’organizzazione deve chiedere la regola. In una conversazione diretta, il CTO può configurare i propri trigger quando il suo proprietario ha abilitato il permesso <strong>Operatore di progetto</strong>. Oppure chiedi all’Agent Designer di configurare il CTO. Il CTO deve già far parte di un canale pubblico di quel progetto e avere gli strumenti per i ticket di cui ha bisogno.",
+      "Il proprietario o un amministratore dell’organizzazione deve richiedere la regola. In una conversazione diretta, il CTO può configurare i propri trigger se il suo proprietario ha attivato il permesso <strong>Operatore di progetto</strong>. Oppure chiedi al Responsabile HR di configurare il CTO. Il CTO deve già far parte di un canale pubblico di quel progetto e avere gli strumenti per i ticket di cui ha bisogno.",
       "L’agente risponde con un collegamento al trigger salvato. Aprilo per controllare repository, istruzioni e destinazione. La stessa regola si trova in <strong>Admin</strong> → <strong>Automazioni</strong>, con evento <strong>Nuova issue GitHub</strong>. Puoi metterla in pausa o modificarla lì, oppure chiederlo all’agente."
     ],
     "after": [

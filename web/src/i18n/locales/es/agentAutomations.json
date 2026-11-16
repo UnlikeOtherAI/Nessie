@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Convertir incidencias de Sentry en tickets de error",
     "steps": [
-      "Crea tres épicas en el tablero de tu proyecto para las áreas que vigilas, como Errores - Admin, Errores - API y Errores - Apps. Crea un agente para la clasificación y elige su modelo.",
+      "Crea tres épicas en el tablero de tu proyecto para las áreas que vigilas, como Errores - Admin, Errores - API y Errores - Apps. Contrata un agente para la clasificación y elige su modelo.",
       "Abre la página del agente → <strong>Disparadores</strong> → <strong>Añade un disparador tú mismo</strong>. Elige <strong>Webhook</strong> y, en <strong>Origen del webhook</strong>, <strong>Sentry</strong>.",
       "Elige el <strong>Proyecto de Nessie</strong>, el <strong>Tablero</strong> y el <strong>Tipo de ticket</strong> Error. En <strong>Enviar los proyectos de Sentry a épicas</strong>, escribe el slug de cada proyecto de Sentry y elige su épica.",
       "Deja <strong>Incidencias nuevas y reabiertas</strong> para limitar el tráfico. <strong>Cada evento de error</strong> requiere Sentry Business o Enterprise y una suscripción a webhooks de errores.",

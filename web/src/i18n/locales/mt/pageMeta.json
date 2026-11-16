@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Aġenti",
-        "summary": "Oħloq aġenti, kellem magħhom, u poġġihom jaħdmu fuq skedi u avvenimenti."
+        "summary": "Qabbad aġenti, kellem magħhom, u poġġihom jaħdmu fuq skedi u avvenimenti."
       },
       "projects": {
         "label": "Proġetti u bordijiet",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Aġenti",
       "title": "Aġenti",
-      "summary": "Oħloq aġent, għidlu x’għandu jagħmel u agħżel x’jista’ juża u min jista’ jaħdem miegħu."
+      "summary": "Qabbad aġent, għidlu x’għandu jagħmel u agħżel x’jista’ juża u min jaħdem miegħu."
     },
     "agentConversations": {
       "navLabel": "Ħidma ma’ aġent",

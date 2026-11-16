@@ -26,12 +26,12 @@
     "title": "Configurar o agente CTO",
     "intro": "O CTO é um agente normal do Nessie que você cria e nomeia; o Nessie não instala um por si. Dê-lhe a função por palavras simples e ele planeia consigo, escreve tickets e faz o trabalho de programação.",
     "steps": [
-      "Abra <strong>Agentes</strong>, escolha <strong>Novo agente</strong> e descreva a função ao <strong>Designer de Agentes</strong> — por exemplo, «Um CTO que transforma os nossos planos em tickets no quadro do Site e os constrói no nosso Mac de compilação».",
+      "Abra <strong>Agentes</strong>, escolha <strong>Contratar um agente</strong> e descreva a função ao <strong>Responsável de RH</strong> — por exemplo, «Um CTO que transforma os nossos planos em tickets no quadro do Site e os constrói no nosso Mac de compilação».",
       "Acrescente o agente ao canal do projeto, para que possa ler o quadro e falar com a equipa aí.",
       "Na página do computador, abra <strong>Agentes</strong> e ative o CTO. As alterações são guardadas de imediato.",
       "Peça-lhe um plano na sua conversa ou no canal do projeto. Pode criar tickets, escrever as suas descrições e listas de verificação, etiquetá-los e colocá-los na coluna certa."
     ],
-    "operator": "Para que o CTO também configure consigo projetos, quadros, colunas, etiquetas e fluxos de trabalho de tickets, um proprietário ou administrador da organização pode dar-lhe a permissão de <strong>operador de projeto</strong> — peça ao Designer de Agentes ou ao seu Assistente Pessoal. Passa então a agir com exatamente os direitos da pessoa que lhe fala, apenas num canal de projeto em que esteja, e nunca no seu próprio calendário ou no trabalho de tickets. Não pode alterar quem está num projeto nem quem pode usar um computador."
+    "operator": "Para que o CTO configure também por si projetos, quadros, colunas, etiquetas e fluxos de trabalho de tickets, um proprietário ou administrador da organização pode dar-lhe a permissão de <strong>operador de projeto</strong> — peça ao Responsável de RH ou ao seu assistente pessoal. Passa então a agir com exatamente os direitos da pessoa que lhe fala, apenas num canal de projeto em que esteja, e nunca por agendamento próprio nem no trabalho de tickets. Não pode alterar quem faz parte de um projeto nem quem pode usar um computador."
   },
   "tickets": {
     "title": "Enviar tickets para um computador",

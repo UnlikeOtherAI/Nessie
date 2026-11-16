@@ -4,7 +4,7 @@
     "title": "Dónde encontrarlo",
     "items": [
       "<strong>Admin</strong> en la barra izquierda → <strong>Agentes</strong>. La lista tiene tres pestañas: <strong>Míos</strong>, <strong>Compartidos</strong> e <strong>Integrados</strong>.",
-      "<strong>Nuevo agente</strong> en la parte superior de esa lista, o en el menú <strong>Crear</strong> → <strong>Agente</strong>, crea uno nuevo.",
+      "<strong>Contratar un agente</strong> en la parte superior de esa lista, o en el menú <strong>Crear</strong> → <strong>Agente</strong>, inicia el mismo proceso.",
       "Selecciona un agente en la lista para abrir su página. <strong>Abrir conversación</strong> en esa página te permite hablar con él.",
       "En una conversación con un agente, <strong>Abrir página del agente</strong> en la barra de título abre su página. En una pantalla pequeña está en <strong>Más acciones de la página</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Tu Personal Assistant.</strong> Todos tienen uno. Su conversación es privada para ti, y allí trabaja con tus permisos: tus documentos, tus cuentas, tus proyectos.",
       "<strong>Agentes integrados.</strong> Están marcados como <strong>Proporcionado por Nessie</strong> y son iguales en todos los equipos. Cada uno tiene una conversación privada contigo, trabaja allí con tus permisos y solo cambia cuando Nessie se actualiza.",
-      "<strong>Tus propios agentes.</strong> Los que crea tu equipo. Un agente privado aparece en <strong>Míos</strong>; uno compartido, en <strong>Compartidos</strong>."
+      "<strong>Tus propios agentes.</strong> Los que contratas tú. Un agente que trabaja solo para ti aparece en <strong>Míos</strong>; uno que trabaja para todo el equipo, en <strong>Compartidos</strong>."
     ],
     "builtInIntro": "Los agentes integrados son:",
     "builtIn": [
-      "<strong>Diseñador de agentes</strong> — diseña y configura contigo agentes y equipos de agentes.",
+      "<strong>Responsable de RR. HH.</strong> — contrata y configura contigo agentes y equipos de agentes.",
       "<strong>Gestor de entregas</strong> — dirige un resultado solicitado a través de la planificación, el trabajo de los especialistas, la revisión y la entrega.",
       "<strong>Gestor de proyectos</strong> — organiza los tableros de proyecto y decide qué agentes trabajan los tickets y cómo.",
       "<strong>Diseñador de paneles</strong> — crea paneles a partir de tus datos.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Crear un agente con el Diseñador de agentes",
-    "intro": "La forma más rápida es describir el agente y dejar que el Diseñador de agentes lo configure.",
+    "title": "Contratar un agente con el Responsable de RR. HH.",
+    "intro": "La forma más rápida es contarle al Responsable de RR. HH. qué te quita tiempo o qué trabajo necesitas que se haga.",
     "steps": [
-      "Abre <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Nuevo agente</strong>. La pestaña <strong>Crear</strong> está abierta.",
-      "En el chat, describe el agente con tus propias palabras: para qué sirve, con quién trabaja y qué no debe hacer nunca.",
-      "El Diseñador de agentes pregunta lo que aún necesita saber y completa el <strong>Borrador</strong> junto al chat: nombre, función, instrucciones, modelo, acceso a la web y quién puede usarlo.",
+      "Abre <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Contratar un agente</strong>. <strong>Describir el trabajo</strong> está abierto.",
+      "En el chat, describe el trabajo con tus propias palabras: qué hay que hacer, con quién trabaja el agente y qué no debe hacer nunca.",
+      "El Responsable de RR. HH. pregunta lo que aún necesita saber y puede pedirte que eche un vistazo a un sistema que tu equipo ha conectado. Después te recomienda un agente ya preparado de la Tienda de agentes, o configura uno nuevo y completa el <strong>Borrador</strong> junto al chat: nombre, función, instrucciones, modelo, acceso a la web y para quién trabaja.",
       "Cambia lo que quieras del borrador con <strong>Editar detalles</strong>, o sigue hablando. <strong>Empezar de nuevo</strong> lo vacía.",
-      "Pulsa <strong>Crear agente</strong>. Se abre tu conversación con el nuevo agente, y está listo para trabajar. Si la conversación no se abre, elige <strong>Abrir conversación</strong> para volver a intentarlo con el agente que ya has creado."
+      "Elige para quién trabaja, <strong>Solo yo</strong> o <strong>Todo el equipo</strong>, y pulsa <strong>Contrátame</strong>. Se abre tu conversación con el nuevo agente, y está listo para trabajar. Si la conversación no se abre, elige <strong>Abrir conversación</strong> para volver a intentarlo con el agente que acabas de contratar."
     ],
-    "continue": "<strong>Continuar en el chat</strong> traslada la conversación a tu propia conversación con el Diseñador de agentes, con el borrador incluido. Allí también puede configurar varios agentes que trabajen juntos y mostrarte el plan antes de guardar nada.",
-    "figureAlt": "Nuevo agente en la pestaña Crear: el chat del Diseñador de agentes a un lado y el agente en borrador al otro",
-    "figureCaption": "Nuevo agente → Crear. El borrador se completa a medida que describes el agente.",
-    "phoneAlt": "Nuevo agente en un teléfono, con el chat del Diseñador de agentes"
+    "continue": "<strong>Continuar en el chat</strong> traslada la conversación a tu propia conversación con el Responsable de RR. HH., con el borrador incluido. Allí también puede configurar varios agentes que trabajen juntos y mostrarte el plan antes de guardar nada.",
+    "figureAlt": "Contratar un agente con Describir el trabajo abierto: el chat del Responsable de RR. HH. a un lado y el agente en borrador al otro",
+    "figureCaption": "Contratar un agente → Describir el trabajo. El borrador se completa a medida que describes el trabajo.",
+    "phoneAlt": "Contratar un agente en un teléfono, con el chat del Responsable de RR. HH."
   },
   "advanced": {
     "title": "Configura todas las opciones tú mismo",
     "steps": [
-      "Abre <strong>Nuevo agente</strong> y elige la pestaña <strong>Avanzado</strong>.",
+      "Abre <strong>Contratar un agente</strong> y elige <strong>Avanzado</strong>.",
       "En <strong>Identidad</strong>, ponle un <strong>Nombre</strong> y una <strong>Descripción breve</strong>, que se muestra junto a su nombre.",
       "En <strong>Qué hace</strong>, escribe sus <strong>Instrucciones</strong>: para qué sirve y cómo debe abordar el trabajo.",
       "En <strong>Modelo</strong>, elige lo capaz que debe ser.",
-      "En <strong>Acceso</strong>, activa <strong>Compartido con el equipo</strong> para un agente que tu equipo pueda usar en los canales, o déjalo desactivado para que solo lo uses tú.",
-      "En <strong>Herramientas y aplicaciones</strong>, desactiva lo que no debe usar y pulsa <strong>Crear agente</strong>. Se abre tu conversación con el nuevo agente."
+      "Elige para quién trabaja: <strong>Todo el equipo</strong> para un agente que tu equipo pueda usar en los canales, o <strong>Solo yo</strong> para que solo lo uses tú.",
+      "En <strong>Herramientas y aplicaciones</strong>, desactiva lo que no debe usar y pulsa <strong>Contrátame</strong>. Se abre tu conversación con el nuevo agente."
     ],
     "note": "Las herramientas integradas están activas salvo que las desactives; las aplicaciones conectadas y las herramientas protegidas están desactivadas."
+  },
+  "hireFromStore": {
+    "title": "Contratar un agente de la Tienda de agentes",
+    "intro": "La Tienda de agentes reúne agentes ya preparados que han publicado otros equipos. Contratar uno es más rápido que describir el trabajo desde cero.",
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Tienda de agentes</strong> y busca un agente que encaje con el trabajo.",
+      "Ábrelo para ver qué hace. <strong>Qué incluye</strong> enumera sus instrucciones, documentos y programaciones, y <strong>Qué pedirá</strong> enumera el acceso y las aplicaciones que aún necesita.",
+      "Pulsa <strong>Contrátame</strong>.",
+      "Elige para quién trabaja: <strong>Solo yo</strong> o <strong>Todo el equipo</strong>. No se puede cambiar después de contratarlo.",
+      "Elige su <strong>Modelo</strong> y vuelve a pulsar <strong>Contrátame</strong>."
+    ],
+    "result": "El agente llega como una copia propia, sin historial y con sus programaciones desactivadas. Puede que aún necesite acceso o una aplicación conectada; su página muestra lo que falta.",
+    "headOfHr": "También puedes decirle al Responsable de RR. HH. lo que necesitas. Puede buscar en la Tienda de agentes y contratar un agente por ti, en la propia conversación."
   },
   "page": {
     "title": "La página del agente",
@@ -69,7 +82,7 @@
     "figureAlt": "La página de un agente en la pestaña Acerca de, con la fila de pestañas desde Acerca de hasta Avanzado",
     "figureCaption": "La página de un agente. Cada pestaña es una parte de su configuración.",
     "assistantTitle": "Obtén ayuda para cambiar un agente",
-    "assistant": "En un agente que gestionas, abre <strong>Asistente</strong> en el extremo derecho de la barra del título, o desde <strong>Más acciones de la página</strong> en una pantalla pequeña. Se abre primero el <strong>Asistente de diseño</strong>, destacado. Pídele que cambie las instrucciones, el nombre, la función, el modelo o las herramientas del agente. Puedes cambiar a <strong>Ayuda</strong> para recibir orientación por escrito, o a <strong>Asistente</strong> para obtener ayuda general con la página. Al cerrar y volver a abrir el panel regresas al Asistente de diseño y conservas tu conversación y tu mensaje sin terminar. El Asistente de diseño está disponible cuando se han cargado las instrucciones, salvo en Habilidades y Recuerdos."
+    "assistant": "En un agente que gestionas, abre <strong>Asistente</strong> en el extremo derecho de la barra del título, o desde <strong>Más acciones de la página</strong> en una pantalla pequeña. Se abre primero el <strong>Responsable de RR. HH.</strong>, destacado. Pídele que cambie las instrucciones, el nombre, la función, el modelo o las herramientas del agente. Puedes cambiar a <strong>Ayuda</strong> para recibir orientación por escrito, o a <strong>Asistente</strong> para obtener ayuda general con la página. Al cerrar y volver a abrir el panel regresas al Responsable de RR. HH. y conservas tu conversación y tu mensaje sin terminar. El Responsable de RR. HH. está disponible cuando se han cargado las instrucciones, salvo en Habilidades y Recuerdos."
   },
   "instructions": {
     "title": "Dile qué debe hacer",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Privado</strong> — solo tú puedes ver el agente y enviarle mensajes, y solo trabaja en tu conversación privada con él.",
       "<strong>Compartido</strong> — el agente puede trabajar en canales compartidos. Las personas que ven esos canales pueden encontrarlo; las que pueden publicar allí pueden dirigirse a él. Añádelo a un canal desde <strong>Detalles</strong> → <strong>Agentes</strong> del canal.",
-      "Si un agente es privado o compartido se elige al crearlo y no se puede cambiar después."
+      "Para quién trabaja un agente, solo para ti o para todo el equipo, se elige al contratarlo y no se puede cambiar después."
     ],
     "ownershipIntro": "<strong>Avanzado</strong> → <strong>Acceso</strong> → <strong>Quién puede usarlo</strong> indica quién gestiona el agente:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Transferir la propiedad al equipo</strong> — todos los que puedan llegar al agente a través de un canal podrán entonces editar sus instrucciones, modelo, herramientas y límites. Se muestra como <strong>Propiedad del equipo</strong>.",
       "<strong>Tomar la propiedad</strong> — devuelve el agente de propiedad del equipo a tu propiedad, de modo que solo tú y los propietarios y administradores de la organización podáis editarlo."
     ],
-    "store": "Para dar una copia a otros equipos, publícalo en la <strong>Tienda de agentes</strong> (<strong>Admin</strong> → <strong>Tienda de agentes</strong>). Publicar crea una copia preparada: quien lo instala obtiene un agente independiente propio, y tu agente y su acceso siguen siendo tuyos.",
+    "store": "Para dar una copia a otros equipos, publícalo en la <strong>Tienda de agentes</strong> (<strong>Admin</strong> → <strong>Agentes</strong> → <strong>Tienda de agentes</strong>). Publicar crea una copia preparada: quien lo contrata obtiene un agente independiente propio, y tu agente y su acceso siguen siendo tuyos.",
     "figureAlt": "El acceso de un agente, abierto desde Avanzado: quién puede usarlo, quién puede cambiarlo y el botón Transferir la propiedad al equipo",
     "figureCaption": "Acceso: quién puede usar el agente y quién puede cambiarlo."
   },
@@ -208,7 +221,7 @@
       "Pulsa <strong>Añadir especialista</strong>. Más adelante, desactiva <strong>Disponible para delegar</strong> para dejar de asignarle trabajo, o <strong>Quitar</strong> del equipo."
     ],
     "notes": [
-      "El Diseñador de agentes puede diseñar contigo el equipo completo en su conversación, y muestra el diagrama antes de guardarlo.",
+      "El Responsable de RR. HH. puede diseñar contigo el equipo completo en su conversación, y muestra el diagrama antes de guardarlo.",
       "Un coordinador nunca presta su propio acceso. Cada especialista trabaja con su propia configuración y con el acceso de la persona que lo pidió.",
       "Para un trabajo concreto, un agente también puede iniciar un ayudante temporal. Los ayudantes aparecen en <strong>Avanzado</strong> → <strong>Actividad</strong> → <strong>Ayudantes que ha iniciado</strong> y nunca se guardan en el equipo.",
       "Cuando un trabajo está en marcha, selecciónalo en el diagrama para ver sus ramas; <strong>Detener trabajo</strong> lo detiene."

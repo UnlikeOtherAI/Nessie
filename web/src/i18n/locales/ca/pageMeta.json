@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agents",
-        "summary": "Crea agents, parla amb ells i posa’ls a treballar amb programacions i esdeveniments."
+        "summary": "Contracta agents, parla amb ells i posa'ls a treballar amb programacions i esdeveniments."
       },
       "projects": {
         "label": "Projectes i taulers",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agents",
       "title": "Agents",
-      "summary": "Crea un agent, explica-li què ha de fer i tria què pot utilitzar i qui hi pot treballar."
+      "summary": "Contracta un agent, explica-li què ha de fer i tria què pot utilitzar i qui hi treballa."
     },
     "agentConversations": {
       "navLabel": "Treballar amb un agent",

@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Descreva o trabalho, e o agente fica configurado",
-    "text": "Abra <strong>Novo agente</strong> e diga ao Designer de Agentes o que precisa, por palavras suas. Ele pergunta o que ainda precisa de saber e preenche um rascunho ao lado da conversa — nome, instruções, modelo, acesso à web, quem o pode usar. Altere o que quiser, carregue em <strong>Criar agente</strong> e ele fica pronto a trabalhar.",
-    "figureAlt": "A conversa do Designer de Agentes ao lado do rascunho de um novo agente chamado Ajudante de Entregas",
-    "link": "Passo a passo: <guide>criar um agente</guide>."
+    "text": "Abra <strong>Contratar um agente</strong> e diga ao Responsável de RH, por palavras suas, o que lhe ocupa o tempo ou o trabalho de que precisa. Ele pergunta o que ainda precisa de saber e depois recomenda um agente pronto da Loja de Agentes ou preenche um rascunho ao lado da conversa — nome, instruções, modelo, acesso à web, para quem trabalha. Altere o que quiser, carregue em <strong>Contrate-me</strong> e ele fica pronto a trabalhar.",
+    "figureAlt": "A conversa do Responsável de RH ao lado do rascunho de um novo agente chamado Ajudante de Entregas",
+    "link": "Passo a passo: <guide>contratar um agente</guide>."
   },
   "access": {
     "title": "Apenas o acesso que lhe der",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Uma equipa de especialistas, e não um só agente que faz tudo",
-    "text": "Um agente coordenador pode entregar partes de um trabalho a especialistas — um investigador, um revisor, um redator —, cada um com o seu próprio modelo, instruções e acesso. O Designer de Agentes pode desenhar a equipa completa consigo e mostra-a como diagrama antes de qualquer coisa ser guardada. Os agentes também aprendem enquanto trabalham, e pode ler, corrigir ou esquecer o que se lembram.",
+    "text": "Um agente coordenador pode entregar partes de um trabalho a especialistas — um investigador, um revisor, um redator —, cada um com o seu próprio modelo, instruções e acesso. O Responsável de RH pode desenhar a equipa completa consigo e mostra-a como diagrama antes de qualquer coisa ser guardada. Os agentes também aprendem enquanto trabalham, e pode ler, corrigir ou esquecer o que se lembram.",
     "link": "Veja <guide>equipas de especialistas</guide> e <memories>o que se lembra</memories>."
   },
   "start": {

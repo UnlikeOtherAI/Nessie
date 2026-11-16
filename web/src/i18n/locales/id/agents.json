@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Jelaskan tugasnya, lalu agen siap digunakan",
-    "text": "Buka <strong>Agen baru</strong>, lalu beri tahu Agent Designer apa yang Anda perlukan dengan kata-kata sendiri. Agent Designer akan menanyakan informasi yang masih dibutuhkan dan mengisi draf di samping percakapan — nama, instruksi, model, akses web, serta siapa yang boleh menggunakannya. Ubah apa pun yang perlu, tekan <strong>Buat agen</strong>, lalu agen siap bekerja.",
-    "figureAlt": "Percakapan Agent Designer di samping draf agen baru bernama Delivery Helper",
-    "link": "Panduan langkah demi langkah: <guide>buat agen</guide>."
+    "text": "Buka <strong>Rekrut agen</strong>, lalu beri tahu Kepala HR dengan kata-kata sendiri apa yang menyita waktu Anda atau pekerjaan yang perlu dikerjakan. Kepala HR akan menanyakan informasi yang masih dibutuhkan, lalu merekomendasikan agen siap pakai dari Toko Agen atau mengisi draf di samping percakapan — nama, instruksi, model, akses web, serta untuk siapa agen bekerja. Ubah apa pun yang perlu, tekan <strong>Rekrut saya</strong>, lalu agen siap bekerja.",
+    "figureAlt": "Percakapan Kepala HR di samping draf agen baru bernama Delivery Helper",
+    "link": "Panduan langkah demi langkah: <guide>rekrut agen</guide>."
   },
   "access": {
     "title": "Hanya akses yang Anda berikan",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Tim spesialis, bukan satu agen yang mengerjakan semuanya",
-    "text": "Agen koordinator dapat menyerahkan bagian pekerjaan kepada spesialis — peneliti, peninjau, penulis — yang masing-masing memiliki model, instruksi, dan akses sendiri. Agent Designer dapat membantu Anda merancang seluruh tim dan menampilkannya sebagai diagram sebelum disimpan. Agen juga belajar selama bekerja. Anda dapat membaca, mengoreksi, atau menghapus hal yang diingatnya.",
+    "text": "Agen koordinator dapat menyerahkan bagian pekerjaan kepada spesialis — peneliti, peninjau, penulis — yang masing-masing memiliki model, instruksi, dan akses sendiri. Kepala HR dapat membantu Anda merancang seluruh tim dan menampilkannya sebagai diagram sebelum disimpan. Agen juga belajar selama bekerja. Anda dapat membaca, mengoreksi, atau menghapus hal yang diingatnya.",
     "link": "Lihat <guide>tim spesialis</guide> dan <memories>hal yang diingat agen</memories>."
   },
   "start": {
