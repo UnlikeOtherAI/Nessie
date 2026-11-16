@@ -34,7 +34,7 @@
       "Tryk på <strong>Send…</strong>. Nessie læser listen og fortæller dig, hvem der er udeladt, og hvorfor. Tryk på <strong>Send til … personer</strong>, eller brug <strong>Planlæg…</strong> til at vælge et tidspunkt."
     ],
     "after": [
-      "I editoren åbner du <strong>Assistent</strong> i titellinjen eller under <strong>Flere sidehandlinger</strong>. Den fremhævede <strong>Nyhedsbrevsdesigneren</strong> åbner først: bed den skrive, flytte rundt på eller style mailen. <strong>Hjælp</strong> giver skriftlig vejledning, og <strong>Assistent</strong> tilbyder generel hjælp til siden. Lukker og åbner du igen, kommer du tilbage til Nyhedsbrevsdesigneren med din samtale intakt.",
+      "I editoren åbner du <strong>Assistent</strong> i titellinjen eller under <strong>Flere sidehandlinger</strong>. Vælg <strong>Nyhedsbrevsdesigneren</strong>: bed den skrive, flytte rundt på eller style mailen. <strong>Hjælp</strong> giver skriftlig vejledning, og <strong>Assistent</strong> tilbyder generel hjælp til siden. På denne enhed husker panelet, om det er åbent eller lukket, og valget af Hjælp eller Assistent på alle sider. Når du forlader designeren, vises den almindelige Assistent. Samtalen og den ufærdige besked bevares.",
       "Mails sendes ud med omkring tyve i minuttet. En afsendt mail kan ikke tages tilbage, og en afsendt kampagne kan ikke redigeres; brug <strong>Dupliker</strong> for at starte en ny ud fra den."
     ],
     "figure": {

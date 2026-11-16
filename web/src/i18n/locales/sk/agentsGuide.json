@@ -69,7 +69,7 @@
     "figureAlt": "Stránka agenta na karte Info, s radom kariet od Info po Rozšírené",
     "figureCaption": "Stránka agenta. Každá karta je jedna časť jeho nastavenia.",
     "assistantTitle": "Získajte pomoc so zmenou agenta",
-    "assistant": "Pri agentovi, ktorého spravujete, otvorte <strong>Asistent</strong> na úplnom konci lišty s názvom alebo z <strong>Ďalších akcií stránky</strong> na malej obrazovke. Zvýraznený <strong>Dizajnér pomocníka</strong> sa otvorí ako prvý. Požiadajte ho o zmenu pokynov, mena, roly, modelu alebo nástrojov agenta. Môžete prepnúť na <strong>Pomoc</strong> pre písomné návody alebo na <strong>Asistenta</strong> pre všeobecnú pomoc so stránkou. Zatvorenie a znovuotvorenie panela vás vráti k Dizajnérovi pomocníka a zachová vašu konverzáciu aj nedopísanú správu. Dizajnér pomocníka je k dispozícii, keď sa načítajú pokyny, okrem kariet Zručnosti a Spomienky."
+    "assistant": "Pri agentovi, ktorého spravujete, otvorte <strong>Asistent</strong> na úplnom konci lišty s názvom alebo z <strong>Ďalších akcií stránky</strong> na malej obrazovke. Vyberte <strong>Dizajnér pomocníka</strong>. Požiadajte ho o zmenu pokynov, mena, roly, modelu alebo nástrojov agenta. Môžete prepnúť na <strong>Pomoc</strong> pre písomné návody alebo na <strong>Asistenta</strong> pre všeobecnú pomoc so stránkou. Panel si na tomto zariadení na všetkých stránkach pamätá, či je otvorený alebo zatvorený, a voľbu Pomoci alebo Asistenta. Po opustení dizajnéra sa zobrazí bežný Asistent. Konverzácia aj rozpísaná správa zostanú zachované. Dizajnér pomocníka je k dispozícii, keď sa načítajú pokyny, okrem kariet Zručnosti a Spomienky."
   },
   "instructions": {
     "title": "Povedzte mu, čo má robiť",

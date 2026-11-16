@@ -34,7 +34,7 @@
       "Stiskněte <strong>Odeslat…</strong>. Nessie přečte seznam a řekne vám, kdo je vynechán a proč. Stiskněte <strong>Odeslat … lidem</strong>, nebo použijte <strong>Naplánovat…</strong> a vyberte čas."
     ],
     "after": [
-      "V editoru otevřete v liště nadpisu nebo v části <strong>Další akce stránky</strong> položku <strong>Asistent</strong>. Nejdřív se otevře zvýrazněný <strong>Návrhář newsletterů</strong>: požádejte ho, aby e-mail napsal, přeskládal nebo stylizoval. <strong>Nápověda</strong> dává písemné pokyny a <strong>Asistent</strong> nabízí obecnou pomoc se stránkou. Zavřením a znovuotevřením se vrátíte k Návrháři newsletterů se zachovanou konverzací.",
+      "V editoru otevřete v liště nadpisu nebo v části <strong>Další akce stránky</strong> položku <strong>Asistent</strong>. Vyberte <strong>Návrhář newsletterů</strong>: požádejte ho, aby e-mail napsal, přeskládal nebo stylizoval. <strong>Nápověda</strong> dává písemné pokyny a <strong>Asistent</strong> nabízí obecnou pomoc se stránkou. Panel si na tomto zařízení pamatuje otevření či zavření a volbu Nápovědy nebo Asistenta napříč všemi stránkami. Po opuštění návrháře se zobrazí běžný Asistent. Konverzace i rozepsaná zpráva zůstanou zachované.",
       "E-maily se odesílají zhruba dvacet za minutu. Odeslaný e-mail nelze vzít zpět a odeslanou kampaň nelze upravit; k vytvoření nové z ní použijte <strong>Duplikovat</strong>."
     ],
     "figure": {
