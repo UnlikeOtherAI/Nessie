@@ -34,7 +34,7 @@
       "Pritisnite <strong>Pošlji…</strong>. Nessie prebere seznam in vam pove, kdo je izpuščen in zakaj. Pritisnite <strong>Pošlji … osebam</strong> ali uporabite <strong>Načrtuj…</strong>, da izberete čas."
     ],
     "after": [
-      "V urejevalniku v naslovni vrstici ali pod <strong>Več dejanj na strani</strong> odprite <strong>Pomočnik</strong>. Najprej se odpre poudarjen <strong>Oblikovalec e-novic</strong>: prosite ga, naj napiše, preuredi ali oblikuje e-pošto. <strong>Pomoč</strong> da pisna navodila, <strong>Pomočnik</strong> pa ponuja splošno pomoč pri strani. Ko zaprete in znova odprete, se vrnete k Oblikovalcu e-novic s svojim pogovorom, ki ostane nedotaknjen.",
+      "V urejevalniku v naslovni vrstici ali pod <strong>Več dejanj na strani</strong> odprite <strong>Pomočnik</strong>. Izberite <strong>Oblikovalec e-novic</strong>: prosite ga, naj napiše, preuredi ali oblikuje e-pošto. <strong>Pomoč</strong> da pisna navodila, <strong>Pomočnik</strong> pa ponuja splošno pomoč pri strani. Na tej napravi si panel na vseh straneh zapomni, ali je odprt ali zaprt, in izbiro Pomoči ali Pomočnika. Ko zapustite oblikovalca, se prikaže splošni Pomočnik. Pogovor in nedokončano sporočilo se ohranita.",
       "E-pošta odhaja približno dvajset na minuto. Poslane e-pošte ni mogoče preklicati, poslane kampanje pa ni mogoče urejati; uporabite <strong>Podvoji</strong>, da iz nje začnete novo."
     ],
     "figure": {
