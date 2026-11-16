@@ -40,6 +40,25 @@ const requireString = (value: unknown, field: string): string => {
 }
 
 /**
+ * A scheduled task's instructions are saved as `config.prompt`, and its fire
+ * (`trigger-run.ts`) posts them as an unstamped kickoff in the target thread:
+ * no basis and no private lineage travel with them. So after a shared agent
+ * read private conversation, a task may only report into this same room, and
+ * only when every private source came from this room — its readers already
+ * saw those words, and the fired run reads them again from the room's own
+ * history, with their lineage. `schedule_message` carries its sources on the
+ * saved message itself, so it is not held to this.
+ */
+const assertPrivateScheduleStaysHome = (context: BuiltinToolRuntimeContext, targetChannelId: string | null): void => {
+  const sources = context.consumedSources?.privateConversationSources() ?? []
+  if (context.agentKind !== 'shared' || sources.length === 0) return
+  const home = context.channel.id
+  if (targetChannelId === home && sources.every(source => source.sourceChannelId === home)) return
+  throw new Error('This conversation used private messages, so a scheduled task made here can only report back '
+    + 'into this conversation. Ask in the other conversation to schedule it there.')
+}
+
+/**
  * Translate the tool's friendly schedule object into an AgentTrigger type +
  * config. Throws on malformed input so wrapTool surfaces a clear message.
  */
@@ -133,6 +152,7 @@ export const runScheduleTaskTool = async (
   if (context.channel.dashboardId && target.channelId !== context.channel.id) {
     throw new Error('A dashboard update must report into its own dashboard conversation.')
   }
+  if (!scheduledMessage) assertPrivateScheduleStaysHome(context, target.channelId)
 
   // Posting into a channel other than the current one requires the agent to be a
   // member there, mirroring the binding check the scheduler enforces at fire time.
@@ -353,6 +373,10 @@ const amendScheduledTask = async (
   })
   if (!trigger || !scheduleBelongsToCaller(trigger.config, userId)) {
     throw new Error(`No active scheduled task found matching id "${id}".`)
+  }
+  // New instructions are saved with the task's original destination, so they are held to the same room rule.
+  if (!asRecord(trigger.config)['scheduledMessage']) {
+    assertPrivateScheduleStaysHome(context, trigger.targetChannelId)
   }
   const config = { ...asRecord(trigger.config) }
   const timingKeys = ['mode', 'at', 'cron', 'timezone', 'interval_minutes']

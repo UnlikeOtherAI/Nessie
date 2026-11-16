@@ -47,3 +47,63 @@ Chapter of [the disclosure-boundaries standard](../disclosure-boundaries.md).
   transcript window. `admitTriggerMessageLineage` reads the trigger's own
   channel, role and raw-human author fields before its content or pinned
   instructions enter a prompt; hidden system briefs keep their stored lineage.
+
+## Own words: what a person alone with a shared agent may export
+
+A person talking to a shared agent can use everything they could use
+themself, as long as nobody else's private words are in the run. A write from
+a private room is allowed when one of these holds:
+
+- the destination keeps the run's basis, so its readers are filtered (a
+  reply, a draft version, a DeepWater brief and its report);
+- the destination's only reader is the person asking (their own DM, their
+  personal browser session, their personal MCP account, a new project whose
+  only member they are, their own CRM watch);
+- every private source was written by the live person asking, and the model
+  judges that their raw message asked for exactly this call.
+
+Anything else is refused as before. A private channel with several authors,
+recall of another room, a legacy or unknown author and an unattended run keep
+every limit.
+
+- **One predicate.** `requesterOwnsPrivateSources(context, requesterUserId)`
+  (`worker/src/run/execute/private-conversation-write-gate.ts`): sources
+  exist, none has an unknown author, every author is that person, and their
+  own live turn is open on the run (`openRunRequestedReads`). The plain author
+  comparison behind it, `privateSourcesAuthoredBy`
+  (`worker/src/run/mcp-private-destination.ts`), is the one test the personal
+  browser, personal MCP, operator, `send_message` share and CRM permit checks
+  use.
+- **The exact-request permit.** `ticket_create`, `ticket_update`,
+  `kb_comment_add`, `kb_comment_reply`, `kb_note_add`, `clients_tasks` writes,
+  `clients_message_prepare` and `clients_message_revise` pass the gate only
+  while the predicate holds (`ownWordsExportTool`). The run authorizer then
+  proves the same facts from the database (the raw request is the running
+  run's trigger, the open turn is this message, nothing wider than the person
+  was read) and asks the model whether that request asked for exactly this
+  call (`authorizeOwnWordsExport`, `crm-write-disclosure.ts`). The permit is
+  bound to the exact call, lasts 30 seconds and is used once; the Outbox
+  handler consumes it, so a prepare or revise without it is refused at
+  dispatch too. A second or unknown author, a replayed turn, a delegated child
+  or a refused judgement gets none.
+- **Still refused.** `email_send` and `mailbox_send` (their approval card is
+  pinned to the mailbox's steward before any judgement could run), customer
+  replies, public comment replies, newsletter writes, workflow writes, the
+  team browser session and operator verbs into wider rooms.
+- **`kb_publish_request`** is not gated: its handler already answers a run
+  with private sources with the draft's review link and writes no approval,
+  so no title or reason is copied. Publishing keeps the version's restrictions.
+- **DeepWater** opens to the sole author's live turn. The brief starts with
+  the run's consumed sources and every content-bearing call unions the run's
+  sink in ([DeepWater](../deepwater.md)); its report keeps them.
+- **Clients records and watches** are admitted in the person's own DM with a
+  team agent holding the grant (`prepareClientsManagementActor`): its key names
+  them and they are its only member. Writes keep the CRM permit. Client Tasks
+  from that DM join the team's root project (`clientTaskAgentProject`).
+- **`schedule_task`** saves its instructions with no basis or lineage, and the
+  fire posts them as an unstamped kickoff (`worker/src/control/trigger-run.ts`).
+  So after a shared agent read private conversation, a task, and an amendment
+  of one, may report only into the room the words came from, and only when
+  every private source came from that room. The fired run reads them again
+  from the room's own history, with their lineage. `schedule_message` carries
+  its sources on the saved message and is not held to this.

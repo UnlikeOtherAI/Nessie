@@ -559,15 +559,22 @@ connector, and the same projection applies every answer.
   Nessie cannot read is withheld (`DEEP_WATER_LIST_UNREADABLE`), never passed
   through unbound. A `scope_*` refusal of an agent's launch moves its run back
   to drafting and tells the agent the research did not start.
-- **A shared agent can use DeepWater only in a run with no private-conversation
-  lineage.** The private-conversation write gate applies to every DeepWater
-  tool, reads included, with no DeepWater exemption: exporting other people's
-  private words is theirs to decide. That rules out a DM with a shared agent, a
-  private channel and a group DM; the Personal Assistant is unaffected. The gate
-  runs before the toolset dispatches, so a refused `research_scope_start`
-  writes no run, and the routing prompt tells the agent not to retry but to
-  point the person at the Research button in that chat — the person's own
-  brief is the authorised path. Bound content reads and lists consume the
+- **A shared agent can use DeepWater in a private conversation only on the
+  words of the person asking.** The private-conversation write gate applies to
+  every DeepWater tool, reads included: exporting other people's private words
+  is theirs to decide. DeepWater is the live requester's own destination when
+  they wrote every private source and their turn is open on the run
+  (`requesterOwnsPrivateSources`, through the gate's `managedResearch` input and
+  again at dispatch in `buildMcpToolset`): the claim starts with the run's
+  consumed sources, every content-bearing call unions the sink in, and the
+  report keeps them, so the research is read only by who may read its sources.
+  A person's own DM with a shared agent therefore researches like the Research
+  button. A private channel or group DM with another author, recall of another
+  room, an unknown author and a run nobody is live in stay refused; the
+  Personal Assistant is unaffected. The gate runs before the toolset
+  dispatches, so a refused `research_scope_start` writes no run, and the
+  routing prompt tells the agent not to retry but to point the person at the
+  Research button in that chat — the person's own brief is the authorised path. Bound content reads and lists consume the
   already-admitted source actor. A list withholds bound research from another
   team, another requester or a source basis the requester no longer holds
   before its topics reach the model.

@@ -113,7 +113,7 @@ for (const kind of ['dm', 'private_channel'] as const) {
       hasWebSearch: true,
       isHandoffTurn: false,
     })
-    assert.match(routing ?? '', /refused because this conversation is private, do not retry/)
+    assert.match(routing ?? '', /from someone other than the person asking, do not retry/)
     assert.match(routing ?? '', /start the research themselves with the Research button in this chat/)
   })
 }

@@ -2,14 +2,17 @@ import { channelInTeamWhere } from '@nessie/db'
 import { agentHoldsExplicitBuiltin, originalHumanAuthorId, prepareActorHumanAuthority } from '@nessie/runtime'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { isProjectAccessibleToUser } from '@nessie/team-admin'
-import { personalAssistantHomeKey, type AuthorizedActionContext,
+import { personalAssistantHomeKey, sharedAgentDmKey, type AuthorizedActionContext,
   type CommsContactAgentRequest } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { CrmRecordError } from './crm-records/provider.js'
 
 const denied = () => new CrmRecordError(403, 'CLIENTS_MANAGEMENT_FORBIDDEN')
 
-/** A live request in the person's exact PA home, or an explicitly granted bound project agent. */
+/**
+ * A live request in the person's exact PA home, or an explicitly granted team agent bound to the
+ * conversation: a project channel the person may read, or the person's own direct conversation with it.
+ */
 export const prepareClientsManagementActor = async (deps: { prisma: PrismaClient;
   humanAuthority?: HumanAuthorityAdmission },
   request: CommsContactAgentRequest, toolId: string): Promise<AuthorizedActionContext> => {
@@ -43,10 +46,18 @@ export const prepareClientsManagementActor = async (deps: { prisma: PrismaClient
     && thread.channel.dmKey === personalAssistantHomeKey({ organizationId: source.tenant.organizationId,
       teamId, userId }) && thread.channel.members.length === 1 && thread.channel.members[0]?.userId === userId
   const policy = run.agent.toolPolicy
-  const shared = !run.agent.systemManaged && run.agent.agentKind === 'shared' && run.agent.visibility === 'team'
-    && run.agent.teamId === teamId && thread.channel.type !== 'dm' && thread.channel.projectId !== null
-    && policy !== null && typeof policy === 'object' && !Array.isArray(policy) && policy[toolId] === true
+  // The person's own DM with this agent in this team: its key names them, and they are its only member, so
+  // what a call returns reaches nobody else. Writes from it still need the worker's exact-request permit
+  // (`authorizeCrmWriteDisclosure`), because its lineage is private; a watch is the person's own preference.
+  const ownDm = thread.channel.type === 'dm' && !thread.channel.systemChannelType
+    && thread.channel.dmKey === sharedAgentDmKey({ organizationId: source.tenant.organizationId, teamId, userId,
+      agentId: request.agentId })
+    && thread.channel.members.length === 1 && thread.channel.members[0]?.userId === userId
+  const projectRoom = thread.channel.type !== 'dm' && thread.channel.projectId !== null
     && (thread.channel.visibility === 'public' || thread.channel.members.some(member => member.userId === userId))
+  const shared = !run.agent.systemManaged && run.agent.agentKind === 'shared' && run.agent.visibility === 'team'
+    && run.agent.teamId === teamId && (ownDm || projectRoom)
+    && policy !== null && typeof policy === 'object' && !Array.isArray(policy) && policy[toolId] === true
   if (!personal && !shared) throw denied()
   if (!deps.humanAuthority) throw new CrmRecordError(503, 'AUTHORIZATION_UNAVAILABLE')
   const prepared = await prepareActorHumanAuthority(deps.humanAuthority, { ...source,
@@ -68,8 +79,10 @@ export const prepareClientsManagementActor = async (deps: { prisma: PrismaClient
   }
   const actor = { ...prepared.actorContext, actor: { actorType: 'user' as const, actorId: userId, roles },
     actionContext: { ...prepared.actorContext.actionContext, ...(teamRoles ? { uoaTeamRoles: teamRoles } : {}) } }
-  if (shared && !await isProjectAccessibleToUser(deps.prisma, { organizationId: source.tenant.organizationId,
-    teamId, userId, isOrganizationAdmin: roles.some(role => role === 'owner' || role === 'admin') },
+  // The DM carries the team's root project, not a project the person joined; its key and sole member decide.
+  if (shared && projectRoom && !await isProjectAccessibleToUser(deps.prisma, {
+    organizationId: source.tenant.organizationId, teamId, userId,
+    isOrganizationAdmin: roles.some(role => role === 'owner' || role === 'admin') },
   thread.channel.projectId!)) throw denied()
   return actor
 }
