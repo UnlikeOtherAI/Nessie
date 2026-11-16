@@ -34,7 +34,7 @@
       "Appuyez sur <strong>Envoyer…</strong>. Nessie lit la liste et vous indique qui est laissé de côté, et pourquoi. Appuyez sur <strong>Envoyer à … personnes</strong>, ou utilisez <strong>Planifier…</strong> pour choisir une heure."
     ],
     "after": [
-      "Dans l’éditeur, ouvrez <strong>Assistant</strong> dans la barre de titre ou sous <strong>Autres actions de la page</strong>. Le <strong>Concepteur de newsletter</strong>, mis en évidence, s’ouvre en premier : demandez-lui de rédiger, réorganiser ou styliser l’e-mail. <strong>Aide</strong> fournit des indications écrites, et <strong>Assistant</strong> propose une aide générale sur la page. Fermer puis rouvrir ramène au Concepteur de newsletter, avec votre conversation intacte.",
+      "Dans l’éditeur, ouvrez <strong>Assistant</strong> dans la barre de titre ou sous <strong>Autres actions de la page</strong>. Sélectionnez <strong>Concepteur de newsletter</strong>: demandez-lui de rédiger, réorganiser ou styliser l’e-mail. <strong>Aide</strong> fournit des indications écrites, et <strong>Assistant</strong> propose une aide générale sur la page. Sur cet appareil, le panneau conserve son état ouvert ou fermé et votre choix Aide ou Assistant sur toutes les pages. En quittant le concepteur, vous retrouvez l’Assistant général. Votre conversation et votre message inachevé sont conservés.",
       "Les e-mails partent à environ vingt par minute. Un e-mail envoyé ne peut pas être rappelé, et une campagne envoyée ne peut pas être modifiée ; utilisez <strong>Dupliquer</strong> pour en démarrer une nouvelle à partir de celle-ci."
     ],
     "figure": {

@@ -69,7 +69,7 @@
     "figureAlt": "Stran agenta na zavihku O agentu, z vrsto zavihkov od O agentu do Napredno",
     "figureCaption": "Stran agenta. Vsak zavihek je en del njegove nastavitve.",
     "assistantTitle": "Dobite pomoč pri spreminjanju agenta",
-    "assistant": "Pri agentu, ki ga upravljate, odprite <strong>Pomočnik</strong> na skrajni desni naslovne vrstice ali pod <strong>Več dejanj na strani</strong> na majhnem zaslonu. Najprej se odpre poudarjen <strong>Oblikovalec pomočnika</strong>. Prosite ga, naj spremeni navodila, ime, vlogo, model ali orodja agenta. Lahko preklopite na <strong>Pomoč</strong> za pisna navodila ali <strong>Pomočnik</strong> za splošno pomoč pri strani. Ko panel zaprete in znova odprete, se vrnete k Oblikovalcu pomočnika ter ohranite svoj pogovor in nedokončano sporočilo. Oblikovalec pomočnika je na voljo, ko so se navodila naložila, razen na zavihkih Veščine in Spomini."
+    "assistant": "Pri agentu, ki ga upravljate, odprite <strong>Pomočnik</strong> na skrajni desni naslovne vrstice ali pod <strong>Več dejanj na strani</strong> na majhnem zaslonu. Izberite <strong>Oblikovalec pomočnika</strong>. Prosite ga, naj spremeni navodila, ime, vlogo, model ali orodja agenta. Lahko preklopite na <strong>Pomoč</strong> za pisna navodila ali <strong>Pomočnik</strong> za splošno pomoč pri strani. Na tej napravi si panel na vseh straneh zapomni, ali je odprt ali zaprt, in izbiro Pomoči ali Pomočnika. Ko zapustite oblikovalca, se prikaže splošni Pomočnik. Pogovor in nedokončano sporočilo se ohranita. Oblikovalec pomočnika je na voljo, ko so se navodila naložila, razen na zavihkih Veščine in Spomini."
   },
   "instructions": {
     "title": "Povejte mu, kaj naj počne",
