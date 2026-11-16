@@ -105,17 +105,21 @@ try {
       return `${pathname}${search}`
     })
 
-    // Native details hides mounted children. The model controls must instead
-    // mount with their owning fold, so a closed fold cannot start their reads.
-    if (phase === 'after' && await open(profile)) {
+    // Keep native-details controls mounted so closing the fold retains drafts;
+    // gate the inventory reads rather than relying on the fold to unmount them.
+    if (phase === 'after' && await open(profile, 'personal=1&current=personal')) {
       await page.locator('#agent-system-prompt').waitFor({ state: 'visible' })
       const more = page.getByTestId('agent-model-more')
-      assert.equal(await more.locator('#agent-custom-model').count(), 0,
-        'closed More options must not mount model controls')
+      const inventoryReads = () => page.evaluate(() => window.__agentSetupFixture.reads.filter(path =>
+        ['/api/local-inference/hosts', '/api/executors'].includes(new URL(path, location.origin).pathname)))
+      assert.deepEqual(await inventoryReads(), [], 'a closed local-model notice must not read inventories')
+      assert.equal(await more.locator('#agent-custom-model').count(), 1, 'the draft control stays mounted')
       await more.locator('summary').click()
       await more.locator('#agent-custom-model').waitFor({ state: 'visible' })
+      await page.waitForFunction(() => ['/api/local-inference/hosts', '/api/executors'].every(path =>
+        window.__agentSetupFixture.reads.some(read => new URL(read, location.origin).pathname === path)))
       await more.locator('summary').click()
-      await page.waitForFunction(() => !document.querySelector('#agent-custom-model'))
+      assert.equal(await more.locator('#agent-custom-model').count(), 1, 'closing the fold retains its fields')
     }
 
     // Somebody who manages the agent: every tab, and every surface Advanced opens.
