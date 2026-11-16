@@ -5,7 +5,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { prepareActorHumanAuthority, type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
-import { loadChannelUnreadCount, loadUnreadReplyCounts } from '@nessie/team-admin'
+import { loadChannelUnreadCount, loadUnreadReplyCounts, type LivePersonDisplayResolver } from '@nessie/team-admin'
 
 import { markThreadRead } from '../src/services/message-read-state.js'
 import { listThreadActivity } from '../src/services/thread-activity.js'
@@ -78,8 +78,10 @@ databaseTest('a sourced reply the inbox lists can be marked read with the reques
   const sourceActor = (await prepareActorHumanAuthority(admission, actor)).actorContext
   assert.ok(sourceActor)
 
+  // Names are display data read from the live roster; this test is not about them.
+  const personDisplays = { resolve: async () => [] } as unknown as LivePersonDisplayResolver
   const inbox = () => listThreadActivity(prisma, {
-    organizationId: organization.id, sourceActor, teamId: team.id, uoaIdentity, userId: reader.id,
+    organizationId: organization.id, personDisplays, sourceActor, teamId: team.id, uoaIdentity, userId: reader.id,
   })
   const listed = await inbox()
   assert.equal(listed.data.unreadTotal, 1)
