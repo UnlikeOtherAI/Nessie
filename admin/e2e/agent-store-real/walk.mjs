@@ -100,7 +100,8 @@ export const publish = async (person, sourceId, token, audience) => {
   return { ...published, versionId: detail.versionId }
 }
 
-export const install = async (person, slug, name) => {
+/** Hires the listing as `person`, for the whole team (the dialog's default) or just for them. */
+export const install = async (person, slug, name, worksFor = 'team') => {
   const { page, snap } = person
   await page.goto(`${ADMIN_URL}/admin/agent-store/${slug}`, { waitUntil: 'domcontentloaded' })
   await page.getByTestId('agent-listing-add').click()
@@ -110,7 +111,11 @@ export const install = async (person, slug, name) => {
   await model.click()
   await page.getByRole('listbox').getByText('store-installed', { exact: true }).click()
   assert.equal(await model.inputValue(), 'store-installed')
-  await snap('install-choices')
+  const hireFor = form.getByTestId('agent-hire-for')
+  if (worksFor === 'me') await hireFor.getByRole('radio', { exact: true, name: 'Just me' }).click()
+  assert.equal(await hireFor.getByRole('radio', { exact: true, name: worksFor === 'me' ? 'Just me' : 'The whole team' })
+    .getAttribute('aria-checked'), 'true')
+  await snap(`install-choices-${worksFor}`)
   const posted = page.waitForResponse((response) => response.request().method() === 'POST'
     && response.url().endsWith(`/listings/${slug}/install`))
   await form.getByTestId('install-submit').click()
@@ -118,12 +123,14 @@ export const install = async (person, slug, name) => {
   assert.equal(response.status(), 201, response.status() === 201 ? undefined : await response.text())
   const result = (await response.json()).data
   await page.waitForURL(`**/admin/agents/${result.agentId}`)
-  // Hired for the whole team, the default: the toast names the team it now works for.
+  // The toast says who it now works for: the team by name, or just the person.
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  await page.getByText(new RegExp(`^${escaped} now works for .+\\.$`)).waitFor()
+  await page.getByText(new RegExp(worksFor === 'me'
+    ? `^${escaped} now works just for you\\.$`
+    : `^${escaped} now works for .+\\.$`)).waitFor()
   await page.getByRole('heading', { exact: true, name }).waitFor()
   await page.getByTestId('agent-manager').waitFor()
-  await snap('installed')
+  await snap(`installed-${worksFor}`)
   return result.agentId
 }
 

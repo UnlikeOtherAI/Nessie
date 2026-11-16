@@ -6,8 +6,9 @@ import { call, eventually, request } from './http.mjs'
 import { RUN_ANSWER } from './model.mjs'
 import { DOCUMENT, INSTRUCTIONS, PROCEDURE, RULES } from './seed.mjs'
 
-export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token) => {
+export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token, visibility = 'team') => {
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id } })
+  assert.equal(agent.visibility, visibility, `hired ${visibility === 'private' ? 'just for its owner' : 'for the team'}`)
   assert.deepEqual([agent.ownerUserId, agent.teamId, agent.organizationId, agent.model, agent.provider],
     [ownerId, scope.teamId, scope.organizationId, 'store-installed', 'openai'])
   assert.equal(agent.systemPrompt, null, 'the canonical documents own instructions')
@@ -54,7 +55,16 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
   assert.deepEqual([memories[0].teamId, memories[0].organizationId, memories[0].privateToAgentId],
     [scope.teamId, scope.organizationId, id])
   assert.equal(memories[0].metadata.memory_origin, 'agent_store_install')
-  assert.equal(await prisma.agentBinding.count({ where: { agentId: id } }), 0)
+  // A team hire is in no room yet; a private hire lives in its own home, and its learning stays there.
+  const bindings = await prisma.agentBinding.findMany({ include: { channel: true }, where: { agentId: id } })
+  if (visibility === 'private') {
+    assert.equal(bindings.length, 1)
+    assert.deepEqual([bindings[0].channel.type, bindings[0].channel.visibility], ['dm', 'private'])
+    assert.deepEqual([memories[0].audienceType, memories[0].audienceId], ['channel', bindings[0].channelId])
+  } else {
+    assert.equal(bindings.length, 0)
+    assert.deepEqual([memories[0].audienceType, memories[0].audienceId], ['team', scope.teamId])
+  }
   assert.equal(await prisma.run.count({ where: { agentId: id } }), 0)
   assert.equal(await prisma.toolGrant.count({ where: { agentId: id } }), 0)
   return memories[0].id

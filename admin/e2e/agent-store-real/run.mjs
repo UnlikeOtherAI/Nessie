@@ -91,8 +91,10 @@ try {
   })
   const otherPerson = await openPerson(browser, outsider.token, SHOTS, 'other-org')
   people.push(otherPerson)
-  const otherAgentId = await install(otherPerson, publicSubmission.slug, 'Other Handover')
-  await verifyInstall(prisma, otherAgentId, otherScope, outsider.id, publicSubmission.versionId, outsider.token)
+  // The second hire is just for the person, so the walk covers both answers to "who will it work for".
+  const otherAgentId = await install(otherPerson, publicSubmission.slug, 'Other Handover', 'me')
+  await verifyInstall(prisma, otherAgentId, otherScope, outsider.id, publicSubmission.versionId, outsider.token,
+    'private')
   assert.notEqual(installedId, otherAgentId)
   assert.equal((await prisma.agentListingVersion.findUniqueOrThrow({ where: { id: publicSubmission.versionId } }))
     .status, 'published')
