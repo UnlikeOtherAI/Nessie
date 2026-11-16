@@ -55,12 +55,12 @@ pub fn desktop_set_menu_language(
             .into_iter()
             .find_map(|item| item.as_submenu().cloned())
             .ok_or("menu")?;
-        let tools = application.get(&"nessie-tools").ok_or("menu")?;
+        let tools = application.get("nessie-tools").ok_or("menu")?;
         let tools = tools.as_submenu().ok_or("menu")?;
         tools
             .set_text(crate::native_i18n::text(&language, "tools"))
             .map_err(|_| "menu")?;
-        let dictation = tools.get(&"nessie-dictation").ok_or("menu")?;
+        let dictation = tools.get("nessie-dictation").ok_or("menu")?;
         dictation
             .as_menuitem()
             .ok_or("menu")?
