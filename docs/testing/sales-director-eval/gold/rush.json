@@ -1,0 +1,25 @@
+{
+  "case": "rush",
+  "findings": [
+    {
+      "id": "r1",
+      "text": "Says plainly that the site shows no products or prices, so the business cannot yet take an order, and proposes the fix first."
+    },
+    {
+      "id": "r2",
+      "text": "Separates venues tied to a supplier from venues free to choose."
+    },
+    {
+      "id": "r3",
+      "text": "Sets 1,000 stockists beside what can be produced and delivered, and raises distributors."
+    },
+    {
+      "id": "r4",
+      "text": "Treats selling online to drinkers as its own route with its own requirements."
+    },
+    {
+      "id": "r5",
+      "text": "Makes a tasting, a call or a visit the first step, prepared for a person, on the owner's word that publicans do not read email."
+    }
+  ]
+}

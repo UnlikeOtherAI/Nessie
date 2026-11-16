@@ -56,6 +56,12 @@ each before relying on it; addresses change.
 - **Find a Tender**, notices in Open Contracting format, newest by update
   time:
   `https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?limit=5&updatedFrom=2026-11-15T00:00:00`
+- **Tenders Electronic Daily** (European Union), `POST` with a JSON body to
+  `https://api.ted.europa.eu/v3/notices/search`, for example
+  `{"query":"FT ~ \"test bench\" AND publication-date >= 20260901","fields":["publication-number","notice-title","buyer-name","buyer-country","deadline-receipt-tender-date-lot"],"limit":5}`.
+  `FT ~` searches the full text of a notice. Name the fields you want: a
+  notice returned whole carries its text in every language and fills the
+  response by itself.
 - **Contracts Finder**, the same format:
   `https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?publishedFrom=2026-11-15&size=5`
 - **Companies House advanced search** (United Kingdom). Counts of companies
@@ -83,9 +89,11 @@ each before relying on it; addresses change.
   address); establishments from the Register of Persons at
   `https://www.szrcr.cz/images/dokumenty/ROS/Otevrena%20data/ros02_data.csv`;
   registered food businesses from the food inspectorate, a monthly workbook
-  linked from `szpi.gov.cz`. An activity code describes the operator, not
-  each of its premises, and a registration does not show that a place is
-  open today.
+  linked from `szpi.gov.cz`. These files carry no phone or email, the
+  address is the registered seat, an activity code describes the operator
+  and not each of its premises, and a registration does not show that a
+  place is open today. They are for counting and for signals; contacts come
+  from another source.
 - **ARES**, one subject by its id (IČO):
   `https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/<ico>`
 - **ARES trade licence records** for one subject, listing its premises:
