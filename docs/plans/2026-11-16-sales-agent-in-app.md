@@ -178,8 +178,10 @@ limits.
 - Research starts from a direct conversation when the person wrote every
   source. The report keeps its source restrictions.
 - The exact-request permit covers `clients_tasks` writes, `ticket_create`,
-  `ticket_update`, `email_send`, `mailbox_send` and document comments. Without
-  the permit each stays refused.
+  `ticket_update` and document comments. Without the permit each stays
+  refused. `email_send` and `mailbox_send` stay refused: their approval card
+  goes to the mailbox's steward, who may be someone else, before the permit
+  could judge the request.
 - Close two gaps: `clients_message_prepare` and `clients_message_revise`
   from a private room need the same permit, and a `schedule_task` created
   from a private room either carries its private sources or may only post

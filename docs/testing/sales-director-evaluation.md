@@ -105,3 +105,7 @@ what to fix.
 - One run per case and model shows what a model can do with the skill, not
   how often it does.
 - The judge is a model. Check its evidence before acting on a score.
+- The stand-ins do not enforce the product's limits on large tables.
+- No case runs a customer's wake or a schedule with nobody present. Those
+  two were tried by hand; see
+  [how the skill was evaluated](sales-director-skill.md).
