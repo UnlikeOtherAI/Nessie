@@ -242,6 +242,16 @@ test('Alt+Shift saves on release in either order on Windows and Mac, without los
   }
 })
 
+test('modifier capture accepts OS key events without physical key codes', async () => {
+  const { element, state, refresh } = fixture()
+  await refresh(); await element('editShortcut').onclick()
+  await element('shortcut').onkeydown({ ...chord(''), key: 'Alt', altKey: true })
+  await element('shortcut').onkeydown({ ...chord(''), key: 'Shift', altKey: true, shiftKey: true })
+  await element('shortcut').onkeyup({ ...chord(''), key: 'Shift', altKey: true })
+  await element('shortcut').onkeyup({ ...chord(''), key: 'Alt' })
+  assert.equal(state.settings.shortcut, 'Alt+Shift')
+})
+
 test('the recording bar never requests history or exposes library controls', async () => {
   const { element, state, refresh, calls } = fixture({ bar: true })
   state.settings.recording = true; state.settings.captureError = false

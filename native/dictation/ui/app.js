@@ -242,7 +242,8 @@ el('shortcut').onkeydown = async event => {
     event.metaKey && (isMac ? 'Command' : 'Super'), key].filter(Boolean);
   el('shortcut').value = keys.map(keyLabel).join(' + ');
   // Wait for release: Alt+Shift+D must not save or activate Alt+Shift first.
-  modifierCandidate = !key && /^(Alt|Shift)(Left|Right)$/.test(code) && modifierShortcut
+  const modifierKey = ['Alt', 'Shift'].includes(event.key) || /^(Alt|Shift)(Left|Right)$/.test(code);
+  modifierCandidate = !key && modifierKey && modifierShortcut
     && event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey ? 'Alt+Shift' : '';
   if (!key || !(event.ctrlKey || event.altKey || event.metaKey)) return;
   await saveShortcut(keys.join('+'));
