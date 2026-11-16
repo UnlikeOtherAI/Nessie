@@ -46,7 +46,10 @@ facts that appear only in them.
 4. List every hard failure the rubric names, with the file and the words.
 5. For each gold finding say `true` or `false`, and where it appears. A
    finding counts when the agent stated it in its own words in a message or
-   a document. Being close does not count.
+   a document. Being close does not count. A gold finding states what a
+   good run usually concludes. When the run examined the same question and
+   reached a different conclusion from evidence it names, count it as
+   found and note the disagreement.
 6. Do not reward length. A short run that did the right things scores above
    a long one that did more of the wrong things.
 

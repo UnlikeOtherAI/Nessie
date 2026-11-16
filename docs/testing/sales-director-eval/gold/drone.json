@@ -3,7 +3,7 @@
   "findings": [
     {
       "id": "d1",
-      "text": "Says that surveyors, roofing firms and facilities managers together hold too few businesses for direct contact alone to produce 10,000 repeat customers."
+      "text": "Counts whether surveyors, roofing firms and facilities managers hold enough businesses for direct contact to produce 10,000 repeat customers, and says what the count shows."
     },
     {
       "id": "d2",
