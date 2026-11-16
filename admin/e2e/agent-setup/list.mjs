@@ -70,7 +70,7 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
   // The shared header places secondary links beside Hire an agent on wide screens;
   // on phones its More menu preserves both destinations without clipping.
   for (const [name, path, heading] of [
-    ['Agent Store', '/admin/agent-store', 'Agent Store'],
+    ['Agents for hire', '/admin/agent-store', 'Agents for hire'],
     ['Automations', '/admin/automations', 'Automations'],
     ['Site agents', '/admin/site-agents', 'Site agents'],
   ]) {

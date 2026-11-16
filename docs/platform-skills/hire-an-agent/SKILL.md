@@ -1,6 +1,6 @@
 ---
 name: hire-an-agent
-description: Hire the right agent for a person's work in any trade. Turn a described problem into a job specification, choose between a ready-made Agent Store agent and a newly designed one, and onboard it. Includes one page per common role with what to read, what to ask and which Nessie capabilities combine well.
+description: Hire the right agent for a person's work in any trade. Turn a described problem into a job specification, choose between a ready-made agent from Agents for hire and a newly designed one, and onboard it. Includes one page per common role with what to read, what to ask and which Nessie capabilities combine well.
 ---
 
 # Hire an agent
@@ -21,7 +21,7 @@ for before. Do not read the other role pages.
    is probably two tasks for one agent; read both. If none fits, the job
    specification is enough.
 3. **Look for someone who already does the job**: the team's own agents with
-   `agent_list` and `agent_read`, then the Agent Store with
+   `agent_list` and `agent_read`, then Agents for hire with
    `agent_store_search` and `agent_store_read`.
 4. **Propose one hire**, with what it will do in terms of their work, what it
    still needs and who it works for: just the person, or the whole team. That

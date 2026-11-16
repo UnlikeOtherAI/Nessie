@@ -33,9 +33,9 @@
     "steps": [
       "Otvorte <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Najať agenta</strong>. Karta <strong>Opísať prácu</strong> je otvorená.",
       "V chate opíšte prácu vlastnými slovami: čo treba urobiť, s kým agent pracuje a čo nikdy nesmie robiť.",
-      "Vedúci HR sa opýta, čo ešte potrebuje vedieť, a môže požiadať o nahliadnutie do systému, ktorý váš tím pripojil. Potom odporučí hotového agenta z Obchodu s agentmi, alebo nastaví nového a vyplní <strong>Koncept</strong> vedľa chatu: meno, rolu, pokyny, model, prístup na web a to, pre koho pracuje.",
+      "Vedúci HR sa opýta, čo ešte potrebuje vedieť, a môže požiadať o nahliadnutie do systému, ktorý váš tím pripojil. Potom odporučí hotového agenta zo sekcie Agenti na najatie, alebo nastaví nového a vyplní <strong>Koncept</strong> vedľa chatu: meno, rolu, pokyny, model, prístup na web a to, pre koho pracuje.",
       "Čokoľvek v koncepte zmeňte cez <strong>Upraviť podrobnosti</strong>, alebo ďalej rozprávajte. <strong>Začať odznova</strong> ho vymaže.",
-      "Vyberte, pre koho pracuje, <strong>Iba ja</strong> alebo <strong>Celý tím</strong>, a stlačte <strong>Najmite ma</strong>. Otvorí sa vaša konverzácia s novým agentom a je pripravený na prácu. Ak sa konverzácia neotvorí, vyberte <strong>Otvoriť konverzáciu</strong> a skúste to znova s už najatým agentom."
+      "Vyberte, pre koho pracuje, <strong>Iba ja</strong> alebo <strong>Celý tím</strong>, a stlačte <strong>Najať</strong>. Otvorí sa vaša konverzácia s novým agentom a je pripravený na prácu. Ak sa konverzácia neotvorí, vyberte <strong>Otvoriť konverzáciu</strong> a skúste to znova s už najatým agentom."
     ],
     "continue": "<strong>Pokračovať v chate</strong> presunie konverzáciu do vašej vlastnej konverzácie s Vedúcim HR a koncept sa prenesie. Tam vie nastaviť aj viacero agentov, ktorí spolupracujú, a ukáže vám plán, kým sa čokoľvek uloží.",
     "figureAlt": "Najať agenta s otvorenou kartou Opísať prácu: chat Vedúceho HR na jednej strane a navrhnutý agent na druhej",
@@ -50,22 +50,22 @@
       "V časti <strong>Čo robí</strong> napíšte jeho <strong>Pokyny</strong>: na čo slúži a ako má postupovať.",
       "V časti <strong>Model</strong> vyberte, aký schopný má byť.",
       "Vyberte, pre koho pracuje: <strong>Celý tím</strong>, ak ho má tím používať v kanáloch, alebo <strong>Iba ja</strong>, aby ho mohli používať iba vy.",
-      "V časti <strong>Nástroje a aplikácie</strong> vypnite všetko, čo nemá používať, a potom stlačte <strong>Najmite ma</strong>. Otvorí sa vaša konverzácia s novým agentom."
+      "V časti <strong>Nástroje a aplikácie</strong> vypnite všetko, čo nemá používať, a potom stlačte <strong>Najať</strong>. Otvorí sa vaša konverzácia s novým agentom."
     ],
     "note": "Vstavané nástroje sú zapnuté, kým ich nevypnete; pripojené aplikácie a chránené nástroje sú vypnuté."
   },
   "hireFromStore": {
-    "title": "Najmite agenta z Obchodu s agentmi",
-    "intro": "Obchod s agentmi obsahuje hotových agentov, ktorých publikovali tímy. Najať takého agenta je rýchlejšie ako opisovať prácu od nuly.",
+    "title": "Najmite hotového agenta",
+    "intro": "Sekcia Agenti na najatie obsahuje hotových agentov, ktorých publikovali tímy. Najať takého agenta je rýchlejšie ako opisovať prácu od nuly.",
     "steps": [
-      "Otvorte <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Obchod s agentmi</strong> a nájdite agenta, ktorý sa na prácu hodí.",
+      "Otvorte <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agenti na najatie</strong> a nájdite agenta, ktorý sa na prácu hodí.",
       "Otvorte ho a prečítajte si, čo robí. <strong>Čo prináša so sebou</strong> uvádza jeho pokyny, dokumenty a plány a <strong>O čo požiada</strong> prístup a aplikácie, ktoré ešte potrebuje.",
       "Stlačte <strong>Najmite ma</strong>.",
       "Vyberte, pre koho pracuje: <strong>Iba ja</strong> alebo <strong>Celý tím</strong>. Po najatí sa to už nedá zmeniť.",
-      "Vyberte jeho <strong>Model</strong> a znova stlačte <strong>Najmite ma</strong>."
+      "Vyberte jeho <strong>Model</strong> a znova stlačte <strong>Najať</strong>."
     ],
     "result": "Agent príde ako vaša vlastná kópia, bez histórie a s vypnutými plánmi. Môže ešte potrebovať prístup alebo pripojenú aplikáciu; na jeho stránke uvidíte, čo chýba.",
-    "headOfHr": "Môžete tiež povedať Vedúcemu HR, čo potrebujete. Vie prehľadať Obchod s agentmi a najať agenta za vás priamo v konverzácii."
+    "headOfHr": "Môžete tiež povedať Vedúcemu HR, čo potrebujete. Vie prehľadať sekciu Agenti na najatie a najať agenta za vás priamo v konverzácii."
   },
   "page": {
     "title": "Stránka agenta",
@@ -78,7 +78,7 @@
       "<strong>Spúšťače</strong> — všetko, čo ho prebudí: plány, udalosti, webhooky a spustenia ručne. Pozri <automations>spúšťače a automatizácie</automations>.",
       "<strong>Rozšírené</strong> — to, čo otvárate zriedka: jeho <strong>Dokumenty</strong>, jeho <strong>Spomienky</strong>, jeho <strong>Prístup</strong> (čo smie používať a kto ho môže používať) a jeho <strong>Aktivita</strong> (konverzácie a neúspešné behy), potom prepínač zoznamov úloh a vymazanie."
     ],
-    "header": "V hornej časti stránky <strong>Otvoriť konverzáciu</strong> spustí rozhovor s agentom a <strong>Publikovať do Obchodu s agentmi</strong> ponúkne jeho kópiu ostatným. Pri agentovi, ktorý nemôžete meniť, <strong>Vytvoriť kópiu, ktorú vlastním</strong> urobí vašu vlastnú kópiu na úpravy. Pod menom, na každej karte, stránka hovorí, čo agent robí práve teraz, so <strong>Zastaviť</strong>, kým pracuje, a kto ho spravuje.",
+    "header": "V hornej časti stránky <strong>Otvoriť konverzáciu</strong> spustí rozhovor s agentom a <strong>Ponúknuť na najatie</strong> ponúkne jeho kópiu ostatným. Pri agentovi, ktorý nemôžete meniť, <strong>Vytvoriť kópiu, ktorú vlastním</strong> urobí vašu vlastnú kópiu na úpravy. Pod menom, na každej karte, stránka hovorí, čo agent robí práve teraz, so <strong>Zastaviť</strong>, kým pracuje, a kto ho spravuje.",
     "figureAlt": "Stránka agenta na karte Info, s radom kariet od Info po Rozšírené",
     "figureCaption": "Stránka agenta. Každá karta je jedna časť jeho nastavenia.",
     "assistantTitle": "Získajte pomoc so zmenou agenta",
@@ -194,7 +194,7 @@
       "<strong>Preniesť vlastníctvo na tím</strong> — ktokoľvek, kto sa k agentovi dostane cez kanál, potom môže upravovať jeho pokyny, model, nástroje a limity. Zobrazuje sa ako <strong>Vo vlastníctve tímu</strong>.",
       "<strong>Prevziať vlastníctvo</strong> — vráti agenta vo vlastníctve tímu späť vám, takže ho môžete upravovať iba vy a vlastníci a správcovia organizácie."
     ],
-    "store": "Ak chcete kópiu dať iným tímom, publikujte ju v <strong>Obchode s agentmi</strong> (<strong>Admin</strong> → <strong>Agenti</strong> → <strong>Obchod s agentmi</strong>). Publikovanie vytvorí pripravenú kópiu: kto si ju najme, dostane vlastného nezávislého agenta, a váš agent aj jeho prístup zostávajú vaše.",
+    "store": "Ak chcete kópiu dať iným tímom, publikujte ju v sekcii <strong>Agenti na najatie</strong> (<strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agenti na najatie</strong>). Publikovanie vytvorí pripravenú kópiu: kto si ju najme, dostane vlastného nezávislého agenta, a váš agent aj jeho prístup zostávajú vaše.",
     "figureAlt": "Prístup agenta otvorený z Rozšírené: kto ho môže používať, kto ho môže meniť a tlačidlo Preniesť vlastníctvo na tím",
     "figureCaption": "Prístup: kto môže agenta používať a kto ho môže meniť."
   },

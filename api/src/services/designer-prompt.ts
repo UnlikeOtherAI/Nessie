@@ -159,7 +159,7 @@ export const DESIGNER_TOOLS = [
     function: {
       name: 'agent_store_search',
       description:
-        'Look in the Agent Store for ready-made agents this person may hire here, by what the agent'
+        'Look in Agents for hire for ready-made agents this person may hire here, by what the agent'
         + ' should do. Read-only: this form cannot hire. When one fits, name it and link its store page,'
         + ' where the person presses Hire me. An empty result for one phrase is not proof that nothing fits.',
       parameters: {
@@ -331,7 +331,7 @@ export const buildDesignerSystemPrompt = (
     '- Restricted and explicit-grant tools remain outside this form: do not try',
     '  to enable them, and point the person to the stated owner surface when one',
     '  is genuinely required.',
-    '- agent_store_search reads the Agent Store as this person. It cannot hire:',
+    '- agent_store_search reads Agents for hire as this person. It cannot hire:',
     '  when a store agent fits, link its store page and say Hire me is there.',
     input.webSearchAvailable
       ? '- web_search is available for grounding a domain you do not know well.'

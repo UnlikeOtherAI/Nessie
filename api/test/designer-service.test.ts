@@ -303,7 +303,7 @@ test('an explicit page context with no actions stays read-only', async () => {
   assert.match(systemPromptSent, /Controls available on this page: none/)
 })
 
-test('the form chat searches the Agent Store as the session person and cannot hire', async () => {
+test('the form chat searches Agents for hire as the session person and cannot hire', async () => {
   storeQueries.length = 0
   const { calls, messagesSent, systemPromptSent } = await runDesignerChat({ messages: [], formState: baseFormState }, [
     fakeToolResponse('tool_catalog', { action: 'load', operationIds: ['agent_store_search'] }, 'load'),
@@ -312,13 +312,13 @@ test('the form chat searches the Agent Store as the session person and cannot hi
   ])
   assert.equal(calls, 3)
   const answer = messagesSent.filter((message) => message.role === 'tool').at(-1)?.content ?? ''
-  assert.match(answer, /No Agent Store agent on the store’s shelves that you may see here/)
+  assert.match(answer, /No agent for hire listed that you may see here/)
   assert.match(answer, /not proof that nothing fits/)
   // Every read is the store's one visibility rule, pinned to this session's organisation and team.
   assert.ok(storeQueries.length > 0)
   assert.ok(storeQueries.every((where) => JSON.stringify(where).includes(actorContext.tenant.organizationId)))
   assert.ok(storeQueries.every((where) => JSON.stringify(where).includes(String(actorContext.tenant.teamId))))
-  assert.match(systemPromptSent, /agent_store_search reads the Agent Store as this person\. It cannot hire/)
+  assert.match(systemPromptSent, /agent_store_search reads Agents for hire as this person\. It cannot hire/)
 })
 
 test('sequential draft updates continue through the bounded Designer loop', async () => {

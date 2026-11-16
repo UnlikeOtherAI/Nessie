@@ -45,7 +45,7 @@ export const decideSubmission = async (
   body: AgentStoreReviewDecisionBody,
 ): Promise<SubmissionDecided> => {
   if (!(await isAgentStoreReviewer(prisma, actor))) {
-    throw new AgentStoreError('AGENT_STORE_REVIEWER_REQUIRED', 'Only Nessie staff can review the Agent Store.')
+    throw new AgentStoreError('AGENT_STORE_REVIEWER_REQUIRED', 'Only Nessie staff can review Agents for hire.')
   }
   const known = await prisma.agentListingVersion.findFirst({
     select: { id: true },

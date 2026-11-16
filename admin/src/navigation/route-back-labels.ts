@@ -1,9 +1,9 @@
 const routeBackLabelKeys: Record<string, `navigation.parents.${string}`> = {
   Skills: 'navigation.parents.skills',
   'Super users': 'navigation.parents.superUsers',
-  'Agent Store': 'navigation.parents.agentStore',
+  'Agents for hire': 'navigation.parents.agentStore',
   'System tool feedback': 'navigation.parents.toolFeedback',
-  'Agent Store review': 'navigation.parents.agentStoreReview',
+  'Agents for hire review': 'navigation.parents.agentStoreReview',
   Apps: 'navigation.parents.apps',
   Back: 'navigation.parents.back',
   'Back to Admin': 'navigation.parents.backAdmin',

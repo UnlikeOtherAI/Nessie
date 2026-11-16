@@ -82,7 +82,7 @@
     },
     "continueFailedBody": "Le brouillon reste ici ; essayer à nouveau.",
     "continueFailedTitle": "Impossible de continuer le chat",
-    "newDescription": "Un nouvel agent, pas encore embauché. Engagez-moi l’enregistre.",
+    "newDescription": "Un nouvel agent, pas encore embauché. Embaucher l’enregistre.",
     "newTitle": "Embaucher un agent",
     "tabTitle": "Onglet {{tab}} de la page agent",
     "helpTitle": "Aide pour cet agent",
@@ -133,7 +133,7 @@
   "create": {
     "back": "Retour",
     "cancel": "Annuler",
-    "createAgent": "Engagez-moi",
+    "createAgent": "Embaucher",
     "creating": "Embauche…",
     "newAgent": "Embaucher un agent",
     "conversationFailed": "{{name}} a été créé, mais la conversation n’a pas pu être ouverte. Sélectionnez {{action}} pour réessayer.",

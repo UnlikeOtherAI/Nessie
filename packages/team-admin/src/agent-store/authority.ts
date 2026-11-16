@@ -176,7 +176,7 @@ const agentNotFound = (): AgentStoreError =>
   new AgentStoreError(AGENT_STORE_AGENT_NOT_FOUND, 'Agent not found')
 
 const notPublishable = (reason: AgentStoreNotPublishableReason): AgentStoreError =>
-  new AgentStoreError('AGENT_STORE_NOT_PUBLISHABLE', 'This agent cannot be published to the Agent Store.', { reason })
+  new AgentStoreError('AGENT_STORE_NOT_PUBLISHABLE', 'This agent cannot be published for hire.', { reason })
 
 /**
  * "May publish it": the agent is in the selected team and organisation and

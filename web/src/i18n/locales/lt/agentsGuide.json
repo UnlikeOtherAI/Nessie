@@ -33,9 +33,9 @@
     "steps": [
       "Atidarykite <strong>Administravimas</strong> → <strong>Agentai</strong> → <strong>Pasamdyti agentą</strong>. Atidarytas skirtukas <strong>Aprašyti darbą</strong>.",
       "Pokalbyje savais žodžiais aprašykite darbą: ką reikia padaryti, su kuo agentas dirba ir ko niekada neturi daryti.",
-      "HR vadovas klausia, ko jam dar reikia sužinoti, ir gali paprašyti pažvelgti į jūsų komandos prijungtą sistemą. Tada rekomenduoja paruoštą agentą iš Agentų parduotuvės arba nustato naują ir šalia pokalbio užpildo <strong>Juodraštį</strong>: vardą, vaidmenį, instrukcijas, modelį, prieigą prie interneto ir kam agentas dirba.",
+      "HR vadovas klausia, ko jam dar reikia sužinoti, ir gali paprašyti pažvelgti į jūsų komandos prijungtą sistemą. Tada rekomenduoja paruoštą agentą iš skilties Agentai samdymui arba nustato naują ir šalia pokalbio užpildo <strong>Juodraštį</strong>: vardą, vaidmenį, instrukcijas, modelį, prieigą prie interneto ir kam agentas dirba.",
       "Ką nors juodraštyje pakeiskite su <strong>Redaguoti detales</strong>, arba tiesiog kalbėkite toliau. <strong>Pradėti iš naujo</strong> jį išvalo.",
-      "Pasirinkite, kam agentas dirba, — <strong>Tik aš</strong> ar <strong>Visa komanda</strong> — ir paspauskite <strong>Pasamdyk mane</strong>. Atsidaro jūsų pokalbis su nauju agentu, ir jis pasiruošęs dirbti. Jei pokalbis neatsidaro, pasirinkite <strong>Atidaryti pokalbį</strong> ir bandykite dar kartą su jau pasamdytu agentu."
+      "Pasirinkite, kam agentas dirba, — <strong>Tik aš</strong> ar <strong>Visa komanda</strong> — ir paspauskite <strong>Pasamdyti</strong>. Atsidaro jūsų pokalbis su nauju agentu, ir jis pasiruošęs dirbti. Jei pokalbis neatsidaro, pasirinkite <strong>Atidaryti pokalbį</strong> ir bandykite dar kartą su jau pasamdytu agentu."
     ],
     "continue": "<strong>Tęsti pokalbyje</strong> perkelia pokalbį į jūsų pokalbį su HR vadovu, perkeliant juodraštį. Ten jis gali nustatyti ir kelis kartu dirbančius agentus bei parodyti planą prieš ką nors išsaugant.",
     "figureAlt": "Pasamdyti agentą su atidarytu skirtuku Aprašyti darbą: HR vadovo pokalbis vienoje pusėje ir juodraštinis agentas kitoje",
@@ -50,22 +50,22 @@
       "Skiltyje <strong>Ką jis daro</strong> parašykite jo <strong>Instrukcijas</strong>: kam jis skirtas ir kaip turėtų dirbti.",
       "Skiltyje <strong>Modelis</strong> pasirinkite, koks pajėgus jis turėtų būti.",
       "Pasirinkite, kam agentas dirba: <strong>Visa komanda</strong>, jei agentą gali naudoti jūsų komanda kanaluose, arba <strong>Tik aš</strong>, kad jį galėtumėte naudoti tik jūs.",
-      "Skiltyje <strong>Įrankiai ir programėlės</strong> išjunkite viską, ko agentas neturėtų naudoti, tada paspauskite <strong>Pasamdyk mane</strong>. Atsidaro jūsų pokalbis su nauju agentu."
+      "Skiltyje <strong>Įrankiai ir programėlės</strong> išjunkite viską, ko agentas neturėtų naudoti, tada paspauskite <strong>Pasamdyti</strong>. Atsidaro jūsų pokalbis su nauju agentu."
     ],
     "note": "Įmontuoti įrankiai įjungti, nebent jų išjungiate; prijungtos programėlės ir apsaugoti įrankiai išjungti."
   },
   "hireFromStore": {
-    "title": "Pasamdykite agentą iš Agentų parduotuvės",
-    "intro": "Agentų parduotuvėje yra komandų paskelbtų paruoštų agentų. Pasamdyti tokį agentą greičiau nei aprašinėti darbą nuo nulio.",
+    "title": "Pasamdykite paruoštą agentą",
+    "intro": "Skiltyje Agentai samdymui yra komandų paskelbtų paruoštų agentų. Pasamdyti tokį agentą greičiau nei aprašinėti darbą nuo nulio.",
     "steps": [
-      "Atidarykite <strong>Administravimas</strong> → <strong>Agentai</strong> → <strong>Agentų parduotuvė</strong> ir suraskite darbui tinkantį agentą.",
+      "Atidarykite <strong>Administravimas</strong> → <strong>Agentai</strong> → <strong>Agentai samdymui</strong> ir suraskite darbui tinkantį agentą.",
       "Atidarykite jį ir perskaitykite, ką jis daro. <strong>Ką apima</strong> išvardija jo instrukcijas, dokumentus ir tvarkaraščius, o <strong>Ko paprašys</strong> — prieigą ir programėles, kurių jam dar reikia.",
       "Paspauskite <strong>Pasamdyk mane</strong>.",
       "Pasirinkite, kam agentas dirba: <strong>Tik aš</strong> ar <strong>Visa komanda</strong>. Pasamdžius to pakeisti negalima.",
-      "Pasirinkite modelį laukelyje <strong>Modelis</strong> ir dar kartą paspauskite <strong>Pasamdyk mane</strong>."
+      "Pasirinkite modelį laukelyje <strong>Modelis</strong> ir dar kartą paspauskite <strong>Pasamdyti</strong>."
     ],
     "result": "Agentas atkeliauja kaip jūsų pačių kopija, be istorijos ir su išjungtais tvarkaraščiais. Jam vis dar gali reikėti prieigos ar prijungtos programėlės; jo puslapyje matyti, ko trūksta.",
-    "headOfHr": "Taip pat galite tiesiog pasakyti HR vadovui, ko jums reikia. Jis gali ieškoti Agentų parduotuvėje ir pasamdyti agentą jūsų vardu tiesiai pokalbyje."
+    "headOfHr": "Taip pat galite tiesiog pasakyti HR vadovui, ko jums reikia. Jis gali ieškoti skiltyje Agentai samdymui ir pasamdyti agentą jūsų vardu tiesiai pokalbyje."
   },
   "page": {
     "title": "Agento puslapis",
@@ -78,7 +78,7 @@
       "<strong>Paleidikliai</strong> — viskas, kas jį pažadina: tvarkaraščiai, įvykiai, webhook ir rankiniai paleidimai. Žr. <automations>paleidikliai ir automatizavimas</automations>.",
       "<strong>Išplėstinė</strong> — ko atveriate retai: <strong>Dokumentai</strong>, <strong>Atmintis</strong>, <strong>Prieiga</strong> (ką jis gali naudoti ir kas gali juo naudotis) ir <strong>Veikla</strong> (pokalbiai ir nepavykę vykdymai), tada užduočių jungiklis ir agento ištrynimas."
     ],
-    "header": "Puslapio viršuje <strong>Atidaryti pokalbį</strong> leidžia kalbėtis su agentu, o <strong>Skelbti Agentų parduotuvėje</strong> siūlo jo kopiją kitiems. Agentui, kurio negalite keisti, <strong>Sukurti jums priklausančią kopiją</strong> sukuria jūsų kopiją pritaikymui. Po pavadinimu visuose skirtukuose puslapyje rodoma, ką agentas daro dabar, su <strong>Stabdyti</strong>, kol jis dirba, ir kas jį valdo.",
+    "header": "Puslapio viršuje <strong>Atidaryti pokalbį</strong> leidžia kalbėtis su agentu, o <strong>Pasiūlyti samdymui</strong> siūlo jo kopiją kitiems. Agentui, kurio negalite keisti, <strong>Sukurti jums priklausančią kopiją</strong> sukuria jūsų kopiją pritaikymui. Po pavadinimu visuose skirtukuose puslapyje rodoma, ką agentas daro dabar, su <strong>Stabdyti</strong>, kol jis dirba, ir kas jį valdo.",
     "figureAlt": "Agento puslapis skirtuke Apie, su skirtukų eilute nuo Apie iki Išplėstinė",
     "figureCaption": "Agento puslapis. Kiekvienas skirtukas — viena jo nustatymų dalis.",
     "assistantTitle": "Gaukite pagalbos keičiant agentą",
@@ -194,7 +194,7 @@
       "<strong>Perduoti nuosavybę komandai</strong> — visi, kurie gali pasiekti agentą per kanalą, tuomet gali redaguoti jo instrukcijas, modelį, įrankius ir apribojimus. Jis rodomas kaip <strong>Komandos nuosavybė</strong>.",
       "<strong>Perimti nuosavybę</strong> — komandos nuosavybėje esantį agentą vėl padaro jūsų, todėl jį gali redaguoti tik jūs, organizacijos savininkai ir administratoriai."
     ],
-    "store": "Kad kitos komandos gautų kopiją, skelbkite ją <strong>Agentų parduotuvėje</strong> (<strong>Administravimas</strong> → <strong>Agentai</strong> → <strong>Agentų parduotuvė</strong>). Skelbiant sukuriama paruošta kopija: kas ją pasamdo, gauna savo nepriklausomą agentą, o jūsų agentas ir jo prieiga lieka jūsų.",
+    "store": "Kad kitos komandos gautų kopiją, skelbkite ją skiltyje <strong>Agentai samdymui</strong> (<strong>Administravimas</strong> → <strong>Agentai</strong> → <strong>Agentai samdymui</strong>). Skelbiant sukuriama paruošta kopija: kas ją pasamdo, gauna savo nepriklausomą agentą, o jūsų agentas ir jo prieiga lieka jūsų.",
     "figureAlt": "Agento prieiga, atidaryta iš Išplėstinė: kas gali naudoti, kas gali keisti ir mygtukas Perduoti nuosavybę komandai",
     "figureCaption": "Prieiga: kas gali naudoti agentą ir kas gali jį keisti."
   },

@@ -12,8 +12,8 @@ const capabilityOf = (toolName: string): Pick<CatalogOperation, 'capabilityBrief
       capabilityId: 'research', capabilityLabel: 'Research' }
   }
   if (toolName === 'agent_store_search') {
-    return { capabilityBrief: 'Find ready-made Agent Store agents this person may hire, before drafting a new one.',
-      capabilityId: 'agent-store', capabilityLabel: 'Agent Store' }
+    return { capabilityBrief: 'Find ready-made agents this person may hire, before drafting a new one.',
+      capabilityId: 'agent-store', capabilityLabel: 'Agents for hire' }
   }
   return { capabilityBrief: 'Change the open agent draft: name, role, instructions, model and tool selection.',
     capabilityId: 'draft-controls', capabilityLabel: 'Draft controls' }

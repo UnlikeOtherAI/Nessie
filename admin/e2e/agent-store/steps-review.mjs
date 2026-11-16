@@ -19,10 +19,9 @@ export const reviewSteps = async (context, viewport) => {
   const before = process.argv.includes('--before')
   // Anybody else is told who reviews; no queue is drawn for them.
   const outsider = await openAt(context, QUEUE)
-  assert.equal(
-    await outsider.getByTestId('review-not-reviewer').innerText(),
-    'Only Nessie staff can review public submissions.',
-  )
+  // The page body is held hidden until its first reads answer, so wait for the words, not the box.
+  await outsider.getByTestId('review-not-reviewer')
+    .getByText('Only Nessie staff can review public submissions.', { exact: true }).waitFor()
   assert.equal(await outsider.getByTestId('review-queue-waiting').count(), 0)
   await outsider.close()
   const outsiderSubmission = await openAt(context, SUBMISSION)

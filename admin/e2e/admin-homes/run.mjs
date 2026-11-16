@@ -102,7 +102,7 @@ try {
           await page.getByText('No site setups yet', { exact: true }).waitFor()
         }
         if (before) await open('/admin/agent-store')
-        else await selectHome(page, 'Agent Store')
+        else await selectHome(page, 'Agents for hire')
         await page.getByTestId('agent-store-page').waitFor()
         await page.getByRole('tab', { exact: true, name: 'Yours' }).waitFor()
         await page.getByTestId('agent-store-empty').waitFor()
@@ -111,7 +111,7 @@ try {
           assert.equal(await page.evaluate(() => history.length), tabHistoryLength)
           await page.getByRole('tab', { exact: true, name: 'Yours' }).click()
           assert.equal(new URL(page.url()).searchParams.get('view'), 'yours')
-          await selectHome(page, 'Agent Store')
+          await selectHome(page, 'Agents for hire')
           assert.equal(new URL(page.url()).searchParams.get('view'), 'yours')
           await page.reload()
           await page.getByRole('heading', { level: 1, name: 'Agents', exact: true }).waitFor()

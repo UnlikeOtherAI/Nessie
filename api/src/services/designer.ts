@@ -135,10 +135,10 @@ const executeAgentStoreSearch = async (argsBuffer: string, usageContext: Designe
   try {
     args = JSON.parse(argsBuffer || '{}')
   } catch {
-    return 'Invalid Agent Store search arguments.'
+    return 'Invalid Agents for hire search arguments.'
   }
   const parsed = AgentStoreSearchInputSchema.safeParse(args)
-  if (!parsed.success) return 'Invalid Agent Store search arguments: use query, category, audience, limit and offset.'
+  if (!parsed.success) return 'Invalid Agents for hire search arguments: use query, category, audience, limit and offset.'
   const { text } = await searchAgentStoreForConversation(usageContext.prisma, usageContext.actorContext, parsed.data)
   return text
 }
@@ -226,7 +226,7 @@ export const streamDesignerChat = async (
       return executeWebSearch(query, usageContext, tc.id)
     }
     if (tc.name === 'agent_store_search') {
-      writeSseEvent(reply, 'status', { message: 'Looking in the Agent Store' })
+      writeSseEvent(reply, 'status', { message: 'Looking in Agents for hire' })
       return executeAgentStoreSearch(tc.argsBuffer, usageContext)
     }
     // Non-search tool calls get a simple ack so the model can continue

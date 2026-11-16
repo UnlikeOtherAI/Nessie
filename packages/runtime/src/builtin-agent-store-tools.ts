@@ -13,9 +13,9 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 export const AGENT_STORE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [{
   id: 'agent_store_search',
   category: 'agents',
-  label: 'Search the Agent Store',
-  summary: 'Find ready-made agents in the Agent Store that the person may hire.',
-  description: 'List Agent Store agents the requesting person may see in their selected team, matched by the '
+  label: 'Search Agents for hire',
+  summary: 'Find ready-made agents in Agents for hire that the person may hire.',
+  description: 'List the agents for hire the requesting person may see in their selected team, matched by the '
     + 'store’s own search for a free-text query, optionally narrowed to a category or audience; with no query, '
     + 'the store’s shelves. Returns each agent’s name, role, summary, category, who it is shared with and how it '
     + 'was checked, whether it already works in this team, its slug and its store link. Bounded and paged. An '
@@ -40,9 +40,9 @@ export const AGENT_STORE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [{
 }, {
   id: 'agent_store_read',
   category: 'agents',
-  label: 'Read an Agent Store agent',
+  label: 'Read an agent for hire',
   summary: 'Read what one store agent does, comes with and would still need here.',
-  description: 'Read one Agent Store agent by slug: its description, version, what it comes with (items by kind '
+  description: 'Read one agent for hire by slug: its description, version, what it comes with (items by kind '
     + 'with titles), and its hire plan for this team — the recommended model level, tools offered, apps with '
     + 'their connected state, access it will still need and schedules. Says whether the person may hire it '
     + 'and, if not, why. Pass itemId to read one item’s text as the agent would be given it, bounded.',
@@ -60,9 +60,9 @@ export const AGENT_STORE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [{
 }, {
   id: 'agent_store_hire',
   category: 'agents',
-  label: 'Hire an agent from the Agent Store',
+  label: 'Hire an agent from Agents for hire',
   summary: 'Hire a store agent for the person, just for them or for the whole team.',
-  description: 'Hire an Agent Store agent as the requesting person, in their selected team: worksFor "me" is a '
+  description: 'Hire an agent from Agents for hire as the requesting person, in their selected team: worksFor "me" is a '
     + 'private agent only they can see and message; "team" lets everyone in the team message it and lets it work '
     + 'in shared channels. This cannot be changed afterwards. Anything omitted takes the hire dialog’s default: '
     + 'the listing’s name, its recommended model level, every offered tool, every connected app and everything '

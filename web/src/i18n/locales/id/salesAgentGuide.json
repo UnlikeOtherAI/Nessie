@@ -70,7 +70,7 @@
       "Gunakan pengalih tim untuk memilih tim tempat agen akan bekerja. Semua yang di bawah terjadi di tim itu.",
       "Buka <strong>Admin</strong> › <strong>Agen</strong> dan tekan <strong>Rekrut agen</strong>.",
       "Jelaskan pekerjaannya kepada Kepala HR, misalnya: “Sebuah agen bersama yang meriset kedai dari daftar kami di Dokumen, menyimpan apa yang ditemukannya di CRM, dan menyiapkan email pertama untuk kami periksa. Ia tidak pernah mengirim apa pun.” Pilih <strong>Seluruh tim</strong>.",
-      "Periksa nama, instruksi, dan model di <strong>Draf</strong>, lalu tekan <strong>Rekrut saya</strong>. Agen muncul di bawah <strong>Bersama</strong>."
+      "Periksa nama, instruksi, dan model di <strong>Draf</strong>, lalu tekan <strong>Rekrut</strong>. Agen muncul di bawah <strong>Bersama</strong>."
     ],
     "after": [
       "Informasi lebih lanjut tentang merekrut dan menyiapkan agen: <agents>Agen</agents>."

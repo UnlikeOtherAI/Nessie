@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Beskriv opgaven, så bliver agenten sat op",
-    "text": "Åbn <strong>Ansæt en agent</strong>, og fortæl HR-chefen med dine egne ord, hvad der æder din tid, eller hvilken opgave du skal have løst. Den spørger om det, den mangler at vide, og anbefaler så en færdig agent fra Agent Store eller udfylder et udkast ved siden af chatten — navn, instruktioner, model, webadgang og hvem den arbejder for. Ret det, du vil, tryk på <strong>Ansæt mig</strong>, så er den klar til at arbejde.",
+    "text": "Åbn <strong>Ansæt en agent</strong>, og fortæl HR-chefen med dine egne ord, hvad der æder din tid, eller hvilken opgave du skal have løst. Den spørger om det, den mangler at vide, og anbefaler så en færdig agent fra Agenter til ansættelse eller udfylder et udkast ved siden af chatten — navn, instruktioner, model, webadgang og hvem den arbejder for. Ret det, du vil, tryk på <strong>Ansæt</strong>, så er den klar til at arbejde.",
     "figureAlt": "HR-chefens chat ved siden af et udkast til en ny agent ved navn Leveringshjælper",
     "link": "Trin for trin: <guide>ansæt en agent</guide>."
   },

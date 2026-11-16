@@ -82,7 +82,7 @@
     },
     "continueFailedBody": "The draft stays here; try again.",
     "continueFailedTitle": "Could not continue in chat",
-    "newDescription": "A new agent, not hired yet. Hire me saves it.",
+    "newDescription": "A new agent, not hired yet. Hire saves it.",
     "newTitle": "Hire an agent",
     "tabTitle": "{{tab}} tab of the agent page",
     "helpTitle": "Help with this agent",
@@ -133,7 +133,7 @@
   "create": {
     "back": "Back",
     "cancel": "Cancel",
-    "createAgent": "Hire me",
+    "createAgent": "Hire",
     "creating": "Hiring…",
     "newAgent": "Hire an agent",
     "conversationFailed": "{{name}} was created, but the conversation could not be opened. Select {{action}} to try again.",

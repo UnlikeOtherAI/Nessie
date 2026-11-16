@@ -20,7 +20,7 @@
         "Una <strong>entrada del catàleg</strong> és la definició d'un servidor —el seu nom, el seu transport, com s'autentica. S'escriu una vegada i es pot compartir.",
         "Una <strong>instància</strong> és aquesta entrada instal·lada en un àmbit, amb les credencials que hi arriben. Instal·lar la mateixa entrada per a dos equips diferents produeix dues instàncies."
       ],
-      "appStore": "La majoria de persones no toquen cap de les dues directament. La porta d'entrada a l'administració és l'Agent Store d'aplicacions a <code>/admin/apps</code>: navega pel mateix catàleg amb els detalls de connexió amagats, i <code>Connecta</code> en un anunci crea una instància. Els operadors que volen els objectes en brut fan servir <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
+      "appStore": "La majoria de persones no toquen cap de les dues directament. La porta d'entrada a l'administració és la botiga d'aplicacions a <code>/admin/apps</code>: navega pel mateix catàleg amb els detalls de connexió amagats, i <code>Connecta</code> en un anunci crea una instància. Els operadors que volen els objectes en brut fan servir <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
       "discovery": "Si un servidor encara no és al catàleg, <code>POST /api/mcp/discover</code> rep una URL i retorna el que el servidor diu de si mateix, i <code>POST /api/mcp/library/import</code> extreu una entrada de la biblioteca pública de servidors. Una connexió de primera execució també es pot crear directament des d'una URL amb <code>POST /api/apps/custom</code>."
     },
     "transports": {

@@ -82,7 +82,7 @@
     },
     "continueFailedBody": "Návrh zůstává zde; zkuste to znovu.",
     "continueFailedTitle": "V chatu nelze pokračovat",
-    "newDescription": "Nový agent, zatím nenajatý. Uloží ho tlačítko Najměte mě.",
+    "newDescription": "Nový agent, zatím nenajatý. Uloží ho tlačítko Najmout.",
     "newTitle": "Najmout agenta",
     "tabTitle": "{{tab}} na stránce agenta",
     "helpTitle": "Pomoc s tímto agentem",
@@ -133,7 +133,7 @@
   "create": {
     "back": "Zpět",
     "cancel": "Zrušit",
-    "createAgent": "Najměte mě",
+    "createAgent": "Najmout",
     "creating": "Najímání…",
     "newAgent": "Najmout agenta",
     "conversationFailed": "Agent {{name}} byl vytvořen, ale konverzaci se nepodařilo otevřít. Zkuste to znovu tlačítkem {{action}}.",

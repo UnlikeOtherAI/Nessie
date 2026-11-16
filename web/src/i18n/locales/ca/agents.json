@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Descriu la feina i configura l'agent",
-    "text": "Obre <strong>Contracta un agent</strong> i explica al Responsable de RH, amb les teves paraules, què et pren temps o quina feina necessites. Et preguntarà què més ha de saber i després et recomanarà un agent ja preparat de l'Agent Store o omplirà un esborrany al costat del xat: nom, instruccions, model, accés al web i per a qui treballa. Canvia el que calgui, prem <strong>Contracta'm</strong> i ja podrà treballar.",
+    "text": "Obre <strong>Contracta un agent</strong> i explica al Responsable de RH, amb les teves paraules, què et pren temps o quina feina necessites. Et preguntarà què més ha de saber i després et recomanarà un agent ja preparat d'Agents per contractar o omplirà un esborrany al costat del xat: nom, instruccions, model, accés al web i per a qui treballa. Canvia el que calgui, prem <strong>Contracta</strong> i ja podrà treballar.",
     "figureAlt": "El xat del Responsable de RH al costat de l'esborrany d'un agent nou anomenat Ajudant de lliuraments",
     "link": "Pas a pas: <guide>contracta un agent</guide>."
   },

@@ -34,7 +34,7 @@ export const REVIEW_WAITING_LIMIT = 100
 export const REVIEW_DECIDED_LIMIT = 50
 
 const reviewerRequired = (): AgentStoreError =>
-  new AgentStoreError('AGENT_STORE_REVIEWER_REQUIRED', 'Only Nessie staff can review the Agent Store.')
+  new AgentStoreError('AGENT_STORE_REVIEWER_REQUIRED', 'Only Nessie staff can review Agents for hire.')
 
 /** Every read here re-reads `User.superAdmin`; the route's guard is not the only one. */
 const assertReviewer = async (prisma: PrismaClient, actor: AuthorizedActionContext): Promise<void> => {

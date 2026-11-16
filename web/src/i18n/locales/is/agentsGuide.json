@@ -33,9 +33,9 @@
     "steps": [
       "Opnaðu <strong>Stjórnun</strong> → <strong>Umboðsmenn</strong> → <strong>Ráða umboðsmann</strong>. <strong>Lýsa verkinu</strong> er opið.",
       "Í spjallinu lýsir þú verkinu með þínum eigin orðum: hvað þarf að gera, með hverjum umboðsmaðurinn vinnur og hvað hann má aldrei gera.",
-      "Mannauðsstjórinn spyr hvað hann þurfi enn að vita og getur beðið um að fá að skoða kerfi sem teymið þitt hefur tengt. Síðan mælir hann með tilbúnum umboðsmanni úr Umboðsmannaversluninni eða setur upp nýjan og fyllir út <strong>Drög</strong> við hlið spjallsins: nafn, hlutverk, fyrirmæli, líkan, vefaðgang og fyrir hvern hann vinnur.",
+      "Mannauðsstjórinn spyr hvað hann þurfi enn að vita og getur beðið um að fá að skoða kerfi sem teymið þitt hefur tengt. Síðan mælir hann með tilbúnum umboðsmanni úr hlutanum Umboðsmenn til ráðningar eða setur upp nýjan og fyllir út <strong>Drög</strong> við hlið spjallsins: nafn, hlutverk, fyrirmæli, líkan, vefaðgang og fyrir hvern hann vinnur.",
       "Breyttu hverju sem er í drögunum með <strong>Breyta upplýsingum</strong>, eða haltu áfram að spjalla. <strong>Byrja upp á nýtt</strong> hreinsar þau.",
-      "Veldu fyrir hvern hann vinnur, <strong>Bara ég</strong> eða <strong>Allt teymið</strong>, og ýttu á <strong>Ráða mig</strong>. Samtal þitt við nýja umboðsmanninn opnast og hann er tilbúinn til vinnu. Ef samtalið opnast ekki skaltu velja <strong>Opna samtal</strong> til að reyna aftur með umboðsmanninum sem þú hefur þegar ráðið."
+      "Veldu fyrir hvern hann vinnur, <strong>Bara ég</strong> eða <strong>Allt teymið</strong>, og ýttu á <strong>Ráða</strong>. Samtal þitt við nýja umboðsmanninn opnast og hann er tilbúinn til vinnu. Ef samtalið opnast ekki skaltu velja <strong>Opna samtal</strong> til að reyna aftur með umboðsmanninum sem þú hefur þegar ráðið."
     ],
     "continue": "<strong>Halda áfram í spjalli</strong> færir samtalið yfir í þitt eigið samtal við mannauðsstjórann, með drögunum með sér. Þar getur hann einnig sett upp nokkra umboðsmenn sem vinna saman og sýnt þér áætlunina áður en nokkuð er vistað.",
     "figureAlt": "Ráða umboðsmann með Lýsa verkinu opið: spjall mannauðsstjórans öðru megin og drögin að umboðsmanninum hinum megin",
@@ -50,22 +50,22 @@
       "Undir <strong>Hvað hann gerir</strong> skrifarðu <strong>Fyrirmælin</strong>: hvað hann er fyrir og hvernig hann á að standa að verki.",
       "Undir <strong>Líkan</strong> velurðu hversu hæfur hann á að vera.",
       "Veldu fyrir hvern hann vinnur: <strong>Allt teymið</strong> fyrir umboðsmann sem teymið þitt getur notað í rásum, eða <strong>Bara ég</strong> svo aðeins þú getir notað hann.",
-      "Undir <strong>Verkfæri og forrit</strong> slekkurðu á öllu sem hann á ekki að nota og ýtir svo á <strong>Ráða mig</strong>. Samtal þitt við nýja umboðsmanninn opnast."
+      "Undir <strong>Verkfæri og forrit</strong> slekkurðu á öllu sem hann á ekki að nota og ýtir svo á <strong>Ráða</strong>. Samtal þitt við nýja umboðsmanninn opnast."
     ],
     "note": "Innbyggð verkfæri eru kveikt nema þú slökkvir á þeim; tengd forrit og varin verkfæri eru slökkt í upphafi."
   },
   "hireFromStore": {
-    "title": "Ráða umboðsmann úr Umboðsmannaversluninni",
-    "intro": "Umboðsmannaverslunin geymir tilbúna umboðsmenn sem teymi hafa birt. Að ráða einn þeirra er fljótlegra en að lýsa verkinu frá grunni.",
+    "title": "Ráða tilbúinn umboðsmann",
+    "intro": "Hlutinn Umboðsmenn til ráðningar geymir tilbúna umboðsmenn sem teymi hafa birt. Að ráða einn þeirra er fljótlegra en að lýsa verkinu frá grunni.",
     "steps": [
-      "Opnaðu <strong>Stjórnun</strong> → <strong>Umboðsmenn</strong> → <strong>Umboðsmannaverslun</strong> og finndu umboðsmann sem hentar verkinu.",
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Umboðsmenn</strong> → <strong>Umboðsmenn til ráðningar</strong> og finndu umboðsmann sem hentar verkinu.",
       "Opnaðu hann til að lesa hvað hann gerir. <strong>Það sem fylgir</strong> telur upp fyrirmæli hans, skjöl og áætlanir, og <strong>Það sem hann biður um</strong> telur upp aðganginn og forritin sem hann þarf enn.",
       "Ýttu á <strong>Ráða mig</strong>.",
       "Veldu fyrir hvern hann vinnur: <strong>Bara ég</strong> eða <strong>Allt teymið</strong>. Ekki er hægt að breyta þessu eftir ráðninguna.",
-      "Veldu <strong>Líkan</strong> hans og ýttu svo aftur á <strong>Ráða mig</strong>."
+      "Veldu <strong>Líkan</strong> hans og ýttu svo á <strong>Ráða</strong>."
     ],
     "result": "Umboðsmaðurinn kemur sem þitt eigið eintak, án ferils og með slökkt á áætlunum. Hann gæti enn þurft aðgang eða tengt forrit; síða hans sýnir hvað vantar.",
-    "headOfHr": "Þú getur líka sagt mannauðsstjóranum hvað þú þarft. Hann getur leitað í Umboðsmannaversluninni og ráðið umboðsmann fyrir þig í samtalinu."
+    "headOfHr": "Þú getur líka sagt mannauðsstjóranum hvað þú þarft. Hann getur leitað í hlutanum Umboðsmenn til ráðningar og ráðið umboðsmann fyrir þig í samtalinu."
   },
   "page": {
     "title": "Síða umboðsmannsins",
@@ -78,7 +78,7 @@
       "<strong>Kveikjur</strong> — allt sem vekur hann: tímaáætlanir, atburðir, vefkrókar og handvirkar ræsingar. Sjá <automations>kveikjur og sjálfvirkni</automations>.",
       "<strong>Ítarlegt</strong> — það sem þú opnar sjaldan: <strong>Skjöl</strong> hans, <strong>Minningar</strong>, <strong>Aðgangur</strong> (hvað hann má nota og hver má nota hann) og <strong>Virkni</strong> (samtöl og keyrslur sem mistókust), síðan rofinn fyrir verkefni og eyðing hans."
     ],
-    "header": "Efst á síðunni opnar <strong>Opna samtal</strong> samtal við umboðsmanninn og <strong>Birta í Umboðsmannaversluninni</strong> býður öðrum afrit af honum. Á umboðsmanni sem þú getur ekki breytt býr <strong>Búa til afrit í þinni eigu</strong> til þitt eigið afrit til að laga. Undir nafninu, á öllum flipum, segir síðan hvað umboðsmaðurinn er að gera núna, með <strong>Stöðva</strong> á meðan hann vinnur, og hver stýrir honum.",
+    "header": "Efst á síðunni opnar <strong>Opna samtal</strong> samtal við umboðsmanninn og <strong>Bjóða til ráðningar</strong> býður öðrum afrit af honum. Á umboðsmanni sem þú getur ekki breytt býr <strong>Búa til afrit í þinni eigu</strong> til þitt eigið afrit til að laga. Undir nafninu, á öllum flipum, segir síðan hvað umboðsmaðurinn er að gera núna, með <strong>Stöðva</strong> á meðan hann vinnur, og hver stýrir honum.",
     "figureAlt": "Síða umboðsmanns á flipanum Um, með röð flipa frá Um til Ítarlegt",
     "figureCaption": "Síða umboðsmanns. Hver flipi er einn hluti uppsetningarinnar.",
     "assistantTitle": "Fáðu hjálp við að breyta umboðsmanni",
@@ -194,7 +194,7 @@
       "<strong>Færa eignarhald til teymis</strong> — allir sem ná í umboðsmanninn í gegnum rás geta þá breytt fyrirmælum hans, líkani, verkfærum og mörkum. Hann birtist sem <strong>Í eigu teymisins</strong>.",
       "<strong>Taka eignarhald</strong> — gerir umboðsmann í eigu teymisins aftur að þínum, þannig að aðeins þú og eigendur og stjórnendur fyrirtækisins getið breytt honum."
     ],
-    "store": "Til að gefa öðrum teymum afrit skaltu birta hann í <strong>Umboðsmannaversluninni</strong> (<strong>Stjórnun</strong> → <strong>Umboðsmenn</strong> → <strong>Umboðsmannaverslun</strong>). Birting býr til tilbúið afrit: hver sem ræður það fær sjálfstæðan umboðsmann, og umboðsmaðurinn þinn og aðgangur hans eru áfram þín.",
+    "store": "Til að gefa öðrum teymum afrit skaltu birta hann í hlutanum <strong>Umboðsmenn til ráðningar</strong> (<strong>Stjórnun</strong> → <strong>Umboðsmenn</strong> → <strong>Umboðsmenn til ráðningar</strong>). Birting býr til tilbúið afrit: hver sem ræður það fær sjálfstæðan umboðsmann, og umboðsmaðurinn þinn og aðgangur hans eru áfram þín.",
     "figureAlt": "Flipinn Aðgangur hjá umboðsmanni, opnaður úr Ítarlegt: hver má nota hann, hver má breyta honum og hnappurinn Færa eignarhald til teymis",
     "figureCaption": "Aðgangur: hver má nota umboðsmanninn og hver má breyta honum."
   },

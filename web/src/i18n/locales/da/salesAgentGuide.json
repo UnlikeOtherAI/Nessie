@@ -70,7 +70,7 @@
       "Brug teamvælgeren til at vælge det team, agenten skal arbejde for. Alt nedenfor sker i det team.",
       "Åbn <strong>Admin</strong> › <strong>Agenter</strong>, og tryk på <strong>Ansæt en agent</strong>.",
       "Beskriv opgaven for HR-chefen, fx: „En delt agent, der researcher pubber fra vores liste i Docs, gemmer det, den finder i CRM og udarbejder en første mail, vi kan kontrollere. Den sender aldrig noget.“ Vælg <strong>Hele teamet</strong>.",
-      "Kontrollér navnet, instruktionerne og modellen i <strong>Udkastet</strong>, og tryk derefter på <strong>Ansæt mig</strong>. Den vises under <strong>Delte</strong>."
+      "Kontrollér navnet, instruktionerne og modellen i <strong>Udkastet</strong>, og tryk derefter på <strong>Ansæt</strong>. Den vises under <strong>Delte</strong>."
     ],
     "after": [
       "Mere om at ansætte og opsætte agenter: <agents>Agenter</agents>."

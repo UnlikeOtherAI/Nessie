@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Popište úkol a agent bude připraven",
-    "text": "Otevřete <strong>Najmout agenta</strong> a vlastními slovy řekněte Vedoucí HR, co vám bere čas, nebo jakou práci potřebujete zvládnout. Zeptá se na chybějící informace a pak doporučí hotového agenta z Obchodu s agenty, nebo vedle chatu připraví návrh — jméno, pokyny, model, přístup na web i to, pro koho bude pracovat. Vše upravte, klikněte na <strong>Najměte mě</strong> a agent může začít pracovat.",
+    "text": "Otevřete <strong>Najmout agenta</strong> a vlastními slovy řekněte Vedoucí HR, co vám bere čas, nebo jakou práci potřebujete zvládnout. Zeptá se na chybějící informace a pak doporučí hotového agenta ze sekce Agenti k najmutí, nebo vedle chatu připraví návrh — jméno, pokyny, model, přístup na web i to, pro koho bude pracovat. Vše upravte, klikněte na <strong>Najmout</strong> a agent může začít pracovat.",
     "figureAlt": "Chat Vedoucí HR vedle návrhu nového agenta jménem Delivery Helper",
     "link": "Postup krok za krokem: <guide>najmutí agenta</guide>."
   },

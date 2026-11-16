@@ -70,7 +70,7 @@
       "Pomoću prebacivača tima odaberite tim za kojeg će agent raditi. Sve u nastavku događa se u tom timu.",
       "Otvorite <strong>Administracija</strong> › <strong>Agenti</strong> i pritisnite <strong>Zaposli agenta</strong>.",
       "Opišite posao HR direktoru, na primjer: „Zajednički agent koji istražuje pubove s našeg popisa u Dokumentima, zadržava što pronađe u CRM-u i priprema prvu e-poruku koju ćemo provjeriti. Ništa nikad ne šalje.” Odaberite <strong>Cijeli tim</strong>.",
-      "Provjerite ime, upute i model u <strong>Nacrtu</strong>, zatim pritisnite <strong>Zaposli me</strong>. Pojavljuje se pod <strong>Dijeljeni</strong>."
+      "Provjerite ime, upute i model u <strong>Nacrtu</strong>, zatim pritisnite <strong>Zaposli</strong>. Pojavljuje se pod <strong>Dijeljeni</strong>."
     ],
     "after": [
       "Više o zapošljavanju i postavljanju agenata: <agents>Agenti</agents>."

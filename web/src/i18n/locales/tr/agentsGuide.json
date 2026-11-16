@@ -33,9 +33,9 @@
     "steps": [
       "<strong>Yönetici</strong> → <strong>Ajanlar</strong> → <strong>Ajan işe al</strong> seçeneğini açın. <strong>İşi tarif et</strong> açık olur.",
       "Sohbette işi kendi sözlerinizle tarif edin: neyin yapılması gerektiğini, ajanın kiminle çalışacağını ve asla ne yapmaması gerektiğini.",
-      "İK Müdürü hâlâ neyi bilmesi gerektiğini sorar ve ekibinizin bağladığı bir sisteme bakmak için izin isteyebilir. Sonra Ajan Mağazası’ndan hazır bir ajan önerir ya da yeni bir ajan kurup sohbetin yanındaki <strong>Taslak</strong>’ı doldurur: ad, rol, talimatlar, model, web erişimi ve kimin için çalışacağı.",
+      "İK Müdürü hâlâ neyi bilmesi gerektiğini sorar ve ekibinizin bağladığı bir sisteme bakmak için izin isteyebilir. Sonra İşe alınabilir ajanlar bölümünden hazır bir ajan önerir ya da yeni bir ajan kurup sohbetin yanındaki <strong>Taslak</strong>’ı doldurur: ad, rol, talimatlar, model, web erişimi ve kimin için çalışacağı.",
       "Taslaktaki herhangi bir şeyi <strong>Ayrıntıları düzenle</strong> ile değiştirin ya da konuşmaya devam edin. <strong>Baştan başla</strong> taslağı temizler.",
-      "Kimin için çalışacağını seçin, <strong>Sadece ben</strong> ya da <strong>Tüm ekip</strong>, ve <strong>Beni işe al</strong> düğmesine basın. Yeni ajanla sohbetiniz açılır ve çalışmaya hazırdır. Sohbet açılmazsa daha önce işe aldığınız ajanla yeniden denemek için <strong>Sohbeti aç</strong> seçeneğini kullanın."
+      "Kimin için çalışacağını seçin, <strong>Sadece ben</strong> ya da <strong>Tüm ekip</strong>, ve <strong>İşe al</strong> düğmesine basın. Yeni ajanla sohbetiniz açılır ve çalışmaya hazırdır. Sohbet açılmazsa daha önce işe aldığınız ajanla yeniden denemek için <strong>Sohbeti aç</strong> seçeneğini kullanın."
     ],
     "continue": "<strong>Sohbette devam et</strong>, konuşmayı taslak ile birlikte İK Müdürü ile kendi sohbetinize taşır. Orada birlikte çalışan birkaç ajanı da kurabilir ve hiçbir şey kaydedilmeden önce size planı gösterebilir.",
     "figureAlt": "İşi tarif et sekmesi açıkken ajan işe alma: bir yanda İK Müdürü’nün sohbeti, diğer yanda taslak ajan",
@@ -50,22 +50,22 @@
       "<strong>Ne yapar</strong> altında <strong>Talimatlar</strong>’ı yazın: ne için olduğunu ve bunu nasıl yapması gerektiğini.",
       "<strong>Model</strong> altında ne kadar yetenekli olması gerektiğini seçin.",
       "Kimin için çalışacağını seçin: ekibinizin kanallarda kullanabileceği bir ajan için <strong>Tüm ekip</strong>, yalnızca sizin kullanmanız için <strong>Sadece ben</strong>.",
-      "<strong>Araçlar ve uygulamalar</strong> altında kullanmaması gereken her şeyi kapatın, ardından <strong>Beni işe al</strong> düğmesine basın. Yeni ajanla sohbetiniz açılır."
+      "<strong>Araçlar ve uygulamalar</strong> altında kullanmaması gereken her şeyi kapatın, ardından <strong>İşe al</strong> düğmesine basın. Yeni ajanla sohbetiniz açılır."
     ],
     "note": "Yerleşik araçlar siz kapatmadıkça açık başlar; bağlı uygulamalar ve korumalı araçlar ise kapalı başlar."
   },
   "hireFromStore": {
-    "title": "Ajan Mağazası’ndan bir ajan işe alın",
-    "intro": "Ajan Mağazası, ekiplerin yayınladığı hazır ajanları barındırır. Birini işe almak, işi sıfırdan tarif etmekten daha hızlıdır.",
+    "title": "Hazır bir ajan işe alın",
+    "intro": "İşe alınabilir ajanlar, ekiplerin yayınladığı hazır ajanları barındırır. Birini işe almak, işi sıfırdan tarif etmekten daha hızlıdır.",
     "steps": [
-      "<strong>Yönetici</strong> → <strong>Ajanlar</strong> → <strong>Ajan Mağazası</strong> yolunu açın ve işe uygun bir ajan bulun.",
+      "<strong>Yönetici</strong> → <strong>Ajanlar</strong> → <strong>İşe alınabilir ajanlar</strong> yolunu açın ve işe uygun bir ajan bulun.",
       "Ne yaptığını okumak için açın. <strong>Neler içerir</strong> talimatlarını, belgelerini ve zamanlamalarını, <strong>Neler isteyecek</strong> ise hâlâ ihtiyaç duyduğu erişimi ve uygulamaları listeler.",
       "<strong>Beni işe al</strong> düğmesine basın.",
       "Kimin için çalışacağını seçin: <strong>Sadece ben</strong> ya da <strong>Tüm ekip</strong>. İşe aldıktan sonra değiştirilemez.",
-      "<strong>Model</strong>ini seçin, sonra <strong>Beni işe al</strong> düğmesine yeniden basın."
+      "<strong>Model</strong>ini seçin, sonra <strong>İşe al</strong> düğmesine basın."
     ],
     "result": "Ajan, geçmişi olmayan ve zamanlamaları kapalı kendi kopyanız olarak gelir. Yine de erişime ya da bağlı bir uygulamaya ihtiyaç duyabilir; sayfası nelerin eksik olduğunu gösterir.",
-    "headOfHr": "İK Müdürü’ne neye ihtiyacınız olduğunu da söyleyebilirsiniz. Ajan Mağazası’nda arama yapabilir ve sohbette sizin için bir ajan işe alabilir."
+    "headOfHr": "İK Müdürü’ne neye ihtiyacınız olduğunu da söyleyebilirsiniz. İşe alınabilir ajanlar bölümünde arama yapabilir ve sohbette sizin için bir ajan işe alabilir."
   },
   "page": {
     "title": "Ajanın sayfası",
@@ -78,7 +78,7 @@
       "<strong>Tetikleyiciler</strong> — onu uyandıran her şey: zamanlamalar, olaylar, webhook’lar ve elle başlatmalar. Bkz. <automations>tetikleyiciler ve otomasyonlar</automations>.",
       "<strong>Gelişmiş</strong> — nadiren açtıklarınız: <strong>Belgeler</strong>, <strong>Hatıralar</strong>, <strong>Erişim</strong> (kullanabileceği ve kimin kullanabileceği) ve <strong>Etkinlik</strong> (sohbetler ve başarısız çalıştırmalar); ardından yapılacaklar anahtarı ve silme."
     ],
-    "header": "Sayfanın üstünde <strong>Sohbeti aç</strong> ajanla konuşmanızı sağlar; <strong>Ajan Mağazası’nda yayınla</strong> ise bir kopyasını başkalarına sunar. Değiştiremediğiniz bir ajanda <strong>Size ait bir kopya oluştur</strong>, ayarlamanız için kendi kopyanızı yapar. Adın altında, her sekmede sayfa, ajanın şu an ne yaptığını gösterir; çalışırken <strong>Durdur</strong> ile birlikte, ve onu kimin yönettiğini.",
+    "header": "Sayfanın üstünde <strong>Sohbeti aç</strong> ajanla konuşmanızı sağlar; <strong>İşe alım için yayınla</strong> ise bir kopyasını başkalarına sunar. Değiştiremediğiniz bir ajanda <strong>Size ait bir kopya oluştur</strong>, ayarlamanız için kendi kopyanızı yapar. Adın altında, her sekmede sayfa, ajanın şu an ne yaptığını gösterir; çalışırken <strong>Durdur</strong> ile birlikte, ve onu kimin yönettiğini.",
     "figureAlt": "Bir ajanın Hakkında sekmesindeki sayfası; Hakkında’dan Gelişmiş’e kadar sekmeler sırasında",
     "figureCaption": "Bir ajanın sayfası. Her sekme kurulumunun bir parçasıdır.",
     "assistantTitle": "Bir ajanı değiştirmek için yardım alın",
@@ -194,7 +194,7 @@
       "<strong>Sahipliği ekibe devret</strong> — bir kanal üzerinden ajana ulaşabilen herkes talimatlarını, modelini, araçlarını ve sınırlarını düzenleyebilir. <strong>Ekip sahipli</strong> olarak görünür.",
       "<strong>Sahipliği al</strong> — ekip sahipli bir ajanı yeniden size verir; böylece yalnızca siz ve kuruluş sahipleri ile yöneticiler onu düzenleyebilir."
     ],
-    "store": "Başka ekiplere bir kopya vermek için onu <strong>Ajan Mağazası</strong>’nda (<strong>Yönetici</strong> → <strong>Ajanlar</strong> → <strong>Ajan Mağazası</strong>) yayınlayın. Yayınlamak hazırlanmış bir kopya oluşturur: onu işe alan herkes kendi bağımsız ajanını alır; sizin ajanınız ve erişimi sizde kalır.",
+    "store": "Başka ekiplere bir kopya vermek için onu <strong>İşe alınabilir ajanlar</strong> bölümünde (<strong>Yönetici</strong> → <strong>Ajanlar</strong> → <strong>İşe alınabilir ajanlar</strong>) yayınlayın. Yayınlamak hazırlanmış bir kopya oluşturur: onu işe alan herkes kendi bağımsız ajanını alır; sizin ajanınız ve erişimi sizde kalır.",
     "figureAlt": "Gelişmiş’ten açılan Erişim; kimin kullanabileceği, kimin değiştirebileceği ve Sahipliği ekibe devret düğmesi",
     "figureCaption": "Erişim: ajanı kimin kullanabileceği ve kimin değiştirebileceği."
   },
