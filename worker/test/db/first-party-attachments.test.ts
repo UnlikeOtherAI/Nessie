@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { blocksPrivateConversationWrite } from '../../src/run/execute/private-conversation-write-gate.js'
 import { admitRunAttachmentRead, createRunAttachmentLoader } from '../../src/run/first-party-attachments.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
-import { localInferenceRecipientIsAuthorized } from '../../src/run/execute/local-inference-recipient.js'
+import { localInferenceRecipientRefusal } from '../../src/run/execute/local-inference-recipient.js'
 import { seedSpreadsheetRun } from './spreadsheet-fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -65,10 +65,10 @@ runDatabaseTest('first-party receipts inherit private message provenance and ref
   assert.equal((await createRunAttachmentLoader(f.prisma, scope, files)(attachment.id, { maxBytes: 1024 })).kind, 'file')
   assert.ok(sink.list().some((entry) => entry.scopeType === 'channel' && entry.scopeId === channel.id))
   assert.deepEqual(sink.privateConversationSources(), [{ sourceChannelId: channel.id, sourceAuthorUserId: f.userId }])
-  const maySendToOwner = (consumedSources: typeof sink) => localInferenceRecipientIsAuthorized({
-    context: { consumedSources }, ownerUserId: f.userId,
+  const maySendToOwner = (consumedSources: typeof sink) => localInferenceRecipientRefusal({
+    context: { consumedSources, channel: { id: channel.id }, soleReaderUserId: null }, ownerUserId: f.userId,
     viewer: { kind: 'user', userId: f.userId, scopes: consumedSources.list() },
-  })
+  }) === null
   assert.equal(maySendToOwner(sink), true, 'an owner may send their own message file to their selected model')
   const source = await f.prisma.messageDisclosureSource.create({ data: {
     organizationId: f.organizationId, messageId: message.id, sourceChannelId: channel.id,
