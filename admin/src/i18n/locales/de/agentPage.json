@@ -43,7 +43,22 @@
     "privateAgent": "Nur sein Inhaber kann diesen Agenten verwenden.",
     "sharedAgent": "Alle im Team können diesen Agenten verwenden.",
     "visibilityFixed": "Das wurde beim Erstellen des Agenten festgelegt und lässt sich nicht ändern.",
-    "whoMayChange": "Wer ihn ändern darf"
+    "whoMayChange": "Wer ihn ändern darf",
+    "clientsChannels": {
+      "title": "Kundenkanäle",
+      "intro": "Die Kundenkanäle, auf denen dieser Agent in diesem Team arbeitet. Seine Rolle und Anweisungen legen Sie auf der Seite des jeweiligen Kanals fest.",
+      "loading": "Kundenkanäle werden geladen…",
+      "error": "Kundenkanäle konnten nicht geladen werden.",
+      "empty": "Dieser Agent ist in diesem Team auf keinem Kundenkanal.",
+      "openChannels": "Öffnen Sie Kanäle",
+      "instructionsSet": "Hat Anweisungen",
+      "noInstructions": "Keine Anweisungen",
+      "folders": "Antwortet aus: {{folders}}",
+      "noFolders": "Keine Ordner zum Antworten",
+      "dailyLimit": "Heute {{today}} von {{limit}} automatischen Antworten",
+      "paused": "Automatische Antworten pausiert",
+      "visitorRule": "In einem Website-Chat weckt die Nachricht eines Besuchers diesen Agenten nur mit den Antwortwerkzeugen und den oben genannten Ordnern, ganz gleich, was seine Werkzeuge und Apps erlauben."
+    }
   },
   "activity": {
     "conversations": "Unterhaltungen",

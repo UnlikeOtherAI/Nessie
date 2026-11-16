@@ -1,6 +1,7 @@
 import { personalSmsOwnerHome } from './personal-sms-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
+import { COMMS_AGENT_INSTRUCTIONS_MAX_CHARS } from '@nessie/schemas'
 import type {
   AuthorizedActionContext,
   CommsAgentMode,
@@ -12,7 +13,9 @@ import { prepareCommsAgentEndpointAuthority } from './comms-agent-endpoint-autho
 import { captureCommsSourceAuthority, CommsSourceAuthorityError, type CommsSourceAuthorityDeps } from './comms-source-authority.js'
 import { authorizeCommsEndpointReader } from './comms-endpoint-monitor.js'
 import { isChannelBindableAgent } from './agent-record.js'
-import { COMMS_RESPONDER_MODES, isCommsResponderMode } from './comms-channel-responder.js'
+import {
+  COMMS_RESPONDER_MODES, isCommsResponderMode, listAgentClientChannels, type AgentClientChannel,
+} from './comms-channel-responder.js'
 import { bindCommsRoomAgent, ensureCommsEndpointRoom, unbindCommsRoomAgents } from './comms-endpoint-room.js'
 import { advanceCommsEndpointFences } from './comms-reply-admission.js'
 import { listCommsQuestionChannels } from './comms-question-target.js'
@@ -28,13 +31,14 @@ import { normalizeToolPolicy } from './agent-tool-policy-core.js'
  */
 
 export type CommsEndpointAgentErrorCode =
-  | 'NOT_FOUND' | 'AGENT_ACCESS_UNAVAILABLE' | 'AGENT_NOT_ELIGIBLE' | 'RESPONDER_EXISTS'
+  | 'NOT_FOUND' | 'AGENT_ACCESS_UNAVAILABLE' | 'AGENT_NOT_ELIGIBLE' | 'RESPONDER_EXISTS' | 'INSTRUCTIONS_TOO_LONG'
 
 const STATUS: Readonly<Record<CommsEndpointAgentErrorCode, number>> = {
   NOT_FOUND: 404,
   AGENT_ACCESS_UNAVAILABLE: 409,
   AGENT_NOT_ELIGIBLE: 409,
   RESPONDER_EXISTS: 409,
+  INSTRUCTIONS_TOO_LONG: 400,
 }
 
 export class CommsEndpointAgentError extends Error {
@@ -86,6 +90,16 @@ const responderExists = (name: string) => new CommsEndpointAgentError(
   'RESPONDER_EXISTS', `${name} already answers this channel`, { agentName: name },
 )
 
+/** Stored instructions: trimmed, blank as none, never longer than the limit (also a database check). */
+export const normalizeCommsAgentInstructions = (value: string | null): string | null => {
+  const text = value?.trim() ?? ''
+  if (text.length > COMMS_AGENT_INSTRUCTIONS_MAX_CHARS) {
+    throw new CommsEndpointAgentError('INSTRUCTIONS_TOO_LONG',
+      `Instructions are at most ${COMMS_AGENT_INSTRUCTIONS_MAX_CHARS} characters`)
+  }
+  return text === '' ? null : text
+}
+
 /**
  * Give an agent a role on a channel, change it, or (`mode: null`) remove it.
  * Under the endpoint's advisory lock, in one transaction: refuses what §2
@@ -106,6 +120,8 @@ export const setCommsEndpointAgentAccess = async (
     sourceActor?: AuthorizedActionContext
     /** Omission preserves the saved target; null disables project questions. */
     questionChannelId?: string | null
+    /** The team's instructions for this agent here. Omission keeps them; null or blank removes them. */
+    instructions?: string | null
     /** A provider-specific manager proof, refreshed under the existing endpoint fence. */
     authorize?: (tx: Prisma.TransactionClient, endpoint: { id: string; teamId: string }) => Promise<boolean>
     readerAuthority?: Parameters<typeof authorizeCommsEndpointReader>[3]
@@ -113,6 +129,8 @@ export const setCommsEndpointAgentAccess = async (
     beforeEndpointLock?: (tx: Prisma.TransactionClient) => Promise<void>
   },
 ): Promise<{ agentId: string; mode: CommsAgentMode | null }> => {
+  const instructions = input.instructions !== undefined
+    ? { instructions: normalizeCommsAgentInstructions(input.instructions) } : {}
   const channel = await prisma.commsEndpoint.findFirst({ where: { id: input.endpointId,
     organizationId: input.organizationId }, select: { provider: true, mailboxConnectionId: true } })
   if (input.mode !== null && channel?.provider === 'email' && channel.mailboxConnectionId
@@ -231,13 +249,15 @@ export const setCommsEndpointAgentAccess = async (
         create: {
           organizationId: input.organizationId, endpointId: endpoint.id, agentId: input.agentId,
           mode: input.mode, grantedByUserId: input.actorUserId, authorizationOrigin,
-          ...questionTarget,
+          ...questionTarget, ...instructions,
         },
         // Saving a role re-authorizes it: the grantor is whoever saved it last.
         update: { mode: input.mode, grantedByUserId: input.actorUserId, authorizationOrigin,
-          questionRevision: { increment: 1 }, ...questionTarget },
+          questionRevision: { increment: 1 }, ...questionTarget, ...instructions },
       })
       if (room) await bindCommsRoomAgent(tx, { channelId: room.id, agentId: input.agentId })
+      // Every save, the instructions included, moves the fence: a reply prepared
+      // under the old role or the old instructions is not sent.
       await advanceCommsEndpointFences(tx, endpoint.id)
       await recordAccessChange(tx, change)
       return { agentId: input.agentId, mode: input.mode }
@@ -267,7 +287,7 @@ export const listCommsEndpointAgents = async (
     orderBy: [{ createdAt: 'asc' }, { agentId: 'asc' }],
     select: {
       agentId: true, mode: true, grantedByUserId: true,
-      questionChannelId: true,
+      questionChannelId: true, instructions: true,
       agent: { select: { name: true, visibility: true, toolPolicy: true } },
     },
   }) : []
@@ -276,6 +296,7 @@ export const listCommsEndpointAgents = async (
     name: row.agent.name,
     visibility: row.agent.visibility,
     mode: row.mode,
+    instructions: row.instructions,
     questionChannelId: row.questionChannelId,
     questionToolPolicy: normalizeToolPolicy(row.agent.toolPolicy).clients_ask === false ? 'disabled' as const
       : normalizeToolPolicy(row.agent.toolPolicy).clients_ask === true ? 'enabled' as const : 'default' as const,
@@ -338,6 +359,32 @@ export const listCommsEndpointAgentCandidates = async (
     select: { id: true, name: true, visibility: true },
   })
   return { agents: agents.map((agent) => ({ agentId: agent.id, name: agent.name, visibility: agent.visibility })) }
+}
+
+export type AgentCommsChannelRow = Pick<AgentClientChannel, 'endpointId' | 'label' | 'provider' | 'status' | 'mode'>
+  & { hasInstructions: boolean }
+
+/**
+ * The connected Clients channels one agent is on in the selected team, as its
+ * page lists them: `listAgentClientChannels`, the one reader of where an
+ * agent works, plus whether the team gave it instructions there. The
+ * instructions themselves stay on the channel's page.
+ */
+export const listAgentCommsChannels = async (
+  prisma: PrismaClient,
+  input: { organizationId: string; teamId: string; agentId: string },
+): Promise<AgentCommsChannelRow[]> => {
+  const channels = await listAgentClientChannels(prisma, input)
+  if (channels.length === 0) return []
+  const instructed = new Set((await prisma.commsEndpointAgentAccess.findMany({
+    where: { organizationId: input.organizationId, agentId: input.agentId,
+      endpointId: { in: channels.map((row) => row.endpointId) },
+      instructions: { not: null } },
+    select: { endpointId: true },
+  })).map((row) => row.endpointId))
+  return channels.map(({ endpointId, label, provider, status, mode }) => ({
+    endpointId, label, provider, status, mode, hasInstructions: instructed.has(endpointId),
+  }))
 }
 
 /**

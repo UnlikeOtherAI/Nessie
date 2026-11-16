@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { MAX_PAGE_LIMIT } from '@nessie/executor-protocol/api'
 
+import { CommsEndpointProviderSchema } from './comms-provider.js'
 import { AgentVisibilitySchema, ChannelRecordSchema } from './team-records.js'
 
 /**
@@ -29,11 +30,21 @@ export type CommsAgentWakeJobPayload = z.infer<typeof CommsAgentWakeJobPayloadSc
 /** Automatic replies one conversation may receive before it pauses for a person. */
 export const CLIENTS_AGENT_REPLY_CAPS = { perConversationPerHour: 8, perConversationPerDay: 30 } as const
 
+/** The longest instructions a channel's team may give its agent there, in characters. */
+export const COMMS_AGENT_INSTRUCTIONS_MAX_CHARS = 4000
+
+/**
+ * What the channel's team tells one agent about one channel. Trusted text,
+ * written by a manager; empty or blank clears it.
+ */
+export const CommsAgentInstructionsSchema = z.string().max(COMMS_AGENT_INSTRUCTIONS_MAX_CHARS)
+
 export const CommsEndpointAgentSchema = z.object({
   agentId: z.string().uuid(),
   name: z.string(),
   visibility: AgentVisibilitySchema,
   mode: CommsAgentModeSchema,
+  instructions: z.string().nullable().default(null),
   /** False when the person who set this role no longer manages the channel. */
   authorized: z.boolean(),
   questionChannelId: z.string().uuid().nullable().default(null),
@@ -59,8 +70,36 @@ export type CommsEndpointAgentCandidates = z.infer<typeof CommsEndpointAgentCand
 export const CommsEndpointAgentInputSchema = z.object({
   mode: CommsAgentModeSchema,
   questionChannelId: z.string().uuid().nullable().optional(),
+  /** Omission keeps the saved instructions; null or blank removes them. */
+  instructions: CommsAgentInstructionsSchema.nullable().optional(),
 }).strict()
 export type CommsEndpointAgentInput = z.infer<typeof CommsEndpointAgentInputSchema>
+
+/**
+ * One Clients channel an agent is on, as its page lists it for the selected
+ * team: the channel, the agent's role and whether instructions are set, and
+ * for a website chat the folders it answers from and its daily limit.
+ */
+export const AgentClientsChannelSchema = z.object({
+  endpointId: z.string().uuid(),
+  label: z.string(),
+  provider: CommsEndpointProviderSchema,
+  status: z.enum(['active', 'read_only', 'disconnected']),
+  mode: CommsAgentModeSchema,
+  hasInstructions: z.boolean(),
+  websiteChat: z.object({
+    answerFolders: z.array(z.object({ spaceId: z.string().uuid(), name: z.string() })),
+    autoRepliesPerDay: z.number().int(),
+    autoRepliesToday: z.number().int(),
+    autoRepliesPaused: z.boolean(),
+  }).nullable(),
+}).strict()
+export type AgentClientsChannel = z.infer<typeof AgentClientsChannelSchema>
+
+export const AgentClientsChannelsSchema = z.object({
+  channels: z.array(AgentClientsChannelSchema),
+}).strict()
+export type AgentClientsChannels = z.infer<typeof AgentClientsChannelsSchema>
 
 export const ClientsAskInputSchema = z.object({
   replyToken: z.string().max(1000), question: z.string().trim().min(1).max(2000),

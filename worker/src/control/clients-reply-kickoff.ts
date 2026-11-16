@@ -3,8 +3,9 @@ import { PreparedUoaReadExpired, QueueRetryAfterError } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { CommsAgentMode } from '@nessie/schemas'
 import { findAgentChannelRole, prepareCommsQuestionReplyAuthority, prepareCommsServiceReplyAuthority,
+  websiteChatHostAllowed,
   CommsSourceAuthorityError, type CommsSourceAuthorityDeps, type CommsEndpointAuthorityBinding } from '@nessie/team-admin'
-import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
+import { CLIENTS_REPLY_PURPOSE, WebsiteChatLimitsSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { loadWebsiteChatConversationFolders } from '../run/execute/website-chat-answer-spaces.js'
@@ -49,7 +50,41 @@ export type ClientsKickoffFacts = {
   services?: readonly { name: string; approval: 'ask' | 'automatic' }[]
   /** A settled customer service whose result this fresh wake tells (`loadClientsServiceResultFact`). */
   serviceResult?: { lines: readonly string[]; released: boolean }
+  /** What the channel's team wrote for this agent on this channel; trusted, absent when none. */
+  instructions?: string | null
+  /** A website chat's reported first page, already reduced by `websiteChatVisitorPage`; absent when not shown. */
+  visitorPage?: string | null
 }
+
+/** The longest reported page a kickoff names; a longer one is left out, never cut. */
+export const WEBSITE_CHAT_VISITOR_PAGE_MAX_CHARS = 200
+
+/**
+ * The page a website visitor's browser said they started on, as origin and
+ * path, or null when it is not shown. The browser's word is not verified, so
+ * only a plain address passes: `http` or `https`, no credentials, no query and
+ * no fragment, a host among the widget's Allowed websites, and at most 200
+ * characters. A path is percent-encoded, so it has no spaces or line breaks.
+ */
+export const websiteChatVisitorPage = (reported: string, allowedDomains: readonly string[]): string | null => {
+  let url: URL
+  try {
+    url = new URL(reported)
+  } catch {
+    return null
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+  if (url.username || url.password || url.search || url.hash || /[?#]/.test(reported)) return null
+  if (!websiteChatHostAllowed(url.hostname, allowedDomains)) return null
+  const page = `${url.origin}${url.pathname}`
+  return page.length <= WEBSITE_CHAT_VISITOR_PAGE_MAX_CHARS ? page : null
+}
+
+/** The team's own words for this agent here, under the line that says whose they are. */
+const renderInstructionLines = (facts: ClientsKickoffFacts): string[] => facts.instructions ? [
+  'Instructions for this channel, written by the team that runs it:',
+  facts.instructions,
+] : []
 
 /**
  * "Services you may request", so the agent knows before it reads: names and
@@ -72,6 +107,9 @@ const renderWebsiteChatKickoff = (facts: ClientsKickoffFacts, folders: readonly 
   `Conversation: ${facts.conversationId}`,
   'Read it with clients_read and answer with clients_reply. If every message',
   'has already been answered, do nothing.',
+  ...(facts.visitorPage ? [
+    `Page the visitor's browser reported they started on (not verified): ${JSON.stringify(facts.visitorPage)}`,
+  ] : []),
   ...(folders.length > 0 ? [
     `Answers from: ${folders.join(', ')}`,
     'Answer only from these folders (kb_search, kb_list, kb_page_read) and from what the visitor tells you.',
@@ -80,6 +118,7 @@ const renderWebsiteChatKickoff = (facts: ClientsKickoffFacts, folders: readonly 
     'Answers from: no folders. This chat gives you no documents to answer from, so do not answer questions',
     'of fact. Use clients_handover so a person continues the conversation.',
   ]),
+  ...renderInstructionLines(facts),
   ...renderServiceLines(facts),
   ...(facts.serviceResult?.lines ?? []),
   ...(facts.mode === 'draft' && !facts.serviceResult?.released
@@ -97,6 +136,7 @@ const renderCustomerKickoff = (facts: ClientsKickoffFacts): string => [
   ] : []),
   ...renderServiceLines(facts),
   'If the customer asks for a person, or no authorized answer path is available, use clients_handover.',
+  ...renderInstructionLines(facts),
   ...(facts.questionAnswerAuthorized ? [
     'A colleague intentionally shared an answer for this exact original customer request.',
     'This fresh question-answer wake may use that released answer in clients_reply without another Send.',
@@ -156,6 +196,32 @@ const loadClientsServiceResultFact = async (
   ] }
 }
 
+/**
+ * The first page the website visitor of this conversation reported, as
+ * `websiteChatVisitorPage` lets it be shown, judged against the widget's
+ * Allowed websites as they are now. Null on every other conversation.
+ */
+const loadWebsiteChatVisitorPage = async (
+  client: PrismaClient | Prisma.TransactionClient,
+  conversationId: string,
+): Promise<string | null> => {
+  const link = await client.commsConversationStream.findFirst({
+    where: { conversationId, stream: { endpoint: { provider: 'web' } } },
+    orderBy: { streamId: 'asc' },
+    select: { stream: { select: { endpointId: true, externalStreamId: true,
+      endpoint: { select: { websiteChat: { select: { limits: true } } } } } } },
+  })
+  const widget = link?.stream.endpoint.websiteChat
+  if (!link || !widget) return null
+  const visitor = await client.commsWebsiteChatVisitor.findUnique({
+    where: { endpointId_visitorId: { endpointId: link.stream.endpointId, visitorId: link.stream.externalStreamId } },
+    select: { firstPageUrl: true },
+  })
+  return visitor
+    ? websiteChatVisitorPage(visitor.firstPageUrl, WebsiteChatLimitsSchema.parse(widget.limits).allowedDomains)
+    : null
+}
+
 /** The facts a kickoff is rendered from, as they are now. */
 export const loadClientsKickoffFacts = async (
   client: PrismaClient | Prisma.TransactionClient,
@@ -176,7 +242,8 @@ export const loadClientsKickoffFacts = async (
   const role = await findAgentChannelRole(client, { endpointId: endpoint.id, agentId: input.agentId })
   const target = await client.commsEndpointAgentAccess.findUnique({ where: {
     endpointId_agentId: { endpointId: endpoint.id, agentId: input.agentId },
-  }, select: { questionChannelId: true } })
+  }, select: { questionChannelId: true, instructions: true } })
+  const visitorPage = folders ? await loadWebsiteChatVisitorPage(client, input.conversationId) : null
   let questionAnswerAuthorized = false
   if (input.questionAnswerMessageId) {
     const [question, run] = await Promise.all([
@@ -218,6 +285,8 @@ export const loadClientsKickoffFacts = async (
     provider: endpoint.provider,
     mode: role?.mode ?? null,
     questionChannelConfigured: Boolean(target?.questionChannelId), questionAnswerAuthorized,
+    ...(target?.instructions ? { instructions: target.instructions } : {}),
+    ...(visitorPage ? { visitorPage } : {}),
     ...(folders ? { answerFolders: folders.map((folder) => folder.name) } : {}),
     ...(services.length ? { services: services.map(({ name, approval }) => ({ name, approval })) } : {}),
   }

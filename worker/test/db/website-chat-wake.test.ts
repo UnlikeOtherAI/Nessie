@@ -55,6 +55,7 @@ runDatabaseTest('a visitor\'s message wakes the agent, told only the folders tha
       `Conversation: ${visit.conversationId}`,
       'Read it with clients_read and answer with clients_reply. If every message',
       'has already been answered, do nothing.',
+      'Page the visitor\'s browser reported they started on (not verified): "https://harbourbooks.example/help"',
       'Answers from: Help centre, Ceník',
       'Answer only from these folders (kb_search, kb_list, kb_page_read) and from what the visitor tells you.',
       'If they do not answer the question, or the visitor asks for a person, use clients_handover.',

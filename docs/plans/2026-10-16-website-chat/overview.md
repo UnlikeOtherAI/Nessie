@@ -156,7 +156,9 @@ Records, so the Inbox names them and the CRM knows how they arrived.
 
 - A team's own picture as the bubble's mark (the third choice in the same
   row, through `POST /api/uploads`).
-- Typing: the contract carries the event and nothing emits it yet.
+- Typing: the contract carries the event and nothing emits it yet. It needs
+  no new transport, only a poll-derived "a reply run is active" fact in the
+  public events service ([api.md](api.md) → Replies).
 - An email transcript to the visitor on resolve, and office hours.
 - A first-class consent object in DeepCRM; the agreement is a note today.
 - The CRM capture moves off the creator's identity onto the forms'
