@@ -29,7 +29,7 @@
       "<strong>Size özel yapın</strong> altında rengi, simgeyi, köşeyi, düğme metnini ve karşılama mesajını seçin.",
       "<strong>Diller ve çeviriler</strong> bölümünü açın. Form etiketleri ve mesajları dahil her dil için çeviri girmek üzere <strong>Nessie’de</strong> seçeneğini, mevcut çeviri anahtarlarını eşlemek için <strong>Web sitemde</strong> seçeneğini seçin. Bağlantı örneği, geliştiricinize sitenin çeviricisini nasıl bağlayacağını açıklar. Otomatik dil önce sayfayı, sonra tarayıcıyı izler; eksik çeviriler yedek dili veya yerleşik metni kullanır.",
       "<strong>Yazmadan önce</strong> altında bir ad ve e-posta isteyip istemeyeceğinize, ziyaretçilerin şartlarınızı kabul etmesi gerekip gerekmediğine karar verin.",
-      "<strong>Kimler yanıtlar</strong> altında yanıt verecek kişileri ekleyin ve <strong>Bu klasörlerden yanıtla</strong> altında ajanın yanıt verebileceği Belgeler klasörlerini seçin. Klasör olmadan her sohbet ekibinize gider.",
+      "<strong>Kim yanıtlar</strong> adımında yanıtlayan kişileri ekleyin, ziyaretçilere yanıt veren ajanı seçin ve <strong>Bu klasörlerden yanıt verir</strong> altında yanıt verebileceği Belgeler klasörlerini seçin. Ajanın bu sohbete ilişkin talimatları da orada ayarlanır. Klasör yoksa her sohbet ekibinize gider.",
       "<strong>Güvende tutun</strong> altında, sitenizi <strong>İzin verilen web siteleri</strong> altına ekleyin ve bir günde gönderebileceği otomatik yanıt sayısını belirleyin.",
       "<strong>Web sitenizde yayınlayın</strong> altında <strong>Kodu kopyala</strong>’ya basın ve satırı sitenizdeki kapanış body etiketinin hemen önüne yapıştırın."
     ],
@@ -37,7 +37,8 @@
       "Balon sitenizde yüklendiğinde sayfa <strong>Şurada canlı …</strong> yazar. Mesajlar Clients gelen kutusuna düşer.",
       "<strong>Show on</strong> altında telefon, tablet ve/veya masaüstünü seçin. Başlangıçta üçü de seçilidir; sohbeti her yerde gizlemek için tüm seçimleri kaldırın. Tarayıcı genişliği esas alınır: telefon 768 px altı, tablet 768–1023 px, masaüstü 1024 px ve üzeri. Tasarım önizlemesi görünür kalır.",
       "Tasarım sayfasındaki her şey değiştirdikçe kaydedilir. Sohbeti daha sonra değiştirmek için <strong>Kanallar</strong>’dan açın ya da yalnızca bu sohbet görünürken gelen kutusunda <strong>Kanal ayarları</strong>’na basın.",
-      "Balonu web sitenizden kaldırmak için <strong>Web sitenizde yayınlayın</strong> altındaki <strong>Web sitenizde göster</strong> seçeneğini kapatın. Birkaç dakika içinde kaybolur, konuşmaları ise gelen kutusunda kalır."
+      "Balonu web sitenizden kaldırmak için <strong>Web sitenizde yayınlayın</strong> altındaki <strong>Web sitenizde göster</strong> seçeneğini kapatın. Birkaç dakika içinde kaybolur, konuşmaları ise gelen kutusunda kalır.",
+      "Ziyaretçilere yanıt veren bir ajan olmadığı sürece sayfanın durumu <strong>No agent answers visitors yet</strong> der ve ekibiniz her sohbeti gelen kutusunda yanıtlar."
     ],
     "figure": {
       "alt": "Web sitesi sohbet tasarım sayfası; solda adımlar, sağda sohbet balonunun ve panelinin canlı önizlemesi.",
@@ -79,12 +80,30 @@
     "title": "Kimin yanıt vereceğini seçin",
     "text": [
       "Bir kanalın sayfasında <strong>Kim yanıtlayabilir</strong> kişileri listeler: bir <strong>Yanıtlayıcı</strong> okur ve yanıtlar; bir <strong>Yönetici</strong> ayrıca kimin erişebileceğine ve kanalın nasıl kurulacağına karar verir. <strong>Kişi ekle</strong>’ye basın, bir <strong>Rol</strong> seçin ve <strong>Erişim ekle</strong>’ye basın.",
-      "<strong>Ajanlar</strong> altında <strong>Bir ajan seç</strong>’e basın, rolünü seçin ve <strong>Ajan ekle</strong>’ye basın. Kanal başına bir ajan taslak hazırlar ya da yanıtlar. Ekipteki herkes, istediği zaman bir sohbeti ondan devralabilir."
+      "<strong>Ajanlar</strong> altında <strong>Ajan seç</strong>’e basın, rolünü seçin ve <strong>Ajan ekle</strong>’ye basın. Kanal başına bir ajan taslak hazırlar veya yanıtlar; kanaldaki diğer ajanlar istenince yardım eder ya da yalnızca okur. Ekipteki herkes bir görüşmeyi ondan istediği zaman devralabilir.",
+      "Bir kanaldaki her ajan onu okuyabilir: kanalın görüşmelerini, Outbox’ın her listesindeki iletilerini (gönderilmiş olanlar dahil) ve toplu iletişim gruplarını. Bunları biri istediğinde ve zamanlanmış işinde okur. <strong>Yalnızca okur</strong> rolündeki ajan orada durur. Diğer roller ayrıca yardım eder, taslak hazırlar veya yanıtlar.",
+      "Kanalda kimse taslak hazırlamıyor veya yanıtlamıyorsa ajan seçici <strong>Veya Nessie’nin sağladığı Satış Direktörünü işe alın</strong> seçeneğini sunar. Bkz. <hire>Nessie’nin sağladığı bir ajanı işe alın</hire>."
     ],
     "figure": {
       "alt": "Bir kanalın sayfasındaki Ajanlar bölümü; bir ajan otomatik yanıtlamaya ayarlı ve seçilebilecek üç rol.",
       "caption": "Bir kanaldaki her ajanın bir rolü vardır; istendiğinde yardım etmekten otomatik yanıtlamaya kadar."
     }
+  },
+  "instructions": {
+    "title": "Ajana bu kanalda nasıl yanıt vereceğini söyleyin",
+    "text": [
+      "Bir kanalda taslak hazırlayan veya yanıtlayan ajanın, rolünün altında bir kutusu vardır: <strong>Bu kanaldaki müşteri yanıtları için talimatlar</strong>. Oraya yalnızca bu kanal için geçerli olanı yazın; örneğin üslubu, neyi önereceğini ve ne zaman devredeceğini. Ajanın kendi talimatları yine geçerlidir."
+    ],
+    "steps": [
+      "Kanalın sayfasını açın ve ajanı <strong>Ajanlar</strong> altında bulun. Bir web sitesi sohbetinde <strong>Kim yanıtlar</strong> adımındadır.",
+      "Ona <strong>Onay için taslaklar</strong> veya <strong>Otomatik yanıtlar</strong> rolünü, e-postada ise <strong>Taslak</strong> rolünü verin. Kutu rolün altında görünür.",
+      "Talimatları yazın. Yazdıkça kaydedilir."
+    ],
+    "after": [
+      "Ajan bunları bu kanala her müşteri iletisi geldiğinde, müşterinin yazdığından ayrı olarak alır. Başka hiçbir yerde ona ulaşmazlar.",
+      "En fazla 4.000 karakter olabilirler. Kaldırmak için kutuyu boşaltın.",
+      "Ajanın <strong>Erişim</strong> sekmesindeki <strong>Clients kanalları</strong> bölümü, bulunduğu her kanalı ve orada talimatının olup olmadığını listeler."
+    ]
   },
   "services": {
     "title": "Müşterilerin bir şey istemesine izin verin",
@@ -118,6 +137,10 @@
       {
         "term": "Yeniden bağlanmalı",
         "meaning": "Hizmet Nessie’nin erişimini kabul etmeyi bıraktı. <strong>Yeniden bağlan</strong>’a basın."
+      },
+      {
+        "term": "Yalnızca okur",
+        "meaning": "Ajan kanalın görüşmelerini, Outbox iletilerini ve toplu iletişimini okur. Hiçbir zaman yanıtlamaz, taslak hazırlamaz veya ileti hazırlamaz."
       }
     ]
   },
