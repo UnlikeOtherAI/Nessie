@@ -25,7 +25,7 @@ if (bar) {
 let page = 'home', tab = 'general', last = { s: {}, p: {} }, lastHistory = '', lastShortcut = '', history = [], serviceOn = false;
 let toastTimer, actionError = '', busy = false, generation = 0, retain = true, confirmRun = null;
 let clockBase = null, clockNote = false;
-let modifierCandidate = '';
+let modifierCandidate = '', shortcutCapturing = false;
 const actionControls = ['scopeEnable', 'scopeNessie', 'systemWide', 'accessibilitySettings', 'download', 'record', 'turnOn', 'cancel', 'enabled', 'retain', 'shortcutChange', 'clear',
   'deleteConfirm', 'service', 'serviceKey', 'reveal', 'copyAddress', 'copyToken', 'barStop', 'barCancel',
   'phoneEnabled', 'phonePair', 'pairingCancel',
@@ -196,8 +196,10 @@ el('copyToken').onclick = async () => {
 // The shortcut is recorded from the keys themselves and saved as soon as it is complete.
 async function capture(on) {
   modifierCandidate = '';
+  shortcutCapturing = false;
   try { await invoke('shortcutCapture', { enabled: on }); }
   catch (reason) { error(failure('shortcut', reason)); return; }
+  shortcutCapturing = on;
   el('shortcutShown').hidden = el('shortcutChange').hidden = on;
   el('shortcut').hidden = el('shortcutCancel').hidden = !on;
   el('shortcut').value = '';
@@ -221,18 +223,24 @@ el('systemWide').onchange = () => chooseScope(el('systemWide').checked);
 el('accessibilitySettings').onclick = () => act('accessibilitySettings');
 el('shortcut').onblur = event => { if (event.relatedTarget !== el('shortcutCancel')) capture(false); };
 async function saveShortcut(shortcut) {
+  shortcutCapturing = false;
+  modifierCandidate = '';
   if (await act('shortcut', { shortcut })) { await capture(false); toast(123); el('shortcutChange').focus(); }
-  else el('shortcut').value = '';
+  else { await capture(true); el('shortcut').value = ''; }
 }
 el('shortcut').onkeyup = async event => {
+  if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
   const shortcut = modifierCandidate;
   if (shortcut) {
-    // Releasing either member completes the edited chord. Some native WebViews
-    // do not deliver a final keyup for an OS-managed modifier combination.
     modifierCandidate = '';
     await saveShortcut(shortcut);
   } else if (!event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) el('shortcut').value = '';
 };
+// Native release events also cover OS-managed modifier chords whose final
+// keyup never reaches the WebView. Both paths use the same save operation.
+window.__TAURI__.event?.listen('dictation-shortcut', ({ payload }) => {
+  if (shortcutCapturing && modifierShortcut && payload === 'Alt+Shift') return saveShortcut(payload);
+}).catch(() => {});
 el('shortcut').onkeydown = async event => {
   if (event.key === 'Tab') return;
   event.preventDefault();
