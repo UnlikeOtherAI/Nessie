@@ -79,15 +79,16 @@ use.
 | --- | --- |
 | `agents:list.newAgent` | Hire an agent |
 | `agents:list.tabs.mine.description` | Your Personal Assistant and the agents that work just for you. |
-| `agents:list.tabs.mine.empty` | Nobody works just for you yet. Hire an agent to change that. |
+| `agents:list.tabs.mine.empty` | No agents of your own yet. Hire one to work just for you. |
 | `agents:list.tabs.shared.description` | Agents that work for the whole team, in shared channels. |
 | `agents:list.tabs.shared.empty` | Nobody works for the whole team yet. Hire an agent to put one to work in your channels. |
 | `agents:identity.blueprints.agentDesigner`, `designer.chat.name`, `designer.assistant` | Head of HR |
 | `agents:identity.roles.agentDesigner` | Hires and sets up agents |
 | `agents:designer.chatFailed` | The Head of HR could not respond. Try again. |
-| `agents:designer.chat.guidedIntro` | Tell me what is taking your time, or the job you need done. I'll find the right agent or set one up. |
+| `agents:designer.chat.guidedIntro` | I'm the Head of HR, Nessie's built-in recruiter. Tell me what is taking your time, or the job you need done, and I'll find the right agent or set one up. |
 | `agents:designer.chat.guidedDetails` | I'll name it and fill in the rest. Press Hire me when it looks right. |
 | `agents:designer.chat.placeholder` | Describe the job… |
+| `agents:designer.chat.pagePlaceholder` (new) | Ask about this agent… |
 | `agents:hireFor.legend` (new) | Who will {{name}} work for? |
 | `agents:hireFor.legendUnnamed` (new) | Who will it work for? |
 | `agents:hireFor.me` (new) | Just me |
@@ -97,8 +98,7 @@ use.
 | `agents:hireFor.locked` (new) | This cannot be changed after hiring. |
 | `agentSetup:newAgent.create` | Describe the job |
 | `agentSetup:newAgent.createTitle` | Tell the Head of HR what you need and let them set the agent up |
-| `agentSetup:draft.shared` | Works for the whole team |
-| `agentSetup:draft.private` | Works just for you |
+| `agentSetup:draft.empty` | Tell the Head of HR about the job. Your new agent appears here. |
 | `agentPage:create.newAgent` | Hire an agent |
 | `agentPage:create.createAgent` | Hire me |
 | `agentPage:create.creating` | Hiring… |
@@ -119,7 +119,7 @@ use.
 | `agentStore:listing.installCount_one` / `_other` | Hired by {{count}} team. / Hired by {{count}} teams. |
 | `agentStore:listing.withdrawBody` | Nobody will be able to hire {{name}} any more. Agents already hired keep working. |
 | `agentStore:install.title`, `install.titleNoTeam` | Hire {{name}} |
-| `agentStore:install.intro` | {{name}} joins as your own copy. It starts with no history and can reach nothing you do not give it. |
+| `agentStore:install.intro` | {{name}} joins as a fresh copy. It starts with no history and can reach only what you give it. |
 | `agentStore:install.stillNeeds` | After it is hired it will still need: {{list}}. |
 | `agentStore:install.submit` / `submitting` | Hire me / Hiring… |
 | `agentStore:install.error` | The agent could not be hired. |
@@ -127,7 +127,8 @@ use.
 | `agentStore:install.addedPrivate` (new) | {{name}} now works just for you. |
 | `agentStore:store.builtInDescription` | Already on every team. Open one to see what it does. |
 | `agentStore:store.askHr` (new) | Nobody here fits? Tell the Head of HR what you need. |
-| `agentStore:store.askHrAction` (new) | Brief the Head of HR |
+| `agentStore:store.askHrAction` (new) | Talk to the Head of HR |
+| `agentStore:store.askHrEmpty` (new) | Tell the Head of HR what you need and they will set one up. |
 | `agentStore:publish.audienceHeading` | Who can hire it |
 | `agentStore:publish.fieldChangeNoteHelp` | People who hired an earlier version will read this. |
 | `agentStore:finding.intent_installer_directed` | Text that speaks to whoever hires this agent, not to the agent. |
@@ -149,7 +150,9 @@ rule (`mayCreateAgentsInSelectedTeam`) has no role in it.
   `private` and `team`). It is used in three places and nowhere is the choice
   drawn a second way: the Agent Store hire dialog, the draft summary in
   Describe the job (which today only displays the value), and the Advanced
-  form (replacing its "Shared with the team" switch). Default stays `team`.
+  form (replacing its "Shared with the team" switch), where it sits in the
+  Identity group under the name. Default stays `team`. Below 64rem the draft
+  panel shows only this picker, above the conversation, once there is a draft.
 - **New-agent flow** (`/admin/agents/new`): page title "Hire an agent", modes
   **Describe the job** and **Advanced**, primary action **Hire me**. Nothing
   else about the flow changes.
@@ -157,7 +160,7 @@ rule (`mayCreateAgentsInSelectedTeam`) has no role in it.
   is "Hire {{name}}"; the success toast depends on the choice.
 - **Doorway to the Head of HR from the store**: under the Browse shelves and
   in the no-results state, one line "Nobody here fits? Tell the Head of HR
-  what you need." with the action "Brief the Head of HR", which opens
+  what you need." with the action "Talk to the Head of HR", which opens
   `/admin/agents/new` in Describe the job with `returnTo` the store.
 - **One name on one screen.** The help-rail tab on an agent's page, its
   header and every card title say Head of HR.
@@ -262,3 +265,47 @@ copy. The admin tranche walks the Agents page, the hire flow in both modes and
 the Agent Store in a browser at 1280 and 390 px and keeps matching before and
 after pictures for the pull request. The server tranche proves one new test
 fails without its fix.
+
+## As built
+
+Differences from the contract above that were decided during the work:
+
+- **Who reaches a team agent.** The first wording said everyone in the team can
+  message an agent hired for the whole team. An ordinary member reaches a team
+  agent only through a channel it is in
+  (`packages/db/src/agent-visibility.ts`), so the picker, the Head of HR
+  instructions and the hiring guide say that instead.
+- **Keys.** `agentSetup:draft.shared` and `draft.private` are deleted, because
+  the picker replaces the line they drew. `agents:hireFor.teamHelpUnnamed` and
+  `agentStore:install.addedNoTeam` cover a session with no team name.
+- **Schedules on a conversational hire.** `agent_store_hire` takes the live
+  requester's identity as `agent_trigger_create` does; without one it hires
+  without schedules and says so.
+- **Hired documents carry no run basis.** The hire writes a listing's published
+  text into the new agent's home with an empty disclosure basis, as the
+  install route does; otherwise a team agent's own instructions would be
+  readable only by whoever hired it.
+- **Existing rows.** A run in an existing home conversation can start on a
+  stale row, so the deploy-time reconciliation re-applies every global agent
+  blueprint.
+- **A second skill bundle.** `sales-director` landed on `main` during this
+  work; the sales role page points to it and still stands alone when it is
+  unpublished.
+
+### Naive-user review
+
+An Opus reviewer read the screens as a first-time user. Adopted: the Head of
+HR introduces itself; the choice of who it works for sits beside the name in
+Advanced and its "cannot be changed" note is body text; the hire dialog says
+"a fresh copy"; an empty store points to the Head of HR in words that fit;
+"Talk to" replaces "Brief"; the help rail on an existing agent asks about that
+agent; the empty Mine tab and empty draft panel were reworded.
+
+Not adopted:
+
+- "Hire me" on the hire page reads as hiring the Head of HR, and Advanced has
+  no "me"; the reviewer proposed "Hire {{name}}" there. Kept as "Hire me"
+  because the brief asked for that button; the owner decides.
+- The bare level name in the draft panel, the "Shared" pill on built-in rows
+  and the wording at the end of the hire dialog predate this change.
+
