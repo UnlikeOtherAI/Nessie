@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Turn Sentry issues into bug tickets",
     "steps": [
-      "Create three epics on your project board for the areas you monitor, such as Bugs - Admin, Bugs - API and Bugs - Apps. Create an agent for triage and choose its model.",
+      "Create three epics on your project board for the areas you monitor, such as Bugs - Admin, Bugs - API and Bugs - Apps. Hire an agent for triage and choose its model.",
       "Open the agent’s page → <strong>Triggers</strong> → <strong>Add a trigger yourself</strong>. Choose <strong>Webhook</strong>, then <strong>Sentry</strong> under <strong>Webhook source</strong>.",
       "Choose the <strong>Nessie project</strong>, <strong>Board</strong> and Bug <strong>Ticket type</strong>. Under <strong>Route Sentry projects to epics</strong>, enter each Sentry project slug and choose its epic.",
       "Keep <strong>New and regressed issues</strong> to limit traffic. <strong>Every error event</strong> requires Sentry Business or Enterprise and an error webhook subscription.",

@@ -92,11 +92,11 @@
   "triage": {
     "title": "Triage new GitHub issues",
     "text": [
-      "Ask your CTO or Agent Designer to triage new issues from a connected GitHub repository. Say which board to use, how to choose labels and priority, and when a duplicate may be closed. For example: “For new Kelpie issues, label bugs and feature requests, set priority, and link and close genuine duplicates. Leave uncertain duplicates open. Triage only; do not implement anything.” The agent resolves the project, repository and its own identity for you; you do not need to provide internal IDs."
+      "Ask your CTO or the Head of HR to triage new issues from a connected GitHub repository. Say which board to use, how to choose labels and priority, and when a duplicate may be closed. For example: “For new Kelpie issues, label bugs and feature requests, set priority, and link and close genuine duplicates. Leave uncertain duplicates open. Triage only; do not implement anything.” The agent resolves the project, repository and its own identity for you; you do not need to provide internal IDs."
     ],
     "steps": [
       "Connect the repository in <strong>Board settings…</strong> → <strong>Connected sources</strong> with <strong>Read & write</strong>. Nessie registers live updates when the connected GitHub account permits webhooks.",
-      "An organisation owner or admin must ask for the rule. In a direct conversation, the CTO can configure its own triggers when its owner has enabled its <strong>Project operator</strong> permission. Or ask Agent Designer to configure the CTO. The CTO must already belong to a public channel of that project and have the ticket tools it needs.",
+      "An organisation owner or admin must ask for the rule. In a direct conversation, the CTO can configure its own triggers when its owner has enabled its <strong>Project operator</strong> permission. Or ask the Head of HR to configure the CTO. The CTO must already belong to a public channel of that project and have the ticket tools it needs.",
       "The agent replies with a link to the saved trigger. Open it to inspect the repository, instructions and destination. The same rule is under <strong>Admin</strong> → <strong>Automations</strong>, with event <strong>New GitHub issue</strong>. Pause or edit it there, or ask the agent."
     ],
     "after": [

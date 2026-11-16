@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Describe the job, and the agent is set up",
-    "text": "Open <strong>New agent</strong> and tell the Agent Designer what you need in your own words. It asks what it still needs to know and fills in a draft beside the chat — name, instructions, model, web access, who can use it. Change anything, press <strong>Create agent</strong>, and it is ready to work.",
-    "figureAlt": "The Agent Designer’s chat beside the draft of a new agent called Delivery Helper",
-    "link": "Step by step: <guide>create an agent</guide>."
+    "text": "Open <strong>Hire an agent</strong> and tell the Head of HR what is taking your time, or the job you need done, in your own words. It asks what it still needs to know, then recommends a ready-made agent from the Agent Store or fills in a draft beside the chat — name, instructions, model, web access, who it works for. Change anything, press <strong>Hire me</strong>, and it is ready to work.",
+    "figureAlt": "The Head of HR’s chat beside the draft of a new agent called Delivery Helper",
+    "link": "Step by step: <guide>hire an agent</guide>."
   },
   "access": {
     "title": "Only the access you give it",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "A team of specialists, not one agent that does everything",
-    "text": "A coordinating agent can hand parts of a job to specialists — a researcher, a reviewer, a writer — each with its own model, instructions and access. The Agent Designer can design the whole team with you and shows it as a diagram before anything is saved. Agents also learn as they work, and you can read, correct or forget what they remember.",
+    "text": "A coordinating agent can hand parts of a job to specialists — a researcher, a reviewer, a writer — each with its own model, instructions and access. The Head of HR can design the whole team with you and shows it as a diagram before anything is saved. Agents also learn as they work, and you can read, correct or forget what they remember.",
     "link": "See <guide>specialist teams</guide> and <memories>what it remembers</memories>."
   },
   "start": {

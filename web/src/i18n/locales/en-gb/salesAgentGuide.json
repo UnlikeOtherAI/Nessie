@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Create the agent",
+    "title": "Hire the agent",
     "steps": [
       "Use the team switcher to select the team the agent will work for. Everything below happens in that team.",
-      "Open <strong>Admin</strong> › <strong>Agents</strong> and press <strong>New agent</strong>.",
-      "Describe the job to the Agent Designer, for example: “A shared agent that researches pubs from our list in Docs, keeps what it finds in the CRM and prepares a first email for us to check. It never sends anything.” Make it <strong>Shared</strong>.",
-      "Check the name, instructions and model in the <strong>Draft</strong>, then create it. It appears under <strong>Shared</strong>."
+      "Open <strong>Admin</strong> › <strong>Agents</strong> and press <strong>Hire an agent</strong>.",
+      "Describe the job to the Head of HR, for example: “A shared agent that researches pubs from our list in Docs, keeps what it finds in the CRM and prepares a first email for us to check. It never sends anything.” Choose <strong>The whole team</strong>.",
+      "Check the name, instructions and model in the <strong>Draft</strong>, then press <strong>Hire me</strong>. It appears under <strong>Shared</strong>."
     ],
     "after": [
-      "More on creating and setting up agents: <agents>Agents</agents>."
+      "More on hiring and setting up agents: <agents>Agents</agents>."
     ]
   },
   "source": {

@@ -4,8 +4,8 @@ import { Rich } from '../i18n/rich'
 import { agentMedia, Narrow, RichItems, RichSteps } from './agent-docs'
 import { DocFigure } from './doc-media'
 
-// /docs/agents: setting up an agent — the kinds there are, creating one with
-// the Agent Designer or by hand, its page and tabs, instructions, access,
+// /docs/agents: setting up an agent — the kinds there are, hiring one with
+// the Head of HR, from the Agent Store or by hand, its page and tabs, instructions, access,
 // email, telephone voice, model, sharing and ownership, memories, specialists
 // and deleting it. Conversations, approvals and stopping a run are
 // /docs/agent-conversations; schedules and triggers /docs/agent-automations.
@@ -47,6 +47,12 @@ export const AgentsGuidePage = () => {
       <h3 id="create-advanced">{copy.advanced.title}</h3>
       <RichSteps items={copy.advanced.steps} />
       <p>{copy.advanced.note}</p>
+
+      <h2 id="hire-from-store">{copy.hireFromStore.title}</h2>
+      <p>{copy.hireFromStore.intro}</p>
+      <RichSteps items={copy.hireFromStore.steps} />
+      <p>{copy.hireFromStore.result}</p>
+      <p>{copy.hireFromStore.headOfHr}</p>
 
       <h2 id="agent-page">{copy.page.title}</h2>
       <p>{copy.page.intro}</p>

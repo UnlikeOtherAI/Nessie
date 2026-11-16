@@ -36,7 +36,7 @@
     "title": "Set up your first research agent",
     "text": "Start with something you already have: a spreadsheet of companies in Docs. A research agent reads it, checks each company on the web, keeps what it found in the CRM and writes a first message to each worth contacting. The messages wait for a person in the Outbox.",
     "steps": [
-      "Create a shared agent and tell it the job: research, record, prepare, never send.",
+      "Hire an agent for the whole team and tell it the job: research, record, prepare, never send.",
       "Share the folder with your list and your offer with the agent, and let it search the web.",
       "Let it read and write CRM records, so every fact is kept with its source.",
       "Add it to the email channel the messages would leave from, with the role that only helps when asked.",
