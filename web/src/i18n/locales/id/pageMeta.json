@@ -226,6 +226,11 @@
       "navLabel": "Kredit dan penagihan",
       "title": "Kredit dan penagihan",
       "summary": "Siapkan pembayaran, undang orang, dan pulihkan akses."
+    },
+    "peopleGuide": {
+      "navLabel": "Orang",
+      "title": "Orang di tim Anda",
+      "summary": "Lihat siapa saja di tim Anda, undang orang baru, dan kelola semua orang di organisasi."
     }
   }
 }

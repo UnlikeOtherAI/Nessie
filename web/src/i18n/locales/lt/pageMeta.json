@@ -226,6 +226,11 @@
       "navLabel": "Kreditai ir atsiskaitymas",
       "title": "Kreditai ir atsiskaitymas",
       "summary": "Nustatykite mokėjimus, pakvieskite žmonių ir atkurkite prieigą."
+    },
+    "peopleGuide": {
+      "navLabel": "Žmonės",
+      "title": "Žmonės jūsų komandoje",
+      "summary": "Peržiūrėkite, kas yra jūsų komandoje, pakvieskite naują žmogų ir tvarkykite visus organizacijoje."
     }
   }
 }

@@ -1,0 +1,80 @@
+{
+  "intro": "Orang menunjukkan siapa saja di tim tempat Anda bekerja. Dari sini Anda mengundang orang baru dan memantau undangan yang masih menunggu. Pemilik dan admin organisasi juga mengelola semua orang di organisasi pada halaman yang sama.",
+  "sections": {
+    "where": {
+      "title": "Lokasinya",
+      "items": [
+        "<strong>Admin</strong> di bilah kiri → <strong>Orang</strong>.",
+        "<strong>Admin</strong> → <strong>Ringkasan</strong>: saat ada undangan menunggu, barisnya membuka Orang pada <strong>Undangan tertunda</strong>."
+      ],
+      "after": [
+        "Halaman selalu menampilkan tim tempat Anda bekerja. Untuk melihat orang dari tim lain, pindah ke tim itu dengan pengganti tim, lalu buka Orang lagi."
+      ]
+    },
+    "team": {
+      "title": "Lihat siapa saja di tim Anda",
+      "text": [
+        "<strong>Anggota</strong> mencantumkan semua orang di tim beserta alamat email dan peran mereka di tim."
+      ],
+      "steps": [
+        "Tekan seseorang untuk membukanya.",
+        "Ubah <strong>Peran</strong>-nya, atau tekan <strong>Keluarkan dari tim</strong>. Orang itu hanya keluar dari tim ini; tim lain tidak terpengaruh."
+      ],
+      "after": [
+        "Kontrol ini hanya muncul jika Anda boleh mengubah anggota tim."
+      ]
+    },
+    "invite": {
+      "title": "Undang seseorang",
+      "steps": [
+        "Tekan <strong>Undang orang</strong>.",
+        "Pilih <strong>Dari organisasi Anda</strong> lalu cari nama, atau pilih <strong>Undang lewat email</strong> lalu masukkan alamatnya.",
+        "Pilih orangnya atau tekan <strong>Kirim undangan</strong>. Orang yang sudah ada di organisasi langsung bergabung dengan tim. Orang baru menerima email berisi tautan untuk bergabung."
+      ],
+      "after": [
+        "Undangan tetap ada di <strong>Undangan tertunda</strong> sampai diterima. Buka di sana untuk menekan <strong>Kirim ulang</strong> atau <strong>Batalkan undangan</strong>.",
+        "Orang baru memerlukan kursi berbayar. Lihat <billing>Kursi dan undangan</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Kelola semua orang di organisasi",
+      "text": [
+        "Pemilik dan admin organisasi mendapat satu tab lagi, <strong>Semua di organisasi</strong>. Tab ini mencantumkan setiap orang beserta peran organisasi dan tim yang mereka ikuti."
+      ],
+      "steps": [
+        "Buka <strong>Semua di organisasi</strong> dan tekan seseorang.",
+        "Ubah <strong>Peran di organisasi</strong>, atau pilih timnya di bawah <strong>Akses tim</strong>.",
+        "Tekan <strong>Nonaktifkan di organisasi</strong> untuk menjeda akses mereka ke semua tim. Anda bisa mengaktifkannya lagi nanti."
+      ],
+      "after": [
+        "Untuk pemilik dan admin, <strong>Undangan tertunda</strong> mencantumkan undangan dari setiap tim di organisasi, masing-masing dengan nama timnya."
+      ]
+    },
+    "inactive": {
+      "title": "Tampilkan orang nonaktif",
+      "text": [
+        "Orang yang aksesnya dijeda tidak ditampilkan dalam daftar. Untuk melihatnya, aktifkan <strong>Tampilkan nonaktif</strong> di ujung baris tab, pada <strong>Anggota</strong> atau <strong>Semua di organisasi</strong>. Daftar kemudian menampilkan orang yang dinonaktifkan sebagai pengganti yang aktif.",
+        "Untuk mengembalikan akses seseorang, pemilik atau admin menyalakan sakelar, membuka orang itu di <strong>Semua di organisasi</strong>, dan menekan <strong>Aktifkan lagi di organisasi</strong>."
+      ]
+    },
+    "words": {
+      "title": "Arti kata-katanya",
+      "items": [
+        "<strong>Anggota</strong> — orang di tim tempat Anda bekerja.",
+        "<strong>Undangan tertunda</strong> — undangan yang belum diterima siapa pun.",
+        "<strong>Semua di organisasi</strong> — setiap orang di setiap tim. Hanya untuk pemilik dan admin.",
+        "<strong>Tampilkan nonaktif</strong> — menampilkan orang yang dinonaktifkan sebagai pengganti yang aktif.",
+        "<strong>Dinonaktifkan</strong> — orang tersebut tidak dapat menggunakan tim mana pun di organisasi sampai diaktifkan lagi.",
+        "<strong>Pemilik</strong>, <strong>Admin</strong>, <strong>Anggota</strong>, <strong>Pembaca</strong> — peran seseorang, di tim atau di organisasi."
+      ]
+    },
+    "good": {
+      "title": "Perlu diketahui",
+      "items": [
+        "Tim terpisah satu sama lain. Orang menampilkan satu tim pada satu waktu, dan hanya pemilik dan admin yang melihat seluruh organisasi.",
+        "Mengeluarkan seseorang dari tim tidak menghapusnya dari organisasi.",
+        "Pemilik organisasi tidak dapat dinonaktifkan."
+      ]
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "intro": "Personnes affiche les membres de l’équipe dans laquelle vous travaillez. Vous pouvez y inviter une nouvelle personne et suivre les invitations encore en attente. Les propriétaires et les admins de l’organisation gèrent aussi toutes les personnes de l’organisation sur la même page.",
+  "sections": {
+    "where": {
+      "title": "Où le trouver",
+      "items": [
+        "<strong>Admin</strong> dans la barre de gauche → <strong>Personnes</strong>.",
+        "<strong>Admin</strong> → <strong>Vue d’ensemble</strong> : lorsque des invitations attendent, leur ligne ouvre Personnes sur <strong>Invitations en attente</strong>."
+      ],
+      "after": [
+        "La page affiche toujours l’équipe dans laquelle vous travaillez. Pour voir les personnes d’une autre équipe, changez d’équipe avec le sélecteur d’équipe, puis ouvrez de nouveau Personnes."
+      ]
+    },
+    "team": {
+      "title": "Voir qui fait partie de votre équipe",
+      "text": [
+        "<strong>Membres</strong> liste toutes les personnes de l’équipe avec leur adresse e-mail et leur rôle dans l’équipe."
+      ],
+      "steps": [
+        "Appuyez sur une personne pour l’ouvrir.",
+        "Modifiez son <strong>Rôle</strong>, ou appuyez sur <strong>Retirer de l’équipe</strong>. Elle quitte seulement cette équipe ; ses autres équipes ne sont pas touchées."
+      ],
+      "after": [
+        "Ces commandes ne s’affichent que si vous êtes autorisé à modifier les membres de l’équipe."
+      ]
+    },
+    "invite": {
+      "title": "Inviter quelqu’un",
+      "steps": [
+        "Appuyez sur <strong>Inviter des personnes</strong>.",
+        "Choisissez <strong>Depuis votre organisation</strong> puis recherchez un nom, ou choisissez <strong>Inviter par e-mail</strong> et saisissez l’adresse.",
+        "Choisissez la personne, ou appuyez sur <strong>Envoyer l’invitation</strong>. Une personne déjà présente dans votre organisation rejoint l’équipe tout de suite. Une personne nouvelle reçoit un e-mail avec un lien pour la rejoindre."
+      ],
+      "after": [
+        "Une invitation reste dans <strong>Invitations en attente</strong> jusqu’à son acceptation. Ouvrez-la à cet endroit pour appuyer sur <strong>Renvoyer</strong> ou <strong>Annuler l’invitation</strong>.",
+        "Une nouvelle personne a besoin d’une place payante. Voir <billing>Places et invitations</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Gérer toutes les personnes de l’organisation",
+      "text": [
+        "Les propriétaires et les admins de l’organisation disposent d’un onglet supplémentaire, <strong>Tout le monde dans l’organisation</strong>. Il liste chaque personne avec son rôle dans l’organisation et les équipes dont elle fait partie."
+      ],
+      "steps": [
+        "Ouvrez <strong>Tout le monde dans l’organisation</strong> et appuyez sur une personne.",
+        "Modifiez son <strong>Rôle dans l’organisation</strong>, ou choisissez ses équipes sous <strong>Accès aux équipes</strong>.",
+        "Appuyez sur <strong>Désactiver dans l’organisation</strong> pour suspendre son accès à toutes les équipes. Vous pourrez la réactiver plus tard."
+      ],
+      "after": [
+        "Pour les propriétaires et les admins, <strong>Invitations en attente</strong> liste les invitations de toutes les équipes de l’organisation, chacune avec le nom de son équipe."
+      ]
+    },
+    "inactive": {
+      "title": "Afficher les personnes inactives",
+      "text": [
+        "Les personnes dont l’accès est suspendu n’apparaissent pas dans les listes. Pour les voir, activez <strong>Afficher les inactifs</strong> à la fin de la rangée d’onglets, sur <strong>Membres</strong> ou sur <strong>Tout le monde dans l’organisation</strong>. La liste affiche alors les personnes désactivées à la place des personnes actives.",
+        "Pour rétablir l’accès d’une personne, un propriétaire ou un admin active l’interrupteur, ouvre la personne sur <strong>Tout le monde dans l’organisation</strong> et appuie sur <strong>Réactiver dans l’organisation</strong>."
+      ]
+    },
+    "words": {
+      "title": "Ce que signifient les termes",
+      "items": [
+        "<strong>Membres</strong> — les personnes de l’équipe dans laquelle vous travaillez.",
+        "<strong>Invitations en attente</strong> — invitations que personne n’a encore acceptées.",
+        "<strong>Tout le monde dans l’organisation</strong> — chaque personne de chaque équipe. Réservé aux propriétaires et aux admins.",
+        "<strong>Afficher les inactifs</strong> — affiche les personnes désactivées à la place des personnes actives.",
+        "<strong>Désactivé</strong> — la personne ne peut utiliser aucune équipe de l’organisation tant qu’elle n’est pas réactivée.",
+        "<strong>Propriétaire</strong>, <strong>Admin</strong>, <strong>Membre</strong>, <strong>Lecteur</strong> — le rôle d’une personne, dans l’équipe ou dans l’organisation."
+      ]
+    },
+    "good": {
+      "title": "Bon à savoir",
+      "items": [
+        "Les équipes sont séparées. Personnes n’affiche qu’une équipe à la fois, et seuls les propriétaires et les admins voient toute l’organisation.",
+        "Retirer quelqu’un d’une équipe ne le retire pas de l’organisation.",
+        "Le propriétaire de l’organisation ne peut pas être désactivé."
+      ]
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "intro": "Njerëzit tregojnë kush është në ekipën ku punoni. Që andej ftoni një person të ri dhe ndiqni ftesat që presin ende. Pronarët dhe administratorët e organizatës menaxhojnë gjithashtu të gjithë në organizatë në të njëjtën faqe.",
+  "sections": {
+    "where": {
+      "title": "Ku ta gjeni",
+      "items": [
+        "<strong>Admin</strong> në shiritin e majtë → <strong>Njerëzit</strong>.",
+        "<strong>Admin</strong> → <strong>Përmbledhja</strong>: kur ftesat presin, rreshti i tyre hap Njerëzit te <strong>Ftesat në pritje</strong>."
+      ],
+      "after": [
+        "Faqja tregon gjithmonë ekipën ku punoni. Për të parë njerëzit e një ekipe tjetër, kaloni te ajo ekipë me ndërruesin e ekipave dhe hapni përsëri Njerëzit."
+      ]
+    },
+    "team": {
+      "title": "Shikoni kush është në ekipën tuaj",
+      "text": [
+        "<strong>Anëtarët</strong> listojnë të gjithë në ekipë me adresën e tyre të email-it dhe rolin në ekipë."
+      ],
+      "steps": [
+        "Prekni një person për ta hapur.",
+        "Ndryshoni <strong>Rolin</strong> e tij ose shtypni <strong>Hiqe nga ekipa</strong>. Ai largohet vetëm nga kjo ekipë; ekipat e tjera të tij nuk preken."
+      ],
+      "after": [
+        "Këto kontrolle i shihni vetëm kur keni leje të ndryshoni anëtarët e ekipës."
+      ]
+    },
+    "invite": {
+      "title": "Ftoni dikë",
+      "steps": [
+        "Shtypni <strong>Fto persona</strong>.",
+        "Zgjidhni <strong>Nga organizata juaj</strong> dhe kërkoni një emër, ose zgjidhni <strong>Fto me email</strong> dhe shkruani adresën.",
+        "Zgjidhni personin ose shtypni <strong>Dërgo ftesën</strong>. Dikush që është tashmë në organizatën tuaj bashkohet menjëherë me ekipën. Një person i ri merr një email me një lidhje për t’u bashkuar."
+      ],
+      "after": [
+        "Një ftesë mbetet te <strong>Ftesat në pritje</strong> derisa të pranohet. Hapeni atje për të shtypur <strong>Ridërgo</strong> ose <strong>Anulo ftesën</strong>.",
+        "Një person i ri ka nevojë për një vend të paguar. Shihni <billing>Vende dhe ftesa</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Menaxhoni të gjithë në organizatë",
+      "text": [
+        "Pronarët dhe administratorët e organizatës marrin edhe një skedë, <strong>Të gjithë në organizatë</strong>. Ajo liston çdo person me rolin e tij në organizatë dhe ekipat ku është."
+      ],
+      "steps": [
+        "Hapni <strong>Të gjithë në organizatë</strong> dhe shtypni një person.",
+        "Ndryshoni <strong>Rolin në organizatë</strong> të tij, ose zgjidhni ekipat e tij te <strong>Qasja në ekipe</strong>.",
+        "Shtypni <strong>Çaktivizo në organizatë</strong> për të pezulluar qasjen e tij në të gjitha ekipat. Më vonë mund ta riaktivizoni."
+      ],
+      "after": [
+        "Për pronarët dhe administratorët, <strong>Ftesat në pritje</strong> liston ftesat e çdo ekipe në organizatë, secila me emrin e ekipës së vet."
+      ]
+    },
+    "inactive": {
+      "title": "Shfaq personat joaktivë",
+      "text": [
+        "Personat me qasje të pezulluar lihen jashtë listave. Për t’i parë, ndizni <strong>Shfaq joaktivët</strong> në fund të rreshtit të skedave, te <strong>Anëtarët</strong> ose <strong>Të gjithë në organizatë</strong>. Lista tregon atëherë personat e çaktivizuar në vend të atyre aktivë.",
+        "Për t’i kthyer qasjen dikujt, një pronar ose administrator ndez çelësin, hap personin te <strong>Të gjithë në organizatë</strong> dhe shtyp <strong>Riaktivizo në organizatë</strong>."
+      ]
+    },
+    "words": {
+      "title": "Çfarë do të thotë secila fjalë",
+      "items": [
+        "<strong>Anëtarët</strong> — personat në ekipën ku punoni.",
+        "<strong>Ftesat në pritje</strong> — ftesa që askush nuk i ka pranuar ende.",
+        "<strong>Të gjithë në organizatë</strong> — çdo person në çdo ekipë. Vetëm pronarët dhe administratorët.",
+        "<strong>Shfaq joaktivët</strong> — tregon personat e çaktivizuar në vend të atyre aktivë.",
+        "<strong>I çaktivizuar</strong> — personi nuk mund të përdorë asnjë ekipë në organizatë deri sa të riaktivizohet.",
+        "<strong>Pronar</strong>, <strong>Administrator</strong>, <strong>Anëtar</strong>, <strong>Shikues</strong> — roli i personit, në ekipë ose në organizatë."
+      ]
+    },
+    "good": {
+      "title": "Mirë është ta dini",
+      "items": [
+        "Ekipat janë të ndara. Njerëzit tregon një ekipë në një kohë, dhe vetëm pronarët dhe administratorët e shohin të gjithë organizatën.",
+        "Heqja e dikujt nga një ekip nuk e heq nga organizata.",
+        "Pronari i organizatës nuk mund të çaktivizohet."
+      ]
+    }
+  }
+}

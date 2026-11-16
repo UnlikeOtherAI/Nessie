@@ -495,7 +495,13 @@
       "residencyTitle": "Wo Modelle laufen",
       "homepageConfigured": "{{homepage}}",
       "homepageDefault": "{{homepage}} (Standard)",
-      "switchTeam": "Das sind die Einstellungen von {{team}}. Wechseln Sie zu {{team}}, um sie zu sehen und zu ändern."
+      "switchTeam": "Das sind die Einstellungen von {{team}}. Wechseln Sie zu {{team}}, um sie zu sehen und zu ändern.",
+      "onlyOrgAdminPolicy": "Nur Administratoren der Organisation können diese Richtlinie einsehen oder ändern.",
+      "accessCheckFailed": "Ihre Berechtigung in der Organisation konnte nicht geprüft werden. Versuchen Sie es gleich noch einmal.",
+      "checkingPolicy": "Es wird geprüft, wer diese Richtlinie einsehen darf…",
+      "ownerModels": "Nur der Eigentümer oder Administrator der Organisation wählt ihre Modelle aus.",
+      "ownerKeys": "Nur der Eigentümer oder Administrator der Organisation verwaltet Schlüssel.",
+      "adminsConnections": "Nur Eigentümer und Administratoren der Organisation verwalten Firmenverbindungen."
     },
     "inOrganization": "einem Team in {{organization}}",
     "inOrganizationTitle": "Ein Team in {{organization}}",
@@ -596,9 +602,7 @@
     "accessCheckFailed": "Es konnte nicht überprüft werden, ob Sie Organisationsadministrator sind. Versuchen Sie es gleich erneut.",
     "adminOnlyPage": "Nur Organisationsadministratoren können diese Seite sehen.",
     "removeLogo": "Entfernen",
-    "logoPermission": "Nur Inhaber und Administratoren der Organisation können das Logo ändern.",
-    "chooseAnotherScope": "Dieser Bereich ist nicht verfügbar. Wähle einen anderen.",
-    "teamScopeUnavailable": "Dieses Team wurde nicht gefunden. Wähle ein anderes Team."
+    "logoPermission": "Nur Inhaber und Administratoren der Organisation können das Logo ändern."
   },
   "security": {
     "nessieMcp": "Nessie MCP",
@@ -654,10 +658,6 @@
       "project": "Projekt",
       "team": "Team",
       "organization": "Organisation"
-    },
-    "tabs": {
-      "active": "Aktiv",
-      "revoked": "Widerrufen"
     },
     "intro": "Geheimnisse, die Ihnen zur Verfügung stehen.",
     "cascade": "Geheimnisse höherer Ebenen können diese Werte überschreiben.",
@@ -717,7 +717,8 @@
       "project": "Ein Projekt",
       "team": "Dieses Team",
       "organization": "Die ganze Organisation"
-    }
+    },
+    "showRevoked": "Widerrufene anzeigen"
   },
   "pairedAgents": {
     "lifecycle": {
@@ -914,12 +915,10 @@
     "advanced": "Erweiterte Einstellungen"
   },
   "members": {
-    "active": "Aktiv",
     "activeMembers": "Aktive Mitglieder",
     "pendingInvitations": "Ausstehende Einladungen",
     "pending": "Ausstehend",
     "deactivatedMembers": "Deaktivierte Mitglieder",
-    "inactive": "Inaktiv",
     "automaticLogins": "Automatische Anmeldungen",
     "access": "Zugriff",
     "invitePeople": "Personen einladen",
@@ -1108,7 +1107,10 @@
       "cancelled": "Storniert",
       "revoked": "Widerrufen"
     },
-    "teamNotLinked": "{{team}} ist nicht mit UnlikeOtherAI verbunden. Stelle die Verbindung wieder her, um die Mitglieder zu sehen."
+    "teamNotLinked": "{{team}} ist nicht mit UnlikeOtherAI verbunden. Stelle die Verbindung wieder her, um die Mitglieder zu sehen.",
+    "everyone": "Alle in der Organisation",
+    "everyoneCompact": "Alle",
+    "showInactive": "Inaktive anzeigen"
   },
   "automaticMembership": {
     "copied": "Kopiert",
@@ -1221,17 +1223,6 @@
   },
   "overhaul": {
     "addToTeamFailed": "Die Person konnte nicht zum Team hinzugefügt werden. Bitte erneut versuchen."
-  },
-  "adminScope": {
-    "organisation": "Organisation",
-    "onlyOrgAdminPolicy": "Nur Administratoren der Organisation können diese Richtlinie einsehen oder ändern.",
-    "accessCheckFailed": "Ihre Berechtigung in der Organisation konnte nicht geprüft werden. Versuchen Sie es gleich noch einmal.",
-    "checkingPolicy": "Es wird geprüft, wer diese Richtlinie einsehen darf…",
-    "ownerModels": "Nur der Eigentümer oder Administrator der Organisation wählt ihre Modelle aus.",
-    "ownerKeys": "Nur der Eigentümer oder Administrator der Organisation verwaltet Schlüssel.",
-    "adminsConnections": "Nur Eigentümer und Administratoren der Organisation verwalten Firmenverbindungen.",
-    "ownerLocalPeople": "Nur der Eigentümer oder Administrator der Organisation verwaltet die Personen dieser Installation.",
-    "adminsPeople": "Nur Administratoren der Organisation können alle ihre Mitglieder sehen."
   },
   "ownership": {
     "action": "Eigentum übertragen",

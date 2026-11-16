@@ -1,0 +1,80 @@
+{
+  "intro": "Mensen toont wie er zit in het team waarin je werkt. Vanaf daar nodig je iemand nieuw uit en volg je uitnodigingen die nog openstaan. Eigenaren en beheerders van de organisatie beheren op dezelfde pagina ook iedereen in de organisatie.",
+  "sections": {
+    "where": {
+      "title": "Waar je het vindt",
+      "items": [
+        "<strong>Admin</strong> in het linkermenu → <strong>Mensen</strong>.",
+        "<strong>Admin</strong> → <strong>Overzicht</strong>: als er uitnodigingen openstaan, opent hun rij Mensen op <strong>Openstaande uitnodigingen</strong>."
+      ],
+      "after": [
+        "De pagina toont altijd het team waarin je werkt. Wil je de mensen van een ander team zien, wissel dan met de teamwisselaar naar dat team en open Mensen opnieuw."
+      ]
+    },
+    "team": {
+      "title": "Zie wie er in je team zit",
+      "text": [
+        "<strong>Leden</strong> toont iedereen in het team met hun e-mailadres en hun rol in het team."
+      ],
+      "steps": [
+        "Druk op een persoon om die te openen.",
+        "Wijzig hun <strong>Rol</strong> of druk op <strong>Uit team verwijderen</strong>. Ze verlaten alleen dit team; hun andere teams veranderen niet."
+      ],
+      "after": [
+        "Je ziet deze bedieningselementen alleen als je de leden van het team mag wijzigen."
+      ]
+    },
+    "invite": {
+      "title": "Iemand uitnodigen",
+      "steps": [
+        "Druk op <strong>Mensen uitnodigen</strong>.",
+        "Kies <strong>Uit je organisatie</strong> en zoek op een naam, of kies <strong>Uitnodigen per e-mail</strong> en vul het adres in.",
+        "Kies de persoon of druk op <strong>Uitnodiging versturen</strong>. Iemand die al in je organisatie zit, sluit meteen aan bij het team. Iemand die nieuw is, krijgt een e-mail met een link om lid te worden."
+      ],
+      "after": [
+        "Een uitnodiging blijft staan onder <strong>Openstaande uitnodigingen</strong> tot ze is geaccepteerd. Open haar daar om op <strong>Opnieuw versturen</strong> of <strong>Uitnodiging annuleren</strong> te drukken.",
+        "Een nieuwe persoon heeft een betaalde plek nodig. Zie <billing>Plaatsen en uitnodigingen</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Iedereen in de organisatie beheren",
+      "text": [
+        "Eigenaren en beheerders van de organisatie krijgen één extra tabblad, <strong>Iedereen in de organisatie</strong>. Dat toont elke persoon met hun organisatierol en de teams waarin ze zitten."
+      ],
+      "steps": [
+        "Open <strong>Iedereen in de organisatie</strong> en druk op een persoon.",
+        "Wijzig hun <strong>Organisatierol</strong> of kies hun teams onder <strong>Teamtoegang</strong>.",
+        "Druk op <strong>Deactiveren in organisatie</strong> om hun toegang tot elk team te pauzeren. Je kunt ze later weer activeren."
+      ],
+      "after": [
+        "Voor eigenaren en beheerders toont <strong>Openstaande uitnodigingen</strong> de uitnodigingen van elk team in de organisatie, elk met de naam van het team."
+      ]
+    },
+    "inactive": {
+      "title": "Inactieve mensen tonen",
+      "text": [
+        "Mensen wier toegang is gepauzeerd, staan niet in de lijsten. Om ze te zien, zet je aan het eind van de tabbalk <strong>Inactieve tonen</strong> aan, bij <strong>Leden</strong> of <strong>Iedereen in de organisatie</strong>. De lijst toont dan de gedeactiveerde mensen in plaats van de actieve.",
+        "Om iemands toegang terug te geven, zet een eigenaar of beheerder de schakelaar aan, opent de persoon bij <strong>Iedereen in de organisatie</strong> en drukt op <strong>Opnieuw activeren in organisatie</strong>."
+      ]
+    },
+    "words": {
+      "title": "Wat de woorden betekenen",
+      "items": [
+        "<strong>Leden</strong> — de mensen in het team waarin je werkt.",
+        "<strong>Openstaande uitnodigingen</strong> — uitnodigingen die nog niemand heeft geaccepteerd.",
+        "<strong>Iedereen in de organisatie</strong> — elke persoon in elk team. Alleen eigenaren en beheerders.",
+        "<strong>Inactieve tonen</strong> — toont de gedeactiveerde mensen in plaats van de actieve.",
+        "<strong>Gedeactiveerd</strong> — de persoon kan geen team in de organisatie gebruiken tot die weer is geactiveerd.",
+        "<strong>Eigenaar</strong>, <strong>Admin</strong>, <strong>Lid</strong>, <strong>Kijker</strong> — de rol van een persoon, in het team of in de organisatie."
+      ]
+    },
+    "good": {
+      "title": "Goed om te weten",
+      "items": [
+        "Teams zijn gescheiden. Mensen toont één team tegelijk, en alleen eigenaren en beheerders zien de hele organisatie.",
+        "Iemand uit een team verwijderen haalt die niet uit de organisatie.",
+        "De eigenaar van de organisatie kan niet worden gedeactiveerd."
+      ]
+    }
+  }
+}

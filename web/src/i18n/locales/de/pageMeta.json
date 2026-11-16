@@ -226,6 +226,11 @@
       "navLabel": "Guthaben und Abrechnung",
       "title": "Guthaben und Abrechnung",
       "summary": "Zahlungen einrichten, Personen einladen und Zugriff wiederherstellen."
+    },
+    "peopleGuide": {
+      "navLabel": "Personen",
+      "title": "Personen in Ihrem Team",
+      "summary": "Sehen Sie, wer in Ihrem Team ist, laden Sie neue Personen ein und verwalten Sie alle Personen in der Organisation."
     }
   }
 }
