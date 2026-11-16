@@ -69,7 +69,7 @@
     "steps": [
       "Přepínačem týmu vyberte tým, pro který bude agent pracovat. Všechno níže se odehrává v tomto týmu.",
       "Otevřete <strong>Admin</strong> › <strong>Agenti</strong> a stiskněte <strong>Najmout agenta</strong>.",
-      "Popište úkol Vedoucí HR, například: „Sdílený agent, který zkoumá hospody z našeho seznamu v Dokumentech, ukládá, co najde, v CRM a připravuje první e-mail k naší kontrole. Nic nikdy neodesílá.“ Zvolte <strong>Celý tým</strong>.",
+      "Popište úkol Vedoucí HR, například: „Sdílený agent, který zkoumá hospody z našeho seznamu v Dokumentech, ukládá, co najde, v CRM a připravuje první e-mail k naší kontrole. Nic nikdy neodesílá.“ Zvolte <strong>Pro celý tým</strong>.",
       "Zkontrolujte jméno, pokyny a model v <strong>Návrhu</strong> a stiskněte <strong>Najmout</strong>. Objeví se v seznamu agentů s označením <strong>Celý tým</strong>."
     ],
     "after": [

@@ -35,7 +35,7 @@
       "V chatu popište práci vlastními slovy: co je potřeba udělat, s kým bude agent pracovat a co nikdy nesmí dělat.",
       "Vedoucí HR se zeptá, co ještě potřebuje vědět, a může požádat o nahlédnutí do systému, který váš tým připojil. Pak doporučí hotového agenta ze sekce Agenti k najmutí, nebo nastaví nového a vyplní <strong>Návrh</strong> vedle chatu: jméno, roli, pokyny, model, přístup na web a to, pro koho pracuje.",
       "Cokoli v návrhu změníte tlačítkem <strong>Upravit podrobnosti</strong>, nebo pokračujte v rozhovoru. <strong>Začít znovu</strong> návrh vymaže.",
-      "Zvolte, pro koho pracuje, <strong>Jen pro mě</strong> nebo <strong>Celý tým</strong>, a stiskněte <strong>Najmout</strong>. Otevře se vaše konverzace s novým agentem a je připraven pracovat. Pokud se konverzace neotevře, zvolte <strong>Otevřít konverzaci</strong> a zkuste to znovu s již najatým agentem."
+      "Zvolte, pro koho pracuje, <strong>Jen pro mě</strong> nebo <strong>Pro celý tým</strong>, a stiskněte <strong>Najmout</strong>. Otevře se vaše konverzace s novým agentem a je připraven pracovat. Pokud se konverzace neotevře, zvolte <strong>Otevřít konverzaci</strong> a zkuste to znovu s již najatým agentem."
     ],
     "continue": "<strong>Pokračovat v chatu</strong> přesune konverzaci do vaší vlastní konverzace s Vedoucí HR a návrh se přenese s ní. Tam může nastavit i více agentů, kteří spolu pracují, a ukázat vám plán dřív, než se cokoli uloží.",
     "figureAlt": "Najmout agenta s otevřenou záložkou Popsat práci: chat Vedoucí HR na jedné straně a návrh agenta na druhé",
@@ -49,7 +49,7 @@
       "V části <strong>Identita</strong> zadejte <strong>Název</strong> a <strong>Krátký popis</strong>, který se zobrazuje vedle jeho jména.",
       "V části <strong>Co dělá</strong> napište jeho <strong>Pokyny</strong>: k čemu je a jak má postupovat.",
       "V části <strong>Model</strong> zvolte, jak schopný má být.",
-      "Zvolte, pro koho pracuje: <strong>Celý tým</strong>, pokud ho má tým používat v kanálech, nebo <strong>Jen pro mě</strong>, aby ho mohli používat jen vy.",
+      "Zvolte, pro koho pracuje: <strong>Pro celý tým</strong>, pokud ho má tým používat v kanálech, nebo <strong>Jen pro mě</strong>, aby ho mohli používat jen vy.",
       "Pod <strong>Nástroje a aplikace</strong> vypněte cokoli, co nemá používat, a pak stiskněte <strong>Najmout</strong>. Otevře se vaše konverzace s novým agentem."
     ],
     "note": "Vestavěné nástroje jsou zapnuté, dokud je nevypnete; připojené aplikace a chráněné nástroje jsou vypnuté."
@@ -61,7 +61,7 @@
       "Otevřete <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agenti k najmutí</strong> a najděte agenta, který se k práci hodí.",
       "Otevřete ho a přečtěte si, co dělá. <strong>Co obsahuje</strong> vypisuje jeho pokyny, dokumenty a plány a <strong>Co bude vyžadovat</strong> přístup a aplikace, které ještě potřebuje.",
       "Stiskněte <strong>Najměte mě</strong>.",
-      "Zvolte, pro koho pracuje: <strong>Jen pro mě</strong> nebo <strong>Celý tým</strong>. Po najmutí to už nejde změnit.",
+      "Zvolte, pro koho pracuje: <strong>Jen pro mě</strong> nebo <strong>Pro celý tým</strong>. Po najmutí to už nejde změnit.",
       "Zvolte jeho <strong>Model</strong> a znovu stiskněte <strong>Najmout</strong>."
     ],
     "result": "Agent přijde jako vaše vlastní kopie, bez historie a s vypnutými plány. Může ještě potřebovat přístup nebo připojenou aplikaci; na jeho stránce uvidíte, co chybí.",
