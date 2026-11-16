@@ -104,8 +104,8 @@ databaseTest('SQL pages preserve entitlement, literal search and insertion-safe 
         await flush(); statements.length = 0
         await listAgentsPage(prisma, scope, 'all', { limit: 25, q })
         await flush()
-        const selected = statements.filter(row => row.query.startsWith('SELECT')
-          && row.query.includes('"agents"') && (row.query.includes('LIMIT') || row.query.includes('COUNT')))
+        const selected = statements.filter(row => row.query.trimStart().startsWith('SELECT')
+          && /\bagents\b/.test(row.query) && /LIMIT|count\(/i.test(row.query))
         const explain = async (db: Pick<PrismaClient, '$queryRawUnsafe' | '$executeRawUnsafe'>, phase: string) => {
           for (const row of selected) {
             // PREPARE infers the same UUID/enum parameter types as the model query;
@@ -117,7 +117,7 @@ databaseTest('SQL pages preserve entitlement, literal search and insertion-safe 
             try {
               const plan = await db.$queryRawUnsafe<Array<{ 'QUERY PLAN': string }>>(
                 `EXPLAIN (ANALYZE, BUFFERS) EXECUTE fast_agents_list_plan (${values})`)
-              console.log(`agent-list ${phase} search=${q ?? '(none)'} ${row.query.includes('COUNT') ? 'count' : 'page'}`)
+              console.log(`agent-list ${phase} search=${q ?? '(none)'} ${/count\(/i.test(row.query) ? 'count' : 'page'}`)
               console.log(plan.map(line => line['QUERY PLAN']).join('\n'))
             } finally {
               await db.$executeRawUnsafe('DEALLOCATE fast_agents_list_plan')
