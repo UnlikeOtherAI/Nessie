@@ -33,11 +33,24 @@
     "title": "Se, hvad der er ulæst",
     "items": [
       "Et tal ved siden af en kanal, en direkte besked eller en agent viser, hvor mange beskeder du ikke har læst der. En sammenfoldet sektion (<strong>Stjernemarkeret</strong>, <strong>Projekter</strong>, <strong>Delte kanaler</strong> eller <strong>Direkte beskeder</strong>) og et sammenfoldet projekt viser summen af det, der ligger i dem.",
-      "Knapperne langs vinduets kant har også et tal: <strong>Kanaler</strong> for ulæste beskeder, <strong>Projekter</strong> for sager, der er tildelt dig, og <strong>Dokumenter</strong> for dokumenter, der er udgivet til dig. Du ser det, uanset hvor du er i Nessie.",
+      "Knapperne langs vinduets kant har også et tal: <strong>Kanaler</strong> for ulæste beskeder, <strong>Projekter</strong> for sager, der er tildelt dig, <strong>Dokumenter</strong> for dokumenter, der er udgivet til dig, <strong>Clients</strong> for kundesamtaler, der venter på dit team, og <strong>Dev</strong> for kodesessioner, der venter på dit svar. Du ser det, uanset hvor du er i Nessie.",
       "Når du åbner en samtale, markeres det, den viser, som læst. Svar i en tråd forbliver ulæste, indtil du åbner tråden; beskeden over dem viser, hvor mange der er.",
-      "<strong>Tråde</strong> viser de tråde, du deltager i. En tråd markeres som læst, når dens nyeste svar kommer frem på din skærm, eller når du trykker på <strong>Markér som læst</strong>. Når <strong>Kun ulæste</strong> er slået til, bliver en tråd, du lige har læst, stående, indtil du forlader listen.",
-      "I en kanal, hvor agenter arbejder i deres egne samtaler, kan tallet høre til dem og ikke til kanalens egne beskeder. <strong>Chats</strong> ved kanalens højre kant viser, hvor mange der er ulæste, og lister dem.",
+      "For at rydde en hel kanal på én gang skal du vælge <strong>Markér som læst</strong> under <strong>⋯</strong> på dens række i menuen eller øverst i kanalen. Et projekts række gør det samme for alle kanaler i det. Alt, du må læse dér, markeres, også samtaler og tråde indeni.",
+      "<strong>Tråde</strong> viser de tråde, du deltager i. En tråd markeres som læst, når dens nyeste svar kommer frem på din skærm, eller når du trykker på <strong>Markér som læst</strong>; <strong>Markér alle som læst</strong> rydder hele listen. Når <strong>Kun ulæste</strong> er slået til, bliver en tråd, du lige har læst, stående, indtil du forlader listen.",
+      "I en kanal, hvor agenter arbejder i deres egne samtaler, kan tallet høre til dem og ikke til kanalens egne beskeder. En linje over beskedfeltet siger, hvor mange der er ulæste dér, og <strong>Vis chats</strong> åbner dem. <strong>Chats</strong> ved kanalens højre kant, eller øverst på en telefon, viser det samme tal og lister dem.",
       "Intet markeres som læst, mens Nessie ligger i en fane i baggrunden eller i et minimeret vindue. Så længe <strong>Fokus</strong> er slået til, er tallene skjult."
+    ]
+  },
+  "notifications": {
+    "title": "Hvad du får besked om",
+    "items": [
+      "En ny besked i en kanal, du er med i, en direkte besked og en omtale giver dig hver især besked: dine enheder får en notifikation, og et åbent Nessie-vindue viser et banner. Den samtale, du kigger på, forbliver tavs.",
+      "Et svar i en tråd giver de personer i tråden besked, som skrev den første besked, svarede eller blev nævnt dér. Resten af kanalen lades i fred.",
+      "Når en agent svarer, uden at nogen venter (en påmindelse, en tidsplan, en udløser, arbejde på en sag), giver den besked til den person, den arbejdede for. I en samtale kun mellem dig og en agent er det dig.",
+      "En godkendelsesanmodning og en Clients-opgave, der er forfalden, giver dig besked under <strong>Tildelt arbejde</strong>. Notifikationen siger kun, at noget venter; åbn den for at se hvad.",
+      "<strong>Indstillinger › Notifikationer</strong> afgør, hvad der afbryder dig: <strong>Giv mig besked om</strong> har en kontakt for hver slags, og <strong>Stille timer</strong> gør alle tavse en del af dagen. Begge dele gælder for din telefon og for banneret i et åbent Nessie-vindue. Tallene for ulæst tæller videre.",
+      "Når du gør en kanal tavs, stopper dens notifikationer overalt; en omtale dér når stadig din klokke. En meddelelse når sit publikum, selv når <strong>Kanalbeskeder</strong> og <strong>Omtaler</strong> er slået fra.",
+      "Klokken samler alt, der er rettet til dig, og opdateres, efterhånden som tingene sker. På siden <strong>Underretninger</strong> markeres en underretning som læst, når den har været på din skærm; med <strong>Kun ulæste</strong> slået til bliver den, indtil du åbner den."
     ]
   },
   "watch": {
