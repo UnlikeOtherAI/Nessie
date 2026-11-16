@@ -135,6 +135,15 @@
       "computerOnly": "{{reason}}: eine Programmiersitzung auf {{computer}}",
       "unnamed": "{{reason}}: eine Programmiersitzung",
       "unknown": "Eine Programmiersitzung braucht Ihre Aufmerksamkeit"
+    },
+    "agentStore": {
+      "submitted": "{{listing}} wartet im Agenten-Store auf Prüfung",
+      "submittedBy": "{{actor}} hat {{listing}} zur Prüfung für den Agenten-Store eingereicht",
+      "approved": "{{listing}} wurde für den Agenten-Store genehmigt",
+      "changes_requested": "Nessie bittet um Änderungen an {{listing}}",
+      "rejected": "{{listing}} wurde für den Agenten-Store nicht genehmigt",
+      "removed": "Nessie hat {{listing}} aus dem Agenten-Store entfernt",
+      "unknown": "Neuigkeit im Agenten-Store"
     }
   }
 }

@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import { useCallback } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import type { NavigateOptions, To } from 'react-router-dom'
 import type { UserAlertRecord as SharedUserAlertRecord } from '@nessie/schemas'
 import { buildChannelMessagePath } from '@nessie/schemas'
@@ -43,7 +43,11 @@ type MarkAlertsReadResponse = {
   unreadCount: number
 }
 
-const ATTENTION_REFRESH_MS = 15_000
+/** How often every alert surface reads again, between the live frames. */
+export const ATTENTION_REFRESH_MS = 15_000
+
+/** Rows seen together are marked read in one request. */
+const SIGHT_BATCH_MS = 400
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -117,6 +121,42 @@ export const useMarkAlertsRead = () => {
       void queryClient.invalidateQueries({ queryKey: alertKeys.all })
     },
   })
+}
+
+/**
+ * Read by sight, for the Alerts page: a row on screen in a visible page is
+ * marked read, as a Threads card is. Rows seen together go in one request; a
+ * row is sent once, and again only if its request failed. Leaving the page
+ * sends what is still waiting. The bell's dropdown does not use this: a menu
+ * opened to glance at it stays click-to-read.
+ */
+export const useMarkAlertsReadBySight = (): ((alertId: string) => void) => {
+  const { mutate } = useMarkAlertsRead()
+  const mutateRef = useRef(mutate)
+  mutateRef.current = mutate
+  const sent = useRef(new Set<string>())
+  const waiting = useRef(new Set<string>())
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const flush = useCallback((): void => {
+    timer.current = null
+    const ids = [...waiting.current]
+    waiting.current.clear()
+    if (ids.length === 0) return
+    mutateRef.current({ ids }, { onError: () => ids.forEach((id) => sent.current.delete(id)) })
+  }, [])
+
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current)
+    flush()
+  }, [flush])
+
+  return useCallback((alertId: string): void => {
+    if (sent.current.has(alertId)) return
+    sent.current.add(alertId)
+    waiting.current.add(alertId)
+    timer.current ??= setTimeout(flush, SIGHT_BATCH_MS)
+  }, [flush])
 }
 
 // Live badge updates: alert.created / alert.read frames are per-recipient on
@@ -260,13 +300,31 @@ export const getAlertLink = (
     // virtual folder is the only surface that lists it.
     return { to: '/knowledge-base/shared-with-me' }
   }
-  if (alert.kind === 'approval_requested' && alert.channelId) {
-    // An approval belongs to the conversation its card is waiting in, which is
-    // now the only place it can be answered. A request raised with no channel
-    // of its own — a paired agent asking to publish — is given one when its
-    // card is written into the approver's assistant conversation, so the
-    // channel is set by the time this row is read.
-    return { to: `/channels/${alert.channelId}` }
+  if (alert.kind === 'agent_store') {
+    // A submission opens its review; a decision or a removal opens the
+    // listing's Manage tab, where the people behind it act on it. Spelled as
+    // agent-store-view.ts spells them: a facade cannot import a feature.
+    const store = alert.agentStore
+    if (!store) return { to: '/admin/agent-store' }
+    return store.reason === 'submitted'
+      ? { to: `/admin/advanced/agent-store-review/${encodeURIComponent(store.versionId)}` }
+      : { to: `/admin/agent-store/${encodeURIComponent(store.slug)}?tab=manage` }
+  }
+  if (alert.kind === 'approval_requested') {
+    // An approval is answered on its card, in the conversation the card is
+    // waiting in. The server names this reader's own copy (their room's, or
+    // the one in their Personal Assistant conversation) as the row's channel,
+    // thread and message, so the card is opened, not just its room. A row
+    // with no card the reader can open has nowhere to be answered: there is
+    // no list of approvals (docs/approval-gating-spec.md, "Core rules").
+    // With a card, the message link below opens it.
+    if (!alert.channelId) return null
+  }
+  if (alert.kind === 'team_invitation') {
+    // Deliberately no destination: the row carries Accept itself, and the
+    // only other place an invitation is offered is the team switcher, which
+    // is a menu rather than a page. Opening the row marks it read.
+    return null
   }
   if (alert.kind === 'call_missed' && alert.channelId) {
     // A missed call belongs to its channel's call record/message, never to a

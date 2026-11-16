@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
-import { useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AlertRow } from '../components/shared/AlertRow'
@@ -10,15 +10,34 @@ import { RowList } from '../components/shared/RowList'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import {
+  ATTENTION_REFRESH_MS,
   navigateToAlert,
+  useAlertEvents,
   useAttentionSummary,
   useMarkAlertsRead,
+  useMarkAlertsReadBySight,
   type UserAlertRecord,
 } from '../facades/alerts/hooks'
+import { useSeenInForeground } from '../hooks/useSeenInForeground'
 import { useAcceptTeamInvitation } from '../facades/team/invitations'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { alertKeys } from '../facades/alerts/keys'
 import { usePagedList } from '../facades/pagination/usePagedList'
+
+// One row of the page, marked read once it has been on screen in a visible
+// page. `onSeen` is absent where seeing must not clear a row.
+const AlertItem = ({ alert, children, onSeen }: {
+  alert: UserAlertRecord
+  children: ReactNode
+  onSeen?: (alertId: string) => void
+}) => {
+  const ref = useRef<HTMLLIElement>(null)
+  useSeenInForeground(ref, {
+    enabled: alert.readAt === null && onSeen !== undefined,
+    onSeen: () => onSeen?.(alert.id),
+  })
+  return <li className="px-3 py-2.5" ref={ref}>{children}</li>
+}
 
 export const AlertsPage = () => {
   const { t } = useTranslation('inbox')
@@ -36,8 +55,13 @@ export const AlertsPage = () => {
     params: { includeTotal: 'true', unread: unreadOnly ? 'true' : undefined },
     path: '/api/alerts',
     queryKey: cacheKey,
+    refetchInterval: ATTENTION_REFRESH_MS,
   })
+  // Live where the bell is not on screen (a phone, the native shell): a new or
+  // read alert refreshes this page as it does the bell.
+  useAlertEvents()
   const markRead = useMarkAlertsRead()
+  const markSeen = useMarkAlertsReadBySight()
   const acceptInvitation = useAcceptTeamInvitation()
 
   const unreadCount = summary.data?.unreadCount ?? 0
@@ -93,7 +117,9 @@ export const AlertsPage = () => {
                     ? formErrorMessage(acceptInvitation.error, t('alerts.acceptFailed'))
                     : null
                   return (
-                    <li className="px-3 py-2.5" key={alert.id}>
+                    // Not under Unread only: a row read by sight would leave
+                    // that list before the person had read it.
+                    <AlertItem alert={alert} key={alert.id} onSeen={unreadOnly ? undefined : markSeen}>
                       <AlertRow
                         acceptError={acceptError}
                         accepting={accepting}
@@ -103,7 +129,7 @@ export const AlertsPage = () => {
                           : undefined}
                         onOpen={() => openAlert(alert)}
                       />
-                    </li>
+                    </AlertItem>
                   )
                 })}
               </RowList>

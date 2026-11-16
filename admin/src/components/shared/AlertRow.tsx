@@ -16,7 +16,7 @@ type AlertRowProps = {
   onOpen?: () => void
 }
 
-const describeAlert = (
+export const describeAlert = (
   alert: UserAlertRecord,
   translate: (key: string, options?: Record<string, string>) => string,
   locale?: string,
@@ -160,6 +160,20 @@ const describeAlert = (
   }
   if (alert.kind === 'workflow_run_failed') {
     return translate('alertRow.workflowFailed')
+  }
+  if (alert.kind === 'agent_store') {
+    // The listing by the name it has now, and what happened to it; never the
+    // reviewer (docs/standards/agent-store.md). A submission names who sent it
+    // to the super-admin who reviews it. Nothing pushes this kind.
+    const store = alert.agentStore
+    if (!store) return translate('alertRow.agentStore.unknown')
+    const listing = store.listingName
+    if (store.reason === 'submitted') {
+      return alert.actorDisplayName
+        ? translate('alertRow.agentStore.submittedBy', { actor: alert.actorDisplayName, listing })
+        : translate('alertRow.agentStore.submitted', { listing })
+    }
+    return translate(`alertRow.agentStore.${store.reason}`, { listing })
   }
   if (alert.kind === 'task_set_health') {
     return translate('alertRow.taskSetAttention')

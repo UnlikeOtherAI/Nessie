@@ -22,6 +22,7 @@ import {
 } from '../contracts/alerts.js'
 import { readVisibleAlertPage } from './alert-page.js'
 import { withBudgetScopeNames } from './budget-scope-names.js'
+import { approvalCardLocationsFor, type ApprovalCardLocation } from './alert-approval-cards.js'
 import { consumeAlertReaderAuthority, type AlertReader, type AlertReaderInput } from './alert-reader-authority.js'
 import type { UserAlertReaderAuthority } from '@nessie/db'
 
@@ -172,6 +173,7 @@ const mapAlertRecord = (
   alert: AlertWithRelations,
   budgetScopeNames: BudgetScopeNames,
   personNames?: ReadonlyMap<string, string | null>,
+  approvalCards?: ReadonlyMap<string, ApprovalCardLocation>,
 ): UserAlertRecord => ({
   id: alert.id,
   kind: alert.kind,
@@ -211,6 +213,9 @@ const mapAlertRecord = (
     ? { billingTeamId: alert.billingTeamId, billingAttention: billingAttentionKind(alert) }
     : {}),
   ...(alert.kind === 'agent_store' ? { agentStore: agentStoreSummary(alert) } : {}),
+  // The reader's own copy of the card, which the row opens (alert-approval-cards.ts).
+  ...(alert.kind === 'approval_requested' && alert.approvalRequestId
+    ? approvalCards?.get(alert.approvalRequestId) ?? {} : {}),
   // Which application, country and decision, as written when the decision was recorded.
   ...(alert.kind === 'sms_application_decision'
     ? { smsApplicationDecision: SmsApplicationDecisionSummarySchema.safeParse(alert.metadata).data ?? null }
@@ -331,8 +336,11 @@ export const listUserAlerts = async (
 
   const budgetScopeNames = await budgetScopeNamesFor(prisma, input.organizationId, page.data)
   const names = await input.personNames?.(page.data.flatMap((alert) => alert.actorUserId ? [alert.actorUserId] : []))
+  const approvalCards = await approvalCardLocationsFor(prisma, { organizationId: input.organizationId,
+    userId: input.userId, approvalIds: page.data.flatMap((alert) =>
+      alert.kind === 'approval_requested' && alert.approvalRequestId ? [alert.approvalRequestId] : []) })
   return {
-    data: page.data.map((alert) => mapAlertRecord(alert, budgetScopeNames, names)),
+    data: page.data.map((alert) => mapAlertRecord(alert, budgetScopeNames, names, approvalCards)),
     meta: page.meta,
   }
 }

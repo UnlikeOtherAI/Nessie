@@ -135,6 +135,15 @@
       "computerOnly": "{{reason}}: relace programování na počítači {{computer}}",
       "unnamed": "{{reason}}: relace programování",
       "unknown": "Relace programování vyžaduje vaši pozornost"
+    },
+    "agentStore": {
+      "submitted": "Agent {{listing}} čeká na kontrolu v obchodě s agenty",
+      "submittedBy": "Agent {{listing}} od {{actor}} čeká na kontrolu v obchodě s agenty",
+      "approved": "Agent {{listing}} byl schválen do obchodu s agenty",
+      "changes_requested": "Nessie požaduje změny agenta {{listing}}",
+      "rejected": "Agent {{listing}} nebyl schválen do obchodu s agenty",
+      "removed": "Nessie odebrala agenta {{listing}} z obchodu s agenty",
+      "unknown": "Novinka v obchodě s agenty"
     }
   }
 }

@@ -135,6 +135,15 @@
       "computerOnly": "{{reason}}: a coding session on {{computer}}",
       "unnamed": "{{reason}}: a coding session",
       "unknown": "A coding session needs your attention"
+    },
+    "agentStore": {
+      "submitted": "{{listing}} is waiting for review in the Agent Store",
+      "submittedBy": "{{actor}} sent {{listing}} for Agent Store review",
+      "approved": "{{listing}} was approved for the Agent Store",
+      "changes_requested": "Nessie asked for changes to {{listing}}",
+      "rejected": "{{listing}} was not approved for the Agent Store",
+      "removed": "Nessie removed {{listing}} from the Agent Store",
+      "unknown": "Agent Store update"
     }
   }
 }
