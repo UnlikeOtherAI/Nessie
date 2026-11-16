@@ -1,0 +1,84 @@
+import {
+  NessieRecruitHiredSchema,
+  NessieRecruitSetupSchema,
+  NessieRecruitsResponseSchema,
+} from '@nessie/schemas'
+import {
+  hireNessieRecruit,
+  listNessieRecruits,
+  NessieRecruitError,
+  readNessieRecruitSetup,
+} from '@nessie/team-admin'
+import type { FastifyInstance, FastifyReply } from 'fastify'
+import { z } from 'zod'
+
+import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
+import { createNessieRecruitDeps } from '../services/nessie-recruits.js'
+import { sendAgentManagementError, sendProtectedPolicyError } from './agent-route-errors.js'
+import { createKnowledgeAccess } from './knowledge-base-access.js'
+import type { RouteDeps } from './types.js'
+
+/**
+ * Agents Nessie provides for a team to hire (docs/standards/nessie-recruits.md).
+ * Thin: authenticate, parse, call one `@nessie/team-admin` function, map its
+ * refusal. The selected team is the session's (`tenant.teamId`), never a body
+ * or path value; hiring takes exactly what adding an agent from the Agent
+ * Store takes.
+ */
+
+const KeyParamsSchema = z.object({ key: z.string().min(1).max(80) }).strict()
+const AgentParamsSchema = z.object({ agentId: z.string().uuid() }).strict()
+
+const sendRecruitError = (reply: FastifyReply, error: unknown): boolean => {
+  if (!(error instanceof NessieRecruitError)) return false
+  sendApiError(reply, error.statusCode, error.code, error.message)
+  return true
+}
+
+export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  const { prisma, requireActorContext } = deps
+  const recruits = createNessieRecruitDeps({
+    fileService: deps.fileService, knowledge: createKnowledgeAccess(deps).provider, prisma,
+  })
+
+  app.get('/api/recruits', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    return createApiResponse(NessieRecruitsResponseSchema.parse(await listNessieRecruits(prisma, actor)))
+  })
+
+  app.post('/api/recruits/:key/hire', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const params = parseInput(KeyParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      // The instruction documents that follow attribute their inference to
+      // this person, as `POST /api/agents` and a store install arrange.
+      enterKnowledgeInferenceActorContext(actor)
+      const hired = await hireNessieRecruit(prisma, recruits, actor, params.key)
+      return reply.code(hired.created ? 201 : 200).send(createApiResponse(NessieRecruitHiredSchema.parse(hired)))
+    } catch (error) {
+      if (sendRecruitError(reply, error)) return reply
+      if (sendProtectedPolicyError(reply, error)) return reply
+      if (sendAgentManagementError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.get('/api/recruits/agents/:agentId/setup', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const params = parseInput(AgentParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      return createApiResponse(NessieRecruitSetupSchema.parse(
+        await readNessieRecruitSetup(prisma, recruits, actor, params.agentId),
+      ))
+    } catch (error) {
+      if (sendRecruitError(reply, error)) return reply
+      throw error
+    }
+  })
+}

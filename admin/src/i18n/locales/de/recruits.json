@@ -1,0 +1,45 @@
+{
+  "shelf": {
+    "title": "Von Nessie",
+    "description": "Agenten, die Nessie für eine Aufgabe gebaut hat. Wenn Sie einen einstellen, kommt er als Ihr Agent in dieses Team, und Sie können ihn wie jeden anderen ändern.",
+    "hire": "Einstellen",
+    "hiring": "Wird eingestellt…",
+    "inTeam": "In diesem Team",
+    "hired": "Ist dem Team beigetreten. Seine Seite zeigt, was noch fehlt.",
+    "hireError": "Der Agent konnte nicht eingestellt werden. Versuchen Sie es erneut.",
+    "nameTaken": "Dieses Team hat schon einen Agenten namens {{name}}. Benennen Sie ihn um und stellen Sie dann erneut ein."
+  },
+  "recruit": {
+    "salesDirector": {
+      "name": "Vertriebsleiter",
+      "summary": "Findet Aufträge für das Unternehmen und hilft, sie zu gewinnen. Arbeitet aus einer Projektunterhaltung und Ihren Kunden-Kanälen."
+    }
+  },
+  "setup": {
+    "title": "Erste Schritte",
+    "description": "Was dieser Agent noch für seine Arbeit braucht. Jeder Schritt öffnet die Stelle, an der er eingestellt wird.",
+    "projectChannel": {
+      "todo": "Fügen Sie ihn einer Projektunterhaltung hinzu, damit das Team ihm Arbeit geben kann",
+      "done": "Arbeitet in einer Projektunterhaltung"
+    },
+    "clientsRole": {
+      "todo": "Geben Sie ihm eine Rolle in einem Kunden-Kanal",
+      "done": "Hat eine Rolle in einem Kunden-Kanal"
+    },
+    "research": {
+      "todo": "Erlauben Sie ihm Recherchen",
+      "done": "Darf recherchieren",
+      "unavailable": "Schalten Sie Recherche für dieses Team ein und erlauben Sie sie dann dem Agenten"
+    },
+    "clientRecords": {
+      "todo": "Erlauben Sie ihm, Kundendatensätze zu lesen",
+      "done": "Darf Kundendatensätze lesen"
+    },
+    "skillPublished": {
+      "todo": "Veröffentlichen Sie die Fähigkeit sales-director. Bis dahin arbeitet der Agent ohne seine Methode."
+    }
+  },
+  "doorway": {
+    "hireSalesDirector": "Oder stellen Sie den Vertriebsleiter von Nessie ein"
+  }
+}

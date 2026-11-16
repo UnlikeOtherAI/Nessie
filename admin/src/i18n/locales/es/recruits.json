@@ -1,0 +1,45 @@
+{
+  "shelf": {
+    "title": "De Nessie",
+    "description": "Agentes que Nessie preparó para un trabajo. Al contratar uno, se une a este equipo como tu agente y puedes cambiarlo como cualquier otro.",
+    "hire": "Contratar",
+    "hiring": "Contratando…",
+    "inTeam": "En este equipo",
+    "hired": "Se ha unido al equipo. Su página muestra lo que aún necesita.",
+    "hireError": "No se pudo contratar al agente. Inténtalo de nuevo.",
+    "nameTaken": "Este equipo ya tiene un agente llamado {{name}}. Cambia su nombre y vuelve a contratar."
+  },
+  "recruit": {
+    "salesDirector": {
+      "name": "Director de ventas",
+      "summary": "Busca trabajo para la empresa y ayuda a conseguirlo. Trabaja desde la conversación de un proyecto y tus canales de Clientes."
+    }
+  },
+  "setup": {
+    "title": "Primeros pasos",
+    "description": "Lo que este agente aún necesita para hacer su trabajo. Cada paso abre el lugar donde se configura.",
+    "projectChannel": {
+      "todo": "Añádelo a la conversación de un proyecto para que el equipo pueda darle trabajo",
+      "done": "Trabaja en la conversación de un proyecto"
+    },
+    "clientsRole": {
+      "todo": "Dale un rol en un canal de Clientes",
+      "done": "Tiene un rol en un canal de Clientes"
+    },
+    "research": {
+      "todo": "Permítele hacer investigaciones",
+      "done": "Puede hacer investigaciones",
+      "unavailable": "Activa la investigación para este equipo y luego permítesela"
+    },
+    "clientRecords": {
+      "todo": "Permítele leer los registros de clientes",
+      "done": "Puede leer los registros de clientes"
+    },
+    "skillPublished": {
+      "todo": "Publica la habilidad sales-director. Hasta entonces el agente trabaja sin su método."
+    }
+  },
+  "doorway": {
+    "hireSalesDirector": "O contrata al director de ventas de Nessie"
+  }
+}

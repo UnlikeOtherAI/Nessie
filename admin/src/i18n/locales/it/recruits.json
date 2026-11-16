@@ -1,0 +1,45 @@
+{
+  "shelf": {
+    "title": "Forniti da Nessie",
+    "description": "Agenti che Nessie ha preparato per un lavoro. Assumerne uno lo aggiunge a questo team come tuo agente, e puoi modificarlo come qualsiasi altro.",
+    "hire": "Assumi",
+    "hiring": "Assunzione…",
+    "inTeam": "In questo team",
+    "hired": "Si è unito al team. La sua pagina mostra cosa gli serve ancora.",
+    "hireError": "Non è stato possibile assumere l’agente. Riprova.",
+    "nameTaken": "Questo team ha già un agente chiamato {{name}}. Rinominalo, poi assumi di nuovo."
+  },
+  "recruit": {
+    "salesDirector": {
+      "name": "Direttore commerciale",
+      "summary": "Trova lavoro per l’azienda e aiuta a ottenerlo. Lavora dalla conversazione di un progetto e dai tuoi canali Clienti."
+    }
+  },
+  "setup": {
+    "title": "Per iniziare",
+    "description": "Cosa serve ancora a questo agente per fare il suo lavoro. Ogni passaggio apre il punto in cui si imposta.",
+    "projectChannel": {
+      "todo": "Aggiungilo alla conversazione di un progetto, così il team può affidargli lavoro",
+      "done": "Lavora nella conversazione di un progetto"
+    },
+    "clientsRole": {
+      "todo": "Dagli un ruolo su un canale Clienti",
+      "done": "Ha un ruolo su un canale Clienti"
+    },
+    "research": {
+      "todo": "Permettigli di fare ricerche",
+      "done": "Può fare ricerche",
+      "unavailable": "Attiva la ricerca per questo team, poi permettila all’agente"
+    },
+    "clientRecords": {
+      "todo": "Permettigli di leggere le schede clienti",
+      "done": "Può leggere le schede clienti"
+    },
+    "skillPublished": {
+      "todo": "Pubblica la competenza sales-director. Fino ad allora l’agente lavora senza il suo metodo."
+    }
+  },
+  "doorway": {
+    "hireSalesDirector": "Oppure assumi il direttore commerciale fornito da Nessie"
+  }
+}
