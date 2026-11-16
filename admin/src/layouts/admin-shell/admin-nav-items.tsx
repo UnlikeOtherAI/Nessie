@@ -257,7 +257,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     leading: { icon: 'aiModels' },
     collapsedByDefault: true,
     items: [
-      { path: '/admin/models', label: 'AI models', visibleTo: ownerOrAdmin, leading: { icon: 'aiModels' } },
+      // Everybody's: an owner or admin chooses there, anybody else reads what applies and whom to ask.
+      { path: '/admin/models', label: 'AI models', leading: { icon: 'aiModels' } },
     ],
   },
   {

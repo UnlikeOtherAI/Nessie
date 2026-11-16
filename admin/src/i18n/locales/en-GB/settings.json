@@ -492,7 +492,10 @@
       "lockedKeys_many": "{{count}} keys locked above",
       "ownKeys_few": "{{count}} keys available to this team",
       "ownKeys_many": "{{count}} keys available to this team",
-      "residencyTitle": "Where models run"
+      "residencyTitle": "Where models run",
+      "homepageConfigured": "{{homepage}}",
+      "homepageDefault": "{{homepage}} (default)",
+      "switchTeam": "These are {{team}}’s settings. Switch to {{team}} to see and change them."
     },
     "inOrganization": "a team in {{organization}}",
     "inOrganizationTitle": "A team in {{organization}}",
@@ -658,13 +661,11 @@
     },
     "intro": {
       "personal": "Secrets available to you.",
-      "team": "Secrets available to this team.",
-      "organization": "Secrets available across this organisation."
+      "team": "Secrets available to this team."
     },
     "cascade": {
       "personal": "Higher-level secrets can override these values.",
-      "team": "Organisation secrets apply here too; team values can override them.",
-      "organization": "These values are inherited by teams and people unless overridden."
+      "team": "Organisation secrets apply here too; team values can override them."
     },
     "revoked": "Secret revoked.",
     "revokeFailed": "Could not revoke this secret.",
@@ -706,10 +707,6 @@
       "revoked": "Revoked"
     },
     "empty": {
-      "organization": {
-        "active": "No organisation secrets yet. Use “New secret” to add one everybody inherits.",
-        "revoked": "No organisation secret has been revoked."
-      },
       "personal": {
         "active": "No secrets reach you yet. Use “New secret” to save one of your own.",
         "revoked": "Nothing here has been revoked."
@@ -725,7 +722,14 @@
     "createDescription": "Create a secret for an integration. Its value is shown once and cannot be retrieved later.",
     "addKey": "Add a key",
     "whereFrom": "Where it comes from",
-    "revokeKeyTitle": "Revoke this key?"
+    "revokeKeyTitle": "Revoke this key?",
+    "availableTo": "Available to",
+    "audience": {
+      "personal": "Only me",
+      "project": "A project",
+      "team": "This team",
+      "organization": "The whole organisation"
+    }
   },
   "pairedAgents": {
     "lifecycle": {
@@ -1236,7 +1240,6 @@
     "accessCheckFailed": "Your organisation access could not be checked. Try again in a moment.",
     "checkingPolicy": "Checking who may see this policy…",
     "ownerModels": "Only the organisation owner or admin chooses the organisation’s models.",
-    "adminsTeamModels": "Only organisation owners and admins narrow a team’s models.",
     "ownerKeys": "Only the organisation owner or admin manages keys.",
     "adminsConnections": "Only organisation owners and admins manage company connections.",
     "ownerLocalPeople": "Only the organisation owner or admin manages the people on this install.",
@@ -1292,5 +1295,9 @@
     "privacy": "No names, account or device identifiers, message text, document titles, URLs or precise location. UnlikeOtherAI uses the connection IP briefly to find the country, then discards it. Google receives daily totals only.",
     "retentionTitle": "Storage and turning off",
     "retention": "Unsent counts stay in memory for up to ten minutes. Turning off clears them and the local date. Daily totals stay with UnlikeOtherAI for 395 days; Google event data for two months. Google aggregate reports may remain longer. Already combined totals cannot be removed for one person."
+  },
+  "adminContact": {
+    "askNamed": "Ask {{names}}.",
+    "askAnyone": "Ask an owner or admin of your organisation."
   }
 }

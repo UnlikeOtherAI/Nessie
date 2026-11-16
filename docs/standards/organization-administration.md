@@ -28,13 +28,14 @@ client domain. Missing client scope fails unavailable before sending a billing
 assertion. Assistant tools resolve the acting person's current membership
 and use `requireOrganizationAdminMember`; an enqueue-time role grants nothing.
 The UI uses `useIsOrganizationAdmin` for controls and query admission, and
-`OrganizationAdminGate` for shared refusals. Navigation and scope doorways use
-the same entitlement, independent of the active team.
+`OrganizationAdminGate` for shared refusals. Navigation and a team page's
+doorways use the same entitlement.
 
-The home for shared saved keys is **Admin → Keys** (`/admin/keys`). Every team
-has a doorway in **Overrides → Available keys**, selecting
-`/admin/keys?scope=team:<id>`. Both roles can create, rotate, revoke, lock and
-delegate shared keys. Personal keys remain in **Personal → Saved keys**.
+The home for shared saved keys is **Admin → Keys** (`/admin/keys`), one page
+for the organisation's keys and the working team's; the working team's page
+has a doorway in **Overrides → Available keys**. Both roles can create,
+rotate, revoke, lock and delegate shared keys, choosing in the form whether a
+new key is the team's or the whole organisation's. Personal keys remain in **Personal → Saved keys**.
 
 The same parity covers model catalogues, usage and budgets, audit,
 apps and connectors, execution environments, automations,

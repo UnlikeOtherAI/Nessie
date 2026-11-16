@@ -13,7 +13,7 @@ const SECURITY_TABS = ['keys', 'programs', 'sso', 'audit'] as const
 
 // The audit log's filters and its page belong to that tab's list: the
 // programs tab has no use for them, and coming back starts the trail afresh.
-const TAB_OWNED_PARAMS = [...AUDIT_FILTER_PARAMS, ...AUDIT_PAGE_PARAMS, 'scope', 'status'] as const
+const TAB_OWNED_PARAMS = [...AUDIT_FILTER_PARAMS, ...AUDIT_PAGE_PARAMS, 'status'] as const
 
 /** Organisation Security keeps keys, Nessie MCP, SSO and the audit trail together. */
 export const OrganizationSecurityPage = () => {

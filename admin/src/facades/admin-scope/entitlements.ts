@@ -2,26 +2,19 @@ import type { OrganizationAdministrationStatus } from '../organization/hooks'
 import i18n from '../../i18n/i18n'
 import {
   ORGANISATION_SCOPE,
-  teamScopedPath,
   teamScopeValue,
   type AdminScopeOption,
 } from '../../lib/admin-scope'
 import type { TeamRecord } from '../../lib/api-client'
 
 /**
- * Which scopes each scoped Organisation page offers a viewer, decided by the
- * API gate each scope's reads and writes carry — never by the team the
- * session happens to be in. A scope the viewer could use with more standing
- * is listed disabled with the reason; the page renders the switch, and a team
- * page's doorways read the same answer, so a doorway never opens a refusal.
+ * Which scopes People offers a viewer, decided by the API gate each scope's
+ * reads and writes carry — never by the team the session happens to be in. A
+ * scope the viewer could use with more standing is listed disabled with the
+ * reason.
  *
  * These are render gates only: every route re-resolves the caller's live role.
  */
-
-export type ScopeViewer = {
-  /** Owner or admin of the organisation — `requireOrgAdmin` on the API. */
-  isOrganizationAdmin: boolean
-}
 
 type ScopeTeam = Pick<TeamRecord, 'id' | 'name' | 'viewerIsMember'>
 
@@ -43,101 +36,6 @@ const teamOptions = (
     value: teamScopeValue(team.id),
     ...(unavailableReason ? { unavailableReason } : {}),
   }))
-
-/**
- * The teams AI models offers beside the organisation: the team the person is
- * working in — teams are wholly independent, so another team's narrowing is
- * not this screen's business — and a team the address already names, so a
- * team page's doorway (`?scope=team:<id>`) still opens. Order is kept.
- */
-export const currentTeamScopes = <T extends Pick<TeamRecord, 'id'>>(
-  teams: readonly T[],
-  currentTeamId: string | null,
-  requestedTeamId: string | null,
-): T[] => teams.filter((team) => team.id === currentTeamId || team.id === requestedTeamId)
-
-/** The choice a team page's doorway opens, for the one team it shows. */
-export const teamScopeOption = (
-  options: readonly AdminScopeOption[],
-  teamId: string,
-): AdminScopeOption | undefined =>
-  options.find((option) => option.value === teamScopeValue(teamId))
-
-/** A team page's row: the page it opens, or — greyed — who holds that page. */
-export type ScopeDoorway = { href: string } | { reason: string }
-
-/** Where a team page's doorway goes for this viewer, or who holds the page it would open. */
-export const teamDoorway = (
-  options: readonly AdminScopeOption[],
-  path: string,
-  teamId: string,
-): ScopeDoorway => {
-  const reason = teamScopeOption(options, teamId)?.unavailableReason
-  return reason ? { reason } : { href: teamScopedPath(path, teamId) }
-}
-
-/**
- * The own-computers row opens AI models at the team's scope, but the policy
- * there answers only the organisation-administration standing — the sign-in
- * provider's capability on a bound organisation, which owner or admin alone is
- * not. So the row is a doorway only with that standing and otherwise greyed
- * with the reason: never a live row into a refusal. On an unbound local
- * install the server's answer already allows a local owner or admin.
- */
-export const ownComputersDoorway = (
-  models: ScopeDoorway,
-  administration: OrganizationAdministrationStatus | undefined,
-): ScopeDoorway => {
-  if ('reason' in models || administration === 'allowed') return models
-  if (administration === 'forbidden') {
-    return { reason: scopeCopy('onlyOrgAdminPolicy', 'Only an organisation administrator sees or sets this policy.') }
-  }
-  return administration === 'unavailable'
-    ? { reason: scopeCopy('accessCheckFailed', 'Your organisation access could not be checked. Try again in a moment.') }
-    : { reason: scopeCopy('checkingPolicy', 'Checking who may see this policy…') }
-}
-
-/** Organisation and team model catalogues share the owner-or-admin management gate. */
-export const modelScopeOptions = (
-  viewer: ScopeViewer,
-  teams: readonly ScopeTeam[],
-): AdminScopeOption[] => [
-  organisationOption(
-    viewer.isOrganizationAdmin ? undefined : scopeCopy('ownerModels', 'Only the organisation owner or admin chooses the organisation’s models.'),
-  ),
-  ...teamOptions(
-    teams,
-    viewer.isOrganizationAdmin ? undefined : scopeCopy('adminsTeamModels', 'Only organisation owners and admins narrow a team’s models.'),
-  ),
-]
-
-/**
- * Keys. Saving or revoking a shared key is the organisation manager’s, at the
- * organisation and at every team alike (`canManageSecretScope`).
- */
-export const keyScopeOptions = (
-  viewer: ScopeViewer,
-  teams: readonly ScopeTeam[],
-): AdminScopeOption[] => {
-  const reason = viewer.isOrganizationAdmin ? undefined : scopeCopy('ownerKeys', 'Only the organisation owner or admin manages keys.')
-  return [organisationOption(reason), ...teamOptions(teams, reason)]
-}
-
-/**
- * Company connections. A team's shared mailboxes are managed by any owner or
- * admin (`MANAGER_ROLES` in the mailbox routes), and the lock list at the
- * organisation is read by anyone; owners and admins can connect company and
- * team cloud browser accounts, which their panel says in place.
- */
-export const connectionScopeOptions = (
-  viewer: ScopeViewer,
-  teams: readonly ScopeTeam[],
-): AdminScopeOption[] => {
-  const reason = viewer.isOrganizationAdmin
-    ? undefined
-    : scopeCopy('adminsConnections', 'Only organisation owners and admins manage company connections.')
-  return [organisationOption(reason), ...teamOptions(teams, reason)]
-}
 
 type PeopleViewer = {
   administration: OrganizationAdministrationStatus | undefined

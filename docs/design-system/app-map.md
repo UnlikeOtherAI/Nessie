@@ -526,7 +526,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 **admin/src/components/features/inference-models/home**
 
-[ModelProfilesScreen](../../admin/src/components/features/inference-models/home/ModelProfilesScreen.tsx), [ModelsHelpRail](../../admin/src/components/features/inference-models/home/ModelsHelpRail.tsx), [ModelsHome](../../admin/src/components/features/inference-models/home/ModelsHome.tsx), [ModelsScopeHome](../../admin/src/components/features/inference-models/home/ModelsScopeHome.tsx), [ProfileEditorDialog](../../admin/src/components/features/inference-models/home/ProfileEditorDialog.tsx)
+[ModelProfilesScreen](../../admin/src/components/features/inference-models/home/ModelProfilesScreen.tsx), [ModelsHelpRail](../../admin/src/components/features/inference-models/home/ModelsHelpRail.tsx), [ModelsHome](../../admin/src/components/features/inference-models/home/ModelsHome.tsx), [ModelsHomeScreen](../../admin/src/components/features/inference-models/home/ModelsHomeScreen.tsx), [ProfileEditorDialog](../../admin/src/components/features/inference-models/home/ProfileEditorDialog.tsx)
 
 **admin/src/components/features/kelpie**
 
