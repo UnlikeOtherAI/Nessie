@@ -49,12 +49,12 @@
       "Un proprietario o amministratore dell’organizzazione lo fa una volta sola. Consente la configurazione e nient’altro: non sceglie il computer né il modello di nessuno."
     ],
     "steps": [
-      "Apri <strong>Admin</strong> › <strong>Modelli IA</strong>, con la tua organizzazione selezionata sotto <strong>Modelli IA di chi</strong>.",
+      "Apri <strong>Admin</strong> › <strong>Modelli IA</strong>.",
       "In <strong>IA sui computer delle persone</strong>, attiva <strong>Consenti alle persone di usare l’IA sui propri computer</strong>. Ora dice <strong>Attivo per tutti</strong>.",
       "Per impedire a ogni team di cambiarlo per conto proprio, attiva anche <strong>Blocca IA sui computer delle persone per ogni team</strong>."
     ],
     "after": [
-      "Scegli un team sotto <strong>Modelli IA di chi</strong> per impostarlo solo per quel team. Un team non può attivare ciò che l’organizzazione ha disattivato, e un team impostato da un’organizzazione bloccata mostra <strong>Bloccato dall’organizzazione</strong>."
+      "La riga sotto, con il nome del team in cui stai lavorando, lo imposta solo per quel team. Per impostarlo per un altro team, passa prima a quel team. Un team non può attivare ciò che l’organizzazione ha disattivato, e quando l’organizzazione blocca l’impostazione, la riga del team non viene mostrata."
     ]
   },
   "plan": {

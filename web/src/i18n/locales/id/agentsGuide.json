@@ -82,7 +82,7 @@
     "figureAlt": "Halaman agen pada tab Tentang, dengan deretan tab dari Tentang sampai Lanjutan",
     "figureCaption": "Halaman agen. Setiap tab adalah satu bagian dari pengaturannya.",
     "assistantTitle": "Dapatkan bantuan untuk mengubah agen",
-    "assistant": "Pada agen yang Anda kelola, buka <strong>Asisten</strong> di ujung kanan bilah judul, atau dari <strong>Tindakan halaman lainnya</strong> di layar kecil. <strong>Kepala HR</strong> yang disorot terbuka lebih dulu. Mintalah ia mengubah instruksi, nama, peran, model, atau alat agen. Anda dapat beralih ke <strong>Bantuan</strong> untuk panduan tertulis atau <strong>Asisten</strong> untuk bantuan umum pada halaman. Menutup dan membuka kembali panel akan kembali ke Kepala HR dan tetap menyimpan percakapan serta pesan Anda yang belum selesai. Kepala HR tersedia setelah instruksi dimuat, kecuali pada Keterampilan dan Memori."
+    "assistant": "Pada agen yang Anda kelola, buka <strong>Asisten</strong> di ujung kanan bilah judul, atau dari <strong>Tindakan halaman lainnya</strong> di layar kecil. Pilih <strong>Kepala HR</strong>. Mintalah ia mengubah instruksi, nama, peran, model, atau alat agen. Anda dapat beralih ke <strong>Bantuan</strong> untuk panduan tertulis atau <strong>Asisten</strong> untuk bantuan umum pada halaman. Di perangkat ini, panel mengingat status terbuka atau tertutup dan pilihan Bantuan atau Asisten di semua halaman. Saat meninggalkan Kepala HR, Asisten umum ditampilkan. Percakapan dan pesan yang belum selesai tetap tersimpan. Kepala HR tersedia setelah instruksi dimuat, kecuali pada Keterampilan dan Memori."
   },
   "instructions": {
     "title": "Beri tahu apa yang harus dikerjakan",

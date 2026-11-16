@@ -372,9 +372,9 @@ test('every tab host resolves its tab through the one hook', () => {
     ['../src/pages/ToolsPage.tsx', 'source'],
     ['../src/pages/admin/AutomationsPage.tsx', 'tab'],
     ['../src/pages/admin/OrganizationPage.tsx', 'tab'],
-    ['../src/pages/admin/OrganizationSecurityPage.tsx', 'tab'],
+    ['../src/pages/settings/SecurityPage.tsx', 'tab'],
     ['../src/pages/AuditLogPage.tsx', 'outcome'],
-    // People, AI models, Company connections and Keys share the one switch.
+    // People alone keeps a scope switch.
     ['../src/components/features/settings/useAdminScope.tsx', 'scope'],
     ['../src/components/features/inference-models/home/ModelsTabs.tsx', 'tab'],
     ['../src/pages/admin/TeamPage.tsx', 'tab'],

@@ -6,10 +6,12 @@ import { call, eventually, request } from './http.mjs'
 import { RUN_ANSWER } from './model.mjs'
 import { DOCUMENT, INSTRUCTIONS, PROCEDURE, RULES } from './seed.mjs'
 
-export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token) => {
+export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token, visibility = 'team') => {
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id } })
-  assert.deepEqual([agent.ownerUserId, agent.teamId, agent.organizationId, agent.model, agent.provider],
-    [ownerId, scope.teamId, scope.organizationId, 'store-installed', 'openai'])
+  assert.equal(agent.visibility, visibility, `hired ${visibility === 'private' ? 'just for its owner' : 'for the team'}`)
+  assert.deepEqual(
+    [agent.ownerUserId, agent.teamId, agent.organizationId, agent.modelTier, agent.model, agent.provider],
+    [ownerId, scope.teamId, scope.organizationId, 'medium', null, null], 'the chosen level, never a named pair')
   assert.equal(agent.systemPrompt, null, 'the canonical documents own instructions')
   assert.equal(agent.speakingStyle, null, 'the canonical documents own working rules')
   const origin = await prisma.agentListingInstall.findUniqueOrThrow({ where: { agentId: id } })
@@ -27,7 +29,8 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
       ['import', 'unverified_import', 'user', ownerId])
     assert.equal(version.basisScopes.length, 0)
     assert.equal(version.disclosureSources.length, 0)
-    const response = await fetch(`${API_URL}/api/knowledge-base/attachments/${version.attachmentId}/download`,
+    // A version's bytes are read through that exact version's download, which rechecks its disclosure.
+    const response = await fetch(`${API_URL}/api/knowledge-base/pages/${page.id}/versions/${version.id}/download`,
       { headers: { authorization: `Bearer ${token}` } })
     assert.equal(response.status, 200)
     const text = await response.text()
@@ -41,8 +44,8 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
   assert.equal(document.publishedVersion.basisScopes.length, 0)
   assert.equal(document.publishedVersion.disclosureSources.length, 0)
   assert.ok(document.publishedVersion.attachmentId, 'the added document is a reachable artifact')
-  const documentResponse = await fetch(`${API_URL}/api/knowledge-base/attachments/`
-    + `${document.publishedVersion.attachmentId}/download`, { headers: { authorization: `Bearer ${token}` } })
+  const documentResponse = await fetch(`${API_URL}/api/knowledge-base/pages/${document.id}/versions/`
+    + `${document.publishedVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })
   assert.equal(documentResponse.status, 200)
   assert.equal(await documentResponse.text(), `# Handover method\n\n${DOCUMENT}`)
   const schedules = await prisma.agentTrigger.findMany({ where: { agentId: id } })
@@ -54,7 +57,16 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
   assert.deepEqual([memories[0].teamId, memories[0].organizationId, memories[0].privateToAgentId],
     [scope.teamId, scope.organizationId, id])
   assert.equal(memories[0].metadata.memory_origin, 'agent_store_install')
-  assert.equal(await prisma.agentBinding.count({ where: { agentId: id } }), 0)
+  // A team hire is in no room yet; a private hire lives in its own home, and its learning stays there.
+  const bindings = await prisma.agentBinding.findMany({ include: { channel: true }, where: { agentId: id } })
+  if (visibility === 'private') {
+    assert.equal(bindings.length, 1)
+    assert.deepEqual([bindings[0].channel.type, bindings[0].channel.visibility], ['dm', 'private'])
+    assert.deepEqual([memories[0].audienceType, memories[0].audienceId], ['channel', bindings[0].channelId])
+  } else {
+    assert.equal(bindings.length, 0)
+    assert.deepEqual([memories[0].audienceType, memories[0].audienceId], ['team', scope.teamId])
+  }
   assert.equal(await prisma.run.count({ where: { agentId: id } }), 0)
   assert.equal(await prisma.toolGrant.count({ where: { agentId: id } }), 0)
   return memories[0].id
@@ -64,8 +76,8 @@ export const invisible = async (slug, token, itemId) => {
   for (const suffix of ['', '/items', `/items/${itemId}`, '/avatar', '/install-plan', '/install']) {
     const result = await request(`/api/agent-store/listings/${slug}${suffix}`, {
       ...(suffix === '/install' ? { body: { apps: [], include: { checklists: true,
-        documents: true, learned: true, schedules: true }, model: 'store-installed',
-      modelSubscriptionId: null, name: 'Forbidden install', provider: 'openai', tools: [], visibility: 'team' },
+        documents: true, learned: true, schedules: true }, modelTier: 'medium',
+      modelSubscriptionId: null, name: 'Forbidden install', tools: [], visibility: 'team' },
       method: 'POST' } : {}), token,
     })
     assert.equal(result.status, 404, `${suffix}: ${JSON.stringify(result.body)}`)
@@ -89,8 +101,10 @@ export const runRecalls = async (prisma, model, scope, ownerToken, installer, ag
       where: { agentId, createdAt: { gte: startedAt }, threadId: channel.defaultThreadId } })
     assert.ok(run, 'the addressed agent started a durable run')
     assert.equal(run.status, 'completed', `run ${run.id}: ${run.status} ${run.errorMessage ?? ''}`)
-    const inference = model.calls.slice(before).filter((entry) => entry.body.model === 'store-installed')
-    assert.ok(inference.some((entry) => JSON.stringify(entry.body.messages).includes(PROCEDURE)),
+    // The Medium level runs on the deployment's model, `store-source` (NESSIE_MODEL_NAME).
+    const inference = model.calls.slice(before).filter((entry) => entry.body.model === 'store-source')
+    assert.ok(inference.some((entry) => JSON.stringify([entry.body.messages, entry.body.input, entry.body.instructions])
+      .includes(PROCEDURE)),
       'the real worker inference request recalls the seeded procedure')
     return run.id
   }, 120_000)

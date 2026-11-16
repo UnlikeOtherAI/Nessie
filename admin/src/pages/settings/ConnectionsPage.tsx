@@ -207,7 +207,7 @@ const ConnectedAccounts = () => {
             <KelpiePanel />
             {accounts.isLoading || accounts.isError || rows.length > 0
               ? list(t('page.browserAccountLabel'), '')
-              : <CloudBrowserPanel scope="user" teamId={me?.context.teamId ?? null} />}
+              : <CloudBrowserPanel levels={[{ scope: 'user', teamId: me?.context.teamId ?? null }]} />}
             <MyBrowserLoginsPanel />
           </>
         ) : null}

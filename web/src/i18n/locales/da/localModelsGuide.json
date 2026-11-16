@@ -49,12 +49,12 @@
       "En organisationsejer eller administrator gør dette én gang. Det tillader opsætningen og intet mere: ingen computer eller model vælges af det."
     ],
     "steps": [
-      "Åbn <strong>Admin</strong> › <strong>AI-modeller</strong>, med din organisation valgt under <strong>Hvis AI-modeller</strong>.",
+      "Åbn <strong>Admin</strong> › <strong>AI-modeller</strong>.",
       "Under <strong>AI på folks egne computere</strong> slår du <strong>Lad folk bruge AI på deres egne computere</strong> til. Den står nu til <strong>Til for alle</strong>.",
       "For at forhindre hvert team i at ændre det selv, slå også <strong>Lås AI på folks egne computere for alle teams</strong> til."
     ],
     "after": [
-      "Vælg et team under <strong>Hvis AI-modeller</strong> for kun at sætte det for det team. Et team kan ikke slå til, hvad organisationen har slået fra, og et team, der er sat af en låst organisation, viser <strong>Låst af organisationen</strong>."
+      "Rækken under den, opkaldt efter det team, du arbejder i, sætter det kun for det team. Hvis du vil sætte det for et andet team, skal du først skifte til det team. Et team kan ikke slå til, hvad organisationen har slået fra, og når organisationen låser indstillingen, vises teamets række ikke."
     ]
   },
   "plan": {

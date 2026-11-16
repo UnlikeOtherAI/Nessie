@@ -92,7 +92,7 @@ runDatabaseTest('a teammate runs a team agent on its owner\'s computer only whil
   const shared = await resolveRunLocalInferenceBinding(f.deps, f.context)
   assert.equal(shared.kind, 'local', JSON.stringify(shared))
   assert.equal(shared.kind === 'local' && shared.binding.bindingId, f.stored.id)
-  assert.equal(await authorizeLocalInferenceRecipient(f.deps, f.context), true,
+  assert.deepEqual(await authorizeLocalInferenceRecipient(f.deps, f.context), { allowed: true },
     'the teammate is the sender of a public team room\'s prompt')
   const stillShared = shared.kind === 'local' ? shared.binding.sourceStillAuthorized : undefined
   assert(stillShared)
@@ -111,5 +111,6 @@ runDatabaseTest('the owner\'s own run never needs the share, and a private agent
   f.context.originalHumanActor = f.teammateActor
   assert.equal((await resolveRunLocalInferenceBinding(f.deps, f.context)).kind, 'unavailable')
   f.context.agent.visibility = 'private'
-  assert.equal(await authorizeLocalInferenceRecipient(f.deps, f.context), false)
+  assert.deepEqual(await authorizeLocalInferenceRecipient(f.deps, f.context),
+    { allowed: false, reason: 'sender_refused' })
 })

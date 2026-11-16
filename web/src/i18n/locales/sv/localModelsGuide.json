@@ -49,12 +49,12 @@
       "En ägare eller administratör i organisationen gör detta en gång. Det tillåter uppsättningen och ingenting mer: ingens dator eller modell väljs av det."
     ],
     "steps": [
-      "Öppna <strong>Admin</strong> › <strong>AI-modeller</strong>, med din organisation vald under <strong>Vems AI-modeller</strong>.",
+      "Öppna <strong>Admin</strong> › <strong>AI-modeller</strong>.",
       "Under <strong>AI på människors egna datorer</strong> slår du på <strong>Låt personer använda AI på sina egna datorer</strong>. Det står nu <strong>På för alla</strong>.",
       "För att hindra varje team från att ändra det för sig självt, slå också på <strong>Lås AI på människors egna datorer för alla team</strong>."
     ],
     "after": [
-      "Välj ett team under <strong>Vems AI-modeller</strong> för att bara ställa in det för det teamet. Ett team kan inte slå på det organisationen stängt av, och ett team som ställts in av en låst organisation visar <strong>Låst av organisationen</strong>."
+      "Raden under, uppkallad efter det team du arbetar i, ställer in det bara för det teamet. Om du vill ställa in det för ett annat team byter du först till det teamet. Ett team kan inte slå på det organisationen stängt av, och när organisationen låser inställningen visas inte teamets rad."
     ]
   },
   "plan": {

@@ -82,7 +82,7 @@
     "figureAlt": "Síða umboðsmanns á flipanum Um, með röð flipa frá Um til Ítarlegt",
     "figureCaption": "Síða umboðsmanns. Hver flipi er einn hluti uppsetningarinnar.",
     "assistantTitle": "Fáðu hjálp við að breyta umboðsmanni",
-    "assistant": "Á umboðsmanni sem þú stýrir opnarðu <strong>Aðstoðarmann</strong> lengst til hægri á titilstikunni, eða úr <strong>Fleiri aðgerðum á síðu</strong> á litlum skjá. Auðkenndi <strong>Mannauðsstjórinn</strong> opnast fyrst. Biddu hann um að breyta fyrirmælum, nafni, hlutverki, líkani eða verkfærum umboðsmannsins. Þú getur skipt yfir í <strong>Hjálp</strong> fyrir skriflegar leiðbeiningar eða <strong>Aðstoðarmann</strong> fyrir almenna hjálp við síðuna. Þegar þú lokar glugganum og opnar hann aftur ferðu aftur til mannauðsstjórans og samtal þitt og ókláruð skilaboð haldast. Mannauðsstjórinn er tiltækur þegar fyrirmælin hafa hlaðist, nema á Færni og Minningum."
+    "assistant": "Á umboðsmanni sem þú stýrir opnarðu <strong>Aðstoðarmann</strong> lengst til hægri á titilstikunni, eða úr <strong>Fleiri aðgerðum á síðu</strong> á litlum skjá. Veldu <strong>Mannauðsstjórinn</strong>. Biddu hann um að breyta fyrirmælum, nafni, hlutverki, líkani eða verkfærum umboðsmannsins. Þú getur skipt yfir í <strong>Hjálp</strong> fyrir skriflegar leiðbeiningar eða <strong>Aðstoðarmann</strong> fyrir almenna hjálp við síðuna. Á þessu tæki man spjaldið á öllum síðum hvort það er opið eða lokað og hvort þú valdir Hjálp eða Aðstoðarmann. Þegar þú ferð úr Mannauðsstjóranum birtist almenni Aðstoðarmaðurinn. Samtalið og ólokin skilaboð varðveitast. Mannauðsstjórinn er tiltækur þegar fyrirmælin hafa hlaðist, nema á Færni og Minningum."
   },
   "instructions": {
     "title": "Segðu honum hvað hann á að gera",

@@ -147,6 +147,26 @@ organisation API routes remain reachable for recovery and switching to another
 organisation; invitation and supplier boundaries retain their own payment
 checks. Local installations without UOA retain their existing local authority.
 
+**The hook reuses an allowed answer, never a hold.** Every authenticated request
+passes the hook, so asking UOA each time made one UOA round trip (about 0.4 to
+0.7 s in production) the floor of every request, and a page's parallel requests
+one UOA transaction each. Each API instance therefore keeps UOA's *allowed*
+answer for the exact subject, credential epoch and custody reference it was
+read for, until the earlier of the projection's own 30-second freshness (the
+same bound `getUoaBillingAccess` enforces on `generated_at`) and any deadline
+it names. Concurrent reads of one subject share one call; a UOA revocation
+signal (`invalidateUoaLiveCaches`) drops every entry. A held answer is never
+reused, so the next request after payment asks again. An organisation UOA has
+just held can keep working for at most 30 seconds on an instance that read it
+as allowed; seat deadlines are measured in hours, and a failed read already
+lets work continue. `/api/billing/access` itself always reads afresh
+(`api/src/services/billing-access-reuse.ts`).
+
+**The shell does not withhold the page while the answer is on its way.** The
+page's own reads start beside `/api/billing/access`; the API refuses them with
+402 while access is held, and the hold page replaces the work as soon as UOA's
+answer says held.
+
 **Only UOA's answer holds access.** A read of the projection that fails (UOA
 unreachable, an expired assurance, an invalid response) is not that answer: the
 API hook logs the failure and lets the request continue, and the shell keeps its

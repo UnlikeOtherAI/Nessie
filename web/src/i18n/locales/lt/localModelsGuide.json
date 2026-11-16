@@ -49,12 +49,12 @@
       "Organizacijos savininkas ar administratorius tai atlieka vieną kartą. Tai leidžia nustatymą ir nieko daugiau: niekieno kompiuterio ar modelio jis nepasirenka."
     ],
     "steps": [
-      "Atidarykite <strong>Administravimas</strong> › <strong>DI modeliai</strong>, pasirinkę savo organizaciją skiltyje <strong>Čia DI modeliai</strong>.",
+      "Atidarykite <strong>Administravimas</strong> › <strong>DI modeliai</strong>.",
       "Skiltyje <strong>DI žmonių kompiuteriuose</strong> įjunkite <strong>Leisti žmonėms naudoti DI savo kompiuteriuose</strong>. Dabar rašoma <strong>Įjungta visiems</strong>.",
       "Kad kiekviena komanda to nekeistų pati, įjunkite ir <strong>Užrakinti DI žmonių kompiuteriuose visoms komandoms</strong>."
     ],
     "after": [
-      "Pasirinkite komandą skiltyje <strong>Čia DI modeliai</strong>, kad nustatytumėte tik tai komandai. Komanda negali įjungti to, ką organizacija išjungė, o komanda, nustatyta užrakintos organizacijos, rodo <strong>Užrakino organizacija</strong>."
+      "Eilutė po ja, pavadinta pagal komandą, kurioje dirbate, nustato tai tik tai komandai. Norėdami nustatyti kitai komandai, pirmiausia perjunkite į tą komandą. Komanda negali įjungti to, ką organizacija išjungė, o kai organizacija užrakina nustatymą, komandos eilutė nerodoma."
     ]
   },
   "plan": {

@@ -82,7 +82,7 @@
     "figureAlt": "Bir ajanın Hakkında sekmesindeki sayfası; Hakkında’dan Gelişmiş’e kadar sekmeler sırasında",
     "figureCaption": "Bir ajanın sayfası. Her sekme kurulumunun bir parçasıdır.",
     "assistantTitle": "Bir ajanı değiştirmek için yardım alın",
-    "assistant": "Yönettiğiniz bir ajanda, başlık çubuğunun en sağındaki <strong>Asistan</strong>’ı açın ya da küçük bir ekranda <strong>Diğer sayfa işlemleri</strong>’nden açın. Vurgulanan <strong>İK Müdürü</strong> önce açılır. Ajanın talimatlarını, adını, rolünü, modelini ya da araçlarını değiştirmesini isteyin. Yazılı rehberlik için <strong>Yardım</strong>’a, sayfayla ilgili genel yardım için <strong>Asistan</strong>’a geçebilirsiniz. Paneli kapatıp yeniden açmak sizi İK Müdürü’ne döndürür ve sohbetinizi ile yarım kalan mesajınızı korur. İK Müdürü, talimatlar yüklendikten sonra kullanılabilir; Beceriler ve Hatıralar sekmeleri hariç."
+    "assistant": "Yönettiğiniz bir ajanda, başlık çubuğunun en sağındaki <strong>Asistan</strong>’ı açın ya da küçük bir ekranda <strong>Diğer sayfa işlemleri</strong>’nden açın. Seçin: <strong>İK Müdürü</strong>. Ajanın talimatlarını, adını, rolünü, modelini ya da araçlarını değiştirmesini isteyin. Yazılı rehberlik için <strong>Yardım</strong>’a, sayfayla ilgili genel yardım için <strong>Asistan</strong>’a geçebilirsiniz. Bu cihazda panel tüm sayfalarda açık veya kapalı durumunu ve Yardım ya da Asistan seçiminizi hatırlar. İK Müdürü’nden ayrılınca genel Asistan görünür. Sohbetiniz ve yarım kalan mesajınız korunur. İK Müdürü, talimatlar yüklendikten sonra kullanılabilir; Beceriler ve Hatıralar sekmeleri hariç."
   },
   "instructions": {
     "title": "Ona ne yapacağını söyleyin",

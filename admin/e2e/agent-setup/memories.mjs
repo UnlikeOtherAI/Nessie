@@ -64,7 +64,7 @@ try {
       await chooseTab('Advanced')
       await page.getByTestId('agent-advanced-memories').click()
       await page.getByTestId('agent-memories').waitFor()
-      assert.equal(await page.getByRole('button', { name: 'Open Design Assistant', exact: true }).count(), 0)
+      assert.equal(await page.getByRole('button', { name: 'Open Head of HR', exact: true }).count(), 0)
       assert.ok((await page.evaluate(() => window.__agentSetupRouter.state.location.search)).includes('tab=memories'))
       await page.evaluate(() => window.__fixtureOpenRoute('/admin/agents'))
       await page.waitForFunction(() => window.__agentSetupRouter.state.location.pathname === '/admin/agents')

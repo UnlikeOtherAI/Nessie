@@ -49,12 +49,12 @@
       "Um proprietário ou administrador da organização faz isto uma vez. Permite a configuração e nada mais: não escolhe o computador nem o modelo de ninguém."
     ],
     "steps": [
-      "Abra <strong>Admin</strong> › <strong>Modelos de IA</strong>, com a sua organização selecionada em <strong>Modelos de IA de quem</strong>.",
+      "Abra <strong>Admin</strong> › <strong>Modelos de IA</strong>.",
       "Em <strong>IA nos computadores próprios das pessoas</strong>, ative <strong>Permitir que as pessoas usem IA nos seus próprios computadores</strong>. Passa a indicar <strong>Ativo para todos</strong>.",
       "Para impedir que cada equipa a altere por conta própria, ative também <strong>Bloquear IA nos computadores próprios das pessoas para todas as equipas</strong>."
     ],
     "after": [
-      "Escolha uma equipa em <strong>Modelos de IA de quem</strong> para a definir apenas para essa equipa. Uma equipa não pode ativar o que a organização desativou, e uma equipa definida por uma organização bloqueada mostra <strong>Bloqueado pela organização</strong>."
+      "A linha abaixo, com o nome da equipa em que está a trabalhar, define-o apenas para essa equipa. Para o definir para outra equipa, mude primeiro para essa equipa. Uma equipa não pode ativar o que a organização desativou, e quando a organização bloqueia a definição, a linha da equipa não é apresentada."
     ]
   },
   "plan": {

@@ -4,19 +4,23 @@ import { SiteAgentContext, SiteAgentDrawerContext, type SiteAgentMode, type Site
 import { createSiteAgentRailStore } from '../../src/providers/site-agent-rail-store'
 import { SiteAgentGlobalRail } from '../../src/components/shared/SiteAgentGlobalRail'
 import { useTabParam } from '../../src/navigation/useTabParam'
+import { useHelpRailMode, useHelpRailPreference } from '../../src/hooks/useHelpRailPreference'
 
 /** Existing real-page fixtures can opt into the shared assistant, without model calls. */
 export const AssistantFixtureProvider = ({ children }: { children: ReactNode }) => {
   const path = useLocation().pathname
   const [store] = useState(createSiteAgentRailStore)
   const [enabled] = useState(() => new URLSearchParams(window.location.search).get('assistantFixture') === '1')
-  const [mode, rememberMode] = useTabParam('assistant', ['help', 'chat', 'page'] as const, 'page')
+  const [routeMode, selectRouteMode] = useTabParam('assistant', ['help', 'chat', 'page'] as const, 'page')
+  const [initialMode] = useState(routeMode)
+  const { mode, setMode: rememberMode } = useHelpRailMode(initialMode, path)
   const [chatOpen, setChatOpen] = useState(false)
   const setMode = (next: SiteAgentMode) => {
     rememberMode(next)
+    selectRouteMode(next)
     setChatOpen(next === 'chat')
   }
-  const [fallbackOpen, setFallbackOpen] = useState(false)
+  const { open: fallbackOpen, setOpen: setFallbackOpen } = useHelpRailPreference()
   const registerRail = useCallback((id: string, rail: SiteAgentRail) => store.registerRail(id, rail), [store])
   const show = (next: SiteAgentMode) => {
     setMode(next)

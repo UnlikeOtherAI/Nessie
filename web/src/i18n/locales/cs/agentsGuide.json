@@ -82,7 +82,7 @@
     "figureAlt": "Stránka agenta na kartě O agentovi s řadou karet od O agentovi po Pokročilé",
     "figureCaption": "Stránka agenta. Každá záložka je jedna část jeho nastavení.",
     "assistantTitle": "Požádejte o pomoc se změnou agenta",
-    "assistant": "U agenta, který spravujete, otevřete <strong>Asistenta</strong> úplně vpravo v liště nadpisu, nebo v nabídce <strong>Další akce stránky</strong> na malé obrazovce. Nejdřív se otevře zvýrazněná <strong>Vedoucí HR</strong>. Požádejte ji, aby změnila pokyny, jméno, roli, model nebo nástroje agenta. Pro písemné návody můžete přepnout na <strong>Nápovědu</strong> nebo na <strong>Asistenta</strong> pro obecnou pomoc se stránkou. Zavřením a znovuotevřením panelu se vrátíte k Vedoucí HR a zachová se vaše konverzace i nedokončená zpráva. Vedoucí HR je k dispozici, jakmile se načtou pokyny, kromě záložek Dovednosti a Paměť."
+    "assistant": "U agenta, který spravujete, otevřete <strong>Asistenta</strong> úplně vpravo v liště nadpisu, nebo v nabídce <strong>Další akce stránky</strong> na malé obrazovce. Vyberte <strong>Vedoucí HR</strong>. Požádejte ho, aby změnil pokyny, jméno, roli, model nebo nástroje agenta. Pro písemné návody můžete přepnout na <strong>Nápovědu</strong> nebo na <strong>Asistenta</strong> pro obecnou pomoc se stránkou. Panel si na tomto zařízení pamatuje otevření či zavření a volbu Nápovědy nebo Asistenta napříč všemi stránkami. Po opuštění Vedoucího HR se zobrazí běžný Asistent. Konverzace i rozepsaná zpráva zůstanou zachované. Vedoucí HR je k dispozici, jakmile se načtou pokyny, kromě záložek Dovednosti a Paměť."
   },
   "instructions": {
     "title": "Řekněte mu, co má dělat",

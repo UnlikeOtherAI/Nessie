@@ -1,8 +1,8 @@
 {
-  "scopeLabel": "Whose AI models",
   "intro": {
     "organisation": "Choose where your organisation’s AI models may run.",
-    "team": "Choose where AI models used by the {{team}} team may run."
+    "manager": "Choose where AI models may run for your organisation and for {{team}}.",
+    "reader": "The AI models people in {{team}} can use."
   },
   "rows": {
     "label": "Settings",
@@ -13,7 +13,6 @@
       "off": "Off",
       "onEveryone": "On for everyone",
       "onTeam": "On for {{team}}",
-      "lockedAbove": "Locked by the organisation",
       "lock": "Lock AI on people’s own computers for every team",
       "turnOn": "Let people use AI on their own computers",
       "turnOff": "Stop people using AI on their own computers",
@@ -21,7 +20,12 @@
       "unavailable": "We couldn’t check whether you may set this. Try again in a moment.",
       "forbidden": "Only an organisation administrator sees or sets this.",
       "saved": "AI on people’s own computers saved.",
-      "saveFailed": "AI on people’s own computers could not be saved."
+      "saveFailed": "AI on people’s own computers could not be saved.",
+      "sameAsOrganisation": "Same as the organisation",
+      "offTeam": "Off for {{team}}",
+      "teamTitle": "AI on people’s own computers in {{team}}",
+      "teamTurnOn": "Let people in {{team}} use AI on their own computers",
+      "teamTurnOff": "Stop people in {{team}} using AI on their own computers"
     }
   },
   "models": {
@@ -63,8 +67,6 @@
     },
     "home": {
       "whoDecides": "Who decides",
-      "whoDecidesOrganisation": "Whoever runs this Nessie chooses the model behind each level. Owners and admins of the organisation choose where those models may run. A team can choose somewhere narrower, never wider. The team beside Organisation is the one you are working in.",
-      "whoDecidesTeam": "{{team}} can choose somewhere narrower than the organisation, never wider. Owners and admins change the organisation’s choice on the Organisation tab.",
       "residency": "Where models run",
       "residencyText": "Each model runs on its provider’s computers. Europe only keeps the organisation’s models in the European Union. Europe and United States adds providers hosted in the United States. Anywhere adds every other provider, including ones hosted in China. The two narrower choices use only providers whose location Nessie knows.",
       "levels": "Levels",
@@ -77,7 +79,8 @@
       "runsOn": "Runs on",
       "runsOnMeaning": "the model that answers for a level here.",
       "ownModel": "A person’s own model",
-      "ownModelMeaning": "a model on someone’s own computer, or an AI plan they pay for themselves. The organisation neither chooses it nor pays for it."
+      "ownModelMeaning": "a model on someone’s own computer, or an AI plan they pay for themselves. The organisation neither chooses it nor pays for it.",
+      "whoDecidesText": "Whoever runs this Nessie chooses the model behind each level. Owners and admins of the organisation choose where those models may run, and can choose somewhere narrower, never wider, for the team they are working in. To change another team’s choice, switch to that team."
     },
     "plan": {
       "what": "What a level is",
@@ -203,8 +206,6 @@
     "models": "Models: {{models}}.",
     "unavailable": "No model is set up for this on this Nessie. Ask whoever runs it.",
     "sameAsOrganisation": "Same as the organisation ({{residency}})",
-    "lockedByOrganisation": "The organisation has set {{residency}} for every team.",
-    "nothingNarrower": "The organisation allows {{residency}}, which is already the narrowest choice.",
     "lock": "Lock where models run for every team",
     "lockDetail": "When off, an owner or admin can choose somewhere narrower for a team.",
     "saved": "Where models run saved.",
@@ -214,7 +215,9 @@
     "confirmBodyOrganisation": "From its next run, every agent on the organisation’s models uses the models for this choice. Teams that chose somewhere narrower keep their choice. Agents on a person’s own model are not affected.",
     "confirmBodyTeam": "From its next run, every agent in {{team}} on the organisation’s models uses the models for this choice. Agents on a person’s own model are not affected.",
     "confirm": "Change",
-    "notChosen": "Nothing has been chosen yet, so {{residency}} applies."
+    "notChosen": "Nothing has been chosen yet, so {{residency}} applies.",
+    "teamTitle": "Where models run for {{team}}",
+    "inForce": "{{team}} uses {{residency}}."
   },
   "levels": {
     "title": "Levels people choose from",
