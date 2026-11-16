@@ -143,6 +143,9 @@ HTTP 401 enters the existing rejected-credential reconnect path; HTTP 403
 reports permission refusal without treating it as token revocation. HTTP 429
 asks the caller to try later; there is no hidden retry loop. A timeout, invalid
 JSON or oversized response is a bounded failure.
+First-party probes preserve typed HTTP 401 as `MCP_INSTANCE_PROBE_AUTH_REJECTED`
+rather than the generic unreachable/probe-failure code. The Odoo and Analytics
+probe also preserve HTTP 403 as `MCP_INSTANCE_PROBE_ACCESS_DENIED`.
 
 With `DATABASE_URL` exported for an isolated migrated database, run:
 

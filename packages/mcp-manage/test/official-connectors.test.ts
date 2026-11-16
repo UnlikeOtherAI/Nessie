@@ -167,3 +167,18 @@ test('only 401 invokes credential recovery; errors and oversized bodies never ex
     assert.equal(huge.success, false)
   }
 })
+
+test('official probes distinguish credential rejection from access refusal without exposing provider diagnostics', async () => {
+  for (const provider of ['odoo', 'google-analytics'] as const) {
+    for (const status of [401, 403] as const) {
+      const probe = await probeFirstPartyConnection({ provider,
+        instance: { credentialRef: 'secret_synthetic', transportConfig: {} },
+        secretResolver: { resolve: async () => provider === 'odoo' ? odoo : token },
+        http: wire(status, { error: token }).http,
+      })
+      assert.equal(probe.ok, false)
+      assert.equal(probe.authStatusCode, status)
+      assert.equal(probe.error?.includes(token), false)
+    }
+  }
+})
