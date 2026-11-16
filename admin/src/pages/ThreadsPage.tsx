@@ -47,7 +47,7 @@ export const ThreadsPage = () => {
     icon: 'check',
     id: 'mark-all-read',
     label: tChannels('threadInbox.markAllRead'),
-    onSelect: () => markAllRead.mutate(),
+    onSelect: () => markAllRead.markRead(),
     priority: 70,
   } satisfies PageHeaderAction] : []), {
     checked: unreadOnly,

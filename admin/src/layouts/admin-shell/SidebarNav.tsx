@@ -139,7 +139,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
   const model = buildChannelsMenuModel({
     ...shown,
     openFromMenu: (to, state) => navigation?.openFromMenu(to, state),
-    onMarkRoomsRead: (channelIds) => markRoomsRead.mutate(channelIds),
+    onMarkRoomsRead: (channelIds) => markRoomsRead.markRead(channelIds),
     collapsedProjectIds,
     getPresence,
     navigationStyle,
