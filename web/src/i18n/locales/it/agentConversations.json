@@ -26,7 +26,8 @@
       "Aggiungi un agente condiviso a un canale da <strong>Dettagli</strong> → <strong>Agenti</strong> del canale. Gli agenti privati lavorano solo nella conversazione privata del loro proprietario.",
       "Menziona l’agente con <strong>@</strong> per chiedergli qualcosa. In un canale con altre persone risponde nella discussione sotto il tuo messaggio, così la chat principale resta leggibile; in una conversazione con te soltanto, risponde nella chat principale.",
       "Mentre lavora a partire da un messaggio, quel messaggio riporta una reazione 👀.",
-      "Senza menzione, Jev, il modello decisionale di Nessie, valuta se un messaggio richiede un agente. <strong>Dettagli</strong> → <strong>Come rispondono gli agenti</strong> imposta queste scelte per il canale: quali reazioni gli agenti possono usare e quali decisioni portano a un lavoro di follow-up."
+      "Senza menzione, Jev, il modello decisionale di Nessie, valuta se un messaggio richiede un agente. <strong>Dettagli</strong> → <strong>Come rispondono gli agenti</strong> imposta queste scelte per il canale: quali reazioni gli agenti possono usare e quali decisioni portano a un lavoro di follow-up.",
+      "Quando un agente ti menziona con <strong>@</strong>, o pubblica una scheda che indica te per la risposta, ricevi una voce nella tua campanella e la stessa notifica sui tuoi dispositivi di quando ti menziona una persona. <strong>Impostazioni › Notifiche › Menzioni</strong> attiva o disattiva la notifica sui dispositivi. Anche silenziare il canale la ferma; la voce nella campanella resta."
     ]
   },
   "watch": {
