@@ -38,8 +38,10 @@ export const publish = async (person, sourceId, token, audience) => {
     const changeNote = page.getByLabel('What changed')
     if (await changeNote.count()) await changeNote.fill('The handover method is ready for other organisations.')
   }
-  await page.getByLabel('Summary').fill('Helps finish work and prepare a clear handover.')
-  await page.getByLabel('Description').fill('A careful assistant with a repeatable handover procedure.')
+  // The listing's own fields, inside the publish step: the agent page behind it has a "Description" field too.
+  const choose = page.getByTestId('publish-step-choose').getByTestId('publish-listing-fields')
+  await choose.getByLabel('Summary').fill('Helps finish work and prepare a clear handover.')
+  await choose.getByLabel('Description').fill('A careful assistant with a repeatable handover procedure.')
   const prepared = page.waitForResponse((response) => response.request().method() === 'POST'
     && response.url().endsWith(`/api/agents/${sourceId}/store/versions`))
   await (await headerAction(page, 'Prepare for publishing')).click()
