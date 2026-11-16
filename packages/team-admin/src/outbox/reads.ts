@@ -9,14 +9,14 @@ import {
   type OutboxViewCounts,
 } from '@nessie/schemas'
 
-import { OutboxError, type OutboxDb, type OutboxScope } from './errors.js'
+import { OutboxError, type OutboxDb, type OutboxScope, type OutboxTeamScope } from './errors.js'
 import { outboxItemInclude, outboxListWhere, outboxReadableWhere, type OutboxItemRow } from './rows.js'
 
 /**
  * What a reader sees of the Outbox (docs/standards/clients-outbox.md): the
  * size of each list, the requests with messages waiting, one list's items in
  * the order a person works them, and one request for its card. Every read is
- * the reader's own items in the selected team.
+ * inside the selected team, where every member reads every item.
  */
 
 const emptyCounts = (): OutboxViewCounts => ({ scheduled: 0, sent: 0, skipped: 0, to_review: 0, with_agent: 0 })
@@ -30,7 +30,7 @@ const countsOf = (groups: ReadonlyArray<{ status: string; _count: { _all: number
   return counts
 }
 
-export const outboxSummary = async (db: OutboxDb, scope: OutboxScope): Promise<OutboxSummary> => {
+export const outboxSummary = async (db: OutboxDb, scope: OutboxTeamScope): Promise<OutboxSummary> => {
   const [groups, waiting] = await Promise.all([
     db.outboxItem.groupBy({ by: ['status'], where: outboxReadableWhere(scope), _count: { _all: true } }),
     db.outboxItem.groupBy({ by: ['requestId'], where: { AND: [outboxReadableWhere(scope), { status: 'to_review' }] },
@@ -59,17 +59,49 @@ const ORDER: Record<OutboxView, Prisma.OutboxItemOrderByWithRelationInput[]> = {
   with_agent: [{ sentBackAt: 'desc' }, { id: 'asc' }],
 }
 
+/** The time a list is read by: when it was prepared, scheduled for, sent, skipped or sent back. */
+const viewTimeWhere = (
+  view: OutboxView | undefined, range: { gte?: Date; lte?: Date },
+): Prisma.OutboxItemWhereInput => {
+  switch (view) {
+    case 'scheduled': return { scheduledFor: range }
+    case 'skipped': return { skippedAt: range }
+    case 'to_review': return { createdAt: range }
+    case 'with_agent': return { sentBackAt: range }
+    default: return { sentAt: range }
+  }
+}
+
+/**
+ * How one read narrows a list beyond its query: whose items (`readable`, the
+ * team's for a person by default; an agent's from `outboxAgentReadableWhere`),
+ * a time window on the list's own time, and a page.
+ */
+export type OutboxListOptions = {
+  readable?: Prisma.OutboxItemWhereInput
+  since?: Date
+  until?: Date
+  offset?: number
+  limit?: number
+}
+
 export const listOutboxItems = async (
-  db: OutboxDb, scope: OutboxScope, query: OutboxListQuery,
+  db: OutboxDb, scope: OutboxTeamScope, query: OutboxListQuery, options: OutboxListOptions = {},
 ): Promise<{ rows: OutboxItemRow[]; truncated: boolean }> => {
   const view = query.view ?? (query.conversationId ? undefined : 'to_review')
+  const limit = Math.min(options.limit ?? OUTBOX_LIMITS.listItems, OUTBOX_LIMITS.listItems)
+  const range = { ...(options.since ? { gte: options.since } : {}), ...(options.until ? { lte: options.until } : {}) }
   const rows = await db.outboxItem.findMany({
-    where: outboxListWhere(scope, { ...query, view }),
+    where: { AND: [
+      outboxListWhere(options.readable ?? outboxReadableWhere(scope), { ...query, view }),
+      ...(options.since || options.until ? [viewTimeWhere(view, range)] : []),
+    ] },
     include: outboxItemInclude,
     orderBy: view ? ORDER[view] : [{ sentAt: 'desc' }],
-    take: OUTBOX_LIMITS.listItems + 1,
+    ...(options.offset ? { skip: options.offset } : {}),
+    take: limit + 1,
   })
-  return { rows: rows.slice(0, OUTBOX_LIMITS.listItems), truncated: rows.length > OUTBOX_LIMITS.listItems }
+  return { rows: rows.slice(0, limit), truncated: rows.length > limit }
 }
 
 /**

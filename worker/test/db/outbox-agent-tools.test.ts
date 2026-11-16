@@ -107,7 +107,7 @@ databaseTest('a note sent back is read and rewritten by the agent that prepared 
     await runClientsMessagePrepareTool(run, { messages: MESSAGES.slice(0, 2), request: 'Pubs within ten miles' })
     const [first] = await fixture.prisma.outboxItem.findMany({ where: { organizationId: fixture.organizationId },
       orderBy: { createdAt: 'asc' } })
-    assert.match((await runClientsOutboxReadTool(run, {})).outputPreview, /No messages are waiting/u)
+    assert.match((await runClientsOutboxReadTool(run, {})).outputPreview, /No Outbox messages are in with_agent/u)
     await fixture.prisma.$transaction((tx) => sendBackOutboxItems(tx, { organizationId: fixture.organizationId,
       teamId: fixture.teamId, userId: fixture.managerId }, first!.id, { everyWaiting: true, expectedRevision: 0,
       note: 'Neuvádějte cenu, pozvěte je na ochutnávku.' }))

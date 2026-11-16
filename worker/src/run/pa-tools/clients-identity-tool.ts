@@ -10,6 +10,8 @@ import {
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { clientsReadRefusal } from '../execute/clients-agent-access.js'
+import { clientsReadPerson, readClientsAsPerson } from './clients-carried-person.js'
 
 const Lookup = z.object({ identityId: z.string().uuid().optional(),
   query: z.string().trim().min(1).max(200).optional() }).strict()
@@ -134,6 +136,28 @@ export const runClientsIdentityTool = async (toolName: string,
     agentId: context.agentId, runId: context.run.id, actorContext: context.actorContext, action,
   }
   const result = await context.clientsIdentityOperation(request)
+  context.consumedSources?.add({ scopeType: 'team', scopeId: teamId })
+  return { outputPreview: JSON.stringify(result) }
+}
+
+const TASK_READ_ACTIONS: readonly unknown[] = ['search', 'list', 'read', 'people']
+
+/**
+ * `clients_tasks_read`: the read actions of `clients_tasks`, through the same
+ * operation, for the live person or the person a scheduled run carries. The
+ * API verifies that person again on every call.
+ */
+export const runClientsTasksReadTool = async (context: BuiltinToolRuntimeContext,
+  args: Record<string, unknown>): Promise<{ outputPreview: string }> => {
+  const confined = clientsReadRefusal(context.actorContext)
+  if (confined) throw new Error(confined)
+  if (!TASK_READ_ACTIONS.includes(args['action'])) {
+    throw new Error('clients_tasks_read only reads next steps. Change one with clients_tasks.')
+  }
+  clientsReadPerson(context)
+  const teamId = context.actorContext.tenant.teamId!
+  const result = await readClientsAsPerson(context, { agentId: context.agentId, runId: context.run.id,
+    actorContext: context.actorContext, action: operation('clients_tasks', args, context) })
   context.consumedSources?.add({ scopeType: 'team', scopeId: teamId })
   return { outputPreview: JSON.stringify(result) }
 }

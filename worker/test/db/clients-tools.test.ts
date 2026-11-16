@@ -77,7 +77,8 @@ databaseTest('an agent without a channel is told so, and a conversation off its 
       return id
     })()
     const noChannel = fixture.toolContext({ conversationId })
-    assert.equal(await refusal(runClientsListTool(noChannel, {})), CLIENTS_NO_CHANNEL)
+    // A list is never a customer's wake's to read; a person's or a schedule's run is told it has no channel.
+    assert.equal(await refusal(runClientsListTool(fixture.toolContext({ wake: false }), {})), CLIENTS_NO_CHANNEL)
     assert.equal(await refusal(runClientsReadTool(noChannel, { conversationId })), CLIENTS_NO_CHANNEL)
     assert.deepEqual(noChannel.consumedSources?.list(), [], 'nothing was read')
 
@@ -92,7 +93,7 @@ databaseTest('an agent without a channel is told so, and a conversation off its 
     assert.equal(await refusal(runClientsHandoverTool(onInstagram, { conversationId, reason: 'Needs a refund' })),
       CLIENTS_NOT_FOUND)
     assert.deepEqual(onInstagram.consumedSources?.list(), [])
-    const listed = (await runClientsListTool(onInstagram, {})).outputPreview
+    const listed = (await runClientsListTool(fixture.toolContext({ wake: false }), {})).outputPreview
     assert.ok(!listed.includes(conversationId), 'the list shows only the agent\'s channels')
   })
 })
@@ -119,7 +120,7 @@ databaseTest('a read stamps its team first, quotes the customer between markers 
     // The conversation's own thread defaults it, and the list shows it.
     assert.match((await runClientsReadTool(fixture.toolContext({ conversationId }), {})).outputPreview,
       new RegExp(`^Conversation ${conversationId}`))
-    const listed = (await runClientsListTool(fixture.toolContext(), {})).outputPreview
+    const listed = (await runClientsListTool(fixture.toolContext({ wake: false }), {})).outputPreview
     assert.match(listed, new RegExp(`^${conversationId} · customer "Jana Nováková" · Harbour Books on Facebook · needs a reply`, 'm'))
   })
 })

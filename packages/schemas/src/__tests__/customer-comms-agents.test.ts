@@ -18,7 +18,7 @@ import { SystemChannelTypeSchema } from '../lifecycle.js'
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 
 test('the agent vocabulary and bounds are the plan’s', () => {
-  assert.deepEqual(CommsAgentModeSchema.options, ['on_request', 'draft', 'auto'])
+  assert.deepEqual(CommsAgentModeSchema.options, ['read', 'on_request', 'draft', 'auto'])
   assert.equal(CLIENTS_REPLY_PURPOSE, 'clients.reply')
   assert.equal(COMMS_AGENT_WAKE_TOPIC, 'comms.agent.wake')
   assert.deepEqual(CLIENTS_AGENT_REPLY_CAPS, { perConversationPerHour: 8, perConversationPerDay: 30 })

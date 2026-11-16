@@ -22,7 +22,7 @@ export const buildClientsTextApprovalHook = (
     if (input.toolName !== CLIENTS_TEXT_TOOL_ID) return null
     const channels = (await listAgentClientChannels(prisma, {
       organizationId: context.channel.organizationId, agentId: context.agent.id, teamId: run.teamId,
-    })).filter((channel) => channel.provider === 'sms')
+    })).filter((channel) => channel.provider === 'sms' && channel.mode !== 'read')
     const named = typeof input.args.endpointId === 'string' ? input.args.endpointId : null
     const channel = named ? channels.find((row) => row.endpointId === named)
       : channels.length === 1 ? channels[0] : null
