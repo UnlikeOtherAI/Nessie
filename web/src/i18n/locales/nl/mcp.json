@@ -133,5 +133,32 @@
         "De koppelingsschakelaar is een instelling op organisatieniveau. Overschrijvingen op teamniveau en persoonlijk niveau kunnen een team of een persoon vandaag niet instellen."
       ]
     }
+  },
+  "officialConnectors": {
+    "heading": "Officiële connectors",
+    "intro": "Nessie biedt officiële connectors voor sommige diensten. Je vindt en beheert ze bij <strong>Apps</strong>; deze stappen gaan over Odoo en Google Analytics.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Koppel een Odoo-account zodat een agent records zoals contacten, producten en verkooporders kan lezen. De verbinding is alleen-lezen en de toegang volgt de rechten van het Odoo-account.",
+      "where": "Open <strong>Apps</strong>, zoek de plank <strong>Verified by Nessie</strong> en kies <strong>Odoo</strong>. Bekijk de details, kies wie de verbinding mag gebruiken en bevestig <strong>Connect Odoo</strong>.",
+      "before": "Gebruik Odoo 19 of hoger met toegang tot de externe API. Voor Odoo Online is een Custom-abonnement nodig. Maak een API-sleutel via <strong>Preferences → Account Security → New API Key</strong>. Bekijk de <odooApi>Odoo-handleiding voor de externe JSON-2-API</odooApi>. Houd het HTTPS-adres van je Odoo-website bij de hand. Voeg de databasenaam alleen toe als je server die nodig heeft.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Kies voor een project- of kanaalverbinding <strong>Shared key</strong>, zodat agents met toegang de sleutel kunnen gebruiken. <strong>Personal key</strong> werkt alleen in runs namens jou. Voer het HTTPS-adres van je Odoo-website, eventueel de databasenaam en de API-sleutel in. Kies daarna <strong>Save key</strong>.",
+        "Nadat Nessie de verbinding heeft gecontroleerd, is deze klaar voor de doelgroep die je hebt gekozen."
+      ],
+      "goodToKnow": "Voer de API-sleutel alleen in het gemaskeerde veld in, nooit in een gesprek. Agents kunnen records zoals contacten, producten en verkooporders lezen volgens de rechten van het Odoo-account, maar kunnen Odoo-records niet wijzigen. Bij <strong>Accounts</strong> kun je het account opnieuw verbinden, vernieuwen of ontkoppelen. Een persoonlijke verbinding is beschikbaar voor agents in je eigen runs, tenzij toegang is geweigerd. Geef bij een project- of kanaalverbinding elke agent toegang via <strong>Agents with access</strong>."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Koppel Google Analytics 4 zodat een agent propertygegevens, rapporten en realtime activiteit kan lezen. Nessie vraagt alleen-lezen toegang.",
+      "where": "Open <strong>Apps</strong>, zoek de plank <strong>Verified by Nessie</strong> en kies <strong>Google Analytics</strong>. Bekijk de details, kies wie de verbinding mag gebruiken en bevestig <strong>Connect Google Analytics</strong>.",
+      "before": "Meld je aan met een Google-account dat de benodigde GA4-properties kan lezen. Is aanmelden niet beschikbaar, vraag dan je Nessie-beheerder de Google Analytics-verbinding in te stellen.",
+      "steps": [
+        "Meld je aan bij Google en geef alleen-lezen toegang tot Google Analytics.",
+        "Nadat Nessie de verbinding heeft gecontroleerd, is deze klaar voor de doelgroep die je hebt gekozen."
+      ],
+      "goodToKnow": "De verbinding kan Analytics-instellingen of -gegevens niet wijzigen. Bij <strong>Accounts</strong> kun je de toegang vernieuwen of de verbinding verbreken. Een persoonlijke verbinding is beschikbaar voor agents in je eigen runs, tenzij toegang is geweigerd. Geef bij een project- of kanaalverbinding elke agent toegang via <strong>Agents with access</strong>. Een project- of kanaalverbinding deelt je Google-aanmelding niet. Iedereen wiens runs de verbinding gebruiken, moet het eigen Google-account koppelen."
+    }
   }
 }

@@ -9,6 +9,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   canManageInstanceScope,
+  firstPartyProviderOf,
   getCatalogEntry,
   getInstance,
   isManagedIntegrationInstance,
@@ -268,6 +269,10 @@ export const resolveAgentCardSecretPlacements = async (
           'That connector is not set up.',
         )
       }
+      if (firstPartyProviderOf(catalogEntry.defaultTransportConfig) === 'odoo') {
+        throw new AgentCardSecretPlacementError(409, 'CARD_SECRET_REFUSED',
+          'Open Odoo in Apps to enter its server address and API key together.')
+      }
       connector.push({
         authConfig: catalogEntry.authConfig,
         authMethod: catalogEntry.authMethod,
@@ -433,6 +438,7 @@ export const storeAgentCardSecrets = async (
     const stored = await storeInstanceSecret(tx, secretStore, {
       access,
       authConfig: placement.authConfig,
+      defaultTransportConfig: catalog.defaultTransportConfig,
       authMethod: placement.authMethod,
       instance: placement.instance,
       secret: placement.value,

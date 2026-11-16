@@ -22,15 +22,19 @@ test('the Integrations shelf links each service once and keeps the agreed groupi
   const shelved = INTEGRATION_GROUPS.flatMap((group) => group.items.map((item) => item.slug))
   assert.deepEqual([...shelved].sort(), [...INTEGRATION_SLUGS].sort(), 'every service has one card')
   assert.deepEqual(INTEGRATION_GROUPS.map((group) => group.id), [
-    'mail', 'chat', 'tickets', 'browsers', 'ai',
+    'mail', 'chat', 'tickets', 'business', 'analytics', 'browsers', 'ai',
   ])
   assert.deepEqual(INTEGRATION_GROUPS.map((group) => group.items.map((item) => item.slug)), [
     ['google-workspace', 'microsoft-365'],
     ['slack'],
     ['jira', 'linear', 'github', 'trello'],
+    ['odoo'],
+    ['google-analytics'],
     ['cloud-browser'],
     ['deep-water', 'local-ai', 'memory'],
   ])
+  assert.equal(integrationPath('odoo'), '/admin/apps/odoo')
+  assert.equal(integrationPath('google-analytics'), '/admin/apps/google-analytics')
   assert.equal(integrationPath('google-workspace'), '/admin/apps/integrations/google-workspace')
 })
 
