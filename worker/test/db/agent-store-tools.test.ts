@@ -171,9 +171,10 @@ dbTest('the Agent Store tools search, read and hire as the live person, and refu
     assert.doesNotMatch(search.output, new RegExp(store.hiddenSlug), 'another team’s listing is not found')
     assert.deepEqual(context.consumedSources!.list(), [{ scopeId: store.ownerId, scopeType: 'user' }])
 
-    const empty = await executeBuiltinTool('agent_store_search', { query: `${store.word}nothing` }, context)
+    // The store's search is fuzzy, so an unrelated phrase is asserted not to find this listing.
+    const empty = await executeBuiltinTool('agent_store_search', { query: 'submarine hull welding inspector' }, context)
     assert.equal(empty.success, true, empty.output)
-    assert.match(empty.output, /No Agent Store agent matching/)
+    assert.doesNotMatch(empty.output, new RegExp(store.slug))
     assert.match(empty.output, /not proof that nothing fits/)
 
     const read = await executeBuiltinTool('agent_store_read', { slug: store.slug }, context)
