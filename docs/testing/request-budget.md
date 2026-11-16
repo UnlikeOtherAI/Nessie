@@ -3,13 +3,17 @@
 Run `pnpm --filter @nessie/admin test:e2e:request-budget` on a local machine
 with pnpm dependencies and Playwright Chromium installed. It refuses CI.
 By default Docker supplies Postgres; an external local fixture is supported below.
-It owns ports 5671/5672/55871 and container `nessie-fast-g-pg`; occupied resources
-are an error, never adopted or deleted. The Postgres image comes from the existing
+For qualification set `NESSIE_API_PORT=5671` and `NESSIE_ADMIN_PORT=5672`;
+both use the shared dev-port resolver, including its `.env` support and defaults.
+Docker Postgres uses `REQUEST_BUDGET_POSTGRES_PORT` (default 55871) and container
+`nessie-fast-g-pg`; occupied resources are an error, never adopted or deleted.
+An external database's address and port come from `REQUEST_BUDGET_DATABASE_URL`.
+The Postgres image comes from the existing
 `nessie-agents-speed-pg` container. No existing database is read or changed.
 
 The command generates a missing Prisma client, deploys migrations into its throwaway Postgres,
 builds the worker with its dependencies and the production admin through Turbo
-(`TURBO_CONCURRENCY`, default 2), starts the API with its embedded worker and Vite preview,
+(`TURBO_CONCURRENCY=1`, required), starts the API with its embedded worker and Vite preview,
 bootstraps a local owner, and seeds 300 named agents plus projects, rooms, people
 and messages. It signs in through the bootstrap/session APIs and gives Chromium
 that session in the admin's normal localStorage key. No browser request is mocked.
@@ -18,6 +22,18 @@ The existing real-store HTTP model fixture supplies deterministic model metadata
 and inference if the worker asks; API routes, database, queue and browser stay real.
 Missing private dependency exports are prepared with the repository's audited
 `scripts/prepare-private-git-packages.mjs` recipe, without enabling lifecycle hooks.
+
+Its automatic production build step uses one task and the existing 5 GiB heap:
+
+```powershell
+pnpm exec turbo run build --filter=@nessie/worker --filter=@nessie/admin --concurrency=1 --no-daemon --env-mode=loose
+```
+
+Each walk includes a full 60-second idle window plus navigation and quiet waits;
+three walks therefore take at least three minutes after setup. Build, migration,
+seed and startup time depend on the host and its cache. A complete cold run has
+not yet been timed; do not treat the idle minimum as an end-to-end estimate.
+One headless Chromium browser runs all pages and walks sequentially.
 
 The API and preview processes, browser, Postgres container and anonymous volumes,
 and temporary uploaded bytes are removed in `finally`, including on failure.
@@ -41,9 +57,11 @@ ssh -N -L 55871:127.0.0.1:55871 ondre@Minis.local
 ```
 
 In the shell running the suite, set `REQUEST_BUDGET_DATABASE_URL` to the same
-loopback fixture connection URL used on Minis, and `TURBO_CONCURRENCY=3`.
+loopback fixture connection URL used on Minis, and `TURBO_CONCURRENCY=1`.
 Set `REQUEST_BUDGET_DATABASE_TRANSPORT` to describe that tunnel. The runner prints
-and records this label with its host and revision. API, preview and Chromium run
+and records this label with its host and revision and in every table's
+`timings include` column. Use `SSH tunnel Maxis to Minis` for qualification.
+API, preview and Chromium run
 on Maxis; Postgres runs on Minis. Browser and `Server-Timing` durations include
 the database tunnel's latency; the request and SQL counts retain the same meaning.
 Without an explicit label an external fixture is recorded as external PostgreSQL.

@@ -106,7 +106,8 @@ try {
     console.table(rows.map(({ id, requests, budget, repeats, images, streams,
       dbOperations, maxRequestMs, passed }) => ({
       page: id, API: requests, budget, repeats: repeats.length,
-      images, streams, dbOperations, maxRequestMs, result: passed ? 'PASS' : 'FAIL' })))
+      images, streams, dbOperations, maxRequestMs, 'timings include': stack.databaseTransport,
+      result: passed ? 'PASS' : 'FAIL' })))
     for (const row of rows) for (const [key, count] of row.repeats) console.log(`${row.id}: ${count}x ${key}`)
   }
   if (evidence.runs.flat().some(row => !row.passed)) process.exitCode = 1
@@ -115,17 +116,24 @@ try {
   console.error(error)
   process.exitCode = 1
 } finally {
-  await browser?.close()
-  await stopProcess(admin)
-  await stopProcess(api)
-  await model?.close()
+  const cleanupErrors = []
+  const resources = [
+    ['browser', () => browser?.close()],
+    ['preview', () => stopProcess(admin)],
+    ['API', () => stopProcess(api)],
+    ['model fixture', () => model?.close()],
+    ['database/uploads', () => stack.cleanup()],
+  ]
+  for (const [label, close] of resources) {
+    try { await close() } catch (error) {
+      cleanupErrors.push(`${label}: ${error}`)
+      console.error(`Cleanup failed (${label}): ${error}`)
+      process.exitCode = 1
+    }
+  }
+  if (cleanupErrors.length) evidence.cleanupErrors = cleanupErrors
   for (const server of [api, admin].filter(Boolean)) {
     await writeFile(join(stack.scratch, `${server.label}.log`), server.output())
-  }
-  try { await stack.cleanup() } catch (error) {
-    evidence.cleanupError = String(error)
-    console.error(`Cleanup failed: ${error}`)
-    process.exitCode = 1
   }
   await writeFile(join(stack.scratch, 'result.json'), JSON.stringify(evidence, null, 2))
   console.log(`request-budget evidence: ${stack.scratch}`)

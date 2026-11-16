@@ -5,6 +5,7 @@ import { createRequire } from 'node:module'
 import { randomUUID } from 'node:crypto'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parsePort, resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 
 export const root = fileURLToPath(new URL('../../../', import.meta.url))
 export const command = (bin, args, cwd = root) => new Promise((done, reject) => {
@@ -19,8 +20,10 @@ export const pnpm = (...args) => command(process.execPath, [process.env.npm_exec
 
 export const prepare = async ({ build = true } = {}) => {
   if (process.env.CI || process.env.GITHUB_ACTIONS) throw new Error('request-budget is local only; never run in CI')
-  const concurrency = Number(process.env.TURBO_CONCURRENCY ?? 2)
-  if (!Number.isSafeInteger(concurrency) || concurrency < 1) throw new Error('Invalid TURBO_CONCURRENCY')
+  const concurrency = Number(process.env.TURBO_CONCURRENCY ?? 1)
+  if (concurrency !== 1) throw new Error('Request-budget qualification requires TURBO_CONCURRENCY=1')
+  const { api: apiPort, admin: adminPort } = resolveDevPorts()
+  const postgresPort = parsePort(process.env.REQUEST_BUDGET_POSTGRES_PORT ?? '55871', 'REQUEST_BUDGET_POSTGRES_PORT')
   const externalUrl = process.env.REQUEST_BUDGET_DATABASE_URL?.trim()
   // Vite build selects production React when NODE_ENV is unset; inherited development doubles shell reads.
   delete process.env.NODE_ENV
@@ -32,11 +35,11 @@ export const prepare = async ({ build = true } = {}) => {
     if (/^(UOA_|LEDGER_|REMEMBER_|NESSIE_)/.test(key)) delete process.env[key]
   }
   Object.assign(process.env, { TURBO_CONCURRENCY: String(concurrency),
-    NESSIE_API_PORT: '5671', NESSIE_ADMIN_PORT: '5672',
-    NAV_E2E_API_PORT: '5671', NAV_E2E_ADMIN_PORT: '5672', NAV_E2E_ADMIN_MODE: 'preview',
+    NESSIE_API_PORT: String(apiPort), NESSIE_ADMIN_PORT: String(adminPort),
+    NAV_E2E_API_PORT: String(apiPort), NAV_E2E_ADMIN_PORT: String(adminPort), NAV_E2E_ADMIN_MODE: 'preview',
     NAV_E2E_HEADED: '0', NAV_E2E_SERVER_LOGS: '0',
     NESSIE_STORAGE_LOCAL_PATH: uploads, NESSIE_STORAGE_PROVIDER: 'filesystem',
-    DATABASE_URL: externalUrl ?? 'postgresql://nessie:request-budget-local@127.0.0.1:55871/request_budget',
+    DATABASE_URL: externalUrl ?? `postgresql://nessie:request-budget-local@127.0.0.1:${postgresPort}/request_budget`,
     NODE_OPTIONS: '--max-old-space-size=5120' })
   const container = 'nessie-fast-g-pg'
   let containerId
@@ -64,7 +67,7 @@ export const prepare = async ({ build = true } = {}) => {
       const image = await command('docker', ['inspect', '--format', '{{.Config.Image}}', 'nessie-agents-speed-pg'])
       containerId = await command('docker', ['create', '--name', container, '--label', 'nessie.request-budget=true',
         '-e', 'POSTGRES_USER=nessie', '-e', 'POSTGRES_PASSWORD=request-budget-local',
-        '-e', 'POSTGRES_DB=request_budget', '-p', '127.0.0.1:55871:5432', image])
+        '-e', 'POSTGRES_DB=request_budget', '-p', `127.0.0.1:${postgresPort}:5432`, image])
       await command('docker', ['start', containerId])
       let ready = false
       for (let attempt = 0; attempt < 60; attempt++) {
