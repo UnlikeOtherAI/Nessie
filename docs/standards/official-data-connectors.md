@@ -146,6 +146,11 @@ With `DATABASE_URL` exported for an isolated migrated database, run:
 pnpm exec turbo run test:official-connectors --filter=@nessie/mcp-manage --filter=@nessie/api --concurrency=1
 ```
 
+The task also forwards `NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION` and
+`NESSIE_ENCRYPTION_KEY_RING` for the hosted test environment. Current wire
+fixtures inject their synthetic secret store; these variables never supply
+provider credentials.
+
 This covers strict inputs, fixed operations and credential destinations,
 private-address refusal, wire headers and bodies, pagination, custom Analytics
 fields, response budgets, 401/403 recovery classification, manifest classes,
