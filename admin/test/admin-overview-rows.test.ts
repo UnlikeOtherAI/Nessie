@@ -21,7 +21,7 @@ test('invitations open People’s pending list, and say how many need approval',
   const waiting = row({ awaitingApproval: 1, capped: false, count: 3, kind: 'invitations_waiting' })
   assert.deepEqual(waiting.title, { key: 'overview.invitations.title', values: { count: 3 } })
   assert.deepEqual(waiting.detail, { key: 'overview.invitations.approvalWaiting', values: { count: 1 } })
-  assert.equal(waiting.href, '/admin/people?tab=organisation&status=pending')
+  assert.equal(waiting.href, '/admin/people?tab=pending')
   assert.deepEqual(
     row({ awaitingApproval: 0, capped: true, count: 1000, kind: 'invitations_waiting' }).title,
     { key: 'overview.invitations.capped', values: { count: 1000 } },

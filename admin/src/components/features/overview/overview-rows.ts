@@ -32,8 +32,8 @@ export const overviewRow = (item: AdminOverviewItem, teamName: TeamNames): Overv
         detail: item.awaitingApproval > 0
           ? copy('overview.invitations.approvalWaiting', { count: item.awaitingApproval })
           : copy('overview.invitations.manage'),
-        // The organisation's invitations: Everyone, on People, for whoever administers it.
-        href: '/admin/people?tab=organisation&status=pending',
+        // The organisation's invitations: Pending, on People, for whoever administers it.
+        href: '/admin/people?tab=pending',
         id: 'invitations',
         title: copy(item.capped ? 'overview.invitations.capped' : 'overview.invitations.title', {
           count: item.count,

@@ -72,7 +72,9 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   People follows the same rule for its two rosters: the page is the working
   team's people, and whoever administers the organisation gets the whole
   roster as one more tab, Everyone (`?tab=organisation`), never a choice of
-  another team. It reads one route for both (`GET /api/people`, the people
+  another team. Pending invitations (`?tab=pending`) and Automatic team access
+  are tabs with or without a team roster: the organisation's for whoever
+  administers it, the team's otherwise. It reads one route for both (`GET /api/people`, the people
   read model in [team-model.md](team-model.md)) and each roster action sends
   the working team as
   `?team=`. A team's page never re-implements a setting: its Overrides tab,

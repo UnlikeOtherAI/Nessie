@@ -59,6 +59,18 @@ test('the tab shows the organisation’s rules to its administrators and the wor
   assert.match(rosterPanel, /useTabParam\('tab', tabValues,/)
 })
 
+test('invitations and automatic access stay reachable without a team roster', () => {
+  // An organisation-wide team has no roster of its own, so the panel is handed
+  // no team. Whoever administers the organisation must still reach its
+  // invitations and its rules: both tabs are valid whatever the team, the
+  // Pending pill is always drawn, and the Automatic pill does not ask for a team.
+  const alwaysValid = /\['organisation' as const\] : \[\]\),\n    'pending',\n    'automatic',\n  \]/
+  assert.match(rosterPanel, alwaysValid)
+  assert.match(rosterPanel, /\.\.\.\(team \? \[MEMBERS_TAB\] : \[ORGANISATION_TAB\]\),\n    PENDING_TAB,/)
+  assert.doesNotMatch(rosterPanel, /canSeeAutomatic = Boolean\(team\)/)
+  assert.match(rosterPanel, /\(organisation && tab === 'pending'\) \? 'organization' : 'team'/)
+})
+
 test('the rules panel is not gated on the roster query', () => {
   // The roster read DOES run on this tab — it carries UOA's live verdict on
   // what this person may do, which is what decides whether the tab exists at

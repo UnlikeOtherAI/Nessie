@@ -226,6 +226,11 @@
       "navLabel": "Crédits et facturation",
       "title": "Crédits et facturation",
       "summary": "Configurez les paiements, invitez des personnes et rétablissez l’accès."
+    },
+    "peopleGuide": {
+      "navLabel": "Personnes",
+      "title": "Personnes de votre équipe",
+      "summary": "Voyez qui fait partie de votre équipe, invitez une nouvelle personne et gérez toutes les personnes de l’organisation."
     }
   }
 }
