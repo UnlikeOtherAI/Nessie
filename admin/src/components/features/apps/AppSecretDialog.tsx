@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { OdooConnectionConfigSchema } from '@nessie/schemas'
 
 import { useSetAppConnectionSecret } from '../../../facades/apps/connect-hooks'
 import { toFormErrors, type FormErrors } from '../../../facades/forms/form-errors'
@@ -53,15 +54,12 @@ export const AppSecretDialog = ({ appSlug, canShare, connectionId, onClose, onSa
       return
     }
 
-    if (odoo) {
-      try {
-        const url = new URL(baseUrl.trim())
-        if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash
-          || (url.pathname !== '/' && url.pathname !== '')) throw new Error('invalid origin')
-      } catch {
-        setErrors({ fieldErrors: { baseUrl: appText('odoo.invalidUrl') }, formError: undefined })
-        return
-      }
+    const configuration = odoo ? OdooConnectionConfigSchema.safeParse({
+      baseUrl: baseUrl.trim(), ...(database.trim() ? { database: database.trim() } : {}),
+    }) : null
+    if (configuration && !configuration.success) {
+      setErrors({ fieldErrors: { baseUrl: appText('odoo.invalidUrl') }, formError: undefined })
+      return
     }
 
     // Clear the only plaintext copy before the request can resolve or fail.
@@ -72,8 +70,7 @@ export const AppSecretDialog = ({ appSlug, canShare, connectionId, onClose, onSa
         connectionId,
         secret: value,
         shared: credentialScope === 'shared',
-        ...(odoo ? { odoo: { baseUrl: new URL(baseUrl.trim()).origin,
-          ...(database.trim() ? { database: database.trim() } : {}) } } : {}),
+        ...(configuration?.success ? { odoo: configuration.data } : {}),
       })
       onSaved()
       close()
