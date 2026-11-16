@@ -272,6 +272,26 @@ export const setCommsEndpointAgentAccess = async (
   }
 }
 
+/**
+ * Whether an agent's role on a channel still holds the authority it was given
+ * with: the one answer the channel's page, the agent's page and a hired
+ * recruit's setup list all show. A denial is false; an unavailable authority
+ * read is an error, never a quiet false.
+ */
+export const isCommsAgentRoleAuthorized = async (
+  prisma: PrismaClient,
+  input: { endpointId: string; organizationId: string; teamId: string; agentId: string },
+  deps: CommsSourceAuthorityDeps = {},
+): Promise<boolean> => {
+  try {
+    const authority = await prepareCommsAgentEndpointAuthority(prisma, { ...input, access: 'read' }, deps)
+    return await authority(prisma)
+  } catch (error) {
+    if (error instanceof CommsSourceAuthorityError && error.status === 'denied') return false
+    throw error
+  }
+}
+
 /** The channel's agents, each with whether its role is still authorized. */
 export const listCommsEndpointAgents = async (
   prisma: PrismaClient,
@@ -303,17 +323,8 @@ export const listCommsEndpointAgents = async (
     questionChannels: endpoint?.provider === 'email' && input.viewerUserId
       ? await listCommsQuestionChannels(prisma, { organizationId: input.organizationId, teamId: endpoint.teamId,
         agentId: row.agentId, userId: input.viewerUserId }) : [],
-    authorized: await (async () => {
-      if (!endpoint) return false
-      try {
-        const authority = await prepareCommsAgentEndpointAuthority(prisma, { endpointId: input.endpointId,
-          organizationId: input.organizationId, teamId: endpoint.teamId, agentId: row.agentId, access: 'read' }, deps)
-        return await authority(prisma)
-      } catch (error) {
-        if (error instanceof CommsSourceAuthorityError && error.status === 'denied') return false
-        throw error
-      }
-    })(),
+    authorized: endpoint ? await isCommsAgentRoleAuthorized(prisma, { endpointId: input.endpointId,
+      organizationId: input.organizationId, teamId: endpoint.teamId, agentId: row.agentId }, deps) : false,
   })))
   return { agents, roomChannelId: endpoint?.roomChannelId ?? null }
 }
@@ -362,17 +373,19 @@ export const listCommsEndpointAgentCandidates = async (
 }
 
 export type AgentCommsChannelRow = Pick<AgentClientChannel, 'endpointId' | 'label' | 'provider' | 'status' | 'mode'>
-  & { hasInstructions: boolean }
+  & { authorized: boolean; hasInstructions: boolean }
 
 /**
  * The connected Clients channels one agent is on in the selected team, as its
  * page lists them: `listAgentClientChannels`, the one reader of where an
- * agent works, plus whether the team gave it instructions there. The
- * instructions themselves stay on the channel's page.
+ * agent works, plus whether the team gave it instructions there and whether
+ * its role there is still authorized. The instructions themselves stay on the
+ * channel's page.
  */
 export const listAgentCommsChannels = async (
   prisma: PrismaClient,
   input: { organizationId: string; teamId: string; agentId: string },
+  deps: CommsSourceAuthorityDeps = {},
 ): Promise<AgentCommsChannelRow[]> => {
   const channels = await listAgentClientChannels(prisma, input)
   if (channels.length === 0) return []
@@ -382,9 +395,12 @@ export const listAgentCommsChannels = async (
       instructions: { not: null } },
     select: { endpointId: true },
   })).map((row) => row.endpointId))
-  return channels.map(({ endpointId, label, provider, status, mode }) => ({
+  return Promise.all(channels.map(async ({ endpointId, label, provider, status, mode, teamId }) => ({
     endpointId, label, provider, status, mode, hasInstructions: instructed.has(endpointId),
-  }))
+    authorized: await isCommsAgentRoleAuthorized(prisma, {
+      endpointId, organizationId: input.organizationId, teamId, agentId: input.agentId,
+    }, deps),
+  })))
 }
 
 /**
