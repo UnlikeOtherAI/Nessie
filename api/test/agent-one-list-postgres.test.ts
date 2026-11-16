@@ -135,6 +135,7 @@ dbTest('the one Agents list is the three old tabs together, by name, searchable 
   assert.deepEqual((await search('SAME')).sort(), ties.map((agent) => agent.id).sort(), 'a name matches in any case')
   assert.deepEqual(await search('market res'), [researcher.id], 'the role matches too')
   assert.deepEqual(await search('%'), [percent.id], 'a wildcard character is matched as itself')
+  assert.deepEqual(await search('_'), [], 'so is the single-character wildcard')
   assert.deepEqual(await search('their'), [], 'a search never widens the entitlement')
   assert.equal((await listAgentsPage(prisma, member, 'all', { q: 'same', limit: 2 })).meta.total, 4,
     'the total counts the filtered set')

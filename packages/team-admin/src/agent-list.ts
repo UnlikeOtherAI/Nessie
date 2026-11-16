@@ -234,9 +234,12 @@ export const listAgentsPage = async (
       direction: query.direction, hasCursor: Boolean(query.cursor) })
     return { meta: empty.meta, data: [] as AgentRecord[] }
   }
-  const search: Prisma.AgentWhereInput = query.q ? { OR: [
-    { name: { contains: query.q, mode: 'insensitive' } },
-    { role: { contains: query.q, mode: 'insensitive' } },
+  // Prisma's `contains` is a LIKE pattern and does not escape it: `%` or `_`
+  // typed into the search box would match every agent.
+  const literal = query.q?.replace(/[\\%_]/g, (character) => `\\${character}`)
+  const search: Prisma.AgentWhereInput = literal ? { OR: [
+    { name: { contains: literal, mode: 'insensitive' } },
+    { role: { contains: literal, mode: 'insensitive' } },
   ] } : {}
   const where: Prisma.AgentWhereInput = {
     AND: [buildAgentEntitlementWhere(prepared), listTabWhere(tab), search], parentAgentId: null,
