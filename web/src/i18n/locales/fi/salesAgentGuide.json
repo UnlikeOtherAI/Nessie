@@ -70,7 +70,7 @@
       "Valitse tiimin vaihtaja tiimi, jolle agentti työskentelee. Kaikki alla tapahtuu siinä tiimissä.",
       "Avaa <strong>Ylläpito</strong> › <strong>Agentit</strong> ja paina <strong>Palkkaa agentti</strong>.",
       "Kuvaile työ HR-päällikölle, esimerkiksi: ”Jaettu agentti, joka tutkii pubeja listastamme Docsissa, säilyttää löydöksensä CRM:ssä ja valmistelee ensimmäisen sähköpostin, jonka tarkistamme. Se ei koskaan lähetä mitään.” Valitse <strong>Koko tiimi</strong>.",
-      "Tarkista nimi, ohjeet ja malli <strong>Luonnoksesta</strong> ja paina sitten <strong>Palkkaa minut</strong>. Se ilmestyy kohtaan <strong>Jaetut</strong>."
+      "Tarkista nimi, ohjeet ja malli <strong>Luonnoksesta</strong> ja paina sitten <strong>Palkkaa</strong>. Se ilmestyy kohtaan <strong>Jaetut</strong>."
     ],
     "after": [
       "Lisää agenttien palkkaamisesta ja pystyttämisestä: <agents>Agentit</agents>."

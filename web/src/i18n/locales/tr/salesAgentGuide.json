@@ -70,7 +70,7 @@
       "Ajanın çalışacağı ekibi seçmek için ekip değiştiriciyi kullanın. Aşağıdaki her şey o ekipte gerçekleşir.",
       "<strong>Yönetici</strong> › <strong>Ajanlar</strong> yolunu açın ve <strong>Ajan işe al</strong> düğmesine basın.",
       "İşi İK Müdürü’ne tarif edin, örneğin: “Belgeler’deki listemizden pub’ları araştıran, bulduklarını CRM’de tutan ve bizim kontrol etmemiz için bir ilk e-posta hazırlayan paylaşılan bir ajan. Asla hiçbir şey göndermez.” <strong>Tüm ekip</strong> seçeneğini belirleyin.",
-      "<strong>Taslak</strong>’taki adı, talimatları ve modeli kontrol edin, ardından <strong>Beni işe al</strong> düğmesine basın. <strong>Paylaşılan</strong> altında görünür."
+      "<strong>Taslak</strong>’taki adı, talimatları ve modeli kontrol edin, ardından <strong>İşe al</strong> düğmesine basın. <strong>Paylaşılan</strong> altında görünür."
     ],
     "after": [
       "Ajan işe alma ve kurma hakkında daha fazlası: <agents>Ajanlar</agents>."

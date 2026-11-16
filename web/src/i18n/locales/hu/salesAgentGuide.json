@@ -70,7 +70,7 @@
       "A csapatváltóval válassza ki azt a csapatot, amelyhez az ügynök dolgozni fog. Az alábbi minden ebben a csapatban történik.",
       "Nyissa meg az <strong>Admin</strong> › <strong>Ügynökök</strong> menüpontot, és nyomja meg az <strong>Ügynök felvétele</strong> gombot.",
       "Írja le a feladatot a HR-vezetőnek, például: „Egy megosztott ügynök, amely a Dokumentumokban lévő listánkról kocsmákat kutat, a talált adatokat a CRM-ben tartja, és egy első e-mailt készít, amelyet mi ellenőrzünk. Soha semmit nem küld el.” Válassza az <strong>Az egész csapat</strong> lehetőséget.",
-      "Ellenőrizze a nevet, az utasításokat és a modellt a <strong>Vázlatban</strong>, majd nyomja meg a <strong>Vegyen fel</strong> gombot. Megjelenik a <strong>Megosztott</strong> alatt."
+      "Ellenőrizze a nevet, az utasításokat és a modellt a <strong>Vázlatban</strong>, majd nyomja meg a <strong>Felvétel</strong> gombot. Megjelenik a <strong>Megosztott</strong> alatt."
     ],
     "after": [
       "Több az ügynökök felvételéről és beállításáról: <agents>Ügynökök</agents>."

@@ -33,9 +33,9 @@
     "steps": [
       "Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Ansett en agent</strong>. <strong>Beskriv jobben</strong> er åpen.",
       "Beskriv jobben i chatten med egne ord: hva som må gjøres, hvem agenten jobber med, og hva den aldri må gjøre.",
-      "HR-sjefen spør etter det den fortsatt trenger å vite, og kan be om å få se på et system teamet ditt har koblet til. Deretter anbefaler den en ferdig agent fra Agentbutikken, eller setter opp en ny og fyller inn <strong>Utkastet</strong> ved siden av chatten: navn, rolle, instruksjoner, modell, nettilgang og hvem den jobber for.",
+      "HR-sjefen spør etter det den fortsatt trenger å vite, og kan be om å få se på et system teamet ditt har koblet til. Deretter anbefaler den en ferdig agent fra Agenter til ansettelse, eller setter opp en ny og fyller inn <strong>Utkastet</strong> ved siden av chatten: navn, rolle, instruksjoner, modell, nettilgang og hvem den jobber for.",
       "Endre det du vil i utkastet med <strong>Rediger detaljer</strong>, eller fortsett å snakke. <strong>Start på nytt</strong> tømmer det.",
-      "Velg hvem den jobber for, <strong>Bare meg</strong> eller <strong>Hele teamet</strong>, og trykk på <strong>Ansett meg</strong>. Samtalen din med den nye agenten åpnes, og den er klar til å jobbe. Hvis samtalen ikke åpnes, velger du <strong>Åpne samtale</strong> for å prøve igjen med agenten du allerede har ansatt."
+      "Velg hvem den jobber for, <strong>Bare meg</strong> eller <strong>Hele teamet</strong>, og trykk på <strong>Ansett</strong>. Samtalen din med den nye agenten åpnes, og den er klar til å jobbe. Hvis samtalen ikke åpnes, velger du <strong>Åpne samtale</strong> for å prøve igjen med agenten du allerede har ansatt."
     ],
     "continue": "<strong>Fortsett i chatten</strong> flytter samtalen til din egen samtale med HR-sjefen, med utkastet med seg. Der kan den også sette opp flere agenter som jobber sammen, og vise deg planen før noe lagres.",
     "figureAlt": "Ansett en agent med Beskriv jobben åpen: chatten med HR-sjefen på den ene siden og utkastet til agenten på den andre",
@@ -50,22 +50,22 @@
       "Under <strong>Hva den gjør</strong> skriver du <strong>Instruksjonene</strong>: hva den er til for, og hvordan den bør gå frem.",
       "Under <strong>Modell</strong> velger du hvor kapabel den skal være.",
       "Velg hvem den jobber for: <strong>Hele teamet</strong> for en agent teamet kan bruke i kanaler, eller <strong>Bare meg</strong> slik at bare du kan bruke den.",
-      "Under <strong>Verktøy og apper</strong> slår du av alt den ikke skal bruke, og trykker deretter på <strong>Ansett meg</strong>. Samtalen din med den nye agenten åpnes."
+      "Under <strong>Verktøy og apper</strong> slår du av alt den ikke skal bruke, og trykker deretter på <strong>Ansett</strong>. Samtalen din med den nye agenten åpnes."
     ],
     "note": "Innebygde verktøy er på til du slår dem av; tilkoblede apper og beskyttede verktøy er av fra start."
   },
   "hireFromStore": {
-    "title": "Ansett en agent fra Agentbutikken",
-    "intro": "Agentbutikken har ferdige agenter som team har publisert. Å ansette en går raskere enn å beskrive jobben fra bunnen av.",
+    "title": "Ansett en ferdig agent",
+    "intro": "Agenter til ansettelse har ferdige agenter som team har publisert. Å ansette en går raskere enn å beskrive jobben fra bunnen av.",
     "steps": [
-      "Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agentbutikken</strong> og finn en agent som passer til jobben.",
+      "Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agenter til ansettelse</strong> og finn en agent som passer til jobben.",
       "Åpne den for å lese hva den gjør. <strong>Dette følger med</strong> viser instruksjonene, dokumentene og tidsplanene, og <strong>Dette ber den om</strong> viser tilgangen og appene den fortsatt trenger.",
       "Trykk på <strong>Ansett meg</strong>.",
       "Velg hvem den jobber for: <strong>Bare meg</strong> eller <strong>Hele teamet</strong>. Det kan ikke endres etter ansettelsen.",
-      "Velg <strong>Modell</strong>, og trykk deretter på <strong>Ansett meg</strong> igjen."
+      "Velg <strong>Modell</strong>, og trykk deretter på <strong>Ansett</strong>."
     ],
     "result": "Agenten kommer som din egen kopi, uten historikk og med tidsplanene slått av. Den kan fortsatt trenge tilgang eller en tilkoblet app; siden dens viser hva som mangler.",
-    "headOfHr": "Du kan også fortelle HR-sjefen hva du trenger. Den kan søke i Agentbutikken og ansette en agent for deg i samtalen."
+    "headOfHr": "Du kan også fortelle HR-sjefen hva du trenger. Den kan søke i Agenter til ansettelse og ansette en agent for deg i samtalen."
   },
   "page": {
     "title": "Agentens side",
@@ -78,7 +78,7 @@
       "<strong>Utløsere</strong> — alt som vekker den: planer, hendelser, webhooks og manuelle starter. Se <automations>utløsere og automatisering</automations>.",
       "<strong>Avansert</strong> — det du sjelden åpner: <strong>Dokumenter</strong>, <strong>Minner</strong>, <strong>Tilgang</strong> (hva den kan bruke og hvem som kan bruke den) og <strong>Aktivitet</strong> (samtaler og kjøringer som mislyktes), deretter bryteren for gjøremål og sletting av agenten."
     ],
-    "header": "Øverst på siden snakker <strong>Åpne samtale</strong> med agenten, og <strong>Publiser til Agentbutikken</strong> tilbyr en kopi av den til andre. På en agent du ikke kan endre, lager <strong>Opprett en kopi du eier</strong> din egen kopi å tilpasse. Under navnet, på hver fane, viser siden hva agenten gjør nå, med <strong>Stopp</strong> mens den jobber, og hvem som administrerer den.",
+    "header": "Øverst på siden snakker <strong>Åpne samtale</strong> med agenten, og <strong>Tilby for ansettelse</strong> tilbyr en kopi av den til andre. På en agent du ikke kan endre, lager <strong>Opprett en kopi du eier</strong> din egen kopi å tilpasse. Under navnet, på hver fane, viser siden hva agenten gjør nå, med <strong>Stopp</strong> mens den jobber, og hvem som administrerer den.",
     "figureAlt": "Agentens side på fanen Om, med raden av faner fra Om til Avansert",
     "figureCaption": "En agents side. Hver fane er én del av oppsettet.",
     "assistantTitle": "Få hjelp til å endre en agent",
@@ -194,7 +194,7 @@
       "<strong>Overfør eierskap til teamet</strong> — alle som kan nå agenten gjennom en kanal, kan da redigere instruksjonene, modellen, verktøyene og grensene. Den vises som <strong>Eid av teamet</strong>.",
       "<strong>Ta eierskap</strong> — gjør en teameid agent til din igjen, slik at bare du og eiere og administratorer i organisasjonen kan redigere den."
     ],
-    "store": "For å gi andre team en kopi, publiser den i <strong>Agentbutikken</strong> (<strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agentbutikken</strong>). Publisering lager en ferdig kopi: den som ansetter den, får en egen, uavhengig agent, og din agent og dens tilgang forblir dine.",
+    "store": "For å gi andre team en kopi, publiser den i <strong>Agenter til ansettelse</strong> (<strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agenter til ansettelse</strong>). Publisering lager en ferdig kopi: den som ansetter den, får en egen, uavhengig agent, og din agent og dens tilgang forblir dine.",
     "figureAlt": "Agentens tilgang, åpnet fra Avansert: hvem som kan bruke den, hvem som kan endre den, og knappen Overfør eierskap til teamet",
     "figureCaption": "Tilgang: hvem som kan bruke agenten og hvem som kan endre den."
   },

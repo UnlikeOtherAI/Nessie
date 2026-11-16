@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Përshkruani punën dhe agjenti është konfiguruar",
-    "text": "Hapni <strong>Punëso një agjent</strong> dhe i tregoni Drejtuesit të HR-së me fjalët tuaja çfarë ju merr kohën ose çfarë pune duhet bërë. Ai pyet çfarë i duhet ende të dijë, pastaj rekomandon një agjent të gatshëm nga Dyqani i agjentëve ose plotëson një draft pranë bisedës — emrin, udhëzimet, modelin, qasjen në internet dhe për kë punon. Ndryshoni çfarëdo, shtypni <strong>Më punëso</strong>, dhe është gati të punojë.",
+    "text": "Hapni <strong>Punëso një agjent</strong> dhe i tregoni Drejtuesit të HR-së me fjalët tuaja çfarë ju merr kohën ose çfarë pune duhet bërë. Ai pyet çfarë i duhet ende të dijë, pastaj rekomandon një agjent të gatshëm nga Agjentë për punësim ose plotëson një draft pranë bisedës — emrin, udhëzimet, modelin, qasjen në internet dhe për kë punon. Ndryshoni çfarëdo, shtypni <strong>Punëso</strong>, dhe është gati të punojë.",
     "figureAlt": "Biseda e Drejtuesit të HR-së pranë draftit të një agjenti të ri me emrin Ndihmësi i Dorëzimeve",
     "link": "Hap pas hapi: <guide>punësoni një agjent</guide>."
   },
