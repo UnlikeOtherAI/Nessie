@@ -8,7 +8,7 @@
   "seats": {
     "title": "Plasser og invitasjoner",
     "text": [
-      "Nye organisasjoner og de som går fra gratis til betalt, får 14 dager med gratis plasser for sine nåværende medlemmer. Å invitere en ny person avslutter perioden: alle plasser, også den nye, må betales før invitasjonen sendes. På en betalt plan belastes den nye plassen når invitasjonen sendes. Send en tilbakeholdt invitasjon på nytt etter betaling. Aksept belastes ikke på nytt."
+      "Nye organisasjoner og de som går fra gratis til betalt, får 7 dager med gratis plasser for sine nåværende medlemmer. Å invitere en ny person avslutter perioden: alle plasser, også den nye, må betales før invitasjonen sendes. På en betalt plan belastes den nye plassen når invitasjonen sendes. Send en tilbakeholdt invitasjon på nytt etter betaling. Aksept belastes ikke på nytt."
     ]
   },
   "credits": {
@@ -21,7 +21,7 @@
   "recovery": {
     "title": "Gjenopprett tilgang",
     "text": [
-      "Når du må gjøre noe, åpnes en melding ved innlogging. Lukk den, så blir en påminnelse stående under topplinjen. Faktureringsansvarlige ser betalingsdetaljer og frister; andre medlemmer blir bedt om å kontakte organisasjonens administrator. Etter fristen kan ingen i organisasjonen bruke Nessie før plassene er betalt. Fakturering og utlogging er fortsatt tilgjengelig. Betal, sjekk igjen og gjenta den opprinnelige handlingen."
+      "Når du må gjøre noe, vises en påminnelse under topplinjen. Faktureringsansvarlige ser betalingsdetaljer og frister; andre medlemmer blir bedt om å kontakte organisasjonens administrator. Etter fristen kan ingen i organisasjonen bruke Nessie før plassene er betalt. Fakturering og utlogging er fortsatt tilgjengelig. Betal, sjekk igjen og gjenta den opprinnelige handlingen."
     ]
   }
 }

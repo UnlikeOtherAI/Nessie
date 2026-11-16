@@ -8,7 +8,7 @@
   "seats": {
     "title": "Paikat ja kutsut",
     "text": [
-      "Uudet organisaatiot ja maksuttomasta maksulliseen siirtyvät saavat nykyisille jäsenilleen 14 päivää maksuttomia paikkoja. Uuden henkilön kutsuminen päättää jakson: kaikki paikat, myös uusi, on maksettava ennen kutsun lähettämistä. Maksullisessa tilauksessa uusi paikka veloitetaan kutsua lähetettäessä. Lähetä pidätetty kutsu maksun jälkeen uudelleen. Hyväksymisestä ei veloiteta uudestaan."
+      "Uudet organisaatiot ja maksuttomasta maksulliseen siirtyvät saavat nykyisille jäsenilleen 7 päivää maksuttomia paikkoja. Uuden henkilön kutsuminen päättää jakson: kaikki paikat, myös uusi, on maksettava ennen kutsun lähettämistä. Maksullisessa tilauksessa uusi paikka veloitetaan kutsua lähetettäessä. Lähetä pidätetty kutsu maksun jälkeen uudelleen. Hyväksymisestä ei veloiteta uudestaan."
     ]
   },
   "credits": {
@@ -21,7 +21,7 @@
   "recovery": {
     "title": "Palauta käyttöoikeus",
     "text": [
-      "Kun toimia tarvitaan, kirjautuessa avautuu ilmoitus. Sulkemisen jälkeen yläpalkin alle jää muistutus. Laskutuksesta vastaavat näkevät maksutiedot ja määräajat; muita jäseniä pyydetään ottamaan yhteyttä organisaation ylläpitäjään. Määräajan jälkeen kukaan organisaatiossa ei voi käyttää Nessietä, ennen kuin paikat on maksettu. Laskutus ja uloskirjautuminen ovat yhä käytettävissä. Maksa, tarkista uudelleen ja toista alkuperäinen toiminto."
+      "Kun toimia tarvitaan, yläpalkin alle tulee muistutus. Laskutuksesta vastaavat näkevät maksutiedot ja määräajat; muita jäseniä pyydetään ottamaan yhteyttä organisaation ylläpitäjään. Määräajan jälkeen kukaan organisaatiossa ei voi käyttää Nessietä, ennen kuin paikat on maksettu. Laskutus ja uloskirjautuminen ovat yhä käytettävissä. Maksa, tarkista uudelleen ja toista alkuperäinen toiminto."
     ]
   }
 }

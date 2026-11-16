@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Billing reminders that say what to do, and no lockout when the check fails",
+  "changes": [
+    "Billing no longer opens a dialog at sign-in. While your organisation can use Nessie, one reminder sits below the screen bar: the date the free trial ends, a seat payment that needs attention, or empty credits. Billing managers get a button that opens Credits and billing.",
+    "When access is held, the page says why and how to restore it. Billing managers get a button to Credits and billing; other members are asked to tell an organisation admin. Sign out stays available and your work is kept.",
+    "If Nessie cannot check your organisation's access, nothing is paused and no warning appears. Before, a failed check hid every page behind \"Access check failed\".",
+    "The iPhone app and the Mac App Store app now open Credits and billing from the reminder and say that payment is made in a web browser. Before, they offered only a support email.",
+    "The free trial is one week. Members who do not manage billing see no reminder during it. You can dismiss the trial reminder for the day and the empty-credits reminder until credits next run out."
+  ]
+}

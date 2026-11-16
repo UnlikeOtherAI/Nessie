@@ -8,7 +8,7 @@
   "seats": {
     "title": "Miesta a pozvánky",
     "text": [
-      "Nové organizácie aj tie, ktoré prechádzajú z bezplatného na platený program, dostanú 14 dní miest zdarma pre súčasných členov. Pozvanie ďalšieho človeka ukončí bezplatné obdobie: pred odoslaním pozvánky treba zaplatiť všetky miesta vrátane nového. V platenom programe sa nové miesto účtuje pri odoslaní pozvánky. Po zaplatení zadržanej pozvánky ju odošlite znova. Prijatie pozvánky sa znova neúčtuje."
+      "Nové organizácie aj tie, ktoré prechádzajú z bezplatného na platený program, dostanú 7 dní miest zdarma pre súčasných členov. Pozvanie ďalšieho človeka ukončí bezplatné obdobie: pred odoslaním pozvánky treba zaplatiť všetky miesta vrátane nového. V platenom programe sa nové miesto účtuje pri odoslaní pozvánky. Po zaplatení zadržanej pozvánky ju odošlite znova. Prijatie pozvánky sa znova neúčtuje."
     ]
   },
   "credits": {
@@ -21,7 +21,7 @@
   "recovery": {
     "title": "Obnovenie prístupu",
     "text": [
-      "Keď treba niečo vyriešiť, pri prihlásení sa otvorí oznámenie. Po zatvorení zostane pripomienka pod hornou lištou. Správcovia fakturácie vidia platobné údaje a termíny; ostatní členovia majú kontaktovať správcu organizácie. Po termíne nemôže Nessie používať nikto z organizácie, kým nie sú miesta zaplatené. Fakturácia a odhlásenie zostávajú dostupné. Dokončite platbu, znova overte stav a zopakujte pôvodnú akciu."
+      "Keď treba niečo vyriešiť, pod hornou lištou sa zobrazí pripomienka. Správcovia fakturácie vidia platobné údaje a termíny; ostatní členovia majú kontaktovať správcu organizácie. Po termíne nemôže Nessie používať nikto z organizácie, kým nie sú miesta zaplatené. Fakturácia a odhlásenie zostávajú dostupné. Dokončite platbu, znova overte stav a zopakujte pôvodnú akciu."
     ]
   }
 }

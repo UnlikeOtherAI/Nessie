@@ -322,6 +322,10 @@ top-up, Change plan, the hosted payment portal, add-on subscriptions (only
 add-ons the team already has are listed), and Continue payment after a
 checkout return. The credit refusal in a conversation tells a billing manager
 only that credits ran out; a member keeps Ask for credits, which buys nothing.
+The shell's access reminder and hold page follow the same rule: a billing
+manager reads that the app takes no payment and that Nessie in a web browser
+does, and the button opens this billing page to view the plan
+([payment admission](payment-admission.md#recovery-and-privacy)).
 A new purchase control is gated on `isAppStoreApp()` in the same change.
 `pnpm --filter @nessie/admin test:e2e:app-store-purchases` checks every shell.
 

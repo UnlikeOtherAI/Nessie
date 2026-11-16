@@ -46,8 +46,12 @@ test('the API blocks ordinary session and delegated access while keeping recover
     assert.equal(handled, 0)
     allowed = true
     assert.equal((await app.inject('/work')).statusCode, 200)
+    // A check that fails is not UOA's refusal: ordinary work continues.
     unavailable = true
-    assert.equal((await app.inject('/work')).statusCode, 503)
-    assert.equal(handled, 1)
+    assert.equal((await app.inject('/work')).statusCode, 200)
+    assert.equal(handled, 2)
+    unavailable = false; allowed = false
+    assert.equal((await app.inject('/work')).statusCode, 402)
+    assert.equal(handled, 2)
   } finally { await app.close() }
 })

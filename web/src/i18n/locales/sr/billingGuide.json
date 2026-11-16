@@ -8,7 +8,7 @@
   "seats": {
     "title": "Mesta i pozivnice",
     "text": [
-      "Nove organizacije i one koje prelaze sa besplatnog na plaćeni plan dobijaju 14 dana besplatnih mesta za postojeće članove. Pozivanje nove osobe završava taj period: sva mesta, uključujući novo, moraju biti plaćena pre slanja pozivnice. Na plaćenom planu novo mesto se naplaćuje pri slanju. Nakon plaćanja zadržane pozivnice pošaljite je ponovo. Prihvatanje se ne naplaćuje ponovo."
+      "Nove organizacije i one koje prelaze sa besplatnog na plaćeni plan dobijaju 7 dana besplatnih mesta za postojeće članove. Pozivanje nove osobe završava taj period: sva mesta, uključujući novo, moraju biti plaćena pre slanja pozivnice. Na plaćenom planu novo mesto se naplaćuje pri slanju. Nakon plaćanja zadržane pozivnice pošaljite je ponovo. Prihvatanje se ne naplaćuje ponovo."
     ]
   },
   "credits": {
@@ -21,7 +21,7 @@
   "recovery": {
     "title": "Vraćanje pristupa",
     "text": [
-      "Kada je potrebna radnja, pri prijavljivanju se otvara obaveštenje. Nakon zatvaranja ostaje podsetnik ispod gornje trake. Osobe zadužene za naplatu vide podatke o plaćanju i rokove; ostali članovi treba da se obrate administratoru organizacije. Posle roka niko u organizaciji ne može da koristi Nessie dok mesta ne budu plaćena. Naplata i odjava ostaju dostupne. Platite, proverite ponovo i ponovite prvobitnu radnju."
+      "Kada je potrebna radnja, ispod gornje trake se prikazuje podsetnik. Osobe zadužene za naplatu vide podatke o plaćanju i rokove; ostali članovi treba da se obrate administratoru organizacije. Posle roka niko u organizaciji ne može da koristi Nessie dok mesta ne budu plaćena. Naplata i odjava ostaju dostupne. Platite, proverite ponovo i ponovite prvobitnu radnju."
     ]
   }
 }
