@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { useAgentList } from '../../../facades/agents/hooks'
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import { useScrollMemory } from '../../../hooks/useScrollMemory'
-import type { AgentRecord } from '../../../lib/api-client'
+import type { AgentListRow } from '@nessie/schemas'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { CatalogueSearchInput } from '../../shared/catalogue/CatalogueSearchInput'
 import { PaginationFooter } from '../../shared/PaginationFooter'
@@ -38,7 +38,7 @@ export const AgentsList = () => {
   // is where a person already stands when the question arises). The row draws
   // the control only for an agent they may edit; this owns the confirmation and
   // the failure message.
-  const [pendingDelete, setPendingDelete] = useState<AgentRecord | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<AgentListRow | null>(null)
   const scroll = useScrollMemory('agents:list')
 
   return (

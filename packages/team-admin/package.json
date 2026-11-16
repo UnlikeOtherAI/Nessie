@@ -38,6 +38,7 @@
     }
   },
   "scripts": {
+    "test:fast-shell": "node --test --test-concurrency=1 --import tsx test/uoa-role-capabilities.test.ts test/organization-administration-policy.test.ts test/live-person-display.test.ts",
     "test:browser-contract": "node ../../scripts/run-browser-billing-contract.mjs",
     "test:app-release-agent": "node --test --test-concurrency=1 --import tsx test/app-release-agent.test.ts",
     "test:document-triggers": "node --test --test-concurrency=1 --import tsx test/trigger-document-config-db.test.ts test/trigger-type-availability.test.ts",
@@ -49,7 +50,9 @@
     "test:agent-owner-source": "node --test --test-concurrency=1 --import tsx test/agent-owner-source-postgres.test.ts test/agent-list.test.ts",
     "test:deepcrm-display": "node --test --import tsx test/uoa-team-roster-org-role.test.ts",
     "test:enterprise-sso": "node --test --test-concurrency=1 --import tsx test/live-person-display.test.ts test/automatic-membership-grant.test.ts test/project-board-authority.test.ts test/uoa-team-roster-org-role.test.ts",
-    "test:boot-queries": "node --test --test-concurrency=1 --import tsx test/agent-list.test.ts test/agent-list-deleted-db.test.ts test/agent-conversation-summary.test.ts test/team-boundary-db.test.ts",
+    "test:agent-list-page": "node --test --test-concurrency=1 --import tsx test/agent-list-paging-db.test.ts",
+    "test:agents-list": "node --test --test-concurrency=1 --import tsx test/agent-list.test.ts test/agent-list-deleted-db.test.ts test/agent-list-paging-db.test.ts",
+    "test:boot-queries": "node --test --test-concurrency=1 --import tsx test/agent-list.test.ts test/agent-list-deleted-db.test.ts test/agent-list-paging-db.test.ts test/agent-conversation-summary.test.ts test/team-boundary-db.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/agent-conversations.test.ts test/agent-conversation-summary.test.ts",
     "test:agent-page-queries": "node --test --test-concurrency=1 --import tsx test/agent-attention-count.test.ts test/agent-activity-bounds-postgres.test.ts test/agent-conversation.test.ts test/agent-conversations.test.ts test/agent-conversation-summary.test.ts",
     "test:voice-authority": "node --test --test-concurrency=1 --import tsx test/uoa-role-capabilities.test.ts",

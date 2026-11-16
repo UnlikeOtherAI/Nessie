@@ -1,9 +1,11 @@
+import type { LiveEntitlements } from '@nessie/runtime'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { AgentDoneTriggerListQuerySchema, AgentDoneTriggerRecordSchema, AgentTriggerActivityRecordSchema,
   AgentTriggerListQuerySchema, AgentTriggerRecordSchema, PaginationParamsSchema,
   isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
-import { EmailTriggerSetupError, listAgentTriggers, readOwnPersonalAssistantTriggerHolder } from '@nessie/team-admin'
+import { EmailTriggerSetupError, listAgentTriggers, resolveAgentTriggerHolder,
+  readOwnPersonalAssistantTriggerHolder } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listAgentTriggerActivity, listDoneAgentTriggerRows } from '../services/triggers.js'
 import { listTriggerDeliveryHistory } from '../services/trigger-history.js'
@@ -20,15 +22,17 @@ type TriggerHolder = NonNullable<Awaited<ReturnType<RouteDeps['resolveAgentTrigg
  */
 export const readAgentTriggerHolder = async (
   deps: Pick<RouteDeps, 'prisma' | 'resolveAgentTriggerHolder'>, actor: AuthorizedActionContext, agentId: string,
+  live?: LiveEntitlements,
 ): Promise<{ holder: TriggerHolder } | { status: number; code: string; message: string }> => {
-  const holder = await deps.resolveAgentTriggerHolder(actor, agentId)
+  const holder = live ? await resolveAgentTriggerHolder(deps.prisma, actor, agentId, live)
+    : await deps.resolveAgentTriggerHolder(actor, agentId)
   if (!holder) return { status: 404, code: 'AGENT_NOT_FOUND', message: 'Agent not found' }
   if (holder.authorUserId === null) {
     return isAdminActor(actor) ? { holder }
       : { status: 403, code: 'FORBIDDEN', message: 'Owner or admin access required' }
   }
   try {
-    const own = await readOwnPersonalAssistantTriggerHolder(deps.prisma, actor, agentId)
+    const own = await readOwnPersonalAssistantTriggerHolder(deps.prisma, actor, agentId, live)
     return own ? { holder: own } : { status: 404, code: 'AGENT_NOT_FOUND', message: 'Agent not found' }
   } catch (error) {
     if (!(error instanceof EmailTriggerSetupError)) throw error

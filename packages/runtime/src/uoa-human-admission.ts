@@ -1,3 +1,4 @@
+import { readUoaHumanReferences } from './uoa-human-references.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { loadUoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
@@ -7,7 +8,8 @@ import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from './uoa
 import { resolveLiveEntitlementDecision, type LiveEntitlements,
   type ResolveLiveEntitlementsDeps, type UoaLiveEntitlementsPrisma } from './uoa-live-entitlements.js'
 import { registerUoaLiveCache } from './uoa-live-cache.js'
-import type { UoaOrgMeRequestScope } from './uoa-org-me.js'
+import { createUoaOrgMeRequestScope, shareUoaOrgMeRequestScope, type UoaOrgMeRequestScope } from './uoa-org-me.js'
+import { timeSharedUoaRead } from './request-timing.js'
 
 export type HumanAuthorityScope = {
   organizationId: string
@@ -61,9 +63,11 @@ type LockedCustody = { id: string; subject: string; organizationId: string; team
 export const createUoaHumanAdmission = (
   prisma: HumanAuthorityAdmissionDb, deps: ResolveLiveEntitlementsDeps = {}, clock: () => number = Date.now,
 ): HumanAuthorityAdmission => {
-  type Pending = { read: Promise<HumanAuthorityDecision>; externalOrgId: string; invalidated: boolean }
+  type Pending = { read: Promise<HumanAuthorityDecision>; externalOrgId: string;
+    invalidated: boolean; readScope: UoaOrgMeRequestScope }
   const decisions = {
-    allowed: new Map<string, { result: Allowed; deadline: number; externalOrgId: string }>(),
+    allowed: new Map<string, { result: Allowed; deadline: number; externalOrgId: string;
+      readScope: UoaOrgMeRequestScope }>(),
     inFlight: new Map<string, Pending>(),
     invalidateOrganization(externalOrgId: string) {
       for (const [key, entry] of decisions.allowed) {
@@ -89,7 +93,10 @@ export const createUoaHumanAdmission = (
     scope.uoaIdentity?.tokenVersion, scope.uoaIdentity?.assuranceCredentialId])
   const check = async (scope: HumanAuthorityScope, options: HumanAuthorityPrepareOptions = {}):
     Promise<HumanAuthorityDecision> => {
-    const [organization, principal, team] = await Promise.all([
+    const references = scope.uoaIdentity ? await readUoaHumanReferences(prisma, scope) : null
+    const [organization, principal, team] = scope.uoaIdentity
+      ? [references?.organization, references?.principal, references?.team] as const
+      : await Promise.all([
       prisma.organization.findUnique({ where: { id: scope.organizationId }, select: { externalOrgId: true } }),
       prisma.user.findUnique({ where: { id: scope.userId }, select: { uoaSub: true } }),
       prisma.team.findFirst({ where: { id: scope.teamId, project: { organizationId: scope.organizationId } },
@@ -124,20 +131,27 @@ export const createUoaHumanAdmission = (
     const key = scopeKey(scope)
     const cached = decisions.allowed.get(key)
     if (!options.fresh && cached && cached.deadline > clock()) {
+      shareUoaOrgMeRequestScope(cached.readScope, options.uoaReadScope, cached.deadline)
       return copyAllowed({ ...cached.result, recheckBy: new Date(cached.deadline) })
     }
     decisions.allowed.delete(key)
     const joined = decisions.inFlight.get(key)
-    if (joined) {
-      const result = await joined.read
+    if (!options.fresh && joined) {
+      const result = await timeSharedUoaRead(joined.read)
+      if (result.status === 'allowed') {
+        shareUoaOrgMeRequestScope(joined.readScope, options.uoaReadScope, result.recheckBy?.getTime())
+      }
       return result.status === 'allowed' ? copyAllowed(result) : result
     }
+    // A fresh preparation supersedes the older read for future reuse, even if it finishes first.
+    if (joined) joined.invalidated = true
+    const readScope = createUoaOrgMeRequestScope()
     const read = async (): Promise<HumanAuthorityDecision> => {
       const startedAt = clock()
       // Both questions are independent reads of the same proof; asking them together halves a miss.
       const [assurance, live] = await Promise.all([
         validateUoaAssurance(settings, identity, deps),
-        resolveLiveEntitlementDecision(prisma, { ...scope, uoaReadScope: options.uoaReadScope },
+        resolveLiveEntitlementDecision(prisma, { ...scope, uoaReadScope: readScope },
           { ...deps, settings }),
       ])
       if (assurance.status !== 'allowed') return assurance
@@ -160,19 +174,23 @@ export const createUoaHumanAdmission = (
         if (error instanceof UoaOrgRequestUnavailableError) return { status: 'unavailable' }
         throw error
       }
+      shareUoaOrgMeRequestScope(readScope, readScope, recheckBy.getTime())
       const result: Allowed = { ...live, recheckBy }
       if (!pending.invalidated) {
         if (decisions.allowed.size >= 256) decisions.allowed.delete(decisions.allowed.keys().next().value!)
         decisions.allowed.set(key, { result: copyAllowed(result), deadline: recheckBy.getTime(),
-          externalOrgId: identity.organizationId })
+          externalOrgId: identity.organizationId, readScope })
       }
       return copyAllowed(result)
     }
     // `read` touches `pending` only after its first await, once this binding exists.
-    const pending: Pending = { externalOrgId: identity.organizationId, invalidated: false,
+    const pending: Pending = { externalOrgId: identity.organizationId, invalidated: false, readScope,
       read: read().finally(() => { if (decisions.inFlight.get(key) === pending) decisions.inFlight.delete(key) }) }
     decisions.inFlight.set(key, pending)
     const result = await pending.read
+    if (result.status === 'allowed') {
+      shareUoaOrgMeRequestScope(readScope, options.uoaReadScope, result.recheckBy?.getTime())
+    }
     return result.status === 'allowed' ? copyAllowed(result) : result
   }
   const admission = check as HumanAuthorityAdmission

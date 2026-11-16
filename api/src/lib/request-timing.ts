@@ -23,15 +23,16 @@ const counted = (count: number, one: string, other: string): string => `${count}
 export const formatServerTiming = (timing: RequestTiming, totalMs: number): string => [
   `admission;dur=${timing.admission.durationMs.toFixed(1)}`,
   `uoa;dur=${timing.uoa.durationMs.toFixed(1)};desc="${counted(timing.uoa.count, 'call', 'calls')}"`,
+  `uoa_wait;dur=${timing.uoaWait.durationMs.toFixed(1)};desc="${counted(timing.uoaWait.count, 'wait', 'waits')}"`,
   `db;dur=${timing.db.durationMs.toFixed(1)};desc="${counted(timing.db.count, 'query', 'queries')}"`,
   `total;dur=${totalMs.toFixed(1)}`,
 ].join(', ')
 
 /** Time the auth gate: everything the `preHandler` admission does, UOA and database included. */
-export const timeAdmission = async (admit: () => Promise<void>): Promise<void> => {
+export const timeAdmission = async <T>(admit: () => Promise<T>): Promise<T> => {
   const startedAt = performance.now()
   try {
-    await admit()
+    return await admit()
   } finally {
     recordAdmission(performance.now() - startedAt)
   }

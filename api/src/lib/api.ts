@@ -1,4 +1,4 @@
-import type { ApiResponse, PaginationMeta } from '@nessie/schemas'
+import type { ApiError, ApiResponse, PaginationMeta } from '@nessie/schemas'
 import type { FastifyReply } from 'fastify'
 import type { ZodType, ZodTypeDef } from 'zod'
 
@@ -6,6 +6,12 @@ export const createApiResponse = <T>(
   data: T,
   meta?: PaginationMeta,
 ): ApiResponse<T> => (meta ? { data, meta } : { data })
+
+export type ApiFailure = { status: number } & ApiError['error']
+export const createApiFailure = (
+  status: number, code: string, message: string, field?: string, details?: unknown,
+): ApiFailure => ({ status, code, message,
+  ...(field === undefined ? {} : { field }), ...(details === undefined ? {} : { details }) })
 
 export const sendApiError = (
   reply: FastifyReply,

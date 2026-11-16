@@ -10,8 +10,9 @@ import { resolveTenantHost, type TenantHost, type TenantTeam } from '../../lib/t
 import {
   forgetTenantTeamAnswer, readTenantTeamAnswer, rememberTenantTeamAnswer,
 } from '../../lib/tenant-team-storage'
-import { currentTeamPath, tenantTeamQuery } from '../../lib/team-path'
+import { currentTeamPath, teamPathSegment, tenantTeamQuery } from '../../lib/team-path'
 import { isNativeShell } from '../../lib/tenant-navigation'
+import { useShellBootRefusalSubscription } from '../auth/shell-boot'
 export type { TenantHost, TenantOrganisation, TenantTeam } from '../../lib/tenant-host'
 
 /**
@@ -72,10 +73,9 @@ export const useTenantHost = () => {
  * null without one, for a team they are not in, and on an organisation's
  * address where they have no team or several.
  *
- * It runs as soon as a usable bearer exists, beside the startup `/me` rather
- * than after it, on the session's own client: the content generation that
- * `/me` activates must not abort it (`createSessionReadClient`). Every session
- * boundary still drops its answer (`clearPrivateSessionQueries`).
+ * Boot seeds this answer on the session's own client. Explicit retry still
+ * uses `createSessionReadClient`, independent of the content generation.
+ * Every session boundary drops the answer (`clearPrivateSessionQueries`).
  *
  * The team an address opened for a person is remembered per (origin, team
  * path, person) and seeded into the cache when that person is known, so a
@@ -93,7 +93,24 @@ export const useTenantTeam = (enabled: boolean, userId: string | null) => {
     ? { origin: window.location.origin, slug, userId } : null
   const allowed = couldBeTenantHost(hostname)
 
-  if (address && allowed && queryClient.getQueryData(queryKey) === undefined) {
+  // Boot can finish before public host resolution. A legacy team hostname
+  // ignores the optional path slug on the server; once that host is known,
+  // move its boot answer to the canonical no-path key the gate observes.
+  if (queryClient.getQueryState(queryKey) === undefined
+    && queryClient.getQueryData<TenantHost>(tenantHostKeys.resolve(hostname))?.kind === 'team') {
+    const bootKey = tenantHostKeys.team(hostname, teamPathSegment(window.location.pathname))
+    const boot = queryClient.getQueryData<{ team: TenantTeam | null }>(bootKey)
+    if (boot !== undefined) queryClient.setQueryData(queryKey, boot,
+      { updatedAt: queryClient.getQueryState(bootKey)?.dataUpdatedAt })
+    else {
+      const source = queryClient.getQueryState(bootKey)
+      if (source?.status === 'error') {
+        queryClient.getQueryCache().build(queryClient, { queryKey }).setState(source)
+      }
+    }
+  }
+
+  if (address && allowed && queryClient.getQueryState(queryKey) === undefined) {
     const remembered = readTenantTeamAnswer(address)
     if (remembered) {
       queryClient.setQueryData(queryKey, { team: remembered.team }, { updatedAt: remembered.savedAt })
@@ -102,14 +119,17 @@ export const useTenantTeam = (enabled: boolean, userId: string | null) => {
     }
   }
 
+  const subscribed = useShellBootRefusalSubscription(queryClient, queryKey, enabled && allowed)
   const query = useQuery({
     queryKey,
+    subscribed,
     enabled: enabled && allowed,
     staleTime: Infinity,
     gcTime: Infinity,
     // An unavailable resolver is different from a verified no-team answer.
     // One bounded retry recovers a dropped upstream read on a cold link.
     retry: (failureCount, error) => failureCount < 1 && error instanceof ApiClientError && error.status === 503,
+    retryOnMount: false,
     placeholderData: keepPreviousData,
     queryFn: () => {
       const renew = () => refreshAccessToken({ mode: sessionMode, token })

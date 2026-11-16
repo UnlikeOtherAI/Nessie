@@ -26,7 +26,7 @@ export const useAgentSkillPolicy = (id: string) => {
   const api = useApiClient(), queries = useQueryClient()
   const query = useQuery({ queryKey: agentKeys.skills(id),
     queryFn: () => api.get(agentSkillsPath(id), AgentSkillPolicyRecordSchema),
-    gcTime: 0, staleTime: 0 })
+    staleTime: Infinity })
   const [pending, setPending] = useState<SkillPolicyPatch>({})
   const [failure, setFailure] = useState<'conflict' | 'failed' | null>(null)
   const mutation = useMutation({ mutationFn: (input: AgentSkillPolicyInput) =>
@@ -58,16 +58,17 @@ export const useAgentSkillPolicy = (id: string) => {
 }
 
 export const useAgentSkillCatalogue = (agentId: string, query?: string,
-  categoryId?: string) => usePagedList<PublishedSkillSummary>({
+  categoryId?: string, enabled = true) => usePagedList<PublishedSkillSummary>({
+  enabled,
   preferenceKey: 'agent-skills', paramPrefix: 'skills', backward: 'trail', limit: 20, maxPageSize: 20,
   scope: `${agentId}:${query ?? ''}:${categoryId ?? ''}`, queryKey: agentKeys.skillCatalogue(agentId),
   path: `${agentSkillsPath(agentId)}/catalogue`, params: { query, categoryId },
     schema: PublishedSkillSummarySchema.array(),
 })
 
-export const useAgentSkillCategories = (agentId: string) => {
+export const useAgentSkillCategories = (agentId: string, enabled = true) => {
   const api = useApiClient()
-  return useQuery({ queryKey: agentKeys.skillCategories(agentId),
+  return useQuery({ enabled, queryKey: agentKeys.skillCategories(agentId),
     queryFn: async () => {
       const rows: PlatformSkillCategoryRecord[] = []
       let cursor: string | undefined

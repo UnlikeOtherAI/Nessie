@@ -1,5 +1,5 @@
 import { withUoaRosterSubjectAssertion } from '@nessie/team-admin'
-import { listSelectedTeamPeople } from '../services/selected-team-people.js'
+import { listSelectedTeamPeopleForDisplay } from '../services/selected-team-people.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
 
@@ -92,7 +92,7 @@ export const registerUserRoutes = (
         return reply
       }
       try {
-        const users = await listSelectedTeamPeople(prisma,{organizationId,
+        const users = await listSelectedTeamPeopleForDisplay(prisma,{organizationId,
           teamId:selectedTeamIdOf(actorContext.tenant),identity},identityDirectory)
         return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
       } catch (error) {

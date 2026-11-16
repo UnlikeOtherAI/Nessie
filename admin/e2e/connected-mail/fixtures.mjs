@@ -15,6 +15,8 @@ const ids = {
   user: '66666666-6666-4666-8666-666666666666',
 }
 
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
+
 const envelope = (data) => ({ data })
 
 export const createMailFixtures = ({ superAdmin = false } = {}) => {
@@ -216,6 +218,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     if (pathname.startsWith('/api/attachments/') && method === 'DELETE') return json(null)
 
     if (pathname === '/api/auth/me') return json(me)
+    if (pathname === '/api/shell/boot') return json(shellBootFixture(me))
     if (pathname === '/api/auth/providers') return json([])
     if (pathname === '/api/site-agent/pilot' && method === 'GET') return json({ enabled: false, canTeach: false })
     // A company signature the composer draws under the body: on for the team mailbox, off for the rest.

@@ -1,3 +1,4 @@
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import type { FastifyInstance } from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveSelectedTeamManagement, SelectedTeamManagementError,
@@ -25,7 +26,8 @@ export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps,
     if (!team || team.externalOrgId !== actor.actionContext.uoaIdentity.organizationId
       || team.externalTeamId !== actor.actionContext.uoaIdentity.teamId) return { visible: false, canArchive: false }
     try {
-      const current = await resolveSelectedTeamManagement(prisma, actor, rosterDeps)
+      const current = await resolveSelectedTeamManagement(prisma, actor,
+        { ...rosterDeps, uoaReadScope: requestUoaReadOf(actor) })
       return { visible: current.isTeamMember && current.canManageTeam,
         canArchive: current.isTeamMember && current.canManageOrganization }
     } catch (error) {

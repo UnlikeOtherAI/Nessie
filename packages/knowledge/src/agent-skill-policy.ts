@@ -46,23 +46,31 @@ export const composeAgentSkillPolicy = (input: {
 }
 
 export const resolveAgentSkillPolicy = async (prisma: PrismaClient,
-  agentId: string): Promise<AgentSkillPolicyRecord> => {
+  agentId: string, scope: 'all' | 'choices' = 'all'): Promise<AgentSkillPolicyRecord> => {
   const [policy, selections] = await Promise.all([
     prisma.agentSkillPolicy.findUnique({ where: { agentId } }),
     prisma.agentSkillSelection.findMany({ where: { agentId }, include: { skill: { select: { id: true,
       slug: true, releases: { orderBy: { createdAt: 'desc' }, take: 1, select: { name: true } } } } } }),
   ])
-  const catalogue: PublishedSkillSummary[] = []
-  let cursor: string | undefined
-  do {
-    const page = await listPlatformSkills(prisma, { cursor, limit: 50 }, true)
-    catalogue.push(...page.data as PublishedSkillSummary[])
-    cursor = page.meta.hasMore ? page.meta.nextCursor ?? undefined : undefined
-  } while (cursor)
   const defaults = await prisma.platformSkill.findMany({
     where: { defaultLoadMode: { not: null }, releases: { some: {} } },
     select: { id: true, slug: true, defaultLoadMode: true,
       releases: { orderBy: { createdAt: 'desc' }, take: 1, select: { name: true } } } })
+  const unavailableSelections = UnavailableAgentSkillSelectionSchema.array().parse(policy?.unavailableSelections ?? [])
+  const named = scope === 'choices' && unavailableSelections.length ? await prisma.platformSkill.findMany({
+    where: { slug: { in: unavailableSelections.map(row => row.slug) } }, select: { id: true },
+  }) : []
+  // The human policy shows defaults and explicit choices; runtime discovery
+  // still asks for all eligible skills. Both use the same release reader.
+  const allowedIds = scope === 'choices'
+    ? [...selections.map(row => row.skillId), ...defaults.map(row => row.id), ...named.map(row => row.id)] : undefined
+  const catalogue: PublishedSkillSummary[] = []
+  let cursor: string | undefined
+  do {
+    const page = await listPlatformSkills(prisma, { cursor, limit: 50, allowedIds }, true)
+    catalogue.push(...page.data as PublishedSkillSummary[])
+    cursor = page.meta.hasMore ? page.meta.nextCursor ?? undefined : undefined
+  } while (cursor)
   const unavailable = new Map(selections.filter(row => !catalogue.some(skill => skill.id === row.skillId))
     .map(row => [row.skillId, { id: row.skill.id, slug: row.skill.slug,
       name: row.skill.releases[0]?.name ?? row.skill.slug,
@@ -75,7 +83,7 @@ export const resolveAgentSkillPolicy = async (prisma: PrismaClient,
     selections: selections.map(row => ({ skillId: row.skillId, loadMode: row.loadMode as Selection['loadMode'] })),
     catalogue,
     unavailable: [...unavailable.values()],
-    unavailableSelections: UnavailableAgentSkillSelectionSchema.array().parse(policy?.unavailableSelections ?? []) })
+    unavailableSelections })
 }
 
 /**
@@ -111,7 +119,12 @@ export const authorizeAgentSkillPolicy = async (db: Db, actor: AuthorizedActionC
 
 export const getAgentSkillPolicy = async (prisma: PrismaClient, actor: AuthorizedActionContext, agentId: string) => {
   const { canEdit, agent } = await authorizeAgentSkillPolicy(prisma, actor, agentId)
-  const policy = await resolveAgentSkillPolicy(prisma, agentId)
+  return presentAgentSkillPolicy(prisma, agentId, { canEdit, agent })
+}
+
+export const presentAgentSkillPolicy = async (prisma: PrismaClient, agentId: string,
+  { canEdit, agent }: Awaited<ReturnType<typeof authorizeAgentSkillPolicy>>) => {
+  const policy = await resolveAgentSkillPolicy(prisma, agentId, 'choices')
   const effective = policy.mode === 'all_published' ? policy.effective.filter(row => row.defaultLoadMode
     || policy.selections.some(choice => choice.skillId === row.skillId)) : policy.effective
   return { ...policy, effective, canEdit, supported: agent.executionMode !== 'external_mcp' }

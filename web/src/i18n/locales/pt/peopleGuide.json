@@ -1,0 +1,80 @@
+{
+  "intro": "Pessoas mostra quem está na equipa em que está a trabalhar. A partir daí pode convidar alguém novo e acompanhar os convites que ainda estão à espera. Os proprietários e administradores da organização também gerem todas as pessoas da organização na mesma página.",
+  "sections": {
+    "where": {
+      "title": "Onde encontrar",
+      "items": [
+        "<strong>Admin</strong> na barra da esquerda → <strong>Pessoas</strong>.",
+        "<strong>Admin</strong> → <strong>Visão geral</strong>: quando há convites à espera, a respetiva linha abre Pessoas em <strong>Convites pendentes</strong>."
+      ],
+      "after": [
+        "A página mostra sempre a equipa em que está a trabalhar. Para ver as pessoas de outra equipa, mude para essa equipa com o seletor de equipas e volte a abrir Pessoas."
+      ]
+    },
+    "team": {
+      "title": "Ver quem está na sua equipa",
+      "text": [
+        "<strong>Membros</strong> lista todas as pessoas da equipa com o respetivo email e a função na equipa."
+      ],
+      "steps": [
+        "Carregue numa pessoa para a abrir.",
+        "Altere a <strong>Função</strong>, ou carregue em <strong>Remover da equipa</strong>. A pessoa sai apenas desta equipa; as outras equipas não são afetadas."
+      ],
+      "after": [
+        "Só tem estes controlos se estiver autorizado a alterar os membros da equipa."
+      ]
+    },
+    "invite": {
+      "title": "Convidar alguém",
+      "steps": [
+        "Carregue em <strong>Convidar pessoas</strong>.",
+        "Escolha <strong>Da sua organização</strong> e procure um nome, ou escolha <strong>Convidar por email</strong> e introduza o endereço.",
+        "Escolha a pessoa ou carregue em <strong>Enviar convite</strong>. Quem já está na sua organização entra logo na equipa. Quem é novo recebe um email com uma ligação para entrar."
+      ],
+      "after": [
+        "Um convite fica em <strong>Convites pendentes</strong> até ser aceite. Abra-o aí para carregar em <strong>Reenviar</strong> ou <strong>Cancelar convite</strong>.",
+        "Uma pessoa nova precisa de um lugar pago. Veja <billing>Lugares e convites</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Gerir todas as pessoas da organização",
+      "text": [
+        "Os proprietários e administradores da organização têm mais um separador, <strong>Todos na organização</strong>. Lista cada pessoa com a respetiva função na organização e as equipas em que está."
+      ],
+      "steps": [
+        "Abra <strong>Todos na organização</strong> e carregue numa pessoa.",
+        "Altere a <strong>Função na organização</strong>, ou escolha as equipas em <strong>Acesso às equipas</strong>.",
+        "Carregue em <strong>Desativar na organização</strong> para suspender o acesso a todas as equipas. Pode reativá-la mais tarde."
+      ],
+      "after": [
+        "Para proprietários e administradores, <strong>Convites pendentes</strong> lista os convites de todas as equipas da organização, cada um com o nome da respetiva equipa."
+      ]
+    },
+    "inactive": {
+      "title": "Mostrar pessoas inativas",
+      "text": [
+        "As pessoas cujo acesso está suspenso ficam de fora das listas. Para as ver, ative <strong>Mostrar inativos</strong> no fim da linha de separadores, em <strong>Membros</strong> ou em <strong>Todos na organização</strong>. A lista passa então a mostrar as pessoas desativadas em vez das ativas.",
+        "Para devolver o acesso a alguém, um proprietário ou administrador ativa o interruptor, abre a pessoa em <strong>Todos na organização</strong> e carrega em <strong>Reativar na organização</strong>."
+      ]
+    },
+    "words": {
+      "title": "O que significam as palavras",
+      "items": [
+        "<strong>Membros</strong> — as pessoas da equipa em que está a trabalhar.",
+        "<strong>Convites pendentes</strong> — convites que ninguém aceitou ainda.",
+        "<strong>Todos na organização</strong> — todas as pessoas de todas as equipas. Só proprietários e administradores.",
+        "<strong>Mostrar inativos</strong> — mostra as pessoas desativadas em vez das ativas.",
+        "<strong>Desativado</strong> — a pessoa não pode usar nenhuma equipa da organização até ser reativada.",
+        "<strong>Proprietário</strong>, <strong>Administrador</strong>, <strong>Membro</strong>, <strong>Visualizador</strong> — a função de uma pessoa, na equipa ou na organização."
+      ]
+    },
+    "good": {
+      "title": "Bom saber",
+      "items": [
+        "As equipas são separadas. Pessoas mostra uma equipa de cada vez, e só os proprietários e administradores veem a organização inteira.",
+        "Remover alguém de uma equipa não o remove da organização.",
+        "O proprietário da organização não pode ser desativado."
+      ]
+    }
+  }
+}

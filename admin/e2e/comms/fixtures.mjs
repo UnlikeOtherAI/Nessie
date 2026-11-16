@@ -210,10 +210,11 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     })
     // Clients fixtures act in Support; the shared mail fixture uses its own
     // unrelated team. Keep authenticated destination checks on this scope.
-    if (pathname === '/api/auth/me') return shell.respond({
+    if (pathname === '/api/auth/me' || pathname === '/api/shell/boot') return shell.respond({
       fulfill: (options) => {
         const response = JSON.parse(options.body)
-        response.data.context.teamId = ids.team
+        const me = pathname === '/api/shell/boot' ? response.data.me : response.data
+        me.context.teamId = ids.team
         return route.fulfill({ ...options, body: JSON.stringify(response) })
       },
     }, request)

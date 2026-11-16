@@ -495,7 +495,13 @@
       "residencyTitle": "Où fonctionnent les modèles",
       "homepageConfigured": "{{homepage}}",
       "homepageDefault": "{{homepage}} (par défaut)",
-      "switchTeam": "Ce sont les paramètres de {{team}}. Passez à {{team}} pour les voir et les modifier."
+      "switchTeam": "Ce sont les paramètres de {{team}}. Passez à {{team}} pour les voir et les modifier.",
+      "onlyOrgAdminPolicy": "Seul un administrateur de l’organisation peut consulter ou modifier cette règle.",
+      "accessCheckFailed": "Vos droits dans l’organisation n’ont pas pu être vérifiés. Réessayez dans un instant.",
+      "checkingPolicy": "Vérification des personnes autorisées à consulter cette règle…",
+      "ownerModels": "Seul le propriétaire ou administrateur de l’organisation choisit ses modèles.",
+      "ownerKeys": "Seul le propriétaire ou administrateur de l’organisation gère les clés.",
+      "adminsConnections": "Seuls les propriétaires et administrateurs de l’organisation gèrent les connexions de l’entreprise."
     },
     "inOrganization": "une équipe de {{organization}}",
     "inOrganizationTitle": "Une équipe de {{organization}}",
@@ -596,9 +602,7 @@
     "accessCheckFailed": "Impossible de vérifier si vous êtes administrateur de l’organisation. Réessayez dans un instant.",
     "adminOnlyPage": "Cette page est réservée aux administrateurs de l’organisation.",
     "removeLogo": "Supprimer",
-    "logoPermission": "Seuls les propriétaires et administrateurs de l’organisation peuvent modifier le logo.",
-    "chooseAnotherScope": "Ce périmètre est indisponible. Choisissez-en un autre.",
-    "teamScopeUnavailable": "Cette équipe est introuvable. Choisissez-en une autre."
+    "logoPermission": "Seuls les propriétaires et administrateurs de l’organisation peuvent modifier le logo."
   },
   "security": {
     "nessieMcp": "Nessie MCP",
@@ -654,10 +658,6 @@
       "project": "Projet",
       "team": "Équipe",
       "organization": "Organisation"
-    },
-    "tabs": {
-      "active": "Actifs",
-      "revoked": "Révoqués"
     },
     "intro": "Secrets accessibles pour vous.",
     "cascade": "Les secrets de niveau supérieur peuvent remplacer ces valeurs.",
@@ -717,7 +717,8 @@
       "project": "Un projet",
       "team": "Cette équipe",
       "organization": "Toute l’organisation"
-    }
+    },
+    "showRevoked": "Afficher les clés révoquées"
   },
   "pairedAgents": {
     "lifecycle": {
@@ -914,12 +915,10 @@
     "advanced": "Paramètres avancés"
   },
   "members": {
-    "active": "Actifs",
     "activeMembers": "Membres actifs",
     "pendingInvitations": "Invitations en attente",
     "pending": "En attente",
     "deactivatedMembers": "Membres désactivés",
-    "inactive": "Inactifs",
     "automaticLogins": "Connexions automatiques",
     "access": "Accès",
     "invitePeople": "Inviter des personnes",
@@ -1108,7 +1107,10 @@
       "cancelled": "Annulée",
       "revoked": "Révoquée"
     },
-    "teamNotLinked": "{{team}} n’est pas connecté à UnlikeOtherAI. Reconnectez-le pour afficher ses membres."
+    "teamNotLinked": "{{team}} n’est pas connecté à UnlikeOtherAI. Reconnectez-le pour afficher ses membres.",
+    "everyone": "Tout le monde dans l’organisation",
+    "everyoneCompact": "Tout le monde",
+    "showInactive": "Afficher les inactifs"
   },
   "automaticMembership": {
     "copied": "Copié",
@@ -1221,17 +1223,6 @@
   },
   "overhaul": {
     "addToTeamFailed": "Impossible d’ajouter cette personne à l’équipe. Réessayez."
-  },
-  "adminScope": {
-    "organisation": "Organisation",
-    "onlyOrgAdminPolicy": "Seul un administrateur de l’organisation peut consulter ou modifier cette règle.",
-    "accessCheckFailed": "Vos droits dans l’organisation n’ont pas pu être vérifiés. Réessayez dans un instant.",
-    "checkingPolicy": "Vérification des personnes autorisées à consulter cette règle…",
-    "ownerModels": "Seul le propriétaire ou administrateur de l’organisation choisit ses modèles.",
-    "ownerKeys": "Seul le propriétaire ou administrateur de l’organisation gère les clés.",
-    "adminsConnections": "Seuls les propriétaires et administrateurs de l’organisation gèrent les connexions de l’entreprise.",
-    "ownerLocalPeople": "Seul le propriétaire ou administrateur de l’organisation gère les personnes de cette installation.",
-    "adminsPeople": "Seuls les administrateurs de l’organisation peuvent voir tous ses membres."
   },
   "ownership": {
     "action": "Transférer la propriété",

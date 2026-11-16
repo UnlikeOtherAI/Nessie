@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
-import { isAgentAccessibleToActor } from '@nessie/runtime'
+import { isAgentAccessibleToActor, type LiveEntitlements } from '@nessie/runtime'
 import { parseSystemHomeKey, type AgentTriggerType, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { WORKFLOW_TRIGGER_TYPES } from './trigger-type-availability.js'
@@ -104,6 +104,7 @@ export const resolveAgentTriggerHolder = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   agentId: string,
+  live?: LiveEntitlements,
 ): Promise<AgentTriggerHolder | null> => {
   const organizationId = actorContext.tenant.organizationId
   if (await isPersonalAssistantAgent(prisma, { agentId, organizationId })) {
@@ -111,7 +112,7 @@ export const resolveAgentTriggerHolder = async (
       ? { authorUserId: actorContext.actor.actorId, teamId: selectedTeamIdOf(actorContext.tenant) }
       : null
   }
-  return (await isAgentAccessibleToActor(prisma, actorContext, agentId)) ? { authorUserId: null } : null
+  return (await isAgentAccessibleToActor(prisma, actorContext, agentId, live)) ? { authorUserId: null } : null
 }
 
 /**

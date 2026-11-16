@@ -384,6 +384,7 @@ export const AgentOwnerSchema = z.object({
   displayName: z.string().optional(),
   avatarAttachmentId: z.string().uuid().nullish(),
   ownerState: AgentOwnerStateSchema,
+  avatarSource: z.enum(['attachment', 'uoa', 'none']).optional(),
 })
 export type AgentOwner = z.infer<typeof AgentOwnerSchema>
 

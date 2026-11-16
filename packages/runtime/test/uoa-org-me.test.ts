@@ -3,7 +3,7 @@ import crypto from 'node:crypto'
 import test from 'node:test'
 
 import { createUoaOrgMeRequestScope, readUoaOrgMe, retireUoaOrgMeRequestScope,
-  UoaOrgMeRequestScopeError } from '../src/uoa-org-me.js'
+  shareUoaOrgMeRequestScope, UoaOrgMeRequestScopeError } from '../src/uoa-org-me.js'
 import { UoaOrgRequestRejectedError } from '../src/uoa-org-request.js'
 
 const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })
@@ -183,4 +183,26 @@ test('separate app custody resolvers never share an in-flight authoritative read
   release.open()
   await Promise.all([first, second])
   assert.deepEqual(proofs.sort(), ['app-one-proof', 'app-two-proof'])
+})
+
+
+test('a transferred admission answer cannot outlive its absolute deadline or leak caller mutation', async () => {
+  let calls = 0
+  const transport = deps(async () => { calls += 1; return Response.json(answer) })
+  const source = createUoaOrgMeRequestScope()
+  const target = createUoaOrgMeRequestScope()
+  const expired = createUoaOrgMeRequestScope()
+  try {
+    const response = await readUoaOrgMe(settings, identity, transport, source) as typeof answer
+    response.org.teams.length = 0
+    shareUoaOrgMeRequestScope(source, target, Date.now() + 60_000)
+    assert.deepEqual(await readUoaOrgMe(settings, identity, transport, target), answer)
+    assert.equal(calls, 1)
+    shareUoaOrgMeRequestScope(source, expired, Date.now() - 1)
+    shareUoaOrgMeRequestScope(expired, expired, Date.now() + 60_000)
+    assert.deepEqual(await readUoaOrgMe(settings, identity, transport, expired), answer)
+    assert.equal(calls, 2, 'a delayed handler asks again after the admission deadline')
+  } finally {
+    for (const scope of [source, target, expired]) retireUoaOrgMeRequestScope(scope)
+  }
 })

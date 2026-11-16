@@ -1,3 +1,5 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { UoaOrgMeRequestScope } from '@nessie/runtime'
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
@@ -154,58 +156,10 @@ export const registerTenantHostRoutes = (
     const query = parseInput(TeamHostQuerySchema, request.query, reply)
     if (!query) return reply
 
-    const parsed = parseTenantHost(query.host, teamHostBaseDomain)
-    if (!parsed) return createApiResponse({ team: null })
-
-    const actor = {
-      identity: actorContext.actionContext.uoaIdentity,
-      organizationId: actorContext.tenant.organizationId,
-      userId: actorContext.actor.actorId,
-    }
-
     try {
-      if (parsed.kind === 'organisation') {
-        // Their own teams first: somebody with none can be in no team here, and
-        // that answer needs no round trip to UOA.
-        const teams = await readActorUoaTeams(prisma, actor, requestDirectoryDeps)
-        if (teams.length === 0) return createApiResponse({ team: null })
-
-        if (query.team !== undefined) {
-          // A slug UOA could not have issued, or one the static server answers
-          // for, names no team: refused here, before anything is asked.
-          const teamSlug = query.team.toLowerCase()
-          if (!LEGAL_LABEL.test(teamSlug) || !isPathAddressableTeamSlug(teamSlug)) {
-            return createApiResponse({ team: null })
-          }
-          const team = await resolveUoaTeamHost({ orgSlug: parsed.orgSlug, teamSlug }, rosterDeps)
-          const held = team !== null && teams.some((entry) =>
-            entry.organizationId === team.externalOrgId && entry.teamId === team.externalTeamId)
-          return createApiResponse({ team: held ? team : null })
-        }
-
-        const organisation = await resolveUoaOrgHost({ orgSlug: parsed.orgSlug }, rosterDeps)
-        return createApiResponse({
-          team: organisation
-            ? soleTeamInOrganisation(teams, organisation.externalOrgId)
-            : null,
-        })
-      }
-
-      const team = await resolveUoaTeamHost(
-        { orgSlug: parsed.orgSlug, teamSlug: parsed.teamSlug },
-        rosterDeps,
-      )
-      if (!team) return createApiResponse({ team: null })
-
-      const mayLearn = await actorHoldsUoaTeam(prisma, { ...actor, team }, requestDirectoryDeps)
-      return createApiResponse({ team: mayLearn ? team : null })
-    } catch (error) {
-      if (error instanceof UoaRosterUnavailableError) {
-        sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'This address could not be verified. Please retry.')
-        return reply
-      }
-      throw error
-    }
+      return createApiResponse(await readTenantTeam(deps, { actor: actorContext,
+        uoaReadScope: requestDirectoryDeps.uoaReadScope, ...query }, rosterDeps, directoryDeps))
+    } catch (error) { return sendTenantTeamFailure(reply, error) }
   })
 
   app.get('/api/hosts/address', async (request, reply) => {
@@ -262,4 +216,71 @@ export const registerTenantHostRoutes = (
     }
   })
 
+}
+
+export const readTenantTeam = async (
+  deps: Pick<RouteDeps, 'prisma' | 'teamHostBaseDomain'> & Partial<Pick<RouteDeps, 'uoaAssuranceResolver'>>,
+  input: { actor: AuthorizedActionContext; uoaReadScope?: UoaOrgMeRequestScope; host: string; team?: string },
+  rosterDeps: UoaRosterDeps = { assuranceResolver: deps.uoaAssuranceResolver },
+  directoryDeps: UoaDirectoryRefreshDeps = { assuranceResolver: deps.uoaAssuranceResolver },
+) => {
+  const { prisma, teamHostBaseDomain } = deps
+  const actorContext = input.actor
+  const query = input
+  const requestDirectoryDeps = { ...directoryDeps, uoaReadScope: input.uoaReadScope }
+  const parsed = parseTenantHost(query.host, teamHostBaseDomain)
+  if (!parsed) return ({ team: null })
+
+  const actor = {
+    identity: actorContext.actionContext.uoaIdentity,
+    organizationId: actorContext.tenant.organizationId,
+    userId: actorContext.actor.actorId,
+  }
+
+  if (parsed.kind === 'organisation') {
+    // Their own teams first: somebody with none can be in no team here, and
+    // that answer needs no round trip to UOA.
+    const teams = await readActorUoaTeams(prisma, actor, requestDirectoryDeps)
+    if (teams.length === 0) return ({ team: null })
+
+    if (query.team !== undefined) {
+      // A slug UOA could not have issued, or one the static server answers
+      // for, names no team: refused here, before anything is asked.
+      const teamSlug = query.team.toLowerCase()
+      if (!LEGAL_LABEL.test(teamSlug) || !isPathAddressableTeamSlug(teamSlug)) {
+        return ({ team: null })
+      }
+      const team = await resolveUoaTeamHost({ orgSlug: parsed.orgSlug, teamSlug }, rosterDeps)
+      const held = team !== null && teams.some((entry) =>
+        entry.organizationId === team.externalOrgId && entry.teamId === team.externalTeamId)
+      return ({ team: held ? team : null })
+    }
+
+    const organisation = await resolveUoaOrgHost({ orgSlug: parsed.orgSlug }, rosterDeps)
+    return ({
+      team: organisation
+        ? soleTeamInOrganisation(teams, organisation.externalOrgId)
+        : null,
+    })
+  }
+
+  const team = await resolveUoaTeamHost(
+    { orgSlug: parsed.orgSlug, teamSlug: parsed.teamSlug },
+    rosterDeps,
+  )
+  if (!team) return ({ team: null })
+
+  const mayLearn = await actorHoldsUoaTeam(prisma, { ...actor, team }, requestDirectoryDeps)
+  return ({ team: mayLearn ? team : null })
+}
+
+export const tenantTeamFailureOf = (error: unknown) => error instanceof UoaRosterUnavailableError
+  ? { status: 503, code: 'UOA_AUTHORIZATION_UNAVAILABLE',
+    message: 'This address could not be verified. Please retry.' } : null
+
+export const sendTenantTeamFailure = (reply: FastifyReply, error: unknown): FastifyReply => {
+  const failure = tenantTeamFailureOf(error)
+  if (!failure) throw error
+  sendApiError(reply, failure.status, failure.code, failure.message)
+  return reply
 }
