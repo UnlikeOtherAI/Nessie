@@ -557,7 +557,8 @@
     "setup": "Verwenden Sie Odoo 19 oder neuer mit Zugriff auf die externe API. Geben Sie Ihre Odoo-Webadresse und einen API-Schlüssel aus Ihrem Odoo-Konto ein. Ergänzen Sie den Datenbanknamen nur, wenn Ihr Server ihn benötigt. Teilen Sie den Schlüssel nicht in Unterhaltungen.",
     "urlLabel": "Odoo-Webadresse",
     "databaseLabel": "Datenbankname (optional)",
-    "invalidUrl": "Geben Sie eine HTTPS-Webadresse ohne Pfad, Passwort oder Abfrage ein."
+    "invalidUrl": "Geben Sie eine HTTPS-Webadresse ohne Pfad, Passwort oder Abfrage ein.",
+    "invalidDatabase": "Geben Sie einen Datenbanknamen mit höchstens 200 Zeichen in einer Zeile ein."
   },
   "googleAnalytics": {
     "setup": "Melden Sie sich mit einem Google-Konto an, das Ihre Google Analytics 4-Properties lesen darf. Nessie fordert nur Lesezugriff auf Analytics an und kann Ihre Properties nicht ändern."
