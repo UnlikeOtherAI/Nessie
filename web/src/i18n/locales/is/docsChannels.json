@@ -29,7 +29,7 @@
       "Undir <strong>Gerðu það þitt</strong> velurðu lit, tákn, horn, texta hnappsins og velkomuskilaboð.",
       "Opnaðu <strong>Tungumál og þýðingar</strong>. Veldu <strong>Í Nessie</strong> til að slá inn þýðingar fyrir hvert tungumál, þar á meðal heiti reita og skilaboð eyðublaðsins, eða <strong>Á vefsíðunni minni</strong> til að tengja fyrirliggjandi þýðingarlykla. Tengidæmið útskýrir fyrir forritaranum hvernig þýðingarkerfi síðunnar er tengt. Sjálfvirkt tungumál fylgir fyrst síðunni og síðan vafranum; ef þýðingu vantar er varatungumálið eða innbyggður texti notaður.",
       "Undir <strong>Áður en þau skrifa</strong> ákveðurðu hvort biðja eigi um nafn og netfang, og hvort gestir verði að samþykkja skilmála þína.",
-      "Undir <strong>Hver svarar</strong> bætirðu við fólkinu sem svarar og, undir <strong>Svarar úr þessum möppum</strong>, þeim Skjalamöppum sem umboðsmaðurinn má svara úr. Án möppu fer hvert spjall til teymisins þíns.",
+      "Undir <strong>Hver svarar</strong> bætirðu við fólkinu sem svarar, velur umboðsmanninn sem svarar gestum og, undir <strong>Svarar úr þessum möppum</strong>, þeim Skjalamöppum sem hann má svara úr. Fyrirmæli umboðsmannsins fyrir þetta spjall eru einnig stillt þar. Án möppu fer hvert spjall til teymisins þíns.",
       "Undir <strong>Hafðu það öruggt</strong> bætirðu vefsíðunni þinni við undir <strong>Leyfðar vefsíður</strong> og stillir hversu mörg sjálfvirk svör á dag hún mega senda.",
       "Undir <strong>Settu það á vefsíðuna þína</strong> ýtirðu á <strong>Afrita kóða</strong> og límir línuna inn á síðuna þína, rétt fyrir lokatag body."
     ],
@@ -37,7 +37,8 @@
       "Síðan sýnir <strong>Í loftinu á …</strong> þegar bólan hefur hlaðist á síðuna þína. Skilaboð berast í pósthólf Viðskiptavina.",
       "Veldu síma, spjaldtölvu og/eða tölvu undir <strong>Show on</strong>. Allir þrír valkostirnir eru valdir í upphafi; afveldu þá alla til að fela spjallið alls staðar. Val fer eftir breidd vafrans: sími undir 768 px, spjaldtölva 768–1023 px, tölva frá 1024 px. Forskoðun útlitsins helst sýnileg.",
       "Allt á hönnunarsíðunni vistast jafnóðum og þú breytir því. Til að breyta spjallinu síðar, opnaðu það úr <strong>Rásum</strong>, eða ýttu á <strong>Stillingar rásar</strong> í pósthólfinu þegar það sýnir aðeins þetta spjall.",
-      "Til að taka bóluna af vefsíðunni þinni slekkurðu á <strong>Sýna á vefsíðunni þinni</strong> undir <strong>Settu það á vefsíðuna þína</strong>. Hún hverfur innan nokkurra mínútna og samtölin haldast í pósthólfinu."
+      "Til að taka bóluna af vefsíðunni þinni slekkurðu á <strong>Sýna á vefsíðunni þinni</strong> undir <strong>Settu það á vefsíðuna þína</strong>. Hún hverfur innan nokkurra mínútna og samtölin haldast í pósthólfinu.",
+      "Meðan enginn umboðsmaður svarar gestum segir staða síðunnar <strong>Enginn umboðsmaður svarar gestum ennþá</strong>, og teymið þitt svarar öllum spjöllum í Pósthólfinu."
     ],
     "figure": {
       "alt": "Hönnunarsíða spjalls á vefsíðu, með skrefunum vinstra megin og lifandi forskoðun á spjallbólunni og glugganum hægra megin.",
@@ -79,12 +80,30 @@
     "title": "Veldu hver svarar",
     "text": [
       "Á síðu rásar sýnir <strong>Hver getur svarað</strong> fólkið: <strong>Svarandi</strong> les og svarar, <strong>Stjórnandi</strong> ákveður líka hver hefur aðgang og hvernig rásin er sett upp. Ýttu á <strong>Bæta við manneskju</strong>, veldu <strong>Hlutverk</strong> og ýttu á <strong>Bæta við aðgangi</strong>.",
-      "Undir <strong>Umboðsmenn</strong> ýtirðu á <strong>Veldu umboðsmann</strong>, velur hlutverk hans og ýtir á <strong>Bæta við umboðsmanni</strong>. Einn umboðsmaður á hverri rás semur drög eða svarar. Hver sem er í teyminu getur tekið samtal yfir frá honum hvenær sem er."
+      "Undir <strong>Umboðsmenn</strong> ýtirðu á <strong>Veldu umboðsmann</strong>, velur hlutverk hans og ýtir á <strong>Bæta við umboðsmanni</strong>. Einn umboðsmaður á hverri rás semur drög eða svarar; aðrir umboðsmenn á henni hjálpa þegar beðið er eða lesa aðeins. Hver sem er í teyminu getur tekið samtal yfir frá honum hvenær sem er.",
+      "Sérhver umboðsmaður á rás getur lesið hana: samtöl rásarinnar, skilaboð hennar í hverjum lista Útsendingarhólfsins, líka þau sem hafa verið send, og útsendingarlotur hennar. Hann les þau þegar einhver biður um það og í tímasettri vinnu sinni. Umboðsmaður með <strong>Aðeins lestur</strong> stoppar þar. Hin hlutverkin hjálpa einnig, semja drög eða svara.",
+      "Þegar enginn á rásinni semur drög eða svarar býður umboðsmannavalið <strong>Eða ráðið Sölustjórann sem Nessie býður</strong>. Sjá <hire>Ráða umboðsmann sem Nessie býður</hire>."
     ],
     "figure": {
       "alt": "Hlutinn Umboðsmenn á síðu rásar, með umboðsmanni stilltum á að svara sjálfkrafa og hlutverkunum þremur til að velja úr.",
       "caption": "Hver umboðsmaður á rás hefur eitt hlutverk, frá því að hjálpa þegar hann er beðinn til að svara sjálfkrafa."
     }
+  },
+  "instructions": {
+    "title": "Segðu umboðsmanninum hvernig hann svarar á þessari rás",
+    "text": [
+      "Umboðsmaður sem semur drög eða svarar á rás hefur reit undir hlutverki sínu: <strong>Fyrirmæli um svör til viðskiptavina á þessari rás</strong>. Skrifaðu þar það sem á aðeins við um þessa rás, svo sem tóninn, hvað á að bjóða og hvenær á að afhenda. Eigin fyrirmæli umboðsmannsins gilda áfram."
+    ],
+    "steps": [
+      "Opnaðu síðu rásarinnar og finndu umboðsmanninn undir <strong>Umboðsmenn</strong>. Í vefspjalli er hann í skrefinu <strong>Hver svarar</strong>.",
+      "Gefðu honum <strong>Drög til samþykkis</strong> eða <strong>Svarar sjálfkrafa</strong>, eða <strong>Drög</strong> á tölvupósti. Reiturinn birtist undir hlutverkinu.",
+      "Skrifaðu fyrirmælin. Þau vistast um leið og þú skrifar."
+    ],
+    "after": [
+      "Umboðsmaðurinn fær þau í hvert sinn sem skilaboð frá viðskiptavini berast á þessari rás, aðskilin frá því sem viðskiptavinurinn skrifaði. Annars staðar ná þau ekki til hans.",
+      "Þau mega vera allt að 4.000 stafir. Tæmdu reitinn til að fjarlægja þau.",
+      "Undir <strong>Aðgangi</strong> umboðsmannsins sýnir <strong>Rásir í Viðskiptavinum</strong> hverja rás sem hann er á og hvort hann hefur fyrirmæli þar."
+    ]
   },
   "services": {
     "title": "Leyfðu viðskiptavinum að biðja um hluti",
@@ -118,6 +137,10 @@
       {
         "term": "Þarf að tengja aftur",
         "meaning": "Þjónustan hætti að taka við aðgangi Nessie. Ýttu á <strong>Tengja aftur</strong>."
+      },
+      {
+        "term": "Aðeins lestur",
+        "meaning": "Umboðsmaðurinn les samtöl rásarinnar, skilaboð hennar í Útsendingarhólfinu og útsendingar. Hann svarar aldrei, semur ekki drög og útbýr ekki skilaboð."
       }
     ]
   },

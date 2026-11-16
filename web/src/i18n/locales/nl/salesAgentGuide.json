@@ -38,7 +38,7 @@
       },
       {
         "term": "Outbox-tools",
-        "meaning": "<strong>Klantberichten voorbereiden</strong>, <strong>Teruggestuurde berichten lezen</strong> en <strong>Klantberichten herschrijven</strong>. Ze zetten berichten in de Outbox; geen van hen verstuurt."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> en <strong>Rewrite Client Messages</strong>. Ze zetten berichten in de Outbox, lezen elke lijst erin en herschrijven wat je terugstuurt; geen van hen verstuurt."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "De CRM van het team. Zie <crm>Contacten en de CRM</crm>.",
       "Een e-mailkanaal of telefoonnummer in Clients waarvandaan de berichten vertrekken. Zie <channels>Klantkanalen</channels>.",
       "Een eigenaar of beheerder van de organisatie om de tools te geven die alleen zij kunnen toekennen."
+    ]
+  },
+  "hire": {
+    "title": "Of huur de Verkoopdirecteur in",
+    "text": [
+      "In plaats van in de volgende stap je eigen agent te maken, kun je de <strong>Verkoopdirecteur</strong> inhuren die Nessie aanbiedt. Hij volgt de verkoopmethode van Nessie, die hij aan het begin van elke taak leest. Hij wordt een gewone gedeelde agent van je team en je kunt hem aanpassen."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Agent Store</strong> en druk onder <strong>Aangeboden door Nessie</strong> op <strong>Inhuren</strong> op de kaart <strong>Verkoopdirecteur</strong>.",
+      "Werk op zijn pagina <strong>Aan de slag</strong> af: hem toevoegen aan het gesprek van een project, hem een rol geven op een Clients-kanaal, hem onderzoek laten doen en hem klantrecords laten lezen. Elke rij opent de plek waar dat wordt ingesteld.",
+      "Geef hem daarna de lijst in Docs en de opdracht, zoals in de stappen hieronder."
+    ],
+    "after": [
+      "Zolang Nessie de verkoopmethode niet heeft gepubliceerd, zegt de kaart dat de Verkoopdirecteur nog niet beschikbaar is en kun je hem niet inhuren. Meer over inhuren en elke rij: <hire>Een agent inhuren die Nessie aanbiedt</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Open <strong>Admin</strong> › <strong>Clients</strong> en het e-mailkanaal of telefoonnummer waarvandaan de berichten vertrekken.",
       "Druk onder <strong>Agents</strong> op <strong>Kies een agent</strong> en kies hem. Kies bij een e-mailkanaal <strong>Op verzoek</strong>: „Leest en stelt concepten op wanneer erom wordt gevraagd. Beoordeel de e-mail en druk zelf op Verzenden.” Op andere kanalen heet dezelfde rol <strong>Helpt wanneer erom wordt gevraagd</strong>.",
       "Druk op <strong>Agent toevoegen</strong>. Houd elke agent die het kanaal al beantwoordt; deze helpt alleen wanneer erom wordt gevraagd.",
-      "Zoek op het tabblad <strong>Toegang</strong> van de agent naar <strong>client</strong> en controleer of <strong>Klantberichten voorbereiden</strong>, <strong>Teruggestuurde berichten lezen</strong> en <strong>Klantberichten herschrijven</strong> aan staan."
+      "Zoek op het tabblad <strong>Toegang</strong> van de agent in de tools naar <strong>client</strong> en controleer of <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> en <strong>Rewrite Client Messages</strong> aan staan."
     ],
     "after": [
       "De tools en het kanaal zijn twee aparte stappen. Met de tools aan maar de agent niet op het kanaal, heeft hij nergens vandaan om berichten voor te bereiden.",
@@ -151,7 +165,7 @@
       "Wijzig de woorden als je wilt, en verstuur het daarna, plan het in, of laat het aan de persoon die dat kanaal beantwoordt."
     ],
     "after": [
-      "Woorden fout? <strong>Terugsturen naar agent…</strong> met een notitie. De agent leest die met <strong>Teruggestuurde berichten lezen</strong> en stuurt een herschrijving terug die als <strong>Herschreven</strong> wordt gemarkeerd.",
+      "Woorden fout? <strong>Terugsturen naar agent…</strong> met een notitie. De agent leest die met <strong>Read The Outbox</strong> en stuurt een herschrijving terug die als <strong>Herschreven</strong> wordt gemarkeerd.",
       "Bewijs fout, zoals de verkeerde rij of het verkeerde bedrijf? Een herschrijving wijzigt alleen het onderwerp, de tekst en de reden, niet het bewijs. Druk op <strong>Overslaan</strong>, vertel de agent wat er mis was, en vraag hem een vervanging voor te bereiden als nieuw verzoek, met in de reden welk bericht hij vervangt. Het oude verzoek heeft dat adres al en neemt het niet twee keer aan. Een overgeslagen bericht blijft staan onder <strong>Overgeslagen</strong>; het is opzij gezet, niet verwijderd."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Goed om te weten",
     "items": [
-      "Voorbereiden verstuurt niets. Alleen een persoon die op dat kanaal kan antwoorden, kan de berichten ervan versturen.",
+      "Voorbereiden verstuurt niets. Iedereen in het team kan de Outbox lezen, maar alleen een persoon die op dat kanaal kan antwoorden, kan de berichten ervan versturen.",
       "<strong>Toegang controleren</strong> op het tabblad <strong>Toegang</strong> van de agent zegt in gewone woorden wat hij kan bereiken en waarom.",
       "Het onderzoek van de agent draait op zijn model en gebruikt de credits van je team, tenzij zijn model op een van je computers draait: zie <localModels>AI-modellen op je eigen computers</localModels>.",
-      "Outbox-berichten zijn elk voor één persoon. Om hetzelfde bericht naar een hele lijst te sturen, gebruik je een outreachbatch: zie <outreach>Outreach en de Outbox</outreach>."
+      "Outbox-berichten zijn elk voor één persoon. Om hetzelfde bericht naar een hele lijst te sturen, gebruik je een outreachbatch: zie <outreach>Outreach en de Outbox</outreach>.",
+      "De agent leest de Outbox van zijn kanalen in elke lijst, ook wat is verzonden, of het is aangekomen en of de klant heeft teruggeschreven. Zijn geplande werk kan ook Clients lezen, dus voor een wekelijkse controle hoeft niemand erbij te zijn. Klantrecords worden in geplande taken gelezen als de persoon die het schema maakte.",
+      "De Outbox bevat e-mails en sms’jes. Een eerste bericht aan een bedrijf op Facebook of Instagram gaat in plaats daarvan vanuit de browser van het team, terwijl je bij de agent bent in het gesprek van het project. De agent toont je het account en de exacte woorden en verstuurt pas als je akkoord gaat. Nessie vraagt vóór het versturen niet nog eens, dus lees de woorden voordat je akkoord gaat. Hij verstuurt één bericht tegelijk, nooit in bulk of volgens een schema. De browser van het team heeft een toekenning nodig van een eigenaar of beheerder: zie <browsers>Agents met browsers</browsers>."
     ]
   }
 }

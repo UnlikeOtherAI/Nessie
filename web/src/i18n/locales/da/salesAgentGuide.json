@@ -38,7 +38,7 @@
       },
       {
         "term": "Udbakkeværktøjer",
-        "meaning": "<strong>Forbered kundebeskeder</strong>, <strong>Læs tilbagesendte beskeder</strong> og <strong>Omskriv kundebeskeder</strong>. De lægger beskeder i Udbakken; ingen af dem sender."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> og <strong>Rewrite Client Messages</strong>. De lægger beskeder i Udbakken, læser hver liste i den og omskriver det, du sender tilbage; ingen af dem sender."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "Teamets CRM. Se <crm>Kontakter og CRM</crm>.",
       "En mailkanal eller et telefonnummer i Clients, som beskederne skal gå ud fra. Se <channels>Kundekanaler</channels>.",
       "En organisationsejer eller administrator at række hånden til, for de værktøjer, kun de kan tildele."
+    ]
+  },
+  "hire": {
+    "title": "Eller ansæt Salgsdirektøren",
+    "text": [
+      "I stedet for at oprette din egen agent i næste trin kan du ansætte den <strong>Salgsdirektør</strong>, som Nessie leverer. Den følger Nessies salgsmetode, som den læser i starten af hver opgave. Den bliver en almindelig delt agent i dit team, og du kan ændre den."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> › <strong>Agent Store</strong> og tryk under <strong>Leveret af Nessie</strong> på <strong>Ansæt</strong> på kortet <strong>Salgsdirektør</strong>.",
+      "Gå <strong>Kom i gang</strong> igennem på dens side: føj den til et projekts samtale, giv den en rolle på en Clients-kanal, lad den køre research, og lad den læse kundeposter. Hver række åbner det sted, hvor det indstilles.",
+      "Giv den derefter listen i Docs og opgaven, som i trinnene nedenfor."
+    ],
+    "after": [
+      "Indtil Nessie har udgivet salgsmetoden, siger kortet, at Salgsdirektøren ikke er der endnu, og den kan ikke ansættes. Mere om at ansætte og hver række: <hire>Ansæt en agent, som Nessie leverer</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Åbn <strong>Admin</strong> › <strong>Clients</strong> og den mailkanal eller det telefonnummer, beskederne skal gå ud fra.",
       "Under <strong>Agenter</strong> trykker du på <strong>Vælg en agent</strong> og vælger den. På en mailkanal vælger du <strong>Efter anmodning</strong>: „Læser og udkaster, når der bliver bedt om det. Gennemgå mailen, og tryk selv på Send.“ På andre kanaler hedder den samme rolle <strong>Hjælper, når der bliver bedt om det</strong>.",
       "Tryk på <strong>Tilføj agent</strong>. Behold enhver agent, der allerede svarer på kanalen; denne hjælper kun, når den bliver bedt om det.",
-      "På agentens fane <strong>Adgang</strong> søger du i værktøjerne efter <strong>client</strong> og kontrollerer, at <strong>Forbered kundebeskeder</strong>, <strong>Læs tilbagesendte beskeder</strong> og <strong>Omskriv kundebeskeder</strong> er slået til."
+      "På agentens fane <strong>Adgang</strong> søger du i værktøjerne efter <strong>client</strong> og kontrollerer, at <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> og <strong>Rewrite Client Messages</strong> er slået til."
     ],
     "after": [
       "Værktøjerne og kanalen er to adskilte trin. Med værktøjerne slået til, men agenten ikke på kanalen, har den intet sted at forberede beskeder fra.",
@@ -151,7 +165,7 @@
       "Redigér ordene, hvis du vil, og send den derefter, planlæg den, eller lad den ligge til den person, der svarer på kanalen."
     ],
     "after": [
-      "Ordene forkerte? <strong>Send tilbage til agenten…</strong> med en note. Agenten læser den med <strong>Læs tilbagesendte beskeder</strong> og returnerer en omskrivning markeret <strong>Omskrevet</strong>.",
+      "Ordene forkerte? <strong>Send tilbage til agenten…</strong> med en note. Agenten læser den med <strong>Read The Outbox</strong> og returnerer en omskrivning markeret <strong>Omskrevet</strong>.",
       "Beviset forkert, fx den forkerte række eller den forkerte virksomhed? En omskrivning ændrer kun emnet, teksten og begrundelsen, ikke beviset. Tryk på <strong>Spring over</strong>, fortæl agenten, hvad der var galt, og bed den forberede en erstatning som en ny anmodning, og skriv i begrundelsen, hvilken besked den erstatter. Den gamle anmodning har allerede den adresse og tager den ikke to gange. En sprunget over besked bliver under <strong>Sprunget over</strong>; den er lagt til side, ikke slettet."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Godt at vide",
     "items": [
-      "Forberedelse sender intet. Kun en person, der kan svare på den kanal, kan sende dens beskeder.",
+      "Forberedelse sender intet. Alle i teamet kan læse Udbakken, men kun en person, der kan svare på den kanal, kan sende dens beskeder.",
       "<strong>Tjek adgang</strong> på agentens fane <strong>Adgang</strong> siger med almindelige ord, hvad den kan nå, og hvorfor.",
       "Agentens research kører på dens model og bruger dit teams credits, medmindre dens model kører på en af dine computere: se <localModels>AI-modeller på dine egne computere</localModels>.",
-      "Udbakkebeskeder er til én person hver. For at sende den samme besked til en hel liste, brug en outreach-batch: se <outreach>Outreach og udbakken</outreach>."
+      "Udbakkebeskeder er til én person hver. For at sende den samme besked til en hel liste, brug en outreach-batch: se <outreach>Outreach og udbakken</outreach>.",
+      "Agenten læser Udbakken for sine kanaler i hver liste, også hvad der blev sendt, om det nåede frem, og om kunden skrev tilbage. Dens planlagte arbejde kan også læse Clients, så en ugentlig gennemgang kræver, at ingen er til stede. Kundeposter læses i planlagt arbejde som den person, der oprettede tidsplanen.",
+      "Udbakken rummer mails og tekstbeskeder. En første besked til en virksomhed på Facebook eller Instagram går i stedet fra teamets browser, mens du er sammen med agenten i projektets samtale. Agenten viser dig kontoen og de præcise ord og sender først, når du siger ja. Nessie spørger ikke igen, før den sender, så læs ordene, før du siger ja. Den sender én besked ad gangen, aldrig i bulk eller efter en tidsplan. Teamets browser kræver en tilladelse fra en ejer eller administrator: se <browsers>Agenter med browsere</browsers>."
     ]
   }
 }
