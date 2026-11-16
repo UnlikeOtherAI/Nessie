@@ -375,7 +375,9 @@
       "chat": "Chat",
       "tickets": "Tickets y código",
       "browsers": "Navegadores",
-      "ai": "IA"
+      "ai": "IA",
+      "business": "Empresa",
+      "analytics": "Analítica"
     },
     "items": {
       "google-workspace": {
@@ -421,6 +423,14 @@
       "memory": {
         "name": "Memoria",
         "description": "Lo que aprenden los agentes, para leerlo y corregirlo en los Documentos de cada agente."
+      },
+      "odoo": {
+        "name": "Odoo",
+        "description": "Consulta contactos, productos y pedidos de venta de Odoo."
+      },
+      "google-analytics": {
+        "name": "Google Analytics",
+        "description": "Consulta propiedades, tráfico e informes de Google Analytics 4."
       }
     },
     "footerLead": "¿Buscas otra cosa?",
@@ -542,5 +552,14 @@
     },
     "incompleteHelp": "Este editor necesita metadatos públicos completos de herramientas y recursos, sin acceso a cuentas ni plantillas de prompt sin resolver. Pide al editor un endpoint público compatible en los ajustes de transporte y compruébalo de nuevo. Los cambios guardados siguen disponibles; la clasificación puede cambiar si el texto no cambia.",
     "unavailableHelp": "La comprobación no pudo iniciarse. Restablece el endpoint público de metadatos o el servicio de comprobación, y vuelve a guardar y comprobar. Los cambios guardados siguen disponibles."
+  },
+  "odoo": {
+    "setup": "Usa Odoo 19 o posterior con acceso a la API externa. Introduce la dirección de tu sitio de Odoo y una clave API de tu cuenta de Odoo. Añade el nombre de la base de datos solo si tu servidor lo requiere. No compartas la clave en conversaciones.",
+    "urlLabel": "Dirección del sitio de Odoo",
+    "databaseLabel": "Nombre de la base de datos (opcional)",
+    "invalidUrl": "Introduce una dirección HTTPS sin ruta, contraseña ni consulta."
+  },
+  "googleAnalytics": {
+    "setup": "Inicia sesión con una cuenta de Google que pueda leer tus propiedades de Google Analytics 4. Nessie solicita acceso de solo lectura a Analytics; no puede modificar tus propiedades."
   }
 }
