@@ -8,7 +8,7 @@
   "seats": {
     "title": "Posti e inviti",
     "text": [
-      "Le nuove organizzazioni e quelle che passano da gratis a pagamento ricevono 14 giorni di posti gratuiti per i membri attuali. Invitare una nuova persona termina il periodo gratuito: tutti i posti, incluso quello nuovo, devono essere pagati prima dell’invio. Con un piano a pagamento, il nuovo posto viene addebitato quando invii l’invito. Dopo aver pagato un invito trattenuto, invialo di nuovo. Accettarlo non comporta un secondo addebito."
+      "Le nuove organizzazioni e quelle che passano da gratis a pagamento ricevono 7 giorni di posti gratuiti per i membri attuali. Invitare una nuova persona termina il periodo gratuito: tutti i posti, incluso quello nuovo, devono essere pagati prima dell’invio. Con un piano a pagamento, il nuovo posto viene addebitato quando invii l’invito. Dopo aver pagato un invito trattenuto, invialo di nuovo. Accettarlo non comporta un secondo addebito."
     ]
   },
   "credits": {
@@ -21,7 +21,7 @@
   "recovery": {
     "title": "Ripristinare l’accesso",
     "text": [
-      "Quando serve un intervento, all’accesso si apre un avviso. Chiudilo e un promemoria resta sotto la barra superiore. I responsabili della fatturazione vedono dettagli e scadenze dei pagamenti; agli altri membri viene chiesto di contattare l’amministratore dell’organizzazione. Dopo la scadenza, nessuno nell’organizzazione può usare Nessie finché i posti non sono pagati. Crediti e fatturazione ed Esci restano disponibili. Completa il pagamento, verifica di nuovo, poi ripeti l’azione originale."
+      "Quando serve un intervento, compare un promemoria sotto la barra superiore. I responsabili della fatturazione vedono dettagli e scadenze dei pagamenti; agli altri membri viene chiesto di contattare l’amministratore dell’organizzazione. Dopo la scadenza, nessuno nell’organizzazione può usare Nessie finché i posti non sono pagati. Crediti e fatturazione ed Esci restano disponibili. Completa il pagamento, verifica di nuovo, poi ripeti l’azione originale."
     ]
   }
 }

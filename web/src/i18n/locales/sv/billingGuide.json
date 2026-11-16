@@ -8,7 +8,7 @@
   "seats": {
     "title": "Platser och inbjudningar",
     "text": [
-      "Nya organisationer och de som går från gratis till betalt får 14 dagars gratis platser för sina nuvarande medlemmar. Att bjuda in en ny person avslutar perioden: alla platser, även den nya, måste betalas innan inbjudan skickas. Med en betald plan debiteras den nya platsen när inbjudan skickas. Skicka en stoppad inbjudan igen efter betalningen. Acceptansen debiteras inte igen."
+      "Nya organisationer och de som går från gratis till betalt får 7 dagars gratis platser för sina nuvarande medlemmar. Att bjuda in en ny person avslutar perioden: alla platser, även den nya, måste betalas innan inbjudan skickas. Med en betald plan debiteras den nya platsen när inbjudan skickas. Skicka en stoppad inbjudan igen efter betalningen. Acceptansen debiteras inte igen."
     ]
   },
   "credits": {
@@ -21,7 +21,7 @@
   "recovery": {
     "title": "Återställ åtkomst",
     "text": [
-      "När något behöver göras öppnas ett meddelande vid inloggning. Stäng det så finns en påminnelse kvar under det övre fältet. Faktureringsansvariga ser betalningsuppgifter och tidsfrister; andra medlemmar ombeds kontakta organisationens administratör. Efter tidsfristen kan ingen i organisationen använda Nessie förrän platserna är betalda. Fakturering och utloggning är fortfarande tillgängliga. Betala, kontrollera igen och upprepa din ursprungliga åtgärd."
+      "När något behöver göras visas en påminnelse under det övre fältet. Faktureringsansvariga ser betalningsuppgifter och tidsfrister; andra medlemmar ombeds kontakta organisationens administratör. Efter tidsfristen kan ingen i organisationen använda Nessie förrän platserna är betalda. Fakturering och utloggning är fortfarande tillgängliga. Betala, kontrollera igen och upprepa din ursprungliga åtgärd."
     ]
   }
 }

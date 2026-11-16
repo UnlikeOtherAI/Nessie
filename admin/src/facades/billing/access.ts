@@ -14,7 +14,9 @@ export const useBillingAccess = () => {
     enabled, staleTime: 0, retry: false, refetchOnWindowFocus: 'always',
     refetchInterval: 30_000, refetchIntervalInBackground: false,
   })
-  // A previous successful snapshot cannot allow work while the authority is unavailable.
-  return { ...query, required: enabled, blocked: enabled && (query.isError || !query.data?.access.allowed) }
+  // Only UOA's own answer holds access. A check that fails pauses nothing: the last
+  // answer stands, and every paid action still asks UOA before it is dispatched.
+  const held = enabled && query.data?.access.allowed === false
+  return { ...query, required: enabled, held, blocked: held || (enabled && query.isPending) }
 }
 export type BillingAccessQuery = ReturnType<typeof useBillingAccess>
