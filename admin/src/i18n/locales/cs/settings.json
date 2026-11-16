@@ -495,7 +495,13 @@
       "residencyTitle": "Kde modely běží",
       "homepageConfigured": "{{homepage}}",
       "homepageDefault": "{{homepage}} (výchozí)",
-      "switchTeam": "Toto jsou nastavení týmu {{team}}. Chcete-li je zobrazit a změnit, přepněte se do týmu {{team}}."
+      "switchTeam": "Toto jsou nastavení týmu {{team}}. Chcete-li je zobrazit a změnit, přepněte se do týmu {{team}}.",
+      "onlyOrgAdminPolicy": "Tyto zásady může zobrazit nebo změnit jen správce organizace.",
+      "accessCheckFailed": "Vaše oprávnění v organizaci se nepodařilo ověřit. Zkuste to za chvíli znovu.",
+      "checkingPolicy": "Ověřuje se, kdo může tyto zásady zobrazit…",
+      "ownerModels": "Modely organizace vybírá jen její vlastník nebo správce.",
+      "ownerKeys": "Klíče spravuje jen vlastník nebo správce organizace.",
+      "adminsConnections": "Firemní připojení spravují jen vlastníci a správci organizace."
     },
     "inOrganization": "týmu v organizaci {{organization}}",
     "inOrganizationTitle": "Tým v organizaci {{organization}}",
@@ -596,9 +602,7 @@
     "accessCheckFailed": "Nepodařilo se ověřit, zda jste správcem organizace. Zkuste to za chvíli znovu.",
     "adminOnlyPage": "Tuto stránku mohou zobrazit pouze správci organizace.",
     "removeLogo": "Odebrat",
-    "logoPermission": "Logo mohou změnit pouze vlastníci a správci organizace.",
-    "chooseAnotherScope": "Tento rozsah není dostupný. Vyberte jiný.",
-    "teamScopeUnavailable": "Tento tým se nepodařilo najít. Vyberte jiný tým."
+    "logoPermission": "Logo mohou změnit pouze vlastníci a správci organizace."
   },
   "security": {
     "nessieMcp": "Nessie MCP",
@@ -1108,7 +1112,10 @@
       "cancelled": "Zrušeno",
       "revoked": "Odebráno"
     },
-    "teamNotLinked": "Tým {{team}} není připojený k UnlikeOtherAI. Znovu ho připojte, abyste zobrazili jeho členy."
+    "teamNotLinked": "Tým {{team}} není připojený k UnlikeOtherAI. Znovu ho připojte, abyste zobrazili jeho členy.",
+    "everyone": "Všichni v organizaci",
+    "everyoneCompact": "Všichni",
+    "everyoneStatus": "Kteří lidé v organizaci"
   },
   "automaticMembership": {
     "copied": "Zkopírováno",
@@ -1221,17 +1228,6 @@
   },
   "overhaul": {
     "addToTeamFailed": "Osobu se nepodařilo přidat do týmu. Zkuste to znovu."
-  },
-  "adminScope": {
-    "organisation": "Organizace",
-    "onlyOrgAdminPolicy": "Tyto zásady může zobrazit nebo změnit jen správce organizace.",
-    "accessCheckFailed": "Vaše oprávnění v organizaci se nepodařilo ověřit. Zkuste to za chvíli znovu.",
-    "checkingPolicy": "Ověřuje se, kdo může tyto zásady zobrazit…",
-    "ownerModels": "Modely organizace vybírá jen její vlastník nebo správce.",
-    "ownerKeys": "Klíče spravuje jen vlastník nebo správce organizace.",
-    "adminsConnections": "Firemní připojení spravují jen vlastníci a správci organizace.",
-    "ownerLocalPeople": "Uživatele v této instalaci spravuje jen vlastník nebo správce organizace.",
-    "adminsPeople": "Všechny uživatele organizace vidí jen její správci."
   },
   "ownership": {
     "action": "Předat vlastnictví",

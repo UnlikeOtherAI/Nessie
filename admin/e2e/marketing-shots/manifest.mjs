@@ -75,7 +75,7 @@ export const shots = [
     // up with no other change.
     name: 'hero-team',
     ready: 'text=Klára Benešová',
-    route: () => '/admin/people?scope=organisation',
+    route: () => '/admin/people?tab=organisation',
     theme: THEMES.classic,
     viewport: HERO_VIEWPORT,
   },
@@ -86,7 +86,7 @@ export const shots = [
     kind: 'element',
     name: 'teammates-colleague',
     ready: 'text=Customer Support',
-    route: () => '/admin/people?scope=organisation',
+    route: () => '/admin/people?tab=organisation',
     // The left column only: the right one is an "add member" form with a
     // password field in it, which is not what this row is about.
     inset: 18,

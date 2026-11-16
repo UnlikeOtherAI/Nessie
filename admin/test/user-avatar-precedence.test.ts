@@ -68,7 +68,7 @@ test('the team roster renders the shared avatar, not a second implementation', (
   assert.match(roster, /<UserAvatar/)
   // The subject-keyed relay answers for the working team's roster only, so a
   // row is named by its subject there; anywhere else its local id resolves it.
-  assert.match(roster, /uoaSub=\{team\?\.workingTeam \? member\.uoaSub : undefined\}/)
+  assert.match(roster, /uoaSub=\{scope === 'team' \? member\.uoaSub : undefined\}/)
   assert.match(roster, /userId=\{member\.userId\}/)
 })
 

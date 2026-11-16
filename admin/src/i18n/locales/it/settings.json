@@ -495,7 +495,13 @@
       "residencyTitle": "Dove funzionano i modelli",
       "homepageConfigured": "{{homepage}}",
       "homepageDefault": "{{homepage}} (predefinita)",
-      "switchTeam": "Queste sono le impostazioni di {{team}}. Passa a {{team}} per vederle e modificarle."
+      "switchTeam": "Queste sono le impostazioni di {{team}}. Passa a {{team}} per vederle e modificarle.",
+      "onlyOrgAdminPolicy": "Solo un amministratore dell’organizzazione può vedere o modificare questa regola.",
+      "accessCheckFailed": "Impossibile verificare le tue autorizzazioni nell’organizzazione. Riprova tra poco.",
+      "checkingPolicy": "Verifica di chi può vedere questa regola…",
+      "ownerModels": "Solo il proprietario o amministratore dell’organizzazione sceglie i suoi modelli.",
+      "ownerKeys": "Solo il proprietario o amministratore dell’organizzazione gestisce le chiavi.",
+      "adminsConnections": "Solo proprietari e amministratori dell’organizzazione gestiscono le connessioni aziendali."
     },
     "inOrganization": "un team di {{organization}}",
     "inOrganizationTitle": "Un team di {{organization}}",
@@ -596,9 +602,7 @@
     "accessCheckFailed": "Impossibile verificare se sei un amministratore dell’organizzazione. Riprova tra poco.",
     "adminOnlyPage": "Solo gli amministratori dell’organizzazione possono vedere questa pagina.",
     "removeLogo": "Rimuovi",
-    "logoPermission": "Solo i proprietari e gli amministratori dell’organizzazione possono modificare il logo.",
-    "chooseAnotherScope": "Questo ambito non è disponibile. Scegline un altro.",
-    "teamScopeUnavailable": "Questo team non è stato trovato. Scegline un altro."
+    "logoPermission": "Solo i proprietari e gli amministratori dell’organizzazione possono modificare il logo."
   },
   "security": {
     "nessieMcp": "Nessie MCP",
@@ -1108,7 +1112,10 @@
       "cancelled": "Annullato",
       "revoked": "Revocato"
     },
-    "teamNotLinked": "{{team}} non è collegato a UnlikeOtherAI. Ricollegalo per visualizzarne i membri."
+    "teamNotLinked": "{{team}} non è collegato a UnlikeOtherAI. Ricollegalo per visualizzarne i membri.",
+    "everyone": "Tutti nell’organizzazione",
+    "everyoneCompact": "Tutti",
+    "everyoneStatus": "Quali persone dell’organizzazione"
   },
   "automaticMembership": {
     "copied": "Copiato",
@@ -1221,17 +1228,6 @@
   },
   "overhaul": {
     "addToTeamFailed": "Non è stato possibile aggiungere la persona al team. Riprova."
-  },
-  "adminScope": {
-    "organisation": "Organizzazione",
-    "onlyOrgAdminPolicy": "Solo un amministratore dell’organizzazione può vedere o modificare questa regola.",
-    "accessCheckFailed": "Impossibile verificare le tue autorizzazioni nell’organizzazione. Riprova tra poco.",
-    "checkingPolicy": "Verifica di chi può vedere questa regola…",
-    "ownerModels": "Solo il proprietario o amministratore dell’organizzazione sceglie i suoi modelli.",
-    "ownerKeys": "Solo il proprietario o amministratore dell’organizzazione gestisce le chiavi.",
-    "adminsConnections": "Solo proprietari e amministratori dell’organizzazione gestiscono le connessioni aziendali.",
-    "ownerLocalPeople": "Solo il proprietario o amministratore dell’organizzazione gestisce le persone di questa installazione.",
-    "adminsPeople": "Solo gli amministratori dell’organizzazione possono vedere tutti i suoi membri."
   },
   "ownership": {
     "action": "Trasferisci la proprietà",

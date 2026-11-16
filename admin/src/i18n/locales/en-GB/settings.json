@@ -495,7 +495,13 @@
       "residencyTitle": "Where models run",
       "homepageConfigured": "{{homepage}}",
       "homepageDefault": "{{homepage}} (default)",
-      "switchTeam": "These are {{team}}’s settings. Switch to {{team}} to see and change them."
+      "switchTeam": "These are {{team}}’s settings. Switch to {{team}} to see and change them.",
+      "onlyOrgAdminPolicy": "Only an organisation administrator sees or sets this policy.",
+      "accessCheckFailed": "Your organisation access could not be checked. Try again in a moment.",
+      "checkingPolicy": "Checking who may see this policy…",
+      "ownerModels": "Only the organisation owner or admin chooses the organisation’s models.",
+      "ownerKeys": "Only the organisation owner or admin manages keys.",
+      "adminsConnections": "Only organisation owners and admins manage company connections."
     },
     "inOrganization": "a team in {{organization}}",
     "inOrganizationTitle": "A team in {{organization}}",
@@ -596,9 +602,7 @@
     "accessCheckFailed": "We couldn’t check whether you’re an organisation admin. Try again in a moment.",
     "adminOnlyPage": "Only organisation admins can see this page.",
     "removeLogo": "Remove",
-    "logoPermission": "Only organisation owners and admins can change the logo.",
-    "chooseAnotherScope": "This scope is unavailable. Choose another.",
-    "teamScopeUnavailable": "This team could not be found. Choose another team."
+    "logoPermission": "Only organisation owners and admins can change the logo."
   },
   "security": {
     "nessieMcp": "Nessie MCP",
@@ -1108,7 +1112,10 @@
       "cancelled": "Cancelled",
       "revoked": "Revoked"
     },
-    "teamNotLinked": "{{team}} is not connected to UnlikeOtherAI. Reconnect it to see its members."
+    "teamNotLinked": "{{team}} is not connected to UnlikeOtherAI. Reconnect it to see its members.",
+    "everyone": "Everyone in the organisation",
+    "everyoneCompact": "Everyone",
+    "everyoneStatus": "Which people in the organisation"
   },
   "automaticMembership": {
     "copied": "Copied",
@@ -1221,17 +1228,6 @@
   },
   "overhaul": {
     "addToTeamFailed": "Couldn’t add them to this team. Try again."
-  },
-  "adminScope": {
-    "organisation": "Organisation",
-    "onlyOrgAdminPolicy": "Only an organisation administrator sees or sets this policy.",
-    "accessCheckFailed": "Your organisation access could not be checked. Try again in a moment.",
-    "checkingPolicy": "Checking who may see this policy…",
-    "ownerModels": "Only the organisation owner or admin chooses the organisation’s models.",
-    "ownerKeys": "Only the organisation owner or admin manages keys.",
-    "adminsConnections": "Only organisation owners and admins manage company connections.",
-    "ownerLocalPeople": "Only the organisation owner or admin manages the people on this install.",
-    "adminsPeople": "Only organisation administrators see everyone in it."
   },
   "ownership": {
     "action": "Hand over ownership",

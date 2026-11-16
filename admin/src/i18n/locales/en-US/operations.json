@@ -385,7 +385,6 @@
     "whoseModels": "Whose AI models",
     "modelsRefusal": "Only organization owners and admins choose AI models.",
     "people": "People",
-    "whosePeople": "Whose people",
     "peopleRefusal": "You are not in a team yet, so there is no roster to show.",
     "addMember": "Add member",
     "addMemberRefusal": "Only the organization owner or admin adds people on this install.",
