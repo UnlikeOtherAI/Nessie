@@ -185,7 +185,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
                     stretched across a wide form read as one bar, so the strip
                     keeps the width of the name field. */}
                 <div className="settings-group-inset">
-                  <div className="max-w-xl">
+                  <div className="max-w-2xl">
                     <AgentVisibilityPicker
                       name={form.state.name}
                       onChange={form.actions.setVisibility}
