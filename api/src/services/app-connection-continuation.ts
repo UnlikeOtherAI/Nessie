@@ -64,9 +64,9 @@ export const settleAppConnectionRequest = async (
   }
   const card = actor && !expired ? await getAppConnectionRequestPresenter(prisma, actor, requestId) : null
   if (state.success && !expired && !card) return
-  const xero = firstPartyProviderOf(request.mcpInstance?.catalogEntry.defaultTransportConfig) === 'xero'
-  if (!xero) connected = connected && card?.status === 'ready'
-  if (connected && xero && teamId && state.success && actor) {
+  const provider = firstPartyProviderOf(request.mcpInstance?.catalogEntry.defaultTransportConfig)
+  if (provider !== 'xero') connected = connected && card?.status === 'ready'
+  if (connected && provider === 'xero' && teamId && state.success && actor) {
     const presenterRead = await prepareAppConnectionPresenterRead(prisma, actor, requestId)
     await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-connect:${request.requestedByUserId}:${requestId}`}, 0))`
@@ -79,13 +79,13 @@ export const settleAppConnectionRequest = async (
       if (live.expiresAt <= new Date() || !['awaiting_grant', 'ready'].includes(live.status)
         || live.mcpInstance?.lifecycleState !== 'active' || live.originRunId !== request.originRunId
         || live.mcpInstanceId !== request.mcpInstanceId
-        || firstPartyProviderOf(live.mcpInstance.catalogEntry.defaultTransportConfig) !== 'xero') return
+        || firstPartyProviderOf(live.mcpInstance.catalogEntry.defaultTransportConfig) !== provider) return
       await consume(tx, live.resumeState)
-      const names = new Set(firstPartyToolDescriptors('xero').map((tool) => tool.name))
+      const names = new Set(firstPartyToolDescriptors(provider).map((tool) => tool.name))
       const tools = live.mcpInstance.toolRegistryEntries.filter((tool) => {
         const metadata = tool.metadata as { firstParty?: { provider?: string; effect?: string } } | null
         const config = tool.transportConfig as { toolName?: string }
-        return tool.enabled && tool.status === 'active' && metadata?.firstParty?.provider === 'xero'
+        return tool.enabled && tool.status === 'active' && metadata?.firstParty?.provider === provider
           && names.has(config.toolName ?? '')
           && (metadata.firstParty.effect === 'read' || metadata.firstParty.effect === 'draft')
       })
@@ -111,6 +111,8 @@ export const settleAppConnectionRequest = async (
   if (!state.success || !state.data.wait) return
   if (!connected && !expired && request.status !== 'failed') return
   if (expired && !realtime) return
+  const presenterRead = connected && actor
+    ? await prepareAppConnectionPresenterRead(prisma, actor, requestId) : undefined
   let ended: EndedCardRun | null = null
   try {
     await prisma.$transaction(async (tx) => {
@@ -123,7 +125,10 @@ export const settleAppConnectionRequest = async (
       if (current.expiresAt > new Date() && current.status !== 'failed'
         && !['awaiting_grant', 'ready'].includes(current.status)) return
       if (current.expiresAt <= new Date() && !realtime) return
-      const stillConnected = connected && current.mcpInstance?.lifecycleState === 'active' && current.expiresAt > new Date()
+      const currentCard = connected && actor
+        ? await getAppConnectionRequestPresenter(tx as unknown as PrismaClient, actor, requestId, presenterRead) : null
+      const stillConnected = connected && currentCard?.status === 'ready'
+        && current.mcpInstance?.lifecycleState === 'active' && current.expiresAt > new Date()
         && ['awaiting_grant', 'ready'].includes(current.status)
       if (!stillConnected && current.status !== 'failed' && current.expiresAt > new Date()) return
       const run = await tx.run.findUnique({ where: { id: request.originRunId }, select: { status: true } })

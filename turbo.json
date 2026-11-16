@@ -1022,6 +1022,10 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "test:official-connectors": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "test:owned-catalog": {
       "dependsOn": ["^build"],
       "cache": false,

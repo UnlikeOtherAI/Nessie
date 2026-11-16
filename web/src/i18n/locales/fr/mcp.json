@@ -133,5 +133,32 @@
         "L’interrupteur de connexion est un réglage au niveau de l’organisation. Les exceptions au niveau de l’équipe et les exceptions personnelles ne peuvent pas être définies aujourd’hui par une équipe ni par une personne."
       ]
     }
+  },
+  "officialConnectors": {
+    "heading": "Connecteurs officiels",
+    "intro": "Nessie propose des connecteurs officiels pour certains services. Retrouvez-les et gérez-les dans <strong>Apps</strong> ; ces étapes concernent Odoo et Google Analytics.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Connectez un compte Odoo pour qu’un agent puisse lire des enregistrements tels que les contacts, les produits et les commandes de vente. La connexion est en lecture seule et l’accès suit les autorisations du compte Odoo.",
+      "where": "Ouvrez <strong>Apps</strong>, repérez l’étagère <strong>Vérifiée par Nessie</strong>, puis sélectionnez <strong>Odoo</strong>. Consultez les détails, choisissez qui peut utiliser la connexion, puis confirmez <strong>Connecter Odoo</strong>.",
+      "before": "Utilisez Odoo 19 ou une version ultérieure avec accès à l’API externe. Odoo Online nécessite un forfait Custom. Créez une clé API dans <strong>Preferences → Account Security → New API Key</strong>. Consultez le <odooApi>guide Odoo de l’API JSON-2 externe</odooApi>. Munissez-vous de l’adresse HTTPS de votre site Odoo. Ajoutez le nom de la base de données uniquement si votre serveur le demande.",
+      "steps": [
+        "Sélectionnez <strong>Ajouter la clé</strong>.",
+        "Pour une connexion de projet ou de canal, choisissez <strong>Clé partagée</strong> afin que les agents autorisés puissent l’utiliser. Une <strong>Clé personnelle</strong> ne fonctionne que dans les exécutions effectuées en votre nom. Saisissez l’adresse HTTPS de votre site Odoo, le nom de la base de données si nécessaire et la clé API, puis sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Une fois la connexion vérifiée par Nessie, elle est prête pour le public choisi."
+      ],
+      "goodToKnow": "Saisissez la clé API uniquement dans le champ masqué, jamais dans une conversation. Les agents peuvent lire des enregistrements tels que les contacts, les produits et les commandes de vente selon les autorisations du compte Odoo ; ils ne peuvent pas modifier les enregistrements Odoo. Dans <strong>Comptes</strong>, vous pouvez reconnecter, actualiser ou déconnecter le compte. Une connexion personnelle est accessible aux agents de vos exécutions, sauf si l’accès leur est refusé. Pour une connexion de projet ou de canal, accordez l’accès à chaque agent dans <strong>Agents autorisés</strong>."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Connectez Google Analytics 4 pour qu’un agent puisse lire les détails des propriétés, les rapports et l’activité en temps réel. Nessie demande un accès en lecture seule.",
+      "where": "Ouvrez <strong>Apps</strong>, repérez l’étagère <strong>Vérifiée par Nessie</strong>, puis sélectionnez <strong>Google Analytics</strong>. Consultez les détails, choisissez qui peut utiliser la connexion, puis confirmez <strong>Connecter Google Analytics</strong>.",
+      "before": "Connectez-vous avec un compte Google autorisé à lire les propriétés GA4 dont vous avez besoin. Si la connexion n’est pas disponible, demandez à votre administrateur Nessie de configurer le connecteur Google Analytics.",
+      "steps": [
+        "Connectez-vous à Google et autorisez l’accès en lecture seule à Google Analytics.",
+        "Une fois la connexion vérifiée par Nessie, elle est prête pour le public choisi."
+      ],
+      "goodToKnow": "La connexion ne peut pas modifier les paramètres ni les données Analytics. Dans <strong>Comptes</strong>, vous pouvez actualiser l’accès ou la déconnecter. Une connexion personnelle est accessible aux agents de vos exécutions, sauf si l’accès leur est refusé. Pour une connexion de projet ou de canal, accordez l’accès à chaque agent dans <strong>Agents autorisés</strong>. Une connexion de projet ou de canal ne partage pas votre compte Google connecté ; chaque personne dont les exécutions l’utilisent doit connecter son propre compte Google."
+    }
   }
 }

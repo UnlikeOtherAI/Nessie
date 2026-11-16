@@ -56,7 +56,9 @@ const ticketsTool = (slug: 'jira' | 'linear' | 'github' | 'trello', name: string
   },
 })
 
-export const INTEGRATIONS: Record<IntegrationSlug, Integration> = {
+type DedicatedIntegrationSlug = Exclude<IntegrationSlug, 'odoo' | 'google-analytics'>
+
+export const INTEGRATIONS: Record<DedicatedIntegrationSlug, Integration> = {
   'cloud-browser': {
     about: 'services.cloud-browser.about',
     communityNote: null,
@@ -164,8 +166,8 @@ export const INTEGRATIONS: Record<IntegrationSlug, Integration> = {
 }
 
 export const integrationFor = (slug: string | undefined): Integration | null =>
-  slug && (INTEGRATION_SLUGS as readonly string[]).includes(slug)
-    ? INTEGRATIONS[slug as IntegrationSlug]
+  slug && slug !== 'odoo' && slug !== 'google-analytics' && (INTEGRATION_SLUGS as readonly string[]).includes(slug)
+    ? INTEGRATIONS[slug as DedicatedIntegrationSlug]
     : null
 
-export const integrationPath = (slug: IntegrationSlug): string => `/admin/apps/integrations/${slug}`
+export { integrationPath } from '../../../components/features/apps/integrations-shelf'
