@@ -26,12 +26,12 @@
     "title": "Waqqaf l-aġent CTO",
     "intro": "Is-CTO huwa aġent ta’ Nessie ordinarju li inti toħloq u ssemmi; Nessie ma jinstallalekx wieħed. Agħtih ix-xogħol bil-kliem sempliċi u jippjana miegħek, jikteb biljetti u jagħmel ix-xogħol tal-kodifikazzjoni.",
     "steps": [
-      "Iftaħ <strong>Aġenti</strong>, agħżel <strong>Aġent ġdid</strong> u iddeskrivi x-xogħol lid-<strong>Disinjatur tal-Aġenti</strong> — pereżempju, “CTO li jqalleb il-pjanijiet tagħna f’biljetti fuq il-bord Website u jibnihom fuq il-Mac tal-bini tagħna.”",
+      "Iftaħ <strong>Aġenti</strong>, agħżel <strong>Qabbad aġent</strong> u iddeskrivi x-xogħol lill-<strong>Kap tal-HR</strong> — pereżempju, “CTO li jqalleb il-pjanijiet tagħna f’biljetti fuq il-bord Website u jibnihom fuq il-Mac tal-bini tagħna.”",
       "Żid l-aġent mal-kanal tal-proġett, sabiex ikun jista’ jaqra l-bord u jitkellem mat-tim hemm.",
       "Fuq il-paġna tal-kompjuter, iftaħ <strong>Aġenti</strong> u ixgħel is-CTO. Il-bidliet jisejvjaw minnufih.",
       "Itlobu pjan fil-konversazzjoni tiegħu jew fil-kanal tal-proġett. Jista’ joħloq biljetti, jikteb id-deskrizzjonijiet u l-checklists tagħhom, jittikkettahom u jqiegħidhom fil-kolonna t-tajba."
     ],
-    "operator": "Biex is-CTO ikun jista’ wkoll jissettja għalik proġetti, bordijiet, kolonni, tikketti u workflows tal-biljetti, sid tal-organizzazzjoni jew amministratur jista’ jagħtih il-permess <strong>operatur tal-proġett</strong> — staqsi lid-Disinjatur tal-Aġenti jew lill-assistent personali tiegħek. Imbagħad jaġixxi bid-drittijiet eżatt tal-persuna li titkellem miegħu, biss f’kanal tal-proġett li jinsab fih, u qatt fuq l-iskeda tiegħu stess jew fuq ix-xogħol tal-biljetti tiegħu. Ma jistax jibdel min hu fil-proġett jew min jista’ juża kompjuter."
+    "operator": "Biex is-CTO ikun jista’ wkoll jissettja għalik proġetti, bordijiet, kolonni, tikketti u workflows tal-biljetti, sid tal-organizzazzjoni jew amministratur jista’ jagħtih il-permess <strong>operatur tal-proġett</strong> — staqsi lill-Kap tal-HR jew lill-assistent personali tiegħek. Imbagħad jaġixxi bid-drittijiet eżatt tal-persuna li titkellem miegħu, biss f’kanal tal-proġett li jinsab fih, u qatt fuq l-iskeda tiegħu stess jew fuq ix-xogħol tal-biljetti tiegħu. Ma jistax jibdel min hu fil-proġett jew min jista’ juża kompjuter."
   },
   "tickets": {
     "title": "Ibgħat biljetti lil kompjuter",

@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Ibdel il-kwistjonijiet ta’ Sentry f’biljetti tal-bugs",
     "steps": [
-      "Oħloq tliet epics fuq il-bord tal-proġett tiegħek għaż-żoni li tissorveljaw, bħal Bugs - Amministrazzjoni, Bugs - API u Bugs - Apps. Oħloq aġent għat-triage u agħżel il-mudell tiegħu.",
+      "Oħloq tliet epics fuq il-bord tal-proġett tiegħek għaż-żoni li tissorveljaw, bħal Bugs - Amministrazzjoni, Bugs - API u Bugs - Apps. Qabbad aġent għat-triage u agħżel il-mudell tiegħu.",
       "Iftaħ il-paġna tal-aġent → <strong>Triggers</strong> → <strong>Żid trigger int stess</strong>. Agħżel <strong>Webhook</strong>, imbagħad <strong>Sentry</strong> taħt <strong>Sors tal-webhook</strong>.",
       "Agħżel il-<strong>Proġett Nessie</strong>, il-<strong>Bord</strong> u l-<strong>Tip ta’ biljett</strong> ta’ Bug. Taħt <strong>Mexxi l-proġetti ta’ Sentry għall-epics</strong>, daħħal il-slug ta’ kull proġett ta’ Sentry u agħżel l-epic tiegħu.",
       "Żomm <strong>Kwistjonijiet ġodda u regressati</strong> biex tillimita t-traffiku. <strong>Kull avveniment ta’ żball</strong> jeħtieġ Sentry Business jew Enterprise u abbonament għal webhook tal-errors.",

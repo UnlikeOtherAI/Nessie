@@ -92,11 +92,11 @@
   "triage": {
     "title": "Triase isu GitHub baru",
     "text": [
-      "Mintalah CTO Anda atau Perancang Agen untuk men-triase isu baru dari repositori GitHub yang terhubung. Sebutkan papan mana yang digunakan, bagaimana memilih label dan prioritas, dan kapan duplikat boleh ditutup. Misalnya: “Untuk isu Kelpie baru, beri label bug dan permintaan fitur, atur prioritas, lalu tautkan dan tutup duplikat yang memang benar. Biarkan duplikat yang belum pasti tetap terbuka. Hanya triase; jangan menerapkan apa pun.” Agen menentukan proyek, repositori, dan identitasnya sendiri untuk Anda; Anda tidak perlu memberikan ID internal."
+      "Mintalah CTO Anda atau Kepala HR untuk men-triase isu baru dari repositori GitHub yang terhubung. Sebutkan papan mana yang digunakan, bagaimana memilih label dan prioritas, dan kapan duplikat boleh ditutup. Misalnya: “Untuk isu Kelpie baru, beri label bug dan permintaan fitur, atur prioritas, lalu tautkan dan tutup duplikat yang memang benar. Biarkan duplikat yang belum pasti tetap terbuka. Hanya triase; jangan menerapkan apa pun.” Agen menentukan proyek, repositori, dan identitasnya sendiri untuk Anda; Anda tidak perlu memberikan ID internal."
     ],
     "steps": [
       "Hubungkan repositori di <strong>Pengaturan papan…</strong> → <strong>Sumber terhubung</strong> dengan <strong>Baca & tulis</strong>. Nessie mendaftarkan pembaruan langsung ketika akun GitHub yang terhubung mengizinkan webhook.",
-      "Pemilik atau admin organisasi harus meminta aturannya. Dalam percakapan langsung, CTO dapat mengatur pemicunya sendiri ketika pemiliknya telah mengaktifkan izin <strong>Operator proyek</strong> miliknya. Atau minta Perancang Agen untuk mengatur CTO. CTO harus sudah menjadi anggota saluran publik proyek tersebut dan memiliki alat tiket yang dibutuhkannya.",
+      "Pemilik atau admin organisasi harus meminta aturannya. Dalam percakapan langsung, CTO dapat mengatur pemicunya sendiri ketika pemiliknya telah mengaktifkan izin <strong>Operator proyek</strong> miliknya. Atau minta Kepala HR untuk mengatur CTO. CTO harus sudah menjadi anggota saluran publik proyek tersebut dan memiliki alat tiket yang dibutuhkannya.",
       "Agen membalas dengan tautan ke pemicu yang tersimpan. Buka tautan itu untuk memeriksa repositori, instruksi, dan tujuannya. Aturan yang sama ada di <strong>Admin</strong> → <strong>Otomatisasi</strong>, dengan peristiwa <strong>Isu GitHub baru</strong>. Jeda atau edit di sana, atau minta agen."
     ],
     "after": [

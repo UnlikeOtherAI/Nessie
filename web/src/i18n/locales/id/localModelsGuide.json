@@ -200,7 +200,7 @@
       "Jika peramban tidak terbuka, baca pesan merah di dialog. <strong>Periksa lagi</strong> menyimpan nama yang Anda ketik dan mengulang pemeriksaan. Pembaruan komputer, koneksi server, dan masalah akun memiliki pesan yang berbeda.",
       "Koneksi juga berfungsi dengan Nessie yang di-hosting: Nessie yang di-hosting tidak masuk ke OpenAI dan tidak menerima kredensial ChatGPT Anda. Komputer Anda harus tetap menyala dan terhubung.",
       "Setiap koneksi memiliki proses masuknya sendiri. Keluar akan menghapus kredensial koneksi itu dari komputer ini. Pekerjaan latar belakang tetap nonaktif sampai Anda mengizinkannya secara eksplisit.",
-      "Pilihan model berlaku untuk agen pribadi Anda yang sudah memakai koneksi ini, termasuk pilihan Personal Assistant dan Designer Anda. Jika sebuah tugas sedang memakai koneksi, tunggu sampai selesai lalu pilih lagi. Koneksi tanpa pilihan model tetap menggunakan pilihan per agen yang sudah ada.",
+      "Pilihan model berlaku untuk agen pribadi Anda yang sudah memakai koneksi ini, termasuk pilihan Personal Assistant dan Kepala HR Anda. Jika sebuah tugas sedang memakai koneksi, tunggu sampai selesai lalu pilih lagi. Koneksi tanpa pilihan model tetap menggunakan pilihan per agen yang sudah ada.",
       "Kontrol model yang sama juga ada di <strong>Admin</strong> › <strong>Komputer</strong>: buka komputer dan paket ChatGPT-nya. Kredensial akun Anda dan permintaan ke OpenAI tetap berada di Nessie Computer saat Anda mengubah model di Nessie."
     ]
   },

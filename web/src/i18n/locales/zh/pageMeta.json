@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "智能体",
-        "summary": "创建智能体，与它们交谈，并让它们按计划和事件开展工作。"
+        "summary": "聘用智能体，与它们交谈，并让它们按计划和事件开展工作。"
       },
       "projects": {
         "label": "项目与看板",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "智能体",
       "title": "智能体",
-      "summary": "创建智能体，告诉它要做什么，并选择它可以使用的资源以及谁可以与它协作。"
+      "summary": "聘用智能体，告诉它要做什么，并选择它可以使用的资源以及谁与它协作。"
     },
     "agentConversations": {
       "navLabel": "与智能体协作",

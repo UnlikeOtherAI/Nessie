@@ -92,11 +92,11 @@
   "triage": {
     "title": "Tria les noves incidències de GitHub",
     "text": [
-      "Demana al teu CTO o a l'Agent Dissenyador que faci la triatge de les noves incidències d'un repositori de GitHub connectat. Digues quin tauler s'ha d'utilitzar, com triar les etiquetes i la prioritat, i quan es pot tancar un duplicat. Per exemple: «Per a les noves incidències de Kelpie, etiqueta els errors i les sol·licituds de funcionalitat, defineix la prioritat, i enllaça i tanca els duplicats reals. Deixa oberts els duplicats dubtosos. Només triatge; no implementis res.» L'agent resol per a tu el projecte, el repositori i la seva pròpia identitat; no cal que facilitis identificadors interns."
+      "Demana al teu CTO o al Responsable de RH que faci la triatge de les noves incidències d'un repositori de GitHub connectat. Digues quin tauler s'ha d'utilitzar, com triar les etiquetes i la prioritat, i quan es pot tancar un duplicat. Per exemple: «Per a les noves incidències de Kelpie, etiqueta els errors i les sol·licituds de funcionalitat, defineix la prioritat, i enllaça i tanca els duplicats reals. Deixa oberts els duplicats dubtosos. Només triatge; no implementis res.» L'agent resol per a tu el projecte, el repositori i la seva pròpia identitat; no cal que facilitis identificadors interns."
     ],
     "steps": [
       "Connecta el repositori a <strong>Configuració del tauler…</strong> → <strong>Fonts connectades</strong> amb <strong>Lectura i escriptura</strong>. Nessie registra les actualitzacions en directe quan el compte de GitHub connectat ho permet als webhooks.",
-      "Un propietari o administrador de l'organització ha de demanar la regla. En una conversa directa, el CTO pot configurar els seus propis disparadors quan el seu propietari hi hagi activat el permís <strong>Operador de projecte</strong>. O bé demana a l'Agent Dissenyador que configuri el CTO. El CTO ja ha de pertànyer a un canal públic d'aquest projecte i tenir les eines de tasques que necessita.",
+      "Un propietari o administrador de l'organització ha de demanar la regla. En una conversa directa, el CTO pot configurar els seus propis disparadors quan el seu propietari hi hagi activat el permís <strong>Operador de projecte</strong>. O bé demana al Responsable de RH que configuri el CTO. El CTO ja ha de pertànyer a un canal públic d'aquest projecte i tenir les eines de tasques que necessita.",
       "L'agent respon amb un enllaç al disparador desat. Obre'l per revisar el repositori, les instruccions i la destinació. La mateixa regla és a <strong>Admin</strong> → <strong>Automatitzacions</strong>, amb l'esdeveniment <strong>Nova incidència de GitHub</strong>. Pausa-la o edita-la allà, o demana-ho a l'agent."
     ],
     "after": [

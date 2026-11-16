@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Cada tarjeta se responde una sola vez. Una tarjeta que nadie responde caduca, y no pasa nada.",
-      "Algunas tarjetas ofrecen más de una respuesta. La propuesta del Diseñador de agentes, por ejemplo, tiene <strong>Aceptar</strong>, <strong>Editar</strong> y <strong>Rechazar</strong>.",
+      "Algunas tarjetas ofrecen más de una respuesta. La propuesta del Responsable de RR. HH., por ejemplo, tiene <strong>Contrátame</strong>, <strong>Editar</strong> y <strong>Rechazar</strong>.",
       "Si eres la persona que debe aprobar pero no puedes ver esa conversación, la tarjeta también llega a tu conversación de Personal Assistant.",
       "En el caso del correo de tu propio Gmail, <strong>Aprobar y no volver a preguntar</strong> o <strong>Dejar de preguntar antes de enviar correo</strong> (<strong>por hoy</strong>, <strong>durante 30 días</strong> o <strong>hasta que lo desactive</strong>) guarda una regla. Puedes retirarla en <strong>Cuentas conectadas</strong>. Nunca se aplica a una programación ni a una automatización.",
       "No hay una lista aparte de aprobaciones. Siempre están en la conversación de la que proceden."
     ],
-    "figureAlt": "Una tarjeta del Diseñador de agentes que propone un agente de ventas, con Aceptar, Editar y Rechazar",
+    "figureAlt": "Una tarjeta del Responsable de RR. HH. que propone un agente de ventas, con Contrátame, Editar y Rechazar",
     "figureCaption": "Una tarjeta es la pregunta y la respuesta en un mismo lugar."
   },
   "cards": {

@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Athraigh saincheisteanna Sentry ina dticéid fabhtanna",
     "steps": [
-      "Cruthaigh trí eipic ar chlár do thionscadail do na réimsí a mhonatóireann tú, mar Fabhtanna - Admin, Fabhtanna - API agus Fabhtanna - Apps. Cruthaigh gníomhaire le haghaidh scagadh agus roghnaigh a mhúnla.",
+      "Cruthaigh trí eipic ar chlár do thionscadail do na réimsí a mhonatóireann tú, mar Fabhtanna - Admin, Fabhtanna - API agus Fabhtanna - Apps. Fostaigh gníomhaire le haghaidh scagadh agus roghnaigh a mhúnla.",
       "Oscail leathanach an ghníomhaire → <strong>Spreagthaí</strong> → <strong>Cuir spreagadh leat féin</strong>. Roghnaigh <strong>Webhook</strong>, ansin <strong>Sentry</strong> faoi <strong>Foinse an webhook</strong>.",
       "Roghnaigh an <strong>tionscadal Nessie</strong>, an <strong>Clár</strong> agus an <strong>Cineál ticéid</strong> Fabhta. Faoi <strong>Treoraigh tionscadail Sentry chuig eipicí</strong>, cuir isteach slug gach tionscadail Sentry agus roghnaigh a eipic.",
       "Coinnigh <strong>Saincheisteanna nua agus athfhillteacha</strong> chun trácht a theorannú. Teastaíonn Sentry Business nó Enterprise agus síntiús webhook earráide le haghaidh <strong>Gach imeacht earráide</strong>.",

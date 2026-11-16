@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Descriu la feina i configura l'agent",
-    "text": "Obre <strong>Agent nou</strong> i explica a l'eina de disseny d'agents què necessites, amb les teves paraules. Et preguntarà què més ha de saber i omplirà un esborrany al costat del xat: nom, instruccions, model, accés al web i qui el pot fer servir. Canvia el que calgui, prem <strong>Crea l'agent</strong> i ja podrà treballar.",
-    "figureAlt": "El xat de l'eina de disseny d'agents al costat de l'esborrany d'un agent nou anomenat Ajudant de lliuraments",
-    "link": "Pas a pas: <guide>crea un agent</guide>."
+    "text": "Obre <strong>Contracta un agent</strong> i explica al Responsable de RH, amb les teves paraules, què et pren temps o quina feina necessites. Et preguntarà què més ha de saber i després et recomanarà un agent ja preparat de l'Agent Store o omplirà un esborrany al costat del xat: nom, instruccions, model, accés al web i per a qui treballa. Canvia el que calgui, prem <strong>Contracta'm</strong> i ja podrà treballar.",
+    "figureAlt": "El xat del Responsable de RH al costat de l'esborrany d'un agent nou anomenat Ajudant de lliuraments",
+    "link": "Pas a pas: <guide>contracta un agent</guide>."
   },
   "access": {
     "title": "Només els accessos que li concedeixis",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Un equip d'especialistes, no un agent que ho fa tot",
-    "text": "Un agent coordinador pot encarregar parts de la feina a especialistes —un investigador, un revisor, un redactor—, cadascun amb el seu model, les seves instruccions i els seus accessos. L'eina de disseny d'agents pot dissenyar tot l'equip amb tu i te'l mostra en un diagrama abans de desar res. Els agents també aprenen mentre treballen; pots llegir, corregir o esborrar el que recorden.",
+    "text": "Un agent coordinador pot encarregar parts de la feina a especialistes —un investigador, un revisor, un redactor—, cadascun amb el seu model, les seves instruccions i els seus accessos. El Responsable de RH pot dissenyar tot l'equip amb tu i te'l mostra en un diagrama abans de desar res. Els agents també aprenen mentre treballen; pots llegir, corregir o esborrar el que recorden.",
     "link": "Consulta els <guide>equips d'especialistes</guide> i <memories>què recorda</memories>."
   },
   "start": {

@@ -200,7 +200,7 @@
       "Si el navegador no s'obre, llegeix el missatge vermell del diàleg. <strong>Torna a comprovar</strong> manté el nom que has escrit i repeteix la comprovació. Una actualització de l'ordinador, la connexió amb el servidor i un problema del compte tenen missatges diferents.",
       "La connexió també funciona amb el Nessie allotjat: el Nessie allotjat no inicia sessió a OpenAI ni rep les teves credencials de ChatGPT. L'ordinador ha de romandre encès i connectat.",
       "Cada connexió té el seu propi inici de sessió. Tancar la sessió elimina les credencials d'aquella connexió d'aquest ordinador. La feina en segon pla es manté desactivada fins que no la permetis explícitament.",
-      "L'elecció de model s'aplica als teus agents privats que ja fan servir aquesta connexió, incloses les teves pròpies eleccions per a l'Assistent personal i el Dissenyador. Si una tasca fa servir la connexió, espera que acabi i tria de nou. Una connexió sense elecció de model manté les eleccions existents de cada agent.",
+      "L'elecció de model s'aplica als teus agents privats que ja fan servir aquesta connexió, incloses les teves pròpies eleccions per a l'Assistent personal i el Responsable de RH. Si una tasca fa servir la connexió, espera que acabi i tria de nou. Una connexió sense elecció de model manté les eleccions existents de cada agent.",
       "Pots arribar al mateix control de model des de <strong>Admin</strong> › <strong>Ordinadors</strong>: obre l'ordinador i els seus plans de ChatGPT. Les credencials del teu compte i les peticions a OpenAI continuen a Nessie Computer quan canvies el model a Nessie."
     ]
   },

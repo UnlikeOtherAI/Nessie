@@ -4,7 +4,7 @@
     "title": "Onde o encontrar",
     "items": [
       "<strong>Admin</strong> na barra da esquerda → <strong>Agentes</strong>. A lista tem três separadores: <strong>Meus</strong>, <strong>Partilhados</strong> e <strong>Integrados</strong>.",
-      "<strong>Novo agente</strong> no topo dessa lista, ou o menu <strong>Criar</strong> → <strong>Agente</strong>, inicia um novo.",
+      "<strong>Contratar um agente</strong> no topo dessa lista, ou o menu <strong>Criar</strong> → <strong>Agente</strong>, inicia o mesmo processo.",
       "Selecione um agente na lista para abrir a sua página. <strong>Abrir conversa</strong> nessa página fala com ele.",
       "Numa conversa com um só agente, <strong>Abrir página do agente</strong> na barra de título abre a sua página. Num ecrã pequeno está em <strong>Mais ações da página</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>O seu Assistente Pessoal.</strong> Toda a gente tem um. A sua conversa é privada para si, e aí trabalha com as suas permissões: os seus documentos, as suas contas, os seus projetos.",
       "<strong>Agentes integrados.</strong> Identificados como <strong>Fornecido pelo Nessie</strong> e iguais em todas as equipas. Cada um tem uma conversa privada consigo, trabalha aí com as suas permissões e só muda quando o Nessie é atualizado.",
-      "<strong>Os seus próprios agentes.</strong> Os que a sua equipa cria. Um agente privado aparece em <strong>Meus</strong>; um partilhado em <strong>Partilhados</strong>."
+      "<strong>Os seus próprios agentes.</strong> Os que contrata. Um agente que trabalha só para si aparece em <strong>Meus</strong>; um que trabalha para toda a equipa, em <strong>Partilhados</strong>."
     ],
     "builtInIntro": "Os agentes integrados são:",
     "builtIn": [
-      "<strong>Designer de Agentes</strong> — desenha e configura agentes e equipas de agentes consigo.",
+      "<strong>Responsável de RH</strong> — contrata e configura agentes e equipas de agentes consigo.",
       "<strong>Gestor de Entregas</strong> — conduz um resultado pedido através de planeamento, trabalho especializado, verificação e entrega.",
       "<strong>Gestor de Projetos</strong> — organiza os quadros de projeto e decide que agentes trabalham os tickets, e como.",
       "<strong>Designer de Dashboards</strong> — cria dashboards a partir dos seus dados.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Criar um agente com o Designer de Agentes",
-    "intro": "A forma mais rápida é descrever o agente e deixar o Designer de Agentes configurá-lo.",
+    "title": "Contratar um agente com o Responsável de RH",
+    "intro": "A forma mais rápida é dizer ao Responsável de RH o que lhe ocupa o tempo ou o trabalho de que precisa.",
     "steps": [
-      "Abra <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Novo agente</strong>. O separador <strong>Criar</strong> está aberto.",
-      "Na conversa, descreva o agente por palavras suas: para que serve, com quem trabalha e o que nunca deve fazer.",
-      "O Designer de Agentes pergunta o que ainda precisa de saber e preenche o <strong>Rascunho</strong> ao lado da conversa: nome, função, instruções, modelo, acesso à web e quem o pode usar.",
+      "Abra <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Contratar um agente</strong>. <strong>Descrever o trabalho</strong> está aberto.",
+      "Na conversa, descreva o trabalho por palavras suas: o que é preciso fazer, com quem o agente trabalha e o que nunca deve fazer.",
+      "O Responsável de RH pergunta o que ainda precisa de saber e pode pedir para espreitar um sistema que a sua equipa ligou. Depois recomenda um agente pronto da Loja de Agentes, ou configura um novo e preenche o <strong>Rascunho</strong> ao lado da conversa: nome, função, instruções, modelo, acesso à web e para quem trabalha.",
       "Altere o que quiser no rascunho com <strong>Editar detalhes</strong>, ou continue a conversar. <strong>Recomeçar</strong> limpa-o.",
-      "Carregue em <strong>Criar agente</strong>. A sua conversa com o novo agente abre-se e fica pronto a trabalhar. Se a conversa não abrir, escolha <strong>Abrir conversa</strong> para tentar novamente com o agente que já criou."
+      "Escolha para quem trabalha, <strong>Só eu</strong> ou <strong>Toda a equipa</strong>, e carregue em <strong>Contrate-me</strong>. A sua conversa com o novo agente abre-se e fica pronto a trabalhar. Se a conversa não abrir, escolha <strong>Abrir conversa</strong> para tentar novamente com o agente que acabou de contratar."
     ],
-    "continue": "<strong>Continuar na conversa</strong> passa a conversa para a sua própria conversa com o Designer de Agentes, com o rascunho transferido. Aí pode também configurar vários agentes que trabalham em conjunto e mostrar-lhe o plano antes de qualquer coisa ser guardada.",
-    "figureAlt": "Novo agente no separador Criar: a conversa com o Designer de Agentes de um lado e o agente em rascunho do outro",
-    "figureCaption": "Novo agente → Criar. O rascunho preenche-se à medida que descreve o agente.",
-    "phoneAlt": "Novo agente num telemóvel, com a conversa do Designer de Agentes"
+    "continue": "<strong>Continuar na conversa</strong> passa a conversa para a sua própria conversa com o Responsável de RH, com o rascunho transferido. Aí pode também configurar vários agentes que trabalham em conjunto e mostrar-lhe o plano antes de qualquer coisa ser guardada.",
+    "figureAlt": "Contratar um agente com Descrever o trabalho aberto: a conversa do Responsável de RH de um lado e o agente em rascunho do outro",
+    "figureCaption": "Contratar um agente → Descrever o trabalho. O rascunho preenche-se à medida que descreve o trabalho.",
+    "phoneAlt": "Contratar um agente num telemóvel, com a conversa do Responsável de RH"
   },
   "advanced": {
     "title": "Definir cada opção por si",
     "steps": [
-      "Abra <strong>Novo agente</strong> e escolha o separador <strong>Avançado</strong>.",
+      "Abra <strong>Contratar um agente</strong> e escolha <strong>Avançado</strong>.",
       "Em <strong>Identidade</strong>, dê-lhe um <strong>Nome</strong> e uma <strong>Descrição curta</strong>, que aparece ao lado do nome.",
       "Em <strong>O que faz</strong>, escreva as suas <strong>Instruções</strong>: para que serve e como deve trabalhar.",
       "Em <strong>Modelo</strong>, escolha o seu nível de capacidade.",
-      "Em <strong>Acesso</strong>, ative <strong>Partilhado com a equipa</strong> para um agente que a sua equipa possa usar nos canais, ou deixe-o desativado para que só você o possa usar.",
-      "Em <strong>Ferramentas e apps</strong>, desligue o que ele não deve usar e carregue em <strong>Criar agente</strong>. A sua conversa com o novo agente abre-se."
+      "Escolha para quem trabalha: <strong>Toda a equipa</strong> para um agente que a sua equipa possa usar nos canais, ou <strong>Só eu</strong> para que só você o possa usar.",
+      "Em <strong>Ferramentas e apps</strong>, desligue o que ele não deve usar e carregue em <strong>Contrate-me</strong>. A sua conversa com o novo agente abre-se."
     ],
     "note": "As ferramentas integradas ficam ativas, a menos que as desative; as apps ligadas e as ferramentas protegidas começam desativadas."
+  },
+  "hireFromStore": {
+    "title": "Contratar um agente da Loja de Agentes",
+    "intro": "A Loja de Agentes reúne agentes prontos publicados por equipas. Contratar um é mais rápido do que descrever o trabalho de raiz.",
+    "steps": [
+      "Abra <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Loja de Agentes</strong> e encontre um agente que sirva para o trabalho.",
+      "Abra-o para ler o que faz. <strong>O que inclui</strong> lista as suas instruções, documentos e agendamentos, e <strong>O que vai pedir</strong> lista o acesso e as apps de que ainda precisa.",
+      "Carregue em <strong>Contrate-me</strong>.",
+      "Escolha para quem trabalha: <strong>Só eu</strong> ou <strong>Toda a equipa</strong>. Depois de contratado, isto não pode ser alterado.",
+      "Escolha o seu <strong>Modelo</strong> e carregue de novo em <strong>Contrate-me</strong>."
+    ],
+    "result": "O agente chega como uma cópia sua, sem histórico e com os agendamentos desligados. Pode ainda precisar de acesso ou de uma app ligada; a sua página mostra o que falta.",
+    "headOfHr": "Também pode dizer ao Responsável de RH o que precisa. Ele pode pesquisar na Loja de Agentes e contratar um agente por si, na própria conversa."
   },
   "page": {
     "title": "A página do agente",
@@ -69,7 +82,7 @@
     "figureAlt": "Página de um agente no separador Sobre, com a linha de separadores de Sobre a Avançado",
     "figureCaption": "A página de um agente. Cada separador é uma parte da sua configuração.",
     "assistantTitle": "Obter ajuda para alterar um agente",
-    "assistant": "Num agente que gere, abra o <strong>Assistente</strong> no canto direito da barra de título, ou em <strong>Mais ações da página</strong> num ecrã pequeno. O <strong>Assistente de design</strong>, destacado, abre primeiro. Peça-lhe que altere as instruções, o nome, a função, o modelo ou as ferramentas do agente. Pode mudar para <strong>Ajuda</strong> para orientação escrita ou para <strong>Assistente</strong> para ajuda geral sobre a página. Fechar e reabrir o painel volta ao Assistente de design e mantém a sua conversa e a mensagem por terminar. O Assistente de design fica disponível depois de as instruções carregarem, exceto nas Competências e nas Memórias."
+    "assistant": "Num agente que gere, abra o <strong>Assistente</strong> no canto direito da barra de título, ou em <strong>Mais ações da página</strong> num ecrã pequeno. O <strong>Responsável de RH</strong>, destacado, abre primeiro. Peça-lhe que altere as instruções, o nome, a função, o modelo ou as ferramentas do agente. Pode mudar para <strong>Ajuda</strong> para orientação escrita ou para <strong>Assistente</strong> para ajuda geral sobre a página. Fechar e reabrir o painel volta ao Responsável de RH e mantém a sua conversa e a mensagem por terminar. O Responsável de RH fica disponível depois de as instruções carregarem, exceto nas Competências e nas Memórias."
   },
   "instructions": {
     "title": "Diga-lhe o que deve fazer",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Privado</strong> — só você pode ver e enviar mensagens ao agente, e ele trabalha apenas na sua conversa privada consigo.",
       "<strong>Partilhado</strong> — o agente pode trabalhar em canais partilhados. As pessoas que podem ver esses canais conseguem encontrá-lo; as que podem publicar neles conseguem dirigir-se-lhe. Adicione-o a um canal em <strong>Detalhes</strong> → <strong>Agentes</strong> do canal.",
-      "Se um agente é privado ou partilhado escolhe-se quando é criado e não pode ser alterado depois."
+      "Para quem um agente trabalha, só para si ou para toda a equipa, escolhe-se quando o contrata e não pode ser alterado depois."
     ],
     "ownershipIntro": "<strong>Avançado</strong> → <strong>Acesso</strong> → <strong>Quem pode usar</strong> indica quem gere o agente:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Transferir a propriedade para a equipa</strong> — todos os que chegam ao agente através de um canal podem então editar as suas instruções, modelo, ferramentas e limites. Aparece como <strong>Propriedade da equipa</strong>.",
       "<strong>Assumir a propriedade</strong> — torna de novo seu um agente da equipa, para que só você e os proprietários e administradores da organização o possam editar."
     ],
-    "store": "Para dar a outras equipas uma cópia, publique-o na <strong>Loja de Agentes</strong> (<strong>Admin</strong> → <strong>Loja de Agentes</strong>). A publicação cria uma cópia preparada: quem o instalar fica com um agente independente próprio, e o seu agente e o respetivo acesso continuam a ser seus.",
+    "store": "Para dar a outras equipas uma cópia, publique-o na <strong>Loja de Agentes</strong> (<strong>Admin</strong> → <strong>Agentes</strong> → <strong>Loja de Agentes</strong>). A publicação cria uma cópia preparada: quem o contratar fica com um agente independente próprio, e o seu agente e o respetivo acesso continuam a ser seus.",
     "figureAlt": "Acesso de um agente, aberto a partir de Avançado: quem pode usar, quem o pode alterar e o botão Transferir propriedade para a equipa",
     "figureCaption": "Acesso: quem pode usar o agente e quem o pode alterar."
   },
@@ -208,7 +221,7 @@
       "Carregue em <strong>Adicionar especialista</strong>. Mais tarde, desative <strong>Disponível para delegação</strong> para deixar de lhe entregar trabalho, ou <strong>Remover</strong> da equipa."
     ],
     "notes": [
-      "O Designer de Agentes pode desenhar a equipa completa consigo na sua conversa, e mostra o diagrama antes de a guardar.",
+      "O Responsável de RH pode desenhar consigo a equipa completa na sua conversa e mostra o diagrama antes de a guardar.",
       "Um coordenador nunca empresta o seu próprio acesso. Cada especialista trabalha com a sua configuração e com o acesso da pessoa que pediu.",
       "Para um único trabalho, um agente pode também iniciar um assistente temporário. Os assistentes aparecem em <strong>Avançado</strong> → <strong>Atividade</strong> → <strong>Assistentes que iniciou</strong> e nunca são guardados na equipa.",
       "Quando um trabalho está em curso, selecione-o no diagrama para ver os seus ramos; <strong>Parar trabalho</strong> para-o."

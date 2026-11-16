@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Setiap kartu hanya dijawab sekali. Kartu yang tidak dijawab kedaluwarsa, dan tidak ada yang terjadi.",
-      "Beberapa kartu menawarkan lebih dari satu jawaban. Usulan dari Perancang Agen, misalnya, memiliki <strong>Terima</strong>, <strong>Edit</strong>, dan <strong>Tolak</strong>.",
+      "Beberapa kartu menawarkan lebih dari satu jawaban. Usulan dari Kepala HR, misalnya, memiliki <strong>Rekrut saya</strong>, <strong>Edit</strong>, dan <strong>Tolak</strong>.",
       "Jika Anda adalah orang yang harus menyetujui tetapi tidak dapat melihat percakapan tersebut, kartunya juga masuk ke percakapan Asisten Pribadi Anda.",
       "Untuk email dari Gmail Anda sendiri, <strong>Setujui, dan jangan tanya lagi</strong> atau <strong>Berhenti bertanya sebelum mengirim email</strong> (<strong>untuk hari ini</strong>, <strong>untuk 30 hari</strong>, atau <strong>sampai saya matikan</strong>) menyimpan sebuah aturan. Anda dapat mencabutnya di <strong>Akun terhubung</strong>. Aturan ini tidak pernah berlaku untuk jadwal atau otomatisasi.",
       "Tidak ada daftar persetujuan yang terpisah. Persetujuan selalu berada di percakapan asalnya."
     ],
-    "figureAlt": "Kartu dari Perancang Agen yang mengusulkan agen penjualan, dengan Terima, Edit, dan Tolak",
+    "figureAlt": "Kartu dari Kepala HR yang mengusulkan agen penjualan, dengan Rekrut saya, Edit, dan Tolak",
     "figureCaption": "Kartu adalah pertanyaan dan jawabannya dalam satu tempat."
   },
   "cards": {

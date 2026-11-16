@@ -89,7 +89,7 @@
   "sentry": {
     "title": "将 Sentry 问题转为缺陷工单",
     "steps": [
-      "在你的项目看板中，为你监控的各个领域创建三个史诗，例如 Bugs - Admin、Bugs - API 和 Bugs - Apps。创建一个用于分诊的智能体，并选择其模型。",
+      "在你的项目看板中，为你监控的各个领域创建三个史诗，例如 Bugs - Admin、Bugs - API 和 Bugs - Apps。聘用一个用于分诊的智能体，并选择其模型。",
       "打开智能体的页面 → <strong>触发器</strong> → <strong>自行添加触发器</strong>。选择 <strong>Webhook</strong>，然后在<strong>Webhook 来源</strong>下选择 <strong>Sentry</strong>。",
       "选择 <strong>Nessie 项目</strong>、<strong>看板</strong>以及缺陷的<strong>工单类型</strong>。在<strong>将 Sentry 项目路由到史诗</strong>下，输入每个 Sentry 项目的 slug，并为其选择史诗。",
       "保留<strong>新出现和复发的问题</strong>选项以限制流量。<strong>每个错误事件</strong>需要 Sentry Business 或 Enterprise 套餐，以及错误 webhook 订阅。",

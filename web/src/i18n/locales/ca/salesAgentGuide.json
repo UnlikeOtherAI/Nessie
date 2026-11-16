@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Crea l'agent",
+    "title": "Contracta l'agent",
     "steps": [
       "Fes servir el selector d'equip per triar l'equip per al qual treballarà l'agent. Tot el que segueix passa en aquest equip.",
-      "Obre <strong>Admin</strong> › <strong>Agents</strong> i prem <strong>Agent nou</strong>.",
-      "Descriu la feina a l'Agent Dissenyador, per exemple: «Un agent compartit que investiga pubs de la nostra llista a Docs, desa el que troba al CRM i prepara un primer correu perquè el revisem. Mai no envia res.» Fes-lo <strong>Compartit</strong>.",
-      "Revisa el nom, les instruccions i el model a l'<strong>Esborrany</strong>, i després crea'l. Apareix a <strong>Compartits</strong>."
+      "Obre <strong>Admin</strong> › <strong>Agents</strong> i prem <strong>Contracta un agent</strong>.",
+      "Descriu la feina al Responsable de RH, per exemple: «Un agent compartit que investiga pubs de la nostra llista a Docs, desa el que troba al CRM i prepara un primer correu perquè el revisem. Mai no envia res.» Tria <strong>Tot l'equip</strong>.",
+      "Revisa el nom, les instruccions i el model a l'<strong>Esborrany</strong>, i després prem <strong>Contracta'm</strong>. Apareix a <strong>Compartits</strong>."
     ],
     "after": [
-      "Més sobre la creació i la configuració dels agents: <agents>Agents</agents>."
+      "Més sobre la contractació i la configuració dels agents: <agents>Agents</agents>."
     ]
   },
   "source": {

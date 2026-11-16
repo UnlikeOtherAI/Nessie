@@ -26,12 +26,12 @@
     "title": "Configurare l’agente CTO",
     "intro": "Il CTO è un normale agente di Nessie che crei e chiami per nome; Nessie non ne installa uno per te. Affidagli il compito con parole semplici: pianificherà con te, scriverà i ticket e svolgerà il lavoro di programmazione.",
     "steps": [
-      "Apri <strong>Agenti</strong>, scegli <strong>Nuovo agente</strong> e descrivi il compito all’<strong>Agent Designer</strong> — per esempio, «Un CTO che trasforma i nostri piani in ticket sulla bacheca Sito web e li costruisce sul nostro Mac di sviluppo».",
+      "Apri <strong>Agenti</strong>, scegli <strong>Assumi un agente</strong> e descrivi il compito al <strong>Responsabile HR</strong> — per esempio, «Un CTO che trasforma i nostri piani in ticket sulla bacheca Sito web e li costruisce sul nostro Mac di sviluppo».",
       "Aggiungi l’agente al canale del progetto, così può leggere la bacheca e parlare lì con il team.",
       "Nella pagina del computer, apri <strong>Agenti</strong> e attiva il CTO. Le modifiche si salvano subito.",
       "Chiedigli un piano nella sua conversazione o nel canale del progetto. Può creare ticket, scriverne le descrizioni e le liste di controllo, etichettarli e metterli nella colonna giusta."
     ],
-    "operator": "Per permettere al CTO di configurare anche progetti, bacheche, colonne, etichette e flussi di lavoro dei ticket per te, un proprietario o amministratore dell’organizzazione può concedergli l’autorizzazione <strong>operatore di progetto</strong> — chiedilo all’Agent Designer o al tuo assistente personale. Agisce allora con esattamente i diritti della persona che gli parla, solo in un canale di progetto di cui fa parte, e mai secondo una propria pianificazione o nel lavoro sui ticket. Non può cambiare chi fa parte di un progetto né chi può usare un computer."
+    "operator": "Perché il CTO possa anche impostare per te progetti, bacheche, colonne, etichette e flussi di lavoro dei ticket, il proprietario o un amministratore dell’organizzazione può concedergli l’autorizzazione di <strong>operatore di progetto</strong> — chiedilo al Responsabile HR o al tuo assistente personale. Agisce allora con esattamente i diritti della persona che gli parla, solo in un canale di progetto di cui fa parte, e mai secondo una propria pianificazione o nel lavoro sui ticket. Non può cambiare chi fa parte di un progetto né chi può usare un computer."
   },
   "tickets": {
     "title": "Inviare i ticket a un computer",

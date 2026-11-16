@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Sentryの問題をバグチケットにする",
     "steps": [
-      "プロジェクトボードに、監視する領域ごとにエピックを3つ作成します（例：バグ - Admin、バグ - API、バグ - Apps）。トリアージ用のエージェントを作成し、そのモデルを選びます。",
+      "プロジェクトボードに、監視する領域ごとにエピックを3つ作成します（例：バグ - Admin、バグ - API、バグ - Apps）。トリアージ用のエージェントを採用し、そのモデルを選びます。",
       "エージェントのページを開き、<strong>トリガー</strong> → <strong>トリガーを自分で追加</strong>の順に選びます。<strong>Webhook</strong>を選び、<strong>Webhookの送信元</strong>で<strong>Sentry</strong>を選びます。",
       "<strong>Nessieプロジェクト</strong>、<strong>ボード</strong>、バグの<strong>チケットの種類</strong>を選びます。<strong>Sentryプロジェクトをエピックに振り分ける</strong>で、Sentryのプロジェクトのスラッグをそれぞれ入力し、対応するエピックを選びます。",
       "通信量を抑えるため、<strong>新規および再発の問題</strong>を選んだままにします。<strong>すべてのエラーイベント</strong>には、Sentry BusinessまたはEnterpriseプランと、エラーのWebhookの購読が必要です。",

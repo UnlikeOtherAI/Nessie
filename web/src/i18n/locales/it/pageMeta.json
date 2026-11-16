@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agenti",
-        "summary": "Crea agenti, parla con loro e falli lavorare con pianificazioni ed eventi."
+        "summary": "Assumi agenti, parla con loro e falli lavorare con pianificazioni ed eventi."
       },
       "projects": {
         "label": "Progetti e bacheche",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agenti",
       "title": "Agenti",
-      "summary": "Crea un agente, digli cosa fare e scegli cosa può usare e chi può lavorare con lui."
+      "summary": "Assumi un agente, digli cosa fare e scegli cosa può usare e chi lavora con lui."
     },
     "agentConversations": {
       "navLabel": "Lavorare con un agente",

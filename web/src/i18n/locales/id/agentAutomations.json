@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Ubah isu Sentry menjadi tiket bug",
     "steps": [
-      "Buat tiga epik di papan proyek Anda untuk area yang Anda pantau, misalnya Bug - Admin, Bug - API, dan Bug - Apps. Buat agen untuk triase dan pilih modelnya.",
+      "Buat tiga epik di papan proyek Anda untuk area yang Anda pantau, misalnya Bug - Admin, Bug - API, dan Bug - Apps. Rekrut agen untuk triase dan pilih modelnya.",
       "Buka halaman agen → <strong>Pemicu</strong> → <strong>Tambahkan pemicu sendiri</strong>. Pilih <strong>Webhook</strong>, lalu <strong>Sentry</strong> di bawah <strong>Sumber webhook</strong>.",
       "Pilih <strong>Proyek Nessie</strong>, <strong>Papan</strong>, dan <strong>Jenis tiket</strong> Bug. Di bawah <strong>Arahkan proyek Sentry ke epik</strong>, masukkan slug setiap proyek Sentry dan pilih epiknya.",
       "Biarkan <strong>Isu baru dan kambuh</strong> aktif untuk membatasi lalu lintas. <strong>Setiap peristiwa galat</strong> memerlukan Sentry Business atau Enterprise dan langganan webhook galat.",

@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Transformer les problèmes Sentry en tickets de bug",
     "steps": [
-      "Créez trois epics sur le tableau de votre projet pour les domaines que vous surveillez, par exemple Bugs - Admin, Bugs - API et Bugs - Apps. Créez un agent de tri et choisissez son modèle.",
+      "Créez trois epics sur le tableau de votre projet pour les domaines que vous surveillez, par exemple Bugs - Admin, Bugs - API et Bugs - Apps. Embauchez un agent de tri et choisissez son modèle.",
       "Ouvrez la page de l’agent → <strong>Déclencheurs</strong> → <strong>Ajouter un déclencheur moi-même</strong>. Choisissez <strong>Webhook</strong>, puis <strong>Sentry</strong> sous <strong>Source du webhook</strong>.",
       "Choisissez le <strong>Projet Nessie</strong>, le <strong>Tableau</strong> et le <strong>Type de ticket</strong> Bug. Sous <strong>Acheminer les projets Sentry vers des epics</strong>, saisissez le slug de chaque projet Sentry et choisissez son epic.",
       "Gardez <strong>Problèmes nouveaux et régressions</strong> pour limiter le trafic. <strong>Chaque événement d’erreur</strong> nécessite Sentry Business ou Enterprise et un abonnement aux webhooks d’erreur.",

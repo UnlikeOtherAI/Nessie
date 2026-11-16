@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Ogni scheda riceve una sola risposta. Una scheda senza risposta scade e non succede nulla.",
-      "Alcune schede offrono più di una risposta. La proposta dell’Agent Designer, per esempio, ha <strong>Accetta</strong>, <strong>Modifica</strong> e <strong>Rifiuta</strong>.",
+      "Alcune schede offrono più di una risposta. La proposta del Responsabile HR, per esempio, ha <strong>Assumimi</strong>, <strong>Modifica</strong> e <strong>Rifiuta</strong>.",
       "Se sei tu la persona che deve approvare ma non puoi vedere quella conversazione, la scheda arriva anche nella tua conversazione con l’Assistente personale.",
       "Per le email dal tuo Gmail, <strong>Approva e non chiedere più</strong> o <strong>Smetti di chiedere prima di inviare email</strong> (<strong>per oggi</strong>, <strong>per 30 giorni</strong> o <strong>finché non lo disattivo</strong>) salva una regola. Puoi revocarla in <strong>Account collegati</strong>. Non si applica mai a una pianificazione o a un’automazione.",
       "Non esiste un elenco separato delle approvazioni. Sono sempre nella conversazione da cui provengono."
     ],
-    "figureAlt": "Una scheda dell’Agent Designer che propone un agente commerciale, con Accetta, Modifica e Rifiuta",
+    "figureAlt": "Una scheda del Responsabile HR che propone un agente commerciale, con Assumimi, Modifica e Rifiuta",
     "figureCaption": "Una scheda è la domanda e la risposta nello stesso posto."
   },
   "cards": {

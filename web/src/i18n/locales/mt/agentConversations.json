@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Kull kartuna twieġeb darba. Kartuna li ħadd ma jwieġeb tiskadi, u ma jiġri xejn.",
-      "Xi kartuni joffru aktar minn tweġiba waħda. Pereżempju, il-proposta tal-Disinjatur tal-Aġenti għandha <strong>Aċċetta</strong>, <strong>Editja</strong> u <strong>Ċaħad</strong>.",
+      "Xi kartuni joffru aktar minn tweġiba waħda. Pereżempju, il-proposta tal-Kap tal-HR għandha <strong>Qabbadni</strong>, <strong>Editja</strong> u <strong>Ċaħad</strong>.",
       "Jekk int il-persuna li trid tapprova iżda ma tistax tara dik il-konversazzjoni, il-kartuna tasal ukoll fil-konversazzjoni tal-Assistent Personali tiegħek.",
       "Għal email mill-Gmail tiegħek, <strong>Approva, u tistaqsiniex aktar</strong> jew <strong>Tistaqsix qabel tibgħat email</strong> (<strong>għall-lum</strong>, <strong>għal 30 jum</strong> jew <strong>sakemm nitfih</strong>) jisejvja regola. Tista’ tneħħiha f’<strong>Kontijiet konnessi</strong>. Qatt ma tapplika għal skeda jew awtomazzjoni.",
       "M’hemm l-ebda lista separata ta’ approvazzjonijiet. Dejjem jinsabu fil-konversazzjoni li minnha ġew."
     ],
-    "figureAlt": "Kartuna mill-Disinjatur tal-Aġenti li tipproponi aġent tal-bejgħ, b’Aċċetta, Editja u Ċaħad",
+    "figureAlt": "Kartuna mill-Kap tal-HR li tipproponi aġent tal-bejgħ, b’Qabbadni, Editja u Ċaħad",
     "figureCaption": "Kartuna hija l-mistoqsija u t-tweġiba fl-istess post."
   },
   "cards": {

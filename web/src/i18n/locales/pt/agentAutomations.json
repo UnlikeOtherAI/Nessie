@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Transformar problemas do Sentry em tickets de erro",
     "steps": [
-      "Crie três épicos no quadro do seu projeto para as áreas que acompanha, como Erros - Admin, Erros - API e Erros - Apps. Crie um agente para a triagem e escolha o seu modelo.",
+      "Crie três epics no quadro do seu projeto para as áreas que monitoriza, como Bugs - Admin, Bugs - API e Bugs - Apps. Contrate um agente para a triagem e escolha o seu modelo.",
       "Abra a página do agente → <strong>Gatilhos</strong> → <strong>Adicionar gatilho manualmente</strong>. Escolha <strong>Webhook</strong> e, em <strong>Origem do webhook</strong>, <strong>Sentry</strong>.",
       "Escolha o <strong>Projeto Nessie</strong>, o <strong>Quadro</strong> e o <strong>Tipo de ticket</strong> Erro. Em <strong>Encaminhar projetos do Sentry para épicos</strong>, introduza o slug de cada projeto do Sentry e escolha o respetivo épico.",
       "Mantenha <strong>Problemas novos e regressões</strong> para limitar o tráfego. <strong>Cada evento de erro</strong> requer o Sentry Business ou Enterprise e uma subscrição de webhook de erros.",

@@ -26,12 +26,12 @@
     "title": "Configura l'agent CTO",
     "intro": "El CTO és un agent normal de Nessie que tu crees i poses nom; Nessie no n'instal·la cap per a tu. Dona-li la feina amb paraules senzilles i planificarà amb tu, escriurà tiquets i farà la feina de programació.",
     "steps": [
-      "Obre <strong>Agents</strong>, tria <strong>Agent nou</strong> i descriu la feina a l'<strong>Agent Dissenyador</strong> —per exemple, «Un CTO que converteix els nostres plans en tiquets del tauler Web i els construeix al nostre Mac de compilació».",
+      "Obre <strong>Agents</strong>, tria <strong>Contracta un agent</strong> i descriu la feina al <strong>Responsable de RH</strong> —per exemple, «Un CTO que converteix els nostres plans en tiquets del tauler Web i els construeix al nostre Mac de compilació».",
       "Afegeix l'agent al canal del projecte, perquè pugui llegir el tauler i parlar amb l'equip allà.",
       "A la pàgina de l'ordinador, obre <strong>Agents</strong> i activa el CTO. Els canvis es desen de seguida.",
       "Demana-li un pla a la seva conversa o al canal del projecte. Pot crear tiquets, escriure'n les descripcions i les llistes de comprovació, posar-los etiquetes i col·locar-los a la columna adequada."
     ],
-    "operator": "Perquè el CTO també pugui configurar per a tu projectes, taulers, columnes, etiquetes i fluxos de treball de tiquets, un propietari o administrador de l'organització li pot donar el permís d'<strong>operador de projecte</strong> —demana-ho a l'Agent Dissenyador o al teu assistent personal. Després actua exactament amb els drets de la persona que hi parla, només en un canal de projecte on sigui, i mai per la seva pròpia programació ni per la feina dels tiquets. No pot canviar qui és en un projecte ni qui pot fer servir un ordinador."
+    "operator": "Perquè el CTO també pugui configurar per a tu projectes, taulers, columnes, etiquetes i fluxos de treball de tiquets, un propietari o administrador de l'organització li pot donar el permís d'<strong>operador de projecte</strong> —demana-ho al Responsable de RH o al teu assistent personal. Després actua exactament amb els drets de la persona que hi parla, només en un canal de projecte on sigui, i mai per la seva pròpia programació ni per la feina dels tiquets. No pot canviar qui és en un projecte ni qui pot fer servir un ordinador."
   },
   "tickets": {
     "title": "Envia tiquets a un ordinador",

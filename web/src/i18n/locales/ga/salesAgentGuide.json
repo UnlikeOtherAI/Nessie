@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Cruthaigh an gníomhaire",
+    "title": "Fostaigh an gníomhaire",
     "steps": [
       "Úsáid an athraitheoir foirne chun an fhoireann a roghnú a oibreoidh an gníomhaire di. Tarlaíonn gach rud thíos sa fhoireann sin.",
-      "Oscail <strong>Admin</strong> › <strong>Gníomhairí</strong> agus brúigh <strong>Gníomhaire nua</strong>.",
-      "Déan cur síos ar an jab do Dhearthóir na nGníomhairí, mar shampla: “Gníomhaire comhroinnte a dhéanann taighde ar thábhairní ón liosta atá againn sna Doiciméid, a choinníonn an méid a aimsíonn sé sa CRM agus a ullmhaíonn ríomhphost tosaigh dúinn le seiceáil. Ní sheolann sé rud ar bith riamh.” Déan <strong>Comhroinnte</strong> de.",
-      "Seiceáil an t-ainm, na treoracha agus an tsamhail sa <strong>Dréacht</strong>, ansin cruthaigh é. Léirítear é faoi <strong>Comhroinnte</strong>."
+      "Oscail <strong>Admin</strong> › <strong>Gníomhairí</strong> agus brúigh <strong>Fostaigh gníomhaire</strong>.",
+      "Déan cur síos ar an jab don Cheannasaí Acmhainní Daonna, mar shampla: “Gníomhaire comhroinnte a dhéanann taighde ar thábhairní ón liosta atá againn sna Doiciméid, a choinníonn an méid a aimsíonn sé sa CRM agus a ullmhaíonn ríomhphost tosaigh dúinn le seiceáil. Ní sheolann sé rud ar bith riamh.” Roghnaigh <strong>An fhoireann ar fad</strong>.",
+      "Seiceáil an t-ainm, na treoracha agus an tsamhail sa <strong>Dréacht</strong>, ansin brúigh <strong>Fostaigh mé</strong>. Léirítear é faoi <strong>Comhroinnte</strong>."
     ],
     "after": [
-      "Tuilleadh ar ghníomhairí a chruthú agus a shocrú: <agents>Gníomhairí</agents>."
+      "Tuilleadh ar ghníomhairí a fhostú agus a shocrú: <agents>Gníomhairí</agents>."
     ]
   },
   "source": {
