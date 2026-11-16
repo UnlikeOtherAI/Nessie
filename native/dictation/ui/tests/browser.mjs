@@ -27,7 +27,7 @@ try {
     await page.addInitScript(() => {
       window.fixture = {
         status: { phase: 'missing', enabled: false, totalBytes: 731357568, downloadedBytes: 0 },
-        settings: { shortcut: 'Control+Shift+Space', retainHistory: true, features: ['notes', 'dictionary', 'models', 'phone'], languages: ['en', 'cs'],
+        settings: { systemWide: JSON.parse(localStorage.getItem('scope') ?? 'null'), shortcut: 'Control+Shift+Space', retainHistory: true, features: ['notes', 'dictionary', 'models', 'phone'], languages: ['en', 'cs'],
           phone: { enabled: false, running: false, error: null, port: null, advertised: false, fingerprint: null, pairing: false, devices: [] } },
         history: [], notes: [], dictionary: [],
         // Illustrative marks for layout only.
@@ -46,6 +46,13 @@ try {
         return () => listeners.delete(name)
       } }, core: { invoke: async (_, { action, ...args }) => {
         const f = window.fixture, payload = args.payload ?? {}
+        if (action === 'systemWide') {
+          if (f.failScope && args.enabled) { f.settings.shortcutConflict = true; throw Error('shortcut_conflict') }
+          f.settings.systemWide = args.enabled
+          f.settings.shortcutConflict = false
+          localStorage.setItem('scope', JSON.stringify(args.enabled))
+        }
+        if (action === 'accessibilitySettings') f.accessibilityOpened = true
         if (action === 'note') {
           await new Promise(resolve => setTimeout(resolve, f.noteDelay ?? 200))
           return structuredClone(f.fullNotes[payload.id])
@@ -60,7 +67,7 @@ try {
         if (action === 'enable') f.status.enabled = args.enabled
         if (action === 'retainHistory') f.settings.retainHistory = args.enabled
         if (action === 'clearHistory') f.history = []
-        if (action === 'record') f.settings.recording = !f.settings.recording
+        if (action === 'record') { f.settings.recording = !f.settings.recording; f.recordCalls = (f.recordCalls ?? 0) + 1 }
         if (action === 'cancel') f.settings.recording = false
         if (action === 'service') f.status.serviceUrl = args.enabled ? 'http://127.0.0.1:17861/v1/audio/transcriptions' : null
         if (action === 'token') return { token: 'fixture-key-not-a-credential' }
@@ -102,6 +109,33 @@ try {
     await page.route('http://dictation.fixture/**', route => route.fulfill({ contentType: 'text/html', body: html }))
     await page.goto('http://dictation.fixture/')
     const t = translations[locale.startsWith('de') ? 'de' : 'en']
+    await page.locator('#scopeCard').waitFor({ state: 'visible' })
+    assert.equal(await page.locator('#download').isVisible(), false)
+    await shot('native-first-use-fixture')
+    await page.evaluate(() => { window.fixture.failScope = true })
+    await page.locator('#scopeEnable').click()
+    await page.locator('#error').filter({ hasText: t[28] }).waitFor()
+    assert.equal(await page.evaluate(() => window.fixture.settings.systemWide), null)
+    await page.locator('#scopeShortcutChange').waitFor({ state: 'visible' })
+    await page.locator('#scopeNessie').click()
+    await page.locator('#scopeCard').waitFor({ state: 'hidden' })
+    assert.equal(await page.evaluate(() => window.fixture.settings.systemWide), false)
+    assert.equal(await page.evaluate(() => window.fixture.recordCalls ?? 0), 0)
+    await page.reload()
+    await page.locator('#download').waitFor({ state: 'visible' })
+    assert.equal(await page.locator('#scopeCard').isVisible(), false)
+    await page.locator('#settingsNav').click()
+    await page.evaluate(() => { window.fixture.settings.accessibility = false; window.fixtureUpdated() })
+    await page.locator('#systemWide').check()
+    await page.locator('#accessibilityNotice').waitFor({ state: 'visible' })
+    await page.locator('#accessibilitySettings').click()
+    await page.waitForFunction(() => window.fixture.accessibilityOpened)
+    await page.locator('#homeNav').click()
+    await page.locator('#homePermissions #accessibilityNotice').waitFor({ state: 'visible' })
+    assert.equal(await page.evaluate(() => window.fixture.recordCalls ?? 0), 0)
+    await shot('native-accessibility-fixture')
+    await page.evaluate(() => { window.fixture.settings.accessibility = true; window.fixtureUpdated() })
+    await page.locator('#accessibilityNotice').waitFor({ state: 'hidden' })
     await page.locator('#download').click()
     await page.waitForFunction(() => document.querySelector('#progress').value === 35)
     assert.equal(await page.locator('#historySection').isVisible(), false)

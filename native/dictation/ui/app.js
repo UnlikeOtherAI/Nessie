@@ -23,7 +23,7 @@ if (bar) {
 let page = 'home', tab = 'general', last = { s: {}, p: {} }, lastHistory = '', lastShortcut = '', history = [], serviceOn = false;
 let toastTimer, actionError = '', busy = false, generation = 0, retain = true, confirmRun = null;
 let clockBase = null, clockNote = false;
-const actionControls = ['download', 'record', 'turnOn', 'cancel', 'enabled', 'retain', 'shortcutChange', 'clear',
+const actionControls = ['scopeEnable', 'scopeNessie', 'systemWide', 'accessibilitySettings', 'download', 'record', 'turnOn', 'cancel', 'enabled', 'retain', 'shortcutChange', 'clear',
   'deleteConfirm', 'service', 'serviceKey', 'reveal', 'copyAddress', 'copyToken', 'barStop', 'barCancel',
   'phoneEnabled', 'phonePair', 'pairingCancel',
   'noteStart', 'noteStop', 'noteDiscard', 'noteDelete', 'wordSave', 'changeModel', 'otherModels', 'languageAdd'];
@@ -63,7 +63,7 @@ function toast(index) {
 function failure(action, reason) {
   const code = typeof reason === 'string' ? reason : reason?.message;
   if (code === 'runtime') return t[62];
-  if (action === 'shortcut') return t[28];
+  if (action === 'shortcut' || code === 'shortcut' || code === 'shortcut_conflict') return t[28];
   if (action === 'copy' || code === 'clipboard') return t[60];
   if (code === 'microphone') return t[isMac ? 63 : 78];
   if (code === 'not_ready' || code === 'unsupported') return t[64];
@@ -74,7 +74,7 @@ function failure(action, reason) {
   if (action.startsWith('note')) return t[121];
   if (action.startsWith('model')) return t[142];
   if (action === 'languages') return t[150];
-  return t[{ download: 56, enable: 61, retainHistory: 61, service: 66, serviceKey: 185, phoneKeyboard: 180,
+  return t[{ systemWide: 196, download: 56, enable: 61, retainHistory: 61, service: 66, serviceKey: 185, phoneKeyboard: 180,
     phonePair: 181, phoneRemove: 182, token: 67, clearHistory: 68, record: 65, cancel: 65 }[action] ?? 62];
 }
 const pages = ['home', 'notes', 'dictionary', 'settings'];
@@ -201,7 +201,20 @@ async function capture(on) {
 }
 el('shortcutChange').onclick = () => capture(true);
 el('shortcutCancel').onclick = async () => { await capture(false); el('shortcutChange').focus(); };
-el('editShortcut').onclick = async () => { showPage('settings'); showTab('general'); await capture(true); };
+el('editShortcut').onclick = async () => {
+  showPage('settings'); showTab('general');
+  if (last.p.systemWide !== false) await capture(true);
+};
+el('scopeShortcutChange').onclick = el('editShortcut').onclick;
+async function chooseScope(enabled) {
+  if (!await act('systemWide', { enabled })) return;
+  toast(enabled ? 198 : 199);
+  if (page === 'home') el(last.s.phase === 'ready' ? last.s.enabled ? 'record' : 'turnOn' : 'download').focus();
+}
+el('scopeEnable').onclick = () => chooseScope(true);
+el('scopeNessie').onclick = () => chooseScope(false);
+el('systemWide').onchange = () => chooseScope(el('systemWide').checked);
+el('accessibilitySettings').onclick = () => act('accessibilitySettings');
 el('shortcut').onblur = event => { if (event.relatedTarget !== el('shortcutCancel')) capture(false); };
 el('shortcut').onkeyup = event => {
   if (!event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) el('shortcut').value = '';
@@ -306,9 +319,22 @@ async function refresh() {
   el('barCancel').disabled = !p.recording || busy;
   el('barCancel').hidden = note && !p.recording;
   if (bar) return;
-  el('setupCard').hidden = ready;
-  el('readyCard').hidden = !ready;
-  el('historySection').hidden = !ready && !h.length;
+  const scopePending = p.systemWide === null;
+  el('scopeCard').hidden = !scopePending;
+  el('scopeShortcutChange').hidden = !p.shortcutConflict;
+  el('homeSubtitle').textContent = t[p.systemWide === false || scopePending ? 197 : 33];
+  el('shortcutKeys').hidden = p.systemWide === false;
+  el('shortcutInstruction').textContent = t[p.systemWide === false ? 200 : 36];
+  el('editShortcut').textContent = t[p.systemWide === false ? 191 : 38];
+  el('systemWide').checked = p.systemWide === true;
+  el('scopeSetting').hidden = p.systemWide === undefined;
+  el('systemWide').disabled = busy || live || note;
+  const permissionParent = el(page === 'settings' ? 'generalPermissions' : 'homePermissions');
+  if (el('accessibilityNotice').parentElement !== permissionParent) permissionParent.append(el('accessibilityNotice'));
+  el('accessibilityNotice').hidden = !(p.systemWide === true && p.accessibility === false);
+  el('setupCard').hidden = scopePending || ready;
+  el('readyCard').hidden = scopePending || !ready;
+  el('historySection').hidden = scopePending || (!ready && !h.length);
   el('downloadProgress').hidden = !downloading;
   el('downloadStatus').textContent = model;
   el('downloadSize').textContent = t[81].replace('{done}', megabytes(s.downloadedBytes))
@@ -362,6 +388,7 @@ async function refresh() {
     history = h; retain = p.retainHistory; lastHistory = historyKey; renderHistory();
   }
   renderLibrary(s, p, extra);
+  if (scopePending) { el('notesNav').hidden = true; el('dictionaryNav').hidden = true; }
   renderPhone(p);
 }
 const reportRefresh = () => { refresh().catch(() => error(t[62])); };

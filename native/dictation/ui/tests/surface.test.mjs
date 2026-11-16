@@ -20,7 +20,7 @@ class Element {
   showModal() { this.open = true }
   close() { this.open = false }
 }
-function fixture({ bar = false } = {}) {
+function fixture({ bar = false, platform = 'Win32' } = {}) {
   const elements = new Map()
   const element = id => {
     if (!elements.has(id)) elements.set(id, new Element())
@@ -35,7 +35,7 @@ function fixture({ bar = false } = {}) {
   const calls = [], requests = [], timers = new Map()
   let timerId = 0
   const context = vm.createContext({
-    translations, URLSearchParams, navigator: { language: 'en-GB', platform: 'Win32' },
+    translations, URLSearchParams, navigator: { language: 'en-GB', platform },
     document: {
       getElementById: element, querySelectorAll: () => [], createElement: () => new Element(),
       createElementNS: () => new Element(), documentElement: {}, body: new Element(),
@@ -45,11 +45,12 @@ function fixture({ bar = false } = {}) {
       __TAURI__: { core: { invoke: async (_, { action, ...args }) => {
         calls.push(action); requests.push({ action, ...args })
         if (state.hold === action) await state.pending
+        if (state.reject === action) throw new Error(state.rejectWith || 'failure')
         if (action === 'copy' && rejectCopy) throw new Error('clipboard')
         if (action === 'shortcut' && rejectShortcut) throw new Error('shortcut')
         if (action === 'shortcut') state.settings.shortcut = args.shortcut
+        if (action === 'systemWide') state.settings.systemWide = args.enabled
         if (action === 'clearHistory') state.history = []
-        if (state.reject === action) throw new Error(state.rejectWith || 'failure')
         return state[action]
       } } },
     },
@@ -65,6 +66,46 @@ function fixture({ bar = false } = {}) {
     rejectShortcut: value => { rejectShortcut = value } }
 }
 const chord = (code, modifiers = {}) => ({ key: code, code, preventDefault() {}, ...modifiers })
+test('first use asks before recording and declining keeps local dictation available', async () => {
+  const { state, element, refresh, requests } = fixture()
+  state.status.phase = 'ready'; state.status.enabled = true
+  state.settings.captureError = false; state.settings.systemWide = null
+  await refresh()
+  assert.equal(element('scopeCard').hidden, false)
+  assert.equal(element('readyCard').hidden, true)
+  await element('scopeNessie').onclick()
+  assert.equal(state.settings.systemWide, false)
+  assert.equal(element('scopeCard').hidden, true)
+  assert.equal(element('readyCard').hidden, false)
+  assert.equal(element('shortcutKeys').hidden, true)
+  assert.equal(element('shortcutInstruction').textContent, translations.en[200])
+  assert.equal(element('systemWide').checked, false)
+  assert.equal(requests.filter(({ action }) => action === 'record').length, 0)
+  await refresh()
+  assert.equal(element('scopeCard').hidden, true)
+})
+test('failed global enable preserves the question and offers shortcut recovery', async () => {
+  const { state, element, refresh, requests } = fixture({ platform: 'MacIntel' })
+  state.settings.captureError = false; state.settings.systemWide = null
+  state.settings.shortcutConflict = true; state.reject = 'systemWide'; state.rejectWith = 'shortcut_conflict'
+  await refresh(); await element('scopeEnable').onclick()
+  assert.equal(state.settings.systemWide, null)
+  assert.equal(element('scopeCard').hidden, false)
+  assert.equal(element('scopeShortcutChange').hidden, false)
+  assert.equal(element('error').textContent, translations.en[28])
+  state.reject = null; state.settings.shortcutConflict = false; state.settings.accessibility = false
+  await element('scopeEnable').onclick()
+  assert.equal(state.settings.systemWide, true)
+  assert.equal(element('scopeCard').hidden, true)
+  assert.equal(element('accessibilityNotice').hidden, false)
+  await element('accessibilitySettings').onclick()
+  assert.equal(requests.some(({ action }) => action === 'accessibilitySettings'), true)
+  assert.equal(requests.some(({ action }) => action === 'record'), false)
+  state.settings.accessibility = true; await refresh()
+  assert.equal(element('accessibilityNotice').hidden, true)
+  state.settings.recording = true; await refresh()
+  assert.equal(element('systemWide').disabled, true)
+})
 // Controlled native bridge: these tests do not establish physical shortcut,
 // microphone, target insertion or window-focus behavior.
 test('download survives navigation; persistent native failures and retry remain visible', async () => {

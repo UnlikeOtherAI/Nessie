@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Choose where local dictation works",
+  "changes": [
+    "On first use on a computer, choose Enable in any app for the global dictation shortcut, or Only in Nessie. The choice is saved on that computer and can be changed in Dictation → Settings → General.",
+    "Enabling does not start the microphone. Mac users can open Accessibility settings from Dictation to allow typing in other apps."
+  ]
+}

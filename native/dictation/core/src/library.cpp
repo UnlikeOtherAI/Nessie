@@ -198,7 +198,7 @@ extern "C" char *nd_library(nd_core *c, const char *action, const char *payload)
             } else if (command == "languages") {
                 const auto value = field(c, payload, "$.languages", "array");
                 set(c, "languages", value.c_str());
-            } else if (command == "localApi" || command == "phoneKeyboard") {
+            } else if (command == "localApi" || command == "phoneKeyboard" || command == "systemWide") {
                 set(c, command.c_str(), flag(c, payload, "$.enabled") ? "1" : "0");
             } else if (command == "pairedDeviceAdd") {
                 add_device(c, payload);

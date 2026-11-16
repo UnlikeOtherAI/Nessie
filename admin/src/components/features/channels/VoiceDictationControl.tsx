@@ -13,7 +13,7 @@ import {
 } from './voice-dictation-state'
 import type { VoiceSegmenter } from './voice-dictation-segmenter'
 
-import { hasLocalDictation, readLocalDictation } from '../../../facades/voice/local-dictation'
+import { hasLocalDictation, localDictationRequest, readLocalDictation } from '../../../facades/voice/local-dictation'
 import { LocalDictationSetup } from './LocalDictationSetup'
 
 let activeOwner: symbol | null = null
@@ -155,9 +155,15 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     try {
       if (useConfigured) configuredChosen.current = true
       localRecording.current = false
-      if (hasLocalDictation()) {
+      if (hasLocalDictation() && !configuredChosen.current) {
         const local = await readLocalDictation()
-        if (local.phase === 'ready' && local.enabled) localRecording.current = true
+        if (local.phase === 'ready' && local.enabled) {
+          if (local.systemWide === null) {
+            await localDictationRequest({ action: 'open' })
+            return
+          }
+          localRecording.current = true
+        }
         else if (local.phase !== 'ready' && !configuredChosen.current) {
           const capability = await apiClient.get<{ available: boolean }>('/api/voice/capability').catch(() => ({ available: false }))
           setConfiguredAvailable(capability.available)
