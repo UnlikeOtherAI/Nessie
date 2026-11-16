@@ -54,6 +54,18 @@ each before relying on it; addresses change.
   `https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?limit=5&updatedFrom=2026-11-15T00:00:00`
 - **Contracts Finder**, the same format:
   `https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?publishedFrom=2026-11-15&size=5`
+- **Companies House advanced search** (United Kingdom). Counts of companies
+  by activity code, status, place and incorporation date:
+  `https://find-and-update.company-information.service.gov.uk/advanced-search/get-results?sicCodes=43910&status=active`
+  The same query at `/advanced-search/csv` returns a file of up to 5,000
+  companies with number, status, incorporation date, activity codes and
+  registered address. The file is far larger than a fetch shows, so a
+  person downloads it. Split a larger result by incorporation date. To
+  narrow by place, add `registeredOfficeAddress=<town>`; it matches any
+  text in the address, so a street named after another town also matches. A
+  company is counted under every activity code it lists, so a count
+  overstates the specialists, and the address is the registered office,
+  which is often an accountant's.
 - **ARES**, one subject by its id (IČO):
   `https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/<ico>`
 - **ARES trade licence records** for one subject, listing its premises:

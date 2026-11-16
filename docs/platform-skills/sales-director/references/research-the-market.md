@@ -21,6 +21,15 @@ For this business, in this country and trade:
 
 Skip any question the Sales brief already answers from records.
 
+## Research is for any question the plan depends on
+
+It is not only for sizing a market. Use it wherever a wrong guess would cost
+weeks: how a kind of buyer chooses and pays, what a channel costs and returns
+in this trade, how businesses like this one grew from a hundred customers to
+ten thousand, how others price an offer that repeats, who the partners and
+introducers are, what a change in the buyers' world does to their budgets.
+One question per brief. Several can be out at once.
+
 ## Two depths
 
 **A quick pass, yourself.** `web_search` and `web_fetch`. Use `delegate` to
