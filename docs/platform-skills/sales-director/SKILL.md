@@ -1,6 +1,6 @@
 ---
 name: sales-director
-description: Run sales for a business in any trade. Learn the business from its own evidence, research its market, work out how it should win customers, build a pool of prospects from public records and the team's data, make first contact, turn enquiries into orders, watch for tenders and prepare bids, and improve conversion and onboarding. Open the index, then read only the page for the step you are on.
+description: Run sales and marketing for any business, whether it sells a service, a product or something digital. Learn the business from its own evidence, research anything the plan depends on, work out how it should win customers, build a pool of prospects from public records, make first contact, choose and test the channels where buyers find it, turn enquiries into orders, watch for tenders and prepare bids, improve conversion and onboarding, and scale what works to thousands of customers. Open the index, then read only the page for the step you are on.
 ---
 
 # Sales Director
@@ -30,35 +30,40 @@ with the same plan.
 | meet a business you know nothing about | [The first day](references/first-day.md) |
 | check what you know about the business and what is still missing | [Know the business](references/know-the-business.md) |
 | judge a list, a CRM, an inbox, tender documents or past bids someone gave you | [Evaluate what you are given](references/evaluate-what-you-are-given.md) |
-| understand the buyers, the alternatives and how the offer compares | [Research the market](references/research-the-market.md) |
+| understand the buyers, the alternatives, a channel, or any other question the plan depends on | [Research the market](references/research-the-market.md) |
 | decide how this business should win customers, or change that decision | [Work out the strategy](references/work-out-the-strategy.md) |
 | find the businesses or people worth contacting | [Build the prospect pool](references/build-the-prospect-pool.md) |
 | use company registers, tender portals and other public records | [Public records](references/public-records.md) |
 | contact someone who has never heard of the business | [First contact](references/first-contact.md) |
+| choose where buyers should find the business: listings, search, reviews, adverts, a newsletter, events | [Get found](references/get-found.md) |
 | turn an incoming enquiry into an order | [Handle enquiries](references/handle-enquiries.md) |
 | be the first to know about a tender or a similar published opportunity | [Watch for opportunities](references/watch-for-opportunities.md) |
 | respond to a tender | [Prepare a bid](references/prepare-a-bid.md) |
 | find where interested people drop out before buying | [Improve conversion](references/improve-conversion.md) |
 | stop new customers stalling or leaving after they say yes | [Improve onboarding](references/improve-onboarding.md) |
 | stay in regular contact with customers, partners or neighbours | [Keep in touch](references/keep-in-touch.md) |
+| go from a first proven batch to hundreds or thousands of customers | [Scale what works](references/scale-what-works.md) |
 | get a tool, a data source or access you do not have | [Tools and connections](references/tools-and-connections.md) |
 
 ## How this business wins work
 
-Most businesses fit one or two of these. Read the page that fits before you
-write a plan. It says what to find out, not what to do. If none fits, see
-"When nothing fits" in
-[Work out the strategy](references/work-out-the-strategy.md).
+Most businesses fit two of these, and some fit three. Read every page that
+fits before you write a plan, and choose by how buyers arrive, not by what
+is sold: a service, a product and an app can all sit in the same row. A page
+says what to find out, not what to do. If none fits, see "When nothing fits"
+in [Work out the strategy](references/work-out-the-strategy.md).
 
 | The business… | Read |
 | --- | --- |
-| sells one product to many similar small buyers | [Many small buyers](references/situation-many-small-buyers.md) |
+| sells one product or one repeatable service to many similar small buyers | [Many small buyers](references/situation-many-small-buyers.md) |
 | wins work that buyers publish as tenders, frameworks or competitions | [Published tenders](references/situation-published-tenders.md) |
 | depends on a few large customers with long decisions | [Few large accounts](references/situation-few-large-accounts.md) |
 | makes goods that shops, venues or distributors resell | [Trade and stockists](references/situation-trade-and-stockists.md) |
 | gets enquiries, quotes for each job, then has to close | [Enquiries and quotes](references/situation-enquiries-and-quotes.md) |
 | is a venue or local service that lives on the businesses and people nearby | [Local network](references/situation-local-network.md) |
 | sells expertise, and gets clients because someone they trust named it | [Referrals and introducers](references/situation-referrals-and-introducers.md) |
+| sells online to buyers who pay or sign up without talking to anyone | [Self-serve online](references/situation-self-serve-online.md) |
+| reaches customers through other businesses that resell, build on or recommend it | [Partners and resellers](references/situation-partners-and-resellers.md) |
 
 ## The trade
 

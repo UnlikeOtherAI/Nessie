@@ -1,0 +1,139 @@
+# Scale what works
+
+A goal counted in thousands of customers is not reached by researching
+prospects one at a time. It is reached by proving something small, repeating
+it with data and batches, and adding ways for buyers to arrive without you
+finding each one. This page gives the order.
+
+## 1. Size the whole road first
+
+Agree first what counts as one customer and over what period: a company, a
+site, a contract, a paying account. One buyer who pays for forty sites may
+be one customer or forty, and the answer changes the road. Check that the
+offer's own cycle fits the definition: a yearly service cannot produce a
+customer who "bought twice this year".
+
+Then work backwards from the goal with the business's own rates. Where a
+rate is unknown, use a range and mark it as a bet.
+
+- customers wanted, and by when;
+- if only repeat or paying customers count, the first-time customers needed
+  to get them;
+- the conversations, trials or quotes needed to win one customer;
+- the contacts needed to get one conversation;
+- so: the contacts needed in total, per month and per working day.
+
+Set that beside four limits:
+
+- **The pool.** How many buyers of this kind exist, from a record you can
+  count. If the road needs more contacts than the pool holds, approaching
+  this group cannot reach the goal alone.
+- **Sending.** How many messages a day can go out through the channels the
+  team has, and who sends them.
+- **Answering.** How many replies, quotes and calls the people here can
+  handle in a day.
+- **Delivery.** How many new customers the business can serve, and what it
+  must add at each stage: people, stock, partners. Set what one more
+  customer costs to serve beside the price. If serving costs more than the
+  price, selling more makes it worse; settle that before the second rung.
+
+Say which limit binds first. When the pool is the limit, the choices are to
+widen who can buy, to change the offer so that one customer buys again and
+again, to add routes where buyers come to you ([Get found](get-found.md)) or
+where others sell for you
+([Partners and resellers](situation-partners-and-resellers.md)), or to agree
+a different goal. Count each wider group from a record before you propose
+it. Put the choice to the owners with the numbers.
+
+## 2. Climb in rungs
+
+Each rung is five to ten times the last: 20, 200, 2,000. Before a rung, write
+in the Test log what it must show to earn the next one: the reply rate, the
+customers won, the cost of one customer, complaints and opt-outs, and whether
+answering and delivery kept up. A rung that misses is a finding. Change one
+thing and repeat that rung.
+
+Every new group of buyers, every new channel and every new message starts
+again at the first rung.
+
+## 3. Get data in bulk
+
+Thousands of rows come from files and connections, never from searching one
+by one.
+
+- Find the record that lists the buyers in bulk: a register export, a
+  licence register, a trade body's member list, the team's own CRM, a places
+  service. [Public records](public-records.md) has what is known.
+- Ask the source how many rows match before you plan around it.
+- Exports are often capped. Split one query into several under the cap, by
+  region, date range or first letter, and check that the parts add up.
+- `http_fetch` shows you only the first twelve thousand characters. A larger
+  file has to arrive as an attachment or through a connection. Ask a person
+  to download it, or ask for the connection. A download request is one line
+  per file: the address to open, the button to press, the name to save it
+  under. See [Tools and connections](tools-and-connections.md).
+- Record for each file the source, the query, the date and the row count.
+
+## 4. Run each batch through the same line
+
+1. Join the files and remove duplicates on the register id.
+2. Remove customers, past refusals and do-not-contact entries.
+3. Keep only the rows that meet the definition, using fields the file has.
+4. Score with fields the file has. Look-ups on the web are the expensive
+   step, so spend them only on the top slice.
+5. Fill the missing contact and signal fields for that slice: `delegate` in
+   batches for web look-ups, a task set for steps that need no web.
+6. Check twenty rows of the slice by hand against the live web.
+7. Prepare the messages, get the batch approved, send at the agreed daily
+   rate.
+8. Write every outcome back to the pool: sent, replied, customer, refused.
+
+Say what one batch costs in look-ups, in money and in people's minutes, so
+that the owners see the cost of the next rung before they approve it.
+
+## 5. Stay personal with a column
+
+At twenty rows you read each prospect's site. At two thousand, the personal
+fact has to come from data that exists for every row: the date a company was
+formed, a new premises, a planning application, an award, a contract won, a
+customer of yours two streets away. Choose signals that a source can supply
+for the whole batch, put each in its own column with its source, and write
+the message around the column. Read twenty finished messages before a batch
+is approved. A row with an empty signal gets no message.
+
+## 6. Know how each channel sends at volume
+
+- The Outbox takes the messages you prepare, twenty-five in a call. A person
+  sends or schedules them.
+- `clients_batch_propose` sends one message to many people after one
+  approval. A batch marked as marketing reaches only contacts whose consent
+  is recorded as confirmed, so it does not carry a first approach to
+  strangers.
+- A newsletter reaches the team's own list.
+- When the road needs more volume than these carry, say so with the number,
+  and ask how the team wants to send: more people sending, a mailbox for the
+  purpose, a connected sending service.
+
+## 7. Add the routes that do not need you for each prospect
+
+Contacting buyers one group at a time wears out. Before it does, start the
+routes that grow without it, each at its own first rung:
+
+- buyers who search and find the business: [Get found](get-found.md);
+- customers who buy again and bring others:
+  [Keep in touch](keep-in-touch.md) and
+  [Improve onboarding](improve-onboarding.md);
+- other businesses whose customers need this:
+  [Partners and resellers](situation-partners-and-resellers.md).
+
+A customer kept counts the same as a customer won, and usually costs less.
+
+## 8. Keep it honest
+
+- A recurring `schedule_task` re-reads each source and marks new entrants.
+  New entrants are often the best signal.
+- Send the owners one table a week: the rung, contacts, replies, customers,
+  the cost of one customer, which limit binds next, and the decision you
+  need from them.
+- Stop a rung early when complaints or opt-outs rise. A damaged name costs
+  more than a slow month.
