@@ -33,11 +33,24 @@
     "title": "Vedeți ce este necitit",
     "items": [
       "Un număr lângă un canal, un mesaj direct sau un agent arată câte mesaje nu ați citit acolo. O secțiune restrânsă (<strong>Cu stea</strong>, <strong>Proiecte</strong>, <strong>Canale partajate</strong> sau <strong>Mesaje directe</strong>) și un proiect restrâns arată totalul a ceea ce conțin.",
-      "Și butoanele de la marginea ferestrei poartă un număr: <strong>Canale</strong> pentru mesajele necitite, <strong>Proiecte</strong> pentru tichetele care v-au fost atribuite și <strong>Documente</strong> pentru documentele publicate pentru dumneavoastră. Îl vedeți oriunde vă aflați în Nessie.",
+      "Și butoanele de la marginea ferestrei poartă un număr: <strong>Canale</strong> pentru mesajele necitite, <strong>Proiecte</strong> pentru tichetele care v-au fost atribuite, <strong>Documente</strong> pentru documentele publicate pentru dumneavoastră, <strong>Clienți</strong> pentru conversațiile cu clienții care așteaptă echipa dvs. și <strong>Dezvoltare</strong> pentru sesiunile de programare care așteaptă răspunsul dvs. Îl vedeți oriunde vă aflați în Nessie.",
       "Deschiderea unei conversații marchează drept citit ceea ce afișează aceasta. Răspunsurile dintr-un fir rămân necitite până când deschideți acel fir; mesajul de deasupra lor arată câte sunt.",
-      "<strong>Fire</strong> listează firele la care participați. Un fir este marcat drept citit când cele mai noi răspunsuri ale sale apar pe ecran sau când apăsați <strong>Marchează ca citit</strong>. Cu <strong>Doar necitite</strong> activat, un fir pe care tocmai l-ați citit rămâne pe loc până când părăsiți lista.",
-      "Într-un canal în care agenții lucrează în conversații proprii, numărul poate ține de acestea, nu de mesajele canalului. <strong>Chaturi</strong>, la marginea din dreapta a canalului, arată câte sunt necitite și le listează.",
+      "Pentru a goli un canal întreg dintr-o dată, alegeți <strong>Marchează ca citit</strong> din <strong>⋯</strong> de pe rândul său din meniu sau din partea de sus a canalului. Rândul unui proiect face același lucru pentru fiecare canal din el. Marchează tot ce aveți voie să citiți acolo, inclusiv conversațiile și firele dinăuntru.",
+      "<strong>Fire</strong> listează firele la care participați. Un fir este marcat drept citit când cele mai noi răspunsuri ale sale apar pe ecran sau când apăsați <strong>Marchează ca citit</strong>; <strong>Marchează tot ca citit</strong> golește întreaga listă. Cu <strong>Doar necitite</strong> activat, un fir pe care tocmai l-ați citit rămâne pe loc până când părăsiți lista.",
+      "Într-un canal în care agenții lucrează în conversații proprii, numărul poate ține de acestea, nu de mesajele canalului. O linie deasupra casetei de mesaj arată câte sunt necitite acolo, iar <strong>Afișează chaturile</strong> le deschide. <strong>Chaturi</strong>, la marginea din dreapta a canalului sau în partea de sus pe telefon, arată același număr și le listează.",
       "Nimic nu este marcat drept citit cât timp Nessie se află într-o filă din fundal sau într-o fereastră minimizată. Cât timp <strong>Focus</strong> este activat, numerele sunt ascunse."
+    ]
+  },
+  "notifications": {
+    "title": "Ce vă notifică",
+    "items": [
+      "Un mesaj nou într-un canal din care faceți parte, un mesaj direct și o mențiune vă notifică pe rând: dispozitivele dvs. primesc o notificare, iar o fereastră Nessie deschisă afișează un banner. Conversația la care vă uitați rămâne liniștită.",
+      "Un răspuns într-un fir notifică persoanele din acel fir: cine a scris primul mesaj, a răspuns sau a fost menționat acolo. Restul canalului este lăsat în pace.",
+      "Când un agent răspunde fără ca cineva să aștepte (un memento, o programare, un declanșator, lucrul la un tichet), notifică persoana pentru care lucra. Într-o conversație doar între dvs. și un agent, aceasta sunteți dvs.",
+      "O cerere de aprobare și o sarcină din Clienți care a ajuns la termen vă notifică la <strong>Lucru atribuit</strong>. Notificarea spune doar că ceva așteaptă; deschideți-o ca să vedeți ce.",
+      "<strong>Setări › Notificări</strong> hotărăște ce vă întrerupe: <strong>Notificați-mă despre</strong> are un comutator pentru fiecare fel, iar <strong>Ore de liniște</strong> le reduce pe toate la tăcere pentru o parte din zi. Ambele se aplică telefonului dvs. și bannerului dintr-o fereastră Nessie deschisă. Numerele necitite continuă să crească.",
+      "Dezactivarea sunetului unui canal oprește notificările lui peste tot; o mențiune acolo ajunge totuși la clopoțelul dvs. Un anunț ajunge la publicul său chiar și cu <strong>Mesaje din canale</strong> și <strong>Mențiuni</strong> dezactivate.",
+      "Clopoțelul adună tot ce vă este adresat și se actualizează pe măsură ce se întâmplă lucrurile. Pe pagina <strong>Alerte</strong>, o alertă este marcată drept citită după ce a fost pe ecranul dvs.; cu <strong>Doar necitite</strong> activat, rămâne până o deschideți."
     ]
   },
   "watch": {
