@@ -12,6 +12,11 @@ const repositoryDirectory = resolve(fileURLToPath(new URL('..', import.meta.url)
 const readJson = (path) => JSON.parse(fs.readFileSync(resolve(repositoryDirectory, path), 'utf8'));
 const covers = (inputs, path) => inputs.some((input) => (input.endsWith('/') ? path.startsWith(input) : path === input));
 
+test('Dictation app artwork rebuilds Desktop without releasing the Computer app', () => {
+  assert.equal(covers(COMPONENTS.desktop.inputs, 'assets/dictation/icon.ico'), true);
+  assert.equal(covers(COMPONENTS.executor.inputs, 'assets/dictation/icon.ico'), false);
+});
+
 function workspaceDirectories() {
   const directories = new Map();
   const roots = ['executor', 'desktop', ...fs.readdirSync(resolve(repositoryDirectory, 'executor/packages'))

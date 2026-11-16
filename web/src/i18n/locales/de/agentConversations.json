@@ -26,7 +26,8 @@
       "Fügen Sie einen gemeinsam genutzten Agenten über <strong>Details</strong> → <strong>Agenten</strong> des Kanals hinzu. Private Agenten arbeiten nur in der privaten Unterhaltung ihres Besitzers.",
       "Erwähnen Sie den Agenten mit <strong>@</strong>, um ihm eine Frage zu stellen. In einem Kanal mit anderen Personen antwortet er im Antwortfaden unter Ihrer Nachricht, damit der Hauptverlauf lesbar bleibt; in einer Unterhaltung nur mit Ihnen antwortet er im Hauptverlauf.",
       "Solange er an einer Nachricht arbeitet, trägt diese Nachricht eine 👀-Reaktion.",
-      "Ohne Erwähnung prüft Jev, das Entscheidungsmodell von Nessie, ob eine Nachricht überhaupt einen Agenten braucht. Unter <strong>Details</strong> → <strong>Wie Agenten reagieren</strong> legen Sie das für den Kanal fest: welche Reaktionen Agenten verwenden dürfen und welche Entscheidungen Folgearbeit auslösen."
+      "Ohne Erwähnung prüft Jev, das Entscheidungsmodell von Nessie, ob eine Nachricht überhaupt einen Agenten braucht. Unter <strong>Details</strong> → <strong>Wie Agenten reagieren</strong> legen Sie das für den Kanal fest: welche Reaktionen Agenten verwenden dürfen und welche Entscheidungen Folgearbeit auslösen.",
+      "Wenn ein Agent Sie mit <strong>@</strong> erwähnt oder eine Karte sendet, auf die Sie antworten sollen, erhalten Sie einen Eintrag in Ihrer Glocke und dieselbe Benachrichtigung auf Ihren Geräten wie bei der Erwähnung durch eine Person. <strong>Einstellungen › Benachrichtigungen › Erwähnungen</strong> schaltet die Benachrichtigung auf den Geräten ein oder aus. Auch das Stummschalten des Kanals beendet sie; der Eintrag in Ihrer Glocke bleibt."
     ]
   },
   "watch": {

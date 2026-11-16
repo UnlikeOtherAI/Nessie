@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Open Nessie Dictation from the desktop menus",
+  "changes": [
+    "Open Nessie Dictation from the bottom-left user menu in the Mac and Windows apps, or from Nessie → Tools → Dictation in the Mac menu bar.",
+    "The standalone Dictation app and its window have their own microphone icon in Nessie’s colours. Reopening Dictation restores a minimized window.",
+    "The local dictation guide explains the desktop menu launchers and the account-free standalone app in every supported language."
+  ]
+}

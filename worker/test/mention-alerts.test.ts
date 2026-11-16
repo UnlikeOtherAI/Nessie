@@ -38,7 +38,17 @@ const makeDeps = (input: {
   const created: AlertCreate[] = []
   const follows: { rootMessageId: string; userId: string }[] = []
   const published: { data: Record<string, unknown>; event: string }[] = []
+  // What `enqueueQueueJob` writes: the topic and the JSON payload are among the
+  // statement's values.
+  const queued: { payload: Record<string, unknown>; topic: string }[] = []
   const prisma = {
+    $executeRaw: async (query: { values: unknown[] }) => {
+      const texts = query.values.filter((value): value is string => typeof value === 'string')
+      const payload = texts.find((value) => value.startsWith('{'))
+      const topic = texts.find((value) => value === 'push.dispatch')
+      if (payload && topic) queued.push({ payload: JSON.parse(payload) as Record<string, unknown>, topic })
+      return 1
+    },
     channel: {
       findFirst: async () => ({
         organizationId: ORG, projectId: PROJECT, teamId: TEAM,
@@ -82,7 +92,7 @@ const makeDeps = (input: {
       return {}
     },
   }
-  return { prisma, realtimeTransport, created, follows, published }
+  return { prisma, realtimeTransport, created, follows, published, queued }
 }
 
 const baseInput = {
@@ -125,6 +135,13 @@ test('an agent-authored @mention creates an alert row and publishes alert.create
   assert.equal(deps.published[0]?.data['userId'], MEMBER)
   assert.equal(deps.published[0]?.data['actorAgentId'], AGENT)
   assert.equal(deps.published[0]?.data['messageId'], MESSAGE)
+
+  // And the mention push, addressed to exactly the person named.
+  assert.equal(deps.queued.length, 1)
+  assert.equal(deps.queued[0]?.payload['messageId'], MESSAGE)
+  assert.deepEqual(deps.queued[0]?.payload['mentionUserIds'], [MEMBER])
+  assert.deepEqual(deps.queued[0]?.payload['recipientUserIds'], [MEMBER])
+  assert.equal(deps.queued[0]?.payload['authorUserId'], undefined)
 })
 
 test('a delegated owner-authored message skips the owner self-mention', async () => {
@@ -236,4 +253,6 @@ test('an agent @mention of a non-member alerts nobody in a private channel', asy
 
   assert.deepEqual(deps.created, [])
   assert.deepEqual(deps.published, [])
+  // Nobody was alerted, so nobody is rung.
+  assert.deepEqual(deps.queued, [])
 })

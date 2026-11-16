@@ -5,10 +5,11 @@ import { homedir } from 'node:os'
 import { chromium } from 'playwright-core'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkDictationLaunchers } from './dictation-launcher.mjs'
 
 const output = path.resolve(process.env.DICTATION_EVIDENCE_DIR ?? path.join(homedir(), '.nessie/testing/local-dictation'))
 await assertFreshServersAvailable()
-const server = await startAdmin({ reuseExisting: false })
+const server = await startAdmin({ reuseExisting: false, configFile: 'e2e/models-home/vite.config.ts' })
 const browser = await chromium.launch({
   headless: true,
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
@@ -16,6 +17,7 @@ const browser = await chromium.launch({
 })
 try {
   await mkdir(output, { recursive: true })
+  await checkDictationLaunchers(browser, ADMIN_URL, output)
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, permissions: ['microphone'] })
     const page = await context.newPage()
