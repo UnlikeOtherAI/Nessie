@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify'
 import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
 import { AgentAccessUnavailableError } from '@nessie/runtime'
@@ -25,6 +25,9 @@ const isClientFastifyError = (
   && typeof (error as { statusCode: unknown }).statusCode === 'number'
   && (error as { statusCode: number }).statusCode >= 400
   && (error as { statusCode: number }).statusCode < 500
+  && 'code' in error
+  && typeof error.code === 'string'
+  && Object.hasOwn(Fastify.errorCodes, error.code)
 
 /**
  * Backstop behind the ~50 domain-specific `send*Error` mappers used across

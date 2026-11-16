@@ -160,7 +160,7 @@ test('an unknown member fault reports once through the global path and leaves ot
   registerApiErrorHandler(app)
   registerApiErrorReporting(app)
   const fault = Object.assign(new Error('private-marker-must-not-reach-the-client'), {
-    statusCode: 503, code: 'PRIVATE_CODE',
+    statusCode: 403, code: 'PRIVATE_CODE',
   })
   app.get('/api/site-agent/pilot', async () => { throw fault })
   const operations = Object.fromEntries(Object.entries(boot).map(([key, value]) => [key, async () => {
