@@ -176,11 +176,22 @@ export const findEntitledAgent = async (
 ): Promise<AgentRecord | null> => {
   const prepared = await prepareAgentEntitlementScope(prisma, scope)
   if (!prepared) return null
+  return findEntitledAgentWithPreparedScope(prisma, agentId, prepared)
+}
+
+/** Reuse this request's prepared scope for entitlement, channel joins and activity. */
+export const findEntitledAgentWithPreparedScope = async (
+  prisma: PrismaClient,
+  agentId: string,
+  scope: AgentEntitlementScope,
+  options: AgentRecordReadOptions = {},
+): Promise<AgentRecord | null> => {
   const agent = await prisma.agent.findFirst({
-    where: { ...buildAgentEntitlementWhere(prepared), id: agentId },
+    where: { ...buildAgentEntitlementWhere(scope), id: agentId },
     include: agentEntitlementInclude(scope),
+    ...(options.instructions === false ? { omit: { systemPrompt: true, speakingStyle: true } } : {}),
   })
-  return agent ? (await mapEntitledAgentRecords(prisma, [agent], scope))[0]! : null
+  return agent ? (await mapEntitledAgentRecords(prisma, [agent], scope, options))[0]! : null
 }
 
 export type AgentListTab = 'all' | 'mine' | 'shared' | 'built-in'
