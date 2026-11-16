@@ -33,6 +33,14 @@ Czech and Spanish, an unattended watch) or a replay of exported production runs.
 It prints each reply with structural counts and a judge model's grade. It is
 evidence for a person to read, not a gate, and it never runs in CI.
 
+### Sales Director skill
+
+When requested, run the [Sales Director evaluation](sales-director-evaluation.md):
+eleven fixed cases outside Nessie, each with scripted owner replies, graded by
+a judge model against a twelve-point rubric and the case's gold findings. It
+prints one table by model and case. It is evidence for a person to read, not a
+gate, and it never runs in CI.
+
 ### System tool procedure discovery
 
 When this section is requested, use an ordinary agent, a specialist and a
