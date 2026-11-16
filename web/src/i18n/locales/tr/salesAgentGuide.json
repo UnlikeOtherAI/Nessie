@@ -48,7 +48,7 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "Ajan: <strong>Yönetici</strong> › <strong>Ajanlar</strong> › <strong>Paylaşılan</strong>, ardından <strong>Erişim</strong> ve <strong>Ayarlar</strong> sekmeleri.",
+      "Ajan: <strong>Yönetici</strong> › <strong>Ajanlar</strong>, ardından onu açın: <strong>Hakkında</strong> ayarlarını, <strong>Gelişmiş</strong> › <strong>Erişim</strong> ise nelere ulaşabileceğini içerir.",
       "Kaynak: <strong>Belgeler</strong>, listenizin olduğu klasör, ardından <strong>Paylaşım & ayarlar</strong>.",
       "Kanal: <strong>Yönetici</strong> › <strong>Clients</strong>, ardından kanalın sayfası.",
       "Sonuç: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>İncelenecek</strong> ve <strong>Clients</strong> › <strong>Kişiler</strong> ile <strong>İşletmeler</strong> içindeki kayıtlar."
@@ -70,7 +70,7 @@
       "Ajanın çalışacağı ekibi seçmek için ekip değiştiriciyi kullanın. Aşağıdaki her şey o ekipte gerçekleşir.",
       "<strong>Yönetici</strong> › <strong>Ajanlar</strong> yolunu açın ve <strong>Ajan işe al</strong> düğmesine basın.",
       "İşi İK Müdürü’ne tarif edin, örneğin: “Belgeler’deki listemizden pub’ları araştıran, bulduklarını CRM’de tutan ve bizim kontrol etmemiz için bir ilk e-posta hazırlayan paylaşılan bir ajan. Asla hiçbir şey göndermez.” <strong>Tüm ekip</strong> seçeneğini belirleyin.",
-      "<strong>Taslak</strong>’taki adı, talimatları ve modeli kontrol edin, ardından <strong>İşe al</strong> düğmesine basın. <strong>Paylaşılan</strong> altında görünür."
+      "<strong>Taslak</strong>’taki adı, talimatları ve modeli kontrol edin, ardından <strong>İşe al</strong> düğmesine basın. Ajanlar listesinde <strong>Tüm ekip</strong> etiketiyle görünür."
     ],
     "after": [
       "Ajan işe alma ve kurma hakkında daha fazlası: <agents>Ajanlar</agents>."

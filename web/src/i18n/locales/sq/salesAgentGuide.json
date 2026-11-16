@@ -48,7 +48,7 @@
   "where": {
     "title": "Ku ta gjeni",
     "items": [
-      "Agjenti: <strong>Admin</strong> › <strong>Agjentët</strong> › <strong>Të përbashkëta</strong>, pastaj skedat e tij <strong>Qasja</strong> dhe <strong>Cilësimet</strong>.",
+      "Agjenti: <strong>Admin</strong> › <strong>Agjentët</strong>, pastaj hapeni: <strong>Rreth</strong> përmban cilësimet e tij, ndërsa <strong>Të avancuara</strong> › <strong>Qasja</strong> çfarë mund të arrijë.",
       "Burimi: <strong>Dokumentet</strong>, dosja me listën tuaj, pastaj <strong>Ndarja & cilësimet</strong>.",
       "Kanali: <strong>Admin</strong> › <strong>Klientët</strong>, pastaj faqja e kanalit.",
       "Rezultati: <strong>Klientët</strong> › <strong>Kutia e daljes</strong> › <strong>Për shqyrtim</strong>, dhe regjistrat te <strong>Klientët</strong> › <strong>Kontaktet</strong> dhe <strong>Bizneset</strong>."
@@ -70,7 +70,7 @@
       "Përdorni ndërruesin e ekipit për të zgjedhur ekipin për të cilin do të punojë agjenti. Gjithçka më poshtë ndodh në atë ekip.",
       "Hapni <strong>Admin</strong> › <strong>Agjentët</strong> dhe shtypni <strong>Punëso një agjent</strong>.",
       "Përshkruajani punën Drejtuesit të HR-së, për shembull: “Një agjent i përbashkët që kërkon lokale nga lista jonë në Dokumente, mban në CRM atë që gjen dhe përgatit një email të parë që ta kontrollojmë. Asgjë nuk dërgon kurrë.” Zgjidhni <strong>I gjithë ekipi</strong>.",
-      "Kontrolloni emrin, udhëzimet dhe modelin te <strong>Drafti</strong>, pastaj shtypni <strong>Punëso</strong>. Shfaqet te <strong>Të përbashkëta</strong>."
+      "Kontrolloni emrin, udhëzimet dhe modelin te <strong>Drafti</strong>, pastaj shtypni <strong>Punëso</strong>. Shfaqet në listën e agjentëve, i shënuar <strong>I gjithë ekipi</strong>."
     ],
     "after": [
       "Më shumë për punësimin dhe konfigurimin e agjentëve: <agents>Agjentët</agents>."

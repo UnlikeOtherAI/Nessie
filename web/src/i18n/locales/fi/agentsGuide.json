@@ -3,7 +3,7 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
-      "Vasemman reunan <strong>Ylläpito</strong> → <strong>Agentit</strong>. Luettelossa on kolme välilehteä: <strong>Omat</strong>, <strong>Jaetut</strong> ja <strong>Sisäänrakennetut</strong>.",
+      "Vasemman reunan <strong>Ylläpito</strong> → <strong>Agentit</strong>. Yksi luettelo näyttää kaikki agentit, jotka näet, ja sen yläpuolella on hakukenttä. Nimen vieressä oleva merkki kertoo, kenelle agentti työskentelee: <strong>Vain minä</strong> tai <strong>Koko tiimi</strong>.",
       "<strong>Palkkaa agentti</strong> luettelon yläreunassa tai <strong>Luo</strong>-valikko → <strong>Agentti</strong> aloittaa saman kulun.",
       "Valitse agentti luettelosta avataksesi sen sivun. Sivun <strong>Avaa keskustelu</strong> puhuu sille.",
       "Keskustelussa yhden agentin kanssa otsikkopalkin <strong>Avaa agentin sivu</strong> avaa sen sivun. Pienellä näytöllä se on kohdassa <strong>Lisätoiminnot</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Oma Personal Assistant.</strong> Jokaisella on oma. Sen keskustelu on vain sinun, ja siellä se toimii sinun oikeuksillasi: sinun dokumenttisi, tilisi ja projektisi.",
       "<strong>Sisäänrakennetut agentit.</strong> Merkitty <strong>Nessien tarjoamaksi</strong> ja samanlaisia jokaisessa tiimissä. Jokaisella on sinun kanssasi yksityinen keskustelu, jossa se toimii oikeuksillasi, ja se muuttuu vain, kun Nessie päivitetään.",
-      "<strong>Omat agentit.</strong> Ne, jotka palkkaat. Agentti, joka työskentelee vain sinulle, näkyy kohdassa <strong>Omat</strong>; koko tiimille työskentelevä kohdassa <strong>Jaetut</strong>."
+      "<strong>Omat agentit.</strong> Ne, jotka palkkaat. Agentti, joka työskentelee vain sinulle, on merkitty <strong>Vain minä</strong>; koko tiimille työskentelevä on merkitty <strong>Koko tiimi</strong>."
     ],
     "builtInIntro": "Sisäänrakennetut agentit ovat:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dashboard Designer</strong> — rakentaa kojelautoja datastasi.",
       "<strong>CFO</strong> — rakentaa yrityksen kirjanpidon uudelleen todellisista kirjauksista ja pitää sen ajan tasalla luonnoksina tai kokonaisuutena.",
       "<strong>Wireframe Designer</strong> — muokkaa klikattavia wireframe-malleja.",
-      "<strong>App Release Agent</strong> — Ottaa vastuulleen nykyisen sovellusten julkaisuprosessin tai auttaa luomaan uuden. Avaa keskustelu sisäänrakennettujen agenttien luettelosta. Valitse ensimmäisellä kerralla itsenäiset korjaukset tai oma lopullinen hyväksyntäsi. Yhdistä tarvittavat tilit ja tietokoneet. Agentti tarkistaa julkaisutiedot, kuvakaappaukset, kuvaukset ja API-yhteensopivuuden sekä noudattaa sovittua aikataulua ja julkaisuoikeuksia. Käyttöoikeuden vanheneminen voi vaatia uuden kirjautumisen."
+      "<strong>App Release Agent</strong> — Ottaa vastuulleen nykyisen sovellusten julkaisuprosessin tai auttaa luomaan uuden. Avaa se agenttiluettelosta. Valitse ensimmäisellä kerralla itsenäiset korjaukset tai oma lopullinen hyväksyntäsi. Yhdistä tarvittavat tilit ja tietokoneet. Agentti tarkistaa julkaisutiedot, kuvakaappaukset, kuvaukset ja API-yhteensopivuuden sekä noudattaa sovittua aikataulua ja julkaisuoikeuksia. Käyttöoikeuden vanheneminen voi vaatia uuden kirjautumisen."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Kuka voi käyttää sitä ja kuka voi muuttaa sitä",
     "items": [
-      "<strong>Yksityinen</strong> — vain sinä voit nähdä agentin ja lähettää sille viestejä, ja se toimii vain yksityisessä keskustelussasi sen kanssa.",
-      "<strong>Jaettu</strong> — agentti voi työskennellä jaetuilla kanavilla. Ihmiset, jotka näkevät nämä kanavat, löytävät sen; ihmiset, jotka voivat kirjoittaa niihin, voivat osoittaa sille viestejä. Lisää se kanavalle kanavan <strong>Tiedot</strong> → <strong>Agentit</strong> -kohdasta.",
+      "<strong>Vain minä</strong> — vain sinä voit nähdä agentin ja lähettää sille viestejä, ja se toimii vain yksityisessä keskustelussasi sen kanssa.",
+      "<strong>Koko tiimi</strong> — agentti voi työskennellä jaetuilla kanavilla. Ihmiset, jotka näkevät nämä kanavat, löytävät sen; ihmiset, jotka voivat kirjoittaa niihin, voivat osoittaa sille viestejä. Lisää se kanavalle kanavan <strong>Tiedot</strong> → <strong>Agentit</strong> -kohdasta.",
       "Se, kenelle agentti työskentelee, vain sinulle vai koko tiimille, valitaan palkkaamisen yhteydessä, eikä sitä voi myöhemmin muuttaa."
     ],
     "ownershipIntro": "<strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> → <strong>Kuka voi käyttää sitä</strong> kertoo, kuka agenttia hallinnoi:",
@@ -237,7 +237,7 @@
     "title": "Mitä sanat tarkoittavat",
     "items": [
       "<strong>Nessien tarjoama</strong> — sisäänrakennettu agentti. Voit lukea sen sivun, mutta sen asetukset muuttuvat vain, kun Nessie päivitetään.",
-      "<strong>Yksityinen</strong> / <strong>Jaettu</strong> — kuka voi nähdä ja käyttää agenttia.",
+      "<strong>Vain minä</strong> / <strong>Koko tiimi</strong> — kenelle agentti työskentelee.",
       "<strong>Omistat sinä</strong> / <strong>Tiimin omistama</strong> — kuka voi muuttaa sitä.",
       "<strong>Apuri</strong> — tilapäinen agentti, jonka toinen agentti käynnisti osaa työstään varten.",
       "<strong>Vaatii huomiota</strong> — Tietoja-välilehdellä: jokin estää agenttia toimimasta kuten pitäisi, kuten malli, joka ei ole enää tarjolla, tai triggeri, joka pysähtyi. Linkki vie korjaukseen."

@@ -3,7 +3,7 @@
   "where": {
     "title": "So finden Sie ihn",
     "items": [
-      "<strong>Admin</strong> in der linken Leiste → <strong>Agenten</strong>. Die Liste hat drei Tabs: <strong>Meine</strong>, <strong>Geteilt</strong> und <strong>Eingebaut</strong>.",
+      "<strong>Admin</strong> in der linken Leiste → <strong>Agenten</strong>. Eine Liste zeigt jeden Agenten, den Sie sehen können, mit einem Suchfeld darüber. Ein Etikett neben jedem Namen sagt, für wen der Agent arbeitet: <strong>Nur für mich</strong> oder <strong>Ganzes Team</strong>.",
       "<strong>Agenten einstellen</strong> oben in dieser Liste oder das Menü <strong>Erstellen</strong> → <strong>Agent</strong> startet denselben Ablauf.",
       "Wählen Sie einen Agenten in der Liste, um seine Seite zu öffnen. <strong>Unterhaltung öffnen</strong> auf dieser Seite startet ein Gespräch mit ihm.",
       "In einer Unterhaltung mit einem Agenten öffnet <strong>Agentenseite öffnen</strong> in der Titelleiste seine Seite. Auf einem kleinen Bildschirm steht sie unter <strong>Weitere Seitenaktionen</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Ihr Personal Assistant.</strong> Jede Person hat einen. Seine Unterhaltung ist nur für Sie sichtbar, und dort arbeitet er mit Ihren Berechtigungen: Ihre Dokumente, Ihre Konten, Ihre Projekte.",
       "<strong>Eingebaute Agenten.</strong> Sie sind mit <strong>Von Nessie bereitgestellt</strong> gekennzeichnet und in jedem Team gleich. Jeder von ihnen führt eine private Unterhaltung mit Ihnen, arbeitet dort mit Ihren Berechtigungen und ändert sich nur, wenn Nessie aktualisiert wird.",
-      "<strong>Ihre eigenen Agenten.</strong> Diejenigen, die Sie einstellen. Ein Agent, der nur für Sie arbeitet, erscheint unter <strong>Meine</strong>, einer, der für das ganze Team arbeitet, unter <strong>Geteilt</strong>."
+      "<strong>Ihre eigenen Agenten.</strong> Diejenigen, die Sie einstellen. Ein Agent, der nur für Sie arbeitet, ist mit <strong>Nur für mich</strong> gekennzeichnet, einer, der für das ganze Team arbeitet, mit <strong>Ganzes Team</strong>."
     ],
     "builtInIntro": "Die eingebauten Agenten sind:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dashboard Designer</strong> – erstellt Dashboards aus Ihren Daten.",
       "<strong>CFO</strong> – baut die Bücher eines Unternehmens aus seinen tatsächlichen Belegen neu auf und führt sie weiter, als Entwürfe oder vollständig.",
       "<strong>Wireframe Designer</strong> – bearbeitet klickbare Wireframes.",
-      "<strong>Agent für App-Veröffentlichungen</strong> — Übernimmt einen bestehenden App-Veröffentlichungsprozess oder hilft, einen einzurichten. Öffnen Sie die Unterhaltung in der Liste der integrierten Agenten. Wählen Sie beim ersten Einsatz zwischen selbstständigen Korrekturen und Ihrer abschließenden Freigabe. Verbinden Sie Konten und Computer. Der Agent prüft Versionshinweise, Screenshots, Beschreibungen und API-Kompatibilität und beachtet den vereinbarten Zeitplan und die Veröffentlichungsrechte. Nach Ablauf des Zugriffs kann eine erneute Anmeldung nötig sein."
+      "<strong>Agent für App-Veröffentlichungen</strong> — Übernimmt einen bestehenden App-Veröffentlichungsprozess oder hilft, einen einzurichten. Öffnen Sie ihn in der Agentenliste. Wählen Sie beim ersten Einsatz zwischen selbstständigen Korrekturen und Ihrer abschließenden Freigabe. Verbinden Sie Konten und Computer. Der Agent prüft Versionshinweise, Screenshots, Beschreibungen und API-Kompatibilität und beachtet den vereinbarten Zeitplan und die Veröffentlichungsrechte. Nach Ablauf des Zugriffs kann eine erneute Anmeldung nötig sein."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Wer ihn nutzen und wer ihn ändern kann",
     "items": [
-      "<strong>Privat</strong> – nur Sie können den Agenten sehen und ihm schreiben, und er arbeitet nur in Ihrer privaten Unterhaltung mit ihm.",
-      "<strong>Geteilt</strong> – der Agent kann in gemeinsamen Kanälen arbeiten. Personen, die diese Kanäle sehen können, finden ihn; Personen, die dort posten können, können ihn ansprechen. Fügen Sie ihn über <strong>Details</strong> → <strong>Agenten</strong> des Kanals zu einem Kanal hinzu.",
+      "<strong>Nur für mich</strong> – nur Sie können den Agenten sehen und ihm schreiben, und er arbeitet nur in Ihrer privaten Unterhaltung mit ihm.",
+      "<strong>Ganzes Team</strong> – der Agent kann in gemeinsamen Kanälen arbeiten. Personen, die diese Kanäle sehen können, finden ihn; Personen, die dort posten können, können ihn ansprechen. Fügen Sie ihn über <strong>Details</strong> → <strong>Agenten</strong> des Kanals zu einem Kanal hinzu.",
       "Für wen ein Agent arbeitet – nur für Sie oder für das ganze Team –, wird beim Einstellen festgelegt und lässt sich danach nicht mehr ändern."
     ],
     "ownershipIntro": "<strong>Erweitert</strong> → <strong>Zugriff</strong> → <strong>Wer ihn verwenden darf</strong> legt fest, wer den Agenten verwaltet:",
@@ -237,7 +237,7 @@
     "title": "Was die Begriffe bedeuten",
     "items": [
       "<strong>Von Nessie bereitgestellt</strong> – ein eingebauter Agent. Sie können seine Seite lesen, aber seine Einrichtung ändert sich nur, wenn Nessie aktualisiert wird.",
-      "<strong>Privat</strong> / <strong>Geteilt</strong> – wer den Agenten sehen und nutzen kann.",
+      "<strong>Nur für mich</strong> / <strong>Ganzes Team</strong> – für wen der Agent arbeitet.",
       "<strong>Von Ihnen besessen</strong> / <strong>Team-Eigentum</strong> – wer ihn ändern kann.",
       "<strong>Helfer</strong> – ein vorübergehender Agent, den ein anderer Agent für einen Teil seiner Arbeit gestartet hat.",
       "<strong>Braucht Aufmerksamkeit</strong> — auf dem Tab Info: Etwas hindert den Agenten daran, richtig zu arbeiten, etwa ein Modell, das nicht mehr angeboten wird, oder ein Trigger, der angehalten hat. Der Hinweis führt zur Behebung."

@@ -3,7 +3,7 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
-      "<strong>Admin</strong> in het linkermenu → <strong>Agents</strong>. De lijst heeft drie tabbladen: <strong>Mijn</strong>, <strong>Gedeeld</strong> en <strong>Ingebouwd</strong>.",
+      "<strong>Admin</strong> in het linkermenu → <strong>Agents</strong>. Eén lijst toont elke agent die je kunt zien, met een zoekveld erboven. Een label naast elke naam zegt voor wie de agent werkt: <strong>Alleen ik</strong> of <strong>Hele team</strong>.",
       "<strong>Agent aannemen</strong> bovenaan die lijst, of het menu <strong>Maken</strong> → <strong>Agent</strong>, start dezelfde stappen.",
       "Selecteer een agent in de lijst om zijn pagina te openen. <strong>Gesprek openen</strong> op die pagina start een gesprek met hem.",
       "In een gesprek met één agent opent <strong>Agentpagina openen</strong> in de titelbalk zijn pagina. Op een klein scherm staat die onder <strong>Meer paginacties</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Je Personal Assistant.</strong> Iedereen heeft er een. Het gesprek is alleen van jou, en daar werkt hij met jouw rechten: je documenten, je accounts, je projecten.",
       "<strong>Ingebouwde agents.</strong> Gemarkeerd met <strong>Aangeboden door Nessie</strong> en overal in het team hetzelfde. Elk heeft een privégesprek met jou, werkt daar met jouw rechten en verandert alleen wanneer Nessie wordt bijgewerkt.",
-      "<strong>Je eigen agents.</strong> Die je aanneemt. Een agent die alleen voor jou werkt, verschijnt onder <strong>Mijn</strong>; een agent die voor het hele team werkt, onder <strong>Gedeeld</strong>."
+      "<strong>Je eigen agents.</strong> Die je aanneemt. Een agent die alleen voor jou werkt, is gemarkeerd met <strong>Alleen ik</strong>; een agent die voor het hele team werkt, met <strong>Hele team</strong>."
     ],
     "builtInIntro": "De ingebouwde agents zijn:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Dashboard Designer</strong> — bouwt dashboards uit je gegevens.",
       "<strong>CFO</strong> — reconstrueert en houdt de boeken van een bedrijf bij op basis van de echte gegevens, als concepten of volledig.",
       "<strong>Wireframe Designer</strong> — bewerkt klikbare wireframes.",
-      "<strong>App Release Agent</strong> — Neemt een bestaand proces voor appreleases over of helpt er een op te zetten. Open het gesprek vanuit de lijst met ingebouwde agents. Kies bij het eerste gebruik zelfstandige correcties of uw definitieve goedkeuring. Verbind de benodigde accounts en computers. De agent controleert releasenotities, schermafbeeldingen, beschrijvingen en API-compatibiliteit en volgt de afgesproken planning en publicatierechten. Bij verlopen toegang kan opnieuw inloggen nodig zijn."
+      "<strong>App Release Agent</strong> — Neemt een bestaand proces voor appreleases over of helpt er een op te zetten. Open hem vanuit de lijst met agents. Kies bij het eerste gebruik zelfstandige correcties of uw definitieve goedkeuring. Verbind de benodigde accounts en computers. De agent controleert releasenotities, schermafbeeldingen, beschrijvingen en API-compatibiliteit en volgt de afgesproken planning en publicatierechten. Bij verlopen toegang kan opnieuw inloggen nodig zijn."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Wie hem kan gebruiken en wie hem kan wijzigen",
     "items": [
-      "<strong>Privé</strong> — alleen jij kunt de agent zien en berichten sturen, en hij werkt alleen in je privégesprek met hem.",
-      "<strong>Gedeeld</strong> — de agent kan in gedeelde kanalen werken. Mensen die die kanalen kunnen zien, kunnen hem vinden; mensen die daar kunnen posten, kunnen hem aanspreken. Voeg hem toe aan een kanaal via <strong>Details</strong> → <strong>Agents</strong> van het kanaal.",
+      "<strong>Alleen ik</strong> — alleen jij kunt de agent zien en berichten sturen, en hij werkt alleen in je privégesprek met hem.",
+      "<strong>Hele team</strong> — de agent kan in gedeelde kanalen werken. Mensen die die kanalen kunnen zien, kunnen hem vinden; mensen die daar kunnen posten, kunnen hem aanspreken. Voeg hem toe aan een kanaal via <strong>Details</strong> → <strong>Agents</strong> van het kanaal.",
       "Voor wie een agent werkt, alleen voor jou of voor het hele team, kies je bij het aannemen en kan daarna niet meer worden gewijzigd."
     ],
     "ownershipIntro": "<strong>Geavanceerd</strong> → <strong>Toegang</strong> → <strong>Wie hem mag gebruiken</strong> zegt wie de agent beheert:",
@@ -237,7 +237,7 @@
     "title": "Wat de woorden betekenen",
     "items": [
       "<strong>Aangeboden door Nessie</strong> — een ingebouwde agent. Je kunt zijn pagina lezen, maar zijn instelling verandert alleen wanneer Nessie wordt bijgewerkt.",
-      "<strong>Privé</strong> / <strong>Gedeeld</strong> — wie de agent kan zien en gebruiken.",
+      "<strong>Alleen ik</strong> / <strong>Hele team</strong> — voor wie de agent werkt.",
       "<strong>Van jou</strong> / <strong>Van het team</strong> — wie hem kan wijzigen.",
       "<strong>Helper</strong> — een tijdelijke agent die een andere agent startte voor een deel van zijn werk.",
       "<strong>Aandacht nodig</strong> — op het tabblad Info: iets stopt de agent met goed werken, zoals een model dat niet meer wordt aangeboden of een trigger die is gestopt. Het linkt naar de oplossing."

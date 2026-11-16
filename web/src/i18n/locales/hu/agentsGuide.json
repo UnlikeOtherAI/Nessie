@@ -3,7 +3,7 @@
   "where": {
     "title": "Hol találja",
     "items": [
-      "A bal oldali sávban: <strong>Admin</strong> → <strong>Ügynökök</strong>. A listának három lapja van: <strong>Sajátjaim</strong>, <strong>Megosztott</strong> és <strong>Beépített</strong>.",
+      "A bal oldali sávban: <strong>Admin</strong> → <strong>Ügynökök</strong>. Egyetlen lista mutatja az összes ügynököt, amelyet lát, fölötte keresőmezővel. Az egyes nevek melletti címke megmondja, kinek dolgozik az ügynök: <strong>Csak én</strong> vagy <strong>Az egész csapat</strong>.",
       "A lista tetején az <strong>Ügynök felvétele</strong>, vagy a <strong>Létrehozás</strong> menü → <strong>Ügynök</strong> ugyanezt a folyamatot indítja.",
       "Válasszon ki egy ügynököt a listából az oldalának megnyitásához. Az oldalon a <strong>Beszélgetés megnyitása</strong> gombbal beszélhet vele.",
       "Egy ügynökkel folytatott beszélgetésben az <strong>Ügynök oldalának megnyitása</strong> a címsorban megnyitja az oldalát. Kis képernyőn a <strong>További oldalműveletek</strong> alatt található."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Az Ön Személyi asszisztense.</strong> Mindenkinek van ilyen. A beszélgetése csak Önnek látható, és ott az Ön jogosultságaival dolgozik: az Ön dokumentumaival, fiókjaival, projektjeivel.",
       "<strong>Beépített ügynökök.</strong> A <strong>A Nessie biztosítja</strong> jelöléssel szerepelnek, és minden csapatban ugyanazok. Mindegyikkel van Önnek egy privát beszélgetése, ott az Ön jogosultságaival dolgozik, és csak akkor változnak, amikor a Nessie frissül.",
-      "<strong>Saját ügynökei.</strong> Azok, amelyeket Ön vesz fel. Az az ügynök, amely csak Önnek dolgozik, a <strong>Sajátjaim</strong> alatt jelenik meg; az, amely az egész csapatnak dolgozik, a <strong>Megosztott</strong> alatt."
+      "<strong>Saját ügynökei.</strong> Azok, amelyeket Ön vesz fel. Az az ügynök, amely csak Önnek dolgozik, a <strong>Csak én</strong> címkét viseli; az, amely az egész csapatnak dolgozik, a <strong>Az egész csapat</strong> címkét."
     ],
     "builtInIntro": "A beépített ügynökök:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Irányítópult-tervező</strong> — az Ön adataiból irányítópultokat épít.",
       "<strong>Pénzügyi igazgató (CFO)</strong> — egy cég könyveit a valós bizonylatai alapján építi újra és vezeti, vázlatként vagy teljes körűen.",
       "<strong>Vázlattervező</strong> — kattintható vázlatokat szerkeszt.",
-      "<strong>App Release Agent</strong> — Átveszi a meglévő alkalmazáskiadási folyamatot, vagy segít újat kialakítani. Nyissa meg a beszélgetést a beépített ügynökök listájából. Első használatkor válasszon önálló javításokat vagy saját végső jóváhagyást. Csatlakoztassa a szükséges fiókokat és számítógépeket. Az ügynök ellenőrzi a kiadási megjegyzéseket, képernyőképeket, leírásokat és API-kompatibilitást, és követi a megbeszélt ütemezést és közzétételi jogosultságokat. Lejárt hozzáférésnél új bejelentkezésre lehet szükség."
+      "<strong>App Release Agent</strong> — Átveszi a meglévő alkalmazáskiadási folyamatot, vagy segít újat kialakítani. Nyissa meg az Ügynökök listájából. Első használatkor válasszon önálló javításokat vagy saját végső jóváhagyást. Csatlakoztassa a szükséges fiókokat és számítógépeket. Az ügynök ellenőrzi a kiadási megjegyzéseket, képernyőképeket, leírásokat és API-kompatibilitást, és követi a megbeszélt ütemezést és közzétételi jogosultságokat. Lejárt hozzáférésnél új bejelentkezésre lehet szükség."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Ki használhatja, és ki módosíthatja",
     "items": [
-      "<strong>Privát</strong> — csak Ön láthatja és üzenhet az ügynöknek, és az csak az Ön privát beszélgetésében dolgozik.",
-      "<strong>Megosztott</strong> — az ügynök megosztott csatornákban dolgozhat. Akik látják ezeket a csatornákat, megtalálhatják; akik ide írhatnak, megszólíthatják. A csatornához a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából adhatja hozzá.",
+      "<strong>Csak én</strong> — csak Ön láthatja és üzenhet az ügynöknek, és az csak az Ön privát beszélgetésében dolgozik.",
+      "<strong>Az egész csapat</strong> — az ügynök megosztott csatornákban dolgozhat. Akik látják ezeket a csatornákat, megtalálhatják; akik ide írhatnak, megszólíthatják. A csatornához a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából adhatja hozzá.",
       "Hogy egy ügynök kinek dolgozik, csak Önnek vagy az egész csapatnak, azt felvételkor választja ki, és utólag nem lehet megváltoztatni."
     ],
     "ownershipIntro": "A <strong>Speciális</strong> → <strong>Hozzáférés</strong> → <strong>Ki használhatja</strong> menüpontban látható, ki kezeli az ügynököt:",
@@ -237,7 +237,7 @@
     "title": "A szavak jelentése",
     "items": [
       "<strong>A Nessie biztosítja</strong> — beépített ügynök. Az oldalát megnyithatja, de a beállítása csak akkor változik, amikor a Nessie frissül.",
-      "<strong>Privát</strong> / <strong>Megosztott</strong> — ki láthatja és használhatja az ügynököt.",
+      "<strong>Csak én</strong> / <strong>Az egész csapat</strong> — kinek dolgozik az ügynök.",
       "<strong>Az Ön tulajdonában</strong> / <strong>Csapat tulajdona</strong> — ki módosíthatja.",
       "<strong>Segítő</strong> — egy ideiglenes ügynök, amelyet egy másik ügynök indított a munkája egy részére.",
       "<strong>Figyelmet igényel</strong> — a Névjegy lapon: valami megakadályozza, hogy az ügynök a rendeltetésszerűen dolgozzon, például egy már nem kínált modell vagy egy leállt trigger. Hivatkozik a javításra."

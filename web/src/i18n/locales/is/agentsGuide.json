@@ -3,7 +3,7 @@
   "where": {
     "title": "Hvar þetta er",
     "items": [
-      "<strong>Stjórnun</strong> í hliðarstikunni til vinstri → <strong>Umboðsmenn</strong>. Listinn hefur þrjá flipa: <strong>Mínir</strong>, <strong>Sameiginlegir</strong> og <strong>Innbyggðir</strong>.",
+      "<strong>Stjórnun</strong> í hliðarstikunni til vinstri → <strong>Umboðsmenn</strong>. Einn listi sýnir alla umboðsmenn sem þú sérð, með leitarreit fyrir ofan. Merki við hvert nafn segir fyrir hvern umboðsmaðurinn vinnur: <strong>Bara ég</strong> eða <strong>Allt teymið</strong>.",
       "<strong>Ráða umboðsmann</strong> efst á listanum, eða valmyndin <strong>Búa til</strong> → <strong>Umboðsmaður</strong>, ræsir sama ferli.",
       "Veldu umboðsmann á listanum til að opna síðu hans. <strong>Opna samtal</strong> á þeirri síðu talar við hann.",
       "Í samtali við einn umboðsmann opnar <strong>Opna síðu umboðsmanns</strong> í titilstikunni síðu hans. Á litlum skjá er það undir <strong>Fleiri aðgerðir á síðu</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Persónulegi aðstoðarmaðurinn þinn.</strong> Allir hafa einn. Samtal hans er einkamál þitt og þar vinnur hann samkvæmt þínum heimildum: þínum skjölum, þínum reikningum, þínum verkefnum.",
       "<strong>Innbyggðir umboðsmenn.</strong> Merktir <strong>Frá Nessie</strong> og eins í hverju teymi. Hver þeirra á í einkasamtali við þig, vinnur þar samkvæmt þínum heimildum og breytist aðeins þegar Nessie er uppfært.",
-      "<strong>Þínir eigin umboðsmenn.</strong> Þeir sem þú ræður. Umboðsmaður sem vinnur aðeins fyrir þig birtist undir <strong>Mínir</strong>; sá sem vinnur fyrir allt teymið undir <strong>Sameiginlegir</strong>."
+      "<strong>Þínir eigin umboðsmenn.</strong> Þeir sem þú ræður. Umboðsmaður sem vinnur aðeins fyrir þig er merktur <strong>Bara ég</strong>; sá sem vinnur fyrir allt teymið er merktur <strong>Allt teymið</strong>."
     ],
     "builtInIntro": "Innbyggðir umboðsmenn eru:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Mælaborðshönnuður</strong> — smíðar mælaborð úr gögnunum þínum.",
       "<strong>Fjármálastjóri</strong> — endurbyggir og heldur bókhaldi fyrirtækis við úr raunverulegum gögnum þess, sem drög eða í heild.",
       "<strong>Vírramma-hönnuður</strong> — breytir smellanlegum vírrömmum.",
-      "<strong>App Release Agent</strong> — Tekur við núverandi útgáfuferli forrita eða hjálpar að setja slíkt upp. Opnaðu samtalið úr lista innbyggðra aðstoðara. Við fyrstu notkun velurðu sjálfstæðar lagfæringar eða endanlegt samþykki þitt. Tengdu nauðsynlega reikninga og tölvur. Aðstoðarinn yfirfer útgáfuupplýsingar, skjámyndir, lýsingar og API-samhæfni og fylgir samþykktri áætlun og útgáfuheimildum. Ef aðgangur rennur út gæti þurft að skrá sig inn aftur."
+      "<strong>App Release Agent</strong> — Tekur við núverandi útgáfuferli forrita eða hjálpar að setja slíkt upp. Opnaðu hann úr listanum yfir umboðsmenn. Við fyrstu notkun velurðu sjálfstæðar lagfæringar eða endanlegt samþykki þitt. Tengdu nauðsynlega reikninga og tölvur. Aðstoðarinn yfirfer útgáfuupplýsingar, skjámyndir, lýsingar og API-samhæfni og fylgir samþykktri áætlun og útgáfuheimildum. Ef aðgangur rennur út gæti þurft að skrá sig inn aftur."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Hver getur notað hann og hver getur breytt honum",
     "items": [
-      "<strong>Einkaumboðsmaður</strong> — aðeins þú getur séð umboðsmanninn og sent honum skilaboð, og hann vinnur aðeins í þínu einkasamtali við hann.",
-      "<strong>Sameiginlegur</strong> — umboðsmaðurinn getur unnið í sameiginlegum rásum. Fólk sem sér þær rásir getur fundið hann; fólk sem getur skrifað þar getur ávarpað hann. Bættu honum við rás úr <strong>Upplýsingum</strong> rásarinnar → <strong>Umboðsmenn</strong>.",
+      "<strong>Bara ég</strong> — aðeins þú getur séð umboðsmanninn og sent honum skilaboð, og hann vinnur aðeins í þínu einkasamtali við hann.",
+      "<strong>Allt teymið</strong> — umboðsmaðurinn getur unnið í sameiginlegum rásum. Fólk sem sér þær rásir getur fundið hann; fólk sem getur skrifað þar getur ávarpað hann. Bættu honum við rás úr <strong>Upplýsingum</strong> rásarinnar → <strong>Umboðsmenn</strong>.",
       "Fyrir hvern umboðsmaður vinnur, aðeins þig eða allt teymið, er valið þegar þú ræður hann og ekki hægt að breyta því síðar."
     ],
     "ownershipIntro": "<strong>Ítarlegt</strong> → <strong>Aðgangur</strong> → <strong>Hver má nota hann</strong> segir hver stýrir umboðsmanninum:",
@@ -237,7 +237,7 @@
     "title": "Hvað orðin þýða",
     "items": [
       "<strong>Frá Nessie</strong> — innbyggður umboðsmaður. Þú getur lesið síðu hans, en uppsetning hans breytist aðeins þegar Nessie er uppfært.",
-      "<strong>Einkamál</strong> / <strong>Sameiginlegt</strong> — hver getur séð og notað umboðsmanninn.",
+      "<strong>Bara ég</strong> / <strong>Allt teymið</strong> — fyrir hvern umboðsmaðurinn vinnur.",
       "<strong>Í þinni eigu</strong> / <strong>Í eigu teymisins</strong> — hver getur breytt honum.",
       "<strong>Aðstoðarmaður</strong> — tímabundinn umboðsmaður sem annar umboðsmaður ræsti fyrir hluta vinnu sinnar.",
       "<strong>Þarfnast athygli</strong> — á Um-flipanum: eitthvað kemur í veg fyrir að umboðsmaðurinn virki eins og skyldi, til dæmis líkan sem er ekki lengur í boði eða áætlun sem stöðvaðist. Það vísar í lagfæringuna."

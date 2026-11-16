@@ -48,7 +48,7 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
-      "De agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Gedeeld</strong>, dan de tabbladen <strong>Toegang</strong> en <strong>Instellingen</strong>.",
+      "De agent: <strong>Admin</strong> › <strong>Agents</strong>, open hem dan: <strong>Over</strong> bevat zijn instellingen en <strong>Geavanceerd</strong> › <strong>Toegang</strong> wat hij mag bereiken.",
       "De bron: <strong>Docs</strong>, de map met je lijst, dan <strong>Delen &amp; instellingen</strong>.",
       "Het kanaal: <strong>Admin</strong> › <strong>Clients</strong>, dan de pagina van het kanaal.",
       "Het resultaat: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Te beoordelen</strong>, en de records onder <strong>Clients</strong> › <strong>Contacten</strong> en <strong>Bedrijven</strong>."
@@ -70,7 +70,7 @@
       "Gebruik de teamwisselaar om het team te kiezen waarvoor de agent werkt. Alles hieronder gebeurt in dat team.",
       "Open <strong>Admin</strong> › <strong>Agents</strong> en druk op <strong>Agent aannemen</strong>.",
       "Beschrijf de klus aan de HR-manager, bijvoorbeeld: „Een gedeelde agent die kroegen uit onze lijst in Docs onderzoekt, wat hij vindt in de CRM bewaart en een eerste e-mail voorbereidt die wij controleren. Hij verstuurt nooit iets.” Kies <strong>Het hele team</strong>.",
-      "Controleer de naam, instructies en het model in het <strong>Concept</strong> en klik daarna op <strong>Aannemen</strong>. Hij verschijnt onder <strong>Gedeeld</strong>."
+      "Controleer de naam, instructies en het model in het <strong>Concept</strong> en klik daarna op <strong>Aannemen</strong>. Hij verschijnt in de lijst met agents, gemarkeerd met <strong>Hele team</strong>."
     ],
     "after": [
       "Meer over het aannemen en instellen van agents: <agents>Agents</agents>."
