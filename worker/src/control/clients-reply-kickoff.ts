@@ -54,6 +54,8 @@ export type ClientsKickoffFacts = {
   instructions?: string | null
   /** A website chat's reported first page, already reduced by `websiteChatVisitorPage`; absent when not shown. */
   visitorPage?: string | null
+  /** This kickoff is the return a `clients_record` `return_at` entry asked for (docs/standards/clients-records.md). */
+  returnVisit?: boolean
 }
 
 /** The longest reported page a kickoff names; a longer one is left out, never cut. */
@@ -97,6 +99,20 @@ const renderServiceLines = (facts: ClientsKickoffFacts): string[] => facts.servi
 ] : []
 
 /**
+ * The customer run's form, named in one line (docs/standards/clients-records.md);
+ * a visitor has no client record, so their run is not offered the two kinds a person approves.
+ * A return the run asked for says so, since nothing new may be owed.
+ */
+const renderRecordLines = (facts: ClientsKickoffFacts, websiteChat: boolean): string[] => [
+  websiteChat
+    ? 'Record how the conversation stands with clients_record: an outcome, a note, a return time or an alert.'
+    : 'Record how the conversation stands with clients_record: an outcome, a note, a return time, an alert, or '
+      + 'a stage change or next step for a person to approve.',
+  ...(facts.returnVisit ? ['You asked with clients_record to come back to this conversation now. Read it with '
+    + 'clients_read; send a short follow-up only if it helps the customer, otherwise do nothing.'] : []),
+]
+
+/**
  * A website visitor's kickoff: who wrote, which conversation, and the folders
  * the run may answer from — the only documents it can open — and nothing else
  * of the team's. No colleague question path: a visitor's wake holds none.
@@ -120,6 +136,7 @@ const renderWebsiteChatKickoff = (facts: ClientsKickoffFacts, folders: readonly 
   ]),
   ...renderInstructionLines(facts),
   ...renderServiceLines(facts),
+  ...renderRecordLines(facts, true),
   ...(facts.serviceResult?.lines ?? []),
   ...(facts.mode === 'draft' && !facts.serviceResult?.released
     ? ['A person approves your reply before it is sent.'] : []),
@@ -135,6 +152,7 @@ const renderCustomerKickoff = (facts: ClientsKickoffFacts): string => [
     'After posting the question, end quietly and wait; do not send an acknowledgement or hand over merely to wait.',
   ] : []),
   ...renderServiceLines(facts),
+  ...renderRecordLines(facts, false),
   'If the customer asks for a person, or no authorized answer path is available, use clients_handover.',
   ...renderInstructionLines(facts),
   ...(facts.questionAnswerAuthorized ? [
@@ -278,8 +296,12 @@ export const loadClientsKickoffFacts = async (
   const serviceResult = input.questionAnswerMessageId ? await loadClientsServiceResultFact(client, {
     organizationId: endpoint.organizationId, conversationId: input.conversationId, agentId: input.agentId,
     kickoffMessageId: input.questionAnswerMessageId }, deps) : null
+  const returnVisit = input.questionAnswerMessageId ? await client.commsRecordEntry.findFirst({ where: {
+    wakeKickoffMessageId: input.questionAnswerMessageId, conversationId: input.conversationId,
+    agentId: input.agentId, kind: 'return_at' }, select: { id: true } }) : null
   return {
     ...(serviceResult ? { serviceResult } : {}),
+    ...(returnVisit ? { returnVisit: true } : {}),
     conversationId: input.conversationId,
     endpointLabel: endpoint.label,
     provider: endpoint.provider,

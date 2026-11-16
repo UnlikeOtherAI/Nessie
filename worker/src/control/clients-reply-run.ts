@@ -8,7 +8,7 @@ import {
   type CommsAgentWakeJobPayload,
 } from '@nessie/schemas'
 import {
-  bindCommsRoomAgent, prepareCommsAgentEndpointAuthority, CommsSourceAuthorityError,
+  bindCommsRoomAgent, commsReplyWindow, prepareCommsAgentEndpointAuthority, CommsSourceAuthorityError,
   readCommsEndpointAuthorityBinding, readCommsQuestionAuthoritySource, commsEndpointAuthorityBindingAllowed,
   type CommsSourceAuthorityDeps,
   commsAgentRoleAuthorized,
@@ -60,6 +60,8 @@ export type ClientsReplySkipReason =
   | 'widget_paused'
   /** A website chat's automatic replies for this UTC day are spent. */
   | 'widget_day_spent'
+  /** A `return_at` wake on Facebook or Instagram after the customer's 24 hours. */
+  | 'reply_window_closed'
 
 export type ClientsReplyRunOutcome =
   | { kind: 'started' | 'pended' | 'folded' }
@@ -132,6 +134,8 @@ export const queueClientsReplyRun = async (
   options: { now?: Date; questionAnswerId?: string;
     /** A settled customer service request whose result this wake tells the customer. */
     serviceRequestId?: string;
+    /** A customer run's own `return_at` entry, due now (docs/standards/clients-records.md). */
+    recordEntryId?: string;
     authority?: Awaited<ReturnType<typeof prepareClientsReplyAuthority>>;
     answerAuthority?: ((tx: Prisma.TransactionClient) => Promise<boolean>) | null } = {},
 ): Promise<ClientsReplyRunOutcome> => {
@@ -149,6 +153,13 @@ export const queueClientsReplyRun = async (
   }, select: { id: true, agentId: true, replyKickoffMessageId: true } }) : null
   if (options.serviceRequestId && !serviceResult) return skipped('historical')
   if (serviceResult?.replyKickoffMessageId) return { kind: 'folded' }
+  // A return the run asked for carries no text: only this conversation's own scheduled entry, for its own
+  // customer message — a newer message already woke the agent, so the return is superseded.
+  const returnVisit = options.recordEntryId ? await tx.commsRecordEntry.findFirst({ where: {
+    id: options.recordEntryId, conversationId: arrival.conversationId, endpointId: arrival.endpointId,
+    kind: 'return_at', status: 'scheduled', inboundMessageId: arrival.messageId,
+  }, select: { id: true, agentId: true } }) : null
+  if (options.recordEntryId && !returnVisit) return skipped('historical')
   const [endpoint, responder, conversation, stream] = await Promise.all([
     tx.commsEndpoint.findFirst({
       where: { id: arrival.endpointId, organizationId: arrival.organizationId },
@@ -175,6 +186,7 @@ export const queueClientsReplyRun = async (
   if (!endpoint || !responder || !conversation || !stream) return skipped('no_responder')
   if (questionAnswer && questionAnswer.agentId !== responder.agentId) return skipped('authority_lost')
   if (serviceResult && serviceResult.agentId !== responder.agentId) return skipped('authority_lost')
+  if (returnVisit && returnVisit.agentId !== responder.agentId) return skipped('authority_lost')
   // A person always wins: an assigned or paused conversation wakes nobody.
   if (conversation.assignedUserId) return skipped('person_owns')
   if (conversation.automationPausedAt) return skipped('paused')
@@ -191,6 +203,14 @@ export const queueClientsReplyRun = async (
   if (endpoint.status !== 'active' || !providerReady) {
     return skipped('channel_not_sending')
   }
+  if (returnVisit) {
+    // Facebook and Instagram let an agent write only within 24 hours of the customer's message.
+    const inbound = await tx.commsMessage.findFirst({ where: { id: arrival.messageId, conversationId: conversation.id },
+      select: { occurredAt: true } })
+    const window = inbound ? commsReplyWindow({ provider: endpoint.provider, lastInboundAt: inbound.occurredAt,
+      author: 'agent', humanAgentTag: false, now }) : null
+    if (!window || window.state === 'closed') return skipped('reply_window_closed')
+  }
   if (endpoint.provider === 'email') {
     if (!clientsResponderOwnsMailArrival(endpoint.mailboxConnection?.mailAutomationSettings, endpoint.teamId,
       stream?.providerFolderId ?? 'INBOX', responder.agentId, stream?.mailAutomationExcluded)) {
@@ -202,8 +222,9 @@ export const queueClientsReplyRun = async (
       } }, select: { createdAt: true } }),
       tx.commsMessage.findFirst({ where: { id: arrival.messageId, conversationId: conversation.id,
         streamId: arrival.streamId, kind: 'inbound', importedAt: null, noReplyNeededAt: null,
-        // A service result answers a message the agent may already have told to wait.
-        ...(serviceResult ? {} : { repliedAt: null }), rfcMessageId: { not: null } }, select: { occurredAt: true } }),
+        // A service result answers a message the agent may already have told to wait; a return follows a reply.
+        ...(serviceResult || returnVisit ? {} : { repliedAt: null }), rfcMessageId: { not: null } },
+      select: { occurredAt: true } }),
     ])
     if (!access || !message || message.occurredAt < access.createdAt) return skipped('historical')
   }
@@ -259,7 +280,7 @@ export const queueClientsReplyRun = async (
   // The claim/drain lock first: the pending kickoff is then read consistently
   // with every other wake and drain of this thread.
   await lockThreadRunSlot(tx, { agentId: responder.agentId, threadId })
-  if (!questionAnswer && !serviceResult && await hasPendingKickoff(tx, {
+  if (!questionAnswer && !serviceResult && !returnVisit && await hasPendingKickoff(tx, {
     agentId: responder.agentId, threadId, conversationId: conversation.id,
   })) {
     return { kind: 'folded' }
@@ -279,6 +300,9 @@ export const queueClientsReplyRun = async (
   // The fresh wake that tells the result: its first run alone carries the result's release.
   if (serviceResult) await tx.commsServiceRequest.update({ where: { id: serviceResult.id },
     data: { replyKickoffMessageId: kickoff.id } })
+  // The return's kickoff: its run alone is told it came back.
+  if (returnVisit) await tx.commsRecordEntry.update({ where: { id: returnVisit.id },
+    data: { status: 'woke', wakeKickoffMessageId: kickoff.id, settledAt: now } })
   // As the agent, and never as a person: nobody's identity stands behind a
   // stranger's message.
   const actorContext = withActionContext(buildAgentActorContext({
@@ -337,21 +361,29 @@ export const wakeClientsConversation = async (
     tx.commsMessage.findFirst({
       where: {
         conversationId: payload.conversationId, kind: 'inbound',
-        // A service result is owed even when the agent already told the customer to wait.
-        importedAt: null, ...(payload.serviceRequestId ? {} : { repliedAt: null }), noReplyNeededAt: null,
+        // A service result is owed even when the agent already told the customer to wait; a return
+        // follows the agent's own reply.
+        importedAt: null, ...(payload.serviceRequestId || payload.recordEntryId ? {} : { repliedAt: null }),
+        noReplyNeededAt: null, ...(payload.recordEntryId ? { providerDeletedAt: null } : {}),
       },
       orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
       select: { id: true, streamId: true },
     }),
   ])
-  if (!owed?.streamId) return null
-  return queueClientsReplyRun(tx, {
+  const outcome = owed?.streamId ? await queueClientsReplyRun(tx, {
     organizationId: conversation.organizationId,
     endpointId: locked.endpointId,
     conversationId: payload.conversationId,
     streamId: owed.streamId,
     messageId: owed.id,
-  }, { questionAnswerId: payload.questionAnswerId, serviceRequestId: payload.serviceRequestId, authority,
-    answerAuthority })
+  }, { questionAnswerId: payload.questionAnswerId, serviceRequestId: payload.serviceRequestId,
+    recordEntryId: payload.recordEntryId, authority, answerAuthority }) : null
+  // A return that did not wake the agent ends once, with the structural reason, and is never retried.
+  if (payload.recordEntryId && outcome?.kind !== 'started' && outcome?.kind !== 'pended') {
+    await tx.commsRecordEntry.updateMany({ where: { id: payload.recordEntryId, status: 'scheduled' },
+      data: { status: 'dropped', failureReason: outcome?.kind === 'skipped' ? outcome.reason : 'nothing_owed',
+        settledAt: new Date() } })
+  }
+  return outcome
   })
 }

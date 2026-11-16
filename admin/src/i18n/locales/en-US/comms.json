@@ -1112,5 +1112,43 @@
       },
       "open": "Open"
     }
+  },
+  "records": {
+    "by": "{{agent}}: {{what}}",
+    "outcome": "outcome {{outcome}}",
+    "outcomes": {
+      "interested": "interested",
+      "not_now": "not now",
+      "not_a_fit": "not a fit",
+      "wants_a_call": "wants a call",
+      "complaint": "complaint",
+      "spam": "spam",
+      "other": "other"
+    },
+    "note": "kept a note",
+    "notify": "alerted the team: {{reason}}",
+    "notifyReasons": {
+      "hot_lead": "hot lead",
+      "complaint": "complaint",
+      "needs_review": "needs a look"
+    },
+    "returnAt": "comes back {{time}}",
+    "returned": "came back {{time}}",
+    "stage": "proposes the stage “{{stage}}”",
+    "followUp": "proposes a next step “{{title}}”, due {{date}}",
+    "status": {
+      "applied": "Done",
+      "scheduled": "Scheduled",
+      "woke": "Done",
+      "dropped": "Did not come back",
+      "awaiting_approval": "Waiting for a person",
+      "declined": "Cancelled",
+      "expired": "Nobody decided in time",
+      "failed": "Could not be applied"
+    },
+    "approve": "Approve",
+    "cancel": "Cancel",
+    "decideError": "That did not go through. Try again, or open the card in the agent’s activity.",
+    "flagged": "This message did not read as an ordinary customer message, so the agent’s replies to it wait for a person."
   }
 }

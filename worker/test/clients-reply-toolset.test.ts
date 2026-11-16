@@ -22,6 +22,7 @@ import {
 import {
   CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID,
   CLIENTS_OUTBOX_READ_TOOL_ID, CLIENTS_REPLY_PURPOSE, CLIENTS_TEMPLATE_LIST_TOOL_ID,
+  CLIENTS_OUTCOMES_READ_TOOL_ID, CLIENTS_RECORD_TOOL_ID,
 } from '@nessie/schemas'
 
 import { clientsReplyRunRefusal, runForeignToolsets } from '../src/run/execute/clients-reply-setup.js'
@@ -49,7 +50,9 @@ const personOnlyClients = new Set([CLIENTS_TASKS_TOOL_ID, CLIENTS_TEXT_TOOL_ID, 
   CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID, CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID,
   CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_TEMPLATE_LIST_TOOL_ID,
   // Preparing messages for other people is a person's ask, never a customer's (docs/standards/clients-outbox.md).
-  CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID, CLIENTS_OUTBOX_READ_TOOL_ID])
+  CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID, CLIENTS_OUTBOX_READ_TOOL_ID,
+  // Reading other conversations' outcomes is a review's read (docs/standards/clients-records.md).
+  CLIENTS_OUTCOMES_READ_TOOL_ID])
 
 /** What the agent could reach on any other run: a CRM connector and a paired machine. */
 const connector = (): McpToolset => ({
@@ -177,4 +180,18 @@ test('authorization refuses by name on a customer\'s wake, whatever view offered
     assert.ok(clientsReplyRunRefusal(id, wake))
     assert.equal(clientsReplyRunRefusal(id, person), null)
   }
+})
+
+test('a customer\'s wake holds the closed form and never the outcomes read', async () => {
+  const { names } = await assemble({ clientsReply: true, clientsChannels: true })
+  assert.ok(names.includes(CLIENTS_RECORD_TOOL_ID), 'clients_record is the customer run\'s one way to record')
+  assert.ok(!names.includes(CLIENTS_OUTCOMES_READ_TOOL_ID), 'other conversations\' outcomes are not a customer\'s')
+  const wake = { actionContext: { purpose: CLIENTS_REPLY_PURPOSE } }
+  assert.equal(clientsReplyRunRefusal(CLIENTS_RECORD_TOOL_ID, wake), null)
+  assert.equal(clientsReplyRunRefusal(CLIENTS_RECORD_TOOL_ID, wake, true), null, 'a website visitor\'s wake holds it too')
+  assert.ok(clientsReplyRunRefusal(CLIENTS_OUTCOMES_READ_TOOL_ID, wake))
+  assert.ok(clientsReplyRunRefusal(CLIENTS_OUTCOMES_READ_TOOL_ID, wake, true))
+  // Neither is a tool that acts: the form is applied by code, the read only reads.
+  assert.equal(definitions.get(CLIENTS_OUTCOMES_READ_TOOL_ID)?.safe, true)
+  assert.equal(definitions.get(CLIENTS_RECORD_TOOL_ID)?.category, 'clients')
 })

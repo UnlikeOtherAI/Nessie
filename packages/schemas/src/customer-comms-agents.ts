@@ -24,6 +24,8 @@ export const CommsAgentWakeJobPayloadSchema = z.object({
   questionAnswerId: z.string().uuid().optional(),
   /** Server-created customer-service result wake (docs/standards/clients-services.md). */
   serviceRequestId: z.string().uuid().optional(),
+  /** Server-created `return_at` wake of a customer run's own record (docs/standards/clients-records.md). */
+  recordEntryId: z.string().uuid().optional(),
 })
 export type CommsAgentWakeJobPayload = z.infer<typeof CommsAgentWakeJobPayloadSchema>
 

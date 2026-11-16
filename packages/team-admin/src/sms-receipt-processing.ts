@@ -12,6 +12,7 @@ import { resolveContactIdentity } from './comms-contact-identity.js'
 import { SmsInboundWebhook, SmsDeliveryWebhook } from './sms-provider-webhook.js'
 import { SmsE164 } from './sms-provider-request.js'
 import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
+import { queueCommsMessageScreening } from './comms-records.js'
 import { storePersonalSmsInboxReceipt } from './personal-sms-inbox.js'
 import { queueSmsStopConsent } from './sms-stop-consent.js'
 
@@ -138,6 +139,7 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
           select: { id: true },
         })
         if (admissionReady && !recovered) await queueCommsCrmSuggestionReview(tx, message.id)
+        if (admissionReady && !recovered) await queueCommsMessageScreening(tx, message.id)
         if (hasPendingCommsAttachment(attachments)) {
           await queueCommsAttachmentSync(tx, { messageId: message.id, reason: 'arrival' })
         }
