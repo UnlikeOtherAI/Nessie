@@ -3,12 +3,15 @@ import { requireNativeModule } from 'expo-modules-core'
 /**
  * One closed segment of a continuous app recording: 16 kHz mono signed 16-bit
  * little-endian PCM, base64, at most 30 s. The native recorder closes a segment
- * at 30 s, or at 15 s or more once 0.5 s (8000 samples) has stayed below 0.01 of
- * full scale — the rule Notes uses. `index` counts from 0 per recording.
+ * at 15 s or more once 0.5 s (8000 samples) has stayed at |s16| ≤ 327; at 30 s
+ * without such a pause it splits at the centre of the quietest 20 ms window of
+ * the last 5 s (ties take the latest) and carries the rest into the next
+ * segment, so no sample is lost. The 3600 s cap ends without a split.
  * Every segment of a recording is emitted, in order, before `stopRecording`
- * resolves; none is emitted after `cancelRecording`.
+ * resolves; none is emitted after `cancelRecording`. Android also sends
+ * `index` (from 0 per recording), which JS uses to detect a gap.
  */
-export type RecordingSegment = { audioBase64: string; index: number }
+export type RecordingSegment = { audioBase64: string; index?: number }
 
 const native = requireNativeModule<{
   request(action: string, value: string, session: string): Promise<string>

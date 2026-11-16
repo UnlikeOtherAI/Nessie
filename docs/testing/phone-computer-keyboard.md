@@ -114,7 +114,8 @@ arrows) and one large hold-or-tap dictation key (`DictationKey` in
 `DictationSurface.tsx`). Hold to talk and release to finish, or tap to start and
 tap again. A dictation runs until it is finished (up to an hour, which finishes
 it as if released), with the elapsed time under the key. Each segment the
-recorder closes (30 s, or 15 s or more after half a second of quiet) is
+recorder closes (at a half-second pause after 15 s, or at the quietest moment
+of the last 5 s once 30 s pass) is
 recognized while the person keeps talking and shown in the preview; finishing
 replaces the preview with the one dictionary-corrected transcript the core
 completes, which is also the single history row. Nothing is typed while

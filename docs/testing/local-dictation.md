@@ -93,9 +93,12 @@ The phone free-space check subtracts kept bytes. Focused gates:
 
 A local dictation runs until it is stopped, up to an hour, and only its open
 segment is in memory. On phones the native recorder (`startRecording`) cuts it
-into segments — 30 seconds, or 15 seconds or more after half a second below 1%
-of full scale — and emits each as a `recordingSegment` event
-(`{ audioBase64, index }`, 16 kHz mono s16le, in order, all before
+into segments — closed at 15 seconds or more once half a second stays at
+|s16| ≤ 327, or, at 30 seconds without such a pause, split at the centre of the
+quietest 20 ms window of the last 5 seconds (windows slide one sample; ties take
+the latest) with the rest carried into the next segment, so no sample is lost;
+the hour cap ends without a split — and emits each as a `recordingSegment` event
+(`{ audioBase64 }`, plus `index` on Android; 16 kHz mono s16le, in order, all before
 `stopRecording` resolves). `stopRecording` returns only the open tail (possibly
 empty). At an hour native stops capturing and emits `recordingLimit`; the app
 then stops as if Stop were pressed. The app recognizes each segment in the
