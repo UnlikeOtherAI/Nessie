@@ -107,7 +107,10 @@ const fitIn = async (browser, locale, language) => {
     const page = await openAt(context, at, mood)
     await page.getByTestId(ready).first().waitFor()
     assert.equal(await page.evaluate(() => document.documentElement.lang), language, `${name} is in ${language}`)
-    if (name === 'store') await page.getByRole('heading', { name: STORE_TITLE[language] }).first().waitFor()
+    // The store's name is the Agents home tab it sits on, not a heading.
+    if (name === 'store') {
+      await page.getByText(STORE_TITLE[language], { exact: true }).filter({ visible: true }).first().waitFor()
+    }
     if (name === 'publish-choose') {
       // Every fold open: the longest this screen gets.
       for (const group of ['documents', 'learned', 'checklists', 'schedules']) {

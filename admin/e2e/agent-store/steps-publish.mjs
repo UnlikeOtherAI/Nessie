@@ -136,10 +136,9 @@ const chooseStep = async (context, viewport) => {
 
   // An agent that cannot be published says why instead of offering the form.
   const refused = await openAt(context, AT, { publish: 'not-publishable' })
-  assert.equal(
-    await refused.getByTestId('publish-not-publishable').innerText(),
-    'An agent that runs on a model on your own computer cannot be published.',
-  )
+  // The page body is held hidden until its first reads answer, so wait for the words, not the box.
+  await refused.getByTestId('publish-not-publishable')
+    .getByText('An agent that runs on a model on your own computer cannot be published.', { exact: true }).waitFor()
   await refused.close()
 }
 
