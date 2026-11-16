@@ -3,7 +3,7 @@
   "where": {
     "title": "Kje ga najdete",
     "items": [
-      "<strong>Admin</strong> v levi vrstici → <strong>Agenti</strong>. Seznam ima tri zavihke: <strong>Moji</strong>, <strong>Skupni</strong> in <strong>Vgrajeni</strong>.",
+      "<strong>Admin</strong> v levi vrstici → <strong>Agenti</strong>. En seznam prikazuje vsakega agenta, ki ga vidite, z iskalnim poljem nad njim. Oznaka ob vsakem imenu pove, za koga agent dela: <strong>Samo jaz</strong> ali <strong>Celotna ekipa</strong>.",
       "<strong>Zaposli agenta</strong> na vrhu tega seznama ali meni <strong>Ustvari</strong> → <strong>Agent</strong> sproži isti postopek.",
       "Izberite agenta na seznamu, da odprete njegovo stran. <strong>Odpri pogovor</strong> na tej strani omogoča pogovor z njim.",
       "V pogovoru z enim agentom <strong>Odpri stran agenta</strong> v naslovni vrstici odpre njegovo stran. Na majhnem zaslonu je pod <strong>Več dejanj na strani</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Vaš Osebni pomočnik.</strong> Ima ga vsak. Njegov pogovor je zaseben za vas in tam deluje z vašimi pravicami: vašimi dokumenti, vašimi računi, vašimi projekti.",
       "<strong>Vgrajeni agenti.</strong> Označeni so z <strong>Zagotavlja Nessie</strong> in so v vsaki ekipi enaki. Vsak ima zasebni pogovor z vami, tam deluje z vašimi pravicami in se spremeni samo takrat, ko se posodobi Nessie.",
-      "<strong>Vaši lastni agenti.</strong> Tisti, ki jih zaposlite. Agent, ki dela samo za vas, se prikaže pod <strong>Moji</strong>, tisti, ki dela za celotno ekipo, pa pod <strong>Skupni</strong>."
+      "<strong>Vaši lastni agenti.</strong> Tisti, ki jih zaposlite. Agent, ki dela samo za vas, je označen kot <strong>Samo jaz</strong>, tisti, ki dela za celotno ekipo, pa kot <strong>Celotna ekipa</strong>."
     ],
     "builtInIntro": "Vgrajeni agenti so:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Oblikovalec nadzornih plošč</strong> — gradi nadzorne plošče iz vaših podatkov.",
       "<strong>CFO</strong> — obnovi in vodi knjige podjetja iz njegovih pravih evidenc, kot osnutke ali v celoti.",
       "<strong>Oblikovalec ogrodij</strong> — ureja klikabilna ogrodja.",
-      "<strong>App Release Agent</strong> — Prevzame obstoječi postopek izdajanja aplikacij ali pomaga vzpostaviti novega. Odprite pogovor na seznamu vgrajenih agentov. Ob prvi uporabi izberite samostojne popravke ali svojo končno odobritev. Povežite potrebne račune in računalnike. Agent preverja opombe ob izdaji, posnetke zaslona, opise in združljivost API ter upošteva dogovorjeni urnik in dovoljenja za objavo. Po izteku dostopa bo morda potrebna ponovna prijava."
+      "<strong>App Release Agent</strong> — Prevzame obstoječi postopek izdajanja aplikacij ali pomaga vzpostaviti novega. Odprite ga na seznamu agentov. Ob prvi uporabi izberite samostojne popravke ali svojo končno odobritev. Povežite potrebne račune in računalnike. Agent preverja opombe ob izdaji, posnetke zaslona, opise in združljivost API ter upošteva dogovorjeni urnik in dovoljenja za objavo. Po izteku dostopa bo morda potrebna ponovna prijava."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Kdo ga lahko uporablja in kdo ga lahko spreminja",
     "items": [
-      "<strong>Zasebno</strong> — samo vi lahko vidite agenta in mu pišete, dela pa samo v vašem zasebnem pogovoru z njim.",
-      "<strong>Deljeno</strong> — agent lahko dela v skupnih kanalih. Ljudje, ki vidijo te kanale, ga lahko najdejo; ljudje, ki lahko tam objavljajo, mu lahko pišejo. Dodate ga v kanal prek <strong>Podrobnosti</strong> kanala → <strong>Agenti</strong>.",
+      "<strong>Samo jaz</strong> — samo vi lahko vidite agenta in mu pišete, dela pa samo v vašem zasebnem pogovoru z njim.",
+      "<strong>Celotna ekipa</strong> — agent lahko dela v skupnih kanalih. Ljudje, ki vidijo te kanale, ga lahko najdejo; ljudje, ki lahko tam objavljajo, mu lahko pišejo. Dodate ga v kanal prek <strong>Podrobnosti</strong> kanala → <strong>Agenti</strong>.",
       "Za koga agent dela, samo za vas ali za celotno ekipo, izberete ob zaposlitvi; kasneje tega ne morete spremeniti."
     ],
     "ownershipIntro": "<strong>Napredno</strong> → <strong>Dostop</strong> → <strong>Kdo ga lahko uporablja</strong> povedo, kdo upravlja agenta:",
@@ -237,7 +237,7 @@
     "title": "Kaj pomenijo besede",
     "items": [
       "<strong>Zagotavlja Nessie</strong> — vgrajeni agent. Njegovo stran lahko preberete, toda njegova nastavitev se spremeni samo, ko se posodobi Nessie.",
-      "<strong>Zasebno</strong> / <strong>Deljeno</strong> — kdo lahko vidi agenta in ga uporablja.",
+      "<strong>Samo jaz</strong> / <strong>Celotna ekipa</strong> — za koga agent dela.",
       "<strong>V vaši lasti</strong> / <strong>V lasti ekipe</strong> — kdo ga lahko spreminja.",
       "<strong>Pomočnik</strong> — začasni agent, ki ga je drug agent zagnal za del svojega dela.",
       "<strong>Potrebuje pozornost</strong> – na zavihku O agentu: nekaj preprečuje, da bi agent deloval, kot bi moral, na primer model, ki ni več na voljo, ali sprožilec, ki se je ustavil. Povezava vodi do popravka."

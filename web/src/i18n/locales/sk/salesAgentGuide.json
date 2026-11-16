@@ -48,7 +48,7 @@
   "where": {
     "title": "Kde to nájdete",
     "items": [
-      "Agent: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Zdieľané</strong>, potom jeho karty <strong>Prístup</strong> a <strong>Nastavenia</strong>.",
+      "Agent: <strong>Admin</strong> › <strong>Agenti</strong>, potom ho otvorte: <strong>Info</strong> obsahuje jeho nastavenia a <strong>Rozšírené</strong> › <strong>Prístup</strong> to, k čomu môže pristupovať.",
       "Zdroj: <strong>Dokumenty</strong>, priečinok so zoznamom, potom <strong>Zdieľanie &amp; nastavenia</strong>.",
       "Kanál: <strong>Admin</strong> › <strong>Clients</strong>, potom stránka kanála.",
       "Výsledok: <strong>Clients</strong> › <strong>Odchádzajúce</strong> › <strong>Na kontrolu</strong> a záznamy v <strong>Clients</strong> › <strong>Kontakty</strong> a <strong>Firmy</strong>."
@@ -70,7 +70,7 @@
       "Prepínačom tímu vyberte tím, pre ktorý bude agent pracovať. Všetko nižšie sa stane v tomto tíme.",
       "Otvorte <strong>Admin</strong> › <strong>Agenti</strong> a stlačte <strong>Najať agenta</strong>.",
       "Opíšte prácu Vedúcemu HR, napríklad: „Zdieľaný agent, ktorý skúma pivnice z nášho zoznamu v Dokumentoch, ukladá, čo nájde, do CRM a pripravuje prvý e-mail na našu kontrolu. Nikdy nič neodosiela.“ Vyberte <strong>Celý tím</strong>.",
-      "Skontrolujte meno, pokyny a model v <strong>Koncepte</strong> a stlačte <strong>Najať</strong>. Objaví sa v sekcii <strong>Zdieľané</strong>."
+      "Skontrolujte meno, pokyny a model v <strong>Koncepte</strong> a stlačte <strong>Najať</strong>. Objaví sa v zozname agentov s označením <strong>Celý tím</strong>."
     ],
     "after": [
       "Viac o najímaní a nastavovaní agentov: <agents>Agenti</agents>."

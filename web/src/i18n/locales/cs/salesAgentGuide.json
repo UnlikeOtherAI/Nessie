@@ -48,7 +48,7 @@
   "where": {
     "title": "Kde to najdete",
     "items": [
-      "Agent: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Sdílené</strong>, pak jeho záložky <strong>Přístup</strong> a <strong>Nastavení</strong>.",
+      "Agent: <strong>Admin</strong> › <strong>Agenti</strong>, pak ho otevřete: <strong>O agentovi</strong> obsahuje jeho nastavení a <strong>Pokročilé</strong> › <strong>Přístup</strong> to, k čemu smí přistupovat.",
       "Zdroj: <strong>Dokumenty</strong>, složka se seznamem, pak <strong>Sdílení &amp; nastavení</strong>.",
       "Kanál: <strong>Admin</strong> › <strong>Klienti</strong>, pak stránka kanálu.",
       "Výsledek: <strong>Klienti</strong> › <strong>K odeslání</strong> › <strong>K posouzení</strong> a záznamy v <strong>Klienti</strong> › <strong>Kontakty</strong> a <strong>Firmy</strong>."
@@ -69,8 +69,8 @@
     "steps": [
       "Přepínačem týmu vyberte tým, pro který bude agent pracovat. Všechno níže se odehrává v tomto týmu.",
       "Otevřete <strong>Admin</strong> › <strong>Agenti</strong> a stiskněte <strong>Najmout agenta</strong>.",
-      "Popište úkol Vedoucí HR, například: „Sdílený agent, který zkoumá hospody z našeho seznamu v Dokumentech, ukládá, co najde, v CRM a připravuje první e-mail k naší kontrole. Nic nikdy neodesílá.“ Zvolte <strong>Pro celý tým</strong>.",
-      "Zkontrolujte jméno, pokyny a model v <strong>Návrhu</strong> a stiskněte <strong>Najmout</strong>. Objeví se v <strong>Sdílené</strong>."
+      "Popište úkol Vedoucí HR, například: „Sdílený agent, který zkoumá hospody z našeho seznamu v Dokumentech, ukládá, co najde, v CRM a připravuje první e-mail k naší kontrole. Nic nikdy neodesílá.“ Zvolte <strong>Celý tým</strong>.",
+      "Zkontrolujte jméno, pokyny a model v <strong>Návrhu</strong> a stiskněte <strong>Najmout</strong>. Objeví se v seznamu agentů s označením <strong>Celý tým</strong>."
     ],
     "after": [
       "Více o najímání a nastavování agentů: <agents>Agenti</agents>."
