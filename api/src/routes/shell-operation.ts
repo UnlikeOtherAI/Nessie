@@ -13,10 +13,10 @@ export const shellReadContext = (actor: AuthorizedActionContext, request: Fastif
   ({ actor, uoaReadScope: requestUoaReadOf(actor), input, log: request.log, requestId: request.id })
 
 /** Only the HTTP route owns request/reply; domain operations never receive them. */
-export const shellSingleRead = (deps: RouteDeps, read: ShellRead) =>
+export const shellSingleRead = (deps: RouteDeps, read: ShellRead, requireHuman = false) =>
   async (request: FastifyRequest, reply: Parameters<RouteDeps['requireActorContext']>[1]) => {
     const actor = deps.requireActorContext(request, reply)
-    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    if (!actor || (requireHuman && !deps.requireUserActor(actor, reply))) return reply
     try { return createApiResponse(await read(shellReadContext(actor, request, request.query))) }
     catch (error) {
       if (!(error instanceof ApiReadRefusal)) throw error

@@ -1,3 +1,4 @@
+import { createCoalescedQueryRefresh } from './coalesced-refresh'
 import { seedCompositeMember } from '../composite-cache'
 import { ShellReadPolicyContext } from './shell-read-policy'
 import { seedShellAttention, type ShellAttention } from './shell-attention-cache'
@@ -8,7 +9,7 @@ import { shellKeys } from './shell-keys'
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { ShellDirectorySchema } from '@nessie/schemas'
 import type { z } from 'zod'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useEventStream } from './event-stream'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
@@ -32,6 +33,10 @@ export const ShellReadsProvider = ({ children, sessionClient }: {
   const content = useTeamContentContext()
   const [ready, setReady] = useState(false)
   const changedDuringRead = useRef(false)
+  const eventRevision = useRef(0)
+  const reconcile = useMemo(() => createCoalescedQueryRefresh(client, {
+    predicate: query => query.queryKey[0] !== shellKeys.all[0],
+  }), [client])
   useEffect(() => {
     if (ready) return
     // A broken stream must not prevent REST recovery or hide the whole app.
@@ -47,7 +52,10 @@ export const ShellReadsProvider = ({ children, sessionClient }: {
         void client.invalidateQueries({ predicate: query => query.queryKey[0] !== shellKeys.all[0] },
           { cancelRefetch: false })
       }
-    } else if (frame.event) changedDuringRead.current = true
+    } else if (frame.event) {
+      changedDuringRead.current = true
+      eventRevision.current += 1
+    }
   } })
   const key = shellKeys.directory(content.generation)
   const directory = useQuery<ShellDirectoryData>({
@@ -70,8 +78,7 @@ export const ShellReadsProvider = ({ children, sessionClient }: {
       // during those snapshots, observers re-read on mount rather than missing
       // a change in the interval before their own handlers attach.
       if (changedDuringRead.current) {
-        for (const queryKey of [channelKeys.all, projectKeys.all, teamKeys.all,
-          favoriteKeys.all, personalAssistantKeys.all, agentKeys.identities]) {
+        for (const [queryKey] of members) {
           void client.invalidateQueries({ queryKey, exact: true, refetchType: 'none' })
         }
       }
@@ -85,9 +92,11 @@ export const ShellReadsProvider = ({ children, sessionClient }: {
   const attention = useQuery<ShellAttention>({
     queryKey: shellKeys.attention(content.generation),
     queryFn: async () => {
+      const revision = eventRevision.current
       const data = await runInAdmittedTeamContent(content, () => api.get<ShellAttention>('/api/shell/attention'))
       seedShellAttention(client, sessionClient, data)
       sessionClient.setQueryData(shellKeys.carrier, true)
+      if (eventRevision.current !== revision) reconcile()
       return data
     },
     enabled: ready && content.key !== null,

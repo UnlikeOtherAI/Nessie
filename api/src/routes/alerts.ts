@@ -1,5 +1,5 @@
 import { parseOutput } from '../lib/api.js'
-import { shellSingleRead, ShellReadRefusal, type ShellRead } from './shell-operation.js'
+import { shellSingleRead, ShellReadRefusal, type ShellReadContext, type ShellRead } from './shell-operation.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
@@ -111,17 +111,7 @@ export const registerAlertRoutes = (
     return createApiResponse(ListAlertsResponseSchema.parse(displayed), result.meta)
   })
 
-  const readSummary: ShellRead = async ({ actor: actorContext }) => {
-    const reader = await admitBellReader(actorContext)
-    const summary = await getAttentionSummary(prisma, {
-      sourceActor: actorContext,
-      reader,
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-    })
-    return parseOutput(AttentionSummarySchema, summary)
-  }
+  const readSummary: ShellRead = read => readAttentionSummary(deps, read, admitBellReader)
   app.get('/api/alerts/summary', shellSingleRead(deps, readSummary))
 
   app.post('/api/alerts/read', async (request, reply) => {
@@ -200,3 +190,17 @@ export const registerAlertRoutes = (
   })
   return { readSummary }
 }
+
+export const readAttentionSummary = async (deps: RouteDeps, { actor: actorContext }: ShellReadContext,
+  admitBellReader: (actor: AuthorizedActionContext) => Promise<AlertReader>) => {
+  const { prisma } = deps
+    const reader = await admitBellReader(actorContext)
+    const summary = await getAttentionSummary(prisma, {
+      sourceActor: actorContext,
+      reader,
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    })
+    return parseOutput(AttentionSummarySchema, summary)
+  }

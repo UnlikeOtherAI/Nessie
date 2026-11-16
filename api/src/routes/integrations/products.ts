@@ -110,7 +110,7 @@ export const registerIntegrationProductRoutes = (
       await withTeamReadiness(products, actorContext, actorContext.tenant.teamId),
     )
   }
-  app.get('/api/integrations/products', shellSingleRead(deps, readProducts))
+  app.get('/api/integrations/products', shellSingleRead(deps, readProducts, true))
 
   app.get('/api/integrations/products/:productSlug/manifest', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

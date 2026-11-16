@@ -1,5 +1,5 @@
 import { parseOutput } from '../lib/api.js'
-import { shellSingleRead, ShellReadRefusal, type ShellRead } from './shell-operation.js'
+import { shellSingleRead, ShellReadRefusal, type ShellReadContext, type ShellRead } from './shell-operation.js'
 import { withUoaRosterSubjectAssertion } from '@nessie/team-admin'
 import { listSelectedTeamPeopleForDisplay } from '../services/selected-team-people.js'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -65,22 +65,7 @@ export const registerUserRoutes = (
    * deactivation timestamp and narrows `channelIds` to channels the viewer
    * shares.
    */
-  const readUsers: ShellRead = async ({ actor: actorContext }) => {
-    try {
-      const users = await listSelectedTeamPeopleForDisplay(prisma, { organizationId: actorContext.tenant.organizationId,
-        teamId: selectedTeamIdOf(actorContext.tenant), identity: actorContext.actionContext.uoaIdentity,
-      }, identityDirectory)
-      return parseOutput(UserRecordSchema.array(), isAdminActor(actorContext)
-        ? users : toMemberDirectoryView(users, actorContext.actor.actorId))
-    } catch (error) {
-      if (error instanceof UoaIdentityMappingError) throw new ShellReadRefusal({ status: 409,
-        code: 'UOA_IDENTITY_MAPPING_REQUIRED', message: 'This organisation has legacy people without a stable UnlikeOtherAI subject. '
-          + 'Run the identity migration audit before using this directory.' })
-      const failure = memberManagementFailureOf(error, 'organization')
-      if (failure) throw new ShellReadRefusal(failure)
-      throw error
-    }
-  }
+  const readUsers: ShellRead = read => readUserDirectory(deps, read, identityDirectory)
   app.get('/api/users', shellSingleRead(deps, readUsers))
 
   app.post('/api/users', async (request, reply) => {
@@ -357,3 +342,22 @@ export const registerUserRoutes = (
   })
   return { readUsers }
 }
+
+export const readUserDirectory = async (deps: RouteDeps, { actor: actorContext }: ShellReadContext,
+  identityDirectory: UoaIdentityDirectory = deps.uoaIdentityDirectory) => {
+  const { prisma } = deps
+    try {
+      const users = await listSelectedTeamPeopleForDisplay(prisma, { organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant), identity: actorContext.actionContext.uoaIdentity,
+      }, identityDirectory)
+      return parseOutput(UserRecordSchema.array(), isAdminActor(actorContext)
+        ? users : toMemberDirectoryView(users, actorContext.actor.actorId))
+    } catch (error) {
+      if (error instanceof UoaIdentityMappingError) throw new ShellReadRefusal({ status: 409,
+        code: 'UOA_IDENTITY_MAPPING_REQUIRED', message: 'This organisation has legacy people without a stable UnlikeOtherAI subject. '
+          + 'Run the identity migration audit before using this directory.' })
+      const failure = memberManagementFailureOf(error, 'organization')
+      if (failure) throw new ShellReadRefusal(failure)
+      throw error
+    }
+  }

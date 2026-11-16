@@ -5,7 +5,7 @@ import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { AgentIdentityRecordSchema, ShellDirectoryMembersSchema, isAdminActor } from '@nessie/schemas'
 import { listAgentIdentities, listProjectsForUser, listTeamsForOrganization, isCallLinkProviderConfigured } from '@nessie/team-admin'
-import { createApiResponse, sendApiError, parseOutput } from '../lib/api.js'
+import { createApiResponse, sendApiError } from '../lib/api.js'
 import { listChannelsForUser } from '../services/channels.js'
 import { listFavorites } from '../services/favorites.js'
 import { readBillingAccess } from './billing-organisation.js'
@@ -58,7 +58,9 @@ export const registerShellDirectoryRoutes = (app: FastifyInstance, deps: RouteDe
       .map(([member, operation]) => [member, async () => {
         const schema = ShellDirectoryMembersSchema.shape[member as keyof typeof ShellDirectoryMembersSchema.shape]
         if (held) throw new ShellReadRefusal(BILLING_ACCESS_REFUSAL)
-        return parseOutput(schema, await operation())
+        const parsed = schema.safeParse(await operation())
+        if (!parsed.success) throw new Error('Invalid server response', { cause: parsed.error })
+        return parsed.data
       }])), {}))
   })
   app.get('/api/agents/identities', async (request, reply) => {
