@@ -156,7 +156,10 @@ export type CreateAgentRecordInput = AgentOwnerSource & {
   provider?: string
   /** Internal creation path pins the selected curated route identity. */
   routingProfileId?: string
-  /** The Nessie recruit this agent is hired as; only `hireNessieRecruit` sets it (docs/standards/nessie-recruits.md). */
+  /**
+   * The Nessie recruit this agent is hired as; only `hireNessieRecruit` sets it
+   * (docs/standards/nessie-recruits.md).
+   */
   recruitKey?: string
   role: string
   runLimits?: AgentRunLimits | null

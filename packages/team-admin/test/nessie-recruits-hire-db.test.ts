@@ -137,7 +137,8 @@ dbTest('a hire makes an ordinary marked team agent from the definition, and a se
       // Renamed and with its skill switched off, it is still the team's Sales Director: the key decides.
       await prisma.agent.update({ data: { name: 'Our closer' }, where: { id: agent.id } })
       await prisma.agentSkillSelection.deleteMany({ where: { agentId: agent.id } })
-      const again = await hireNessieRecruit(prisma, deps, seed.actor(seed.colleague.id, 'member', seed.teamA.id), KEY)
+      // Another person who can see the team's agents: an agent in no room yet is visible to its owner and admins.
+      const again = await hireNessieRecruit(prisma, deps, seed.actor(seed.admin.id, 'admin', seed.teamA.id), KEY)
       assert.equal(again.created, false)
       assert.equal(again.agentId, hired.agentId, 'the second hire opens the first')
       assert.equal(await prisma.agent.count({ where: { deletedAt: null, recruitKey: KEY, teamId: seed.teamA.id } }), 1)

@@ -115,7 +115,8 @@ test('a website visitor\'s wake holds exactly the seven tools, whatever the agen
 
   // The same agent woken by a Facebook customer keeps the wider customer's-wake set.
   const meta = await assemble({ websiteChat: false })
-  assert.ok(meta.names.includes('clients_list'), 'only a visitor\'s wake loses the other conversations')
+  assert.ok(meta.names.includes('clients_ask'), 'only a visitor\'s wake loses the colleague question path')
+  assert.ok(!meta.names.includes('clients_list'), 'no customer\'s wake reads the other conversations')
   assert.ok(meta.names.length > names.length)
 })
 
@@ -157,7 +158,8 @@ test('every call outside the six is refused by name on a visitor\'s wake, at the
     assert.equal(clientsReplyRunRefusal(name, visitorWake, true), null, name)
   }
   // A Facebook customer's wake keeps its own, wider set; a person's run is not confined by name.
-  assert.equal(clientsReplyRunRefusal('clients_list', visitorWake), null)
+  assert.equal(clientsReplyRunRefusal('clients_ask', visitorWake), null)
+  assert.ok(clientsReplyRunRefusal('clients_list', visitorWake), 'no customer\'s wake reads the other conversations')
   assert.equal(clientsReplyRunRefusal('web_search', { actionContext: { purpose: undefined } }, true), null)
   assert.ok(CLIENTS_TOOL_IDS.includes('clients_list'))
 })

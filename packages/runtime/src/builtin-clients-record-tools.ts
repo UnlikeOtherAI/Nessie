@@ -22,7 +22,7 @@ const OUTCOMES = [...CommsRecordOutcomeSchema.options]
 export const CLIENTS_RECORD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: CLIENTS_RECORD_TOOL_ID, category: 'clients', label: 'Record How A Client Conversation Stands',
-    summary: 'Record an outcome, a note, a return time, an alert or a proposed change on this conversation.',
+    summary: 'Record an outcome, note, return time, alert or a change on this conversation.',
     inputSchema: ClientsRecordInputSchema,
     description: 'Record how this conversation stands, on this customer’s own conversation. One entry per call. '
       + '`outcome` says where the customer is: interested, not_now, not_a_fit, wants_a_call, won (they agreed to '
@@ -53,7 +53,7 @@ export const CLIENTS_RECORD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: CLIENTS_OUTCOMES_READ_TOOL_ID, category: 'clients', label: 'Read Client Conversation Outcomes',
-    summary: 'Count the outcomes customer conversations recorded, or list the conversations behind a count.',
+    summary: 'Count recorded conversation outcomes, or list the conversations behind a count.',
     inputSchema: ClientsOutcomesReadInputSchema,
     description: 'What the agents on your Clients channels recorded with clients_record. view counts (default) '
       + 'returns outcome counts per channel and period; view list returns the conversations behind one count, '
