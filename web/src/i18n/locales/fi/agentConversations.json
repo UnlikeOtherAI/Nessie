@@ -29,6 +29,22 @@
       "Ilman mainintaa Jev, Nessien päätösmalli, arvioi, tarvitseeko viesti ylipäätään agenttia. <strong>Tiedot</strong> → <strong>Miten agentit vastaavat</strong> asettaa kanavan valinnat: mitä reaktioita agentit saavat käyttää ja mitkä päätökset johtavat jatkotyöhön."
     ]
   },
+  "direct": {
+    "title": "Puhu jaetun agentin kanssa kahden kesken",
+    "intro": "Oma keskustelusi jaetun agentin kanssa, jonka avaat sen sivulla painikkeella <strong>Avaa keskustelu</strong>, on yksityinen sinulle. Siellä agentti voi käyttää sitä, mitä itsekin saisit käyttää, kunhan kaikki siellä lukemansa yksityinen tuli sinulta.",
+    "items": [
+      "<strong>Tutkimus.</strong> Se voi aloittaa tutkimuksen kirjoittamasi perusteella, jos se saa tehdä tutkimusta. Raportin voivat lukea vain ihmiset, jotka saavat lukea sen, mihin tutkimus perustui.",
+      "<strong>Asiakastietueet.</strong> Jos se saa käyttää asiakastietueita, se lukee ne sinuna ja voi tallentaa puolestasi tietueen seurannan. Se muuttaa tietuetta vain, kun pyysit juuri sitä muutosta.",
+      "<strong>Dokumentit, tiketit ja seuraavat vaiheet.</strong> Kun pyydät juuri sitä, se voi kommentoida dokumenttia, luoda tai päivittää tiketin, lisätä asiakkaalle seuraavan vaiheen tai valmistella viestejä Lähtevissä."
+    ],
+    "notes": [
+      "Se, mitä agentti kirjoittaa siellä, on sinun, kunnes jaat sen. Keskustelustasi tehdyn luonnoksen tai raportin voit lukea sinä, ei muu tiimi.",
+      "Se ei lähetä sähköpostia sieltä. Lähetä se itse tai pyydä agenttia projektin keskustelussa.",
+      "Se ei käytä sieltä tiimin selainta.",
+      "Aikataulu, jonka se tekee siellä, raportoi takaisin siihen keskusteluun.",
+      "Yksityisellä kanavalla tai ryhmäkeskustelussa ajossa voi olla jonkun toisen yksityisiä sanoja. Silloin agentti pitää ne siellä, minne ne kirjoitettiin, eikä edellä sanottu päde."
+    ]
+  },
   "watch": {
     "title": "Seuraa sen työskentelyä",
     "text": "Kun agentti työskentelee, keskustelun lopussa oleva kupla näyttää sen nimen ja viimeisimmän ajatuksen. Valitse se avataksesi ajatteluprosessin: kaikki vaiheet, työkalut ja tulokset tähän asti. Agentin sivulla sama näkyy kohdassa <strong>Toiminta</strong> → <strong>Juuri nyt</strong>.",
