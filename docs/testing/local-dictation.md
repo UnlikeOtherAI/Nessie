@@ -91,7 +91,7 @@ The phone free-space check subtracts kept bytes. Focused gates:
 `pnpm exec turbo run test:dictation-download --filter=@nessie/mobile` and
 `cargo test --manifest-path native/dictation/Cargo.toml model::`.
 
-A desktop shortcut dictation records until it is stopped, up to one hour;
+A dictation — the desktop shortcut, the chat composer or a phone — records until it is stopped, up to one hour;
 at the hour it stops and finishes like a Stop, never discarding the audio. The
 microphone stream is cut into segments by the same rule as Notes, identical on
 every platform (`native/dictation/src/segment.rs`): a segment closes at 15
@@ -109,14 +109,14 @@ error instead of dropping audio. Stop admits one core session for the whole
 dictation, recognizes the tail and completes it with every segment's text
 joined by single spaces, so it is one history row with the dictionary applied
 once, pasted once. Cancel discards everything. Every engine call stays at or
-under 55 seconds. Hosted pages in Nessie desktop drive the same flow with
+under 55 seconds. Hosted pages (the chat composer in Nessie desktop or the phone app) drive the same flow with
 `transcribeSegment` (`{ audioBase64 }` → `{ text }`, no session or history)
 and a final `transcribe` carrying `prefix`, after `beginTranscription` with the
 whole dictation's sample count; with a prefix the tail may be empty.
 
 A local recognition failure does not retry through Ledger. Inference is
 serialized; the desktop API returns a busy response instead of accumulating
-audio jobs, including while a dictation's segment is being recognized.
+audio jobs, including while a dictation's segment is being recognized. Cloud (Ledger) dictation sends each closed segment as its own `/api/voice/transcriptions` request and inserts the joined text once at Stop.
 
 ## Mac and Windows local API
 
@@ -399,4 +399,7 @@ choice even when the server can transcribe. The optional **Use configured model*
 button explicitly chooses that route for the mounted composer. A download is
 still owned by native code and continues when the dialog closes. The browser
 journey covers server capability both available and unavailable, and delayed
-recognition cancelled before persistence.
+recognition cancelled before persistence. On desktop width it also records past
+a minute on both the local and the configured route and checks that every
+segment's text and the tail are inserted once, in order (`DICTATION_LONG=0`
+skips those two minute-long recordings).
