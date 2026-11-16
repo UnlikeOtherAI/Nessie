@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Beskriv opgaven, så bliver agenten sat op",
-    "text": "Åbn <strong>Ny agent</strong>, og fortæl Agentdesigneren med dine egne ord, hvad du har brug for. Den spørger om det, den mangler at vide, og udfylder et udkast ved siden af chatten — navn, instruktioner, model, webadgang og hvem der kan bruge agenten. Ret det, du vil, tryk på <strong>Opret agent</strong>, så er den klar til at arbejde.",
-    "figureAlt": "Agentdesignerens chat ved siden af et udkast til en ny agent ved navn Leveringshjælper",
-    "link": "Trin for trin: <guide>opret en agent</guide>."
+    "text": "Åbn <strong>Ansæt en agent</strong>, og fortæl HR-chefen med dine egne ord, hvad der æder din tid, eller hvilken opgave du skal have løst. Den spørger om det, den mangler at vide, og anbefaler så en færdig agent fra Agent Store eller udfylder et udkast ved siden af chatten — navn, instruktioner, model, webadgang og hvem den arbejder for. Ret det, du vil, tryk på <strong>Ansæt mig</strong>, så er den klar til at arbejde.",
+    "figureAlt": "HR-chefens chat ved siden af et udkast til en ny agent ved navn Leveringshjælper",
+    "link": "Trin for trin: <guide>ansæt en agent</guide>."
   },
   "access": {
     "title": "Kun den adgang, du giver den",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Et team af specialister i stedet for én agent, der gør alt",
-    "text": "En koordinerende agent kan uddelegere dele af en opgave til specialister — en researcher, en kontrollant eller en skribent — hver med sin egen model, sine egne instruktioner og sin egen adgang. Agentdesigneren kan planlægge hele teamet sammen med dig og viser det som et diagram, før noget gemmes. Agenter lærer også, mens de arbejder, og du kan læse, rette eller glemme det, de husker.",
+    "text": "En koordinerende agent kan uddelegere dele af en opgave til specialister — en researcher, en kontrollant eller en skribent — hver med sin egen model, sine egne instruktioner og sin egen adgang. HR-chefen kan planlægge hele teamet sammen med dig og viser det som et diagram, før noget gemmes. Agenter lærer også, mens de arbejder, og du kan læse, rette eller glemme det, de husker.",
     "link": "Se <guide>specialistteams</guide> og <memories>det, agenten husker</memories>."
   },
   "start": {

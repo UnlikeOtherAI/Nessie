@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Sentry-issues omzetten in bugtickets",
     "steps": [
-      "Maak op je projectbord drie epics aan voor de gebieden die je bewaakt, zoals Bugs - Admin, Bugs - API en Bugs - Apps. Maak een agent voor de triage aan en kies zijn model.",
+      "Maak op je projectbord drie epics aan voor de gebieden die je bewaakt, zoals Bugs - Admin, Bugs - API en Bugs - Apps. Neem een agent aan voor de triage en kies zijn model.",
       "Open de pagina van de agent → <strong>Triggers</strong> → <strong>Zelf een trigger toevoegen</strong>. Kies <strong>Webhook</strong> en daarna <strong>Sentry</strong> onder <strong>Bron van de webhook</strong>.",
       "Kies het <strong>Nessie-project</strong>, het <strong>Bord</strong> en het <strong>Tickettype</strong> Bug. Voer onder <strong>Sentry-projecten naar epics sturen</strong> bij elk Sentry-project de slug in en kies de bijbehorende epic.",
       "Houd <strong>Nieuwe en opnieuw opgedoken issues</strong> aan om het verkeer te beperken. <strong>Elke foutgebeurtenis</strong> vereist Sentry Business of Enterprise en een abonnement op foutwebhooks.",

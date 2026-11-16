@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Kuvaile tehtävä, niin agentti määritetään",
-    "text": "Avaa <strong>Uusi agentti</strong> ja kerro Agent Designerille omin sanoin, mitä tarvitset. Se kysyy, mitä sen vielä pitää tietää, ja täyttää luonnoksen keskustelun viereen: nimen, ohjeet, mallin, verkkokäyttöoikeudet, käyttäjät ja muut asetukset. Muuta tarvittavia kohtia ja paina <strong>Luo agentti</strong>. Agentti on valmis työhön.",
-    "figureAlt": "Agent Designerin keskustelu uuden Delivery Helper -nimisen agentin luonnoksen vieressä",
-    "link": "Katso vaiheittaiset ohjeet: <guide>agentin luominen</guide>."
+    "text": "Avaa <strong>Palkkaa agentti</strong> ja kerro HR-päällikölle omin sanoin, mikä vie aikaasi tai minkä työn haluat hoidettavaksi. Se kysyy, mitä sen vielä pitää tietää, ja suosittelee sitten valmista agenttia Agent Storesta tai täyttää luonnoksen keskustelun viereen: nimen, ohjeet, mallin, verkkokäytön ja sen, kenelle se työskentelee. Muuta tarvittavia kohtia ja paina <strong>Palkkaa minut</strong>. Agentti on valmis työhön.",
+    "figureAlt": "HR-päällikön keskustelu uuden Delivery Helper -nimisen agentin luonnoksen vieressä",
+    "link": "Katso vaiheittaiset ohjeet: <guide>agentin palkkaaminen</guide>."
   },
   "access": {
     "title": "Vain antamasi käyttöoikeudet",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Asiantuntijatiimi yhden kaiken hoitavan agentin sijaan",
-    "text": "Koordinoiva agentti voi jakaa työn osia asiantuntijoille — tutkijalle, tarkistajalle ja kirjoittajalle — joilla kullakin on oma mallinsa, ohjeensa ja käyttöoikeutensa. Agent Designer voi suunnitella koko tiimin kanssasi ja näyttää siitä kaavion ennen tallentamista. Agentit myös oppivat työssään. Voit lukea, korjata tai unohtaa niiden muistamat asiat.",
+    "text": "Koordinoiva agentti voi jakaa työn osia asiantuntijoille — tutkijalle, tarkistajalle ja kirjoittajalle — joilla kullakin on oma mallinsa, ohjeensa ja käyttöoikeutensa. HR-päällikkö voi suunnitella koko tiimin kanssasi ja näyttää siitä kaavion ennen tallentamista. Agentit myös oppivat työssään. Voit lukea, korjata tai unohtaa niiden muistamat asiat.",
     "link": "Katso <guide>asiantuntijatiimit</guide> ja <memories>mitä agentti muistaa</memories>."
   },
   "start": {

@@ -4,7 +4,7 @@
     "title": "Kust seda leida",
     "items": [
       "Vasakus ribas <strong>Admin</strong> → <strong>Agendid</strong>. Loendil on kolm vahekaarti: <strong>Minu</strong>, <strong>Jagatud</strong> ja <strong>Sisseehitatud</strong>.",
-      "<strong>Uus agent</strong> loendi ülaosas või menüü <strong>Loo</strong> → <strong>Agent</strong> alustab uut.",
+      "<strong>Palka agent</strong> loendi ülaosas või menüü <strong>Loo</strong> → <strong>Agent</strong> käivitab sama sammujada.",
       "Vali loendis agent, et avada tema leht. Selle lehe nupp <strong>Ava vestlus</strong> alustab temaga juttu.",
       "Vestluses ühe agendiga avab pealkirjaribal oleva <strong>Ava agendi leht</strong> tema lehe. Väikesel ekraanil on see jaotises <strong>Veel lehe toiminguid</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Sinu isiklik assistent.</strong> Igaühel on see olemas. Tema vestlus on ainult sinu oma ja seal töötab ta sinu õigustega: sinu dokumendid, sinu kontod, sinu projektid.",
       "<strong>Sisseehitatud agendid.</strong> Märgitud <strong>Nessie pakub</strong> ja samad igas meeskonnas. Igaühel neist on sinuga privaatne vestlus, seal töötab ta sinu õigustega ja muutub ainult siis, kui Nessiet uuendatakse.",
-      "<strong>Sinu enda agendid.</strong> Need, mida sinu meeskond loob. Privaatne agent ilmub loendis <strong>Minu</strong> alla; jagatud agent alla <strong>Jagatud</strong>."
+      "<strong>Sinu enda agendid.</strong> Need, keda sa palkad. Agent, kes töötab ainult sinule, ilmub loendis <strong>Minu</strong> alla; kogu meeskonnale töötav agent alla <strong>Jagatud</strong>."
     ],
     "builtInIntro": "Sisseehitatud agendid on:",
     "builtIn": [
-      "<strong>Agendi kujundaja</strong> — kujundab ja seadistab sinuga koos agente ja agentide meeskondi.",
+      "<strong>Personalijuht</strong> — palkab ja seadistab sinuga koos agente ja agentide meeskondi.",
       "<strong>Tarnehaldur</strong> — juhib soovitud tulemust läbi planeerimise, spetsialistide töö, kontrolli ja tarne.",
       "<strong>Projektijuht</strong> — korraldab projektitahvleid ja otsustab, milline agent millist piletit töötab ja kuidas.",
       "<strong>Armatuurlaua kujundaja</strong> — ehitab armatuurlaudu sinu andmetest.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Loo agent agendi kujundajaga",
-    "intro": "Kõige kiirem viis on kirjeldada agenti ja lasta agendi kujundajal ta seadistada.",
+    "title": "Palka agent personalijuhi abiga",
+    "intro": "Kõige kiirem viis on öelda personalijuhile, mis sinu aega võtab või millist tööd on vaja teha.",
     "steps": [
-      "Ava <strong>Admin</strong> → <strong>Agendid</strong> → <strong>Uus agent</strong>. Vahekaart <strong>Loo</strong> on avatud.",
-      "Vestluses kirjelda agenti oma sõnadega: milleks ta on, kellega ta töötab ja mida ta ei tohi kunagi teha.",
-      "Agendi kujundaja küsib, mida ta veel peab teadma, ja täidab vestluse kõrval oleva <strong>Mustandi</strong>: nimi, roll, juhised, mudel, veebiligipääs ja see, kes teda kasutada tohib.",
+      "Ava <strong>Admin</strong> → <strong>Agendid</strong> → <strong>Palka agent</strong>. <strong>Kirjelda tööd</strong> on avatud.",
+      "Vestluses kirjelda tööd oma sõnadega: mida on vaja teha, kellega agent töötab ja mida ta ei tohi kunagi teha.",
+      "Personalijuht küsib, mida ta veel peab teadma, ning võib paluda lubadust vaadata mõnda sinu meeskonna ühendatud süsteemi. Seejärel soovitab ta valmis agenti Agentide poest või seadistab uue ja täidab vestluse kõrval oleva <strong>Mustandi</strong>: nimi, roll, juhised, mudel, veebiligipääs ja see, kellele ta töötab.",
       "Muuda midagi mustandis nupuga <strong>Muuda üksikasju</strong> või jätka rääkimist. <strong>Alusta uuesti</strong> tühjendab mustandi.",
-      "Vajuta <strong>Loo agent</strong>. Sinu vestlus uue agendiga avaneb ja ta on töövalmis. Kui vestlus ei avane, valige <strong>Ava vestlus</strong>, et juba loodud agendiga uuesti proovida."
+      "Vali, kellele ta töötab, <strong>Ainult mina</strong> või <strong>Kogu meeskond</strong>, ja vajuta <strong>Palka mind</strong>. Sinu vestlus uue agendiga avaneb ja ta on töövalmis. Kui vestlus ei avane, vali <strong>Ava vestlus</strong>, et juba palgatud agendiga uuesti proovida."
     ],
-    "continue": "<strong>Jätka vestluses</strong> viib vestluse sinu enda vestlusse agendi kujundajaga, mustand kaasa toodud. Seal saab ta seadistada ka mitu koos töötavat agenti ja näidata sulle plaani enne, kui midagi salvestatakse.",
-    "figureAlt": "Uus agent vahekaardil Loo: agendi kujundaja vestlus ühel pool ja mustandiagent teisel pool",
-    "figureCaption": "Uus agent → Loo. Mustand täitub, kui kirjeldad agenti.",
-    "phoneAlt": "Uus agent telefonis agendi kujundaja vestlusega"
+    "continue": "<strong>Jätka vestluses</strong> viib vestluse sinu enda vestlusse personalijuhiga, mustand kaasa toodud. Seal saab ta seadistada ka mitu koos töötavat agenti ja näidata sulle plaani enne, kui midagi salvestatakse.",
+    "figureAlt": "Palka agent, Kirjelda tööd avatud: personalijuhi vestlus ühel pool ja mustandiagent teisel pool",
+    "figureCaption": "Palka agent → Kirjelda tööd. Mustand täitub, kui kirjeldad tööd.",
+    "phoneAlt": "Palka agent telefonis personalijuhi vestlusega"
   },
   "advanced": {
     "title": "Sea iga valik ise",
     "steps": [
-      "Ava <strong>Uus agent</strong> ja vali vahekaart <strong>Täpsemalt</strong>.",
+      "Ava <strong>Palka agent</strong> ja vali <strong>Täpsemalt</strong>.",
       "Jaotises <strong>Identiteet</strong> anna talle <strong>Nimi</strong> ja <strong>Lühikirjeldus</strong>, mida kuvatakse tema nime kõrval.",
       "Jaotises <strong>Mida ta teeb</strong> kirjuta tema <strong>Juhised</strong>: milleks ta on ja kuidas ta peaks asja ajama.",
       "Jaotises <strong>Mudel</strong> vali, kui võimekas ta peaks olema.",
-      "Jaotises <strong>Ligipääs</strong> lülita <strong>Jagatud meeskonnaga</strong> sisse agendi puhul, keda sinu meeskond saab kanalites kasutada, või jäta välja, et ainult sina saaksid teda kasutada.",
-      "Jaotises <strong>Tööriistad ja rakendused</strong> lülita välja kõik, mida ta ei tohiks kasutada, ja vajuta seejärel <strong>Loo agent</strong>. Sinu vestlus uue agendiga avaneb."
+      "Vali, kellele ta töötab: <strong>Kogu meeskond</strong> agendi jaoks, keda sinu meeskond saab kanalites kasutada, või <strong>Ainult mina</strong>, et ainult sina saaksid teda kasutada.",
+      "Lülita jaotises <strong>Tööriistad ja rakendused</strong> välja kõik, mida ta ei tohi kasutada, ja vajuta seejärel <strong>Palka mind</strong>. Sinu vestlus uue agendiga avaneb."
     ],
     "note": "Sisseehitatud tööriistad on sisse lülitatud, kui sa neid välja ei lülita; ühendatud rakendused ja kaitstud tööriistad on välja lülitatud."
+  },
+  "hireFromStore": {
+    "title": "Palka agent Agentide poest",
+    "intro": "Agentide poes on meeskondade avaldatud valmis agendid. Ühe palkamine on kiirem kui töö nullist kirjeldamine.",
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Agendid</strong> → <strong>Agentide pood</strong> ja leia tööle sobiv agent.",
+      "Ava ta, et lugeda, mida ta teeb. <strong>Mis kaasas on</strong> loetleb tema juhised, dokumendid ja ajastused ning <strong>Mida ta küsib</strong> ligipääsud ja rakendused, mida ta veel vajab.",
+      "Vajuta <strong>Palka mind</strong>.",
+      "Vali, kellele ta töötab: <strong>Ainult mina</strong> või <strong>Kogu meeskond</strong>. Seda ei saa pärast palkamist muuta.",
+      "Vali tema <strong>Mudel</strong> ja vajuta seejärel uuesti <strong>Palka mind</strong>."
+    ],
+    "result": "Agent saabub sinu enda koopiana, ilma ajaloota ja ajastused välja lülitatud. Ta võib veel vajada ligipääsu või ühendatud rakendust; tema leht näitab, mis puudub.",
+    "headOfHr": "Võid ka personalijuhile öelda, mida vajad. Ta saab Agentide poes otsida ja vestluses sulle agendi palgata."
   },
   "page": {
     "title": "Agendi leht",
@@ -69,7 +82,7 @@
     "figureAlt": "Agendi leht vahekaardil Teave, rida vahekaartidest Teave kuni Täpsemalt",
     "figureCaption": "Agendi leht. Iga vahekaart on üks osa tema seadistusest.",
     "assistantTitle": "Saa abi agendi muutmisel",
-    "assistant": "Agendil, mida haldad, ava <strong>Assistent</strong> pealkirjariba kõige paremas servas või väikesel ekraanil valikust <strong>Veel lehe toiminguid</strong>. Esile tõstetud <strong>Kujunduse assistent</strong> avaneb esimesena. Palu tal muuta agendi juhiseid, nime, rolli, mudelit või tööriistu. Kirjalike juhiste jaoks võid lülituda <strong>Abile</strong> ja lehe üldise abi jaoks <strong>Assistendile</strong>. Paneeli sulgemine ja uuesti avamine viib tagasi kujunduse assistenti ning säilitab sinu vestluse ja pooleliolevat sõnumit. Kujunduse assistent on saadaval, kui juhised on laadinud, välja arvatud vahekaartidel Oskused ja Mälestused."
+    "assistant": "Agendil, mida haldad, ava <strong>Assistent</strong> pealkirjariba kõige paremas servas või väikesel ekraanil valikust <strong>Veel lehe toiminguid</strong>. Esile tõstetud <strong>Personalijuht</strong> avaneb esimesena. Palu tal muuta agendi juhiseid, nime, rolli, mudelit või tööriistu. Kirjalike juhiste jaoks võid lülituda <strong>Abile</strong> ja lehe üldise abi jaoks <strong>Assistendile</strong>. Paneeli sulgemine ja uuesti avamine viib tagasi personalijuhi juurde ning säilitab sinu vestluse ja pooleliolevat sõnumit. Personalijuht on saadaval, kui juhised on laadinud, välja arvatud vahekaartidel Oskused ja Mälestused."
   },
   "instructions": {
     "title": "Ütle talle, mida teha",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Privaatne</strong> — ainult sina näed agenti ja saad talle kirjutada ning ta töötab ainult sinuga privaatses vestluses.",
       "<strong>Jagatud</strong> — agent võib töötada jagatud kanalites. Inimesed, kes neid kanaleid näevad, saavad teda leida; inimesed, kes sinna kirjutada saavad, saavad teda kutsuda. Lisa ta kanalisse kanali <strong>Üksikasjad</strong> → <strong>Agendid</strong> kaudu.",
-      "Kas agent on privaatne või jagatud, valitakse loomisel ja seda ei saa hiljem muuta."
+      "Kellele agent töötab, ainult sinule või kogu meeskonnale, valitakse palkamisel ja seda ei saa hiljem muuta."
     ],
     "ownershipIntro": "<strong>Täpsemalt</strong> → <strong>Ligipääs</strong> → <strong>Kellel on õigus seda kasutada</strong> ütleb, kes agenti haldab:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Anna omandiõigus meeskonnale</strong> — kõik, kes pääsevad agendini kanali kaudu, saavad siis muuta tema juhiseid, mudelit, tööriistu ja piiranguid. Näidatakse kui <strong>Meeskonna omanduses</strong>.",
       "<strong>Võta omandiõigus</strong> — teeb meeskonna omanduses oleva agendi jälle sinu omaks, nii et seda saavad muuta ainult sina ning organisatsiooni omanikud ja administraatorid."
     ],
-    "store": "Teistele meeskondadele koopia andmiseks avalda see <strong>Agentide poes</strong> (<strong>Admin</strong> → <strong>Agentide pood</strong>). Avaldamine loob ettevalmistatud koopia: keegi, kes selle paigaldab, saab oma sõltumatu agendi, ning sinu agent ja tema ligipääs jäävad sinu omaks.",
+    "store": "Teistele meeskondadele koopia andmiseks avalda see <strong>Agentide poes</strong> (<strong>Admin</strong> → <strong>Agendid</strong> → <strong>Agentide pood</strong>). Avaldamine loob ettevalmistatud koopia: keegi, kes selle palkab, saab oma sõltumatu agendi, ning sinu agent ja tema ligipääs jäävad sinu omaks.",
     "figureAlt": "Agendi Ligipääs, mis avatakse vahekaardilt Täpsemalt: kes seda kasutada võib, kes seda muuta võib ja nupp Anna omandiõigus meeskonnale",
     "figureCaption": "Ligipääs: kes agenti kasutada võib ja kes seda muuta võib."
   },
@@ -208,7 +221,7 @@
       "Vajuta <strong>Lisa spetsialist</strong>. Hiljem lülita <strong>Saadaval delegeerimiseks</strong> välja, et lõpetada talle töö andmine, või <strong>Eemalda</strong> ta meeskonnast."
     ],
     "notes": [
-      "Agendi kujundaja saab sinuga koos vestluses kujundada kogu meeskonna ja näitab diagrammi enne selle salvestamist.",
+      "Personalijuht saab sinuga koos vestluses kujundada kogu meeskonna ja näitab diagrammi enne selle salvestamist.",
       "Koordinaator ei lase kunagi oma ligipääsu laenata. Iga spetsialist töötab oma seadistuse ja selle inimese ligipääsuga, kes palus.",
       "Ühe töö jaoks võib agent alustada ka ajutist abilist. Abilised ilmuvad jaotisse <strong>Täpsemalt</strong> → <strong>Tegevus</strong> → <strong>Alustatud abilised</strong> ja neid ei salvestata kunagi meeskonda.",
       "Kui töö käib, vali see diagrammil, et näha selle harusid; <strong>Peata töö</strong> seiskab selle."

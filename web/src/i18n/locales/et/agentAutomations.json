@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Muuda Sentry probleemid veateadeteks",
     "steps": [
-      "Loo oma projektitahvlile kolm epic'ut jälgitavate valdkondade jaoks, näiteks Vead - Admin, Vead - API ja Vead - Rakendused. Loo sorteerimise agent ja vali tema mudel.",
+      "Loo oma projektitahvlile kolm epic'ut jälgitavate valdkondade jaoks, näiteks Vead - Admin, Vead - API ja Vead - Rakendused. Palka sorteerimiseks agent ja vali tema mudel.",
       "Ava agendi leht → <strong>Päästikud</strong> → <strong>Lisa päästik ise</strong>. Vali <strong>Veebikonks</strong> ja seejärel jaotises <strong>Veebikonksu allikas</strong> <strong>Sentry</strong>.",
       "Vali <strong>Nessie projekt</strong>, <strong>Tahvel</strong> ja vea <strong>Pileti tüüp</strong>. Jaotises <strong>Marsruudi Sentry projektid epic'utele</strong> sisesta iga Sentry projekti slug ja vali selle epic.",
       "Hoia <strong>Uued ja taas tekkinud probleemid</strong>, et piirata liiklust. <strong>Iga veasündmus</strong> nõuab Sentry Business või Enterprise paketti ja vea veebikonksu tellimust.",

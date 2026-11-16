@@ -26,12 +26,12 @@
     "title": "Aseta CTO-agentti",
     "intro": "CTO on tavallinen Nessie-agentti, jonka luot ja nimeät itse; Nessie ei asenna sitä sinulle. Anna sille työ tavallisin sanoin, niin se suunnittelee kanssasi, kirjoittaa tikettejä ja tekee koodaustyön.",
     "steps": [
-      "Avaa <strong>Agentit</strong>, valitse <strong>Uusi agentti</strong> ja kuvaile työ <strong>Agent Designerille</strong> — esimerkiksi ”CTO, joka muuttaa suunnitelmamme tiketeiksi Verkkosivusto-taululla ja rakentaa ne build-Macillamme.”",
+      "Avaa <strong>Agentit</strong>, valitse <strong>Palkkaa agentti</strong> ja kuvaile työ <strong>HR-päällikölle</strong> — esimerkiksi ”CTO, joka muuttaa suunnitelmamme tiketeiksi Verkkosivusto-taululla ja rakentaa ne build-Macillamme.”",
       "Lisää agentti projektin kanavalle, jotta se voi lukea taulun ja puhua tiimin kanssa siellä.",
       "Avaa koneen sivulla <strong>Agentit</strong> ja kytke CTO päälle. Muutokset tallentuvat heti.",
       "Pyydä siltä suunnitelma sen keskustelussa tai projektin kanavalla. Se voi luoda tikettejä, kirjoittaa niiden kuvaukset ja tarkistuslistat, merkitä ne tunnisteilla ja asettaa ne oikeaan sarakkeeseen."
     ],
-    "operator": "Jotta CTO voi myös asettaa projekteja, tauluja, sarakkeita, tunnisteita ja tiketityönkulkuja puolestasi, organisaation omistaja tai ylläpitäjä voi antaa sille <strong>projektioperaattorin</strong> oikeuden — kysy Agent Designerilta tai Personal Assistantiltasi. Se toimii silloin täsmälleen sen henkilön oikeuksilla, joka sen kanssa puhuu, vain projektin kanavalla, jolla se on, eikä koskaan omalla aikataulullaan tai tiketityössä. Se ei voi muuttaa, kuka kuuluu projektiin tai kuka saa käyttää konetta."
+    "operator": "Jotta CTO voi myös asettaa projekteja, tauluja, sarakkeita, tunnisteita ja tiketityönkulkuja puolestasi, organisaation omistaja tai ylläpitäjä voi antaa sille <strong>projektioperaattorin</strong> oikeuden — kysy HR-päälliköltä tai Personal Assistantiltasi. Se toimii silloin täsmälleen sen henkilön oikeuksilla, joka sen kanssa puhuu, vain projektin kanavalla, jolla se on, eikä koskaan omalla aikataulullaan tai tiketityössä. Se ei voi muuttaa, kuka kuuluu projektiin tai kuka saa käyttää konetta."
   },
   "tickets": {
     "title": "Lähetä tikettejä koneelle",

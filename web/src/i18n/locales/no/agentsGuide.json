@@ -4,7 +4,7 @@
     "title": "Slik finner du den",
     "items": [
       "<strong>Admin</strong> i den venstre menyen → <strong>Agenter</strong>. Listen har tre faner: <strong>Mine</strong>, <strong>Delte</strong> og <strong>Innebygde</strong>.",
-      "<strong>Ny agent</strong> øverst i listen, eller menyen <strong>Opprett</strong> → <strong>Agent</strong>, starter en ny.",
+      "<strong>Ansett en agent</strong> øverst i listen, eller menyen <strong>Opprett</strong> → <strong>Agent</strong>, starter den samme flyten.",
       "Velg en agent i listen for å åpne siden. <strong>Åpne samtale</strong> på siden snakker med den.",
       "I en samtale med én agent åpner <strong>Åpne agentside</strong> i tittellinjen siden. På en liten skjerm ligger den under <strong>Flere sidehandlinger</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Din Personlige assistent.</strong> Alle har en. Samtalen er privat for deg, og der jobber den med dine tillatelser: dine dokumenter, dine kontoer, dine prosjekter.",
       "<strong>Innebygde agenter.</strong> Merket <strong>Levert av Nessie</strong> og like i alle team. Hver har en privat samtale med deg, jobber der med dine tillatelser, og endres bare når Nessie oppdateres.",
-      "<strong>Dine egne agenter.</strong> De teamet ditt oppretter. En privat agent vises under <strong>Mine</strong>; en delt under <strong>Delte</strong>."
+      "<strong>Dine egne agenter.</strong> De du ansetter. En agent som bare jobber for deg, vises under <strong>Mine</strong>; en som jobber for hele teamet, under <strong>Delte</strong>."
     ],
     "builtInIntro": "De innebygde agentene er:",
     "builtIn": [
-      "<strong>Agent Designer</strong> — designer og setter opp agenter og team av agenter sammen med deg.",
+      "<strong>HR-sjef</strong> — ansetter og setter opp agenter og team av agenter sammen med deg.",
       "<strong>Delivery Manager</strong> — leder et ønsket resultat gjennom planlegging, spesialistarbeid, kontroll og levering.",
       "<strong>Project Manager</strong> — organiserer prosjekttavler og bestemmer hvilke agenter som jobber med hvilke saker, og hvordan.",
       "<strong>Dashboard Designer</strong> — bygger dashbord fra dataene dine.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Opprett en agent med Agent Designer",
-    "intro": "Den raskeste måten er å beskrive agenten og la Agent Designer sette den opp.",
+    "title": "Ansett en agent med HR-sjefen",
+    "intro": "Den raskeste måten er å fortelle HR-sjefen hva som tar tiden din, eller hvilken jobb du trenger gjort.",
     "steps": [
-      "Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Ny agent</strong>. Fanen <strong>Opprett</strong> er åpen.",
-      "Beskriv agenten i chatten med egne ord: hva den er til for, hvem den jobber med, og hva den aldri må gjøre.",
-      "Agent Designer spør etter det den fortsatt trenger å vite, og fyller inn <strong>Utkastet</strong> ved siden av chatten: navn, rolle, instruksjoner, modell, nettilgang og hvem som kan bruke den.",
+      "Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Ansett en agent</strong>. <strong>Beskriv jobben</strong> er åpen.",
+      "Beskriv jobben i chatten med egne ord: hva som må gjøres, hvem agenten jobber med, og hva den aldri må gjøre.",
+      "HR-sjefen spør etter det den fortsatt trenger å vite, og kan be om å få se på et system teamet ditt har koblet til. Deretter anbefaler den en ferdig agent fra Agentbutikken, eller setter opp en ny og fyller inn <strong>Utkastet</strong> ved siden av chatten: navn, rolle, instruksjoner, modell, nettilgang og hvem den jobber for.",
       "Endre det du vil i utkastet med <strong>Rediger detaljer</strong>, eller fortsett å snakke. <strong>Start på nytt</strong> tømmer det.",
-      "Trykk på <strong>Opprett agent</strong>. Samtalen din med den nye agenten åpnes, og den er klar til å jobbe. Hvis samtalen ikke åpnes, velger du <strong>Åpne samtale</strong> for å prøve igjen med agenten du allerede har opprettet."
+      "Velg hvem den jobber for, <strong>Bare meg</strong> eller <strong>Hele teamet</strong>, og trykk på <strong>Ansett meg</strong>. Samtalen din med den nye agenten åpnes, og den er klar til å jobbe. Hvis samtalen ikke åpnes, velger du <strong>Åpne samtale</strong> for å prøve igjen med agenten du allerede har ansatt."
     ],
-    "continue": "<strong>Fortsett i chatten</strong> flytter samtalen til din egen samtale med Agent Designer, med utkastet med seg. Der kan den også sette opp flere agenter som jobber sammen, og vise deg planen før noe lagres.",
-    "figureAlt": "Ny agent på fanen Opprett: chatten til Agent Designer på den ene siden og utkastet til agenten på den andre",
-    "figureCaption": "Ny agent → Opprett. Utkastet fylles ut etter hvert som du beskriver agenten.",
-    "phoneAlt": "Ny agent på en telefon, med chatten til Agent Designer"
+    "continue": "<strong>Fortsett i chatten</strong> flytter samtalen til din egen samtale med HR-sjefen, med utkastet med seg. Der kan den også sette opp flere agenter som jobber sammen, og vise deg planen før noe lagres.",
+    "figureAlt": "Ansett en agent med Beskriv jobben åpen: chatten med HR-sjefen på den ene siden og utkastet til agenten på den andre",
+    "figureCaption": "Ansett en agent → Beskriv jobben. Utkastet fylles ut etter hvert som du beskriver jobben.",
+    "phoneAlt": "Ansett en agent på en telefon, med chatten til HR-sjefen"
   },
   "advanced": {
     "title": "Sett alle valgene selv",
     "steps": [
-      "Åpne <strong>Ny agent</strong> og velg fanen <strong>Avansert</strong>.",
+      "Åpne <strong>Ansett en agent</strong> og velg <strong>Avansert</strong>.",
       "Under <strong>Identitet</strong> gir du den et <strong>Navn</strong> og en <strong>Kort beskrivelse</strong>, som vises ved siden av navnet.",
       "Under <strong>Hva den gjør</strong> skriver du <strong>Instruksjonene</strong>: hva den er til for, og hvordan den bør gå frem.",
       "Under <strong>Modell</strong> velger du hvor kapabel den skal være.",
-      "Under <strong>Tilgang</strong> slår du på <strong>Delt med teamet</strong> for en agent teamet kan bruke i kanaler, eller lar den være av slik at bare du kan bruke den.",
-      "Slå av under <strong>Verktøy og apper</strong> det den ikke skal bruke, og trykk deretter på <strong>Opprett agent</strong>. Samtalen din med den nye agenten åpnes."
+      "Velg hvem den jobber for: <strong>Hele teamet</strong> for en agent teamet kan bruke i kanaler, eller <strong>Bare meg</strong> slik at bare du kan bruke den.",
+      "Under <strong>Verktøy og apper</strong> slår du av alt den ikke skal bruke, og trykker deretter på <strong>Ansett meg</strong>. Samtalen din med den nye agenten åpnes."
     ],
     "note": "Innebygde verktøy er på til du slår dem av; tilkoblede apper og beskyttede verktøy er av fra start."
+  },
+  "hireFromStore": {
+    "title": "Ansett en agent fra Agentbutikken",
+    "intro": "Agentbutikken har ferdige agenter som team har publisert. Å ansette en går raskere enn å beskrive jobben fra bunnen av.",
+    "steps": [
+      "Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agentbutikken</strong> og finn en agent som passer til jobben.",
+      "Åpne den for å lese hva den gjør. <strong>Dette følger med</strong> viser instruksjonene, dokumentene og tidsplanene, og <strong>Dette ber den om</strong> viser tilgangen og appene den fortsatt trenger.",
+      "Trykk på <strong>Ansett meg</strong>.",
+      "Velg hvem den jobber for: <strong>Bare meg</strong> eller <strong>Hele teamet</strong>. Det kan ikke endres etter ansettelsen.",
+      "Velg <strong>Modell</strong>, og trykk deretter på <strong>Ansett meg</strong> igjen."
+    ],
+    "result": "Agenten kommer som din egen kopi, uten historikk og med tidsplanene slått av. Den kan fortsatt trenge tilgang eller en tilkoblet app; siden dens viser hva som mangler.",
+    "headOfHr": "Du kan også fortelle HR-sjefen hva du trenger. Den kan søke i Agentbutikken og ansette en agent for deg i samtalen."
   },
   "page": {
     "title": "Agentens side",
@@ -69,7 +82,7 @@
     "figureAlt": "Agentens side på fanen Om, med raden av faner fra Om til Avansert",
     "figureCaption": "En agents side. Hver fane er én del av oppsettet.",
     "assistantTitle": "Få hjelp til å endre en agent",
-    "assistant": "På en agent du administrerer, åpner du <strong>Assistent</strong> helt til høyre i tittellinjen, eller fra <strong>Flere sidehandlinger</strong> på en liten skjerm. Den markerte <strong>Designassistenten</strong> åpnes først. Be den endre agentens instruksjoner, navn, rolle, modell eller verktøy. Du kan bytte til <strong>Hjelp</strong> for skriftlig veiledning, eller <strong>Assistent</strong> for generell hjelp med siden. Når du lukker og åpner panelet igjen, kommer du tilbake til Designassistenten, og samtalen og den uferdige meldingen din er bevart. Designassistenten er tilgjengelig når instruksjonene er lastet, unntatt på Ferdigheter og Minner."
+    "assistant": "På en agent du administrerer, åpner du <strong>Assistent</strong> helt til høyre i tittellinjen, eller fra <strong>Flere sidehandlinger</strong> på en liten skjerm. Den markerte <strong>HR-sjefen</strong> åpnes først. Be den endre agentens instruksjoner, navn, rolle, modell eller verktøy. Du kan bytte til <strong>Hjelp</strong> for skriftlig veiledning, eller <strong>Assistent</strong> for generell hjelp med siden. Når du lukker og åpner panelet igjen, kommer du tilbake til HR-sjefen, og samtalen og den uferdige meldingen din er bevart. HR-sjefen er tilgjengelig når instruksjonene er lastet, unntatt på Ferdigheter og Minner."
   },
   "instructions": {
     "title": "Si hva den skal gjøre",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Privat</strong> — bare du kan se og sende meldinger til agenten, og den jobber bare i din private samtale med den.",
       "<strong>Delt</strong> — agenten kan jobbe i delte kanaler. Folk som kan se disse kanalene, kan finne den; folk som kan legge ut der, kan henvende seg til den. Legg den til i en kanal fra kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>.",
-      "Om en agent er privat eller delt, velges når den opprettes, og kan ikke endres etterpå."
+      "Hvem en agent jobber for, bare deg eller hele teamet, velges når du ansetter den, og kan ikke endres etterpå."
     ],
     "ownershipIntro": "<strong>Avansert</strong> → <strong>Tilgang</strong> → <strong>Hvem som kan bruke den</strong> sier hvem som administrerer agenten:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Overfør eierskap til teamet</strong> — alle som kan nå agenten gjennom en kanal, kan da redigere instruksjonene, modellen, verktøyene og grensene. Den vises som <strong>Eid av teamet</strong>.",
       "<strong>Ta eierskap</strong> — gjør en teameid agent til din igjen, slik at bare du og eiere og administratorer i organisasjonen kan redigere den."
     ],
-    "store": "For å gi andre team en kopi, publiser den i <strong>Agentbutikken</strong> (<strong>Admin</strong> → <strong>Agentbutikken</strong>). Publisering lager en ferdig kopi: den som installerer den, får en egen, uavhengig agent, og din agent og dens tilgang forblir dine.",
+    "store": "For å gi andre team en kopi, publiser den i <strong>Agentbutikken</strong> (<strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agentbutikken</strong>). Publisering lager en ferdig kopi: den som ansetter den, får en egen, uavhengig agent, og din agent og dens tilgang forblir dine.",
     "figureAlt": "Agentens tilgang, åpnet fra Avansert: hvem som kan bruke den, hvem som kan endre den, og knappen Overfør eierskap til teamet",
     "figureCaption": "Tilgang: hvem som kan bruke agenten og hvem som kan endre den."
   },
@@ -208,7 +221,7 @@
       "Trykk på <strong>Legg til spesialist</strong>. Senere kan du slå av <strong>Tilgjengelig for delegering</strong> for å slutte å gi den arbeid, eller <strong>Fjern</strong> den fra teamet."
     ],
     "notes": [
-      "Agent Designer kan designe hele teamet sammen med deg i samtalen, og viser diagrammet før det lagres.",
+      "HR-sjefen kan designe hele teamet sammen med deg i samtalen, og viser diagrammet før det lagres.",
       "En koordinator låner aldri ut sin egen tilgang. Hver spesialist jobber med sitt eget oppsett og tilgangen til personen som ba om det.",
       "For en enkelt jobb kan en agent også starte en midlertidig hjelper. Hjelpere vises under <strong>Avansert</strong> → <strong>Aktivitet</strong> → <strong>Hjelpere den startet</strong> og lagres aldri i teamet.",
       "Når en jobb kjører, velg den på diagrammet for å se grenene; <strong>Stopp jobben</strong> stopper den."

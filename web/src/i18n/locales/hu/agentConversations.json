@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Minden kártyára egyszer lehet válaszolni. A válasz nélkül maradt kártya lejár, és nem történik semmi.",
-      "Egyes kártyák több válaszlehetőséget kínálnak. Az Ügynöktervező javaslatánál például az <strong>Elfogadás</strong>, a <strong>Szerkesztés</strong> és az <strong>Elutasítás</strong> szerepel.",
+      "Egyes kártyák több válaszlehetőséget kínálnak. A HR-vezető javaslatánál például a <strong>Vegyen fel</strong>, a <strong>Szerkesztés</strong> és az <strong>Elutasítás</strong> szerepel.",
       "Ha Ön az a személy, akinek jóvá kell hagynia, de nem látja azt a beszélgetést, a kártya a Személyi asszisztensének beszélgetésében is megjelenik.",
       "Az Ön saját Gmail-fiókjából érkező e-mailek esetén a <strong>Jóváhagyás, és ne kérdezzen újra</strong> vagy az <strong>E-mail küldése előtt ne kérdezzen</strong> (<strong>mai napra</strong>, <strong>30 napra</strong> vagy <strong>amíg ki nem kapcsolom</strong>) szabályt ment. Ezt a <strong>Csatlakoztatott fiókok</strong> menüpontban visszavonhatja. Soha nem vonatkozik ütemezésre vagy automatizálásra.",
       "Külön jóváhagyási lista nincs. A kártyák mindig abban a beszélgetésben vannak, amelyből származnak."
     ],
-    "figureAlt": "Egy Ügynöktervező-kártya, amely értékesítési ügynököt javasol, Elfogadás, Szerkesztés és Elutasítás gombokkal",
+    "figureAlt": "A HR-vezető kártyája, amely értékesítési ügynököt javasol, Vegyen fel, Szerkesztés és Elutasítás gombokkal",
     "figureCaption": "A kártya egy helyen tartalmazza a kérdést és a választ."
   },
   "cards": {

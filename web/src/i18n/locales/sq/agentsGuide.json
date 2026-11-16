@@ -4,7 +4,7 @@
     "title": "Ku e gjeni",
     "items": [
       "<strong>Admin</strong> në shiritin e majtë → <strong>Agjentët</strong>. Lista ka tre skeda: <strong>Të mi</strong>, <strong>Të përbashkëta</strong> dhe <strong>Të integruar</strong>.",
-      "<strong>Agjent i ri</strong> në krye të kësaj liste, ose menuja <strong>Krijo</strong> → <strong>Agjent</strong>, nis një të ri.",
+      "<strong>Punëso një agjent</strong> në krye të kësaj liste, ose menuja <strong>Krijo</strong> → <strong>Agjent</strong>, nis të njëjtin rrjedhë.",
       "Zgjidhni një agjent në listë për të hapur faqen e tij. <strong>Hap bisedën</strong> në atë faqe bisedon me të.",
       "Në një bisedë me një agjent, <strong>Hap faqen e agjentit</strong> në shiritin e titullit hap faqen e tij. Në një ekran të vogël është nën <strong>Veprimet e tjera të faqes</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Asistenti juaj personal.</strong> Çdokush ka një. Biseda e tij është private për ju, dhe aty punon me lejet tuaja: dokumentet, llogaritë, projektet tuaja.",
       "<strong>Agjentët e integruar.</strong> Të shënuar me <strong>Ofruar nga Nessie</strong> dhe të njëjtë në çdo ekip. Secili ka një bisedë private me ju, punon aty me lejet tuaja dhe ndryshon vetëm kur përditësohet Nessie.",
-      "<strong>Agjentët tuaj.</strong> Ata që krijon ekipi juaj. Një agjent privat shfaqet te <strong>Të mi</strong>; një i përbashkët te <strong>Të përbashkëta</strong>."
+      "<strong>Agjentët tuaj.</strong> Ata që punësoni ju. Një agjent që punon vetëm për ju shfaqet te <strong>Të mi</strong>; një që punon për gjithë ekipin te <strong>Të përbashkëta</strong>."
     ],
     "builtInIntro": "Agjentët e integruar janë:",
     "builtIn": [
-      "<strong>Dizajnuesi i agjentëve</strong> — dizajnon dhe konfiguron agjentë dhe ekipe agjentësh me ju.",
+      "<strong>Drejtuesi i HR-së</strong> — punëson dhe konfiguron agjentë dhe ekipe agjentësh me ju.",
       "<strong>Menaxheri i dorëzimeve</strong> — udhëheq një rezultat të kërkuar përmes planifikimit, punës së specialistëve, kontrollit dhe dorëzimit.",
       "<strong>Menaxheri i projektit</strong> — organizon tabelat e projekteve dhe vendos cilët agjentë punojnë biletat dhe si.",
       "<strong>Dizajnuesi i paneleve</strong> — ndërton panele nga të dhënat tuaja.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Krijoni një agjent me Dizajnuesin e agjentëve",
-    "intro": "Mënyra më e shpejtë është ta përshkruani agjentin dhe ta lini Dizajnuesin e agjentëve ta konfigurojë.",
+    "title": "Punësoni një agjent me Drejtuesin e HR-së",
+    "intro": "Mënyra më e shpejtë është t’i tregoni Drejtuesit të HR-së çfarë ju merr kohën ose çfarë pune duhet bërë.",
     "steps": [
-      "Hapni <strong>Admin</strong> → <strong>Agjentët</strong> → <strong>Agjent i ri</strong>. Skeda <strong>Krijo</strong> është e hapur.",
-      "Në bisedë, përshkruani agjentin me fjalët tuaja: për çfarë është, me kë punon, dhe çfarë nuk duhet të bëjë kurrë.",
-      "Dizajnuesi i agjentëve pyet çfarë i duhet ende të dijë dhe plotëson <strong>Draftin</strong> pranë bisedës: emrin, rolin, udhëzimet, modelin, qasjen në internet dhe kush mund ta përdorë.",
+      "Hapni <strong>Admin</strong> → <strong>Agjentët</strong> → <strong>Punëso një agjent</strong>. Skeda <strong>Përshkruaj punën</strong> është e hapur.",
+      "Në bisedë, përshkruani punën me fjalët tuaja: çfarë duhet bërë, me kë punon agjenti dhe çfarë nuk duhet të bëjë kurrë.",
+      "Drejtuesi i HR-së pyet çfarë i duhet ende të dijë dhe mund të kërkojë të shohë një sistem që ekipi juaj e ka lidhur. Pastaj rekomandon një agjent të gatshëm nga Dyqani i agjentëve, ose konfiguron një të ri dhe plotëson <strong>Draftin</strong> pranë bisedës: emrin, rolin, udhëzimet, modelin, qasjen në internet dhe për kë punon.",
       "Ndryshoni çfarëdo në draft me <strong>Redakto detajet</strong>, ose vazhdoni të flisni. <strong>Fillo nga e para</strong> e pastron.",
-      "Shtypni <strong>Krijo agjentin</strong>. Hapet biseda juaj me agjentin e ri dhe është gati të punojë. Nëse biseda nuk hapet, zgjidhni <strong>Hap bisedën</strong> për të provuar përsëri me agjentin që keni krijuar tashmë."
+      "Zgjidhni për kë punon, <strong>Vetëm unë</strong> ose <strong>I gjithë ekipi</strong>, dhe shtypni <strong>Më punëso</strong>. Hapet biseda juaj me agjentin e ri dhe është gati të punojë. Nëse biseda nuk hapet, zgjidhni <strong>Hap bisedën</strong> për të provuar përsëri me agjentin që keni punësuar tashmë."
     ],
-    "continue": "<strong>Vazhdo në bisedë</strong> e zhvendos bisedën në bisedën tuaj me Dizajnuesin e agjentëve, me draftin e bartur. Aty mund të konfigurojë edhe disa agjentë që punojnë bashkë, dhe t’ju tregojë planin përpara se të ruhet diçka.",
-    "figureAlt": "Agjent i ri në skedën Krijo: biseda e Dizajnuesit të agjentëve në njërën anë dhe agjenti i draftit në anën tjetër",
-    "figureCaption": "Agjent i ri → Krijo. Drafti plotësohet ndërsa e përshkruani agjentin.",
-    "phoneAlt": "Agjent i ri në telefon, me bisedën e Dizajnuesit të agjentëve"
+    "continue": "<strong>Vazhdo në bisedë</strong> e zhvendos bisedën në bisedën tuaj me Drejtuesin e HR-së, me draftin e bartur. Aty mund të konfigurojë edhe disa agjentë që punojnë bashkë, dhe t’ju tregojë planin përpara se të ruhet diçka.",
+    "figureAlt": "Punëso një agjent me skedën Përshkruaj punën të hapur: biseda e Drejtuesit të HR-së në njërën anë dhe agjenti i draftit në anën tjetër",
+    "figureCaption": "Punëso një agjent → Përshkruaj punën. Drafti plotësohet ndërsa e përshkruani punën.",
+    "phoneAlt": "Punëso një agjent në telefon, me bisedën e Drejtuesit të HR-së"
   },
   "advanced": {
     "title": "Caktoni vetë çdo opsion",
     "steps": [
-      "Hapni <strong>Agjent i ri</strong> dhe zgjidhni skedën <strong>Të avancuara</strong>.",
+      "Hapni <strong>Punëso një agjent</strong> dhe zgjidhni <strong>Të avancuara</strong>.",
       "Te <strong>Identiteti</strong>, jepini një <strong>Emër</strong> dhe një <strong>Përshkrim të shkurtër</strong>, që shfaqet pranë emrit të tij.",
       "Te <strong>Çfarë bën</strong>, shkruani <strong>Udhëzimet</strong>: për çfarë është dhe si duhet të punojë.",
       "Te <strong>Modeli</strong>, zgjidhni sa i aftë të jetë.",
-      "Te <strong>Qasja</strong>, aktivizoni <strong>Ndarë me ekipin</strong> për një agjent që ekipi juaj mund ta përdorë në kanale, ose lëreni të çaktivizuar që vetëm ju ta përdorni.",
-      "Te <strong>Mjetet dhe aplikacionet</strong>, çaktivizoni çdo gjë që nuk duhet ta përdorë, pastaj shtypni <strong>Krijo agjentin</strong>. Hapet biseda juaj me agjentin e ri."
+      "Zgjidhni për kë punon: <strong>I gjithë ekipi</strong> për një agjent që ekipi juaj mund ta përdorë në kanale, ose <strong>Vetëm unë</strong> që vetëm ju ta përdorni.",
+      "Te <strong>Mjetet dhe aplikacionet</strong>, çaktivizoni çdo gjë që nuk duhet të përdorë, pastaj shtypni <strong>Më punëso</strong>. Hapet biseda juaj me agjentin e ri."
     ],
     "note": "Mjetet e integruara fillojnë të aktivizuara përveç nëse i çaktivizoni; aplikacionet e lidhura dhe mjetet e mbrojtura fillojnë të çaktivizuara."
+  },
+  "hireFromStore": {
+    "title": "Punësoni një agjent nga Dyqani i agjentëve",
+    "intro": "Dyqani i agjentëve mban agjentë të gatshëm që ekipet i kanë publikuar. Të punësosh një është më e shpejtë sesa ta përshkruash punën nga e para.",
+    "steps": [
+      "Hapni <strong>Admin</strong> → <strong>Agjentët</strong> → <strong>Dyqani i agjentëve</strong> dhe gjeni një agjent që i përshtatet punës.",
+      "Hapeni për të lexuar çfarë bën. <strong>Çfarë vjen me të</strong> rendit udhëzimet, dokumentet dhe oraret e tij, ndërsa <strong>Çfarë do të kërkojë</strong> rendit qasjen dhe aplikacionet që i duhen ende.",
+      "Shtypni <strong>Më punëso</strong>.",
+      "Zgjidhni për kë punon: <strong>Vetëm unë</strong> ose <strong>I gjithë ekipi</strong>. Kjo nuk mund të ndryshohet pas punësimit.",
+      "Zgjidhni <strong>Modelin</strong> e tij, pastaj shtypni përsëri <strong>Më punëso</strong>."
+    ],
+    "result": "Agjenti vjen si kopja juaj, pa histori dhe me oraret e çaktivizuara. Mund t’i duhet ende qasje ose një aplikacion i lidhur; faqja e tij tregon çfarë mungon.",
+    "headOfHr": "Mund t’i tregoni edhe Drejtuesit të HR-së çfarë ju nevojitet. Ai mund të kërkojë në Dyqanin e agjentëve dhe të punësojë një agjent për ju në bisedë."
   },
   "page": {
     "title": "Faqja e agjentit",
@@ -69,7 +82,7 @@
     "figureAlt": "Faqja e një agjenti te skeda Rreth, me rreshtin e skedave nga Rreth deri te Të avancuara",
     "figureCaption": "Faqja e një agjenti. Çdo skedë është një pjesë e konfigurimit të tij.",
     "assistantTitle": "Merrni ndihmë për të ndryshuar një agjent",
-    "assistant": "Te një agjent që menaxhoni, hapni <strong>Asistentin</strong> në skajin e djathtë të shiritit të titullit, ose nga <strong>Veprimet e tjera të faqes</strong> në një ekran të vogël. Fillimisht hapet <strong>Asistenti i dizajnit</strong>, i theksuar. Kërkojini të ndryshojë udhëzimet, emrin, rolin, modelin ose mjetet e agjentit. Mund të kaloni te <strong>Ndihma</strong> për udhëzime me shkrim ose te <strong>Asistenti</strong> për ndihmë të përgjithshme me faqen. Mbyllja dhe rihapja e panelit të kthen te Asistenti i dizajnit dhe ruan bisedën dhe mesazhin e pambaruar. Asistenti i dizajnit është i disponueshëm pasi të jenë ngarkuar udhëzimet, përveç te Aftësitë dhe Kujtesa."
+    "assistant": "Te një agjent që menaxhoni, hapni <strong>Asistentin</strong> në skajin e djathtë të shiritit të titullit, ose nga <strong>Veprimet e tjera të faqes</strong> në një ekran të vogël. Fillimisht hapet <strong>Drejtuesi i HR-së</strong>, i theksuar. Kërkojini të ndryshojë udhëzimet, emrin, rolin, modelin ose mjetet e agjentit. Mund të kaloni te <strong>Ndihma</strong> për udhëzime me shkrim ose te <strong>Asistenti</strong> për ndihmë të përgjithshme me faqen. Mbyllja dhe rihapja e panelit të kthen te Drejtuesi i HR-së dhe ruan bisedën dhe mesazhin e pambaruar. Drejtuesi i HR-së është i disponueshëm pasi të jenë ngarkuar udhëzimet, përveç te Aftësitë dhe Kujtesa."
   },
   "instructions": {
     "title": "Thuajini çfarë të bëjë",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Privat</strong> — vetëm ju mund ta shihni dhe t’i shkruani agjentit, dhe ai punon vetëm në bisedën tuaj private me të.",
       "<strong>I përbashkët</strong> — agjenti mund të punojë në kanale të përbashkëta. Njerëzit që i shohin ato kanale mund ta gjejnë; ata që mund të postojnë atje mund t’i drejtohen. Shtojeni në një kanal nga <strong>Detajet</strong> e kanalit → <strong>Agjentët</strong>.",
-      "Nëse një agjent është privat apo i përbashkët zgjidhet kur krijohet dhe nuk mund të ndryshohet më pas."
+      "Për kë punon një agjent, vetëm për ju apo për gjithë ekipin, zgjidhet kur e punësoni dhe nuk mund të ndryshohet më pas."
     ],
     "ownershipIntro": "<strong>Të avancuara</strong> → <strong>Qasja</strong> → <strong>Kush mund ta përdorë</strong> thotë kush e menaxhon agjentin:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Transfero pronësinë te ekipi</strong> — të gjithë ata që arrijnë agjentin përmes një kanali mund të redaktojnë atëherë udhëzimet, modelin, mjetet dhe kufijtë e tij. Shfaqet si <strong>I zotëruar nga ekipi</strong>.",
       "<strong>Merr pronësinë</strong> — e kthen një agjent të zotëruar nga ekipi në tuajin, që vetëm ju dhe pronarët dhe administratorët e organizatës ta redaktoni."
     ],
-    "store": "Për t’i dhënë ekipeve të tjera një kopje, publikojeni te <strong>Dyqani i agjentëve</strong> (<strong>Admin</strong> → <strong>Dyqani i agjentëve</strong>). Publikimi krijon një kopje të përgatitur: kushdo që e instalon merr një agjent të pavarur të vetin, dhe agjenti juaj dhe qasja e tij mbeten tuajat.",
+    "store": "Për t’u dhënë ekipeve të tjera një kopje, publikojeni te <strong>Dyqani i agjentëve</strong> (<strong>Admin</strong> → <strong>Agjentët</strong> → <strong>Dyqani i agjentëve</strong>). Publikimi krijon një kopje të përgatitur: kushdo që e punëson merr një agjent të pavarur të vetin, dhe agjenti juaj dhe qasja e tij mbeten tuajat.",
     "figureAlt": "Qasja e agjentit, e hapur nga Të avancuara: kush mund ta përdorë, kush mund ta ndryshojë dhe butoni Transfero pronësinë te ekipi",
     "figureCaption": "Qasja: kush mund ta përdorë agjentin dhe kush mund ta ndryshojë."
   },
@@ -208,7 +221,7 @@
       "Shtypni <strong>Shto specialist</strong>. Më vonë, çaktivizoni <strong>Në dispozicion për delegim</strong> për ta ndalur së dhënë punë, ose <strong>Hiq</strong> nga ekipi."
     ],
     "notes": [
-      "Dizajnuesi i agjentëve mund ta projektojë me ju gjithë ekipin në bisedën e tij, dhe e shfaq diagramin përpara se ta ruajë.",
+      "Drejtuesi i HR-së mund ta projektojë me ju gjithë ekipin në bisedën e tij, dhe e shfaq diagramin përpara se ta ruajë.",
       "Një koordinues nuk i jep kurrë qasjen e vet. Secili specialist punon me konfigurimin e vet dhe qasjen e personit që pyeti.",
       "Për një punë të vetme, një agjent mund të nisë edhe një ndihmës të përkohshëm. Ndihmësit shfaqen te <strong>Të avancuara</strong> → <strong>Aktiviteti</strong> → <strong>Ndihmësit që nisi</strong> dhe nuk ruhen kurrë në ekip.",
       "Kur një punë po ekzekutohet, zgjidheni në diagram për të parë degët e saj; <strong>Ndalo punën</strong> e ndal."

@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Gør Sentry-problemer til fejltickets",
     "steps": [
-      "Opret tre epics på din projekttavle for de områder, du overvåger, fx Bugs - Admin, Bugs - API og Bugs - Apps. Opret en agent til triage, og vælg dens model.",
+      "Opret tre epics på din projekttavle for de områder, du overvåger, fx Bugs - Admin, Bugs - API og Bugs - Apps. Ansæt en agent til triage, og vælg dens model.",
       "Åbn agentens side → <strong>Triggere</strong> → <strong>Tilføj selv en trigger</strong>. Vælg <strong>Webhook</strong>, og derefter <strong>Sentry</strong> under <strong>Webhook-kilde</strong>.",
       "Vælg <strong>Nessie-projekt</strong>, <strong>Board</strong> og <strong>Tickettype</strong> Bug. Under <strong>Send Sentry-projekter til epics</strong> skriver du hvert Sentry-projekts slug og vælger dets epic.",
       "Behold <strong>Nye og regredierede problemer</strong> for at begrænse trafikken. <strong>Hver fejlhændelse</strong> kræver Sentry Business eller Enterprise og et abonnement på fejl-webhooks.",

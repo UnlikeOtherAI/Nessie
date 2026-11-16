@@ -92,11 +92,11 @@
   "triage": {
     "title": "Lajittele uudet GitHub-ongelmat",
     "text": [
-      "Pyydä CTO:ta tai Agent Designeria lajittelemaan uudet ongelmat yhdistetystä GitHub-repositoriosta. Kerro, mitä taulua käytetään, miten tunnisteet ja prioriteetti valitaan ja milloin kaksoiskappale voidaan sulkea. Esimerkiksi: ”Uusien Kelpie-ongelmien kohdalla merkitse bugit ja ominaisuuspyynnöt, aseta prioriteetti, linkitä aidot kaksoiskappaleet ja sulje ne. Jätä epävarmat kaksoiskappaleet auki. Vain lajittelu; älä toteuta mitään.” Agentti selvittää projektin, repositorion ja oman identiteettinsä puolestasi; sinun ei tarvitse antaa sisäisiä tunnuksia."
+      "Pyydä CTO:ta tai HR-päällikköä lajittelemaan uudet ongelmat yhdistetystä GitHub-repositoriosta. Kerro, mitä taulua käytetään, miten tunnisteet ja prioriteetti valitaan ja milloin kaksoiskappale voidaan sulkea. Esimerkiksi: ”Uusien Kelpie-ongelmien kohdalla merkitse bugit ja ominaisuuspyynnöt, aseta prioriteetti, linkitä aidot kaksoiskappaleet ja sulje ne. Jätä epävarmat kaksoiskappaleet auki. Vain lajittelu; älä toteuta mitään.” Agentti selvittää projektin, repositorion ja oman identiteettinsä puolestasi; sinun ei tarvitse antaa sisäisiä tunnuksia."
     ],
     "steps": [
       "Yhdistä repositorio kohdassa <strong>Taulun asetukset…</strong> → <strong>Yhdistetyt lähteet</strong> valinnalla <strong>Luku ja kirjoitus</strong>. Nessie rekisteröi reaaliaikaiset päivitykset, kun yhdistetty GitHub-tili sallii webhookit.",
-      "Organisaation omistajan tai ylläpitäjän pitää pyytää sääntö. Suorassa keskustelussa CTO voi määrittää omat triggerinsä, kun sen omistaja on ottanut käyttöön sen <strong>Projektioperaattori</strong>-oikeuden. Tai pyydä Agent Designeria määrittämään CTO. CTO:n pitää jo kuulua projektin julkiseen kanavaan ja sillä pitää olla tarvittavat tiketityökalut.",
+      "Organisaation omistajan tai ylläpitäjän pitää pyytää sääntö. Suorassa keskustelussa CTO voi määrittää omat triggerinsä, kun sen omistaja on ottanut käyttöön sen <strong>Projektioperaattori</strong>-oikeuden. Tai pyydä HR-päällikköä määrittämään CTO. CTO:n pitää jo kuulua projektin julkiseen kanavaan ja sillä pitää olla tarvittavat tiketityökalut.",
       "Agentti vastaa linkillä tallennettuun triggeriin. Avaa se tarkistaaksesi repositorion, ohjeet ja kohteen. Sama sääntö on kohdassa <strong>Ylläpito</strong> → <strong>Automaatiot</strong> tapahtumalla <strong>Uusi GitHub-ongelma</strong>. Keskeytä tai muokkaa sitä siellä tai pyydä agenttia."
     ],
     "after": [

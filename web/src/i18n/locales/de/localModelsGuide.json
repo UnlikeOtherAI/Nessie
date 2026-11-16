@@ -200,7 +200,7 @@
       "Wenn sich der Browser nicht öffnet, lesen Sie die rote Meldung im Dialog. <strong>Erneut prüfen</strong> behält den eingegebenen Namen und wiederholt die Prüfung. Ein Computer-Update, eine Serververbindung und ein Kontoproblem haben jeweils eigene Meldungen.",
       "Die Verbindung funktioniert auch mit dem gehosteten Nessie: Der gehostete Nessie meldet sich nicht bei OpenAI an und erhält Ihre ChatGPT-Zugangsdaten nicht. Ihr Computer muss eingeschaltet und verbunden bleiben.",
       "Jede Verbindung hat ihre eigene Anmeldung. Abmelden entfernt die Zugangsdaten dieser Verbindung von diesem Computer. Hintergrundarbeit bleibt aus, bis Sie sie ausdrücklich erlauben.",
-      "Die Modellwahl gilt für Ihre privaten Agents, die diese Verbindung bereits nutzen, einschließlich Ihrer eigenen Wahl für Personal Assistant und Designer. Wenn gerade eine Aufgabe die Verbindung nutzt, warten Sie, bis sie fertig ist, und wählen Sie dann erneut. Eine Verbindung ohne Modellwahl behält die bestehenden Wahlen der einzelnen Agents.",
+      "Die Modellwahl gilt für Ihre privaten Agents, die diese Verbindung bereits nutzen, einschließlich Ihrer eigenen Wahl für Personal Assistant und HR-Leitung. Wenn gerade eine Aufgabe die Verbindung nutzt, warten Sie, bis sie fertig ist, und wählen Sie dann erneut. Eine Verbindung ohne Modellwahl behält die bestehenden Wahlen der einzelnen Agents.",
       "Dieselbe Modellsteuerung erreichen Sie unter <strong>Verwaltung</strong> › <strong>Computer</strong>: Öffnen Sie den Computer und seine ChatGPT-Tarife. Ihre Kontozugangsdaten und die Anfragen an OpenAI bleiben auf Nessie Computer, wenn Sie das Modell in Nessie ändern."
     ]
   },

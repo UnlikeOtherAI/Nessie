@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Μετατρέψτε τα ζητήματα του Sentry σε tickets σφαλμάτων",
     "steps": [
-      "Δημιουργήστε τρία epics στον πίνακα του έργου σας για τους τομείς που παρακολουθείτε, όπως Bugs - Admin, Bugs - API και Bugs - Apps. Δημιουργήστε έναν agent για τη διαλογή και επιλέξτε το μοντέλο του.",
+      "Δημιουργήστε τρία epics στον πίνακα του έργου σας για τους τομείς που παρακολουθείτε, όπως Bugs - Admin, Bugs - API και Bugs - Apps. Προσλάβετε έναν agent για τη διαλογή και επιλέξτε το μοντέλο του.",
       "Ανοίξτε τη σελίδα του agent → <strong>Triggers</strong> → <strong>Προσθέστε εσείς ένα trigger</strong>. Επιλέξτε <strong>Webhook</strong> και στη <strong>Πηγή webhook</strong> επιλέξτε <strong>Sentry</strong>.",
       "Επιλέξτε το <strong>Έργο Nessie</strong>, τον <strong>Πίνακα</strong> και τον <strong>Τύπο ticket</strong> Bug. Στο <strong>Δρομολόγηση έργων Sentry σε epics</strong>, εισάγετε το slug κάθε έργου Sentry και επιλέξτε το epic του.",
       "Κρατήστε τα <strong>Νέα και επαναλαμβανόμενα ζητήματα</strong> για να περιορίσετε την κίνηση. Το <strong>Κάθε συμβάν σφάλματος</strong> απαιτεί Sentry Business ή Enterprise και εγγραφή σε webhook σφαλμάτων.",

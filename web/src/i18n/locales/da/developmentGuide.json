@@ -26,12 +26,12 @@
     "title": "Opsæt CTO-agenten",
     "intro": "CTO’en er en almindelig Nessie-agent, du opretter og navngiver; Nessie installerer ikke en til dig. Giv den opgaven med almindelige ord, så planlægger den sammen med dig, skriver tickets og udfører kodearbejdet.",
     "steps": [
-      "Åbn <strong>Agenter</strong>, vælg <strong>Ny agent</strong>, og beskriv opgaven for <strong>Agentdesigneren</strong> — fx „En CTO, der omsætter vores planer til tickets på Website-tavlen og bygger dem på vores byggemaskine.“",
+      "Åbn <strong>Agenter</strong>, vælg <strong>Ansæt en agent</strong>, og beskriv opgaven for <strong>HR-chefen</strong> — fx „En CTO, der omsætter vores planer til tickets på Website-tavlen og bygger dem på vores byggemaskine.“",
       "Tilføj agenten til projektets kanal, så den kan læse tavlen og tale med teamet dér.",
       "På computerens side åbner du <strong>Agenter</strong> og slår CTO’en til. Ændringer gemmes med det samme.",
       "Bed den om en plan i dens samtale eller i projektkanalen. Den kan oprette tickets, skrive deres beskrivelser og tjeklister, mærke dem og sætte dem i den rigtige kolonne."
     ],
-    "operator": "For at lade CTO’en også opsætte projekter, tavler, kolonner, etiketter og ticket-workflows for dig, kan en organisationsejer eller administrator give den tilladelsen <strong>projektoperatør</strong> — spørg Agentdesigneren eller din personlige assistent. Den handler så med præcis rettighederne for den person, der taler med den, kun i en projektkanal, den er i, og aldrig på egen plan eller i ticketarbejde. Den kan ikke ændre, hvem der er i et projekt, eller hvem der må bruge en computer."
+    "operator": "For at lade CTO’en også opsætte projekter, tavler, kolonner, etiketter og ticket-workflows for dig, kan en organisationsejer eller administrator give den tilladelsen <strong>projektoperatør</strong> — spørg HR-chefen eller din personlige assistent. Den handler så med præcis rettighederne for den person, der taler med den, kun i en projektkanal, den er i, og aldrig på egen plan eller i ticketarbejde. Den kan ikke ændre, hvem der er i et projekt, eller hvem der må bruge en computer."
   },
   "tickets": {
     "title": "Send tickets til en computer",

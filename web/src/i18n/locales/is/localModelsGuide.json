@@ -200,7 +200,7 @@
       "Ef vafrinn opnast ekki, lestu rauðu skilaboðin í glugganum. <strong>Athuga aftur</strong> heldur nafninu sem þú slóst inn og reynir athugunina aftur. Uppfærsla tölvu, netþjónstenging og vandamál með reikning hafa hvert sín skilaboð.",
       "Tengingin virkar líka með hýstu Nessie: hýst Nessie skráir sig ekki inn hjá OpenAI og tekur ekki við ChatGPT-aðgangsupplýsingunum þínum. Tölvan þín þarf að vera kveikt og tengd.",
       "Hver tenging hefur sína eigin innskráningu. Ef þú skráir þig út eru aðgangsupplýsingar þeirrar tengingar fjarlægðar af þessari tölvu. Bakgrunnsvinna er áfram slökkt þar til þú leyfir hana sérstaklega.",
-      "Val á líkani gildir um einkaumboðsmenn þína sem nota þessa tengingu nú þegar, þar með talið þitt eigið val fyrir Personal Assistant og Designer. Ef verkefni notar tenginguna skaltu bíða þar til það er búið og velja aftur. Tenging án valins líkans heldur núverandi vali hvers umboðsmanns.",
+      "Val á líkani gildir um einkaumboðsmenn þína sem nota þessa tengingu nú þegar, þar með talið þitt eigið val fyrir Personal Assistant og mannauðsstjóra. Ef verkefni notar tenginguna skaltu bíða þar til það er búið og velja aftur. Tenging án valins líkans heldur núverandi vali hvers umboðsmanns.",
       "Þú nærð sömu líkanastillingu undir <strong>Stjórnun</strong> › <strong>Tölvur</strong>: opnaðu tölvuna og ChatGPT-áskriftir hennar. Aðgangsupplýsingarnar þínar og beiðnir til OpenAI haldast á Nessie Computer þegar þú breytir líkaninu í Nessie."
     ]
   },

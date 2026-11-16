@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Sentry-hibákból hibajegyek készítése",
     "steps": [
-      "Hozzon létre három epicet a projekttábláján a figyelt területekhez, például Bugs - Admin, Bugs - API és Bugs - Apps. Hozzon létre egy ügynököt a besorolásra, és válassza ki a modelljét.",
+      "Hozzon létre három epicet a projekttábláján a figyelt területekhez, például Bugs - Admin, Bugs - API és Bugs - Apps. Vegyen fel egy ügynököt a besorolásra, és válassza ki a modelljét.",
       "Nyissa meg az ügynök oldalát → <strong>Triggerek</strong> → <strong>Trigger hozzáadása saját kézzel</strong>. Válassza a <strong>Webhook</strong> lehetőséget, majd a <strong>Webhook forrása</strong> alatt a <strong>Sentry</strong> lehetőséget.",
       "Válassza ki a <strong>Nessie-projektet</strong>, a <strong>Táblát</strong> és a hiba <strong>Jegytípusát</strong>. A <strong>Sentry-projektek irányítása epicekhez</strong> alatt írja be az egyes Sentry-projektek azonosítóját, és válassza ki a hozzájuk tartozó epicet.",
       "Az <strong>Új és visszatérő hibák</strong> beállítást tartsa bekapcsolva a forgalom korlátozásához. A <strong>Minden hibaesemény</strong> lehetőséghez Sentry Business vagy Enterprise csomag és hibawebhook-előfizetés szükséges.",

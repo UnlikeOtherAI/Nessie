@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agendid",
-        "summary": "Loo agente, vestle nendega ja pane nad tööle ajastuste ja sündmuste järgi."
+        "summary": "Palka agente, vestle nendega ja pane nad tööle ajastuste ja sündmuste järgi."
       },
       "projects": {
         "label": "Projektid ja tahvlid",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agendid",
       "title": "Agendid",
-      "summary": "Looge agent, öelge talle, mida teha, ja valige, mida ta võib kasutada ning kes temaga töötada saavad."
+      "summary": "Palka agent, ütle talle, mida teha, ning vali, mida ta võib kasutada ja kes temaga töötab."
     },
     "agentConversations": {
       "navLabel": "Agendiga töötamine",

@@ -92,11 +92,11 @@
   "triage": {
     "title": "Sorteeri uued GitHubi probleemid",
     "text": [
-      "Palu oma CTO-l või Agendi kujundajal sorteerida uusi probleeme ühendatud GitHubi repositooriumist. Ütle, millist tahvlit kasutada, kuidas valida silte ja prioriteeti ning millal duplikaat võib sulgeda. Näiteks: „Uute Kelpie probleemide puhul märgi vead ja funktsioonisoovid, sea prioriteet, ning seo ja sulge päris duplikaadid. Jäta ebakindlad duplikaadid lahtiseks. Ainult sorteeri; ära realiseeri midagi.“ Agent lahendab projekti, repositooriumi ja oma enda identiteedi sinu eest; sisemisi ID-sid pole vaja anda."
+      "Palu oma CTO-l või personalijuhil sorteerida uusi probleeme ühendatud GitHubi repositooriumist. Ütle, millist tahvlit kasutada, kuidas valida silte ja prioriteeti ning millal duplikaat võib sulgeda. Näiteks: „Uute Kelpie probleemide puhul märgi vead ja funktsioonisoovid, sea prioriteet, ning seo ja sulge päris duplikaadid. Jäta ebakindlad duplikaadid lahtiseks. Ainult sorteeri; ära realiseeri midagi.“ Agent lahendab projekti, repositooriumi ja oma enda identiteedi sinu eest; sisemisi ID-sid pole vaja anda."
     ],
     "steps": [
       "Ühenda repositoorium jaotises <strong>Tahvli seaded…</strong> → <strong>Ühendatud allikad</strong> valikuga <strong>Lugemine ja kirjutamine</strong>. Nessie registreerib elavad uuendused, kui ühendatud GitHubi konto lubab veebikonkse.",
-      "Reegli peab taotlema organisatsiooni omanik või administraator. Otsevestluses saab CTO seadistada oma päästikuid, kui tema omanik on lubanud tema <strong>Projektioperaatori</strong> õiguse. Või palu Agendi kujundajal CTO seadistada. CTO peab juba kuuluma selle projekti avalikku kanalisse ja tal peavad olema vajalikud pileti tööriistad.",
+      "Reegli peab taotlema organisatsiooni omanik või administraator. Otsevestluses saab CTO seadistada oma päästikuid, kui tema omanik on lubanud tema <strong>Projektioperaatori</strong> õiguse. Või palu personalijuhil CTO seadistada. CTO peab juba kuuluma selle projekti avalikku kanalisse ja tal peavad olema vajalikud pileti tööriistad.",
       "Agent vastab lingiga salvestatud päästikule. Ava see, et kontrollida repositooriumit, juhiseid ja sihtkohta. Sama reegel on jaotises <strong>Admin</strong> → <strong>Automaatika</strong> sündmusega <strong>Uus GitHubi probleem</strong>. Peata või muuda seda seal või palu agendil."
     ],
     "after": [

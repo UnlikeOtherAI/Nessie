@@ -36,7 +36,7 @@
     "title": "Richten Sie Ihren ersten Recherche-Agent ein",
     "text": "Beginnen Sie mit etwas, das Sie bereits haben: einer Tabelle mit Unternehmen in Docs. Ein Recherche-Agent liest sie, prüft jedes Unternehmen im Web, hält seine Erkenntnisse im CRM fest und formuliert eine erste Nachricht für alle passenden Kontakte. Die Nachrichten warten im Postausgang auf die Freigabe durch eine Person.",
     "steps": [
-      "Erstellen Sie einen gemeinsamen Agent und beschreiben Sie seine Aufgabe: recherchieren, dokumentieren und vorbereiten, aber niemals senden.",
+      "Stellen Sie einen Agenten für das ganze Team ein und beschreiben Sie seine Aufgabe: recherchieren, dokumentieren und vorbereiten, aber niemals senden.",
       "Teilen Sie den Ordner mit Ihrer Liste und Ihrem Angebot mit dem Agenten und erlauben Sie ihm, im Web zu suchen.",
       "Erlauben Sie ihm, CRM-Datensätze zu lesen und zu bearbeiten, damit jede Information mit ihrer Quelle gespeichert wird.",
       "Fügen Sie ihn mit der Rolle, die nur auf Nachfrage hilft, zum E-Mail-Kanal hinzu, über den die Nachrichten versendet würden.",

@@ -26,12 +26,12 @@
     "title": "A CTO-ügynök beállítása",
     "intro": "A CTO egy szokásos Nessie-ügynök, amelyet Ön hoz létre és nevez el; a Nessie nem telepít helyette egyet. Adja meg a feladatot egyszerű szavakkal, és az Önnel együtt tervez, jegyeket ír és elvégzi a kódolási munkát.",
     "steps": [
-      "Nyissa meg az <strong>Ügynökök</strong> menüpontot, válassza az <strong>Új ügynök</strong> lehetőséget, és írja le a feladatot az <strong>Ügynöktervezőnek</strong> — például: „Egy CTO, amely a terveinket jegyekké alakítja a Weboldal táblán, és a mi buildelő Macünkön építi meg őket.”",
+      "Nyissa meg az <strong>Ügynökök</strong> menüpontot, válassza az <strong>Ügynök felvétele</strong> lehetőséget, és írja le a feladatot a <strong>HR-vezetőnek</strong> — például: „Egy CTO, amely a terveinket jegyekké alakítja a Weboldal táblán, és a mi buildelő Macünkön építi meg őket.”",
       "Adja hozzá az ügynököt a projekt csatornájához, hogy olvashassa a táblát, és beszélhessen ott a csapattal.",
       "A számítógép oldalán nyissa meg az <strong>Ügynökök</strong> lapot, és kapcsolja be a CTO-t. A módosítások azonnal mentődnek.",
       "Kérjen tőle tervet a beszélgetésében vagy a projektcsatornában. Jegyeket hozhat létre, írhat hozzájuk leírásokat és ellenőrzőlistákat, címkézheti őket, és a megfelelő oszlopba teheti."
     ],
-    "operator": "Ahhoz, hogy a CTO Önnek projekteket, táblákat, oszlopokat, címkéket és jegymunkafolyamatokat is beállíthasson, a szervezet tulajdonosa vagy adminisztrátora adhatja neki a <strong>projektüzemeltető</strong> jogosultságot — kérdezze az Ügynöktervezőt vagy a Személyi asszisztensét. Ezután pontosan azzal a joggal jár el, amellyel az őt megszólító személy rendelkezik, csak olyan projektcsatornában, amelynek tagja, és soha nem a saját ütemezése vagy jegymunkája szerint. Nem módosíthatja, hogy ki tartozik egy projekthez, vagy ki használhat egy számítógépet."
+    "operator": "Ahhoz, hogy a CTO Önnek projekteket, táblákat, oszlopokat, címkéket és jegymunkafolyamatokat is beállíthasson, a szervezet tulajdonosa vagy adminisztrátora adhatja neki a <strong>projektüzemeltető</strong> jogosultságot — kérdezze a HR-vezetőt vagy a Személyi asszisztensét. Ezután pontosan azzal a joggal jár el, amellyel az őt megszólító személy rendelkezik, csak olyan projektcsatornában, amelynek tagja, és soha nem a saját ütemezése vagy jegymunkája szerint. Nem módosíthatja, hogy ki tartozik egy projekthez, vagy ki használhat egy számítógépet."
   },
   "tickets": {
     "title": "Jegyek küldése egy számítógépre",

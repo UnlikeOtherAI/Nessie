@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Igale kaardile vastatakse üks kord. Kaart, millele keegi ei vasta, aegub ja midagi ei juhtu.",
-      "Mõned kaardid pakuvad mitut vastust. Näiteks Agendi kujundaja ettepanekul on <strong>Nõustu</strong>, <strong>Muuda</strong> ja <strong>Keeldu</strong>.",
+      "Mõned kaardid pakuvad mitut vastust. Näiteks personalijuhi ettepanekul on <strong>Palka mind</strong>, <strong>Muuda</strong> ja <strong>Keeldu</strong>.",
       "Kui sa pead kinnitama, kuid ei näe seda vestlust, tuleb kaart ka sinu isikliku assistendi vestlusse.",
       "E-kirja puhul sinu enda Gmailist saab <strong>Kinnita ja ära enam küsi</strong> või <strong>Ära enam küsi enne e-kirja saatmist</strong> (<strong>tänaseks</strong>, <strong>30 päevaks</strong> või <strong>kuni ma selle välja lülitan</strong>) salvestada reegli. Selle saad tagasi võtta jaotises <strong>Ühendatud kontod</strong>. See ei kehti kunagi ajastuse ega automaatika kohta.",
       "Eraldi kinnituste loendit ei ole. Need on alati vestluses, kust nad pärinevad."
     ],
-    "figureAlt": "Agendi kujundajalt kaart, mis pakub müügiagenti, valikutega Nõustu, Muuda ja Keeldu",
+    "figureAlt": "Personalijuhi kaart, mis pakub müügiagenti, valikutega Palka mind, Muuda ja Keeldu",
     "figureCaption": "Kaart on küsimus ja vastus ühes kohas."
   },
   "cards": {

@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Den Agenten anlegen",
+    "title": "Den Agenten einstellen",
     "steps": [
       "Wählen Sie mit dem Team-Umschalter das Team, für das der Agent arbeiten soll. Alles Weitere geschieht in diesem Team.",
-      "Öffnen Sie <strong>Admin</strong> › <strong>Agenten</strong> und drücken Sie <strong>Neuer Agent</strong>.",
-      "Beschreiben Sie dem Agent Designer die Aufgabe, zum Beispiel: „Ein gemeinsamer Agent, der Pubs aus unserer Liste in Docs recherchiert, das Gefundene im CRM speichert und eine erste E-Mail zur Prüfung durch uns vorbereitet. Er sendet nie etwas.“ Machen Sie ihn <strong>Geteilt</strong>.",
-      "Prüfen Sie Name, Anweisungen und Modell im <strong>Entwurf</strong> und legen Sie ihn dann an. Er erscheint unter <strong>Geteilt</strong>."
+      "Öffnen Sie <strong>Admin</strong> › <strong>Agenten</strong> und drücken Sie <strong>Agent einstellen</strong>.",
+      "Beschreiben Sie der HR-Leitung die Aufgabe, zum Beispiel: „Ein gemeinsamer Agent, der Pubs aus unserer Liste in Docs recherchiert, das Gefundene im CRM speichert und eine erste E-Mail zur Prüfung durch uns vorbereitet. Er sendet nie etwas.“ Wählen Sie <strong>Das ganze Team</strong>.",
+      "Prüfen Sie Name, Anweisungen und Modell im <strong>Entwurf</strong> und drücken Sie dann <strong>Mich einstellen</strong>. Er erscheint unter <strong>Geteilt</strong>."
     ],
     "after": [
-      "Mehr zum Anlegen und Einrichten von Agenten: <agents>Agenten</agents>."
+      "Mehr zum Einstellen und Einrichten von Agenten: <agents>Agenten</agents>."
     ]
   },
   "source": {

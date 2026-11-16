@@ -92,11 +92,11 @@
   "triage": {
     "title": "Triagér nye GitHub-issues",
     "text": [
-      "Bed din CTO eller Agentdesigneren om at triagere nye issues fra et forbundet GitHub-repository. Sig, hvilken tavle der skal bruges, hvordan etiketter og prioritet vælges, og hvornår en dublet må lukkes. For eksempel: „For nye Kelpie-issues: mærk bugs og feature requests, sæt prioritet, og link og luk ægte dubletter. Lad usikre dubletter stå åbne. Kun triage; implementér intet.“ Agenten finder projektet, repositoryet og sin egen identitet for dig; du behøver ikke at give interne ID’er."
+      "Bed din CTO eller HR-chefen om at triagere nye issues fra et forbundet GitHub-repository. Sig, hvilken tavle der skal bruges, hvordan etiketter og prioritet vælges, og hvornår en dublet må lukkes. For eksempel: „For nye Kelpie-issues: mærk bugs og feature requests, sæt prioritet, og link og luk ægte dubletter. Lad usikre dubletter stå åbne. Kun triage; implementér intet.“ Agenten finder projektet, repositoryet og sin egen identitet for dig; du behøver ikke at give interne ID’er."
     ],
     "steps": [
       "Forbind repositoryet under <strong>Tavleindstillinger…</strong> → <strong>Forbundne kilder</strong> med <strong>Læs og skriv</strong>. Nessie registrerer live-opdateringer, når den forbundne GitHub-konto tillader webhooks.",
-      "En organisationsejer eller administrator skal bede om reglen. I en direkte samtale kan CTO’en konfigurere sine egne triggere, når dens ejer har slået dens tilladelse <strong>Projektoperatør</strong> til. Eller bed Agentdesigneren om at konfigurere CTO’en. CTO’en skal allerede være medlem af en offentlig kanal i projektet og have de ticketværktøjer, den har brug for.",
+      "En organisationsejer eller administrator skal bede om reglen. I en direkte samtale kan CTO’en konfigurere sine egne triggere, når dens ejer har slået dens tilladelse <strong>Projektoperatør</strong> til. Eller bed HR-chefen om at konfigurere CTO’en. CTO’en skal allerede være medlem af en offentlig kanal i projektet og have de ticketværktøjer, den har brug for.",
       "Agenten svarer med et link til den gemte trigger. Åbn det for at inspicere repositoryet, instruktionerne og destinationen. Den samme regel findes under <strong>Admin</strong> → <strong>Automatiseringer</strong> med hændelsen <strong>Nyt GitHub-issue</strong>. Sæt den på pause eller rediger den dér, eller bed agenten om det."
     ],
     "after": [

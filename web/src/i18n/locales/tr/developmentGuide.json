@@ -26,12 +26,12 @@
     "title": "CTO ajanını kurun",
     "intro": "CTO, sizin oluşturduğunuz ve adlandırdığınız sıradan bir Nessie ajanıdır; Nessie sizin yerinize bir tane kurmaz. Ona işi sade sözcüklerle verin; sizinle birlikte plan yapar, görevleri yazar ve kodlama işini yapar.",
     "steps": [
-      "<strong>Ajanlar</strong>’ı açın, <strong>Yeni ajan</strong>’ı seçin ve işi <strong>Agent Designer</strong>’a tarif edin — örneğin, “Planlarımızı Web Sitesi panosunda görevlere çeviren ve bunları derleme Mac’imizde geliştiren bir CTO.”",
+      "<strong>Ajanlar</strong>’ı açın, <strong>Ajan işe al</strong> seçeneğini belirleyin ve işi <strong>İK Müdürü</strong>’ne tarif edin — örneğin, “Planlarımızı Web Sitesi panosunda görevlere çeviren ve bunları derleme Mac’imizde geliştiren bir CTO.”",
       "Ajanı projenin kanalına ekleyin; böylece panoyu okuyabilir ve oradaki ekiple konuşabilir.",
       "Bilgisayarın sayfasında <strong>Ajanlar</strong>’ı açın ve CTO’yu açın. Değişiklikler hemen kaydedilir.",
       "Sohbetinde ya da proje kanalında ondan bir plan isteyin. Görev oluşturabilir, açıklamalarını ve kontrol listelerini yazabilir, etiketleyebilir ve doğru sütuna koyabilir."
     ],
-    "operator": "CTO’nun sizin için projeleri, panoları, sütunları, etiketleri ve görev iş akışlarını da kurabilmesi için bir kuruluş sahibi ya da yöneticisi ona <strong>proje operatörü</strong> iznini verebilir — Agent Designer’a ya da Kişisel Asistan’ınıza sorun. Böylece yalnızca onunla konuşan kişinin tam yetkileriyle hareket eder; yalnızca içinde bulunduğu bir proje kanalında ve asla kendi zamanlamasında ya da görev işinde değil. Bir projede kimin olduğunu ya da bir bilgisayarı kimin kullanabileceğini değiştiremez."
+    "operator": "CTO’nun sizin için projeleri, panoları, sütunları, etiketleri ve görev iş akışlarını da kurabilmesi için bir kuruluş sahibi ya da yöneticisi ona <strong>proje operatörü</strong> iznini verebilir — İK Müdürü’ne ya da Kişisel Asistan’ınıza sorun. Böylece yalnızca onunla konuşan kişinin tam yetkileriyle hareket eder; yalnızca içinde bulunduğu bir proje kanalında ve asla kendi zamanlamasında ya da görev işinde değil. Bir projede kimin olduğunu ya da bir bilgisayarı kimin kullanabileceğini değiştiremez."
   },
   "tickets": {
     "title": "Görevleri bir bilgisayara gönderin",

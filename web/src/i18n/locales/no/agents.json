@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Beskriv jobben, så er agenten satt opp",
-    "text": "Åpne <strong>Ny agent</strong> og fortell Agent Designer hva du trenger, med egne ord. Den spør etter det den fortsatt mangler, og fyller inn et utkast ved siden av chatten – navn, instruksjoner, modell, nettilgang, hvem som kan bruke den. Endre det du vil, trykk på <strong>Opprett agent</strong>, så er den klar til å jobbe.",
-    "figureAlt": "Chatten til Agent Designer ved siden av utkastet til en ny agent kalt Leveransehjelperen",
-    "link": "Steg for steg: <guide>opprett en agent</guide>."
+    "text": "Åpne <strong>Ansett en agent</strong> og fortell HR-sjefen med egne ord hva som tar tiden din, eller hvilken jobb du trenger gjort. Den spør etter det den fortsatt mangler å vite, og anbefaler så en ferdig agent fra Agentbutikken eller fyller inn et utkast ved siden av chatten – navn, instruksjoner, modell, nettilgang og hvem den jobber for. Endre det du vil, trykk på <strong>Ansett meg</strong>, så er den klar til å jobbe.",
+    "figureAlt": "Chatten med HR-sjefen ved siden av utkastet til en ny agent kalt Leveransehjelperen",
+    "link": "Steg for steg: <guide>ansett en agent</guide>."
   },
   "access": {
     "title": "Bare tilgangen du gir den",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Et team av spesialister, ikke én agent som gjør alt",
-    "text": "En koordinerende agent kan gi deler av en jobb til spesialister – en researcher, en korrekturleser, en skribent – der hver har sin egen modell, instruksjoner og tilgang. Agent Designer kan designe hele teamet sammen med deg og viser det som et diagram før noe lagres. Agenter lærer også underveis, og du kan lese, rette eller glemme det de husker.",
+    "text": "En koordinerende agent kan gi deler av en jobb til spesialister – en researcher, en korrekturleser, en skribent – der hver har sin egen modell, instruksjoner og tilgang. HR-sjefen kan designe hele teamet sammen med deg og viser det som et diagram før noe lagres. Agenter lærer også underveis, og du kan lese, rette eller glemme det de husker.",
     "link": "Se <guide>spesialistteam</guide> og <memories>det den husker</memories>."
   },
   "start": {

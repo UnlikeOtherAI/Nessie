@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agjentët",
-        "summary": "Krijoni agjentë, flisni me ta dhe vendosini t’i punojnë sipas orareve dhe ngjarjeve."
+        "summary": "Punësoni agjentë, flisni me ta dhe vendosini t’i punojnë sipas orareve dhe ngjarjeve."
       },
       "projects": {
         "label": "Projektet dhe tabelat",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agjentët",
       "title": "Agjentët",
-      "summary": "Krijoni një agjent, tregojini çfarë të bëjë dhe zgjidhni çfarë mund të përdorë dhe kush mund të punojë me të."
+      "summary": "Punësoni një agjent, tregojini çfarë të bëjë dhe zgjidhni çfarë mund të përdorë dhe kush punon me të."
     },
     "agentConversations": {
       "navLabel": "Puna me një agjent",

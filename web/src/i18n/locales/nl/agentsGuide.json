@@ -4,7 +4,7 @@
     "title": "Waar je het vindt",
     "items": [
       "<strong>Admin</strong> in het linkermenu → <strong>Agents</strong>. De lijst heeft drie tabbladen: <strong>Mijn</strong>, <strong>Gedeeld</strong> en <strong>Ingebouwd</strong>.",
-      "<strong>Nieuwe agent</strong> bovenaan die lijst, of het menu <strong>Maken</strong> → <strong>Agent</strong>, start een nieuwe.",
+      "<strong>Agent aannemen</strong> bovenaan die lijst, of het menu <strong>Maken</strong> → <strong>Agent</strong>, start dezelfde stappen.",
       "Selecteer een agent in de lijst om zijn pagina te openen. <strong>Gesprek openen</strong> op die pagina start een gesprek met hem.",
       "In een gesprek met één agent opent <strong>Agentpagina openen</strong> in de titelbalk zijn pagina. Op een klein scherm staat die onder <strong>Meer paginacties</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Je Personal Assistant.</strong> Iedereen heeft er een. Het gesprek is alleen van jou, en daar werkt hij met jouw rechten: je documenten, je accounts, je projecten.",
       "<strong>Ingebouwde agents.</strong> Gemarkeerd met <strong>Aangeboden door Nessie</strong> en overal in het team hetzelfde. Elk heeft een privégesprek met jou, werkt daar met jouw rechten en verandert alleen wanneer Nessie wordt bijgewerkt.",
-      "<strong>Je eigen agents.</strong> Die je team maakt. Een privéagent verschijnt onder <strong>Mijn</strong>; een gedeelde onder <strong>Gedeeld</strong>."
+      "<strong>Je eigen agents.</strong> Die je aanneemt. Een agent die alleen voor jou werkt, verschijnt onder <strong>Mijn</strong>; een agent die voor het hele team werkt, onder <strong>Gedeeld</strong>."
     ],
     "builtInIntro": "De ingebouwde agents zijn:",
     "builtIn": [
-      "<strong>Agent Designer</strong> — ontwerpt en stelt agents en teams van agents samen met jou in.",
+      "<strong>HR-manager</strong> — neemt agents en teams van agents aan en stelt ze samen met jou in.",
       "<strong>Delivery Manager</strong> — begeleidt een gevraagd resultaat via planning, specialistisch werk, controle en oplevering.",
       "<strong>Project Manager</strong> — organiseert projectborden en bepaalt welke agents welke tickets en hoe oppakken.",
       "<strong>Dashboard Designer</strong> — bouwt dashboards uit je gegevens.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Maak een agent met de Agent Designer",
-    "intro": "De snelste manier is de agent beschrijven en de Agent Designer hem laten instellen.",
+    "title": "Neem een agent aan met de HR-manager",
+    "intro": "De snelste manier is de HR-manager vertellen wat je tijd kost of welke klus je gedaan wilt hebben.",
     "steps": [
-      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Nieuwe agent</strong>. Het tabblad <strong>Maken</strong> staat open.",
-      "Beschrijf de agent in de chat in je eigen woorden: waarvoor hij dient, met wie hij werkt en wat hij nooit mag doen.",
-      "De Agent Designer vraagt wat hij nog moet weten en vult naast de chat het <strong>Concept</strong> in: naam, rol, instructies, model, webtoegang en wie hem mag gebruiken.",
+      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent aannemen</strong>. <strong>Beschrijf de klus</strong> staat open.",
+      "Beschrijf de klus in de chat in je eigen woorden: wat er moet gebeuren, met wie de agent werkt en wat hij nooit mag doen.",
+      "De HR-manager vraagt wat ze nog moet weten en vraagt eventueel om te mogen kijken in een systeem dat je team heeft gekoppeld. Daarna raadt ze een kant-en-klare agent uit de Agent Store aan, of stelt ze een nieuwe samen en vult naast de chat het <strong>Concept</strong> in: naam, rol, instructies, model, webtoegang en voor wie hij werkt.",
       "Wijzig iets in het concept met <strong>Details bewerken</strong>, of blijf praten. <strong>Opnieuw beginnen</strong> wist het.",
-      "Klik op <strong>Agent maken</strong>. Je gesprek met de nieuwe agent opent en hij is klaar om te werken. Als het gesprek niet opent, kies dan <strong>Gesprek openen</strong> om het opnieuw te proberen met de agent die je al hebt gemaakt."
+      "Kies voor wie hij werkt, <strong>Alleen ik</strong> of <strong>Het hele team</strong>, en klik op <strong>Neem mij aan</strong>. Je gesprek met de nieuwe agent opent en hij is klaar om te werken. Als het gesprek niet opent, kies dan <strong>Gesprek openen</strong> om het opnieuw te proberen met de agent die je al hebt aangenomen."
     ],
-    "continue": "<strong>Doorgaan in de chat</strong> verplaatst het gesprek naar je eigen gesprek met de Agent Designer, met het concept erbij. Daar kan hij ook meerdere agents instellen die samenwerken, en het plan tonen voordat er iets wordt opgeslagen.",
-    "figureAlt": "Nieuwe agent op het tabblad Maken: de chat van de Agent Designer aan de ene kant en de concept-agent aan de andere",
-    "figureCaption": "Nieuwe agent → Maken. Het concept vult zich terwijl je de agent beschrijft.",
-    "phoneAlt": "Nieuwe agent op een telefoon, met de chat van de Agent Designer"
+    "continue": "<strong>Doorgaan in de chat</strong> verplaatst het gesprek naar je eigen gesprek met de HR-manager, met het concept erbij. Daar kan ze ook meerdere agents instellen die samenwerken, en het plan tonen voordat er iets wordt opgeslagen.",
+    "figureAlt": "Agent aannemen met Beschrijf de klus open: de chat van de HR-manager aan de ene kant en de concept-agent aan de andere",
+    "figureCaption": "Agent aannemen → Beschrijf de klus. Het concept vult zich terwijl je de klus beschrijft.",
+    "phoneAlt": "Agent aannemen op een telefoon, met de chat van de HR-manager"
   },
   "advanced": {
     "title": "Stel elke optie zelf in",
     "steps": [
-      "Open <strong>Nieuwe agent</strong> en kies het tabblad <strong>Geavanceerd</strong>.",
+      "Open <strong>Agent aannemen</strong> en kies <strong>Geavanceerd</strong>.",
       "Geef onder <strong>Identiteit</strong> een <strong>Naam</strong> en een <strong>Korte beschrijving</strong>, die naast zijn naam wordt getoond.",
       "Schrijf onder <strong>Wat hij doet</strong> de <strong>Instructies</strong>: waarvoor hij dient en hoe hij te werk moet gaan.",
       "Kies onder <strong>Model</strong> hoe capabel hij moet zijn.",
-      "Zet onder <strong>Toegang</strong> <strong>Gedeeld met het team</strong> aan voor een agent die je team in kanalen kan gebruiken, of laat het uit zodat alleen jij hem kunt gebruiken.",
-      "Schakel onder <strong>Tools en apps</strong> alles uit wat hij niet mag gebruiken en klik daarna op <strong>Agent maken</strong>. Je gesprek met de nieuwe agent opent."
+      "Kies voor wie hij werkt: <strong>Het hele team</strong> voor een agent die je team in kanalen kan gebruiken, of <strong>Alleen ik</strong> zodat alleen jij hem kunt gebruiken.",
+      "Schakel onder <strong>Tools en apps</strong> alles uit wat hij niet mag gebruiken en klik daarna op <strong>Neem mij aan</strong>. Je gesprek met de nieuwe agent opent."
     ],
     "note": "Ingebouwde tools staan aan tenzij je ze uitzet; gekoppelde apps en beschermde tools staan uit."
+  },
+  "hireFromStore": {
+    "title": "Een agent aannemen uit de Agent Store",
+    "intro": "De Agent Store bevat kant-en-klare agents die teams hebben gepubliceerd. Er een aannemen gaat sneller dan de klus helemaal zelf beschrijven.",
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> en zoek een agent die bij de klus past.",
+      "Open hem om te lezen wat hij doet. Onder <strong>Wat erbij zit</strong> staan zijn instructies, documenten en planningen, en onder <strong>Wat hij nodig heeft</strong> de toegang en apps die hij nog nodig heeft.",
+      "Klik op <strong>Neem mij aan</strong>.",
+      "Kies voor wie hij werkt: <strong>Alleen ik</strong> of <strong>Het hele team</strong>. Dit kan na het aannemen niet meer worden gewijzigd.",
+      "Kies zijn <strong>Model</strong> en klik daarna nogmaals op <strong>Neem mij aan</strong>."
+    ],
+    "result": "De agent komt als je eigen kopie, zonder geschiedenis en met uitgeschakelde planningen. Hij kan nog toegang of een gekoppelde app nodig hebben; op zijn pagina zie je wat er ontbreekt.",
+    "headOfHr": "Je kunt de HR-manager ook vertellen wat je nodig hebt. Ze kan in de Agent Store zoeken en in het gesprek een agent voor je aannemen."
   },
   "page": {
     "title": "De pagina van de agent",
@@ -69,7 +82,7 @@
     "figureAlt": "De pagina van een agent op het tabblad Info, met de rij tabbladen van Info tot Geavanceerd",
     "figureCaption": "De pagina van een agent. Elk tabblad is één onderdeel van de instellingen.",
     "assistantTitle": "Hulp krijgen bij het wijzigen van een agent",
-    "assistant": "Bij een agent die je beheert, open je <strong>Assistent</strong> helemaal rechts in de titelbalk, of via <strong>Meer paginacties</strong> op een klein scherm. De gemarkeerde <strong>Design Assistant</strong> opent eerst. Vraag hem de instructies, naam, rol, model of tools van de agent te wijzigen. Je kunt overschakelen naar <strong>Help</strong> voor geschreven uitleg of naar <strong>Assistent</strong> voor algemene hulp bij de pagina. Het paneel sluiten en weer openen keert terug naar Design Assistant en bewaart je gesprek en je onafgemaakte bericht. Design Assistant is beschikbaar zodra de instructies zijn geladen, behalve op Vaardigheden en Herinneringen."
+    "assistant": "Bij een agent die je beheert, open je <strong>Assistent</strong> helemaal rechts in de titelbalk, of via <strong>Meer paginacties</strong> op een klein scherm. De gemarkeerde <strong>HR-manager</strong> opent eerst. Vraag haar de instructies, naam, rol, model of tools van de agent te wijzigen. Je kunt overschakelen naar <strong>Help</strong> voor geschreven uitleg of naar <strong>Assistent</strong> voor algemene hulp bij de pagina. Het paneel sluiten en weer openen keert terug naar de HR-manager en bewaart je gesprek en je onafgemaakte bericht. De HR-manager is beschikbaar zodra de instructies zijn geladen, behalve op Vaardigheden en Herinneringen."
   },
   "instructions": {
     "title": "Vertel hem wat hij moet doen",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Privé</strong> — alleen jij kunt de agent zien en berichten sturen, en hij werkt alleen in je privégesprek met hem.",
       "<strong>Gedeeld</strong> — de agent kan in gedeelde kanalen werken. Mensen die die kanalen kunnen zien, kunnen hem vinden; mensen die daar kunnen posten, kunnen hem aanspreken. Voeg hem toe aan een kanaal via <strong>Details</strong> → <strong>Agents</strong> van het kanaal.",
-      "Of een agent privé of gedeeld is, wordt gekozen bij het maken en kan daarna niet meer worden gewijzigd."
+      "Voor wie een agent werkt, alleen voor jou of voor het hele team, kies je bij het aannemen en kan daarna niet meer worden gewijzigd."
     ],
     "ownershipIntro": "<strong>Geavanceerd</strong> → <strong>Toegang</strong> → <strong>Wie hem mag gebruiken</strong> zegt wie de agent beheert:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Eigenaarschap overdragen aan team</strong> — iedereen die de agent via een kanaal kan bereiken, kan dan zijn instructies, model, tools en limieten bewerken. Het staat als <strong>Van het team</strong>.",
       "<strong>Eigenaarschap overnemen</strong> — maakt een door het team beheerde agent weer van jou, zodat alleen jij en eigenaars en beheerders van de organisatie hem kunnen bewerken."
     ],
-    "store": "Om andere teams een kopie te geven, publiceer je hem in de <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publiceren maakt een voorbereide kopie: wie hem installeert, krijgt een eigen onafhankelijke agent, en jouw agent en zijn toegang blijven van jou.",
+    "store": "Om andere teams een kopie te geven, publiceer je hem in de <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong>). Publiceren maakt een voorbereide kopie: wie hem aanneemt, krijgt een eigen onafhankelijke agent, en jouw agent en zijn toegang blijven van jou.",
     "figureAlt": "Toegang van de agent, geopend vanuit Geavanceerd: wie hem mag gebruiken, wie hem mag wijzigen en de knop Eigenaarschap overdragen aan team",
     "figureCaption": "Toegang: wie de agent mag gebruiken en wie hem mag wijzigen."
   },
@@ -208,7 +221,7 @@
       "Druk op <strong>Specialist toevoegen</strong>. Later zet je <strong>Beschikbaar voor delegatie</strong> uit om hem geen werk meer te geven, of verwijder je hem via <strong>Verwijderen</strong> uit het team."
     ],
     "notes": [
-      "De Agent Designer kan met jou in zijn gesprek het hele team ontwerpen, en toont het diagram voordat het wordt opgeslagen.",
+      "De HR-manager kan met jou in haar gesprek het hele team ontwerpen, en toont het diagram voordat het wordt opgeslagen.",
       "Een coördinator geeft nooit zijn eigen toegang door. Elke specialist werkt met zijn eigen instelling en de toegang van de persoon die het vroeg.",
       "Voor één klus kan een agent ook een tijdelijke helper starten. Helpers verschijnen onder <strong>Geavanceerd</strong> → <strong>Activiteit</strong> → <strong>Helpers die hij startte</strong> en worden nooit in het team opgeslagen.",
       "Wanneer een klus loopt, selecteer je hem op het diagram om zijn vertakkingen te zien; <strong>Klus stoppen</strong> stopt hem."

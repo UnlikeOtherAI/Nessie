@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agenten",
-        "summary": "Erstellen Sie Agenten, sprechen Sie mit ihnen und lassen Sie sie nach Zeitplänen und Ereignissen arbeiten."
+        "summary": "Stellen Sie Agenten ein, sprechen Sie mit ihnen und lassen Sie sie nach Zeitplänen und Ereignissen arbeiten."
       },
       "projects": {
         "label": "Projekte und Boards",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agenten",
       "title": "Agenten",
-      "summary": "Erstellen Sie einen Agenten, erklären Sie seine Aufgabe und bestimmen Sie, welche Werkzeuge er nutzen darf und wer mit ihm arbeiten kann."
+      "summary": "Stellen Sie einen Agenten ein, erklären Sie seine Aufgabe und bestimmen Sie, welche Werkzeuge er nutzen darf und wer mit ihm arbeitet."
     },
     "agentConversations": {
       "navLabel": "Mit einem Agenten arbeiten",

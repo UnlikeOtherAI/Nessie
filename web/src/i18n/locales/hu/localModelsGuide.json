@@ -200,7 +200,7 @@
       "Ha a böngésző nem nyílik meg, olvassa el a párbeszédablakban a piros üzenetet. Az <strong>Újraellenőrzés</strong> megtartja az Ön által beírt nevet, és újra elvégzi az ellenőrzést. A számítógép-frissítés, a szerverkapcsolat és a fiókprobléma eltérő üzenetet ad.",
       "A kapcsolat a gazdaszolgáltatott Nessie-val is működik: a gazdaszolgáltatott Nessie nem jelentkezik be az OpenAI-ba, és nem kapja meg a ChatGPT-hitelesítő adatait. A számítógépnek bekapcsolva és kapcsolódva kell maradnia.",
       "Minden kapcsolatnak saját bejelentkezése van. A kijelentkezés eltávolítja az adott kapcsolat hitelesítő adatait erről a számítógépről. A háttérmunka kikapcsolva marad, amíg kifejezetten nem engedélyezi.",
-      "A modellválasztás a már ezt a kapcsolatot használó privát ügynökeire vonatkozik, beleértve a saját Személyi asszisztens- és Designer-beállításait is. Ha egy feladat használja a kapcsolatot, várja meg, amíg befejeződik, és válasszon újra. A modellválasztás nélküli kapcsolat megtartja az ügynökönkénti meglévő beállításokat.",
+      "A modellválasztás a már ezt a kapcsolatot használó privát ügynökeire vonatkozik, beleértve a saját Személyi asszisztens- és HR-vezető-beállításait is. Ha egy feladat használja a kapcsolatot, várja meg, amíg befejeződik, és válasszon újra. A modellválasztás nélküli kapcsolat megtartja az ügynökönkénti meglévő beállításokat.",
       "Ugyanezt a modellvezérlést megtalálja az <strong>Admin</strong> › <strong>Számítógépek</strong> menüpontban: nyissa meg a számítógépet és annak ChatGPT-csomagjait. A fiókhitelesítő adatai és az OpenAI-kérések a Nessie Computeren maradnak, amikor a modellt a Nessie-ben módosítja."
     ]
   },

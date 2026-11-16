@@ -200,7 +200,7 @@
       "Hvis browseren ikke åbner, så læs den røde besked i dialogen. <strong>Tjek igen</strong> beholder det navn, du skrev, og prøver kontrollen igen. En computeropdatering, serverforbindelse og kontoproblem har hver sin besked.",
       "Forbindelsen virker også med hostet Nessie: hostet Nessie logger ikke ind hos OpenAI og modtager ikke dine ChatGPT-legitimationsoplysninger. Din computer skal blive tændt og forbundet.",
       "Hver forbindelse har sit eget login. Når du logger ud, fjernes den forbindelses legitimationsoplysninger fra denne computer. Baggrundsarbejde forbliver slået fra, indtil du udtrykkeligt tillader det.",
-      "Modelvalget gælder for dine private agenter, der allerede bruger denne forbindelse, herunder dine egne valg for Personal Assistant og Designer. Hvis en opgave bruger forbindelsen, skal du vente, til den er færdig, og vælge igen. En forbindelse uden modelvalg beholder de eksisterende valg pr. agent.",
+      "Modelvalget gælder for dine private agenter, der allerede bruger denne forbindelse, herunder dine egne valg for Personal Assistant og HR-chef. Hvis en opgave bruger forbindelsen, skal du vente, til den er færdig, og vælge igen. En forbindelse uden modelvalg beholder de eksisterende valg pr. agent.",
       "Du kan nå den samme modelindstilling fra <strong>Admin</strong> › <strong>Computere</strong>: åbn computeren og dens ChatGPT-planer. Dine kontolegitimationsoplysninger og OpenAI-forespørgsler bliver på Nessie Computer, når du ændrer modellen i Nessie."
     ]
   },

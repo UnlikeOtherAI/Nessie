@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Luo agentti",
+    "title": "Palkkaa agentti",
     "steps": [
       "Valitse tiimin vaihtaja tiimi, jolle agentti työskentelee. Kaikki alla tapahtuu siinä tiimissä.",
-      "Avaa <strong>Ylläpito</strong> › <strong>Agentit</strong> ja paina <strong>Uusi agentti</strong>.",
-      "Kuvaile työ Agent Designerille, esimerkiksi: ”Jaettu agentti, joka tutkii pubeja listastamme Docsissa, säilyttää löydöksensä CRM:ssä ja valmistelee ensimmäisen sähköpostin, jonka tarkistamme. Se ei koskaan lähetä mitään.” Tee siitä <strong>Jaettu</strong>.",
-      "Tarkista nimi, ohjeet ja malli <strong>Luonnoksesta</strong> ja luo se. Se ilmestyy kohtaan <strong>Jaetut</strong>."
+      "Avaa <strong>Ylläpito</strong> › <strong>Agentit</strong> ja paina <strong>Palkkaa agentti</strong>.",
+      "Kuvaile työ HR-päällikölle, esimerkiksi: ”Jaettu agentti, joka tutkii pubeja listastamme Docsissa, säilyttää löydöksensä CRM:ssä ja valmistelee ensimmäisen sähköpostin, jonka tarkistamme. Se ei koskaan lähetä mitään.” Valitse <strong>Koko tiimi</strong>.",
+      "Tarkista nimi, ohjeet ja malli <strong>Luonnoksesta</strong> ja paina sitten <strong>Palkkaa minut</strong>. Se ilmestyy kohtaan <strong>Jaetut</strong>."
     ],
     "after": [
-      "Lisää agenttien luomisesta ja pystyttämisestä: <agents>Agentit</agents>."
+      "Lisää agenttien palkkaamisesta ja pystyttämisestä: <agents>Agentit</agents>."
     ]
   },
   "source": {

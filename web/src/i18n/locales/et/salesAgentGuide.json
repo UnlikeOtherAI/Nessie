@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Loo agent",
+    "title": "Palka agent",
     "steps": [
       "Kasuta meeskonnavahetajat, et valida meeskond, kellele agent töötab. Kõik allpool toimub selles meeskonnas.",
-      "Ava <strong>Admin</strong> › <strong>Agendid</strong> ja vajuta <strong>Uus agent</strong>.",
-      "Kirjelda töö agendi kujundajale, näiteks: „Jagatud agent, mis uurib pube meie nimekirjast Dokumentides, hoiab leitud CRM-is ja koostab meie kontrollimiseks esimese e-kirja. Ta ei saada kunagi midagi.“ Tee see <strong>Jagatuks</strong>.",
-      "Kontrolli nime, juhiseid ja mudelit jaotises <strong>Mustand</strong>, seejärel loo agent. See ilmub jaotisse <strong>Jagatud</strong>."
+      "Ava <strong>Admin</strong> › <strong>Agendid</strong> ja vajuta <strong>Palka agent</strong>.",
+      "Kirjelda töö personalijuhile, näiteks: „Jagatud agent, mis uurib pube meie nimekirjast Dokumentides, hoiab leitud CRM-is ja koostab meie kontrollimiseks esimese e-kirja. Ta ei saada kunagi midagi.“ Vali <strong>Kogu meeskond</strong>.",
+      "Kontrolli nime, juhiseid ja mudelit jaotises <strong>Mustand</strong>, seejärel vajuta <strong>Palka mind</strong>. See ilmub jaotisse <strong>Jagatud</strong>."
     ],
     "after": [
-      "Rohkem agentide loomise ja seadistamise kohta: <agents>Agendid</agents>."
+      "Rohkem agentide palkamise ja seadistamise kohta: <agents>Agendid</agents>."
     ]
   },
   "source": {

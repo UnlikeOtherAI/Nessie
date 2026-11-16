@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Ügynökök",
-        "summary": "Hozzon létre ügynököket, beszéljen velük, és dolgoztassa őket ütemezések és események szerint."
+        "summary": "Vegyen fel ügynököket, beszéljen velük, és dolgoztassa őket ütemezések és események szerint."
       },
       "projects": {
         "label": "Projektek és táblák",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Ügynökök",
       "title": "Ügynökök",
-      "summary": "Hozzon létre egy ügynököt, mondja el neki a feladatát, és válassza ki, mit használhat és ki dolgozhat vele."
+      "summary": "Vegyen fel egy ügynököt, mondja el neki a feladatát, és válassza ki, mit használhat és ki dolgozik vele."
     },
     "agentConversations": {
       "navLabel": "Munka egy ügynökkel",

@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Jede Karte wird einmal beantwortet. Eine Karte, auf die niemand antwortet, läuft ab, und es geschieht nichts.",
-      "Manche Karten bieten mehr als eine Antwort. Der Vorschlag des Agent Designers etwa hat <strong>Annehmen</strong>, <strong>Bearbeiten</strong> und <strong>Ablehnen</strong>.",
+      "Manche Karten bieten mehr als eine Antwort. Der Vorschlag der HR-Leitung etwa hat <strong>Mich einstellen</strong>, <strong>Bearbeiten</strong> und <strong>Ablehnen</strong>.",
       "Sind Sie die Person, die genehmigen muss, kann aber diese Unterhaltung nicht sehen, erscheint die Karte zusätzlich in Ihrer Unterhaltung mit dem Personal Assistant.",
       "Bei E-Mails aus Ihrem eigenen Gmail speichert <strong>Genehmigen und nicht mehr fragen</strong> oder <strong>Vor dem Senden von E-Mails nicht mehr fragen</strong> (<strong>für heute</strong>, <strong>für 30 Tage</strong> oder <strong>bis ich es ausschalte</strong>) eine Regel. Sie nehmen sie unter <strong>Verbundene Konten</strong> wieder zurück. Sie gilt nie für einen Zeitplan oder eine Automatisierung.",
       "Eine gesonderte Liste der Freigaben gibt es nicht. Sie befinden sich immer in der Unterhaltung, aus der sie stammen."
     ],
-    "figureAlt": "Eine Karte des Agent Designers, die einen Vertriebsagenten vorschlägt, mit Annehmen, Bearbeiten und Ablehnen",
+    "figureAlt": "Eine Karte der HR-Leitung, die einen Vertriebsagenten vorschlägt, mit Mich einstellen, Bearbeiten und Ablehnen",
     "figureCaption": "Eine Karte ist Frage und Antwort zugleich, an einem Ort."
   },
   "cards": {

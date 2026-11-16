@@ -92,11 +92,11 @@
   "triage": {
     "title": "Triager nye GitHub-saker",
     "text": [
-      "Be din CTO eller Agent Designer om å triagere nye saker fra et tilkoblet GitHub-depot. Si hvilken tavle som skal brukes, hvordan etiketter og prioritet skal velges, og når et duplikat kan lukkes. For eksempel: «For nye Kelpie-saker, sett etikett på feil og funksjonsønsker, sett prioritet, og koble til og lukk ekte duplikater. La usikre duplikater stå åpne. Kun triagering; ikke implementer noe.» Agenten finner prosjektet, depotet og sin egen identitet for deg; du trenger ikke å oppgi interne ID-er."
+      "Be din CTO eller HR-sjefen om å triagere nye saker fra et tilkoblet GitHub-depot. Si hvilken tavle som skal brukes, hvordan etiketter og prioritet skal velges, og når et duplikat kan lukkes. For eksempel: «For nye Kelpie-saker, sett etikett på feil og funksjonsønsker, sett prioritet, og koble til og lukk ekte duplikater. La usikre duplikater stå åpne. Kun triagering; ikke implementer noe.» Agenten finner prosjektet, depotet og sin egen identitet for deg; du trenger ikke å oppgi interne ID-er."
     ],
     "steps": [
       "Koble til depotet under <strong>Tavleinnstillinger…</strong> → <strong>Tilkoblede kilder</strong> med <strong>Lesing og skriving</strong>. Nessie registrerer live-oppdateringer når den tilkoblede GitHub-kontoen tillater webhooks.",
-      "En eier eller administrator i organisasjonen må be om regelen. I en direkte samtale kan CTO-en sette opp sine egne utløsere når eieren har slått på tillatelsen <strong>Prosjektoperatør</strong>. Eller be Agent Designer om å sette opp CTO-en. CTO-en må allerede være medlem av en offentlig kanal i prosjektet og ha de sakverktøyene den trenger.",
+      "En eier eller administrator i organisasjonen må be om regelen. I en direkte samtale kan CTO-en sette opp sine egne utløsere når eieren har slått på tillatelsen <strong>Prosjektoperatør</strong>. Eller be HR-sjefen om å sette opp CTO-en. CTO-en må allerede være medlem av en offentlig kanal i prosjektet og ha de sakverktøyene den trenger.",
       "Agenten svarer med en lenke til den lagrede utløseren. Åpne den for å se depotet, instruksjonene og målet. Den samme regelen ligger under <strong>Admin</strong> → <strong>Automatisering</strong>, med hendelsen <strong>Ny GitHub-sak</strong>. Sett på pause eller rediger den der, eller be agenten om det."
     ],
     "after": [

@@ -92,11 +92,11 @@
   "triage": {
     "title": "Triagera nya GitHub-ärenden",
     "text": [
-      "Be din CTO eller Agent Designer att triagera nya ärenden från ett anslutet GitHub-förråd. Säg vilken tavla som ska användas, hur etiketter och prioritet ska väljas, och när ett dubblettärende får stängas. Till exempel: ”För nya Kelpie-ärenden, sätt etiketter på buggar och funktionsönskemål, sätt prioritet, och länka och stäng verkliga dubbletter. Lämna osäkra dubbletter öppna. Triagera bara; implementera inget.” Agenten tar reda på projektet, förrådet och sin egen identitet åt dig; du behöver inte ange interna id:n."
+      "Be din CTO eller HR-chefen att triagera nya ärenden från ett anslutet GitHub-förråd. Säg vilken tavla som ska användas, hur etiketter och prioritet ska väljas, och när ett dubblettärende får stängas. Till exempel: ”För nya Kelpie-ärenden, sätt etiketter på buggar och funktionsönskemål, sätt prioritet, och länka och stäng verkliga dubbletter. Lämna osäkra dubbletter öppna. Triagera bara; implementera inget.” Agenten tar reda på projektet, förrådet och sin egen identitet åt dig; du behöver inte ange interna id:n."
     ],
     "steps": [
       "Anslut förrådet under <strong>Tavlans inställningar…</strong> → <strong>Anslutna källor</strong> med <strong>Läs och skriv</strong>. Nessie registrerar live-uppdateringar när det anslutna GitHub-kontot tillåter webhooks.",
-      "En ägare eller administratör i organisationen måste begära regeln. I en direkt konversation kan CTO:n konfigurera sina egna utlösare när dess ägare har aktiverat behörigheten <strong>Projektoperatör</strong>. Eller be Agent Designer konfigurera CTO:n. CTO:n måste redan tillhöra en offentlig kanal i projektet och ha de ärendeverktyg den behöver.",
+      "En ägare eller administratör i organisationen måste begära regeln. I en direkt konversation kan CTO:n konfigurera sina egna utlösare när dess ägare har aktiverat behörigheten <strong>Projektoperatör</strong>. Eller be HR-chefen konfigurera CTO:n. CTO:n måste redan tillhöra en offentlig kanal i projektet och ha de ärendeverktyg den behöver.",
       "Agenten svarar med en länk till den sparade utlösaren. Öppna den för att granska förrådet, instruktionerna och målet. Samma regel finns under <strong>Admin</strong> → <strong>Automatiseringar</strong>, med händelsen <strong>Nytt GitHub-ärende</strong>. Pausa eller redigera den där, eller be agenten."
     ],
     "after": [

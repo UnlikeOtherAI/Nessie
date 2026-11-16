@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Sentry sorunlarını hata görevlerine dönüştürün",
     "steps": [
-      "Proje panonuzda izlediğiniz alanlar için üç epik oluşturun, örneğin Bugs - Admin, Bugs - API ve Bugs - Apps. Ayıklama için bir ajan oluşturun ve modelini seçin.",
+      "Proje panonuzda izlediğiniz alanlar için üç epik oluşturun, örneğin Bugs - Admin, Bugs - API ve Bugs - Apps. Ayıklama için bir ajan işe alın ve modelini seçin.",
       "Ajanın sayfasını açın → <strong>Tetikleyiciler</strong> → <strong>Kendin bir tetikleyici ekle</strong>. <strong>Webhook</strong>’u, ardından <strong>Webhook kaynağı</strong> altında <strong>Sentry</strong>’yi seçin.",
       "<strong>Nessie projesini</strong>, <strong>Pano</strong>yu ve Bug <strong>Görev türü</strong>nü seçin. <strong>Sentry projelerini epiklere yönlendir</strong> altında her Sentry proje kısa adını girin ve epikini seçin.",
       "Trafiği sınırlamak için <strong>Yeni ve yinelenen sorunlar</strong> seçeneğini tutun. <strong>Her hata olayı</strong> seçeneği Sentry Business ya da Enterprise planını ve bir hata webhook aboneliğini gerektirir.",

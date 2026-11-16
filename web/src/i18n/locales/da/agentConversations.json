@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Hvert kort besvares én gang. Et kort, ingen besvarer, udløber, og intet sker.",
-      "Nogle kort tilbyder mere end ét svar. Agentdesignerens forslag har fx <strong>Accepter</strong>, <strong>Rediger</strong> og <strong>Afvis</strong>.",
+      "Nogle kort tilbyder mere end ét svar. HR-chefens forslag har fx <strong>Ansæt mig</strong>, <strong>Rediger</strong> og <strong>Afvis</strong>.",
       "Hvis du er den person, der skal godkende, men ikke kan se den samtale, kommer kortet også til din Personlige assistent-samtale.",
       "For mail fra din egen Gmail gemmer <strong>Godkend, og spørg ikke igen</strong> eller <strong>Stop med at spørge før afsendelse af mail</strong> (<strong>for i dag</strong>, <strong>for 30 dage</strong> eller <strong>indtil jeg slår det fra</strong>) en regel. Du kan tage den tilbage under <strong>Forbundne konti</strong>. Den gælder aldrig for en plan eller en automatisering.",
       "Der findes ingen særskilt liste over godkendelser. De ligger altid i den samtale, de kom fra."
     ],
-    "figureAlt": "Et kort fra Agentdesigneren, der foreslår en salgsagent, med Accepter, Rediger og Afvis",
+    "figureAlt": "Et kort fra HR-chefen, der foreslår en salgsagent, med Ansæt mig, Rediger og Afvis",
     "figureCaption": "Et kort er spørgsmålet og svaret samlet ét sted."
   },
   "cards": {

@@ -200,7 +200,7 @@
       "Kui brauser ei avane, loe dialoogi punast teadet. <strong>Kontrolli uuesti</strong> säilitab sinu sisestatud nime ja kordab kontrolli. Arvuti uuendus, serveriühendus ja konto probleem annavad erinevaid teateid.",
       "Ühendus töötab ka hostitud Nessiega: hostitud Nessie ei logi OpenAI-sse sisse ega saa sinu ChatGPT mandaate. Sinu arvuti peab jääma sisselülitatuks ja ühendatuks.",
       "Igal ühendusel on oma sisselogimine. Väljalogimine eemaldab selle ühenduse mandaadid sellest arvutist. Taustatöö jääb välja lülitatuks, kuni sa selle eraldi lubad.",
-      "Mudeli valik kehtib sinu privaatsetele agentidele, kes juba seda ühendust kasutavad, sealhulgas sinu Personal Assistanti ja Designeri valikutele. Kui ülesanne kasutab ühendust, oota, kuni see lõpeb, ja vali siis uuesti. Ühendus ilma mudeli valikuta säilitab olemasolevad agendipõhised valikud.",
+      "Mudeli valik kehtib sinu privaatsetele agentidele, kes juba seda ühendust kasutavad, sealhulgas sinu Personal Assistanti ja personalijuhi valikutele. Kui ülesanne kasutab ühendust, oota, kuni see lõpeb, ja vali siis uuesti. Ühendus ilma mudeli valikuta säilitab olemasolevad agendipõhised valikud.",
       "Sama mudeli juhtimise leiad jaotisest <strong>Admin</strong> › <strong>Arvutid</strong>: ava arvuti ja tema ChatGPT paketid. Sinu konto mandaadid ja OpenAI päringud jäävad Nessie Computeri juurde, kui muudad Nessies mudelit."
     ]
   },

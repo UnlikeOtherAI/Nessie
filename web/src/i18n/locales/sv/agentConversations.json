@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Varje kort besvaras en gång. Ett kort som ingen svarar på löper ut, och ingenting händer.",
-      "Vissa kort erbjuder mer än ett svar. Agent Designers förslag har till exempel <strong>Acceptera</strong>, <strong>Redigera</strong> och <strong>Neka</strong>.",
+      "Vissa kort erbjuder mer än ett svar. HR-chefens förslag har till exempel <strong>Anställ mig</strong>, <strong>Redigera</strong> och <strong>Neka</strong>.",
       "Om du är den person som ska godkänna men inte kan se den konversationen kommer kortet också till din konversation med din personliga assistent.",
       "För e-post från ditt egna Gmail sparar <strong>Godkänn och fråga inte igen</strong> eller <strong>Sluta fråga innan e-post skickas</strong> (<strong>för idag</strong>, <strong>i 30 dagar</strong> eller <strong>tills jag stänger av det</strong>) en regel. Du kan ta tillbaka den under <strong>Anslutna konton</strong>. Den gäller aldrig ett schema eller en automatisering.",
       "Det finns ingen separat lista över godkännanden. De finns alltid i den konversation de kom från."
     ],
-    "figureAlt": "Ett kort från Agent Designer som föreslår en säljagent, med Acceptera, Redigera och Neka",
+    "figureAlt": "Ett kort från HR-chefen som föreslår en säljagent, med Anställ mig, Redigera och Neka",
     "figureCaption": "Ett kort är frågan och svaret på samma ställe."
   },
   "cards": {

@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Çdo kartelë përgjigjet vetëm një herë. Një kartelë që askush nuk e përgjigjet skadon, dhe nuk ndodh asgjë.",
-      "Disa kartela ofrojnë më shumë se një përgjigje. Propozimi i Dizajnuesit të agjentëve, për shembull, ka <strong>Prano</strong>, <strong>Redakto</strong> dhe <strong>Refuzo</strong>.",
+      "Disa kartela ofrojnë më shumë se një përgjigje. Propozimi i Drejtuesit të HR-së, për shembull, ka <strong>Më punëso</strong>, <strong>Redakto</strong> dhe <strong>Refuzo</strong>.",
       "Nëse jeni personi që duhet të miratojë por nuk e shihni atë bisedë, kartela vjen edhe te biseda e Asistentit tuaj personal.",
       "Për emailin nga Gmail-i juaj, <strong>Miro dhe mos pyet përsëri</strong> ose <strong>Ndalo së pyeturi para dërgimit të emailit</strong> (<strong>për sot</strong>, <strong>për 30 ditë</strong> ose <strong>deri sa ta fik unë</strong>) ruan një rregull. Mund ta anuloni te <strong>Llogaritë e lidhura</strong>. Nuk zbatohet kurrë për një orar ose automatizim.",
       "Nuk ka listë të veçantë miratimesh. Ato janë gjithmonë në bisedën nga erdhën."
     ],
-    "figureAlt": "Një kartelë nga Dizajnuesi i agjentëve që propozon një agjent shitjesh, me Prano, Redakto dhe Refuzo",
+    "figureAlt": "Një kartelë nga Drejtuesi i HR-së që propozon një agjent shitjesh, me Më punëso, Redakto dhe Refuzo",
     "figureCaption": "Një kartelë është pyetja dhe përgjigjja në një vend."
   },
   "cards": {

@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Gjør Sentry-feil om til feilsaker",
     "steps": [
-      "Opprett tre epics på prosjekttavlen for områdene du overvåker, for eksempel Feil – Admin, Feil – API og Feil – Apper. Opprett en agent for triagering og velg modellen.",
+      "Opprett tre epics på prosjekttavlen for områdene du overvåker, for eksempel Feil – Admin, Feil – API og Feil – Apper. Ansett en agent for triagering og velg modellen.",
       "Åpne agentens side → <strong>Utløsere</strong> → <strong>Legg til en utløser selv</strong>. Velg <strong>Webhook</strong>, deretter <strong>Sentry</strong> under <strong>Webhook-kilde</strong>.",
       "Velg <strong>Nessie-prosjektet</strong>, <strong>Tavle</strong> og <strong>Sakstype</strong> Feil. Skriv inn slugen for hvert Sentry-prosjekt under <strong>Send Sentry-prosjekter til epics</strong>, og velg epicen for hvert av dem.",
       "Behold <strong>Nye og tilbakevendte saker</strong> for å begrense trafikken. <strong>Hver feilhendelse</strong> krever Sentry Business eller Enterprise og et abonnement på feilwebhooks.",
