@@ -13,6 +13,10 @@ bootstraps a local owner, and seeds 300 named agents plus projects, rooms, peopl
 and messages. It signs in through the bootstrap/session APIs and gives Chromium
 that session in the admin's normal localStorage key. No browser request is mocked.
 To do is enabled on the seeded ordinary agent so its list really loads.
+The existing real-store HTTP model fixture supplies deterministic model metadata
+and inference if the worker asks; API routes, database, queue and browser stay real.
+Missing private dependency exports are prepared with the repository's audited
+`scripts/prepare-private-git-packages.mjs` recipe, without enabling lifecycle hooks.
 
 The API and preview processes, browser, Postgres container and anonymous volumes,
 and temporary uploaded bytes are removed in `finally`, including on failure.
@@ -29,12 +33,18 @@ window, including failed or cancelled attempts. Budget comes from
 and sorted query parameters; distinct cursors are distinct requests. Repeats
 fail cold/tab windows even below budget. Idle permits repeated polling within
 its four-request allowance. Images and stream connections have separate columns;
-admin static resources do not count. HTTP errors, unfinished calls and missing
+admin static resources do not count. API HTTP errors, unfinished calls and missing
 `Server-Timing` also fail, so a broken page cannot pass by fetching less.
+Fetch-based avatar relays, including normal no-picture 404s, count as images;
+avatar mutations remain API calls. API traffic is scoped to this stack's two origins.
+`dbOperations` sums the Prisma-operation counts reported by the API; `maxRequestMs`
+is the slowest browser API request in the window. These are diagnostic columns,
+not replacements for the server's per-endpoint query assertions.
 
-`result.json` preserves every request's key, resource classification, start time,
-duration, HTTP status, failure and raw `Server-Timing`. Times use the runner's
-monotonic clock in milliseconds. Counts, rather than wall time on a busy machine,
+`result.json` preserves every request's key, resource classification, Chromium
+network timing fields, duration, HTTP status, failure and raw `Server-Timing`.
+Runner event timestamps use a monotonic millisecond clock; durations use Chromium's
+`responseEnd` where available. Counts, rather than wall time on a busy machine,
 are the gate. A page is ready when its configured content is visible, followed
 by a one-second quiet API window (15-second deadline); SSE is excluded from that
 wait. Cold pages use new browser contexts. Tabs start from a warmed About page,
@@ -42,6 +52,8 @@ then click the actual strip and return via About. No navigation uses a dev build
 
 Set `REQUEST_BUDGET_RUNS=3` for three walks in one stack to reveal count spread.
 The process exits 1 if any row fails, retaining all measured rows.
+Idle counts starts within exactly 60 seconds; response draining does not extend
+that window. Counter checks run with `node admin/e2e/request-budget/check.mjs`.
 
 ## Identity-provider limitation
 
@@ -57,11 +69,18 @@ attempts by path (including retries and shared calls), take snapshots per window
 and distinguish cold process admission from warm reuse. This tranche changes no
 product transport or authentication to make a fake reachable.
 
+Provider counts also have a server-side home in the HTTP burst assertions in
+`api/test/uoa-request-read.test.ts`. Selected-team boot uses reusable admission;
+org-only recovery routes retain their per-request `/org/me` read under
+[session assurance](../standards/uoa-session-assurance.md). A warm-boot target
+must not be interpreted as permission to cache those recovery reads.
+
 ## Add a page
 
 Add an entry to `budgets.json`: unique `id`, `kind: "cold"`, `path`, a Playwright
 `ready` selector for loaded content, and `maxRequests`. `:id` expands to the seeded
-ordinary agent. Tab entries name the URL tab value in `tab` and its accessible `label`, with
+ordinary agent. Tab entries name the URL tab value in `tab`, its accessible `label`,
+and a `ready` selector for mounted content, with
 `maxRequests` and `maxReturnRequests`; idle entries supply `durationMs`.
 For sign-in or team switching, add a new explicit action kind to the runner,
 seed its prerequisite outside the measurement window, then observe before the
@@ -76,3 +95,12 @@ uoaCalls }` after `app.inject()`, including admission, and rejects missing spans
 use an observed Prisma client and normal `safeFetch` as its inline documentation
 describes. Prisma operations are counted, not individual SQL statements generated
 inside one operation. Separate scopes remain independent under concurrency.
+
+For an actual SQL-statement budget, construct one `createPrismaQueryCounter(prisma)`
+per isolated Prisma client with query-event logging enabled. It serializes its
+measurements and drains events with excluded marker queries before/after each
+operation, so delayed relation statements are counted. Never share that client
+with unrelated requests or background workers. It also returns the operation's
+request-scoped UOA count. Disconnect the client when the test finishes.
+When wrapping `app.inject()`, take UOA calls from `requestQueryCount` on its
+response header instead: Fastify creates a child request scope of its own.

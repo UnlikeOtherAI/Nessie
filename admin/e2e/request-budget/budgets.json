@@ -1,13 +1,71 @@
 {
   "version": 1,
   "pages": [
-    { "id": "agents", "kind": "cold", "path": "/admin/agents", "ready": "text=Budget Agent 000", "maxRequests": 8 },
-    { "id": "about", "kind": "cold", "path": "/admin/agents/:id", "ready": "[data-testid=agent-tab-about]", "maxRequests": 8 },
-    { "id": "skills", "kind": "tab", "tab": "skills", "label": "Skills", "maxRequests": 1, "maxReturnRequests": 0 },
-    { "id": "todos", "kind": "tab", "tab": "todos", "label": "To do", "maxRequests": 1, "maxReturnRequests": 0 },
-    { "id": "sub-agents", "kind": "tab", "tab": "sub-agents", "label": "Sub-agents", "maxRequests": 1, "maxReturnRequests": 0 },
-    { "id": "triggers", "kind": "tab", "tab": "schedule", "label": "Triggers", "maxRequests": 1, "maxReturnRequests": 0 },
-    { "id": "advanced", "kind": "tab", "tab": "advanced", "label": "Advanced", "maxRequests": 1, "maxReturnRequests": 0 },
-    { "id": "idle", "kind": "idle", "durationMs": 60000, "maxRequests": 4, "allowRepeats": true }
+    {
+      "id": "agents",
+      "kind": "cold",
+      "path": "/admin/agents",
+      "ready": "text=Budget Agent 000",
+      "maxRequests": 8
+    },
+    {
+      "id": "about",
+      "kind": "cold",
+      "path": "/admin/agents/:id",
+      "ready": "[data-testid=agent-tab-about]",
+      "maxRequests": 8
+    },
+    {
+      "id": "skills",
+      "kind": "tab",
+      "tab": "skills",
+      "label": "Skills",
+      "ready": "[data-testid=agent-tab-skills] input",
+      "maxRequests": 1,
+      "maxReturnRequests": 0
+    },
+    {
+      "id": "todos",
+      "kind": "tab",
+      "tab": "todos",
+      "label": "To-dos",
+      "ready": "[data-testid=agent-todos-tab]",
+      "maxRequests": 1,
+      "maxReturnRequests": 0
+    },
+    {
+      "id": "sub-agents",
+      "kind": "tab",
+      "tab": "sub-agents",
+      "label": "Sub-agents",
+      "ready": "[data-testid=agent-tab-sub-agents] >> text=No specialists yet.",
+      "maxRequests": 1,
+      "maxReturnRequests": 0
+    },
+    {
+      "id": "triggers",
+      "kind": "tab",
+      "tab": "schedule",
+      "label": "Triggers",
+      "ready": "[data-testid=agent-trigger-panel]",
+      "maxRequests": 1,
+      "maxReturnRequests": 0
+    },
+    {
+      "id": "advanced",
+      "kind": "tab",
+      "tab": "advanced",
+      "label": "Advanced",
+      "ready": "[data-testid=agent-advanced-documents]",
+      "maxRequests": 1,
+      "maxReturnRequests": 0
+    },
+    {
+      "id": "idle",
+      "kind": "idle",
+      "durationMs": 60000,
+      "maxRequests": 4,
+      "allowRepeats": true
+    }
   ]
 }
