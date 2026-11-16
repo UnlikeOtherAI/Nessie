@@ -5,6 +5,7 @@ import { AgentAccessUnavailableError, consumeActorHumanAuthority, prepareDerived
 
 import { agentActivityChannelWhere, mapEntitledAgentRecords, type AgentRecordReadOptions } from './agent-activity.js'
 import { agentOwnerPrincipalSelect, readAgentAvatarBackgroundColor, resolveAgentOwner } from './agent-record.js'
+import { readAgentListRows } from './agent-list-row-read.js'
 
 /**
  * The agents a person is entitled to see, as `GET /api/agents` answers it and
@@ -301,9 +302,8 @@ const listByName = async (
     where: { AND: [where, boundary] }, take: query.limit + 1,
     orderBy: [{ listSortName: backward ? 'desc' : 'asc' }, { id: backward ? 'desc' : 'asc' }],
   } satisfies Prisma.AgentFindManyArgs
-  const count = prisma.agent.count({ where })
   if (query.catalogue) {
-    const [total, records] = await Promise.all([count, prisma.agent.findMany({ ...read,
+    const [total, records] = await Promise.all([prisma.agent.count({ where }), prisma.agent.findMany({ ...read,
       include: agentEntitlementInclude(scope), omit: LIST_ROW_OMIT,
     })])
     const page = buildPageWith({ rows: records.map(row => ({ ...row, sortName: row.listSortName })),
@@ -311,18 +311,7 @@ const listByName = async (
     return { meta: page.meta, availabilityAgents: [],
       data: await mapEntitledAgentRecords(prisma, page.data, scope, LIST_ROW) }
   }
-  const [total, rows] = await Promise.all([
-    count,
-    prisma.agent.findMany({ ...read,
-      select: {
-        id: true, name: true, role: true, status: true, ownerUserId: true,
-        ownerPrincipal: agentOwnerPrincipalSelect(scope.organizationId),
-        agentKind: true, systemManaged: true, systemSlug: true, visibility: true,
-        provider: true, model: true, teamId: true, localInferenceBindingId: true, avatarAttachmentId: true,
-        avatarBackgroundColor: true, listSortName: true,
-      },
-    }),
-  ])
+  const { total, rows } = await readAgentListRows(prisma, where, scope.organizationId, query.limit, backward, cursor)
   const keyed = rows.map(row => ({ ...row, sortName: row.listSortName }))
   const page = buildPageWith({ rows: keyed, total, limit: query.limit, direction: query.direction,
     hasCursor: Boolean(cursor) }, encodeNameCursor)
