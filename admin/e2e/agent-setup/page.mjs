@@ -110,14 +110,14 @@ try {
     if (phase === 'after' && await open(profile, 'personal=1&current=personal')) {
       await page.locator('#agent-system-prompt').waitFor({ state: 'visible' })
       const more = page.getByTestId('agent-model-more')
-      const inventoryReads = () => page.evaluate(() => window.__agentSetupFixture.reads.filter(path =>
+      const inventoryReads = () => page.evaluate(() => window.__agentPageReads.filter(path =>
         ['/api/local-inference/hosts', '/api/executors'].includes(new URL(path, location.origin).pathname)))
       assert.deepEqual(await inventoryReads(), [], 'a closed local-model notice must not read inventories')
       assert.equal(await more.locator('#agent-custom-model').count(), 1, 'the draft control stays mounted')
       await more.locator('summary').click()
       await more.locator('#agent-custom-model').waitFor({ state: 'visible' })
       await page.waitForFunction(() => ['/api/local-inference/hosts', '/api/executors'].every(path =>
-        window.__agentSetupFixture.reads.some(read => new URL(read, location.origin).pathname === path)))
+        window.__agentPageReads.some(read => new URL(read, location.origin).pathname === path)))
       await more.locator('summary').click()
       assert.equal(await more.locator('#agent-custom-model').count(), 1, 'closing the fold retains its fields')
     }
