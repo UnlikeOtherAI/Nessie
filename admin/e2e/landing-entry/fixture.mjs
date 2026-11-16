@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 
 export const APP = 'https://nessie.test'
 export const TENANT = 'https://rafiki.nessie.test'
@@ -102,11 +103,16 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
         { label: 'UnlikeOtherAI', orgName: 'UnlikeOtherAI', active: needsAuthorization,
           href: SOURCE_DESTINATION, entryHref: null },
       ] })
-      if (path === '/api/auth/me') {
+      if (path === '/api/auth/me' || path === '/api/shell/boot') {
         if (headers.authorization === `Bearer ${TOKEN_B}`) counters.unrelatedReads++
         if (![TOKEN_A, TOKEN_TARGET].some(token => headers.authorization === `Bearer ${token}`)) return refusal(route)
         assert.equal(headers.authorization, `Bearer ${serverTeam === 'target' ? TOKEN_TARGET : TOKEN_A}`)
-        return json(route, product.me())
+        if (path === '/api/auth/me') return json(route, product.me())
+        const host = url.searchParams.get('host')
+        const team = host === new URL(SOURCE_TENANT).hostname ? SOURCE
+          : host === new URL(TENANT).hostname ? TARGET : null
+        return json(route, shellBootFixture(product.me(), { tenantTeam: { team: team
+          ? { externalOrgId: team.organizationId, externalTeamId: team.teamId } : null } }))
       }
       if (path === '/api/auth/refresh') {
         const body = request.postDataJSON()
