@@ -252,8 +252,9 @@ const listTabWhere = (tab: AgentListTab): Prisma.AgentWhereInput => tab === 'min
 export const listAgentsPage = async (
   prisma: PrismaClient, scope: AgentEntitlementScope,
   tab: AgentListTab, query: AgentListQuery = {},
+  verified?: LiveEntitlements,
 ) => {
-  const prepared = await prepareAgentEntitlementScope(prisma, { ...scope, includeSystemManaged: true })
+  const prepared = await prepareAgentEntitlementScope(prisma, { ...scope, includeSystemManaged: true }, verified)
   const limit = resolvePageLimit(query.limit)
   if (!prepared) {
     const empty = buildPage({ rows: [], total: 0, limit,
@@ -272,7 +273,7 @@ export const listAgentsPage = async (
   }
   const backward = query.direction === 'backward'
   if (tab === 'all') {
-    const page = await listByName(prisma, where, scope, { ...query, limit })
+    const page = await listByName(prisma, where, prepared, { ...query, limit })
     return page
   }
   const cursor = decodeKeysetCursor(query.cursor)
@@ -282,12 +283,12 @@ export const listAgentsPage = async (
   ] } : {}
   const [total, rows] = await prisma.$transaction([
     prisma.agent.count({ where }),
-    prisma.agent.findMany({ where: { AND: [where, boundary] }, include: agentEntitlementInclude(scope),
+    prisma.agent.findMany({ where: { AND: [where, boundary] }, include: agentEntitlementInclude(prepared),
       omit: LIST_ROW_OMIT, take: limit + 1,
       orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }] }),
   ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
   const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
-  return { meta: page.meta, data: await mapEntitledAgentRecords(prisma, page.data, scope, LIST_ROW) }
+  return { meta: page.meta, data: await mapEntitledAgentRecords(prisma, page.data, prepared, LIST_ROW) }
 }
 
 /**

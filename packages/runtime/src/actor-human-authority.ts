@@ -5,7 +5,8 @@ import type { HumanAuthorityAdmission, HumanAuthorityAdmissionDb, HumanAuthority
 // Immutable private key only: no process-global authority registry or state.
 const authorityCarrier = Symbol('nessie.actor-human-authority')
 type Carrier = { readonly admission: HumanAuthorityAdmission; readonly receipt: HumanAuthorityReceipt;
-  readonly scope: HumanAuthorityScope; readonly binding: string }
+  readonly scope: HumanAuthorityScope; readonly binding: string;
+  readonly readDecision: Extract<HumanAuthorityDecision, { status: 'allowed' }>; readonly readBy: number }
 type CarriedActor = AuthorizedActionContext & { [authorityCarrier]?: Carrier }
 
 const scopeOf = (actor: AuthorizedActionContext): HumanAuthorityScope | null => {
@@ -49,9 +50,23 @@ export const prepareActorHumanAuthority = async (
   if (scope.uoaIdentity) Object.freeze(scope.uoaIdentity)
   Object.freeze(scope)
   const carrier: Carrier = Object.freeze({ admission, receipt: prepared.receipt,
-    scope, binding: bindingOf(actor, scope) })
+    scope, binding: bindingOf(actor, scope), readDecision: prepared.decision,
+    readBy: Math.min(Date.now() + 60_000, prepared.decision.recheckBy?.getTime() ?? Infinity) })
   const actorContext: CarriedActor = { ...actor, [authorityCarrier]: carrier }
   return { decision: prepared.decision, actorContext }
+}
+
+/** Read-only members of the same admitted request reuse its exact human/team decision.
+ * Mutations still consume the receipt under their locks. This never renews its deadline,
+ * grants another scope, survives serialization, or admits a later HTTP request.
+ */
+export const readPreparedActorHumanEntitlements = (actor: AuthorizedActionContext) => {
+  const carrier = (actor as CarriedActor)[authorityCarrier]
+  const scope = scopeOf(actor)
+  if (!carrier || !scope || carrier.readBy <= Date.now()
+    || bindingOf(actor, scope) !== carrier.binding) return undefined
+  const live = carrier.readDecision.entitlements
+  return live.kind === 'uoa' ? { ...live, teamIds: [...live.teamIds], teamRoles: { ...live.teamRoles } } : { ...live }
 }
 
 /** Under-lock use performs only same-factory receipt consumption and custody checks. */

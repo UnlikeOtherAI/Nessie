@@ -3,6 +3,7 @@ import { hydrateAgentOwnerNames } from '../services/agent-owner-display.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
+import { readPreparedActorHumanEntitlements } from '@nessie/runtime'
 import { agentActivityChannelWhere, findEntitledAgent, listAgentsForUser, listAgentsPage, prepareAgentEntitlementScope } from '@nessie/team-admin'
 import { AgentCatalogueRecordSchema, AgentListRowSchema, AgentRecordSchema, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -83,7 +84,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
         teamId: selectedTeamIdOf(actorContext.tenant), includeUnbound: isOrganizationAdmin,
         includeSystemManaged: true, sourceActor: actorContext,
       }, listQuery.listTab, { ...listQuery, q: listQuery.q || undefined,
-        catalogue: listQuery.projection !== 'list-row' })
+        catalogue: listQuery.projection !== 'list-row' }, readPreparedActorHumanEntitlements(actorContext))
       const owners = await hydrateAgentOwnerNames(deps, actorContext, page.data, listQuery.projection === 'list-row')
       if (listQuery.listTab !== 'all' || listQuery.projection !== 'list-row') {
         return createApiResponse(AgentCatalogueRecordSchema.array().parse(owners), page.meta)
