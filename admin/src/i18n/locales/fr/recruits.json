@@ -1,0 +1,45 @@
+{
+  "shelf": {
+    "title": "Proposés par Nessie",
+    "description": "Des agents que Nessie a conçus pour un travail. En embaucher un l’ajoute à cette équipe comme votre agent, que vous pouvez modifier comme les autres.",
+    "hire": "Embaucher",
+    "hiring": "Embauche…",
+    "inTeam": "Dans cette équipe",
+    "hired": "A rejoint l’équipe. Sa page indique ce qui lui manque encore.",
+    "hireError": "L’agent n’a pas pu être embauché. Réessayez.",
+    "nameTaken": "Cette équipe a déjà un agent nommé {{name}}. Renommez-le, puis embauchez à nouveau."
+  },
+  "recruit": {
+    "salesDirector": {
+      "name": "Directeur commercial",
+      "summary": "Trouve du travail pour l’entreprise et aide à le remporter. Travaille depuis la conversation d’un projet et vos canaux Clients."
+    }
+  },
+  "setup": {
+    "title": "Pour commencer",
+    "description": "Ce dont cet agent a encore besoin pour faire son travail. Chaque étape ouvre l’endroit où elle se règle.",
+    "projectChannel": {
+      "todo": "Ajoutez-le à la conversation d’un projet pour que l’équipe puisse lui confier du travail",
+      "done": "Travaille dans la conversation d’un projet"
+    },
+    "clientsRole": {
+      "todo": "Donnez-lui un rôle sur un canal Clients",
+      "done": "A un rôle sur un canal Clients"
+    },
+    "research": {
+      "todo": "Autorisez-le à faire des recherches",
+      "done": "Peut faire des recherches",
+      "unavailable": "Activez la recherche pour cette équipe, puis autorisez-la pour cet agent"
+    },
+    "clientRecords": {
+      "todo": "Autorisez-le à lire les fiches clients",
+      "done": "Peut lire les fiches clients"
+    },
+    "skillPublished": {
+      "todo": "Publiez la compétence sales-director. D’ici là, l’agent travaille sans sa méthode."
+    }
+  },
+  "doorway": {
+    "hireSalesDirector": "Ou embauchez le directeur commercial proposé par Nessie"
+  }
+}
