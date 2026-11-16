@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { agents, ids, menuSavedReadFixture, privateBody, profileName, task } from './menu-fixture.mjs'
 
-const output = process.env.MENU_SAVED_READ_EVIDENCE_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/read-cache')
+// Pictures and the results file go outside the checkout (docs/standards/testing.md):
+// a results file under e2e/screenshots is not ignored and dirtied the worktree.
+const output = process.env.MENU_SAVED_READ_EVIDENCE_DIR ?? resolve(tmpdir(), 'nessie-read-cache')
 const phase = process.env.MENU_SAVED_READ_PHASE ?? 'all'
 assert(['all', 'board', 'review', 'cold'].includes(phase), 'MENU_SAVED_READ_PHASE must be all, board, review or cold')
 const results = []
@@ -86,9 +89,12 @@ try {
     })
     const shot = (state) => page.screenshot({ path: resolve(output, `${name}-${state}.png`) })
     const go = (path) => page.goto(`${ADMIN_URL}${path}`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
-    const navigate = (path) => page.evaluate(async (destination) => {
-      const { router } = await import('/src/router.tsx')
-      await router.navigate(destination)
+    // The app's router is made inside its provider (`createAppRouter`) and is
+    // not reachable from outside, so an in-app move goes through the history
+    // the router listens to: no reload, the read cache stays in memory.
+    const navigate = (path) => page.evaluate((destination) => {
+      window.history.pushState({}, '', destination)
+      window.dispatchEvent(new PopStateEvent('popstate'))
     }, path)
     try {
       if (phase !== 'board') {
@@ -233,11 +239,16 @@ try {
         await waitSavedBoard(page, 'Saved delivery ticket')
       }
       if (phase === 'review') {
-        await page.evaluate(async () => {
+        await page.evaluate(() => {
           window.menuCreateEvents = []
-          const { router } = await import('/src/router.tsx')
-          router.subscribe(({ location }) => window.menuCreateEvents.push({ kind: 'navigation',
-            pathname: location.pathname, search: location.search, key: location.key }))
+          // Every move the router makes goes through the history it owns.
+          const record = () => window.menuCreateEvents.push({ kind: 'navigation',
+            pathname: location.pathname, search: location.search, key: history.state?.key ?? null })
+          for (const method of ['pushState', 'replaceState']) {
+            const original = history[method].bind(history)
+            history[method] = (...args) => { original(...args); record() }
+          }
+          window.addEventListener('popstate', record)
           let previousCount = 0
           new MutationObserver(() => {
             const count = document.querySelectorAll('[role="dialog"]').length
@@ -442,4 +453,5 @@ try {
     } finally { fixture.release(); fixture.releasePatch(); fixture.failTransition(); await context.close() }
   }
   await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ phase, results }, null, 2))
+  console.log(`read-cache: pictures and results written to ${output}`)
 } finally { await browser.close(); await stopProcess(admin) }

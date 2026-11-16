@@ -416,6 +416,14 @@ export const createSidebarMenuFixtures = ({
 
     if (path === '/api/knowledge-base/root') return knowledgeRoot
     if (path === '/api/knowledge-base/my-docs') return spaceRecord(knowledgeRoot.myDocuments)
+    // A project's Docs tab makes sure the project's own folder exists, and
+    // stands in it; answered with a list, the tab has no space and the screen
+    // falls over.
+    const projectDocuments = /^\/api\/knowledge-base\/projects\/([^/]+)\/documents$/u.exec(path)
+    if (projectDocuments) {
+      const found = knowledgeRoot.projects.find((entry) => entry.projectId === projectDocuments[1])
+      return found ? spaceRecord(found.space) : null
+    }
     const spacePages = /^\/api\/knowledge-base\/spaces\/([^/]+)\/(?:pages|page-summaries)$/u.exec(path)
     if (spacePages) return pages[spacePages[1]] ?? []
     const oneSpace = /^\/api\/knowledge-base\/spaces\/([^/]+)$/u.exec(path)

@@ -2,7 +2,15 @@
 // on 5455. On macOS and Linux both are started as their own process group so
 // a kill takes the whole tree down; Windows stops the tree with taskkill /t.
 // Both are waited on by polling a real URL rather than by sleeping.
-import { spawn } from 'node:child_process'
+//
+// A server this module started is also stopped when the suite's process ends
+// any other way — a throw that escapes the suite (Node still emits 'exit'),
+// process.exit, Ctrl-C, or a SIGTERM or SIGHUP from a runner — because a
+// server left listening is adopted by the next suite on that port, which then
+// draws whatever it last compiled. A Windows child is not killed with its
+// parent, and a POSIX one is its own process group, so neither goes down by
+// itself.
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
@@ -41,6 +49,47 @@ export const waitForUrl = async (url, { label, timeoutMs = 120_000 }) => {
   throw new Error(`${label} never became ready at ${url} (${lastError})`)
 }
 
+// Servers still running, to be taken down if the process ends first.
+const running = new Set()
+
+const killTreeNow = (pid) => {
+  if (process.platform === 'win32') {
+    spawnSync('taskkill', ['/pid', String(pid), '/t', '/f'], { stdio: 'ignore', windowsHide: true })
+    return
+  }
+  try { process.kill(-pid, 'SIGKILL') } catch { /* already gone */ }
+}
+
+const stopAllNow = () => {
+  for (const server of [...running]) {
+    if (server.child.pid && server.child.exitCode === null) killTreeNow(server.child.pid)
+    untrack(server)
+  }
+}
+
+const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP']
+const onSignal = (signal) => {
+  stopAllNow()
+  // Ours is gone now; a suite with its own handler decides how it ends.
+  if (process.listenerCount(signal) > 0) return
+  process.exit(128 + (signal === 'SIGINT' ? 2 : signal === 'SIGTERM' ? 15 : 1))
+}
+
+const track = (server) => {
+  if (running.size === 0) {
+    process.on('exit', stopAllNow)
+    for (const signal of SIGNALS) process.on(signal, onSignal)
+  }
+  running.add(server)
+  server.exited.then(() => untrack(server))
+}
+
+const untrack = (server) => {
+  if (!running.delete(server) || running.size > 0) return
+  process.off('exit', stopAllNow)
+  for (const signal of SIGNALS) process.off(signal, onSignal)
+}
+
 const startProcess = ({ args, command, cwd, env, label }) => {
   if (!existsSync(command)) {
     throw new Error(`${label} cannot start: ${command} is missing — run pnpm install first`)
@@ -64,7 +113,9 @@ const startProcess = ({ args, command, cwd, env, label }) => {
   child.stdout.on('data', record)
   child.stderr.on('data', record)
   const exited = new Promise((done) => { child.on('exit', (code) => done(code)) })
-  return { child, exited, label, log, output: () => log.join('') }
+  const server = { child, exited, label, log, output: () => log.join('') }
+  track(server)
+  return server
 }
 
 // A server already answering on its port is used as-is. That is the local
@@ -121,6 +172,7 @@ export const stopProcess = async (server) => {
       server.exited,
       new Promise((done) => { setTimeout(done, 5_000) }),
     ])
+    untrack(server)
     return
   }
   try {
@@ -133,6 +185,7 @@ export const stopProcess = async (server) => {
     new Promise((done) => { setTimeout(done, 5_000) }),
   ])
   try { process.kill(-server.child.pid, 'SIGKILL') } catch { /* already gone */ }
+  untrack(server)
 }
 
 // The API is started directly through tsx rather than through its `dev`
