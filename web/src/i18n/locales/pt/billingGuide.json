@@ -14,7 +14,8 @@
   "credits": {
     "title": "Utilização pré-paga",
     "text": [
-      "Compre créditos antes de usar IA, investigação e outros serviços pagos pela Nessie. Um cartão guardado e lugares gratuitos não incluem créditos. Sem créditos, não começa novo trabalho pago. Adicionar créditos não o repete automaticamente. Os números de telefone exigem uma subscrição paga separada. Os navegadores faturados à sua própria conta e os modelos locais mantêm o seu financiamento separado."
+      "Compre créditos antes de usar IA, investigação e outros serviços pagos pela Nessie. Um cartão guardado e lugares gratuitos não incluem créditos. Sem créditos, não começa novo trabalho pago. Adicionar créditos não o repete automaticamente. Os números de telefone exigem uma subscrição paga separada. Os navegadores faturados à sua própria conta e os modelos locais mantêm o seu financiamento separado.",
+      "Quando os créditos acabam, todos veem a mesma mensagem: a organização ficou sem tokens e precisa de recarregar. Os proprietários e administradores da organização recebem também um botão para a faturação; os restantes são convidados a contactar o administrador da sua equipa."
     ]
   },
   "recovery": {

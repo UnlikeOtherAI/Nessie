@@ -41,7 +41,8 @@
     "emptyPersonal": "Non hai ancora un browser personale in questo team. Verrà creato la prima volta che lo apri tu, o uno dei tuoi agenti nella tua conversazione privata con lui, e manterrà i tuoi accessi tra un’esecuzione e l’altra.",
     "personalBrowser": "Questo è il tuo browser personale in questo team: i tuoi agenti personali e gli agenti globali lo usano con i tuoi accessi, solo nelle tue conversazioni private con loro, ciascuno nelle proprie schede.",
     "loginPersonal": "Il tuo browser personale",
-    "loginTeam": "Browser del team"
+    "loginTeam": "Browser del team",
+    "platformAccount": "Nessie fornisce l’account del browser cloud."
   },
   "cloud": {
     "section": "Browser cloud",
@@ -81,7 +82,7 @@
     "disconnectHelp": "La disconnessione elimina la chiave salvata, ma mantiene gli accessi su Browserbase. Chiudi prima tutti i browser ancora aperti: in seguito non sarà possibile chiedere a Browserbase di arrestarli.",
     "disconnectWarning": "Gli agenti non potranno aprire un browser con questo account finché non verrà ricollegato. Gli accessi salvati restano su Browserbase.",
     "disconnectTitle": "Disconnettere questo account Browserbase?",
-    "disconnectFailed": "Impossibile disconnettere.",
+    "disconnectFailed": "Disconnessione non riuscita. Controlla i browser attivi, la fatturazione in sospeso e la pulizia dei browser salvati.",
     "saveFailed": "Impossibile salvare.",
     "openNow_one": "{{count}} aperto ora",
     "openNow_other": "{{count}} aperti ora",
@@ -207,15 +208,22 @@
   "resume": {
     "connect": "Collega Browserbase",
     "reconnect": "Ricollega Browserbase",
-    "askOwner": "Chiedi a un proprietario o amministratore dell’organizzazione di collegare o ricollegare Browserbase.",
-    "noConnection": "È necessario collegare un account Browserbase prima che si possa aprire il browser di questo agente.",
-    "authFailed": "La connessione a Browserbase deve essere ripristinata prima di aprire questo browser.",
+    "askOwner": "Chiedi a un superutente dell’intera istanza di Nessie di configurare o riparare l’account condiviso del browser.",
+    "noConnection": "Un superutente dell’intera istanza Nessie deve configurare i browser cloud prima di poter aprire questo browser.",
+    "authFailed": "Chiedi a un superutente dell’intera istanza Nessie di riparare la connessione condivisa dei browser.",
     "alreadyOpen": "Questo agente sta già usando il browser, oppure il browser si sta avviando o chiudendo. Riprova tra un momento.",
     "capacity": "Tutti i browser di questo team sono in uso. Chiudine uno e riprova.",
     "signedInBySomeoneElse": "In questo browser ha effettuato l’accesso un’altra persona, quindi solo lei può aprirlo.",
     "unreachable": "Browserbase non è raggiungibile. Prova ad aprire di nuovo il browser.",
     "tryAgain": "Riprova",
-    "failed": "Impossibile aprire il browser."
+    "failed": "Impossibile aprire il browser.",
+    "billingUnavailable": "La fatturazione del browser cloud è temporaneamente non disponibile. Riprova più tardi.",
+    "openBilling": "Apri fatturazione",
+    "billingSetupRequired": "Chiedi a un superutente dell’istanza Nessie di controllare la tariffa del browser e il collegamento alla fatturazione in UnlikeOtherAI.",
+    "billingAccessRequired": "Accedi di nuovo e verifica di avere accesso al team selezionato.",
+    "insufficientCredits": "I crediti prepagati non sono sufficienti per questo browser. Aggiungi o richiedi crediti in Fatturazione.",
+    "budgetExceeded": "Un limite di spesa blocca questo browser. Controlla il budget interessato in Fatturazione.",
+    "billingPaymentRequired": "Prima di aprire questo browser, occorre verificare la fatturazione. Apri Fatturazione o contatta l’amministratore della tua organizzazione."
   },
   "recovery": {
     "status": {
@@ -308,5 +316,28 @@
     "tabs": "Schede",
     "openOwn": "Apri il tuo browser",
     "restoreOwn": "Mostra il tuo browser"
+  },
+  "platform": {
+    "title": "Browser cloud",
+    "available": "I browser cloud sono connessi.",
+    "memberHelp": "Nessie fornisce il servizio browser e paga il canone mensile fisso del fornitore. Gli accessi personali e del team ai siti restano separati.",
+    "operatorHelp": "Configura Browserbase una sola volta per tutti gli utenti di questa installazione Nessie. Solo i superutenti dell’istanza possono modificare questa connessione.",
+    "keyHelp": "Inserisci la chiave Browserbase per questa installazione.",
+    "disconnectWarning": "La disconnessione impedisce a tutti di aprire nuovi browser cloud. Prima chiudi i browser attivi, attendi il completamento della fatturazione e reimposta i browser salvati.",
+    "projectId": "ID del progetto Browserbase",
+    "verifyHelp": "Verifica l’accesso al progetto senza avviare una sessione a pagamento.",
+    "price": "Tempo del browser prepagato: {{price}} al minuto.",
+    "perMinute": "Fatturazione per ogni minuto iniziato.",
+    "usageStatus": "{{running}} attivi · {{pending}} in attesa di fatturazione · {{review}} da verificare",
+    "billingHelp": "Imposta la tariffa del fornitore in UnlikeOtherAI, in Nessie → Cloud browsers. Per avviare un browser a pagamento servono una tariffa valida e crediti prepagati.",
+    "manageTariff": "Gestisci la tariffa del browser in UnlikeOtherAI"
+  },
+  "availability": {
+    "ready": "I browser cloud sono connessi.",
+    "provider_setup_required": "I browser cloud non sono disponibili. Chiedi a un superutente dell’istanza Nessie di configurarli.",
+    "provider_attention": "Chiedi a un superutente dell’intera istanza Nessie di riparare la connessione condivisa dei browser.",
+    "billing_setup_required": "Chiedi a un superutente dell’istanza Nessie di controllare la tariffa del browser e il collegamento alla fatturazione in UnlikeOtherAI.",
+    "billing_access_required": "Accedi di nuovo e verifica di avere accesso al team selezionato.",
+    "billing_unavailable": "La fatturazione del browser cloud è temporaneamente non disponibile. Riprova più tardi."
   }
 }

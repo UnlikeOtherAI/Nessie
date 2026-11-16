@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Dictate from the iOS keyboard during a bounded microphone session",
+  "changes": [
+    "Start a five-minute keyboard microphone session in Nessie, return to your text field, and record, finish or cancel on the keyboard. The host owns microphone access while backgrounded. Both surfaces can turn it off; interruptions and expiry stop capture. Idle audio is discarded and recognition stays on the device. Returned text uses shared dictionary corrections and one-time insertion, including with history off."
+  ]
+}

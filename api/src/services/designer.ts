@@ -2,6 +2,7 @@ import {
   attributionFromActorContext,
   completeLedgerAttribution,
   isCreditsExhaustedError,
+  providerFailureDetails,
   runWebSearch,
   WebSearchError,
   TOOL_CATALOG_NAME,
@@ -58,6 +59,25 @@ export type DesignerErrorCode = 'CREDITS_EXHAUSTED' | 'UNAVAILABLE'
 
 export const designerErrorCodeFor = (error: unknown): DesignerErrorCode =>
   isCreditsExhaustedError(error) ? 'CREDITS_EXHAUSTED' : 'UNAVAILABLE'
+
+/**
+ * A designer answers on an already-open 200 event stream, so its failures never
+ * become an HTTP error response the API's Sentry reporting would see. Log them
+ * here: an empty credit balance is expected (warn), anything else is an error
+ * that reaches Sentry through the Pino integration with its provider status.
+ */
+export const reportDesignerFailure = (reply: FastifyReply, error: unknown, designer: string): void => {
+  const code = designerErrorCodeFor(error)
+  if (code === 'CREDITS_EXHAUSTED') reply.log.warn({ designer }, 'designer_chat_credits_exhausted')
+  else reply.log.error({ designer, err: error, provider: providerFailureDetails(error) }, 'designer_chat_failed')
+  writeSseEvent(reply, 'error', { code })
+}
+
+/** A turn that ended with no words is shown as a failure, so it is reported as one. */
+export const reportDesignerEmptyAnswer = (reply: FastifyReply, designer: string): void => {
+  reply.log.error({ designer }, 'designer_chat_empty_answer')
+  writeSseEvent(reply, 'error', { code: 'UNAVAILABLE' })
+}
 
 /**
  * The sidebar's web search is the builtin's, not a second one.
@@ -225,11 +245,9 @@ export const streamDesignerChat = async (
     if (exhausted) writeSseEvent(reply, 'status', {
       message: 'The draft has updates, but the assistant needs another message to finish explaining them.',
     })
-    if (!hasText) writeSseEvent(reply, 'error', {
-      code: 'UNAVAILABLE',
-    })
+    if (!hasText) reportDesignerEmptyAnswer(reply, 'agent')
   } catch (error) {
-    writeSseEvent(reply, 'error', { code: designerErrorCodeFor(error) })
+    reportDesignerFailure(reply, error, 'agent')
   }
 
   writeSseEvent(reply, 'done', {})

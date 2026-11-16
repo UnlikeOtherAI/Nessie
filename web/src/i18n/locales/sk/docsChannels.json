@@ -27,6 +27,7 @@
       "Prejdite na <strong>Kanály</strong>, stlačte <strong>Pridať kanál</strong> a vyberte <strong>Pridať chat na webe</strong>.",
       "Dajte mu <strong>Názov</strong>, ak chcete, pridajte svoju webovú stránku a stlačte <strong>Vytvoriť</strong>. Otvorí sa stránka návrhu so živým náhľadom.",
       "V časti <strong>Urobte si ho vlastný</strong> vyberte farbu, ikonu, roh, text tlačidla a uvítaciu správu.",
+      "Otvorte <strong>Jazyky a preklady</strong>. Vyberte <strong>V Nessie</strong> a vyplňte preklady pre jednotlivé jazyky vrátane popisov formulára a hlásení alebo <strong>Na mojom webe</strong> a priraďte existujúce prekladové kľúče. Príklad pripojenia vysvetľuje vývojárovi, ako pripojiť prekladač webu. Automatický jazyk sa riadi najprv stránkou a potom prehliadačom; chýbajúce preklady použijú náhradný jazyk alebo vstavaný text.",
       "V časti <strong>Predtým, než napíšu</strong> rozhodnite, či sa má pýtať meno a e-mail a či musia návštevníci súhlasiť s vašimi podmienkami.",
       "V časti <strong>Kto odpovedá</strong> pridajte ľudí, ktorí odpovedajú, a pod <strong>Odpovedá z týchto priečinkov</strong> priečinky Dokumentov, z ktorých môže agent odpovedať. Bez priečinka ide každý chat k vášmu tímu.",
       "V časti <strong>Chráňte to</strong> pridajte svoju stránku pod <strong>Povolené webové stránky</strong> a nastavte, koľko automatických odpovedí za deň smie poslať.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "Stránka zobrazí <strong>Živé na …</strong>, keď sa bublina načíta na vašej stránke. Správy prichádzajú do schránky Clients.",
-      "V časti <strong>Show on</strong> vyberte mobil, tablet alebo počítač. Na začiatku sú vybrané všetky tri možnosti; zrušením všetkých skryjete chat všade. Rozhoduje šírka okna prehliadača: mobil pod 768 px, tablet 768–1023 px, počítač od 1024 px. Náhľad vzhľadu zostáva viditeľný."
+      "V časti <strong>Show on</strong> vyberte mobil, tablet alebo počítač. Na začiatku sú vybrané všetky tri možnosti; zrušením všetkých skryjete chat všade. Rozhoduje šírka okna prehliadača: mobil pod 768 px, tablet 768–1023 px, počítač od 1024 px. Náhľad vzhľadu zostáva viditeľný.",
+      "Všetko na stránke dizajnu sa ukladá počas zmeny. Chat môžete neskôr zmeniť tak, že ho otvoríte v sekcii <strong>Kanály</strong> alebo stlačíte <strong>Nastavenia kanála</strong> v doručenej pošte, keď zobrazuje iba tento chat.",
+      "Ak chcete bublinu zo svojej webovej stránky odstrániť, vypnite v časti <strong>Umiestnite to na svoju webovú stránku</strong> prepínač <strong>Zobraziť na svojej stránke</strong>. Zmizne počas niekoľkých minút a jej konverzácie zostanú v schránke."
     ],
     "figure": {
       "alt": "Stránka návrhu chatu na webe, s krokmi vľavo a živým náhľadom bubliny a panela chatu vpravo.",

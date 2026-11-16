@@ -8,6 +8,15 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "@nessie/api#test:credit-notice": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:browser-contract": { "dependsOn": ["^build", "build"], "cache": false, "env": ["DATABASE_URL", "UOA_BROWSER_CONTRACT_ROOT", "UOA_BROWSER_CONTRACT_DATABASE_URL", "TZ"] },
+    "test:browser-billing": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"], "passThroughEnv": ["NESSIE_BROWSERBASE_BILLING_PROOF", "BROWSERBASE_API_KEY", "BROWSERBASE_PROJECT_ID"] },
+    "@nessie/team-admin#test:app-release-agent": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/api#test:docx-import": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:docx-import": { "dependsOn": [], "cache": false, "env": ["DATABASE_URL"] },
+    "test:dictation-catalogue": { "cache": false, "env": ["DATABASE_URL"] },
+    "test:dictation-download": { "cache": false, "env": ["DATABASE_URL"] },
+    "test:local-dictation": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "@nessie/admin#test:mailbox-onboarding": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/team-admin#test:document-triggers": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:ui:loading-states": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -172,6 +181,10 @@
     "test:executor-identity": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-session-authority": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
+    "@nessie/api#test:executor-session-fixture": {
+      "dependsOn": ["@nessie/executor-manage#build", "@nessie/team-admin#build", "@nessie/mcp-manage#build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "@nessie/api#test:executor-session-effects": {
       "dependsOn": ["@nessie/executor-manage#build", "@nessie/team-admin#build"], "cache": false,
@@ -358,6 +371,7 @@
     "test:tenant-organization": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "test:ui:team-reauthorization": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "test:tenant-paths": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
+    "test:tenant-addresses": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:tenant-handoff": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:startup-snapshot": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:startup-snapshot": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -570,6 +584,7 @@
     },
     "@nessie/admin#build": {
       "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts", "$TURBO_ROOT$/native/dictation/transcription.ts"],
       "outputs": ["dist/**", "build/**"],
       "env": [
         "VITE_ADMIN_PUBLIC_URL",
@@ -786,8 +801,30 @@
       "dependsOn": ["^typecheck", "^build"], "outputs": []
     },
     "@nessie/admin#typecheck": {
-      "dependsOn": ["^typecheck", "^build"], "outputs": []
+      "dependsOn": ["^typecheck", "^build"], "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts", "$TURBO_ROOT$/native/dictation/transcription.ts"]
     },
+    "@nessie/mobile#typecheck": {
+      "dependsOn": ["^typecheck"], "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/**"]
+    },
+    "@nessie/dictation-mobile#typecheck": {
+      "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/**",
+        "$TURBO_ROOT$/mobile/metro-dictation.js", "$TURBO_ROOT$/mobile/dictation-entry.tsx", "$TURBO_ROOT$/mobile/src/components/NativeDictation.tsx",
+        "$TURBO_ROOT$/mobile/src/lib/local-dictation.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-catalogue.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-download.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-download-store.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-capture.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-recognition.ts", "$TURBO_ROOT$/mobile/src/lib/keyboard-recognition.ts",
+        "$TURBO_ROOT$/mobile/src/components/DictationSurface.tsx", "$TURBO_ROOT$/mobile/src/components/KeyboardSessionControl.tsx",
+        "$TURBO_ROOT$/mobile/src/components/PhoneKeyboard.tsx", "$TURBO_ROOT$/mobile/src/components/phone-keyboard-strings.json",
+        "$TURBO_ROOT$/mobile/src/components/PhoneKeyboardBluetooth.tsx", "$TURBO_ROOT$/mobile/src/components/PhoneKeyboardLan.tsx",
+        "$TURBO_ROOT$/mobile/src/components/ComputerPairing.tsx", "$TURBO_ROOT$/mobile/src/components/phone-keyboard-transport.ts",
+        "$TURBO_ROOT$/mobile/src/lib/computer-link.ts", "$TURBO_ROOT$/mobile/plugins/with-computer-keyboard.js",
+        "$TURBO_ROOT$/mobile/modules/nessie-phone-keyboard/**",
+        "$TURBO_ROOT$/mobile/src/i18n/native.tsx", "$TURBO_ROOT$/mobile/src/i18n/locales/**",
+        "$TURBO_ROOT$/mobile/modules/nessie-dictation/**",
+        "$TURBO_ROOT$/mobile/plugins/with-dictation-keyboard.js", "$TURBO_ROOT$/mobile/plugins/with-android-gradle-version.js",
+        "$TURBO_ROOT$/mobile/plugins/with-android-release-signing.js"]
+    },
+    "@nessie/mobile#test:dictation-capture": { "cache": false },
     "typecheck": {
       "dependsOn": ["^typecheck"],
       "outputs": []

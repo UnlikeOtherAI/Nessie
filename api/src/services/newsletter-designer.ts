@@ -18,7 +18,7 @@ import {
   type ChatToolCall,
   type ChatUsageContext,
 } from './chat-tool-loop.js'
-import { designerErrorCodeFor } from './designer.js'
+import { reportDesignerEmptyAnswer, reportDesignerFailure } from './designer.js'
 
 /**
  * The newsletter designer beside the canvas (docs/standards/newsletter.md →
@@ -140,9 +140,9 @@ export const streamNewsletterDesignerChat = async (
       answer,
     })
     // An edit is a visible result; only a turn that neither spoke nor changed anything is a failure.
-    if (!hasText && !changed) writeSseEvent(reply, 'error', { code: 'UNAVAILABLE' })
+    if (!hasText && !changed) reportDesignerEmptyAnswer(reply, 'newsletter')
   } catch (error) {
-    writeSseEvent(reply, 'error', { code: designerErrorCodeFor(error) })
+    reportDesignerFailure(reply, error, 'newsletter')
   }
 
   writeSseEvent(reply, 'done', {})

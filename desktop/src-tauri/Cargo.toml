@@ -24,6 +24,9 @@ tauri-build = { version = "2.6.2", features = [] }
 debug = 1
 
 [dependencies]
+nessie-dictation = { path = "../../native/dictation", features = ["capture"] }
+tauri-plugin-global-shortcut = "=2.3.2"
+arboard = { version = "3.6", default-features = false }
 sentry = "=0.49.5"
 base64 = "0.22"
 ed25519-dalek = { version = "2.2.0", features = ["rand_core"] }
@@ -39,7 +42,7 @@ sha2 = "0.10"
 # image-png decodes the bundled overlay-badge dot that Windows shows over the
 # taskbar button; every other desktop platform reports unread counts through
 # the window badge API instead.
-tauri = { version = "2.11.2", features = ["image-png"] }
+tauri = { version = "=2.11.2", features = ["image-png"] }
 tauri-plugin-deep-link = "2.4.9"
 tauri-plugin-dialog = "2.7.2"
 tauri-plugin-notification = "2.3.3"

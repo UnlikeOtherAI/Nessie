@@ -35,6 +35,10 @@
     "./t3-session/server": {
       "types": "./src/t3-session/receipts.ts",
       "default": "./dist/t3-session/receipts.js"
+    },
+    "./website-chat-locales": {
+      "types": "./src/website-chat-locales.ts",
+      "default": "./dist/website-chat-locales.js"
     }
   },
   "scripts": {

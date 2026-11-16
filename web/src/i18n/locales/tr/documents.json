@@ -93,7 +93,8 @@
         "Klasörün altında yükleme ilerlemesini izleyin. Bir seferde en fazla 500 dosya ve 5 GB yükleyebilirsiniz."
       ],
       "items": [
-        "<strong>Önizlemeler.</strong> PDF’ler, resimler, video, ses ve metin dosyaları Belgeler’de açılır. Ofis dosyaları, kitaplar ve diğer uzun dosyalar, aranabilir okunabilir bir metin önizlemesi olarak açılır; özgün düzeni için dosyayı indirin.",
+        "<strong>Önizlemeler.</strong> PDF’ler, görseller, video, ses ve metin dosyaları Belgeler’de açılır. Diğer Office dosyaları, kitaplar ve uzun dosyalar aranabilir metin önizlemesi olarak açılır; özgün düzeni için dosyayı indirin.",
+        "<strong>Word belgeleri.</strong> Metnini ve temel yapısını düzenlenebilir bir Nessie belgesine aktarmak için .docx dosyası yükleyin. Biçimlendirme farklı olabilir. Belgeyi düzenledikten sonra da özgün dosyayı indirebilirsiniz.",
         "<strong>Elektronik tablo dosyaları.</strong> Yüklenen bir .xlsx, .csv ya da .tsv dosyası, burada düzenleyebileceğiniz bir elektronik tablo olur. Bkz. <spreadsheets>Elektronik tablolar</spreadsheets>.",
         "<strong>Metin dosyaları.</strong> Markdown, HTML ve düz metin dosyaları, <strong>Markdown’ı düzenle</strong>, <strong>HTML’yi düzenle</strong> ya da <strong>Metin dosyasını düzenle</strong> ile yerinde düzenlenebilir.",
         "<strong>Bir dosyanın yeni sürümü.</strong> Dosyanın menüsünden <strong>Yeni sürüm yükle…</strong>’yi seçin. Eski sürümler geçmişinde kalır.",

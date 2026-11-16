@@ -71,7 +71,7 @@
     },
     "pairing": {
       "heading": "Povezivanje dokazuje mašinu, a osoba potvrđuje",
-      "twoSided": "Povezivanje je dvostrani dokaz. Nessie Computer od Nessie-ja traži osmocifreni kod za uparivanje, koji važi deset minuta i radi jednom; Nessie zadržava samo ono što mu treba da pronađe taj pokušaj.",
+      "twoSided": "Povezivanje je dvostrani dokaz. Nessie Computer od Nessie-ja traži osmocifreni kod za uparivanje, koji važi deset minuta i radi jednom; Nessie zadržava samo ono što mu treba da pronađe taj pokušaj. Истек кода не прекида везу са већ упареним рачунаром.",
       "machine": "Na mašini, Nessie Computer generiše Ed25519 par ključeva, čuva ga u skladištu zaštićenom OS-om samo za vlasnika i upisuje tačan potpisan zahtev na disk <em>pre</em> bilo kakvog mrežnog poziva — tako se izgubljeni odgovor može ponoviti sa istim pripremljenim ključem, umesto da se tiho poveže dvaput. Nessie čuva javni ključ i njegov otisak. Nikada ne čuva privatni ključ.",
       "confirm": "Prijavljena osoba zatim unosi kod u Nessie-ju ili prati sopstveni link aplikacije. Nessie joj prikazuje ime računara i sistem i pita <strong>Poveži</strong>; ništa se ne tvrdi pre tog pritiska. Povezivanje se nikada ne može završiti iz teksta četa ili transkripta terminala: zahteva namernu ljudsku radnju u veb ili desktop interfejsu.",
       "lostKey": "Mašina koja izgubi ključ ne može da povrati svoj zapis. Prekine se veza i ponovo se povezuje kao novi računar. Rotacija ključa je, nasuprot tome, jedna transakcija potpisana i starim i novim ključem."

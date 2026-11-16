@@ -1,3 +1,4 @@
+import { NativeDictation } from './src/components/NativeDictation'
 import { reportShellFailure } from './src/lib/error-reporting'
 import { createNativeLinkSharer, linkShareRequestId, linkShareResultScript, nativeLinkShareContent, parseLinkShareMessage } from './src/lib/native-link-share'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
@@ -71,6 +72,7 @@ import {
   type LastKnownScreen,
 } from './src/lib/native-shell-layout'
 import type { NativeShellMessage } from './src/lib/native-shell-message'
+import { handleDictationMessage } from './src/lib/local-dictation'
 import { handleNativeShellMessage } from './src/lib/native-shell-message-handler'
 import { applyNativeTabIndexChange } from './src/lib/native-tab-index-change'
 import { nativeVoiceCallStateScript } from './src/lib/native-voice-call'
@@ -316,6 +318,7 @@ const Shell = (): React.JSX.Element => {
     flushExternalAuthDelivery()
   }
 
+  const dictationDocument = useRef(0)
   const onMessage = (event: WebViewMessageEvent): void => {
     let msg: NativeShellMessage
     try {
@@ -329,6 +332,15 @@ const Shell = (): React.JSX.Element => {
       const linkShare = parseLinkShareMessage(msg, event.nativeEvent.url, ADMIN_URL)
       if (linkShare) void linkSharer.receive(linkShare)
       else runScript(linkShareResultScript(shareId, 'failed'))
+      return
+    }
+    if (msg.type === 'nessie:dictation') {
+      if (isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
+        const document = dictationDocument.current
+        void handleDictationMessage(msg, (script) => {
+          if (dictationDocument.current === document) runScript(script)
+        })
+      }
       return
     }
     receiveNativeLocale(msg)
@@ -444,6 +456,7 @@ const Shell = (): React.JSX.Element => {
             flushExternalAuthDelivery(); bootRecovery.noteLoadEnd()
           }}
           onLoadStart={(url) => {
+            dictationDocument.current += 1
             kelpie.retire()
             fileExporter.retire()
             linkSharer.retire()
@@ -478,6 +491,7 @@ export default function App(): React.JSX.Element {
   return (
     <SafeAreaProvider>
       <Shell />
+      <NativeDictation />
     </SafeAreaProvider>
   )
 }

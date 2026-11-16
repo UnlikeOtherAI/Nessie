@@ -27,6 +27,7 @@
       "Gehen Sie zu <strong>Kanäle</strong>, drücken Sie <strong>Kanal hinzufügen</strong> und wählen Sie <strong>Website-Chat hinzufügen</strong>.",
       "Geben Sie ihm einen <strong>Namen</strong>, fügen Sie gegebenenfalls Ihre Website hinzu und drücken Sie <strong>Erstellen</strong>. Die Gestaltungsseite öffnet sich mit einer Live-Vorschau.",
       "Wählen Sie unter <strong>Machen Sie es zu Ihrem</strong> Farbe, Symbol, Ecke, Schaltflächentext und Begrüßungstext.",
+      "Öffnen Sie <strong>Sprachen und Übersetzungen</strong>. Wählen Sie <strong>In Nessie</strong>, um Übersetzungen je Sprache einschließlich Formularbeschriftungen und Meldungen einzugeben, oder <strong>Auf meiner Website</strong>, um vorhandene Übersetzungsschlüssel zuzuordnen. Das Verbindungsbeispiel erklärt Ihrem Entwickler die Anbindung des Website-Übersetzers. Die automatische Sprache folgt zuerst der Seite, dann dem Browser; fehlende Übersetzungen verwenden die Ersatzsprache oder den eingebauten Text.",
       "Legen Sie unter <strong>Bevor sie schreiben</strong> fest, ob nach Name und E-Mail gefragt wird und ob Besucher Ihren Bedingungen zustimmen müssen.",
       "Fügen Sie unter <strong>Wer antwortet</strong> die Personen hinzu, die antworten, und unter <strong>Antworten aus diesen Ordnern</strong> die Dokumentordner, aus denen der Agent antworten darf. Ohne Ordner geht jeder Chat an Ihr Team.",
       "Tragen Sie unter <strong>Sicher halten</strong> Ihre Website unter <strong>Erlaubte Websites</strong> ein und legen Sie fest, wie viele automatische Antworten pro Tag sie senden darf.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "Die Seite zeigt <strong>Live auf …</strong>, sobald die Blase auf Ihrer Website geladen wird. Nachrichten erscheinen im Clients-Posteingang.",
-      "Wählen Sie unter <strong>Anzeigen auf</strong> Mobilgerät, Tablet und/oder Desktop. Anfangs sind alle drei ausgewählt; deaktivieren Sie alle, um den Chat überall auszublenden. Entscheidend ist die Browserbreite: Mobilgerät unter 768 px, Tablet 768–1023 px, Desktop ab 1024 px. Die Gestaltungsvorschau bleibt sichtbar."
+      "Wählen Sie unter <strong>Anzeigen auf</strong> Mobilgerät, Tablet und/oder Desktop. Anfangs sind alle drei ausgewählt; deaktivieren Sie alle, um den Chat überall auszublenden. Entscheidend ist die Browserbreite: Mobilgerät unter 768 px, Tablet 768–1023 px, Desktop ab 1024 px. Die Gestaltungsvorschau bleibt sichtbar.",
+      "Alles auf der Designseite wird beim Ändern sofort gespeichert. Um den Chat später zu ändern, öffnen Sie ihn unter <strong>Kanäle</strong> oder drücken Sie im Posteingang auf <strong>Kanaleinstellungen</strong>, solange dort nur dieser Chat angezeigt wird.",
+      "Um die Blase von Ihrer Website zu entfernen, schalten Sie unter <strong>Auf Ihre Website setzen</strong> den Schalter <strong>Auf Ihrer Website anzeigen</strong> aus. Sie verschwindet innerhalb weniger Minuten, und ihre Unterhaltungen bleiben im Posteingang."
     ],
     "figure": {
       "alt": "Die Gestaltungsseite des Website-Chats, mit den Schritten links und einer Live-Vorschau der Chatblase und des Fensters rechts.",

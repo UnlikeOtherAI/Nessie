@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — organizes project boards and decides which agents work tickets and how.",
       "<strong>Dashboard Designer</strong> — builds dashboards from your data.",
       "<strong>CFO</strong> — rebuilds and keeps a company’s books from its real records, as drafts or in full.",
-      "<strong>Wireframe Designer</strong> — edits clickable wireframes."
+      "<strong>Wireframe Designer</strong> — edits clickable wireframes.",
+      "<strong>App Release Agent</strong> — Takes over an existing app release process or helps establish one. Open its conversation from the Built-in list. On first use, choose autonomous corrections or your final approval. Connect the required accounts and computers; the agent checks release notes, screenshots, descriptions and API compatibility, then follows the agreed schedule and publication permissions. Initial sign-in may be needed again if access expires."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "In the chat, describe the agent in your own words: what it is for, who it works with, and what it must never do.",
       "The Agent Designer asks what it still needs to know and fills in the <strong>Draft</strong> beside the chat: name, role, instructions, model, web access and who can use it.",
       "Change anything in the draft with <strong>Edit details</strong>, or keep talking. <strong>Start over</strong> clears it.",
-      "Press <strong>Create agent</strong>. Your conversation with the new agent opens, and it is ready to work."
+      "Press <strong>Create agent</strong>. Your conversation with the new agent opens, and it is ready to work. If the conversation does not open, choose <strong>Open conversation</strong> to try again with the agent you already created."
     ],
     "continue": "<strong>Continue in chat</strong> moves the conversation into your own conversation with the Agent Designer, with the draft carried over. There it can also set up several agents that work together and show you the plan before anything is saved.",
     "figureAlt": "New agent on the Create tab: the Agent Designer’s chat on one side and the draft agent on the other",

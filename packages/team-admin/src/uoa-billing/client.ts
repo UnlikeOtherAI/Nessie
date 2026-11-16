@@ -203,6 +203,7 @@ const requestBilling = async (
       url,
       {
         method,
+        signal: AbortSignal.timeout(30_000),
         headers: {
           Accept: accept === 'document' ? 'application/pdf, text/csv' : 'application/json',
           'Cache-Control': 'no-store',

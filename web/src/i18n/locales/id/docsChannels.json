@@ -27,6 +27,7 @@
       "Buka <strong>Saluran</strong>, tekan <strong>Tambah saluran</strong>, dan pilih <strong>Tambah obrolan situs web</strong>.",
       "Beri <strong>Nama</strong>, tambahkan situs web Anda jika Anda mau, dan tekan <strong>Buat</strong>. Halaman desain terbuka dengan pratinjau langsung.",
       "Di <strong>Buat sesuai keinginan Anda</strong>, pilih warna, ikon, sudut, teks tombol, dan pesan sambutan.",
+      "Buka <strong>Bahasa dan terjemahan</strong>. Pilih <strong>Di Nessie</strong> untuk memasukkan terjemahan tiap bahasa, termasuk label dan pesan formulir, atau <strong>Di situs saya</strong> untuk memetakan kunci terjemahan yang sudah ada. Contoh koneksi menjelaskan kepada pengembang cara menghubungkan penerjemah situs. Bahasa otomatis mengikuti halaman terlebih dahulu, lalu browser; terjemahan yang tidak tersedia memakai bahasa cadangan atau teks bawaan.",
       "Di <strong>Sebelum mereka menulis</strong>, tentukan apakah akan meminta nama dan email, dan apakah pengunjung harus menyetujui ketentuan Anda.",
       "Di <strong>Siapa yang menjawab</strong>, tambahkan orang yang membalas dan, di bawah <strong>Menjawab dari folder ini</strong>, folder Dokumen yang boleh dijawab agen. Tanpa folder, setiap obrolan diteruskan ke tim Anda.",
       "Di <strong>Jaga keamanannya</strong>, tambahkan situs Anda di bawah <strong>Situs web yang diizinkan</strong> dan atur berapa banyak balasan otomatis per hari yang boleh dikirimnya.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "Halaman menampilkan <strong>Aktif di …</strong> setelah gelembung dimuat di situs Anda. Pesan masuk ke kotak masuk Klien.",
-      "Di <strong>Show on</strong>, pilih ponsel, tablet, dan/atau desktop. Ketiganya dipilih secara bawaan; hapus semua centang untuk menyembunyikan chat di mana pun. Pilihan mengikuti lebar browser: ponsel di bawah 768 px, tablet 768–1023 px, desktop mulai 1024 px. Pratinjau desain tetap terlihat."
+      "Di <strong>Show on</strong>, pilih ponsel, tablet, dan/atau desktop. Ketiganya dipilih secara bawaan; hapus semua centang untuk menyembunyikan chat di mana pun. Pilihan mengikuti lebar browser: ponsel di bawah 768 px, tablet 768–1023 px, desktop mulai 1024 px. Pratinjau desain tetap terlihat.",
+      "Semua yang ada di halaman desain tersimpan saat Anda mengubahnya. Untuk mengubah obrolan nanti, buka dari <strong>Saluran</strong>, atau tekan <strong>Pengaturan saluran</strong> di kotak masuk saat hanya menampilkan obrolan itu.",
+      "Untuk menghapus gelembung dari situs web Anda, matikan <strong>Tampilkan di situs web Anda</strong> di <strong>Pasang di situs web Anda</strong>. Gelembung hilang dalam beberapa menit, dan percakapannya tetap ada di kotak masuk."
     ],
     "figure": {
       "alt": "Halaman desain obrolan situs web, dengan langkah-langkah di sisi kiri dan pratinjau langsung gelembung serta panel obrolan di sisi kanan.",

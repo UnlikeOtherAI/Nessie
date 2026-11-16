@@ -63,7 +63,7 @@
     "chatDescription": "Verbinde Slack getrennt von deinen E-Mail-Konten.",
     "ticketsDescription": "Verbinde Konten für Ticket- und Code-Tools deiner Projekte. Sie werden innerhalb der Projektarbeit geteilt.",
     "browsersTab": "Browser",
-    "browsersDescription": "Verbinde den Cloud-Browser für Agent-Läufe und sieh dir die Websites an, bei denen du sie angemeldet hast.",
+    "browsersDescription": "Sehen Sie verbundene Browser, Preise für den Cloud-Browser und gespeicherte Website-Anmeldungen.",
     "appsTab": "Apps",
     "appsDescription": "Apps, die du für dich verbunden hast und die jeder Agent nutzen kann, mit dem du sprichst.",
     "accountListLoading": "Konten werden geladen…",

@@ -12,7 +12,8 @@
   "before": {
     "title": "Para se të filloni",
     "steps": [
-      "Lidhni një llogari shfletuesi në cloud. E juaja shkon te <strong>Llogaritë e lidhura</strong> në cilësimet tuaja; një pronar ose administrator i organizatës lidh atë të kompanisë ose të një ekipi te <strong>Lidhjet e kompanisë</strong>. Nessie i ekzekuton shfletuesit në cloud në Browserbase.",
+      "Një superpërdorues i gjithë instancës Nessie konfiguron llogarinë e përbashkët Browserbase te <strong>Superpërdoruesit → Shfletuesit në re</strong>. Nuk ju duhet çelës API. Kontrolloni gjendjen e parapaguar te <strong>Faturimi</strong>. Koha në shfletues faturohet për çdo minutë të filluar, me çmimin e shfaqur te cilësimet e shfletuesit. Nessie paguan abonimin mujor fiks.",
+      "Nëse shfletuesi njofton se faturimi kërkon vëmendje, zgjidhni <strong>Hap faturimin</strong> ose kontaktoni administratorin e organizatës suaj.",
       "Aktivizoni <strong>Shfletuesin</strong> te skeda <strong>Qasja</strong> e agjentit. Një agjent pa të nuk hap kurrë një shfletues.",
       "Hyni një herë në llogaritë që duhet të përdorë agjenti, si përshkruhet te <signIn>Hyrjet dhe fjalëkalimet</signIn>."
     ]

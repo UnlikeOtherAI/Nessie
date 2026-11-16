@@ -14,7 +14,8 @@
   "credits": {
     "title": "Vorausbezahlte Nutzung",
     "text": [
-      "Kaufen Sie Guthaben, bevor Sie KI, Recherche und andere von Nessie bezahlte Dienste nutzen. Eine hinterlegte Karte und kostenlose Plätze enthalten kein Guthaben. Ohne Guthaben startet keine neue kostenpflichtige Arbeit. Aufladen wiederholt sie nicht automatisch. Telefonnummern benötigen ein separates bezahltes Abonnement. Browser über Ihr eigenes Abrechnungskonto und lokale Modelle behalten ihre getrennte Finanzierung."
+      "Kaufen Sie Guthaben, bevor Sie KI, Recherche und andere von Nessie bezahlte Dienste nutzen. Eine hinterlegte Karte und kostenlose Plätze enthalten kein Guthaben. Ohne Guthaben startet keine neue kostenpflichtige Arbeit. Aufladen wiederholt sie nicht automatisch. Telefonnummern benötigen ein separates bezahltes Abonnement. Browser über Ihr eigenes Abrechnungskonto und lokale Modelle behalten ihre getrennte Finanzierung.",
+      "Wenn die Credits aufgebraucht sind, sehen alle dieselbe Meldung: Der Organisation sind die Tokens ausgegangen und sie muss Guthaben aufladen. Inhaber und Admins der Organisation erhalten zusätzlich eine Schaltfläche zur Abrechnung; alle anderen werden gebeten, sich an die Administration ihres Teams zu wenden."
     ]
   },
   "recovery": {

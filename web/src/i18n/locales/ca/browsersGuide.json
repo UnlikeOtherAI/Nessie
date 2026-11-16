@@ -12,7 +12,8 @@
   "before": {
     "title": "Abans de començar",
     "steps": [
-      "Connecta un compte de navegador al núvol. El teu va a <strong>Comptes connectats</strong> dins de la teva configuració; un propietari o administrador de l'organització connecta el de l'empresa o el d'un equip a <strong>Connexions de l'empresa</strong>. Nessie executa els navegadors al núvol a Browserbase.",
+      "Un superusuari de tota la instància de Nessie configura el compte compartit de Browserbase a <strong>Superusuaris → Navegadors al núvol</strong>. No necessites cap clau API. Consulta el saldo prepagat a <strong>Facturació</strong>. El temps del navegador es cobra per cada minut iniciat al preu que es mostra a la configuració del navegador. Nessie paga la quota mensual fixa.",
+      "Si el navegador indica que cal revisar la facturació, tria <strong>Obre la facturació</strong> o contacta amb l’administrador de la teva organització.",
       "Activa <strong>Navegador</strong> a la pestanya <strong>Accés</strong> de l'agent. Un agent sense aquest interruptor mai no obre un navegador.",
       "Inicia sessió una vegada als comptes que ha de fer servir l'agent, tal com es descriu a <signIn>Inicis de sessió i contrasenyes</signIn>."
     ]

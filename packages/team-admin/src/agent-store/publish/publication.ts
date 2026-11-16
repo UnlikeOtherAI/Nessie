@@ -11,7 +11,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { buildAgentEntitlementWhere } from '../../agent-list.js'
+import { buildAgentEntitlementWhere, prepareAgentEntitlementScope } from '../../agent-list.js'
 import {
   publishAudiencesFor,
   resolveAgentPublishability,
@@ -64,15 +64,17 @@ type AgentRow = {
 }
 
 /** The Agents page's own entitlement, built-in agents included: a reader sees here what they see there. */
-const entitledAgentsWhere = (actor: AuthorizedActionContext) => {
+const entitledAgentsWhere = async (prisma: PrismaClient, actor: AuthorizedActionContext) => {
   const viewer = agentStoreViewerOf(actor)
-  return buildAgentEntitlementWhere({
+  const scope = await prepareAgentEntitlementScope(prisma, {
+    sourceActor: actor,
     includeSystemManaged: true,
     includeUnbound: isAdminActor(actor),
     organizationId: viewer.organizationId,
     teamId: viewer.teamId,
     userId: viewer.userId,
   })
+  return scope ? buildAgentEntitlementWhere(scope) : null
 }
 
 /**
@@ -114,9 +116,10 @@ export const getAgentStorePublication = async (
   actor: AuthorizedActionContext,
   agentId: string,
 ): Promise<AgentStorePublication> => {
-  const agent = actor.actor.actorType === 'user'
+  const where = actor.actor.actorType === 'user' ? await entitledAgentsWhere(prisma, actor) : null
+  const agent = where
     ? await prisma.agent.findFirst({
-      select: AGENT_SELECT, where: { AND: [entitledAgentsWhere(actor), { id: agentId }] },
+      select: AGENT_SELECT, where: { AND: [where, { id: agentId }] },
     })
     : null
   if (!agent) throw new AgentStoreError(AGENT_STORE_AGENT_NOT_FOUND, 'Agent not found')
@@ -180,12 +183,14 @@ export const listPublishableAgents = async (
   actor: AuthorizedActionContext,
 ): Promise<AgentStorePublishableAgentsResponse> => {
   if (actor.actor.actorType !== 'user') return { agents: [] }
+  const where = await entitledAgentsWhere(prisma, actor)
+  if (!where) return { agents: [] }
   const viewer = agentStoreViewerOf(actor)
   const [agents, entitlements] = await Promise.all([
     prisma.agent.findMany({
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
       select: AGENT_SELECT,
-      where: { AND: [entitledAgentsWhere(actor), { parentAgentId: null }] },
+      where: { AND: [where, { parentAgentId: null }] },
     }),
     liveEntitlementsOf(prisma, actor),
   ])

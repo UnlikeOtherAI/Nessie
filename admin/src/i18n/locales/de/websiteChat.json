@@ -4,12 +4,13 @@
     "error": "Der Website-Chat konnte nicht geladen werden.",
     "preview": "Vorschau",
     "status": {
-      "notLive": "Noch auf keiner Website",
+      "notLive": "Noch auf keiner Website · wird zum Kanal, sobald der Code aus Schritt 5 eingefügt ist",
       "live": "Live auf {{domain}}",
       "paused": "Automatische Antworten pausiert · in Schritt 4 wieder einschalten",
       "removed": "Entfernt",
       "refused": "Live auf {{domain}} · eine Website wurde abgewiesen (Schritt 4)",
-      "noFolders": "Live auf {{domain}} · keine Ordner zum Antworten (Schritt 3)"
+      "noFolders": "Live auf {{domain}} · keine Ordner zum Antworten (Schritt 3)",
+      "hidden": "Ausgeschaltet · auf keiner Website sichtbar (Schritt 5)"
     },
     "removedBody": "Dieser Website-Chat wurde entfernt. Seine Unterhaltungen bleiben im Posteingang.",
     "openInbox": "Posteingang öffnen",
@@ -36,7 +37,9 @@
       "chat": "Unterhaltung"
     },
     "address": "ihre-website.de",
-    "caption": "So sieht es ein Besucher. Änderungen erreichen Ihre Website beim nächsten Laden einer Seite."
+    "caption": "So sieht es ein Besucher. Änderungen erreichen Ihre Website beim nächsten Laden einer Seite.",
+    "language": "Vorschau: {{language}}",
+    "websiteCaption": "Diese Vorschau verwendet in Nessie gespeicherte Texte. Auf Ihrer Website liefern passende Übersetzungsschlüssel die Texte Ihrer Website."
   },
   "look": {
     "title": "Nach Ihrem Geschmack",
@@ -74,7 +77,7 @@
     "panelTitle": "Überschrift des Fensters",
     "panelTitleHelp": "Die Überschrift oben im Chat-Fenster.",
     "welcome": "Begrüßungsnachricht",
-    "welcomeHelp": "Wenn die Team-KI-Übersetzung aktiviert ist, sehen Besucher diese Nachricht in der Hauptsprache ihres Browsers.",
+    "welcomeHelp": "Die erste Nachricht für Besucher. Verwalten Sie ihre Übersetzungen unter Sprachen und Übersetzungen.",
     "translationSettings": "Team-KI-Übersetzung",
     "more": "Weitere Optionen",
     "theme": "Darstellung",
@@ -84,8 +87,8 @@
       "dark": "Dunkel"
     },
     "language": "Sprache",
-    "languageAuto": "Wie der Browser des Besuchers",
-    "languageHelp": "Schaltflächen und Hinweise richten sich nach dieser Einstellung. Bei aktivierter Team-KI-Übersetzung erscheint die Begrüßung in der Hauptsprache des Besucherbrowsers.",
+    "languageAuto": "Sprache der Website verwenden",
+    "languageHelp": "Folgt der Seitensprache, dann dem Browser. Wählen Sie eine Sprache, um sie für den Chat festzulegen.",
     "offset": "Abstand zur Ecke",
     "offsetUnit": "px",
     "poweredBy": "„Powered by Nessie“ anzeigen",
@@ -204,7 +207,10 @@
     "rotateTitle": "Neuen Schlüssel holen?",
     "rotateBody": "Seiten mit dem alten Code zeigen den Chat nicht mehr, bis Sie sie aktualisieren.",
     "rotateConfirm": "Neuen Schlüssel holen",
-    "rotateError": "Ein neuer Schlüssel konnte nicht erstellt werden. Versuchen Sie es erneut."
+    "rotateError": "Ein neuer Schlüssel konnte nicht erstellt werden. Versuchen Sie es erneut.",
+    "shown": "Auf Ihrer Website anzeigen",
+    "shownHelp": "Schalten Sie es aus, um die Blase innerhalb weniger Minuten von allen Websites zu entfernen. Unterhaltungen bleiben im Posteingang.",
+    "shownOffHelp": "Aus: Keine Website zeigt die Blase. Neu geladene Seiten zeigen nichts, und eine geöffnete Seite verliert sie beim nächsten Kontakt mit Nessie. Schalten Sie es ein, um sie zurückzuholen."
   },
   "remove": {
     "action": "Website-Chat entfernen",
@@ -257,5 +263,26 @@
         "meaning": "Antworten, die ein Agent von sich aus sendet, angerechnet auf das Tageslimit."
       }
     }
+  },
+  "translations": {
+    "title": "Sprachen und Übersetzungen",
+    "mode": "Wo verwalten Sie Übersetzungen?",
+    "modeHelp": "Geben Sie jede Sprache hier ein oder verwenden Sie die vorhandenen Übersetzungen Ihrer Website.",
+    "nessie": "In Nessie",
+    "website": "Auf meiner Website",
+    "fallback": "Ersatzsprache",
+    "websiteHelp": "Tragen Sie unten die Übersetzungsschlüssel Ihrer Website ein. Ein Entwickler verbindet sie mit Ihrem Übersetzer. Bei fehlenden Schlüsseln wird der gespeicherte Nessie-Text verwendet.",
+    "connect": "Übersetzer der Website verbinden",
+    "adapterHelp": "Führen Sie dieses Beispiel aus, nachdem i18next die Übersetzungen geladen hat. Bei einer anderen Bibliothek geben Sie dieselbe Sprache und translate-Funktion an. Rufen Sie setI18n nach dem Laden oder Wechseln einer Sprache auf. Die Vorschau zeigt Nessie-Texte; prüfen Sie Website-Schlüssel auf Ihrer Website.",
+    "example": "i18next-Beispiel",
+    "editLanguage": "Sprache für Bearbeitung und Vorschau",
+    "editHelp": "Tragen Sie Ihre Übersetzungen ein. Leere Felder verwenden den eingebauten Text oder die Ersatzsprache. Gespeicherte Übersetzungen ersetzen die automatische Übersetzung der Begrüßung.",
+    "languageTag": "Sprachcode",
+    "addLanguage": "Sprache hinzufügen",
+    "controls": "Schaltflächen, Beschriftungen und Meldungen",
+    "placeholderHelp": "Behalten Sie {name} in der Meldung über den Beitritt einer Person bei. Inhalte werden als reiner Text angezeigt.",
+    "disclosure": "Der Hinweis auf KI-Antworten bleibt sichtbar und verwendet die eingebauten Übersetzungen von Nessie.",
+    "keyExample": "chat.{{slot}}",
+    "languageExample": "pt-BR"
   }
 }

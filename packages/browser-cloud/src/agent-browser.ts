@@ -93,11 +93,8 @@ const viewportOf = (row: {
 /**
  * Which connection may hold an agent's durable browser.
  *
- * Durable and throwaway browsers use the same scoped connection cascade.
- * A shared agent can use the target team's or organisation's account; a
- * private agent may also use its owner's account. Shared browser state must
- * never be created on an individual's account. Human sign-ins retain their
- * separate personal-account and private-home requirements.
+ * Durable and throwaway browsers use the instance provider account. Personal
+ * and team cookie stores keep their separate content and disclosure boundaries.
  */
 export const resolveDurableBrowserConnection = async (
   prisma: Pick<PrismaClient, 'cloudBrowserConnection' | 'scopedSetting'>,
@@ -107,7 +104,7 @@ export const resolveDurableBrowserConnection = async (
     agentVisibility: 'team' | 'private'
     agentOwnerUserId: string | null
   },
-): Promise<{ id: string; scope: 'organization' | 'team' | 'user'; projectId: string | null; apiKeyRef: string }> => {
+): Promise<{ id: string; scope: 'platform' | 'organization' | 'team' | 'user'; projectId: string | null; apiKeyRef: string }> => {
   const connection = await resolveConnectionForRun(prisma, {
     organizationId: input.organizationId,
     teamId: input.teamId,
@@ -116,9 +113,7 @@ export const resolveDurableBrowserConnection = async (
   if (!connection) {
     throw new CloudBrowserError(
       CLOUD_BROWSER_ERROR_CODES.NO_CONNECTION,
-      input.agentVisibility === 'private'
-        ? 'No active Browserbase connection is available for this work.'
-        : 'No active team or company Browserbase connection is available for this work.',
+      'No active Nessie cloud browser connection is available for this work.',
     )
   }
   return connection
@@ -205,7 +200,7 @@ export const ensureAgentBrowser = async (
     }>>(Prisma.sql`SELECT id, project_id AS "projectId", api_key_ref AS "apiKeyRef"
       FROM cloud_browser_connections
       WHERE id = ${connection.id}::uuid
-        AND organization_id = ${input.organizationId}::uuid
+        AND scope = 'platform' AND organization_id IS NULL
         AND status = 'active'
       FOR UPDATE`)
     const activeConnection = locked[0]

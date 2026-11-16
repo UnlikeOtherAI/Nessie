@@ -27,6 +27,7 @@
       "Idite na <strong>Kanali</strong>, pritisnite <strong>Dodaj kanal</strong> i izaberite <strong>Dodaj chat za web stranicu</strong>.",
       "Dajte mu <strong>Naziv</strong>, dodajte svoju web stranicu ako želite, i pritisnite <strong>Kreiraj</strong>. Otvara se stranica za dizajn s živim pregledom.",
       "U <strong>Prilagodite ga</strong>, izaberite boju, ikonu, ugao, tekst dugmeta i poruku dobrodošlice.",
+      "Otvorite <strong>Jezici i prijevodi</strong>. Odaberite <strong>U Nessie</strong> za unos prijevoda po jeziku, uključujući oznake i poruke obrasca, ili <strong>Na mojoj web-stranici</strong> za povezivanje postojećih ključeva prijevoda. Primjer povezivanja objašnjava programeru kako povezati prevodilac stranice. Automatski jezik prvo prati stranicu, zatim preglednik; nedostajući prijevodi koriste rezervni jezik ili ugrađeni tekst.",
       "U <strong>Prije nego što napišu</strong>, odlučite da li tražiti ime i adresu e-pošte, i da li posjetioci moraju prihvatiti vaše uslove.",
       "U <strong>Ko odgovara</strong>, dodajte osobe koje odgovaraju i, pod <strong>Odgovara iz ovih fascikli</strong>, fascikle Dokumenata iz kojih agent smije odgovarati. Bez fascikle, svaki chat ide vašem timu.",
       "U <strong>Čuvajte ga</strong>, dodajte svoju stranicu pod <strong>Dozvoljene web stranice</strong> i podesite koliko automatskih odgovora dnevno smije poslati.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "Stranica prikazuje <strong>Uživo na …</strong> čim se balončić učita na vašoj stranici. Poruke stižu u sanduče Klijenata.",
-      "U odjeljku <strong>Show on</strong> odaberite mobitel, tablet i/ili računar. Na početku su odabrane sve tri opcije; poništite sve odabire da sakrijete chat svugdje. Odlučuje širina preglednika: mobitel ispod 768 px, tablet 768–1023 px, računar od 1024 px. Pregled izgleda ostaje vidljiv."
+      "U odjeljku <strong>Show on</strong> odaberite mobitel, tablet i/ili računar. Na početku su odabrane sve tri opcije; poništite sve odabire da sakrijete chat svugdje. Odlučuje širina preglednika: mobitel ispod 768 px, tablet 768–1023 px, računar od 1024 px. Pregled izgleda ostaje vidljiv.",
+      "Sve na stranici za dizajn sprema se dok to mijenjate. Da biste kasnije promijenili chat, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Postavke kanala</strong> u pristigloj pošti kada prikazuje samo taj chat.",
+      "Da biste uklonili balončić sa svoje web stranice, isključite <strong>Prikaži na svojoj web stranici</strong> u <strong>Postavite ga na svoju web stranicu</strong>. Nestaje za nekoliko minuta, a razgovori ostaju u sandučetu."
     ],
     "figure": {
       "alt": "Stranica za dizajn chata na web stranici, s koracima lijevo i živim pregledom balončića i panela chata desno.",

@@ -23,7 +23,8 @@
       "<strong>Projektų vadovas</strong> — tvarko projektų lentas ir nusprendžia, kurie agentai dirba su užduotimis ir kaip.",
       "<strong>Skydelių kūrėjas</strong> — kuria skydelius iš jūsų duomenų.",
       "<strong>Finansų direktorius (CFO)</strong> — iš tikrų įrašų atkuria ir tvarko įmonės apskaitą, kaip juodraščius arba visiškai.",
-      "<strong>Maketų kūrėjas</strong> — redaguoja klikinamus maketus."
+      "<strong>Maketų kūrėjas</strong> — redaguoja klikinamus maketus.",
+      "<strong>App Release Agent</strong> — Perima esamą programėlių leidimo procesą arba padeda jį sukurti. Atverkite pokalbį integruotų agentų sąraše. Pirmą kartą pasirinkite savarankiškus taisymus arba galutinį jūsų patvirtinimą. Prijunkite reikiamas paskyras ir kompiuterius. Agentas tikrina leidimo pastabas, ekrano kopijas, aprašus ir API suderinamumą, laikosi sutarto tvarkaraščio ir publikavimo leidimų. Pasibaigus prieigai gali reikėti prisijungti iš naujo."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "Pokalbyje savais žodžiais aprašykite agentą: kam jis skirtas, su kuo dirba ir ko niekada neturi daryti.",
       "Agento kūrėjas klausia, ko jam dar reikia sužinoti, ir šalia pokalbio užpildo <strong>Juodraštį</strong>: vardą, vaidmenį, instrukcijas, modelį, prieigą prie interneto ir kas juo gali naudotis.",
       "Ką nors juodraštyje pakeiskite su <strong>Redaguoti detales</strong>, arba tiesiog kalbėkite toliau. <strong>Pradėti iš naujo</strong> jį išvalo.",
-      "Paspauskite <strong>Sukurti agentą</strong>. Atsidaro jūsų pokalbis su nauju agentu, ir jis pasiruošęs dirbti."
+      "Paspauskite <strong>Sukurti agentą</strong>. Atsidaro jūsų pokalbis su nauju agentu, ir jis pasiruošęs dirbti. Jei pokalbis neatsidaro, pasirinkite <strong>Atidaryti pokalbį</strong> ir bandykite dar kartą su jau sukurtu agentu."
     ],
     "continue": "<strong>Tęsti pokalbyje</strong> perkelia pokalbį į jūsų pokalbį su Agento kūrėju, perkeliant juodraštį. Ten jis gali nustatyti ir kelis kartu dirbančius agentus bei parodyti planą prieš ką nors išsaugant.",
     "figureAlt": "Naujas agentas skirtuke Kurti: Agento kūrėjo pokalbis vienoje pusėje ir juodraštinis agentas kitoje",

@@ -14,7 +14,8 @@
   "credits": {
     "title": "Forudbetalt forbrug",
     "text": [
-      "Køb kreditter før brug af AI, research og andre tjenester, som Nessie betaler for. Et gemt kort og gratis pladser inkluderer ikke kreditter. Uden kreditter starter intet nyt betalt arbejde. Optankning forsøger det ikke automatisk igen. Telefonnumre kræver et separat betalt abonnement. Browsere faktureret til din egen konto og lokale modeller beholder deres separate finansiering."
+      "Køb kreditter før brug af AI, research og andre tjenester, som Nessie betaler for. Et gemt kort og gratis pladser inkluderer ikke kreditter. Uden kreditter starter intet nyt betalt arbejde. Optankning forsøger det ikke automatisk igen. Telefonnumre kræver et separat betalt abonnement. Browsere faktureret til din egen konto og lokale modeller beholder deres separate finansiering.",
+      "Når kreditterne slipper op, ser alle den samme besked: organisationen er løbet tør for tokens og skal have fyldt op. Organisationens ejere og administratorer får også en knap til fakturering; alle andre bliver bedt om at kontakte deres teamadministrator."
     ]
   },
   "recovery": {

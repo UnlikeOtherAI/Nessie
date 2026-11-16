@@ -18,12 +18,13 @@
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },
-        "NSCameraUsageDescription": "Nessie uses the camera so you can take a profile photo.",
+        "NSCameraUsageDescription": "Nessie uses the camera so you can take a profile photo or scan a computer’s pairing code.",
         "NSMicrophoneUsageDescription": "Nessie uses the microphone for voice dictation and calls with your Personal Assistant.",
         "NSPhotoLibraryUsageDescription": "Nessie needs access to your photos so you can choose a profile photo.",
-        "NSLocalNetworkUsageDescription": "AppReveal exposes a debug MCP server on the local network for AI-assisted testing.",
+        "NSLocalNetworkUsageDescription": "Nessie finds the computers you pair it with on your local network, so it can type your dictation on them.",
         "NSBonjourServices": [
-          "_appreveal._tcp"
+          "_appreveal._tcp",
+          "_nessie-dictation._tcp"
         ],
         "UIBackgroundModes": [
           "audio"

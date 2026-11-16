@@ -5,6 +5,7 @@ packages:
   - "worker"
   - "cli"
   - "mobile"
+  - "native/dictation-mobile"
   - "desktop"
   - "gateway"
   - "executor"

@@ -12807,6 +12807,7 @@ enum SettingScope {
 }
 
 enum CloudBrowserConnectionScope {
+  platform
   organization
   team
   user
@@ -12845,25 +12846,18 @@ enum CloudBrowserSessionKind {
   private
 }
 
-/// One Browserbase account bound to this team. Bring-your-own key at
-/// both scopes: the organization subscription an owner connects, or a
-/// member's own account (the free tier is the intended on-ramp) which powers
-/// only runs that member requested.
+/// The instance Browserbase provider, or a retained legacy scoped connection
+/// used only to stop remote browsers and retire saved contexts during cutover.
 model CloudBrowserConnection {
   id             String                      @id @default(uuid()) @db.Uuid
-  organizationId String                      @map("organization_id") @db.Uuid
+  organizationId String?                     @map("organization_id") @db.Uuid
   scope          CloudBrowserConnectionScope
-  /// Exactly one of these is set, per scope: neither at organization scope,
-  /// `teamId` at team scope, `userId` at user scope. A CHECK ties each to its
-  /// scope, and partial unique indexes keep one row per organization, one per
-  /// team, and one per (organization, member).
+  /// The platform account has no tenant or person owner. Retained legacy
+  /// rows keep their original custody for provider cleanup only.
   teamId         String?                     @map("team_id") @db.Uuid
   userId         String?                     @map("user_id") @db.Uuid
-  /// Browserbase resolves the project from the API key, so this is not
-  /// asked for and is null on every connection made since 2026-09-06. Rows
-  /// created before that keep theirs, and it is still sent on their
-  /// requests: their sessions and profiles are already scoped to it, and a
-  /// silent change of project would strand the contexts holding their logins.
+  /// The platform project is explicit and verified without a paid session.
+  /// Legacy project bindings remain unchanged for cleanup of saved contexts.
   projectId      String?                     @map("project_id")
   /// Server-minted `secret_browserbase_*` ref into the encrypted secret
   /// store. Never caller-chosen, never returned to a client: the key plus a
@@ -12885,7 +12879,7 @@ model CloudBrowserConnection {
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
-  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization?       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   /// Tenancy at the storage boundary, the `Agent.ownerMembership` precedent:
   /// a user-scoped connection's owner must be a member of THIS organization.
   /// It does not prove the membership is live — readers re-derive that.
@@ -12911,6 +12905,19 @@ model CloudBrowserConnection {
 /// capability. Spec: docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md,
 /// step 4.
 model CloudBrowser {
+  /// UOA owns pricing and money. These are delivery receipts, never a local balance.
+  billingReservationId String? @map("billing_reservation_id")
+  billingState String? @map("billing_state") @db.VarChar(32)
+  billingRunId String? @map("billing_run_id") @db.Uuid
+  billingPayerUserId String? @map("billing_payer_user_id") @db.Uuid
+  billingTeamId String? @map("billing_team_id") @db.Uuid
+  providerCreateStartedAt DateTime? @map("provider_create_started_at")
+  providerNoSessionProof String? @map("provider_no_session_proof") @db.VarChar(32)
+  providerRejectionStatus Int? @map("provider_rejection_status")
+  billingError String? @map("billing_error")
+  /// Stop retries have their own clock; billing delivery must not renew a stop lease.
+  stopRetryAt DateTime @default(now()) @map("stop_retry_at")
+  stopAttempts Int @default(0) @map("stop_attempts")
   id             String  @id @default(uuid()) @db.Uuid
   organizationId String  @map("organization_id") @db.Uuid
   /// Mandatory: the reaper cannot stop a remote session without knowing which
@@ -12973,6 +12980,7 @@ model CloudBrowser {
 
   @@index([organizationId, status])
   @@index([connectionId, startedAt])
+  @@index([status, stopRetryAt])
   @@map("cloud_browsers")
 }
 
@@ -13082,6 +13090,8 @@ enum CloudBrowserInteractionTransport {
 /// person's existing private agent browser. Cookie values never enter this
 /// row: the dedicated upload route streams them directly to Browserbase.
 model BrowserCookieImport {
+  /// Original billing identity references captured at the human request, never refreshed by the uploading computer.
+  billingIdentity Json? @map("billing_identity")
   id             String                   @id @default(uuid()) @db.Uuid
   organizationId String                   @map("organization_id") @db.Uuid
   actorId        String                   @map("actor_id") @db.Uuid
@@ -13179,7 +13189,7 @@ model AgentBrowser {
 
   organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team         Team                   @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  connection   CloudBrowserConnection @relation(fields: [organizationId, connectionId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  connection   CloudBrowserConnection @relation(fields: [connectionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   /// Composite, the `AgentBrowserLogin.member` precedent: the principal must
   /// be a member of THIS organization, so one tenant's person can never hold a
   /// browser inside another tenant's.

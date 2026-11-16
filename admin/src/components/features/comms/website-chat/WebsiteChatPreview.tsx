@@ -58,26 +58,31 @@ const BrowserFrame = ({ address, pageRef }: { address: string; pageRef: React.Re
  * the widget through `update`, so the preview is never behind them. It is
  * inert: nothing in it can be pressed.
  */
-export const WebsiteChatPreview = ({ config, domain, onStateChange, state }: {
+export const WebsiteChatPreview = ({ config, domain, language, onStateChange, state }: {
   config: WebsiteChatPublicConfig
+  language?: string
   /** The first allowed website, for the address bar; null draws a placeholder. */
   domain: string | null
   onStateChange: (state: WebsiteChatPreviewState) => void
   state: WebsiteChatPreviewState
 }) => {
-  const { t } = useTranslation('websiteChat')
+  const { t, i18n } = useTranslation('websiteChat')
   const outerRef = useRef<HTMLDivElement>(null)
   const pageRef = useRef<HTMLDivElement>(null)
   const handleRef = useRef<WebsiteChatHandle | null>(null)
   const [scale, setScale] = useState(1)
   const address = domain ?? t('preview.address')
+  const languageName = new Intl.DisplayNames([i18n.resolvedLanguage ?? i18n.language], { type: 'language' })
+    .of(language ?? i18n.language)
+  const websiteTranslations = config.appearance.localization?.mode === 'website'
 
   // Mounted once; the config and the state follow through the handle below.
   useEffect(() => {
     const host = pageRef.current
     if (!host) return undefined
     const handle = mountWebsiteChat({
-      config,
+      config: { ...config, appearance: { ...config.appearance, language: 'auto' } },
+      i18n: { locale: language },
       host,
       pageUrl: `https://${address}/`,
       placement: 'container',
@@ -92,7 +97,10 @@ export const WebsiteChatPreview = ({ config, domain, onStateChange, state }: {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a mount, not a render; `update`/`show` follow the props
   }, [])
-  useEffect(() => { handleRef.current?.update(config) }, [config])
+  useEffect(() => {
+    handleRef.current?.update({ ...config, appearance: { ...config.appearance, language: 'auto' } })
+    handleRef.current?.setI18n({ locale: language })
+  }, [config, language])
   useEffect(() => { handleRef.current?.show(state) }, [state])
 
   useEffect(() => {
@@ -108,6 +116,7 @@ export const WebsiteChatPreview = ({ config, domain, onStateChange, state }: {
 
   return (
     <div className="grid gap-3" data-testid="website-chat-preview">
+      <p className="text-sm font-medium text-[color:var(--tx)]">{t('preview.language', { language: languageName })}</p>
       <TabBar
         ariaLabel={t('preview.title')}
         items={WEBSITE_CHAT_PREVIEW_STATES.map((value) => ({ label: t(`preview.states.${value}`), value }))}
@@ -127,7 +136,9 @@ export const WebsiteChatPreview = ({ config, domain, onStateChange, state }: {
           <BrowserFrame address={address} pageRef={pageRef} />
         </div>
       </div>
-      <p className="text-xs text-[color:var(--tx3)]">{t('preview.caption')}</p>
+      <p className="text-xs text-[color:var(--tx3)]">
+        {t(websiteTranslations ? 'preview.websiteCaption' : 'preview.caption')}
+      </p>
     </div>
   )
 }

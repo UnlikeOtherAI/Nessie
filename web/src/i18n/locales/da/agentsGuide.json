@@ -23,7 +23,8 @@
       "<strong>Projektleder</strong> — organiserer projekttavler og afgør, hvilke agenter der arbejder på tickets, og hvordan.",
       "<strong>Dashboarddesigner</strong> — bygger dashboards ud fra dine data.",
       "<strong>CFO</strong> — genopbygger og fører en virksomheds regnskab ud fra de faktiske bilag, som kladder eller fuldt ud.",
-      "<strong>Wireframedesigner</strong> — redigerer klikbare wireframes."
+      "<strong>Wireframedesigner</strong> — redigerer klikbare wireframes.",
+      "<strong>App Release Agent</strong> — Overtager en eksisterende proces for appudgivelser eller hjælper med at oprette en. Åbn samtalen fra listen over indbyggede agenter. Vælg ved første brug selvstændige rettelser eller din endelige godkendelse. Tilslut de nødvendige konti og computere. Agenten kontrollerer udgivelsesnoter, skærmbilleder, beskrivelser og API-kompatibilitet og følger den aftalte tidsplan og udgivelsestilladelser. Udløbet adgang kan kræve nyt login."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "Beskriv agenten i chatten med dine egne ord: hvad den er til, hvem den arbejder sammen med, og hvad den aldrig må gøre.",
       "Agentdesigneren spørger om det, den stadig mangler at vide, og udfylder <strong>Udkastet</strong> ved siden af chatten: navn, rolle, instruktioner, model, webadgang og hvem der kan bruge den.",
       "Ret det, du vil, i udkastet med <strong>Rediger detaljer</strong>, eller bliv ved med at snakke. <strong>Start forfra</strong> rydder det.",
-      "Tryk på <strong>Opret agent</strong>. Din samtale med den nye agent åbner, og den er klar til at arbejde."
+      "Tryk på <strong>Opret agent</strong>. Din samtale med den nye agent åbner, og den er klar til at arbejde. Hvis samtalen ikke åbnes, skal du vælge <strong>Åbn samtale</strong> for at prøve igen med den agent, du allerede har oprettet."
     ],
     "continue": "<strong>Fortsæt i chatten</strong> flytter samtalen over i din egen samtale med Agentdesigneren, med udkastet med sig. Dér kan den også opsætte flere agenter, der arbejder sammen, og vise dig planen, før noget gemmes.",
     "figureAlt": "Ny agent på fanen Opret: Agentdesignerens chat på den ene side og udkastet til agenten på den anden",

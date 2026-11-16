@@ -23,7 +23,8 @@
       "<strong>Maniġer tal-Proġett</strong> — jorganizza bordijiet tal-proġetti u jiddeċiedi liema aġenti jaħdmu fuq biljetti u kif.",
       "<strong>Disinjatur tad-dashboards</strong> — jibni dashboards mid-dejta tiegħek.",
       "<strong>CFO</strong> — jerġa’ jibni u jżomm il-kotba ta’ kumpanija minn ir-rekords reali tagħha, bħala abbozzi jew b’mod sħiħ.",
-      "<strong>Disinjatur tal-wireframes</strong> — jeditja wireframes li jistgħu jiġu kklikkjati."
+      "<strong>Disinjatur tal-wireframes</strong> — jeditja wireframes li jistgħu jiġu kklikkjati.",
+      "<strong>App Release Agent</strong> — Jieħu f’idejh proċess eżistenti ta’ rilaxx tal-apps jew jgħin biex jinħoloq wieħed. Iftaħ il-konversazzjoni mil-lista tal-aġenti integrati. Mal-ewwel użu, agħżel korrezzjonijiet awtonomi jew l-approvazzjoni finali tiegħek. Qabbad il-kontijiet u l-kompjuters meħtieġa. L-aġent jiċċekkja n-noti tar-rilaxx, il-qbid tal-iskrin, id-deskrizzjonijiet u l-kompatibbiltà tal-API u jsegwi l-iskeda u l-permessi miftiehma. Jista’ jkun meħtieġ li terġa’ tidħol jekk l-aċċess jiskadi."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "Fiċ-chat, iddeskrivi l-aġent bil-kliem tiegħek: x’inhu għalih, ma’ min jaħdem, u x’m’għandux qatt jagħmel.",
       "Id-Disinjatur tal-Aġenti jistaqsi x’għad iridu jafu, u jimla l-<strong>Abbozz</strong> ma’ naħa taċ-chat: isem, rwol, istruzzjonijiet, mudell, aċċess għall-web u min jista’ juża.",
       "Ibdel xi ħaġa fl-abbozz b’<strong>Editja d-dettalji</strong>, jew kompli titkellem. <strong>Erġa’ tibda</strong> jnaddfu.",
-      "Agħfas <strong>Oħloq aġent</strong>. Il-konversazzjoni tiegħek mal-aġent il-ġdid tinfetaħ, u hu lest biex jaħdem."
+      "Agħfas <strong>Oħloq aġent</strong>. Il-konversazzjoni tiegħek mal-aġent il-ġdid tinfetaħ, u hu lest biex jaħdem. Jekk il-konversazzjoni ma tinfetaħx, agħżel <strong>Iftaħ konversazzjoni</strong> biex terġa’ tipprova mal-aġent li diġà ħloqt."
     ],
     "continue": "<strong>Kompli fiċ-chat</strong> ittella’ l-konversazzjoni fil-konversazzjoni privata tiegħek mad-Disinjatur tal-Aġenti, bl-abbozz magħha. Hemm jista’ wkoll iwaqqaf diversi aġenti li jaħdmu flimkien u juri l-pjan qabel ma jsejvja xejn.",
     "figureAlt": "Aġent ġdid fit-tab Oħloq: iċ-chat tad-Disinjatur tal-Aġenti minn naħa, u l-aġent fl-abbozz min-naħa l-oħra",

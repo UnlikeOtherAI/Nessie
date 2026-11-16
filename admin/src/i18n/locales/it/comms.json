@@ -241,7 +241,8 @@
     "stageTitle": "Fase del ciclo di vita: {{stage}}",
     "stageError": "Non è stato possibile leggere la fase dai record dei clienti. Rimuovi il filtro della fase o riprova tra un minuto.",
     "attachmentPreview": "({{label}})",
-    "refreshFailed": "Impossibile aggiornare le conversazioni. Viene mostrato l’ultimo elenco caricato."
+    "refreshFailed": "Impossibile aggiornare le conversazioni. Viene mostrato l’ultimo elenco caricato.",
+    "channelSettings": "Impostazioni del canale"
   },
   "crmSuggestions": {
     "found": "Trovato in questo messaggio",

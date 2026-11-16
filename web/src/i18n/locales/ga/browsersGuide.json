@@ -12,7 +12,8 @@
   "before": {
     "title": "Sula dtosaíonn tú",
     "steps": [
-      "Nasc cuntas brabhsálaí sa scamall. Téann do cheann féin faoi <strong>Cuntais nasctha</strong> i do shocruithe; nascann úinéir nó riarthóir na heagraíochta cuntas na cuideachta nó na foirne faoi <strong>Naisc chuideachta</strong>. Reáchtálann Nessie brabhsálaithe sa scamall ar Browserbase.",
+      "Socraíonn forúsáideoir don ásc iomlán Nessie an cuntas comhroinnte Browserbase faoi <strong>Forúsáideoirí → Brabhsálaithe néil</strong>. Ní theastaíonn eochair API uait. Féach ar d’iarmhéid réamhíoctha faoi <strong>Billeáil</strong>. Gearrtar táille ar am brabhsálaí in aghaidh gach nóiméid a thosaítear, ag an bpraghas a thaispeántar i socruithe an bhrabhsálaí. Íocann Nessie an síntiús míosúil seasta.",
+      "Má deir an brabhsálaí gur gá aird a thabhairt ar an mbilleáil, roghnaigh <strong>Oscail Billeáil</strong> nó déan teagmháil le riarthóir d’eagraíochta.",
       "Cas ar <strong>Brabhsálaí</strong> ar chluaisín <strong>Rochtain</strong> an ghníomhaire. Ní oscailfidh gníomhaire gan é brabhsálaí riamh.",
       "Logáil isteach uair amháin sna cuntais ba chóir don ghníomhaire a úsáid, mar a dhéantar cur síos air faoi <signIn>Logálacha isteach agus pasfhocail</signIn>."
     ]

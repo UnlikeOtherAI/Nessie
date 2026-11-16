@@ -3,6 +3,7 @@
 import { createPrivateKey } from 'node:crypto'
 
 const appKey = process.env.UOA_BILLING_APP_KEY_NESSIE?.trim() ?? ''
+const browserKey = process.env.UOA_BROWSER_RUNTIME_APP_KEY_NESSIE?.trim() ?? ''
 const actorPrivateJwk =
   process.env.UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE?.trim() ?? ''
 
@@ -13,6 +14,9 @@ const reject = (message) => {
 
 if (!/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(appKey)) {
   reject('Refusing to deploy an invalid Nessie UOA billing app key')
+}
+if (!/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(browserKey) || browserKey === appKey) {
+  reject('Refusing to deploy a missing, invalid or reused Nessie UOA browser runtime key')
 }
 
 try {

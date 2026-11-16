@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — organizira ploče projekata i odlučuje koji agenti rade zadatke i kako.",
       "<strong>Dashboard Designer</strong> — gradi nadzorne ploče iz vaših podataka.",
       "<strong>CFO</strong> — obnavlja i vodi knjige tvrtke iz njezinih stvarnih evidencija, kao nacrte ili u cijelosti.",
-      "<strong>Wireframe Designer</strong> — uređuje klikabilne wireframeove."
+      "<strong>Wireframe Designer</strong> — uređuje klikabilne wireframeove.",
+      "<strong>App Release Agent</strong> — Preuzima postojeći postupak objavljivanja aplikacija ili pomaže uspostaviti novi. Otvorite razgovor s popisa ugrađenih agenata. Pri prvom korištenju odaberite samostalne ispravke ili svoje konačno odobrenje. Povežite potrebne račune i računala. Agent provjerava bilješke izdanja, snimke zaslona, opise i kompatibilnost API-ja te poštuje dogovoreni raspored i dozvole objavljivanja. Nakon isteka pristupa može biti potrebna ponovna prijava."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "U razgovoru opišite agenta svojim riječima: čemu služi, s kim radi i što nikad ne smije činiti.",
       "Agent Designer pita što još treba znati i popunjava <strong>Nacrt</strong> pokraj razgovora: ime, ulogu, upute, model, pristup webu i tko ga može koristiti.",
       "Promijenite bilo što u nacrtu pomoću <strong>Uredi pojedinosti</strong> ili nastavite razgovor. <strong>Počni ispočetka</strong> briše nacrt.",
-      "Pritisnite <strong>Stvori agenta</strong>. Otvara se vaš razgovor s novim agentom, i on je spreman za rad."
+      "Pritisnite <strong>Stvori agenta</strong>. Otvara se vaš razgovor s novim agentom, i on je spreman za rad. Ako se razgovor ne otvori, odaberite <strong>Otvori razgovor</strong> i pokušajte ponovno s već stvorenim agentom."
     ],
     "continue": "<strong>Nastavi u razgovoru</strong> premješta razgovor u vaš vlastiti razgovor s Agent Designerom, uz prenesen nacrt. Tamo može postaviti i nekoliko agenata koji rade zajedno te vam prikazati plan prije nego što išta bude spremljeno.",
     "figureAlt": "Novi agent na kartici Stvori: razgovor s Agent Designerom s jedne strane i nacrt agenta s druge",

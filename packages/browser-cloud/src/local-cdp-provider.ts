@@ -103,6 +103,9 @@ const freshBrowser = async (connect: (url: string) => Promise<TargetAwareCdpClie
 }
 
 const localClient = (connect: (url: string) => Promise<TargetAwareCdpClient>, endpoint: string): BrowserbaseClient => ({
+  verifyProject: async () => { throw refuse('cannot verify a real provider project.') },
+  receipt: async () => { throw refuse('has no billable provider receipt.') },
+  findByDispatch: async () => { throw refuse('has no billable provider directory.') },
   createSession: async () => {
     await freshBrowser(connect, endpoint)
     return { connectUrl: endpoint, id: `local-cdp-${randomUUID()}`, status: 'RUNNING' }
@@ -128,6 +131,7 @@ export const localCdpProviderFromEnv = (input: {
   if (!raw) return null
   if (input.mode !== 'local') throw refuse(`is honoured only in local mode, and this is ${input.mode} mode.`)
   if (input.env.NODE_ENV === 'production') throw refuse('is refused in a production build (NODE_ENV=production).')
+  if (input.env.UOA_BROWSER_RUNTIME_APP_KEY_NESSIE) throw refuse('cannot use a real browser billing credential.')
   const endpoint = parseEndpoint(raw)
   const connect = (connectUrl: string): Promise<TargetAwareCdpClient> =>
     connectCdp(connectUrl, { openImpl: openLocalSocket(endpoint) })

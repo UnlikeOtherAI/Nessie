@@ -238,7 +238,8 @@
         "danger": "Gefahrenbereich",
         "superUsers": "Superuser",
         "superModels": "Modelle und Stufen",
-        "modelProfiles": "Modellprofile"
+        "modelProfiles": "Modellprofile",
+        "cloudBrowsers": "Cloud-Browser"
       },
       "scopeLabel": "Bereich",
       "moreInSection": "Weitere in diesem Bereich",
@@ -397,6 +398,7 @@
     "explanation": "Die Webadresse dafür. Sie können sie später ändern."
   },
   "teamSwitch": {
+    "unavailable": "Dieses Team ist nicht verfügbar oder Ihre Zugriffsrechte haben sich geändert.",
     "unknown": "Es konnte nicht bestätigt werden, ob der Wechsel zu {{target}} abgeschlossen wurde. Prüfen Sie Ihre Verbindung und laden Sie die Seite vor einem erneuten Versuch neu.",
     "reauthenticate": "Der Wechsel zu {{target}} konnte nicht abgeschlossen werden. Melden Sie sich erneut an, wenn Sie fortfahren möchten.",
     "currentTeam": "Ihrem aktuellen Team",

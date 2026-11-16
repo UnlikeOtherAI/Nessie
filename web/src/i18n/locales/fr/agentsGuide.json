@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — organise les tableaux de projet et décide quels agents traitent les tickets, et comment.",
       "<strong>Dashboard Designer</strong> — construit des tableaux de bord à partir de vos données.",
       "<strong>CFO</strong> — reconstruit et tient les comptes d’une entreprise à partir de ses justificatifs réels, sous forme de brouillons ou dans leur intégralité.",
-      "<strong>Wireframe Designer</strong> — modifie des maquettes filaires cliquables."
+      "<strong>Wireframe Designer</strong> — modifie des maquettes filaires cliquables.",
+      "<strong>Agent de publication d’applications</strong> — Reprend un processus de publication d’applications ou aide à en créer un. Ouvrez sa conversation dans la liste des agents intégrés. Au premier usage, choisissez les corrections autonomes ou votre validation finale. Connectez les comptes et ordinateurs nécessaires. L’agent vérifie les notes de version, captures, descriptions et la compatibilité de l’API, puis respecte le calendrier et les autorisations convenus. Une nouvelle connexion peut être nécessaire si l’accès expire."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "Dans la conversation, décrivez l’agent avec vos mots : à quoi il sert, avec qui il travaille et ce qu’il ne doit jamais faire.",
       "L’Agent Designer demande ce qu’il lui reste à savoir et remplit le <strong>Brouillon</strong> à côté de la conversation : nom, rôle, instructions, modèle, accès au web et personnes autorisées à l’utiliser.",
       "Modifiez n’importe quel élément du brouillon avec <strong>Modifier les détails</strong>, ou poursuivez la conversation. <strong>Recommencer</strong> le vide.",
-      "Appuyez sur <strong>Créer l’agent</strong>. Votre conversation avec le nouvel agent s’ouvre, et il est prêt à travailler."
+      "Appuyez sur <strong>Créer l’agent</strong>. Votre conversation avec le nouvel agent s’ouvre, et il est prêt à travailler. Si la conversation ne s’ouvre pas, choisissez <strong>Ouvrir la conversation</strong> pour réessayer avec l’agent déjà créé."
     ],
     "continue": "<strong>Poursuivre dans la conversation</strong> transfère l’échange dans votre propre conversation avec l’Agent Designer, avec le brouillon. Là, il peut aussi configurer plusieurs agents qui travaillent ensemble et vous montrer le plan avant tout enregistrement.",
     "figureAlt": "Nouvel agent dans l’onglet Créer : la conversation avec l’Agent Designer d’un côté et l’agent en brouillon de l’autre",

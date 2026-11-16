@@ -27,6 +27,7 @@
       "Mur għal <strong>Kanali</strong>, agħfas <strong>Żid kanal</strong> u agħżel <strong>Żid chat tal-websajt</strong>.",
       "Agħtih <strong>Isem</strong>, żid il-websajt tiegħek jekk trid, u agħfas <strong>Oħloq</strong>. Il-paġna tad-disinn tinfetaħ b’preview ħaj.",
       "Taħt <strong>Ipersonalizzaha</strong>, agħżel il-kulur, l-ikona, il-kantuniera, it-test tal-buttuna u l-messaġġ tat-tlissin.",
+      "Iftaħ <strong>Lingwi u traduzzjonijiet</strong>. Agħżel <strong>F’Nessie</strong> biex iddaħħal traduzzjonijiet għal kull lingwa, inklużi t-tikketti u l-messaġġi tal-formola, jew <strong>Fuq is-sit tiegħi</strong> biex torbot iċ-ċwievet tat-traduzzjoni eżistenti. L-eżempju tal-konnessjoni jispjega lill-iżviluppatur kif jgħaqqad it-traduttur tas-sit. Il-lingwa awtomatika ssegwi l-paġna l-ewwel, imbagħad il-browser; traduzzjonijiet neqsin jużaw il-lingwa ta’ riżerva jew it-test integrat.",
       "Taħt <strong>Qabel jiktbu</strong>, iddeċiedi jekk titolbx isem u email, u jekk il-viżitaturi għandhomx jaqblu mat-termini tiegħek.",
       "Taħt <strong>Min iwieġeb</strong>, żid in-nies li iwieġbu, u taħt <strong>Iwieġeb minn dawn il-folders</strong>, il-folders tad-Dokumenti li l-aġent jista’ jwieġeb minnhom. Mingħajr folder, kull chat imur għat-tim tiegħek.",
       "Taħt <strong>Żommha sigura</strong>, żid is-sit tiegħek taħt <strong>Websajts permessi</strong> u issettja kemm tweġiba awtomatika kuljum jista’ jibgħat.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "Il-paġna turi <strong>Live fuq …</strong> ladarba l-bużżula titgħabba fuq is-sit tiegħek. Il-messaġġi jaslu fl-inbox tal-Clients.",
-      "Taħt <strong>Show on</strong>, agħżel mowbajl, tablet u/jew kompjuter. Fil-bidu jkunu magħżula t-tlieta; neħħi l-għażliet kollha biex taħbi ċ-chat kullimkien. L-għażla tiddependi mill-wisa’ tal-browser: mowbajl taħt 768 px, tablet 768–1023 px, kompjuter minn 1024 px. Il-previżjoni tad-disinn tibqa’ tidher."
+      "Taħt <strong>Show on</strong>, agħżel mowbajl, tablet u/jew kompjuter. Fil-bidu jkunu magħżula t-tlieta; neħħi l-għażliet kollha biex taħbi ċ-chat kullimkien. L-għażla tiddependi mill-wisa’ tal-browser: mowbajl taħt 768 px, tablet 768–1023 px, kompjuter minn 1024 px. Il-previżjoni tad-disinn tibqa’ tidher.",
+      "Kollox fil-paġna tad-disinn jiġi salvat hekk kif tibdel. Biex tbiddel iċ-chat aktar tard, iftaħ minn <strong>Kanali</strong>, jew agħfas <strong>Impostazzjonijiet tal-kanal</strong> fil-inbox meta juri biss dak iċ-chat.",
+      "Biex tneħħi l-bużżula mill-websajt tiegħek, itfi <strong>Uri fuq il-websajt tiegħek</strong> taħt <strong>Poġġiha fuq il-websajt tiegħek</strong>. Tisparixxi f'ftit minuti, u l-konversazzjonijiet tagħha jibqgħu fl-inbox."
     ],
     "figure": {
       "alt": "Il-paġna tad-disinn tal-chat tal-websajt, bi passi fuq ix-xellug u preview ħaj tal-bużżula u tal-panew tal-chat fuq il-lemin.",

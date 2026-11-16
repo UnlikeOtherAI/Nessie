@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentInTeamWhere, buildAgentVisibilityWhere } from '@nessie/db'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import { CFO_SLUG, DASHBOARD_DESIGNER_SLUG } from './global-agent-blueprints.js'
+import { APP_RELEASE_AGENT_SLUG } from './app-release-agent.js'
 import {
   AgentToolPolicyTargetSchema,
   type AgentToolPolicyTarget,
@@ -31,7 +32,7 @@ const mapTarget = (agent: {
 
 /**
  * Tool-policy administration intentionally has its own minimal target list.
- * The Personal Assistant, Dashboard Designer and CFO accept protected grants without
+ * The Personal Assistant and selected built-in specialists accept protected grants without
  * exposing private bindings/activity or changing other global agents' definitions.
  */
 export const listAgentToolPolicyTargets = async (
@@ -51,7 +52,8 @@ export const listAgentToolPolicyTargets = async (
           systemManaged: true,
         },
         {
-          agentKind: 'shared', systemManaged: true, systemSlug: { in: [CFO_SLUG, DASHBOARD_DESIGNER_SLUG] },
+          agentKind: 'shared', systemManaged: true,
+          systemSlug: { in: [CFO_SLUG, DASHBOARD_DESIGNER_SLUG, APP_RELEASE_AGENT_SLUG] },
         },
         {
           agentKind: 'shared',
@@ -122,7 +124,8 @@ export const mutateAgentToolPolicyInTransaction = async (
             systemManaged: true,
           },
           {
-            agentKind: 'shared', systemManaged: true, systemSlug: { in: [CFO_SLUG, DASHBOARD_DESIGNER_SLUG] },
+            agentKind: 'shared', systemManaged: true,
+            systemSlug: { in: [CFO_SLUG, DASHBOARD_DESIGNER_SLUG, APP_RELEASE_AGENT_SLUG] },
           },
           {
             agentKind: 'shared',

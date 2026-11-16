@@ -1,3 +1,4 @@
+import type { CloudBrowserPayer } from './billing.js'
 import { connectCdp, type CdpClient } from './cdp-client.js'
 import { ensureAgentBrowser } from './agent-browser.js'
 import { listAgentBrowserTabs, restoreBrowserTabs } from './agent-browser-tabs.js'
@@ -30,6 +31,7 @@ export type ResumeAgentBrowserInput = {
   teamId: string
   /** The person resuming. Never null: a resume is somebody's ask. */
   userId: string
+  billingPayer?: CloudBrowserPayer
   /**
    * Where to land when the browser has no stored tabs — a brand new one, or
    * one that was reset. Resolved by the caller through the settings cascade,
@@ -102,6 +104,7 @@ export const resumeAgentBrowser = async (
     threadId: input.threadId,
     agentId: input.agentId,
     requestedByUserId: input.userId,
+    billingPayer: input.billingPayer,
     teamId: input.teamId,
     encryptionSecret: deps.encryptionSecret ?? '',
     // The worker's gate shape (`origin-gate.ts`), starting from what the

@@ -203,5 +203,39 @@
       "Baineann an rogha samhla le do ghníomhairí príobháideacha a úsáideann an nasc seo cheana, lena n-áirítear do rogha Personal Assistant agus Designer. Má tá tasc ag úsáid an nasc, fan go gcríochnaíonn sé agus roghnaigh arís. Coinníonn nasc gan rogha samhla na roghanna atá ag gach gníomhaire cheana.",
       "Is féidir an rialú samhla céanna a oscailt ó <strong>Admin</strong> › <strong>Ríomhairí</strong>: oscail an ríomhaire agus a phlean ChatGPT. Fanann dintiúir do chuntais agus iarratais OpenAI ar Nessie Computer nuair a athraíonn tú an samhail i Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Deachtú áitiúil i mBéarla",
+    "text": [
+      "San aip dhúchasach Nessie, oscail Admin → Samhlacha AI → Guth agus fuaim agus íoslódáil an tsamhail Bhéarla saor in aisce. Taispeánann an aip méid na híoslódála. Déantar an chaint a phróiseáil ar do ghléas gan táillí úsáide.",
+      "Tapáil an micreafón chun deachtú a dhéanamh. Leanann an íoslódáil nuair a dhúnann tú an fhuinneog fad atá Nessie ar oscailt. Ar Mac agus Windows, is féidir le haipeanna eile ar do ríomhaire an deachtú áitiúil a úsáid gan socrú: léann siad an seoladh agus an eochair rochtana ó chomhad nach féidir ach le do chuntas a oscailt. Múch an chomhroinnt nó déan eochair nua faoi Aipeanna eile i nGuth agus fuaim.",
+      "Oscail deachtú agus stair chun téacs a thaifeadadh nó téacs sábháilte a chóipeáil. Ar fhóin, lean socrú an mhéarchláir. Ar ghléasanna Apple, sioncronaítear an stair trí iCloud nuair atá sé ar fáil; taispeánann an aip an stádas. Sioncronaítear scriosadh freisin. Ní shioncronaítear fuaim riamh.",
+      "Ar an ríomhaire, oscail an fhuinneog deachtaithe ó Ghuth agus fuaim. Cuardaigh an stair agus cliceáil ar aon tras-scríbhinn chun í a chóipeáil. Oscail na socruithe sa bharra taoibh chun an t-aicearra, coinneáil na staire nó comhroinnt le haipeanna eile a athrú.",
+      "Chun clóscríobh ar do ríomhaire ó do ghuthán, oscail Socruithe → Guthán i bhfuinneog an deachtaithe agus cas air Guthán mar mhéarchlár. Roghnaigh Taispeáin cód péireála agus scanáil é le Nessie Dictation ar ghuthán ar an líonra céanna, nó cuir isteach an cód sé dhigit agus seiceáil go dtaispeánann an guthán an méarlorg céanna. Oibríonn gach cód uair amháin, ar feadh dhá nóiméad. Feictear an téacs a chlóscríobhann tú ar an nguthán san aip atá in úsáid agat; ar Mac, ceadaigh an aip faoi Inrochtaineacht ar dtús. Is féidir leat guthán a bhaint san áit chéanna.",
+      "Ar iOS, cuir Nessie Dictation leis in Socruithe → Ginearálta → Méarchlár → Méarchláir agus ceadaigh rochtain iomlán chun téacs a aistriú go háitiúil. Taifead in Nessie, fill ar ais agus tapáil an téacs laistigh de dhá nóiméad, fiú gan stair. Ní chóipeáiltear aon rud go huathoibríoch. Oibríonn clóscríobh gan rochtain iomlán; úsáideann réimsí pasfhocail méarchlár Apple.",
+      "Chun deachtú gan Nessie a athoscailt gach uair, cuir micreafón an mhéarchláir ar siúl ar feadh cúig nóiméad i socrú an mhéarchláir agus fill ar an réimse téacs. Taifead, críochnaigh agus cealaigh ar an méarchlár. Múch an micreafón ó cheachtar scáileán. Caitear fuaim idir deachtuithe amach; stopann dul in éag, cur isteach agus glasáil an scáileáin an micreafón.",
+      "Má thiteann an ceangal nó má dhúntar an aip, leanann íoslódáil an mhúnla ar aghaidh ón áit ar stop sí nuair a bhíonn Nessie oscailte arís. Seiceáiltear na comhaid chríochnaithe sula n-úsáidtear iad.",
+      "Ar Android, cas air Nessie Dictation i socruithe méarchláir do ghutháin agus athraigh chuige in aon réimse téacs. Tapáil Deachtaigh, labhair, agus ansin tapáil Stop agus cuir isteach: tras-scríobhtar do chaint ar an nguthán agus téann an téacs díreach isteach sa réimse, gan Nessie a oscailt. Feictear gach deachtú i stair na haipe freisin, mura bhfuil an stair múchta. Má thaispeánann an méarchlár Ceadaigh an micreafón nó Socraigh an deachtú, tapáil é chun críochnú san aip. Ní thaispeánann réimsí pasfhocail deachtú ná téacs sábháilte."
+    ]
+  },
+  "article": {
+    "caption": "Déantar dréacht ineagarthóireachta de thaifeadadh Béarla. Léiriú amháin atá anseo; ní úsáideann an leathanach seo do mhicreafón.",
+    "limits": "Deachtaigh i mBéarla ar feadh suas le 55 soicind ag an am. Teastaíonn gléas 64 giotán le 8 GB cuimhne agus 2 GB spáis stórála saor ar a laghad. Fanann an taifeadadh ar do ghléas. Nuair a sheolann tú an téacs, bíonn gnáthrialacha an chomhrá i bhfeidhm.",
+    "guide": "Socraigh deachtú áitiúil",
+    "cta": "Íoslódáil Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Méarchlár don ríomhaire",
+    "text": [
+      "Ar Android, oscail Nessie Dictation → Computer keyboard. Tosaigh an méarchlár, déan an gléas infheicthe agus ceadaigh an phéireáil i socruithe Bluetooth an ríomhaire. Roghnaigh an ríomhaire sin anseo. Deachtaigh réamhamharc, seiceáil é agus roghnaigh Type on computer.",
+      "Úsáid leagan amach caighdeánach SAM agus Caps Lock múchta. Ní thacaítear ach le carachtair ASCII inphriontáilte; diúltaítear do shínte fada, emoji agus bristeacha líne. Stopann Cancel an seoladh; cuireann Disconnect nó fágáil na haipe deireadh leis an nasc. Seiceáil aon téacs páirteach sula ndéanann tú iarracht eile. Níl clóscríobh fisiciúil ar PC ná Mac fíoraithe fós.",
+      "Ní féidir le iPhone a bheith ina mhéarchlár Bluetooth, mar sin clóscríobhann sé thar Wi‑Fi ina ionad. Ar an ríomhaire, oscail aip deachtaithe Nessie agus tosaigh ag péireáil fóin. Ar an iPhone, oscail Computer keyboard agus roghnaigh Scan pairing code nó Enter code by hand: roghnaigh an ríomhaire, seiceáil go meaitseálann an méarlorg agus clóscríobh a chód 6 dhigit. Coinnigh an eochair mhór síos chun labhairt, nó tapáil chun tosú agus tapáil arís chun críochnú; téann an téacs díreach chuig an aip atá chun tosaigh ar an ríomhaire. Baineann Forget computer an péireáil."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Nótaí, foclóir agus samhlacha",
+    "text": [
+      "Ar an ríomhaire, sábhálann Notes tras-scríbhinní ón micreafón: stop an taifeadadh, ansin athainmnigh nó cóipeáil an nóta. Fanann nótaí ar an ngléas seo. Cuireann Dictionary na focail a roghnaíonn tú in ionad na litrithe a chuireann tú leis. In Settings → Models, roghnaigh do theangacha, cuir na gráid thomhaiste i gcomparáid, íoslódáil samhail chomhoiriúnach agus roghnaigh Use. Ciallaíonn dais nach bhfuil tomhas ar fáil. Nuashonraítear an chatalóg go huathoibríoch. Cuireann fóin an tsamhail Bhéarla ar fáil faoi láthair."
+    ]
   }
 }

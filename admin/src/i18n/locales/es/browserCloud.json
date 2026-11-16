@@ -41,7 +41,8 @@
     "emptyPersonal": "Aún no tienes un navegador personal en este equipo. Se creará la primera vez que lo abras tú o uno de tus agentes en tu conversación privada con él, y conservará tus inicios de sesión entre ejecuciones.",
     "personalBrowser": "Este es tu navegador personal en este equipo: tus agentes personales y los agentes globales lo usan junto con tus inicios de sesión, solo en tus conversaciones privadas con ellos, cada uno en sus propias pestañas.",
     "loginPersonal": "Tu navegador personal",
-    "loginTeam": "Navegador del equipo"
+    "loginTeam": "Navegador del equipo",
+    "platformAccount": "Nessie proporciona la cuenta del navegador en la nube."
   },
   "cloud": {
     "section": "Navegadores en la nube",
@@ -81,7 +82,7 @@
     "disconnectHelp": "Al desconectar se elimina la clave guardada, pero los inicios de sesión permanecen en Browserbase. Primero hay que cerrar los navegadores abiertos, porque después no se podrá pedir a Browserbase que los detenga.",
     "disconnectWarning": "Los agentes no podrán abrir un navegador con esta cuenta hasta que se vuelva a conectar. Los inicios de sesión guardados permanecen en Browserbase.",
     "disconnectTitle": "¿Desconectar esta cuenta de Browserbase?",
-    "disconnectFailed": "No se pudo desconectar.",
+    "disconnectFailed": "No se pudo desconectar. Revisa los navegadores activos, la facturación pendiente y la limpieza de los navegadores guardados.",
     "saveFailed": "No se pudo guardar.",
     "openNow_one": "{{count}} abierto ahora",
     "openNow_other": "{{count}} abiertos ahora",
@@ -207,15 +208,22 @@
   "resume": {
     "connect": "Conectar Browserbase",
     "reconnect": "Volver a conectar Browserbase",
-    "askOwner": "Pide a un propietario o administrador de la organización que conecte o vuelva a conectar Browserbase.",
-    "noConnection": "Hay que conectar una cuenta de Browserbase antes de poder abrir el navegador de este agente.",
-    "authFailed": "Hay que restablecer la conexión con Browserbase antes de abrir este navegador.",
+    "askOwner": "Pida a un superusuario de toda la instancia de Nessie que configure o repare la cuenta compartida del navegador.",
+    "noConnection": "Un superusuario de toda la instancia de Nessie debe configurar los navegadores en la nube antes de abrir este navegador.",
+    "authFailed": "Pide a un superusuario de toda la instancia de Nessie que repare la conexión compartida de los navegadores.",
     "alreadyOpen": "Este agente ya está usando este navegador, o se está iniciando o cerrando. Inténtalo de nuevo en un momento.",
     "capacity": "Todos los navegadores de este equipo están en uso. Cierra uno e inténtalo de nuevo.",
     "signedInBySomeoneElse": "Otra persona inició sesión en este navegador, así que solo ella puede abrirlo.",
     "unreachable": "No se pudo acceder a Browserbase. Intenta abrir el navegador de nuevo.",
     "tryAgain": "Intentar de nuevo",
-    "failed": "No se pudo abrir el navegador."
+    "failed": "No se pudo abrir el navegador.",
+    "billingUnavailable": "La facturación del navegador en la nube no está disponible temporalmente. Inténtalo más tarde.",
+    "openBilling": "Abrir facturación",
+    "billingSetupRequired": "Pide a un superusuario de la instancia de Nessie que revise la tarifa del navegador y la conexión de facturación en UnlikeOtherAI.",
+    "billingAccessRequired": "Vuelve a iniciar sesión y comprueba que tienes acceso al equipo seleccionado.",
+    "insufficientCredits": "No hay suficientes créditos prepago para este navegador. Añade o solicita créditos en Facturación.",
+    "budgetExceeded": "Un límite de gasto bloquea este navegador. Revisa el presupuesto correspondiente en Facturación.",
+    "billingPaymentRequired": "Antes de abrir este navegador, hay que revisar la facturación. Abre Facturación o contacta con el administrador de tu organización."
   },
   "recovery": {
     "status": {
@@ -308,5 +316,28 @@
     "tabs": "Pestañas",
     "openOwn": "Abrir tu navegador",
     "restoreOwn": "Mostrar tu navegador"
+  },
+  "platform": {
+    "title": "Navegadores en la nube",
+    "available": "Los navegadores en la nube están conectados.",
+    "memberHelp": "Nessie proporciona el servicio de navegador y paga la cuota mensual fija del proveedor. Los accesos personales y del equipo a sitios web siguen separados.",
+    "operatorHelp": "Configura Browserbase una sola vez para todos los usuarios de esta instalación de Nessie. Solo los superusuarios de la instancia pueden modificar esta conexión.",
+    "keyHelp": "Introduce la clave de Browserbase para esta instalación.",
+    "disconnectWarning": "La desconexión impide abrir nuevos navegadores en la nube para todos. Primero cierra los navegadores activos, espera a que termine la facturación y restablece los navegadores guardados.",
+    "projectId": "ID del proyecto de Browserbase",
+    "verifyHelp": "Comprueba el acceso al proyecto sin iniciar una sesión de pago.",
+    "price": "Tiempo de navegador prepago: {{price}} por minuto.",
+    "perMinute": "Facturación por cada minuto iniciado.",
+    "usageStatus": "{{running}} activos · {{pending}} pendientes de facturación · {{review}} requieren revisión",
+    "billingHelp": "Configure la tarifa del proveedor en UnlikeOtherAI, en Nessie → Cloud browsers. Para iniciar un navegador de pago se necesitan una tarifa vigente y créditos prepagados.",
+    "manageTariff": "Gestionar la tarifa del navegador en UnlikeOtherAI"
+  },
+  "availability": {
+    "ready": "Los navegadores en la nube están conectados.",
+    "provider_setup_required": "Los navegadores en la nube no están disponibles. Pide a un superusuario de la instancia de Nessie que los configure.",
+    "provider_attention": "Pide a un superusuario de toda la instancia de Nessie que repare la conexión compartida de los navegadores.",
+    "billing_setup_required": "Pide a un superusuario de la instancia de Nessie que revise la tarifa del navegador y la conexión de facturación en UnlikeOtherAI.",
+    "billing_access_required": "Vuelve a iniciar sesión y comprueba que tienes acceso al equipo seleccionado.",
+    "billing_unavailable": "La facturación del navegador en la nube no está disponible temporalmente. Inténtalo más tarde."
   }
 }

@@ -93,7 +93,8 @@
         "Sledujte průběh nahrávání dole ve složce. Najednou můžete nahrát až 500 souborů a 5 GB."
       ],
       "items": [
-        "<strong>Náhledy.</strong> PDF, obrázky, video, zvuk a textové soubory se otevřou v Dokumentech. Kancelářské soubory, knihy a jiné dlouhé soubory se otevřou jako čitelný textový náhled, v němž lze hledat; pro původní rozvržení soubor stáhněte.",
+        "<strong>Náhledy.</strong> PDF, obrázky, video, zvuk a textové soubory se otevírají v Dokumentech. Ostatní soubory Office, knihy a dlouhé soubory se otevírají jako čitelný textový náhled s možností vyhledávání; původní rozvržení zobrazíte stažením souboru.",
+        "<strong>Dokumenty Word.</strong> Nahrajte soubor .docx a jeho text a základní struktura se importují do upravitelného dokumentu Nessie. Formátování se může lišit. Původní soubor zůstane ke stažení i po úpravě dokumentu.",
         "<strong>Soubory tabulek.</strong> Nahraný soubor .xlsx, .csv nebo .tsv se stane tabulkou, kterou tu můžete upravovat. Viz <spreadsheets>Tabulky</spreadsheets>.",
         "<strong>Textové soubory.</strong> Soubory Markdown, HTML a prostý text lze upravit přímo na místě tlačítky <strong>Upravit Markdown</strong>, <strong>Upravit HTML</strong> nebo <strong>Upravit textový soubor</strong>.",
         "<strong>Nová verze souboru.</strong> Z nabídky souboru zvolte <strong>Nahrát novou verzi…</strong>. Starší verze zůstanou v jeho historii.",

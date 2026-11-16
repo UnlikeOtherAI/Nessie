@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { PairingAudit } from './executor-code-pairing.js'
 import { lockPairing, revokePairingExecutor } from './executor-code-proof.js'
 
@@ -16,10 +16,11 @@ const MAX_BATCHES = 10
  * revoked, in every organisation. They never connected, so they hold no lease
  * to announce.
  *
- * Then every code row whose expiry is older than the retention window is
- * deleted — claimed, cancelled or never used — so the table stays bounded.
- * Both halves work in bounded batches along the `expires_at` index; a backlog
- * larger than one pass finishes on the following passes.
+ * Unaccepted or unlinked codes expire after the retention window. An accepted
+ * code linked to an executor is its durable pairing receipt: authenticated
+ * reconnects need that exact reference to establish the original session source.
+ * Executor deletion cascades to its receipt. Expiry still prevents code reuse.
+ * Both halves work in bounded batches; later passes finish larger backlogs.
  */
 export const sweepExecutorPairingCodes = async (
   prisma: PrismaClient, audit: PairingAudit, now = new Date(),
@@ -50,15 +51,21 @@ export const sweepExecutorPairingCodes = async (
   }
   let deleted = 0
   const cutoff = new Date(now.getTime() - EXECUTOR_PAIRING_CODE_RETENTION_MS)
+  const disposable: Prisma.ExecutorPairingCodeWhereInput = {
+    expiresAt: { lt: cutoff },
+    AND: [
+      { OR: [{ confirmedAt: null }, { executorId: null }] },
+      // A never-activated executor waits for the revoke above.
+      { OR: [{ executorId: null }, { executor: { status: { not: 'pending_pairing' } } }] },
+    ],
+  }
   for (let batch = 0; batch < MAX_BATCHES; batch += 1) {
-    // A code still tying a never-activated executor waits for the revoke above.
-    const stale = await prisma.executorPairingCode.findMany({ where: {
-      expiresAt: { lt: cutoff },
-      OR: [{ executorId: null }, { executor: { status: { not: 'pending_pairing' } } }],
-    }, select: { id: true }, orderBy: { expiresAt: 'asc' }, take: BATCH })
+    const stale = await prisma.executorPairingCode.findMany({ where: disposable,
+      select: { id: true }, orderBy: { expiresAt: 'asc' }, take: BATCH })
     if (stale.length === 0) break
     deleted += (await prisma.executorPairingCode.deleteMany({
-      where: { id: { in: stale.map((row) => row.id) }, expiresAt: { lt: cutoff } },
+      // Recheck acceptance under the delete lock if a claim raced selection.
+      where: { ...disposable, id: { in: stale.map((row) => row.id) } },
     })).count
     if (stale.length < BATCH) break
   }

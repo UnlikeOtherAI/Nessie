@@ -4,6 +4,7 @@
 // test/query-key-invariants.test.ts.
 
 export const browserCloudKeys = {
+  availability: ['browser-cloud', 'availability'] as const,
   connections: ['browser-cloud', 'connections'] as const,
   /** The family root, for the rare change that touches whichever session is on screen. */
   sessions: ['browser-cloud', 'sessions'] as const,

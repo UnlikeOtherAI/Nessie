@@ -277,5 +277,10 @@
     "regionUnknown": "Region unbekannt",
     "usedBy": "Genutzt von",
     "use": "{{residency}} · {{tier}}"
+  },
+  "tabs": {
+    "label": "KI-Modelleinstellungen",
+    "models": "Modelle",
+    "audio": "Sprache und Audio"
   }
 }

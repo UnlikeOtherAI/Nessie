@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — organizează panourile de proiect și decide ce agenți lucrează tichetele și cum.",
       "<strong>Dashboard Designer</strong> — construiește tablouri de bord din datele dvs.",
       "<strong>CFO</strong> — reface și ține la zi contabilitatea unei companii din evidențele ei reale, ca ciorne sau în întregime.",
-      "<strong>Wireframe Designer</strong> — editează machete interactive de tip wireframe."
+      "<strong>Wireframe Designer</strong> — editează machete interactive de tip wireframe.",
+      "<strong>App Release Agent</strong> — Preia un proces existent de lansare a aplicațiilor sau ajută la crearea unuia. Deschideți conversația din lista agenților integrați. La prima utilizare, alegeți corecții autonome sau aprobarea dumneavoastră finală. Conectați conturile și calculatoarele necesare. Agentul verifică notele versiunii, capturile, descrierile și compatibilitatea API și respectă programul și permisiunile convenite. Dacă accesul expiră, poate fi necesară o nouă autentificare."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "În chat, descrieți agentul cu propriile cuvinte: pentru ce este, cu cine lucrează și ce nu trebuie să facă niciodată.",
       "Agent Designer vă întreabă ce mai trebuie să știe și completează <strong>Ciornă</strong>-ul de lângă chat: nume, rol, instrucțiuni, model, acces la web și cine îl poate folosi.",
       "Modificați orice în ciornă cu <strong>Editați detaliile</strong> sau continuați discuția. <strong>Începeți din nou</strong> o golește.",
-      "Apăsați <strong>Creați agent</strong>. Se deschide conversația dvs. cu noul agent, iar acesta este gata să lucreze."
+      "Apăsați <strong>Creați agent</strong>. Se deschide conversația dvs. cu noul agent, iar acesta este gata să lucreze. Dacă conversația nu se deschide, alegeți <strong>Deschide conversația</strong> pentru a încerca din nou cu agentul deja creat."
     ],
     "continue": "<strong>Continuați în chat</strong> mută conversația în propria conversație cu Agent Designer, cu ciorna preluată. Acolo poate configura și mai mulți agenți care lucrează împreună și vă poate arăta planul înainte ca ceva să fie salvat.",
     "figureAlt": "Agent nou pe fila Creați: chatul Agent Designer pe o parte și agentul din ciornă pe cealaltă",

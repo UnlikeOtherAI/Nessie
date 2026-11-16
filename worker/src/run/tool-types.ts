@@ -162,9 +162,8 @@ export type BuiltinToolRuntimeContext = {
    */
   cloudBrowser?: CloudBrowserDeps
   /**
-   * Visibility and stewardship, which decide whether this agent's durable
-   * browser may live on its owner's personal Browserbase account or must use
-   * a shared team or organisation account.
+   * Visibility and stewardship select personal or team website sign-ins.
+   * Provider credentials are managed once for the installation.
    */
   agentIdentity?: { visibility: 'team' | 'private'; ownerUserId: string | null }
   /** Deployment key ring used only to decrypt an acknowledged executor receipt

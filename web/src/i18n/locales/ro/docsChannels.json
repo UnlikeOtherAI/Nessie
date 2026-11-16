@@ -27,6 +27,7 @@
       "Mergeți la <strong>Canale</strong>, apăsați <strong>Adăugați canal</strong> și alegeți <strong>Adăugați chat pe site</strong>.",
       "Dați-i un <strong>Nume</strong>, adăugați site-ul dvs. dacă doriți și apăsați <strong>Creați</strong>. Se deschide pagina de design, cu o previzualizare live.",
       "La <strong>Personalizați-l</strong>, alegeți culoarea, pictograma, colțul, textul butonului și mesajul de bun venit.",
+      "Deschideți <strong>Limbi și traduceri</strong>. Alegeți <strong>În Nessie</strong> pentru a introduce traduceri pentru fiecare limbă, inclusiv etichetele și mesajele formularului, sau <strong>Pe site-ul meu</strong> pentru a asocia cheile existente. Exemplul de conectare îi explică dezvoltatorului cum să conecteze traducătorul site-ului. Limba automată urmează mai întâi pagina, apoi browserul; traducerile lipsă folosesc limba de rezervă sau textul integrat.",
       "La <strong>Înainte să scrie</strong>, decideți dacă cereți un nume și o adresă de e-mail și dacă vizitatorii trebuie să accepte termenii dumneavoastră.",
       "La <strong>Cine răspunde</strong>, adăugați persoanele care răspund și, sub <strong>Răspunde din aceste dosare</strong>, dosarele din Documente din care poate răspunde agentul. Fără un dosar, fiecare chat ajunge la echipa dvs.",
       "La <strong>Păstrați-l în siguranță</strong>, adăugați site-ul dvs. sub <strong>Site-uri permise</strong> și stabiliți câte răspunsuri automate pe zi poate trimite.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "Pagina arată <strong>Live pe …</strong> după ce balonul se încarcă pe site-ul dvs. Mesajele ajung în căsuța de intrare Clienți.",
-      "În <strong>Show on</strong>, selectează telefon, tabletă și/sau computer. Inițial sunt selectate toate trei; debifează-le pe toate pentru a ascunde chatul peste tot. Contează lățimea browserului: telefon sub 768 px, tabletă 768–1023 px, computer de la 1024 px. Previzualizarea designului rămâne vizibilă."
+      "În <strong>Show on</strong>, selectează telefon, tabletă și/sau computer. Inițial sunt selectate toate trei; debifează-le pe toate pentru a ascunde chatul peste tot. Contează lățimea browserului: telefon sub 768 px, tabletă 768–1023 px, computer de la 1024 px. Previzualizarea designului rămâne vizibilă.",
+      "Tot ce modificați pe pagina de design se salvează pe măsură ce modificați. Pentru a schimba chatul mai târziu, deschideți-l din <strong>Canale</strong> sau apăsați <strong>Setările canalului</strong> în inbox, când afișează doar acest chat.",
+      "Pentru a scoate balonul de pe site-ul dvs., dezactivați <strong>Afișare pe site-ul dvs.</strong> din <strong>Puneți-l pe site-ul dvs.</strong>. Dispare în câteva minute, iar conversațiile rămân în căsuța de intrare."
     ],
     "figure": {
       "alt": "Pagina de design a chatului de pe site, cu pașii în stânga și o previzualizare live a balonului și a panoului de chat în dreapta.",

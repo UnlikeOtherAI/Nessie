@@ -14,7 +14,8 @@
   "credits": {
     "title": "Predplatená spotreba",
     "text": [
-      "Pred použitím AI, výskumu a ďalších služieb platených Nessie kúpte kredity. Uložená karta ani miesta zdarma kredity nezahŕňajú. Bez kreditov sa nová platená práca nespustí. Doplnenie kreditov ju automaticky nezopakuje. Telefónne čísla vyžadujú samostatné platené predplatné. Prehliadače účtované na váš účet a miestne modely si zachovávajú oddelené financovanie."
+      "Pred použitím AI, výskumu a ďalších služieb platených Nessie kúpte kredity. Uložená karta ani miesta zdarma kredity nezahŕňajú. Bez kreditov sa nová platená práca nespustí. Doplnenie kreditov ju automaticky nezopakuje. Telefónne čísla vyžadujú samostatné platené predplatné. Prehliadače účtované na váš účet a miestne modely si zachovávajú oddelené financovanie.",
+      "Keď sa minú kredity, všetci uvidia rovnakú správu: organizácii sa minuli tokeny a treba ich doplniť. Vlastníci a administrátori organizácie dostanú aj tlačidlo na fakturáciu; ostatní sú požiadaní, aby sa obrátili na administrátora svojho tímu."
     ]
   },
   "recovery": {

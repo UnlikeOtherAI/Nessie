@@ -93,7 +93,8 @@
         "Følg uploadens fremskridt nederst i mappen. Du kan uploade op til 500 filer og 5 GB ad gangen."
       ],
       "items": [
-        "<strong>Forhåndsvisninger.</strong> PDF-filer, billeder, video, lyd og tekstfiler åbner i Dokumenter. Office-filer, bøger og andre lange filer åbner som en læsbar tekstforhåndsvisning, du kan søge i; download filen for dens oprindelige layout.",
+        "<strong>Forhåndsvisninger.</strong> PDF-filer, billeder, video, lyd og tekstfiler åbnes i Dokumenter. Andre Office-filer, bøger og lange filer åbnes som en læsbar tekstforhåndsvisning, du kan søge i; download filen for dens oprindelige layout.",
+        "<strong>Word-dokumenter.</strong> Upload en .docx-fil for at importere dens tekst og grundlæggende struktur til et redigerbart Nessie-dokument. Formateringen kan variere. Den oprindelige fil kan stadig downloades, også efter du har redigeret dokumentet.",
         "<strong>Regnearksfiler.</strong> En uploadet .xlsx-, .csv- eller .tsv-fil bliver et regneark, du kan redigere her. Se <spreadsheets>Regneark</spreadsheets>.",
         "<strong>Tekstfiler.</strong> Markdown-, HTML- og almindelige tekstfiler kan redigeres på stedet med <strong>Redigér Markdown</strong>, <strong>Redigér HTML</strong> eller <strong>Redigér tekstfil</strong>.",
         "<strong>En ny version af en fil.</strong> Vælg <strong>Upload ny version…</strong> fra filens menu. De ældre versioner bliver i dens historik.",

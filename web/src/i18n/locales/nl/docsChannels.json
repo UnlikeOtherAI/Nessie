@@ -27,6 +27,7 @@
       "Ga naar <strong>Kanalen</strong>, druk op <strong>Kanaal toevoegen</strong> en kies <strong>Websitechat toevoegen</strong>.",
       "Geef hem een <strong>Naam</strong>, voeg je website toe als je wilt, en druk op <strong>Maken</strong>. De ontwerppagina opent met een live voorbeeld.",
       "Kies onder <strong>Maak het van jou</strong> de kleur, het pictogram, de hoek, de tekst van de knop en het welkomstbericht.",
+      "Open <strong>Talen en vertalingen</strong>. Kies <strong>In Nessie</strong> om vertalingen per taal in te voeren, inclusief formulierlabels en meldingen, of <strong>Op mijn website</strong> om bestaande vertaalsleutels te koppelen. Het verbindingsvoorbeeld legt aan uw ontwikkelaar uit hoe de vertaler van de website wordt aangesloten. De automatische taal volgt eerst de pagina, daarna de browser; ontbrekende vertalingen gebruiken de reservetaal of ingebouwde tekst.",
       "Beslis onder <strong>Voordat ze schrijven</strong> of je om een naam en e-mailadres vraagt, en of bezoekers je voorwaarden moeten accepteren.",
       "Voeg onder <strong>Wie antwoordt</strong> de personen toe die reageren en, onder <strong>Antwoordt uit deze mappen</strong>, de mappen van Documenten waaruit de agent mag antwoorden. Zonder map gaat elke chat naar je team.",
       "Voeg onder <strong>Houd het veilig</strong> je site toe bij <strong>Toegestane websites</strong> en stel in hoeveel automatische antwoorden per dag het mag versturen.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "De pagina toont <strong>Live op …</strong> zodra de bubbel op je site is geladen. Berichten komen in de Clients-inbox terecht.",
-      "Selecteer onder <strong>Show on</strong> mobiel, tablet en/of desktop. Standaard zijn alle drie geselecteerd; vink ze allemaal uit om de chat overal te verbergen. De browserbreedte bepaalt de groep: mobiel onder 768 px, tablet 768–1023 px, desktop vanaf 1024 px. Het ontwerpvoorbeeld blijft zichtbaar."
+      "Selecteer onder <strong>Show on</strong> mobiel, tablet en/of desktop. Standaard zijn alle drie geselecteerd; vink ze allemaal uit om de chat overal te verbergen. De browserbreedte bepaalt de groep: mobiel onder 768 px, tablet 768–1023 px, desktop vanaf 1024 px. Het ontwerpvoorbeeld blijft zichtbaar.",
+      "Alles op de ontwerppagina wordt opgeslagen terwijl u het wijzigt. Om de chat later te wijzigen, opent u die via <strong>Kanalen</strong> of drukt u in de inbox op <strong>Kanaalinstellingen</strong> wanneer alleen die chat wordt getoond.",
+      "Om de bubbel van je site te halen, zet je onder <strong>Zet het op je website</strong> de schakelaar <strong>Tonen op je website</strong> uit. De bubbel verdwijnt binnen enkele minuten en de gesprekken blijven in de inbox staan."
     ],
     "figure": {
       "alt": "De ontwerppagina van de websitechat, met de stappen links en een live voorbeeld van de chatbubbel en het paneel rechts.",

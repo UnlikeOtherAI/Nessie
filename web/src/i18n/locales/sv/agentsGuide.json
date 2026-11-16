@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — organiserar projekttavlor och bestämmer vilka agenter som arbetar med ärenden och hur.",
       "<strong>Dashboard Designer</strong> — bygger instrumentpaneler utifrån dina data.",
       "<strong>CFO</strong> — bygger upp och för ett företags bokföring från dess verkliga underlag, som utkast eller i sin helhet.",
-      "<strong>Wireframe Designer</strong> — redigerar klickbara wireframes."
+      "<strong>Wireframe Designer</strong> — redigerar klickbara wireframes.",
+      "<strong>App Release Agent</strong> — Tar över en befintlig process för appreleaser eller hjälper till att skapa en. Öppna samtalet från listan över inbyggda agenter. Välj självständiga rättelser eller ditt slutliga godkännande vid första användningen. Anslut nödvändiga konton och datorer. Agenten kontrollerar versionsinformation, skärmbilder, beskrivningar och API-kompatibilitet och följer överenskommen tidsplan och publiceringsbehörighet. Utgången åtkomst kan kräva ny inloggning."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "Beskriv agenten i chatten med egna ord: vad den är till för, vem den arbetar med och vad den aldrig får göra.",
       "Agent Designer frågar vad den fortfarande behöver veta och fyller i <strong>Utkast</strong> bredvid chatten: namn, roll, instruktioner, modell, webbåtkomst och vem som får använda den.",
       "Ändra något i utkastet med <strong>Redigera uppgifter</strong>, eller fortsätt prata. <strong>Börja om</strong> rensar det.",
-      "Tryck på <strong>Skapa agent</strong>. Ditt samtal med den nya agenten öppnas, och den är redo att arbeta."
+      "Tryck på <strong>Skapa agent</strong>. Ditt samtal med den nya agenten öppnas, och den är redo att arbeta. Om samtalet inte öppnas väljer du <strong>Öppna konversation</strong> för att försöka igen med agenten du redan har skapat."
     ],
     "continue": "<strong>Fortsätt i chatten</strong> flyttar konversationen till din egen konversation med Agent Designer, och utkastet följer med. Där kan den också sätta upp flera agenter som arbetar tillsammans och visa dig planen innan något sparas.",
     "figureAlt": "Ny agent på fliken Skapa: Agent Designers chatt på ena sidan och utkastet till agenten på den andra",

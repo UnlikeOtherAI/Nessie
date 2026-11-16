@@ -48,6 +48,7 @@ const createHarness = async (browser, { height, viewport, width }) => {
     }
     window.WebSocket = QuietWebSocket
   })
+  await context.route('https://unlikeotherai.com/_metrics/**', (route) => route.fulfill({ status: 204 }))
   await context.route('**/api/**', (route, request) => fixture.respond(route, request))
   await context.route('https://unlikeotherai.com/_metrics/**', (route) => route.fulfill({ status: 204 }))
   const page = await context.newPage()
@@ -106,6 +107,10 @@ const openPage = async (h, scenario) => {
 
 const walkChannels = async (h) => {
   const { page } = h
+  await h.goto(`/comms/inbox?endpoint=${webIds.endpoint}`)
+  await page.getByRole('link', { name: 'Channel settings', exact: true }).click()
+  await page.getByRole('main').getByText('Make it yours').first().waitFor()
+  assert(new URL(page.url()).pathname.endsWith(PAGE), 'the filtered inbox opens its own channel settings')
   await h.goto('/comms/accounts')
   await page.getByRole('main').getByText('No website yet', { exact: true }).first().waitFor()
   await page.getByRole('main').getByText('Waiting for the code on your website').first().waitFor()
@@ -131,6 +136,7 @@ const walkChannels = async (h) => {
 const walkFirstTime = async (h) => {
   const { fixture, page } = h
   await openPage(h, 'first')
+  await page.getByText('Changes save automatically', { exact: true }).waitFor()
   await h.shot('page', 'first')
   const devices = page.getByRole('group', { name: 'Show on', exact: true })
   for (const name of ['Mobile', 'Tablet', 'Desktop']) {
@@ -151,7 +157,7 @@ const walkFirstTime = async (h) => {
   await h.shot('page', 'devices-desktop')
   // A colour change is saved at once and reaches the preview.
   await page.locator('input[type="color"]').first().fill('#ff2e8b')
-  await page.getByRole('status').filter({ hasText: /Saved|Saving/ }).first().waitFor()
+  await page.getByRole('status').filter({ hasText: 'Saved automatically' }).first().waitFor()
   const patched = fixture.posted('PATCH', webIds.endpoint)
   assert(patched.some((body) => body.appearance?.accent === '#ff2e8b'), `colour patch: ${JSON.stringify(patched)}`)
   const welcome = 'Welcome to our support team.'
@@ -213,10 +219,67 @@ const walkFirstTime = async (h) => {
   await page.getByTestId('website-chat-domains').getByText('nessie.works').waitFor()
   assert(fixture.posted('PATCH', webIds.endpoint).some((body) => body.limits?.allowedDomains?.includes('nessie.works')),
     'the domain was patched')
+  const visibility = page.getByRole('switch', { name: 'Show on your website', exact: true })
+  await visibility.click()
+  await waitFor(() => fixture.posted('PATCH', webIds.endpoint).some((body) =>
+    body.limits?.hiddenOnWebsites === true), 'turning off the website chat was saved')
+  await visibility.click()
+  await waitFor(() => fixture.posted('PATCH', webIds.endpoint).some((body) =>
+    body.limits?.hiddenOnWebsites === false), 'turning the website chat back on was saved')
   await page.getByRole('textbox', { name: 'Allowed websites' }).fill('not a domain')
   await page.keyboard.press('Enter')
   await page.getByRole('alert').filter({ hasText: 'Enter a hostname' }).waitFor()
   await h.shot('page', 'first-domain-refused')
+}
+
+const walkTranslations = async (h) => {
+  const { page, fixture } = h
+  await openPage(h, 'first')
+  const section = page.getByTestId('website-chat-translations')
+  await section.locator(':scope > summary').click()
+  await section.getByLabel('Language to edit and preview', { exact: true }).selectOption('cs')
+  await section.getByLabel('Panel heading', { exact: true }).fill('Zeptejte se nás')
+  await section.getByLabel('Panel heading', { exact: true }).blur()
+  await waitFor(() => fixture.posted('PATCH', webIds.endpoint).some((body) =>
+    body.appearance?.localization?.translations?.cs?.title === 'Zeptejte se nás'), 'Czech title was saved')
+  await section.locator(':scope > summary').evaluate((element) => {
+    element.scrollIntoView({ block: 'start' })
+    let parent = element.parentElement
+    while (parent && parent.scrollHeight <= parent.clientHeight) parent = parent.parentElement
+    parent?.scrollBy(0, -150)
+  })
+  await h.shot('translations', 'nessie', { fullPage: false })
+  await section.getByRole('radio', { name: 'On my website', exact: true }).click()
+  await section.getByLabel('Panel heading', { exact: true }).fill('support.title')
+  await section.getByLabel('Panel heading', { exact: true }).blur()
+  await waitFor(() => fixture.posted('PATCH', webIds.endpoint).some((body) =>
+    body.appearance?.localization?.mode === 'website' && body.appearance.localization.keys.title === 'support.title'),
+  'Website translation key was saved')
+  await section.locator('summary').filter({ hasText: 'Connect your website’s translator' }).click()
+  await section.locator(':scope > summary').evaluate((element) => {
+    element.scrollIntoView({ block: 'start' })
+    let parent = element.parentElement
+    while (parent && parent.scrollHeight <= parent.clientHeight) parent = parent.parentElement
+    parent?.scrollBy(0, -150)
+  })
+  await h.shot('translations', 'website', { fullPage: false })
+  await section.locator('summary').filter({ hasText: 'Buttons, labels and messages' }).click()
+  await section.getByRole('textbox', { name: 'Name', exact: true }).fill('form.name')
+  await section.getByRole('textbox', { name: 'Name', exact: true }).blur()
+  await waitFor(() => fixture.posted('PATCH', webIds.endpoint).some((body) =>
+    body.appearance?.localization?.keys?.name === 'form.name'
+    && body.appearance.localization.keys.title === 'support.title'), 'Form keys preserve other saved translations')
+  await section.getByRole('textbox', { name: 'Name', exact: true }).scrollIntoViewIfNeeded()
+  await h.shot('translations', 'website-keys', { fullPage: false })
+  if (h.viewport === 'phone') {
+    await headerAction(page, 'Preview')
+    const sheet = page.getByRole('dialog', { name: 'Preview' })
+    await sheet.getByText('Preview: Czech', { exact: true }).waitFor()
+    await sheet.getByText(/This preview uses text saved in Nessie/).waitFor()
+    await h.shot('translations', 'website-preview', { fullPage: false })
+    await page.keyboard.press('Escape')
+    await sheet.waitFor({ state: 'hidden' })
+  }
 }
 
 const walkLive = async (h) => {
@@ -294,15 +357,22 @@ const run = async () => {
   const admin = await startAdmin()
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
   try {
+    if (process.env.WEBSITE_CHAT_LOCALIZATION_ONLY === '1') {
+      await pass(browser, 'desktop', walkTranslations)
+      await pass(browser, 'phone', walkTranslations)
+      return
+    }
     await pass(browser, 'desktop', async (h) => {
       await walkChannels(h)
       await walkFirstTime(h)
+      await walkTranslations(h)
       await walkLive(h)
       await walkStates(h)
     })
     await pass(browser, 'phone', async (h) => {
       await walkChannels(h)
       await walkFirstTime(h)
+      await walkTranslations(h)
       await walkStates(h)
       await walkPhone(h)
     })

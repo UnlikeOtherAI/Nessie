@@ -29,7 +29,8 @@ export const resetAgentBrowser = async (
     const connections = await tx.$queryRaw<Array<{ id: string }>>`
       SELECT id FROM cloud_browser_connections
       WHERE id = ${candidate.connectionId}::uuid
-        AND organization_id = ${input.organizationId}::uuid
+        AND (organization_id = ${input.organizationId}::uuid
+          OR (scope = 'platform' AND organization_id IS NULL))
         AND status = 'active'
       FOR UPDATE
     `
@@ -108,14 +109,17 @@ export const reconcileTombstonedAgentBrowsers = async (
     },
   ]
   const rows = await deps.prisma.agentBrowser.findMany({
-    where: { OR: claimable },
+    where: { OR: claimable,
+      browsers: { none: { status: { in: [...BLOCKING_SESSION_STATUSES] } } } },
     select: {
       id: true,
       browserbaseContextId: true,
       connection: { select: { projectId: true, apiKeyRef: true } },
     },
     take: options.limit ?? 20,
-    orderBy: { tombstonedAt: 'asc' },
+    // Failed attempts update this timestamp, yielding the next batch to older
+    // unattempted work even when legacy provider credentials stay revoked.
+    orderBy: [{ updatedAt: 'asc' }, { id: 'asc' }],
   })
   let deleted = 0
   for (const row of rows) {

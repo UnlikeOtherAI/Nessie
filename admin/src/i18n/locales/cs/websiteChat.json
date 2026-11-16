@@ -4,12 +4,13 @@
     "error": "Webový chat se nepodařilo načíst.",
     "preview": "Náhled",
     "status": {
-      "notLive": "Zatím na žádném webu",
+      "notLive": "Zatím na žádném webu · kanálem se stane po vložení kódu z kroku 5",
       "live": "Běží na {{domain}}",
       "paused": "Automatické odpovědi pozastaveny · zapněte je znovu v kroku 4",
       "removed": "Odebráno",
       "refused": "Živě na {{domain}} · jeden web byl odmítnut (krok 4)",
-      "noFolders": "Živě na {{domain}} · žádné složky, ze kterých odpovídat (krok 3)"
+      "noFolders": "Živě na {{domain}} · žádné složky, ze kterých odpovídat (krok 3)",
+      "hidden": "Vypnuto · nezobrazuje se na žádném webu (krok 5)"
     },
     "removedBody": "Tento webový chat byl odebrán. Jeho konverzace zůstávají ve Schránce.",
     "openInbox": "Otevřít Schránku",
@@ -36,7 +37,9 @@
       "chat": "Konverzace"
     },
     "address": "vas-web.cz",
-    "caption": "Takto to vidí návštěvník. Změny se na webu projeví při příštím načtení stránky."
+    "caption": "Takto to vidí návštěvník. Změny se na webu projeví při příštím načtení stránky.",
+    "language": "Náhled: {{language}}",
+    "websiteCaption": "Tento náhled používá texty uložené v Nessie. Na vašem webu je odpovídající překladové klíče nahradí texty z webu."
   },
   "look": {
     "title": "Přizpůsobte si ho",
@@ -74,7 +77,7 @@
     "panelTitle": "Nadpis panelu",
     "panelTitleHelp": "Nadpis v horní části chatovacího panelu.",
     "welcome": "Uvítací zpráva",
-    "welcomeHelp": "Pokud je zapnutý týmový překlad pomocí AI, návštěvníci uvidí tuto zprávu v hlavním jazyce svého prohlížeče.",
+    "welcomeHelp": "První zpráva, kterou návštěvníci uvidí. Její překlady spravujte v části Jazyky a překlady.",
     "translationSettings": "Týmový překlad pomocí AI",
     "more": "Další možnosti",
     "theme": "Vzhled",
@@ -84,8 +87,8 @@
       "dark": "Tmavý"
     },
     "language": "Jazyk",
-    "languageAuto": "Podle prohlížeče návštěvníka",
-    "languageHelp": "Tlačítka a nápovědy se řídí tímto nastavením. Uvítací zpráva se při zapnutém týmovém překladu zobrazí v hlavním jazyce prohlížeče návštěvníka.",
+    "languageAuto": "Podle jazyka webu",
+    "languageHelp": "Řídí se jazykem stránky, pak prohlížeče. Výběrem jazyka nastavíte chat napevno.",
     "offset": "Vzdálenost od rohu",
     "offsetUnit": "px",
     "poweredBy": "Zobrazit „Powered by Nessie“",
@@ -204,7 +207,10 @@
     "rotateTitle": "Získat nový klíč?",
     "rotateBody": "Stránky se starým kódem přestanou chat zobrazovat, dokud je neaktualizujete.",
     "rotateConfirm": "Získat nový klíč",
-    "rotateError": "Nový klíč se nepodařilo vytvořit. Zkuste to znovu."
+    "rotateError": "Nový klíč se nepodařilo vytvořit. Zkuste to znovu.",
+    "shown": "Zobrazit na webu",
+    "shownHelp": "Vypnutím bublinu během několika minut stáhnete ze všech webů. Konverzace zůstanou v Inboxu.",
+    "shownOffHelp": "Vypnuto: bublinu nezobrazuje žádný web. Nově načtené stránky ji neukážou a otevřená stránka ji ztratí, jakmile se příště ozve serveru. Zapnutím ji vrátíte."
   },
   "remove": {
     "action": "Odebrat webový chat",
@@ -257,5 +263,26 @@
         "meaning": "odpovědi, které agent posílá sám, započítané do denního limitu."
       }
     }
+  },
+  "translations": {
+    "title": "Jazyky a překlady",
+    "mode": "Kde spravujete překlady?",
+    "modeHelp": "Vyplňte jednotlivé jazyky zde, nebo použijte existující překlady svého webu.",
+    "nessie": "V Nessie",
+    "website": "Na mém webu",
+    "fallback": "Náhradní jazyk",
+    "websiteHelp": "Níže zadejte překladové klíče svého webu. Vývojář je propojí s vaším překladačem. Pokud klíč chybí, použije se uložený text z Nessie.",
+    "connect": "Připojit překladač webu",
+    "adapterHelp": "Tento příklad spusťte po načtení překladů v i18next. U jiné knihovny předejte stejný jazyk a funkci translate. Po načtení nebo změně jazyka zavolejte setI18n. Náhled ukazuje texty z Nessie; klíče webu ověřte na svém webu.",
+    "example": "Příklad pro i18next",
+    "editLanguage": "Jazyk pro úpravy a náhled",
+    "editHelp": "Zadejte své překlady. Prázdná pole použijí vestavěný text nebo náhradní jazyk. Uložené překlady nahradí automatický překlad uvítání.",
+    "languageTag": "Kód jazyka",
+    "addLanguage": "Přidat jazyk",
+    "controls": "Tlačítka, popisky a hlášky",
+    "placeholderHelp": "V hlášce o připojení člověka ponechte {name}. Obsah se zobrazuje jako prostý text.",
+    "disclosure": "Oznámení, že odpovídá AI, zůstává viditelné a používá vestavěné překlady Nessie.",
+    "keyExample": "chat.{{slot}}",
+    "languageExample": "pt-BR"
   }
 }

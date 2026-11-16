@@ -6,7 +6,8 @@ import { APP, SOURCE_ORIGIN, SOURCE_URL, TARGET_ORIGIN, TARGET_URL, PROVIDER,
   SLOT_A, USER_A, TARGET, TARGET_LOCAL_ORG, TARGET_LOCAL_PROJECT, installTeamSwitchFixture } from './team-switch-fixture.mjs'
 
 export const TEAM_SWITCH_SCENARIOS = ['tenant-switch', 'tenant-switch-cancel', 'tenant-switch-refused',
-  'tenant-switch-no-membership', 'tenant-switch-hostgate', 'tenant-switch-address-null', 'tenant-switch-stale-lookup']
+  'tenant-switch-no-membership', 'tenant-switch-hostgate', 'tenant-switch-address-null', 'tenant-switch-stale-lookup',
+  'tenant-switch-address-outage', 'tenant-switch-handoff-outage']
 
 const waitForGate = async (gate, name) => {
   let timer
@@ -20,6 +21,7 @@ const waitForGate = async (gate, name) => {
 export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
   assert.ok(TEAM_SWITCH_SCENARIOS.includes(scenario), 'choose a declared team-switch scenario')
   const before = process.env.NESSIE_TEAM_SWITCH_BEFORE === '1'
+  const retriesOutage = ['tenant-switch-address-outage', 'tenant-switch-handoff-outage'].includes(scenario)
   const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 },
     locale: 'en-GB', reducedMotion: 'reduce' })
   const fixture = await installTeamSwitchFixture({ context, scenario, before, proxy: createAdminProxy(context) })
@@ -87,7 +89,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     assert.deepEqual(errors, [])
   }
   const assertCounters = () => {
-    assert.equal(fixture.counters.sourceSwitches, 1)
+    assert.equal(fixture.counters.sourceSwitches, retriesOutage ? 2 : 1)
     assert.equal(fixture.counters.canonicalSwitches, before ? 1 : 0, 'canonical entry must not repeat the refused switch')
     assertPreserved()
   }
@@ -115,7 +117,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     await assertSourceOpening()
     await shot('source-opening')
     fixture.gates.switch.finish.release()
-    if (scenario === 'tenant-switch-address-null') {
+    if (['tenant-switch-address-null', 'tenant-switch-address-outage', 'tenant-switch-handoff-outage'].includes(scenario)) {
       await page.getByRole('alert').waitFor()
       if (!before) {
         await page.locator('.entry-stage').waitFor({ state: 'detached' })
@@ -124,12 +126,16 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
       }
       await shot('source-address-unavailable')
       await assertSource()
-      assert.equal(fixture.counters.sourceHandoffs, 0)
+      if (!before) await page.getByRole('alert').filter({ hasText: scenario === 'tenant-switch-address-null'
+        ? 'This team is unavailable or your access has changed.' : 'Check your connection and refresh' }).waitFor()
+      assert.equal(fixture.counters.sourceHandoffs, scenario === 'tenant-switch-handoff-outage' ? 1 : 0)
       assert.equal(fixture.counters.authorizations, 0)
       assert.equal(fixture.counters.canonicalSwitches, 0)
       assert.equal(new URL(page.url()).origin, SOURCE_ORIGIN)
       assertPreserved()
-      return
+      if (!retriesOutage) return
+      // An explicit second selection retries the same team once the service recovers.
+      await page.getByRole('menu').getByRole('button', { name: TARGET.label, exact: true }).click()
     }
     if (before && automatic) {
       await page.waitForURL(url => url.origin === APP)
@@ -248,7 +254,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     assertCounters()
     assert.equal(fixture.counters.authorizations, 1)
     assert.equal(fixture.counters.exchanges, 1)
-    assert.equal(fixture.counters.sourceHandoffs, 1)
+    assert.equal(fixture.counters.sourceHandoffs, scenario === 'tenant-switch-handoff-outage' ? 2 : 1)
     assert.equal(fixture.counters.sourceRedemptions, 1)
     assert.equal(fixture.counters.targetHandoffs, 1)
     assert.equal(fixture.counters.targetRedemptions, 1)

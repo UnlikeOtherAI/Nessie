@@ -30,7 +30,7 @@ import { webAccessState, webAccessTools, withWebAccess } from '../setup/web-acce
 type NewAgentFlowProps = {
   /** Leaves the flow for wherever the person came from. */
   onBack: () => void
-  /** The agent exists: its preview takes over. */
+  /** The agent exists: open its conversation. */
   onCreated: (agent: AgentRecord) => void
 }
 

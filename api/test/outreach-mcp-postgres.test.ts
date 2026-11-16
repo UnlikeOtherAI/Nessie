@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { platformConnectionFixture } from '../../packages/browser-cloud/test/platform-connection-fixture.js'
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
@@ -14,7 +15,9 @@ import { outreachWorld, ROOT, type OutreachWorld } from './outreach-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 const connect = async (t: test.TestContext, world: OutreachWorld, scopes: AgentAccessScope[]) => {
-  const clients = createMcpClientsRuntime(world.deps, {
+  const clients = createMcpClientsRuntime({ ...world.deps,
+    prisma: platformConnectionFixture(world.prisma, { organizationId: world.seed.organizationId, teamId: world.seed.teamA }),
+  }, {
     meta: null, sms: null, stages: commsStagesReaderFor(world.deps),
   })
   clients.outreach = world.services()

@@ -17,11 +17,12 @@ const englishCopy: TeamSwitchTranslator = (key, values = {}) => {
 export const teamSwitchFailureMessage = (input: {
   code?: string
   currentTeam?: string
-  state?: 'reauthenticate' | 'retained' | 'unknown'
+  state?: 'reauthenticate' | 'retained' | 'unknown' | 'target-unavailable'
   targetTeam: string
   translate?: TeamSwitchTranslator
 }): string => {
   const copy = input.translate ?? englishCopy
+  if (input.state === 'target-unavailable') return copy('teamSwitch.unavailable')
   if (input.state === 'unknown') {
     return copy('teamSwitch.unknown', { target: input.targetTeam })
   }

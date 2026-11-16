@@ -238,7 +238,8 @@
         "danger": "Danger",
         "superUsers": "Super users",
         "superModels": "Models and levels",
-        "modelProfiles": "Model profiles"
+        "modelProfiles": "Model profiles",
+        "cloudBrowsers": "Cloud browsers"
       },
       "scopeLabel": "Scope",
       "moreInSection": "More in this area",
@@ -397,6 +398,7 @@
     "explanation": "The web address for this. You can change it later."
   },
   "teamSwitch": {
+    "unavailable": "This team is unavailable or your access has changed.",
     "unknown": "Couldn’t confirm whether the switch to {{target}} completed. Check your connection and refresh before trying again.",
     "reauthenticate": "Couldn’t finish switching to {{target}}. Sign in again when you’re ready to continue.",
     "currentTeam": "your current team",

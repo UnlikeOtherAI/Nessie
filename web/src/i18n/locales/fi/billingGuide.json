@@ -14,7 +14,8 @@
   "credits": {
     "title": "Ennakkoon maksettu käyttö",
     "text": [
-      "Osta krediittejä ennen Nessien maksamien tekoäly-, tutkimus- ja muiden palvelujen käyttöä. Tallennettu kortti ja maksuttomat paikat eivät sisällä krediittejä. Ilman krediittejä uusi maksullinen työ ei käynnisty. Krediittien lisääminen ei yritä sitä automaattisesti uudelleen. Puhelinnumerot tarvitsevat erillisen maksullisen tilauksen. Omalta tililtäsi laskutettavat selaimet ja paikalliset mallit säilyttävät erillisen rahoituksensa."
+      "Osta krediittejä ennen Nessien maksamien tekoäly-, tutkimus- ja muiden palvelujen käyttöä. Tallennettu kortti ja maksuttomat paikat eivät sisällä krediittejä. Ilman krediittejä uusi maksullinen työ ei käynnisty. Krediittien lisääminen ei yritä sitä automaattisesti uudelleen. Puhelinnumerot tarvitsevat erillisen maksullisen tilauksen. Omalta tililtäsi laskutettavat selaimet ja paikalliset mallit säilyttävät erillisen rahoituksensa.",
+      "Kun krediitit loppuvat, kaikki näkevät saman viestin: organisaatiolta ovat loppuneet tokenit ja niitä on ladattava lisää. Organisaation omistajat ja ylläpitäjät saavat lisäksi painikkeen laskutukseen; muita pyydetään ottamaan yhteyttä tiiminsä ylläpitäjään."
     ]
   },
   "recovery": {

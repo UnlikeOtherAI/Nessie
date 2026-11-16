@@ -37,6 +37,27 @@ test('release refuses to call a session stopped until Browserbase confirms it', 
   )
 })
 
+test('a failed stop response recovers only from the original terminal session', async () => {
+  for (const status of ['COMPLETED', 'RUNNING']) {
+    const requests: string[] = []
+    const client = createBrowserbaseClient({ apiKey: 'key' }, {
+      fetchImpl: (async (url: string, init?: { method?: string }) => {
+        requests.push(`${init?.method} ${url}`)
+        return init?.method === 'POST'
+          ? new Response('{}', { status: 503 })
+          : new Response(JSON.stringify({ status }), { status: 200 })
+      }) as never,
+      releaseConfirmAttempts: 1,
+    })
+    if (status === 'COMPLETED') await client.endSession('original-session')
+    else await assert.rejects(client.endSession('original-session'))
+    assert.deepEqual(requests, [
+      'POST https://api.browserbase.com/v1/sessions/original-session',
+      'GET https://api.browserbase.com/v1/sessions/original-session',
+    ])
+  }
+})
+
 test('context deletion sends no empty JSON body or content type', async () => {
   const requests: Array<{
     method: string

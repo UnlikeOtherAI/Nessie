@@ -63,7 +63,7 @@
     "chatDescription": "Connectez Slack séparément de vos comptes e-mail.",
     "ticketsDescription": "Connectez les comptes utilisés par les outils de tickets et de code des projets. Ils sont partagés dans le projet.",
     "browsersTab": "Navigateurs",
-    "browsersDescription": "Connectez le navigateur cloud utilisé par vos agents et consultez les sites où vous les avez connectés.",
+    "browsersDescription": "Consultez vos navigateurs connectés, les tarifs du navigateur cloud et les connexions enregistrées aux sites web.",
     "appsTab": "Applications",
     "appsDescription": "Applications connectées pour vous, utilisables par tout agent auquel vous parlez.",
     "accountListLoading": "Chargement des comptes…",

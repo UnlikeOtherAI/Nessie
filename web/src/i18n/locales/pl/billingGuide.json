@@ -14,7 +14,8 @@
   "credits": {
     "title": "Użycie przedpłacone",
     "text": [
-      "Kup kredyty przed użyciem AI, badań i innych usług opłacanych przez Nessie. Zapisana karta ani bezpłatne miejsca nie obejmują kredytów. Bez kredytów nowa płatna praca nie ruszy. Doładowanie nie ponawia jej automatycznie. Numery telefoniczne wymagają osobnego płatnego abonamentu. Przeglądarki rozliczane na Twoim koncie i modele lokalne zachowują oddzielne finansowanie."
+      "Kup kredyty przed użyciem AI, badań i innych usług opłacanych przez Nessie. Zapisana karta ani bezpłatne miejsca nie obejmują kredytów. Bez kredytów nowa płatna praca nie ruszy. Doładowanie nie ponawia jej automatycznie. Numery telefoniczne wymagają osobnego płatnego abonamentu. Przeglądarki rozliczane na Twoim koncie i modele lokalne zachowują oddzielne finansowanie.",
+      "Gdy kredyty się skończą, wszyscy widzą ten sam komunikat: organizacji skończyły się tokeny i trzeba je doładować. Właściciele i administratorzy organizacji dostają też przycisk prowadzący do rozliczeń; pozostałe osoby są proszone o kontakt z administratorem swojego zespołu."
     ]
   },
   "recovery": {

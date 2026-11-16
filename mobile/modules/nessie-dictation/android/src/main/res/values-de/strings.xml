@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nessie_keyboard">Nessie Dictation</string>
+  <string name="nessie_dictate">Diktieren</string>
+  <string name="nessie_stop">Stoppen und einfügen</string>
+  <string name="nessie_cancel">Abbrechen</string>
+  <string name="nessie_listening">Ich höre zu. Tippen Sie auf „Stoppen und einfügen“, wenn Sie fertig sind.</string>
+  <string name="nessie_level">Mikrofonpegel</string>
+  <string name="nessie_transcribing">Wird transkribiert…</string>
+  <string name="nessie_setup">Diktieren einrichten</string>
+  <string name="nessie_setup_hint">Laden Sie zuerst in der Nessie-App das englische Modell herunter und schalten Sie das Diktieren ein.</string>
+  <string name="nessie_microphone">Mikrofon erlauben</string>
+  <string name="nessie_microphone_hint">Öffnen Sie die App, um das Mikrofon zu erlauben. Eine Tastatur kann nicht danach fragen.</string>
+  <string name="nessie_microphone_busy">Das Mikrofon wird bereits verwendet. Beenden Sie die andere Aufnahme und versuchen Sie es erneut.</string>
+  <string name="nessie_unavailable">Das Diktieren ist nicht bereit. Prüfen Sie das Modell in der App und versuchen Sie es erneut.</string>
+  <string name="nessie_failed">Das Diktieren hat nicht funktioniert. Versuchen Sie es erneut.</string>
+  <string name="nessie_open">Öffnen Sie die App einmal, um das Diktieren fertig einzurichten.</string>
+  <string name="nessie_history_off">Der Verlauf ist aus. Diktate werden eingefügt, aber nicht gespeichert.</string>
+  <string name="nessie_space">Leertaste</string>
+  <string name="nessie_delete">Löschen</string>
+  <string name="nessie_next_keyboard">Nächste Tastatur</string>
+</resources>

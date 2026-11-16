@@ -242,7 +242,8 @@
     "stageTitle": "Fáze životního cyklu: {{stage}}",
     "stageError": "Fázi se nepodařilo načíst ze zákaznických záznamů. Odeberte filtr fáze, nebo to zkuste za minutu znovu.",
     "attachmentPreview": "({{label}})",
-    "refreshFailed": "Konverzace se nepodařilo obnovit. Zobrazuje se naposledy načtený seznam."
+    "refreshFailed": "Konverzace se nepodařilo obnovit. Zobrazuje se naposledy načtený seznam.",
+    "channelSettings": "Nastavení kanálu"
   },
   "crmSuggestions": {
     "found": "Nalezeno v této zprávě",

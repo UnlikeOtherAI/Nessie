@@ -14,7 +14,8 @@
   "credits": {
     "title": "Prepaid usage",
     "text": [
-      "Buy credits before using AI, research and other services that Nessie pays for. A saved card and free seats do not include credits. Without credits, new paid work does not start. Adding credits does not retry it automatically. Telephone numbers need a separate paid subscription. Browsers billed to your own account and local models keep their separate funding."
+      "Buy credits before using AI, research and other services that Nessie pays for. A saved card and free seats do not include credits. Without credits, new paid work does not start. Adding credits does not retry it automatically. Telephone numbers need a separate paid subscription. Browsers billed to your own account and local models keep their separate funding.",
+      "When credits run out, everyone sees the same message: the organization has run out of tokens and needs a top-up. Organization owners and admins also get a button to billing; everyone else is asked to contact their team admin."
     ]
   },
   "recovery": {

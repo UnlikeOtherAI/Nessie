@@ -65,12 +65,16 @@ the executor at once. What it does not bound: a code read over someone's
 shoulder or copied from a shared screen during those ten minutes. Show the code
 only to the person pairing.
 
-**Retention.** A code row lives until its expiry plus 24 hours, so a client
-that polls late still hears `confirmed`, `expired` or `rejected`. The API
-maintenance loop (`sweepExecutorPairingCodes`, under its own sweep lock, every
-five minutes) deletes rows past that window in bounded batches along the
-`expires_at` index, whether they were claimed, cancelled or never used;
-deleting a code never touches the executor it activated. The same sweep
+**Retention.** Unaccepted or unlinked code rows live until expiry plus 24 hours,
+so a late poll still hears its outcome. A confirmed code linked to a computer
+is its durable pairing receipt and remains until that computer is removed.
+Authenticated reconnects use its original ID and machine key to establish
+session-source provenance; the receipt never grants current human authority.
+The ten-minute code expiry and single-use claim checks still apply.
+The API maintenance loop (`sweepExecutorPairingCodes`, every five minutes under
+its own lock) deletes only disposable rows in bounded batches and rechecks
+acceptance when deleting. It never reconstructs a receipt removed by an older
+release from current ownership. Such a computer needs a new explicit pairing. The same sweep
 revokes, in every organisation, any executor left in `pending_pairing` by a
 code claimed before claims activated pairings, once that code has expired.
 

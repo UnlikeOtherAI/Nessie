@@ -370,7 +370,9 @@
     "saved": "Gespeichert",
     "failed": "Konnte nicht gespeichert werden.",
     "retry": "Erneut versuchen",
-    "conflict": "Gerade von jemand anderem geändert"
+    "conflict": "Gerade von jemand anderem geändert",
+    "automatic": "Änderungen werden automatisch gespeichert",
+    "savedAutomatically": "Automatisch gespeichert"
   },
   "siteAgent": {
     "tabs": "Hilfe und Assistent",

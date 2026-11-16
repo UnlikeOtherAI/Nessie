@@ -12,7 +12,8 @@
   "before": {
     "title": "开始之前",
     "steps": [
-      "连接一个云端浏览器账户。你自己的账户位于你设置中的<strong>已连接的账户</strong>下；组织所有者或管理员则在<strong>公司连接</strong>下连接公司或团队的账户。Nessie 的云端浏览器运行于 Browserbase 上。",
+      "Nessie 整个实例的超级用户在<strong>超级用户 → 云浏览器</strong>中设置共享 Browserbase 账户。你不需要 API 密钥。请在<strong>账单</strong>中查看预付余额。浏览器使用时间按浏览器设置中显示的价格计费，不足一分钟按一分钟计算。固定月费由 Nessie 承担。",
+      "如果浏览器提示需要检查账单，请选择<strong>打开账单</strong>，或联系您组织的管理员。",
       "在智能体的<strong>权限</strong>选项卡中开启<strong>浏览器</strong>。没有该权限的智能体永远不会打开浏览器。",
       "按照<signIn>登录与密码</signIn>中的说明，先登录一次智能体应当使用的账户。"
     ]

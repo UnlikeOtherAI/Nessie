@@ -217,6 +217,11 @@
       "title": "Íosluchtaigh Nessie",
       "summary": "Aip Nessie do Mac agus Windows, agus Nessie Computer, a ligeann do ghníomhairí oibriú ar ríomhaire a roghnaíonn tú."
     },
+    "dictation": {
+      "title": "Deachtú Béarla saor in aisce",
+      "summary": "Deachtaigh dréacht, seiceáil na focail agus seol é nuair atá tú réidh. Gan táille in aghaidh an nóiméid.",
+      "navLabel": "Deachtú Béarla saor in aisce"
+    },
     "billingGuide": {
       "navLabel": "Creidmheasanna agus billeáil",
       "title": "Creidmheasanna agus billeáil",

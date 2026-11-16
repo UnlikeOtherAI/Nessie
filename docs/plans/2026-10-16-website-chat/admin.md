@@ -16,7 +16,8 @@ Status: built here, 16 October 2026, against
   website" until the code is seen and "Live" after; the Clients setup
   guide's step 1, which lists a waiting chat with Finish setting up; once
   installed, the Clients menu › Inbox › Accounts row with the speech-bubble
-  mark; Customer details on a web conversation names the page the visitor
+  mark, whose inbox (like any inbox narrowed to one channel) carries
+  **Channel settings** back to this page; Customer details on a web conversation names the page the visitor
   wrote from.
 - **Installed is what makes it a Clients channel.** The endpoint exists from
   creation, because the snippet needs its key, but `useCommsTeams` leaves a
@@ -43,14 +44,18 @@ close control. The status pill under the rule says what needs a person
 first, naming the step that fixes it: **Automatic replies paused · turn them
 back on in step 4**, **Live on nessie.works · a website was refused (step
 4)**, **Live on nessie.works · no folders to answer from (step 3)**; else
-**Live on nessie.works**, or **Not on any site yet**.
+**Live on nessie.works**, or **Not on any site yet · it becomes a channel once
+the code from step 5 is on your website** — the one place that says why the
+chat is not yet in the Inbox menu.
 
 On a wide layout the body is two columns: the steps (max 640 px) and the
 preview, sticky, in the remaining width. The help rail stands to the
 right of both, open by default on `lg` and up.
 
 Every control saves as it changes (`useAutosave`), one `SaveStatus` line
-under the steps. A patch carries the revision the page read; a
+beside the status pill, in its `automatic` form: "Changes save automatically"
+while quiet and "Saved automatically" after a save, because a whole page of
+controls with no Save button otherwise leaves a person looking for one. A patch carries the revision the page read; a
 `REVISION_STALE` refusal reloads the live widget and says "Updated by
 someone else just now".
 
@@ -88,12 +93,11 @@ Rows in one `SettingsGroup`:
 - **Panel heading** — the heading at the top of the chat panel.
 - **Welcome message** — a textarea, "The first thing a visitor reads," with
   **Team AI translation** opening the team's translation settings. The authored
-  text stays here; when that setting is enabled, visitors receive its cached
-  translation for their browser's primary language.
+  text stays here. Existing widgets without explicit localization settings
+  retain that cached translation; Languages and translations takes ownership
+  once configured.
 - **More options** (`Disclosure`): **Appearance** Auto · Light · Dark;
-  **Language** Follow the visitor's browser · seven languages ("The
-  widget's own words — buttons and hints. The welcome follows the team's
-  translation setting."); **Distance from the corner** (8–64 px);
+  **Distance from the corner** (8–64 px);
   **"Powered by Nessie"** switch.
 
 ### Step 2 — Before they write
@@ -146,6 +150,12 @@ Rows in one `SettingsGroup`:
 
 ### Step 5 — Put it on your website
 
+- **Show on your website** — a `Switch`, on by default, stored as
+  `limits.hiddenOnWebsites`. Off takes the bubble off every website within
+  minutes (see [api.md → Public routes](api.md#public-routes-no-session-the-origin-check-on-every-one));
+  the description says so, conversations stay in the Inbox, and the status
+  pill reads **Turned off · not shown on any website (step 5)** ahead of
+  every other state.
 - The snippet in a code block with **Copy code**:
   ```html
   <script src="https://api.nessie.works/api/widget/v1/chat.js" data-key="wc_…" async></script>
@@ -201,3 +211,17 @@ The help rail starts closed on this page (a deliberate exception to the
 rail's wide-screen default): the preview is this page's explanation, and at
 1280 px the rail and the preview cannot both have the width. The person's
 choice is remembered per page as everywhere.
+
+## Languages and translations
+
+The disclosure between **Make it yours** and **Before they write** owns all
+visitor-facing translations. Choose **In Nessie**, pick a language and enter
+content translations; **Buttons, labels and messages** expands the remaining
+slots. The language being edited also drives the real widget preview. Add a
+BCP 47 language tag for another locale, and select a fallback language.
+
+**On my website** uses the same fields for existing translation keys, with a
+copyable i18next adapter under **Connect your website’s translator**. The host
+owns catalogue loading and tells the widget when its language changes. Missing
+website keys use saved Nessie text. Settings autosave with the widget revision.
+The fixed language control moved from More options into this disclosure.

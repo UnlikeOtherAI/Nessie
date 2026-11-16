@@ -33,13 +33,12 @@ export const runAccountConnectionsListTool = async (
     }),
   ])
   const browserLines = browsers.status === 'rejected'
-    ? ['Browserbase connections could not be read. Their presence is unknown.']
+    ? ['Cloud browser availability could not be read. Its status is unknown.']
     : browsers.value === null ? [] : browsers.value.length === 0
-      ? ['No Browserbase connection is visible to this person in this organisation.']
-      : browsers.value.map((row) =>
-          `- Browserbase: scope=${row.scope}; status=${row.status}`
-          + (row.healthReason ? `; problem=${row.healthReason}` : '')
-          + (row.teamId ? `; teamId=${row.teamId}` : ''))
+      ? ['The centrally managed cloud browser service is not configured.']
+      : [browsers.value.some((row) => row.status === 'active')
+          ? 'The centrally managed cloud browser service is connected.'
+          : 'The centrally managed cloud browser service needs an instance superuser to repair it.']
   const planLines = plans.status === 'rejected'
     ? ['Personal model subscriptions could not be read. Their presence is unknown.']
     : plans.value === null ? [] : plans.value.length === 0
@@ -66,9 +65,8 @@ export const runAccountConnectionsListTool = async (
       ...(area !== 'browser' ? ['A personal model plan can run an ordinary agent its subscriber owns, '
         + 'after they choose it; Nessie-managed agents keep their managed model.'] : []),
       ...(browsers.status === 'fulfilled' && browsers.value && !browsers.value.some((row) => row.status === 'active')
-        ? ['Browserbase setup or repair: [personal account](/settings/accounts?tab=browsers), '
-          + '[company and team accounts](/admin/connections). '
-          + 'A key saved only in Secrets is not a Browserbase connection.'] : []),
+        ? ['An instance superuser manages cloud browsers at [Cloud browsers](/admin/advanced/browsers). '
+          + 'Organisation and team administrators cannot supply provider keys.'] : []),
       ...(plans.status === 'fulfilled' && plans.value && !plans.value.some((row) => row.status === 'active')
         ? ['Model plan setup or repair: [Connected accounts](/settings/accounts?tab=ai).'] : []),
     ].join('\n'),

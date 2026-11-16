@@ -1,4 +1,5 @@
-import { isAdminActor } from '@nessie/schemas'
+import { createUoaCloudBrowserBilling } from '@nessie/team-admin/uoa-billing'
+import { createUoaAssuranceResolver } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { CredentialStore } from '@nessie/dashboard'
@@ -231,9 +232,15 @@ app.post(
           prisma,
           resolveSecret: (ref) => secretResolver.resolve(ref),
           encryptionSecret: encryptionKeyRing,
+          billing: createUoaCloudBrowserBilling(prisma, {
+            assuranceResolver: createUoaAssuranceResolver(prisma, encryptionKeyRing),
+          }),
         },
         {
           organizationId,
+          billingPayer: actorContext.actionContext.uoaIdentity ? {
+            userId: actorContext.actor.actorId, uoaIdentity: actorContext.actionContext.uoaIdentity,
+          } : undefined,
           agentId,
           principalUserId: resumeScope.principalUserId,
           threadId,
@@ -274,29 +281,8 @@ app.post(
         (error.code === "CLOUD_BROWSER_NO_CONNECTION" ||
           error.code === "CLOUD_BROWSER_AUTH_FAILED")
       ) {
-        const isOrganizationAdmin = isAdminActor(actorContext);
-        const recovery = existing?.connection.scope === 'user'
-          && existing.connection.userId === actorContext.actor.actorId
-          ? {
-              href: "/settings/accounts?tab=browsers",
-              label: "Connect Browserbase",
-            }
-          : existing?.connection.scope === 'organization' && isOrganizationAdmin
-            ? {
-                href: "/admin/connections",
-                label: "Reconnect Browserbase",
-              }
-            : !existing && (agent.visibility === 'private'
-              || resumeScope.principalUserId !== null)
-              ? { href: '/settings/accounts?tab=browsers', label: 'Connect Browserbase' }
-            : !existing && isOrganizationAdmin
-              ? { href: '/admin/connections', label: 'Connect Browserbase' }
-            : null;
         sendApiError(reply, 409, error.code, error.message, undefined, {
-          recovery: recovery ?? {
-            message:
-              "Ask an organisation owner or admin to connect or reconnect Browserbase.",
-          },
+          recovery: { message: "Ask a Nessie system superuser to check the shared browser account." },
         });
         return reply;
       }

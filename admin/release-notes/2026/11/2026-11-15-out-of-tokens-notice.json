@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "One clear message when your organisation runs out of AI tokens",
+  "changes": [
+    "When AI work stops because the organisation has no tokens left, everyone now sees the same message: we've run out of tokens and need a top-up.",
+    "Organisation owners and admins get a Go to billing button that opens Credits and billing, where they can top up or fix the card on file.",
+    "Everyone else, team-only admins included, gets one line asking them to contact their team admin, with no financial details and no link they cannot use.",
+    "Agent Designer failures are now logged on the server, so a failed reply can be traced instead of only showing Agent Designer could not respond."
+  ],
+  "pullRequest": 1751
+}

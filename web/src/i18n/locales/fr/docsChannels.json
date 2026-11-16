@@ -27,6 +27,7 @@
       "Rendez-vous dans <strong>Canaux</strong>, appuyez sur <strong>Ajouter un canal</strong> et choisissez <strong>Ajouter un chat de site web</strong>.",
       "Donnez-lui un <strong>Nom</strong>, ajoutez votre site web si vous le souhaitez, puis appuyez sur <strong>Créer</strong>. La page de conception s’ouvre avec un aperçu en direct.",
       "Sous <strong>Personnalisez-le</strong>, choisissez la couleur, l’icône, le coin, le texte du bouton et le message d’accueil.",
+      "Ouvrez <strong>Langues et traductions</strong>. Choisissez <strong>Dans Nessie</strong> pour saisir les traductions par langue, y compris les libellés et messages du formulaire, ou <strong>Sur mon site</strong> pour associer vos clés existantes. L’exemple de connexion explique à votre développeur comment relier le traducteur du site. La langue automatique suit d’abord la page, puis le navigateur ; les traductions manquantes utilisent la langue de secours ou le texte intégré.",
       "Sous <strong>Avant qu’ils n’écrivent</strong>, décidez si vous demandez un nom et un e-mail, et si les visiteurs doivent accepter vos conditions.",
       "Sous <strong>Qui répond</strong>, ajoutez les personnes qui répondent et, sous <strong>Réponses à partir de ces dossiers</strong>, les dossiers de Documents à partir desquels l’agent peut répondre. Sans dossier, chaque chat revient à votre équipe.",
       "Sous <strong>Assurez la sécurité</strong>, ajoutez votre site sous <strong>Sites web autorisés</strong> et définissez le nombre de réponses automatiques qu’il peut envoyer par jour.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "La page affiche <strong>En ligne sur …</strong> une fois que la bulle se charge sur votre site. Les messages arrivent dans la boîte de réception Clients.",
-      "Sous <strong>Afficher sur</strong>, choisissez Mobile, Tablette et/ou Ordinateur. Les trois options sont cochées au départ ; décochez-les toutes pour masquer le chat partout. Le choix suit la largeur du navigateur : mobile sous 768 px, tablette de 768 à 1023 px, ordinateur à partir de 1024 px. L’aperçu du design reste visible."
+      "Sous <strong>Afficher sur</strong>, choisissez Mobile, Tablette et/ou Ordinateur. Les trois options sont cochées au départ ; décochez-les toutes pour masquer le chat partout. Le choix suit la largeur du navigateur : mobile sous 768 px, tablette de 768 à 1023 px, ordinateur à partir de 1024 px. L’aperçu du design reste visible.",
+      "Tout ce qui est modifié sur la page de conception est enregistré au fur et à mesure. Pour modifier le chat plus tard, ouvrez-le depuis <strong>Canaux</strong>, ou appuyez sur <strong>Paramètres du canal</strong> dans la boîte de réception lorsqu'elle n'affiche que ce chat.",
+      "Pour retirer la bulle de votre site, désactivez <strong>Afficher sur votre site</strong> dans <strong>Installez-le sur votre site web</strong>. Elle disparaît en quelques minutes, et ses conversations restent dans la boîte de réception."
     ],
     "figure": {
       "alt": "La page de conception du chat de site web, avec les étapes à gauche et un aperçu en direct de la bulle de chat et du panneau à droite.",

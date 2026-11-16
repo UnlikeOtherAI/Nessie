@@ -12,7 +12,8 @@
   "before": {
     "title": "Enne alustamist",
     "steps": [
-      "Ühenda pilvebrauseri konto. Sinu oma läheb sinu seadetes jaotisse <strong>Ühendatud kontod</strong>; organisatsiooni omanik või administraator ühendab ettevõtte või meeskonna oma jaotises <strong>Ettevõtte ühendused</strong>. Nessie käitab pilvebrausereid Browserbase'is.",
+      "Kogu Nessie instantsi superkasutaja seadistab ühise Browserbase’i konto jaotises <strong>Superkasutajad → Pilvebrauserid</strong>. API-võtit pole vaja. Ettemakstud saldot näete jaotises <strong>Arveldamine</strong>. Brauseriaega arvestatakse iga alustatud minuti eest brauseri seadetes näidatud hinnaga. Fikseeritud kuutasu maksab Nessie.",
+      "Kui brauser teatab, et arveldamine vajab tähelepanu, valige <strong>Ava arveldamine</strong> või võtke ühendust oma organisatsiooni administraatoriga.",
       "Lülita agendi vahekaardil <strong>Juurdepääs</strong> sisse <strong>Brauser</strong>. Agent ilma selleta ei ava kunagi brauserit.",
       "Logi kord sisse kontodesse, mida agent peaks kasutama, nagu on kirjeldatud jaotises <signIn>Sisselogimised ja paroolid</signIn>."
     ]

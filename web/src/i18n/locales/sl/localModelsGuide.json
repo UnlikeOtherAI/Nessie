@@ -203,5 +203,39 @@
       "Izbira modela velja za vaše zasebne agente, ki že uporabljajo to povezavo, vključno z vašimi izbirami za Personal Assistant in Designer. Če opravilo uporablja povezavo, počakajte, da se konča, in izberite znova. Povezava brez izbire modela ohrani obstoječe izbire za posamezne agente.",
       "Isti nadzor modela najdete pod <strong>Admin</strong> › <strong>Računalniki</strong>: odprite računalnik in njegove načrte ChatGPT. Vaše poverilnice računa in zahteve do OpenAI ostanejo v Nessie Computer, ko spremenite model v Nessieju."
     ]
+  },
+  "dictation": {
+    "title": "Lokalno narekovanje v angleščini",
+    "text": [
+      "V izvorni aplikaciji Nessie odprite Admin → Modeli AI → Glas in zvok ter prenesite brezplačni angleški model. Aplikacija prikaže velikost prenosa. Govor se obdeluje v vaši napravi brez stroškov uporabe.",
+      "Za narekovanje tapnite mikrofon. Prenos se nadaljuje po zaprtju okna, dokler je Nessie odprta. Na Macu in Windowsu lahko druge aplikacije v računalniku uporabljajo lokalno narekovanje brez nastavitev: naslov in ključ za dostop preberejo iz datoteke, ki jo lahko odpre samo vaš račun. Deljenje izklopite ali ustvarite nov ključ v razdelku Druge aplikacije v Glas in zvok.",
+      "Odprite narekovanje in zgodovino za snemanje ali kopiranje shranjenega besedila. Na telefonu sledite nastavitvi tipkovnice. V napravah Apple se zgodovina sinhronizira prek iClouda, ko je na voljo; aplikacija prikazuje stanje. Sinhronizirajo se tudi izbrisi. Zvok se nikoli ne sinhronizira.",
+      "V računalniku odprite okno za narekovanje v razdelku Glas in zvok. Preiščite zgodovino in kliknite prepis, da ga kopirate. V nastavitvah v stranski vrstici lahko spremenite bližnjico, shranjevanje zgodovine ali deljenje z drugimi aplikacijami.",
+      "Če želite iz telefona tipkati v računalnik, v oknu za narekovanje odprite Nastavitve → Telefon in vklopite Telefon kot tipkovnica. Izberite Pokaži kodo za seznanjanje in jo skenirajte z Nessie Dictation v telefonu v istem omrežju ali vnesite šestmestno kodo in preverite, ali telefon prikazuje enak prstni odtis. Vsaka koda velja enkrat, dve minuti. Besedilo, ki ga tipkate v telefonu, se prikaže v aplikaciji, ki jo uporabljate; na Macu najprej dovolite aplikacijo v razdelku Dostopnost. Tam lahko telefon tudi odstranite.",
+      "V iOS dodajte Nessie Dictation v Nastavitve → Splošno → Tipkovnica → Tipkovnice in omogočite poln dostop za lokalni prenos besedila. Snemajte v Nessie, vrnite se in v dveh minutah tapnite besedilo, tudi brez zgodovine. Nič se ne kopira samodejno. Tipkanje deluje brez polnega dostopa; polja za gesla uporabljajo tipkovnico Apple.",
+      "Za narekovanje brez ponovnega odpiranja Nessie v nastavitvi tipkovnice vklopite mikrofon za pet minut in se vrnite v besedilno polje. Snemajte, končajte in prekličite na tipkovnici. Mikrofon izklopite na katerem koli zaslonu. Zvok med narekovanji se zavrže; potek časa, prekinitve in zaklepanje zaslona ustavijo mikrofon.",
+      "Če se povezava prekine ali se aplikacija zapre, se prenos modela nadaljuje tam, kjer se je ustavil, ko je Nessie znova odprt. Dokončane datoteke se pred uporabo preverijo.",
+      "V Androidu vklopite Nessie Dictation v nastavitvah tipkovnice telefona in nanjo preklopite v poljubnem besedilnem polju. Tapnite Nareki, govorite in nato tapnite Ustavi in vstavi: govor se prepiše v telefonu, besedilo pa gre neposredno v polje, ne da bi odprli Nessie. Vsak narek se prikaže tudi v zgodovini aplikacije, razen če je zgodovina izklopljena. Če tipkovnica prikaže Dovoli mikrofon ali Nastavi narekovanje, ga tapnite in dokončajte v aplikaciji. Polja za gesla ne prikazujejo narekovanja ali shranjenega besedila."
+    ]
+  },
+  "article": {
+    "caption": "Angleški posnetek postane osnutek, ki ga lahko uredite. To je le ponazoritev; stran ne uporablja vašega mikrofona.",
+    "limits": "Narekujte v angleščini do 55 sekund naenkrat. Potrebujete 64-bitno napravo z vsaj 8 GB pomnilnika in 2 GB prostega prostora. Posnetek ostane na napravi. Ko pošljete besedilo, veljajo običajna pravila pogovora.",
+    "guide": "Nastavite lokalno narekovanje",
+    "cta": "Prenesite Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Tipkovnica za računalnik",
+    "text": [
+      "V Androidu odprite Nessie Dictation → Computer keyboard. Zaženite tipkovnico, omogočite vidnost naprave in potrdite seznanjanje v nastavitvah Bluetooth računalnika. Tukaj izberite ta računalnik. Narekujte predogled, ga preverite in izberite Type on computer.",
+      "Uporabite standardno ameriško razporeditev z izklopljenim Caps Lock. Podprti so samo tiskljivi znaki ASCII; naglasi, emodžiji in nove vrstice se zavrnejo. Cancel ustavi pošiljanje; Disconnect ali izhod iz aplikacije prekine povezavo. Pred ponovitvijo preverite delno besedilo. Fizično tipkanje na PC-ju in Macu še ni preverjeno.",
+      "iPhone ne more biti tipkovnica Bluetooth, zato namesto tega tipka prek omrežja Wi‑Fi. V računalniku odprite Nessiejevo aplikacijo za narekovanje in začnite seznanjanje telefona. V iPhonu odprite Computer keyboard in izberite Scan pairing code ali Enter code by hand: izberite računalnik, preverite, ali se prstni odtis ujema, in vnesite njegovo 6-mestno kodo. Za govor pridržite veliko tipko ali se je dotaknite za začetek in znova za konec; besedilo gre neposredno v aplikacijo v ospredju na računalniku. Forget computer odstrani seznanitev."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Zapiski, slovar in modeli",
+    "text": [
+      "V računalniku Notes shrani prepise mikrofona: ustavite snemanje, nato zapisek preimenujte ali kopirajte. Zapiski ostanejo v napravi. Dictionary zamenja dodane zapise z izbranimi besedami. V Settings → Models izberite jezike, primerjajte izmerjene ocene, prenesite združljiv model in izberite Use. Pomišljaj pomeni, da meritev manjka. Katalog se samodejno posodablja. Telefoni trenutno ponujajo angleški model."
+    ]
   }
 }

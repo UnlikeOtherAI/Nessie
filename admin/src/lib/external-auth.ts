@@ -1,3 +1,4 @@
+import { createExternalAuthAttempt, ExternalAuthLaunchError, type ExternalAuthAttempt } from './external-auth-diagnostics'
 import { resolveTenantSignInOrganization } from './tenant-sign-in-organization'
 import { appDocumentPath, appRoutePath, sharedBrowserOrigin, teamAddressPath } from './team-path'
 import { createApiClient } from './api-client'
@@ -29,6 +30,7 @@ export const externalAuthRedirectUri = (): string =>
     : `${window.location.origin}/login`
 
 export type ExternalSignInOptions = {
+  attempt?: ExternalAuthAttempt
   // An invitation's organisation scopes the chooser; it grants no membership.
   organizationId?: string
   // Sign another account in beside the current one; the provider shows its
@@ -85,79 +87,97 @@ export const startExternalSignIn = async (
   theme: SignInTheme,
   options: ExternalSignInOptions = {},
 ): Promise<void> => {
-  if (options.targetTeam && !options.sourceUserId) throw new Error('The source account could not be verified.')
-  const isCurrent = options.isCurrent ?? (() => true)
-  if (!isCurrent()) return
-  const shared = sharedBrowserOrigin()
-  if (!isDesktopApp() && !isReactNativeWebView() && shared && shared !== window.location.origin) {
-    const route = options.returnPath ?? appRoutePath(`${window.location.pathname}${window.location.search}`)
-    let returnUrl = new URL(appDocumentPath(route.startsWith('/login') ? '/channels' : route), window.location.origin)
-    if (options.targetTeam) {
-      const { url } = await createApiClient(loadStoredToken()).get<{ url: string | null }>(
-        `/api/hosts/address?teamId=${encodeURIComponent(options.targetTeam.teamId)}&shape=path`,
-      )
-      if (!url) throw new Error('The team address could not be verified.')
-      if (!isCurrent()) return
-      const team = new URL(url)
-      returnUrl = new URL(teamAddressPath(team, '/channels'), team.origin)
-    }
-    const entry = new URL('/login', shared)
-    // A newly added account chooses its own team; it must not be sent back
-    // into the previous account's team after authorization.
-    if (!options.addAccount) entry.searchParams.set('return', returnUrl.href)
-    if (options.addAccount) entry.searchParams.set('intent', 'add-account')
-    else if (options.targetTeam) entry.searchParams.set('intent', TEAM_REAUTHORIZATION_INTENT)
-    if (options.ssoIntent) entry.searchParams.set('sso_intent', options.ssoIntent)
-    const destination = loadStoredToken()
-      ? await prepareTenantDocumentNavigation(entry.href, loadStoredToken()) : entry.href
-    if (isCurrent()) window.location.assign(destination)
-    return
-  }
-  if (options.ssoIntent && (isDesktopApp() || isReactNativeWebView())) {
-    throw new Error('Organisation sign-in links currently require a web browser.')
-  }
-  const redirectUri = externalAuthRedirectUri()
-  const organizationId = providerId === 'uoa' && !options.ssoIntent
-    ? options.targetTeam?.organizationId
-      ?? options.organizationId
-      ?? (!isDesktopApp() && !isReactNativeWebView() ? await resolveTenantSignInOrganization() : undefined)
-    : undefined
-  // A fresh press is an explicit request to restart. Retire only the state we
-  // just observed, so an unrelated concurrent launcher cannot be erased. This
-  // makes a browser or desktop app that lost its callback recoverable without
-  // weakening the PKCE single-flight rule.
-  const replacePendingState = readPendingExternalAuth()?.state
-  if (!isCurrent()) return
-  const { authorizeUrl, state: launchedState } = await beginExternalAuth({
-    ...(options.addAccount ? { addAccount: true } : {}),
-    providerId,
-    ...(organizationId ? { organizationId } : {}),
-    ...(replacePendingState ? { replacePendingState } : {}),
-    redirectUri,
-    ...(options.returnPath ? { returnPath: options.returnPath } : {}),
-    ...(options.successPath ? { successPath: options.successPath } : {}),
-    ...(options.targetTeam ? { targetTeam: options.targetTeam } : {}),
-    ...(options.sourceUserId ? { sourceUserId: options.sourceUserId } : {}),
-    ...(options.teamHint ? { teamHint: options.teamHint } : {}),
-    ...(options.ssoIntent ? { ssoIntent: options.ssoIntent } : {}),
-    theme,
-  })
+  const attempt = options.attempt ?? createExternalAuthAttempt()
   try {
-    if (!isCurrent()) {
-      if (launchedState) clearPendingExternalAuthMatching(launchedState)
+    if (options.targetTeam && !options.sourceUserId) {
+      throw new ExternalAuthLaunchError('provider-launch', 'session-required')
+    }
+    const isCurrent = options.isCurrent ?? (() => true)
+    if (!isCurrent()) return
+    const shared = sharedBrowserOrigin()
+    if (!isDesktopApp() && !isReactNativeWebView() && shared && shared !== window.location.origin) {
+      const route = options.returnPath ?? appRoutePath(`${window.location.pathname}${window.location.search}`)
+      let returnUrl = new URL(appDocumentPath(route.startsWith('/login') ? '/channels' : route), window.location.origin)
+      if (options.targetTeam) {
+        if (!loadStoredToken()) throw new ExternalAuthLaunchError('handoff', 'session-required')
+        attempt.stage('address')
+        const { url } = await createApiClient(loadStoredToken()).get<{ url: string | null }>(
+          `/api/hosts/address?teamId=${encodeURIComponent(options.targetTeam.teamId)}&shape=path`,
+        )
+        if (!url) throw new ExternalAuthLaunchError('address', 'target-unavailable')
+        if (!isCurrent()) return
+        const team = new URL(url)
+        returnUrl = new URL(teamAddressPath(team, '/channels'), team.origin)
+      }
+      const entry = new URL('/login', shared)
+      // A newly added account chooses its own team; it must not be sent back
+      // into the previous account's team after authorization.
+      if (!options.addAccount) entry.searchParams.set('return', returnUrl.href)
+      if (options.addAccount) entry.searchParams.set('intent', 'add-account')
+      else if (options.targetTeam) entry.searchParams.set('intent', TEAM_REAUTHORIZATION_INTENT)
+      if (options.ssoIntent) entry.searchParams.set('sso_intent', options.ssoIntent)
+      attempt.stage('handoff')
+      const sourceToken = loadStoredToken()
+      // The source can disappear while the address lookup is in flight.
+      // A targeted recovery must never become an unbound canonical sign-in.
+      if (options.targetTeam && !sourceToken) throw new ExternalAuthLaunchError('handoff', 'session-required')
+      const destination = sourceToken
+        ? await prepareTenantDocumentNavigation(entry.href, sourceToken) : entry.href
+      attempt.stage('provider-launch')
+      if (isCurrent()) window.location.assign(destination)
       return
     }
-    await openAuthorizeUrl(authorizeUrl, launchedState)
+    if (options.ssoIntent && (isDesktopApp() || isReactNativeWebView())) {
+      throw new Error('Organisation sign-in links currently require a web browser.')
+    }
+    attempt.stage('provider-launch')
+    const redirectUri = externalAuthRedirectUri()
+    const organizationId = providerId === 'uoa' && !options.ssoIntent
+      ? options.targetTeam?.organizationId
+        ?? options.organizationId
+        ?? (!isDesktopApp() && !isReactNativeWebView() ? await resolveTenantSignInOrganization() : undefined)
+      : undefined
+    // A fresh press is an explicit request to restart. Retire only the state we
+    // just observed, so an unrelated concurrent launcher cannot be erased. This
+    // makes a browser or desktop app that lost its callback recoverable without
+    // weakening the PKCE single-flight rule.
+    const replacePendingState = readPendingExternalAuth()?.state
+    if (!isCurrent()) return
+    const { authorizeUrl, state: launchedState } = await beginExternalAuth({
+      ...(options.addAccount ? { addAccount: true } : {}),
+      providerId,
+      ...(organizationId ? { organizationId } : {}),
+      ...(replacePendingState ? { replacePendingState } : {}),
+      redirectUri,
+      ...(options.returnPath ? { returnPath: options.returnPath } : {}),
+      ...(options.successPath ? { successPath: options.successPath } : {}),
+      ...(options.targetTeam ? { targetTeam: options.targetTeam } : {}),
+      ...(options.sourceUserId ? { sourceUserId: options.sourceUserId } : {}),
+      ...(options.teamHint ? { teamHint: options.teamHint } : {}),
+      ...(options.ssoIntent ? { ssoIntent: options.ssoIntent } : {}),
+      theme,
+    })
+    try {
+      if (!isCurrent()) {
+        if (launchedState) clearPendingExternalAuthMatching(launchedState)
+        return
+      }
+      await openAuthorizeUrl(authorizeUrl, launchedState)
+    } catch (error) {
+      if (launchedState) clearPendingExternalAuthMatching(launchedState)
+      throw error
+    }
   } catch (error) {
-    if (launchedState) clearPendingExternalAuthMatching(launchedState)
-    throw error
+    const failure = attempt.fail(error)
+    throw options.targetTeam ? failure : error
   }
 }
 
 /**
  * Team-switch reauthorization: SSO pre-hinted at the exact team the
  * switch targeted. The captured route is kept for the *unhappy* path only — a
- * cancelled or failed flow changed nothing, so the person stays where they
+ * cancelled or failed flow keeps the current screen; server authority may
+ * already have ended the source session. The person stays where they
  * were. A completed switch lands on `/channels`, because the old team's
  * routes do not resolve in the new one.
  */
@@ -174,6 +194,7 @@ export const startAddAccount = async (input: {
   })
 
 export const startTeamSwitchReauthorization = async (input: {
+  attempt?: ExternalAuthAttempt
   providerId: string
   sourceUserId: string
   isCurrent?: () => boolean
@@ -185,6 +206,7 @@ export const startTeamSwitchReauthorization = async (input: {
   startExternalSignIn(input.providerId, input.theme, {
     returnPath: appRoutePath(window.location.pathname + window.location.search),
     ...(input.successPath ? { successPath: input.successPath } : {}),
+    attempt: input.attempt,
     targetTeam: input.targetTeam,
     sourceUserId: input.sourceUserId,
     isCurrent: input.isCurrent,

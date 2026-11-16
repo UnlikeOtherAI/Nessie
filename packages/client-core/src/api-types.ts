@@ -335,20 +335,21 @@ export type SessionState =
     }
 
 /** Cloud browsers (Browserbase). The API key never appears in a response. */
-export type CloudBrowserScope = 'organization' | 'team' | 'user'
+export type CloudBrowserScope = 'platform' | 'organization' | 'team' | 'user'
 
 export type CloudBrowserConnectionRecord = {
   id: string
   scope: CloudBrowserScope
   teamId: string | null
-  /** Null unless the connection predates the project id being dropped. */
+  /** Explicit provider project binding; legacy connections may lack one. */
   projectId: string | null
   status: 'active' | 'needs_attention' | 'disabled'
   healthReason: string | null
   healthDetail: string | null
   createdAt: string
   liveSessions: number
-  usedMinutes: number
+  pendingBillingSessions: number
+  reconciliationSessions: number
   isMine: boolean
 }
 

@@ -7,6 +7,9 @@ import { agent as fixtureAgent, ORG, PROJECT } from '../agent-setup/fixture-data
 export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
   let completed: AgentRecord | null = null
   let conversation: ReturnType<typeof ChannelRecordSchema.parse> | null = null
+  const flow = { conversationAttempts: 0,
+    failConversation: new URLSearchParams(location.search).get('conversation') === 'fail' }
+  Object.assign(window, { __modelAccountFixture: flow })
   return {
     ...base,
     getPage: async <T,>() => ({ data: [] as T, meta: { hasMore: false, nextCursor: null, prevCursor: null } }),
@@ -17,6 +20,8 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
       }
       if (/^\/api\/agents\/[^/]+\/docs$/.test(url.pathname)) return { space: null, coreDocuments: [] } as T
       if (url.pathname === '/api/settings/scoped') return { settings: [] } as T
+      if (url.pathname === '/api/integrations/products' || url.pathname === '/api/favorites') return [] as T
+      if (/^\/api\/threads\/[^/]+\/document-streams$/.test(url.pathname)) return { sessions: [] } as T
       if (/^\/api\/channels\/[^/]+\/call$/.test(url.pathname)) return null as T
       if (/^\/api\/threads\/[^/]+\/reminders$/.test(url.pathname)) {
         return { reminders: [], nextCursor: null } as T
@@ -52,7 +57,8 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
     },
     post: async <T,>(path: string, body?: unknown): Promise<T> => {
       if (path === '/api/channels/conversations' && completed) {
-        if (new URLSearchParams(location.search).get('conversation') === 'fail') {
+        flow.conversationAttempts++
+        if (flow.failConversation) {
           throw new Error('Synthetic conversation unavailable')
         }
         conversation = ChannelRecordSchema.parse({ id: '71000000-0000-4000-8000-000000000090',

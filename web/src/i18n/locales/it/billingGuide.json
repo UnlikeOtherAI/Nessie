@@ -14,7 +14,8 @@
   "credits": {
     "title": "Utilizzo prepagato",
     "text": [
-      "Acquista crediti prima di usare l’IA, la ricerca e gli altri servizi pagati da Nessie. Una carta salvata e i posti gratuiti non includono crediti. Senza crediti non inizia nessun nuovo lavoro a pagamento. Aggiungere crediti non lo riprova automaticamente. I numeri di telefono richiedono un abbonamento a pagamento separato. I browser fatturati sul tuo account e i modelli locali mantengono il proprio finanziamento separato."
+      "Acquista crediti prima di usare l’IA, la ricerca e gli altri servizi pagati da Nessie. Una carta salvata e i posti gratuiti non includono crediti. Senza crediti non inizia nessun nuovo lavoro a pagamento. Aggiungere crediti non lo riprova automaticamente. I numeri di telefono richiedono un abbonamento a pagamento separato. I browser fatturati sul tuo account e i modelli locali mantengono il proprio finanziamento separato.",
+      "Quando i crediti finiscono, tutti vedono lo stesso messaggio: l’organizzazione ha esaurito i token e deve ricaricare. I proprietari e gli amministratori dell’organizzazione ricevono anche un pulsante per la fatturazione; a tutti gli altri viene chiesto di contattare l’amministratore del proprio team."
     ]
   },
   "recovery": {

@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — järjestää projektitauluja ja päättää, mitkä agentit työstävät tikettejä ja miten.",
       "<strong>Dashboard Designer</strong> — rakentaa kojelautoja datastasi.",
       "<strong>CFO</strong> — rakentaa yrityksen kirjanpidon uudelleen todellisista kirjauksista ja pitää sen ajan tasalla luonnoksina tai kokonaisuutena.",
-      "<strong>Wireframe Designer</strong> — muokkaa klikattavia wireframe-malleja."
+      "<strong>Wireframe Designer</strong> — muokkaa klikattavia wireframe-malleja.",
+      "<strong>App Release Agent</strong> — Ottaa vastuulleen nykyisen sovellusten julkaisuprosessin tai auttaa luomaan uuden. Avaa keskustelu sisäänrakennettujen agenttien luettelosta. Valitse ensimmäisellä kerralla itsenäiset korjaukset tai oma lopullinen hyväksyntäsi. Yhdistä tarvittavat tilit ja tietokoneet. Agentti tarkistaa julkaisutiedot, kuvakaappaukset, kuvaukset ja API-yhteensopivuuden sekä noudattaa sovittua aikataulua ja julkaisuoikeuksia. Käyttöoikeuden vanheneminen voi vaatia uuden kirjautumisen."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "Kuvaile keskustelussa agentti omin sanoin: mihin se on tarkoitettu, kenen kanssa se työskentelee ja mitä sen ei koskaan pidä tehdä.",
       "Agent Designer kysyy, mitä sen vielä pitää tietää, ja täyttää keskustelun vieressä olevan <strong>Luonnoksen</strong>: nimen, roolin, ohjeet, mallin, verkkokäytön ja sen, kuka voi käyttää sitä.",
       "Muuta mitä tahansa luonnoksessa kohdalla <strong>Muokkaa tietoja</strong> tai jatka keskustelua. <strong>Aloita alusta</strong> tyhjentää sen.",
-      "Paina <strong>Luo agentti</strong>. Keskustelusi uuden agentin kanssa avautuu, ja se on valmis työhön."
+      "Paina <strong>Luo agentti</strong>. Keskustelusi uuden agentin kanssa avautuu, ja se on valmis työhön. Jos keskustelu ei avaudu, valitse <strong>Avaa keskustelu</strong> ja yritä uudelleen jo luomasi agentin kanssa."
     ],
     "continue": "<strong>Jatka keskustelussa</strong> siirtää keskustelun omaan keskusteluusi Agent Designerin kanssa luonnoksen mukana. Siellä se voi myös asettaa useita yhdessä toimivia agentteja ja näyttää suunnitelman ennen kuin mitään tallennetaan.",
     "figureAlt": "Uusi agentti Luo-välilehdellä: Agent Designerin keskustelu toisella puolella ja luonnosagentti toisella",

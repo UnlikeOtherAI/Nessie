@@ -6,72 +6,36 @@ import { UoaRosterUnavailableError } from '@nessie/team-admin'
 import {
   readAiPlanAccounts,
   readAppAccounts,
-  readBrowserAccounts,
   readCommsAccounts,
   readMailboxAccounts,
   readTicketsAccounts,
   type AccountViewer,
 } from './account-sources.js'
 
-/**
- * Whose accounts a list reads (plan §10.1):
- *
- * - `me` — the viewer's own: Google, Microsoft and Slack accounts, personal
- *   mailboxes, ticket tool accounts, AI plans, a personal cloud browser
- *   account and personal app connections;
- * - `team:<id>` — that team's shared mailboxes and cloud browser account;
- * - `organisation` — the company's cloud browser account.
- *
- * A team scope is only ever the selected team (the route refuses another).
- * The route decides who may read a team or the organisation; this only reads.
- */
+/** Personal accounts and the selected team's mailboxes; provider credentials are instance infrastructure. */
 export const listAccounts = async (
   prisma: PrismaClient,
   viewer: AccountViewer,
   scope: AccountListScope,
 ): Promise<AccountRecord[]> => {
-  if (scope.kind === 'team') {
-    const [mailboxes, browsers] = await Promise.all([
-      readMailboxAccounts(prisma, viewer, { teamId: scope.teamId }),
-      readBrowserAccounts(prisma, viewer, { scope: 'team', teamId: scope.teamId }),
-    ])
-    return [...mailboxes, ...browsers]
-  }
-  if (scope.kind === 'organisation') {
-    return readBrowserAccounts(prisma, viewer, { scope: 'organization' })
-  }
+  if (scope.kind === 'team') return readMailboxAccounts(prisma, viewer, { teamId: scope.teamId })
+  if (scope.kind === 'organisation') return []
   const groups = await Promise.all([
     readCommsAccounts(prisma, viewer),
     readMailboxAccounts(prisma, viewer, { ownerUserId: viewer.userId }),
     readTicketsAccounts(prisma, viewer),
     readAiPlanAccounts(prisma, viewer),
-    readBrowserAccounts(prisma, viewer, { scope: 'user', userId: viewer.userId }),
     readAppAccounts(prisma, viewer),
   ])
   return groups.flat()
 }
 
-/**
- * Every account the company holds rather than a person, in one pass: the rows
- * `listAccounts` returns for the selected team's `team:<id>` scope and for
- * `organisation` together — that team's shared mailboxes and cloud browser
- * account, and the company's own cloud browser account. Another team's are
- * never counted here (docs/standards/team-model.md). Admin › Overview counts
- * these, so the number it shows is the number Company connections lists. The
- * caller decides who may read them (Company connections' own gate, an owner
- * or admin); this only reads.
- */
+/** The selected team's shared accounts, also counted on Company connections. */
 export const listCompanyAccounts = async (
   prisma: PrismaClient,
   viewer: AccountViewer,
 ): Promise<AccountRecord[]> => {
-  const [mailboxes, browsers] = await Promise.all([
-    readMailboxAccounts(prisma, viewer, { teamId: viewer.teamId }),
-    readBrowserAccounts(prisma, viewer, {
-      OR: [{ scope: 'team', teamId: viewer.teamId }, { scope: 'organization' }],
-    }),
-  ])
-  return [...mailboxes, ...browsers]
+  return readMailboxAccounts(prisma, viewer, { teamId: viewer.teamId })
 }
 
 /**
@@ -131,14 +95,6 @@ export const loadAccount = async (
         id: target.id,
       }))
     case 'browser':
-      return only(await readBrowserAccounts(prisma, viewer, {
-        OR: [
-          { scope: 'user', userId: viewer.userId },
-          ...(viewer.isManager
-            ? [{ scope: 'team' as const, teamId: viewer.teamId }, { scope: 'organization' as const }]
-            : []),
-        ],
-        id: target.id,
-      }))
+      return null
   }
 }

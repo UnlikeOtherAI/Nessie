@@ -42,6 +42,7 @@ test('target recovery checks the launch source after callback restoration and ag
   const { act, createElement: h } = React
   const meRef = { current: session('account-a').me as MeResponse | null }
   const tokenRef = { current: session('account-a').token as string | null }
+  const accountSlotRef = { current: 'slot-a' as string | null }
   const realFetch = globalThis.fetch
   const sent: Array<{ url: string; body: Record<string, unknown>; authorization: string | null }> = []
   const authApi = createAuthSessionApi('https://api.nessie.works')
@@ -58,7 +59,7 @@ test('target recovery checks the launch source after callback restoration and ag
   })
   let recovery: ReturnType<typeof useTeamSessionRecovery> | undefined
   const Harness = () => {
-    recovery = useTeamSessionRecovery({ meRef, tokenRef, sessionMutations: coordinator,
+    recovery = useTeamSessionRecovery({ accountSlotRef, meRef, tokenRef, sessionMutations: coordinator,
       importedSessionTokenRef: { current: null },
       ambientRefreshGate: { reopen: () => { reopened += 1 } } as AmbientRefreshGateHost,
       authApi,
@@ -97,6 +98,19 @@ test('target recovery checks the launch source after callback restoration and ag
     await rejected
     assert.equal(meRef.current.user.id, 'account-b')
     assert.deepEqual({ requests, refreshes, reopened, applied }, { requests: 0, refreshes: 0, reopened: 0, applied: ['account-b'] })
+
+    // The same person in a different slot must not exchange a queued code.
+    meRef.current = session('account-a').me
+    tokenRef.current = session('account-a').token
+    const slotHeld = new Promise<SessionPayload>(resolve => { release = resolve })
+    const slotBlocker = coordinator.run(() => slotHeld)
+    const slotRejected = assert.rejects(recovery.recoveryExchange(exchange, target, 'account-a'))
+    accountSlotRef.current = 'slot-b'
+    release?.(session('account-a'))
+    await slotBlocker
+    await slotRejected
+    assert.equal(requests, 0)
+    assert.equal(applied.pop(), 'account-a') // Only the predecessor applied.
 
     // Same account with a renewed bearer remains a valid source.
     meRef.current = session('account-a').me
@@ -212,3 +226,74 @@ test('an unclaimed stale callback cannot clear the newer return, publish failure
     restore()
   }
 })
+
+
+for (const method of ['switchContext', 'switchUoaTeam'] as const) {
+  for (const change of ['user', 'slot', 'import', 'logout', 'invalidate', 'rotate'] as const) {
+    test(`${method} checks ${change} after a serialized predecessor`, async () => {
+      await initializeTestLocalization()
+      const { dom, restore } = installDom()
+      const { act, createElement: h } = await import('react')
+      const { createRoot } = await import('react-dom/client')
+      const { useTeamSessionRecovery } = await import('../src/providers/useTeamSessionRecovery')
+      const meRef = { current: session('account-a').me as MeResponse | null }
+      const tokenRef = { current: 'original' as string | null }
+      const accountSlotRef = { current: 'slot-a' as string | null }
+      const importedSessionTokenRef = { current: null as string | null }
+      const applied: string[] = []
+      const coordinator = createSessionMutationCoordinator({
+        applySession: payload => {
+          meRef.current = payload.me
+          tokenRef.current = payload.token
+          applied.push(payload.token)
+        },
+        clearSession: () => { meRef.current = null; tokenRef.current = null },
+        refresh: async () => assert.fail('source rejection must not refresh'),
+      })
+      const authApi = createAuthSessionApi('https://api.nessie.works')
+      const realFetch = globalThis.fetch
+      const sent: Array<string | null> = []
+      globalThis.fetch = async (_url, init) => {
+        sent.push(new Headers(init?.headers).get('authorization'))
+        return Response.json({ data: session('account-a', true) })
+      }
+      let recovery: ReturnType<typeof useTeamSessionRecovery> | undefined
+      const Harness = () => {
+        recovery = useTeamSessionRecovery({ accountSlotRef, meRef, tokenRef, importedSessionTokenRef,
+          sessionMutations: coordinator, authApi,
+          ambientRefreshGate: { reopen: () => undefined } as AmbientRefreshGateHost })
+        return null
+      }
+      const root = createRoot(dom.window.document.body)
+      try {
+        await act(async () => root.render(h(Harness)))
+        assert.ok(recovery)
+        let release!: (payload: SessionPayload) => void
+        let started!: () => void
+        const entered = new Promise<void>(resolve => { started = resolve })
+        const held = new Promise<SessionPayload>(resolve => { release = resolve })
+        const predecessor = coordinator.run(() => { started(); return held })
+        await entered
+        const pending = method === 'switchContext'
+          ? recovery.switchContext({ organizationId: 'local-org', projectId: 'local-project', teamId: 'local-target' })
+          : recovery.switchUoaTeam(target)
+        const outcome = change === 'rotate' ? pending : assert.rejects(pending)
+        let invalidated: Promise<void> | undefined
+        if (change === 'slot') accountSlotRef.current = 'slot-b'
+        if (change === 'import') importedSessionTokenRef.current = 'newest'
+        if (change === 'invalidate') invalidated = coordinator.invalidate()
+        if (change === 'logout') invalidated = coordinator.terminate(() => undefined)
+        release({ ...session(change === 'user' ? 'account-b' : 'account-a'), token: 'newest' })
+        await predecessor.catch(() => undefined)
+        await invalidated
+        await outcome
+        assert.deepEqual(sent, change === 'rotate' ? ['Bearer newest'] : [])
+        assert.equal(applied.includes('test-account-a-true'), change === 'rotate')
+      } finally {
+        await act(async () => root.unmount())
+        globalThis.fetch = realFetch
+        restore()
+      }
+    })
+  }
+}

@@ -41,7 +41,8 @@
     "emptyPersonal": "You have no personal browser in this team yet. It is created the first time you, or one of your agents in your private conversation with it, opens it, and it keeps your sign-ins between runs.",
     "personalBrowser": "This is your personal browser in this team: your personal agents and the global agents use it and your sign-ins, only in your private conversations with them, each in its own tabs.",
     "loginPersonal": "Your personal browser",
-    "loginTeam": "Team browser"
+    "loginTeam": "Team browser",
+    "platformAccount": "Nessie supplies the cloud browser account."
   },
   "cloud": {
     "section": "Cloud browsers",
@@ -81,7 +82,7 @@
     "disconnectHelp": "Disconnecting deletes the stored key but keeps saved browser sign-ins in Browserbase. Any browsers still open must be closed first, because nothing could tell Browserbase to stop them afterwards.",
     "disconnectWarning": "Agents will not be able to open a browser through this account until it is reconnected. Saved browser sign-ins stay in Browserbase.",
     "disconnectTitle": "Disconnect this Browserbase account?",
-    "disconnectFailed": "Could not disconnect.",
+    "disconnectFailed": "Could not disconnect. Check running browsers, pending billing and saved browser cleanup.",
     "saveFailed": "Could not save that.",
     "openNow_one": "{{count}} open now",
     "openNow_other": "{{count}} open now",
@@ -207,15 +208,22 @@
   "resume": {
     "connect": "Connect Browserbase",
     "reconnect": "Reconnect Browserbase",
-    "askOwner": "Ask an organization owner or admin to connect or reconnect Browserbase.",
-    "noConnection": "This agent needs a Browserbase connection before its browser can open.",
-    "authFailed": "The Browserbase connection needs to be reconnected before this browser can open.",
+    "askOwner": "Ask a Nessie instance superuser to configure or repair the shared browser account.",
+    "noConnection": "A Nessie instance superuser must set up Cloud browsers before this browser can open.",
+    "authFailed": "Ask a Nessie instance superuser to repair the shared browser connection.",
     "alreadyOpen": "This agent is already using this browser, or it is starting or stopping. Try again in a moment.",
     "capacity": "All of this team’s browsers are in use. Close one and try again.",
     "signedInBySomeoneElse": "This browser is signed in by someone else, so only they can open it.",
     "unreachable": "Browserbase could not be reached. Try opening the browser again.",
     "tryAgain": "Try again",
-    "failed": "Couldn’t open the browser."
+    "failed": "Couldn’t open the browser.",
+    "billingUnavailable": "Cloud browser billing is temporarily unavailable. Try again later.",
+    "openBilling": "Open Billing",
+    "billingSetupRequired": "Ask a Nessie instance superuser to review the browser tariff and billing connection in UnlikeOtherAI.",
+    "billingAccessRequired": "Sign in again and check that you can access the selected team.",
+    "insufficientCredits": "There are not enough prepaid credits for this browser. Add or request credits in Billing.",
+    "budgetExceeded": "A spending limit blocks this browser. Review the applicable budget in Billing.",
+    "billingPaymentRequired": "Billing needs attention before this browser can open. Open Billing or contact your organization administrator."
   },
   "recovery": {
     "status": {
@@ -308,5 +316,28 @@
     "tabs": "Tabs",
     "openOwn": "Open your browser",
     "restoreOwn": "Show your browser"
+  },
+  "platform": {
+    "title": "Cloud browsers",
+    "available": "Cloud browsers are connected.",
+    "memberHelp": "Nessie provides the browser service and pays the fixed monthly provider fee. Your personal and team website sign-ins stay separate.",
+    "operatorHelp": "Configure Browserbase once for everyone using this Nessie installation. Only instance superusers can change this connection.",
+    "keyHelp": "Enter the Browserbase key for this installation.",
+    "disconnectWarning": "Disconnecting stops new cloud browsers for everyone. Close running browsers, wait for billing to finish and reset saved browsers first.",
+    "projectId": "Browserbase project ID",
+    "verifyHelp": "Checks access to the project without starting a paid session.",
+    "price": "Prepaid browser time: {{price}} per minute.",
+    "perMinute": "Billed per started minute.",
+    "usageStatus": "{{running}} running · {{pending}} awaiting billing · {{review}} need review",
+    "billingHelp": "Set the provider rate in UnlikeOtherAI under Nessie → Cloud browsers. A current tariff and prepaid credits are required before a paid browser can start.",
+    "manageTariff": "Manage browser tariff in UnlikeOtherAI"
+  },
+  "availability": {
+    "ready": "Cloud browsers are connected.",
+    "provider_setup_required": "Cloud browsers are unavailable. Ask a Nessie instance superuser to set them up.",
+    "provider_attention": "Ask a Nessie instance superuser to repair the shared browser connection.",
+    "billing_setup_required": "Ask a Nessie instance superuser to review the browser tariff and billing connection in UnlikeOtherAI.",
+    "billing_access_required": "Sign in again and check that you can access the selected team.",
+    "billing_unavailable": "Cloud browser billing is temporarily unavailable. Try again later."
   }
 }

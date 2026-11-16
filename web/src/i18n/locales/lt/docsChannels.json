@@ -27,6 +27,7 @@
       "Eikite į <strong>Kanalai</strong>, paspauskite <strong>Pridėti kanalą</strong> ir pasirinkite <strong>Pridėti svetainės pokalbį</strong>.",
       "Suteikite <strong>Pavadinimą</strong>, jei norite, pridėkite savo svetainę ir paspauskite <strong>Sukurti</strong>. Atsidaro dizaino puslapis su gyva peržiūra.",
       "Skiltyje <strong>Padarykite savą</strong> pasirinkite spalvą, piktogramą, kampą, mygtuko tekstą ir pasisveikinimo žinutę.",
+      "Atverkite <strong>Kalbos ir vertimai</strong>. Pasirinkite <strong>Nessie</strong>, kad įvestumėte kiekvienos kalbos vertimus, įskaitant formos laukų pavadinimus ir pranešimus, arba <strong>Mano svetainėje</strong>, kad susietumėte esamus vertimo raktus. Prijungimo pavyzdys paaiškina programuotojui, kaip prijungti svetainės vertimo sistemą. Automatinė kalba pirmiausia seka puslapį, tada naršyklę; trūkstamiems vertimams naudojama atsarginė kalba arba įtaisytasis tekstas.",
       "Skiltyje <strong>Prieš jiems rašant</strong> nuspręskite, ar prašyti vardo ir el. pašto, ir ar lankytojai turi sutikti su jūsų sąlygomis.",
       "Skiltyje <strong>Kas atsako</strong> pridėkite žmones, kurie atsako, ir, skiltyje <strong>Atsako iš šių aplankų</strong>, Dokumentų aplankus, iš kurių agentas gali atsakyti. Be aplanko visi pokalbiai eina jūsų komandai.",
       "Skiltyje <strong>Saugokite</strong> pridėkite savo svetainę skiltyje <strong>Leidžiamos svetainės</strong> ir nustatykite, kiek automatinių atsakymų per dieną ji gali siųsti.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "Puslapis rodo <strong>Veikia …</strong>, kai burbulas įkeliamas jūsų svetainėje. Žinutės atkeliauja į Klientų gautuosius.",
-      "Skiltyje <strong>Show on</strong> pasirinkite telefoną, planšetę ir (arba) kompiuterį. Iš pradžių pažymėti visi trys; panaikinkite visas žymas, kad paslėptumėte pokalbį visur. Lemiamas naršyklės plotis: telefonas iki 768 px, planšetė 768–1023 px, kompiuteris nuo 1024 px. Išvaizdos peržiūra lieka matoma."
+      "Skiltyje <strong>Show on</strong> pasirinkite telefoną, planšetę ir (arba) kompiuterį. Iš pradžių pažymėti visi trys; panaikinkite visas žymas, kad paslėptumėte pokalbį visur. Lemiamas naršyklės plotis: telefonas iki 768 px, planšetė 768–1023 px, kompiuteris nuo 1024 px. Išvaizdos peržiūra lieka matoma.",
+      "Viskas dizaino puslapyje išsaugoma keičiant. Pokalbį vėliau galima pakeisti atidarius jį skiltyje <strong>Kanalai</strong> arba gautuosiuose, kai ten rodomas tik šis pokalbis, paspaudus <strong>Kanalo nustatymai</strong>.",
+      "Norėdami pašalinti burbulą iš savo svetainės, skiltyje <strong>Įdėkite į savo svetainę</strong> išjunkite <strong>Rodyti jūsų svetainėje</strong>. Jis išnyks per kelias minutes, o pokalbiai liks gautuosiuose."
     ],
     "figure": {
       "alt": "Svetainės pokalbio dizaino puslapis: kairėje žingsniai, dešinėje gyva pokalbio burbulo ir skydelio peržiūra.",

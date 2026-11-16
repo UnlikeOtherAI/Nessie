@@ -27,6 +27,7 @@
       "Mene kohtaan <strong>Kanavat</strong>, paina <strong>Lisää kanava</strong> ja valitse <strong>Lisää verkkosivun chat</strong>.",
       "Anna sille <strong>Nimi</strong>, lisää verkkosivusi halutessasi ja paina <strong>Luo</strong>. Suunnittelusivu avautuu elävällä esikatselulla.",
       "Kohdassa <strong>Tee siitä oma</strong> valitse väri, kuvake, kulma, painikkeen teksti ja tervetulotoivotus.",
+      "Avaa <strong>Kielet ja käännökset</strong>. Valitse <strong>Nessiessä</strong>, jos haluat syöttää käännökset kielittäin, myös lomakkeen kenttien nimet ja viestit, tai <strong>Omalla verkkosivustollani</strong>, jos haluat yhdistää nykyiset käännösavaimet. Yhdistämisesimerkki kertoo kehittäjälle, miten sivuston käännöstoiminto liitetään. Automaattinen kieli seuraa ensin sivua ja sitten selainta; puuttuvat käännökset käyttävät varakieltä tai valmista tekstiä.",
       "Kohdassa <strong>Ennen kirjoittamista</strong> päätä, kysytäänkö nimeä ja sähköpostia ja pitääkö kävijöiden hyväksyä ehtosi.",
       "Kohdassa <strong>Kuka vastaa</strong> lisää vastaajat ja kohdassa <strong>Vastaa näistä kansioista</strong> Dokumentit-kansiot, joista agentti saa vastata. Ilman kansiota jokainen chat menee tiimillesi.",
       "Kohdassa <strong>Pidä turvassa</strong> lisää sivustosi kohtaan <strong>Sallitut verkkosivustot</strong> ja aseta, kuinka monta automaattista vastausta päivässä se saa lähettää.",
@@ -34,7 +35,9 @@
     ],
     "after": [
       "Sivu näyttää <strong>Käynnissä …</strong>, kun kupla latautuu sivustollesi. Viestit saapuvat Clients-postilaatikkoon.",
-      "Valitse kohdassa <strong>Show on</strong> puhelin, tabletti ja/tai tietokone. Kaikki kolme ovat aluksi valittuina; poista kaikki valinnat piilottaaksesi chatin kaikkialla. Valinta perustuu selaimen leveyteen: puhelin alle 768 px, tabletti 768–1023 px, tietokone vähintään 1024 px. Ulkoasun esikatselu pysyy näkyvissä."
+      "Valitse kohdassa <strong>Show on</strong> puhelin, tabletti ja/tai tietokone. Kaikki kolme ovat aluksi valittuina; poista kaikki valinnat piilottaaksesi chatin kaikkialla. Valinta perustuu selaimen leveyteen: puhelin alle 768 px, tabletti 768–1023 px, tietokone vähintään 1024 px. Ulkoasun esikatselu pysyy näkyvissä.",
+      "Kaikki suunnittelusivulla tekemäsi muutokset tallentuvat heti. Voit muuttaa chattia myöhemmin avaamalla sen kohdasta <strong>Kanavat</strong> tai painamalla saapuneet-näkymässä <strong>Kanavan asetukset</strong> -painiketta, kun se näyttää vain tämän chatin.",
+      "Kuplan poistamiseksi verkkosivultasi poista kohdassa <strong>Laita verkkosivullesi</strong> käytöstä <strong>Näytä verkkosivullasi</strong>. Kupla katoaa muutamassa minuutissa, ja sen keskustelut jäävät postilaatikkoon."
     ],
     "figure": {
       "alt": "Verkkosivun chatin suunnittelusivu: vaiheet vasemmalla ja chat-kuplan ja paneelin elävä esikatselu oikealla.",

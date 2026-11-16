@@ -181,35 +181,21 @@ const RETIRED_SETUP_ADDRESSES = [
   /\/agents\/tools/,
 ]
 
-test('every agent can describe Browserbase setup, but only card_post can collect its masked key', () => {
-  const noCard = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null, {
-    hasCardTool: false,
-  }))
-  assert.match(noCard, /Browserbase account/)
-  assert.match(noCard, /Your settings › Connected accounts › Browsers/)
-  assert.match(noCard, /Admin › Company connections/)
-  assert.match(noCard, /Admin › Advanced › Tool registry/)
-  assert.match(noCard, /\/settings\/accounts\?tab=browsers/)
-  assert.match(noCard, /\/admin\/connections/)
-  assert.match(noCard, /\/admin\/advanced\/tools/)
-  // The retired addresses resolve to nothing, so one printed beside the
-  // current address would still send a person to a dead page.
-  for (const retired of RETIRED_SETUP_ADDRESSES) assert.doesNotMatch(noCard, retired)
-  assert.match(noCard, /cannot collect a Browserbase API key in this conversation/)
-  assert.doesNotMatch(noCard, /destination\.kind` `browserbase_connection/)
-  assert.doesNotMatch(noCard, /You can post an interactive card/)
-
-  const withCard = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null, {
-    hasBrowserLoginRequestTool: true,
-    hasCardTool: true,
-  }))
-  assert.match(withCard, /destination\.kind` `browserbase_connection/)
-  assert.match(withCard, /masked card secret field/)
-  assert.match(withCard, /explicitly grant the named agent/)
-  assert.match(withCard, /Only `browser_login_request` can request temporary personal browser access/)
-  assert.match(withCard, /exact selected HTTPS origins for one task/)
-  assert.match(withCard, /A `card_post` card or chat text cannot grant browser access/)
-  for (const retired of RETIRED_SETUP_ADDRESSES) assert.doesNotMatch(withCard, retired)
+test('every agent points provider setup to instance superusers and never collects a Browserbase key', () => {
+  for (const hasCardTool of [false, true]) {
+    const prompt = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null, {
+      hasCardTool, hasBrowserLoginRequestTool: true,
+    }))
+    assert.match(prompt, /one centrally managed Browserbase connection/)
+    assert.match(prompt, /Only an instance superuser can configure it/)
+    assert.match(prompt, /Never ask a person for a Browserbase key/)
+    assert.match(prompt, /\/admin\/advanced\/browsers/)
+    assert.match(prompt, /An organisation owner or admin grants browser tools/)
+    assert.match(prompt, /Only `browser_login_request` can request temporary personal browser access/)
+    assert.match(prompt, /A `card_post` card or chat text cannot grant browser access/)
+    assert.doesNotMatch(prompt, /collect.*Browserbase|destination\.kind` `browserbase_connection/)
+    for (const retired of RETIRED_SETUP_ADDRESSES) assert.doesNotMatch(prompt, retired)
+  }
 })
 
 test('a run holding the grant verb is not told, in its main prompt, that an owner must grant', () => {
@@ -222,7 +208,7 @@ test('a run holding the grant verb is not told, in its main prompt, that an owne
     hasCardTool: true,
     ownToolsetFixed: true,
   }))
-  assert.match(designer, /you grant to the named agent with `agent_tool_access_set`/)
+  assert.match(designer, /Grant browser tools to the named agent with `agent_tool_access_set`/)
   assert.match(designer, /The grant does not wait for the account/)
   assert.doesNotMatch(designer, /An owner must explicitly grant the named agent the browser tools/)
   // Its own toolset is the deployment's: nobody can enable `browser_login_request` on it.

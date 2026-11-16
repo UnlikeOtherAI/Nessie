@@ -14,7 +14,8 @@
   "credits": {
     "title": "Ettemakstud kasutus",
     "text": [
-      "Ostke krediiti enne AI, uurimistöö ja teiste Nessie makstavate teenuste kasutamist. Salvestatud kaart ega tasuta kohad ei sisalda krediiti. Krediidita uut tasulist tööd ei alustata. Krediidi lisamine ei proovi seda automaatselt uuesti. Telefoninumbrid vajavad eraldi tasulist tellimust. Teie enda kontolt tasutavad brauserid ja kohalikud mudelid säilitavad eraldi rahastuse."
+      "Ostke krediiti enne AI, uurimistöö ja teiste Nessie makstavate teenuste kasutamist. Salvestatud kaart ega tasuta kohad ei sisalda krediiti. Krediidita uut tasulist tööd ei alustata. Krediidi lisamine ei proovi seda automaatselt uuesti. Telefoninumbrid vajavad eraldi tasulist tellimust. Teie enda kontolt tasutavad brauserid ja kohalikud mudelid säilitavad eraldi rahastuse.",
+      "Kui krediidid saavad otsa, näevad kõik sama teadet: organisatsioonil on tokenid otsas ja neid tuleb juurde laadida. Organisatsiooni omanikud ja administraatorid saavad ka nupu arvelduse juurde; kõigil teistel palutakse pöörduda oma meeskonna administraatori poole."
     ]
   },
   "recovery": {

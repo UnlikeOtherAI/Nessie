@@ -238,7 +238,8 @@
         "danger": "Danger",
         "superUsers": "Super-utilisateurs",
         "superModels": "Modèles et niveaux",
-        "modelProfiles": "Profils de modèles"
+        "modelProfiles": "Profils de modèles",
+        "cloudBrowsers": "Navigateurs cloud"
       },
       "scopeLabel": "Portée",
       "moreInSection": "Autres options dans cette section",
@@ -397,6 +398,7 @@
     "explanation": "L’adresse web de cet élément. Vous pourrez la modifier plus tard."
   },
   "teamSwitch": {
+    "unavailable": "Cette équipe est indisponible ou vos droits d’accès ont changé.",
     "unknown": "Impossible de confirmer si le passage à {{target}} a abouti. Vérifiez votre connexion et actualisez la page avant de réessayer.",
     "reauthenticate": "Le passage à {{target}} n’a pas pu être terminé. Reconnectez-vous lorsque vous souhaiterez continuer.",
     "currentTeam": "votre équipe actuelle",

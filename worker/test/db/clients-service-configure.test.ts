@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { platformConnectionFixture } from '../../../packages/browser-cloud/test/platform-connection-fixture.js'
 
 import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
@@ -28,7 +29,8 @@ const service = {
 
 databaseTest('the PA lists, saves, pauses and deletes a channel\'s services as the person asking', async () => {
   await withEmail(async (fixture) => {
-    const { prisma, organizationId, teamId, endpointId } = fixture
+    const { organizationId, teamId, endpointId } = fixture
+    const prisma = platformConnectionFixture(fixture.prisma, fixture)
     await prisma.cloudBrowserConnection.create({ data: { organizationId, scope: 'team', teamId,
       apiKeyRef: `secret_browserbase_${randomUUID()}`, createdByUserId: fixture.memberId } })
     const actor = AuthorizedActionContextSchema.parse({ actor: { actorId: fixture.memberId,

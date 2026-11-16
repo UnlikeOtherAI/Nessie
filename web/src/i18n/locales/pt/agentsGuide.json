@@ -23,7 +23,8 @@
       "<strong>Gestor de Projetos</strong> — organiza os quadros de projeto e decide que agentes trabalham os tickets, e como.",
       "<strong>Designer de Dashboards</strong> — cria dashboards a partir dos seus dados.",
       "<strong>CFO</strong> — reconstrói e mantém os livros de uma empresa a partir dos seus registos reais, em rascunho ou completos.",
-      "<strong>Designer de Wireframes</strong> — edita wireframes clicáveis."
+      "<strong>Designer de Wireframes</strong> — edita wireframes clicáveis.",
+      "<strong>App Release Agent</strong> — Assume um processo existente de lançamento de aplicações ou ajuda a criar um. Abra a conversa na lista de agentes integrados. Na primeira utilização, escolha correções autónomas ou a sua aprovação final. Ligue as contas e os computadores necessários. O agente verifica notas de versão, capturas de ecrã, descrições e compatibilidade da API e segue o calendário e as permissões acordados. Poderá ter de iniciar sessão novamente se o acesso expirar."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "Na conversa, descreva o agente por palavras suas: para que serve, com quem trabalha e o que nunca deve fazer.",
       "O Designer de Agentes pergunta o que ainda precisa de saber e preenche o <strong>Rascunho</strong> ao lado da conversa: nome, função, instruções, modelo, acesso à web e quem o pode usar.",
       "Altere o que quiser no rascunho com <strong>Editar detalhes</strong>, ou continue a conversar. <strong>Recomeçar</strong> limpa-o.",
-      "Carregue em <strong>Criar agente</strong>. A sua conversa com o novo agente abre-se e fica pronto a trabalhar."
+      "Carregue em <strong>Criar agente</strong>. A sua conversa com o novo agente abre-se e fica pronto a trabalhar. Se a conversa não abrir, escolha <strong>Abrir conversa</strong> para tentar novamente com o agente que já criou."
     ],
     "continue": "<strong>Continuar na conversa</strong> passa a conversa para a sua própria conversa com o Designer de Agentes, com o rascunho transferido. Aí pode também configurar vários agentes que trabalham em conjunto e mostrar-lhe o plano antes de qualquer coisa ser guardada.",
     "figureAlt": "Novo agente no separador Criar: a conversa com o Designer de Agentes de um lado e o agente em rascunho do outro",

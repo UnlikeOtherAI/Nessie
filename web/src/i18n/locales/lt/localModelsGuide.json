@@ -203,5 +203,39 @@
       "Modelio pasirinkimas taikomas jūsų privatiems agentams, jau naudojantiems šį ryšį, įskaitant jūsų Personal Assistant ir Designer pasirinkimus. Jei užduotis naudoja ryšį, palaukite, kol ji baigsis, ir pasirinkite iš naujo. Ryšys be modelio pasirinkimo išlaiko esamus kiekvieno agento pasirinkimus.",
       "Tą patį modelio valdymą rasite skiltyje <strong>Admin</strong> › <strong>Kompiuteriai</strong>: atidarykite kompiuterį ir jo ChatGPT planus. Jūsų paskyros prisijungimo duomenys ir OpenAI užklausos lieka Nessie Computer, kai Nessie keičiate modelį."
     ]
+  },
+  "dictation": {
+    "title": "Vietinis diktavimas anglų kalba",
+    "text": [
+      "Vietinėje Nessie programėlėje atverkite Admin → DI modeliai → Balsas ir garsas ir atsisiųskite nemokamą anglų kalbos modelį. Programėlė rodo atsisiuntimo dydį. Kalba apdorojama jūsų įrenginyje be naudojimo mokesčių.",
+      "Norėdami diktuoti, palieskite mikrofoną. Uždarius langą siuntimas tęsiamas, kol Nessie veikia. Mac ir Windows kompiuteriuose kitos programos gali naudoti vietinį diktavimą be sąrankos: adresą ir prieigos raktą jos nuskaito iš failo, kurį gali atidaryti tik jūsų paskyra. Bendrinimą išjungti arba naują raktą sukurti galite skiltyje Kitos programos, esančioje Balsas ir garsas.",
+      "Atverkite diktavimą ir istoriją, kad įrašytumėte arba nukopijuotumėte išsaugotą tekstą. Telefone vadovaukitės klaviatūros nustatymu. Apple įrenginiuose istorija sinchronizuojama per iCloud, kai jis pasiekiamas; programėlė rodo būseną. Ištrynimai taip pat sinchronizuojami. Garsas niekada nesinchronizuojamas.",
+      "Kompiuteryje atverkite diktavimo langą iš skilties Balsas ir garsas. Ieškokite istorijoje ir spustelėkite transkripciją, kad ją nukopijuotumėte. Šoninės juostos nustatymuose galite pakeisti spartųjį klavišą, istorijos saugojimą ar bendrinimą su kitomis programomis.",
+      "Norėdami rašyti kompiuteryje iš telefono, diktavimo lange atverkite Nustatymai → Telefonas ir įjunkite Telefonas kaip klaviatūra. Pasirinkite Rodyti susiejimo kodą ir nuskaitykite jį programa Nessie Dictation tame pačiame tinkle esančiu telefonu arba įveskite šešių skaitmenų kodą ir patikrinkite, ar telefonas rodo tą patį kontrolinį kodą. Kiekvienas kodas galioja vieną kartą, dvi minutes. Telefonu įvestas tekstas atsiranda programoje, kurią naudojate; „Mac“ kompiuteryje pirmiausia leiskite programą skiltyje Pritaikymas neįgaliesiems. Ten galite ir pašalinti telefoną.",
+      "„iOS“ pridėkite „Nessie Dictation“ per Nustatymai → Bendrieji → Klaviatūra → Klaviatūros ir leiskite visą prieigą vietiniam teksto perdavimui. Įrašykite „Nessie“, grįžkite ir per dvi minutes palieskite tekstą, net jei istorija išjungta. Niekas nekopijuojama automatiškai. Rašymas veikia be visos prieigos; slaptažodžių laukai naudoja „Apple“ klaviatūrą.",
+      "Norėdami diktuoti neatverdami Nessie kaskart, klaviatūros sąrankoje įjunkite mikrofoną penkioms minutėms ir grįžkite į teksto lauką. Įrašykite, užbaikite ir atšaukite klaviatūroje. Mikrofoną išjunkite bet kuriame ekrane. Garsas tarp diktavimų atmetamas; pasibaigęs laikas, pertrūkiai ir ekrano užrakinimas sustabdo mikrofoną.",
+      "Jei ryšys nutrūksta arba programa uždaroma, modelio atsisiuntimas tęsiamas nuo tos vietos, kur sustojo, kai Nessie vėl atidaroma. Užbaigti failai patikrinami prieš naudojimą.",
+      "„Android“ įrenginyje įjunkite Nessie Dictation telefono klaviatūros nustatymuose ir perjunkite į ją bet kuriame teksto lauke. Palieskite Diktuoti, kalbėkite, tada palieskite Sustabdyti ir įterpti: kalba paverčiama tekstu telefone, o tekstas iš karto patenka į lauką neatidarius Nessie. Kiekvienas diktavimas taip pat atsiranda programos istorijoje, nebent istorija išjungta. Jei klaviatūra rodo Leisti mikrofoną arba Nustatyti diktavimą, palieskite tai ir užbaikite programoje. Slaptažodžių laukuose nėra nei diktavimo, nei išsaugoto teksto."
+    ]
+  },
+  "article": {
+    "caption": "Angliškas įrašas virsta redaguojamu juodraščiu. Tai tik iliustracija; šis puslapis nenaudoja jūsų mikrofono.",
+    "limits": "Diktuokite angliškai iki 55 sekundžių vienu kartu. Reikia 64 bitų įrenginio su bent 8 GB atminties ir 2 GB laisvos vietos. Įrašas lieka jūsų įrenginyje. Išsiuntus tekstą taikomos įprastos pokalbio taisyklės.",
+    "guide": "Nustatyti vietinį diktavimą",
+    "cta": "Atsisiųsti Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Kompiuterio klaviatūra",
+    "text": [
+      "„Android“ atverkite Nessie Dictation → Computer keyboard. Paleiskite klaviatūrą, padarykite įrenginį matomą ir patvirtinkite susiejimą kompiuterio „Bluetooth“ nustatymuose. Čia pasirinkite tą kompiuterį. Padiktuokite peržiūrą, patikrinkite ją ir pasirinkite Type on computer.",
+      "Naudokite standartinį JAV išdėstymą su išjungtu Caps Lock. Palaikomi tik spausdinami ASCII ženklai; diakritiniai ženklai, jaustukai ir eilučių lūžiai atmetami. Cancel sustabdo siuntimą; Disconnect arba išėjimas iš programėlės nutraukia ryšį. Prieš bandydami dar kartą patikrinkite dalinį tekstą. Fizinis rašymas PC ir „Mac“ dar nepatikrintas.",
+      "„iPhone“ negali būti „Bluetooth“ klaviatūra, todėl rašo per „Wi‑Fi“. Kompiuteryje atidarykite „Nessie“ diktavimo programėlę ir pradėkite telefono susiejimą. „iPhone“ atidarykite Computer keyboard ir pasirinkite Scan pairing code arba Enter code by hand: pasirinkite kompiuterį, patikrinkite, ar piršto atspaudas sutampa, ir įveskite jo 6 skaitmenų kodą. Laikykite didelį klavišą, kad kalbėtumėte, arba bakstelėkite, kad pradėtumėte, ir dar kartą, kad baigtumėte; tekstas keliauja tiesiai į kompiuterio priekyje esančią programėlę. Forget computer pašalina susiejimą."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Užrašai, žodynas ir modeliai",
+    "text": [
+      "Kompiuteryje Notes išsaugo mikrofono transkripcijas: sustabdykite įrašymą, tada pervadinkite arba nukopijuokite užrašą. Užrašai lieka šiame įrenginyje. Dictionary pakeičia pridėtas rašybos formas pasirinktais žodžiais. Skiltyje Settings → Models pasirinkite kalbas, palyginkite išmatuotus įvertinimus, atsisiųskite suderinamą modelį ir pasirinkite Use. Brūkšnys reiškia, kad matavimo nėra. Katalogas atnaujinamas automatiškai. Telefonuose šiuo metu siūlomas anglų kalbos modelis."
+    ]
   }
 }

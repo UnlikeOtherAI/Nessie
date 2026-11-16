@@ -4,9 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { useRemoveWebsiteChat, useRotateWebsiteChatKey } from '../../../../facades/comms/website-chat'
 import { useRedirect } from '../../../../navigation/redirect'
 import { Icon } from '../../../primitives/icons'
+import { Switch } from '../../../primitives/Switch'
+import { Card } from '../../../shared/Card'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { CopyField } from '../../../shared/CopyField'
 import { Disclosure } from '../../../shared/Disclosure'
+import { SettingsRow } from '../../../shared/SettingsRows'
 import { SetupStep } from '../../../shared/SetupStep'
 import {
   buildWebsiteChatInstallPrompt,
@@ -29,8 +32,9 @@ const useCopied = () => {
 }
 
 /**
- * Step 5 — the one line of code, the brief for an AI assistant editing the
- * site, where the bubble was last seen, and the rare things under folds.
+ * Step 5 — whether the bubble shows on websites at all, the one line of code,
+ * the brief for an AI assistant editing the site, where the bubble was last
+ * seen, and the rare things under folds.
  */
 export const WebsiteChatInstallSection = ({ editor, endpointId }: {
   editor: WebsiteChatEditor
@@ -68,6 +72,18 @@ export const WebsiteChatInstallSection = ({ editor, endpointId }: {
 
   return (
     <SetupStep done={Boolean(widget.seen.lastSeenAt)} number={5} testId="website-chat-install" title={t('install.title')}>
+      <Card as="div" className="settings-group-rows" variant="section">
+        <SettingsRow
+          description={widget.limits.hiddenOnWebsites ? t('install.shownOffHelp') : t('install.shownHelp')}
+          title={t('install.shown')}
+        >
+          <Switch
+            checked={!widget.limits.hiddenOnWebsites}
+            label={t('install.shown')}
+            onChange={(shown) => editor.change('limits', { hiddenOnWebsites: !shown }, 'now')}
+          />
+        </SettingsRow>
+      </Card>
       <p className="text-sm text-[color:var(--tx2)]" data-testid="website-chat-seen">
         {widget.seen.lastSeenAt && seenHost
           ? t('install.seen.live', { domain: seenHost, when: describeMomentAgo(widget.seen.lastSeenAt, i18n.language) })

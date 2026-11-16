@@ -23,7 +23,8 @@
       "<strong>Vodja projekta</strong> — ureja projektne table in odloča, kateri agenti in kako delajo naloge.",
       "<strong>Oblikovalec nadzornih plošč</strong> — gradi nadzorne plošče iz vaših podatkov.",
       "<strong>CFO</strong> — obnovi in vodi knjige podjetja iz njegovih pravih evidenc, kot osnutke ali v celoti.",
-      "<strong>Oblikovalec ogrodij</strong> — ureja klikabilna ogrodja."
+      "<strong>Oblikovalec ogrodij</strong> — ureja klikabilna ogrodja.",
+      "<strong>App Release Agent</strong> — Prevzame obstoječi postopek izdajanja aplikacij ali pomaga vzpostaviti novega. Odprite pogovor na seznamu vgrajenih agentov. Ob prvi uporabi izberite samostojne popravke ali svojo končno odobritev. Povežite potrebne račune in računalnike. Agent preverja opombe ob izdaji, posnetke zaslona, opise in združljivost API ter upošteva dogovorjeni urnik in dovoljenja za objavo. Po izteku dostopa bo morda potrebna ponovna prijava."
     ]
   },
   "designer": {
@@ -34,7 +35,7 @@
       "V klepetu z lastnimi besedami opišite agenta: za kaj je, s kom dela in česa nikoli ne sme početi.",
       "Oblikovalec agentov vpraša, kaj še mora vedeti, in ob klepetu izpolni <strong>Osnutek</strong>: ime, vlogo, navodila, model, dostop do spleta in kdo ga lahko uporablja.",
       "Kar koli v osnutku spremenite z <strong>Uredi podrobnosti</strong> ali se še pogovarjajte. <strong>Začni znova</strong> ga počisti.",
-      "Pritisnite <strong>Ustvari agenta</strong>. Odpre se vaš pogovor z novim agentom in je pripravljen za delo."
+      "Pritisnite <strong>Ustvari agenta</strong>. Odpre se vaš pogovor z novim agentom in je pripravljen za delo. Če se pogovor ne odpre, izberite <strong>Odpri pogovor</strong> in poskusite znova z že ustvarjenim agentom."
     ],
     "continue": "<strong>Nadaljuj v klepetu</strong> prenese pogovor v vaš lastni pogovor z Oblikovalcem agentov, osnutek pa ostane. Tam lahko nastavi tudi več agentov, ki delajo skupaj, in vam pokaže načrt, preden kaj shrani.",
     "figureAlt": "Nov agent na zavihku Ustvari: klepet Oblikovalca agentov na eni strani in osnutek agenta na drugi",
