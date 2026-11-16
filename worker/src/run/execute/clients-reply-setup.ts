@@ -19,6 +19,7 @@ import { websiteChatOffersServices } from '../../control/clients-service-offer.j
 
 import type { ExecutorToolset } from '../executor-toolset.js'
 import type { McpToolset } from '../mcp-toolset.js'
+import { CLIENTS_READ_TOOL_IDS } from './clients-agent-access.js'
 import { confinedRunToolsets } from './confined-run-toolsets.js'
 
 /*
@@ -64,7 +65,9 @@ export const clientsReplyRunHolds = (toolName: string): boolean => {
     // Messaging many other people is a person's ask, never a customer's; so is preparing messages for them.
     || toolName === CLIENTS_BATCH_PROPOSE_TOOL_ID || toolName === CLIENTS_TEMPLATE_LIST_TOOL_ID
     || toolName === CLIENTS_MESSAGE_PREPARE_TOOL_ID || toolName === CLIENTS_MESSAGE_REVISE_TOOL_ID
-    || toolName === CLIENTS_OUTBOX_READ_TOOL_ID) return false
+    || toolName === CLIENTS_OUTBOX_READ_TOOL_ID
+    // Other customers' conversations, the Outbox, Outreach and next steps are never read in a stranger's run.
+    || CLIENTS_READ_TOOL_IDS.includes(toolName)) return false
   const tool = DEFINITIONS.get(toolName)
   if (!tool) return false
   const rule = CLIENTS_REPLY_RUN_TOOL_CATEGORIES[tool.category]
@@ -143,8 +146,8 @@ export const clientsReplyRunRefusal = (
 }
 
 /**
- * Whether the agent was added to a connected Clients channel. One count;
- * without one the four Clients tools never enter its catalog.
+ * Whether the agent was added to a connected Clients channel. One count; run
+ * setup reads the rows' roles instead (`loadAgentClientsChannelModes`).
  */
 export const agentHoldsClientsChannel = (
   prisma: PrismaClient,

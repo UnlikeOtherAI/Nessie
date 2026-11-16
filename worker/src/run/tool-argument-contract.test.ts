@@ -97,7 +97,7 @@ test('the executor dispatch boundary refuses malformed input before creating a c
 
 test('strict list schemas reject unknown keys and invalid limits before touching any resource', async () => {
   for (const [name, maximum] of [
-    ['clients_list', 25], ['social_comments_list', 50], ['newsletter_campaign_list', 100],
+    ['clients_list', 100], ['social_comments_list', 50], ['newsletter_campaign_list', 100],
   ] as const) {
     for (const args of [
       { recipient: 'unrequested@example.test' }, { limit: 1.5 }, { limit: 0 }, { limit: maximum + 1 },

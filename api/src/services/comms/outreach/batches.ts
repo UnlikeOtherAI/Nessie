@@ -1,4 +1,4 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import type {
   AuditAction,
   AuthorizedActionContext,
@@ -6,8 +6,6 @@ import type {
   OutreachBatchCreate,
   OutreachBatchReviewResult,
   OutreachBatchUpdate,
-  OutreachRecipientPage,
-  OutreachRecipientQuery,
 } from '@nessie/schemas'
 import {
   admitOutreachBatch,
@@ -19,7 +17,6 @@ import {
   OutreachError,
   outreachBatchPreview,
   outreachBatchView,
-  outreachRecipientView,
   prepareOutreachRenderings,
   resumeOutreachBatch,
   updateOutreachBatch,
@@ -141,23 +138,5 @@ export const resumeBatch = async (
   return outreachBatchView(batch)
 }
 
-/** Who a batch went to, a page at a time, each row naming its conversation and CRM record. */
-export const listBatchRecipients = async (
-  prisma: PrismaClient, scope: OutreachScope, id: string, query: OutreachRecipientQuery,
-): Promise<OutreachRecipientPage> => {
-  const batch = await loadOutreachBatch(prisma, scope, id)
-  const where: Prisma.OutreachRecipientWhereInput = {
-    batchId: batch.id,
-    ...(query.state ? { state: query.state } : {}),
-    ...(query.q ? { OR: [{ address: { contains: query.q, mode: 'insensitive' } },
-      { name: { contains: query.q, mode: 'insensitive' } }] } : {}),
-  }
-  const rows = await prisma.outreachRecipient.findMany({
-    where, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: query.limit + 1,
-    ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-  })
-  const page = rows.slice(0, query.limit)
-  const more = rows.length > query.limit
-  return { meta: { hasMore: more, nextCursor: more ? page.at(-1)!.id : null, prevCursor: null },
-    rows: page.map(outreachRecipientView) }
-}
+/** Who a batch went to: the one shared read (`@nessie/team-admin` `listOutreachBatchRecipients`). */
+export { listOutreachBatchRecipients as listBatchRecipients } from '@nessie/team-admin'

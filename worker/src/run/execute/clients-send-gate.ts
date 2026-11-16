@@ -111,7 +111,8 @@ const loadTarget = async (
   const endpoint = conversation?.streams[0]?.stream.endpoint
   if (!conversation || !endpoint) return null
   const role = await findAgentChannelRole(prisma, { endpointId: endpoint.id, agentId: context.agent.id })
-  return role
+  // A `read` role answers nothing, so the tool refuses it and there is nothing to approve.
+  return role && role.mode !== 'read'
     ? { conversationId: conversation.id, assignedUserId: conversation.assignedUserId, endpoint,
       access: { mode: role.mode, grantedByUserId: role.grantorUserId } }
     : null

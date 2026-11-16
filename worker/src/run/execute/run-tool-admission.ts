@@ -4,8 +4,9 @@ import {
 } from '@nessie/runtime'
 import {
   BOARD_ISSUE_ARRIVED_PURPOSE, CLIENTS_SERVICE_RESULT_TOOL_ID, TICKET_WORK_PURPOSE,
-  ticketChecklistPolicyValue, type InternalEventDefinition,
+  ticketChecklistPolicyValue, type CommsAgentMode, type InternalEventDefinition,
 } from '@nessie/schemas'
+import { clientsAccessWithheldToolIds, resolveAgentClientsAccess } from './clients-agent-access.js'
 import { withheldForInternalEvent } from './internal-event-run-setup.js'
 import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './ticket-work-setup.js'
 import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './ticket-work-standing-gate.js'
@@ -125,7 +126,9 @@ export const holdsProjectWriteTools = (
  * handoff guard refuses the call, so result delivery cannot hide inside a
  * sub-agent), the to-do builtins on an agent whose owner has to-dos off (an
  * owner-configured capability, not a registry grant), the Clients tools from
- * an agent with no channel, everything but the Clients tools and knowledge
+ * an agent with no channel, the Clients reads from a run that may read nothing
+ * of Clients and the channel writes from a `read` role
+ * (`resolveAgentClientsAccess`), everything but the Clients tools and knowledge
  * reads from a customer's wake, and what an internal event's wake may not
  * hold — `event_result_submit` from every run but a wake of an event that
  * takes a result, and everything its entry's categories do not name from an
@@ -151,6 +154,13 @@ export const resolveWithheldRunToolIds = (input: {
    * are withheld and never enter the catalog.
    */
   clientsChannels: boolean
+  /**
+   * The roles of those rows, when run setup read them: all `read` withholds the
+   * channel writes. Absent, `clientsChannels` stands for one writing role.
+   */
+  clientsChannelModes?: readonly CommsAgentMode[]
+  /** A person at the keyboard: keeps their record read for an agent with no channel. */
+  liveRequester?: boolean
   /** A customer's wake (`clients.reply`): only what `clients-reply-setup.ts` allows. */
   clientsReply?: boolean
   /** A website visitor's wake: only the six tools `clients-reply-setup.ts` names for one. */
@@ -193,6 +203,16 @@ export const resolveWithheldRunToolIds = (input: {
   ...(input.ticketWorkStanding ? TICKET_WORK_STANDING_WITHHELD_TOOL_IDS : []),
   ...(input.privateTicketWork ? PRIVATE_TICKET_HISTORY_TOOL_IDS : []),
   ...(input.clientsChannels ? [] : CLIENTS_TOOL_ID_SET),
+  ...clientsAccessWithheldToolIds({
+    access: resolveAgentClientsAccess({
+      channelModes: input.clientsChannelModes ?? (input.clientsChannels ? ['on_request'] : []),
+      clientsReply: input.clientsReply === true || input.websiteChat === true,
+      internalEvent: input.internalEvent ?? null,
+    }),
+    liveRequester: input.liveRequester === true,
+    confined: input.clientsReply === true || input.websiteChat === true
+      || input.internalEvent?.trust === 'untrusted' || input.clientsService === true,
+  }),
   ...(input.clientsReply ? CLIENTS_REPLY_WITHHELD_TOOL_IDS : []),
   ...(input.websiteChat ? WEBSITE_CHAT_WITHHELD_TOOL_IDS : []),
   ...(input.websiteChat && !input.websiteChatServices ? WEBSITE_CHAT_SERVICE_TOOL_IDS : []),

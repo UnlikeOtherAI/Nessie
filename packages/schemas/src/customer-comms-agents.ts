@@ -7,12 +7,13 @@ import { AgentVisibilitySchema, ChannelRecordSchema } from './team-records.js'
 /**
  * Agents on a Clients channel (docs/plans/2026-09-28-comms/meta-channel-agents.md).
  * One access row gives an agent a channel; at most one agent per channel is in
- * `draft` or `auto`, the role that customers' messages wake.
+ * `draft` or `auto`, the role that customers' messages wake. `read` is the
+ * lowest: the agent reads the channel, and every write refuses it.
  */
-export const CommsAgentModeSchema = z.enum(['on_request', 'draft', 'auto'])
+export const CommsAgentModeSchema = z.enum(['read', 'on_request', 'draft', 'auto'])
 export type CommsAgentMode = z.infer<typeof CommsAgentModeSchema>
 /** Ordinary Clients email prepares drafts; a legacy auto row grants no standing send authority. */
-export const EmailCommsAgentModeSchema = z.enum(['on_request', 'draft'])
+export const EmailCommsAgentModeSchema = z.enum(['read', 'on_request', 'draft'])
 
 /** The run purpose of a customer's wake. */
 export const CLIENTS_REPLY_PURPOSE = 'clients.reply'
