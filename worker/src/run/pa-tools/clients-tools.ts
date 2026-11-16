@@ -141,9 +141,10 @@ export const runClientsListTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ClientsToolResult> => {
+  // Malformed arguments are refused before anything about the run is read.
+  const args = ListSchema.parse(input)
   const confined = clientsReadRefusal(context.actorContext)
   if (confined) throw new Error(confined)
-  const args = ListSchema.parse(input)
   const channels = await agentClientChannels(context, 'read')
   const selected = args.endpointId
     ? channels.filter((channel) => channel.endpointId === args.endpointId)
