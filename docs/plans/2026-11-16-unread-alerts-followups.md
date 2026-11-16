@@ -63,6 +63,7 @@ needs a file another tranche owns, stop and report it; do not edit it.
 | T5 | `t3/unread-fu-mark-room-read` | Mark a room read, Mark all read in Threads, the conversations doorway on a phone and in an empty main chat | `api/src/routes/threads.ts`, `api/src/routes/channel-*.ts`, `api/src/services/message-read-state.ts`, `packages/team-admin/src/message-unread.ts`, `admin/src/layouts/admin-shell/channels-menu/**`, `admin/src/pages/ThreadsPage.tsx`, `admin/src/pages/channels/**`, `admin/src/facades/threads/**`, `admin/src/facades/channels/**`, `admin/src/components/features/channels/**` except `AnnouncementConfirmationControl.tsx`, admin `channels.json` and `shell.json` in every locale, `admin/e2e/unread-badges/**`, their tests |
 | T6 | `t3/unread-fu-desktop-notifications` | In-app and desktop notifications, presence, live count refresh | `admin/src/facades/notifications/**`, `admin/src/bridges/PushSurfacePresenceHeartbeat.tsx`, `admin/src/bridges/MessageNotificationBridge.tsx`, `admin/src/facades/agents/realtime.ts`, their tests |
 | T7 | `t3/unread-fu-browser-suites` | The browser suites that no longer run on main | `admin/e2e/sidebar-menus/**`, `admin/e2e/read-cache/**` |
+| T8 | `t3/unread-fu-banner-preferences` | The open app's banner and desktop notification follow the person's notification settings | a new browser-safe module in `packages/schemas/src/` for the preference rule and its tests, `worker/src/control/push-preferences.ts` and the worker files that import it (import lines only), `packages/schemas/src/realtime-ws-payloads.ts` and `realtime-ws-event-map.ts` (the `message.new` / `message.reply` payload only), `packages/runtime/src/message-envelope.ts`, the callers that announce a message whose mentions they already resolved (`api/src`, `worker/src/run/**`), `admin/src/facades/notifications/**`, their tests |
 
 Each tranche has its own worktree on Maxis, database and ports:
 
@@ -75,6 +76,7 @@ Each tranche has its own worktree on Maxis, database and ports:
 | T5 | `fu5` | `nessie_t5` | 55815 | 58152 |
 | T6 | `fu6` | `nessie_t6` | 55816 | 58162 |
 | T7 | `fu7` | `nessie_t7` | 55817 | 58172 |
+| T8 | `fu8` | `nessie_t8` | 55818 | 58182 |
 
 Shared files nobody edits: `admin/package.json` except to add one script line
 (T4), `turbo.json`, `AGENTS.md`, the website (`web/`), and
@@ -202,6 +204,62 @@ anything.** Where the code already does what is asked, say so and skip it.
   (`navigateInApp`).
 - A suite that fails leaves its Vite server on its port. Make the suites stop
   their server on failure.
+
+### T8 — the open app follows the notification settings
+
+Added on 16 November after T6 reported it. T6 made a muted room quiet in the
+open app; the rest of the settings still do nothing there.
+
+- **Settings › Notifications** says its switches and quiet hours govern the
+  banner in a desktop or browser session as well as the push
+  (`notifications.deliveryDescription` in admin `settings.json`). The open app
+  (`admin/src/facades/notifications/useMessageNotifications.ts`) reads only
+  `pushEnabled`, Focus and mute: **Channel messages** off, **Mentions** off
+  and **Quiet hours** change nothing there.
+- The server's rule is `shouldSuppressPushForPreferences` in
+  `worker/src/control/push-preferences.ts`: pure, built on
+  `UserPreferencesSchema` and `Intl`. The admin cannot import the worker.
+- The open app cannot tell a mention from an ordinary message: `message.new`
+  and `message.reply` carry no mention information
+  (`MessageNewEventSchema`, `buildMessageEnvelope` in
+  `packages/runtime/src/message-envelope.ts`).
+
+Decisions, already made:
+
+1. **One rule, shared.** Move `isWithinPushQuietHours` and
+   `shouldSuppressPushForPreferences` into `@nessie/schemas` (browser-safe,
+   beside `UserPreferencesSchema`) with their tests. The worker imports them
+   from there; no second copy and no re-export left behind for old import
+   paths. `shouldShowPushMessagePreview` moves with them if that is simpler.
+2. **The frame says who is mentioned.** `message.new` and `message.reply` gain
+   an optional `mentionUserIds`: the people this message alerts as mentioned,
+   the same list the writer hands to the mention alerts and to the push
+   (`mentionUserIds` on `push.dispatch`), card respondents included. Omitted
+   when empty. It is carried on restricted messages too: the `mention`
+   `alert.created` frame already names the same person on the same channel
+   scope, so this discloses nothing new; say so in the comment. The list is
+   resolved once by the writer and passed down, never parsed out of content in
+   the admin.
+3. **The open app applies the rule per message.** The kind is `mentions` when
+   the frame's `mentionUserIds` holds the signed-in person, else `messages`;
+   the banner and the desktop notification are suppressed exactly when
+   `shouldSuppressPushForPreferences(preferences, now, kind)` says so. Counts,
+   cache refreshes and thread invalidation still run; only the interruption
+   stops, as with a muted room. Mute and the on-screen conversation keep their
+   existing checks.
+4. **An older build stays unharmed.** The field is optional: an older
+   publisher omits it and the message is treated as an ordinary one; an older
+   admin ignores it. Add no new event name and no new scope.
+
+Not in scope: alert banners other than messages, the native shells, and any
+change to what the server pushes.
+
+**Verification is deferred.** Maxis is unavailable (16 November, evening) and
+nothing heavy may run on the Mac, Minis or umac. Do not open a connection to
+any of those machines. Implement, review your own diff against the callers,
+commit and push. Put the gate's steps file in your report, ready to run as
+`-Wt fu8 -Db nessie_t8 -DbPort 55818 -AdminPort 58182`, and list every check
+under "Not verified".
 
 ## Working rules
 
