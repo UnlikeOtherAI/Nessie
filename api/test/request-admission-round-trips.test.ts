@@ -38,7 +38,9 @@ const harness = (world: World, counter = roundTripCounter()) => {
     organization: { findUnique: () => counter.read(world.organization === null ? null
       : { externalOrgId: world.organization === 'uoa' ? 'uoa-org' : null }) },
     team: { findFirst: () => counter.read(world.team ? { id } : null) },
-    organizationMember: { findUnique: () => counter.read(world.member ? { role: 'owner', deactivatedAt: null } : null) },
+    organizationMember: {
+      findUnique: () => counter.read(world.member ? { role: 'owner', deactivatedAt: null } : null),
+    },
   } as unknown as PrismaClient
   const admit = createRequestAdmission({ authSecret: secret, getAuthorizationToken, prisma,
     isSessionRevokedById: () => counter.read(world.revoked) })
@@ -81,7 +83,8 @@ test('the local session checks share one database round trip', async () => {
 
 test('refusals keep their order when every check runs together', async () => {
   const failing = (changes: Partial<World>) => admitOnce({ ...admitted, ...changes }, false)
-  assert.equal((await failing({ user: false, revoked: true, session: false, organization: null })).code, 'USER_NOT_FOUND')
+  assert.equal((await failing({ user: false, revoked: true, session: false, organization: null })).code,
+    'USER_NOT_FOUND')
   assert.equal((await failing({ revoked: true, session: false, organization: null })).code, 'TOKEN_REVOKED')
   assert.equal((await failing({ session: false, organization: null })).code, 'TOKEN_REVOKED')
   assert.equal((await failing({ organization: null })).code, 'NOT_A_MEMBER')
