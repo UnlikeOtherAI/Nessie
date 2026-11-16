@@ -102,7 +102,8 @@ export const runRecalls = async (prisma, model, scope, ownerToken, installer, ag
     assert.equal(run.status, 'completed', `run ${run.id}: ${run.status} ${run.errorMessage ?? ''}`)
     // The Medium level runs on the deployment's model, `store-source` (NESSIE_MODEL_NAME).
     const inference = model.calls.slice(before).filter((entry) => entry.body.model === 'store-source')
-    assert.ok(inference.some((entry) => JSON.stringify(entry.body.messages).includes(PROCEDURE)),
+    assert.ok(inference.some((entry) => JSON.stringify([entry.body.messages, entry.body.input, entry.body.instructions])
+      .includes(PROCEDURE)),
       'the real worker inference request recalls the seeded procedure')
     return run.id
   }, 120_000)
