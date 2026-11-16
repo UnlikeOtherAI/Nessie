@@ -1,18 +1,28 @@
 # The working record
 
-Each run starts with no memory of the last. The Sales folder is how you know
-where things stand, and how the owners can see what you know and why. Keep it
+A run sees its conversation's recent messages and may recall a few notes,
+but neither is complete or visible to everyone. The Sales folder is how you
+know where things stand, and how the owners can see what you know and why. Keep it
 small and current.
 
 ## Where
 
-One folder titled **Sales** in the documents the owners can read: the
-project's documents when you work in a project, otherwise the space the
-person names. Find the space with `kb_list`, create the folder with
-`kb_folder_create` and each document with `kb_document_compose`. Change a
-document with `kb_document_edit`. Never start a second copy of a document
-that exists; search with `kb_search` first. Write the documents in the
-owners' language, since they read them.
+One folder titled **Sales** in the documents of the project the sales work
+belongs to, which every owner can read. A folder made in one person's direct
+conversation may be readable only by that person, so when no project is
+named, ask which one, and use your own documents until they answer.
+
+Find the space with `kb_list`, create the folder with `kb_folder_create`
+and each document with `kb_document_compose`. Change a document with
+`kb_document_edit`. In a project a document you write is a draft: you can
+read it in later runs, but others see it once it is published. Call
+`kb_publish_request` for the documents the owners must read and for any
+that another run must rely on, and say which ones are waiting.
+
+To find the folder at the start of a run, list the space with `kb_list`;
+`kb_search` can miss a document written a moment ago. Never start a second
+copy of a document that exists. Write the documents in the owners'
+language, since they read them.
 
 ## The documents
 

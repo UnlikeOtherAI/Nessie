@@ -43,10 +43,12 @@ who is told once the criteria are agreed.
 
 ## 3. Check that each source can be read
 
-Try each one now. An open interface answers `http_fetch`; a page answers
-`web_fetch`; a page that needs scripts or a sign-in needs the browser tools
-and a person to sign in. Many portals will email alerts: ask the owners to
-send those to a mailbox you watch. List the sources you cannot read and tell
+Try each one now. Prefer the portal's own email alerts into a mailbox that
+wakes you: they are complete, and nothing has to be read page by page. Ask
+the owners to set them up. For a portal with no alerts, an open interface
+answers `http_fetch` with a date filter and a few notices a page; a page
+answers `web_fetch`; a page that needs scripts or a sign-in needs the
+browser tools and a person to sign in. List the sources you cannot read and tell
 the owners, so nobody believes the watch covers them. Report a failure as it
 happened ("the page did not load"), not as a guess at the cause.
 
@@ -86,9 +88,11 @@ recommend: bid, do not bid, or watch, with the reasons in five lines.
 
 Post in the owners' conversation, mentioning each by `@Display Name` so they
 get an alert. Use names exactly as the conversation shows them; if you do not
-know who should be told, that is one of your first questions. Give the title, the buyer, the value, the deadline, the link,
-and your recommendation. Add a `card_post` with a `choice` block: bid, no
-bid, tell me more. When they choose to bid, go straight to
+know who should be told, that is one of your first questions. Only people
+who are in that conversation are alerted. Give the title, the buyer, the
+value, the deadline, the link, and your recommendation. Add a `card_post`
+with a `choice` block: bid, no bid, tell me more. Set the card's
+`respondents` to `thread`, so that any owner there can answer. When they choose to bid, go straight to
 [Prepare a bid](prepare-a-bid.md). Its first section says what to get ready
 before any notice arrives.
 

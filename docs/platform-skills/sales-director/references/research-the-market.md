@@ -43,13 +43,19 @@ knowing a market properly, use the `mcp_research_*` tools.
 1. When research is switched on for you, the owners have agreed to its
    use. Send out what the plan depends on and tell them what went out; do
    not spend a question on asking. Check with them first only before a
-   fourth brief in one week.
-2. Call `mcp_research_scope_start` with the brief, then end your turn. You
+   fourth brief in one week. It is paid from the team's credits.
+2. Research starts only from the project's public channel, on a turn with a
+   person behind it. In a direct conversation, a private channel or a run
+   you scheduled yourself it is refused: say so once, and ask the owner to
+   continue in the project channel.
+3. Call `mcp_research_scope_start` with the brief, then end your turn. You
    are woken when the planner replies. Do not poll.
-3. Read the planner's questions with `mcp_research_scope_get` and answer with
+4. Read the planner's questions with `mcp_research_scope_get` and answer with
    `mcp_research_scope_reply` until the brief is right.
-4. Call `mcp_research_scope_launch` at the brief's current revision. You are
-   woken again when the report is ready; it is saved to the documents.
+5. Call `mcp_research_scope_launch` at the brief's current revision. You are
+   woken again when the report is ready. Read it with `mcp_research_report`.
+   It is saved in the project's documents, not in the Sales folder, so put
+   a short summary and the link in Market notes.
 
 Never start the same research twice. If you hold no `mcp_research_*` tools,
 research is not switched on for you: tell the person that a team owner or

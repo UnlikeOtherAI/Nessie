@@ -58,7 +58,10 @@ rest. Do not pad it.
 
 ## 4. Build it as a spreadsheet
 
-Create it in the Sales folder with `sheet_create`. Columns, in groups:
+Create it in the Sales folder with `sheet_create`. Keep the pool you work
+on to the rows you will really contact: a spreadsheet takes 10,000 cells a
+read or write, and a whole register does not belong in it. Hand a copy to a
+person with `sheet_export` when they need the file. Columns, in groups:
 
 - **Identity**: name, register id if there is one, address, website.
 - **Contact**: the role you want, name if public, phone, email.
@@ -79,12 +82,17 @@ someone learns it.
 
 ## 5. Fill the gaps in batches
 
-- Use `delegate` for look-ups on the web: one batch of prospects per call,
-  with the exact fields you want back and what counts as "not found".
+- Use `delegate` for look-ups on the web: about five prospects per call,
+  with the exact fields you want back and what counts as "not found". Keep
+  the task short and ask for a compact table.
+- Fill twenty to thirty rows in one run. Write the results, note the last
+  row done in the pool, and continue in the next run. Each search is paid.
 - Open registers with a free interface answer `http_fetch` directly.
 - A task set (`task_set_create`) processes a file row by row and keeps a
-  journal, but its processor can search the web only when it runs on a local
-  model with search. Use it for steps that need no web look-up.
+  journal. The file must be in Documents, put there by a person. Each row is
+  one model call, run one after another, so price the batch first. Its
+  processor can search the web only when it runs on a local model with
+  search. Use it for steps that need no web look-up.
 - Write results back with `sheet_write_range`. An empty cell is better than a
   guess.
 

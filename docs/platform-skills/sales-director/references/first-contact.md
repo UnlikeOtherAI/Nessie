@@ -117,7 +117,9 @@ reaches only records with confirmed consent. It suits people who already
 know the business. Do not use purpose `service` for a sales approach.
 
 Start with twenty to fifty messages. Read the replies before you prepare
-more.
+more. Nessie sets no daily limit on sending. Set the daily number yourself,
+from how many replies the people here can answer and from how new the
+sending mailbox is.
 
 ## Calls and visits
 

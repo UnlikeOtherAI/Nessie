@@ -126,15 +126,18 @@ since needs a second, later copy.
 - An open interface: `http_fetch`. Read the documentation page first with
   `web_fetch` to learn the address and the fields. Many procurement portals
   publish notices in the Open Contracting data format; look for "developers",
-  "open data" or "API" on the portal. A response is cut after
-  about twelve thousand characters, so ask for small pages of results.
+  "open data" or "API" on the portal. You are shown about twelve
+  thousand characters of a response, its start and its end, so ask for small
+  pages of results.
 - A plain web page: `web_fetch`. To find one company's register entry,
   search for its legal name with the register's name and fetch the result.
 - A page that needs scripts or a sign-in: the cloud browser tools, if you
   were granted them. Signing in is the person's own action
   (`browser_login_request`).
 - A source that needs a key or a paid account: do not work around it. Name
-  the source, what it would add and what it costs if you know, and ask. See
+  the source, what it would add and what it costs if you know, and ask.
+  `http_fetch` cannot use a stored key, so such a source needs a connector;
+  until then use its free download or its public search page. See
   [Tools and connections](tools-and-connections.md).
 
 ## Rules

@@ -67,8 +67,10 @@ Enquiry guide.
   **Email received** trigger on that mailbox does.
 - `clients_crm_watch`, when granted and set up with a person present, sends
   you a message when one named record changes.
-- `schedule_task` and `check_back_in` bring you back at a set time for the
-  second and third attempt.
+- `check_back_in` brings you back to the same conversation within 24 hours;
+  `schedule_task` brings you back on a later day or on a repeating one.
+- A newsletter can name you as its follow-up agent. A person chooses that
+  on the campaign, and you are then told what its readers did.
 
 A run that a customer's message wakes can only read, answer and hand over.
 See [Handle enquiries](handle-enquiries.md).
