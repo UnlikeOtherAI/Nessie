@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { ensureUoaPrincipalReference } from '@nessie/runtime'
 import type { MemberRole, Prisma, PrismaClient, User } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { parseChannelId, parseUserId, type TeamMemberRecord } from '@nessie/schemas'
 import { projectOrganizationWideMemberships } from '@nessie/team-admin'
 import { UserRecordSchema, type UserRecord } from '../contracts/users-presence.js'
@@ -66,13 +67,26 @@ export type SessionUserRecord = User & {
   }>
 }
 
+/** Names one team to keep a person's row to that team's live rooms. */
+export type UserChannelScope = { channelTeamId?: string }
+
+/**
+ * The channels a person's row may name. A reader that names a team gets that
+ * team's live rooms only: nothing of another team's is shown, a shared room's
+ * id included (docs/standards/team-model.md).
+ */
+const memberChannelWhere = (organizationId: string, { channelTeamId }: UserChannelScope): Prisma.ChannelWhereInput =>
+  channelTeamId
+    ? { AND: [{ organizationId, deletedAt: null }, channelInTeamWhere(channelTeamId)] }
+    : { organizationId }
+
 // Shared include so the list and single-member fetch hydrate identical
 // UserRecord shapes (channels in-org, the in-org membership role + deactivation,
 // and active status).
-const buildOrganizationUserInclude = (organizationId: string) =>
+const buildOrganizationUserInclude = (organizationId: string, scope: UserChannelScope = {}) =>
   ({
     channelMembers: {
-      where: { channel: { organizationId } },
+      where: { channel: memberChannelWhere(organizationId, scope) },
       select: { channelId: true },
     },
     organizationMembers: {
@@ -90,10 +104,11 @@ const buildOrganizationUserInclude = (organizationId: string) =>
 export const listUsersForOrganization = async (
   prisma: PrismaClient,
   organizationId: string,
+  scope: UserChannelScope = {},
 ): Promise<UserRecord[]> => {
   const users = await prisma.user.findMany({
     where: { uoaSub:null,organizationMembers: { some: { organizationId } } },
-    include: buildOrganizationUserInclude(organizationId),
+    include: buildOrganizationUserInclude(organizationId, scope),
     orderBy: { createdAt: 'asc' },
   })
 
@@ -153,6 +168,7 @@ export const listUoaUsersForOrganization = async (
   prisma: PrismaClient,
   organizationId: string,
   directoryMembers: readonly TeamMemberRecord[],
+  scope: UserChannelScope = {},
 ): Promise<UserRecord[]> => {
   const subjects = [...new Set(directoryMembers.map(member => member.uoaSub))]
   for (let start=0;start<subjects.length;start+=20) {
@@ -162,7 +178,7 @@ export const listUoaUsersForOrganization = async (
     where: { uoaSub: { in: subjects } },
     select: {
       channelMembers: {
-        where: { channel: { organizationId } },
+        where: { channel: memberChannelWhere(organizationId, scope) },
         select: { channelId: true },
       },
       createdAt: true,

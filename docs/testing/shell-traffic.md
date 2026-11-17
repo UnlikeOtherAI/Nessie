@@ -180,6 +180,13 @@ The composite people operation uses listSelectedTeamPeopleForDisplay/list and
 rebuilds every response with toMemberDirectoryView, including administrator
 responses. The fallback display endpoint is GET /api/users/display. Display
 people seed userKeys.display (users/display), never userKeys.all (users).
+
+A display row names the selected team's live rooms only. Both people may be
+members of a room in another team, or of a deleted room; neither id is sent
+(`memberChannelWhere` in `api/src/services/users.ts`, with
+`api/test/people-display-team-boundary-db.test.ts` in `test:fast-shell`).
+`GET /api/users` still loads memberships by organisation; narrowing that
+inherited read is a separate change.
 The addressing hook has staleTime:0 and refetchOnMount:always so opening a
 recipient/management surface asks for a current roster. It is not seeded from
 the shell and does not wait for the display composite.
