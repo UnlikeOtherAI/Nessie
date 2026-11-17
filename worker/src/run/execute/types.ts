@@ -208,6 +208,12 @@ export type RunContext = {
      */
     systemSlug?: string | null
   }
+  /**
+   * A Personal Assistant's name and the text after its own instructions in the
+   * interface of the team the run is in (`personalAssistantInstructionsFor`):
+   * set in a family, absent in a work team and for every other agent.
+   */
+  interfaceInstructions?: { addendum: string; name: string } | null
   // Exact published core revisions pinned when this run starts. A later draft
   // or publication cannot alter an admitted run's instruction authority.
   coreDocuments?: Array<{
