@@ -1,3 +1,4 @@
+import { readAgentPageDocumentFacts } from '@nessie/knowledge'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveOriginalActorEntitlements, readKnowledgeUserFacts } from '@nessie/runtime'
@@ -26,15 +27,21 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
     return prepared ? readAgentPageEntity(deps.prisma, actor, agentId, prepared, await live()) : null
   }
   const agentFacts = () => agentRead ??= loadAgent()
-  const loadHome = () => deps.prisma.knowledgeSpace.findFirst({
-    where: { deletedAt: null, organizationId: actor.tenant.organizationId, ownerAgentId: agentId },
-    select: { id: true, name: true },
+  let documentRead: ReturnType<typeof readAgentPageDocumentFacts> | undefined
+  const documentFacts = () => documentRead ??= readAgentPageDocumentFacts(deps.prisma, {
+    agentId, organizationId: actor.tenant.organizationId,
   })
-  let homeRead: ReturnType<typeof loadHome> | undefined
-  const documentHome = () => homeRead ??= loadHome()
-  let spaceRead: ReturnType<typeof knowledge.provider.getSpace> | undefined
-  const documentSpace = () => spaceRead ??= documentHome().then(home => home
-    ? knowledge.provider.getSpace(actor.tenant.organizationId, home.id) : null)
+  const documentHome = () => documentFacts().then(({ space }) => space ? { id: space.id, name: space.name } : null)
+  const documentSpace = () => documentFacts().then(({ space }) => space)
+  const coreSourceFacts = () => documentFacts().then(({ sourceFacts }) => sourceFacts)
+  const readCoreMarkdown = async (id: string, organizationId: string) => {
+    const facts = await documentFacts()
+    const metadata = facts.attachments.find(row => row.id === id) ?? null
+    const opened = deps.fileService.openPreparedStream
+      ? await deps.fileService.openPreparedStream(metadata, organizationId)
+      : await deps.fileService.openStream(id, organizationId)
+    return opened?.stream ?? null
+  }
   let liveRead: ReturnType<typeof resolveOriginalActorEntitlements> | undefined
   const live = () => liveRead ??= resolveOriginalActorEntitlements(deps.prisma, actor)
   let accessRead: Promise<boolean> | undefined
@@ -75,7 +82,7 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
   const knowledgeViewer = () => viewerRead ??= live().then(async verified =>
     knowledge.buildViewer(actor, verified, await knowledgeFacts() ?? undefined))
   return { actor, agentId, live, accessible, visibility, record, scope, mailbox, knowledgeViewer,
-    agentFacts, documentHome, documentSpace, knowledgeFacts }
+    agentFacts, documentHome, documentSpace, knowledgeFacts, coreSourceFacts, readCoreMarkdown }
 }
 
 export type AgentPageRead = ReturnType<typeof createAgentPageRead>

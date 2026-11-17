@@ -108,6 +108,10 @@ export type StoredFileDigest = { contentDigest?: string }
 // `MultipartStoreOps` (a file stored from numbered parts) lives in
 // ./multipart-store.ts and is part of this service too.
 export type FileService = ThumbnailOps & FileTransferOps & PublicObjectOps & MultipartStoreOps & {
+  /** Server-only reuse of attachment metadata loaded in the same authorised read snapshot. */
+  openPreparedStream?: (attachment: Attachment | null, organizationId: string, range?: StorageByteRange) =>
+    Promise<{ attachment: Attachment; stream: Readable } | null>
+
   store(input: StoreFileInput): Promise<{ attachment: Attachment; bytesWritten: number } & StoredFileDigest>
   /** Optional inclusive byte bounds reach storage only after the attachment's tenancy check. */
   openStream(

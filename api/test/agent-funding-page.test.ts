@@ -52,7 +52,9 @@ test('a page with no document home reports the absence without provisioning or m
 test('documents and publication share the request home lookup, including an absent home', async () => {
   let homeReads = 0
   const deps = { knowledgeProvider: {}, prisma: {
-    knowledgeSpace: { findFirst: async () => { homeReads++; return null } },
+    $queryRaw: async () => {
+      homeReads++; return [{ home: null, ownerName: null, members: [], marker: null, documents: [], attachments: [] }]
+    },
   } } as unknown as RouteDeps
   const read = { ...createAgentPageRead(deps, actor, agentId), accessible: async () => true,
     agentFacts: async () => ({ id: agentId, organizationId, systemManaged: false }),

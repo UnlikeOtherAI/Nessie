@@ -331,9 +331,8 @@ export const createFileService = (deps: {
     return attachment && attachment.organizationId === organizationId ? attachment : null
   }
 
-  const openStream: FileService['openStream'] = async (attachmentId, organizationId, range) => {
-    const attachment = await readOwnAttachment(attachmentId, organizationId)
-    if (!attachment) {
+  const openPreparedStream: NonNullable<FileService['openPreparedStream']> = async (attachment, organizationId, range) => {
+    if (!attachment || attachment.organizationId !== organizationId) {
       return null
     }
     if (range && (!Number.isSafeInteger(range.start) || !Number.isSafeInteger(range.end)
@@ -348,6 +347,9 @@ export const createFileService = (deps: {
     }
     return { stream, attachment }
   }
+
+  const openStream: FileService['openStream'] = async (attachmentId, organizationId, range) =>
+    openPreparedStream(await readOwnAttachment(attachmentId, organizationId), organizationId, range)
 
   const openDownload: FileService['openDownload'] = async (attachmentId, organizationId) => {
     const attachment = await readOwnAttachment(attachmentId, organizationId)
@@ -468,7 +470,7 @@ export const createFileService = (deps: {
     ...createMultipartStoreOps({ storage, store: (input) => storeFile(input) }),
     store: (input) => storeFile(input),
     openDownload,
-    openStream,
+    openStream, openPreparedStream,
     delete: deleteFile,
     purgeEmailMessageFiles,
     purgeKnowledgePageFiles,

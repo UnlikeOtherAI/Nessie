@@ -13,7 +13,7 @@ import {
   resolveAgentDocumentProjectId,
 } from './provisioning.js'
 import { loadActiveAgentCoreDocuments, type ActiveCoreDocument,
-  type AgentCoreMigrationMarker } from './agent-core-documents.js'
+  type AgentCoreMigrationMarker, type AgentCoreReadFacts } from './agent-core-documents.js'
 import { recoverEmptyAgentCoreSources } from './agent-core-source-recovery.js'
 import { CORE_DOCUMENT_ROLES, coreDocumentFilename } from './agent-core-contract.js'
 import type { KnowledgeProvider } from './types.js'
@@ -83,15 +83,17 @@ const readCore = async (
   organizationId: string,
   authorize?: Parameters<typeof loadActiveAgentCoreDocuments>[1]['authorize'],
   migrationMarker?: AgentCoreMigrationMarker,
+  sourceFacts?: AgentCoreReadFacts,
+  readMarkdownAttachment?: Parameters<typeof loadActiveAgentCoreDocuments>[1]['readMarkdownAttachment'],
 ): Promise<ActiveCoreDocument[]> => loadActiveAgentCoreDocuments(prisma, {
   agentId,
   authorize,
   organizationId,
-  migrationMarker,
-  readMarkdownAttachment: async (attachmentId, tenantId) => {
+  migrationMarker, sourceFacts,
+  readMarkdownAttachment: readMarkdownAttachment ?? (async (attachmentId, tenantId) => {
     const opened = await files.openStream(attachmentId, tenantId)
     return opened?.stream ?? null
-  },
+  }),
 })
 
 export type CanonicalAgentCore = {
@@ -151,9 +153,11 @@ export const readCanonicalAgentCore = async (
     agentId: string
     authorize?: Parameters<typeof loadActiveAgentCoreDocuments>[1]['authorize']
     organizationId: string
+    sourceFacts?: AgentCoreReadFacts
+    readMarkdownAttachment?: Parameters<typeof loadActiveAgentCoreDocuments>[1]['readMarkdownAttachment']
   },
 ): Promise<CanonicalAgentCore | null> => {
-  const marker = await prisma.agentCoreDocumentMigration.findUnique({
+  const marker = input.sourceFacts ? input.sourceFacts.marker : await prisma.agentCoreDocumentMigration.findUnique({
     where: { agentId: input.agentId }, select: { documentCount: true },
   })
   if (!marker) return null
@@ -163,7 +167,7 @@ export const readCanonicalAgentCore = async (
     input.agentId,
     input.organizationId,
     input.authorize,
-    marker,
+    marker, input.sourceFacts, input.readMarkdownAttachment,
   ))
 }
 

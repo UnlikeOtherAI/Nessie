@@ -124,6 +124,7 @@ export const readAgentDocuments = async (deps: AgentDocumentRouteDeps, actorCont
         }
       },
       organizationId: actorContext.tenant.organizationId,
+      ...(read ? { sourceFacts: await read.coreSourceFacts(), readMarkdownAttachment: read.readCoreMarkdown } : {}),
     })
   } catch (error) {
     if (error instanceof CoreDocumentArchivedError) archived = error
