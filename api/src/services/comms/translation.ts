@@ -5,7 +5,6 @@ import type { ModelConfig } from '@nessie/config'
 import { resolveOrganisationModel } from '@nessie/team-admin'
 import {
   ClientLanguageTagSchema,
-  reasoningEffortForAgentEffort,
   type AgentEffort,
   type AuthorizedActionContext,
   type CommsConversationTranslationState,
@@ -15,13 +14,12 @@ import {
 import type { LedgerAttribution } from '@nessie/runtime'
 import {
   attributionFromActorContext,
-  createModelClient,
-  isLedgerEndpoint,
+  type createModelClient,
   type LedgerIdentityService,
 } from '@nessie/runtime'
 import { z } from 'zod'
 
-import { recordModelUsage } from '../model-usage-recorder.js'
+import { organisationChatJson } from '../organisation-model-call.js'
 
 const detectedLanguage = (value: string): string => value === 'root' ? 'und' : value
 
@@ -155,39 +153,19 @@ type TranslateTextInput = {
 
 /** Shared exact-model translation primitive for an already-authorized product action. */
 export const translateCommsText = async (input: TranslateTextInput) => {
-  const signer = isLedgerEndpoint(input.config.baseUrl) && input.ledgerIdentity
-    ? input.ledgerIdentity
-    : null
-  const client = (input.createClient ?? createModelClient)(
-    { ...input.config, modelName: input.model, serviceId: input.provider },
-    {
-      recordUsage: (invocations, attribution) =>
-        recordModelUsage(input.prisma, input.logger, invocations, attribution),
-      ...(signer ? {
-        requestHeaders: (
-          attribution: Parameters<LedgerIdentityService['requestHeaders']>[0],
-        ) => signer.requestHeaders(attribution, { requireUoaIdentity: true }),
-      } : {}),
-      systemComponent: 'clients-translation',
-    },
-  )
   try {
-    const answer = await client.chatJson<unknown>([
-      { role: 'system', content: TRANSLATION_INSTRUCTIONS },
-      { role: 'user', content: JSON.stringify({
-        targetLanguage: input.targetLanguage,
-        text: input.sourceText,
-      }) },
-    ], {
+    const answer = await organisationChatJson({
+      ...input,
+      systemComponent: 'clients-translation',
+      messages: [
+        { role: 'system', content: TRANSLATION_INSTRUCTIONS },
+        { role: 'user', content: JSON.stringify({
+          targetLanguage: input.targetLanguage,
+          text: input.sourceText,
+        }) },
+      ],
       maxTokens: 8_000,
-      model: input.model,
-      reasoningEffort: reasoningEffortForAgentEffort(input.effort),
       temperature: 0,
-      usage: {
-        ...input.attribution,
-        systemComponent: 'clients-translation',
-        teamId: input.teamId,
-      },
     })
     const parsed = TranslationAnswerSchema.safeParse(answer)
     if (!parsed.success) {
@@ -205,8 +183,6 @@ export const translateCommsText = async (input: TranslateTextInput) => {
       'TRANSLATION_FAILED',
       'The translation model could not translate this message. Try again.',
     )
-  } finally {
-    client.close()
   }
 }
 
