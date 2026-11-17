@@ -140,7 +140,8 @@ export const createUoaHumanAdmission = (
     // scoped result apart from admission's complete organisation team set.
     const admissionKey = scopeKey(scope)
     const key = admissionKey + (source ? ':read' : '')
-    const cached = decisions.allowed.get(key) ?? (source ? decisions.allowed.get(admissionKey) : undefined)
+    const cached = [decisions.allowed.get(key), source ? decisions.allowed.get(admissionKey) : undefined]
+      .find(entry => entry && entry.deadline > clock())
     if (!options.fresh && cached && cached.deadline > clock()) {
       shareUoaOrgMeRequestScope(cached.readScope, options.uoaReadScope, cached.deadline)
       return copyAllowed({ ...cached.result, recheckBy: new Date(cached.deadline) })
