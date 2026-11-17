@@ -1,0 +1,249 @@
+# Nessie Family: native iOS and Android apps
+
+The plan for the Nessie Family phone and tablet apps. It follows the
+[build contract](build.md): family is only an interface, so the family app is
+the existing Nessie mobile app with a different identity, and every native
+capability added for it is a capability of both apps. The variant itself
+(tranche N1 below) is built on `family/native-1`; everything else is planned
+here.
+
+## How the apps are built today
+
+`mobile/` is one Expo (SDK 55, React Native 0.83) project that wraps the hosted
+admin in one persistent WebView. Native code draws only the chrome around it:
+the screen bar from the shared `@nessie/screen-bar` descriptor, the phone tab
+bar from the `nessie:navigation-tabs` list the web publishes, the iPad toolbar,
+push, sign-in through `ASWebAuthenticationSession` or Custom Tabs, file export,
+link sharing, dictation, the phone keyboard and the embedded Kelpie browser.
+The `ios/` and `android/` projects are not in Git: `expo prebuild` generates
+them from `mobile/app.json`, the dynamic `mobile/app.config.js` and the config
+plugins in `mobile/plugins/`. Identity-dependent plugins already derive their
+identifiers from the configured bundle identifier and scheme (the dictation
+keyboard extension and its app group, for example).
+
+iOS store and device builds use EAS (`mobile/eas.json`, team `23B7GTLBN7`);
+Android release APKs are built locally by `mobile/scripts/build-android.mjs`
+and signed by Gradle with the owner-held key, never by Expo Cloud. Push goes
+directly from Nessie to APNs and FCM (Firebase project `nessie-509313`), not
+through Expo. Crash reports use Firebase Crashlytics and Sentry. The admin
+address is build-time configuration in `mobile/src/config.ts`: the LAN dev
+server in development, `https://app.nessie.works` in release, or
+`EXPO_PUBLIC_ADMIN_URL`. The separate Nessie Dictation app is a different
+product with its own Expo project (`native/dictation-mobile`); it is not the
+precedent here, because it has its own entry point and screens.
+
+## The variant mechanism
+
+**One build-time switch, `NESSIE_APP_VARIANT`, read by `mobile/app.config.js`.**
+Unset (or `nessie`) gives today's app with byte-for-byte the same Expo config.
+`family` applies the identity in `mobile/variants/family.js` on top of the
+same config: name, slug, scheme, bundle identifier, application id, icons,
+splash, chrome colours, iOS permission copy and the entry address. The
+identity reaches JavaScript through `expo.extra.nessieVariant`, read once by
+`mobile/src/variant.ts`; `mobile/src/config.ts` takes the entry address from
+there, and the native shell's pre-paint colours come from there too.
+
+Why this and not the alternatives:
+
+- **Not a fork or a second Expo project.** A second project duplicates
+  `App.tsx`, the plugins and every native capability, which is the defect
+  Rule zero forbids. The Dictation app is a second project because it is a
+  second product.
+- **Not native build flavours or Xcode schemes.** The native projects are
+  generated; flavours would have to be re-injected by plugins on every
+  prebuild and would split the configuration between JSON, Gradle and Xcode.
+  An Expo app variant is the supported pattern for "same code, different
+  identity" and keeps all of it in one reviewed JavaScript file.
+- **Not a runtime switch.** Bundle identifier, icon, splash and URL scheme are
+  fixed at build time on both platforms; only a build-time switch can change
+  them.
+
+The variant module may only carry identity. Behaviour that differs between the
+apps comes from the hosted web (which shell the team uses), never from a
+variant check in native code. The one exception allowed is choosing
+identity-shaped content for a shared capability, such as which actions the
+native welcome screen offers.
+
+Each variant prebuilds into its own native project directory so that the two
+apps never overwrite each other's generated projects:
+`mobile/ios`/`mobile/android` for Nessie and the same paths regenerated with
+`--clean` when switching (see "Build, install and verify").
+
+## Identifiers
+
+Proposed here, recorded in `mobile/variants/family.js`, registered nowhere yet.
+
+| What | Nessie (unchanged) | Nessie Family |
+| --- | --- | --- |
+| Display name | Nessie | Nessie Family |
+| Expo slug | `nessie` | `nessie-family` |
+| iOS bundle identifier | `com.unlikeotherai.nessie` | `com.unlikeotherai.nessie.family` |
+| Android application id | `com.unlikeotherai.nessie` | `com.unlikeotherai.nessie.family` |
+| URL scheme | `nessie` | `nessie-family` |
+| Native sign-in callback | `nessie://auth/callback` | `nessie-family://auth/callback` (tranche N4) |
+| Associated domain | none yet (tranche N7 adds `applinks:app.nessie.works`) | `applinks:family.nessie.works` |
+| Android App Links host | none yet | `family.nessie.works`, path prefix `/app` |
+| Entry address | `https://app.nessie.works` | `https://family.nessie.works/app` |
+| Dictation keyboard extension | `com.unlikeotherai.nessie.dictation-keyboard` | `com.unlikeotherai.nessie.family.dictation-keyboard` |
+| Dictation app group | `group.com.unlikeotherai.nessie.dictation` | `group.com.unlikeotherai.nessie.family.dictation` |
+| Share extension (N6) | `com.unlikeotherai.nessie.share` | `com.unlikeotherai.nessie.family.share` |
+| Share app group (N6) | `group.com.unlikeotherai.nessie.share` | `group.com.unlikeotherai.nessie.family.share` |
+| iCloud container | `iCloud.com.unlikeotherai.dictation` (shared) | the same, shared |
+| Apple team | `23B7GTLBN7` | `23B7GTLBN7` |
+| Firebase project | `nessie-509313` | `nessie-509313`, two more apps |
+
+The family identifiers nest under `com.unlikeotherai.nessie` as the desktop
+app (`com.unlikeotherai.nessie.desktop`) already does. They are separate apps
+for both stores; the prefix carries no shared entitlement.
+
+## Look
+
+- Splash, iOS root view, Android window, status and navigation bars:
+  `#fff7ec` paper with `#0b172a` ink (dark status-bar icons). The splash shows
+  `assets/family/logo/mark.png`.
+- Accent `#0266fa`, used by the native shell before the web publishes its
+  theme; after that, the family web shell's `data-shell="family"` tokens drive
+  the native chrome through the existing `theme` bridge message, as they do in
+  the work app.
+- App icon: the mark centred on a `#fff7ec` tile (iOS needs an opaque
+  1024-pixel square); the Android adaptive icon uses the transparent mark as
+  foreground on the same paper colour, and `assets/family/logo/icon-maskable-512.png`
+  is not used because its navy tile contradicts the paper look. The tiles are
+  exported from the supplied mark into `mobile/assets/family/`; no new artwork.
+- The light-icon alternate (`AppIconLight`) used by the work app's appearance
+  setting gets the same family icon, so the shared icon switch stays valid.
+
+## Native capabilities
+
+What the family needs, in Ondrej's order, and where each stands. Every row is a
+capability of both apps.
+
+| Capability | Exists today | New work |
+| --- | --- | --- |
+| Push: chat messages | Yes: direct APNs/FCM, `DeviceToken`, tap opens the message | APNs topic is one configured value per instance (`PushCredential.apnsTopic`), so a second iOS app cannot receive push. Record the app identifier on each device registration and send with that row's topic from an allowlist (N3). Android needs only the family app added to the same Firebase project. |
+| Push: alerts to parents | Yes: `UserAlert` rows push through the same sender | Nothing native beyond N3; the "tell a supervisor" outcome is a server capability of the build contract. |
+| Camera and photo picker from the composer | Partly: the WebView's file input opens the system picker on iOS (camera, library, files); Android's chooser needs the `CAMERA` permission for capture | Verify the composer's attach input on both platforms, add Android camera capture, reword the camera and photo permission prompts (they mention only profile photos) in every shipped language (N5). |
+| Share into the app | No (only outbound `nessie:share-link`) | iOS share extension and Android `ACTION_SEND` intent filters, a native hand-off to the WebView, and a web "Send to" picker that posts through `POST /api/uploads` into a chat or a list (N6). |
+| Deep links from `family.nessie.works/app/...` | No universal or App Links; only the custom scheme for sign-in, dictation and push taps | Associated domains and App Links, `apple-app-site-association` and `assetlinks.json` on the hosts, and routing an opened URL into the WebView through `__nessieNavigate` after stripping the admin base path (N7). |
+| Signed-out welcome screen | No: the WebView shows the admin's `/login` | A native welcome overlay shown while the web reports the login route, with actions supplied by the variant: Start your family, Sign in, and a disabled "I have a code" with one line of explanation. The Nessie variant supplies none, so its behaviour is unchanged (N8). |
+| Bottom tabs from the web | Partly: `nessie:navigation-tabs` exists, but the native parser accepts only built-in ids with fixed paths and requires `channels` | Let the web publish any authorized internal path with an icon key from the shared `@nessie/screen-bar` icon table; drop the `channels` requirement; default to the first published tab. Then the family shell publishes Home, Chat, Lists, Calendar and the rest, and iPhone shows four plus More, Android four plus More (N2). |
+| Admin under a path | No: the shell resolves reload and recovery URLs with `new URL(path, ADMIN_URL)`, which drops `/app` | Treat the entry address's path as the admin base path everywhere the shell builds a URL (N2). |
+| Native sign-in callback | Fixed `nessie://auth/callback` in the shell, the admin (`external-auth.ts`, `external-auth-callback.ts`) and the API (`uoa-auth.ts`) | The shell advertises its callback; the admin forwards it; the API accepts it from a configured allowlist; UOA registers it (N4). Until then the family app's sign-in returns to the Nessie app on Android if both are installed. |
+| English and Czech native strings | The native catalogues exist in seven languages; two strings name "Nessie" | Product name as a placeholder in shared strings; family-only strings (welcome) in English and Czech (N9). |
+
+## Tranches
+
+**Mechanical** means safe for a less capable coding agent: the shape is fixed
+here and the work is repetitive. **Important** means architecture, auth,
+push, extensions or signing, for a strong agent with review.
+
+| Id | Tranche | Kind | Depends on |
+| --- | --- | --- | --- |
+| N1 | The variant: config switch, identifiers, icons, splash, colours, entry address, family permission copy in English and Czech, debug proof | Important (built on `family/native-1`) | none |
+| N2 | Shell generalisation: web-published tabs with shared icon keys, admin base path | Important | N1; family web shell (wave 1) to publish its sections |
+| N3 | Push per app: app identifier on `DeviceToken`, APNs topic per registration from an allowlist, registration sends `Application.applicationId` | Important | N1; Firebase and APNs inputs from Ondrej |
+| N4 | Native sign-in callback per app (shell, admin, API allowlist, UOA redirect registration) | Important | N1; UOA change |
+| N5 | Camera and photos from the composer: Android capture, verification on both platforms, permission copy | Important (verification); the copy is mechanical | N1 |
+| N6 | Share into the app: iOS share extension plugin, Android intent filters, hand-off bridge, web "Send to" picker | Important | N2, N4 |
+| N7 | Universal links and App Links, AASA and assetlinks files, URL routing into the WebView | Important | N2; Android signing certificate digests |
+| N8 | Native welcome screen for signed-out people | Important | N2, N4; `/start` on the family site |
+| N9 | Native string catalogues: product-name placeholder, family welcome strings in English and Czech | Mechanical | N8 for the welcome keys |
+| N10 | Store listing text in English and Czech (name, subtitle, description, keywords, privacy answers draft) | Mechanical | none |
+| N11 | Store screenshots per device class from the running family app | Mechanical | N2, N8 |
+| N12 | Release pipeline: EAS profiles per variant, Android release script and CI job per variant, Firebase client files per variant, release-signing variables | Important | Ondrej's records and keys |
+
+Files each mechanical tranche touches:
+
+- **N9**: `mobile/src/i18n/locales/*/native.json` (seven catalogues, one new
+  `{app}` placeholder in two existing strings and the welcome keys in `en-GB`,
+  `en-US` and `cs`), `mobile/src/i18n/native.tsx` if the placeholder needs a
+  helper, the catalogue key-parity test.
+- **N10**: a new `docs/plans/2026-11-17-family-teams/store-listing.md` with the
+  English and Czech text, and `mobile/variants/family/store/` metadata if EAS
+  Submit metadata is adopted.
+- **N11**: no repository files (screenshots never enter Git); an upload list in
+  the tranche report.
+- **N5 copy**: `mobile/app.json` base strings, `mobile/locales/*.json`,
+  `mobile/variants/family/locales/*.json`, `mobile/src/ios-permission-locales.test.ts`.
+
+## What only Ondrej can do
+
+No record is created by an agent. Each item lists the inputs the build needs
+back.
+
+1. **Apple Developer**: register the App IDs
+   `com.unlikeotherai.nessie.family` (Push Notifications, Associated Domains,
+   App Groups, iCloud with `iCloud.com.unlikeotherai.dictation`) and
+   `com.unlikeotherai.nessie.family.dictation-keyboard` (App Groups), later
+   `com.unlikeotherai.nessie.family.share` (App Groups); create the app groups
+   `group.com.unlikeotherai.nessie.family.dictation` and (N6)
+   `group.com.unlikeotherai.nessie.family.share`. Needed back: confirmation
+   that the identifiers exist; EAS manages the profiles.
+2. **App Store Connect**: a new app record "Nessie Family" (iOS, primary
+   language English (UK), Czech localisation, SKU of his choice). Needed back:
+   the numeric App Store Connect app id for `submit.production.ios.ascAppId`.
+3. **APNs**: the existing team key works for every app of the team; nothing
+   new unless he prefers a separate key. Needed back: nothing, or the key id.
+4. **Firebase (`nessie-509313`)**: add an iOS app
+   `com.unlikeotherai.nessie.family` and an Android app
+   `com.unlikeotherai.nessie.family`. Needed back: the two client files
+   (`GoogleService-Info.plist`, `google-services.json`), placed outside Git as
+   `mobile/variants/family/GoogleService-Info.plist` and
+   `mobile/variants/family/google-services.json` (ignored), and for CI as
+   base64 secrets.
+5. **Expo**: `eas init` for slug `nessie-family` under the `unlikeotherai`
+   owner. Needed back: the EAS project id for `extra.eas.projectId`.
+6. **Google Play Console**: a new app "Nessie Family", package
+   `com.unlikeotherai.nessie.family`. Decide whether the family app has its
+   own app signing key (recommended: a dedicated key, generated and held like
+   the Nessie key) and its upload key. Needed back: where the keystore lives
+   for `locate.mjs`, the alias, and the SHA-256 certificate digests of the app
+   signing and upload keys for `assetlinks.json`.
+7. **UOA**: allow the redirect URI `nessie-family://auth/callback` for
+   Nessie's client (N4).
+8. **Names**: confirm "Nessie Family" is available on both stores.
+
+## Build, install and verify
+
+All native builds run on dictator (macOS is required for iOS; the Android SDK
+is installed there). Generated projects are not committed.
+
+```sh
+cd mobile
+# Nessie Family, iOS simulator debug build
+NESSIE_APP_VARIANT=family npx expo prebuild --platform ios --clean --no-install
+(cd ios && pod install)
+xcodebuild -workspace ios/NessieFamily.xcworkspace -scheme NessieFamily \
+  -configuration Debug -sdk iphonesimulator -destination 'id=<SIM-UDID>' \
+  -derivedDataPath <scratch>/family-ios CODE_SIGNING_ALLOWED=NO build
+xcrun simctl install <SIM-UDID> <scratch>/family-ios/Build/Products/Debug-iphonesimulator/NessieFamily.app
+NESSIE_APP_VARIANT=family npx expo start --dev-client --no-dev --port 8083
+xcrun simctl openurl <SIM-UDID> 'nessie-family://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8083'
+
+# Nessie Family, Android emulator debug build
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+NESSIE_APP_VARIANT=family npx expo prebuild --platform android --clean --no-install
+(cd android && ./gradlew :app:assembleDebug)
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb reverse tcp:8083 tcp:8083
+adb shell am start -a android.intent.action.VIEW \
+  -d 'nessie-family://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8083'
+```
+
+The same commands without `NESSIE_APP_VARIANT` build Nessie. Switching variant
+needs `--clean`, because the generated project's name, identifiers and assets
+change. `npx expo config --type public` with and without the variable shows the
+resolved identity; `mobile/src/variant-config.test.ts` checks that the Nessie
+config is unchanged and the family config carries every identifier above.
+
+Verification for each tranche: the app launches on an iOS simulator and an
+Android emulator, shows the splash and then the entry address, and a second
+install of the other variant leaves the first untouched (both icons on the
+home screen, separate sign-in). Store and TestFlight builds follow
+[Apple TestFlight](../../publishing-apple-testflight.md) and
+[Android signing](../../standards/build-and-release.md#android-signing) once
+Ondrej's records exist.
+
+## As built
+
+Filled in by the N1 agent.

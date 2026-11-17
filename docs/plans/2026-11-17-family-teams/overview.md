@@ -23,6 +23,10 @@ different agent catalogue and one new access rule.
   instructions and skill are for, the Personal Assistant's household and
   child addenda, the supervision layer, how they were tested and what an
   editor must keep true.
+- [Native apps](native-apps.md): the Nessie Family iOS and Android app as a
+  build variant of the Nessie mobile app, its identifiers, the native
+  capabilities families need, the tranches, what only Ondrej can do and how
+  to build and verify it.
 - [Mockups](mockups/): the app screens as self-contained HTML, the design
   reference for the build tranches.
 - The family site's code: `web/src/family/`, served from `dist/_family`.
