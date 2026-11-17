@@ -19,6 +19,10 @@ different agent catalogue and one new access rule.
   every agent, and what was built.
 - [Parents and children](parents-and-children.md): roles, what a parent can
   read, house rules, child sign-in, safety and the legal checks before launch.
+- [Helper instructions](helper-instructions.md): what each helper's
+  instructions and skill are for, the Personal Assistant's household and
+  child addenda, the supervision layer, how they were tested and what an
+  editor must keep true.
 - [Mockups](mockups/): the app screens as self-contained HTML, the design
   reference for the build tranches.
 - The family site's code: `web/src/family/`, served from `dist/_family`.
