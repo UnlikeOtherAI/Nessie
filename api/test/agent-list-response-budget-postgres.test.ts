@@ -61,6 +61,11 @@ databaseTest('the complete row response includes owner sources and page availabi
     registerAgentIndexRoutes(app, deps as unknown as RouteDeps)
     const overBudget: string[] = []
     const measure = async (mode: 'ordinary' | 'mixed' | 'configured' | 'hosted' | 'hosted-paused', limit: number) => {
+      if ((mode === 'hosted' || mode === 'hosted-paused') && deps.humanAuthority) {
+        const admitted = await prepareActorHumanAuthority(deps.humanAuthority, actor)
+        assert.ok(admitted.actorContext)
+        actor = admitted.actorContext // Admission is deliberately outside the handler counter.
+      }
       if (mode === 'configured' || mode === 'hosted') await prisma.localInferenceHost.updateMany({
         where: { organizationId: org.id }, data: { lastSeenAt: new Date(), inventoryObservedAt: new Date() } })
       await flush(); queries = 0
@@ -84,6 +89,7 @@ databaseTest('the complete row response includes owner sources and page availabi
       }
       console.log(`agents endpoint: ${mode}, ${limit} rows, ${queries} database queries, ${uoaCalls - beforeUoa} UOA calls`)
       if (mode === 'hosted') assert.equal(queries, 6, 'hosted configured rows include both live authority source reads')
+      if (mode === 'hosted') assert.ok(uoaCalls - beforeUoa <= 1, 'only the owner display roster can miss admission reuse')
       if (mode === 'hosted-paused') assert.equal(queries, 4, 'paused rows need no original-owner authority reads')
       if (queries > 6) overBudget.push(`${mode}: ${limit} rows, ${queries} queries`)
     }

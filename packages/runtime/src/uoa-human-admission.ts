@@ -138,14 +138,15 @@ export const createUoaHumanAdmission = (
     }
     // A page's source adapter translates only its selected team. Keep that
     // scoped result apart from admission's complete organisation team set.
-    const key = scopeKey(scope) + (source ? ':read' : '')
-    const cached = decisions.allowed.get(key)
+    const admissionKey = scopeKey(scope)
+    const key = admissionKey + (source ? ':read' : '')
+    const cached = decisions.allowed.get(key) ?? (source ? decisions.allowed.get(admissionKey) : undefined)
     if (!options.fresh && cached && cached.deadline > clock()) {
       shareUoaOrgMeRequestScope(cached.readScope, options.uoaReadScope, cached.deadline)
       return copyAllowed({ ...cached.result, recheckBy: new Date(cached.deadline) })
     }
     decisions.allowed.delete(key)
-    const joined = decisions.inFlight.get(key)
+    const joined = decisions.inFlight.get(key) ?? (source ? decisions.inFlight.get(admissionKey) : undefined)
     if (!options.fresh && joined) {
       const result = await timeSharedUoaRead(joined.read)
       if (result.status === 'allowed') {
