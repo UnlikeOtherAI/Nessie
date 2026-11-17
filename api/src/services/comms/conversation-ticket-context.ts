@@ -219,7 +219,7 @@ export const loadTicketContext = async (
     board: { id: board.id, name: board.name },
     types,
     examples: examples.map((task) => ({
-      title: task.title,
+      title: task.title ?? '',
       summary: task.purpose,
       type: task.type?.name ?? null,
       description: (task.detail ?? '').slice(0, EXAMPLE_DETAIL_CHARS),
