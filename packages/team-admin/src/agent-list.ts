@@ -323,7 +323,8 @@ const listByName = async (
     return { meta: page.meta, availabilityAgents: [],
       data: await mapEntitledAgentRecords(prisma, page.data, scope, LIST_ROW) }
   }
-  const { total, rows } = await readAgentListRows(prisma, where, scope.organizationId, query.limit, backward, cursor)
+  const { total, rows } = await readAgentListRows(prisma, where, scope.organizationId,
+    scope.teamId, query.limit, backward, cursor)
   const keyed = rows.map(row => ({ ...row, sortName: row.listSortName }))
   const page = buildPageWith({ rows: keyed, total, limit: query.limit, direction: query.direction,
     hasCursor: Boolean(cursor) }, encodeNameCursor)

@@ -11,7 +11,7 @@ type Row = Prisma.AgentGetPayload<{ select: {
 
 /** Bounded ordered scan; relation predicates remain EXISTS rather than outer joins and sorts. */
 export const agentListRowQueries = (
-  where: Prisma.AgentWhereInput, organizationId: string, limit: number,
+  where: Prisma.AgentWhereInput, organizationId: string, teamId: string, limit: number,
   backward: boolean, cursor: { sortName: string; id: string } | null,
 ) => {
   const predicate = agentListSqlWhere(where)
@@ -32,17 +32,24 @@ export const agentListRowQueries = (
             (SELECT jsonb_agg(jsonb_build_object('deactivatedAt', m.deactivated_at)) FROM organization_members m
               WHERE m.user_id = u.id AND u.uoa_sub IS NULL AND m.organization_id = ${organizationId}::uuid), '[]'::jsonb))
           FROM users u WHERE u.id = a.owner_user_id) AS "ownerPrincipal"
-      FROM agents a WHERE ${predicate} AND ${boundary}
+      FROM (
+        (SELECT a.* FROM agents a WHERE ${predicate} AND ${boundary}
+          AND a.system_managed = false AND a.team_id = ${teamId}::uuid
+          ORDER BY a.list_sort_name ${order}, a.id ${order} LIMIT ${limit + 1})
+        UNION ALL
+        (SELECT a.* FROM agents a WHERE ${predicate} AND ${boundary} AND a.system_managed = true
+          ORDER BY a.list_sort_name ${order}, a.id ${order} LIMIT ${limit + 1})
+      ) a
       ORDER BY a.list_sort_name ${order}, a.id ${order} LIMIT ${limit + 1}
     `,
   }
 }
 
 export const readAgentListRows = async (
-  prisma: PrismaClient, where: Prisma.AgentWhereInput, organizationId: string, limit: number,
+  prisma: PrismaClient, where: Prisma.AgentWhereInput, organizationId: string, teamId: string, limit: number,
   backward: boolean, cursor: { sortName: string; id: string } | null,
 ): Promise<{ rows: Row[]; total: number }> => {
-  const sql = agentListRowQueries(where, organizationId, limit, backward, cursor)
+  const sql = agentListRowQueries(where, organizationId, teamId, limit, backward, cursor)
   const [counts, rows] = await Promise.all([
     prisma.$queryRaw<{ total: number }[]>(sql.count),
     prisma.$queryRaw<Row[]>(sql.page),

@@ -95,7 +95,8 @@ databaseTest('SQL pages preserve entitlement, literal search and insertion-safe 
     // and opt in explicitly on the tranche's isolated throwaway database.
     if (process.env.NESSIE_AGENT_LIST_EXPLAIN === '1') {
       const indexes = ['agents_list_name_idx', 'agents_list_team_idx', 'agents_list_name_trgm_idx',
-        'agents_list_role_trgm_idx', 'channels_list_visibility_idx']
+        'agents_list_role_trgm_idx', 'channels_list_visibility_idx', 'agents_list_team_name_idx',
+        'agents_list_system_name_idx', 'channels_list_project_visibility_idx', 'channels_list_team_visibility_idx']
       // Model CREATE INDEX over the seeded data, as the migration would do;
       // immediate inserts into an empty GIN index otherwise fill its pending list.
       for (const name of indexes) await prisma.$executeRawUnsafe(`REINDEX INDEX ${name}`)
