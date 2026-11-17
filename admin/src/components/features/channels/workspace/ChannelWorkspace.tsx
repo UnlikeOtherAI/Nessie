@@ -157,7 +157,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     todosTabAvailable,
     visibleActiveTab,
   } = useChannelTab({
-    messagesOnly: Boolean(scope?.wireframeContext),
+    messagesOnly: Boolean(scope?.wireframeContext || scope?.messagesOnly),
     activeChannel,
     boundAgents,
     conversationsColumnFits: conversationsColumn.fits,
@@ -282,13 +282,13 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
   // In a conversation the message reaches exactly one agent — that is what a
   // conversation is — so the placeholder names it rather than the room. While a
   // run works the surface says what a message does to it (`useFeedSteering`).
-  const composePlaceholder = inConversation && conversationThreadAgent
+  const composePlaceholder = scope?.placeholder ?? (inConversation && conversationThreadAgent
     ? t('channels.messageRecipient', { recipient: conversationThreadAgent.name })
     : isPersonalAssistantConversation
       ? t('channels.messagePersonalAssistant')
       : activeChannel?.type === 'dm'
         ? t('channels.messageRecipient', { recipient: activeChannel.label })
-        : t('channels.messageRoom', { channel: activeChannel?.label ?? t('channels.channelFallback') })
+        : t('channels.messageRoom', { channel: activeChannel?.label ?? t('channels.channelFallback') }))
 
   // A conversation's Details: the pushed screen on `single`, a sheet on
   // `split`, and the header's two doorways into it.
@@ -331,7 +331,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
         <div className={scope && (routeTool || messageSurface.replyThread.openRootMessageId)
           ? 'hidden' : 'flex min-h-0 min-w-0 flex-1'} ref={conversationsColumn.ref}>
           {details.screen ?? <ChannelConversationSurface
-            packageEditor={Boolean(scope?.wireframeContext)}
+            packageEditor={Boolean(scope?.wireframeContext)} messagesOnly={Boolean(scope?.messagesOnly)}
             header={scope?.header([...chatToolHeaderActions({
               agents: chatToolAgents, hideConversations: true, onOpenTool: openToolScreen, single: true, t,
             }), ...agentPageHeaderActions({

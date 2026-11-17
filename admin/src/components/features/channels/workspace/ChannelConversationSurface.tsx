@@ -63,6 +63,8 @@ export interface ChannelConversationSurfaceProps {
   /** An agent DM's conversations as its first section, where no column holds them. */
   conversationsTab: AgentDmConversations | null
   packageEditor?: boolean
+  /** No room tabs: only the messages and the composer (`ChannelWorkspaceScope.messagesOnly`). */
+  messagesOnly?: boolean
   activeCall: CallRecord | null | undefined
   activeChannel: ChannelRecord | null
   /**
@@ -322,7 +324,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           />
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {!props.packageEditor ? <ChannelTabBar
+          {!props.packageEditor && !props.messagesOnly ? <ChannelTabBar
             showConversationsTab={conversationsTab !== null}
             showAgentsTab={agentsTabAvailable}
             showAutomationsTab={!isConversationSurface}
