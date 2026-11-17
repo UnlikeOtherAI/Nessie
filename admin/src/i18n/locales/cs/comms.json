@@ -1199,5 +1199,37 @@
       "expired": "Nikdo nerozhodl do jednoho dne.",
       "crm_refused": "CRM změnu odmítlo. Zkontrolujte záznam klienta."
     }
+  },
+  "tickets": {
+    "create": "Vytvořit tiket",
+    "createFromMessage": "Vytvořit tiket z této zprávy",
+    "from": "Z konverzace s klientem {{name}}",
+    "writtenIn": "Napsáno v jazyce: {{language}}",
+    "drafting": "Připravuji tiket z konverzace…",
+    "writeMyself": "Napíšu ho sám",
+    "draftFailed": "Návrh se nepodařilo napsat. Zkuste to znovu, nebo tiket napište sami.",
+    "modelUnavailable": "Pro místo, kde smí běžet modely tohoto týmu, není nastavený žádný AI model. Tiket napište sami.",
+    "noCredits": "Na AI návrh už nezbývají kredity. Tiket napište sami, jeho vytvoření nic nestojí.",
+    "retry": "Zkusit znovu",
+    "draftAgain": "Navrhnout znovu",
+    "draftWithAi": "Navrhnout pomocí AI",
+    "draft": "Navrhnout",
+    "cancel": "Zrušit",
+    "instructionLabel": "Na co se má návrh zaměřit",
+    "instructionPlaceholder": "Nepovinné, například: problém s exportem, ne otázka k přihlášení",
+    "boardChanged": "Návrh byl napsán pro jinou nástěnku.",
+    "replaceTitle": "Nahradit vaše úpravy?",
+    "replaceBody": "Nový návrh nahradí současný název, shrnutí a popis.",
+    "replace": "Nahradit",
+    "files": "Soubory z konverzace",
+    "audience": "Tento tiket si bude moct přečíst každý, kdo může otevřít projekt {{project}}.",
+    "audienceWithFiles": "Tento tiket a soubory, které zaškrtnete, si bude moct přečíst každý, kdo může otevřít projekt {{project}}.",
+    "projectRequired": "Vyberte projekt pro tiket.",
+    "chip": "Tiket: {{title}}",
+    "open": "Otevřít",
+    "hidden_one": "{{count}} tiket, který nemůžete otevřít",
+    "hidden_few": "{{count}} tikety, které nemůžete otevřít",
+    "hidden_other": "{{count}} tiketů, které nemůžete otevřít",
+    "hidden": "{{count}} tiketů, které nemůžete otevřít"
   }
 }

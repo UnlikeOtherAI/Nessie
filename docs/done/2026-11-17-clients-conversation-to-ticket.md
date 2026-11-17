@@ -1,6 +1,6 @@
 # Turn a client conversation into a ticket
 
-Status: design, not built. Date: 2026-11-17.
+Status: built (phases 1 and 2). Date: 2026-11-17. Current contract: [Clients conversation tickets](../standards/clients-conversation-tickets.md).
 
 An operator reading a Clients conversation presses **Create ticket**. One model
 call drafts a bug report or feature request from the conversation, the client's

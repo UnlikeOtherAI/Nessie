@@ -22,6 +22,7 @@ import { TaskAttachmentsSection } from './TaskAttachmentsSection'
 import { TaskCommentsSection } from './TaskCommentsSection'
 import { TaskDescriptionField } from './TaskDescriptionField'
 import { TaskDocuments } from './TaskDocuments'
+import { TaskClientConversationLine } from './TaskClientConversationLine'
 import { TaskChecklistTab } from './TaskChecklistTab'
 import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
 import { useTaskDialogHierarchy } from './useTaskDialogHierarchy'
@@ -385,6 +386,7 @@ const TaskDialogEditor = ({
           />
           {isEdit && task ? (
             <>
+              <TaskClientConversationLine taskId={task.id} />
               <TaskDocuments canEdit={canEdit} projectId={task.projectId} taskId={task.id} />
               {task.type?.role === 'epic' ? (
                 <TaskEpicChildrenSection
