@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "공식 커넥터",
     "intro": "Nessie는 일부 서비스에 공식 커넥터를 제공합니다. <strong>Apps</strong>에서 찾고 관리할 수 있으며, 이 단계에서는 Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn을 다룹니다.",
+    "supported": {
+      "heading": "Nessie가 지원하는 모든 앱",
+      "body": "<strong>Apps</strong>을 열고 <strong>Verified by Nessie</strong>를 선택하세요. <strong>Every app Nessie supports</strong>에서 Nessie가 연결하는 모든 서비스를 검색할 수 있으며, <strong>Load more</strong>를 누르면 나머지 목록이 표시됩니다. <strong>Made by Nessie</strong>는 Nessie가 직접 실행하는 앱, <strong>Built into Nessie</strong>는 Nessie 자체 커넥터, <strong>Reviewed by Nessie</strong>는 공급업체의 자체 커넥터를 뜻합니다. Nessie는 공급업체가 이를 공개하는지와 로그인 방법을 확인했지만 실제 계정으로 사용해 보지는 않았습니다."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo 계정을 연결하면 에이전트가 연락처, 제품, 판매 주문과 같은 레코드를 읽을 수 있습니다. 연결은 읽기 전용이며 접근 권한은 Odoo 계정의 권한을 따릅니다.",

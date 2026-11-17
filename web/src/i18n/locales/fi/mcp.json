@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Viralliset yhdistimet",
     "intro": "Nessie tarjoaa virallisia yhdistimiä joihinkin palveluihin. Löydät ja hallitset niitä kohdassa <strong>Apps</strong>; nämä ohjeet kattavat Odoon, Google Analyticsin, Brave Searchin, Discordin, Freshdeskin, Zendeskin, Telegramin, WordPress.comin, WooCommercein, Shopifyin, Squarein, QuickBooks Onlinein, Mailchimpin, Vercelin, BambooHRin ja LinkedInin.",
+    "supported": {
+      "heading": "Kaikki sovellukset, joita Nessie tukee",
+      "body": "Avaa <strong>Apps</strong> ja valitse <strong>Verified by Nessie</strong>. Kohdassa <strong>Every app Nessie supports</strong> voit hakea jokaista palvelua, johon Nessie yhdistää; <strong>Load more</strong> näyttää loput luettelosta. <strong>Made by Nessie</strong> tarkoittaa sovellusta, jota Nessie ajaa itse, <strong>Built into Nessie</strong> yhtä Nessien omista liittimistä ja <strong>Reviewed by Nessie</strong> palveluntarjoajan omaa liitintä: Nessie tarkisti, että palveluntarjoaja julkaisee sen ja miten kirjaudut sisään, mutta ei ole kokeillut sitä oikealla tilillä."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Yhdistä Odoo-tili, jotta agentti voi lukea tietueita, kuten yhteystietoja, tuotteita ja myyntitilauksia. Yhteys on vain luku -tilassa, ja käyttöoikeudet määräytyvät Odoo-tilin mukaan.",
