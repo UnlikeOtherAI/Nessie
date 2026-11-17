@@ -137,7 +137,7 @@ test('a public project of the team is the team’s to read; a protected or unkno
   assert.equal(none.projectQueries.length, 0)
 })
 
-test('a run in a public room, as a team-readable agent, may prepare; a closed room or a private agent may not', async () => {
+test('a run in a public room as a team-readable agent may prepare; a closed room or private agent may not', async () => {
   // What every run in a project's public channel carries before it reads anything: its room and its own agent.
   const ownContext = (sink: ConsumedSourceSink) => {
     sink.add({ scopeType: 'channel', scopeId: 'sales-room' })
