@@ -44,7 +44,8 @@ export const installSalesRoutes = async (h, state) => {
       state.puts.push(body)
       if (state.saveDelay) await new Promise((resolve) => setTimeout(resolve, state.saveDelay))
       h.fixture.meta.setAgents(state.agents = state.agents.map((row) => row.agentId === put[1]
-        ? { ...row, mode: body.mode, ...(body.instructions !== undefined ? { instructions: body.instructions || null } : {}) }
+        ? { ...row, mode: body.mode,
+          ...(body.instructions !== undefined ? { instructions: body.instructions || null } : {}) }
         : row))
       return json(route, { agentId: put[1], mode: body.mode })
     }
@@ -58,7 +59,8 @@ export const installSalesRoutes = async (h, state) => {
     if (resolve && method === 'POST') {
       const { resolution } = JSON.parse(request.postData())
       state.resolved.push({ id: resolve[1], resolution })
-      state.records = { ...state.records, records: state.records.records.map((record) => record.approvalId === resolve[1]
+      const decided = (record) => record.approvalId === resolve[1]
+      state.records = { ...state.records, records: state.records.records.map((record) => decided(record)
         ? { ...record, status: resolution === 'approved' ? 'applied' : 'declined', approvalId: null,
           failureReason: resolution === 'approved' ? null : 'cancelled', settledAt: '2026-09-28T10:31:00.000Z' }
         : record) }
