@@ -71,12 +71,6 @@ try {
     assert.ok(await fits(page), 'the page does not scroll sideways at 1280')
     await shot(page, 'home-desktop-top')
     await shot(page, 'home-desktop-full', { fullPage: true })
-    for (const [id, name] of [['helpers', 'helpers'], ['parents', 'parents'], ['price', 'price']]) {
-      await page.locator(`#${id}`).scrollIntoViewIfNeeded()
-      await shot(page, `home-desktop-${name}`, { clip: await page.locator(`#${id}`).boundingBox() })
-    }
-    await page.locator('.f-features').scrollIntoViewIfNeeded()
-    await shot(page, 'home-desktop-features', { clip: await page.locator('.f-features').boundingBox() })
     await context.close()
   }
 

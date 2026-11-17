@@ -9,6 +9,8 @@ export type HelperKey = 'nessie' | 'digit' | 'lingo' | 'atom' | 'sage' | 'coach'
 type Look = {
   /** Body, spots and belly. */
   colours: [string, string, string]
+  /** The helper's colour, dark enough to read as text on white. */
+  text: string
   accessory: ReactNode
 }
 
@@ -29,12 +31,10 @@ const beret = (
 )
 
 const chefHat = (
-  <path
-    d="M72 20h28v-8c6-2 6-12-2-12c-2-7-13-7-15-1c-8-2-12 9-5 12z"
-    fill="#fff"
-    stroke={ink}
-    strokeWidth="2"
-  />
+  <g fill="#fff" stroke={ink} strokeLinejoin="round" strokeWidth="2">
+    <path d="M73 17c-7-1-7-11 1-11c2-5 9-5 12-1c3-4 10-4 12 1c8 0 8 10 1 11z" />
+    <rect height="7" rx="2" width="26" x="73" y="16" />
+  </g>
 )
 
 const headphones = (
@@ -75,15 +75,15 @@ const bowTie = (
 )
 
 const looks: Record<HelperKey, Look> = {
-  atom: { accessory: goggles, colours: ['#12b5cb', '#0c8ea0', '#c5f1f7'] },
-  basil: { accessory: chefHat, colours: ['#fcc503', '#d9a700', '#fff0b0'] },
-  clip: { accessory: bowTie, colours: ['#8a94a6', '#6a7385', '#e3e7ee'] },
-  coach: { accessory: whistle, colours: ['#ff8a3d', '#e06a1c', '#ffdcc2'] },
-  digit: { accessory: glasses, colours: ['#0266fa', '#0149b8', '#bcd8ff'] },
-  lingo: { accessory: beret, colours: ['#ff2e8b', '#d11569', '#ffc6de'] },
-  nessie: { accessory: null, colours: ['#06bc90', '#04966f', '#b6f5dd'] },
-  sage: { accessory: scholarCap, colours: ['#a8643a', '#864a26', '#f1d6c2'] },
-  tick: { accessory: headphones, colours: ['#7c5cff', '#5b3fe0', '#d9cfff'] },
+  atom: { accessory: goggles, colours: ['#12b5cb', '#0c8ea0', '#c5f1f7'], text: '#0a7483' },
+  basil: { accessory: chefHat, colours: ['#fcc503', '#d9a700', '#fff0b0'], text: '#8a6500' },
+  clip: { accessory: bowTie, colours: ['#8a94a6', '#6a7385', '#e3e7ee'], text: '#586172' },
+  coach: { accessory: whistle, colours: ['#ff8a3d', '#e06a1c', '#ffdcc2'], text: '#b4500f' },
+  digit: { accessory: glasses, colours: ['#0266fa', '#0149b8', '#bcd8ff'], text: '#0149b8' },
+  lingo: { accessory: beret, colours: ['#ff2e8b', '#d11569', '#ffc6de'], text: '#c2125f' },
+  nessie: { accessory: null, colours: ['#06bc90', '#04966f', '#b6f5dd'], text: '#04795c' },
+  sage: { accessory: scholarCap, colours: ['#a8643a', '#864a26', '#f1d6c2'], text: '#864a26' },
+  tick: { accessory: headphones, colours: ['#7c5cff', '#5b3fe0', '#d9cfff'], text: '#5b3fe0' },
 }
 
 /** One helper. Decorative: the name beside it is what a screen reader hears. */
@@ -110,5 +110,5 @@ export function Helper({ className, name, size = 96 }: { className?: string; nam
   )
 }
 
-/** The helper's body colour, for a name tag or a chat bubble that belongs to it. */
-export const helperColour = (name: HelperKey) => looks[name].colours[0]
+/** The helper's colour for its name and role, dark enough to read on white. */
+export const helperColour = (name: HelperKey) => looks[name].text

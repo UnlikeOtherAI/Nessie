@@ -535,7 +535,7 @@
 }
 
 .f-cal {
-  max-width: 520px;
+  max-width: 580px;
 }
 
 .f-cal-grid {
@@ -562,11 +562,12 @@
 }
 
 .f-cal-event {
-  padding: 5px 7px;
+  padding: 5px 6px;
   border-radius: 8px;
   font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
+  hyphens: auto;
   overflow-wrap: anywhere;
 }
 
@@ -1234,9 +1235,17 @@
   }
 
   .f-helper-card h3 { margin-top: 0; }
-  .f-cal-grid { gap: 4px; }
-  .f-cal-day { padding: 5px; }
-  .f-cal-event { padding: 4px 5px; font-size: 10.5px; }
+  /* A week of columns cannot hold a word at this width: one row per day. */
+  .f-cal-grid { grid-template-columns: 1fr; gap: 6px; }
+
+  .f-cal-day {
+    flex-flow: row wrap;
+    align-items: center;
+    min-height: 0;
+  }
+
+  .f-cal-name { width: 40px; }
+  .f-cal-event { font-size: 13px; }
   .f-start-form { padding: 22px 18px; }
   .f-counters { grid-template-columns: 1fr; }
   .f-footer-inner { flex-direction: column; align-items: flex-start; }
