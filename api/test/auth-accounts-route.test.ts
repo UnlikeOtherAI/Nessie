@@ -10,6 +10,7 @@ import { REFRESH_COOKIE_NAME } from '../src/lib/refresh-cookie.js'
 import { registerAuthAccountsRoute, SIGNED_IN_ACCOUNTS_PATH } from '../src/routes/auth-accounts.js'
 import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
 import { directoryDepsFor, settings } from './support/tenant-host-live-fixture.js'
+import { withTeamInterfaces } from './support/team-interface-fakes.js'
 
 let original: Awaited<ReturnType<typeof createUoaAssuranceFixture>>
 before(async () => {
@@ -184,7 +185,7 @@ const buildApp = async (prisma: ReturnType<typeof createFakePrisma>): Promise<Fa
   registerAuthAccountsRoute(app, {
     allowedCorsOrigins: new Set([APP]),
     config: { mode: 'selfHosted' } as NessieConfig,
-    prisma: prisma as never,
+    prisma: withTeamInterfaces(prisma) as never,
     teamHostBaseDomain: undefined,
     uoaAssuranceResolver: original.resolver,
     uoaDirectoryRefreshDeps: directoryDepsFor('uoa-org-work', [{ organizationId: 'uoa-org-work',

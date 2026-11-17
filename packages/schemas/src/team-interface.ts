@@ -35,3 +35,23 @@ export const parseTeamInterface = (value: unknown): TeamInterface => {
   const parsed = TeamInterfaceSchema.safeParse(value)
   return parsed.success ? parsed.data : DEFAULT_TEAM_INTERFACE
 }
+
+/**
+ * The folder the app is served from on an interface's own address. A family
+ * has no tenant host: every family lives at `<family origin>/app`, the family
+ * website being that host's root (docs/standards/team-hosts.md, "A family has
+ * no address of its own"). Never translated, and the website's sign-up links
+ * name it too (`web/src/family/content.ts`).
+ */
+export const INTERFACE_APP_BASE_PATH = '/app'
+
+/**
+ * What `GET /api/hosts/resolve` adds for a host that is an interface's own
+ * address: which interface lives there and the folder the app is served from.
+ * Absent for every other host, so an older answer parses as "an ordinary host".
+ */
+export const InterfaceAppSchema = z.object({
+  interface: TeamInterfaceSchema,
+  basePath: z.string().startsWith('/'),
+})
+export type InterfaceApp = z.infer<typeof InterfaceAppSchema>

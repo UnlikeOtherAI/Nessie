@@ -27,10 +27,12 @@ type RnWebViewWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
 }
 
+// Under the app's folder when it has one: the family address's sign-in is
+// `/app/login`, a registered redirect of its own.
 export const externalAuthRedirectUri = (): string =>
   isDesktopApp() || isReactNativeWebView()
     ? DESKTOP_REDIRECT_URI
-    : `${window.location.origin}/login`
+    : `${window.location.origin}${appDocumentPath('/login')}`
 
 export type ExternalSignInOptions = {
   attempt?: ExternalAuthAttempt
