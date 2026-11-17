@@ -47,17 +47,22 @@ export type ActiveCoreDocumentSource = {
   sourceContentHash: string
 }
 
+export type AgentCoreMigrationMarker = { documentCount: number } | null
+
 /** Validate the complete canonical pair before opening or repairing any source. */
 export const readActiveAgentCoreSources = async (
   prisma: Pick<PrismaClient, 'agentCoreDocumentMigration' | 'agentCoreDocument'>,
-  input: { agentId: string; organizationId: string },
+  input: { agentId: string; organizationId: string; migrationMarker?: AgentCoreMigrationMarker },
 ): Promise<ActiveCoreDocumentSource[]> => {
   const [marker, rows] = await Promise.all([
-    prisma.agentCoreDocumentMigration.findUnique({
+    input.migrationMarker !== undefined ? Promise.resolve(input.migrationMarker)
+      : prisma.agentCoreDocumentMigration.findUnique({
       where: { agentId: input.agentId },
       select: { documentCount: true },
     }),
     prisma.agentCoreDocument.findMany({
+      // Two canonical roles, plus one malformed extra to retain the integrity refusal.
+      take: CORE_DOCUMENT_ROLES.length + 1,
       where: {
         agentId: input.agentId,
         agent: { organizationId: input.organizationId },
@@ -164,6 +169,7 @@ export const loadActiveAgentCoreDocuments = async (
     agentId: string
     authorize?: (document: Omit<ActiveCoreDocument, 'markdown'>) => Promise<void>
     organizationId: string
+    migrationMarker?: AgentCoreMigrationMarker
     readMarkdownAttachment: MarkdownAttachmentReader
   },
 ): Promise<ActiveCoreDocument[]> => {

@@ -19,6 +19,22 @@ export const agentNotFound = (): never => {
 
 /** These promises belong to one admitted request; no cross-request authority cache. */
 export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionContext, agentId: string) => {
+  const knowledge = createKnowledgeAccess(deps)
+  let agentRead: ReturnType<typeof loadAgent> | undefined
+  const loadAgent = () => deps.prisma.agent.findFirst({ where: {
+    id: agentId, deletedAt: null,
+    OR: [{ organizationId: actor.tenant.organizationId }, { organizationId: null, systemManaged: true }],
+  } })
+  const agentFacts = () => agentRead ??= loadAgent()
+  const loadHome = () => deps.prisma.knowledgeSpace.findFirst({
+    where: { deletedAt: null, organizationId: actor.tenant.organizationId, ownerAgentId: agentId },
+    select: { id: true, name: true },
+  })
+  let homeRead: ReturnType<typeof loadHome> | undefined
+  const documentHome = () => homeRead ??= loadHome()
+  let spaceRead: ReturnType<typeof knowledge.provider.getSpace> | undefined
+  const documentSpace = () => spaceRead ??= documentHome().then(home => home
+    ? knowledge.provider.getSpace(actor.tenant.organizationId, home.id) : null)
   let liveRead: ReturnType<typeof resolveOriginalActorEntitlements> | undefined
   const live = () => liveRead ??= resolveOriginalActorEntitlements(deps.prisma, actor)
   let accessRead: Promise<boolean> | undefined
@@ -52,8 +68,9 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
     uoaReadScope: requestUoaReadOf(actor) }))
   let viewerRead: ReturnType<ReturnType<typeof createKnowledgeAccess>['buildViewer']> | undefined
   const knowledgeViewer = () => viewerRead ??= live().then(verified =>
-    createKnowledgeAccess(deps).buildViewer(actor, verified))
-  return { actor, agentId, live, accessible, visibility, record, scope, mailbox, knowledgeViewer }
+    knowledge.buildViewer(actor, verified))
+  return { actor, agentId, live, accessible, visibility, record, scope, mailbox, knowledgeViewer,
+    agentFacts, documentHome, documentSpace }
 }
 
 export type AgentPageRead = ReturnType<typeof createAgentPageRead>

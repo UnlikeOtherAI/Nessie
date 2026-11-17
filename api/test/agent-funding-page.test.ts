@@ -3,6 +3,10 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { AgentModelFundingSchema, AuthorizedActionContextSchema } from '@nessie/schemas'
 import { readAgentModelFunding } from '../src/services/agent-funding-presentation.js'
+import { readAgentDocuments } from '../src/routes/agent-documents.js'
+import { createAgentPageRead, type AgentPageRead } from '../src/routes/agent-page-read.js'
+import { createAgentStoreDeps } from '../src/routes/agent-store.js'
+import type { RouteDeps } from '../src/routes/types.js'
 
 const organizationId = '74000000-0000-4000-8000-000000000021'
 const userId = '74000000-0000-4000-8000-000000000022'
@@ -13,6 +17,55 @@ const actor = AuthorizedActionContextSchema.parse({ actor: { actorId: userId, ac
   tenant: { organizationId }, actionContext: { requestId: 'funding-page' } })
 const noDirectory = { personDisplays: { resolve: async () => assert.fail('a current choice needs no option attribution'),
   invalidateOrganization: () => undefined } }
+
+test('a funded current model defers all supplier attribution to the picker, including on a cold cache', async () => {
+  let directoryReads = 0
+  const forbidden = async () => { directoryReads++; throw new Error('unexpected attribution read') }
+  const prisma = {
+    modelSubscriptionAgentGrant: { findUnique: async () => ({ provider: 'subscription/test', model: 'chosen',
+      subscriptionId: bindingId, supplierUserId: userId, version: 1 }) },
+    agent: { findUnique: async () => assert.fail('the page already resolved the agent facts') },
+    organization: { findUnique: forbidden },
+    modelSubscription: { findMany: async () => assert.fail('the catalogue belongs to the picker') },
+  } as unknown as PrismaClient
+  const result = AgentModelFundingSchema.parse(await readAgentModelFunding(prisma, actor,
+    { agentId, systemManaged: false, teamId: null, agent: null }, {
+      personDisplays: { resolve: forbidden, invalidateOrganization: () => undefined }, readDirectory: forbidden,
+    }))
+  assert.equal(directoryReads, 0, 'display exceptions must not conceal an attempted network read')
+  assert.equal(result.current?.model, 'chosen')
+  assert.equal(result.current?.modelSubscriptionId, bindingId)
+  assert.equal(result.current?.fundingOwnerName, undefined)
+  assert.deepEqual(result.options, [])
+})
+
+test('a page with no document home reports the absence without provisioning or migrating', async () => {
+  const prisma = new Proxy({}, { get: (_target, key) => assert.fail(`unexpected database access: ${String(key)}`) })
+  const deps = { prisma, knowledgeProvider: {} } as unknown as RouteDeps
+  const read = { accessible: async () => true,
+    agentFacts: async () => ({ id: agentId, organizationId, systemManaged: false }),
+    documentHome: async () => null,
+  } as unknown as AgentPageRead
+  assert.deepEqual(await readAgentDocuments(deps, actor, agentId, read), { space: null })
+})
+
+test('documents and publication share the request home lookup, including an absent home', async () => {
+  let homeReads = 0
+  let agentReads = 0
+  const deps = { knowledgeProvider: {}, prisma: {
+    knowledgeSpace: { findFirst: async () => { homeReads++; return null } },
+    agent: { findFirst: async () => { agentReads++; return { id: agentId, organizationId, systemManaged: false } } },
+  } } as unknown as RouteDeps
+  const read = { ...createAgentPageRead(deps, actor, agentId), accessible: async () => true }
+  const store = createAgentStoreDeps(deps, read.knowledgeViewer, read)
+  const [documents, publishable] = await Promise.all([
+    readAgentDocuments(deps, actor, agentId, read), store.canReadAgentDocumentsHome(actor, agentId),
+  ])
+  assert.deepEqual(documents, { space: null })
+  assert.equal(publishable, true, 'absence preserves the standalone publication check')
+  assert.equal(homeReads, 1)
+  assert.equal(agentReads, 1)
+})
 
 test('current model display does not enumerate subscriptions or contact a provider', async () => {
   let probes = 0

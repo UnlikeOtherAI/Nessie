@@ -27,6 +27,11 @@ databaseTest('page preserves every endpoint outcome for owner, admin, read-only 
   { timeout: 120_000 }, async t => {
     const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
     const count = createPrismaQueryCounter(prisma)
+    let measuringPage = false
+    const pageWrites: string[] = []
+    prisma.$on('query', event => {
+      if (measuringPage && /\b(?:INSERT|UPDATE|DELETE|MERGE)\b/i.test(event.query)) pageWrites.push(event.query)
+    })
     const organization = await prisma.organization.create({ data: { name: `page-${randomUUID()}` } })
     const users: string[] = []
     const app = Fastify()
@@ -94,7 +99,9 @@ databaseTest('page preserves every endpoint outcome for owner, admin, read-only 
       mailbox: 'mailbox', publication: 'store', funding: 'model-funding' }
     for (const [index, reader] of actors.entries()) {
       actor = reader
+      measuringPage = true
       const measured = await count(() => app.inject({ url: `/api/agents/${agent.id}/page` }))
+        .finally(() => { measuringPage = false })
       measurements.push({ reader: index, queries: measured.queries, uoaCalls: measured.uoaCalls })
       const separateRecord = await app.inject({ url: `/api/agents/${agent.id}` })
       if (index === 3) {
@@ -117,6 +124,7 @@ databaseTest('page preserves every endpoint outcome for owner, admin, read-only 
       }
     }
     console.log('agent page actual SQL measurements', measurements)
+    assert.deepEqual(pageWrites, [], 'opening About never creates or repairs documents')
     assert.ok(measurements.every(row => row.uoaCalls === 0), 'local reads never call UOA')
     assert.deepEqual(measurements.filter(row => row.queries > 12), [], 'twelve SQL queries per page request')
   })

@@ -58,6 +58,7 @@ import { createKnowledgeAccess } from './knowledge-base-access.js'
 import type { RouteDeps } from './types.js'
 import { sendAttachmentDownload } from './uploads.js'
 import type { SpaceViewer } from '@nessie/knowledge'
+import type { AgentPageRead } from './agent-page-read.js'
 
 /**
  * The Agent Store's catalogue, adding an agent, and an agent's own store read
@@ -68,18 +69,20 @@ import type { SpaceViewer } from '@nessie/knowledge'
  */
 
 export const createAgentStoreDeps = (deps: RouteDeps,
-  preparedViewer?: () => Promise<SpaceViewer>): AgentStoreDeps => {
+  preparedViewer?: () => Promise<SpaceViewer>,
+  documents?: Pick<AgentPageRead, 'agentId' | 'documentHome' | 'documentSpace'>): AgentStoreDeps => {
   const { prisma } = deps
   const knowledge = createKnowledgeAccess(deps)
   const canReadAgentDocumentsHome = async (actor: AuthorizedActionContext, agentId: string): Promise<boolean> => {
-    const home = await prisma.knowledgeSpace.findFirst({
+    const prepared = documents?.agentId === agentId ? documents : undefined
+    const home = await (prepared?.documentHome() ?? prisma.knowledgeSpace.findFirst({
       select: { id: true },
       where: { deletedAt: null, organizationId: actor.tenant.organizationId, ownerAgentId: agentId },
-    })
+    }))
     // The clone route reads an agent with no home the same way: nothing to refuse.
     if (!home) return true
     const [space, viewer] = await Promise.all([
-      knowledge.provider.getSpace(actor.tenant.organizationId, home.id),
+      prepared ? prepared.documentSpace() : knowledge.provider.getSpace(actor.tenant.organizationId, home.id),
       preparedViewer ? preparedViewer() : knowledge.buildViewer(actor),
     ])
     return space !== null && canReadSpace(space, viewer)

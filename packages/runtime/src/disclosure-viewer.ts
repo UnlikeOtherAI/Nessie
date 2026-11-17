@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { agentBoundProjectWhere, channelInTeamWhere, listVisibleAgentIdsForUser, projectInTeamWhere } from '@nessie/db'
+import { agentBoundProjectWhere, channelInTeamWhere, listVisibleAgentIdsForUser, projectInTeamWhere, type VisibleAgentWhereInput } from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
 import { projectContentReadLevel } from './project-read-policy.js'
@@ -33,6 +33,8 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
   | 'teamMember'>
 
 export type DisclosureViewerAuthority = {
+  /** Exact visible-agent facts already read for this same admitted reader and selected team. */
+  visibleAgents?: { scope: VisibleAgentWhereInput; ids: readonly string[] }
   sourceActor?: AuthorizedActionContext
   /** Material being read: resolve its exact mail audiences without listing whole inboxes. */
   requiredScopes?: readonly BasisScopeRow[]
@@ -110,9 +112,14 @@ const userScopes = async (
   entitlements: LiveEntitlements,
   teamId: string | null,
   requiredScopes: readonly BasisScopeRow[],
+  visibleAgents?: DisclosureViewerAuthority['visibleAgents'],
 ): Promise<DisclosureViewer> => {
   if (entitlements.kind === 'denied') return { kind: 'denied' }
   const uoa = entitlements.kind === 'uoa'
+  const prepared = visibleAgents?.scope
+  const exactAgents = prepared?.organizationId === organizationId && prepared.userId === userId
+    && prepared.teamId === teamId && Boolean(prepared.uoaMembershipVerified) === uoa
+    ? visibleAgents?.ids : undefined
   // Every arm below stays inside the selected team: a person in two teams
   // holds the channels (direct messages and homes included), projects and
   // agents of the one they stand in. Without one, nothing.
@@ -139,7 +146,7 @@ const userScopes = async (
         },
         select: { projectId: true },
       }),
-      listVisibleAgentIdsForUser(prisma, {
+      exactAgents ? Promise.resolve(exactAgents) : listVisibleAgentIdsForUser(prisma, {
         organizationId,
         teamId,
         userId,
@@ -223,7 +230,7 @@ export const resolveDisclosureViewer = async (
       userId,
     }))
   const viewer = await userScopes(prisma, organizationId, userId, entitlements,
-    authority.teamId, authority.requiredScopes ?? [])
+    authority.teamId, authority.requiredScopes ?? [], authority.visibleAgents)
   if (viewer.kind === 'user' && authority.sourceActor && exactCarried) {
     Object.defineProperty(viewer, readerActor, { value: authority.sourceActor })
   }
