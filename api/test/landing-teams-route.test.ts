@@ -153,6 +153,8 @@ const createFakePrisma = (input: {
       // `addLocalTeamAvatarIds`: no local avatar relay ids in this fixture.
       findMany: async () => [],
     },
+    // The team interface read; nothing stored means every team is work.
+    scopedSetting: { findMany: async () => [] },
     productAccountLink: {
       findUnique: async () => ({ id: 'link-a', status: 'linked', uoaSub: 'uoa-subject-a', uoaTokenVersion: 3 }),
     },
