@@ -49,9 +49,14 @@ invariant and points here; **this file is the rule**.
    `enable_thinking` plus `thinking_budget` on some families and
    `reasoning_effort` on others, OpenRouter a `reasoning.effort` it maps per
    upstream, Ollama a boolean `think` with `low/medium/high` on a handful of
-   models, Anthropic a token budget. Nessie's vocabulary is therefore the
-   standard: `Agent.effort` is `none | low | medium | high | xhigh`, each
-   dialect clamps it to what its provider takes, and the only per-model
+   models, Anthropic `output_config.effort` (`low` to `max`). Nessie's
+   vocabulary is therefore the standard: `Agent.effort` is
+   `none | low | medium | high | xhigh | max`, it reaches the connector
+   unchanged, and each connector spells it for its provider: OpenAI Responses
+   and Claude (`ledger-claude.ts`, where `none` runs at `low`) take every
+   level, DeepSeek and Mistral their own subsets, and a generic
+   OpenAI-compatible chat endpoint or a local server gets `high` for `xhigh`
+   and `max`, which it would reject. The only per-model
    discovery in the estate is Ollama's `thinking` capability flag from
    `/api/show`, which decides whether `think` is sent at all.
    **`none` is the off switch**: DeepSeek gets `thinking.type: disabled`,
