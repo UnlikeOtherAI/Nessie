@@ -711,11 +711,12 @@ when one changes, the same turn updates it, not this section.
 - User-authored MCP connectors may use HTTP/SSE remote endpoints only. Cloud-side stdio process execution is disabled at catalog, instance, dispatch, and worker boundaries; HTTP/SSE/OAuth URLs must pass the SSRF guard. Use remote MCP runners for private networks or local machines.
 - Custom-app transport correction keeps the saved endpoint and credentials fixed; its owner/admin rule and shared SSRF check are in [MCP connector management](docs/standards/mcp-connectors.md) and [the App Store](docs/standards/app-store.md).
 - **Model levels and where models run.** Super users map six tiers to a
-  model and an effort per residency; an organisation chooses only the
-  residency, which a team may narrow; an agent on the organisation's models
-  stores a tier, never a model. One resolver answers every picker and every
-  run and fails closed, and a person's own model (their plan, their computer)
-  is outside all of it.
+  model, a Standard and a Deep effort per place; an organisation chooses its
+  place and who may choose each level, as defaults or required for every
+  team; an agent on the organisation's models stores a tier and its Thinking,
+  never a model. One resolver answers every picker and every run and fails
+  closed, and a person's own model (their plan, their computer) is outside
+  all of it.
   Read [`docs/standards/inference-model-availability.md`](docs/standards/inference-model-availability.md)
   before writing code here.
 - Production chat defaults to DeepSeek's own inference (`deepseek/deepseek-flash`) through Ledger in both API and worker; route configuration follows [inference and embeddings](docs/deployment/inference-and-embeddings.md).
