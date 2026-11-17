@@ -222,6 +222,8 @@ Things a finished tranche left for a later one. The tranche named picks it up.
   a family sees it.
 - Helpers: the child version of the assistant's instructions is unused until
   a member can be supervised. Member rules applies it.
+- Chat: the composer shows the work controls (channel mention, search,
+  translate). Home keeps mention, emoji, attach and voice for a family.
 - Native: the native shell's screen tracking (`nessie:screen`,
   `screenSections`) knows only work sections. Next native tranche.
 - Create dialog: the selected-tab highlight does not sit under "Family".
