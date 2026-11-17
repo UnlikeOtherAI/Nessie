@@ -17,6 +17,8 @@ different agent catalogue and one new access rule.
 - [Build contract](build.md): the rulings that shape the build, how a family
   is represented, the universal capabilities, waves and ownership, rules for
   every agent, and what was built.
+- [Store listings](store-listing.md): draft App Store and Google Play text in
+  English and Czech, privacy answers to confirm and age rating notes.
 - [Parents and children](parents-and-children.md): roles, what a parent can
   read, house rules, child sign-in, safety and the legal checks before launch.
 - [Helper instructions](helper-instructions.md): what each helper's
