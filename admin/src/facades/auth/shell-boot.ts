@@ -15,6 +15,20 @@ export { CompositeRefusalError as ShellBootRefusalError,
   useCompositeRefusalSubscription as useShellBootRefusalSubscription,
   seedCompositeRefusal as seedShellBootRefusal, copyCompositeQuery as copyShellBootQuery } from '../composite-cache'
 
+/**
+ * Boot could not answer: an API instance older than this bundle while a deploy
+ * swaps (404), a gateway fault, or a body this bundle cannot read. Auth,
+ * admission and rate-limit refusals are boot's own answers and never this.
+ * The session read boot replaces still decides, and each projection loads
+ * through its own endpoint.
+ */
+export class ShellBootUnavailableError extends Error {
+  constructor(message: string, cause: unknown) { super(message, { cause }) }
+}
+
+const ownsRefusal = (error: AuthSessionApiError): boolean => error.status === 401 || error.status === 403
+  || error.status === 429 || isAdmissionRefusal(error.status, error.code)
+
 export const fetchShellBoot = async (token: string): Promise<ShellBoot> => {
   // Startup precedes configureTeamPath. The server interprets the optional
   // first path segment only on an organisation host, just as /hosts/team does.
@@ -23,9 +37,12 @@ export const fetchShellBoot = async (token: string): Promise<ShellBoot> => {
   if (team) query.set('team', team)
   // Session restoration owns refusal recovery. Do not attach the team-content
   // client's renewal policy to a candidate that has not been applied yet.
-  const response = await fetch(`${getBaseUrl()}/api/shell/boot?${query}`, {
-    headers: { authorization: `Bearer ${token}` }, credentials: 'include',
-  })
+  let response: Response
+  try {
+    response = await fetch(`${getBaseUrl()}/api/shell/boot?${query}`, {
+      headers: { authorization: `Bearer ${token}` }, credentials: 'include',
+    })
+  } catch (cause) { throw new ShellBootUnavailableError('Shell boot could not be reached', cause) }
   if (!response.ok) {
     const text = await response.text()
     let code: string | undefined
@@ -34,13 +51,19 @@ export const fetchShellBoot = async (token: string): Promise<ShellBoot> => {
       const payload = JSON.parse(text) as { error?: { code?: string; message?: string } }
       code = payload.error?.code
       message = payload.error?.message ?? message
-    } catch { /* An HTML gateway failure is still a retryable transport refusal. */ }
+    } catch { /* An HTML gateway failure carries no code. */ }
     const retryAfter = Number(response.headers.get('retry-after'))
-    throw new AuthSessionApiError(message, code, response.status,
+    const refusal = new AuthSessionApiError(message, code, response.status,
       response.status === 429 && Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined)
+    if (ownsRefusal(refusal)) throw refusal
+    throw new ShellBootUnavailableError(`Shell boot answered ${response.status}`, refusal)
   }
-  const payload = await response.json() as { data: unknown }
-  return ShellBootSchema.parse(payload.data)
+  const payload = await response.json().catch(() => null) as { data?: unknown } | null
+  const boot = ShellBootSchema.safeParse(payload?.data)
+  if (!boot.success) {
+    throw new ShellBootUnavailableError('Shell boot answered in a shape this bundle cannot read', boot.error)
+  }
+  return boot.data
 }
 
 /** Staging is per provider; an old credential never publishes into a new cache. */
@@ -70,6 +93,7 @@ export const fetchBootSession = async (
     const boot = await staging.prepare(token)
     return { kind: 'authenticated', me: boot.me }
   } catch (error) {
+    if (error instanceof ShellBootUnavailableError) return api.fetchSession(token)
     if (!(error instanceof AuthSessionApiError)) throw error
     if (error.status === 401 || (error.status === 403
       && (error.code === 'UOA_SESSION_REQUIRED' || error.code === 'SSO_TEAM_REAUTH_REQUIRED'))) {
