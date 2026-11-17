@@ -29,8 +29,9 @@ const ALL_REGIONS: ReadonlySet<ModelHostingRegion> = new Set(MODEL_HOSTING_REGIO
 
 /**
  * Ledger service ids by the region their hosts stand in. Matching is on the
- * id's first segment (`openai`, `openai-eu` → `openai`), lower-cased, so a
- * deployment's suffixed services still find their host.
+ * id's segments (`ledger-openai` → `openai`), lower-cased, so a deployment's
+ * suffixed services still find their host; a region-locked service
+ * (`REGION_LOCKED_SERVICES`) answers its promised region before this map.
  */
 const HOSTS: Record<ModelHostingRegion, readonly string[]> = {
   cn: [
@@ -53,13 +54,16 @@ const REGION_BY_HOST: ReadonlyMap<string, ModelHostingRegion> = new Map(
 
 /**
  * The region a Ledger service's hosts stand in, or null when Nessie does not
- * know the service. The whole id is tried first, then its segments in order
- * (`ledger-openai` → `openai`), so a deployment's prefixed or suffixed service
- * ids still find their host.
+ * know the service. A region-locked service answers its promised region
+ * (`bedrock-eu` is in Europe, whatever Amazon's home is); otherwise the whole
+ * id is tried first, then its segments in order (`ledger-openai` → `openai`),
+ * so a deployment's prefixed or suffixed service ids still find their host.
  */
 export const hostingRegionOf = (serviceId: string | null | undefined): ModelHostingRegion | null => {
   const id = serviceId?.trim().toLowerCase()
   if (!id) return null
+  const locked = regionLockOf(id)
+  if (locked) return locked
   const whole = REGION_BY_HOST.get(id)
   if (whole) return whole
   for (const segment of id.split(/[-_/:.]/)) {

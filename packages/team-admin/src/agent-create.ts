@@ -12,6 +12,7 @@ import {
   type AgentAvatarBackgroundColor,
   type AgentEffort,
   type AgentModelTier,
+  type StoredAgentThinking,
   type AgentRecord,
   type AgentRunLimits,
   type AgentVisibility,
@@ -139,6 +140,8 @@ export type CreateAgentRecordInput = AgentOwnerSource & {
   model?: string
   /** The tier on the organisation's models; omitted leaves the default. Ignored on a person's own model. */
   modelTier?: AgentModelTier
+  /** Thinking on the tier (`quick`, `deep`); omitted or null is Standard. Ignored on a person's own model. */
+  thinking?: StoredAgentThinking
   /** Which linked personal subscription this agent spends, if any. */
   modelSubscriptionId?: string | null
   name: string
@@ -298,6 +301,7 @@ export const createAgentRecord = async (
         ? null : new Prisma.Decimal(input.defaultRunCreditCap),
     model: input.model,
     ...(input.modelTier ? { modelTier: input.modelTier } : {}),
+    ...(input.thinking ? { thinking: input.thinking } : {}),
     modelSubscriptionId: input.modelSubscriptionId ?? null,
     name: input.name,
     organizationId: input.organizationId,

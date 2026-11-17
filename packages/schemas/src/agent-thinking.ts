@@ -22,6 +22,10 @@ export type AgentThinking = z.infer<typeof AgentThinkingSchema>
 export const StoredAgentThinkingSchema = z.enum(['quick', 'deep']).nullable()
 export type StoredAgentThinking = z.infer<typeof StoredAgentThinkingSchema>
 
+/** A chosen word as it is stored: Standard is null. */
+export const storedAgentThinkingOf = (thinking: AgentThinking): StoredAgentThinking =>
+  thinking === 'standard' ? null : thinking
+
 const rank = (effort: AgentEffort): number => AGENT_EFFORTS.indexOf(effort)
 
 /** Whether `candidate` asks the model to think more than `base`. */
