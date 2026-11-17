@@ -316,15 +316,59 @@ project, using the shared foreground recorder, model adapter and keyboard module
 Its bundle/package identity is `com.unlikeotherai.dictation`, distinct from
 Nessie. Never replace an installed Nessie app with this identity.
 
-The default global shortcut is Control+Shift+Space. In the native window,
-Settings → General → Change records the keys pressed and saves a complete
-combination at once: Ctrl, Alt or Command with a letter, number or Space; Shift
-is optional and never enough alone. Escape or Cancel keeps the saved one. Voice
+The default global shortcut is Control+Shift+Space. In bundled Nessie,
+first use asks **Use dictation in any app?**. **Enable in any app** activates
+the shortcut; **Only in Nessie** unregisters it while retaining local recording
+and conversation dictation. Change the choice under **Settings → General →
+Use dictation in any app**. The nullable `systemWide` key lives in the existing
+per-device SQLite settings table without a schema-version change. Older stores
+ask once on their next local use; the choice survives restart. While unanswered,
+the previously registered shortcut only opens setup, never the microphone.
+The conversation microphone likewise opens the shared native setup before its
+first local capture. Choosing a configured model still uses that provider.
+Enabling never starts recording or requests microphone access by itself.
+
+The standalone Nessie Dictation app always enables the global shortcut. It has
+no first-use scope question or General toggle. Both hosts use the same native
+controller and window; standalone selects its host mode at construction. That
+mode ignores any saved bundled choice and cannot be changed by a page action.
+
+On Mac, the native window reads Accessibility permission and offers **Open
+Accessibility settings** while system-wide dictation lacks it. The same notice
+appears on Home and General in both hosts; revoking or granting permission updates it.
+Without Accessibility, clipboard/history recovery remains available. Microphone
+permission is requested on the first explicit recording.
+
+The native browser fixture covers both choices, remembered decline after reload,
+registration failure/retry and permission guidance; the composer fixture checks
+that unanswered setup opens without starting browser audio, and that declining
+still permits local capture. C++ tests cover persistence and read-only older
+stores. These fixtures do not prove OS shortcut delivery or physical insertion.
+
+In the native window, **Settings → General → Change** records the keys pressed.
+On Windows, press **Alt+Shift** and release both; on Mac, use **Option+Shift**.
+Either press/release order works. These chords activate once after release;
+adding a letter, another modifier or another held key cancels their activation.
+Ordinary Ctrl, Alt or Command shortcuts with a letter, number or Space still
+save at once. Shift alone is not a shortcut. Escape or Cancel keeps the saved one. Voice
 and audio opens this same native editor. Registration failure preserves
 the old shortcut. The microphone is native; completed text
 is copied, with history available if pasting fails. A best-effort native paste targets only the original foreground application;
 permission denial or changed focus leaves the clipboard/history recovery path.
 Insertion acceptance must not be inferred from clipboard copy or an input-event receipt.
+
+Modifier-only chords use a Windows low-level keyboard hook and Mac AppKit local
+and global event monitors, through one release-state recognizer. They observe
+physical key state without swallowing keys, reading text or keeping a key log.
+Mac global keyboard observation needs Accessibility, as automatic insertion does.
+Changing the shortcut or disabling bundled global dictation removes its listener.
+The editor temporarily uses the same native observer when the OS withholds a
+modifier keyup from its WebView; Cancel, losing focus and closing the window
+remove that temporary observer. A Windows-only acceptance test sends Alt/Shift
+through the real Win32 interface in an interactive desktop session:
+`cargo test --manifest-path native/dictation/Cargo.toml --features capture modifier_shortcut::platform::tests::windows_delivers_each_modifier_order_once_after_release -- --ignored --test-threads=1`.
+It covers both press/release orders and listener removal. It is explicitly
+ignored in ordinary suites and CI; service/session-0 shells cannot inject input.
 
 The iOS keyboard requests Full Access for a protected local result handoff.
 Record and finish in the foreground app, return using Back or the app switcher,
