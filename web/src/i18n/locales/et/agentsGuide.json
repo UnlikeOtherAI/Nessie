@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Pildi üleslaadimiseks või OpenAI abil armsa portree loomiseks vali agendi portreel pliiats. Vaata tulemust enne salvestamist. Kirjelduse kirjutamise ja pildi loomise kulud kannavad neid taotlev organisatsioon ja meeskond.",
     "title": "Agendi leht",
     "intro": "Kõik ühe agendi kohta on tema lehel kuues vahekaardil. Inimene, kes agenti haldab, muudab kohapeal ja iga muudatus salvestub kohe; igaüks teine näeb samu vahekaarte ainult lugemiseks.",
     "items": [

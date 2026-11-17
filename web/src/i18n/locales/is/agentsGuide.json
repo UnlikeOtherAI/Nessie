@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Veldu blýantinn á andlitsmynd umboðsmanns til að hlaða upp mynd eða búa til krúttlega andlitsmynd með OpenAI. Forskoðaðu hana áður en þú vistar. Gerð lýsingarinnar og myndarinnar er gjaldfærð á stofnunina og teymið sem biðja um þær.",
     "title": "Síða umboðsmannsins",
     "intro": "Allt um einn umboðsmann er á síðu hans, í flipum. Sá sem stýrir umboðsmanninum breytir honum á staðnum og hver breyting vistast um leið og hún er gerð; aðrir sjá sömu flipa í skrifvörðu formi.",
     "items": [

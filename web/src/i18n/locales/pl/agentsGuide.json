@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Wybierz ołówek przy portrecie agenta, aby przesłać obraz lub wygenerować uroczy portret za pomocą OpenAI. Obejrzyj podgląd przed zapisaniem. Koszt napisania opisu i wygenerowania obrazu ponoszą organizacja i zespół, które o nie proszą.",
     "title": "Strona agenta",
     "intro": "Wszystko o jednym agencie znajduje się na jego stronie, w sześciu kartach. Osoba zarządzająca agentem edytuje na miejscu, a każda zmiana zapisuje się od razu; pozostali widzą te same karty tylko do odczytu.",
     "items": [

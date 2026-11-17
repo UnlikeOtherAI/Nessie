@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Pilih pensil pada potret agen untuk mengunggah gambar atau membuat potret lucu dengan OpenAI. Pratinjau sebelum menyimpan. Penulisan deskripsi dan pembuatan gambar dibebankan kepada organisasi dan tim yang memintanya.",
     "title": "Halaman agen",
     "intro": "Semua tentang satu agen ada di halamannya, dalam enam tab. Orang yang mengelola agen mengedit langsung di halaman, dan setiap perubahan tersimpan saat dibuat; orang lain melihat tab yang sama dalam mode hanya-baca.",
     "items": [

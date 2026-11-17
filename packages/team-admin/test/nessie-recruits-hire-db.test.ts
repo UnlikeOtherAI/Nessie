@@ -103,6 +103,47 @@ const withRecruitDeps = async (
 const item = <K extends NessieRecruitSetupItem['kind']>(items: readonly NessieRecruitSetupItem[], kind: K) =>
   items.find((entry): entry is Extract<NessieRecruitSetupItem, { kind: K }> => entry.kind === kind)
 
+for (const succeeds of [true, false]) {
+  dbTest(`a fresh hire requests a team-billed portrait; provider success=${succeeds}`, async () => {
+    await withPublisher('recruit-portrait', async (prisma, seed) => {
+      await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {
+        let renders = 0
+        const failures: unknown[] = []
+        deps.avatarGeneration = {
+          config: { apiKey: 'lk_portrait_fixture', baseUrl: 'https://ledger.unlikeotherai.com/v1/openai' },
+          imageRequest: async (url, init) => {
+            renders++
+            assert.equal(url.pathname, '/v1/openai/images/generations')
+            assert.match(JSON.parse(String(init.body)).prompt, /cute/)
+            return succeeds ? new Response(JSON.stringify({ data: [{
+              b64_json: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
+            }] })) : new Response('provider unavailable', { status: 503 })
+          },
+          ledgerIdentity: { requestHeaders: async (usage) => {
+            assert.equal(usage.organizationId, seed.organization.id)
+            assert.equal(usage.teamId, seed.teamA.id)
+            assert.equal(usage.userId, seed.owner.id)
+            return {}
+          } },
+          modelClient: { chatResult: async (messages) => {
+            const context = JSON.parse(String(messages[1]?.content))
+            assert.equal(context.agentPurpose, SALES_DIRECTOR_INSTRUCTIONS.slice(0, 6_000))
+            return { text: 'A cute Sales Director portrait.' }
+          } },
+          onFailure: (error) => failures.push(error),
+        }
+        const actor = seed.actor(seed.owner.id, 'member', seed.teamA.id)
+        const hired = await hireNessieRecruit(prisma, deps, actor, KEY)
+        const agent = await prisma.agent.findUniqueOrThrow({ where: { id: hired.agentId } })
+        assert.equal(Boolean(agent.avatarAttachmentId), succeeds)
+        assert.equal(failures.length, succeeds ? 0 : 1)
+        assert.equal((await hireNessieRecruit(prisma, deps, actor, KEY)).created, false)
+        assert.equal(renders, 1, 'reopening a hired agent never incurs another image charge')
+      }))
+    })
+  })
+}
+
 dbTest('a hire makes an ordinary marked team agent from the definition, and a second hire opens it', async () => {
   await withPublisher('recruit-hire', async (prisma, seed) => {
     await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {

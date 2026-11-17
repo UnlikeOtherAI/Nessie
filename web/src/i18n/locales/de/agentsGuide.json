@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Wählen Sie den Stift am Agentenporträt, um ein Bild hochzuladen oder mit OpenAI ein niedliches Porträt zu erstellen. Sehen Sie es sich vor dem Speichern an. Das Verfassen der Bildbeschreibung und die Bilderstellung werden der anfragenden Organisation und dem Team berechnet.",
     "title": "Die Seite des Agenten",
     "intro": "Alles über einen Agenten steht auf seiner Seite, verteilt auf sechs Tabs. Wer den Agenten verwaltet, bearbeitet direkt vor Ort, und jede Änderung wird sofort gespeichert; alle anderen sehen dieselben Tabs schreibgeschützt.",
     "items": [

@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Valitse agentin muotokuvan kynä ladataksesi kuvan tai luodaksesi söpön muotokuvan OpenAI:lla. Esikatsele se ennen tallentamista. Kuvauksen kirjoittaminen ja kuvan luominen laskutetaan niitä pyytävältä organisaatiolta ja tiimiltä.",
     "title": "Agentin sivu",
     "intro": "Kaikki yhdestä agentista on sen sivulla kuudella välilehdellä. Agentin hallinnoija muokkaa sitä paikan päällä, ja jokainen muutos tallentuu heti; muut näkevät samat välilehdet vain luettavina.",
     "items": [

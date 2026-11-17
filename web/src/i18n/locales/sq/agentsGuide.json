@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Zgjidhni lapsin te portreti i një agjenti për të ngarkuar një figurë ose për të krijuar një portret të këndshëm me OpenAI. Shikojeni para se ta ruani. Shkrimi i përshkrimit dhe krijimi i figurës i faturohen organizatës dhe ekipit që i kërkojnë.",
     "title": "Faqja e agjentit",
     "intro": "Çdo gjë për një agjent është në faqen e tij, në gjashtë skeda. Një person që e menaxhon agjentin redakton drejtpërdrejt, dhe çdo ndryshim ruhet sapo bëhet; çdokush tjetër i sheh të njëjtat skeda vetëm për lexim.",
     "items": [

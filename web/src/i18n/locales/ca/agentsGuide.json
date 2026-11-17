@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Selecciona el llapis del retrat d’un agent per pujar una imatge o generar un retrat adorable amb OpenAI. Previsualitza’l abans de desar-lo. La redacció de la descripció i la generació de la imatge es facturen a l’organització i a l’equip que les sol·liciten.",
     "title": "La pàgina de l'agent",
     "intro": "Tot sobre un agent és a la seva pàgina, en sis pestanyes. Una persona que gestiona l’agent l’edita directament, i cada canvi es desa tan bon punt es fa; les altres persones veuen les mateixes pestanyes només de lectura.",
     "items": [

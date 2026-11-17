@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Seleziona la matita sul ritratto di un agente per caricare un’immagine o generare un ritratto carino con OpenAI. Visualizza l’anteprima prima di salvarlo. La scrittura della descrizione e la generazione dell’immagine sono addebitate all’organizzazione e al team richiedenti.",
     "title": "La pagina dell’agente",
     "intro": "Tutto ciò che riguarda un agente si trova nella sua pagina, in sei schede. Chi gestisce l’agente modifica direttamente sul posto, e ogni modifica viene salvata appena fatta; tutti gli altri vedono le stesse schede in sola lettura.",
     "items": [

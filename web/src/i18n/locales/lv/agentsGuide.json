@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Atlasiet zīmuli uz aģenta portreta, lai augšupielādētu attēlu vai ar OpenAI izveidotu mīlīgu portretu. Pirms saglabāšanas apskatiet priekšskatījumu. Apraksta rakstīšanas un attēla izveides izmaksas tiek iekasētas no organizācijas un komandas, kas tos pieprasa.",
     "title": "Aģenta lapa",
     "intro": "Viss par vienu aģentu atrodas tā lapā, sešās cilnēs. Persona, kas pārvalda aģentu, rediģē uz vietas, un katra izmaiņa tiek saglabāta, tiklīdz tā veikta; citi redz tās pašas cilnes tikai lasīšanai.",
     "items": [

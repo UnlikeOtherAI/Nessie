@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Resim yüklemek veya OpenAI ile sevimli bir portre oluşturmak için ajanın portresindeki kalemi seçin. Kaydetmeden önce önizleyin. Açıklamanın yazılması ve resmin oluşturulması, bunları talep eden kuruluşa ve ekibe faturalandırılır.",
     "title": "Ajanın sayfası",
     "intro": "Bir ajanla ilgili her şey, altı sekmeden oluşan sayfasındadır. Ajanı yöneten kişi yerinde düzenler ve her değişiklik yapıldığı anda kaydedilir; diğer herkes aynı sekmeleri salt okunur görür.",
     "items": [

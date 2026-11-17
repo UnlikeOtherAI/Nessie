@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Válassza az ügynök portréján a ceruzát kép feltöltéséhez vagy egy aranyos portré készítéséhez az OpenAI segítségével. Mentés előtt nézze meg az előnézetet. A leírás megírásának és a kép elkészítésének költségét a kérő szervezet és csapat viseli.",
     "title": "Az ügynök oldala",
     "intro": "Egy ügynökről minden az oldalán található, hat lapon. Aki kezeli az ügynököt, helyben szerkeszti, és minden módosítás azonnal mentődik; mindenki más ugyanazokat a lapokat csak olvashatja.",
     "items": [

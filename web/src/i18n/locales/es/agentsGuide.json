@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Selecciona el lápiz del retrato de un agente para subir una imagen o generar un retrato adorable con OpenAI. Revísalo antes de guardarlo. La redacción de la descripción y la generación de la imagen se cobran a la organización y al equipo que las solicitan.",
     "title": "La página del agente",
     "intro": "Todo lo relativo a un agente está en su página, en seis pestañas. Quien gestiona el agente edita directamente en ella, y cada cambio se guarda al hacerlo; los demás ven las mismas pestañas en modo de solo lectura.",
     "items": [

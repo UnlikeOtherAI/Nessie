@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Velg blyanten på en agents portrett for å laste opp et bilde eller generere et søtt portrett med OpenAI. Forhåndsvis det før du lagrer. Utforming av beskrivelsen og generering av bildet belastes organisasjonen og teamet som ber om dem.",
     "title": "Agentens side",
     "intro": "Alt om én agent ligger på siden, i seks faner. Den som administrerer agenten redigerer på stedet, og hver endring lagres med en gang; alle andre ser de samme fanene skrivebeskyttet.",
     "items": [
