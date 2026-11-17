@@ -71,7 +71,7 @@ defaults taken in this plan.
    role system: a parent is an organisation admin (the first is its owner), a
    child is a member marked as a child, and any other grown-up (a grandparent,
    an aunt, an uncle) is an ordinary member.
-6. **Fixed plans from 9 a month, with top-ups (ruling).** See "Plans and
+6. **Three fixed plans from 9.99 a month, with top-ups (ruling).** See "Plans and
    usage" below.
 7. **Family sign-up starts on the family website** and ends in the app's
    sign-in at `/app/login`. The site passes `intent=family` and the visitor's
@@ -94,7 +94,8 @@ defaults taken in this plan.
 
 ## Plans and usage
 
-Ondrej's ruling: fixed plans, starting at £9, $9 or €9 a month for a family.
+Ondrej's ruling: fixed plans, starting at £9.99, $9.99 or €9.99 a month for a
+family.
 Two adults are always included; every further adult is a seat at £1, $1 or €1
 a month on top. Children are not charged for (this plan's reading; the ruling
 names only adults). A plan must cover what the family's helpers cost in tokens
@@ -103,7 +104,7 @@ family's usage goes past that, they are told they are using it a lot and need
 a bigger plan. Credit top-ups are offered as they are for work teams.
 
 How this plan reads the rule: a plan priced P covers model cost up to
-P ÷ 1.3 in a month (about £6.92 on the £9 plan). Reaching it does not charge
+P ÷ 1.3 in a month (about £7.68 on the £9.99 plan). Reaching it does not charge
 anything by itself.
 
 - **Before the limit.** At a threshold UOA sets, parents see one reminder
@@ -125,16 +126,20 @@ anything by itself.
   ([customer billing](../../standards/customer-billing.md),
   [payment admission](../../standards/payment-admission.md)).
 
-### Proposed plans (awaiting Ondrej)
+### The plans (ruling)
 
-Ondrej asked for higher plans up to about 35, credits equal to the money
-paid, and automatic or manual top-ups above that.
+Ondrej set the three plans on 17 November, after an earlier proposal of 9, 19
+and 35:
 
 | Plan | A month (£, $ or €) | Helper credit each month | For |
 | --- | --- | --- | --- |
-| Family | 9 | 9 | Everyday use: chat, lists, calendar, a homework session most days |
-| Family Plus | 19 | 19 | Two or more children on homework daily, the weekly shop ordered |
-| Family Max | 35 | 35 | A large, busy family with helpers ordering and chasing daily |
+| Family | 9.99 | 9.99 | Everyday use: chat, lists, calendar, a homework session most days |
+| Family Plus | 34.99 | 34.99 | Children on homework every day, the weekly shop ordered, paperwork chased |
+| Family Max | 99.99 | 99.99 | A large, busy family with helpers working for everyone daily |
+
+Ruled: credit is the equivalent of the money paid, so it differs by currency,
+and everything above a plan is a top-up, automatic or by hand. The rest of
+this list is how this plan applies those rulings:
 
 - **Credit equals money.** Every pound, dollar or euro paid, for a plan, a
   seat or a top-up, becomes the same amount of helper credit in that
@@ -145,20 +150,19 @@ paid, and automatic or manual top-ups above that.
   stays until it is used, and is spent after the plan's.
 - **Moving up.** Changing plan mid-month charges the difference and adds the
   difference in credit at once. Moving down takes effect at the next renewal.
-- **Above Family Max there is no bigger plan.** A family tops up by hand (5,
-  10 or 20) or turns on automatic top-ups: 10 each time credit runs out, up
-  to a monthly limit the parent sets, with a notice each time.
+- **Top-ups on every plan.** By hand (5, 10 or 20), or automatic: 10 each
+  time credit runs out, up to a monthly limit the parent sets, with a notice
+  each time. Above Family Max there is no bigger plan, only top-ups.
 - **A nudge, never a switch.** If a family's top-ups in two months running
   cost more than the next plan would have, a parent is told the next plan is
   cheaper. Nothing changes plan by itself.
 - **Extra adults** are 1 a month each on every plan, and that 1 is credit too.
 
-Three plans because each roughly doubles the one before, which is a
-difference a family can feel; a fourth step between them would mostly add a
-decision. `mockups/j-plans.html` shows them.
+The landing page shows all three plans. `mockups/j-plans.html` shows them in
+the app.
 
-Not yet decided: these names and prices, and whether a currency follows the
-billing region or the visitor's country.
+Not yet decided: whether a currency follows the billing region or the
+visitor's country, and the top-up amounts.
 
 ## The family shell
 
@@ -421,11 +425,9 @@ on 2. Tranche 1 needs the UOA changes agreed first.
 
 ## Open decisions, with the default taken
 
-1. **The bigger plans.** Ruled: plans start at 9 a month, go up to about 35,
-   carry credit equal to the money paid, and above the top plan a family tops
-   up by hand or automatically. Proposed: Family 9, Family Plus 19, Family Max
-   35 ("Plans and usage"). Until Ondrej agrees them the landing page shows
-   only "From £9 a month".
+1. **Top-up amounts and automatic top-up.** Ruled: top-ups by hand or
+   automatic above a plan. Default: 5, 10 or 20 by hand; automatic adds 10 each
+   time, up to a limit the parent sets.
 2. **Children and the trial.** Default: children are free and unlimited, and
    the first week is free. The landing page says both.
 3. **Open sign-up.** Default: families can sign up without an invitation,

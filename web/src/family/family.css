@@ -835,25 +835,62 @@
   background: #fff;
 }
 
-.f-price-grid {
+.f-plans {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 56px;
-  align-items: center;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 40px;
 }
 
-.f-price {
-  max-width: 420px;
-  margin-inline: auto;
-  padding: 30px;
+.f-plan {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  padding: 26px;
 }
 
-.f-price h3 {
+.f-plan-first {
+  border: 2.5px solid var(--f-blue);
+}
+
+.f-plan h3 {
   color: var(--f-muted);
   font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.f-plan-text {
+  flex: 1;
+  margin-top: 8px;
+  color: var(--f-muted);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.f-every {
+  margin-top: 18px;
+  padding: 26px;
+  border-radius: 24px;
+  background: var(--f-cream);
+}
+
+.f-every h3 {
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.f-every .f-included {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 14px 0 16px;
+}
+
+.f-every p {
+  margin-top: 6px;
+  color: var(--f-muted);
+  font-size: 15.5px;
+  line-height: 1.5;
 }
 
 .f-price-amount {
@@ -864,7 +901,7 @@
 
 .f-price-amount strong {
   color: var(--f-ink);
-  font-size: 56px;
+  font-size: 46px;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -886,13 +923,6 @@
 
 .f-check {
   color: var(--f-green);
-}
-
-.f-price-usage {
-  margin-top: 16px;
-  color: var(--f-muted);
-  font-size: 14.5px;
-  line-height: 1.5;
 }
 
 /* Questions */
@@ -1200,10 +1230,13 @@
   .f-menu { display: inline-block; }
   .f-header-actions { margin-inline-start: auto; }
 
+  .f-plans {
+    grid-template-columns: 1fr;
+  }
+
   .f-hero-grid,
   .f-feature,
   .f-parents-grid,
-  .f-price-grid,
   .f-start-grid {
     grid-template-columns: 1fr;
     gap: 36px;
@@ -1254,6 +1287,7 @@
   .f-cal-name { width: 40px; }
   .f-cal-event { font-size: 13px; }
   .f-start-form { padding: 22px 18px; }
+  .f-every .f-included { grid-template-columns: 1fr; }
   .f-counters { grid-template-columns: 1fr; }
   .f-footer-inner { flex-direction: column; align-items: flex-start; }
 }
