@@ -1,5 +1,42 @@
 # Agent page statement budget on Minis
 
+## Run 6: grant audience parity
+
+Merged integration `9cbc39e874` with merge commit `810395a2d6`. Its SQL compiler,
+DB export and explicit closure-type fixes are retained unchanged.
+
+The reviewed defect is real: `knowledge-user-read-facts.ts:36,57` limits channel
+memberships to material IDs, while the ordinary disclosure viewer reads all
+selected-team memberships (`disclosure-viewer.ts:137`). The grant reader matches
+channel audiences against that viewer's channel scopes
+(`disclosure-access.ts:74,479`). A grant to an otherwise unnamed private channel
+was therefore missed by the prepared path.
+
+`canReadAgentMessage` now keeps the bounded viewer for direct access and an exact
+grant-absence proof only. If the basis is not directly held and a live candidate
+exists (or absence cannot be proved for this exact subject), it calls the same
+live disclosure check as `/status`, without the narrower prepared facts. No grant
+issuer, audience, freshness or team check changes.
+
+The PostgreSQL parity test adds a user-scoped latest message, a channel-addressed
+message grant and a private audience channel not named by the material. It checks
+withholding without audience membership, equality after joining that audience,
+and withholding after revocation. Each case logs its actual page SQL count when
+the orchestrator runs it. The original four-reader twelve/four assertions remain.
+
+For the granted reader, the source-derived count changes from **12** (incorrectly
+withheld) to **30**: base 9, grant absence 1, reader channel/project/team lookup 3,
+reader scopes 4, grant ledgers 2, issuer channel/project/team lookup 3, issuer org
+mode 1, issuer local proof 3, issuer scopes 4. The two project/team lookups each
+include Prisma's selected `Project.teams` relation statement. No-membership and
+revoked cases are expected at **19** and **10** respectively. These are source
+counts, not measurements; the live-grant budget exception below remains open.
+
+Run 6 checks on Minis: focused ESLint exit **0**, two-file TypeScript syntax check
+exit **0**, and `git diff --check` exit **0**. No typecheck, package/database test,
+Turbo task, build or browser was run. The new parity result and counts remain
+unverified until integrated qualification.
+
 The request context owns all page facts. The table is the allocation for the
 joined implementation. Each entry is one emitted SQL statement, including its
 nested relations. Counts below are source-derived, not a database test result.

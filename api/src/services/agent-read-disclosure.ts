@@ -113,9 +113,19 @@ export const canReadAgentMessage = async (
     const viewer = await visibility.preparedViewer(message.basisScopes)
     if (viewer.kind === 'user' && viewer.userId === visibility.userId && viewer.teamId === message.owningTeamId
       && viewerSatisfiesBasis(message.basisScopes, viewer)) return true
-    readFacts = { organizationId: visibility.organizationId, userId: visibility.userId,
+    // Material-scoped channel membership proves direct reach, but is incomplete
+    // for a message grant addressed to another channel this person belongs to.
+    // With any live candidate (or no absence proof), use the single endpoint's
+    // canonical live viewer for this message, including its grant audiences.
+    const absence = await visibility.preparedGrantAbsence?.()
+    const covered = absence?.organizationId === visibility.organizationId && absence.subjects.some(subject =>
+      subject.messageId === message.id && subject.agentId === message.agentId
+      && subject.channelId === message.thread.channelId)
+    if (absence && covered && !absence.anyLiveGrant) readFacts = {
+      organizationId: visibility.organizationId, userId: visibility.userId,
       channelId: message.thread.channelId, owningTeamId: message.owningTeamId, viewer,
-      grantAbsence: visibility.preparedGrantAbsence }
+      grantAbsence: async () => absence,
+    }
   }
 
   return canUserReadDisclosureBasis(prisma, {

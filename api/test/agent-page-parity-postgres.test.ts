@@ -136,4 +136,44 @@ databaseTest('page preserves every endpoint outcome for owner, admin, read-only 
     assert.ok(measurements.every(row => row.uoaCalls === 0), 'local reads never call UOA')
     assert.deepEqual(measurements.filter(row => row.queries > 12), [], 'twelve SQL queries per page request')
     assert.ok(measurements.find(row => row.reader === 3)!.queries <= 4, 'denied reader stops in four statements')
+
+    // Live-grant revalidation is the budget exception recorded in the trace;
+    // report it separately, preserving the strict four-reader budget above.
+    await t.test('a message grant to an unnamed audience channel preserves status parity', async () => {
+      actor = actors[2]!
+      const audience = await prisma.channel.create({ data: { organizationId: organization.id,
+        projectId: project.id, teamId: team.id, label: 'Grant audience', slug: `audience-${randomUUID()}`,
+        type: 'standard', visibility: 'private' } })
+      const membership = await prisma.channelMember.create({ data: { channelId: audience.id, userId: users[2]! } })
+      const thread = await prisma.thread.create({ data: { channelId: channel.id, title: 'Grant status' } })
+      const latestAt = new Date(Date.now() + 60_000)
+      const message = await prisma.message.create({ data: { agentId: agent.id, threadId: thread.id,
+        role: 'assistant', content: 'Shared through the separate audience.', createdAt: latestAt } })
+      // The reader does not hold the author's user scope. Neither the message's
+      // material nor its destination names the separate audience channel.
+      await prisma.messageBasisScope.create({ data: { organizationId: organization.id,
+        messageId: message.id, scopeType: 'user', scopeId: users[0]! } })
+      const grant = await prisma.disclosureGrant.create({ data: { organizationId: organization.id,
+        messageId: message.id, grantedByUserId: users[0]!, audienceKind: 'channel', audienceId: audience.id } })
+      const compare = async (label: string, readable: boolean) => {
+        const measured = await count(() => app.inject({ url: `/api/agents/${agent.id}/page` }))
+        const separate = await app.inject({ url: `/api/agents/${agent.id}/status` })
+        console.log('agent page grant-audience SQL measurement', { label, queries: measured.queries,
+          uoaCalls: measured.uoaCalls })
+        assert.equal(separate.statusCode, 200, separate.body)
+        assert.equal(measured.result.statusCode, 200, measured.result.body)
+        const status = separate.json().data
+        // Establish that the oracle really reads the message only through this grant.
+        assert.equal(status.lastActivityAt === latestAt.toISOString(), readable, label)
+        assert.deepEqual(measured.result.json().data.status, status, label)
+        assert.equal(measured.uoaCalls, 0, 'this local grant reader never calls UOA')
+      }
+      // A live candidate without audience membership must still withhold.
+      await prisma.channelMember.delete({ where: { id: membership.id } })
+      await compare('not an audience member', false)
+      await prisma.channelMember.create({ data: { channelId: audience.id, userId: users[2]! } })
+      await compare('member of the otherwise unnamed grant audience', true)
+      await prisma.disclosureGrant.update({ where: { id: grant.id }, data: { revokedAt: new Date() } })
+      await compare('revoked grant', false)
+    })
   })
