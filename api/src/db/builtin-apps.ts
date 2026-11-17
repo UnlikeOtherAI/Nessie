@@ -47,8 +47,7 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     vendor: 'Google',
     integration: 'google-workspace',
     authMethod: 'oauth2',
-    shortDescription: 'Lets the agents you talk to search and read your Gmail, write drafts and organise '
-      + 'messages. Nessie asks you before anything is sent.',
+    shortDescription: 'Your agents search, read and draft your Gmail. Nessie asks before anything is sent.',
     longDescription: 'Connect your Google account on the Google Workspace page and choose what agents may do. '
       + 'With reading on, the agents you talk to can search your mail, read threads and open attachments. With '
       + 'drafting on, they write and edit drafts and send them as you, and Nessie asks you before each one goes. '
@@ -68,8 +67,7 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     vendor: 'Google',
     integration: 'google-workspace',
     authMethod: 'oauth2',
-    shortDescription: 'Lets the agents you talk to read your Google Calendar, find free time, and create, '
-      + 'change or answer events.',
+    shortDescription: 'Your agents read your Google Calendar, find free time and manage your events.',
     longDescription: 'Connect your Google account on the Google Workspace page and choose what agents may do. '
       + 'The agents you talk to can list your calendars, read events and see when you are free. With calendar '
       + 'changes on, they create, update and cancel events and answer invitations for you.\n\n'
@@ -88,7 +86,7 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     vendor: 'Google',
     integration: 'google-workspace',
     authMethod: 'oauth2',
-    shortDescription: 'Lets your Personal Assistant create Google Meet links and start calls with them.',
+    shortDescription: 'Your Personal Assistant creates Google Meet links and starts calls with them.',
     longDescription: 'Connect your Google account on the Google Workspace page and allow it to create Meet '
       + 'links. Your Personal Assistant can then make a Google Meet link when you ask for one, or start a call '
       + 'in a channel and ring its members with that link.\n\n'
@@ -107,8 +105,7 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     vendor: 'Microsoft',
     integration: 'microsoft-365',
     authMethod: 'oauth2',
-    shortDescription: 'Brings your Outlook mail into Nessie, so a new message can wake your Personal '
-      + 'Assistant to review it. Nessie reads mail and never sends it.',
+    shortDescription: 'Your assistant reviews new Outlook mail. Nessie reads your mail and never sends it.',
     longDescription: 'Sign in with Microsoft on the Microsoft 365 page. Nessie then imports your new mail every '
       + 'few minutes, and an Email received trigger can wake your Personal Assistant to review a message when it '
       + 'arrives.\n\n'
