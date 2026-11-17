@@ -58,7 +58,8 @@ window.localStorage.setItem('nessie.admin.token', 'app-recovery-evaluation')
 // Every read here is the session read, and the shell starts from boot, which carries the same session.
 const session = {
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
-  context: { bootstrapMode: false, organizationId: '44444444-4444-4444-8444-444444444444', projectId: '44444444-4444-4444-8444-4444444444a1', teamId: '44444444-4444-4444-8444-4444444444a2' },
+  context: { bootstrapMode: false, organizationId: '44444444-4444-4444-8444-444444444444',
+    projectId: '44444444-4444-4444-8444-4444444444a1', teamId: '44444444-4444-4444-8444-4444444444a2' },
   session: { issuedAt: '2026-09-30T00:00:00.000Z', sessionId: 'app-recovery-evaluation' },
   user: { displayName: 'Requester', email: 'fixture@example.test', id: '55555555-5555-4555-8555-555555555555', roleIds: ['member'], superAdmin: false },
 } as unknown as MeResponse

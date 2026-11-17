@@ -92,7 +92,8 @@ window.localStorage.setItem('nessie.admin.token', 'finance-cards-connect')
 const session = {
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
   context: {
-    bootstrapMode: false, organizationId: '44444444-4444-4444-8444-444444444444', projectId: '44444444-4444-4444-8444-4444444444a1', teamId: '44444444-4444-4444-8444-4444444444a2',
+    bootstrapMode: false, organizationId: '44444444-4444-4444-8444-444444444444',
+    projectId: '44444444-4444-4444-8444-4444444444a1', teamId: '44444444-4444-4444-8444-4444444444a2',
   },
   session: { issuedAt: '2026-10-05T00:00:00.000Z', sessionId: 'finance-cards-connect' },
   user: {

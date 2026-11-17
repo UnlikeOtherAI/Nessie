@@ -21,7 +21,8 @@ const session = {
 }
 const routeSession = async (context) => {
   await context.route('**/api/auth/me', async (route) => route.fulfill({ json: { data: session } }))
-  await context.route('**/api/shell/boot*', async (route) => route.fulfill({ json: { data: shellBootFixture(session) } }))
+  await context.route('**/api/shell/boot*', async (route) =>
+    route.fulfill({ json: { data: shellBootFixture(session) } }))
 }
 const admin = await startAdmin()
 const browser = await launchBrowser()
