@@ -33,7 +33,7 @@ export const createAgentPageOperations = (deps: RouteDeps): AgentPageOperations 
   publication: async read => {
     const scope = await read.scope()
     if (!scope) return agentNotFound()
-    return getAgentStorePublication(deps.prisma, createAgentStoreDeps(deps, read.knowledgeViewer),
+    return getAgentStorePublication(deps.prisma, createAgentStoreDeps(deps, read.knowledgeViewer, read),
       read.actor, read.agentId,
       { scope, live: await read.live() })
   },

@@ -1,6 +1,6 @@
 import { ExecutorInferenceSourceSchema, LOCAL_CLI_ENGINES, LocalCliEngineSchema, type AuthorizedActionContext,
   DEFAULT_AGENT_MODEL_TIER, type AgentModelOption } from '@nessie/schemas'
-import type { PrismaClient } from '@prisma/client'
+import type { Agent, PrismaClient } from '@prisma/client'
 import { resolveOrganisationModel, listSubscriptionModelOptions } from '@nessie/team-admin'
 import { parseSubscriptionProviderColumn, findSubscriptionAdapter, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { RouteDeps } from '../routes/types.js'
@@ -63,6 +63,8 @@ const optionalDisplayNames = (...args: Parameters<typeof fundingDisplayNames>) =
 
 export const readAgentModelFunding = async (prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { agentId: string; systemManaged: boolean; teamId: string | null;
+    agent?: Pick<Agent, 'modelTier' | 'model' | 'provider' | 'modelSubscriptionId'
+      | 'localInferenceBindingId' | 'ownerUserId'> | null;
     subscriptionSecrets?: SubscriptionSecretStore | null; includeOptions?: boolean },
   deps: FundingDisplayDeps) => {
   const userId = actor.actor.actorId
@@ -77,7 +79,8 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
       ? optionalDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }, deps)
       : Promise.resolve({}),
     !input.includeOptions || input.systemManaged
-      ? prisma.agent.findUnique({ where: { id: input.agentId },
+      ? input.agent !== undefined ? Promise.resolve(input.agent)
+        : prisma.agent.findUnique({ where: { id: input.agentId },
         select: { modelTier: true, model: true, provider: true, modelSubscriptionId: true,
           localInferenceBindingId: true, ownerUserId: true } }) : Promise.resolve(null),
   ])
@@ -117,7 +120,10 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     source: 'subscription', selectionDisabled: input.includeOptions && !options.some((option) =>
       option.modelSubscriptionId === subscriptionId && option.model === named.model),
     modelSubscriptionId: subscriptionId,
-    ...await optionalDisplayNames(prisma, actor, { supplierUserId: named.supplierUserId, teamId: input.teamId }, deps),
+    // Supplier attribution belongs to the opened picker, alongside its options.
+    // A cold About read must not consult the UOA roster or directory.
+    ...(input.includeOptions ? await optionalDisplayNames(prisma, actor,
+      { supplierUserId: named.supplierUserId, teamId: input.teamId }, deps) : {}),
   } : null
   const displayModel = current ?? localDisplay
     ?? (sharedAgent?.provider && sharedAgent.model

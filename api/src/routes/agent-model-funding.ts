@@ -22,9 +22,9 @@ const Query = z.object({ teamId: z.string().uuid().optional() }).strict()
 
 export const readAgentFundingTarget = async (deps: RouteDeps, actor: AuthorizedActionContext,
   agentId: string, queryTeamId?: string, read?: AgentPageRead) => {
-  const agent = await deps.prisma.agent.findFirst({ where: { id: agentId, deletedAt: null,
+  const agent = await (read?.agentFacts() ?? deps.prisma.agent.findFirst({ where: { id: agentId, deletedAt: null,
     OR: [{ organizationId: actor.tenant.organizationId }, { organizationId: null, systemManaged: true }] },
-    select: { id: true, systemManaged: true, teamId: true } })
+    select: { id: true, systemManaged: true, teamId: true } }))
   if (!agent || (!agent.systemManaged
     && !await (read?.accessible() ?? deps.isAgentAccessibleToActor(actor, agentId)))) return agentNotFound()
   const teamId = agent.teamId ?? queryTeamId ?? actor.tenant.teamId ?? null
@@ -41,6 +41,7 @@ export const readAgentFunding = async (deps: RouteDeps, actor: AuthorizedActionC
   const { agent, teamId } = await readAgentFundingTarget(deps, actor, agentId, undefined, read)
   return AgentModelFundingSchema.parse(await readAgentModelFunding(deps.prisma, actor, {
     agentId, systemManaged: agent.systemManaged, teamId, subscriptionSecrets: deps.subscriptionSecrets,
+    ...(read ? { agent: await read.agentFacts() } : {}),
   }, deps))
 }
 
