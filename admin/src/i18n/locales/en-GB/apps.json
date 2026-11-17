@@ -393,7 +393,7 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Messages and channels from your Slack workspace."
+        "description": "Agents search and read your imported Slack messages."
       },
       "jira": {
         "name": "Jira",
@@ -606,6 +606,21 @@
       "label": "{{app}} company ID",
       "help": "The number {{app}} shows as your company ID, such as {{example}}.",
       "invalid": "Enter only the company ID, such as {{example}}."
+    },
+    "account_id": {
+      "label": "{{app}} account ID",
+      "help": "The ID {{app}} shows for your account, such as {{example}}.",
+      "invalid": "Enter only the account ID, such as {{example}}."
+    },
+    "phone_number_id": {
+      "label": "{{app}} phone number ID",
+      "help": "The ID {{app}} shows for the phone number, not the number itself, such as {{example}}.",
+      "invalid": "Enter only the phone number ID, such as {{example}}."
+    },
+    "manager_account_id": {
+      "label": "{{app}} manager account ID",
+      "help": "Only if you reach the account through a manager account: the manager account’s ID, such as {{example}}.",
+      "invalid": "Enter the manager account ID, such as {{example}}."
     }
   }
 }

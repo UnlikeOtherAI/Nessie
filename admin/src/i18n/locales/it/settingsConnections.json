@@ -770,7 +770,7 @@
       },
       "slack": {
         "name": "Slack",
-        "about": "I messaggi Slack vengono importati per le automazioni e il tuo Chief of Staff.",
+        "about": "Nessie importa i tuoi messaggi Slack perché gli agenti con cui parli possano cercarli e leggerli. Non pubblica nulla su Slack.",
         "community": "L’app Slack della community è anche in Tutte le app. Non serve per un account collegato qui.",
         "company": "Non ancora disponibile: ogni persona collega il proprio account Slack.",
         "project": "Non disponibile: un account Slack appartiene a una persona.",

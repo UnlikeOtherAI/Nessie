@@ -152,7 +152,9 @@ export const buildApiAppRequest = (
   for (const [path, value] of Object.entries(fixed.body)) setAtPath(body, path.split('.'), value)
   const hasBody = Object.values(operation.input).some((property) => property.in === 'body')
     || Object.keys(fixed.body).length > 0
-  return { url: url.toString(), method: operation.method, bodyFormat: operation.bodyFormat, ...(hasBody ? { body } : {}) }
+  return {
+    url: url.toString(), method: operation.method, bodyFormat: operation.bodyFormat, ...(hasBody ? { body } : {}),
+  }
 }
 
 /** A credential the sender can place: printable, no spaces, bounded. */

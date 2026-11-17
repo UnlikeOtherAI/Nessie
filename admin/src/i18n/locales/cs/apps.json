@@ -393,7 +393,7 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Zprávy a kanály z vašeho pracovního prostoru Slack."
+        "description": "Agenti prohledávají a čtou vaše importované zprávy ze Slacku."
       },
       "jira": {
         "name": "Jira",
@@ -607,6 +607,21 @@
       "label": "ID firmy v {{app}}",
       "help": "Číslo, které {{app}} uvádí jako ID vaší firmy, například {{example}}.",
       "invalid": "Zadejte jen ID firmy, například {{example}}."
+    },
+    "account_id": {
+      "label": "ID účtu v {{app}}",
+      "help": "ID, které {{app}} uvádí u vašeho účtu, například {{example}}.",
+      "invalid": "Zadejte jen ID účtu, například {{example}}."
+    },
+    "phone_number_id": {
+      "label": "ID telefonního čísla v {{app}}",
+      "help": "ID, které {{app}} uvádí u telefonního čísla, ne samotné číslo, například {{example}}.",
+      "invalid": "Zadejte jen ID telefonního čísla, například {{example}}."
+    },
+    "manager_account_id": {
+      "label": "ID manažerského účtu v {{app}}",
+      "help": "Jen pokud k účtu přistupujete přes manažerský účet: ID manažerského účtu, například {{example}}.",
+      "invalid": "Zadejte ID manažerského účtu, například {{example}}."
     }
   }
 }
