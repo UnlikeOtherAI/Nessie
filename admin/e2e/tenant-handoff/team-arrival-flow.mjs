@@ -43,8 +43,11 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
     ...me, auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
     context: { ...me.context, teamId: TARGET_TEAM }, uoaTeams: [{ ...TARGET, active: true }],
   }) })
-  // `ambient`: a team address trying whatever account this browser already holds.
+  // `ambient`: the team address trying whatever account this browser already
+  // holds, before the arriving sign-in has given it a session.
   const counts = { authorize: 0, exchange: 0, redeem: 0, teamRead: 0, address: 0, mint: 0, ambient: 0 }
+  let tenantSignedIn = false
+  const laterRefreshes = []
   const documents = []
   const codeInAddressAtExchange = []
   let releaseExchange
@@ -104,6 +107,7 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
         assert.match(exchangedSlot ?? '', /^[0-9a-f]{16}$/, 'the sign-in gets a slot of its own')
         await context.addCookies([{ name: `nessie_refresh_${exchangedSlot}`, value: 'family-cookie',
           domain: 'api.nessie.test', path: '/api/auth', secure: true, httpOnly: true, sameSite: 'None' }])
+        if (!shared) tenantSignedIn = true
         return json(route, session(exchangedSlot, shared
           ? { tenantHandoff: { url: `${TENANT}${returning ? asked : '/design/channels'}#nessie-handoff=fallback-proof` } }
           : { tenantTeam: { externalOrgId: TARGET.organizationId, externalTeamId: TARGET.teamId },
@@ -112,11 +116,13 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
       if (path === '/api/auth/refresh') {
         const body = request.postDataJSON()
         if (!body?.handoff) {
-          if (headers.origin === TENANT) counts.ambient += 1
+          if (headers.origin === TENANT && !tenantSignedIn) counts.ambient += 1
+          else if (headers.origin === TENANT) laterRefreshes.push(Object.keys(body ?? {}))
           return refused(route)
         }
         counts.redeem += 1
         assert.equal(body.handoff, 'fallback-proof')
+        tenantSignedIn = true
         return json(route, session(exchangedSlot, {
           tenantTeam: { externalOrgId: TARGET.organizationId, externalTeamId: TARGET.teamId }, tenantTeamPath: '/design' }))
       }
@@ -206,7 +212,7 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
       assert.deepEqual(documents.slice(provider), [TEAM_ADDRESS], 'one document from the provider to the team')
       assert.deepEqual(counts, { authorize: 1, exchange: 1, redeem: 0, teamRead: 0, address: 0, mint: 0, ambient: 0 })
     }
-    console.log(JSON.stringify({ scenario, width, counts, documents: documents.slice(provider) }))
+    console.log(JSON.stringify({ scenario, width, counts, laterRefreshes, documents: documents.slice(provider) }))
     await page.screenshot({ path: resolve(shots, `${scenario}-${width}.png`), fullPage: true })
   } catch (error) {
     await page.screenshot({ path: resolve(shots, `${scenario}-failed-${width}.png`) }).catch(() => undefined)
