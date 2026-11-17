@@ -111,8 +111,7 @@ const THINKING_WORDS = { deep: 'Deep thinking', quick: 'Quick thinking' } as con
  * models, else null (create, or a move off a personal model).
  */
 export const assertAgentModelTierAdmitted = async (
-  prisma: Pick<PrismaClient, 'installationSetting' | 'organization' | 'organizationMember' | 'scopedSetting'
-    | 'team' | 'teamMember'>,
+  prisma: PrismaClient,
   input: AgentModelTierSources & {
     chooser: ModelLevelChooser
     organizationId: string

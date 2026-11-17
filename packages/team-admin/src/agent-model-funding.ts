@@ -77,11 +77,7 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
     await assertAgentModelTierAdmitted(prisma, {
       chooser: {
         userId: supplierUserId,
-        sourceActor: live.entitlements.kind === 'uoa' ? {
-          ...input.actor,
-          actor: { ...input.actor.actor, roles: [live.entitlements.organizationRole] },
-          actionContext: { ...input.actor.actionContext, uoaTeamRoles: { ...live.entitlements.teamRoles } },
-        } : input.actor,
+        sourceActor: input.actor,
         ...(live.entitlements.kind === 'uoa'
           ? { isOrganizationAdmin: isAdminRole(live.entitlements.organizationRole) }
           : {}),

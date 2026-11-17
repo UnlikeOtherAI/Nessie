@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { consumeActorHumanAuthority } from '@nessie/runtime'
 import {
   AGENT_MODEL_TIERS,
   DEFAULT_AGENT_MODEL_TIER,
@@ -73,11 +74,12 @@ export const isStricterThanOrganisation = (
  * reads for a direct message's managers. A platform super user is not one by
  * that flag alone.
  *
- * Bound organisations use only the admitted actor's UOA organisation and team
- * roles. Local membership rows answer only for an install without an IdP.
+ * Bound organisations consume the actor's process-local admission receipt and
+ * use its UOA roles, never captured role fields or local membership copies.
+ * Local membership rows answer only for an install without an IdP.
  */
 export const isModelLevelAdmin = async (
-  prisma: Pick<PrismaClient, 'organization' | 'organizationMember' | 'team' | 'teamMember'>,
+  prisma: PrismaClient,
   input: {
     organizationId: string
     teamId: string | null
@@ -96,13 +98,19 @@ export const isModelLevelAdmin = async (
     if (actor?.actor.actorType !== 'user' || actor.actor.actorId !== input.userId
       || actor.tenant.organizationId !== input.organizationId
       || actor.actionContext.uoaIdentity?.organizationId !== organization.externalOrgId) return false
-    if (isAdminRole(actor.actor.roles?.[0])) return true
+    const decision = await consumeActorHumanAuthority(prisma, actor)
+    if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
+      || decision.entitlements.organizationId !== input.organizationId
+      || decision.entitlements.userId !== input.userId) return false
+    const entitlements = decision.entitlements
+    if (isAdminRole(entitlements.organizationRole)) return true
     if (!input.teamId) return false
     const team = await prisma.team.findFirst({
       select: { externalTeamId: true },
       where: { id: input.teamId, externalOrgId: organization.externalOrgId, externalTeamId: { not: null } },
     })
-    return !!team?.externalTeamId && isAdminRole(actor.actionContext.uoaTeamRoles?.[team.externalTeamId])
+    return entitlements.teamIds.includes(input.teamId)
+      && !!team?.externalTeamId && isAdminRole(entitlements.teamRoles[team.externalTeamId])
   }
   const organisationAdmin = input.isOrganizationAdmin ?? isAdminRole((await prisma.organizationMember.findFirst({
     select: { role: true },
