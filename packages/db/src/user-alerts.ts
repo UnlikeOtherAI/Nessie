@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { COMMS_CUSTOMER_ATTENTION_REASONS } from '@nessie/schemas'
 import { alertReaderWhere, alertAdministratorWhere, type UserAlertVisibilityInput } from './user-alert-authority.js'
 import { readerAlertsWhere } from './user-alert-bounds.js'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
@@ -391,6 +392,13 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
         },
         clientsConversationStillPaused('agent_needs_help', input.organizationId),
         clientsConversationStillPaused('auto_replies_paused', input.organizationId),
+        {
+          // A customer run's alert (docs/standards/clients-records.md): replies go on, so it shows while
+          // nobody, or the reader as its assignee, has taken the conversation over.
+          OR: COMMS_CUSTOMER_ATTENTION_REASONS.map((reason) => ({ metadata: { path: ['reason'], equals: reason } })),
+          AND: [{ OR: [null, input.userId].map((assignedUserId) =>
+            ({ commsConversation: { is: { organizationId: input.organizationId, assignedUserId } } })) }],
+        },
       ],
     },
     {

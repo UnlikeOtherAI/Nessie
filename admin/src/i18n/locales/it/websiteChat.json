@@ -10,7 +10,9 @@
       "removed": "Rimossa",
       "refused": "Attivo su {{domain}} · un sito è stato rifiutato (passo 4)",
       "noFolders": "Attivo su {{domain}} · nessuna cartella da cui rispondere (passo 3)",
-      "hidden": "Disattivato · non visibile su nessun sito (passaggio 5)"
+      "hidden": "Disattivato · non visibile su nessun sito (passaggio 5)",
+      "noAgent": "Nessun agente risponde ancora ai visitatori (passo 3)",
+      "noAgentLive": "Attivo su {{domain}} · nessun agente risponde ai visitatori (passo 3)"
     },
     "removedBody": "Questa chat del sito è stata rimossa. Le sue conversazioni restano nella posta in arrivo.",
     "openInbox": "Apri la posta in arrivo",

@@ -66,6 +66,11 @@ const cleanUp = async (fixture: WorkerMetaFixture, agentId: string) => {
   for (const { id } of conversations) {
     await prisma.queueJob.deleteMany({ where: { idempotencyKey: { contains: id } } })
   }
+  // Each stored customer message queues its screening, keyed by the message.
+  const messages = await prisma.commsMessage.findMany({ where: { conversation: { organizationId } },
+    select: { id: true } })
+  await prisma.queueJob.deleteMany({ where: {
+    idempotencyKey: { in: messages.map(({ id }) => `comms-message-screening:${id}`) } } })
   const threadIds = threads.map((thread) => thread.id)
   await prisma.runThreadPendingMessage.deleteMany({ where: { threadId: { in: threadIds } } })
   await prisma.task.deleteMany({ where: { agentId } })

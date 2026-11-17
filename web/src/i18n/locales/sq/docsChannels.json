@@ -29,7 +29,7 @@
       "Te <strong>Bëjeni tuaj</strong>, zgjidhni ngjyrën, ikonën, cepin, tekstin e butonit dhe mesazhin e mirëseardhjes.",
       "Hapni <strong>Gjuhët dhe përkthimet</strong>. Zgjidhni <strong>Në Nessie</strong> për të futur përkthime për çdo gjuhë, përfshirë etiketat dhe mesazhet e formularit, ose <strong>Në faqen time</strong> për të lidhur çelësat ekzistues të përkthimit. Shembulli i lidhjes i shpjegon zhvilluesit si të lidhë përkthyesin e faqes. Gjuha automatike ndjek fillimisht faqen, pastaj shfletuesin; përkthimet që mungojnë përdorin gjuhën rezervë ose tekstin e integruar.",
       "Te <strong>Para se të shkruajnë</strong>, vendosni nëse do të kërkoni një emër dhe email, dhe nëse vizitorët duhet të pranojnë kushtet tuaja.",
-      "Te <strong>Kush përgjigjet</strong>, shtoni personat që u përgjigjen, dhe te <strong>Përgjigjet nga këto dosje</strong>, dosjet e Dokumenteve nga të cilave agjenti mund të përgjigjet. Pa asnjë dosje, çdo bisedë shkon te ekipi juaj.",
+      "Te <strong>Kush përgjigjet</strong>, shtoni personat që përgjigjen, zgjidhni agjentin që u përgjigjet vizitorëve dhe, te <strong>Përgjigjet nga këto dosje</strong>, dosjet e Dokumenteve nga të cilat mund të përgjigjet. Udhëzimet e agjentit për këtë bisedë caktohen gjithashtu aty. Pa dosje, çdo bisedë shkon te ekipi juaj.",
       "Te <strong>Mbajeni të sigurt</strong>, shtoni faqen tuaj te <strong>Faqet e lejuara</strong> dhe caktoni sa përgjigje automatike në ditë mund të dërgojë.",
       "Te <strong>Vendoseni në faqen tuaj</strong>, shtypni <strong>Kopjo kodin</strong> dhe ngjiteni rreshtin në faqen tuaj, pak përpara etiketës së mbylljes së trupit."
     ],
@@ -37,7 +37,8 @@
       "Faqja shfaq <strong>Aktiv në …</strong> pasi flluska ngarkohet në faqen tuaj. Mesazhet arrijnë në kutinë hyrëse të Klientëve.",
       "Te <strong>Show on</strong>, zgjidhni telefon, tablet dhe/ose kompjuter. Fillimisht janë zgjedhur të tre; hiqni të gjitha shenjat për ta fshehur bisedën kudo. Zgjedhja varet nga gjerësia e shfletuesit: telefon nën 768 px, tablet 768–1023 px, kompjuter nga 1024 px. Pamja paraprake e dizajnit mbetet e dukshme.",
       "Gjithçka në faqen e dizajnit ruhet ndërsa e ndryshoni. Për ta ndryshuar bisedën më vonë, hapeni nga <strong>Kanalet</strong>, ose shtypni <strong>Cilësimet e kanalit</strong> në inbox kur shfaq vetëm këtë bisedë.",
-      "Për ta hequr flluskën nga faqja juaj, çaktivizoni <strong>Shfaq në faqen tuaj</strong> te <strong>Vendoseni në faqen tuaj</strong>. Zhduket brenda pak minutash dhe bisedat e saj mbeten në kutinë hyrëse."
+      "Për ta hequr flluskën nga faqja juaj, çaktivizoni <strong>Shfaq në faqen tuaj</strong> te <strong>Vendoseni në faqen tuaj</strong>. Zhduket brenda pak minutash dhe bisedat e saj mbeten në kutinë hyrëse.",
+      "Sa kohë asnjë agjent nuk u përgjigjet vizitorëve, statusi i faqes thotë <strong>No agent answers visitors yet</strong>, dhe ekipi juaj u përgjigjet të gjitha bisedave në kutinë hyrëse."
     ],
     "figure": {
       "alt": "Faqja e hartimit të bisedës së faqes, me hapat në të majtë dhe një pamje të drejtpërdrejtë të flluskës dhe panelit të bisedës në të djathtë.",
@@ -79,12 +80,30 @@
     "title": "Zgjidhni kush përgjigjet",
     "text": [
       "Në faqen e një kanali, <strong>Kush mund t’i përgjigjet</strong> liston personat: një <strong>Përgjigjës</strong> lexon dhe u përgjigjet, një <strong>Menaxher</strong> vendos edhe kush ka qasje dhe si është konfiguruar kanali. Shtypni <strong>Shto një person</strong>, zgjidhni një <strong>Rol</strong> dhe shtypni <strong>Shto qasjen</strong>.",
-      "Nën <strong>Agjentët</strong>, shtypni <strong>Zgjidh një agjent</strong>, zgjidhni rolin e tij dhe shtypni <strong>Shto agjentin</strong>. Një agjent për kanal harton ose përgjigjet. Çdokush në ekip mund ta marrë përsipër një bisedë nga ai kurdo."
+      "Nën <strong>Agjentët</strong>, shtypni <strong>Zgjidh një agjent</strong>, zgjidhni rolin e tij dhe shtypni <strong>Shto agjentin</strong>. Një agjent për kanal harton ose përgjigjet. Çdokush në ekip mund ta marrë përsipër një bisedë nga ai kurdo.",
+      "Çdo agjent në një kanal mund ta lexojë: bisedat e kanalit, mesazhet e tij në çdo listë të Kutisë së daljes, edhe të dërguarat, dhe grupet e tij të përhapjes. I lexon kur dikush e kërkon dhe në punën e tij të planifikuar.",
+      "Kur askush në kanal nuk harton ose nuk përgjigjet, zgjedhësi i agjentit ofron <strong>Ose punësoni Drejtorin e shitjeve që ofron Nessie</strong>. Shihni <hire>Punësoni një agjent që ofron Nessie</hire>."
     ],
     "figure": {
       "alt": "Seksioni Agjentët i faqes së një kanali, me një agjent të vendosur të përgjigjet automatikisht dhe tri rolet për të zgjedhur.",
       "caption": "Çdo agjent në një kanal ka një rol, nga ndihma kur kërkohet deri te përgjigjja automatike."
     }
+  },
+  "instructions": {
+    "title": "I thoni agjentit si të përgjigjet në këtë kanal",
+    "text": [
+      "Një agjent që harton ose përgjigjet në një kanal ka një kuti nën rolin e tij: <strong>Udhëzime për përgjigjet ndaj klientëve në këtë kanal</strong>. Shkruani aty çfarë vlen vetëm për këtë kanal, si toni, çfarë të ofrojë dhe kur ta kalojë te një person. Udhëzimet e vetë agjentit vazhdojnë të vlejnë."
+    ],
+    "steps": [
+      "Hapni faqen e kanalit dhe gjeni agjentin te <strong>Agjentët</strong>. Në një bisedë në faqe interneti është te hapi <strong>Kush përgjigjet</strong>.",
+      "Jepini <strong>Drafte për miratim</strong> ose <strong>Përgjigjet automatikisht</strong>, ose <strong>Draft</strong> te emaili. Kutia shfaqet nën rol.",
+      "Shkruani udhëzimet. Ruhen ndërsa shkruani."
+    ],
+    "after": [
+      "Agjenti i merr sa herë që mbërrin një mesazh klienti në këtë kanal, të ndara nga ajo që shkroi klienti. Nuk i arrijnë askund tjetër.",
+      "Mund të jenë deri në 4 000 karaktere. Zbrazni kutinë për t’i hequr.",
+      "<strong>Qasja</strong> e agjentit, te <strong>Kanalet Clients</strong>, liston çdo kanal ku është dhe nëse ka udhëzime aty."
+    ]
   },
   "services": {
     "title": "Lejoni klientët të kërkojnë gjëra",

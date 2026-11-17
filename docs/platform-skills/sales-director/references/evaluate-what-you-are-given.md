@@ -6,15 +6,24 @@ good for and what it cannot tell you. Report that back in a few lines.
 
 ## Reading it
 
-- A file attached in chat: `attachment_list`, then `attachment_read`.
-- A saved Excel file: `kb_workbook_read` returns at most 25 rows and 16
-  columns per call. Read the header row first, then bands from the start,
-  middle and end.
-- To count and filter a large table, import it with `sheet_create` and use
-  `sheet_describe`, `sheet_filter` and `sheet_find`.
+- A file attached in chat: `attachment_list`, then `attachment_read`, which
+  shows 12,000 characters a call.
+- An Excel file saved in Documents: `kb_workbook_read` returns at most 25
+  rows and 16 columns per call. Read the header row first, then bands from
+  the start, middle and end.
+- To count and filter a table, import it with `sheet_create` and use
+  `sheet_describe`, `sheet_filter` and `sheet_find`. A CSV becomes a
+  spreadsheet only up to 10,000 cells, rows times columns. Ask for anything
+  larger as an Excel file of 16 MB or less. After importing, check with
+  `sheet_describe` that the rows arrived; a failed import still returns a
+  page.
+- You read, write and sort at most 10,000 cells a call, and you cannot join
+  two files or remove duplicates across a large one. For a file of tens of
+  thousands of rows, say what you need cut from it and ask a person to do
+  that in a spreadsheet program first.
 - The team's CRM: `clients_crm_read` with `catalog`, then `schema`, then
-  `list` and `get`. It needs a grant and a person present in the
-  conversation.
+  `list` and `get`. It needs a grant, and either a person present or a
+  run you scheduled with one.
 
 A count taken from a sample is an estimate. Say so when you report it.
 

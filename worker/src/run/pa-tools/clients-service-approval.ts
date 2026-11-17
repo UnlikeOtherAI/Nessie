@@ -65,7 +65,7 @@ const serviceApprovers = async (prisma: PrismaClient, endpointId: string, grante
 }
 
 /** A UOA-bound team's roster, read as the run's actor; without one only the request's own thread gets the card. */
-const approverAudience = async (
+export const approverAudience = async (
   context: BuiltinToolRuntimeContext,
   organizationId: string,
 ): Promise<PreparedTeamMembershipSnapshot | undefined> => {
@@ -87,7 +87,8 @@ const cardContent = (request: ServiceApprovalRequest): string => [
   ...Object.entries(request.input).map(([name, value]) => `- ${name}: ${JSON.stringify(value)}`),
 ].join('\n')
 
-const announce = async (
+/** Best-effort realtime announcement of posted approval cards; the rows are the durable surface. */
+export const announce = async (
   context: BuiltinToolRuntimeContext,
   organizationId: string,
   content: string,

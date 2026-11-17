@@ -38,7 +38,7 @@
       },
       {
         "term": "发件箱工具",
-        "meaning": "<strong>准备客户消息</strong>、<strong>读取退回的消息</strong>和<strong>重写客户消息</strong>。它们将消息放入发件箱；其中任何一项都不会发送。"
+        "meaning": "<strong>Prepare Client Messages</strong>、<strong>Read The Outbox</strong>和<strong>Rewrite Client Messages</strong>。它们将消息放入发件箱，读取其中的每个列表，并重写你退回的内容；其中任何一项都不会发送。"
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "团队的 CRM。参阅<crm>联系人与 CRM</crm>。",
       "在“客户”中有一个消息将从其发出的电子邮件渠道或电话号码。参阅<channels>客户渠道</channels>。",
       "一位组织所有者或管理员，用于授予只有他们才能授予的工具权限。"
+    ]
+  },
+  "hire": {
+    "title": "或者聘用销售总监",
+    "text": [
+      "你也可以不在下一步自己创建智能体，而是聘用 Nessie 提供的<strong>销售总监</strong>。它遵循 Nessie 的销售方法，并在每次任务开始时读取该方法。它会成为你团队的普通共享智能体，你可以修改它。"
+    ],
+    "steps": [
+      "打开<strong>管理后台</strong> › <strong>智能体商店</strong>，在<strong>由 Nessie 提供</strong>下的<strong>销售总监</strong>卡片上按下<strong>聘用</strong>。",
+      "在它的页面上完成<strong>开始使用</strong>：将它添加到项目的对话中，在客户渠道上给它一个角色，允许它进行调研，并让它读取客户记录。每一行都会打开设置该项的位置。",
+      "然后按下面的步骤，给它文档中的列表和任务。"
+    ],
+    "after": [
+      "在 Nessie 发布销售方法之前，卡片会显示销售总监尚不可用，无法聘用。有关聘用和每一行的更多内容：<hire>聘用 Nessie 提供的智能体</hire>。"
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "打开<strong>管理后台</strong> › <strong>客户</strong>，然后选择消息将从其发出的电子邮件渠道或电话号码。",
       "在<strong>智能体</strong>下，按下<strong>选择智能体</strong>并选中它。在电子邮件渠道上，选择<strong>按需</strong>：“在被询问时阅读并起草。请自行检查电子邮件并按下发送。”在其他渠道上，相同的角色称为<strong>应要求提供帮助</strong>。",
       "按下<strong>添加智能体</strong>。保留已在回复该渠道的任何智能体；此智能体只会在被询问时提供帮助。",
-      "在智能体的<strong>权限</strong>选项卡中，搜索工具中的 <strong>client</strong>，并检查<strong>准备客户消息</strong>、<strong>读取退回的消息</strong>和<strong>重写客户消息</strong>是否已开启。"
+      "在智能体的<strong>权限</strong>选项卡中，搜索工具中的 <strong>client</strong>，并检查<strong>Prepare Client Messages</strong>、<strong>Read The Outbox</strong>和<strong>Rewrite Client Messages</strong>是否已开启。"
     ],
     "after": [
       "工具和渠道是两个独立的步骤。若工具已开启，但智能体并未加入该渠道，它就无处准备消息。",
@@ -151,7 +165,7 @@
       "如有需要，可编辑文字，然后发送、安排发送，或留给负责该渠道的人员处理。"
     ],
     "after": [
-      "文字有误？请附上备注，使用<strong>退回给智能体…</strong>。智能体会通过<strong>读取退回的消息</strong>阅读它，并返回标记为<strong>已重写</strong>的重写版本。",
+      "文字有误？请附上备注，使用<strong>退回给智能体…</strong>。智能体会通过<strong>Read The Outbox</strong>阅读它，并返回标记为<strong>已重写</strong>的重写版本。",
       "依据有误，例如行或公司错误？重写只会更改主题、正文和理由，而不会更改依据。请按下<strong>跳过</strong>，告诉智能体哪里出了错，并请它将替代消息作为新请求来准备，同时在理由中说明它替代的是哪条消息。旧请求已经占用了该地址，不会再次接受。被跳过的消息会保留在<strong>已跳过</strong>下；它只是被搁置，并未删除。"
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "值得了解的事项",
     "items": [
-      "准备消息不会发送任何内容。只有能够在该渠道上作答的人员，才能发送其消息。",
+      "准备消息不会发送任何内容。团队中的每个人都可以阅读发件箱，但只有能够在该渠道上作答的人员，才能发送其消息。",
       "智能体的<strong>权限</strong>选项卡中的<strong>检查权限</strong>，会用平实的语言说明它可以访问什么，以及原因。",
       "除非其模型运行在你自己的电脑上，否则智能体的调研使用其模型，并消耗你团队的积分：参阅<localModels>你自己电脑上的 AI 模型</localModels>。",
-      "发件箱消息每次只针对一个人。若要将同一消息发送给整个列表，请使用外展批次：参阅<outreach>外展与发件箱</outreach>。"
+      "发件箱消息每次只针对一个人。若要将同一消息发送给整个列表，请使用外展批次：参阅<outreach>外展与发件箱</outreach>。",
+      "智能体会读取其渠道发件箱的每个列表，包括已发送的消息、是否送达，以及客户是否回复。它的计划任务也可以读取客户，所以每周回顾不需要任何人在场。",
+      "发件箱中是电子邮件和短信。在 Facebook 或 Instagram 上向企业发送的第一条消息，则改由团队的浏览器发出，此时你在项目的对话中与智能体一起操作。智能体会向你展示账户和确切的文字，只有在你同意后才发送。Nessie 在发送前不会再次询问，所以请在同意之前读一遍文字。它一次只发送一条，从不批量发送，也不按计划发送。团队的浏览器需要所有者或管理员授权：请参阅<browsers>带浏览器的智能体</browsers>。"
     ]
   }
 }

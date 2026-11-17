@@ -12,6 +12,7 @@ import {
 
 import { resolveContactIdentity } from './comms-contact-identity.js'
 import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
+import { queueCommsMessageScreening } from './comms-records.js'
 
 /*
  * A website visitor's message into Clients (docs/plans/2026-10-16-website-chat/
@@ -208,6 +209,7 @@ const storeMessage = async (tx: Tx, endpoint: Endpoint, input: {
     select: { id: true },
   })
   if (crm) await queueCommsCrmSuggestionReview(tx, message.id)
+  await queueCommsMessageScreening(tx, message.id)
   const [oldest, newest, current] = await Promise.all([
     tx.commsMessage.findFirst({
       where: { conversationId, kind: 'inbound', importedAt: null, repliedAt: null, noReplyNeededAt: null },

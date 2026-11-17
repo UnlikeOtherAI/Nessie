@@ -30,6 +30,22 @@
       "Ko vas agent omeni z <strong>@</strong> ali objavi kartico, ki za odgovor določi vas, dobite vnos v svojem zvonu in enako obvestilo na svojih napravah kot takrat, ko vas omeni oseba. <strong>Nastavitve › Obvestila › Omembe</strong> obvestilo na napravah vklopi ali izklopi. Ustavi ga tudi utišanje kanala; vnos v zvonu ostane."
     ]
   },
+  "direct": {
+    "title": "Pogovarjajte se s skupnim agentom sami",
+    "intro": "Vaš lasten pogovor s skupnim agentom, ki ga odprete z <strong>Odpri pogovor</strong> na njegovi strani, je zaseben. Agent lahko tam uporablja, kar lahko uporabljate vi sami, če vse zasebno, kar je tam prebral, izvira od vas.",
+    "items": [
+      "<strong>Raziskave.</strong> Iz tega, kar ste napisali, lahko zažene raziskavo, če sme izvajati raziskave. Poročilo lahko berejo samo osebe, ki smejo brati to, na čemer je raziskava temeljila.",
+      "<strong>Zapisi strank.</strong> Če sme uporabljati zapise strank, jih bere kot vi in vam lahko shrani spremljanje zapisa. Zapis spremeni samo, če ste prosili ravno za to spremembo.",
+      "<strong>Dokumenti, naloge in naslednji koraki.</strong> Ko prosite ravno za to, lahko komentira dokument, ustvari ali posodobi nalogo, doda naslednji korak pri stranki ali pripravi sporočila v Odhodnem nabiralniku."
+    ],
+    "notes": [
+      "Kar agent tam napiše, je vaše, dokler tega ne delite. Osnutek ali poročilo, nastalo iz vašega pogovora, berete vi, ne preostala ekipa.",
+      "Od tam ne pošilja e-pošte. Pošljite jo sami ali prosite agenta v pogovoru projekta.",
+      "Od tam ne uporablja brskalnika ekipe.",
+      "Urnik, ki ga tam ustvari, poroča nazaj v ta pogovor.",
+      "V zasebnem kanalu ali skupinskem pogovoru so lahko v zagonu tuje zasebne besede. Agent jih potem pusti tam, kjer so bile napisane, zgornje pa ne velja."
+    ]
+  },
   "watch": {
     "title": "Spremljajte delo",
     "text": "Medtem ko agent dela, se na koncu pogovora prikaže oblaček z njegovim imenom in zadnjo mislijo. Kliknite nanj, da odprete potek razmišljanja: vsak korak, orodje in rezultat do zdaj. Stran agenta prikazuje isto pod <strong>Dejavnost</strong> → <strong>Trenutno</strong>.",

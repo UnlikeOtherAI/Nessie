@@ -30,6 +30,22 @@
       "Wenn ein Agent Sie mit <strong>@</strong> erwähnt oder eine Karte sendet, auf die Sie antworten sollen, erhalten Sie einen Eintrag in Ihrer Glocke und dieselbe Benachrichtigung auf Ihren Geräten wie bei der Erwähnung durch eine Person. <strong>Einstellungen › Benachrichtigungen › Erwähnungen</strong> schaltet die Benachrichtigung auf den Geräten ein oder aus. Auch das Stummschalten des Kanals beendet sie; der Eintrag in Ihrer Glocke bleibt."
     ]
   },
+  "direct": {
+    "title": "Allein mit einem geteilten Agenten sprechen",
+    "intro": "Ihre eigene Unterhaltung mit einem geteilten Agenten, die Sie auf seiner Seite mit <strong>Unterhaltung öffnen</strong> beginnen, ist nur für Sie sichtbar. Dort kann der Agent nutzen, was Sie selbst nutzen könnten, solange alles Private, was er dort gelesen hat, von Ihnen stammt.",
+    "items": [
+      "<strong>Recherche.</strong> Er kann aus Ihrem Text eine Recherche starten, wenn er Recherchen ausführen darf. Den Bericht können nur Personen lesen, die lesen dürfen, worauf die Recherche beruhte.",
+      "<strong>Kundendatensätze.</strong> Darf er Kundendatensätze nutzen, liest er sie als Sie und kann für Sie eine Beobachtung auf einem Datensatz speichern. Einen Datensatz ändert er nur, wenn Sie genau diese Änderung verlangt haben.",
+      "<strong>Dokumente, Tickets und nächste Schritte.</strong> Wenn Sie genau das verlangen, kann er ein Dokument kommentieren, ein Ticket erstellen oder aktualisieren, einen nächsten Schritt für einen Kunden hinzufügen oder Nachrichten in der Outbox vorbereiten."
+    ],
+    "notes": [
+      "Was der Agent dort schreibt, gehört Ihnen, bis Sie es teilen. Ein Entwurf oder Bericht aus Ihrer Unterhaltung ist für Sie lesbar, nicht für den Rest des Teams.",
+      "Er sendet von dort keine E-Mail. Senden Sie sie selbst oder bitten Sie den Agenten in der Unterhaltung eines Projekts.",
+      "Er nutzt von dort nicht den Browser des Teams.",
+      "Ein Zeitplan, den er dort anlegt, meldet sich in dieser Unterhaltung zurück.",
+      "In einem privaten Kanal oder einer Gruppenunterhaltung können private Worte anderer im Lauf stecken. Dann behält der Agent sie dort, wo sie geschrieben wurden, und das Obige gilt nicht."
+    ]
+  },
   "watch": {
     "title": "Bei der Arbeit zusehen",
     "text": "Während ein Agent arbeitet, zeigt eine Sprechblase am Ende der Unterhaltung seinen Namen und seinen jüngsten Gedanken. Wählen Sie sie aus, um den Denkverlauf zu öffnen: jeden bisherigen Schritt, jedes Werkzeug und jedes Ergebnis. Die Seite des Agenten zeigt dasselbe unter <strong>Aktivität</strong> → <strong>Gerade jetzt</strong>.",

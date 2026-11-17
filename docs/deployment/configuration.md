@@ -218,6 +218,22 @@ an ad hoc FX policy or introduce tariff/subscription administration. See the
 [production provider ledger](../testing/clients-sms-production-provider.md) for
 official sources, recovery semantics and verification limits.
 
+### Rollout switches
+
+`NESSIE_CLIENTS_WRITERS` is a temporary rollout switch read by the API and the
+worker through `@nessie/config` (`rollout.clientsWriters`). Exactly `on`
+enables it; any other value, and an unset variable, leaves it off. Production
+leaves it off.
+
+With it off, nothing writes a Clients value that the previous build rejects
+([readers ship before writers](../standards/horizontal-scaling/overview.md)):
+no agent can be given the Reads only role on a channel, Outbox items do not
+carry `canChange`, a customer's run is not offered `clients_record`, a flagged
+message raises no alert, and a schedule does not store a carried-authority
+digest, so unattended reads that need one ask to be authorised again. Tests
+turn it on for the behaviour they test. The next release removes the switch
+and turns these writers on for good.
+
 ### At-rest encryption rotation
 
 This is a deliberate **machine-only operator maintenance capability**; it has no

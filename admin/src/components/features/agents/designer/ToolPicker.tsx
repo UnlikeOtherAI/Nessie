@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CLIENTS_SERVICE_REQUEST_TOOL_ID, CLIENTS_SERVICES_TOOL_ID } from '@nessie/schemas'
+import { CLIENTS_RECORD_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID, CLIENTS_SERVICES_TOOL_ID } from '@nessie/schemas'
 import type {
   DesignerToolCatalogQuery,
   DesignerToolGroup,
@@ -143,6 +143,7 @@ const ToolRow = ({
   const inert = readOnly || tool.locked === true || included
   // A channel grants its services' two tools (docs/standards/clients-services.md); the row says so.
   const channelGranted = tool.key === CLIENTS_SERVICES_TOOL_ID || tool.key === CLIENTS_SERVICE_REQUEST_TOOL_ID
+    || tool.key === CLIENTS_RECORD_TOOL_ID
   // An explicit DeepCRM row says why it is off, and only while it is.
   const caption = included ? t('overhaul.checklistIncluded') : channelGranted ? t('overhaul.channelServiceGranted')
     : tool.deepCrm?.access === 'explicit' && !enabled

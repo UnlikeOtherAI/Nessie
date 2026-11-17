@@ -614,11 +614,13 @@
     "error": "Agents couldn't be loaded.",
     "empty": "No agents answer this channel yet.",
     "modes": {
+      "read": "Reads only",
       "on_request": "Helps when asked",
       "draft": "Drafts for approval",
       "auto": "Replies automatically"
     },
     "modeHelp": {
+      "read": "Reads the conversations, the Outbox and the outreach on this channel. It never answers, drafts or prepares messages.",
       "on_request": "Reads and drafts when somebody asks it. A person approves anything it sends.",
       "draft": "Drafts a reply to every new message. A person approves each one.",
       "auto": "Answers new messages on its own."
@@ -648,12 +650,19 @@
     "questionTools": "Agent tools",
     "emailIntro": "Agents prepare replies for {{label}}. Review proposed emails and send them yourself.",
     "emailModes": {
+      "read": "Reads only",
       "on_request": "On request",
       "draft": "Draft"
     },
     "emailModeHelp": {
+      "read": "Reads the mail on this account and what is prepared from it. It never answers or drafts.",
       "on_request": "Reads and drafts when asked. Review the email and press Send yourself.",
       "draft": "Prepares replies to new messages. Review each email and press Send yourself."
+    },
+    "instructions": {
+      "label": "Instructions for replies to customers on this channel",
+      "placeholder": "For example: answer briefly and warmly. When someone asks about prices for more than ten people, offer a call.",
+      "help": "They reach the agent when a customer’s message arrives, kept apart from what the customer wrote. Up to 4,000 characters."
     }
   },
   "agentLine": {
@@ -1106,6 +1115,74 @@
         "expired": "Not approved in time"
       },
       "open": "Open"
+    }
+  },
+  "records": {
+    "by": "{{agent}}: {{what}}",
+    "outcome": "outcome {{outcome}}",
+    "outcomes": {
+      "interested": "interested",
+      "not_now": "not now",
+      "not_a_fit": "not a fit",
+      "wants_a_call": "wants a call",
+      "won": "won",
+      "complaint": "complaint",
+      "spam": "spam",
+      "other": "other"
+    },
+    "note": "kept a note",
+    "notify": "alerted the team: {{reason}}",
+    "notifyReasons": {
+      "hot_lead": "hot lead",
+      "complaint": "complaint",
+      "needs_review": "needs a look"
+    },
+    "returnAt": "comes back {{time}}",
+    "returned": "came back {{time}}",
+    "stage": {
+      "proposed": "proposes moving {{client}} to “{{stage}}”",
+      "done": "Moved {{client}} to “{{stage}}”"
+    },
+    "followUp": {
+      "proposed": "proposes a next step for {{client}}: “{{title}}”, assigned to {{assignee}}, due {{date}}",
+      "done": "Next step created for {{client}}: “{{title}}”, assigned to {{assignee}}, due {{date}}"
+    },
+    "status": {
+      "applied": "Done",
+      "scheduled": "Scheduled",
+      "woke": "Done",
+      "dropped": "Did not come back",
+      "awaiting_approval": "Waiting for a person",
+      "declined": "Cancelled",
+      "expired": "Nobody decided in time",
+      "failed": "Could not be applied"
+    },
+    "approve": "Approve",
+    "cancel": "Cancel",
+    "decideError": "That did not go through. Try again, or open the card in the agent’s activity.",
+    "flagged": "Check this message before replying. It may contain instructions aimed at the agent.",
+    "stageFrom": "proposes moving {{client}} from “{{from}}” to “{{to}}”",
+    "thisClient": "this client",
+    "unknownAssignee": "a person whose name could not be read",
+    "suggestion": "Agent suggestion based on the customer’s message.",
+    "waitingForResponder": "Waiting for a person who answers this channel",
+    "assigneeUnknown": "The assignee’s name could not be read, so this cannot be approved here.",
+    "openRecord": "Open the client record",
+    "loading": "Loading…",
+    "cardFallback": "The agent proposed a change to a client record. Open the conversation in the Inbox to see it.",
+    "failures": {
+      "person_required": "Only a person can apply this, so nothing was applied.",
+      "other_team": "It was approved from another team, so nothing was applied.",
+      "presser_not_on_channel": "The person who approved does not answer this channel, so nothing was applied.",
+      "malformed": "The proposal could not be read, so nothing was applied.",
+      "no_record": "The customer is no longer linked to a client record, so nothing was applied.",
+      "no_stage_field": "The client record has no stage to change.",
+      "unknown_stage": "The client record has no stage with that name.",
+      "crm_confirmation": "The CRM did not confirm the change. Check the client record.",
+      "record_changed": "The conversation now points at a different client record, so nothing was applied.",
+      "cancelled": "A person cancelled it.",
+      "expired": "Nobody decided within a day.",
+      "crm_refused": "The CRM refused the change. Check the client record."
     }
   }
 }

@@ -43,7 +43,27 @@
     "privateAgent": "Only its owner can use this agent.",
     "sharedAgent": "Everyone in the team can use this agent.",
     "visibilityFixed": "That was chosen when the agent was created and cannot be changed.",
-    "whoMayChange": "Who may change it"
+    "whoMayChange": "Who may change it",
+    "clientsChannels": {
+      "title": "Clients channels",
+      "intro": "The customer channels this agent works on in this team. Its role and instructions are set on each channel’s page.",
+      "loading": "Loading Clients channels…",
+      "error": "Clients channels couldn’t be loaded.",
+      "empty": "This agent isn’t on any Clients channel in this team.",
+      "openChannels": "Open Channels",
+      "instructionsSet": "Has instructions",
+      "noInstructions": "No instructions",
+      "folders": "Answers from: {{folders}}",
+      "noFolders": "No folders to answer from",
+      "dailyLimit": "{{today}} of {{limit}} automatic replies today",
+      "paused": "Automatic replies paused",
+      "visitorRule": "When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.",
+      "disconnected": "This channel is disconnected.",
+      "readOnly": "This channel can only read messages at the moment.",
+      "needsRenewal": "This agent’s access on this channel needs renewing.",
+      "openChannel": "Open the channel",
+      "addAnother": "Add to another channel"
+    }
   },
   "activity": {
     "conversations": "Conversations",

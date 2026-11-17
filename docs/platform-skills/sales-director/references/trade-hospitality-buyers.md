@@ -39,8 +39,9 @@ who sells them equipment, software, supplies or services.
 
 A new opening or a change of operator; a second site; a new terrace or
 longer hours; a run of reviews about waiting, mistakes or payment; hiring
-for a role your offer replaces or supports; venues closing nearby, which
-says something true about costs in that street.
+for a role your offer replaces or supports; venues closing nearby. A
+closure is an event you can cite. Why it happened is a guess until you have
+evidence.
 
 ## Ask the owners
 

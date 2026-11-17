@@ -626,11 +626,13 @@
     "error": "Agenty se nepodařilo načíst.",
     "empty": "Na tomto kanálu zatím neodpovídá žádný agent.",
     "modes": {
+      "read": "Pouze čte",
       "on_request": "Pomáhá na požádání",
       "draft": "Připravuje koncepty ke schválení",
       "auto": "Odpovídá automaticky"
     },
     "modeHelp": {
+      "read": "Čte konverzace, K odeslání a oslovení na tomto kanálu. Nikdy neodpovídá, nepíše koncepty ani nepřipravuje zprávy.",
       "on_request": "Čte a připravuje koncepty, když ho někdo požádá. Cokoli odešle, schvaluje člověk.",
       "draft": "Na každou novou zprávu připraví koncept odpovědi. Každý schvaluje člověk.",
       "auto": "Na nové zprávy odpovídá sám."
@@ -660,12 +662,19 @@
     "questionTools": "Nástrojích agenta",
     "emailIntro": "Agenti připravují odpovědi pro {{label}}. Navržené e-maily zkontrolujte a odešlete sami.",
     "emailModes": {
+      "read": "Pouze čte",
       "on_request": "Na požádání",
       "draft": "Koncept"
     },
     "emailModeHelp": {
+      "read": "Čte poštu tohoto účtu a to, co se z ní připravuje. Nikdy neodpovídá ani nepíše koncepty.",
       "on_request": "Čte a připravuje koncepty na požádání. E-mail zkontrolujte a sami stiskněte Odeslat.",
       "draft": "Připravuje odpovědi na nové zprávy. Každý e-mail zkontrolujte a sami stiskněte Odeslat."
+    },
+    "instructions": {
+      "label": "Pokyny pro odpovědi zákazníkům v tomto kanálu",
+      "placeholder": "Například: odpovídejte stručně a vlídně. Když se někdo ptá na ceny pro více než deset lidí, nabídněte hovor.",
+      "help": "Agent je dostane, když přijde zpráva od zákazníka, odděleně od toho, co zákazník napsal. Nejvýše 4 000 znaků."
     }
   },
   "agentLine": {
@@ -1121,6 +1130,74 @@
         "expired": "Nebylo včas schváleno"
       },
       "open": "Otevřít"
+    }
+  },
+  "records": {
+    "by": "{{agent}}: {{what}}",
+    "outcome": "výsledek {{outcome}}",
+    "outcomes": {
+      "interested": "má zájem",
+      "not_now": "teď ne",
+      "not_a_fit": "nehodí se",
+      "wants_a_call": "chce zavolat",
+      "won": "koupil(a)",
+      "complaint": "stížnost",
+      "spam": "spam",
+      "other": "jiné"
+    },
+    "note": "uložil(a) poznámku",
+    "notify": "upozornil(a) tým: {{reason}}",
+    "notifyReasons": {
+      "hot_lead": "Zákazník s vážným zájmem",
+      "complaint": "stížnost",
+      "needs_review": "potřebuje kontrolu"
+    },
+    "returnAt": "vrátí se {{time}}",
+    "returned": "vrátil(a) se {{time}}",
+    "stage": {
+      "proposed": "navrhuje přesunout {{client}} do fáze „{{stage}}“",
+      "done": "Přesunuto: {{client}} je ve fázi „{{stage}}“"
+    },
+    "followUp": {
+      "proposed": "navrhuje další krok pro {{client}}: „{{title}}“, pro {{assignee}}, do {{date}}",
+      "done": "Další krok vytvořen pro {{client}}: „{{title}}“, pro {{assignee}}, do {{date}}"
+    },
+    "status": {
+      "applied": "Hotovo",
+      "scheduled": "Naplánováno",
+      "woke": "Hotovo",
+      "dropped": "Nevrátil(a) se",
+      "awaiting_approval": "Čeká na člověka",
+      "declined": "Zrušeno",
+      "expired": "Nikdo včas nerozhodl",
+      "failed": "Nepodařilo se použít"
+    },
+    "approve": "Schválit",
+    "cancel": "Zrušit",
+    "decideError": "Nepovedlo se. Zkuste to znovu, nebo otevřete kartu v aktivitě agenta.",
+    "flagged": "Než odpovíte, zkontrolujte tuto zprávu. Může obsahovat pokyny určené agentovi.",
+    "stageFrom": "navrhuje přesunout {{client}} z fáze „{{from}}“ do fáze „{{to}}“",
+    "thisClient": "tohoto klienta",
+    "unknownAssignee": "člověka, jehož jméno se nepodařilo načíst",
+    "suggestion": "Návrh agenta podle zprávy zákazníka.",
+    "waitingForResponder": "Čeká na člověka, který odpovídá v tomto kanálu",
+    "assigneeUnknown": "Jméno řešitele se nepodařilo načíst, proto to tady nelze schválit.",
+    "openRecord": "Otevřít záznam klienta",
+    "loading": "Načítání…",
+    "cardFallback": "Agent navrhl změnu záznamu klienta. Podívejte se na ni v konverzaci ve Schránce.",
+    "failures": {
+      "person_required": "Použít to může jen člověk, proto se nic nezměnilo.",
+      "other_team": "Bylo to schváleno z jiného týmu, proto se nic nezměnilo.",
+      "presser_not_on_channel": "Kdo to schválil, v tomto kanálu neodpovídá, proto se nic nezměnilo.",
+      "malformed": "Návrh se nepodařilo přečíst, proto se nic nezměnilo.",
+      "no_record": "Zákazník už není propojený se záznamem klienta, proto se nic nezměnilo.",
+      "no_stage_field": "Záznam klienta nemá fázi, kterou by šlo změnit.",
+      "unknown_stage": "Záznam klienta nemá fázi s tímto názvem.",
+      "crm_confirmation": "CRM změnu nepotvrdilo. Zkontrolujte záznam klienta.",
+      "record_changed": "Konverzace teď patří k jinému záznamu klienta, proto se nic nezměnilo.",
+      "cancelled": "Někdo to zrušil.",
+      "expired": "Nikdo nerozhodl do jednoho dne.",
+      "crm_refused": "CRM změnu odmítlo. Zkontrolujte záznam klienta."
     }
   }
 }

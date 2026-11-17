@@ -29,7 +29,7 @@
       "Sadaļā <strong>Padariet to savu</strong> izvēlieties krāsu, ikonu, stūri, pogas tekstu un sveiciena ziņu.",
       "Atveriet <strong>Valodas un tulkojumi</strong>. Izvēlieties <strong>Nessie</strong>, lai ievadītu tulkojumus katrai valodai, tostarp veidlapas lauku nosaukumus un ziņojumus, vai <strong>Manā vietnē</strong>, lai piesaistītu esošās tulkojumu atslēgas. Savienojuma piemērs izskaidro izstrādātājam, kā pievienot vietnes tulkotāju. Automātiskā valoda vispirms seko lapai, tad pārlūkam; trūkstošiem tulkojumiem izmanto rezerves valodu vai iebūvēto tekstu.",
       "Sadaļā <strong>Pirms viņi raksta</strong> izlemiet, vai prasīt vārdu un e-pastu un vai apmeklētājiem jāpiekrīt jūsu noteikumiem.",
-      "Sadaļā <strong>Kas atbild</strong> pievienojiet cilvēkus, kas atbild, un zem <strong>Atbild no šīm mapēm</strong> — Dokumentu mapes, no kurām aģents drīkst atbildēt. Bez mapes katra tērzēšana nonāk pie jūsu komandas.",
+      "Sadaļā <strong>Kas atbild</strong> pievienojiet cilvēkus, kas atbild, izvēlieties aģentu, kas atbild apmeklētājiem, un zem <strong>Atbild no šīm mapēm</strong> — Dokumentu mapes, no kurām tas drīkst atbildēt. Tur iestata arī aģenta norādījumus šai tērzēšanai. Bez mapes katra tērzēšana nonāk pie jūsu komandas.",
       "Sadaļā <strong>Nodrošiniet</strong> pievienojiet savu vietni zem <strong>Atļautās tīmekļa vietnes</strong> un iestatiet, cik automātisko atbilžu dienā tā drīkst nosūtīt.",
       "Sadaļā <strong>Ievietojiet savā tīmekļa vietnē</strong> nospiediet <strong>Kopēt kodu</strong> un ielīmējiet rindu savā vietnē, tieši pirms aizverošā body taga."
     ],
@@ -37,7 +37,8 @@
       "Lapa rāda <strong>Tiešraidē …</strong>, kad burbulis ielādējas jūsu vietnē. Ziņas nonāk Klientu iesūtnē.",
       "Sadaļā <strong>Show on</strong> izvēlieties tālruni, planšetdatoru un/vai datoru. Sākumā ir atlasītas visas trīs iespējas; noņemiet visas atzīmes, lai paslēptu tērzēšanu visur. Izvēli nosaka pārlūka platums: tālrunis zem 768 px, planšetdators 768–1023 px, dators no 1024 px. Noformējuma priekšskatījums paliek redzams.",
       "Viss dizaina lapā tiek saglabāts, kamēr to maināt. Lai vēlāk mainītu tērzēšanu, atveriet to sadaļā <strong>Kanāli</strong> vai nospiediet <strong>Kanāla iestatījumi</strong> iesūtnē, kad tur rādās tikai šī tērzēšana.",
-      "Lai noņemtu burbuli no jūsu vietnes, sadaļā <strong>Ievietojiet savā tīmekļa vietnē</strong> izslēdziet <strong>Rādīt jūsu vietnē</strong>. Tas pazūd dažu minūšu laikā, un tā sarunas paliek iesūtnē."
+      "Lai noņemtu burbuli no jūsu vietnes, sadaļā <strong>Ievietojiet savā tīmekļa vietnē</strong> izslēdziet <strong>Rādīt jūsu vietnē</strong>. Tas pazūd dažu minūšu laikā, un tā sarunas paliek iesūtnē.",
+      "Kamēr neviens aģents neatbild apmeklētājiem, lapas statuss saka <strong>Neviens aģents vēl neatbild apmeklētājiem</strong>, un katrai tērzēšanai iesūtnē atbild jūsu komanda."
     ],
     "figure": {
       "alt": "Tīmekļa vietnes tērzēšanas dizaina lapa: soļi kreisajā pusē un tiešraides priekšskatījums tērzēšanas burbulim un panelim labajā pusē.",
@@ -79,12 +80,30 @@
     "title": "Izvēlieties, kas atbild",
     "text": [
       "Kanāla lapā <strong>Kas var atbildēt</strong> uzskaita cilvēkus: <strong>Atbildētājs</strong> lasa un atbild, <strong>Pārvaldnieks</strong> arī izlemj, kam ir piekļuve un kā kanāls ir iestatīts. Nospiediet <strong>Pievienot personu</strong>, izvēlieties <strong>Lomu</strong> un nospiediet <strong>Pievienot piekļuvi</strong>.",
-      "Sadaļā <strong>Aģenti</strong> nospiediet <strong>Izvēlēties aģentu</strong>, izvēlieties tā lomu un nospiediet <strong>Pievienot aģentu</strong>. Vienā kanālā viens aģents sagatavo vai atbild. Ikviens komandā jebkurā laikā var pārņemt sarunu no tā."
+      "Sadaļā <strong>Aģenti</strong> nospiediet <strong>Izvēlēties aģentu</strong>, izvēlieties tā lomu un nospiediet <strong>Pievienot aģentu</strong>. Vienā kanālā viens aģents sagatavo vai atbild. Ikviens komandā jebkurā laikā var pārņemt sarunu no tā.",
+      "Katrs kanāla aģents var to lasīt: kanāla sarunas, tā ziņas katrā Izejošo ziņu sarakstā, arī nosūtītās, un tā izsūtīšanas partijas. Tas tās lasa, kad kāds lūdz, un savā plānotajā darbā.",
+      "Kad kanālā neviens negatavo melnrakstus un neatbild, aģenta izvēle piedāvā <strong>Vai pieņemiet darbā Pārdošanas direktoru, ko nodrošina Nessie</strong>. Skatiet <hire>Pieņemiet darbā aģentu, ko nodrošina Nessie</hire>."
     ],
     "figure": {
       "alt": "Kanāla lapas sadaļa Aģenti ar aģentu, kas iestatīts atbildēt automātiski, un trim lomām, no kurām izvēlēties.",
       "caption": "Katram aģentam kanālā ir viena loma — no palīdzības pēc pieprasījuma līdz automātiskām atbildēm."
     }
+  },
+  "instructions": {
+    "title": "Pastāstiet aģentam, kā atbildēt šajā kanālā",
+    "text": [
+      "Aģentam, kas kanālā gatavo melnrakstus vai atbild, zem tā lomas ir lauks: <strong>Norādījumi atbildēm klientiem šajā kanālā</strong>. Rakstiet tur to, kas attiecas tikai uz šo kanālu: toni, ko piedāvāt un kad nodot sarunu tālāk. Paša aģenta norādījumi turpina darboties."
+    ],
+    "steps": [
+      "Atveriet kanāla lapu un atrodiet aģentu sadaļā <strong>Aģenti</strong>. Vietnes tērzēšanā tas ir solī <strong>Kas atbild</strong>.",
+      "Dodiet tam <strong>Melnraksti apstiprināšanai</strong> vai <strong>Atbild automātiski</strong>, bet e-pastā — <strong>Melnraksts</strong>. Lauks parādās zem lomas.",
+      "Uzrakstiet norādījumus. Tie saglabājas, kamēr rakstāt."
+    ],
+    "after": [
+      "Aģents tos saņem katru reizi, kad šajā kanālā ienāk klienta ziņa, atsevišķi no tā, ko uzrakstīja klients. Citur tie līdz tam nenonāk.",
+      "Tie var būt līdz 4000 rakstzīmēm. Notīriet lauku, lai tos noņemtu.",
+      "Aģenta cilne <strong>Piekļuve</strong>, sadaļā <strong>Klientu kanāli</strong>, uzskaita katru kanālu, kurā tas ir, un to, vai tam tur ir norādījumi."
+    ]
   },
   "services": {
     "title": "Ļaujiet klientiem lūgt lietas",

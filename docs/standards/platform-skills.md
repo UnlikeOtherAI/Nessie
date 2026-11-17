@@ -133,8 +133,11 @@ unaffected.
 One policy resolver governs listing, guessed IDs, references, continuation and
 retained receipts. Run admission freezes available IDs, exact releases and the
 always-loaded set before recovery can restore a checkpoint; later grants wait for a new run
-and restrictions take effect immediately. Always-loaded roots and their pinned
-local dependency graph load completely with ordinary version/hash receipts.
+and restrictions take effect immediately. An always-loaded skill loads its
+`SKILL.md` completely, and nothing else, with an ordinary version/hash receipt
+for that root only. Its linked pages are read on demand with `skill_read`, so
+text a skill needs on every task belongs in its root; a one-file skill behaves
+as it always did. There is no per-skill load mode.
 Unavailable always-loaded choices or overflow block starting the task rather
 than silently dropping content. Skills never override the separate tool policy.
 Formerly published inherited defaults remain visible when withdrawn; an explicit
@@ -152,8 +155,15 @@ explicit Always loaded choice outside that intersection blocks admission rather
 than silently disappearing.
 Always-loaded documents enter as supplemental catalogue content below platform
 and agent instructions. They carry version/hash receipts; provenance metadata
-stays outside model instructions. The complete dependency graph may occupy at
-most a quarter of the estimated input window, capped at 80,000 characters.
+stays outside model instructions. Each root carries its `skillId`, `releaseId`
+and `path`; when the run holds both `skills_list` and `skill_read`, it also
+carries `pages` (every linked page path, at most 50) and the system prompt
+gains one sentence telling the model to read a page with `skill_read`, using
+that `skillId` and the page's path, when the task needs it. A run without both
+readers (website chat, an untrusted wake whose event admits no `knowledge`
+tools) receives the roots without `pages` or that sentence. The roots together
+may occupy at most a quarter of the estimated input window, capped at 80,000
+characters; linked pages do not count, however large they are.
 External MCP agent bridges bypass this inference setup, so their Skills tab
 explains that loading is unsupported and offers no misleading edit control.
 
@@ -169,7 +179,7 @@ The index's JSON is bounded to the smaller of 8,000 characters and one sixteenth
 of the estimated input character window. Whole entries are retained, with
 pagination metadata for the rest. If even the empty envelope cannot fit, the
 prompt retains only the ordinary reader doorway. This budget does not change
-the separate always-loaded dependency budget or its failure behavior.
+the separate always-loaded root budget or its failure behavior.
 
 The model judges relevance from descriptions, reads a relevant `SKILL.md`
 before applying it, and follows references only as needed. It may proceed
@@ -183,7 +193,8 @@ the consumed-source system as a `platform_skill_release` receipt. Its hash
 binds the exact six-field projection and release. The provider/resume source
 gate checks current publication, release review, policy and admitted pins.
 This receipt proves metadata exposure only. Document reads and always-loaded
-documents retain their separate `platform_skill_version` receipts; useful
+roots retain their separate `platform_skill_version` receipts; a linked page
+gets one only when it is actually read; useful
 application requires observed work and grounded output, not a listing or read
 alone. Repository source edits do not update an existing published release.
 

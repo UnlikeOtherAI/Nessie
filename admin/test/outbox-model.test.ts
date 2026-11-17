@@ -22,7 +22,7 @@ const OTHER = '00000000-0000-4000-8000-0000000000e2'
 
 const item = (id: string, status: OutboxItem['status'], requestId = REQUEST): OutboxItem => ({
   agent: { id: '00000000-0000-4000-8000-0000000000a1', name: 'Rush Sales' },
-  agentMessage: { body: 'Hi', subject: 'Hello' }, canSend: true, channel: 'email',
+  agentMessage: { body: 'Hi', subject: 'Hello' }, canChange: true, canSend: true, channel: 'email',
   endpointId: '00000000-0000-4000-8000-0000000000f1', evidence: [], findings: [], from: 'sales@rush.example',
   id, message: { body: 'Hi', subject: 'Hello' }, preparedAt: '2026-11-09T09:00:00.000Z', reason: 'Close by.',
   recipient: { address: `${id}@example.test`, name: id, seed: id }, requestId, requestTitle: 'Pubs',

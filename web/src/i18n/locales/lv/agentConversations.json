@@ -30,6 +30,22 @@
       "Kad aģents jūs piemin ar <strong>@</strong> vai publicē kartīti, kurā norādīts, ka jāatbild jums, jūs saņemat ierakstu savā zvaniņā un tādu pašu paziņojumu savās ierīcēs kā tad, kad jūs piemin cilvēks. <strong>Iestatījumi › Paziņojumi › Pieminējumi</strong> ieslēdz vai izslēdz paziņojumu ierīcēs. To aptur arī kanāla apklusināšana; ieraksts zvaniņā paliek."
     ]
   },
+  "direct": {
+    "title": "Runājiet ar kopīgu aģentu divatā",
+    "intro": "Jūsu pašu saruna ar kopīgu aģentu, ko atver <strong>Atvērt sarunu</strong> tā lapā, ir privāta jums. Tur aģents drīkst izmantot to, ko varētu izmantot jūs paši, ja viss privātais, ko tas tur izlasīja, nācis no jums.",
+    "items": [
+      "<strong>Izpēte.</strong> Tas var sākt izpēti pēc tā, ko uzrakstījāt, ja tam atļauts veikt izpēti. Pārskatu var lasīt tikai cilvēki, kam atļauts lasīt to, uz ko izpēte balstīta.",
+      "<strong>Klientu ieraksti.</strong> Ja tam atļauts izmantot klientu ierakstus, tas tos lasa kā jūs un var jums saglabāt ieraksta novērošanu. Ierakstu tas maina tikai tad, kad lūdzāt tieši šo izmaiņu.",
+      "<strong>Dokumenti, uzdevumi un nākamie soļi.</strong> Kad lūdzat tieši to, tas var komentēt dokumentu, izveidot vai atjaunināt uzdevumu, pievienot klienta nākamo soli vai sagatavot ziņas Izejošajās ziņās."
+    ],
+    "notes": [
+      "Tas, ko aģents tur raksta, ir jūsu, kamēr to nekopīgojat. Melnrakstu vai pārskatu, kas izveidots no jūsu sarunas, varat lasīt jūs, nevis pārējā komanda.",
+      "No turienes tas nesūta e-pastu. Nosūtiet to paši vai palūdziet aģentam projekta sarunā.",
+      "No turienes tas neizmanto komandas pārlūkprogrammu.",
+      "Grafiks, ko tas tur izveido, ziņo atpakaļ tajā sarunā.",
+      "Privātā kanālā vai grupas sarunā izpildē var būt cita cilvēka privāti vārdi. Tad aģents tos paturēs tur, kur tie rakstīti, un iepriekšminētais neattiecas."
+    ]
+  },
   "watch": {
     "title": "Vērojiet, kā tas strādā",
     "text": "Kamēr aģents strādā, sarunas beigās redzams burbulis ar tā nosaukumu un pēdējo domu. Atlasiet to, lai atvērtu domāšanas procesu: katru soli, rīku un līdzšinējo rezultātu. Aģenta lapā to pašu redzat sadaļā <strong>Aktivitāte</strong> → <strong>Tieši tagad</strong>.",

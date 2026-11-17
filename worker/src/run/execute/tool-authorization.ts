@@ -21,7 +21,7 @@ import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.
 import { authorizeCrmWriteDisclosure } from './crm-write-disclosure.js'
 import { exactClientsWriteTool } from './clients-write-target.js'
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
-import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
+import { blocksPrivateConversationWrite, ownWordsExportTool } from './private-conversation-write-gate.js'
 import { BROWSER_GRANT_REVOKED_MESSAGE, browserGrantRevoked } from './browser-grant-gate.js'
 import { privateTicketToolTargetAllowed } from './ticket-work-standing-gate.js'
 import type { PrismaClient } from '@prisma/client'
@@ -177,6 +177,7 @@ export const authorizeToolExecution = async (
     isExternal: isExternalContentName,
     operatorVerb: auth.projectOperatorToolIds?.has(toolName) === true,
     personalMcpOwnerUserId: fileTool?.personalCredentialOwnerUserId,
+    managedResearch: fileTool?.deepWater === true,
     requesterUserId: toolActorContext.actor.actorType === 'user' ? toolActorContext.actor.actorId : null,
     toolName,
   })) {
@@ -460,8 +461,9 @@ export const authorizeToolExecution = async (
         }),
       }
     }
-    // Preserve approved-send shapes; Clients management also binds its exact private-source disclosure.
-    if (!exactClientsWriteTool(toolName)) return {
+    // Preserve approved-send shapes; Clients management and own-words exports
+    // also bind their exact private-source disclosure, so an approval never replaces it.
+    if (!exactClientsWriteTool(toolName) && !ownWordsExportTool(toolName, executionArgs)) return {
       decision: 'allow', executionArgs, toolActorContext,
       ...(resumedGmail ? { gmailDraftSendApproved: true as const } : {}),
       ...(resumedPublication ? { ticketPublicationReceipt: resumedPublication.receipt } : {}),
@@ -480,7 +482,7 @@ export const authorizeToolExecution = async (
         ? async () => { await context.captureContextSourceReceipts!() } : undefined,
       clientsIdentityOperation: hooks.clientsIdentityOperation })
   if (crmDisclosure.status === 'denied') return { decision: 'deny', result: toolDeniedResult(toolName, args, {
-    message: 'This Clients change needs an exact request from the person who authored its private sources.',
+    message: 'This change needs an exact request from the person who wrote its private sources.',
     reason: 'private_conversation_disclosure_required',
   }) }
   return {

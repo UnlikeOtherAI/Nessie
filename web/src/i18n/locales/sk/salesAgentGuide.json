@@ -38,7 +38,7 @@
       },
       {
         "term": "Nástroje Odchádzajúcich",
-        "meaning": "<strong>Pripraviť správy zákazníkom</strong>, <strong>Čítať vrátené správy</strong> a <strong>Prepísať správy zákazníkom</strong>. Dávajú správy do Odchádzajúcich; ani jeden z nich neodosiela."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> a <strong>Rewrite Client Messages</strong>. Ukladajú správy do Odchádzajúcich, čítajú v nich všetky zoznamy a prepisujú to, čo pošlete späť; žiadny z nich neodosiela."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "CRM vášho tímu. Pozri <crm>Kontakty a CRM</crm>.",
       "E-mailový kanál alebo telefónne číslo v Clients, z ktorého budú správy odchádzať. Pozri <channels>Zákaznícke kanály</channels>.",
       "Vlastníka alebo správcu organizácie, ktorý vám predá prístup k nástrojom, ktoré môžu udeliť iba oni."
+    ]
+  },
+  "hire": {
+    "title": "Alebo najmite obchodného riaditeľa",
+    "text": [
+      "Namiesto vytvorenia vlastného agenta v ďalšom kroku môžete najať <strong>Obchodného riaditeľa</strong>, ktorého poskytuje Nessie. Pracuje podľa obchodnej metódy Nessie, ktorú číta na začiatku každej úlohy. Stane sa bežným zdieľaným agentom vášho tímu a môžete ho meniť."
+    ],
+    "steps": [
+      "Otvorte <strong>Admin</strong> › <strong>Obchod s agentmi</strong> a v časti <strong>Poskytuje Nessie</strong> stlačte <strong>Najať</strong> na karte <strong>Obchodný riaditeľ</strong>.",
+      "Na jeho stránke prejdite <strong>Začíname</strong>: pridajte ho do konverzácie projektu, dajte mu rolu v kanáli v Clients, povoľte mu výskum a čítanie záznamov klientov. Každý riadok otvorí miesto, kde sa to nastavuje.",
+      "Potom mu dajte zoznam v Dokumentoch a úlohu, ako v krokoch nižšie."
+    ],
+    "after": [
+      "Kým Nessie nezverejní obchodnú metódu, karta hovorí, že Obchodný riaditeľ zatiaľ nie je k dispozícii, a nemožno ho najať. Viac o najímaní a o každom riadku: <hire>Najmite agenta od Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Otvorte <strong>Admin</strong> › <strong>Clients</strong> a e-mailový kanál alebo telefónne číslo, z ktorého budú správy odchádzať.",
       "Pod <strong>Agenti</strong> stlačte <strong>Vybrať agenta</strong> a vyberte ho. Na e-mailovom kanáli vyberte <strong>Na žiadosť</strong>: „Číta a pripravuje, keď je požiadaný. Skontrolujte e-mail a odošlite ho sami stlačením Odoslať.“ Na ostatných kanáloch sa rovnaká rola volá <strong>Pomáha na požiadanie</strong>.",
       "Stlačte <strong>Pridať agenta</strong>. Ponechajte každého agenta, ktorý už na kanál odpovedá; tento pomáha iba na požiadanie.",
-      "Na karte <strong>Prístup</strong> agenta vyhľadajte nástroje pre <strong>zákazník</strong> a skontrolujte, že <strong>Pripraviť správy zákazníkom</strong>, <strong>Čítať vrátené správy</strong> a <strong>Prepísať správy zákazníkom</strong> sú zapnuté."
+      "Na karte <strong>Prístup</strong> agenta vyhľadajte medzi nástrojmi výraz <strong>client</strong> a skontrolujte, že sú zapnuté <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> a <strong>Rewrite Client Messages</strong>."
     ],
     "after": [
       "Nástroje a kanál sú dva samostatné kroky. Ak sú nástroje zapnuté, ale agent nie je na kanáli, nemá odkiaľ pripravovať správy.",
@@ -151,7 +165,7 @@
       "Upravte slová, ak chcete, a potom ju odošlite, naplánujte, alebo ju nechajte osobe, ktorá na tento kanál odpovedá."
     ],
     "after": [
-      "Slová nesprávne? <strong>Poslať späť agentovi…</strong> s poznámkou. Agent ju prečíta cez <strong>Čítať vrátené správy</strong> a vráti prepísanie označené <strong>Prepísané</strong>.",
+      "Slová nesprávne? <strong>Poslať späť agentovi…</strong> s poznámkou. Agent ju prečíta cez <strong>Read The Outbox</strong> a vráti prepísanie označené <strong>Prepísané</strong>.",
       "Dôkazy nesprávne, napríklad zlý riadok alebo zlá firma? Prepísanie mení iba predmet, text a dôvod, nie dôkazy. Stlačte <strong>Preskočiť</strong>, povedzte agentovi, čo bolo zle, a požiadajte ho, aby pripravil náhradu ako novú žiadosť, s uvedením v dôvode, ktorú správu nahrádza. Pôvodná žiadosť už tú adresu drží a druhýkrát ju neprijme. Preskočená správa zostáva pod <strong>Preskočené</strong>; je odložená, nie zmazaná."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Dobré vedieť",
     "items": [
-      "Príprava nič neodosiela. Správy môže odoslať iba osoba, ktorá na tom kanáli môže odpovedať.",
+      "Príprava nič neodosiela. Odchádzajúce môže čítať každý v tíme, ale jeho správy môže odoslať iba osoba, ktorá na tom kanáli môže odpovedať.",
       "<strong>Skontrolovať prístup</strong> na karte <strong>Prístup</strong> agenta jednoducho povie, čo môže dosiahnuť a prečo.",
       "Výskum agenta beží na jeho modeli a používa kredity vášho tímu, pokiaľ jeho model nebeží na vašom počítači: pozri <localModels>Modely AI na vašich vlastných počítačoch</localModels>.",
-      "Správy v Odchádzajúcich sú určené po jednej osobe. Ak chcete poslať rovnakú správu celému zoznamu, použite dávku oslovenia: pozri <outreach>Oslovovanie a Odchádzajúce</outreach>."
+      "Správy v Odchádzajúcich sú určené po jednej osobe. Ak chcete poslať rovnakú správu celému zoznamu, použite dávku oslovenia: pozri <outreach>Oslovovanie a Odchádzajúce</outreach>.",
+      "Agent číta Odchádzajúce svojich kanálov vo všetkých zoznamoch, vrátane toho, čo bolo odoslané, či to dorazilo a či zákazník odpovedal. Jeho plánovaná práca môže čítať aj Clients, takže týždenná kontrola nepotrebuje nikoho pri tom.",
+      "Odchádzajúce obsahujú e-maily a textové správy. Prvá správa firme na Facebooku alebo Instagrame odchádza namiesto toho z prehliadača tímu, kým ste s agentom v konverzácii projektu. Agent vám ukáže účet aj presné slová a odošle ich, až keď súhlasíte. Nessie sa pred odoslaním nepýta znova, preto si slová prečítajte, skôr než súhlasíte. Posiela jednu správu po druhej, nikdy hromadne ani podľa plánu. Prehliadač tímu potrebuje oprávnenie od vlastníka alebo správcu: pozri <browsers>Agenti s prehliadačmi</browsers>."
     ]
   }
 }
