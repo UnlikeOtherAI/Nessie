@@ -216,6 +216,13 @@ Level access is a `ScopedSetting` under `inference.levelAccess`
   Low, and a team's translation level (`levelAccess: 'ignore'` on
   `resolveOrganisationModel`).
 
+For a UOA-bound organisation, `isModelLevelAdmin` uses the admitted person's
+UOA organisation role and the role keyed by the target team's stable UOA id.
+It never uses a local membership row as a second authority. The API, agent
+tools, Agent Store install and private model funding pass that admitted actor
+to the same check. Local membership roles apply only to an install without
+an IdP. A missing or mismatched UOA actor refuses the choice.
+
 ## Thinking
 
 `Agent.thinking` is `quick`, `deep` or null (Standard); the contract is
