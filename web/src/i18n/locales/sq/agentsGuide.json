@@ -180,6 +180,7 @@
     ],
     "notes": [
       "Zgjidhni një nivel, kurrë një model me emër. Njerëzit që e drejtojnë Nessie zgjedhin modelin pas çdo niveli dhe sa fort mendon. Kur e ndryshojnë, agjenti juaj përdor modelin e ri nga ekzekutimi i tij i ardhshëm.",
+      "Claude mund të mendojë edhe me nivelin më të ulët të përpjekjes së arsyetimit.",
       "Modelet pas niveleve varen gjithashtu nga vendi ku organizata juaj i lejon modelet e saj të ekzekutohen; shihni <residency>Ku ekzekutohen modelet e organizatës suaj</residency>.",
       "Për ta ekzekutuar një agjent me një plan IA që e paguani tashmë, lidheni te <strong>Llogaritë e lidhura</strong>. Një agjent mund të ekzekutohet edhe me një model në kompjuterin tuaj; shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>.",
       "Nëse nuk është konfiguruar asnjë model për vendin ku modelet e ekipit tuaj mund të ekzekutohen, fusha e modelit e thotë këtë. Zgjidhni një nga modelet tuaja ose kërkoni nga një pronar ose administrator të ndryshojë vendin ku ekzekutohen modelet.",

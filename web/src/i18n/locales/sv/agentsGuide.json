@@ -180,6 +180,7 @@
     ],
     "notes": [
       "Du väljer en nivå, aldrig en modell med namn. De som driver Nessie väljer modellen bakom varje nivå och hur hårt den tänker. När de byter den använder din agent den nya modellen från sin nästa körning.",
+      "Claude kan fortfarande tänka när resonemangsinsatsen är inställd på den lägsta nivån.",
       "Modellerna bakom nivåerna beror också på var din organisation tillåter att dess modeller körs; se <residency>Var organisationens modeller körs</residency>.",
       "För att köra en agent på en AI-plan du redan betalar för, koppla den under <strong>Anslutna konton</strong>. En agent kan också köras på en modell på din egen dator; se <localModels>AI-modeller på dina egna datorer</localModels>.",
       "Om ingen modell är konfigurerad för var ditt teams modeller får köras säger modellfältet det. Välj en av dina egna modeller, eller be en ägare eller administratör att ändra var modeller körs.",

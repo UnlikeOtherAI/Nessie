@@ -180,6 +180,7 @@
     ],
     "notes": [
       "Izberete raven, nikoli model po imenu. Ljudje, ki vodijo Nessie, izberejo model za vsako ravnjo in koliko močno razmišlja. Ko ga zamenjajo, vaš agent uporablja novi model od svojega naslednjega zagona.",
+      "Claude lahko razmišlja tudi pri najnižji nastavitvi napora pri sklepanju.",
       "Modeli za ravnmi so odvisni tudi od tega, kje vaša organizacija dovoli, da se njeni modeli izvajajo; glejte <residency>Kje se izvajajo modeli vaše organizacije</residency>.",
       "Da agenta zaženete na načrtu UI, ki ga že plačujete, ga povežite pod <strong>Povezani računi</strong>. Agent lahko teče tudi na modelu na vašem lastnem računalniku; glejte <localModels>modele UI na lastnih računalnikih</localModels>.",
       "Če za kraj, kjer lahko izvajajo modeli vaše ekipe, ni nastavljen noben model, to polje pove. Izberite enega od svojih lastnih modelov ali prosite lastnika ali skrbnika, naj spremeni, kje se modeli izvajajo.",

@@ -180,6 +180,7 @@
     ],
     "notes": [
       "Jūs izvēlaties līmeni, nevis modeli pēc nosaukuma. Cilvēki, kas vada Nessie, izvēlas modeli katram līmenim un to, cik smagi tas domā. Kad viņi to maina, jūsu aģents izmanto jauno modeli no nākamās izpildes.",
+      "Claude var domāt arī tad, ja spriešanas piepūle ir iestatīta viszemākajā līmenī.",
       "Modeļi aiz līmeņiem ir atkarīgi arī no tā, kur jūsu organizācija ļauj darbināt savus modeļus; skatiet <residency>Kur darbojas organizācijas modeļi</residency>.",
       "Lai aģentu darbinātu ar MI plānu, par kuru jau maksājat, savienojiet to sadaļā <strong>Savienotie konti</strong>. Aģents var darboties arī ar modeli jūsu pašu datorā; skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
       "Ja nav iestatīts modelis vietai, kur var darboties jūsu komandas modeļi, modeļa laukā tas tiek norādīts. Izvēlieties vienu no saviem modeļiem vai lūdziet īpašniekam vai administratoram mainīt, kur darbojas modeļi.",

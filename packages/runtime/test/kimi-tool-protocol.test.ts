@@ -4,7 +4,7 @@ import test from 'node:test'
 import {
   collectAnthropicStream,
   nativeToolCallsFromContent,
-} from '../src/inference/connectors/kimi-anthropic-protocol.js'
+} from '../src/inference/connectors/anthropic-protocol.js'
 import type { ProviderStreamEvent } from '../src/inference/types.js'
 
 const sse = (events: unknown[]): Response =>

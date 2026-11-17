@@ -180,6 +180,7 @@
     ],
     "notes": [
       "Vyberiete úroveň, nikdy model podľa mena. Ľudia, ktorí prevádzkujú Nessie, vyberajú model za každou úrovňou a to, ako tvrdo premýšľa. Keď ho zmenia, váš agent použije nový model od svojho ďalšieho behu.",
+      "Claude môže premýšľať aj pri najnižšom nastavení úsilia pri uvažovaní.",
       "Modely za úrovňami tiež závisia od toho, kde vaša organizácia nechá svoje modely bežať; pozri <residency>Kde bežia modely vašej organizácie</residency>.",
       "Aby agent bežal na AI pláne, ktorý už platíte, prepojte ho v <strong>Pripojených účtoch</strong>. Agent môže bežať aj na modeli vo vašom vlastnom počítači; pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>.",
       "Ak nie je nastavený žiadny model pre miesto, kde môžu bežať modely vášho tímu, pole modelu to povie. Vyberte si jeden zo svojich vlastných modelov alebo požiadajte vlastníka či správcu, aby zmenil, kde modely bežia.",

@@ -180,6 +180,7 @@
     ],
     "notes": [
       "Wybierasz poziom, nigdy model po nazwie. Osoby prowadzące Nessie wybierają model stojący za każdym poziomem i to, jak intensywnie myśli. Gdy go zmienią, twój agent używa nowego modelu od następnego uruchomienia.",
+      "Claude może myśleć nawet przy najniższym ustawieniu wysiłku rozumowania.",
       "Modele za poziomami zależą też od tego, gdzie twoja organizacja pozwala uruchamiać swoje modele; zob. <residency>Gdzie działają modele organizacji</residency>.",
       "Aby uruchomić agenta na planie AI, za który już płacisz, połącz go w <strong>Połączonych kontach</strong>. Agent może też działać na modelu na twoim własnym komputerze; zobacz <localModels>modele AI na twoich komputerach</localModels>.",
       "Jeśli dla miejsc, w których mogą działać modele twojego zespołu, nie ustawiono żadnego modelu, pole modelu o tym informuje. Wybierz jeden z własnych modeli albo poproś właściciela lub administratora o zmianę miejsca działania modeli.",
