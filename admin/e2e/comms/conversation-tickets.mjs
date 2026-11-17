@@ -100,7 +100,7 @@ const fail = async (page, errors, name, error) => {
 }
 
 const openMore = async (page) => {
-  await page.getByRole('button', { name: 'More', exact: true }).click()
+  await page.getByRole('button', { name: 'More actions', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Create ticket', exact: true }).click()
 }
 
@@ -109,7 +109,7 @@ try {
     const { context, page, errors, fixture, drafts, creates } = await createTicketPage(width, height)
     try {
       await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`, { waitUntil: 'domcontentloaded' })
-      await page.getByRole('button', { name: 'More', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'More actions', exact: true }).waitFor()
       await openMore(page)
       const dialog = page.getByRole('dialog')
       await dialog.getByText(/conversation/).first().waitFor()
@@ -160,10 +160,12 @@ try {
     const { context, page, errors, fixture, drafts } = await createTicketPage(1280, 900, { failFirstDraft: true })
     try {
       await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`, { waitUntil: 'domcontentloaded' })
-      await page.getByRole('button', { name: 'More', exact: true }).waitFor()
-      await openMore(page)
+      // Started from one message: the draft is asked to centre on it.
+      await page.getByRole('button', { name: 'Message actions' }).last().click()
+      await page.getByRole('menuitem', { name: 'Create ticket from this message', exact: true }).click()
       const dialog = page.getByRole('dialog')
       await dialog.getByText('The draft could not be written. Try again, or write the ticket yourself.').waitFor()
+      assert.match(drafts[0].anchorMessageId ?? '', /^[0-9a-f-]{36}$/)
       await page.screenshot({ path: join(shots, 'draft-failed-1280.png'), fullPage: true })
       await dialog.getByRole('button', { name: 'Try again' }).click()
       await page.waitForFunction((expected) => [...document.querySelectorAll('[role="dialog"] input')]
@@ -171,7 +173,7 @@ try {
       assert.equal(drafts.length, 2)
       // 502 responses are the scripted failure, not a page error.
       assert.deepEqual(errors.filter((entry) => !entry.includes('ticket-draft')), [])
-      process.stdout.write('PASS failed draft recovers\n')
+      process.stdout.write('PASS message menu anchors the draft; a failed draft recovers\n')
     } catch (error) {
       await fail(page, errors, 'draft-failed', error)
     } finally {
