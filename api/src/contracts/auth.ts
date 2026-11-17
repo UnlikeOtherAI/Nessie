@@ -26,6 +26,10 @@ export const AuthProviderDescriptorSchema = z.object({
   enabled: z.boolean(),
   autoRedirect: z.boolean(),
   url: z.string().url().optional(),
+  // UOA on a deployment whose teams have addresses: the registered redirect a
+  // browser asks for so that a team's sign-in finishes on the team's own
+  // address, and the domain its pending sign-in is kept on for that round trip.
+  teamSignIn: z.object({ redirectUri: z.string().url(), cookieDomain: NonEmptyStringSchema }).optional(),
 })
 export type AuthProviderDescriptor = z.infer<typeof AuthProviderDescriptorSchema>
 
