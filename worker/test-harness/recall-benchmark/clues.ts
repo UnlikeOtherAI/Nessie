@@ -8,7 +8,9 @@ import type { BenchCorpus, EngineRun } from './types.js'
  * which never mentions the fact, in a store that also holds memories about the
  * request's own topic. Three places it can be lost are reported apart: the
  * extraction call never filed the fact, the search did not keep it, and the
- * memory block left it out.
+ * memory block left it out. The block is scored twice: with what the search
+ * kept alone, and with the person's standing facts read by key beside it
+ * (`recallStandingFacts`), which is what a run's prompt carries.
  */
 
 export type ClueSummary = {
@@ -18,7 +20,9 @@ export type ClueSummary = {
   filed: number
   hit1: number
   hit5: number
-  /** Questions whose fact reached the memory block, by budget tier. */
+  /** Questions whose fact the search alone put in the memory block, by budget tier. */
+  searchedIntoBlock: Record<number, number>
+  /** The same with the person's standing facts read by key: what the prompt carries. */
   inBlock: Record<number, number>
 }
 
@@ -26,18 +30,21 @@ const share = <T>(items: readonly T[], test: (item: T) => boolean): number =>
   items.length === 0 ? 0 : items.filter(test).length / items.length
 
 export const summariseClues = (corpus: BenchCorpus, run: EngineRun,
-  packed: readonly PackedQuery[]): ClueSummary => {
+  packed: { searched: readonly PackedQuery[]; withStanding: readonly PackedQuery[] }): ClueSummary => {
   const stored = new Set(corpus.core.map(memory => memory.id))
   const results = new Map(run.results.map(result => [result.queryId, result.ranked.slice(0, KEPT)]))
   const queries = corpus.queries.filter(query => query.style === 'buried' && results.has(query.id))
   const rank = (queryId: string, fact: string): number => results.get(queryId)!.indexOf(fact)
+  const blockShare = (rows: readonly PackedQuery[]): Record<number, number> =>
+    Object.fromEntries(BUDGET_TIERS.map(budget => [budget, share(queries, query => rows.some(row =>
+      row.budget === budget && row.queryId === query.id && row.kept.includes(query.relevant[0]!)))]))
   return {
     engine: run.engine, store: run.store, size: run.size, count: queries.length,
     filed: share(queries, query => stored.has(query.relevant[0]!)),
     hit1: share(queries, query => rank(query.id, query.relevant[0]!) === 0),
     hit5: share(queries, query => rank(query.id, query.relevant[0]!) >= 0),
-    inBlock: Object.fromEntries(BUDGET_TIERS.map(budget => [budget, share(queries, query => packed.some(row =>
-      row.budget === budget && row.queryId === query.id && row.kept.includes(query.relevant[0]!)))])),
+    searchedIntoBlock: blockShare(packed.searched),
+    inBlock: blockShare(packed.withStanding),
   }
 }
 

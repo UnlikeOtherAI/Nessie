@@ -39,7 +39,16 @@ returned is noise.
 | `changes.json` | Processes and facts that changed, oldest to newest. A question about now wants the newest only; a history question wants the chain | 34 memories, 48 questions |
 | `singles.json` | One right memory beside close neighbours: paraphrases with no shared word, ticket and error codes, opposite rules, other languages, misspellings | 66 memories, 62 questions |
 | `no-answer.json` | Prompts nothing answers: 30 unrelated, 30 in the store's own vocabulary about things it does not hold | 60 prompts |
+| `clues.json` | Buried clues: a standing fact a person mentioned in passing (their diet, time zone, spend limit), and later requests it should change that never mention it. Beside each sit memories about the requests' own topics | 14 facts, 42 memories about the requests' topics, 42 questions |
 | `filler.ts` | Generated filler, seeded. About half uses the labelled sets' vocabulary about other clients, services and people | up to 20,000 |
+
+A buried clue keeps the conversation it was said in and the memory the
+extraction call made of it under each wording of the extraction instruction:
+`plain` and `plain-b` are two samples without the standing-fact sentence,
+`bearing` is one with it, which is what `export` writes unless `--clue-text`
+names another. The memories were written by a small model (Claude Haiku) given
+only the instruction and the conversation, never the questions. A wording that
+filed no memory of the fact leaves its questions with nothing to find.
 
 The labelled memories are present at every store size; filler grows the store
 around them. Each size runs twice: `raw`, where every version of a changed

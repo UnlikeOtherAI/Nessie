@@ -46,7 +46,7 @@ export const rememberPassage = (memory: BenchMemory): string =>
 
 const exportCorpus = (): void => {
   mkdirSync(out, { recursive: true })
-  const clueText = (option('clue-text') ?? 'bearing') as ClueText
+  const clueText = (option('clue-text') ?? 'own') as ClueText
   if (!CLUE_TEXTS.includes(clueText)) throw new Error(`--clue-text is one of ${CLUE_TEXTS.join(', ')}.`)
   const corpus = buildCorpus(Number(option('filler') ?? 20_000), clueText)
   writeFileSync(resolve(out, 'corpus.json'), JSON.stringify(corpus))

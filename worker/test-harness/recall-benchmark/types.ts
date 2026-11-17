@@ -20,6 +20,8 @@ export type BenchMemory = {
   supersededBy: string | null
   /** Filler written in the labelled sets' own vocabulary, about other things. */
   near: boolean
+  /** A fact about the person asking that recall loads by key, whatever the question (`recallStandingFacts`). */
+  standing?: boolean
 }
 
 export type QueryStyle =
@@ -42,7 +44,7 @@ export type BenchQuery = {
 }
 
 /** Which wording of the extraction instruction wrote the buried-clue memories (`corpus/clues.json`). */
-export const CLUE_TEXTS = ['plain', 'plain-b', 'bearing'] as const
+export const CLUE_TEXTS = ['plain', 'plain-b', 'bearing', 'own', 'own-b'] as const
 export type ClueText = (typeof CLUE_TEXTS)[number]
 
 export type BenchCorpus = {
