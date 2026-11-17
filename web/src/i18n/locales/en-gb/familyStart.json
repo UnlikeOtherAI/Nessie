@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "title": "Start your family — Nessie Family",
+    "description": "Name your family, say who is joining and what you want help with first. Then sign in and invite everyone."
+  },
+  "title": "Start your family",
+  "lede": "Three quick questions, then you sign in. You can change every answer later.",
+  "name": {
+    "label": "What should we call your family?",
+    "placeholder": "The Carters",
+    "hint": "Everyone sees this name at the top of the family chat."
+  },
+  "who": {
+    "label": "Who's joining?",
+    "adults": "Grown-ups",
+    "children": "Children",
+    "fewer": "One fewer",
+    "more": "One more",
+    "hint": "You'll add their names after you sign in. Children don't need an email address."
+  },
+  "help": {
+    "label": "What do you want help with first?",
+    "hint": "Pick as many as you like. We'll suggest helpers to match.",
+    "homework": "Homework",
+    "shopping": "Meals and shopping",
+    "calendar": "Calendars",
+    "paperwork": "Paperwork and logins",
+    "chat": "Just the family chat"
+  },
+  "submit": "Continue to sign in",
+  "note": "You'll sign in with Google, Apple or your email. Free for the first week.",
+  "next": {
+    "title": "What happens next",
+    "signIn": "You sign in, and your family's space is created.",
+    "invite": "You add the grown-ups and the children.",
+    "helpers": "You pick your first helpers and say hello."
+  },
+  "work": {
+    "title": "Setting Nessie up for work?",
+    "text": "Teams and companies have their own Nessie, with projects, customers and AI employees.",
+    "cta": "Go to Nessie for work"
+  }
+}

@@ -11,7 +11,9 @@ import './i18n/sources'
 import { loadNamespaces } from './i18n/catalog'
 import { isLocaleCode, localeFromPath } from './i18n/locales'
 import { catalogsForPath, SiteRoutes } from './routes'
+import { siteOfDocument } from './site'
 import './styles.css'
+import './family/family.css'
 import './i18n/language.css'
 import './home/region-badge.css'
 import './pages/download/download.css'
@@ -24,16 +26,17 @@ polyfillCountryFlagEmojis('Twemoji Country Flags', flagFont)
 // template does not, so there the address decides.
 const declared = document.documentElement.dataset.locale
 const locale = isLocaleCode(declared) ? declared : localeFromPath(window.location.pathname)
+const site = siteOfDocument()
 
 const start = async () => {
   // The words have to be in memory before React adopts the server's markup,
   // or the first render would differ from it.
-  await Promise.all(catalogsForPath(locale, window.location.pathname)
+  await Promise.all(catalogsForPath(locale, window.location.pathname, site)
     .map(([language, namespaces]) => loadNamespaces(language, namespaces)))
   const app = (
     <React.StrictMode>
       <BrowserRouter>
-        <SiteRoutes locale={locale} />
+        <SiteRoutes locale={locale} site={site} />
       </BrowserRouter>
     </React.StrictMode>
   )

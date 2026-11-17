@@ -41,6 +41,8 @@ import type documents from './locales/en-gb/documents.json'
 import type download from './locales/en-gb/download.json'
 import type eu from './locales/en-gb/eu.json'
 import type executors from './locales/en-gb/executors.json'
+import type family from './locales/en-gb/family.json'
+import type familyStart from './locales/en-gb/familyStart.json'
 import type executorSetup from './locales/en-gb/executorSetup.json'
 import type folderSync from './locales/en-gb/folderSync.json'
 import type hero from './locales/en-gb/hero.json'
@@ -98,6 +100,8 @@ export type Catalogs = {
   eu: typeof eu
   executors: typeof executors
   executorSetup: typeof executorSetup
+  family: typeof family
+  familyStart: typeof familyStart
   folderSync: typeof folderSync
   hero: typeof hero
   home: typeof home
