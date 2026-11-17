@@ -16,7 +16,11 @@ file is the rule**.
 - **App connection offers belong to all agents.** `app_search` and the live-turn
   `app_connect_request` use the Apps catalogue; a card grants nothing. Its
   authenticated presses reuse connection services and recheck the intended
-  person's access. Rejected credentials also produce server-authored recovery
+  person's access. `app_search` returns connected, Nessie-made or reviewed and
+  organisation-owned apps, and unreviewed ones only after the low-cost helper
+  confirms the service's own maker publishes them (failing closed). A
+  `web_fetch` answering 401, 403 or 404 on a live turn points the agent at the
+  card. Rejected credentials also produce server-authored recovery
   cards for ordinary agents and their saved routines. See
   [the Apps standard](app-store.md).
 - **A personal-assistant tool that does what a person does by clicking calls

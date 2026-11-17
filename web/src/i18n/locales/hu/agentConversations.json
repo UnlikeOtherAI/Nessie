@@ -96,7 +96,9 @@
     "items": [
       "Az ügynökök kártyákat használnak mindenre, amiről Önnek kell döntenie vagy amit ki kell töltenie: küldendő e-mail-tervezet, választás lehetőségek között, jóváhagyandó terv.",
       "Ha egy kártya gombját megnyomja, az a beszélgetésbe Öntől származó szokásos üzenetként íródik be, így mindenki láthatja, mit döntöttek el és ki döntött.",
-      "Ha egy weboldalnak vagy szolgáltatásnak jelszó vagy kód kell, az ügynök biztonságos beviteli kártyát tesz közzé. Amit beír, az közvetlenül oda kerül, ahol szükséges; az ügynök nem látja, és az a beszélgetésben sem jelenik meg."
+      "Ha egy weboldalnak vagy szolgáltatásnak jelszó vagy kód kell, az ügynök biztonságos beviteli kártyát tesz közzé. Amit beír, az közvetlenül oda kerül, ahol szükséges; az ügynök nem látja, és az a beszélgetésben sem jelenik meg.",
+      "Ha egy ügynök nem tud megnyitni valamit, mert fiók kell hozzá, például egy privát tárolóban lévő fájl hivatkozását, egy kártyán felajánlja a kapcsolódást. Válassza ki az alkalmazást, és jelentkezzen be közvetlenül a kártyán; csak Ön használhatja. Ha a kérésének szüksége van erre a kapcsolatra, az ügynök folytatja, amint a kapcsolat működik.",
+      "A kártya a Nessie által készített vagy ellenőrzött alkalmazásokat, a szervezete saját alkalmazásait és a már összekapcsolt alkalmazásokat javasolja. Olyan alkalmazást, amelyet a Nessie nem ellenőrzött, csak akkor javasol, ha maga a szolgáltatás készítője teszi közzé, és az ügynök elmondja Önnek, hogy a Nessie nem ellenőrizte."
     ]
   },
   "files": {

@@ -412,17 +412,17 @@ export const createRunInference = (
     }
   }
   return {
-    documentUtility: {
-      // Document analysis is a helper call: the organisation's Low tier, or
-      // the run's own model on a person's own lane.
+    lowCostHelper: {
+      // A builtin tool's helper call: the organisation's Low tier, or the
+      // run's own model on a person's own lane.
       configured: Boolean(options.utilityModel || options.local || options.subscription),
-      run: async (messages, tools, utilityOptions) => {
+      run: async (work, messages, utilityOptions) => {
         const model = options.local || options.subscription ? runModel : options.utilityModel
-        if (!model) throw new Error('No model is available for document analysis in this team.')
+        if (!model) throw new Error('No low-cost helper model is available in this team.')
         return call(
-          { ...utilityOptions, utilityPurpose: 'utility', invocationMetadata: () => ({ work: 'document-research' }) },
+          { ...utilityOptions, utilityPurpose: 'utility', invocationMetadata: () => ({ work }) },
           options.local ? coverGeneratedUtilityInput(messages) : messages,
-          tools.length ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
+          EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
           model, false, false, undefined, utilityOptions?.signal,
         )
       },
