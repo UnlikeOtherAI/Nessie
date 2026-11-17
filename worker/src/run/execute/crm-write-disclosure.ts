@@ -335,7 +335,7 @@ export const teamAudienceBeyond = (
  * - a public project of the team (docs/standards/team-model.md, "Public
  *   means public within the team"), as `disclosure-viewer.ts` answers for a
  *   member who is not in the project;
- * - a public channel of the team, which is also the room most runs work in;
+ * - an ordinary public channel of the team, which is also the room most runs work in;
  * - an agent every member of the team can read (`buildTeamReadableAgentWhere`),
  *   which is the scope a run carries for its own shared agent.
  * A protected or private one, another team's and a deleted one still block.
@@ -362,6 +362,10 @@ export const teamAudienceBeyondTeamReadable = async (
     }),
     channelIds.length === 0 ? [] : prisma.channel.findMany({
       where: { id: { in: channelIds }, organizationId: scope.organizationId, deletedAt: null,
+        // Match the public arm of buildAccessibleChannelWhere. A dashboard,
+        // direct message or system room keeps its own access boundary even
+        // when its stored visibility is public.
+        type: 'standard', systemChannelType: null, dashboardId: null,
         visibility: 'public', AND: [channelInTeamWhere(scope.teamId)] },
       select: { id: true },
     }),
