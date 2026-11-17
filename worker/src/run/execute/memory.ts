@@ -434,6 +434,11 @@ export const recallMemories = async (
       shown: new Set([...personal.memories, ...results].map((memory) => memory.id)),
       teamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
       userId: effectiveUserId,
+    }).catch((error: unknown) => {
+      // The facts are a supplement: a failed read costs them, never what the search found.
+      console.warn('[worker] Standing facts could not be read:', { runId: context.run.id,
+        error: error instanceof Error ? error.message : error })
+      return nothing.standing
     })
 
   if (personal.memories.length) {
@@ -497,12 +502,16 @@ export const retrieveRunRecall = async (
     const candidates = learned
       ? buildLearnedContext(learned, { skipRevisionIds: learnedShownByThoughts(memories, learned) })
       : null
+    // A fact the memory service already offers as a learned entry is left to it: loaded once.
+    const offered = new Set((candidates?.learned ?? []).map((entry) => entry.id))
+    const facts = standing.facts.filter((fact) => !learned
+      || ![...learnedShownByThoughts([fact], learned)].some((revisionId) => offered.has(revisionId)))
     const packed = packMemorySection({
       budgetTokens: memorySectionBudgetTokens(context.run.modelContextWindowTokens),
       cards: candidates?.cards ?? [],
       learned: candidates?.learned ?? [],
       ...memoryIndexParts(memories, options.toolNames),
-      standing: standing.facts.map(memoryIndexEntry),
+      standing: facts.map(memoryIndexEntry),
       // The question and every recalled thought share this model, so their cosine is on its scale.
       thoughtFloor: thoughtFloorFor(deps.searchConfig.modelClient.embeddingModel),
     })
@@ -514,7 +523,7 @@ export const retrieveRunRecall = async (
     // A standing fact enters the run only when the block holds it: its lineage
     // and its version join the run's sources then, as a ranked thought's did
     // when recall took it.
-    const keptFacts = standing.facts.filter((fact) => keptThoughts.has(fact.id))
+    const keptFacts = facts.filter((fact) => keptThoughts.has(fact.id))
     const keptFactIds = new Set(keptFacts.map((fact) => fact.id))
     await admitRememberedThoughtLineage(deps.prisma, context.consumedSources,
       standing.lineages.filter((lineage) => keptFactIds.has(lineage.thoughtId)))

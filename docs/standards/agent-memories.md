@@ -459,6 +459,10 @@ switch.
   the block keeps enter the run's sources (`retrieveRunRecall`); one the block
   left out does not. A keyed read writes no recall-ledger row and does not
   refresh a memory's access time, so it never lifts a fact in a later ranking.
+- **Loaded once, and never at the search's expense.** A fact the search
+  already took is not read again, and one the memory service offers as a
+  learned entry is left to it. A keyed read that fails is logged with the run
+  id and costs only the facts: what the search found still loads.
 
 A memory filed before 17 November 2026 has no `subject_user_id` and is not read
 this way.
