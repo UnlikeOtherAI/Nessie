@@ -9,6 +9,7 @@ import type {
   AgentStoreCategory,
   AgentStoreMineRow,
   AgentStorePublishableAgent,
+  ModelTierCallerOffer,
   ModelTierOffer,
   ModelTierOffers,
 } from '@nessie/schemas'
@@ -218,12 +219,16 @@ export const MODEL_OPTIONS: AgentModelOption[] = [
 
 const offer = (
   tier: ModelTierOffer['tier'], provider: string, providerDisplayName: string, model: string, displayName: string,
-): ModelTierOffer => ({ displayName, effort: 'medium', estimate: null, model, provider, providerDisplayName, tier })
+): ModelTierCallerOffer => ({
+  access: 'everyone', displayName, effort: 'medium', estimate: null, model, provider, providerDisplayName, selectable: true, tier,
+})
 
 /** `GET /api/inference/tiers`: the levels the selected team is offered. */
 export const MODEL_TIERS: ModelTierOffers = {
   referenceCredits: null,
   residency: 'global',
+  residencySource: 'organisation_default',
+  surchargePercent: 0,
   tiers: [
     offer('low', 'openai', 'OpenAI', 'gpt-5-nano', 'GPT-5 nano'),
     offer('medium', 'openai', 'OpenAI', 'gpt-5-mini', 'GPT-5 mini'),

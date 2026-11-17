@@ -114,7 +114,7 @@
     "homeConversation": "Your conversation with it is private to you, and it works there with your permissions."
   },
   "config": {
-    "effort": "Effort",
+    "effort": "Thinking",
     "effortHelp": "How hard the model thinks. It does not limit what a task may spend.",
     "personalEffortRequired": "This ChatGPT model requires reasoning. Select a supported effort or choose a different model.",
     "effortHints": {

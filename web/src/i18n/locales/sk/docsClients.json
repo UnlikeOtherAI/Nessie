@@ -124,6 +124,23 @@
       "<strong>Úlohy</strong> vypisujú úkony, ktoré váš tím sľúbil zákazníkovi: zavolať späť v piatok, poslať cenovú ponuku. Pridajte ju zo záznamu osoby alebo firmy cez <strong>Ďalšie kroky</strong> alebo <strong>Pridať nadväzujúci krok</strong>. Filtrujte podľa <strong>Pridelené</strong> a <strong>Zobraziť</strong> — <strong>Otvorené</strong>, <strong>Po termíne</strong> alebo <strong>História</strong> — a otvorte úlohu, aby ste ju mohli <strong>Označiť ako hotovú</strong>, vybrať nový dátum alebo nastaviť pripomienku."
     ]
   },
+  "tickets": {
+    "title": "Premeňte konverzáciu na úlohu",
+    "text": [
+      "Keď zákazník nahlási chybu alebo požiada o niečo, čo musia vaši vývojári vytvoriť, založte úlohu priamo z konverzácie. Nessie ju navrhne podľa toho, čo zákazník napísal, v štýle a jazyku nedávnych úloh na tabuli, a pred vytvorením ju skontrolujete vy."
+    ],
+    "steps": [
+      "V konverzácii stlačte <strong>Viac</strong> a vyberte <strong>Vytvoriť úlohu</strong>. Ak chcete začať z jednej správy, otvorte jej ponuku a vyberte <strong>Vytvoriť úlohu z tejto správy</strong>.",
+      "Úloha sa otvorí v projekte a na tabuli, ktoré ste použili naposledy, s predvyplneným názvom, zhrnutím, popisom, typom a prioritou. Ak patrí na inú tabuľu, vyberte ju a stlačte <strong>Navrhnúť znova</strong>.",
+      "Označte súbory z konverzácie, ktoré majú patriť k úlohe, napríklad snímky obrazovky. Riadok pod nimi hovorí, kto bude môcť úlohu čítať.",
+      "Upravte, čo chcete, a stlačte <strong>Vytvoriť úlohu</strong>."
+    ],
+    "after": [
+      "Úloha zobrazuje <strong>Vytvorené z konverzácie v Clients</strong>; ľudia, ktorí ju môžu čítať, uvidia aj <strong>Otvoriť konverzáciu</strong>. Konverzácia vypisuje svoje úlohy pod hlavičkou.",
+      "Označené súbory sa skopírujú do úlohy. Každý, kto môže otvoriť projekt, môže čítať úlohu a tieto súbory, aj bez prístupu ku konverzácii.",
+      "Ak je návrh AI nedostupný alebo váš tím minul kredity, napíšte úlohu sami v tom istom dialógu. Vytvorenie nestojí nič."
+    ]
+  },
   "words": {
     "title": "Čo znamenajú slová",
     "terms": [

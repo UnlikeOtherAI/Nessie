@@ -124,6 +124,23 @@
       "<strong>Tasques</strong> enumera les accions que el teu equip ha promès a un client: tornar a trucar el divendres, enviar el pressupost. Afegeix-ne una des del registre d'una persona o d'una empresa amb <strong>Propers passos</strong> o <strong>Afegeix un seguiment</strong>. Filtra per <strong>Assignat a</strong> i <strong>Mostra</strong> —<strong>Obertes</strong>, <strong>Vençudes</strong> o <strong>Historial</strong>— i obre una tasca per <strong>Marca com a feta</strong>, triar una data nova o posar-hi un recordatori."
     ]
   },
+  "tickets": {
+    "title": "Converteix una conversa en un tiquet",
+    "text": [
+      "Quan un client informi d’un error o demani alguna cosa que els teus desenvolupadors han de construir, crea un tiquet directament des de la conversa. Nessie el redacta a partir del que ha escrit el client, amb l’estil i l’idioma dels tiquets recents del tauler, i tu el revises abans que es crei res."
+    ],
+    "steps": [
+      "A la conversa, prem <strong>Més accions</strong> i tria <strong>Crea un tiquet</strong>. Per partir d’un sol missatge, obre el menú d’aquest missatge i tria <strong>Crea un tiquet a partir d’aquest missatge</strong>.",
+      "El tiquet s’obre al projecte i al tauler que has fet servir per últim cop, amb el títol, el resum, la descripció, el tipus i la prioritat ja omplerts. Si pertany a un altre tauler, tria’l i prem <strong>Torna a redactar</strong>.",
+      "Marca els fitxers de la conversa que han d’acompanyar el tiquet, com ara captures de pantalla. La línia de sota indica qui podrà llegir el tiquet.",
+      "Canvia el que vulguis i prem <strong>Crea la tasca</strong>."
+    ],
+    "after": [
+      "El tiquet mostra <strong>Creat a partir d’una conversa de Clients</strong>, amb <strong>Obre la conversa</strong> per a qui la pugui llegir. La conversa enumera els seus tiquets sota la capçalera.",
+      "Els fitxers marcats es copien al tiquet. Tothom que pugui obrir el projecte pot llegir el tiquet i aquests fitxers, fins i tot sense accés a la conversa.",
+      "Si el borrador d’IA no està disponible o el teu equip no té crèdits, escriu el tiquet tu mateix al mateix diàleg. Crear-lo no costa res."
+    ]
+  },
   "words": {
     "title": "Què volen dir les paraules",
     "terms": [

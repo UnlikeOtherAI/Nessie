@@ -3,6 +3,8 @@
   "where": {
     "title": "Kje ga najdete",
     "items": [
+      "V pogledu <strong>Kanali</strong> vsak strnjeni razdelek prikazuje skupno število neprebranih elementov v njem.",
+      "V mobilni aplikaciji v spodnji navigacijski vrstici tapnite <strong>Več</strong>. Gumb plus je skrit, dokler je meni odprt.",
       "<strong>Osebni pomočnik</strong> v levem meniju je pogovor z vašim lastnim pomočnikom.",
       "Vsak agent, s katerim se pogovarjate, ima svoje pogovore pod svojim imenom v meniju. <strong>Nov pogovor</strong> začne novega.",
       "Na strani agenta: <strong>Odpri pogovor</strong>.",

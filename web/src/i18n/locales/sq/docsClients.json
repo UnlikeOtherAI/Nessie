@@ -124,6 +124,23 @@
       "<strong>Detyrat</strong> liston veprimet që ekipi juaj i premtoi një klienti: të kthehet në telefon të premten, të dërgohet oferta. Shtoni një të tillë nga regjistri i një personi ose biznesi me <strong>Hapat e radhës</strong> ose <strong>Shto ndjekje</strong>. Filtroni sipas <strong>Caktuar te</strong> dhe <strong>Shfaq</strong> — <strong>Të hapura</strong>, <strong>Me vonesë</strong> ose <strong>Historiku</strong> — dhe hapni një detyrë për të <strong>Shënuar si të kryer</strong>, zgjedhur një datë të re ose vendosur një kujtesë."
     ]
   },
+  "tickets": {
+    "title": "Ktheni një bisedë në detyrë",
+    "text": [
+      "Kur një klient raporton një gabim ose kërkon diçka që zhvilluesit tuaj duhet ta ndërtojnë, krijoni një detyrë direkt nga biseda. Nessie e harton nga ajo që shkroi klienti, me stilin dhe gjuhën e detyrave të fundit në tabelë, dhe ju e shqyrtoni përpara se të krijohet çdo gjë."
+    ],
+    "steps": [
+      "Në bisedë, shtypni <strong>Më shumë</strong> dhe zgjidhni <strong>Krijo detyrë</strong>. Për të nisur nga një mesazh, hapni menynë e atij mesazhi dhe zgjidhni <strong>Krijo detyrë nga ky mesazh</strong>.",
+      "Detyra hapet në projektin dhe tabelën që përdorët të fundit, me titullin, përmbledhjen, përshkrimin, llojin dhe prioritetin e plotësuar. Nëse i përket një tabele tjetër, zgjidhni atë tabelë dhe shtypni <strong>Harto përsëri</strong>.",
+      "Shëno skedarët nga biseda që duhet të shkojnë me detyrën, si p.sh. pamjet e ekranit. Rreshti poshtë tyre thotë kush do ta lexojë detyrën.",
+      "Ndrysho çfarë të duash dhe shtyp <strong>Krijo detyrën</strong>."
+    ],
+    "after": [
+      "Detyra shfaq <strong>Krijuar nga një bisedë në Clients</strong>, dhe për personat që mund ta lexojnë, <strong>Hap bisedën</strong>. Biseda i liston detyrat e saj nën titullin e vet.",
+      "Skedarët e shënuar kopjohen në detyrë. Të gjithë ata që mund ta hapin projektin mund ta lexojnë detyrën dhe këta skedarë, edhe pa qasje në bisedë.",
+      "Nëse hartimi me IA nuk është i disponueshëm ose ekipi juaj ka mbetur pa kredite, shkruajeni vetë detyrën në të njëjtin dialog. Krijimi nuk kushton asgjë."
+    ]
+  },
   "words": {
     "title": "Çfarë do të thonë fjalët",
     "terms": [

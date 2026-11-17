@@ -36,6 +36,7 @@ export const applyPrivateBuiltInModelChoice = (
   if (grant.modelTier) {
     Object.assign(context.agent, {
       localInferenceBindingId: null, model: null, modelSubscriptionId: null, modelTier: grant.modelTier, provider: null,
+      thinking: null,
     })
     return
   }

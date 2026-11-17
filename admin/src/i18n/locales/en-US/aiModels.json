@@ -68,7 +68,7 @@
     "home": {
       "whoDecides": "Who decides",
       "residency": "Where models run",
-      "residencyText": "Each model runs on its provider’s computers. Europe only keeps the organization’s models in the European Union. Europe and United States adds providers hosted in the United States. Anywhere adds every other provider, including ones hosted in China. The two narrower choices use only providers whose location Nessie knows.",
+      "residencyText": "A request to a model is processed on the provider’s computers. Anywhere lets each provider choose the region. Anywhere does not include China: Nessie offers no models from Chinese providers. A team in United States only or European Union only has every request processed there. This is about processing. It does not change where Nessie stores documents or conversations.",
       "levels": "Levels",
       "levelsText": "People never pick a model by name. They pick one of up to six levels, Low to Ultra, and the level decides the model and how hard it thinks. The model behind a level can change without anyone editing an agent.",
       "ownComputers": "AI on people’s own computers",
@@ -80,20 +80,32 @@
       "runsOnMeaning": "the model that answers for a level here.",
       "ownModel": "A person’s own model",
       "ownModelMeaning": "a model on someone’s own computer, or an AI plan they pay for themselves. The organization neither chooses it nor pays for it.",
-      "whoDecidesText": "Whoever runs this Nessie chooses the model behind each level. Owners and admins of the organization choose where those models may run, and can choose somewhere narrower, never wider, for the team they are working in. To change another team’s choice, switch to that team."
+      "whoDecidesText": "The people who run this Nessie choose the model behind each level. Owners and admins of the organization choose the organization’s place. They can require it for every team, or leave it as the default and choose another place for the team they are working in. To choose for another team, switch to that team.",
+      "require": "Requiring the settings",
+      "requireText": "With “Require these settings for every team” on, every team runs where the organization says, wherever its people are, with the organization’s level settings. With it off, a team can run somewhere else, including Anywhere, and can make levels stricter.",
+      "surcharge": "Why a region costs more",
+      "surchargeText": "OpenAI, Anthropic and Amazon each charge {{percent}}% more to process requests in one region. Nessie passes that charge on and keeps none of it. Only teams that run in one region pay it.",
+      "differences": "Why models differ between places",
+      "differencesText": "A model is offered in a place only where its provider can process it there. A level can therefore run on a different model in the European Union than elsewhere. “Levels people choose from” shows what applies to this team now.",
+      "access": "Who can choose a level",
+      "accessText": "Each level is open to Everyone, to Admins only, or to No one. Admins are the organization’s owners and admins and the team’s own owners and admins. An agent already on a level keeps it when the level becomes Admins only. When a level becomes No one, its agents run on the nearest level below that is still offered.",
+      "thinking": "Thinking",
+      "thinkingText": "Each level thinks a set amount before each step. A person can set an agent to Quick or Deep instead. More thinking is slower and uses somewhat more credits."
     },
     "plan": {
       "what": "What a level is",
       "whatText": "People pick a level for an agent, never a model. Each level is one model and the effort it runs at. One model can serve several levels at different efforts. A level with no model is not offered, and an agent already on it runs on the nearest level below that has one. Where no level has a model, agents run on this Nessie’s default model if it is hosted where that place allows.",
       "residency": "Where models run",
-      "residencyText": "An organization chooses Europe only, Europe and United States, or Anywhere, and its agents use that tab’s levels. A tab lists only models hosted where it allows. A model whose region Nessie does not know fits only Anywhere.",
-      "effort": "Effort",
-      "effortText": "How hard the model thinks before it answers. More effort is slower and costs more. Off turns thinking off where the model allows it. A model that does not offer a setting uses the closest one it has.",
+      "residencyText": "Every team runs in one place: Anywhere, United States only or European Union only, and its agents use that tab’s levels. A tab lists only models that can be processed where it allows. A model whose region Nessie does not know fits only Anywhere.",
+      "effort": "Thinking",
+      "effortText": "Thinking is the provider’s effort setting: how long the model thinks before each step. More is slower and uses more credits. Each level has a Standard value, and may have a Deep value that people can choose for an agent.",
       "words": "What the words mean",
       "notOfferedMeaning": "the level has no model here, so nobody can pick it.",
       "usedByMeaning": "the levels a model answers for.",
       "regionUnknownMeaning": "Nessie cannot tell where the provider is hosted, so the model fits only Anywhere.",
-      "testMeaning": "sends one short “Hi” to the model and shows its reply. It uses a few credits."
+      "testMeaning": "sends one short “Hi” to the model and shows its reply. It uses a few credits.",
+      "surcharge": "Why a region costs more",
+      "surchargeText": "Region-locked endpoints cost {{percent}}% more at OpenAI, Anthropic and Amazon. Teams in a region are told so, and that the charge goes to the providers."
     }
   },
   "profiles": {
@@ -200,43 +212,160 @@
   "residency": {
     "title": "Where models run",
     "intro": {
-      "organisation": "Agents on the organization’s models use only models hosted in the place you choose. A team can choose somewhere narrower, never wider.",
-      "team": "{{team}} can choose somewhere narrower than the organization, never wider."
+      "organisation": "Choose where requests to AI models are processed. Teams use this place unless they choose their own. It does not change where Nessie stores your data.",
+      "team": "{{team}} can follow the organization or choose its own place. Other teams are not affected.",
+      "organisationRequired": "Choose where requests to AI models are processed. Every team uses this place. It does not change where Nessie stores your data."
     },
     "models": "Models: {{models}}.",
-    "unavailable": "No model is set up for this on this Nessie. Ask whoever runs it.",
-    "sameAsOrganisation": "Same as the organization ({{residency}})",
-    "lock": "Lock where models run for every team",
-    "lockDetail": "When off, an owner or admin can choose somewhere narrower for a team.",
-    "saved": "Where models run saved.",
+    "unavailable": "No models are set up for this place on this Nessie. Ask the people who run it.",
+    "saved": "{{residency}} now applies. Each agent changes on its next run.",
     "saveFailed": "Where models run could not be saved. Nothing was changed.",
     "loadFailed": "Where models run could not be loaded.",
-    "confirmTitle": "Use {{residency}}?",
-    "confirmBodyOrganisation": "From its next run, every agent on the organization’s models uses the models for this choice. Teams that chose somewhere narrower keep their choice. Agents on a person’s own model are not affected.",
-    "confirmBodyTeam": "From its next run, every agent in {{team}} on the organization’s models uses the models for this choice. Agents on a person’s own model are not affected.",
-    "confirm": "Change",
-    "notChosen": "Nothing has been chosen yet, so {{residency}} applies.",
+    "notChosen": "Nobody has chosen yet, so Anywhere applies.",
     "teamTitle": "Where models run for {{team}}",
-    "inForce": "{{team}} uses {{residency}}."
+    "surchargeNote": "A team that runs in one region costs {{percent}}% more than Anywhere. The model providers charge this for processing in one region. It goes to them, not to Nessie.",
+    "unavailableSetUp": "Set up in Super users › AI models",
+    "require": "Require these settings for every team",
+    "requireDetail": {
+      "off": "Off: these are the defaults. Each team can choose its own place and make levels stricter.",
+      "on": "On: every team runs in {{residency}} with the organization’s level settings, and no team can change them."
+    },
+    "requireSaved": "Every team now uses the organization’s settings.",
+    "releaseSaved": "Each team can now choose its own place and make levels stricter.",
+    "follow": {
+      "name": "Follow the organization ({{residency}})",
+      "description": "{{team}} changes when the organization changes its place."
+    },
+    "teamRequired": "{{team}} runs in {{residency}}. {{description}}",
+    "teamRequiredBy": "The organization requires this place for every team. To let teams choose, turn off “Require these settings for every team” above.",
+    "inForceAnywhere": "{{team}} runs Anywhere. Each provider processes a request in whichever of its regions it chooses.",
+    "inForceRegion": "{{team}} runs in {{residency}}. {{description}} This costs {{percent}}% more than Anywhere; the model providers charge it, not Nessie.",
+    "decidedBy": {
+      "required": "Your organization requires this place for every team.",
+      "default": "This is your organization’s default. {{team}} has not chosen its own.",
+      "team": "Chosen for {{team}}."
+    },
+    "refusedUnavailable": "No models are set up for {{residency}} on this Nessie. Nothing was changed.",
+    "refusedRequired": "The organization requires {{residency}} for every team, so {{team}} cannot choose. Nothing was changed.",
+    "confirm": {
+      "title": "Use {{residency}}?",
+      "action": "Use {{residency}}",
+      "where": {
+        "us": "Requests are processed in the United States.",
+        "eu": "Requests are processed in the European Union.",
+        "global": {
+          "fromUs": "Requests may be processed outside the United States.",
+          "fromEu": "Requests may be processed outside the European Union."
+        }
+      },
+      "teams": {
+        "default": "Teams that follow the organization move with it. Teams that chose their own place keep it.",
+        "required": "Every team moves to {{residency}}."
+      },
+      "cost": {
+        "added": "A team that runs in one region costs {{percent}}% more than Anywhere. The model providers charge it for processing in one region. It goes to them, not to Nessie.",
+        "removed": "Teams that move no longer pay the {{percent}}% region charge.",
+        "same": "The price stays the same: {{percent}}% more than Anywhere."
+      },
+      "require": {
+        "title": "Require these settings for every team?",
+        "action": "Require for every team",
+        "teams_one": "1 team runs somewhere else and will move to {{residency}}.",
+        "teams_other": "{{count}} teams run somewhere else and will move to {{residency}}.",
+        "levels_one": "1 team has made levels stricter and will go back to the organization’s level settings.",
+        "levels_other": "{{count}} teams have made levels stricter and will go back to the organization’s level settings.",
+        "noChoice": "No team will be able to choose its own place or change who can choose a level.",
+        "cost": {
+          "added": "A team that runs in one region costs {{percent}}% more than Anywhere. The model providers charge it. It goes to them, not to Nessie.",
+          "removed": "Teams that move from a region no longer pay the {{percent}}% region charge. Their requests may be processed outside that region."
+        }
+      },
+      "release": {
+        "title": "Let teams choose their own place?",
+        "action": "Let teams choose",
+        "teams_one": "1 team goes back to the place it chose before.",
+        "teams_other": "{{count}} teams go back to the place they chose before.",
+        "levels": "Teams that made levels stricter get those settings back.",
+        "rest": "Every other team keeps following the organization."
+      },
+      "team": {
+        "title": "Use {{residency}} for {{team}}?",
+        "titleFollow": "Follow the organization in {{team}}?",
+        "action": "Use {{residency}}",
+        "actionFollow": "Follow the organization",
+        "where": {
+          "us": "Every request from {{team}} is processed in the United States.",
+          "eu": "Every request from {{team}} is processed in the European Union.",
+          "global": "Requests from {{team}} may be processed in any region."
+        },
+        "follows": "{{team}} will change whenever the organization changes its place.",
+        "cost": {
+          "added": "This costs {{percent}}% more than Anywhere. The model providers charge it for processing in one region. It goes to them, not to Nessie.",
+          "removed": "The {{percent}}% region charge no longer applies to {{team}}."
+        },
+        "only": "Only {{team}} changes. Other teams are not affected."
+      },
+      "levelModel": "In {{residency}}, {{level}} runs on {{model}} instead of {{previous}}.",
+      "levelGone": "In {{residency}}, {{level}} is not offered. Agents on {{level}} will run on {{fallback}}.",
+      "when": "Each agent changes on its next run. Runs in progress finish where they started.",
+      "ownModels": "Agents on a person’s own model are not affected.",
+      "cancel": "Cancel"
+    }
   },
   "levels": {
     "title": "Levels people choose from",
-    "intro": "What each level runs on with {{residency}}. People pick a level when they set up an agent.",
-    "none": "This Nessie has no model for this choice yet, so agents here cannot run on the organization’s models. Choose somewhere else, or ask whoever runs this Nessie.",
-    "notOffered": "Not offered here."
+    "intro": "What each level runs on in {{team}}, with {{residency}}, and who can choose it for an agent.",
+    "none": "No models are set up for {{residency}} on this Nessie, so agents here cannot run on the organization’s models. Choose another place, or ask the people who run this Nessie.",
+    "notOffered": "Not offered here.",
+    "introNoTeam": "What each level runs on with {{residency}}, and who can choose it for an agent.",
+    "access": {
+      "column": {
+        "organisation": "Organization",
+        "team": "{{team}}"
+      },
+      "forOrganisation": "Who can choose {{level}} in the organization",
+      "forTeam": "Who can choose {{level}} in {{team}}",
+      "everyone": "Everyone",
+      "admins": "Admins only",
+      "none": "No one",
+      "follow": "Same as the organization",
+      "teamRule": "{{team}} can make a level stricter than the organization, never looser.",
+      "adminsMeans": "Admins are the organization’s owners and admins, and the owners and admins of {{team}}.",
+      "whatItControls": "This decides who can choose a level for an agent. It does not decide who can talk to an agent.",
+      "required": "The organization requires these settings for every team.",
+      "saved": "{{level}}: {{access}}.",
+      "savedTeam": "{{level}} in {{team}}: {{access}}.",
+      "lastLevel": "At least one level must stay available. Nothing was changed.",
+      "looser": "{{team}} can make a level stricter than the organization, never looser. Nothing was changed.",
+      "saveFailed": "Who can choose this level could not be saved. Nothing was changed.",
+      "row": {
+        "admins": "Only admins can choose this level.",
+        "none": "Not offered here."
+      },
+      "stop": {
+        "title": "Stop offering {{level}}?",
+        "titleTeam": "Stop offering {{level}} in {{team}}?",
+        "action": "Stop offering {{level}}",
+        "agents_one": "1 agent is on {{level}}. It will run on {{fallback}} from its next run.",
+        "agents_other": "{{count}} agents are on {{level}}. They will run on {{fallback}} from their next run.",
+        "keeps": "Each agent keeps {{level}} as its saved choice and returns to it if {{level}} is offered again.",
+        "picker": "Nobody will see {{level}} when choosing a level."
+      }
+    }
   },
   "plan": {
     "title": "Models and levels",
-    "intro": "Choose the model behind each of the six levels people pick, and how hard it thinks. Each place models may run has its own levels. A change applies from each agent’s next run.",
+    "intro": "Choose the model behind each of the six levels, and how much it thinks. Each place has its own levels. A change applies from each agent’s next run.",
     "tabsLabel": "Where models run",
     "builtIn": "These are Nessie’s starting models. They are saved with your first change.",
     "catalogueUnavailable": "The model list could not be read, so models cannot be chosen right now.",
     "emptyRunsOnDefault": "No level is set here. Agents run on this Nessie’s default model, {{model}}.",
-    "emptyUnavailable": "No level is set here, so organizations cannot choose {{residency}}, and agents of organizations already on it cannot run.",
+    "emptyUnavailable": "No level is set here, so no team can run in {{residency}}, and agents of teams already there cannot run.",
     "columns": {
       "tier": "Level",
       "model": "Model",
-      "effort": "Effort"
+      "standard": "Standard thinking",
+      "deep": "Deep thinking"
     },
     "ladderLabel": "Levels, from lowest cost to most capable",
     "removeTier": "Stop offering {{name}}",
@@ -244,15 +373,6 @@
     "notOffered": "Not offered",
     "noModelMatches": "No model matches.",
     "chooseModel": "Choose a model",
-    "effortFor": "Effort for {{name}}",
-    "efforts": {
-      "none": "Off",
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High",
-      "xhigh": "Extra high",
-      "max": "Max"
-    },
     "modelUnavailable": "{{model}} is no longer in the model list, so people are not offered {{name}}. Choose another model or remove it.",
     "previewAfterSave": "The estimate appears once this is saved.",
     "previewNow": "Shown to people now: {{estimate}}",
@@ -271,7 +391,17 @@
       "ratePlaceholder": "For example 1300",
       "rateInvalid": "Enter a whole number between 1 and 1,000,000, or leave it blank."
     },
-    "catalogueStillWorks": "The levels already saved keep working."
+    "catalogueStillWorks": "The levels already saved keep working.",
+    "place": {
+      "global": "Providers process requests in any of their regions. Teams here pay the standard price.",
+      "us": "Only models served from United States endpoints. Teams here are told it costs {{percent}}% more, charged by the providers.",
+      "eu": "Only models processed in the European Union. Teams here are told it costs {{percent}}% more, charged by the providers."
+    },
+    "standardFor": "Standard thinking for {{name}}",
+    "deepFor": "Deep thinking for {{name}}",
+    "deepNotOffered": "Not offered",
+    "thinkingNote": "Standard is what a level runs at. Deep is what a person can raise it to. Quick is one step below Standard and never turns thinking off. A model that lacks a setting uses the closest one it has.",
+    "deepLongNote": "People choosing Deep on {{name}} are told a long task can take 30 minutes or more."
   },
   "catalogue": {
     "title": "All models",

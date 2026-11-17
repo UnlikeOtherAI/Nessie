@@ -14,7 +14,7 @@
  * The family's setup route. The family shell owns the screen and registers
  * the route; this is the one place the address-and-creation work names it.
  */
-export const FAMILY_SETUP_PATH = '/setup'
+export const FAMILY_SETUP_PATH = '/family/setup'
 
 /** `/login?intent=family`: the visitor came from the family website to make a family. */
 export const FAMILY_SIGN_UP_INTENT = 'family'

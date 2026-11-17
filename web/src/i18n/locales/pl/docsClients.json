@@ -124,6 +124,23 @@
       "<strong>Zadania</strong> wymieniają działania, które zespół obiecał klientowi: oddzwonić w piątek, wysłać wycenę. Dodaj jedno z rekordu osoby lub firmy przez <strong>Następne kroki</strong> albo <strong>Dodaj kolejne działanie</strong>. Filtruj według <strong>Przypisane do</strong> i <strong>Pokaż</strong> — <strong>Otwarte</strong>, <strong>Zaległe</strong> lub <strong>Historia</strong> — a po otwarciu zadania naciśnij <strong>Oznacz jako zrobione</strong>, wybierz nową datę albo ustaw przypomnienie."
     ]
   },
+  "tickets": {
+    "title": "Zamień rozmowę w zgłoszenie",
+    "text": [
+      "Gdy klient zgłasza błąd albo prosi o coś, co Twoi programiści mają zbudować, utwórz zgłoszenie bezpośrednio z rozmowy. Nessie przygotowuje je na podstawie tego, co napisał klient, w stylu i języku ostatnich zgłoszeń na tablicy, a Ty sprawdzasz je, zanim cokolwiek zostanie utworzone."
+    ],
+    "steps": [
+      "W rozmowie naciśnij <strong>Więcej</strong> i wybierz <strong>Utwórz zgłoszenie</strong>. Aby zacząć od jednej wiadomości, otwórz jej menu i wybierz <strong>Utwórz zgłoszenie z tej wiadomości</strong>.",
+      "Zgłoszenie otwiera się w projekcie i tablicy, których użyłeś ostatnio, z uzupełnionym tytułem, podsumowaniem, opisem, typem i priorytetem. Jeśli powinno trafić na inną tablicę, wybierz ją i naciśnij <strong>Przygotuj ponownie</strong>.",
+      "Zaznacz pliki z rozmowy, które mają trafić do zgłoszenia, na przykład zrzuty ekranu. Wiersz pod nimi mówi, kto będzie mógł przeczytać zgłoszenie.",
+      "Zmień, co chcesz, i naciśnij <strong>Utwórz zadanie</strong>."
+    ],
+    "after": [
+      "Zgłoszenie pokazuje <strong>Utworzone z rozmowy w Clients</strong>, a osoby, które mogą je przeczytać, zobaczą przycisk <strong>Otwórz rozmowę</strong>. Rozmowa wypisuje swoje zgłoszenia pod nagłówkiem.",
+      "Zaznaczone pliki są kopiowane do zgłoszenia. Każdy, kto może otworzyć projekt, może przeczytać zgłoszenie i te pliki, nawet bez dostępu do rozmowy.",
+      "Jeśli szkic AI jest niedostępny albo Twój zespół wykorzystał wszystkie kredyty, napisz zgłoszenie samodzielnie w tym samym oknie. Utworzenie go nic nie kosztuje."
+    ]
+  },
   "words": {
     "title": "Znaczenie słów",
     "terms": [
