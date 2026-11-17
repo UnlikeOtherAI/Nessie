@@ -128,6 +128,8 @@ Personal Assistant instructions are produced in parallel and wired in wave 2.
 - Report: branch, commit hashes, what you built, the doorway in both
   interfaces for each new capability, what ran with results, what you did not
   verify, and anything in this contract you had to bend.
+- A new focused gate is described in `docs/testing/focused-gates/family.md`,
+  never in `docs/testing/focused-gates.md`, which is at its length limit.
 - Never print or commit secrets. Never touch production.
 
 ## Verification owed
