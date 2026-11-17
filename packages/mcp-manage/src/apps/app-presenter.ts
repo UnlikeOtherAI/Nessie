@@ -19,8 +19,7 @@ import type {
   McpCatalogVisibility,
 } from '@nessie/schemas'
 
-import { connectionFieldSetOf } from '../connection-fields.js'
-import { firstPartySourceOf } from '../first-party-providers.js'
+import { connectionFieldSetOfTransport } from '../connection-fields.js'
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
 import { effectiveNessieApproval, effectiveNessieAuthorship } from '../owned-catalog/material.js'
 import type { CatalogLock, CatalogLockScope } from '../mcp-catalog-effective-lock.js'
@@ -88,8 +87,8 @@ export const STORE_CATALOG_SELECT = {
   // value; the configuration behind it stays server-side like every other
   // credential fact this presenter refuses to emit.
   authMethod: true,
-  // Read only to find a first-party app's declared connection fields
-  // (`connectionFieldSetOf`); the transport itself is never emitted.
+  // Read only to find an app's declared connection fields
+  // (`connectionFieldSetOfTransport`); the transport itself is never emitted.
   defaultTransportConfig: true,
   appSource: true,
   featured: true,
@@ -184,9 +183,9 @@ export type AppPresentationContext = {
 export const appIconUrl = (row: StoreCatalogRow): string | null =>
   appIconIsResolvable(row) ? `/api/apps/${row.id}/icon` : null
 
-const connectionFieldsOf = (transport: unknown): Pick<AppSummaryRecord, 'connectionFields'> => {
-  const { fields } = connectionFieldSetOf(firstPartySourceOf(transport))
-  return fields.length ? { connectionFields: [...fields] } : {}
+const connectionFieldsOf = (transport: unknown): Pick<AppSummaryRecord, 'connectionFields' | 'fieldsBeforeConnect'> => {
+  const { fields, remoteAddress } = connectionFieldSetOfTransport(transport)
+  return fields.length ? { connectionFields: [...fields], ...(remoteAddress ? { fieldsBeforeConnect: true } : {}) } : {}
 }
 
 export const presentAppSummary = (

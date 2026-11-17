@@ -1,6 +1,6 @@
 import { captureOAuthAuthority } from './mcp-oauth-authority.js'
 import { resolveFixedOAuthClient } from './fixed-oauth-client.js'
-import { resolveStaticOAuthDestination } from './oauth-connection-destination.js'
+import { dynamicOAuthConnectionFields, resolveStaticOAuthDestination } from './oauth-connection-destination.js'
 import { clientForStrategy } from './mcp-oauth-dynamic-client.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
@@ -294,6 +294,10 @@ export const startOAuth = async (
       'Dynamic OAuth requires an HTTP/SSE remote endpoint',
     )
   }
+  const connectionFields = await dynamicOAuthConnectionFields({
+    catalogTransport: catalogEntry.defaultTransportConfig, instanceTransport: instance.transportConfig,
+    requested: input.connectionFields, urlSafety: { resolveHost: input.resolveHost },
+  })
   const config = await discoverOAuthServerConfig(transport.url, {
     ...input.discovery,
     resolveHost: input.resolveHost ?? input.discovery?.resolveHost,
@@ -345,6 +349,7 @@ export const startOAuth = async (
     resource: config.resource,
     transportUrl: transport.url,
     ...(input.requestBinding ? { requestBinding: input.requestBinding } : {}),
+    ...(connectionFields ? { connectionFields: { ...connectionFields } } : {}),
   })
 
   const authUrl = new URL(config.authorizationEndpoint)

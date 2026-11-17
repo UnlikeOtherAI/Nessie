@@ -317,7 +317,8 @@
     "clientRegistrationFailed": "Nessie konnte nicht bei {{app}} registriert werden. Versuch es erneut — falls es weiterhin auftritt, frag den Anbieter, ob die Anmeldung durch Drittanbieter erlaubt ist.",
     "clientApprovalRequired": "{{app}} akzeptiert nur vorab genehmigte Anmelde-Clients. Bitte den Anbieter, Nessie zu genehmigen, und verbinde die App dann erneut.",
     "connectionFailed": "Beim Verbinden mit {{app}} ist ein Fehler aufgetreten. Es wurde nichts gespeichert. Versuch es erneut.",
-    "connectionFieldsInvalid": "Nessie kann diese {{app}}-Adresse nicht verwenden. Schließen Sie das Fenster, prüfen Sie die Adresse und verbinden Sie erneut."
+    "connectionFieldsInvalid": "Nessie kann diese {{app}}-Adresse nicht verwenden. Schließen Sie das Fenster, prüfen Sie die Adresse und verbinden Sie erneut.",
+    "connectionAddressDifferent": "{{app}} ist hier bereits mit einer anderen Adresse verbunden. Um diese zu verwenden, entfernen Sie die Verbindung unter Apps und verbinden Sie erneut."
   },
   "locked": {
     "title": "Gesperrte Apps",
@@ -606,6 +607,27 @@
       "label": "{{app}}-Firmen-ID",
       "help": "Die Nummer, die {{app}} als Ihre Firmen-ID anzeigt, etwa {{example}}.",
       "invalid": "Geben Sie nur die Firmen-ID ein, etwa {{example}}."
+    },
+    "different": "{{app}} ist hier bereits mit einer anderen Adresse verbunden. Geben Sie diese Adresse ein oder entfernen Sie zuerst die andere Verbindung unter Apps.",
+    "mcp_url": {
+      "label": "{{app}}-MCP-Serveradresse",
+      "help": "Kopieren Sie die vollständige Adresse, die {{app}} für seinen MCP-Server anzeigt. Sie beginnt mit https://.",
+      "invalid": "Geben Sie die vollständige https://-Adresse ein, die {{app}} anzeigt, ohne Passwort, ? oder #."
+    },
+    "server_name": {
+      "label": "{{app}}-MCP-Servername",
+      "help": "Der Name des MCP-Servers, den Sie in {{app}} eingerichtet haben, etwa {{example}}.",
+      "invalid": "Geben Sie nur den Servernamen ein, etwa {{example}}, ohne Leerzeichen oder Schrägstriche."
+    },
+    "database_name": {
+      "label": "{{app}}-Datenbank",
+      "help": "Die Datenbank, die den MCP-Server enthält, etwa {{example}}.",
+      "invalid": "Geben Sie nur den Datenbanknamen ein, etwa {{example}}, ohne Leerzeichen oder Schrägstriche."
+    },
+    "schema_name": {
+      "label": "{{app}}-Schema",
+      "help": "Das Schema, das den MCP-Server enthält, etwa {{example}}.",
+      "invalid": "Geben Sie nur den Schemanamen ein, etwa {{example}}, ohne Leerzeichen oder Schrägstriche."
     }
   }
 }

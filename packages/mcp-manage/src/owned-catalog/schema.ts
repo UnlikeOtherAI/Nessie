@@ -1,4 +1,5 @@
 /** Public catalog wire v1, mirrored from nessie-mcp-catalog/src/wire.ts. */
+import { ConnectionFieldsSchema, remoteAddressTemplateIssue } from '@nessie/schemas'
 import { z } from 'zod'
 
 export const NESSIE_CATALOG_PUBLISHER = 'UnlikeOtherAI/nessie-mcp-catalog'
@@ -7,10 +8,13 @@ const text = z.string().max(4000)
 const key = z.string().min(1).max(300)
 const digest = z.string().regex(/^[a-f0-9]{64}$/)
 const timestamp = z.string().datetime()
-const publicUrl = z.string().url().max(2000).refine((value) => {
-  const url = new URL(value)
-  return url.protocol === 'https:' && !url.username && !url.password && !url.hash
-}, 'Must be a credential-free HTTPS URL without a fragment')
+const isPublicUrl = (value: string): boolean => {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && !url.username && !url.password && !url.hash
+  } catch { return false }
+}
+const publicUrl = z.string().url().max(2000).refine(isPublicUrl, 'Must be a credential-free HTTPS URL without a fragment')
 
 export const OwnedCatalogIdentitySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('registry'), name: key }).strict(),
@@ -19,10 +23,19 @@ export const OwnedCatalogIdentitySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('remote'), providerId: key, component: key }).strict(),
 ])
 
+/**
+ * A remote's `url` is a public HTTPS address. With `connectionFields` it is
+ * instead an address template those fields fill, checked by the shared
+ * connection-field contract (`remoteAddressTemplateIssue`): every
+ * placeholder names a declared field, every field is used, and each stands
+ * only where its kind keeps the host on the template's own terms. A remote
+ * without the field parses exactly as before.
+ */
 export const OwnedCatalogRemoteSchema = z.object({
   id: key,
   transport: z.enum(['http', 'sse']),
-  url: publicUrl,
+  url: z.string().min(1).max(2000),
+  connectionFields: ConnectionFieldsSchema.optional(),
   auth: z.object({
     method: z.enum(['none', 'bearer', 'api_key', 'oauth2', 'unknown']),
     headerName: z.string().max(100).nullable(),
@@ -31,7 +44,13 @@ export const OwnedCatalogRemoteSchema = z.object({
     scopes: z.array(key).max(50),
   }).strict(),
   version: z.string().max(200).nullable(),
-}).strict()
+}).strict().superRefine((remote, ctx) => {
+  const issue = remote.connectionFields === undefined
+    ? (z.string().url().safeParse(remote.url).success && isPublicUrl(remote.url)
+      ? null : 'Must be a credential-free HTTPS URL without a fragment')
+    : remoteAddressTemplateIssue(remote.url, remote.connectionFields)
+  if (issue) ctx.addIssue({ code: 'custom', path: ['url'], message: issue })
+})
 
 export const OwnedCatalogApprovalSchema = z.object({
   policyVersion: z.literal('approval-policy-v1'),
