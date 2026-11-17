@@ -39,7 +39,10 @@ export const parseModelLevelAccessMap = (value: unknown): ModelLevelAccessMap =>
   return parsed.success ? parsed.data : {}
 }
 
-/** Every tier's value in force: the organisation's, made stricter by the team's unless the organisation requires its own. */
+/**
+ * Every tier's value in force: the organisation's, made stricter by the team's
+ * unless the organisation requires its own.
+ */
 export const effectiveLevelAccess = (input: {
   organisation: ModelLevelAccessMap
   team: ModelLevelAccessMap | null

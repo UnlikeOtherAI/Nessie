@@ -79,7 +79,10 @@ export const ModelResidencySettingsSchema = z.object({
 })
 export type ModelResidencySettings = z.infer<typeof ModelResidencySettingsSchema>
 
-/** `PUT /api/inference/residency` — a place for the organisation, or a team's own place (null: follow the organisation). */
+/**
+ * `PUT /api/inference/residency` — a place for the organisation, or a team's own
+ * place (null: follow the organisation).
+ */
 export const WriteModelResidencyBodySchema = z.object({
   scope: ModelResidencyScopeSchema,
   teamId: z.string().uuid().optional(),
