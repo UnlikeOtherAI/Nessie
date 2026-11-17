@@ -2,6 +2,7 @@ import { selectWithinBudget, type BudgetOmissionReason } from '@deep/agent'
 
 import { DEFAULT_CONTEXT_WINDOW_TOKENS } from '../context-window.js'
 import { estimateTokens } from '../context-management.js'
+import { MAX_STANDING_FACTS } from './standing-facts.js'
 
 /**
  * The memory section of a run's prompt is one bounded block: sized by the
@@ -16,8 +17,6 @@ import { estimateTokens } from '../context-management.js'
 export const MEMORY_ENTRY_CHARS = 220
 /** One procedure index line (n4 fills the slot). */
 export const PROCEDURE_INDEX_LINE_CHARS = 200
-/** At most this many standing facts about the person asking are offered to the block. */
-export const MAX_STANDING_FACTS = 20
 /** At most this many procedure index lines are offered. */
 export const MAX_PROCEDURE_INDEX_LINES = 3
 /** A procedure line below this similarity is never offered. */

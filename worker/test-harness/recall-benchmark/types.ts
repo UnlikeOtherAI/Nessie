@@ -79,4 +79,6 @@ export type EngineRun = {
   size: number
   embeddingProfile: string
   results: EngineResult[]
+  /** The keyed read of the asking person's standing facts at this size: how many it found, and how long it took. */
+  standing?: { count: number; elapsedMs: number[] }
 }
