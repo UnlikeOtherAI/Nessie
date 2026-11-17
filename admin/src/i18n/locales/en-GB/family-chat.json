@@ -18,10 +18,8 @@
   "unread_other": "{{count}} new messages",
   "loading": "Loading your chats…",
   "error": "Your chats could not be loaded.",
-  "retry": "Try again",
   "pick": "Pick a chat on the left, or start a new one.",
   "everyone": "Everyone in the family",
-  "helperTag": "Helper",
   "missing": "This chat is not here any more.",
   "backToChats": "Back to chats",
   "manage": {
@@ -51,7 +49,6 @@
     "start": "Start chat",
     "starting": "Starting…",
     "cancel": "Cancel",
-    "close": "Close",
     "nobody": "Nobody else is in the family yet.",
     "oneToOneOnly": "{{name}} chats one to one. Start a chat with {{name}} on its own.",
     "failed": "The chat could not be started. Try again."
