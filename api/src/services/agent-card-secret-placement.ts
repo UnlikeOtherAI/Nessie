@@ -9,8 +9,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   canManageInstanceScope,
-  connectionFieldSetOf,
-  firstPartySourceOf,
+  connectionFieldSetOfTransport,
   getCatalogEntry,
   getInstance,
   isManagedIntegrationInstance,
@@ -271,7 +270,7 @@ export const resolveAgentCardSecretPlacements = async (
         )
       }
       // A key alone cannot make a connection whose app needs an address too.
-      if (connectionFieldSetOf(firstPartySourceOf(catalogEntry.defaultTransportConfig)).fields.length) {
+      if (connectionFieldSetOfTransport(catalogEntry.defaultTransportConfig).fields.length) {
         throw new AgentCardSecretPlacementError(409, 'CARD_SECRET_REFUSED',
           'Open this app in Apps to enter its address and key together.')
       }

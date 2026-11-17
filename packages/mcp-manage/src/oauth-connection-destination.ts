@@ -1,9 +1,9 @@
 import { fillAddressTemplate, type ConnectionFieldValues, type McpOAuth2AuthConfig } from '@nessie/schemas'
 
-import { admitConnectionFields, connectionFieldSetOf, ConnectionFieldsError } from './connection-fields.js'
+import { admitConnectionFields, connectionFieldSetOfTransport, ConnectionFieldsError } from './connection-fields.js'
 import { readOwnOAuthClient, type OwnOAuthClient } from './fixed-oauth-client.js'
-import { firstPartySourceOf } from './first-party-providers.js'
 import type { McpUrlSafetyOptions } from './mcp-security.js'
+import { admitConnectionAddress, remoteAddressConfigOf } from './remote-address.js'
 import type { SecretResolver } from './secret-resolver.js'
 
 /**
@@ -40,12 +40,15 @@ export const resolveStaticOAuthDestination = async (input: {
 }): Promise<StaticOAuthDestination> => {
   const own = await readOwnOAuthClient(input.instanceTransport, input.secretResolver)
   const operatorIssuer = new URL(input.config.tokenUrl).origin
-  const set = connectionFieldSetOf(firstPartySourceOf(input.catalogTransport))
+  const set = connectionFieldSetOfTransport(input.catalogTransport)
   if (!set.fields.length) {
     if (input.requested !== undefined) throw new ConnectionFieldsError([], 'This app takes no connection details.')
     return { authorizationUrl: input.config.authorizationUrl, tokenUrl: input.config.tokenUrl, operatorIssuer, own }
   }
-  const values = await admitConnectionFields(set, input.requested ?? own?.connectionFields, input.urlSafety)
+  const requested = input.requested ?? own?.connectionFields
+  const values = set.remoteAddress
+    ? await admitConnectionAddress(set.remoteAddress, input.instanceTransport, requested, input.urlSafety)
+    : await admitConnectionFields(set, requested, input.urlSafety)
   const authorizationUrl = fillAddressTemplate(input.config.authorizationUrl, set.fields, values)
   const tokenUrl = fillAddressTemplate(input.config.tokenUrl, set.fields, values)
   if (!authorizationUrl || !tokenUrl) {
@@ -55,4 +58,23 @@ export const resolveStaticOAuthDestination = async (input: {
     authorizationUrl, tokenUrl, operatorIssuer, connectionFields: values,
     own: own && sameValues(own.connectionFields, values) ? own : null,
   }
+}
+
+/**
+ * A dynamic sign-in for a remote at the customer's own address: the values
+ * this attempt names, or those its current credential was sealed with, must
+ * fill exactly the address the connection holds, the one discovery reads and
+ * the state record binds. They travel with the state so the callback seals
+ * the token with them. Undefined for every other row.
+ */
+export const dynamicOAuthConnectionFields = async (input: {
+  catalogTransport: unknown
+  instanceTransport: unknown
+  requested?: unknown
+  urlSafety?: McpUrlSafetyOptions
+}): Promise<ConnectionFieldValues | undefined> => {
+  const remote = remoteAddressConfigOf(input.catalogTransport)
+  return remote
+    ? admitConnectionAddress(remote, input.instanceTransport, input.requested, input.urlSafety)
+    : undefined
 }

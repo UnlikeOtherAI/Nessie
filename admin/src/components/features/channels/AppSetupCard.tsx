@@ -130,6 +130,7 @@ export const AppSetupCard = ({
           })
       }}
       secretRefusal={secretRefusal}
+      beginRefusal={begin.error}
       requestId={requestId}
       unavailable={request.isError}
       blockedAuthorizationUrl={blockedAuthorizationUrl}
@@ -139,7 +140,7 @@ export const AppSetupCard = ({
 
 export const AppSetupCardView = ({
   card,
-  actionPending, actionError, onClient, onResource, onResume, onSecret, secretRefusal,
+  actionPending, actionError, onClient, onResource, onResume, onSecret, secretRefusal, beginRefusal,
   blockedAuthorizationUrl,
   connectingCatalogEntryId,
   onConnect,
@@ -156,6 +157,8 @@ export const AppSetupCardView = ({
   onSecret?: (secret: string, connectionFields: ConnectionFieldValues | undefined) => void
   /** The server's answer to the last key submission, when it refused one. */
   secretRefusal?: unknown
+  /** The server's answer to the last Connect, when it refused the connection details. */
+  beginRefusal?: unknown
   blockedAuthorizationUrl?: string | null
   connectingCatalogEntryId?: string
   onConnect?: (catalogEntryId: string, connectionFields?: ConnectionFieldValues) => void
@@ -194,6 +197,8 @@ export const AppSetupCardView = ({
   const signInApp = card.candidates.find((candidate) => candidate.catalogEntryId === signInFieldsFor)
   const refusedFields = card.status === 'needs_secret'
     ? connectionFieldErrorsFrom(secretRefusal, selectedApp?.connectionFields ?? [], app) : null
+  const refusedSignInFields = signInApp
+    ? connectionFieldErrorsFrom(beginRefusal, signInApp.connectionFields ?? [], signInApp.displayName) : null
   const detail = card.detail || (card.status === 'offered'
     // "For {agent} · {scope}" above and the agent's own sentence already say it.
     ? null
@@ -229,7 +234,7 @@ export const AppSetupCardView = ({
           })}
         </p>
       ) : null}
-      {actionError && !refusedFields ? <p className="mt-2 text-sm text-[color:var(--danger)]" role="alert">
+      {actionError && !refusedFields && !refusedSignInFields ? <p className="mt-2 text-sm text-[color:var(--danger)]" role="alert">
         {t(card.recovery ? 'child.appSetup.actionFailed' : 'child.appSetup.failedDetail')}
       </p> : null}
       {failure ? <AppSetupFailureNote app={app} code={failure} /> : null}
@@ -294,8 +299,9 @@ export const AppSetupCardView = ({
                   disabled={Boolean(connectingCatalogEntryId) || actionPending}
                   onClick={(event) => {
                     event.stopPropagation()
-                    // A sign-in at the customer's own address needs to know where first.
-                    if (candidate.authMethod === 'oauth2' && candidate.connectionFields?.length && card.action === 'begin') {
+                    // A sign-in or a server at the customer's own address needs to know where first.
+                    if ((candidate.authMethod === 'oauth2' || candidate.fieldsBeforeConnect)
+                      && candidate.connectionFields?.length && card.action === 'begin') {
                       setSignInFieldsFor(candidate.catalogEntryId)
                     } else onConnect(candidate.catalogEntryId)
                   }}
@@ -329,6 +335,7 @@ export const AppSetupCardView = ({
           onChange={(key, value) => setFieldValues((current) => ({ ...current, [key]: value }))}
           onSubmit={(values) => onConnect(signInApp.catalogEntryId, values)}
           pending={Boolean(connectingCatalogEntryId) || Boolean(actionPending)}
+          refusedFields={refusedSignInFields}
           values={fieldValues}
         />
       ) : null}
@@ -357,6 +364,7 @@ export const AppSetupCardView = ({
         <>
           {selectedApp?.catalogEntryId === ODOO_CATALOG_ID ? <AppConnectionGuide appSlug="odoo" /> : null}
           <AppSetupKeyForm appName={app} fields={selectedApp?.connectionFields ?? []} onSubmit={onSecret}
+            initialValues={selectedApp?.fieldsBeforeConnect ? fieldValues : undefined}
             pending={Boolean(actionPending)} refusedFields={refusedFields} />
         </>
       ) : null}
