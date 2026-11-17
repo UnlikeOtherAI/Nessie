@@ -5,9 +5,10 @@ import type { AgentEntitlementScope, agentEntitlementInclude } from './agent-lis
 import { buildAgentEntitlementWhere } from './agent-list.js'
 import { agentActivityChannelWhere } from './agent-activity.js'
 import { agentReadSqlWhere } from './agent-list-sql.js'
+import { buildVisibleAgentWhere, agentWorkingInTeamWhere } from '@nessie/db'
 
 export type AgentPageEntity = Prisma.AgentGetPayload<{ include: ReturnType<typeof agentEntitlementInclude> }>
-  & { accessible: boolean }
+  & { accessible: boolean; mailboxInTeam: boolean; userVisible: boolean }
 
 /** One statement for the entitled row and every relation its record consumes.
  * The route and the single-resource readers keep their existing predicates:
@@ -21,9 +22,14 @@ export const readAgentPageEntity = async (
   const reach = agentAccessibleToActorWhere(actor, live)
   const accessible = reach ? agentReadSqlWhere('Agent', 'a', reach) : Prisma.sql`FALSE`
   const channels = agentReadSqlWhere('Channel', 'c', agentActivityChannelWhere(scope))
+  const mailboxTeam = agentReadSqlWhere('Agent', 'a', agentWorkingInTeamWhere(scope.teamId))
+  const userVisible = agentReadSqlWhere('Agent', 'a', buildVisibleAgentWhere({ organizationId: scope.organizationId,
+    userId: scope.userId, teamId: scope.teamId, uoaMembershipVerified: live.kind === 'uoa' }))
   const rows = await prisma.$queryRaw<Array<{ agent: unknown; accessible: boolean;
+    mailboxInTeam: boolean; userVisible: boolean;
     owner: AgentPageEntity['ownerPrincipal']; bindings: AgentPageEntity['bindings'] }>>(Prisma.sql`
     SELECT to_jsonb(a) AS agent, ${accessible} AS accessible,
+      ${mailboxTeam} AS "mailboxInTeam", ${userVisible} AS "userVisible",
       (SELECT jsonb_build_object('id', u.id, 'uoaSub', u.uoa_sub, 'displayName', u.display_name,
         'avatarAttachmentId', u.avatar_attachment_id, 'organizationMembers', COALESCE(
           (SELECT jsonb_agg(jsonb_build_object('deactivatedAt', m.deactivated_at))
@@ -37,6 +43,7 @@ export const readAgentPageEntity = async (
   `)
   const row = rows[0]
   if (!row) return null
-  const agent = decodePrismaJsonRow<Omit<AgentPageEntity, 'ownerPrincipal' | 'bindings' | 'accessible'>>('Agent', row.agent)!
-  return { ...agent, ownerPrincipal: row.owner, bindings: row.bindings, accessible: row.accessible }
+  const agent = decodePrismaJsonRow<Omit<AgentPageEntity, 'ownerPrincipal' | 'bindings' | 'accessible' | 'mailboxInTeam' | 'userVisible'>>('Agent', row.agent)!
+  return { ...agent, ownerPrincipal: row.owner, bindings: row.bindings, accessible: row.accessible,
+    mailboxInTeam: row.mailboxInTeam, userVisible: row.userVisible }
 }

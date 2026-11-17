@@ -1,10 +1,11 @@
+import { readAgentPageMailboxFacts } from '../services/agent-page-mailbox-facts.js'
 import { readAgentPageAttentionFacts } from '../services/agent-page-attention-facts.js'
 import { readAgentTriggerHolder } from './trigger-reads.js'
 import { readAgentPageFundingFacts } from '../services/agent-page-funding-facts.js'
 import { readAgentPageDocumentFacts } from '@nessie/knowledge'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
-import { resolveOriginalActorEntitlements, readKnowledgeUserFacts } from '@nessie/runtime'
+import { resolveOriginalActorEntitlements, readKnowledgeUserFacts, type AgentEditReadFacts } from '@nessie/runtime'
 import { readAgentPageEntity, mapEntitledAgentRecords, prepareAgentEntitlementScope } from '@nessie/team-admin'
 import type { RouteDeps } from './types.js'
 import type { ApiFailure } from '../lib/api.js'
@@ -86,23 +87,42 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
     if (!agent) return agentNotFound()
     return readAgentPageFundingFacts(deps.prisma, actor, agent, agent.teamId ?? actor.tenant.teamId ?? null)
   })
+  let mailboxFactsRead: ReturnType<typeof readAgentPageMailboxFacts> | undefined
+  const mailboxFacts = () => mailboxFactsRead ??= agentFacts().then(agent => {
+    if (!agent) return agentNotFound()
+    return readAgentPageMailboxFacts(deps.prisma, actor, agent)
+  })
   let mailboxRead: ReturnType<typeof readableMailboxForAgent> | undefined
-  const mailbox = () => mailboxRead ??= live().then(liveEntitlements => readableMailboxForAgent(deps.prisma, {
-    agentId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
-    userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
-  }, { actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver, liveEntitlements,
-    uoaReadScope: requestUoaReadOf(actor) }))
+  const mailbox = () => mailboxRead ??= (async () => {
+    const [agent, authority, facts, knowledge] = await Promise.all([
+      agentFacts(), editReadFacts(), mailboxFacts(), knowledgeFacts(),
+    ])
+    if (!agent) return null
+    return readableMailboxForAgent(deps.prisma, {
+      agentId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
+      userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
+    }, { actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver, liveEntitlements: await live(),
+      uoaReadScope: requestUoaReadOf(actor), prepared: facts,
+      preparedRead: { agent, authority, teamMember: knowledge?.teamIds.includes(actor.tenant.teamId ?? '') ?? false } })
+  })()
   let knowledgeFactsRead: ReturnType<typeof readKnowledgeUserFacts> | undefined
   const knowledgeFacts = () => knowledgeFactsRead ??= live().then(verified => readKnowledgeUserFacts(deps.prisma, {
     organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
     teamId: actor.tenant.teamId ?? null, uoaMembershipVerified: verified.kind === 'uoa',
   }, verified))
+  const editReadFacts = async (): Promise<AgentEditReadFacts> => {
+    const facts = await knowledgeFacts()
+    return { agentId, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+      teamId: actor.tenant.teamId ?? null, accessible: await accessible(),
+      uoaMembershipVerified: (await live()).kind === 'uoa',
+      localMembership: facts?.localRole ? { role: facts.localRole, deactivatedAt: null } : null }
+  }
   let viewerRead: ReturnType<ReturnType<typeof createKnowledgeAccess>['buildViewer']> | undefined
   const knowledgeViewer = () => viewerRead ??= live().then(async verified =>
     knowledge.buildViewer(actor, verified, await knowledgeFacts() ?? undefined))
   return { actor, agentId, live, accessible, visibility, record, scope, mailbox, knowledgeViewer,
     agentFacts, documentHome, documentSpace, knowledgeFacts, coreSourceFacts, readCoreMarkdown,
-    fundingFacts, attentionFacts }
+    fundingFacts, attentionFacts, editReadFacts, mailboxFacts }
 }
 
 export type AgentPageRead = ReturnType<typeof createAgentPageRead>

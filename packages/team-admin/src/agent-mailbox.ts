@@ -1,5 +1,5 @@
 import { assertMailboxWriteAuthority, type MailboxWriteAuthority } from './agent-mailbox-write-authority.js'
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient, type AgentMailbox } from '@prisma/client'
 import { agentWorkingInTeamWhere, channelInTeamWhere } from '@nessie/db'
 import { buildAddress, normalizeDomain, validateLocalPart, localPartRejectionMessage } from '@nessie/agent-mail'
 import { ensureSharedChannelRootInTransaction } from './channel-create.js'
@@ -199,9 +199,13 @@ export const createAgentMailbox = async (
 export const loadAgentMailbox = async (
   prisma: PrismaClient,
   input: { agentId: string; organizationId: string; teamId: string | null; principalUserId?: string | null },
+  prepared?: AgentMailbox | null,
 ): Promise<MailboxRecord | null> => {
   if (!input.teamId) return null
-  const row = await prisma.agentMailbox.findFirst({ where: {
+  const supplied = prepared && prepared.agentId === input.agentId && prepared.organizationId === input.organizationId
+    && prepared.teamId === input.teamId && prepared.principalUserId === (input.principalUserId ?? null)
+    && !prepared.retiredAt && !prepared.deletedAt ? prepared : null
+  const row = prepared !== undefined ? supplied : await prisma.agentMailbox.findFirst({ where: {
     agentId: input.agentId, organizationId: input.organizationId, teamId: input.teamId,
     principalUserId: input.principalUserId ?? null, retiredAt: null, deletedAt: null,
   }, select: MAILBOX_SELECT })
