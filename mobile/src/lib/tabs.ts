@@ -14,7 +14,8 @@ type MaterialIconName = ComponentProps<typeof MaterialIcons>['name']
 // `section` off that message. iOS uses SF Symbols for the glass bar; Android
 // uses Material icons. The Search tab uses the iOS 26 search role so it
 // renders separated on the trailing edge.
-export type TabKey = 'channels' | 'comms' | 'finance' | 'projects' | 'dev' | 'knowledge' | 'admin' | 'search' | `project:${string}`
+export type TabKey = 'channels' | 'comms' | 'finance' | 'projects' | 'dev' | 'knowledge' | 'tables' | 'admin' | 'search'
+  | `project:${string}`
 
 export type TabDef = {
   key: TabKey
