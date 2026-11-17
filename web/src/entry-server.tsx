@@ -10,15 +10,15 @@ import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom'
 
 import './i18n/sources'
-import { allNamespaces, fill, loadedNamespace, loadNamespaces, type CopyGetter } from './i18n/catalog'
+import { fill, loadedNamespace, loadNamespaces, namespacesOf, type CopyGetter } from './i18n/catalog'
 import { DEFAULT_LOCALE, LOCALES, localeFor, type LocaleCode } from './i18n/locales'
 import { localizePath } from './i18n/paths'
 import { familyPages } from './family/pages'
 import { pages } from './pages/registry'
 import { SiteRoutes } from './routes'
-import { SITES, type Site } from './site'
+import { siteLocales, SITES, type Site } from './site'
 
-export { DEFAULT_LOCALE, LOCALES, SITES }
+export { DEFAULT_LOCALE, LOCALES, siteLocales, SITES }
 
 export { searchablePages } from './pages/registry'
 
@@ -71,7 +71,7 @@ export const render = async (
   site: Site = 'main',
 ): Promise<RenderedPage> => {
   const locale = localeFor(code)
-  await loadNamespaces(code, allNamespaces())
+  await loadNamespaces(code, namespacesOf(code))
   const get: CopyGetter = (namespace) => loadedNamespace(code, namespace)!
   // Any address no route claims renders the not-found page.
   const path = canonical === null ? `${localizePath('/', code)}/404`.replace('//', '/') : localizePath(canonical, code)
@@ -83,7 +83,7 @@ export const render = async (
     </StrictMode>,
   )
   const alternates = canonical === null ? [] : [
-    ...LOCALES.map((other) => ({ hreflang: other.tag, path: localizePath(canonical, other.code) })),
+    ...siteLocales(site).map((other) => ({ hreflang: other.tag, path: localizePath(canonical, other.code) })),
     { hreflang: 'x-default', path: localizePath(canonical, DEFAULT_LOCALE) },
   ]
   const head = headFor(canonical, get, site)

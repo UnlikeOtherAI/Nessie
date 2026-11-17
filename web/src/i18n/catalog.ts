@@ -175,6 +175,10 @@ export const allNamespaces = (): Namespace[] => {
   return [...names] as Namespace[]
 }
 
+/** The namespaces a language has: all of them, less any published only in other languages. */
+export const namespacesOf = (locale: LocaleCode): Namespace[] =>
+  allNamespaces().filter((namespace) => keyFor(locale, namespace) in loaders)
+
 /** A namespace already in memory, or `null` — for code that must not suspend. */
 export const loadedNamespace = <N extends Namespace>(locale: LocaleCode, namespace: N): Catalogs[N] | null =>
   (loaded.get(keyFor(locale, namespace)) as Catalogs[N] | undefined) ?? null
