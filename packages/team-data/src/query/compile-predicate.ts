@@ -147,11 +147,22 @@ const leafSql = (compiler: PredicateCompiler, leaf: TableFieldPredicate): string
   }
 }
 
+/**
+ * The word between a group's items. A constant chosen by comparison, never
+ * the query's own string: a caller that skipped validation must not be able
+ * to put text into the statement through `kind`.
+ */
+const joiner = (kind: string): string => {
+  if (kind === 'and') return ' AND '
+  if (kind === 'or') return ' OR '
+  throw new Error('[team-data] compiled a group that is neither and nor or; validate first')
+}
+
 /** A predicate tree as one parenthesised boolean expression. */
 export const predicateSql = (compiler: PredicateCompiler, predicate: TablePredicate): string => {
   if (isLeaf<TableFieldPredicate>(predicate)) return leafSql(compiler, predicate)
   if (predicate.kind === 'not') return `(NOT ${predicateSql(compiler, predicate.item)})`
-  return `(${predicate.items.map((item) => predicateSql(compiler, item)).join(` ${predicate.kind.toUpperCase()} `)})`
+  return `(${predicate.items.map((item) => predicateSql(compiler, item)).join(joiner(predicate.kind))})`
 }
 
 /** `search`: any live text column contains the string, whatever the capitals. No text column: no row. */
@@ -186,7 +197,7 @@ export const havingSql = (
 ): string => {
   if (isLeaf<TableHavingLeaf>(having)) return havingLeafSql(compiler, metrics, having)
   if (having.kind === 'not') return `(NOT ${havingSql(compiler, metrics, having.item)})`
-  return `(${having.items.map((item) => havingSql(compiler, metrics, item)).join(` ${having.kind.toUpperCase()} `)})`
+  return `(${having.items.map((item) => havingSql(compiler, metrics, item)).join(joiner(having.kind))})`
 }
 
 /**
