@@ -1,24 +1,19 @@
 import type { ReactNode } from 'react'
+import { ScreenHeader, type ScreenHeaderProps } from '../../components/shared/ScreenHeader'
 
 /**
- * The frame every family screen is drawn in: its title as the page's one
- * `<h1>` (the navigation settle reads it), an optional line under it, actions
- * on the right, then the content on the family's paper.
+ * The frame every family screen is drawn in: the one `ScreenHeader` (its title
+ * is the screen's `<h1>`, it carries the shared Back doorway and publishes the
+ * screen to the native bar), then the content on the family's paper.
  */
 export const FamilyPage = ({ actions, children, subtitle, title }: {
-  actions?: ReactNode
+  actions?: ScreenHeaderProps['actions']
   children?: ReactNode
-  subtitle?: ReactNode
+  subtitle?: string
   title: string
 }) => (
   <div className="family-page">
-    <header className="family-page-header">
-      <div>
-        <h1 className="family-page-title">{title}</h1>
-        {subtitle ? <p className="family-page-subtitle">{subtitle}</p> : null}
-      </div>
-      {actions ? <div className="family-page-actions">{actions}</div> : null}
-    </header>
-    {children}
+    <ScreenHeader actions={actions} subtitle={subtitle} title={title} />
+    <div className="family-page-body">{children}</div>
   </div>
 )

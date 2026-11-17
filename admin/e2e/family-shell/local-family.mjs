@@ -75,14 +75,18 @@ export const prepareLocalFamily = async (apiServer) => {
 }
 
 const main = async () => {
+  const started = Date.now()
   const api = await startApi()
   const admin = await startAdmin()
   const family = await prepareLocalFamily(api)
   console.log([
     '',
-    `Family team ${family.teamId} is ready (signed in through ${family.origin}).`,
-    `Open ${ADMIN_URL}/login and sign in with ${FAMILY_OWNER.email} / ${FAMILY_OWNER.password}`,
-    family.origin === 'bootstrap' ? '' : '(dev-login reused an existing owner: use that owner\'s own password.)',
+    `Family team ${family.teamId} is ready after ${Math.round((Date.now() - started) / 1000)} s `
+      + `(signed in through ${family.origin}).`,
+    family.origin === 'bootstrap'
+      ? `Open ${ADMIN_URL}/login and sign in with ${FAMILY_OWNER.email} / ${FAMILY_OWNER.password}`
+      : `Open ${ADMIN_URL}/login and sign in as ${family.me.user.email}, the database's first owner `
+        + `(password ${FAMILY_OWNER.password} if this command or the journey created it).`,
     `Make it a work team again with: pnpm --filter @nessie/api team:interface --team ${family.teamId} --set work`,
     'Ctrl+C stops the servers this command started.',
   ].filter(Boolean).join('\n'))
