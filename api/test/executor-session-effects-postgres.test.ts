@@ -16,7 +16,10 @@ if (!process.env.DATABASE_URL) throw new Error('SESSION_EFFECTS_REQUIRE_DEDICATE
 
 const expire = (t: TestContext) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
-  t.mock.timers.tick(6_000)
+  // Past the route's 30-second reference, not merely its five-second permit.
+  // Each effect asks afresh; an expired reference cannot ask at all.
+  // See executor/docs/windows-admission-recovery.md.
+  t.mock.timers.tick(31_000)
 }
 
 for (const seam of ['exclusive-open', 'request-write', 'host-log-open'] as const) {

@@ -119,6 +119,7 @@ Find each changed component's gate here before verifying. Follow
 [the testing standard](../standards/testing.md): use Turbo, export `DATABASE_URL`,
 and run UI suites locally with headless Playwright, never in CI.
 Scoped-settings policy authority: [focused checks](focused-gates/scoped-settings.md).
+Nessie Family (the team interface, the family shell and sections, the native app): [focused checks](focused-gates/family.md).
 
 ## Worker receipts
 

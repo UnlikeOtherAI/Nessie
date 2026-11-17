@@ -12,7 +12,7 @@ import { ExternalAuthNotice } from '../components/overlays/ExternalAuthNotice'
 import i18n from '../i18n/i18n'
 import { completeExternalAuthCallback, type ExternalAuthCompletionResult } from '../lib/external-auth-completion'
 import { browserHandoffTarget } from '../lib/browser-handoff'
-import { completedExternalAuthCallbackCache, readPendingExternalAuth } from '../lib/pkce'
+import { completedExternalAuthCallbackCache, readPendingExternalAuth, settlePortableSignIn } from '../lib/pkce'
 import { isDesktopApp } from '../lib/desktop'
 import { isReactNativeWebView } from '../lib/native-shell'
 import { NATIVE_EXTERNAL_AUTH_EVENT } from '../lib/native-external-auth'
@@ -58,7 +58,12 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   // teams live at their own addresses (layouts/tenant/HostedBrowserEntry.tsx).
   const { data: host } = useTenantHost()
   const sharedEntryTeamDomain = useRef<string | null>(null)
-  sharedEntryTeamDomain.current = host?.kind === null && !isNativeShell() ? host.teamHostBaseDomain ?? null : null
+  // The family address is not the shared entry: a sign-in there stays there
+  // and the shell decides whether the session's team lives here
+  // (HostedBrowserEntry), so the answers the family website left in this
+  // origin's storage are never carried away before they are used.
+  sharedEntryTeamDomain.current = host?.kind === null && !host.interfaceApp && !isNativeShell()
+    ? host.teamHostBaseDomain ?? null : null
 
   useEffect(() => {
     if (sessionState === 'loading') return
@@ -80,6 +85,8 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
     }
 
     return createExternalAuthCallbackHub(async (envelope) => {
+      // A sign-in that asked to finish on a team's address came back here.
+      settlePortableSignIn(envelope.callback.state)
       const result = await completeExternalAuthCallback({
         addAccount: (value) => addAccountRef.current(value),
         browserHandoffTarget: browserHandoffTarget(),

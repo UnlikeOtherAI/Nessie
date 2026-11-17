@@ -18,7 +18,7 @@ import { executorAssignmentTargetSubject, lockExecutorAssignmentAuthority } from
 
 export type PairingAudit = (tx: Prisma.TransactionClient, event: {
   action: 'executor.pairing.claimed' | 'executor.pairing.confirmed' | 'executor.pairing.rejected'
-    | 'executor.pairing.replaced' | 'executor.pairing.expired' | 'executor.pairing.signed_off'
+    | 'executor.pairing.replaced' | 'executor.pairing.expired' | 'executor.pairing.signed_off' | 'executor.pairing.reused'
   executorId: string; organizationId: string; userId: string
 }) => Promise<void>
 

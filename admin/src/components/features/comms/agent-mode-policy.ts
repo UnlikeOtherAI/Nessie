@@ -1,15 +1,11 @@
 import { CommsAgentModeSchema, EmailCommsAgentModeSchema, type CommsAgentMode, type CommsEndpoint } from '@nessie/schemas'
 
 type Provider = CommsEndpoint['provider']
-// `read` is read and labelled everywhere, but this release does not offer it:
-// the previous build rejects a stored `read` row, so the next release adds it.
-const offered = (modes: readonly CommsAgentMode[]) => modes.filter((mode) => mode !== 'read')
-const EMAIL_MODES = offered(EmailCommsAgentModeSchema.options)
-const MODES = offered(CommsAgentModeSchema.options)
+const EMAIL_MODES = EmailCommsAgentModeSchema.options
 
 /** Ordinary email prepares drafts; Share answer authorizes only its exact customer reply. */
 export const commsAgentModeOptions = (provider: Provider): readonly CommsAgentMode[] =>
-  provider === 'email' ? EMAIL_MODES : MODES
+  provider === 'email' ? EMAIL_MODES : CommsAgentModeSchema.options
 
 /** A legacy value is presented honestly without changing its stored row. */
 export const presentedCommsAgentMode = (provider: Provider, mode: CommsAgentMode): CommsAgentMode =>

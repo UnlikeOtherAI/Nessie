@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Bir ajanın portresindeki kalem simgesini seçerek resim yükleyebilir ya da ekibinizin portre stilinde yeni bir çizim yapabilirsiniz; yalnızca o portre için başka bir stil de seçebilirsiniz. Kaydetmeden önce önizleyin. Yeni bir çizim ekibinize ücretlendirilir.",
     "title": "Ajanın sayfası",
     "intro": "Bir ajanla ilgili her şey, altı sekmeden oluşan sayfasındadır. Ajanı yöneten kişi yerinde düzenler ve her değişiklik yapıldığı anda kaydedilir; diğer herkes aynı sekmeleri salt okunur görür.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "Bir ajanın sayfası. Her sekme kurulumunun bir parçasıdır.",
     "assistantTitle": "Bir ajanı değiştirmek için yardım alın",
     "assistant": "Yönettiğiniz bir ajanda, başlık çubuğunun en sağındaki <strong>Asistan</strong>’ı açın ya da küçük bir ekranda <strong>Diğer sayfa işlemleri</strong>’nden açın. Seçin: <strong>Tasarım Asistanı</strong>. Ajanın talimatlarını, adını, rolünü, modelini ya da araçlarını değiştirmesini isteyin. Yazılı rehberlik için <strong>Yardım</strong>’a, sayfayla ilgili genel yardım için <strong>Asistan</strong>’a geçebilirsiniz. Bu cihazda panel tüm sayfalarda açık veya kapalı durumunu ve Yardım ya da Asistan seçiminizi hatırlar. Tasarımcıdan ayrılınca genel Asistan görünür. Sohbetiniz ve yarım kalan mesajınız korunur. Tasarım Asistanı, talimatlar yüklendikten sonra kullanılabilir; Beceriler ve Hatıralar sekmeleri hariç."
+  },
+  "portraits": {
+    "title": "Ajanlarınızın nasıl görüneceğini seçin",
+    "intro": "Her ajan, ekibinizin seçtiği stilde çizilmiş sevimli bir portre alır. Karakter ajanın işine ipucu verir; insanlar farklı yüz, saç ve ten rengi alır ve her ajan kendi arka plan rengini korur.",
+    "steps": [
+      "<strong>Ayarlarınız</strong>’ı açın, <strong>Görünüm</strong>’ü seçin, ardından <strong>Ajan portreleri</strong> sekmesine geçin.",
+      "Bir stil seçin. Basıldığı anda kaydedilir ve o andan sonra çizilen her portreye uygulanır. <strong>Completely Custom</strong> için stili kendi sözcüklerinizle tarif edin.",
+      "Zaten sahip olduğunuz ajanları yeni stile geçirmek için <strong>Mevcut portreler</strong> altında <strong>Yeniden çiz</strong>’i seçin."
+    ],
+    "styles": [
+      "<strong>Friendly Professionals</strong> — illüstrasyon tarzında insan meslektaşlar.",
+      "<strong>Photorealistic Professionals</strong> — gerçek insanlara benzeyen meslektaşlar.",
+      "<strong>Woodland Guides</strong> — kesilmiş kağıttan orman hayvanları.",
+      "<strong>Retro Helpers</strong> — serigrafiyle basılmış robotlar.",
+      "<strong>Enchanted Desk</strong> — canlanan masa eşyaları.",
+      "<strong>Little Nessies</strong> — küçük göl yaratıkları.",
+      "<strong>Completely Custom</strong> — tarif ettiğiniz herhangi bir stil."
+    ],
+    "notes": [
+      "Sahipler ve yöneticiler ekibin stilini seçer ve kuruluştaki her ekip için tek bir stil belirleyebilir. Diğerleri kullanılan stili ve kime soracaklarını görür.",
+      "Agent Store’dan gelen ajanlar ve Satış Direktörü, Completely Custom hariç her stilde hazır bir portreyle gelir; bu yüzden portreleri ücretsizdir. Diğer tüm çizimler ekibinize ücretlendirilir.",
+      "Yeniden çizim, kişilerin yüklediği resimleri ve zaten o stilde olan portreleri korur."
+    ]
   },
   "instructions": {
     "title": "Ona ne yapacağını söyleyin",
@@ -156,6 +180,7 @@
     ],
     "notes": [
       "Düzeyleri seçersiniz, asla adıyla bir modeli değil. Nessie’yi işleten kişiler her düzeyin arkasındaki modeli ve ne kadar zorlu düşüneceğini seçer. Değiştirdiklerinde ajanınız bir sonraki çalıştırmasından itibaren yeni modeli kullanır.",
+      "Claude, akıl yürütme çabası en düşük düzeye ayarlandığında bile düşünebilir.",
       "Düzeylerin arkasındaki modeller, kuruluşunuzun modellerinin nerede çalışmasına izin verdiğine de bağlıdır; bkz. <residency>Kuruluşunuzun modelleri nerede çalışır</residency>.",
       "Zaten ödediğiniz bir yapay zekâ planı üzerinde bir ajanı çalıştırmak için onu <strong>Bağlı hesaplar</strong>’da bağlayın. Bir ajan, kendi bilgisayarınızdaki bir model üzerinde de çalışabilir; bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
       "Modellerin çalışabileceği yer için bir model ayarlanmamışsa model alanı bunu söyler. Kendi modellerinizden birini seçin ya da bir sahibi ya da yöneticiden modellerin nerede çalıştığını değiştirmesini isteyin.",

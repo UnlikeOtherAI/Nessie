@@ -24,7 +24,7 @@
     "test:executor-session-authority": "node --test --test-concurrency=1 --import tsx test/executor-session-authority-postgres.test.ts test/executor-original-session-migration-postgres.test.ts test/executor-operation-grant-authority-postgres.test.ts test/executor-session-views.test.ts test/executor-session-pagination.test.ts test/executor-human-authority.test.ts test/executor-team-boundary.test.ts",
     "test:native-withdrawal": "node --test --test-concurrency=1 --import tsx test/native-withdrawal-postgres.test.ts test/executor-coding-session-owner.test.ts test/executor-coding-session-closes.test.ts test/executor-human-authority.test.ts test/executor-commands.test.ts test/executor-binding-authority.test.ts",
     "test:executor-identity": "node --test --test-concurrency=1 --import tsx test/executor-viewer-access.test.ts test/executor-human-authority.test.ts test/executor-commands.test.ts test/executor-control-atomicity.test.ts test/executor-proof-revocation-postgres.test.ts test/executor-binding-authority.test.ts test/executor-lease-carry.test.ts",
-    "test:executor-pairing": "node --test --test-concurrency=1 --import tsx test/executor-code-pairing.test.ts test/executor-code-expiry.test.ts test/executor-code-recovery.test.ts",
+    "test:executor-pairing": "node --test --test-concurrency=1 --import tsx test/executor-code-pairing.test.ts test/executor-code-expiry.test.ts test/executor-code-recovery.test.ts test/executor-code-reuse.test.ts",
     "test:executor-cancellation": "node --test --test-concurrency=1 --import tsx test/executor-commands.test.ts test/executor-control-atomicity.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",

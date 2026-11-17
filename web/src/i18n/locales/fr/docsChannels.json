@@ -80,8 +80,8 @@
     "title": "Choisir qui répond",
     "text": [
       "Sur la page d’un canal, <strong>Qui peut répondre</strong> liste les personnes : un <strong>Répondant</strong> lit et répond, un <strong>Gestionnaire</strong> décide en plus qui a accès et comment le canal est configuré. Appuyez sur <strong>Ajouter une personne</strong>, choisissez un <strong>Rôle</strong> et appuyez sur <strong>Ajouter l’accès</strong>.",
-      "Sous <strong>Agents</strong>, appuyez sur <strong>Choisir un agent</strong>, choisissez son rôle et appuyez sur <strong>Ajouter l’agent</strong>. Un agent par canal rédige ou répond. Tout membre de l’équipe peut à tout moment reprendre une conversation qui lui est confiée.",
-      "Tout agent d’un canal peut le lire : les conversations du canal, ses messages dans chaque liste de la Boîte d’envoi, y compris les messages envoyés, et ses lots de prospection. Il les lit quand on le lui demande et dans son travail planifié.",
+      "Sous <strong>Agents</strong>, appuyez sur <strong>Choisir un agent</strong>, choisissez son rôle et appuyez sur <strong>Ajouter l’agent</strong>. Un agent par canal rédige ou répond ; les autres agents du canal aident quand on le leur demande ou se contentent de lire. Tout membre de l’équipe peut à tout moment reprendre une conversation qui lui est confiée.",
+      "Tout agent d’un canal peut le lire : les conversations du canal, ses messages dans chaque liste de la Boîte d’envoi, y compris les messages envoyés, et ses lots de prospection. Il les lit quand on le lui demande et dans son travail planifié. Un agent en <strong>Lecture seule</strong> s’arrête là. Les autres rôles aident aussi, rédigent ou répondent.",
       "Quand personne sur le canal ne rédige ni ne répond, le sélecteur d’agent propose <strong>Ou embauchez le directeur commercial proposé par Nessie</strong>. Voir <hire>Embaucher un agent fourni par Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Reconnexion nécessaire",
         "meaning": "Le service a cessé d’accepter l’accès de Nessie. Appuyez sur <strong>Reconnecter</strong>."
+      },
+      {
+        "term": "Lecture seule",
+        "meaning": "L’agent lit les conversations du canal, ses messages de la Boîte d’envoi et sa prospection. Il ne répond, ne rédige ni ne prépare jamais de messages."
       }
     ]
   },

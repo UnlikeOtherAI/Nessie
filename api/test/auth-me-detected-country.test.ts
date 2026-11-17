@@ -25,6 +25,7 @@ const makeApp = () => {
       organizationMember: { findMany: async () => [] },
       projectMember: { findMany: async () => [] },
       teamMember: { findMany: async () => [] },
+      scopedSetting: { findMany: async () => [] },
     } as unknown as PrismaClient,
     config: { mode: 'hosted', auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false } },
     getAuthorizationToken: () => 'token',

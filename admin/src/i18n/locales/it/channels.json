@@ -1199,7 +1199,7 @@
     "auth": "Il fornitore del modello non ha potuto autenticare questa richiesta. Chiedi a un proprietario o amministratore del team di verificare le credenziali del fornitore, poi riprova.",
     "provider_forbidden": "Il fornitore del modello ha rifiutato questa richiesta: le credenziali di questa installazione non consentono di usare il modello configurato. Chiedi a un proprietario o amministratore del team di verificare che il modello sia consentito da queste credenziali, poi riprova.",
     "rate_limit": "È stato raggiunto il limite di richieste del fornitore del modello. Riprova tra poco.",
-    "root_usage_unknown": "Non è stato possibile confermare il consumo di risorse per questo lavoro. Il lavoro successivo è bloccato finché tale consumo non verrà verificato.",
+    "root_usage_unknown": "Mi sono fermato perché non sono riuscito a confermare quanto questo lavoro avesse già consumato e non volevo rischiare di ripeterne una parte. Invia di nuovo la richiesta e ricomincerò da capo.",
     "requester_identity": "Al momento non posso agire per te perché il tuo accesso è cambiato. Accedi di nuovo, poi ripeti la richiesta.",
     "identity_authority_unavailable": "Al momento non sono riuscito a confermare i tuoi permessi di accesso. Riprova tra poco.",
     "billing": "Il fornitore del modello ha segnalato un problema di fatturazione o di quota. Chiedi a un proprietario o amministratore del team di controllare l’account del fornitore, poi riprova.",

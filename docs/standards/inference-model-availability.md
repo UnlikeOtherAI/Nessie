@@ -80,7 +80,11 @@ organisation's owner.
   `packages/team-admin/src/ledger-agent-model-catalog.ts`). A model is listed
   only when the deployment's Ledger key grants the endpoint its agent turns
   use (`ledgerAgentEndpoint`: `responses` for Ledger's `openai` service,
-  `chat/completions` for every other). A catalogue that cannot be read is
+  `messages` for its `anthropic` service, `chat/completions` for every other).
+  Every call still goes through Ledger; Claude runs on
+  `packages/runtime/src/inference/connectors/ledger-claude.ts`, which never
+  replays earlier thinking and always sends an output limit, as the OpenAI
+  connector does, because Ledger bounds a prepaid team's call by it. A catalogue that cannot be read is
   said, never guessed: the plan page keeps the saved levels working and says
   models cannot be chosen right now.
 - **A refusal names its row.** The route answers 400 with the code and
@@ -262,7 +266,10 @@ shares that page's authenticated context.
 - **Destination is per client, not per call.** `createInferenceService` rewrites
   the base URL to `/v1/<serviceId>` once, at construction, so testing pair
   (P, M) builds its own `createModelClient({ ...config.model, serviceId: P,
-  modelName: M })` and `close()`s it afterwards.
+  modelName: M })` and `close()`s it afterwards. On Ledger its connector is
+  the one a run on P would use (`resolveRuntimeProvider(P)`, else
+  `openai-compatible`), so OpenAI is tested on Responses and Claude on
+  Messages rather than on the deployment's default provider.
 - **Never hand-roll a fetch to a provider URL.** Going through
   `createModelClient` inherits IP-pinned egress; the root `eslint.config.js`
   egress block fails the build otherwise ([`egress.md`](egress.md)).

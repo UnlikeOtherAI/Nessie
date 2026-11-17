@@ -80,8 +80,8 @@
     "title": "Zgjidhni kush përgjigjet",
     "text": [
       "Në faqen e një kanali, <strong>Kush mund t’i përgjigjet</strong> liston personat: një <strong>Përgjigjës</strong> lexon dhe u përgjigjet, një <strong>Menaxher</strong> vendos edhe kush ka qasje dhe si është konfiguruar kanali. Shtypni <strong>Shto një person</strong>, zgjidhni një <strong>Rol</strong> dhe shtypni <strong>Shto qasjen</strong>.",
-      "Nën <strong>Agjentët</strong>, shtypni <strong>Zgjidh një agjent</strong>, zgjidhni rolin e tij dhe shtypni <strong>Shto agjentin</strong>. Një agjent për kanal harton ose përgjigjet. Çdokush në ekip mund ta marrë përsipër një bisedë nga ai kurdo.",
-      "Çdo agjent në një kanal mund ta lexojë: bisedat e kanalit, mesazhet e tij në çdo listë të Kutisë së daljes, edhe të dërguarat, dhe grupet e tij të përhapjes. I lexon kur dikush e kërkon dhe në punën e tij të planifikuar.",
+      "Te <strong>Agjentët</strong>, shtypni <strong>Zgjidh një agjent</strong>, zgjidhni rolin e tij dhe shtypni <strong>Shto agjent</strong>. Një agjent për kanal harton ose përgjigjet; agjentët e tjerë në të ndihmojnë kur kërkohet ose vetëm lexojnë. Kushdo në ekip mund ta marrë një bisedë prej tij në çdo kohë.",
+      "Çdo agjent në një kanal mund ta lexojë: bisedat e kanalit, mesazhet e tij në çdo listë të Kutisë së daljes, edhe të dërguarat, dhe grupet e tij të përhapjes. I lexon kur dikush e kërkon dhe në punën e tij të planifikuar. Një agjent me <strong>Vetëm lexon</strong> ndalon aty. Rolet e tjera edhe ndihmojnë, hartojnë ose përgjigjen.",
       "Kur askush në kanal nuk harton ose nuk përgjigjet, zgjedhësi i agjentit ofron <strong>Ose punësoni Drejtorin e shitjeve që ofron Nessie</strong>. Shihni <hire>Punësoni një agjent që ofron Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Duhet rilidhur",
         "meaning": "Shërbimi pushoi së pranuari qasjen e Nessie. Shtypni <strong>Rilidh</strong>."
+      },
+      {
+        "term": "Vetëm lexon",
+        "meaning": "Agjenti lexon bisedat e kanalit, mesazhet e tij në Kutinë e daljes dhe përhapjen e tij. Nuk përgjigjet kurrë, nuk harton dhe nuk përgatit mesazhe."
       }
     ]
   },

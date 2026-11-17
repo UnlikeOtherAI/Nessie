@@ -13,6 +13,13 @@ guides are [Set up a sales research agent](https://nessie.works/docs/sales-agent
 Computer's **AI** tab; the CLI form below is the record of this setup, not the
 public instruction.
 
+A team can also hire the **Sales Director** that Nessie provides instead of
+configuring its own agent: **Admin → Agent Store → Provided by Nessie →
+Hire**, then the **Getting started** list on the agent's About tab. It can be
+hired only once the `sales-director` skill is published. The public steps are
+[Hire an agent Nessie provides](https://nessie.works/docs/agents#hire); the
+contract is [Nessie recruits](../standards/nessie-recruits.md).
+
 ## Choose the team and agent
 
 1. Use the team switcher to select the team the agent works for.
@@ -145,8 +152,12 @@ model and inspect an actual run before claiming that the agent uses Strata.
 
 The required tool is `clients_message_prepare`. It creates email or SMS
 items for a person to review in **Clients → Outbox**. Preparing sends
-nothing. `clients_outbox_read` and `clients_message_revise` let the preparing
-agent read and rewrite its own items sent back for changes.
+nothing. `clients_outbox_read` reads the Outbox of every channel the agent is
+on, and the requests it made, one list at a time: sent back for changes (the
+default), to review, scheduled, sent and skipped. A sent item shows whether it
+was delivered and read and whether the customer wrote afterwards. It is a
+read, so it also works in scheduled runs. `clients_message_revise` rewrites
+the agent's own items sent back for changes.
 
 The agent must be a shared agent, have the required Clients tools enabled,
 and be added to an eligible email or SMS channel in the same team. A tool
@@ -156,8 +167,9 @@ Do not replace another automatic responder to enable Outbox preparation.
 
 To check the tool grants, open **Admin → Agents → Shared → The Sales Guy**,
 choose **Access** from **Agent sections**, and search the tools for `outbox`.
-The three required switches are **Prepare Client Messages**, **Read Sent-Back
-Messages**, and **Rewrite Client Messages**.
+The three required switches are **Prepare Client Messages**, **Read The
+Outbox** (labelled **Read Sent-Back Messages** when this setup was verified),
+and **Rewrite Client Messages**.
 
 Verified on 9 November 2026: all three switches were already on. The agent
 also has all 25 Knowledge base tools and all 12 Spreadsheets tools enabled.
@@ -258,8 +270,9 @@ unavailable, report the blocker rather than substitute another provider.
 
 For a separate send-back/rewrite check, return an item with a specific change
 and confirm it returns to review through `clients_outbox_read` and
-`clients_message_revise`. Those tools read and revise the agent's own
-sent-back items; they are not a general reader for all waiting drafts.
+`clients_message_revise`. `clients_message_revise` revises only the agent's
+own sent-back items; `clients_outbox_read` with `view: to_review` and
+`requestId` lists the waiting drafts of one request.
 
 As of this setup, an actual Sales Guy Strata run, agent-run document read,
 CRM write/readback, Outbox preparation and send-back/rewrite flow remain

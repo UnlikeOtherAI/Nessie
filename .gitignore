@@ -15,6 +15,7 @@ macos/**/xcshareddata/
 # EAS uses this ignore file when creating its upload archive. The mobile icons
 # are release inputs and must reach Expo Prebuild.
 !mobile/assets/*.png
+!mobile/assets/family/*.png
 # The embedded browser source Pod compiles the SDK asset catalog during EAS builds.
 !vendor/kelpie/assets/**/*.png
 # The public site ships these as build inputs (Dockerfile.web copies web/) and

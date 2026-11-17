@@ -1,4 +1,5 @@
 import {
+  adoptPendingExternalAuth,
   beginExternalAuth as coreBeginExternalAuth,
   claimPendingExternalAuth as coreClaimPendingExternalAuth,
   clearPendingExternalAuth as coreClearPendingExternalAuth,
@@ -14,6 +15,10 @@ import {
 } from '@nessie/client-core'
 import type { SignInTheme } from './theme-storage'
 import { getBaseUrl } from './api-client'
+import { clearPortableSignIn, readPortableSignIn, writePortableSignIn, type PortableSignIn } from './portable-sign-in'
+import { isLanguage } from '../i18n/languages'
+import { clearPendingLanguage, readPendingLanguage, writePendingLanguage } from '../i18n/locale-cookie'
+import { forgetTenantReturn, readTenantReturn, rememberTenantReturn } from './tenant-return'
 
 // Web binds the framework-neutral PKCE helpers to browser sessionStorage and
 // the Vite-resolved API base URL. React Native would inject its own storage.
@@ -72,9 +77,18 @@ export const clearTeamAuthorizationRetry = (intent: TeamAuthorizationIntent): vo
   try { storage.removeItem(TEAM_RETRY_KEY) } catch { /* Selection remains safe if a stale marker survives. */ }
 }
 
-export const beginExternalAuth = (input: {
+/**
+ * A sign-in that may finish on another address of this deployment keeps a
+ * copy of its pending record where that address can read it
+ * (lib/portable-sign-in.ts). Without the copy the launch is refused before
+ * the browser leaves, rather than ending on an address that cannot finish it.
+ */
+export type PortableSignInRequest = Pick<PortableSignIn, 'cookieDomain' | 'locale' | 'returnUrl'>
+
+export const beginExternalAuth = async (input: {
   addAccount?: boolean
   origin?: string
+  portable?: PortableSignInRequest
   providerId: string
   replacePendingState?: string
   redirectUri: string
@@ -92,7 +106,7 @@ export const beginExternalAuth = (input: {
   }
   const origin = input.origin
     ?? (typeof window === 'undefined' ? undefined : window.location.origin)
-  return coreBeginExternalAuth({
+  const launched = await coreBeginExternalAuth({
     ...(input.addAccount ? { addAccount: true } : {}),
     ...(matchesRetry(input) ? { selectAccount: true } : {}),
     baseUrl: getBaseUrl(),
@@ -110,12 +124,69 @@ export const beginExternalAuth = (input: {
     ...(input.ssoIntent ? { ssoIntent: input.ssoIntent } : {}),
     theme: input.theme,
   })
+  if (input.portable) {
+    const pending = coreReadPendingExternalAuth(storage)
+    const kept = pending?.state === launched.state && writePortableSignIn({
+      codeVerifier: pending.codeVerifier, providerId: pending.providerId, state: pending.state,
+      ...(pending.organizationId ? { organizationId: pending.organizationId } : {}),
+      ...(pending.theme ? { theme: pending.theme } : {}),
+      ...input.portable,
+    })
+    if (!kept) {
+      coreClearPendingExternalAuthMatching(storage, launched.state)
+      throw new Error('Sign-in state could not be stored.')
+    }
+    // The copy now carries what this address had staged for the sign-in. The
+    // address the code arrives on takes it; left here it would be applied
+    // again by a later, unrelated sign-in.
+    if (input.portable.locale) clearPendingLanguage()
+    if (input.portable.returnUrl) forgetTenantReturn()
+  }
+  return launched
 }
 
-export const clearPendingExternalAuth = (): void => coreClearPendingExternalAuth(storage)
+/**
+ * Take back the portable copy a `state` names, for this address: the copy is
+ * removed, and the language and return address its launch handed to it are
+ * staged here again. Used when the code came back to this address, and when a
+ * launch is abandoned before the browser leaves.
+ */
+const reclaimPortableSignIn = (state: string | null): PortableSignIn | null => {
+  const record = readPortableSignIn(state)
+  if (!record) return null
+  clearPortableSignIn(record)
+  if (isLanguage(record.locale) && !readPendingLanguage()) writePendingLanguage(record.locale)
+  if (record.returnUrl && !readTenantReturn()) rememberTenantReturn(record.returnUrl)
+  return record
+}
 
-export const clearPendingExternalAuthMatching = (state: string): boolean =>
-  coreClearPendingExternalAuthMatching(storage, state)
+/**
+ * A sign-in that asked to finish on a team's address and came back to the
+ * shared entry instead (it resolved no team, or was cancelled) completes here
+ * as any other does. A launch made in another tab left no pending record in
+ * this one, so the copy becomes it. Called before the callback is completed,
+ * so that completion reads the return and language this restores.
+ */
+export const settlePortableSignIn = (state: string | null): void => {
+  const record = reclaimPortableSignIn(state)
+  if (!record) return
+  adoptPendingExternalAuth(storage, {
+    codeVerifier: record.codeVerifier, providerId: record.providerId, state: record.state,
+    ...(record.organizationId ? { organizationId: record.organizationId } : {}),
+    ...(record.theme ? { theme: record.theme } : {}),
+  })
+}
+
+export const clearPendingExternalAuth = (): void => {
+  const state = coreReadPendingExternalAuth(storage)?.state
+  if (state) reclaimPortableSignIn(state)
+  coreClearPendingExternalAuth(storage)
+}
+
+export const clearPendingExternalAuthMatching = (state: string): boolean => {
+  reclaimPortableSignIn(state)
+  return coreClearPendingExternalAuthMatching(storage, state)
+}
 
 export const claimPendingExternalAuth = (state: string | null): PendingExternalAuthClaim =>
   coreClaimPendingExternalAuth(storage, state)

@@ -46,29 +46,19 @@ test('the position is the list’s own time', () => {
   assert.deepEqual(outboxPagePosition('scheduled', row), { at: null, id: ITEM })
 })
 
-const viewRow = () => ({ id: ITEM, requestId: ITEM, request: { title: 'Pubs', agent: { id: ITEM, name: 'Rush' } },
+test('the view says what the reader may change, item by item', () => {
+  const row = { id: ITEM, requestId: ITEM, request: { title: 'Pubs', agent: { id: ITEM, name: 'Rush' } },
     endpointId: ITEM, endpoint: { address: 'a@b.example', label: '', provider: 'email', status: 'active' },
     channel: 'email', status: 'to_review', revision: 0, recipientAddress: 'x@y.example', recipientName: 'X',
     recipientBusiness: null, recipientRole: null, createdAt: new Date(), reason: 'r', findings: [], evidence: [],
     subject: 's', body: 'b', agentSubject: 's', agentBody: 'b', suggestedSendAt: null, rewrittenAt: null,
     sentBackAt: null, sentBackByUserId: null, sentBackNote: null, scheduledFor: null, scheduledByUserId: null,
     sentAt: null, sentByUserId: null, conversationId: null, skippedAt: null, skippedByUserId: null,
-    failureCode: null, failedAt: null }) as never
-
-test('the view says what the reader may change, item by item, once the writers release sends it', () => {
-  const row = viewRow()
-  const readOnly = outboxItemView(row, {
-    answerable: new Set(), names: new Map(), sendable: new Set(), emitCanChange: true })
+    failureCode: null, failedAt: null } as never
+  const readOnly = outboxItemView(row, { answerable: new Set(), names: new Map(), sendable: new Set() })
   assert.equal(readOnly.canChange, false)
   assert.equal(readOnly.canSend, false)
-  const answerer = outboxItemView(row, {
-    answerable: new Set([ITEM]), names: new Map(), sendable: new Set([ITEM]), emitCanChange: true })
+  const answerer = outboxItemView(row, { answerable: new Set([ITEM]), names: new Map(), sendable: new Set([ITEM]) })
   assert.equal(answerer.canChange, true)
   assert.equal(answerer.canSend, true)
-})
-
-test('with the Clients writers held back, an item carries no canChange for the previous strict reader', () => {
-  const item = outboxItemView(viewRow(), { answerable: new Set([ITEM]), names: new Map(), sendable: new Set([ITEM]) })
-  assert.equal('canChange' in item, false)
-  assert.equal(item.canSend, true)
 })

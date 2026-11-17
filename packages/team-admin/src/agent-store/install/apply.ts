@@ -16,6 +16,8 @@ import {
 import { z } from 'zod'
 
 import { createAgentRecord } from '../../agent-create.js'
+import { resolveAgentAvatarStyleSafely } from '../../agent-avatar-style.js'
+import { copyStockPortrait, listingStockPortrait } from '../../agent-portrait-stock.js'
 import { assertAgentModelSelection } from '../../agent-model-selection.js'
 import { assertExactlyOneModelChoice } from '../../agent-model-write.js'
 import { createAgentTodoTemplate } from '../../agent-todo-templates.js'
@@ -274,13 +276,23 @@ export const installAgentListing = async (
       return stored
     },
   }
-  const picture = await copyListingPicture(prisma, deps, actor, listing.id, attribution)
+  // The listing's portrait in this team's style, drawn once when it was
+  // published and copied free; the publisher's own picture when the style has
+  // none (Custom, or a listing published before stock portraits).
+  const stock = await listingStockPortrait(prisma, listing.id, await resolveAgentAvatarStyleSafely(prisma, place))
+  const stocked = stock
+    ? await copyStockPortrait(deps.files, stock, { ...place, uploaderId: actor.actor.actorId }, attribution)
+    : null
+  const picture = stocked?.avatarAttachmentId ?? await copyListingPicture(prisma, deps, actor, listing.id, attribution)
   if (picture) stagedAttachments.add(picture)
-  const color = AgentAvatarBackgroundColorSchema.safeParse(version.config.avatarBackgroundColor)
+  const color = stocked
+    ? { data: stocked.avatarBackgroundColor, success: true as const }
+    : AgentAvatarBackgroundColorSchema.safeParse(version.config.avatarBackgroundColor)
   const agent = await createAgentRecord(prisma, {
     sourceActor: actor,
     skillPolicy: version.config.skillPolicy,
-    ...(picture ? { avatarAttachmentId: picture } : {}),
+    ...(picture ? { avatarAttachmentId: picture, avatarOrigin: 'stock' as const } : {}),
+    ...(stocked && stock ? { avatarStyle: stock.style } : {}),
     ...(color.success ? { avatarBackgroundColor: color.data } : {}),
     effort: version.config.effort,
     contextStrategy: version.config.contextStrategy,

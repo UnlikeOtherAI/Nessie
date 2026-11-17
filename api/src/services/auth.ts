@@ -2,6 +2,7 @@ import { authorizeUoaRequest } from './uoa-request-authorization.js'
 import { UoaSessionAdmissionError } from './uoa-session-admission.js'
 import type { PrismaClient, User } from '@prisma/client'
 import type { AuthProviderConfig, NessieConfig } from '@nessie/config'
+import { readTeamInterface, readTeamInterfaces, readUoaTeamInterfaces } from '@nessie/team-admin'
 import {
   parseOrganizationId,
   parseProjectId,
@@ -11,9 +12,11 @@ import {
   type AuthProviderResponseType,
   type MeMembership,
   type MeResponse,
+  DEFAULT_TEAM_INTERFACE,
 } from '@nessie/schemas'
 import { readCurrentUoaSelfProfile } from './uoa-self-profile.js'
 import { resolveUoaBaseUrl } from './uoa-base-url.js'
+import { isUoaConfigured, loadUoaSettings, uoaTeamSignIn } from './uoa-auth.js'
 import type { SessionTokenClaims } from '../auth/session.js'
 import type { AuthProviderDescriptor } from '../contracts/auth.js'
 import {
@@ -46,15 +49,25 @@ const createLocalProvider = (): AuthProviderDescriptor => ({
   autoRedirect: false,
 })
 
+const advertisedTeamSignIn = (provider: AuthProviderConfig): AuthProviderDescriptor['teamSignIn'] => {
+  if (provider.type !== 'uoa' || !isUoaConfigured()) return undefined
+  const teamSignIn = uoaTeamSignIn(loadUoaSettings())
+  return teamSignIn ? { redirectUri: teamSignIn.redirectUrl, cookieDomain: teamSignIn.baseDomain } : undefined
+}
+
 export const listAuthProviders = (config: NessieConfig): AuthProviderDescriptor[] => {
-  const configuredProviders = config.auth.providers.map((provider) => ({
-    providerId: provider.providerId,
-    type: provider.type as AuthProviderResponseType,
-    label: provider.label,
-    enabled: provider.enabled,
-    autoRedirect: provider.autoRedirect,
-    url: resolveProviderUrl(provider),
-  }))
+  const configuredProviders = config.auth.providers.map((provider) => {
+    const teamSignIn = advertisedTeamSignIn(provider)
+    return {
+      providerId: provider.providerId,
+      type: provider.type as AuthProviderResponseType,
+      label: provider.label,
+      enabled: provider.enabled,
+      autoRedirect: provider.autoRedirect,
+      url: resolveProviderUrl(provider),
+      ...(teamSignIn ? { teamSignIn } : {}),
+    }
+  })
 
   return config.mode === 'local' ? [createLocalProvider(), ...configuredProviders] : configuredProviders
 }
@@ -125,6 +138,7 @@ export const loadUserMemberships = async (
 
   type MeTeam = MeMembership['projects'][number]['teams'][number]
   const teamsByProject = new Map<string, MeTeam[]>()
+  const interfaces = await readTeamInterfaces(prisma, teamMembers.map((tm) => tm.team.id))
   for (const tm of teamMembers) {
     // Canonical ownership wins. The old FK is only a transition reader for
     // records the audited backfill has not yet assigned.
@@ -138,6 +152,7 @@ export const loadUserMemberships = async (
         teamId: parseTeamId(tm.team.id),
         ...(tm.team.name ? { teamName: tm.team.name } : {}),
         ...(tm.team.organizationWide ? { organizationWide: true } : {}),
+        interface: interfaces.get(tm.team.id) ?? DEFAULT_TEAM_INTERFACE,
       })
       teamsByProject.set(projectId, list)
     }
@@ -212,15 +227,29 @@ const uoaTeamDirectoryFromEntries = (
       ...(orgName ? { orgName } : {}),
       ...(teamSlug ? { teamSlug } : {}),
       ...(orgSlug ? { orgSlug } : {}),
+      interface: DEFAULT_TEAM_INTERFACE,
       active: teamId === activeTeamId,
     }]
   })
   return teams.length > 0 ? teams : undefined
 }
 
+/**
+ * Each UOA team's interface comes from the local team that mirrors it; a team
+ * with no local mirror yet keeps `work`.
+ */
+const withLocalTeamInterfaces = async (
+  prisma: PrismaClient,
+  teams: MeResponse['uoaTeams'],
+): Promise<MeResponse['uoaTeams']> => {
+  if (!teams?.length) return teams
+  const interfaceOf = await readUoaTeamInterfaces(prisma, teams)
+  return teams.map((team) => ({ ...team, interface: interfaceOf(team) }))
+}
+
 // Live UOA hierarchy only; no local membership or name fallback.
 export const loadUoaTeamDirectory = async (
-  _prisma: PrismaClient,
+  prisma: PrismaClient,
   _userId: string,
   session: {
     providerType: string
@@ -243,7 +272,7 @@ export const loadUoaTeamDirectory = async (
   )
   return {
     uoaPendingInvites: directory.pendingInvites,
-    uoaTeams: teams,
+    uoaTeams: await withLocalTeamInterfaces(prisma, teams),
   }
 }
 
@@ -255,7 +284,7 @@ export const buildMeResponse = async (
   // App-owned custody/transport and matching ephemeral request admission; never durable membership data.
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps & { admittedActor?: AuthorizedActionContext } = {},
 ): Promise<MeResponse> => {
-  const [memberships, uoaDirectory, profile, canonicalRole] = await Promise.all([
+  const [memberships, uoaDirectory, profile, canonicalRole, teamInterface] = await Promise.all([
     claims.providerType === 'uoa' ? Promise.resolve([]) : loadUserMemberships(prisma, user.id),
     loadUoaTeamDirectory(prisma, user.id, {
       identity: claims.uoaIdentity,
@@ -267,6 +296,7 @@ export const buildMeResponse = async (
     claims.providerType === 'uoa' && !uoaDirectoryRefreshDeps.admittedActor?.actor.roles?.[0]
       ? authorizeUoaRequest(claims.uoaIdentity?.organizationId ?? '', claims.uoaIdentity, uoaDirectoryRefreshDeps)
       : Promise.resolve(null),
+    readTeamInterface(prisma, parseTeamId(claims.team)),
   ])
 
   // Bound UI permissions use current canonical admission, never stale signed roles.
@@ -332,6 +362,7 @@ export const buildMeResponse = async (
       organizationId: parseOrganizationId(claims.org),
       projectId: parseProjectId(claims.proj),
       teamId: parseTeamId(claims.team),
+      teamInterface,
       channelId: null,
       bootstrapMode: false,
     },

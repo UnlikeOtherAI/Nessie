@@ -1201,7 +1201,7 @@
     "auth": "Poskytovatel modelu nemohl ověřit tento požadavek. Požádejte vlastníka nebo správce týmu, aby zkontroloval přihlašovací údaje poskytovatele, a zkuste to znovu.",
     "provider_forbidden": "Poskytovatel modelu odmítl tento požadavek: přihlašovací údaje tohoto nasazení neumožňují používat nastavený model. Požádejte vlastníka nebo správce týmu, aby ověřil, zda je model pro tyto údaje povolený, a zkuste to znovu.",
     "rate_limit": "Byl dosažen limit požadavků u poskytovatele modelu. Zkuste to prosím za chvíli.",
-    "root_usage_unknown": "Spotřebu prostředků této práce se nepodařilo potvrdit. Další práce je zablokovaná, dokud nebude spotřeba ověřená.",
+    "root_usage_unknown": "Zastavil jsem se, protože jsem nedokázal ověřit, kolik prostředků už tato práce spotřebovala, a nechtěl jsem nic z ní riskantně opakovat. Pošlete požadavek znovu a začnu od začátku.",
     "requester_identity": "Teď za vás nemohu jednat, protože se změnilo vaše přihlášení. Přihlaste se znovu a pak mě znovu požádejte.",
     "identity_authority_unavailable": "Teď se mi nepodařilo ověřit vaše oprávnění. Zkuste to prosím za chvíli.",
     "billing": "Poskytovatel modelu nahlásil problém s fakturací nebo kvótou. Požádejte vlastníka nebo správce týmu, aby zkontroloval účet u poskytovatele, a zkuste to znovu.",

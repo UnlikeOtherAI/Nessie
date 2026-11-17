@@ -8,6 +8,8 @@ import {
 import { loadUoaSettings, type UoaSettings } from '@nessie/team-admin'
 
 import type { SsoTheme } from '../contracts/auth.js'
+import { readTeamHostBaseDomain } from '../lib/team-host-base-domain.js'
+import { familySignInRedirectUrl } from '../lib/family-origin.js'
 
 /**
  * UnlikeOtherAuthenticator (UOA) integration — the config-JWT auto-onboarding
@@ -249,15 +251,87 @@ const defaultUiTheme = (settings: UoaSettings, theme?: SsoTheme): Record<string,
   logo: { url: `https://${settings.domain}/icon.png`, alt: 'Nessie' },
 })
 
-const allowedRedirectUrls = (settings: UoaSettings): string[] => [
-  settings.redirectUrl,
-  DESKTOP_REDIRECT_URL,
-]
+/** The callback route every web sign-in lands on, under a team's path or the shared entry. */
+const SIGN_IN_PATH = '/login'
+// The same shape UOA holds its organisation and team labels to (`@unlikeotherai/slug`).
+const ADDRESS_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
 
+export type UoaTeamSignIn = {
+  /** The registered URL a browser asks for when it wants its code at the team's address. */
+  redirectUrl: string
+  /** UOA fills `{org}` and `{team}` with the labels of the team the sign-in resolved. */
+  template: string
+  baseDomain: string
+}
+
+/**
+ * Sign-in that finishes on the team's own address (docs/standards/team-hosts.md,
+ * "Sign-in finishes on the team's address"). Available when teams have
+ * addresses and the registered web redirect sits on their base domain, because
+ * UOA accepts a template only for a direct subdomain of a registered host.
+ *
+ * The browser asks for `redirectUrl`, a registered URL of its own so that a
+ * client which cannot finish on a team address never receives a code there.
+ * A sign-in that resolves no team, or an older UOA, answers on that URL
+ * itself, which is the shared entry.
+ */
+export const uoaTeamSignIn = (
+  settings: UoaSettings,
+  baseDomain = readTeamHostBaseDomain(),
+): UoaTeamSignIn | null => {
+  if (!baseDomain || !URL.canParse(settings.redirectUrl)) return null
+  const registered = new URL(settings.redirectUrl)
+  if (registered.protocol !== 'https:' || registered.host !== baseDomain
+    || registered.pathname !== SIGN_IN_PATH || registered.search || registered.hash) return null
+  return {
+    redirectUrl: `${registered.origin}${SIGN_IN_PATH}?arrive=team`,
+    template: `https://{org}.${baseDomain}/{team}${SIGN_IN_PATH}`,
+    baseDomain,
+  }
+}
+
+/**
+ * Whether an address is one UOA's template can produce: the sign-in route of
+ * a team path on an organisation's address, in the exact form a browser
+ * reports it. UOA binds the code to the address it delivered it to and
+ * refuses any other at the exchange; this only keeps malformed input from
+ * reaching it.
+ */
+export const isTeamSignInAddress = (settings: UoaSettings, redirectUri: string): boolean => {
+  const teamSignIn = uoaTeamSignIn(settings)
+  if (!teamSignIn || !URL.canParse(redirectUri)) return false
+  const url = new URL(redirectUri)
+  if (url.href !== redirectUri || url.protocol !== 'https:' || url.port || url.username || url.password
+    || url.search || url.hash) return false
+  const suffix = `.${teamSignIn.baseDomain}`
+  const [, team, route, ...rest] = url.pathname.split('/')
+  return url.hostname.endsWith(suffix) && ADDRESS_LABEL.test(url.hostname.slice(0, -suffix.length))
+    && ADDRESS_LABEL.test(team ?? '') && `/${route}` === SIGN_IN_PATH && rest.length === 0
+}
+
+/**
+ * The registered redirects. The family address (`NESSIE_FAMILY_ORIGIN`) has
+ * a sign-in of its own at `/app/login`, because the answers the family
+ * website collected wait in that origin's own storage until the person is
+ * back (docs/standards/team-hosts.md, "A family has no address of its own").
+ */
+const allowedRedirectUrls = (settings: UoaSettings): string[] => {
+  const teamSignIn = uoaTeamSignIn(settings)
+  const familySignIn = familySignInRedirectUrl()
+  return [settings.redirectUrl, DESKTOP_REDIRECT_URL, ...(teamSignIn ? [teamSignIn.redirectUrl] : []),
+    ...(familySignIn ? [familySignIn] : [])]
+}
+
+/** A sign-in may only ask for a registered redirect URL. */
 export const ensureAllowedRedirectUrl = (settings: UoaSettings, redirectUri: string): void => {
   if (!new Set(allowedRedirectUrls(settings)).has(redirectUri)) {
     throw new Error(`[uoa] redirect_url is not allowed: ${redirectUri}`)
   }
+}
+
+/** A code is exchanged with the address it arrived on: a registered URL or a team's own. */
+export const ensureExchangeRedirectUrl = (settings: UoaSettings, redirectUri: string): void => {
+  if (!isTeamSignInAddress(settings, redirectUri)) ensureAllowedRedirectUrl(settings, redirectUri)
 }
 
 /**
@@ -267,9 +341,10 @@ export const ensureAllowedRedirectUrl = (settings: UoaSettings, redirectUri: str
  */
 export const buildConfigJwt = (settings: UoaSettings, theme?: SsoTheme, organizationId?: string): string => {
   const header = base64UrlJson({ alg: 'RS256', kid: settings.kid, typ: 'JWT' })
+  const teamSignIn = uoaTeamSignIn(settings)
   const payload = base64UrlJson({
     domain: settings.domain,
-    redirect_urls: [settings.redirectUrl, DESKTOP_REDIRECT_URL],
+    redirect_urls: allowedRedirectUrls(settings),
     enabled_auth_methods: ['email_password', 'google', 'apple', 'github', 'linkedin', 'facebook', 'x'],
     language_config: 'en',
     session: {
@@ -309,6 +384,11 @@ export const buildConfigJwt = (settings: UoaSettings, theme?: SsoTheme, organiza
       team_selection: 'auto',
       invitation_return_target: true,
       ...(organizationId ? { organization_id: organizationId } : {}),
+      // Deliver a team's code to the team's own address. A UOA that does not
+      // know the claim ignores it and answers on the registered URL.
+      ...(teamSignIn
+        ? { team_redirect: { redirect_url: teamSignIn.redirectUrl, template: teamSignIn.template } }
+        : {}),
     },
     jwks_url: settings.jwksUrl,
     contact_email: settings.contactEmail,

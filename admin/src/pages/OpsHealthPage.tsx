@@ -9,6 +9,7 @@ import { PageBody, Section } from '../components/shared/PageBody'
 
 import type { WorkerHealthStatus } from '@nessie/schemas'
 import { useOpsHealth, useRefreshOpsHealth } from '../facades/ops-health/hooks'
+import { PlatformPortraitRedrawSection } from '../components/features/agent-portraits/PlatformPortraitRedrawSection'
 
 const WORKER_TONE: Record<WorkerHealthStatus, PillTone> = {
   up: 'success',
@@ -82,6 +83,8 @@ export const OpsHealthPage = () => {
                   />
                 </StatGrid>
                 </Section>
+
+                <PlatformPortraitRedrawSection />
 
                 <Section title={t('health.deadJobs', { count: data?.deadJobs.length ?? 0 })}>
                 <div className="grid gap-2">

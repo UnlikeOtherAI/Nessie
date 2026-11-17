@@ -80,8 +80,8 @@
     "title": "Izberite, kdo odgovarja",
     "text": [
       "Na strani kanala <strong>Kdo lahko odgovarja</strong> našteje osebe: <strong>Odgovarjalec</strong> bere in odgovarja, <strong>Upravljavec</strong> pa tudi odloča, kdo ima dostop in kako je kanal nastavljen. Pritisnite <strong>Dodaj osebo</strong>, izberite <strong>Vlogo</strong> in pritisnite <strong>Dodaj dostop</strong>.",
-      "Pod <strong>Agenti</strong> pritisnite <strong>Izberi agenta</strong>, izberite njegovo vlogo in pritisnite <strong>Dodaj agenta</strong>. En agent na kanal pripravlja ali odgovarja. Kdorkoli v ekipi lahko kadarkoli od njega prevzame pogovor.",
-      "Vsak agent na kanalu ga lahko bere: pogovore kanala, njegova sporočila v vseh seznamih Odhodnega nabiralnika, tudi poslana, in njegove serije obveščanja. Bere jih, ko ga kdo prosi, in pri svojem načrtovanem delu.",
+      "Pod <strong>Agenti</strong> pritisnite <strong>Izberi agenta</strong>, izberite njegovo vlogo in pritisnite <strong>Dodaj agenta</strong>. En agent na kanal pripravlja osnutke ali odgovarja; drugi agenti na njem pomagajo, ko jih kdo prosi, ali samo berejo. Kdorkoli v ekipi lahko kadarkoli od agenta prevzame pogovor.",
+      "Vsak agent na kanalu ga lahko bere: pogovore kanala, njegova sporočila v vseh seznamih Odhodnega nabiralnika, tudi poslana, in njegove serije obveščanja. Bere jih, ko ga kdo prosi, in pri svojem načrtovanem delu. Agent z vlogo <strong>Samo bere</strong> tu neha. Druge vloge tudi pomagajo, pripravljajo osnutke ali odgovarjajo.",
       "Kadar na kanalu nihče ne pripravlja osnutkov in ne odgovarja, izbirnik agentov ponudi <strong>Ali najemite direktorja prodaje, ki ga zagotavlja Nessie</strong>. Glejte <hire>Najemite agenta, ki ga zagotavlja Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Treba je znova povezati",
         "meaning": "Storitev ni več sprejemala dostopa Nessie. Pritisnite <strong>Znova poveži</strong>."
+      },
+      {
+        "term": "Samo bere",
+        "meaning": "Agent bere pogovore kanala, njegova sporočila v Odhodnem nabiralniku in njegovo obveščanje. Nikoli ne odgovarja ter ne pripravlja osnutkov ali sporočil."
       }
     ]
   },

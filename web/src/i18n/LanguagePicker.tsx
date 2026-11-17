@@ -13,8 +13,9 @@ import { useLocation } from 'react-router-dom'
 import { fill, useCopy } from './catalog'
 import { LANGUAGE_QUERY_KEY, rememberChosenLocale } from './choice'
 import { useCanonicalPath, useLocale } from './locale-context'
-import { LOCALES, type Locale } from './locales'
+import type { Locale } from './locales'
 import { samePageIn } from './paths'
+import { useSiteLocales } from '../site-context'
 
 const fold = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
@@ -29,7 +30,6 @@ const nameIn = (readerTag: string) => {
 }
 
 const collator = new Intl.Collator('en', { sensitivity: 'base' })
-const alphabetical = [...LOCALES].sort((a, b) => collator.compare(a.name, b.name))
 
 export const LanguagePicker = () => {
   const current = useLocale()
@@ -44,13 +44,15 @@ export const LanguagePicker = () => {
   const list = useRef<HTMLUListElement>(null)
   const listId = useId()
 
+  const offered = useSiteLocales()
+  const alphabetical = useMemo(() => [...offered].sort((a, b) => collator.compare(a.name, b.name)), [offered])
   const localName = useMemo(() => nameIn(current.tag), [current.tag])
   const matches = useMemo(() => {
     const needle = fold(query.trim())
     if (!needle) return alphabetical
     return alphabetical.filter((locale) =>
       [locale.name, locale.english, localName(locale), locale.code].some((name) => fold(name).includes(needle)))
-  }, [localName, query])
+  }, [alphabetical, localName, query])
 
   useEffect(() => {
     if (!open) return undefined

@@ -27,8 +27,9 @@ export const sendMemberManagementError = (
     return true
   }
   if (error instanceof UoaRosterRejectedError) {
-    if (error.statusCode === 409 && error.upstreamCode === 'SEAT_PAYMENT_REQUIRED') {
-      sendApiError(reply, 409, 'SEAT_PAYMENT_REQUIRED', 'Open Billing to complete the seat payment before inviting another member.')
+    if ((error.statusCode === 409 && error.upstreamCode === 'SEAT_PAYMENT_REQUIRED')
+      || (error.statusCode === 402 && error.upstreamCode === 'BILLING_SEAT_PAYMENT_REQUIRED')) {
+      sendApiError(reply, error.statusCode, 'SEAT_PAYMENT_REQUIRED', 'Open Billing to complete the seat payment before inviting another member.')
       return true
     }
     if (error.statusCode === 409 && error.upstreamCode === 'SEAT_CAPACITY_EXCEEDED') {
