@@ -1,0 +1,80 @@
+{
+  "intro": "Žmonės rodo, kas yra komandoje, su kuria dirbate. Čia galite pakviesti naują žmogų ir sekti kvietimus, kurie dar laukia atsakymo. Organizacijos savininkai ir administratoriai šiame puslapyje tvarko ir visus organizacijos žmones.",
+  "sections": {
+    "where": {
+      "title": "Kur tai rasti",
+      "items": [
+        "Kairiajame meniu — <strong>Administravimas</strong> → <strong>Žmonės</strong>.",
+        "<strong>Administravimas</strong> → <strong>Apžvalga</strong>: kai kvietimai laukia, jų eilutė atidaro Žmones skirtuke <strong>Laukiantys kvietimai</strong>."
+      ],
+      "after": [
+        "Puslapyje visada rodoma komanda, su kuria dirbate. Norėdami matyti kitos komandos žmones, perjunkite į tą komandą komandos perjungikliu ir vėl atidarykite Žmones."
+      ]
+    },
+    "team": {
+      "title": "Peržiūrėkite, kas yra jūsų komandoje",
+      "text": [
+        "<strong>Nariai</strong> rodo visus komandos žmones su jų el. pašto adresu ir vaidmeniu komandoje."
+      ],
+      "steps": [
+        "Spustelėkite žmogų, kad jį atidarytumėte.",
+        "Pakeiskite jo <strong>Vaidmuo</strong> arba spustelėkite <strong>Pašalinti iš komandos</strong>. Žmogus išeina tik iš šios komandos; kitos jo komandos nepaveikiamos."
+      ],
+      "after": [
+        "Šiuos valdiklius matote tik tada, kai galite keisti komandos narius."
+      ]
+    },
+    "invite": {
+      "title": "Pakviesti ką nors",
+      "steps": [
+        "Spustelėkite <strong>Kviesti žmones</strong>.",
+        "Pasirinkite <strong>Iš jūsų organizacijos</strong> ir ieškokite vardo, arba pasirinkite <strong>Kviesti el. paštu</strong> ir įveskite adresą.",
+        "Pasirinkite žmogų arba spustelėkite <strong>Siųsti kvietimą</strong>. Organizacijos žmogus iškart prisijungia prie komandos. Naujas žmogus gauna el. laišką su nuoroda prisijungti."
+      ],
+      "after": [
+        "Kvietimas lieka skirtuke <strong>Laukiantys kvietimai</strong>, kol jis bus priimtas. Atidarykite jį ten, kad spustelėtumėte <strong>Siųsti dar kartą</strong> arba <strong>Atšaukti kvietimą</strong>.",
+        "Naujam žmogui reikia mokamos vietos. Žr. <billing>Vietos ir kvietimai</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Tvarkykite visus organizacijoje",
+      "text": [
+        "Organizacijos savininkai ir administratoriai gauna dar vieną skirtuką: <strong>Visi organizacijoje</strong>. Jame rodomas kiekvienas žmogus su jo vaidmeniu organizacijoje ir komandomis, kuriose jis yra."
+      ],
+      "steps": [
+        "Atidarykite <strong>Visi organizacijoje</strong> ir spustelėkite žmogų.",
+        "Pakeiskite jo <strong>Vaidmuo organizacijoje</strong> arba pasirinkite jo komandas skyriuje <strong>Prieiga prie komandų</strong>.",
+        "Spustelėkite <strong>Deaktyvuoti organizacijoje</strong>, kad sustabdytumėte jo prieigą prie visų komandų. Vėliau galite jį vėl aktyvuoti."
+      ],
+      "after": [
+        "Savininkams ir administratoriams skirtuke <strong>Laukiantys kvietimai</strong> rodomi visų organizacijos komandų kvietimai, kiekvienas su tos komandos pavadinimu."
+      ]
+    },
+    "inactive": {
+      "title": "Rodyti neaktyvius žmones",
+      "text": [
+        "Žmonės, kurių prieiga sustabdyta, neįtraukiami į sąrašus. Norėdami juos matyti, įjunkite <strong>Rodyti neaktyvius</strong> skirtukų eilutės gale, skirtuke <strong>Nariai</strong> arba <strong>Visi organizacijoje</strong>. Sąraše tuomet vietoj aktyvių rodomi deaktyvuoti žmonės.",
+        "Norėdami grąžinti kam nors prieigą, savininkas ar administratorius įjungia jungiklį, atidaro žmogų skirtuke <strong>Visi organizacijoje</strong> ir spusteli <strong>Vėl aktyvuoti organizacijoje</strong>."
+      ]
+    },
+    "words": {
+      "title": "Ką reiškia žodžiai",
+      "items": [
+        "<strong>Nariai</strong> — žmonės komandoje, su kuria dirbate.",
+        "<strong>Laukiantys kvietimai</strong> — kvietimai, kurių dar niekas nepriėmė.",
+        "<strong>Visi organizacijoje</strong> — kiekvienas žmogus kiekvienoje komandoje. Tik savininkams ir administratoriams.",
+        "<strong>Rodyti neaktyvius</strong> — vietoj aktyvių rodo deaktyvuotus žmones.",
+        "<strong>Deaktyvuotas</strong> — žmogus negali naudotis jokia organizacijos komanda, kol jis vėl nebus aktyvuotas.",
+        "<strong>Savininkas</strong>, <strong>Administratorius</strong>, <strong>Narys</strong>, <strong>Stebėtojas</strong> — žmogaus vaidmuo komandoje arba organizacijoje."
+      ]
+    },
+    "good": {
+      "title": "Verta žinoti",
+      "items": [
+        "Komandos yra atskiros. Žmonės rodo po vieną komandą, o visą organizaciją mato tik savininkai ir administratoriai.",
+        "Pašalinus žmogų iš komandos, jis nepašalinamas iš organizacijos.",
+        "Organizacijos savininko negalima deaktyvuoti."
+      ]
+    }
+  }
+}

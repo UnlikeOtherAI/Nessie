@@ -26,7 +26,24 @@
       "Tambahkan agen bersama ke saluran dari <strong>Rincian</strong> → <strong>Agen</strong> pada saluran tersebut. Agen pribadi hanya bekerja dalam percakapan pribadi pemiliknya.",
       "Sebutkan agen dengan <strong>@</strong> untuk menanyakan sesuatu. Di saluran dengan orang lain, agen menjawab di utas balasan di bawah pesan Anda, sehingga obrolan utama tetap mudah dibaca; dalam percakapan yang hanya berisi Anda, agen menjawab di obrolan utama.",
       "Selagi agen bekerja berdasarkan sebuah pesan, pesan tersebut diberi reaksi 👀.",
-      "Tanpa sebutan, Jev, model keputusan Nessie, menilai apakah sebuah pesan memerlukan agen. <strong>Rincian</strong> → <strong>Cara agen merespons</strong> mengatur pilihan tersebut untuk saluran: reaksi apa yang boleh digunakan agen, dan keputusan mana yang memicu pekerjaan lanjutan."
+      "Tanpa sebutan, Jev, model keputusan Nessie, menilai apakah sebuah pesan memerlukan agen. <strong>Rincian</strong> → <strong>Cara agen merespons</strong> mengatur pilihan tersebut untuk saluran: reaksi apa yang boleh digunakan agen, dan keputusan mana yang memicu pekerjaan lanjutan.",
+      "Saat agen menyebut Anda dengan <strong>@</strong>, atau mengirim kartu yang menunjuk Anda untuk menjawab, Anda mendapat entri di lonceng Anda dan notifikasi yang sama di perangkat Anda seperti saat seseorang menyebut Anda. <strong>Pengaturan › Notifikasi › Sebutan</strong> menghidupkan atau mematikan notifikasi di perangkat. Membisukan saluran juga menghentikannya; entri di lonceng Anda tetap ada."
+    ]
+  },
+  "direct": {
+    "title": "Berbicara dengan agen bersama secara pribadi",
+    "intro": "Percakapan Anda sendiri dengan agen bersama, yang dibuka dengan <strong>Buka percakapan</strong> di halamannya, bersifat pribadi untuk Anda. Di sana agen dapat memakai apa yang dapat Anda pakai sendiri, selama semua yang bersifat pribadi yang dibacanya di sana berasal dari Anda.",
+    "items": [
+      "<strong>Riset.</strong> Ia dapat memulai riset dari apa yang Anda tulis, jika ia boleh menjalankan riset. Hanya orang yang boleh membaca dasar riset itu yang dapat membaca laporannya.",
+      "<strong>Catatan klien.</strong> Jika ia boleh memakai catatan klien, ia membacanya sebagai Anda dan dapat menyimpan pantauan pada sebuah catatan untuk Anda. Ia mengubah catatan hanya jika Anda meminta perubahan persis itu.",
+      "<strong>Dokumen, tiket, dan langkah berikutnya.</strong> Jika Anda memintanya dengan tepat, ia dapat mengomentari dokumen, membuat atau memperbarui tiket, menambahkan langkah berikutnya untuk klien, atau menyiapkan pesan di Kotak Keluar."
+    ],
+    "notes": [
+      "Apa yang ditulis agen di sana adalah milik Anda sampai Anda membagikannya. Draf atau laporan yang dibuat dari percakapan Anda dapat dibaca oleh Anda, bukan oleh anggota tim lainnya.",
+      "Ia tidak mengirim email dari sana. Kirim sendiri, atau minta agen di percakapan proyek.",
+      "Ia tidak memakai peramban tim dari sana.",
+      "Jadwal yang dibuatnya di sana melapor kembali ke percakapan itu.",
+      "Di saluran pribadi atau percakapan grup, ucapan pribadi orang lain mungkin ada dalam proses. Agen lalu menyimpannya di tempat ia ditulis, dan hal-hal di atas tidak berlaku."
     ]
   },
   "watch": {

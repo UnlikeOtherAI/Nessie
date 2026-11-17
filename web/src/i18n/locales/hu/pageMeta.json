@@ -226,6 +226,11 @@
       "navLabel": "Kreditek és számlázás",
       "title": "Kreditek és számlázás",
       "summary": "Állítsa be a fizetést, hívjon meg embereket és állítsa helyre a hozzáférést."
+    },
+    "peopleGuide": {
+      "navLabel": "Személyek",
+      "title": "A csapat személyei",
+      "summary": "Nézze meg, kik vannak a csapatában, hívjon meg valakit újat, és kezelje a szervezet összes személyét."
     }
   }
 }

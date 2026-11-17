@@ -1,0 +1,80 @@
+{
+  "intro": "Fólk sýnir hver er í teyminu sem þú vinnur í. Þar býður þú einhverjum nýjum og fylgist með boðum sem bíða enn. Eigendur og stjórnendur stofnunarinnar stjórna líka öllum í stofnuninni á sömu síðu.",
+  "sections": {
+    "where": {
+      "title": "Hvar þetta er",
+      "items": [
+        "<strong>Stjórnun</strong> í hliðarstikunni til vinstri → <strong>Fólk</strong>.",
+        "<strong>Stjórnun</strong> → <strong>Yfirlit</strong>: þegar boð bíða opnast röðin þeirra á Fólk með <strong>Boð í bið</strong>."
+      ],
+      "after": [
+        "Síðan sýnir alltaf teymið sem þú vinnur í. Til að sjá fólk í öðru teymi skiptirðu yfir í það teymi með teymisvalinu og opnar Fólk aftur."
+      ]
+    },
+    "team": {
+      "title": "Sjáðu hver er í teyminu þínu",
+      "text": [
+        "<strong>Meðlimir</strong> sýnir alla í teyminu með netfangi þeirra og hlutverki í teyminu."
+      ],
+      "steps": [
+        "Ýttu á manneskju til að opna hana.",
+        "Breyttu <strong>Hlutverk</strong> hennar, eða ýttu á <strong>Fjarlægja úr teymi</strong>. Hún fer bara úr þessu teymi; önnur teymi hennar breytast ekki."
+      ],
+      "after": [
+        "Þú sérð þessar stýringar aðeins þegar þú mátt breyta meðlimum teymisins."
+      ]
+    },
+    "invite": {
+      "title": "Bjóddu einhverjum",
+      "steps": [
+        "Ýttu á <strong>Bjóða fólki</strong>.",
+        "Veldu <strong>Úr stofnuninni þinni</strong> og leitaðu að nafni, eða veldu <strong>Bjóða með tölvupósti</strong> og skrifaðu inn netfangið.",
+        "Veldu manneskjuna, eða ýttu á <strong>Senda boð</strong>. Einhver sem er nú þegar í stofnuninni gengur strax í teymið. Einhver nýr fær tölvupóst með tengli til að taka þátt."
+      ],
+      "after": [
+        "Boðið er áfram undir <strong>Boð í bið</strong> þar til það er samþykkt. Opnaðu það þar til að ýta á <strong>Senda aftur</strong> eða <strong>Hætta við boð</strong>.",
+        "Ný manneskja þarf greitt sæti. Sjá <billing>Sæti og boð</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Stjórnaðu öllum í stofnuninni",
+      "text": [
+        "Eigendur og stjórnendur stofnunarinnar fá einn flipa í viðbót, <strong>Allir í stofnuninni</strong>. Hann listar hverja manneskju með hlutverk hennar í stofnuninni og teymin sem hún er í."
+      ],
+      "steps": [
+        "Opnaðu <strong>Allir í stofnuninni</strong> og ýttu á manneskju.",
+        "Breyttu <strong>Hlutverk í stofnuninni</strong>, eða veldu teymin hennar undir <strong>Aðgangur að teymum</strong>.",
+        "Ýttu á <strong>Óvirkja í stofnuninni</strong> til að setja aðgang hennar að öllum teymum í bið. Þú getur virkjað hana aftur síðar."
+      ],
+      "after": [
+        "Fyrir eigendur og stjórnendur listar <strong>Boð í bið</strong> boð allra teyma í stofnuninni, hvert með nafni teymisins."
+      ]
+    },
+    "inactive": {
+      "title": "Sýna óvirkt fólk",
+      "text": [
+        "Fólk sem hefur aðgang í bið er ekki á listunum. Til að sjá það kveikirðu á <strong>Sýna óvirka</strong> í enda fliparaðarinnar, á <strong>Meðlimir</strong> eða <strong>Allir í stofnuninni</strong>. Listinn sýnir þá óvirkjaða fólkið í stað þeirra virku.",
+        "Til að gefa einhverjum aðganginn aftur kveikir eigandi eða stjórnandi á rofanum, opnar manneskjuna undir <strong>Allir í stofnuninni</strong> og ýtir á <strong>Virkja aftur í stofnuninni</strong>."
+      ]
+    },
+    "words": {
+      "title": "Hvað orðin þýða",
+      "items": [
+        "<strong>Meðlimir</strong> — fólkið í teyminu sem þú vinnur í.",
+        "<strong>Boð í bið</strong> — boð sem enginn hefur samþykkt enn.",
+        "<strong>Allir í stofnuninni</strong> — hver manneskja í öllum teymum. Aðeins eigendur og stjórnendur.",
+        "<strong>Sýna óvirka</strong> — sýnir óvirkjaða fólkið í stað þeirra virku.",
+        "<strong>Óvirkt</strong> — manneskjan getur ekki notað neitt teymi í stofnuninni fyrr en hún er virkjuð aftur.",
+        "<strong>Eigandi</strong>, <strong>Stjórnandi</strong>, <strong>Meðlimur</strong>, <strong>Lesandi</strong> — hlutverk manneskju, í teyminu eða í stofnuninni."
+      ]
+    },
+    "good": {
+      "title": "Gott að vita",
+      "items": [
+        "Teymi eru aðskilin. Fólk sýnir eitt teymi í einu og aðeins eigendur og stjórnendur sjá alla stofnunina.",
+        "Að fjarlægja einhvern úr teymi fjarlægir hann ekki úr stofnuninni.",
+        "Ekki er hægt að gera eiganda stofnunarinnar óvirkan."
+      ]
+    }
+  }
+}

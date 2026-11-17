@@ -51,6 +51,14 @@ export const administrationFixture = (role, { source = 'local', rejectTransfer =
           : { addMember: manager, addToTeam: false, changeRole: manager, changeActivation: manager, transferOwnership: liveRole === 'owner' } },
       meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 3 },
     } })
+    // People › Pending invitations: the organisation's for whoever administers it, the team's otherwise.
+    if (method === 'GET' && (path === '/api/organization/member-invitations' || path === '/api/team/invitations')) {
+      return route.fulfill({ json: {
+        data: { items: [{ inviteId: 'invite-1', email: 'invited@example.test', status: 'pending', team: { id: ids.team, name: 'Team' } }],
+          permissions: { addMember: manager, viewPendingInvitations: true } },
+        meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 },
+      } })
+    }
     if (path.includes('/api/organization/members/') && path.endsWith('/teams')) return json({ items: [], permissions: { changeTeamAccess: manager } })
     if (path === '/api/organization/ownership-transfer') {
       if (liveRole !== 'owner' || rejectTransfer) return route.fulfill({ status: 403, json: { error: { code: 'OWNER_REQUIRED', message: 'Only the current owner can hand over ownership.' } } })

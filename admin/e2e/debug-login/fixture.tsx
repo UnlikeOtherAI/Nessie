@@ -17,8 +17,13 @@ import { LoginSessionImportButton } from '../../src/components/shared/LoginSessi
 
 const Controls = () => {
   const { me, sessionState, switchAccount } = useAuthSession()
+  const rail = new URLSearchParams(location.search).has('rail')
   return <main className="p-8"><h1>{sessionState === 'authenticated' ? 'Signed in' : 'Sign in'}</h1>
-    {me ? <><p>{me.session.sessionId}</p><button onClick={() => { void switchAccount('fedcba9876543210') }}>Switch account</button><UserMenuTrigger onLogout={() => undefined} placement="topbar" /></> : <LoginSessionImportButton />}
+    {me ? <><p>{me.session.sessionId}</p><button onClick={() => { void switchAccount('fedcba9876543210') }}>Switch account</button>
+      <div className={rail ? 'fixed bottom-4 left-4' : undefined}>
+        <UserMenuTrigger onLogout={() => undefined} placement={rail ? 'rail' : 'topbar'} />
+      </div>
+    </> : <LoginSessionImportButton />}
   </main>
 }
 await initializeLocalization()

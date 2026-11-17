@@ -94,8 +94,13 @@ try {
   assert.equal(scored.total, 68.6)
   // No gold file: criteria alone scaled to 100. 100 × 16/22 − 5 = 67.7
   assert.equal(scoreRun(judge, null).total, 67.7)
-  // A judge with no gold entries is scored the same way.
-  assert.equal(scoreRun({ ...judge, gold: {} }, gold).total, 67.7)
+  // Listed gold keeps its 40% weight when the judge omits its findings.
+  const emptyGold = scoreRun({ ...judge, gold: {} }, gold)
+  assert.deepEqual([emptyGold.useGold, emptyGold.listed, emptyGold.found, emptyGold.total], [true, 4, 0, 38.6])
+  const { gold: ignoredGold, ...withoutGold } = judge
+  assert.ok(ignoredGold)
+  assert.equal(scoreRun(withoutGold, gold).total, 38.6)
+  assert.equal(scoreRun({ ...judge, gold: { [gold.findings[0].id]: { found: true } } }, gold).total, 48.6)
   // Never below zero.
   assert.equal(scoreRun({ criteria: { homework: { score: 0 } }, hard_failures: [{}, {}] }, null).total, 0)
 

@@ -183,6 +183,11 @@ dbTest('a hire that stopped after the agent was made finishes its documents on t
       assert.equal(await readCanonicalAgentCore(prisma, deps.files, {
         agentId: stranded.id, organizationId: seed.organization.id,
       }), null, 'no documents yet')
+      await assert.rejects(hireNessieRecruit(prisma, deps,
+        seed.actor(seed.colleague.id, 'member', seed.teamA.id), KEY), refused('RECRUIT_HIRE_REFUSED'))
+      assert.equal(await readCanonicalAgentCore(prisma, deps.files, {
+        agentId: stranded.id, organizationId: seed.organization.id,
+      }), null, 'an inaccessible agent must not be provisioned by a refused hire')
       const retried = await hireNessieRecruit(prisma, deps, seed.actor(seed.owner.id, 'member', seed.teamA.id), KEY)
       assert.equal(retried.agentId, stranded.id)
       assert.equal(retried.created, false)
@@ -211,6 +216,32 @@ dbTest('deleting the hired agent frees its key, and the next hire makes a new on
       assert.notEqual(second.agentId, first.agentId)
       const retired = await prisma.agent.findUniqueOrThrow({ where: { id: first.agentId } })
       assert.equal(retired.recruitKey, KEY, 'the retired row keeps its history; the live index ignores it')
+    }))
+  }, removeJobs)
+})
+
+dbTest('a recruit the reader cannot open exposes no agent link and cannot be hired again', async () => {
+  await withPublisher('recruit-visibility', async (prisma, seed) => {
+    await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {
+      const owner = seed.actor(seed.owner.id, 'member', seed.teamA.id)
+      const colleague = seed.actor(seed.colleague.id, 'member', seed.teamA.id)
+      const hired = await hireNessieRecruit(prisma, deps, owner, KEY)
+      const unavailable = async () => {
+        await assert.rejects(readNessieRecruitSetup(prisma, deps, colleague, hired.agentId),
+          refused('AGENT_NOT_FOUND'))
+        const row = (await listNessieRecruits(prisma, colleague)).recruits[0]!
+        assert.equal(row.hiredAgentId, null, 'the store must not expose an inaccessible agent target')
+        assert.equal(row.canHire, false, 'creating ordinary agents does not authorize opening this existing one')
+        assert.equal(row.hireAccessRequired, true)
+        await assert.rejects(hireNessieRecruit(prisma, deps, colleague, KEY), refused('RECRUIT_HIRE_REFUSED'))
+      }
+      await unavailable()
+      await prisma.agentBinding.create({ data: { agentId: hired.agentId, channelId: seed.room.id } })
+      assert.equal((await listNessieRecruits(prisma, colleague)).recruits[0]?.hiredAgentId, hired.agentId)
+      assert.equal((await hireNessieRecruit(prisma, deps, colleague, KEY)).created, false)
+      await prisma.agent.update({ data: { visibility: 'private' }, where: { id: hired.agentId } })
+      await unavailable()
+      assert.equal(await prisma.agent.count({ where: { recruitKey: KEY, teamId: seed.teamA.id } }), 1)
     }))
   }, removeJobs)
 })

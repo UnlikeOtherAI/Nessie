@@ -29,7 +29,7 @@
       "Under <strong>Gør den til din</strong> vælger du farve, ikon, hjørne, knaptekst og velkomstbesked.",
       "Åbn <strong>Sprog og oversættelser</strong>. Vælg <strong>I Nessie</strong> for at indtaste oversættelser for hvert sprog, herunder formularens etiketter og beskeder, eller <strong>På mit websted</strong> for at tilknytte eksisterende oversættelsesnøgler. Forbindelseseksemplet forklarer udvikleren, hvordan webstedets oversætter tilsluttes. Automatisk sprog følger først siden, derefter browseren; manglende oversættelser bruger reservesproget eller den indbyggede tekst.",
       "Under <strong>Før de skriver</strong> beslutter du, om du vil bede om navn og e-mail, og om besøgende skal acceptere dine vilkår.",
-      "Under <strong>Hvem svarer</strong> tilføjer du de personer, der svarer, og under <strong>Svarer fra disse mapper</strong> de Dokumenter-mapper, agenten må svare ud fra. Uden en mappe går hver chat til dit team.",
+      "Under <strong>Hvem svarer</strong> tilføjer du de personer, der svarer, vælger den agent, der svarer besøgende, og under <strong>Svarer fra disse mapper</strong> de Dokumenter-mapper, den må svare ud fra. Agentens instruktioner til dette chat sættes også dér. Uden en mappe går hver chat til dit team.",
       "Under <strong>Hold det sikkert</strong> tilføjer du din side under <strong>Tilladte hjemmesider</strong> og angiver, hvor mange automatiske svar den må sende om dagen.",
       "Under <strong>Sæt den på din hjemmeside</strong> trykker du på <strong>Kopiér kode</strong> og indsætter linjen på din side, lige før det afsluttende body-tag."
     ],
@@ -37,7 +37,8 @@
       "Siden viser <strong>Live på …</strong>, når boblen er indlæst på din side. Beskeder kommer ind i Clients-indbakken.",
       "Vælg mobil, tablet og/eller computer under <strong>Show on</strong>. Alle tre er valgt fra starten; fjern alle markeringer for at skjule chatten overalt. Det afhænger af browserens bredde: mobil under 768 px, tablet 768–1023 px, computer fra 1024 px. Forhåndsvisningen af designet forbliver synlig.",
       "Alt på designsiden gemmes, mens du ændrer det. Du kan ændre chatten senere ved at åbne den under <strong>Kanaler</strong> eller trykke på <strong>Kanalindstillinger</strong> i indbakken, når den kun viser den chat.",
-      "Vil du fjerne boblen fra din hjemmeside, slår du <strong>Vis på din hjemmeside</strong> fra under <strong>Sæt den på din hjemmeside</strong>. Den forsvinder i løbet af få minutter, og samtalerne bliver liggende i indbakken."
+      "Vil du fjerne boblen fra din hjemmeside, slår du <strong>Vis på din hjemmeside</strong> fra under <strong>Sæt den på din hjemmeside</strong>. Den forsvinder i løbet af få minutter, og samtalerne bliver liggende i indbakken.",
+      "Så længe ingen agent svarer besøgende, siger sidens status <strong>Ingen agent svarer endnu besøgende</strong>, og dit team besvarer hver chat i indbakken."
     ],
     "figure": {
       "alt": "Designsiden for chat på hjemmesiden, med trinene til venstre og en live forhåndsvisning af chatboblen og panelet til højre.",
@@ -79,12 +80,30 @@
     "title": "Vælg hvem der svarer",
     "text": [
       "På en kanals side lister <strong>Hvem kan svare</strong> personerne: en <strong>Responder</strong> læser og svarer, en <strong>Manager</strong> bestemmer også, hvem der har adgang, og hvordan kanalen er sat op. Tryk på <strong>Tilføj en person</strong>, vælg en <strong>Rolle</strong>, og tryk på <strong>Tilføj adgang</strong>.",
-      "Under <strong>Agenter</strong> trykker du på <strong>Vælg en agent</strong>, vælger dens rolle og trykker på <strong>Tilføj agent</strong>. Én agent pr. kanal udkaster eller svarer. Alle i teamet kan når som helst overtage en samtale fra den."
+      "Under <strong>Agenter</strong> trykker du på <strong>Vælg en agent</strong>, vælger dens rolle og trykker på <strong>Tilføj agent</strong>. Én agent pr. kanal udkaster eller svarer. Alle i teamet kan når som helst overtage en samtale fra den.",
+      "Hver agent på en kanal kan læse den: kanalens samtaler, dens beskeder i hver liste i Udbakken, også de sendte, og dens outreach-serier. Den læser dem, når nogen beder om det, og i sit planlagte arbejde.",
+      "Når ingen på kanalen udkaster eller svarer, tilbyder agentvælgeren <strong>Eller ansæt den Salgsdirektør, Nessie leverer</strong>. Se <hire>Ansæt en agent, som Nessie leverer</hire>."
     ],
     "figure": {
       "alt": "Afsnittet Agenter på en kanals side, med en agent sat til at svare automatisk og de tre roller at vælge imellem.",
       "caption": "Hver agent på en kanal har én rolle, fra at hjælpe, når den bliver bedt om det, til at svare automatisk."
     }
+  },
+  "instructions": {
+    "title": "Fortæl agenten, hvordan den svarer på denne kanal",
+    "text": [
+      "En agent, der udkaster eller svarer på en kanal, har et felt under sin rolle: <strong>Instruktioner til svar til kunder på denne kanal</strong>. Skriv dér, hvad der kun gælder for denne kanal, såsom tonen, hvad den skal tilbyde, og hvornår den skal række videre. Agentens egne instruktioner gælder stadig."
+    ],
+    "steps": [
+      "Åbn kanalens side og find agenten under <strong>Agenter</strong>. På et website-chat er den i trinnet <strong>Hvem svarer</strong>.",
+      "Giv den <strong>Udkast til godkendelse</strong> eller <strong>Svarer automatisk</strong>, eller <strong>Udkast</strong> på mail. Feltet vises under rollen.",
+      "Skriv instruktionerne. De gemmes, mens du skriver."
+    ],
+    "after": [
+      "Agenten får dem, hver gang en kundes besked kommer ind på denne kanal, holdt adskilt fra det, kunden skrev. De når den ikke andre steder.",
+      "De kan være op til 4.000 tegn. Ryd feltet for at fjerne dem.",
+      "Under agentens <strong>Adgang</strong> lister <strong>Clients-kanaler</strong> hver kanal, den er på, og om den har instruktioner dér."
+    ]
   },
   "services": {
     "title": "Lad kunderne bede om ting",

@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — atógann sé agus coinníonn sé leabhair cuideachta as a taifid fíora, mar dhréachtaí nó go hiomlán.",
       "<strong>Dearthóir Wireframe</strong> — eagraíonn sé wireframes inchliceáilte.",
       "<strong>App Release Agent</strong> — Glacann sé freagracht as próiseas eisiúna aipeanna atá ann cheana nó cabhraíonn sé ceann a bhunú. Oscail an comhrá ó liosta na ngníomhairí ionsuite. Ar an gcéad úsáid, roghnaigh ceartúcháin neamhspleácha nó do cheadú deiridh. Ceangail na cuntais agus na ríomhairí riachtanacha. Seiceálann sé nótaí eisiúna, gabhálacha scáileáin, tuairiscí agus comhoiriúnacht API agus leanann sé an sceideal agus na ceadanna foilsithe comhaontaithe. D’fhéadfadh logáil isteach arís a bheith riachtanach má théann an rochtain in éag."
-    ]
+    ],
+    "hire": "Tá seilf <strong>Curtha ar fáil ag Nessie</strong> san <strong>Agent Store</strong> freisin le gníomhairí ar féidir le d’fhoireann iad a fhostú, mar an <strong>Stiúrthóir Díolacháin</strong>. Níl gníomhaire fostaithe ionsuite: tagann sé isteach i d’fhoireann mar ghnáthghníomhaire comhroinnte ar féidir leat é a athrú. Féach <hire>Fostaigh gníomhaire a chuireann Nessie ar fáil</hire>."
   },
   "designer": {
     "title": "Cruthaigh gníomhaire leis an Dearthóir na nGníomhairí",
@@ -54,11 +55,37 @@
     ],
     "note": "Tosaíonn uirlisí ionsuite ar siúl mura gcasann tú as iad; tosaíonn aipeanna ceangailte agus uirlisí cosanta as."
   },
+  "hire": {
+    "title": "Fostaigh gníomhaire a chuireann Nessie ar fáil",
+    "intro": "Cuireann Nessie gníomhairí ar fáil a rinneadh d’aon phost amháin. Is é an chéad cheann an <strong>Stiúrthóir Díolacháin</strong>: faigheann sé obair don ghnó agus cabhraíonn sé léi a bhuachan, ag leanúint modh díolacháin Nessie. Nuair a fhostaíonn tú é, cuirtear le d’fhoireann é mar ghníomhaire comhroinnte a bhfuil tú ina úinéir air. Athraíonn tú a threoracha, a mhúnla agus a uirlisí mar a dhéanann tú le gníomhaire ar bith a rinne tú.",
+    "steps": [
+      "Úsáid an t-athraitheoir foirne chun an fhoireann a roghnú a mbeidh an gníomhaire ag obair di.",
+      "Oscail <strong>Admin</strong> → <strong>Agent Store</strong>. Léiríonn cuardach ar “sales” sa siopa an cárta freisin.",
+      "Ar chárta an <strong>Stiúrthóra Díolacháin</strong>, brúigh <strong>Fostaigh</strong>. Osclaíonn leathanach an ghníomhaire, le liosta <strong>Ag tosú</strong> ar a chluaisín <strong>Faoi</strong>.",
+      "Oibrigh síos an liosta. Osclaíonn gach sraith an áit ina socraítear an chéim sin."
+    ],
+    "doorway": "Is féidir leat tosú ó chainéal Clients freisin. Nuair nach ndréachtaíonn ná nach bhfreagraíonn aon duine ar chainéal, cuireann roghnóir an ghníomhaire <strong>Nó fostaigh an Stiúrthóir Díolacháin a chuireann Nessie ar fáil</strong> ar fáil, agus déanann céim <strong>Cé a fhreagraíonn</strong> comhrá suímh gréasáin amhlaidh. Tar éis na fostaíochta fillfidh tú ar an gcainéal agus an Stiúrthóir Díolacháin roghnaithe. Roghnaigh a ról agus brúigh <strong>Cuir gníomhaire leis</strong>.",
+    "rowsIntro": "Cad is brí le gach sraith de <strong>Ag tosú</strong>:",
+    "rows": [
+      "<strong>Add it to a project's conversation, so the team can give it work</strong> — tugann d’fhoireann obair don Stiúrthóir Díolacháin i gcomhrá tionscadail. Cuireann úinéir nó riarthóir na heagraíochta ansin é.",
+      "<strong>Give it a role on a Clients channel</strong> — le ról ar chainéal léann sé an cainéal, agus le ról a dhréachtaíonn nó a fhreagraíonn freagraíonn sé do chustaiméirí ansin. Tugann bainisteoir an chainéil an ról. Nuair a deir an tsraith go bhfuil gá leis an ról a athnuachan, oscail an cainéal agus athnuaigh é.",
+      "<strong>Let it run research</strong> — ceadaíonn sé dó cuideachtaí agus margaí a thaighde. Ceadaíonn úinéir nó riarthóir na heagraíochta é ar leathanach na seirbhíse taighde. Nuair nach bhfuil taighde ar siúl don fhoireann, deir an tsraith é a chur air ar dtús.",
+      "<strong>Connect your team’s client records</strong> — roghnaíonn an fhoireann cá gcoinnítear a taifid chliant. Taispeántar é go dtí go ndéantar an rogha sin.",
+      "<strong>Let this agent read client records</strong> — cuireann sé an uirlis a léann taifid chliant air. Déanann úinéir nó riarthóir na heagraíochta é; osclaíonn an tsraith an lasc ar Rochtain an ghníomhaire."
+    ],
+    "rowsAfter": "Deir sraith nach féidir leat a dhéanamh tú féin cé a fhéadann, agus níl nasc aici. Nuair a bhíonn gach sraith déanta, cuirtear líne amháin in ionad an liosta: <strong>Ready.</strong> <strong>Open its project conversation to give it work.</strong>",
+    "notes": [
+      "Go dtí go bhfoilseoidh Nessie an modh díolacháin a n-oibríonn an Stiúrthóir Díolacháin uaidh, deir a chárta <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> Ní féidir é a fhostú go dtí sin.",
+      "Tá Stiúrthóir Díolacháin amháin ag foireann. Nuair a fhostaítear é, deir an cárta <strong>In this team</strong> agus osclaíonn sé é. Má tá a ainm ar ghníomhaire eile san fhoireann cheana, athainmnigh an gníomhaire sin agus fostaigh arís.",
+      "Ní chuireann fostú aon uirlis chosanta air. Tugann na daoine a thugann i gcónaí iad taighde, taifid chliant, brabhsálaí agus an chuid eile.",
+      "Léann sé a mhodh díolacháin ag tús gach tasc. Má tharraingítear an modh siar, ní féidir leis tasc a thosú go dtí go bhfoilsítear arís é."
+    ]
+  },
   "page": {
     "title": "Leathanach an ghníomhaire",
     "intro": "Tá gach rud faoi ghníomhaire amháin ar a leathanach, i sé chluaisín. Déanann duine a bhainistíonn an gníomhaire cuir in eagar ar an láthair, agus sábháiltear gach athrú de réir mar a dhéantar é; feiceann daoine eile na cluaisíní céanna ach gan iad a athrú.",
     "items": [
-      "<strong>Faoi</strong> — rud ar bith a theastaíonn aird, a ainm agus a ghearrchur síos, a threoracha, a shamhail agus cá n-oibríonn sé.",
+      "<strong>Faoi</strong> — aon rud a theastaíonn aird, a ainm agus a thuairisc ghairid, a threoracha, a mhúnla agus an áit a n-oibríonn sé. Taispeánann gníomhaire a fostaíodh ó <strong>Curtha ar fáil ag Nessie</strong> <strong>Ag tosú</strong> anseo freisin.",
       "<strong>Scileanna</strong> — na scileanna a threoraíonn conas a oibríonn sé.",
       "<strong>Le déanamh</strong> — liostaí seiceála in-athúsáidte a oibríonn sé tríd, nuair a bhíonn na cúraimí ar siúl.",
       "<strong>Fo-ghníomhairí</strong> — na speisialtóirí a fhéadann sé obair a tabhairt dóibh.",
@@ -80,6 +107,15 @@
       "Coinnigh rúin amach as treoracha agus doiciméid: is féidir le gach duine atá in ann doiciméid an ghníomhaire a léamh iad a léamh."
     ]
   },
+  "skills": {
+    "title": "Tabhair scileanna dó",
+    "intro": "Is éard is scil ann tacar treoracha foilsithe d’aon chineál oibre amháin, mar mhodh díolacháin Nessie. Liostálann cluaisín <strong>Scileanna</strong> an ghníomhaire na scileanna ar féidir leis a úsáid, gach ceann acu le dhá lasc.",
+    "items": [
+      "<strong>… can use this</strong>, le hainm an ghníomhaire — tá a fhios ag an ngníomhaire go bhfuil an scil ann agus osclaíonn sé í nuair a bhíonn gá léi ag tasc.",
+      "<strong>Read it at the start of every task</strong> — faigheann an gníomhaire príomhleathanach na scile ag tús gach tasc. Is féidir níos mó leathanach a bheith ag scil. Insítear a n-ainmneacha don ghníomhaire agus ní léann sé leathanach ach nuair a bhíonn gá leis ag an tasc."
+    ],
+    "note": "Mar sin ba chóir go mbeadh sa phríomhleathanach de scil a léitear ag tús gach tasc gach rud a dteastaíonn ó gach tasc. Má tharraingítear siar scil atá socraithe le léamh ag tús gach tasc, ní féidir leis an ngníomhaire tasc a thosú go dtí go bhfoilsítear arís í."
+  },
   "access": {
     "title": "Roghnaigh cad is féidir leis a úsáid",
     "intro": "Oscail cluaisín <strong>Ardchéimnithe</strong> an ghníomhaire agus roghnaigh <strong>Rochtain</strong>. Sábháiltear gach lasc de réir mar a bhrúnn tú é, agus casann lasc na roinne an roinn ar fad ar nó as.",
@@ -89,7 +125,8 @@
       "<strong>Seisiúin ríomhchláraithe</strong> — ceadanna ar leith chun seisiúin a léamh agus a rialú. Ní chuireann cead oibríocht nach dtacaítear léi ar fáil.",
       "<strong>Brabhsálaí sa scamall</strong> — ligeann sé don ghníomhaire láithreáin ghréasáin a úsáid i mbrabhsálaí na foirne. Casann úinéir nó riarthóir na heagraíochta air. Féach <browsers>gníomhairí a úsáideann brabhsálaithe</browsers>.",
       "<strong>Ríomhphost</strong> — tugann sé seoladh ríomhphoist dá chuid féin don ghníomhaire.",
-      "<strong>Ríomhairí, aipeanna agus taighde</strong> — cé na ríomhairí ar féidir leis oibriú orthu roghnaítear é ar chluaisín <strong>Gníomhairí</strong> gach ríomhaire; cé na haipeanna ceangailte ar <strong>Gníomhairí a bhfuil rochtain acu</strong> gach aipe; agus taighde ar leathanach na seirbhíse taighde. Nascann gach líne leis an áit sin."
+      "<strong>Ríomhairí, aipeanna agus taighde</strong> — cé na ríomhairí ar féidir leis oibriú orthu roghnaítear é ar chluaisín <strong>Gníomhairí</strong> gach ríomhaire; cé na haipeanna ceangailte ar <strong>Gníomhairí a bhfuil rochtain acu</strong> gach aipe; agus taighde ar leathanach na seirbhíse taighde. Nascann gach líne leis an áit sin.",
+      "<strong>Cainéil Clients</strong> — gach cainéal Clients a bhfuil an gníomhaire air san fhoireann seo: a chineál, ról an ghníomhaire ansin, an bhfuil treoracha ag an ngníomhaire dó, agus i gcás comhrá suímh gréasáin na fillteáin as a bhfreagraíonn sé agus freagraí uathoibríocha an lae inniu. Osclaíonn gach sraith leathanach an chainéil, áit a n-athraítear an ról agus na treoracha. Deir an chuid freisin: “When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
     ],
     "check": "Míníonn <strong>Seiceáil rochtain</strong> i bhfocail shoiléire cad is féidir leis an ngníomhaire a shroicheadh agus cén fáth.",
     "protected": "Is le húinéir nó riarthóir na heagraíochta na huirlisí brabhsálaí sa scamall, tionscadail agus uirlisí cosanta eile a dheonú.",
@@ -223,7 +260,7 @@
   "words": {
     "title": "Cad atá i gciall na bhfocal",
     "items": [
-      "<strong>Curtha ar fáil ag Nessie</strong> — gníomhaire ionsuite. Is féidir leat a leathanach a léamh, ach athraíonn a shocrú ach nuair a nuashonraítear Nessie.",
+      "<strong>Curtha ar fáil ag Nessie</strong> — ar ghníomhaire: gníomhaire ionsuite. Is féidir leat a leathanach a léamh, ach ní athraíonn a shocrú ach nuair a nuashonraítear Nessie. San Agent Store: an tseilf gníomhairí ar féidir le d’fhoireann iad a fhostú agus a thagann chun bheith ag d’fhoireann féin ansin.",
       "<strong>Príobháideach</strong> / <strong>Comhroinnte</strong> — cé a fheiceann agus a úsáideann an gníomhaire.",
       "<strong>Is leatsa</strong> / <strong>Le húinéireacht na foirne</strong> — cé a fhéadfaidh é a athrú.",
       "<strong>Cúntóir</strong> — gníomhaire sealadach a thosaigh gníomhaire eile le haghaidh cuid dá obair.",

@@ -168,7 +168,7 @@ export const scoreRun = (judge, gold) => {
   }
   const listed = gold?.findings?.length ?? 0
   const judged = judge.gold && typeof judge.gold === 'object' ? judge.gold : {}
-  const useGold = listed > 0 && Object.keys(judged).length > 0
+  const useGold = listed > 0
   const found = useGold ? gold.findings.filter((finding) => judged[finding.id]?.found === true).length : 0
   const hardFailures = Array.isArray(judge.hard_failures) ? judge.hard_failures.length : 0
   const criteriaShare = possible ? points / possible : 0

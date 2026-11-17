@@ -72,20 +72,6 @@ the tabs its cloud browser currently has open, so when the agent closes the tab
 being watched the param no longer validates and the viewer snaps back to the
 first one instead of pointing at a dead frame.
 
-Degrading is wrong in one place: a strip whose value is the **target of a
-write**. People's scope switch (`useAdminScope`,
-`?scope=organisation|team:<id>`) must not show the organisation's roster under a team the address
-names but the viewer may not open, so `useTabParam` also returns what the
-address itself names — its third element, `null` when it names nothing — and
-the switch treats a value it does not offer as an error on screen. Where the
-organisation is not the viewer's, the team they land on is written into the
-address with a replacing redirect before anything is shown under it. A page
-may hand over its choices before all of them have loaded (`complete: false`):
-People's organisation choice needs only the organisation summary, so its roster
-does not wait for the team list; only a usable choice the address names
-resolves early, and a landing or an unknown team waits for the full list. The
-rules are in [`docs/standards/scoped-settings.md`](../standards/scoped-settings.md).
-
 The exception is a strip that is a **form field** rather than a section of a
 screen. Six today: the app-connect and app-secret scope choosers, and the
 in-thread approval gate's Approve/Reject, whose answer is submitted and thrown
@@ -110,7 +96,7 @@ shrinks.
 | Security's audit log (`AuditLogPage`) | `outcome` | `all` · `success` · `denied` · `error`; a change drops the list's page. Its other filters (`actor`, `action`, `from`, `to`, `team`, `project`) are plain state params beside it |
 | Admin › Organisation (`OrganizationPage`) | `tab` | `profile` · `appearance` |
 | a team (`TeamPage`) | `tab` | `general` · `overrides` |
-| People (`useAdminScope`) | `scope` | `organisation` · `team:<id>` as the page's API gates allow the viewer, the rest listed disabled with the reason; it offers every team to the organisation's administrators and the teams they are in to anybody else (`GET /api/people?team=` reads any of them, not only the working team), and a change clears its roster's `tab` and page. AI models, Company connections and Keys have no such param: each is one page for the organisation and the working team |
+| People (`MembersRosterPanel`, `LocalPeopleRoster`) | `tab`, `status` | `tab`: the working team's `active` · `pending` · `deactivated` · `automatic`, and `organisation` (Everyone) for whoever administers the organisation; `status` is Everyone's own `active` · `pending` · `deactivated`. A tab change clears the list's page and `status`. AI models, Company connections and Access keys have no such choice: each is one page for the organisation and the working team |
 | Keys and Saved keys (`SecretsPanel`) | `status` | `active` · `revoked` |
 | Connected accounts (`ConnectionsPage`) | `tab` | `mail` · `chat` · `tickets` · `browsers` · `ai` · `apps`; an OAuth return selects its provider's tab once its notice has been consumed |
 | an agent (`AgentPage`) | `tab` | `about` · `instructions` · `access` · `schedule` · `activity` · `settings`; a built-in agent offers `about` · `instructions` · `access` · `settings` |

@@ -7,6 +7,13 @@ import { isImageInput, isWindowsNative,
 import { filterNativeInputs, nativeLockfileChanged } from './native-build-inputs.mjs';
 import { packageScopeForFiles } from './ci-package-scope.mjs';
 
+test('Dictation app artwork selects desktop verification without server images', () => {
+  for (const file of ['assets/dictation/icon.png', 'assets/dictation/icon.ico', 'assets/dictation/icon.icns']) {
+    assert.equal(isWindowsNative(file), true, file);
+    for (const image of ['admin', 'app', 'web']) assert.equal(isImageInput(image, file), false, image);
+  }
+});
+
 test('dictation wire contract reaches its browser image and both TypeScript consumers', () => {
   const path = 'native/dictation/contract.ts';
   assert.equal(isImageInput('admin', path), true);

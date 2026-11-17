@@ -12,6 +12,7 @@ import { useFocusMode } from '../../providers/FocusModeProvider'
 import { AccountsSection } from './user-menu/AccountsSection'
 import { PresenceControl } from './user-menu/PresenceControl'
 import { StatusSection } from './user-menu/StatusSection'
+import { DictationLauncher } from './user-menu/DictationLauncher'
 import { LanguageSelect } from '../../components/shared/LanguageSelect'
 import { useLocalization } from '../../providers/LocalizationProvider'
 import { useTranslation } from 'react-i18next'
@@ -140,6 +141,8 @@ export const UserMenuPopover = ({
         <Download aria-hidden="true" strokeWidth={2} />
         <span>{tNative('adminUpdate.menuAction')}</span>
       </button> : null}
+
+      <DictationLauncher onClose={onClose} />
 
       <Link className="admin-account-menu-row" onClick={onClose} to="/settings">
         <Settings aria-hidden="true" strokeWidth={2} />

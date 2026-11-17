@@ -20,6 +20,8 @@ export const NessieRecruitSummarySchema = z.object({
   available: z.boolean(),
   canHire: z.boolean(),
   hiredAgentId: z.string().uuid().nullable(),
+  /** The team already has this recruit, but the reader cannot open that agent. */
+  hireAccessRequired: z.boolean().optional(),
   key: NessieRecruitKeySchema,
   skillReview: z.object({ skillId: z.string().uuid().nullable() }).strict().nullable(),
 }).strict()

@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — obnovi in vodi knjige podjetja iz njegovih pravih evidenc, kot osnutke ali v celoti.",
       "<strong>Oblikovalec ogrodij</strong> — ureja klikabilna ogrodja.",
       "<strong>App Release Agent</strong> — Prevzame obstoječi postopek izdajanja aplikacij ali pomaga vzpostaviti novega. Odprite pogovor na seznamu vgrajenih agentov. Ob prvi uporabi izberite samostojne popravke ali svojo končno odobritev. Povežite potrebne račune in računalnike. Agent preverja opombe ob izdaji, posnetke zaslona, opise in združljivost API ter upošteva dogovorjeni urnik in dovoljenja za objavo. Po izteku dostopa bo morda potrebna ponovna prijava."
-    ]
+    ],
+    "hire": "V <strong>Agent Store</strong> je tudi polica <strong>Zagotavlja Nessie</strong> z agenti, ki jih lahko vaša ekipa najame, na primer <strong>Direktor prodaje</strong>. Najeti agent ni vgrajen: pridruži se vaši ekipi kot navaden skupni agent, ki ga lahko spreminjate. Glejte <hire>Najemite agenta, ki ga zagotavlja Nessie</hire>."
   },
   "designer": {
     "title": "Ustvarite agenta z Oblikovalcem agentov",
@@ -54,11 +55,37 @@
     ],
     "note": "Vgrajena orodja so vklopljena, dokler jih ne izklopite; povezane aplikacije in zaščitena orodja so izklopljeni."
   },
+  "hire": {
+    "title": "Najemite agenta, ki ga zagotavlja Nessie",
+    "intro": "Nessie zagotavlja agente, narejene za eno opravilo. Prvi je <strong>Direktor prodaje</strong>: poišče delo za podjetje in pomaga, da ga pridobi, po Nessiejevi prodajni metodi. Z najemom se doda v vašo ekipo kot skupni agent, ki ga imate vi. Njegova navodila, model in orodja spreminjate tako kot pri agentu, ki ste ga ustvarili sami.",
+    "steps": [
+      "S preklopnikom ekip izberite ekipo, za katero bo agent delal.",
+      "Odprite <strong>Admin</strong> → <strong>Agent Store</strong>. Kartico pokaže tudi iskanje „prodaja“ v trgovini.",
+      "Na kartici <strong>Direktor prodaje</strong> pritisnite <strong>Najemi</strong>. Odpre se agentova stran s seznamom <strong>Prvi koraki</strong> na zavihku <strong>O agentu</strong>.",
+      "Pojdite po seznamu. Vsaka vrstica odpre mesto, kjer se ta korak nastavi."
+    ],
+    "doorway": "Začnete lahko tudi pri kanalu v Clients. Kadar na kanalu nihče ne pripravlja osnutkov in ne odgovarja, izbirnik agentov ponudi <strong>Ali najemite direktorja prodaje, ki ga zagotavlja Nessie</strong>, enako korak <strong>Kdo odgovarja</strong> pri klepetu na spletnem mestu. Po najemu se vrnete na kanal z izbranim direktorjem prodaje. Izberite njegovo vlogo in pritisnite <strong>Dodaj agenta</strong>.",
+    "rowsIntro": "Kaj pomeni vsaka vrstica seznama <strong>Prvi koraki</strong>:",
+    "rows": [
+      "<strong>Dodajte ga v pogovor projekta, da mu lahko ekipa daje delo</strong> — vaša ekipa daje direktorju prodaje delo v pogovoru projekta. Tja ga doda lastnik ali skrbnik organizacije.",
+      "<strong>Dajte mu vlogo na kanalu v Clients</strong> — z vlogo na kanalu ta kanal bere, z vlogo, ki pripravlja osnutke ali odgovarja, pa tam odgovarja strankam. Vlogo dodeli upravljavec kanala. Ko vrstica pove, da je treba vlogo obnoviti, odprite kanal in jo obnovite.",
+      "<strong>Dovolite mu raziskave</strong> — omogoči mu raziskovanje podjetij in trgov. Dovoli ga lastnik ali skrbnik organizacije na strani storitve za raziskave. Kadar raziskave za ekipo niso vklopljene, vrstica pove, da jih je treba najprej vklopiti.",
+      "<strong>Povežite zapise strank vaše ekipe</strong> — ekipa izbere, kje se hranijo njeni zapisi strank. Prikazano je, dokler ta izbira ni narejena.",
+      "<strong>Dovolite temu agentu branje zapisov strank</strong> — vklopi orodje, ki bere zapise strank. To naredi lastnik ali skrbnik organizacije; vrstica odpre stikalo v Dostopu agenta."
+    ],
+    "rowsAfter": "Vrstica, ki je sami ne morete opraviti, pove, kdo jo lahko, in nima povezave. Ko je vsaka vrstica opravljena, seznam nadomesti ena vrstica: <strong>Pripravljeno.</strong> <strong>Odprite njegov pogovor projekta, da mu date delo.</strong>",
+    "notes": [
+      "Dokler Nessie ne objavi prodajne metode, po kateri dela Direktor prodaje, njegova kartica pravi <strong>Direktor prodaje še ni na voljo. Nessie mora najprej objaviti njegovo prodajno metodo.</strong> Do takrat ga ni mogoče najeti.",
+      "Ekipa ima enega direktorja prodaje. Ko je najet, kartica pravi <strong>V tej ekipi</strong> in ga odpre. Če ima drug agent v ekipi že njegovo ime, ga preimenujte in najemite znova.",
+      "Najem ne vklopi nobenega zaščitenega orodja. Raziskave, zapise strank, brskalnik in ostalo dodelijo tisti, ki jih vedno dodelijo.",
+      "Prodajno metodo prebere na začetku vsake naloge. Če je metoda umaknjena, ne more začeti nobene naloge, dokler ni spet objavljena."
+    ]
+  },
   "page": {
     "title": "Stran agenta",
     "intro": "Vse o enem agentu je na njegovi strani, v šestih zavihkih. Oseba, ki upravlja agenta, ureja kar na mestu in vsaka sprememba se shrani, takoj ko jo naredi; vsi drugi vidijo iste zavihke samo za branje.",
     "items": [
-      "<strong>O agentu</strong> — vse, kar potrebuje pozornost, njegovo ime in kratek opis, njegova navodila, njegov model in kje dela.",
+      "<strong>O agentu</strong> — vse, kar potrebuje pozornost, njegovo ime in kratek opis, njegova navodila, njegov model in kje dela. Pri agentu, najetem s police <strong>Zagotavlja Nessie</strong>, je tu tudi <strong>Prvi koraki</strong>.",
       "<strong>Veščine</strong> — veščine, ki vodijo, kako dela.",
       "<strong>Opravila</strong> — ponovno uporabni kontrolni seznami, ki jih obdeluje, kadar so opravila vklopljena.",
       "<strong>Podagenti</strong> — specialisti, ki jim lahko preda delo.",
@@ -80,6 +107,15 @@
       "Skrivnosti ne sodijo v navodila in dokumente: kdor lahko bere agentove dokumente, lahko bere tudi njih."
     ]
   },
+  "skills": {
+    "title": "Dajte mu veščine",
+    "intro": "Veščina je objavljen niz navodil za eno vrsto dela, na primer Nessiejeva prodajna metoda. Zavihek agenta <strong>Veščine</strong> našteje veščine, ki jih sme uporabljati, vsako z dvema stikaloma.",
+    "items": [
+      "<strong>… lahko to uporablja</strong>, z agentovim imenom — agent ve, da veščina obstaja, in jo odpre, ko jo naloga potrebuje.",
+      "<strong>Preberi jo na začetku vsake naloge</strong> — agent na začetku vsake naloge dobi glavno stran veščine. Veščina ima lahko več strani. Agent pozna njihova imena in prebere stran samo, ko jo naloga potrebuje."
+    ],
+    "note": "Veščina, ki se prebere na začetku vsake naloge, naj ima zato na glavni strani, kar potrebuje vsaka naloga. Če je veščina, nastavljena za branje na začetku vsake naloge, umaknjena, agent ne more začeti nobene naloge, dokler ni spet objavljena."
+  },
   "access": {
     "title": "Izberite, kaj sme uporabljati",
     "intro": "Odprite zavihek <strong>Napredno</strong> agenta in izberite <strong>Dostop</strong>. Vsako stikalo se shrani, ko ga pritisnete, stikalo posameznega razdelka pa vklopi ali izklopi celoten razdelek.",
@@ -89,7 +125,8 @@
       "<strong>Programerske seje</strong> — ločena dovoljenja za branje in upravljanje sej. Vklop dovoljenja ne omogoči nepodprtega dejanja.",
       "<strong>Brskalnik v oblaku</strong> — agentu omogoča uporabo spletnih strani v brskalniku ekipe. Vklopi ga lastnik ali skrbnik organizacije. Glejte <browsers>agente z brskalnikom</browsers>.",
       "<strong>E-pošta</strong> — agentu da lasten e-poštni naslov.",
-      "<strong>Računalniki, aplikacije in raziskave</strong> — na katerih računalnikih sme delati, izberete na zavihku <strong>Agenti</strong> vsakega računalnika, katere povezane aplikacije na strani <strong>Agenti z dostopom</strong> vsake aplikacije, raziskave pa na strani storitve za raziskave. Vsaka vrstica vodi tja."
+      "<strong>Računalniki, aplikacije in raziskave</strong> — na katerih računalnikih sme delati, izberete na zavihku <strong>Agenti</strong> vsakega računalnika, katere povezane aplikacije na strani <strong>Agenti z dostopom</strong> vsake aplikacije, raziskave pa na strani storitve za raziskave. Vsaka vrstica vodi tja.",
+      "<strong>Kanali v Clients</strong> — vsak kanal v Clients, na katerem je agent v tej ekipi: njegova vrsta, agentova vloga tam, ali ima agent zanj navodila, in pri klepetu na spletnem mestu mape, iz katerih odgovarja, ter današnji samodejni odgovori. Vsaka vrstica odpre stran kanala, kjer se spremenita vloga in navodila. Razdelek pove tudi: „Ko odgovarja obiskovalcem spletnega mesta, lahko ta agent uporablja samo izbrane mape z odgovori in orodja za odgovarjanje strankam.“"
     ],
     "check": "<strong>Preveri dostop</strong> z lastnimi besedami pojasni, kaj lahko agent doseže in zakaj.",
     "protected": "Brskalnik v oblaku, projekti in druga zaščitena orodja lahko dodeli lastnik ali skrbnik organizacije.",
@@ -223,7 +260,7 @@
   "words": {
     "title": "Kaj pomenijo besede",
     "items": [
-      "<strong>Zagotavlja Nessie</strong> — vgrajeni agent. Njegovo stran lahko preberete, toda njegova nastavitev se spremeni samo, ko se posodobi Nessie.",
+      "<strong>Zagotavlja Nessie</strong> — pri agentu: vgrajeni agent. Njegovo stran lahko preberete, toda njegova nastavitev se spremeni samo, ko se posodobi Nessie. V Agent Store: polica agentov, ki jih lahko vaša ekipa najame in ki nato postanejo agenti vaše ekipe.",
       "<strong>Zasebno</strong> / <strong>Deljeno</strong> — kdo lahko vidi agenta in ga uporablja.",
       "<strong>V vaši lasti</strong> / <strong>V lasti ekipe</strong> — kdo ga lahko spreminja.",
       "<strong>Pomočnik</strong> — začasni agent, ki ga je drug agent zagnal za del svojega dela.",

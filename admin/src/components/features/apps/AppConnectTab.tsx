@@ -2,6 +2,7 @@ import type { AppDetailRecord } from '@nessie/schemas'
 import { Link } from 'react-router-dom'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { DEEP_WATER_PRODUCT_SLUG } from '../../../facades/deep-water/hooks'
+import { AppConnectionGuide } from './AppConnectionGuide'
 import { Section } from '../../shared/PageBody'
 import { AppBoardSourceAction } from './AppBoardSourceAction'
 import { appUnavailableExplanation } from './app-card-presentation'
@@ -52,6 +53,7 @@ export const AppConnectTab = ({ app, onConnect }: AppConnectTabProps) => {
   const canConnect = cta.kind === 'connect'
   return (
     <div className="grid gap-6" data-testid="app-connect">
+      <AppConnectionGuide appSlug={app.slug} />
       {!canConnect && blocked ? (
         <p className="text-sm text-[color:var(--tx2)]" data-testid="app-connect-blocked">{blocked.text}</p>
       ) : null}

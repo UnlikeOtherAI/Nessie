@@ -29,7 +29,7 @@
       "Kies onder <strong>Maak het van jou</strong> de kleur, het pictogram, de hoek, de tekst van de knop en het welkomstbericht.",
       "Open <strong>Talen en vertalingen</strong>. Kies <strong>In Nessie</strong> om vertalingen per taal in te voeren, inclusief formulierlabels en meldingen, of <strong>Op mijn website</strong> om bestaande vertaalsleutels te koppelen. Het verbindingsvoorbeeld legt aan uw ontwikkelaar uit hoe de vertaler van de website wordt aangesloten. De automatische taal volgt eerst de pagina, daarna de browser; ontbrekende vertalingen gebruiken de reservetaal of ingebouwde tekst.",
       "Beslis onder <strong>Voordat ze schrijven</strong> of je om een naam en e-mailadres vraagt, en of bezoekers je voorwaarden moeten accepteren.",
-      "Voeg onder <strong>Wie antwoordt</strong> de personen toe die reageren en, onder <strong>Antwoordt uit deze mappen</strong>, de mappen van Documenten waaruit de agent mag antwoorden. Zonder map gaat elke chat naar je team.",
+      "Voeg onder <strong>Wie antwoordt</strong> de personen toe die reageren, kies de agent die bezoekers beantwoordt en, onder <strong>Antwoordt uit deze mappen</strong>, de mappen van Documenten waaruit hij mag antwoorden. De instructies van de agent voor deze chat stel je daar ook in. Zonder map gaat elke chat naar je team.",
       "Voeg onder <strong>Houd het veilig</strong> je site toe bij <strong>Toegestane websites</strong> en stel in hoeveel automatische antwoorden per dag het mag versturen.",
       "Kies onder <strong>Zet het op je website</strong> <strong>Code kopiëren</strong> en plak de regel in je site, vlak voor de sluitende body-tag."
     ],
@@ -37,7 +37,8 @@
       "De pagina toont <strong>Live op …</strong> zodra de bubbel op je site is geladen. Berichten komen in de Clients-inbox terecht.",
       "Selecteer onder <strong>Show on</strong> mobiel, tablet en/of desktop. Standaard zijn alle drie geselecteerd; vink ze allemaal uit om de chat overal te verbergen. De browserbreedte bepaalt de groep: mobiel onder 768 px, tablet 768–1023 px, desktop vanaf 1024 px. Het ontwerpvoorbeeld blijft zichtbaar.",
       "Alles op de ontwerppagina wordt opgeslagen terwijl u het wijzigt. Om de chat later te wijzigen, opent u die via <strong>Kanalen</strong> of drukt u in de inbox op <strong>Kanaalinstellingen</strong> wanneer alleen die chat wordt getoond.",
-      "Om de bubbel van je site te halen, zet je onder <strong>Zet het op je website</strong> de schakelaar <strong>Tonen op je website</strong> uit. De bubbel verdwijnt binnen enkele minuten en de gesprekken blijven in de inbox staan."
+      "Om de bubbel van je site te halen, zet je onder <strong>Zet het op je website</strong> de schakelaar <strong>Tonen op je website</strong> uit. De bubbel verdwijnt binnen enkele minuten en de gesprekken blijven in de inbox staan.",
+      "Zolang geen agent bezoekers beantwoordt, zegt de status van de pagina <strong>Nog geen agent beantwoordt bezoekers</strong> en beantwoordt je team elke chat in de Inbox."
     ],
     "figure": {
       "alt": "De ontwerppagina van de websitechat, met de stappen links en een live voorbeeld van de chatbubbel en het paneel rechts.",
@@ -79,12 +80,30 @@
     "title": "Kies wie antwoordt",
     "text": [
       "Op de pagina van een kanaal toont <strong>Wie kan antwoorden</strong> de personen: een <strong>Reageerder</strong> leest en antwoordt, een <strong>Beheerder</strong> beslist ook wie toegang heeft en hoe het kanaal is ingesteld. Druk op <strong>Een persoon toevoegen</strong>, kies een <strong>Rol</strong> en druk op <strong>Toegang toevoegen</strong>.",
-      "Druk onder <strong>Agents</strong> op <strong>Kies een agent</strong>, kies zijn rol en druk op <strong>Agent toevoegen</strong>. Eén agent per kanaal stelt concepten op of antwoordt. Iedereen in het team kan een gesprek op elk moment van de agent overnemen."
+      "Druk onder <strong>Agents</strong> op <strong>Kies een agent</strong>, kies zijn rol en druk op <strong>Agent toevoegen</strong>. Eén agent per kanaal stelt concepten op of antwoordt. Iedereen in het team kan een gesprek op elk moment van de agent overnemen.",
+      "Elke agent op een kanaal kan het lezen: de gesprekken van het kanaal, zijn berichten in elke lijst van de Outbox, ook de verzonden, en zijn outreachbatches. Hij leest ze wanneer iemand erom vraagt en in zijn geplande werk.",
+      "Als niemand op het kanaal concepten opstelt of antwoordt, biedt de agentkiezer <strong>Of huur de Verkoopdirecteur in die Nessie aanbiedt</strong> aan. Zie <hire>Een agent inhuren die Nessie aanbiedt</hire>."
     ],
     "figure": {
       "alt": "Het onderdeel Agents van de pagina van een kanaal, met een agent die automatisch antwoordt en de drie rollen om uit te kiezen.",
       "caption": "Elke agent op een kanaal heeft één rol, van helpen wanneer erom wordt gevraagd tot automatisch antwoorden."
     }
+  },
+  "instructions": {
+    "title": "Vertel de agent hoe hij op dit kanaal antwoordt",
+    "text": [
+      "Een agent die op een kanaal concepten opstelt of antwoordt, heeft onder zijn rol een vak: <strong>Instructies voor antwoorden aan klanten op dit kanaal</strong>. Schrijf daar wat alleen voor dit kanaal geldt, zoals de toon, wat je aanbiedt en wanneer hij overdraagt. De eigen instructies van de agent blijven gelden."
+    ],
+    "steps": [
+      "Open de pagina van het kanaal en zoek de agent onder <strong>Agents</strong>. Bij een websitechat staat hij in de stap <strong>Wie antwoordt</strong>.",
+      "Geef hem <strong>Concepten ter goedkeuring</strong> of <strong>Antwoordt automatisch</strong>, of bij e-mail <strong>Concept</strong>. Het vak verschijnt onder de rol.",
+      "Schrijf de instructies. Ze worden opgeslagen terwijl je typt."
+    ],
+    "after": [
+      "De agent krijgt ze telkens als er een bericht van een klant op dit kanaal binnenkomt, gescheiden van wat de klant schreef. Nergens anders bereiken ze hem.",
+      "Ze mogen maximaal 4.000 tekens lang zijn. Maak het vak leeg om ze te verwijderen.",
+      "Onder <strong>Toegang</strong> van de agent toont <strong>Clients-kanalen</strong> elk kanaal waarop hij zit en of hij daar instructies heeft."
+    ]
   },
   "services": {
     "title": "Laat klanten om dingen vragen",

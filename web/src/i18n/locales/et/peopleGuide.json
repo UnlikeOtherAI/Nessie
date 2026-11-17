@@ -1,0 +1,80 @@
+{
+  "intro": "Inimesed näitab, kes on selles meeskonnas, kus sa parajasti töötad. Sealt saad kutsuda uue inimese ja jälgida kutseid, mis on veel vastamata. Organisatsiooni omanikud ja administraatorid haldavad sealt ka kõiki organisatsiooni inimesi.",
+  "sections": {
+    "where": {
+      "title": "Kust seda leida",
+      "items": [
+        "Vasakus ribas <strong>Admin</strong> → <strong>Inimesed</strong>.",
+        "<strong>Admin</strong> → <strong>Ülevaade</strong>: kui kutsed on ootel, avab nende rida lehe Inimesed vahekaardil <strong>Ootel kutsed</strong>."
+      ],
+      "after": [
+        "Leht näitab alati meeskonda, kus sa parajasti töötad. Teise meeskonna inimeste nägemiseks lülitu meeskonnavahetajaga sinna meeskonda ja ava Inimesed uuesti."
+      ]
+    },
+    "team": {
+      "title": "Vaata, kes on sinu meeskonnas",
+      "text": [
+        "<strong>Liikmed</strong> loetleb kõik meeskonna inimesed koos e-posti aadressi ja nende rolliga meeskonnas."
+      ],
+      "steps": [
+        "Vajuta inimesel, et teda avada.",
+        "Muuda tema <strong>Roll</strong>i või vajuta <strong>Eemalda meeskonnast</strong>. Inimene lahkub ainult sellest meeskonnast; tema muud meeskonnad ei muutu."
+      ],
+      "after": [
+        "Need juhtnupud näed ainult siis, kui sul on lubatud meeskonna liikmeid muuta."
+      ]
+    },
+    "invite": {
+      "title": "Kutsu keegi",
+      "steps": [
+        "Vajuta <strong>Kutsu inimesi</strong>.",
+        "Vali <strong>Organisatsioonist</strong> ja otsi nime, või vali <strong>Kutsu e-posti teel</strong> ja sisesta aadress.",
+        "Vali inimene või vajuta <strong>Saada kutse</strong>. Organisatsiooni inimene liitub meeskonnaga kohe. Uus inimene saab e-kirja lingiga, millega ta saab liituda."
+      ],
+      "after": [
+        "Kutse jääb lehele <strong>Ootel kutsed</strong>, kuni seda vastu võetakse. Ava see seal, et vajutada <strong>Saada uuesti</strong> või <strong>Tühista kutse</strong>.",
+        "Uus inimene vajab tasulist kohta. Vaata <billing>Kohad ja kutsed</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Halda kõiki organisatsioonis",
+      "text": [
+        "Organisatsiooni omanikel ja administraatoritel on veel üks vahekaart: <strong>Kõik organisatsioonis</strong>. See loetleb iga inimese koos tema organisatsiooniroll ja meeskondadega, kus ta on."
+      ],
+      "steps": [
+        "Ava <strong>Kõik organisatsioonis</strong> ja vajuta inimesel.",
+        "Muuda tema <strong>Organisatsiooni roll</strong> või vali tema meeskonnad jaotises <strong>Juurdepääs meeskondadele</strong>.",
+        "Vajuta <strong>Deaktiveeri organisatsioonis</strong>, et peatada tema juurdepääs kõigile meeskondadele. Hiljem saad ta uuesti aktiveerida."
+      ],
+      "after": [
+        "Omanikele ja administraatoritele näitab <strong>Ootel kutsed</strong> organisatsiooni kõigi meeskondade kutseid, igaüks koos oma meeskonna nimega."
+      ]
+    },
+    "inactive": {
+      "title": "Näita mitteaktiivseid inimesi",
+      "text": [
+        "Inimesed, kelle juurdepääs on peatatud, jäetakse loenditest välja. Nende nägemiseks lülita sisse <strong>Näita mitteaktiivseid</strong> vahekaardirea lõpus, vahekaardil <strong>Liikmed</strong> või <strong>Kõik organisatsioonis</strong>. Loend näitab siis aktiivsete asemel deaktiveeritud inimesi.",
+        "Et kellelegi juurdepääs tagasi anda, lülitab omanik või administraator lüliti sisse, avab inimese vahekaardil <strong>Kõik organisatsioonis</strong> ja vajutab <strong>Aktiveeri organisatsioonis uuesti</strong>."
+      ]
+    },
+    "words": {
+      "title": "Mida sõnad tähendavad",
+      "items": [
+        "<strong>Liikmed</strong> — inimesed meeskonnas, kus sa parajasti töötad.",
+        "<strong>Ootel kutsed</strong> — kutsed, mida keegi veel vastu pole võtnud.",
+        "<strong>Kõik organisatsioonis</strong> — iga inimene igas meeskonnas. Ainult omanikud ja administraatorid.",
+        "<strong>Näita mitteaktiivseid</strong> — näitab aktiivsete asemel deaktiveeritud inimesi.",
+        "<strong>Deaktiveeritud</strong> — inimene ei saa kasutada ühtegi organisatsiooni meeskonda, kuni ta uuesti aktiveeritakse.",
+        "<strong>Omanik</strong>, <strong>Administraator</strong>, <strong>Liige</strong>, <strong>Vaataja</strong> — inimese roll meeskonnas või organisatsioonis."
+      ]
+    },
+    "good": {
+      "title": "Hea teada",
+      "items": [
+        "Meeskonnad on eraldi. Inimesed näitab korraga ühte meeskonda ning ainult omanikud ja administraatorid näevad kogu organisatsiooni.",
+        "Inimese eemaldamine meeskonnast ei eemalda teda organisatsioonist.",
+        "Organisatsiooni omanikku ei saa deaktiveerida."
+      ]
+    }
+  }
+}

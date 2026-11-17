@@ -1,7 +1,7 @@
 import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
-import { canStartOAuthForInstance, healthcheckInstance, mcpRoleFromRoles,
+import { canStartOAuthForInstance, firstPartyProviderOf, healthcheckInstance, mcpRoleFromRoles,
   resolveCredentialRef, resolveMcpUserAccess, storeInstanceSecret, testInstance } from '@nessie/mcp-manage'
 import type { AppConnectContext } from '@nessie/mcp-manage'
 import { isAdminActor } from '@nessie/schemas'
@@ -41,11 +41,15 @@ export const submitAppConnectionRequestSecret = async (prisma: PrismaClient,
       refuse('This connection cannot accept a credential.')
     }
     if (['oauth2', 'none'].includes(selected.catalogEntry.authMethod)) refuse('Use the app’s sign-in flow instead.')
+    if (firstPartyProviderOf(selected.catalogEntry.defaultTransportConfig) === 'odoo') {
+      refuse('Open Odoo in Apps to enter its server address and API key together.')
+    }
     const access = await resolveMcpUserAccess(client, context.actorContext.tenant.organizationId,
       context.actorContext.actor.actorId, teamId, role, context.actorContext)
     await storeInstanceSecret(tx, context.oauth.secretStore, { instance: selected,
       userId: context.actorContext.actor.actorId, access,
-      authMethod: selected.catalogEntry.authMethod, authConfig: selected.catalogEntry.authConfig, secret })
+      authMethod: selected.catalogEntry.authMethod, authConfig: selected.catalogEntry.authConfig,
+      defaultTransportConfig: selected.catalogEntry.defaultTransportConfig, secret })
     return { instance: selected, attemptRevision: request.connectAttemptRevision }
   })
   const probeOptions = { sourceActor: context.actorContext, secretResolver: context.secretResolver,

@@ -25,7 +25,8 @@
       "<strong>Finansų direktorius (CFO)</strong> — iš tikrų įrašų atkuria ir tvarko įmonės apskaitą, kaip juodraščius arba visiškai.",
       "<strong>Maketų kūrėjas</strong> — redaguoja klikinamus maketus.",
       "<strong>App Release Agent</strong> — Perima esamą programėlių leidimo procesą arba padeda jį sukurti. Atverkite pokalbį integruotų agentų sąraše. Pirmą kartą pasirinkite savarankiškus taisymus arba galutinį jūsų patvirtinimą. Prijunkite reikiamas paskyras ir kompiuterius. Agentas tikrina leidimo pastabas, ekrano kopijas, aprašus ir API suderinamumą, laikosi sutarto tvarkaraščio ir publikavimo leidimų. Pasibaigus prieigai gali reikėti prisijungti iš naujo."
-    ]
+    ],
+    "hire": "<strong>Agentų parduotuvėje</strong> taip pat yra lentyna <strong>Teikia Nessie</strong> su agentais, kuriuos jūsų komanda gali pasamdyti, pavyzdžiui, <strong>Pardavimų direktorius</strong>. Pasamdytas agentas nėra įmontuotas: jis prisijungia prie jūsų komandos kaip įprastas bendras agentas, kurį galite keisti. Žr. <hire>Pasamdykite Nessie teikiamą agentą</hire>."
   },
   "designer": {
     "title": "Sukurkite agentą su Agento kūrėju",
@@ -54,11 +55,37 @@
     ],
     "note": "Įmontuoti įrankiai įjungti, nebent jų išjungiate; prijungtos programėlės ir apsaugoti įrankiai išjungti."
   },
+  "hire": {
+    "title": "Pasamdykite Nessie teikiamą agentą",
+    "intro": "Nessie teikia agentus, sukurtus vienam darbui. Pirmasis yra <strong>Pardavimų direktorius</strong>: jis ieško darbo verslui ir padeda jį laimėti pagal Nessie pardavimų metodą. Pasamdytas jis įtraukiamas į jūsų komandą kaip bendras agentas, kurį valdote jūs. Jo instrukcijas, modelį ir įrankius keičiate taip pat, kaip bet kurio savo sukurto agento.",
+    "steps": [
+      "Komandų perjungikliu pasirinkite komandą, kuriai agentas dirbs.",
+      "Atidarykite <strong>Administravimas</strong> → <strong>Agentų parduotuvė</strong>. Kortelę parodo ir parduotuvėje atlikta paieška „sales“.",
+      "Kortelėje <strong>Pardavimų direktorius</strong> paspauskite <strong>Pasamdyti</strong>. Atsidaro agento puslapis, o jo skirtuke <strong>Apie</strong> yra sąrašas <strong>Darbo pradžia</strong>.",
+      "Eikite per sąrašą iš viršaus į apačią. Kiekviena eilutė atidaro vietą, kur tas žingsnis nustatomas."
+    ],
+    "doorway": "Taip pat galite pradėti nuo Klientų kanalo. Kai kanale niekas nerengia juodraščių ir neatsako, agento parinkiklis siūlo <strong>Arba pasamdykite Nessie teikiamą Pardavimų direktorių</strong>, tą patį siūlo ir svetainės pokalbio žingsnis <strong>Kas atsako</strong>. Po samdymo grįžtate į kanalą, kuriame Pardavimų direktorius jau pasirinktas. Pasirinkite jo vaidmenį ir paspauskite <strong>Pridėti agentą</strong>.",
+    "rowsIntro": "Ką reiškia kiekviena sąrašo <strong>Darbo pradžia</strong> eilutė:",
+    "rows": [
+      "<strong>Pridėkite jį prie projekto pokalbio, kad komanda galėtų jam skirti darbo</strong> — jūsų komanda skiria Pardavimų direktoriui darbą projekto pokalbyje. Jį ten prideda organizacijos savininkas arba administratorius.",
+      "<strong>Suteikite jam vaidmenį Klientų kanale</strong> — turėdamas vaidmenį kanale, jis skaito tą kanalą, o turėdamas vaidmenį, kuris rengia juodraščius arba atsako, ten atsako klientams. Vaidmenį suteikia kanalo vadovas. Kai eilutėje parašyta, kad vaidmenį reikia atnaujinti, atidarykite kanalą ir atnaujinkite.",
+      "<strong>Leiskite jam atlikti tyrimus</strong> — leidžia tirti įmones ir rinkas. Organizacijos savininkas arba administratorius tai leidžia tyrimų paslaugos puslapyje. Kai komandai tyrimai neįjungti, eilutėje parašyta, kad pirmiausia juos reikia įjungti.",
+      "<strong>Prijunkite savo komandos klientų įrašus</strong> — komanda pasirenka, kur laikomi jos klientų įrašai. Rodoma, kol pasirinkimas nepadarytas.",
+      "<strong>Leiskite šiam agentui skaityti klientų įrašus</strong> — įjungia įrankį, kuris skaito klientų įrašus. Tai daro organizacijos savininkas arba administratorius; eilutė atidaro jungiklį agento skirtuke Prieiga."
+    ],
+    "rowsAfter": "Eilutė, kurios negalite atlikti patys, nurodo, kas gali, ir neturi nuorodos. Kai visos eilutės atliktos, sąrašą pakeičia viena eilutė: <strong>Paruošta.</strong> <strong>Atidarykite jo projekto pokalbį, kad paskirtumėte jam darbo.</strong>",
+    "notes": [
+      "Kol Nessie nepaskelbs pardavimų metodo, pagal kurį dirba Pardavimų direktorius, jo kortelėje parašyta <strong>Pardavimų direktorius dar nepasiekiamas. Nessie turi paskelbti savo pardavimų metodą.</strong> Iki tol jo pasamdyti negalima.",
+      "Komanda turi vieną Pardavimų direktorių. Kai jis pasamdytas, kortelėje parašyta <strong>Šioje komandoje</strong> ir ji jį atidaro. Jei kitas komandos agentas jau turi tokį pavadinimą, pervadinkite tą agentą ir samdykite dar kartą.",
+      "Samdymas neįjungia jokio saugomo įrankio. Tyrimus, klientų įrašus, naršyklę ir kita suteikia tie, kas tai suteikia visada.",
+      "Savo pardavimų metodą jis skaito kiekvienos užduoties pradžioje. Jei metodas atšauktas, jis negali pradėti užduoties, kol metodas vėl nepaskelbtas."
+    ]
+  },
   "page": {
     "title": "Agento puslapis",
     "intro": "Viskas apie vieną agentą yra jo puslapyje, šešiuose skirtukuose. Asmuo, kuris valdo agentą, redaguoja vietoje, o kiekvienas pakeitimas išsaugomas iš karto; kiti mato tuos pačius skirtukus tik skaitymui.",
     "items": [
-      "<strong>Apie</strong> — kas reikalauja dėmesio, jo pavadinimas ir trumpas aprašymas, instrukcijos, modelis ir kur jis dirba.",
+      "<strong>Apie</strong> — kas reikalauja dėmesio, jo pavadinimas ir trumpas aprašymas, instrukcijos, modelis ir kur jis dirba. Agentas, pasamdytas iš <strong>Teikia Nessie</strong>, čia taip pat rodo <strong>Darbo pradžia</strong>.",
       "<strong>Įgūdžiai</strong> — įgūdžiai, kurie nukreipia, kaip jis dirba.",
       "<strong>Darbai</strong> — pakartotinai naudojami kontroliniai sąrašai, kuriuos jis atlieka, kai darbai įjungti.",
       "<strong>Pagalbininkai</strong> — specialistai, kuriems jis gali perduoti darbą.",
@@ -80,6 +107,15 @@
       "Paslapčių neįrašykite į instrukcijas ir dokumentus: kiekvienas, kas gali skaityti agento dokumentus, gali juos perskaityti."
     ]
   },
+  "skills": {
+    "title": "Suteikite jam įgūdžių",
+    "intro": "Įgūdis yra paskelbtas instrukcijų rinkinys vienai darbo rūšiai, pavyzdžiui, Nessie pardavimų metodas. Agento skirtuke <strong>Įgūdžiai</strong> išvardyti įgūdžiai, kuriais jis gali naudotis, ir kiekvienas turi du jungiklius.",
+    "items": [
+      "<strong>… gali tai naudoti</strong>, su agento vardu — agentas žino, kad įgūdis egzistuoja, ir atidaro jį, kai užduočiai to reikia.",
+      "<strong>Skaityti kiekvienos užduoties pradžioje</strong> — agentas gauna pagrindinį įgūdžio puslapį kiekvienos užduoties pradžioje. Įgūdis gali turėti ir daugiau puslapių. Agentui pasakomi jų pavadinimai ir jis skaito puslapį tik tada, kai užduočiai to reikia."
+    ],
+    "note": "Todėl įgūdis, skaitomas kiekvienos užduoties pradžioje, pagrindiniame puslapyje turi turėti tai, ko reikia kiekvienai užduočiai. Jei įgūdis, nustatytas skaityti kiekvienos užduoties pradžioje, atšauktas, agentas negali pradėti užduoties, kol jis vėl nepaskelbtas."
+  },
   "access": {
     "title": "Pasirinkite, ką jis gali naudoti",
     "intro": "Atidarykite agento skirtuką <strong>Išplėstinė</strong> ir pasirinkite <strong>Prieiga</strong>. Kiekvienas jungiklis išsaugomas, kai jį paspaudžiate, o skyriaus jungiklis įjungia arba išjungia visą skyrių.",
@@ -89,7 +125,8 @@
       "<strong>Programavimo sesijos</strong> — atskiri leidimai sesijoms skaityti ir valdyti. Įjungus leidimą nepalaikoma operacija netampa prieinama.",
       "<strong>Debesies naršyklė</strong> — leidžia agentui naudotis svetainėmis komandos naršyklėje. Įjungia organizacijos savininkas ar administratorius. Žr. <browsers>agentai su naršyklėmis</browsers>.",
       "<strong>El. paštas</strong> — suteikia agentui jo paties el. pašto adresą.",
-      "<strong>Kompiuteriai, programėlės ir tyrimai</strong> — kuriuose kompiuteriuose jis gali dirbti, pasirenkama kiekvieno kompiuterio skirtuke <strong>Agentai</strong>, kurios prijungtos programėlės — kiekvienos programėlės skiltyje <strong>Agentai su prieiga</strong>, o tyrimai — tyrimų paslaugos puslapyje. Kiekviena eilutė veda ten."
+      "<strong>Kompiuteriai, programėlės ir tyrimai</strong> — kuriuose kompiuteriuose jis gali dirbti, pasirenkama kiekvieno kompiuterio skirtuke <strong>Agentai</strong>, kurios prijungtos programėlės — kiekvienos programėlės skiltyje <strong>Agentai su prieiga</strong>, o tyrimai — tyrimų paslaugos puslapyje. Kiekviena eilutė veda ten.",
+      "<strong>Klientų kanalai</strong> — kiekvienas šios komandos Klientų kanalas, kuriame yra agentas: jo rūšis, agento vaidmuo jame, ar agentas turi jam skirtų instrukcijų, o svetainės pokalbio atveju — aplankai, iš kurių jis atsako, ir šiandienos automatiniai atsakymai. Kiekviena eilutė atidaro kanalo puslapį, kuriame keičiami vaidmuo ir instrukcijos. Skiltyje taip pat parašyta: „Atsakydamas svetainės lankytojams, šis agentas gali naudoti tik pasirinktus atsakymų aplankus ir atsakymo klientams įrankius.“"
     ],
     "check": "<strong>Patikrinti prieigą</strong> paprastais žodžiais paaiškina, ką agentas gali pasiekti ir kodėl.",
     "protected": "Debesies naršyklę, projektų ir kitus apsaugotus įrankius suteikia organizacijos savininkas ar administratorius.",
@@ -223,7 +260,7 @@
   "words": {
     "title": "Ką reiškia žodžiai",
     "items": [
-      "<strong>Teikia Nessie</strong> — įmontuotas agentas. Jo puslapį galite skaityti, bet jo nustatymai keičiasi tik tada, kai atnaujinama Nessie.",
+      "<strong>Teikia Nessie</strong> — prie agento: įmontuotas agentas. Jo puslapį galite skaityti, bet jo nustatymai keičiasi tik tada, kai atnaujinama Nessie. Agentų parduotuvėje: lentyna agentų, kuriuos jūsų komanda gali pasamdyti ir kurie tada tampa jūsų komandos agentais.",
       "<strong>Privatus</strong> / <strong>Bendras</strong> — kas gali matyti ir naudoti agentą.",
       "<strong>Jūsų nuosavybė</strong> / <strong>Komandos nuosavybė</strong> — kas gali jį keisti.",
       "<strong>Pagalbininkas</strong> — laikinas agentas, kurį kitas agentas pradėjo savo darbo daliai.",

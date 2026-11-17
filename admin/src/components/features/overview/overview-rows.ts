@@ -32,7 +32,8 @@ export const overviewRow = (item: AdminOverviewItem, teamName: TeamNames): Overv
         detail: item.awaitingApproval > 0
           ? copy('overview.invitations.approvalWaiting', { count: item.awaitingApproval })
           : copy('overview.invitations.manage'),
-        href: '/admin/people?scope=organisation&tab=pending',
+        // The organisation's invitations: Pending, on People, for whoever administers it.
+        href: '/admin/people?tab=pending',
         id: 'invitations',
         title: copy(item.capped ? 'overview.invitations.capped' : 'overview.invitations.title', {
           count: item.count,
@@ -74,8 +75,8 @@ export const overviewRow = (item: AdminOverviewItem, teamName: TeamNames): Overv
       return {
         detail: copy('overview.automaticAccess.detail'),
         href: item.ruleId
-          ? `/admin/people?scope=organisation&tab=automatic&automaticMembershipRule=${encodeURIComponent(item.ruleId)}`
-          : '/admin/people?scope=organisation&tab=automatic',
+          ? `/admin/people?tab=automatic&automaticMembershipRule=${encodeURIComponent(item.ruleId)}`
+          : '/admin/people?tab=automatic',
         id: 'automatic-access',
         title: copy('overview.automaticAccess.title', { count: item.count }),
         tone: 'stopped',

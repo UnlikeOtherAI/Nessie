@@ -29,7 +29,7 @@
       "Pod <strong>Prilagodi</strong> odaberite boju, ikonu, kut, tekst gumba i poruku dobrodošlice.",
       "Otvorite <strong>Jezici i prijevodi</strong>. Odaberite <strong>U Nessie</strong> za unos prijevoda po jeziku, uključujući oznake i poruke obrasca, ili <strong>Na mojoj web-stranici</strong> za povezivanje postojećih ključeva prijevoda. Primjer povezivanja objašnjava razvojnom programeru kako povezati prevoditelj stranice. Automatski jezik prvo prati stranicu, zatim preglednik; nedostajući prijevodi koriste zamjenski jezik ili ugrađeni tekst.",
       "Pod <strong>Prije nego što napišu</strong> odlučite treba li tražiti ime i e-poštu te moraju li posjetitelji prihvatiti vaše uvjete.",
-      "Pod <strong>Tko odgovara</strong> dodajte osobe koje odgovaraju i, pod <strong>Odgovara iz ovih mapa</strong>, mape Dokumenti iz kojih agent smije odgovarati. Bez mape, svaki chat ide vašem timu.",
+      "Pod <strong>Tko odgovara</strong> dodajte osobe koje odgovaraju, odaberite agenta koji odgovara posjetiteljima i, pod <strong>Odgovara iz ovih mapa</strong>, mape Dokumenti iz kojih smije odgovarati. Ondje se postavljaju i agentove upute za ovaj chat. Bez mape, svaki chat ide vašem timu.",
       "Pod <strong>Zaštitite ga</strong> dodajte svoju stranicu pod <strong>Dopuštene web-stranice</strong> i postavite koliko automatskih odgovora dnevno smije poslati.",
       "Pod <strong>Postavite na svoju web-stranicu</strong> pritisnite <strong>Kopiraj kôd</strong> i zalijepite redak na svoju stranicu, neposredno prije zatvarajuće oznake body."
     ],
@@ -37,7 +37,8 @@
       "Stranica prikazuje <strong>Uživo na …</strong> kad se balončić učita na vašoj stranici. Poruke stižu u sandučić Clients.",
       "U odjeljku <strong>Show on</strong> odaberite mobitel, tablet i/ili računalo. U početku su odabrane sve tri mogućnosti; poništite sve odabire da biste svugdje sakrili chat. Odlučuje širina preglednika: mobitel ispod 768 px, tablet 768–1023 px, računalo od 1024 px. Pregled izgleda ostaje vidljiv.",
       "Sve na stranici za dizajn sprema se dok to mijenjate. Da biste kasnije promijenili chat, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Postavke kanala</strong> u pristigloj pošti kad prikazuje samo taj chat.",
-      "Da biste uklonili balončić sa svoje web-stranice, isključite <strong>Prikaži na svojoj web-stranici</strong> pod <strong>Postavite na svoju web-stranicu</strong>. Nestaje za nekoliko minuta, a razgovori ostaju u sandučiću."
+      "Da biste uklonili balončić sa svoje web-stranice, isključite <strong>Prikaži na svojoj web-stranici</strong> pod <strong>Postavite na svoju web-stranicu</strong>. Nestaje za nekoliko minuta, a razgovori ostaju u sandučiću.",
+      "Dok posjetiteljima ne odgovara nijedan agent, status stranice kaže <strong>Posjetiteljima još ne odgovara nijedan agent</strong>, a svaki chat u pristigloj pošti obrađuje vaš tim."
     ],
     "figure": {
       "alt": "Stranica za dizajn chata na web-stranici, s koracima lijevo i pregledom uživo balončića i prozora chata desno.",
@@ -79,12 +80,30 @@
     "title": "Odaberite tko odgovara",
     "text": [
       "Na stranici kanala <strong>Tko može odgovoriti</strong> navodi osobe: <strong>Odgovaratelj</strong> čita i odgovara, a <strong>Upravitelj</strong> također odlučuje tko ima pristup i kako je kanal postavljen. Pritisnite <strong>Dodaj osobu</strong>, odaberite <strong>Uloga</strong> i pritisnite <strong>Dodaj pristup</strong>.",
-      "Pod <strong>Agenti</strong> pritisnite <strong>Odaberi agenta</strong>, odaberite njegovu ulogu i pritisnite <strong>Dodaj agenta</strong>. Jedan agent po kanalu priprema nacrte ili odgovara. Svatko iz tima može u bilo kojem trenutku preuzeti razgovor od njega."
+      "Pod <strong>Agenti</strong> pritisnite <strong>Odaberi agenta</strong>, odaberite njegovu ulogu i pritisnite <strong>Dodaj agenta</strong>. Jedan agent po kanalu priprema nacrte ili odgovara. Svatko iz tima može u bilo kojem trenutku preuzeti razgovor od njega.",
+      "Svaki agent na kanalu može ga čitati: razgovore kanala, njegove poruke u svim popisima odlazne pošte, uključujući poslane, i njegove serije izlazne komunikacije. Čita ih kad ga netko zamoli i u svom planiranom radu.",
+      "Kad na kanalu nitko ne priprema nacrte niti odgovara, izbornik agenata nudi <strong>Ili unajmite Direktora prodaje kojeg pruža Nessie</strong>. Pogledajte <hire>Unajmite agenta kojeg pruža Nessie</hire>."
     ],
     "figure": {
       "alt": "Odjeljak Agents na stranici kanala, s agentom postavljenim na automatski odgovor i trima ulogama za odabir.",
       "caption": "Svaki agent na kanalu ima jednu ulogu, od pomaganja na zahtjev do automatskog odgovaranja."
     }
+  },
+  "instructions": {
+    "title": "Recite agentu kako da odgovara na ovom kanalu",
+    "text": [
+      "Agent koji na kanalu priprema nacrte ili odgovara ima ispod svoje uloge polje: <strong>Upute za odgovore kupcima na ovom kanalu</strong>. Upišite ondje ono što vrijedi samo za ovaj kanal, primjerice ton, što ponuditi i kada predati razgovor. Upute samog agenta i dalje vrijede."
+    ],
+    "steps": [
+      "Otvorite stranicu kanala i pronađite agenta pod <strong>Agenti</strong>. Kod chata na web-stranici nalazi se u koraku <strong>Tko odgovara</strong>.",
+      "Dajte mu <strong>Nacrti za odobrenje</strong> ili <strong>Odgovara automatski</strong>, a kod e-pošte <strong>Nacrt</strong>. Ispod uloge pojavljuje se polje.",
+      "Napišite upute. Spremaju se dok pišete."
+    ],
+    "after": [
+      "Agent ih dobiva svaki put kad na ovaj kanal stigne poruka kupca, odvojeno od onoga što je kupac napisao. Nigdje drugdje ih ne dobiva.",
+      "Mogu imati do 4000 znakova. Očistite polje da ih uklonite.",
+      "<strong>Pristup</strong> agenta, pod <strong>Kanali u Clients</strong>, navodi sve kanale na kojima jest i ima li ondje upute."
+    ]
   },
   "services": {
     "title": "Neka kupci traže stvari",

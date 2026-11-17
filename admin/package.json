@@ -200,6 +200,7 @@
     "video:browser-pip": "node e2e/browser-pip/video/record.mjs",
     "test:e2e:secure-entry": "node e2e/secure-entry/run.mjs",
     "test:e2e:app-connect-scope": "node e2e/app-connect-scope/run.mjs",
+    "test:e2e:verified-connectors": "node e2e/app-connect-scope/connectors.mjs",
     "test:e2e:app-auth-recovery": "node e2e/app-auth-recovery/run.mjs",
     "test:e2e:session-team-recovery": "node e2e/session-team-recovery/run.mjs",
     "test:e2e:selected-team-recovery": "node e2e/selected-team-recovery/run.mjs",

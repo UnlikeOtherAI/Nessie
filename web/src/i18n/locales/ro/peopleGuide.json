@@ -1,0 +1,80 @@
+{
+  "intro": "Persoane arată cine face parte din echipa în care lucrați. De aici invitați o persoană nouă și urmăriți invitațiile care așteaptă încă. Proprietarii și administratorii organizației gestionează, pe aceeași pagină, și toate persoanele din organizație.",
+  "sections": {
+    "where": {
+      "title": "Unde o găsiți",
+      "items": [
+        "<strong>Admin</strong> în bara din stânga → <strong>Persoane</strong>.",
+        "<strong>Admin</strong> → <strong>Prezentare generală</strong>: când există invitații în așteptare, rândul lor deschide Persoane la <strong>Invitații în așteptare</strong>."
+      ],
+      "after": [
+        "Pagina arată mereu echipa în care lucrați. Pentru a vedea persoanele altei echipe, treceți la acea echipă din selectorul de echipe și deschideți din nou Persoane."
+      ]
+    },
+    "team": {
+      "title": "Vedeți cine face parte din echipa dvs.",
+      "text": [
+        "<strong>Membri</strong> listează toate persoanele din echipă, cu adresa lor de e-mail și rolul din echipă."
+      ],
+      "steps": [
+        "Apăsați pe o persoană pentru a o deschide.",
+        "Schimbați <strong>Rolul</strong> acesteia sau apăsați <strong>Elimină din echipă</strong>. Persoana părăsește doar această echipă; celelalte echipe ale sale nu sunt afectate."
+      ],
+      "after": [
+        "Aceste comenzi apar doar dacă aveți voie să schimbați membrii echipei."
+      ]
+    },
+    "invite": {
+      "title": "Invitați pe cineva",
+      "steps": [
+        "Apăsați <strong>Invită persoane</strong>.",
+        "Alegeți <strong>Din organizația dvs.</strong> și căutați un nume, sau alegeți <strong>Invită prin e-mail</strong> și introduceți adresa.",
+        "Alegeți persoana sau apăsați <strong>Trimite invitația</strong>. Cineva care este deja în organizația dvs. se alătură echipei imediat. Cineva nou primește un e-mail cu un link de înscriere."
+      ],
+      "after": [
+        "O invitație rămâne la <strong>Invitații în așteptare</strong> până este acceptată. Deschideți-o acolo pentru a apăsa <strong>Retrimite</strong> sau <strong>Anulează invitația</strong>.",
+        "O persoană nouă are nevoie de un loc plătit. Vedeți <billing>Locuri și invitații</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Gestionați toate persoanele din organizație",
+      "text": [
+        "Proprietarii și administratorii organizației primesc încă o filă, <strong>Toți din organizație</strong>. Aceasta listează fiecare persoană, cu rolul său în organizație și echipele din care face parte."
+      ],
+      "steps": [
+        "Deschideți <strong>Toți din organizație</strong> și apăsați pe o persoană.",
+        "Schimbați <strong>Rolul în organizație</strong> sau alegeți echipele persoanei la <strong>Acces la echipe</strong>.",
+        "Apăsați <strong>Dezactivează în organizație</strong> pentru a suspenda accesul persoanei la toate echipele. Puteți reactiva persoana mai târziu."
+      ],
+      "after": [
+        "Pentru proprietari și administratori, <strong>Invitații în așteptare</strong> listează invitațiile tuturor echipelor din organizație, fiecare cu numele echipei sale."
+      ]
+    },
+    "inactive": {
+      "title": "Arată persoanele inactive",
+      "text": [
+        "Persoanele al căror acces este suspendat nu apar în liste. Ca să le vedeți, activați <strong>Arată inactivii</strong> la capătul rândului de file, pe <strong>Membri</strong> sau <strong>Toți din organizație</strong>. Lista afișează atunci persoanele dezactivate în locul celor active.",
+        "Pentru a-i restabili cuiva accesul, un proprietar sau administrator activează comutatorul, deschide persoana la <strong>Toți din organizație</strong> și apasă <strong>Reactivează în organizație</strong>."
+      ]
+    },
+    "words": {
+      "title": "Ce înseamnă cuvintele",
+      "items": [
+        "<strong>Membri</strong> — persoanele din echipa în care lucrați.",
+        "<strong>Invitații în așteptare</strong> — invitații pe care nimeni nu le-a acceptat încă.",
+        "<strong>Toți din organizație</strong> — fiecare persoană din fiecare echipă. Doar proprietarii și administratorii.",
+        "<strong>Arată inactivii</strong> — afișează persoanele dezactivate în locul celor active.",
+        "<strong>Dezactivat</strong> — persoana nu poate folosi nicio echipă din organizație până la reactivare.",
+        "<strong>Proprietar</strong>, <strong>Administrator</strong>, <strong>Membru</strong>, <strong>Vizualizator</strong> — rolul unei persoane, în echipă sau în organizație."
+      ]
+    },
+    "good": {
+      "title": "Bine de știut",
+      "items": [
+        "Echipele sunt separate. Persoane arată o echipă pe rând, iar întreaga organizație o văd doar proprietarii și administratorii.",
+        "Eliminarea cuiva dintr-o echipă nu îl scoate din organizație.",
+        "Proprietarul organizației nu poate fi dezactivat."
+      ]
+    }
+  }
+}

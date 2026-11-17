@@ -16,5 +16,8 @@
   "forgetMessage": "Eliminar la clave local protegida de Ollama de este equipo y el estado local almacenado en caché. Esto no revoca la relación con el servidor; revócala por separado en Nessie cuando tengas conexión.",
   "forgetAction": "Eliminar estado local",
   "forgetCancelled": "Se canceló la eliminación del estado local de Ollama.",
-  "documentUntitled": "Documento"
+  "documentUntitled": "Documento",
+  "tools": "Herramientas",
+  "dictation": "Dictado",
+  "dictationOpenFailed": "No se pudo abrir Nessie Dictation. Vuelve a intentarlo desde el menú Nessie."
 }

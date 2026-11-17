@@ -134,7 +134,7 @@ const walkCompany = async (page, viewport, accounts) => {
   await visit(page, '/admin/connections', seen(page, 'The company’s cloud browser account'))
   check(true, `${viewport}: the company’s own account is listed`)
   check(await has(page, accounts.labels.shared), `${viewport}: the team’s shared mailbox is listed beside it`)
-  check(await page.locator('.admin-screen-scope-control').count() === 0, `${viewport}: nothing chooses whose connections to show`)
+  check(await page.getByRole('combobox', { name: /Scope|Whose/ }).count() === 0, `${viewport}: nothing chooses whose connections to show`)
   await shot(page, viewport, '11-company-connections')
   await visit(page, `/admin/connections/mailbox:${accounts.ids.shared}`, heading(page, accounts.labels.shared))
   await seen(page, accounts.agent.name).first().waitFor({ timeout: 60_000 })
