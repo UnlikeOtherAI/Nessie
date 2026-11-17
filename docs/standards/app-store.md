@@ -125,6 +125,18 @@ file is the rule**.
   connections without an override use the corrected catalogue transport when
   next probed or reconnected. Registry and managed product entries have no
   correction control here.
+- **A remote at the customer's own address is connected at the address its
+  fields fill.** A ServiceNow, Dataverse, Snowflake, Databricks, n8n or Zoho CRM
+  row from the owned catalogue declares connection fields for its address
+  template ([mcp-connectors.md](mcp-connectors.md) → "Remotes at the
+  customer's own address"). The Apps connect dialog and the chat card ask for
+  them before connecting (`fieldsBeforeConnect`), with the same
+  `ConnectionFieldInputs` the API apps use; the connection is created at the
+  filled address, and a later connect, key or sign-in at that scope must name
+  the same address. Like the custom-app correction above, no flow changes an
+  existing connection's address. A refusal names the field: an invalid value,
+  an address Nessie cannot reach, or a different address than the existing
+  connection's.
 - **Connection cards are available to every agent.** `app_connect_request` is
   available on the requesting person's live turn, under the normal builtin
   authority rules. It checks current membership, conversation access and agent

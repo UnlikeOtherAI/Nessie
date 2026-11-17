@@ -3,9 +3,11 @@ import { z } from 'zod'
 /**
  * Connection fields: what a catalogue app needs from a person besides its
  * credential, when the service lives at the customer's own address — a
- * Freshdesk or Zendesk subdomain, an Odoo server (docs/standards/api-apps.md
- * → "Connection fields"). An app's fields are declared in reviewed code (an
- * API app definition, or Odoo's provider), never in a feed or a request.
+ * Freshdesk or Zendesk subdomain, an Odoo server, a ServiceNow instance
+ * (docs/standards/api-apps.md → "Connection fields"). An app's fields are
+ * declared in reviewed code (an API app definition, or Odoo's provider) or by
+ * a signed owned-catalogue remote whose address is a template
+ * (`remote-address.ts`), never in a request.
  *
  * Each field has a kind from a closed vocabulary. The kind decides what a
  * value may look like before the field's own pattern is applied, where in an
@@ -20,15 +22,17 @@ import { z } from 'zod'
 
 export const CONNECTION_FIELD_KINDS = [
   'subdomain', 'host', 'store_domain', 'server_url', 'account_email', 'database', 'username', 'company_id',
+  'mcp_url', 'server_name', 'database_name', 'schema_name',
 ] as const
 export const ConnectionFieldKindSchema = z.enum(CONNECTION_FIELD_KINDS)
 export type ConnectionFieldKind = z.infer<typeof ConnectionFieldKindSchema>
 
 /**
- * Where a kind may stand in an address template: one host label, the whole
- * host, the whole origin, one whole segment of the literal path, or nowhere.
+ * Where a kind may stand in an address template: the first host label, the
+ * whole host, the whole origin, the whole address, one whole segment of the
+ * literal path, or nowhere.
  */
-type AddressPosition = 'label' | 'host' | 'origin' | 'segment' | null
+type AddressPosition = 'label' | 'host' | 'origin' | 'url' | 'segment' | null
 
 const LABEL = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'
 const HOSTNAME = new RegExp(`^(?=.{1,253}$)${LABEL}(?:\\.${LABEL})+$`)
@@ -42,6 +46,19 @@ const httpsOrigin = (value: string): string | null => {
     return url.origin
   } catch { return null }
 }
+
+/** A whole HTTPS address with a path (a port is allowed), without credentials, query or fragment. */
+const httpsAddress = (value: string): string | null => {
+  try {
+    const url = new URL(value)
+    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash
+      || value.includes('\\') || value.includes('?') || value.includes('#')) return null
+    return `${url.origin}${url.pathname}`
+  } catch { return null }
+}
+
+/** One path segment as written: never `.`, `..`, a slash, an escape or a query. */
+const segmentName = (value: string): string | null => /^[A-Za-z0-9_][A-Za-z0-9_.$-]{0,254}$/.test(value) ? value : null
 
 /** What a kind accepts, normalised: null when the value is not one. */
 const KIND_RULES: Readonly<Record<ConnectionFieldKind, {
@@ -64,6 +81,12 @@ const KIND_RULES: Readonly<Record<ConnectionFieldKind, {
   username: { position: null, normalise: (value) => /^[^\x00-\x1f\x7f:]{1,200}$/.test(value) ? value : null },
   /** An account's identifier at the vendor (QuickBooks' company id): safe as one path segment as written. */
   company_id: { position: 'segment', normalise: (value) => /^[A-Za-z0-9_-]{1,64}$/.test(value) ? value : null },
+  /** The whole MCP server address a service shows a person (Zoho CRM's generated one). */
+  mcp_url: { position: 'url', normalise: (value) => value.length <= 2048 ? httpsAddress(value) : null },
+  /** A name the person gave a server, database or schema at the service, as one path segment. */
+  server_name: { position: 'segment', normalise: segmentName },
+  database_name: { position: 'segment', normalise: segmentName },
+  schema_name: { position: 'segment', normalise: segmentName },
 }
 
 /** A field key: lower camel case, never the sealed credential's own member. */
@@ -99,8 +122,14 @@ export const ConnectionFieldsSchema = z.array(ConnectionFieldSchema).max(8)
 export const ConnectionFieldInputSchema = z.record(z.string().max(64), z.string().max(2048))
 export type ConnectionFieldInput = z.infer<typeof ConnectionFieldInputSchema>
 
-/** Why a value was refused: missing, malformed, not declared, or an address Nessie may not reach. */
-export type ConnectionFieldIssue = { key: string; code: 'required' | 'invalid' | 'unknown' | 'unreachable' }
+/**
+ * Why a value was refused: missing, malformed, not declared, an address Nessie
+ * may not reach, or not the address an existing connection already uses.
+ */
+export type ConnectionFieldIssue = {
+  key: string
+  code: 'required' | 'invalid' | 'unknown' | 'unreachable' | 'different'
+}
 export type ConnectionFieldValues = Readonly<Record<string, string>>
 
 /**
@@ -149,9 +178,11 @@ const splitTemplate = (template: string): ParsedTemplate | null => {
 /**
  * Why an address template does not fit its fields, or null when it does.
  * Placeholders name declared fields whose kind may be part of an address, and
- * stand where that kind belongs: a subdomain as one whole host label, a host
- * as the whole host, a server address as the whole origin, a company id as one
- * whole path segment. The rest of the path is literal.
+ * stand where that kind belongs: a subdomain as the whole first label of a
+ * host with at least two literal labels after it, a host as the whole host, a
+ * server address as the whole origin, an MCP address as the whole template, a
+ * company id or a name as one whole path segment. The rest is literal, so no
+ * value can name a different domain than the template allows.
  */
 export const addressTemplateIssue = (template: string, fields: readonly ConnectionField[]): string | null => {
   const parsed = splitTemplate(template)
@@ -174,9 +205,11 @@ export const addressTemplateIssue = (template: string, fields: readonly Connecti
     }
     if (inPath) continue
     const host = parsed.origin.startsWith('https://') ? parsed.origin.slice('https://'.length) : null
-    const fits = position === 'origin' ? parsed.origin === whole
-      : position === 'host' ? host === whole
-        : host !== null && host.split('.').includes(whole) && host.split('.').length >= 3
+    const labels = host?.split('.') ?? []
+    const fits = position === 'url' ? template === whole
+      : position === 'origin' ? parsed.origin === whole
+        : position === 'host' ? host === whole
+          : labels[0] === whole && labels.length >= 3 && !labels.slice(1).some((label) => HAS_PLACEHOLDER.test(label))
     if (!fits) return `{${field.key}} stands where a ${field.kind} cannot`
   }
   const filled = fillAddressTemplate(template, fields,
@@ -199,6 +232,12 @@ export const fillAddressTemplate = (
   const parsed = splitTemplate(template)
   if (!parsed) return null
   const byKey = new Map(fields.map((field) => [field.key, field]))
+  const whole = WHOLE_PLACEHOLDER.test(template) ? byKey.get(template.slice(1, -1)) : undefined
+  if (whole && KIND_RULES[whole.kind].position === 'url') {
+    const value = values[whole.key]
+    const normalised = value === undefined ? null : KIND_RULES[whole.kind].normalise(value)
+    return normalised !== null && normalised === value && new RegExp(whole.pattern).test(value) ? normalised : null
+  }
   let missing = false
   const place = (text: string): string => text.replace(PLACEHOLDER, (_match, key: string) => {
     const field = byKey.get(key)

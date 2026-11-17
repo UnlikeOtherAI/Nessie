@@ -2,11 +2,13 @@ import { findApiAppDefinition } from '@nessie/api-apps'
 import {
   CONNECTION_CREDENTIAL_MEMBER,
   fillAddressTemplate,
+  McpRemoteAddressConfigSchema,
   ODOO_CONNECTION_FIELDS,
   parseConnectionFieldValues,
   type ConnectionField,
   type ConnectionFieldIssue,
   type ConnectionFieldValues,
+  type McpRemoteAddressConfig,
 } from '@nessie/schemas'
 
 import { firstPartySourceOf, type FirstPartySource } from './first-party-providers.js'
@@ -14,10 +16,11 @@ import { assertMcpUrlSafe, type McpUrlSafetyOptions } from './mcp-security.js'
 import type { SecretResolver } from './secret-resolver.js'
 
 /**
- * A first-party app's connection fields, the addresses they fill, and the one
- * sealed form a credential takes with them (docs/standards/api-apps.md →
- * "Connection fields"). The fields come from reviewed code: an API app's
- * definition or Odoo's provider.
+ * An app's connection fields, the addresses they fill, and the one sealed
+ * form a credential takes with them (docs/standards/api-apps.md →
+ * "Connection fields"). The fields come from reviewed code (an API app's
+ * definition or Odoo's provider) or from a signed owned-catalogue remote
+ * whose address is a template (`remote-address.ts`).
  *
  * A credential is stored as one encrypted JSON envelope of the field values
  * and the credential under `apiKey`, the shape Odoo has always sealed
@@ -31,6 +34,8 @@ export type ConnectionFieldSet = {
   fields: readonly ConnectionField[]
   /** Every address the fields fill: the API's base, and an OAuth app's sign-in addresses. */
   addresses: readonly string[]
+  /** Present for a remote MCP server whose address the fields fill; its connection holds that address. */
+  remoteAddress?: McpRemoteAddressConfig
 }
 
 const NONE: ConnectionFieldSet = Object.freeze({ fields: [], addresses: [] })
@@ -46,6 +51,18 @@ export const connectionFieldSetOf = (source: FirstPartySource | null): Connectio
     addresses: [definition.baseUrl, ...(definition.auth.method === 'oauth2'
       ? [definition.auth.authorizationUrl, definition.auth.tokenUrl] : [])],
   }
+}
+
+/**
+ * The fields a catalogue row declares, read from its transport: a templated
+ * remote's own, or a first-party source's. The one reader every connect,
+ * credential and presentation path uses.
+ */
+export const connectionFieldSetOfTransport = (defaultTransportConfig: unknown): ConnectionFieldSet => {
+  const remote = McpRemoteAddressConfigSchema.safeParse(defaultTransportConfig)
+  return remote.success
+    ? { fields: remote.data.connectionFields, addresses: [remote.data.addressTemplate], remoteAddress: remote.data }
+    : connectionFieldSetOf(firstPartySourceOf(defaultTransportConfig))
 }
 
 /** A refusal that names the fields at fault and why, never their values. */
@@ -118,7 +135,7 @@ export const connectionFieldsOfCredential = async (
   credentialRef: string | null,
   secretResolver: SecretResolver | undefined,
 ): Promise<Record<string, string> | undefined> => {
-  const set = connectionFieldSetOf(firstPartySourceOf(catalogTransport))
+  const set = connectionFieldSetOfTransport(catalogTransport)
   if (!set.fields.length || !credentialRef || !secretResolver) return undefined
   const current = await secretResolver.resolve(credentialRef).catch(() => null)
   const opened = current ? openSealedConnection(set, current) : null

@@ -4,13 +4,16 @@ Status: plan, 2026-11-17. Steps 1 and 2 are built except Google Ads: the API
 app engine, connection fields (Odoo moved onto them), Basic, OAuth and
 credential-in-the-address sign-in, nested bodies, fixed values and listed
 objects, and fourteen definitions ([API apps](../../standards/api-apps.md)).
-Nothing else here is built. The per-service decisions are in
+Nessie also accepts owned-catalogue remotes whose address is a template filled
+from connection fields ([the wire shape](templated-remotes.md)); the catalogue
+does not publish any yet. Nothing else here is built. The per-service decisions are in
 [services.md](services.md); the list as supplied is [services.json](services.json).
 
 ## Table of Contents
 
 - This overview: the goal, the three kinds of supported app, and the order of work.
 - [The 100 services](services.md): the kind, address, sign-in and catalogue state chosen for each service.
+- [Remotes at the customer's own address](templated-remotes.md): the catalogue wire shape for an address template and its fields, with a complete ServiceNow entry.
 
 ## Goal
 
@@ -120,7 +123,8 @@ a row declares its fields, the connect dialog and the chat card render them,
 the server validates each against its pattern, builds the address, checks it
 with `assertMcpUrlSafe`, and seals it with the credential. Odoo moves onto it.
 Connectors with a customer-specific endpoint (ServiceNow, Dynamics, Snowflake,
-Databricks, n8n) use the same fields once the catalogue can carry a template.
+Databricks, n8n, Zoho CRM) use the same fields: Nessie accepts an address
+template on an owned-catalogue remote ([templated remotes](templated-remotes.md)).
 
 ## Built-ins
 
@@ -147,6 +151,8 @@ For each connector in [services.md](services.md):
 2. Approval evidence by that repository's own procedure.
 3. The catalogue wire format and Nessie's mapping learn endpoint templates, so
    a customer-specific endpoint is a usable remote with connection fields.
+   Nessie's side is built; the catalogue publishes the shape in
+   [templated remotes](templated-remotes.md) once that Nessie is deployed.
 
 ## Sign-in clients
 
@@ -199,7 +205,9 @@ account work at each vendor, not code.
    can ask Google for offline access ([API apps](../../standards/api-apps.md#not-built-yet)).
 3. Built-in rows and their connect routing.
 4. Connector curation in the catalogue repository, by category, and endpoint
-   templates.
+   templates. Nessie accepts endpoint templates (built 2026-11-17); the
+   catalogue entries for ServiceNow, Dataverse, Snowflake, Databricks, n8n and
+   Zoho CRM are the next catalogue change.
 5. Sign-in clients at the vendors, as accounts allow.
 
 ## What cannot be verified without accounts

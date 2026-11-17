@@ -104,6 +104,8 @@ export const AppSetupCardCandidateSchema = AppStoreSafePresentationSchema.extend
   integrationPath: IntegrationPathSchema.optional(),
   /** The app's declared connection fields, which the card asks for beside its credential. Absent means none. */
   connectionFields: ConnectionFieldsSchema.optional(),
+  /** The fields build the address the connection is created with, so the card asks them before connecting. */
+  fieldsBeforeConnect: z.literal(true).optional(),
 }).strict()
 export type AppSetupCardCandidate = z.infer<typeof AppSetupCardCandidateSchema>
 

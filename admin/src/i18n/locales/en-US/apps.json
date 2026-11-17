@@ -317,7 +317,8 @@
     "clientRegistrationFailed": "We couldn’t register Nessie with {{app}} to sign you in. Try again — if it persists, ask the app’s provider whether third-party sign-in is enabled.",
     "clientApprovalRequired": "{{app}} only accepts pre-approved sign-in clients. Ask its provider to approve Nessie, then connect again.",
     "connectionFailed": "Something went wrong while connecting to {{app}}. Nothing was saved. Try again.",
-    "connectionFieldsInvalid": "Nessie cannot use that {{app}} address. Close this, check the address and connect again."
+    "connectionFieldsInvalid": "Nessie cannot use that {{app}} address. Close this, check the address and connect again.",
+    "connectionAddressDifferent": "{{app}} is already connected here at a different address. To use this one, remove that connection in Apps, then connect again."
   },
   "locked": {
     "title": "Locked apps",
@@ -604,6 +605,27 @@
       "label": "{{app}} company ID",
       "help": "The number {{app}} shows as your company ID, such as {{example}}.",
       "invalid": "Enter only the company ID, such as {{example}}."
+    },
+    "different": "{{app}} is already connected here at a different address. Enter that address, or remove the other connection in Apps first.",
+    "mcp_url": {
+      "label": "{{app}} MCP server address",
+      "help": "Copy the whole address {{app}} shows for its MCP server, starting with https://.",
+      "invalid": "Enter the whole https:// address {{app}} shows, without a password, ? or #."
+    },
+    "server_name": {
+      "label": "{{app}} MCP server name",
+      "help": "The name of the MCP server you set up in {{app}}, such as {{example}}.",
+      "invalid": "Enter only the server name, such as {{example}}, without spaces or slashes."
+    },
+    "database_name": {
+      "label": "{{app}} database",
+      "help": "The database that holds the MCP server, such as {{example}}.",
+      "invalid": "Enter only the database name, such as {{example}}, without spaces or slashes."
+    },
+    "schema_name": {
+      "label": "{{app}} schema",
+      "help": "The schema that holds the MCP server, such as {{example}}.",
+      "invalid": "Enter only the schema name, such as {{example}}, without spaces or slashes."
     }
   }
 }

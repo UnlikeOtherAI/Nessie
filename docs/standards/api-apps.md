@@ -153,16 +153,19 @@ are unchanged.
 A field is a key, a kind, a pattern and an example value
 (`ConnectionFieldSchema`, `packages/schemas/src/connection-fields.ts`). The
 kinds are a closed vocabulary: `subdomain`, `host`, `store_domain`,
-`server_url`, `account_email`, `database`, `username` and `company_id`. The
+`server_url`, `account_email`, `database`, `username`, `company_id`,
+`mcp_url`, `server_name`, `database_name` and `schema_name`. The
 kind decides what a value may look like before the pattern applies, where it
-may stand in an address (a subdomain as one whole host label, a host or store
-domain as the whole host, a server address as the whole origin, a company id
-as one whole segment of the base path; an email, a database or a user name
-nowhere), and the words the admin shows: labels, help and refusals come from
+may stand in an address (a subdomain as the whole first host label before at
+least two literal labels, a host or store domain as the whole host, a server
+address as the whole origin, an MCP address as the whole address, a company
+id or a server, database or schema name as one whole segment of the path; an
+email, a database or a user name nowhere), and the words the admin shows: labels, help and refusals come from
 `apps:fields.<kind>` in every admin language, never from a definition. An
 address may name only declared, required address fields, each where its kind
 belongs. A `company_id` is letters, digits, `_` and `-` only, so it never
-leaves its segment; QuickBooks Online's base is
+leaves its segment, and the three names also allow `.` and `$` but never a
+leading dot; QuickBooks Online's base is
 `https://quickbooks.api.intuit.com/v3/company/{companyId}`, because Intuit
 sends the company (realm) id to the sign-in redirect and not in the token
 response. A `username` keeps its case and refuses a colon or a control
