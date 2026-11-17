@@ -37,7 +37,7 @@ export const chatsOneToOneOnly = (agent: Pick<AgentRecord, 'dmAddressable' | 'sy
   agent.dmAddressable === true || agent.systemManaged === true
 
 /**
- * Who New chat offers. People: everyone else in the family. Helpers: the ones
+ * Who New chat offers. People: everyone else in the family who still is. Helpers: the ones
  * the person may already address (`selectAddressableAgents`, the rule
  * `POST /api/channels/conversations` applies): every helper for a parent, and
  * a person's own Nessie for everybody.
@@ -56,7 +56,7 @@ export const newChatChoices = (input: {
   // helpers; the family's are its Nessie and the helpers it hired.
   helpers: selectAddressableAgents([...input.agents], { isAdmin: input.parent })
     .filter((agent) => agent.agentKind === 'personal_assistant' || agent.systemManaged !== true),
-  people: input.users.filter((user) => user.id !== input.meUserId),
+  people: input.users.filter((user) => user.id !== input.meUserId && !user.deactivatedAt),
 })
 
 /**
@@ -69,6 +69,13 @@ export const familyNewChatPath = (chosen: { userIds?: string[]; agentIds?: strin
   for (const id of chosen.agentIds ?? []) search.append('helper', id)
   const query = search.toString()
   return `/family/chat/new${query ? `?${query}` : ''}`
+}
+
+/** The family page New chat was opened from (`state.returnTo`), to close back to. */
+export const newChatReturnPath = (state: unknown): string | null => {
+  const returnTo = (state as { returnTo?: unknown } | null)?.returnTo
+  return typeof returnTo === 'string' && returnTo.startsWith('/family') && !returnTo.startsWith('/family/chat/new')
+    ? returnTo : null
 }
 
 /** The people and helpers a New chat address arrived with. */

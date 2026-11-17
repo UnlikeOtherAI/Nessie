@@ -59,7 +59,8 @@ export const FamilyConversation = ({ chat, family }: { chat: FamilyChat; family:
   const scope = useMemo(() => ({
     channel: chat.channel,
     header: () => (
-      <ScreenHeader actions={manage} role={phoneLayout ? 'screen' : 'panel'} subtitle={subtitle} title={name} />
+      <ScreenHeader actions={manage} role={phoneLayout ? 'screen' : 'panel'} title={name}
+        subtitleContent={subtitle ? <span className="family-chat-subtitle">{subtitle}</span> : undefined} />
     ),
     messagesOnly: true,
     placeholder: chat.kind === 'family' ? t('composer.family') : t('composer.chat', { name }),

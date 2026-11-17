@@ -205,3 +205,19 @@
 .family-chat-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .family-page .family-chat-dialog-actions { justify-content: stretch; }
 .family-page .family-chat-dialog-actions > * { flex: 1 1 0; }
+
+/* The open chat's header: its name at the family's title size beside the
+   list (a panel's title is otherwise a small section label), then who is in it. */
+.family-chat-conversation > section header { border-bottom-color: var(--family-soft); }
+
+.family-chat-conversation > section header h2 {
+  color: var(--family-ink);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.family-chat-subtitle { color: var(--family-muted); font-size: 14px; }
+/* A panel has no Back beside a list, so its empty leading lane takes no room. */
+.family-chat-conversation .page-header-leading:empty { display: none; }

@@ -41,8 +41,9 @@ export const FamilyChatPage = () => {
   }, [familyChatId, pathname, phoneLayout, redirect])
 
   const list = (
-    <FamilyChatList activeChannelId={active?.channel.id ?? null} agents={family.agents} assistant={family.assistant}
-      chats={family.chats} meUserId={family.meUserId} onNewChat={() => openRoute(familyNewChatPath())}
+    <FamilyChatList activeChannelId={active?.channel.id ?? null} agents={family.agents}
+      chats={family.chats} meUserId={family.meUserId}
+      onNewChat={() => openRoute(familyNewChatPath(), { state: { returnTo: pathname } })}
       onOpen={(chat) => openRoute(`${FAMILY_CHAT_ROOT}/${chat.channel.id}`)} token={family.token} />
   )
   const conversation = active ? <FamilyConversation chat={active} family={family} /> : channelId ? (
