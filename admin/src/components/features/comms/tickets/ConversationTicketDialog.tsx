@@ -124,7 +124,7 @@ export const ConversationTicketDialog = ({
         ...(input.parentTaskId ? { parentTaskId: input.parentTaskId } : {}),
         ...(input.assigneeUserId ? { assigneeUserId: input.assigneeUserId } : {}),
         ...(input.labelIds?.length ? { labelIds: input.labelIds } : {}),
-        ...(input.dueDate !== undefined ? { dueDate: input.dueDate } : {}),
+        ...(input.dueDate !== undefined ? { dueDate: input.dueDate === null ? null : new Date(input.dueDate) } : {}),
         ...(input.attachmentIds?.length ? { attachmentIds: input.attachmentIds } : {}),
         ...(ticked.size > 0 ? { conversationAttachmentIds: [...ticked] } : {}),
         ...(result?.span ? { span: result.span } : {}),

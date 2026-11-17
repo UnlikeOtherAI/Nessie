@@ -33,7 +33,7 @@ const fakeFiles = (fixture: MetaFixture) => {
       if (!source || source.organizationId !== input.organizationId) return null
       const attachment = await fixture.prisma.attachment.create({ data: {
         organizationId: input.organizationId, uploaderId: input.uploaderId, filename: source.filename,
-        mime: source.mime, sizeBytes: source.sizeBytes, storageKey: `copy-${randomUUID()}`,
+        kind: source.kind, mime: source.mime, sizeBytes: source.sizeBytes, storageKey: `copy-${randomUUID()}`,
       } })
       copied.push(attachment.id)
       return { attachment, bytesWritten: Number(source.sizeBytes) }
@@ -61,7 +61,7 @@ const seed = async (fixture: MetaFixture) => {
     body: 'Export do PDF mi spadne u faktur nad 50 řádků, pls help asap',
   } })
   const screenshot = await prisma.attachment.create({ data: {
-    organizationId, commsMessageId: message.id, filename: 'chyba.png', mime: 'image/png',
+    organizationId, commsMessageId: message.id, filename: 'chyba.png', kind: 'image', mime: 'image/png',
     sizeBytes: 1024n, storageKey: `comms-${randomUUID()}`,
   } })
   await prisma.commsMessage.update({ where: { id: message.id }, data: {
@@ -153,7 +153,7 @@ databaseTest('a project the person may not open, and a file from elsewhere, are 
     )
     const other = await addOrganization()
     const foreign = await fixture.prisma.attachment.create({ data: {
-      organizationId: other.organizationId, filename: 'x.png', mime: 'image/png', sizeBytes: 1n,
+      organizationId: other.organizationId, filename: 'x.png', kind: 'image', mime: 'image/png', sizeBytes: 1n,
       storageKey: `foreign-${randomUUID()}`,
     } })
     await assert.rejects(
