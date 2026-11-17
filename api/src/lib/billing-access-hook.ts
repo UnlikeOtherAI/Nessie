@@ -17,7 +17,8 @@ export const registerBillingAccessHook = (app: FastifyInstance, prisma: PrismaCl
     const actor = request.actorContext
     // Identity, organisation administration and billing recovery remain reachable.
     // Invitation delivery and every funded dispatch have their own authoritative UOA payment gate.
-    if (reply.sent || route.public || route.sessionAuthority === 'organization' || route.sessionAuthority === 'billing'
+    if (reply.sent || route.public || (request.method === 'GET' && route.billingRecovery)
+      || route.sessionAuthority === 'organization' || route.sessionAuthority === 'billing'
       || !actor?.actionContext.uoaIdentity) return
     let allowed: boolean
     try {
@@ -31,7 +32,7 @@ export const registerBillingAccessHook = (app: FastifyInstance, prisma: PrismaCl
       return
     }
     if (!allowed) {
-      sendApiError(reply, 402, 'BILLING_ACCESS_REQUIRED', 'Nessie is paused for this organisation. Ask an organisation admin to restore access.')
+      return sendApiError(reply, 402, 'BILLING_ACCESS_REQUIRED', 'Nessie is paused for this organisation. Ask an organisation admin to restore access.')
     }
   })
 }
