@@ -28,7 +28,14 @@ export const parseClipboardBlock = (text: string): string[][] => {
     if (char === '"' && atCellStart) { quoted = true; atCellStart = false; continue }
     if (char === '\t') { row.push(cell); cell = ''; atCellStart = true; continue }
     if (char === '\r' && text[index + 1] === '\n') continue
-    if (char === '\n' || char === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; atCellStart = true; continue }
+    if (char === '\n' || char === '\r') {
+      row.push(cell)
+      rows.push(row)
+      row = []
+      cell = ''
+      atCellStart = true
+      continue
+    }
     cell += char
     atCellStart = false
   }

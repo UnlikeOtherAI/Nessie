@@ -103,10 +103,6 @@ export const definitionOf = (draft: ColumnDraft): TableColumnDefinition => ({
   unique: draft.unique,
 }) as TableColumnDefinition
 
-/** Whether the draft changes how the column's values are stored, so values may have to convert. */
-export const changesKind = (column: GridColumn, draft: ColumnDraft): boolean =>
-  typeStorage(draft.type).kind !== column.kind
-
 /**
  * The changes the dialog makes to a column that exists, and nothing it left
  * alone. `emptyUnconvertible` is sent only after the person has seen how many
@@ -120,7 +116,7 @@ export const updateOf = (column: GridColumn, draft: ColumnDraft, emptyUnconverti
   if (draft.required !== column.required) update.required = draft.required
   if (draft.unique !== column.unique) update.unique = draft.unique
   const typeChanged = draft.type !== before.type
-  if (typeChanged) update.kind = typeStorage(draft.type).kind
+  if (typeChanged && typeStorage(draft.type).kind !== column.kind) update.kind = typeStorage(draft.type).kind
   const options = draftOptions(draft)
   if (typeChanged || JSON.stringify(options) !== JSON.stringify(draftOptions(before))) {
     update.options = options as TableColumnUpdate['options']

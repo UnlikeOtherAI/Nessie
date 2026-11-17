@@ -1,7 +1,7 @@
 import { ApiClientError } from '@nessie/client-core'
 import type { TableRefusal, TableRefusalCode } from '@nessie/schemas'
 import i18n from '../../../../i18n/i18n'
-import { tableRefusal } from '../api'
+import { tableRefusal } from '../refusals'
 import { columnType, typeStorage, type GridColumn } from './column-types'
 
 // The line under an editor when a value does not fit: "That isn't a number.",

@@ -83,7 +83,8 @@ export const GridBulkBar = ({ columns, detail, onClear, onExportRows, search, se
 
   if (count === 0) return null
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-[color:var(--sep)] bg-[color:var(--panel)] px-3 py-2"
+    <div className="flex flex-wrap items-center gap-2 border-t border-[color:var(--sep)] bg-[color:var(--panel)]
+      px-3 py-2"
       data-testid="grid-bulk-bar" role="toolbar">
       <span aria-live="polite" className="text-sm font-medium text-[color:var(--tx)]">
         {t('bulk.selected', { count, formatted })}

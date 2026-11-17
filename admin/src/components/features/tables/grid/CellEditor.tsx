@@ -41,20 +41,30 @@ export const CellEditor = ({ column, error, initialText, label, onCancel, onComm
     }
   }, [])
 
+  // Set once the person has saved or abandoned with a key, so the blur that follows does not save a second time.
+  const settled = useRef(false)
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const action = editingKeyAction(event, { multiline: type === 'multiline' })
     if (!action) return
     event.preventDefault()
     event.stopPropagation()
-    if (action.kind === 'cancel') onCancel()
+    if (action.kind === 'cancel') { settled.current = true; onCancel() }
     if (action.kind === 'commit' && !pending) {
+      settled.current = true
       onCommit({ text: field.current?.value ?? text, drow: action.drow, dcol: action.dcol })
     }
   }
+  // Leaving the field saves it where it is, as a spreadsheet does; a refusal reopens the question with its reason.
+  const onBlur = () => {
+    if (settled.current || pending) return
+    settled.current = true
+    onCommit({ text: field.current?.value ?? text, drow: 0, dcol: 0 })
+  }
+  useEffect(() => { if (error) settled.current = false }, [error])
   const describedBy = error ? `cell-editor-error-${column.id}` : undefined
   const common = {
     'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined, 'aria-label': label,
-    onKeyDown, ref: field,
+    onBlur, onKeyDown, ref: field,
   }
 
   let control
@@ -76,7 +86,8 @@ export const CellEditor = ({ column, error, initialText, label, onCancel, onComm
   } else {
     const inputType = type === 'date' ? 'date' : type === 'instant' ? 'datetime-local' : 'text'
     control = (
-      <input {...common} autoComplete="off" className={`${FIELD} ${isNumericType(type) ? 'text-right tabular-nums' : ''}`}
+      <input {...common} autoComplete="off"
+        className={`${FIELD} ${isNumericType(type) ? 'text-right tabular-nums' : ''}`}
         inputMode={type === 'integer' ? 'numeric' : type === 'decimal' ? 'decimal' : type === 'email' ? 'email'
           : type === 'url' ? 'url' : type === 'phone' ? 'tel' : undefined}
         onChange={(event) => setText(event.target.value)} type={inputType} value={text} />

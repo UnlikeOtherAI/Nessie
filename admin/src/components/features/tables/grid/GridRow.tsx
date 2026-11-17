@@ -49,7 +49,8 @@ export const GridRow = memo(({
       className="group/row absolute left-0 flex w-max min-w-full" data-row-id={row.id} role="row"
       style={{ top, height }}>
       <div className={`flex shrink-0 items-center justify-center border-b border-r border-[color:var(--sep)]
-        text-xs tabular-nums text-[color:var(--tx3)] ${checked ? 'bg-[color:var(--accent-soft)]' : 'bg-[color:var(--panel)]'}`}
+        text-xs tabular-nums text-[color:var(--tx3)]
+        ${checked ? 'bg-[color:var(--accent-soft)]' : 'bg-[color:var(--panel)]'}`}
         role="rowheader" style={{ width: GUTTER_WIDTH, ...stickyStyle(0, 'body') }}>
         {canEdit ? (
           <input aria-label={t('selection.row', { number: formatCount(number) })} checked={checked}
@@ -73,7 +74,9 @@ export const GridRow = memo(({
               ${isCursor ? 'shadow-[inset_0_0_0_2px_var(--accent)]' : ''}`}
             data-col={col} data-row={index} key={column.id}
             onDoubleClick={() => events.doubleClick({ row: index, col })}
-            onPointerDown={(event) => { if (event.button === 0) events.pointerDown({ row: index, col }, event.shiftKey) }}
+            onPointerDown={(event) => {
+              if (event.button === 0) events.pointerDown({ row: index, col }, event.shiftKey)
+            }}
             role="gridcell" style={{ width: widths[col], ...(col === 0 ? stickyStyle(GUTTER_WIDTH, 'body') : {}) }}>
             <div className="min-w-0 flex-1 overflow-hidden">
               <GridCellView column={column} locale={locale} value={row.values[column.key]} yesNo={yesNo} />
@@ -92,12 +95,15 @@ export const GridRow = memo(({
 GridRow.displayName = 'GridRow'
 
 /** A row still on its way: the same frame, with placeholders where the values go. */
-export const GridSkeletonRow = ({ height, top, widths }: { height: number; top: number; widths: readonly number[] }) => (
+type SkeletonRowProps = { height: number; top: number; widths: readonly number[] }
+
+export const GridSkeletonRow = ({ height, top, widths }: SkeletonRowProps) => (
   <div aria-hidden className="absolute left-0 flex w-max min-w-full" style={{ top, height }}>
     <div className="shrink-0 border-b border-r border-[color:var(--sep)] bg-[color:var(--panel)]"
       style={{ width: GUTTER_WIDTH, ...stickyStyle(0, 'body') }} />
     {widths.map((width, col) => (
-      <div className="flex shrink-0 items-center border-b border-r border-[color:var(--sep)] bg-[color:var(--panel)] px-2"
+      <div className="flex shrink-0 items-center border-b border-r border-[color:var(--sep)] bg-[color:var(--panel)]
+        px-2"
         key={col} style={{ width, ...(col === 0 ? stickyStyle(GUTTER_WIDTH, 'body') : {}) }}>
         <SkeletonBlock as="span" className="h-3 w-3/5" />
       </div>
