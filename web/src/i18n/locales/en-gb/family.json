@@ -203,7 +203,7 @@
   },
   "apps": {
     "title": "Works with what you already use.",
-    "text": "Connect Google Calendar, Gmail and the other apps your family relies on. Helpers use them only with the permission of the person who connected them."
+    "text": "Connect your Gmail or Outlook account and your email and calendar come with you. Helpers use them only with the permission of the person who connected them, and nobody else in the family can read your email."
   },
   "pricing": {
     "kicker": "Price",
@@ -217,7 +217,7 @@
       "Two grown-ups and all your children",
       "Grandparents, aunts and uncles for £1 a month each",
       "Every helper in the store",
-      "Family chat, lists, calendar and safe",
+      "Family chat, lists, calendar, notes and safe",
       "Parent view and house rules",
       "Phone, tablet and computer"
     ],
