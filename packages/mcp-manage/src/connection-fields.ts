@@ -76,7 +76,7 @@ export const admitConnectionFields = async (
       await assertMcpUrlSafe(url, urlSafety)
     } catch {
       throw new ConnectionFieldsError(set.fields.filter((field) => address.includes(`{${field.key}}`))
-        .map((field) => ({ key: field.key, code: 'invalid' as const })),
+        .map((field) => ({ key: field.key, code: 'unreachable' as const })),
       'This address cannot be reached from Nessie.')
     }
   }

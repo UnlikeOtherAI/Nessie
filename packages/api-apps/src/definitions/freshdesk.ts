@@ -1,4 +1,5 @@
-import type { ApiAppDefinitionInput, ApiAppProperty } from '../definition.js'
+import type { ApiAppDefinitionInput } from '../definition.js'
+import type { ApiAppProperty } from '../property.js'
 
 /**
  * Freshdesk (https://developers.freshdesk.com/api/). Each account lives at

@@ -1,0 +1,124 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { ConnectionField, ConnectionFieldValues } from '@nessie/schemas'
+
+import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
+import { FormField } from '../../shared/FormField'
+import { Input } from '../../shared/FormControls'
+import { ConnectionFieldInputs } from '../apps/ConnectionFieldInputs'
+import { checkConnectionFields } from '../apps/connection-field-copy'
+
+/**
+ * The connection card's forms for an app's connection fields, built on the
+ * same `ConnectionFieldInputs` the Apps connect dialog uses. The key form asks
+ * for the fields and the key together; the sign-in form asks where an OAuth
+ * app signs in before its sign-in opens.
+ */
+
+const without = (errors: Record<string, string>, key: string): Record<string, string> =>
+  Object.fromEntries(Object.entries(errors).filter(([name]) => name !== key))
+
+/** An app's key, with its connection fields above it. The key is cleared as soon as it is sent. */
+export const AppSetupKeyForm = ({
+  appName,
+  fields,
+  onSubmit,
+  pending,
+}: {
+  appName: string
+  fields: readonly ConnectionField[]
+  onSubmit: (secret: string, connectionFields: ConnectionFieldValues | undefined) => void
+  pending: boolean
+}) => {
+  const { t } = useTranslation('channels')
+  const { t: commonT } = useTranslation('common')
+  const [secret, setSecret] = useState('')
+  const [values, setValues] = useState<Record<string, string>>({})
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  useTranscriptRowRetention(Boolean(secret) || pending)
+  return (
+    <form
+      className="mt-3 grid gap-2"
+      data-testid="app-setup-key-form"
+      noValidate
+      onClick={(event) => event.stopPropagation()}
+      onSubmit={(event) => {
+        event.preventDefault(); event.stopPropagation()
+        const checked = checkConnectionFields(fields, values, appName)
+        const next = { ...checked.errors, ...(!secret.trim() ? { secret: commonT('required') } : {}) }
+        setErrors(next)
+        if (Object.keys(next).length) return
+        const value = secret
+        setSecret('')
+        onSubmit(value, fields.length ? checked.values : undefined)
+      }}
+    >
+      <ConnectionFieldInputs
+        appName={appName}
+        disabled={pending}
+        errors={errors}
+        fields={fields}
+        onChange={(key, value) => { setValues((current) => ({ ...current, [key]: value })); setErrors((current) => without(current, key)) }}
+        values={values}
+      />
+      <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+        <FormField className="min-w-0" error={errors.secret} label={t('child.appSetup.apiKey')} required>
+          <Input type="password" autoComplete="off" value={secret} disabled={pending} required
+            onChange={(event) => { setErrors((current) => without(current, 'secret')); setSecret(event.target.value) }} />
+        </FormField>
+        <button type="submit" className="admin-button admin-button-primary self-end" disabled={pending}>
+          {t('child.appSetup.saveKey')}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+/** Where an OAuth app signs in, asked before its sign-in opens. */
+export const AppSetupSignInFields = ({
+  appName,
+  fields,
+  onChange,
+  onSubmit,
+  pending,
+  values,
+}: {
+  appName: string
+  fields: readonly ConnectionField[]
+  onChange: (key: string, value: string) => void
+  onSubmit: (connectionFields: ConnectionFieldValues) => void
+  pending: boolean
+  values: Readonly<Record<string, string>>
+}) => {
+  const { t } = useTranslation('channels')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  useTranscriptRowRetention(Object.values(values).some(Boolean) || pending)
+  return (
+    <form
+      className="mt-3 grid gap-2"
+      data-testid="app-setup-sign-in-fields"
+      noValidate
+      onClick={(event) => event.stopPropagation()}
+      onSubmit={(event) => {
+        event.preventDefault(); event.stopPropagation()
+        const checked = checkConnectionFields(fields, values, appName)
+        setErrors(checked.errors)
+        if (!Object.keys(checked.errors).length) onSubmit(checked.values)
+      }}
+    >
+      <ConnectionFieldInputs
+        appName={appName}
+        disabled={pending}
+        errors={errors}
+        fields={fields}
+        onChange={(key, value) => { onChange(key, value); setErrors((current) => without(current, key)) }}
+        values={values}
+      />
+      <div>
+        <button className="admin-button admin-button-primary" disabled={pending} type="submit">
+          {t('child.appSetup.continueToSignIn', { name: appName })}
+        </button>
+      </div>
+    </form>
+  )
+}

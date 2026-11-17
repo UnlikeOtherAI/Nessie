@@ -28,15 +28,7 @@ export const ApiAppAuthSchema = z.discriminatedUnion('method', [
    * the stored credential (Freshdesk sends its API key as the user name and
    * `X` as the password).
    */
-  z.object({ method: z.literal('basic'), username: BasicPartSchema, password: BasicPartSchema }).strict()
-    .superRefine((auth, ctx) => {
-      if ((auth.username.from === 'credential') === (auth.password.from === 'credential')) {
-        ctx.addIssue({ code: 'custom', message: 'Exactly one half of a Basic credential is the stored credential' })
-      }
-      if (auth.username.from === 'fixed' && auth.username.value.includes(':')) {
-        ctx.addIssue({ code: 'custom', path: ['username'], message: 'A Basic user name cannot contain a colon' })
-      }
-    }),
+  z.object({ method: z.literal('basic'), username: BasicPartSchema, password: BasicPartSchema }).strict(),
   /**
    * The credential is a path segment right after the base, written
    * `/<segmentPrefix><credential>` (Telegram: `/bot<token>/<method>`). The
@@ -55,7 +47,15 @@ export const ApiAppAuthSchema = z.discriminatedUnion('method', [
     scopes: z.array(z.string().regex(/^[\x21-\x7e]{1,200}$/)).max(30),
     clientSource: z.literal('operator_or_instance'),
   }).strict(),
-])
+]).superRefine((auth, ctx) => {
+  if (auth.method !== 'basic') return
+  if ((auth.username.from === 'credential') === (auth.password.from === 'credential')) {
+    ctx.addIssue({ code: 'custom', message: 'Exactly one half of a Basic credential is the stored credential' })
+  }
+  if (auth.username.from === 'fixed' && auth.username.value.includes(':')) {
+    ctx.addIssue({ code: 'custom', path: ['username'], message: 'A Basic user name cannot contain a colon' })
+  }
+})
 export type ApiAppAuth = z.infer<typeof ApiAppAuthSchema>
 
 /** The header the credential occupies, which no fixed header may replace; null when it travels in the address. */

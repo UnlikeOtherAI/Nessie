@@ -1,4 +1,5 @@
-import type { ApiAppDefinitionInput, ApiAppProperty } from '../definition.js'
+import type { ApiAppDefinitionInput } from '../definition.js'
+import type { ApiAppProperty } from '../property.js'
 
 /**
  * Zendesk Support (https://developer.zendesk.com/api-reference/). Each account

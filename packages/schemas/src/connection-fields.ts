@@ -90,7 +90,8 @@ export const ConnectionFieldsSchema = z.array(ConnectionFieldSchema).max(8)
 export const ConnectionFieldInputSchema = z.record(z.string().max(64), z.string().max(2048))
 export type ConnectionFieldInput = z.infer<typeof ConnectionFieldInputSchema>
 
-export type ConnectionFieldIssue = { key: string; code: 'required' | 'invalid' | 'unknown' }
+/** Why a value was refused: missing, malformed, not declared, or an address Nessie may not reach. */
+export type ConnectionFieldIssue = { key: string; code: 'required' | 'invalid' | 'unknown' | 'unreachable' }
 export type ConnectionFieldValues = Readonly<Record<string, string>>
 
 /**

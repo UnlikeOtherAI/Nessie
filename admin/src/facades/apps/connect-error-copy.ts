@@ -25,6 +25,7 @@ export const CONNECT_ERROR_CODES = [
   'OAUTH_DISCOVERY_FAILED',
   'CLIENT_APPROVAL_REQUIRED',
   'CLIENT_REGISTRATION_FAILED',
+  'CONNECTION_FIELDS_INVALID',
   'CONNECTION_FAILED',
 ] as const
 
@@ -95,9 +96,12 @@ export const connectErrorPresentation = (
     OAUTH_DISCOVERY_FAILED: 'oauthDiscoveryFailed',
     CLIENT_APPROVAL_REQUIRED: 'clientApprovalRequired',
     CLIENT_REGISTRATION_FAILED: 'clientRegistrationFailed',
+    CONNECTION_FIELDS_INVALID: 'connectionFieldsInvalid',
     CONNECTION_FAILED: 'connectionFailed',
   }
+  // Trying the same address again cannot help; the person corrects it first.
   const noRetry = code === 'CAPABILITY_DISCOVERY_FAILED' || code === 'CLIENT_APPROVAL_REQUIRED'
+    || code === 'CONNECTION_FIELDS_INVALID'
   return {
     message: appText(`connectFlow.${keyByCode[code]}`, { app, provider }),
     retryLabel: noRetry ? null : tryAgain,
