@@ -1,4 +1,5 @@
-import type { ApiAppDefinitionInput, ApiAppProperty } from '../definition.js'
+import type { ApiAppDefinitionInput } from '../definition.js'
+import type { ApiAppProperty } from '../property.js'
 
 /**
  * Brave Search (https://api-dashboard.search.brave.com/app/documentation/web-search/get-started).

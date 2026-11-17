@@ -1,4 +1,5 @@
-import type { ApiAppDefinitionInput, ApiAppProperty } from '../definition.js'
+import type { ApiAppDefinitionInput } from '../definition.js'
+import type { ApiAppProperty } from '../property.js'
 
 /**
  * Telegram, as a bot (https://core.telegram.org/bots/api). Every request goes
