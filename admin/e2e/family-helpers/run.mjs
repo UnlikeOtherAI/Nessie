@@ -7,7 +7,7 @@
 // Nessie first, opens Add a helper, adds a helper, sees it under Your helpers,
 // renames it, opens its chat (the server's one-to-one conversation, shown in
 // Chat), and removes a second helper after the question. An ordinary member
-// sees the helpers and Chat but no Add, Rename or Remove; a Czech reader gets
+// sees the helpers, Chat and Add but no Rename or Remove; a Czech reader gets
 // the Czech page. Screenshots go to FAMILY_HELPERS_EVIDENCE_DIR, outside the
 // checkout. Exit 0 only when every check ran and passed.
 import assert from 'node:assert/strict'
@@ -188,13 +188,14 @@ try {
     assert.equal(await member.page.locator('[data-testid^="family-helper-remove-"]').count(), 0)
     assert.equal(await member.page.getByTestId(`family-helper-chat-${hired[adding]}`).count(), 1)
     await shot(member.page, `${width}-member-your-helpers`)
+    // A grown-up adds a helper, as any member of a work team may; only a child does not.
     await member.page.getByTestId('family-helpers-tab-add').click()
-    await member.page.getByTestId('family-helpers-parents-only').waitFor()
-    assert.equal(await member.page.locator('[data-testid^="family-helper-add-"]').count(), 0)
+    await member.page.locator('[data-testid^="family-helper-add-"]').first().waitFor()
+    assert.equal(await member.page.getByTestId('family-helpers-parents-only').count(), 0)
     await shot(member.page, `${width}-member-add-a-helper`)
     assert.deepEqual(member.errors, [])
     await member.context.close()
-    check(`${width} px: an ordinary member sees the helpers and Chat, and cannot add, rename or remove`)
+    check(`${width} px: an ordinary member sees the helpers, Chat and Add, and cannot rename or remove`)
   }
 
   const czech = await open({ width: 390, language: 'cs' })
