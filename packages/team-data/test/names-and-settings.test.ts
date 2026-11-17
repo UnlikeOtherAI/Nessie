@@ -25,7 +25,7 @@ test('only physical identifiers are quoted; anything else is refused, not escape
   }
 })
 
-test('unset, there is one primary server beside the main database, which it protects', () => {
+test('unset, there is one primary server beside the main database', () => {
   const settings = resolveTeamDataSettings({
     database: { url: 'postgresql://nessie:pw@db.local:5432/nessie?schema=public&connection_limit=5&sslmode=require',
       poolMax: 10, poolMin: 2, slowQueryMs: 250 },
@@ -39,7 +39,6 @@ test('unset, there is one primary server beside the main database, which it prot
   assert.equal(admin.searchParams.get('sslmode'), 'require')
   assert.equal(admin.searchParams.has('schema'), false)
   assert.equal(admin.searchParams.has('connection_limit'), false)
-  assert.deepEqual(primary.protectedDatabases, ['nessie'])
   assert.deepEqual(settings.limits, { maxTables: 200, maxColumns: 300, maxRows: 250_000, maxBytes: 2 * 1024 ** 3 })
 
   const address = new URL(teamConnectionAddress(primary,
@@ -49,7 +48,7 @@ test('unset, there is one primary server beside the main database, which it prot
   assert.equal(address.hostname, 'db.local')
 })
 
-test('a configured server elsewhere protects nothing it does not host', () => {
+test('new databases go to the server the setting names', () => {
   const settings = resolveTeamDataSettings({
     database: { url: 'postgresql://nessie:pw@db.local:5432/nessie', poolMax: 10, poolMin: 2, slowQueryMs: 250 },
     teamData: { ...DEFAULT_TEAM_DATA_CONFIG, newOn: 'other', servers: [
@@ -57,7 +56,6 @@ test('a configured server elsewhere protects nothing it does not host', () => {
       { key: 'other', adminUrl: 'postgres://admin:pw@db-2.local:5432/postgres' },
     ] },
   })
-  assert.deepEqual(settings.servers.get('primary')!.protectedDatabases, ['nessie'])
-  assert.deepEqual(settings.servers.get('other')!.protectedDatabases, [])
+  assert.equal(new URL(settings.servers.get('other')!.adminUrl).hostname, 'db-2.local')
   assert.equal(settings.newOn, 'other')
 })

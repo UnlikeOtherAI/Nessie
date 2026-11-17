@@ -131,27 +131,29 @@ dbTest('a database that is already there is adopted, with what it holds', async 
   assert.equal(marker, 'kept')
 })
 
-dbTest('a team role reaches its own database and not the main one', async (t) => {
-  const f = await fixture(t)
-  const teamId = f.teamIds[0]!
-  await ensureTeamDatabase(f.connections, teamId)
-  const row = await f.prisma.teamDatabase.findUniqueOrThrow({ where: { teamId } })
-  const password = openSecret(ring, row.roleSecret, TEAM_DATABASE_ROLE_SECRET_PURPOSE)
-  const address = (database: string) => {
+dbTest('a team database is closed to every role but its own', async (t) => {
+  const f = await fixture(t, { teams: 2 })
+  const [first, second] = await Promise.all(f.teamIds.map(async (teamId) => {
+    await ensureTeamDatabase(f.connections, teamId)
+    const row = await f.prisma.teamDatabase.findUniqueOrThrow({ where: { teamId } })
+    return { row, password: openSecret(ring, row.roleSecret, TEAM_DATABASE_ROLE_SECRET_PURPOSE) }
+  }))
+  const address = (login: { row: { roleName: string }; password: string }, database: string) => {
     const url = new URL(databaseUrl!)
-    url.username = row.roleName
-    url.password = password
+    url.username = login.row.roleName
+    url.password = login.password
     url.pathname = `/${database}`
     url.search = ''
     return url.href
   }
-  const own = new Client({ connectionString: address(row.databaseName) })
+  const own = new Client({ connectionString: address(first!, first!.row.databaseName) })
   await own.connect()
   await own.end()
-  const main = new Client({ connectionString: address(new URL(databaseUrl!).pathname.slice(1)) })
-  main.on('error', () => undefined)
-  await assert.rejects(main.connect(), (error: unknown) => (error as { code?: string }).code === '42501')
-  await main.end().catch(() => undefined)
+  // Another team's role is refused by this team's database.
+  const other = new Client({ connectionString: address(second!, first!.row.databaseName) })
+  other.on('error', () => undefined)
+  await assert.rejects(other.connect(), (error: unknown) => (error as { code?: string }).code === '42501')
+  await other.end().catch(() => undefined)
 })
 
 dbTest('a read-mode connection refuses a write', async (t) => {

@@ -55,8 +55,10 @@ A table has a simple, explicit audience, and that is what a read stamps:
   same change as the tool.
 
 So a run that read the team's venue list may prepare messages into the
-team-wide Outbox: `teamAudienceBeyondProjects` already treats the team, and a
-public project of it, as the team's to read
+team-wide Outbox: `teamAudienceBeyondTeamReadable` (the name on `main` since
+PR 1784; `teamAudienceBeyondProjects` before it, same file and call shape)
+already treats the team, a public project of it, an ordinary public channel
+and a team-readable agent as the team's to read
 ([source admission](../../standards/clients-outbox.md#agent-tools)). A
 protected project's table still blocks, which is correct: not everyone in
 the team may read it.
@@ -65,8 +67,9 @@ the team may read it.
 the run has read, not on the reply:
 
 - Everything in the sink must be the table's audience's to read. For the
-  team's table that is `teamAudienceBeyondProjects` with nothing blocking;
-  for a project's table, the same test with that project also implied.
+  team's table that is `teamAudienceBeyondTeamReadable` with nothing
+  blocking; for a project's table, the same test with that project also
+  implied.
 - A refusal uses `teamAudienceRefusal`'s wording: which kind of source stops
   it, and that a person can add it themselves.
 - A person alone with a shared agent who dictates rows must succeed. That is

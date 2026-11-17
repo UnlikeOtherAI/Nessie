@@ -69,9 +69,11 @@ What a database per team protects against:
 - **A query cannot cross teams.** A Postgres connection is bound to one
   database and has no cross-database queries. A wrong predicate, a compiler
   bug or an injected value can reach one team's tables and nothing else.
-- **A query cannot reach Nessie's own data.** A team database is owned by its
-  own login role, and that role may not connect to the main database. Users,
-  sessions, secrets and tokens are out of reach by construction.
+- **A query cannot reach Nessie's own data.** A session cannot change
+  database, and a team database's login role owns nothing and holds no
+  privilege in the main database. Users, sessions, secrets and tokens are
+  out of its reach, without revoking anything from anyone
+  ([storage](storage.md#what-a-team-role-can-reach)).
 - **A team is one unit.** Back up, restore, move or delete one team's data
   without touching another's.
 - **A heavy team is contained.** Statement timeout, connection limit and size

@@ -101,26 +101,17 @@ Steps, each safe to repeat:
    success. Then `REVOKE CONNECT ON DATABASE … FROM PUBLIC`, and
    `ALTER DATABASE … SET statement_timeout = '15s'`,
    `idle_in_transaction_session_timeout = '30s'`.
-7. Close the main database to team roles, and to nobody else. Postgres lets
-   every role connect to every database through `PUBLIC` and cannot deny one
-   role, so the step takes `CONNECT` on the main database away from `PUBLIC`.
-   Before it does, in the same transaction and under a lock, it grants
-   `CONNECT` by name to every role that exists and is not a team role
-   (`ntd_` and 32 hex digits) or one of Postgres's own `pg_` roles. A
-   reporting, backup or migration login an installation has keeps connecting
-   exactly as before; only team roles are refused.
-   It runs once per database. When `PUBLIC` no longer has `CONNECT`, by an
-   earlier run or because an operator had already closed the database, the
-   step changes nothing, so it never hands access to a login somebody left
-   without it. Two consequences, both ordinary for a database that is not
-   open to `PUBLIC`: a login created afterwards is given access with
-   `GRANT CONNECT ON DATABASE … TO …`, and a role that holds that grant is
-   dropped after `DROP OWNED BY`.
-8. Connect to the new database as the team role and apply the format
+7. Connect to the new database as the team role and apply the format
    migrations in one transaction.
-9. Set the row `ready` with `formatVersion` and `readyAt`.
+8. Set the row `ready` with `formatVersion` and `readyAt`.
 
 Typical time is under a second. The operation that asked then carries on.
+
+**Nothing outside the team's own database is touched.** Creating a team
+database revokes nothing and grants nothing on the main database or on any
+other database. A Postgres login made at any time, before or after the first
+team database, connects to the main database exactly as it did, with no
+grant and no knowledge of this feature.
 
 **What a person or agent sees meanwhile.** A request that arrives while
 another is creating the database waits on the lock for up to 20 seconds and
@@ -136,6 +127,35 @@ call that needs the database retries from step 3, at most once every 30
 seconds per team, and every step tolerates what an earlier attempt left. The
 interface shows what happened and a Try again button; a tool result says the
 database could not be created and that a person can retry from Tables.
+
+## What a team role can reach
+
+- **Its own database, and only it can.** Step 6 closes each team database to
+  every role but its own and the admin login, from creation. Another team's
+  role and any ordinary login are refused. This touches no existing login,
+  because the database is new.
+- **In the main database, nothing of Nessie's.** Postgres lets every role
+  connect to every database, and that is left as it is. A team role that
+  connected to the main database would be one more unprivileged login
+  there: it owns nothing, holds no privilege on any table or sequence, and
+  cannot create a table or a schema. Nessie's tables carry no grant to
+  `PUBLIC`.
+- **It never gets there by a query.** A session cannot change database, so a
+  flaw in the query compiler stays inside the one team's database. A team
+  role's password is sealed in the placement record and used only by the
+  server; no surface accepts SQL. Reaching the main database as a team role
+  needs that password and the Postgres port, and whoever holds those
+  already holds the key ring.
+- **A `public` schema that still lets every role create.** A database made
+  before Postgres 15, or restored from one, can keep the old default where
+  `PUBLIC` may create in `public`. There a team role could create objects,
+  exactly as every other login on that server already can. Nessie leaves it
+  alone: closing it would take that right from logins that have it today.
+  Production and the local compose database were created on Postgres 16 or
+  17 and do not have it.
+
+Tests against real Postgres pin each of these:
+`packages/team-data/test/main-database-access-db.test.ts`.
 
 ## Connections
 
