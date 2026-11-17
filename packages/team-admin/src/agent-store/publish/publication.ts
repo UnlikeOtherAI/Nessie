@@ -103,7 +103,7 @@ export const projectAgentPublishStanding = async (
     userId: actor.actor.actorId, readFacts,
     ...(actor.actionContext.uoaIdentity ? { uoaIdentity: actor.actionContext.uoaIdentity } : {}),
   }, agent, entitlements)
-  const manages = edit.canEdit && await deps.canReadAgentDocumentsHome(actor, agent.id)
+  const manages = edit.canEdit && await deps.canReadAgentDocumentsHome(actor, agent.id, entitlements)
   return { manages, reason: manages ? null : 'not_yours_to_edit' }
 }
 

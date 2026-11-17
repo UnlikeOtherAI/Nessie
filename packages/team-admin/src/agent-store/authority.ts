@@ -43,7 +43,8 @@ import { AGENT_STORE_AGENT_NOT_FOUND, AgentStoreError } from './errors.js'
  * home has nothing to refuse, exactly as the clone route reads it.
  */
 export type AgentStoreAuthorityDeps = {
-  canReadAgentDocumentsHome: (actor: AuthorizedActionContext, agentId: string) => Promise<boolean>
+  canReadAgentDocumentsHome: (actor: AuthorizedActionContext, agentId: string,
+    verified?: LiveEntitlements) => Promise<boolean>
 }
 
 /** What `assertAgentModelSelection` needs to read the tiers offered, exactly as `POST /api/agents` passes it. */

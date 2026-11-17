@@ -10,7 +10,7 @@ The orchestrator runs qualification on Maxis; Minis runs no package tests.
 | 1 | `packages/runtime/src/uoa-live-entitlements.ts:151` | Local organisation identity mode | Reader proof, all members |
 | 2 | `packages/runtime/src/uoa-live-entitlements.ts:160` | Local reader's stable principal binding | Reader proof, all members |
 | 3 | `packages/runtime/src/uoa-live-entitlements.ts:162` | Active local organisation membership | Reader proof, all members |
-| 4 | `packages/team-admin/src/agent-page-entity.ts:33` | Entitled agent, owner principal/membership, visible bindings; canonical reachability, mailbox and PA-author visibility predicates | Record; authority for every optional member |
+| 4 | `packages/team-admin/src/agent-page-entity.ts:38` | Entitled agent, owner principal/membership, visible bindings; canonical reachability, mailbox, PA-author and home-conversation visibility predicates | Record; authority for every optional member |
 | 5 | `api/src/services/agent-page-activity-facts.ts:48` | Indexed latest record message/run/tool; latest status message/active run/root tool; latest task per child via lateral LIMIT 1, exact child source, trigger and run provenance | Record, status; bounds the viewer's required material |
 | 6 | `packages/knowledge/src/agent-page-document-facts.ts:15` | Existing document home/members, migration marker, source mappings/pages/spaces/versions/basis/lineage and attachment metadata | Instructions, core documents, publication standing |
 | 7 | `packages/runtime/src/knowledge-user-read-facts.ts:43` | Reader's local standing, selected-team membership, only referenced projects/agents/channels, exact required project content and mailbox audiences | Documents, publication standing, status provenance, mailbox and PA attention authority |
@@ -38,7 +38,9 @@ Full publication state (listing/version/store origin) loads when its existing
 About section enters the viewport. The header's Publish verdict remains in the
 page as `publicationStanding`, from the same canonical operation and facts.
 This removes four standalone publication reads in the local source trace;
-publication standing adds zero. No other member moved. The original `/store`
+the joined design was **15** with them, **11** after deferral, then **9** after
+sharing the account/attention statement. Publication standing adds zero.
+No other member moved. The original `/store`
 endpoint and facade key still own refreshes and mutations. The browser fixture
 asserts one page request on open, no About read on tab return, one deferred store
 read when scrolled into view, and no repeat on a later return.
@@ -73,6 +75,8 @@ Opening the page never provisions a home, migrates legacy sources, repairs empty
 bytes or writes document rows. Missing sources are reported as missing. Core
 validation still checks both canonical roles, source hashes, archive state and
 version authority; prepared file metadata only removes duplicate attachment reads.
+The standalone publication reader also passes its resolved proof through the
+document-home viewer, instead of admitting the same reader a second time.
 
 The standalone `/docs` doorway retains its historical provisioning/migration and
 provably-empty-source repair, as documented in `docs/standards/agent-documents.md`.
@@ -84,3 +88,69 @@ page read does not depend on their side effects.
 Maxis at `198d9ee0af`, before the joined redesign: owner **54**, admin **46**,
 read-only member **53**, UOA calls **0**. These are measured values for the old
 revision. They are not measurements of this branch's new table.
+
+## Qualification handoff
+
+Integration merges on this branch: `87285e1e12` (base `158a28d44e`) and
+`b4cc5e531a` (base `704baae542`). A final fetch still finds `704baae542` at the
+integration tip. All implementation remains on `t3/agents-fast-e`.
+
+Checks run on Minis, without Turbo or dependency builds:
+
+| Check | Exit | Result |
+| --- | ---: | --- |
+| ESLint, changed TypeScript/TSX/MJS files, `--max-warnings 0` | 0 | Passed |
+| TypeScript transpile syntax check, 77 changed TS/TSX files | 0 | No syntax diagnostics; not a typecheck |
+| `node --check admin/e2e/agent-detail-loading/run.mjs` | 0 | Passed |
+| Schemas own `tsc --noEmit -p tsconfig.json` | 0 | Passed |
+| Runtime own `tsc --noEmit -p tsconfig.json` (5 GiB cap) | 0 | Passed after fixing the required-project visibility type |
+| Team-admin `tsc --noEmit -p tsconfig.json` | 1 | Wrong config selected; exhausted the 5 GiB heap |
+| Team-admin declared `tsc --noEmit -p tsconfig.typecheck.json` | 1 | Existing declarations/Prisma client are stale: missing new schema/db/runtime exports and integrated Prisma fields. No dependency build or generation attempted |
+| `git diff --check` | 0 | Passed after normalising two files' line endings |
+
+API typecheck was not run: declarations are missing for `@nessie/t3-session-source`,
+`@nessie/site-agent-browser` and `@nessie/website-chat`. Package tests, database
+tests, browser suites, production builds and screenshots were not run, per the
+orchestrator's central qualification rule. There are no claimed new measurements
+or manual browser results. No server, tunnel or slot was started for these checks.
+
+Run `test:agent-page-queries` through Turbo with `DATABASE_URL` set, including
+`@nessie/api`, `@nessie/team-admin`, **`@nessie/runtime`** (new focused task) and
+the existing worker leg. Runtime covers reader/agent/team/proof mismatches, denied
+proofs and grant absence that can only withhold. API covers each joined statement
+and four-reader field parity before the final query assertion. Team-admin covers
+PA author scope and publication's document-viewer proof reuse.
+
+The timed-out worker test has an indirect dependency on E's shared bounded
+activity loader: `agent_conversations_list` → `listAgentsForUser` → activity.
+No communication-directory reader, conversation-summary implementation or worker
+task list was directly edited. The new prepared status path is opt-in for the
+API page; ordinary worker calls retain the original readers.
+
+Browser commands for the orchestrator on Maxis (none run by E):
+
+```powershell
+$env:NAV_E2E_API_PORT = '5651'
+$env:NAV_E2E_ADMIN_PORT = '5652'
+$env:NAV_E2E_ADMIN_MODE = 'dev'
+$env:NESSIE_AGENT_SETUP_E2E_FIXTURE = '1'
+$env:AGENT_PAGE_PHASE = 'after'
+$env:AGENT_PAGE_ONLY = 'about'
+$env:AGENT_PAGE_EVIDENCE = Join-Path $env:TEMP 'fast-e-page-after'
+pnpm --filter @nessie/admin test:e2e:agent-page
+$env:AGENT_SETUP_SCREENSHOTS = Join-Path $env:TEMP 'fast-e-setup'
+pnpm --filter @nessie/admin test:e2e:agent-setup
+$env:AGENT_TABS_EVIDENCE_DIR = Join-Path $env:TEMP 'fast-e-tabs'
+pnpm --filter @nessie/admin test:e2e:agent-tabs
+$env:AGENT_DETAIL_EVIDENCE = Join-Path $env:TEMP 'fast-e-detail'
+pnpm --filter @nessie/admin test:e2e:agent-detail
+$env:AGENT_STORE_SHOTS_DIR = Join-Path $env:TEMP 'fast-e-store'
+pnpm --filter @nessie/admin test:e2e:agent-store
+```
+
+`CHROMIUM_PATH` is optional if Chromium's installed path needs an override.
+These are browser fixtures; no database or UOA credentials are required.
+The page runner asserts one per-agent request on open, no About reads on return,
+and deferred option/publication reads. It captures both 1280 and 390 px. For
+matching Before pictures, run the page runner on the chosen base revision with
+`AGENT_PAGE_PHASE=before` and a separate `AGENT_PAGE_EVIDENCE` directory.

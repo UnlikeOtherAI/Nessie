@@ -2,7 +2,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import { canReadSpace, readCanonicalAgentCore } from '@nessie/knowledge'
 import { getStoreApp } from '@nessie/mcp-manage'
 import { loadThoughtDisclosureLineage } from '@nessie/memory'
-import { attributionFromActorContext, loadLedgerIdentitySettings } from '@nessie/runtime'
+import { attributionFromActorContext, loadLedgerIdentitySettings, type LiveEntitlements } from '@nessie/runtime'
 import {
   AgentInstallBodySchema,
   AgentInstallPlanSchema,
@@ -73,7 +73,8 @@ export const createAgentStoreDeps = (deps: RouteDeps,
   documents?: Pick<AgentPageRead, 'agentId' | 'documentHome' | 'documentSpace'>): AgentStoreDeps => {
   const { prisma } = deps
   const knowledge = createKnowledgeAccess(deps)
-  const canReadAgentDocumentsHome = async (actor: AuthorizedActionContext, agentId: string): Promise<boolean> => {
+  const canReadAgentDocumentsHome = async (actor: AuthorizedActionContext, agentId: string,
+    verified?: LiveEntitlements): Promise<boolean> => {
     const prepared = documents?.agentId === agentId ? documents : undefined
     const home = await (prepared?.documentHome() ?? prisma.knowledgeSpace.findFirst({
       select: { id: true },
@@ -83,7 +84,7 @@ export const createAgentStoreDeps = (deps: RouteDeps,
     if (!home) return true
     const [space, viewer] = await Promise.all([
       prepared ? prepared.documentSpace() : knowledge.provider.getSpace(actor.tenant.organizationId, home.id),
-      preparedViewer ? preparedViewer() : knowledge.buildViewer(actor),
+      preparedViewer ? preparedViewer() : knowledge.buildViewer(actor, verified),
     ])
     return space !== null && canReadSpace(space, viewer)
   }
