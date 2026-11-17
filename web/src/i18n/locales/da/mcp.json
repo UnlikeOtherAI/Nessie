@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Officielle forbindelser",
     "intro": "Nessie tilbyder officielle connectorer til nogle tjenester. Du kan finde og administrere dem i <strong>Apps</strong>; disse trin dækker Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR og LinkedIn.",
+    "supported": {
+      "heading": "Alle apps, Nessie understøtter",
+      "body": "Åbn <strong>Apps</strong>, og vælg <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> kan du søge i alle tjenester, Nessie forbinder til; <strong>Load more</strong> viser resten af listen. <strong>Made by Nessie</strong> markerer en app, Nessie selv kører, <strong>Built into Nessie</strong> en af Nessies egne connectorer, og <strong>Reviewed by Nessie</strong> en leverandørs egen connector: Nessie har kontrolleret, at leverandøren udgiver den, og hvordan du logger ind, men har ikke prøvet den med en rigtig konto."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Forbind en Odoo-konto, så en agent kan læse poster som kontakter, produkter og salgsordrer. Forbindelsen er skrivebeskyttet, og adgangen følger Odoo-kontoens tilladelser.",

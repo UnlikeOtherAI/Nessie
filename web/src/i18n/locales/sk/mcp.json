@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Oficiálne konektory",
     "intro": "Nessie ponúka oficiálne konektory pre niektoré služby. Nájdete ich a môžete ich spravovať v <strong>Apps</strong>; tieto kroky opisujú Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR a LinkedIn.",
+    "supported": {
+      "heading": "Všetky aplikácie, ktoré Nessie podporuje",
+      "body": "Otvorte <strong>Apps</strong> a vyberte <strong>Verified by Nessie</strong>. V časti <strong>Every app Nessie supports</strong> vyhľadáte každú službu, ktorú Nessie pripája; <strong>Load more</strong> zobrazí zvyšok zoznamu. <strong>Made by Nessie</strong> označuje aplikáciu, ktorú Nessie prevádzkuje sama, <strong>Built into Nessie</strong> jeden z vlastných konektorov Nessie a <strong>Reviewed by Nessie</strong> vlastný konektor dodávateľa: Nessie overila, že ho dodávateľ zverejňuje a ako sa prihlásite, ale so skutočným účtom ho nevyskúšala."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Pripojte účet Odoo, aby agent mohol čítať záznamy, napríklad kontakty, produkty a predajné objednávky. Pripojenie je iba na čítanie a prístup sa riadi oprávneniami účtu Odoo.",

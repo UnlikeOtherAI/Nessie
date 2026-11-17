@@ -121,7 +121,7 @@
   },
   "upgrading": {
     "heading": "Nadogradnja",
-    "steps": "Nadogradnja je <code>prisma migrate deploy</code> nad postojećom bazom, zatim seme, pa <code>reconcile</code>. Iste četiri komande kao pri prvom postavljanju.",
+    "steps": "Nadogradnja je <code>prisma migrate deploy</code> nad postojećom bazom, zatim seme, pa <code>reconcile</code>. Iste tri komande kao pri prvom postavljanju.",
     "appUpdate": "У апликацији Nessie отворите мени свог аватара → Ажурирај да поново отворите доступно ажурирање, чак и након избора „Не сада“.",
     "tested": "Put je testiran za rutu kojom postojeća instalacija zaista ide, a ne nad svežom bazom: CI vraća snimak uzet dvadeset migracija unazad, migrira ga do aktuelnog vrha, proverava šemu i pokreće proveru dima nad osnovnim tabelama. Svako izdanje unutar tog prozora je dokazan izvor nadogradnje. Migracioni fascikli su nepromenljivi kada su commit-ovani, a korak lint-a obara izgradnju ako se jedan preimenuje, prenumeriše, obriše ili izmeni, jer sve četiri stvari kvare <code>migrate deploy</code> za bazu koja je već zabeležila stari red.",
     "parked": "<strong>Jedna neuspela migracija parkira svako postavljanje posle nje.</strong> <code>migrate deploy</code> staje na prvom neuspehu i odbija svaku kasniju migraciju sa <code>P3009</code>, pa instalacija ostaje na starom izdanju dok je neko ručno ne očisti. Produkcija projekta je jednom potrošila dan odbijajući svako postavljanje na ovaj način. Čišćenje jedne znači potvrđivanje da je neuspela migracija zaista poništena — nijedan objekat koji kreira ne bi trebalo da postoji, a sve što menja treba da ostane u prvobitnom obliku — i tek tada je rešiti kao poništenu. Migracija koja je delimično primenjena nije kandidat.",

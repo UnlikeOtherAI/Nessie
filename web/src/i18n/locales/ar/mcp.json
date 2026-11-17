@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "الموصّلات الرسمية",
     "intro": "توفّر Nessie موصلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتغطي هذه الخطوات Odoo وGoogle Analytics وBrave Search وDiscord وFreshdesk وZendesk وTelegram وWordPress.com وWooCommerce وShopify وSquare وQuickBooks Online وMailchimp وVercel وBambooHR وLinkedIn.",
+    "supported": {
+      "heading": "كل تطبيق يدعمه Nessie",
+      "body": "افتح <strong>Apps</strong> واختر <strong>Verified by Nessie</strong>. تحت <strong>Every app Nessie supports</strong> يمكنك البحث في كل خدمة يتصل بها Nessie، ويعرض <strong>Load more</strong> بقية القائمة. تشير <strong>Made by Nessie</strong> إلى تطبيق يشغّله Nessie بنفسه، و<strong>Built into Nessie</strong> إلى أحد موصّلات Nessie الخاصة، و<strong>Reviewed by Nessie</strong> إلى موصّل المورّد نفسه: تحقّق Nessie من أن المورّد ينشره ومن طريقة تسجيل الدخول، لكنه لم يجرّبه بحساب حقيقي."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "اربط حساب Odoo لكي يتمكن الوكيل من قراءة سجلات مثل جهات الاتصال والمنتجات وأوامر البيع. الاتصال للقراءة فقط، ويخضع الوصول لصلاحيات حساب Odoo.",
