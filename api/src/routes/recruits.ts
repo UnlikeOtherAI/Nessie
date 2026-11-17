@@ -1,5 +1,6 @@
 import {
   NessieRecruitHiredSchema,
+  NessieRecruitKeySchema,
   NessieRecruitSetupSchema,
   NessieRecruitsResponseSchema,
 } from '@nessie/schemas'
@@ -8,6 +9,8 @@ import {
   listNessieRecruits,
   NessieRecruitError,
   readNessieRecruitSetup,
+  recruitStockPortrait,
+  resolveAgentAvatarStyleSafely,
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
@@ -44,12 +47,41 @@ export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     knowledge: createKnowledgeAccess(deps).provider,
     prisma,
     uoaAssuranceResolver: deps.uoaAssuranceResolver,
+    avatarGeneration: {
+      config: deps.config.model,
+      ledgerIdentity: deps.ledgerIdentity,
+      onFailure: (error) => app.log.warn({ err: error }, 'hired agent avatar generation failed'),
+    },
   })
 
   app.get('/api/recruits', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     return createApiResponse(NessieRecruitsResponseSchema.parse(await listNessieRecruits(prisma, actor)))
+  })
+
+  // The pre-drawn portrait a hire in the caller's team would receive. The
+  // query's style only busts caches; the team's own style decides the picture.
+  app.get('/api/recruits/:key/portrait', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const params = parseInput(KeyParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const key = NessieRecruitKeySchema.safeParse(params.key)
+    const style = await resolveAgentAvatarStyleSafely(prisma, {
+      organizationId: actor.tenant.organizationId,
+      teamId: actor.tenant.teamId ?? null,
+    })
+    const stock = key.success ? recruitStockPortrait(key.data, style) : null
+    const opened = stock ? await stock.open(deps.fileService) : null
+    if (!opened) {
+      sendApiError(reply, 404, 'RECRUIT_NOT_FOUND', 'This recruit has no portrait in your team’s style.')
+      return reply
+    }
+    return reply
+      .header('Cache-Control', 'private, max-age=86400')
+      .type(opened.mime)
+      .send(opened.stream)
   })
 
   app.post('/api/recruits/:key/hire', async (request, reply) => {

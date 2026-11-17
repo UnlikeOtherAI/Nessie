@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
+import { projectInTeamWhere } from '@nessie/db'
 import { deepCrmArgumentsSha256, deepCrmToolArguments, originalHumanAuthorId,
-  subtractImpliedScopes } from '@nessie/runtime'
+  projectContentReadLevel, subtractImpliedScopes } from '@nessie/runtime'
 import { ClientOpeningHoursSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
@@ -296,7 +297,7 @@ export const authorizeCrmWriteDisclosure = async (input: DisclosureInput): Promi
 /** The kind of source a team-wide write cannot hold, in words the agent can pass on. */
 const SOURCE_KIND: Record<string, string> = {
   user: 'something only one person may read, such as their client records or next steps',
-  project: 'a project’s material',
+  project: 'the material of a project that is not open to the whole team',
   channel: 'a conversation not every member of the team may read',
   agent: 'an agent’s own private material',
 }
@@ -324,6 +325,36 @@ export const teamAudienceBeyond = (
     && privateChannels.has(source.scopeId)
   return { blocking: beyond.filter(source => !isPrivateConversation(source)),
     privateConversation: beyond.filter(isPrivateConversation) }
+}
+
+/**
+ * `teamAudienceBeyond` with what the store knows about the team's projects.
+ * A public project is open to every member of its team
+ * (docs/standards/team-model.md, "Public means public within the team"), and
+ * those are exactly the readers of the Outbox and of a batch, so its material
+ * is the team's to read and blocks nothing. A protected project's, another
+ * team's and a deleted one's still block: the answer `disclosure-viewer.ts`
+ * gives a member of the team who is not in the project.
+ */
+export const teamAudienceBeyondProjects = async (
+  prisma: Pick<PrismaClient, 'project'>,
+  sources: Pick<ConsumedSourceSink, 'list' | 'privateConversationSources'>,
+  scope: { organizationId: string; teamId: string },
+): Promise<{ blocking: BasisScope[]; privateConversation: BasisScope[] }> => {
+  const beyond = teamAudienceBeyond(sources, scope)
+  const projectIds = [...new Set(beyond.blocking.filter(source => source.scopeType === 'project')
+    .map(source => source.scopeId))]
+  if (projectIds.length === 0) return beyond
+  const projects = await prisma.project.findMany({
+    where: { id: { in: projectIds }, organizationId: scope.organizationId, deletedAt: null,
+      AND: [projectInTeamWhere(scope.teamId)] },
+    select: { id: true, visibility: true },
+  })
+  const open = new Set(projects.filter(project => projectContentReadLevel({
+    visibility: project.visibility, isMember: false, isOrganizationAdmin: false }) === 'full')
+    .map(project => project.id))
+  return { ...beyond,
+    blocking: beyond.blocking.filter(source => source.scopeType !== 'project' || !open.has(source.scopeId)) }
 }
 
 /** The refusal for `teamAudienceBeyond(...).blocking`: which kind of source stops it, and who can do it instead. */

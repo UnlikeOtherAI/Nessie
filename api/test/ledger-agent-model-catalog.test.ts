@@ -142,6 +142,12 @@ test('lists only models whose agent endpoint the token grants', async () => {
             endpoints: ['embeddings'],
           },
           {
+            id: 'claude-chat-only',
+            kind: 'service',
+            service: { id: 'anthropic', name: 'Anthropic' },
+            endpoints: ['chat/completions'],
+          },
+          {
             id: 'claude-sonnet',
             kind: 'service',
             service: { id: 'anthropic', name: 'Anthropic' },
@@ -175,6 +181,12 @@ test('lists only models whose agent endpoint the token grants', async () => {
   assert.equal(nessieContext, 'signed-nessie-context')
   assert.equal(uoaDelegation, 'signed-uoa-delegation')
   assert.deepEqual(models, [
+    {
+      displayName: 'claude-sonnet',
+      model: 'claude-sonnet',
+      provider: 'anthropic',
+      providerDisplayName: 'Anthropic',
+    },
     {
       displayName: 'mistral-large',
       model: 'mistral-large',

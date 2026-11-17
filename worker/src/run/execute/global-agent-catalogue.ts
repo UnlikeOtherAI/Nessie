@@ -105,7 +105,6 @@ export const loadGlobalAgentCatalogueBlock = async (
       ? resolveAgentAvatarStyleSafely(prisma, {
         organizationId: context.channel.organizationId,
         teamId: input.actorContext.tenant.teamId ?? null,
-        userId: requesterUserId,
       })
       : null,
   ])
