@@ -11,7 +11,7 @@ The orchestrator runs qualification on Maxis; Minis runs no package tests.
 | 2 | `packages/runtime/src/uoa-live-entitlements.ts:160` | Local reader's stable principal binding | Reader proof, all members |
 | 3 | `packages/runtime/src/uoa-live-entitlements.ts:162` | Active local organisation membership | Reader proof, all members |
 | 4 | `packages/team-admin/src/agent-page-entity.ts:38` | Entitled agent, owner principal/membership, visible bindings; canonical reachability, mailbox, PA-author and home-conversation visibility predicates | Record; authority for every optional member |
-| 5 | `api/src/services/agent-page-activity-facts.ts:48` | Indexed latest record message/run/tool; latest status message/active run/root tool; latest task per child via lateral LIMIT 1, exact child source, trigger and run provenance | Record, status; bounds the viewer's required material |
+| 5 | `api/src/services/agent-page-activity-facts.ts:49` | Indexed latest record message/run/tool; latest status message/active run/root tool; latest task per child via lateral LIMIT 1, exact child source, trigger/run provenance and mailbox/agent authority facts | Record, status; bounds the viewer's required material |
 | 6 | `packages/knowledge/src/agent-page-document-facts.ts:15` | Existing document home/members, migration marker, source mappings/pages/spaces/versions/basis/lineage and attachment metadata | Instructions, core documents, publication standing |
 | 7 | `packages/runtime/src/knowledge-user-read-facts.ts:43` | Reader's local standing, selected-team membership, only referenced projects/agents/channels, exact required project content and mailbox audiences | Documents, publication standing, status provenance, mailbox and PA attention authority |
 | 8 | `api/src/services/agent-page-account-facts.ts:16` | Current funding grant/bindings/residency/tier plan; exact mailbox/signature/display references; grouped failure and stopped-trigger counts | Current model label/funding, mailbox line, attention |
@@ -57,17 +57,21 @@ This allocation is not a claimed universal bound for these independently revalid
   current original is independent of the reader's admission. Reusing the
   reader's proof, a roster or a display cache would weaken this check. The new
   absence read avoids those calls only when neither ledger has a live candidate.
-- A child task sourced from agent email still enters `canReadAgentMailbox` at
-  `packages/runtime/src/run-disclosure.ts:146`, preserving principal/privacy and
-  current mailbox authority. Its per-child mailbox reads remain additional.
 - Configured local inference's saved editor/host original may belong to someone
   other than the reader. `readMany` batches its two source/custody statements,
   but its cold admission can still call UOA for that independent human. This is
   existing availability authority, not the removed funding display lookup.
 
 Therefore the universal twelve-statement/no-extra-UOA requirement remains open
-for those cases. No assertion, freshness window, grant policy or mailbox check
+for independent saved originals. No assertion, freshness window, grant policy or mailbox check
 has been weakened to conceal them.
+
+Child tasks sourced from agent email now pass statement 5's mailbox/agent facts
+and statement 7's exact reader facts through `canReadAgentMailbox`. The original
+principal, selected-team, parent-agent, active-mailbox and visibility checks
+remain. Valid prepared rows need no per-child mailbox statements; mismatched
+scope facts retain the canonical lookup. Tests cover principal, team membership
+and visibility denials without IO.
 
 ## Read-only document behavior
 

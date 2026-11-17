@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import type { LiveEntitlements } from './uoa-live-entitlements.js'
 import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
-import { canReadAgentMailbox } from './agent-mailbox-access.js'
+import { canReadAgentMailbox, type MailboxAuthorityDeps } from './agent-mailbox-access.js'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
 import {
@@ -39,7 +39,8 @@ export type RunBasisReadFacts = {
   disclosure?: DisclosureBasisReadFacts
 }
 
-export type RunDerivedReadFacts = Omit<RunBasisReadFacts, 'source'> & { source: RunDerivedReadSource | null }
+export type RunDerivedReadFacts = Omit<RunBasisReadFacts, 'source'> & { source: RunDerivedReadSource | null;
+  mailboxAuthority?: MailboxAuthorityDeps['preparedRead'] }
 
 /** May this viewer read material derived from a given run? */
 export const canUserReadRunBasis = async (
@@ -146,7 +147,8 @@ export const canUserReadRunDerivedRecord = async (
   if (mailbox && mailThread && !await canReadAgentMailbox(prisma as PrismaClient, {
     mailboxId: mailbox.id, teamId: mailbox.teamId, organizationId: input.organizationId,
     userId: input.userId, uoaIdentity: input.uoaIdentity,
-  }, { liveEntitlements: input.liveEntitlements })) return false
+  }, { liveEntitlements: input.liveEntitlements,
+    ...(exact ? { preparedRead: facts.mailboxAuthority } : {}) })) return false
 
   // A hidden trigger may already carry its private basis while the run is
   // planning and before the durable RunBasisScope is written.

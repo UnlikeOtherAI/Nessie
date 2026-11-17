@@ -1,4 +1,4 @@
-import type { Agent, PrismaClient } from '@prisma/client'
+import type { Agent, AgentMailbox, PrismaClient } from '@prisma/client'
 import { agentWorkingInTeamWhere } from '@nessie/db'
 import { isAdminRole, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { isAgentVisibleToUser } from './agent-access.js'
@@ -10,7 +10,7 @@ import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
 
 export type MailboxAuthorityDeps = ResolveLiveEntitlementsDeps & { liveEntitlements?: LiveEntitlements;
   preparedRead?: { agent: Agent & { mailboxInTeam: boolean; userVisible: boolean };
-    authority: AgentEditReadFacts; teamMember: boolean }
+    authority: AgentEditReadFacts; teamMember: boolean; mailbox?: AgentMailbox }
   actorContext?: AuthorizedActionContext }
 
 export type MailboxViewer = {
@@ -82,7 +82,10 @@ export const canReadAgentMailbox = async (
   deps: MailboxAuthorityDeps = {},
 ): Promise<boolean> => {
   if (!input.teamId) return false
-  const mailbox = await prisma.agentMailbox.findFirst({
+  const known = deps.preparedRead?.mailbox
+  const mailbox = known?.id === input.mailboxId && known.organizationId === input.organizationId
+    && known.teamId === input.teamId && !known.retiredAt && !known.deletedAt
+    ? known : await prisma.agentMailbox.findFirst({
     where: { id: input.mailboxId, organizationId: input.organizationId, teamId: input.teamId ?? '',
       retiredAt: null, deletedAt: null },
     select: { agentId: true, principalUserId: true },

@@ -1,4 +1,5 @@
 import { readAgentPageActivityFacts } from '../services/agent-page-activity-facts.js'
+import type { AgentPageSourceMailbox } from '../services/agent-page-run-source-sql.js'
 import { readAgentPageAccountFacts } from '../services/agent-page-account-facts.js'
 import { readAgentTriggerHolder } from './trigger-reads.js'
 import { readAgentPageDocumentFacts } from '@nessie/knowledge'
@@ -55,6 +56,16 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
     const current = await live()
     return {
     preparedGrantAbsence: grantAbsence,
+    preparedMailboxAuthority: async (source: AgentPageSourceMailbox) => {
+      const facts = await knowledgeFacts()
+      return { mailbox: source.mailbox, agent: { ...source.agent,
+        mailboxInTeam: source.mailboxInTeam, userVisible: source.userVisible },
+        teamMember: facts?.teamIds.includes(selectedTeamIdOf(actor.tenant)) ?? false,
+        authority: { agentId: source.agent.id, organizationId: actor.tenant.organizationId,
+          userId: actor.actor.actorId, teamId: selectedTeamIdOf(actor.tenant),
+          uoaMembershipVerified: current.kind === 'uoa', accessible: source.accessible,
+          localMembership: facts?.localActive ? { role: facts.localRole, deactivatedAt: null } : null } }
+    },
     preparedViewer: async (basis?: readonly { scopeType: string; scopeId: string }[]) => {
       if (!basis?.length) {
         return (await knowledgeViewer()).disclosureViewer ?? { kind: 'denied' as const }

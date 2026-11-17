@@ -171,6 +171,9 @@ export const loadAgentStatus = async (
         organizationId: visibility.organizationId, userId: visibility.userId,
         teamId: visibility.teamId, uoaMembershipVerified: visibility.liveEntitlements?.kind === 'uoa',
         runId: childTask.runId, source: preparedChild?.source ?? null, basis: preparedChild?.basisScopes ?? [],
+        ...(preparedChild?.source?.mailboxFacts && visibility.preparedMailboxAuthority ? {
+          mailboxAuthority: await visibility.preparedMailboxAuthority(preparedChild.source.mailboxFacts),
+        } : {}),
         ...(viewer && preparedChild?.source ? { disclosure: {
           organizationId: visibility.organizationId, userId: visibility.userId, owningTeamId: visibility.teamId,
           channelId: preparedChild.source.thread.channelId, viewer,

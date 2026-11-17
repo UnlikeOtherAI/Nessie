@@ -8,6 +8,7 @@ import {
   type DisclosureBasisReadFacts,
   type DisclosureGrantAbsence,
   type RunBasisReadFacts,
+  type MailboxAuthorityDeps,
   partitionByDisclosure,
   resolveDisclosureViewer,
   resolveGrantedScopeKeysForMessages,
@@ -17,10 +18,12 @@ import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schema
 import type { AgentVisibilityScope } from '@nessie/team-admin'
 
 import { canUserReadRunBasis } from './run-disclosure.js'
+import type { AgentPageSourceMailbox } from './agent-page-run-source-sql.js'
 
 export type DisclosureAgentVisibilityScope = AgentVisibilityScope & {
   preparedViewer?: (basis?: readonly { scopeType: string; scopeId: string }[]) => Promise<DisclosureViewer>
   preparedGrantAbsence?: () => Promise<DisclosureGrantAbsence>
+  preparedMailboxAuthority?: (source: AgentPageSourceMailbox) => Promise<MailboxAuthorityDeps['preparedRead']>
   /** The selected team: a channel of another team is unreadable whatever the viewer's membership. */
   sourceActor?: AuthorizedActionContext
   liveEntitlements?: LiveEntitlements

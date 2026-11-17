@@ -1,14 +1,27 @@
-import { Prisma } from '@prisma/client'
-import { agentReadSqlWhere } from '@nessie/db'
-import { runDerivedSourceWhere } from '@nessie/runtime'
+import { Prisma, type Agent, type AgentMailbox } from '@prisma/client'
+import { agentReadSqlWhere, agentWorkingInTeamWhere, buildVisibleAgentWhere } from '@nessie/db'
+import { runDerivedSourceWhere, agentAccessibleToActorWhere } from '@nessie/runtime'
 import type { DisclosureAgentVisibilityScope } from './agent-read-disclosure.js'
+
+export type AgentPageSourceMailbox = { mailbox: AgentMailbox; agent: Agent;
+  accessible: boolean; mailboxInTeam: boolean; userVisible: boolean }
 
 /** The same source predicate and selected fields as canUserReadRunDerivedRecord.
  * The correlated run id comes from the latest visible child task, never a whole task history.
  */
 export const agentPageRunSourceSql = (visibility: DisclosureAgentVisibilityScope) => {
   const readable = agentReadSqlWhere('Run', 'source_run', runDerivedSourceWhere(visibility))
+  const mailboxTeam = agentReadSqlWhere('Agent', 'mail_agent', agentWorkingInTeamWhere(visibility.teamId))
+  const visible = agentReadSqlWhere('Agent', 'mail_agent', buildVisibleAgentWhere({ ...visibility,
+    uoaMembershipVerified: visibility.liveEntitlements?.kind === 'uoa' }))
+  const accessible = visibility.sourceActor && visibility.liveEntitlements
+    ? agentAccessibleToActorWhere(visibility.sourceActor, visibility.liveEntitlements) : null
+  const reach = accessible ? agentReadSqlWhere('Agent', 'mail_agent', accessible) : Prisma.sql`false`
   return Prisma.sql`(SELECT jsonb_build_object('id', source_run.id, 'agentId', source_run.agent_id,
+    'mailboxFacts', (SELECT jsonb_build_object('mailbox', to_jsonb(mb),
+      'agent', to_jsonb(mail_agent) || jsonb_build_object('default_run_credit_cap', mail_agent.default_run_credit_cap::text),
+      'accessible', ${reach}, 'mailboxInTeam', ${mailboxTeam}, 'userVisible', ${visible})
+      FROM agent_mailboxes mb JOIN agents mail_agent ON mail_agent.id = mb.agent_id WHERE mb.channel_id = sc.id),
     'thread', jsonb_build_object('channelId', st.channel_id,
       'channel', jsonb_build_object('systemChannelType', sc.system_channel_type,
         'agentMailbox', (SELECT jsonb_build_object('id', mb.id, 'teamId', mb.team_id)

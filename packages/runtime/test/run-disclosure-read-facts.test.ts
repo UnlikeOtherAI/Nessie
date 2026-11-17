@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { PrismaClient } from '@prisma/client'
+import type { Agent, AgentMailbox, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { canUserReadRunDerivedRecord, type RunDerivedReadFacts } from '../src/run-disclosure.js'
 
@@ -39,4 +39,26 @@ test('a carried denied proof cannot use even an unrestricted prepared child sour
   const prisma = new Proxy({}, { get: () => assert.fail('denied readers stop before product reads') }) as PrismaClient
   assert.equal(await canUserReadRunDerivedRecord(prisma, { ...input,
     liveEntitlements: { kind: 'denied' }, readFacts: facts }), false)
+})
+
+test('a child sourced from email keeps mailbox principal, team and visibility checks with no repeated reads', async () => {
+  const source = { ...facts.source!, thread: { ...facts.source!.thread,
+    channel: { systemChannelType: 'agent_email', agentMailbox: { id, teamId: id } } } }
+  // Only the fields consumed by the canonical authority are needed: this is an ordinary owned agent's mailbox.
+  const agent = { id, organizationId: id, deletedAt: null, parentAgentId: null,
+    ownerUserId: id, agentKind: 'shared', systemManaged: false, visibility: 'team', executionMode: 'managed',
+    mailboxInTeam: true, userVisible: true } as Agent & { mailboxInTeam: boolean; userVisible: boolean }
+  const mailbox = { id, organizationId: id, teamId: id, agentId: id,
+    principalUserId: null, retiredAt: null, deletedAt: null } as AgentMailbox
+  const authority = { agentId: id, organizationId: id, userId: id, teamId: id,
+    uoaMembershipVerified: false, accessible: true, localMembership: { role: 'member', deactivatedAt: null } }
+  const prepared = { agent, mailbox, authority, teamMember: true }
+  const prisma = new Proxy({}, { get: (_target, key) => assert.fail(`unexpected mailbox repeat: ${String(key)}`) }) as PrismaClient
+  const read = (mailboxAuthority: typeof prepared) => canUserReadRunDerivedRecord(prisma,
+    { ...input, readFacts: { ...facts, source, mailboxAuthority } })
+  assert.equal(await read(prepared), true)
+  assert.equal(await read({ ...prepared, mailbox: { ...mailbox, principalUserId: other } }), false)
+  assert.equal(await read({ ...prepared, teamMember: false }), false)
+  assert.equal(await read({ ...prepared, agent: { ...agent, userVisible: false } }), false)
+  assert.equal(await read({ ...prepared, agent: { ...agent, mailboxInTeam: false } }), false)
 })

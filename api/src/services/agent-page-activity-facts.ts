@@ -1,11 +1,11 @@
 import { Prisma, type PrismaClient, type Agent, type Run, type ToolCall } from '@prisma/client'
 import { agentReadSqlWhere, channelOwningTeamIdSql } from '@nessie/db'
-import type { RunDerivedReadSource } from '@nessie/runtime'
+import { decodePrismaJsonRow, type RunDerivedReadSource } from '@nessie/runtime'
 import { agentActivityChannelWhere, type AgentEntitlementScope, buildDisclosureReadableThreadWhere } from '@nessie/team-admin'
 import type { AgentMessageDisclosureCandidate, DisclosureAgentVisibilityScope } from './agent-read-disclosure.js'
 import { buildAccessibleRunWhere } from './agent-read-primitives.js'
 import { ACTIVE_RUN_STATUSES } from './run-access.js'
-import { agentPageRunSourceSql } from './agent-page-run-source-sql.js'
+import { agentPageRunSourceSql, type AgentPageSourceMailbox } from './agent-page-run-source-sql.js'
 
 type ActivityRun = Pick<Run, 'id' | 'createdAt' | 'status'> & {
   agentId: string | null; thread: { channelId: string }
@@ -13,7 +13,8 @@ type ActivityRun = Pick<Run, 'id' | 'createdAt' | 'status'> & {
   owningTeamId: string | null; basisScopes: Array<{ scopeType: string; scopeId: string }> }
 type StatusMessage = AgentMessageDisclosureCandidate & { createdAt: Date }
 type Child = Pick<Agent, 'id' | 'status'> & { task: { id: string; runId: string | null };
-  source: RunDerivedReadSource | null; basisScopes: Array<{ scopeType: string; scopeId: string }> }
+  source: (RunDerivedReadSource & { mailboxFacts: AgentPageSourceMailbox | null }) | null;
+  basisScopes: Array<{ scopeType: string; scopeId: string }> }
 export type AgentPageActivityFacts = {
   recordMessage: { createdAt: Date } | null; recordRun: ActivityRun | null
   message: StatusMessage | null; run: ActivityRun | null; children: Child[]
@@ -74,6 +75,13 @@ export const readAgentPageActivityFacts = async (prisma: PrismaClient, agentId: 
     createdAt: date(value.createdAt), toolCalls: value.toolCalls.map(tool => ({ ...tool,
       startedAt: date(tool.startedAt), endedAt: tool.endedAt ? date(tool.endedAt) : null })) } : null
   return { ...row, recordRun: run(row.recordRun), run: run(row.run),
+    children: row.children.map(child => {
+      const facts = child.source?.mailboxFacts
+      return { ...child, source: child.source ? { ...child.source, mailboxFacts: facts ? { ...facts,
+        agent: decodePrismaJsonRow<Agent>('Agent', facts.agent)!,
+        mailbox: decodePrismaJsonRow<AgentPageSourceMailbox['mailbox']>('AgentMailbox', facts.mailbox)!,
+      } : null } : null }
+    }),
     recordMessage: row.recordMessage ? { createdAt: date(row.recordMessage.createdAt) } : null,
     message: row.message ? { ...row.message, createdAt: date(row.message.createdAt) } : null }
 }
