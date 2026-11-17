@@ -97,8 +97,7 @@ defaults taken in this plan.
 Ondrej's ruling: fixed plans, starting at £9.99, $9.99 or €9.99 a month for a
 family.
 Two adults are always included; every further adult is a seat at £1, $1 or €1
-a month on top. Children are not charged for (this plan's reading; the ruling
-names only adults). A plan must cover what the family's helpers cost in tokens
+a month on top. Children are free (ruling). A plan must cover what the family's helpers cost in tokens
 plus 30%. When a
 family's usage goes past that, they are told they are using it a lot and need
 a bigger plan. Credit top-ups are offered as they are for work teams.
@@ -150,9 +149,10 @@ this list is how this plan applies those rulings:
   stays until it is used, and is spent after the plan's.
 - **Moving up.** Changing plan mid-month charges the difference and adds the
   difference in credit at once. Moving down takes effect at the next renewal.
-- **Top-ups on every plan.** By hand (5, 10 or 20), or automatic: 10 each
-  time credit runs out, up to a monthly limit the parent sets, with a notice
-  each time. Above Family Max there is no bigger plan, only top-ups.
+- **Top-ups on every plan.** By hand (5, 10 or 20), or automatic: an amount
+  the parent chooses (ruling), added each time credit runs out, up to a
+  monthly limit the parent sets, with a notice each time. Above Family Max
+  there is no bigger plan, only top-ups.
 - **A nudge, never a switch.** If a family's top-ups in two months running
   cost more than the next plan would have, a parent is told the next plan is
   cheaper. Nothing changes plan by itself.
@@ -162,7 +162,7 @@ The landing page shows all three plans. `mockups/j-plans.html` shows them in
 the app.
 
 Not yet decided: whether a currency follows the billing region or the
-visitor's country, and the top-up amounts.
+visitor's country.
 
 ## The family shell
 
@@ -450,27 +450,23 @@ on 2. Tranche 1 needs the UOA changes agreed first.
 
 ## Open decisions, with the default taken
 
-1. **Top-up amounts and automatic top-up.** Ruled: top-ups by hand or
-   automatic above a plan. Default: 5, 10 or 20 by hand; automatic adds 10 each
-   time, up to a limit the parent sets.
-2. **Children and the trial.** Default: children are free and unlimited, and
-   the first week is free. The landing page says both.
-3. **Open sign-up.** Default: families can sign up without an invitation,
+1. **The trial.** Default: the first week is free. The landing page says so.
+2. **Open sign-up.** Default: families can sign up without an invitation,
    unlike work teams today.
-4. **Messages between family members.** Default: private between the people
+3. **Messages between family members.** Default: private between the people
    in them; parents read only chats with helpers. The landing page FAQ says
    so.
-5. **Minimum age.** Default: own sign-in from 8, set by a parent; tutors 8+,
+4. **Minimum age.** Default: own sign-in from 8, set by a parent; tutors 8+,
    Coach 10+.
-6. **Helper names and the word "helper".** Default: Nessie, Digit, Lingo,
+5. **Helper names and the word "helper".** Default: Nessie, Digit, Lingo,
    Atom, Sage, Coach, Basil, Tick, Clip; "helper" instead of "agent".
-7. **Third-party helpers.** Default: none in a family for version 1.
-8. **How a child signs in.** Default: a parent issues a code for the
+6. **Third-party helpers.** Default: none in a family for version 1.
+7. **How a child signs in.** Default: a parent issues a code for the
    child's device and the child needs no email
    ([parents and children](parents-and-children.md)). The alternative is an
    ordinary invitation by email, which needs nothing new in UOA but excludes
    most children under 13.
-9. **Font.** Default: Geist, as on nessie.works. A rounder display face would
+8. **Font.** Default: Geist, as on nessie.works. A rounder display face would
    suit the characters; it needs a new dependency and coverage for 41
    languages.
 
