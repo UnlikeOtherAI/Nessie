@@ -12,6 +12,7 @@ import {
   storeInstanceSecret,
 } from '../src/index.js'
 import { createStandIn } from './api-app-stand-in.js'
+import { apiAppSource, apiAppTransport } from './api-app-fixtures.js'
 
 /**
  * Connection fields at the server: every value is validated and its
@@ -21,7 +22,7 @@ import { createStandIn } from './api-app-stand-in.js'
  */
 
 const publicDns = { resolveHost: async () => ['93.184.216.34'] }
-const freshdesk = connectionFieldSetOf({ provider: 'api', definition: 'freshdesk' })
+const freshdesk = connectionFieldSetOf(apiAppSource('freshdesk'))
 const refusedWith = (code: string) => (error: unknown) =>
   error instanceof ConnectionFieldsError && error.issues.some((issue) => issue.code === code)
 
@@ -44,7 +45,7 @@ test('a value whose address resolves to a private network is refused', async () 
 test('a field the app does not declare is refused', async () => {
   await assert.rejects(admitConnectionFields(freshdesk, { subdomain: 'acme', baseUrl: 'https://evil.example' }, publicDns),
     refusedWith('unknown'))
-  assert.deepEqual(connectionFieldSetOf({ provider: 'api', definition: 'discord' }).fields, [])
+  assert.deepEqual(connectionFieldSetOf(apiAppSource('discord')).fields, [])
   assert.deepEqual(connectionFieldSetOf({ provider: 'xero' }).fields, [])
 })
 
@@ -63,7 +64,7 @@ test('an existing Odoo credential opens as stored, with no migration of its byte
 
 const { seen, http, json, reset } = createStandIn()
 const sharedInstance = { id: 'freshdesk-team', scopeType: 'team' as const, scopeId: 'team-1' }
-const defaultTransportConfig = { transport: 'first_party', provider: 'api', definition: 'freshdesk' }
+const defaultTransportConfig = apiAppTransport('freshdesk')
 const basic = { method: 'basic' }
 
 /** A vault that keeps what it is given, and a Prisma fake recording where each credential was placed. */
@@ -105,7 +106,7 @@ test('a person\'s key is never stored without their own destination, nor sent to
 
   const sentWith = async (ref: string) => {
     reset(json(200, { id: 1 }))
-    await callFirstPartyTool({ provider: 'api', definition: 'freshdesk' }, 'agent_me', {},
+    await callFirstPartyTool(apiAppSource('freshdesk'), 'agent_me', {},
       { accessToken: vault.get(ref) ?? '', tenant: null, http })
     return { host: seen[0]?.host, authorization: seen[0]?.headers.authorization }
   }

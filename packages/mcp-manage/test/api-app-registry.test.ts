@@ -15,6 +15,7 @@ import {
   probeFirstPartyConnection,
   projectFirstPartyTools,
 } from '../src/index.js'
+import { apiAppSource, apiAppTransport } from './api-app-fixtures.js'
 
 /**
  * The `api` provider through the first-party registry: one provider serving
@@ -25,16 +26,21 @@ import {
 const ORG = '00000000-0000-4000-8000-00000000000a'
 const MEMBER = '00000000-0000-4000-8000-0000000000c1'
 
-test('an api transport is first-party only when it names a shipped definition', () => {
-  assert.deepEqual(firstPartySourceOf({ transport: 'first_party', provider: 'api', definition: 'discord' }),
-    { provider: 'api', definition: 'discord' })
-  assert.equal(firstPartyProviderOf({ transport: 'first_party', provider: 'api', definition: 'brave-search' }), 'api')
+test('an api transport is first-party only when it carries a definition of the slug it names', () => {
+  assert.deepEqual(firstPartySourceOf(apiAppTransport('discord')), apiAppSource('discord'))
+  assert.equal(firstPartyProviderOf(apiAppTransport('brave-search')), 'api')
+  const { app: discord } = apiAppTransport('discord')
   for (const config of [
     { transport: 'first_party', provider: 'api' },
+    // A slug alone names nothing: the definition travels on the row the sync wrote.
+    { transport: 'first_party', provider: 'api', definition: 'discord' },
     { transport: 'first_party', provider: 'api', definition: 'not-shipped' },
+    { transport: 'first_party', provider: 'api', definition: 'brave-search', app: discord },
+    { transport: 'first_party', provider: 'api', definition: 'discord', app: { ...discord, operations: [] } },
     { transport: 'first_party', provider: 'xero', definition: 'discord' },
+    { transport: 'first_party', provider: 'xero', app: discord },
     { transport: 'first_party', provider: 'api', definition: '../discord' },
-  ]) assert.equal(firstPartySourceOf(config), null, JSON.stringify(config))
+  ]) assert.equal(firstPartySourceOf(config), null, JSON.stringify(config).slice(0, 120))
 })
 
 type Upsert = { create: Record<string, unknown> & { metadata: Record<string, unknown>; toolId: string } }
@@ -63,7 +69,7 @@ for (const [definition, effects] of [
 ] as const) {
   test(`${definition} projects every operation with its effect and the explicit-grant marker`, async () => {
     const { tx, upserts } = projectionTx()
-    await projectFirstPartyTools(tx, { organizationId: ORG, source: { provider: 'api', definition },
+    await projectFirstPartyTools(tx, { organizationId: ORG, source: apiAppSource(definition),
       instance: { id: 'instance-1', scopeType: 'user', scopeId: MEMBER } })
     const projected = Object.fromEntries(upserts.map((upsert) => {
       const { metadata, toolId } = upsert.create
@@ -80,7 +86,7 @@ for (const [definition, effects] of [
 }
 
 test('an operation\'s schema is advertised closed, from the definition', () => {
-  const send = firstPartyToolDescriptors({ provider: 'api', definition: 'discord' })
+  const send = firstPartyToolDescriptors(apiAppSource('discord'))
     .find((tool) => tool.name === 'message_send')
   assert.deepEqual(send?.inputSchema.required, ['channel_id', 'content'])
   assert.equal(send?.inputSchema.additionalProperties, false)
@@ -95,15 +101,18 @@ test('write belongs to API apps alone: a hand-written provider refuses it at pro
     assert.throws(() => firstPartyToolClass({ provider }, write), /FIRST_PARTY_TOOL_UNCLASSIFIED/)
     assert.equal(firstPartyToolClassFromMetadata({ firstParty: { provider, effect: 'write' } }), null)
   }
-  assert.deepEqual(firstPartyToolClass({ provider: 'api', definition: 'discord' }, write),
+  assert.deepEqual(firstPartyToolClass(apiAppSource('discord'), write),
     { provider: 'api', definition: 'discord', effect: 'write' })
   assert.equal(firstPartyToolClassFromMetadata({ firstParty: { provider: 'api', effect: 'read' } }), null)
-  assert.equal(firstPartyToolClassFromMetadata({ firstParty: { provider: 'api', definition: 'other', effect: 'read' } }),
+  assert.equal(firstPartyToolClassFromMetadata({ firstParty: { provider: 'api', definition: '../x', effect: 'read' } }),
     null)
+  // A stored class names its slug only; the row's transport decides whether that slug is served (`admitFirstPartyRow`).
+  assert.deepEqual(firstPartyToolClassFromMetadata({ firstParty: { provider: 'api', definition: 'other', effect: 'read' } }),
+    { provider: 'api', definition: 'other', effect: 'read' })
 })
 
 test('an API app\'s capabilities are its operations, and its probe is the definition\'s check', async () => {
-  const discovery = await discoverAppCapabilities({ transport: 'first_party', provider: 'api', definition: 'discord' },
+  const discovery = await discoverAppCapabilities(apiAppTransport('discord'),
     { managerFactory: () => { throw new Error('nothing is dialled') } })
   assert.deepEqual([discovery.reachable, discovery.toolCount], [true, 4])
   const unknown = await discoverAppCapabilities({ transport: 'first_party', provider: 'api', definition: 'nope' })
@@ -111,7 +120,7 @@ test('an API app\'s capabilities are its operations, and its probe is the defini
 
   const urls: string[] = []
   const probe = await probeFirstPartyConnection({
-    source: { provider: 'api', definition: 'discord' },
+    source: apiAppSource('discord'),
     instance: { credentialRef: 'secret_ref', transportConfig: {} },
     secretResolver: { resolve: async () => 'bot-token' },
     http: { resolveHost: async () => ['93.184.216.34'], fetchImpl: async (url) => {

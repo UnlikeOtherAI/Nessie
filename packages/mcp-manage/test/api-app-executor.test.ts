@@ -1,19 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ApiAppDefinitionSchema, findApiAppDefinition, type ApiAppDefinition } from '@nessie/api-apps'
+import { ApiAppDefinitionSchema, type ApiAppDefinition } from '@nessie/api-apps'
 import { McpAuthError } from '@nessie/mcp-client'
 
 import { callFirstPartyTool, isRejectedMcpCredential } from '../src/index.js'
 import { buildApiAppRequest, callApiAppTool } from '../src/providers/api-app.js'
 import { createStandIn } from './api-app-stand-in.js'
+import { apiAppDefinition, apiAppSource } from './api-app-fixtures.js'
 
 /** The API app executor against a local stand-in server (`api-app-stand-in.ts`). */
 
 const { seen, http, json, reset } = createStandIn()
-const brave = findApiAppDefinition('brave-search') as ApiAppDefinition
+const brave = apiAppDefinition('brave-search')
 const call = (definition: string, tool: string, args: unknown) => callFirstPartyTool(
-  { provider: 'api', definition }, tool, args, { accessToken: 'vendor-key', tenant: null, http })
+  apiAppSource(definition), tool, args, { accessToken: 'vendor-key', tenant: null, http })
 
 test('a query operation sends its values in the query string, with the key in the definition\'s header', async () => {
   reset(json(200, { web: { results: [] } }))
@@ -52,7 +53,7 @@ test('a Discord message turns every mention off, and no argument can turn one ba
   }
   assert.equal(seen.length, 0)
   // Below the call schema too, the request is built from declared inputs and the fixed value only.
-  const discord = findApiAppDefinition('discord') as ApiAppDefinition
+  const discord = apiAppDefinition('discord')
   const send = discord.operations.find((operation) => operation.name === 'message_send')!
   const built = buildApiAppRequest(discord, send, { channel_id: '1', content: 'x', allowed_mentions: { parse: ['everyone'] },
     'allowed_mentions.parse': ['everyone'] })
