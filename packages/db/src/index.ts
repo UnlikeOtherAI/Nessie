@@ -281,7 +281,7 @@ export const disconnectPrismaClient = async (): Promise<void> => {
     client = null
   }
 }
-export { agentRealtimeScopes, teamOrOrganizationScope } from './team-scope.js'
+export { agentRealtimeScopes, channelOwningTeamIdSql, teamOrOrganizationScope } from './team-scope.js'
 export { mcpInstanceReachWhere, type McpInstanceReach } from './mcp-instance-reach.js'
 
 export { agentBoundProjectWhere } from './agent-binding-access.js'

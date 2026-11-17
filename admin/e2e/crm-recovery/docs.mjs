@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 const root = resolve(import.meta.dirname, '../../..')
 const output = resolve(process.env.CRM_RECOVERY_SHOTS_DIR ?? resolve(homedir(), '.nessie/testing/crm-recovery'))
@@ -33,7 +34,7 @@ try {
   }
   assert.ok(ready, `Website did not start: ${log}`)
   await mkdir(output, { recursive: true })
-  browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+  browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: 'light', locale: 'en-GB' })
     await context.addInitScript(() => {

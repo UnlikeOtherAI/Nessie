@@ -1,50 +1,30 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback } from 'react'
 
-import { isUserDmChannel } from '../facades/personal-assistant/hooks'
-import { useUsers } from '../facades/users/hooks'
 import { useAuthSession } from './AuthSessionProvider'
-import { useChannels, useOpenDm, useStartChannelConversation } from '../facades/channels/hooks'
+import { useOpenDm, useStartChannelConversation } from '../facades/channels/hooks'
 
 /**
  * "Open the DM with this person" — the one implementation, shared by the admin
  * shell's people lists and by any other surface that lists users (the project
  * dashboard's Members section).
  *
- * `POST /api/dm/:userId` already resolves an existing DM server-side, so the
- * client-side lookup below is purely an optimisation that avoids a round trip
- * and a channel-list invalidation. It reads the people directory
- * (`GET /api/users`), which every member may read; a member's view narrows
- * each person's `channelIds` to channels the viewer shares, which still
- * contains their mutual DM. While the list is loading, or when no DM exists
- * yet, it falls through to the mutation.
+ * POST /api/dm/:userId resolves the current recipient and existing conversation
+ * server-side. Cached display identities never decide who can be addressed.
  */
 export const useNavigateToDm = (): ((userId: string) => void) => {
   const navigate = useOpenRoute()
-  const { me } = useAuthSession()
-  const { data: channels = [] } = useChannels()
-  const { data: users = [] } = useUsers()
-  const openDm = useOpenDm()
+  const { mutate: openDm } = useOpenDm()
 
   return useCallback(
     (userId: string) => {
-      const targetUser = userId === me?.user.id ? undefined : users.find((u) => u.id === userId)
-      const existing = targetUser
-        ? channels.find((c) => isUserDmChannel(c) && targetUser.channelIds.includes(c.id))
-        : undefined
-
-      if (existing) {
-        void navigate(`/channels/${existing.id}`)
-        return
-      }
-
-      openDm.mutate(userId, {
+      openDm(userId, {
         onSuccess: (channel) => {
           void navigate(`/channels/${channel.id}`)
         },
       })
     },
-    [channels, me?.user.id, navigate, openDm, users],
+    [navigate, openDm],
   )
 }
 

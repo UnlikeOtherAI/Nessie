@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { settled } from '../deepcrm-tools/helpers.mjs'
@@ -12,7 +13,7 @@ const before = process.env.CRM_WATCH_BEFORE === '1'
 const shots = resolve(process.env.CRM_WATCH_SHOTS_DIR ?? '../tmp/crm-watch-recovery/screenshots')
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const evidence = []
 try {
   await warmAdmin(browser, '/comms/customers')

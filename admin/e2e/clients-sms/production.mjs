@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 import { verifyActualLegalApplication, verifyActualAgentAssignment } from './production-legal.mjs'
 
@@ -18,7 +19,7 @@ assert.equal(metadata.port, ports.api, 'The actual API fixture must use this wor
 const artifacts = process.env.SMS_SHOTS_DIR ?? join(homedir(), '.nessie/testing/clients-sms-production')
 await mkdir(artifacts, { recursive: true })
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const results = [], errors = [], providerRequests = []
 let completed = false
 const read = async (path, token) => {

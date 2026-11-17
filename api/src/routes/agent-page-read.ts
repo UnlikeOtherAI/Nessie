@@ -1,4 +1,4 @@
-import { readAgentPageActivityFacts } from '../services/agent-page-activity-facts.js'
+import { readAgentPageActivityFacts, type AgentPageActivityFacts } from '../services/agent-page-activity-facts.js'
 import type { AgentPageSourceMailbox } from '../services/agent-page-run-source-sql.js'
 import { readAgentPageAccountFacts } from '../services/agent-page-account-facts.js'
 import { readAgentTriggerHolder } from './trigger-reads.js'
@@ -22,6 +22,8 @@ export class AgentPageReadRefusal extends Error {
 export const agentNotFound = (): never => {
   throw new AgentPageReadRefusal({ status: 404, code: 'AGENT_NOT_FOUND', message: 'Agent not found' })
 }
+
+type KnowledgeViewerRead = ReturnType<ReturnType<typeof createKnowledgeAccess>['buildViewer']>
 
 /** These promises belong to one admitted request; no cross-request authority cache. */
 export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionContext, agentId: string) => {
@@ -89,13 +91,14 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
       sourceActor: actor, userId: actor.actor.actorId, includeUnbound: isAdminActor(actor), includeSystemManaged: true,
     }, verified))
   let activityRead: ReturnType<typeof readAgentPageActivityFacts> | undefined
-  const activityFacts = () => activityRead ??= (async () => {
+  const activityFacts = (): Promise<AgentPageActivityFacts> => activityRead ??= (async () => {
     const ready = await scope()
     if (!ready) return agentNotFound()
     return readAgentPageActivityFacts(deps.prisma, agentId, ready, await visibility())
   })()
   let grantAbsenceRead: ReturnType<typeof readDisclosureGrantAbsence> | undefined
-  const grantAbsence = () => grantAbsenceRead ??= activityFacts().then(activity => {
+  const grantAbsence = (): ReturnType<typeof readDisclosureGrantAbsence> => grantAbsenceRead ??= activityFacts()
+    .then(activity => {
     const subjects = [
       ...(activity.message ? [{ agentId: activity.message.agentId, channelId: activity.message.thread.channelId,
         messageId: activity.message.id }] : []),
@@ -153,7 +156,7 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
       preparedRead: { agent, authority, teamMember: knowledge?.teamIds.includes(actor.tenant.teamId ?? '') ?? false } })
   })()
   let knowledgeFactsRead: ReturnType<typeof readKnowledgeUserFacts> | undefined
-  const knowledgeFacts = () => knowledgeFactsRead ??= (async () => {
+  const knowledgeFacts = (): ReturnType<typeof readKnowledgeUserFacts> => knowledgeFactsRead ??= (async () => {
     const [verified, documents, activity] = await Promise.all([live(), documentFacts(), activityFacts()])
     const versions = documents.sourceFacts.rows.flatMap(row =>
       row.page.publishedVersion ? [row.page.publishedVersion] : [])
@@ -181,8 +184,8 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
       uoaMembershipVerified: (await live()).kind === 'uoa',
       localMembership: facts?.localActive ? { role: facts.localRole, deactivatedAt: null } : null }
   }
-  let viewerRead: ReturnType<ReturnType<typeof createKnowledgeAccess>['buildViewer']> | undefined
-  const knowledgeViewer = () => viewerRead ??= live().then(async verified =>
+  let viewerRead: KnowledgeViewerRead | undefined
+  const knowledgeViewer = (): KnowledgeViewerRead => viewerRead ??= live().then(async verified =>
     knowledge.buildViewer(actor, verified, await knowledgeFacts() ?? undefined))
   return { actor, agentId, live, accessible, visibility, record, scope, mailbox, knowledgeViewer,
     agentFacts, documentHome, documentSpace, knowledgeFacts, coreSourceFacts, readCoreMarkdown,

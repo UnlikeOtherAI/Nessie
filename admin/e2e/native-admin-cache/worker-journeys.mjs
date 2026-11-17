@@ -4,6 +4,7 @@ import { dirname, resolve, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import { chromium } from 'playwright-core'
+import { composeShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { writeNativeAdminBundle } from '../../scripts/native-admin-bundle.mjs'
 import { serveAdminCache } from './server.mjs'
 
@@ -45,6 +46,7 @@ const launch = async () => {
     executablePath: process.env.CHROMIUM_PATH || undefined, headless: true,
     args: ['--host-resolver-rules=MAP app.localhost 127.0.0.1'],
   })
+  await composeShellBoot(context)
   page = context.pages()[0] ?? await context.newPage()
   page.setDefaultTimeout(15_000)
   await page.goto(`${fixture.origin}/channels`)
@@ -209,6 +211,7 @@ try {
     executablePath: process.env.CHROMIUM_PATH || undefined, headless: true,
     args: ['--host-resolver-rules=MAP app.localhost 127.0.0.1'],
   })
+  await composeShellBoot(publicContext)
   const publicPage = publicContext.pages()[0]
   await publicPage.goto(`${fixture.origin}/newsletter/subscribe/example`)
   await publicPage.evaluate(async () => {
@@ -230,6 +233,7 @@ try {
     executablePath: process.env.CHROMIUM_PATH || undefined, headless: true,
     args: ['--host-resolver-rules=MAP app.localhost 127.0.0.1'],
   })
+  await composeShellBoot(documentContext)
   const nativePage = documentContext.pages()[0]
   await nativePage.goto(fixture.origin + '/channels')
   assert.equal(await nativePage.evaluate(() => navigator.serviceWorker.controller), null)

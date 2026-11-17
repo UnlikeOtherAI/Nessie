@@ -2,13 +2,14 @@ import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {chromium} from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import {adminUrl,startAdmin} from '../connected-mail/servers.mjs'
 import {REPO_ROOT} from '../navigation/lib/config.mjs'
 const artifacts=process.env.NESSIE_IDENTITY_READER_ARTIFACTS_DIR
   ||resolve(REPO_ROOT,'e2e/screenshots/computer-identity-labels')
 await mkdir(artifacts,{recursive:true})
 const server=await startAdmin()
-const browser=await chromium.launch({headless:true})
+const browser=withShellBoot(await chromium.launch({headless:true}))
 try {
   for(const width of [390,1280]) {
     const context=await browser.newContext({viewport:{width,height:900},locale:'en-GB'})

@@ -5,6 +5,7 @@ import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { createSyncFixture } from './fixtures.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
@@ -67,10 +68,10 @@ const save = async (page) => {
 const run = async () => {
   await mkdir(shots, { recursive: true })
   const admin = await startAdmin()
-  const browser = await chromium.launch({
+  const browser = withShellBoot(await chromium.launch({
     headless: true,
     executablePath: process.env.CHROMIUM_PATH || undefined,
-  })
+  }))
   try {
     await warmAdmin(browser, '/settings/hubspot')
     if (process.env.HUBSPOT_SYNC_GATES_ONLY === '1') {

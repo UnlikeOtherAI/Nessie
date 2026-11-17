@@ -8,6 +8,7 @@
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 import { REPO_ROOT } from '../navigation/lib/config.mjs'
 import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
@@ -237,7 +238,7 @@ const pass = async (browser, viewport) => {
 const run = async () => {
   await mkdir(shots, { recursive: true })
   const admin = await startAdmin({ workspaceSources: true })
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+  const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
   try {
     await pass(browser, 'desktop')
     await pass(browser, 'phone')

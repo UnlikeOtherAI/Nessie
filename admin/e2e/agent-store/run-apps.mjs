@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 import { ADMIN_URL, REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -103,11 +104,11 @@ assert.ok(label, 'Set AGENT_STORE_APPS_LABEL (for example "before") or AGENT_STO
 const admin = await startAdmin()
 // Software raster with no sub-pixel text: the steadiest picture a browser gives.
 const executablePath = chromiumPath()
-const browser = await chromium.launch({
+const browser = withShellBoot(await chromium.launch({
   ...(executablePath ? { executablePath } : {}),
   args: ['--disable-gpu', '--disable-lcd-text', '--font-render-hinting=none', '--force-color-profile=srgb'],
   headless: true,
-})
+}))
 try {
   await mkdir(directory, { recursive: true })
   for (const viewport of viewports) {

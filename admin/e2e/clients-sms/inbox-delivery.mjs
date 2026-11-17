@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { CommsConversationDetailSchema } from '@nessie/schemas'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 import { verifyPersonalSmsInbox } from './personal-inbox.mjs'
@@ -31,8 +32,8 @@ const summary = (template, id, from) => ({ ...template, id, topic: from, custome
 })
 const errors = []
 let lastPage
-const browser = await chromium.launch({ headless: true,
-  executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true,
+  executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   for (const width of (process.argv.includes('--personal-only') ? [] : [1280, 390])) {
     const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height: width === 390 ? 844 : 900 } })

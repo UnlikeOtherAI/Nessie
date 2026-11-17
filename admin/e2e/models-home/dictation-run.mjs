@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { homedir } from 'node:os'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkDictationLaunchers } from './dictation-launcher.mjs'
@@ -10,11 +11,11 @@ import { checkDictationLaunchers } from './dictation-launcher.mjs'
 const output = path.resolve(process.env.DICTATION_EVIDENCE_DIR ?? path.join(homedir(), '.nessie/testing/local-dictation'))
 await assertFreshServersAvailable()
 const server = await startAdmin({ reuseExisting: false, configFile: 'e2e/models-home/vite.config.ts' })
-const browser = await chromium.launch({
+const browser = withShellBoot(await chromium.launch({
   headless: true,
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
   args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
-})
+}))
 try {
   await mkdir(output, { recursive: true })
   await checkDictationLaunchers(browser, ADMIN_URL, output)

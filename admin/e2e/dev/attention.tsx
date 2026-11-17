@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from 'react'
 import type { MeResponse, UserAlertRecord, UserPreferences } from '@nessie/schemas'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 
 import { AlertsBell } from '../../src/layouts/admin-shell/AlertsBell'
 import { AuthSessionContext } from '../../src/providers/auth-session-context'
@@ -68,6 +69,7 @@ export const answerAttention = (url: string, init?: RequestInit): unknown => {
     return { data: { read: 1, unreadCount: 2 } }
   }
   if (url.startsWith('/api/alerts')) return { data: ALERTS }
+  if (url.startsWith('/api/shell/boot')) return { data: shellBootFixture(me()) }
   if (url.startsWith('/api/auth/me/preferences')) {
     attention.preferences.push(body as UserPreferences)
     Object.assign(preferences, body)

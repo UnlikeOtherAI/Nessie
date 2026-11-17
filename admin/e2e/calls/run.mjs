@@ -3,6 +3,7 @@ import { createServer } from 'node:http'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { REPO_ROOT, API_PORT, API_URL } from '../navigation/lib/config.mjs'
 import { administrationFixture, ids } from '../organization-admin/fixtures.mjs'
@@ -10,7 +11,7 @@ import { administrationFixture, ids } from '../organization-admin/fixtures.mjs'
 const output = resolve(process.env.NESSIE_IDENTITY_READER_ARTIFACTS_DIR || resolve(REPO_ROOT, 'e2e/screenshots/call-identity'))
 await mkdir(output, { recursive: true })
 const server = await startAdmin()
-const browser = await chromium.launch({ headless: true })
+const browser = withShellBoot(await chromium.launch({ headless: true }))
 const callId = '11111111-1111-4111-8111-000000000401'
 const channelId = '11111111-1111-4111-8111-000000000008'
 const callerId = '11111111-1111-4111-8111-000000000402'

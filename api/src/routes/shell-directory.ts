@@ -1,5 +1,6 @@
+import { readUserDisplayDirectory } from './users.js'
 import { timeAdmission } from '../lib/request-timing.js'
-import { ShellReadRefusal, shellReadContext } from './shell-operation.js'
+import { ShellReadRefusal, shellReadContext, type ShellReadContext } from './shell-operation.js'
 import { readShellComposite } from './shell-composite.js'
 import type { ShellReads } from './shell.js'
 import type { FastifyInstance } from 'fastify'
@@ -27,34 +28,7 @@ export const registerShellDirectoryRoutes = (app: FastifyInstance, deps: RouteDe
       catch { request.log.warn('Billing access could not be checked; directory members retain their authority checks') }
     }
     const read = shellReadContext(actor, request, {})
-    const organizationId = actor.tenant.organizationId
-    const teamId = selectedTeamIdOf(actor.tenant)
-    const userId = actor.actor.actorId
-    const isOrganizationAdmin = isAdminActor(actor)
-    const operations = {
-      people: () => reads.readUsers(read), products: () => reads.readProducts(read),
-      retiredAgentIds: () => reads.readRetiredAgentIds(read),
-      channels: () =>
-      listChannelsForUser(deps.prisma, userId, organizationId, { selectedTeamId: teamId }, false, {
-        personDisplays: deps.personDisplays, uoaAssuranceResolver: deps.uoaAssuranceResolver,
-        isOrganizationAdmin, actorContext: actor,
-      }),
-      projects: () => listProjectsForUser(deps.prisma, { organizationId, teamId, userId, isOrganizationAdmin }),
-      teams: async () => (await listTeamsForOrganization(deps.prisma, { organizationId, selectedTeamId: teamId,
-        viewerUserId: userId, uoaIdentity: actor.actionContext.uoaIdentity, memberCounts: false,
-      }, { assuranceResolver: deps.uoaAssuranceResolver, uoaReadScope: read.uoaReadScope })).map(team => ({
-        ...team, callProviderAvailability
-      })),
-      favorites: () => listFavorites(deps.prisma, { organizationId, teamId, userId }),
-      personalAssistant: () => deps.loadPersonalAssistantState(actor),
-      agentIdentities: () => listAgentIdentities(deps.prisma, { organizationId, teamId, userId,
-        sourceActor: actor, includeUnbound: isOrganizationAdmin }),
-    }
-    const callProviderAvailability = {
-      google_meet: isCallLinkProviderConfigured('google_meet'),
-      jitsi: isCallLinkProviderConfigured('jitsi'),
-      microsoft_teams: isCallLinkProviderConfigured('microsoft_teams'),
-    }
+    const operations = createShellDirectoryOperations(deps, reads, read)
     return createApiResponse(await readShellComposite(request, Object.fromEntries(Object.entries(operations)
       .map(([member, operation]) => [member, async () => {
         const schema = ShellDirectoryMembersSchema.shape[member as keyof typeof ShellDirectoryMembersSchema.shape]
@@ -62,7 +36,7 @@ export const registerShellDirectoryRoutes = (app: FastifyInstance, deps: RouteDe
         const parsed = schema.safeParse(await operation())
         if (!parsed.success) throw new Error('Invalid server response', { cause: parsed.error })
         return parsed.data
-      }])), { people: '/api/users', products: '/api/integrations/products',
+      }])), { people: '/api/users/display', products: '/api/integrations/products',
       retiredAgentIds: '/api/agents/retired-identities', channels: '/api/channels', projects: '/api/projects',
       teams: '/api/teams', favorites: '/api/favorites', personalAssistant: '/api/personal-assistant',
       agentIdentities: '/api/agents/identities' }))
@@ -76,4 +50,46 @@ export const registerShellDirectoryRoutes = (app: FastifyInstance, deps: RouteDe
     })
     return createApiResponse(AgentIdentityRecordSchema.array().parse(identities))
   })
+}
+
+type Person = Parameters<RouteDeps['loadPersonalAssistantState']>[0]
+const isPerson = (actor: ShellReadContext['actor']): actor is Person => actor.actor.actorType === 'user'
+
+/** Domain operations used by the directory composite, independent of HTTP admission. */
+export const createShellDirectoryOperations = (deps: RouteDeps, reads: ShellReads, read: ShellReadContext) => {
+  const actor = read.actor
+    const organizationId = actor.tenant.organizationId
+    const teamId = selectedTeamIdOf(actor.tenant)
+    const userId = actor.actor.actorId
+    const isOrganizationAdmin = isAdminActor(actor)
+    const callProviderAvailability = {
+      google_meet: isCallLinkProviderConfigured('google_meet'),
+      jitsi: isCallLinkProviderConfigured('jitsi'),
+      microsoft_teams: isCallLinkProviderConfigured('microsoft_teams'),
+    }
+    return {
+      people: () => readUserDisplayDirectory(deps, read), products: () => reads.readProducts(read),
+      retiredAgentIds: () => reads.readRetiredAgentIds(read),
+      channels: () =>
+      listChannelsForUser(deps.prisma, userId, organizationId, { selectedTeamId: teamId }, false, {
+        personDisplays: deps.personDisplays, uoaAssuranceResolver: deps.uoaAssuranceResolver,
+        isOrganizationAdmin, actorContext: actor,
+      }),
+      projects: () => listProjectsForUser(deps.prisma, { organizationId, teamId, userId, isOrganizationAdmin }),
+      teams: async () => (await listTeamsForOrganization(deps.prisma, { organizationId, selectedTeamId: teamId,
+        viewerUserId: userId, uoaIdentity: actor.actionContext.uoaIdentity, memberCounts: false,
+      }, { assuranceResolver: deps.uoaAssuranceResolver, uoaReadScope: read.uoaReadScope })).map(team => ({
+        ...team, callProviderAvailability
+      })),
+      favorites: () => listFavorites(deps.prisma, { organizationId, teamId, userId }),
+      personalAssistant: () => {
+        // The route admits people only, as `/api/personal-assistant` does.
+        if (!isPerson(actor)) {
+          throw new ShellReadRefusal({ status: 403, code: 'FORBIDDEN', message: 'User actor required' })
+        }
+        return deps.loadPersonalAssistantState(actor)
+      },
+      agentIdentities: () => listAgentIdentities(deps.prisma, { organizationId, teamId, userId,
+        sourceActor: actor, includeUnbound: isOrganizationAdmin }),
+    }
 }

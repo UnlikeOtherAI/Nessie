@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -19,8 +20,8 @@ let browser
 const records = []
 const native = process.env.SITE_AGENT_CARDS_NATIVE === '1'
 try {
-  browser = native ? await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true,
-    args: ['--enable-features=WebMCP,WebMCPTesting'] }) : await launchBrowser()
+  browser = native ? withShellBoot(await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true,
+    args: ['--enable-features=WebMCP,WebMCPTesting'] })) : await launchBrowser()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } })
     const page = await context.newPage()

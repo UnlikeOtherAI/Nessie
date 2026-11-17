@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { createCommsFixtures } from './fixtures.mjs'
 import { createCommsPage } from './page.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
@@ -101,7 +102,7 @@ const bottomDistance = (page) => page.getByTestId('sender-history').evaluate((el
 
 await mkdir(shots, { recursive: true })
 const server = await startAdmin()
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 let activePage
 let activeRequests
 try {

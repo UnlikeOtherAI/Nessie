@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 const root = resolve(import.meta.dirname, '..', '..', '..')
 const apiUrl = `http://localhost:${process.env.NESSIE_API_PORT ?? '5454'}`
@@ -85,7 +86,7 @@ const main = async () => {
     await upload(space.id, 'report.css', 'text/css', 'h1 { color: rgb(20, 100, 30); }', folder.id)
     const original = '<!DOCTYPE html><html><head><title>Report</title><link rel="stylesheet" href="assets/report.css"><script>parent.document.body.dataset.injected="yes"</script></head><body><h1>Report title</h1><p>Original text</p></body></html>'
     const html = await upload(space.id, 'report.html', 'text/html', original)
-    browser = await chromium.launch({ headless: true })
+    browser = withShellBoot(await chromium.launch({ headless: true }))
     const page = await browser.newPage({ viewport: { width: 1280, height: 665 } })
     await page.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
     await page.goto(`${adminUrl}/knowledge-base/spaces/${space.id}?pageId=${html.id}`, { waitUntil: 'domcontentloaded' })

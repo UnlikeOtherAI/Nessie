@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { createTransferFixture } from './fixtures.mjs'
@@ -12,8 +13,8 @@ const artifacts = resolve(process.env.NESSIE_PRIVATE_MAILBOX_TRANSFER_ARTIFACTS_
   new Date().toISOString().replace(/[:.]/g, '-'))
 await mkdir(artifacts, { recursive: true })
 const server = await startAdmin()
-const browser = await chromium.launch({ headless: true,
-  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) })
+const browser = withShellBoot(await chromium.launch({ headless: true,
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) }))
 try {
   for (const width of [1280, 390]) {
     const fixture = createTransferFixture()

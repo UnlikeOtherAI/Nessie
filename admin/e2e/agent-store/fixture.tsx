@@ -18,6 +18,7 @@ import { AgentStorePage } from '../../src/pages/AgentStorePage'
 import { AppDetailPage } from '../../src/pages/AppDetailPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { useTeamContentContext } from '../../src/providers/useTeamContentContext'
 import { requestUrl } from '../support/request-url'
@@ -29,6 +30,7 @@ import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
 import { withModelAccountAnswers } from '../support/model-account-client'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
+import type { MeResponse } from '@nessie/schemas'
 
 /**
  * The Agent Store's screens over a stubbed API
@@ -54,6 +56,11 @@ window.localStorage.setItem('nessie.admin.token', 'agent-store-e2e')
 window.localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token: 'agent-store-e2e', mode: 'imported' }))
 window.fetch = async (input) => {
   const url = new URL(requestUrl(input), window.location.origin)
+  if (url.pathname === '/api/shell/boot') {
+    // Boot carries the account this same stub answers `/api/auth/me` with.
+    const session = await (await window.fetch('/api/auth/me')).json() as { data: MeResponse }
+    return Response.json({ data: shellBootFixture(session.data) })
+  }
   if (url.pathname === '/api/auth/me') {
     return Response.json({ data: {
       auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },

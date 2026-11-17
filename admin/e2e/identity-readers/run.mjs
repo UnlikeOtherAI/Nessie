@@ -2,13 +2,14 @@ import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {chromium} from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import {adminUrl,startAdmin,warmAdmin} from '../connected-mail/servers.mjs'
 import {createTransferFixture} from '../private-mailbox-transfer/fixtures.mjs'
 const artifacts=resolve(process.env.NESSIE_IDENTITY_READER_ARTIFACTS_DIR || 'e2e/screenshots/identity-readers')
 await mkdir(artifacts,{recursive:true})
 const server=await startAdmin()
-const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH
-  ? {executablePath:process.env.CHROMIUM_PATH}:{})})
+const browser=withShellBoot(await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH
+  ? {executablePath:process.env.CHROMIUM_PATH}:{})}))
 try {
   await warmAdmin(browser,'/settings/accounts')
   for (const width of [390,1280]) {

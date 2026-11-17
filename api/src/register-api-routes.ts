@@ -368,7 +368,7 @@ export const registerApiRoutes = (
   registerAccessCheckRoutes(app, deps)
   registerConnectedMailRoutes(app, deps)
   registerCapabilityRoutes(app, deps)
-  const peopleReads = registerUserRoutes(app, deps)
+  registerUserRoutes(app, deps)
   registerStatusRoutes(app, deps)
   const presenceReads = registerPresenceRoutes(app, deps)
   registerFavoriteRoutes(app, deps)
@@ -481,7 +481,7 @@ export const registerApiRoutes = (
   registerUoaRevocationRoutes(app, deps)
   registerLedgerRoutes(app, deps)
   registerVoiceRoutes(app, deps)
-  registerShellRoutes(app, deps, { ...peopleReads, ...presenceReads, ...alertReads, ...threadReads,
+  registerShellRoutes(app, deps, { ...presenceReads, ...alertReads, ...threadReads,
     ...agentReads, ...announcementReads, ...integrationReads, ...teamReads, ...workflowReads, ...billingReads })
 }
 

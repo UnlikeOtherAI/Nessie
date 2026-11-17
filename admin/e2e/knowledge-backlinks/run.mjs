@@ -2,6 +2,7 @@
 // A plain-text title match must never be presented as a document relationship.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 
 const { api, admin } = resolveDevPorts()
@@ -37,7 +38,7 @@ await create(pagePath, {
   body: `<p><a data-kb-page-id="${about.id}">About</a></p>`,
 })
 
-const browser = await chromium.launch({ headless: true })
+const browser = withShellBoot(await chromium.launch({ headless: true }))
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)

@@ -20,7 +20,9 @@ import type { WorkbookSession } from '../../src/components/features/knowledge/sp
 import type { KnowledgePageRecord } from '../../src/facades/knowledge/hooks'
 import { ApiClientProvider } from '../../src/providers/ApiClientProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 import '../../src/styles.css'
+import type { MeResponse } from '@nessie/schemas'
 
 // The whole IronCalc surface sits behind this one dynamic import, exactly as
 // `KnowledgeDocumentPane` lazy()-imports the real pane — which is what the
@@ -134,6 +136,9 @@ window.fetch = async (input, init) => {
   // The wasm and the `.icalc` are real assets served by this same origin.
   if (!url.pathname.startsWith('/api/')) return realFetch(input as RequestInfo, init)
   if (url.pathname === '/api/auth/me') return Response.json({ data: me })
+  if (url.pathname === '/api/shell/boot') {
+    return Response.json({ data: shellBootFixture(me as unknown as MeResponse) })
+  }
   if (url.pathname === `/api/knowledge-base/pages/${PAGE_ID}/spreadsheet`) {
     return Response.json({ data: bootstrap })
   }

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSessionQueryClient } from '../../providers/session-query-client'
-import { shellKeys } from './shell-keys'
+import { shellKeys } from './keys'
 
 /** The session's fallback polls stop only while an attention owner is mounted and succeeding. */
 export const useShellAttentionCarrier = (): boolean => {

@@ -30,6 +30,7 @@ import { mkdir, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
@@ -60,7 +61,7 @@ const main = async () => {
       token: seed.token,
     })
 
-    browser = await chromium.launch({ headless: true })
+    browser = withShellBoot(await chromium.launch({ headless: true }))
     const open = async ({ desktop }) => {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
       await context.addInitScript((token) => {

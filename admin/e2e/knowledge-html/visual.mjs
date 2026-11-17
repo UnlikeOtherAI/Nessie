@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 const root = resolve(import.meta.dirname, '..', '..', '..')
 const port = process.env.NESSIE_ADMIN_PORT ?? '5465'
@@ -28,10 +29,10 @@ try {
     await new Promise((done) => setTimeout(done, 250))
   }
   if (!ready) throw new Error('Admin dev server did not become ready')
-  browser = await chromium.launch({
+  browser = withShellBoot(await chromium.launch({
     headless: true,
     ...(process.platform === 'darwin' ? { executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' } : {}),
-  })
+  }))
   const page = await browser.newPage({ viewport: { width: 1280, height: 665 } })
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))

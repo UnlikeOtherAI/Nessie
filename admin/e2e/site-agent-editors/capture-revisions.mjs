@@ -5,6 +5,7 @@ import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 const admin = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const root = resolve(admin, '..')
@@ -33,7 +34,7 @@ try {
     const origin = `http://127.0.0.1:${server.httpServer.address().port}`
     const health = await fetch(`${origin}/e2e/site-agent-editors/index.html`)
     assert.ok(health.ok && (await health.text()).includes('@vite/client'))
-    browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true })
+    browser = withShellBoot(await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true }))
     for (const width of [1280, 390]) {
       const page = await browser.newPage({ viewport: { width, height: 1000 }, locale: 'en-GB' })
       await page.goto(`${origin}/e2e/site-agent-editors/index.html`)

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 const root = 'http://localhost:5455'
 const board = process.env.NESSIE_UI_BOARD_PATH
@@ -8,7 +9,7 @@ const stepTitle = process.env.NESSIE_UI_CHECKLIST_STEP
 if (!board || !taskTitle || !stepTitle) {
   throw new Error('Set NESSIE_UI_BOARD_PATH, NESSIE_UI_TASK_TITLE, and NESSIE_UI_CHECKLIST_STEP.')
 }
-const browser = await chromium.launch({ headless: true })
+const browser = withShellBoot(await chromium.launch({ headless: true }))
 const page = await browser.newPage({ viewport: { width: 1440, height: 1050 } })
 try {
   await page.goto(`${root}/login`, { waitUntil: 'domcontentloaded' })

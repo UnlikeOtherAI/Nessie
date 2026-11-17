@@ -1,3 +1,4 @@
+import { announcementKeys } from './keys'
 import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
@@ -43,13 +44,7 @@ export type ArticleInput = {
 
 type OperatorAnnouncements = { banner: Banner | null; articles: NewsArticle[] }
 
-export const announcementKeys = {
-  newsSummary: (userId: string | undefined) => ['platform-announcements', 'news', userId, 'summary'] as const,
-  banner: ['platform-announcements', 'banner'] as const,
-  news: ['platform-announcements', 'news'] as const,
-  newsForUser: (userId: string | undefined) => ['platform-announcements', 'news', userId] as const,
-  operator: ['platform-announcements', 'operator'] as const,
-}
+
 
 export const useBanner = () => {
   const apiClient = useApiClient()

@@ -7,7 +7,9 @@ import type { AgentRecord } from '../../src/lib/api-client'
 import { AgentVisibilityPicker } from '../../src/components/features/agents/AgentVisibilityPicker'
 import { ApiClientProvider } from '../../src/providers/ApiClientProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 import '../../src/styles.css'
+import type { MeResponse } from '@nessie/schemas'
 
 const timestamp = '2026-09-08T10:00:00.000Z'
 const userId = '00000000-0000-4000-8000-000000000105'
@@ -51,6 +53,9 @@ window.localStorage.setItem('nessie.admin.token', 'agent-sharing-e2e')
 window.fetch = async (input, init) => {
   const url = new URL(requestUrl(input), window.location.origin)
   if (url.pathname === '/api/auth/me') return Response.json({ data: me })
+  if (url.pathname === '/api/shell/boot') {
+    return Response.json({ data: shellBootFixture(me as unknown as MeResponse) })
+  }
   if (url.pathname === `/api/agents/${agent.id}` && init?.method === 'PUT') {
     return Response.json({ data: { ...agent, owner: null, ownerUserId: null } })
   }

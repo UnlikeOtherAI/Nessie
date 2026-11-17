@@ -8,7 +8,8 @@ Postgres chaos/recovery tests and browser runs. No final browser outcome is clai
 
 GET /api/shell/directory composes people, products, retired ids, channels,
 projects, teams, favorites, personal assistant and active agent identities.
-Each member keeps its existing facade key. The shell frame renders while its
+People have a display-only key; addressing retains its independent current-roster key.
+Other members keep their existing facade keys. The shell frame renders while its
 observers wait for these seeds; a composite transport failure enables their
 independent recovery reads. Each member has exactly its DTO or its own refusal.
 Unknown member faults use the shared normal error resolver, become generic 500
@@ -141,8 +142,8 @@ those as a real-stack performance result.
 ## Integration overlaps
 
 Preserve A's request-read scope changes in alerts/billing and archive access.
-The people display operation is copied exactly from A's exported ForDisplay
-implementation; listCurrent recipient freshness is unchanged. C's agent-index
+The composite uses A's ForDisplay reader; GET /api/users uses the current
+listSelectedTeamPeople/listCurrent path. Recipient freshness is unchanged. C's agent-index
 change only delegates retired identities to its exported operation. C's alert
 summary change delegates the HTTP-free admitted operation and preserves the
 existing authority/materialization reader. C changes HelperOf's import and call
@@ -167,3 +168,75 @@ Remaining cadence decisions belong to D/E: agents/list.ts still polls every
 every 30 seconds for local/system agents. These can exceed the idle-four
 budget alongside attention and 25-second heartbeats. They were not removed
 on faith during conflict resolution.
+
+## People policy correction (17 November)
+
+The original optimization of GET /api/users was reversed under the identity
+policy ruling. It uses listSelectedTeamPeople/listCurrent again, with no completed
+roster reuse. The service's listCurrent implementation was not changed. Existing
+uoa-identity-users-route tests remain unchanged.
+
+The composite people operation uses listSelectedTeamPeopleForDisplay/list and
+rebuilds every response with toMemberDirectoryView, including administrator
+responses. The fallback display endpoint is GET /api/users/display. Display
+people seed userKeys.display (users/display), never userKeys.all (users).
+The addressing hook has staleTime:0 and refetchOnMount:always so opening a
+recipient/management surface asks for a current roster. It is not seeded from
+the shell and does not wait for the display composite.
+
+All users-query consumers were classified:
+
+| Consumer | Source and purpose |
+| --- | --- |
+| useShellDirectoryReads / useUserNavigation | Display; sidebar DM rows and saved navigation labels |
+| ActorName/useActorNames | Display; audit/approval labels |
+| ThoughtPersonRow | Display; thought author name/avatar |
+| useAnnotationAuthors | Display; comment author identity |
+| AccessReadoutDialog | Display; name of the person who shared a document |
+| useAdministratorContacts | Display; advisory names, never permissions or recipient selection |
+| useNavigateToDm | No users-query subscription; POST /api/dm/:userId resolves and authorizes the current recipient |
+| useChannelConversationAddressBook | Current; opened Message recipient picker |
+| ChannelWorkspace | Current; open channel membership/mention addressing |
+| useMentionInviteGate | Current; mention recipient and invitation checks |
+| ThreadsPage | Current; inline reply composers and mention choices |
+| search/hooks | Current; active person search/DM destination choices |
+| ComputerDetailPage | Current; computer sharing recipient choices |
+| BoardWatchersEditor | Current; watcher selection |
+| ProjectPeopleSection | Current; membership management |
+| SpaceSettingsDialog | Current; sharing/access management, enabled only when open |
+| ShareDialog | Current; share recipients, enabled only when open |
+| MailboxSignatureSection | Current; mailbox ownership selection when enabled |
+| ExecutorReviewDialogs | Current; review of a proposed person assignment when open |
+| useAddComputer | Current; computer enrollment selection after an attempt starts |
+
+The People admin roster keeps its existing current membership facade/key.
+The task's remaining users-key consumers are cache maintenance, not readers:
+DirectoryRealtimeBridge, directory-realtime, member-roster, statuses/hooks and
+channels/hooks. Their invalidations still reach active current reads. Realtime
+identity repair also updates an existing display cache, removing deactivated
+people and preserving previously permitted channel ids; it does not copy
+management fields or a current admin's private channel ids into display data.
+Saved navigation references the display source. No display snapshot creates or
+overwrites a current-roster cache entry.
+
+Regressions added: shell-people-policy.test.ts checks the production composite
+operation uses only list, shapes administrator/local display rows as members,
+and the single route uses only listCurrent with a new read after completion.
+The original four failing identity tests were not modified.
+shell-composite-cache.test.ts checks display seeding cannot create/overwrite the
+current key. The shell-traffic browser fixture now uses Create new > Message
+to assert cold/idle users requests =0 and opening the picker users requests =1.
+These tests were written but not run locally under the qualification rule.
+
+Architecture correction: announcementKeys now lives in
+facades/announcements/keys.ts and shellKeys in facades/realtime/keys.ts; display
+people are declared in facades/users/keys.ts. Imports were updated. No introduced
+key-family declaration remains outside a facade keys.ts.
+
+The orchestrator reported earlier integrated gate exits of 0 for shell-traffic,
+shell-recovery, selected-team-admission, request-timing and live-entitlements.
+Those precede this policy correction. Final qualification must rerun fast-shell
+(including unchanged identity tests and the added policy tests), shell-traffic,
+admin-architecture and the browser suite. Local typecheck was not run because
+team-admin/executor-manage dist declarations are missing; dependencies were not
+built. No Turbo, package tests or browser suite ran during this correction.

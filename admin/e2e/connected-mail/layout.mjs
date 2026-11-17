@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 import { createMailFixtures } from './fixtures.mjs'
 import { adminUrl as localUrl, startAdmin, warmAdmin } from './servers.mjs'
@@ -11,7 +12,7 @@ await mkdir(artifacts, { recursive: true })
 const remoteUrl = process.env.NESSIE_MAIL_LAYOUT_REMOTE_URL
 const adminUrl = remoteUrl || localUrl
 const server = remoteUrl ? null : await startAdmin()
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true })
+const browser = withShellBoot(await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true }))
 const widthOf = (list) => list.evaluate((node) => node.getBoundingClientRect().width)
 const closeTo = (actual, expected) => assert.ok(Math.abs(actual - expected) < 2, `${actual} should equal ${expected}`)
 

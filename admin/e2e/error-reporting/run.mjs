@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { preview } from 'vite'
 import { ADMIN_PORT, ADMIN_ROOT, ADMIN_URL, REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -23,7 +24,7 @@ if (process.argv.includes('--production')) {
 } else {
   admin = await startAdmin({ reuseExisting: false })
 }
-const browser = await chromium.launch({ executablePath: chromiumPath(), headless: true })
+const browser = withShellBoot(await chromium.launch({ executablePath: chromiumPath(), headless: true }))
 const events = []
 try {
   const page = await browser.newPage()

@@ -14,6 +14,7 @@ import { mkdir, rm } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 import { createEmailAddressFixtures } from './fixtures.mjs'
 import { adminUrl, FIRST_PAGE_TIMEOUT_MS, startAdmin } from '../connected-mail/servers.mjs'
@@ -36,10 +37,10 @@ const run = async () => {
   await mkdir(screenshots, { recursive: true })
 
   const admin = await startAdmin()
-  const browser = await chromium.launch({
+  const browser = withShellBoot(await chromium.launch({
     ...(chromiumPath ? { executablePath: chromiumPath } : {}),
     headless: true,
-  })
+  }))
   const failures = []
   const check = async (name, body) => {
     try {

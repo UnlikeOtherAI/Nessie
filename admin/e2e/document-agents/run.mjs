@@ -5,6 +5,7 @@ import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { resolveAdminPort } from '../../../scripts/dev-ports.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -32,7 +33,7 @@ try {
   }).then(html => html.replace('src="./document-window-fixture.tsx"',
     'src="/e2e/site-agent-pilot/document-window-fixture.tsx"'))
   assert.ok(entry.includes('/@vite/client'), 'The journey uses the source server')
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true })
+  browser = withShellBoot(await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true }))
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 1000 }, hasTouch: width === 390 })
     await context.routeWebSocket('**/api/**', socket => socket.onMessage(() => {}))
