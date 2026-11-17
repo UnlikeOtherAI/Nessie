@@ -324,7 +324,7 @@ const client = {
   },
 } as unknown as ApiClient
 
-const agent = {
+const agent: AgentRecord = {
   id: agentId,
   name: appRelease ? 'App Release Agent' : persona === 'personal-assistant' ? 'Personal Assistant' : 'Head of HR',
   role: appRelease ? 'app release management' : persona === 'personal-assistant' ? 'Personal Assistant' : 'hiring and agent setup',
@@ -338,10 +338,10 @@ const agent = {
   systemManaged: persona !== 'admin',
   dmAddressable: appRelease,
   ownerUserId: persona === 'admin' ? userId : null,
-  surfacePolicy: persona === 'personal-assistant' ? 'dm_only' : 'channel_and_dm',
+  surfacePolicy: persona === 'personal-assistant' ? 'dm_only' : 'shared',
   todosEnabled: true,
-  channelIds: [channelId],
-} as unknown as AgentRecord
+  channelIds: [channelId], visibility: 'team', createdAt: time, updatedAt: time,
+}
 
 declare global {
   interface Window {
