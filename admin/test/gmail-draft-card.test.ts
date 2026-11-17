@@ -12,9 +12,9 @@ import {
   readGmailDraftCard,
 } from '../src/components/features/channels/GmailDraftCard.js'
 import {
-  GoogleScopeRequestCard,
+  ScopeRequestCard,
   readGoogleScopeRequest,
-} from '../src/components/features/channels/GoogleScopeRequestCard.js'
+} from '../src/components/features/channels/ScopeRequestCard.js'
 import type { GmailDraftView } from '../src/facades/gmail/hooks.js'
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
@@ -144,7 +144,7 @@ const renderScopeCard = async (locale: string, card: Record<string, unknown>): P
     createElement(
       I18nextProvider,
       { i18n: localeI18n },
-      createElement(GoogleScopeRequestCard, { metadata: { card } }),
+      createElement(ScopeRequestCard, { metadata: { card } }),
     ),
   ))
 }

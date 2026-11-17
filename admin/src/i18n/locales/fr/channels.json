@@ -518,6 +518,10 @@
         "meetScopeMissing": "Reconnectez Google pour permettre à Nessie de créer des liens Google Meet.",
         "googleReauthRequired": "Reconnectez Google avant de lancer cet appel.",
         "microsoftNotConnected": "Connectez Microsoft avant de lancer un appel Microsoft Teams.",
+        "teamsScopeMissing": "Autorisez Nessie à créer des liens de réunion Teams sur la page Microsoft 365.",
+        "microsoftReauthRequired": "Reconnectez-vous à Microsoft avant de lancer cet appel.",
+        "microsoftAccountAmbiguous": "Plusieurs comptes Microsoft sont connectés. Déconnectez celui que vous ne voulez pas utiliser.",
+        "teamsLinkFailed": "Microsoft Teams n’a pas pu créer de lien. Les réunions Teams nécessitent un compte professionnel ou scolaire.",
         "alreadyRunning": "Un appel est déjà en cours dans ce canal.",
         "startFailed": "Impossible de lancer l’appel pour le moment. Réessayez."
       },
@@ -1004,6 +1008,9 @@
   "googleScope": {
     "needed": "Autorisation requise",
     "connectNeeded": "Compte Google requis"
+  },
+  "microsoftScope": {
+    "connectNeeded": "Compte Microsoft nécessaire"
   },
   "workflowRun": {
     "view": "Afficher l’exécution",

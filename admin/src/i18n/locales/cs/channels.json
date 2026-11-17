@@ -520,6 +520,10 @@
         "meetScopeMissing": "Znovu připojte Google, aby mohla Nessie vytvářet odkazy Google Meet.",
         "googleReauthRequired": "Před zahájením tohoto hovoru znovu připojte Google.",
         "microsoftNotConnected": "Před zahájením hovoru Microsoft Teams připojte Microsoft.",
+        "teamsScopeMissing": "Na stránce Microsoft 365 povolte Nessie vytvářet odkazy na schůzky Teams.",
+        "microsoftReauthRequired": "Před zahájením hovoru se znovu přihlaste k Microsoftu.",
+        "microsoftAccountAmbiguous": "Je připojeno více účtů Microsoft. Odpojte ten, který se používat nemá.",
+        "teamsLinkFailed": "Microsoft Teams nevytvořil odkaz. Schůzky Teams vyžadují pracovní nebo školní účet.",
         "alreadyRunning": "V tomto kanálu už probíhá hovor.",
         "startFailed": "Hovor teď nelze zahájit. Zkuste to znovu."
       },
@@ -1006,6 +1010,9 @@
   "googleScope": {
     "needed": "Je potřeba oprávnění",
     "connectNeeded": "Je potřeba účet Google"
+  },
+  "microsoftScope": {
+    "connectNeeded": "Je potřeba účet Microsoft"
   },
   "workflowRun": {
     "view": "Zobrazit běh",

@@ -9,7 +9,7 @@ import {
 } from '@nessie/comms-google'
 import { getGoogleCapability, type GoogleCapabilityId } from '@nessie/schemas'
 
-import { loadUserGoogleCommsCredential } from './comms-credential-coordinator.js'
+import { loadUserGoogleCommsCredential } from './comms-account-selection.js'
 import { GmailDraftError, knownDraftReplay, mapCredentialError } from './gmail-draft-errors.js'
 import { signGmailDraftMessage } from './gmail-draft-signature.js'
 import { dispatchClaimedDraft } from './gmail-draft-dispatch.js'

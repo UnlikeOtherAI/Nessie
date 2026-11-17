@@ -68,6 +68,7 @@ import {
   runTicketChecklistStepUpdateTool,
 } from './pa-tools.js'
 import { dispatchMailTool } from './mail-tool-dispatch.js'
+import { dispatchMicrosoftTool } from './microsoft-tool-dispatch.js'
 import { dispatchClientsTool } from './clients-tool-dispatch.js'
 import { dispatchSocialTool } from './social-tool-dispatch.js'
 import { runAgentHandoffTool } from './pa-tools/agent-handoff.js'
@@ -169,6 +170,8 @@ const executeBuiltinToolUncorrected = async (
   if (spreadsheetResult) return spreadsheetResult
   const mailResult = await dispatchMailTool(toolName, args, context, inputSummary)
   if (mailResult) return mailResult
+  const microsoftResult = dispatchMicrosoftTool(toolName, args, context, inputSummary)
+  if (microsoftResult) return microsoftResult
   const clientsResult = dispatchClientsTool(toolName, args, context, inputSummary)
   if (clientsResult) return clientsResult
   const socialResult = dispatchSocialTool(toolName, args, context, inputSummary)

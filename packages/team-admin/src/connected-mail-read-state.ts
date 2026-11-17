@@ -6,7 +6,8 @@ import { safeFetch } from '@nessie/runtime'
 
 import { ConnectedMailError, mailboxForActor, readConnectedMailConversation,
   type Actor, type ConnectedMailDeps } from './connected-mail.js'
-import { CommsCredentialCoordinatorError, loadUserGoogleCommsCredential } from './comms-credential-coordinator.js'
+import { CommsCredentialCoordinatorError } from './comms-credential-coordinator.js'
+import { loadUserGoogleCommsCredential } from './comms-account-selection.js'
 import { mailboxDialOptions, mailboxEndpointsFor } from './mailbox-connection-endpoints.js'
 
 /** Only the messages the human actually opened are marked; later arrivals remain unread. */
