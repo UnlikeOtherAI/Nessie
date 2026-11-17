@@ -166,6 +166,9 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     if (pathname === '/api/agents' || pathname === '/api/agents/all') return []
     if (pathname === '/api/channels') return [channel]
     if (pathname === '/api/projects' || pathname === '/api/teams' || pathname === '/api/users' || pathname === '/api/favorites') return []
+    // The shell's display people and agent identities, as empty as the rosters above.
+    if (pathname === '/api/users/display' || pathname === '/api/agents/identities') return []
+    if (pathname === '/api/news/summary') return { articles: [], notificationsMuted: false, unreadCount: 0 }
     if (pathname === '/api/integrations/products') return []
     if (pathname === '/api/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
@@ -418,6 +421,18 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     })
     if (pathname === `/api/threads/${ids.thread}/read` && method === 'POST') return json({})
 
+    // The shell reads its sidebar and badges as two composites of the answers above (api/src/routes/shell-*.ts).
+    if (pathname === '/api/shell/heartbeat' && method === 'POST') return json({ ok: true })
+    if (pathname === '/api/shell/directory') return json({ refusals: {},
+      people: shellResponse('/api/users/display'), products: shellResponse('/api/integrations/products'),
+      retiredAgentIds: [], channels: shellResponse('/api/channels'), projects: shellResponse('/api/projects'),
+      teams: shellResponse('/api/teams'), favorites: shellResponse('/api/favorites'),
+      personalAssistant: shellResponse('/api/personal-assistant'),
+      agentIdentities: shellResponse('/api/agents/identities') })
+    if (pathname === '/api/shell/attention') return json({ refusals: {}, sessionMe: me, billingAccess: null,
+      summary: shellResponse('/api/alerts/summary'), unreadDirectMessages: shellResponse('/api/direct-messages/unread'),
+      threadActivity: shellResponse('/api/threads/activity'), presence: [], failedWorkflowRuns: [],
+      archiveAccess: { visible: false, canArchive: false }, banner: null, news: shellResponse('/api/news/summary') })
     const shell = shellResponse(pathname)
     if (shell !== undefined) return json(shell)
     unhandled.push({ method, pathname, search: url.search })
