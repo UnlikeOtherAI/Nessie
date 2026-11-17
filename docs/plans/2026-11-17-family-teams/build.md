@@ -262,3 +262,82 @@ also runs in `@nessie/api test:scoped-settings`.
 7. When you finish, drop your database with
    `ssh ondre@Minis.local "docker exec nessie-local-postgres psql -U nessie -d postgres -c 'DROP DATABASE <db>'"`,
    then stop the tunnel.
+
+### Wave 1: address and creation
+
+Branch `family/w1-address`, built on Maxis. The rule is in
+[team hosts](../../standards/team-hosts.md#a-family-has-no-address-of-its-own)
+and [the team model](../../standards/team-model.md#a-family-is-an-organisation-nobody-sees);
+checks are in [focused gates](../../testing/focused-gates/family-address.md).
+
+**The setting.** `NESSIE_FAMILY_ORIGIN`, a bare origin
+(`https://family.nessie.works`; http only on `localhost` and `*.localhost`),
+read by `api/src/lib/family-origin.ts` and refused at start when malformed.
+The app's folder is the constant `INTERFACE_APP_BASE_PATH` (`/app`) in
+`@nessie/schemas`, beside `InterfaceAppSchema`. What it changes and what it
+needs outside the repository is in the
+[configuration reference](../../deployment/configuration.md).
+
+**Creating a family.** `POST /api/teams/organizations` takes an optional
+`interface` (absent is `work`, so a request from an older admin is
+unchanged). With `family` the route refuses a `slug` (`400
+ADDRESS_NOT_CHOSEN`), generates the organisation's label
+(`generated-organisation-address.ts`) and records `teamInterface: "family"`
+on the provisioning ledger's audit row (`provisionOnce`). A retry with the
+same key replays the first result; the same key asking for another interface
+is `409 IDEMPOTENCY_KEY_REUSED`. The response gains `interface`. Billing is
+what any new organisation gets: the dialog sets the detected billing region
+after the switch, as the organisation flow does.
+
+**Where the team becomes a family.** `materializeTeamTargetInTransaction`
+(`api/src/services/team-target.ts`) takes the entering person's UOA subject;
+when it creates the local team it calls `applyProvisionedTeamInterface`
+(`provisioned-team-interface.ts`), which reads the creator's own audit row
+through the `[organizationId, resourceType, resourceId]` index (filed under an
+organisation the creator belongs to) and calls `writeTeamInterface` in the
+same transaction. Somebody other than the creator entering first gets a work
+team; nothing a client sends decides it.
+
+**No host for a family.** `api/src/services/team-app-address.ts`:
+`organisationHasTenantHost`, `teamHasTenantHost` (refusals in
+`/api/hosts/tls-check`, `/api/hosts/resolve`, `/api/hosts/team`,
+`/api/hosts/address?orgId=` and `verifyHandoffTarget`), and
+`resolveTeamAppUrl` / `interfaceAppUrlOfTeam` (the family address for a
+family, in `/api/hosts/address`, `issueTeamAddressHandoff` and the landing's
+tiles and entries, through the new optional `resolveInterfaceAppUrl` dep).
+`readUoaOrganisationInterface` is a sibling of `readUoaTeamInterfaces` in
+`@nessie/team-admin`. The admin's team profile no longer shows a family's
+address (`TeamProfilePage.tsx`).
+
+**The admin under `/app`.** `/api/hosts/resolve` answers the family host with
+`interfaceApp` and `signInOrigin`; `AppProvider.tsx` takes `basePath` as the
+router's basename (no change to `router.tsx`), swaps the manifest for
+`public/family.webmanifest` (`lib/interface-app.ts`) and leaves the service
+worker on its existing basename scope. `externalAuthRedirectUri` is now under
+the basename (`/app/login`). The family host is not the shared entry
+(`ExternalAuthProvider.tsx`), and `HostedBrowserEntry.tsx` keeps a family
+session there and sends a work session to its team's address. nginx's family
+block sends `/app`, `/admin-assets/`, `/illustrations/`, `/family/` and the
+admin's root files to `nessie-admin`; proved in a throwaway `nginx:alpine` on
+Minis.
+
+**Sign-in from the family website.** `admin/src/lib/family-sign-up.ts` reads
+and bounds the website's answers, keeps them in `sessionStorage`
+(`nessie.admin.family-sign-up`) and gives the setup screen
+`readKeptFamilySignUpAnswers()` and `forgetFamilySignUpAnswers()`. The setup
+route is the constant `FAMILY_SETUP_PATH = '/setup'` there: the shell had
+pushed no branch, so the shell must register `/setup` or change this one
+constant. `LoginPage.tsx` launches a family sign-up with `returnPath:
+'/login?intent=family'`, and signed in renders `FamilyEntryStep`
+(`pages/login/FamilyEntrySteps.tsx`): open the person's family, or create one
+named from the answers (or "<name>'s family") and open `/setup`. A new
+person (`firstSignIn: true` on the UOA code exchange, added to
+`POST /api/auth/session` and `SessionPayload`) with no doorway goes to
+`/login?intent=choose-use`, "What will you use Nessie for?". The create
+dialog's Family choice, the renamed doorway "Add a team or a family" and the
+sign-in steps are translated into all seven admin languages.
+
+**Gates.** `test:family-address` on `@nessie/api` and `@nessie/admin`, the
+local UI test `test/create-team-dialog-scope.test.ts` (repaired: it had lacked
+a `ThemeProvider` since 2 November) and the local journey
+`@nessie/admin test:e2e:family-address`.

@@ -1,6 +1,6 @@
 import { createExternalAuthAttempt, ExternalAuthLaunchError, type ExternalAuthAttempt } from './external-auth-diagnostics'
 import { resolveTenantSignInOrganization } from './tenant-sign-in-organization'
-import { appDocumentPath, appRoutePath, sharedBrowserOrigin, teamAddressPath } from './team-path'
+import { appDocumentPath, appRoutePath, currentAppFolder, sharedBrowserOrigin, teamAddressPath } from './team-path'
 import { createApiClient } from './api-client'
 import { loadStoredToken } from './storage'
 import { prepareTenantDocumentNavigation } from './tenant-session-handoff'
@@ -32,7 +32,7 @@ type RnWebViewWindow = Window & {
 export const externalAuthRedirectUri = (): string =>
   isDesktopApp() || isReactNativeWebView()
     ? DESKTOP_REDIRECT_URI
-    : `${window.location.origin}${appDocumentPath('/login')}`
+    : `${window.location.origin}${currentAppFolder()}/login`
 
 export type ExternalSignInOptions = {
   attempt?: ExternalAuthAttempt
