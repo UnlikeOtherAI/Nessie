@@ -69,10 +69,17 @@ for (const [slug, category] of Object.entries(groups)) {
     ...(slug === 'wireframe-authoring' || slug.startsWith('app-release-')
       ? { defaultLoadMode: 'available' } : {}) })
 }
+// One line per document: the file is data, and a document spread over four lines put it past the
+// 500-line cap once the family helpers' skills joined the Sales Director's.
+const serializeSkill = ({ documents, ...rest }) => {
+  const fields = Object.entries(rest).map(([key, value]) => `    ${JSON.stringify(key)}: ${JSON.stringify(value)}`)
+  const pages = documents.map((document) => `      ${JSON.stringify(document)}`).join(',\n')
+  return `  {\n${[...fields, `    "documents": [\n${pages}\n    ]`].join(',\n')}\n  }`
+}
 const output = '// Generated from docs/platform-skills by scripts/generate-platform-skills.mjs.\n'
   + '// Edit the Markdown source, then regenerate. This data is compiled into the API image.\n'
   + 'import type { InitialPlatformSkill } from \'@nessie/knowledge\'\n\n'
-  + `export const INITIAL_PLATFORM_SKILLS: readonly InitialPlatformSkill[] = ${JSON.stringify(corpus, null, 2)}\n`
+  + `export const INITIAL_PLATFORM_SKILLS: readonly InitialPlatformSkill[] = [\n${corpus.map(serializeSkill).join(',\n')}\n]\n`
 const destination = resolve(root, 'api/src/services/platform-skill-seed-data.ts')
 if (process.argv.includes('--check')) {
   // A Windows checkout writes CRLF; the sources are compared as LF, so is this.
