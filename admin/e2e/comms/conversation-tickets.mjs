@@ -84,7 +84,8 @@ const createTicketPage = async (width, height, { failFirstDraft = false } = {}) 
     creates.push(body)
     tickets.unshift({ taskId: body.requestId, projectId: body.projectId, title: body.title, status: 'inbox' })
     return json(route, {
-      id: body.requestId, projectId: body.projectId, boardId: board.id, title: body.title, purpose: body.purpose ?? null,
+      id: body.requestId, projectId: body.projectId, boardId: board.id, title: body.title,
+      purpose: body.purpose ?? null,
       detail: body.detail ?? null, status: 'inbox', priority: body.priority ?? 'medium', labels: [], fieldValues: {},
       type: types.find((type) => type.id === body.typeId) ?? null, createdAt: now, updatedAt: now,
     }, 201)

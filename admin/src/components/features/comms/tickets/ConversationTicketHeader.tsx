@@ -10,7 +10,9 @@ import type { TaskDialogSourceView } from '../../projects/kanban/useTaskDialogCr
 
 export type DraftDestination = { projectId: string; boardId: string | null; boardKey: string }
 export type DraftFailure = 'model' | 'credits' | 'failed'
-export type DraftRequest = (destination: DraftDestination, patchDraft: PatchTaskDraft, instruction?: string) => Promise<void>
+export type DraftRequest = (
+  destination: DraftDestination, patchDraft: PatchTaskDraft, instruction?: string,
+) => Promise<void>
 
 export type DraftState =
   | { status: 'idle' }
@@ -51,16 +53,19 @@ export const ConversationTicketHeader = ({ clientName, state, view, onRequest, o
   const destination = projectId && boardKey ? { projectId, boardId, boardKey } : null
   const empty = !draft.title.trim() && !draft.detail.trim()
 
+  // Starts once per empty ticket, when its board is first known.
   useEffect(() => {
     if (state.status === 'idle' && destination && empty) void onRequest(destination, patchDraft)
-  }, [destination?.boardKey, empty, state.status]) // eslint-disable-line react-hooks/exhaustive-deps -- starts once per empty ticket
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the request and patch are stable per dialog
+  }, [destination?.boardKey, empty, state.status])
 
   // A type is its board's: a draft written for another board keeps no type here.
   const draftedFor = 'boardKey' in state ? state.boardKey : null
   const boardChanged = draftedFor !== null && boardKey !== null && draftedFor !== boardKey
   useEffect(() => {
     if (boardChanged && draft.typeId) patchDraft({ typeId: null })
-  }, [boardChanged]) // eslint-disable-line react-hooks/exhaustive-deps -- clears once per board change
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- clears once per board change
+  }, [boardChanged])
 
   const redraft = () => {
     if (!destination) return
