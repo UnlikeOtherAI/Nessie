@@ -4,6 +4,7 @@ import {
   DEFAULT_TEAM_INTERFACE,
   isAdminActor,
   TeamInterfaceSchema,
+  UiLanguageSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
@@ -51,6 +52,9 @@ const ProvisioningBodySchema = z.object({
 // tenant host (docs/standards/team-hosts.md, "A family has no address of its own").
 const CreateOrganizationBodySchema = ProvisioningBodySchema.extend({
   interface: TeamInterfaceSchema.optional(),
+  // The creator's language, which the names of the team's starting set are
+  // written in (`team-starting-set.ts` in @nessie/team-admin). Absent is English.
+  language: UiLanguageSchema.optional(),
 })
 
 // A further team inside the organisation. `organizationWide` makes it the
@@ -199,6 +203,7 @@ export const registerTeamProvisioningRoutes = (
           slug,
           resourceType: 'organization',
           teamInterface,
+          ...(body.language ? { language: body.language } : {}),
         },
         () => createUoaOrganisation({ name: body.name, slug, ownerUoaSub }, rosterDeps),
       )

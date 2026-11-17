@@ -152,6 +152,8 @@ export const ensureMyDocsSpace = async (
 type ProjectDocumentsSpaceInput = {
   organizationId: string; projectId: string; actorId: string
   consumeAuthority?: (tx: Prisma.TransactionClient) => Promise<void>
+  /** The name a new space is given; an existing space keeps its own. */
+  name?: string
 }
 
 export const ensureProjectDocumentsSpaceInTransaction = async (
@@ -183,7 +185,7 @@ export const ensureProjectDocumentsSpaceInTransaction = async (
   await input.consumeAuthority?.(tx)
   const space = await tx.knowledgeSpace.create({
     data: {
-      name: PROJECT_DOCS_SPACE_NAME,
+      name: input.name ?? PROJECT_DOCS_SPACE_NAME,
       organizationId: input.organizationId,
       projectId: input.projectId,
       visibility: 'project',
