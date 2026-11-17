@@ -119,7 +119,7 @@ export const OutboxReader = ({
           {item.status === 'scheduled' && item.scheduled ? (
             <Notice size="sm" tone="info">
               {/* Only someone who may change it is told to cancel the schedule. */}
-              {item.canChange
+              {canChange
                 ? t('notice.scheduled', { by: someone(item.scheduled.by), when: moment(item.scheduled.at) })
                 : t('notice.scheduledReadOnly', { by: someone(item.scheduled.by), when: moment(item.scheduled.at) })}
             </Notice>
