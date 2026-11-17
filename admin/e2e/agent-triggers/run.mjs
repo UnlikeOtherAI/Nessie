@@ -310,6 +310,8 @@ try {
       assert.equal(body.nextRunAt, undefined, 'a ticket trigger has no schedule')
       assert.deepEqual(body.config, {
         boardId: BOARD,
+        // Serial board research is off unless it is set up (board-research-run.mjs covers it).
+        boardResearch: null,
         endOn: [{ category: 'done' }],
         onAssignment: true,
         typeIds: ['60000000-0000-4000-8000-000000000401'],
