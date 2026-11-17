@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — reconstruit et tient les comptes d’une entreprise à partir de ses justificatifs réels, sous forme de brouillons ou dans leur intégralité.",
       "<strong>Wireframe Designer</strong> — modifie des maquettes filaires cliquables.",
       "<strong>Agent de publication d’applications</strong> — Reprend un processus de publication d’applications ou aide à en créer un. Ouvrez sa conversation dans la liste des agents intégrés. Au premier usage, choisissez les corrections autonomes ou votre validation finale. Connectez les comptes et ordinateurs nécessaires. L’agent vérifie les notes de version, captures, descriptions et la compatibilité de l’API, puis respecte le calendrier et les autorisations convenus. Une nouvelle connexion peut être nécessaire si l’accès expire."
-    ]
+    ],
+    "hire": "La <strong>Boutique d’agents</strong> propose aussi une étagère <strong>Proposés par Nessie</strong> d’agents que votre équipe peut embaucher, comme le <strong>Directeur commercial</strong>. Un agent embauché n’est pas intégré : il rejoint votre équipe comme un agent partagé ordinaire, que vous pouvez modifier. Voir <hire>Embaucher un agent fourni par Nessie</hire>."
   },
   "designer": {
     "title": "Créer un agent avec l’Agent Designer",
@@ -54,11 +55,37 @@
     ],
     "note": "Les outils intégrés sont activés, sauf si vous les désactivez ; les applications connectées et les outils protégés sont désactivés par défaut."
   },
+  "hire": {
+    "title": "Embaucher un agent fourni par Nessie",
+    "intro": "Nessie propose des agents conçus pour un seul travail. Le premier est le <strong>Directeur commercial</strong> : il trouve du travail pour l’entreprise et aide à le remporter, selon la méthode de vente de Nessie. L’embaucher l’ajoute à votre équipe comme un agent partagé dont vous êtes responsable. Vous modifiez ses instructions, son modèle et ses outils comme ceux de n’importe quel agent que vous avez créé.",
+    "steps": [
+      "Utilisez le sélecteur d’équipe pour choisir l’équipe pour laquelle l’agent travaillera.",
+      "Ouvrez <strong>Admin</strong> → <strong>Boutique d’agents</strong>. Une recherche de « sales » dans la boutique affiche aussi la fiche.",
+      "Sur la fiche du <strong>Directeur commercial</strong>, appuyez sur <strong>Embaucher</strong>. La page de l’agent s’ouvre, avec une liste <strong>Pour commencer</strong> dans son onglet <strong>À propos</strong>.",
+      "Parcourez la liste. Chaque ligne ouvre l’endroit où cette étape se règle."
+    ],
+    "doorway": "Vous pouvez aussi commencer depuis un canal Clients. Quand personne sur un canal ne rédige ni ne répond, son sélecteur d’agent propose <strong>Ou embauchez le directeur commercial proposé par Nessie</strong>, tout comme l’étape <strong>Qui répond</strong> d’un chat de site web. Après l’embauche, vous revenez au canal avec le Directeur commercial sélectionné. Choisissez son rôle et appuyez sur <strong>Ajouter l’agent</strong>.",
+    "rowsIntro": "Ce que signifie chaque ligne de <strong>Pour commencer</strong> :",
+    "rows": [
+      "<strong>Ajoutez-le à la conversation d’un projet pour que l’équipe puisse lui confier du travail</strong> — votre équipe confie son travail au Directeur commercial dans la conversation d’un projet. Un propriétaire ou un administrateur de l’organisation l’y ajoute.",
+      "<strong>Donnez-lui un rôle sur un canal Clients</strong> — avec un rôle sur un canal, il lit ce canal ; avec un rôle qui rédige ou répond, il répond aux clients à cet endroit. Un responsable du canal donne le rôle. Quand la ligne indique que le rôle doit être renouvelé, ouvrez le canal et renouvelez-le.",
+      "<strong>Autorisez-le à faire des recherches</strong> — lui permet de faire des recherches sur des entreprises et des marchés. Un propriétaire ou un administrateur de l’organisation l’autorise sur la page du service de recherche. Quand la recherche n’est pas activée pour l’équipe, la ligne indique de l’activer d’abord.",
+      "<strong>Connectez les fiches clients de votre équipe</strong> — l’équipe choisit où ses fiches clients sont conservées. Affichée tant que ce choix n’est pas fait.",
+      "<strong>Autorisez cet agent à lire les fiches clients</strong> — active l’outil qui lit les fiches clients. Un propriétaire ou un administrateur de l’organisation le fait ; la ligne ouvre l’interrupteur dans l’onglet Accès de l’agent."
+    ],
+    "rowsAfter": "Une ligne que vous ne pouvez pas traiter vous-même indique qui le peut, et n’a pas de lien. Quand toutes les lignes sont faites, la liste est remplacée par une seule ligne : <strong>Prêt.</strong> <strong>Ouvrez la conversation de son projet pour lui confier du travail.</strong>",
+    "notes": [
+      "Tant que Nessie n’a pas publié la méthode de vente dont le Directeur commercial s’inspire, sa fiche indique <strong>Le Directeur commercial n’est pas encore disponible. Nessie doit d’abord publier sa méthode de vente.</strong> Il ne peut pas être embauché d’ici là.",
+      "Une équipe a un seul Directeur commercial. Une fois embauché, la fiche indique <strong>Dans cette équipe</strong> et l’ouvre. Si un autre agent de l’équipe porte déjà son nom, renommez cet agent et embauchez à nouveau.",
+      "Embaucher n’active aucun outil protégé. La recherche, les fiches clients, un navigateur et le reste sont accordés par les personnes qui les accordent d’habitude.",
+      "Il lit sa méthode de vente au début de chaque tâche. Si la méthode est retirée, il ne peut plus commencer de tâche tant qu’elle n’est pas publiée de nouveau."
+    ]
+  },
   "page": {
     "title": "La page de l’agent",
     "intro": "Tout ce qui concerne un agent se trouve sur sa page, dans six onglets. La personne qui gère l’agent le modifie sur place, et chaque modification est enregistrée au moment où elle est faite ; toute autre personne voit les mêmes onglets en lecture seule.",
     "items": [
-      "<strong>À propos</strong> — tout ce qui demande votre attention, son nom et sa courte description, ses instructions, son modèle et l’endroit où il travaille.",
+      "<strong>À propos</strong> — tout ce qui demande votre attention, son nom et sa courte description, ses instructions, son modèle et l’endroit où il travaille. Un agent embauché depuis <strong>Proposés par Nessie</strong> affiche aussi <strong>Pour commencer</strong> ici.",
       "<strong>Compétences</strong> — les compétences qui guident son travail.",
       "<strong>Tâches à faire</strong> — des listes de contrôle réutilisables qu’il parcourt, lorsque les tâches à faire sont activées.",
       "<strong>Sous-agents</strong> — les spécialistes à qui il peut confier du travail.",
@@ -80,6 +107,15 @@
       "Ne mettez jamais de secrets dans les instructions ni dans les documents : toute personne qui peut lire les documents de l’agent peut les lire."
     ]
   },
+  "skills": {
+    "title": "Donnez-lui des compétences",
+    "intro": "Une compétence est un ensemble d’instructions publié pour un type de travail, comme la méthode de vente de Nessie. L’onglet <strong>Compétences</strong> de l’agent liste les compétences qu’il peut utiliser, chacune avec deux interrupteurs.",
+    "items": [
+      "<strong>… peut l’utiliser</strong>, avec le nom de l’agent — l’agent sait que la compétence existe et l’ouvre quand une tâche en a besoin.",
+      "<strong>La lire au début de chaque tâche</strong> — l’agent reçoit la page principale de la compétence au début de chaque tâche. Une compétence peut avoir d’autres pages. L’agent en reçoit les noms et ne lit une page que si la tâche en a besoin."
+    ],
+    "note": "Une compétence lue au début de chaque tâche doit donc réunir sur sa page principale ce dont chaque tâche a besoin. Si une compétence réglée pour être lue au début de chaque tâche est retirée, l’agent ne peut plus commencer de tâche tant qu’elle n’est pas publiée de nouveau."
+  },
   "access": {
     "title": "Choisir ce qu’il peut utiliser",
     "intro": "Ouvrez l’onglet <strong>Avancé</strong> de l’agent et choisissez <strong>Accès</strong>. Chaque interrupteur est enregistré au moment où vous l’actionnez, et l’interrupteur propre à une section active ou désactive toute la section.",
@@ -89,7 +125,8 @@
       "<strong>Sessions de programmation</strong> — des autorisations distinctes pour lire et contrôler les sessions. Activer une autorisation ne rend pas disponible une opération non prise en charge.",
       "<strong>Navigateur dans le cloud</strong> — permet à l’agent d’utiliser des sites web dans le navigateur de l’équipe. Un propriétaire ou administrateur de l’organisation l’active. Voir <browsers>agents avec navigateurs</browsers>.",
       "<strong>E-mail</strong> — donne à l’agent sa propre adresse e-mail.",
-      "<strong>Ordinateurs, applications et recherche</strong> — les ordinateurs sur lesquels il peut travailler se choisissent dans l’onglet <strong>Agents</strong> de chaque ordinateur, les applications connectées dans <strong>Agents avec accès</strong> de chaque application, et la recherche sur la page du service de recherche. Chaque ligne y renvoie."
+      "<strong>Ordinateurs, applications et recherche</strong> — les ordinateurs sur lesquels il peut travailler se choisissent dans l’onglet <strong>Agents</strong> de chaque ordinateur, les applications connectées dans <strong>Agents avec accès</strong> de chaque application, et la recherche sur la page du service de recherche. Chaque ligne y renvoie.",
+      "<strong>Canaux Clients</strong> — chaque canal Clients sur lequel l’agent se trouve dans cette équipe : son type, le rôle de l’agent, si l’agent a des instructions pour ce canal et, pour un chat de site web, les dossiers à partir desquels il répond et les réponses automatiques du jour. Chaque ligne ouvre la page du canal, où le rôle et les instructions se modifient. La section indique aussi : « Quand il répond aux visiteurs du site, cet agent ne peut utiliser que les dossiers de réponses choisis et les outils de réponse aux clients. »"
     ],
     "check": "<strong>Vérifier l’accès</strong> explique simplement ce que l’agent peut atteindre et pourquoi.",
     "protected": "Le navigateur dans le cloud, les projets et les autres outils protégés sont accordés par un propriétaire ou administrateur de l’organisation.",
@@ -223,7 +260,7 @@
   "words": {
     "title": "Le sens des termes",
     "items": [
-      "<strong>Fourni par Nessie</strong> — un agent intégré. Vous pouvez consulter sa page, mais sa configuration ne change que lorsque Nessie est mis à jour.",
+      "<strong>Fourni par Nessie</strong> — sur un agent : un agent intégré. Vous pouvez consulter sa page, mais sa configuration ne change que lorsque Nessie est mis à jour. Dans la Boutique d’agents : l’étagère d’agents que votre équipe peut embaucher et qui deviennent ensuite ceux de votre équipe.",
       "<strong>Privé</strong> / <strong>Partagé</strong> — qui peut voir et utiliser l’agent.",
       "<strong>Possédé par vous</strong> / <strong>Propriété de l’équipe</strong> — qui peut le modifier.",
       "<strong>Auxiliaire</strong> — un agent temporaire qu’un autre agent a lancé pour une partie de son travail.",

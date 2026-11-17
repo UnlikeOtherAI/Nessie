@@ -1,0 +1,80 @@
+{
+  "intro": "Stránka Lidé ukazuje, kdo je v týmu, ve kterém pracujete. Odtud pozvete nového člověka a sledujete pozvání, která ještě čekají. Vlastníci a správci organizace tady spravují i všechny ostatní lidi v organizaci.",
+  "sections": {
+    "where": {
+      "title": "Kde to najdete",
+      "items": [
+        "<strong>Admin</strong> v levém panelu → <strong>Lidé</strong>.",
+        "<strong>Admin</strong> → <strong>Přehled</strong>: pokud čekají pozvání, jejich řádek otevře Lidé na záložce <strong>Nevyřízená pozvání</strong>."
+      ],
+      "after": [
+        "Stránka vždy ukazuje tým, ve kterém pracujete. Chcete-li vidět lidi jiného týmu, přepněte se do něj přepínačem týmů a otevřete Lidé znovu."
+      ]
+    },
+    "team": {
+      "title": "Zjistěte, kdo je v týmu",
+      "text": [
+        "<strong>Členové</strong> ukazuje všechny v týmu s jejich e-mailovou adresou a rolí v týmu."
+      ],
+      "steps": [
+        "Stiskněte člověka a otevřete jeho profil.",
+        "Změňte hodnotu <strong>Role</strong>, nebo stiskněte <strong>Odebrat z týmu</strong>. Opustí pouze tento tým; jeho ostatní týmy se nezmění."
+      ],
+      "after": [
+        "Tyto ovládací prvky uvidíte jen tehdy, když smíte měnit členy týmu."
+      ]
+    },
+    "invite": {
+      "title": "Pozvěte někoho",
+      "steps": [
+        "Stiskněte <strong>Pozvat lidi</strong>.",
+        "Zvolte <strong>Z organizace</strong> a vyhledejte jméno, nebo zvolte <strong>Pozvat e-mailem</strong> a zadejte adresu.",
+        "Vyberte osobu, nebo stiskněte <strong>Odeslat pozvání</strong>. Někdo, kdo je již v organizaci, se do týmu připojí hned. Někdo nový dostane e-mail s odkazem na připojení."
+      ],
+      "after": [
+        "Pozvání zůstává na záložce <strong>Nevyřízená pozvání</strong>, dokud není přijato. Otevřete je tam a stiskněte <strong>Poslat znovu</strong>, nebo <strong>Zrušit pozvání</strong>.",
+        "Nová osoba potřebuje placené místo. Viz <billing>Místa a pozvánky</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Spravujte všechny v organizaci",
+      "text": [
+        "Vlastníci a správci organizace mají ještě jednu záložku, <strong>Všichni v organizaci</strong>. Ukazuje každého člověka s jeho rolí v organizaci a s týmy, ve kterých je."
+      ],
+      "steps": [
+        "Otevřete záložku <strong>Všichni v organizaci</strong> a stiskněte člověka.",
+        "Změňte hodnotu <strong>Role v organizaci</strong>, nebo zvolte jeho týmy pod <strong>Přístup k týmům</strong>.",
+        "Stiskněte <strong>Deaktivovat v organizaci</strong>, čímž pozastavíte jeho přístup do všech týmů. Později ho můžete znovu aktivovat."
+      ],
+      "after": [
+        "Vlastníkům a správcům ukazuje záložka <strong>Nevyřízená pozvání</strong> pozvání všech týmů v organizaci, každé s názvem jeho týmu."
+      ]
+    },
+    "inactive": {
+      "title": "Zobrazit neaktivní lidi",
+      "text": [
+        "Lidé, jejichž přístup je pozastaven, nejsou v seznamech. Chcete-li je vidět, zapněte <strong>Zobrazit neaktivní</strong> na konci řádku záložek, na záložce <strong>Členové</strong> nebo <strong>Všichni v organizaci</strong>. Seznam pak místo aktivních lidí ukáže deaktivované.",
+        "Chce-li někomu vlastník nebo správce vrátit přístup, zapne přepínač, otevře danou osobu na záložce <strong>Všichni v organizaci</strong> a stiskne <strong>Znovu aktivovat v organizaci</strong>."
+      ]
+    },
+    "words": {
+      "title": "Co znamenají tyto pojmy",
+      "items": [
+        "<strong>Členové</strong> — lidé v týmu, ve kterém pracujete.",
+        "<strong>Nevyřízená pozvání</strong> — pozvání, která zatím nikdo nepřijal.",
+        "<strong>Všichni v organizaci</strong> — každý člověk v každém týmu. Pouze vlastníci a správci.",
+        "<strong>Zobrazit neaktivní</strong> — místo aktivních lidí ukáže deaktivované.",
+        "<strong>Deaktivovaný</strong> — tato osoba nemůže používat žádný tým v organizaci, dokud nebude znovu aktivována.",
+        "<strong>Vlastník</strong>, <strong>Správce</strong>, <strong>Člen</strong>, <strong>Čtenář</strong> — role osoby v týmu nebo v organizaci."
+      ]
+    },
+    "good": {
+      "title": "Dobré vědět",
+      "items": [
+        "Týmy jsou oddělené. Stránka Lidé ukazuje vždy jeden tým a celou organizaci vidí jen vlastníci a správci.",
+        "Odebrání někoho z týmu ho neodebere z organizace.",
+        "Vlastníka organizace nelze deaktivovat."
+      ]
+    }
+  }
+}

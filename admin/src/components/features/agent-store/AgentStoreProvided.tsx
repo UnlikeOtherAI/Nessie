@@ -173,7 +173,7 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly NessieRecruitKey[
                     <RecruitWords>
                       <span>{copy.summary}</span>
                       {/* A reader who may not hire is told why there is no button. */}
-                      {recruit.available
+                      {recruit.hireAccessRequired ? <span>{t('shelf.accessRequired')}</span> : recruit.available
                         ? <span>{recruit.canHire ? t('shelf.beforeHire') : t('shelf.cannotHire')}</span>
                         : <RecruitUnavailable recruit={recruit} sentence={copy.unavailable} />}
                     </RecruitWords>

@@ -495,7 +495,13 @@
       "residencyTitle": "Where models run",
       "homepageConfigured": "{{homepage}}",
       "homepageDefault": "{{homepage}} (default)",
-      "switchTeam": "These are {{team}}’s settings. Switch to {{team}} to see and change them."
+      "switchTeam": "These are {{team}}’s settings. Switch to {{team}} to see and change them.",
+      "onlyOrgAdminPolicy": "Only an organization administrator sees or sets this policy.",
+      "accessCheckFailed": "Your organization access could not be checked. Try again in a moment.",
+      "checkingPolicy": "Checking who may see this policy…",
+      "ownerModels": "Only the organization owner or admin chooses the organization’s models.",
+      "ownerKeys": "Only the organization owner or admin manages keys.",
+      "adminsConnections": "Only organization owners and admins manage company connections."
     },
     "inOrganization": "a team in {{organization}}",
     "inOrganizationTitle": "A team in {{organization}}",
@@ -596,9 +602,7 @@
     "accessCheckFailed": "We couldn’t check whether you’re an organization admin. Try again in a moment.",
     "adminOnlyPage": "Only organization admins can see this page.",
     "removeLogo": "Remove",
-    "logoPermission": "Only organization owners and admins can change the logo.",
-    "chooseAnotherScope": "This scope is unavailable. Choose another.",
-    "teamScopeUnavailable": "This team could not be found. Choose another team."
+    "logoPermission": "Only organization owners and admins can change the logo."
   },
   "security": {
     "nessieMcp": "Nessie MCP",
@@ -654,10 +658,6 @@
       "project": "Project",
       "team": "Team",
       "organization": "Organization"
-    },
-    "tabs": {
-      "active": "Active",
-      "revoked": "Revoked"
     },
     "intro": "Secrets available to you.",
     "cascade": "Higher-level secrets can override these values.",
@@ -717,7 +717,8 @@
       "project": "A project",
       "team": "This team",
       "organization": "The whole organization"
-    }
+    },
+    "showRevoked": "Show revoked"
   },
   "pairedAgents": {
     "lifecycle": {
@@ -914,12 +915,10 @@
     "advanced": "Advanced settings"
   },
   "members": {
-    "active": "Active",
     "activeMembers": "Active members",
     "pendingInvitations": "Pending invitations",
     "pending": "Pending",
     "deactivatedMembers": "Deactivated members",
-    "inactive": "Inactive",
     "automaticLogins": "Automatic logins",
     "access": "Access",
     "invitePeople": "Invite people",
@@ -1108,7 +1107,10 @@
       "cancelled": "Canceled",
       "revoked": "Revoked"
     },
-    "teamNotLinked": "{{team}} is not connected to UnlikeOtherAI. Reconnect it to see its members."
+    "teamNotLinked": "{{team}} is not connected to UnlikeOtherAI. Reconnect it to see its members.",
+    "everyone": "Everyone in the organization",
+    "everyoneCompact": "Everyone",
+    "showInactive": "Show inactive"
   },
   "automaticMembership": {
     "copied": "Copied",
@@ -1221,17 +1223,6 @@
   },
   "overhaul": {
     "addToTeamFailed": "Couldn’t add them to this team. Try again."
-  },
-  "adminScope": {
-    "organisation": "Organization",
-    "onlyOrgAdminPolicy": "Only an organization administrator sees or sets this policy.",
-    "accessCheckFailed": "Your organization access could not be checked. Try again in a moment.",
-    "checkingPolicy": "Checking who may see this policy…",
-    "ownerModels": "Only the organization owner or admin chooses the organization’s models.",
-    "ownerKeys": "Only the organization owner or admin manages keys.",
-    "adminsConnections": "Only organization owners and admins manage company connections.",
-    "ownerLocalPeople": "Only the organization owner or admin manages the people on this install.",
-    "adminsPeople": "Only organization administrators see everyone in it."
   },
   "ownership": {
     "action": "Hand over ownership",

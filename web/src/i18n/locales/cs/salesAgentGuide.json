@@ -38,7 +38,7 @@
       },
       {
         "term": "Nástroje fronty K odeslání",
-        "meaning": "<strong>Připravit zprávy zákazníkům</strong>, <strong>Číst vrácené zprávy</strong> a <strong>Přepsat zprávy zákazníkům</strong>. Ukládají zprávy do fronty K odeslání; žádný z nich neodesílá."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> a <strong>Rewrite Client Messages</strong>. Ukládají zprávy do K odeslání, čtou v něm všechny seznamy a přepisují to, co pošlete zpět; žádný z nich neodesílá."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "CRM vašeho týmu. Viz <crm>Kontakty a CRM</crm>.",
       "E-mailový kanál nebo telefonní číslo v Klientech, ze kterých zprávy odejdou. Viz <channels>Zákaznické kanály</channels>.",
       "Vlastníka nebo správce organizace, kterému předáte nástroje, které mohou udělit jen oni."
+    ]
+  },
+  "hire": {
+    "title": "Nebo najměte obchodního ředitele",
+    "text": [
+      "Místo vytvoření vlastního agenta v dalším kroku můžete najmout <strong>Obchodního ředitele</strong>, kterého nabízí Nessie. Pracuje podle obchodní metody Nessie, kterou čte na začátku každého úkolu. Stane se běžným sdíleným agentem vašeho týmu a můžete ho měnit."
+    ],
+    "steps": [
+      "Otevřete <strong>Admin</strong> › <strong>Agent Store</strong> a v části <strong>Od Nessie</strong> stiskněte <strong>Najmout</strong> na kartě <strong>Obchodní ředitel</strong>.",
+      "Na jeho stránce projděte <strong>Začínáme</strong>: přidejte ho do konverzace projektu, dejte mu roli v kanálu v Klientech, povolte mu průzkum a čtení záznamů klientů. Každý řádek otevře místo, kde se to nastavuje.",
+      "Pak mu dejte seznam v Dokumentech a úkol, jako v krocích níže."
+    ],
+    "after": [
+      "Dokud Nessie nezveřejní obchodní metodu, karta říká, že Obchodní ředitel zatím není k dispozici, a nelze ho najmout. Více o najímání a o každém řádku: <hire>Najměte agenta od Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Otevřete <strong>Admin</strong> › <strong>Klienti</strong> a e-mailový kanál nebo telefonní číslo, ze kterých zprávy odejdou.",
       "Pod <strong>Agenti</strong> stiskněte <strong>Vybrat agenta</strong> a zvolte ho. U e-mailového kanálu zvolte <strong>Na vyžádání</strong>: „Čte a připravuje koncepty, když je požádán. Zkontrolujte e-mail a stiskněte Odeslat sami.“ Na ostatních kanálech se stejná role jmenuje <strong>Pomáhá na vyžádání</strong>.",
       "Stiskněte <strong>Přidat agenta</strong>. Ponechte každého agenta, který už na kanál odpovídá; tento jen pomáhá na vyžádání.",
-      "Na záložce <strong>Přístup</strong> agenta vyhledejte mezi nástroji výraz <strong>klient</strong> a zkontrolujte, že jsou zapnuté <strong>Připravit zprávy zákazníkům</strong>, <strong>Číst vrácené zprávy</strong> a <strong>Přepsat zprávy zákazníkům</strong>."
+      "Na záložce <strong>Přístup</strong> agenta vyhledejte mezi nástroji výraz <strong>client</strong> a zkontrolujte, že jsou zapnuté <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> a <strong>Rewrite Client Messages</strong>."
     ],
     "after": [
       "Nástroje a kanál jsou dva oddělené kroky. Když jsou nástroje zapnuté, ale agent není na kanálu, nemá odkud připravovat zprávy.",
@@ -151,7 +165,7 @@
       "Upravte znění, pokud chcete, a pak ji odešlete, naplánujte, nebo ji nechte na člověka, který na tomto kanálu odpovídá."
     ],
     "after": [
-      "Špatná slova? <strong>Poslat zpět agentovi…</strong> s poznámkou. Agent ji přečte pomocí <strong>Číst vrácené zprávy</strong> a vrátí přepis označený <strong>Přepsáno</strong>.",
+      "Špatná slova? <strong>Poslat zpět agentovi…</strong> s poznámkou. Agent ji přečte pomocí <strong>Read The Outbox</strong> a vrátí přepis označený <strong>Přepsáno</strong>.",
       "Špatné důkazy, například špatný řádek nebo špatná firma? Přepis mění jen předmět, text a důvod, ne důkazy. Stiskněte <strong>Přeskočit</strong>, řekněte agentovi, co bylo špatně, a požádejte ho, aby připravil náhradu jako nový požadavek, a ve svém důvodu uvedl, kterou zprávu nahrazuje. Starý požadavek už tu adresu drží a nepřijme ji podruhé. Přeskočená zpráva zůstane pod <strong>Přeskočené</strong>; je odložena, ne smazána."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Dobré vědět",
     "items": [
-      "Příprava neodesílá nic. Její zprávy může odeslat jen osoba, která na tom kanálu může odpovídat.",
+      "Příprava neodesílá nic. K odeslání může číst každý v týmu, ale zprávy z něj může odeslat jen osoba, která na tom kanálu může odpovídat.",
       "<strong>Zkontrolovat přístup</strong> na záložce <strong>Přístup</strong> agenta srozumitelně říká, čeho může dosáhnout a proč.",
       "Výzkum agenta běží na jeho modelu a čerpá kredity vašeho týmu, pokud jeho model neběží na vašem počítači: viz <localModels>Modely AI na vašich vlastních počítačích</localModels>.",
-      "Zprávy ve frontě K odeslání jsou určeny vždy jedné osobě. Chcete-li poslat stejnou zprávu celému seznamu, použijte dávku oslovení: viz <outreach>Oslovování a fronta K odeslání</outreach>."
+      "Zprávy ve frontě K odeslání jsou určeny vždy jedné osobě. Chcete-li poslat stejnou zprávu celému seznamu, použijte dávku oslovení: viz <outreach>Oslovování a fronta K odeslání</outreach>.",
+      "Agent čte K odeslání svých kanálů ve všech seznamech, včetně toho, co bylo odesláno, zda to dorazilo a zda zákazník odpověděl. Jeho plánovaná práce může číst i Klienty, takže týdenní kontrola nepotřebuje nikoho u toho.",
+      "K odeslání obsahuje e-maily a textové zprávy. První zpráva firmě na Facebooku nebo Instagramu odchází místo toho z prohlížeče týmu, zatímco jste s agentem v konverzaci projektu. Agent vám ukáže účet i přesná slova a odešle je, až když souhlasíte. Nessie se před odesláním neptá znovu, proto si slova přečtěte, než souhlasíte. Posílá jednu zprávu po druhé, nikdy hromadně ani podle plánu. Prohlížeč týmu potřebuje oprávnění od vlastníka nebo správce: viz <browsers>Agenti s prohlížeči</browsers>."
     ]
   }
 }

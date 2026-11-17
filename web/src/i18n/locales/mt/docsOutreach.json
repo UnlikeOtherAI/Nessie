@@ -77,7 +77,9 @@
     ],
     "after": [
       "Mhux sewwa? <strong>Ibgħat lura lill-aġent…</strong> jitlob kitba mill-ġdid bin-nota tiegħek, li tista’ tapplika għal kull messaġġ mill-istess talba. <strong>Aqbeż</strong> iqiegħed wieħed fil-ġenb; <strong>Irrevedi mill-ġdid</strong> iġibu lura.",
-      "Biex tistabbilixxi aġent li jirriċerka lista ta’ kumpaniji u jħejji messaġġ għal kull waħda, ara <salesAgent>Waqqaf aġent għar-riċerka tal-bejgħ</salesAgent>."
+      "Biex tistabbilixxi aġent li jirriċerka lista ta’ kumpaniji u jħejji messaġġ għal kull waħda, ara <salesAgent>Waqqaf aġent għar-riċerka tal-bejgħ</salesAgent>.",
+      "Kulħadd fit-tim jista’ jaqra l-Outbox. Biex tibgħat messaġġ teħtieġ persuna li twieġeb fuq il-kanal tiegħu.",
+      "Aġent fuq il-kanal jaqra l-Outbox ukoll, f’kull lista: dak li jistenna rieżami, dak skedat, dak mibgħut u dak maqbuż. Għal messaġġ mibgħut jara jekk intbagħatx u jekk inqarax, u jekk il-klijent kitibx minn dakinhar."
     ],
     "figure": {
       "alt": "L-Outbox, b’lista ta’ emails mħejjija għar-reviżjoni u wieħed miftuħ ħdejha: l-email l-ewwel, imbagħad għaliex l-aġent għażel dik il-persuna.",

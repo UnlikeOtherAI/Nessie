@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import { ensureCanonicalAgentCore, type KnowledgeProvider } from '@nessie/knowledge'
-import { attributionFromActorContext, type FileService } from '@nessie/runtime'
+import { attributionFromActorContext, isAgentAccessibleToActor, type FileService } from '@nessie/runtime'
 import type {
   AuthorizedActionContext,
   NessieRecruitHired,
@@ -26,7 +26,7 @@ import { findHiredRecruitAgent, readNessieRecruitSetup, type NessieRecruitSetupD
  * so the agent starts with the ordinary defaults and never with an
  * explicit-grant tool; those are the setup list's rows. A new agent is made
  * only while the recruit's skill is published. A second hire in the same team
- * opens the first.
+ * opens the first when the person can access it.
  */
 
 export type NessieRecruitDeps = NessieRecruitSetupDeps & {
@@ -55,10 +55,12 @@ export const listNessieRecruits = async (
         : Promise.resolve(null),
       readRecruitSkillPublication(prisma, recruit),
     ])
+    const accessRequired = hired !== null && !(await isAgentAccessibleToActor(prisma, actor, hired.id))
     return {
       available: skill.published,
-      canHire,
-      hiredAgentId: hired?.id ?? null,
+      canHire: canHire && !accessRequired,
+      hiredAgentId: accessRequired ? null : hired?.id ?? null,
+      ...(accessRequired ? { hireAccessRequired: true } : {}),
       key: recruit.key,
       skillReview: reviewer && !skill.published ? { skillId: skill.skillId } : null,
     }
@@ -127,6 +129,12 @@ export const hireNessieRecruit = async (
   const { agent, created } = hired
     ? { agent: hired, created: false }
     : await createRecruitAgent(prisma, actor, recruit, place)
+
+  // Includes an existing agent returned after another hire won the create race.
+  // Refuse before provisioning documents or returning an inaccessible target.
+  if (!created && !(await isAgentAccessibleToActor(prisma, actor, agent.id))) {
+    throw new NessieRecruitError('RECRUIT_HIRE_REFUSED', 'You cannot access this team’s existing agent.')
+  }
 
   // Idempotent: a complete core is left alone, so a hire that failed after the
   // agent committed finishes its documents on the next press.

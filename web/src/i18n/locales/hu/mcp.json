@@ -133,5 +133,32 @@
         "A csatlakozási kapcsoló egy szervezeti szintű beállítás. Csapat- vagy személyes felülbírálatot ma még sem egy csapat, sem egy személy nem állíthat be."
       ]
     }
+  },
+  "officialConnectors": {
+    "heading": "Hivatalos csatlakozók",
+    "intro": "A Nessie néhány szolgáltatáshoz hivatalos csatlakozót kínál. Az <strong>Apps</strong> részben találja és kezelheti őket; ezek a lépések az Odoo és a Google Analytics csatlakozót ismertetik.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Csatlakoztasson egy Odoo-fiókot, hogy az ügynök kapcsolatokat, termékeket és értékesítési rendeléseket olvashasson. A kapcsolat csak olvasási jogú, a hozzáférést pedig az Odoo-fiók engedélyei határozzák meg.",
+      "where": "Nyissa meg az <strong>Apps</strong> részt, keresse meg a <strong>Verified by Nessie</strong> polcot, és válassza az <strong>Odoo</strong> lehetőséget. Nézze át a részleteket, válassza ki, ki használhatja a kapcsolatot, majd erősítse meg a <strong>Connect Odoo</strong> műveletet.",
+      "before": "Használjon Odoo 19-es vagy újabb verziót külső API-hozzáféréssel. Az Odoo Online használatához Custom csomag szükséges. Hozzon létre API-kulcsot a <strong>Preferences → Account Security → New API Key</strong> helyen. Lásd az <odooApi>Odoo külső JSON-2 API-útmutatóját</odooApi>. Készítse elő az Odoo-webhely HTTPS-címét. Az adatbázis nevét csak akkor adja meg, ha a kiszolgáló kéri.",
+      "steps": [
+        "Válassza az <strong>Add the key</strong> lehetőséget.",
+        "Projekt- vagy csatornakapcsolatnál válassza a <strong>Shared key</strong> lehetőséget, hogy a hozzáférést kapott ügynökök használhassák. A <strong>Personal key</strong> csak az Ön nevében futó munkamenetekben működik. Adja meg az Odoo-webhely HTTPS-címét, szükség esetén az adatbázis nevét és az API-kulcsot, majd válassza a <strong>Save key</strong> lehetőséget.",
+        "Miután a Nessie ellenőrizte a kapcsolatot, az a kiválasztott kör számára használatra kész."
+      ],
+      "goodToKnow": "Az API-kulcsot csak a maszkolt mezőbe írja be, beszélgetésbe soha. Az ügynökök az Odoo-fiók engedélyei szerint olvashatnak kapcsolatokat, termékeket és értékesítési rendeléseket, de nem módosíthatják az Odoo rekordjait. Az <strong>Accounts</strong> részben újracsatlakozhat, frissíthet vagy leválaszthatja a fiókot. A személyes kapcsolat az Ön futásaiban elérhető az ügynököknek, kivéve, ha megtagadja a hozzáférést. Projekt- vagy csatornakapcsolat esetén az <strong>Agents with access</strong> részen adjon hozzáférést az egyes ügynököknek."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Csatlakoztassa a Google Analytics 4-et, hogy az ügynök tulajdonságadatokat, jelentéseket és valós idejű aktivitást olvashasson. A Nessie csak olvasási hozzáférést kér.",
+      "where": "Nyissa meg az <strong>Apps</strong> részt, keresse meg a <strong>Verified by Nessie</strong> polcot, és válassza a <strong>Google Analytics</strong> lehetőséget. Nézze át a részleteket, válassza ki, ki használhatja a kapcsolatot, majd erősítse meg a <strong>Connect Google Analytics</strong> műveletet.",
+      "before": "Jelentkezzen be olyan Google-fiókkal, amely olvashatja a szükséges GA4-tulajdonságokat. Ha a bejelentkezés nem érhető el, kérje meg a Nessie-rendszergazdát a Google Analytics-kapcsolat beállítására.",
+      "steps": [
+        "Jelentkezzen be a Google-ba, és hagyja jóvá a Google Analytics csak olvasási hozzáférését.",
+        "Miután a Nessie ellenőrizte a kapcsolatot, az a kiválasztott kör számára használatra kész."
+      ],
+      "goodToKnow": "A kapcsolat nem módosíthatja az Analytics beállításait vagy adatait. Az <strong>Accounts</strong> részben frissítheti a hozzáférést vagy leválaszthatja a fiókot. A személyes kapcsolat az Ön futásaiban elérhető az ügynököknek, kivéve, ha megtagadja a hozzáférést. Projekt- vagy csatornakapcsolat esetén az <strong>Agents with access</strong> részen adjon hozzáférést az egyes ügynököknek. A projekt- vagy csatornakapcsolat nem osztja meg az Ön Google-bejelentkezését; mindenkinek, akinek a futása használja, a saját Google-fiókját kell csatlakoztatnia."
+    }
   }
 }

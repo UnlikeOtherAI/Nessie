@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — bir şirketin defterlerini gerçek kayıtlarından yeniden oluşturur ve tutar; taslak olarak ya da tamamen.",
       "<strong>Wireframe Designer</strong> — tıklanabilir wireframe’leri düzenler.",
       "<strong>App Release Agent</strong> — Mevcut uygulama yayımlama sürecini devralır veya yeni bir süreç oluşturmaya yardımcı olur. Yerleşik ajanlar listesinden görüşmeyi açın. İlk kullanımda bağımsız düzeltmeleri veya son onayınızı seçin. Gerekli hesapları ve bilgisayarları bağlayın. Ajan sürüm notlarını, ekran görüntülerini, açıklamaları ve API uyumluluğunu denetler; kararlaştırılan takvime ve yayımlama izinlerine uyar. Erişim süresi dolarsa yeniden oturum açmanız gerekebilir."
-    ]
+    ],
+    "hire": "<strong>Agent Store</strong> ayrıca ekibinizin işe alabileceği ajanların bulunduğu bir <strong>Nessie tarafından sağlanır</strong> rafına sahiptir; örneğin <strong>Satış Direktörü</strong>. İşe alınan ajan yerleşik değildir: ekibinize sıradan bir paylaşılan ajan olarak katılır ve onu değiştirebilirsiniz. Bkz. <hire>Nessie’nin sağladığı bir ajanı işe alın</hire>."
   },
   "designer": {
     "title": "Agent Designer ile bir ajan oluşturun",
@@ -54,11 +55,37 @@
     ],
     "note": "Yerleşik araçlar siz kapatmadıkça açık başlar; bağlı uygulamalar ve korumalı araçlar ise kapalı başlar."
   },
+  "hire": {
+    "title": "Nessie’nin sağladığı bir ajanı işe alın",
+    "intro": "Nessie, tek bir iş için hazırlanmış ajanlar sağlar. İlki <strong>Satış Direktörü</strong>: Nessie’nin satış yöntemini izleyerek işletme için iş bulur ve kazanmaya yardım eder. İşe alındığında ekibinize sahibi olduğunuz paylaşılan bir ajan olarak eklenir. Talimatlarını, modelini ve araçlarını kendi oluşturduğunuz bir ajanınki gibi değiştirirsiniz.",
+    "steps": [
+      "Ajanın çalışacağı ekibi ekip değiştiriciyle seçin.",
+      "<strong>Admin</strong> → <strong>Agent Store</strong>’u açın. Mağazada “sales” araması da kartı gösterir.",
+      "<strong>Satış Direktörü</strong> kartında <strong>İşe al</strong>’a basın. Ajanın sayfası açılır; <strong>Hakkında</strong> sekmesinde bir <strong>Başlarken</strong> listesi vardır.",
+      "Listeyi sırayla uygulayın. Her satır, o adımın ayarlandığı yeri açar."
+    ],
+    "doorway": "Bir Clients kanalından da başlayabilirsiniz. Bir kanalda kimse taslak hazırlamıyor veya yanıtlamıyorsa ajan seçici <strong>Veya Nessie’nin sağladığı Satış Direktörünü işe alın</strong> seçeneğini sunar; bir web sitesi sohbetinin <strong>Kim yanıtlar</strong> adımı da öyle. İşe aldıktan sonra kanala Satış Direktörü seçili olarak dönersiniz. Rolünü seçin ve <strong>Ajan ekle</strong>’ye basın.",
+    "rowsIntro": "<strong>Başlarken</strong> listesinin her satırının anlamı:",
+    "rows": [
+      "<strong>Add it to a project's conversation, so the team can give it work</strong> — ekibiniz Satış Direktörüne işini bir projenin görüşmesinde verir. Onu oraya bir kuruluş sahibi veya yöneticisi ekler.",
+      "<strong>Give it a role on a Clients channel</strong> — bir kanalda rolü varsa kanalı okur; taslak hazırlayan veya yanıtlayan bir rolle orada müşterilere yanıt verir. Rolü kanalın yöneticisi verir. Satır rolün yenilenmesi gerektiğini söylerse kanalı açıp yenileyin.",
+      "<strong>Let it run research</strong> — şirketleri ve pazarları araştırmasına izin verir. Bunu kuruluş sahibi veya yöneticisi araştırma hizmetinin sayfasında açar. Ekip için araştırma açık değilse satır önce onu açmanızı söyler.",
+      "<strong>Connect your team’s client records</strong> — ekip müşteri kayıtlarının nerede tutulacağını seçer. Bu seçim yapılana kadar gösterilir.",
+      "<strong>Let this agent read client records</strong> — müşteri kayıtlarını okuyan aracı açar. Bunu kuruluş sahibi veya yöneticisi yapar; satır, ajanın Erişim sekmesindeki anahtarı açar."
+    ],
+    "rowsAfter": "Kendi başınıza yapamayacağınız bir satır, bunu kimin yapabileceğini söyler ve bağlantısı yoktur. Tüm satırlar tamamlanınca liste tek bir satırla değişir: <strong>Ready.</strong> <strong>Open its project conversation to give it work.</strong>",
+    "notes": [
+      "Nessie, Satış Direktörünün çalıştığı satış yöntemini yayımlayana kadar kartında <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> yazar. O zamana kadar işe alınamaz.",
+      "Bir ekibin bir Satış Direktörü vardır. İşe alındıktan sonra kartta <strong>In this team</strong> yazar ve onu açar. Ekibinizdeki başka bir ajan zaten bu adı taşıyorsa o ajanı yeniden adlandırın ve yeniden işe alın.",
+      "İşe alma korunan hiçbir aracı açmaz. Araştırmayı, müşteri kayıtlarını, tarayıcıyı ve gerisini bunları her zaman verenler verir.",
+      "Satış yöntemini her görevin başında okur. Yöntem geri çekilirse yeniden yayımlanana kadar görev başlatamaz."
+    ]
+  },
   "page": {
     "title": "Ajanın sayfası",
     "intro": "Bir ajanla ilgili her şey, altı sekmeden oluşan sayfasındadır. Ajanı yöneten kişi yerinde düzenler ve her değişiklik yapıldığı anda kaydedilir; diğer herkes aynı sekmeleri salt okunur görür.",
     "items": [
-      "<strong>Hakkında</strong> — dikkat gerektiren her şey, adı ve kısa açıklaması, talimatları, modeli ve çalıştığı yer.",
+      "<strong>Hakkında</strong> — dikkat gerektiren her şey, adı ve kısa açıklaması, talimatları, modeli ve nerede çalıştığı. <strong>Nessie tarafından sağlanır</strong> rafından işe alınan bir ajanda burada ayrıca <strong>Başlarken</strong> görünür.",
       "<strong>Beceriler</strong> — çalışma biçimini yönlendiren beceriler.",
       "<strong>Yapılacaklar</strong> — yapılacaklar açıkken üzerinde çalıştığı yeniden kullanılabilir kontrol listeleri.",
       "<strong>Alt ajanlar</strong> — ona iş devredebileceğiniz uzmanlar.",
@@ -80,6 +107,15 @@
       "Talimatlarda ve belgelerde gizli bilgileri tutmayın: ajanın belgelerini okuyabilen herkes bunları okuyabilir."
     ]
   },
+  "skills": {
+    "title": "Ona beceriler verin",
+    "intro": "Beceri, bir tür iş için yayımlanmış bir talimat kümesidir; örneğin Nessie’nin satış yöntemi. Ajanın <strong>Beceriler</strong> sekmesi kullanabileceği becerileri listeler; her birinin iki anahtarı vardır.",
+    "items": [
+      "<strong>… can use this</strong>, ajanın adıyla — ajan becerinin var olduğunu bilir ve bir görev gerektirdiğinde açar.",
+      "<strong>Read it at the start of every task</strong> — ajan, her görevin başında becerinin ana sayfasını alır. Bir becerinin başka sayfaları da olabilir. Ajana adları söylenir ve bir sayfayı yalnızca görev gerektirdiğinde okur."
+    ],
+    "note": "Bu nedenle her görevin başında okunan bir beceri, her görevin ihtiyaç duyduğu her şeyi ana sayfasında içermelidir. Her görevin başında okunacak şekilde ayarlanmış bir beceri geri çekilirse ajan, yeniden yayımlanana kadar görev başlatamaz."
+  },
   "access": {
     "title": "Neleri kullanabileceğini seçin",
     "intro": "Ajanın <strong>Gelişmiş</strong> sekmesini açın ve <strong>Erişim</strong>’i seçin. Her anahtar, basıldığı anda kaydedilir ve bir bölümün kendi anahtarı tüm bölümü açar ya da kapatır.",
@@ -89,7 +125,8 @@
       "<strong>Kodlama oturumları</strong> — oturumları okumak ve kontrol etmek için ayrı izinler. Bir izni açmak, desteklenmeyen bir işlemi kullanılabilir hâle getirmez.",
       "<strong>Bulut tarayıcısı</strong> — ajanın ekibin tarayıcısındaki web sitelerini kullanmasını sağlar. Bir kuruluş sahibi ya da yöneticisi açar. Bkz. <browsers>tarayıcılı ajanlar</browsers>.",
       "<strong>E-posta</strong> — ajana kendi e-posta adresini verir.",
-      "<strong>Bilgisayarlar, uygulamalar ve araştırma</strong> — üzerinde çalışabileceği bilgisayarlar her bilgisayarın <strong>Ajanlar</strong> sekmesinde, bağlı uygulamalar her uygulamanın <strong>Erişimi olan ajanlar</strong> bölümünde, araştırma ise araştırma hizmetinin sayfasında seçilir. Her satır oraya bağlanır."
+      "<strong>Bilgisayarlar, uygulamalar ve araştırma</strong> — üzerinde çalışabileceği bilgisayarlar her bilgisayarın <strong>Ajanlar</strong> sekmesinde, bağlı uygulamalar her uygulamanın <strong>Erişimi olan ajanlar</strong> bölümünde, araştırma ise araştırma hizmetinin sayfasında seçilir. Her satır oraya bağlanır.",
+      "<strong>Clients kanalları</strong> — ajanın bu ekipte bulunduğu her Clients kanalı: türü, ajanın oradaki rolü, ajanın o kanal için talimatı olup olmadığı ve bir web sitesi sohbeti için yanıt verdiği klasörler ile bugünkü otomatik yanıtlar. Her satır, rolün ve talimatların değiştirildiği kanal sayfasını açar. Bölüm şunu da söyler: “When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
     ],
     "check": "<strong>Erişimi kontrol et</strong>, ajanın neye ulaşabildiğini ve bunun nedenini sade bir dille açıklar.",
     "protected": "Bulut tarayıcısı, proje ve diğer korumalı araçları bir kuruluş sahibi ya da yöneticisi verir.",
@@ -223,7 +260,7 @@
   "words": {
     "title": "Sözcüklerin anlamı",
     "items": [
-      "<strong>Nessie tarafından sağlanır</strong> — bir yerleşik ajan. Sayfasını okuyabilirsiniz, ama kurulumu yalnızca Nessie güncellendiğinde değişir.",
+      "<strong>Nessie tarafından sağlanır</strong> — bir ajanda: yerleşik bir ajan. Sayfasını okuyabilirsiniz, ancak kurulumu yalnızca Nessie güncellendiğinde değişir. Agent Store’da: ekibinizin işe alabileceği ve sonra ekibinizin kendisine ait olan ajanların rafı.",
       "<strong>Özel</strong> / <strong>Paylaşılan</strong> — ajanı kimin görebileceği ve kullanabileceği.",
       "<strong>Size ait</strong> / <strong>Ekip sahipli</strong> — ajanı kimin değiştirebileceği.",
       "<strong>Yardımcı</strong> — başka bir ajanın işinin bir bölümü için başlattığı geçici ajan.",

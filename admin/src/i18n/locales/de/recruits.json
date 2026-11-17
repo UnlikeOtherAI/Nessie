@@ -10,6 +10,7 @@
     "nameTaken": "Dieses Team hat schon einen Agenten namens {{name}}. Benennen Sie ihn um und stellen Sie dann erneut ein.",
     "beforeHire": "Nach dem Einstellen legen Sie fest, wo er arbeitet und was er verwenden darf. Kunden antwortet er nur in Kanälen, denen Sie ihn hinzufügen.",
     "cannotHire": "Nur Personen, die in diesem Team Agenten erstellen dürfen, können ihn einstellen.",
+    "accessRequired": "Bitten Sie den Eigentümer dieses Agenten um Zugriff.",
     "openSkill": "Fähigkeit öffnen",
     "loading": "Agenten von Nessie werden geladen…",
     "error": "Die Agenten von Nessie konnten nicht geladen werden."

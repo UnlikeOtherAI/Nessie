@@ -26,7 +26,24 @@
       "Iżid aġent kondiviż għal kanal mill-<strong>Dettalji</strong> → <strong>Aġenti</strong> tal-kanal. L-aġenti privati jaħdmu biss fil-konversazzjoni privata tas-sid tagħhom.",
       "Issemmi l-aġent b’<strong>@</strong> biex tistaqsih xi ħaġa. F’kanal ma’ nies oħra, iwieġeb fil-thread tar-replies taħt il-messaġġ tiegħek, sabiex iċ-chat ewlieni jibqa’ jinqara; f’konversazzjoni ma’ tiegħek biss, iwieġeb fiċ-chat ewlieni.",
       "Waqt li jaħdem fuq messaġġ, dak il-messaġġ jieħu reazzjoni 👀.",
-      "Mingħajr mention, Jev, il-mudell ta’ Nessie għad-deċiżjonijiet, jiddeċiedi jekk messaġġ għandux bżonn aġent. <strong>Dettalji</strong> → <strong>Kif jirrispondu l-aġenti</strong> jiffissa dawk l-għażliet għall-kanal: liema reazzjonijiet jistgħu jużaw l-aġenti, u liema deċiżjonijiet iwasslu għal xogħol segwit."
+      "Mingħajr mention, Jev, il-mudell ta’ Nessie għad-deċiżjonijiet, jiddeċiedi jekk messaġġ għandux bżonn aġent. <strong>Dettalji</strong> → <strong>Kif jirrispondu l-aġenti</strong> jiffissa dawk l-għażliet għall-kanal: liema reazzjonijiet jistgħu jużaw l-aġenti, u liema deċiżjonijiet iwasslu għal xogħol segwit.",
+      "Meta aġent isemmik b’<strong>@</strong>, jew jippubblika kartuna li ssemmi lilek biex twieġeb, tirċievi dħul fil-kampnella tiegħek u l-istess notifika fuq l-apparati tiegħek bħal meta ssemmik persuna. <strong>Impostazzjonijiet › Notifiki › Menzjonijiet</strong> jixgħel jew jitfi n-notifika fuq l-apparati. Jekk issikket il-kanal, din tieqaf ukoll; id-dħul fil-kampnella jibqa’."
+    ]
+  },
+  "direct": {
+    "title": "Kellem aġent maqsum waħdek",
+    "intro": "Il-konversazzjoni tiegħek stess ma’ aġent maqsum, miftuħa b’<strong>Iftaħ il-konversazzjoni</strong> fuq il-paġna tiegħu, hija privata għalik. Hemm l-aġent jista’ juża dak li tista’ tuża int stess, basta kull ma jaqra privat hemm ġej minnek.",
+    "items": [
+      "<strong>Riċerka.</strong> Jista’ jibda riċerka minn dak li kitbet, jekk jista’ jagħmel riċerka. Dawk biss li jistgħu jaqraw dak li fuqu kienet ibbażata r-riċerka jistgħu jaqraw ir-rapport.",
+      "<strong>Rekords tal-klijenti.</strong> Jekk jista’ juża r-rekords tal-klijenti, jaqrahom bħalek u jista’ jaħżen għalik monitoraġġ fuq rekord. Ibiddel rekord biss meta tkun talbet eżattament dik il-bidla.",
+      "<strong>Dokumenti, tikketti u passi li jmiss.</strong> Meta titlob eżattament dan, jista’ jikkummenta fuq dokument, joħloq jew jaġġorna tikketta, iżid pass li jmiss ta’ klijent jew iħejji messaġġi fl-Outbox."
+    ],
+    "notes": [
+      "Dak li l-aġent jikteb hemm huwa tiegħek sakemm taqsmu. Abbozz jew rapport magħmul mill-konversazzjoni tiegħek tista’ taqrah int, mhux il-bqija tat-tim.",
+      "Minn hemm ma jibgħatx email. Ibgħatha int, jew itlob lill-aġent fil-konversazzjoni ta’ proġett.",
+      "Minn hemm ma jużax il-browser tat-tim.",
+      "Skeda li jagħmel hemm tirrapporta lura f’dik il-konversazzjoni.",
+      "F’kanal privat jew konversazzjoni ta’ grupp, kliem privat ta’ xi ħadd ieħor jista’ jkun fil-ġirja. Allura l-aġent iżommu fejn inkiteb, u dak ta’ fuq ma japplikax."
     ]
   },
   "watch": {

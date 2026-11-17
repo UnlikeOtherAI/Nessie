@@ -259,11 +259,15 @@ test('testInstance on a first-party connection probes in-process and projects th
   })
   assert.equal(healthy.healthy, true)
 
+})
+
+test('a first-party HTTP 401 is credential rejection and never projects tools', async () => {
   const rejecting = probePrisma()
   await assert.rejects(testInstance(rejecting.prisma, ORG, firstPartyInstance.id, {
     probeUserId: MEMBER, firstPartyHttp: scriptedXero(401, {}).http,
     secretResolver: { resolve: async () => 'access-token' },
-  }), (error: unknown) => error instanceof McpInstanceError && error.code === MCP_INSTANCE_ERROR_CODES.PROBE_FAILED)
+  }), (error: unknown) => error instanceof McpInstanceError
+    && error.code === MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED)
   assert.equal(rejecting.updates[0]?.lifecycleState, 'error')
   assert.equal(rejecting.upserts.length, 0)
 })

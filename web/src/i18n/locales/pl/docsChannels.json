@@ -29,7 +29,7 @@
       "W sekcji <strong>Dopasuj do siebie</strong> wybierz kolor, ikonę, róg, tekst przycisku i wiadomość powitalną.",
       "Otwórz <strong>Języki i tłumaczenia</strong>. Wybierz <strong>W Nessie</strong>, aby wprowadzić tłumaczenia dla każdego języka, w tym etykiety i komunikaty formularza, lub <strong>Na mojej stronie</strong>, aby przypisać istniejące klucze tłumaczeń. Przykład połączenia wyjaśnia programiście, jak podłączyć translator strony. Język automatyczny najpierw odpowiada stronie, a potem przeglądarce; brakujące tłumaczenia korzystają z języka zapasowego lub wbudowanego tekstu.",
       "W sekcji <strong>Zanim napiszą</strong> zdecyduj, czy pytać o imię i adres e-mail oraz czy odwiedzający muszą zaakceptować twoje warunki.",
-      "W sekcji <strong>Kto odpowiada</strong> dodaj osoby, które odpowiadają, a w sekcji <strong>Odpowiada z tych folderów</strong> — foldery Dokumentów, z których agent może odpowiadać. Bez folderu każdy czat trafia do twojego zespołu.",
+      "W sekcji <strong>Kto odpowiada</strong> dodaj osoby, które odpowiadają, wybierz agenta, który odpowiada odwiedzającym, a w sekcji <strong>Odpowiada z tych folderów</strong> — foldery Dokumentów, z których może odpowiadać. Tam ustawia się też instrukcje agenta dla tego czatu. Bez folderu każdy czat trafia do twojego zespołu.",
       "W sekcji <strong>Zadbaj o bezpieczeństwo</strong> dodaj swoją stronę do <strong>Dozwolonych stron</strong> i ustaw, ile automatycznych odpowiedzi dziennie może wysłać.",
       "W sekcji <strong>Umieść na swojej stronie</strong> naciśnij <strong>Kopiuj kod</strong> i wklej linijkę do swojej strony, tuż przed zamknięciem znacznika body."
     ],
@@ -37,7 +37,8 @@
       "Strona pokazuje <strong>Na żywo od …</strong>, gdy dymek wczyta się na twojej stronie. Wiadomości trafiają do skrzynki Clients.",
       "W sekcji <strong>Show on</strong> wybierz telefon, tablet lub komputer. Początkowo zaznaczone są wszystkie trzy opcje; odznacz je wszystkie, aby wszędzie ukryć czat. Decyduje szerokość przeglądarki: telefon poniżej 768 px, tablet 768–1023 px, komputer od 1024 px. Podgląd wyglądu pozostaje widoczny.",
       "Wszystko na stronie projektu zapisuje się na bieżąco podczas zmian. Aby zmienić czat później, otwórz go w <strong>Kanałach</strong> lub naciśnij <strong>Ustawienia kanału</strong> w skrzynce odbiorczej, gdy wyświetla tylko ten czat.",
-      "Aby usunąć dymek ze swojej strony, wyłącz w sekcji <strong>Umieść na swojej stronie</strong> przełącznik <strong>Pokaż na swojej stronie</strong>. Zniknie w ciągu kilku minut, a jego rozmowy pozostaną w skrzynce."
+      "Aby usunąć dymek ze swojej strony, wyłącz w sekcji <strong>Umieść na swojej stronie</strong> przełącznik <strong>Pokaż na swojej stronie</strong>. Zniknie w ciągu kilku minut, a jego rozmowy pozostaną w skrzynce.",
+      "Dopóki żaden agent nie odpowiada odwiedzającym, stan strony mówi <strong>Żaden agent jeszcze nie odpowiada odwiedzającym</strong>, a każdym czatem zajmuje się twój zespół w skrzynce odbiorczej."
     ],
     "figure": {
       "alt": "Strona projektowania czatu na stronie, z krokami po lewej i żywym podglądem dymka i panelu czatu po prawej.",
@@ -79,12 +80,30 @@
     "title": "Wybierz, kto odpowiada",
     "text": [
       "Na stronie kanału sekcja <strong>Kto może odpowiadać</strong> wymienia osoby: <strong>Odpowiadający</strong> czyta i odpowiada, a <strong>Zarządzający</strong> dodatkowo decyduje, kto ma dostęp i jak kanał jest ustawiony. Naciśnij <strong>Dodaj osobę</strong>, wybierz <strong>Rolę</strong> i naciśnij <strong>Dodaj dostęp</strong>.",
-      "W sekcji <strong>Agenci</strong> naciśnij <strong>Wybierz agenta</strong>, wybierz jego rolę i naciśnij <strong>Dodaj agenta</strong>. Jeden agent na kanał przygotowuje szkice lub odpowiada. Każdy w zespole może w każdej chwili przejąć od niego rozmowę."
+      "W sekcji <strong>Agenci</strong> naciśnij <strong>Wybierz agenta</strong>, wybierz jego rolę i naciśnij <strong>Dodaj agenta</strong>. Jeden agent na kanał przygotowuje szkice lub odpowiada. Każdy w zespole może w każdej chwili przejąć od niego rozmowę.",
+      "Każdy agent na kanale może go czytać: rozmowy kanału, jego wiadomości we wszystkich listach Skrzynki wychodzącej, także wysłane, oraz jego partie wysyłkowe. Czyta je, gdy ktoś o to poprosi, i w swojej zaplanowanej pracy.",
+      "Gdy na kanale nikt nie przygotowuje szkiców ani nie odpowiada, wybór agenta proponuje <strong>Lub zatrudnij Dyrektora sprzedaży od Nessie</strong>. Zobacz <hire>Zatrudnij agenta od Nessie</hire>."
     ],
     "figure": {
       "alt": "Sekcja Agenci na stronie kanału, z agentem ustawionym na automatyczne odpowiedzi i trzema rolami do wyboru.",
       "caption": "Każdy agent na kanale ma jedną rolę, od pomagania na prośbę po automatyczne odpowiadanie."
     }
+  },
+  "instructions": {
+    "title": "Powiedz agentowi, jak ma odpowiadać na tym kanale",
+    "text": [
+      "Agent, który na kanale przygotowuje szkice lub odpowiada, ma pod swoją rolą pole: <strong>Instrukcje odpowiedzi dla klientów na tym kanale</strong>. Napisz tam to, co dotyczy tylko tego kanału, na przykład ton, co proponować i kiedy przekazać rozmowę. Instrukcje samego agenta nadal obowiązują."
+    ],
+    "steps": [
+      "Otwórz stronę kanału i znajdź agenta w sekcji <strong>Agenci</strong>. W czacie na stronie jest w kroku <strong>Kto odpowiada</strong>.",
+      "Daj mu <strong>Szkice do zatwierdzenia</strong> albo <strong>Odpowiada automatycznie</strong>, w e-mailu <strong>Szkic</strong>. Pod rolą pojawi się pole.",
+      "Napisz instrukcje. Zapisują się w trakcie pisania."
+    ],
+    "after": [
+      "Agent dostaje je za każdym razem, gdy na ten kanał przychodzi wiadomość klienta, oddzielnie od tego, co napisał klient. Nigdzie indziej ich nie dostaje.",
+      "Mogą mieć do 4000 znaków. Opróżnij pole, aby je usunąć.",
+      "<strong>Dostęp</strong> agenta, w sekcji <strong>Kanały w Clients</strong>, wymienia wszystkie kanały, na których jest, i to, czy ma tam instrukcje."
+    ]
   },
   "services": {
     "title": "Pozwól klientom o coś prosić",

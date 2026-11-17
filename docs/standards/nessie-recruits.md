@@ -64,9 +64,12 @@ do when the skill cannot be read. Do not restate the skill there.
   partial unique index `agents_team_recruit_key_live` holds one live agent per
   team and key. The team's hired recruit is the live agent with that key
   (`findHiredRecruitAgent`), whatever it is now called and whatever skills it
-  now reads. A second hire returns it with `created: false`, and the admin
-  opens it. Two presses at once meet the unique index or the team's unique
-  agent name: the loser finds the winner's agent by its key and returns it.
+  now reads. A second hire returns it with `created: false` only when
+  `isAgentAccessibleToActor` permits the reader to open it. This check precedes
+  document provisioning and also covers the loser of a concurrent hire.
+  Otherwise the hire is `403 RECRUIT_HIRE_REFUSED`, and no documents are written.
+  Two presses at once meet the unique index or the team's unique agent name:
+  the loser finds the winner's agent by its key and checks the same access.
   If another agent already has the name, the hire is `409 RECRUIT_NAME_TAKEN`
   and nothing is taken over.
 - **Deletion frees the key.** Deleting the agent ([agent deletion](../testing/agent-deletion.md))
@@ -77,12 +80,15 @@ do when the skill cannot be read. Do not restate the skill there.
 ## Where a person meets it
 
 - **Home**: the **Provided by Nessie** shelf in Admin → Agents → Agent Store
-  (`AgentStoreProvided.tsx`), above the agents that come with Nessie. Each
+  (`AgentStoreProvided.tsx`), below the published catalogue when browsing. Each
   recruit has a card with its job, what happens after hiring ("After hiring,
   you choose where it works and what it may use. It answers customers only on
   channels you add it to.") and **Hire**; while its skill is not published the
   card says the recruit is not available yet instead. Once the team has it,
-  the card opens the agent. The shelf has loading and error-with-retry states.
+  the card opens the agent if the reader has access. Otherwise it offers no
+  agent link or Hire button and explains how to request access; the response
+  sets `hireAccessRequired: true` and withholds `hiredAgentId`.
+  The shelf has loading and error-with-retry states.
   `GET /api/recruits` answers, per recruit, `available`, whether the team has
   it, whether the reader may hire, and `skillReview` for a superuser.
 - **Search**: the store's search covers the recruits too: a query that their

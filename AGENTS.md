@@ -341,6 +341,7 @@ when one changes, the same turn updates it, not this section.
   but no answer, and paint 👀 on the message a run is working from.
   Read [`docs/standards/agent-voice.md`](docs/standards/agent-voice.md)
   before writing code here.
+  Official Odoo and Google Analytics forms, provider calls and focused verification follow [official data connectors](docs/standards/official-data-connectors.md).
   Compact product concepts and per-conversation access, including the versioned
   external-agent host-context contract, use the same standard;
   the focused Turbo gate is `test:product-awareness` on `@nessie/worker`, `@nessie/runtime` and `@nessie/api`.
@@ -922,12 +923,7 @@ before writing code here; nullable display contracts and the focused gate are in
 
 ## Provider-linked calls + ringing
 
-Calls are provider links (Meet/Jitsi/Teams), never an embedded media surface;
-realtime publishes one message per audience, and push never carries an
-external meeting URI. `meeting_link_create` and `call_start` are PA-only
-builtins mirroring the routes.
-Read [`docs/standards/calls.md`](docs/standards/calls.md)
-before writing code here.
+Read [provider-linked calls and ringing](docs/standards/calls.md) before changing meeting links, call tools, audience-scoped realtime or push.
 
 ## Docs
 

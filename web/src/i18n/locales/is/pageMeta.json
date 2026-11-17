@@ -86,6 +86,11 @@
       "navLabel": "Inneign og greiðslur",
       "title": "Inneign og greiðslur",
       "summary": "Settu upp greiðslur, bjóddu fólki og endurheimtu aðgang."
+    },
+    "peopleGuide": {
+      "navLabel": "Fólk",
+      "title": "Fólk í teyminu þínu",
+      "summary": "Sjáðu hver er í teyminu þínu, bjóddu einhverjum nýjum og stjórnaðu öllum í stofnuninni."
     }
   }
 }
