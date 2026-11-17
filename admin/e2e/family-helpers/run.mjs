@@ -171,12 +171,12 @@ try {
     const response = await opened
     assert.equal(response.ok(), true, 'the one-to-one conversation opens')
     const channel = (await response.json()).data
-    await page.waitForURL(`${ADMIN_URL}/family/chat?conversation=${channel.id}`)
+    await page.waitForURL(`${ADMIN_URL}/family/chat/${channel.id}`)
     check(`${width} px: Chat opens the person's conversation with the helper, in Chat`)
 
     await goto(page, '/family/helpers')
     await page.getByTestId('family-helper-chat-nessie').click()
-    await page.waitForURL(/\/family\/chat\?conversation=/)
+    await page.waitForURL(/\/family\/chat\/[^/?]+$/)
     check(`${width} px: Chat on Nessie opens the person's own assistant`)
     assert.deepEqual(errors, [])
     await context.close()
