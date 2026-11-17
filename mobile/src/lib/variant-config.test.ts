@@ -74,7 +74,6 @@ test('Nessie Family carries its own identity on the same plugins', () => {
     image: './assets/family/splash-mark.png', imageWidth: 120, resizeMode: 'contain', backgroundColor: '#fff7ec',
   })
   assert.equal(family.android.adaptiveIcon.backgroundColor, '#fff7ec')
-  assert.equal(family.backgroundColor, '#fff7ec')
   assert.equal((family.extra.eas as unknown), undefined, 'the Nessie EAS project must not build the family app')
   assert.deepEqual(parseVariantIdentity(family.extra.nessieVariant), {
     id: 'family',

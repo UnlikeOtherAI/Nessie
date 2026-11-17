@@ -64,10 +64,16 @@ variant check in native code. The one exception allowed is choosing
 identity-shaped content for a shared capability, such as which actions the
 native welcome screen offers.
 
-Each variant prebuilds into its own native project directory so that the two
-apps never overwrite each other's generated projects:
-`mobile/ios`/`mobile/android` for Nessie and the same paths regenerated with
-`--clean` when switching (see "Build, install and verify").
+Both variants generate into the same ignored `mobile/ios` and
+`mobile/android`; switching variant regenerates them with `--clean` (the
+Xcode project is named after the app: `Nessie` or `NessieFamily`). A checkout
+holds one generated variant at a time.
+
+Build profiles still pin Nessie's address: the EAS `device` profile sets
+`EXPO_PUBLIC_ADMIN_URL=https://app.nessie.works`, which overrides every
+variant, and the direct Android updater reads Nessie's GitHub release. Family
+builds therefore use only the default `store` release channel and get their
+own EAS profiles in N12; until then build them locally as below.
 
 ## Identifiers
 
@@ -81,8 +87,8 @@ Proposed here, recorded in `mobile/variants/family.js`, registered nowhere yet.
 | Android application id | `com.unlikeotherai.nessie` | `com.unlikeotherai.nessie.family` |
 | URL scheme | `nessie` | `nessie-family` |
 | Native sign-in callback | `nessie://auth/callback` | `nessie-family://auth/callback` (tranche N4) |
-| Associated domain | none yet (tranche N7 adds `applinks:app.nessie.works`) | `applinks:family.nessie.works` |
-| Android App Links host | none yet | `family.nessie.works`, path prefix `/app` |
+| Associated domain | none yet (tranche N7 adds `applinks:app.nessie.works`) | `applinks:family.nessie.works` (recorded in N1, applied in N7) |
+| Android App Links host | none yet | `family.nessie.works`, path prefix `/app` (N7) |
 | Entry address | `https://app.nessie.works` | `https://family.nessie.works/app` |
 | Dictation keyboard extension | `com.unlikeotherai.nessie.dictation-keyboard` | `com.unlikeotherai.nessie.family.dictation-keyboard` |
 | Dictation app group | `group.com.unlikeotherai.nessie.dictation` | `group.com.unlikeotherai.nessie.family.dictation` |
@@ -128,7 +134,7 @@ capability of both apps.
 | Signed-out welcome screen | No: the WebView shows the admin's `/login` | A native welcome overlay shown while the web reports the login route, with actions supplied by the variant: Start your family, Sign in, and a disabled "I have a code" with one line of explanation. The Nessie variant supplies none, so its behaviour is unchanged (N8). |
 | Bottom tabs from the web | Partly: `nessie:navigation-tabs` exists, but the native parser accepts only built-in ids with fixed paths and requires `channels` | Let the web publish any authorized internal path with an icon key from the shared `@nessie/screen-bar` icon table; drop the `channels` requirement; default to the first published tab. Then the family shell publishes Home, Chat, Lists, Calendar and the rest, and iPhone shows four plus More, Android four plus More (N2). |
 | Admin under a path | No: the shell resolves reload and recovery URLs with `new URL(path, ADMIN_URL)`, which drops `/app` | Treat the entry address's path as the admin base path everywhere the shell builds a URL (N2). |
-| Native sign-in callback | Fixed `nessie://auth/callback` in the shell, the admin (`external-auth.ts`, `external-auth-callback.ts`) and the API (`uoa-auth.ts`) | The shell advertises its callback; the admin forwards it; the API accepts it from a configured allowlist; UOA registers it (N4). Until then the family app's sign-in returns to the Nessie app on Android if both are installed. |
+| Native sign-in callback | Fixed `nessie://auth/callback` in the shell, the admin (`external-auth.ts`, `external-auth-callback.ts`) and the API (`uoa-auth.ts`) | The shell advertises its callback; the admin forwards it; the API accepts it from a configured allowlist; UOA registers it (N4). iOS should complete before N4, because `ASWebAuthenticationSession` captures its own callback scheme (not yet tried, since the family address is not open); on Android the redirect goes to whichever app owns `nessie://`, so the family app cannot sign in there until N4. The Android dictation keyboard also hard-codes `nessie` for every package other than Nessie Dictation (`DictationKeyboard.kt`); N4 reads the scheme from the app instead. |
 | English and Czech native strings | The native catalogues exist in seven languages; two strings name "Nessie" | Product name as a placeholder in shared strings; family-only strings (welcome) in English and Czech (N9). |
 
 ## Tranches
