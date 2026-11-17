@@ -32,7 +32,7 @@ export type AppConnectResponse =
   | { status: 'authorize'; connectionId: string; authorizationUrl: string }
   | { status: 'needs_secret'; connectionId: string }
   /** The vendor registers no client for Nessie: the person enters their own, registered at `redirectUri`. */
-  | { status: 'needs_client'; connectionId: string; redirectUri: string | null }
+  | { status: 'needs_client'; connectionId: string; redirectUri: string | null; serviceAccount: boolean }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
@@ -65,7 +65,8 @@ export const parseAppConnectResponse = (value: unknown): AppConnectResponse | nu
     case 'needs_secret':
       return { connectionId, status: 'needs_secret' }
     case 'needs_client':
-      return { connectionId, redirectUri: readHttpUrl(value, 'redirectUri'), status: 'needs_client' }
+      return { connectionId, redirectUri: readHttpUrl(value, 'redirectUri'), serviceAccount: value.serviceAccount === true,
+        status: 'needs_client' }
     case 'authorize': {
       const authorizationUrl = readHttpUrl(value, 'authorizationUrl')
       return authorizationUrl
@@ -156,6 +157,8 @@ export type ConnectState = {
   popupBlocked: boolean
   /** Where the person's own client must send its sign-in back, for `needs_client`. */
   redirectUri: string | null
+  /** In `needs_client`: the client is a service account's id and secret, with no redirect URI. */
+  serviceAccount: boolean
   /** Whether this app needed a provider sign-in, so the step list shows it. */
   requiresAuthorization: boolean
   verifyReason: ConnectVerifyReason | null
@@ -171,6 +174,7 @@ export const initialConnectState: ConnectState = {
   popupBlocked: false,
   redirectUri: null,
   requiresAuthorization: false,
+  serviceAccount: false,
   verifyReason: null,
   waitedMs: 0,
 }
@@ -223,7 +227,8 @@ export const connectReducer = (state: ConnectState, event: ConnectEvent): Connec
         return { ...state, connectionId: result.connectionId, phase: 'needs_secret' }
       }
       if (result.status === 'needs_client') {
-        return { ...state, connectionId: result.connectionId, phase: 'needs_client', redirectUri: result.redirectUri }
+        return { ...state, connectionId: result.connectionId, phase: 'needs_client', redirectUri: result.redirectUri,
+          serviceAccount: result.serviceAccount }
       }
       return {
         ...state,

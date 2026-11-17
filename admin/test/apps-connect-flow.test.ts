@@ -428,15 +428,20 @@ test('an app that needs the person\'s own client waits for it, with the address 
   assert.deepEqual(
     parseAppConnectResponse({ connectionId: 'conn-1', status: 'needs_client',
       redirectUri: 'https://api.nessie.works/api/mcp/oauth/callback' }),
-    { connectionId: 'conn-1', redirectUri: 'https://api.nessie.works/api/mcp/oauth/callback', status: 'needs_client' },
+    { connectionId: 'conn-1', redirectUri: 'https://api.nessie.works/api/mcp/oauth/callback', serviceAccount: false,
+      status: 'needs_client' },
   )
   // An address that is not http(s) is never offered to copy.
   assert.deepEqual(
     parseAppConnectResponse({ connectionId: 'conn-1', status: 'needs_client', redirectUri: 'javascript:alert(1)' }),
-    { connectionId: 'conn-1', redirectUri: null, status: 'needs_client' },
+    { connectionId: 'conn-1', redirectUri: null, serviceAccount: false, status: 'needs_client' },
   )
+  // A service account has no redirect URI and says so.
+  assert.deepEqual(parseAppConnectResponse({ connectionId: 'conn-1', status: 'needs_client', serviceAccount: true }),
+    { connectionId: 'conn-1', redirectUri: null, serviceAccount: true, status: 'needs_client' })
   const waiting = run([{ type: 'start' }, { type: 'server_result',
-    result: { connectionId: 'conn-1', redirectUri: 'https://api.nessie.works/cb', status: 'needs_client' } }])
+    result: { connectionId: 'conn-1', redirectUri: 'https://api.nessie.works/cb', serviceAccount: false,
+      status: 'needs_client' } }])
   assert.equal(waiting.phase, 'needs_client')
   assert.equal(waiting.redirectUri, 'https://api.nessie.works/cb')
   assert.deepEqual(connectSteps(waiting, 'ServiceNow'), [])

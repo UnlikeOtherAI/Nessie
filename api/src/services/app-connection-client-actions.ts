@@ -41,6 +41,12 @@ export const submitAppConnectionClient = async (prisma: PrismaClient, context: A
       ...(client.connectionFields ? { connectionFields: client.connectionFields } : {}) },
   }, attempt.instanceId)
   if (outcome.status === 'authorize') return { status: outcome.status, authorizationUrl: outcome.authorizationUrl }
+  if (outcome.status === 'connected') {
+    // A service account signs in server-side: no callback will move this attempt on, so it settles here.
+    await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: 'connecting',
+      connectAttemptRevision: attempt.attemptRevision }, data: { status: 'awaiting_grant' } })
+    await settleAppConnectionRequest(prisma, requestId, undefined, undefined, context.actorContext)
+  }
   return { status: outcome.status }
 }
 

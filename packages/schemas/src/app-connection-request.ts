@@ -224,6 +224,11 @@ export const AppSetupCardPresenterSchema = z.object({
    */
   redirectUri: z.string().url().nullable().optional(),
   /**
+   * The app signs in with a service account (the client-credentials grant):
+   * the client the person enters is its id and secret, with no redirect URI.
+   */
+  serviceAccount: z.literal(true).optional(),
+  /**
    * What the person chooses between while the request is
    * `selecting_resources` — a Xero connection that authorised several
    * organisations. Labels only; an id is opaque.

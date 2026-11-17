@@ -1,6 +1,8 @@
 import { fillAddressTemplate, type ConnectionFieldValues, type McpOAuth2AuthConfig } from '@nessie/schemas'
 
-import { admitConnectionFields, connectionFieldSetOfTransport, ConnectionFieldsError } from './connection-fields.js'
+import {
+  admitConnectionFields, connectionFieldSetOfTransport, ConnectionFieldsError, type ConnectionFieldSet,
+} from './connection-fields.js'
 import { readOwnOAuthClient, type OwnOAuthClient } from './fixed-oauth-client.js'
 import type { McpUrlSafetyOptions } from './mcp-security.js'
 import { admitConnectionAddress, remoteAddressConfigOf } from './remote-address.js'
@@ -23,7 +25,35 @@ export type StaticOAuthDestination = {
   /** The instance's own client, only when it was made for this destination. */
   own: OwnOAuthClient | null
   connectionFields?: ConnectionFieldValues
+  /** The catalogue's scopes, each `{field}` filled from this attempt's values. */
+  scopes: string[]
 }
+
+const PLACEHOLDER = /\{[a-z][A-Za-z0-9]{0,31}\}/
+
+/** A sign-in address, filled from the values where it is a template. */
+export const fillSignInAddress = (
+  template: string,
+  set: ConnectionFieldSet,
+  values: ConnectionFieldValues | undefined,
+): string => {
+  if (!PLACEHOLDER.test(template)) return template
+  const filled = values ? fillAddressTemplate(template, set.fields, values) : null
+  if (!filled) throw new ConnectionFieldsError(set.fields.map((field) => ({ key: field.key, code: 'invalid' as const })))
+  return filled
+}
+
+/**
+ * The scopes a sign-in asks for. A scope naming a field is an address
+ * template under the same placement rules as the remote's address (an Entra
+ * resource such as `https://{environmentHost}/.default`), filled from this
+ * connection's values; any other scope is sent as written.
+ */
+export const fillSignInScopes = (
+  scopes: readonly string[],
+  set: ConnectionFieldSet,
+  values: ConnectionFieldValues | undefined,
+): string[] => scopes.map((scope) => fillSignInAddress(scope, set, values))
 
 const sameValues = (left: Readonly<Record<string, string>> | undefined, right: ConnectionFieldValues): boolean =>
   left !== undefined && Object.keys(left).length === Object.keys(right).length
@@ -43,7 +73,8 @@ export const resolveStaticOAuthDestination = async (input: {
   const set = connectionFieldSetOfTransport(input.catalogTransport)
   if (!set.fields.length) {
     if (input.requested !== undefined) throw new ConnectionFieldsError([], 'This app takes no connection details.')
-    return { authorizationUrl: input.config.authorizationUrl, tokenUrl: input.config.tokenUrl, operatorIssuer, own }
+    return { authorizationUrl: input.config.authorizationUrl, tokenUrl: input.config.tokenUrl, operatorIssuer, own,
+      scopes: input.config.scopes }
   }
   const requested = input.requested ?? own?.connectionFields
   const values = set.remoteAddress
@@ -57,6 +88,7 @@ export const resolveStaticOAuthDestination = async (input: {
   return {
     authorizationUrl, tokenUrl, operatorIssuer, connectionFields: values,
     own: own && sameValues(own.connectionFields, values) ? own : null,
+    scopes: fillSignInScopes(input.config.scopes, set, values),
   }
 }
 

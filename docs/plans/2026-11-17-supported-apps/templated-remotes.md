@@ -25,6 +25,8 @@ type Remote = {
     method; headerName; valuePrefix; hint; scopes     // unchanged
     authorizationUrl?: string       // OAuth only, with tokenUrl: where sign-in happens
     tokenUrl?: string               // when the vendor publishes no discovery metadata
+    grant?: 'authorization_code' | 'client_credentials'   // a service account: tokenUrl only
+    resourceIndicator?: boolean     // false where the server refuses RFC 8707 `resource` (Entra v2)
   }
   version: string | null            // unchanged
 }
@@ -67,6 +69,15 @@ then signs in with a static flow: the person's own registered client, or the
 operator's for that issuer ([sign-in clients](sign-in-clients.md)). Without
 them Nessie discovers the sign-in from the MCP address (RFC 9728/8414), as
 today.
+
+`grant: "client_credentials"` makes a service account sign in at `tokenUrl`
+alone (no `authorizationUrl`): the person enters its client ID and secret and
+Nessie fetches and renews the token server-side. On a remote with
+`connectionFields`, a scope that names a field is an address template of
+those fields under the same rules (`https://{environmentHost}/.default`) and
+is filled per connection; other scopes are sent as written, and a remote
+without fields keeps its scopes exactly as before. `grant` and
+`resourceIndicator` belong to `oauth2` only.
 
 The `materialDigest` is computed as today, over `identity`, `remotes` and
 `packages`, so it covers `connectionFields`. An approval's `testedRemoteIds`

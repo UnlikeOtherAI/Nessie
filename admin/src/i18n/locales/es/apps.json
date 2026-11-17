@@ -632,6 +632,7 @@
   },
   "ownClient": {
     "detail": "Crea una aplicación web en el portal de desarrolladores de {{app}} con la URI de redirección de abajo y pega aquí su ID de cliente y su secreto.",
+    "serviceAccountDetail": "Crea una cuenta de servicio en {{app}} para Nessie y pega aquí su ID de cliente y su secreto. Nessie inicia sesión con ella por sí mismo; no se abre ninguna ventana de inicio de sesión.",
     "redirectUri": "URI de redirección",
     "clientId": "ID de cliente",
     "clientSecret": "Secreto de cliente",

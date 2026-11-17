@@ -51,6 +51,10 @@ export const OwnedCatalogRemoteSchema = z.object({
     scopes: z.array(key).max(50),
     authorizationUrl: z.string().min(1).max(2000).optional(),
     tokenUrl: z.string().min(1).max(2000).optional(),
+    /** `client_credentials`: a service account signs in at `tokenUrl`, with no browser sign-in. */
+    grant: z.enum(['authorization_code', 'client_credentials']).optional(),
+    /** `false` for an authorization server that refuses RFC 8707 `resource` (Microsoft Entra v2). */
+    resourceIndicator: z.boolean().optional(),
   }).strict(),
   version: z.string().max(200).nullable(),
 }).strict().superRefine((remote, ctx) => {
@@ -63,14 +67,29 @@ export const OwnedCatalogRemoteSchema = z.object({
       ? null : 'Must be a credential-free HTTPS URL without a fragment')
     : remoteAddressTemplateIssue(remote.url, remote.connectionFields)
   if (issue) ctx.addIssue({ code: 'custom', path: ['url'], message: issue })
-  const { authorizationUrl, tokenUrl, method } = remote.auth
-  if (authorizationUrl === undefined && tokenUrl === undefined) return
-  if (method !== 'oauth2' || authorizationUrl === undefined || tokenUrl === undefined) {
+  const { authorizationUrl, tokenUrl, method, grant, resourceIndicator, scopes } = remote.auth
+  if (method !== 'oauth2' && (grant !== undefined || resourceIndicator !== undefined)) {
+    ctx.addIssue({ code: 'custom', path: ['auth'], message: 'A grant and a resource choice belong to OAuth' })
+  }
+  // A scope naming a field is an address of the remote's own fields (an Entra resource); others are as written.
+  if (remote.connectionFields) {
+    scopes.forEach((scope, index) => {
+      const problem = /[{}]/.test(scope) ? addressTemplateIssue(scope, remote.connectionFields!) : null
+      if (problem) ctx.addIssue({ code: 'custom', path: ['auth', 'scopes', index], message: problem })
+    })
+  }
+  if (grant === 'client_credentials') {
+    if (tokenUrl === undefined || authorizationUrl !== undefined) {
+      ctx.addIssue({ code: 'custom', path: ['auth'], message: 'A service account signs in at a token address only' })
+    }
+  } else if (authorizationUrl === undefined && tokenUrl === undefined) {
+    return
+  } else if (method !== 'oauth2' || authorizationUrl === undefined || tokenUrl === undefined) {
     ctx.addIssue({ code: 'custom', path: ['auth'], message: 'Sign-in addresses come in pairs on an OAuth remote' })
     return
   }
   for (const [key, address] of [['authorizationUrl', authorizationUrl], ['tokenUrl', tokenUrl]] as const) {
-    const problem = addressIssue(address)
+    const problem = address === undefined ? null : addressIssue(address)
     if (problem) ctx.addIssue({ code: 'custom', path: ['auth', key], message: problem })
   }
 })

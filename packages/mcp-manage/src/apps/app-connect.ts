@@ -17,6 +17,7 @@ import { canStartOAuthForInstance } from '../mcp-oauth-completion.js'
 import { McpOAuthError, startOAuth } from '../mcp-oauth.js'
 import { discoverMcpEndpoint } from '../discovery.js'
 import { connectionFieldsOfCredential } from '../connection-fields.js'
+import { connectServiceAccount } from '../client-credentials.js'
 import { admitConnectionAddress, remoteAddressConfigOf } from '../remote-address.js'
 
 import { captureConnectionCapabilities } from './app-capabilities.js'
@@ -210,42 +211,32 @@ export const runConnectHandshake = async (
   if (step === 'secret') {
     return { status: 'needs_secret', connectionId: instance.id }
   }
-  // The two steps carry different rights because they do different things.
-  // `oauth` mints a credential for the caller's own identity — all that reaching
-  // a connection has ever authorised. A probe is a shared *write*: `testInstance`
-  // rewrites `lifecycleState`, `discoveredTools`, the failure counter and
-  // `lastError` on the account everyone at that scope uses and re-projects its
-  // tool rows, so it takes the manage right its own route
-  // (`POST /api/mcp/instances/:id/test`) requires. Otherwise a member could flip
-  // a shared connector to `error` for the organisation by connecting at a moment
-  // the upstream was down.
+  // `oauth` mints a credential for the caller's own identity — all that reaching a
+  // connection authorises. A probe is a shared *write* (`testInstance` rewrites the
+  // account's state and tool rows), so it takes the manage right of
+  // `POST /api/mcp/instances/:id/test`: a member must not flip a shared connector
+  // to `error` by connecting while the upstream is down.
   if (step === 'probe' && !(await canManageAppConnectionScope(ctx, instance.scopeType, instance.scopeId))) {
     forbidden('You do not have permission to verify this connected account')
+  }
+
+  const authorize = async (connectionFields: unknown): Promise<AppConnectOutcome> => {
+    const flow = await startOAuth({
+      prisma: ctx.prisma, secretResolver: ctx.secretResolver, clientResolution: ctx.oauth.clientResolution,
+      store: ctx.oauth.stateStore, secretStore: ctx.oauth.secretStore, instanceId: instance.id,
+      actorContext: ctx.actorContext, callbackUrl: ctx.oauth.callbackUrl, discovery: ctx.oauth.discovery,
+      resolveHost: ctx.oauth.resolveHost, requestBinding: ctx.oauth.requestBinding,
+      ...(connectionFields === undefined ? {} : { connectionFields }),
+    })
+    return { status: 'authorize', connectionId: instance.id, authorizationUrl: flow.authorizationUrl }
   }
 
   try {
     if (step === 'oauth') {
       const connectionFields = ctx.oauth.connectionFields
         ?? await connectionFieldsOfCredential(entry.defaultTransportConfig, credentialRef, ctx.secretResolver)
-      const flow = await startOAuth({
-        prisma: ctx.prisma,
-        secretResolver: ctx.secretResolver,
-        clientResolution: ctx.oauth.clientResolution,
-        store: ctx.oauth.stateStore,
-        secretStore: ctx.oauth.secretStore,
-        instanceId: instance.id,
-        actorContext: ctx.actorContext,
-        callbackUrl: ctx.oauth.callbackUrl,
-        discovery: ctx.oauth.discovery,
-        resolveHost: ctx.oauth.resolveHost,
-        requestBinding: ctx.oauth.requestBinding,
-        ...(connectionFields === undefined ? {} : { connectionFields }),
-      })
-      return {
-        status: 'authorize',
-        connectionId: instance.id,
-        authorizationUrl: flow.authorizationUrl,
-      }
+      // A service account signs in server-side, then the connection is probed like any other.
+      if (!(await connectServiceAccount(ctx, instance, connectionFields))) return await authorize(connectionFields)
     }
     await testInstance(
       ctx.prisma,
@@ -267,6 +258,9 @@ export const runConnectHandshake = async (
     if (error instanceof McpOAuthError && error.code === 'oauth_needs_client') {
       return { status: 'needs_client', connectionId: instance.id }
     }
+    if (error instanceof McpOAuthError && error.code === 'oauth_needs_service_account') {
+      return { status: 'needs_client', connectionId: instance.id, serviceAccount: true }
+    }
     // Before calling it unreachable, ask the server what it wants. A 401
     // carrying RFC 9728 metadata is a working server stating its terms.
     if (
@@ -275,7 +269,8 @@ export const runConnectHandshake = async (
         || error.code === MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED)
     ) {
       if (error.code === MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED) {
-        if (entry.authMethod === 'oauth2') {
+        // After a sign-in this attempt made itself, a refusal is the answer, not a reason to sign in again.
+        if (entry.authMethod === 'oauth2' && step === 'probe') {
           return runConnectHandshake(ctx, entry, instance, { reauthorize: true })
         }
         if (entry.authMethod === 'bearer' || entry.authMethod === 'api_key'

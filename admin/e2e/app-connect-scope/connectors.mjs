@@ -364,6 +364,22 @@ try {
       /^https:\/\/acme\.service-now\.com\/oauth_auth\.do/)
     assert.equal(await page.getByText('synthetic-servicenow-secret', { exact: true }).count(), 0)
 
+    // MongoDB Atlas signs in with a service account: the same form, no redirect URI, no sign-in window.
+    await page.goto(`${fixture}?view=connect&connector=mongodb-atlas`)
+    await page.getByTestId('app-connect-confirm').click()
+    const atlasClient = page.getByTestId('app-connect-own-client')
+    await atlasClient.waitFor()
+    await page.getByText('Create a service account in MongoDB Atlas for Nessie, then paste its client ID and secret '
+      + 'here. Nessie signs in with it by itself; no sign-in window opens.', { exact: true }).waitFor()
+    assert.equal(await page.getByTestId('app-setup-redirect-uri').count(), 0)
+    await atlasClient.getByLabel(labelled('Client ID')).fill('mdb_sa_id_synthetic')
+    await atlasClient.getByLabel(labelled('Client secret')).fill('mdb_sa_sk_synthetic')
+    await capture(page, `service-account-dialog-${width}`)
+    await atlasClient.getByRole('button', { name: 'Save and connect', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/client')).body,
+      { clientId: 'mdb_sa_id_synthetic', clientSecret: 'mdb_sa_sk_synthetic' })
+
     // The card asks for the same app in the same form, its words naming the agent.
     await page.goto(`${fixture}?view=request&connector=servicenow&ownClient=1`)
     const cardClient = page.getByTestId('app-setup-own-app')

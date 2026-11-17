@@ -1,8 +1,9 @@
 import { captureOAuthAuthority } from './mcp-oauth-authority.js'
 import { readOwnOAuthClient, resolveFixedOAuthClient } from './fixed-oauth-client.js'
 import {
-  dynamicOAuthConnectionFields, ownClientForSignIn, resolveStaticOAuthDestination,
+  dynamicOAuthConnectionFields, fillSignInScopes, ownClientForSignIn, resolveStaticOAuthDestination,
 } from './oauth-connection-destination.js'
+import { connectionFieldSetOfTransport } from './connection-fields.js'
 import { clientForStrategy } from './mcp-oauth-dynamic-client.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
@@ -86,6 +87,9 @@ export type OAuthSecretInput = {
   tokenEndpoint?: string; clientId?: string; clientSecret?: string; resource?: string
   /** The connection fields the token was issued for, sealed with it (`connection-fields.ts`). */
   connectionFields?: Record<string, string>
+  /** A service account's token: renewed by the client-credentials grant, with `scope`, not a refresh token. */
+  grant?: 'client_credentials'
+  scope?: string
 }
 export type SecretStore = {
   put: (input: OAuthSecretInput) => Promise<string>
@@ -225,6 +229,10 @@ export const startOAuth = async (
     catalogEntry.authConfig,
   ) as McpOAuth2AuthConfig
 
+  if (parsed.grant === 'client_credentials') {
+    // No browser sign-in: Apps and the card connect a service account (`client-credentials.ts`).
+    throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.NOT_OAUTH2, 'This app connects with a service account in Apps.')
+  }
   const authority = await captureOAuthAuthority(prisma, actorContext, instance)
   const token = generateState()
 
@@ -282,8 +290,8 @@ export const startOAuth = async (
     if (resource) {
       authUrl.searchParams.set('resource', resource)
     }
-    if (parsed.scopes.length > 0) {
-      authUrl.searchParams.set('scope', parsed.scopes.join(' '))
+    if (destination.scopes.length > 0) {
+      authUrl.searchParams.set('scope', destination.scopes.join(' '))
     }
     return { authorizationUrl: authUrl.toString(), state: token, mode: 'static' }
   }
@@ -370,8 +378,13 @@ export const startOAuth = async (
   // RFC 8707: bind the token to the MCP server so an AS serving several
   // resources can't be tricked into minting a token for the wrong one.
   authUrl.searchParams.set('resource', config.resource)
-  if (config.scopesSupported.length > 0) {
-    authUrl.searchParams.set('scope', config.scopesSupported.join(' '))
+  // Scopes the catalogue names (filled per connection) win over the server's advertised list.
+  const scopes = parsed.scopes.length
+    ? fillSignInScopes(parsed.scopes, connectionFieldSetOfTransport(catalogEntry.defaultTransportConfig),
+      connectionFields)
+    : config.scopesSupported
+  if (scopes.length > 0) {
+    authUrl.searchParams.set('scope', scopes.join(' '))
   }
   return { authorizationUrl: authUrl.toString(), state: token, mode: 'dynamic' }
 }
