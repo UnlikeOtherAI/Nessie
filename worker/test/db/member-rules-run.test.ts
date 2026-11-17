@@ -34,8 +34,13 @@ runDatabaseTest('member agent rules reach a run, stop it outside hours and keep 
   const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
   const { executeRunJob } = await import('../../src/run/execute.js')
   const { runMemberGuidanceAddTool } = await import('../../src/run/pa-tools/member-guidance.js')
-  const { addGuidanceLine, setMemberAgentHours, setMemberAllowedAgents, writeMemberSupervision } =
+  const { addGuidanceLine, removeGuidanceLine, setMemberAgentHours, setMemberAllowedAgents, writeMemberSupervision } =
     await import('@nessie/team-admin')
+  const { loadRunContext } = await import('../../src/run/execute/lifecycle.js')
+  const { admitMemberRules } = await import('../../src/run/execute/member-rules-admission.js')
+  const noLineage = { continuationOfRunId: null, delegationRootRunId: null }
+  // The supervision layer's fixed first words, as written in its instruction file.
+  const OPENING = 'The person you are working for in this conversation is a supervised member'
   const pipeline = await startMockPipeline({ workers: 0 })
   const { prisma } = pipeline
   const scope = await seedScope(prisma, 'member-rules')
@@ -96,7 +101,9 @@ runDatabaseTest('member agent rules reach a run, stop it outside hours and keep 
     assert.ok(system.includes('This person is 10 to 12 years old.'))
     for (const line of [czech, everyChild]) assert.equal(system.split(line).length - 1, 1, line)
     assert.ok(!system.includes(basilOnly), 'a line for another agent stays out')
-    assert.ok(system.indexOf('supervised member') < system.indexOf('Your agent ID is'), 'above the agent\'s own')
+    const own = system.indexOf('AGENTS.md:')
+    assert.ok(own > 0 && system.indexOf(OPENING) < own, 'above the agent\'s own instructions')
+    assert.equal(system.split(OPENING).length - 1, 1, 'the layer once')
     for (const prompt of result.prompts) assert.equal(prompt.split(czech).length - 1, 1, 'every turn, once')
     const evidence = process.env['MEMBER_RULES_EVIDENCE_DIR']
     if (evidence) {
@@ -114,6 +121,13 @@ runDatabaseTest('member agent rules reach a run, stop it outside hours and keep 
     const result = await runAs(child, 'a teď 9x6?')
     const snapshot = result.run.memberInstructionsSnapshot as { guidance: string[] }
     assert.ok(snapshot.guidance.includes(czech))
+    const later = 'Added after the run was admitted.'
+    const line = await addGuidanceLine(prisma, { kind: 'member', target }, author, { text: later })
+    const context = await loadRunContext(prisma, result.payload)
+    assert.ok(context)
+    assert.equal((await admitMemberRules(prisma, context, result.payload, noLineage)).kind, 'proceed')
+    assert.ok(context.memberInstructions?.includes(czech) && !context.memberInstructions.includes(later))
+    await removeGuidanceLine(prisma, { kind: 'member', target }, author, line.id)
   })
 
   // A window that is closed now, whatever the time: it opens two hours from now.
@@ -138,7 +152,7 @@ runDatabaseTest('member agent rules reach a run, stop it outside hours and keep 
     assert.equal(result.replies.length, 1)
     if (!state.open) assert.equal(result.replies[0]?.content, agentHoursAwayLine('cs', state.reopens))
     const usage = await prisma.tokenLedgerEvent.count({ where: { organizationId: scope.organizationId,
-      runId: result.runId } }).catch(() => 0)
+      runId: result.runId } })
     assert.equal(usage, 0, 'nothing is charged')
   })
 
@@ -157,6 +171,16 @@ runDatabaseTest('member agent rules reach a run, stop it outside hours and keep 
       assert.deepEqual(woken.prompts, [], kind)
       assert.equal(woken.replies.filter((reply) => reply.content.includes('neodpovídám')).length, 0, kind)
     }
+    // A continuation of work already admitted is never stopped by the clock.
+    const continued = await seedRun(prisma, { ...scope, userId: child }, 'pokračuj')
+    runIds.push(continued.runId)
+    const context = await loadRunContext(prisma, continued.payload)
+    assert.ok(context)
+    assert.equal((await admitMemberRules(prisma, context, continued.payload, {
+      continuationOfRunId: mention.runId, delegationRootRunId: null,
+    })).kind, 'proceed')
+    assert.equal((await admitMemberRules(prisma, context, continued.payload, noLineage)).kind, 'proceed',
+      'pinned at its first admission, so a second look does not stop it either')
     await setMemberAgentHours(prisma, target, author, null)
   })
 
