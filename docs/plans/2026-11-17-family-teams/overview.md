@@ -88,7 +88,14 @@ defaults taken in this plan.
 10. **Parents read children's chats with helpers, read-only, and children
     are told.** This is a new access arm with its own standard. It does not
     extend to messages between people.
-11. **User-visible words change; identifiers do not.** In a family the product
+11. **English and Czech for now (ruling).** The family website and the family
+    app are published in British English and Czech, not in all 41 languages.
+    The website declares this in `web/src/i18n/site-languages.json`, which the
+    translation check honours. The app does the same when the family shell is
+    built: its new words live in a `family` namespace required in those two
+    languages, and a family's language choice offers those two. Screens the
+    family shell reuses from the work app are already translated.
+12. **User-visible words change; identifiers do not.** In a family the product
     says family, parent, child, helper, list, safe and house rules. Routes,
     tables and code keep team, agent, board and secret.
 
@@ -397,10 +404,6 @@ It is separate from the normal deployment:
 
 Still to do before the site can go live:
 
-- Translate `family.json`, `familyStart.json` and the `start` route segment
-  into the other 40 languages (`pnpm lint:translations` fails until then; the
-  branch's commits carry `[skip ci]` for that reason). Held until the English
-  copy is agreed.
 - Caddy: change the preview's `family.nessie.works` block to proxy to
   `nessie-web`, and drop `noindex`; extend
   `infrastructure/edge/tenant-hosts-probe.sh` with `family`.
@@ -427,7 +430,8 @@ and writes prompts and skills; Opus implements.
    "family or work" first-run question. UOA: family tariffs with allowance and
    top-ups, reserved slug.
 2. **Family shell.** Section list by kind, `data-shell` theme, Home page,
-   family wording namespace, child and parent gating of sections.
+   family wording namespace in English and Czech with the admin's translation
+   check scoped to those two, child and parent gating of sections.
 3. **Helpers.** Recruit audience, the nine recruits and their skills,
    characters as avatars, the Helpers page and store.
 4. **People.** The People page with invitations for parents and other
@@ -441,8 +445,8 @@ and writes prompts and skills; Opus implements.
 7. **Calendar, Notes and Safe.** Week view with each person's sharing choice
    and Microsoft calendar; Notes over the family and personal spaces; Parents
    project and the Safe page.
-8. **Launch.** Translations, docs, Caddy and environment, legal sign-off,
-   deploy.
+8. **Launch.** Docs, Caddy and environment, legal sign-off, deploy. More
+   languages when Ondrej asks for them.
 9. **Native app.** A separate Nessie Family app over the same shell.
 
 Tranches 2 and 3 depend on 1. Tranche 5 depends on 4. Tranches 6 and 7 depend
@@ -480,7 +484,6 @@ the copy change that followed it:
   `/app/login` with the expected parameters, and the family not-found page.
 - `pnpm --filter @nessie/web typecheck` and `lint` pass.
 
-Not run: the web build and prerender, `pnpm lint` at the root, and the API
-test that lists reserved labels. Translations are missing, so
-`pnpm lint:translations` and the build of the other languages fail by design
-until the copy is agreed.
+`node scripts/lint-translations.mjs` and its tests pass with the family site
+in English and Czech. The API test that lists reserved labels has not been
+run.

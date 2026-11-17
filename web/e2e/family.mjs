@@ -120,6 +120,30 @@ try {
     await context.close()
   }
 
+  // Czech, the site's other language: its own address, words and sign-up address.
+  {
+    const { context, page } = await open(1280)
+    await page.goto(`${origin}/cs`, { waitUntil: 'networkidle' })
+    await assert.doesNotReject(page.getByRole('heading', { level: 1, name: /rodinný chat, ve kterém jsou i pomocníci/ }).waitFor())
+    assert.ok(await fits(page), 'the Czech page does not scroll sideways at 1280')
+    await shot(page, 'home-desktop-top-cs')
+    await page.getByRole('button', { name: /Jazyk/ }).click()
+    assert.equal(await page.getByRole('option').count(), 2, 'the family site offers its two languages')
+    await page.keyboard.press('Escape')
+    await page.locator('.f-hero').getByRole('link', { name: 'Vytvořit rodinu' }).click()
+    await page.waitForURL(`${origin}/cs/zacit`)
+    await assert.doesNotReject(page.getByRole('heading', { level: 1, name: 'Vytvořte si rodinu' }).waitFor())
+    await shot(page, 'start-desktop-cs', { fullPage: true })
+    await context.close()
+  }
+  // A language the family site is not published in has no pages here.
+  {
+    const { context, page } = await open(1280)
+    await page.goto(`${origin}/de`, { waitUntil: 'networkidle' })
+    await assert.doesNotReject(page.getByRole('heading', { level: 1, name: 'That page is not here.' }).waitFor())
+    await context.close()
+  }
+
   // An address nothing answers says so, in the family site's own page.
   {
     const { context, page } = await open(1280)

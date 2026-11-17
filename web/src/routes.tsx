@@ -21,6 +21,7 @@ import { NotFound } from './pages/not-found'
 import { pages } from './pages/registry'
 import { PageShell, ScrollToLocation } from './pages/shell'
 import type { Site } from './site'
+import { SiteProvider } from './site-context'
 
 // Where the signed-in team list and the visitor's region are read from.
 // Production builds take the default; a local run points it at its own API.
@@ -103,7 +104,9 @@ const MainRoutes = ({ locale }: { locale: LocaleCode }) => (
 )
 
 export const SiteRoutes = ({ locale, site = 'main' }: { locale: LocaleCode; site?: Site }) => (
-  <LocaleProvider code={locale}>
-    {site === 'family' ? <FamilyRoutes locale={locale} /> : <MainRoutes locale={locale} />}
-  </LocaleProvider>
+  <SiteProvider site={site}>
+    <LocaleProvider code={locale}>
+      {site === 'family' ? <FamilyRoutes locale={locale} /> : <MainRoutes locale={locale} />}
+    </LocaleProvider>
+  </SiteProvider>
 )

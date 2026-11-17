@@ -9,9 +9,9 @@ import '@nessie/sign-in-surface/styles.css'
 import '@nessie/sign-in-surface/story.css'
 import './i18n/sources'
 import { loadNamespaces } from './i18n/catalog'
-import { isLocaleCode, localeFromPath } from './i18n/locales'
+import { DEFAULT_LOCALE, isLocaleCode, localeFromPath } from './i18n/locales'
 import { catalogsForPath, SiteRoutes } from './routes'
-import { siteOfDocument } from './site'
+import { siteHasLocale, siteOfDocument } from './site'
 import './styles.css'
 import './family/family.css'
 import './i18n/language.css'
@@ -25,8 +25,10 @@ polyfillCountryFlagEmojis('Twemoji Country Flags', flagFont)
 // The prerendered page names its own language; the dev server's bare
 // template does not, so there the address decides.
 const declared = document.documentElement.dataset.locale
-const locale = isLocaleCode(declared) ? declared : localeFromPath(window.location.pathname)
 const site = siteOfDocument()
+const addressed = isLocaleCode(declared) ? declared : localeFromPath(window.location.pathname)
+// An address in a language this site is not published in is not one of its pages.
+const locale = siteHasLocale(site, addressed) ? addressed : DEFAULT_LOCALE
 
 const start = async () => {
   // The words have to be in memory before React adopts the server's markup,

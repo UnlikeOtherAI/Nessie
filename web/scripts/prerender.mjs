@@ -136,7 +136,9 @@ for (const site of server.SITES) {
   const { origin, root } = SITE_TARGETS[site]
   const absolute = absoluteFor(origin)
   const sitemap = []
-  for (const locale of locales) {
+  // A site is written only in the languages it is published in.
+  const published = new Set(server.siteLocales(site).map((locale) => locale.code))
+  for (const locale of locales.filter((entry) => published.has(entry.code))) {
     const searchPages = []
     for (const canonical of server.canonicalPaths(site)) {
       const rendered = await server.render(locale.code, canonical, site)

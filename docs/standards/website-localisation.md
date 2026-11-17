@@ -109,9 +109,20 @@ pages are listed in `web/src/family/pages.tsx` and written by the prerender to
 (`infrastructure/docker/web-nginx.conf`). Every document names its site in
 `data-site`, and its canonical address, `hreflang` links and sitemap use its
 own origin. The dev server serves the family site with
-`VITE_NESSIE_SITE=family`. Both sites share the catalogs, the languages and
-every rule in this file. Its headless journey is
+`VITE_NESSIE_SITE=family`. Its headless journey is
 `pnpm --filter @nessie/web test:e2e:family`.
+
+A site may be published in fewer languages than the package has. The family
+site is in British English and Czech. `web/src/i18n/site-languages.json`
+names its languages, the catalogs that belong to it (`family`,
+`familyStart`) and the address segments only it uses (`start`). Those
+catalogs and segments are required in the site's languages and optional in
+the others; `pnpm lint:translations` reads the same file, so a missing Czech
+string still fails and a missing German one does not. The prerender writes
+the site only in its languages, its language menu offers only those, and the
+automatic language choice never leaves them. Publishing the family site in
+another language is its two catalogs, its segment and one entry in that file.
+Every other rule in this file applies to both sites.
 
 ## Choosing a language
 
