@@ -145,11 +145,8 @@ Board creation, settings and `ticket_board_create` have no style option; board s
 
 ## Ports
 
-**Defaults: API `5454`, admin `5455`; a worktree may take its own pair with
-`NESSIE_API_PORT` / `NESSIE_ADMIN_PORT`, resolved in one place
-([`scripts/dev-ports.mjs`](scripts/dev-ports.mjs)), and never takes a port
-another worktree is on.** Read [local dev ports](docs/standards/dev-ports.md)
-before changing a port, a resolver or a dev script.
+Local API/admin defaults, worktree overrides and server ownership follow
+[local dev ports](docs/standards/dev-ports.md); read it before changing a port, resolver or dev script.
 
 ## Dev mode (hot reload)
 
