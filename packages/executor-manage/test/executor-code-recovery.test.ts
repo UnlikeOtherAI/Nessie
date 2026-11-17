@@ -4,14 +4,18 @@ import test from 'node:test'
 import { PrismaClient, type ExecutorStatus } from '@prisma/client'
 import { ExecutorPairingPollRequestSchema, ExecutorPairingStartRequestSchema } from '@nessie/schemas'
 
-import { pollExecutorCodePairing, type PairingNames } from '../src/executor-code-confirmation.js'
+import {
+  decideExecutorCodePairing, pollExecutorCodePairing, readExecutorPairingConnection, type PairingNames,
+} from '../src/executor-code-confirmation.js'
 import { EXECUTOR_PAIRING_CODE_RETENTION_MS, sweepExecutorPairingCodes } from '../src/executor-code-expiry.js'
 import { canonicalExecutorPayload } from '../src/executor-canonical-json.js'
 import { pairingDigest } from '../src/executor-code-proof.js'
 import { startExecutorCodePairing } from '../src/executor-code-pairing.js'
 import { executorSessionPairingSource } from '../src/executor-session-pairing-source.js'
+import { ExecutorError } from '../src/executor-errors.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+const noAudit = async () => {}
 const machine = () => {
   const keys = generateKeyPairSync('ed25519')
   return { key: keys.privateKey,
@@ -223,4 +227,58 @@ dbTest('a fingerprint match with a different stored public key refuses recovery 
   await assert.rejects(pollExecutorCodePairing(s.prisma, poll(s.pairingId, s.device), async () => {
     throw new Error('Inconsistent machine must not disclose identity')
   }), /no longer available/)
+})
+
+dbTest('a revoked connection returns a definitive inactive outcome only to its key, without reading names', async t => {
+  const s = await fixture('revoked')
+  t.after(s.cleanup)
+  const payload = { executorId: s.executor!.id, timestamp: new Date().toISOString() }
+  const input = (key: KeyObject) => ({ ...payload,
+    signature: signature(key, 'nessie.executor.pairing.connection.v1', payload) })
+  let namesRead = 0
+  const names: PairingNames = async () => { namesRead++; throw new Error('Names must not be read') }
+  await assert.rejects(readExecutorPairingConnection(s.prisma, input(machine().key), names),
+    (error: unknown) => error instanceof ExecutorError && error.code === 'ENROLLMENT_PROOF_INVALID')
+  await assert.rejects(readExecutorPairingConnection(s.prisma, input(s.device.key), names),
+    (error: unknown) => error instanceof ExecutorError && error.code === 'EXECUTOR_PAIRING_CONNECTION_INACTIVE')
+  assert.equal(namesRead, 0)
+  assert.deepEqual(await s.prisma.executor.findUniqueOrThrow({ where: { id: s.executor!.id } }), s.executor)
+})
+
+const cancel = (pairingId: string, device: ReturnType<typeof machine>) => {
+  const payload = { pairingId, timestamp: new Date().toISOString(), machinePublicKey: device.publicKey }
+  return { ...payload, signature: signature(device.key, 'nessie.executor.pairing.cancel.v1', payload) }
+}
+
+dbTest('cancellation before a lost mint arrives persists a terminal outcome and rejects the delayed mint', async t => {
+  const s = await fixture()
+  t.after(s.cleanup)
+  await s.sweep()
+  const lateStart = start(s.pairingId, s.device)
+  const reply = await decideExecutorCodePairing(s.prisma, cancel(s.pairingId, s.device), 'cancel', s.names, noAudit)
+  assert.equal(reply.response.status, 'rejected')
+  assert.equal(reply.changedExecutorId, null)
+  const tombstone = await s.prisma.executorPairingCode.findUniqueOrThrow({ where: { id: s.pairingId } })
+  assert.ok(tombstone.rejectedAt)
+  assert.equal(tombstone.confirmedAt, null)
+  assert.equal(tombstone.executorId, null)
+  assert.equal(tombstone.claimDigest, null)
+  await assert.rejects(startExecutorCodePairing(s.prisma, 'test secret', lateStart, noAudit), /no longer available/u)
+  assert.equal((await decideExecutorCodePairing(s.prisma, cancel(s.pairingId, s.device),
+    'cancel', s.names, noAudit)).response.status, 'rejected')
+  assert.equal(await s.prisma.executor.count({ where: { organizationId: s.organizationId } }), 0)
+})
+
+dbTest('cancellation of a missing legacy receipt revokes only its exact key and never reconstructs acceptance', async t => {
+  const s = await fixture('offline')
+  t.after(s.cleanup)
+  await s.sweep()
+  const reply = await decideExecutorCodePairing(s.prisma, cancel(s.pairingId, s.device), 'cancel', s.names, noAudit)
+  assert.equal(reply.changedExecutorId, s.executor!.id)
+  assert.equal((await s.prisma.executor.findUniqueOrThrow({ where: { id: s.executor!.id } })).status, 'revoked')
+  const retained = await s.prisma.executorPairingCode.findUniqueOrThrow({ where: { id: s.pairingId } })
+  assert.equal(retained.executorId, null)
+  assert.equal(retained.confirmedAt, null)
+  assert.equal(retained.claimDigest, null)
+  assert.equal((await pollExecutorCodePairing(s.prisma, poll(s.pairingId, s.device), s.names)).status, 'rejected')
 })

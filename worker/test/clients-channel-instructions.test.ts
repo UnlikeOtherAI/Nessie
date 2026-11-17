@@ -6,7 +6,6 @@ import {
   websiteChatVisitorPage,
   type ClientsKickoffFacts,
 } from '../src/control/clients-reply-kickoff.js'
-import { enableClientsWriters } from './clients-writers.js'
 
 /*
  * A channel's instructions and a visitor's reported page in the kickoff
@@ -38,21 +37,10 @@ test('a website chat kickoff carries the team\'s instructions and the reported p
     'Answers from: Ceník',
     'Answer only from these folders (kb_search, kb_list, kb_page_read) and from what the visitor tells you.',
     'If they do not answer the question, or the visitor asks for a person, use clients_handover.',
+    'Record how the conversation stands with clients_record: an outcome, a note, a return time or an alert.',
     LABEL,
     CZECH,
   ].join('\n'))
-})
-
-test('with the Clients writers on, the record line comes before the team\'s instructions, which stay last', (t) => {
-  enableClientsWriters(t)
-  for (const provider of ['web', 'facebook']) {
-    const lines = renderClientsReplyKickoff(facts({ provider, instructions: CZECH,
-      ...(provider === 'web' ? { answerFolders: ['Ceník'] } : {}) })).split('\n')
-    const record = lines.findIndex((line) => line.startsWith('Record how the conversation stands with clients_record'))
-    assert.ok(record >= 0, provider)
-    assert.ok(record < lines.indexOf(LABEL), provider)
-    assert.deepEqual(lines.slice(-2), [LABEL, CZECH], provider)
-  }
 })
 
 test('every other channel carries the instructions too, and nothing is said when there are none', () => {

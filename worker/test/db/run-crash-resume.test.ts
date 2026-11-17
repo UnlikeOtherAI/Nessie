@@ -364,7 +364,7 @@ runDatabaseTest('a drain nacks with worker_drain and the next execution resumes'
   }
 })
 
-runDatabaseTest('a lost post-drain provider receipt retains unknown liability and blocks takeover', async () => {
+runDatabaseTest('a lost post-drain provider receipt keeps its liability and the run resumes in place', async () => {
   const harnessed = await useHarness()
   const scope = await harnessed.harnessModule.seedScope(harnessed.pipeline.prisma, 'crash-unknown')
   const seeded = await harnessed.harnessModule.seedRun(harnessed.pipeline.prisma, scope, 'Delegate the detail.')
@@ -386,15 +386,23 @@ runDatabaseTest('a lost post-drain provider receipt retains unknown liability an
     assert.deepEqual({ ...missing, state: 'reserved' },
       held.reservations.find(reservation => reservation.invocationId === missing.invocationId),
       'unconfirmed usage retains the full original reservation')
-    const requests = { ...harnessed.server.stats().turnCounts }
-    await assert.rejects(() => harnessed.runJob.executeRunJob(harnessed.pipeline.deps, seeded.payload,
-      { attempt: 2, maxAttempts: 4 }), { code: 'GOAL_USAGE_UNKNOWN' })
-    assert.equal((await harnessed.pipeline.prisma.run.findUniqueOrThrow({ where: { id: seeded.runId } })).status,
-      'failed', 'unknown provider usage fails closed rather than dispatching again')
-    assert.deepEqual(harnessed.server.stats().turnCounts, requests)
-    assert.deepEqual(await rootBudget(harnessed, seeded.runId), unknown)
-    assert.equal(turnRequests(harnessed, 0) - firstRequests, 1)
-    assert.equal(await childAgentCount(harnessed, scope.agentId), 1)
+    const answerRequests = turnRequests(harnessed, 2)
+    // The next worker takes the run over by itself and carries on from the checkpoint.
+    await harnessed.runJob.executeRunJob(harnessed.pipeline.deps, seeded.payload, { attempt: 2, maxAttempts: 4 })
+    const resumed = await harnessed.pipeline.prisma.run.findUniqueOrThrow({ where: { id: seeded.runId } })
+    assert.equal(resumed.status, 'completed', 'an interrupted run resumes rather than failing')
+    assert.equal(turnRequests(harnessed, 2) - answerRequests, 1, 'only the lost turn is asked again')
+    assert.equal(turnRequests(harnessed, 0) - firstRequests, 1, 'earlier turns are not replayed')
+    assert.equal(await childAgentCount(harnessed, scope.agentId), 1, 'the completed tool is not executed twice')
+    const carried = await rootBudget(harnessed, seeded.runId)
+    assert.equal(carried.createdAt, unknown.createdAt)
+    assert.deepEqual(carried.reservations.find(row => row.invocationId === missing.invocationId), missing,
+      'the lost call keeps its full liability; it is never counted as zero')
+    const receipt = await harnessed.pipeline.prisma.runInvocation.findUniqueOrThrow({
+      where: { id: missing.invocationId } })
+    assert.deepEqual([receipt.state, receipt.closedReason], ['closed_unknown', 'execution_abandoned'])
+    assert.ok(carried.reservations.length > unknown.reservations.length,
+      'the resumed turn is a new, separately accounted request')
   } finally {
     response.release()
     try { await waitForSettlement(harnessed, seeded.runId, 'unknown') } finally {

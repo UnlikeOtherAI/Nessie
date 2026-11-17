@@ -101,7 +101,6 @@
   },
   "avatar": {
     "chooseImage": "Elige un archivo de imagen para usarlo como avatar.",
-    "saveStyleFailed": "No se pudo guardar el estilo",
     "editNamed": "Editar el avatar de {{name}}",
     "change": "Cambiar avatar",
     "namedTitle": "Avatar de {{name}}",
@@ -109,8 +108,6 @@
     "saving": "Guardando…",
     "useThis": "Usar este",
     "style": "Estilo del retrato",
-    "stylePlaceholder": "Dibujo animado, fotografía, ilustración plana…",
-    "styleHelp": "Se guarda al generar y se usa después en todos los retratos de agentes, aquí y en el Diseñador de agentes.",
     "describe": "Describe el avatar",
     "promptPlaceholder": "Algo específico para esta imagen (opcional)",
     "generating": "Generando…",
@@ -133,7 +130,14 @@
     "saveFailed": "No se pudo guardar el avatar",
     "generateFailed": "No se pudo generar el retrato",
     "replaceFailed": "No se pudo reemplazar el avatar",
-    "removeFailed": "No se pudo quitar el avatar"
+    "removeFailed": "No se pudo quitar el avatar",
+    "teamStyleOption": "Estilo del equipo: {{style}}",
+    "ownStyleOption": "Tu estilo guardado: {{style}}",
+    "oneOffHelp": "Otro estilo se aplica solo a este retrato.",
+    "openTeamStyle": "Ajustes del estilo de retrato",
+    "costNote": "Cada dibujo se cobra a tu equipo. Subir una imagen es gratis.",
+    "organisationStyleOption": "Estilo de la organización: {{style}}",
+    "lockedHelp": "Los retratos nuevos se dibujan en este estilo."
   },
   "documents": {
     "projectedReadOnly": "Los archivos obligatorios de este agente incluido en la aplicación pertenecen al código y son de solo lectura.",

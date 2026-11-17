@@ -9,6 +9,7 @@ import { deriveRefreshTokenSuccessor, hashRefreshToken } from '../src/services/r
 import { REFRESH_TOKEN_REPLAY_GRACE_MS, type RefreshTokenRecord } from '../src/services/refresh-token-family.js'
 import { directoryDepsFor } from './support/tenant-host-live-fixture.js'
 import { verifyTenantSessionHandoff } from '../src/services/tenant-session-handoff.js'
+import { withTeamInterfaces } from './support/team-interface-fakes.js'
 
 process.env.UOA_DOMAIN ??= 'api.example.test'
 process.env.UOA_CONFIG_URL ??= 'https://api.example.test/api/auth/sso/config'
@@ -67,6 +68,7 @@ const appFor = async (input: FixtureOptions = {}) => {
     },
     getAuthorizationToken: () => TOKEN,
     prisma: {
+      ...withTeamInterfaces({}),
       // No mutation methods: any rotation, replay extension or revocation is a test failure.
       refreshToken: { findUnique: async ({ where }: { where: { tokenHash?: string; id?: string } }) =>
         input.missingCookie ? null

@@ -176,7 +176,8 @@ const boards = {
   [ids.research]: [board(ids.researchBoard, ids.research, 'Research board')],
 }
 
-const me = {
+// Exported for journeys that answer a sign-in exchange before the first `/api/auth/me`.
+export const me = {
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
   context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.delivery, teamId: ids.team },
   session: { issuedAt: at, sessionId: uuid(900) },

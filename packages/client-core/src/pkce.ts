@@ -445,6 +445,18 @@ export const readPendingExternalAuth = (storage: PkceStorage): PendingExternalAu
 }
 
 /**
+ * Keep a pending intent that began on another address of the same deployment
+ * (a sign-in that finishes on a team's own address). It is held to the same
+ * rules as one read back from this storage, and never replaces an intent this
+ * storage already holds: the address that launched a sign-in owns it.
+ */
+export const adoptPendingExternalAuth = (storage: PkceStorage, pending: unknown): boolean => {
+  if (!isUsablePending(pending) || readPendingExternalAuth(storage)) return false
+  storage.setItem(PENDING_EXTERNAL_AUTH_KEY, JSON.stringify(pending))
+  return true
+}
+
+/**
  * Atomically claims the one pending intent before an async exchange starts.
  * A supplied stale state never destroys a newer launch. Missing state is
  * accepted for providers that rely on the PKCE verifier alone.

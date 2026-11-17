@@ -8,7 +8,8 @@
   "seats": {
     "title": "Plasser og invitasjoner",
     "text": [
-      "Nye organisasjoner og de som går fra gratis til betalt, får 7 dager med gratis plasser for sine nåværende medlemmer. Å invitere en ny person avslutter perioden: alle plasser, også den nye, må betales før invitasjonen sendes. På en betalt plan belastes den nye plassen når invitasjonen sendes. Send en tilbakeholdt invitasjon på nytt etter betaling. Aksept belastes ikke på nytt."
+      "Nye organisasjoner og de som går fra gratis til betalt, får 7 dager med gratis plasser for sine nåværende medlemmer. Å invitere en ny person avslutter perioden: alle plasser, også den nye, må betales før invitasjonen sendes. På en betalt plan belastes den nye plassen når invitasjonen sendes. Send en tilbakeholdt invitasjon på nytt etter betaling. Aksept belastes ikke på nytt.",
+      "Hvis det kreves betaling for å sende en invitasjon på nytt, forblir dialogen åpen og viser neste trinn. En organisasjonseier eller administrator kan åpne Kreditter og fakturering, betale og komme tilbake for å sende invitasjonen på nytt."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Gjenopprett tilgang",
     "text": [
-      "Når du må gjøre noe, vises en påminnelse under topplinjen. Faktureringsansvarlige ser betalingsdetaljer og frister; andre medlemmer blir bedt om å kontakte organisasjonens administrator. Etter fristen kan ingen i organisasjonen bruke Nessie før plassene er betalt. Fakturering og utlogging er fortsatt tilgjengelig. Betal, sjekk igjen og gjenta den opprinnelige handlingen."
+      "Når du må gjøre noe, vises en påminnelse under topplinjen. Faktureringsansvarlige ser betalingsdetaljer og frister; andre medlemmer blir bedt om å kontakte organisasjonens administrator. Etter fristen kan ingen i organisasjonen bruke Nessie før plassene er betalt. Fakturering og utlogging er fortsatt tilgjengelig. Betal, sjekk igjen og gjenta den opprinnelige handlingen.",
+      "Selv når tilgangen er satt på pause, kan du åpne eller laste inn teamadressen på nytt for å nå varselet og Kreditter og fakturering."
     ]
   }
 }

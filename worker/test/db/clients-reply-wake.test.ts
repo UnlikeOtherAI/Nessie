@@ -66,6 +66,8 @@ databaseTest('an auto channel\'s customer message wakes its agent, as the agent,
       `Conversation: ${conversationId}`,
       'Read it with clients_read and answer with clients_reply. If every message',
       'has already been answered, do nothing.',
+      'Record how the conversation stands with clients_record: an outcome, a note, a return time, an alert, or '
+        + 'a stage change or next step for a person to approve.',
       'If the customer asks for a person, or no authorized answer path is available, use clients_handover.',
     ].join('\n'))
     assert.ok(!kickoff!.content.includes('Babičku'), 'the kickoff never carries the customer\'s words')

@@ -446,10 +446,14 @@ For SSO providers, the flow is:
    where the callback completes in place: `LoginRoute` holds the one waiting card
    (the entry stage, `admin/src/providers/EntryStageProvider.tsx`) instead of the form
    while the callback is in the address, and nothing redirects it to another
-   route first
+   route first. On a deployment whose teams have addresses, an ordinary browser
+   sign-in instead asks for `/login?arrive=team` and UOA delivers the code to
+   the chosen team's own `<team>/login`, where it is exchanged before the app
+   starts ([team hosts](../standards/team-hosts.md#sign-in-finishes-on-the-teams-address))
 3. Tauri desktop opens the authorize URL in the system browser and returns via
    `nessie://auth/callback?code=...`
-4. frontend calls `POST /api/auth/session` with `{ providerId, code, codeVerifier, redirectUri }`,
+4. frontend calls `POST /api/auth/session` with `{ providerId, code, codeVerifier, redirectUri }`
+   (`redirectUri` is the address the code arrived on: a registered redirect, or the team's own),
    plus `browserHandoff: { targetUrl }` when a browser is returning to a team address,
    or `activeTeamHandoff: true` when a browser on the shared entry names none
 5. API exchanges code for user info, creates or matches the user, issues JWT

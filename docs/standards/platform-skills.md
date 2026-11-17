@@ -53,6 +53,29 @@ after a newer one is published. Unpublishing revokes earlier releases too;
 republishing does not revive their IDs. Archived documents cannot be read from
 an old release. History restores create a new version rather than changing one.
 
+### A skill fits one content check
+
+The check judges the whole bundle in one request, together with its question,
+and that request may be at most 24,000 bytes (`DECISION_QUESTION_MAX_BYTES`).
+A larger bundle comes back **oversized**. That result is final: the skill
+cannot be published, and an agent that depends on it cannot be hired. The
+editor accepts far more (200 documents of 200,000 characters each), so it
+does not warn you.
+
+- Keep a skill to about 20,000 bytes of Markdown across all its documents.
+  The request also carries the question and the skill's name, description and
+  category, about 2,500 bytes, and JSON escaping adds to every line break and
+  quotation mark.
+- Guidance that needs more is several skills: one short index that an agent
+  reads first, and skills that hold its pages. The index names each page by
+  its path and the skill that holds it, because a link cannot leave its
+  bundle. The Sales Director is built this way: `sales-director` is the index
+  and ten `sales-director-…` skills hold its 38 pages.
+- Archived pages are left out of the check and of a release.
+- Run **Check content** on a new or enlarged skill before its source ships.
+  `api/test/platform-skill-seed-content-check.test.ts` runs the size and
+  structural parts of the check on every seeded skill.
+
 The safe built-ins `skills_list` and `skill_read` expose only published content.
 They remain subject to the run's tool policy. The catalogue returns bounded
 metadata, never document bodies. The model decides relevance from descriptions;
@@ -209,6 +232,20 @@ The existing database reconciliation step provisions absent starter slugs.
 Repeated reconciliation never overwrites edits or republishes an unpublished
 skill. Later source changes therefore do not silently change an existing
 installation's library; platform superusers maintain its published guidance.
+When the source of a shipped skill is split or rewritten, an installation that
+seeded the earlier version keeps it. A platform superuser brings it up to date
+in Admin → Skills; nothing does it automatically and nothing is deleted:
+
+1. The new skills arrive as drafts on the next update, because their slugs are
+   missing.
+2. In the skill that kept its slug, replace `SKILL.md` with the new text and
+   archive the pages that moved. Archiving keeps each page's history.
+3. Run Check content on each skill and publish it.
+
+An earlier check result stays on record. The Sales Director's first version,
+one skill of 39 documents, is such a case: its `sales-director` draft stays
+oversized until step 2 is done.
+
 Import previews an exact commit from `UnlikeOtherAI/nessie-skills`, then creates
 only missing slugs as unpublished bundles. It never executes repository code,
 updates from branch heads, overwrites a retained slug or publishes automatically.
@@ -238,6 +275,7 @@ Run `test:platform-skills` through Turbo for runtime, knowledge, API and worker 
 dedicated migrated `DATABASE_URL`, concurrency two, and the test environment
 described in [testing](testing.md). The gate covers role denial, revision
 continuation, publication, reference boundaries, withdrawal, seed preservation,
+the size and structural scan of every seeded skill,
 tool summaries, catalogue discovery, dispatch and the compact prompt. UI journeys run locally and headlessly,
 never in CI. An API implementation alone does not complete the capability.
 The content-check subscription requires a configured Ledger credential and UOA

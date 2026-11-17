@@ -46,6 +46,22 @@
       "In een privékanaal of groepsgesprek kunnen privéwoorden van iemand anders in de run zitten. Dan houdt de agent ze waar ze zijn geschreven, en gelden deze regels niet."
     ]
   },
+  "direct": {
+    "title": "Zelf met een gedeelde agent praten",
+    "intro": "Je eigen gesprek met een gedeelde agent, geopend met <strong>Gesprek openen</strong> op zijn pagina, is alleen voor jou zichtbaar. Daar kan de agent gebruiken wat jij zelf zou mogen gebruiken, zolang alles wat hij daar privé las van jou kwam.",
+    "items": [
+      "<strong>Onderzoek.</strong> Hij kan onderzoek starten op basis van wat je schreef, als hij onderzoek mag doen. Alleen mensen die mogen lezen waarop het onderzoek was gebaseerd, kunnen het rapport lezen.",
+      "<strong>Klantrecords.</strong> Als hij klantrecords mag gebruiken, leest hij ze als jou en kan hij voor jou een bewaking op een record opslaan. Een record wijzigt hij alleen als je precies die wijziging vroeg.",
+      "<strong>Documenten, tickets en volgende stappen.</strong> Als je precies dat vraagt, kan hij commentaar op een document geven, een ticket maken of bijwerken, een volgende stap voor een klant toevoegen of berichten voorbereiden in de Outbox."
+    ],
+    "notes": [
+      "Wat de agent daar schrijft, is van jou tot je het deelt. Een concept of rapport uit jouw gesprek kun jij lezen, de rest van het team niet.",
+      "Hij verstuurt vanaf daar geen e-mail. Verstuur hem zelf, of vraag het de agent in het gesprek van een project.",
+      "Hij gebruikt vanaf daar de browser van het team niet.",
+      "Een schema dat hij daar maakt, rapporteert terug in dat gesprek.",
+      "In een privékanaal of groepsgesprek kunnen privéwoorden van iemand anders in de run zitten. Dan houdt de agent ze waar ze zijn geschreven, en gelden deze regels niet."
+    ]
+  },
   "watch": {
     "title": "Volg hem terwijl hij werkt",
     "text": "Terwijl een agent werkt, toont een tekstballon aan het eind van het gesprek zijn naam en zijn laatste gedachte. Selecteer de ballon om het denkproces te openen: elke stap, tool en uitkomst tot nu toe. De pagina van de agent toont hetzelfde onder <strong>Activiteit</strong> → <strong>Nu bezig</strong>.",

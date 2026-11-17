@@ -17,7 +17,25 @@ always-present system prompt. They import no scripts or executable assets.
 | Author skills | [author-skills/SKILL.md](author-skills/SKILL.md) |
 | Take over app releases | [app-release-takeover/SKILL.md](app-release-takeover/SKILL.md) |
 | Establish app releases | [app-release-setup/SKILL.md](app-release-setup/SKILL.md) |
-| Sales Director | [sales-director/SKILL.md](sales-director/SKILL.md) |
+| Sales Director (index) | [sales-director/SKILL.md](sales-director/SKILL.md) |
+| Sales Director: the first day and the record | [sales-director-start/SKILL.md](sales-director-start/SKILL.md) |
+| Sales Director: tools and public records | [sales-director-sources/SKILL.md](sales-director-sources/SKILL.md) |
+| Sales Director: evidence, research, strategy and offer | [sales-director-strategy/SKILL.md](sales-director-strategy/SKILL.md) |
+| Sales Director: find and approach buyers | [sales-director-prospecting/SKILL.md](sales-director-prospecting/SKILL.md) |
+| Sales Director: tenders, large accounts and resellers | [sales-director-tenders/SKILL.md](sales-director-tenders/SKILL.md) |
+| Sales Director: enquiries, conversion and onboarding | [sales-director-enquiries/SKILL.md](sales-director-enquiries/SKILL.md) |
+| Sales Director: scale and new markets | [sales-director-growth/SKILL.md](sales-director-growth/SKILL.md) |
+| Sales Director: every week | [sales-director-ongoing/SKILL.md](sales-director-ongoing/SKILL.md) |
+| Sales Director: how a business wins work | [sales-director-situations/SKILL.md](sales-director-situations/SKILL.md) |
+| Sales Director: trades | [sales-director-trades/SKILL.md](sales-director-trades/SKILL.md) |
+| Maths tutor | [maths-tutor/SKILL.md](maths-tutor/SKILL.md) |
+| Languages tutor | [languages-tutor/SKILL.md](languages-tutor/SKILL.md) |
+| Science tutor | [science-tutor/SKILL.md](science-tutor/SKILL.md) |
+| History tutor | [history-tutor/SKILL.md](history-tutor/SKILL.md) |
+| Study coach | [study-coach/SKILL.md](study-coach/SKILL.md) |
+| Meals and shopping | [meals-and-shopping/SKILL.md](meals-and-shopping/SKILL.md) |
+| Calendar keeper | [calendar-keeper/SKILL.md](calendar-keeper/SKILL.md) |
+| Household paperwork | [household-paperwork/SKILL.md](household-paperwork/SKILL.md) |
 
 ## Provenance and licence
 
@@ -83,13 +101,29 @@ through the existing skill catalogue; they read the guide on demand. Explicit
 skill exclusions and document permissions still apply. Source updates seed only
 missing drafts and never publish or replace a retained slug.
 
-The Sales Director bundle was written on 16 November 2026. It is one index
+The Sales Director guidance was written on 16 November 2026. It is one index
 with a page per step, per way a business wins work and per trade, so an agent
 reads a handful of pages for a task. Its tool names, inputs and limits were
 reviewed against the code at Git revision `b122b4c362` and corrected. The
-public register and tender interfaces it names were called on that date. It
-seeds as a draft, and it is too large for "Read it at the start of every
-task".
+public register and tender interfaces it names were called on that date.
+
+It is eleven skills because a skill has to
+[fit one content check](../standards/platform-skills.md#a-skill-fits-one-content-check):
+`sales-director` holds only the index, which an agent reads at the start of
+every task, and ten `sales-director-…` skills hold the 38 pages. The index
+names each page by its path and the skill that holds it. A page links to
+another page in its own skill and names a page elsewhere the same way the
+index does. All eleven seed as drafts, and a team can hire the Sales Director
+once all of them are published. The first version shipped as one skill of 39
+documents and could never be published.
 [How it was evaluated](../testing/sales-director-skill.md) records the runs
 and the code review behind it and what they did not cover. The
 [evaluation kit](../testing/sales-director-evaluation.md) repeats the runs.
+
+The eight household bundles (four subject tutors, the study coach, meals and
+shopping, the calendar keeper and household paperwork) were written on
+17 November 2026 for the Nessie Family helpers. Each is one `SKILL.md`, read
+whole at the start of every task, and each seeds as a draft. The tool names
+they use were checked against the builtin definitions at Git revision
+`06d18fc78b`. [Helper instructions](../plans/2026-11-17-family-teams/helper-instructions.md)
+records what each is for and how they were tested.

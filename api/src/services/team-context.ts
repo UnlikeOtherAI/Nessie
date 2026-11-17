@@ -164,6 +164,7 @@ const resolveRecoveryContext = async (
         organizationId,
         input.externalTeamId,
         input.team,
+        input.uoaSub,
       )
     : await resolveDefaultTarget(tx, organizationId, existing.id)
   if (!target) {
@@ -284,6 +285,7 @@ export const resolveUoaTeamContext = async (
         organization.id,
         externalTeamId,
         input.team,
+        input.uoaSub,
       )
       // The team's own channel root: shared #general and #random, seeded into
       // a root that has never held a channel.

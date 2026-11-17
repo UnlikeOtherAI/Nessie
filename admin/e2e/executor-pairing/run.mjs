@@ -14,6 +14,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
  */
 const organizationId = '22222222-2222-4222-8222-222222222222'
 const executorId = '33333333-3333-4333-8333-333333333333'
+const retainedExecutorId = '99999999-9999-4999-8999-999999999999'
 const pairingId = '44444444-4444-4444-8444-444444444444'
 const teamId = '55555555-5555-4555-8555-555555555555'
 const viewerId = '66666666-6666-4666-8666-666666666666'
@@ -21,6 +22,7 @@ const marekId = '77777777-7777-4777-8777-777777777777'
 const fingerprint = `sha256:${'a'.repeat(64)}`
 const stamp = '2026-10-06T10:00:00.000Z'
 const output = resolve(REPO_ROOT, 'e2e/screenshots/executor-pairing')
+const unexpectedRequests = []
 
 const installApi = async (context, world) => context.route('**/api/**', async (route) => {
   const request = route.request()
@@ -28,6 +30,10 @@ const installApi = async (context, world) => context.route('**/api/**', async (r
   const path = url.pathname
   const body = request.method() === 'GET' ? null : request.postDataJSON()
   const respond = (data) => route.fulfill({ json: { data } })
+  const connectedId = world.reused ? retainedExecutorId : executorId
+  if (path === `/api/executor-pairing/${pairingId}/outcome`) return respond(world.reused
+    ? { status: 'reused', retainedExecutorId }
+    : { status: world.status === 'revoked' ? 'cancelled' : 'waiting' })
   if (path === '/api/executor-pairing/options') return respond({
     organization: { id: organizationId, name: 'UnlikeOtherAI' }, scopes: ['private'],
     teams: [{ id: 'uoa-product', name: 'Product', projectIds: [] }],
@@ -51,21 +57,27 @@ const installApi = async (context, world) => context.route('**/api/**', async (r
     authorizationRevision: 1, createdAt: stamp, id: executorId, label: 'MINIS', profiles: ['workspace_sandbox'],
     scope: { kind: 'private', organizationId }, status: world.status, updatedAt: stamp,
   })
-  if (path === `/api/executors/${executorId}/access`) return respond({
-    canManage: true, executorId,
+  if (world.reused && path === `/api/executors/${retainedExecutorId}`) return respond({
+    authorizationRevision: 7, createdAt: stamp, id: retainedExecutorId, label: 'MINIS', profiles: ['workspace_sandbox'],
+    scope: { kind: 'private', organizationId }, status: 'online', updatedAt: stamp,
+  })
+  if (path === `/api/executors/${connectedId}/access`) return respond({
+    canManage: true, executorId: connectedId,
     effectiveAccess: { organizationRole: 'member', privateAssignment: 'admin', projectRole: null },
     descriptorRevisions: [{
       commandAllowlist: ['git *', 'pnpm *'], localPolicyDigest: fingerprint, operationKeys: ['file.read', 'command.run'],
       profiles: ['workspace_sandbox'], reviewStatus: 'active', revision: 1, workspaceFolders: ['nessie', 'shared'],
     }],
   })
-  if (path === `/api/executors/${executorId}/sharing`) {
+  if ([executorId, connectedId].some(id => path === `/api/executors/${id}/sharing`)) {
     if (request.method() === 'PUT') {
+      assert.equal(path, `/api/executors/${connectedId}/sharing`, 'sharing follows the resolved connection')
       world.shares.push(body)
       return respond({ success: true })
     }
     return respond({
-      executorId, teamId, ownerUserId: viewerId, everyone: false, people: [], projects: [],
+      executorId: path.includes(retainedExecutorId) ? retainedExecutorId : executorId,
+      teamId, ownerUserId: viewerId, everyone: false, people: [], projects: [],
       availablePeople: [{ userId: viewerId, name: 'Ondrej Rafaj' }, { userId: marekId, name: 'Marek Novák' }],
       availableProjects: [],
     })
@@ -74,7 +86,8 @@ const installApi = async (context, world) => context.route('**/api/**', async (r
     channelIds: [], createdAt: stamp, displayName: index ? 'Marek Novák' : 'Ondrej Rafaj',
     email: index ? 'marek@example.com' : 'ondrej@example.com', id, role: 'member', updatedAt: stamp,
   })))
-  throw new Error(`Unexpected fixture request ${request.method()} ${path}`)
+  unexpectedRequests.push(`${request.method()} ${path}`)
+  return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED_FIXTURE_REQUEST' } } })
 })
 
 const enterCode = async (page, dialog, code) => {
@@ -82,6 +95,11 @@ const enterCode = async (page, dialog, code) => {
   await dialog.getByRole('textbox').last().click()
   for (let index = 0; index < 9; index += 1) await page.keyboard.press('Backspace')
   await page.keyboard.type(code)
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click()
+}
+
+const connectCode = async (page, dialog, code) => {
+  await enterCode(page, dialog, code)
   await dialog.getByRole('button', { name: 'Connect', exact: true }).click()
 }
 
@@ -122,7 +140,7 @@ try {
     assert.equal(world.claims.length, 0)
 
     // The code is the whole proof: claimed for the current team, personal, under the machine's own name.
-    await enterCode(page, dialog, '01234567')
+    await connectCode(page, dialog, '01234567')
     await dialog.getByText('Testing the connection to MINIS', { exact: false }).waitFor()
     assert.deepEqual(world.claims[0], {
       code: '01234567', fingerprint, label: 'MINIS', scope: { kind: 'private', organizationId }, teamId: 'uoa-product',
@@ -163,7 +181,7 @@ try {
     await page.goto(fixture, { timeout: 90_000 })
     world.status = 'offline'
     dialog = await openToCode(page)
-    await enterCode(page, dialog, '01234567')
+    await connectCode(page, dialog, '01234567')
     await dialog.getByText('Testing the connection to MINIS', { exact: false }).waitFor()
     await page.clock.fastForward('01:05')
     await dialog.getByText('MINIS has not answered yet', { exact: true }).waitFor()
@@ -177,6 +195,28 @@ try {
     await dialog.getByRole('heading', { name: 'Get a code from Nessie Computer' }).waitFor()
     assert.deepEqual(errors, [])
     await context.close()
+
+    // Reusing the same team follows the retained connection; it is never a cancelled setup.
+    const reused = await browser.newContext({ locale: 'en-GB', viewport: { width, height: 900 } })
+    const duplicate = { claims: [], shares: [], status: 'revoked', reused: true }
+    await installApi(reused, duplicate)
+    const duplicatePage = await reused.newPage()
+    const reuseErrors = []
+    duplicatePage.on('pageerror', error => reuseErrors.push(String(error)))
+    await duplicatePage.goto(fixture, { timeout: 90_000 })
+    const duplicateDialog = await openToCode(duplicatePage)
+    await connectCode(duplicatePage, duplicateDialog, '01234567')
+    await duplicateDialog.getByText('Computer connected', { exact: true }).waitFor({ timeout: 12_000 })
+    assert.equal(await duplicateDialog.getByText('MINIS stopped the connection', { exact: true }).count(), 0)
+    assert.equal(await duplicateDialog.getByRole('button', { name: 'Get a new code', exact: true }).count(), 0)
+    await duplicatePage.screenshot({ path: resolve(output, `reused-${width}.png`) })
+    await duplicateDialog.getByRole('button', { name: 'Continue', exact: true }).click()
+    await duplicateDialog.getByRole('button', { name: 'Save and choose agents', exact: true }).click()
+    await duplicatePage.getByText(`Opened ${retainedExecutorId} on agents`, { exact: true }).waitFor()
+    assert.equal(duplicate.claims.length, 1)
+    assert.deepEqual(duplicate.shares, [], 'reuse never changes existing grants')
+    assert.deepEqual(reuseErrors, [])
+    await reused.close()
 
     // Nessie Desktop on Windows and Linux connects the computer it runs on: no download, no typing.
     for (const platform of ['windows', 'linux']) {
@@ -213,6 +253,7 @@ try {
       await desktop.close()
     }
   }
+  assert.deepEqual(unexpectedRequests, [])
   console.log(`Add a computer flows passed; screenshots: ${output}`)
 } finally {
   await browser.close()

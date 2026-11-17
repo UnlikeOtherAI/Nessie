@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Nessie Family: the family interface",
+  "changes": [
+    "A team can use a simpler family interface: family chat, lists, calendar, notes, helpers, a safe and a parents area, in English and Czech.",
+    "Admins can supervise a member's conversations with agents, write guidance agents follow for that member, set the hours agents answer and choose which agents the member may use. The member is told.",
+    "Details are added to this entry's pull request as the work lands."
+  ]
+}

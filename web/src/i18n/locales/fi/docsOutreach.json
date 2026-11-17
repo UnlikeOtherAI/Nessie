@@ -78,7 +78,7 @@
     "after": [
       "Eikö se ole oikein? <strong>Lähetä takaisin agentille…</strong> pyytää uudelleenkirjoitusta muistiinpanollasi, ja se voi koskea jokaista saman pyynnön viestiä. <strong>Ohita</strong> asettaa yhden sivuun; <strong>Tarkista uudelleen</strong> tuo sen takaisin.",
       "Agentin pystyttämiseksi, joka tutkii yritysluettelon ja valmistelee viestin jokaiselle, katso <salesAgent>Pystytä myyntitutkimusagentti</salesAgent>.",
-      "Kaikki tiimissä voivat lukea Lähtevät. Viestin lähettäminen vaatii henkilön, joka vastaa sen kanavalle.",
+      "Kaikki tiimissä voivat lukea Lähtevät. Viestin lähettäminen vaatii henkilön, joka vastaa sen kanavalle. Muokkaaminen, ohittaminen ja takaisin lähettäminen vaativat saman, tai että olet se, joka pyysi agentilta viestit. Kaikki muut näkevät jokaisen viestin rivillä <strong>Voit lukea nämä viestit. Joku, joka vastaa tälle kanavalle, voi muuttaa ja lähettää ne.</strong>",
       "Kanavalla oleva agentti lukee myös Lähtevät, jokaisessa listassa: mikä odottaa tarkistusta, mikä on ajastettu, mikä on lähetetty ja mikä ohitettu. Lähetetystä viestistä se näkee, onko se toimitettu ja luettu ja onko asiakas kirjoittanut sen jälkeen."
     ],
     "figure": {

@@ -46,6 +46,22 @@
       "F’kanal privat jew konversazzjoni ta’ grupp, kliem privat ta’ xi ħadd ieħor jista’ jkun fil-ġirja. Allura l-aġent iżommu fejn inkiteb, u dak ta’ fuq ma japplikax."
     ]
   },
+  "direct": {
+    "title": "Kellem aġent maqsum waħdek",
+    "intro": "Il-konversazzjoni tiegħek stess ma’ aġent maqsum, miftuħa b’<strong>Iftaħ il-konversazzjoni</strong> fuq il-paġna tiegħu, hija privata għalik. Hemm l-aġent jista’ juża dak li tista’ tuża int stess, basta kull ma jaqra privat hemm ġej minnek.",
+    "items": [
+      "<strong>Riċerka.</strong> Jista’ jibda riċerka minn dak li kitbet, jekk jista’ jagħmel riċerka. Dawk biss li jistgħu jaqraw dak li fuqu kienet ibbażata r-riċerka jistgħu jaqraw ir-rapport.",
+      "<strong>Rekords tal-klijenti.</strong> Jekk jista’ juża r-rekords tal-klijenti, jaqrahom bħalek u jista’ jaħżen għalik monitoraġġ fuq rekord. Ibiddel rekord biss meta tkun talbet eżattament dik il-bidla.",
+      "<strong>Dokumenti, tikketti u passi li jmiss.</strong> Meta titlob eżattament dan, jista’ jikkummenta fuq dokument, joħloq jew jaġġorna tikketta, iżid pass li jmiss ta’ klijent jew iħejji messaġġi fl-Outbox."
+    ],
+    "notes": [
+      "Dak li l-aġent jikteb hemm huwa tiegħek sakemm taqsmu. Abbozz jew rapport magħmul mill-konversazzjoni tiegħek tista’ taqrah int, mhux il-bqija tat-tim.",
+      "Minn hemm ma jibgħatx email. Ibgħatha int, jew itlob lill-aġent fil-konversazzjoni ta’ proġett.",
+      "Minn hemm ma jużax il-browser tat-tim.",
+      "Skeda li jagħmel hemm tirrapporta lura f’dik il-konversazzjoni.",
+      "F’kanal privat jew konversazzjoni ta’ grupp, kliem privat ta’ xi ħadd ieħor jista’ jkun fil-ġirja. Allura l-aġent iżommu fejn inkiteb, u dak ta’ fuq ma japplikax."
+    ]
+  },
   "watch": {
     "title": "Araw jaħdem",
     "text": "Waqt li aġent jaħdem, bużżula fl-aħħar tal-konversazzjoni turi ismu u l-aħħar ħsieb tiegħu. Agħfas fuqha biex tiftaħ il-proċess tal-ħsieb: kull pass, kull għodda u kull riżultat s’issa. Il-paġna tal-aġent turi l-istess taħt <strong>Attività</strong> → <strong>Issa stess</strong>.",

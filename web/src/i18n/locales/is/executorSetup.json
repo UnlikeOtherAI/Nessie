@@ -19,7 +19,8 @@
     "heading": "Tengdu teymi",
     "intro": "Notaðu kóðann úr forritinu til að bæta tölvunni við rétt teymi í Nessie. Farðu yfir aðgangsheimildir áður en fulltrúarnir vinna. Fyrir fyrirtækjaþjón með sérsniðnu vistfangi skaltu afrita vistfangið undir Stjórnun › Tölvur.",
     "permissions": "Nýtt teymi mega keyra forrit frá UnlikeOtherAI, Claude Code, Codex og T3 Code; öll önnur forrit spyrja þig á tölvunni fyrst, þar sem þú svarar Leyfa einu sinni, Leyfa alltaf eða Ekki leyfa. Sérhvert staðbundið forrit sem sett er upp á tölvunni er nothæft nema þú slökkvir á því. Möppur, forrit, vefsíður og staðbundin forrit eru stillt aðeins á þessari tölvu, undir Aðgangur, og Nessie getur ekki breytt þeim. Nessie ákveður hvaða fólk og umboðsmenn í teyminu mega nota hana. Breytingar taka gildi strax, án endurræsingar.",
-    "next": "Næst þarftu að gefa henni verk: <development>Þróun</development> sýnir hvernig þú leyfir umboðsmanni að nota tölvuna, senda henni verkmiða og svara forritunarsetum hennar. Til að keyra umboðsmenn á Codex, Claude Code eða líkani sem þú hýsir þar, sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>."
+    "next": "Næst þarftu að gefa henni verk: <development>Þróun</development> sýnir hvernig þú leyfir umboðsmanni að nota tölvuna, senda henni verkmiða og svara forritunarsetum hennar. Til að keyra umboðsmenn á Codex, Claude Code eða líkani sem þú hýsir þar, sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>.",
+    "recovery": "Ef sama teymi er bætt við aftur haldast núverandi tenging þess og heimildir. Afturköllun lýkur sjálfkrafa þegar tengingin kemst aftur á. Í Windows greinast Claude Code og Codex sem sett eru upp með npm sjálfkrafa."
   },
   "startupHeading": "Ræsing, staða og uppfærslur"
 }

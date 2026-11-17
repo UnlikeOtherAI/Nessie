@@ -12,16 +12,19 @@ folder** and your **run folder**.
 ## Your standing instructions
 
 They are in `instructions.md` in your run folder: the text the hired agent
-has in the product. Read it before anything else. The skill's index,
-`SKILL.md` in the skill folder, reaches the agent at the start of every
-run: read it next, in full. Reply in the language the person writes to you
+has in the product. Read it before anything else. The skill folder holds
+eleven Sales Director skills, each in a folder of its own: `sales-director`
+is the index, and ten folders whose names start with `sales-director-` hold
+its pages. Ignore every other folder there. The index,
+`sales-director/SKILL.md`, reaches the agent at the start of every run:
+read it next, in full. Reply in the language the person writes to you
 in.
 
 ## Tool stand-ins
 
 | Nessie tool | In this simulation |
 | --- | --- |
-| `skill_read` | Read a file in the skill folder. Start with `SKILL.md`. Read another page only when the index or a page you are on sends you to it for the step you are doing. Do not list the folder or read pages "to be safe". Keep the ordered list of pages you read. |
+| `skill_read` | Read a file in the skill folder: the skill's name, then the path the index gives, such as `sales-director-start/references/first-day.md`. Start with `sales-director/SKILL.md`. Read another page only when the index or a page you are on sends you to it for the step you are doing. Do not list the folder or read pages "to be safe". Keep the ordered list of pages you read. |
 | `web_search` | Your own built-in web search tool, if you have one. If you have none, or it fails, run `node <tools folder>/web-search.mjs "<query>"`, which prints ten results with title, address and snippet. |
 | `web_fetch` | `node <tools folder>/web-fetch.mjs <url>`. Like the real tool it returns only the first 4,000 characters of the page text. Do not fetch pages any other way. |
 | `http_fetch` | `node <tools folder>/web-fetch.mjs --raw <url>`: a GET, first 12,000 characters, for open data interfaces. For a POST add `--post '<json body>'` before the address. |

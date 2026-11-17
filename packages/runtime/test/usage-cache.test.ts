@@ -4,7 +4,7 @@ import test from 'node:test'
 import { collectChatStream, usageFromOpenAi } from '../src/inference/connectors/openai-chat-protocol.js'
 import { OpenAiProtocolError } from '../src/inference/connectors/openai-tool-protocol.js'
 import { usageFromCodex } from '../src/inference/connectors/codex-responses-protocol.js'
-import { usageFromAnthropic } from '../src/inference/connectors/kimi-anthropic-protocol.js'
+import { usageFromAnthropic } from '../src/inference/connectors/anthropic-protocol.js'
 
 test('usageFromOpenAi splits cached tokens out of prompt_tokens', () => {
   const usage = usageFromOpenAi({

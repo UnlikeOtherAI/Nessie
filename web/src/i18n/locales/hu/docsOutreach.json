@@ -78,7 +78,7 @@
     "after": [
       "Nem jó? A <strong>Visszaküldés az ügynöknek…</strong> átírást kér az Ön megjegyzésével, amely ugyanabból a kérésből származó minden üzenetre vonatkozhat. A <strong>Kihagyás</strong> félretesz egyet; az <strong>Újra átnézés</strong> visszahozza.",
       "Ha olyan ügynököt állítana be, amely cégek listáját kutatja és mindegyikhez üzenetet készít, lásd: <salesAgent>Értékesítési kutató ügynök beállítása</salesAgent>.",
-      "A Kimenő üzeneteket a csapat minden tagja olvashatja. Üzenet küldéséhez olyan személy kell, aki válaszol a csatornán.",
+      "A Kimenő üzeneteket a csapat minden tagja olvashatja. Üzenet küldéséhez olyan személy kell, aki válaszol a csatornán. A szerkesztéshez, kihagyáshoz és visszaküldéshez ugyanez kell, vagy hogy Ön legyen az, aki az üzeneteket kérte az ügynöktől. Mindenki más minden üzenetet ezzel a sorral lát: <strong>You can read these messages. Someone who answers this channel can change and send them.</strong>",
       "A csatornán lévő ügynök is olvassa a Kimenő üzeneteket, minden listában: mi vár ellenőrzésre, mi van ütemezve, mi lett elküldve, és mit hagytak ki. Az elküldött üzenetnél látja, hogy kézbesítették-e és elolvasták-e, és hogy az ügyfél azóta írt-e."
     ],
     "figure": {

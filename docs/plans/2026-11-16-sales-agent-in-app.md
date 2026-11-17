@@ -396,7 +396,7 @@ build rejects some values this work stores or sends, so the work ships as two
 releases ([readers ship before writers](../standards/horizontal-scaling/overview.md)).
 
 The first release holds every reader and writes none of those values. While
-`NESSIE_CLIENTS_WRITERS` is off ([rollout switches](../deployment/configuration.md#rollout-switches)):
+its temporary switch `NESSIE_CLIENTS_WRITERS` is off:
 no agent can be given the Reads only role, because the previous build fails on
 a stored `read` row; Outbox items do not carry `canChange`, because the
 previous admin's strict reader fails on an unknown field, and the admin reads
@@ -412,4 +412,5 @@ switch, offers Reads only in the admin and sends `canChange`. Deploy it only
 after the first release is live everywhere and people have reloaded.
 
 After the second release, two things are done by hand: publish the
-`sales-director` skill, then hire the Sales Director.
+`sales-director` skill and the ten `sales-director-…` skills that hold its
+pages, then hire the Sales Director.

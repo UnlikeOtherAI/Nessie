@@ -1,4 +1,5 @@
 import type { OrganizationAdministrationStatus } from '../../../facades/organization/hooks'
+import { AGENT_PORTRAITS_PATH } from '../../../components/features/agent-portraits/portrait-styles'
 import i18n from '../../../i18n/i18n'
 
 /**
@@ -32,6 +33,12 @@ export const connectionsDoorway = (isOrganizationAdmin: boolean): SettingDoorway
 export const keysDoorway = (isOrganizationAdmin: boolean): SettingDoorway =>
   doorway('/admin/keys', isOrganizationAdmin, () =>
     copy('ownerKeys', 'Only the organisation owner or admin manages keys.'))
+
+/**
+ * The portrait style is on Appearance, which everybody may open: an owner or
+ * admin chooses there, and anybody else reads the style in force and whom to ask.
+ */
+export const portraitsDoorway = (): SettingDoorway => ({ href: AGENT_PORTRAITS_PATH })
 
 /**
  * The own-computers row opens AI models, but the policy there answers only the

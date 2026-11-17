@@ -51,6 +51,18 @@ team comes back as `tenantTeam` with its signed `tenantTeamPath`, a portal proof
 redeem A's proof, and a completion asked for `tenantHandoff` binds it to the
 family and session it rotated.
 
+A sign-in that finishes on the team's own address
+([team hosts](../standards/team-hosts.md#sign-in-finishes-on-the-teams-address))
+has `api/test/uoa-team-sign-in.test.ts` (the declared template, the redirects a
+sign-in may ask for and a code may be exchanged with) and
+`api/test/auth-login-team-arrival.test.ts` (the exchange route answers the team
+and no handoff) on the server, and `admin/test/team-sign-in-arrival.test.ts`
+with the `sign-in` cases of `incoming-session-restoration.test.ts` in the
+admin. The browser journey's `team-arrival`, `team-arrival-return` and
+`team-arrival-fallback` scenarios drive it through the real login screen: one
+document from the provider to the team, the exchange sent from the team's
+address with that address, and no handoff, team or address request.
+
 The local headless browser journey is:
 
 ```sh

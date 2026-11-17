@@ -80,8 +80,8 @@
     "title": "Roghnaigh cé a fhreagraíonn",
     "text": [
       "Ar leathanach cainéil, liostálann <strong>Cé a fhéadfaidh freagairt</strong> na daoine: léann agus freagraíonn <strong>Freagróir</strong>, agus socraíonn <strong>Bainisteoir</strong> freisin cé a bhfuil rochtain aige agus conas atá an cainéal socraithe. Brúigh <strong>Cuir duine leis</strong>, roghnaigh <strong>Ról</strong> agus brúigh <strong>Cuir rochtain leis</strong>.",
-      "Faoi <strong>Gníomhairí</strong>, brúigh <strong>Roghnaigh gníomhaire</strong>, roghnaigh a ról agus brúigh <strong>Cuir gníomhaire leis</strong>. Dréachtaíonn nó freagraíonn gníomhaire amháin in aghaidh an chainéil. Is féidir le duine ar bith ar an bhfoireann comhrá a ghlacadh ón ngníomhaire sin am ar bith.",
-      "Is féidir le gach gníomhaire ar chainéal é a léamh: comhráite an chainéil, a theachtaireachtaí i ngach liosta den Bhosca Amach, na cinn a seoladh san áireamh, agus a bhaisceanna cur chun cinn. Léann sé iad nuair a iarrann duine é agus ina chuid oibre sceidealta.",
+      "Faoi <strong>Gníomhairí</strong>, brúigh <strong>Roghnaigh gníomhaire</strong>, roghnaigh a ról agus brúigh <strong>Cuir gníomhaire leis</strong>. Dréachtaíonn nó freagraíonn gníomhaire amháin in aghaidh an chainéil; cabhraíonn gníomhairí eile air nuair a iarrtar iad nó ní léann siad ach. Is féidir le haon duine san fhoireann comhrá a thógáil uaidh tráth ar bith.",
+      "Is féidir le gach gníomhaire ar chainéal é a léamh: comhráite an chainéil, a theachtaireachtaí i ngach liosta den Bhosca Amach, na cinn a seoladh san áireamh, agus a bhaisceanna cur chun cinn. Léann sé iad nuair a iarrann duine é agus ina chuid oibre sceidealta. Stopann gníomhaire a bhfuil <strong>Léann amháin</strong> air ansin. Cabhraíonn, dréachtaíonn nó freagraíonn na róil eile freisin.",
       "Nuair nach ndréachtaíonn ná nach bhfreagraíonn aon duine ar an gcainéal, cuireann roghnóir an ghníomhaire <strong>Nó fostaigh an Stiúrthóir Díolacháin a chuireann Nessie ar fáil</strong> ar fáil. Féach <hire>Fostaigh gníomhaire a chuireann Nessie ar fáil</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Teastaíonn athnasc",
         "meaning": "Níl an tseirbhís ag glacadh le rochtain Nessie a thuilleadh. Brúigh <strong>Athnasc</strong>."
+      },
+      {
+        "term": "Léann amháin",
+        "meaning": "Léann an gníomhaire comhráite an chainéil, a theachtaireachtaí Bosca Amach agus a chur chun cinn. Ní fhreagraíonn sé riamh, ní dhréachtaíonn sé agus ní ullmhaíonn sé teachtaireachtaí."
       }
     ]
   },
