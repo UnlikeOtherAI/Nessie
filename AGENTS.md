@@ -742,7 +742,7 @@ when one changes, the same turn updates it, not this section.
   existing OAuth/instance machinery; built-in rows list Nessie's own connectors and connect on their
   Integrations page; all agents can offer private connection and explicit routine-recovery cards in their conversations.
   Read [`docs/standards/app-store.md`](docs/standards/app-store.md)
-  before writing code here.
+  before writing code here; API apps (REST services run in-process from reviewed `packages/api-apps` definitions whose `write` operations always ask the person) follow [API apps](docs/standards/api-apps.md).
 - **MCP connector management and external-agent products.** Catalog, instances,
   probe, projection, credentials, secret store, library, discovery and OAuth
   live in `@nessie/mcp-manage` and are never forked; the same `tool_catalog`
@@ -777,7 +777,6 @@ when one changes, the same turn updates it, not this section.
   as the presser.
   Read [`docs/standards/deepcrm.md`](docs/standards/deepcrm.md)
   before writing code here; typed MCP, exact-create recovery and sealed family-specific human CRM decisions follow [Clients CRM](docs/standards/clients-crm-records.md); model/MCP revision references follow [photo acceptance](docs/testing/clients-mcp-photo.md).
-- API apps, REST services run in-process from a reviewed definition in `packages/api-apps` whose `write` operations always ask the person, follow [API apps](docs/standards/api-apps.md).
 - **Xero is a first-party connector.** Named draft tools keep draft semantics;
   the common sender validates credential targets and tenant scope without a
   blanket financial-effect restriction. Read [Xero](docs/standards/xero.md).
