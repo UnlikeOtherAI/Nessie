@@ -53,11 +53,14 @@ export const calendarCredentialFor = async (
     // A confined service cannot ask to connect another account or grant itself more scopes.
     if (serviceCalendar) throw error
     if (error instanceof MicrosoftCalendarConnectionError) {
-      throw new Error(error.code === 'SCOPE_MISSING'
-        ? 'Your Microsoft account is connected without its calendar. Allow the calendar under '
-          + 'Settings › Connected accounts (/settings/accounts), then ask me again.'
-        : 'Your Microsoft calendar needs signing in again. Reconnect it under Settings › '
-          + 'Connected accounts (/settings/accounts), then ask me again.')
+      throw new Error(error.code === 'NEEDS_REAUTHORIZATION'
+        ? 'Your Microsoft calendar needs signing in again. Reconnect it under Settings › '
+          + 'Connected accounts › Email (/settings/accounts?tab=mail), then ask me again.'
+        : capabilityId === 'calendar.write'
+          ? 'I cannot change events in your Microsoft calendar yet. Under Settings › Connected accounts › '
+            + 'Email (/settings/accounts?tab=mail), allow its calendar and its changes, then ask me again.'
+          : 'Your Microsoft account is connected without its calendar. Press "Allow calendar" under '
+            + 'Settings › Connected accounts › Email (/settings/accounts?tab=mail), then ask me again.')
     }
     if (error instanceof CommsCredentialCoordinatorError && error.code === 'AMBIGUOUS_ACCOUNT') {
       throw new Error('You have more than one calendar connected. Tell me which account to use, '

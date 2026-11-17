@@ -894,6 +894,8 @@
     "nothingHelp": "Teammates see nothing of your calendar.",
     "saveFailed": "That didn't save. Try again.",
     "microsoftNeedsCalendar": "{{account}} is connected for email only.",
-    "allowCalendar": "Allow calendar"
+    "allowCalendar": "Allow calendar",
+    "microsoftReadOnly": "{{account}} lets agents read its calendar but not change it.",
+    "allowChanges": "Allow changes"
   }
 }

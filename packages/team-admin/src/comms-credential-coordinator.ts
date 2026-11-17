@@ -272,8 +272,11 @@ export const loadCommsSyncCredential = async (
   input: { connectionId: string; encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput },
 ): Promise<ConnectorConnectionContext> => {
   const loaded = await readConnectionCredential(prisma, input)
+  const now = new Date()
+  // A live token needs no adapter: only a refresh resolves the provider's.
+  if (!isExpired(loaded.expiresAt, now)) return loaded.context
   return refreshSelectedConnection(prisma, {
-    ...input, connector: resolveConnector(loaded.context.provider), now: new Date(),
+    ...input, connector: resolveConnector(loaded.context.provider), now,
   })
 }
 

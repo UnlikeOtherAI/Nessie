@@ -14,9 +14,12 @@ export const CalendarSharingPanel = () => {
   const { t } = useTranslation('settingsConnections')
   const connections = useCommsConnections()
   const calendar = useConnectCalendar()
-  const needsCalendar = (connections.data?.connections ?? []).filter((connection) =>
-    connection.provider === 'microsoft' && connection.status !== 'disconnected'
-    && !microsoftCapabilityIsGranted('calendar.read', connection.grantedScopes))
+  const microsoft = (connections.data?.connections ?? []).filter((connection) =>
+    connection.provider === 'microsoft' && connection.status !== 'disconnected')
+  const needsCalendar = microsoft.filter((connection) => !microsoftCapabilityIsGranted('calendar.read', connection.grantedScopes))
+  // Agents change a Microsoft calendar's events only with this second, separate step.
+  const readOnly = microsoft.filter((connection) => microsoftCapabilityIsGranted('calendar.read', connection.grantedScopes)
+    && !microsoftCapabilityIsGranted('calendar.write', connection.grantedScopes))
   return (
     <section aria-labelledby="calendar-sharing-title" className="grid max-w-3xl gap-3 rounded-lg border border-[color:var(--line)] p-4">
       <div className="grid gap-1">
@@ -47,6 +50,19 @@ export const CalendarSharingPanel = () => {
             type="button"
           >
             {t('calendarSharing.allowCalendar')}
+          </button>
+        </div>
+      ))}
+      {readOnly.map((connection) => (
+        <div className="flex flex-wrap items-center gap-3 text-sm text-[color:var(--tx2)]" key={connection.id}>
+          <span>{t('calendarSharing.microsoftReadOnly', { account: connection.externalUserId })}</span>
+          <button
+            className="admin-button"
+            disabled={calendar.isPending}
+            onClick={() => void calendar.connect({ provider: 'microsoft', connectionId: connection.id, allowChanges: true })}
+            type="button"
+          >
+            {t('calendarSharing.allowChanges')}
           </button>
         </div>
       ))}

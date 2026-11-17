@@ -894,6 +894,8 @@
     "nothingHelp": "Vos collègues ne voient rien de votre agenda.",
     "saveFailed": "L'enregistrement a échoué. Réessayez.",
     "microsoftNeedsCalendar": "{{account}} est connecté pour l'e-mail seulement.",
-    "allowCalendar": "Autoriser l'agenda"
+    "allowCalendar": "Autoriser l'agenda",
+    "microsoftReadOnly": "{{account}} permet aux agents de lire l'agenda, mais pas de le modifier.",
+    "allowChanges": "Autoriser les modifications"
   }
 }

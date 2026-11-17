@@ -894,6 +894,8 @@
     "nothingHelp": "Tus compañeros no ven nada de tu calendario.",
     "saveFailed": "No se ha guardado. Inténtalo de nuevo.",
     "microsoftNeedsCalendar": "{{account}} solo está conectada para el correo.",
-    "allowCalendar": "Permitir calendario"
+    "allowCalendar": "Permitir calendario",
+    "microsoftReadOnly": "{{account}} permite a los agentes leer el calendario, pero no cambiarlo.",
+    "allowChanges": "Permitir cambios"
   }
 }

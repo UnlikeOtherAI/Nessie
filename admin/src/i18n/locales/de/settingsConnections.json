@@ -894,6 +894,8 @@
     "nothingHelp": "Teammitglieder sehen nichts von deinem Kalender.",
     "saveFailed": "Das wurde nicht gespeichert. Versuch es noch einmal.",
     "microsoftNeedsCalendar": "{{account}} ist nur für E-Mail verbunden.",
-    "allowCalendar": "Kalender erlauben"
+    "allowCalendar": "Kalender erlauben",
+    "microsoftReadOnly": "{{account}} erlaubt Agenten, den Kalender zu lesen, aber nicht zu ändern.",
+    "allowChanges": "Änderungen erlauben"
   }
 }
