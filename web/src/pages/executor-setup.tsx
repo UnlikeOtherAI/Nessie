@@ -49,6 +49,7 @@ nessie-computer --help`}</Command>
 
       <h2 id="connect-a-team">{copy.pair.heading}</h2>
       <p>{copy.pair.intro}</p>
+      <p>{copy.pair.recovery}</p>
       <Command>nessie-computer add</Command>
       <p>{copy.pair.permissions}</p>
       <Command>{`nessie-computer teams

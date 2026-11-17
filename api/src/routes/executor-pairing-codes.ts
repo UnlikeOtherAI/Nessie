@@ -4,6 +4,7 @@ import { countRateLimitHit, rateLimitKeyHash } from '@nessie/db'
 import {
   claimExecutorCodePairing, decideExecutorCodePairing, pollExecutorCodePairing,
   previewExecutorCodePairing, readExecutorPairingConnection, signOffExecutorPairing, startExecutorCodePairing,
+  reuseExecutorCodePairing, readExecutorPairingOutcome,
 } from '@nessie/executor-manage'
 import {
   ExecutorPairingStartRequestSchema, ExecutorPairingStartResponseSchema,
@@ -12,6 +13,7 @@ import {
   ExecutorPairingClaimSchema, ExecutorPairingPreviewRequestSchema, ExecutorPairingPreviewSchema,
   ExecutorPairingClaimRequestSchema, ExecutorPairingClaimResponseSchema, ExecutorPairingOptionsSchema,
   ExecutorPairingSignOffRequestSchema, ExecutorPairingSignOffResponseSchema,
+  ExecutorPairingReuseRequestSchema, ExecutorPairingOutcomeSchema, ExecutorIdSchema,
 } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { pairingAuthorityForActor } from '../services/executor-pairing-identity.js'
@@ -22,6 +24,14 @@ import { canonicalizeIpIdentity } from '../services/rate-limit-identity.js'
 import { notifyExecutorLeaseChanges } from './executor-leases.js'
 import { sendExecutorError, sendTeamNamesUnavailable } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
+
+/**
+ * Codes one source address may ask for in ten minutes. Nessie Computer asks
+ * for a code each time its Add dialog opens, and an office's computers share
+ * one address, so five ran out during ordinary setup. Guessing a code is bound
+ * by the separate lookup limit, which this does not loosen.
+ */
+export const EXECUTOR_PAIRING_MINT_LIMIT = 20
 
 export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma } = deps
@@ -34,7 +44,8 @@ export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: Ro
     ip: string, kind: 'mint' | 'lookup' | 'machine', reply: FastifyReply, userId?: string,
   ): Promise<boolean> => {
     const bucket = `executor.pairing.${kind}`
-    const rule = { max: kind === 'mint' ? 5 : kind === 'lookup' ? 10 : 120, windowMs: kind === 'machine' ? 60_000 : 600_000 }
+    const rule = { max: kind === 'mint' ? EXECUTOR_PAIRING_MINT_LIMIT : kind === 'lookup' ? 10 : 120,
+      windowMs: kind === 'machine' ? 60_000 : 600_000 }
     try {
       const identities = [`ip:${canonicalizeIpIdentity(ip)}`, ...(userId ? [`account:${userId}`] : [])]
       const decisions = await Promise.all(identities.map((identity) => countRateLimitHit(prisma, {
@@ -116,6 +127,27 @@ export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: Ro
       ))
     } catch (error) { return fail(reply, error) }
   })
+  app.post('/api/executor-pairing/reuse', { config: { public: true } }, async (request, reply) => {
+    if (!await guard(request.ip, 'machine', reply)) return reply
+    const body = parseInput(ExecutorPairingReuseRequestSchema, request.body, reply)
+    if (!body) return reply
+    try {
+      const result = await reuseExecutorCodePairing(prisma, body, names, audit,
+        leases => notifyExecutorLeaseChanges(deps, request.log, leases))
+      if (result.changedExecutorId) await notifyExecutorStatus(deps, request.log, result.changedExecutorId)
+      return createApiResponse(ExecutorPairingPollResponseSchema.parse(result.response))
+    } catch (error) { return fail(reply, error) }
+  })
+  app.get('/api/executor-pairing/:pairingId/outcome', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const pairingId = parseInput(ExecutorIdSchema, (request.params as { pairingId: string }).pairingId, reply)
+    if (!pairingId) return reply
+    try {
+      const outcome = await readExecutorPairingOutcome(prisma, actor, pairingId)
+      return createApiResponse(ExecutorPairingOutcomeSchema.parse(outcome))
+    } catch (error) { return fail(reply, error) }
+  })
   // The claim activates a pairing, so `confirm` only answers clients released
   // before that; `reject` and `cancel` after a claim revoke what it created.
   for (const action of ['confirm', 'reject', 'cancel'] as const) {
@@ -126,6 +158,11 @@ export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: Ro
         : parseInput(ExecutorPairingDecisionRequestSchema, request.body, reply)
       if (!body) return reply
       try {
+        // A lost mint may need a cancellation tombstone. Charge first creation
+        // to the mint limit; ordinary retries of the retained row remain cheap.
+        if (action === 'cancel' && !await prisma.executorPairingCode.findUnique({
+          where: { id: body.pairingId }, select: { id: true },
+        }) && !await guard(request.ip, 'mint', reply)) return reply
         const result = await decideExecutorCodePairing(
           prisma, body, action, names, audit, (leases) => notifyExecutorLeaseChanges(deps, request.log, leases),
         )

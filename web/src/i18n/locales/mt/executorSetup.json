@@ -19,7 +19,8 @@
     "heading": "Ikkonnettja tim",
     "intro": "Uża l-kodiċi fl-app biex iżżid il-kompjuter mat-tim mixtieq f’Nessie. Iċċekkja l-permessi qabel ma l-aġenti jibdew jaħdmu. Għal server tal-intrapriża b’indirizz personalizzat, ikkopja l-indirizz li jidher taħt Amministrazzjoni › Kompjuters.",
     "permissions": "Tim ġdid jista’ jmexxi apps minn UnlikeOtherAI, Claude Code, Codex u T3 Code; kull programm ieħor jistaqsik fuq il-kompjuter qabel, fejn tweġibu b’Ippermetti darba biss, Ippermetti dejjem jew Tippermettix. Kull app lokali installata fuq il-kompjuter tista’ tintuża sakemm ma titfiex. Il-folders, il-programmi, il-websajts u l-apps lokali jiġu settjati biss fuq dan il-kompjuter, taħt Aċċess, u Nessie ma jistax jibdilhom. Nessie jiddeċiedi liema persuni u aġenti fit-tim jistgħu juża. Il-bidliet japplikaw minnufih, mingħajr ma terġa’ tibda.",
-    "next": "Sussegwentement, agħtih xogħol: <development>Development</development> juri kif tħalli aġent juża l-kompjuter, tibgħatlu biljetti u twieġeb is-sessjonijiet tal-kodifikazzjoni tiegħu. Biex taħdem aġenti fuq Codex, Claude Code jew mudell li tospita hemm, ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>."
+    "next": "Sussegwentement, agħtih xogħol: <development>Development</development> juri kif tħalli aġent juża l-kompjuter, tibgħatlu biljetti u twieġeb is-sessjonijiet tal-kodifikazzjoni tiegħu. Biex taħdem aġenti fuq Codex, Claude Code jew mudell li tospita hemm, ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>.",
+    "recovery": "Jekk iżżid l-istess tim mill-ġdid, il-konnessjoni u l-permessi eżistenti tiegħu jinżammu. Il-kanċellazzjoni titlesta awtomatikament meta terġa’ tiġi stabbilita l-konnessjoni. Fuq Windows, Claude Code u Codex installati permezz ta’ npm jinstabu awtomatikament."
   },
   "startupHeading": "Tnedija, status u aġġornamenti"
 }

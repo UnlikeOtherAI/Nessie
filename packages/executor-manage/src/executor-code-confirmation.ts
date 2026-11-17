@@ -1,6 +1,5 @@
-import { Prisma, type Executor, type PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import {
-  ExecutorScopeSchema,
   type ExecutorPairingClaim, type ExecutorPairingPollResponse,
   type ExecutorPairingPollRequest, type ExecutorPairingDecisionRequest, type ExecutorPairingConnectionRequest,
 } from '@nessie/schemas'
@@ -8,35 +7,25 @@ import {
   assertPairingProof, assertPairingTimestamp, lockPairing, pairingDigest,
   pairingUnavailable, revokePairingExecutor, type ExecutorPairingLeaseNotice,
 } from './executor-code-proof.js'
-import { canonicalExecutorJson } from './executor-canonical-json.js'
 import type { PairingAudit } from './executor-code-pairing.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
-
-export type PairingNames = (executor: Executor) => Promise<{
-  organization: { id: string; name: string }; team: { id: string; name: string } | null
-}>
-
-const claimFor = async (
-  executor: Executor, claimDigest: string, names: PairingNames,
-): Promise<ExecutorPairingClaim> => ({
-  executorId: executor.id, machineName: executor.label, ...(await names(executor)), claimDigest,
-  scope: ExecutorScopeSchema.parse(executor.scopeKind === 'project'
-    ? { kind: 'project', organizationId: executor.organizationId, projectId: executor.projectId }
-    : { kind: executor.scopeKind, organizationId: executor.organizationId }),
-})
+import { ExecutorError, EXECUTOR_ERROR_CODES } from './executor-errors.js'
+import { cancelUnrecordedPairing } from './executor-code-cancellation.js'
+import { pairingClaimFor as claimFor, connectionClaimDigest, type PairingNames } from './executor-code-claim.js'
+export type { PairingNames } from './executor-code-claim.js'
 
 export const pollExecutorCodePairing = async (
   prisma: PrismaClient, input: ExecutorPairingPollRequest, names: PairingNames, now = new Date(),
 ): Promise<ExecutorPairingPollResponse> => {
   assertPairingTimestamp(input.timestamp, now)
   const pairing = await prisma.executorPairingCode.findUnique({
-    where: { id: input.pairingId }, include: { executor: true },
+    where: { id: input.pairingId }, include: { executor: true, retainedExecutor: true },
   })
   if (!pairing) return recoverPairingOutcome(prisma, input, names, now)
   return retainedPairingOutcome(pairing, input, names, now)
 }
 
-type RetainedPairing = Prisma.ExecutorPairingCodeGetPayload<{ include: { executor: true } }>
+type RetainedPairing = Prisma.ExecutorPairingCodeGetPayload<{ include: { executor: true; retainedExecutor: true } }>
 
 const retainedPairingOutcome = async (
   pairing: RetainedPairing, input: ExecutorPairingPollRequest, names: PairingNames, now: Date,
@@ -44,6 +33,12 @@ const retainedPairingOutcome = async (
   if (input.machinePublicKey && input.machinePublicKey !== pairing.machinePublicKey) pairingUnavailable()
   const { signature, ...payload } = input
   assertPairingProof(pairing.machinePublicKey, 'nessie.executor.pairing.poll.v1', payload, signature)
+  const retained = pairing.retainedExecutor
+  if (pairing.reusedAt && retained && retained.status !== 'revoked' && !retained.removedAt) {
+    return { status: 'reused', pairingId: pairing.id, fingerprint: pairing.fingerprint,
+      expiresAt: pairing.expiresAt.toISOString(),
+      reusedConnection: await claimFor(retained, connectionClaimDigest(retained), names) }
+  }
   // A claim activates the executor, so a claimed code reads `confirmed` and
   // the machine saves its pairing on this answer; nothing waits on it.
   const status = pairing.rejectedAt || pairing.executor?.status === 'revoked' ? 'rejected'
@@ -55,10 +50,6 @@ const retainedPairingOutcome = async (
       ? { claim: await claimFor(pairing.executor, pairing.claimDigest, names) } : {}),
   }
 }
-
-const connectionClaimDigest = (executor: Executor): string => pairingDigest(canonicalExecutorJson({
-  executorId: executor.id, organizationId: executor.organizationId, teamId: executor.pairingTeamId,
-}))
 
 /** A swept code loses its receipt, never the canonical executor bound to its machine key. */
 const recoverPairingOutcome = async (
@@ -73,7 +64,7 @@ const recoverPairingOutcome = async (
     // Match start/claim ordering, then recheck whether a concurrent mint won.
     await lockPairing(tx, input.pairingId)
     const pairing = await tx.executorPairingCode.findUnique({
-      where: { id: input.pairingId }, include: { executor: true },
+      where: { id: input.pairingId }, include: { executor: true, retainedExecutor: true },
     })
     if (pairing) return { pairing, executor: null }
     await tx.$executeRaw(Prisma.sql`
@@ -121,12 +112,13 @@ export const decideExecutorCodePairing = async (
   const initial = await prisma.executorPairingCode.findUnique({
     where: { id: input.pairingId }, include: { executor: true },
   })
-  if (!initial) pairingUnavailable()
+  const machinePublicKey = initial?.machinePublicKey ?? (action === 'cancel' ? input.machinePublicKey : undefined)
+  if (!machinePublicKey) pairingUnavailable()
   const { signature, ...payload } = input
-  assertPairingProof(initial.machinePublicKey, `nessie.executor.pairing.${action}.v1`, payload, signature)
+  assertPairingProof(machinePublicKey, `nessie.executor.pairing.${action}.v1`, payload, signature)
   // The claim's names are display only and resolved before the lock; the
   // person's authority was decided live when they claimed the code.
-  const claim = initial.executor && initial.claimDigest && action === 'confirm'
+  const claim = initial?.executor && initial.claimDigest && action === 'confirm'
     ? await claimFor(initial.executor, initial.claimDigest, names) : undefined
   let ended: ExecutorLeaseRef[] = []
   const decision = await prisma.$transaction(async (tx): Promise<ExecutorPairingDecision> => {
@@ -134,7 +126,13 @@ export const decideExecutorCodePairing = async (
     const pairing = await tx.executorPairingCode.findUnique({
       where: { id: input.pairingId }, include: { executor: true },
     })
-    if (!pairing) pairingUnavailable()
+    if (!pairing) {
+      if (action !== 'cancel') pairingUnavailable()
+      const cancelled = await cancelUnrecordedPairing(tx, input, machinePublicKey, audit, now)
+      ended = cancelled.ended
+      return { response: cancelled.response, changedExecutorId: cancelled.changedExecutorId }
+    }
+    if (pairing.machinePublicKey !== machinePublicKey) pairingUnavailable()
     const executor = pairing.executor
     if (action !== 'cancel' && (
       !('executorId' in input) || input.executorId !== executor?.id || input.claimDigest !== pairing.claimDigest
@@ -154,7 +152,7 @@ export const decideExecutorCodePairing = async (
     if (executor && executor.status !== 'revoked') {
       // An activated executor may already have connected and hold leases;
       // their holders hear once this commits.
-      ended = await revokePairingExecutor(tx, executor.id)
+      ended = await revokePairingExecutor(tx, executor.id, undefined, { discardUnseen: true })
       changedExecutorId = executor.id
       await audit(tx, {
         action: 'executor.pairing.rejected', executorId: executor.id,
@@ -173,9 +171,14 @@ export const readExecutorPairingConnection = async (
 ): Promise<ExecutorPairingClaim> => {
   assertPairingTimestamp(input.timestamp, now)
   const executor = await prisma.executor.findUnique({ where: { id: input.executorId } })
-  if (!executor?.machinePublicKey || executor.status === 'revoked') pairingUnavailable()
+  if (!executor?.machinePublicKey) pairingUnavailable()
   const { signature, ...payload } = input
   assertPairingProof(executor.machinePublicKey, 'nessie.executor.pairing.connection.v1', payload, signature)
+  // Authenticate first. Only this connection's key may learn that it is
+  // definitively inactive; missing records and transport failures stay unknown.
+  if (executor.status === 'revoked' || executor.status === 'pending_pairing') {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.PAIRING_CONNECTION_INACTIVE, 'This computer connection is inactive.')
+  }
   return claimFor(executor, connectionClaimDigest(executor), names)
 }
 

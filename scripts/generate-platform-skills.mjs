@@ -11,7 +11,14 @@ const MarkdownIt = createRequire(resolve(root, 'packages/knowledge/package.json'
 const groups = { browser: 'Browser', 'navigate-nessie': 'Product guidance', clients: 'Product guidance',
   'setup-clients': 'Product guidance', 'author-skills': 'Authoring', 'wireframe-authoring': 'Authoring',
   'app-release-takeover': 'Product guidance', 'app-release-setup': 'Product guidance',
-  'sales-director': 'Product guidance' }
+  // The Sales Director is one index and ten skills of pages: a bundle must fit one content check
+  // (docs/standards/platform-skills.md), so its 38 pages cannot sit in one skill.
+  'sales-director': 'Product guidance', 'sales-director-start': 'Product guidance',
+  'sales-director-sources': 'Product guidance', 'sales-director-strategy': 'Product guidance',
+  'sales-director-prospecting': 'Product guidance', 'sales-director-tenders': 'Product guidance',
+  'sales-director-enquiries': 'Product guidance', 'sales-director-growth': 'Product guidance',
+  'sales-director-ongoing': 'Product guidance', 'sales-director-situations': 'Product guidance',
+  'sales-director-trades': 'Product guidance' }
 const validPath = (path) => path && !/[\\\u0000-\u001f:%?#]/u.test(path)
   && !path.startsWith('/') && path.split('/').every((part) => part && part !== '..' && part !== '.')
 

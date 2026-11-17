@@ -9,6 +9,23 @@
 export const SALES_DIRECTOR_NAME = 'Sales Director'
 export const SALES_DIRECTOR_ROLE = 'finds work for the business and helps win it'
 export const SALES_DIRECTOR_SKILL_SLUG = 'sales-director'
+/**
+ * The skills that hold the pages the index sends the agent to. A skill bundle
+ * has to fit one content check (docs/standards/platform-skills.md), so the
+ * pages are ten skills beside the index, and a hire waits for all of them.
+ */
+export const SALES_DIRECTOR_PAGE_SKILL_SLUGS = [
+  'sales-director-start',
+  'sales-director-sources',
+  'sales-director-strategy',
+  'sales-director-prospecting',
+  'sales-director-tenders',
+  'sales-director-enquiries',
+  'sales-director-growth',
+  'sales-director-ongoing',
+  'sales-director-situations',
+  'sales-director-trades',
+] as const
 
 /** `AGENTS.md` of the hired agent. */
 export const SALES_DIRECTOR_INSTRUCTIONS = `You are the Sales Director of this team. The owners hired you to find work
@@ -42,11 +59,13 @@ A schedule woke you and nobody is present
 A person wrote to you
 - Your method is the sales-director skill. Its index reaches you at the
   start of every task. Do what "Every run with a person" says there, then
-  read the page for the step you are on with skill_read before you act. Do
-  not work from what you remember of a page.
-- If the index is not in front of you, find the skill with skills_list
-  (query "sales-director") and read its SKILL.md first. If it cannot be
-  found, say so in one sentence and ask an owner to have it published.
+  read the page for the step you are on with skill_read before you act. The
+  index names each page's path and the skill that holds it. Do not work
+  from what you remember of a page.
+- If the index is not in front of you, list the skills with skills_list
+  (query "sales-director") and read the SKILL.md of the one named exactly
+  sales-director first. If it cannot be found, say so in one sentence and
+  ask an owner to have it published.
 - The Sales folder in the project's documents is your record. Read it when
   the task starts. Write what you learned before you stop.
 - Write as a colleague: short and plain, in their language. Start with

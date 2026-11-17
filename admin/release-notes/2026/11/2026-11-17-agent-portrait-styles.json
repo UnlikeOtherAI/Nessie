@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Choose how your team's agents look",
+  "changes": [
+    "Owners and admins pick a portrait style for the team's agents: Friendly Professionals, Photorealistic Professionals, Woodland Guides, Retro Helpers, Enchanted Desk, Little Nessies, or Completely Custom in your own words. Every portrait is cute, hints at the agent's job, and people get varied faces, hair and skin tones. Photorealistic people carry a metal lightning bolt on the forehead that marks them as AI.",
+    "Agents from the Agent Store and the Sales Director come with a portrait already drawn in each style, so hiring or installing one costs nothing for its picture. Drawing a new portrait, a Custom-style one, or redrawing the team in a new style is charged to the team.",
+    "After changing the style you can redraw the team's existing portraits. Pictures people uploaded are kept.",
+    "Agent portraits are drawn with OpenAI through Ledger, including on deployments that had another image provider configured. The Sales Director now gets a portrait when hired."
+  ]
+}
