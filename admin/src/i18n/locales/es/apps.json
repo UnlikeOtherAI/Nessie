@@ -594,6 +594,16 @@
       "label": "Nombre de la base de datos",
       "help": "Añádelo solo si tu servidor lo pide.",
       "invalid": "Escribe un nombre de base de datos de hasta 200 caracteres en una sola línea."
+    },
+    "username": {
+      "label": "Nombre de usuario de {{app}}",
+      "help": "El nombre de usuario con el que inicias sesión en {{app}}.",
+      "invalid": "Escribe el nombre de usuario en una sola línea, sin dos puntos."
+    },
+    "company_id": {
+      "label": "ID de empresa de {{app}}",
+      "help": "El número que {{app}} muestra como ID de tu empresa, por ejemplo {{example}}.",
+      "invalid": "Escribe solo el ID de empresa, por ejemplo {{example}}."
     }
   }
 }

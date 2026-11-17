@@ -595,6 +595,16 @@
       "label": "Název databáze",
       "help": "Vyplňte jen tehdy, když ho váš server vyžaduje.",
       "invalid": "Zadejte název databáze na jednom řádku, nejvýše 200 znaků."
+    },
+    "username": {
+      "label": "Uživatelské jméno pro {{app}}",
+      "help": "Jméno, kterým se přihlašujete do služby {{app}}.",
+      "invalid": "Zadejte uživatelské jméno na jednom řádku, bez dvojtečky."
+    },
+    "company_id": {
+      "label": "ID firmy v {{app}}",
+      "help": "Číslo, které {{app}} uvádí jako ID vaší firmy, například {{example}}.",
+      "invalid": "Zadejte jen ID firmy, například {{example}}."
     }
   }
 }

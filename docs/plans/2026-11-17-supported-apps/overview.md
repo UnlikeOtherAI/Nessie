@@ -1,9 +1,10 @@
 # Supported apps: the 100 services and API-first apps
 
-Status: plan, 2026-11-17. Step 1 is built: the API app engine, connection
-fields (Odoo moved onto them), Basic, OAuth and credential-in-the-address
-sign-in, nested bodies, and Brave Search, Discord, Freshdesk, Zendesk and
-Telegram ([API apps](../../standards/api-apps.md)). Nothing else here is built. The per-service decisions are in
+Status: plan, 2026-11-17. Steps 1 and 2 are built except Google Ads: the API
+app engine, connection fields (Odoo moved onto them), Basic, OAuth and
+credential-in-the-address sign-in, nested bodies, fixed values and listed
+objects, and fourteen definitions ([API apps](../../standards/api-apps.md)).
+Nothing else here is built. The per-service decisions are in
 [services.md](services.md); the list as supplied is [services.json](services.json).
 
 ## Table of Contents
@@ -189,7 +190,13 @@ account work at each vendor, not code.
    (subdomain, OAuth) and Telegram (token in the address). Still open: an
    own-client form in the Apps connect dialog (the chat card has one), and
    choosing a resource after an API app's sign-in.
-2. The other ten API definitions, in parallel.
+2. The other ten API definitions. Built in a third tranche: fixed values (and
+   Discord's mentions turned off with them), query parameter names, numbers,
+   listed objects, a Basic half from a connection field, the `username` and
+   `company_id` field kinds, and nine definitions: WordPress.com, WooCommerce,
+   Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR and
+   LinkedIn. Google Ads is left out until the shared OAuth start can ask Google
+   for offline access ([API apps](../../standards/api-apps.md#not-built-yet)).
 3. Built-in rows and their connect routing.
 4. Connector curation in the catalogue repository, by category, and endpoint
    templates.

@@ -594,6 +594,16 @@
       "label": "Datenbankname",
       "help": "Nur angeben, wenn Ihr Server einen verlangt.",
       "invalid": "Geben Sie einen Datenbanknamen mit höchstens 200 Zeichen in einer Zeile ein."
+    },
+    "username": {
+      "label": "{{app}}-Benutzername",
+      "help": "Der Benutzername, mit dem Sie sich bei {{app}} anmelden.",
+      "invalid": "Geben Sie den Benutzernamen in einer Zeile und ohne Doppelpunkt ein."
+    },
+    "company_id": {
+      "label": "{{app}}-Firmen-ID",
+      "help": "Die Nummer, die {{app}} als Ihre Firmen-ID anzeigt, etwa {{example}}.",
+      "invalid": "Geben Sie nur die Firmen-ID ein, etwa {{example}}."
     }
   }
 }
