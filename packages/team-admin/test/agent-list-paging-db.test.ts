@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
-import { listAgentsForUser, listAgentsPage } from '../src/agent-list.js'
+import { PrismaClient, type Prisma } from '@prisma/client'
+import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere,
+  conversableSiteAgentFilter } from '@nessie/db'
+import { listAgentsPage, type AgentEntitlementScope } from '../src/agent-list.js'
+
+// Freeze the pre-D composition here. Comparing two readers that both call the
+// changed builder would let an accidental audience change agree with itself.
+const legacyEntitlement = (scope: AgentEntitlementScope): Prisma.AgentWhereInput => ({
+  AND: [buildAgentVisibilityWhere({ organizationId: scope.organizationId, userId: scope.userId })],
+  deletedAt: null, organizationId: scope.organizationId, siteAgentInstallation: conversableSiteAgentFilter(),
+  OR: [buildVisibleAgentWhere({ organizationId: scope.organizationId, teamId: scope.teamId, userId: scope.userId }),
+    ...(scope.includeUnbound ? [{ systemManaged: false, AND: [agentInSelectedTeamWhere(scope.teamId)] }] : []),
+    { organizationId: scope.organizationId, systemManaged: true }],
+})
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -55,8 +67,8 @@ databaseTest('SQL pages preserve entitlement, literal search and insertion-safe 
     for (const [index, userId] of users.entries()) {
       const teamId = teams[index === 3 ? 1 : 0]!.team.id
       const scope = { organizationId: org.id, teamId, userId, includeUnbound: index < 2 }
-      const old = await listAgentsForUser(prisma, userId, org.id, teamId, index < 2, true,
-        undefined, { activity: false, instructions: false })
+      const old = await prisma.agent.findMany({ where: legacyEntitlement(scope),
+        select: { id: true, parentAgentId: true } })
       const expected = old.filter(row => !row.parentAgentId).map(row => row.id).sort()
       const page = await listAgentsPage(prisma, scope, 'all', { limit: 100 })
       assert.deepEqual(page.data.map(row => row.id).sort(), expected)
