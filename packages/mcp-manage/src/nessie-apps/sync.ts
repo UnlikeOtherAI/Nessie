@@ -165,6 +165,8 @@ const applyEntries = async (
       ...written.material, ...written.listing,
       ...(row.ownedCatalogId !== null ? DETACH_OWNED_CATALOG : {}),
       ...(fillSlug ? { slug: entry.slug } : {}),
+      // An entry put back republishes its row, a product's listing-only row included.
+      ...(row.nessieAppRetiredAt !== null ? { status: 'published' as const } : {}),
       nessieAppHash: hash,
       // Changed content revokes old review evidence and fences stale curation candidates.
       activeContentReviewId: null, endorsedDigest: null, curationRevision: { increment: 1 },
