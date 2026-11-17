@@ -190,6 +190,26 @@ before the final pull request.
 - Test files directly in `mobile/src/` never run (the package's test glob
   reaches only subfolders). Not caused by this work; needs its own fix.
 
+## Open items from wave 2
+
+Things a finished tranche left for a later one. The tranche named picks it up.
+
+- Calendar: a new dated item is a task with no project. Lists places it on the
+  family's To do list once the starting set says where that is.
+- Calendar: "For" lists every family member. Parents narrows it to children
+  once a member can be supervised.
+- Calendar: people's colours rotate through the four family colours. Me and
+  Setup stores the colour a person chose.
+- Calendar: helpers cannot read the team's week (`calendar_events_list` reads
+  only the asker's own calendar) although the helper skills say they can.
+  Helpers or Home adds the tool, under the same visibility rule.
+- Calendar: a calendar connection that stops working raises no alert to its
+  owner. Me and Setup adds it through the capability health alerts.
+- Native: the native shell's screen tracking (`nessie:screen`,
+  `screenSections`) knows only work sections. Next native tranche.
+- Create dialog: the selected-tab highlight does not sit under "Family".
+  Me and Setup fixes it.
+
 ## As built
 
 Filled in by the wave 0 and wave 1 agents: exact names, paths and commands.
