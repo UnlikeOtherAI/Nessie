@@ -7,6 +7,7 @@ import { useOptionalAuthSession } from '../providers/AuthSessionProvider'
 import { EntryHold } from '../providers/EntryStageProvider'
 import { useTenantWaitSignIn } from './tenant/tenant-brand'
 import { isNativeShell } from '../lib/tenant-navigation'
+import { openingTeamIdentity } from '../lib/opening-team'
 
 /**
  * What the appearance providers show in place of screens whose theme or
@@ -21,6 +22,8 @@ import { isNativeShell } from '../lib/tenant-navigation'
  * an arriving entry is still being redeemed (docs/standards/team-hosts.md).
  * On the ordinary browser origin, explicit sign-in retires the pending ambient
  * restore. Other appearance failures and incoming entries keep their retry.
+ * A sign-in finishing on a team's address names the organisation, then the
+ * team, on the card while it waits.
  */
 export const AppearancePending = ({ error = false, onRetry }: { error?: boolean; onRetry?: () => void }) => {
   const { t } = useTranslation(['common', 'shell'])
@@ -39,7 +42,16 @@ export const AppearancePending = ({ error = false, onRetry }: { error?: boolean;
     const timer = window.setTimeout(() => setExpired(true), 30_000)
     return () => window.clearTimeout(timer)
   }, [])
-  if (!error && !expired) return <EntryHold wordless actions={signIn} />
+  // A sign-in finishing on this team's address is the one wait here that
+  // knows whose it is: the organisation from the address at once, and the
+  // team it signed into as soon as the exchange answers.
+  const signingIn = session?.incomingEntry?.kind === 'sign-in'
+  const team = signingIn ? openingTeamIdentity({ me: session?.me }) : null
+  const organisation = signingIn && host?.kind
+    ? { name: host.organisation.name, imageUrl: host.organisation.iconUrl } : null
+  if (!error && !expired) {
+    return <EntryHold wordless identity={team ?? organisation} provisional={!team} actions={signIn} />
+  }
   return (
     <EntryRefusal message={t(expired ? 'forms.accessUnavailable' : 'forms.serviceUnavailable', { ns: 'common' })}>
       {signIn}

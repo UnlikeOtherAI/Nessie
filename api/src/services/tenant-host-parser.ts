@@ -3,7 +3,7 @@ export const LEGAL_TENANT_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
 // manifest (docs/releasing.md → "Public downloads"). Its own DNS record sits
 // in front of the tenant wildcard, so it can never be an organisation's address.
 const PRODUCT_RESERVED_LABELS: ReadonlySet<string> = new Set([
-  'admin', 'api', 'app', 'assets', 'auth', 'cdn', 'docs', 'downloads', 'internal',
+  'admin', 'api', 'app', 'assets', 'auth', 'cdn', 'docs', 'downloads', 'family', 'internal',
   'mail', 'static', 'status', 'vault', 'www',
 ])
 type ParsedHost =

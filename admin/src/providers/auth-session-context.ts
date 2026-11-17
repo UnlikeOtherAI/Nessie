@@ -38,8 +38,14 @@ export type AuthSessionContextValue = {
    * address was cleaned. `isPending` stays true until the entry applies or
    * definitively fails, so a tenant gate hides its Sign in door while the
    * entry is still being redeemed and shows it once redemption has failed.
+   * `sign-in` is a sign-in whose code the provider delivered to this team's
+   * own address, exchanged here.
    */
-  incomingEntry?: { isPending: () => boolean; retry: () => Promise<void> }
+  incomingEntry?: {
+    kind?: 'handoff' | 'landing-entry' | 'sign-in'
+    isPending: () => boolean
+    retry: () => Promise<void>
+  }
   /**
    * The bearer as of this instant, for work that continues after a switch
    * within one handler: `token` is the value of the render that started it.

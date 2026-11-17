@@ -306,7 +306,7 @@ The Site agent script and Help/Chat pilot, selected-team inference billing, curr
 - **Worker** (`worker/`) — async execution service: agentic loop, task scheduling, trigger delivery, mailbox processing
 - **Admin** (`admin/`, default port 5455) — full product interface for operators and knowledge workers
 - **Desktop** (`desktop/`) — Tauri shell for the hosted admin. Developer ID releases include the local executor; the sandboxed Mac App Store/TestFlight variant deliberately does not. Signing policy and build recipes: [docs/standards/build-and-release.md](docs/standards/build-and-release.md).
-- **Web** (`web/`) — public landing page only, prerendered in 41 languages, docs and Solutions included; read [website localisation](docs/standards/website-localisation.md) before changing its copy, addresses or build
+- **Web** (`web/`) — public landing page only, prerendered in 41 languages, docs and Solutions included; read [website localisation](docs/standards/website-localisation.md) before changing its copy, addresses or build; the same package builds family.nessie.works as a second site ([Nessie Family](docs/plans/2026-11-17-family-teams/overview.md))
 - **Packages** (`packages/`) — shared runtime, scheduling, policy, and type libraries
 - **Guardrails** ([docs/architecture.md](docs/architecture.md)) — things to avoid when creating files, organizing code, sharing logic, and preserving security/testability boundaries
 

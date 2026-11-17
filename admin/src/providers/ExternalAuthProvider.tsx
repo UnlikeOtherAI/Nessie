@@ -12,7 +12,7 @@ import { ExternalAuthNotice } from '../components/overlays/ExternalAuthNotice'
 import i18n from '../i18n/i18n'
 import { completeExternalAuthCallback, type ExternalAuthCompletionResult } from '../lib/external-auth-completion'
 import { browserHandoffTarget } from '../lib/browser-handoff'
-import { completedExternalAuthCallbackCache, readPendingExternalAuth } from '../lib/pkce'
+import { completedExternalAuthCallbackCache, readPendingExternalAuth, settlePortableSignIn } from '../lib/pkce'
 import { isDesktopApp } from '../lib/desktop'
 import { isReactNativeWebView } from '../lib/native-shell'
 import { NATIVE_EXTERNAL_AUTH_EVENT } from '../lib/native-external-auth'
@@ -80,6 +80,8 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
     }
 
     return createExternalAuthCallbackHub(async (envelope) => {
+      // A sign-in that asked to finish on a team's address came back here.
+      settlePortableSignIn(envelope.callback.state)
       const result = await completeExternalAuthCallback({
         addAccount: (value) => addAccountRef.current(value),
         browserHandoffTarget: browserHandoffTarget(),
