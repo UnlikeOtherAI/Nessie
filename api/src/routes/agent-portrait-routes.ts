@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
+  AgentPortraitPlatformRedrawSchema,
   AgentPortraitRedrawStartedSchema,
   AgentPortraitRedrawSummarySchema,
   type AuthorizedActionContext,
@@ -86,7 +87,7 @@ export const registerAgentPortraitRoutes = (app: FastifyInstance, deps: RouteDep
     const actor = requireActorContext(request, reply)
     if (!actor || !(await deps.requireSuperAdmin(actor, reply))) return reply
     const { agents, kept, listingPortraits } = await planPlatformPortraitRedraw(prisma)
-    return createApiResponse({ agents, kept, listingPortraits })
+    return createApiResponse(AgentPortraitPlatformRedrawSchema.parse({ agents, kept, listingPortraits }))
   })
 
   app.post('/api/super/agent-portraits/redraw', async (request, reply) => {
@@ -104,6 +105,8 @@ export const registerAgentPortraitRoutes = (app: FastifyInstance, deps: RouteDep
       requestId: actor.actionContext.requestId,
       targets,
     })
-    return reply.code(202).send(createApiResponse({ agents, kept, listingPortraits }))
+    return reply.code(202).send(createApiResponse(
+      AgentPortraitPlatformRedrawSchema.parse({ agents, kept, listingPortraits }),
+    ))
   })
 }

@@ -96,3 +96,16 @@ export const AgentPortraitRedrawStartedSchema = z.object({
   free: z.number().int().nonnegative(),
 })
 export type AgentPortraitRedrawStarted = z.infer<typeof AgentPortraitRedrawStartedSchema>
+
+/**
+ * `GET|POST /api/super/agent-portraits/redraw` — the operator's one-off redraw:
+ * every ordinary agent in its own team's style, and the stock portraits listed
+ * listings still lack. `kept` are uploaded pictures and portraits already in
+ * their team's style.
+ */
+export const AgentPortraitPlatformRedrawSchema = z.object({
+  agents: z.number().int().nonnegative(),
+  kept: z.number().int().nonnegative(),
+  listingPortraits: z.number().int().nonnegative(),
+})
+export type AgentPortraitPlatformRedraw = z.infer<typeof AgentPortraitPlatformRedrawSchema>
