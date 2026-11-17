@@ -13,7 +13,9 @@ import { InvitationTeamEntry } from './login/InvitationTeamEntry'
 
 /**
  * The provider returns to /login because that exact URI is bound into its
- * authorization code, and the callback completes right here: while it is in
+ * authorization code (a sign-in that can finish on a team's own address is
+ * delivered there instead and never reaches this route:
+ * lib/tenant-session-handoff.ts), and the callback completes right here: while it is in
  * the address the interactive form is not mounted, and this route holds the
  * one waiting card (providers/EntryStageProvider.tsx) until the session lands or
  * the browser leaves for the team's own address. Completion is owned by the

@@ -348,23 +348,30 @@ export const readCurrentOrganization = async (deps: Pick<RouteDeps, 'prisma' | '
   const organizationId = actorContext.tenant.organizationId
   const userId = actorContext.actor.actorId
 
-  const organization = await prisma.organization.findUnique({ where: { id: organizationId } })
+  // This read gates the first paint after sign-in, so nothing here waits on
+  // something it does not depend on: the two rows together, then UOA's two
+  // answers (the caller's administration access, the organisation's live
+  // name and mark) together.
+  const [organization, membership] = await Promise.all([
+    prisma.organization.findUnique({ where: { id: organizationId } }),
+    prisma.organizationMember.findUnique({ where: { organizationId_userId: { organizationId, userId } } }),
+  ])
   if (!organization) {
     throw new CurrentOrganizationNotFoundError()
   }
 
-  const membership = await prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId, userId } },
-  })
-  const administration = await resolveOrganizationAdministrationAccess(
-    { actorContext, localRole: membership?.role ?? null, organization },
-    rosterDeps,
-  )
+  const [administration, live] = await Promise.all([
+    resolveOrganizationAdministrationAccess(
+      { actorContext, localRole: membership?.role ?? null, organization },
+      rosterDeps,
+    ),
+    organizationLiveSummary(organization, actorContext.actionContext.uoaIdentity,
+      membership?.role ?? null, rosterDeps),
+  ])
 
   return OrganizationSummarySchema.parse({
     id: organization.id,
-    ...await organizationLiveSummary(organization, actorContext.actionContext.uoaIdentity,
-      membership?.role ?? null, rosterDeps),
+    ...live,
     logoAttachmentId: organization.logoAttachmentId ?? null,
     stripImageMetadata: organization.stripImageMetadata,
     nameManagedExternally: organization.externalOrgId !== null,

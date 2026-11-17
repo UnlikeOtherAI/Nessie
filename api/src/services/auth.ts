@@ -15,6 +15,7 @@ import {
 } from '@nessie/schemas'
 import { readCurrentUoaSelfProfile } from './uoa-self-profile.js'
 import { resolveUoaBaseUrl } from './uoa-base-url.js'
+import { isUoaConfigured, loadUoaSettings, uoaTeamSignIn } from './uoa-auth.js'
 import type { SessionTokenClaims } from '../auth/session.js'
 import type { AuthProviderDescriptor } from '../contracts/auth.js'
 import {
@@ -47,15 +48,25 @@ const createLocalProvider = (): AuthProviderDescriptor => ({
   autoRedirect: false,
 })
 
+const advertisedTeamSignIn = (provider: AuthProviderConfig): AuthProviderDescriptor['teamSignIn'] => {
+  if (provider.type !== 'uoa' || !isUoaConfigured()) return undefined
+  const teamSignIn = uoaTeamSignIn(loadUoaSettings())
+  return teamSignIn ? { redirectUri: teamSignIn.redirectUrl, cookieDomain: teamSignIn.baseDomain } : undefined
+}
+
 export const listAuthProviders = (config: NessieConfig): AuthProviderDescriptor[] => {
-  const configuredProviders = config.auth.providers.map((provider) => ({
-    providerId: provider.providerId,
-    type: provider.type as AuthProviderResponseType,
-    label: provider.label,
-    enabled: provider.enabled,
-    autoRedirect: provider.autoRedirect,
-    url: resolveProviderUrl(provider),
-  }))
+  const configuredProviders = config.auth.providers.map((provider) => {
+    const teamSignIn = advertisedTeamSignIn(provider)
+    return {
+      providerId: provider.providerId,
+      type: provider.type as AuthProviderResponseType,
+      label: provider.label,
+      enabled: provider.enabled,
+      autoRedirect: provider.autoRedirect,
+      url: resolveProviderUrl(provider),
+      ...(teamSignIn ? { teamSignIn } : {}),
+    }
+  })
 
   return config.mode === 'local' ? [createLocalProvider(), ...configuredProviders] : configuredProviders
 }
