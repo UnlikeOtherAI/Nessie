@@ -1,3 +1,4 @@
+import type { CommsCapabilityId } from '@nessie/schemas'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -9,7 +10,7 @@ import { Switch } from '../../primitives/Switch'
 import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
 
 /** One permission as the picker shows it: the provider's catalog id, its words and its mark. */
-export type PickerCapability<Id extends string> = {
+export type PickerCapability<Id extends CommsCapabilityId> = {
   id: Id
   label: string
   description: ReactNode
@@ -23,7 +24,7 @@ export type PickerCapability<Id extends string> = {
  * consent through the shared authorization facade. Microsoft's grant-all asks
  * only for what a person can grant without an administrator.
  */
-export const CapabilityPicker = <Id extends string>({
+export const CapabilityPicker = <Id extends CommsCapabilityId>({
   capabilities,
   grantAll,
   initiallySelected,
