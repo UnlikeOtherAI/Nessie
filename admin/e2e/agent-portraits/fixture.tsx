@@ -11,6 +11,7 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 
+import { PlatformPortraitRedrawSection } from '../../src/components/features/agent-portraits/PlatformPortraitRedrawSection'
 import { PortraitRedrawOffer } from '../../src/components/features/agent-portraits/PortraitRedrawOffer'
 import {
   PortraitStylePanel,
@@ -46,6 +47,8 @@ import '../../src/styles.css'
  *   state=loading|failed
  * dialog (the avatar dialog, opened from the pencil):
  *   style=, setat=, lock=organization|team   the style the person's team resolves to
+ * operations (System health's one-off redraw, a platform super-admin's):
+ *   page=operations
  */
 const params = new URLSearchParams(window.location.search)
 const preset = AGENT_AVATAR_PRESETS.find((entry) => entry === params.get('style'))
@@ -139,6 +142,10 @@ const installDialogApi = () => {
   const original = window.fetch.bind(window)
   window.fetch = (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+    if (url.includes('/api/super/agent-portraits/redraw')) {
+      return Promise.resolve(new Response(JSON.stringify({ data: { agents: 107, kept: 5, listingPortraits: 18 } }),
+        { headers: { 'content-type': 'application/json' }, status: init?.method === 'POST' ? 202 : 200 }))
+    }
     if (!url.includes('/api/settings/scoped')) return original(input, init)
     return Promise.resolve(new Response(JSON.stringify({ data: {
       settings: [{
@@ -154,6 +161,13 @@ const installDialogApi = () => {
 }
 
 const Fixture = () => {
+  if (params.get('page') === 'operations') {
+    return (
+      <main className="flex min-h-screen flex-col gap-4 bg-[color:var(--main)] p-8 text-[color:var(--tx)]">
+        <PlatformPortraitRedrawSection />
+      </main>
+    )
+  }
   if (params.get('page') === 'dialog') {
     return (
       <main className="flex min-h-screen items-start gap-4 bg-[color:var(--main)] p-8 text-[color:var(--tx)]">
@@ -186,7 +200,11 @@ const Fixture = () => {
   )
 }
 
-const session = { me: null, token: null } as AuthSessionContextValue
+// Only the operations page needs a signed-in platform super-admin.
+const session = {
+  me: params.get('page') === 'operations' ? { user: { superAdmin: true } } : null,
+  token: null,
+} as AuthSessionContextValue
 const client = createApiClient({ baseUrl: '', token: 'agent-portraits-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const root = document.querySelector('#root')
