@@ -101,7 +101,7 @@ dbTest('lost-mint cancellation shares the mint budget while an acknowledged retr
     method: 'POST', url: '/api/executor-pairing/cancel', remoteAddress: source, payload: requests[index],
   })
   try {
-    for (let index = 0; index < 5; index += 1) {
+    for (let index = 0; index < EXECUTOR_PAIRING_MINT_LIMIT; index += 1) {
       const response = await cancel(index, index % 2)
       assert.equal(response.statusCode, 200, response.body)
       assert.equal(response.json().data.status, 'rejected')
@@ -109,7 +109,9 @@ dbTest('lost-mint cancellation shares the mint budget while an acknowledged retr
     const refused = await cancel(EXECUTOR_PAIRING_MINT_LIMIT, 1)
     assert.equal(refused.statusCode, 429, refused.body)
     assert.ok(Number(refused.headers['retry-after']) > 0)
-    assert.equal(await prisma.executorPairingCode.findUnique({ where: { id: requests[EXECUTOR_PAIRING_MINT_LIMIT]!.pairingId } }), null)
+    assert.equal(await prisma.executorPairingCode.findUnique({
+      where: { id: requests[EXECUTOR_PAIRING_MINT_LIMIT]!.pairingId },
+    }), null)
     const retried = await cancel(0, 1)
     assert.equal(retried.statusCode, 200, retried.body)
     assert.equal(retried.json().data.status, 'rejected')
