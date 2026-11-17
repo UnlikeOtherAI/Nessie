@@ -135,7 +135,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       const grid = grids.get(table.id)
       if (grid && rest === '/query' && method === 'POST') {
         const result = grid.query(current, body as TableQuery)
-        return 'refuse' in result ? refuse(422, result.refuse) : ok(result.data)
+        return result.refuse ? refuse(422, result.refuse) : ok(result.data)
       }
       if (grid && rest === '/rows' && method === 'POST') {
         const result = grid.write(body as TableWriteRowsRequest)

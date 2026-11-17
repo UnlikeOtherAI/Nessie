@@ -142,7 +142,7 @@ export const installGridApi = (switches: GridFixtureSwitches, initial: TableRow[
   const writes: TableWriteRowsRequest[] = []
   let nextId = initial.length + 1
 
-  const query = (detail: TableDetailResponse, body: TableQuery) => {
+  const query = (detail: TableDetailResponse, body: TableQuery): { refuse?: 'query_too_slow'; data?: unknown } => {
     if (switches.rows === 'error') return { refuse: 'query_too_slow' as const }
     if (body.mode === 'aggregate') return { data: aggregate(rows, body, detail) }
     return { data: records(rows, body, detail) }
