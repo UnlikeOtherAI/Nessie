@@ -1,8 +1,9 @@
 # Appearance and personal team navigation
 
 Appearance is reachable from Your settings and Admin's Appearance doorway. Its
-URL-backed tabs are Colours (themes, the default), Sections, and Styles
-(navigation style, text size and the supported iOS Home Screen icon choices).
+URL-backed tabs are Colours (themes, the default), Sections, Styles
+(navigation style, text size and the supported iOS Home Screen icon choices)
+and Agent portraits (`?tab=portraits`), described below.
 Browsers and unsupported wrappers explain where icon switching is available.
 
 Sections uses the shared table without pagination. Every authorized built-in
@@ -223,3 +224,31 @@ Repository lint passed all 50 tasks, including the import-layer guards; the
 focused gate and typecheck passed all 31 tasks after this extraction.
 These are local fixture candidates, not distributable releases. Physical devices
 and release installations were not tested.
+
+## Agent portraits
+
+Agent portraits is the one Appearance tab that is the team's rather than the
+person's: the style the working team's agent portraits are drawn in
+(`agentAvatar.style`, [scoped settings](../standards/scoped-settings.md)). It
+is one page for everybody. An organisation owner or admin chooses from five
+house styles, each shown as two example portraits on two tile colours, or
+Completely Custom, which is saved once it has a description. The same person
+sets the organisation's style and the switch that makes it the only one, under
+the team's. Anybody else sees the style in force, greyed, and whom to ask.
+
+Its doorways are the agent avatar dialog, which names the style a drawing
+will come out in, offers another house style for that one portrait, says a
+drawing is charged to the team and links to the tab; and the Agents row on a
+team's Overrides tab.
+
+After a change, the tab offers to redraw the team's existing portraits
+(`GET`/`POST /api/agent-portraits/redraw`): how many switch to a ready-made
+portrait for free, how many are drawn new and charged to the team, and how
+many uploaded pictures are kept. The offer is on screen only while portraits
+are out of style or a redraw is running.
+
+`pnpm --filter @nessie/admin test:e2e:agent-portraits` draws the tab and the
+dialog over mock data (`admin/e2e/agent-portraits/`) at 1280 and 390 px in a
+light and a dark theme, and checks the choice, the held Custom, the redraw
+offer and the inert reader and locked views. Pictures go to
+`PORTRAITS_EVIDENCE_DIR` or `.artifacts/portrait-style-ui`. Local only.

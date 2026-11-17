@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import {
+  AGENT_AVATAR_STYLE_SETTING_KEY,
   AGENT_PAIRING_SETTING_KEY,
   BROWSER_HOMEPAGE_SETTING_KEY,
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
@@ -25,10 +26,10 @@ export type ResolvedSetting<T = unknown> = {
 
 /** The setting keys the cascade governs today. */
 export const SETTING_KEYS = {
-  // The look this person's generated agent portraits are drawn in. It is a
-  // setting rather than a per-generation option because the Agent Designer
-  // draws in it too, in a conversation with no dialog to read.
-  agentAvatarStyle: 'agentAvatar.style',
+  // The style a team's agent portraits are drawn in: a house style or the
+  // team's own words. It is a setting rather than a per-drawing option because
+  // the Agent Designer draws in it too, in a conversation with no dialog to read.
+  agentAvatarStyle: AGENT_AVATAR_STYLE_SETTING_KEY,
   // Same rule as the home page below: the API resolves this key when it decides
   // whether a pairing may be completed, so both ends read the one constant.
   agentPairing: AGENT_PAIRING_SETTING_KEY,

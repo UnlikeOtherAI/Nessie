@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Select the pencil on an agent’s portrait to upload a picture or draw a new one in your team’s portrait style, or in another style for that one portrait. Preview it before saving. A new drawing is charged to the team.",
     "title": "The agent’s page",
     "intro": "Everything about one agent is on its page, in six tabs. A person who manages the agent edits in place, and each change saves as it is made; anybody else sees the same tabs read-only.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "An agent’s page. Each tab is one part of its setup.",
     "assistantTitle": "Get help changing an agent",
     "assistant": "On an agent you manage, open <strong>Assistant</strong> at the far right of the title bar, or from <strong>More page actions</strong> on a small screen. Select <strong>Design Assistant</strong>. Ask it to change the agent’s instructions, name, role, model or tools. You can switch to <strong>Help</strong> for written guidance or <strong>Assistant</strong> for general help with the page. On this device, the panel remembers whether it is open or closed and your Help or Assistant choice across all pages. Leaving a designer shows the general Assistant. Your conversation and unfinished message are kept. Design Assistant is available once the instructions have loaded, except on Skills and Memories."
+  },
+  "portraits": {
+    "title": "Choose how your agents look",
+    "intro": "Every agent gets a cute portrait, drawn in the style your team chooses. The character hints at the agent’s job, people get varied faces, hair and skin tones, and each agent keeps its own background color.",
+    "steps": [
+      "Open <strong>Your settings</strong>, choose <strong>Appearance</strong>, then the <strong>Agent portraits</strong> tab.",
+      "Choose a style. It saves as you press it and applies to every portrait drawn from then on. For <strong>Completely Custom</strong>, describe the style in your own words.",
+      "To bring the agents you already have into the new style, choose <strong>Redraw</strong> under <strong>Existing portraits</strong>."
+    ],
+    "styles": [
+      "<strong>Friendly Professionals</strong> — illustrated human colleagues.",
+      "<strong>Photorealistic Professionals</strong> — colleagues who look like real people.",
+      "<strong>Woodland Guides</strong> — cut-paper woodland animals.",
+      "<strong>Retro Helpers</strong> — screen-printed robots.",
+      "<strong>Enchanted Desk</strong> — desk objects that come to life.",
+      "<strong>Little Nessies</strong> — little lake creatures.",
+      "<strong>Completely Custom</strong> — any style you describe."
+    ],
+    "notes": [
+      "Owners and admins choose the team’s style, and can set one style for every team in the organization. Everyone else sees the style in use and whom to ask.",
+      "Agents from the Agent Store and the Sales Director come with a portrait already drawn in each style except Completely Custom, so their portrait costs nothing. Every other drawing is charged to your team.",
+      "A redraw keeps pictures people uploaded and portraits already in the style."
+    ]
   },
   "instructions": {
     "title": "Tell it what to do",
@@ -156,6 +180,7 @@
     ],
     "notes": [
       "You pick a level, never a model by name. The people who run Nessie choose the model behind each level and how hard it thinks. When they change it, your agent uses the new model from its next run.",
+      "Claude may still think at the lowest reasoning effort setting.",
       "The models behind the levels also depend on where your organization lets its models run; see <residency>Where your organization’s models run</residency>.",
       "To run an agent on an AI plan you already pay for, link it in <strong>Connected accounts</strong>. An agent can also run on a model on your own computer; see <localModels>AI models on your own computers</localModels>.",
       "If no model is set up for where your team’s models may run, the model field says so. Choose one of your own models, or ask an owner or admin to change where models run.",

@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Agħżel il-pinna fuq ritratt ta’ aġent biex tgħabbi stampa jew tpinġi waħda ġdida fl-istil tat-tim tiegħek, jew f’stil ieħor għal dak ir-ritratt biss. Ara qabel ma ssalva. Tpinġija ġdida titħallas mit-tim.",
     "title": "Il-paġna tal-aġent",
     "intro": "Kollox dwar aġent wieħed jinsab fuq il-paġna tiegħu, f’sitt tabs. Persuna li tmexxi l-aġent taħdem fuq il-post, u kull bidla tiġi ssejvjata hekk kif issir; kulħadd ieħor jara l-istess tabs biss għall-qari.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "Il-paġna ta’ aġent. Kull tab hija parti waħda mill-issettjar tiegħu.",
     "assistantTitle": "Ikseb għajnuna biex tbiddel aġent",
     "assistant": "Fuq aġent li timmaniġġa, iftaħ <strong>Assistent</strong> fuq l-aktar nett fuq il-lemin tal-barra tal-intestatura, jew minn <strong>Azzjonijiet oħra tal-paġna</strong> fuq skrin żgħir. Agħżel <strong>Assistent tad-Disinn</strong>. Itlobu jbiddel l-istruzzjonijiet, l-isem, ir-rwol, il-mudell jew l-għodod tal-aġent. Tista’ tmur għal <strong>Għajnuna</strong> għal gwida bil-miktub jew <strong>Assistent</strong> għal għajnuna ġenerali fil-paġna. Fuq dan l-apparat, il-panel jiftakar fil-paġni kollha jekk huwiex miftuħ jew magħluq u l-għażla tiegħek ta’ Għajnuna jew Assistent. Meta titlaq mid-disinjatur, jidher l-Assistent ġenerali. Il-konversazzjoni u l-messaġġ mhux lest jinżammu. L-Assistent tad-Disinn huwa disponibbli ladarba l-istruzzjonijiet jitgħabbew, ħlief fuq Ħiliet u Memorji."
+  },
+  "portraits": {
+    "title": "Agħżel kif jidhru l-aġenti tiegħek",
+    "intro": "Kull aġent jirċievi ritratt sabiħ, mpinġi fl-istil li t-tim jagħżel. Il-karattru juri x’jagħmel l-aġent, in-nies għandhom wċiewċ, xagħar u tonalitajiet tal-ġilda differenti, u kull aġent iżomm il-kulur tal-isfond tiegħu.",
+    "steps": [
+      "Iftaħ <strong>L-issettjar tiegħek</strong>, agħżel <strong>Dehra</strong>, imbagħad it-tab <strong>Ritratti tal-aġenti</strong>.",
+      "Agħżel stil. Jiġi salvat malli tagħfsu u japplika għal kull ritratt impinġi minn dak il-ħin ’l quddiem. Għal <strong>Kompletament personalizzat</strong>, iddeskrivi l-istil bil-kliem tiegħek.",
+      "Biex tgħaddi l-aġenti li diġà għandek għall-istil il-ġdid, agħżel <strong>Erġa’ tpinġi</strong> taħt <strong>Ritratti eżistenti</strong>."
+    ],
+    "styles": [
+      "<strong>Professjonisti illustrati</strong> — kollegi umani illustrati.",
+      "<strong>Professjonisti fotorealistiċi</strong> — kollegi li jidhru bħal nies veri.",
+      "<strong>Gwida tal-foresta</strong> — annimali tal-foresta maqtugħa mill-karta.",
+      "<strong>Għajnuniet retro</strong> — robots stampati bis-screen.",
+      "<strong>Mejda magika</strong> — oġġetti tal-mejda li jsiru ħajjin.",
+      "<strong>Nessies żgħar</strong> — kreaturi żgħar tal-lag.",
+      "<strong>Kompletament personalizzat</strong> — kwalunkwe stil li tiddeskrivi."
+    ],
+    "notes": [
+      "Sidien u amministraturi jagħżlu l-istil tat-tim, u jistgħu jagħżlu stil wieħed għat-timijiet kollha tal-organizzazzjoni. Kulħadd ieħor jara l-istil li qed jintuża u min għandu jistaqsi.",
+      "L-aġenti mill-Agent Store u d-Direttur tal-Bejgħ jiġu b’ritratt diġà mpinġi f’kull stil ħlief Kompletament personalizzat, għalhekk ir-ritratt tagħhom ma jiswa xejn. Kull tpinġija oħra titħallas mit-tim tiegħek.",
+      "Erġa’ tpinġi żżomm ir-ritratti li n-nies għabbew u r-ritratti diġà fl-istil."
+    ]
   },
   "instructions": {
     "title": "Għidlu x’għandu jagħmel",
@@ -156,6 +180,7 @@
     ],
     "notes": [
       "Tagħżel livell, qatt mudell b’isimu. In-nies li jmexxu Nessie jagħżlu l-mudell wara kull livell u kemm jaħseb. Meta jbiddluh, l-aġent tiegħek juża l-mudell il-ġdid mit-tmexxija li jmiss.",
+      "Claude jista’ jaħseb anki bl-inqas livell ta’ sforz fir-raġunament.",
       "Il-mudelli wara l-livelli jiddependu wkoll minn fejn l-organizzazzjoni tiegħek tħalli l-mudelli tagħha jaħdmu; ara <residency>Fejn jaħdmu l-mudelli tal-organizzazzjoni tiegħek</residency>.",
       "Biex taħdem aġent fuq pjan tal-IA li diġà tħallas għalih, ikkonnettjah f’<strong>Kontijiet konnessi</strong>. Aġent jista’ wkoll jaħdem fuq mudell fuq il-kompjuter tiegħek stess; ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>.",
       "Jekk ma jkun hemm l-ebda mudell imwaqqaf għal fejn jistgħu jaħdmu l-mudelli tat-tim tiegħek, il-kamp tal-mudell jgħid hekk. Agħżel wieħed mill-mudelli tiegħek, jew itlob lil sid jew amministratur biex ibiddel fejn jaħdmu l-mudelli.",
