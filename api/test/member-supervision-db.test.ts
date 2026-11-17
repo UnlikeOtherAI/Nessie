@@ -96,6 +96,9 @@ databaseTest('supervision: marking, reading and every refusal', async (t) => {
     const self = await call(prisma, actors.admin, 'PUT', `/api/people/${users.admin}/supervision`, { supervised: true })
     assert.equal(self.status, 403)
     assert.equal(self.body.error?.code, 'SUPERVISION_REFUSED')
+    // The panel is told why: themselves, before anything about their role.
+    const ownPanel = await call(prisma, actors.admin, 'GET', `/api/people/${users.admin}/supervision`)
+    assert.equal(MemberSupervisionSchema.parse(ownPanel.body.data).refusal, 'self')
     const otherAdmin = await call(prisma, actors.admin, 'PUT', `/api/people/${users.otherTeamAdmin}/supervision`,
       { supervised: true })
     // Not in team one at all; an admin who is in it is refused as an administrator.
