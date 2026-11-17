@@ -1,5 +1,7 @@
 import { Prisma } from '@prisma/client'
-import { TEAM_INTERFACE_SETTING_KEY, THEME_CATALOG_KEY } from '@nessie/schemas'
+import {
+  CALENDAR_VISIBILITY_SETTING_KEY, CalendarVisibilitySchema, TEAM_INTERFACE_SETTING_KEY, THEME_CATALOG_KEY,
+} from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
 import { isAdminAuthoredScopedSettingKey } from './local-inference-policy.js'
@@ -243,6 +245,16 @@ export const writeScopedSetting = async (
   if (input.key === TEAM_INTERFACE_SETTING_KEY) {
     // A team's interface is fixed when the team is created (`writeTeamInterface`).
     throw new ScopedSettingError('RESERVED_SETTING', "A team's interface is set when the team is created.")
+  }
+  if (input.key === CALENDAR_VISIBILITY_SETTING_KEY) {
+    // What teammates see of a person's calendar is that person's alone: no
+    // organisation or team row may exist to widen it, and no lock binds it.
+    if (input.scope !== 'user' || input.locked) {
+      throw new ScopedSettingError('PERSONAL_SETTING', 'What others see of your calendar is your own choice.')
+    }
+    if (input.value !== null && !CalendarVisibilitySchema.safeParse(input.value).success) {
+      throw new ScopedSettingError('INVALID_SETTING_VALUE', 'Choose everything, only busy, or nothing.')
+    }
   }
   const teamId = input.scope === 'team' ? input.teamId ?? null : null
   const userId = input.scope === 'user' ? input.userId ?? null : null

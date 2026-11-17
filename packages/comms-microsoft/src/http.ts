@@ -89,6 +89,8 @@ export const requestJson = async (
     body?: string
     goneOk?: boolean
     notFoundOk?: boolean
+    /** Graph answers 202 or 204 with no body (a delete, an invitation reply). */
+    emptyOk?: boolean
   } = {},
 ): Promise<{ status: number; body: unknown }> => {
   const response = await fetchImpl(input, {
@@ -97,6 +99,9 @@ export const requestJson = async (
     body: init.body,
   })
   if (response.ok) {
+    if (init.emptyOk && (response.status === 202 || response.status === 204)) {
+      return { status: response.status, body: undefined }
+    }
     return { status: response.status, body: await response.json() }
   }
   if ((init.goneOk && response.status === 410) || (init.notFoundOk && response.status === 404)) {

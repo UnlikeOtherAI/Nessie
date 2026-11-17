@@ -21,6 +21,8 @@ import {
   MODEL_TIERS_SETTING_KEY,
   AGENT_AVATAR_STYLE_SETTING_KEY,
   AgentAvatarStyleSchema,
+  CALENDAR_VISIBILITY_SETTING_KEY,
+  CalendarVisibilitySchema,
   ModelHostingRegionsSettingValueSchema,
   TEAM_INTERFACE_SETTING_KEY,
   THEME_CATALOG_KEY,
@@ -331,6 +333,19 @@ export const registerScopedSettingsRoutes = (
       }
       if (body.value !== null && body.value !== undefined && !AgentAvatarStyleSchema.safeParse(body.value).success) {
         sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose a portrait style, or describe your own in at most 200 characters.')
+        return reply
+      }
+    }
+
+    // What teammates see of a person's calendar is theirs alone: written at the
+    // personal level, unlocked, as one of three values (docs/standards/team-calendar.md).
+    if (key === CALENDAR_VISIBILITY_SETTING_KEY) {
+      if (body.scope !== 'user' || body.locked) {
+        sendApiError(reply, 400, 'SETTING_PERSONAL_ONLY', 'What others see of your calendar is your own choice.')
+        return reply
+      }
+      if (body.value !== null && body.value !== undefined && !CalendarVisibilitySchema.safeParse(body.value).success) {
+        sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose everything, only busy, or nothing.')
         return reply
       }
     }
