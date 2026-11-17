@@ -383,7 +383,7 @@ serves it to any member, for the agent's own team or the session's, with
 
 `20261110120000_run_organisation_model_pin` adds the run's pin column.
 
-`20261117120000_places_levels_thinking` adds `agents.thinking` (every agent
+`20261117170000_places_levels_thinking` adds `agents.thinking` (every agent
 starts on Standard), rewrites a stored `eu_us` place as `eu` (the
 organisation's switch — the row's lock — kept as it was) and removes the
 plan's `eu_us` ladder. Production had no stored place rows, so nothing else
