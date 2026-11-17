@@ -64,7 +64,7 @@ export const ShellReadsProvider = ({ children, sessionClient }: {
       changedDuringRead.current = false
       const data = await runInAdmittedTeamContent(content, () => api.get('/api/shell/directory', ShellDirectorySchema))
       const members = [
-        [userKeys.all, 'people'], [agentKeys.retired(content.generation), 'retiredAgentIds'],
+        [userKeys.display, 'people'], [agentKeys.retired(content.generation), 'retiredAgentIds'],
         [channelKeys.all, 'channels'], [projectKeys.all, 'projects'], [teamKeys.all, 'teams'],
         [favoriteKeys.all, 'favorites'], [personalAssistantKeys.all, 'personalAssistant'],
         [agentKeys.identities, 'agentIdentities'],

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useUsers } from '../../../facades/users/hooks'
+import { useDisplayUsers } from '../../../facades/users/display'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { AgentAvatar } from '../../shared/AgentAvatar'
@@ -35,7 +35,7 @@ export const ThoughtPersonRow = ({
   const me = useOptionalAuthSession()?.me ?? null
   // The directory the composers' mention gate reads; the viewer is answered
   // from their own session, which every surface already holds.
-  const { data: users = [] } = useUsers()
+  const { data: users = [] } = useDisplayUsers()
   const agent = useAgentIdentity(authorAgentId)
   const person = authorUserId && me?.user.id === authorUserId
     ? me.user

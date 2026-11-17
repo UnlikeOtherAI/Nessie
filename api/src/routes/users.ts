@@ -1,7 +1,7 @@
 import { parseOutput } from '../lib/api.js'
 import { shellSingleRead, ShellReadRefusal, type ShellReadContext, type ShellRead } from './shell-operation.js'
 import { withUoaRosterSubjectAssertion } from '@nessie/team-admin'
-import { listSelectedTeamPeopleForDisplay } from '../services/selected-team-people.js'
+import { listSelectedTeamPeople, listSelectedTeamPeopleForDisplay } from '../services/selected-team-people.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
 
@@ -69,6 +69,7 @@ export const registerUserRoutes = (
    */
   const readUsers: ShellRead = read => readUserDirectory(deps, read, identityDirectory)
   app.get('/api/users', shellSingleRead(deps, readUsers))
+  app.get('/api/users/display', shellSingleRead(deps, read => readUserDisplayDirectory(deps, read, identityDirectory), true))
 
   app.post('/api/users', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -365,7 +366,7 @@ export const readUserDirectory = async (deps: RouteDeps, { actor: actorContext, 
           message: 'UnlikeOtherAI could not verify your session. Sign in again and select this team.' })
       }
       try {
-        const users = await listSelectedTeamPeopleForDisplay(prisma,{organizationId,
+        const users = await listSelectedTeamPeople(prisma,{organizationId,
           teamId:selectedTeamIdOf(actorContext.tenant),identity},identityDirectory)
         return parseOutput(UserRecordSchema.array(), shapeForActor(users))
       } catch (error) {
@@ -385,3 +386,19 @@ export const readUserDirectory = async (deps: RouteDeps, { actor: actorContext, 
     const users = await listUsersForOrganization(prisma, organizationId)
     return parseOutput(UserRecordSchema.array(), shapeForActor(users))
   }
+
+/** Display only, even for administrators. Never used as an addressing roster. */
+export const readUserDisplayDirectory = async (deps: RouteDeps, read: ShellReadContext,
+  directory: UoaIdentityDirectory = deps.uoaIdentityDirectory) => {
+  try {
+    const people = await listSelectedTeamPeopleForDisplay(deps.prisma, {
+      organizationId: read.actor.tenant.organizationId, teamId: selectedTeamIdOf(read.actor.tenant),
+      identity: read.actor.actionContext.uoaIdentity,
+    }, directory)
+    return parseOutput(UserRecordSchema.array(), toMemberDirectoryView(people, read.actor.actor.actorId))
+  } catch (error) {
+    const failure = memberManagementFailureOf(error, 'organization')
+    if (failure) throw new ShellReadRefusal(failure)
+    throw error
+  }
+}

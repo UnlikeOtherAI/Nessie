@@ -5,6 +5,7 @@
 
 export const userKeys = {
   all: ['users'] as const,
+  display: ['users', 'display'] as const,
   navigation: ['users', 'navigation'] as const,
   avatarRevision: (id: string) => ['users', id, 'avatar-revision'] as const,
 }
