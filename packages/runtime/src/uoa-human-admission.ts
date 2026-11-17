@@ -149,11 +149,13 @@ export const createUoaHumanAdmission = (
       let orgMe: unknown
       const live = await resolveLiveEntitlementDecision(prisma, { ...scope, uoaReadScope: options.uoaReadScope },
         { ...deps, settings }, (payload) => { orgMe = payload })
+      // A read UOA refused or could not answer has decided this admission: nothing is admitted on
+      // the proof alone, so a session UOA no longer accepts costs one call, not two.
+      if (live.status !== 'allowed') return live.status === 'unavailable'
+        ? live : { status: 'denied', interactionRequired: true }
       const assurance = assuranceReportedByOrgMe(orgMe, identity)
         ?? await validateUoaAssurance(settings, identity, deps)
       if (assurance.status !== 'allowed') return assurance
-      if (live.status !== 'allowed') return live.status === 'unavailable'
-        ? live : { status: 'denied', interactionRequired: true }
       if (live.entitlements.kind !== 'uoa' || !live.entitlements.teamIds.includes(scope.teamId)
         || !['owner', 'admin', 'member'].includes(live.entitlements.organizationRole)
         || !['owner', 'admin', 'member'].includes(live.entitlements.teamRoles[identity.teamId] ?? '')) {
