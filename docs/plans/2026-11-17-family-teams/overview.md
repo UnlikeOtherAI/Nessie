@@ -371,20 +371,45 @@ and, after sign-in, creating the family and opening setup
 (`mockups/e-onboarding.html`, steps 2 and 3). Until then `/app` answers
 nothing.
 
+### The preview that is live now
+
+Since 17 November 2026 `https://family.nessie.works` serves an English-only
+preview of the family website, built from commit `47ca26fb0b` of this branch.
+It is separate from the normal deployment:
+
+- Static files in `/srv/static/family.nessie.works` on the production host,
+  served by the shared Caddy's `file_server` from one site block for
+  `family.nessie.works` (with `tls force_automate`, as every one-label
+  nessie.works host needs). No container was restarted; the block was added
+  with a `caddy reload`. The Caddyfile as it was is kept beside it as
+  `Caddyfile.bak-20261117T120441Z-before-family`.
+- Every response carries `X-Robots-Tag: noindex, nofollow`. `/app` and
+  everything under it answers 503 "Nessie Family is not open yet." until the
+  app is routed there.
+- No DNS record was added: the zone's `*` record already answers.
+- It does not update itself. To refresh it, build on Maxis with
+  `NESSIE_PRERENDER_LOCALES=en-gb pnpm --filter @nessie/web build` and replace
+  the folder with `web/dist/_family` plus `web/dist/assets` and the three
+  icons the pages use. The language menu lists languages that do not exist
+  there yet.
+- When the family site ships in the `nessie-web` image, the Caddy block
+  becomes a proxy to that container and the folder is removed.
+
 Still to do before the site can go live:
 
 - Translate `family.json`, `familyStart.json` and the `start` route segment
   into the other 40 languages (`pnpm lint:translations` fails until then; the
   branch's commits carry `[skip ci]` for that reason). Held until the English
   copy is agreed.
-- Caddy: a `family.nessie.works` site block with `tls force_automate` and its
-  own policy, proxying to `nessie-web`; extend
-  `infrastructure/edge/tenant-hosts-probe.sh`.
+- Caddy: change the preview's `family.nessie.works` block to proxy to
+  `nessie-web`, and drop `noindex`; extend
+  `infrastructure/edge/tenant-hosts-probe.sh` with `family`.
 - nginx: route `/app` on the family host to the admin. No translated address
   on the family site may be `app`.
 - Add `https://family.nessie.works` to `NESSIE_LANDING_ORIGIN` so the region
   lookup answers it.
-- Reserve the `family` organisation slug in UOA as well.
+- Reserve the `family` organisation slug in UOA as well; it is reserved in
+  Nessie only on this branch, not yet on `main`.
 - Docs: a Nessie Family section on nessie.works/docs, per the product docs
   skill, in the PR that ships the first family screen.
 
