@@ -12,6 +12,21 @@ import type { InterfaceApp } from '@nessie/schemas'
  */
 export const interfaceManifestPath = (app: InterfaceApp): string => `/${app.interface}.webmanifest`
 
+/** The tab and home-screen icons of an interface that has its own; the document's are the work app's. */
+const INTERFACE_ICONS: Partial<Record<InterfaceApp['interface'], { icon: string; touchIcon: string }>> = {
+  family: { icon: '/family/logo/favicon-48.png', touchIcon: '/family/logo/apple-touch-icon-180.png' },
+}
+
 export const applyInterfaceManifest = (app: InterfaceApp): void => {
   document.querySelector('link[rel="manifest"]')?.setAttribute('href', interfaceManifestPath(app))
+  const icons = INTERFACE_ICONS[app.interface]
+  if (!icons) return
+  // The document names two icons (a .ico and an .svg); the browser prefers
+  // the vector one, so both must change.
+  document.querySelectorAll('link[rel="icon"]').forEach((link) => {
+    link.setAttribute('href', icons.icon)
+    link.setAttribute('type', 'image/png')
+    link.setAttribute('sizes', '48x48')
+  })
+  document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', icons.touchIcon)
 }
