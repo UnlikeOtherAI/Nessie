@@ -1,5 +1,5 @@
 {
   "schema": 1,
-  "title": "Open sign-in when Nessie Family starts signed out",
-  "changes": ["Opening Nessie Family on a phone takes you straight to sign-in when your session has ended. Previously the app could open a missing-page screen first."]
+  "title": "Open sign-in when Nessie starts on an outdated mobile link",
+  "changes": ["When Nessie opens a missing page on a signed-out phone, it now takes you to sign-in automatically. Nessie Family also recognises its own sign-in address on launch."]
 }
