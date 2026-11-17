@@ -176,7 +176,8 @@ export const AppSetupCardView = ({
   const shownApps = showOtherApps ? [...(leadApp ? [leadApp] : []), ...otherApps] : leadApp ? [leadApp] : []
   const needsOdooSetup = card.status === 'needs_secret' && selectedApp?.catalogEntryId === ODOO_CATALOG_ID
   const detail = needsOdooSetup ? null : card.detail || (card.status === 'offered'
-    ? t('child.appSetup.offeredDetail', { name: card.agent.name, scope: card.scope?.label ?? t('child.appSetup.noScope') })
+    // "For {agent} · {scope}" above and the agent's own sentence already say it.
+    ? null
     : card.status === 'expired' ? t('child.appSetup.expiredDetail')
       : card.status === 'needs_client' ? t('child.appSetup.needsOwnAppDetail', { app })
         : card.status === 'failed' && failure === 'oauth_probe_failed' ? null
@@ -229,7 +230,12 @@ export const AppSetupCardView = ({
                   API older than this bundle sends no trust, and then nothing is claimed. */}
               {candidate.trust ? (
                 <div className="mt-1.5" data-testid="app-setup-trust">
-                  <AppTrustBadge describe={candidate.trust !== 'notReviewed'} state={candidate.trust} />
+                  <AppTrustBadge
+                    describe={candidate.trust !== 'notReviewed'}
+                    // Only a built-in app connects on an Integrations page.
+                    origin={candidate.integrationPath ? 'builtIn' : 'catalogue'}
+                    state={candidate.trust}
+                  />
                   {candidate.trust === 'notReviewed' ? (
                     <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx3)]">
                       {appTrustBadge('notReviewed').description}

@@ -21,7 +21,7 @@ import {
   appOpenHref,
   type AppCardStatusTone,
 } from './app-card-presentation'
-import { appTrustState, showsTrustBadgeOnCard } from './app-trust'
+import { appTrustOrigin, appTrustState, builtInAppText, showsTrustBadgeOnCard } from './app-trust'
 import { appText } from '../../../i18n/apps'
 import { CatalogueHighlight } from '../../shared/catalogue/CatalogueHighlight'
 import {
@@ -46,21 +46,14 @@ type AppCardProps = {
   query?: string
 }
 
-const KIND_BADGES: Record<'builtin' | 'remote', {
-  descriptionKey: string
+// A built-in row's cube says what its trust chip says, from the same words.
+const KIND_BADGES: Record<'builtin' | 'remote', () => {
+  description: string
   icon: IconDefinition
-  labelKey: string
+  label: string
 }> = {
-  builtin: {
-    descriptionKey: 'app.builtInHelp',
-    icon: faCube,
-    labelKey: 'app.internal',
-  },
-  remote: {
-    descriptionKey: 'app.remoteHelp',
-    icon: faGlobe,
-    labelKey: 'app.remote',
-  },
+  builtin: () => ({ ...builtInAppText(), icon: faCube }),
+  remote: () => ({ description: appText('app.remoteHelp'), icon: faGlobe, label: appText('app.remote') }),
 }
 
 const ACTION_TONE = CATALOGUE_CARD_ACTION_CLASS
@@ -129,7 +122,7 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
   const kindPill = appKindPill(app)
   const trust = appTrustState(app)
   const kindBadge = !app.featured && (app.distribution === 'builtin' || app.distribution === 'remote')
-    ? KIND_BADGES[app.distribution]
+    ? KIND_BADGES[app.distribution]()
     : null
   const meta = appCardMeta(app)
 
@@ -178,9 +171,9 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
           <div className="-mb-1 flex min-w-0 items-center gap-1.5 text-[11px]">
             {kindPill && kindBadge ? (
               <AppIconBadge
-                description={appText(kindBadge.descriptionKey)}
+                description={kindBadge.description}
                 icon={kindBadge.icon}
-                label={appText(kindBadge.labelKey)}
+                label={kindBadge.label}
                 testId={`app-kind-${app.distribution === 'builtin' ? 'built-in' : 'remote'}`}
                 tone={APP_KIND_PILL_TONE[kindPill.tone]}
               />
@@ -189,7 +182,9 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
                 {kindPill.label}
               </Pill>
             ) : null}
-            {showsTrustBadgeOnCard(trust) ? <AppTrustBadge iconOnly state={trust} /> : null}
+            {showsTrustBadgeOnCard(trust)
+              ? <AppTrustBadge iconOnly origin={appTrustOrigin(app)} state={trust} />
+              : null}
           </div>
         </div>
       </div>

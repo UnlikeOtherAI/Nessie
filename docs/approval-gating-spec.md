@@ -53,6 +53,7 @@ Cross-links:
 - approved document publication requires the exact approved version under the same page row lock used by draft writers; an intervening edit requires a fresh approval,
 - graceful API shutdown stops maintenance timers and awaits their active bodies before closing the database pool,
 - resumption after approval must not duplicate side effects (idempotency via continuation token),
+- a resumed call carrying a verified approval for its exact tool and arguments is not sent to automated review again, whatever the agent's `reviewMode`: the person's answer is the decision (`worker/src/run/execute/tool-authorization.ts`); a proof for other arguments verifies nothing and leaves the call to its ordinary gates,
 - rejection terminates the gated action and transitions the task/run to failed with reason,
 - the `waiting_approval` agent status from Phase 1 is now wired to real approval requests.
 

@@ -606,7 +606,6 @@
       "connected": "Připojeno",
       "chooseResources": "Vyberte, co připojit",
       "superseded": "Nahrazeno novou žádostí",
-      "offeredDetail": "Vyberte aplikaci pro {{name}}. Rozsah {{scope}} se zobrazí před připojením.",
       "expiredDetail": "Platnost žádosti o připojení vypršela před výběrem aplikace.",
       "failedDetail": "Připojení nebylo dokončeno. Dostupné možnosti najdete v Aplikacích.",
       "readyDetail": "{{name}} nyní může používat schválený přístup k aplikaci.",

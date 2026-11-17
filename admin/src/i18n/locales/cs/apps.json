@@ -92,8 +92,6 @@
     "featured": "Doporučeno",
     "builtIn": "Vestavěné",
     "remote": "Vzdálené",
-    "internal": "Interní",
-    "builtInHelp": "Běží přímo v Nessie.",
     "remoteHelp": "Připojuje se ke vzdálené službě.",
     "capability_one": "{{count}} funkce",
     "capability_other": "{{count}} funkcí",
@@ -264,6 +262,8 @@
     "reviewedHelp": "Nessie tuto verzi aplikace zkontrolovala.",
     "made": "Vytvořila Nessie",
     "madeHelp": "Tuto aplikaci vytvořila Nessie.",
+    "builtIn": "Součást Nessie",
+    "builtInHelp": "Nessie tuto službu připojuje vlastním konektorem, takže se nepoužívá žádná aplikace třetí strany.",
     "notReviewed": "Nezkontrolováno",
     "notReviewedHelp": "Nessie tuto aplikaci nezkontrolovala. Připojte ji, jen pokud důvěřujete tomu, kdo ji vytvořil."
   },
@@ -370,6 +370,8 @@
   "integrations": {
     "verified": "Ověřeno týmem Nessie",
     "verifiedLead": "Integrace vytvořené a spravované přímo námi. Vše ostatní, co kdo publikoval, najdete ve Veřejném storu.",
+    "moreApps": "Další aplikace, které Nessie vytvořila nebo zkontrolovala",
+    "moreAppsError": "Tyto aplikace se nepodařilo načíst. Zkuste to za chvíli.",
     "groups": {
       "mail": "Pošta a kalendář",
       "chat": "Chat",

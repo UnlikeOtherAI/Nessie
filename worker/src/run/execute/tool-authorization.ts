@@ -377,7 +377,9 @@ export const authorizeToolExecution = async (
     }
   }
 
-  if (policyDecision.reviewMode === 'auto' && !auth.skipAutoReview && !hostedEmailSend?.approval) {
+  // A person's verified approval of this exact call is the decision; review never asks it again.
+  if (policyDecision.reviewMode === 'auto' && !auth.skipAutoReview && !hostedEmailSend?.approval
+    && !verifiedApprovalId) {
     const surface = reviewableToolSurface(toolName, {
       executorToolNames: auth.executorToolNames,
       mcpToolNames: auth.mcpToolNames,

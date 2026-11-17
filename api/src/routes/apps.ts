@@ -69,6 +69,9 @@ const AppListQuerySchema = z.object({
   // connections' Locked apps. Its own read with its own audience, so it takes
   // none of the catalogue's narrowing and there is no `false`.
   locked: z.literal('true').optional(),
+  // Apps › Verified by Nessie's own group: the catalogue apps Nessie made or
+  // reviewed that the Integrations shelf does not carry. One whole list.
+  vouched: z.literal('true').optional(),
 })
 
 const AppSlugParamsSchema = z.object({
@@ -94,7 +97,7 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
       // page's audience — the organisation's owners and admins — rather than to
       // every member the catalogue itself answers.
       if (!requireOrgAdmin(actorContext, reply)) return reply
-      const narrowing = [query.query, query.category, query.installed, query.limit, query.offset]
+      const narrowing = [query.query, query.category, query.installed, query.limit, query.offset, query.vouched]
       if (narrowing.some((value) => value !== undefined)) {
         sendApiError(
           reply,
@@ -108,6 +111,14 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
       return createApiResponse(await listLockedStoreApps(prisma, actorContext))
     }
 
+    const narrowsVouched = [query.query, query.category, query.installed, query.limit, query.offset]
+      .some((value) => value !== undefined)
+    if (query.vouched === 'true' && narrowsVouched) {
+      sendApiError(reply, 400, 'VALIDATION_ERROR',
+        'The apps Nessie vouches for are read whole; ask for them without a search, category, filter or page.', 'query')
+      return reply
+    }
+
     const result = await listStoreApps(prisma, actorContext, {
       query: query.query,
       category: query.category,
@@ -117,6 +128,7 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
       installed: query.installed === undefined ? undefined : query.installed === 'true',
       limit: query.limit ?? CATEGORY_PAGE_LIMIT,
       offset: query.offset,
+      vouched: query.vouched === 'true',
     })
     return createApiResponse(result)
   })
