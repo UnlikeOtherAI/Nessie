@@ -115,4 +115,3 @@ export const REGION_LOCKED_SERVICES: Readonly<Record<string, 'us' | 'eu'>> = {
 /** The region a Ledger service promises to process requests in, or null when it promises none. */
 export const regionLockOf = (serviceId: string | null | undefined): 'us' | 'eu' | null =>
   REGION_LOCKED_SERVICES[serviceId?.trim().toLowerCase() ?? ''] ?? null
-
