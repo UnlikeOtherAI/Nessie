@@ -4,8 +4,8 @@ import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
 import {
   GOOGLE_ANALYTICS_CATALOG_ID, ODOO_CATALOG_ID, ODOO_CONNECTION_FIELDS,
-  type AppConnectionSummaryRecord, type AppDetailRecord, type AppSetupCardPresenter, type AppSummaryRecord,
-  type ConnectionField,
+  type AppConnectionSummaryRecord, type AppDetailRecord, type AppListResponse, type AppSetupCardPresenter,
+  type AppSummaryRecord, type ConnectionField,
 } from '@nessie/schemas'
 import { ApiClientError, ApiClientProvider } from '@nessie/client-core'
 import type { ApiClient } from '@nessie/client-core'
@@ -190,6 +190,24 @@ const builtinCard: AppSetupCardPresenter = {
   }],
 }
 
+// `?view=shelf`: the store's answer to Verified by Nessie's own group — apps
+// Nessie made with no Integrations card, as `GET /api/apps?vouched=true` sends them.
+const vouchedApp = (index: number, slug: string, displayName: string, shortDescription: string,
+  primaryCategory: AppSummaryRecord['primaryCategory']): AppSummaryRecord => ({
+  ...app, appSource: 'nessie', authMethod: 'api_key', classification: 'nessie_made', displayName,
+  id: `15151515-1515-4151-8151-${String(index).padStart(12, '0')}`, name: slug, primaryCategory,
+  shortDescription, slug, trustLevel: 'nessie', vendor: displayName,
+})
+const vouchedApps: AppListResponse = {
+  apps: [
+    vouchedApp(1, 'brave-search', 'Brave Search', 'Search the web and news with your own Brave key.', 'ai_search'),
+    vouchedApp(2, 'deepcrm', 'DeepCRM', 'Your team’s contacts, companies and deals.', 'crm_sales'),
+    vouchedApp(3, 'discord', 'Discord', 'Read and post in your Discord servers with a bot token.', 'communication'),
+    vouchedApp(4, 'xero', 'Xero', 'Invoices, bills and contacts from your Xero organisation.', 'finance'),
+  ],
+  categories: [], featured: [], installedCount: 0, totalCount: 4,
+}
+
 const calls: Array<{ body: unknown; path: string }> = []
 let secretSaved = false
 const policyCalls: string[] = []
@@ -207,6 +225,10 @@ declare global {
 const apiClient = {
   delete: async () => undefined,
   get: async (path: string) => {
+    if (path === '/api/apps?vouched=true') {
+      calls.push({ body: null, path })
+      return vouchedApps
+    }
     if (path === `/api/agent-app-connection-requests/${app.id}`) {
       calls.push({ body: null, path })
       return connectorView === 'offer' ? privateSourceCard
