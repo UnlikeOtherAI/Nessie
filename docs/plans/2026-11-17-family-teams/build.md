@@ -224,6 +224,9 @@ Things a finished tranche left for a later one. The tranche named picks it up.
   a member can be supervised. Member rules applies it.
 - Chat: the composer shows the work controls (channel mention, search,
   translate). Home keeps mention, emoji, attach and voice for a family.
+- Sign-in: `family.nessie.works/app/login` shows the work sign-in screen
+  ("Nessie", the work headline, seven languages). Setup gives the family
+  address its own: the family logo, family words, English and Czech.
 - Native: the native shell's screen tracking (`nessie:screen`,
   `screenSections`) knows only work sections. Next native tranche.
 - Create dialog: the selected-tab highlight does not sit under "Family".
@@ -533,9 +536,8 @@ Minis.
 and bounds the website's answers, keeps them in `sessionStorage`
 (`nessie.admin.family-sign-up`) and gives the setup screen
 `readKeptFamilySignUpAnswers()` and `forgetFamilySignUpAnswers()`. The setup
-route is the constant `FAMILY_SETUP_PATH = '/setup'` there: the shell had
-pushed no branch, so the shell must register `/setup` or change this one
-constant. `LoginPage.tsx` launches a family sign-up with `returnPath:
+route is the constant `FAMILY_SETUP_PATH = '/family/setup'` there, the
+shell's Setup section. `LoginPage.tsx` launches a family sign-up with `returnPath:
 '/login?intent=family'` and marks the kept answers `launched`; signed in it
 renders `FamilyEntryStep` (`pages/login/FamilyEntrySteps.tsx`): open the
 person's family, or, after a sign-in this tab launched, create one named from
