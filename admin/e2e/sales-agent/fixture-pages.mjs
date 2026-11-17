@@ -141,6 +141,8 @@ export const walkOutbox = async (context, { label, shots }) => {
       assert(await page.getByRole('button', { name: control, exact: true }).count() === 0,
         `${name}: a reader who cannot change it is not offered ${control}`)
     }
+    assert(await page.getByText('Cancel the schedule', { exact: false }).count() === 0,
+      `${name}: a reader who cannot change it is not told to cancel the schedule`)
     if (name === 'email') {
       assert(await page.getByRole('textbox', { name: 'Subject' }).count() === 0, 'the subject is shown as text, not a field')
     }
