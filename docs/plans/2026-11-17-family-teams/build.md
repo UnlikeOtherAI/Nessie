@@ -1,0 +1,134 @@
+# Nessie Family: build contract
+
+The contract every agent building Nessie Family works to. Read it with
+[the plan](overview.md) and [parents and children](parents-and-children.md);
+where they disagree, this file wins, because it carries Ondrej's later
+rulings. The orchestrator owns this file. An agent that finds it wrong says so
+in its report; it does not work around it.
+
+## Rulings that shape the build
+
+Ondrej, 17 November 2026:
+
+1. **Family is a simplified interface, not a second product.** Everything a
+   person can do in a family they can also do in a work team. A capability
+   added for families is a capability of Nessie, with a doorway in the work
+   interface too.
+2. **Change the API as little as possible, and only universally.** No
+   endpoint, table, column, setting or tool may be named for, or limited to,
+   families. If a family screen needs data, first look for the route the work
+   screen already uses. A new route is justified only by a new capability, and
+   it serves both interfaces.
+3. **Every adult has a Personal Assistant** that does everything the work
+   Personal Assistant does (email, calendar, sorting things out). In a family
+   it has instructions, and where needed a tool set, written for a household.
+4. **Children are ordinary members**, parents are admins, other grown-ups are
+   ordinary members. Children are free; two adults are in the plan; each more
+   adult is a paid seat.
+5. **English and Czech** for everything new that only the family interface
+   shows. Anything shown in the work interface is translated into every admin
+   language, as always.
+6. **Helper portraits and the family logo are generated images** (Codex's
+   image tool). The drawn characters are placeholders.
+7. **One address.** The website is the root of `family.nessie.works` and the
+   app is `/app` on the same host, routed by the web server. No family ever
+   has a subdomain.
+
+## How "family" is represented
+
+One fact: **a team's interface**, `work` or `family`. It is the only thing
+that makes a team a family.
+
+- Stored once per team, as Nessie's own setting (UOA owns the team itself).
+- Readable for every membership in `/api/auth/me`, so the admin picks the
+  shell before first paint.
+- Set when the team is created; an admin can read it; changing it later is
+  not offered in either interface.
+- Server code that must behave differently reads the same fact through one
+  function. Allowed uses: which recruits the store lists, that a family has no
+  tenant host and lands on the family address, and which Personal Assistant
+  instructions apply. Nothing else branches on it without the orchestrator's
+  agreement.
+
+A family is created as an organisation with one team, as the plan says; the
+organisation is never shown.
+
+## Universal capabilities the family interface needs
+
+Each is a capability of any team. Names are the contract; the wave 0 agent
+may adjust them to the codebase and records the result in "As built".
+
+| Capability | What it is | Family words | Work doorway |
+| --- | --- | --- | --- |
+| Supervised member | An admin marks a member as supervised. Admins of the team can then read, read-only, that member's conversations with agents, and any group conversation holding that member and an agent. The member sees a notice in those conversations. Turning it on or off is audited. | Child; "Mum and Dad can read this chat" | Admin › People › the member |
+| Member guidance | Admin-written instructions that every agent follows when working for one member, or for every supervised member. Text for the model; code never interprets it. | House rules | Admin › People › the member |
+| Agent hours | Days and times between which a member's agents answer. Outside them the agent replies with one fixed line. A structural check. | Helper hours | Admin › People › the member |
+| Agents a member may use | The agents a supervised member can talk to. Empty means all. | "Children only get the helpers you pick" | Admin › People › the member |
+| Tell a supervisor | A run for a supervised member can end with a structured "a supervisor should know" outcome and one line of reason, judged by the model. It alerts the team's admins and opens the conversation. | Alert to parents | The same alert |
+| Calendar visibility | What teammates see of a person's connected calendar: everything, only busy, or nothing. | "What the family sees of your calendar" | Settings › the person's own |
+| Recruit audience | A Nessie recruit names the interface it is offered in. | Helpers in the family store | The work store lists work recruits |
+
+Everything else the family interface shows is an existing capability under a
+family name: chats are channels and direct messages, lists are boards, notes
+are documents, the Safe is the secret store and documents of a parents-only
+project, helpers are agents, the store is the Agent Store.
+
+## The family interface
+
+- Code lives in `admin/src/family/`. One folder per section:
+  `home`, `chat`, `lists`, `calendar`, `notes`, `helpers`, `safe`, `parents`,
+  `me`, `setup`, plus `shell` (shared parts) owned by the shell tranche.
+- Sections are registered once, by the shell tranche, through the one
+  navigation framework (`docs/navigation/overview.md`). A section tranche
+  edits only its own folder and its own translation namespace.
+- Translations: one namespace per section, `family-<section>`, in English and
+  Czech only. The admin translation check is taught the same scoping the
+  website has (`web/src/i18n/site-languages.json` is the precedent).
+- Shared controls are reused: `TabBar`, `IdentityTile`, the composer,
+  `Dialog`, `RecipientBar`, `DataTable`. A family screen wraps existing
+  feature components where they exist; it does not re-implement chat,
+  documents, boards or the store.
+- The look follows `mockups/` in this folder and the family website
+  (`web/src/family/family.css`): paper background, large radii, the logo's
+  four colours, chunky buttons. Colours are tokens under
+  `[data-shell="family"]` in `admin/src/styles.css`.
+- Words: family, parent, other grown-up, child, helper, chat, list, note,
+  safe, house rules. Never team, organisation, agent, channel, board or
+  secret in family copy. Identifiers keep the existing names.
+- Phone first: every screen is designed at 390 px and at 1280 px.
+
+## Waves and ownership
+
+Integration branch: `t3/family-foundation`. Every agent works in its own
+worktree on its own branch cut from the integration branch, commits only its
+own scope, pushes every commit, and reports its branch and commit hashes. No
+agent opens a pull request or merges. The orchestrator integrates.
+
+| Wave | Tranche | Owns |
+| --- | --- | --- |
+| 0 | Interface contract | The team interface fact: storage, the one read function, `/api/auth/me`, the admin hook, tests. Fills in "As built". |
+| 1 | Shell | `admin/src/family/shell`, section registration, `data-shell` theme, placeholder page per section, scoped admin translation check, the local family fixture and base browser journey. |
+| 1 | Address and creation | The Family choice in the create dialog and its API, generated organisation address, no tenant host for a family, the admin under `/app` on the family host, sign-in carrying the family answers. |
+| 2 | One per section and capability | Listed when wave 1 lands. |
+
+Images (helper portraits, avatars to pick from, logo) and the helper and
+Personal Assistant instructions are produced in parallel and wired in wave 2.
+
+## Rules for every agent
+
+- Work on Maxis in the worktree you were given. Builds, typechecks, tests and
+  dev servers run there, never on Minis and never on the Mac. Keep everything
+  on `C:`.
+- Read `AGENTS.md` and the standard for every area you touch before editing.
+- Verify before reporting: the focused Turbo gates for what you changed
+  (`docs/testing/focused-gates.md`), lint and typecheck for the packages you
+  touched, and a headless Playwright journey for every screen you built, at
+  1280 and 390 px. Screenshots go outside the checkout.
+- Report: branch, commit hashes, what you built, the doorway in both
+  interfaces for each new capability, what ran with results, what you did not
+  verify, and anything in this contract you had to bend.
+- Never print or commit secrets. Never touch production.
+
+## As built
+
+Filled in by the wave 0 and wave 1 agents: exact names, paths and commands.
