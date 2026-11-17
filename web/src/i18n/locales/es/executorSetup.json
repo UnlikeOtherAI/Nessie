@@ -19,7 +19,8 @@
     "heading": "Conecta un equipo",
     "intro": "Use el código de la aplicación para añadir este ordenador al equipo deseado en Nessie. Revise los permisos antes de que trabajen los agentes. Para un servidor empresarial con una dirección propia, copie la dirección que aparece en Administración › Ordenadores.",
     "permissions": "Un equipo nuevo puede ejecutar aplicaciones de UnlikeOtherAI, Claude Code, Codex y T3 Code; cualquier otro programa te pregunta antes en el ordenador, donde respondes Permitir una vez, Permitir siempre o No permitir. Cada aplicación local instalada en el ordenador es utilizable salvo que la desactives. Las carpetas, los programas, las webs y las aplicaciones locales se configuran solo en este ordenador, en Acceso, y Nessie no puede cambiarlos. Nessie decide qué personas y agentes del equipo pueden usarlo. Los cambios se aplican de inmediato, sin reiniciar.",
-    "next": "A continuación, dale trabajo: <development>Desarrollo</development> muestra cómo dejar que un agente use el ordenador, enviarle tickets y responder a sus sesiones de programación. Para ejecutar agentes con Codex, Claude Code o un modelo que alojes allí, consulta <localModels>modelos de IA en tus propios ordenadores</localModels>."
+    "next": "A continuación, dale trabajo: <development>Desarrollo</development> muestra cómo dejar que un agente use el ordenador, enviarle tickets y responder a sus sesiones de programación. Para ejecutar agentes con Codex, Claude Code o un modelo que alojes allí, consulta <localModels>modelos de IA en tus propios ordenadores</localModels>.",
+    "recovery": "Al añadir de nuevo el mismo equipo, se conservan su conexión y sus permisos existentes. La cancelación se completa automáticamente cuando se restablece la conexión. En Windows, Claude Code y Codex instalados mediante npm se detectan automáticamente."
   },
   "startupHeading": "Inicio, estado y actualizaciones"
 }

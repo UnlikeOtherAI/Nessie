@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Noklikšķiniet uz zīmuļa aģenta portretā, lai augšupielādētu attēlu vai uzzīmētu jaunu jūsu komandas portreta stilā vai citā stilā tikai šim portretam. Pirms saglabāšanas to apskatiet. Jauns zīmējums tiek izrakstīts komandai.",
     "title": "Aģenta lapa",
     "intro": "Viss par vienu aģentu atrodas tā lapā, sešās cilnēs. Persona, kas pārvalda aģentu, rediģē uz vietas, un katra izmaiņa tiek saglabāta, tiklīdz tā veikta; citi redz tās pašas cilnes tikai lasīšanai.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "Aģenta lapa. Katra cilne ir viena tā iestatījumu daļa.",
     "assistantTitle": "Saņemiet palīdzību, mainot aģentu",
     "assistant": "Aģentam, ko pārvaldāt, atveriet <strong>Asistents</strong> virsrakstjoslas tālākajā labajā pusē vai no <strong>Vairāk lapas darbību</strong> mazākā ekrānā. Izvēlieties <strong>Dizaina asistents</strong>. Lūdziet tam mainīt aģenta norādījumus, nosaukumu, lomu, modeli vai rīkus. Varat pārslēgties uz <strong>Palīdzība</strong> rakstiskām norādēm vai uz <strong>Asistents</strong> vispārīgai palīdzībai ar lapu. Šajā ierīcē panelis visās lapās atceras, vai tas ir atvērts vai aizvērts, un Palīdzības vai Asistenta izvēli. Izejot no dizainera, parādās vispārīgais Asistents. Saruna un nepabeigtā ziņa saglabājas. Dizaina asistents ir pieejams, kad norādījumi ir ielādēti, izņemot cilnēs Prasmes un Atmiņas."
+  },
+  "portraits": {
+    "title": "Izvēlieties, kā izskatīsies jūsu aģenti",
+    "intro": "Katram aģentam ir jauks portrets, kas zīmēts stilā, ko izvēlas jūsu komanda. Tēls norāda uz aģenta darbu, cilvēkiem ir dažādas sejas, matu un ādas toņi, un katram aģentam ir sava fona krāsa.",
+    "steps": [
+      "Atveriet <strong>Jūsu iestatījumi</strong>, izvēlieties <strong>Izskats</strong> un pēc tam cilni <strong>Aģentu portreti</strong>.",
+      "Izvēlieties stilu. Tas saglabājas, tiklīdz to nospiežat, un tiek lietots visiem turpmāk zīmētajiem portretiem. Ja izvēlaties <strong>Pilnībā pielāgots</strong>, stilu aprakstiet saviem vārdiem.",
+      "Lai esošos aģentus pārvestu uz jauno stilu, zem <strong>Esošie portreti</strong> izvēlieties <strong>Pārzīmēt</strong>."
+    ],
+    "styles": [
+      "<strong>Draudzīgi profesionāļi</strong> — ilustrēti cilvēku kolēģi.",
+      "<strong>Fotoreālistiski profesionāļi</strong> — kolēģi, kas izskatās pēc īstiem cilvēkiem.",
+      "<strong>Meža gidi</strong> — izgriezti meža dzīvnieki.",
+      "<strong>Retro palīgi</strong> — sietspiedes roboti.",
+      "<strong>Burvīgais galds</strong> — galda priekšmeti, kas atdzīvojas.",
+      "<strong>Mazie Nessie</strong> — mazi ezera radījumi.",
+      "<strong>Pilnībā pielāgots</strong> — jebkurš stils, ko aprakstāt."
+    ],
+    "notes": [
+      "Īpašnieki un administratori izvēlas komandas stilu un var noteikt vienu stilu visām organizācijas komandām. Visi pārējie redz izmantoto stilu un to, no kā jautāt.",
+      "Aģenti no Aģentu veikala un Pārdošanas direktors jau ir ar portretu katrā stilā, izņemot Pilnībā pielāgots, tāpēc to portrets nemaksā neko. Katrs cits zīmējums tiek izrakstīts jūsu komandai.",
+      "Pārzīmēšana saglabā cilvēku augšupielādētos attēlus un portretus, kas jau ir šajā stilā."
+    ]
   },
   "instructions": {
     "title": "Pastāstiet tam, ko darīt",
@@ -156,6 +180,7 @@
     ],
     "notes": [
       "Jūs izvēlaties līmeni, nevis modeli pēc nosaukuma. Cilvēki, kas vada Nessie, izvēlas modeli katram līmenim un to, cik smagi tas domā. Kad viņi to maina, jūsu aģents izmanto jauno modeli no nākamās izpildes.",
+      "Claude var domāt arī tad, ja spriešanas piepūle ir iestatīta viszemākajā līmenī.",
       "Modeļi aiz līmeņiem ir atkarīgi arī no tā, kur jūsu organizācija ļauj darbināt savus modeļus; skatiet <residency>Kur darbojas organizācijas modeļi</residency>.",
       "Lai aģentu darbinātu ar MI plānu, par kuru jau maksājat, savienojiet to sadaļā <strong>Savienotie konti</strong>. Aģents var darboties arī ar modeli jūsu pašu datorā; skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
       "Ja nav iestatīts modelis vietai, kur var darboties jūsu komandas modeļi, modeļa laukā tas tiek norādīts. Izvēlieties vienu no saviem modeļiem vai lūdziet īpašniekam vai administratoram mainīt, kur darbojas modeļi.",

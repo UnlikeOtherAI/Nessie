@@ -101,7 +101,6 @@
   },
   "avatar": {
     "chooseImage": "Wähle eine Bilddatei für diesen Avatar aus.",
-    "saveStyleFailed": "Stil konnte nicht gespeichert werden",
     "editNamed": "Avatar von {{name}} bearbeiten",
     "change": "Avatar ändern",
     "namedTitle": "Avatar von {{name}}",
@@ -109,8 +108,6 @@
     "saving": "Wird gespeichert…",
     "useThis": "Übernehmen",
     "style": "Porträtstil",
-    "stylePlaceholder": "Cartoon, Foto, flache Illustration…",
-    "styleHelp": "Wird beim Generieren gespeichert und danach für alle Agentenporträts verwendet — hier und im Agenten-Designer.",
     "describe": "Avatar beschreiben",
     "promptPlaceholder": "Etwas Bestimmtes für dieses Bild (optional)",
     "generating": "Wird generiert…",
@@ -133,7 +130,14 @@
     "saveFailed": "Avatar konnte nicht gespeichert werden",
     "generateFailed": "Porträt konnte nicht generiert werden",
     "replaceFailed": "Avatar konnte nicht ersetzt werden",
-    "removeFailed": "Avatar konnte nicht entfernt werden"
+    "removeFailed": "Avatar konnte nicht entfernt werden",
+    "teamStyleOption": "Teamstil: {{style}}",
+    "ownStyleOption": "Ihr gespeicherter Stil: {{style}}",
+    "oneOffHelp": "Ein anderer Stil gilt nur für dieses Porträt.",
+    "openTeamStyle": "Einstellungen zum Porträtstil",
+    "costNote": "Jede Zeichnung wird Ihrem Team berechnet. Ein Bild hochzuladen ist kostenlos.",
+    "organisationStyleOption": "Stil der Organisation: {{style}}",
+    "lockedHelp": "Neue Porträts werden in diesem Stil gezeichnet."
   },
   "documents": {
     "projectedReadOnly": "Die erforderlichen Dateien dieses von der App bereitgestellten Agenten sind codeverwaltet und schreibgeschützt.",

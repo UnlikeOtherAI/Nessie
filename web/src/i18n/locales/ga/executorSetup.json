@@ -19,7 +19,8 @@
     "heading": "Nasc foireann",
     "intro": "Úsáid an cód san aip chun an ríomhaire a chur leis an bhfoireann atá uait in Nessie. Seiceáil na ceadanna sula dtosaíonn na gníomhairí ag obair. Le haghaidh freastalaí fiontair le seoladh saincheaptha, cóipeáil an seoladh faoi Riarachán › Ríomhairí.",
     "permissions": "Féadfaidh foireann nua aipeanna ó UnlikeOtherAI, Claude Code, Codex agus T3 Code a reáchtáil; fiafraíonn aon chlár eile díot ar an ríomhaire ar dtús, áit a bhfreagraíonn tú Ceadaigh uair amháin, Ceadaigh i gcónaí nó Ná ceadaigh. Is féidir gach aip áitiúil a shuiteáiltear ar an ríomhaire a úsáid mura gcasann tú as é. Ní socraítear fillteáin, cláir, suíomhanna gréasáin agus aipeanna áitiúla ach ar an ríomhaire seo, faoi Rochtain, agus ní féidir le Nessie iad a athrú. Cinneann Nessie cé na daoine agus na gníomhairí san fhoireann a fhéadfaidh é a úsáid. Tagann athruithe i bhfeidhm láithreach, gan atosú.",
-    "next": "Ansin, tabhair obair dó: taispeánann <development>Forbairt</development> conas gníomhaire a ligean an ríomhaire a úsáid, ticéid a sheoladh chuige agus a seisiúin chódaithe a fhreagairt. Chun gníomhairí a rith ar Codex, Claude Code nó samhail a óstálann tú ansiúd, féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>."
+    "next": "Ansin, tabhair obair dó: taispeánann <development>Forbairt</development> conas gníomhaire a ligean an ríomhaire a úsáid, ticéid a sheoladh chuige agus a seisiúin chódaithe a fhreagairt. Chun gníomhairí a rith ar Codex, Claude Code nó samhail a óstálann tú ansiúd, féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>.",
+    "recovery": "Má chuireann tú an fhoireann chéanna leis arís, coinnítear a nasc agus a ceadanna reatha. Críochnaítear an cealú go huathoibríoch nuair a fhilleann an nasc. Ar Windows, aimsítear Claude Code agus Codex atá suiteáilte trí npm go huathoibríoch."
   },
   "startupHeading": "Tosú, stádas agus nuashonruithe"
 }

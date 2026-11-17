@@ -49,7 +49,7 @@
       "ask": "Ask a team owner or admin to let this agent read client records"
     },
     "skillPublished": {
-      "todo": "Publish the sales-director skill. Until it is published, this agent cannot start any task."
+      "todo": "Publish the required skill."
     },
     "loading": "Loading what this agent still needs…",
     "error": "What this agent still needs couldn’t be loaded.",

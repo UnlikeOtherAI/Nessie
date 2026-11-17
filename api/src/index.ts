@@ -267,7 +267,7 @@ export const buildApp = async (
   })
   // Server-Timing and Timing-Allow-Origin; before the rate limiter so its database time counts.
   registerRequestTiming(app, { allowedOrigins: allowedCorsOrigins, mode: config.mode, teamHostBaseDomain,
-    uoaBaseUrl: resolveUoaBaseUrl() })
+    uoaBaseUrl: resolveUoaBaseUrl(), slowRequestMs: config.slowRequestMs })
   // Ordering matters and is unchanged: the hub goes first (it stops the LISTEN
   // client before ending the pool it owns — the same pool `memoryPool` aliases,
   // so there is no second `end()` here), then Prisma disconnects.
