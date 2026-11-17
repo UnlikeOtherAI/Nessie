@@ -163,7 +163,7 @@ runDatabaseTest('a search the person asked for returns what it found, not their 
       payload as never,
       'spend',
       { kind: 'local', organizationId: s.organizationId, userId: s.devId },
-      { requestedBy: { messageId: randomUUID(), userId: s.devId } as never },
+      { requestedBy: { messageId: randomUUID(), userId: s.devId } as never, standingFacts: true },
     )
     assert.deepEqual(found.standing, { facts: [], lineages: [] })
   })

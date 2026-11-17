@@ -107,7 +107,7 @@ export class ThoughtsEngine {
     let ids: string[] = []
     for (let repeat = 0; repeat < repeats; repeat += 1) {
       const started = performance.now()
-      const found = await standingFactCandidates(this.pool, { agentId: this.agentId,
+      const found = await standingFactCandidates(this.pool, { agentId: this.agentId, channelId: this.roomId,
         organizationId: this.organizationId, userId: this.askerId,
         scopes: { audienceIds: [this.roomId], audienceTypes: ['channel'] } as never })
       elapsedMs.push(performance.now() - started)
