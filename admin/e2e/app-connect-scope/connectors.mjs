@@ -294,6 +294,7 @@ try {
     await capture(page, `servicenow-connect-dialog-${width}`)
     await page.getByTestId('app-connect-confirm').click()
     await page.getByTestId('app-connect-popup-blocked').waitFor()
+    await page.getByText('Published by ServiceNow', { exact: false }).first().waitFor()
     assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/connect')).body,
       { scopeType: 'user', connectionFields: SERVICENOW_FIELDS })
     assert.match(await page.getByRole('link', { name: 'Open sign-in' }).getAttribute('href'),
@@ -324,8 +325,11 @@ try {
     await snCard.getByLabel(labelled('ServiceNow subdomain')).fill('acme')
     await snCard.getByLabel(labelled('ServiceNow MCP server name')).fill('now-assist-mcp')
     await snCard.getByRole('button', { name: 'Continue to ServiceNow sign-in', exact: true }).click()
-    await snCard.getByText('ServiceNow is already connected here at a different address. Enter that address, or remove '
-      + 'the other connection in Apps first.', { exact: true }).first().waitFor()
+    const different = snCard.getByText('ServiceNow is already connected here at a different address. Enter that '
+      + 'address, or remove the other connection in Apps first.', { exact: true })
+    await different.waitFor()
+    // One fact about the whole address, said once rather than under every field.
+    assert.equal(await different.count(), 1)
     await capture(page, `servicenow-card-different-${width}`)
 
     // n8n signs in with a key: its address is asked first, then shown filled beside the key.

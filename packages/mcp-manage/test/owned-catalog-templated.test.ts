@@ -24,6 +24,11 @@ const withRemote = (change: (remote: RawRemote) => RawRemote): unknown => {
   const [remote] = entry.remotes as RawRemote[]
   return { ...entry, remotes: [change(structuredClone(remote!))] }
 }
+const withoutFields = (remote: RawRemote): RawRemote => {
+  const plain = { ...remote }
+  delete plain.connectionFields
+  return plain
+}
 const field = (key: string, kind: string, example: string, pattern = '^.+$') =>
   ({ key, kind, pattern, example, required: true })
 
@@ -37,10 +42,8 @@ test('a current-format catalogue still parses exactly as published', () => {
   // A plain remote's url is still a credential-free HTTPS URL.
   for (const url of ['http://mcp.example.com/x', 'https://user:pw@mcp.example.com/x', 'https://mcp.example.com/#x',
     'mcp.example.com']) {
-    assert.equal(OwnedCatalogEntrySchema.safeParse(withRemote((remote) => {
-      const { connectionFields: _, ...plain } = remote
-      return { ...plain, url }
-    })).success, false, url)
+    assert.equal(OwnedCatalogEntrySchema.safeParse(withRemote((remote) => ({ ...withoutFields(remote), url })))
+      .success, false, url)
   }
 })
 
@@ -119,9 +122,8 @@ test('a template is refused when a field does not fill it, is unused, or could m
 })
 
 test('a templated url without fields is still skipped, as before', () => {
-  const entry = OwnedCatalogEntrySchema.parse(withRemote((remote) => {
-    const { connectionFields: _, ...plain } = remote
-    return { ...plain, url: 'https://acme.service-now.com/mcp/{server-name}' }
-  }))
+  const entry = OwnedCatalogEntrySchema.parse(withRemote((remote) => ({
+    ...withoutFields(remote), url: 'https://acme.service-now.com/mcp/{server-name}',
+  })))
   assert.equal(selectCatalogRemote(entry), null)
 })
