@@ -55,6 +55,7 @@ import { startDeepCrmToolsSweep } from './control/deepcrm-tools-sweep.js'
 import { startCrmRecordWatchSweep } from './control/crm-record-watch.js'
 import { startFolderSyncSweeps } from './control/folder-sync-sweeps.js'
 import type { DeepCrmConnection } from './run/deepcrm-transport.js'
+import { createTeamDataConnections } from '@nessie/team-data'
 
 const config = loadConfig()
 const encryptionKeyRing = resolveEncryptionKeyRing(config, config.auth.secret)
@@ -123,6 +124,8 @@ export const startWorker = async (
     max: config.database.poolMax,
     min: config.database.poolMin,
   })
+  // Team databases: at most NESSIE_TEAM_DATA_POOL_MAX (default 3) more connections for this process.
+  const teamData = createTeamDataConnections({ config, prisma, encryptionKeyRing })
   // The process's one LISTEN connection for wake-ups: queue topics and
   // local-inference attempt facts. Closed last, after the drain.
   const pgListener = createPgListener(databaseUrl)
@@ -290,6 +293,7 @@ export const startWorker = async (
     runnerLabelPrefix,
     subscribe,
     subscriptionSecrets,
+    teamData,
   })
   await registerWorkerIntegrationSubscriptions({
     humanAuthorityAdmission,
@@ -456,6 +460,7 @@ export const startWorker = async (
       { close: async () => frameChannelClient?.close(), label: 'local inference channel' },
       { close: () => pgListener.close(), label: 'postgres listener' },
       { close: () => realtimeTransport.close(), label: 'realtime transport' },
+      { close: () => teamData.close(), label: 'team databases' },
       { close: () => pool.end(), label: 'postgres pool' },
       { close: () => prisma.$disconnect(), label: 'prisma client' },
     ])
