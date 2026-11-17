@@ -6,85 +6,98 @@ import {
   BUILT_IN_MODEL_TIER_PLAN,
   findModelTierPlanProblem,
   isHostAllowedForResidency,
-  isModelResidencyWithin,
   MODEL_RESIDENCIES,
+  MODEL_RESIDENCY_SURCHARGE_PERCENT,
   MODEL_TIER_PLAN_ERROR_CODES,
+  ModelResidencySchema,
   ModelTierPlanSchema,
-  narrowerModelResidency,
-  residencyForHostingRegions,
+  parseModelResidency,
   resolveModelTierAssignment,
   sortModelTierLadder,
   type ModelTierAssignment,
 } from '../model-tier-plan.js'
+import { quickEffortFor, thinkingEffort, thinkingOptionsFor } from '../agent-thinking.js'
+import { effectiveLevelAccess, mayChooseLevel, stricterLevelAccess } from '../model-level-access.js'
+import { RunOrganisationModelPinSchema } from '../run-organisation-model.js'
+import { WorkerModelSnapshotSchema } from '../generic-workers.js'
 
-const assignment = (tier: ModelTierAssignment['tier'], provider = 'mistral'): ModelTierAssignment =>
+const assignment = (tier: ModelTierAssignment['tier'], provider = 'openai'): ModelTierAssignment =>
   ({ effort: 'medium', model: `${provider}-model`, provider, tier })
+
+const ladders = (partial: Partial<Record<'global' | 'us' | 'eu', ModelTierAssignment[]>>) =>
+  ({ ladders: { eu: [], global: [], us: [], ...partial } })
+
+test('legacy EU+US run pins and inherited worker snapshots remain readable, but it is not a new place choice', () => {
+  const resolution = { deploymentDefault: false, residency: 'eu_us', tierRequested: 'low', tierUsed: 'low' }
+  const route = { effort: 'high', model: 'pinned-model', provider: 'mistral' }
+  const pin = { ...resolution, ...route, version: 1 }
+  assert.deepEqual(RunOrganisationModelPinSchema.parse(pin), pin)
+  const snapshot = WorkerModelSnapshotSchema.parse({
+    ...route, lane: 'cloud', organisationModel: resolution, version: 1,
+  })
+  assert.deepEqual(snapshot.organisationModel, resolution)
+  assert.equal(snapshot.provider, pin.provider)
+  assert.equal(ModelResidencySchema.safeParse('eu_us').success, false)
+})
 
 test('there are six tiers, least capable first', () => {
   assert.deepEqual([...AGENT_MODEL_TIERS], ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'])
 })
 
-test('each residency contains the one before it', () => {
-  assert.deepEqual([...MODEL_RESIDENCIES], ['eu', 'eu_us', 'global'])
-  assert.equal(isModelResidencyWithin('eu', 'eu_us'), true)
-  assert.equal(isModelResidencyWithin('eu_us', 'eu_us'), true)
-  assert.equal(isModelResidencyWithin('global', 'eu_us'), false)
-  assert.equal(narrowerModelResidency('global', 'eu'), 'eu')
-  assert.equal(narrowerModelResidency('eu_us', 'global'), 'eu_us')
+test('there are three alternative places, Anywhere first; a region costs the providers\' surcharge', () => {
+  assert.deepEqual([...MODEL_RESIDENCIES], ['global', 'us', 'eu'])
+  assert.equal(MODEL_RESIDENCY_SURCHARGE_PERCENT.global, 0)
+  assert.ok(MODEL_RESIDENCY_SURCHARGE_PERCENT.us > 0)
+  assert.equal(MODEL_RESIDENCY_SURCHARGE_PERCENT.us, MODEL_RESIDENCY_SURCHARGE_PERCENT.eu)
+  // The removed "Europe and United States" is "chosen nothing", never a place.
+  assert.equal(parseModelResidency('eu_us'), null)
+  assert.equal(parseModelResidency('eu'), 'eu')
 })
 
-test('a narrower residency admits only a host Nessie can place inside it', () => {
-  assert.equal(isHostAllowedForResidency('eu', 'mistral'), true)
-  assert.equal(isHostAllowedForResidency('eu', 'openai'), false)
-  assert.equal(isHostAllowedForResidency('eu', 'deepseek'), false)
-  assert.equal(isHostAllowedForResidency('eu_us', 'mistral'), true)
-  assert.equal(isHostAllowedForResidency('eu_us', 'openai'), true)
-  assert.equal(isHostAllowedForResidency('eu_us', 'deepseek'), false)
-  // A host with no known region is refused where a promise is made, and admitted only anywhere.
-  assert.equal(isHostAllowedForResidency('eu', 'azure'), false)
-  assert.equal(isHostAllowedForResidency('eu_us', 'azure'), false)
+test('a region admits only a service that promises to process every request there', () => {
+  assert.equal(isHostAllowedForResidency('eu', 'openai-eu'), true)
+  assert.equal(isHostAllowedForResidency('eu', 'bedrock-eu'), true)
+  assert.equal(isHostAllowedForResidency('us', 'openai-us'), true)
+  assert.equal(isHostAllowedForResidency('us', 'anthropic-us'), true)
+  // A vendor's ordinary service makes no promise, wherever its company is.
+  assert.equal(isHostAllowedForResidency('us', 'openai'), false)
+  assert.equal(isHostAllowedForResidency('us', 'anthropic'), false)
+  assert.equal(isHostAllowedForResidency('eu', 'mistral'), false)
+  // The other region's lock is not this one.
+  assert.equal(isHostAllowedForResidency('us', 'openai-eu'), false)
+  assert.equal(isHostAllowedForResidency('eu', 'anthropic-us'), false)
+  // Anywhere admits every service, unknown ones included.
   assert.equal(isHostAllowedForResidency('global', 'azure'), true)
-  assert.equal(isHostAllowedForResidency('global', 'deepseek'), true)
+  assert.equal(isHostAllowedForResidency('global', 'openai-eu'), true)
   assert.equal(isHostAllowedForResidency('global', null), true)
 })
 
-test('a list of allowed regions becomes the narrowest residency that still admits them all', () => {
-  assert.equal(residencyForHostingRegions(['eu']), 'eu')
-  assert.equal(residencyForHostingRegions([]), 'eu')
-  assert.equal(residencyForHostingRegions(['eu', 'us']), 'eu_us')
-  assert.equal(residencyForHostingRegions(['us']), 'eu_us')
-  assert.equal(residencyForHostingRegions(['eu', 'us', 'cn']), 'global')
-  assert.equal(residencyForHostingRegions(['cn']), 'global')
-})
-
-test('the built-in plan is valid and keeps Europe on a European host', () => {
+test('the built-in plan is valid and has no ladder anywhere', () => {
   assert.equal(ModelTierPlanSchema.safeParse(BUILT_IN_MODEL_TIER_PLAN).success, true)
   assert.equal(findModelTierPlanProblem(BUILT_IN_MODEL_TIER_PLAN), null)
-  assert.deepEqual(BUILT_IN_MODEL_TIER_PLAN.ladders.eu.map((entry) => entry.tier), [...AGENT_MODEL_TIERS])
-  assert.equal(BUILT_IN_MODEL_TIER_PLAN.ladders.eu.every((entry) => entry.provider === 'mistral'), true)
-  // Anywhere runs on the deployment's configured model until the operator says otherwise.
-  assert.deepEqual(BUILT_IN_MODEL_TIER_PLAN.ladders.global, [])
+  for (const residency of MODEL_RESIDENCIES) assert.deepEqual(BUILT_IN_MODEL_TIER_PLAN.ladders[residency], [])
 })
 
-test('a plan refuses a tier assigned twice and a host outside its residency', () => {
-  const twice = findModelTierPlanProblem({
-    ladders: { eu: [assignment('low'), assignment('low')], eu_us: [], global: [] },
-  })
+test('a plan refuses a tier assigned twice, a host outside its place and Deep not above Standard', () => {
+  const twice = findModelTierPlanProblem(ladders({ eu: [assignment('low', 'openai-eu'), assignment('low', 'openai-eu')] }))
   assert.equal(twice?.code, MODEL_TIER_PLAN_ERROR_CODES.DUPLICATE_TIER)
   assert.equal(twice?.residency, 'eu')
   assert.equal(twice?.tier, 'low')
 
-  const outside = findModelTierPlanProblem({
-    ladders: { eu: [], eu_us: [assignment('high', 'deepseek')], global: [assignment('high', 'deepseek')] },
-  })
+  const outside = findModelTierPlanProblem(ladders({ us: [assignment('high', 'openai')] }))
   assert.equal(outside?.code, MODEL_TIER_PLAN_ERROR_CODES.HOST_OUTSIDE_RESIDENCY)
-  assert.equal(outside?.residency, 'eu_us')
+  assert.equal(outside?.residency, 'us')
   assert.equal(outside?.tier, 'high')
 
-  // One model may serve several tiers at different efforts.
-  assert.equal(findModelTierPlanProblem({
-    ladders: { eu: [assignment('high'), { ...assignment('max'), effort: 'high' }], eu_us: [], global: [] },
-  }), null)
+  const flatDeep = findModelTierPlanProblem(ladders({ global: [{ ...assignment('max'), deepEffort: 'medium' }] }))
+  assert.equal(flatDeep?.code, MODEL_TIER_PLAN_ERROR_CODES.DEEP_NOT_ABOVE_STANDARD)
+  const lowerDeep = findModelTierPlanProblem(ladders({ global: [{ ...assignment('max'), deepEffort: 'low' }] }))
+  assert.equal(lowerDeep?.code, MODEL_TIER_PLAN_ERROR_CODES.DEEP_NOT_ABOVE_STANDARD)
+
+  // One model may serve several tiers at different efforts, and Deep may sit above Standard.
+  assert.equal(findModelTierPlanProblem(ladders({
+    eu: [assignment('high', 'bedrock-eu'), { ...assignment('max', 'bedrock-eu'), effort: 'high', deepEffort: 'max' }],
+  })), null)
 })
 
 test('a tier resolves to itself, else the nearest assigned tier below, else the lowest above', () => {
@@ -95,4 +108,36 @@ test('a tier resolves to itself, else the nearest assigned tier below, else the 
   assert.equal(resolveModelTierAssignment(ladder, 'ultra')?.tier, 'max')
   assert.equal(resolveModelTierAssignment(ladder, 'low')?.tier, 'medium')
   assert.equal(resolveModelTierAssignment([], 'medium'), null)
+})
+
+test('Thinking is relative to the level: Quick one step below, never off; Deep only where set', () => {
+  assert.equal(quickEffortFor('high'), 'medium')
+  assert.equal(quickEffortFor('medium'), 'low')
+  assert.equal(quickEffortFor('low'), null)
+  assert.equal(quickEffortFor('none'), null)
+  assert.deepEqual(thinkingOptionsFor({ effort: 'high', deepEffort: 'xhigh' }), ['quick', 'standard', 'deep'])
+  assert.deepEqual(thinkingOptionsFor({ effort: 'low' }), ['standard'])
+  assert.equal(thinkingEffort({ effort: 'high', deepEffort: 'max' }, 'deep'), 'max')
+  assert.equal(thinkingEffort({ effort: 'high', deepEffort: 'max' }, 'quick'), 'medium')
+  assert.equal(thinkingEffort({ effort: 'high', deepEffort: 'max' }, null), 'high')
+  // A choice the level no longer offers runs at Standard rather than failing.
+  assert.equal(thinkingEffort({ effort: 'high' }, 'deep'), 'high')
+  assert.equal(thinkingEffort({ effort: 'low' }, 'quick'), 'low')
+})
+
+test('level access: the stricter of organisation and team, unless the organisation requires its own', () => {
+  assert.equal(stricterLevelAccess('everyone', 'admins'), 'admins')
+  assert.equal(stricterLevelAccess('no_one', 'admins'), 'no_one')
+  const organisation = { ultra: 'admins' as const }
+  const team = { ultra: 'everyone' as const, max: 'no_one' as const }
+  const off = effectiveLevelAccess({ organisation, team, required: false })
+  assert.equal(off.ultra, 'admins')
+  assert.equal(off.max, 'no_one')
+  assert.equal(off.low, 'everyone')
+  const on = effectiveLevelAccess({ organisation, team, required: true })
+  assert.equal(on.max, 'everyone')
+  assert.equal(on.ultra, 'admins')
+  assert.equal(mayChooseLevel('admins', false), false)
+  assert.equal(mayChooseLevel('admins', true), true)
+  assert.equal(mayChooseLevel('no_one', true), false)
 })

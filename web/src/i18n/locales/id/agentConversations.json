@@ -3,6 +3,8 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
+      "Di <strong>Saluran</strong>, setiap bagian yang diciutkan menampilkan jumlah semua item yang belum dibaca di dalamnya.",
+      "Di aplikasi seluler, ketuk <strong>Lainnya</strong> di bilah navigasi bawah. Tombol plus disembunyikan selama menu terbuka.",
       "<strong>Asisten Pribadi</strong> di menu kiri adalah percakapan dengan asisten Anda sendiri.",
       "Setiap agen yang Anda ajak bicara memiliki percakapannya di bawah namanya di menu. <strong>Percakapan baru</strong> memulai percakapan lain.",
       "Di halaman agen, <strong>Buka percakapan</strong>.",

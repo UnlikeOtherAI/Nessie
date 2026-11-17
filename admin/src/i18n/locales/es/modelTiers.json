@@ -2,7 +2,8 @@
   "cost": "Nivel {{level}} de {{of}}",
   "picker": {
     "currentModel": "Modelo actual",
-    "noneAvailable": "No hay ningún modelo configurado para el lugar donde pueden funcionar los modelos de este equipo. Elige uno de tus propios modelos o pregunta a quien gestiona este Nessie."
+    "noneAvailable": "No hay ningún modelo configurado para el lugar donde pueden funcionar los modelos de este equipo. Elige uno de tus propios modelos o pregunta a quien gestiona este Nessie.",
+    "noneAvailableIn": "No hay modelos configurados para {{residency}}, donde funcionan los modelos de este equipo. Elige uno de tus propios modelos o pide a un propietario o administrador que elija otro lugar."
   },
   "tiers": {
     "low": {
@@ -32,17 +33,35 @@
   },
   "residency": {
     "eu": {
-      "name": "Solo Europa",
-      "description": "Modelos alojados en la Unión Europea."
-    },
-    "eu_us": {
-      "name": "Europa y Estados Unidos",
-      "description": "Modelos alojados en la Unión Europea o en Estados Unidos."
+      "name": "Solo Unión Europea",
+      "description": "Cada solicitud se procesa en la Unión Europea.",
+      "processed": "Procesado en la Unión Europea."
     },
     "global": {
       "name": "En cualquier lugar",
-      "description": "Modelos alojados en cualquier lugar del mundo, incluida China. A menudo, el coste más bajo."
+      "description": "Cada proveedor procesa una solicitud en la región que elija."
+    },
+    "us": {
+      "name": "Solo Estados Unidos",
+      "description": "Cada solicitud se procesa en Estados Unidos.",
+      "processed": "Procesado en Estados Unidos."
+    },
+    "price": {
+      "standard": "Precio estándar",
+      "surcharge": "{{percent}} % más",
+      "unavailable": "No disponible"
     }
   },
-  "runsOnModel": "Funciona con {{model}}"
+  "runsOnModel": "Funciona con {{model}}",
+  "runsOnModelIn": "Funciona con {{model}}. {{processed}}",
+  "chip": {
+    "quick": "{{level}} · Razonamiento rápido",
+    "deep": "{{level}} · Razonamiento profundo"
+  },
+  "levelAccess": {
+    "adminsOnly": "Solo los administradores pueden elegir {{level}}.",
+    "keeps": "Solo los administradores pueden elegir {{level}}. Este agente lo mantiene hasta que elijas otro nivel.",
+    "noLonger": "{{level}} ya no se ofrece, así que este agente funciona con {{fallback}}.",
+    "allAdmins": "Aquí solo los administradores pueden elegir un nivel. Elige uno de tus propios modelos o pregunta a un propietario o administrador."
+  }
 }

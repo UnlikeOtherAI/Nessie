@@ -1,15 +1,18 @@
-import type { AgentModelOption, ModelTierOffers } from '@nessie/schemas'
+import { thinkingOptionsFor, type AgentModelOption } from '@nessie/schemas'
 import {
   listSubscriptionAdapters,
   SUBSCRIPTION_PROVIDER_PREFIX,
 } from '@nessie/model-subscriptions'
+
+import type { AdmittedModelTierOffers } from './model-tier-resolution.js'
 
 /**
  * The model half of the Agent Designer's generated design catalogue.
  *
  * Two sources, each with its own rule. The organisation's models are chosen by
  * level (`modelTier`), from the levels the requester's team is offered
- * (`listModelTierOffers`), each with the model it runs on today. A person's
+ * (`listAdmittedModelTiers`), each with the model it runs on today, who may
+ * choose it and the Thinking it offers. A person's
  * own linked plans (`listSubscriptionModelOptions`) are named by their exact
  * pair, go only on an agent they own, and are never a default nobody chose.
  */
@@ -18,7 +21,7 @@ const bullet = (line: string): string => `- ${line}`
 
 export type GlobalAgentModelCatalogueFacts = {
   /** The levels offered to the requester's team. Null when they could not be read; never a guess. */
-  tiers: ModelTierOffers | null
+  tiers: Pick<AdmittedModelTierOffers, 'tiers'> | null
   /** This person's own linked plans' models (`source: 'subscription'`); null when unreadable. */
   models: AgentModelOption[] | null
 }
@@ -26,7 +29,8 @@ export type GlobalAgentModelCatalogueFacts = {
 /** The model parameters, stated with both sources they may come from. */
 export const modelPairParameterLine = (): string =>
   "modelTier — a level of the organisation's models, from the levels listed below; the default "
-  + "when omitted. provider + model — only one of this person's own linked plans, whose provider "
+  + "when omitted. thinking — quick, deep, or null for the level's standard; only an option the "
+  + "level lists, and only with a level. provider + model — only one of this person's own linked plans, whose provider "
   + `is written ${SUBSCRIPTION_PROVIDER_PREFIX}<key>, sent together and never with modelTier.`
 
 /**
@@ -78,19 +82,25 @@ const ownPlansSection = (plans: AgentModelOption[]): string[] => {
   ]
 }
 
-const tierSection = (tiers: ModelTierOffers | null): string[] => {
+const describeTier = (offer: AdmittedModelTierOffers['tiers'][number]): string => bullet(
+  `${offer.tier} — runs on ${offer.displayName} (${offer.providerDisplayName}), effort ${offer.effort}`
+  + `; thinking: ${thinkingOptionsFor(offer).join(', ')}`
+  + (offer.deepEffort ? ` (deep runs at ${offer.deepEffort})` : '')
+  + (offer.access === 'admins' ? '; only organisation or team owners and admins may choose it' : ''),
+)
+
+const tierSection = (tiers: GlobalAgentModelCatalogueFacts['tiers']): string[] => {
   if (tiers === null) {
     return ['The levels could not be read just now. Leave modelTier unset so the agent runs at the default level, '
       + 'and say so.']
   }
   if (tiers.tiers.length === 0) {
-    return ['No level is offered to this team: no model is set up for where its models may run. '
+    return ['No level is offered to this team: no model is set up for where its models run. '
       + 'An organisation owner or admin chooses that under Admin › AI models.']
   }
   return [
     "Levels of the organisation's models offered to this team, least to most capable:",
-    ...tiers.tiers.map((offer) =>
-      bullet(`${offer.tier} — runs on ${offer.displayName} (${offer.providerDisplayName}), effort ${offer.effort}`)),
+    ...tiers.tiers.map(describeTier),
   ]
 }
 

@@ -124,6 +124,23 @@
       "<strong>Naloge</strong> našteva dejanja, ki jih je ekipa obljubila stranki: pokličite v petek, pošljite ponudbo. Dodajte jo iz zapisa osebe ali podjetja z <strong>Naslednji koraki</strong> ali <strong>Dodaj naknadno opravilo</strong>. Filtrirajte po <strong>Dodeljeno</strong> in <strong>Prikaži</strong> – <strong>Odprto</strong>, <strong>Zamujeno</strong> ali <strong>Zgodovina</strong> – in odprite nalogo, da jo <strong>Označite kot opravljeno</strong>, izberete nov datum ali nastavite opomnik."
     ]
   },
+  "tickets": {
+    "title": "Pogovor pretvorite v nalogo",
+    "text": [
+      "Ko stranka prijavi napako ali zahteva nekaj, kar morajo razvijalci izdelati, ustvarite nalogo neposredno iz pogovora. Nessie jo pripravi iz tistega, kar je napisala stranka, v slogu in jeziku nedavnih nalog na tabli, vi pa jo pregledate, preden se kaj ustvari."
+    ],
+    "steps": [
+      "V pogovoru pritisnite <strong>Več</strong> in izberite <strong>Ustvari nalogo</strong>. Če želite začeti pri enem sporočilu, odprite meni tega sporočila in izberite <strong>Ustvari nalogo iz tega sporočila</strong>.",
+      "Naloga se odpre v projektu in na tabli, ki ste ju nazadnje uporabili, z izpolnjenim naslovom, povzetkom, opisom, vrsto in prednostjo. Če spada na drugo tablo, izberite to tablo in pritisnite <strong>Pripravi znova</strong>.",
+      "Označite datoteke iz pogovora, ki naj gredo k nalogi, na primer posnetke zaslona. Vrstica pod njimi pove, kdo bo lahko bral nalogo.",
+      "Spremenite, kar želite, in pritisnite <strong>Ustvari nalogo</strong>."
+    ],
+    "after": [
+      "Naloga prikazuje <strong>Ustvarjeno iz pogovora v Clients</strong>, osebam, ki jo lahko berejo, pa <strong>Odpri pogovor</strong>. Pogovor pod svojo glavo navaja svoje naloge.",
+      "Označene datoteke se skopirajo v nalogo. Vsi, ki lahko odprejo projekt, lahko berejo nalogo in te datoteke, tudi brez dostopa do pogovora.",
+      "Če osnutek UI ni na voljo ali vaša ekipa nima več kreditov, nalogo napišite sami v istem pogovornem oknu. Ustvarjanje ne stane nič."
+    ]
+  },
   "words": {
     "title": "Kaj pomenijo besede",
     "terms": [

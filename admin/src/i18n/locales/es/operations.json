@@ -395,7 +395,7 @@
     "keys": "Claves de acceso",
     "models": "Modelos de IA",
     "whoseModels": "Modelos de IA de",
-    "modelsRefusal": "Solo los propietarios y administradores de la organización eligen los modelos de IA.",
+    "modelsRefusal": "Solo los propietarios y administradores de la organización eligen dónde funcionan los modelos.",
     "people": "Personas",
     "peopleRefusal": "Todavía no perteneces a ningún equipo, así que no hay una lista que mostrar.",
     "addMember": "Añadir persona",
