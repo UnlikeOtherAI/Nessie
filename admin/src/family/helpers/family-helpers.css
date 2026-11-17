@@ -133,3 +133,55 @@
   gap: 12px;
 }
 
+
+/* What a helper may do: on its card and in the Add confirmation. */
+.family-helper-access {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--family-radius-item);
+  background: var(--family-soft);
+}
+
+.family-helper-access-heading {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.family-helper-access-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.family-helper-access-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.family-helper-access-words {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.family-helper-access-state {
+  color: var(--family-muted);
+  font-size: 13px;
+}
+
+.family-helper-confirm {
+  display: grid;
+  gap: 10px;
+}
+
+.family-helper-confirm p { margin: 0; }

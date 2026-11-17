@@ -15,13 +15,14 @@ const TABS = ['mine', 'add'] as const
  * Helpers (docs/plans/2026-11-17-family-teams/build.md → "As built: Helpers"):
  * the family's agents under family words. "Your helpers" is the person's own
  * Nessie and every helper the family has; "Add a helper" is the store, where a
- * parent adds what Nessie provides for a family. Everyone can chat with every
- * helper; only a parent adds, renames or removes one.
+ * grown-up adds what Nessie provides for a family. Everyone can chat with every
+ * helper; only a parent renames or removes one, and allows what the person who
+ * added it could not.
  */
 export const FamilyHelpersPage = () => {
   const { t } = useTranslation('family-helpers')
   const { me } = useAuthSession()
-  const { parent } = familyViewer(me)
+  const { parent, supervised } = familyViewer(me)
   const [tab, setTab] = useTabParam('tab', TABS, 'mine')
   const { agents, helpers } = useFamilyHelpers()
 
@@ -43,7 +44,8 @@ export const FamilyHelpersPage = () => {
       />
       <div aria-labelledby={`family-helpers-tab-${tab}`} id={`family-helpers-tabpanel-${tab}`} role="tabpanel">
         {tab === 'add'
-          ? <AddHelper onAdded={() => setTab('mine')} parent={parent} />
+          // A grown-up adds a helper, as in a work team any member may; a child does not.
+          ? <AddHelper canAdd={!supervised} onAdded={() => setTab('mine')} />
           : agents.isError
             ? <YourHelpersState onRetry={() => void agents.refetch()} />
             : agents.isPending

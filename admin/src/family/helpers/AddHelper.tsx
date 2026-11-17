@@ -3,20 +3,26 @@ import type { NessieRecruitSummary } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { useHireNessieRecruit, useNessieRecruits } from '../../facades/recruits/hooks'
 import { useToasts } from '../../providers/ToastProvider'
 import { FamilyButton, FamilyEmptyState, HelperPortrait } from '../shell'
 import { HelperCard } from './HelperCard'
+import { helperAccessLabel } from './helper-access'
 import { helperAudienceLabel, helperCopy, helperPortraitOf, isFamilyRecruitKey, type FamilyRecruitKey } from './helper-copy'
+
+type Offer = { key: FamilyRecruitKey; name: string; recruit: NessieRecruitSummary }
 
 /**
  * Add a helper: the store in the family look. It lists the helpers Nessie
  * provides that this family has not added yet, from the same shelf and hire
  * the work Agent Store uses (`/api/recruits`), which answers for the family's
- * interface. Only a parent sees Add; the server's hire makes an ordinary
- * shared helper of the family, owned by the parent who pressed it.
+ * interface. A grown-up adds one; a child (a supervised member) does not. A
+ * helper whose job needs more than talking lists what it will be able to do
+ * before the press, and the press allows each thing the person may allow; a
+ * parent can allow the rest later from the helper's card.
  */
-export const AddHelper = ({ onAdded, parent }: { onAdded: () => void; parent: boolean }) => {
+export const AddHelper = ({ canAdd, onAdded }: { canAdd: boolean; onAdded: () => void }) => {
   const { t } = useTranslation('family-helpers')
   const { t: shellT } = useTranslation('family-shell')
   const recruits = useNessieRecruits()
@@ -24,6 +30,7 @@ export const AddHelper = ({ onAdded, parent }: { onAdded: () => void; parent: bo
   const { pushToast } = useToasts()
   const [error, setError] = useState<string | null>(null)
   const [adding, setAdding] = useState<FamilyRecruitKey | null>(null)
+  const [confirming, setConfirming] = useState<Offer | null>(null)
 
   if (recruits.isPending) return <p className="family-helpers-status" role="status">{t('storeLoading')}</p>
   if (recruits.isError) {
@@ -40,15 +47,17 @@ export const AddHelper = ({ onAdded, parent }: { onAdded: () => void; parent: bo
       ? [{ key: recruit.key, recruit }] : [])
   if (shelf.length === 0) return <FamilyEmptyState body={t('store.allAdded')} />
 
-  const add = (key: FamilyRecruitKey, name: string) => {
+  const add = ({ key, name, recruit }: Offer) => {
     setError(null)
     setAdding(key)
-    hire.mutate(key, {
+    // What the list showed this person may allow, and nothing else.
+    const access = recruit.access.flatMap((offer) => (offer.canGrant ? [offer.access] : []))
+    hire.mutate({ access, key }, {
       onError: (cause) => {
         const code = cause instanceof ApiClientError ? cause.code : undefined
         setError(code === 'RECRUIT_NAME_TAKEN' ? t('store.nameTaken', { name }) : t('store.addFailed', { name }))
       },
-      onSettled: () => setAdding(null),
+      onSettled: () => { setAdding(null); setConfirming(null) },
       onSuccess: (result) => {
         pushToast({ body: t('store.added', { name: result.name }), title: result.name })
         onAdded()
@@ -56,24 +65,26 @@ export const AddHelper = ({ onAdded, parent }: { onAdded: () => void; parent: bo
     })
   }
 
-  const actionFor = (key: FamilyRecruitKey, recruit: NessieRecruitSummary, name: string) => {
-    if (!recruit.available) return <span className="family-helper-note">{t('store.notReady')}</span>
-    if (!parent || !recruit.canHire) return null
+  const actionFor = (offer: Offer) => {
+    if (!offer.recruit.available) return <span className="family-helper-note">{t('store.notReady')}</span>
+    if (!canAdd || !offer.recruit.canHire) return null
     return (
       <FamilyButton
-        aria-label={t('store.addNamed', { name })}
-        data-testid={`family-helper-add-${key}`}
+        aria-label={t('store.addNamed', { name: offer.name })}
+        data-testid={`family-helper-add-${offer.key}`}
         disabled={hire.isPending}
-        onClick={() => add(key, name)}
+        onClick={() => (offer.recruit.access.length > 0 ? setConfirming(offer) : add(offer))}
       >
-        {adding === key ? t('store.adding') : t('store.add')}
+        {adding === offer.key ? t('store.adding') : t('store.add')}
       </FamilyButton>
     )
   }
 
+  const later = confirming?.recruit.access.some((offer) => !offer.canGrant) ?? false
+
   return (
     <div className="family-helpers-store">
-      {parent ? null : <p className="family-helper-note" data-testid="family-helpers-parents-only">
+      {canAdd ? null : <p className="family-helper-note" data-testid="family-helpers-parents-only">
         {t('store.parentsOnly')}
       </p>}
       {error ? <p className="family-helpers-error" role="alert">{error}</p> : null}
@@ -84,7 +95,7 @@ export const AddHelper = ({ onAdded, parent }: { onAdded: () => void; parent: bo
           return (
             <HelperCard
               about={copy.about}
-              actions={actionFor(key, recruit, name)}
+              actions={actionFor({ key, name, recruit })}
               chip={helperAudienceLabel(recruit, t)}
               job={copy.job}
               key={key}
@@ -95,6 +106,35 @@ export const AddHelper = ({ onAdded, parent }: { onAdded: () => void; parent: bo
           )
         })}
       </ul>
+      <ConfirmDialog
+        body={confirming ? (
+          <div className="family-helper-confirm" data-testid="family-helper-confirm">
+            <p>{t('access.willBeAble', { name: confirming.name })}</p>
+            <ul className="family-helper-access-list">
+              {confirming.recruit.access.map((offer) => (
+                <li className="family-helper-access-row" data-access={offer.access}
+                  data-can-grant={String(offer.canGrant)} key={offer.access}>
+                  <span className="family-helper-access-words">
+                    <span>{helperAccessLabel(offer.access, t)}</span>
+                    {offer.canGrant ? null
+                      : <span className="family-helper-access-state">{t('access.parentLater')}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {later ? <p className="family-helper-note">{t('access.addWithoutRest', { name: confirming.name })}</p>
+              : null}
+          </div>
+        ) : null}
+        cancelLabel={t('access.cancel')}
+        confirmLabel={confirming ? t('access.confirm', { name: confirming.name }) : ''}
+        onCancel={() => setConfirming(null)}
+        onConfirm={() => { if (confirming) add(confirming) }}
+        open={confirming !== null}
+        pending={hire.isPending}
+        stackActionsOnPhone
+        title={confirming ? t('access.title', { name: confirming.name }) : ''}
+      />
     </div>
   )
 }

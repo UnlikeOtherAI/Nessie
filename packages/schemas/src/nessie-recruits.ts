@@ -28,12 +28,60 @@ export const NessieRecruitOfferedToSchema = z.enum(NESSIE_RECRUIT_OFFERED_TO)
 export type NessieRecruitOfferedTo = z.infer<typeof NessieRecruitOfferedToSchema>
 
 /**
+ * What a recruit's job needs beyond the tools every hire keeps
+ * (docs/standards/nessie-recruits.md → "Access"). Each is a fixed set of
+ * builtins (`NESSIE_RECRUIT_ACCESS_TOOLS`), granted together through the
+ * writer that grants those tools by hand, and only by a person who could
+ * grant them by hand.
+ */
+export const NESSIE_RECRUIT_ACCESS = ['lists', 'calendar_read', 'calendar_write', 'browser', 'email_read'] as const
+export const NessieRecruitAccessSchema = z.enum(NESSIE_RECRUIT_ACCESS)
+export type NessieRecruitAccess = z.infer<typeof NessieRecruitAccessSchema>
+
+/**
+ * The builtins behind each access. `lists` is the board tools an ordinary
+ * agent may be lent in the project it works in (`projectDelegatedOnly`); the
+ * rest are explicit-grant tools. The browser's one grant is `browser_open`,
+ * which every other browser verb follows. No two sets share a tool, so taking
+ * one access away never takes part of another.
+ */
+export const NESSIE_RECRUIT_ACCESS_TOOLS: Readonly<Record<NessieRecruitAccess, readonly string[]>> = {
+  lists: ['ticket_board_read', 'ticket_list', 'ticket_read', 'ticket_create', 'ticket_update', 'ticket_transition'],
+  calendar_read: ['calendar_list', 'calendar_events_list', 'calendar_freebusy'],
+  calendar_write: ['calendar_event_create', 'calendar_event_update', 'calendar_event_cancel'],
+  browser: ['browser_open'],
+  email_read: ['gmail_search', 'gmail_thread_read', 'gmail_message_read', 'gmail_attachment_read'],
+}
+
+/**
+ * Who may grant an access by hand: `owner_or_admin` is anyone who may edit the
+ * agent's tools (its owner, or an organisation owner or admin); `admin` is an
+ * organisation owner or admin, who alone grants an explicit-grant tool.
+ */
+export const NESSIE_RECRUIT_ACCESS_GRANTER: Readonly<Record<NessieRecruitAccess, 'admin' | 'owner_or_admin'>> = {
+  lists: 'owner_or_admin',
+  calendar_read: 'admin',
+  calendar_write: 'admin',
+  browser: 'admin',
+  email_read: 'admin',
+}
+
+/** One access a recruit declares, on the shelf: whether this reader's hire would grant it. */
+export const NessieRecruitAccessOfferSchema = z.object({
+  access: NessieRecruitAccessSchema,
+  canGrant: z.boolean(),
+}).strict()
+export type NessieRecruitAccessOffer = z.infer<typeof NessieRecruitAccessOfferSchema>
+
+/**
  * One shelf entry: whether this team already has it, whether it can be hired
  * at all (its skill is published), and whether the reader may hire.
  * `skillReview` is set only for a platform superuser while the skill is not
  * published: the skill's id, or null when the installation has no such skill.
  */
 export const NessieRecruitSummarySchema = z.object({
+  /** What its job needs beyond the defaults, shown before the hire; empty when nothing. */
+  access: z.array(NessieRecruitAccessOfferSchema),
   available: z.boolean(),
   canHire: z.boolean(),
   hiredAgentId: z.string().uuid().nullable(),
@@ -97,6 +145,15 @@ export const NessieRecruitSetupItemSchema = z.discriminatedUnion('kind', [
     kind: z.literal('client_records'),
   }).strict(),
   z.object({
+    /** Which access: one row per access the recruit declares. */
+    access: NessieRecruitAccessSchema,
+    /** This reader may grant it or take it away (`NESSIE_RECRUIT_ACCESS_GRANTER`). */
+    canAct: z.boolean(),
+    /** The agent holds every tool of it. */
+    done: z.boolean(),
+    kind: z.literal('access'),
+  }).strict(),
+  z.object({
     done: z.literal(false),
     kind: z.literal('skill_published'),
     skillId: z.string().uuid().nullable(),
@@ -111,6 +168,20 @@ export const NessieRecruitSetupSchema = z.object({
   recruitKey: NessieRecruitKeySchema.nullable(),
 }).strict()
 export type NessieRecruitSetup = z.infer<typeof NessieRecruitSetupSchema>
+
+/**
+ * `POST /api/recruits/:key/hire`. `access` is what the person saw listed and
+ * confirmed: each one the recruit declares and they may grant is granted with
+ * the hire; the rest are left for somebody who may. Absent grants nothing.
+ */
+export const NessieRecruitHireRequestSchema = z.object({
+  access: z.array(NessieRecruitAccessSchema).max(NESSIE_RECRUIT_ACCESS.length).optional(),
+}).strict()
+export type NessieRecruitHireRequest = z.infer<typeof NessieRecruitHireRequestSchema>
+
+/** `PUT /api/recruits/agents/:agentId/access/:access`: give an access later, or take it away. */
+export const NessieRecruitAccessUpdateSchema = z.object({ enabled: z.boolean() }).strict()
+export type NessieRecruitAccessUpdate = z.infer<typeof NessieRecruitAccessUpdateSchema>
 
 export const NessieRecruitHiredSchema = z.object({
   agentId: z.string().uuid(),

@@ -4,6 +4,10 @@
  */
 const STATUS_BY_CODE = {
   AGENT_NOT_FOUND: 404,
+  /** The recruit's job does not need this access, so it has no row to grant. */
+  RECRUIT_ACCESS_NOT_DECLARED: 404,
+  /** This person could not grant the access by hand, so the setup row cannot either. */
+  RECRUIT_ACCESS_REFUSED: 403,
   RECRUIT_HIRE_REFUSED: 403,
   RECRUIT_NAME_TAKEN: 409,
   RECRUIT_NOT_FOUND: 404,

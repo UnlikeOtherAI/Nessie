@@ -2,9 +2,9 @@ import type { FastifyInstance } from 'fastify'
 import { TeamCalendarQuerySchema, TeamCalendarWeekSchema } from '@nessie/schemas'
 import { isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import { calendarFetch } from '@nessie/team-admin/google-calendar-transport'
+import { readTeamCalendarWeek, TeamCalendarAccessError, type TeamCalendarWeekDeps } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { readTeamCalendarWeek, TeamCalendarAccessError, type TeamCalendarWeekDeps } from '../services/team-calendar-week.js'
 import type { RouteDeps } from './types.js'
 
 /**
