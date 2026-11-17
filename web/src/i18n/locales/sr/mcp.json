@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Zvanični konektori",
-    "intro": "Nessie nudi zvanične konektore za neke usluge. Pronađite ih i upravljajte njima u <strong>Apps</strong>; ovi koraci objašnjavaju Odoo i Google Analytics.",
+    "intro": "Nessie nudi zvanične konektore za neke usluge. Možete da ih pronađete i upravljate njima u <strong>Apps</strong>; ovi koraci obuhvataju Odoo, Google Analytics, Brave Search i Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Povežite Odoo nalog kako bi agent mogao da čita zapise kao što su kontakti, proizvodi i prodajni nalozi. Veza je samo za čitanje, a pristup prati dozvole Odoo naloga.",
@@ -159,6 +159,30 @@
         "Kada Nessie proveri vezu, biće spremna za publiku koju ste izabrali."
       ],
       "goodToKnow": "Veza ne može da menja Analytics podešavanja ni podatke. U <strong>Accounts</strong> možete da osvežite pristup ili prekinete vezu. Lična veza dostupna je agentima u vašim pokretanjima osim ako im se pristup ne odbije. Za vezu projekta ili kanala dodelite pristup svakom agentu u odeljku <strong>Agents with access</strong>. Veza projekta ili kanala ne deli vašu Google prijavu; svaka osoba čija pokretanja je koriste mora da poveže svoj Google nalog."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Povežite Brave Search API ključ kako bi agent mogao da pretražuje veb, vesti i slike. Veza samo čita rezultate pretrage.",
+      "where": "Otvorite <strong>Apps</strong>, izaberite <strong>Public store</strong> i potražite Brave Search. Otvorite aplikaciju, a zatim izaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Napravite API ključ na kontrolnoj tabli Brave Search API. Svaka pretraga, uključujući proveru veze, računa se u vaš Brave plan.",
+      "steps": [
+        "Izaberite <strong>Add the key</strong>.",
+        "Nalepite ključ u <strong>API key or token</strong>. Za vezu projekta ili kanala izaberite <strong>Shared key</strong> kako bi agenti sa pristupom mogli da ga koriste. <strong>Personal key</strong> radi samo u izvršavanjima u vaše ime. Izaberite <strong>Save key</strong>.",
+        "Nessie proverava ključ jednim zahtevom ka Brave Search. Kada provera uspe, veza je spremna za publiku koju ste izabrali."
+      ],
+      "goodToKnow": "Ključ unosite samo u maskirani obrazac, nikada u razgovor. Ličnu vezu mogu da koriste agenti sa kojima razgovarate, u vašim razgovorima, osim ako im je pristup odbijen. Vezu projekta ili kanala mogu da koriste samo agenti koji tamo rade, nakon što dobiju pristup u <strong>Agents with access</strong>. U <strong>Accounts</strong> možete ponovo da povežete, osvežite ili prekinete vezu sa nalogom."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Povežite Discord bota kako bi agent mogao da prikaže servere i kanale koje bot vidi, čita nedavne poruke i objavljuje poruke kao bot.",
+      "where": "Otvorite <strong>Apps</strong>, izaberite <strong>Public store</strong> i potražite Discord. Otvorite aplikaciju, a zatim izaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "U Discord Developer Portal napravite aplikaciju sa botom i kopirajte token bota. Pozovite bota na svoj server sa dozvolom da vidi kanale, čita istoriju poruka i šalje poruke. Da bi bot čitao tekst poruka, uključite njegov Message Content intent.",
+      "steps": [
+        "Izaberite <strong>Add the key</strong>.",
+        "Nalepite ključ u <strong>API key or token</strong>. Za vezu projekta ili kanala izaberite <strong>Shared key</strong> kako bi agenti sa pristupom mogli da ga koriste. <strong>Personal key</strong> radi samo u izvršavanjima u vaše ime. Izaberite <strong>Save key</strong>.",
+        "Nessie proverava ključ jednim zahtevom ka Discord. Kada provera uspe, veza je spremna za publiku koju ste izabrali."
+      ],
+      "goodToKnow": "Pre nego što objavi poruku, agent vas pita u razgovoru, a poruka se objavljuje tek posle vašeg odobrenja. To važi bez obzira na podešavanja odobravanja samog agenta. Ključ unosite samo u maskirani obrazac, nikada u razgovor. Ličnu vezu mogu da koriste agenti sa kojima razgovarate, u vašim razgovorima, osim ako im je pristup odbijen. Vezu projekta ili kanala mogu da koriste samo agenti koji tamo rade, nakon što dobiju pristup u <strong>Agents with access</strong>. U <strong>Accounts</strong> možete ponovo da povežete, osvežite ili prekinete vezu sa nalogom."
     }
   }
 }

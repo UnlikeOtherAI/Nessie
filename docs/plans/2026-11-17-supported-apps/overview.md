@@ -1,7 +1,9 @@
 # Supported apps: the 100 services and API-first apps
 
-Status: plan, 2026-11-17. Nothing here is built. The per-service decisions are
-in [services.md](services.md); the list as supplied is [services.json](services.json).
+Status: plan, 2026-11-17. The first part of step 1 is built: the API app
+engine with Brave Search and Discord ([API apps](../../standards/api-apps.md)).
+Nothing else here is built. The per-service decisions are in
+[services.md](services.md); the list as supplied is [services.json](services.json).
 
 ## Goal
 
@@ -174,7 +176,9 @@ account work at each vendor, not code.
 1. API app engine: schema, executor, effects with approval, connection
    fields, seed, and three definitions that cover the shapes: Brave Search
    (key, read only), Freshdesk (subdomain and key), Discord (bot token, read
-   and write).
+   and write). Built: the definition package, the executor, the `api`
+   provider, the `write` effect with its approval rule, the seed, Brave
+   Search and Discord. Still to build: connection fields and Freshdesk.
 2. The other twelve API definitions, in parallel.
 3. Built-in rows and their connect routing.
 4. Connector curation in the catalogue repository, by category, and endpoint

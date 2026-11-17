@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Offizielle Konnektoren",
-    "intro": "Nessie bietet offizielle Konnektoren für einige Dienste. Sie finden und verwalten sie unter <strong>Apps</strong>; diese Schritte behandeln Odoo und Google Analytics.",
+    "intro": "Nessie bietet offizielle Konnektoren für einige Dienste. Sie finden und verwalten sie unter <strong>Apps</strong>; diese Schritte behandeln Odoo, Google Analytics, Brave Search und Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Verbinden Sie ein Odoo-Konto, damit ein Agent Datensätze wie Kontakte, Produkte und Verkaufsaufträge lesen kann. Die Verbindung ist schreibgeschützt. Der Zugriff richtet sich nach den Berechtigungen des Odoo-Kontos.",
@@ -159,6 +159,30 @@
         "Sobald Nessie die Verbindung geprüft hat, ist sie für die ausgewählte Zielgruppe bereit."
       ],
       "goodToKnow": "Die Verbindung kann Analytics-Einstellungen oder -Daten nicht ändern. Unter <strong>Konten</strong> können Sie den Zugriff aktualisieren oder die Verbindung trennen. Eine persönliche Verbindung steht Agenten in Ihren Ausführungen zur Verfügung, sofern der Zugriff nicht verweigert wurde. Für eine Projekt- oder Kanalverbindung gewähren Sie den einzelnen Agenten unter <strong>Agenten mit Zugriff</strong> Zugriff. Bei einer Projekt- oder Kanalverbindung wird Ihre Google-Anmeldung nicht geteilt. Jede Person, deren Ausführungen sie nutzen, muss ihr eigenes Google-Konto verbinden."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Verbinden Sie einen Brave Search API-Schlüssel, damit ein Agent im Web, in Nachrichten und in Bildern suchen kann. Die Verbindung liest nur Suchergebnisse.",
+      "where": "Öffnen Sie <strong>Apps</strong>, wählen Sie <strong>Öffentlicher Store</strong> und suchen Sie nach Brave Search. Öffnen Sie die App und wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>.",
+      "before": "Erstellen Sie einen API-Schlüssel im Brave Search API-Dashboard. Jede Suche, auch die Verbindungsprüfung, zählt zu Ihrem Brave-Tarif.",
+      "steps": [
+        "Wählen Sie <strong>Schlüssel hinzufügen</strong>.",
+        "Fügen Sie den Schlüssel in <strong>API-Schlüssel oder Token</strong> ein. Wählen Sie für eine Projekt- oder Kanalverbindung <strong>Geteilter Schlüssel</strong>, damit Agenten mit Zugriff ihn nutzen können. Ein <strong>Persönlicher Schlüssel</strong> funktioniert nur in Ausführungen in Ihrem Namen. Wählen Sie <strong>Schlüssel speichern</strong>.",
+        "Nessie prüft den Schlüssel mit einer Anfrage an Brave Search. Ist die Prüfung erfolgreich, steht die Verbindung für die gewählte Zielgruppe bereit."
+      ],
+      "goodToKnow": "Geben Sie den Schlüssel nur im maskierten Formular ein, nie in einer Unterhaltung. Eine persönliche Verbindung können Agenten, mit denen Sie sprechen, in Ihren Unterhaltungen nutzen, sofern der Zugriff nicht verweigert ist. Eine Projekt- oder Kanalverbindung können nur Agenten nutzen, die dort arbeiten, nachdem ihnen unter <strong>Agenten mit Zugriff</strong> Zugriff gewährt wurde. Unter <strong>Konten</strong> können Sie das Konto neu verbinden, aktualisieren oder trennen."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Verbinden Sie einen Discord-Bot, damit ein Agent die Server und Kanäle auflisten kann, die der Bot sieht, aktuelle Nachrichten lesen und Nachrichten als Bot senden kann.",
+      "where": "Öffnen Sie <strong>Apps</strong>, wählen Sie <strong>Öffentlicher Store</strong> und suchen Sie nach Discord. Öffnen Sie die App und wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>.",
+      "before": "Erstellen Sie im Discord Developer Portal eine Anwendung mit Bot und kopieren Sie das Bot-Token. Laden Sie den Bot mit den Berechtigungen zum Anzeigen von Kanälen, Lesen des Nachrichtenverlaufs und Senden von Nachrichten auf Ihren Server ein. Damit der Bot Nachrichtentext lesen kann, aktivieren Sie den Message Content Intent.",
+      "steps": [
+        "Wählen Sie <strong>Schlüssel hinzufügen</strong>.",
+        "Fügen Sie den Schlüssel in <strong>API-Schlüssel oder Token</strong> ein. Wählen Sie für eine Projekt- oder Kanalverbindung <strong>Geteilter Schlüssel</strong>, damit Agenten mit Zugriff ihn nutzen können. Ein <strong>Persönlicher Schlüssel</strong> funktioniert nur in Ausführungen in Ihrem Namen. Wählen Sie <strong>Schlüssel speichern</strong>.",
+        "Nessie prüft den Schlüssel mit einer Anfrage an Discord. Ist die Prüfung erfolgreich, steht die Verbindung für die gewählte Zielgruppe bereit."
+      ],
+      "goodToKnow": "Bevor ein Agent eine Nachricht sendet, fragt er Sie in der Unterhaltung, und die Nachricht wird erst nach Ihrer Freigabe gesendet. Das gilt unabhängig von den Freigabeeinstellungen des Agenten. Geben Sie den Schlüssel nur im maskierten Formular ein, nie in einer Unterhaltung. Eine persönliche Verbindung können Agenten, mit denen Sie sprechen, in Ihren Unterhaltungen nutzen, sofern der Zugriff nicht verweigert ist. Eine Projekt- oder Kanalverbindung können nur Agenten nutzen, die dort arbeiten, nachdem ihnen unter <strong>Agenten mit Zugriff</strong> Zugriff gewährt wurde. Unter <strong>Konten</strong> können Sie das Konto neu verbinden, aktualisieren oder trennen."
     }
   }
 }

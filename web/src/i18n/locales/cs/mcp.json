@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficiální konektory",
-    "intro": "Nessie nabízí oficiální konektory pro některé služby. Najdete je a můžete je spravovat v <strong>Apps</strong>; tento návod popisuje Odoo a Google Analytics.",
+    "intro": "Nessie nabízí oficiální konektory pro některé služby. Najdete je a můžete je spravovat v <strong>Apps</strong>; tento návod popisuje Odoo, Google Analytics, Brave Search a Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Připojte účet Odoo, aby agent mohl číst záznamy, například kontakty, produkty a prodejní objednávky. Připojení je pouze pro čtení a přístup se řídí oprávněními účtu Odoo.",
@@ -159,6 +159,30 @@
         "Až Nessie připojení ověří, bude připravené pro zvolené publikum."
       ],
       "goodToKnow": "Připojení nemůže měnit nastavení ani data Analytics. V <strong>Účty</strong> můžete obnovit přístup nebo ho odpojit. Osobní připojení je dostupné agentům ve vašich bězích, pokud jim přístup neodepřete. U připojení projektu nebo kanálu udělte přístup jednotlivým agentům v části <strong>Agenti s přístupem</strong>. Připojení projektu nebo kanálu nesdílí vaše přihlášení ke Googlu; každý, jehož běhy ho používají, musí připojit vlastní účet Google."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Připojte klíč API Brave Search, aby agent mohl vyhledávat na webu, ve zprávách a v obrázcích. Připojení výsledky vyhledávání jen čte.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Brave Search. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "Vytvořte klíč API v nástěnce Brave Search API. Každé vyhledávání, včetně ověření připojení, se započítává do vašeho tarifu Brave.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Vložte klíč do pole <strong>Klíč API nebo token</strong>. U připojení projektu nebo kanálu vyberte <strong>Sdílený klíč</strong>, aby ho mohli používat agenti s uděleným přístupem. <strong>Osobní klíč</strong> funguje pouze v bězích vaším jménem. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na Brave Search. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Klíč zadávejte jen do maskovaného formuláře, nikdy do konverzace. Osobní připojení mohou ve vašich konverzacích používat agenti, se kterými mluvíte, pokud jim přístup není odepřen. Připojení projektu nebo kanálu mohou používat jen agenti, kteří tam pracují, a to až po udělení přístupu v <strong>Agenti s přístupem</strong>. V <strong>Účty</strong> můžete účet znovu připojit, obnovit nebo odpojit."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Připojte bota Discord, aby agent mohl vypsat servery a kanály, které bot vidí, číst nedávné zprávy a posílat zprávy jako bot.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Discord. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "V Discord Developer Portal vytvořte aplikaci s botem a zkopírujte token bota. Pozvěte bota na svůj server s oprávněním zobrazovat kanály, číst historii zpráv a posílat zprávy. Aby bot mohl číst text zpráv, zapněte mu Message Content intent.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Vložte klíč do pole <strong>Klíč API nebo token</strong>. U připojení projektu nebo kanálu vyberte <strong>Sdílený klíč</strong>, aby ho mohli používat agenti s uděleným přístupem. <strong>Osobní klíč</strong> funguje pouze v bězích vaším jménem. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na Discord. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Než agent pošle zprávu, zeptá se vás v konverzaci a zpráva odejde až po vašem schválení. Platí to bez ohledu na vlastní nastavení schvalování agenta. Klíč zadávejte jen do maskovaného formuláře, nikdy do konverzace. Osobní připojení mohou ve vašich konverzacích používat agenti, se kterými mluvíte, pokud jim přístup není odepřen. Připojení projektu nebo kanálu mohou používat jen agenti, kteří tam pracují, a to až po udělení přístupu v <strong>Agenti s přístupem</strong>. V <strong>Účty</strong> můžete účet znovu připojit, obnovit nebo odpojit."
     }
   }
 }

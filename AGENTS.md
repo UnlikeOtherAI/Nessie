@@ -773,6 +773,7 @@ when one changes, the same turn updates it, not this section.
   as the presser.
   Read [`docs/standards/deepcrm.md`](docs/standards/deepcrm.md)
   before writing code here; typed MCP, exact-create recovery and sealed family-specific human CRM decisions follow [Clients CRM](docs/standards/clients-crm-records.md); model/MCP revision references follow [photo acceptance](docs/testing/clients-mcp-photo.md).
+- API apps, REST services run in-process from a reviewed definition in `packages/api-apps` whose `write` operations always ask the person, follow [API apps](docs/standards/api-apps.md).
 - **Xero is a first-party connector.** Named draft tools keep draft semantics;
   the common sender validates credential targets and tenant scope without a
   blanket financial-effect restriction. Read [Xero](docs/standards/xero.md).

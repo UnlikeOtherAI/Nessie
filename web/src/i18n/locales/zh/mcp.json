@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "官方连接器",
-    "intro": "Nessie 为部分服务提供官方连接器。你可以在 <strong>Apps</strong> 中查找和管理；本指南介绍 Odoo 和 Google Analytics。",
+    "intro": "Nessie 为部分服务提供官方连接器。你可以在 <strong>Apps</strong> 中查找和管理它们；这些步骤涵盖 Odoo、Google Analytics、Brave Search 和 Discord。",
     "odoo": {
       "heading": "Odoo",
       "purpose": "连接 Odoo 账号后，代理可以读取联系人、产品和销售订单等记录。此连接为只读，访问权限遵循 Odoo 账号的权限设置。",
@@ -159,6 +159,30 @@
         "Nessie 检查连接后，即可供你选择的对象使用。"
       ],
       "goodToKnow": "此连接不能更改 Analytics 设置或数据。在 <strong>Accounts</strong> 中可以刷新访问权限或断开连接。 除非拒绝访问，否则个人连接可供你运行中的代理使用。对于项目或频道连接，请在 <strong>Agents with access</strong> 中向每个代理授予访问权限。 项目或频道连接不会共享你的 Google 登录信息；每位在运行中使用该连接的人都必须连接自己的 Google 账号。"
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "连接 Brave Search API 密钥后，智能体可以搜索网页、新闻和图片。此连接只读取搜索结果。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Brave Search。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Brave Search API 控制台中创建 API 密钥。每次搜索（包括连接检查）都会计入你的 Brave 套餐。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "将密钥粘贴到 <strong>API key or token</strong>。对于项目或频道连接，请选择 <strong>Shared key</strong>，以便获得访问权限的智能体可以使用。<strong>Personal key</strong> 只在代表你运行时有效。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Brave Search 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "只在隐藏输入的表单中输入密钥，切勿在对话中输入。除非被拒绝访问，与你对话的智能体可以在你的对话中使用个人连接。项目或频道连接只能由在那里工作的智能体在 <strong>Agents with access</strong> 中获得访问权限后使用。在 <strong>Accounts</strong> 中，你可以重新连接、刷新或断开该账户。"
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "连接 Discord 机器人后，智能体可以列出机器人可见的服务器和频道，读取最近的消息，并以机器人身份发布消息。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Discord。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Discord Developer Portal 中创建带机器人的应用，并复制机器人令牌。邀请机器人加入你的服务器，并授予查看频道、读取消息历史和发送消息的权限。要读取消息正文，请为机器人开启 Message Content intent。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "将密钥粘贴到 <strong>API key or token</strong>。对于项目或频道连接，请选择 <strong>Shared key</strong>，以便获得访问权限的智能体可以使用。<strong>Personal key</strong> 只在代表你运行时有效。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Discord 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "智能体在发布消息前会在对话中询问你，只有在你批准后消息才会发布。无论智能体自身的审批设置如何，都是如此。 只在隐藏输入的表单中输入密钥，切勿在对话中输入。除非被拒绝访问，与你对话的智能体可以在你的对话中使用个人连接。项目或频道连接只能由在那里工作的智能体在 <strong>Agents with access</strong> 中获得访问权限后使用。在 <strong>Accounts</strong> 中，你可以重新连接、刷新或断开该账户。"
     }
   }
 }

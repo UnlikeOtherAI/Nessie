@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Hivatalos csatlakozók",
-    "intro": "A Nessie néhány szolgáltatáshoz hivatalos csatlakozót kínál. Az <strong>Apps</strong> részben találja és kezelheti őket; ezek a lépések az Odoo és a Google Analytics csatlakozót ismertetik.",
+    "intro": "A Nessie hivatalos csatlakozókat kínál néhány szolgáltatáshoz. Ezeket az <strong>Apps</strong> részben találhatod meg és kezelheted; ezek a lépések az Odoo, a Google Analytics, a Brave Search és a Discord beállítását írják le.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Csatlakoztasson egy Odoo-fiókot, hogy az ügynök kapcsolatokat, termékeket és értékesítési rendeléseket olvashasson. A kapcsolat csak olvasási jogú, a hozzáférést pedig az Odoo-fiók engedélyei határozzák meg.",
@@ -159,6 +159,30 @@
         "Miután a Nessie ellenőrizte a kapcsolatot, az a kiválasztott kör számára használatra kész."
       ],
       "goodToKnow": "A kapcsolat nem módosíthatja az Analytics beállításait vagy adatait. Az <strong>Accounts</strong> részben frissítheti a hozzáférést vagy leválaszthatja a fiókot. A személyes kapcsolat az Ön futásaiban elérhető az ügynököknek, kivéve, ha megtagadja a hozzáférést. Projekt- vagy csatornakapcsolat esetén az <strong>Agents with access</strong> részen adjon hozzáférést az egyes ügynököknek. A projekt- vagy csatornakapcsolat nem osztja meg az Ön Google-bejelentkezését; mindenkinek, akinek a futása használja, a saját Google-fiókját kell csatlakoztatnia."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Csatlakoztass egy Brave Search API-kulcsot, hogy egy ügynök kereshessen a weben, a hírekben és a képek között. A kapcsolat csak keresési találatokat olvas.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Brave Search. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Hozz létre egy API-kulcsot a Brave Search API irányítópultján. Minden keresés, a kapcsolat ellenőrzését is beleértve, beleszámít a Brave-csomagodba.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Illeszd be a kulcsot az <strong>API key or token</strong> mezőbe. Projekt- vagy csatornakapcsolatnál válaszd a <strong>Shared key</strong> lehetőséget, hogy a hozzáféréssel rendelkező ügynökök használhassák. A <strong>Personal key</strong> csak a nevedben futó futtatásokban működik. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Brave Search. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "A kulcsot csak a maszkolt űrlapon add meg, beszélgetésben soha. Személyes kapcsolatot a beszélgetéseidben azok az ügynökök használhatnak, akikkel beszélsz, hacsak a hozzáférésüket meg nem tagadták. Projekt- vagy csatornakapcsolatot csak az ott dolgozó ügynökök használhatnak, miután az <strong>Agents with access</strong> részben hozzáférést kaptak. Az <strong>Accounts</strong> részben újra összekapcsolhatod, frissítheted vagy leválaszthatod a fiókot."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Csatlakoztass egy Discord-botot, hogy egy ügynök kilistázhassa a bot által látott szervereket és csatornákat, olvashassa a legutóbbi üzeneteket, és üzeneteket tehessen közzé a bot nevében.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Discord. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "A Discord Developer Portalon hozz létre egy alkalmazást bottal, és másold ki a bot tokenjét. Hívd meg a botot a szerveredre a csatornák megtekintéséhez, az üzenetelőzmények olvasásához és az üzenetküldéshez szükséges engedélyekkel. Az üzenetek szövegének olvasásához kapcsold be a bot Message Content intent beállítását.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Illeszd be a kulcsot az <strong>API key or token</strong> mezőbe. Projekt- vagy csatornakapcsolatnál válaszd a <strong>Shared key</strong> lehetőséget, hogy a hozzáféréssel rendelkező ügynökök használhassák. A <strong>Personal key</strong> csak a nevedben futó futtatásokban működik. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Discord. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "Mielőtt egy ügynök üzenetet tesz közzé, megkérdez a beszélgetésben, és az üzenet csak a jóváhagyásod után jelenik meg. Ez az ügynök saját jóváhagyási beállításaitól függetlenül érvényes. A kulcsot csak a maszkolt űrlapon add meg, beszélgetésben soha. Személyes kapcsolatot a beszélgetéseidben azok az ügynökök használhatnak, akikkel beszélsz, hacsak a hozzáférésüket meg nem tagadták. Projekt- vagy csatornakapcsolatot csak az ott dolgozó ügynökök használhatnak, miután az <strong>Agents with access</strong> részben hozzáférést kaptak. Az <strong>Accounts</strong> részben újra összekapcsolhatod, frissítheted vagy leválaszthatod a fiókot."
     }
   }
 }

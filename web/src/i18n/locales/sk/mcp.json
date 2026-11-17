@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficiálne konektory",
-    "intro": "Nessie ponúka oficiálne konektory pre niektoré služby. Nájdete a spravujete ich v <strong>Apps</strong>; tieto kroky opisujú Odoo a Google Analytics.",
+    "intro": "Nessie ponúka oficiálne konektory pre niektoré služby. Nájdete ich a môžete ich spravovať v <strong>Apps</strong>; tieto kroky opisujú Odoo, Google Analytics, Brave Search a Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Pripojte účet Odoo, aby agent mohol čítať záznamy, napríklad kontakty, produkty a predajné objednávky. Pripojenie je iba na čítanie a prístup sa riadi oprávneniami účtu Odoo.",
@@ -159,6 +159,30 @@
         "Po overení pripojenia Nessie bude pripravené pre vybrané publikum."
       ],
       "goodToKnow": "Pripojenie nemôže meniť nastavenia ani údaje Analytics. V <strong>Accounts</strong> môžete obnoviť prístup alebo pripojenie odpojiť. Osobné pripojenie je dostupné agentom vo vašich spusteniach, pokiaľ im prístup neodmietnete. Pri pripojení projektu alebo kanála povoľte prístup jednotlivým agentom v časti <strong>Agents with access</strong>. Pripojenie projektu alebo kanála nezdieľa vaše prihlásenie do Googlu; každý, koho spustenia ho používajú, musí pripojiť vlastný účet Google."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Pripojte kľúč API Brave Search, aby agent mohol vyhľadávať na webe, v správach a v obrázkoch. Pripojenie iba číta výsledky vyhľadávania.",
+      "where": "Otvorte <strong>Apps</strong>, zvoľte <strong>Public store</strong> a vyhľadajte Brave Search. Otvorte aplikáciu a potom zvoľte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>.",
+      "before": "Vytvorte kľúč API na nástenke Brave Search API. Každé vyhľadávanie vrátane overenia pripojenia sa započítava do vášho plánu Brave.",
+      "steps": [
+        "Zvoľte <strong>Add the key</strong>.",
+        "Vložte kľúč do poľa <strong>API key or token</strong>. Pri pripojení projektu alebo kanála zvoľte <strong>Shared key</strong>, aby ho mohli používať agenti s prístupom. <strong>Personal key</strong> funguje iba v behoch vo vašom mene. Zvoľte <strong>Save key</strong>.",
+        "Nessie overí kľúč jednou požiadavkou na Brave Search. Keď overenie uspeje, pripojenie je pripravené pre zvolené publikum."
+      ],
+      "goodToKnow": "Kľúč zadávajte iba do maskovaného formulára, nikdy do konverzácie. Osobné pripojenie môžu vo vašich konverzáciách používať agenti, s ktorými hovoríte, ak im prístup nebol odopretý. Pripojenie projektu alebo kanála môžu používať iba agenti, ktorí tam pracujú, a to po udelení prístupu v <strong>Agents with access</strong>. V <strong>Accounts</strong> môžete účet znova pripojiť, obnoviť alebo odpojiť."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Pripojte bota Discord, aby agent mohol zobraziť servery a kanály, ktoré bot vidí, čítať nedávne správy a uverejňovať správy ako bot.",
+      "where": "Otvorte <strong>Apps</strong>, zvoľte <strong>Public store</strong> a vyhľadajte Discord. Otvorte aplikáciu a potom zvoľte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>.",
+      "before": "V Discord Developer Portal vytvorte aplikáciu s botom a skopírujte token bota. Pozvite bota na svoj server s oprávnením zobrazovať kanály, čítať históriu správ a posielať správy. Aby bot mohol čítať text správ, zapnite mu Message Content intent.",
+      "steps": [
+        "Zvoľte <strong>Add the key</strong>.",
+        "Vložte kľúč do poľa <strong>API key or token</strong>. Pri pripojení projektu alebo kanála zvoľte <strong>Shared key</strong>, aby ho mohli používať agenti s prístupom. <strong>Personal key</strong> funguje iba v behoch vo vašom mene. Zvoľte <strong>Save key</strong>.",
+        "Nessie overí kľúč jednou požiadavkou na Discord. Keď overenie uspeje, pripojenie je pripravené pre zvolené publikum."
+      ],
+      "goodToKnow": "Skôr než agent uverejní správu, opýta sa vás v konverzácii a správa sa uverejní až po vašom schválení. Platí to bez ohľadu na vlastné nastavenia schvaľovania agenta. Kľúč zadávajte iba do maskovaného formulára, nikdy do konverzácie. Osobné pripojenie môžu vo vašich konverzáciách používať agenti, s ktorými hovoríte, ak im prístup nebol odopretý. Pripojenie projektu alebo kanála môžu používať iba agenti, ktorí tam pracujú, a to po udelení prístupu v <strong>Agents with access</strong>. V <strong>Accounts</strong> môžete účet znova pripojiť, obnoviť alebo odpojiť."
     }
   }
 }

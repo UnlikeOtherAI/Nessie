@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Viralliset yhdistimet",
-    "intro": "Nessie tarjoaa virallisia yhdistimiä joihinkin palveluihin. Löydät ja hallitset niitä kohdassa <strong>Apps</strong>; nämä ohjeet koskevat Odoota ja Google Analyticsia.",
+    "intro": "Nessie tarjoaa virallisia yhdistimiä joihinkin palveluihin. Löydät ja hallitset niitä kohdassa <strong>Apps</strong>; nämä ohjeet kattavat Odoon, Google Analyticsin, Brave Searchin ja Discordin.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Yhdistä Odoo-tili, jotta agentti voi lukea tietueita, kuten yhteystietoja, tuotteita ja myyntitilauksia. Yhteys on vain luku -tilassa, ja käyttöoikeudet määräytyvät Odoo-tilin mukaan.",
@@ -159,6 +159,30 @@
         "Kun Nessie on tarkistanut yhteyden, se on valmis valitsemallesi yleisölle."
       ],
       "goodToKnow": "Yhteys ei voi muuttaa Analytics-asetuksia tai tietoja. Kohdassa <strong>Accounts</strong> voit päivittää käyttöoikeuden tai katkaista yhteyden. Henkilökohtainen yhteys on käytettävissä omien ajojesi agenteille, ellei käyttöoikeutta ole estetty. Anna projekti- tai kanavayhteydessä kullekin agentille käyttöoikeus kohdassa <strong>Agents with access</strong>. Projekti- tai kanavayhteys ei jaa Google-kirjautumistasi. Jokaisen, jonka ajoissa yhteyttä käytetään, on yhdistettävä oma Google-tilinsä."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Yhdistä Brave Search API -avain, jotta agentti voi hakea verkosta, uutisista ja kuvista. Yhteys vain lukee hakutuloksia.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Brave Search. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Luo API-avain Brave Search API -hallintapaneelissa. Jokainen haku, myös yhteyden tarkistus, lasketaan Brave-pakettiisi.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Liitä avain kenttään <strong>API key or token</strong>. Valitse projektin tai kanavan yhteydelle <strong>Shared key</strong>, jotta käyttöoikeuden saaneet agentit voivat käyttää sitä. <strong>Personal key</strong> toimii vain puolestasi tehtävissä ajoissa. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Brave Search. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Syötä avain vain peitettyyn lomakkeeseen, älä koskaan keskusteluun. Henkilökohtaista yhteyttä voivat käyttää keskusteluissasi agentit, joiden kanssa puhut, ellei niiltä ole estetty pääsyä. Projektin tai kanavan yhteyttä voivat käyttää vain siellä työskentelevät agentit, kun niille on annettu pääsy kohdassa <strong>Agents with access</strong>. Kohdassa <strong>Accounts</strong> voit yhdistää tilin uudelleen, päivittää sen tai katkaista yhteyden."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Yhdistä Discord-botti, jotta agentti voi listata palvelimet ja kanavat, jotka botti näkee, lukea viimeaikaisia viestejä ja julkaista viestejä bottina.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Discord. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Luo Discord Developer Portalissa sovellus, jossa on botti, ja kopioi botin token. Kutsu botti palvelimellesi oikeuksilla nähdä kanavat, lukea viestihistoriaa ja lähettää viestejä. Jotta botti voi lukea viestien tekstiä, ota käyttöön sen Message Content intent.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Liitä avain kenttään <strong>API key or token</strong>. Valitse projektin tai kanavan yhteydelle <strong>Shared key</strong>, jotta käyttöoikeuden saaneet agentit voivat käyttää sitä. <strong>Personal key</strong> toimii vain puolestasi tehtävissä ajoissa. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Discord. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Ennen kuin agentti julkaisee viestin, se kysyy sinulta keskustelussa, ja viesti julkaistaan vasta hyväksyntäsi jälkeen. Tämä pätee agentin omista hyväksyntäasetuksista riippumatta. Syötä avain vain peitettyyn lomakkeeseen, älä koskaan keskusteluun. Henkilökohtaista yhteyttä voivat käyttää keskusteluissasi agentit, joiden kanssa puhut, ellei niiltä ole estetty pääsyä. Projektin tai kanavan yhteyttä voivat käyttää vain siellä työskentelevät agentit, kun niille on annettu pääsy kohdassa <strong>Agents with access</strong>. Kohdassa <strong>Accounts</strong> voit yhdistää tilin uudelleen, päivittää sen tai katkaista yhteyden."
     }
   }
 }

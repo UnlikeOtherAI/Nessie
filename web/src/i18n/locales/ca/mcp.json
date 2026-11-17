@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Connectors oficials",
-    "intro": "Nessie ofereix connectors oficials per a alguns serveis. Els trobaràs i podràs gestionar-los a <strong>Apps</strong>; aquests passos expliquen Odoo i Google Analytics.",
+    "intro": "Nessie ofereix connectors oficials per a alguns serveis. Els pots trobar i gestionar a <strong>Apps</strong>; aquests passos cobreixen Odoo, Google Analytics, Brave Search i Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connecta un compte d'Odoo perquè un agent pugui llegir registres com ara contactes, productes i comandes de venda. La connexió és només de lectura i l'accés segueix els permisos del compte d'Odoo.",
@@ -159,6 +159,30 @@
         "Quan Nessie comprovi la connexió, estarà a punt per al públic que hagis triat."
       ],
       "goodToKnow": "La connexió no pot canviar la configuració ni les dades d'Analytics. A <strong>Accounts</strong> pots actualitzar l'accés o desconnectar-la. Una connexió personal està disponible per als agents de les teves execucions, tret que se'ls denegui l'accés. Per a una connexió de projecte o canal, concedeix accés a cada agent a <strong>Agents with access</strong>. Una connexió de projecte o canal no comparteix el teu inici de sessió de Google; cada persona que la faci servir en les seves execucions ha de connectar el seu propi compte de Google."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Connecta una clau de l’API de Brave Search perquè un agent pugui cercar al web, a les notícies i a les imatges. La connexió només llegeix resultats de cerca.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Brave Search. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Crea una clau d’API al tauler de Brave Search API. Cada cerca, inclosa la comprovació de la connexió, compta per al teu pla de Brave.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Enganxa la clau a <strong>API key or token</strong>. Per a una connexió de projecte o canal, tria <strong>Shared key</strong> perquè la puguin fer servir els agents amb accés. Una <strong>Personal key</strong> només funciona en execucions que actuen en nom teu. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Brave Search. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Introdueix la clau només al formulari emmascarat, mai en una conversa. Els agents amb qui parles poden fer servir una connexió personal a les teves converses, tret que se’ls denegui l’accés. Una connexió de projecte o canal només la poden fer servir els agents que hi treballen, després de rebre accés a <strong>Agents with access</strong>. A <strong>Accounts</strong> pots tornar a connectar, actualitzar o desconnectar el compte."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Connecta un bot de Discord perquè un agent pugui llistar els servidors i canals que veu el bot, llegir missatges recents i publicar missatges com a bot.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Discord. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Al Discord Developer Portal, crea una aplicació amb un bot i copia el token del bot. Convida el bot al teu servidor amb permís per veure canals, llegir l’historial de missatges i enviar missatges. Per llegir el text dels missatges, activa el Message Content intent del bot.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Enganxa la clau a <strong>API key or token</strong>. Per a una connexió de projecte o canal, tria <strong>Shared key</strong> perquè la puguin fer servir els agents amb accés. Una <strong>Personal key</strong> només funciona en execucions que actuen en nom teu. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Discord. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans de publicar un missatge, l’agent t’ho pregunta a la conversa, i el missatge només es publica quan l’aproves. Això s’aplica siguin quins siguin els paràmetres d’aprovació de l’agent. Introdueix la clau només al formulari emmascarat, mai en una conversa. Els agents amb qui parles poden fer servir una connexió personal a les teves converses, tret que se’ls denegui l’accés. Una connexió de projecte o canal només la poden fer servir els agents que hi treballen, després de rebre accés a <strong>Agents with access</strong>. A <strong>Accounts</strong> pots tornar a connectar, actualitzar o desconnectar el compte."
     }
   }
 }
