@@ -195,8 +195,8 @@ account work at each vendor, not code.
    listed objects, a Basic half from a connection field, the `username` and
    `company_id` field kinds, and nine definitions: WordPress.com, WooCommerce,
    Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR and
-   LinkedIn. Google Ads is left out until the shared OAuth start can ask Google
-   for offline access ([API apps](../../standards/api-apps.md#not-built-yet)).
+   LinkedIn. Google Ads is left out until an API app's authorization address
+   can ask Google for offline access ([API apps](../../standards/api-apps.md#not-built-yet)).
 3. Built-in rows and their connect routing.
 4. Connector curation in the catalogue repository, by category, and endpoint
    templates.
