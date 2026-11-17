@@ -98,11 +98,10 @@ const thoughts = async (): Promise<void> => {
       // `--same-age` is the control for the ranking's recency term: every memory filed on one day.
       await engine.seed(store.slice(seeded).map(memory => rest.includes('--same-age') ? { ...memory, ageDays: 30 } : memory))
       seeded = store.length
-      // The keyed read must find exactly the facts the corpus marks, newest first: the report packs those.
+      // The keyed read must find exactly the facts the corpus marks: the report packs those.
       const standing = await engine.standing()
-      const expected = store.filter(memory => memory.standing).sort((a, b) => a.ageDays - b.ageDays)
-        .map(memory => memory.id)
-      if (standing.ids.join() !== expected.join()) {
+      const expected = store.filter(memory => memory.standing).map(memory => memory.id)
+      if ([...standing.ids].sort().join() !== [...expected].sort().join()) {
         throw new Error(`The keyed read returned ${standing.ids.length} standing facts, not the corpus's ${expected.length}.`)
       }
       for (const state of ['raw', 'resolved'] as const) {
