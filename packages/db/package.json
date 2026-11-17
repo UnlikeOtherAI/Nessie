@@ -18,6 +18,7 @@
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/thread-steering.test.ts",
     "test:site-agents": "node --test --test-concurrency=1 --import tsx test/agent-visibility.test.ts test/knowledge-space-visibility.test.ts",
     "test": "node --test --import tsx test/**/*.test.ts",
+    "test:agent-page-queries": "node --test --test-concurrency=1 --import tsx test/read-predicate-sql.test.ts",
     "test:request-timing": "node --test --test-concurrency=1 --import tsx test/observed-operations-postgres.test.ts",
     "test:clients-services": "node --test --import tsx test/thread-serialization-clients-service.test.ts",
     "test:alerts": "node --test --test-concurrency=1 --import tsx test/user-alert-tenant-bounds-postgres.test.ts test/user-alert-visibility-postgres.test.ts test/clients-attention-visibility-postgres.test.ts test/billing-user-alert-visibility-postgres.test.ts test/knowledge-space-visibility.test.ts",
