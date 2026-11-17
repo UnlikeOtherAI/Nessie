@@ -182,6 +182,11 @@ export type AppPresentationContext = {
 export const appIconUrl = (row: StoreCatalogRow): string | null =>
   appIconIsResolvable(row) ? `/api/apps/${row.id}/icon` : null
 
+const connectionFieldsOf = (transport: unknown): Pick<AppSummaryRecord, 'connectionFields'> => {
+  const { fields } = connectionFieldSetOf(firstPartySourceOf(transport))
+  return fields.length ? { connectionFields: [...fields] } : {}
+}
+
 export const presentAppSummary = (
   row: StoreCatalogRow,
   context: AppPresentationContext,
@@ -206,8 +211,8 @@ export const presentAppSummary = (
     nessieApproval: approval,
     distribution: row.distribution,
     authMethod: row.authMethod,
-    // What a person enters besides the credential, declared by reviewed code.
-    connectionFields: [...connectionFieldSetOf(firstPartySourceOf(row.defaultTransportConfig)).fields],
+    // What a person enters besides the credential, declared by reviewed code; absent means none.
+    ...connectionFieldsOf(row.defaultTransportConfig),
     appSource: row.appSource,
     featured: row.featured,
     featuredOrder: row.featuredOrder,
