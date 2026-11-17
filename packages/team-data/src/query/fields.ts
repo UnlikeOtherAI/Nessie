@@ -43,3 +43,8 @@ export const searchColumns = (catalog: TableCatalog): TableCatalogColumn[] =>
 export const isTextLike = (kind: TableColumnKind): boolean => kind === 'text' || kind === 'enum'
 export const isNumeric = (kind: TableColumnKind): boolean => kind === 'integer' || kind === 'decimal'
 export const isTemporal = (kind: TableColumnKind): boolean => kind === 'date' || kind === 'instant'
+
+/** A tree node that is a leaf, told apart by `kind`, which both trees' leaves share. */
+export const isLeaf = <L extends { kind: 'predicate' }>(
+  node: L | { kind: 'and' | 'or'; items: unknown[] } | { kind: 'not'; item: unknown },
+): node is L => node.kind === 'predicate'

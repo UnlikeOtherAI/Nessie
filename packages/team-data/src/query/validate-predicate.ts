@@ -15,7 +15,7 @@ import {
 } from '@nessie/schemas'
 
 import type { TableCatalog } from '../types.js'
-import { fieldKeys, isTemporal, isTextLike, resolveField, type ResolvedField } from './fields.js'
+import { fieldKeys, isLeaf, isTemporal, isTextLike, resolveField, type ResolvedField } from './fields.js'
 import { kindWords, refusal, valueSuitsKind, type Path } from './refusals.js'
 
 // The rules a predicate tree must keep against a table's live columns, each
@@ -131,13 +131,9 @@ const checkLookup = (
 export const checkPredicate = (
   predicate: TablePredicate, scope: PredicateScope, path: Path, out: TableRefusal[],
 ): void => {
-  if (predicate.kind === 'and' || predicate.kind === 'or') {
-    predicate.items.forEach((item, index) => checkPredicate(item, scope, [...path, 'items', index], out))
-  } else if (predicate.kind === 'not') {
-    checkPredicate(predicate.item, scope, [...path, 'item'], out)
-  } else {
-    checkLeaf(predicate, scope, path, out)
-  }
+  if (isLeaf<TableFieldPredicate>(predicate)) checkLeaf(predicate, scope, path, out)
+  else if (predicate.kind === 'not') checkPredicate(predicate.item, scope, [...path, 'item'], out)
+  else predicate.items.forEach((item, index) => checkPredicate(item, scope, [...path, 'items', index], out))
 }
 
 const checkHavingLeaf = (
@@ -150,19 +146,17 @@ const checkHavingLeaf = (
       [...metrics.keys()]))
     return
   }
-  if (leaf.op === 'isNull' || leaf.op === 'isNotNull') return
-  if (leaf.op === 'in' || leaf.op === 'notIn') {
-    leaf.values.forEach((value, index) => {
-      if (!valueSuitsKind(kind, value)) {
-        out.push(refusal('kind_mismatch', [...path, 'values', index],
-          `"${leaf.metric}" is ${kindWords(kind)}; compare it with one.`))
-      }
-    })
-    return
-  }
-  if (!valueSuitsKind(kind, leaf.value)) {
-    out.push(refusal('kind_mismatch', [...path, 'value'],
-      `"${leaf.metric}" is ${kindWords(kind)}; compare it with one.`))
+  const mismatch = (at: Path) =>
+    refusal('kind_mismatch', at, `"${leaf.metric}" is ${kindWords(kind)}; compare it with one.`)
+  switch (leaf.op) {
+    case 'isNull': case 'isNotNull': return
+    case 'in': case 'notIn':
+      leaf.values.forEach((value, index) => {
+        if (!valueSuitsKind(kind, value)) out.push(mismatch([...path, 'values', index]))
+      })
+      return
+    default:
+      if (!valueSuitsKind(kind, leaf.value)) out.push(mismatch([...path, 'value']))
   }
 }
 
@@ -170,11 +164,7 @@ const checkHavingLeaf = (
 export const checkHaving = (
   having: TableHaving, metrics: ReadonlyMap<string, TableColumnKind>, path: Path, out: TableRefusal[],
 ): void => {
-  if (having.kind === 'and' || having.kind === 'or') {
-    having.items.forEach((item, index) => checkHaving(item, metrics, [...path, 'items', index], out))
-  } else if (having.kind === 'not') {
-    checkHaving(having.item, metrics, [...path, 'item'], out)
-  } else {
-    checkHavingLeaf(having, metrics, path, out)
-  }
+  if (isLeaf<TableHavingLeaf>(having)) checkHavingLeaf(having, metrics, path, out)
+  else if (having.kind === 'not') checkHaving(having.item, metrics, [...path, 'item'], out)
+  else having.items.forEach((item, index) => checkHaving(item, metrics, [...path, 'items', index], out))
 }

@@ -9,7 +9,7 @@ import type {
 
 import { quoteTdTable } from '../identifiers.js'
 import type { TableCatalog } from '../types.js'
-import { resolveField, searchColumns, type ResolvedField } from './fields.js'
+import { isLeaf, resolveField, searchColumns, type ResolvedField } from './fields.js'
 import { PG_TYPE, SqlParams, bindScalar, columnRef, ordered } from './sql.js'
 
 // Predicates to SQL. Every identifier is a physical name from the catalog;
@@ -149,11 +149,9 @@ const leafSql = (compiler: PredicateCompiler, leaf: TableFieldPredicate): string
 
 /** A predicate tree as one parenthesised boolean expression. */
 export const predicateSql = (compiler: PredicateCompiler, predicate: TablePredicate): string => {
-  if (predicate.kind === 'and' || predicate.kind === 'or') {
-    return `(${predicate.items.map((item) => predicateSql(compiler, item)).join(` ${predicate.kind.toUpperCase()} `)})`
-  }
+  if (isLeaf<TableFieldPredicate>(predicate)) return leafSql(compiler, predicate)
   if (predicate.kind === 'not') return `(NOT ${predicateSql(compiler, predicate.item)})`
-  return leafSql(compiler, predicate)
+  return `(${predicate.items.map((item) => predicateSql(compiler, item)).join(` ${predicate.kind.toUpperCase()} `)})`
 }
 
 /** `search`: any live text column contains the string, whatever the capitals. No text column: no row. */
@@ -186,11 +184,9 @@ const havingLeafSql = (
 export const havingSql = (
   compiler: PredicateCompiler, metrics: ReadonlyMap<string, MetricSql>, having: TableHaving,
 ): string => {
-  if (having.kind === 'and' || having.kind === 'or') {
-    return `(${having.items.map((item) => havingSql(compiler, metrics, item)).join(` ${having.kind.toUpperCase()} `)})`
-  }
+  if (isLeaf<TableHavingLeaf>(having)) return havingLeafSql(compiler, metrics, having)
   if (having.kind === 'not') return `(NOT ${havingSql(compiler, metrics, having.item)})`
-  return havingLeafSql(compiler, metrics, having)
+  return `(${having.items.map((item) => havingSql(compiler, metrics, item)).join(` ${having.kind.toUpperCase()} `)})`
 }
 
 /**

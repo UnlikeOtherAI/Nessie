@@ -2,12 +2,14 @@ import {
   isTableReservedKey,
   type TableFieldPredicate,
   type TableHaving,
+  type TableHavingLeaf,
   type TableMetric,
   type TablePredicate,
   type TableQuery,
   type TableViewLayout,
 } from '@nessie/schemas'
 
+import { isLeaf } from '../query/fields.js'
 import { pointer, type Path } from '../query/refusals.js'
 import { dimensionId } from '../query/validate.js'
 import type { TableCatalog } from '../types.js'
@@ -91,29 +93,25 @@ const mapLeaf = (walk: Walk, leaf: TableFieldPredicate, path: Path): TableFieldP
 }
 
 const mapPredicate = (walk: Walk, predicate: TablePredicate, path: Path): TablePredicate | null => {
-  if (predicate.kind === 'and' || predicate.kind === 'or') {
-    const items = predicate.items.map((item, index) => mapPredicate(walk, item, [...path, 'items', index]))
-      .filter((item): item is TablePredicate => item !== null)
-    return items.length ? { kind: predicate.kind, items } : null
-  }
+  if (isLeaf<TableFieldPredicate>(predicate)) return mapLeaf(walk, predicate, path)
   if (predicate.kind === 'not') {
     const item = mapPredicate(walk, predicate.item, [...path, 'item'])
     return item ? { kind: 'not', item } : null
   }
-  return mapLeaf(walk, predicate, path)
+  const items = predicate.items.map((item, index) => mapPredicate(walk, item, [...path, 'items', index]))
+    .filter((item): item is TablePredicate => item !== null)
+  return items.length ? { kind: predicate.kind, items } : null
 }
 
 const keepHaving = (having: TableHaving, metrics: ReadonlySet<string>): TableHaving | null => {
-  if (having.kind === 'and' || having.kind === 'or') {
-    const items = having.items.map((item) => keepHaving(item, metrics))
-      .filter((item): item is TableHaving => item !== null)
-    return items.length ? { kind: having.kind, items } : null
-  }
+  if (isLeaf<TableHavingLeaf>(having)) return metrics.has(having.metric) ? having : null
   if (having.kind === 'not') {
     const item = keepHaving(having.item, metrics)
     return item ? { kind: 'not', item } : null
   }
-  return metrics.has(having.metric) ? having : null
+  const items = having.items.map((item) => keepHaving(item, metrics))
+    .filter((item): item is TableHaving => item !== null)
+  return items.length ? { kind: having.kind, items } : null
 }
 
 const mapQuery = (walk: Walk, query: TableQuery, from: string): TableQuery => {
