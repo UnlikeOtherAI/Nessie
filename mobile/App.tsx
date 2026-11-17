@@ -221,6 +221,7 @@ const Shell = (): React.JSX.Element => {
       connectorAuthorizationAcknowledgement: true,
       fileExport: isNativeFileExportAvailable(),
       authCallbackUrl: AUTH_CALLBACK_URL,
+      app: APP_VARIANT.id,
     }))
   }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, runScript])
   const sourceUri = bootRecovery.reloadNonce === 0
