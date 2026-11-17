@@ -235,7 +235,7 @@ dbTest('the migrations convert agents, private choices, translation, the default
     await client.query(`UPDATE "installation_settings"
       SET "value" = jsonb_set("value", '{ladders,eu_us}', '[]'::jsonb) WHERE "key" = 'inference.modelTierPlan'`)
     await client.query(await readFile(new URL(
-      '../prisma/migrations/20261117120000_places_levels_thinking/migration.sql', import.meta.url,
+      '../prisma/migrations/20261117170000_places_levels_thinking/migration.sql', import.meta.url,
     ), 'utf8'))
     const { rows: placeRows } = await client.query<{ locked: boolean; organization_id: string;
       team_id: string | null; value: unknown }>('SELECT "organization_id", "team_id", "value", "locked" FROM "scoped_settings"')
