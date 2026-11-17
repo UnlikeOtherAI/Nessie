@@ -82,7 +82,9 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
           { icon: 'ellipsis', id: 'more', items: menu, kind: 'menu', label: t('page.more'), priority: 60 },
         ]}
         leading={<TablesMark />}
-        rename={{ label: t('page.rename'), maxLength: 200, onRename: (name) => rename.mutate({ name }) }}
+        rename={{ label: t('page.rename'), maxLength: 200, onRename: (name) => rename.mutate({ name }, {
+          onError: (error) => pushToast({ body: '', title: tableRefusalMessage(error) }),
+        }) }}
         title={table.name}
       />
       <div className="flex min-h-0 flex-1 flex-col gap-3 px-[var(--page-gutter)] pb-3 pt-3">
