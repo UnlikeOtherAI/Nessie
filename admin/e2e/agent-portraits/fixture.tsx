@@ -97,7 +97,6 @@ const SettingsFixture = () => {
         lockReason: !noTeam && organisation.locked ? 'This is set at the organisation level and cannot be changed here.' : null,
         setAt: own ? (noTeam ? 'organization' : 'team') : inherited ? 'organization' : null,
         style,
-        teamName: noTeam ? null : TEAM,
       }}
       onLevelChange={(next) => {
         setOwn(next)
@@ -110,6 +109,7 @@ const SettingsFixture = () => {
         return Promise.resolve()
       }}
       organisation={canManage && !noTeam ? organisation : null}
+      owner={noTeam ? { kind: 'organisation' } : { kind: 'team', name: TEAM }}
       redraw={canManage ? (
         <PortraitRedrawOffer
           announce={changed}
