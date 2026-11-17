@@ -46,7 +46,7 @@ export const projectCountsInclude = {
   team: { select: { id: true } },
 } as const
 
-type ProjectWithCounts = {
+export type ProjectWithCounts = {
   archivedAt?: Date | null
   id: string
   name: string
@@ -314,36 +314,60 @@ export const createProjectForUser = async (
   ) {
     throw new ProjectValidationError('You are not allowed to create a project in that team')
   }
-  const project = await prisma.$transaction(async (tx) => {
-    const created = await tx.project.create({
-      data: {
-        name,
-        organizationId: input.organizationId,
-        teamId: team.id,
-        visibility,
-        members: { create: { userId: input.userId, role: 'owner' } },
-        // A project starts with its own #general and nothing else. Memberless and
-        // public like every seeded channel, and in the project's own team — never
-        // the team's channel root.
+  const project = await prisma.$transaction((tx) => createProjectInTransaction(tx, {
+    name, organizationId: input.organizationId, teamId: team.id, visibility, memberUserIds: [input.userId],
+  }))
+  return mapProjectRecord(project)
+}
+
+/**
+ * The project write itself, in the caller's transaction, for a caller that has
+ * already decided who may create it: `createProjectForUser` above, and a
+ * team's starting set (`team-starting-set.ts`). The first member is its owner.
+ */
+export const createProjectInTransaction = async (
+  tx: Prisma.TransactionClient,
+  input: {
+    name: string
+    organizationId: string
+    teamId: string
+    visibility: 'public' | 'protected'
+    memberUserIds: readonly string[]
+    /** Every project gets its own `#general` unless its creator says otherwise. */
+    withGeneralChannel?: boolean
+  },
+): Promise<ProjectWithCounts> => {
+  const created = await tx.project.create({
+    data: {
+      name: input.name,
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      visibility: input.visibility,
+      members: { create: input.memberUserIds.map((userId, index) => ({
+        userId, role: index === 0 ? 'owner' as const : 'member' as const,
+      })) },
+      // A project starts with its own #general and nothing else. Memberless and
+      // public like every seeded channel, and in the project's own team — never
+      // the team's channel root.
+      ...(input.withGeneralChannel === false ? {} : {
         channels: {
           create: {
             label: PROJECT_DEFAULT_CHANNEL_NAME,
             slug: PROJECT_DEFAULT_CHANNEL_NAME,
             organizationId: input.organizationId,
-            teamId: team.id,
-            visibility: 'public',
+            teamId: input.teamId,
+            visibility: 'public' as const,
           },
         },
-      },
-      include: projectCountsInclude,
-    })
-    // Its first board, with that board's ticket types, in the same
-    // transaction: no project is committed without a board, and no board
-    // without its types.
-    await seedDefaultBoard(tx, created)
-    return created
+      }),
+    },
+    include: projectCountsInclude,
   })
-  return mapProjectRecord(project)
+  // Its first board, with that board's ticket types, in the same
+  // transaction: no project is committed without a board, and no board
+  // without its types.
+  await seedDefaultBoard(tx, created)
+  return created
 }
 
 /**

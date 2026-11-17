@@ -632,3 +632,43 @@ shelf (`AgentStoreProvided.tsx`) skips keys it has no words for.
 
 **Bent.** Add, Rename and Remove are parents-only in the family screen; the
 server still lets any member hire, as in a work team.
+
+### Wave 2: Starting set and Chat
+
+Branch `family/w2-chat`, on Maxis. Rule: [team model](../../standards/team-model/family.md#what-a-family-starts-with); checks: [gates](../../testing/focused-gates/family-chat.md).
+
+**Find functions** (`@nessie/schemas`, `team-starting-set.ts`; pure, for
+screens and the server alike; `readTeamStartingSet(db, teamId)` in
+`@nessie/team-admin` applies them to loaded rows):
+
+- `findTeamMainChat(channels)`: the family chat, from `GET /api/channels`. Its
+  `projectId` is the family's own project (`Team.projectId` on the server).
+- `findTeamLists(boards)` → `{ toDo, shopping }`, from
+  `GET /api/projects/<family project>/boards`. To do is the default board.
+- `findTeamAdminProject(projects, familyProjectId)`: the parents' project
+  (protected), from `GET /api/projects`. For the Safe.
+- `findTeamNotesSpace(spaces, familyProjectId)`: the family notes space
+  (`metadata.projectDocuments`). Personal notes are each person's My Docs.
+
+**Made by** `applyTeamInterface` → `ensureTeamStartingSetInTransaction`, called
+by `applyProvisionedTeamInterface` and by `team:interface --set family`
+(which gained `--name` and `--language`). `POST /api/teams/organizations`
+takes an optional `language`; the admin sends the reader's language.
+`createBoardInTransaction` and `createProjectInTransaction` are the in-transaction
+halves of `createBoard` and `createProjectForUser`. No table or column.
+
+**Chat routes**: `/family/chat` (the list; wider than a phone it opens the
+family chat), `/family/chat/:channelId`,
+`/family/chat/:channelId/threads/:threadId/replies/:rootMessageId`, and
+`/family/chat/new` (`familyNewChatPath({ userIds, agentIds })` opens it with
+people or a helper chosen; pass `state.returnTo`). A chat's free-text name is
+its room's `topic`. A group chat is a protected room in the family project.
+
+**Shared seams**: `ChannelWorkspaceScope` gained `messagesOnly` and `placeholder`;
+`ConversationRouteBase` opens reply threads under `/family/chat`; the work
+shell's `onSelectAgent` is read null-safely ("Open activity" hides without it).
+
+**Seams left for later tranches.** Supervision: the "Mum and Dad can read
+this chat" notice shows directly below the chat's header, from the shared
+surface (`FamilyConversation.tsx`). Member rules: what a child may add is
+narrowed in `newChatChoices` (`new-chat.ts`) and nowhere else.
