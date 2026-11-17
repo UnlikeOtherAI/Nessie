@@ -12,6 +12,7 @@ import {
   TableQueryDraftResponseSchema,
   TableQuerySchema,
   TableRefusalSchema,
+  TableViewSchema,
   TableWriteRowsRequestSchema,
   tablePredicateShape,
   type TablePredicate,
@@ -168,5 +169,15 @@ describe('the API shapes', () => {
     assert.ok(TableImportStartRequestSchema.parse({ columns, name: 'Venues' }))
     assert.ok(TableImportStartRequestSchema.parse({ columns, intoTableId: '0f8fad5b-d9cb-469f-a165-70867728950e' }))
     assert.equal(TableImportStartRequestSchema.safeParse({ columns }).success, false)
+  })
+
+  it('serves a view with the parts that named a removed column', () => {
+    const view = { id: '0f8fad5b-d9cb-469f-a165-70867728950e', tableId: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+      name: 'Prague', query: records(), layout: { hiddenColumns: [], widths: {}, footer: {} }, position: 1,
+      createdAt: '2026-11-17T09:00:00Z', createdBy: 'user:a', updatedAt: '2026-11-17T09:00:00Z', updatedBy: 'user:a' }
+    const served = TableViewSchema.parse({ ...view, dropped: [{ path: '/where/items/1', ref: '#col-1' }] })
+    assert.deepEqual(served.dropped, [{ path: '/where/items/1', ref: '#col-1' }])
+    assert.equal(TableViewSchema.parse(view).dropped, undefined, 'an older server sends none')
+    assert.equal(TableViewSchema.safeParse({ ...view, dropped: [{ path: '/x' }] }).success, false)
   })
 })

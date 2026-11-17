@@ -14,3 +14,6 @@ export {
   storedViewQuery,
   type TableViewDroppedPart,
 } from './translate.js'
+export {
+  createViewOfTable, deleteViewOfTable, getTableDetail, listViewsOfTable, updateViewOfTable, type TableDetail,
+} from './service.js'

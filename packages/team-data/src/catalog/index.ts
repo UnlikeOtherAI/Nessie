@@ -5,8 +5,8 @@ export {
   tableAccess, resolveTableViewerForUser, type ProjectModifierCheck, type TableAccessDecision,
 } from '../access.js'
 export {
-  findTable, inTeamDatabase, loadDeletedReadableTable, loadReadableTable, loadTableCatalog, lockedTable,
-  readableTables,
+  findTable, inTeamDatabase, loadDeletedReadableTable, loadReadableCatalogs, loadReadableTable, loadTableCatalog,
+  lockedTable, readableTables,
 } from './load.js'
 export {
   createTable, deleteTable, getTable, listTables, publicColumn, publicTable, restoreTable, updateTable,

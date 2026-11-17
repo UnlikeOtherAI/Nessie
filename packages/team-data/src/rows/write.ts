@@ -4,12 +4,14 @@ import {
 } from '@nessie/schemas'
 
 import { touchTable } from '../catalog/bookkeeping.js'
-import { inTeamDatabase, lockedTable, nowOf } from '../catalog/load.js'
+import { inTeamDatabase, loadReadableCatalogs, lockedTable, nowOf } from '../catalog/load.js'
 import { assertTeamDatabaseHasRoom } from '../connections/index.js'
 import { appendTableChange } from '../history/log.js'
-import { tableActorRef, type TableViewer, type TeamDataDeps, type TeamDbClient } from '../types.js'
+import {
+  tableActorRef, type TableViewer, type TeamDataDeps, type TeamDbClient, type TeamDbSession,
+} from '../types.js'
 import { deleteRows, insertRows, restoreRows, updateRows, upsertRows, type ModeResult } from './by-id.js'
-import { deleteWhere, updateWhere, type PredicateCompiler } from './by-filter.js'
+import { deleteWhere, updateWhere, type FilterScope } from './by-filter.js'
 import type { WriteContext } from './statements.js'
 
 // `writeRows`: one function for every row write, from a person's grid, an
@@ -19,8 +21,11 @@ import type { WriteContext } from './statements.js'
 // docs/plans/2026-11-17-team-databases/data-and-queries.md → "Row writes"
 
 export type WriteRowsOptions = {
-  /** The query tranche's compiler; `updateWhere` and `deleteWhere` need it. */
-  compilePredicate?: PredicateCompiler
+  /**
+   * The IANA zone a filter's relative time (`inLast`, `inCurrent`,
+   * `inPrevious`) reads in: the team's when it has one, `UTC` otherwise.
+   */
+  timeZone?: string
 }
 
 /** Modes that can make the database bigger, refused when it is over its size. Deletes and restores always work. */
@@ -48,10 +53,13 @@ const remember = async (
   [key, actor, JSON.stringify(result), at])
 }
 
-const needCompiler = (options: WriteRowsOptions): PredicateCompiler => {
-  if (!options.compilePredicate) throw new Error('[team-data] a write by filter needs the query compiler')
-  return options.compilePredicate
-}
+/** A filter reads the team's other tables the viewer may read, as a query by the same viewer would. */
+const filterScope = async (
+  session: TeamDbSession, viewer: TableViewer, tableId: string, options: WriteRowsOptions,
+): Promise<FilterScope> => ({
+  timeZone: options.timeZone ?? 'UTC',
+  otherTables: await loadReadableCatalogs(session, viewer, { exceptTableId: tableId }),
+})
 
 type Applied = { outcomes: ModeResult['outcomes']; liveDelta: number; kind: TableChangeKind; changed: number;
   detail: TableChangeDetail }
@@ -65,7 +73,7 @@ const fromMode = (result: ModeResult): Applied => {
 }
 
 const apply = async (
-  context: WriteContext, request: TableWriteRowsRequest, maxRows: number, options: WriteRowsOptions,
+  context: WriteContext, request: TableWriteRowsRequest, maxRows: number, scope: () => Promise<FilterScope>,
 ): Promise<Applied> => {
   switch (request.mode) {
     case 'insert': return fromMode(await insertRows(context, request, { maxRows }))
@@ -76,8 +84,8 @@ const apply = async (
     case 'updateWhere':
     case 'deleteWhere': {
       const filter = request.mode === 'updateWhere'
-        ? await updateWhere(context, request, needCompiler(options))
-        : await deleteWhere(context, request, needCompiler(options))
+        ? await updateWhere(context, request, await scope())
+        : await deleteWhere(context, request, await scope())
       return {
         outcomes: [], liveDelta: filter.liveDelta, changed: filter.changed,
         kind: request.mode === 'updateWhere' ? 'rows.update' : 'rows.delete',
@@ -108,7 +116,8 @@ export const writeRows = async (
     if (earlier) return earlier
   }
   if (GROWS.has(request.mode)) await assertTeamDatabaseHasRoom(deps.teamData, session, deps.now)
-  const applied = await apply({ client, catalog, actor, at }, request, deps.teamData.settings.limits.maxRows, options)
+  const applied = await apply({ client, catalog, actor, at }, request, deps.teamData.settings.limits.maxRows,
+    () => filterScope(session, viewer, catalog.table.id, options))
   const rowCount = catalog.table.rowCount + applied.liveDelta
   let seq: number | null = null
   if (applied.changed > 0) {
