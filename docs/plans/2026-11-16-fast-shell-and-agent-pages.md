@@ -1,7 +1,8 @@
 # Fast shell and agent pages
 
-Status: in progress, 16 November 2026. Integration branch `t3/agents-fast`. Seven tranches run in
-parallel, each in its own worktree and branch; the orchestrator integrates them.
+Status: built, 17 November 2026, on `t3/agents-fast`. What was built and what was measured is in
+"As built" at the end; the request-count measurement and the browser suites were still running when
+the branch was handed over.
 
 ## Why
 
@@ -274,3 +275,46 @@ or merges.
 `prod-timings-2026-11-16.md` in the orchestrator's attachments (not in the repository) holds the
 request tables. Summary numbers are in "Why" above. The three code maps the plan rests on (shell
 reads, the two agent pages, the server request path) are quoted in each tranche's brief.
+
+## As built
+
+Seven tranches (A to G) were built in parallel by Codex sessions on Minis and integrated on
+`t3/agents-fast`. Numbers below are measured unless they say otherwise.
+
+| Budget | Result |
+| --- | --- |
+| Requests before the first paint: 1 | `GET /api/shell/boot` answers `me`, organisation, themes, billing access, tenant team and helper pilot. Not yet measured in a browser. |
+| Agent page: 12 statements or fewer | Measured against Postgres (`agent-page-parity-postgres.test.ts`): owner 9, admin 9, read-only member 9, denied reader 4, with 0 UOA calls. A reader who can read the agent's latest message only through a live disclosure grant takes the live check: 30 statements, derived from the source, not measured. |
+| Agents list: 6 statements or fewer | Six by construction (tranche D). At 50,000 agents a page went from 27.3 ms to 0.27 ms, a search page from 31.5 ms to 1.9 ms, the count from 23.7 ms to 18.1 ms. |
+| Admission of a warm GET: 3 statements or fewer | 3, was 8 (tranche A). A burst of 25 requests cold: 1 validate, 1 `/org/me`, 1 billing, was 1/3/1. Warm: 0/0/0, was 0/4/0. |
+| Cold page loads: 8 API requests; idle: 4 a minute | Not yet measured. `test:e2e:request-budget` (tranche G) is the gate. |
+
+What differs from the plan:
+
+- **Boot has no fallback.** The deploy script rolls the API out before the admin, so a bundle never
+  meets an API without `/api/shell/boot`. A boot that fails is a failed start. The directory and
+  attention composites do fall back to their member reads, each keeping its own error.
+- **Browser fixtures compose boot.** 104 fixture files answered `/api/auth/me` and not boot. The
+  shared launcher and every suite that launches Chromium itself now build the boot answer in the
+  page from the fixture's own answers (`admin/e2e/navigation/lib/shell-boot-composer.mjs`); see
+  `docs/testing/startup-appearance.md`.
+- **Access rules are compiled, not rewritten.** The agent page and the list read their facts in a
+  few raw statements. The audience rules stay the Prisma predicates the rest of the code uses and
+  are compiled to SQL by `agentReadSqlWhere` (`packages/db/src/read-predicate-sql.ts`), which
+  refuses anything it cannot express.
+- **People in the shell are a display list.** `GET /api/users` reads the current roster, as the
+  identity rule requires. The shell uses `GET /api/users/display`, a 30-second display list that
+  never seeds the addressing key and names only the selected team's live rooms.
+- **Reads reuse a caller's UOA answer for up to 60 seconds, and billing access for 30.** Per
+  replica, keyed by the exact caller, team and credential; writes always ask fresh. A role or team
+  change in UOA can be invisible to reads for that long. This is what makes the warm budget of zero
+  UOA round trips possible, and it is a product decision that has not been confirmed.
+
+Known gaps at handover:
+
+- Realtime, boot and attention code was not security-reviewed. The agent page's access checks
+  were, with no widened access found.
+- The request-budget suite has never produced a base table, so "today" in the budget table is
+  from production timings, not from that suite.
+- `GET /api/users` still carries the ids of other teams' rooms a reader shares with a colleague.
+  The display list does not.
