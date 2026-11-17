@@ -214,12 +214,13 @@ Merged. Three things it left for the tranches that follow:
 
 ### IO. Import and export (after E1)
 
-- `packages/team-data/src/transfer/**`: stage (with type suggestion), start,
-  progress, the `team-data.import` worker job, `exportTable`.
+- `packages/team-data/src/transfer/**`: preview (with type suggestion),
+  start, progress, the `team-data.import` worker job, `exportTable`.
 - `api/src/routes/tables/transfer.ts`: the import and export routes.
-- Tests: suggestion for each type; a workbook with several sheets; resume
-  after a killed job; skipped rows recorded; the row limit refused at stage;
-  export round-trips types.
+- Tests: suggestion for each type; a workbook with several sheets; a
+  preview on a team with no database creates none; resume after a killed
+  job; skipped rows recorded; the row limit refused at preview and at
+  start; export round-trips types.
 
 ### UI2. The grid (after UI1)
 
