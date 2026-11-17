@@ -441,7 +441,7 @@ export const AgentRecordSchema = z.object({
   modelTier: AgentModelTierSchema.optional(),
   /**
    * Thinking on the organisation's models, relative to the level: `quick`,
-   * `deep`, or null for Standard. Ignored on a person's own model.
+   * `deep`, or null/absent for Standard. Ignored on a person's own model.
    */
   thinking: StoredAgentThinkingSchema.optional(),
   /**

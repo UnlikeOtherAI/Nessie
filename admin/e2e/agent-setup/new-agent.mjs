@@ -269,7 +269,10 @@ const withoutLevels = async (harness) => {
   // With no card to offer, the ordinary model field stands in — it still
   // lists a person's own models — never a Custom card nobody chose.
   assert.equal(await none.getByTestId('agent-capability-custom').count(), 0)
-  await none.getByText('No model is set up for where this team’s models may run. Choose one of your own models, or ask whoever runs this Nessie.')
+  await none.getByText(
+    'No models are set up for European Union only, where this team’s models run. '
+      + 'Choose one of your own models, or ask an owner or admin to choose another place.',
+  )
     .waitFor({ timeout: SETTLE_MS })
   const doorway = none.getByTestId('agent-capability-doorway')
   assert.equal(

@@ -114,7 +114,7 @@
     "homeConversation": "Tu conversación con él es privada, y en ella trabaja con tus permisos."
   },
   "config": {
-    "effort": "Esfuerzo",
+    "effort": "Razonamiento",
     "effortHelp": "Intensidad del razonamiento del modelo. No limita el gasto permitido para una tarea.",
     "personalEffortRequired": "Este modelo de ChatGPT requiere razonamiento. Selecciona un nivel compatible u otro modelo.",
     "effortHints": {

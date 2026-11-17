@@ -501,7 +501,12 @@
       "checkingPolicy": "Ověřuje se, kdo může tyto zásady zobrazit…",
       "ownerModels": "Modely organizace vybírá jen její vlastník nebo správce.",
       "ownerKeys": "Klíče spravuje jen vlastník nebo správce organizace.",
-      "adminsConnections": "Firemní připojení spravují jen vlastníci a správci organizace."
+      "adminsConnections": "Firemní připojení spravují jen vlastníci a správci organizace.",
+      "residency": {
+        "follows": "{{residency}} · Řídí se organizací",
+        "chosen": "{{residency}} · Zvoleno pro tento tým",
+        "required": "{{residency}} · Vyžaduje organizace"
+      }
     },
     "inOrganization": "týmu v organizaci {{organization}}",
     "inOrganizationTitle": "Tým v organizaci {{organization}}",
