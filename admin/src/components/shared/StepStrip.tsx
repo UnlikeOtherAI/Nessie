@@ -26,7 +26,14 @@ export const StepStrip = <Id extends string>({ current, label, steps }: {
             : 'bg-[color:var(--overlay-weak)] text-[color:var(--tx3)]'
         return (
           <li aria-current={state === 'current' ? 'step' : undefined}
-            className="grid justify-items-center gap-1.5 text-center" key={step.id}>
+            className="relative grid justify-items-center gap-1.5 text-center" key={step.id}>
+            {/* The line to the next circle, through the circles' centres: from 4px past this
+                circle's edge to 4px before the next one's (half a column, the 4px gap, half a column). */}
+            {position < steps.length - 1 ? (
+              <span aria-hidden className={`pointer-events-none absolute left-[calc(50%+18px)] top-[13px] h-0.5
+                w-[calc(100%-32px)] rounded-full ${position < index
+                  ? 'bg-[color:var(--success-text)] opacity-40' : 'bg-[color:var(--sep)]'}`} />
+            ) : null}
             <span className={`flex h-7 w-7 items-center justify-center rounded-full font-semibold ${ring}`}>
               {state === 'done' ? <Icon name="check" size="sm" /> : position + 1}
             </span>

@@ -19,7 +19,8 @@
     "heading": "Conectați o echipă",
     "intro": "Folosiți codul din aplicație pentru a adăuga computerul la echipa dorită în Nessie. Verificați permisiunile înainte ca agenții să lucreze. Pentru un server de întreprindere cu adresă proprie, copiați adresa din Administrare › Calculatoare.",
     "permissions": "O echipă nouă poate rula aplicații de la UnlikeOtherAI, Claude Code, Codex și T3 Code; orice alt program vă întreabă mai întâi pe computer, unde răspundeți Permite once, Always allow sau Don’t allow. Fiecare aplicație locală instalată pe computer poate fi folosită, dacă nu o dezactivați. Dosarele, programele, site-urile web și aplicațiile locale se setează doar pe acest computer, sub Acces, iar Nessie nu le poate schimba. Nessie decide ce persoane și ce agenți din echipă îl pot folosi. Modificările se aplică imediat, fără repornire.",
-    "next": "Apoi, dați-i de lucru: <development>Dezvoltarea</development> arată cum să lăsați un agent să folosească computerul, să-i trimiteți tichete și să răspundeți la sesiunile lui de programare. Pentru a rula agenți pe Codex, Claude Code sau pe un model găzduit de dumneavoastră acolo, vedeți <localModels>modelele AI de pe propriile computere</localModels>."
+    "next": "Apoi, dați-i de lucru: <development>Dezvoltarea</development> arată cum să lăsați un agent să folosească computerul, să-i trimiteți tichete și să răspundeți la sesiunile lui de programare. Pentru a rula agenți pe Codex, Claude Code sau pe un model găzduit de dumneavoastră acolo, vedeți <localModels>modelele AI de pe propriile computere</localModels>.",
+    "recovery": "Adăugarea din nou a aceleiași echipe păstrează conexiunea și permisiunile existente. Anularea se finalizează automat după restabilirea conexiunii. Pe Windows, Claude Code și Codex instalate prin npm sunt detectate automat."
   },
   "startupHeading": "Pornire, stare și actualizări"
 }

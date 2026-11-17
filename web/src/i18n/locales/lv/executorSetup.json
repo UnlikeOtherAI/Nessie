@@ -19,7 +19,8 @@
     "heading": "Savienojiet komandu",
     "intro": "Izmantojiet lietotnē redzamo kodu, lai pievienotu datoru vēlamajai Nessie komandai. Pārbaudiet piekļuves atļaujas, pirms aģenti sāk darbu. Uzņēmuma serverim ar pielāgotu adresi nokopējiet adresi sadaļā Administrēšana › Datori.",
     "permissions": "Jaunā komanda var palaist lietotnes no UnlikeOtherAI, Claude Code, Codex un T3 Code; jebkura cita programma vispirms jautā jums datorā, kur atbildat Atļaut vienreiz, Vienmēr atļaut vai Neatļaut. Katra datorā instalētā vietējā lietotne ir izmantojama, ja vien to neizslēdzat. Mapes, programmas, vietnes un vietējās lietotnes iestata tikai šajā datorā, cilnē Piekļuve, un Nessie tās nevar mainīt. Nessie izlemj, kuri cilvēki un aģenti komandā to drīkst izmantot. Izmaiņas stājas spēkā uzreiz, bez restartēšanas.",
-    "next": "Tālāk dodiet tam darbu: <development>Izstrāde</development> parāda, kā ļaut aģentam izmantot datoru, sūtīt tam uzdevumus un atbildēt uz tā kodēšanas sesijām. Lai darbinātu aģentus ar Codex, Claude Code vai modeli, ko tur mitināt, skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>."
+    "next": "Tālāk dodiet tam darbu: <development>Izstrāde</development> parāda, kā ļaut aģentam izmantot datoru, sūtīt tam uzdevumus un atbildēt uz tā kodēšanas sesijām. Lai darbinātu aģentus ar Codex, Claude Code vai modeli, ko tur mitināt, skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
+    "recovery": "Atkārtoti pievienojot to pašu komandu, tiek saglabāts tās esošais savienojums un atļaujas. Atcelšana tiek automātiski pabeigta, kad savienojums ir atjaunots. Sistēmā Windows ar npm instalētie Claude Code un Codex tiek automātiski noteikti."
   },
   "startupHeading": "Palaišana, statuss un atjauninājumi"
 }
