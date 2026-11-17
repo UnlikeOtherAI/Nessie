@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "title": "The Sales Director's guidance can be published",
+  "title": "Sales Director guidance fits the content-check limit",
   "changes": [
     "The Sales Director's guidance is now eleven skills: an index, and ten skills that hold its 38 pages. As one skill it was too large for Check content, so it could not be published and nobody could hire the Sales Director.",
     "Hiring the Sales Director waits until all eleven skills are published. A platform superuser is pointed at the first one that is not.",

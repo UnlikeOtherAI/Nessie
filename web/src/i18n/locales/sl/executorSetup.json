@@ -19,7 +19,8 @@
     "heading": "Povežite ekipo",
     "intro": "S kodo iz aplikacije dodajte računalnik želeni ekipi v Nessie. Preden agenti začnejo delati, preverite dovoljenja. Za poslovni strežnik z lastnim naslovom kopirajte naslov iz razdelka Administracija › Računalniki.",
     "permissions": "Nova ekipa lahko zažene aplikacije UnlikeOtherAI, Claude Code, Codex in T3 Code; vsak drug program vas najprej vpraša na računalniku, kjer odgovorite Dovoli enkrat, Vedno dovoli ali Ne dovoli. Vsaka lokalna aplikacija, nameščena na računalniku, je uporabna, dokler je ne izklopite. Mape, programi, spletna mesta in lokalne aplikacije se nastavijo samo na tem računalniku, pod Dostop, Nessie pa jih ne more spremeniti. Nessie odloča, kateri ljudje in agenti v ekipi ga smejo uporabljati. Spremembe začnejo veljati takoj, brez ponovnega zagona.",
-    "next": "Nato mu dajte delo: <development>Razvoj</development> prikazuje, kako agentu omogočiti uporabo računalnika, mu poslati naloge in odgovarjati na njegove seje kodiranja. Za zagon agentov na Codexu, Claude Codeu ali modelu, ki ga gostite tam, glejte <localModels>modele UI na lastnih računalnikih</localModels>."
+    "next": "Nato mu dajte delo: <development>Razvoj</development> prikazuje, kako agentu omogočiti uporabo računalnika, mu poslati naloge in odgovarjati na njegove seje kodiranja. Za zagon agentov na Codexu, Claude Codeu ali modelu, ki ga gostite tam, glejte <localModels>modele UI na lastnih računalnikih</localModels>.",
+    "recovery": "Če znova dodate isto ekipo, se ohranijo njena obstoječa povezava in dovoljenja. Preklic se samodejno dokonča, ko se povezava obnovi. V sistemu Windows se Claude Code in Codex, nameščena prek npm, samodejno zaznata."
   },
   "startupHeading": "Zagon, stanje in posodobitve"
 }

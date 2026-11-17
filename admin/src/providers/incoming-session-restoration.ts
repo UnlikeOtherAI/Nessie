@@ -1,8 +1,11 @@
-import { AuthSessionApiError, type SessionMutationCoordinator, type SessionPayload } from '@nessie/client-core'
+import {
+  AuthSessionApiError, type ExternalLoginInput, type SessionMutationCoordinator, type SessionPayload,
+} from '@nessie/client-core'
 import type { QueryClient } from '@tanstack/react-query'
 
 import { tenantHostKeys } from '../facades/team/keys'
 import { readRedeemedTenantTeam } from '../lib/browser-handoff'
+import { clearPortableSignIn } from '../lib/portable-sign-in'
 import {
   redeemLandingEntry, redeemTenantHandoff, renewTenantHandoff, type IncomingTenantSession,
 } from '../lib/tenant-session-handoff'
@@ -15,7 +18,22 @@ export type RestoreHost = {
   /** Receives the redeemed proof's team, so the gate's team read is already answered. */
   queryClient: Pick<QueryClient, 'setQueryData'>
   sessionMutations: SessionMutationCoordinator
+  /** Exchanges a sign-in code that arrived on this address for a session of its own. */
+  signIn: (input: ExternalLoginInput) => Promise<SessionPayload>
+  /** Runs once that session has applied. */
+  afterSignIn?: (payload: SessionPayload) => void
 }
+
+/** What a code that arrived on a team's address is exchanged with: its own address and its pending record. */
+const signInExchange = (incoming: Extract<IncomingTenantSession, { kind: 'sign-in' }>): ExternalLoginInput => ({
+  code: incoming.code,
+  codeVerifier: incoming.signIn.codeVerifier,
+  providerId: incoming.signIn.providerId,
+  redirectUri: incoming.redirectUri,
+  ...(incoming.signIn.organizationId ? { organizationId: incoming.signIn.organizationId } : {}),
+  ...(incoming.signIn.theme ? { theme: incoming.signIn.theme } : {}),
+  ...(incoming.signIn.locale ? { locale: incoming.signIn.locale } : {}),
+})
 
 /**
  * A proof the server verified for this address names its team. Writing it
@@ -66,15 +84,20 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
           return
         }
         await host.onConsumed(incoming.cleanPath)
-        await applyExplicitSignIn(host, async () => {
+        // This address is where the code arrived; no other will finish it.
+        if (incoming.kind === 'sign-in') clearPortableSignIn(incoming.signIn)
+        const applied = await applyExplicitSignIn(host, async () => {
           attempt.signal.throwIfAborted()
           const payload = incoming.kind === 'handoff'
             ? await redeemTenantHandoff(incoming.proof, attempt.signal)
-            : await redeemLandingEntry(incoming.selector, incoming.target, attempt.signal)
+            : incoming.kind === 'sign-in'
+              ? await host.signIn(signInExchange(incoming))
+              : await redeemLandingEntry(incoming.selector, incoming.target, attempt.signal)
           attempt.signal.throwIfAborted()
           return seedRedeemedTeam(host, payload, incoming.cleanPath)
         })
         pending = false
+        if (incoming.kind === 'sign-in') host.afterSignIn?.(applied)
       } catch (error) {
         if (error instanceof AuthSessionApiError && error.status === 429) {
           throttled = true
@@ -94,6 +117,8 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
     return inFlight
   }
   return {
+    /** What arrived: a session from another address, or a sign-in finishing on this one. */
+    kind: incoming.kind,
     isPending: (): boolean => pending,
     canRestoreAutomatically: (): boolean => automatic,
     restore: (host: RestoreHost): Promise<void> => automatic ? restore(host) : Promise.resolve(),
@@ -101,6 +126,9 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
     retry: async (host: RestoreHost): Promise<void> => {
       // An early click must not retire the scheduled post-cooldown attempt.
       if (Date.now() < retryAt) return restore(host)
+      // A code is spent by the exchange that carries it, and that request
+      // cannot be withdrawn: an attempt still in flight is joined, never raced.
+      if (incoming.kind === 'sign-in' && inFlight) return inFlight
       // Retire automatic ownership before abort can reach its retry scheduler.
       automatic = false
       controller?.abort()

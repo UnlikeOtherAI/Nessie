@@ -59,6 +59,7 @@ export const executorKeys = {
   /** Running sessions the reader can open, counted per computer for the Computers list. */
   runningSessions: ['executors', 'running-sessions'] as const,
   pairingOptions: ['executors', 'pairing-options'] as const,
+  pairingOutcome: (pairingId: string | null) => ['executors', 'pairing-outcome', pairingId ?? 'none'] as const,
   pairingStatus: (executorId: string | null) =>
     ['executors', executorId ?? 'none', 'pairing-status'] as const,
   pairing: (executorId?: string) =>

@@ -31,8 +31,8 @@ The person-facing guide is [executor pairing](../executor-pairing.md).
    assigns the claimant as its human administrator. Project and organisation
    scopes keep their existing entitlement rules. Team selection does not
    invent a new team access scope. There is no confirmation on the machine.
-5. Signed machine polling answers `waiting`, `confirmed`, `expired` or
-   `rejected`. `confirmed` carries the claiming organisation and team, resolved
+5. Signed machine polling answers `waiting`, `confirmed`, `expired`,
+   `rejected` or `reused`. `confirmed` carries the claiming organisation and team, resolved
    live through the claimant's identity; the machine then durably saves paired
    state before discarding its preparation record, starts its daemon, and shows
    **Connected to** that organisation and team with a one-click **Remove**. A
@@ -52,6 +52,64 @@ after one they revoke the executor the claim created with the same fence as a
 sign-off (sessions stop, leases and standing policies end, the holders are
 told) and audit `executor.pairing.rejected`. From the person's side both mean
 "this computer said no to that team".
+
+Cancellation is a durable local intent, written with its signing key before
+the request is sent. Closing the dialog does not discard it. Normal background
+polling and startup recovery retry cancellation until the server acknowledges
+the exact attempt, without activating a claim that arrived in the meantime.
+If cancellation precedes a lost mint, the server records a rejected tombstone
+under the same request/key locks. A late mint cannot reopen that attempt.
+Creating a tombstone uses the mint rate limit; acknowledged retries do not.
+A missing legacy receipt can revoke its exact machine key but never reconstructs
+accepted pairing authority. These rejected-only rows retain no executor or
+claim reference and follow the ordinary disposable-code retention window.
+
+## Reusing a connected team
+
+Local activation is serialized across the person's connection folders. A fresh
+signed `/connection` read compares server origin, organisation ID and team ID;
+display labels never establish identity. A correctly signed read of a revoked
+connection returns HTTP 410 with `EXECUTOR_PAIRING_CONNECTION_INACTIVE`, without
+names. It does not block another team. Transport failures remain unknown and
+cannot authorize another connection.
+
+When the team already exists locally, `/reuse` requires both machine keys to
+sign the same pairing ID, original accepted executor and claim digest, retained
+executor ID and fresh timestamp. Under the pairing and executor locks, the
+server checks both connections' organisation, team and pairing owner. It revokes
+only the redundant connection and records `reusedAt` and `retainedExecutorId`.
+The original accepted `executorId`, `confirmedAt` and `claimDigest` remain intact;
+the retained computer's keys, grants and owner evidence do not change. Explicit
+cancellation cannot be changed into reuse.
+
+An attempt that ends before any daemon was heard from (`lastSeenAt` is null)
+leaves no computer behind: reuse, cancellation and code expiry set `removedAt`
+as well as revoking the row, so the Computers list never shows a disconnected
+twin beside the real computer. The row itself stays for its receipt and audit
+trail. A computer that connected even once stays listed as disconnected.
+Migration `20261116112000_executor_unseen_pairing_cleanup` applies the same
+rule once to attempts that ended before it existed.
+
+The machine's next signed poll recovers `reused` with a separate
+`reusedConnection` display reference after a lost response. It checks its local
+retained connection again before clearing the pending key. This is not a claim
+that lets the new key authenticate as the retained computer.
+
+The browser reads its attempt at `GET /api/executor-pairing/:pairingId/outcome`.
+That read requires the original claimant's current access in the selected team
+and separately checks access to the retained computer. It is the one human read
+that looks past the attempt's removal, so the dialog still learns how its own
+attempt ended. The existing Add a
+computer dialog follows that computer automatically. Reuse adds no human
+authentication, permission or confirmation step. Explicit cancellation still
+shows the existing cancelled state.
+
+The `test:executor-pairing` Turbo gate includes real PostgreSQL proof, competing
+reuse, retention and cancellation regressions. The local
+`@nessie/admin test:e2e:executor-pairing` journey covers reuse and cancellation
+through the real dialog on desktop and mobile. Public client tests cover a
+restart after lost reuse/cancel responses; the native-console renderer checks
+that a cancelled dialog stays closed while background recovery continues.
 
 **Security trade-off.** With no confirmation on the machine, anyone who learns
 a live code within its ten minutes can attach that machine to their own team:
@@ -89,7 +147,9 @@ When neither an executor nor a live attempt has that key, the result is
 service refuses recovery and leaves the local key intact. Older polls without
 the optional key retain their existing behavior while the code row exists.
 
-Minting is rate-limited by source, and preview/claim share per-account and
+Minting is rate-limited by source (twenty codes in ten minutes: Nessie Computer
+asks for one each time its Add dialog opens, and an office shares one address),
+and preview/claim share per-account and
 per-source limits backed by the distributed rate limiter. Codes are single-use;
 concurrent claims cannot produce two executors, and a second claim of the same
 code by anyone but the same person repeating the same claim is refused.
@@ -97,10 +157,18 @@ Polling and decisions require
 fresh domain-separated machine proofs. See the authoritative request/response
 schemas in `executor/packages/protocol/src/executor-pairing-code.ts`.
 
+Creating a cancellation tombstone after a lost mint uses that same mint
+budget; retrying an existing cancellation uses the machine budget. The focused
+`test:executor-pairing` Turbo task covers the database and API packages. Its
+route regression checks cross-replica cancellation limits, duplicate reuse,
+the browser's retained-computer outcome and proof-gated inactive responses.
+Run it with an isolated `DATABASE_URL`; a run without one is not database evidence.
+
 An existing local pairing is shown by its organisation and team before a
 replacement is offered. Replacement requires explicit local agreement and a
 proof from the old machine key; it revokes the old executor instead of leaving
-an abandoned active row. Several teams on one machine remain deferred.
+an abandoned active row. Different teams keep separate local connections and
+permissions; adding the same team reuses its existing connection.
 
 Organisation and team names on a claim are display-only projections resolved
 without a person: UOA's public team lookup for SSO-bound installs, the local
