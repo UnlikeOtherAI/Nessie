@@ -168,6 +168,8 @@ databaseTest('a project the person may not open, and a file from elsewhere, are 
       (error: unknown) => error instanceof CommsTicketError && error.code === 'ATTACHMENT_NOT_FOUND',
     )
     assert.equal(copied.length, 0)
-    assert.equal(await fixture.prisma.commsConversationTicket.count({ where: { conversationId: seeded.conversationId } }), 0)
+    const linkWhere = { conversationId: seeded.conversationId }
+    const links = await fixture.prisma.commsConversationTicket.count({ where: linkWhere })
+    assert.equal(links, 0)
   })
 })

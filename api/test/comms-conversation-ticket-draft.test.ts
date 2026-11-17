@@ -76,7 +76,8 @@ test('the answer maps back to the board’s type, the messages and the files by 
 
 test('an index out of range is dropped, never trusted', () => {
   const context = contextWith(fixtures)
-  const draft = ticketDraftFromAnswer(context, answer({ typeIndex: 7, span: { from: 0, to: 99 }, fileIndexes: [3, -1] }))
+  const outOfRange = answer({ typeIndex: 7, span: { from: 0, to: 99 }, fileIndexes: [3, -1] })
+  const draft = ticketDraftFromAnswer(context, outOfRange)
   assert.equal(draft.draft.typeId, null)
   assert.equal(draft.span, null)
   assert.deepEqual(draft.files.map((file) => file.suggested), [false])

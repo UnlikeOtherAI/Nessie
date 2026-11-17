@@ -186,6 +186,14 @@ export const listConversationTickets = async (
   return { tickets, hidden: links.length - tickets.length }
 }
 
+/** A ticket detail the reader already may read, with the conversation it came from. */
+export const withClientConversation = async <T extends { id: string }>(
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  task: T,
+): Promise<T & { clientConversation: TaskClientConversation | null }> =>
+  ({ ...task, clientConversation: await taskClientConversation(prisma, actor, task.id) })
+
 /** On a ticket the reader already may read: where it came from, and whether they may open that. */
 export const taskClientConversation = async (
   prisma: PrismaClient,
