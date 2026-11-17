@@ -4,8 +4,8 @@ import test from 'node:test'
 import { parseTeamArrivalCallbackUrl, parseWebAuthCallbackUrl, teamArrivalRedirectUri }
   from '../src/lib/external-auth-callback.js'
 import { PENDING_LANGUAGE_COOKIE } from '../src/i18n/locale-cookie.js'
-import { beginExternalAuth, claimPendingExternalAuth, clearPendingExternalAuth, readPendingExternalAuth }
-  from '../src/lib/pkce.js'
+import { beginExternalAuth, claimPendingExternalAuth, clearPendingExternalAuth, readPendingExternalAuth,
+  settlePortableSignIn } from '../src/lib/pkce.js'
 import { clearPortableSignIn, readPortableSignIn, writePortableSignIn, type PortableSignIn }
   from '../src/lib/portable-sign-in.js'
 import { discardOrphanTeamArrival, readIncomingTenantSession } from '../src/lib/tenant-session-handoff.js'
@@ -200,9 +200,10 @@ test('a launch hands its pending record, language and return to the copy, and ta
       assert.equal(tab.jar.has(PENDING_LANGUAGE_COOKIE), false, 'the staged language now travels with the copy')
 
       // The code came back here instead: the copy is removed and the language staged again.
-      assert.equal(claimPendingExternalAuth(launched.state).kind, 'claimed')
+      settlePortableSignIn(launched.state)
       assert.equal(readPortableSignIn(launched.state), null)
       assert.equal(tab.jar.get(PENDING_LANGUAGE_COOKIE), 'cs')
+      assert.equal(claimPendingExternalAuth(launched.state).kind, 'claimed')
     } finally {
       clearPendingExternalAuth()
     }

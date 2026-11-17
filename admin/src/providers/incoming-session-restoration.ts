@@ -126,6 +126,9 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
     retry: async (host: RestoreHost): Promise<void> => {
       // An early click must not retire the scheduled post-cooldown attempt.
       if (Date.now() < retryAt) return restore(host)
+      // A code is spent by the exchange that carries it, and that request
+      // cannot be withdrawn: an attempt still in flight is joined, never raced.
+      if (incoming.kind === 'sign-in' && inFlight) return inFlight
       // Retire automatic ownership before abort can reach its retry scheduler.
       automatic = false
       controller?.abort()

@@ -164,9 +164,10 @@ const reclaimPortableSignIn = (state: string | null): PortableSignIn | null => {
  * A sign-in that asked to finish on a team's address and came back to the
  * shared entry instead (it resolved no team, or was cancelled) completes here
  * as any other does. A launch made in another tab left no pending record in
- * this one, so the copy becomes it.
+ * this one, so the copy becomes it. Called before the callback is completed,
+ * so that completion reads the return and language this restores.
  */
-const settlePortableSignIn = (state: string | null): void => {
+export const settlePortableSignIn = (state: string | null): void => {
   const record = reclaimPortableSignIn(state)
   if (!record) return
   adoptPendingExternalAuth(storage, {
@@ -187,10 +188,8 @@ export const clearPendingExternalAuthMatching = (state: string): boolean => {
   return coreClearPendingExternalAuthMatching(storage, state)
 }
 
-export const claimPendingExternalAuth = (state: string | null): PendingExternalAuthClaim => {
-  settlePortableSignIn(state)
-  return coreClaimPendingExternalAuth(storage, state)
-}
+export const claimPendingExternalAuth = (state: string | null): PendingExternalAuthClaim =>
+  coreClaimPendingExternalAuth(storage, state)
 
 export const readPendingExternalAuth = (): PendingExternalAuth | null =>
   coreReadPendingExternalAuth(storage)
