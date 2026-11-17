@@ -221,6 +221,19 @@ export const AuditActionSchema = z.enum([
   // set with the mark. The resource is the member.
   'member.supervision.marked',
   'member.supervision.unmarked',
+  // A team admin changed how agents work for one member of the selected team
+  // (docs/standards/member-agent-rules.md): a guidance line added, changed or
+  // removed (the line's id and which agent it is for, never its text), the
+  // member's agent hours, or the agents a supervised member may use. The
+  // resource is the member; the supervised-members list is the team.
+  'member.guidance.added',
+  'member.guidance.updated',
+  'member.guidance.removed',
+  'member.agent_hours.updated',
+  'member.allowed_agents.updated',
+  'supervision.guidance.added',
+  'supervision.guidance.updated',
+  'supervision.guidance.removed',
   // Simple model choices (`inference.modelTiers`) written through their own
   // route: scope, team, on/off, tier count and lock — no model names.
   'inference.model_tiers.updated',

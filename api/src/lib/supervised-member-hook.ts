@@ -8,7 +8,8 @@ import { sendApiError } from './api.js'
 /**
  * What a supervised member may not do (docs/standards/member-supervision.md):
  * hire, remove or edit agents; connect an app or an account; invite or remove
- * people; answer an approval card; change supervision. Each is refused on the
+ * people; answer an approval card; change supervision or anybody's agent
+ * rules. Each is refused on the
  * server as a structural fact — which route is called, by whom, in which team
  * — never by reading what anybody wrote.
  *
@@ -69,6 +70,14 @@ export const SUPERVISED_MEMBER_REFUSED_ROUTES = {
   ],
   supervision: [
     'PUT /api/people/:userId/supervision',
+    'POST /api/people/:userId/guidance',
+    'PATCH /api/people/:userId/guidance/:lineId',
+    'DELETE /api/people/:userId/guidance/:lineId',
+    'POST /api/supervision/guidance',
+    'PATCH /api/supervision/guidance/:lineId',
+    'DELETE /api/supervision/guidance/:lineId',
+    'PUT /api/people/:userId/agent-hours',
+    'PUT /api/people/:userId/allowed-agents',
   ],
 } as const satisfies Record<string, readonly string[]>
 

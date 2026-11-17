@@ -28,6 +28,7 @@ import {
 import { ListAgentConversationsQuerySchema } from '../contracts/agent-conversations.js'
 import { ThreadMessageRecordSchema } from '../contracts/messaging.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { refuseAgentsNotAllowedForMember } from '../lib/member-agent-allowance.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { createThreadMessage } from '../services/message-create.js'
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
@@ -161,6 +162,8 @@ export const registerAgentConversationRoutes = (
       )
       return reply
     }
+
+    if (await refuseAgentsNotAllowedForMember(prisma, reply, actorContext, [agentId])) return reply
 
     const started = await startAgentConversation(prisma, {
       agentId,
