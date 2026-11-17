@@ -1,10 +1,12 @@
 import {
-  TABLE_DEFAULT_LIMITS, type TableCreateRequest, type TableDetailResponse, type TableListItem, type TableListResponse,
-  type TableUpdateRequest, type TableViewUpdateRequest,
+  TABLE_DEFAULT_LIMITS, type TableColumn, type TableColumnDefinition, type TableColumnUpdate, type TableCreateRequest,
+  type TableDetailResponse, type TableListItem, type TableListResponse, type TableQuery, type TableUpdateRequest,
+  type TableViewUpdateRequest, type TableWriteRowsRequest,
 } from '@nessie/schemas'
 import {
   ASHA, DELETED, detailOf, item, MANY, PLAIN, PROJECTS, RETURNING, TABLE_ID, TEAM_RECORD,
 } from './mock-data'
+import { fixtureRows, installGridApi, servedColumn, type GridFixtureSwitches } from './mock-rows'
 
 /**
  * `/api/tables` in its own wire shapes, over a stubbed `fetch`, so the real
@@ -18,6 +20,9 @@ export type TablesFixtureSwitches = {
   create: 'ok' | 'preparing' | 'unavailable' | 'refused'
   table: 'ok' | 'deleted' | 'missing' | 'error'
   bin: 'some' | 'empty'
+  /** The Venues table holds as many rows as a table may. */
+  full: boolean
+  grid: GridFixtureSwitches
 }
 
 type Json = Record<string, unknown> | unknown[]
@@ -39,7 +44,15 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     tables.set(venues.id, { ...venues, deletedAt: new Date(Date.now() - 5 * 86_400_000).toISOString(),
       deletedBy: ASHA.actor, deletedByDisplay: ASHA })
   }
+  if (switches.full) {
+    const venues = tables.get(TABLE_ID.venues)
+    if (venues) tables.set(venues.id, { ...venues, rowCount: TABLE_DEFAULT_LIMITS.maxRows })
+  }
   const details = new Map<string, TableDetailResponse>()
+  const grids = new Map([
+    [TABLE_ID.venues, installGridApi(switches.grid, fixtureRows(4_340))],
+    [TABLE_ID.plain, installGridApi(switches.grid, [])],
+  ])
   const detail = (id: string): TableDetailResponse | null => {
     const table = tables.get(id)
     if (!table) return null
@@ -119,12 +132,57 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
         details.set(table.id, { ...current, views })
         return ok(views.find((view) => view.id === viewMatch[1]))
       }
+      const grid = grids.get(table.id)
+      if (grid && rest === '/query' && method === 'POST') {
+        const result = grid.query(current, body as TableQuery)
+        return 'refuse' in result ? refuse(422, result.refuse) : ok(result.data)
+      }
+      if (grid && rest === '/rows' && method === 'POST') {
+        const result = grid.write(body as TableWriteRowsRequest)
+        tables.set(table.id, { ...table, rowCount: switches.full ? table.rowCount : result.rowCount })
+        return ok(result)
+      }
+      const shaped = columnRoute(current, rest, method, body)
+      if (shaped) return shaped
       if (viewMatch && method === 'DELETE') {
         details.set(table.id, { ...current, views: current.views.filter((view) => view.id !== viewMatch[1]) })
         return ok({ deleted: true })
       }
     }
     throw new Error(`Tables fixture has no answer for ${method} ${path}`)
+  }
+
+  /** Adding, changing, removing and reordering columns, with the refusals a column change can meet. */
+  const columnRoute = (current: TableDetailResponse, rest: string, method: string, body: unknown): Response | null => {
+    const table = current.table
+    const save = (columns: TableColumn[]) => {
+      details.set(table.id, { ...current, columns })
+      return ok(detail(table.id))
+    }
+    if (rest === '/columns' && method === 'POST') {
+      return save([...current.columns, servedColumn(body as TableColumnDefinition,
+        current.columns.length + 1) as unknown as TableColumn])
+    }
+    if (rest === '/columns/order' && method === 'POST') {
+      const ids = (body as { columnIds: string[] }).columnIds
+      return save(current.columns.map((column) => ({ ...column, position: ids.indexOf(column.id) + 1 })))
+    }
+    const columnMatch = /^\/columns\/([^/]+)$/.exec(rest)
+    if (!columnMatch) return null
+    const id = columnMatch[1]
+    if (method === 'DELETE') {
+      return save(current.columns.map((column) => column.id === id
+        ? { ...column, removedAt: new Date().toISOString(), removedBy: ASHA.actor } : column))
+    }
+    if (method === 'PATCH') {
+      const update = body as TableColumnUpdate
+      const refused = grids.get(table.id)?.columnChange(update)
+      if (refused) return refuse(422, refused.refuse, refused.details)
+      const { emptyUnconvertible: _empty, ...change } = update
+      return save(current.columns.map((column) => column.id === id
+        ? { ...column, ...change } as TableColumn : column))
+    }
+    return null
   }
 
   const original = window.fetch.bind(window)
@@ -135,5 +193,10 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) as unknown : undefined
     return answer(init?.method ?? 'GET', url.pathname, body)
   }) as typeof window.fetch
-  return { creates: () => creates }
+  return {
+    creates: () => creates,
+    /** The row writes the grid sent to a table, oldest first, for a journey to check. */
+    writes: (tableId: string) => grids.get(tableId)?.writes ?? [],
+    row: (tableId: string, rowId: string) => grids.get(tableId)?.rows.find((row) => row.id === rowId) ?? null,
+  }
 }

@@ -57,30 +57,34 @@ export const useGridController = ({ canEdit, columns, locale, reveal, rows, writ
   }
 
   const moveAfterCommit = (cell: GridCell, drow: number, dcol: number) => {
+    // Saved by leaving the field: the cursor is wherever the person went, not moved from here.
+    if (drow === 0 && dcol === 0) return
     const next = applyMove({ anchor: cell, focus: cell }, { kind: 'commit', drow, dcol }, bounds)
     setRange(next)
     reveal(next.anchor)
   }
 
-  const commit = async ({ dcol, drow, text }: CellCommit) => {
-    if (!editing) return
+  /** Save the open editor; true when it closed, false when it stays open with a reason. */
+  const commit = async ({ dcol, drow, text }: CellCommit): Promise<boolean> => {
+    if (!editing) return true
     const { column, row } = cellAt(editing.cell)
-    if (!column || !row) { setEditing(null); return }
+    if (!column || !row) { setEditing(null); return true }
     const parsed = parseCellInput(column, text, locale, yesNo)
     if (!parsed.ok) {
       setEditing({ ...editing, error: valueRefusalSentence(parsed.code, column) })
-      return
+      return false
     }
     const before = row.values[column.key] ?? null
-    if (parsed.value === before) { setEditing(null); moveAfterCommit(editing.cell, drow, dcol); return }
+    if (parsed.value === before) { setEditing(null); moveAfterCommit(editing.cell, drow, dcol); return true }
     setEditing({ ...editing, pending: true, error: null })
     const result = await writes.saveCell(row, column, parsed.value)
     if (result.kind === 'refused') {
       setEditing((current) => current ? { ...current, pending: false, error: result.sentence } : current)
-      return
+      return false
     }
     setEditing(null)
     moveAfterCommit(editing.cell, drow, dcol)
+    return true
   }
 
   const cancel = () => setEditing(null)

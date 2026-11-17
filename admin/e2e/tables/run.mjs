@@ -18,6 +18,9 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 const output = resolve(process.env.TABLES_SHOTS_DIR ?? resolve(homedir(), '.nessie/testing/tables'))
 const FIXTURE = `${ADMIN_URL}/e2e/tables/index.html`
 const VIEW = '7c000000-0000-4000-8000-000000000001'
+const SUMMARY_VIEW = '7c000000-0000-4000-8000-000000000003'
+const VENUES = '7b000000-0000-4000-8000-000000000001'
+const TOWN_MENU = encodeURIComponent('Options for the column Town')
 
 const SCREENS = [
   { name: 'list-first', query: 'list=first', words: ["Keep your team's lists in tables", 'Import a spreadsheet or CSV',
@@ -53,7 +56,120 @@ const SCREENS = [
     'then it is deleted for good.', 'Restore table'] },
   { name: 'table-missing', query: 'page=table&table=missing', words: ['404'] },
   { name: 'table-error', query: 'page=table&table=error', words: ["Tables can't be reached just now."] },
+  // The grid (UI2): on a phone the same page is the list of rows.
+  { name: 'grid', query: 'page=table', words: ['The Copper Kettle', 'Hollowmere'],
+    wideWords: ['Name', 'Town', 'Capacity', 'Add a total', 'Add row'] },
+  { name: 'grid-full', query: 'page=table&full=1', words: ['This table has reached 250,000 rows.'] },
+  { name: 'grid-error', query: 'page=table&rows=error', words: ["We couldn't load these rows.",
+    'That took too long. Narrow the filter.', 'Try again'] },
+  { name: 'grid-empty', query: 'page=table&tableId=plain', words: ['No rows yet.',
+    'Add the first one, or import a spreadsheet.', 'Import rows'] },
+  { name: 'grid-summary', query: `page=table&view=${SUMMARY_VIEW}`, words: ['Showing a summary.', 'Show the rows',
+    'Hollowmere', 'Saltwick'] },
+  { name: 'grid-column-menu', query: `page=table&open=${TOWN_MENU}`, desktopOnly: true, words: ['Sort A to Z',
+    'Sort Z to A', 'Filter by this column', 'Edit column', 'Hide', 'Insert a column left', 'Insert a column right',
+    'Remove column'] },
+  { name: 'grid-column-add', query: 'page=table&open=Add a column', desktopOnly: true, words: ['Add a column', 'Type',
+    'Whole number', 'A count, with no decimals.', 'Date and time', 'What it holds', "Can't be empty", 'No duplicates',
+    'Add column'] },
+  { name: 'grid-column-edit', query: `page=table&open=${TOWN_MENU}&then=Edit column`, desktopOnly: true,
+    words: ['Edit column', 'For agents', 'Save'] },
+  { name: 'grid-column-remove', query: `page=table&open=${TOWN_MENU}&then=Remove column`, desktopOnly: true,
+    words: ['Its values are kept for 30 days and can be restored from History.', 'Keep'] },
+  { name: 'row-page', query: 'page=row', words: ['The Copper Kettle', 'Town', 'Capacity', 'Researched'] },
 ]
+
+const cell = (page, row, col) => page.locator(`[role="gridcell"][data-row="${row}"][data-col="${col}"]`)
+const lastWrite = (page) => page.evaluate((id) => window.tablesFixture.writes(id).at(-1), VENUES)
+
+/** Edit a cell as a person does: double-click, type, Enter. */
+const editCell = async (page, row, col, text) => {
+  await cell(page, row, col).dblclick()
+  const editor = page.getByTestId('cell-editor').locator('input, textarea, select').first()
+  await editor.fill(text)
+  await editor.press('Enter')
+}
+
+/** The grid, clicked through at 1280 px against the fixture's mock. */
+const gridJourneys = async (page) => {
+  // One edit round trip: one update carrying the row's version, and the cell shows the saved value.
+  await page.goto(`${FIXTURE}?page=table`)
+  await editCell(page, 0, 1, 'Saltwick')
+  await cell(page, 0, 1).getByText('Saltwick').waitFor()
+  assert.deepEqual(await lastWrite(page), { table: 'venues', mode: 'update',
+    rows: [{ id: 'r-1', values: { town: 'Saltwick' }, ifVersion: 1 }] })
+  // Enter moved the cursor down; arrows move it; typing starts an edit with that key.
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.type('E')
+  await page.getByTestId('cell-editor').waitFor()
+  await page.keyboard.press('Escape')
+  // A value that does not fit keeps the editor open with the reason under it.
+  await editCell(page, 0, 4, 'lots')
+  await see(page, "That isn't a whole number.")
+  await page.keyboard.press('Escape')
+  await page.goto(`${FIXTURE}?page=table&write=duplicate`)
+  await editCell(page, 0, 0, 'Ropewalk Hall')
+  await see(page, 'Another row already has this value.')
+  // Someone else changed the row first: the cell shows theirs, and the toast offers this person's back.
+  await page.goto(`${FIXTURE}?page=table&write=conflict`)
+  await editCell(page, 0, 0, 'The Copper Pot')
+  await see(page, 'Someone changed this row a moment ago. It now shows the latest.')
+  await page.getByRole('button', { name: 'Use mine' }).waitFor()
+  // Add row puts the cursor in the new row's first cell.
+  await page.goto(`${FIXTURE}?page=table`)
+  await page.getByRole('button', { name: 'Add row' }).first().click()
+  await page.getByTestId('cell-editor').waitFor()
+  assert.equal((await lastWrite(page)).mode, 'insert')
+  // The footer's total is the server's, over the rows showing.
+  await page.goto(`${FIXTURE}?page=table`)
+  await page.getByTestId('footer-capacity').click()
+  await page.getByRole('menuitemradio', { name: 'Total' }).click()
+  await see(page, 'Of the 4,340 rows showing:')
+  // Ticked rows: the bar, the delete and its Undo; every row asks first.
+  await cell(page, 1, 0).hover()
+  await page.getByLabel('Select row 2', { exact: true }).check()
+  await see(page, '1 row selected')
+  await page.getByRole('button', { name: 'Delete 1 row' }).click()
+  await see(page, '1 row deleted.')
+  await page.getByRole('button', { name: 'Undo' }).waitFor()
+  await page.getByLabel('Select every row showing').check()
+  await page.getByRole('button', { name: /^Delete 4,339 rows$/ }).click()
+  await see(page, 'Delete 4,339 rows?')
+  await see(page, 'They are kept for 30 days and can be restored from History.')
+  // A type change that would empty values says how many, names the cost, and shows those rows.
+  await page.goto(`${FIXTURE}?page=table&column=convert&open=${TOWN_MENU}&then=Edit column`)
+  await page.getByText('Whole number', { exact: true }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await see(page, "38 values aren't whole numbers and will be emptied.")
+  await page.getByRole('button', { name: 'Change and empty 38 values' }).waitFor()
+  await page.getByRole('button', { name: 'Show these rows' }).click()
+  await see(page, 'Filter · 1')
+  // No duplicates while values repeat is refused in place.
+  await page.goto(`${FIXTURE}?page=table&column=repeats&open=${TOWN_MENU}&then=Edit column`)
+  await page.getByRole('switch', { name: 'No duplicates' }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await see(page, '12 values appear more than once.')
+}
+
+/** The phone's list of rows and a row's own page, at 390 px. */
+const phoneJourneys = async (browser) => {
+  const context = await browser.newContext({ hasTouch: true, locale: 'en-GB', viewport: { height: 844, width: 390 } })
+  const page = await context.newPage()
+  await page.goto(`${FIXTURE}?page=table`)
+  await page.getByRole('button', { name: /The Copper Kettle/ }).first().click()
+  await page.locator(`main[data-fixture-path="/tables/${VENUES}/rows/r-1"]`).waitFor()
+  const town = page.getByTestId('row-field-town').locator('input')
+  await town.fill('Brackenford')
+  await town.blur()
+  await see(page, 'Saved')
+  assert.deepEqual(await lastWrite(page), { table: 'venues', mode: 'update',
+    rows: [{ id: 'r-1', values: { town: 'Brackenford' }, ifVersion: 1 }] })
+  const capacity = page.getByTestId('row-field-capacity').locator('input')
+  await capacity.fill('lots')
+  await capacity.blur()
+  await see(page, "That isn't a whole number.")
+  await context.close()
+}
 
 const admin = await startAdmin({ reuseExisting: true })
 const browser = await launchBrowser()
@@ -138,7 +254,9 @@ try {
   await page.goto(`${FIXTURE}?page=table&table=deleted`)
   await page.getByRole('button', { name: 'Restore table' }).click()
   await page.getByTestId('table-screen').waitFor()
+  await gridJourneys(page)
   await context.close()
+  await phoneJourneys(browser)
   console.log(`Tables pictures taken: ${output}`)
 } finally {
   await browser.close()
