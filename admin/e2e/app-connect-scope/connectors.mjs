@@ -30,6 +30,8 @@ const openKeyForm = async (page, query = '', connector = 'odoo', label = 'Odoo w
 const labelled = (name) => new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( ?\\*)?$`)
 const fixtureCalls = (page) => page.evaluate(() => window.__appConnectScopeFixture.calls)
 const SUBDOMAIN_REFUSAL = 'Enter only the subdomain: letters, numbers and hyphens, without dots or https://.'
+const SERVER_NAME_REFUSAL = 'Enter only the server name, such as now-assist-mcp, without spaces or slashes.'
+const SERVICENOW_FIELDS = { instance: 'acme', serverName: 'now-assist-mcp' }
 try {
   admin = await startAdmin({ reuseExisting: false, env: { NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE: '1' } })
   browser = await launchBrowser()
@@ -245,6 +247,80 @@ try {
     assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/connect')).body,
       { scopeType: 'user', connectionFields: { companyId: '123145' } })
 
+    // ServiceNow is a remote MCP server at the person's own instance: Apps asks for the
+    // instance and the server name before connecting, and refuses a value that moves the address.
+    await page.goto(`${fixture}?view=connect&connector=servicenow`)
+    const snInstance = page.getByLabel(labelled('ServiceNow subdomain'))
+    const snServer = page.getByLabel(labelled('ServiceNow MCP server name'))
+    await snInstance.waitFor()
+    assert.equal(await snInstance.getAttribute('placeholder'), 'acme')
+    assert.equal(await snServer.getAttribute('placeholder'), 'now-assist-mcp')
+    await page.getByText('The name at the start of your ServiceNow address, before the first dot.', { exact: true }).waitFor()
+    await page.getByText('The name of the MCP server you set up in ServiceNow, such as now-assist-mcp.', { exact: true })
+      .waitFor()
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByText('Enter this to connect.', { exact: true }).first().waitFor()
+    await snInstance.fill('acme.service-now.com')
+    await snServer.fill('now-assist/mcp')
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByText(SUBDOMAIN_REFUSAL, { exact: true }).waitFor()
+    await page.getByText(SERVER_NAME_REFUSAL, { exact: true }).waitFor()
+    assert.equal((await fixtureCalls(page)).some((call) => call.path.endsWith('/connect')), false)
+    await capture(page, `servicenow-connect-refused-${width}`)
+    await snInstance.fill('Acme')
+    await snServer.fill('now-assist-mcp')
+    await capture(page, `servicenow-connect-dialog-${width}`)
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByTestId('app-connect-popup-blocked').waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/connect')).body,
+      { scopeType: 'user', connectionFields: SERVICENOW_FIELDS })
+    assert.match(await page.getByRole('link', { name: 'Open sign-in' }).getAttribute('href'),
+      /^https:\/\/acme\.service-now\.com\//)
+    // An existing connection at another address is named as that, not as a bad address.
+    await page.goto(`${fixture}?view=connect&connector=servicenow&failConnect=different`)
+    await snInstance.fill('acme')
+    await snServer.fill('now-assist-mcp')
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByText('ServiceNow is already connected here at a different address. To use this one, remove that '
+      + 'connection in Apps, then connect again.', { exact: true }).waitFor()
+    await capture(page, `servicenow-connect-different-${width}`)
+
+    // In a conversation the card asks for the same two fields before the sign-in.
+    await page.goto(`${fixture}?view=sign-in&connector=servicenow`)
+    await page.getByRole('button', { name: 'Connect ServiceNow', exact: true }).click()
+    const snCard = page.getByTestId('app-setup-sign-in-fields')
+    await snCard.waitFor()
+    await snCard.getByLabel(labelled('ServiceNow subdomain')).fill('acme')
+    await snCard.getByLabel(labelled('ServiceNow MCP server name')).fill('now-assist-mcp')
+    await capture(page, `servicenow-card-${width}`)
+    await snCard.getByRole('button', { name: 'Continue to ServiceNow sign-in', exact: true }).click()
+    await page.getByTestId('app-setup-popup-blocked').waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/begin')).body,
+      { catalogEntryId: 'b0c7e6d2-7e2a-4f1a-9c3e-0000000000a1', connectionFields: SERVICENOW_FIELDS })
+    await page.goto(`${fixture}?view=sign-in&connector=servicenow&failConnect=different`)
+    await page.getByRole('button', { name: 'Connect ServiceNow', exact: true }).click()
+    await snCard.getByLabel(labelled('ServiceNow subdomain')).fill('acme')
+    await snCard.getByLabel(labelled('ServiceNow MCP server name')).fill('now-assist-mcp')
+    await snCard.getByRole('button', { name: 'Continue to ServiceNow sign-in', exact: true }).click()
+    await snCard.getByText('ServiceNow is already connected here at a different address. Enter that address, or remove '
+      + 'the other connection in Apps first.', { exact: true }).first().waitFor()
+    await capture(page, `servicenow-card-different-${width}`)
+
+    // n8n signs in with a key: its address is asked first, then shown filled beside the key.
+    await page.goto(`${fixture}?view=connect&connector=n8n`)
+    await page.getByLabel(labelled('n8n server name')).fill('Automation.Example.com')
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByRole('button', { name: 'Add the key', exact: true }).click()
+    await page.getByLabel(labelled('API key or token')).fill('synthetic-n8n-token')
+    assert.equal(await page.getByLabel(labelled('n8n server name')).inputValue(), 'Automation.Example.com')
+    await page.getByRole('button', { name: 'Save key', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    const n8nCalls = await fixtureCalls(page)
+    assert.deepEqual(n8nCalls.find((call) => call.path.endsWith('/connect')).body,
+      { scopeType: 'user', connectionFields: { instanceHost: 'automation.example.com' } })
+    assert.deepEqual(n8nCalls.find((call) => call.path.endsWith('/secret')).body,
+      { secret: 'synthetic-n8n-token', shared: false, connectionFields: { instanceHost: 'automation.example.com' } })
+
     await page.goto(`${fixture}?view=connect&connector=google-analytics`)
     await page.getByTestId('app-connect-confirm').click()
     await page.getByTestId('app-connect-popup-blocked').waitFor()
@@ -252,7 +328,7 @@ try {
     assert.equal(await page.getByLabel(labelled('API key or token')).count(), 0)
     await context.close()
   }
-  console.log(`Verified connector shelf, Odoo, Freshdesk, Zendesk, WooCommerce and QuickBooks Online connection fields, and the Google OAuth doorway passed at ${widths.join(' and ')} px.`)
+  console.log(`Verified connector shelf, Odoo, Freshdesk, Zendesk, WooCommerce, QuickBooks Online, ServiceNow and n8n connection fields, and the Google OAuth doorway passed at ${widths.join(' and ')} px.`)
 } catch (error) {
   if (currentPage && !currentPage.isClosed()) {
     await capture(currentPage, 'connector-fixture-failure').catch(() => undefined)

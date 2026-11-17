@@ -317,7 +317,8 @@
     "clientRegistrationFailed": "Nepodařilo se zaregistrovat Nessie u aplikace {{app}}. Zkuste to znovu — pokud problém přetrvá, požádejte poskytovatele aplikace o povolení přihlášení třetích stran.",
     "clientApprovalRequired": "Aplikace {{app}} přijímá jen předem schválené přihlašovací klienty. Požádejte jejího poskytovatele o schválení Nessie a pak ji připojte znovu.",
     "connectionFailed": "Při připojování k aplikaci {{app}} se něco pokazilo. Nic se neuložilo. Zkuste to znovu.",
-    "connectionFieldsInvalid": "Nessie nemůže použít tuto adresu služby {{app}}. Zavřete okno, zkontrolujte adresu a připojte se znovu."
+    "connectionFieldsInvalid": "Nessie nemůže použít tuto adresu služby {{app}}. Zavřete okno, zkontrolujte adresu a připojte se znovu.",
+    "connectionAddressDifferent": "Služba {{app}} je tu už připojená na jiné adrese. Pokud chcete použít tuto, odeberte v Aplikacích to připojení a připojte se znovu."
   },
   "locked": {
     "title": "Uzamčené aplikace",
@@ -605,6 +606,27 @@
       "label": "ID firmy v {{app}}",
       "help": "Číslo, které {{app}} uvádí jako ID vaší firmy, například {{example}}.",
       "invalid": "Zadejte jen ID firmy, například {{example}}."
+    },
+    "different": "Služba {{app}} je tu už připojená na jiné adrese. Zadejte tu adresu, nebo nejdřív v Aplikacích odeberte druhé připojení.",
+    "mcp_url": {
+      "label": "Adresa MCP serveru služby {{app}}",
+      "help": "Zkopírujte celou adresu MCP serveru, kterou {{app}} ukazuje. Začíná https://.",
+      "invalid": "Zadejte celou adresu https://, kterou {{app}} ukazuje, bez hesla, ? a #."
+    },
+    "server_name": {
+      "label": "Název MCP serveru v {{app}}",
+      "help": "Název MCP serveru, který jste v {{app}} nastavili, například {{example}}.",
+      "invalid": "Zadejte jen název serveru, například {{example}}, bez mezer a lomítek."
+    },
+    "database_name": {
+      "label": "Databáze v {{app}}",
+      "help": "Databáze, ve které MCP server je, například {{example}}.",
+      "invalid": "Zadejte jen název databáze, například {{example}}, bez mezer a lomítek."
+    },
+    "schema_name": {
+      "label": "Schéma v {{app}}",
+      "help": "Schéma, ve kterém MCP server je, například {{example}}.",
+      "invalid": "Zadejte jen název schématu, například {{example}}, bez mezer a lomítek."
     }
   }
 }

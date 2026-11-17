@@ -25,8 +25,9 @@ export const connectionFieldHelp = (field: ConnectionField, appName: string): st
 const issueText = (field: ConnectionField | undefined, issue: ConnectionFieldIssue, appName: string): string =>
   issue.code === 'required' ? appText('fields.required')
     : issue.code === 'unreachable' ? appText('fields.unreachable')
-      : field ? appText(`fields.${field.kind}.invalid`, { app: appName, example: field.example })
-        : appText('fields.unknown')
+      : issue.code === 'different' ? appText('fields.different', { app: appName })
+        : field ? appText(`fields.${field.kind}.invalid`, { app: appName, example: field.example })
+          : appText('fields.unknown')
 
 const errorsFor = (
   fields: readonly ConnectionField[],

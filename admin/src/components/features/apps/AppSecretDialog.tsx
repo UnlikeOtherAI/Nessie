@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { ConnectionField } from '@nessie/schemas'
 
 import { useSetAppConnectionSecret } from '../../../facades/apps/connect-hooks'
@@ -18,6 +18,8 @@ type AppSecretDialogProps = {
   app: { slug?: string | null; displayName: string; connectionFields?: readonly ConnectionField[] }
   canShare: boolean
   connectionId: string | null
+  /** Values the person already typed for these fields, shown filled when the dialog opens. */
+  initialFieldValues?: Readonly<Record<string, string>>
   onClose: () => void
   onSaved: () => void
 }
@@ -28,10 +30,15 @@ const EMPTY_ERRORS: FormErrors = { fieldErrors: {}, formError: undefined }
  * Collects a pending app connection's key without exposing it after submit,
  * with the app's connection fields above it when it declares any.
  */
-export const AppSecretDialog = ({ app, canShare, connectionId, onClose, onSaved }: AppSecretDialogProps) => {
+export const AppSecretDialog = ({
+  app, canShare, connectionId, initialFieldValues, onClose, onSaved,
+}: AppSecretDialogProps) => {
   const setSecret = useSetAppConnectionSecret()
   const fields = app.connectionFields ?? []
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({})
+  useEffect(() => {
+    if (connectionId && initialFieldValues) setFieldValues({ ...initialFieldValues })
+  }, [connectionId, initialFieldValues])
   const [secret, setSecretValue] = useState('')
   // Deliberately NOT a `useTabParam` host (docs/navigation/overview.md §1, "Tab
   // hosts"): this strip is a field of a form inside a modal, not a section of

@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+
+import { mapOwnedCatalogFields, selectCatalogRemote } from '../src/owned-catalog/mapping.js'
+import { catalogMaterialDigest } from '../src/owned-catalog/material.js'
+import { OwnedCatalogEntrySchema, OwnedCatalogSchema } from '../src/owned-catalog/schema.js'
+import { connectionFieldSetOfTransport, presentAppSummary } from '../src/index.js'
+import { catalogFixture } from './owned-catalog-fixture.js'
+
+/**
+ * The owned catalogue's templated remote: a remote whose `url` is an address
+ * template, with the connection fields a person fills it from. The fixture is
+ * the ServiceNow entry the catalogue repository publishes, exactly as the
+ * plan writes it out (docs/plans/2026-11-17-supported-apps/overview.md).
+ */
+
+const servicenow = (): Record<string, unknown> => JSON.parse(readFileSync(
+  new URL('./fixtures/owned-catalog/servicenow-entry-v1.json', import.meta.url), 'utf8')) as Record<string, unknown>
+
+type RawRemote = { url: string; connectionFields?: Record<string, unknown>[] } & Record<string, unknown>
+const withRemote = (change: (remote: RawRemote) => RawRemote): unknown => {
+  const entry = servicenow()
+  const [remote] = entry.remotes as RawRemote[]
+  return { ...entry, remotes: [change(structuredClone(remote!))] }
+}
+const field = (key: string, kind: string, example: string, pattern = '^.+$') =>
+  ({ key, kind, pattern, example, required: true })
+
+test('a current-format catalogue still parses exactly as published', () => {
+  const raw = JSON.parse(catalogFixture('catalog')) as unknown
+  assert.deepEqual(OwnedCatalogSchema.parse(raw), raw)
+  const entry = OwnedCatalogEntrySchema.parse((raw as { entries: unknown[] }).entries[0])
+  assert.equal('connectionFields' in entry.remotes[0]!, false)
+  assert.deepEqual(mapOwnedCatalogFields(entry, selectCatalogRemote(entry)!).defaultTransportConfig,
+    { transport: 'http', url: 'https://mcp.example.com/weather' })
+  // A plain remote's url is still a credential-free HTTPS URL.
+  for (const url of ['http://mcp.example.com/x', 'https://user:pw@mcp.example.com/x', 'https://mcp.example.com/#x',
+    'mcp.example.com']) {
+    assert.equal(OwnedCatalogEntrySchema.safeParse(withRemote((remote) => {
+      const { connectionFields: _, ...plain } = remote
+      return { ...plain, url }
+    })).success, false, url)
+  }
+})
+
+test('the ServiceNow entry parses with its digest and projects to a usable remote row', () => {
+  const entry = OwnedCatalogEntrySchema.parse(servicenow())
+  assert.equal(catalogMaterialDigest(entry), entry.materialDigest)
+  const remote = selectCatalogRemote(entry)
+  assert.equal(remote?.id, 'instance-mcp-server')
+  const mapped = mapOwnedCatalogFields(entry, remote!)
+  assert.equal(mapped.protocol, 'http')
+  assert.equal(mapped.authMethod, 'oauth2')
+  // The template is kept with its fields and never as a dialable url.
+  assert.deepEqual(mapped.defaultTransportConfig, {
+    transport: 'http',
+    addressTemplate: 'https://{instance}.service-now.com/sncapps/mcp-server/mcp/{serverName}',
+    connectionFields: remote!.connectionFields,
+  })
+  assert.equal('url' in mapped.defaultTransportConfig, false)
+  const set = connectionFieldSetOfTransport(mapped.defaultTransportConfig)
+  assert.deepEqual(set.fields.map((each) => each.key), ['instance', 'serverName'])
+  assert.ok(set.remoteAddress)
+  // Apps and the card are told to ask for the fields before connecting.
+  const summary = presentAppSummary({
+    id: '00000000-0000-4000-8000-000000000001', slug: 'servicenow', name: 'servicenow', label: 'ServiceNow',
+    displayName: 'ServiceNow', description: mapped.description, shortDescription: mapped.shortDescription,
+    authMethod: 'oauth2', defaultTransportConfig: mapped.defaultTransportConfig, appSource: 'nessie_catalog',
+    featured: false, featuredOrder: null, primaryCategory: 'customer_support', categories: [], tags: [],
+    vendor: 'ServiceNow', iconUrl: null, distribution: 'remote', trustLevel: 'community', status: 'published',
+    aliases: [], integratedProducts: [], ownedCatalogId: null, nessieApproved: false, madeByNessie: false,
+    toolCount: null, resourceCount: null, promptCount: null,
+  } as never, { classification: undefined, connectionStatuses: [], locks: [], serverUnreachable: false } as never)
+  assert.equal(summary.fieldsBeforeConnect, true)
+  assert.deepEqual(summary.connectionFields?.map((each) => each.kind), ['subdomain', 'server_name'])
+})
+
+test('a template is refused when a field does not fill it, is unused, or could move the domain', () => {
+  const refused: Array<[string, (remote: RawRemote) => RawRemote]> = [
+    ['a placeholder no field fills', (remote) => ({ ...remote, url: `${remote.url}/{tenant}` })],
+    ['a field the address does not use', (remote) => ({
+      ...remote, connectionFields: [...remote.connectionFields!, field('region', 'subdomain', 'eu')],
+    })],
+    ['a host field inside a host', (remote) => ({
+      ...remote, url: 'https://{instance}.service-now.com/mcp', connectionFields: [field('instance', 'host', 'acme.example')],
+    })],
+    ['a subdomain after the first label', (remote) => ({
+      ...remote, url: 'https://api.{instance}.service-now.com/mcp/{serverName}',
+    })],
+    ['a subdomain before a bare top-level domain', (remote) => ({
+      ...remote, url: 'https://{instance}.com/mcp/{serverName}',
+    })],
+    ['two fields in one label', (remote) => ({
+      ...remote, url: 'https://{instance}{serverName}.service-now.com/mcp',
+    })],
+    ['a name inside the host', (remote) => ({
+      ...remote, url: 'https://{serverName}.service-now.com/mcp/{instance}',
+    })],
+    ['part of a path segment', (remote) => ({
+      ...remote, url: 'https://{instance}.service-now.com/mcp/server-{serverName}',
+    })],
+    ['a whole address with a path after it', (remote) => ({
+      ...remote, url: '{address}/mcp', connectionFields: [field('address', 'mcp_url', 'https://mcp.example.com/x')],
+    })],
+    ['an optional field', (remote) => ({
+      ...remote, connectionFields: [remote.connectionFields![0]!, { ...remote.connectionFields![1]!, required: false }],
+    })],
+    ['a field kind that is not part of an address', (remote) => ({
+      ...remote, url: 'https://{instance}.service-now.com/mcp/{login}',
+      connectionFields: [remote.connectionFields![0]!, field('login', 'username', 'alma')],
+    })],
+    ['no fields at all', (remote) => ({ ...remote, connectionFields: [] })],
+    ['a plain http address', (remote) => ({ ...remote, url: remote.url.replace('https://', 'http://') })],
+  ]
+  for (const [name, change] of refused) {
+    assert.equal(OwnedCatalogEntrySchema.safeParse(withRemote(change)).success, false, name)
+  }
+})
+
+test('a templated url without fields is still skipped, as before', () => {
+  const entry = OwnedCatalogEntrySchema.parse(withRemote((remote) => {
+    const { connectionFields: _, ...plain } = remote
+    return { ...plain, url: 'https://acme.service-now.com/mcp/{server-name}' }
+  }))
+  assert.equal(selectCatalogRemote(entry), null)
+})

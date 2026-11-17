@@ -317,7 +317,8 @@
     "clientRegistrationFailed": "Impossible d’enregistrer Nessie auprès de {{app}} pour vous connecter. Réessayez — si le problème persiste, demandez au fournisseur si la connexion par des services tiers est activée.",
     "clientApprovalRequired": "{{app}} accepte uniquement les clients de connexion préapprouvés. Demandez au fournisseur d’autoriser Nessie, puis reconnectez l’application.",
     "connectionFailed": "Une erreur s’est produite lors de la connexion à {{app}}. Rien n’a été enregistré. Réessayez.",
-    "connectionFieldsInvalid": "Nessie ne peut pas utiliser cette adresse {{app}}. Fermez cette fenêtre, vérifiez l’adresse et reconnectez-vous."
+    "connectionFieldsInvalid": "Nessie ne peut pas utiliser cette adresse {{app}}. Fermez cette fenêtre, vérifiez l’adresse et reconnectez-vous.",
+    "connectionAddressDifferent": "{{app}} est déjà connecté ici à une autre adresse. Pour utiliser celle-ci, supprimez cette connexion dans Applications, puis reconnectez-vous."
   },
   "locked": {
     "title": "Applications verrouillées",
@@ -604,6 +605,27 @@
       "label": "ID d’entreprise {{app}}",
       "help": "Le numéro que {{app}} affiche comme ID de votre entreprise, par exemple {{example}}.",
       "invalid": "Saisissez seulement l’ID d’entreprise, par exemple {{example}}."
+    },
+    "different": "{{app}} est déjà connecté ici à une autre adresse. Saisissez cette adresse, ou supprimez d’abord l’autre connexion dans Applications.",
+    "mcp_url": {
+      "label": "Adresse du serveur MCP {{app}}",
+      "help": "Copiez l’adresse complète que {{app}} affiche pour son serveur MCP. Elle commence par https://.",
+      "invalid": "Saisissez l’adresse https:// complète affichée par {{app}}, sans mot de passe, ? ni #."
+    },
+    "server_name": {
+      "label": "Nom du serveur MCP {{app}}",
+      "help": "Le nom du serveur MCP que vous avez configuré dans {{app}}, par exemple {{example}}.",
+      "invalid": "Saisissez seulement le nom du serveur, par exemple {{example}}, sans espaces ni barres obliques."
+    },
+    "database_name": {
+      "label": "Base de données {{app}}",
+      "help": "La base de données qui contient le serveur MCP, par exemple {{example}}.",
+      "invalid": "Saisissez seulement le nom de la base de données, par exemple {{example}}, sans espaces ni barres obliques."
+    },
+    "schema_name": {
+      "label": "Schéma {{app}}",
+      "help": "Le schéma qui contient le serveur MCP, par exemple {{example}}.",
+      "invalid": "Saisissez seulement le nom du schéma, par exemple {{example}}, sans espaces ni barres obliques."
     }
   }
 }
