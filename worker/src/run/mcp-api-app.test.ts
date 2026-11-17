@@ -76,7 +76,8 @@ test('an API app call runs in-process, is recorded as usage and stamps its scope
     ['https://api.search.brave.com/res/v1/web/search?q=nessie+works&count=3'])
   assert.equal(vendor.seen[0]?.headers['x-subscription-token'], 'vendor-key')
   assert.equal(vendor.seen[0]?.headers.authorization, undefined)
-  assert.deepEqual(consumedSources.list(), [{ scopeType: 'team', scopeId: 'team-1' }])
+  // The fixture resolves the person's own credential, so the output is theirs as well as the team's.
+  assert.deepEqual(consumedSources.list(), [{ scopeType: 'user', scopeId: 'user-1' }, { scopeType: 'team', scopeId: 'team-1' }])
 })
 
 test('a withdrawn grant stops an API app call before anything is sent or recorded', async () => {
