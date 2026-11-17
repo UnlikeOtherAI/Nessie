@@ -26,7 +26,9 @@ import { summarizeToolInput } from '../tool-util.js'
  *
  * Decided by the category each tool declares and the flag it carries, never
  * by its name, so a new email or browser tool is withheld the day it is added.
- * The same set is withheld from the run's catalogue and refused per call.
+ * Run setup decides it once (`runWorksForSupervisedMember`) and keeps it on the
+ * run context; the same set is withheld from the run's catalogue and refused
+ * per call from that answer.
  */
 
 export const SUPERVISED_MEMBER_WITHHELD_CATEGORIES: ReadonlySet<ToolCategoryId> = new Set([
@@ -64,14 +66,12 @@ export const runWorksForSupervisedMember = async (prisma: PrismaClient, run: Run
   })) !== null
 }
 
-/** Why a supervised member's run may not call this tool, or null. Reads only for a withheld tool. */
-export const supervisedRunRefusal = async (
-  prisma: PrismaClient,
-  run: RunPerson & { toolName: string },
-): Promise<string | null> =>
-  SUPERVISED_MEMBER_WITHHELD_TOOL_IDS.has(run.toolName) && await runWorksForSupervisedMember(prisma, run)
-    ? REFUSAL
-    : null
+/**
+ * Why this run may not call this tool, or null: a withheld tool, on a run that
+ * setup found to be working for a supervised member (`RunContext.supervisedMember`).
+ */
+export const supervisedRunRefusal = (toolName: string, supervisedMember: boolean | undefined): string | null =>
+  supervisedMember === true && SUPERVISED_MEMBER_WITHHELD_TOOL_IDS.has(toolName) ? REFUSAL : null
 
 /** A supervised member's run builds no connector toolset; a call that names one is refused. */
 export const supervisedMemberMcpToolset = (): McpToolset => ({

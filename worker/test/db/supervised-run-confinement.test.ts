@@ -50,15 +50,18 @@ databaseTest('a run for a supervised member is refused what reaches outside the 
   assert.equal(await runWorksForSupervisedMember(prisma, run(actorFor(child!.id), teamTwo!.id)), false)
   assert.equal(await runWorksForSupervisedMember(prisma, run(actorFor(parent!.id), teamOne!.id)), false)
 
+  // Setup's answer drives the per-call refusal.
+  const childRun = await runWorksForSupervisedMember(prisma, run(actorFor(child!.id), teamOne!.id))
+  const parentRun = await runWorksForSupervisedMember(prisma, run(actorFor(parent!.id), teamOne!.id))
   for (const toolName of ['browser_open', 'agent_create']) {
-    assert.ok(await supervisedRunRefusal(prisma, { ...run(actorFor(child!.id), teamOne!.id), toolName }), toolName)
-    assert.equal(await supervisedRunRefusal(prisma, { ...run(actorFor(parent!.id), teamOne!.id), toolName }), null)
+    assert.ok(supervisedRunRefusal(toolName, childRun), toolName)
+    assert.equal(supervisedRunRefusal(toolName, parentRun), null)
   }
-  assert.equal(await supervisedRunRefusal(prisma, { ...run(actorFor(child!.id), teamOne!.id), toolName: 'kb_page_read' }), null)
+  assert.equal(supervisedRunRefusal('kb_page_read', childRun), null)
 
   await writeMemberSupervision(prisma, {
     organizationId: organization.id, teamId: teamOne!.id, userId: child!.id, supervised: false,
     ageBand: null, updatedByUserId: parent!.id,
   })
-  assert.equal(await supervisedRunRefusal(prisma, { ...run(actorFor(child!.id), teamOne!.id), toolName: 'browser_open' }), null)
+  assert.equal(await runWorksForSupervisedMember(prisma, run(actorFor(child!.id), teamOne!.id)), false)
 })

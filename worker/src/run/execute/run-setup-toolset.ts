@@ -163,6 +163,8 @@ export const admitRunToolset = async (
         teamId: resolveRunTeamId({ channel: context.channel, actorContext: payload.actorContext }),
       }),
     )
+  // Kept on the run for the per-call refusal (`runToolConfinement`).
+  context.supervisedMember = supervisedMember
   const ticketWorkStanding = context.ticketWorkScope?.standing === true
   // Ordinary shared agents may receive project tools only when a real person
   // initiated this project-channel run (or a bounded durable peer request did),
