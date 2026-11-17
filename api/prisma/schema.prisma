@@ -4194,6 +4194,14 @@ model Agent {
   routingProfileId               String?                         @map("routing_profile_id") @db.Uuid
   avatarAttachmentId             String?                         @map("avatar_attachment_id") @db.Uuid
   avatarBackgroundColor          String?                         @map("avatar_background_color")
+  /// Where the portrait came from (`AgentAvatarOrigin`): `stock` is a copy of
+  /// a shop portrait that cost the team nothing, `generated` was drawn and
+  /// billed for this agent, `uploaded` is a person's own picture, which no
+  /// restyle replaces. Null with no portrait, or for one older than the field.
+  avatarOrigin                   String?                         @map("avatar_origin")
+  /// The style (`AgentAvatarStyle`) the portrait was drawn in, so a team
+  /// restyle redraws only what does not already match.
+  avatarStyle                    Json?                           @map("avatar_style")
   parentAgentId                  String?                         @map("parent_agent_id") @db.Uuid
   /// Stewardship — the person this agent belongs to, their "virtual employee".
   /// NOT the same concept as `Task.ownerUserId`, which is work assignment.
@@ -7075,10 +7083,32 @@ model AgentListing {
   publishedVersion AgentListingVersion?  @relation("AgentListingPublishedVersion", fields: [publishedVersionId], references: [id], onDelete: Restrict)
   versions         AgentListingVersion[] @relation("AgentListingVersions")
   installs         AgentListingInstall[]
+  portraits        AgentListingPortrait[]
 
   @@index([status, audience, category])
   @@index([organizationId, teamId])
   @@map("agent_listings")
+}
+
+/// A listing's portrait drawn once in one house style (`AGENT_AVATAR_PRESETS`,
+/// held by a CHECK), stored in the publishing organisation and copied into
+/// every install whose team draws in that style, at no charge to it
+/// (docs/standards/agent-portraits.md).
+model AgentListingPortrait {
+  id              String   @id @default(uuid()) @db.Uuid
+  listingId       String   @map("listing_id") @db.Uuid
+  preset          String
+  attachmentId    String   @map("attachment_id") @db.Uuid
+  /// The avatar palette colour the portrait was drawn on.
+  backgroundColor String   @map("background_color")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  listing    AgentListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  attachment Attachment   @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, preset])
+  @@index([attachmentId])
+  @@map("agent_listing_portraits")
 }
 
 /// One immutable prepared copy of the agent once published: its configuration
@@ -7682,7 +7712,8 @@ model Executor {
   project                Project?                        @relation(fields: [projectId], references: [id], onDelete: Restrict)
   pairingOwner           User                            @relation("ExecutorPairingOwner", fields: [pairingOwnerUserId], references: [id], onDelete: Restrict)
   enrollments            ExecutorEnrollment[]
-  pairingCodes           ExecutorPairingCode[]
+  pairingCodes           ExecutorPairingCode[] @relation("CreatedPairingConnection")
+  reusedPairingCodes     ExecutorPairingCode[] @relation("RetainedPairingConnection")
   capabilityRevisions    ExecutorCapabilityRevision[]
   privateAssignments     ExecutorPrivateAssignment[]
   teamAccess             ExecutorTeamAccess?
@@ -8708,11 +8739,15 @@ model ExecutorPairingCode {
   rejectedAt           DateTime? @map("rejected_at")
   claimDigest          String?   @map("claim_digest")
   executorId           String?   @map("executor_id") @db.Uuid
+  reusedAt             DateTime? @map("reused_at")
+  retainedExecutorId   String?   @map("retained_executor_id") @db.Uuid
   createdAt            DateTime  @default(now()) @map("created_at")
-  executor             Executor? @relation(fields: [executorId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  executor             Executor? @relation("CreatedPairingConnection", fields: [executorId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  retainedExecutor     Executor? @relation("RetainedPairingConnection", fields: [retainedExecutorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@index([expiresAt])
   @@index([fingerprint])
+  @@index([retainedExecutorId])
   @@map("executor_pairing_codes")
 }
 
@@ -10755,6 +10790,7 @@ model Attachment {
   deepWaterSourcesRuns ProductIntegrationRun[] @relation("ProductIntegrationRunSourcesFile")
   avatarForAgentListings        AgentListing[]        @relation("AgentListingAvatar")
   avatarForAgentListingVersions AgentListingVersion[] @relation("AgentListingVersionAvatar")
+  agentListingPortraits         AgentListingPortrait[]
   commsCustomerPictureFor       CommsStream?          @relation("CommsStreamCustomerPicture")
   kelpieJobImage                 KelpieJobImage?
   toolImageAttachment            ToolImageAttachment?

@@ -171,6 +171,18 @@
     }
   },
   "health": {
+    "portraits": {
+      "title": "Portraits des agents",
+      "description": "Redessine une seule fois le portrait de chaque agent dans le style de son équipe et dessine les portraits qui manquent encore aux annonces de la boutique d’agents. Les images importées par des personnes sont conservées. Les dessins sont facturés à l’équipe dans laquelle vous travaillez.",
+      "agents": "Agents à redessiner",
+      "listings": "Portraits de la boutique à dessiner",
+      "kept": "Conservés tels quels",
+      "redraw": "Tout redessiner",
+      "started": "Le redessin a commencé. Chaque portrait change dès qu’il est prêt.",
+      "failed": "Impossible de lancer le redessin. Réessayez.",
+      "confirmTitle": "Redessiner le portrait de tous les agents ?",
+      "confirmBody": "{{agents}} portraits d’agents et {{listings}} portraits de la boutique seront dessinés et facturés à l’équipe dans laquelle vous travaillez."
+    },
     "refresh": "Actualiser",
     "title": "État du système",
     "description": "Les métriques du worker et de la file couvrent tout le déploiement. Les messages en échec sont limités à votre organisation.",

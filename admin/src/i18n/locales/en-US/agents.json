@@ -101,7 +101,6 @@
   },
   "avatar": {
     "chooseImage": "Choose an image file to use as this avatar.",
-    "saveStyleFailed": "Failed to save the style",
     "editNamed": "Edit {{name}} avatar",
     "change": "Change avatar",
     "namedTitle": "{{name}} avatar",
@@ -109,8 +108,6 @@
     "saving": "Saving…",
     "useThis": "Use this",
     "style": "Portrait style",
-    "stylePlaceholder": "Cartoon, photographic, flat illustration…",
-    "styleHelp": "Saved when you generate, and used for every agent portrait after that — here and in the Agent Designer.",
     "describe": "Describe the avatar",
     "promptPlaceholder": "Anything specific to this one picture (optional)",
     "generating": "Generating…",
@@ -133,7 +130,14 @@
     "saveFailed": "Failed to save avatar",
     "generateFailed": "Failed to generate a headshot",
     "replaceFailed": "Failed to replace avatar",
-    "removeFailed": "Failed to remove avatar"
+    "removeFailed": "Failed to remove avatar",
+    "teamStyleOption": "Team style: {{style}}",
+    "ownStyleOption": "Your saved style: {{style}}",
+    "oneOffHelp": "Choosing another style changes this portrait only.",
+    "openTeamStyle": "Portrait style settings",
+    "costNote": "Each drawing is charged to your team. Uploading a picture is free.",
+    "organisationStyleOption": "Organization style: {{style}}",
+    "lockedHelp": "New portraits are drawn in this style."
   },
   "documents": {
     "projectedReadOnly": "This app-provided agent’s required files are code-owned and read-only.",
