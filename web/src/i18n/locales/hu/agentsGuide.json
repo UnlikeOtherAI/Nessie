@@ -180,6 +180,7 @@
     ],
     "notes": [
       "Szintet választ, soha nem név szerint modellt. Azok, akik a Nessie-t üzemeltetik, választják ki az egyes szintek mögötti modellt és azt, mennyire gondolkodik keményen. Ha ezt megváltoztatják, az ügynöke az új modellt a következő futtatásától használja.",
+      "Claude a következtetési ráfordítás legalacsonyabb beállításánál is gondolkodhat.",
       "A szintek mögötti modellek attól is függnek, hol engedélyezi a szervezete a modelljei futtatását; lásd: <residency>Hol futnak a szervezete modelljei</residency>.",
       "Ha egy ügynököt már meglévő MI-előfizetésén szeretne futtatni, csatlakoztassa a <strong>Csatlakoztatott fiókok</strong> menüpontban. Egy ügynök saját számítógépen futó modellen is futhat; lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
       "Ha nincs beállítva modell arra a helyre, ahol a csapat modelljei futhatnak, a modellmező ezt jelzi. Válasszon egyet a saját modelljei közül, vagy kérje meg a tulajdonost vagy adminisztrátort, hogy változtassa meg, hol futnak a modellek.",

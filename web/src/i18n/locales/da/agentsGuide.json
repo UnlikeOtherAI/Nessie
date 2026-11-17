@@ -180,6 +180,7 @@
     ],
     "notes": [
       "Du vælger et niveau, aldrig en model ved navn. De personer, der driver Nessie, vælger modellen bag hvert niveau og hvor hårdt den tænker. Når de ændrer det, bruger din agent den nye model fra sin næste kørsel.",
+      "Claude kan stadig tænke ved den laveste indstilling for ræsonneringsindsats.",
       "Modellerne bag niveauerne afhænger også af, hvor din organisation lader sine modeller køre; se <residency>Hvor din organisations modeller kører</residency>.",
       "For at køre en agent på en AI-plan, du allerede betaler for, forbinder du den under <strong>Forbundne konti</strong>. En agent kan også køre på en model på din egen computer; se <localModels>AI-modeller på dine computere</localModels>.",
       "Hvis der ikke er sat en model op for, hvor dit teams modeller må køre, siger modelfeltet det. Vælg en af dine egne modeller, eller bed en ejer eller administrator om at ændre, hvor modeller kører.",

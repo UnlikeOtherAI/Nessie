@@ -180,6 +180,7 @@
     ],
     "notes": [
       "Anda memilih tingkat, tidak pernah model menurut nama. Orang yang menjalankan Nessie memilih model di balik setiap tingkat dan seberapa keras ia berpikir. Ketika mereka mengubahnya, agen Anda memakai model baru mulai dari eksekusi berikutnya.",
+      "Claude tetap dapat berpikir pada pengaturan upaya penalaran terendah.",
       "Model di balik tingkat juga bergantung pada tempat organisasi Anda mengizinkan modelnya berjalan; lihat <residency>Tempat model organisasi Anda berjalan</residency>.",
       "Untuk menjalankan agen dengan paket AI yang sudah Anda bayar, hubungkan di <strong>Akun terhubung</strong>. Agen juga dapat berjalan dengan model di komputer Anda sendiri; lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
       "Jika tidak ada model yang disiapkan untuk tempat model tim Anda boleh berjalan, kolom model akan menyebutkan hal itu. Pilih salah satu model Anda sendiri, atau minta pemilik atau admin untuk mengubah tempat model berjalan.",

@@ -180,6 +180,7 @@
     ],
     "notes": [
       "Tries un nivell, mai un model pel seu nom. Les persones que executen Nessie trien el model que hi ha darrere de cada nivell i com de fort pensa. Quan el canvien, el teu agent fa servir el model nou des de la seva propera execució.",
+      "Claude pot continuar pensant fins i tot amb el nivell més baix d’esforç de raonament.",
       "Els models darrere dels nivells també depenen d’on permet la teva organització que s’executin els seus models; consulta <residency>On s’executen els models de la teva organització</residency>.",
       "Per executar un agent amb un pla d’IA que ja pagues, enllaça’l a <strong>Comptes connectats</strong>. Un agent també pot executar-se en un model del teu propi ordinador; consulta <localModels>Models d’IA als teus ordinadors</localModels>.",
       "Si no hi ha cap model configurat per al lloc on poden executar-se els models del teu equip, el camp de model ho indica. Tria un dels teus propis models, o demana a un propietari o administrador que canviï on s’executen els models.",

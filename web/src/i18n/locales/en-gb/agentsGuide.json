@@ -180,6 +180,7 @@
     ],
     "notes": [
       "You pick a level, never a model by name. The people who run Nessie choose the model behind each level and how hard it thinks. When they change it, your agent uses the new model from its next run.",
+      "Claude may still think at the lowest reasoning effort setting.",
       "The models behind the levels also depend on where your organisation lets its models run; see <residency>Where your organisation’s models run</residency>.",
       "To run an agent on an AI plan you already pay for, link it in <strong>Connected accounts</strong>. An agent can also run on a model on your own computer; see <localModels>AI models on your own computers</localModels>.",
       "If no model is set up for where your team’s models may run, the model field says so. Choose one of your own models, or ask an owner or admin to change where models run.",

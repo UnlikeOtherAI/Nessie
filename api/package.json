@@ -225,7 +225,8 @@
     "test:board-research": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/board-research-local-postgres.test.ts test/personal-inference-admission.test.ts test/deepcrm-agent-tools-postgres.test.ts test/trigger-config-identity.test.ts test/trigger-config-refusal-routes.test.ts",
     "test:executor-session-starts": "node --test --test-concurrency=1 --import tsx test/executor-session-starts-postgres.test.ts",
     "test:agent-owner-source": "node --test --test-concurrency=1 --import tsx test/agent-create-followup-authority-postgres.test.ts test/private-agent-conversation-db.test.ts test/private-agent-conversation-route-postgres.test.ts",
-    "test:website-chat-localization": "node --test --import tsx test/website-chat-localization.test.ts"
+    "test:website-chat-localization": "node --test --import tsx test/website-chat-localization.test.ts",
+    "test:model-ladder": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/inference-model-test.test.ts test/ledger-agent-model-catalog.test.ts test/inference-model-catalog-routes.test.ts test/model-tiers-routes-postgres.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1124.0",

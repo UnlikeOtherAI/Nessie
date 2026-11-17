@@ -7,7 +7,8 @@ import type {
 import { rejectServerCodex } from './codex.js'
 import { createGrokConnector } from './grok.js'
 import { createKimiConnector } from './kimi.js'
-import { createLedgerOpenAiConnector, usesLedgerResponses } from './ledger-openai.js'
+import { createLedgerClaudeConnector } from './ledger-claude.js'
+import { createLedgerOpenAiConnector, usesLedgerMessages, usesLedgerResponses } from './ledger-openai.js'
 import { createOpenAiLikeConnector } from './openai.js'
 
 export const createConnectorRegistry = (): ConnectorRegistry => {
@@ -26,7 +27,9 @@ export const createConnectorRegistry = (): ConnectorRegistry => {
       : createOpenAiLikeConnector('openai', config)],
     [
       'openai-compatible',
-      (config) => createOpenAiLikeConnector('openai-compatible', config),
+      (config) => usesLedgerMessages(config)
+        ? createLedgerClaudeConnector(config)
+        : createOpenAiLikeConnector('openai-compatible', config),
     ],
   ])
 

@@ -180,6 +180,7 @@
     ],
     "notes": [
       "Sie wählen eine Stufe, nie ein Modell beim Namen. Die Betreiber von Nessie wählen das Modell hinter jeder Stufe und wie gründlich es denkt. Wenn sie es ändern, nutzt Ihr Agent ab dem nächsten Lauf das neue Modell.",
+      "Claude kann auch bei der niedrigsten Einstellung für den Denkaufwand nachdenken.",
       "Welche Modelle hinter den Stufen stehen, hängt auch davon ab, wo Ihre Organisation ihre Modelle laufen lässt; siehe <residency>Wo die Modelle Ihrer Organisation laufen</residency>.",
       "Um einen Agenten über ein KI-Abo laufen zu lassen, das Sie bereits bezahlen, verbinden Sie es unter <strong>Verbundene Konten</strong>. Ein Agent kann auch mit einem Modell auf Ihrem eigenen Computer laufen; siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>.",
       "Ist für den Ort, an dem die Modelle Ihres Teams laufen dürfen, kein Modell eingerichtet, sagt das Modellfeld das. Wählen Sie eines Ihrer eigenen Modelle oder bitten Sie einen Inhaber oder Administrator, festzulegen, wo Modelle laufen.",

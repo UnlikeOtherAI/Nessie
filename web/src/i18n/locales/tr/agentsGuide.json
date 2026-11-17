@@ -180,6 +180,7 @@
     ],
     "notes": [
       "Düzeyleri seçersiniz, asla adıyla bir modeli değil. Nessie’yi işleten kişiler her düzeyin arkasındaki modeli ve ne kadar zorlu düşüneceğini seçer. Değiştirdiklerinde ajanınız bir sonraki çalıştırmasından itibaren yeni modeli kullanır.",
+      "Claude, akıl yürütme çabası en düşük düzeye ayarlandığında bile düşünebilir.",
       "Düzeylerin arkasındaki modeller, kuruluşunuzun modellerinin nerede çalışmasına izin verdiğine de bağlıdır; bkz. <residency>Kuruluşunuzun modelleri nerede çalışır</residency>.",
       "Zaten ödediğiniz bir yapay zekâ planı üzerinde bir ajanı çalıştırmak için onu <strong>Bağlı hesaplar</strong>’da bağlayın. Bir ajan, kendi bilgisayarınızdaki bir model üzerinde de çalışabilir; bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
       "Modellerin çalışabileceği yer için bir model ayarlanmamışsa model alanı bunu söyler. Kendi modellerinizden birini seçin ya da bir sahibi ya da yöneticiden modellerin nerede çalıştığını değiştirmesini isteyin.",

@@ -180,6 +180,7 @@
     ],
     "notes": [
       "Eliges un nivel, nunca un modelo por su nombre. Quienes gestionan Nessie eligen el modelo que hay detrás de cada nivel y cuánto piensa. Cuando lo cambian, tu agente usa el modelo nuevo desde su próxima ejecución.",
+      "Claude puede pensar incluso con el nivel más bajo de esfuerzo de razonamiento.",
       "Los modelos detrás de los niveles también dependen de dónde permita tu organización que se ejecuten sus modelos; consulta <residency>Dónde se ejecutan los modelos de tu organización</residency>.",
       "Para ejecutar un agente con un plan de IA que ya pagas, conéctalo en <strong>Cuentas conectadas</strong>. Un agente también puede ejecutarse en un modelo de tu propio ordenador; consulta <localModels>modelos de IA en tus propios ordenadores</localModels>.",
       "Si no hay ningún modelo configurado para el lugar donde pueden ejecutarse los modelos de tu equipo, el campo de modelo lo indica. Elige uno de tus propios modelos o pide a un propietario o administrador que cambie dónde se ejecutan los modelos.",
