@@ -178,10 +178,13 @@ before the final pull request.
 - Native strings (`family/n9-strings`, written on Minis): the mobile test
   suite passes with them (271 tests, 270 pass) and the connection-recovery
   journey passes. Still owed: a look at the update prompt in both apps.
-- The direct iOS installer (`docs/testing/ios-device-updates.md`) accepts only
-  `com.unlikeotherai.nessie`. Nessie Family was installed on Ondrej's iPhone
-  and iPad with `devicectl` on 17 November; the installer needs to learn the
-  second app before the next install.
+- Native sign-in (`family/w2-native-auth`, written on the Mac), with
+  `DATABASE_URL` exported: `pnpm exec turbo run typecheck lint --filter=@nessie/api
+  --filter=@nessie/admin --filter=@nessie/schemas`, `pnpm --filter @nessie/api
+  test:family-address`, `cd api && node --test --import tsx
+  test/uoa-team-sign-in.test.ts`, `pnpm --filter @nessie/admin test` and root
+  `pnpm lint`. Then, deployed, a family sign-in from the app on a device, and
+  the signed release APK (the keychain asked for approval on the Mac).
 - The connection-recovery instructions' `pnpm --dir tmp/recovery-web add …`
   step rewrites the root `pnpm-lock.yaml` when run inside a worktree. Not
   caused by this work; the instruction needs correcting.
@@ -224,11 +227,6 @@ Things a finished tranche left for a later one. The tranche named picks it up.
   a member can be supervised. Member rules applies it.
 - Chat: the composer shows the work controls (channel mention, search,
   translate). Home keeps mention, emoji, attach and voice for a family.
-- Sign-in: `family.nessie.works/app/login` shows the work sign-in screen
-  ("Nessie", the work headline, seven languages). Setup gives the family
-  address its own: the family logo, family words, English and Czech.
-- Native: the native shell's screen tracking (`nessie:screen`,
-  `screenSections`) knows only work sections. Next native tranche.
 - Create dialog: the selected-tab highlight does not sit under "Family".
   Me fixes it.
 
@@ -679,3 +677,42 @@ shell's `onSelectAgent` is read null-safely ("Open activity" hides without it).
 this chat" notice shows directly below the chat's header, from the shared
 surface (`FamilyConversation.tsx`). Member rules: what a child may add is
 narrowed in `newChatChoices` (`new-chat.ts`) and nowhere else.
+
+### Wave 2: Native sign-in
+
+Branch `family/w2-native-auth`, on the Mac. Contract:
+[native shell](../../navigation/native-shell.md#native-sign-in-callback).
+
+**Callback per app.** `AUTH_CALLBACK_URL` (`mobile/src/app-variant.ts`, from
+the variant's `scheme`) is `nessie://auth/callback` or
+`nessie-family://auth/callback`. The shell publishes it as `authCallbackUrl`;
+the admin's `nativeAuthRedirectUri()` asks for it and names it as `callbackUrl`
+in `nessie:external-auth`; the auth session waits for exactly that, and a page
+naming none (live web before this deploy) gets `nessie://` as before. The API
+registers `familyNativeSignInRedirectUrl()` (from `INTERFACE_NATIVE_APP_SCHEMES`
+in `@nessie/schemas`) beside the family web sign-in. An own-scheme callback the
+OS opens the app with is queued too.
+
+**The family app is the family address.** The page skips the host lookup on the
+shell's own origin, so the family app got basename `/` and the work sign-in.
+The shell now publishes `app` (`family`); `nativeInterfaceApp()` gives the page
+the family interface app (basename `/app`, family manifest) and the family
+sign-in brand. iOS skipped nothing: its cached admin release read the pointer
+at the host root, the family website, and fell into connection recovery; the
+cache is now used only when the admin owns the origin. A new family's
+`/family/setup` is an in-app route in the native shell, so it follows the
+basename.
+
+**Also:** `nessie:screen` accepts the family sections (`SCREEN_SECTIONS`);
+recovery reloads stay under `/app`; the Android dictation keyboard opens its
+own app's scheme; `build-android.mjs` follows the variant; the installer knows
+`works.nessie.family`; the family app has its own iOS build number (26).
+
+**Seen.** Simulator: build 26 loads the live address beside Nessie; the live
+admin (pre-deploy) shows "not found" under `/app` with work tabs, the bug
+fixed here. `nessie-family://auth/callback` resolves only to
+`works.nessie.family`. Android emulator, Nessie installed: the family app
+resolves `nessie-family://auth/callback` alone, receives it and its page
+answers it ("Sign-in expired", no pending sign-in). Devices: iPhone and iPad
+have 0.1.3 (26).
+
