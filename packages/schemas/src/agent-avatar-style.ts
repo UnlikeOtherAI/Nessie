@@ -3,8 +3,9 @@ import { z } from 'zod'
 /**
  * The look a team wants its agents' portraits drawn in.
  *
- * Five house styles plus Custom. Each house style fixes a kind of character
- * and a technique (illustrated human colleagues, cut-paper woodland animals,
+ * Six house styles plus Custom. Each house style fixes a kind of character
+ * and a technique (illustrated human colleagues, photographed human
+ * colleagues, cut-paper woodland animals,
  * screen-printed retro robots, handmade living desk objects, little lake
  * creatures); the agent's own role still decides who the character is and the
  * one small prop that hints at its work. Custom carries the person's own words,
@@ -21,6 +22,7 @@ export const AGENT_AVATAR_STYLE_SETTING_KEY = 'agentAvatar.style'
 /** The house styles, in the order the picker shows them. */
 export const AGENT_AVATAR_PRESETS = [
   'friendly-professionals',
+  'photo-professionals',
   'woodland-guides',
   'retro-helpers',
   'enchanted-desk',

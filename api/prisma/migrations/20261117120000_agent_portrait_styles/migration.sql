@@ -19,7 +19,8 @@ CREATE TABLE "agent_listing_portraits" (
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "agent_listing_portraits_pkey" PRIMARY KEY ("id"),
     CONSTRAINT "agent_listing_portraits_preset_known" CHECK ("preset" IN (
-      'friendly-professionals', 'woodland-guides', 'retro-helpers', 'enchanted-desk', 'little-nessies'
+      'friendly-professionals', 'photo-professionals', 'woodland-guides', 'retro-helpers', 'enchanted-desk',
+      'little-nessies'
     ))
 );
 CREATE UNIQUE INDEX "agent_listing_portraits_listing_id_preset_key" ON "agent_listing_portraits"("listing_id", "preset");

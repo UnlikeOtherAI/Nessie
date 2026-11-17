@@ -30,6 +30,11 @@ const PRESET_STYLE: Record<AgentAvatarPreset, string> = {
     'Warm expressive human features, clear eyes, natural smile, elegant simplified shapes, soft cel shading, beautiful restrained muted colours.',
     'A capable adult, not a child and not a mascot. Not a 3D toy and not photorealistic.',
   ].join(' '),
+  'photo-professionals': [
+    'A photorealistic professional portrait photograph of an original fictional adult person, never a real or famous person, shown head and shoulders.',
+    'Natural skin texture, soft flattering studio key light with gentle fill, shallow depth of field, true-to-life colours and a genuine relaxed smile, with the background as a seamless studio backdrop.',
+    'A capable adult, never a child. Not an illustration, not a cartoon and not a 3D render.',
+  ].join(' '),
   'woodland-guides': [
     'A charming original woodland animal colleague, a compact full character, in layered cut-paper storybook illustration.',
     'Visible paper fibres and finely cut overlapping edges, restrained flat gouache colours, a bold graphic animal silhouette, simple expressive eyes and a friendly face.',
@@ -102,7 +107,7 @@ const randomPick: Pick = (values) => values[randomInt(values.length)]!
 
 /** Whether a style can draw a person, which is when appearance and gender apply. */
 const mayDrawHuman = (style: AgentAvatarStyle): boolean =>
-  style.preset === 'friendly-professionals' || style.preset === 'custom'
+  style.preset === 'friendly-professionals' || style.preset === 'photo-professionals' || style.preset === 'custom'
 
 /**
  * The variety for one portrait. Exported with an injectable chooser so a test
