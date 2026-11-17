@@ -19,7 +19,8 @@
     "heading": "Connect a team",
     "intro": "Use the code shown in the app to add this computer to the intended team in Nessie. Review access before letting agents work. For an enterprise server with a custom address, copy the address shown under Admin › Computers.",
     "permissions": "A new team may run apps from UnlikeOtherAI, Claude Code, Codex and T3 Code; any other program asks you on the computer first, where you answer Allow once, Always allow or Don’t allow. Every local app installed on the computer is usable unless you switch it off. Folders, programs, websites and local apps are set only on this computer, under Access, and Nessie cannot change them. Nessie decides which people and agents in the team may use it. Changes apply at once, without restarting.",
-    "next": "Next, give it work: <development>Development</development> shows how to let an agent use the computer, send it tickets and answer its coding sessions. To run agents on Codex, Claude Code or a model you host there, see <localModels>AI models on your own computers</localModels>."
+    "next": "Next, give it work: <development>Development</development> shows how to let an agent use the computer, send it tickets and answer its coding sessions. To run agents on Codex, Claude Code or a model you host there, see <localModels>AI models on your own computers</localModels>.",
+    "recovery": "Adding the same team again keeps its existing connection and permissions. Cancellation finishes automatically after the connection returns. On Windows, Claude Code and Codex installed through npm are detected automatically."
   },
   "startupHeading": "Startup, status and updates"
 }

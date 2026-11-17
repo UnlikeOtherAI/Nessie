@@ -11,6 +11,10 @@ export const sendExecutorError = (reply: FastifyReply, error: unknown): boolean 
     return true
   }
   if (!(error instanceof ExecutorError)) return false
+  if (error.code === 'EXECUTOR_PAIRING_CONNECTION_INACTIVE') {
+    sendApiError(reply, 410, error.code, error.message)
+    return true
+  }
   if (error.code === 'RETAINED_IMPORT_UNAVAILABLE') {
     sendApiError(reply, 503, error.code, error.message)
     return true
