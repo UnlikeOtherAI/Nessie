@@ -120,14 +120,14 @@ databaseTest('a handler creates a linked ticket, its file is copied, and a retry
   })
 })
 
-databaseTest('someone who does not handle the conversation cannot create from it or open it from the ticket', async () => {
-  await withMetaFixture(async (fixture) => {
+databaseTest('someone who only reads the conversation cannot create from it, and another organisation learns nothing', async () => {
+  await withMetaFixture(async (fixture, addOrganization) => {
     const seeded = await seed(fixture)
     const { files } = fakeFiles(fixture)
-    // In the team and the project, but granted on none of the conversation's channels.
-    const outsider = actor(fixture.organizationId, fixture.outsiderId, fixture.teamId)
+    // An organisation admin in the team reads every channel, but handles none of them.
+    const reader = actor(fixture.organizationId, fixture.outsiderId, fixture.teamId)
     await assert.rejects(
-      createConversationTicket({ prisma: fixture.prisma, fileService: files }, outsider, seeded.conversationId,
+      createConversationTicket({ prisma: fixture.prisma, fileService: files }, reader, seeded.conversationId,
         ticketBody(seeded), { accessibleProjectIds: [seeded.projectId] }),
       (error: unknown) => error instanceof CommsTicketError && error.status === 404,
     )
@@ -136,8 +136,14 @@ databaseTest('someone who does not handle the conversation cannot create from it
     const body = ticketBody(seeded)
     await createConversationTicket({ prisma: fixture.prisma, fileService: files }, member, seeded.conversationId,
       body, { accessibleProjectIds: [seeded.projectId] })
-    assert.deepEqual(await taskClientConversation(fixture.prisma, outsider, body.requestId),
-      { conversationId: seeded.conversationId, readable: false })
+    // The reader may open the conversation from the ticket; nobody elsewhere hears of it.
+    assert.deepEqual(await taskClientConversation(fixture.prisma, reader, body.requestId),
+      { conversationId: seeded.conversationId, readable: true })
+    const other = await addOrganization()
+    const stranger = actor(other.organizationId, other.adminId, other.teamId)
+    assert.equal(await taskClientConversation(fixture.prisma, stranger, body.requestId), null)
+    await assert.rejects(listConversationTickets(fixture.prisma, stranger, seeded.conversationId),
+      (error: unknown) => error instanceof CommsTicketError && error.status === 404)
   })
 })
 
