@@ -228,6 +228,20 @@ Things a finished tranche left for a later one. The tranche named picks it up.
   API's sign-in config) still shows the work mark, and the native family app
   does not show the family sign-in screen. Native sign-in covers the app;
   Setup covers the hosted page.
+- Supervision: the reader opens in a dialog from Admin › People. Parents
+  places the same component (`SupervisedConversationsReader`) as a screen of
+  its own.
+- Supervision: the supervision layer of the helper instructions is not added
+  to a run for a supervised member. Member rules adds it, with the age band.
+- Supervision: an agent working for a supervised member loses the whole
+  email and calendar category, so a child's helper cannot read the family's
+  week. Member rules keeps reading the calendar and withholds the rest.
+- Supervision: files attached in a readable conversation are not served to
+  supervisors, and what agents remembered comes from Nessie's own store, not
+  from the memory service. Parents closes both.
+- Supervision: the live role check for a team bound to the sign-in service
+  ran against neither the service nor a fake of it. The orchestrator's final
+  journey covers it.
 - Native: the native shell's screen tracking (`nessie:screen`,
   `screenSections`) knows only work sections. Next native tranche.
 - Create dialog: the selected-tab highlight does not sit under "Family".
