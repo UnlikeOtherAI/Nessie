@@ -89,6 +89,7 @@ export const registerWorkerCoreSubscriptions = (deps: WorkerCoreSubscriptionDeps
     runnerLabelPrefix,
     subscribe,
     subscriptionSecrets,
+    teamData,
   } = deps
   // The same condition `index.ts` uses to sign every model call: a signer is
   // configured and the model routes through Ledger. Under it, a background
@@ -158,6 +159,7 @@ subscribe(
         realtimeTransport,
         searchConfig: { modelClient, pool },
         subscriptionSecrets,
+        teamData,
       },
       payload,
       { attempt: job.attempt, maxAttempts: job.maxAttempts },
@@ -196,6 +198,7 @@ subscribe(
         realtimeTransport,
         searchConfig: { modelClient, pool },
         subscriptionSecrets,
+        teamData,
       },
       payload,
     )
