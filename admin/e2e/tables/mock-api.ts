@@ -103,7 +103,8 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
         return ok(detail(table.id))
       }
       if (rest === '' && method === 'DELETE') {
-        tables.set(table.id, { ...table, deletedAt: new Date().toISOString(), deletedBy: ASHA.actor, deletedByDisplay: ASHA })
+        tables.set(table.id, { ...table, deletedAt: new Date().toISOString(), deletedBy: ASHA.actor,
+          deletedByDisplay: ASHA })
         return ok(detail(table.id))
       }
       if (rest === '/restore' && method === 'POST') {
