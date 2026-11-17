@@ -120,7 +120,9 @@ export function Price() {
   )
 }
 
-const questionOrder = ['age', 'email', 'know', 'private', 'outside', 'usage', 'languages', 'work'] as const
+const questionOrder = [
+  'age', 'email', 'know', 'private', 'outside', 'relatives', 'usage', 'languages', 'work',
+] as const
 
 export function Questions() {
   const copy = useCopy('family').faq
