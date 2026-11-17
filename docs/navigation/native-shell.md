@@ -687,9 +687,30 @@ rail as desktop. This supersedes the fixed-order presentation above only on
 updated shells; older installations keep their accepted fixed tabs. See
 [Appearance navigation](../testing/appearance-navigation.md) for persistence and checks.
 
-Tab-list acceptance does not extend `nessie:screen`: its section validator and
-the shell's advertised `screenSections` still recognize work sections only.
-Family screen-message support remains a separate native integration requirement.
+`nessie:screen` accepts the same closed lists: `SCREEN_SECTIONS` in
+`mobile/src/lib/navigation-tabs.ts` is the work sections, Finance, Computers and
+the nine family ids, and it is both what `isScreenMessage` accepts and what the
+shell advertises as `screenSections`. A family screen therefore updates the
+native title and Back and selects its family tab. Shells older than this list
+discard family sections, as before.
+
+### Native sign-in callback
+
+Each app owns only its own URL scheme, so each signs in through its own
+callback: `nessie://auth/callback` for Nessie, `nessie-family://auth/callback`
+for Nessie Family. `AUTH_CALLBACK_URL` (`mobile/src/app-variant.ts`, from the
+variant's `scheme`) is published as `window.__nessieNativeShell.authCallbackUrl`.
+The admin's `nativeAuthRedirectUri()` asks the provider for that value (a shell
+that publishes none is the Nessie app) and sends it as `callbackUrl` with
+`nessie:external-auth`; the shell's auth session waits for exactly that
+callback, and a message without one is from a page older than per-app sign-in,
+which asked for `nessie://auth/callback`. The API registers the family app's
+callback beside the family address (`familyNativeSignInRedirectUrl`, from
+`INTERFACE_NATIVE_APP_SCHEMES` in `@nessie/schemas`). A callback the operating
+system opens the app with outside the auth session (Android restarting the app
+behind Custom Tabs) is queued the same way; the admin's callback hub drops one
+it has already completed. The shell's recovery reload stays under the entry
+address's folder (`/app` for the family app).
 
 Native chrome strings use the seven matching catalogs at
 `mobile/src/i18n/locales/<language>/native.json` and
