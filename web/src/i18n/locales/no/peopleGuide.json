@@ -1,0 +1,80 @@
+{
+  "intro": "Personer viser hvem som er i teamet du jobber i. Derfra inviterer du en ny person og følger invitasjoner som fortsatt venter. Eiere og administratorer i organisasjonen administrerer også alle i organisasjonen på samme side.",
+  "sections": {
+    "where": {
+      "title": "Slik finner du det",
+      "items": [
+        "<strong>Admin</strong> i den venstre menyen → <strong>Personer</strong>.",
+        "<strong>Admin</strong> → <strong>Oversikt</strong>: Når invitasjoner venter, åpner raden deres Personer på <strong>Ventende invitasjoner</strong>."
+      ],
+      "after": [
+        "Siden viser alltid teamet du jobber i. For å se en annen teams personer bytter du til det teamet med team-bytteren og åpner Personer igjen."
+      ]
+    },
+    "team": {
+      "title": "Se hvem som er i teamet ditt",
+      "text": [
+        "<strong>Medlemmer</strong> viser alle i teamet med e-postadressen og rollen sin i teamet."
+      ],
+      "steps": [
+        "Trykk på en person for å åpne vedkommende.",
+        "Endre <strong>Rolle</strong>, eller trykk på <strong>Fjern fra team</strong>. De forlater bare dette teamet; de andre teamene deres påvirkes ikke."
+      ],
+      "after": [
+        "Du får bare disse kontrollene når du har lov til å endre medlemmene i teamet."
+      ]
+    },
+    "invite": {
+      "title": "Inviter noen",
+      "steps": [
+        "Trykk på <strong>Inviter personer</strong>.",
+        "Velg <strong>Fra organisasjonen din</strong> og søk etter et navn, eller velg <strong>Inviter med e-post</strong> og skriv inn adressen.",
+        "Velg personen, eller trykk på <strong>Send invitasjon</strong>. Noen som allerede er i organisasjonen, blir med i teamet med en gang. Noen nye får en e-post med en lenke for å bli med."
+      ],
+      "after": [
+        "En invitasjon blir værende under <strong>Ventende invitasjoner</strong> til den er akseptert. Åpne den der for å trykke på <strong>Send på nytt</strong> eller <strong>Avbryt invitasjon</strong>.",
+        "En ny person trenger en betalt plass. Se <billing>Plasser og invitasjoner</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Administrer alle i organisasjonen",
+      "text": [
+        "Eiere og administratorer i organisasjonen får en fane til, <strong>Alle i organisasjonen</strong>. Den viser hver person med organisasjonsrollen sin og teamene de er i."
+      ],
+      "steps": [
+        "Åpne <strong>Alle i organisasjonen</strong> og trykk på en person.",
+        "Endre <strong>Organisasjonsrolle</strong>, eller velg teamene deres under <strong>Teamtilgang</strong>.",
+        "Trykk på <strong>Deaktiver i organisasjonen</strong> for å sette tilgangen deres til alle team på pause. Du kan reaktivere dem senere."
+      ],
+      "after": [
+        "For eiere og administratorer viser <strong>Ventende invitasjoner</strong> invitasjonene for alle team i organisasjonen, hver med teamets navn."
+      ]
+    },
+    "inactive": {
+      "title": "Vis inaktive personer",
+      "text": [
+        "Personer som har fått tilgangen satt på pause, er utelatt fra listene. For å se dem slår du på <strong>Vis inaktive</strong> på slutten av faneraden, på <strong>Medlemmer</strong> eller <strong>Alle i organisasjonen</strong>. Listen viser da de deaktiverte personene i stedet for de aktive.",
+        "For å gi noen tilgangen tilbake slår en eier eller administrator på bryteren, åpner personen under <strong>Alle i organisasjonen</strong> og trykker på <strong>Reaktiver i organisasjonen</strong>."
+      ]
+    },
+    "words": {
+      "title": "Hva ordene betyr",
+      "items": [
+        "<strong>Medlemmer</strong> — personene i teamet du jobber i.",
+        "<strong>Ventende invitasjoner</strong> — invitasjoner ingen har akseptert ennå.",
+        "<strong>Alle i organisasjonen</strong> — hver person i alle team. Bare eiere og administratorer.",
+        "<strong>Vis inaktive</strong> — viser de deaktiverte personene i stedet for de aktive.",
+        "<strong>Deaktivert</strong> — personen kan ikke bruke noe team i organisasjonen før vedkommende reaktiveres.",
+        "<strong>Eier</strong>, <strong>Admin</strong>, <strong>Medlem</strong>, <strong>Leser</strong> — en persons rolle, i teamet eller i organisasjonen."
+      ]
+    },
+    "good": {
+      "title": "Greit å vite",
+      "items": [
+        "Team er atskilte. Personer viser ett team om gangen, og bare eiere og administratorer ser hele organisasjonen.",
+        "Å fjerne noen fra et team fjerner dem ikke fra organisasjonen.",
+        "Eieren av organisasjonen kan ikke deaktiveres."
+      ]
+    }
+  }
+}

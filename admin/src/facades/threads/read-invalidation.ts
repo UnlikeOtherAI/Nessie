@@ -1,3 +1,4 @@
+import { unreadDirectMessageRefresh } from './unread-direct-message-refresh'
 import type { QueryClient } from '@tanstack/react-query'
 import { agentKeys } from '../agents/keys'
 import { channelKeys } from '../channels/keys'
@@ -8,9 +9,7 @@ import { threadKeys } from './keys'
 // A live-event caller passes its coalesced unread refresh, so a burst of reads costs one request.
 export const invalidateThreadReadProjections = (
   queryClient: QueryClient, threadId: string, rootMessageId?: string,
-  refreshUnread: () => void = () => {
-    void queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })
-  },
+  refreshUnread: () => void = unreadDirectMessageRefresh(queryClient),
 ): void => {
   void queryClient.invalidateQueries({ queryKey: channelKeys.all })
   refreshUnread()

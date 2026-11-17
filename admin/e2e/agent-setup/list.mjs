@@ -38,7 +38,11 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
   assert.equal(await page.getByRole('table').count(), 1, 'one list')
   assert.equal(await page.getByRole('radio').count(), 0, 'no tabs to look behind')
   await page.getByTestId('agents-list-note').waitFor()
-  const reads = (await fixtureState(page)).listReads
+  const initial = await fixtureState(page)
+  assert.equal(initial.reads.filter(path => path.startsWith('/api/agents/availability')).length, 0,
+    'the list response carries availability; no second page read')
+  const reads = initial.listReads
+  assert.equal(reads.length, 1, 'one paged list request draws the initial rows')
   assert.ok(reads.length > 0 && reads.every((path) => path.includes('listTab=all')), 'the one list asks for all')
   assert.ok(reads.every((path) => !path.includes('q=')), 'an empty search box sends no q')
   // Every agent the reader can see is on it, each with who it works for.

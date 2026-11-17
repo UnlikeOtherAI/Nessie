@@ -26,7 +26,8 @@
       "Lisa jagatud agent kanalisse kanali <strong>Üksikasjad</strong> → <strong>Agendid</strong> alt. Isiklikud agendid töötavad ainult oma omaniku isiklikus vestluses.",
       "Mainige agenti <strong>@</strong>-märgiga, et talle midagi küsida. Kanalis koos teiste inimestega vastab ta sinu sõnumi all olevas vastuselõimes, et peavestlus jääks loetavaks; vestluses ainult sinuga vastab ta peavestluses.",
       "Kui ta töötab mõne sõnumi kallal, saab see sõnum reaktsiooni 👀.",
-      "Ilma mainimiseta otsustab Jev, Nessie otsusemudel, kas sõnum vajab üldse agenti. <strong>Üksikasjad</strong> → <strong>Kuidas agendid vastavad</strong> määrab kanali valikud: milliseid reaktsioone agendid tohivad kasutada ja milline otsus toob kaasa järgneva töö."
+      "Ilma mainimiseta otsustab Jev, Nessie otsusemudel, kas sõnum vajab üldse agenti. <strong>Üksikasjad</strong> → <strong>Kuidas agendid vastavad</strong> määrab kanali valikud: milliseid reaktsioone agendid tohivad kasutada ja milline otsus toob kaasa järgneva töö.",
+      "Kui agent mainib sind <strong>@</strong>-märgiga või postitab kaardi, mis nimetab sind vastajaks, saad kirje oma kellukesse ja sama teatise oma seadmetesse nagu siis, kui sind mainib inimene. <strong>Seaded › Teatised › Mainimised</strong> lülitab seadmete teatise sisse või välja. Selle peatab ka kanali vaigistamine; kirje kellukeses jääb alles."
     ]
   },
   "watch": {

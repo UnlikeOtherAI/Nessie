@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { useAccessCheck, useAccounts } from '../../../facades/accounts/hooks'
-import { useAgents } from '../../../facades/agents/queries'
+import { useAgentDisplayDirectory } from '../../../facades/agents/identity-directory'
 import { useChannels } from '../../../facades/channels/hooks'
 import { Pill, type PillTone } from '../../primitives/Pill'
 import { agentSelectionLabel } from '../../shared/AgentVisibilityPill'
@@ -69,7 +69,7 @@ const StepRow = ({ laterFailure, step, t }: {
 
 export const CheckAccess = (props: CheckAccessProps) => {
   const { t } = useTranslation('settingsConnections')
-  const agents = useAgents({ enabled: !props.agentId })
+  const agents = useAgentDisplayDirectory({ enabled: !props.agentId })
   // From an agent's side, the accounts to check are the viewer's own that an
   // agent can use at all — an account no agent uses has nothing to check.
   const accounts = useAccounts('me', !props.accountId)

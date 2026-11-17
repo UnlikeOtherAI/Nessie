@@ -5,7 +5,7 @@ import { buildPage, decodeKeysetCursor, encodeKeysetCursor, type AgentMailboxRec
 import { loadAgentMailbox, readMailboxSignatureSettings, resolveMailboxDisplayName,
   type MailboxRecord } from '@nessie/team-admin'
 import { queryAgentMailConversations, resolveAgentMailboxAuthority,
-  type MailboxViewer, type MailboxAuthorityDeps } from '@nessie/runtime'
+  type MailboxViewer, type MailboxAuthorityDeps, type UoaOrgMeRequestScope } from '@nessie/runtime'
 
 export const presentMailbox = (mailbox: MailboxRecord, signature: MailboxSignatureSettings): AgentMailboxRecord => ({
   address: mailbox.address, agentId: mailbox.agentId, channelId: mailbox.channelId,
@@ -22,7 +22,8 @@ export const presentMailboxWithSignature = async (
   presentMailbox(mailbox, await readMailboxSignatureSettings(prisma, { kind: 'agent', mailboxId: mailbox.id }))
 
 export const readableMailboxForAgent = async (
-  prisma: PrismaClient, input: MailboxViewer, deps: MailboxAuthorityDeps = {},
+  prisma: PrismaClient, input: MailboxViewer,
+  deps: MailboxAuthorityDeps & { uoaReadScope?: UoaOrgMeRequestScope } = {},
 ): Promise<MailboxRecord | null> => {
   const authority = await resolveAgentMailboxAuthority(prisma, input, deps)
   if (!authority.canRead) return null

@@ -298,7 +298,9 @@ export const resolveGlobalRateLimitBucket = (input: {
   if (syncRoute === EXECUTOR_SYNC_DOWNLOAD_ROUTE) return 'executorSyncDownloadIp'
   if (syncRoute === EXECUTOR_SYNC_PART_ROUTE) return 'executorSyncBytesIp'
   if (method === 'POST' && input.routePath.startsWith(EXECUTOR_SYNC_PREFIX)) return 'executorSyncIp'
-  if (method === 'GET' && input.routePath === '/api/auth/me') return 'authMeIp'
+  if (method === 'GET' && (input.routePath === '/api/auth/me' || input.routePath === '/api/shell/boot')) {
+    return 'authMeIp'
+  }
   if (method === 'GET' && input.routePath === '/api/auth/landing-teams') return 'landingTeamsIp'
   // The one route that answers whether a team exists at a given address.
   if (method === 'GET' && input.routePath === '/api/hosts/team') return 'hostsTeamIp'

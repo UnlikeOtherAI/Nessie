@@ -4115,6 +4115,8 @@ model Agent {
   conversationSuggestions AgentConversationSuggestions[]
   id                             String                          @id @default(uuid()) @db.Uuid
   name                           String
+  /// Database-generated lowercase key; never supplied by writers.
+  listSortName                   String                          @default(dbgenerated()) @map("list_sort_name")
   role                           String                          @default("assistant")
   status                         AgentStatus                     @default(idle)
   agentKind                      AgentKind                       @default(shared) @map("agent_kind")
@@ -7447,6 +7449,7 @@ model Task {
   // only by `task-hierarchy.ts` (docs/standards/ticket-types-and-epics.md);
   // the migration adds `tasks_parent_not_self`, which Prisma cannot express.
   @@index([parentTaskId, parentPosition, id])
+  @@index([agentId, createdAt(sort: Desc)], map: "tasks_agent_id_created_at_idx")
   @@map("tasks")
 }
 

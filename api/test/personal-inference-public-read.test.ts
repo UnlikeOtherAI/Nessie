@@ -5,7 +5,8 @@ import Fastify from 'fastify'
 import { LocalInferenceHostListSchema, ObservedLocalModelSchema } from '@nessie/schemas'
 import { registerLocalInferenceRoutes } from '../src/routes/local-inference.js'
 import { registerAgentActivityRoutes } from '../src/routes/agent-activity-routes.js'
-import { projectAgentLocalInferenceAvailability } from '../src/services/local-inference-availability.js'
+import { projectAgentLocalInferenceAvailability, projectAgentLocalInferenceAvailabilities } from
+  '../src/services/local-inference-availability.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { personalAdmissionFixture } from './fixtures/personal-inference-admission.js'
 
@@ -23,6 +24,9 @@ for (const builtin of [undefined, 'personal_assistant', 'agent-designer'] as con
     assert.equal(available.inference?.provider, 'executor/chatgpt')
     assert.equal(available.inference?.executorId, f.executorId)
     assert.equal(available.inference?.computerLabel, 'Admission parent')
+    const page = await projectAgentLocalInferenceAvailabilities(f.prisma, { ...input, agentIds: [input.agentId] })
+    assert.deepEqual([page[input.agentId]?.availability, page[input.agentId]?.reason, page[input.agentId]?.inference],
+      [available.availability, available.reason, available.inference], 'the page uses the same personal source authority')
     assert.equal((await projectAgentLocalInferenceAvailability(f.prisma, {
       ...input, selectedTeamId: randomUUID(),
     })).inference, undefined)
@@ -34,6 +38,10 @@ for (const builtin of [undefined, 'personal_assistant', 'agent-designer'] as con
     const changed = await projectAgentLocalInferenceAvailability(f.prisma, input)
     assert.equal(changed.availability, 'offline')
     assert.equal(changed.reason, 'needs_reauthorization')
+    const changedPage = await projectAgentLocalInferenceAvailabilities(f.prisma,
+      { ...input, agentIds: [input.agentId] })
+    assert.equal(changedPage[input.agentId]?.reason, changed.reason,
+      'a page cannot revive a withdrawn account generation')
   })
 }
 

@@ -1,0 +1,80 @@
+{
+  "intro": "Personer visar vem som finns i det team du arbetar i. Där bjuder du in någon ny och följer inbjudningar som fortfarande väntar. Ägare och administratörer i organisationen hanterar också alla i organisationen på samma sida.",
+  "sections": {
+    "where": {
+      "title": "Så hittar du den",
+      "items": [
+        "<strong>Admin</strong> i den vänstra listan → <strong>Personer</strong>.",
+        "<strong>Admin</strong> → <strong>Översikt</strong>: när inbjudningar väntar öppnar deras rad Personer på <strong>Väntande inbjudningar</strong>."
+      ],
+      "after": [
+        "Sidan visar alltid det team du arbetar i. Vill du se ett annat teams personer byter du till det teamet med teamväxlaren och öppnar Personer igen."
+      ]
+    },
+    "team": {
+      "title": "Se vem som finns i ditt team",
+      "text": [
+        "<strong>Medlemmar</strong> visar alla i teamet med deras e-postadress och deras roll i teamet."
+      ],
+      "steps": [
+        "Tryck på en person för att öppna den.",
+        "Ändra deras <strong>Roll</strong>, eller tryck på <strong>Ta bort från team</strong>. De lämnar bara det här teamet; deras andra team påverkas inte."
+      ],
+      "after": [
+        "Du ser bara dessa reglage när du får ändra teamets medlemmar."
+      ]
+    },
+    "invite": {
+      "title": "Bjud in någon",
+      "steps": [
+        "Tryck på <strong>Bjud in personer</strong>.",
+        "Välj <strong>Från din organisation</strong> och sök efter ett namn, eller välj <strong>Bjud in via e-post</strong> och skriv in adressen.",
+        "Välj personen, eller tryck på <strong>Skicka inbjudan</strong>. Någon som redan finns i din organisation går med i teamet direkt. Någon ny får ett e-postmeddelande med en länk för att gå med."
+      ],
+      "after": [
+        "En inbjudan ligger kvar under <strong>Väntande inbjudningar</strong> tills den accepteras. Öppna den där för att trycka på <strong>Skicka igen</strong> eller <strong>Avbryt inbjudan</strong>.",
+        "En ny person behöver en betald plats. Se <billing>Platser och inbjudningar</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Hantera alla i organisationen",
+      "text": [
+        "Ägare och administratörer i organisationen får en extra flik, <strong>Alla i organisationen</strong>. Den visar varje person med deras roll i organisationen och de team de finns i."
+      ],
+      "steps": [
+        "Öppna <strong>Alla i organisationen</strong> och tryck på en person.",
+        "Ändra deras <strong>Roll i organisationen</strong>, eller välj deras team under <strong>Åtkomst till team</strong>.",
+        "Tryck på <strong>Inaktivera i organisationen</strong> för att pausa deras åtkomst till alla team. Du kan aktivera dem igen senare."
+      ],
+      "after": [
+        "För ägare och administratörer visar <strong>Väntande inbjudningar</strong> inbjudningarna för alla team i organisationen, var och en med teamets namn."
+      ]
+    },
+    "inactive": {
+      "title": "Visa inaktiva personer",
+      "text": [
+        "Personer vars åtkomst är pausad utelämnas från listorna. För att se dem slår du på <strong>Visa inaktiva</strong> längst till höger på flikraden, på <strong>Medlemmar</strong> eller <strong>Alla i organisationen</strong>. Listan visar då de inaktiverade personerna i stället för de aktiva.",
+        "För att ge någon tillbaka åtkomsten slår en ägare eller administratör på omkopplaren, öppnar personen under <strong>Alla i organisationen</strong> och trycker på <strong>Aktivera igen i organisationen</strong>."
+      ]
+    },
+    "words": {
+      "title": "Vad orden betyder",
+      "items": [
+        "<strong>Medlemmar</strong> — personerna i teamet du arbetar i.",
+        "<strong>Väntande inbjudningar</strong> — inbjudningar som ingen har accepterat än.",
+        "<strong>Alla i organisationen</strong> — varje person i varje team. Endast ägare och administratörer.",
+        "<strong>Visa inaktiva</strong> — visar de inaktiverade personerna i stället för de aktiva.",
+        "<strong>Inaktiverad</strong> — personen kan inte använda något team i organisationen förrän den aktiveras igen.",
+        "<strong>Ägare</strong>, <strong>Admin</strong>, <strong>Medlem</strong>, <strong>Läsare</strong> — en persons roll, i teamet eller i organisationen."
+      ]
+    },
+    "good": {
+      "title": "Bra att veta",
+      "items": [
+        "Team är åtskilda. Personer visar ett team i taget, och bara ägare och administratörer ser hela organisationen.",
+        "Att ta bort någon från ett team tar inte bort den från organisationen.",
+        "Organisationens ägare kan inte inaktiveras."
+      ]
+    }
+  }
+}

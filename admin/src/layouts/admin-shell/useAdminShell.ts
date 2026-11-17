@@ -2,7 +2,7 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useExecutorRealtime } from '../../facades/executors/realtime';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useAgentRealtime } from '../../facades/agents/hooks';
+import { useAgentDetail, useAgentRealtime } from '../../facades/agents/hooks';
 import { useNavigateToDm } from '../../providers/useDirectConversationNavigation';
 import { useSetFavorite } from '../../facades/favorites/hooks';
 import { useProductSurfaces } from '../../facades/integrations/useProductSurfaces';
@@ -267,17 +267,9 @@ export const useAdminShell = () => {
   // Prefer the purpose-built PA state, but retain the managed agent record from
   // the general list so the Direct-messages entry never falls back to its glyph
   // while its starred counterpart already has an uploaded/generated avatar.
-  const personalAssistantAgent = useMemo(
-    () => personalAssistantState?.agent
-      ?? agents.find((agent) => agent.agentKind === 'personal_assistant')
-      ?? null,
-    [agents, personalAssistantState?.agent],
-  );
+  const personalAssistantAgent = personalAssistantState?.agent ?? null;
 
-  const selectedAgent = useMemo(
-    () => agents.find((agent) => agent.id === selectedAgentId) ?? null,
-    [agents, selectedAgentId],
-  );
+  const { data: selectedAgent = null } = useAgentDetail(selectedAgentId ?? undefined);
 
   const agentById = useShellAgentLookup(navigationAgents, personalAssistantAgent);
 

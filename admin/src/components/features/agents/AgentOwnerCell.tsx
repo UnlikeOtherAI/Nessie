@@ -55,6 +55,7 @@ export const AgentOwnerCell = ({
   return (
     <span className="flex min-w-0 items-center gap-2">
       <UserAvatar
+        avatarSource={owner.avatarSource}
         avatarAttachmentId={owner.avatarAttachmentId ?? undefined}
         displayName={name}
         size={20}

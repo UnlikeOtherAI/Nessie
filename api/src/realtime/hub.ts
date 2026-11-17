@@ -199,7 +199,7 @@ export const createRealtimeHub = async (input: {
     userSseConnections.add(connection)
 
     try {
-      await hydrateUserConnection(connection)
+      await hydrateUserConnection(connection, request.startAtHead)
       return connection
     } catch (error) {
       userSseConnections.delete(connection)

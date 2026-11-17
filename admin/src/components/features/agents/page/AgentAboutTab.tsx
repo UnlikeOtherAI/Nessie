@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { AgentDocumentsResponse } from '@nessie/schemas'
 import { useAgentMailbox } from '../../../../facades/agent-mailbox/hooks'
-import { useAgents } from '../../../../facades/agents/hooks'
+import { useAgentIdentities } from '../../../../facades/agents/identity-directory'
 import { useAgentAttention } from '../../../../facades/agents/queries'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { useChannels } from '../../../../facades/channels/hooks'
@@ -227,9 +227,11 @@ const ModelSection = ({
   return (
     <Section className="agent-form-terse" title={<span id={MODEL_SECTION_ID}>{t('config.model')}</span>}>
       {readOnly ? (
-        <AgentModelFields agentId={agent.id} form={form} includeOptions={false} readOnly={readOnly} />
+        <AgentModelFields agentId={agent.id} form={form} includeOptions={false}
+          localNoticeEnabled={optionsOpen} readOnly={readOnly} />
       ) : (
-        <CapabilitySection agentId={agent.id} form={form} onOpenAdvanced={() => setOptionsOpen(true)} />
+        <CapabilitySection agentId={agent.id} form={form} localNoticeEnabled={optionsOpen}
+          onOpenAdvanced={() => setOptionsOpen(true)} />
       )}
       <Disclosure
         data-testid="agent-model-more"
@@ -243,6 +245,7 @@ const ModelSection = ({
             form={form}
             includeModel={!readOnly && !capabilityIsModelField(form)}
             modelFieldId="agent-custom-model"
+            localNoticeEnabled={optionsOpen}
             readOnly={readOnly}
           />
           <div className="grid gap-3">
@@ -317,7 +320,7 @@ const WhereItWorks = ({ agent }: { agent: AgentRecord }) => {
 /** A helper names the agent that made it, which is where its work is decided. */
 const HelperOf = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agentPage')
-  const { data: agents = [] } = useAgents({ scope: 'all', enabled: Boolean(agent.parentAgentId) })
+  const { data: agents = [] } = useAgentIdentities(Boolean(agent.parentAgentId))
   const parent = agents.find((candidate) => candidate.id === agent.parentAgentId)
   return (
     <p className="text-sm text-[color:var(--tx2)]" data-testid="agent-helper-of">

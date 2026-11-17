@@ -6,6 +6,8 @@ import { initializeLocalization } from '../src/i18n/i18n'
 import { catalogs } from './support/catalogs.js'
 import type { AuthSessionContextValue } from '../src/providers/auth-session-context'
 import { retireAppQueryClient } from './support/app-query-client.js'
+import { shellBootFixture } from '../e2e/navigation/shell-boot-fixture.mjs'
+import { makeMe } from '../e2e/live-entitlements/data'
 
 await initializeLocalization()
 
@@ -54,12 +56,8 @@ const settle = async (act: (callback: () => Promise<void>) => Promise<void>): Pr
   })
 }
 
-const me = {
-  auth: { providerType: 'uoa' },
-  context: { organizationId: 'org-1', projectId: null, teamId: 'team-1' },
-  session: { sessionId: 'session-1' },
-  user: { id: 'user-1' },
-}
+const me = makeMe()
+me.auth = { ...me.auth, providerId: 'uoa', providerType: 'uoa' }
 
 const storeRenewableBearer = (token: string): void => {
   dom.window.localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'renewable', token }))
@@ -86,10 +84,11 @@ test('a fenced startup beside a usable bearer shows the sign-in screen and says 
 
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
-    if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh') {
+    if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh' || url.pathname === '/api/shell/boot') {
       sessionRequests.push(url.pathname)
       // The bearer is one the server still honours.
-      return url.pathname === '/api/auth/me' ? jsonResponse(me) : new Response(null, { status: 401 })
+      return url.pathname === '/api/shell/boot' ? jsonResponse(shellBootFixture(me))
+        : url.pathname === '/api/auth/me' ? jsonResponse(me) : new Response(null, { status: 401 })
     }
     if (url.pathname === '/api/auth/providers') {
       return jsonResponse([{
@@ -178,9 +177,9 @@ test('a one-off login code reopens the fence, so the next page load restores its
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
     if (url.pathname === '/api/auth/debug-login/redeem') return jsonResponse({ me, token: 'redeemed-bearer' })
-    if (url.pathname === '/api/auth/me') {
+    if (url.pathname === '/api/shell/boot') {
       meRequests += 1
-      return jsonResponse(me)
+      return jsonResponse(shellBootFixture(me))
     }
     if (url.pathname === '/api/auth/refresh') return new Response(null, { status: 401 })
     return new Response('unexpected request', { status: 500 })
@@ -238,7 +237,7 @@ test('a one-off login code reopens the fence, so the next page load restores its
     await reloaded.render()
     await settle(act)
 
-    assert.equal(meRequests, 1)
+    assert.equal(meRequests, 2, 'explicit sign-in and reload each prepare boot')
     assert.equal(reloaded.container.querySelector('output')?.textContent, 'authenticated')
     assert.equal(session.signedOutReason, null)
   } finally {
@@ -267,13 +266,16 @@ test('explicit sign-in retires a held startup read or renewal and ignores its la
       let release!: () => void
       const responseGate = new Promise<void>(resolve => { release = resolve })
       let heldRequests = 0
-      globalThis.fetch = async (input) => {
+      globalThis.fetch = async (input, init) => {
         const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
-        if (url.pathname === '/api/auth/' + held) {
+        if ((held === 'me' && url.pathname === '/api/shell/boot'
+          && new Headers(init?.headers).get('authorization') === `Bearer ${oldToken}`)
+          || (held === 'refresh' && url.pathname === '/api/auth/refresh')) {
           heldRequests += 1
           await responseGate
-          return jsonResponse(held === 'me' ? me : { me, token: 'late-bearer' })
+          return jsonResponse(held === 'me' ? shellBootFixture(me) : { me, token: 'late-bearer' })
         }
+        if (url.pathname === '/api/shell/boot') return jsonResponse(shellBootFixture(me))
         if (url.pathname === '/api/auth/session') return jsonResponse({ me, token: 'new-bearer', accountSlot: 'new-slot' })
         if (url.pathname === '/api/auth/accounts') return jsonResponse({ accounts: [] })
         return new Response('unexpected request', { status: 500 })

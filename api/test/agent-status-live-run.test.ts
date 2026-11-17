@@ -44,14 +44,36 @@ const agentWithRun = (status: RunStatus) => {
   type RunsQuery = { include: { runs: { where: { status: { in: string[] } } } } }
   return {
     agent: {
-      findFirst: async ({ include }: RunsQuery) => agentRow(include.runs.where.status.in),
+      findFirst: async () => agentRow([]),
       findMany: async ({ include }: RunsQuery) => [agentRow(include.runs.where.status.in)],
     },
+    message: { findFirst: async () => null },
+    run: { findFirst: async ({ where }: { where: { status: { in: string[] } } }) =>
+      where.status.in.includes(status) ? run : null },
+    toolCall: { findFirst: async () => run.toolCalls[0] },
     runBasisScope: { findMany: async () => [] },
   } as unknown as PrismaClient
 }
 
 const scopes: WsScope[] = [{ agentId, kind: 'agent' }]
+
+test('status reads a child latest task with an SQL limit rather than a nested relation take', async () => {
+  const prisma = agentWithRun('completed')
+  let latestTaskReads = 0
+  prisma.agent.findFirst = (async (query: { select: { childAgents: { select: Record<string, unknown> } } }) => {
+    assert.equal(query.select.childAgents.select.tasks, undefined, 'never materialise the task history')
+    return { id: agentId, agentKind: 'shared', systemManaged: false, status: 'idle', updatedAt: now,
+      childAgents: [{ id: 'child', status: 'idle' }] }
+  }) as unknown as typeof prisma.agent.findFirst
+  prisma.task = { findFirst: async (query: unknown) => {
+    latestTaskReads++
+    assert.deepEqual(query, { where: { agentId: 'child' }, orderBy: { createdAt: 'desc' },
+      select: { id: true, runId: true } })
+    return null
+  } } as unknown as typeof prisma.task
+  await loadAgentStatus(prisma, agentId)
+  assert.equal(latestTaskReads, 1)
+})
 
 for (const status of ['waiting_approval', 'waiting_input'] as const) {
   test(`a ${status} run is the agent's current run, with no active tool`, async () => {
@@ -78,4 +100,15 @@ test('a finished run is nobody’s current run', async () => {
   const prisma = agentWithRun('completed')
   assert.equal((await loadAgentStatus(prisma, agentId))?.currentRunId, undefined)
   assert.equal((await buildSnapshotForScopes(prisma, scopes)).agents[0]?.currentRunId, undefined)
+})
+
+test('status limits history at the SQL query boundary', async () => {
+  const prisma = agentWithRun('running')
+  const findAgent = prisma.agent.findFirst
+  prisma.agent.findFirst = (async (args: Parameters<typeof findAgent>[0]) => {
+    assert.equal(args?.include?.messages, undefined)
+    assert.equal(args?.include?.runs, undefined)
+    return findAgent(args)
+  }) as typeof findAgent
+  assert.equal((await loadAgentStatus(prisma, agentId))?.currentRunId, runId)
 })

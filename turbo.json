@@ -8,6 +8,10 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "@nessie/runtime#test:shell-traffic": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:shell-recovery": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/team-admin#test:shell-traffic": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:shell-traffic": { "dependsOn": [], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     // Drawer checks import source modules and React only; no workspace build outputs.
     "@nessie/admin#test:help-persistence": { "dependsOn": [], "cache": false },
     "@nessie/admin#test:ui:help-persistence": { "dependsOn": [], "cache": false },
@@ -218,6 +222,7 @@
     "test:sso-continuation-authority": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:sso-unit-fixtures": { "dependsOn": ["^build"], "cache": false, "env": ["TZ"] },
     "test:sso-worker-origins": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:fast-shell": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:enterprise-sso": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:live-identity-readers": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "@nessie/admin#test:chat-attachments": { "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -301,7 +306,10 @@
     "test:documents-publication-lock": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:documents-provider-fixture": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:documents-menu-loading": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
-    "test:boot-queries": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:ui:agents-list": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:agent-list-page": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "NESSIE_AGENT_LIST_EXPLAIN", "TZ"] },
+    "test:agents-list": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:boot-queries": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "NESSIE_AGENT_LIST_EXPLAIN", "TZ"] },
     "test:ui:documents-menu-loading": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:documents-draft-identity": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:documents-publication-cas": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
@@ -1021,6 +1029,10 @@
       "cache": false,
       "outputs": [],
       "env": ["DATABASE_URL"]
+    },
+    "test:official-connectors": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "test:owned-catalog": {
       "dependsOn": ["^build"],

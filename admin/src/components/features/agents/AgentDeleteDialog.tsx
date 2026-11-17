@@ -7,7 +7,7 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
 
 /** One confirmation for the list and Settings, with an optional document backup. */
 export const AgentDeleteDialog = ({ agent, onClose, onDeleted }: {
-  agent: AgentRecord | null
+  agent: Pick<AgentRecord, 'id' | 'name'> | null
   onClose: () => void
   onDeleted?: () => void
 }) => {

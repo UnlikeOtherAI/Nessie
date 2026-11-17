@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import type { AgentRecord } from '../../../../lib/api-client'
-import { useAgents } from '../../../../facades/agents/queries'
+import type { AgentIdentityRecord } from '@nessie/schemas'
+import { useAgentDisplayDirectory } from '../../../../facades/agents/identity-directory'
 import { useUsers } from '../../../../facades/users/hooks'
 
 export type AnnotationAuthor = {
@@ -19,10 +19,10 @@ export type AuthorResolver = (authorType: 'user' | 'agent', authorId: string) =>
 // Falls back to a generic label while the directories load.
 export const useAnnotationAuthors = (): AuthorResolver => {
   const { data: users } = useUsers()
-  const { data: agents } = useAgents()
+  const { data: agents } = useAgentDisplayDirectory()
   return useMemo(() => {
     const userMap = new Map((users ?? []).map((user) => [user.id, user]))
-    const agentMap = new Map<string, AgentRecord>((agents ?? []).map((agent) => [agent.id, agent]))
+    const agentMap = new Map<string, AgentIdentityRecord>((agents ?? []).map((agent) => [agent.id, agent]))
     return (authorType, authorId) => {
       if (authorType === 'agent') {
         return { displayName: agentMap.get(authorId)?.name ?? 'Agent', isAgent: true }

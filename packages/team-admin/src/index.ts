@@ -17,6 +17,7 @@ export * from './agent-create.js'
 export * from './agent-delete.js'
 export * from './agent-edit-authority.js'
 export * from './agent-list.js'
+export * from './local-inference-page.js'
 export { agentActivityChannelWhere, mapEntitledAgentRecords, type AgentRecordReadOptions } from './agent-activity.js'
 export * from './agent-model-order.js'
 export * from './agent-model-options.js'
@@ -535,4 +536,7 @@ export { providerInputSourceReceiptsAreAuthorized } from './provider-input-sourc
 
 export * from './uoa.js'
 
+export { countStoppedAgentTriggers } from './agent-page/attention.js'
 export { readAgentEmailTriggerSources } from './email-trigger-sources.js'
+
+export * from './agent-identity-directory.js'

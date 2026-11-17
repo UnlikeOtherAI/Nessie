@@ -1,3 +1,4 @@
+import { useCompositeRefusalSubscription } from '../composite-cache'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { AgentModelFundingSchema, type AgentModelTier } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
@@ -23,8 +24,12 @@ export const useAgentModelFunding = (agentId: string, teamId?: string, enabled =
   const client = useApiClient()
   const content = useTeamContentContext()
   const scope = content.generation
-  const query = useQuery({ enabled: content.key !== null && enabled,
+  const cache = useQueryClient()
+  const subscribed = useCompositeRefusalSubscription(cache, agentKeys.funding(agentId, teamId, scope),
+    content.key !== null && enabled)
+  const query = useQuery({ enabled: content.key !== null && enabled, subscribed,
     queryKey: agentKeys.funding(agentId, teamId, scope), placeholderData: undefined,
+    staleTime: Infinity, retryOnMount: false,
     queryFn: () => runInAdmittedTeamContent(content,
       () => client.get(path(agentId, teamId), AgentModelFundingSchema)) })
   return { ...query, data: content.key === null ? undefined : query.data }

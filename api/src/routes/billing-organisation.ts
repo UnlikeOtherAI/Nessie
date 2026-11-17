@@ -1,4 +1,6 @@
-import { getUoaBillingAccess } from '../services/uoa-billing-access.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { UoaOrgMeRequestScope } from '@nessie/runtime'
+import { billingAccessReuseFor } from '../services/billing-access-reuse.js'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { getUoaBillingOrganisationCapabilities, getUoaBillingOrganisationOverview } from '../services/uoa-billing-organisation.js'
@@ -11,14 +13,33 @@ import { reconcileUoaBillingAttentionAlerts, reserveUoaBillingAttentionGeneratio
 
 export const registerBillingOrganisationRoutes = (
   app: FastifyInstance, deps: RouteDeps, upstream: UoaBillingClientDeps = {},
-): void => {
+) => {
+  const readOverview = async (actor: AuthorizedActionContext,
+    query: ReturnType<typeof StatementQuerySchema.parse>, read: Pick<import('./shell-operation.js').ShellReadContext, 'log'>) => {
+      const presentation = { ...upstream, ...billingPresentation(query.locale, deps.uoaAssuranceResolver) }
+      const admission = await getUoaBillingOrganisationCapabilities(deps.prisma, actor, presentation)
+      if (!admission.capabilities.can_manage_billing || !admission.capabilities.can_view_billing) {
+        throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Only organisation owners and admins can view billing.', 403)
+      }
+      let generation: bigint | undefined
+      try { generation = await reserveUoaBillingAttentionGeneration(deps.prisma, actor) }
+      catch { read.log.warn('Organisation billing notification ordering unavailable') }
+      const source = await getUoaBillingOrganisationOverview(deps.prisma, actor, query.month,
+        presentation)
+      if (source.sections.attention?.state === 'confirmed' && generation !== undefined) {
+        try {
+          await reconcileUoaBillingAttentionAlerts(deps.prisma, actor, source.sections.attention.data,
+            generation, source.financial_scope)
+        } catch { read.log.warn('Organisation billing notifications could not be reconciled') }
+      }
+      return source
+  }
   app.get('/api/billing/access', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(await getUoaBillingAccess(deps.prisma, actor,
-        { ...upstream, assuranceResolver: deps.uoaAssuranceResolver }))
+      return createApiResponse(await readBillingAccess(deps, { actor }, upstream))
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response
@@ -47,27 +68,19 @@ export const registerBillingOrganisationRoutes = (
     if (!query) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
-      const presentation = { ...upstream, ...billingPresentation(query.locale, deps.uoaAssuranceResolver) }
-      const admission = await getUoaBillingOrganisationCapabilities(deps.prisma, actor, presentation)
-      if (!admission.capabilities.can_manage_billing || !admission.capabilities.can_view_billing) {
-        throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Only organisation owners and admins can view billing.', 403)
-      }
-      let generation: bigint | undefined
-      try { generation = await reserveUoaBillingAttentionGeneration(deps.prisma, actor) }
-      catch { request.log.warn('Organisation billing notification ordering unavailable') }
-      const source = await getUoaBillingOrganisationOverview(deps.prisma, actor, query.month,
-        presentation)
-      if (source.sections.attention?.state === 'confirmed' && generation !== undefined) {
-        try {
-          await reconcileUoaBillingAttentionAlerts(deps.prisma, actor, source.sections.attention.data,
-            generation, source.financial_scope)
-        } catch { request.log.warn('Organisation billing notifications could not be reconciled') }
-      }
-      return createApiResponse(source)
+      return createApiResponse(await readOverview(actor, query, { log: request.log }))
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response
       throw error
     }
   })
+  return { refreshBillingAttention: async (read: import('./shell-operation.js').ShellReadContext) => {
+    await readOverview(read.actor, StatementQuerySchema.parse(read.input ?? {}), read)
+    return { ok: true }
+  } }
 }
+
+export const readBillingAccess = (deps: Pick<RouteDeps, 'prisma' | 'uoaAssuranceResolver'>,
+  input: { actor: AuthorizedActionContext; uoaReadScope?: UoaOrgMeRequestScope }, upstream: UoaBillingClientDeps = {},
+) => billingAccessReuseFor(deps.prisma, { ...upstream, assuranceResolver: deps.uoaAssuranceResolver }).read(input.actor)

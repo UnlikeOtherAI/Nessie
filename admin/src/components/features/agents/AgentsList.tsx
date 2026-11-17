@@ -1,5 +1,6 @@
 
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useOverlayLayerCovered } from '../../../navigation/overlay-layer'
 import { PageFooter } from '../../shared/PageBody'
 
 import { useState } from 'react'
@@ -8,7 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { useAgentList } from '../../../facades/agents/hooks'
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import { useScrollMemory } from '../../../hooks/useScrollMemory'
-import type { AgentRecord } from '../../../lib/api-client'
+import type { AgentListRow } from '@nessie/schemas'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { CatalogueSearchInput } from '../../shared/catalogue/CatalogueSearchInput'
 import { PaginationFooter } from '../../shared/PaginationFooter'
@@ -32,13 +33,14 @@ export const AgentsList = () => {
   // Typing narrows the list without a request per keystroke; the trimmed text
   // is what the server filters by, so a trailing space does not empty the list.
   const search = useDebouncedValue(query, 200).trim()
-  const list = useAgentList(search)
+  const active = !useOverlayLayerCovered()
+  const list = useAgentList(search, active)
   const isPending = list.query.isPending
   // Agents → Admin is the owning surface for deleting an agent (Rule zero: it
   // is where a person already stands when the question arises). The row draws
   // the control only for an agent they may edit; this owns the confirmation and
   // the failure message.
-  const [pendingDelete, setPendingDelete] = useState<AgentRecord | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<AgentListRow | null>(null)
   const scroll = useScrollMemory('agents:list')
 
   return (

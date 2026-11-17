@@ -5,7 +5,6 @@ import {
   parseTaskId,
   type AgentActivityResponse,
   type AgentChild,
-  type AgentRunFailureRecord,
   type AgentStatusResponse,
   type ToolCallEntry,
 } from '@nessie/schemas'
@@ -92,48 +91,16 @@ export const loadAgentStatus = async (
         ? { organizationId: options.visibility.organizationId }
         : {}),
     },
-    include: {
+    select: {
+      id: true, agentKind: true, systemManaged: true, status: true, updatedAt: true,
       childAgents: {
         where: options?.visibility
           ? { organizationId: options.visibility.organizationId }
           : {},
-        include: {
-          tasks: {
-            where: taskVisibilityWhere,
-            orderBy: { createdAt: 'desc' },
-            take: 1,
-          },
+        select: {
+          id: true, status: true,
+
         },
-      },
-      messages: {
-        include: {
-          basisScopes: { select: { scopeId: true, scopeType: true } },
-          disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-          thread: { select: { channelId: true } },
-        },
-        where: messageVisibilityWhere,
-        orderBy: { createdAt: 'desc' },
-        take: 1,
-      },
-      runs: {
-        include: {
-          toolCalls: {
-            orderBy: { startedAt: 'desc' },
-            take: 1,
-            where: { parentToolCallId: null },
-          },
-        },
-        where: {
-          ...runVisibilityWhere,
-          // Every live status, the two suspensions included: a run parked on
-          // a person's approval or answer is still the agent's current run,
-          // and the agent header offers its Stop from this read.
-          status: {
-            in: ACTIVE_RUN_STATUSES,
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 1,
       },
     },
   })
@@ -141,17 +108,46 @@ export const loadAgentStatus = async (
   if (!agent) return null
   if (!options?.includeSystemManaged && isSystemManagedAgent(agent)) return null
 
-  const readableRuns = await filterReadableAgentRuns(prisma, agent.runs, options?.visibility)
+  // Top-level limits reach SQL. Nested relation limits can materialise the
+  // agent's entire history before Prisma trims it to one row.
+  const [message, run] = await Promise.all([
+    prisma.message.findFirst({
+      where: { agentId, ...messageVisibilityWhere },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true, agentId: true, createdAt: true,
+        basisScopes: { select: { scopeId: true, scopeType: true } },
+        disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+        thread: { select: { channelId: true } },
+      },
+    }),
+    prisma.run.findFirst({
+      where: { agentId, ...runVisibilityWhere, status: { in: ACTIVE_RUN_STATUSES } },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, createdAt: true, status: true },
+    }),
+  ])
+  const toolCall = run ? await prisma.toolCall.findFirst({
+    where: { runId: run.id, parentToolCallId: null }, orderBy: { startedAt: 'desc' },
+    select: { endedAt: true, startedAt: true, toolName: true },
+  }) : null
+  const runs = run ? [{ ...run, toolCalls: toolCall ? [toolCall] : [] }] : []
+  const messages = message ? [message] : []
+  const readableRuns = await filterReadableAgentRuns(prisma, runs, options?.visibility)
   const latestRun = readableRuns[0]
   const latestToolCall = latestRun?.toolCalls[0]
-  const readableMessages = (await Promise.all(agent.messages.map(async (message) => ({
+  const readableMessages = (await Promise.all(messages.map(async (message) => ({
     message,
     readable: await canReadAgentMessage(prisma, message, options?.visibility),
   })))).filter(({ readable }) => readable).map(({ message }) => message)
   const readableActiveSubAgents = await Promise.all(agent.childAgents.map(async (childAgent) => {
-    const childTask = childAgent.tasks[0]
+    const childTask = await prisma.task.findFirst({
+      where: { agentId: childAgent.id, ...taskVisibilityWhere }, orderBy: { createdAt: 'desc' },
+      select: { id: true, runId: true },
+    })
     if (!childTask || !options?.visibility || !(await canUserReadRunDerivedRecord(prisma, {
       organizationId: options.visibility.organizationId, sourceActor: options.visibility.sourceActor,
+      liveEntitlements: options.visibility.liveEntitlements,
       runId: childTask.runId,
       uoaIdentity: options.visibility.uoaIdentity,
       userId: options.visibility.userId,
@@ -258,6 +254,7 @@ export const loadAgentActivity = async (
     const childTask = childAgent.tasks[0]
     if (!childTask || !options?.visibility || !(await canUserReadRunDerivedRecord(prisma, {
       organizationId: options.visibility.organizationId, sourceActor: options.visibility.sourceActor,
+      liveEntitlements: options.visibility.liveEntitlements,
       runId: childTask.runId,
       uoaIdentity: options.visibility.uoaIdentity,
       userId: options.visibility.userId,
@@ -307,70 +304,7 @@ export const loadAgentActivity = async (
   }
 }
 
-/**
- * Recent unattended run failures for an agent.
- *
- * Only runs with a `triggerDeliveryId` are included — these are scheduled or
- * event-triggered runs that failed without a person watching. The failure
- * message comes from the latest `run.failed` task event on the run's task.
- */
-export const loadAgentRunFailures = async (
-  prisma: PrismaClient,
-  agentId: string,
-  options?: {
-    limit?: number
-    visibility?: DisclosureAgentVisibilityScope
-  },
-): Promise<AgentRunFailureRecord[]> => {
-  const runVisibilityWhere = buildAccessibleRunWhere(options?.visibility)
-  const runs = await prisma.run.findMany({
-    orderBy: { finishedAt: 'desc' },
-    select: { finishedAt: true, id: true },
-    take: options?.limit ?? 20,
-    where: {
-      agentId,
-      status: 'failed',
-      triggerDeliveryId: { not: null },
-      ...runVisibilityWhere,
-    },
-  })
-  if (runs.length === 0) return []
-
-  const events = await prisma.taskEvent.findMany({
-    orderBy: { createdAt: 'desc' },
-    where: {
-      eventType: 'run.failed',
-      task: { runId: { in: runs.map((run) => run.id) } },
-    },
-    include: { task: { select: { runId: true } } },
-  })
-
-  const eventByRunId = new Map<string, typeof events[0]>()
-  for (const event of events) {
-    const runId = event.task.runId
-    if (runId === null) continue
-    if (!eventByRunId.has(runId)) eventByRunId.set(runId, event)
-  }
-
-  return runs
-    .map((run) => {
-      const event = eventByRunId.get(run.id)
-      if (!event) return null
-      const payload =
-        typeof event.payload === 'object' && event.payload !== null
-          ? (event.payload as Record<string, unknown>)
-          : {}
-      return {
-        failedAt: event.createdAt.toISOString(),
-        message:
-          typeof payload.message === 'string'
-            ? payload.message
-            : 'Run failed',
-        runId: parseRunId(run.id),
-      }
-    })
-    .filter((record): record is NonNullable<typeof record> => record !== null)
-}
+export { countAgentRunFailures, loadAgentRunFailures } from './agent-run-failures.js'
 
 export {
   AGENT_MESSAGE_HISTORY_CANDIDATE_LIMIT,

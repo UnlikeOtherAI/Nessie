@@ -1,7 +1,8 @@
 import { AgentNavigationSchema } from '../../lib/navigation-read-projections'
 import { useSavedProductRead } from '../../hooks/useSavedProductRead'
 import { agentKeys } from './keys'
-import { useAgents, type AgentListScope } from './queries'
+import type { AgentListScope } from './queries'
+import { useAgentIdentities } from './identity-directory'
 import { useMemo } from 'react'
 import { menusFromAll } from './menu-read-reconciliation'
 
@@ -13,8 +14,8 @@ const allKey = agentKeys.menu('all')
  * until that read answers). `visible` is the same rows without the system tier.
  */
 export const useAgentMenu = (scope: AgentListScope) => {
-  const allSource = useAgents({ scope: 'all' })
-  const all = useSavedProductRead(allKey, menuSchema, allSource, agentKeys.allScopes)
+  const allSource = useAgentIdentities()
+  const all = useSavedProductRead(allKey, menuSchema, allSource, agentKeys.identities)
   const menus = useMemo(() => menusFromAll(all), [all])
   return menus[scope]
 }

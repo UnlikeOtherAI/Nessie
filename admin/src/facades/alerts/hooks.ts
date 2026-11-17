@@ -1,6 +1,8 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { useCallback } from 'react'
+import { createCoalescedQueryRefresh } from '../realtime/coalesced-refresh'
 import type { NavigateOptions, To } from 'react-router-dom'
 import type { UserAlertRecord as SharedUserAlertRecord } from '@nessie/schemas'
 import { buildChannelMessagePath } from '@nessie/schemas'
@@ -45,6 +47,16 @@ type MarkAlertsReadResponse = {
 
 const ATTENTION_REFRESH_MS = 15_000
 
+// Multiple bell surfaces and read acknowledgements share the same query owner.
+const alertRefreshes = new WeakMap<QueryClient, () => void>()
+const alertRefresh = (client: QueryClient): (() => void) => {
+  const existing = alertRefreshes.get(client)
+  if (existing) return existing
+  const refresh = createCoalescedQueryRefresh(client, { queryKey: alertKeys.all })
+  alertRefreshes.set(client, refresh)
+  return refresh
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -69,7 +81,7 @@ const parseAlertEventData = (frameData: string): Record<string, unknown> | null 
 // `data`, so pagination cursors are not reachable through it — callers pick a
 // limit up front instead. The full-page list uses `usePagedList`, which reads
 // the same route through `getPage` and keeps the cursors.
-export const useAlerts = (options?: { limit?: number; unreadOnly?: boolean }) => {
+export const useAlerts = (options?: { enabled?: boolean; limit?: number; unreadOnly?: boolean }) => {
   const apiClient = useApiClient()
   const limit = options?.limit ?? 50
   const unreadOnly = options?.unreadOnly ?? false
@@ -83,16 +95,20 @@ export const useAlerts = (options?: { limit?: number; unreadOnly?: boolean }) =>
       }
       return apiClient.get(`/api/alerts?${params.toString()}`)
     },
+    enabled: options?.enabled ?? true,
     refetchInterval: ATTENTION_REFRESH_MS,
   })
 }
 
 export const useAttentionSummary = () => {
+  const policy = useShellReadPolicy()
   const apiClient = useApiClient()
   return useQuery<AttentionSummary>({
+    ...useShellQuerySubscription(alertKeys.summary),
     queryKey: alertKeys.summary,
     queryFn: () => apiClient.get('/api/alerts/summary'),
-    refetchInterval: ATTENTION_REFRESH_MS,
+    enabled: policy.attentionEnabled,
+    refetchInterval: policy.attentionPolling ? ATTENTION_REFRESH_MS : false,
   })
 }
 
@@ -114,7 +130,7 @@ export const useMarkAlertsRead = () => {
         input.all ? { all: true } : input.surface ? { surface: input.surface } : { ids: input.ids ?? [] },
       ),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: alertKeys.all })
+      alertRefresh(queryClient)()
     },
   })
 }
@@ -126,6 +142,7 @@ export const useAlertEvents = (): void => {
   const { me } = useAuthSession()
   const currentUserId = me?.user.id
 
+  const refresh = alertRefresh(queryClient)
   const onFrame = useCallback((frame: SseFrame): void => {
     try {
       if (
@@ -138,12 +155,12 @@ export const useAlertEvents = (): void => {
 
       const data = parseAlertEventData(frame.data)
       if (data && data.userId === currentUserId) {
-        void queryClient.invalidateQueries({ queryKey: alertKeys.all })
+        refresh()
       }
     } catch {
       // A malformed event must not break the stream.
     }
-  }, [currentUserId, queryClient])
+  }, [currentUserId, refresh])
 
   useEventStream({ enabled: Boolean(currentUserId), onFrame })
 }
@@ -187,7 +204,7 @@ export const getAlertLink = (
     // tab. The rule id is retained as URL state so the shared panel can put
     // the precise reauthorization control in view after a cold bell click.
     return {
-      to: `/admin/people?scope=organisation&tab=automatic&automaticMembershipRule=${alert.automaticMembershipRuleId}`,
+      to: `/admin/people?tab=automatic&automaticMembershipRule=${alert.automaticMembershipRuleId}`,
     }
   }
   if (alert.kind === 'board_source_health' && alert.projectId && alert.boardSourceId) {
@@ -243,6 +260,13 @@ export const getAlertLink = (
   if (alert.kind === 'task_due') return { to: alert.taskId ? `/comms/tasks/${encodeURIComponent(alert.taskId)}` : '/comms/tasks' }
   if (alert.kind === 'task_assigned' && alert.projectId) {
     return { to: `/projects/${alert.projectId}/board` }
+  }
+  if (alert.kind === 'board_ticket_changed' && alert.projectId) {
+    // The row says only that a watched ticket changed; opening it is how the
+    // person learns which. A sweep's row may name no ticket: the board then.
+    return { to: alert.taskId
+      ? `/projects/${alert.projectId}/board?task=${encodeURIComponent(alert.taskId)}`
+      : `/projects/${alert.projectId}/board` }
   }
   if (alert.kind === 'knowledge_published' && alert.projectId && alert.knowledgePageId) {
     return { to: `/projects/${alert.projectId}/docs?pageId=${alert.knowledgePageId}` }

@@ -40,14 +40,14 @@ export type LocalInferenceHost = {
 
 type HostList = { chatgptAvailable: boolean; hosts: LocalInferenceHost[]; meta: { total: number } }
 
-export const useLocalInferenceHosts = () => {
+export const useLocalInferenceHosts = (enabled = true) => {
   const apiClient = useApiClient()
   const content = useTeamContentContext()
   const query = useQuery<HostList>({
-    enabled: content.key !== null,
+    enabled: content.key !== null && enabled,
     queryKey: localInferenceKeys.hostsInContext(content.generation),
     queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get<HostList>('/api/local-inference/hosts')),
-    refetchInterval: 30_000,
+    refetchInterval: enabled ? 30_000 : false,
   })
   return { ...query, data: content.key === null ? undefined : query.data }
 }

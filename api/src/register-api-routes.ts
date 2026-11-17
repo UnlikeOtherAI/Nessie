@@ -1,9 +1,12 @@
+import { registerShellRoutes } from './routes/shell.js'
 import { registerAgentPageTabRoutes } from './routes/agent-page-tabs.js'
+
 import { registerLocalUserDirectoryRoute } from './routes/user-directory.js'
 import { registerUserBySubjectRoute } from './routes/user-by-subject.js'
 import { registerUoaDirectoryWebhook } from './routes/uoa-directory-webhook.js'
 import { registerGoalRoutes } from './routes/goals.js'
 import { registerSiteAgentPilotRoutes } from './routes/site-agent-pilot.js'
+import { registerShellBoot } from './routes/shell-boot-operations.js'
 import { registerSiteAgentEmbedRoutes } from './routes/site-agent-embed.js'
 import { registerSiteAgentScriptRoute } from './routes/site-agent-script.js'
 import { registerPlatformSkillRoutes } from './routes/platform-skills.js'
@@ -230,6 +233,7 @@ export const registerApiRoutes = (
   )
 
   registerHealthRoutes(app, deps)
+  registerShellBoot(app, deps)
   registerSiteAgentPilotRoutes(app, deps)
   registerSiteAgentEmbedRoutes(app, deps)
   registerSiteAgentScriptRoute(app)
@@ -237,7 +241,7 @@ export const registerApiRoutes = (
   registerAuthRoutes(app, deps)
   registerChannelRoutes(app, deps)
   registerCallRoutes(app, deps)
-  registerAgentRoutes(app, deps)
+  const agentReads = registerAgentRoutes(app, deps)
   registerAgentsPinnedRoutes(app, deps)
   registerAgentConversationRoutes(app, deps)
   registerAgentCommunicationRoutes(app, deps)
@@ -259,7 +263,7 @@ export const registerApiRoutes = (
   registerWellKnownMcpResourceRoutes(app, deps)
   registerMcpDiscoveryRoutes(app, deps)
   registerPlanRoutes(app, deps)
-  registerWorkflowRoutes(app, deps)
+  const workflowReads = registerWorkflowRoutes(app, deps)
   registerTaskSetRoutes(app, deps)
   registerExecutionEnvironmentRoutes(app, deps)
   registerDisclosureGrantRoutes(app, deps)
@@ -361,9 +365,9 @@ export const registerApiRoutes = (
   registerAccessCheckRoutes(app, deps)
   registerConnectedMailRoutes(app, deps)
   registerCapabilityRoutes(app, deps)
-  registerUserRoutes(app, deps)
+  const peopleReads = registerUserRoutes(app, deps)
   registerStatusRoutes(app, deps)
-  registerPresenceRoutes(app, deps)
+  const presenceReads = registerPresenceRoutes(app, deps)
   registerFavoriteRoutes(app, deps)
   registerDashboardRoutes(app, {
     ...deps,
@@ -375,7 +379,7 @@ export const registerApiRoutes = (
     }),
     credentials: dashboardCredentials,
   })
-  registerAlertRoutes(app, deps)
+  const alertReads = registerAlertRoutes(app, deps)
   registerOrganizationRoutes(app, deps)
   registerOrganizationMembersRoutes(app, deps)
   registerOrganizationOwnershipRoutes(app, deps)
@@ -391,7 +395,7 @@ export const registerApiRoutes = (
   registerTeamProvisioningRoutes(app, deps)
   registerTeamInvitationAcceptanceRoute(app, deps)
   registerFeedbackRoutes(app, deps)
-  registerPlatformAnnouncementRoutes(app, deps)
+  const announcementReads = registerPlatformAnnouncementRoutes(app, deps)
   registerAppRoutes(app, deps)
   registerGitHubCiRoutes(app, deps)
   // The Agent Store: its services' dependencies on the API, wired once.
@@ -404,7 +408,7 @@ export const registerApiRoutes = (
   registerAppsRegistryRoutes(app, deps)
   registerAppsConnectRoutes(app, deps)
   registerWellKnownOAuthClientRoutes(app, deps)
-  registerIntegrationRoutes(app, deps)
+  const integrationReads = registerIntegrationRoutes(app, deps)
   registerExternalAgentRoutes(app, deps)
   registerProjectRoutes(app, deps)
   registerBoardRoutes(app, deps)
@@ -419,9 +423,9 @@ export const registerApiRoutes = (
   registerLinearBoardRoutes(app, deps)
   registerBoardSourceWebhookRoutes(app, deps)
   registerIterationRoutes(app, deps)
-  registerTeamRoutes(app, deps)
+  const teamReads = registerTeamRoutes(app, deps)
   registerEventRoutes(app, deps)
-  registerThreadRoutes(app, deps)
+  const threadReads = registerThreadRoutes(app, deps)
   registerGoalRoutes(app, deps)
   registerOutcomeJobRoutes(app, deps)
   registerSearchRoutes(app, deps)
@@ -442,6 +446,7 @@ export const registerApiRoutes = (
   registerPlatformSkillRoutes(app, deps)
   registerAgentSkillRoutes(app, deps)
   registerAgentPageTabRoutes(app, deps)
+  registerAgentPageRoutes(app, deps)
   registerPlatformSkillImportRoutes(app, deps)
   registerAppCurationRoutes(app, deps)
   registerCustomThemeRoutes(app, deps)
@@ -468,8 +473,13 @@ export const registerApiRoutes = (
   registerTaskGroupingRoutes(app, deps)
   registerTaskChecklistRoutes(app, deps)
   registerTicketWorkRoutes(app, deps)
-  registerBillingRoutes(app, deps)
+  const billingReads = registerBillingRoutes(app, deps)
   registerUoaRevocationRoutes(app, deps)
   registerLedgerRoutes(app, deps)
   registerVoiceRoutes(app, deps)
+  registerShellRoutes(app, deps, { ...peopleReads, ...presenceReads, ...alertReads, ...threadReads,
+    ...agentReads, ...announcementReads, ...integrationReads, ...teamReads, ...workflowReads, ...billingReads })
 }
+
+// Agent detail composes the existing reads after their individual refresh routes.
+import { registerAgentPageRoutes } from './routes/agent-page.js'

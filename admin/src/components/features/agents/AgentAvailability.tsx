@@ -17,6 +17,8 @@ type AgentAvailabilityProps = {
   /** A compact dot that is not inside another link still offers Repair, as a conversation header does. */
   repairInCompact?: boolean
   systemManaged?: boolean
+  /** The agent page owns one combined visible-tab refresh. */
+  poll?: boolean
 }
 
 /** Only a local-pinned or system agent has an availability to read. */
@@ -40,10 +42,11 @@ export const AgentAvailability = ({
   provider,
   repairInCompact = false,
   systemManaged = false,
+  poll = true,
 }: AgentAvailabilityProps) => {
   const { t } = useTranslation('agents')
   const isLocal = provider === 'local/ollama' || provider === 'executor/chatgpt' || Boolean(localBindingId)
-  const own = useAgentAvailability(agentId, !batched && (isLocal || systemManaged))
+  const own = useAgentAvailability(agentId, !batched && (isLocal || systemManaged), poll)
   const availability = batched ?? own
   const [now, setNow] = useState(Date.now)
   const value = availability.data

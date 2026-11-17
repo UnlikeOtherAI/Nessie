@@ -133,5 +133,32 @@
         "Tengirofinn er stilling á stigi fyrirtækis. Yfirskriftir á stigi teymis og einstaklings eru ekki eitthvað sem teymi eða manneskja getur stillt eins og er."
       ]
     }
+  },
+  "officialConnectors": {
+    "heading": "Opinber tengi",
+    "intro": "Nessie býður upp á opinber tengi fyrir suma þjónustu. Finndu þau og stjórnaðu þeim í <strong>Apps</strong>; þessi skref fjalla um Odoo og Google Analytics.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Tengdu Odoo-reikning svo umboðsmaður geti lesið færslur á borð við tengiliði, vörur og sölupantanir. Tengingin er skrifvarin og aðgangur fylgir heimildum Odoo-reikningsins.",
+      "where": "Opnaðu <strong>Apps</strong>, finndu hilluna <strong>Verified by Nessie</strong> og veldu <strong>Odoo</strong>. Farðu yfir upplýsingarnar, veldu hverjir mega nota tenginguna og staðfestu <strong>Connect Odoo</strong>.",
+      "before": "Notaðu Odoo 19 eða nýrra með aðgangi að ytra API. Odoo Online krefst Custom-áskriftar. Búðu til API-lykil undir <strong>Preferences → Account Security → New API Key</strong>. Sjá <odooApi>leiðbeiningar Odoo um ytra JSON-2 API</odooApi>. Hafðu HTTPS-vistfang Odoo-vefsins tilbúið. Bættu við nafni gagnagrunns aðeins ef þjónninn þinn þarfnast þess.",
+      "steps": [
+        "Veldu <strong>Add the key</strong>.",
+        "Veldu <strong>Shared key</strong> fyrir verkefna- eða rásartengingu svo umboðsmenn með aðgang geti notað lykilinn. <strong>Personal key</strong> virkar aðeins í keyrslum fyrir þína hönd. Sláðu inn HTTPS-vistfang Odoo-vefsins, valfrjálst heiti gagnagrunns og API-lykilinn og veldu síðan <strong>Save key</strong>.",
+        "Þegar Nessie hefur athugað tenginguna er hún tilbúin fyrir hópinn sem þú valdir."
+      ],
+      "goodToKnow": "Sláðu API-lykilinn aðeins inn í afmarkaða reitinn, aldrei í samtal. Umboðsmenn geta lesið færslur eins og tengiliði, vörur og sölupantanir samkvæmt heimildum Odoo-reikningsins en geta ekki breytt Odoo-færslum. Í <strong>Accounts</strong> geturðu tengst aftur, endurnýjað eða aftengt reikninginn. Persónuleg tenging er tiltæk umboðsmönnum í þínum keyrslum nema aðgangi sé hafnað. Fyrir verkefna- eða rásartengingu skaltu veita hverjum umboðsmanni aðgang í <strong>Agents with access</strong>."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Tengdu Google Analytics 4 svo umboðsmaður geti lesið upplýsingar um eignir, skýrslur og virkni í rauntíma. Nessie biður aðeins um lesaðgang.",
+      "where": "Opnaðu <strong>Apps</strong>, finndu hilluna <strong>Verified by Nessie</strong> og veldu <strong>Google Analytics</strong>. Farðu yfir upplýsingarnar, veldu hverjir mega nota tenginguna og staðfestu <strong>Connect Google Analytics</strong>.",
+      "before": "Skráðu þig inn með Google-reikningi sem getur lesið þær GA4-eignir sem þú þarft. Ef innskráning er ekki tiltæk skaltu biðja Nessie-kerfisstjóra um að setja upp Google Analytics-tenginguna.",
+      "steps": [
+        "Skráðu þig inn hjá Google og samþykktu lesaðgang að Google Analytics.",
+        "Þegar Nessie hefur athugað tenginguna er hún tilbúin fyrir hópinn sem þú valdir."
+      ],
+      "goodToKnow": "Tengingin getur ekki breytt Analytics-stillingum eða gögnum. Í <strong>Accounts</strong> geturðu endurnýjað aðgang eða aftengt hana. Persónuleg tenging er tiltæk umboðsmönnum í þínum keyrslum nema aðgangi sé hafnað. Fyrir verkefna- eða rásartengingu skaltu veita hverjum umboðsmanni aðgang í <strong>Agents with access</strong>. Verkefna- eða rásartenging deilir ekki Google-innskráningu þinni; hver einstaklingur sem notar hana í keyrslum sínum þarf að tengja sinn eigin Google-reikning."
+    }
   }
 }

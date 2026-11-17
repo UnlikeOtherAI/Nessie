@@ -28,21 +28,22 @@ test('one list: no tabs, a search box the server filters by, and one page read',
   assert.doesNotMatch(list, /TabBar|listTab|activeTab/)
   assert.match(list, /testIdPrefix="agents"/)
   assert.match(list, /useDebouncedValue\(query, 200\)\.trim\(\)/)
-  assert.match(list, /useAgentList\(search\)/)
-  const queries = readSource('../src/facades/agents/queries.ts')
-  assert.match(queries, /params: \{ scope: 'all', listTab: 'all', q: search \|\| undefined \}/,
+  assert.match(list, /useAgentList\(search, active\)/)
+  assert.match(list, /const active = !useOverlayLayerCovered\(\)/, 'a covered phone list stops reading')
+  const queries = readSource('../src/facades/agents/list.ts')
+  assert.match(queries, /params: \{ scope: 'all', listTab: 'all', q: search \|\| undefined, projection: 'list-row' \}/,
     'an empty search sends no q, so it is the whole list')
 })
 
-test('the list asks for its rows’ availability once, only for agents that have one', () => {
+test('the list draws availability from its row response', () => {
   assert.equal(agentNeedsAvailability({ provider: 'deepseek/deepseek-flash' }), false)
   assert.equal(agentNeedsAvailability({ provider: 'local/ollama' }), true)
   assert.equal(agentNeedsAvailability({ provider: 'executor/chatgpt' }), true)
   assert.equal(agentNeedsAvailability({ localInferenceBindingId: 'binding' }), true)
   assert.equal(agentNeedsAvailability({ systemManaged: true }), true)
   const table = readSource('../src/components/features/agents/AgentsTable.tsx')
-  assert.match(table, /useAgentAvailabilities\(agents\.filter\(agentNeedsAvailability\)/)
-  assert.match(table, /batched=\{\{ data: availability\.data\?\.\[agent\.id\]/)
+  assert.doesNotMatch(table, /useAgentAvailabilities/)
+  assert.match(table, /batched=\{\{ data: agent\.availability/)
   const row = readSource('../src/components/features/agents/AgentAvailability.tsx')
   assert.match(row, /useAgentAvailability\(agentId, !batched && /, 'a batched row asks nothing itself')
 })

@@ -10,6 +10,8 @@ import { AgentAvatar } from '../components/shared/AgentAvatar'
 import { PageBody } from '../components/shared/PageBody'
 import { Notice } from '../components/primitives/Notice'
 import type { AgentRecord } from '../lib/api-client'
+import { useAgentPageLive } from '../facades/agents/page-live'
+import { useOverlayLayerCovered } from '../navigation/overlay-layer'
 import { useAgentDetail } from '../facades/agents/hooks'
 import { useAgentDmDoorway } from '../providers/useDirectConversationNavigation'
 import { useAuthSession } from '../providers/AuthSessionProvider'
@@ -36,6 +38,8 @@ export const AgentDetailPage = () => {
   const { agentId } = useParams<{ agentId?: string }>()
   const agentQuery = useAgentDetail(agentId)
   const agent = agentQuery.data
+  const covered = useOverlayLayerCovered()
+  useAgentPageLive(agentId, Boolean(agent) && !covered)
   const notFound = agentQuery.error instanceof ApiClientError && agentQuery.error.status === 404
   const onBack = () => {
     if (navigation) {

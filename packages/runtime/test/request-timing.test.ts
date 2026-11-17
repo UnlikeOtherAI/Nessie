@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   createDatabaseOperationObserver,
   createRequestTiming,
+  timeSharedUoaRead,
   currentRequestTiming,
   runWithRequestTiming,
   type SlowDatabaseOperation,
@@ -79,4 +80,17 @@ test('a zero threshold turns the slow-query log off', () => {
   const observe = createDatabaseOperationObserver({ slowQueryMs: 0, log: entry => logged.push(entry) })
   observe({ model: 'User', operation: 'findMany', durationMs: 5_000 })
   assert.deepEqual(logged, [])
+})
+
+
+test('joining requests count their wait without claiming another outbound call', async () => {
+  const timing = timingFor()
+  let release!: (value: string) => void
+  const shared = new Promise<string>(resolve => { release = resolve })
+  const joined = runWithRequestTiming(timing, () => timeSharedUoaRead(shared))
+  release('canonical answer')
+  assert.equal(await joined, 'canonical answer')
+  assert.equal(timing.uoaWait.count, 1)
+  assert.ok(timing.uoaWait.durationMs >= 0)
+  assert.equal(timing.uoa.count, 0)
 })

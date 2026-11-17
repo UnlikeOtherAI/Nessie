@@ -21,7 +21,7 @@ test('a sibling-team secret is refused before the vault or credential table is w
   }, {
     instance: { id: 'connection', scopeType: 'team', scopeId: 'team-b' },
     userId: 'person', access: { role: 'owner', teamIds: ['team-a'] },
-    authMethod: 'api_key', authConfig: { method: 'api_key', headerName: 'X-Key', valuePrefix: '' },
+    authMethod: 'api_key', defaultTransportConfig: {}, authConfig: { method: 'api_key', headerName: 'X-Key', valuePrefix: '' },
     secret: 'synthetic-key', shared: true,
   }), /outside your selected team/)
 })

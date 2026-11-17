@@ -3,7 +3,6 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
-import { teamScopedPath } from '../../../lib/admin-scope'
 import { OrganizationWideMarker } from '../../../components/shared/OrganizationWideMarker'
 import { FormField } from '../../../components/shared/FormField'
 import { Input } from '../../../components/shared/FormControls'
@@ -216,10 +215,11 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
               </div>
             </SettingsRow>
           </SettingsGroup>
-        ) : team ? (
+        ) : team && team.id === me?.context.teamId ? (
+          // People is the working team's roster, so only that team's page opens it.
           <SettingsGroup title={t('members.local.people')}>
             <SettingsRow description={t('team.peopleDescription')} title={t('members.local.people')}>
-              <Link className="admin-button admin-button-secondary" to={teamScopedPath('/admin/people', team.id)}>
+              <Link className="admin-button admin-button-secondary" to="/admin/people">
                 {t('team.openPeople')}
               </Link>
             </SettingsRow>

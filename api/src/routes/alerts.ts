@@ -1,4 +1,8 @@
-import type { FastifyInstance, FastifyReply } from 'fastify'
+import { parseOutput } from '../lib/api.js'
+import { shellSingleRead, ShellReadRefusal, type ShellReadContext, type ShellRead } from './shell-operation.js'
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
+import { createLiveOrganizationCache, liveCacheKey } from '@nessie/runtime'
+import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
 
@@ -29,15 +33,25 @@ import { UoaBillingError } from '../services/uoa-billing-client.js'
 // channel so the recipient's other devices sync read state.
 export const registerAlertRoutes = (
   app: FastifyInstance, deps: RouteDeps, invitationDisplay: InvitationAlertDisplayDeps = {},
-): void => {
+) => {
   invitationDisplay = { assuranceResolver: deps.uoaAssuranceResolver, ...invitationDisplay }
   const { prisma, realtimeHub, requireActorContext, buildChannelRealtimeScopes } = deps
 
+  const billingCapabilities = createLiveOrganizationCache<
+    Awaited<ReturnType<typeof getUoaBillingOrganisationCapabilities>>>({
+    copy: structuredClone, maxEntries: 256, maxInFlight: 32, maxWeight: 256,
+    ttlMs: 30_000, weigh: () => 1,
+    overloaded: () => new UoaBillingError('UOA_BILLING_ACTION_UNAVAILABLE', 'Billing capability reads are busy.', 503),
+  })
   const currentBillingAuthority = async (actor: AuthorizedActionContext) => {
     if (!actor.actionContext.uoaIdentity) return { billingManager: false }
     try {
-      const source = await getUoaBillingOrganisationCapabilities(prisma, actor,
+      const load = () => getUoaBillingOrganisationCapabilities(prisma, actor,
         { assuranceResolver: deps.uoaAssuranceResolver })
+      const identity = actor.actionContext.uoaIdentity
+      const source = requestUoaReadOf(actor) ? await billingCapabilities.read(
+        liveCacheKey(identity.organizationId, identity, actor.tenant.teamId ?? 'organisation'),
+        identity.organizationId, load) : await load()
       return { billingManager: source.capabilities.can_manage_billing,
         ...(source.financial_scope ? { billingScopeKey: billingAttentionScopeKey(source.financial_scope) } : {}) }
     } catch (error) {
@@ -54,8 +68,8 @@ export const registerAlertRoutes = (
   // visibility authority and the announcement teams), then backfill any
   // announcement row the reader is still missing — usually none, with no write.
   const admitBellReader = async (
-    actorContext: AuthorizedActionContext, reply: FastifyReply,
-  ): Promise<AlertReader | null> => {
+    actorContext: AuthorizedActionContext,
+  ): Promise<AlertReader> => {
     let reader: AlertReader
     try {
       reader = await admitAlertReader(prisma, actorContext, {
@@ -65,8 +79,7 @@ export const registerAlertRoutes = (
       })
     } catch (error) {
       if (error instanceof AlertReaderMembershipUnavailableError) {
-        sendApiError(reply, 503, 'MEMBERSHIP_UNAVAILABLE', 'Membership could not be verified')
-        return null
+        throw new ShellReadRefusal({ status: 503, code: 'MEMBERSHIP_UNAVAILABLE', message: 'Membership could not be verified' })
       }
       throw error
     }
@@ -86,7 +99,7 @@ export const registerAlertRoutes = (
     const query = parseInput(ListAlertsQuerySchema, request.query, reply)
     if (!query) return reply
 
-    const reader = await admitBellReader(actorContext, reply)
+    const reader = await admitBellReader(actorContext)
     if (!reader) return reply
     const result = await listUserAlerts(prisma, {
       sourceActor: actorContext,
@@ -110,20 +123,8 @@ export const registerAlertRoutes = (
     return createApiResponse(ListAlertsResponseSchema.parse(displayed), result.meta)
   })
 
-  app.get('/api/alerts/summary', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const reader = await admitBellReader(actorContext, reply)
-    if (!reader) return reply
-    const summary = await getAttentionSummary(prisma, {
-      sourceActor: actorContext,
-      reader,
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-    })
-    return createApiResponse(AttentionSummarySchema.parse(summary))
-  })
+  const readSummary: ShellRead = read => readAttentionSummary(deps, read, admitBellReader)
+  app.get('/api/alerts/summary', shellSingleRead(deps, readSummary))
 
   app.post('/api/alerts/read', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -199,4 +200,19 @@ export const registerAlertRoutes = (
       }),
     )
   })
+  return { readSummary }
 }
+
+export const readAttentionSummary = async (deps: RouteDeps, { actor: actorContext }: ShellReadContext,
+  admitBellReader: (actor: AuthorizedActionContext) => Promise<AlertReader>) => {
+  const { prisma } = deps
+    const reader = await admitBellReader(actorContext)
+    const summary = await getAttentionSummary(prisma, {
+      sourceActor: actorContext,
+      reader,
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    })
+    return parseOutput(AttentionSummarySchema, summary)
+  }

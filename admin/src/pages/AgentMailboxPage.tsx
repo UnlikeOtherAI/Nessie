@@ -14,7 +14,7 @@ import {
   useAgentMailbox, useMailboxConversation, useMailboxConversations, useMailboxFolderAction, useMailboxSearch,
 } from '../facades/agent-mailbox/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
-import { useAgents } from '../facades/agents/queries'
+import { useAgentDisplayDirectory } from '../facades/agents/identity-directory'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTabParam } from '../navigation/useTabParam'
 
@@ -30,7 +30,7 @@ export const AgentMailboxPage = () => {
   const [search, setSearch] = useState(query)
   const [actionError, setActionError] = useState<string | null>(null)
   const [actionNotice, setActionNotice] = useState<string | null>(null)
-  const agentsQuery = useAgents({ scope: 'all' })
+  const agentsQuery = useAgentDisplayDirectory({ scope: 'all' })
   const { token } = useAuthSession()
   const layout = useNavigationLayout()
   const mailboxQuery = useAgentMailbox(agentId)

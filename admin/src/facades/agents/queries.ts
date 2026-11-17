@@ -1,3 +1,4 @@
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { z } from 'zod'
 import { useCallback, useMemo } from 'react'
 import { ApiClientError } from '@nessie/client-core'
@@ -27,8 +28,9 @@ import type {
   ToolCallEntry,
 } from '@nessie/schemas'
 import type { AgentRecord, ApiClient } from '../../lib/api-client'
-import { usePagedList } from '../pagination/usePagedList'
 import { agentKeys } from './keys'
+import { fetchAgentPage } from './page-cache'
+import { useCompositeRefusalSubscription } from '../composite-cache'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { type TeamContentContext, runInAdmittedTeamContent } from '../../lib/team-content-context'
@@ -61,28 +63,44 @@ export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope 
   })
 }
 
-/** The detail page and its navigation preload share one admitted read. */
+/** A receipt cannot be confused with a record already cached by a mutation or event. */
+export const agentPageQueryOptions = (apiClient: ApiClient, content: TeamContentContext, agentId?: string) =>
+  queryOptions<boolean>({
+    queryKey: agentKeys.page(agentId, content.generation),
+    queryFn: ({ client }) => {
+      if (client.getQueryData(agentKeys.page(agentId, content.generation))) return Promise.resolve(true)
+      return runInAdmittedTeamContent(content, () =>
+        fetchAgentPage(apiClient, client, agentId ?? '', content.generation))
+    },
+    enabled: content.key !== null && Boolean(agentId), staleTime: Infinity,
+    refetchInterval: query => query.state.status === 'error'
+      && !(query.state.error instanceof ApiClientError && query.state.error.status === 404) ? 15_000 : false,
+  })
+
+/** Individual record reads remain the refresh owner after the page has seeded them. */
 export const agentDetailQueryOptions = (apiClient: ApiClient, content: TeamContentContext, agentId?: string) =>
   queryOptions<AgentRecord>({
     queryKey: agentKeys.detail(agentId, content.generation),
     queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get(
-      `/api/agents/${encodeURIComponent(agentId ?? '')}`,
-      AgentRecordSchema,
-    )),
-    enabled: content.key !== null && Boolean(agentId),
-    // A failed mobile read should repair itself while the page remains open.
-    refetchInterval: (query) => query.state.status === 'error'
-      && !(query.state.error instanceof ApiClientError && query.state.error.status === 404)
-      ? 15_000 : false,
-    staleTime: 30_000,
+      `/api/agents/${encodeURIComponent(agentId ?? '')}`, AgentRecordSchema)),
+    enabled: content.key !== null && Boolean(agentId), staleTime: Infinity,
   })
 
-/** One entitled agent for its detail page, scoped to the selected team. */
+/** Bootstrap once before any per-agent observer mounts; mutations keep their existing keys. */
 export const useAgentDetail = (agentId?: string) => {
   const apiClient = useApiClient()
   const content = useTeamContentContext()
-  const query = useQuery(agentDetailQueryOptions(apiClient, content, agentId))
-  return { ...query, data: content.key === null ? undefined : query.data }
+  const bootstrap = useQuery(agentPageQueryOptions(apiClient, content, agentId))
+  const record = useQuery({ ...agentDetailQueryOptions(apiClient, content, agentId),
+    enabled: content.key !== null && Boolean(agentId) && bootstrap.isSuccess })
+  return { ...record,
+    data: content.key === null || !bootstrap.isSuccess ? undefined : record.data,
+    isError: bootstrap.isError || record.isError,
+    isPending: bootstrap.isPending || record.isPending,
+    isLoading: bootstrap.isLoading || (bootstrap.isSuccess && record.isLoading),
+    error: bootstrap.error ?? record.error,
+    refetch: bootstrap.isError ? bootstrap.refetch : record.refetch,
+  }
 }
 
 /**
@@ -176,25 +194,31 @@ export const fetchAgentStatus = (
   agentId: string,
 ): Promise<AgentStatusResponse> => apiClient.get(`/api/agents/${agentId}/status`)
 
-export const useAgentStatus = (agentId?: string) => {
+export const useAgentStatus = (agentId?: string, refresh = true) => {
   const apiClient = useApiClient()
 
+  const cache = useQueryClient()
+  const key = agentKeys.status(agentId)
+  const subscribed = useCompositeRefusalSubscription(cache, key, Boolean(agentId))
   return useQuery<AgentStatusResponse>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.status(agentId),
     queryFn: () => fetchAgentStatus(apiClient, agentId ?? ''),
-    enabled: Boolean(agentId),
+    enabled: Boolean(agentId) && refresh, subscribed,
+    staleTime: Infinity, retryOnMount: false,
   })
 }
 
 /** A local agent's server-derived host readiness, never human presence. */
-export const useAgentAvailability = (agentId?: string, enabled = true) => {
+export const useAgentAvailability = (agentId?: string, enabled = true, poll = true) => {
   const apiClient = useApiClient()
   const content = useTeamContentContext()
   const scope = content.generation
+  const cache = useQueryClient()
+  const subscribed = useCompositeRefusalSubscription(cache, agentKeys.availability(agentId, scope), enabled)
 
   const query = useQuery<AgentAvailabilityProjection>({
-    enabled: content.key !== null && Boolean(agentId) && enabled,
+    enabled: content.key !== null && Boolean(agentId) && enabled && poll, subscribed,
     // Availability may stay visible through a refetch for this same agent, but
     // must never flash one agent's host readiness on another agent's identity.
     placeholderData: (previousData, previousQuery) => (
@@ -206,7 +230,8 @@ export const useAgentAvailability = (agentId?: string, enabled = true) => {
       `/api/agents/${agentId ?? ''}/availability`,
       AgentAvailabilityProjectionSchema,
     )),
-    refetchInterval: 30_000,
+    refetchInterval: poll ? 30_000 : false,
+    staleTime: Infinity, retryOnMount: false,
   })
   return { ...query, data: content.key === null ? undefined : query.data }
 }
@@ -252,11 +277,15 @@ export const useAgentActivity = (agentId?: string) => {
 export const useAgentAttention = (agentId?: string) => {
   const apiClient = useApiClient()
 
+  const cache = useQueryClient()
+  const key = agentKeys.attention(agentId)
+  const subscribed = useCompositeRefusalSubscription(cache, key, Boolean(agentId))
   return useQuery<AgentAttentionResponse>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.attention(agentId),
     queryFn: () => apiClient.get(`/api/agents/${agentId}/attention`, AgentAttentionResponseSchema),
-    enabled: Boolean(agentId),
+    enabled: Boolean(agentId), subscribed,
+    staleTime: Infinity, retryOnMount: false,
   })
 }
 
@@ -290,11 +319,15 @@ export const fetchAgentDocuments = (
 export const useAgentDocuments = (agentId?: string) => {
   const apiClient = useApiClient()
 
+  const cache = useQueryClient()
+  const key = agentKeys.documents(agentId)
+  const subscribed = useCompositeRefusalSubscription(cache, key, Boolean(agentId))
   return useQuery<AgentDocumentsResponse>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.documents(agentId),
     queryFn: () => fetchAgentDocuments(apiClient, agentId as string),
-    enabled: Boolean(agentId),
+    enabled: Boolean(agentId), subscribed,
+    staleTime: Infinity, retryOnMount: false,
   })
 }
 
@@ -496,23 +529,15 @@ export const useAgentConversationSuggestions = (agentId: string, channelId: stri
   })
 }
 
-/**
- * The Agents page's one list: every agent the reader may see in the selected
- * team, by name, optionally narrowed by a search the server applies.
- */
-export const useAgentList = (search = '') => usePagedList<AgentRecord>({
-  preferenceKey: 'agents',
-  path: '/api/agents', queryKey: agentKeys.all, schema: AgentRecordSchema.array(),
-  params: { scope: 'all', listTab: 'all', q: search || undefined },
-})
-
 /** Tombstones are identity-only and never enter an agent picker. */
 export const useRetiredAgentIds = () => {
+  const policy = useShellReadPolicy()
   const api = useApiClient()
   const content = useTeamContentContext()
   return useQuery<string[]>({
+    ...useShellQuerySubscription(agentKeys.retired(content.generation)),
     queryKey: agentKeys.retired(content.generation),
     queryFn: () => runInAdmittedTeamContent(content, () => api.get('/api/agents/retired-identities', z.string().uuid().array())),
-    enabled: content.key !== null,
+    enabled: content.key !== null && policy.directoryEnabled,
   })
 }

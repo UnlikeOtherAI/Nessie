@@ -91,7 +91,13 @@ export const useAgentRealtime = (input: {
     void queryClient.invalidateQueries({ queryKey: agentKeys.activity(agentId) })
     void queryClient.invalidateQueries({ queryKey: agentKeys.children(agentId) })
     void queryClient.invalidateQueries({ queryKey: agentKeys.messages(agentId) })
-    void queryClient.invalidateQueries({ queryKey: agentKeys.status(agentId) })
+    const live = queryClient.getQueryCache().findAll({ queryKey: agentKeys.all,
+      predicate: query => query.queryKey[1] === agentId && query.queryKey[2] === 'live' && query.isActive() })
+    if (live.length) {
+      for (const query of live) {
+        void queryClient.invalidateQueries({ queryKey: query.queryKey, exact: true }, { cancelRefetch: false })
+      }
+    } else void queryClient.invalidateQueries({ queryKey: agentKeys.status(agentId) })
   }, [queryClient])
 
   const handleServerMessage = useCallback((message: WsServerMessage) => {

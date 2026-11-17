@@ -122,7 +122,7 @@ export const AgentMannerFields = ({ form, readOnly }: FieldsProps) => (
 // Reasoning effort maps only to the provider's reasoning effort — how hard the
 // model thinks per turn. It never implies a spend ceiling.
 export const AgentModelFields = ({
-  agentId, form, includeModel = true, includeOptions = true, modelFieldId, readOnly,
+  agentId, form, includeModel = true, includeOptions = true, localNoticeEnabled = true, modelFieldId, readOnly,
 }: FieldsProps & {
   agentId?: string
   /** False where the capability section already is the model field (`capabilityIsModelField`). */
@@ -130,6 +130,8 @@ export const AgentModelFields = ({
   /** False where effort, working context and voice are drawn elsewhere, folded under More options. */
   includeOptions?: boolean
   modelFieldId?: string
+  /** Reads inside a native details wait for the fold, without discarding control state. */
+  localNoticeEnabled?: boolean
 }) => {
   const { t } = useTranslation('agentPage')
   const personalPlan = form.state.provider === 'executor/chatgpt'
@@ -152,9 +154,11 @@ export const AgentModelFields = ({
       disabled={readOnly && !form.modelOnly}
       error={form.modelOptionsError}
       loading={form.modelsLoading}
+      localNoticeEnabled={localNoticeEnabled}
       model={form.state.model}
       needsReselect={form.localNeedsReselect}
       onSelect={form.onModelSelect}
+      onOpen={form.onModelPickerOpen}
       options={form.modelOptions}
       provider={form.state.provider}
       selected={form.selectedModel}

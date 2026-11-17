@@ -15,6 +15,7 @@ type CapabilitySectionProps = {
   agentId?: string
   form: AgentConfigForm
   onOpenAdvanced: () => void
+  localNoticeEnabled?: boolean
   suggested?: Pick<AgentModelOption, 'model' | 'provider'> | null
 }
 
@@ -53,7 +54,8 @@ export const capabilityIsModelField = (form: AgentConfigForm): boolean =>
  * model field, which still lists a person's own models. A question with no answers is worse than the control
  * it stands in for.
  */
-export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = null }: CapabilitySectionProps) => {
+export const CapabilitySection = ({ agentId, form, onOpenAdvanced, localNoticeEnabled = true,
+  suggested = null }: CapabilitySectionProps) => {
   const { t } = useTranslation('agentSetup')
   const { t: tiersT } = useTranslation('modelTiers')
   const modelError = form.modelOptionsError
@@ -75,9 +77,11 @@ export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = n
           disabled={false}
           error={form.modelOptionsError}
           loading={form.modelsLoading}
+          localNoticeEnabled={localNoticeEnabled}
           model={form.state.model}
           needsReselect={form.localNeedsReselect}
           onSelect={form.onModelSelect}
+      onOpen={form.onModelPickerOpen}
           options={form.modelOptions}
           provider={form.state.provider}
           selected={form.selectedModel}

@@ -1,4 +1,4 @@
-import type { PrismaClient, Prisma } from '@prisma/client'
+import type { PrismaClient, Prisma, LocalInferenceHost, ExecutorPersonalInferenceDelegation } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { samePersonalInferenceCustodian, ExecutorInferenceSourceSchema, sameExecutorInferenceSource,
   type ExecutorInferenceSource, type PersonalInferencePrincipal } from '@nessie/schemas'
@@ -22,6 +22,15 @@ const loadPersonalInferenceHost = async (prisma: Database, input: PersonalInfere
     role: 'chatgpt', transport: 'executor', personalTeamId: input.teamId, revokedAt: null,
   }, select: { connectionEpoch: true, executorId: true, publicKey: true, publicKeyFingerprint: true,
     personalProfileId: true, personalDelegation: true } })
+  return projectPersonalInferenceHostFacts(input, host)
+}
+
+type HostFacts = Pick<LocalInferenceHost, 'connectionEpoch' | 'executorId' | 'publicKey' | 'publicKeyFingerprint'
+  | 'personalProfileId'> & { personalDelegation: ExecutorPersonalInferenceDelegation | null }
+
+/** Shared structural validation for a locked mutation read and an immutable read-only page snapshot. */
+export const projectPersonalInferenceHostFacts = (input: PersonalInferenceHostInput, host: HostFacts | null) => {
+  if (input.config.mode !== 'local' && !input.config.api.publicUrl) throw new Error('CHATGPT_ORIGIN_INVALID')
   const delegation = host?.personalDelegation
   if (!host?.executorId || !delegation || delegation.revokedAt || delegation.receiptOnlyAt
     || delegation.expiresAt <= new Date() || delegation.profileId !== host.personalProfileId
@@ -46,7 +55,8 @@ const loadPersonalInferenceHost = async (prisma: Database, input: PersonalInfere
     }) }
 }
 
-const checkHostPrincipal = (input: PersonalInferenceHostInput, delegation: { organizationId: string; teamId: string;
+export const checkPersonalInferenceHostPrincipal = (input: PersonalInferenceHostInput,
+  delegation: { organizationId: string; teamId: string;
   ownerUserId: string; ownerSubject: string; identityIssuer: string; serverOrigin: string },
     principal: PersonalInferencePrincipal) => {
   if (!samePersonalInferenceCustodian(principal, delegation)
@@ -90,7 +100,7 @@ export const consumePersonalInferenceHostPrincipal = async (db: Database, input:
   const current = await loadPersonalInferenceHost(db, input)
   if (current.binding !== retained.binding) throw new Error('CHATGPT_AUTHORITY_CHANGED')
   const principal = await consumeExecutorPersonalPrincipal(db, current.principalInput, retained.principal)
-  return checkHostPrincipal(input, current.delegation, principal)
+  return checkPersonalInferenceHostPrincipal(input, current.delegation, principal)
 }
 
 export const resolvePersonalInferenceHostPrincipal = async (prisma: PrismaClient, input: PersonalInferenceHostInput,

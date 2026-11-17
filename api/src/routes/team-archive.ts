@@ -1,3 +1,5 @@
+import { ShellReadRefusal, type ShellRead } from './shell-operation.js'
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import type { FastifyInstance } from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveSelectedTeamManagement, SelectedTeamManagementError,
@@ -14,7 +16,7 @@ import type { RouteDeps } from './types.js'
 const BodySchema = z.object({ ticket: z.string().min(1).max(4096) }).strict()
 const PrepareSchema = z.object({ requestId: z.string().uuid() }).strict()
 
-export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps, roster: UoaRosterDeps): void => {
+export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps, roster: UoaRosterDeps) => {
   const { prisma, requireActorContext, authSecret } = deps
   const rosterDeps = { ...roster, assuranceResolver: roster.assuranceResolver ?? deps.uoaAssuranceResolver }
   const access = async (actor: AuthorizedActionContext) => {
@@ -25,7 +27,8 @@ export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps,
     if (!team || team.externalOrgId !== actor.actionContext.uoaIdentity.organizationId
       || team.externalTeamId !== actor.actionContext.uoaIdentity.teamId) return { visible: false, canArchive: false }
     try {
-      const current = await resolveSelectedTeamManagement(prisma, actor, rosterDeps)
+      const current = await resolveSelectedTeamManagement(prisma, actor,
+        { ...rosterDeps, uoaReadScope: requestUoaReadOf(actor) })
       return { visible: current.isTeamMember && current.canManageTeam,
         canArchive: current.isTeamMember && current.canManageOrganization }
     } catch (error) {
@@ -129,4 +132,13 @@ export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps,
       throw error
     }
   })
+  const readArchiveAccess: ShellRead = async ({ actor }) => {
+    try { return await access(actor) }
+    catch (error) {
+      if (!(error instanceof UoaRosterUnavailableError)) throw error
+      throw new ShellReadRefusal({ status: 503, code: 'TEAM_ARCHIVE_ACCESS_UNAVAILABLE',
+        message: 'Could not verify team administration access' })
+    }
+  }
+  return { readArchiveAccess }
 }

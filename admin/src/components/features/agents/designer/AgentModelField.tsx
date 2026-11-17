@@ -19,10 +19,12 @@ type AgentModelFieldProps = {
   agentId?: string
   error?: string
   loading: boolean
+  localNoticeEnabled?: boolean
   model: string
   /** The stored local model's binding no longer verifies; the person chooses it again. */
   needsReselect?: boolean
   onSelect: (option: AgentModelOption) => void
+  onOpen?: () => void
   /** A person's own models and the organisation's tiers (`tierOptions`). */
   options: AgentModelOption[]
   provider: string
@@ -65,8 +67,8 @@ const SelectionDetail = ({ selected }: { selected: AgentModelOption }) => {
 
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
-  disabled, error, id = 'agent-model', loading, model, needsReselect = false, onSelect, options,
-  provider, selected, streaming, teamAgent = false,
+  disabled, error, id = 'agent-model', loading, model, needsReselect = false, onOpen, onSelect, options,
+  provider, selected, streaming, teamAgent = false, localNoticeEnabled = true,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
   const navigate = useOpenRoute()
@@ -86,6 +88,7 @@ export const AgentModelField = ({
         id={id}
         onLinkSubscription={() => { void navigate('/settings/accounts?tab=ai') }}
         onSelect={onSelect}
+        onOpen={onOpen}
         options={options}
         placeholder={loading ? t('designer.loadingModels') : t('designer.searchModels')}
         value={selected}
@@ -93,7 +96,7 @@ export const AgentModelField = ({
       {unavailable ? <ModelUnavailableNotice model={model} provider={provider} /> : null}
       {selected ? <SelectionDetail selected={selected} /> : null}
       {selected && modelOptionUsesExecutor(selected)
-        ? <LocalModelNotice option={selected} teamAgent={teamAgent} /> : null}
+        ? <LocalModelNotice enabled={localNoticeEnabled} option={selected} teamAgent={teamAgent} /> : null}
       {selected && modelOptionUsesExecutor(selected) && !disabled
         ? <LocalModelContextField onEntered={onSelect} option={selected} /> : null}
       {selected && needsReselect ? (

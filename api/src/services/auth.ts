@@ -1,3 +1,4 @@
+import { requestUoaReadOf } from './request-uoa-read.js'
 import { authorizeUoaRequest } from './uoa-request-authorization.js'
 import { UoaSessionAdmissionError } from './uoa-session-admission.js'
 import type { PrismaClient, User } from '@prisma/client'
@@ -255,6 +256,9 @@ export const buildMeResponse = async (
   // App-owned custody/transport and matching ephemeral request admission; never durable membership data.
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps & { admittedActor?: AuthorizedActionContext } = {},
 ): Promise<MeResponse> => {
+  uoaDirectoryRefreshDeps = { ...uoaDirectoryRefreshDeps,
+    uoaReadScope: uoaDirectoryRefreshDeps.uoaReadScope ?? (uoaDirectoryRefreshDeps.admittedActor
+      ? requestUoaReadOf(uoaDirectoryRefreshDeps.admittedActor) : undefined) }
   const [memberships, uoaDirectory, profile, canonicalRole] = await Promise.all([
     claims.providerType === 'uoa' ? Promise.resolve([]) : loadUserMemberships(prisma, user.id),
     loadUoaTeamDirectory(prisma, user.id, {

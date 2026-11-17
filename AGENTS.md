@@ -340,6 +340,7 @@ when one changes, the same turn updates it, not this section.
   but no answer, and paint 👀 on the message a run is working from.
   Read [`docs/standards/agent-voice.md`](docs/standards/agent-voice.md)
   before writing code here.
+  Official Odoo and Google Analytics forms, provider calls and focused verification follow [official data connectors](docs/standards/official-data-connectors.md).
   Compact product concepts and per-conversation access, including the versioned
   external-agent host-context contract, use the same standard;
   the focused Turbo gate is `test:product-awareness` on `@nessie/worker`, `@nessie/runtime` and `@nessie/api`.

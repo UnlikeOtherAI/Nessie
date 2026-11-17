@@ -1,3 +1,4 @@
+import { useShellReadPolicy } from '../../../facades/realtime/shell-read-policy'
 import { useEffect, useState } from 'react'
 import { useUoaOrganisationBilling } from '../../../facades/billing/organisation'
 import { NATIVE_APP_FOREGROUND_EVENT } from '../../../lib/native-app-foreground'
@@ -16,6 +17,7 @@ const PollBillingAttention = () => {
 
 /** Poll the authoritative organisation projection only while the signed-in shell is active. */
 export const BillingAttentionRefresh = () => {
+  const { attentionPolling, attentionEnabled } = useShellReadPolicy()
   const { me } = useAuthSession()
   const [nativeForeground, setNativeForeground] = useState(readNativeForeground)
 
@@ -28,5 +30,5 @@ export const BillingAttentionRefresh = () => {
     return () => window.removeEventListener(NATIVE_APP_FOREGROUND_EVENT, onForeground)
   }, [])
 
-  return me?.auth.providerType === 'uoa' && nativeForeground ? <PollBillingAttention /> : null
+  return attentionEnabled && attentionPolling && me?.auth.providerType === 'uoa' && nativeForeground ? <PollBillingAttention /> : null
 }

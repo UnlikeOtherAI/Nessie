@@ -1,0 +1,80 @@
+{
+  "intro": "Ihmiset näyttää, keitä on tiimissä, jossa työskentelet. Sieltä kutsut uuden henkilön ja seuraat vastaanottamattomia kutsuja. Organisaation omistajat ja ylläpitäjät hallitsevat samalla sivulla myös kaikkia organisaatiossa.",
+  "sections": {
+    "where": {
+      "title": "Mistä löydät sen",
+      "items": [
+        "<strong>Admin</strong> vasemmassa valikossa → <strong>Ihmiset</strong>.",
+        "<strong>Admin</strong> → <strong>Yleiskatsaus</strong>: kun kutsuja odottaa, sen rivi avaa Ihmiset-sivun kohdassa <strong>Odottavat kutsut</strong>."
+      ],
+      "after": [
+        "Sivu näyttää aina tiimin, jossa työskentelet. Nähdäksesi toisen tiimin ihmiset vaihda siihen tiimin vaihtajalla ja avaa Ihmiset uudelleen."
+      ]
+    },
+    "team": {
+      "title": "Näe, kuka on tiimissäsi",
+      "text": [
+        "<strong>Jäsenet</strong> näyttää kaikki tiimissä sähköpostiosoitteineen ja tiimin roolineen."
+      ],
+      "steps": [
+        "Paina henkilöä avataksesi hänet.",
+        "Vaihda hänen <strong>Roolinsa</strong> tai paina <strong>Poista tiimistä</strong>. Hän lähtee vain tästä tiimistä; hänen muut tiiminsä eivät muutu."
+      ],
+      "after": [
+        "Näet nämä säätimet vain, kun saat muuttaa tiimin jäseniä."
+      ]
+    },
+    "invite": {
+      "title": "Kutsu joku",
+      "steps": [
+        "Paina <strong>Kutsu ihmisiä</strong>.",
+        "Valitse <strong>Organisaatiostasi</strong> ja hae nimeä, tai valitse <strong>Kutsu sähköpostilla</strong> ja kirjoita osoite.",
+        "Valitse henkilö tai paina <strong>Lähetä kutsu</strong>. Organisaatiossasi jo oleva liittyy tiimiin heti. Uusi henkilö saa sähköpostin, jossa on linkki liittymiseen."
+      ],
+      "after": [
+        "Kutsu pysyy kohdassa <strong>Odottavat kutsut</strong>, kunnes se hyväksytään. Avaa se siellä, jos haluat painaa <strong>Lähetä uudelleen</strong> tai <strong>Peruuta kutsu</strong>.",
+        "Uusi henkilö tarvitsee maksullisen paikan. Katso <billing>Paikat ja kutsut</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Hallitse kaikkia organisaatiossa",
+      "text": [
+        "Organisaation omistajat ja ylläpitäjät saavat yhden välilehden lisää, <strong>Kaikki organisaatiossa</strong>. Se listaa jokaisen henkilön organisaation roolineen ja tiimeineen."
+      ],
+      "steps": [
+        "Avaa <strong>Kaikki organisaatiossa</strong> ja paina henkilöä.",
+        "Vaihda hänen <strong>Organisaation roolinsa</strong> tai valitse hänen tiiminsä kohdassa <strong>Tiimien käyttöoikeudet</strong>.",
+        "Paina <strong>Poista käytöstä organisaatiossa</strong> keskeyttääksesi hänen käyttöoikeutensa jokaiseen tiimiin. Voit ottaa hänet käyttöön myöhemmin."
+      ],
+      "after": [
+        "Omistajille ja ylläpitäjille <strong>Odottavat kutsut</strong> listaa jokaisen organisaation tiimin kutsut, kukin tiimin nimellä."
+      ]
+    },
+    "inactive": {
+      "title": "Näytä epäaktiiviset henkilöt",
+      "text": [
+        "Henkilöt, joiden käyttöoikeus on keskeytetty, jäävät listoilta pois. Nähdäksesi heidät kytke päälle <strong>Näytä epäaktiiviset</strong> välilehtirivin lopussa, välilehdillä <strong>Jäsenet</strong> tai <strong>Kaikki organisaatiossa</strong>. Lista näyttää silloin käytöstä poistetut aktiivisten sijaan.",
+        "Palauttaaksesi jollekulle käyttöoikeuden omistaja tai ylläpitäjä kytkee kytkimen päälle, avaa henkilön kohdassa <strong>Kaikki organisaatiossa</strong> ja painaa <strong>Ota uudelleen käyttöön organisaatiossa</strong>."
+      ]
+    },
+    "words": {
+      "title": "Mitä sanat tarkoittavat",
+      "items": [
+        "<strong>Jäsenet</strong> — tiimin ihmiset, jossa työskentelet.",
+        "<strong>Odottavat kutsut</strong> — kutsut, joita kukaan ei ole vielä hyväksynyt.",
+        "<strong>Kaikki organisaatiossa</strong> — jokainen henkilö jokaisessa tiimissä. Vain omistajat ja ylläpitäjät.",
+        "<strong>Näytä epäaktiiviset</strong> — näyttää käytöstä poistetut aktiivisten sijaan.",
+        "<strong>Käytöstä poistettu</strong> — henkilö ei voi käyttää mitään organisaation tiimiä, ennen kuin hänet otetaan uudelleen käyttöön.",
+        "<strong>Omistaja</strong>, <strong>Ylläpitäjä</strong>, <strong>Jäsen</strong>, <strong>Katselija</strong> — henkilön rooli, tiimissä tai organisaatiossa."
+      ]
+    },
+    "good": {
+      "title": "Hyvä tietää",
+      "items": [
+        "Tiimit ovat erillisiä. Ihmiset näyttää yhden tiimin kerrallaan, ja vain omistajat ja ylläpitäjät näkevät koko organisaation.",
+        "Henkilön poistaminen tiimistä ei poista häntä organisaatiosta.",
+        "Organisaation omistajaa ei voi poistaa käytöstä."
+      ]
+    }
+  }
+}

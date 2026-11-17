@@ -226,6 +226,11 @@
       "navLabel": "Krediitit ja laskutus",
       "title": "Krediitit ja laskutus",
       "summary": "Määritä maksut, kutsu ihmisiä ja palauta käyttöoikeus."
+    },
+    "peopleGuide": {
+      "navLabel": "Ihmiset",
+      "title": "Ihmiset tiimissäsi",
+      "summary": "Näe, kuka on tiimissäsi, kutsu uusi henkilö ja hallitse kaikkia organisaatiossa."
     }
   }
 }

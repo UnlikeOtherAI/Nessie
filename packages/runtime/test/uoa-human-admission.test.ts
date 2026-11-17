@@ -24,7 +24,9 @@ const fixture = () => {
   let custodyReads = 0
   const prisma = {
     uoaAssuranceCredential: {},
-    $queryRaw: async () => [{ id: identity.assuranceCredentialId,
+    $queryRaw: async (query: { strings: string[] }) => query.strings.join('').includes('FROM organizations')
+      ? [{ externalOrgId: identity.organizationId, uoaSub: principal, teamExternalOrgId: identity.organizationId,
+        externalTeamId: identity.teamId, systemManaged: false }] : [{ id: identity.assuranceCredentialId,
       subject: identity.subject, organizationId: identity.organizationId,
       teamId: identity.teamId, tokenVersion: identity.tokenVersion, clientDomain: settings.sourceDomain,
       revokedAt: revoked ? new Date() : null, expiresAt: new Date(now + 600_000) }],
@@ -52,6 +54,45 @@ const fixture = () => {
     advance: (ms: number) => { now += ms }, revoke: () => { revoked = true },
     outage: () => { unavailable = true }, rebind: () => { principal = 'different-person' } }
 }
+
+test('a bound page admits all original owners with two source reads and refuses revoked or rebound custody', async () => {
+  for (const size of [1, 25, 100]) {
+    const f = fixture()
+    let reads = 0
+    let revoked = false
+    let rebound = false
+    const candidates = Array.from({ length: size }, (_, index) => ({ ...scope,
+      userId: `owner-${index}`, uoaIdentity: { ...identity, subject: `subject-${index}`,
+        assuranceCredentialId: `proof-${index}` } }))
+    const prisma = { ...f.prisma, $queryRaw: async () => {
+      reads++
+      return candidates.map((candidate, ordinal) => ({ ordinal,
+        organization: { externalOrgId: identity.organizationId },
+        principal: { uoaSub: rebound ? 'different-person' : candidate.uoaIdentity.subject, tokenVersion: 0 },
+        team: { id: scope.teamId, externalOrgId: identity.organizationId,
+          externalTeamId: identity.teamId, systemManaged: false }, member: false,
+        custody: { id: candidate.uoaIdentity.assuranceCredentialId, assurance_id: 'original-assurance',
+          subject: candidate.uoaIdentity.subject, organization_id: identity.organizationId,
+          team_id: identity.teamId, token_version: identity.tokenVersion, client_domain: settings.sourceDomain,
+          connection_id: null, family_id: null, ciphertext: 'fixture', iv: 'fixture', auth_tag: 'fixture',
+          created_at: new Date(f.now()).toISOString(), revoked_at: revoked ? new Date(f.now()).toISOString() : null,
+          expires_at: new Date(f.now() + 600_000).toISOString() },
+      }))
+    } } as unknown as PrismaClient
+    const admit = createUoaHumanAdmission(prisma, f.deps, f.now)
+    assert.ok((await admit.readMany!(candidates)).every(decision => decision.status === 'allowed'))
+    assert.equal(reads, 2, `${size} original owners are one batch with a final source recheck`)
+    const calls = f.paths.length
+    assert.equal(calls, size * 2, 'every original proof receives its own canonical assurance and membership decision')
+    revoked = true; f.revoke()
+    assert.ok((await admit.readMany!(candidates)).every(decision => decision.status === 'denied'))
+    assert.equal(reads, 4)
+    assert.equal(f.paths.length, calls, 'a cached allow never bypasses current proof custody')
+    rebound = true
+    assert.ok((await admit.readMany!(candidates)).every(decision => decision.status === 'denied'))
+    assert.equal(reads, 6)
+  }
+})
 
 test('protected uses retain an absolute deadline while checking original local custody every time', async () => {
   const f = fixture()
@@ -140,10 +181,10 @@ test('a request scope lets the handler reuse the admission read without another 
   retireUoaOrgMeRequestScope(uoaReadScope)
   const held = createUoaOrgMeRequestScope()
   assert.equal((await admit.prepare(scope, { uoaReadScope: held })).decision.status, 'allowed')
-  assert.equal(f.paths.length, 2, 'a held decision leaves the scope for the handler to fill')
+  assert.equal(f.paths.length, 2, 'a held decision supplies its own answer to the handler')
   await readUoaOrgMe(settings, identity, transport, held)
   await readUoaOrgMe(settings, identity, transport, held)
-  assert.deepEqual(f.paths.filter(path => path === '/org/me'), ['/org/me', '/org/me'])
+  assert.deepEqual(f.paths.filter(path => path === '/org/me'), ['/org/me'])
 })
 
 test('a receipt with a floor is never cut from a nearly spent held decision', async () => {
@@ -226,4 +267,23 @@ test('app admission retains only its own immutable resolver and never serializes
   assert.equal(Object.getOwnPropertyDescriptor(one, 'assuranceResolver')?.configurable, false)
   assert.throws(() => Object.defineProperty(one, 'assuranceResolver', { value: second }))
   assert.equal(JSON.stringify({ admission: one }), '{}')
+})
+
+test('25 shell readers receive the admission answer on cold and warm bursts', async () => {
+  const f = fixture()
+  const admit = createUoaHumanAdmission(f.prisma, f.deps, f.now)
+  const burst = () => Promise.all(Array.from({ length: 25 }, async () => {
+    const readScope = createUoaOrgMeRequestScope()
+    try {
+      assert.equal((await admit.prepare(scope, { uoaReadScope: readScope })).decision.status, 'allowed')
+      await readUoaOrgMe(settings, identity, f.deps, readScope)
+    } finally { retireUoaOrgMeRequestScope(readScope) }
+  }))
+  await burst()
+  const cold = [...f.paths]
+  await burst()
+  console.info('shell burst calls', { cold, warm: f.paths.slice(cold.length) })
+  assert.equal(cold.filter(path => path === '/org/assurance/validate').length, 1)
+  assert.equal(cold.filter(path => path === '/org/me').length, 1)
+  assert.equal(f.paths.length, cold.length, 'warm burst makes no UOA call')
 })
