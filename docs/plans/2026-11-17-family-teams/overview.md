@@ -1,0 +1,275 @@
+# Nessie Family
+
+Status: stage 1 (plan, design, landing page and sign-up page) on branch
+`t3/family-team-mode-design`. Nothing here is deployed.
+
+Nessie Family is Nessie for a household: one group chat for the family, with AI
+helpers in it for homework, shopping, calendars and paperwork. Parents can read
+every chat their children have with a helper and tell the helpers how to
+behave. It is the same platform as Nessie for work, with a different face, a
+different agent catalogue and one new access rule.
+
+Related files:
+
+- [Parents and children](parents-and-children.md): roles, what a grown-up can
+  read, house rules, child sign-in, safety and the legal checks before launch.
+- [Mockups](mockups/): the app screens as self-contained HTML, the design
+  reference for the build tranches.
+- The family site's code: `web/src/family/`, served from `dist/_family`.
+
+## What we learned from the products Ondrej named
+
+- **OpenAI dots** (launched 29 September 2026). Each dot is an always-on agent
+  drawn as a small cartoon character, named by its owner ("start with your
+  primary dot, give it a name, and make it your own"), and brought into group
+  chats from the start. It is sold to professionals at $100 to $500 a month,
+  is not available in the EU or the UK, and has no family or parental
+  features. The character and the group chat are what attract people; the
+  price and the absence of parents are the gap.
+- **Grok**. xAI's companions and its Kids Mode were rated unsafe for children
+  by Common Sense Media in January 2026, and parents cannot read a child's
+  chats there.
+- **GPTeen** (`/Users/dictator/Projects/GPTeen`, `GPTeen-WEB`; `GPTeen-Parent`
+  is empty). A tutor for ages 8 to 16 with seven personas, a parent API, QR
+  device pairing and a Family plan at $9.99 a month. It had no parent-written
+  rules, no alerts, no family chat, lists or calendars. We reuse its personas
+  and its teaching method, its "children have no email, a parent connects
+  their device" join, and its price point.
+
+Nessie Family therefore leads with three things the others lack together:
+helpers as characters a child recognises, a real family group chat with the
+helpers in it, and parents who see and steer.
+
+## Decisions
+
+1. **A family is its own organisation with exactly one team.** It is not a
+   team inside a work organisation. A work organisation's owners and admins
+   manage everything in it and share one people directory, so a family team
+   inside a company would put the children in the company's directory and
+   under its admins. Billing is also per organisation, and a family pays a
+   flat price rather than per seat.
+2. **The switch is a third choice in the existing create dialog.**
+   `CreateTeamDialog` offers "In <organisation>", "New organisation" and
+   "Family". Family creates a new organisation of kind `family` and its one
+   team. See `mockups/f-switch.html`.
+3. **The kind is stored once, on the organisation.** `Organization.kind` is
+   `work` or `family`, written at creation and never changed. It is Nessie's
+   own extension data: UOA still owns the organisation, its team and its
+   members. `/api/auth/me` exposes it on each membership so the admin can
+   choose the shell before first paint.
+4. **Family sign-up starts on its own site**, `family.nessie.works`, and ends
+   in the same sign-in as work. The site passes `intent=family` and the
+   visitor's three answers; the app creates the family organisation after
+   sign-in. A person who signs up from nessie.works with no intent is asked
+   "What will you use Nessie for?" (`mockups/e-onboarding.html`, step 1).
+5. **One navigation framework, two section lists.** The family shell is the
+   existing shell given a different list of sections and a different theme,
+   chosen by organisation kind. No second router, no second layout tree.
+6. **Family helpers are Nessie recruits with an audience.** A recruit says
+   whether it is for work or for families; the list and the hire both check
+   the organisation's kind. A work team never sees a maths tutor and a family
+   never sees the Sales Director.
+7. **Grown-ups read children's chats with helpers, read-only, and children
+   are told.** This is a new access arm with its own standard. It does not
+   extend to messages between people.
+8. **User-visible words change; identifiers do not.** In a family the product
+   says family, grown-up, child, helper, list, safe and house rules. Routes,
+   tables and code keep team, agent, board and secret.
+
+## The family shell
+
+Seven sections on the web, four tabs plus More on a phone
+(`mockups/a-home.html`, `mockups/d-phones.html`):
+
+| Section | What a person does there | Built on |
+| --- | --- | --- |
+| Home | Today's calendar, the shopping list, to-dos, what helpers did, and for grown-ups a card per child | New page reading existing APIs |
+| Chat | The family chat, chats between people, chats with helpers | Channels, direct messages, agent homes |
+| Lists | Shopping, to-dos, chores | Boards and tasks, drawn as lists |
+| Calendar | Everyone's week | Google Calendar connector plus dated tasks |
+| Helpers | The family's helpers and the store | Agents page and Agent Store recruits |
+| Safe | Shared logins and documents for grown-ups | Secrets cascade and Documents |
+| Grown-ups | Each child's chats, house rules, helpers and hours; members; plan | New, see [parents and children](parents-and-children.md) |
+
+Children do not get Safe or Grown-ups, and their Home shows their helpers
+first.
+
+Where the switch happens:
+
+- `admin/src/providers/useSectionFeatures.ts` picks the section list from the
+  selected membership's organisation kind. The family sections are declared
+  beside `NAV_ITEMS` in `admin/src/navigation/nav-items.tsx` and use the same
+  route registration, `useOpenRoute` and screen-bar descriptor, so the phone
+  tab bar and the native wrappers follow without their own code.
+- `admin/src/providers/ThemeProvider.tsx` sets `data-shell="family"` on the
+  document; `admin/src/styles.css` gains one `[data-shell="family"]` block of
+  tokens (paper background, larger radii, the four logo colours). Colours stay
+  tokens; no component hard-codes one.
+- Work-only sections (Clients, Finance, Dev, Projects, Workflows, Computers)
+  are not registered for a family. Their URLs redirect to Home through
+  `useRedirect`.
+- Switching from a work team to a family in the team menu is the existing team
+  switch; the shell and theme follow the kind of the team switched to.
+
+Shared controls are reused, not forked: `TabBar`, `IdentityTile`, the composer,
+`Dialog`, `RecipientBar`. A helper's character is its avatar image, so
+`IdentityTile` draws it everywhere an agent appears.
+
+## What we reuse and what is new
+
+| Family need | Existing piece | New work |
+| --- | --- | --- |
+| Family chat and chats with helpers | Channels, DMs, reply threads, agent homes, mentions, attachments, push | Family wording; default "family" channel created with the organisation |
+| A helper for everyone | Personal Assistant per member | Family blueprint text; child profile layer |
+| Tutors and household helpers | Nessie recruits, platform skills, Agent Store UI | `audience` on recruits; nine recruits; store page in the family look |
+| Shopping list, to-dos, chores | Boards, tasks, task checklists, ticket tools | A list rendering of a board; default boards "Shopping" and "To do" |
+| Photo of the fridge to a list | Vision attachments, ticket tools | A skill for Basil; nothing in code |
+| Placing the order | Cloud browser, login store, approval cards | Approval restricted to grown-ups in a family |
+| Everyone's calendar | Google Calendar connector and calendar tools | Week view; per-person "share with my family" choice; dated tasks as family events |
+| Email | Connected mailboxes, agent mailboxes | None for v1 |
+| Shared logins (council, broadband) | Secret scopes: organisation, team, project, personal | A "Grown-ups" project created with the family; Safe page over its secrets and documents |
+| Family address book | DeepCRM people records | A simplified Contacts list; later tranche |
+| Apps | App Store | Hidden from children |
+| Parent sees child's helper chats | Thread access predicates | Guardian read arm (new standard) |
+| Parent guides helpers | Scoped settings, admin-authored personal keys, agent prompt assembly | House rules store and run-time injection |
+| Alerts to parents | `UserAlert`, web push, capability alerts | Model-judged "tell a grown-up" outcome |
+| One price for the family | UOA tariffs and trial | A family tariff in UOA |
+| Child sign-in without email | UOA identity | Managed child accounts in UOA, joined by a code |
+| Native apps | Tauri and mobile wrappers of the hosted admin | A separate Nessie Family app wrapping the same shell (later) |
+
+## The helpers
+
+Each helper is a recruit: instructions, a personality, one always-read platform
+skill and a character. Families rename them.
+
+| Helper | Job | For | Source |
+| --- | --- | --- | --- |
+| Nessie | Family helper (each person's Personal Assistant) | Everyone | Personal Assistant blueprint |
+| Digit | Maths tutor | Children 8+ | GPTeen `math-teacher` |
+| Lingo | Languages tutor | Children 8+ | GPTeen `languages-teacher` |
+| Atom | Science tutor | Children 8+ | GPTeen `science-teacher` |
+| Sage | History tutor | Children 8+ | GPTeen `history-teacher` |
+| Coach | Study coach | Children 10+ | GPTeen `study-coach` |
+| Basil | Meals and shopping | Grown-ups | New |
+| Tick | Calendar keeper | Grown-ups | New |
+| Clip | Paperwork and renewals | Grown-ups | New |
+
+Tutors keep GPTeen's method: ask for the child's own step before helping, one
+question per turn, never hand over a final answer, suggest a photo of the
+homework when stuck. They drop GPTeen's ban on warmth and on remembering the
+child; in Nessie Family a parent decides that with house rules.
+
+Changes in code:
+
+- `NessieRecruit` (`packages/team-admin/src/recruits/registry.ts`) gains
+  `audience: 'work' | 'family'`, `for: 'everyone' | 'grownUps' | 'children'`,
+  `minimumAge` and `character`. `listNessieRecruits` filters by the
+  organisation's kind; `hireNessieRecruit` refuses a mismatch.
+- `agentListingAudienceArms` (`packages/team-admin/src/agent-store/visibility.ts`)
+  gains an organisation-kind condition, so published listings from work teams
+  never appear in a family. Version 1 shows a family only Nessie's own
+  recruits and helpers the family made.
+- Each skill must fit the 24 KB content check as one bundle.
+
+## Sign-up and the family site
+
+Built in this stage:
+
+- `web/src/family/`: the landing page (`/`) and sign-up (`/start`), with the
+  helper characters as one SVG component (`helper.tsx`).
+- `web/src/site.ts`, `routes.tsx`, `entry-server.tsx`,
+  `scripts/prerender.mjs`: the web package now builds two sites. The family
+  site is a second tree, `dist/_family`, with its own canonical addresses and
+  sitemap. Each document carries `data-site`; the dev server uses
+  `VITE_NESSIE_SITE=family`.
+- `infrastructure/docker/web-nginx.conf`: a `family.nessie.works` server block
+  rooted at `_family`; the work site refuses `/_family/`.
+- `api/src/services/tenant-host-parser.ts`: `family` is a reserved label, so
+  no organisation can take the host.
+- `web/e2e/family.mjs` (`pnpm --filter @nessie/web test:e2e:family`): landing
+  on a computer and a phone, sign-up to the sign-in address, not-found.
+
+The sign-up contract. The page opens:
+
+```
+https://nessie.works/login?launch=sso&intent=family
+  &family=<name>&adults=<1-6>&children=<0-5>&help=<homework,shopping,calendar,paperwork,chat>
+```
+
+Still to build for sign-up (tranche 1): `LoginPage` keeps these answers across
+the provider round trip, and after sign-in the app creates the family
+organisation and opens setup (`mockups/e-onboarding.html`, steps 2 and 3).
+
+Still to do before the site can go live:
+
+- Translate `family.json`, `familyStart.json` and the `start` route segment
+  into the other 40 languages (`pnpm lint:translations` fails until then; the
+  branch's commits carry `[skip ci]` for that reason). Held until the English
+  copy is agreed.
+- Caddy: a `family.nessie.works` site block with `tls force_automate` and its
+  own policy, proxying to `nessie-web`; extend
+  `infrastructure/edge/tenant-hosts-probe.sh`.
+- Add `https://family.nessie.works` to `NESSIE_LANDING_ORIGIN` so the region
+  lookup answers it.
+- Reserve the `family` organisation slug in UOA as well.
+- Docs: a Nessie Family section on nessie.works/docs, per the product docs
+  skill, in the PR that ships the first family screen.
+
+## Build tranches
+
+Each tranche is one coherent, independently verifiable piece. Fable designs
+and writes prompts and skills; Opus implements.
+
+1. **Foundation.** `Organization.kind` (migration, schema, `/me`), the Family
+   choice in `CreateTeamDialog` and `POST /api/teams/organizations`, the kind
+   carried through the provisioning ledger, login intent carry-through, the
+   "family or work" first-run question. UOA: family tariff, reserved slug.
+2. **Family shell.** Section list by kind, `data-shell` theme, Home page,
+   family wording namespace, child and grown-up gating of sections.
+3. **Helpers.** Recruit audience, the nine recruits and their skills,
+   characters as avatars, the Helpers page and store.
+4. **Members and children.** UOA managed child accounts, the device code,
+   setup steps 2 and 3, Members page.
+5. **Grown-ups.** Guardian read arm and its standard, transcript reader, house
+   rules and their injection, hours, alerts.
+6. **Lists and shopping.** List rendering of boards, default boards, photo to
+   list, grown-up-only order approval.
+7. **Calendar and Safe.** Week view with calendar sharing; Grown-ups project,
+   Safe page.
+8. **Launch.** Translations, docs, Caddy and environment, legal sign-off,
+   deploy.
+9. **Native app.** A separate Nessie Family app over the same shell.
+
+Tranches 2 and 3 depend on 1. Tranche 5 depends on 4. Tranches 6 and 7 depend
+on 2. Tranche 1 needs the UOA changes agreed first.
+
+## Open decisions, with the default taken
+
+1. **Price.** Default: one flat Family plan, £9.99 a month, up to six members,
+   first week free. The landing page shows this; it is a placeholder until
+   Ondrej sets it in UOA.
+2. **Open sign-up.** Default: families can sign up without an invitation,
+   unlike work teams today.
+3. **Messages between family members.** Default: private between the people
+   in them; grown-ups read only chats with helpers. The landing page FAQ says
+   so.
+4. **Minimum age.** Default: own sign-in from 8, set by a parent; tutors 8+,
+   Coach 10+.
+5. **Helper names and the word "helper".** Default: Nessie, Digit, Lingo,
+   Atom, Sage, Coach, Basil, Tick, Clip; "helper" instead of "agent".
+6. **Third-party helpers.** Default: none in a family for version 1.
+7. **A family inside a work organisation.** Default: not offered; a family is
+   always its own organisation.
+8. **Font.** Default: Geist, as on nessie.works. A rounder display face would
+   suit the characters; it needs a new dependency and coverage for 41
+   languages.
+
+## What was verified in stage 1
+
+- `web/e2e/family.mjs` passes on Maxis (Windows, headless Chrome) at commit
+  `bc2f0ae98a`: landing at 1280 and 390 px with no sideways scroll, nine
+  helpers, the phone menu, sign-up at both widths to the sign-in address with
+  the expected parameters, and the family not-found page.
+- Not run: the web build and prerender, `pnpm lint`, and the API test that
+  lists reserved labels. Translations are missing, so the build of the other
+  languages would fail by design.

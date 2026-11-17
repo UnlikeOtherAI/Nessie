@@ -101,6 +101,18 @@ Anything that depends on the visitor — consent, sign-in state, region — is
 decided in the browser after hydration, never during render, so the
 prerendered markup and the first browser render are identical.
 
+## Two sites
+
+The package builds nessie.works and family.nessie.works. The family site's
+pages are listed in `web/src/family/pages.tsx` and written by the prerender to
+`dist/_family`, which nginx serves as that host's root
+(`infrastructure/docker/web-nginx.conf`). Every document names its site in
+`data-site`, and its canonical address, `hreflang` links and sitemap use its
+own origin. The dev server serves the family site with
+`VITE_NESSIE_SITE=family`. Both sites share the catalogs, the languages and
+every rule in this file. Its headless journey is
+`pnpm --filter @nessie/web test:e2e:family`.
+
 ## Choosing a language
 
 - **The header menu** opens from a flag-only button with an accessible language
