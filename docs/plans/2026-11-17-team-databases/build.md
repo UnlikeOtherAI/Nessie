@@ -75,8 +75,8 @@ Everything the others share, and the storage layer.
   worker's tool runtime context), and close it in their drain.
 - Tests: the settings parser; names from a team id; `ensureTeamDatabase`
   creates once under ten concurrent calls; a `failed` row retries and
-  succeeds; an existing database is adopted; a team role cannot connect to
-  the main database; a read-mode connection refuses a write; the connection
+  succeeds; an existing database is adopted; a team database refuses every
+  role but its own; a read-mode connection refuses a write; the connection
   cap queues; `dropTeamDatabase` is repeatable.
 
 ### Two fixes made on the integration branch after F
@@ -84,12 +84,15 @@ Everything the others share, and the storage layer.
 Both block the integrated branch and landed directly on
 `t3/team-agent-tables`, which owns the placement record once F was merged.
 
-- **Main database access.** Creating a team database no longer takes the
-  main database away from any existing login: `placement/main-access.ts`
-  grants `CONNECT` by name to every existing role that is not a team role
-  before revoking it from `PUBLIC`, once, in one transaction
-  ([storage](storage.md#automatic-creation), step 7). Tests against real
+- **Main database access.** Creating a team database changes nothing on the
+  main database: no `CONNECT` is revoked from `PUBLIC` and none is granted,
+  so a login made before or after connects with no manual step. F revoked
+  it; a first fix granted it back by name to existing roles, which still
+  left later logins needing a grant; Ondrej ruled that out, and the step
+  and its settings field are deleted. What a team role can reach is in
+  [storage](storage.md#what-a-team-role-can-reach). Tests against real
   Postgres: `packages/team-data/test/main-database-access-db.test.ts`.
+  Nothing of this reached `main`, so no installed database needs repair.
 - **Key rotation.** `TeamDatabase.roleSecret` is re-sealed by the existing
   rotation: `api/src/services/team-database-secret-rotation.ts`, called by
   `rotateDurableAtRestSecrets`. Tests, including one that rotates, retires

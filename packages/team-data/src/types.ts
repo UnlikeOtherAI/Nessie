@@ -18,8 +18,6 @@ export type TeamDataServerSettings = {
   key: string
   /** A role that may create roles and databases. A secret: never logged. */
   adminUrl: string
-  /** Databases on this server a team role must not reach (the main database, where it lives here). */
-  protectedDatabases: readonly string[]
 }
 
 export type TeamDataSettings = {

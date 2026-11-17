@@ -9,7 +9,6 @@ import { quoteIdent } from '../identifiers.js'
 import type { TeamDataConnections, TeamDataPlacement, TeamDataServerSettings } from '../types.js'
 import { serverFor, withTeamAdminLock } from './admin.js'
 import { classifyTeamDatabaseFailure } from './failure.js'
-import { protectMainDatabase } from './main-access.js'
 import { teamDatabaseNames, type TeamDatabaseNames } from './names.js'
 import { readPlacementRow, toPlacement } from './record.js'
 import { newTeamRolePassword, scramVerifier } from './scram.js'
@@ -65,12 +64,7 @@ const ensureDatabase = async (admin: Client, names: TeamDatabaseNames): Promise<
   await admin.query(`ALTER DATABASE ${database} SET idle_in_transaction_session_timeout = '30s'`)
 }
 
-/** Step 7: a team role may not connect to the main database; every other role keeps its access. */
-const protectMainDatabases = async (admin: Client, server: TeamDataServerSettings): Promise<void> => {
-  for (const name of server.protectedDatabases) await protectMainDatabase(admin, name)
-}
-
-/** Step 8: the bookkeeping, applied as the team role inside its own database. */
+/** Step 7: the bookkeeping, applied as the team role inside its own database. */
 const applyFormatAsRole = async (
   server: TeamDataServerSettings,
   names: TeamDatabaseNames,
@@ -103,9 +97,8 @@ const provision = async (
   const password = newTeamRolePassword()
   await ensureRole(admin, names, password)
   await ensureDatabase(admin, names)
-  await protectMainDatabases(admin, server)
   const formatVersion = await applyFormatAsRole(server, names, password)
-  // Step 9.
+  // Step 8.
   const ready = await connections.prisma.teamDatabase.update({ where: { teamId: row.teamId }, data: {
     state: 'ready', formatVersion, readyAt: now(), failureCode: null,
     roleSecret: sealSecret(connections.encryptionKeyRing, password, TEAM_DATABASE_ROLE_SECRET_PURPOSE),
@@ -142,7 +135,7 @@ export const ensureTeamDatabase = async (
     const team = await connections.prisma.team.findUnique({ where: { id: teamId },
       select: { project: { select: { organizationId: true } } } })
     if (!team) throw teamDatabaseRefusal('not_available')
-    // Step 2. The secret is sealed when the role has its password (step 9).
+    // Step 2. The secret is sealed when the role has its password (step 8).
     await connections.prisma.teamDatabase.createMany({ skipDuplicates: true, data: [{
       teamId, organizationId: team.project.organizationId, serverKey: connections.settings.newOn,
       databaseName: names.databaseName, roleName: names.roleName, roleSecret: '',
