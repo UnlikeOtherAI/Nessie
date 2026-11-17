@@ -669,15 +669,27 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
 ### Personal section order
 
 Shells advertising `navigationTabs: true` accept `nessie:navigation-tabs` with
-the authorized ordered list of `{ id, path, title }`. Built-in destinations and
-project UUID shortcuts are validated against fixed internal route shapes; icons
-come from the native library. The selected key survives reordering, and project
+the authorized ordered list of `{ id, path, title }`. Mobile accepts two closed
+lists: the existing work destinations and project UUID shortcuts, requiring
+`channels`, or the family destinations, requiring `family-home`. Family ids
+are `family-home`, `family-chat`, `family-lists`, `family-calendar`,
+`family-notes`, `family-helpers`, `family-safe`, `family-parents` and `family-me`.
+Home maps to `/family`; each other id maps to `/family/<suffix>`. Safe and
+Parents may be absent for members who are not parents. Mixed lists, duplicate
+or unknown ids, and paths that do not belong to their id are rejected. Icons
+come from the native library; titles come from the message in the reader's
+language. The tab-index resolver falls back to `family-home` in a family list or
+`channels` in a work list. The selected key survives reordering, and project
 detail paths select their shortcut when present. Native sign-out clears the list.
 The first four entries appear on iPhone with More for the rest. Android adds More
 after four direct entries when the list exceeds six. Tablets use the same web
 rail as desktop. This supersedes the fixed-order presentation above only on
 updated shells; older installations keep their accepted fixed tabs. See
 [Appearance navigation](../testing/appearance-navigation.md) for persistence and checks.
+
+Tab-list acceptance does not extend `nessie:screen`: its section validator and
+the shell's advertised `screenSections` still recognize work sections only.
+Family screen-message support remains a separate native integration requirement.
 
 Native chrome strings use the seven matching catalogs at
 `mobile/src/i18n/locales/<language>/native.json` and
