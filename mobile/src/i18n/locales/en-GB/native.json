@@ -45,14 +45,14 @@
     "createTicket": "Create ticket"
   },
   "updates": {
-    "title": "Update Nessie?",
+    "title": "Update {app}?",
     "ready": "Version {version} is ready to download. Android will ask you to confirm the install.",
     "skip": "Skip this version",
     "remindTomorrow": "Remind me tomorrow",
     "update": "Update"
   },
   "connection": {
-    "title": "Can’t reach Nessie",
+    "title": "Can’t reach {app}",
     "description": "Check your connection, or try again in a minute.",
     "retry": "Retry",
     "retrying": "Connecting…"

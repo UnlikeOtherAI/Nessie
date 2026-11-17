@@ -2,6 +2,8 @@ import Constants from 'expo-constants'
 
 import { parseVariantIdentity, resolveAdminUrl } from './lib/variant-identity'
 
+export const APP_DISPLAY_NAME = Constants.expoConfig?.name ?? 'Nessie'
+
 export const APP_VARIANT = parseVariantIdentity(Constants.expoConfig?.extra?.nessieVariant)
 
 // Dev builds load the admin dev server on the Mac's LAN address so edits
