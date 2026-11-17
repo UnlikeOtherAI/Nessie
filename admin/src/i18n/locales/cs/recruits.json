@@ -9,6 +9,7 @@
     "hireError": "Agenta se nepodařilo najmout. Zkuste to znovu.",
     "nameTaken": "Tento tým už má agenta jménem {{name}}. Přejmenujte ho a pak najímejte znovu.",
     "beforeHire": "Po najmutí vyberete, kde bude pracovat a co smí používat. Zákazníkům odpovídá jen v kanálech, do kterých ho přidáte.",
+    "cannotHire": "Najmout ho mohou jen lidé, kteří v tomto týmu smějí vytvářet agenty.",
     "openSkill": "Otevřít dovednost",
     "loading": "Načítají se agenti od Nessie…",
     "error": "Agenty od Nessie se nepodařilo načíst."

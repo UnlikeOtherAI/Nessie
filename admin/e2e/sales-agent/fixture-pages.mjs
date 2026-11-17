@@ -33,6 +33,10 @@ const capture = (page, shots, errors) => async (name, target) => {
   await page.screenshot({ animations: 'disabled', path: join(shots, `${name}.png`) })
 }
 
+/** The address a setup row opens, or null: the row is the link itself, or holds one. */
+const rowHref = (page, step) => page.locator(`[data-setup-step="${step}"]`).evaluate((row) =>
+  (row.closest('a') ?? row.querySelector('a'))?.getAttribute('href') ?? null)
+
 const watch = (page, errors) => {
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`))
 }
@@ -62,15 +66,15 @@ export const walkAgentPage = async (context, { label, locale = 'en-GB', shots })
     'the lapsed role is not done')
   if (locale === 'en-GB') {
     await page.getByText('Its role on a Clients channel needs renewing: open the channel and renew it').waitFor()
-    assert(await page.locator('[data-setup-step="clients_role"] a').getAttribute('href')
-      === '/comms/accounts/73000000-0000-4000-8000-000000000023', 'the lapsed role opens its channel')
+    const lapsed = await rowHref(page, 'clients_role')
+    assert(lapsed === '/comms/accounts/73000000-0000-4000-8000-000000000023', `the lapsed role opens its channel: ${lapsed}`)
   }
   await shot(`${label}-about-setup-manager${suffix}`, page.locator('[data-setup-step]').first())
   // As a member: the steps someone else must do say who, and link nowhere.
   await open(PROFILE, 'recruit=member')
   await list.first().waitFor()
   if (locale === 'en-GB') await page.getByText('Ask a team owner or admin to add it to a project’s conversation').waitFor()
-  assert(await page.locator('[data-setup-step="project_channel"] a').count() === 0, 'a step the reader cannot do has no link')
+  assert(await rowHref(page, 'project_channel') === null, 'a step the reader cannot do has no link')
   await shot(`${label}-about-setup-member${suffix}`, page.locator('[data-setup-step]').first())
   if (locale === 'en-GB') {
     // Every step done: one line, once.
