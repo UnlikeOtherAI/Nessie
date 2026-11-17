@@ -5,6 +5,12 @@ The `sales-director` skill bundle
 against simulated runs on 16 November 2026. This page records the method, what
 it covered and what it did not, so the next revision can repeat it.
 
+The runs read the guidance as one skill of 39 documents. On 17 November 2026
+it was split into eleven skills, because a skill has to
+[fit one content check](../standards/platform-skills.md#a-skill-fits-one-content-check).
+The pages' text is unchanged apart from how a page names a page in another
+skill. The split has not been through the simulated runs.
+
 ## Method
 
 The runs took place outside Nessie. A Claude Sonnet agent played the agent
@@ -208,8 +214,9 @@ smaller gaps in pages were filled.
 
 ## Setting it up for a team
 
-- A platform superuser runs Check content on `sales-director` and
-  publishes it.
+- A platform superuser runs Check content on `sales-director` and on each
+  of the ten `sales-director-…` skills that hold its pages, and publishes
+  all eleven. The hire stays unavailable until every one is published.
 - A person hires the Sales Director from the agent store's "Provided by
   Nessie" shelf. It becomes an ordinary shared agent of their team, with
   this skill read at the start of every task. Its page then lists what is

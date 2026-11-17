@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "The Sales Director's guidance can be published",
+  "changes": [
+    "The Sales Director's guidance is now eleven skills: an index, and ten skills that hold its 38 pages. As one skill it was too large for Check content, so it could not be published and nobody could hire the Sales Director.",
+    "Hiring the Sales Director waits until all eleven skills are published. A platform superuser is pointed at the first one that is not.",
+    "An installation that already has the earlier sales-director draft keeps it. A platform superuser replaces its index and archives the pages that moved; the other ten skills arrive as drafts."
+  ]
+}
