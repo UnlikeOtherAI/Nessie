@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import { SUBSCRIPTION_PROVIDER_PREFIX } from '@nessie/model-subscriptions'
 
 /**
@@ -16,7 +17,8 @@ import { SUBSCRIPTION_PROVIDER_PREFIX } from '@nessie/model-subscriptions'
  * A `/` is illegal in a Ledger service id, so none of these namespaces can be
  * an organisation-paid pair. Everything else — no pair at all included — is
  * the organisation's. The migration `20261110090000_model_tiers_and_residency`
- * applies the same predicate in SQL; keep the two together.
+ * applies the same predicate in SQL, and `organisationModelLaneWhere` as a
+ * Prisma filter; keep the three together.
  */
 export const PERSONAL_MODEL_PROVIDER_PREFIXES = [SUBSCRIPTION_PROVIDER_PREFIX, 'local/', 'executor/'] as const
 
@@ -38,3 +40,13 @@ export const isOrganisationModelLane = (fields: ModelLaneFields): boolean =>
   !fields.modelSubscriptionId
   && !fields.localInferenceBindingId
   && !isPersonalModelProvider(fields.provider)
+
+/** `isOrganisationModelLane` as a filter over agent rows, for counting who sits on a level. */
+export const organisationModelLaneWhere: Prisma.AgentWhereInput = {
+  localInferenceBindingId: null,
+  modelSubscriptionId: null,
+  OR: [
+    { provider: null },
+    { AND: PERSONAL_MODEL_PROVIDER_PREFIXES.map((prefix) => ({ NOT: { provider: { startsWith: prefix } } })) },
+  ],
+}

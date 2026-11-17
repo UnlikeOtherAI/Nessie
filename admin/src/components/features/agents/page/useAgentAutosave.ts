@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import type { AgentContextStrategy, AgentModelFundingSchema } from '@nessie/schemas'
+import type { AgentContextStrategy, AgentModelFundingSchema, AgentThinking } from '@nessie/schemas'
 import { useEffect, useRef, useState } from 'react'
 import type { z } from 'zod'
 import i18n from '../../../../i18n/i18n'
@@ -14,6 +14,7 @@ import { usePrepareLocalInferenceBinding } from '../../../../facades/local-infer
 import { useAutosave } from '../../../../hooks/useAutosave'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import { fundingModelIdentity, isSharedDefaultChoice } from '../designer/model-funding-options'
+import { storedThinking } from '../../model-tiers/thinking-options'
 import { tierOfOption } from '../../model-tiers/tier-options'
 import { modelOptionUsesExecutor, modelSelectionUpdate } from '../designer/model-options'
 
@@ -28,6 +29,8 @@ export type AgentFieldPatch = {
   role?: string
   speakingStyle?: string
   systemPrompt?: string
+  /** Thinking on the organisation's models; sent with a level whose offer it must fit. */
+  thinking?: AgentThinking
   voiceName?: string
   /** Seals the instructions version this sitting left open; rides with whatever text is still waiting. */
   instructionsVersion?: true
@@ -53,6 +56,7 @@ const storedFrom = (state: AgentFormState): StoredAgent => ({
   role: state.role,
   speakingStyle: state.speakingStyle,
   systemPrompt: state.systemPrompt,
+  thinking: state.thinking,
   voiceName: state.voiceName,
 })
 
@@ -76,6 +80,7 @@ const storedValues = (patch: AgentFieldPatch): Partial<StoredAgent> => ({
   ...(patch.role === undefined ? {} : { role: patch.role.trim() || 'assistant' }),
   ...(patch.speakingStyle === undefined ? {} : { speakingStyle: patch.speakingStyle.trim() }),
   ...(patch.systemPrompt === undefined ? {} : { systemPrompt: patch.systemPrompt }),
+  ...(patch.thinking === undefined ? {} : { thinking: patch.thinking }),
   ...(patch.voiceName === undefined ? {} : { voiceName: patch.voiceName }),
 })
 
@@ -92,6 +97,8 @@ const bodyOf = (changes: Partial<StoredAgent>) => ({
   ...(changes.role === undefined ? {} : { role: changes.role }),
   ...(changes.speakingStyle === undefined ? {} : { speakingStyle: changes.speakingStyle || null }),
   ...(changes.systemPrompt === undefined ? {} : { systemPrompt: changes.systemPrompt }),
+  // Standard is stored as nothing.
+  ...(changes.thinking === undefined ? {} : { thinking: storedThinking(changes.thinking) }),
   ...(changes.voiceName === undefined ? {} : { voiceName: changes.voiceName || null }),
 })
 
@@ -352,10 +359,16 @@ export const useAgentAutosave = ({
       actions.setEffort(effort)
       commit({ effort })
     },
-    model: (option: AgentModelOption) => {
+    /**
+     * A new model. `thinking` rides with it when the new level does not offer
+     * the agent's Thinking, so the agent is never saved with a choice its
+     * level would refuse.
+     */
+    model: (option: AgentModelOption, thinking?: AgentThinking) => {
       unpropose('model')
       actions.setModelSelection(option)
-      commit({ model: option })
+      if (thinking) actions.setThinking(thinking)
+      commit({ model: option, ...(thinking ? { thinking } : {}) })
     },
     name: (name: string) => {
       unpropose('name')
@@ -369,6 +382,11 @@ export const useAgentAutosave = ({
       unpropose('speakingStyle')
       actions.setSpeakingStyle(speakingStyle)
       if (enabled) saveAfterRest({ speakingStyle })
+    },
+    thinking: (thinking: AgentThinking) => {
+      unpropose('thinking')
+      actions.setThinking(thinking)
+      commit({ thinking })
     },
     systemPrompt: (systemPrompt: string) => {
       unpropose('systemPrompt')

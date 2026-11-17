@@ -176,6 +176,8 @@ export type RunContext = {
      * installation's plan under its team's residency (`organisation-model.ts`).
      */
     modelTier?: import("@nessie/schemas").AgentModelTier
+    /** `Agent.thinking`: Thinking on that tier, null for Standard; ignored on a person's own model. */
+    thinking?: import("@nessie/schemas").StoredAgentThinking
     /** `Agent.teamId`; null for an organisation-wide agent such as a built-in. */
     teamId?: string | null
     executionMode: 'inference' | 'external_mcp'

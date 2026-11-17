@@ -124,6 +124,7 @@ import { registerConnectedMailRoutes } from './routes/connected-mail.js'
 import { registerModelSubscriptionRoutes } from './routes/model-subscriptions.js'
 import { registerModelTierRoutes } from './routes/model-tiers.js'
 import { registerModelTierPlanRoutes } from './routes/model-tier-plan.js'
+import { registerModelResidencyRoutes } from './routes/model-residency-routes.js'
 import { registerCustomThemeRoutes } from './routes/custom-themes.js'
 import { registerGmailDraftRoutes } from './routes/gmail-drafts.js'
 import { registerCommsWebhookRoutes } from './routes/comms-webhooks.js'
@@ -444,6 +445,7 @@ export const registerApiRoutes = (
   registerScopedSettingsRoutes(app, deps)
   registerModelTierRoutes(app, deps)
   registerModelTierPlanRoutes(app, deps)
+  registerModelResidencyRoutes(app, deps)
   registerPlatformSkillRoutes(app, deps)
   registerAgentSkillRoutes(app, deps)
   registerPlatformSkillImportRoutes(app, deps)

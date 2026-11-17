@@ -1,12 +1,16 @@
+import { ApiClientError } from '@nessie/client-core'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ModelResidencySettingsSchema,
   ModelTierOffersSchema,
   ModelTierPlanSettingsSchema,
+  type ModelResidencyScope,
   type ModelResidencySettings,
   type ModelTierOffers,
   type ModelTierPlanSettings,
+  type WriteModelLevelAccessBody,
   type WriteModelResidencyBody,
+  type WriteModelResidencyRequiredBody,
   type WriteModelTierPlanBody,
 } from '@nessie/schemas'
 
@@ -16,13 +20,14 @@ import { inferenceModelKeys } from './keys'
 
 /**
  * The organisation's models as people meet them: six tiers, Low to Ultra,
- * each a model and an effort the instance operator chose for the residency a
- * team works under. Three reads and two writes:
+ * each a model and an effort the instance operator chose for the place a
+ * team runs in. Three reads and four writes:
  *
- * - what one team's people may pick (`useModelTierOffers`), for every picker;
+ * - what one team's people may pick (`useModelTierOffers`), for every picker,
+ *   with who may choose each level and why the team runs where it does;
  * - the installation's plan (`useModelTierPlan`), for Super users › AI models;
- * - an organisation's or a team's residency (`useModelResidency`), for
- *   Admin › AI models.
+ * - an organisation's or a team's place, switch and level access
+ *   (`useModelResidency`), for Admin › AI models.
  *
  * docs/standards/inference-model-availability.md.
  */
@@ -32,9 +37,12 @@ export {
   DEFAULT_AGENT_MODEL_TIER,
   MODEL_RESIDENCIES,
   type AgentModelTier,
+  type ModelLevelAccess,
   type ModelResidency,
   type ModelResidencySettings,
+  type ModelResidencySource,
   type ModelTierAssignment,
+  type ModelTierCallerOffer,
   type ModelTierOffer,
   type ModelTierOffers,
   type ModelTierPlan,
@@ -100,47 +108,65 @@ export const useSaveModelTierPlan = () => {
   })
 }
 
-const residencyPath = (scope: 'organization' | 'team', teamId?: string): string => {
+const residencyPath = (scope: ModelResidencyScope, teamId?: string): string => {
   const search = new URLSearchParams({ scope })
   if (scope === 'team' && teamId) search.set('teamId', teamId)
   return `/api/inference/residency?${search.toString()}`
 }
 
 /**
- * Where one scope's models may run: its own choice, what applies once the
- * organisation's is taken into account, and the tiers each residency would
- * offer (`GET /api/inference/residency`). Owners and admins manage the
- * organisation and every team of it. A team scope waits for its id.
+ * Where a team's models run, the organisation's switch and who may choose
+ * each level (`GET /api/inference/residency`), in one read: at team scope it
+ * carries the organisation's settings, the team's own and the counts the
+ * confirm steps need. Owners and admins of the organisation or of the team
+ * may read it; anybody else is refused, which resolves to `null` here — the
+ * page then shows them what applies from the offers read instead.
  */
-export const useModelResidency = (scope: 'organization' | 'team', teamId?: string, enabled = true) => {
+export const useModelResidency = (scope: ModelResidencyScope, teamId?: string, enabled = true) => {
   const apiClient = useApiClient()
-  return useQuery<ModelResidencySettings>({
+  return useQuery<ModelResidencySettings | null>({
     enabled: enabled && (scope === 'organization' || Boolean(teamId)),
     // Each surface is remounted per scope, so a previous scope's answer never stands in.
     placeholderData: keepPreviousData,
-    queryFn: () => apiClient.get(residencyPath(scope, teamId), ModelResidencySettingsSchema),
+    queryFn: async () => {
+      try {
+        return await apiClient.get(residencyPath(scope, teamId), ModelResidencySettingsSchema)
+      } catch (error) {
+        if (error instanceof ApiClientError && error.status === 403) return null
+        throw error
+      }
+    },
     queryKey: inferenceModelKeys.residency(scope, teamId),
   })
 }
 
 /**
- * Choose a scope's residency, or clear it with `value: null` (a team then
- * follows its organisation). Refused with `MODEL_RESIDENCY_UNAVAILABLE`,
- * `MODEL_RESIDENCY_WIDER_THAN_ORGANISATION` or `SETTING_LOCKED_ABOVE` (409).
- * It invalidates every scope's residency and every offer: an organisation's
- * choice bounds each team's.
+ * Every write here can move agents onto other models, so each one refreshes
+ * every scope's residency and every picker's offer.
  */
-export const useSaveModelResidency = () => {
+const useResidencyWrite = <Body extends object>(path: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: WriteModelResidencyBody) =>
-      apiClient.put<ModelResidencySettings>(
-        '/api/inference/residency', body, undefined, ModelResidencySettingsSchema,
-      ),
-    onSuccess: (settings, body) => {
-      queryClient.setQueryData(inferenceModelKeys.residency(body.scope, body.teamId), settings)
-      void queryClient.invalidateQueries({ queryKey: inferenceModelKeys.tiers })
-    },
+    mutationFn: (body: Body) => apiClient.put<unknown>(path, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: inferenceModelKeys.tiers }),
   })
 }
+
+/**
+ * Choose the organisation's place, or a team's own (`value: null`: follow the
+ * organisation). Refused with `MODEL_RESIDENCY_UNAVAILABLE` or, while the
+ * organisation requires its place, `SETTING_LOCKED_ABOVE` (409).
+ */
+export const useSaveModelResidency = () => useResidencyWrite<WriteModelResidencyBody>('/api/inference/residency')
+
+/** The organisation's "Require these settings for every team" switch: place and level access together. */
+export const useSaveModelResidencyRequired = () =>
+  useResidencyWrite<WriteModelResidencyRequiredBody>('/api/inference/residency/required')
+
+/**
+ * Who may choose one level, for the organisation or a team (`access: null`
+ * clears a team's own value). Refused with
+ * `MODEL_LEVEL_ACCESS_LOOSER_THAN_ORGANISATION` or `MODEL_LEVEL_ACCESS_LAST_LEVEL`.
+ */
+export const useSaveModelLevelAccess = () => useResidencyWrite<WriteModelLevelAccessBody>('/api/inference/level-access')

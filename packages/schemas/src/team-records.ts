@@ -22,6 +22,7 @@ import { VoiceNameSchema } from './voice.js'
 import { ChannelDecisionPolicySchema } from './channel-decisions.js'
 import { RunCreditLimitSchema } from './jobs.js'
 import { AgentModelTierSchema } from './model-tier-plan.js'
+import { StoredAgentThinkingSchema } from './agent-thinking.js'
 
 /**
  * Records the API returns for channels, agents, and triggers.
@@ -439,6 +440,11 @@ export const AgentRecordSchema = z.object({
    * plan under the team's residency, read from `GET /api/inference/tiers`.
    */
   modelTier: AgentModelTierSchema.optional(),
+  /**
+   * Thinking on the organisation's models, relative to the level: `quick`,
+   * `deep`, or null/absent for Standard. Ignored on a person's own model.
+   */
+  thinking: StoredAgentThinkingSchema.optional(),
   /**
    * WHICH linked personal subscription this agent spends, when `provider` is a
    * `subscription/<key>` value. Read-only here and absent on a Ledger agent.

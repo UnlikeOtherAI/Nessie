@@ -395,7 +395,7 @@
     "keys": "Access keys",
     "models": "AI models",
     "whoseModels": "Whose AI models",
-    "modelsRefusal": "Only organization owners and admins choose AI models.",
+    "modelsRefusal": "Only organization owners and admins choose where models run.",
     "people": "People",
     "peopleRefusal": "You are not in a team yet, so there is no roster to show.",
     "addMember": "Add member",

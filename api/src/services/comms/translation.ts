@@ -65,7 +65,9 @@ export const resolveTranslationModel = async (
   ])
   if (!policy?.enabled || !policy.modelTier || !team) return 'disabled'
   const resolution = await resolveOrganisationModel(prisma, {
-    config: input.config, organizationId: team.project.organizationId, teamId: input.teamId, tier: policy.modelTier,
+    // A team's translation is the team's own choice of level, not an agent's.
+    config: input.config, levelAccess: 'ignore', organizationId: team.project.organizationId, teamId: input.teamId,
+    tier: policy.modelTier,
   })
   if (resolution.kind === 'unavailable') return 'unavailable'
   return {
@@ -93,7 +95,7 @@ export const sendableTranslationPolicy = async (
     throw new CommsTranslationError(
       409,
       'TRANSLATION_MODEL_UNAVAILABLE',
-      'No AI model is set up for where this team’s models may run.',
+      'No AI model is set up for where this team’s models run.',
     )
   }
   return model

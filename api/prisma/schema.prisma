@@ -280,6 +280,12 @@ enum AgentModelTier {
   ultra
 }
 
+/// An agent's Thinking relative to its level; Standard is stored as null.
+enum AgentThinking {
+  quick
+  deep
+}
+
 // How an agent's turns are executed. `inference` (the default for every
 // existing agent) runs Nessie's own agentic loop; `external_mcp` proxies each
 // turn directly to an external product over MCP with no Nessie inference.
@@ -4179,6 +4185,10 @@ model Agent {
   /// ignores this. Resolved through the installation's model tier plan under
   /// the agent's team's residency (`resolveOrganisationModel`).
   modelTier                      AgentModelTier                  @default(medium) @map("model_tier")
+  /// Thinking on the organisation's models, relative to the level: `quick`,
+  /// `deep`, or null for Standard (the level's own effort). Resolved with the
+  /// level at run time (`thinkingEffort`); ignored on a person's own model.
+  thinking                       AgentThinking?                  @map("thinking")
   /// Set when this agent runs on its owner's personal subscription. The
   /// selection is an explicit pointer, never a parse of `provider`, because a
   /// person may link two accounts at the same provider and the two must be

@@ -8,7 +8,6 @@ import {
   type AgentEffort,
   type AgentModelOption,
   type AgentModelTier,
-  type ModelTierOffers,
 } from '@nessie/schemas'
 
 import type { GlobalAgentExecutorFacts } from '@nessie/executor-manage'
@@ -20,6 +19,7 @@ import { buildGlobalAgentReferenceGuide } from '../src/global-agent-reference-ca
 import { listGlobalAgentBlueprints } from '../src/global-agent-blueprints.js'
 import { RELEASED_TRIGGER_TYPES } from '../src/trigger-type-availability.js'
 import type { AgentToolCatalog } from '../src/agent-tool-catalog.js'
+import type { GlobalAgentModelCatalogueFacts } from '../src/global-agent-model-catalogue.js'
 
 /**
  * The design catalogue renders from live definitions, never from prose somebody
@@ -213,22 +213,34 @@ test('the never-do facts are stated as facts', () => {
   assert.match(rendered, /set by the server/)
 })
 
-const offers = (tiers: ModelTierOffers['tiers']): ModelTierOffers => ({ referenceCredits: null, residency: 'eu', tiers })
+type Offers = NonNullable<GlobalAgentModelCatalogueFacts['tiers']>
+const offers = (tiers: Offers['tiers']): Offers => ({ tiers })
 
-const offer = (tier: AgentModelTier, model: string, effort: AgentEffort): ModelTierOffers['tiers'][number] => ({
-  displayName: model, effort, estimate: null, model, provider: 'mistral', providerDisplayName: 'Mistral', tier,
+const offer = (
+  tier: AgentModelTier,
+  model: string,
+  effort: AgentEffort,
+  extra: Partial<Offers['tiers'][number]> = {},
+): Offers['tiers'][number] => ({
+  access: 'everyone', displayName: model, effort, estimate: null, model, provider: 'openai-eu',
+  providerDisplayName: 'OpenAI (EU)', tier, ...extra,
 })
 
-test('the organisation models are offered as levels, each with the model it runs on', () => {
-  const rendered = block({ tiers: offers([offer('low', 'ministral-8b', 'none'), offer('high', 'mistral-small', 'high')]) })
+test('the organisation models are offered as levels, each with the model it runs on, its Thinking and who may choose it', () => {
+  const rendered = block({ tiers: offers([
+    offer('low', 'gpt-nano', 'none'),
+    offer('high', 'gpt-terra', 'high', { access: 'admins', deepEffort: 'xhigh' }),
+  ]) })
   assert.match(rendered, /Levels of the organisation's models offered to this team, least to most capable:/)
-  assert.match(rendered, /- low — runs on ministral-8b \(Mistral\), effort none/)
-  assert.match(rendered, /- high — runs on mistral-small \(Mistral\), effort high/)
+  assert.match(rendered, /- low — runs on gpt-nano \(OpenAI \(EU\)\), effort none; thinking: standard$/m)
+  assert.ok(rendered.includes('- high — runs on gpt-terra (OpenAI (EU)), effort high; '
+    + 'thinking: quick, standard, deep (deep runs at xhigh); only organisation or team owners and admins may choose it'))
   assert.match(rendered, /modelTier — a level of the organisation's models/)
-  assert.doesNotMatch(rendered, /mistral\/ministral-8b/)
+  assert.match(rendered, /thinking — quick, deep, or null for the level's standard/)
+  assert.doesNotMatch(rendered, /openai-eu\/gpt-nano/)
 })
 
-test('unreadable levels and a residency with no model are each said, never guessed', () => {
+test('unreadable levels and a place with no model are each said, never guessed', () => {
   assert.match(block({ tiers: null }), /The levels could not be read just now/)
   assert.match(block({ tiers: offers([]) }), /No level is offered to this team/)
   assert.match(block({ models: null }), /own linked plans could not be read just now/)
@@ -248,7 +260,7 @@ const kimiPlan = (overrides: Partial<AgentModelOption> = {}): AgentModelOption =
 // Designer to use it and was told no such connector existed: the catalogue
 // was handed the Ledger list alone.
 test('a person\'s own linked plan is listed in full, provider named', () => {
-  const rendered = block({ models: [kimiPlan()], tiers: offers([offer('medium', 'mistral-small', 'none')]) })
+  const rendered = block({ models: [kimiPlan()], tiers: offers([offer('medium', 'gpt-terra', 'none')]) })
   assert.match(rendered, /This person's own linked plans \(1\) — a personal model connection, not a connector/)
   // Written with both fields named: `subscription/kimi/kimi-for-coding` would
   // read as three segments with no way to split them.
