@@ -165,8 +165,14 @@ file is the rule**.
   `offerableCatalogWhere` the connect request reads: visible, not locked for
   the organisation, not deprecated). Each result says why it is offered, first
   match wins: `connected` (the person already has a connection), `nessie_made`,
-  `nessie_reviewed`, `organisation` (the caller's organisation owns the entry),
-  otherwise `not_reviewed`. Supported results keep search rank, connected first.
+  `nessie_reviewed`, `nessie_curated`, `organisation` (the caller's organisation
+  owns the entry), otherwise `not_reviewed`. `nessie_curated` is an
+  instance-wide row whose owned-catalogue lifecycle is active and whose stored
+  `ownedCatalogEvidence.sourceRefs` holds a `nessie-curation` reference: the
+  service's own app, listed by Nessie and not yet tested by it. It is a
+  supported result and never goes to the helper, while the trust chip still
+  says Not reviewed until Nessie approves it. Supported results keep search
+  rank, connected first.
   Unreviewed matches are considered only when nothing supported matched or the
   agent passes `includeUnreviewed: true`; the top 20 in rank go to the run's
   low-cost helper (`work: 'app-vetting'`, see
@@ -182,6 +188,33 @@ file is the rule**.
   helper's text never reaches the tool result. A server-written `note` tells
   the agent what the result is and what to do next. Nothing in the search reads
   the words of the query or a listing; the model judges them.
+- **Built-in apps list Nessie's own connectors.** Gmail, Google Calendar,
+  Google Meet and Outlook Mail are catalogue rows with `distribution: 'builtin'`
+  and the `builtin` transport (`{ transport: 'builtin', integration }`), seeded
+  from the one typed list in `api/src/db/builtin-apps.ts` by both seeds. Each
+  is made by Nessie (`contentOrigin: 'nessie'`, so the chip reads Made by
+  Nessie), so `listStoreApps`, the store's search and `app_search` return it as
+  `nessie_made`. A built-in app has no tools and no instance: `connectApp`
+  (`BUILTIN_APP`) and `createInstance` (`MCP_INSTANCE_BUILTIN_APP`) refuse it,
+  and its Connect, on a card, on its page and on the conversation card, opens
+  the named Integrations page through `useOpenRoute`. A `?connect=true` link to
+  one redirects there with `useRedirect`. Its page shows About only. Its
+  connection is the caller's own account on that connector, read with the
+  Connected accounts ownership predicate (`listOwnedCommsConnectionStates`):
+  the caller's own, in the selected team, with a disconnected account not
+  counted. `AppSummaryRecord.integrationPath` and the card candidate's
+  `integrationPath` carry the page as a Nessie-relative path. An
+  `app_connect_request` that offers a built-in app never parks the run, because
+  nothing on the Integrations page tells a waiting run when it is done; the
+  result carries a `note` saying so. A product is listed only when its
+  connector does something for it today. Not listed, and why: Google Drive,
+  Docs, Sheets and Slides (no Drive or document scope or tool); Outlook
+  Calendar, Microsoft Teams, OneDrive, SharePoint and Excel (Microsoft is
+  `Mail.Read` only, and a Teams meeting link reports not configured); Slack
+  (messages are imported, but no tool, trigger or page reads them); WhatsApp
+  Business (Clients shows it as not available yet); Twilio (Nessie's own
+  operator account sends SMS and places calls, and nobody connects a Twilio
+  account).
 - **A private source is a reason to connect.** A `web_fetch` that answers 401,
   403 or 404 carries a note pointing at `app_search` and `app_connect_request`
   when the run is the requesting person's live turn and both tools are
