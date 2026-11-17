@@ -216,6 +216,11 @@ export const AuditActionSchema = z.enum([
   // setting-specific, so the audit metadata carries the key and scope, not
   // a fixed schema.
   'setting.scoped.written',
+  // A team admin marked or unmarked a member as supervised in the selected
+  // team (docs/standards/member-supervision.md): who, whom, and the age band
+  // set with the mark. The resource is the member.
+  'member.supervision.marked',
+  'member.supervision.unmarked',
   // Simple model choices (`inference.modelTiers`) written through their own
   // route: scope, team, on/off, tier count and lock — no model names.
   'inference.model_tiers.updated',
