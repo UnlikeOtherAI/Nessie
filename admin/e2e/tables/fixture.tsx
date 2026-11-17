@@ -38,6 +38,18 @@ import '../../src/providers/notifications.css'
  *                          description and no saved views
  *   view=<id>              with page=table: a saved view is open (mock-data.ts → VIEW_ID)
  *   bin=some|empty         what Recently deleted holds
+ *   full=1                 with page=table: Venues holds as many rows as a table may
+ *   rows=ok|error          with page=table: the grid's rows read, or "That took too long"
+ *   write=ok|conflict|duplicate|invalid
+ *                          what a cell's save meets: saved, someone else changed
+ *                          the row first, another row has the value, or it
+ *                          does not fit the column
+ *   column=ok|convert|repeats|blanks
+ *                          what a column change meets: saved, a type change
+ *                          that would empty 38 values, No duplicates while
+ *                          values repeat, Can't be empty while cells are blank
+ *   then=<label>           after open=, press this menu item (Edit column…)
+ *   (view=7c…03 opens the saved summary "By town")
  *   admin=1                the reader is an organisation owner or admin
  *   open=<label>           press the control with this accessible name once the
  *                          screen is drawn (a dialog: "New table", "Table settings"…)
@@ -55,6 +67,12 @@ const switches: TablesFixtureSwitches = {
   create: pick('create', ['ok', 'preparing', 'unavailable', 'refused'] as const, 'ok'),
   table: pick('table', ['ok', 'deleted', 'missing', 'error'] as const, 'ok'),
   bin: pick('bin', ['some', 'empty'] as const, 'some'),
+  full: params.get('full') === '1',
+  grid: {
+    rows: pick('rows', ['ok', 'error'] as const, 'ok'),
+    write: pick('write', ['ok', 'conflict', 'duplicate', 'invalid'] as const, 'ok'),
+    column: pick('column', ['ok', 'convert', 'repeats', 'blanks'] as const, 'ok'),
+  },
 }
 const fixture = installTablesApi(switches)
 Object.assign(window, { tablesFixture: fixture })
@@ -73,7 +91,16 @@ const PressOnArrival = () => {
     const timer = window.setInterval(() => {
       const target = [...document.querySelectorAll<HTMLElement>('button, a, [role="menuitem"]')]
         .find((element) => (element.getAttribute('aria-label') ?? element.textContent ?? '').trim() === label)
-      if (target) { window.clearInterval(timer); target.click() }
+      if (!target) return
+      window.clearInterval(timer)
+      target.click()
+      const then = params.get('then')
+      if (!then) return
+      const next = window.setInterval(() => {
+        const item = [...document.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]')]
+          .find((element) => (element.textContent ?? '').trim() === then)
+        if (item) { window.clearInterval(next); item.click() }
+      }, 100)
     }, 100)
     return () => window.clearInterval(timer)
   }, [])

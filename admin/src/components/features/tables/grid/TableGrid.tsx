@@ -111,7 +111,12 @@ export const TableGrid = ({
     doubleClick: (cell) => latest.current.controller.startEdit(cell),
     check: (row: TableRow) => setSelection((current) =>
       toggleRow(current, row.id, latest.current.rows.map((entry) => entry.id))),
-    commit: (commit) => { void latest.current.controller.commit(commit) },
+    commit: (commit) => {
+      void latest.current.controller.commit(commit).then((closed) => {
+        // A key that saved hands the keyboard back to the grid; leaving the field by a click already moved it.
+        if (closed && (commit.drow !== 0 || commit.dcol !== 0)) scrollRef.current?.focus({ preventScroll: true })
+      })
+    },
     cancel: () => {
       latest.current.controller.cancel()
       scrollRef.current?.focus({ preventScroll: true })
