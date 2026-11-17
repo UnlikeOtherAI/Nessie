@@ -49,7 +49,7 @@
       "ask": "Pide a un propietario o administrador del equipo que permita a este agente leer los registros de clientes"
     },
     "skillPublished": {
-      "todo": "Publica la habilidad sales-director. Hasta que esté publicada, este agente no puede empezar ninguna tarea."
+      "todo": "Publica la habilidad requerida."
     },
     "loading": "Cargando lo que este agente aún necesita…",
     "error": "No se pudo cargar lo que este agente aún necesita.",
