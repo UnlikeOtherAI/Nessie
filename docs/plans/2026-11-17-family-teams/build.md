@@ -517,3 +517,44 @@ sign-in steps are translated into all seven admin languages.
 local UI test `test/create-team-dialog-scope.test.ts` (repaired: it had lacked
 a `ThemeProvider` since 2 November) and the local journey
 `@nessie/admin test:e2e:family-address`.
+
+### Wave 2: Calendar
+
+Branch `family/w2-calendar`, built on Maxis. Rules in
+[the team calendar](../../standards/team-calendar.md) and
+[Microsoft calendar](../../standards/microsoft-calendar.md); gates in
+[family calendar](../../testing/focused-gates/family-calendar.md).
+
+**Calendar visibility.** The setting `calendar.teamVisibility`
+(`CALENDAR_VISIBILITY_SETTING_KEY`, `@nessie/schemas` `team-calendar.ts`):
+`everything`, `busy` (the default) or `nothing`, a person-scope
+`ScopedSetting` row written through `PUT /api/settings/scoped/:key` at
+`scope: 'user'` only. Organisation, team and locked writes are refused by the
+route (`SETTING_PERSONAL_ONLY`) and by `writeScopedSetting`
+(`PERSONAL_SETTING`); `readCalendarVisibilities` (`@nessie/team-admin`) reads
+the personal row alone. The row is per organisation, so one choice per family.
+One control, `CalendarVisibilityChoice`
+(`admin/src/components/features/calendar-sharing/`): work doorway Settings ›
+Connected accounts › Email (`CalendarSharingPanel`), family doorway the
+Calendar page.
+
+**The read.** `GET /api/calendar/team-week?from&to` (`api/src/routes/team-calendar.ts`,
+`api/src/services/team-calendar-week.ts`), for any team: the selected team's
+people as each allows, their own accounts on the reader's row, and dated
+tickets. No cache, `no-store`. Admin hook `useTeamCalendarWeek`
+(`admin/src/facades/team-calendar/`).
+
+**Microsoft calendar.** Catalog `packages/schemas/src/microsoft-capabilities.ts`
+(`mail.read`, `calendar.read`, `calendar.write`); `/start` takes Microsoft
+capabilities (`resolveStartCapabilities`, `oauth-config.ts`); Graph calls in
+`@nessie/comms-microsoft` `calendar.ts`; one calendar per person across both
+providers, `selectUserCalendarConnection` / `loadUserCalendarCredential`
+(`@nessie/team-admin` `calendar-connections.ts`); worker tools
+`worker/src/run/pa-tools/calendar-tools.ts` (the reply tool moved there).
+"Allow calendar" and "Allow changes" widen an existing account. No real
+Microsoft account was exercised.
+
+**The page.** `admin/src/family/calendar/`: `week.ts` (layout, pure), the week
+at 1280, the day under a strip at 390, `PeopleCard`, `YourCalendarCard`,
+`AddToCalendarDialog` (a projectless dated ticket through `POST /api/tasks`).
+Person colours are the family's four in turn (`personColours`).

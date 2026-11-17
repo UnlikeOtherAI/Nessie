@@ -882,5 +882,20 @@
     "manageClients": "Kundenantworten verwalten",
     "differentForFolder": "Anders für einen Ordner…",
     "add": "Hinzufügen"
+  },
+  "calendarSharing": {
+    "title": "Was dein Team von deinem Kalender sieht",
+    "description": "Deine Teammitglieder sehen deinen verbundenen Kalender im Teamkalender so, wie du es hier wählst. Du selbst siehst deinen immer vollständig.",
+    "everything": "Alles",
+    "busy": "Nur beschäftigt",
+    "nothing": "Nichts",
+    "everythingHelp": "Teammitglieder sehen Titel, Uhrzeit und Ort jedes Termins. Als privat markierte Termine erscheinen nur als beschäftigt.",
+    "busyHelp": "Teammitglieder sehen, wann du beschäftigt bist, aber nicht, womit.",
+    "nothingHelp": "Teammitglieder sehen nichts von deinem Kalender.",
+    "saveFailed": "Das wurde nicht gespeichert. Versuch es noch einmal.",
+    "microsoftNeedsCalendar": "{{account}} ist nur für E-Mail verbunden.",
+    "allowCalendar": "Kalender erlauben",
+    "microsoftReadOnly": "{{account}} erlaubt Agenten, den Kalender zu lesen, aber nicht zu ändern.",
+    "allowChanges": "Änderungen erlauben"
   }
 }
