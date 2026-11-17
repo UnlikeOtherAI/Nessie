@@ -86,11 +86,12 @@ try {
         window.__nessieNativeShell = { platform: 'ios', formFactor: 'phone' }
       })
       const shell = createSidebarMenuFixtures()
+      let signedIn = false
       await context.route('**/api/**', route => {
         const path = new URL(route.request().url()).pathname
         if (path === '/api/hosts/resolve') return route.fulfill({ json: { data: { kind: null,
           signInOrigin: FAMILY_ORIGIN, interfaceApp: { interface: 'family', basePath: '/app' } } } })
-        if (path === '/api/auth/refresh' || path === '/api/auth/me') {
+        if (!signedIn && (path === '/api/auth/refresh' || path === '/api/auth/me')) {
           return route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'Sign in' } } })
         }
         if (path === '/api/auth/providers') return route.fulfill({ json: { data: [
@@ -111,6 +112,25 @@ try {
       await page.reload()
       await checkSignIn()
       console.log('PASS installed Family opens sign-in from its entry address and after a reload')
+
+      // Regular Nessie starts at the origin root. A pending notification can
+      // select an outdated route before that root chooses its normal landing.
+      const work = await context.newPage()
+      await work.addInitScript(() => { window.__nessiePendingPushPath = '/retired-notification-destination' })
+      await work.goto(ADMIN_URL)
+      await work.getByRole('button', { name: /Get in|UnlikeOtherAI/ }).click({ trial: true })
+      await work.locator('.entry-stage').waitFor({ state: 'hidden' })
+      assert.equal(new URL(work.url()).pathname, '/login')
+      await work.screenshot({ path: resolve(proofDir, 'installed-work-login.png') })
+      console.log('PASS regular Nessie opens sign-in after a cold start with an outdated route')
+
+      signedIn = true
+      await work.evaluate(() => localStorage.setItem('nessie.admin.token', 'team-fixture'))
+      await work.goto(ADMIN_URL)
+      await work.getByRole('heading', { name: 'Page not found' }).waitFor()
+      await work.getByRole('link', { name: 'Back to channels' }).click()
+      await work.waitForURL(url => url.pathname.startsWith('/channels'))
+      console.log('PASS a signed-in person can return to Channels from a broken link')
     } finally { await context.close() }
   }
   for (const viewport of viewports) {
