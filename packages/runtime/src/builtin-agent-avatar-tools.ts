@@ -19,8 +19,8 @@ export const AGENT_AVATAR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       'Generate a portrait for an agent and set it, the same billed generation '
       + 'the avatar dialog runs, charged to the team. Every agent already gets '
       + 'one when it is created, so this is for a person who wants a different '
-      + 'look. Portraits follow the team's portrait style, which owners and '
-      + 'admins choose in the team's settings. Pass `style` only to draw this '
+      + 'look. Portraits follow the team’s portrait style, which owners and '
+      + 'admins choose in the team’s settings. Pass `style` only to draw this '
       + 'one portrait in another style the person asked for; it is not '
       + 'remembered, and a locked team style wins. `instructions` describe this '
       + 'one picture ("give her a hard hat"). Follows the same edit authority '
@@ -32,14 +32,16 @@ export const AGENT_AVATAR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         style: {
           type: 'object',
           description:
-            'This portrait only, in another style than the team's. A house '
+            'This portrait only, in another style than the team’s. A house '
             + 'style: { "preset": "friendly-professionals" | "woodland-guides" | '
             + '"retro-helpers" | "enchanted-desk" | "little-nessies" }; or the '
-            + 'person's own words: { "preset": "custom", "custom": "<their words>" }.',
+            + 'person’s own words: { "preset": "custom", "custom": "<their words>" }.',
           properties: {
             preset: {
               type: 'string',
-              enum: ['friendly-professionals', 'woodland-guides', 'retro-helpers', 'enchanted-desk', 'little-nessies', 'custom'],
+              enum: [
+                'friendly-professionals', 'woodland-guides', 'retro-helpers', 'enchanted-desk', 'little-nessies', 'custom',
+              ],
             },
             custom: { type: 'string', description: 'Required with preset "custom", at most 200 characters.' },
           },
