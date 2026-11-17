@@ -434,6 +434,14 @@ sends `/app` and everything under it, `/admin-assets/`, `/illustrations/`,
 container, and the rest to the static site; the work site's block stays the
 default server.
 
+The sign-in screen on the family address is Nessie Family's own doorway
+(`admin/src/lib/sign-in-brand.ts`): the family logo, a welcome line from the
+`family-sign-in` catalogue, the two family languages, and no list of work
+teams, download link or documentation link. The layout, the button and the
+sign-in itself are the same as everywhere else. The tab's icons and the
+installed app's manifest are the family's too (`admin/src/lib/interface-app.ts`,
+`admin/public/family.webmanifest`).
+
 ## Existing edge compatibility
 
 The following edge rules still admit legacy two-label hostnames for installed
