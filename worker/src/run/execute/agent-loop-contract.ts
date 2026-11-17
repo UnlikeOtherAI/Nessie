@@ -75,4 +75,6 @@ export type RunExecutionAgentLoopInput = {
     // sub-agents and DeepWater handoff turns; non-interactive runs keep the
     // silent checkpoint + auto-continue path instead of a chat handover).
     windDownInstruction: string | null
+    /** The once-only note for a run taken over in place (`run-resume-notice.ts`), or none. */
+    resumeInstruction?: string | null
   }

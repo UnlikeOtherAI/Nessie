@@ -88,7 +88,7 @@ runDatabaseTest('overlapping progress sweeps reconcile once and requeue the same
     assert.equal(resumed, 1)
     let effectRepeated = false
     await assert.rejects(runRootBudgetedTool(h.prisma, { rootRunId: started.runId, runId: started.runId,
-      toolCallId: 'helper', orchestration: false }, async () => { effectRepeated = true }), /reservation replay/)
+      toolCallId: 'helper', orchestration: false }, async () => { effectRepeated = true }), /NOT known whether it took effect/)
     assert.equal(effectRepeated, false)
   })
 })

@@ -406,6 +406,7 @@ export const runExecutionAgentLoop = async (
         windDownInstruction: input.windDownInstruction,
       }
       : {}),
+    ...(input.resumeInstruction ? { resumeInstruction: input.resumeInstruction } : {}),
     contextPlan,
     contextController: { prepare: workingContext.prepare, captureTerminal: workingContext.captureTerminal,
       maintain: (messages, targetTokens) =>
