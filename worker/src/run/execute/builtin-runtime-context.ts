@@ -51,16 +51,17 @@ export const createBuiltinToolExecutor = ({
     // Resolve only after the abort check; captured source owns every builtin model call.
     const personal = context.run.personalInferenceSnapshot != null
     return ({
-    ...(inference?.documentUtility?.configured ? { documentUtility: async (
+    ...(inference?.lowCostHelper?.configured ? { lowCostHelper: async (
+      work: import('../tool-types.js').LowCostHelperWork,
       messages: import('@nessie/runtime').ProviderMessage[], signal?: AbortSignal,
     ) => {
-      if (!context.admitProviderContext) throw new Error('Document analysis requires admitted source context.')
+      if (!context.admitProviderContext) throw new Error('The low-cost helper requires admitted source context.')
       const admitted = await context.admitProviderContext(messages)
-      const result = await inference.documentUtility!.run(admitted, [],
+      const result = await inference.lowCostHelper!.run(work, admitted,
         { signal, utilityPurpose: 'utility', responseFormat: { type: 'json_object' } })
       invocationSink?.push(...result.invocations)
       const actual = result.invocations.at(-1)
-      if (!actual) throw new Error('Document analysis did not return model provenance.')
+      if (!actual) throw new Error('The low-cost helper did not return model provenance.')
       return { text: result.outputText, model: actual.model, provider: actual.provider }
     } } : {}),
     personDisplays: deps.personDisplays,

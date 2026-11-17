@@ -3,6 +3,8 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
+      "Kohdassa <strong>Kanavat</strong> kukin suljettu osio näyttää, montako lukematonta kohdetta siinä on.",
+      "Napauta mobiilisovelluksen alareunan navigointipalkissa <strong>Lisää</strong>. Pluspainike pysyy piilossa, kun valikko on auki.",
       "<strong>Personal Assistant</strong> vasemmassa valikossa on oman avustajasi keskustelu.",
       "Jokaisen agentin keskustelut ovat valikossa sen nimen alla. <strong>Uusi keskustelu</strong> aloittaa uuden.",
       "Agentin sivulla: <strong>Avaa keskustelu</strong>.",
@@ -112,7 +114,9 @@
     "items": [
       "Agentit käyttävät kortteja kaikkeen, mistä sinun pitää päättää tai mitä sinun pitää täyttää: lähetettävä sähköpostiluonnos, valinta vaihtoehtojen välillä tai hyväksyttävä suunnitelma.",
       "Kortin painikkeen painaminen kirjoittaa keskusteluun tavallisen viestin sinulta, joten kaikki näkevät, mistä päätettiin ja kuka päätti.",
-      "Kun verkkosivusto tai palvelu tarvitsee salasanan tai koodin, agentti lähettää suojatun syöttökortin. Kirjoittamasi menee suoraan sinne, missä sitä tarvitaan; agentti ei näe sitä eikä se näy keskustelussa."
+      "Kun verkkosivusto tai palvelu tarvitsee salasanan tai koodin, agentti lähettää suojatun syöttökortin. Kirjoittamasi menee suoraan sinne, missä sitä tarvitaan; agentti ei näe sitä eikä se näy keskustelussa.",
+      "Kun agentti ei voi avata jotakin, koska siihen tarvitaan tili, esimerkiksi linkkiä yksityisen repositorion tiedostoon, se tarjoaa yhteyttä kortilla. Valitse sovellus ja kirjaudu sisään suoraan kortilla; vain sinä voit käyttää sitä. Jos pyyntösi tarvitsee tämän yhteyden, agentti jatkaa heti, kun yhteys toimii.",
+      "Kortti ehdottaa sovelluksia, jotka Nessie on tehnyt tai tarkistanut, organisaatiosi omia sovelluksia ja sovelluksia, jotka olet jo yhdistänyt. Sovellusta, jota Nessie ei ole tarkistanut, ehdotetaan vain, kun palvelun oma tekijä julkaisee sen, ja agentti kertoo sinulle, ettei Nessie ole tarkistanut sitä."
     ]
   },
   "files": {

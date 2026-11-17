@@ -3,6 +3,8 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
+      "In <strong>Kanalen</strong> toont elke ingeklapte sectie het totale aantal ongelezen items in die sectie.",
+      "Tik in de mobiele app op <strong>Meer</strong> in de onderste navigatiebalk. De plusknop is verborgen zolang het menu open is.",
       "<strong>Personal Assistant</strong> in het linkermenu is het gesprek met je eigen assistent.",
       "Elke agent met wie je praat, heeft zijn gesprekken onder zijn naam in het menu. <strong>Nieuw gesprek</strong> start een nieuw gesprek.",
       "Op de pagina van een agent: <strong>Gesprek openen</strong>.",
@@ -112,7 +114,9 @@
     "items": [
       "Agents gebruiken kaarten voor alles wat je moet beslissen of invullen: een concept-e-mail om te versturen, een keuze tussen opties, een plan om goed te keuren.",
       "Op een knop op een kaart drukken zet een gewoon bericht van jou in het gesprek, zodat iedereen kan zien wat er is besloten en door wie.",
-      "Wanneer een website of dienst een wachtwoord of code nodig heeft, plaatst de agent een kaart voor veilige invoer. Wat je typt, gaat rechtstreeks naar waar het nodig is; de agent ziet het nooit en het verschijnt nooit in het gesprek."
+      "Wanneer een website of dienst een wachtwoord of code nodig heeft, plaatst de agent een kaart voor veilige invoer. Wat je typt, gaat rechtstreeks naar waar het nodig is; de agent ziet het nooit en het verschijnt nooit in het gesprek.",
+      "Als een agent iets niet kan openen omdat er een account voor nodig is, zoals een link naar een bestand in een privérepository, biedt hij de koppeling aan in een kaart. Kies de app en meld je direct in de kaart aan; alleen jij kunt hem gebruiken. Heeft je verzoek die koppeling nodig, dan gaat de agent verder zodra die werkt.",
+      "De kaart stelt apps voor die Nessie heeft gemaakt of beoordeeld, de eigen apps van je organisatie en apps die je al hebt gekoppeld. Een app die Nessie niet heeft beoordeeld, wordt alleen voorgesteld als de maker van de dienst hem zelf publiceert, en de agent vertelt je dat Nessie hem niet heeft beoordeeld."
     ]
   },
   "files": {

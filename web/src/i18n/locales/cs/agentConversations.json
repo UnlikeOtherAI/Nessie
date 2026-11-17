@@ -3,6 +3,8 @@
   "where": {
     "title": "Kde to najdete",
     "items": [
+      "V <strong>Kanálech</strong> zobrazuje každá sbalená sekce celkový počet nepřečtených položek, které obsahuje.",
+      "V mobilní aplikaci klepněte na <strong>Více</strong> na spodní navigační liště. Tlačítko plus se skryje, dokud nabídku nezavřete.",
       "<strong>Osobní asistent</strong> v levém menu je konverzace s vaším vlastním asistentem.",
       "Každý agent, se kterým mluvíte, má své konverzace pod svým jménem v menu. <strong>Nová konverzace</strong> založí další.",
       "Na stránce agenta klikněte na <strong>Otevřít konverzaci</strong>.",
@@ -112,7 +114,9 @@
     "items": [
       "Agenti používají karty pro vše, o čem máte rozhodnout nebo co máte vyplnit: koncept e-mailu k odeslání, volbu mezi možnostmi, plán ke schválení.",
       "Stisknutí tlačítka na kartě zapíše do konverzace běžnou zprávu od vás, takže každý vidí, co bylo rozhodnuto a kým.",
-      "Když web nebo služba potřebuje heslo nebo kód, agent zveřejní kartu pro bezpečné zadání. Co napíšete, jde přímo tam, kde je to potřeba; agent to nevidí a v konverzaci se to nikdy neobjeví."
+      "Když web nebo služba potřebuje heslo nebo kód, agent zveřejní kartu pro bezpečné zadání. Co napíšete, jde přímo tam, kde je to potřeba; agent to nevidí a v konverzaci se to nikdy neobjeví.",
+      "Když agent nemůže něco otevřít, protože k tomu potřebuje účet, například odkaz na soubor v soukromém repozitáři, nabídne připojení v kartě. Vyberte aplikaci a přihlaste se přímo v kartě; použít ji můžete jen vy. Pokud vaše žádost toto připojení potřebuje, agent pokračuje, jakmile začne fungovat.",
+      "Karta navrhuje aplikace vytvořené nebo zkontrolované Nessie, vlastní aplikace vaší organizace a aplikace, které už máte připojené. Aplikaci, kterou Nessie nezkontrolovala, navrhne jen tehdy, když ji vydává přímo tvůrce dané služby, a agent vám řekne, že ji Nessie nezkontrolovala."
     ]
   },
   "files": {

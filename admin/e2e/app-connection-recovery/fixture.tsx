@@ -14,7 +14,8 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false 
 let card: AppSetupCardPresenter = {
   requestId, action: 'reconnect', status: 'offered', agent: { id: '33333333-3333-4333-8333-333333333333', name: 'CTO' },
   candidates: [{ catalogEntryId, displayName: 'Linear', shortDescription: 'Project planning and issue tracking',
-    iconUrl: null, authMethod: 'bearer', capabilityCount: 12, trustLevel: 'verified' }],
+    iconUrl: null, authMethod: 'bearer', capabilityCount: 12, trustLevel: 'verified',
+    trust: 'notReviewed' }],
   scope: { label: 'Your connection', scopeType: 'user' }, selectedCatalogEntryId: null,
   expiresAt: '2030-01-01T00:00:00.000Z', detail: null, failureCode: null,
   recovery: { failedAt: '2026-09-30T08:05:00.000Z', pausedRoutineCount: 3, resumedAt: null },

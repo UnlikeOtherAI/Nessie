@@ -17,6 +17,7 @@
 //
 // It needs the admin server and nothing else — no API, no database.
 
+import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
@@ -45,6 +46,12 @@ const VIEWPORTS = {
 }
 
 const DESKTOP_STATES = [
+  {
+    name: 'channels-collapsed',
+    path: `/channels/${ids.announcements}`,
+    holds: ['Threads', 'Watercooler', 'Design review', 'Exec', 'Designer'],
+    unread: { Starred: 4, Projects: 10, 'Shared channels': 2, 'Direct messages': 6 },
+  },
   {
     name: 'channels-shared-channel',
     path: `/channels/${ids.announcements}`,
@@ -104,6 +111,7 @@ const DESKTOP_STATES = [
 
 // On a phone a section's menu is its root page. Documents has no tree there.
 const PHONE_STATES = [
+  { ...DESKTOP_STATES[0], path: '/channels' },
   { name: 'channels-root', path: '/channels', holds: ['Threads', 'Delivery', 'General', 'CTO'] },
   { name: 'projects-root', path: '/projects', holds: ['Delivery', 'Website'] },
   {
@@ -192,10 +200,27 @@ const capture = async (context, viewportName, state, unanswered) => {
     // hold columns of its own after it (the Clients queue).
     const menu = page.locator(`${state.root ?? ASIDE}:visible`).first()
     await menu.waitFor()
-    const outline = await settledOutline(page, menu, state.holds)
+    let outline = await settledOutline(page, menu, state.holds)
+    const folded = Object.entries(state.unread ?? {})
+    for (const [label, unread] of folded) {
+      await menu.getByRole('button', { name: label, exact: true, expanded: true }).click()
+      const closed = menu.getByRole('button', { name: `${label} Unread (${unread})`, exact: true, expanded: false })
+      assert.equal(await closed.locator('[data-menu-part="unread"] [aria-hidden]').innerText(), String(unread))
+    }
+    if (folded.length) {
+      await menu.locator('.sidebar-menu-collapse[data-phase="leaving"]').first().waitFor({ state: 'detached' })
+      outline = await settledOutline(page, menu, folded.map(([label]) => label))
+    }
     const directory = resolve(output, viewportName)
     await mkdir(directory, { recursive: true })
     await menu.screenshot({ path: resolve(directory, `${state.name}.png`) })
+    for (const [label, unread] of folded) {
+      await menu.getByRole('button', { name: `${label} Unread (${unread})`, exact: true }).click()
+      const open = menu.getByRole('button', { name: label, exact: true, expanded: true })
+      await open.waitFor()
+      assert.equal(await open.locator('[data-menu-part="unread"]').count(), 0)
+    }
+    if (folded.length) await settledOutline(page, menu, state.holds)
     const column = viewportName === 'desktop' ? await menu.evaluate(readColumn) : null
     return { ...outline, column, errors, state: state.name, viewport: viewportName }
   } catch (error) {
@@ -216,7 +241,9 @@ const capture = async (context, viewportName, state, unanswered) => {
 
 const admin = await startAdmin()
 const browser = await launchBrowser()
-const fixture = createSidebarMenuFixtures()
+const fixture = createSidebarMenuFixtures({
+  unreadByChannel: { [ids.general]: 2, [ids.watercooler]: 4, [ids.ctoDm]: 2, [ids.groupDm]: 3 },
+})
 const captures = []
 try {
   for (const viewportName of Object.keys(VIEWPORTS)) {

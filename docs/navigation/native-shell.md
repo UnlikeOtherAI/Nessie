@@ -64,6 +64,9 @@ fixed tabs and the existing Clients-owned Finance doorway by identity; browser
 overflow slices its already-filtered tab list.
 An unsupported Finance list column retires the previous section's native
 creation controls instead of leaving them over the mock menu.
+While More is open on a phone, the hosted menu suspends the floating creation
+control through the existing native creation bridge. Closing More releases
+that suspension. The shared phone menu uses rows at least 44 CSS pixels high.
 
 Tablet shells advertise `navigation: sidebar` before the hosted UI loads. They
 render no native navigation tabs or floating creation controls. Builds with

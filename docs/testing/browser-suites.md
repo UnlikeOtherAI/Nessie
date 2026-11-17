@@ -701,7 +701,9 @@ They run locally on request, never in GitHub Actions; the rules are in
   Your settings, Clients and the Documents tree at 1280 px, at 390 px and in
   the phone shell. The comparison sets each pair side by side and fails when
   what a menu holds changed — rows, order, depth, state, controls — while
-  spacing and type may move. The plan it serves is
+  spacing and type may move. The Channels collapse case also checks unread
+  totals on closed categories and their removal when the categories reopen.
+  The plan it serves is
   [`docs/plans/2026-09-28-sidebar-menu-component.md`](../plans/2026-09-28-sidebar-menu-component.md).
 - **Sidebar menu component coverage:** run
   `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component`. A pure fixture
