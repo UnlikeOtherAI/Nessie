@@ -40,8 +40,10 @@ Unset (or `nessie`) gives today's app with byte-for-byte the same Expo config.
 same config: name, slug, scheme, bundle identifier, application id, icons,
 splash, chrome colours, iOS permission copy and the entry address. The
 identity reaches JavaScript through `expo.extra.nessieVariant`, read once by
-`mobile/src/variant.ts`; `mobile/src/config.ts` takes the entry address from
-there, and the native shell's pre-paint colours come from there too.
+`mobile/src/app-variant.ts` (parsed by `mobile/src/lib/variant-identity.ts`),
+which resolves the entry address; the native shell's pre-paint colours come
+from there too. The Nessie config carries no `nessieVariant`, and its absence
+means Nessie.
 
 Why this and not the alternatives:
 
@@ -214,33 +216,54 @@ back.
 All native builds run on dictator (macOS is required for iOS; the Android SDK
 is installed there). Generated projects are not committed.
 
+Every build needs the Firebase client files, because the Crashlytics plugin
+copies them at prebuild and Firebase stops the app at launch without a valid
+one. Until Ondrej registers the family apps, a local debug build can use
+placeholder files kept outside the repository: any `google-services.json`
+naming the right package, and a `GoogleService-Info.plist` naming the right
+bundle with a 39-character `API_KEY` beginning `AIza` (a shorter key throws
+`com.firebase.installations` at launch). Push and crash reporting do not
+work with placeholders.
+
 ```sh
 cd mobile
-# Nessie Family, iOS simulator debug build
-NESSIE_APP_VARIANT=family npx expo prebuild --platform ios --clean --no-install
+export LANG=en_US.UTF-8   # CocoaPods fails on Ruby 4 without it
+export NESSIE_APP_VARIANT=family
+export NESSIE_FAMILY_IOS_GOOGLE_SERVICES_PLIST=<outside-git>/GoogleService-Info.plist
+export NESSIE_FAMILY_ANDROID_GOOGLE_SERVICES_JSON=<outside-git>/google-services.json
+
+# iOS simulator debug build. Ad-hoc signing (not CODE_SIGNING_ALLOWED=NO),
+# so the keychain works for push registration.
+npx expo prebuild --platform ios --clean --no-install
 (cd ios && pod install)
 xcodebuild -workspace ios/NessieFamily.xcworkspace -scheme NessieFamily \
   -configuration Debug -sdk iphonesimulator -destination 'id=<SIM-UDID>' \
-  -derivedDataPath <scratch>/family-ios CODE_SIGNING_ALLOWED=NO build
+  -derivedDataPath <scratch>/family-ios CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual \
+  DEVELOPMENT_TEAM= build
 xcrun simctl install <SIM-UDID> <scratch>/family-ios/Build/Products/Debug-iphonesimulator/NessieFamily.app
-NESSIE_APP_VARIANT=family npx expo start --dev-client --no-dev --port 8083
-xcrun simctl openurl <SIM-UDID> 'nessie-family://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8083'
+# Metro needs the variant too: the dev client reads the identity from its manifest.
+# --no-dev loads the release entry address instead of the LAN dev server.
+npx expo start --dev-client --no-dev --port 8083
+# --initialUrl avoids the iOS "Open in" prompt that simctl openurl raises.
+xcrun simctl launch <SIM-UDID> com.unlikeotherai.nessie.family --initialUrl http://localhost:8083
 
-# Nessie Family, Android emulator debug build
+# Android emulator debug build
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-NESSIE_APP_VARIANT=family npx expo prebuild --platform android --clean --no-install
-(cd android && ./gradlew :app:assembleDebug)
+npx expo prebuild --platform android --clean --no-install
+(cd android && ./gradlew :app:assembleDebug -PreactNativeArchitectures=arm64-v8a)
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb reverse tcp:8083 tcp:8083
-adb shell am start -a android.intent.action.VIEW \
+adb shell am start -a android.intent.action.VIEW -p com.unlikeotherai.nessie.family \
   -d 'nessie-family://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8083'
 ```
 
-The same commands without `NESSIE_APP_VARIANT` build Nessie. Switching variant
-needs `--clean`, because the generated project's name, identifiers and assets
-change. `npx expo config --type public` with and without the variable shows the
-resolved identity; `mobile/src/variant-config.test.ts` checks that the Nessie
-config is unchanged and the family config carries every identifier above.
+Without `NESSIE_APP_VARIANT` the same commands build Nessie (workspace and
+scheme `Nessie`, package `com.unlikeotherai.nessie`), reading the client files
+from `mobile/GoogleService-Info.plist` (or `NESSIE_IOS_GOOGLE_SERVICES_PLIST`)
+and `mobile/google-services.json`. Switching variant needs `--clean`, because
+the generated project's name, identifiers and assets change.
+`mobile/src/lib/variant-config.test.ts` checks that the Nessie config is
+unchanged and that the family config carries every identifier above.
 
 Verification for each tranche: the app launches on an iOS simulator and an
 Android emulator, shows the splash and then the entry address, and a second
@@ -252,4 +275,51 @@ Ondrej's records exist.
 
 ## As built
 
-Filled in by the N1 agent.
+Tranche N1, branch `family/native-1`, 17 November 2026.
+
+- **Switch**: `mobile/app.config.js` passes the shared config through
+  `applyAppVariant` in `mobile/variants/index.js`; `resolveAppVariant` reads
+  `NESSIE_APP_VARIANT` and fails the build on an unknown name. The family
+  identity is `mobile/variants/family.js`; its English and Czech permission
+  copy is `mobile/variants/family/locales/{en-GB,en-US,cs}.json` (en-GB is
+  also the base `Info.plist` copy).
+- **What the variant replaces**: name, slug, scheme, icon, iOS bundle
+  identifier, Android package, adaptive icon, the `expo-splash-screen` and
+  `with-light-app-icon` plugin options, `locales`, both Firebase client file
+  paths, and `extra` (Nessie's EAS project id is removed and
+  `extra.nessieVariant` added). Every plugin stays in the same order. The
+  associated domain is recorded but not applied (N7).
+- **JavaScript**: `mobile/src/app-variant.ts` exports `APP_VARIANT` and
+  `ADMIN_URL` (moved from `mobile/src/config.ts`); the pure parsing and
+  address resolution live in `mobile/src/lib/variant-identity.ts`;
+  `nativeShellPresentationFor` in
+  `mobile/src/components/native-shell-presentation.ts` gives the pre-paint
+  chrome (paper background, ink text, `#0266fa` accent, `#0149b8` strong
+  accent, dark status bar). For Nessie it returns the existing defaults.
+- **Artwork**: `mobile/assets/family/icon.png` (the mark at 86% on an opaque
+  `#fff7ec` 1024 tile), `adaptive-icon.png` (the mark at 76% on transparent
+  1024, inside the adaptive safe zone) and `splash-mark.png` (the mark at
+  512). Exported from `assets/family/logo/mark.png`; `.gitignore` admits
+  `mobile/assets/family/*.png`.
+- **Tests**: `mobile/src/lib/variant-config.test.ts` (six tests, in the
+  package `test` glob).
+- **Generated identity, checked after prebuild**: iOS project `NessieFamily`,
+  `PRODUCT_BUNDLE_IDENTIFIER` `com.unlikeotherai.nessie.family`, keyboard
+  extension `com.unlikeotherai.nessie.family.dictation-keyboard`, app group
+  `group.com.unlikeotherai.nessie.family.dictation`, URL schemes
+  `nessie-family` and `exp+nessie-family`, display name "Nessie Family";
+  Android `applicationId` and `namespace` `com.unlikeotherai.nessie.family`,
+  `app_name` "Nessie Family", scheme `nessie-family`.
+- **Seen on devices**: both apps installed side by side on one Android
+  emulator with their own icons and names. The splash is paper with the mark
+  on both platforms. The first screen is the shell's native connection
+  recovery ("Can't reach Nessie", Retry), because
+  `https://family.nessie.works/app` answers 503; the family app's WebKit
+  storage holds only the `family.nessie.works` origin. On Android the
+  recovery screen is white rather than paper, because the shell adopts the
+  loaded page's background through the existing `theme` bridge message and
+  the 503 page is plain white; the real family shell's theme will drive it.
+  "Can't reach Nessie" names the wrong product in the family app (N9).
+
+Not done in N1, by design: welcome screen, tabs, push per app, sign-in
+callback, share, links and the store records (tranches N2 to N12).
