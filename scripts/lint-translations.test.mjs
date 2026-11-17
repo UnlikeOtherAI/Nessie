@@ -288,6 +288,56 @@ test('accepts website catalogs with the same shape, placeholders, tags and valid
   assert.deepEqual(await checkWebCatalogs(root, ['en-gb', 'ja']), []);
 });
 
+test('requires a site\'s catalogs and addresses only in the languages it is published in', async (t) => {
+  const sites = { family: { catalogs: ['family'], locales: ['en-gb', 'cs'], routeSegments: ['start'] } };
+  const source = {
+    ...webSource,
+    'family.json': { title: 'Your family' },
+    'routes.json': { ...webSource['routes.json'], start: 'start' },
+  };
+  const german = {
+    'common.json': { title: 'Siehe <link>Richtlinie</link>, {{name}}', list: ['Ein Grund zu lesen', 'Zwei'] },
+    'routes.json': { sales: 'vertrieb', docs: 'doku' },
+  };
+  const czech = {
+    'common.json': { title: 'Viz <link>zásady</link>, {{name}}', list: ['Jeden důvod ke čtení', 'Dva'] },
+    'routes.json': { sales: 'prodej', docs: 'dokumentace' },
+  };
+  const complete = await webFixture(t, {
+    'en-gb': source,
+    cs: { ...czech, 'family.json': { title: 'Vaše rodina' }, 'routes.json': { ...czech['routes.json'], start: 'zacit' } },
+    de: german,
+  });
+  assert.deepEqual(await checkWebCatalogs(complete, ['en-gb', 'cs', 'de'], { sites }), []);
+  assert.ok((await checkWebCatalogs(complete, ['en-gb', 'cs', 'de'])).includes('web/de/family.json: missing catalog'),
+    'without the declaration every language owes the catalog');
+
+  const incomplete = await webFixture(t, { 'en-gb': source, cs: czech, de: german });
+  assert.deepEqual(await checkWebCatalogs(incomplete, ['en-gb', 'cs', 'de'], { sites }), [
+    'web/cs/family.json: missing catalog',
+    'web/cs/routes.json: missing start',
+  ]);
+
+  const partial = await webFixture(t, {
+    'en-gb': source,
+    cs: { ...czech, 'family.json': { title: 'Vaše rodina' }, 'routes.json': { ...czech['routes.json'], start: 'zacit' } },
+    de: { ...german, 'family.json': {} },
+  });
+  assert.deepEqual(await checkWebCatalogs(partial, ['en-gb', 'cs', 'de'], { sites }),
+    ['web/de/family.json: missing title'], 'a catalog that is present is held to the source');
+
+  assert.deepEqual(
+    await checkWebCatalogs(complete, ['en-gb', 'cs', 'de'], { sites: { family: { catalogs: ['absent'], locales: ['cs', 'xx'] } } }),
+    [
+      'web/site-languages.json: family must be published in en-gb',
+      'web/site-languages.json: family names xx, which is not a declared language',
+      'web/site-languages.json: no absent.json catalog in en-gb',
+      'web/de/family.json: missing catalog',
+      'web/de/routes.json: missing start',
+    ],
+  );
+});
+
 test('rejects website catalogs that drift from British English', async (t) => {
   const root = await webFixture(t, {
     'en-gb': webSource,
