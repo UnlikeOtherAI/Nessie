@@ -7,5 +7,6 @@
     "They are loaded only for you, never for someone else in the same room, and they take the space the memories matched to your request leave, so none of those is pushed out.",
     "Memories kept before this change are not loaded this way.",
     "The memory recall benchmark gained a set of requests that a standing fact should change without mentioning it."
-  ]
+  ],
+  "pullRequest": 1797
 }
