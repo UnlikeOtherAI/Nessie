@@ -6,6 +6,7 @@ import { useStartChannelConversation } from '../../facades/channels/hooks'
 import { useSendMessageToThread, useUploadAttachment } from '../../facades/messages/hooks'
 import { usePersonalAssistant, usePersonalAssistantBootstrap } from '../../facades/personal-assistant/hooks'
 import { useNessieRecruits } from '../../facades/recruits/hooks'
+import { claimError } from '../../lib/claimed-errors'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { familyConversationPath } from '../helpers/useHelperChat'
 import { photoHelper, type FamilyList } from './list-model'
@@ -48,7 +49,8 @@ export const usePhotoToList = (list: FamilyList) => {
       })
       setState('idle')
       void openRoute(familyConversationPath(channel.id))
-    } catch {
+    } catch (failure) {
+      claimError(failure)
       setState('failed')
     }
   }

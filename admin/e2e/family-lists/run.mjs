@@ -69,7 +69,7 @@ try {
   // A clean slate for a rerun: earlier runs' items put away, earlier lists removed.
   for (const board of [shopping, toDo]) {
     const { tasks } = await request(`/api/projects/${projectId}/boards/${board.id}/tasks`, family.token)
-    for (const item of tasks) {
+    for (const item of tasks.filter((task) => !task.archivedAt)) {
       await request(`/api/tasks/${item.id}`, family.token, { body: { archivedAt: new Date().toISOString() }, method: 'PATCH' })
     }
   }
@@ -119,7 +119,9 @@ try {
   const item = (page, title) => page.locator('.flist-item', { has: page.locator('.flist-item-title', { hasText: new RegExp(`^${title}$`) }) })
   const addField = (page) => page.getByRole('textbox', { name: 'Add an item' })
   const listPath = (board) => `/family/lists/${board.id}`
-  const tasksOf = async (board) => (await request(`/api/projects/${projectId}/boards/${board.id}/tasks`, family.token)).tasks
+  // The board read also returns put-away tickets; a list shows only the rest.
+  const tasksOf = async (board) => (await request(`/api/projects/${projectId}/boards/${board.id}/tasks`, family.token))
+    .tasks.filter((task) => !task.archivedAt)
   const until = async (condition, what) => {
     for (let attempt = 0; attempt < 40; attempt += 1) {
       if (await condition()) return
@@ -169,6 +171,8 @@ try {
     await item(page, 'Eggs').getByRole('checkbox').click()
     await page.getByRole('alert').filter({ hasText: '“Eggs” couldn\'t be ticked off. Try again.' }).waitFor()
     assert.ok((await openTitles(page)).includes('Eggs'), 'the refused tick is put back')
+    await page.waitForTimeout(600)
+    assert.equal(await page.getByText('Something went wrong').count(), 0, 'one line of its own, and no toast besides')
     check('a refused tick is put back with one plain line')
 
     // A person and a day: Bread is for Dan, today.
@@ -251,7 +255,8 @@ try {
     await page.getByRole('menuitem', { name: 'Remove the list' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Remove the list' }).click()
     await page.waitForURL(`${ADMIN_URL}${listPath(shopping)}`)
-    assert.equal(await page.locator('.flist-card b', { hasText: 'Summer packing' }).count(), 0)
+    await page.locator('.flist-card b', { hasText: 'Summer packing' }).waitFor({ state: 'detached' })
+    assert.equal((await readBoards()).some((board) => board.name === 'Summer packing'), false)
     check('a new list is made with a name, renamed and removed by a parent')
 
     // To do and Shopping cannot be removed here.
