@@ -627,6 +627,7 @@
       "manageAccess": "Spravovat přístup k aplikacím",
       "connectionDetails": "Podrobnosti připojení",
       "readyToConnect": "Připraveno k připojení",
+      "otherApps": "Aplikace třetích stran, které nám s tím můžou pomoct",
       "recoveryTitle": "Obnovit přístup k aplikaci",
       "reconnect": "Znovu připojit {{name}}",
       "resume": "Obnovit a doplnit zmeškané kontroly",
