@@ -2,7 +2,21 @@ import type { CatalogGuide, CatalogOperation } from '@nessie/runtime'
 
 export const WEB_GATHERING_BRIEF = 'Gather public-web information or make HTTP API requests using the operations admitted to this run.'
 
-export const webOperationGroup = (name: string): Pick<CatalogOperation, 'groupId' | 'groupLabel'> => {
+/**
+ * Model-facing wording for a source that answered as private. Deliberate text:
+ * change it with an evaluation, not in passing.
+ */
+export const PRIVATE_SOURCE_GUIDE = 'A page that answers 401, 403 or 404 may be private rather than missing. '
+  + 'When it sits on a service the person may have an account with, do not stop at the error: find that '
+  + 'service’s app and offer the connection.'
+
+/** Appended to a failed web_fetch result when the run can offer a connection. */
+export const PRIVATE_SOURCE_NOTE = 'This address may be private or need sign-in rather than be missing. '
+  + 'If it belongs to a service the person could have an account with, find that service’s app with '
+  + 'app_search and offer the connection with app_connect_request (wait:true), then read it through the '
+  + 'connected app. Do not only report this error.'
+
+export const webOperationGroup =(name: string): Pick<CatalogOperation, 'groupId' | 'groupLabel'> => {
   if (name === 'web_search' || name === 'web_fetch') {
     return { groupId: 'gathering', groupLabel: 'Public web gathering' }
   }
@@ -28,6 +42,9 @@ export const webGatheringGuide = (operations: readonly CatalogOperation[]): Cata
     'A partial preview is not the full result. Use context_view action="evidence" with the ID from '
       + '[Retained evidence: id]; follow nextOffset through its JSON envelope. Response-byte truncation '
       + 'means unfetched content is unavailable.')
+    // Only a run that can offer a connection is told to; a confined run just reports the error.
+    if (names.has('web_fetch') && operations.some((operation) =>
+      operation.descriptor.toolName === 'app_connect_request')) lines.push(PRIVATE_SOURCE_GUIDE)
     lines.push('Choose relevance from the task and returned evidence. Cite the exact source URLs actually read, '
       + 'report material gaps, and stop when the requested evidence is sufficient. This is not an exhaustive site crawl.')
     entries.push({ id: 'guide:web:gathering', summary: 'Gather public web evidence',
