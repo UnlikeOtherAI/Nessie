@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Official connectors",
-    "intro": "Nessie provides official connectors for some services. You can find and manage them in <strong>Apps</strong>; these steps cover Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk and Telegram.",
+    "intro": "Nessie provides official connectors for some services. You can find and manage them in <strong>Apps</strong>; these steps cover Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR and LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connect an Odoo account so an agent can read records such as contacts, products, and sales orders. The connection is read-only, and access follows the Odoo account's permissions.",
@@ -219,6 +219,110 @@
         "Nessie checks the key with one request to Telegram. When the check succeeds, the connection is ready for the audience you selected."
       ],
       "goodToKnow": "An agent asks you in the conversation before it sends a message, and nothing is sent until you approve it. Telegram keeps a bot's updates for 24 hours, and reading them does not mark them as handled. A bot token is personal: on a project or channel connection, each person adds their own. Enter the token only in the masked form, never in a conversation."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Connect WordPress.com so an agent can read your sites' posts and pages, write new drafts and publish a draft.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for WordPress.com. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Sign in with the WordPress.com account that manages the site. Sites connected to WordPress.com through Jetpack work too; a self-hosted site without Jetpack does not.",
+      "steps": [
+        "Choose <strong>Connect WordPress.com</strong>.",
+        "Sign in in the window that opens and allow access. When you are back in Nessie, the connection is ready."
+      ],
+      "goodToKnow": "An agent can save a draft without asking, because nobody sees a draft until it is published. It asks you in the conversation before it publishes, and nothing is published until you approve it."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Connect a WooCommerce store so an agent can read orders, their notes, products and customers, and add a note to an order.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for WooCommerce. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "In WordPress, open your user profile and create an application password. Have your store's domain ready, such as shop.example.com, and your WordPress user name. The agent works with that user's permissions.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Enter your <strong>Store domain</strong> and <strong>WooCommerce user name</strong>. Paste the application password into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to WooCommerce. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it adds a note, and nothing is added until you approve it. WooCommerce emails a customer note to the customer. The password is personal: on a project or channel connection, each person adds their own."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Connect a Shopify store so an agent can read orders, products and customers, and replace an order's note.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Shopify. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Have your store's subdomain ready: the part before .myshopify.com. Until Nessie has its own Shopify app, the store owner creates an app in the Shopify Dev Dashboard with the redirect address Nessie shows, and enters its client ID and secret when an agent offers Shopify in a conversation.",
+      "steps": [
+        "Enter your <strong>Shopify subdomain</strong> and choose <strong>Connect Shopify</strong>.",
+        "Sign in in the window that opens and allow access. When you are back in Nessie, the connection is ready."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it changes an order's note, and nothing changes until you approve it. The new note replaces the old one."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Connect Square so an agent can read your locations, payments, orders, customers and invoices, create an order and draft an invoice for it.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Square. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "In the Square Developer Console, open your application, choose Production and copy its access token. The token reaches your whole Square account.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Paste the key into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Square. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it creates an order. It can draft an invoice without asking, because Square sends nothing to the customer until you publish the invoice in Square. The token is personal: on a project or channel connection, each person adds their own."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Connect QuickBooks Online so an agent can look up customers, invoices, bills and other records, run the profit and loss, balance sheet and cash flow reports, and create an invoice.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for QuickBooks Online. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Have your QuickBooks company ID ready; QuickBooks shows it in your company's account settings. Until Nessie has its own Intuit app, use an app from the Intuit Developer portal with the redirect address Nessie shows.",
+      "steps": [
+        "Enter your <strong>QuickBooks Online company ID</strong> and choose <strong>Connect QuickBooks Online</strong>.",
+        "Sign in in the window that opens and allow access. When you are back in Nessie, the connection is ready."
+      ],
+      "goodToKnow": "QuickBooks has no draft invoices, so an approved invoice goes straight into your books. An agent asks you in the conversation before it creates one, and Nessie never emails it."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Connect Mailchimp so an agent can read your audiences, contacts and campaign results, and add a contact to an audience.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Mailchimp. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Create an API key in the API Keys section of your Mailchimp account. The key reaches your whole Mailchimp account.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Paste the key into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Mailchimp. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it adds a contact, and nothing is added until you approve it. A contact added as pending gets an email from Mailchimp to confirm. The key is personal: on a project or channel connection, each person adds their own."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Connect Vercel so an agent can read your teams, projects, deployments and build logs, and redeploy an existing deployment.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Vercel. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Create an access token in your Vercel account settings, with access to the teams the agent should see.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Paste the key into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Vercel. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it redeploys, and nothing is built until you approve it. A redeployment to production changes what your visitors see. The token is personal: on a project or channel connection, each person adds their own."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Connect BambooHR so an agent can read your company directory, an employee's details, time off requests and who is out.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for BambooHR. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Have your company domain ready: the part before .bamboohr.com in your BambooHR address. To create an API key, select your name in BambooHR and choose API Keys. The agent sees only what that user may see.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Enter your <strong>BambooHR subdomain</strong>. Paste the key into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to BambooHR. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "The connection only reads: agents cannot change anything in BambooHR. The key is personal: on a project or channel connection, each person adds their own."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Connect LinkedIn so an agent can read the company pages you manage and their posts, and publish a post.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for LinkedIn. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Sign in with the LinkedIn account that manages the pages. LinkedIn must approve the app Nessie signs in with before it allows page access; until then, LinkedIn refuses the sign-in.",
+      "steps": [
+        "Choose <strong>Connect LinkedIn</strong>.",
+        "Sign in in the window that opens and allow access. When you are back in Nessie, the connection is ready."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it publishes a post, and nothing is posted until you approve it. LinkedIn has no drafts, so an approved post is public at once."
     }
   }
 }

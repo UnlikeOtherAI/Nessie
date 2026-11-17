@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Connecteurs officiels",
-    "intro": "Nessie propose des connecteurs officiels pour certains services. Vous pouvez les trouver et les gérer dans <strong>Apps</strong> ; ces étapes concernent Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk et Telegram.",
+    "intro": "Nessie propose des connecteurs officiels pour certains services. Vous pouvez les trouver et les gérer dans <strong>Apps</strong> ; ces étapes concernent Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR et LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connectez un compte Odoo pour qu’un agent puisse lire des enregistrements tels que les contacts, les produits et les commandes de vente. La connexion est en lecture seule et l’accès suit les autorisations du compte Odoo.",
@@ -219,6 +219,110 @@
         "Nessie vérifie la clé avec une requête à Telegram. Si la vérification réussit, la connexion est prête pour le public choisi."
       ],
       "goodToKnow": "Un agent vous demande dans la conversation avant d’envoyer un message, et rien n’est envoyé tant que vous n’avez pas approuvé. Telegram conserve les mises à jour d’un bot pendant 24 heures, et les lire ne les marque pas comme traitées. Un jeton de bot est personnel : sur une connexion de projet ou de canal, chaque personne ajoute le sien. Saisissez le jeton uniquement dans le formulaire masqué, jamais dans une conversation."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Connectez WordPress.com pour qu’un agent puisse lire les articles et les pages de vos sites, rédiger de nouveaux brouillons et publier un brouillon.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez WordPress.com. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Connectez-vous avec le compte WordPress.com qui gère le site. Les sites reliés à WordPress.com par Jetpack fonctionnent aussi ; un site auto-hébergé sans Jetpack, non.",
+      "steps": [
+        "Choisissez <strong>Connecter WordPress.com</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "Un agent peut enregistrer un brouillon sans demander, car personne ne le voit avant sa publication. Avant de publier, il vous demande dans la conversation, et rien n’est publié tant que vous n’avez pas approuvé."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Connectez une boutique WooCommerce pour qu’un agent puisse lire les commandes, leurs notes, les produits et les clients, et ajouter une note à une commande.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez WooCommerce. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans WordPress, ouvrez votre profil utilisateur et créez un mot de passe d’application. Préparez le domaine de votre boutique, par exemple shop.example.com, et votre nom d’utilisateur WordPress. L’agent travaille avec les droits de cet utilisateur.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Saisissez <strong>Domaine de la boutique</strong> et <strong>Nom d’utilisateur WooCommerce</strong>. Collez le mot de passe d’application dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à WooCommerce. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’ajouter une note, et rien n’est ajouté tant que vous n’avez pas approuvé. WooCommerce envoie au client, par e-mail, une note qui lui est destinée. Le mot de passe est personnel : sur une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Connectez une boutique Shopify pour qu’un agent puisse lire les commandes, les produits et les clients, et remplacer la note d’une commande.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Shopify. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Préparez le sous-domaine de votre boutique : la partie avant .myshopify.com. Tant que Nessie n’a pas sa propre app Shopify, le propriétaire de la boutique crée une app dans le Shopify Dev Dashboard avec l’adresse de redirection affichée par Nessie, puis saisit son ID client et son secret quand un agent propose Shopify dans une conversation.",
+      "steps": [
+        "Saisissez votre <strong>Sous-domaine Shopify</strong> et choisissez <strong>Connecter Shopify</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant de modifier la note d’une commande, et rien ne change tant que vous n’avez pas approuvé. La nouvelle note remplace l’ancienne."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Connectez Square pour qu’un agent puisse lire vos points de vente, paiements, commandes, clients et factures, créer une commande et préparer un brouillon de facture pour celle-ci.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Square. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans la Square Developer Console, ouvrez votre application, choisissez Production et copiez son jeton d’accès. Le jeton donne accès à tout votre compte Square.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Square. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant de créer une commande. Il peut préparer un brouillon de facture sans demander, car Square n’envoie rien au client tant que vous n’avez pas publié la facture dans Square. Le jeton est personnel : sur une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Connectez QuickBooks Online pour qu’un agent puisse rechercher des clients, des factures, des factures fournisseurs et d’autres enregistrements, produire le compte de résultat, le bilan et le tableau des flux de trésorerie, et créer une facture.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez QuickBooks Online. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Préparez votre ID d’entreprise QuickBooks ; QuickBooks l’affiche dans les paramètres du compte de votre entreprise. Tant que Nessie n’a pas sa propre app Intuit, utilisez une app du portail Intuit Developer avec l’adresse de redirection affichée par Nessie.",
+      "steps": [
+        "Saisissez votre <strong>ID d’entreprise QuickBooks Online</strong> et choisissez <strong>Connecter QuickBooks Online</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "QuickBooks n’a pas de brouillons de facture : une facture approuvée entre directement dans votre comptabilité. Un agent vous demande dans la conversation avant d’en créer une, et Nessie ne l’envoie jamais par e-mail."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Connectez Mailchimp pour qu’un agent puisse lire vos audiences, vos contacts et les résultats de vos campagnes, et ajouter un contact à une audience.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Mailchimp. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Créez une clé d’API dans la section API Keys de votre compte Mailchimp. La clé donne accès à tout votre compte Mailchimp.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Mailchimp. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’ajouter un contact, et rien n’est ajouté tant que vous n’avez pas approuvé. Un contact ajouté comme pending reçoit un e-mail de Mailchimp pour confirmer. La clé est personnelle : sur une connexion de projet ou de canal, chaque personne ajoute la sienne."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Connectez Vercel pour qu’un agent puisse lire vos équipes, projets, déploiements et journaux de build, et redéployer un déploiement existant.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Vercel. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Créez un jeton d’accès dans les paramètres de votre compte Vercel, avec accès aux équipes que l’agent doit voir.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Vercel. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant de redéployer, et rien n’est construit tant que vous n’avez pas approuvé. Un redéploiement en production change ce que voient vos visiteurs. Le jeton est personnel : sur une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Connectez BambooHR pour qu’un agent puisse lire l’annuaire de votre entreprise, les informations d’un employé, les demandes d’absence et les personnes absentes.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez BambooHR. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Préparez le domaine de votre entreprise : la partie avant .bamboohr.com dans votre adresse BambooHR. Pour créer une clé d’API, sélectionnez votre nom dans BambooHR et choisissez API Keys. L’agent ne voit que ce que cet utilisateur peut voir.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Saisissez votre <strong>Sous-domaine BambooHR</strong>. Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à BambooHR. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "La connexion ne fait que lire : les agents ne peuvent rien modifier dans BambooHR. La clé est personnelle : sur une connexion de projet ou de canal, chaque personne ajoute la sienne."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Connectez LinkedIn pour qu’un agent puisse lire les pages d’entreprise que vous gérez et leurs publications, et publier un post.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez LinkedIn. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Connectez-vous avec le compte LinkedIn qui gère les pages. LinkedIn doit approuver l’app avec laquelle Nessie se connecte avant d’autoriser l’accès aux pages ; d’ici là, LinkedIn refuse la connexion.",
+      "steps": [
+        "Choisissez <strong>Connecter LinkedIn</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant de publier un post, et rien n’est publié tant que vous n’avez pas approuvé. LinkedIn n’a pas de brouillons : un post approuvé est public immédiatement."
     }
   }
 }

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Opinber tengi",
-    "intro": "Nessie býður upp á opinberar tengingar fyrir sumar þjónustur. Þú finnur þær og stjórnar þeim í <strong>Apps</strong>; þessi skref ná yfir Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk og Telegram.",
+    "intro": "Nessie býður upp á opinberar tengingar fyrir sumar þjónustur. Þú finnur þær og stjórnar þeim í <strong>Apps</strong>; þessi skref ná yfir Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR og LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Tengdu Odoo-reikning svo umboðsmaður geti lesið færslur á borð við tengiliði, vörur og sölupantanir. Tengingin er skrifvarin og aðgangur fylgir heimildum Odoo-reikningsins.",
@@ -219,6 +219,110 @@
         "Nessie athugar lykilinn með einni beiðni til Telegram. Þegar athugunin tekst er tengingin tilbúin fyrir markhópinn sem þú valdir."
       ],
       "goodToKnow": "Áður en fulltrúi sendir skilaboð spyr hann þig í samtalinu og ekkert er sent fyrr en þú samþykkir. Telegram geymir uppfærslur vélmennis í 24 klukkustundir og lestur merkir þær ekki sem afgreiddar. Tákn vélmennis er persónulegt: á tengingu fyrir verkefni eða rás bætir hver og einn við sínu eigin. Sláðu táknið aðeins inn í falda eyðublaðið, aldrei í samtali."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Tengdu WordPress.com svo fulltrúi geti lesið færslur og síður vefjanna þinna, skrifað ný drög og birt drög.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að WordPress.com. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Skráðu þig inn með WordPress.com-reikningnum sem stýrir vefnum. Vefir sem tengjast WordPress.com í gegnum Jetpack virka líka; vefur í eigin hýsingu án Jetpack virkar ekki.",
+      "steps": [
+        "Veldu <strong>Connect WordPress.com</strong>.",
+        "Skráðu þig inn í glugganum sem opnast og veittu aðgang. Þegar þú ert komin(n) aftur í Nessie er tengingin tilbúin."
+      ],
+      "goodToKnow": "Fulltrúi getur vistað drög án þess að spyrja, því enginn sér drög fyrr en þau eru birt. Áður en hann birtir spyr hann þig í samtalinu og ekkert er birt fyrr en þú samþykkir."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Tengdu WooCommerce-verslun svo fulltrúi geti lesið pantanir, athugasemdir þeirra, vörur og viðskiptavini og bætt athugasemd við pöntun.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að WooCommerce. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Opnaðu notandasniðið þitt í WordPress og búðu til forritslykilorð. Hafðu lén verslunarinnar tilbúið, til dæmis shop.example.com, og WordPress-notandanafnið þitt. Fulltrúinn vinnur með heimildum þess notanda.",
+      "steps": [
+        "Veldu <strong>Add the key</strong>.",
+        "Sláðu inn <strong>Store domain</strong> og <strong>WooCommerce user name</strong>. Límdu forritslykilorðið í <strong>API key or token</strong>. Veldu <strong>Save key</strong>.",
+        "Nessie athugar lykilinn með einni beiðni til WooCommerce. Þegar athugunin tekst er tengingin tilbúin fyrir markhópinn sem þú valdir."
+      ],
+      "goodToKnow": "Áður en fulltrúi bætir við athugasemd spyr hann þig í samtalinu og engu er bætt við fyrr en þú samþykkir. Athugasemd ætlaða viðskiptavini sendir WooCommerce honum í tölvupósti. Lykilorðið er persónulegt: á tengingu fyrir verkefni eða rás bætir hver og einn við sínu eigin."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Tengdu Shopify-verslun svo fulltrúi geti lesið pantanir, vörur og viðskiptavini og skipt um athugasemd pöntunar.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að Shopify. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Hafðu undirlén verslunarinnar tilbúið: hlutann á undan .myshopify.com. Þar til Nessie hefur eigið Shopify-forrit býr eigandi verslunarinnar til forrit í Shopify Dev Dashboard með framsendingarslóðinni sem Nessie sýnir og slær inn biðlaraauðkenni þess og leyndarmál þegar fulltrúi býður Shopify í samtali.",
+      "steps": [
+        "Sláðu inn <strong>Shopify subdomain</strong> og veldu <strong>Connect Shopify</strong>.",
+        "Skráðu þig inn í glugganum sem opnast og veittu aðgang. Þegar þú ert komin(n) aftur í Nessie er tengingin tilbúin."
+      ],
+      "goodToKnow": "Áður en fulltrúi breytir athugasemd pöntunar spyr hann þig í samtalinu og ekkert breytist fyrr en þú samþykkir. Nýja athugasemdin kemur í stað þeirrar gömlu."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Tengdu Square svo fulltrúi geti lesið staðsetningar, greiðslur, pantanir, viðskiptavini og reikninga, stofnað pöntun og útbúið reikningsdrög fyrir hana.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að Square. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Opnaðu forritið þitt í Square Developer Console, veldu Production og afritaðu aðgangslykil þess. Lykillinn veitir aðgang að öllum Square-reikningnum þínum.",
+      "steps": [
+        "Veldu <strong>Add the key</strong>.",
+        "Límdu lykilinn í <strong>API key or token</strong>. Veldu <strong>Save key</strong>.",
+        "Nessie athugar lykilinn með einni beiðni til Square. Þegar athugunin tekst er tengingin tilbúin fyrir markhópinn sem þú valdir."
+      ],
+      "goodToKnow": "Áður en fulltrúi stofnar pöntun spyr hann þig í samtalinu. Hann getur útbúið reikningsdrög án þess að spyrja, því Square sendir viðskiptavininum ekkert fyrr en þú birtir reikninginn í Square. Lykillinn er persónulegur: á tengingu fyrir verkefni eða rás bætir hver og einn við sínum eigin."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Tengdu QuickBooks Online svo fulltrúi geti flett upp viðskiptavinum, reikningum, innkaupareikningum og öðrum færslum, keyrt rekstrarreikning, efnahagsreikning og sjóðstreymi og stofnað reikning.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að QuickBooks Online. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Hafðu fyrirtækisauðkennið í QuickBooks tilbúið; QuickBooks sýnir það í reikningsstillingum fyrirtækisins. Þar til Nessie hefur eigið Intuit-forrit skaltu nota forrit úr Intuit Developer-gáttinni með framsendingarslóðinni sem Nessie sýnir.",
+      "steps": [
+        "Sláðu inn <strong>QuickBooks Online company ID</strong> og veldu <strong>Connect QuickBooks Online</strong>.",
+        "Skráðu þig inn í glugganum sem opnast og veittu aðgang. Þegar þú ert komin(n) aftur í Nessie er tengingin tilbúin."
+      ],
+      "goodToKnow": "QuickBooks hefur engin reikningsdrög, svo samþykktur reikningur fer beint í bókhaldið. Áður en fulltrúi stofnar reikning spyr hann þig í samtalinu og Nessie sendir hann aldrei í tölvupósti."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Tengdu Mailchimp svo fulltrúi geti lesið markhópa, tengiliði og niðurstöður herferða og bætt tengilið við markhóp.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að Mailchimp. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Búðu til API-lykil í hlutanum API Keys á Mailchimp-reikningnum þínum. Lykillinn veitir aðgang að öllum Mailchimp-reikningnum þínum.",
+      "steps": [
+        "Veldu <strong>Add the key</strong>.",
+        "Límdu lykilinn í <strong>API key or token</strong>. Veldu <strong>Save key</strong>.",
+        "Nessie athugar lykilinn með einni beiðni til Mailchimp. Þegar athugunin tekst er tengingin tilbúin fyrir markhópinn sem þú valdir."
+      ],
+      "goodToKnow": "Áður en fulltrúi bætir við tengilið spyr hann þig í samtalinu og engu er bætt við fyrr en þú samþykkir. Tengiliður sem bætt er við sem pending fær tölvupóst frá Mailchimp til staðfestingar. Lykillinn er persónulegur: á tengingu fyrir verkefni eða rás bætir hver og einn við sínum eigin."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Tengdu Vercel svo fulltrúi geti lesið teymi, verkefni, útgáfur og smíðaskrár og gefið út fyrirliggjandi útgáfu á ný.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að Vercel. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Búðu til aðgangslykil í stillingum Vercel-reikningsins þíns, með aðgangi að teymunum sem fulltrúinn á að sjá.",
+      "steps": [
+        "Veldu <strong>Add the key</strong>.",
+        "Límdu lykilinn í <strong>API key or token</strong>. Veldu <strong>Save key</strong>.",
+        "Nessie athugar lykilinn með einni beiðni til Vercel. Þegar athugunin tekst er tengingin tilbúin fyrir markhópinn sem þú valdir."
+      ],
+      "goodToKnow": "Áður en fulltrúi gefur út á ný spyr hann þig í samtalinu og ekkert er smíðað fyrr en þú samþykkir. Ný útgáfa í framleiðslu breytir því sem gestir sjá. Lykillinn er persónulegur: á tengingu fyrir verkefni eða rás bætir hver og einn við sínum eigin."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Tengdu BambooHR svo fulltrúi geti lesið starfsmannaskrá fyrirtækisins, upplýsingar um starfsmann, beiðnir um frí og hver er fjarverandi.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að BambooHR. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Hafðu lén fyrirtækisins tilbúið: hlutann á undan .bamboohr.com í BambooHR-slóðinni þinni. Til að búa til API-lykil velurðu nafnið þitt í BambooHR og svo API Keys. Fulltrúinn sér aðeins það sem sá notandi má sjá.",
+      "steps": [
+        "Veldu <strong>Add the key</strong>.",
+        "Sláðu inn <strong>BambooHR subdomain</strong>. Límdu lykilinn í <strong>API key or token</strong>. Veldu <strong>Save key</strong>.",
+        "Nessie athugar lykilinn með einni beiðni til BambooHR. Þegar athugunin tekst er tengingin tilbúin fyrir markhópinn sem þú valdir."
+      ],
+      "goodToKnow": "Tengingin les aðeins: fulltrúar geta engu breytt í BambooHR. Lykillinn er persónulegur: á tengingu fyrir verkefni eða rás bætir hver og einn við sínum eigin."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Tengdu LinkedIn svo fulltrúi geti lesið fyrirtækjasíðurnar sem þú stýrir og færslur þeirra og birt færslu.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að LinkedIn. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Skráðu þig inn með LinkedIn-reikningnum sem stýrir síðunum. LinkedIn þarf að samþykkja forritið sem Nessie skráir sig inn með áður en það leyfir aðgang að síðum; þangað til hafnar LinkedIn innskráningunni.",
+      "steps": [
+        "Veldu <strong>Connect LinkedIn</strong>.",
+        "Skráðu þig inn í glugganum sem opnast og veittu aðgang. Þegar þú ert komin(n) aftur í Nessie er tengingin tilbúin."
+      ],
+      "goodToKnow": "Áður en fulltrúi birtir færslu spyr hann þig í samtalinu og ekkert er birt fyrr en þú samþykkir. LinkedIn hefur engin drög, svo samþykkt færsla er strax opinber."
     }
   }
 }

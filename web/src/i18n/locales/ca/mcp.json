@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Connectors oficials",
-    "intro": "Nessie ofereix connectors oficials per a alguns serveis. Els pots trobar i gestionar a <strong>Apps</strong>; aquests passos cobreixen Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk i Telegram.",
+    "intro": "Nessie ofereix connectors oficials per a alguns serveis. Els pots trobar i gestionar a <strong>Apps</strong>; aquests passos cobreixen Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR i LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connecta un compte d'Odoo perquè un agent pugui llegir registres com ara contactes, productes i comandes de venda. La connexió és només de lectura i l'accés segueix els permisos del compte d'Odoo.",
@@ -219,6 +219,110 @@
         "Nessie comprova la clau amb una sol·licitud a Telegram. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
       ],
       "goodToKnow": "Abans d’enviar un missatge, l’agent t’ho pregunta a la conversa i no s’envia res fins que ho aprovis. Telegram guarda les actualitzacions d’un bot durant 24 hores, i llegir-les no les marca com a ateses. Un testimoni de bot és personal: en una connexió de projecte o canal, cada persona hi afegeix el seu. Escriu el testimoni només al formulari ocult, mai en una conversa."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Connecta WordPress.com perquè un agent pugui llegir les entrades i pàgines dels teus llocs, escriure esborranys nous i publicar un esborrany.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca WordPress.com. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Inicia la sessió amb el compte de WordPress.com que gestiona el lloc. Els llocs connectats a WordPress.com amb Jetpack també funcionen; un lloc allotjat pel teu compte sense Jetpack, no.",
+      "steps": [
+        "Tria <strong>Connect WordPress.com</strong>.",
+        "Inicia la sessió a la finestra que s’obre i permet l’accés. Quan tornis a Nessie, la connexió estarà a punt."
+      ],
+      "goodToKnow": "Un agent pot desar un esborrany sense preguntar, perquè ningú no el veu fins que es publica. Abans de publicar t’ho pregunta a la conversa, i no es publica res fins que ho aprovis."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Connecta una botiga WooCommerce perquè un agent pugui llegir comandes, les seves notes, productes i clients, i afegir una nota a una comanda.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca WooCommerce. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "A WordPress, obre el teu perfil d’usuari i crea una contrasenya d’aplicació. Tingues a mà el domini de la botiga, per exemple shop.example.com, i el teu nom d’usuari de WordPress. L’agent treballa amb els permisos d’aquest usuari.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Escriu <strong>Store domain</strong> i <strong>WooCommerce user name</strong>. Enganxa la contrasenya d’aplicació a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a WooCommerce. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans d’afegir una nota, l’agent t’ho pregunta a la conversa, i no s’afegeix res fins que ho aprovis. WooCommerce envia per correu al client la nota adreçada a ell. La contrasenya és personal: en una connexió de projecte o canal, cada persona hi afegeix la seva."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Connecta una botiga Shopify perquè un agent pugui llegir comandes, productes i clients, i substituir la nota d’una comanda.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Shopify. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Tingues a mà el subdomini de la botiga: la part abans de .myshopify.com. Mentre Nessie no tingui una app de Shopify pròpia, el propietari de la botiga crea una app al Shopify Dev Dashboard amb l’adreça de redirecció que mostra Nessie, i n’escriu l’ID de client i el secret quan un agent ofereix Shopify en una conversa.",
+      "steps": [
+        "Escriu el teu <strong>Shopify subdomain</strong> i tria <strong>Connect Shopify</strong>.",
+        "Inicia la sessió a la finestra que s’obre i permet l’accés. Quan tornis a Nessie, la connexió estarà a punt."
+      ],
+      "goodToKnow": "Abans de canviar la nota d’una comanda, l’agent t’ho pregunta a la conversa, i no canvia res fins que ho aprovis. La nota nova substitueix l’anterior."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Connecta Square perquè un agent pugui llegir les teves ubicacions, pagaments, comandes, clients i factures, crear una comanda i preparar-ne un esborrany de factura.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Square. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "A la Square Developer Console, obre la teva aplicació, tria Production i copia’n el testimoni d’accés. El testimoni dona accés a tot el teu compte de Square.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Enganxa la clau a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Square. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans de crear una comanda, l’agent t’ho pregunta a la conversa. Pot preparar un esborrany de factura sense preguntar, perquè Square no envia res al client fins que publiquis la factura a Square. El testimoni és personal: en una connexió de projecte o canal, cada persona hi afegeix el seu."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Connecta QuickBooks Online perquè un agent pugui cercar clients, factures, factures de proveïdors i altres registres, generar el compte de pèrdues i guanys, el balanç i el flux de caixa, i crear una factura.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca QuickBooks Online. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Tingues a mà l’ID d’empresa de QuickBooks; QuickBooks el mostra a la configuració del compte de la teva empresa. Mentre Nessie no tingui una app d’Intuit pròpia, fes servir una app del portal Intuit Developer amb l’adreça de redirecció que mostra Nessie.",
+      "steps": [
+        "Escriu <strong>QuickBooks Online company ID</strong> i tria <strong>Connect QuickBooks Online</strong>.",
+        "Inicia la sessió a la finestra que s’obre i permet l’accés. Quan tornis a Nessie, la connexió estarà a punt."
+      ],
+      "goodToKnow": "QuickBooks no té esborranys de factura, així que una factura aprovada entra directament a la comptabilitat. Abans de crear-ne una, l’agent t’ho pregunta a la conversa, i Nessie no l’envia mai per correu."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Connecta Mailchimp perquè un agent pugui llegir les teves audiències, contactes i resultats de campanyes, i afegir un contacte a una audiència.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Mailchimp. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Crea una clau d’API a la secció API Keys del teu compte de Mailchimp. La clau dona accés a tot el teu compte de Mailchimp.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Enganxa la clau a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Mailchimp. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans d’afegir un contacte, l’agent t’ho pregunta a la conversa, i no s’afegeix res fins que ho aprovis. Un contacte afegit com a pending rep un correu de Mailchimp per confirmar. La clau és personal: en una connexió de projecte o canal, cada persona hi afegeix la seva."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Connecta Vercel perquè un agent pugui llegir els teus equips, projectes, desplegaments i registres de compilació, i tornar a desplegar un desplegament existent.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Vercel. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Crea un testimoni d’accés a la configuració del teu compte de Vercel, amb accés als equips que ha de veure l’agent.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Enganxa la clau a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Vercel. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans de tornar a desplegar, l’agent t’ho pregunta a la conversa, i no es compila res fins que ho aprovis. Un nou desplegament a producció canvia el que veuen els visitants. El testimoni és personal: en una connexió de projecte o canal, cada persona hi afegeix el seu."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Connecta BambooHR perquè un agent pugui llegir el directori de l’empresa, les dades d’un empleat, les sol·licituds d’absència i qui és fora.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca BambooHR. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Tingues a mà el domini de l’empresa: la part abans de .bamboohr.com a la teva adreça de BambooHR. Per crear una clau d’API, selecciona el teu nom a BambooHR i tria API Keys. L’agent només veu el que pot veure aquest usuari.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Escriu el teu <strong>BambooHR subdomain</strong>. Enganxa la clau a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a BambooHR. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "La connexió només llegeix: els agents no poden canviar res a BambooHR. La clau és personal: en una connexió de projecte o canal, cada persona hi afegeix la seva."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Connecta LinkedIn perquè un agent pugui llegir les pàgines d’empresa que gestiones i les seves publicacions, i publicar-ne una.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca LinkedIn. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Inicia la sessió amb el compte de LinkedIn que gestiona les pàgines. LinkedIn ha d’aprovar l’app amb què Nessie inicia la sessió abans de permetre l’accés a les pàgines; fins aleshores, LinkedIn rebutja l’inici de sessió.",
+      "steps": [
+        "Tria <strong>Connect LinkedIn</strong>.",
+        "Inicia la sessió a la finestra que s’obre i permet l’accés. Quan tornis a Nessie, la connexió estarà a punt."
+      ],
+      "goodToKnow": "Abans de publicar, l’agent t’ho pregunta a la conversa, i no es publica res fins que ho aprovis. LinkedIn no té esborranys, així que una publicació aprovada és pública a l’instant."
     }
   }
 }

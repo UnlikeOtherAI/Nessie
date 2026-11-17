@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Официальные коннекторы",
-    "intro": "Nessie предоставляет официальные коннекторы для некоторых сервисов. Найти их и управлять ими можно в <strong>Apps</strong>; эти шаги описывают Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk и Telegram.",
+    "intro": "Nessie предоставляет официальные коннекторы для некоторых сервисов. Найти их и управлять ими можно в <strong>Apps</strong>; эти шаги описывают Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR и LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Подключите аккаунт Odoo, чтобы агент мог читать записи, например контакты, товары и заказы на продажу. Подключение доступно только для чтения, а доступ определяется правами аккаунта Odoo.",
@@ -219,6 +219,110 @@
         "Nessie проверяет ключ одним запросом к Telegram. Когда проверка проходит, подключение готово для выбранной аудитории."
       ],
       "goodToKnow": "Прежде чем отправить сообщение, агент спросит вас в разговоре, и ничего не отправится, пока вы не одобрите. Telegram хранит обновления бота 24 часа, и чтение не отмечает их как обработанные. Токен бота личный: при подключении проекта или канала каждый добавляет свой. Вводите токен только в скрытую форму, никогда в разговоре."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Подключите WordPress.com, чтобы агент мог читать записи и страницы ваших сайтов, писать новые черновики и публиковать черновик.",
+      "where": "Откройте <strong>Apps</strong>, выберите <strong>Public store</strong> и найдите WordPress.com. Откройте приложение, затем выберите <strong>Connect for you</strong> или <strong>Connect for a project or channel</strong>.",
+      "before": "Войдите с учётной записью WordPress.com, которая управляет сайтом. Сайты, подключённые к WordPress.com через Jetpack, тоже работают; сайт на собственном хостинге без Jetpack — нет.",
+      "steps": [
+        "Выберите <strong>Connect WordPress.com</strong>.",
+        "Войдите в открывшемся окне и разрешите доступ. Когда вы вернётесь в Nessie, подключение готово."
+      ],
+      "goodToKnow": "Агент может сохранить черновик без вопроса, потому что черновик никто не видит до публикации. Перед публикацией он спросит вас в разговоре, и ничего не будет опубликовано, пока вы не одобрите."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Подключите магазин WooCommerce, чтобы агент мог читать заказы, их заметки, товары и клиентов и добавлять заметку к заказу.",
+      "where": "Откройте <strong>Apps</strong>, выберите <strong>Public store</strong> и найдите WooCommerce. Откройте приложение, затем выберите <strong>Connect for you</strong> или <strong>Connect for a project or channel</strong>.",
+      "before": "В WordPress откройте свой профиль пользователя и создайте пароль приложения. Подготовьте домен магазина, например shop.example.com, и своё имя пользователя WordPress. Агент работает с правами этого пользователя.",
+      "steps": [
+        "Выберите <strong>Add the key</strong>.",
+        "Введите <strong>Store domain</strong> и <strong>WooCommerce user name</strong>. Вставьте пароль приложения в поле <strong>API key or token</strong>. Выберите <strong>Save key</strong>.",
+        "Nessie проверяет ключ одним запросом к WooCommerce. Когда проверка проходит, подключение готово для выбранной аудитории."
+      ],
+      "goodToKnow": "Прежде чем добавить заметку, агент спросит вас в разговоре, и ничего не добавится, пока вы не одобрите. Заметку для клиента WooCommerce отправляет ему по электронной почте. Пароль личный: при подключении проекта или канала каждый добавляет свой."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Подключите магазин Shopify, чтобы агент мог читать заказы, товары и клиентов и заменять заметку заказа.",
+      "where": "Откройте <strong>Apps</strong>, выберите <strong>Public store</strong> и найдите Shopify. Откройте приложение, затем выберите <strong>Connect for you</strong> или <strong>Connect for a project or channel</strong>.",
+      "before": "Подготовьте поддомен магазина: часть перед .myshopify.com. Пока у Nessie нет своего приложения Shopify, владелец магазина создаёт приложение в Shopify Dev Dashboard с адресом перенаправления, который показывает Nessie, и вводит его идентификатор клиента и секрет, когда агент предлагает Shopify в разговоре.",
+      "steps": [
+        "Введите <strong>Shopify subdomain</strong> и выберите <strong>Connect Shopify</strong>.",
+        "Войдите в открывшемся окне и разрешите доступ. Когда вы вернётесь в Nessie, подключение готово."
+      ],
+      "goodToKnow": "Прежде чем изменить заметку заказа, агент спросит вас в разговоре, и ничего не изменится, пока вы не одобрите. Новая заметка заменяет старую."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Подключите Square, чтобы агент мог читать ваши точки продаж, платежи, заказы, клиентов и счета, создавать заказ и готовить к нему черновик счёта.",
+      "where": "Откройте <strong>Apps</strong>, выберите <strong>Public store</strong> и найдите Square. Откройте приложение, затем выберите <strong>Connect for you</strong> или <strong>Connect for a project or channel</strong>.",
+      "before": "В Square Developer Console откройте своё приложение, выберите Production и скопируйте его токен доступа. Токен даёт доступ ко всей учётной записи Square.",
+      "steps": [
+        "Выберите <strong>Add the key</strong>.",
+        "Вставьте ключ в поле <strong>API key or token</strong>. Выберите <strong>Save key</strong>.",
+        "Nessie проверяет ключ одним запросом к Square. Когда проверка проходит, подключение готово для выбранной аудитории."
+      ],
+      "goodToKnow": "Прежде чем создать заказ, агент спросит вас в разговоре. Черновик счёта он может подготовить без вопроса, потому что Square ничего не отправляет клиенту, пока вы не опубликуете счёт в Square. Токен личный: при подключении проекта или канала каждый добавляет свой."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Подключите QuickBooks Online, чтобы агент мог искать клиентов, счета, счета поставщиков и другие записи, формировать отчёт о прибылях и убытках, баланс и движение денежных средств и создавать счёт.",
+      "where": "Откройте <strong>Apps</strong>, выберите <strong>Public store</strong> и найдите QuickBooks Online. Откройте приложение, затем выберите <strong>Connect for you</strong> или <strong>Connect for a project or channel</strong>.",
+      "before": "Подготовьте идентификатор компании в QuickBooks; QuickBooks показывает его в настройках учётной записи компании. Пока у Nessie нет своего приложения Intuit, используйте приложение из портала Intuit Developer с адресом перенаправления, который показывает Nessie.",
+      "steps": [
+        "Введите <strong>QuickBooks Online company ID</strong> и выберите <strong>Connect QuickBooks Online</strong>.",
+        "Войдите в открывшемся окне и разрешите доступ. Когда вы вернётесь в Nessie, подключение готово."
+      ],
+      "goodToKnow": "В QuickBooks нет черновиков счетов, поэтому одобренный счёт сразу попадает в учёт. Прежде чем создать его, агент спросит вас в разговоре, и Nessie никогда не отправляет его по электронной почте."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Подключите Mailchimp, чтобы агент мог читать ваши аудитории, контакты и результаты кампаний и добавлять контакт в аудиторию.",
+      "where": "Откройте <strong>Apps</strong>, выберите <strong>Public store</strong> и найдите Mailchimp. Откройте приложение, затем выберите <strong>Connect for you</strong> или <strong>Connect for a project or channel</strong>.",
+      "before": "Создайте ключ API в разделе API Keys своей учётной записи Mailchimp. Ключ даёт доступ ко всей учётной записи Mailchimp.",
+      "steps": [
+        "Выберите <strong>Add the key</strong>.",
+        "Вставьте ключ в поле <strong>API key or token</strong>. Выберите <strong>Save key</strong>.",
+        "Nessie проверяет ключ одним запросом к Mailchimp. Когда проверка проходит, подключение готово для выбранной аудитории."
+      ],
+      "goodToKnow": "Прежде чем добавить контакт, агент спросит вас в разговоре, и ничего не добавится, пока вы не одобрите. Контакт, добавленный как pending, получит письмо от Mailchimp с просьбой подтвердить. Ключ личный: при подключении проекта или канала каждый добавляет свой."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Подключите Vercel, чтобы агент мог читать ваши команды, проекты, развёртывания и журналы сборки и повторно развёртывать существующее развёртывание.",
+      "where": "Откройте <strong>Apps</strong>, выберите <strong>Public store</strong> и найдите Vercel. Откройте приложение, затем выберите <strong>Connect for you</strong> или <strong>Connect for a project or channel</strong>.",
+      "before": "Создайте токен доступа в настройках учётной записи Vercel с доступом к командам, которые должен видеть агент.",
+      "steps": [
+        "Выберите <strong>Add the key</strong>.",
+        "Вставьте ключ в поле <strong>API key or token</strong>. Выберите <strong>Save key</strong>.",
+        "Nessie проверяет ключ одним запросом к Vercel. Когда проверка проходит, подключение готово для выбранной аудитории."
+      ],
+      "goodToKnow": "Прежде чем повторно развернуть, агент спросит вас в разговоре, и ничего не будет собрано, пока вы не одобрите. Повторное развёртывание в продакшен меняет то, что видят посетители. Токен личный: при подключении проекта или канала каждый добавляет свой."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Подключите BambooHR, чтобы агент мог читать справочник сотрудников, данные сотрудника, заявки на отпуск и список отсутствующих.",
+      "where": "Откройте <strong>Apps</strong>, выберите <strong>Public store</strong> и найдите BambooHR. Откройте приложение, затем выберите <strong>Connect for you</strong> или <strong>Connect for a project or channel</strong>.",
+      "before": "Подготовьте домен компании: часть перед .bamboohr.com в адресе BambooHR. Чтобы создать ключ API, выберите в BambooHR своё имя, а затем API Keys. Агент видит только то, что разрешено видеть этому пользователю.",
+      "steps": [
+        "Выберите <strong>Add the key</strong>.",
+        "Введите <strong>BambooHR subdomain</strong>. Вставьте ключ в поле <strong>API key or token</strong>. Выберите <strong>Save key</strong>.",
+        "Nessie проверяет ключ одним запросом к BambooHR. Когда проверка проходит, подключение готово для выбранной аудитории."
+      ],
+      "goodToKnow": "Подключение только читает: агенты ничего не могут изменить в BambooHR. Ключ личный: при подключении проекта или канала каждый добавляет свой."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Подключите LinkedIn, чтобы агент мог читать страницы компаний, которыми вы управляете, и их публикации и публиковать пост.",
+      "where": "Откройте <strong>Apps</strong>, выберите <strong>Public store</strong> и найдите LinkedIn. Откройте приложение, затем выберите <strong>Connect for you</strong> или <strong>Connect for a project or channel</strong>.",
+      "before": "Войдите с учётной записью LinkedIn, которая управляет страницами. LinkedIn должен одобрить приложение, через которое входит Nessie, прежде чем разрешить доступ к страницам; до этого LinkedIn отклоняет вход.",
+      "steps": [
+        "Выберите <strong>Connect LinkedIn</strong>.",
+        "Войдите в открывшемся окне и разрешите доступ. Когда вы вернётесь в Nessie, подключение готово."
+      ],
+      "goodToKnow": "Прежде чем опубликовать пост, агент спросит вас в разговоре, и ничего не будет опубликовано, пока вы не одобрите. В LinkedIn нет черновиков, поэтому одобренный пост сразу становится публичным."
     }
   }
 }

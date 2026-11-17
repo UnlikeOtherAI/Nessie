@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "आधिकारिक कनेक्टर",
-    "intro": "Nessie कुछ सेवाओं के लिए आधिकारिक कनेक्टर देता है। आप इन्हें <strong>Apps</strong> में ढूँढ़ और प्रबंधित कर सकते हैं; ये चरण Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk और Telegram के लिए हैं।",
+    "intro": "Nessie कुछ सेवाओं के लिए आधिकारिक कनेक्टर देता है। आप इन्हें <strong>Apps</strong> में ढूँढ़ और प्रबंधित कर सकते हैं; ये चरण Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR और LinkedIn के लिए हैं।",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo खाते को जोड़ें ताकि एजेंट संपर्क, उत्पाद और बिक्री ऑर्डर जैसे रिकॉर्ड पढ़ सके। कनेक्शन केवल-पठन है और पहुँच Odoo खाते की अनुमतियों के अनुसार मिलती है।",
@@ -219,6 +219,110 @@
         "Nessie Telegram को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
       ],
       "goodToKnow": "संदेश भेजने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं भेजा जाता। Telegram बॉट के अपडेट 24 घंटे रखता है, और उन्हें पढ़ने से वे निपटाए गए के रूप में चिह्नित नहीं होते। बॉट टोकन निजी होता है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपना टोकन जोड़ता है। टोकन सिर्फ़ छिपे हुए फ़ॉर्म में डालें, कभी बातचीत में नहीं।"
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "WordPress.com कनेक्ट करें, ताकि एजेंट आपकी साइटों की पोस्ट और पेज पढ़ सके, नए ड्राफ़्ट लिख सके और कोई ड्राफ़्ट प्रकाशित कर सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और WordPress.com खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "उस WordPress.com खाते से साइन इन करें जो साइट संभालता है। Jetpack से WordPress.com से जुड़ी साइटें भी काम करती हैं; Jetpack के बिना खुद होस्ट की गई साइट नहीं।",
+      "steps": [
+        "<strong>Connect WordPress.com</strong> चुनें।",
+        "खुलने वाली विंडो में साइन इन करें और पहुँच की अनुमति दें। Nessie में लौटते ही कनेक्शन तैयार है।"
+      ],
+      "goodToKnow": "एजेंट बिना पूछे ड्राफ़्ट सहेज सकता है, क्योंकि प्रकाशित होने तक ड्राफ़्ट कोई नहीं देखता। प्रकाशित करने से पहले वह बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ प्रकाशित नहीं होता।"
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "WooCommerce स्टोर कनेक्ट करें, ताकि एजेंट ऑर्डर, उनके नोट, उत्पाद और ग्राहक पढ़ सके और किसी ऑर्डर में नोट जोड़ सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और WooCommerce खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "WordPress में अपनी उपयोगकर्ता प्रोफ़ाइल खोलें और एक ऐप्लिकेशन पासवर्ड बनाएँ। स्टोर का डोमेन, जैसे shop.example.com, और अपना WordPress उपयोगकर्ता नाम तैयार रखें। एजेंट उसी उपयोगकर्ता की अनुमतियों से काम करता है।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "<strong>Store domain</strong> और <strong>WooCommerce user name</strong> डालें। ऐप्लिकेशन पासवर्ड को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie WooCommerce को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "नोट जोड़ने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं जुड़ता। ग्राहक के लिए नोट WooCommerce ग्राहक को ईमेल से भेजता है। पासवर्ड निजी होता है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपना पासवर्ड जोड़ता है।"
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Shopify स्टोर कनेक्ट करें, ताकि एजेंट ऑर्डर, उत्पाद और ग्राहक पढ़ सके और किसी ऑर्डर का नोट बदल सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Shopify खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "स्टोर का सबडोमेन तैयार रखें: .myshopify.com से पहले का हिस्सा। जब तक Nessie का अपना Shopify ऐप नहीं है, स्टोर का मालिक Nessie द्वारा दिखाए गए रीडायरेक्ट पते के साथ Shopify Dev Dashboard में एक ऐप बनाता है और जब कोई एजेंट बातचीत में Shopify पेश करता है, तब उसकी क्लाइंट ID और सीक्रेट डालता है।",
+      "steps": [
+        "<strong>Shopify subdomain</strong> दर्ज करें और <strong>Connect Shopify</strong> चुनें।",
+        "खुलने वाली विंडो में साइन इन करें और पहुँच की अनुमति दें। Nessie में लौटते ही कनेक्शन तैयार है।"
+      ],
+      "goodToKnow": "ऑर्डर का नोट बदलने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं बदलता। नया नोट पुराने की जगह लेता है।"
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Square कनेक्ट करें, ताकि एजेंट आपकी लोकेशन, भुगतान, ऑर्डर, ग्राहक और इनवॉइस पढ़ सके, एक ऑर्डर बना सके और उसके लिए इनवॉइस का ड्राफ़्ट तैयार कर सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Square खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "Square Developer Console में अपना ऐप्लिकेशन खोलें, Production चुनें और उसका एक्सेस टोकन कॉपी करें। यह टोकन आपके पूरे Square खाते तक पहुँचता है।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "कुंजी को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie Square को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "ऑर्डर बनाने से पहले एजेंट बातचीत में आपसे पूछता है। वह बिना पूछे इनवॉइस का ड्राफ़्ट तैयार कर सकता है, क्योंकि जब तक आप Square में इनवॉइस प्रकाशित नहीं करते, Square ग्राहक को कुछ नहीं भेजता। टोकन निजी होता है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपना टोकन जोड़ता है।"
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "QuickBooks Online कनेक्ट करें, ताकि एजेंट ग्राहक, इनवॉइस, बिल और दूसरे रिकॉर्ड खोज सके, लाभ-हानि, बैलेंस शीट और नकदी प्रवाह रिपोर्ट चला सके और इनवॉइस बना सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और QuickBooks Online खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "अपनी QuickBooks कंपनी ID तैयार रखें; QuickBooks इसे आपकी कंपनी की खाता सेटिंग में दिखाता है। जब तक Nessie का अपना Intuit ऐप नहीं है, Nessie द्वारा दिखाए गए रीडायरेक्ट पते के साथ Intuit Developer पोर्टल का कोई ऐप इस्तेमाल करें।",
+      "steps": [
+        "<strong>QuickBooks Online company ID</strong> डालें और <strong>Connect QuickBooks Online</strong> चुनें।",
+        "खुलने वाली विंडो में साइन इन करें और पहुँच की अनुमति दें। Nessie में लौटते ही कनेक्शन तैयार है।"
+      ],
+      "goodToKnow": "QuickBooks में इनवॉइस के ड्राफ़्ट नहीं होते, इसलिए मंज़ूर इनवॉइस सीधे आपके खातों में जाता है। इनवॉइस बनाने से पहले एजेंट बातचीत में आपसे पूछता है, और Nessie उसे कभी ईमेल नहीं करता।"
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Mailchimp कनेक्ट करें, ताकि एजेंट आपकी ऑडियंस, संपर्क और कैंपेन के नतीजे पढ़ सके और किसी ऑडियंस में संपर्क जोड़ सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Mailchimp खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "अपने Mailchimp खाते के API Keys सेक्शन में एक API कुंजी बनाएँ। यह कुंजी आपके पूरे Mailchimp खाते तक पहुँचती है।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "कुंजी को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie Mailchimp को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "संपर्क जोड़ने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं जुड़ता। pending के रूप में जोड़े गए संपर्क को Mailchimp पुष्टि के लिए ईमेल भेजता है। कुंजी निजी होती है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपनी कुंजी जोड़ता है।"
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Vercel कनेक्ट करें, ताकि एजेंट आपकी टीमें, प्रोजेक्ट, डिप्लॉयमेंट और बिल्ड लॉग पढ़ सके और किसी मौजूदा डिप्लॉयमेंट को फिर से डिप्लॉय कर सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Vercel खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "अपनी Vercel खाता सेटिंग में एक एक्सेस टोकन बनाएँ, उन टीमों तक पहुँच के साथ जिन्हें एजेंट को देखना है।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "कुंजी को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie Vercel को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "फिर से डिप्लॉय करने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं बनता। प्रोडक्शन में फिर से डिप्लॉय करने से आपके विज़िटर जो देखते हैं, वह बदल जाता है। टोकन निजी होता है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपना टोकन जोड़ता है।"
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "BambooHR कनेक्ट करें, ताकि एजेंट कंपनी की डायरेक्टरी, किसी कर्मचारी का विवरण, छुट्टी के अनुरोध और कौन छुट्टी पर है, यह पढ़ सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और BambooHR खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "अपनी कंपनी का डोमेन तैयार रखें: आपके BambooHR पते में .bamboohr.com से पहले का हिस्सा। API कुंजी बनाने के लिए BambooHR में अपना नाम चुनें और फिर API Keys। एजेंट सिर्फ़ वही देखता है जो उस उपयोगकर्ता को देखने की अनुमति है।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "<strong>BambooHR subdomain</strong> दर्ज करें। कुंजी को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie BambooHR को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "कनेक्शन सिर्फ़ पढ़ता है: एजेंट BambooHR में कुछ नहीं बदल सकते। कुंजी निजी होती है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपनी कुंजी जोड़ता है।"
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "LinkedIn कनेक्ट करें, ताकि एजेंट आपके संभाले गए कंपनी पेज और उनकी पोस्ट पढ़ सके और एक पोस्ट प्रकाशित कर सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और LinkedIn खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "उस LinkedIn खाते से साइन इन करें जो पेज संभालता है। पेज तक पहुँच देने से पहले LinkedIn को उस ऐप को मंज़ूरी देनी होती है जिससे Nessie साइन इन करता है; तब तक LinkedIn साइन-इन को मना कर देता है।",
+      "steps": [
+        "<strong>Connect LinkedIn</strong> चुनें।",
+        "खुलने वाली विंडो में साइन इन करें और पहुँच की अनुमति दें। Nessie में लौटते ही कनेक्शन तैयार है।"
+      ],
+      "goodToKnow": "पोस्ट प्रकाशित करने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ पोस्ट नहीं होता। LinkedIn में ड्राफ़्ट नहीं होते, इसलिए मंज़ूर पोस्ट तुरंत सार्वजनिक हो जाती है।"
     }
   }
 }
