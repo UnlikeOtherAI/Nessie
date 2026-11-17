@@ -24,7 +24,7 @@
   },
   "setup": {
     "title": "Začínáme",
-    "description": "Co tento agent ještě potřebuje ke své práci. Každý krok otevře místo, kde se nastavuje.",
+    "description": "Co tento agent ještě potřebuje ke své práci. Krok s přepínačem nastavíte přímo tady, každý jiný otevře místo, kde se nastavuje.",
     "projectChannel": {
       "todo": "Přidejte ho do konverzace projektu, aby mu tým mohl zadávat práci",
       "done": "Pracuje v konverzaci projektu",

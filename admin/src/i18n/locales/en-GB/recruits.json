@@ -24,7 +24,7 @@
   },
   "setup": {
     "title": "Getting started",
-    "description": "What this agent still needs to do its job. Each step opens the place where it is set.",
+    "description": "What this agent still needs to do its job. A step with a switch is set here; any other opens the place where it is set.",
     "projectChannel": {
       "todo": "Add it to a project's conversation, so the team can give it work",
       "done": "Works in a project's conversation",

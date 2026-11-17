@@ -24,7 +24,7 @@
   },
   "setup": {
     "title": "Erste Schritte",
-    "description": "Was dieser Agent noch für seine Arbeit braucht. Jeder Schritt öffnet die Stelle, an der er eingestellt wird.",
+    "description": "Was dieser Agent noch für seine Arbeit braucht. Ein Schritt mit Schalter wird hier eingestellt; jeder andere öffnet die Stelle, an der er eingestellt wird.",
     "projectChannel": {
       "todo": "Fügen Sie ihn einer Projektunterhaltung hinzu, damit das Team ihm Arbeit geben kann",
       "done": "Arbeitet in einer Projektunterhaltung",
