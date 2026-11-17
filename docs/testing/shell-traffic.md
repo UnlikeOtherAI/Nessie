@@ -187,6 +187,7 @@ members of a room in another team, or of a deleted room; neither id is sent
 `api/test/people-display-team-boundary-db.test.ts` in `test:fast-shell`).
 `GET /api/users` still loads memberships by organisation; narrowing that
 inherited read is a separate change.
+
 The addressing hook has staleTime:0 and refetchOnMount:always so opening a
 recipient/management surface asks for a current roster. It is not seeded from
 the shell and does not wait for the display composite.
