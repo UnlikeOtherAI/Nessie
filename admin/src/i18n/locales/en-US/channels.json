@@ -625,6 +625,7 @@
       "manageAccess": "Manage app access",
       "connectionDetails": "Connection details",
       "readyToConnect": "Ready to connect",
+      "otherApps": "Third-party apps that might help us get there",
       "recoveryTitle": "Recover app access",
       "reconnect": "Reconnect {{name}}",
       "resume": "Resume and catch up",

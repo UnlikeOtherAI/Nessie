@@ -9,6 +9,7 @@ import {
 } from '@nessie/mcp-manage'
 
 import { getAppConnectionRequestPresenter } from '../src/services/app-connection-request-presenter.js'
+import { catalogRow } from './app-catalog-row.fixture.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'
@@ -65,22 +66,6 @@ const requestRow = {
   },
 } as const
 
-/** A current catalogue row, as the store and its classification read it. */
-const catalogRow = (authMethod: 'none' | 'oauth2', contentOrigin: string | null) => ({
-  id: appId, registryName: 'app.linear/mcp', name: 'linear', label: 'Linear', description: 'Project planning',
-  slug: 'linear', displayName: 'Linear', shortDescription: 'Project planning and issue tracking',
-  longDescription: null, vendor: 'Linear', websiteUrl: null, documentationUrl: null, repositoryUrl: null,
-  iconUrl: null, iconAttachmentId: null, iconResolvedAt: null, primaryCategory: 'productivity', categories: [],
-  tags: [], aliases: [], trustLevel: 'verified', nessieApproved: false, madeByNessie: false, ownedCatalogId: null,
-  ownedCatalogMaterialDigest: null, ownedCatalogEvidence: null, ownedCatalogLifecycle: null,
-  distribution: 'remote', authMethod, appSource: 'mcp_registry', featured: false, featuredOrder: null,
-  toolCount: 67, resourceCount: null, promptCount: null, locked: false, lockedAt: null, lockedBy: null,
-  status: 'active', visibility: 'public', organizationId: null, integratedProducts: [], purposeDescriptor: null,
-  protocol: 'streamable_http', authConfig: null, defaultTransportConfig: { url: 'https://mcp.linear.app/mcp' },
-  registryVersion: null, contentOrigin, endorsedDigest: null, activeContentReviewId: null,
-  contentCapabilitySnapshot: null,
-})
-
 const makePrisma = (row: unknown = requestRow, grants: Array<{
   config: unknown
   state: string
@@ -97,7 +82,7 @@ const makePrisma = (row: unknown = requestRow, grants: Array<{
   },
   mcpCatalogEntry: {
     findMany: async () => catalog.visible === false ? []
-      : [catalogRow(catalogAuth, catalog.contentOrigin ?? null)],
+      : [catalogRow(appId, catalogAuth, catalog.contentOrigin ?? null)],
   },
   catalogContentReview: { findMany: async () => [] },
   toolGrant: { findMany: async () => grants },
