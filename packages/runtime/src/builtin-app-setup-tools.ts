@@ -18,10 +18,11 @@ export const APP_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
   description:
     'Find an app that connects a service the person needs, such as the account behind a private '
     + 'page, file, repository, inbox or record you could not open. '
-    + 'It returns apps this person already has connected, apps Nessie made or reviewed, and their '
+    + 'It returns apps this person already has connected, apps Nessie made, reviewed or curated, and their '
     + 'organisation’s own apps; "support" says which and "note" says what to do next. Offer the one '
     + 'that fits with app_connect_request, using its catalogEntryId exactly. An app marked connected '
     + 'is already usable, so read through it instead of offering it. '
+    + 'An app marked nessie_curated is the service’s own app, listed by Nessie and not yet tested by it. '
     + 'If apps come back and none fits, search again with includeUnreviewed:true: that checks the '
     + 'wider public catalogue, which Nessie has not reviewed, and returns only apps published by the '
     + 'maker of the service itself. When nothing fits after that, tell the person no supported app '

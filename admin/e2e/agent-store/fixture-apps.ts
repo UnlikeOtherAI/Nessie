@@ -75,7 +75,17 @@ productivity[0] = {
   ...productivity[0]!, distribution: 'builtin', featured: true, featuredOrder: 3, trustLevel: 'nessie',
 }
 
-const ALL: AppSummaryRecord[] = [...communication, ...development, ...productivity]
+// A built-in app: one of Nessie's own connectors, connected on its Integrations
+// page. `?viewer=google-connected` is a person who already has that account.
+const googleConnected = new URLSearchParams(location.search).get('viewer') === 'google-connected'
+const gmail = app(301, 'communication', 'Gmail', {
+  appSource: 'nessie', classification: 'nessie_made', distribution: 'builtin', trustLevel: 'nessie',
+  integrationPath: '/admin/apps/integrations/google-workspace', toolCount: null, vendor: 'Google',
+  shortDescription: 'Your agents search, read and draft your Gmail. Nessie asks before anything is sent.',
+  ...(googleConnected ? { connectionCount: 1, state: 'connected' } : {}),
+})
+
+const ALL: AppSummaryRecord[] = [...communication, gmail, ...development, ...productivity]
 const ORDER: AppCategory[] = ['communication', 'development', 'productivity']
 let recoveredAccount = false
 

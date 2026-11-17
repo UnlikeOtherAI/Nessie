@@ -6,6 +6,8 @@ import type {
 import { ODOO_CATALOG_ID, GOOGLE_ANALYTICS_CATALOG_ID } from '@nessie/schemas'
 import { API_APP_DEFINITIONS, type ApiAppDefinition } from '@nessie/api-apps'
 
+import { BUILTIN_APP_LISTINGS } from './builtin-apps.js'
+
 /**
  * Give every connector that already exists a real App Store presence.
  *
@@ -59,6 +61,11 @@ type AppListing = {
    * inventing a second opinion about which product leads.
    */
   featuredOrder?: number
+  /**
+   * A built-in app (`builtin-apps.ts`): a listing of one of Nessie's own
+   * connectors, made by Nessie, that connects on its Integrations page.
+   */
+  builtin?: true
 }
 
 const APP_LISTINGS: AppListing[] = [
@@ -317,6 +324,12 @@ const APP_LISTINGS: AppListing[] = [
     ],
     trustLevel: 'verified',
   },
+  ...BUILTIN_APP_LISTINGS.map((app): AppListing => ({
+    id: app.id, name: app.name, slug: app.slug, displayName: app.displayName,
+    shortDescription: app.shortDescription, longDescription: app.longDescription, websiteUrl: app.websiteUrl,
+    primaryCategory: app.primaryCategory, secondaryCategories: app.secondaryCategories,
+    tags: app.tags, aliases: app.aliases, trustLevel: 'nessie', builtin: true,
+  })),
 ]
 
 /** An API app's listing, from the copy its definition carries (`@nessie/api-apps`). */
@@ -394,6 +407,11 @@ export const seedAppStoreListings = async (
       continue
     }
     if (entry.ownedCatalogId) continue
+    // A slug is unique across the catalogue. A built-in app takes its plain
+    // name only when no other app holds it, and otherwise is addressed by id.
+    const slugTaken = entry.slug === null && await prisma.mcpCatalogEntry.findFirst({
+      where: { slug: listing.slug, id: { not: entry.id } }, select: { id: true },
+    }) !== null
 
     await prisma.mcpCatalogEntry.update({
       where: { id: entry.id },
@@ -403,7 +421,7 @@ export const seedAppStoreListings = async (
         // it only where the row has none. The store migration backfilled it
         // from `name` for everything that predates it; rows created afterwards
         // by `seed-connectors.ts` are what this actually names.
-        ...(entry.slug === null ? { slug: listing.slug } : {}),
+        ...(entry.slug === null && !slugTaken ? { slug: listing.slug } : {}),
         displayName: listing.displayName,
         shortDescription: listing.shortDescription,
         longDescription: listing.longDescription,
@@ -426,11 +444,10 @@ export const seedAppStoreListings = async (
         moderationState: 'approved',
         appSource: 'nessie',
         // Every listed app is one a person connects an account to: an HTTP/SSE
-        // endpoint, or a first-party app (Xero, an API app) whose tools run
-        // inside Nessie. `builtin` is for an
-        // app with nothing to connect — the store draws it "always available"
-        // with no Connect — and `package` has no rows yet.
-        distribution: 'remote',
+        // endpoint, a first-party app (Xero, an API app) whose tools run
+        // inside Nessie, or a built-in app, whose Connect opens its
+        // connector's Integrations page. `package` has no rows yet.
+        distribution: listing.builtin ? 'builtin' : 'remote',
         featured: listing.featuredOrder !== undefined,
         featuredOrder: listing.featuredOrder ?? null,
       },

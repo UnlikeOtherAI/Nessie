@@ -5,6 +5,7 @@ import {
   McpOAuth2AuthConfigSchema,
   ODOO_CATALOG_ID,
   GOOGLE_ANALYTICS_CATALOG_ID,
+  type IntegrationSlug,
   type McpFirstPartyProvider,
   type McpOAuth2AuthConfig,
 } from '@nessie/schemas'
@@ -14,6 +15,8 @@ import {
   XERO_OAUTH_TOKEN_URL,
   XERO_PROVIDER,
 } from '@nessie/xero-connect'
+
+import { BUILTIN_APP_LISTINGS } from './builtin-apps.js'
 
 /**
  * Seed the public App Store with real, reachable MCP connectors so the
@@ -28,8 +31,9 @@ import {
  * before any account is bootstrapped. Idempotent: keyed on deterministic ids.
  *
  * This seed is also the only writer of a first-party entry (Xero, Odoo,
- * Google Analytics and every API app): every person-facing catalogue and
- * instance write refuses the `first_party` transport
+ * Google Analytics and every API app) and of a built-in app (Gmail and the
+ * others in `builtin-apps.ts`): every person-facing catalogue and instance
+ * write refuses the `first_party` and `builtin` transports
  * (`assertUserAuthoredMcpTransportSafe`).
  */
 
@@ -51,7 +55,7 @@ type SeedConnector = {
   name: string
   label: string
   description: string
-  authMethod?: 'bearer' | 'none' | 'api_key'
+  authMethod?: 'bearer' | 'none' | 'api_key' | 'oauth2'
   /** A static OAuth entry; its method is the row's `authMethod`. */
   oauth?: SeedStaticOAuth
   vendor: string
@@ -65,7 +69,12 @@ type SeedConnector = {
   firstParty?: Exclude<McpFirstPartyProvider, 'api'>
   /** An API app (`@nessie/api-apps`): the `api` provider serves this definition in-process. */
   apiApp?: ApiAppDefinition
-  /** Informational for a first-party entry; nothing dials by it. */
+  /**
+   * A built-in app: a listing of one of Nessie's own connectors, connected on
+   * the named Integrations page. It has no tools and is never dialled.
+   */
+  builtin?: IntegrationSlug
+  /** Informational for a first-party or built-in entry; nothing dials by it. */
   protocol: 'http' | 'sse'
   locked?: boolean
   /** A stateless MCP 2026-07-28 server: its connections carry the request metadata. */
@@ -164,6 +173,12 @@ const SEED_CONNECTORS: SeedConnector[] = [
     firstParty: XERO_PROVIDER,
     protocol: 'http',
   },
+  // One row per product a Nessie connector covers, from the one typed list.
+  ...BUILTIN_APP_LISTINGS.map((app): SeedConnector => ({
+    id: app.id, name: app.name, label: app.displayName, description: app.shortDescription,
+    authMethod: app.authMethod, vendor: app.vendor, sourceUrl: app.websiteUrl,
+    builtin: app.integration, protocol: 'http',
+  })),
 ]
 
 /** An API app's row, written from its definition rather than a second copy of the same facts. */
@@ -191,6 +206,7 @@ const authConfigFor = (connector: SeedConnector): Prisma.InputJsonObject => {
 const transportConfigFor = (connector: SeedConnector, url: string | undefined): Prisma.InputJsonObject => {
   if (connector.apiApp) return { transport: 'first_party', provider: 'api', definition: connector.apiApp.slug }
   if (connector.firstParty) return { transport: 'first_party', provider: connector.firstParty }
+  if (connector.builtin) return { transport: 'builtin', integration: connector.builtin }
   return url
     ? { transport: connector.protocol, url, ...(connector.statelessMcp ? { statelessMcp: true } : {}) }
     : {}
@@ -237,6 +253,7 @@ export const seedPublicConnectors = async (
       visibility: 'public',
       status: 'published',
       locked: connector.locked ?? false,
+      ...(connector.builtin ? { distribution: 'builtin' as const } : {}),
     } satisfies Prisma.McpCatalogEntryUpdateManyMutationInput
     // A public name can already belong to another catalog identity. The
     // database arbitrates both unique keys; the seed never adopts by name.

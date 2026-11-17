@@ -5,6 +5,7 @@ import {
   APP_CATEGORY_ORDER,
   type AppCategory,
   type AppCategoryCountRecord,
+  type AppConnectionStatus,
   type AppListResponse,
   type AppSummaryRecord,
   type AuthorizedActionContext,
@@ -14,6 +15,7 @@ import {
 import { loadCatalogLocks, type CatalogLock } from '../mcp-catalog-effective-lock.js'
 import { listInstancesVisibleToUser, mcpRoleFromRoles, resolveMcpUserAccess } from '../mcp-instances.js'
 import { deriveConnectionStatus, groupConnectionsByApp } from './app-connections.js'
+import { builtinIntegrationPaths, loadBuiltinApps, loadBuiltinConnectionStatuses } from './app-builtin-integration.js'
 import { loadUnreachableAppIds } from './app-health.js'
 import {
   presentAppSummary,
@@ -157,6 +159,7 @@ export const listStoreAppCategories = async (
   countCategories(prisma, storeCatalogWhere(actorContext))
 
 type ConnectionsByApp = Map<string, Array<{ lifecycleState: McpServerLifecycleState }>>
+type StatusesByApp = ReadonlyMap<string, readonly AppConnectionStatus[]>
 
 /**
  * Rows → wire records. Health and locks are asked about the rendered slice
@@ -165,21 +168,38 @@ type ConnectionsByApp = Map<string, Array<{ lifecycleState: McpServerLifecycleSt
  */
 const presentRows = (
   rows: readonly StoreCatalogRow[],
-  connections: ConnectionsByApp,
+  statuses: StatusesByApp,
   unreachable: ReadonlySet<string>,
   locks: ReadonlyMap<string, CatalogLock[]>,
   classifications: ReadonlyMap<string, AppSummaryRecord['classification']>,
+  integrationPaths: ReadonlyMap<string, string>,
 ): AppSummaryRecord[] =>
   rows.map((row) =>
     presentAppSummary(row, {
       classification: classifications.get(row.id),
-      connectionStatuses: (connections.get(row.id) ?? []).map((instance) =>
-        deriveConnectionStatus(instance.lifecycleState),
-      ),
+      connectionStatuses: statuses.get(row.id) ?? [],
       locks: locks.get(row.id) ?? [],
       serverUnreachable: unreachable.has(row.id),
+      integrationPath: integrationPaths.get(row.id) ?? null,
     }),
   )
+
+/**
+ * Connection statuses per app: the caller's visible instances, and for a
+ * built-in app the caller's own account on its connector, which is the only
+ * connection a built-in has.
+ */
+const mergeStatuses = (
+  connections: ConnectionsByApp,
+  builtin: ReadonlyMap<string, AppConnectionStatus[]>,
+): Map<string, AppConnectionStatus[]> => {
+  const merged = new Map<string, AppConnectionStatus[]>()
+  for (const [id, instances] of connections) {
+    merged.set(id, instances.map((instance) => deriveConnectionStatus(instance.lifecycleState)))
+  }
+  for (const [id, statuses] of builtin) merged.set(id, [...(merged.get(id) ?? []), ...statuses])
+  return merged
+}
 
 type FeaturedRows = {
   /** True once a human has curated the strip, so no reordering is wanted. */
@@ -404,10 +424,13 @@ export const listStoreApps = async (
       actorContext.actor.actorId, selectedTeamIdOf(actorContext.tenant),
       mcpRoleFromRoles(actorContext.actor.roles), actorContext),
   )
-  const connections: ConnectionsByApp = groupConnectionsByApp(instances)
-  const connectedIds = [...connections.keys()]
-
   const storeWhere = storeCatalogWhere(actorContext)
+  const builtinApps = await loadBuiltinApps(prisma, storeWhere)
+  const statuses = mergeStatuses(groupConnectionsByApp(instances),
+    await loadBuiltinConnectionStatuses(prisma, actorContext, builtinApps))
+  const integrationPaths = builtinIntegrationPaths(builtinApps)
+  const connectedIds = [...statuses.keys()]
+
   const connectedWhere = and(storeWhere, { id: { in: connectedIds } })
   // The narrowing the caller asked for. The category filter is deliberately not
   // folded in here: it decides the slice, never the counts beside it.
@@ -433,11 +456,11 @@ export const listStoreApps = async (
   ])
 
   return {
-    apps: presentRows(page.rows, connections, unreachable, locks, classifications),
+    apps: presentRows(page.rows, statuses, unreachable, locks, classifications, integrationPaths),
     // Drawn from everything visible, so the strip survives a search or a
     // category filter narrowing the grid to nothing.
     featured: orderFeatured(
-      presentRows(featured.rows, connections, unreachable, locks, classifications),
+      presentRows(featured.rows, statuses, unreachable, locks, classifications, integrationPaths),
       featured.curated,
     ),
     categories: page.categories,

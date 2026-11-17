@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { AppAuthMethodSchema, AppTrustLevelSchema } from './apps.js'
 import { AppTrustStateSchema } from './app-trust.js'
+import { IntegrationPathSchema } from './integration-pages.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /** Content-free socket invalidation; the presenter supplies all viewer-scoped state. */
@@ -94,6 +95,12 @@ export type AppStoreSafePresentation = z.infer<typeof AppStoreSafePresentationSc
  */
 export const AppSetupCardCandidateSchema = AppStoreSafePresentationSchema.extend({
   trust: AppTrustStateSchema,
+  /**
+   * A built-in app connects on its Integrations page rather than through a
+   * sign-in this card starts; this is that page, Nessie-relative. Absent for
+   * every other app, and ignored by a bundle older than the field.
+   */
+  integrationPath: IntegrationPathSchema.optional(),
 }).strict()
 export type AppSetupCardCandidate = z.infer<typeof AppSetupCardCandidateSchema>
 
@@ -108,13 +115,15 @@ export type AppSearchToolInput = z.infer<typeof AppSearchToolInputSchema>
 
 /**
  * Why `app_search` may offer an app, first match wins: the person already has
- * it connected, Nessie made or reviewed it, it is the organisation's own, or
- * none of those and a helper confirmed its maker publishes it.
+ * it connected, Nessie made or reviewed it, Nessie curated the service's own
+ * app into its catalogue, it is the organisation's own, or none of those and a
+ * helper confirmed its maker publishes it.
  */
 export const AppSearchSupportSchema = z.enum([
   'connected',
   'nessie_made',
   'nessie_reviewed',
+  'nessie_curated',
   'organisation',
   'not_reviewed',
 ])
@@ -136,6 +145,8 @@ export type AppSearchToolOutput = z.infer<typeof AppSearchToolOutputSchema>
 /** The model needs only confirmation that its request card was offered. */
 export const AppConnectRequestToolOutputSchema = z.object({
   status: z.literal('offered'),
+  /** Server-written guidance, when the offer did not do what the agent asked (a built-in never waits). */
+  note: z.string().optional(),
 }).strict()
 export type AppConnectRequestToolOutput = z.infer<typeof AppConnectRequestToolOutputSchema>
 
