@@ -404,7 +404,6 @@ export const registerAuthLoginRoute = (
           config: deps.config.model,
           fileService: deps.fileService,
           ledgerIdentity: deps.ledgerIdentity,
-          modelClient: deps.sharedModelClient,
           organizationId: context.organizationId,
           prisma,
         })
