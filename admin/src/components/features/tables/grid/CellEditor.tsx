@@ -33,7 +33,7 @@ export const CellEditor = ({ column, error, initialText, label, onCancel, onComm
   const [text, setText] = useState(initialText)
   const field = useRef<HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement>(null)
   useEffect(() => {
-    const element = field.current
+    const element: HTMLElement | null = field.current
     if (!element) return
     element.focus()
     if (element instanceof HTMLInputElement && element.type === 'text') {

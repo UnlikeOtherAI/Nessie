@@ -53,6 +53,7 @@ const RowBody = ({ detail, rowId }: { detail: TableDetailResponse; rowId: string
     <div className="flex h-full min-h-0 flex-col" data-testid="table-row-screen">
       <ScreenHeader
         actions={detail.access.canEdit && row ? [{ icon: 'ellipsis', id: 'more', kind: 'menu', label: t('phone.more'),
+          priority: 60,
           items: [{ icon: 'trash', id: 'delete-row', label: t('phone.deleteRow'), onSelect: deleteRow }] }] : []}
         leading={<TablesMark />} subtitle={detail.table.name} title={title} />
       <div className="min-h-0 flex-1 overflow-auto px-[var(--page-gutter)] py-4">
