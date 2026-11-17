@@ -12,14 +12,14 @@ import type { WorkerCoreSubscriptionDeps } from './worker-runtime-types.js'
  */
 export const registerWorkerAgentPortraitSubscriptions = (
   deps: Pick<WorkerCoreSubscriptionDeps,
-    'abortSignal' | 'config' | 'fileService' | 'ledgerIdentity' | 'modelClient' | 'prisma' | 'subscribe'>,
+    'abortSignal' | 'config' | 'fileService' | 'ledgerIdentity' | 'prisma' | 'subscribe'>,
 ): void => {
-  const { abortSignal, config, fileService, ledgerIdentity, modelClient, prisma, subscribe } = deps
+  const { abortSignal, config, fileService, ledgerIdentity, prisma, subscribe } = deps
   subscribe(
     AGENT_PORTRAIT_DRAW_TOPIC,
     async (job) => {
       await executePortraitDrawJob(
-        { files: fileService, ledgerIdentity, modelClient, modelConfig: config.model, prisma },
+        { files: fileService, ledgerIdentity, modelConfig: config.model, prisma },
         job,
       )
     },

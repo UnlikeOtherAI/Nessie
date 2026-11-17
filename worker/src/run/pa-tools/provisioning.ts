@@ -234,7 +234,6 @@ export const runAgentCreateTool = async (
     config: loadConfig().model,
     fileService: fileServiceFor(context.prisma),
     ledgerIdentity: context.ledgerIdentity,
-    modelClient: context.modelClient,
     // A silent failure here is what left a person looking at a blank tile with
     // nobody able to say why: the seam swallowed the error and the tool output
     // never mentioned a portrait at all, so the agent that just built them an

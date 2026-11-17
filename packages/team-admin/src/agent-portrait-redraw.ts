@@ -9,7 +9,6 @@ import {
   type FileService,
   type LedgerAttribution,
   type LedgerIdentityService,
-  type ModelClient,
 } from '@nessie/runtime'
 import {
   AGENT_PORTRAIT_DRAW_TOPIC,
@@ -24,7 +23,11 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { generateAgentAvatar, generatedAvatarFields } from './agent-avatar-generation.js'
+import {
+  generateAgentAvatar,
+  generatedAvatarFields,
+  type AvatarPromptWriter,
+} from './agent-avatar-generation.js'
 import { resolveAgentAvatarStyle, sameAgentAvatarStyle } from './agent-avatar-style.js'
 import {
   copyStockPortrait,
@@ -168,8 +171,9 @@ export type PortraitDrawDeps = {
   files: FileService
   /** The image transport; tests pass a stub, production uses Ledger's. */
   imageRequest?: (url: URL, init: RequestInit) => Promise<Response>
+  /** The image-prompt writer; tests pass a stub, production uses OpenAI on Ledger. */
+  writePrompt?: AvatarPromptWriter
   ledgerIdentity: LedgerIdentityService | null
-  modelClient: Pick<ModelClient, 'chatResult'>
   modelConfig: Pick<ModelConfig, 'apiKey' | 'baseUrl' | 'imagePurposeApiId'>
   prisma: PrismaClient
 }
@@ -210,9 +214,9 @@ const drawAgentPortrait = async (
       fileService: deps.files,
       ...(deps.imageRequest ? { imageRequest: deps.imageRequest } : {}),
       ledgerIdentity: deps.ledgerIdentity,
-      modelClient: deps.modelClient,
       storeIn: { attribution: storage, ...place },
       style: target.style,
+      ...(deps.writePrompt ? { writePrompt: deps.writePrompt } : {}),
     }))
   // Only over the portrait this job read: a picture somebody set meanwhile wins.
   await deps.prisma.agent.updateMany({
@@ -247,9 +251,9 @@ const drawListingPortrait = async (
     fileService: deps.files,
     ...(deps.imageRequest ? { imageRequest: deps.imageRequest } : {}),
     ledgerIdentity: deps.ledgerIdentity,
-    modelClient: deps.modelClient,
     storeIn: { attribution: keptIn(place, actor), ...place },
     style: { preset: target.preset },
+    ...(deps.writePrompt ? { writePrompt: deps.writePrompt } : {}),
   })
   try {
     await deps.prisma.agentListingPortrait.create({
