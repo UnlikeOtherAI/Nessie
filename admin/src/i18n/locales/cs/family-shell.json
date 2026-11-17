@@ -1,0 +1,30 @@
+{
+  "navigation": {
+    "main": "Rodina",
+    "more": "Další",
+    "logo": "Nessie Family"
+  },
+  "sections": {
+    "home": "Domů",
+    "chat": "Chat",
+    "lists": "Seznamy",
+    "calendar": "Kalendář",
+    "notes": "Poznámky",
+    "helpers": "Pomocníci",
+    "safe": "Trezor",
+    "parents": "Rodiče",
+    "me": "Já",
+    "setup": "První kroky"
+  },
+  "helpers": {
+    "nessie": "Nessie",
+    "digit": "Digit",
+    "lingo": "Lingo",
+    "atom": "Atom",
+    "sage": "Sage",
+    "coach": "Coach",
+    "basil": "Basil",
+    "tick": "Tick",
+    "clip": "Clip"
+  }
+}
