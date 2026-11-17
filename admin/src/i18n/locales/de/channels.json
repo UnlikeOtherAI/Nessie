@@ -654,7 +654,9 @@
         "oauth_no_organisation": "In {{app}} wurde keine Organisation ausgewählt.",
         "oauth_probe_failed": "Die Anmeldung ist abgeschlossen, aber {{app}} konnte die Verbindung nicht prüfen. Prüfen Sie die Kontoeinrichtung und Berechtigungen beim Anbieter und versuchen Sie es erneut."
       },
-      "continueToSignIn": "Weiter zur Anmeldung bei {{name}}"
+      "continueToSignIn": "Weiter zur Anmeldung bei {{name}}",
+      "needsKeyDetail": "{{app}} braucht einen API-Schlüssel. Geben Sie ihn unten ein; Nessie prüft ihn vor dem Speichern.",
+      "needsKeyAndAddressDetail": "{{app}} braucht die Adresse und einen API-Schlüssel. Geben Sie beides unten ein; Nessie prüft es vor dem Speichern."
     },
     "restrictedWithheld": "Diese Antwort basiert auf Quellen, auf die du keinen Zugriff hast, und wird daher nicht angezeigt.",
     "restrictedShared": "Diese Antwort basiert auf Quellen, die nicht allen Mitgliedern dieses Kanals zugänglich sind.",
