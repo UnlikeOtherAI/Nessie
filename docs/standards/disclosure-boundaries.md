@@ -140,6 +140,22 @@ read, and rule 4 never applies to it.
   Details: `AGENTS.md` → "Disclosure boundaries"; spec and build status:
   `docs/plans/2026-08-11-disclosure-boundaries-build.md`.
 
+## Supervised members: the one exception
+
+Everything above makes the asking person the gate. There is one exception,
+and it is a whole capability of its own:
+[supervised members](member-supervision.md). A team's admins may read,
+read-only, the conversations of a member of their team whom one of them
+marked as supervised — the member's conversations with agents, and any group
+that holds the member and an agent — and the member is told in each one.
+
+It is an arm of its own (`buildSupervisedConversationChannelWhere`), never
+part of `buildAccessibleChannelWhere`, `resolveDisclosureViewer` or any recall
+or search, so it widens nothing else: the supervisor gains no membership, no
+write, no recall of the member's memories into their own conversations, and
+a message they read is still judged by its basis as them. A conversation of
+people only is never in it.
+
 ## Detail
 
 Moved verbatim out of the former `AGENTS.md` → "Disclosure boundaries — what an agent read decides who may read its answer".
