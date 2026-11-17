@@ -78,7 +78,9 @@ const seed = async (ownerToken) => {
         organizationId, projectId: team.projectId, teamId, visibility: 'private',
       } })
       await prisma.channelMember.createMany({ data: members.map((userId) => ({ channelId: channel.id, userId })) })
-      if (withAgent) await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id, createdAt: at(0) } })
+      if (withAgent) {
+        await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id, createdAt: at(0) } })
+      }
       const thread = await prisma.thread.create({ data: { channelId: channel.id, title: threadTitle ?? null,
         agentId: withAgent && type === 'dm' ? agent.id : null } })
       return { channelId: channel.id, threadId: thread.id }

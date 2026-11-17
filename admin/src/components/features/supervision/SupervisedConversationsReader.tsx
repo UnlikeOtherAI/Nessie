@@ -40,7 +40,10 @@ const noAgents = new Map<string, AgentRecord>()
 const dateLabel = (iso: string, language: string): string =>
   new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
 
-const ConversationFeed = ({ member, conversation }: { member: SupervisedMember; conversation: SupervisedConversation }) => {
+const ConversationFeed = ({ member, conversation }: {
+  member: SupervisedMember
+  conversation: SupervisedConversation
+}) => {
   const { copy, language } = useSupervisionCopy()
   const { token, me } = useAuthSession()
   const query = useSupervisedConversationMessages(member.userId, conversation.threadId)

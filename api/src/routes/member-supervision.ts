@@ -53,7 +53,9 @@ type MemberSupervisionRouteDeps = Pick<RouteDeps, 'prisma' | 'requireActorContex
 const UserParamsSchema = z.object({ userId: z.string().uuid() })
 const ThreadParamsSchema = UserParamsSchema.extend({ threadId: z.string().uuid() })
 const ChannelParamsSchema = z.object({ channelId: z.string().uuid() })
-const SupervisedMessagesQuerySchema = ListThreadMessagesQuerySchema.pick({ before: true, limit: true, rootMessageId: true })
+const SupervisedMessagesQuerySchema = ListThreadMessagesQuerySchema.pick({
+  before: true, limit: true, rootMessageId: true,
+})
 
 const REFUSAL_MESSAGES = {
   administrator: 'Owners and admins are never supervised.',
@@ -269,7 +271,8 @@ export const registerMemberSupervisionRoutes = (
     })]
     const readableBySupervisors = supervised.length > 0 && await prisma.channel.count({ where: {
       id: channel.id,
-      OR: supervised.map((memberUserId) => buildSupervisedConversationChannelWhere({ organizationId, teamId, memberUserId })),
+      OR: supervised.map((memberUserId) =>
+        buildSupervisedConversationChannelWhere({ organizationId, teamId, memberUserId })),
     } }) > 0
     return createApiResponse(ChannelSupervisionSchema.parse({ readableBySupervisors }))
   })
