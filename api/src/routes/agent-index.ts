@@ -72,7 +72,9 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps) 
         includeSystemManaged: true, sourceActor: actorContext,
       }, listQuery.listTab, { ...listQuery, q: listQuery.q || undefined,
         catalogue: listQuery.projection !== 'list-row' }, readPreparedActorHumanEntitlements(actorContext))
-      const owners = await hydrateAgentOwnerNames(deps, actorContext, page.data, listQuery.projection === 'list-row')
+      // Catalogue records or list rows: one array of either, so the owner projection keeps both shapes.
+      const pageRows: Array<(typeof page.data)[number]> = page.data
+      const owners = await hydrateAgentOwnerNames(deps, actorContext, pageRows, listQuery.projection === 'list-row')
       if (listQuery.listTab !== 'all' || listQuery.projection !== 'list-row') {
         return createApiResponse(AgentCatalogueRecordSchema.array().parse(owners), page.meta)
       }
