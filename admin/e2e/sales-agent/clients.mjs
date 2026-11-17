@@ -213,7 +213,8 @@ export const walkAlerts = async (h, state) => {
   ]) await page.getByText(line, { exact: false }).first().waitFor()
   await h.shot('alerts', 'page')
   const bell = page.locator('button[title="Alerts"]').first()
-  if (await bell.isVisible().catch(() => false)) {
+  // A phone reaches the same rows on the Alerts page; its bell sits under the page.
+  if (h.viewport === 'desktop' && await bell.isVisible().catch(() => false)) {
     await bell.click()
     await page.getByRole('dialog').or(page.locator('[role="menu"]')).getByText('hot lead', { exact: false }).first()
       .waitFor()
