@@ -9,7 +9,8 @@ import {
   type WebSearchOutput,
 } from './builtin-handlers/index.js'
 import { postWebSearchCard } from './web-search-card.js'
-import { readPublicWebPage, previewWebPage } from './web-page-reader.js'
+import { readPublicWebPage, previewWebPage, WebPageStatusError } from './web-page-reader.js'
+import { PRIVATE_SOURCE_NOTE } from './web-gathering-catalog.js'
 import { MAX_TOOL_RESULT_CHARS, truncate } from './tool-util.js'
 import type {
   BuiltinToolRuntimeContext,
@@ -85,10 +86,26 @@ export const collectWebFetchResult = async (rawUrl: string, signal?: AbortSignal
     const truncated = page.responseTruncated || page.text.length > MAX_TOOL_RESULT_CHARS
     return { ...page, content: page.text.slice(0, MAX_TOOL_RESULT_CHARS), truncated }
   } catch (error) {
-    if (error instanceof Error) throw new HttpFetchError(error.message)
+    if (error instanceof Error) {
+      throw new HttpFetchError(error.message, error instanceof WebPageStatusError ? error.status : undefined)
+    }
     throw error
   }
 }
+
+/** Statuses a private page commonly answers with, rather than a page that is truly gone. */
+const PRIVATE_SOURCE_STATUSES: ReadonlySet<number> = new Set([401, 403, 404])
+
+/**
+ * Whether a failed fetch may point the agent at a connection: only on the
+ * requesting person's live turn, and only when both app tools are admitted.
+ * A confined or unattended run keeps the bare error.
+ */
+const canOfferConnection = (
+  context: Pick<BuiltinToolRuntimeContext, 'resolvedBuiltinToolIds' | 'run'>,
+): boolean => context.run.interactive === true
+  && context.resolvedBuiltinToolIds?.has('app_search') === true
+  && context.resolvedBuiltinToolIds.has('app_connect_request')
 
 const selectDocumentPath = async (prompt: string): Promise<string | null> => {
   const explicitPathMatch = prompt.match(/\bdocs\/[A-Za-z0-9._/-]+\.md\b/)
@@ -146,8 +163,20 @@ export const runDocumentReadTool = async (prompt: string): Promise<ToolExecution
   }
 }
 
-export const runWebFetchTool = async (url: string, signal?: AbortSignal): Promise<ToolExecutionResult> => {
-  const result = await collectWebFetchResult(url, signal)
+export const runWebFetchTool = async (
+  context: Pick<BuiltinToolRuntimeContext, 'resolvedBuiltinToolIds' | 'run' | 'signal'>,
+  url: string,
+): Promise<ToolExecutionResult> => {
+  let result: Awaited<ReturnType<typeof collectWebFetchResult>>
+  try {
+    result = await collectWebFetchResult(url, context.signal)
+  } catch (error) {
+    if (error instanceof HttpFetchError && error.status !== undefined
+      && PRIVATE_SOURCE_STATUSES.has(error.status) && canOfferConnection(context)) {
+      throw new HttpFetchError(`${error.message} ${PRIVATE_SOURCE_NOTE}`, error.status)
+    }
+    throw error
+  }
   return {
     inputSummary: result.url,
     outputPreview: previewWebPage(result),
