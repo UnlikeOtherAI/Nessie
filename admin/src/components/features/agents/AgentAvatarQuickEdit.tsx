@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { AGENT_AVATAR_PRESETS, type AgentAvatarPreset } from '@nessie/schemas'
 import type { DragEvent } from 'react'
 import type { AgentRecord } from '../../../lib/api-client'
-import {
-  SETTING_KEYS,
-  settingFor,
-  useScopedSettings,
-  useWriteScopedSetting,
-} from '../../../facades/settings/hooks'
+import { SETTING_KEYS, settingFor, useScopedSettings } from '../../../facades/settings/hooks'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { Select } from '../../shared/FormControls'
+import { FormField } from '../../shared/FormField'
+import { AGENT_PORTRAITS_PATH, portraitStyleInForce, portraitStyleName } from '../agent-portraits/portrait-styles'
 import { ScopedSettingGate } from '../settings/ScopedSettingGate'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { AgentAvatar, agentAvatarPx } from '../../shared/AgentAvatar'
@@ -68,14 +67,17 @@ export const AgentAvatarQuickEdit = ({
   size = 'lg',
 }: AgentAvatarQuickEditProps) => {
   const { t } = useTranslation('agents')
+  const { t: settingsT } = useTranslation('settings')
   const displayName = agentDisplayName(agent, t)
-  const { token } = useAuthSession()
+  const { me, token } = useAuthSession()
+  const openRoute = useOpenRoute()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [open, setOpen] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [generated, setGenerated] = useState<GeneratedAgentAvatar | null>(null)
   const [prompt, setPrompt] = useState('')
-  const [style, setStyle] = useState('')
+  // Another house style for this one portrait; null draws in the style in force.
+  const [oneOff, setOneOff] = useState<AgentAvatarPreset | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
   const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false)
   const avatarChanges = useAgentAvatarChanges(
@@ -86,24 +88,23 @@ export const AgentAvatarQuickEdit = ({
       systemPrompt: agent.systemPrompt ?? '',
     },
   )
-  // The style the server will draw in whether this dialog mentions it or not —
-  // it is the same setting the Agent Designer reads in chat — so the control
-  // that owns it belongs where a person stands when they wonder why a portrait
-  // came out the way it did.
-  const styleSettings = useScopedSettings('user', [SETTING_KEYS.agentAvatarStyle])
+  // The style is the team's (Appearance › Agent portraits), resolved for this
+  // person with their team passed down so the middle of the cascade reaches
+  // them. The dialog shows which style a drawing will come out in, lets this
+  // one portrait take another house style, and points at the page that owns
+  // the choice. A level above that locked the style greys the control: the
+  // server ignores a one-off style then, and offering it would be a lie.
+  const styleSettings = useScopedSettings('user', [SETTING_KEYS.agentAvatarStyle], me?.context.teamId ?? null)
   const styleSetting = settingFor(styleSettings.data, SETTING_KEYS.agentAvatarStyle)
-  const rememberedStyle = typeof styleSetting?.value === 'string' ? styleSetting.value : ''
-  const writeStyle = useWriteScopedSetting()
-  useEffect(() => {
-    setStyle(rememberedStyle)
-  }, [rememberedStyle])
+  const styleInForce = portraitStyleInForce(styleSetting)
+  const styleLocked = styleSetting?.canEdit === false
 
   const hasCustom = Boolean(agent.avatarAttachmentId)
   const close = () => {
     setOpen(false)
     setGenerated(null)
     setPrompt('')
-    setStyle(rememberedStyle)
+    setOneOff(null)
     setFileError(null)
     setRemoveConfirmOpen(false)
   }
@@ -121,28 +122,16 @@ export const AgentAvatarQuickEdit = ({
 
   const handleGenerate = async () => {
     setFileError(null)
-    // Saved BEFORE the generation, because the style is resolved server-side:
-    // the picture this press produces is drawn in whatever is stored, so a
-    // style typed here that had not landed yet would be ignored and then
-    // silently applied to the next one.
-    const trimmed = style.trim()
-    if (styleSetting?.canEdit !== false && trimmed !== rememberedStyle) {
-      try {
-        await writeStyle.mutateAsync({
-          key: SETTING_KEYS.agentAvatarStyle,
-          locked: false,
-          scope: 'user',
-          value: trimmed || null,
-        })
-      } catch (styleError) {
-        setFileError(
-          formErrorMessage(styleError, t('avatar.saveStyleFailed')),
-        )
-        return
-      }
-    }
-    const preview = await avatarChanges.generate(prompt)
+    const preview = await avatarChanges.generate(
+      prompt,
+      oneOff && !styleLocked ? { preset: oneOff } : undefined,
+    )
     if (preview) setGenerated(preview)
+  }
+
+  const openPortraitSettings = () => {
+    close()
+    openRoute(AGENT_PORTRAITS_PATH)
   }
 
   const handleUseGenerated = async () => {
@@ -217,23 +206,39 @@ export const AgentAvatarQuickEdit = ({
             </div>
           ) : (
             <div className="w-full space-y-3">
-              <ScopedSettingGate setting={styleSetting}>
-                <label className="block space-y-1">
-                  <span className="text-sm font-medium text-[color:var(--tx2)]">
-                    {t('avatar.style')}
-                  </span>
-                  <input
-                    className="admin-input w-full"
-                    onChange={(event) => setStyle(event.target.value)}
-                    placeholder={t('avatar.stylePlaceholder')}
-                    type="text"
-                    value={style}
-                  />
-                  <span className="block text-xs text-[color:var(--tx3)]">
-                    {t('avatar.styleHelp')}
-                  </span>
-                </label>
-              </ScopedSettingGate>
+              <div className="grid gap-1.5">
+                <ScopedSettingGate setting={styleSetting}>
+                  <FormField label={t('avatar.style')}>
+                    <Select
+                      onChange={(event) => setOneOff(
+                        AGENT_AVATAR_PRESETS.find((preset) => preset === event.target.value) ?? null,
+                      )}
+                      value={oneOff ?? ''}
+                    >
+                      <option value="">
+                        {t(styleSetting?.setAtScope === 'user' ? 'avatar.ownStyleOption'
+                          : styleSetting?.setAtScope === 'organization' ? 'avatar.organisationStyleOption'
+                            : 'avatar.teamStyleOption', {
+                          style: portraitStyleName(styleInForce, settingsT),
+                        })}
+                      </option>
+                      {AGENT_AVATAR_PRESETS.filter((preset) => preset !== styleInForce.preset).map((preset) => (
+                        <option key={preset} value={preset}>{portraitStyleName(preset, settingsT)}</option>
+                      ))}
+                    </Select>
+                  </FormField>
+                </ScopedSettingGate>
+                <p className="text-xs text-[color:var(--tx3)]">
+                  {t(styleLocked ? 'avatar.lockedHelp' : 'avatar.oneOffHelp')}{' '}
+                  <button
+                    className="text-[color:var(--lnk)] hover:underline"
+                    onClick={openPortraitSettings}
+                    type="button"
+                  >
+                    {t('avatar.openTeamStyle')}
+                  </button>
+                </p>
+              </div>
               <input
                 aria-label={t('avatar.describe')}
                 className="admin-input w-full"
@@ -251,7 +256,7 @@ export const AgentAvatarQuickEdit = ({
               <div className="flex gap-2">
                 <button
                   className="admin-button admin-button-primary flex-1 gap-1.5"
-                  disabled={avatarChanges.busy || writeStyle.isPending}
+                  disabled={avatarChanges.busy}
                   onClick={() => void handleGenerate()}
                   type="button"
                 >
@@ -274,6 +279,7 @@ export const AgentAvatarQuickEdit = ({
                   {t('avatar.upload')}
                 </button>
               </div>
+              <p className="text-xs text-[color:var(--tx3)]">{t('avatar.costNote')}</p>
             </div>
           )}
 
