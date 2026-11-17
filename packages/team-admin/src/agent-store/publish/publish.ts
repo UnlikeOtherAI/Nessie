@@ -5,6 +5,8 @@ import type { AgentListingCounts, AgentStoreAudience, AuthorizedActionContext } 
 import { alertReviewersOfSubmission } from '../alerts.js'
 import { publishAudiencesFor, type AgentStoreAuthorityDeps } from '../authority.js'
 import { parseListingCounts } from '../catalogue/presenter.js'
+import { enqueuePortraitDraws, portraitJobOrigin } from '../../agent-portrait-redraw.js'
+import { missingListingPresets } from '../../agent-portrait-stock.js'
 import { AgentSnapshotConfigSchema } from '../snapshot-config.js'
 import { evaluatePublishGate, lockEditableVersion } from './gate.js'
 import { countsOfItems, loadManagedVersion } from './version-rows.js'
@@ -43,11 +45,17 @@ export const clearOriginals = async (tx: Prisma.TransactionClient, versionId: st
  * this one is `published`; excluded items are deleted and the listing takes
  * the version's words, audience, picture and pointer. Shared by a direct
  * publish and a reviewer's approval, which passes who approved it.
+ *
+ * Listing also asks for the listing's stock portraits in every house style it
+ * lacks (docs/standards/agent-portraits.md), drawn in the background and paid
+ * by whoever listed it: the publishing team, or the reviewer's for a public
+ * listing.
  */
 export const listVersionInTransaction = async (
   tx: Prisma.TransactionClient,
   input: {
     gateDigest: string
+    listedBy: AuthorizedActionContext
     listingId: string
     review?: { reviewedByUserId: string }
     versionId: string
@@ -119,6 +127,16 @@ export const listVersionInTransaction = async (
     },
     where: { id: input.listingId },
   })
+  const billingTeamId = input.listedBy.tenant.teamId
+  if (billingTeamId) {
+    const origin = portraitJobOrigin(input.listedBy)
+    await enqueuePortraitDraws(tx, {
+      billing: { organizationId: input.listedBy.tenant.organizationId, teamId: billingTeamId, ...(origin ? { origin } : {}) },
+      requestId: input.listedBy.actionContext.requestId,
+      targets: (await missingListingPresets(tx, input.listingId))
+        .map((preset) => ({ kind: 'listing' as const, listingId: input.listingId, preset })),
+    })
+  }
   return counts
 }
 
@@ -155,7 +173,9 @@ export const publishOrSubmitVersion = async (
     })
     const review = current.audience === 'global' || liveListing.requiresReview
     if (!review) {
-      const counts = await listVersionInTransaction(tx, { gateDigest: gate.digest, listingId: listing.id, versionId })
+      const counts = await listVersionInTransaction(tx, {
+        gateDigest: gate.digest, listedBy: actor, listingId: listing.id, versionId,
+      })
       await auditAgentStoreMutation(tx, actor, 'agent_listing.published', listing.id, {
         audience: current.audience, counts, gateDigest: gate.digest, number: current.number, versionId,
       })

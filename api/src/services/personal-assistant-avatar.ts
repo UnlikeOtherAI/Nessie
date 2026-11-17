@@ -7,7 +7,12 @@ import type {
   ModelClient,
 } from '@nessie/runtime'
 import { attributionFromActorContext } from '@nessie/runtime'
-import { AgentAvatarGenerationError, generateAgentAvatar } from '@nessie/team-admin'
+import {
+  AgentAvatarGenerationError,
+  generateAgentAvatar,
+  generatedAvatarFields,
+  resolveAgentAvatarStyleSafely,
+} from '@nessie/team-admin'
 
 const PERSONAL_ASSISTANT_AVATAR_PURPOSE = [
   'A private personal AI assistant that helps its owner organise work,',
@@ -74,6 +79,9 @@ export const ensurePersonalAssistantAvatar = async (input: {
     fileService: input.fileService,
     ledgerIdentity: input.ledgerIdentity,
     modelClient: input.modelClient,
+    // The assistant serves the whole organisation, so it follows the
+    // organisation's portrait style rather than any one team's.
+    style: await resolveAgentAvatarStyleSafely(input.prisma, { organizationId: input.organizationId }),
   })
 
   const published = await input.prisma.agent.updateMany({
@@ -81,10 +89,7 @@ export const ensurePersonalAssistantAvatar = async (input: {
       avatarAttachmentId: null,
       id: agent.id,
     },
-    data: {
-      avatarAttachmentId: generated.avatarAttachmentId,
-      avatarBackgroundColor: generated.avatarBackgroundColor,
-    },
+    data: generatedAvatarFields(generated),
   })
   if (published.count > 0) {
     return

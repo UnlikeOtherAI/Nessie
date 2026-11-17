@@ -2,7 +2,7 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 /**
  * The portrait pair of the agent-administration verbs — `agent_avatar_generate`
- * draws a replacement in a named style, `agent_avatar_update` sets one — split
+ * draws a replacement in the team's style (or a one-off other one), `agent_avatar_update` sets one — split
  * out of `builtin-agent-tools.ts` because that file is at the cap. Spliced back
  * into `AGENT_ADMIN_TOOL_DEFINITIONS` at the same position, so definition order
  * (which the deferred toolset's promotion walk follows) is unchanged.
@@ -11,30 +11,39 @@ export const AGENT_AVATAR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'agent_avatar_generate',
     category: 'agents',
-    summary: 'Draw an agent a new portrait in a named style.',
+    summary: 'Draw an agent a new portrait.',
     label: 'Generate Agent Avatar',
     personalAssistantOnly: true,
     identityDelegatedOnly: true,
     description:
       'Generate a portrait for an agent and set it, the same billed generation '
-      + 'the avatar dialog runs. Every agent already gets one when it is '
-      + 'created, so this is for a person who wants a different look. `style` '
-      + 'is the look their portraits are drawn in — "cartoon", "photoreal", '
-      + '"flat vector", whatever words they used — and is REMEMBERED as their '
-      + 'preference for every portrait after this one, so pass it only when '
-      + 'they have said what they like; omit it to use the style they already '
-      + 'chose. `instructions` describe this one picture ("give her a hard '
-      + 'hat") and are forgotten afterwards. Follows the same edit authority as '
-      + 'agent_update.',
+      + 'the avatar dialog runs, charged to the team. Every agent already gets '
+      + 'one when it is created, so this is for a person who wants a different '
+      + 'look. Portraits follow the team's portrait style, which owners and '
+      + 'admins choose in the team's settings. Pass `style` only to draw this '
+      + 'one portrait in another style the person asked for; it is not '
+      + 'remembered, and a locked team style wins. `instructions` describe this '
+      + 'one picture ("give her a hard hat"). Follows the same edit authority '
+      + 'as agent_update.',
     parameters: {
       type: 'object',
       properties: {
         agentId: { type: 'string', description: 'The agent to draw.' },
         style: {
-          type: 'string',
+          type: 'object',
           description:
-            'The durable look, in the person’s own words. Remembered as their '
-            + 'preference. Omit to keep the style they already chose.',
+            'This portrait only, in another style than the team's. A house '
+            + 'style: { "preset": "friendly-professionals" | "woodland-guides" | '
+            + '"retro-helpers" | "enchanted-desk" | "little-nessies" }; or the '
+            + 'person's own words: { "preset": "custom", "custom": "<their words>" }.',
+          properties: {
+            preset: {
+              type: 'string',
+              enum: ['friendly-professionals', 'woodland-guides', 'retro-helpers', 'enchanted-desk', 'little-nessies', 'custom'],
+            },
+            custom: { type: 'string', description: 'Required with preset "custom", at most 200 characters.' },
+          },
+          required: ['preset'],
         },
         instructions: {
           type: 'string',

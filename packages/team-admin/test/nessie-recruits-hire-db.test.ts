@@ -4,8 +4,10 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import { readCanonicalAgentCore, readPortableAgentSkillPolicy } from '@nessie/knowledge'
-import { BUILTIN_TOOL_DEFINITIONS, createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
-import type { NessieRecruitSetupItem } from '@nessie/schemas'
+import {
+  BUILTIN_TOOL_DEFINITIONS, createUoaHumanAdmission, prepareActorHumanAuthority, writeScopedSetting,
+} from '@nessie/runtime'
+import { AGENT_AVATAR_STYLE_SETTING_KEY, type NessieRecruitSetupItem } from '@nessie/schemas'
 
 import {
   deleteAgent,
@@ -103,10 +105,43 @@ const withRecruitDeps = async (
 const item = <K extends NessieRecruitSetupItem['kind']>(items: readonly NessieRecruitSetupItem[], kind: K) =>
   items.find((entry): entry is Extract<NessieRecruitSetupItem, { kind: K }> => entry.kind === kind)
 
+dbTest('a hire in a house style copies the recruit\'s stock portrait and draws nothing', async () => {
+  await withPublisher('recruit-stock', async (prisma, seed) => {
+    await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {
+      let renders = 0
+      deps.avatarGeneration = {
+        config: { apiKey: 'lk_portrait_fixture', baseUrl: 'https://ledger.unlikeotherai.com/v1/openai' },
+        imageRequest: async () => { renders++; return new Response('unused', { status: 500 }) },
+        ledgerIdentity: null,
+        modelClient: { chatResult: async () => { renders++; return { text: 'unused' } } },
+      }
+      await writeScopedSetting(prisma, {
+        key: AGENT_AVATAR_STYLE_SETTING_KEY, locked: false, organizationId: seed.organization.id,
+        scope: 'team', teamId: seed.teamA.id, updatedByUserId: seed.owner.id, value: { preset: 'woodland-guides' },
+      })
+      const hired = await hireNessieRecruit(prisma, deps, seed.actor(seed.owner.id, 'member', seed.teamA.id), KEY)
+      const agent = await prisma.agent.findUniqueOrThrow({ where: { id: hired.agentId } })
+      assert.ok(agent.avatarAttachmentId)
+      assert.equal(agent.avatarOrigin, 'stock')
+      assert.deepEqual(agent.avatarStyle, { preset: 'woodland-guides' })
+      assert.equal(agent.avatarBackgroundColor, '#D9F0D3')
+      const stored = await prisma.attachment.findUniqueOrThrow({ where: { id: agent.avatarAttachmentId } })
+      assert.equal(stored.organizationId, seed.organization.id)
+      assert.equal(stored.mime, 'image/webp')
+      assert.equal(renders, 0, 'a stock portrait costs the team nothing')
+    }))
+  })
+})
+
 for (const succeeds of [true, false]) {
-  dbTest(`a fresh hire requests a team-billed portrait; provider success=${succeeds}`, async () => {
+  dbTest(`a fresh hire in the Custom style requests a team-billed portrait; provider success=${succeeds}`, async () => {
     await withPublisher('recruit-portrait', async (prisma, seed) => {
       await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {
+        await writeScopedSetting(prisma, {
+          key: AGENT_AVATAR_STYLE_SETTING_KEY, locked: false, organizationId: seed.organization.id,
+          scope: 'team', teamId: seed.teamA.id, updatedByUserId: seed.owner.id,
+          value: { custom: 'tiny felt puppets', preset: 'custom' },
+        })
         let renders = 0
         const failures: unknown[] = []
         deps.avatarGeneration = {
@@ -136,6 +171,7 @@ for (const succeeds of [true, false]) {
         const hired = await hireNessieRecruit(prisma, deps, actor, KEY)
         const agent = await prisma.agent.findUniqueOrThrow({ where: { id: hired.agentId } })
         assert.equal(Boolean(agent.avatarAttachmentId), succeeds)
+        assert.equal(agent.avatarOrigin, succeeds ? 'generated' : null)
         assert.equal(failures.length, succeeds ? 0 : 1)
         assert.equal((await hireNessieRecruit(prisma, deps, actor, KEY)).created, false)
         assert.equal(renders, 1, 'reopening a hired agent never incurs another image charge')
