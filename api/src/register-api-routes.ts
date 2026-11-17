@@ -41,6 +41,7 @@ import { registerAppsRegistryRoutes } from './routes/apps-registry.js'
 import { registerBrowserCloudRoutes } from './routes/browser-cloud.js'
 import { registerBrowserCookieImportRoutes } from './routes/browser-cookie-imports.js'
 import { registerScopedSettingsRoutes } from './routes/scoped-settings.js'
+import { registerTeamCalendarRoutes } from './routes/team-calendar.js'
 import { registerLocalInferenceRoutes } from './routes/local-inference.js'
 import { registerAgentCardRoutes } from './routes/agent-cards.js'
 import { registerApprovalRoutes } from './routes/approvals.js'
@@ -442,6 +443,7 @@ export const registerApiRoutes = (
   registerAgentCardRoutes(app, { ...deps, dashboardCredentials })
   registerBrowserCloudRoutes(app, { ...deps, dashboardCredentials })
   registerScopedSettingsRoutes(app, deps)
+  registerTeamCalendarRoutes(app, deps)
   registerModelTierRoutes(app, deps)
   registerModelTierPlanRoutes(app, deps)
   registerPlatformSkillRoutes(app, deps)

@@ -1,7 +1,11 @@
 import { createHash, randomBytes } from 'node:crypto'
 
 import type { FastifyRequest } from 'fastify'
-import type { CommsProvider } from '@nessie/schemas'
+import {
+  DEFAULT_MICROSOFT_CAPABILITIES,
+  microsoftScopesForCapabilities,
+  type CommsProvider,
+} from '@nessie/schemas'
 import { hasConnector } from '@nessie/comms-connect'
 
 import { localAdminOrigin } from '../../lib/local-admin.js'
@@ -77,18 +81,12 @@ const COMMS_OAUTH_CONFIG: Partial<Record<CommsProvider, CommsOAuthProviderConfig
     // claims before any connection is persisted.
     authorizeEndpoint: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
     scopeParam: 'scope',
-    scopes: [
-      // Mail.Read supplies message body/bodyPreview for the CommsEvent store.
-      // Mail.Send / Mail.ReadWrite are intentionally absent: this connector
-      // contract owns import, not outbound mail or mailbox mutation.
-      'Mail.Read',
-      // Graph `/me` is the account authority after code exchange.
-      'User.Read',
-      'openid',
-      'profile',
-      'email',
-      'offline_access',
-    ],
+    // The catalog's default, mail import only (`microsoft-capabilities.ts`):
+    // Mail.Read supplies message bodies for the CommsEvent store, and User.Read
+    // lets Graph `/me` prove the account after code exchange. Mail.Send and
+    // Mail.ReadWrite are intentionally absent: this connector imports mail.
+    // Calendar is asked for by naming its capability on `/start`.
+    scopes: microsoftScopesForCapabilities(DEFAULT_MICROSOFT_CAPABILITIES),
     usePkce: true,
     useNonce: true,
     extraParams: { response_type: 'code' },
