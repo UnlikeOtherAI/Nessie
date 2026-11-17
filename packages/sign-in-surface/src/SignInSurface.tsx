@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 export type SignInSurfaceProps = {
   /** The product mark, already sized: an `<img className="signin-wordmark-mark">`. */
   logo: ReactNode
+  /** Written beside the mark. Empty when the logo already carries the name. */
   productName: string
   /** The one line above the action. */
   title: ReactNode
@@ -59,7 +60,7 @@ export const SignInSurface = ({
         <div className="signin-column">
           <span className="signin-wordmark">
             {logo}
-            <span>{productName}</span>
+            {productName ? <span>{productName}</span> : null}
           </span>
           <h1 className="signin-title">{title}</h1>
           {lede ? <p className="signin-lede">{lede}</p> : null}
