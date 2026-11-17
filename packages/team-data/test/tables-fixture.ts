@@ -67,7 +67,7 @@ export const tablesFixture = async (t: TestContext, limits: Partial<TableLimits>
     setNow: (next: Date) => { clock = next },
     /** A user row the test owns, dropped afterwards. */
     user: async () => {
-      const user = await prisma.user.create({ data: { email: `${randomUUID()}@tables.test`, name: 'Tables' } })
+      const user = await prisma.user.create({ data: { email: `${randomUUID()}@tables.test`, displayName: 'Tables' } })
       userIds.push(user.id)
       return user
     },

@@ -5,6 +5,8 @@ import {
   createTable, deleteTable, emptyTableBin, getTable, isTeamDataRefusal, listTables, purgeTeamDatabases, readTableBin,
   readTableHistory, removeColumn, resolveTableViewerForUser, updateTable, writeRows,
 } from '../src/index.js'
+import { canModifyProject } from '@nessie/team-admin'
+
 import { dbTest, fakeViewer, tablesFixture } from './tables-fixture.js'
 
 // The history reader, the bin, the daily purge, and who may read a table.
@@ -77,7 +79,7 @@ dbTest('a project\'s table is its readers\' only; widening it to the team is a p
   }
   await f.prisma.projectMember.create({ data: { projectId: project.id, userId: member.id } })
   const viewerOf = (userId: string) => resolveTableViewerForUser(f.prisma,
-    { organizationId: f.organization.id, teamId: f.team.id, userId })
+    { organizationId: f.organization.id, teamId: f.team.id, userId }, { canModifyProject })
   const memberViewer = await viewerOf(member.id)
   const outsiderViewer = await viewerOf(outsider.id)
   await createTable(f.deps, memberViewer, { name: 'Team list' })
