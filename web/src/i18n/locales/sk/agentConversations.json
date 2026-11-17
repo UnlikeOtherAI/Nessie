@@ -26,7 +26,24 @@
       "Zdieľaného agenta pridáte do kanála z <strong>Podrobnosti</strong> → <strong>Agenti</strong> kanála. Súkromní agenti pracujú iba v súkromnej konverzácii svojho vlastníka.",
       "Agenta označte <strong>@</strong>, keď sa ho chcete niečo opýtať. V kanáli s ďalšími ľuďmi odpovie vo vlákne pod vašou správou, takže hlavný chat zostane čitateľný; v konverzácii, kde ste len vy, odpovie v hlavnom chate.",
       "Kým agent pracuje na správe, táto správa má reakciu 👀.",
-      "Bez označenia Jev, rozhodovací model Nessie, posúdi, či správa vôbec potrebuje agenta. <strong>Podrobnosti</strong> → <strong>Ako agenti reagujú</strong> nastavujú tieto voľby pre kanál: ktoré reakcie môžu agenti používať a ktoré rozhodnutia vedú k ďalšej práci."
+      "Bez označenia Jev, rozhodovací model Nessie, posúdi, či správa vôbec potrebuje agenta. <strong>Podrobnosti</strong> → <strong>Ako agenti reagujú</strong> nastavujú tieto voľby pre kanál: ktoré reakcie môžu agenti používať a ktoré rozhodnutia vedú k ďalšej práci.",
+      "Keď vás agent označí <strong>@</strong> alebo zverejní kartu, ktorá vás menuje ako toho, kto má odpovedať, dostanete záznam vo svojom zvončeku a rovnaké upozornenie na svoje zariadenia, ako keď vás označí človek. <strong>Nastavenia › Upozornenia › Zmienky</strong> zapína alebo vypína upozornenie na zariadeniach. Zastaví ho aj stlmenie kanála; záznam vo zvončeku zostane."
+    ]
+  },
+  "direct": {
+    "title": "Pracujte so zdieľaným agentom sami",
+    "intro": "Vaša vlastná konverzácia so zdieľaným agentom, ktorú otvoríte tlačidlom <strong>Otvoriť konverzáciu</strong> na jeho stránke, je súkromná. Agent v nej smie používať to, čo smiete používať vy, ak všetko súkromné, čo tam čítal, pochádza od vás.",
+    "items": [
+      "<strong>Výskum.</strong> Z toho, čo ste napísali, môže spustiť výskum, ak smie výskum robiť. Správu si prečítajú iba ľudia, ktorí smú čítať to, z čoho výskum vychádzal.",
+      "<strong>Záznamy klientov.</strong> Ak smie používať záznamy klientov, číta ich ako vy a môže vám uložiť sledovanie záznamu. Záznam zmení, iba keď ste o presne túto zmenu požiadali.",
+      "<strong>Dokumenty, tikety a ďalšie kroky.</strong> Keď o to požiadate presne, môže okomentovať dokument, vytvoriť alebo upraviť tiket, pridať ďalší krok pri klientovi alebo pripraviť správy v Odchádzajúcich."
+    ],
+    "notes": [
+      "To, čo tam agent napíše, je vaše, kým to nezdieľate. Koncept alebo správu vytvorenú z vašej konverzácie čítate vy, nie zvyšok tímu.",
+      "E-mail odtiaľ neodosiela. Odošlite ho sami alebo o to požiadajte agenta v konverzácii projektu.",
+      "Prehliadač tímu odtiaľ nepoužíva.",
+      "Plán, ktorý tam vytvorí, hlási výsledok späť do tej konverzácie.",
+      "V súkromnom kanáli alebo skupinovej konverzácii môžu byť v behu cudzie súkromné slová. Agent ich potom ponechá tam, kde boli napísané, a vyššie uvedené neplatí."
     ]
   },
   "direct": {

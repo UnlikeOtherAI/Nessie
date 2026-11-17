@@ -108,6 +108,30 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       },
     },
     {
+      // A ticket on a board this person watches changed. The writer told only
+      // watchers who may read the project (`resolveBoardWatchRecipients`); the
+      // bell asks the live rows the same question, like every other arm: the
+      // ticket is still there, and its project is still theirs to read — as a
+      // member, or as an organisation owner or admin. This kind had no arm at
+      // all, so every row the watch wrote was invisible to its recipient.
+      kind: 'board_ticket_changed',
+      AND: [
+        { task: { is: {
+          ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId)] } : {}),
+          archivedAt: null,
+          organizationId: input.organizationId,
+          project: { is: { deletedAt: null, organizationId: input.organizationId } },
+        } } },
+        { OR: [
+          alertAdministratorWhere(input),
+          { task: { is: {
+            organizationId: input.organizationId,
+            project: { is: { members: { some: { userId: input.userId } } } },
+          } } },
+        ] },
+      ],
+    },
+    {
       // A schedule that stopped. Revalidated against the trigger's live health
       // exactly as the other kinds revalidate their resource: once somebody
       // repairs it the alert stops surfacing, the same way a completed task's

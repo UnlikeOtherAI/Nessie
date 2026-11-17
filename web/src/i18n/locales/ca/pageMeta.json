@@ -226,6 +226,11 @@
       "navLabel": "Crèdits i facturació",
       "title": "Crèdits i facturació",
       "summary": "Configura els pagaments, convida persones i recupera l’accés."
+    },
+    "peopleGuide": {
+      "navLabel": "Persones",
+      "title": "Persones del teu equip",
+      "summary": "Mira qui hi ha a l’equip, convida algú de nou i gestiona totes les persones de l’organització."
     }
   }
 }

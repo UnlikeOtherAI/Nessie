@@ -110,7 +110,11 @@ Explicit field ownership includes empty overrides. A database trigger records
 same-publication edits and invalidates approval on connection material changes.
 Mapped values retained in public-safe evidence let later publications identify
 unchanged feed-owned fields. Legacy adoption conservatively preserves existing
-values. Seeds skip adopted rows. When material would change, the importer locks
+values. Seeds insert fixed IDs without taking an occupied global public name;
+they never adopt another identity by name. Updates are fenced to unadopted,
+ownerless, instance-global rows at write time, so concurrent adoption retains
+catalog authority. A missing canonical DeepCRM entry is not linked to a product.
+When material would change, the importer locks
 the parent row and recounts instances; its FK lock excludes concurrent account
 creation while checking. Existing accounts freeze inherited transport/auth
 material, so source updates cannot repoint their credentials.

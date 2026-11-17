@@ -24,6 +24,7 @@ import { lockBootstrapInitialization } from '../db/seed.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from '../services/user-session-lock.js'
 import { localAdminOrigin } from './local-admin.js'
 import { parseOriginList } from './server-origin-policy.js'
+import { readTeamHostBaseDomain } from './team-host-base-domain.js'
 import {
   createRequestAdmission,
   getAuthorizationToken,
@@ -93,14 +94,9 @@ export const createServerContext = () => {
     onOperation: createDatabaseOperationObserver({ slowQueryMs: config.database.slowQueryMs }),
   })
 
-  /**
-   * Base domain for team hostnames, e.g. `nessie.works`, so a team lives at
-   * `<team>.<org>.nessie.works`. Unset means this deployment does not route
-   * teams by hostname at all — every existing install, until it opts in.
-   */
-  const teamHostBaseDomain = process.env.NESSIE_TEAM_HOST_BASE_DOMAIN?.trim()
-    .toLowerCase()
-    .replace(/^\.+|\.+$/g, '') || undefined
+  // Unset means this deployment does not route teams by address at all:
+  // every existing install, until it opts in (lib/team-host-base-domain.ts).
+  const teamHostBaseDomain = readTeamHostBaseDomain()
 
   /**
    * The public landing's exact origins, e.g. `https://nessie.works` and

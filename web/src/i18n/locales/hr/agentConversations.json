@@ -26,7 +26,24 @@
       "Dodajte zajedničkog agenta u kanal iz <strong>Pojedinosti</strong> → <strong>Agenti</strong> tog kanala. Privatni agenti rade samo u privatnom razgovoru svog vlasnika.",
       "Spomenite agenta s <strong>@</strong> da ga nešto pitate. U kanalu s drugim ljudima odgovara u niti odgovora ispod vaše poruke, pa glavni razgovor ostaje čitljiv; u razgovoru samo s vama odgovara u glavnom razgovoru.",
       "Dok radi na nekoj poruci, ona dobiva reakciju 👀.",
-      "Bez spominjanja Jev, Nessieov model odlučivanja, procjenjuje treba li poruci uopće agent. <strong>Pojedinosti</strong> → <strong>Kako agenti odgovaraju</strong> postavlja te izbore za kanal: koje reakcije agenti smiju koristiti i koje odluke vode do daljnjeg rada."
+      "Bez spominjanja Jev, Nessieov model odlučivanja, procjenjuje treba li poruci uopće agent. <strong>Pojedinosti</strong> → <strong>Kako agenti odgovaraju</strong> postavlja te izbore za kanal: koje reakcije agenti smiju koristiti i koje odluke vode do daljnjeg rada.",
+      "Kad vas agent spomene s <strong>@</strong> ili objavi karticu koja vas imenuje da odgovorite, dobivate stavku u svom zvonu i istu obavijest na svojim uređajima kao kad vas spomene osoba. <strong>Postavke › Obavijesti › Spominjanja</strong> uključuje ili isključuje obavijest na uređajima. Zaustavlja je i utišavanje kanala; stavka u zvonu ostaje."
+    ]
+  },
+  "direct": {
+    "title": "Razgovarajte s dijeljenim agentom sami",
+    "intro": "Vaš vlastiti razgovor s dijeljenim agentom, koji otvarate gumbom <strong>Otvori razgovor</strong> na njegovoj stranici, privatan je. U njemu agent smije koristiti ono što i vi sami smijete koristiti, sve dok sve privatno što je tamo pročitao potječe od vas.",
+    "items": [
+      "<strong>Istraživanja.</strong> Može pokrenuti istraživanje iz onoga što ste napisali, ako smije provoditi istraživanja. Izvješće mogu čitati samo osobe koje smiju čitati ono na čemu se istraživanje temeljilo.",
+      "<strong>Zapisi klijenata.</strong> Ako smije koristiti zapise klijenata, čita ih kao vi i može za vas spremiti praćenje zapisa. Zapis mijenja samo kad ste zatražili upravo tu promjenu.",
+      "<strong>Dokumenti, zadaci i sljedeći koraci.</strong> Kad zatražite upravo to, može komentirati dokument, stvoriti ili ažurirati zadatak, dodati sljedeći korak klijenta ili pripremiti poruke u odlaznoj pošti."
+    ],
+    "notes": [
+      "Ono što agent tamo napiše vaše je dok to ne podijelite. Nacrt ili izvješće nastalo iz vašeg razgovora čitate vi, a ne ostatak tima.",
+      "Odande ne šalje e-poštu. Pošaljite je sami ili zamolite agenta u razgovoru projekta.",
+      "Odande ne koristi preglednik tima.",
+      "Raspored koji tamo napravi javlja rezultate natrag u taj razgovor.",
+      "U privatnom kanalu ili grupnom razgovoru u pokretanju mogu biti tuđe privatne riječi. Agent ih tada ostavlja tamo gdje su napisane i gore navedeno ne vrijedi."
     ]
   },
   "direct": {

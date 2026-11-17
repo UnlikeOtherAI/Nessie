@@ -31,6 +31,12 @@ export type AuthProviderDescriptor = {
   providerId: string
   type: string
   url?: string
+  /**
+   * The registered redirect a browser asks for so that a team's sign-in
+   * finishes on the team's own address, and the domain the pending sign-in is
+   * kept on for that round trip. Absent when the deployment has no team addresses.
+   */
+  teamSignIn?: { redirectUri: string; cookieDomain: string }
 }
 
 export type BootstrapModeResponse = {

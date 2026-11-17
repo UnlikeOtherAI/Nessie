@@ -1,0 +1,80 @@
+{
+  "intro": "Kişiler, içinde çalıştığınız ekipte kimlerin olduğunu gösterir. Buradan yeni birini davet edebilir ve henüz yanıtlanmamış davetleri takip edebilirsiniz. Kuruluş sahipleri ve yöneticileri aynı sayfada kuruluştaki herkesi de yönetir.",
+  "sections": {
+    "where": {
+      "title": "Nerede bulunur",
+      "items": [
+        "Sol menüde <strong>Yönetici</strong> → <strong>Kişiler</strong>.",
+        "<strong>Yönetici</strong> → <strong>Genel Bakış</strong>: bekleyen davetler olduğunda, satırları Kişiler sayfasını <strong>Bekleyen davetler</strong> sekmesinde açar."
+      ],
+      "after": [
+        "Sayfa her zaman içinde çalıştığınız ekibi gösterir. Başka bir ekibin kişilerini görmek için ekip değiştiriciyle o ekibe geçin ve Kişiler'i yeniden açın."
+      ]
+    },
+    "team": {
+      "title": "Ekibinizde kimlerin olduğunu görün",
+      "text": [
+        "<strong>Üyeler</strong>, ekipteki herkesi e-posta adresi ve ekipteki rolüyle listeler."
+      ],
+      "steps": [
+        "Birine basarak onu açın.",
+        "<strong>Rol</strong> alanını değiştirin ya da <strong>Ekipten çıkar</strong> düğmesine basın. Kişi yalnızca bu ekipten ayrılır; diğer ekipleri etkilenmez."
+      ],
+      "after": [
+        "Bu denetimleri yalnızca ekibin üyelerini değiştirmenize izin verildiğinde görürsünüz."
+      ]
+    },
+    "invite": {
+      "title": "Birini davet edin",
+      "steps": [
+        "<strong>Kişi davet et</strong> düğmesine basın.",
+        "<strong>Kuruluşunuzdan</strong> seçeneğini seçip bir ad arayın ya da <strong>E-postayla davet et</strong> seçeneğini seçip adresi girin.",
+        "Kişiyi seçin ya da <strong>Daveti gönder</strong> düğmesine basın. Kuruluşunuzda olan biri hemen ekibe katılır. Yeni biri ekibe katılmak için bağlantı içeren bir e-posta alır."
+      ],
+      "after": [
+        "Davet, kabul edilene kadar <strong>Bekleyen davetler</strong> listesinde kalır. Orada açıp <strong>Yeniden gönder</strong> ya da <strong>Daveti iptal et</strong> düğmesine basabilirsiniz.",
+        "Yeni bir kişi için ücretli koltuk gerekir. Bkz. <billing>Koltuklar ve davetler</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Kuruluştaki herkesi yönetin",
+      "text": [
+        "Kuruluş sahipleri ve yöneticileri bir sekme daha alır: <strong>Kuruluştaki herkes</strong>. Burada her kişi, kuruluş rolü ve üye olduğu ekiplerle listelenir."
+      ],
+      "steps": [
+        "<strong>Kuruluştaki herkes</strong> sekmesini açın ve bir kişiye basın.",
+        "<strong>Kuruluş rolü</strong> alanını değiştirin ya da ekiplerini <strong>Ekip erişimi</strong> altında seçin.",
+        "Tüm ekiplere erişimini durdurmak için <strong>Kuruluşta devre dışı bırak</strong> düğmesine basın. Daha sonra yeniden etkinleştirebilirsiniz."
+      ],
+      "after": [
+        "Sahipler ve yöneticiler için <strong>Bekleyen davetler</strong>, kuruluştaki her ekibin davetlerini, her birinde ekibin adıyla birlikte listeler."
+      ]
+    },
+    "inactive": {
+      "title": "Etkin olmayan kişileri göster",
+      "text": [
+        "Erişimi duraklatılmış kişiler listelerde yer almaz. Bunları görmek için sekme satırının sonundaki <strong>Etkin olmayanları göster</strong> anahtarını, <strong>Üyeler</strong> ya da <strong>Kuruluştaki herkes</strong> sekmesinde açın. Liste, etkin kişiler yerine devre dışı bırakılmış kişileri gösterir.",
+        "Bir kişiye erişimini geri vermek için sahip ya da yönetici anahtarı açar, kişiyi <strong>Kuruluştaki herkes</strong> sekmesinde açar ve <strong>Kuruluşta yeniden etkinleştir</strong> düğmesine basar."
+      ]
+    },
+    "words": {
+      "title": "Sözcüklerin anlamı",
+      "items": [
+        "<strong>Üyeler</strong> — çalıştığınız ekibin üyeleri.",
+        "<strong>Bekleyen davetler</strong> — henüz kimse tarafından kabul edilmemiş davetler.",
+        "<strong>Kuruluştaki herkes</strong> — her ekipteki her kişi. Yalnızca sahipler ve yöneticiler.",
+        "<strong>Etkin olmayanları göster</strong> — etkin kişiler yerine devre dışı bırakılmış kişileri listeler.",
+        "<strong>Devre dışı</strong> — yeniden etkinleştirilene kadar kişi kuruluştaki hiçbir ekibi kullanamaz.",
+        "<strong>Sahip</strong>, <strong>Yönetici</strong>, <strong>Üye</strong>, <strong>Görüntüleyici</strong> — bir kişinin ekipteki ya da kuruluştaki rolü."
+      ]
+    },
+    "good": {
+      "title": "Bilmekte fayda var",
+      "items": [
+        "Ekipler birbirinden ayrıdır. Kişiler sayfasında bir seferde bir ekip gösterilir; kuruluşun tamamını yalnızca sahipler ve yöneticiler görür.",
+        "Bir kişiyi ekipten çıkarmak onu kuruluştan çıkarmaz.",
+        "Kuruluşun sahibi devre dışı bırakılamaz."
+      ]
+    }
+  }
+}

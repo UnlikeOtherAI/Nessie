@@ -319,6 +319,10 @@ there (agent-private, undisclosed) keeps
 only the page id, and the version id a version row needs — never a title or a
 parent.
 
+The long-poll authority regression waits for the listener subscription before
+changing space access. That proves its initial read was quiet and it entered
+the wait; a fixed sleep cannot establish that ordering on a loaded CI runner.
+
 Not journaled yet: hard-delete rollbacks in
 `api/src/routes/knowledge-archives.ts` and `knowledge-base-file-extract.ts`,
 and agent ownership changes in `packages/team-admin`. A snapshot (every sixth

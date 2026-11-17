@@ -1,0 +1,80 @@
+{
+  "intro": "Osoby pokazują, kto należy do zespołu, w którym pracujesz. Stąd zaprosisz kogoś nowego i śledzisz zaproszenia, na które wciąż czeka się odpowiedź. Właściciele i administratorzy organizacji zarządzają tu także wszystkimi osobami w organizacji.",
+  "sections": {
+    "where": {
+      "title": "Gdzie to znaleźć",
+      "items": [
+        "<strong>Administracja</strong> w lewym panelu → <strong>Osoby</strong>.",
+        "<strong>Administracja</strong> → <strong>Przegląd</strong>: gdy czekają zaproszenia, ich wiersz otwiera Osoby na karcie <strong>Oczekujące zaproszenia</strong>."
+      ],
+      "after": [
+        "Strona zawsze pokazuje zespół, w którym pracujesz. Aby zobaczyć osoby z innego zespołu, przełącz się na niego przełącznikiem zespołów i otwórz Osoby ponownie."
+      ]
+    },
+    "team": {
+      "title": "Zobacz, kto jest w zespole",
+      "text": [
+        "<strong>Członkowie</strong> pokazuje wszystkie osoby w zespole wraz z ich adresem e-mail i rolą w zespole."
+      ],
+      "steps": [
+        "Naciśnij osobę, aby ją otworzyć.",
+        "Zmień jej <strong>Rolę</strong> albo naciśnij <strong>Usuń z zespołu</strong>. Osoba opuści tylko ten zespół; jej inne zespoły się nie zmienią."
+      ],
+      "after": [
+        "Te elementy sterowania zobaczysz tylko wtedy, gdy wolno ci zmieniać członków zespołu."
+      ]
+    },
+    "invite": {
+      "title": "Zaproś kogoś",
+      "steps": [
+        "Naciśnij <strong>Zaproś osoby</strong>.",
+        "Wybierz <strong>Z twojej organizacji</strong> i wyszukaj imię, albo wybierz <strong>Zaproś e-mailem</strong> i wpisz adres.",
+        "Wybierz osobę albo naciśnij <strong>Wyślij zaproszenie</strong>. Osoba, która już należy do organizacji, dołącza do zespołu od razu. Nowa osoba dostaje e-mail z linkiem do dołączenia."
+      ],
+      "after": [
+        "Zaproszenie pozostaje na <strong>Oczekujące zaproszenia</strong>, dopóki nie zostanie przyjęte. Otwórz je tam, aby nacisnąć <strong>Wyślij ponownie</strong> albo <strong>Anuluj zaproszenie</strong>.",
+        "Nowa osoba potrzebuje płatnego miejsca. Zobacz <billing>Miejsca i zaproszenia</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Zarządzaj wszystkimi w organizacji",
+      "text": [
+        "Właściciele i administratorzy organizacji mają jedną dodatkową kartę, <strong>Wszyscy w organizacji</strong>. Pokazuje ona każdą osobę wraz z jej rolą w organizacji i zespołami, do których należy."
+      ],
+      "steps": [
+        "Otwórz <strong>Wszyscy w organizacji</strong> i naciśnij osobę.",
+        "Zmień jej <strong>Rolę w organizacji</strong> albo wybierz jej zespoły w części <strong>Dostęp do zespołów</strong>.",
+        "Naciśnij <strong>Dezaktywuj w organizacji</strong>, aby wstrzymać jej dostęp do wszystkich zespołów. Później można ją ponownie aktywować."
+      ],
+      "after": [
+        "Dla właścicieli i administratorów <strong>Oczekujące zaproszenia</strong> pokazuje zaproszenia wszystkich zespołów w organizacji, każde z nazwą zespołu."
+      ]
+    },
+    "inactive": {
+      "title": "Pokaż nieaktywne osoby",
+      "text": [
+        "Osoby, których dostęp jest wstrzymany, nie są uwzględniane na listach. Aby je zobaczyć, włącz <strong>Pokaż nieaktywnych</strong> na końcu wiersza kart, na <strong>Członkowie</strong> lub <strong>Wszyscy w organizacji</strong>. Lista pokaże wtedy dezaktywowane osoby zamiast aktywnych.",
+        "Aby przywrócić komuś dostęp, właściciel lub administrator włącza przełącznik, otwiera osobę na <strong>Wszyscy w organizacji</strong> i naciska <strong>Reaktywuj w organizacji</strong>."
+      ]
+    },
+    "words": {
+      "title": "Co oznaczają te słowa",
+      "items": [
+        "<strong>Członkowie</strong> — osoby w zespole, w którym pracujesz.",
+        "<strong>Oczekujące zaproszenia</strong> — zaproszenia, których nikt jeszcze nie przyjął.",
+        "<strong>Wszyscy w organizacji</strong> — każda osoba w każdym zespole. Tylko właściciele i administratorzy.",
+        "<strong>Pokaż nieaktywnych</strong> — zamiast aktywnych pokazuje dezaktywowane osoby.",
+        "<strong>Dezaktywowany</strong> — ta osoba nie może korzystać z żadnego zespołu w organizacji, dopóki nie zostanie ponownie aktywowana.",
+        "<strong>Właściciel</strong>, <strong>Administrator</strong>, <strong>Członek</strong>, <strong>Czytelnik</strong> — rola osoby w zespole lub w organizacji."
+      ]
+    },
+    "good": {
+      "title": "Warto wiedzieć",
+      "items": [
+        "Zespoły są oddzielone. Osoby pokazują jeden zespół naraz, a całą organizację widzą tylko właściciele i administratorzy.",
+        "Usunięcie kogoś z zespołu nie usuwa go z organizacji.",
+        "Właściciela organizacji nie można dezaktywować."
+      ]
+    }
+  }
+}

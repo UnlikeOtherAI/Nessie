@@ -26,7 +26,24 @@
       "Bættu sameiginlegum umboðsmanni í rás úr <strong>Upplýsingum</strong> rásarinnar → <strong>Umboðsmenn</strong>. Einkaumboðsmenn vinna aðeins í einkasamtali eiganda síns.",
       "Nefndu umboðsmanninn með <strong>@</strong> til að spyrja hann um eitthvað. Í rás með öðru fólki svarar hann í svarþræðinum undir skilaboðunum þínum, svo að aðalspjallið haldist læsilegt; í samtali þar sem þú ert einn svarar hann í aðalspjallinu.",
       "Á meðan hann vinnur út frá skilaboðum fylgir þeim skilaboðum viðbragðið 👀.",
-      "Án þess að vera nefndur metur Jev, ákvarðanalíkan Nessie, hvort skilaboð þurfi umboðsmann yfirhöfuð. <strong>Upplýsingar</strong> → <strong>Hvernig umboðsmenn svara</strong> stillir þá valkosti fyrir rásina: hvaða viðbrögð umboðsmenn mega nota og hvaða ákvarðanir leiða til eftirfylgni."
+      "Án þess að vera nefndur metur Jev, ákvarðanalíkan Nessie, hvort skilaboð þurfi umboðsmann yfirhöfuð. <strong>Upplýsingar</strong> → <strong>Hvernig umboðsmenn svara</strong> stillir þá valkosti fyrir rásina: hvaða viðbrögð umboðsmenn mega nota og hvaða ákvarðanir leiða til eftirfylgni.",
+      "Þegar umboðsmaður nefnir þig með <strong>@</strong>, eða birtir spjald sem tilgreinir þig til að svara, færðu færslu í bjölluna þína og sömu tilkynningu í tækin þín og þegar manneskja nefnir þig. <strong>Stillingar › Tilkynningar › Nefningar</strong> kveikir eða slekkur á tilkynningunni í tækjunum. Að þagga rásina stöðvar hana líka; færslan í bjöllunni þinni helst."
+    ]
+  },
+  "direct": {
+    "title": "Ræddu einslega við sameiginlegan umboðsmann",
+    "intro": "Þitt eigið samtal við sameiginlegan umboðsmann, opnað með <strong>Opna samtal</strong> á síðu hans, er einkamál þitt. Þar getur umboðsmaðurinn notað það sem þú sjálf(ur) mættir nota, svo lengi sem allt einkamál sem hann las þar kom frá þér.",
+    "items": [
+      "<strong>Rannsóknir.</strong> Hann getur hafið rannsókn út frá því sem þú skrifaðir, ef hann má gera rannsóknir. Aðeins þeir sem mega lesa það sem rannsóknin byggði á geta lesið skýrsluna.",
+      "<strong>Viðskiptavinaskrár.</strong> Megi hann nota viðskiptavinaskrár les hann þær sem þú og getur vistað vöktun á skrá fyrir þig. Hann breytir skrá aðeins þegar þú baðst um nákvæmlega þá breytingu.",
+      "<strong>Skjöl, verkbeiðnir og næstu skref.</strong> Þegar þú biður um nákvæmlega það getur hann gert athugasemd við skjal, búið til eða uppfært verkbeiðni, bætt næsta skrefi við fyrir viðskiptavin eða útbúið skilaboð í Útsendingarhólfinu."
+    ],
+    "notes": [
+      "Það sem umboðsmaðurinn skrifar þar er þitt þar til þú deilir því. Drög eða skýrslu úr samtalinu þínu getur þú lesið, en ekki restin af teyminu.",
+      "Hann sendir ekki tölvupóst þaðan. Sendu hann sjálf(ur) eða biddu umboðsmanninn í samtali verkefnis.",
+      "Hann notar ekki vafra teymisins þaðan.",
+      "Tímaáætlun sem hann býr til þar skilar til baka í það samtal.",
+      "Í einkarás eða hópsamtali geta einkaorð annarra verið með í keyrslunni. Þá geymir umboðsmaðurinn þau þar sem þau voru skrifuð og ofangreint gildir ekki."
     ]
   },
   "direct": {

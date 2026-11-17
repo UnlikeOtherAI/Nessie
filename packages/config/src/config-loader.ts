@@ -38,6 +38,7 @@ export const ConfigEnvMap = {
   NESSIE_DB_POOL_MIN: 'database.poolMin',
   NESSIE_DB_SLOW_QUERY_MS: 'database.slowQueryMs',
   NESSIE_SHUTDOWN_TIMEOUT_MS: 'shutdownTimeoutMs',
+  NESSIE_SLOW_REQUEST_MS: 'slowRequestMs',
   NESSIE_STORAGE_PROVIDER: 'storage.provider',
   NESSIE_STORAGE_BUCKET: 'storage.bucket',
   NESSIE_STORAGE_LOCAL_PATH: 'storage.localPath',
@@ -234,6 +235,7 @@ const DEFAULT_CONFIG: NessieConfig = {
   mode: 'local',
   integrations: { deepCrmMcpUrl: DEFAULT_DEEPCRM_MCP_URL },
   shutdownTimeoutMs: 25_000,
+  slowRequestMs: 500,
   auth: {
     providers: [],
     autoRedirectToSso: false,

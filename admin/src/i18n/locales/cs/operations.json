@@ -171,6 +171,18 @@
     }
   },
   "health": {
+    "portraits": {
+      "title": "Portréty agentů",
+      "description": "Jednorázově překreslí portrét každého agenta ve stylu jeho týmu a dokreslí portréty, které nabídkám v obchodě s agenty ještě chybí. Obrázky, které lidé nahráli, zůstanou. Kreslení se účtuje týmu, ve kterém právě pracujete.",
+      "agents": "Agenti k překreslení",
+      "listings": "Portréty pro obchod k nakreslení",
+      "kept": "Ponechané beze změny",
+      "redraw": "Překreslit vše",
+      "started": "Překreslování začalo. Každý portrét se změní, jakmile bude hotový.",
+      "failed": "Překreslování se nepodařilo spustit. Zkuste to znovu.",
+      "confirmTitle": "Překreslit portréty všech agentů?",
+      "confirmBody": "Nakreslí se {{agents}} portrétů agentů a {{listings}} portrétů pro obchod s agenty. Účtuje se týmu, ve kterém právě pracujete."
+    },
     "refresh": "Obnovit",
     "title": "Stav systému",
     "description": "Metriky workeru a fronty zahrnují celé nasazení. Zprávy odložené po chybě jsou omezeny na vaši organizaci.",
@@ -385,7 +397,6 @@
     "whoseModels": "Čí modely AI",
     "modelsRefusal": "Modely AI vybírají pouze vlastníci a správci organizace.",
     "people": "Lidé",
-    "whosePeople": "Čí lidé",
     "peopleRefusal": "Zatím nejste v žádném týmu, takže není co zobrazit.",
     "addMember": "Přidat člena",
     "addMemberRefusal": "Lidi v této instalaci přidává pouze vlastník nebo správce organizace.",
@@ -396,10 +407,6 @@
     "teamPlaceholder": "tomto týmu",
     "peopleEmpty": "Zatím tu nejsou žádní členové.",
     "memberStatus": "Stav členství",
-    "active": "Aktivní",
-    "activeMembers": "Aktivní členové",
-    "inactive": "Neaktivní",
-    "deactivatedMembers": "Deaktivovaní členové",
     "peopleLoadFailed": "Nepodařilo se načíst lidi.",
     "peopleLoading": "Načítání lidí…",
     "none": "Žádní",

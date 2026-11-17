@@ -12,7 +12,7 @@ import {
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
-import { TabBar, type TabBarItem } from '../../components/primitives/TabBar'
+import { InlineSwitch } from '../../components/shared/InlineSwitch'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useProjects } from '../../facades/projects/hooks'
@@ -103,8 +103,8 @@ export const SecretsPanel = ({ host }: SecretsPanelProps) => {
   const projectId = me?.context.projectId ?? ''
   const createSecret = useCreateSecret()
   const revokeSecret = useRevokeSecret()
-  // `status`, not `tab`: the strip narrows the list rather than switching a
-  // section, and a host keeps `tab` for its own strip.
+  // `status`, not `tab`: "Show revoked" narrows the list rather than switching
+  // a section, and a host keeps `tab` for its own strip.
   const [tab, setTab] = useTabParam('status', SECRETS_TABS, 'active')
   const [createOpen, setCreateOpen] = useState(false)
   const [feedback, setFeedback] = useState<SettingsFeedback | null>(null)
@@ -142,19 +142,16 @@ export const SecretsPanel = ({ host }: SecretsPanelProps) => {
     }
   }
 
-  const tabItems: ReadonlyArray<TabBarItem<SecretsTab>> = SECRETS_TABS.map((value) => ({
-    count: rowsByTab[value].length,
-    label: t(`secrets.tabs.${value}`),
-    value,
-  }))
-  const statusStrip = (
-    <TabBar
-      ariaLabel="Key status"
-      idPrefix="secrets"
-      items={tabItems}
-      onChange={setTab}
-      value={tab}
-    />
+  // Revoked keys are rarely looked at: one switch at the end of the tab row, not a tab of their own.
+  const tabsRow = (
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      {host?.tabs ?? <span />}
+      <InlineSwitch
+        checked={tab === 'revoked'}
+        label={t('secrets.showRevoked')}
+        onChange={(checked) => setTab(checked ? 'revoked' : 'active')}
+      />
+    </div>
   )
 
   return (
@@ -172,7 +169,7 @@ export const SecretsPanel = ({ host }: SecretsPanelProps) => {
         } satisfies PageHeaderAction,
       ]}
       eyebrow={t('common.user')}
-      host={host}
+      host={{ ...host, tabs: tabsRow, title: host?.title ?? t('secrets.title') }}
       footer={
         // Always visible, as on Agents: an empty or single-page tab keeps its
         // size control, and the table above it does not jump as pages change.
@@ -197,23 +194,16 @@ export const SecretsPanel = ({ host }: SecretsPanelProps) => {
           <p className="text-sm text-[color:var(--tx3)]">{t('secrets.cascade')}</p>
         </div>
       }
-      tabs={statusStrip}
+      tabs={tabsRow}
       title={t('secrets.title')}
     >
       <div className="space-y-5">
-        {/* A host's own strip takes the header's tabs slot; the status strip
-            then leads the body instead of stacking a second bar up there. */}
-        {host?.tabs ? statusStrip : null}
         <FeedbackBanner feedback={feedback} />
         {/* The table owns its own frame and is never wrapped in a card
             (docs/standards/design-system.md → no nesting), which is also what
             gives the empty state room to breathe rather than pinning it to a
             card's inner edge. */}
-        <section
-          aria-labelledby={`secrets-tab-${tab}`}
-          id={`secrets-tabpanel-${tab}`}
-          role="tabpanel"
-        >
+        <section>
           <SecretMetadataTable
             isLoading={isLoading}
             onRevoke={(reference) => setPendingRevoke(reference)}

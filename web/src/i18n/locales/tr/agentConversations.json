@@ -26,7 +26,24 @@
       "Paylaşılan bir ajanı kanalın <strong>Ayrıntılar</strong> → <strong>Ajanlar</strong> bölümünden kanala ekleyin. Özel ajanlar yalnızca sahiplerinin özel sohbetinde çalışır.",
       "Bir şey sormak için ajanı <strong>@</strong> ile anın. Başka kişilerin de bulunduğu bir kanalda ajan, mesajınızın altındaki yanıt dizisinde yanıt verir; böylece ana sohbet okunaklı kalır. Yalnızca sizin bulunduğunuz bir sohbette ise ana sohbette yanıt verir.",
       "Bir mesajdan çalışırken o mesajda 👀 tepkisi görünür.",
-      "Bahsetme olmadan, Nessie’nin karar modeli Jev, bir mesajın hiç ajana ihtiyacı olup olmadığına karar verir. <strong>Ayrıntılar</strong> → <strong>Ajanlar nasıl yanıt verir</strong> bölümü kanal için bu seçimleri belirler: ajanların hangi tepkileri kullanabileceğini ve hangi kararların takip işine yol açacağını."
+      "Bahsetme olmadan, Nessie’nin karar modeli Jev, bir mesajın hiç ajana ihtiyacı olup olmadığına karar verir. <strong>Ayrıntılar</strong> → <strong>Ajanlar nasıl yanıt verir</strong> bölümü kanal için bu seçimleri belirler: ajanların hangi tepkileri kullanabileceğini ve hangi kararların takip işine yol açacağını.",
+      "Bir ajan sizi <strong>@</strong> ile andığında ya da yanıtlamanız için sizi belirten bir kart paylaştığında, zil simgenizde bir kayıt oluşur ve cihazlarınıza bir kişi sizi andığında gelen bildirimin aynısı gelir. <strong>Ayarlar › Bildirimler › Anmalar</strong>, cihazlardaki bildirimi açar ya da kapatır. Kanalı sessize almak da bildirimi durdurur; zil simgenizdeki kayıt kalır."
+    ]
+  },
+  "direct": {
+    "title": "Paylaşılan bir ajanla tek başınıza konuşun",
+    "intro": "Paylaşılan bir ajanla kendi görüşmeniz, ajanın sayfasındaki <strong>Görüşmeyi aç</strong> ile açılır ve yalnızca size aittir. Orada ajan, sizin kullanabildiğiniz her şeyi kullanabilir; yeter ki orada okuduğu özel her şey sizden gelmiş olsun.",
+    "items": [
+      "<strong>Araştırma.</strong> Araştırma yürütmesine izin varsa yazdıklarınızdan bir araştırma başlatabilir. Raporu yalnızca araştırmanın dayandığı şeyi okuyabilen kişiler okuyabilir.",
+      "<strong>Müşteri kayıtları.</strong> Müşteri kayıtlarını kullanabiliyorsa onları sizin adınıza okur ve sizin için bir kayıt üzerinde izleme kaydedebilir. Bir kaydı yalnızca tam olarak o değişikliği istediğinizde değiştirir.",
+      "<strong>Belgeler, görevler ve sonraki adımlar.</strong> Tam olarak bunu istediğinizde bir belgeye yorum yazabilir, bir görev oluşturabilir veya güncelleyebilir, bir müşteri sonraki adımı ekleyebilir ya da Outbox’ta iletiler hazırlayabilir."
+    ],
+    "notes": [
+      "Ajanın orada yazdıkları siz paylaşana kadar sizindir. Görüşmenizden çıkan bir taslağı veya raporu siz okuyabilirsiniz, ekibin geri kalanı okuyamaz.",
+      "Oradan e-posta göndermez. Kendiniz gönderin ya da bir projenin görüşmesinde ajandan isteyin.",
+      "Oradan ekibin tarayıcısını kullanmaz.",
+      "Orada oluşturduğu bir zamanlama sonucu o görüşmeye bildirir.",
+      "Özel bir kanalda veya grup görüşmesinde çalışmada başkasının özel sözleri bulunabilir. O zaman ajan onları yazıldıkları yerde tutar ve bunlar geçerli olmaz."
     ]
   },
   "direct": {

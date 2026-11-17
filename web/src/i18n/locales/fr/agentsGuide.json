@@ -60,7 +60,7 @@
     "intro": "Nessie propose des agents conçus pour un seul travail. Le premier est le <strong>Directeur commercial</strong> : il trouve du travail pour l’entreprise et aide à le remporter, selon la méthode de vente de Nessie. L’embaucher l’ajoute à votre équipe comme un agent partagé dont vous êtes responsable. Vous modifiez ses instructions, son modèle et ses outils comme ceux de n’importe quel agent que vous avez créé.",
     "steps": [
       "Utilisez le sélecteur d’équipe pour choisir l’équipe pour laquelle l’agent travaillera.",
-      "Ouvrez <strong>Admin</strong> → <strong>Boutique d’agents</strong>. L’étagère <strong>Proposés par Nessie</strong> est en haut. Une recherche de « sales » dans la boutique affiche aussi la fiche.",
+      "Ouvrez <strong>Admin</strong> → <strong>Boutique d’agents</strong>. Une recherche de « sales » dans la boutique affiche aussi la fiche.",
       "Sur la fiche du <strong>Directeur commercial</strong>, appuyez sur <strong>Embaucher</strong>. La page de l’agent s’ouvre, avec une liste <strong>Pour commencer</strong> dans son onglet <strong>À propos</strong>.",
       "Parcourez la liste. Chaque ligne ouvre l’endroit où cette étape se règle."
     ],
@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Sélectionnez le crayon sur le portrait d’un agent pour importer une image ou dessiner un nouveau portrait dans le style de portrait de votre équipe, ou dans un autre style pour ce seul portrait. Prévisualisez-le avant de l’enregistrer. Un nouveau dessin est facturé à l’équipe.",
     "title": "La page de l’agent",
     "intro": "Tout ce qui concerne un agent se trouve sur sa page, dans six onglets. La personne qui gère l’agent le modifie sur place, et chaque modification est enregistrée au moment où elle est faite ; toute autre personne voit les mêmes onglets en lecture seule.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "La page d’un agent. Chaque onglet correspond à une partie de sa configuration.",
     "assistantTitle": "Obtenir de l’aide pour modifier un agent",
     "assistant": "Sur un agent que vous gérez, ouvrez <strong>Assistant</strong>, à l’extrême droite de la barre de titre, ou depuis <strong>Autres actions de la page</strong> sur un petit écran. Sélectionnez <strong>Assistant de conception</strong>. Demandez-lui de modifier les instructions, le nom, le rôle, le modèle ou les outils de l’agent. Vous pouvez passer à <strong>Aide</strong> pour des indications écrites, ou à <strong>Assistant</strong> pour une aide générale sur la page. Sur cet appareil, le panneau conserve son état ouvert ou fermé et votre choix Aide ou Assistant sur toutes les pages. En quittant le concepteur, vous retrouvez l’Assistant général. Votre conversation et votre message inachevé sont conservés. L’Assistant de conception est disponible une fois les instructions chargées, sauf sur Compétences et Souvenirs."
+  },
+  "portraits": {
+    "title": "Choisissez l’apparence de vos agents",
+    "intro": "Chaque agent reçoit un portrait mignon, dessiné dans le style choisi par votre équipe. Le personnage évoque le métier de l’agent ; les personnes ont des visages, des cheveux et des teints variés, et chaque agent garde sa propre couleur de fond.",
+    "steps": [
+      "Ouvrez <strong>Vos paramètres</strong>, choisissez <strong>Apparence</strong>, puis l’onglet <strong>Portraits des agents</strong>.",
+      "Choisissez un style. Il s’enregistre dès que vous l’appuyez et s’applique à chaque portrait dessiné à partir de là. Pour <strong>Entièrement personnalisé</strong>, décrivez le style avec vos propres mots.",
+      "Pour faire passer les agents existants dans le nouveau style, choisissez <strong>Redessiner</strong> sous <strong>Portraits existants</strong>."
+    ],
+    "styles": [
+      "<strong>Professionnels sympathiques</strong> — des collègues humains illustrés.",
+      "<strong>Professionnels photoréalistes</strong> — des collègues qui ressemblent à de vraies personnes.",
+      "<strong>Guides des bois</strong> — des animaux des bois en papier découpé.",
+      "<strong>Assistants rétro</strong> — des robots en sérigraphie.",
+      "<strong>Bureau enchanté</strong> — des objets de bureau qui prennent vie.",
+      "<strong>Petits Nessies</strong> — de petites créatures du lac.",
+      "<strong>Entièrement personnalisé</strong> — tout style que vous décrivez."
+    ],
+    "notes": [
+      "Les propriétaires et administrateurs choisissent le style de l’équipe et peuvent en fixer un pour toutes les équipes de l’organisation. Les autres voient le style utilisé et à qui s’adresser.",
+      "Les agents de la Boutique d’agents et le Directeur commercial ont déjà un portrait dessiné dans chaque style, sauf Entièrement personnalisé ; leur portrait ne coûte donc rien. Chaque autre dessin est facturé à votre équipe.",
+      "Un nouveau dessin conserve les images importées par les personnes et les portraits déjà dans ce style."
+    ]
   },
   "instructions": {
     "title": "Dites-lui quoi faire",
@@ -156,6 +180,7 @@
     ],
     "notes": [
       "Vous choisissez un niveau, jamais un modèle par son nom. Les personnes qui exploitent Nessie choisissent le modèle derrière chaque niveau et son niveau de réflexion. Lorsqu’elles le changent, votre agent utilise le nouveau modèle à partir de sa prochaine exécution.",
+      "Claude peut encore réfléchir au niveau d’effort de raisonnement le plus bas.",
       "Les modèles derrière les niveaux dépendent aussi de l’endroit où votre organisation autorise ses modèles à fonctionner ; voir <residency>Où fonctionnent les modèles de votre organisation</residency>.",
       "Pour faire fonctionner un agent avec une offre d’IA que vous payez déjà, reliez-la dans <strong>Comptes connectés</strong>. Un agent peut aussi fonctionner avec un modèle installé sur votre propre ordinateur ; voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>.",
       "Si aucun modèle n’est configuré pour l’endroit où les modèles de votre équipe peuvent fonctionner, le champ de modèle l’indique. Choisissez l’un de vos propres modèles, ou demandez à un propriétaire ou administrateur de modifier l’endroit où les modèles fonctionnent.",

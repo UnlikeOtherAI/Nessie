@@ -10,6 +10,7 @@
     "nameTaken": "Este equipo ya tiene un agente llamado {{name}}. Cambia su nombre y vuelve a contratar.",
     "beforeHire": "Después de contratarlo, eliges dónde trabaja y qué puede usar. Solo responde a clientes en los canales a los que lo añadas.",
     "cannotHire": "Solo pueden contratarlo las personas que pueden crear agentes en este equipo.",
+    "accessRequired": "Pide acceso a la persona propietaria de este agente.",
     "openSkill": "Abrir la habilidad",
     "loading": "Cargando los agentes que ofrece Nessie…",
     "error": "No se pudieron cargar los agentes que ofrece Nessie."
@@ -48,7 +49,7 @@
       "ask": "Pide a un propietario o administrador del equipo que permita a este agente leer los registros de clientes"
     },
     "skillPublished": {
-      "todo": "Publica la habilidad sales-director. Hasta que esté publicada, este agente no puede empezar ninguna tarea."
+      "todo": "Publica la habilidad requerida."
     },
     "loading": "Cargando lo que este agente aún necesita…",
     "error": "No se pudo cargar lo que este agente aún necesita.",

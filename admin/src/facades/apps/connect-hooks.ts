@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { appKeys } from './keys'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import type { AppDetailRecord, McpServerScopeType } from '@nessie/schemas'
+import type { AppDetailRecord, McpServerScopeType, OdooConnectionConfig } from '@nessie/schemas'
 
 import { normalizeConnectError } from './connect-error-copy'
 import {
@@ -173,10 +173,16 @@ export const useSetAppConnectionSecret = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: { connectionId: string; secret: string; shared: boolean }) =>
+    mutationFn: (input: {
+      connectionId: string
+      secret: string
+      shared: boolean
+      odoo?: OdooConnectionConfig
+    }) =>
       apiClient.post<{ placement: string }>(`/api/mcp/instances/${input.connectionId}/secret`, {
         secret: input.secret,
         shared: input.shared,
+        ...(input.odoo ? { odoo: input.odoo } : {}),
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })

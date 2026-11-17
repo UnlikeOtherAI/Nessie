@@ -80,7 +80,9 @@ const catalogue: CatalogueEntry[] = [
   { id: 'claude-haiku', service: { id: ANTHROPIC, name: 'Anthropic' }, ...priced(15, 75) },
   // Switched off for Design only, and unpriced.
   { id: 'claude-sonnet', service: { id: ANTHROPIC, name: 'Anthropic' } },
-].map((entry) => ({ ...entry, endpoints: ['chat/completions'], kind: 'service' }))
+].map((entry) => ({ ...entry,
+  endpoints: [entry.service.id === ANTHROPIC ? 'messages' : 'chat/completions'], kind: 'service',
+}))
 
 const actorFor = (
   userId: string,
@@ -247,7 +249,9 @@ const withApp = async (run: (call: Call, context: Harness) => Promise<void>) => 
     // row, never the session's organisation role.
     requireSuperAdmin: async (context: AuthorizedActionContext, reply: FastifyReply) => {
       if (context.actor.actorType === 'user') {
-        const user = await prisma.user.findUnique({ select: { superAdmin: true }, where: { id: context.actor.actorId } })
+        const user = await prisma.user.findUnique({
+          select: { superAdmin: true }, where: { id: context.actor.actorId },
+        })
         if (user?.superAdmin) return true
       }
       return refuse(reply, 'Super-admin access required')

@@ -60,7 +60,7 @@
     "intro": "Nessie tarjoaa agentteja, jotka on tehty yhtä tehtävää varten. Ensimmäinen on <strong>Myyntijohtaja</strong>: se löytää yritykselle töitä ja auttaa voittamaan ne Nessien myyntimenetelmän mukaan. Kun palkkaat sen, se tulee tiimiisi jaettuna agenttina, jonka omistat. Muokkaat sen ohjeita, mallia ja työkaluja kuten minkä tahansa itse tekemäsi agentin.",
     "steps": [
       "Valitse tiimivalitsimella tiimi, jolle agentti työskentelee.",
-      "Avaa <strong>Ylläpito</strong> → <strong>Agent Store</strong>. Hylly <strong>Nessien tarjoama</strong> on ylimpänä. Haku sanalla “myynti” kaupasta näyttää kortin myös.",
+      "Avaa <strong>Ylläpito</strong> → <strong>Agent Store</strong>. Haku sanalla “myynti” kaupasta näyttää kortin myös.",
       "Paina <strong>Myyntijohtaja</strong>-kortissa <strong>Palkkaa</strong>. Agentin sivu aukeaa, ja sen <strong>Tietoja</strong>-välilehdellä on lista <strong>Aloittaminen</strong>.",
       "Käy lista läpi. Jokainen rivi avaa paikan, jossa vaihe asetetaan."
     ],
@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Valitse agentin muotokuvan kynä, jos haluat ladata kuvan tai piirtää uuden tiimisi muotokuvatyylissä tai toisessa tyylissä vain tälle yhdelle muotokuvalle. Esikatsele se ennen tallentamista. Uusi piirros laskutetaan tiimille.",
     "title": "Agentin sivu",
     "intro": "Kaikki yhdestä agentista on sen sivulla kuudella välilehdellä. Agentin hallinnoija muokkaa sitä paikan päällä, ja jokainen muutos tallentuu heti; muut näkevät samat välilehdet vain luettavina.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "Agentin sivu. Jokainen välilehti on yksi osa sen asetuksia.",
     "assistantTitle": "Hanki apua agentin muuttamiseen",
     "assistant": "Agentissa, jota hallinnoit, avaa <strong>Avustaja</strong> otsikkopalkin oikeasta reunasta tai pienellä näytöllä kohdasta <strong>Lisätoiminnot</strong>. Valitse <strong>Suunnitteluavustaja</strong>. Pyydä sitä muuttamaan agentin ohjeita, nimeä, roolia, mallia tai työkaluja. Voit vaihtaa <strong>Ohje</strong>-välilehteen kirjallista opastusta varten tai <strong>Avustaja</strong>-välilehteen yleistä apua sivusta. Tällä laitteella paneeli muistaa kaikilla sivuilla, onko se auki vai kiinni ja valitsitko Ohjeen vai Avustajan. Kun poistut suunnittelijasta, näkyviin tulee yleinen Avustaja. Keskustelu ja keskeneräinen viesti säilyvät. Suunnitteluavustaja on käytettävissä, kun ohjeet on ladattu, paitsi Taidot- ja Muistot-välilehdillä."
+  },
+  "portraits": {
+    "title": "Valitse, miltä agenttisi näyttävät",
+    "intro": "Jokainen agentti saa söpön muotokuvan, joka piirretään tiimisi valitsemassa tyylissä. Hahmo viittaa agentin tehtävään, ihmisillä on vaihtelevia kasvoja, hiuksia ja ihonsävyjä, ja jokainen agentti säilyttää oman taustavärinsä.",
+    "steps": [
+      "Avaa <strong>Omat asetukset</strong>, valitse <strong>Ulkoasu</strong> ja sitten <strong>Agenttien muotokuvat</strong> -välilehti.",
+      "Valitse tyyli. Se tallentuu painettaessa ja koskee kaikkia sen jälkeen piirrettäviä muotokuvia. <strong>Täysin mukautettu</strong> -tyylissä kuvaile tyyli omin sanoin.",
+      "Jos haluat tuoda jo olemassa olevat agenttisi uuteen tyyliin, valitse <strong>Piirrä uudelleen</strong> kohdassa <strong>Olemassa olevat muotokuvat</strong>."
+    ],
+    "styles": [
+      "<strong>Ystävälliset ammattilaiset</strong> — kuvitetut ihmiskollegat.",
+      "<strong>Valokuvarealistiset ammattilaiset</strong> — kollegat, jotka näyttävät oikeilta ihmisiltä.",
+      "<strong>Metsäoppaat</strong> — paperista leikatut metsäeläimet.",
+      "<strong>Retro-avustajat</strong> — silkkipainetut robotit.",
+      "<strong>Lumoutunut työpöytä</strong> — työpöydän esineet, jotka heräävät eloon.",
+      "<strong>Pienet Nessiet</strong> — pieniä järviolentoja.",
+      "<strong>Täysin mukautettu</strong> — mikä tahansa tyyli, jonka kuvailet."
+    ],
+    "notes": [
+      "Omistajat ja ylläpitäjät valitsevat tiimin tyylin ja voivat asettaa yhden tyylin kaikille organisaation tiimeille. Muut näkevät käytössä olevan tyylin ja tietävät, keneltä kysyä.",
+      "Agent Storen agenteilla ja Myyntijohtajalla on valmis muotokuva jokaisessa tyylissä paitsi Täysin mukautettu, joten niiden muotokuva ei maksa mitään. Jokainen muu piirros laskutetaan tiimillesi.",
+      "Uudelleen piirtäminen säilyttää käyttäjien lataamat kuvat ja muotokuvat, jotka ovat jo tässä tyylissä."
+    ]
   },
   "instructions": {
     "title": "Kerro sille, mitä tehdä",
@@ -156,6 +180,7 @@
     ],
     "notes": [
       "Valitset tason, et koskaan mallia nimeltä. Nessieä käyttävät ihmiset valitsevat kunkin tason takana olevan mallin ja sen, kuinka paljon se ajattelee. Kun he muuttavat sitä, agenttisi käyttää uutta mallia seuraavasta ajostaan alkaen.",
+      "Claude voi ajatella myös silloin, kun päättelypanos on asetettu pienimmilleen.",
       "Tasojen takana olevat mallit riippuvat myös siitä, missä organisaatiosi sallii mallien toimia; katso <residency>Missä organisaatiosi mallit toimivat</residency>.",
       "Agentin ajamiseksi tekoälytilauksella, jonka jo maksat, yhdistä se kohdassa <strong>Yhdistetyt tilit</strong>. Agentti voi myös käyttää mallia omalla tietokoneellasi; katso <localModels>tekoälymallit omilla tietokoneilla</localModels>.",
       "Jos mallia ei ole asetettu sille, missä tiimin mallit saavat toimia, mallikenttä kertoo sen. Valitse yksi omista malleistasi tai pyydä omistajaa tai ylläpitäjää muuttamaan, missä mallit toimivat.",

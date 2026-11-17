@@ -91,10 +91,22 @@ test('finishing a connection says what is still missing, never a bare tick', () 
   assert.match(nextStepSentence(account({ agents: { canManage: false, count: null, rule: 'not_used' }, kind: 'comms' })), /automation/)
 })
 
-test('the Integrations shelf is exactly the agreed slugs, each saying every way it connects', () => {
-  assert.deepEqual(Object.keys(INTEGRATIONS).sort(), [...INTEGRATION_SLUGS].sort())
-  for (const slug of INTEGRATION_SLUGS) {
-    const integration = INTEGRATIONS[slug]
+test('the Integrations shelf keeps each service at its owning page with every supported way to connect', () => {
+  assert.deepEqual([...INTEGRATION_SLUGS].sort(), [
+    'cloud-browser', 'deep-water', 'github', 'google-analytics', 'google-workspace',
+    'jira', 'linear', 'local-ai', 'memory', 'microsoft-365', 'odoo', 'slack', 'trello',
+  ])
+  assert.deepEqual(Object.keys(INTEGRATIONS).sort(), [
+    'cloud-browser', 'deep-water', 'github', 'google-workspace', 'jira', 'linear',
+    'local-ai', 'memory', 'microsoft-365', 'slack', 'trello',
+  ])
+  // Catalog-backed connectors reuse the shared app page instead of a second integration view.
+  for (const slug of ['odoo', 'google-analytics'] as const) {
+    assert.equal(integrationPath(slug), `/admin/apps/${slug}`)
+    assert.equal(integrationFor(slug), null)
+  }
+  for (const integration of Object.values(INTEGRATIONS)) {
+    const slug = integration.slug
     assert.equal(integration.slug, slug)
     assert.equal(integrationPath(slug), `/admin/apps/integrations/${slug}`)
     for (const [scope, way] of Object.entries(integration.ways)) {

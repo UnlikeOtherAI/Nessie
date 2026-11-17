@@ -1,4 +1,5 @@
 import { buildBrowserbaseSetupPrompt } from '@nessie/runtime'
+import type { AgentAvatarStyle } from '@nessie/schemas'
 import type { GlobalAgentExecutorFacts } from '@nessie/executor-manage'
 
 import {
@@ -59,15 +60,11 @@ export type GlobalAgentCatalogueFacts = GlobalAgentModelCatalogueFacts & {
    * sidebar face ever learns an executor exists — it holds no read tools.
    */
   /**
-   * The look this person's generated portraits are drawn in.
-   *
-   * Three states, deliberately: a string is the style in force, `null` is
-   * "resolved, and nobody has chosen one", and **absent** is "this face did
-   * not resolve it" — the page's sidebar fills a form and draws no pictures.
-   * Collapsing absent into null would have the block tell the model somebody
-   * has never chosen a style when they have.
+   * The team's portrait style in force (the default house style when nobody
+   * chose one). Absent or null when this face did not resolve it — the page's
+   * sidebar fills a form and draws no pictures.
    */
-  avatarStyle?: string | null
+  avatarStyle?: AgentAvatarStyle | null
   /**
    * How this face of the Designer actually changes an agent, which decides the
    * one closing instruction. The two transports genuinely differ — the DM holds

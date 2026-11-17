@@ -1,0 +1,80 @@
+{
+  "intro": "Cilvēki parāda, kas ir komandā, ar kuru jūs strādājat. Šeit varat uzaicināt jaunu cilvēku un sekot uzaicinājumiem, kas vēl gaida atbildi. Organizācijas īpašnieki un administratori šajā pašā lapā pārvalda arī visus organizācijas cilvēkus.",
+  "sections": {
+    "where": {
+      "title": "Kur to atrast",
+      "items": [
+        "Kreisajā joslā <strong>Admin</strong> → <strong>Cilvēki</strong>.",
+        "<strong>Admin</strong> → <strong>Pārskats</strong>: kad uzaicinājumi gaida, to rinda atver Cilvēkus cilnē <strong>Gaidošie uzaicinājumi</strong>."
+      ],
+      "after": [
+        "Lapā vienmēr redzama komanda, ar kuru jūs strādājat. Lai redzētu citas komandas cilvēkus, pārslēdzieties uz to ar komandas pārslēdzēju un atkal atveriet Cilvēkus."
+      ]
+    },
+    "team": {
+      "title": "Skatiet, kas ir jūsu komandā",
+      "text": [
+        "<strong>Dalībnieki</strong> uzskaita visus komandas cilvēkus ar viņu e-pasta adresi un lomu komandā."
+      ],
+      "steps": [
+        "Nospiediet uz cilvēka, lai to atvērtu.",
+        "Mainiet viņa <strong>Loma</strong> vai nospiediet <strong>Noņemt no komandas</strong>. Cilvēks atstāj tikai šo komandu; viņa citas komandas netiek ietekmētas."
+      ],
+      "after": [
+        "Šīs vadības pogas redzat tikai tad, ja drīkstat mainīt komandas dalībniekus."
+      ]
+    },
+    "invite": {
+      "title": "Uzaicināt kādu",
+      "steps": [
+        "Nospiediet <strong>Uzaicināt cilvēkus</strong>.",
+        "Izvēlieties <strong>No jūsu organizācijas</strong> un meklējiet vārdu, vai izvēlieties <strong>Uzaicināt pa e-pastu</strong> un ievadiet adresi.",
+        "Izvēlieties cilvēku vai nospiediet <strong>Nosūtīt uzaicinājumu</strong>. Organizācijas cilvēks uzreiz pievienojas komandai. Jaunais cilvēks saņem e-pastu ar saiti, lai pievienotos."
+      ],
+      "after": [
+        "Uzaicinājums paliek sadaļā <strong>Gaidošie uzaicinājumi</strong>, līdz to pieņem. Atveriet to tur, lai nospiestu <strong>Nosūtīt vēlreiz</strong> vai <strong>Atcelt uzaicinājumu</strong>.",
+        "Jaunam cilvēkam nepieciešama maksas vieta. Skatiet <billing>Vietas un uzaicinājumi</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Pārvaldiet visus organizācijā",
+      "text": [
+        "Organizācijas īpašniekiem un administratoriem ir vēl viena cilne: <strong>Visi organizācijā</strong>. Tajā ir katrs cilvēks ar savu lomu organizācijā un komandām, kurās viņš ir."
+      ],
+      "steps": [
+        "Atveriet <strong>Visi organizācijā</strong> un nospiediet uz cilvēka.",
+        "Mainiet viņa <strong>Loma organizācijā</strong> vai izvēlieties viņa komandas sadaļā <strong>Piekļuve komandām</strong>.",
+        "Nospiediet <strong>Deaktivizēt organizācijā</strong>, lai apturētu viņa piekļuvi visām komandām. Vēlāk varat to reaktivizēt."
+      ],
+      "after": [
+        "Īpašniekiem un administratoriem sadaļa <strong>Gaidošie uzaicinājumi</strong> rāda visu organizācijas komandu uzaicinājumus, katru ar tās komandas nosaukumu."
+      ]
+    },
+    "inactive": {
+      "title": "Rādīt neaktīvos cilvēkus",
+      "text": [
+        "Cilvēki, kuru piekļuve ir apturēta, netiek rādīti sarakstos. Lai tos redzētu, ieslēdziet <strong>Rādīt neaktīvos</strong> cilnes rindas beigās, cilnē <strong>Dalībnieki</strong> vai <strong>Visi organizācijā</strong>. Saraksts tad rāda deaktivizētos cilvēkus aktīvo vietā.",
+        "Lai atjaunotu kādam piekļuvi, īpašnieks vai administrators ieslēdz slēdzi, atver cilvēku sadaļā <strong>Visi organizācijā</strong> un nospiež <strong>Reaktivizēt organizācijā</strong>."
+      ]
+    },
+    "words": {
+      "title": "Ko nozīmē vārdi",
+      "items": [
+        "<strong>Dalībnieki</strong> — cilvēki komandā, ar kuru jūs strādājat.",
+        "<strong>Gaidošie uzaicinājumi</strong> — uzaicinājumi, ko neviens vēl nav pieņēmis.",
+        "<strong>Visi organizācijā</strong> — katrs cilvēks katrā komandā. Tikai īpašniekiem un administratoriem.",
+        "<strong>Rādīt neaktīvos</strong> — rāda deaktivizētos cilvēkus aktīvo vietā.",
+        "<strong>Deaktivizēts</strong> — cilvēks nevar izmantot nevienu organizācijas komandu, kamēr viņš nav reaktivizēts.",
+        "<strong>Īpašnieks</strong>, <strong>Administrators</strong>, <strong>Dalībnieks</strong>, <strong>Skatītājs</strong> — cilvēka loma komandā vai organizācijā."
+      ]
+    },
+    "good": {
+      "title": "Noderīgi zināt",
+      "items": [
+        "Komandas ir nošķirtas. Cilvēki rāda vienu komandu vienlaikus, un tikai īpašnieki un administratori redz visu organizāciju.",
+        "Cilvēka noņemšana no komandas neizņem viņu no organizācijas.",
+        "Organizācijas īpašnieku nevar deaktivizēt."
+      ]
+    }
+  }
+}

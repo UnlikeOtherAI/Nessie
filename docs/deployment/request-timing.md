@@ -1,10 +1,10 @@
 # Where request time goes
 
-Chapter of [deployment.md](../deployment.md). Three instruments answer "why is
-this page slow": the `Server-Timing` header on every API response, the API and
-worker slow-query log, and Postgres's own statement statistics. The first two
-ship with the code; the third is a manual, one-time change on the database
-host, described at the end.
+Chapter of [deployment.md](../deployment.md). Four instruments answer "why is
+this page slow": the `Server-Timing` header on every API response, the API
+slow-request log, the API and worker slow-query log, and Postgres's own
+statement statistics. The first three ship with the code; the fourth is a
+manual, one-time change on the database host, described at the end.
 
 ## `Server-Timing` on every API response
 
@@ -86,6 +86,38 @@ duration. For the SQL text itself, use `pg_stat_statements`.
 
 Read it on the host with
 `docker compose -f infrastructure/compose/docker-compose.prod.yml logs nessie-api nessie-worker | grep db.slow-query`.
+
+## Slow-request log
+
+`NESSIE_SLOW_REQUEST_MS` (default `500`; `0` turns it off) sets the threshold.
+The API logs each request at or over it, once it has been answered, as one
+line:
+
+```
+[request.slow] {"route":"/api/auth/session","method":"POST","status":200,"totalMs":3043,"admissionMs":0,"uoa":{"count":9,"ms":2811,"calls":[{"path":"/auth/token","atMs":12,"durationMs":470,"status":200},{"path":"/org/me","atMs":498,"durationMs":655,"status":200,"upstream":{"queue":210.4,"total":640.1}}]},"db":{"count":41,"ms":88,"top":[{"op":"User.findUnique","count":6,"ms":14}]}}
+```
+
+It is the request's `Server-Timing` with the detail a header has no room for:
+
+- `uoa.calls`: every UOA call in the order it finished, up to 64. `path` is the
+  UOA path with identifiers replaced (`/org/organisations/:id/teams/:id`),
+  `atMs` the offset from the start of the request, `status` the HTTP status
+  (absent when the call failed before UOA answered). `upstream` is UOA's own
+  `Server-Timing` for the call: `queue` is how long it waited for one of UOA's
+  two product-API slots, `total` how long UOA spent on it. Calls whose offsets
+  overlap ran together; calls that follow each other ran in series.
+- `db.top`: the eight `Model.operation` pairs that took the most time, with how
+  often each ran. A raw query is `raw.$queryRaw`.
+
+It carries route patterns, path shapes, counts and durations only: **no URL,
+query string, argument, body or identifier**. A stream or socket the handler
+took over is never logged, however long it stays open.
+
+Read it on the host with
+`docker compose -f infrastructure/compose/docker-compose.prod.yml logs nessie-api | grep request.slow`.
+To see what a sign-in costs, filter for `/api/auth/session`, `/api/auth/refresh`
+and `/api/auth/uoa/team`; a route with many `/org/me` calls in series is asking UOA
+the same question more than once.
 
 ## Connection pool size
 

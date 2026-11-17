@@ -226,6 +226,11 @@
       "navLabel": "Credite și facturare",
       "title": "Credite și facturare",
       "summary": "Configurează plățile, invită persoane și restabilește accesul."
+    },
+    "peopleGuide": {
+      "navLabel": "Persoane",
+      "title": "Persoane în echipa dvs.",
+      "summary": "Vedeți cine face parte din echipa dvs., invitați o persoană nouă și gestionați toate persoanele din organizație."
     }
   }
 }

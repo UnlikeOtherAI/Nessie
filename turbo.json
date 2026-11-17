@@ -8,6 +8,8 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:model-ladder": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:agent-portraits": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     // Drawer checks import source modules and React only; no workspace build outputs.
     "@nessie/admin#test:help-persistence": { "dependsOn": [], "cache": false },
     "@nessie/admin#test:ui:help-persistence": { "dependsOn": [], "cache": false },
@@ -1021,6 +1023,10 @@
       "cache": false,
       "outputs": [],
       "env": ["DATABASE_URL"]
+    },
+    "test:official-connectors": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "test:owned-catalog": {
       "dependsOn": ["^build"],

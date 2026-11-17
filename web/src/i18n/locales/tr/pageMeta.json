@@ -62,6 +62,11 @@
       "navLabel": "Krediler ve faturalandırma",
       "title": "Krediler ve faturalandırma",
       "summary": "Ödemeleri ayarlayın, kişileri davet edin ve erişimi geri açın."
+    },
+    "peopleGuide": {
+      "navLabel": "Kişiler",
+      "title": "Ekibinizdeki kişiler",
+      "summary": "Ekibinizde kimlerin olduğunu görün, yeni birini davet edin ve kuruluştaki herkesi yönetin."
     }
   }
 }

@@ -172,7 +172,11 @@ reserve owned rows atomically with aggregate JSON. An independent two-minute inv
 lease refreshes every thirty seconds for the actual call promise, including graceful drain.
 Takeover waits while that lease is live; expiry closes unknown without replay. Late
 authoritative usage preserves unknown state and the greater reserved/observed liability.
-The evidence adoption and per-invocation isolation below remain planned work.
+Since 2026-11-17 the takeover adopts every unknown its predecessor left (closed reasons
+`owner_lease_expired` and `execution_abandoned`), keeps the liability, gives a replayed tool
+the unknown-outcome result and resumes in place; only an unknown the live execution observed
+blocks spending. Adopting a finished local answer as the answer, and per-invocation isolation,
+remain planned work.
 
 - New table `run_invocations`: `id` (the existing reservation/invocation id), `root_run_id`,
   `run_id`, `executor_token`, `kind` (`inference` | `tool`), `state`, reserved amounts (nullable for

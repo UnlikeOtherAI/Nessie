@@ -226,6 +226,11 @@
       "navLabel": "Creidmheasanna agus billeáil",
       "title": "Creidmheasanna agus billeáil",
       "summary": "Socraigh íocaíochtaí, tabhair cuireadh do dhaoine agus athchóirigh rochtain."
+    },
+    "peopleGuide": {
+      "navLabel": "Daoine",
+      "title": "Daoine i do fhoireann",
+      "summary": "Féach cé atá i do fhoireann, tabhair cuireadh do dhuine nua agus bainistigh gach duine san eagraíocht."
     }
   }
 }

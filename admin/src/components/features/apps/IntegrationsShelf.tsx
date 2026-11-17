@@ -8,6 +8,8 @@ import {
 } from '@fortawesome/free-brands-svg-icons'
 import {
   faBrain,
+  faChartLine,
+  faBuilding,
   faGlobe,
   faListCheck,
   faMagnifyingGlassChart,
@@ -30,6 +32,8 @@ const integrationDescription = (slug: IntegrationSlug): string => appText(`integ
 // it is for.
 const ICONS: Record<IntegrationSlug, IconDefinition> = {
   'cloud-browser': faGlobe,
+  'google-analytics': faChartLine,
+  odoo: faBuilding,
   'deep-water': faMagnifyingGlassChart,
   github: faGithub,
   'google-workspace': faGoogle,
@@ -96,7 +100,7 @@ export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => (
       {appText('integrations.footerLead')}{' '}
       <button className="text-[color:var(--lnk)] hover:underline" onClick={onBrowseAll} type="button">
         {appText('catalogue.browseAll')}
-      </button>
+      </button>{' '}
       {appText('integrations.footerTail')}
     </p>
   </PageBody>

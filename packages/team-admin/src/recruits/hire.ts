@@ -1,14 +1,18 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import { ensureCanonicalAgentCore, type KnowledgeProvider } from '@nessie/knowledge'
-import { attributionFromActorContext, type FileService } from '@nessie/runtime'
+import { attributionFromActorContext, isAgentAccessibleToActor, type FileService } from '@nessie/runtime'
 import type {
+  AgentAvatarStyle,
   AuthorizedActionContext,
   NessieRecruitHired,
   NessieRecruitsResponse,
 } from '@nessie/schemas'
 
 import { AGENT_MANAGEMENT_ERROR_CODES, AgentManagementError, createAgentRecord } from '../agent-create.js'
+import { generateAvatarForNewAgent, generatedAvatarFields } from '../agent-avatar-generation.js'
+import { resolveAgentAvatarStyleSafely } from '../agent-avatar-style.js'
+import { copyStockPortrait, recruitStockPortrait, stockAvatarFields } from '../agent-portrait-stock.js'
 import { auditAgentStoreMutation } from '../agent-store/audit.js'
 import { isAgentStoreReviewer, mayCreateAgentsInSelectedTeam } from '../agent-store/authority.js'
 import { NessieRecruitError } from './errors.js'
@@ -26,12 +30,14 @@ import { findHiredRecruitAgent, readNessieRecruitSetup, type NessieRecruitSetupD
  * so the agent starts with the ordinary defaults and never with an
  * explicit-grant tool; those are the setup list's rows. A new agent is made
  * only while the recruit's skill is published. A second hire in the same team
- * opens the first.
+ * opens the first when the person can access it.
  */
 
 export type NessieRecruitDeps = NessieRecruitSetupDeps & {
   files: FileService
   knowledge: KnowledgeProvider
+  avatarGeneration?: Omit<Parameters<typeof generateAvatarForNewAgent>[0],
+    'actorContext' | 'agent' | 'fileService' | 'style'>
 }
 
 const recruitOf = (key: string): NessieRecruit => {
@@ -48,6 +54,7 @@ export const listNessieRecruits = async (
   const canHire = mayCreateAgentsInSelectedTeam(actor)
   const teamId = selectedTeamIdOf(actor.tenant)
   const reviewer = await isAgentStoreReviewer(prisma, actor)
+  const style = await resolveAgentAvatarStyleSafely(prisma, { organizationId: actor.tenant.organizationId, teamId })
   const recruits = await Promise.all(NESSIE_RECRUITS.map(async (recruit) => {
     const [hired, skill] = await Promise.all([
       canHire
@@ -55,15 +62,30 @@ export const listNessieRecruits = async (
         : Promise.resolve(null),
       readRecruitSkillPublication(prisma, recruit),
     ])
+    const accessRequired = hired !== null && !(await isAgentAccessibleToActor(prisma, actor, hired.id))
     return {
       available: skill.published,
-      canHire,
-      hiredAgentId: hired?.id ?? null,
+      canHire: canHire && !accessRequired,
+      hiredAgentId: accessRequired ? null : hired?.id ?? null,
+      ...(accessRequired ? { hireAccessRequired: true } : {}),
       key: recruit.key,
+      portrait: recruitPortraitSummary(recruit.key, style),
       skillReview: reviewer && !skill.published ? { skillId: skill.skillId } : null,
     }
   }))
   return { recruits }
+}
+
+/**
+ * The stock portrait a hire in this team would receive, for the shelf to show.
+ * The style is in the address so a changed team style is a new picture, not a
+ * cached old one. Null in the Custom style, which is drawn per hire.
+ */
+const recruitPortraitSummary = (key: NessieRecruit['key'], style: AgentAvatarStyle) => {
+  const stock = recruitStockPortrait(key, style)
+  return stock
+    ? { backgroundColor: stock.backgroundColor, url: `/api/recruits/${key}/portrait?style=${stock.style.preset}` }
+    : null
 }
 
 /** Creates the agent, or answers with the team's existing one when another hire won the race. */
@@ -128,6 +150,12 @@ export const hireNessieRecruit = async (
     ? { agent: hired, created: false }
     : await createRecruitAgent(prisma, actor, recruit, place)
 
+  // Includes an existing agent returned after another hire won the create race.
+  // Refuse before provisioning documents or returning an inaccessible target.
+  if (!created && !(await isAgentAccessibleToActor(prisma, actor, agent.id))) {
+    throw new NessieRecruitError('RECRUIT_HIRE_REFUSED', 'You cannot access this team’s existing agent.')
+  }
+
   // Idempotent: a complete core is left alone, so a hire that failed after the
   // agent committed finishes its documents on the next press.
   await ensureCanonicalAgentCore(prisma, deps.knowledge, deps.files, {
@@ -143,11 +171,56 @@ export const hireNessieRecruit = async (
     await prisma.$transaction((tx) => auditAgentStoreMutation(tx, actor, 'agent.created', agent.id, {
       ownerUserId: actor.actor.actorId, recruitKey: recruit.key,
     }))
+    await giveRecruitPortrait(prisma, deps, actor, place, { ...agent, role: recruit.role }, recruit)
   }
   return {
     agentId: agent.id,
     created,
     name: agent.name,
     setup: await readNessieRecruitSetup(prisma, deps, actor, agent.id),
+  }
+}
+
+/**
+ * A new hire's portrait (docs/standards/agent-portraits.md). In a house style
+ * the recruit's stock portrait is copied, at no charge; in the team's Custom
+ * style one is drawn and billed to the team. A picture is never worth failing
+ * a hire for, so every failure is reported and swallowed.
+ */
+const giveRecruitPortrait = async (
+  prisma: PrismaClient,
+  deps: NessieRecruitDeps,
+  actor: AuthorizedActionContext,
+  place: { organizationId: string; teamId: string },
+  agent: { id: string; name: string; role: string },
+  recruit: NessieRecruit,
+): Promise<void> => {
+  try {
+    const style = await resolveAgentAvatarStyleSafely(prisma, place)
+    const stock = recruitStockPortrait(recruit.key, style)
+    let fields: Prisma.AgentUpdateManyMutationInput | null = null
+    if (stock) {
+      const copied = await copyStockPortrait(deps.files, stock, { ...place, uploaderId: actor.actor.actorId },
+        attributionFromActorContext(actor, { agentId: agent.id, systemComponent: 'agent-avatar-image' }))
+      fields = copied ? stockAvatarFields(copied, stock) : null
+    } else if (deps.avatarGeneration) {
+      const generated = await generateAvatarForNewAgent({
+        ...deps.avatarGeneration,
+        actorContext: actor,
+        agent: { ...agent, systemPrompt: recruit.instructions },
+        fileService: deps.files,
+        style,
+      })
+      fields = generated ? generatedAvatarFields(generated) : null
+    }
+    if (fields) {
+      // A picture somebody set meanwhile wins over this automatic one.
+      await prisma.agent.updateMany({
+        data: fields,
+        where: { ...place, avatarAttachmentId: null, deletedAt: null, id: agent.id },
+      })
+    }
+  } catch (error) {
+    deps.avatarGeneration?.onFailure?.(error)
   }
 }

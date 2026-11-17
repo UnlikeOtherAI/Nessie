@@ -226,6 +226,11 @@
       "navLabel": "Kredīti un norēķini",
       "title": "Kredīti un norēķini",
       "summary": "Iestatiet maksājumus, uzaiciniet cilvēkus un atjaunojiet piekļuvi."
+    },
+    "peopleGuide": {
+      "navLabel": "Cilvēki",
+      "title": "Cilvēki jūsu komandā",
+      "summary": "Skatiet, kas ir jūsu komandā, uzaiciniet jaunu cilvēku un pārvaldiet visus organizācijā."
     }
   }
 }

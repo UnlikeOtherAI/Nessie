@@ -10,6 +10,7 @@
     "nameTaken": "Tento tým už má agenta jménem {{name}}. Přejmenujte ho a pak najímejte znovu.",
     "beforeHire": "Po najmutí vyberete, kde bude pracovat a co smí používat. Zákazníkům odpovídá jen v kanálech, do kterých ho přidáte.",
     "cannotHire": "Najmout ho mohou jen lidé, kteří v tomto týmu smějí vytvářet agenty.",
+    "accessRequired": "Požádejte vlastníka tohoto agenta o přístup.",
     "openSkill": "Otevřít dovednost",
     "loading": "Načítají se agenti od Nessie…",
     "error": "Agenty od Nessie se nepodařilo načíst."
@@ -48,7 +49,7 @@
       "ask": "Požádejte vlastníka nebo správce týmu, aby tomuto agentovi povolil číst záznamy klientů"
     },
     "skillPublished": {
-      "todo": "Zveřejněte dovednost sales-director. Dokud nebude zveřejněná, tento agent nemůže začít žádný úkol."
+      "todo": "Zveřejněte požadovanou dovednost."
     },
     "loading": "Načítá se, co tento agent ještě potřebuje…",
     "error": "Nepodařilo se načíst, co tento agent ještě potřebuje.",

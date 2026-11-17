@@ -298,7 +298,8 @@
     "tabs": {
       "colours": "Colores",
       "sections": "Secciones",
-      "styles": "Estilos"
+      "styles": "Estilos",
+      "portraits": "Retratos de agentes"
     },
     "sections": {
       "description": "Organiza la navegación de este equipo. El orden y los accesos directos a proyectos te siguen en todos tus dispositivos.",
@@ -495,7 +496,16 @@
       "residencyTitle": "Dónde funcionan los modelos",
       "homepageConfigured": "{{homepage}}",
       "homepageDefault": "{{homepage}} (predeterminada)",
-      "switchTeam": "Estos son los ajustes de {{team}}. Cambia a {{team}} para verlos y modificarlos."
+      "switchTeam": "Estos son los ajustes de {{team}}. Cambia a {{team}} para verlos y modificarlos.",
+      "onlyOrgAdminPolicy": "Solo un administrador de la organización puede ver o cambiar esta política.",
+      "accessCheckFailed": "No se han podido comprobar tus permisos en la organización. Vuelve a intentarlo en un momento.",
+      "checkingPolicy": "Comprobando quién puede ver esta política…",
+      "ownerModels": "Solo el propietario o administrador de la organización elige sus modelos.",
+      "ownerKeys": "Solo el propietario o administrador de la organización gestiona las claves.",
+      "adminsConnections": "Solo los propietarios y administradores de la organización gestionan las conexiones de la empresa.",
+      "agentsGroup": "Agentes",
+      "portraitTitle": "Estilo de los retratos de agentes",
+      "portraitCustom": "Personalizado: {{description}}"
     },
     "inOrganization": "un equipo de {{organization}}",
     "inOrganizationTitle": "Un equipo de {{organization}}",
@@ -596,9 +606,7 @@
     "accessCheckFailed": "No se pudo comprobar si eres administrador de la organización. Inténtalo de nuevo dentro de un momento.",
     "adminOnlyPage": "Solo los administradores de la organización pueden ver esta página.",
     "removeLogo": "Quitar",
-    "logoPermission": "Solo los propietarios y administradores de la organización pueden cambiar el logotipo.",
-    "chooseAnotherScope": "Este ámbito no está disponible. Elige otro.",
-    "teamScopeUnavailable": "No se ha encontrado este equipo. Elige otro."
+    "logoPermission": "Solo los propietarios y administradores de la organización pueden cambiar el logotipo."
   },
   "security": {
     "nessieMcp": "Nessie MCP",
@@ -654,10 +662,6 @@
       "project": "Proyecto",
       "team": "Equipo",
       "organization": "Organización"
-    },
-    "tabs": {
-      "active": "Activos",
-      "revoked": "Revocados"
     },
     "intro": "Secretos disponibles para ti.",
     "cascade": "Los secretos de niveles superiores pueden sustituir estos valores.",
@@ -717,7 +721,8 @@
       "project": "Un proyecto",
       "team": "Este equipo",
       "organization": "Toda la organización"
-    }
+    },
+    "showRevoked": "Mostrar revocadas"
   },
   "pairedAgents": {
     "lifecycle": {
@@ -914,12 +919,10 @@
     "advanced": "Configuración avanzada"
   },
   "members": {
-    "active": "Activos",
     "activeMembers": "Miembros activos",
     "pendingInvitations": "Invitaciones pendientes",
     "pending": "Pendientes",
     "deactivatedMembers": "Miembros desactivados",
-    "inactive": "Inactivos",
     "automaticLogins": "Inicios de sesión automáticos",
     "access": "Acceso",
     "invitePeople": "Invitar a personas",
@@ -1108,7 +1111,10 @@
       "cancelled": "Cancelada",
       "revoked": "Revocada"
     },
-    "teamNotLinked": "{{team}} no está conectado a UnlikeOtherAI. Vuelve a conectarlo para ver a sus miembros."
+    "teamNotLinked": "{{team}} no está conectado a UnlikeOtherAI. Vuelve a conectarlo para ver a sus miembros.",
+    "everyone": "Todos en la organización",
+    "everyoneCompact": "Todos",
+    "showInactive": "Mostrar inactivos"
   },
   "automaticMembership": {
     "copied": "Copiado",
@@ -1222,17 +1228,6 @@
   "overhaul": {
     "addToTeamFailed": "No se pudo añadir a esta persona al equipo. Inténtalo de nuevo."
   },
-  "adminScope": {
-    "organisation": "Organización",
-    "onlyOrgAdminPolicy": "Solo un administrador de la organización puede ver o cambiar esta política.",
-    "accessCheckFailed": "No se han podido comprobar tus permisos en la organización. Vuelve a intentarlo en un momento.",
-    "checkingPolicy": "Comprobando quién puede ver esta política…",
-    "ownerModels": "Solo el propietario o administrador de la organización elige sus modelos.",
-    "ownerKeys": "Solo el propietario o administrador de la organización gestiona las claves.",
-    "adminsConnections": "Solo los propietarios y administradores de la organización gestionan las conexiones de la empresa.",
-    "ownerLocalPeople": "Solo el propietario o administrador de la organización gestiona a las personas de esta instalación.",
-    "adminsPeople": "Solo los administradores de la organización pueden ver a todos sus miembros."
-  },
   "ownership": {
     "action": "Transferir la propiedad",
     "title": "¿Hacer a {{name}} propietario?",
@@ -1287,5 +1282,98 @@
   "adminContact": {
     "askNamed": "Pídeselo a {{names}}.",
     "askAnyone": "Pídeselo a un propietario o administrador de tu organización."
+  },
+  "portraits": {
+    "title": "Retratos de agentes",
+    "description": "Los retratos se dibujan en el estilo elegido aquí, salvo que alguien elija otro para un solo retrato. Cada agente conserva su propio color de fondo y lleva un pequeño objeto que da una pista de su trabajo.",
+    "teamTitle": "Estilo para {{team}}",
+    "teamDescription": "Los retratos de los agentes de {{team}} se dibujan en este estilo.",
+    "teamInherits": "{{team}} usa el estilo de la organización hasta que elija el suyo.",
+    "organisationOnlyTitle": "Estilo para la organización",
+    "organisationDescription": "Los retratos de los agentes de la organización se dibujan en este estilo.",
+    "choose": "Estilo de retrato",
+    "styles": {
+      "friendly-professionals": {
+        "name": "Profesionales cercanos",
+        "hint": "Compañeros humanos ilustrados"
+      },
+      "photo-professionals": {
+        "name": "Profesionales fotorrealistas",
+        "hint": "Compañeros que parecen personas reales"
+      },
+      "woodland-guides": {
+        "name": "Guías del bosque",
+        "hint": "Animales del bosque de papel recortado"
+      },
+      "retro-helpers": {
+        "name": "Ayudantes retro",
+        "hint": "Robots con aire de serigrafía"
+      },
+      "enchanted-desk": {
+        "name": "Escritorio encantado",
+        "hint": "Objetos de escritorio que cobran vida"
+      },
+      "little-nessies": {
+        "name": "Pequeños Nessies",
+        "hint": "Pequeñas criaturas del lago"
+      },
+      "custom": {
+        "name": "Totalmente personalizado",
+        "hint": "Cualquier estilo que describas"
+      }
+    },
+    "customLabel": "Describe tu estilo",
+    "customPlaceholder": "Criaturas marinas en acuarela con jerséis de punto",
+    "customHelp": "Hasta 200 caracteres. Los retratos siguen siendo simpáticos y cada agente conserva su objeto.",
+    "customHeld": "Describe un estilo para cambiar a él. Hasta entonces, los retratos siguen en {{style}}.",
+    "followOrganisation": "Usar en su lugar el estilo de la organización ({{style}})",
+    "readerOnly": "Solo los propietarios y administradores de la organización eligen el estilo de retrato.",
+    "loadFailed": "No se pudo cargar el estilo de retrato.",
+    "saveFailed": "No se pudo guardar el estilo de retrato.",
+    "organisation": {
+      "title": "Para toda la organización",
+      "description": "El estilo con el que empieza cada equipo. La elección propia de un equipo tiene prioridad, salvo que «El mismo estilo para todos los equipos» esté activado.",
+      "style": "Estilo de la organización",
+      "none": "Ninguno elegido",
+      "lock": "El mismo estilo para todos los equipos",
+      "lockDescription": "Mientras esté activado, los equipos no pueden elegir su propio estilo."
+    },
+    "redraw": {
+      "title": "Retratos existentes",
+      "outdated": "{{count}} retratos aún no están en este estilo.",
+      "outdated_one": "{{count}} retrato aún no está en este estilo.",
+      "outdated_few": "{{count}} retratos aún no están en este estilo.",
+      "outdated_many": "{{count}} retratos aún no están en este estilo.",
+      "outdated_other": "{{count}} retratos aún no están en este estilo.",
+      "free": "{{count}} agentes tienen un retrato ya hecho en este estilo. Cambiar a ellos es gratis.",
+      "free_one": "{{count}} agente tiene un retrato ya hecho en este estilo. Cambiar a él es gratis.",
+      "free_few": "{{count}} agentes tienen un retrato ya hecho en este estilo. Cambiar a ellos es gratis.",
+      "free_many": "{{count}} agentes tienen un retrato ya hecho en este estilo. Cambiar a ellos es gratis.",
+      "free_other": "{{count}} agentes tienen un retrato ya hecho en este estilo. Cambiar a ellos es gratis.",
+      "billed": "{{count}} retratos se dibujan de nuevo y cada dibujo se cobra a tu equipo.",
+      "billed_one": "{{count}} retrato se dibuja de nuevo y se cobra a tu equipo.",
+      "billed_few": "{{count}} retratos se dibujan de nuevo y cada dibujo se cobra a tu equipo.",
+      "billed_many": "{{count}} retratos se dibujan de nuevo y cada dibujo se cobra a tu equipo.",
+      "billed_other": "{{count}} retratos se dibujan de nuevo y cada dibujo se cobra a tu equipo.",
+      "uploaded": "{{count}} imágenes subidas se quedan como están.",
+      "uploaded_one": "{{count}} imagen subida se queda como está.",
+      "uploaded_few": "{{count}} imágenes subidas se quedan como están.",
+      "uploaded_many": "{{count}} imágenes subidas se quedan como están.",
+      "uploaded_other": "{{count}} imágenes subidas se quedan como están.",
+      "action": "Volver a dibujar {{count}} retratos",
+      "action_one": "Volver a dibujar {{count}} retrato",
+      "action_few": "Volver a dibujar {{count}} retratos",
+      "action_many": "Volver a dibujar {{count}} retratos",
+      "action_other": "Volver a dibujar {{count}} retratos",
+      "started": "Dibujando de nuevo. Quedan {{count}} retratos; cada uno cambiará cuando su dibujo esté terminado.",
+      "started_one": "Dibujando de nuevo. Queda {{count}} retrato; cambiará cuando su dibujo esté terminado.",
+      "started_few": "Dibujando de nuevo. Quedan {{count}} retratos; cada uno cambiará cuando su dibujo esté terminado.",
+      "started_many": "Dibujando de nuevo. Quedan {{count}} retratos; cada uno cambiará cuando su dibujo esté terminado.",
+      "started_other": "Dibujando de nuevo. Quedan {{count}} retratos; cada uno cambiará cuando su dibujo esté terminado.",
+      "starting": "Iniciando…",
+      "failed": "No se pudo iniciar el nuevo dibujo. Inténtalo de nuevo."
+    },
+    "teamLocked": "Todos los equipos usan el estilo de la organización.",
+    "lockedAbove": "El estilo de la organización se aplica a todos los equipos. Desactiva abajo «El mismo estilo para todos los equipos» para que {{team}} pueda elegir."
   }
 }

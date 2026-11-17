@@ -441,9 +441,30 @@ export async function webLocaleCodes(localesFile) {
 
 const SLUG = /^[\p{Ll}\p{Lo}\p{Lm}\p{Mn}\p{Mc}\p{Nd}]+(?:-[\p{Ll}\p{Lo}\p{Lm}\p{Mn}\p{Mc}\p{Nd}]+)*$/u;
 
+/**
+ * A site of the web package that is published in fewer languages than the
+ * package has (web/src/i18n/site-languages.json): its catalogs and address
+ * segments are required in its own languages and optional in the others.
+ */
+function webSiteScopes(sites, codes, errors) {
+  const catalogs = new Map();
+  const segments = new Map();
+  for (const [site, scope] of Object.entries(sites ?? {})) {
+    const locales = new Set(scope.locales ?? []);
+    if (!locales.has('en-gb')) errors.push(`web/site-languages.json: ${site} must be published in en-gb`);
+    for (const code of locales) {
+      if (!codes.includes(code)) errors.push(`web/site-languages.json: ${site} names ${code}, which is not a declared language`);
+    }
+    for (const catalog of scope.catalogs ?? []) catalogs.set(`${catalog}.json`, locales);
+    for (const segment of scope.routeSegments ?? []) segments.set(segment, locales);
+  }
+  return { catalogs, segments };
+}
+
 /** Validate the website catalogs: same shape, placeholders and markup in every language, valid addresses. */
-export async function checkWebCatalogs(localesRoot, codes, { advanced = false } = {}) {
+export async function checkWebCatalogs(localesRoot, codes, { advanced = false, sites } = {}) {
   const errors = [];
+  const scopes = webSiteScopes(sites, codes, errors);
   const source = 'en-gb';
   const sourceFiles = await jsonFiles(join(localesRoot, source));
   if (!sourceFiles.length) return [`web/${source}: no catalogs found`];
@@ -458,6 +479,9 @@ export async function checkWebCatalogs(localesRoot, codes, { advanced = false } 
   };
   const reference = new Map();
   for (const file of files) reference.set(file, flattenWithArrays(await read(source, file) ?? {}));
+  for (const file of scopes.catalogs.keys()) {
+    if (!sourceFiles.includes(file)) errors.push(`web/site-languages.json: no ${file} catalog in ${source}`);
+  }
 
   for (const code of codes) {
     const present = await jsonFiles(join(localesRoot, code));
@@ -465,6 +489,9 @@ export async function checkWebCatalogs(localesRoot, codes, { advanced = false } 
       if (!sourceFiles.includes(file)) errors.push(`web/${code}: unexpected catalog ${file}`);
     }
     for (const file of files) {
+      // A catalog of a site not published in this language need not exist here.
+      const publishedIn = scopes.catalogs.get(file);
+      if (publishedIn && !publishedIn.has(code) && !present.includes(file)) continue;
       const parsed = code === source ? {} : await read(code, file);
       if (parsed === null) continue;
       const sourceLeaves = reference.get(file);
@@ -475,6 +502,8 @@ export async function checkWebCatalogs(localesRoot, codes, { advanced = false } 
       }
       if (code === source) continue;
       for (const key of sourceLeaves.keys()) {
+        const segmentIn = file === 'routes.json' ? scopes.segments.get(key) : undefined;
+        if (segmentIn && !segmentIn.has(code)) continue;
         if (!leaves.has(key)) errors.push(`web/${code}/${file}: missing ${key}`);
       }
       for (const [key, value] of leaves) {
@@ -534,7 +563,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     ...await checkWebCatalogs(
       join(root, 'web/src/i18n/locales'),
       await webLocaleCodes(join(root, 'web/src/i18n/locales.ts')),
-      { advanced },
+      { advanced, sites: JSON.parse(await readFile(join(root, 'web/src/i18n/site-languages.json'), 'utf8')) },
     ),
   ];
   if (errors.length) {

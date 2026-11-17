@@ -1,0 +1,299 @@
+{
+  "meta": {
+    "title": "Nessie Family — rodinný chat, ve kterém jsou i pomocníci",
+    "description": "Nessie Family je jedno místo, kde si rodina píše, plánuje a zařizuje věci, s přátelskými AI pomocníky na úkoly do školy, nákupy, kalendáře a papírování. Rodiče si mohou přečíst každý chat, který jejich děti s pomocníkem vedou.",
+    "notFoundTitle": "Tato stránka tu není — Nessie Family"
+  },
+  "header": {
+    "brand": "Nessie Family",
+    "navLabel": "Hlavní",
+    "helpers": "Pomocníci",
+    "parents": "Pro rodiče",
+    "how": "Jak to funguje",
+    "price": "Cena",
+    "signIn": "Přihlásit se",
+    "cta": "Vytvořit rodinu",
+    "menu": "Nabídka"
+  },
+  "people": {
+    "mum": "Máma",
+    "dad": "Táta",
+    "tom": "Tom",
+    "ella": "Ela"
+  },
+  "hero": {
+    "title": "Váš rodinný chat, ve kterém jsou i pomocníci.",
+    "lede": "Pište si mezi sebou i s přátelskými AI pomocníky, kteří pomáhají s úkoly do školy, udělají týdenní nákup, hlídají kalendář celé rodiny a připomínají papírování. Rodiče si mohou přečíst každý chat, který jejich děti s pomocníkem vedou.",
+    "cta": "Vytvořit rodinu",
+    "secondary": "Jak to funguje",
+    "note": "První týden zdarma, potom od 9,99 € měsíčně pro celou rodinu.",
+    "chat": {
+      "family": "Novákovi",
+      "label": "Rodinný chat",
+      "mum": "Kdo může v 5 vyzvednout Elu z plavání?",
+      "dad": "Já. Je to pořád na plaveckém stadionu?",
+      "tick": "Ano, plavecký stadion v 17:00. Dal jsem to tátovi do kalendáře a jeho hovor v 16:30 jsem přesunul na zítřejší ráno.",
+      "tom": "Zase došlo mléko",
+      "photo": "Fotka lednice",
+      "basil": "Mléko jsem přidal. Ve čtvrtek obvykle kupujete i vejce a banány. Mám je přidat a objednat obvyklý rozvoz?",
+      "yes": "Ano, objednat",
+      "listOnly": "Jen seznam",
+      "helper": "Pomocník"
+    }
+  },
+  "helpers": {
+    "kicker": "Pomocníci",
+    "title": "Seznamte se s pomocníky.",
+    "lede": "Každý pomocník umí dobře jednu věc. Vyberte ty, které vaše rodina potřebuje, dejte jim vlastní jména a kdykoli přidejte další.",
+    "note": "Doučování je pro děti od 8 let. Rodiče si mohou přečíst každý chat dítěte s pomocníkem.",
+    "items": {
+      "nessie": {
+        "name": "Nessie",
+        "role": "Rodinný pomocník",
+        "text": "Zná kalendář, seznamy i to, kdo o co žádal. Na něj se obraťte, když nevíte, koho se zeptat."
+      },
+      "digit": {
+        "name": "Digit",
+        "role": "Doučování matematiky",
+        "text": "Nejdřív se zeptá na váš postup a pak poradí s dalším krokem. Hotový výsledek nikdy jen tak neřekne."
+      },
+      "lingo": {
+        "name": "Lingo",
+        "role": "Doučování jazyků",
+        "text": "Povídá si s vámi v jazyce, který se učíte, a vysvětluje vždy jen jednu chybu."
+      },
+      "atom": {
+        "name": "Atom",
+        "role": "Doučování přírodních věd",
+        "text": "Vysvětlí, jak věci fungují, a navrhne pokusy, které zvládnete u kuchyňského stolu."
+      },
+      "sage": {
+        "name": "Sage",
+        "role": "Doučování dějepisu",
+        "text": "Seřadí data a osobnosti tak, aby příběh dával smysl."
+      },
+      "coach": {
+        "name": "Coach",
+        "role": "Studijní kouč",
+        "text": "Rozdělí opakování na malé kroky a během dvou minut vás dostane k práci."
+      },
+      "basil": {
+        "name": "Basil",
+        "role": "Jídlo a nákupy",
+        "text": "Naplánuje jídla na týden, vede nákupní seznam a objedná, až to rodič potvrdí."
+      },
+      "tick": {
+        "name": "Tick",
+        "role": "Správce kalendáře",
+        "text": "Ví, kde má kdo být, a všimne si kolizí dřív, než nastanou."
+      },
+      "clip": {
+        "name": "Clip",
+        "role": "Papírování",
+        "text": "Školní formuláře, přihlášení na úřady, prodloužení smluv a účty: v pořádku a včas připomenuté."
+      }
+    }
+  },
+  "features": {
+    "shop": {
+      "kicker": "Nákupy",
+      "title": "Vyfoťte lednici. Nákup je hotový.",
+      "text": "Pošlete fotku lednice nebo spíže. Basil zjistí, co chybí, přidá to, co obvykle kupujete, a naplní košík ve vašem obchodě. Nic se nezaplatí, dokud rodič nestiskne Objednat.",
+      "listTitle": "Nákupní seznam",
+      "milk": "Mléko",
+      "eggs": "Vejce",
+      "bananas": "Banány",
+      "pasta": "Těstoviny",
+      "yoghurt": "Jogurt",
+      "fromPhoto": "Z Tomovy fotky",
+      "usual": "Obvykle kupujete",
+      "order": "Objednat v obchodě",
+      "waiting": "Čeká se, až rodič stiskne Objednat"
+    },
+    "calendar": {
+      "kicker": "Kalendáře",
+      "title": "Týden celé rodiny na jedné stránce.",
+      "text": "Připojte kalendáře, které už používáte. Fotbal, třídní schůzky, zubař i to, kdo dnes vaří, jsou vedle sebe. Požádejte Ticka, ať něco přesune, a správní lidé se to dozvědí.",
+      "mon": "Po",
+      "tue": "Út",
+      "wed": "St",
+      "thu": "Čt",
+      "fri": "Pá",
+      "football": "Fotbal",
+      "dentist": "Zubař",
+      "swimming": "Plavání",
+      "parentsEvening": "Třídní schůzky",
+      "dadCooks": "Vaří táta",
+      "mumAway": "Máma v Brně",
+      "delivery": "Přiveze se nákup",
+      "clash": "Tick přesunul zubaře: kryl se s fotbalem."
+    },
+    "homework": {
+      "kicker": "Úkoly do školy",
+      "title": "Pomoc s úkoly, která opravdu učí.",
+      "text": "Než pomocník poradí, zeptá se dítěte na jeho vlastní pokus, a postupuje krok za krokem. Vysvětlí postup a úkol nechá na dítěti. Každý rozhovor si můžete přečíst.",
+      "tom1": "Kolik je 3/4 + 1/8?",
+      "digit1": "Pojďme na to spolu. Co musí platit pro oba jmenovatele, než zlomky sečteš?",
+      "tom2": "Musí být stejné?",
+      "digit2": "Přesně tak. Na co můžeš 3/4 převést, aby měly ve jmenovateli osmičku?",
+      "visible": "Máma a táta si tento chat mohou přečíst"
+    },
+    "safe": {
+      "kicker": "Domácí administrativa",
+      "title": "Jedno bezpečné místo na nudné věci.",
+      "text": "Přihlášení na úřad, účet u poskytovatele internetu i čísla pasů mějte ve společném trezoru, který otevřou jen rodiče. Clip si pamatuje, kdy co končí, takže vy nemusíte.",
+      "safeTitle": "Rodinný trezor",
+      "grownUps": "Jen pro rodiče",
+      "council": "Přihlášení na Portál občana",
+      "broadband": "Účet za internet",
+      "passports": "Čísla pasů",
+      "school": "Platby školní jídelny",
+      "reminder": "Povinné ručení končí 3. března. Mám sehnat tři nabídky?"
+    }
+  },
+  "parents": {
+    "kicker": "Pro rodiče",
+    "title": "Vidíte všechno. Pravidla určujete vy.",
+    "lede": "Většina AI aplikací nedává rodičům žádnou možnost přečíst si chaty dítěte. Nessie Family je postavená opačně.",
+    "points": {
+      "read": {
+        "title": "Přečtete si každý chat",
+        "text": "Každý rozhovor vašeho dítěte s pomocníkem máte v telefonu, slovo od slova. Dítě u chatu vidí poznámku, že to tak je."
+      },
+      "rules": {
+        "title": "Napíšete domácí pravidla",
+        "text": "Vlastními slovy řeknete pomocníkům, jak se mají ke každému dítěti chovat. Pravidla dodržují v každém chatu."
+      },
+      "alerts": {
+        "title": "Dozvíte se, když na tom záleží",
+        "text": "Když se rozhovor stočí k něčemu, o čem by měl rodič vědět, hned dostanete upozornění."
+      },
+      "choose": {
+        "title": "Vyberete pomocníky",
+        "text": "Děti mají jen ty pomocníky, které jim vyberete, a můžete určit hodiny, kdy jsou k dispozici."
+      }
+    },
+    "rulesTitle": "Domácí pravidla pro Toma",
+    "rule1": "Napovídej, neříkej výsledky.",
+    "rule2": "Ve školní dny žádné chaty po osmé večer.",
+    "rule3": "Nemluv s ním o dietách ani o váze. Řekni mu, ať se zeptá nás.",
+    "addRule": "Přidejte pravidlo vlastními slovy",
+    "transcriptTitle": "Tom a Digit",
+    "transcriptWhen": "Dnes, 16:12",
+    "transcriptNote": "Úkol na zlomky, 14 zpráv",
+    "open": "Přečíst chat"
+  },
+  "how": {
+    "kicker": "Jak to funguje",
+    "title": "Nastavení ve třech krocích.",
+    "steps": {
+      "start": {
+        "title": "Vytvořte rodinu",
+        "text": "Pojmenujte svou rodinu a přihlaste se. Zabere to asi minutu."
+      },
+      "invite": {
+        "title": "Pozvěte všechny",
+        "text": "Přidejte partnera a děti a potom e-mailem pozvěte prarodiče, tety a strýce. Děti e-mailovou adresu nepotřebují."
+      },
+      "pick": {
+        "title": "Vyberte pomocníky",
+        "text": "Určete, kdo s čím pomáhá. A pak pozdravte v rodinném chatu."
+      }
+    }
+  },
+  "apps": {
+    "title": "Funguje s tím, co už používáte.",
+    "text": "Připojte svůj účet Gmail nebo Outlook a e-mail i kalendář máte s sebou. Pomocníci je používají jen se svolením toho, kdo je připojil, a nikdo jiný z rodiny si váš e-mail nepřečte."
+  },
+  "pricing": {
+    "kicker": "Cena",
+    "title": "Tři tarify. Každý je pro celou rodinu.",
+    "lede": "V každém tarifu jsou dva dospělí, všechny vaše děti a všichni pomocníci. Liší se tím, kolik toho pomocníci za měsíc zvládnou.",
+    "unit": "měsíčně",
+    "plans": {
+      "family": {
+        "name": "Family",
+        "amount": "9,99 €",
+        "text": "Běžné používání: rodinný chat, seznamy, kalendář a většinu dní jedno doučování.",
+        "credit": "Práce pomocníků za 9,99 € každý měsíc"
+      },
+      "plus": {
+        "name": "Family Plus",
+        "amount": "34,99 €",
+        "text": "Děti dělají úkoly každý den, týdenní nákup se objedná sám a papírování někdo hlídá.",
+        "credit": "Práce pomocníků za 34,99 € každý měsíc"
+      },
+      "max": {
+        "name": "Family Max",
+        "amount": "99,99 €",
+        "text": "Velká a vytížená rodina, které pomocníci pracují pro všechny, každý den.",
+        "credit": "Práce pomocníků za 99,99 € každý měsíc"
+      }
+    },
+    "includedTitle": "V každém tarifu",
+    "included": [
+      "Dva dospělí a všechny vaše děti",
+      "Všichni pomocníci z obchodu",
+      "Rodinný chat, seznamy, kalendář, poznámky a trezor",
+      "Přehled pro rodiče a domácí pravidla",
+      "Telefon, tablet i počítač"
+    ],
+    "adults": "Další dospělí, například prarodiče, stojí každý 1 € měsíčně.",
+    "topUps": "Potřebujete některý měsíc víc? Dobijte si kredit, nebo nechte Nessie dobíjet automaticky do limitu, který si určíte.",
+    "cta": "Vytvořit rodinu",
+    "note": "První týden zdarma. Zrušit můžete kdykoli."
+  },
+  "faq": {
+    "title": "Na co se rodiče ptají",
+    "items": {
+      "age": {
+        "q": "Od kolika let to děti mohou používat?",
+        "a": "Děti od 8 let mohou mít vlastní přihlášení, které jim nastaví rodič. Mladší děti mohou Nessie Family používat spolu s dospělým."
+      },
+      "email": {
+        "q": "Potřebují děti e-mail nebo telefon?",
+        "a": "Ne. Přihlášení dítěti vytvoří rodič a jeho tablet, telefon nebo počítač připojí pomocí kódu."
+      },
+      "know": {
+        "q": "Ví moje dítě, že si jeho chaty mohu přečíst?",
+        "a": "Ano. U každého chatu s pomocníkem je poznámka, že si ho rodiče mohou přečíst. Myslíme si, že to děti mají vědět."
+      },
+      "private": {
+        "q": "Mohou rodiče číst zprávy, které si členové rodiny posílají mezi sebou?",
+        "a": "Ne. Zprávy mezi lidmi zůstávají mezi nimi, jako v každém chatu. Rodiče si mohou přečíst jen chaty s pomocníky."
+      },
+      "outside": {
+        "q": "Může moje dítě kontaktovat někdo mimo rodinu?",
+        "a": "Ne. Děti si mohou psát s lidmi z vaší rodiny a s pomocníky, které jste vybrali, a s nikým dalším."
+      },
+      "relatives": {
+        "q": "Mohou se přidat prarodiče?",
+        "a": "Ano. Prarodiče, tety, strýce nebo kohokoli dalšího z rodiny pozvete e-mailem. Dva dospělí jsou v ceně tarifu a každý další dospělý stojí 1 € měsíčně. Mohou si psát, sdílet seznamy a vidět kalendář. Chaty dětí s pomocníky si mohou přečíst jen rodiče."
+      },
+      "usage": {
+        "q": "Co když to budeme používat hodně?",
+        "a": "Tarif Family pokryje běžné používání. Když ho vaše rodina překročí, rodič dostane nabídku přejít na vyšší tarif nebo si dobít kredit. Bez souhlasu rodiče se nic navíc neúčtuje."
+      },
+      "languages": {
+        "q": "Funguje to v našem jazyce?",
+        "a": "Nessie Family je zatím v angličtině a češtině a pomocníci odpovídají v jazyce, ve kterém píšete."
+      },
+      "work": {
+        "q": "Můžeme to používat i v práci?",
+        "a": "Pracovní týmy mají vlastní Nessie. Můžete být v obou a přepínat mezi nimi."
+      }
+    }
+  },
+  "final": {
+    "title": "Začněte rodinným chatem. Pomocníky přidáte, až je budete potřebovat.",
+    "cta": "Vytvořit rodinu",
+    "note": "První týden zdarma."
+  },
+  "footer": {
+    "maker": "Nessie Family vytváří UnlikeOtherAI.",
+    "work": "Nessie pro práci",
+    "privacy": "Soukromí",
+    "terms": "Podmínky",
+    "cookies": "Nastavení cookies"
+  }
+}

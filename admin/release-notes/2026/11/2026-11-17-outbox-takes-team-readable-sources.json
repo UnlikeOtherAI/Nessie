@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Agents can prepare Outbox messages from a project's public channel again",
+  "changes": [
+    "An agent working in a public channel can prepare Outbox messages and propose outreach batches again. Since 16 November every such run was refused, because the run's own room and its own agent were counted as restricted sources before it had read anything.",
+    "An ordinary public channel and an agent the whole team can read now count as the team's to read, as a public project already did. Dashboard conversations, protected or private conversations, a private agent's material and one person's records still stop it, and the refusal names which."
+  ]
+}

@@ -908,7 +908,8 @@
         "serviceReady": "Other apps can use dictation now.",
         "newKey": "Make a new key",
         "newKeyDescription": "Apps using the current key stop working until they read the new one.",
-        "newKeyDone": "New key made."
+        "newKeyDone": "New key made.",
+        "appName": "Nessie Dictation"
       }
     },
     "shareThisReply": "Share this reply",
@@ -1194,7 +1195,7 @@
     "auth": "The model provider could not authenticate this request. Ask a team owner or admin to verify the provider credential, then try again.",
     "provider_forbidden": "The model provider refused this request: the deployment's credential is not permitted to use the configured model. Ask a team owner or admin to check the configured model against what the credential allows, then try again.",
     "rate_limit": "The model provider is rate limited. Please try again shortly.",
-    "root_usage_unknown": "Execution usage for this work could not be confirmed. Further work is blocked until that usage is reconciled.",
+    "root_usage_unknown": "I stopped because I could not confirm how much this work had already used, so I did not risk repeating any of it. Send your request again and I will start over.",
     "requester_identity": "I can't act for you right now because your sign-in has changed. Sign in again, then ask me again.",
     "identity_authority_unavailable": "I couldn't confirm your access right now. Please try again shortly.",
     "billing": "The model provider reported a billing or quota problem. Ask a team owner or admin to review the provider account, then try again.",

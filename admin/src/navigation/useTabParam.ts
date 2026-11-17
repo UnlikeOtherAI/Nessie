@@ -22,11 +22,9 @@ import { useLocation, useSearchParams } from 'react-router-dom'
 //
 // The third element is what the address itself names — the raw param, or
 // null when it names none. Degrading to the fallback is right for a section
-// strip and wrong for a switch whose value is the *target of a write*: the
-// Organisation pages' scope switch (`?scope=team:<id>`) must treat a team the
-// address names but the strip does not offer as an error, never quietly show
-// the organisation in its place, so it reads the named value rather than
-// re-reading the param beside this hook.
+// strip; a strip whose value is the *target of a write* reads the named value
+// instead, so a value it does not offer can be shown as an error rather than
+// quietly replaced.
 
 type TabParamOptions = {
   /**

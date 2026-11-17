@@ -171,6 +171,18 @@
     }
   },
   "health": {
+    "portraits": {
+      "title": "Retratos de agentes",
+      "description": "Vuelve a dibujar una sola vez el retrato de cada agente en el estilo de su equipo y dibuja los retratos que aún les faltan a los anuncios de la tienda de agentes. Las imágenes que subieron las personas se conservan. Los dibujos se cobran al equipo en el que estás trabajando.",
+      "agents": "Agentes por redibujar",
+      "listings": "Retratos de la tienda por dibujar",
+      "kept": "Se quedan como están",
+      "redraw": "Redibujar todo",
+      "started": "El redibujado ha empezado. Cada retrato cambia en cuanto está listo.",
+      "failed": "No se pudo iniciar el redibujado. Inténtalo de nuevo.",
+      "confirmTitle": "¿Redibujar el retrato de todos los agentes?",
+      "confirmBody": "Se dibujarán {{agents}} retratos de agentes y {{listings}} retratos de la tienda, con cargo al equipo en el que estás trabajando."
+    },
     "refresh": "Actualizar",
     "title": "Estado del sistema",
     "description": "Las métricas del trabajador y la cola abarcan todo el despliegue. Los mensajes no entregados se limitan a tu organización.",
@@ -385,7 +397,6 @@
     "whoseModels": "Modelos de IA de",
     "modelsRefusal": "Solo los propietarios y administradores de la organización eligen los modelos de IA.",
     "people": "Personas",
-    "whosePeople": "Personas de",
     "peopleRefusal": "Todavía no perteneces a ningún equipo, así que no hay una lista que mostrar.",
     "addMember": "Añadir persona",
     "addMemberRefusal": "Solo el propietario o administrador de la organización puede añadir personas en esta instalación.",
@@ -396,10 +407,6 @@
     "teamPlaceholder": "este equipo",
     "peopleEmpty": "Todavía no hay miembros.",
     "memberStatus": "Estado de miembros",
-    "active": "Activos",
-    "activeMembers": "Miembros activos",
-    "inactive": "Inactivos",
-    "deactivatedMembers": "Miembros desactivados",
     "peopleLoadFailed": "No se pudieron cargar las personas.",
     "peopleLoading": "Cargando personas…",
     "none": "Ninguno",

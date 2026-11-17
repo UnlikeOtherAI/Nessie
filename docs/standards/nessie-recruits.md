@@ -20,10 +20,14 @@ Sales Director. The plan is
 `packages/team-admin/src/recruits/registry.ts` holds `NESSIE_RECRUITS`; the
 wire's keys are `NESSIE_RECRUIT_KEYS` in `@nessie/schemas`, and a test holds
 the two lists equal. Each recruit names its display name, its role, its two
-instruction texts and the platform skill it works from. The Sales Director's
+instruction texts, the platform skill it works from (`skillSlug`) and the
+skills that hold that skill's pages (`pageSkillSlugs`). The Sales Director's
 texts are the exported strings of `recruits/sales-director-instructions.ts`,
-used as written. Its method lives in the `sales-director` platform skill;
-the instructions only say who the agent is, where the method is, and what to
+used as written. Its method lives in the `sales-director` platform skill,
+which is an index, and in ten `sales-director-…` skills that hold the pages
+the index names: a skill has to
+[fit one content check](platform-skills.md#a-skill-fits-one-content-check).
+The instructions only say who the agent is, where the method is, and what to
 do when the skill cannot be read. Do not restate the skill there.
 
 ## Hiring
@@ -35,13 +39,15 @@ do when the skill cannot be read. Do not restate the skill there.
   a person's session in a real team. The team is the session's
   (`tenant.teamId`), never a body or path value. An unknown key is
   `404 RECRUIT_NOT_FOUND`; no team to create in is `403 RECRUIT_HIRE_REFUSED`.
-- **Only while its skill is published.** Every run of an agent whose
-  always-read skill is unavailable is refused (`run-skill-admission.ts`), so a
+- **Only while its skills are published.** Every run of an agent whose
+  always-read skill is unavailable is refused (`run-skill-admission.ts`), and
+  an index whose pages cannot be read leaves the agent without a method. So a
   new agent is made only while `readRecruitSkillPublication`
-  (`recruits/publication.ts`) finds the skill with an unrevoked published
-  release. Otherwise the hire is `409 RECRUIT_UNAVAILABLE` and nothing is made.
-  The shelf says so to everyone; a platform superuser also gets a link to the
-  skill.
+  (`recruits/publication.ts`) finds the recruit's skill and every page skill
+  with an unrevoked published release. Otherwise the hire is
+  `409 RECRUIT_UNAVAILABLE` and nothing is made. The shelf says so to
+  everyone; a platform superuser also gets a link to the first skill that is
+  missing, the index before its pages.
 - **What it makes**, through `createAgentRecord`: `visibility: 'team'`,
   `agentKind: 'shared'`, owned by the hirer, in the selected team, on the
   default model tier, with `recruitKey` set. `systemPrompt` and
@@ -55,7 +61,12 @@ do when the skill cannot be read. Do not restate the skill there.
   agent committed finishes its documents on the next press.
 - **Skills**: `mode: all_published`, plus the recruit's skill with load mode
   `always` ("Read it at the start of every task")
-  ([platform skills](platform-skills.md)).
+  ([platform skills](platform-skills.md)). The page skills are not selected:
+  the agent reads a page from one when the index sends it there.
+- **Portrait**: a new hire copies the recruit's stock portrait in the team's
+  portrait style, at no charge; in the Custom style one is drawn and billed to
+  the team. The shelf shows the portrait a hire would receive
+  ([agent portraits](agent-portraits.md)).
 - **Tools**: the hire writes no tool policy, so the agent starts on the
   ordinary defaults. It never sets an explicit-grant tool. Research, client
   records and the rest are granted by a person, where they always are, and
@@ -64,9 +75,12 @@ do when the skill cannot be read. Do not restate the skill there.
   partial unique index `agents_team_recruit_key_live` holds one live agent per
   team and key. The team's hired recruit is the live agent with that key
   (`findHiredRecruitAgent`), whatever it is now called and whatever skills it
-  now reads. A second hire returns it with `created: false`, and the admin
-  opens it. Two presses at once meet the unique index or the team's unique
-  agent name: the loser finds the winner's agent by its key and returns it.
+  now reads. A second hire returns it with `created: false` only when
+  `isAgentAccessibleToActor` permits the reader to open it. This check precedes
+  document provisioning and also covers the loser of a concurrent hire.
+  Otherwise the hire is `403 RECRUIT_HIRE_REFUSED`, and no documents are written.
+  Two presses at once meet the unique index or the team's unique agent name:
+  the loser finds the winner's agent by its key and checks the same access.
   If another agent already has the name, the hire is `409 RECRUIT_NAME_TAKEN`
   and nothing is taken over.
 - **Deletion frees the key.** Deleting the agent ([agent deletion](../testing/agent-deletion.md))
@@ -77,12 +91,15 @@ do when the skill cannot be read. Do not restate the skill there.
 ## Where a person meets it
 
 - **Home**: the **Provided by Nessie** shelf in Admin → Agents → Agent Store
-  (`AgentStoreProvided.tsx`), above the agents that come with Nessie. Each
+  (`AgentStoreProvided.tsx`), below the published catalogue when browsing. Each
   recruit has a card with its job, what happens after hiring ("After hiring,
   you choose where it works and what it may use. It answers customers only on
   channels you add it to.") and **Hire**; while its skill is not published the
   card says the recruit is not available yet instead. Once the team has it,
-  the card opens the agent. The shelf has loading and error-with-retry states.
+  the card opens the agent if the reader has access. Otherwise it offers no
+  agent link or Hire button and explains how to request access; the response
+  sets `hireAccessRequired: true` and withholds `hiredAgentId`.
+  The shelf has loading and error-with-retry states.
   `GET /api/recruits` answers, per recruit, `available`, whether the team has
   it, whether the reader may hire, and `skillReview` for a superuser.
 - **Search**: the store's search covers the recruits too: a query that their
@@ -121,7 +138,7 @@ and no link.
 | `research` | the research service's own access read says the agent holds the team's bundle; `available` is false while the team has no research service | an organisation owner or admin | the research service's Agents tab, or its Connect tab while research is off for the team |
 | `client_records_connected` | the team has a CRM choice (`CommsCrmAuthority`) | `canConfigureTeamCrm` | Clients › CRM settings |
 | `client_records` | the agent holds `clients_crm_read` and the team's records are connected | an organisation owner or admin | the agent's Access tab at `#agent-tool-clients_crm_read`, which opens the tool's group and scrolls to it |
-| `skill_published` | shown only to a platform superuser, and only while the skill is not published | the superuser | the skill in Admin → Skills |
+| `skill_published` | shown only to a platform superuser, and only while the recruit's skill or one of its page skills is not published | the superuser | the first of those skills that is not published, in Admin → Skills |
 
 While the list loads or fails it keeps its section, with a skeleton or an
 error and Retry. Once every row is done the list is replaced by one line,
@@ -142,7 +159,8 @@ program add agents to the team. There is no `nessie_recruit_hire` tool.
 - `packages/team-admin/test/nessie-recruits-hire-db.test.ts` (needs
   `DATABASE_URL`) — the hire, its key, documents and skill choice, no explicit
   grant, a second hire after a rename, the unpublished-skill refusal, the
-  retry that finishes the documents, deletion freeing the key, another team,
+  refusal while one page skill is unpublished, the retry that finishes the
+  documents, deletion freeing the key, another team,
   the refusals and each setup row with who may do it.
 - `admin/test/recruit-setup-view.test.ts` — each row's state, actionability
   and destination, the ready line, and the doorway's channel round trip.

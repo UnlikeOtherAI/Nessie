@@ -88,7 +88,6 @@ export const authenticateLocalPassword = async (
     config: deps.config.model,
     fileService: deps.fileService,
     ledgerIdentity: deps.ledgerIdentity,
-    modelClient: deps.sharedModelClient,
     organizationId: actorContext.tenant.organizationId,
     prisma: deps.prisma,
   })

@@ -60,7 +60,7 @@
     "intro": "Nessie ofereix agents fets per a una sola feina. El primer és el <strong>Director de vendes</strong>: busca feina per a l'empresa i ajuda a aconseguir-la, seguint el mètode de vendes de Nessie. En contractar-lo, s'afegeix al teu equip com a agent compartit del qual ets responsable. Canvies les seves instruccions, el model i les eines com les de qualsevol agent que hagis creat.",
     "steps": [
       "Fes servir el selector d'equip per triar l'equip per al qual treballarà l'agent.",
-      "Obre <strong>Admin</strong> → <strong>Agent Store</strong>. El prestatge <strong>Proporcionat per Nessie</strong> és a dalt. Si cerques «sales» a la botiga, també apareix la targeta.",
+      "Obre <strong>Admin</strong> → <strong>Agent Store</strong>. Si cerques «sales» a la botiga, també apareix la targeta.",
       "A la targeta del <strong>Director de vendes</strong>, prem <strong>Contracta</strong>. S'obre la pàgina de l'agent, amb una llista <strong>Primers passos</strong> a la pestanya <strong>Quant a</strong>.",
       "Recorre la llista. Cada fila obre el lloc on es configura aquell pas."
     ],
@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Selecciona el llapis del retrat d’un agent per pujar una imatge o dibuixar-ne una de nova amb l’estil de retrats del teu equip, o amb un altre estil només per a aquell retrat. Previsualitza’l abans de desar-lo. Un dibuix nou es factura a l’equip.",
     "title": "La pàgina de l'agent",
     "intro": "Tot sobre un agent és a la seva pàgina, en sis pestanyes. Una persona que gestiona l’agent l’edita directament, i cada canvi es desa tan bon punt es fa; les altres persones veuen les mateixes pestanyes només de lectura.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "La pàgina d'un agent. Cada pestanya és una part de la seva configuració.",
     "assistantTitle": "Obtén ajuda per canviar un agent",
     "assistant": "En un agent que gestiones, obre <strong>Assistent</strong> a l'extrem dret de la barra del títol, o des de <strong>Més accions de la pàgina</strong> en una pantalla petita. Selecciona <strong>Assistent de disseny</strong>. Demana-li que canviï les instruccions, el nom, el rol, el model o les eines de l'agent. Pots passar a <strong>Ajuda</strong> per a una guia escrita o a <strong>Assistent</strong> per a ajuda general amb la pàgina. En aquest dispositiu, el panell recorda si és obert o tancat i la tria d’Ajuda o Assistent a totes les pàgines. En sortir del dissenyador, es mostra l’Assistent general. Es conserven la conversa i el missatge sense acabar. L'Assistent de disseny està disponible quan les instruccions s'han carregat, excepte a Habilitats i Memòries."
+  },
+  "portraits": {
+    "title": "Tria com es veuen els teus agents",
+    "intro": "Cada agent té un retrat adorable, dibuixat a l’estil que triï el teu equip. El personatge insinua la feina de l’agent, les persones tenen cares, cabells i tons de pell variats, i cada agent manté el seu propi color de fons.",
+    "steps": [
+      "Obre <strong>La teva configuració</strong>, tria <strong>Aparença</strong> i després la pestanya <strong>Retrats d’agents</strong>.",
+      "Tria un estil. Es desa en prémer-lo i s’aplica a tots els retrats que es dibuixin a partir d’aleshores. Per a <strong>Completament personalitzat</strong>, descriu l’estil amb les teves paraules.",
+      "Per donar als agents que ja tens el nou estil, tria <strong>Redibuixa</strong> a <strong>Retrats existents</strong>."
+    ],
+    "styles": [
+      "<strong>Professionals amables</strong> — companys humans il·lustrats.",
+      "<strong>Professionals fotorealistes</strong> — companys que semblen persones reals.",
+      "<strong>Guies del bosc</strong> — animals del bosc de paper retallat.",
+      "<strong>Ajudants retro</strong> — robots serigrafiats.",
+      "<strong>Escriptori encantat</strong> — objectes de l’escriptori que cobren vida.",
+      "<strong>Petits Nessies</strong> — petites criatures del llac.",
+      "<strong>Completament personalitzat</strong> — qualsevol estil que descriguis."
+    ],
+    "notes": [
+      "Els propietaris i administradors trien l’estil de l’equip i poden fixar un sol estil per a tots els equips de l’organització. La resta de persones veu l’estil en ús i a qui cal demanar-li.",
+      "Els agents de l’Agent Store i el Director de vendes arriben amb un retrat ja dibuixat en cada estil excepte Completament personalitzat, així que el seu retrat no costa res. Cada altre dibuix es factura al teu equip.",
+      "Redibuixar conserva les imatges que han pujat les persones i els retrats que ja són en aquest estil."
+    ]
   },
   "instructions": {
     "title": "Digues-li què ha de fer",
@@ -156,6 +180,7 @@
     ],
     "notes": [
       "Tries un nivell, mai un model pel seu nom. Les persones que executen Nessie trien el model que hi ha darrere de cada nivell i com de fort pensa. Quan el canvien, el teu agent fa servir el model nou des de la seva propera execució.",
+      "Claude pot continuar pensant fins i tot amb el nivell més baix d’esforç de raonament.",
       "Els models darrere dels nivells també depenen d’on permet la teva organització que s’executin els seus models; consulta <residency>On s’executen els models de la teva organització</residency>.",
       "Per executar un agent amb un pla d’IA que ja pagues, enllaça’l a <strong>Comptes connectats</strong>. Un agent també pot executar-se en un model del teu propi ordinador; consulta <localModels>Models d’IA als teus ordinadors</localModels>.",
       "Si no hi ha cap model configurat per al lloc on poden executar-se els models del teu equip, el camp de model ho indica. Tria un dels teus propis models, o demana a un propietari o administrador que canviï on s’executen els models.",

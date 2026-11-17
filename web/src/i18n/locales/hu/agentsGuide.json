@@ -60,7 +60,7 @@
     "intro": "A Nessie egy-egy feladatra készült ügynököket biztosít. Az első az <strong>Értékesítési vezető</strong>: munkát keres a vállalkozásnak, és segít megnyerni, a Nessie értékesítési módszerét követve. A felvételekor megosztott ügynökként csatlakozik a csapatához, és az Öné lesz. Az utasításait, modelljét és eszközeit ugyanúgy módosíthatja, mint egy saját készítésű ügynökét.",
     "steps": [
       "A csapatváltóval válassza ki azt a csapatot, amelynek az ügynök dolgozni fog.",
-      "Nyissa meg az <strong>Admin</strong> → <strong>Agent Store</strong> részt. Az <strong>A Nessie biztosítja</strong> polc legfelül van. Az áruházban a „sales” keresése is megmutatja a kártyát.",
+      "Nyissa meg az <strong>Admin</strong> → <strong>Agent Store</strong> részt. Az áruházban a „sales” keresése is megmutatja a kártyát.",
       "Az <strong>Értékesítési vezető</strong> kártyáján nyomja meg a <strong>Felvétel</strong> gombot. Megnyílik az ügynök oldala, a <strong>Névjegy</strong> lapon egy <strong>Első lépések</strong> listával.",
       "Haladjon végig a listán. Minden sor megnyitja azt a helyet, ahol az adott lépést be lehet állítani."
     ],
@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Az ügynök portréján válassza a ceruzát, hogy képet töltsön fel, vagy újat rajzoljon a csapata portréstílusában, illetve egy másik stílusban, csak arra a portréra. Mentés előtt nézze meg az előnézetet. Az új rajz díját a csapat fizeti.",
     "title": "Az ügynök oldala",
     "intro": "Egy ügynökről minden az oldalán található, hat lapon. Aki kezeli az ügynököt, helyben szerkeszti, és minden módosítás azonnal mentődik; mindenki más ugyanazokat a lapokat csak olvashatja.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "Egy ügynök oldala. Minden lap a beállítás egy részét fedi le.",
     "assistantTitle": "Segítség egy ügynök módosításához",
     "assistant": "Olyan ügynöknél, amelyet kezel, nyissa meg a cím sorának jobb szélén lévő <strong>Asszisztens</strong> gombot, kis képernyőn pedig a <strong>További oldalműveletek</strong> menüből. Válassza ezt: <strong>Tervezési asszisztens</strong>. Kérje, hogy módosítsa az ügynök utasításait, nevét, szerepét, modelljét vagy eszközeit. Írásos útmutatóért váltson a <strong>Súgó</strong> lapra, az oldallal kapcsolatos általános segítségért pedig az <strong>Asszisztens</strong> lapra. Ezen az eszközön a panel minden oldalon megjegyzi, hogy nyitva vagy zárva van-e, és hogy a Súgót vagy az Asszisztenst választotta. A tervezőből kilépve az általános Asszisztens jelenik meg. A beszélgetés és a félbehagyott üzenet megmarad. A Tervezési asszisztens az utasítások betöltése után érhető el, kivéve a Készségek és az Emlékek lapon."
+  },
+  "portraits": {
+    "title": "Válassza ki, hogyan nézzenek ki az ügynökei",
+    "intro": "Minden ügynök kedves portrét kap, a csapata által választott stílusban rajzolva. A karakter utal az ügynök munkájára, az emberek változatos arcot, hajat és bőrszínt kapnak, és minden ügynök megtartja a saját háttérszínét.",
+    "steps": [
+      "Nyissa meg az <strong>Ön beállításait</strong>, válassza a <strong>Megjelenés</strong> lapot, majd az <strong>Ügynök-portrék</strong> fület.",
+      "Válasszon stílust. A megnyomásakor azonnal mentődik, és minden onnantól rajzolt portrén érvényes. A <strong>Teljesen egyedi</strong> stílusnál írja le a stílust a saját szavaival.",
+      "Az ügynökei meglévő portréit az új stílusba a <strong>Meglévő portrék</strong> alatt az <strong>Újrarajzolás</strong> gombbal viheti át."
+    ],
+    "styles": [
+      "<strong>Barátságos szakemberek</strong> — illusztrált emberi munkatársak.",
+      "<strong>Fotórealisztikus szakemberek</strong> — olyan munkatársak, akik valódi embereknek látszanak.",
+      "<strong>Erdei vezetők</strong> — kivágott papírból készült erdei állatok.",
+      "<strong>Retro segítők</strong> — szitanyomott robotok.",
+      "<strong>Bűvös asztal</strong> — asztali tárgyak, amelyek életre kelnek.",
+      "<strong>Kis Nessie-k</strong> — kis tavi lények.",
+      "<strong>Teljesen egyedi</strong> — bármilyen stílus, amit leír."
+    ],
+    "notes": [
+      "A tulajdonosok és az adminisztrátorok választják ki a csapat stílusát, és a szervezet minden csapatára beállíthatnak egy stílust. Mindenki más látja a használt stílust, és azt, kit kell megkérdeznie.",
+      "Az Agent Store ügynökei és az Értékesítési vezető minden stílusban kapnak már kész portrét, a Teljesen egyedi kivételével, így a portréjuk nem kerül semmibe. Minden más rajz a csapatát terheli.",
+      "Az újrarajzolás megtartja a felhasználók által feltöltött képeket és a már az adott stílusban lévő portrékat."
+    ]
   },
   "instructions": {
     "title": "Mondja meg neki, mit tegyen",
@@ -156,6 +180,7 @@
     ],
     "notes": [
       "Szintet választ, soha nem név szerint modellt. Azok, akik a Nessie-t üzemeltetik, választják ki az egyes szintek mögötti modellt és azt, mennyire gondolkodik keményen. Ha ezt megváltoztatják, az ügynöke az új modellt a következő futtatásától használja.",
+      "Claude a következtetési ráfordítás legalacsonyabb beállításánál is gondolkodhat.",
       "A szintek mögötti modellek attól is függnek, hol engedélyezi a szervezete a modelljei futtatását; lásd: <residency>Hol futnak a szervezete modelljei</residency>.",
       "Ha egy ügynököt már meglévő MI-előfizetésén szeretne futtatni, csatlakoztassa a <strong>Csatlakoztatott fiókok</strong> menüpontban. Egy ügynök saját számítógépen futó modellen is futhat; lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
       "Ha nincs beállítva modell arra a helyre, ahol a csapat modelljei futhatnak, a modellmező ezt jelzi. Válasszon egyet a saját modelljei közül, vagy kérje meg a tulajdonost vagy adminisztrátort, hogy változtassa meg, hol futnak a modellek.",

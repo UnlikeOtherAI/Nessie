@@ -10,6 +10,7 @@
     "nameTaken": "This team already has an agent called {{name}}. Rename that agent, then hire again.",
     "beforeHire": "After hiring, you choose where it works and what it may use. It answers customers only on channels you add it to.",
     "cannotHire": "Only people who can create agents in this team can hire it.",
+    "accessRequired": "Ask this agent’s owner for access.",
     "openSkill": "Open the skill",
     "loading": "Loading the agents Nessie provides…",
     "error": "The agents Nessie provides couldn’t be loaded."
@@ -48,7 +49,7 @@
       "ask": "Ask a team owner or admin to let this agent read client records"
     },
     "skillPublished": {
-      "todo": "Publish the sales-director skill. Until it is published, this agent cannot start any task."
+      "todo": "Publish the required skill."
     },
     "loading": "Loading what this agent still needs…",
     "error": "What this agent still needs couldn’t be loaded.",

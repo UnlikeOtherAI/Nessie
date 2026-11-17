@@ -60,7 +60,7 @@
     "intro": "Cuireann Nessie gníomhairí ar fáil a rinneadh d’aon phost amháin. Is é an chéad cheann an <strong>Stiúrthóir Díolacháin</strong>: faigheann sé obair don ghnó agus cabhraíonn sé léi a bhuachan, ag leanúint modh díolacháin Nessie. Nuair a fhostaíonn tú é, cuirtear le d’fhoireann é mar ghníomhaire comhroinnte a bhfuil tú ina úinéir air. Athraíonn tú a threoracha, a mhúnla agus a uirlisí mar a dhéanann tú le gníomhaire ar bith a rinne tú.",
     "steps": [
       "Úsáid an t-athraitheoir foirne chun an fhoireann a roghnú a mbeidh an gníomhaire ag obair di.",
-      "Oscail <strong>Admin</strong> → <strong>Agent Store</strong>. Tá an tseilf <strong>Curtha ar fáil ag Nessie</strong> ag an mbarr. Léiríonn cuardach ar “sales” sa siopa an cárta freisin.",
+      "Oscail <strong>Admin</strong> → <strong>Agent Store</strong>. Léiríonn cuardach ar “sales” sa siopa an cárta freisin.",
       "Ar chárta an <strong>Stiúrthóra Díolacháin</strong>, brúigh <strong>Fostaigh</strong>. Osclaíonn leathanach an ghníomhaire, le liosta <strong>Ag tosú</strong> ar a chluaisín <strong>Faoi</strong>.",
       "Oibrigh síos an liosta. Osclaíonn gach sraith an áit ina socraítear an chéim sin."
     ],
@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Roghnaigh an peann luaidhe ar phortráid gníomhaire chun pictiúr a uaslódáil nó portráid nua a tharraingt i stíl phortráidí d’fhoirne, nó i stíl eile don phortráid aonair sin. Féach ar an réamhamharc sula sábhálann tú í. Gearrtar tarraingt nua ar d’fhoireann.",
     "title": "Leathanach an ghníomhaire",
     "intro": "Tá gach rud faoi ghníomhaire amháin ar a leathanach, i sé chluaisín. Déanann duine a bhainistíonn an gníomhaire cuir in eagar ar an láthair, agus sábháiltear gach athrú de réir mar a dhéantar é; feiceann daoine eile na cluaisíní céanna ach gan iad a athrú.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "Leathanach gníomhaire. Is cuid amháin dá shocrú é gach cluaisín.",
     "assistantTitle": "Faigh cabhair chun gníomhaire a athrú",
     "assistant": "Ar ghníomhaire a bhainistíonn tú, oscail <strong>Cúntóir</strong> ag an deis is faide ar dheis de bharr an teidil, nó ó <strong>Tuilleadh gníomhaíochtaí leathanaigh</strong> ar scáileán beag. Roghnaigh <strong>Cúntóir Dearaidh</strong>. Iarr air treoracha, ainm, ról, samhail nó uirlisí an ghníomhaire a athrú. Is féidir leat athrú go <strong>Cabhair</strong> le haghaidh treorach scríofa nó go <strong>Cúntóir</strong> le haghaidh cabhrach ghinearálta leis an leathanach. Ar an ngléas seo, cuimhníonn an painéal ar gach leathanach an bhfuil sé oscailte nó dúnta agus ar do rogha Cabhair nó Cúntóir. Nuair a fhágann tú an dearthóir, taispeántar an Cúntóir ginearálta. Coinnítear do chomhrá agus do theachtaireacht neamhchríochnaithe. Tá an Cúntóir Dearaidh ar fáil nuair a bhíonn na treoracha luchtaithe, ach amháin ar Scileanna agus ar Cuimhní."
+  },
+  "portraits": {
+    "title": "Roghnaigh conas a bhreathnaíonn do ghníomhaire",
+    "intro": "Faigheann gach gníomhaire portráid ghleoite, tarraingthe i stíl a roghnaíonn d’fhoireann. Tugann an carachtar leid faoi phost an ghníomhaire, tá aghaidheanna, gruaig agus dathanna craicne éagsúla ag daoine, agus coinníonn gach gníomhaire a dhath cúlra féin.",
+    "steps": [
+      "Oscail <strong>Do shocruithe</strong>, roghnaigh <strong>Cuma</strong>, ansin an cluaisín <strong>Portráidí gníomhaire</strong>.",
+      "Roghnaigh stíl. Sábhálann sé de réir mar a bhrúnn tú é agus baineann sé le gach portráid a tarraingítear ón nóiméad sin ar aghaidh. Le <strong>Iomlán saincheaptha</strong>, déan cur síos ar an stíl i do chuid focal féin.",
+      "Chun na gníomhairí atá agat cheana a thabhairt isteach sa stíl nua, roghnaigh <strong>Aththarraing</strong> faoi <strong>Portráidí atá ann cheana</strong>."
+    ],
+    "styles": [
+      "<strong>Gairmithe cairdiúla</strong> — comhghleacaithe daonna léirithe.",
+      "<strong>Gairmithe fótaréalacha</strong> — comhghleacaithe a dhealraíonn cosúil le daoine fíora.",
+      "<strong>Treoirí coille</strong> — ainmhithe coille as páipéar gearrtha.",
+      "<strong>Cúntóirí retro</strong> — róbait clóscríofa scáileáin.",
+      "<strong>Deasc draíochta</strong> — earraí deasca a thagann chun beatha.",
+      "<strong>Nessies beaga</strong> — créatúir bheaga locha.",
+      "<strong>Iomlán saincheaptha</strong> — aon stíl a dhéanann tú cur síos uirthi."
+    ],
+    "notes": [
+      "Roghnaíonn úinéirí agus riarthóirí stíl na foirne, agus is féidir leo stíl amháin a shocrú do gach foireann san eagraíocht. Feiceann daoine eile an stíl atá in úsáid agus cé leis ar cheart labhairt.",
+      "Tagann portráid tarraingthe cheana i ngach stíl ag gníomhairí ón Agent Store agus ón Stiúrthóir Díolacháin, seachas Iomlán saincheaptha, mar sin ní chosnaíonn a bportráid aon rud. Gearrtar gach tarraingt eile ar d’fhoireann.",
+      "Coinníonn aththarraingt pictiúir a uaslódáil daoine agus portráidí atá sa stíl seo cheana."
+    ]
   },
   "instructions": {
     "title": "Inis dó cad is gá a dhéanamh",
@@ -156,6 +180,7 @@
     ],
     "notes": [
       "Roghnaíonn tú leibhéal, ní samhail de ainm riamh. Roghnaíonn daoine a riarann Nessie an tsamhail taobh thiar de gach leibhéal agus cé chomh crua is a smaoiníonn sé. Nuair a athraíonn siad é, úsáideann do ghníomhaire an tsamhail nua ón gcéad rith eile.",
+      "Is féidir le Claude smaoineamh fós ag an socrú iarrachta réasúnaíochta is ísle.",
       "Braitheann na samhlacha taobh thiar de na leibhéil freisin ar cá gceadaíonn d’eagraíocht a samhlacha a rith; féach <residency>Cá rithfidh samhlacha d’eagraíochta</residency>.",
       "Chun gníomhaire a rith ar phlean AI a íocann tú cheana, nasc é i <strong>Cuntais nasctha</strong>. Is féidir le gníomhaire rith ar shamhail ar do ríomhaire féin freisin; féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>.",
       "Mura bhfuil samhail socraithe do na háiteanna ar féidir le samhlacha d’fhoirne rith ann, deir an réimse samhla é. Roghnaigh ceann de do shamhlacha féin, nó iarr ar úinéir nó riarthóir cá rithfidh samhlacha a athrú.",

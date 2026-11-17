@@ -908,7 +908,8 @@
         "serviceReady": "Les autres applications peuvent maintenant utiliser la dictée.",
         "newKey": "Créer une nouvelle clé",
         "newKeyDescription": "Les apps qui utilisent la clé actuelle cessent de fonctionner jusqu’à ce qu’elles lisent la nouvelle.",
-        "newKeyDone": "Nouvelle clé créée."
+        "newKeyDone": "Nouvelle clé créée.",
+        "appName": "Nessie Dictation"
       }
     },
     "shareThisReply": "Partager cette réponse",
@@ -1194,7 +1195,7 @@
     "auth": "Le fournisseur du modèle n’a pas pu authentifier cette demande. Demandez à un propriétaire ou à un administrateur de l’équipe de vérifier les identifiants du fournisseur, puis réessayez.",
     "provider_forbidden": "Le fournisseur du modèle a refusé cette demande : les identifiants de ce déploiement n’autorisent pas l’utilisation du modèle configuré. Demandez à un propriétaire ou à un administrateur de l’équipe de vérifier que ces identifiants autorisent ce modèle, puis réessayez.",
     "rate_limit": "La limite de requêtes du fournisseur du modèle a été atteinte. Veuillez réessayer dans un instant.",
-    "root_usage_unknown": "La consommation de ressources pour ce travail n’a pas pu être confirmée. La suite du travail est bloquée jusqu’à la vérification de cette consommation.",
+    "root_usage_unknown": "Je me suis arrêté, car je n’ai pas pu confirmer ce que ce travail avait déjà consommé et je ne voulais pas risquer d’en répéter une partie. Renvoyez votre demande et je recommencerai depuis le début.",
     "requester_identity": "Je ne peux pas agir pour vous pour le moment, car votre connexion a changé. Reconnectez-vous, puis renouvelez votre demande.",
     "identity_authority_unavailable": "Je n’ai pas pu confirmer vos droits d’accès pour le moment. Veuillez réessayer dans un instant.",
     "billing": "Le fournisseur du modèle a signalé un problème de facturation ou de quota. Demandez à un propriétaire ou à un administrateur de l’équipe de vérifier le compte du fournisseur, puis réessayez.",

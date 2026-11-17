@@ -20,7 +20,14 @@ export const NessieRecruitSummarySchema = z.object({
   available: z.boolean(),
   canHire: z.boolean(),
   hiredAgentId: z.string().uuid().nullable(),
+  /** The team already has this recruit, but the reader cannot open that agent. */
+  hireAccessRequired: z.boolean().optional(),
   key: NessieRecruitKeySchema,
+  /**
+   * The pre-drawn portrait a hire in this team receives in its portrait style,
+   * at no charge. Null in the Custom style, where each hire is drawn and billed.
+   */
+  portrait: z.object({ backgroundColor: z.string(), url: z.string() }).strict().nullable().optional(),
   skillReview: z.object({ skillId: z.string().uuid().nullable() }).strict().nullable(),
 }).strict()
 export type NessieRecruitSummary = z.infer<typeof NessieRecruitSummarySchema>
