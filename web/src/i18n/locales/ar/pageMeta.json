@@ -82,6 +82,11 @@
       "title": "MCP والأدوات المتصلة",
       "summary": "اربط Nessie بخوادم MCP، وأقرن وكيلاً خارجياً ليعمل في Nessie نيابةً عنك."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "ربط Microsoft 365",
+      "summary": "دع وكلاءك يعملون نيابةً عنك مع Outlook وTeams وOneDrive وSharePoint وExcel، واختر ما يُسمح لهم بفعله."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",
