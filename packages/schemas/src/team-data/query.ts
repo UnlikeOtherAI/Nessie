@@ -27,6 +27,8 @@ export const TABLE_QUERY_LIMITS = {
   maxSelect: 300,
   maxOrder: 8,
   maxInLastAmount: 3_660,
+  /** `search`: one string looked for in every live text column. */
+  maxSearchLength: 200,
 } as const
 
 /** A field is a column key or a reserved key; an output id names a dimension or a metric. */
@@ -205,6 +207,9 @@ export type TableMetric = z.infer<typeof TableMetricSchema>
 
 const TakeSchema = z.number().int().min(1).max(TABLE_QUERY_LIMITS.maxTake)
 
+/** Rows where any live text column contains this, whatever the capitals; combined with `where` by `and`. */
+const SearchSchema = z.string().min(1).max(TABLE_QUERY_LIMITS.maxSearchLength)
+
 export const TableRecordsQuerySchema = z.object({
   version: z.literal('0'),
   mode: z.literal('records'),
@@ -212,6 +217,7 @@ export const TableRecordsQuerySchema = z.object({
   /** Default: every live column, in order. */
   select: z.array(TableFieldKeySchema).min(1).max(TABLE_QUERY_LIMITS.maxSelect).optional(),
   where: TablePredicateSchema.optional(),
+  search: SearchSchema.optional(),
   /** Default: creation order. The row id is always appended, so ordering is total. */
   order: z.array(TableOrderSchema).max(TABLE_QUERY_LIMITS.maxOrder).optional(),
   take: TakeSchema,
@@ -225,6 +231,7 @@ export const TableAggregateQuerySchema = z.object({
   mode: z.literal('aggregate'),
   from: TableKeySchema,
   where: TablePredicateSchema.optional(),
+  search: SearchSchema.optional(),
   /** None means one row of totals. */
   dimensions: z.array(TableDimensionSchema).max(TABLE_QUERY_LIMITS.maxDimensions),
   metrics: z.array(TableMetricSchema).min(1).max(TABLE_QUERY_LIMITS.maxMetrics),
