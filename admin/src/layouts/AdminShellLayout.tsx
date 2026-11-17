@@ -140,8 +140,8 @@ export const AdminShellLayout = () => {
         {/* The shell owns the Admin menu, so it answers the shared page
             frame's questions about it (components/shared/AdminContentFrame). */}
         <AdminContentFrameProvider value={adminContentFrame}>
-          {/* A family's own frame is the family layout route (family/shell), never this one. */}
-          <SiteAgentHostProvider>{family ? <Outlet /> : <AuthenticatedAdminShellLayout />}</SiteAgentHostProvider>
+          {/* A family's own frame is the family layout route (family/shell), with no Help rail. */}
+          {family ? <Outlet /> : <SiteAgentHostProvider><AuthenticatedAdminShellLayout /></SiteAgentHostProvider>}
         </AdminContentFrameProvider>
       </PhoneNavigationProvider>
     </LocalBackProvider>

@@ -262,3 +262,104 @@ also runs in `@nessie/api test:scoped-settings`.
 7. When you finish, drop your database with
    `ssh ondre@Minis.local "docker exec nessie-local-postgres psql -U nessie -d postgres -c 'DROP DATABASE <db>'"`,
    then stop the tunnel.
+
+### Wave 1: the family shell
+
+Branch `family/w1-shell`, built on Maxis. Rules for the frame and the gate are
+in [navigation → Family shell](../../navigation/overview.md#family-shell); the
+look and the shared parts in [the family look](../../standards/family-shell.md);
+the scoped translations in
+[localization](../../standards/localization.md#interface-scoped-namespaces).
+
+**Sections and routes.** Declared once, in order, in
+`admin/src/navigation/family-sections.json` and `family-sections.ts`:
+
+| Section | Route | Surface section | Folder | Namespace | Who |
+| --- | --- | --- | --- | --- | --- |
+| Home | `/family` | `family-home` | `admin/src/family/home/` | `family-home` | everyone |
+| Chat | `/family/chat` | `family-chat` | `admin/src/family/chat/` | `family-chat` | everyone |
+| Lists | `/family/lists` | `family-lists` | `admin/src/family/lists/` | `family-lists` | everyone |
+| Calendar | `/family/calendar` | `family-calendar` | `admin/src/family/calendar/` | `family-calendar` | everyone |
+| Notes | `/family/notes` | `family-notes` | `admin/src/family/notes/` | `family-notes` | everyone |
+| Helpers | `/family/helpers` | `family-helpers` | `admin/src/family/helpers/` | `family-helpers` | everyone |
+| Safe | `/family/safe` | `family-safe` | `admin/src/family/safe/` | `family-safe` | parents; hidden from a supervised member |
+| Parents | `/family/parents` | `family-parents` | `admin/src/family/parents/` | `family-parents` | parents; hidden from a supervised member |
+| Me | `/family/me` | `family-me` | `admin/src/family/me/` | `family-me` | everyone, from the person's picture |
+| Setup | `/family/setup` | `family-setup` | `admin/src/family/setup/` | `family-setup` | everyone, no navigation entry |
+
+The shell's own words are `family-shell`. "Parents" means the team's admins
+(`isAdminRole` on the session's roles). `familyViewer` in `family-sections.ts`
+reads `supervised: false`; the supervised-member tranche sets it there and
+nothing else changes. At 1280 px the rail shows Home to Parents with the
+family's mark (`public/family/logo/mark.png`) above and the person's picture
+below; at 390 px the tab bar shows Home, Chat, Lists, Calendar and More, and
+More lists Notes, Helpers, Safe, Parents and Me.
+
+**What a section agent does, and must not touch.**
+
+1. Replace the contents of `admin/src/family/<section>/` and of
+   `admin/src/i18n/locales/{en-GB,cs}/family-<section>.json`, nothing else.
+2. A new screen is a route in the folder's `routes.tsx` (declared with `lazy()`
+   from `./index`, mounted with `lazyElement`) and a row in its `surfaces.ts`;
+   keep the section's root row and its address.
+3. Build with the parts in `admin/src/family/shell` (`FamilyPage`, `FamilyCard`,
+   `FamilyButton`, `FamilyEmptyState`, `HelperPortrait`) and existing feature
+   components; colours only from the `--family-*` tokens.
+4. Do not edit `family/shell`, `navigation/`, `router.tsx`, `styles.css`,
+   another section's folder or the lint scripts; a change there goes through
+   the orchestrator.
+5. Verify with `test:family-shell`, `pnpm lint:navigation-surfaces`, the
+   translation lint and the journey below, extended or copied for your screens.
+
+**Native tabs.** `NativeNavigationTabsBridge` publishes the family list through
+the existing message: `{ type: 'nessie:navigation-tabs', tabs: [{ id:
+'family-home', path: '/family', title: 'Home' }, { id: 'family-chat', path:
+'/family/chat', title: 'Chat' }, …, { id: 'family-me', path: '/family/me',
+title: 'Me' }] }`, in the reader's language, with Safe and Parents only for
+parents. iPhone shows the first four and its own More; Android adds More past
+four when the list is longer than six. The mobile app's `parseNavigationTabs`
+(`mobile/src/lib/navigation-tabs.ts`) accepts only its built-in work ids and
+requires `channels`, so today's native apps refuse this list and keep their
+work tabs. Showing the family tabs natively needs that parser to accept the
+`family-*` ids and paths with icons: a native change, not made here. The
+native More button already opens the family's More sheet
+(`__nessieToggleTabMenu`).
+
+**A local family, from a fresh worktree** (Git Bash on Maxis, as measured on
+17 November 2026):
+
+1. Worktree, install, Prisma generate and the billing protocol build: steps 1
+   and 2 of wave 0 above.
+2. Postgres: step 3 of wave 0, with your own database and tunnel port. Then
+   migrate (step 4): 2 min 4 s.
+3. Build what the API and its embedded worker import:
+   `pnpm.cmd exec turbo run build --filter=@nessie/api^... --filter=@nessie/worker --output-logs=errors-only`
+   (3 min 3 s with the admin typecheck's packages already built). Without it
+   the API stops at a missing `@nessie/*/dist` file.
+4. With `DATABASE_URL`, `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` exported
+   (your own ports): `pnpm.cmd --filter @nessie/admin family:local`. It starts
+   the API in local mode and the Vite admin (or reuses them when they answer),
+   signs in through the owner bootstrap on a fresh database (owner
+   `family-local@example.test`, password `family-local-password`) or the
+   localhost dev-login otherwise, runs
+   `pnpm --filter @nessie/api team:interface --team <id> --set family` and
+   prints the sign-in address. Ready in 33 s with warm caches. Sign in at
+   `http://127.0.0.1:<admin port>/login`; you land on `/family`. Ctrl+C stops
+   the servers it started.
+5. The journey, with `FAMILY_SHELL_EVIDENCE_DIR` set to an absolute folder
+   outside the checkout: `pnpm.cmd --filter @nessie/admin test:e2e:family-shell`
+   (2 min 42 s to 2 min 58 s, starting and stopping its own servers; stop
+   `family:local` first or it reuses those). It leaves the team a family.
+   If the API prints nothing for minutes, `tsx`'s shared cache in `%TEMP%`
+   is contended by another worktree's processes: export `TSX_DISABLE_CACHE=1`
+   (Node start-up went from over two minutes to under a second on Maxis).
+6. Focused checks: `pnpm.cmd exec turbo run test:family-shell --filter=@nessie/admin`
+   and the rest of [the family shell gates](../../testing/focused-gates/family-shell.md).
+
+**Nothing new on the server.** No endpoint, table, column or setting was added.
+Product usage analytics does not count family sections yet: they are not in its
+closed list of areas (`ProductUsageProvider` sends no area for them). The
+family frame has no Help rail, so family routes are deliberately outside the
+site agent's route allowlist (`SITE_AGENT_ROUTE_TEMPLATES` in `@nessie/schemas`;
+`admin/test/site-agent-pilot.test.ts` holds both). Bringing Help to a family
+means listing its routes there.
