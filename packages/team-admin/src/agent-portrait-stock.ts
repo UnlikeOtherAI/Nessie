@@ -1,4 +1,5 @@
 import { createReadStream, existsSync } from 'node:fs'
+import type { Readable } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 
 import type { PrismaClient } from '@prisma/client'
@@ -30,7 +31,7 @@ export type StockPortrait = {
   backgroundColor: AgentAvatarBackgroundColor
   /** The style it was drawn in, recorded on the agent that receives a copy. */
   style: { preset: AgentAvatarPreset }
-  open: (files: Pick<FileService, 'openStream'>) => Promise<{ mime: string; stream: NodeJS.ReadableStream } | null>
+  open: (files: Pick<FileService, 'openStream'>) => Promise<{ mime: string; stream: Readable } | null>
 }
 
 /** The tile colour each recruit portrait was drawn on, per house style. */
