@@ -4,7 +4,7 @@ import { Prisma } from '@prisma/client'
  * Relations are correlated EXISTS clauses: optional authority branches cannot turn the ordered
  * outer Agent scan into an unordered many-table join. Unsupported predicates fail closed.
  */
-export const agentListSqlWhere = (where: Prisma.AgentWhereInput): Prisma.Sql => {
+export const agentReadSqlWhere = (rootModel: string, rootAlias: string, where: unknown): Prisma.Sql => {
   const models = Prisma.dmmf.datamodel.models
   let serial = 0
   const ident = (name: string) => Prisma.raw(`"${name.replace(/"/g, '""')}"`)
@@ -89,5 +89,8 @@ export const agentListSqlWhere = (where: Prisma.AgentWhereInput): Prisma.Sql => 
       }), 'AND')
     }), 'AND')
   }
-  return compile('Agent', 'a', where)
+  return compile(rootModel, rootAlias, where)
 }
+
+export const agentListSqlWhere = (where: Prisma.AgentWhereInput): Prisma.Sql =>
+  agentReadSqlWhere('Agent', 'a', where)

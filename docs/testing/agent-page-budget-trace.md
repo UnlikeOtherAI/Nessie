@@ -12,7 +12,7 @@ Each numbered entry is one SQL statement, including all nested relations.
 | 1 | runtime live proof | Organisation mode | All authority |
 | 2 | runtime live proof | Reader principal binding | All authority |
 | 3 | runtime live proof | Active local membership | All authority |
-| 4 | team-admin prepared entity reader | Entitled agent, owner principal/membership, bindings, reachability | Record, status, attention, funding, publication, availability, mailbox |
+| 4 | `packages/team-admin/src/agent-page-entity.ts:16` (wired) | Entitled agent, owner principal/membership, bindings, reachability | Record, status, attention, funding, publication, availability, mailbox |
 | 5 | knowledge prepared viewer reader | Selected-team projects/agents, project/team/channel membership, local standing | Documents, publication, disclosure checks |
 | 6 | knowledge canonical source reader | Home, members, migration marker, complete source pair/version/basis/lineage, attachment metadata | Documents, publication |
 | 7 | API activity/status facts reader | Indexed latest visible record message/run/tool; indexed latest disclosure-readable status message/active run/tool; child-task probes and their basis | Record, status |

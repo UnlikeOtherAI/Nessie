@@ -542,3 +542,5 @@ export { countStoppedAgentTriggers } from './agent-page/attention.js'
 export { readAgentEmailTriggerSources } from './email-trigger-sources.js'
 
 export * from './agent-identity-directory.js'
+
+export { readAgentPageEntity, type AgentPageEntity } from './agent-page-entity.js'

@@ -51,12 +51,12 @@ test('a page with no document home reports the absence without provisioning or m
 
 test('documents and publication share the request home lookup, including an absent home', async () => {
   let homeReads = 0
-  let agentReads = 0
   const deps = { knowledgeProvider: {}, prisma: {
     knowledgeSpace: { findFirst: async () => { homeReads++; return null } },
-    agent: { findFirst: async () => { agentReads++; return { id: agentId, organizationId, systemManaged: false } } },
   } } as unknown as RouteDeps
-  const read = { ...createAgentPageRead(deps, actor, agentId), accessible: async () => true }
+  const read = { ...createAgentPageRead(deps, actor, agentId), accessible: async () => true,
+    agentFacts: async () => ({ id: agentId, organizationId, systemManaged: false }),
+  } as unknown as AgentPageRead
   const store = createAgentStoreDeps(deps, read.knowledgeViewer, read)
   const [documents, publishable] = await Promise.all([
     readAgentDocuments(deps, actor, agentId, read), store.canReadAgentDocumentsHome(actor, agentId),
@@ -64,7 +64,6 @@ test('documents and publication share the request home lookup, including an abse
   assert.deepEqual(documents, { space: null })
   assert.equal(publishable, true, 'absence preserves the standalone publication check')
   assert.equal(homeReads, 1)
-  assert.equal(agentReads, 1)
 })
 
 test('current model display does not enumerate subscriptions or contact a provider', async () => {

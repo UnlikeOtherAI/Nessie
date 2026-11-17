@@ -1,7 +1,7 @@
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
-import { isAgentAccessibleToActor, resolveOriginalActorEntitlements } from '@nessie/runtime'
-import { findEntitledAgentWithPreparedScope, prepareAgentEntitlementScope } from '@nessie/team-admin'
+import { resolveOriginalActorEntitlements } from '@nessie/runtime'
+import { readAgentPageEntity, mapEntitledAgentRecords, prepareAgentEntitlementScope } from '@nessie/team-admin'
 import type { RouteDeps } from './types.js'
 import type { ApiFailure } from '../lib/api.js'
 import { readableMailboxForAgent } from '../services/agent-mailbox.js'
@@ -21,10 +21,10 @@ export const agentNotFound = (): never => {
 export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionContext, agentId: string) => {
   const knowledge = createKnowledgeAccess(deps)
   let agentRead: ReturnType<typeof loadAgent> | undefined
-  const loadAgent = () => deps.prisma.agent.findFirst({ where: {
-    id: agentId, deletedAt: null,
-    OR: [{ organizationId: actor.tenant.organizationId }, { organizationId: null, systemManaged: true }],
-  } })
+  const loadAgent = async () => {
+    const prepared = await scope()
+    return prepared ? readAgentPageEntity(deps.prisma, actor, agentId, prepared, await live()) : null
+  }
   const agentFacts = () => agentRead ??= loadAgent()
   const loadHome = () => deps.prisma.knowledgeSpace.findFirst({
     where: { deletedAt: null, organizationId: actor.tenant.organizationId, ownerAgentId: agentId },
@@ -38,8 +38,7 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
   let liveRead: ReturnType<typeof resolveOriginalActorEntitlements> | undefined
   const live = () => liveRead ??= resolveOriginalActorEntitlements(deps.prisma, actor)
   let accessRead: Promise<boolean> | undefined
-  const accessible = () => accessRead ??= live().then(current =>
-    isAgentAccessibleToActor(deps.prisma, actor, agentId, current))
+  const accessible = () => accessRead ??= agentFacts().then(agent => agent?.accessible ?? false)
   const visibility = async () => {
     const current = await live()
     return {
@@ -57,7 +56,8 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
     }, verified))
   const record = async () => {
     const ready = await scope()
-    const answer = ready && await findEntitledAgentWithPreparedScope(deps.prisma, agentId, ready)
+    const agent = await agentFacts()
+    const answer = ready && agent && (await mapEntitledAgentRecords(deps.prisma, [agent], ready))[0]
     return answer || agentNotFound()
   }
   let mailboxRead: ReturnType<typeof readableMailboxForAgent> | undefined
