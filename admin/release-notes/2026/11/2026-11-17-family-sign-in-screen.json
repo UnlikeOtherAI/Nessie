@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Nessie Family: its own sign-in screen",
+  "changes": [
+    "The sign-in screen on the family address shows the Nessie Family logo, its own welcome lines in English and Czech, and no work team list or work links.",
+    "A newly created family opens its first steps instead of a page that did not exist."
+  ]
+}

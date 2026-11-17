@@ -8387,6 +8387,24 @@ select.admin-input.admin-input-compact {
   width: 100%;
 }
 
+/* A logo that carries its own name (the family address): its mark as tall as
+   the square mark it replaces, as wide as its lettering needs. */
+/* The file keeps clear space around the logo, about a sixth of its height on
+   each side; the negative margin gives that space back to the column. */
+.signin-wordmark-lockup {
+  display: block;
+  width: auto;
+  height: 84px;
+  margin-block: -14px;
+}
+
+@media (max-width: 40rem) {
+  .signin-wordmark-lockup {
+    height: 72px;
+    margin-block: -12px;
+  }
+}
+
 .signin-actions button.signin-team:hover:not(:disabled) {
   border-color: var(--accent);
   background: var(--signin-wash);
