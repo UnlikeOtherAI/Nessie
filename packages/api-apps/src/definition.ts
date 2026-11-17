@@ -19,11 +19,12 @@ import {
 } from './property.js'
 
 /**
- * An API app definition: one reviewed module per service whose tools Nessie
- * runs in-process against the vendor's REST API
- * (docs/standards/api-apps.md). Code review is what makes an API app
- * first-party, so a definition only ever comes from this package, never from
- * the catalogue feed.
+ * An API app definition: one reviewed file per service whose tools Nessie
+ * runs in-process against the vendor's REST API (docs/standards/api-apps.md).
+ * Code review is what makes an API app first-party, so a definition only ever
+ * comes from Nessie's manifest in this repository (`@nessie/nessie-apps`),
+ * written to its catalogue row by the deploy-time sync, never from the
+ * catalogue feed.
  *
  * The schema is closed. Every input property names where it goes (path, query
  * or body); the address is the base plus the path template, and a base that
@@ -139,7 +140,7 @@ export type ApiAppOperation = z.infer<typeof ApiAppOperationSchema>
 
 export const ApiAppDefinitionSchema = z.object({
   slug,
-  /** The catalogue row's fixed id, so the seed is idempotent. */
+  /** The catalogue row's fixed id, equal to its manifest entry's `catalogId`. */
   catalogId: z.string().uuid(),
   name: text(80),
   vendor: text(80),

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -32,6 +32,9 @@ const fixtureCalls = (page) => page.evaluate(() => window.__appConnectScopeFixtu
 const SUBDOMAIN_REFUSAL = 'Enter only the subdomain: letters, numbers and hyphens, without dots or https://.'
 const SERVER_NAME_REFUSAL = 'Enter only the server name, such as now-assist-mcp, without spaces or slashes.'
 const SERVICENOW_FIELDS = { instance: 'acme', serverName: 'now-assist-mcp' }
+// Nessie's manifest as the fixture lists it: every file in packages/nessie-apps/apps.
+const NESSIE_APP_COUNT = (await readdir(resolve(import.meta.dirname, '../../../packages/nessie-apps/apps')))
+  .filter((name) => name.endsWith('.json')).length
 try {
   admin = await startAdmin({ reuseExisting: false, env: { NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE: '1' } })
   browser = await launchBrowser()
@@ -56,20 +59,44 @@ try {
       assert.equal(await card.getAttribute('href'), `/admin/apps/${slug}`)
       await card.getByTitle('Verified by Nessie', { exact: true }).waitFor()
     }
-    // Apps Nessie made with no Integrations card come from the store, as the store's own cards.
+    // Every app in Nessie's manifest comes from the store, as the store's own cards, a page at a time.
     const moreApps = page.getByTestId('integrations-more-apps')
+    const cards = moreApps.getByTestId('app-card-open')
     await moreApps.waitFor()
-    await page.getByRole('heading', { name: 'More apps Nessie made or reviewed', exact: true }).waitFor()
-    assert.deepEqual(await moreApps.getByTestId('app-card-open').allInnerTexts(),
-      ['Brave Search', 'DeepCRM', 'Discord', 'Xero'])
-    assert.equal(await moreApps.getByTestId('app-card-open').nth(3).getAttribute('href'), '/admin/apps/xero')
-    assert.equal(await moreApps.getByRole('button', { name: /^Made by Nessie/ }).count(), 4)
-    assert.equal(await moreApps.getByRole('button', { name: /^Built into Nessie/ }).count(), 0)
-    assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
-      .filter((call) => call.path.startsWith('/api/apps?')).map((call) => call.path).join()), '/api/apps?vouched=true')
+    await page.getByRole('heading', { name: 'Every app Nessie supports', exact: true }).waitFor()
+    await page.getByText(`${NESSIE_APP_COUNT} apps`, { exact: true }).waitFor()
+    assert.equal(await cards.count(), 48)
+    assert.equal((await cards.first().innerText()).trim(), 'Airtable')
+    const loadMore = page.getByTestId('integrations-more-apps-load-more')
+    assert.equal((await loadMore.innerText()).trim(), `Load more (${NESSIE_APP_COUNT - 48} left)`)
+    // A vendor's connector Nessie reviewed, an app Nessie made and a built-in each say which they are.
+    assert.ok(await moreApps.getByRole('button', { name: /^Reviewed by Nessie/ }).count() > 20)
+    assert.ok(await moreApps.getByRole('button', { name: /^Made by Nessie/ }).count() >= 5)
+    assert.ok(await moreApps.getByRole('button', { name: /^Built into Nessie/ }).count() >= 2)
     await page.waitForTimeout(300)
     await capture(page, `verified-connectors-${width}`)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    await loadMore.click()
+    await page.waitForFunction((count) => document.querySelectorAll(
+      '[data-testid="integrations-more-apps"] [data-testid="app-card-open"]').length === count, NESSIE_APP_COUNT)
+    assert.equal(await loadMore.count(), 0)
+    // The server pages and searches; the client asks and filters nothing.
+    const search = page.getByTestId('integrations-more-apps-search-input')
+    await search.fill('notion')
+    await page.waitForFunction(() => document.querySelectorAll(
+      '[data-testid="integrations-more-apps"] [data-testid="app-card-open"]').length === 1)
+    assert.equal((await cards.first().innerText()).trim(), 'Notion')
+    await moreApps.getByRole('button', { name: /^Reviewed by Nessie/ }).first().waitFor()
+    await capture(page, `verified-connectors-search-${width}`)
+    await search.fill('nothing-matches-this')
+    await page.getByText('No app Nessie supports matches “nothing-matches-this”.', { exact: true }).waitFor()
+    assert.deepEqual(await page.evaluate(() => [...new Set(window.__appConnectScopeFixture.calls
+      .filter((call) => call.path.startsWith('/api/apps?')).map((call) => call.path))]), [
+      '/api/apps?vouched=true', '/api/apps?offset=48&vouched=true', '/api/apps?query=notion&vouched=true',
+      '/api/apps?query=nothing-matches-this&vouched=true',
+    ])
+    await page.goto(`${fixture}?view=shelf`)
+    await moreApps.waitFor()
     for (const connector of ['odoo', 'google-analytics']) {
       await page.goto(`${fixture}?view=detail&connector=${connector}`)
       await page.getByTestId('app-detail-hero').waitFor()
@@ -294,7 +321,9 @@ try {
     await capture(page, `servicenow-connect-dialog-${width}`)
     await page.getByTestId('app-connect-confirm').click()
     await page.getByTestId('app-connect-popup-blocked').waitFor()
-    await page.getByText('Published by ServiceNow', { exact: false }).first().waitFor()
+    // A connector from Nessie's manifest says Nessie reviewed it, not that the community listed it.
+    await page.getByText('Published by ServiceNow · reviewed by Nessie', { exact: true }).first().waitFor()
+    assert.equal(await page.getByText('community-listed', { exact: false }).count(), 0)
     assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/connect')).body,
       { scopeType: 'user', connectionFields: SERVICENOW_FIELDS })
     assert.match(await page.getByRole('link', { name: 'Open sign-in' }).getAttribute('href'),
