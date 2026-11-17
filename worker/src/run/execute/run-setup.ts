@@ -55,6 +55,7 @@ import {
 import { resolveRunTeamId } from '../pa-tools/access.js'
 import { admitRunToolset, joinInOrder } from './run-setup-toolset.js'
 import { loadEmailReplyConfinement, emailReplyConfinementPrompt } from './email-trigger-reply-confinement.js'
+import { loadFormOfAddress } from './form-of-address.js'
 
 // Everything the agentic loop needs, assembled once: the agent's toolset, its
 // conversation window, recalled memories, any checkpoint left by an earlier
@@ -222,7 +223,7 @@ export const prepareRunExecution = async (
     return recalled
   }
   // The checkpoint and approval reads are pure, so they wait beside recall.
-  const [{ learnedContext, memories }, loadedCheckpoint, approvalInstruction] = await joinInOrder(
+  const [{ learnedContext, memories }, loadedCheckpoint, approvalInstruction, formOfAddress] = await joinInOrder(
     recallAndMark(),
     // Admission or the canonical resumer already claimed this exact checkpoint
     // before setup could spend. Never repeat the conversation candidate claim:
@@ -254,6 +255,10 @@ export const prepareRunExecution = async (
         ? `A human approved your proposed ${approval.toolName} call. Re-issue it to proceed.`
         : null)
       : Promise.resolve(null),
+    // What the person this run works for asked to be called, read once here.
+    loadFormOfAddress(deps.prisma, {
+      actorContext: payload.actorContext, organizationId: context.channel.organizationId,
+    }),
   )
   // Recall already fitted both halves to the memory budget (`retrieveRunRecall`).
   const memorySection = buildMemoryContext({ learned: learnedContext, memories })
@@ -328,6 +333,7 @@ export const prepareRunExecution = async (
       ? `${input.prompt}\n\n${emailReplyConfinementPrompt(context.emailTriggerReply)}` : context.sentryTriageScope ? `${input.prompt}\n\n${sentryTriagePrompt(context.sentryTriageScope)}` : input.prompt,
     memorySection.text, {
       memoryBlocks,
+      formOfAddress,
       interactive: payload.interactive,
       explicitGoalIntent,
       trigger: input.trigger,

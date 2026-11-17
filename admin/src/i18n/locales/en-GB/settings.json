@@ -93,6 +93,28 @@
     "removeConfirmation": "This removes your {{title}}.",
     "removeConfirmationTitle": "Remove photo?"
   },
+  "personSettings": {
+    "title": "How you appear",
+    "description": "Your colour and what agents call you, in this organisation.",
+    "colour": "Your colour",
+    "colourHint": "Stands for you wherever your team is shown side by side, such as the team calendar.",
+    "colourFailed": "Your colour didn't save. Try again.",
+    "formOfAddress": "What agents call you",
+    "formOfAddressLabel": "Name or form of address",
+    "formOfAddressHint": "Every agent working for you uses it, for example Tom or Mrs Carter.",
+    "formOfAddressPlaceholder": "e.g. Tom",
+    "save": "Save",
+    "saved": "Saved.",
+    "formOfAddressFailed": "That didn't save. Use one line of up to 60 characters.",
+    "colours": {
+      "orange": "Orange",
+      "blue": "Blue",
+      "green": "Green",
+      "violet": "Violet",
+      "pink": "Pink",
+      "sun": "Yellow"
+    }
+  },
   "notifications": {
     "title": "Notifications",
     "focusMode": "Focus mode",

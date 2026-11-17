@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, CalendarVisibility, TeamCalendarEvent, TeamCalendarItem,
+import type { AuthorizedActionContext, CalendarVisibility, PersonColour, TeamCalendarEvent, TeamCalendarItem,
   TeamCalendarOwnConnection, TeamCalendarPerson, TeamCalendarWeek } from '@nessie/schemas'
 import type { EncryptionKeyRingInput, UoaAssuranceResolver } from '@nessie/runtime'
 import {
@@ -11,6 +11,7 @@ import {
   projectTaskVisibilityWhere,
   readCalendarVisibilities,
   readConnectionCalendarRange,
+  readPersonColours,
   type CalendarProvider,
   type ConnectedCalendarEvent,
   type ProjectTaskVisibility,
@@ -157,11 +158,13 @@ const ownConnection = (row: ConnectionRow, outcome: ReadOutcome | undefined): Te
 
 const readPerson = async (
   deps: TeamCalendarWeekDeps,
-  input: { person: TeamPerson; self: boolean; sharing: CalendarVisibility; rows: ConnectionRow[];
-    range: { timeMin: string; timeMax: string } },
+  input: { person: TeamPerson; self: boolean; sharing: CalendarVisibility; colour: PersonColour | null;
+    rows: ConnectionRow[]; range: { timeMin: string; timeMax: string } },
 ): Promise<TeamCalendarPerson> => {
-  const { person, self, sharing, rows, range } = input
-  const base = { userId: person.userId, displayName: person.displayName, self, sharing }
+  const { person, self, sharing, colour, rows, range } = input
+  // The colour is the person's own choice, shown to the team with their name,
+  // whatever they show of their calendar (docs/standards/person-settings.md).
+  const base = { userId: person.userId, displayName: person.displayName, self, sharing, colour }
   // Nothing shown is nothing read: the provider is not even asked.
   if (!self && sharing === 'nothing') return { ...base, calendar: 'hidden', events: [] }
   const readable = rows.filter((row) => row.status === 'active' && calendarCapabilityUsable(row, 'calendar.read'))
@@ -203,7 +206,7 @@ export const readTeamCalendarWeek = async (
   if (!people.some((person) => person.userId === viewerId)) throw new TeamCalendarAccessError('denied')
   const userIds = people.map((person) => person.userId)
 
-  const [rows, visibilities] = await Promise.all([
+  const [rows, visibilities, colours] = await Promise.all([
     deps.prisma.commsConnection.findMany({
       where: {
         organizationId, teamId: input.teamId, ownerUserId: { in: userIds },
@@ -214,6 +217,7 @@ export const readTeamCalendarWeek = async (
         grantedScopes: true, disabledCapabilities: true },
     }),
     readCalendarVisibilities(deps.prisma, { organizationId, userIds }),
+    readPersonColours(deps.prisma, { organizationId, userIds }),
   ])
   const range = { timeMin: new Date(input.from).toISOString(), timeMax: new Date(input.to).toISOString() }
   const ordered = [...people].sort((left, right) =>
@@ -223,6 +227,7 @@ export const readTeamCalendarWeek = async (
     self: person.userId === viewerId,
     // Missing from the map cannot happen for a listed person; if it ever did, nothing is shown.
     sharing: visibilities.get(person.userId) ?? 'nothing',
+    colour: colours.get(person.userId) ?? null,
     rows: rows.filter((row) => row.ownerUserId === person.userId),
     range,
   })))

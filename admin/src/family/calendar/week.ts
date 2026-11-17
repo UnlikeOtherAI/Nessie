@@ -1,4 +1,4 @@
-import type { TeamCalendarItem, TeamCalendarPerson, TeamCalendarWeek } from '@nessie/schemas'
+import type { PersonColour, TeamCalendarItem, TeamCalendarPerson, TeamCalendarWeek } from '@nessie/schemas'
 
 /**
  * The family's week laid out for drawing: which entries fall on which local
@@ -28,15 +28,27 @@ export const dayKey = (date: Date): string =>
 
 export const weekDays = (start: Date): Date[] => Array.from({ length: 7 }, (_, index) => addDays(start, index))
 
-/**
- * A person's colour. The family's own colours in turn, the reader first, until
- * a person can choose one; then this is the only place that changes.
- */
-export const PERSON_COLOURS = ['blue', 'pink', 'green', 'sun'] as const
-export type PersonColour = (typeof PERSON_COLOURS)[number]
+/** The family's own colours, given in turn to people who chose none. */
+export const ROTATION_COLOURS = ['blue', 'pink', 'green', 'sun'] as const satisfies readonly PersonColour[]
+export type { PersonColour }
 
-export const personColours = (people: readonly Pick<TeamCalendarPerson, 'userId'>[]): Map<string, PersonColour> =>
-  new Map(people.map((person, index) => [person.userId, PERSON_COLOURS[index % PERSON_COLOURS.length]!]))
+/**
+ * Each person's colour: the one they chose (`person.colour`), or else the
+ * family's colours in turn, the reader first, skipping colours somebody chose
+ * while any are left.
+ */
+export const personColours = (
+  people: readonly Pick<TeamCalendarPerson, 'userId' | 'colour'>[],
+): Map<string, PersonColour> => {
+  const chosen = new Set(people.flatMap((person) => (person.colour ? [person.colour] : [])))
+  const free = ROTATION_COLOURS.filter((colour) => !chosen.has(colour))
+  const rotation: readonly PersonColour[] = free.length > 0 ? free : ROTATION_COLOURS
+  let next = 0
+  return new Map(people.map((person) => [
+    person.userId,
+    person.colour ?? rotation[next++ % rotation.length]!,
+  ]))
+}
 
 export type WeekEntry = {
   key: string

@@ -159,7 +159,12 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   `SETTING_PERSONAL_ONLY`, and its reader reads the personal row alone, so no
   organisation or team value can widen it. Its default is in code (only busy)
   and an unreadable value means nothing. See
-  [the team calendar](team-calendar.md).
+  [the team calendar](team-calendar.md). A person's colour (`person.colour`)
+  and what agents call them (`person.formOfAddress`) are the same kind of key.
+  All three are listed once, in `@nessie/schemas` `personal-only-settings.ts`,
+  which the writer and the route both consult; the route also refuses a
+  `userId` naming anybody but the caller
+  ([person settings](person-settings.md)).
 
 - **A write is audited, never the value.** `PUT /api/settings/scoped/:key`
   (`api/src/routes/scoped-settings.ts`) emits `setting.scoped.written` with
