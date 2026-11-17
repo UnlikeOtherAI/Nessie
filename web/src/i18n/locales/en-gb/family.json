@@ -1,0 +1,299 @@
+{
+  "meta": {
+    "title": "Nessie Family — your family's group chat, with helpers in it",
+    "description": "Nessie Family is one place where your family talks, plans and gets things done, with friendly AI helpers for homework, shopping, calendars and paperwork. Parents can read every chat their children have with a helper.",
+    "notFoundTitle": "That page is not here — Nessie Family"
+  },
+  "header": {
+    "brand": "Nessie Family",
+    "navLabel": "Main",
+    "helpers": "Helpers",
+    "parents": "For parents",
+    "how": "How it works",
+    "price": "Price",
+    "signIn": "Sign in",
+    "cta": "Start your family",
+    "menu": "Menu"
+  },
+  "people": {
+    "mum": "Mum",
+    "dad": "Dad",
+    "tom": "Tom",
+    "ella": "Ella"
+  },
+  "hero": {
+    "title": "Your family's group chat, with helpers in it.",
+    "lede": "Talk to each other and to friendly AI helpers who coach homework, do the weekly shop, keep everyone's calendar and chase the paperwork. Parents can read every chat their children have with a helper.",
+    "cta": "Start your family",
+    "secondary": "See how it works",
+    "note": "Free for the first week, then from £9.99 a month for the whole family.",
+    "chat": {
+      "family": "The Carters",
+      "label": "Family chat",
+      "mum": "Who can pick Ella up from swimming at 5?",
+      "dad": "I can. Is it still at the leisure centre?",
+      "tick": "Yes, the leisure centre at 5:00. I've put it in Dad's calendar and moved his 4:30 call to tomorrow morning.",
+      "tom": "We're out of milk again",
+      "photo": "Photo of the fridge",
+      "basil": "Added milk. You usually buy eggs and bananas on Thursdays too. Shall I add them and book the usual delivery?",
+      "yes": "Yes, order it",
+      "listOnly": "Just the list",
+      "helper": "Helper"
+    }
+  },
+  "helpers": {
+    "kicker": "Helpers",
+    "title": "Meet the helpers.",
+    "lede": "Each helper does one job well. Pick the ones your family needs, give them your own names, and add more whenever you like.",
+    "note": "Tutors are for children aged 8 and over. Parents can read every chat a child has with a helper.",
+    "items": {
+      "nessie": {
+        "name": "Nessie",
+        "role": "Family helper",
+        "text": "Knows the calendar, the lists and who asked for what. The one to ask when you don't know who to ask."
+      },
+      "digit": {
+        "name": "Digit",
+        "role": "Maths tutor",
+        "text": "Asks for your working first, then helps with the next step. Never just hands over the answer."
+      },
+      "lingo": {
+        "name": "Lingo",
+        "role": "Languages tutor",
+        "text": "Chats in the language you're learning and explains one mistake at a time."
+      },
+      "atom": {
+        "name": "Atom",
+        "role": "Science tutor",
+        "text": "Explains how things work and suggests experiments you can do at the kitchen table."
+      },
+      "sage": {
+        "name": "Sage",
+        "role": "History tutor",
+        "text": "Puts the dates and the people in order so the story makes sense."
+      },
+      "coach": {
+        "name": "Coach",
+        "role": "Study coach",
+        "text": "Breaks revision into small steps and gets you started in two minutes."
+      },
+      "basil": {
+        "name": "Basil",
+        "role": "Meals and shopping",
+        "text": "Plans the week's meals, keeps the shopping list and places the order when a parent says so."
+      },
+      "tick": {
+        "name": "Tick",
+        "role": "Calendar keeper",
+        "text": "Knows where everyone has to be and spots the clashes before they happen."
+      },
+      "clip": {
+        "name": "Clip",
+        "role": "Paperwork",
+        "text": "School forms, council logins, renewals and bills, kept in order and chased on time."
+      }
+    }
+  },
+  "features": {
+    "shop": {
+      "kicker": "Shopping",
+      "title": "Photograph the fridge. The shop is done.",
+      "text": "Send a photo of the fridge or the cupboard. Basil works out what's missing, adds what you usually buy and fills the basket at your supermarket. Nothing is paid for until a parent presses Order.",
+      "listTitle": "Shopping list",
+      "milk": "Milk",
+      "eggs": "Eggs",
+      "bananas": "Bananas",
+      "pasta": "Pasta",
+      "yoghurt": "Yoghurt",
+      "fromPhoto": "From Tom's photo",
+      "usual": "You usually buy",
+      "order": "Order from the supermarket",
+      "waiting": "Waiting for a parent to press Order"
+    },
+    "calendar": {
+      "kicker": "Calendars",
+      "title": "Everyone's week on one page.",
+      "text": "Connect the calendars you already use. Football, parents' evening, the dentist and whose turn it is to cook sit side by side. Ask Tick to move something and the right people are told.",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "football": "Football",
+      "dentist": "Dentist",
+      "swimming": "Swimming",
+      "parentsEvening": "Parents' evening",
+      "dadCooks": "Dad cooks",
+      "mumAway": "Mum in Leeds",
+      "delivery": "Shop delivered",
+      "clash": "Tick moved the dentist: it clashed with football."
+    },
+    "homework": {
+      "kicker": "Homework",
+      "title": "Homework help that teaches.",
+      "text": "Tutors ask for your child's own attempt before they help, and go one step at a time. They explain the method and leave the homework to your child. You can read every conversation.",
+      "tom1": "What's 3/4 + 1/8?",
+      "digit1": "Let's work it out together. Before you can add them, what has to be true about the two bottom numbers?",
+      "tom2": "They have to be the same?",
+      "digit2": "Exactly. What could you turn 3/4 into so it has an 8 on the bottom?",
+      "visible": "Mum and Dad can read this chat"
+    },
+    "safe": {
+      "kicker": "Household admin",
+      "title": "One safe place for the boring stuff.",
+      "text": "Keep the council login, the broadband account and the passport numbers in a shared safe that only the parents can open. Clip remembers the renewal dates so you don't have to.",
+      "safeTitle": "Family safe",
+      "grownUps": "Parents only",
+      "council": "Council tax login",
+      "broadband": "Broadband account",
+      "passports": "Passport numbers",
+      "school": "School payments login",
+      "reminder": "Car insurance renews on 3 March. Shall I get three quotes?"
+    }
+  },
+  "parents": {
+    "kicker": "For parents",
+    "title": "You see everything. You set the rules.",
+    "lede": "Most AI apps give parents no way to read their child's chats. Nessie Family is built the other way round.",
+    "points": {
+      "read": {
+        "title": "Read every chat",
+        "text": "Every conversation between your child and a helper is on your phone, word for word. Your child sees a note saying so."
+      },
+      "rules": {
+        "title": "Write the house rules",
+        "text": "Tell the helpers how to behave with each child, in your own words. They follow your rules in every chat."
+      },
+      "alerts": {
+        "title": "Hear about it when it matters",
+        "text": "If a conversation turns to something a parent should know about, you get an alert straight away."
+      },
+      "choose": {
+        "title": "Choose the helpers",
+        "text": "Children only get the helpers you pick for them, and you can set the hours they are available."
+      }
+    },
+    "rulesTitle": "House rules for Tom",
+    "rule1": "Give hints, not answers.",
+    "rule2": "No chats after 8 pm on school nights.",
+    "rule3": "Don't discuss diets or weight. Tell him to ask us.",
+    "addRule": "Add a rule in your own words",
+    "transcriptTitle": "Tom and Digit",
+    "transcriptWhen": "Today, 16:12",
+    "transcriptNote": "Fractions homework, 14 messages",
+    "open": "Read the chat"
+  },
+  "how": {
+    "kicker": "How it works",
+    "title": "Set up in three steps.",
+    "steps": {
+      "start": {
+        "title": "Start your family",
+        "text": "Give your family a name and sign in. It takes about a minute."
+      },
+      "invite": {
+        "title": "Invite everyone",
+        "text": "Add your partner and the children, then invite grandparents, aunts and uncles by email. Children don't need an email address."
+      },
+      "pick": {
+        "title": "Pick your helpers",
+        "text": "Choose who helps with what. Then say hello in the family chat."
+      }
+    }
+  },
+  "apps": {
+    "title": "Works with what you already use.",
+    "text": "Connect your Gmail or Outlook account and your email and calendar come with you. Helpers use them only with the permission of the person who connected them, and nobody else in the family can read your email."
+  },
+  "pricing": {
+    "kicker": "Price",
+    "title": "Three plans. Each covers the whole family.",
+    "lede": "Every plan includes two grown-ups, all your children and every helper. What changes is how much the helpers can do each month.",
+    "unit": "a month",
+    "plans": {
+      "family": {
+        "name": "Family",
+        "amount": "£9.99",
+        "text": "Everyday use: the family chat, lists, the calendar and a homework session most days.",
+        "credit": "£9.99 of helper use each month"
+      },
+      "plus": {
+        "name": "Family Plus",
+        "amount": "£34.99",
+        "text": "Children doing homework every day, the weekly shop ordered and the paperwork chased.",
+        "credit": "£34.99 of helper use each month"
+      },
+      "max": {
+        "name": "Family Max",
+        "amount": "£99.99",
+        "text": "A big, busy family with helpers working for everyone, every day.",
+        "credit": "£99.99 of helper use each month"
+      }
+    },
+    "includedTitle": "In every plan",
+    "included": [
+      "Two grown-ups and all your children",
+      "Every helper in the store",
+      "Family chat, lists, calendar, notes and safe",
+      "Parent view and house rules",
+      "Phone, tablet and computer"
+    ],
+    "adults": "Extra grown-ups, such as grandparents, are £1 a month each.",
+    "topUps": "Need more one month? Add a top-up, or let Nessie top up automatically up to a limit you set.",
+    "cta": "Start your family",
+    "note": "Free for the first week. Cancel whenever you like."
+  },
+  "faq": {
+    "title": "Questions parents ask",
+    "items": {
+      "age": {
+        "q": "How old do children need to be?",
+        "a": "Children aged 8 and over can have their own sign-in, set up by a parent. Younger children can use Nessie Family alongside a grown-up."
+      },
+      "email": {
+        "q": "Do children need an email address or a phone?",
+        "a": "No. A parent creates the child's sign-in and connects their tablet, phone or computer with a code."
+      },
+      "know": {
+        "q": "Does my child know I can read their chats?",
+        "a": "Yes. Every chat with a helper carries a note that parents can read it. We think children should know."
+      },
+      "private": {
+        "q": "Can parents read messages family members send each other?",
+        "a": "No. Messages between people stay between those people, like any chat. Chats with helpers are the ones parents can read."
+      },
+      "outside": {
+        "q": "Can anyone outside the family contact my child?",
+        "a": "No. Children can talk to the people in your family and the helpers you chose, and nobody else."
+      },
+      "relatives": {
+        "q": "Can grandparents join?",
+        "a": "Yes. Invite grandparents, aunts, uncles or anyone else in the family by email. Two grown-ups are included in the plan and each extra grown-up is £1 a month. They can chat, share lists and see the calendar. Only parents can read children's chats with helpers."
+      },
+      "usage": {
+        "q": "What happens if we use it a lot?",
+        "a": "The Family plan covers everyday use. If your family goes past it, a parent is asked to move to a bigger plan or add a top-up. Nothing extra is charged unless a parent agrees."
+      },
+      "languages": {
+        "q": "Does it work in our language?",
+        "a": "Nessie Family is in English and Czech for now, and helpers answer in the language you write in."
+      },
+      "work": {
+        "q": "Can we use it for work too?",
+        "a": "Work teams have their own Nessie. You can belong to both and switch between them."
+      }
+    }
+  },
+  "final": {
+    "title": "Start with the family chat. Add helpers as you need them.",
+    "cta": "Start your family",
+    "note": "Free for the first week."
+  },
+  "footer": {
+    "maker": "Nessie Family is made by UnlikeOtherAI.",
+    "work": "Nessie for work",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "cookies": "Cookie preferences"
+  }
+}

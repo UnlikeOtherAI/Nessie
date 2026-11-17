@@ -1,0 +1,7 @@
+{
+  "family": {
+    "locales": ["en-gb", "cs"],
+    "catalogs": ["family", "familyStart"],
+    "routeSegments": ["start"]
+  }
+}
