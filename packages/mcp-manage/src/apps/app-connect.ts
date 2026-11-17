@@ -348,12 +348,11 @@ export const resolveConnection = async (
       catalogEntryId,
       scopeType,
       scopeId,
-      // Installing an app is not the same decision as letting an agent use it
-      // (the brief separates INSTALL from ASSIGN). Set only on the create
-      // branch: an existing connection keeps the open rows it already had, and
-      // no agent loses a tool it is using today.
+      // Installing an app is not letting an agent use it (INSTALL vs ASSIGN). Set
+      // only on create: an existing connection keeps the open rows it had.
       requiresExplicitToolGrant: true,
-      ...(remote ? { connectionFields: ctx.oauth.connectionFields, urlSafety: { resolveHost: ctx.oauth.resolveHost } } : {}),
+      ...(remote
+        ? { connectionFields: ctx.oauth.connectionFields, urlSafety: { resolveHost: ctx.oauth.resolveHost } } : {}),
     })
   } catch (error) {
     // The transport guard quotes the address it refused. Every other install

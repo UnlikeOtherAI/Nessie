@@ -1,7 +1,8 @@
 import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  admitConnectionAddress, admitConnectionFields, connectionFieldSetOfTransport, ConnectionFieldsError, reconnectAppConnection,
+  admitConnectionAddress, admitConnectionFields, connectionFieldSetOfTransport, ConnectionFieldsError,
+  reconnectAppConnection,
   resolveCredentialRef, testInstance, writeFirstPartyTenant, type AppConnectContext,
 } from '@nessie/mcp-manage'
 import { AppConnectionRequestActionError, APP_CONNECTION_REQUEST_ACTION_ERROR_CODES } from './app-connection-request-actions.js'
@@ -36,7 +37,8 @@ export const submitAppConnectionClient = async (prisma: PrismaClient, context: A
     const urlSafety = { resolveHost: context.oauth.resolveHost }
     // A remote at the customer's own address: the client is for the address this connection holds.
     const values = fieldSet.remoteAddress
-      ? await admitConnectionAddress(fieldSet.remoteAddress, instance.transportConfig, client.connectionFields, urlSafety)
+      ? await admitConnectionAddress(fieldSet.remoteAddress, instance.transportConfig, client.connectionFields,
+        urlSafety)
       : fieldSet.fields.length ? await admitConnectionFields(fieldSet, client.connectionFields, urlSafety) : null
     const sealed = JSON.stringify({ clientId: client.clientId, clientSecret: client.clientSecret,
       ...(values ? { connectionFields: values } : {}) })
