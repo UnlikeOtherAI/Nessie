@@ -1,5 +1,7 @@
 import { createClientsRoutes } from './router-clients-routes'
 import { createPublicRoutes } from './router-public-routes'
+import { createFamilyRoutes } from './family/shell/routes'
+import { FamilyShellLayout } from './family/shell/FamilyShellLayout'
 import { Suspense, type ComponentType, type ReactElement } from 'react'
 import { createBrowserRouter, useLocation } from 'react-router-dom'
 import { resolveRootLandingPath } from './facades/billing/checkout-return'
@@ -483,6 +485,8 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
         path: '/feedback',
         element: lazyElement(FeedbackPage, 'detail'),
       },
+      // A family team's frame and sections (family/shell, docs/navigation/overview.md).
+      { element: <FamilyShellLayout />, children: [...createFamilyRoutes(lazyElement)] },
     ],
   },
   {
