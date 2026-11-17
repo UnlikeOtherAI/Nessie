@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Lidhës zyrtarë",
-    "intro": "Nessie ofron lidhës zyrtarë për disa shërbime. Gjejini dhe menaxhojini te <strong>Apps</strong>; këta hapa mbulojnë Odoo dhe Google Analytics.",
+    "intro": "Nessie ofron lidhës zyrtarë për disa shërbime. Mund t’i gjeni dhe t’i menaxhoni te <strong>Apps</strong>; këta hapa mbulojnë Odoo, Google Analytics, Brave Search dhe Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Lidhni një llogari Odoo që agjenti të mund të lexojë regjistrime si kontaktet, produktet dhe porositë e shitjes. Lidhja është vetëm për lexim dhe qasja ndjek lejet e llogarisë Odoo.",
@@ -159,6 +159,30 @@
         "Pasi Nessie të kontrollojë lidhjen, ajo është gati për audiencën që zgjodhët."
       ],
       "goodToKnow": "Lidhja nuk mund të ndryshojë cilësimet ose të dhënat e Analytics. Te <strong>Accounts</strong> mund të rifreskoni qasjen ose ta shkëputni. Një lidhje personale është e disponueshme për agjentët në ekzekutimet tuaja, përveç rastit kur u mohohet qasja. Për lidhjen e projektit ose kanalit, jepini qasje çdo agjenti te <strong>Agents with access</strong>. Lidhja e projektit ose kanalit nuk ndan hyrjen tuaj në Google; çdo person, ekzekutimet e të cilit e përdorin, duhet të lidhë llogarinë e vet Google."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Lidhni një çelës API të Brave Search që një agjent të kërkojë në ueb, në lajme dhe në imazhe. Lidhja vetëm lexon rezultatet e kërkimit.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Brave Search. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Krijoni një çelës API në panelin e Brave Search API. Çdo kërkim, përfshirë kontrollin e lidhjes, llogaritet në planin tuaj të Brave.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Ngjitni çelësin te <strong>API key or token</strong>. Për një lidhje projekti ose kanali, zgjidhni <strong>Shared key</strong> që ta përdorin agjentët me qasje. Një <strong>Personal key</strong> funksionon vetëm në ekzekutimet që veprojnë në emrin tuaj. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Brave Search. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Vendoseni çelësin vetëm në formularin e fshehur, kurrë në një bisedë. Një lidhje personale mund ta përdorin në bisedat tuaja agjentët me të cilët flisni, përveç nëse u është refuzuar qasja. Një lidhje projekti ose kanali mund ta përdorin vetëm agjentët që punojnë atje, pasi t’u jepet qasje te <strong>Agents with access</strong>. Te <strong>Accounts</strong> mund ta rilidhni, ta rifreskoni ose ta shkëputni llogarinë."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Lidhni një bot të Discord që një agjent të listojë serverët dhe kanalet që sheh boti, të lexojë mesazhet e fundit dhe të publikojë mesazhe si boti.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Discord. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Në Discord Developer Portal, krijoni një aplikacion me bot dhe kopjoni token-in e botit. Ftojeni botin në serverin tuaj me leje për të parë kanalet, për të lexuar historikun e mesazheve dhe për të dërguar mesazhe. Që të lexojë tekstin e mesazheve, aktivizoni Message Content intent të botit.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Ngjitni çelësin te <strong>API key or token</strong>. Për një lidhje projekti ose kanali, zgjidhni <strong>Shared key</strong> që ta përdorin agjentët me qasje. Një <strong>Personal key</strong> funksionon vetëm në ekzekutimet që veprojnë në emrin tuaj. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Discord. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të publikojë një mesazh, agjenti ju pyet në bisedë dhe mesazhi publikohet vetëm pasi ta miratoni. Kjo vlen pavarësisht cilësimeve të miratimit të vetë agjentit. Vendoseni çelësin vetëm në formularin e fshehur, kurrë në një bisedë. Një lidhje personale mund ta përdorin në bisedat tuaja agjentët me të cilët flisni, përveç nëse u është refuzuar qasja. Një lidhje projekti ose kanali mund ta përdorin vetëm agjentët që punojnë atje, pasi t’u jepet qasje te <strong>Agents with access</strong>. Te <strong>Accounts</strong> mund ta rilidhni, ta rifreskoni ose ta shkëputni llogarinë."
     }
   }
 }

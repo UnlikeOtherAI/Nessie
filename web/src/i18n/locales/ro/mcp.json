@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Conectori oficiali",
-    "intro": "Nessie oferă conectori oficiali pentru unele servicii. Îi găsești și îi gestionezi în <strong>Apps</strong>; acești pași descriu Odoo și Google Analytics.",
+    "intro": "Nessie oferă conectori oficiali pentru unele servicii. Îi puteți găsi și gestiona în <strong>Apps</strong>; acești pași acoperă Odoo, Google Analytics, Brave Search și Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Conectează un cont Odoo pentru ca un agent să poată citi înregistrări precum contacte, produse și comenzi de vânzare. Conexiunea este doar pentru citire, iar accesul respectă permisiunile contului Odoo.",
@@ -159,6 +159,30 @@
         "După ce Nessie verifică conexiunea, aceasta este pregătită pentru publicul ales."
       ],
       "goodToKnow": "Conexiunea nu poate modifica setările sau datele Analytics. În <strong>Accounts</strong> poți reîmprospăta accesul sau o poți deconecta. O conexiune personală este disponibilă agenților din rulările tale, dacă accesul nu este refuzat. Pentru o conexiune de proiect sau canal, acordă acces fiecărui agent în <strong>Agents with access</strong>. O conexiune de proiect sau canal nu partajează autentificarea ta Google; fiecare persoană ale cărei rulări o folosesc trebuie să-și conecteze propriul cont Google."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Conectați o cheie API Brave Search ca un agent să poată căuta pe web, în știri și în imagini. Conexiunea doar citește rezultatele căutării.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați Brave Search. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "Creați o cheie API în panoul Brave Search API. Fiecare căutare, inclusiv verificarea conexiunii, se contorizează în planul dvs. Brave.",
+      "steps": [
+        "Alegeți <strong>Add the key</strong>.",
+        "Lipiți cheia în <strong>API key or token</strong>. Pentru o conexiune de proiect sau canal, alegeți <strong>Shared key</strong>, ca agenții cu acces să o poată folosi. O <strong>Personal key</strong> funcționează doar în rulările făcute în numele dvs. Selectați <strong>Save key</strong>.",
+        "Nessie verifică cheia cu o singură cerere către Brave Search. Când verificarea reușește, conexiunea este pregătită pentru publicul ales."
+      ],
+      "goodToKnow": "Introduceți cheia doar în formularul mascat, niciodată într-o conversație. O conexiune personală poate fi folosită în conversațiile dvs. de agenții cu care vorbiți, cu excepția cazului în care accesul le este refuzat. O conexiune de proiect sau canal poate fi folosită doar de agenții care lucrează acolo, după ce primesc acces în <strong>Agents with access</strong>. În <strong>Accounts</strong>, puteți reconecta, reîmprospăta sau deconecta contul."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Conectați un bot Discord ca un agent să poată lista serverele și canalele pe care le vede botul, să citească mesajele recente și să publice mesaje ca bot.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați Discord. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "În Discord Developer Portal, creați o aplicație cu un bot și copiați tokenul botului. Invitați botul pe serverul dvs. cu permisiunea de a vedea canale, de a citi istoricul mesajelor și de a trimite mesaje. Pentru a citi textul mesajelor, activați Message Content intent pentru bot.",
+      "steps": [
+        "Alegeți <strong>Add the key</strong>.",
+        "Lipiți cheia în <strong>API key or token</strong>. Pentru o conexiune de proiect sau canal, alegeți <strong>Shared key</strong>, ca agenții cu acces să o poată folosi. O <strong>Personal key</strong> funcționează doar în rulările făcute în numele dvs. Selectați <strong>Save key</strong>.",
+        "Nessie verifică cheia cu o singură cerere către Discord. Când verificarea reușește, conexiunea este pregătită pentru publicul ales."
+      ],
+      "goodToKnow": "Înainte să publice un mesaj, agentul vă întreabă în conversație, iar mesajul este publicat doar după ce îl aprobați. Se aplică indiferent de setările de aprobare ale agentului. Introduceți cheia doar în formularul mascat, niciodată într-o conversație. O conexiune personală poate fi folosită în conversațiile dvs. de agenții cu care vorbiți, cu excepția cazului în care accesul le este refuzat. O conexiune de proiect sau canal poate fi folosită doar de agenții care lucrează acolo, după ce primesc acces în <strong>Agents with access</strong>. În <strong>Accounts</strong>, puteți reconecta, reîmprospăta sau deconecta contul."
     }
   }
 }

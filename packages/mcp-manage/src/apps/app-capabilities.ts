@@ -13,7 +13,7 @@ import {
 import type { McpInstanceRow } from '../mcp-instances.js'
 import { assertMcpTransportSafe } from '../mcp-security.js'
 import type { SecretResolver } from '../secret-resolver.js'
-import { firstPartyToolDescriptors } from '../first-party-providers.js'
+import { firstPartySourceOf, firstPartyToolDescriptors } from '../first-party-providers.js'
 import { toJsonRecord } from '../mcp-catalog-guards.js'
 
 import { recordAppHealth } from './app-health.js'
@@ -217,7 +217,9 @@ export const discoverAppCapabilities = async (
   // and there is no server to reach. Its connection's probe is what proves
   // the sign-in (`testInstance` → `probeFirstPartyConnection`).
   if (transport.transport === 'first_party') {
-    const descriptors = firstPartyToolDescriptors(transport.provider)
+    const source = firstPartySourceOf(transport)
+    if (!source) return failedBeforeHandshake(new Error('No first-party code serves this app.'), 0)
+    const descriptors = firstPartyToolDescriptors(source)
     return {
       reachable: true,
       initializationSuccessful: true,

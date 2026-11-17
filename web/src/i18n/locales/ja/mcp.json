@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "公式コネクタ",
-    "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Odoo と Google Analytics の手順を説明します。",
+    "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Odoo、Google Analytics、Brave Search、Discord の手順を説明します。",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo アカウントを接続すると、エージェントは連絡先、商品、販売注文などのレコードを読み取れます。接続は読み取り専用で、アクセス範囲は Odoo アカウントの権限に従います。",
@@ -159,6 +159,30 @@
         "Nessie による接続確認後、選択した対象向けに使用できるようになります。"
       ],
       "goodToKnow": "接続から Analytics の設定やデータを変更することはできません。<strong>Accounts</strong> でアクセスを更新するか、接続を解除できます。個人用の接続は、アクセスを拒否しない限り、自分の実行内のエージェントが利用できます。プロジェクトまたはチャンネルの接続では、<strong>Agents with access</strong> で各エージェントにアクセスを許可してください。プロジェクトまたはチャンネル接続で Google のサインイン情報が共有されることはありません。接続を実行で使う各ユーザーが、自分の Google アカウントを接続する必要があります。"
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Brave Search API キーを接続すると、エージェントがウェブ、ニュース、画像を検索できます。この接続は検索結果を読み取るだけです。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Brave Search を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Brave Search API のダッシュボードで API キーを作成します。接続の確認を含め、すべての検索が Brave のプランに計上されます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。プロジェクトまたはチャンネル接続では、アクセスを許可されたエージェントが使えるよう <strong>Shared key</strong> を選びます。<strong>Personal key</strong> は自分に代わって実行される場合にのみ使えます。<strong>Save key</strong> を選びます。",
+        "Nessie は Brave Search へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "キーはマスクされたフォームにだけ入力し、会話には絶対に入力しないでください。個人接続は、アクセスが拒否されていない限り、あなたが話すエージェントがあなたの会話で使えます。プロジェクトまたはチャンネル接続は、<strong>Agents with access</strong> でアクセスを許可された後、そこで作業するエージェントだけが使えます。<strong>Accounts</strong> で、アカウントの再接続、更新、切断ができます。"
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Discord ボットを接続すると、エージェントがボットから見えるサーバーとチャンネルの一覧を表示し、最近のメッセージを読み、ボットとしてメッセージを投稿できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Discord を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Discord Developer Portal でボット付きのアプリケーションを作成し、ボットトークンをコピーします。チャンネルの表示、メッセージ履歴の閲覧、メッセージ送信の権限を付けて、ボットをサーバーに招待します。メッセージの本文を読むには、ボットの Message Content intent をオンにします。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。プロジェクトまたはチャンネル接続では、アクセスを許可されたエージェントが使えるよう <strong>Shared key</strong> を選びます。<strong>Personal key</strong> は自分に代わって実行される場合にのみ使えます。<strong>Save key</strong> を選びます。",
+        "Nessie は Discord へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントはメッセージを投稿する前に会話であなたに確認し、承認された後にのみ投稿します。これはエージェント自身の承認設定に関係なく適用されます。 キーはマスクされたフォームにだけ入力し、会話には絶対に入力しないでください。個人接続は、アクセスが拒否されていない限り、あなたが話すエージェントがあなたの会話で使えます。プロジェクトまたはチャンネル接続は、<strong>Agents with access</strong> でアクセスを許可された後、そこで作業するエージェントだけが使えます。<strong>Accounts</strong> で、アカウントの再接続、更新、切断ができます。"
     }
   }
 }

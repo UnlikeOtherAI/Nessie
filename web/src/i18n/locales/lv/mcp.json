@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficiālie savienotāji",
-    "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Atrodiet un pārvaldiet tos sadaļā <strong>Apps</strong>; šie soļi attiecas uz Odoo un Google Analytics.",
+    "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Tos var atrast un pārvaldīt sadaļā <strong>Apps</strong>; šie soļi aptver Odoo, Google Analytics, Brave Search un Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Savienojiet Odoo kontu, lai aģents varētu lasīt ierakstus, piemēram, kontaktpersonas, produktus un pārdošanas pasūtījumus. Savienojums ir tikai lasāms, un piekļuvi nosaka Odoo konta atļaujas.",
@@ -159,6 +159,30 @@
         "Kad Nessie būs pārbaudījusi savienojumu, tas būs gatavs izvēlētajai auditorijai."
       ],
       "goodToKnow": "Savienojums nevar mainīt Analytics iestatījumus vai datus. Sadaļā <strong>Accounts</strong> varat atsvaidzināt piekļuvi vai pārtraukt savienojumu. Personiskais savienojums ir pieejams aģentiem jūsu izpildēs, ja vien piekļuve nav liegta. Projekta vai kanāla savienojumam piešķiriet piekļuvi katram aģentam sadaļā <strong>Agents with access</strong>. Projekta vai kanāla savienojums nekopīgo jūsu Google pieteikšanās datus; katrai personai, kuras izpildēs tas tiek izmantots, jāpievieno savs Google konts."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Pievienojiet Brave Search API atslēgu, lai aģents varētu meklēt tīmeklī, ziņās un attēlos. Savienojums tikai lasa meklēšanas rezultātus.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Brave Search. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Izveidojiet API atslēgu Brave Search API informācijas panelī. Katra meklēšana, ieskaitot savienojuma pārbaudi, tiek ieskaitīta jūsu Brave plānā.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Projekta vai kanāla savienojumam izvēlieties <strong>Shared key</strong>, lai to varētu izmantot aģenti ar piekļuvi. <strong>Personal key</strong> darbojas tikai izpildēs, kas notiek jūsu vārdā. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Brave Search. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Ievadiet atslēgu tikai maskētajā veidlapā, nekad sarunā. Personīgo savienojumu jūsu sarunās var izmantot aģenti, ar kuriem runājat, ja vien viņiem nav liegta piekļuve. Projekta vai kanāla savienojumu var izmantot tikai tur strādājošie aģenti pēc tam, kad viņiem piešķirta piekļuve sadaļā <strong>Agents with access</strong>. Sadaļā <strong>Accounts</strong> varat kontu atkārtoti savienot, atsvaidzināt vai atvienot."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Pievienojiet Discord botu, lai aģents varētu redzēt serveru un kanālu sarakstu, ko redz bots, lasīt nesenās ziņas un publicēt ziņas bota vārdā.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Discord. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Discord Developer Portal izveidojiet lietotni ar botu un nokopējiet bota marķieri. Uzaiciniet botu uz savu serveri ar atļauju redzēt kanālus, lasīt ziņu vēsturi un sūtīt ziņas. Lai bots varētu lasīt ziņu tekstu, ieslēdziet tā Message Content intent.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Projekta vai kanāla savienojumam izvēlieties <strong>Shared key</strong>, lai to varētu izmantot aģenti ar piekļuvi. <strong>Personal key</strong> darbojas tikai izpildēs, kas notiek jūsu vārdā. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Discord. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms ziņas publicēšanas aģents jums jautā sarunā, un ziņa tiek publicēta tikai pēc jūsu apstiprinājuma. Tas attiecas neatkarīgi no paša aģenta apstiprināšanas iestatījumiem. Ievadiet atslēgu tikai maskētajā veidlapā, nekad sarunā. Personīgo savienojumu jūsu sarunās var izmantot aģenti, ar kuriem runājat, ja vien viņiem nav liegta piekļuve. Projekta vai kanāla savienojumu var izmantot tikai tur strādājošie aģenti pēc tam, kad viņiem piešķirta piekļuve sadaļā <strong>Agents with access</strong>. Sadaļā <strong>Accounts</strong> varat kontu atkārtoti savienot, atsvaidzināt vai atvienot."
     }
   }
 }

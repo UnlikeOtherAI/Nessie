@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Resmî bağlayıcılar",
-    "intro": "Nessie bazı hizmetler için resmî bağlayıcılar sunar. Bunları <strong>Apps</strong> bölümünde bulup yönetebilirsiniz; bu adımlar Odoo ve Google Analytics içindir.",
+    "intro": "Nessie bazı hizmetler için resmi bağlayıcılar sunar. Bunları <strong>Apps</strong> bölümünde bulup yönetebilirsiniz; bu adımlar Odoo, Google Analytics, Brave Search ve Discord’u kapsar.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Bir ajanın kişiler, ürünler ve satış siparişleri gibi kayıtları okuyabilmesi için bir Odoo hesabı bağlayın. Bağlantı salt okunurdur ve erişim Odoo hesabının izinlerine tabidir.",
@@ -159,6 +159,30 @@
         "Nessie bağlantıyı denetledikten sonra seçtiğiniz kitle için hazır olur."
       ],
       "goodToKnow": "Bağlantı Analytics ayarlarını veya verilerini değiştiremez. <strong>Accounts</strong> bölümünden erişimi yenileyebilir veya bağlantıyı kesebilirsiniz. Kişisel bağlantı, erişim reddedilmediği sürece kendi çalıştırmalarınızdaki ajanlar tarafından kullanılabilir. Proje veya kanal bağlantısı için <strong>Agents with access</strong> bölümünden her ajana erişim izni verin. Proje veya kanal bağlantısı Google oturum açma bilgilerinizi paylaşmaz; bu bağlantıyı çalıştırmalarında kullanan herkes kendi Google hesabını bağlamalıdır."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Bir ajanın web’de, haberlerde ve görsellerde arama yapabilmesi için bir Brave Search API anahtarı bağlayın. Bağlantı yalnızca arama sonuçlarını okur.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Brave Search uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Brave Search API panelinde bir API anahtarı oluşturun. Bağlantı kontrolü dahil her arama Brave planınızdan düşülür.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "Anahtarı <strong>API key or token</strong> alanına yapıştırın. Proje veya kanal bağlantısı için erişim verilen ajanların kullanabilmesi amacıyla <strong>Shared key</strong> seçeneğini seçin. <strong>Personal key</strong> yalnızca sizin adınıza yapılan çalıştırmalarda çalışır. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Brave Search hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Anahtarı yalnızca maskelenmiş forma girin, asla bir konuşmaya yazmayın. Kişisel bir bağlantıyı, erişimleri reddedilmediği sürece konuştuğunuz ajanlar konuşmalarınızda kullanabilir. Proje veya kanal bağlantısını yalnızca orada çalışan ajanlar, <strong>Agents with access</strong> bölümünde erişim verildikten sonra kullanabilir. <strong>Accounts</strong> bölümünde hesabı yeniden bağlayabilir, yenileyebilir veya bağlantısını kesebilirsiniz."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Bir ajanın botun gördüğü sunucuları ve kanalları listeleyebilmesi, son mesajları okuyabilmesi ve bot olarak mesaj yayımlayabilmesi için bir Discord botu bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Discord uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Discord Developer Portal’da bot içeren bir uygulama oluşturun ve bot token’ını kopyalayın. Botu kanalları görme, mesaj geçmişini okuma ve mesaj gönderme izniyle sunucunuza davet edin. Mesaj metnini okuyabilmesi için botun Message Content intent ayarını açın.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "Anahtarı <strong>API key or token</strong> alanına yapıştırın. Proje veya kanal bağlantısı için erişim verilen ajanların kullanabilmesi amacıyla <strong>Shared key</strong> seçeneğini seçin. <strong>Personal key</strong> yalnızca sizin adınıza yapılan çalıştırmalarda çalışır. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Discord hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Bir ajan mesaj yayımlamadan önce konuşmada size sorar ve mesaj ancak siz onayladıktan sonra yayımlanır. Bu, ajanın kendi onay ayarları ne olursa olsun geçerlidir. Anahtarı yalnızca maskelenmiş forma girin, asla bir konuşmaya yazmayın. Kişisel bir bağlantıyı, erişimleri reddedilmediği sürece konuştuğunuz ajanlar konuşmalarınızda kullanabilir. Proje veya kanal bağlantısını yalnızca orada çalışan ajanlar, <strong>Agents with access</strong> bölümünde erişim verildikten sonra kullanabilir. <strong>Accounts</strong> bölümünde hesabı yeniden bağlayabilir, yenileyebilir veya bağlantısını kesebilirsiniz."
     }
   }
 }

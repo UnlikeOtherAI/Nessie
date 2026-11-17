@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Offisielle koblinger",
-    "intro": "Nessie tilbyr offisielle koblinger til noen tjenester. Finn og administrer dem i <strong>Apps</strong>; disse trinnene gjelder Odoo og Google Analytics.",
+    "intro": "Nessie tilbyr offisielle koblinger for noen tjenester. Du finner og administrerer dem i <strong>Apps</strong>; disse trinnene dekker Odoo, Google Analytics, Brave Search og Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Koble til en Odoo-konto slik at en agent kan lese oppføringer som kontakter, produkter og salgsordrer. Tilkoblingen er skrivebeskyttet, og tilgangen følger tillatelsene til Odoo-kontoen.",
@@ -159,6 +159,30 @@
         "Når Nessie har kontrollert tilkoblingen, er den klar for målgruppen du valgte."
       ],
       "goodToKnow": "Tilkoblingen kan ikke endre Analytics-innstillinger eller data. Under <strong>Accounts</strong> kan du oppdatere tilgangen eller koble fra. En personlig tilkobling er tilgjengelig for agenter i dine kjøringer med mindre tilgangen er avslått. For en prosjekt- eller kanalkobling gir du hver agent tilgang under <strong>Agents with access</strong>. En prosjekt- eller kanalkobling deler ikke Google-påloggingen din; hver person hvis kjøringer bruker den, må koble til sin egen Google-konto."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Koble til en Brave Search API-nøkkel slik at en agent kan søke på nettet, i nyheter og i bilder. Tilkoblingen leser bare søkeresultater.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Brave Search. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Opprett en API-nøkkel i Brave Search API-dashbordet. Hvert søk, også kontrollen av tilkoblingen, telles i Brave-abonnementet ditt.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. For en prosjekt- eller kanaltilkobling velger du <strong>Shared key</strong>, slik at agenter med tilgang kan bruke den. En <strong>Personal key</strong> fungerer bare i kjøringer som handler på dine vegne. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Brave Search. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Skriv inn nøkkelen bare i det maskerte skjemaet, aldri i en samtale. En personlig tilkobling kan brukes i samtalene dine av agentene du snakker med, med mindre de er nektet tilgang. En prosjekt- eller kanaltilkobling kan bare brukes av agenter som jobber der, etter at de har fått tilgang i <strong>Agents with access</strong>. I <strong>Accounts</strong> kan du koble kontoen til på nytt, oppdatere den eller koble den fra."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Koble til en Discord-bot slik at en agent kan liste opp serverne og kanalene boten ser, lese nylige meldinger og publisere meldinger som boten.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Discord. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Opprett en applikasjon med en bot i Discord Developer Portal, og kopier bot-tokenet. Inviter boten til serveren din med tillatelse til å se kanaler, lese meldingshistorikk og sende meldinger. Slå på botens Message Content intent for at den skal kunne lese meldingstekst.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. For en prosjekt- eller kanaltilkobling velger du <strong>Shared key</strong>, slik at agenter med tilgang kan bruke den. En <strong>Personal key</strong> fungerer bare i kjøringer som handler på dine vegne. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Discord. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent publiserer en melding, spør den deg i samtalen, og meldingen publiseres først etter at du har godkjent den. Dette gjelder uansett agentens egne godkjenningsinnstillinger. Skriv inn nøkkelen bare i det maskerte skjemaet, aldri i en samtale. En personlig tilkobling kan brukes i samtalene dine av agentene du snakker med, med mindre de er nektet tilgang. En prosjekt- eller kanaltilkobling kan bare brukes av agenter som jobber der, etter at de har fått tilgang i <strong>Agents with access</strong>. I <strong>Accounts</strong> kan du koble kontoen til på nytt, oppdatere den eller koble den fra."
     }
   }
 }

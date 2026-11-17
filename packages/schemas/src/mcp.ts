@@ -229,8 +229,12 @@ export const McpWsTransportConfigSchema = z.object({
 })
 export type McpWsTransportConfig = z.infer<typeof McpWsTransportConfigSchema>
 
-/** The providers whose tools are Nessie's own code, dispatched in-process. */
-export const McpFirstPartyProviderSchema = z.enum(['xero', 'odoo', 'google-analytics'])
+/**
+ * The providers whose tools are Nessie's own code, dispatched in-process.
+ * `api` serves any reviewed API app definition (`@nessie/api-apps`), which its
+ * transport names; the others are hand-written providers.
+ */
+export const McpFirstPartyProviderSchema = z.enum(['xero', 'odoo', 'google-analytics', 'api'])
 export type McpFirstPartyProvider = z.infer<typeof McpFirstPartyProviderSchema>
 export const ODOO_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000005'
 export const GOOGLE_ANALYTICS_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000006'
@@ -259,17 +263,25 @@ export type OdooConnectionConfig = z.infer<typeof OdooConnectionConfigSchema>
 export const McpFirstPartyTransportConfigSchema = z.object({
   transport: z.literal('first_party'),
   provider: McpFirstPartyProviderSchema,
+  /**
+   * The API app definition's slug: present exactly when `provider` is `api`.
+   * The pairing and the slug's existence are checked by the one reader,
+   * `firstPartySourceOf` (`@nessie/mcp-manage`).
+   */
+  definition: z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/).optional(),
 })
 export type McpFirstPartyTransportConfig = z.infer<typeof McpFirstPartyTransportConfigSchema>
 
 /**
  * What a first-party tool may do, carried on its descriptor's `_meta` under
  * `FIRST_PARTY_TOOL_EFFECT_META_KEY`. `read` changes nothing; `draft` creates
- * or edits only what its system itself holds as a draft. There is no third
- * value: a first-party tool that commits is not built.
+ * or edits only what its system itself holds as a draft; `write` commits a
+ * change at the vendor. Only an API app operation may be `write`, and every
+ * `write` call asks its person for approval (docs/standards/api-apps.md);
+ * Xero, Odoo and Google Analytics refuse it.
  */
 export const FIRST_PARTY_TOOL_EFFECT_META_KEY = 'works.nessie/effect'
-export const FirstPartyToolEffectSchema = z.enum(['read', 'draft'])
+export const FirstPartyToolEffectSchema = z.enum(['read', 'draft', 'write'])
 export type FirstPartyToolEffect = z.infer<typeof FirstPartyToolEffectSchema>
 
 export const McpTransportConfigSchema = z.discriminatedUnion('transport', [

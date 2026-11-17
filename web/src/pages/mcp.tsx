@@ -25,6 +25,31 @@ const List = ({ items }: { items: readonly string[] }) => (
   </ul>
 )
 
+type ConnectorGuideCopy = {
+  heading: string
+  purpose: string
+  where: string
+  before: string
+  steps: readonly string[]
+  goodToKnow: string
+}
+
+/** One connector's guide: what it is for, the way there, what to prepare, the steps and its limits. */
+const ConnectorGuide = ({ id, copy }: { id: string; copy: ConnectorGuideCopy }) => (
+  <>
+    <h3 id={id}>{copy.heading}</h3>
+    <p><Rich text={copy.purpose} /></p>
+    <p><Rich text={copy.where} /></p>
+    <p><Rich text={copy.before} /></p>
+    <ol>
+      {copy.steps.map((step) => (
+        <li key={step}><Rich text={step} /></li>
+      ))}
+    </ol>
+    <p><Rich text={copy.goodToKnow} /></p>
+  </>
+)
+
 export const McpPage = () => {
   const copy = useCopy('mcp')
   const { outbound, inbound } = copy
@@ -105,16 +130,9 @@ export const McpPage = () => {
       </ol>
       <p><Rich text={copy.officialConnectors.odoo.goodToKnow} /></p>
 
-      <h3 id="google-analytics">{copy.officialConnectors.googleAnalytics.heading}</h3>
-      <p><Rich text={copy.officialConnectors.googleAnalytics.purpose} /></p>
-      <p><Rich text={copy.officialConnectors.googleAnalytics.where} /></p>
-      <p><Rich text={copy.officialConnectors.googleAnalytics.before} /></p>
-      <ol>
-        {copy.officialConnectors.googleAnalytics.steps.map((step) => (
-          <li key={step}><Rich text={step} /></li>
-        ))}
-      </ol>
-      <p><Rich text={copy.officialConnectors.googleAnalytics.goodToKnow} /></p>
+      <ConnectorGuide copy={copy.officialConnectors.googleAnalytics} id="google-analytics" />
+      <ConnectorGuide copy={copy.officialConnectors.braveSearch} id="brave-search" />
+      <ConnectorGuide copy={copy.officialConnectors.discord} id="discord" />
 
       <hr />
 

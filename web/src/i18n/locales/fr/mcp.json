@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Connecteurs officiels",
-    "intro": "Nessie propose des connecteurs officiels pour certains services. Retrouvez-les et gérez-les dans <strong>Apps</strong> ; ces étapes concernent Odoo et Google Analytics.",
+    "intro": "Nessie propose des connecteurs officiels pour certains services. Vous pouvez les trouver et les gérer dans <strong>Apps</strong> ; ces étapes concernent Odoo, Google Analytics, Brave Search et Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connectez un compte Odoo pour qu’un agent puisse lire des enregistrements tels que les contacts, les produits et les commandes de vente. La connexion est en lecture seule et l’accès suit les autorisations du compte Odoo.",
@@ -159,6 +159,30 @@
         "Une fois la connexion vérifiée par Nessie, elle est prête pour le public choisi."
       ],
       "goodToKnow": "La connexion ne peut pas modifier les paramètres ni les données Analytics. Dans <strong>Comptes</strong>, vous pouvez actualiser l’accès ou la déconnecter. Une connexion personnelle est accessible aux agents de vos exécutions, sauf si l’accès leur est refusé. Pour une connexion de projet ou de canal, accordez l’accès à chaque agent dans <strong>Agents autorisés</strong>. Une connexion de projet ou de canal ne partage pas votre compte Google connecté ; chaque personne dont les exécutions l’utilisent doit connecter son propre compte Google."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Connectez une clé API Brave Search pour qu’un agent puisse chercher sur le web, dans l’actualité et dans les images. La connexion lit uniquement des résultats de recherche.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Brave Search. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Créez une clé API dans le tableau de bord Brave Search API. Chaque recherche, y compris la vérification de la connexion, est décomptée de votre forfait Brave.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Pour une connexion de projet ou de canal, choisissez <strong>Clé partagée</strong> afin que les agents autorisés puissent l’utiliser. Une <strong>Clé personnelle</strong> ne fonctionne que dans les exécutions faites en votre nom. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Brave Search. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Saisissez la clé uniquement dans le formulaire masqué, jamais dans une conversation. Les agents avec qui vous parlez peuvent utiliser une connexion personnelle dans vos conversations, sauf si l’accès leur est refusé. Une connexion de projet ou de canal n’est utilisable que par les agents qui y travaillent, après autorisation dans <strong>Agents autorisés</strong>. Dans <strong>Comptes</strong>, vous pouvez reconnecter, actualiser ou déconnecter le compte."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Connectez un bot Discord pour qu’un agent puisse lister les serveurs et les canaux que le bot voit, lire les messages récents et publier des messages en tant que bot.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Discord. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans le Discord Developer Portal, créez une application avec un bot et copiez le jeton du bot. Invitez le bot sur votre serveur avec l’autorisation de voir les canaux, de lire l’historique des messages et d’envoyer des messages. Pour lire le texte des messages, activez le Message Content intent du bot.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Pour une connexion de projet ou de canal, choisissez <strong>Clé partagée</strong> afin que les agents autorisés puissent l’utiliser. Une <strong>Clé personnelle</strong> ne fonctionne que dans les exécutions faites en votre nom. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Discord. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Avant de publier un message, l’agent vous le demande dans la conversation, et le message n’est publié qu’après votre approbation. Cela s’applique quels que soient les réglages d’approbation de l’agent. Saisissez la clé uniquement dans le formulaire masqué, jamais dans une conversation. Les agents avec qui vous parlez peuvent utiliser une connexion personnelle dans vos conversations, sauf si l’accès leur est refusé. Une connexion de projet ou de canal n’est utilisable que par les agents qui y travaillent, après autorisation dans <strong>Agents autorisés</strong>. Dans <strong>Comptes</strong>, vous pouvez reconnecter, actualiser ou déconnecter le compte."
     }
   }
 }

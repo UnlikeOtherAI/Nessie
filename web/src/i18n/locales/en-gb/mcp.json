@@ -69,7 +69,7 @@
   },
   "officialConnectors": {
     "heading": "Official connectors",
-    "intro": "Nessie provides official connectors for some services. You can find and manage them in <strong>Apps</strong>; these steps cover Odoo and Google Analytics.",
+    "intro": "Nessie provides official connectors for some services. You can find and manage them in <strong>Apps</strong>; these steps cover Odoo, Google Analytics, Brave Search and Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connect an Odoo account so an agent can read records such as contacts, products and sales orders. The connection is read-only, and access follows the permissions on the Odoo account.",
@@ -92,6 +92,30 @@
         "Once connected, agents can list the Google Analytics accounts and properties this Google account can access, then read property details, reports and real-time data. The connection is ready for the audience you selected."
       ],
       "goodToKnow": "The connection cannot change Analytics settings or data. In <strong>Accounts</strong>, you can refresh access or disconnect it. For a personal connection, agents you talk to can use it in your conversations unless access is denied. A project or channel connection does not share your Google sign-in; each person whose runs use it must connect their own Google account. Only agents working there can use a project or channel connection after access is granted in <strong>Agents with access</strong>."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Connect a Brave Search API key so an agent can search the web, news and images. The connection only reads search results.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Brave Search. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Create an API key in the Brave Search API dashboard. Every search, including the connection check, counts against your Brave plan.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Paste the key into <strong>API key or token</strong>. For a project or channel connection, choose <strong>Shared key</strong> so agents granted access can use it. A <strong>Personal key</strong> works only in runs acting for you. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Brave Search. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "Enter the key only in the masked form, never in a conversation. For a personal connection, agents you talk to can use it in your conversations unless access is denied. For a project or channel connection, only agents working there can use it after access is granted in <strong>Agents with access</strong>. In <strong>Accounts</strong>, you can reconnect, refresh or disconnect the account."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Connect a Discord bot so an agent can list the servers and channels the bot can see, read recent messages and post messages as the bot.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Discord. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "In the Discord Developer Portal, create an application with a bot and copy the bot token. Invite the bot to your server with permission to view channels, read message history and send messages. To read message text, turn on the bot's Message Content intent.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Paste the key into <strong>API key or token</strong>. For a project or channel connection, choose <strong>Shared key</strong> so agents granted access can use it. A <strong>Personal key</strong> works only in runs acting for you. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Discord. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "Before an agent posts a message, it asks you in the conversation, and the message is posted only after you approve it. This applies whatever the agent's own approval settings are. Enter the key only in the masked form, never in a conversation. For a personal connection, agents you talk to can use it in your conversations unless access is denied. For a project or channel connection, only agents working there can use it after access is granted in <strong>Agents with access</strong>. In <strong>Accounts</strong>, you can reconnect, refresh or disconnect the account."
     }
   },
   "inbound": {
