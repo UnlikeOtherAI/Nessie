@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Viralliset yhdistimet",
-    "intro": "Nessie tarjoaa virallisia yhdistimiä joihinkin palveluihin. Löydät ja hallitset niitä kohdassa <strong>Apps</strong>; nämä ohjeet kattavat Odoon, Google Analyticsin, Brave Searchin ja Discordin.",
+    "intro": "Nessie tarjoaa virallisia yhdistimiä joihinkin palveluihin. Löydät ja hallitset niitä kohdassa <strong>Apps</strong>; nämä ohjeet kattavat Odoon, Google Analyticsin, Brave Searchin, Discordin, Freshdeskin, Zendeskin ja Telegramin.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Yhdistä Odoo-tili, jotta agentti voi lukea tietueita, kuten yhteystietoja, tuotteita ja myyntitilauksia. Yhteys on vain luku -tilassa, ja käyttöoikeudet määräytyvät Odoo-tilin mukaan.",
@@ -183,6 +183,42 @@
         "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Discord. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
       ],
       "goodToKnow": "Ennen kuin agentti julkaisee viestin, se kysyy sinulta keskustelussa, ja viesti julkaistaan vasta hyväksyntäsi jälkeen. Tämä pätee agentin omista hyväksyntäasetuksista riippumatta. Syötä avain vain peitettyyn lomakkeeseen, älä koskaan keskusteluun. Henkilökohtaista yhteyttä voivat käyttää keskusteluissasi agentit, joiden kanssa puhut, ellei niiltä ole estetty pääsyä. Projektin tai kanavan yhteyttä voivat käyttää vain siellä työskentelevät agentit, kun niille on annettu pääsy kohdassa <strong>Agents with access</strong>. Kohdassa <strong>Accounts</strong> voit yhdistää tilin uudelleen, päivittää sen tai katkaista yhteyden."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Yhdistä Freshdesk-tili, niin agentti voi lukea tikettejä, niiden keskusteluja ja yhteystietoja, vastata asiakkaille ja lisätä yksityisiä muistiinpanoja.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Freshdesk. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Pidä Freshdesk-aliverkkotunnuksesi valmiina: osoitteesi ensimmäinen osa, esimerkiksi yourcompany osoitteessa yourcompany.freshdesk.com. Kopioi API-avaimesi Freshdeskin profiiliasetuksista. Agentti toimii sen Freshdesk-käyttäjän oikeuksin, jonka avainta käytät.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Anna <strong>Freshdesk subdomain</strong>. Liitä avain kenttään <strong>API key or token</strong>. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Freshdesk. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Ennen kuin agentti vastaa asiakkaalle tai lisää muistiinpanon, se kysyy sinulta keskustelussa, eikä mitään lähetetä ennen hyväksyntääsi. Freshdesk-avain on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa. Anna avain vain peitettyyn lomakkeeseen, ei koskaan keskusteluun."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Yhdistä Zendesk-tili, niin agentti voi lukea ja hakea tikettejä, niiden kommentteja ja käyttäjiä sekä lisätä tikettiin julkisen vastauksen tai sisäisen muistiinpanon.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Zendesk. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Pidä Zendesk-aliverkkotunnuksesi valmiina: osoitteesi ensimmäinen osa, esimerkiksi yourcompany osoitteessa yourcompany.zendesk.com. Zendesk kirjaa sinut sisään OAuthilla. Jos Nessie pyytää omaa OAuth-asiakastasi, Zendeskin ylläpitäjä luo sen Admin Centerissä kohdassa Apps and integrations → APIs → OAuth clients Nessien näyttämällä uudelleenohjausosoitteella.",
+      "steps": [
+        "Anna <strong>Zendesk subdomain</strong> ja valitse <strong>Connect Zendesk</strong>.",
+        "Kirjaudu Zendeskiin avautuvassa ikkunassa ja salli käyttö. Kun Zendesk palauttaa sinut, yhteys on valmis.",
+        "Jos Nessie tarvitsee oman OAuth-asiakkaasi, yhdistä mieluummin keskustelusta: kun agentti tarjoaa Zendeskiä, valitse <strong>Connect Zendesk</strong>, anna aliverkkotunnus, valitse <strong>Continue to Zendesk sign-in</strong> ja anna sitten asiakkaan tunniste ja salaisuus."
+      ],
+      "goodToKnow": "Ennen kuin agentti lisää kommentin, se kysyy sinulta keskustelussa, eikä mitään lähetetä ennen hyväksyntääsi. Agentti toimii sisäänkirjautuneen Zendesk-käyttäjän oikeuksin. Kohdassa <strong>Accounts</strong> voit yhdistää tilin uudelleen tai katkaista yhteyden."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Yhdistä Telegram-botti, niin agentti voi lukea viestejä, joita ihmiset lähettävät botille, katsoa keskustelun tiedot ja lähettää viestejä bottina.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Telegram. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Avaa Telegramissa @BotFather, luo botti komennolla /newbot ja kopioi saamasi tunnus. Lisää botti ryhmiin tai kanaville, joilla sen pitää toimia. Nessie lukee botille odottavat päivitykset, joten botilla ei saa olla webhookia.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Liitä avain kenttään <strong>API key or token</strong>. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Telegram. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Ennen kuin agentti lähettää viestin, se kysyy sinulta keskustelussa, eikä mitään lähetetä ennen hyväksyntääsi. Telegram säilyttää botin päivityksiä 24 tuntia, eikä lukeminen merkitse niitä käsitellyiksi. Botin tunnus on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa. Anna tunnus vain peitettyyn lomakkeeseen, ei koskaan keskusteluun."
     }
   }
 }

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Cónascairí oifigiúla",
-    "intro": "Soláthraíonn Nessie nascóirí oifigiúla do roinnt seirbhísí. Is féidir leat iad a aimsiú agus a bhainistiú in <strong>Apps</strong>; clúdaíonn na céimeanna seo Odoo, Google Analytics, Brave Search agus Discord.",
+    "intro": "Soláthraíonn Nessie nascóirí oifigiúla do roinnt seirbhísí. Is féidir leat iad a aimsiú agus a bhainistiú in <strong>Apps</strong>; clúdaíonn na céimeanna seo Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk agus Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Ceangail cuntas Odoo ionas gur féidir le gníomhaire taifid amhail teagmhálacha, táirgí agus orduithe díolacháin a léamh. Is nasc inléite amháin é, agus leanann an rochtain ceadanna an chuntais Odoo.",
@@ -183,6 +183,42 @@
         "Seiceálann Nessie an eochair le hiarratas amháin chuig Discord. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
       ],
       "goodToKnow": "Sula bpostálann gníomhaire teachtaireacht, fiafraíonn sé díot sa chomhrá, agus ní phostáiltear an teachtaireacht go dtí go gceadaíonn tú í. Baineann sé seo is cuma cad iad socruithe ceadaithe an ghníomhaire féin. Ná cuir an eochair isteach ach san fhoirm cheilte, riamh i gcomhrá. Is féidir leis na gníomhairí a labhraíonn tú leo nasc pearsanta a úsáid i do chomhráite, mura ndiúltaítear rochtain dóibh. Ní féidir ach leis na gníomhairí a oibríonn ann nasc tionscadail nó cainéil a úsáid, tar éis rochtain a thabhairt dóibh in <strong>Agents with access</strong>. In <strong>Accounts</strong>, is féidir leat an cuntas a athnascadh, a athnuachan nó a dhínascadh."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Ceangail cuntas Freshdesk ionas gur féidir le gníomhaire ticéid, a gcomhráite agus teagmhálaithe a léamh, freagra a thabhairt ar chustaiméirí agus nótaí príobháideacha a chur leis.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Freshdesk. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Bíodh d’fhofhearann Freshdesk réidh agat: an chéad chuid de do sheoladh, mar shampla yourcompany in yourcompany.freshdesk.com. Cóipeáil d’eochair API ó shocruithe do phróifíle Freshdesk. Oibríonn an gníomhaire le ceadanna an úsáideora Freshdesk a bhfuil a eochair in úsáid agat.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Cuir isteach <strong>Freshdesk subdomain</strong>. Greamaigh an eochair in <strong>API key or token</strong>. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Freshdesk. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Sula dtugann gníomhaire freagra ar chustaiméir nó sula gcuireann sé nóta leis, fiafraíonn sé díot sa chomhrá agus ní sheoltar aon rud go dtí go gceadaíonn tú é. Is pearsanta í eochair Freshdesk: ar nasc tionscadail nó cainéil, cuireann gach duine a eochair féin leis. Ná cuir an eochair isteach ach san fhoirm cheilte, riamh i gcomhrá."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Ceangail cuntas Zendesk ionas gur féidir le gníomhaire ticéid, a dtráchtanna agus úsáideoirí a léamh agus a chuardach, agus freagra poiblí nó nóta inmheánach a chur le ticéad.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Zendesk. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Bíodh d’fhofhearann Zendesk réidh agat: an chéad chuid de do sheoladh, mar shampla yourcompany in yourcompany.zendesk.com. Logálann Zendesk isteach thú le OAuth. Má iarrann Nessie do chliant OAuth féin, cruthaíonn riarthóir Zendesk ceann in Admin Center faoi Apps and integrations → APIs → OAuth clients, leis an seoladh atreoraithe a thaispeánann Nessie.",
+      "steps": [
+        "Cuir isteach <strong>Zendesk subdomain</strong> agus roghnaigh <strong>Connect Zendesk</strong>.",
+        "Logáil isteach i Zendesk san fhuinneog a osclaíonn agus ceadaigh rochtain. Nuair a sheolann Zendesk ar ais thú, tá an nasc réidh.",
+        "Má tá do chliant OAuth féin de dhíth ar Nessie, ceangail ó chomhrá ina ionad: nuair a thairgeann gníomhaire Zendesk, roghnaigh <strong>Connect Zendesk</strong>, cuir isteach an fofhearann, roghnaigh <strong>Continue to Zendesk sign-in</strong>, agus ansin cuir isteach aitheantóir agus rún do chliaint."
+      ],
+      "goodToKnow": "Sula gcuireann gníomhaire trácht leis, fiafraíonn sé díot sa chomhrá agus ní sheoltar aon rud go dtí go gceadaíonn tú é. Oibríonn an gníomhaire le ceadanna an úsáideora Zendesk a logáil isteach. In <strong>Accounts</strong>, is féidir leat an cuntas a athcheangal nó a dhícheangal."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Ceangail bot Telegram ionas gur féidir le gníomhaire na teachtaireachtaí a sheolann daoine chuig an mbot a léamh, comhrá a sheiceáil agus teachtaireachtaí a sheoladh mar an bot.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Telegram. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "In Telegram, oscail @BotFather, cruthaigh bot le /newbot agus cóipeáil an comhartha a fhaigheann tú. Cuir an bot leis na grúpaí nó na cainéil ina n-oibreoidh sé. Léann Nessie na nuashonruithe atá ag fanacht leis an mbot, mar sin ní féidir webhook a bheith socraithe ag an mbot.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Greamaigh an eochair in <strong>API key or token</strong>. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Telegram. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Sula seolann gníomhaire teachtaireacht, fiafraíonn sé díot sa chomhrá agus ní sheoltar aon rud go dtí go gceadaíonn tú é. Coinníonn Telegram nuashonruithe boit ar feadh 24 uair an chloig, agus ní mharcálann léamh iad mar láimhseáilte. Is pearsanta é comhartha boit: ar nasc tionscadail nó cainéil, cuireann gach duine a chomhartha féin leis. Ná cuir an comhartha isteach ach san fhoirm cheilte, riamh i gcomhrá."
     }
   }
 }

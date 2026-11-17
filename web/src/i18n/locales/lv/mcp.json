@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficiālie savienotāji",
-    "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Tos var atrast un pārvaldīt sadaļā <strong>Apps</strong>; šie soļi aptver Odoo, Google Analytics, Brave Search un Discord.",
+    "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Tos var atrast un pārvaldīt sadaļā <strong>Apps</strong>; šie soļi aptver Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk un Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Savienojiet Odoo kontu, lai aģents varētu lasīt ierakstus, piemēram, kontaktpersonas, produktus un pārdošanas pasūtījumus. Savienojums ir tikai lasāms, un piekļuvi nosaka Odoo konta atļaujas.",
@@ -183,6 +183,42 @@
         "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Discord. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
       ],
       "goodToKnow": "Pirms ziņas publicēšanas aģents jums jautā sarunā, un ziņa tiek publicēta tikai pēc jūsu apstiprinājuma. Tas attiecas neatkarīgi no paša aģenta apstiprināšanas iestatījumiem. Ievadiet atslēgu tikai maskētajā veidlapā, nekad sarunā. Personīgo savienojumu jūsu sarunās var izmantot aģenti, ar kuriem runājat, ja vien viņiem nav liegta piekļuve. Projekta vai kanāla savienojumu var izmantot tikai tur strādājošie aģenti pēc tam, kad viņiem piešķirta piekļuve sadaļā <strong>Agents with access</strong>. Sadaļā <strong>Accounts</strong> varat kontu atkārtoti savienot, atsvaidzināt vai atvienot."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Pievienojiet Freshdesk kontu, lai aģents varētu lasīt pieteikumus, to sarunas un kontaktus, atbildēt klientiem un pievienot privātas piezīmes.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Freshdesk. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Sagatavojiet savu Freshdesk apakšdomēnu: adreses pirmo daļu, piemēram, yourcompany adresē yourcompany.freshdesk.com. Nokopējiet API atslēgu no sava Freshdesk profila iestatījumiem. Aģents strādā ar tā Freshdesk lietotāja atļaujām, kura atslēgu izmantojat.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ievadiet <strong>Freshdesk subdomain</strong>. Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Freshdesk. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms aģents atbild klientam vai pievieno piezīmi, tas jums pajautā sarunā, un nekas netiek nosūtīts, kamēr neapstiprināt. Freshdesk atslēga ir personīga: projekta vai kanāla savienojumā katrs pievieno savu. Ievadiet atslēgu tikai maskētajā veidlapā, nekad sarunā."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Pievienojiet Zendesk kontu, lai aģents varētu lasīt un meklēt pieteikumus, to komentārus un lietotājus, kā arī pievienot pieteikumam publisku atbildi vai iekšēju piezīmi.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Zendesk. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Sagatavojiet savu Zendesk apakšdomēnu: adreses pirmo daļu, piemēram, yourcompany adresē yourcompany.zendesk.com. Zendesk jūs pieraksta ar OAuth. Ja Nessie prasa jūsu pašu OAuth klientu, Zendesk administrators to izveido Admin Center sadaļā Apps and integrations → APIs → OAuth clients ar Nessie parādīto novirzīšanas adresi.",
+      "steps": [
+        "Ievadiet <strong>Zendesk subdomain</strong> un izvēlieties <strong>Connect Zendesk</strong>.",
+        "Atvērtajā logā pierakstieties Zendesk un atļaujiet piekļuvi. Kad Zendesk jūs nosūta atpakaļ, savienojums ir gatavs.",
+        "Ja Nessie vajag jūsu pašu OAuth klientu, savienojieties no sarunas: kad aģents piedāvā Zendesk, izvēlieties <strong>Connect Zendesk</strong>, ievadiet apakšdomēnu, izvēlieties <strong>Continue to Zendesk sign-in</strong> un pēc tam ievadiet klienta identifikatoru un noslēpumu."
+      ],
+      "goodToKnow": "Pirms aģents pievieno komentāru, tas jums pajautā sarunā, un nekas netiek nosūtīts, kamēr neapstiprināt. Aģents strādā ar pierakstītā Zendesk lietotāja atļaujām. Sadaļā <strong>Accounts</strong> varat kontu savienot no jauna vai atvienot."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Pievienojiet Telegram robotu, lai aģents varētu lasīt ziņas, ko cilvēki sūta robotam, apskatīt tērzēšanu un sūtīt ziņas robota vārdā.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Telegram. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Telegram atveriet @BotFather, izveidojiet robotu ar /newbot un nokopējiet saņemto pilnvaru. Pievienojiet robotu grupām vai kanāliem, kuros tam jāstrādā. Nessie lasa robotam gaidošos atjauninājumus, tāpēc robotam nedrīkst būt iestatīts webhook.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Telegram. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms aģents nosūta ziņu, tas jums pajautā sarunā, un nekas netiek nosūtīts, kamēr neapstiprināt. Telegram glabā robota atjauninājumus 24 stundas, un to nolasīšana neatzīmē tos kā apstrādātus. Robota pilnvara ir personīga: projekta vai kanāla savienojumā katrs pievieno savu. Ievadiet pilnvaru tikai maskētajā veidlapā, nekad sarunā."
     }
   }
 }

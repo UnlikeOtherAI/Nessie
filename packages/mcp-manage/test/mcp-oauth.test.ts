@@ -14,6 +14,7 @@ import {
   TEAM_A,
   USER_A,
 } from './mcp-oauth-fixture.js'
+import { localOAuthStanding } from './oauth-local-authority-fixture.js'
 import { beforeEach as beforeTransportTest } from 'node:test'
 import { mockPinnedFetch } from '../../runtime/test/mock-pinned-fetch.js'
 

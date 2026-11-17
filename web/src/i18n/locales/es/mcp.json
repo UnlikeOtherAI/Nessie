@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Conectores oficiales",
-    "intro": "Nessie ofrece conectores oficiales para algunos servicios. Puedes encontrarlos y gestionarlos en <strong>Apps</strong>; estos pasos cubren Odoo, Google Analytics, Brave Search y Discord.",
+    "intro": "Nessie ofrece conectores oficiales para algunos servicios. Puedes encontrarlos y gestionarlos en <strong>Apps</strong>; estos pasos cubren Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk y Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Conecta una cuenta de Odoo para que un agente pueda leer registros como contactos, productos y pedidos de venta. La conexión es de solo lectura y el acceso depende de los permisos de la cuenta de Odoo.",
@@ -183,6 +183,42 @@
         "Nessie comprueba la clave con una solicitud a Discord. Si la comprobación es correcta, la conexión queda lista para el público que elegiste."
       ],
       "goodToKnow": "Antes de publicar un mensaje, el agente te lo pregunta en la conversación, y el mensaje solo se publica cuando lo apruebas. Esto se aplica sean cuales sean los ajustes de aprobación del agente. Introduce la clave solo en el formulario enmascarado, nunca en una conversación. Los agentes con los que hablas pueden usar una conexión personal en tus conversaciones, salvo que se les deniegue el acceso. Una conexión de proyecto o canal solo la pueden usar los agentes que trabajan allí, después de recibir acceso en <strong>Agentes con acceso</strong>. En <strong>Cuentas</strong> puedes volver a conectar, actualizar o desconectar la cuenta."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Conecta una cuenta de Freshdesk para que un agente pueda leer tickets, sus conversaciones y contactos, responder a clientes y añadir notas privadas.",
+      "where": "Abre <strong>Apps</strong>, elige <strong>Store público</strong> y busca Freshdesk. Ábrelo y elige <strong>Conectar para ti</strong> o <strong>Conectar para un proyecto o canal</strong>.",
+      "before": "Ten a mano tu subdominio de Freshdesk: la primera parte de tu dirección, como yourcompany en yourcompany.freshdesk.com. Copia tu clave de API desde la configuración de tu perfil en Freshdesk. El agente trabaja con los permisos del usuario de Freshdesk cuya clave uses.",
+      "steps": [
+        "Elige <strong>Añadir la clave</strong>.",
+        "Escribe tu <strong>Subdominio de Freshdesk</strong>. Pega la clave en <strong>Clave de API o token</strong>. Selecciona <strong>Guardar clave</strong>.",
+        "Nessie comprueba la clave con una solicitud a Freshdesk. Si la comprobación es correcta, la conexión queda lista para el público que elegiste."
+      ],
+      "goodToKnow": "Un agente te pregunta en la conversación antes de responder a un cliente o añadir una nota, y no se envía nada hasta que lo apruebes. Una clave de Freshdesk es personal: en una conexión de proyecto o canal, cada persona añade la suya. Escribe la clave solo en el formulario oculto, nunca en una conversación."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Conecta una cuenta de Zendesk para que un agente pueda leer y buscar tickets, sus comentarios y usuarios, y añadir a un ticket una respuesta pública o una nota interna.",
+      "where": "Abre <strong>Apps</strong>, elige <strong>Store público</strong> y busca Zendesk. Ábrelo y elige <strong>Conectar para ti</strong> o <strong>Conectar para un proyecto o canal</strong>.",
+      "before": "Ten a mano tu subdominio de Zendesk: la primera parte de tu dirección, como yourcompany en yourcompany.zendesk.com. Zendesk inicia tu sesión con OAuth. Si Nessie pide tu propio cliente OAuth, un administrador de Zendesk lo crea en Admin Center, en Apps and integrations → APIs → OAuth clients, con la dirección de redirección que muestra Nessie.",
+      "steps": [
+        "Escribe tu <strong>Subdominio de Zendesk</strong> y elige <strong>Conectar Zendesk</strong>.",
+        "Inicia sesión en Zendesk en la ventana que se abre y permite el acceso. Cuando Zendesk te devuelva, la conexión estará lista.",
+        "Si Nessie necesita tu propio cliente OAuth, conecta desde una conversación: cuando un agente ofrezca Zendesk, elige <strong>Conectar Zendesk</strong>, escribe el subdominio, elige <strong>Continuar al inicio de sesión de Zendesk</strong> y luego escribe el identificador y el secreto de tu cliente."
+      ],
+      "goodToKnow": "Un agente te pregunta en la conversación antes de añadir un comentario, y no se envía nada hasta que lo apruebes. El agente trabaja con los permisos del usuario de Zendesk que inició sesión. En <strong>Cuentas</strong> puedes volver a conectar o desconectar la cuenta."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Conecta un bot de Telegram para que un agente pueda leer los mensajes que la gente envía al bot, consultar un chat y enviar mensajes como el bot.",
+      "where": "Abre <strong>Apps</strong>, elige <strong>Store público</strong> y busca Telegram. Ábrelo y elige <strong>Conectar para ti</strong> o <strong>Conectar para un proyecto o canal</strong>.",
+      "before": "En Telegram, abre @BotFather, crea un bot con /newbot y copia el token que te da. Añade el bot a los grupos o canales donde deba trabajar. Nessie lee las actualizaciones pendientes del bot, así que el bot no debe tener un webhook configurado.",
+      "steps": [
+        "Elige <strong>Añadir la clave</strong>.",
+        "Pega la clave en <strong>Clave de API o token</strong>. Selecciona <strong>Guardar clave</strong>.",
+        "Nessie comprueba la clave con una solicitud a Telegram. Si la comprobación es correcta, la conexión queda lista para el público que elegiste."
+      ],
+      "goodToKnow": "Un agente te pregunta en la conversación antes de enviar un mensaje, y no se envía nada hasta que lo apruebes. Telegram guarda las actualizaciones de un bot durante 24 horas, y leerlas no las marca como atendidas. Un token de bot es personal: en una conexión de proyecto o canal, cada persona añade el suyo. Escribe el token solo en el formulario oculto, nunca en una conversación."
     }
   }
 }

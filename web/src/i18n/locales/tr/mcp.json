@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Resmî bağlayıcılar",
-    "intro": "Nessie bazı hizmetler için resmi bağlayıcılar sunar. Bunları <strong>Apps</strong> bölümünde bulup yönetebilirsiniz; bu adımlar Odoo, Google Analytics, Brave Search ve Discord’u kapsar.",
+    "intro": "Nessie bazı hizmetler için resmi bağlayıcılar sunar. Bunları <strong>Apps</strong> bölümünde bulup yönetebilirsiniz; bu adımlar Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk ve Telegram’ı kapsar.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Bir ajanın kişiler, ürünler ve satış siparişleri gibi kayıtları okuyabilmesi için bir Odoo hesabı bağlayın. Bağlantı salt okunurdur ve erişim Odoo hesabının izinlerine tabidir.",
@@ -183,6 +183,42 @@
         "Nessie anahtarı Discord hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
       ],
       "goodToKnow": "Bir ajan mesaj yayımlamadan önce konuşmada size sorar ve mesaj ancak siz onayladıktan sonra yayımlanır. Bu, ajanın kendi onay ayarları ne olursa olsun geçerlidir. Anahtarı yalnızca maskelenmiş forma girin, asla bir konuşmaya yazmayın. Kişisel bir bağlantıyı, erişimleri reddedilmediği sürece konuştuğunuz ajanlar konuşmalarınızda kullanabilir. Proje veya kanal bağlantısını yalnızca orada çalışan ajanlar, <strong>Agents with access</strong> bölümünde erişim verildikten sonra kullanabilir. <strong>Accounts</strong> bölümünde hesabı yeniden bağlayabilir, yenileyebilir veya bağlantısını kesebilirsiniz."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Bir ajanın biletleri, bunların yazışmalarını ve kişileri okuyabilmesi, müşterilere yanıt verebilmesi ve özel notlar ekleyebilmesi için bir Freshdesk hesabı bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Freshdesk uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Freshdesk alt alan adınızı hazır bulundurun: adresinizin ilk kısmı, örneğin yourcompany.freshdesk.com içindeki yourcompany. API anahtarınızı Freshdesk profil ayarlarınızdan kopyalayın. Ajan, anahtarını kullandığınız Freshdesk kullanıcısının izinleriyle çalışır.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "<strong>Freshdesk subdomain</strong> alanını girin. Anahtarı <strong>API key or token</strong> alanına yapıştırın. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Freshdesk hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Ajan bir müşteriye yanıt vermeden veya not eklemeden önce size konuşmada sorar ve siz onaylayana kadar hiçbir şey gönderilmez. Freshdesk anahtarı kişiseldir: proje veya kanal bağlantısında herkes kendi anahtarını ekler. Anahtarı yalnızca gizli forma girin, asla bir konuşmaya yazmayın."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Bir ajanın biletleri, yorumlarını ve kullanıcıları okuyup arayabilmesi ve bir bilete herkese açık yanıt veya dahili not ekleyebilmesi için bir Zendesk hesabı bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Zendesk uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Zendesk alt alan adınızı hazır bulundurun: adresinizin ilk kısmı, örneğin yourcompany.zendesk.com içindeki yourcompany. Zendesk sizi OAuth ile oturum açtırır. Nessie kendi OAuth istemcinizi isterse bir Zendesk yöneticisi bunu Admin Center'da Apps and integrations → APIs → OAuth clients altında, Nessie'nin gösterdiği yönlendirme adresiyle oluşturur.",
+      "steps": [
+        "<strong>Zendesk subdomain</strong> alanını girin ve <strong>Connect Zendesk</strong> seçeneğini seçin.",
+        "Açılan pencerede Zendesk'e giriş yapın ve erişime izin verin. Zendesk sizi geri gönderdiğinde bağlantı hazırdır.",
+        "Nessie kendi OAuth istemcinize ihtiyaç duyarsa bunun yerine bir konuşmadan bağlanın: bir ajan Zendesk'i önerdiğinde <strong>Connect Zendesk</strong> seçeneğini seçin, alt alan adını girin, <strong>Continue to Zendesk sign-in</strong> seçeneğini seçin, ardından istemcinin kimliğini ve gizli anahtarını girin."
+      ],
+      "goodToKnow": "Ajan yorum eklemeden önce size konuşmada sorar ve siz onaylayana kadar hiçbir şey gönderilmez. Ajan, oturum açan Zendesk kullanıcısının izinleriyle çalışır. <strong>Accounts</strong> bölümünde hesabı yeniden bağlayabilir veya bağlantısını kesebilirsiniz."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Bir ajanın insanların bota gönderdiği mesajları okuyabilmesi, bir sohbete bakabilmesi ve bot olarak mesaj gönderebilmesi için bir Telegram botu bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Telegram uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Telegram'da @BotFather'ı açın, /newbot ile bir bot oluşturun ve verilen belirteci kopyalayın. Botu çalışması gereken gruplara veya kanallara ekleyin. Nessie bota bekleyen güncellemeleri okur, bu yüzden botta webhook ayarlı olmamalıdır.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "Anahtarı <strong>API key or token</strong> alanına yapıştırın. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Telegram hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Ajan mesaj göndermeden önce size konuşmada sorar ve siz onaylayana kadar hiçbir şey gönderilmez. Telegram bir botun güncellemelerini 24 saat saklar ve okumak onları işlenmiş olarak işaretlemez. Bot belirteci kişiseldir: proje veya kanal bağlantısında herkes kendi belirtecini ekler. Belirteci yalnızca gizli forma girin, asla bir konuşmaya yazmayın."
     }
   }
 }
