@@ -58,13 +58,22 @@ const seed = async (ownerToken) => {
   const { organizationId, teamId } = me.context
   const suffix = randomUUID().slice(0, 8)
   const child = { displayName: 'Tom Carter', email: `tom-${suffix}@example.test`, password: `tom-${suffix}-password` }
+  const prisma = new PrismaClient({ datasourceUrl: databaseUrl() })
+  // A previous run's member and rooms leave the team, so a rerun reads as a first run.
+  const earlier = { email: { startsWith: 'tom-', endsWith: '@example.test' } }
+  await prisma.channel.updateMany({
+    where: { organizationId, deletedAt: null, members: { some: { user: earlier } } },
+    data: { archivedAt: new Date(), deletedAt: new Date() },
+  })
+  await prisma.teamMember.deleteMany({ where: { teamId, user: earlier } })
   const created = await request('/api/users', { body: { ...child, role: 'member' }, method: 'POST', token: ownerToken })
-  const agent = await request('/api/agents', {
+  // The team's Digit from an earlier run, or a new one.
+  const agent = await prisma.agent.findFirst({ where: { organizationId, teamId, name: 'Digit', deletedAt: null },
+    select: { id: true } }) ?? await request('/api/agents', {
     body: { name: 'Digit', speakingStyle: 'Patient and encouraging.',
       systemPrompt: 'You help with maths by asking for the next step.' },
     method: 'POST', token: ownerToken,
   })
-  const prisma = new PrismaClient({ datasourceUrl: databaseUrl() })
   try {
     await prisma.teamMember.upsert({
       where: { teamId_userId: { teamId, userId: created.id } },
@@ -149,6 +158,10 @@ try {
     await page.screenshot({ path: resolve(evidence, `${name}.png`) })
   }
   const NOTICE = 'Admins of this team can read this conversation.'
+  // The notices a person can see: the phone stack keeps the screen beneath mounted, inert and hidden from
+  // assistive tech, so it is left out.
+  const noticesOnScreen = (page) => page.evaluate(() => [...document.querySelectorAll('[data-testid="supervision-notice"]')]
+    .filter((node) => !node.closest('[inert], [aria-hidden="true"], [hidden]')).map((node) => node.textContent?.trim()))
 
   for (const width of [1280, 390]) {
     const owner = await open({ width, token: ownerToken })
@@ -200,20 +213,21 @@ try {
 
     await page.keyboard.press('Escape')
     await goto(page, `/channels/${seeded.group.channelId}/threads/${seeded.group.threadId}`)
-    await page.locator('[data-testid="supervision-notice"]').waitFor()
-    assert.equal((await page.locator('[data-testid="supervision-notice"]').innerText()).trim(), NOTICE)
+    await page.locator('[data-testid="supervision-notice"]:visible').first().waitFor()
+    assert.deepEqual(await noticesOnScreen(page), [NOTICE])
     await shot(page, `${width}-notice-group`)
     await goto(page, `/channels/${seeded.people.channelId}/threads/${seeded.people.threadId}`)
-    await page.getByText('Dinner at six').waitFor()
-    assert.equal(await page.locator('[data-testid="supervision-notice"]').count(), 0, 'a people-only room says nothing')
+    await page.getByText('Dinner at six').first().waitFor()
+    assert.deepEqual(await noticesOnScreen(page), [], 'a people-only room says nothing')
     check(`${width} px: the group shows the notice to everyone in it; a people-only room shows none`)
     assert.deepEqual(owner.errors, [])
     await owner.context.close()
 
     const child = await open({ width, token: seeded.childToken })
     await goto(child.page, `/channels/${seeded.dm.channelId}/threads/${seeded.dm.threadId}`)
-    await child.page.locator('[data-testid="supervision-notice"]').waitFor()
-    await child.page.getByText('make them both 8?').waitFor()
+    await child.page.locator('[data-testid="supervision-notice"]:visible').first().waitFor()
+    assert.deepEqual(await noticesOnScreen(child.page), [NOTICE])
+    await child.page.getByText('make them both 8?').first().waitFor()
     await shot(child.page, `${width}-notice-member`)
     assert.deepEqual(child.errors, [])
     await child.context.close()

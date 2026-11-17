@@ -66,6 +66,7 @@ export const SupervisionPanel = ({ userId, name, onReadConversations }: Supervis
         label={t('supervision.switch')}
         onChange={(checked) => save({ supervised: checked, ageBand: checked ? ageBand : null })}
       />
+      <SaveStatus error={saveError} onRetry={autosave.retry} state={autosave.state} />
       {refusal ? (
         <p className="text-xs text-[color:var(--tx3)]" data-testid="member-supervision-refusal">
           {t(`supervision.refusal.${refusal}`, { name })}
@@ -98,7 +99,6 @@ export const SupervisionPanel = ({ userId, name, onReadConversations }: Supervis
           </button>
         </>
       ) : null}
-      <SaveStatus error={saveError} onRetry={autosave.retry} state={autosave.state} />
     </section>
   )
 }
