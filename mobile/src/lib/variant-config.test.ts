@@ -73,7 +73,7 @@ test('Nessie Family carries its own identity on the same plugins', () => {
   assert.deepEqual(family.plugins.map(plugin => (Array.isArray(plugin) ? plugin[0] : plugin)),
     nessie.plugins.map(plugin => (Array.isArray(plugin) ? plugin[0] : plugin)))
   assert.deepEqual(pluginOptions(family, 'expo-splash-screen'), {
-    image: './assets/family/splash-mark.png', imageWidth: 120, resizeMode: 'contain', backgroundColor: '#fff7ec',
+    image: './assets/family/splash-mark.png', imageWidth: 180, resizeMode: 'contain', backgroundColor: '#fff7ec',
   })
   assert.equal(family.android.adaptiveIcon.backgroundColor, '#fff7ec')
   assert.deepEqual(family.extra.eas, { projectId: 'e7c17896-1da4-4af8-8f39-49ae765c63fd' },

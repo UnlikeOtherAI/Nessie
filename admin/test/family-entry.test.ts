@@ -16,6 +16,36 @@ import { complete, envelope, payload, seedPending } from './support/external-aut
 
 const SIGN_UP = '?launch=sso&intent=family&family=The%20Carters&adults=2&children=3&help=homework,shopping,nope'
 
+type TabGlobals = { window?: unknown; document?: unknown }
+
+/**
+ * One tab's storage for one test. The admin's unit tests share a process, so
+ * the globals are put back afterwards: a `document` left behind breaks the
+ * next file that expects a real one, and a `window` replaced in between hides
+ * what this test stored.
+ */
+const withTabStorage = async (run: (store: Map<string, string>) => void | Promise<void>): Promise<void> => {
+  const globals = globalThis as unknown as TabGlobals
+  const hadWindow = 'window' in globals
+  const hadDocument = 'document' in globals
+  const before = { window: globals.window, document: globals.document }
+  const store = new Map<string, string>()
+  const sessionStorage = {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => { store.set(key, value) },
+    removeItem: (key: string) => { store.delete(key) },
+  }
+  Object.assign(globalThis, { window: { sessionStorage }, document: { cookie: '' } })
+  try {
+    await run(store)
+  } finally {
+    if (hadWindow) globals.window = before.window
+    else delete globals.window
+    if (hadDocument) globals.document = before.document
+    else delete globals.document
+  }
+}
+
 test('the answers a family sign-up carries are read from the link and bounded', () => {
   assert.deepEqual(readFamilySignUpAnswers(SIGN_UP), {
     name: 'The Carters', adults: 2, children: 3, help: ['homework', 'shopping'],
@@ -32,24 +62,19 @@ test('the answers a family sign-up carries are read from the link and bounded', 
   assert.equal(FAMILY_SIGN_UP_PATH, '/login?intent=family')
 })
 
-test('the answers wait in this tab’s storage, never in a cookie, until the setup screen uses them', () => {
-  const store = new Map<string, string>()
-  const sessionStorage = {
-    getItem: (key: string) => store.get(key) ?? null,
-    setItem: (key: string, value: string) => { store.set(key, value) },
-    removeItem: (key: string) => { store.delete(key) },
-  }
-  Object.assign(globalThis, { window: { sessionStorage }, document: { cookie: '' } })
-  const answers = readFamilySignUpAnswers(SIGN_UP)
-  assert.ok(answers)
-  keepFamilySignUpAnswers(answers)
-  assert.deepEqual(readKeptFamilySignUpAnswers(), answers)
-  assert.equal((globalThis as unknown as { document: { cookie: string } }).document.cookie, '')
-  store.set('nessie.admin.family-sign-up', '{"name":1}')
-  assert.equal(readKeptFamilySignUpAnswers(), null, 'a tampered record is ignored')
-  keepFamilySignUpAnswers(answers)
-  forgetFamilySignUpAnswers()
-  assert.equal(readKeptFamilySignUpAnswers(), null)
+test('the answers wait in this tab’s storage, never in a cookie, until the setup screen uses them', async () => {
+  await withTabStorage((store) => {
+    const answers = readFamilySignUpAnswers(SIGN_UP)
+    assert.ok(answers)
+    keepFamilySignUpAnswers(answers)
+    assert.deepEqual(readKeptFamilySignUpAnswers(), answers)
+    assert.equal((globalThis as unknown as { document: { cookie: string } }).document.cookie, '')
+    store.set('nessie.admin.family-sign-up', '{"name":1}')
+    assert.equal(readKeptFamilySignUpAnswers(), null, 'a tampered record is ignored')
+    keepFamilySignUpAnswers(answers)
+    forgetFamilySignUpAnswers()
+    assert.equal(readKeptFamilySignUpAnswers(), null)
+  })
 })
 
 test('a first sign-in from no doorway is asked what Nessie is for before going anywhere', async () => {
@@ -111,13 +136,15 @@ test('a sign-in on the family address completes on /app/login; a team path never
 
 test('only a sign-in this tab launched marks the kept answers for creation without asking', async () => {
   const { markFamilySignUpLaunched } = await import('../src/lib/family-sign-up.js')
-  const answers = readFamilySignUpAnswers(SIGN_UP)
-  assert.ok(answers)
-  keepFamilySignUpAnswers(answers)
-  assert.equal(readKeptFamilySignUpAnswers()?.launched, undefined)
-  markFamilySignUpLaunched()
-  assert.equal(readKeptFamilySignUpAnswers()?.launched, true)
-  forgetFamilySignUpAnswers()
-  markFamilySignUpLaunched()
-  assert.equal(readKeptFamilySignUpAnswers(), null, 'nothing kept, nothing marked')
+  await withTabStorage(() => {
+    const answers = readFamilySignUpAnswers(SIGN_UP)
+    assert.ok(answers)
+    keepFamilySignUpAnswers(answers)
+    assert.equal(readKeptFamilySignUpAnswers()?.launched, undefined)
+    markFamilySignUpLaunched()
+    assert.equal(readKeptFamilySignUpAnswers()?.launched, true)
+    forgetFamilySignUpAnswers()
+    markFamilySignUpLaunched()
+    assert.equal(readKeptFamilySignUpAnswers(), null, 'nothing kept, nothing marked')
+  })
 })
