@@ -37,7 +37,8 @@ try {
       await page.getByTestId('agent-tab-about').waitFor()
       const model = page.locator('#agent-model')
       await model.waitFor()
-      assert.ok((await model.inputValue()).includes('Fixture model'), 'the effective model is visible')
+      // The built-in runs on the organisation's medium tier; the field names the tier.
+      assert.equal(await model.inputValue(), 'Medium', 'the effective tier is visible')
       const requests = await page.evaluate(() => window.__todoFixture.requests)
       assert.equal(requests.filter(request => request === `GET /api/agents/${agentId}/page`).length, 1,
         'the preload and destination share one page read')
@@ -56,7 +57,7 @@ try {
       await page.getByTestId('agent-tab-about').waitFor()
       await page.reload()
       await page.getByTestId('agent-tab-about').waitFor()
-      assert.ok((await page.locator('#agent-model').inputValue()).includes('Fixture model'))
+      assert.equal(await page.locator('#agent-model').inputValue(), 'Medium')
       assert.deepEqual(errors, [])
       process.stdout.write(`Agent list → model settings, picker and reload passed at ${width}px.\n`)
     } catch (error) {

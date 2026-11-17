@@ -212,9 +212,13 @@ const newTodo = (body: Record<string, unknown>): Todo => {
 const hostedModel = { displayName: 'Fixture model', model: 'fixture-model', provider: 'openai',
   providerDisplayName: 'OpenAI', source: 'ledger' as const }
 
-// About shows the selected model from the page read; the catalogue loads only when the picker opens.
+// A built-in on the organisation's models runs on a tier, never a named model: the medium tier here.
+const hostedTier = { tier: 'medium' as const, provider: 'openai', model: 'fixture-model', effort: 'medium' as const,
+  displayName: 'Fixture model', providerDisplayName: 'OpenAI', estimate: null }
+// About shows the selected model or tier from the page read; the catalogue loads only when the picker opens.
 const pageMembers = () => ({ documents: { space: null, coreDocuments: [] },
-  funding: { current: null, displayModel: hostedModel, version: null, canRevoke: false, options: [] } })
+  funding: { current: null, displayModel: hostedModel, displayTier: hostedTier, sharedTier: 'medium' as const,
+    version: null, canRevoke: false, options: [] } })
 const client = {
   get: async (path: string) => {
     requests.push(`GET ${path}`)
@@ -240,6 +244,9 @@ const client = {
     if (path.includes('/model-funding')) return pageMembers().funding
     if (path.includes('/models?')) return [hostedModel]
     if (path.includes('/model-tiers?')) return { enabled: false, tiers: [] }
+    if (path.startsWith('/api/inference/tiers')) {
+      return { residency: 'global', tiers: [hostedTier], referenceCredits: null }
+    }
     if (path.includes('/docs')) return pageMembers().documents
     if (path.includes('/todo-templates')) {
       const id = path.split('/').at(-1)?.split('?')[0]
@@ -331,8 +338,8 @@ const agent: AgentRecord = {
   role: appRelease ? 'app release management' : persona === 'personal-assistant' ? 'Personal Assistant' : 'hiring and agent setup',
   status: 'idle',
   lastActivityAt: time,
-  model: 'fixture-model',
-  provider: 'openai',
+  // An ordinary agent names its model; a built-in stores a tier (docs/standards/inference-model-availability.md).
+  ...(persona === 'admin' ? { model: 'fixture-model', provider: 'openai' } : { modelTier: 'medium' as const }),
   agentKind: persona === 'personal-assistant' ? 'personal_assistant' : 'shared',
   systemSlug: appRelease ? 'app-release-agent'
     : persona === 'personal-assistant' || persona === 'admin' ? null : 'agent-designer',
