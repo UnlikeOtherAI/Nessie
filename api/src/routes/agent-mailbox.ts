@@ -11,7 +11,20 @@ import { emitAuditEvent } from '../services/audit.js'
 import { proposeAgentMailbox, type AgentMailboxAddressDeps } from '../services/agent-mailbox-address.js'
 import { listMailboxConversations, listConversationMessages, presentMailbox, presentMailboxWithSignature,
   readableMailboxForAgent, manageableMailboxForAgent } from '../services/agent-mailbox.js'
+import { AgentPageReadRefusal, type AgentPageRead } from './agent-page-read.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RouteDeps } from './types.js'
+
+/** The mailbox endpoint's exact DTO; absence remains its 404 refusal. */
+export const readAgentMailbox = async (deps: RouteDeps, actor: AuthorizedActionContext,
+  agentId: string, read?: AgentPageRead) => {
+  const mailbox = await (read?.mailbox() ?? readableMailboxForAgent(deps.prisma, {
+    agentId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
+    userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
+  }, { actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver }))
+  if (!mailbox) throw new AgentPageReadRefusal({ status: 404, code: 'NOT_FOUND', message: 'Mailbox not found.' })
+  return presentMailboxWithSignature(deps.prisma, mailbox)
+}
 
 export const registerAgentMailboxRoutes = (
   app: FastifyInstance, deps: RouteDeps, addressDeps: AgentMailboxAddressDeps = {},
@@ -34,9 +47,12 @@ export const registerAgentMailboxRoutes = (
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const { agentId } = request.params as { agentId: string }
-    const mailbox = await readableMailboxForAgent(prisma, viewer(actor, agentId), authorityDeps(actor))
-    return mailbox ? reply.send(createApiResponse(await presentMailboxWithSignature(prisma, mailbox)))
-      : sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
+    try { return createApiResponse(await readAgentMailbox(deps, actor, agentId)) }
+    catch (error) {
+      if (!(error instanceof AgentPageReadRefusal)) throw error
+      const failure = error.failure
+      return sendApiError(reply, failure.status, failure.code, failure.message)
+    }
   })
   app.get('/api/agent-email/config', async (request, reply) => {
     if (!requireActorContext(request, reply)) return reply

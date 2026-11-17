@@ -1,3 +1,4 @@
+import { useCompositeRefusalSubscription } from '../composite-cache'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { ApiClientError } from '@nessie/client-core'
@@ -38,8 +39,11 @@ export const useAgentEmailConfig = () => {
 
 export const useAgentMailbox = (agentId: string | undefined) => {
   const apiClient = useApiClient()
+  const cache = useQueryClient()
+  const subscribed = useCompositeRefusalSubscription(cache, agentMailboxKeys.mailbox(agentId), Boolean(agentId))
   return useQuery<AgentMailboxRecord | null>({
-    enabled: Boolean(agentId),
+    enabled: Boolean(agentId), subscribed,
+    staleTime: Infinity, retryOnMount: false,
     queryFn: async () => {
       try {
         return await apiClient.get<AgentMailboxRecord>(`/api/agents/${agentId}/mailbox`)

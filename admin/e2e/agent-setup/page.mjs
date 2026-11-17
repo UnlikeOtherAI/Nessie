@@ -124,6 +124,30 @@ try {
       assert.equal(await more.locator('#agent-custom-model').count(), 1, 'closing the fold retains its fields')
     }
 
+    if (phase === 'after' && await open(profile)) {
+      await page.locator('#agent-system-prompt').waitFor()
+      const perAgentReads = () => page.evaluate(id => window.__agentPageReads.filter(path =>
+        new URL(path, location.origin).pathname.startsWith(`/api/agents/${id}/`)), AGENT)
+      assert.deepEqual(await perAgentReads(), [`/api/agents/${AGENT}/page`],
+        'About opens with one per-agent transport request')
+      assert.ok(!(await page.evaluate(() => window.__agentPageReads)).some(path =>
+        ['/api/agents/models', '/api/inference/tiers'].includes(new URL(path, 'https://fixture.invalid').pathname)),
+      'closed model pickers do not load catalogues')
+      await page.locator('[role=tab]:visible').filter({ hasText: /^Advanced$/ }).click()
+      await page.getByTestId('agent-tab-advanced').waitFor()
+      await page.getByRole('tab', { exact: true, name: 'About' }).filter({ visible: true }).click()
+      await page.locator('#agent-system-prompt').waitFor()
+      assert.deepEqual(await perAgentReads(), [`/api/agents/${AGENT}/page`],
+        'returning to About reuses every seeded member')
+      await page.getByTestId('agent-model-more').locator('summary').click()
+      const picker = page.locator('#agent-custom-model')
+      if (await picker.isVisible()) {
+        await picker.click()
+        await page.waitForFunction(() => window.__agentPageReads.some(path =>
+          new URL(path, location.origin).pathname === '/api/agents/models'))
+      }
+    }
+
     // Somebody who manages the agent: every tab, and every surface Advanced opens.
     for (const view of views) {
       if (await open(view === 'about' ? profile : `${profile}?tab=${view}`)) await shot(`manager-${view}`)

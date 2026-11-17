@@ -348,3 +348,4 @@ export * from './shell.js'
 export * from './composite.js'
 
 export * from './shell-directory.js'
+export * from './agent-page.js'

@@ -158,6 +158,7 @@ export const AgentModelFields = ({
       model={form.state.model}
       needsReselect={form.localNeedsReselect}
       onSelect={form.onModelSelect}
+      onOpen={form.onModelPickerOpen}
       options={form.modelOptions}
       provider={form.state.provider}
       selected={form.selectedModel}

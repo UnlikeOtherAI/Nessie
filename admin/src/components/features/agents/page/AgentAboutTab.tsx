@@ -227,9 +227,11 @@ const ModelSection = ({
   return (
     <Section className="agent-form-terse" title={<span id={MODEL_SECTION_ID}>{t('config.model')}</span>}>
       {readOnly ? (
-        <AgentModelFields agentId={agent.id} form={form} includeOptions={false} readOnly={readOnly} />
+        <AgentModelFields agentId={agent.id} form={form} includeOptions={false}
+          localNoticeEnabled={optionsOpen} readOnly={readOnly} />
       ) : (
-        <CapabilitySection agentId={agent.id} form={form} onOpenAdvanced={() => setOptionsOpen(true)} />
+        <CapabilitySection agentId={agent.id} form={form} localNoticeEnabled={optionsOpen}
+          onOpenAdvanced={() => setOptionsOpen(true)} />
       )}
       <Disclosure
         data-testid="agent-model-more"

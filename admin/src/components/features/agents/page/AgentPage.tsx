@@ -204,7 +204,7 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
   // the record it ships with.
   const documents = useAgentDocuments(builtIn ? undefined : agent.id)
   const modelOnly = builtIn || !canEdit
-  const funding = useAgentModelFunding(agent.id, agent.teamId ?? undefined, modelOnly)
+  const funding = useAgentModelFunding(agent.id, agent.teamId ?? undefined)
 
   if (modelOnly && funding.isPending) {
     return <div className="flex h-full min-h-0 flex-col">
