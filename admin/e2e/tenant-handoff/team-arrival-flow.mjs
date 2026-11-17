@@ -43,7 +43,8 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
     ...me, auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
     context: { ...me.context, teamId: TARGET_TEAM }, uoaTeams: [{ ...TARGET, active: true }],
   }) })
-  const counts = { authorize: 0, exchange: 0, redeem: 0, teamRead: 0, address: 0, mint: 0, ambientRefresh: 0 }
+  // `ambient`: a team address trying whatever account this browser already holds.
+  const counts = { authorize: 0, exchange: 0, redeem: 0, teamRead: 0, address: 0, mint: 0, ambient: 0 }
   const documents = []
   const codeInAddressAtExchange = []
   let releaseExchange
@@ -110,7 +111,10 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
       }
       if (path === '/api/auth/refresh') {
         const body = request.postDataJSON()
-        if (!body?.handoff) { counts.ambientRefresh += 1; return refused(route) }
+        if (!body?.handoff) {
+          if (headers.origin === TENANT) counts.ambient += 1
+          return refused(route)
+        }
         counts.redeem += 1
         assert.equal(body.handoff, 'fallback-proof')
         return json(route, session(exchangedSlot, {
@@ -197,12 +201,10 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
     if (shared) {
       assert.deepEqual(documents.slice(provider),
         [`${APP}/login`, `${TENANT}${returning ? asked : '/design/channels'}`])
-      assert.deepEqual(counts, { authorize: 1, exchange: 1, redeem: 1, teamRead: 0, address: 0, mint: 0,
-        ambientRefresh: counts.ambientRefresh })
+      assert.deepEqual(counts, { authorize: 1, exchange: 1, redeem: 1, teamRead: 0, address: 0, mint: 0, ambient: 0 })
     } else {
       assert.deepEqual(documents.slice(provider), [TEAM_ADDRESS], 'one document from the provider to the team')
-      assert.deepEqual(counts, { authorize: 1, exchange: 1, redeem: 0, teamRead: 0, address: 0, mint: 0,
-        ambientRefresh: counts.ambientRefresh })
+      assert.deepEqual(counts, { authorize: 1, exchange: 1, redeem: 0, teamRead: 0, address: 0, mint: 0, ambient: 0 })
     }
     console.log(JSON.stringify({ scenario, width, counts, documents: documents.slice(provider) }))
     await page.screenshot({ path: resolve(shots, `${scenario}-${width}.png`), fullPage: true })
