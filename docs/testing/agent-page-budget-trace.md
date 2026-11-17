@@ -1,4 +1,33 @@
-# Agent page read follow-up on Minis
+# Agent page read budget on Minis
+
+## Target statement allocation (implementation in progress)
+
+The strict gate is twelve emitted SQL statements, including local proof reads.
+No member is removed in this design. A UOA admission supplies the proof without
+additional HTTP; the local fixture uses statements 1–3. Denied readers stop at 4.
+Each numbered entry is one SQL statement, including all nested relations.
+
+| # | Owning reader / target | Facts | Members fed |
+| --- | --- | --- | --- |
+| 1 | runtime live proof | Organisation mode | All authority |
+| 2 | runtime live proof | Reader principal binding | All authority |
+| 3 | runtime live proof | Active local membership | All authority |
+| 4 | team-admin prepared entity reader | Entitled agent, owner principal/membership, bindings, reachability | Record, status, attention, funding, publication, availability, mailbox |
+| 5 | knowledge prepared viewer reader | Selected-team projects/agents, project/team/channel membership, local standing | Documents, publication, disclosure checks |
+| 6 | knowledge canonical source reader | Home, members, migration marker, complete source pair/version/basis/lineage, attachment metadata | Documents, publication |
+| 7 | API activity/status facts reader | Indexed latest visible record message/run/tool; indexed latest disclosure-readable status message/active run/tool; child-task probes and their basis | Record, status |
+| 8 | API grouped attention reader | Stopped-trigger aggregate; newest twenty failure candidates with failure-event existence | Attention |
+| 9 | team-admin funding facts reader | Current grant/binding, team existence, residency settings, tier plan | Funding |
+| 10 | team-admin availability page reader | Referenced binding/host/computer/share/policy/owner authority facts | Availability |
+| 11 | team-admin mailbox facts reader | Exact mailbox/principal/signature, referenced disclosure and display facts | Mailbox, attention |
+| 12 | team-admin publication facts reader | Listing/open version/origin and origin setup counts | Publication |
+
+Targets: local owner **12**, admin **12**, read-only member **12**, denied **4**.
+These are design allocations, not current measurements. The historical expansion
+below remains the current implementation until every row is wired. File/line
+references will be recorded as each owning reader lands.
+
+## Previous implementation trace
 
 Source review after merging `cd42c4cd7b` in `6eabe2a70c`. Database and browser
 execution are reserved for the orchestrator's integrated qualification.
