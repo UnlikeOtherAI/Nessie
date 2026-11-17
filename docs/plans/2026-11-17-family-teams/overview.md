@@ -9,8 +9,11 @@ every chat their children have with a helper and tell the helpers how to
 behave. It is the same platform as Nessie for work, with a different face, a
 different agent catalogue and one new access rule.
 
-Related files:
+## Table of contents
 
+- This file: decisions, plans and usage, the family shell, what is reused,
+  email and notes, the helpers, sign-up and the family site, build tranches,
+  open decisions, what was verified.
 - [Parents and children](parents-and-children.md): roles, what a parent can
   read, house rules, child sign-in, safety and the legal checks before launch.
 - [Mockups](mockups/): the app screens as self-contained HTML, the design
