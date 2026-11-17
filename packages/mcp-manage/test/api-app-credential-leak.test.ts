@@ -18,7 +18,8 @@ const TOKEN = '987654321:AAG-leak_Check-token'
 const { seen, http, json, reset } = createStandIn()
 
 /** Everything written to the console while `work` runs. */
-const captureLogs = async <T>(work: () => Promise<T>): Promise<{ value: T | undefined; error: unknown; lines: string[] }> => {
+type Captured<T> = { value: T | undefined; error: unknown; lines: string[] }
+const captureLogs = async <T>(work: () => Promise<T>): Promise<Captured<T>> => {
   const lines: string[] = []
   const methods = ['log', 'info', 'warn', 'error', 'debug'] as const
   const originals = methods.map((name) => console[name])

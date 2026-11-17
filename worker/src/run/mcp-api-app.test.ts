@@ -120,7 +120,8 @@ test('each new app\'s writes carry the write marker the approval rule reads, and
     apiAppRow('telegram', 'updates_list', 'read', { method: 'bearer' }),
   ].map(granted)
   const toolset = await build(rows, vendor).toolset
-  assert.deepEqual(Object.fromEntries(toolset.entries.map((entry) => [entry.registryEntryId, entry.firstPartyWrite ?? false])), {
+  const marked = toolset.entries.map((entry) => [entry.registryEntryId, entry.firstPartyWrite ?? false])
+  assert.deepEqual(Object.fromEntries(marked), {
     'freshdesk-ticket_reply': true, 'freshdesk-ticket_note_add': true, 'freshdesk-tickets_list': false,
     'zendesk-ticket_comment_add': true, 'zendesk-search': false,
     'telegram-message_send': true, 'telegram-updates_list': false,

@@ -41,7 +41,8 @@ export const AppSetupKeyForm = ({
   const [errors, setErrors] = useState<Record<string, string>>({})
   // A refusal shows until the person edits that field.
   const [edited, setEdited] = useState<ReadonlySet<string>>(new Set())
-  const shown = { ...Object.fromEntries(Object.entries(refusedFields ?? {}).filter(([key]) => !edited.has(key))), ...errors }
+  const stillRefused = Object.entries(refusedFields ?? {}).filter(([key]) => !edited.has(key))
+  const shown = { ...Object.fromEntries(stillRefused), ...errors }
   useTranscriptRowRetention(Boolean(secret) || pending)
   return (
     <form
