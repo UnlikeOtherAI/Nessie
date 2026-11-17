@@ -64,13 +64,14 @@ const seed = async (prisma: PrismaClient) => {
     { id: designProjectId, name: `design-${suite}`, organizationId: orgId, teamId: designId },
     { id: salesProjectId, name: `sales-${suite}`, organizationId: orgId, teamId: salesId },
   ] })
+  // A standard room must carry a slug (`channels_standard_slug_required`).
+  const room = (roomId: string, name: string, projectId: string, teamId: string) => ({
+    id: roomId, label: `${name}-${suite}`, slug: `${name}-${suite}`, organizationId: orgId, projectId, teamId })
   await prisma.channel.createMany({ data: [
-    { id: designRoomId, label: `design-room-${suite}`, organizationId: orgId, projectId: designProjectId,
-      teamId: designId },
-    { id: salesRoomId, label: `sales-room-${suite}`, organizationId: orgId, projectId: salesProjectId,
-      teamId: salesId },
-    { id: deletedDesignRoomId, label: `gone-room-${suite}`, organizationId: orgId, projectId: designProjectId,
-      teamId: designId, archivedAt: new Date(), deletedAt: new Date() },
+    room(designRoomId, 'design-room', designProjectId, designId),
+    room(salesRoomId, 'sales-room', salesProjectId, salesId),
+    { ...room(deletedDesignRoomId, 'gone-room', designProjectId, designId),
+      archivedAt: new Date(), deletedAt: new Date() },
   ] })
   await prisma.channelMember.createMany({ data: channelIds.flatMap(channelId => userIds.map(userId => ({
     channelId, userId }))) })
