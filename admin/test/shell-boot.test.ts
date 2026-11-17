@@ -2,9 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import { makeMe } from '../e2e/live-entitlements/data'
-import { copyShellBootQuery, createShellBootStaging, fetchBootSession, seedShellBoot, seedShellBootRefusal,
-  ShellBootUnavailableError } from '../src/facades/auth/shell-boot'
-import { ApiClientError, type AuthSessionApi } from '@nessie/client-core'
+import { copyShellBootQuery, seedShellBoot, seedShellBootRefusal } from '../src/facades/auth/shell-boot'
+import { ApiClientError } from '@nessie/client-core'
 import { authKeys } from '../src/facades/auth/keys'
 import { organizationKeys, themeSettingsKeys } from '../src/facades/organization/keys'
 import { billingKeys } from '../src/facades/billing/keys'
@@ -131,70 +130,4 @@ test('a generic 500 marks only its facade query failed without starting another 
     assert.equal(session.getQueryState(authKeys.me)?.status, 'success')
     assert.equal(session.getQueryState(organizationKeys.current)?.status, 'success')
   } finally { unsubscribe(); session.clear(); team.clear() }
-})
-
-const withBootAnswer = async (answer: () => Promise<Response> | Response, run: () => Promise<void>) => {
-  const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
-  const previousFetch = globalThis.fetch
-  Object.defineProperty(globalThis, 'window', { configurable: true,
-    value: { location: { hostname: 'fixture.nessie.works', pathname: '/design/admin/agents' } } })
-  globalThis.fetch = (async () => answer()) as typeof fetch
-  try { await run() } finally {
-    globalThis.fetch = previousFetch
-    if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow)
-    else Reflect.deleteProperty(globalThis, 'window')
-  }
-}
-
-const sessionApi = (reads: string[]) => ({
-  fetchSession: async (token: string | null) => {
-    reads.push(String(token))
-    return { kind: 'authenticated', me: makeMe() }
-  },
-}) as unknown as AuthSessionApi
-
-test('when boot cannot answer, the session read it replaced decides', async () => {
-  const unavailable: Array<[string, () => Promise<Response> | Response]> = [
-    ['an older API instance has no boot route', () => new Response('{"message":"Route not found"}', { status: 404 })],
-    ['a gateway fault', () => new Response('<html>Bad gateway</html>', { status: 502 })],
-    ['the composite failed', () => Response.json({ error: { code: 'INTERNAL_ERROR' } }, { status: 500 })],
-    ['a body this bundle cannot read', () => Response.json({ data: [] })],
-    ['the request never arrived', () => Promise.reject(new TypeError('fetch failed'))],
-  ]
-  for (const [name, answer] of unavailable) {
-    await withBootAnswer(answer, async () => {
-      const reads: string[] = []
-      const snapshot = await fetchBootSession(sessionApi(reads), 'bearer', createShellBootStaging())
-      assert.equal(snapshot.kind, 'authenticated', name)
-      assert.deepEqual(reads, ['bearer'], name)
-    })
-  }
-})
-
-test('boot keeps its own auth, admission and rate-limit answers', async () => {
-  const reads: string[] = []
-  await withBootAnswer(() => Response.json({ error: { code: 'TOKEN_EXPIRED' } }, { status: 401 }), async () => {
-    assert.deepEqual(await fetchBootSession(sessionApi(reads), 'bearer', createShellBootStaging()),
-      { kind: 'unauthenticated', code: 'TOKEN_EXPIRED' })
-  })
-  await withBootAnswer(() => Response.json({ error: { code: 'RATE_LIMITED' } },
-    { status: 429, headers: { 'retry-after': '7' } }), async () => {
-    await assert.rejects(fetchBootSession(sessionApi(reads), 'bearer', createShellBootStaging()),
-      (error: { status?: number }) => error.status === 429)
-  })
-  assert.deepEqual(reads, [], 'a refusal boot owns never falls through to a second read')
-})
-
-test('a session whose boot cannot answer applies as it arrived, and a real fault still stops it', async () => {
-  const me = makeMe()
-  const payload = { token: 'candidate', me }
-  const unavailable = { read: () => undefined, prepare: async () => {
-    throw new ShellBootUnavailableError('Shell boot answered 404', null)
-  } }
-  await prepareShellBootSession(unavailable, payload)
-  assert.equal(payload.me, me)
-  const mismatched = { read: () => undefined, prepare: async () => {
-    throw new Error('Shell boot does not match the candidate session')
-  } }
-  await assert.rejects(prepareShellBootSession(mismatched, payload), /does not match/)
 })

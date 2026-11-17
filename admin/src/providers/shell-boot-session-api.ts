@@ -1,5 +1,5 @@
 import { createAuthSessionApi, type SessionPayload } from '@nessie/client-core'
-import { createShellBootStaging, fetchBootSession, ShellBootUnavailableError } from '../facades/auth/shell-boot'
+import { createShellBootStaging, fetchBootSession } from '../facades/auth/shell-boot'
 import { getBaseUrl } from '../lib/api-client'
 import { getSessionClientType } from '../lib/session-client'
 import { isSiteAgentFrame } from '../lib/site-agent-frame-session'
@@ -19,11 +19,5 @@ export const prepareShellBootSession = async (
   // A verified cross-origin handoff leaves immediately. Its destination boots
   // after redeeming the proof; the departing document must not mount or read it.
   if (isSiteAgentFrame() || payload.tenantHandoff) return
-  try {
-    payload.me = (await staging.prepare(payload.token, payload.me)).me
-  } catch (error) {
-    // Nothing is staged, so nothing is seeded: the session this payload already
-    // carries applies and each projection reads its own endpoint.
-    if (!(error instanceof ShellBootUnavailableError)) throw error
-  }
+  payload.me = (await staging.prepare(payload.token, payload.me)).me
 }

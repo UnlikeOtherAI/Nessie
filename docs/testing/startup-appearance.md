@@ -9,16 +9,6 @@ answers. Sign-in, refresh and team/account changes prepare a boot answer before
 the session coordinator applies the candidate session. A verified cross-origin
 handoff leaves immediately and boots on the destination after redeeming its proof.
 
-Boot is an accelerator, never a second way in. A `401`, a `403`, a `429` and an
-admission refusal are boot's own answers. Any other failure (an API instance
-older than the bundle while a deploy swaps, which answers `404`; a gateway
-fault; a body the bundle cannot read) means boot could not answer: the client
-reads `GET /api/auth/me` as it did before boot existed, seeds nothing, and each
-projection loads through its own endpoint. `admin/test/shell-boot.test.ts`
-covers both sides. A browser fixture that answers `/api/auth/me` but not
-`/api/shell/boot` therefore still starts; `test:e2e:request-budget` is what
-fails when boot stops being the one request before the first paint.
-
 When payment access is held, boot still returns `me`, `organization` and
 `billingAccess`. It omits `themes`, `tenantTeam` and `siteAgentPilot`, with each
 endpoint's `402 BILLING_ACCESS_REQUIRED` answer under `refusals`. Those operations
