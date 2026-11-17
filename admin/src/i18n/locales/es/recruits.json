@@ -24,7 +24,7 @@
   },
   "setup": {
     "title": "Primeros pasos",
-    "description": "Lo que este agente aún necesita para hacer su trabajo. Cada paso abre el lugar donde se configura.",
+    "description": "Lo que este agente aún necesita para hacer su trabajo. Un paso con interruptor se configura aquí; cualquier otro abre el lugar donde se configura.",
     "projectChannel": {
       "todo": "Añádelo a la conversación de un proyecto para que el equipo pueda darle trabajo",
       "done": "Trabaja en la conversación de un proyecto",

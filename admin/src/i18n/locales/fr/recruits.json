@@ -24,7 +24,7 @@
   },
   "setup": {
     "title": "Pour commencer",
-    "description": "Ce dont cet agent a encore besoin pour faire son travail. Chaque étape ouvre l’endroit où elle se règle.",
+    "description": "Ce dont cet agent a encore besoin pour faire son travail. Une étape avec un interrupteur se règle ici ; toute autre ouvre l’endroit où elle se règle.",
     "projectChannel": {
       "todo": "Ajoutez-le à la conversation d’un projet pour que l’équipe puisse lui confier du travail",
       "done": "Travaille dans la conversation d’un projet",

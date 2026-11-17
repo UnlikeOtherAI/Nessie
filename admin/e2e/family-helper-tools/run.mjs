@@ -48,21 +48,51 @@ const call = async (path, { body, method = 'GET', token }) => {
   return text ? JSON.parse(text).data : null
 }
 
-/**
- * A second, ordinary grown-up of the local family: a local account with a
- * password, signed in for real, so the server answers for a member and not
- * for the parent. Local databases only, like the skill publisher.
- */
-const ordinaryMember = async (scope) => {
+const MEMBER_EMAIL_DOMAIN = '@family-local.invalid'
+
+/** The local database, and only a local one, like the skill publisher's. */
+const localPrisma = () => {
   const url = databaseUrl()
   if (!['127.0.0.1', 'localhost'].includes(new URL(url).hostname)) throw new Error('Refusing a non-local database')
   const { PrismaClient } = createRequire(resolve(REPO_ROOT, 'api', 'package.json'))('@prisma/client')
-  const prisma = new PrismaClient({ datasources: { db: { url } } })
+  return new PrismaClient({ datasources: { db: { url } } })
+}
+
+/**
+ * Removes the members this journey made, so the local family is left as the
+ * other family journeys expect it. The helpers they added are deleted through
+ * the API first; what they still own is let go, since an owner cannot be removed.
+ */
+const removeJourneyMembers = async () => {
+  const prisma = localPrisma()
+  try {
+    const users = await prisma.user.findMany({
+      select: { id: true }, where: { email: { endsWith: MEMBER_EMAIL_DOMAIN, startsWith: 'grandad-' } },
+    })
+    const ids = users.map((user) => user.id)
+    if (ids.length === 0) return
+    await prisma.agent.updateMany({ data: { ownerUserId: null }, where: { ownerUserId: { in: ids } } })
+    await prisma.projectMember.deleteMany({ where: { userId: { in: ids } } })
+    await prisma.teamMember.deleteMany({ where: { userId: { in: ids } } })
+    await prisma.organizationMember.deleteMany({ where: { userId: { in: ids } } })
+    await prisma.user.deleteMany({ where: { id: { in: ids } } }).catch(() => undefined)
+  } finally {
+    await prisma.$disconnect()
+  }
+}
+
+/**
+ * A second, ordinary grown-up of the local family: a local account with a
+ * password, signed in for real, so the server answers for a member and not
+ * for the parent. Local databases only.
+ */
+const ordinaryMember = async (scope) => {
+  const prisma = localPrisma()
   try {
     const password = randomBytes(24).toString('hex')
     const salt = randomBytes(16).toString('hex')
     const user = await prisma.user.create({ data: { displayName: 'Grandad Carter',
-      email: `grandad-${randomUUID()}@family-local.invalid`,
+      email: `grandad-${randomUUID()}${MEMBER_EMAIL_DOMAIN}`,
       passwordHash: `scrypt$${salt}$${scryptSync(password, salt, 64).toString('hex')}` } })
     await prisma.organizationMember.create({ data: { organizationId: scope.organizationId, role: 'member', userId: user.id } })
     await prisma.teamMember.create({ data: { role: 'member', teamId: scope.teamId, userId: user.id } })
@@ -85,8 +115,10 @@ const ordinaryMember = async (scope) => {
 const api = await startApi()
 const admin = await startAdmin()
 const browser = await launchBrowser()
+let familyToken = null
 try {
   const family = await prepareLocalFamily(api)
+  familyToken = family.token
   const scope = {
     organizationId: family.me.context.organizationId,
     projectId: family.me.context.projectId ?? undefined,
@@ -98,6 +130,7 @@ try {
     if (recruit.hiredAgentId) await asParent(`/api/agents/${recruit.hiredAgentId}?deleteDocuments=true`, { method: 'DELETE' })
   }
   await publishHelperSkills()
+  await removeJourneyMembers()
   const memberToken = await ordinaryMember(scope)
 
   const open = async ({ width, token = family.token, language = 'en-GB' }) => {
@@ -286,6 +319,15 @@ try {
     setTeamInterface(family.teamId, 'family')
   }
 } finally {
+  // The member's Clip goes the ordinary way, then the member.
+  const clip = await fetch(`${API_URL}/api/recruits`, { headers: { authorization: `Bearer ${familyToken}` } })
+    .then((response) => response.json()).then((body) => body.data?.recruits?.find((recruit) => recruit.key === 'clip'))
+    .catch(() => null)
+  if (clip?.hiredAgentId && familyToken) {
+    await fetch(`${API_URL}/api/agents/${clip.hiredAgentId}?deleteDocuments=true`,
+      { headers: { authorization: `Bearer ${familyToken}` }, method: 'DELETE' }).catch(() => undefined)
+  }
+  await removeJourneyMembers().catch((error) => console.error('family-helper-tools: cleanup failed', error))
   await browser.close()
   await Promise.all([stopProcess(admin), stopProcess(api)])
 }

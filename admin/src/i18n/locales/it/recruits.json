@@ -24,7 +24,7 @@
   },
   "setup": {
     "title": "Per iniziare",
-    "description": "Cosa serve ancora a questo agente per fare il suo lavoro. Ogni passaggio apre il punto in cui si imposta.",
+    "description": "Cosa serve ancora a questo agente per fare il suo lavoro. Un passaggio con un interruttore si imposta qui; ogni altro apre il punto in cui si imposta.",
     "projectChannel": {
       "todo": "Aggiungilo alla conversazione di un progetto, così il team può affidargli lavoro",
       "done": "Lavora nella conversazione di un progetto",
