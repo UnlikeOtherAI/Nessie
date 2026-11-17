@@ -30,7 +30,10 @@ export const hasNativeAppReach = async (prisma: PrismaClient, input: {
         if (error.code === 'CONNECTION_NOT_FOUND') break
       }
     }
-    for (const capabilityId of new Set(tools.flatMap(tool => tool.microsoftCapability ? [tool.microsoftCapability] : []))) {
+    const microsoftCapabilities = new Set(
+      tools.flatMap(tool => tool.microsoftCapability ? [tool.microsoftCapability] : []),
+    )
+    for (const capabilityId of microsoftCapabilities) {
       try {
         await selectUserMicrosoftConnection(prisma, { organizationId, teamId, userId, capabilityId })
         return true
