@@ -594,6 +594,16 @@
       "label": "Nom de la base de données",
       "help": "À indiquer seulement si votre serveur en demande une.",
       "invalid": "Saisissez un nom de base de données de 200 caractères au plus, sur une seule ligne."
+    },
+    "username": {
+      "label": "Nom d’utilisateur {{app}}",
+      "help": "Le nom d’utilisateur avec lequel vous vous connectez à {{app}}.",
+      "invalid": "Saisissez le nom d’utilisateur sur une seule ligne, sans deux-points."
+    },
+    "company_id": {
+      "label": "ID d’entreprise {{app}}",
+      "help": "Le numéro que {{app}} affiche comme ID de votre entreprise, par exemple {{example}}.",
+      "invalid": "Saisissez seulement l’ID d’entreprise, par exemple {{example}}."
     }
   }
 }

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Konektor resmi",
-    "intro": "Nessie menyediakan konektor resmi untuk beberapa layanan. Anda dapat menemukan dan mengelolanya di <strong>Apps</strong>; langkah-langkah ini mencakup Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, dan Telegram.",
+    "intro": "Nessie menyediakan konektor resmi untuk beberapa layanan. Anda dapat menemukan dan mengelolanya di <strong>Apps</strong>; langkah-langkah ini mencakup Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, dan LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Hubungkan akun Odoo agar agen dapat membaca catatan seperti kontak, produk, dan pesanan penjualan. Koneksi ini hanya dapat membaca, dan akses mengikuti izin akun Odoo.",
@@ -219,6 +219,110 @@
         "Nessie memeriksa kunci dengan satu permintaan ke Telegram. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
       ],
       "goodToKnow": "Sebelum mengirim pesan, agen bertanya kepada Anda di percakapan, dan tidak ada yang dikirim sampai Anda menyetujuinya. Telegram menyimpan pembaruan bot selama 24 jam, dan membacanya tidak menandainya sebagai selesai. Token bot bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan tokennya sendiri. Masukkan token hanya di formulir tersamar, jangan pernah di percakapan."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Hubungkan WordPress.com agar agen dapat membaca pos dan halaman situs Anda, menulis draf baru, dan menerbitkan draf.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari WordPress.com. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Masuk dengan akun WordPress.com yang mengelola situs. Situs yang terhubung ke WordPress.com melalui Jetpack juga bisa; situs yang dihosting sendiri tanpa Jetpack tidak bisa.",
+      "steps": [
+        "Pilih <strong>Connect WordPress.com</strong>.",
+        "Masuk di jendela yang terbuka dan izinkan akses. Setelah Anda kembali ke Nessie, koneksi siap."
+      ],
+      "goodToKnow": "Agen boleh menyimpan draf tanpa bertanya, karena draf tidak terlihat oleh siapa pun sampai diterbitkan. Sebelum menerbitkan, agen bertanya kepada Anda di percakapan, dan tidak ada yang diterbitkan sampai Anda menyetujuinya."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Hubungkan toko WooCommerce agar agen dapat membaca pesanan, catatannya, produk, dan pelanggan, serta menambahkan catatan ke pesanan.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari WooCommerce. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Di WordPress, buka profil pengguna Anda dan buat kata sandi aplikasi. Siapkan domain toko, misalnya shop.example.com, dan nama pengguna WordPress Anda. Agen bekerja dengan izin pengguna tersebut.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Masukkan <strong>Store domain</strong> dan <strong>WooCommerce user name</strong>. Tempelkan kata sandi aplikasi ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke WooCommerce. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum menambahkan catatan, agen bertanya kepada Anda di percakapan, dan tidak ada yang ditambahkan sampai Anda menyetujuinya. Catatan untuk pelanggan dikirim WooCommerce kepada pelanggan lewat email. Kata sandi bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Hubungkan toko Shopify agar agen dapat membaca pesanan, produk, dan pelanggan, serta mengganti catatan pesanan.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Shopify. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Siapkan subdomain toko: bagian sebelum .myshopify.com. Sampai Nessie memiliki aplikasi Shopify sendiri, pemilik toko membuat aplikasi di Shopify Dev Dashboard dengan alamat pengalihan yang ditampilkan Nessie, lalu memasukkan ID klien dan rahasianya saat agen menawarkan Shopify di percakapan.",
+      "steps": [
+        "Masukkan <strong>Shopify subdomain</strong> lalu pilih <strong>Connect Shopify</strong>.",
+        "Masuk di jendela yang terbuka dan izinkan akses. Setelah Anda kembali ke Nessie, koneksi siap."
+      ],
+      "goodToKnow": "Sebelum mengubah catatan pesanan, agen bertanya kepada Anda di percakapan, dan tidak ada yang berubah sampai Anda menyetujuinya. Catatan baru menggantikan catatan lama."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Hubungkan Square agar agen dapat membaca lokasi, pembayaran, pesanan, pelanggan, dan faktur Anda, membuat pesanan, dan menyiapkan draf faktur untuknya.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Square. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Di Square Developer Console, buka aplikasi Anda, pilih Production, lalu salin token aksesnya. Token memberi akses ke seluruh akun Square Anda.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Tempelkan kunci ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Square. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum membuat pesanan, agen bertanya kepada Anda di percakapan. Agen boleh menyiapkan draf faktur tanpa bertanya, karena Square tidak mengirim apa pun ke pelanggan sampai Anda menerbitkan faktur di Square. Token bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Hubungkan QuickBooks Online agar agen dapat mencari pelanggan, faktur, tagihan, dan catatan lain, menjalankan laporan laba rugi, neraca, dan arus kas, serta membuat faktur.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari QuickBooks Online. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Siapkan ID perusahaan QuickBooks Anda; QuickBooks menampilkannya di pengaturan akun perusahaan Anda. Sampai Nessie memiliki aplikasi Intuit sendiri, gunakan aplikasi dari portal Intuit Developer dengan alamat pengalihan yang ditampilkan Nessie.",
+      "steps": [
+        "Masukkan <strong>QuickBooks Online company ID</strong> lalu pilih <strong>Connect QuickBooks Online</strong>.",
+        "Masuk di jendela yang terbuka dan izinkan akses. Setelah Anda kembali ke Nessie, koneksi siap."
+      ],
+      "goodToKnow": "QuickBooks tidak memiliki draf faktur, jadi faktur yang disetujui langsung masuk ke pembukuan Anda. Sebelum membuatnya, agen bertanya kepada Anda di percakapan, dan Nessie tidak pernah mengirimkannya lewat email."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Hubungkan Mailchimp agar agen dapat membaca audiens, kontak, dan hasil kampanye Anda, serta menambahkan kontak ke audiens.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Mailchimp. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Buat kunci API di bagian API Keys pada akun Mailchimp Anda. Kunci memberi akses ke seluruh akun Mailchimp Anda.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Tempelkan kunci ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Mailchimp. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum menambahkan kontak, agen bertanya kepada Anda di percakapan, dan tidak ada yang ditambahkan sampai Anda menyetujuinya. Kontak yang ditambahkan sebagai pending menerima email dari Mailchimp untuk konfirmasi. Kunci bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Hubungkan Vercel agar agen dapat membaca tim, proyek, deployment, dan log build Anda, serta men-deploy ulang deployment yang ada.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Vercel. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Buat token akses di pengaturan akun Vercel Anda, dengan akses ke tim yang perlu dilihat agen.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Tempelkan kunci ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Vercel. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum men-deploy ulang, agen bertanya kepada Anda di percakapan, dan tidak ada yang dibangun sampai Anda menyetujuinya. Deploy ulang ke produksi mengubah apa yang dilihat pengunjung Anda. Token bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Hubungkan BambooHR agar agen dapat membaca direktori perusahaan, data karyawan, permintaan cuti, dan siapa yang sedang tidak masuk.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari BambooHR. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Siapkan domain perusahaan: bagian sebelum .bamboohr.com di alamat BambooHR Anda. Untuk membuat kunci API, pilih nama Anda di BambooHR lalu API Keys. Agen hanya melihat apa yang boleh dilihat pengguna tersebut.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Masukkan <strong>BambooHR subdomain</strong>. Tempelkan kunci ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke BambooHR. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Koneksi hanya membaca: agen tidak dapat mengubah apa pun di BambooHR. Kunci bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Hubungkan LinkedIn agar agen dapat membaca halaman perusahaan yang Anda kelola dan postingannya, serta menerbitkan postingan.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari LinkedIn. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Masuk dengan akun LinkedIn yang mengelola halaman. LinkedIn harus menyetujui aplikasi yang digunakan Nessie untuk masuk sebelum mengizinkan akses ke halaman; sampai saat itu, LinkedIn menolak proses masuk.",
+      "steps": [
+        "Pilih <strong>Connect LinkedIn</strong>.",
+        "Masuk di jendela yang terbuka dan izinkan akses. Setelah Anda kembali ke Nessie, koneksi siap."
+      ],
+      "goodToKnow": "Sebelum menerbitkan postingan, agen bertanya kepada Anda di percakapan, dan tidak ada yang diposting sampai Anda menyetujuinya. LinkedIn tidak memiliki draf, jadi postingan yang disetujui langsung publik."
     }
   }
 }

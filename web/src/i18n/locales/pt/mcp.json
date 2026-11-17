@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Conectores oficiais",
-    "intro": "O Nessie oferece conectores oficiais para alguns serviços. Pode encontrá-los e geri-los em <strong>Apps</strong>; estes passos abrangem o Odoo, o Google Analytics, o Brave Search, o Discord, o Freshdesk, o Zendesk e o Telegram.",
+    "intro": "O Nessie oferece conectores oficiais para alguns serviços. Pode encontrá-los e geri-los em <strong>Apps</strong>; estes passos abrangem o Odoo, o Google Analytics, o Brave Search, o Discord, o Freshdesk, o Zendesk, o Telegram, o WordPress.com, o WooCommerce, o Shopify, o Square, o QuickBooks Online, o Mailchimp, o Vercel, o BambooHR e o LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Ligue uma conta Odoo para que um agente possa ler registos como contactos, produtos e encomendas de venda. A ligação é só de leitura e o acesso segue as permissões da conta Odoo.",
@@ -219,6 +219,110 @@
         "O Nessie verifica a chave com um pedido a Telegram. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
       ],
       "goodToKnow": "Antes de enviar uma mensagem, o agente pergunta-lhe na conversa e nada é enviado até aprovar. O Telegram guarda as atualizações de um bot durante 24 horas, e lê-las não as marca como tratadas. Um token de bot é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona o seu. Introduza o token apenas no formulário oculto, nunca numa conversa."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Ligue o WordPress.com para que um agente possa ler os artigos e páginas dos seus sites, escrever novos rascunhos e publicar um rascunho.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise WordPress.com. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Inicie sessão com a conta WordPress.com que gere o site. Os sites ligados ao WordPress.com através do Jetpack também funcionam; um site alojado por si sem Jetpack não.",
+      "steps": [
+        "Escolha <strong>Connect WordPress.com</strong>.",
+        "Inicie sessão na janela que se abre e permita o acesso. Quando voltar ao Nessie, a ligação está pronta."
+      ],
+      "goodToKnow": "Um agente pode guardar um rascunho sem perguntar, porque ninguém o vê até ser publicado. Antes de publicar, pergunta-lhe na conversa, e nada é publicado até aprovar."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Ligue uma loja WooCommerce para que um agente possa ler encomendas, as suas notas, produtos e clientes, e acrescentar uma nota a uma encomenda.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise WooCommerce. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "No WordPress, abra o seu perfil de utilizador e crie uma palavra-passe de aplicação. Tenha à mão o domínio da loja, por exemplo shop.example.com, e o seu nome de utilizador do WordPress. O agente trabalha com as permissões desse utilizador.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Introduza <strong>Store domain</strong> e <strong>WooCommerce user name</strong>. Cole a palavra-passe de aplicação em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a WooCommerce. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de acrescentar uma nota, o agente pergunta-lhe na conversa, e nada é acrescentado até aprovar. O WooCommerce envia por email ao cliente uma nota destinada a ele. A palavra-passe é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona a sua."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Ligue uma loja Shopify para que um agente possa ler encomendas, produtos e clientes, e substituir a nota de uma encomenda.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Shopify. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Tenha à mão o subdomínio da loja: a parte antes de .myshopify.com. Enquanto o Nessie não tiver uma app Shopify própria, o dono da loja cria uma app no Shopify Dev Dashboard com o endereço de redirecionamento que o Nessie mostra, e introduz o ID de cliente e o segredo quando um agente oferece o Shopify numa conversa.",
+      "steps": [
+        "Introduza o seu <strong>Shopify subdomain</strong> e escolha <strong>Connect Shopify</strong>.",
+        "Inicie sessão na janela que se abre e permita o acesso. Quando voltar ao Nessie, a ligação está pronta."
+      ],
+      "goodToKnow": "Antes de alterar a nota de uma encomenda, o agente pergunta-lhe na conversa, e nada muda até aprovar. A nova nota substitui a anterior."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Ligue o Square para que um agente possa ler os seus locais, pagamentos, encomendas, clientes e faturas, criar uma encomenda e preparar um rascunho de fatura para ela.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Square. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Na Square Developer Console, abra a sua aplicação, escolha Production e copie o token de acesso. O token dá acesso a toda a sua conta Square.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Cole a chave em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a Square. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de criar uma encomenda, o agente pergunta-lhe na conversa. Pode preparar um rascunho de fatura sem perguntar, porque o Square não envia nada ao cliente até publicar a fatura no Square. O token é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona o seu."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Ligue o QuickBooks Online para que um agente possa procurar clientes, faturas, faturas de fornecedores e outros registos, gerar a demonstração de resultados, o balanço e os fluxos de caixa, e criar uma fatura.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise QuickBooks Online. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Tenha à mão o ID da empresa no QuickBooks; o QuickBooks mostra-o nas definições da conta da sua empresa. Enquanto o Nessie não tiver uma app Intuit própria, use uma app do portal Intuit Developer com o endereço de redirecionamento que o Nessie mostra.",
+      "steps": [
+        "Introduza <strong>QuickBooks Online company ID</strong> e escolha <strong>Connect QuickBooks Online</strong>.",
+        "Inicie sessão na janela que se abre e permita o acesso. Quando voltar ao Nessie, a ligação está pronta."
+      ],
+      "goodToKnow": "O QuickBooks não tem rascunhos de fatura, por isso uma fatura aprovada entra logo na sua contabilidade. Antes de criar uma, o agente pergunta-lhe na conversa, e o Nessie nunca a envia por email."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Ligue o Mailchimp para que um agente possa ler as suas audiências, contactos e resultados de campanhas, e acrescentar um contacto a uma audiência.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Mailchimp. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Crie uma chave de API na secção API Keys da sua conta Mailchimp. A chave dá acesso a toda a sua conta Mailchimp.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Cole a chave em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a Mailchimp. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de acrescentar um contacto, o agente pergunta-lhe na conversa, e nada é acrescentado até aprovar. Um contacto acrescentado como pending recebe um email do Mailchimp para confirmar. A chave é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona a sua."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Ligue o Vercel para que um agente possa ler as suas equipas, projetos, implementações e registos de compilação, e voltar a implementar uma implementação existente.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Vercel. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Crie um token de acesso nas definições da sua conta Vercel, com acesso às equipas que o agente deve ver.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Cole a chave em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a Vercel. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de voltar a implementar, o agente pergunta-lhe na conversa, e nada é compilado até aprovar. Uma nova implementação em produção muda o que os seus visitantes veem. O token é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona o seu."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Ligue o BambooHR para que um agente possa ler o diretório da empresa, os dados de um colaborador, os pedidos de ausência e quem está fora.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise BambooHR. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Tenha à mão o domínio da empresa: a parte antes de .bamboohr.com no seu endereço BambooHR. Para criar uma chave de API, selecione o seu nome no BambooHR e escolha API Keys. O agente vê apenas o que esse utilizador pode ver.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Introduza o seu <strong>BambooHR subdomain</strong>. Cole a chave em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a BambooHR. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "A ligação apenas lê: os agentes não podem alterar nada no BambooHR. A chave é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona a sua."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Ligue o LinkedIn para que um agente possa ler as páginas de empresa que gere e as respetivas publicações, e publicar uma publicação.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise LinkedIn. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Inicie sessão com a conta LinkedIn que gere as páginas. O LinkedIn tem de aprovar a app com que o Nessie inicia sessão antes de permitir o acesso às páginas; até lá, o LinkedIn recusa o início de sessão.",
+      "steps": [
+        "Escolha <strong>Connect LinkedIn</strong>.",
+        "Inicie sessão na janela que se abre e permita o acesso. Quando voltar ao Nessie, a ligação está pronta."
+      ],
+      "goodToKnow": "Antes de publicar, o agente pergunta-lhe na conversa, e nada é publicado até aprovar. O LinkedIn não tem rascunhos, por isso uma publicação aprovada fica logo pública."
     }
   }
 }

@@ -594,6 +594,16 @@
       "label": "Nome del database",
       "help": "Aggiungilo solo se il tuo server lo richiede.",
       "invalid": "Inserisci un nome di database di massimo 200 caratteri su una sola riga."
+    },
+    "username": {
+      "label": "Nome utente {{app}}",
+      "help": "Il nome utente con cui accedi a {{app}}.",
+      "invalid": "Inserisci il nome utente su una sola riga, senza due punti."
+    },
+    "company_id": {
+      "label": "ID azienda {{app}}",
+      "help": "Il numero che {{app}} mostra come ID della tua azienda, ad esempio {{example}}.",
+      "invalid": "Inserisci solo l’ID azienda, ad esempio {{example}}."
     }
   }
 }

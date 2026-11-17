@@ -9,10 +9,17 @@ import { z } from 'zod'
 const headerName = z.string().regex(/^[A-Za-z0-9-]{1,64}$/)
 const printable = (max: number) => z.string().max(max).regex(/^[\x20-\x7e]*$/)
 
-/** One half of a Basic credential: the connection's stored credential, or a value the definition fixes. */
+/**
+ * One half of a Basic credential: the connection's stored credential, a value
+ * the definition fixes, or a connection field the person entered with the
+ * credential (WooCommerce's WordPress user name). `removeSpaces` drops the
+ * spaces a vendor shows only for reading (WordPress prints application
+ * passwords in groups of four and ignores the spaces).
+ */
 const BasicPartSchema = z.discriminatedUnion('from', [
-  z.object({ from: z.literal('credential') }).strict(),
+  z.object({ from: z.literal('credential'), removeSpaces: z.literal(true).optional() }).strict(),
   z.object({ from: z.literal('fixed'), value: printable(64).min(1) }).strict(),
+  z.object({ from: z.literal('field'), key: z.string().regex(/^[a-z][A-Za-z0-9]{0,31}$/) }).strict(),
 ])
 
 /** An address an OAuth step goes to: HTTPS, optionally templated by connection fields, no query or fragment. */
@@ -26,7 +33,8 @@ export const ApiAppAuthSchema = z.discriminatedUnion('method', [
   /**
    * `Authorization: Basic base64(username:password)`, exactly one half being
    * the stored credential (Freshdesk sends its API key as the user name and
-   * `X` as the password).
+   * `X` as the password; WooCommerce sends the person's user name field and
+   * their application password).
    */
   z.object({ method: z.literal('basic'), username: BasicPartSchema, password: BasicPartSchema }).strict(),
   /**

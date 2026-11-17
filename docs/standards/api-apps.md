@@ -7,9 +7,13 @@ never arrives through the catalogue feed. The programme and the list of
 services are in [the supported-apps plan](../plans/2026-11-17-supported-apps/overview.md).
 
 Shipped: Brave Search (`brave-search`), Discord (`discord`), Freshdesk
-(`freshdesk`), Zendesk (`zendesk`) and Telegram (`telegram`). None has been
-called with a real account; each was checked against a local stand-in server
-and the vendor's documented requests.
+(`freshdesk`), Zendesk (`zendesk`), Telegram (`telegram`), WordPress.com
+(`wordpress`), WooCommerce (`woocommerce`), Shopify (`shopify`), Square
+(`square`), QuickBooks Online (`quickbooks-online`), Mailchimp (`mailchimp`),
+Vercel (`vercel`), BambooHR (`bamboohr`) and LinkedIn (`linkedin`). None has
+been called with a real account; each was checked against a local stand-in
+server and the vendor's documented requests. What each one reads and writes is
+in [services.md](../plans/2026-11-17-supported-apps/services.md#api-apps-as-built).
 
 ## The definition
 
@@ -24,8 +28,12 @@ One module per service in `packages/api-apps/src/definitions/`, listed in
     `Authorization: Bot <token>`;
   - `bearer`: `Authorization: Bearer <token>`;
   - `basic`: `Authorization: Basic`, with exactly one half (`username` or
-    `password`) the stored credential and the other fixed by the definition,
-    as Freshdesk's API key with the password `X`;
+    `password`) the stored credential and the other either fixed by the
+    definition, as Freshdesk's API key with the password `X`, or a required
+    `username` or `account_email` connection field, as WooCommerce's WordPress
+    user name. `removeSpaces: true` on the credential half drops spaces a
+    vendor prints only for reading (WordPress application passwords); a user
+    name holding a colon is refused before anything is sent;
   - `path_token`: the credential is the first path segment after the base,
     written `/<segmentPrefix><credential>`, as Telegram's `/bot<token>/<method>`;
   - `oauth2`: authorization and token addresses, scopes, and
@@ -42,12 +50,18 @@ One module per service in `packages/api-apps/src/definitions/`, listed in
   an input whose every property says where it goes (`path`, `query` or
   `body`). A `{placeholder}` is a whole path segment bound to a required path
   input, a path input appears in the template, and `GET` and `DELETE` carry no
-  body. A body property may name a dot path (`ticket.comment.body`); no two
-  body properties may land on the same place or inside each other. Property
-  types are a closed set: `string` (with a length limit and optional pattern
-  or enum), `integer` (with a range), `boolean` and, in the body only, `array`
-  of strings or integers with a length limit. The call schema is strict, so a
-  caller cannot add a key the definition did not declare;
+  body. A body property may name a dot path (`ticket.comment.body`, or
+  QuickBooks' `CustomerRef.value`: segments may use the vendor's capitals); no
+  two body properties may land on the same place or inside each other. A query
+  property may name the vendor's parameter with `param` (Vercel's `teamId`),
+  since input names are lower snake case. Property types are a closed set:
+  `string` (with a length limit and optional pattern or enum), `integer` and
+  `number` (each with a range), `boolean` and, in the body only, `array` of
+  strings, integers or numbers, or of flat objects (see Listed objects). The
+  call schema is strict, so a caller cannot add a key the definition did not
+  declare;
+- `fixed` on an operation: values the definition always sends and no caller
+  can change (see Fixed values);
 - `check`: the read operation and arguments the connection check calls.
 
 The package parses every definition when it loads, so a definition that fails
@@ -57,6 +71,34 @@ Schema are both derived from the same input (`operationInputSchema`,
 `operationJsonSchema`). Operation names, titles and descriptions are read by a
 model: they say what the operation returns or does and what each argument
 means, and nothing else.
+
+### Fixed values
+
+An operation's `fixed.query` holds query parameters and `fixed.body` holds
+body values by dot path, each a scalar or a list of at most 20 scalars.
+Discord's `message_send` fixes `allowed_mentions.parse: []`, so a message never
+notifies a user, a role, `@everyone` or `@here`, whatever the bot may do;
+WordPress.com fixes `status: 'draft'` on a new post; QuickBooks fixes
+`minorversion: 75`; Vercel fixes `follow: 0` so a build log never streams;
+LinkedIn fixes its post's distribution. A GraphQL API is one endpoint that runs
+any document, so Shopify fixes each operation's whole query or mutation and its
+inputs are only `variables.*`: a read cannot become a mutation.
+
+The schema refuses a fixed value that shares a place with an input or lies
+inside or around one, a fixed query parameter an input also sends, and a fixed
+body on `GET` or `DELETE`. Fixed values are not advertised and not in the call
+schema, so an argument that names one is refused, and the executor places them
+after the inputs.
+
+### Listed objects
+
+An `array` in the body may hold flat objects: `items: { type: 'object',
+properties, fixed }`. Each field is a scalar or boolean with its own optional
+dot path inside the object, and `fixed` adds values to every element
+(QuickBooks' `DetailType: 'SalesItemLineDetail'`, Square's `request_type:
+'BALANCE'`). Fields and fixed values may not collide, nesting stops at one
+level, and the element schema is strict, so an element cannot carry an
+undeclared key.
 
 ## Transport and registry
 
@@ -96,7 +138,10 @@ first-party tool.
   result, error, log line, usage row or run record contains it, and the
   sender's answers never quote the address;
 - 401 becomes `McpAuthError`, so the reconnect card and routine pause apply;
-  403 and 429 stay typed answers and are not read as a revoked sign-in.
+  403 and 429 stay typed answers and are not read as a revoked sign-in;
+- a successful answer with an empty body (LinkedIn's `201` for a new post) is
+  a success whose output is `null`, so an agent does not retry a write that
+  happened.
 
 The worker dispatches an API app row like any first-party row
 (`worker/src/run/mcp-first-party.ts`), inside `buildMcpToolset`, so usage
@@ -108,13 +153,20 @@ are unchanged.
 A field is a key, a kind, a pattern and an example value
 (`ConnectionFieldSchema`, `packages/schemas/src/connection-fields.ts`). The
 kinds are a closed vocabulary: `subdomain`, `host`, `store_domain`,
-`server_url`, `account_email` and `database`. The kind decides what a value
-may look like before the pattern applies, where it may stand in an address (a
-subdomain as one whole host label, a host or store domain as the whole host, a
-server address as the whole origin; an email or a database nowhere), and the
-words the admin shows: labels, help and refusals come from `apps:fields.<kind>`
-in every admin language, never from a definition. An address may name only
-declared, required address fields, only in its host.
+`server_url`, `account_email`, `database`, `username` and `company_id`. The
+kind decides what a value may look like before the pattern applies, where it
+may stand in an address (a subdomain as one whole host label, a host or store
+domain as the whole host, a server address as the whole origin, a company id
+as one whole segment of the base path; an email, a database or a user name
+nowhere), and the words the admin shows: labels, help and refusals come from
+`apps:fields.<kind>` in every admin language, never from a definition. An
+address may name only declared, required address fields, each where its kind
+belongs. A `company_id` is letters, digits, `_` and `-` only, so it never
+leaves its segment; QuickBooks Online's base is
+`https://quickbooks.api.intuit.com/v3/company/{companyId}`, because Intuit
+sends the company (realm) id to the sign-in redirect and not in the token
+response. A `username` keeps its case and refuses a colon or a control
+character, since it is the user half of a Basic credential.
 
 Odoo's server and database are fields of the same kind (`ODOO_CONNECTION_FIELDS`,
 an address of `{baseUrl}`), so one mechanism serves every app
@@ -181,7 +233,11 @@ the verified approval and the call runs once.
 label, vendor, documentation, sign-in, the `api` transport) and `api/src/db/seed-apps.ts` its Apps listing (categories, copy,
 `trustLevel: 'nessie'`, `contentOrigin: 'nessie'`), both from the definition.
 The catalogue's sign-in vocabulary has no credential-in-the-address method, so
-a `path_token` app is a `bearer` row. Only an `api_key` row may hold a shared
+a `path_token` app is a `bearer` row. A public catalogue row may already hold
+an app's name (an older curated connector called `square`, say). The seed never
+adopts it: the insert is skipped and `seedAppStoreListings` reports the slug in
+`missing`, so check that list after seeding an instance that predates these
+apps. Only an `api_key` row may hold a shared
 key (`isValidatedMcpApiKeyAuth`), so Freshdesk (`basic`) and Telegram keys are
 personal: on a shared connection each person adds their own. On Apps the apps
 appear in **Public store** as made by Nessie, and connect with the generic key
@@ -190,12 +246,17 @@ list and does not show them.
 
 ## Verification
 
-- `@nessie/api-apps` `test`: the definition contract.
+- `@nessie/api-apps` `test`: the definition contract, the extensions and their
+  refusals (`engine-extensions.test.ts`), and every new definition's sign-in,
+  fields, fixed values and effects (`new-definitions.test.ts`).
 - `@nessie/schemas` `test`: `connection-fields.test.ts` (the field contract,
   address templates).
 - `@nessie/mcp-manage` `test:official-connectors`: the executor against a
   local stand-in server and the registry projection; the new sign-in methods,
-  templated bases and nested bodies (`api-app-connections.test.ts`); the
+  templated bases and nested bodies (`api-app-connections.test.ts`); one read
+  and one write of each third-tranche app (`api-app-services.test.ts`); listed
+  objects, a Basic half from a field, a company id segment and an empty
+  success (`api-app-engine-extensions.test.ts`); the
   credential never leaving the address (`api-app-credential-leak.test.ts`);
   field admission and one person's credential with another's destination
   (`connection-fields.test.ts`); OAuth start, callback and refresh against
@@ -204,14 +265,25 @@ list and does not show them.
   fresh grant, the write marker on every new app, no token in a usage row) and
   `execute/api-app-write-approval.test.ts` (the approval rule).
 - `@nessie/admin` headless `test:e2e:verified-connectors`: the connection
-  fields in the Apps key dialog and the chat card, and the refusal of a bad
-  value.
+  fields in the Apps key dialog and the chat card, WooCommerce's user name and
+  QuickBooks Online's company id, and the refusal of a bad value.
 - `@nessie/api` `test:official-connectors` with `DATABASE_URL`: the seeds and
   `api-apps-store-postgres.test.ts` (the rows in `listStoreApps`).
 
 ## Not built yet
 
-The other API definitions, choosing a resource after sign-in for an API app
+Google Ads. Google retired developer tokens on 9 September 2026, so no
+operator secret is needed. Google issues a refresh token only when the
+authorization request asks for offline access (`access_type=offline`); the
+shared flow keeps a query on the stored authorization address (Google Analytics
+seeds one), but an API app's authorization address is a template that may not
+carry a query, so a Google Ads connection would lapse when its one-hour token
+expires. Allowing a literal query there is a small schema change, left for the
+next tranche with the Google Ads definition itself. The operator's Google Cloud
+project also needs Google's Explorer access or above to reach production
+accounts.
+
+Also not built: choosing a resource after sign-in for an API app
 (as Xero chooses an organisation), an own-client form in the Apps connect
 dialog, built-in rows, and the removal of the unfinished tool-bundle HTTP path
 (`packages/connectors`, `worker/src/run/tool-http.ts`, `planToolDispatch`).

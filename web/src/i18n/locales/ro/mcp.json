@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Conectori oficiali",
-    "intro": "Nessie oferă conectori oficiali pentru unele servicii. Îi puteți găsi și gestiona în <strong>Apps</strong>; acești pași acoperă Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk și Telegram.",
+    "intro": "Nessie oferă conectori oficiali pentru unele servicii. Îi puteți găsi și gestiona în <strong>Apps</strong>; acești pași acoperă Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR și LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Conectează un cont Odoo pentru ca un agent să poată citi înregistrări precum contacte, produse și comenzi de vânzare. Conexiunea este doar pentru citire, iar accesul respectă permisiunile contului Odoo.",
@@ -219,6 +219,110 @@
         "Nessie verifică cheia cu o singură cerere către Telegram. Când verificarea reușește, conexiunea este pregătită pentru publicul ales."
       ],
       "goodToKnow": "Înainte să trimită un mesaj, agentul vă întreabă în conversație și nu se trimite nimic până nu aprobați. Telegram păstrează actualizările unui bot 24 de ore, iar citirea lor nu le marchează ca rezolvate. Un token de bot este personal: la o conexiune de proiect sau canal, fiecare persoană îl adaugă pe al său. Introduceți tokenul doar în formularul mascat, niciodată într-o conversație."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Conectați WordPress.com pentru ca un agent să poată citi articolele și paginile site-urilor dvs., să scrie ciorne noi și să publice o ciornă.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați WordPress.com. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "Conectați-vă cu contul WordPress.com care administrează site-ul. Merg și site-urile conectate la WordPress.com prin Jetpack; un site găzduit de dvs. fără Jetpack nu.",
+      "steps": [
+        "Alegeți <strong>Connect WordPress.com</strong>.",
+        "Conectați-vă în fereastra care se deschide și permiteți accesul. Când reveniți în Nessie, conexiunea este gata."
+      ],
+      "goodToKnow": "Un agent poate salva o ciornă fără să întrebe, pentru că nimeni nu vede o ciornă până nu este publicată. Înainte să publice, vă întreabă în conversație și nu se publică nimic până nu aprobați."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Conectați un magazin WooCommerce pentru ca un agent să poată citi comenzi, notele lor, produse și clienți și să adauge o notă la o comandă.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați WooCommerce. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "În WordPress, deschideți profilul de utilizator și creați o parolă de aplicație. Pregătiți domeniul magazinului, de exemplu shop.example.com, și numele de utilizator WordPress. Agentul lucrează cu permisiunile acelui utilizator.",
+      "steps": [
+        "Alegeți <strong>Add the key</strong>.",
+        "Introduceți <strong>Store domain</strong> și <strong>WooCommerce user name</strong>. Lipiți parola de aplicație în <strong>API key or token</strong>. Selectați <strong>Save key</strong>.",
+        "Nessie verifică cheia cu o singură cerere către WooCommerce. Când verificarea reușește, conexiunea este pregătită pentru publicul ales."
+      ],
+      "goodToKnow": "Înainte să adauge o notă, agentul vă întreabă în conversație și nu se adaugă nimic până nu aprobați. WooCommerce trimite clientului prin e-mail nota destinată lui. Parola este personală: la o conexiune de proiect sau canal, fiecare persoană o adaugă pe a sa."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Conectați un magazin Shopify pentru ca un agent să poată citi comenzi, produse și clienți și să înlocuiască nota unei comenzi.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați Shopify. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "Pregătiți subdomeniul magazinului: partea dinaintea .myshopify.com. Până când Nessie are propria aplicație Shopify, proprietarul magazinului creează o aplicație în Shopify Dev Dashboard cu adresa de redirecționare afișată de Nessie și introduce ID-ul de client și secretul ei când un agent oferă Shopify într-o conversație.",
+      "steps": [
+        "Introduceți <strong>Shopify subdomain</strong> și alegeți <strong>Connect Shopify</strong>.",
+        "Conectați-vă în fereastra care se deschide și permiteți accesul. Când reveniți în Nessie, conexiunea este gata."
+      ],
+      "goodToKnow": "Înainte să schimbe nota unei comenzi, agentul vă întreabă în conversație și nu se schimbă nimic până nu aprobați. Nota nouă o înlocuiește pe cea veche."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Conectați Square pentru ca un agent să poată citi locațiile, plățile, comenzile, clienții și facturile dvs., să creeze o comandă și să pregătească pentru ea o ciornă de factură.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați Square. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "În Square Developer Console, deschideți aplicația, alegeți Production și copiați tokenul ei de acces. Tokenul dă acces la tot contul Square.",
+      "steps": [
+        "Alegeți <strong>Add the key</strong>.",
+        "Lipiți cheia în <strong>API key or token</strong>. Selectați <strong>Save key</strong>.",
+        "Nessie verifică cheia cu o singură cerere către Square. Când verificarea reușește, conexiunea este pregătită pentru publicul ales."
+      ],
+      "goodToKnow": "Înainte să creeze o comandă, agentul vă întreabă în conversație. Poate pregăti o ciornă de factură fără să întrebe, pentru că Square nu trimite nimic clientului până nu publicați factura în Square. Tokenul este personal: la o conexiune de proiect sau canal, fiecare persoană îl adaugă pe al său."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Conectați QuickBooks Online pentru ca un agent să poată căuta clienți, facturi, facturi de la furnizori și alte înregistrări, să genereze contul de profit și pierdere, bilanțul și fluxul de numerar și să creeze o factură.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați QuickBooks Online. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "Pregătiți ID-ul companiei din QuickBooks; QuickBooks îl afișează în setările contului companiei. Până când Nessie are propria aplicație Intuit, folosiți o aplicație din portalul Intuit Developer cu adresa de redirecționare afișată de Nessie.",
+      "steps": [
+        "Introduceți <strong>QuickBooks Online company ID</strong> și alegeți <strong>Connect QuickBooks Online</strong>.",
+        "Conectați-vă în fereastra care se deschide și permiteți accesul. Când reveniți în Nessie, conexiunea este gata."
+      ],
+      "goodToKnow": "QuickBooks nu are ciorne de factură, așa că o factură aprobată intră direct în contabilitate. Înainte să creeze una, agentul vă întreabă în conversație, iar Nessie nu o trimite niciodată prin e-mail."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Conectați Mailchimp pentru ca un agent să poată citi audiențele, contactele și rezultatele campaniilor dvs. și să adauge un contact într-o audiență.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați Mailchimp. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "Creați o cheie API în secțiunea API Keys a contului Mailchimp. Cheia dă acces la tot contul Mailchimp.",
+      "steps": [
+        "Alegeți <strong>Add the key</strong>.",
+        "Lipiți cheia în <strong>API key or token</strong>. Selectați <strong>Save key</strong>.",
+        "Nessie verifică cheia cu o singură cerere către Mailchimp. Când verificarea reușește, conexiunea este pregătită pentru publicul ales."
+      ],
+      "goodToKnow": "Înainte să adauge un contact, agentul vă întreabă în conversație și nu se adaugă nimic până nu aprobați. Un contact adăugat ca pending primește de la Mailchimp un e-mail de confirmare. Cheia este personală: la o conexiune de proiect sau canal, fiecare persoană o adaugă pe a sa."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Conectați Vercel pentru ca un agent să poată citi echipele, proiectele, implementările și jurnalele de build și să reimplementeze o implementare existentă.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați Vercel. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "Creați un token de acces în setările contului Vercel, cu acces la echipele pe care trebuie să le vadă agentul.",
+      "steps": [
+        "Alegeți <strong>Add the key</strong>.",
+        "Lipiți cheia în <strong>API key or token</strong>. Selectați <strong>Save key</strong>.",
+        "Nessie verifică cheia cu o singură cerere către Vercel. Când verificarea reușește, conexiunea este pregătită pentru publicul ales."
+      ],
+      "goodToKnow": "Înainte să reimplementeze, agentul vă întreabă în conversație și nu se construiește nimic până nu aprobați. O reimplementare în producție schimbă ce văd vizitatorii. Tokenul este personal: la o conexiune de proiect sau canal, fiecare persoană îl adaugă pe al său."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Conectați BambooHR pentru ca un agent să poată citi directorul companiei, datele unui angajat, cererile de concediu și cine lipsește.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați BambooHR. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "Pregătiți domeniul companiei: partea dinaintea .bamboohr.com din adresa BambooHR. Ca să creați o cheie API, selectați-vă numele în BambooHR și alegeți API Keys. Agentul vede doar ce are voie să vadă acel utilizator.",
+      "steps": [
+        "Alegeți <strong>Add the key</strong>.",
+        "Introduceți <strong>BambooHR subdomain</strong>. Lipiți cheia în <strong>API key or token</strong>. Selectați <strong>Save key</strong>.",
+        "Nessie verifică cheia cu o singură cerere către BambooHR. Când verificarea reușește, conexiunea este pregătită pentru publicul ales."
+      ],
+      "goodToKnow": "Conexiunea doar citește: agenții nu pot schimba nimic în BambooHR. Cheia este personală: la o conexiune de proiect sau canal, fiecare persoană o adaugă pe a sa."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Conectați LinkedIn pentru ca un agent să poată citi paginile de companie pe care le administrați și postările lor și să publice o postare.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați LinkedIn. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "Conectați-vă cu contul LinkedIn care administrează paginile. LinkedIn trebuie să aprobe aplicația cu care se conectează Nessie înainte să permită accesul la pagini; până atunci, LinkedIn refuză conectarea.",
+      "steps": [
+        "Alegeți <strong>Connect LinkedIn</strong>.",
+        "Conectați-vă în fereastra care se deschide și permiteți accesul. Când reveniți în Nessie, conexiunea este gata."
+      ],
+      "goodToKnow": "Înainte să publice o postare, agentul vă întreabă în conversație și nu se publică nimic până nu aprobați. LinkedIn nu are ciorne, așa că o postare aprobată devine publică imediat."
     }
   }
 }

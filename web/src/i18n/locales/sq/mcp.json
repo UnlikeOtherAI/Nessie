@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Lidhës zyrtarë",
-    "intro": "Nessie ofron lidhës zyrtarë për disa shërbime. Mund t’i gjeni dhe t’i menaxhoni te <strong>Apps</strong>; këta hapa mbulojnë Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk dhe Telegram.",
+    "intro": "Nessie ofron lidhës zyrtarë për disa shërbime. Mund t’i gjeni dhe t’i menaxhoni te <strong>Apps</strong>; këta hapa mbulojnë Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR dhe LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Lidhni një llogari Odoo që agjenti të mund të lexojë regjistrime si kontaktet, produktet dhe porositë e shitjes. Lidhja është vetëm për lexim dhe qasja ndjek lejet e llogarisë Odoo.",
@@ -219,6 +219,110 @@
         "Nessie e kontrollon çelësin me një kërkesë te Telegram. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
       ],
       "goodToKnow": "Para se të dërgojë një mesazh, agjenti ju pyet në bisedë dhe asgjë nuk dërgohet derisa ta miratoni. Telegram i ruan përditësimet e një boti për 24 orë dhe leximi nuk i shënon si të trajtuara. Tokeni i botit është personal: në një lidhje projekti ose kanali, secili shton të vetin. Futeni tokenin vetëm në formularin e fshehur, asnjëherë në një bisedë."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Lidhni WordPress.com që një agjent të lexojë postimet dhe faqet e sajteve tuaja, të shkruajë drafte të reja dhe të publikojë një draft.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni WordPress.com. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Hyni me llogarinë WordPress.com që menaxhon sajtin. Funksionojnë edhe sajtet e lidhura me WordPress.com përmes Jetpack; një sajt i vetëpritur pa Jetpack jo.",
+      "steps": [
+        "Zgjidhni <strong>Connect WordPress.com</strong>.",
+        "Hyni në dritaren që hapet dhe lejoni qasjen. Kur të ktheheni në Nessie, lidhja është gati."
+      ],
+      "goodToKnow": "Agjenti mund të ruajë një draft pa pyetur, sepse askush nuk e sheh draftin derisa të publikohet. Para se të publikojë, ju pyet në bisedë dhe asgjë nuk publikohet derisa ta miratoni."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Lidhni një dyqan WooCommerce që një agjent të lexojë porositë, shënimet e tyre, produktet dhe klientët dhe të shtojë një shënim te një porosi.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni WooCommerce. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Në WordPress, hapni profilin tuaj të përdoruesit dhe krijoni një fjalëkalim aplikacioni. Mbani gati domenin e dyqanit, për shembull shop.example.com, dhe emrin tuaj të përdoruesit në WordPress. Agjenti punon me lejet e atij përdoruesi.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Futni <strong>Store domain</strong> dhe <strong>WooCommerce user name</strong>. Ngjitni fjalëkalimin e aplikacionit te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te WooCommerce. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të shtojë një shënim, agjenti ju pyet në bisedë dhe asgjë nuk shtohet derisa ta miratoni. Shënimin për klientin WooCommerce ia dërgon me email. Fjalëkalimi është personal: në një lidhje projekti ose kanali, secili shton të vetin."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Lidhni një dyqan Shopify që një agjent të lexojë porositë, produktet dhe klientët dhe të zëvendësojë shënimin e një porosie.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Shopify. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Mbani gati nëndomenin e dyqanit: pjesën para .myshopify.com. Derisa Nessie të ketë aplikacionin e vet Shopify, pronari i dyqanit krijon një aplikacion në Shopify Dev Dashboard me adresën e ridrejtimit që shfaq Nessie dhe fut ID-në e klientit dhe sekretin e tij kur një agjent ofron Shopify në një bisedë.",
+      "steps": [
+        "Futni <strong>Shopify subdomain</strong> dhe zgjidhni <strong>Connect Shopify</strong>.",
+        "Hyni në dritaren që hapet dhe lejoni qasjen. Kur të ktheheni në Nessie, lidhja është gati."
+      ],
+      "goodToKnow": "Para se të ndryshojë shënimin e një porosie, agjenti ju pyet në bisedë dhe asgjë nuk ndryshon derisa ta miratoni. Shënimi i ri zëvendëson të vjetrin."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Lidhni Square që një agjent të lexojë vendndodhjet, pagesat, porositë, klientët dhe faturat tuaja, të krijojë një porosi dhe të përgatisë një draft fature për të.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Square. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Në Square Developer Console, hapni aplikacionin tuaj, zgjidhni Production dhe kopjoni tokenin e tij të qasjes. Tokeni jep qasje në të gjithë llogarinë tuaj Square.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Ngjitni çelësin te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Square. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të krijojë një porosi, agjenti ju pyet në bisedë. Ai mund të përgatisë një draft fature pa pyetur, sepse Square nuk i dërgon asgjë klientit derisa ta publikoni faturën në Square. Tokeni është personal: në një lidhje projekti ose kanali, secili shton të vetin."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Lidhni QuickBooks Online që një agjent të kërkojë klientë, fatura, fatura furnitorësh dhe regjistra të tjerë, të nxjerrë pasqyrën e fitimit dhe humbjes, bilancin dhe fluksin e parasë dhe të krijojë një faturë.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni QuickBooks Online. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Mbani gati ID-në e kompanisë në QuickBooks; QuickBooks e shfaq te cilësimet e llogarisë së kompanisë suaj. Derisa Nessie të ketë aplikacionin e vet Intuit, përdorni një aplikacion nga portali Intuit Developer me adresën e ridrejtimit që shfaq Nessie.",
+      "steps": [
+        "Futni <strong>QuickBooks Online company ID</strong> dhe zgjidhni <strong>Connect QuickBooks Online</strong>.",
+        "Hyni në dritaren që hapet dhe lejoni qasjen. Kur të ktheheni në Nessie, lidhja është gati."
+      ],
+      "goodToKnow": "QuickBooks nuk ka drafte faturash, kështu që një faturë e miratuar hyn menjëherë në kontabilitet. Para se të krijojë një të tillë, agjenti ju pyet në bisedë dhe Nessie nuk e dërgon kurrë me email."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Lidhni Mailchimp që një agjent të lexojë audiencat, kontaktet dhe rezultatet e fushatave tuaja dhe të shtojë një kontakt në një audiencë.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Mailchimp. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Krijoni një çelës API te seksioni API Keys i llogarisë suaj Mailchimp. Çelësi jep qasje në të gjithë llogarinë tuaj Mailchimp.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Ngjitni çelësin te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Mailchimp. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të shtojë një kontakt, agjenti ju pyet në bisedë dhe asgjë nuk shtohet derisa ta miratoni. Një kontakt i shtuar si pending merr një email nga Mailchimp për ta konfirmuar. Çelësi është personal: në një lidhje projekti ose kanali, secili shton të vetin."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Lidhni Vercel që një agjent të lexojë ekipet, projektet, vendosjet dhe regjistrat e ndërtimit tuaj dhe të rivendosë një vendosje ekzistuese.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Vercel. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Krijoni një token qasjeje te cilësimet e llogarisë suaj Vercel, me qasje në ekipet që agjenti duhet të shohë.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Ngjitni çelësin te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Vercel. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të rivendosë, agjenti ju pyet në bisedë dhe asgjë nuk ndërtohet derisa ta miratoni. Një rivendosje në prodhim ndryshon atë që shohin vizitorët. Tokeni është personal: në një lidhje projekti ose kanali, secili shton të vetin."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Lidhni BambooHR që një agjent të lexojë drejtorinë e kompanisë, të dhënat e një punonjësi, kërkesat për pushim dhe kush mungon.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni BambooHR. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Mbani gati domenin e kompanisë: pjesën para .bamboohr.com në adresën tuaj BambooHR. Për të krijuar një çelës API, zgjidhni emrin tuaj në BambooHR dhe pastaj API Keys. Agjenti sheh vetëm atë që i lejohet të shohë atij përdoruesi.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Futni <strong>BambooHR subdomain</strong>. Ngjitni çelësin te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te BambooHR. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Lidhja vetëm lexon: agjentët nuk mund të ndryshojnë asgjë në BambooHR. Çelësi është personal: në një lidhje projekti ose kanali, secili shton të vetin."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Lidhni LinkedIn që një agjent të lexojë faqet e kompanive që menaxhoni dhe postimet e tyre dhe të publikojë një postim.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni LinkedIn. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Hyni me llogarinë LinkedIn që menaxhon faqet. LinkedIn duhet të miratojë aplikacionin me të cilin hyn Nessie përpara se të lejojë qasje në faqe; deri atëherë, LinkedIn e refuzon hyrjen.",
+      "steps": [
+        "Zgjidhni <strong>Connect LinkedIn</strong>.",
+        "Hyni në dritaren që hapet dhe lejoni qasjen. Kur të ktheheni në Nessie, lidhja është gati."
+      ],
+      "goodToKnow": "Para se të publikojë një postim, agjenti ju pyet në bisedë dhe asgjë nuk publikohet derisa ta miratoni. LinkedIn nuk ka drafte, kështu që një postim i miratuar bëhet menjëherë publik."
     }
   }
 }

@@ -1,8 +1,17 @@
 import { ApiAppDefinitionSchema, type ApiAppDefinition } from './definition.js'
+import { bamboohr } from './definitions/bamboohr.js'
 import { braveSearch } from './definitions/brave-search.js'
 import { discord } from './definitions/discord.js'
 import { freshdesk } from './definitions/freshdesk.js'
+import { linkedin } from './definitions/linkedin.js'
+import { mailchimp } from './definitions/mailchimp.js'
+import { quickbooksOnline } from './definitions/quickbooks-online.js'
+import { shopify } from './definitions/shopify.js'
+import { square } from './definitions/square.js'
 import { telegram } from './definitions/telegram.js'
+import { vercel } from './definitions/vercel.js'
+import { woocommerce } from './definitions/woocommerce.js'
+import { wordpress } from './definitions/wordpress.js'
 import { zendesk } from './definitions/zendesk.js'
 
 export {
@@ -14,7 +23,17 @@ export {
   type ApiAppOperation,
 } from './definition.js'
 export { ApiAppAuthSchema, credentialHeaderName, type ApiAppAuth } from './auth.js'
-export { ApiAppPropertySchema, bodyPathOf, type ApiAppItem, type ApiAppProperty } from './property.js'
+export {
+  ApiAppPropertySchema,
+  bodyPathOf,
+  queryNameOf,
+  type ApiAppItem,
+  type ApiAppObjectField,
+  type ApiAppProperty,
+  type ApiAppPropertyInput,
+  type ApiAppScalarItem,
+  type FixedBodyValue,
+} from './property.js'
 export { operationInputSchema, operationJsonSchema } from './operation-input.js'
 
 /**
@@ -23,7 +42,10 @@ export { operationInputSchema, operationJsonSchema } from './operation-input.js'
  * every process that imports it, rather than reaching a run.
  */
 export const API_APP_DEFINITIONS: readonly ApiAppDefinition[] = Object.freeze(
-  [braveSearch, discord, freshdesk, zendesk, telegram]
+  [
+    braveSearch, discord, freshdesk, zendesk, telegram, wordpress, woocommerce, shopify, square, quickbooksOnline,
+    mailchimp, vercel, bamboohr, linkedin,
+  ]
     .map((definition) => Object.freeze(ApiAppDefinitionSchema.parse(definition))),
 )
 

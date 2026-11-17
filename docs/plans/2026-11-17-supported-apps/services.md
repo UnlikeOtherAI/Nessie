@@ -98,7 +98,7 @@ Counts: 67 connectors, 15 API apps, 18 built-ins.
 | 85 | Brevo | `brevo` | P1 | Connector | https://mcp.brevo.com/v1/brevo/mcp | Brevo MCP-enabled token as Authorization Bearer. | absent |
 | 86 | Klaviyo | `klaviyo` | P2 | Connector | https://mcp.klaviyo.com/mcp | OAuth with dynamic client registration; Owner, Admin or Manager role required. | absent |
 | 87 | Google Analytics | `google-analytics` | P1 | Built-in | Google Analytics (first-party) | Google Application Default Credentials; Analytics read-only OAuth scope. | absent |
-| 88 | Google Ads | `google-ads` | P1 | API app | https://developers.google.com/google-ads/api/docs/get-started/introduction | Google OAuth and Ads API prerequisites; remote OAuth app when self-hosted. | absent |
+| 88 | Google Ads | `google-ads` | P1 | API app (not built) | https://developers.google.com/google-ads/api/docs/get-started/introduction | Google OAuth and Ads API prerequisites; remote OAuth app when self-hosted. | absent |
 | 89 | Meta Ads | `meta-ads` | P1 | Connector | https://mcp.facebook.com/ads | Meta developer app/OAuth, user token or supported employee system-user token; ads_mcp_management plus Ads scopes. | absent |
 | 90 | LinkedIn | `linkedin` | P1 | API app | https://learn.microsoft.com/en-us/linkedin/ | LinkedIn OAuth; marketing and enterprise permissions require approval. | absent |
 | 91 | n8n | `n8n` | P1 | Connector | https://{n8n-instance}/mcp-server/http | OAuth or instance MCP token; enable instance-level MCP. | absent |
@@ -111,3 +111,45 @@ Counts: 67 connectors, 15 API apps, 18 built-ins.
 | 98 | Apify | `apify` | P1 | Connector | https://mcp.apify.com | OAuth or Apify API token. | same endpoint |
 | 99 | BambooHR | `bamboohr` | P2 | API app | https://documentation.bamboohr.com/docs/getting-started | Developer-portal OAuth app; mcp and entity scopes; existing user permissions apply; no dynamic client registration. | absent |
 | 100 | Deel | `deel` | P2 | Connector | https://api.letsdeel.com/mcp | OAuth with dynamic client registration or PAT; API-enabled Deel account. | absent |
+
+## API apps as built
+
+Fourteen of the fifteen API apps ship; their definitions are in
+`packages/api-apps/src/definitions/`. None was called with a real account.
+Every write asks the person each time; a draft creates something the
+customer does not see until a person acts in the vendor's own app.
+
+| Service | Sign-in | Connection fields | Reads | Writes |
+| --- | --- | --- | --- | --- |
+| Brave Search | API key header | none | web, news and image search | none |
+| Discord | bot token | none | servers, channels, messages | post a message, with every mention turned off |
+| Freshdesk | API key, Basic | subdomain | agent, tickets, conversations, contacts | reply, private note |
+| Zendesk | OAuth | subdomain | user, tickets, comments, users, search | comment or internal note |
+| Telegram | bot token in the address | none | bot, updates, chat | send a message |
+| WordPress.com | WordPress.com OAuth (`posts sites users`) | none | account, sites, posts and pages | draft a post or page (draft); publish a draft (write) |
+| WooCommerce | WordPress user name and application password, Basic | store domain, user name | orders, order notes, products, customers | add an order note, private or to the customer |
+| Shopify | OAuth with the store's own Dev Dashboard app | store subdomain | store, orders, products, customers (GraphQL, fixed queries) | replace an order's note |
+| Square | personal access token | none | locations, payments, orders, customers, invoices | create an order (write); draft an invoice (draft) |
+| QuickBooks Online | Intuit OAuth (`com.intuit.quickbooks.accounting`) | company ID | company, any record by query, profit and loss, balance sheet, cash flow | create an invoice (QuickBooks has no drafts) |
+| Mailchimp | API key as a bearer token | none | audiences, contacts, contact search, campaigns, campaign results | add a contact, pending or subscribed |
+| Vercel | access token | none | user, teams, projects, deployments, build logs | redeploy an existing deployment |
+| BambooHR | API key, Basic | company subdomain | company, directory, one employee's fields, time off requests, who is out | none |
+| LinkedIn | LinkedIn OAuth, Community Management scopes | none | member, pages they administer, a page's or member's posts | publish a post |
+| Google Ads | not built | | | |
+
+Notes from the vendors' documentation, read on 2026-11-17:
+
+- Mailchimp's documentation now gives one root, `https://api.mailchimp.com/3.0/`,
+  for every account, so the address does not depend on the key's data-centre
+  suffix.
+- Shopify no longer lets a store create an admin-created custom app, so a
+  pasted Admin API token is not the way in; a store connects with OAuth through
+  an app it creates in the Dev Dashboard until UnlikeOtherAI has one.
+- LinkedIn's organisation scopes need LinkedIn's approval of the client (the
+  Community Management API). Until then, LinkedIn refuses the sign-in.
+- QuickBooks Online answers every request as minor version 75; the company id
+  reaches only the sign-in redirect, so the person enters it.
+- Google retired Google Ads developer tokens on 9 September 2026. What blocks
+  Google Ads now is asking Google for offline access from an API app's
+  authorization address, and Explorer access for the operator's Google Cloud
+  project.

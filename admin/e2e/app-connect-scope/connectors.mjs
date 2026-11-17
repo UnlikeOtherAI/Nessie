@@ -208,6 +208,43 @@ try {
     assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/connect')).body,
       { scopeType: 'user', connectionFields: { subdomain: 'acme' } })
 
+    // WooCommerce: the store's domain and the WordPress user name sit above the application password.
+    await openKeyForm(page, '', 'woocommerce', 'Store domain')
+    await page.getByText('The user name you sign in to WooCommerce with.', { exact: true }).waitFor()
+    await page.getByLabel(labelled('Store domain')).fill('Shop.Example.com')
+    await page.getByLabel(labelled('WooCommerce user name')).fill('shop:admin')
+    await page.getByLabel(labelled('API key or token')).fill('abcd efgh ijkl mnop')
+    await page.getByRole('button', { name: 'Save key', exact: true }).click()
+    await page.getByText('Enter the user name on one line, without a colon.', { exact: true }).waitFor()
+    assert.equal((await fixtureCalls(page)).some((call) => call.path.endsWith('/secret')), false)
+    await capture(page, `woocommerce-key-refused-${width}`)
+    await page.getByLabel(labelled('WooCommerce user name')).fill('Shop Admin')
+    await capture(page, `woocommerce-key-${width}`)
+    await page.getByRole('button', { name: 'Save key', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/secret')).body,
+      { secret: 'abcd efgh ijkl mnop', shared: false,
+        connectionFields: { storeDomain: 'shop.example.com', userName: 'Shop Admin' } })
+
+    // QuickBooks Online: the company id is asked before the Intuit sign-in, and only digits pass.
+    await page.goto(`${fixture}?view=connect&connector=quickbooks-online`)
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByText('Enter this to connect.', { exact: true }).waitFor()
+    const companyId = page.getByLabel(labelled('QuickBooks Online company ID'))
+    assert.equal(await companyId.getAttribute('placeholder'), '9130355377388236')
+    await page.getByText('The number QuickBooks Online shows as your company ID, such as 9130355377388236.',
+      { exact: true }).waitFor()
+    await companyId.fill('acme/123')
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByText('Enter only the company ID, such as 9130355377388236.', { exact: true }).waitFor()
+    assert.equal((await fixtureCalls(page)).some((call) => call.path.endsWith('/connect')), false)
+    await companyId.fill('123145')
+    await capture(page, `quickbooks-company-id-${width}`)
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByTestId('app-connect-popup-blocked').waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/connect')).body,
+      { scopeType: 'user', connectionFields: { companyId: '123145' } })
+
     await page.goto(`${fixture}?view=connect&connector=google-analytics`)
     await page.getByTestId('app-connect-confirm').click()
     await page.getByTestId('app-connect-popup-blocked').waitFor()
@@ -215,7 +252,7 @@ try {
     assert.equal(await page.getByLabel(labelled('API key or token')).count(), 0)
     await context.close()
   }
-  console.log(`Verified connector shelf, Odoo, Freshdesk and Zendesk connection fields, and the Google OAuth doorway passed at ${widths.join(' and ')} px.`)
+  console.log(`Verified connector shelf, Odoo, Freshdesk, Zendesk, WooCommerce and QuickBooks Online connection fields, and the Google OAuth doorway passed at ${widths.join(' and ')} px.`)
 } catch (error) {
   if (currentPage && !currentPage.isClosed()) {
     await capture(currentPage, 'connector-fixture-failure').catch(() => undefined)
