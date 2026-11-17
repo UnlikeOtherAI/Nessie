@@ -604,7 +604,6 @@
       "connected": "Connected",
       "chooseResources": "Choose what to connect",
       "superseded": "Replaced by a newer request",
-      "offeredDetail": "Choose an app for {{name}}. {{scope}} stays visible before you connect.",
       "expiredDetail": "This connection request expired before an app was selected.",
       "failedDetail": "The connection did not finish. Open Apps to review the available connection.",
       "readyDetail": "{{name}} can now use the approved app access.",

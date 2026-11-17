@@ -179,6 +179,7 @@ it does not establish live provider readiness.
 Run the local headless doorway and masked-form journey with
 `pnpm --filter @nessie/admin test:e2e:verified-connectors`. It uses the existing
 app-connect-scope fixture preview entry and source aliases, checks desktop
-(1280 px) and phone (390 px), and covers shelf routes, Odoo configuration,
+(1280 px) and phone (390 px), and covers shelf routes, the shelf's store-driven
+group of other apps Nessie made or reviewed, Odoo configuration,
 validation/retry and Google popup recovery. `CONNECTOR_SCREENSHOTS` can name an
 output directory outside the repository. Browser suites do not run in CI.

@@ -195,7 +195,8 @@ export const AppSetupCardView = ({
   const refusedFields = card.status === 'needs_secret'
     ? connectionFieldErrorsFrom(secretRefusal, selectedApp?.connectionFields ?? [], app) : null
   const detail = card.detail || (card.status === 'offered'
-    ? t('child.appSetup.offeredDetail', { name: card.agent.name, scope: card.scope?.label ?? t('child.appSetup.noScope') })
+    // "For {agent} · {scope}" above and the agent's own sentence already say it.
+    ? null
     : card.status === 'expired' ? t('child.appSetup.expiredDetail')
       // Waiting for the person: say what the form below asks for, not that something is updating.
       : card.status === 'needs_secret' ? t(selectedApp?.connectionFields?.length
@@ -251,7 +252,12 @@ export const AppSetupCardView = ({
                   API older than this bundle sends no trust, and then nothing is claimed. */}
               {candidate.trust ? (
                 <div className="mt-1.5" data-testid="app-setup-trust">
-                  <AppTrustBadge describe={candidate.trust !== 'notReviewed'} state={candidate.trust} />
+                  <AppTrustBadge
+                    describe={candidate.trust !== 'notReviewed'}
+                    // Only a built-in app connects on an Integrations page.
+                    origin={candidate.integrationPath ? 'builtIn' : 'catalogue'}
+                    state={candidate.trust}
+                  />
                   {candidate.trust === 'notReviewed' ? (
                     <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx3)]">
                       {appTrustBadge('notReviewed').description}

@@ -1,4 +1,4 @@
-import type { AppTrustState } from '@nessie/schemas'
+import type { AppSummaryRecord, AppTrustState } from '@nessie/schemas'
 import type { PillTone } from '../../primitives/Pill'
 import { appText } from '../../../i18n/apps'
 
@@ -33,10 +33,30 @@ const BADGES: Record<AppTrustState, Omit<AppTrustBadgeModel, 'label' | 'descript
   blocked: { state: 'blocked', iconId: 'blocked', tone: 'danger' },
 }
 
-export const appTrustBadge = (state: AppTrustState): AppTrustBadgeModel => ({
+/**
+ * Where the app comes from, as far as what a person reads. A built-in row is
+ * one of Nessie's own connectors listing someone else's service (Gmail,
+ * Slack), so "Made by Nessie" would claim Nessie made Gmail. The trust state
+ * stays `made`; only the words change, here and nowhere else.
+ */
+export type AppTrustOrigin = 'builtIn' | 'catalogue'
+
+/** A store row's origin: its `distribution` is the one structural fact. */
+export const appTrustOrigin = (app: Pick<AppSummaryRecord, 'distribution'>): AppTrustOrigin =>
+  app.distribution === 'builtin' ? 'builtIn' : 'catalogue'
+
+/** The built-in connector's words, shared by the trust chip and the card's cube badge. */
+export const builtInAppText = (): { label: string; description: string } => ({
+  label: appText('trust.builtIn'),
+  description: appText('trust.builtInHelp'),
+})
+
+export const appTrustBadge = (state: AppTrustState, origin: AppTrustOrigin = 'catalogue'): AppTrustBadgeModel => ({
   ...BADGES[state],
-  label: appText(`trust.${state}`),
-  description: appText(`trust.${state}Help`),
+  ...(state === 'made' && origin === 'builtIn' ? builtInAppText() : {
+    label: appText(`trust.${state}`),
+    description: appText(`trust.${state}Help`),
+  }),
 })
 
 /**

@@ -52,7 +52,7 @@ One catalogue, three ways a row gets its tools.
 | --- | --- | --- | --- |
 | Connector | The vendor's own remote MCP server | A curated owned-catalogue entry with the endpoint and declared sign-in | Nessie's approval evidence in the catalogue repository |
 | API app | Nessie calls the vendor's API in-process from a reviewed definition | Nessie's seed | Made by Nessie |
-| Built-in | An existing Nessie connector, listed as an app | Nessie's seed | Made by Nessie |
+| Built-in | An existing Nessie connector, listed as an app | Nessie's seed | Built into Nessie (trust state `made`) |
 
 A service takes the list's recommended route unless Nessie already connects it:
 `mcp_plus_api` and `official_mcp` are connectors, `direct_api` is an API app,

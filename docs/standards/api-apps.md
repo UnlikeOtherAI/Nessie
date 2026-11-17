@@ -240,9 +240,11 @@ adopts it: the insert is skipped and `seedAppStoreListings` reports the slug in
 apps. Only an `api_key` row may hold a shared
 key (`isValidatedMcpApiKeyAuth`), so Freshdesk (`basic`) and Telegram keys are
 personal: on a shared connection each person adds their own. On Apps the apps
-appear in **Public store** as made by Nessie, and connect with the generic key
-panel or, for Zendesk, the sign-in. The **Verified by Nessie** shelf is a hand-written
-list and does not show them.
+appear in **Public store** as made by Nessie and under
+**Verified by Nessie › More apps Nessie made or reviewed**, which lists every
+app Nessie made or reviewed that has no Integrations card
+(docs/standards/app-store.md), and connect with the generic key panel or, for
+Zendesk, the sign-in.
 
 ## Verification
 

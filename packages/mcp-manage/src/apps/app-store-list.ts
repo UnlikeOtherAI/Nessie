@@ -29,6 +29,7 @@ import {
   prioritizeHomeShelf,
 } from './app-home-suggestions.js'
 import { storeCatalogWhere } from './app-store-visibility.js'
+import { loadVouchedRows } from './app-store-vouched.js'
 
 /**
  * The App Store catalogue read.
@@ -62,6 +63,8 @@ export type StoreAppFilters = {
   /** Flat-list paging (a category page, or Installed). Shelf and search have fixed sizes. */
   limit?: number
   offset?: number
+  /** Only what Nessie made or reviewed beyond the Integrations shelf (`app-store-vouched.ts`). */
+  vouched?: boolean
 }
 
 /** Two rows on the widest grid: enough of a shelf to judge it, never a wall. */
@@ -398,6 +401,17 @@ const loadSearchPage = async (
   }
 }
 
+/** One flat page, its counts over that same exact set. */
+const loadVouchedPage = async (
+  prisma: PrismaClient,
+  where: Prisma.McpCatalogEntryWhereInput,
+): Promise<PageResult> => {
+  const rows = await loadVouchedRows(prisma, where, SHELF_ORDER)
+  const counts = new Map<AppCategory, number>()
+  for (const row of rows) counts.set(row.primaryCategory, (counts.get(row.primaryCategory) ?? 0) + 1)
+  return { categories: toCountRecords(counts), rows }
+}
+
 const loadPage = (
   prisma: PrismaClient,
   where: Prisma.McpCatalogEntryWhereInput,
@@ -405,6 +419,7 @@ const loadPage = (
   filters: StoreAppFilters,
   connectedIds: readonly string[],
 ): Promise<PageResult> => {
+  if (filters.vouched === true) return loadVouchedPage(prisma, where)
   if (query.length > 0) return loadSearchPage(prisma, where, query, filters, connectedIds)
   if (filters.category) return loadCategoryPage(prisma, where, filters.category, filters)
   if (filters.installed === true) return loadInstalledPage(prisma, where, filters)
