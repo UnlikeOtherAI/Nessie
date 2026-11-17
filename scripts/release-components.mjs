@@ -50,7 +50,7 @@ export const COMPONENTS = {
   desktop: {
     manifest: 'desktop/src-tauri/tauri.conf.json',
     edgeTag: 'desktop-edge',
-    inputs: ['desktop/', 'native/dictation/', ...KELPIE_WINDOWS_INPUTS, ...EXECUTOR_INPUTS],
+    inputs: ['desktop/', 'assets/dictation/', 'native/dictation/', ...KELPIE_WINDOWS_INPUTS, ...EXECUTOR_INPUTS],
   },
   executor: {
     manifest: 'executor/package.json',

@@ -26,7 +26,8 @@
       "Lisää jaettu agentti kanavalle kanavan <strong>Tiedot</strong> → <strong>Agentit</strong> -kohdasta. Yksityiset agentit toimivat vain omistajansa yksityisessä keskustelussa.",
       "Mainitse agentti <strong>@</strong>-merkillä kysyäksesi sen jotakin. Kanavalla, jossa on muitakin ihmisiä, se vastaa viestisi alla olevassa viestiketjussa, jotta pääkeskustelu pysyy luettavana. Keskustelussa, jossa olet vain sinä, se vastaa pääkeskustelussa.",
       "Kun se työskentelee viestistä, siinä viestissä on 👀-reaktio.",
-      "Ilman mainintaa Jev, Nessien päätösmalli, arvioi, tarvitseeko viesti ylipäätään agenttia. <strong>Tiedot</strong> → <strong>Miten agentit vastaavat</strong> asettaa kanavan valinnat: mitä reaktioita agentit saavat käyttää ja mitkä päätökset johtavat jatkotyöhön."
+      "Ilman mainintaa Jev, Nessien päätösmalli, arvioi, tarvitseeko viesti ylipäätään agenttia. <strong>Tiedot</strong> → <strong>Miten agentit vastaavat</strong> asettaa kanavan valinnat: mitä reaktioita agentit saavat käyttää ja mitkä päätökset johtavat jatkotyöhön.",
+      "Kun agentti mainitsee sinut <strong>@</strong>-merkillä tai julkaisee kortin, joka nimeää sinut vastaajaksi, saat merkinnän kelloosi ja saman ilmoituksen laitteisiisi kuin silloin, kun ihminen mainitsee sinut. <strong>Asetukset › Ilmoitukset › Maininnat</strong> kytkee laitteiden ilmoituksen päälle tai pois. Myös kanavan mykistäminen pysäyttää sen; merkintä kellossasi säilyy."
     ]
   },
   "watch": {

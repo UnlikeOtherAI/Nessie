@@ -9,6 +9,8 @@
  * that turn these facts into a layout live in `navigation/mobile-shell.ts`.
  */
 
+import { readDesktopPlatform } from './desktop'
+
 export type NativeShellInfo = {
   projectShortcuts?: boolean
   navigationTabs?: boolean
@@ -41,6 +43,12 @@ export const isReactNativeWebView = (): boolean =>
 
 /** Send the selected UI language even on the sign-in screen, before account chrome exists. */
 export const publishNativeLanguage = (language: string): void => {
+  if (readDesktopPlatform() === 'macos') {
+    // Older installed wrappers can still load this admin; their standard menu stays usable.
+    void import('@tauri-apps/api/core')
+      .then(({ invoke }) => invoke('desktop_set_menu_language', { language }))
+      .catch(() => undefined)
+  }
   if (!isReactNativeWebView()) return
   ;(window as NativeShellWindow).ReactNativeWebView?.postMessage(
     JSON.stringify({ type: 'nessie:locale', language }),
