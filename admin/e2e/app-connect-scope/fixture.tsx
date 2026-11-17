@@ -88,15 +88,18 @@ const recoveryApp: AppDetailRecord = {
 
 const params = new URLSearchParams(window.location.search)
 type FixtureConnector = 'odoo' | 'google-analytics' | 'freshdesk' | 'zendesk' | 'woocommerce' | 'quickbooks-online'
-const connector: FixtureConnector = (['google-analytics', 'freshdesk', 'zendesk', 'woocommerce', 'quickbooks-online'] as const)
-  .find((slug) => slug === params.get('connector')) ?? 'odoo'
+  | 'servicenow' | 'n8n'
+const connector: FixtureConnector = (['google-analytics', 'freshdesk', 'zendesk', 'woocommerce', 'quickbooks-online',
+  'servicenow', 'n8n'] as const).find((slug) => slug === params.get('connector')) ?? 'odoo'
+// Remote MCP servers at the person's own address, as the owned catalogue declares them.
+const remoteAddress = connector === 'servicenow' || connector === 'n8n'
 // The API app definitions' own declarations (`packages/api-apps/src/definitions/`).
 const subdomainField: ConnectionField = {
   key: 'subdomain', kind: 'subdomain', pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$', example: 'yourcompany',
   required: true,
 }
 const fixtureConnectors: Record<FixtureConnector, Pick<AppDetailRecord, 'authMethod' | 'displayName' | 'id'
-  | 'primaryCategory'> & { connectionFields: readonly ConnectionField[] }> = {
+  | 'primaryCategory' | 'fieldsBeforeConnect'> & { connectionFields: readonly ConnectionField[] }> = {
   odoo: { authMethod: 'api_key', displayName: 'Odoo', id: ODOO_CATALOG_ID, primaryCategory: 'commerce',
     connectionFields: ODOO_CONNECTION_FIELDS },
   'google-analytics': { authMethod: 'oauth2', displayName: 'Google Analytics', id: GOOGLE_ANALYTICS_CATALOG_ID,
@@ -116,10 +119,21 @@ const fixtureConnectors: Record<FixtureConnector, Pick<AppDetailRecord, 'authMet
     id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000010', primaryCategory: 'finance', connectionFields: [
       { key: 'companyId', kind: 'company_id', pattern: '^[0-9]{1,20}$', example: '9130355377388236', required: true },
     ] },
+  servicenow: { authMethod: 'oauth2', displayName: 'ServiceNow', id: 'b0c7e6d2-7e2a-4f1a-9c3e-0000000000a1',
+    primaryCategory: 'customer_support', fieldsBeforeConnect: true, connectionFields: [
+      { key: 'instance', kind: 'subdomain', pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$', example: 'acme',
+        required: true },
+      { key: 'serverName', kind: 'server_name', pattern: '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$',
+        example: 'now-assist-mcp', required: true },
+    ] },
+  n8n: { authMethod: 'api_key', displayName: 'n8n', id: 'b0c7e6d2-7e2a-4f1a-9c3e-0000000000a2',
+    primaryCategory: 'productivity', fieldsBeforeConnect: true, connectionFields: [
+      { key: 'instanceHost', kind: 'host', pattern: '^.+$', example: 'automation.example.com', required: true },
+    ] },
 }
 const connectorView = params.get('view')
 // Match the read-only provider manifests; unrelated KiloTalk capabilities stay above.
-const connectorTools = connector === 'freshdesk' || connector === 'zendesk' ? [
+const connectorTools = remoteAddress ? [] : connector === 'freshdesk' || connector === 'zendesk' ? [
   { name: 'tickets_list', description: 'List tickets.' },
   { name: 'ticket_get', description: 'Read a ticket.' },
 ] : connector === 'odoo' ? [
@@ -141,16 +155,22 @@ const connectorApp: AppDetailRecord = {
   capabilities: { tools: connectorTools }, toolCount: connectorTools.length,
   ...fixtureConnectors[connector], connectionFields: [...fixtureConnectors[connector].connectionFields],
   longDescription: null, name: connector, slug: connector, state: 'available',
-  trustLevel: 'nessie', madeByNessie: true,
+  // A catalogue remote is the vendor's server, not Nessie's own.
+  ...(remoteAddress
+    ? { trustLevel: 'community' as const, madeByNessie: false, vendor: fixtureConnectors[connector].displayName }
+    : { trustLevel: 'nessie' as const, madeByNessie: true }),
 }
 
 const connectorCard: AppSetupCardPresenter = {
   action: 'none', agent: { id: app.id, name: 'Fixture researcher' },
   candidates: [{
     authMethod: connectorApp.authMethod, capabilityCount: connectorTools.length,
-    catalogEntryId: connectorApp.id, trustLevel: 'nessie', trust: 'made',
-    displayName: connectorApp.displayName, iconUrl: null, shortDescription: 'Read permitted business records.',
+    catalogEntryId: connectorApp.id, displayName: connectorApp.displayName, iconUrl: null,
+    shortDescription: remoteAddress ? 'Resolve IT incidents and automate service workflows.'
+      : 'Read permitted business records.',
     connectionFields: connectorApp.connectionFields,
+    ...(remoteAddress ? { fieldsBeforeConnect: true as const, trustLevel: 'community' as const, trust: 'notReviewed' as const }
+      : { trustLevel: 'nessie' as const, trust: 'made' as const }),
   }],
   detail: null, expiresAt: '2026-11-17T00:00:00.000Z', failureCode: null,
   requestId: app.id, scope: { label: 'Just you', scopeType: 'user' },
@@ -273,6 +293,12 @@ const apiClient = {
     if (path.endsWith('/reconnect') && secretSaved) {
       return { connectionId: recoveryConnection.id, status: 'connected', toolCount: 3 }
     }
+    // The server's refusal of an address other than the one an existing connection holds.
+    if (params.get('failConnect') === 'different' && (path.endsWith('/connect') || path.endsWith('/begin'))) {
+      throw new ApiClientError('This app is already connected here at a different address.',
+        'CONNECTION_FIELDS_INVALID', 400, { connectionFields: fixtureConnectors[connector].connectionFields
+          .map((field) => ({ key: field.key, code: 'different' })) })
+    }
     if (path.startsWith('/api/apps/') && path.endsWith('/connect')
       && window.__appConnectScopeFixture.failConnectCode) {
       throw Object.assign(new Error('private upstream response'), {
@@ -296,6 +322,10 @@ const apiClient = {
     if (connectorView && connector === 'zendesk') return {
       connectionId: '33333333-3333-3333-3333-333333333333',
       status: 'authorize', authorizationUrl: 'https://acme.zendesk.com/oauth/authorizations/new?fixture=1',
+    }
+    if (connectorView && connector === 'servicenow') return {
+      connectionId: '33333333-3333-3333-3333-333333333333',
+      status: 'authorize', authorizationUrl: 'https://acme.service-now.com/oauth_auth.do?fixture=1',
     }
     if (connectorView && connector === 'quickbooks-online') return {
       connectionId: '33333333-3333-3333-3333-333333333333',

@@ -17,6 +17,7 @@ import { canStartOAuthForInstance } from '../mcp-oauth-completion.js'
 import { McpOAuthError, startOAuth } from '../mcp-oauth.js'
 import { discoverMcpEndpoint } from '../discovery.js'
 import { connectionFieldsOfCredential } from '../connection-fields.js'
+import { admitConnectionAddress, remoteAddressConfigOf } from '../remote-address.js'
 
 import { captureConnectionCapabilities } from './app-capabilities.js'
 import { builtinIntegrationOf } from './app-builtin-integration.js'
@@ -60,9 +61,7 @@ export * from './app-connect-errors.js'
 
 // ─── Internals ──────────────────────────────────────────────────────────────
 
-// Annotated on the binding, not only on the arrow: TypeScript treats a call as
-// never-returning (and narrows after it) only when the variable itself carries
-// an explicit type.
+// Annotated on the binding: only then does TypeScript narrow after a call.
 const appNotFound: () => never = () => {
   // An app hidden by tenancy, moderation or trust answers exactly as one that
   // never existed — the same silence `GET /api/apps/:slug` keeps.
@@ -139,18 +138,12 @@ const instanceEndpointUrl = (
  * need to sign in", which is a different fact with a different remedy.
  *
  * The MCP authorization spec says a server states its auth by refusing an
- * unauthenticated request and pointing at its metadata (RFC 9728). Nessie has
- * always implemented that in `discoverMcpEndpoint`; the App Store connect path
- * simply never reached it, because `chooseConnectStep` trusted the catalogue's
- * `authMethod` — and on a registry-ingested row that value is the column
- * default, not a statement anybody made. GitLab's official server is the case
- * in point: it answers 401 with
- * `WWW-Authenticate: Bearer resource_metadata="…/oauth-protected-resource/api/v4/mcp"`,
- * advertises an authorization server and even a DCR registration endpoint —
- * everything this codebase already speaks — and the store still told people
- * "we couldn't reach the server", for 4,685 of 5,548 rows.
- *
- * So a failed probe asks the server what it wants before giving up.
+ * unauthenticated request and pointing at its metadata (RFC 9728), which
+ * `discoverMcpEndpoint` reads. On a registry-ingested row `authMethod` is the
+ * column default, not a statement anybody made: GitLab's official server
+ * answers 401 with `resource_metadata` and a DCR endpoint, yet the store told
+ * people "we couldn't reach the server" for 4,685 of 5,548 rows. So a failed
+ * probe asks the server what it wants before giving up.
  */
 const learnAuthFromServer = async (
   ctx: AppConnectContext,
@@ -315,13 +308,17 @@ export const runConnectHandshake = async (
  * exists is `canStartOAuthForInstance` — enough to mint a credential for the
  * caller's own identity and no more, which is why `runConnectHandshake` gates
  * its probe separately rather than treating reach as permission to write.
+ * A remote at the customer's own address is created at the address this
+ * attempt's fields fill; an existing one is reached only by naming its own.
  */
 export const resolveConnection = async (
   ctx: AppConnectContext,
   catalogEntryId: string,
   scopeType: McpServerScopeType,
   scopeId: string,
+  entry?: { defaultTransportConfig: unknown },
 ): Promise<McpInstanceRow> => {
+  const remote = remoteAddressConfigOf(entry?.defaultTransportConfig)
   const organizationId = ctx.actorContext.tenant.organizationId
   const existing = await ctx.prisma.mcpServerInstance.findFirst({
     where: { organizationId, catalogEntryId, scopeType, scopeId },
@@ -337,6 +334,10 @@ export const resolveConnection = async (
     ctx.actorContext,
     )
     if (!allowed) forbidden('You do not have access to this connected account')
+    if (remote) {
+      await admitConnectionAddress(remote, existing.transportConfig, ctx.oauth.connectionFields,
+        { resolveHost: ctx.oauth.resolveHost })
+    }
     return existing
   }
   if (!(await canManageAppConnectionScope(ctx, scopeType, scopeId))) {
@@ -347,11 +348,11 @@ export const resolveConnection = async (
       catalogEntryId,
       scopeType,
       scopeId,
-      // Installing an app is not the same decision as letting an agent use it
-      // (the brief separates INSTALL from ASSIGN). Set only on the create
-      // branch: an existing connection keeps the open rows it already had, and
-      // no agent loses a tool it is using today.
+      // Installing an app is not letting an agent use it (INSTALL vs ASSIGN). Set
+      // only on create: an existing connection keeps the open rows it had.
       requiresExplicitToolGrant: true,
+      ...(remote
+        ? { connectionFields: ctx.oauth.connectionFields, urlSafety: { resolveHost: ctx.oauth.resolveHost } } : {}),
     })
   } catch (error) {
     // The transport guard quotes the address it refused. Every other install
@@ -393,7 +394,7 @@ export const connectApp = async (
       `${app.displayName} connects on its own page in Nessie.`)
   }
 
-  const instance = await resolveConnection(ctx, entry.id, input.scopeType, input.scopeId)
+  const instance = await resolveConnection(ctx, entry.id, input.scopeType, input.scopeId, entry)
   return { app, outcome: await runConnectHandshake(ctx, entry, instance, {
     // Connect is an explicit request to sign in, including when the scoped
     // account already exists. Refresh capabilities owns the ordinary probe.

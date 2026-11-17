@@ -15,8 +15,8 @@ import {
 } from './mcp-instances.js'
 import type { SecretStore } from './mcp-oauth.js'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
-import { firstPartySourceOf } from './first-party-providers.js'
-import { admitConnectionFields, connectionFieldSetOf, sealConnectionCredential } from './connection-fields.js'
+import { admitConnectionFields, connectionFieldSetOfTransport, sealConnectionCredential } from './connection-fields.js'
+import { admitConnectionAddress } from './remote-address.js'
 import type { McpUrlSafetyOptions } from './mcp-security.js'
 
 /**
@@ -34,7 +34,9 @@ import type { McpUrlSafetyOptions } from './mcp-security.js'
  * never returned; callers only see the placement that was chosen. An app that
  * declares connection fields (an Odoo server, a Freshdesk subdomain) gets its
  * values validated, its addresses checked, and the values sealed with the
- * credential in the same envelope, whichever placement it lands in.
+ * credential in the same envelope, whichever placement it lands in. For a
+ * remote at the customer's own address the values must fill exactly the
+ * address the connection already holds (`remote-address.ts`).
  */
 export type StoreInstanceSecretResult = {
   placement: 'instance' | 'shared_default' | 'user_override'
@@ -54,7 +56,7 @@ export const storeInstanceSecret = async (
   prisma: InstanceSecretWriter,
   secretStore: SecretStore,
   input: {
-    instance: Pick<McpInstanceRow, 'id' | 'scopeType' | 'scopeId'>
+    instance: Pick<McpInstanceRow, 'id' | 'scopeType' | 'scopeId'> & Partial<Pick<McpInstanceRow, 'transportConfig'>>
     userId: string
     access: Pick<McpUserAccess, 'role'> & Partial<McpUserAccess>
     authMethod: string
@@ -88,15 +90,17 @@ export const storeInstanceSecret = async (
     )
   }
 
-  const fieldSet = connectionFieldSetOf(firstPartySourceOf(input.defaultTransportConfig))
+  const fieldSet = connectionFieldSetOfTransport(input.defaultTransportConfig)
   if (!fieldSet.fields.length && input.connectionFields !== undefined) {
     throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
       'This app takes no connection details besides its credential.')
   }
   // Validated and checked before storing; the sender pins a fresh safe resolution on every call.
-  const sealed = fieldSet.fields.length
-    ? sealConnectionCredential(await admitConnectionFields(fieldSet, input.connectionFields, input.urlSafety), secret)
-    : secret
+  const values = fieldSet.remoteAddress
+    ? await admitConnectionAddress(fieldSet.remoteAddress, input.instance.transportConfig, input.connectionFields,
+      input.urlSafety)
+    : fieldSet.fields.length ? await admitConnectionFields(fieldSet, input.connectionFields, input.urlSafety) : null
+  const sealed = values ? sealConnectionCredential(values, secret) : secret
   const ref = await secretStore.put({ accessToken: sealed })
   const manageable = canManageInstanceScope(
     input.access,
