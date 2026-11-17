@@ -92,7 +92,7 @@ const REMOVED_ID = '40000000-0000-4000-8000-000000000005'
 // The settings scenario stores a token so the session restores as an owner;
 // every other scenario has none and stays signed out, as it always has.
 const me = {
-  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
   context: { bootstrapMode: false, channelId: null, organizationId: '10000000-0000-4000-8000-000000000001', projectId: null, teamId: null },
   session: { issuedAt: '2026-09-20T09:00:00.000Z', sessionId: '90000000-0000-4000-8000-000000000001' },
   user: { displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON, roleIds: ['owner'] },

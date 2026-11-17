@@ -89,7 +89,7 @@ const me = (pageUrl) => {
   const query = new URL(pageUrl).searchParams
   const role = query.get('owner') === '1' ? 'owner' : query.get('admin') === '1' ? 'admin' : 'member'
   return {
-    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
     context: { bootstrapMode: false, channelId: null, organizationId: ORG, projectId: null, teamId: TEAM },
     session: { issuedAt: '2026-09-23T09:00:00.000Z', sessionId: '90000000-0000-4000-8000-000000000001' },
     user: { displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: ME, roleIds: [role] },

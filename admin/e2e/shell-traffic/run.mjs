@@ -46,7 +46,7 @@ try {
   await once(streamServer, 'listening')
   server = await startAdmin()
   const html = await (await fetch(ADMIN_URL)).text()
-  assert.match(html, adminMode() === 'preview' ? /\/assets\// : /@vite\/client/)
+  assert.match(html, adminMode() === 'preview' ? /\/admin-assets\// : /@vite\/client/)
   browser = await launchBrowser()
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
   const me = baseline.me()

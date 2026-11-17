@@ -19,7 +19,7 @@ const client = createApiClient({ baseUrl: '', token: 'pairing-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const session = {
   me: {
-    auth: { providerType: 'local' },
+    auth: { providerType: 'local-bootstrap' },
     context: { organizationId: '22222222-2222-4222-8222-222222222222', teamId: '55555555-5555-4555-8555-555555555555' },
     memberships: [],
     user: { id: '66666666-6666-4666-8666-666666666666', roleIds: ['member'] },

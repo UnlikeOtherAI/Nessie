@@ -38,7 +38,7 @@ try {
             restartOfRunId: 'service-recovery-run', status: 'pending' } } } })
         }
         if (path === '/api/auth/me') return route.fulfill({ json: { data: {
-          auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+          auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
           context: { bootstrapMode: false, channelId: null, organizationId: 'org', projectId: null, teamId: null },
           session: { issuedAt: '2026-10-12T00:00:00Z', sessionId: 'session' },
           user: { id: 'viewer', displayName: 'Viewer', email: 'viewer@example.test', roleIds: ['member'] },

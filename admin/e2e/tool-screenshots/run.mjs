@@ -126,7 +126,7 @@ const pagedEmpty = { data: [], meta: { hasMore: false, nextCursor: null } }
 // clears the query cache under the page, which is not what a person sees.
 const TOKEN = 'tool-screenshots-fixture'
 const me = {
-  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
   context: {
     bootstrapMode: false,
     channelId: null,

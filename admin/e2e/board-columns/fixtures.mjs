@@ -39,7 +39,7 @@ export const createBoardSettingsFixtures = (connected = false) => {
     const json = (data, status = 200) => route.fulfill({ status, contentType: 'application/json',
       body: JSON.stringify(status < 400 ? { data } : { error: { code: 'TEST_ERROR', message: 'Refused' } }) })
     if (path === '/api/auth/me') return json({
-      auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+      auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
       context: { bootstrapMode: false, channelId: null, organizationId: ids.organization,
         projectId: ids.project, teamId: uuid(98) },
       session: { issuedAt: '2026-11-10T12:00:00.000Z', sessionId: uuid(97) },

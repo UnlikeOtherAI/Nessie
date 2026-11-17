@@ -13,7 +13,7 @@ const T0 = '2026-09-27T11:55:29.463Z'
 const root = { id: ROOT, threadId: THREAD, content: 'try again', role: 'user', createdAt: T0, reactions: [] }
 const reply = { ...root, id: REPLY, rootMessageId: ROOT, content: 'a také tady' }
 const me = {
-  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
   context: { bootstrapMode: false, channelId: null, organizationId: AGENT, projectId: null, teamId: null },
   session: { issuedAt: T0, sessionId: THREAD },
   user: { id: ROOT, displayName: 'Viewer', email: 'viewer@example.test', roleIds: ['member'] },

@@ -372,7 +372,7 @@ const session = { me: {
   user: { id: userId, email: 'todo-fixture@example.test', displayName: 'Todo Fixture', roleIds: persona === 'admin' ? ['owner'] : ['member'] },
   context: { organizationId, projectId: makeUuid(950), teamId: makeUuid(951), channelId: null, bootstrapMode: false },
   session: { sessionId: 'todo-fixture-session', issuedAt: time },
-  auth: { providerId: 'fixture', providerType: 'local', autoRedirectToSso: false },
+  auth: { providerId: 'fixture', providerType: 'local-bootstrap', autoRedirectToSso: false },
 } } as unknown as AuthSessionContextValue
 activateTeamContent({ apiOrigin: location.origin, userId, organizationId, teamId: makeUuid(951) })
 await initializeLocalization()

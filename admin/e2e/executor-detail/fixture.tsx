@@ -16,7 +16,7 @@ const projectView = new URLSearchParams(window.location.search).has('project')
 // The project's Computers section names the reader's team, which it reads from the signed-in session.
 const session = {
   me: {
-    auth: { providerType: 'local' },
+    auth: { providerType: 'local-bootstrap' },
     context: { organizationId: '22222222-2222-4222-8222-222222222222', teamId: '77777777-7777-4777-8777-777777777777' },
     memberships: [],
     user: { id: '11111111-1111-4111-8111-111111111111', roleIds: ['member'] },

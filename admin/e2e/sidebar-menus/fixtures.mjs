@@ -179,7 +179,7 @@ const boards = {
 }
 
 const me = {
-  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
   context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.delivery, teamId: ids.team },
   session: { issuedAt: at, sessionId: uuid(900) },
   user: {

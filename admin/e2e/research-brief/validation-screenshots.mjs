@@ -13,7 +13,7 @@ const TEAM = '10000000-0000-4000-8000-000000000002'
 const ME = '20000000-0000-4000-8000-000000000001'
 const routeSession = async (context) => context.route('**/api/auth/me', async (route) => route.fulfill({
   body: JSON.stringify({ data: {
-    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
     context: { bootstrapMode: false, channelId: null, organizationId: ORG, projectId: null, teamId: TEAM },
     session: { issuedAt: '2026-09-23T09:00:00.000Z', sessionId: '90000000-0000-4000-8000-000000000001' },
     user: { displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: ME, roleIds: ['member'] },

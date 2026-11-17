@@ -10,7 +10,7 @@ const message = {
   threadId: '50000000-0000-4000-8000-000000000001', reactions: [],
 }
 const me = {
-  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
   context: { bootstrapMode: false, channelId: null, organizationId: message.id, projectId: null, teamId: null },
   session: { issuedAt: message.createdAt, sessionId: message.threadId },
   user: { id: 'viewer', displayName: 'Viewer', email: 'viewer@example.test', roleIds: ['member'] },

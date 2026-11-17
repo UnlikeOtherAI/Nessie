@@ -73,7 +73,7 @@ export const createConnectedBoardSourceFixtures = () => {
     states: [{ id: 'triage', name: 'Triage' }, { id: 'started', name: 'Started' }],
   }
   const me = {
-    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
     context: {
       bootstrapMode: false, channelId: null, organizationId: ids.organization,
       projectId: ids.project, teamId: null,

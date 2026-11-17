@@ -119,7 +119,7 @@ try {
       const json = data => route.fulfill({ json: { data } })
       const visibleRecord = { ...record, ownerUserId: actor === actors[0] ? fixture.ids.user : owner.id }
       if (path === '/api/auth/me') return json({
-        auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+        auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
         context: { bootstrapMode: false, channelId: null, organizationId: fixture.ids.organization,
           projectId: fixture.ids.project, teamId: fixture.ids.team },
         session: { issuedAt: stamp, sessionId: agentId },
