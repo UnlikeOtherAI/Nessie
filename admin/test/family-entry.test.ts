@@ -89,3 +89,35 @@ test('switching to a family goes to the family address; inside it, the router mo
     currentTeamPrefix: '/app', teamUrl: 'https://acme.nessie.works/design' }),
   { kind: 'document', href: 'https://acme.nessie.works/design/channels' })
 })
+
+test('a sign-in on the family address completes on /app/login; a team path never does', async () => {
+  const { configureTeamPath } = await import('../src/lib/team-path.js')
+  const { parseWebAuthCallbackUrl } = await import('../src/lib/external-auth-callback.js')
+  const origin = 'https://family.nessie.works'
+  try {
+    configureTeamPath('/app', origin, { interfaceFolder: true })
+    assert.deepEqual(parseWebAuthCallbackUrl(`${origin}/app/login?code=c&state=s`, origin), {
+      callback: { code: 'c', kind: 'code', state: 's' }, redirectUri: `${origin}/app/login`,
+    })
+    assert.equal(parseWebAuthCallbackUrl(`${origin}/login?code=c&state=s`, origin), null)
+    // A team path is the router's basename too, but its sign-in arrives through the portable copy.
+    configureTeamPath('/design', 'https://nessie.works')
+    assert.equal(parseWebAuthCallbackUrl('https://acme.nessie.works/design/login?code=c&state=s',
+      'https://acme.nessie.works'), null)
+  } finally {
+    configureTeamPath('/')
+  }
+})
+
+test('only a sign-in this tab launched marks the kept answers for creation without asking', async () => {
+  const { markFamilySignUpLaunched } = await import('../src/lib/family-sign-up.js')
+  const answers = readFamilySignUpAnswers(SIGN_UP)
+  assert.ok(answers)
+  keepFamilySignUpAnswers(answers)
+  assert.equal(readKeptFamilySignUpAnswers()?.launched, undefined)
+  markFamilySignUpLaunched()
+  assert.equal(readKeptFamilySignUpAnswers()?.launched, true)
+  forgetFamilySignUpAnswers()
+  markFamilySignUpLaunched()
+  assert.equal(readKeptFamilySignUpAnswers(), null, 'nothing kept, nothing marked')
+})

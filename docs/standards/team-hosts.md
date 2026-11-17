@@ -352,7 +352,7 @@ certificates allow, so no family ever has `<family>.<base>` or a team path.
 
 **What a family is here.** An organisation with exactly one team, because UOA
 needs both, whose team's interface is `family`
-([team model](team-model.md#a-family-is-an-organisation-nobody-sees)).
+([team model](team-model/family.md)).
 `POST /api/teams/organizations` with `interface: "family"` creates it; the
 organisation's label is generated there (`family-` and 20 random base32
 characters, `generated-organisation-address.ts`), sent to UOA once and never
@@ -417,7 +417,11 @@ cookie, which the API on the same site would receive. The launch returns to
 `/login?intent=family`, so the code comes back to `<family origin>/app/login`.
 Signed in, a person with a family opens it, and anybody else gets a family
 named as they told the website, opened on its setup route (`/setup`), where
-the answers wait for the setup screen. A person whose exchange created their
+the answers wait for the setup screen. Only a sign-in this tab launched
+creates the family without asking (the kept answers are marked `launched`
+when the person presses sign in); somebody already signed in who opens a
+sign-up link is shown the name and creates nothing until they press Create
+family, so a crafted link cannot found a family by being visited. A person whose exchange created their
 account (`firstSignIn` on `POST /api/auth/session`) and who came through no
 other doorway is asked "What will you use Nessie for?" on
 `/login?intent=choose-use` before they are taken anywhere.
