@@ -20,10 +20,8 @@
   "unread_other": "{{count}} nových zpráv",
   "loading": "Načítám vaše chaty…",
   "error": "Vaše chaty se nepodařilo načíst.",
-  "retry": "Zkusit znovu",
   "pick": "Vyberte chat vlevo, nebo začněte nový.",
   "everyone": "Celá rodina",
-  "helperTag": "Pomocník",
   "missing": "Tento chat už tu není.",
   "backToChats": "Zpět na chaty",
   "manage": {
@@ -53,7 +51,6 @@
     "start": "Začít chat",
     "starting": "Začínám…",
     "cancel": "Zrušit",
-    "close": "Zavřít",
     "nobody": "V rodině zatím nikdo další není.",
     "oneToOneOnly": "{{name}} si povídá jen ve dvou. Začněte s {{name}} chat samostatně.",
     "failed": "Chat se nepodařilo začít. Zkuste to znovu."
