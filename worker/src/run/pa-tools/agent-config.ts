@@ -3,7 +3,8 @@ export { runAgentAvatarGenerateTool } from './agent-avatar-generation.js'
 import { loadConfig } from '@nessie/config'
 import {
   AgentAvatarBackgroundColorSchema,
-  AgentEffortSchema, AgentContextStrategySchema, AgentModelTierSchema,
+  AgentEffortSchema, AgentContextStrategySchema, AgentModelTierSchema, AgentThinkingSchema,
+  storedAgentThinkingOf,
   RunCreditLimitSchema,
   VoiceNameSchema,
 } from '@nessie/schemas'
@@ -155,6 +156,7 @@ const AgentUpdateInputSchema = z.object({
   speakingStyle: z.string().nullable().optional(),
   systemPrompt: z.string().optional(),
   modelTier: AgentModelTierSchema.optional(),
+  thinking: AgentThinkingSchema.optional(),
   model: z.string().optional(),
   provider: z.string().optional(),
   modelSubscriptionId: z.string().uuid().nullable().optional(),
@@ -172,7 +174,8 @@ export const runAgentUpdateTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const { agentId, ...patch } = AgentUpdateInputSchema.parse(input)
+  const { agentId, thinking: thinkingWord, ...patch } = AgentUpdateInputSchema.parse(input)
+  const thinking = thinkingWord === undefined ? undefined : storedAgentThinkingOf(thinkingWord)
   const member = await resolveActingMember(context)
 
   // A tool that takes an id ships with the read that resolves it: the same
@@ -202,11 +205,11 @@ export const runAgentUpdateTool = async (
   // validates it: a tier the team is offered, or a person's own model.
   let modelSubscriptionId: string | null | undefined
   if (patch.model !== undefined || patch.provider !== undefined || patch.modelSubscriptionId !== undefined
-    || patch.modelTier !== undefined) {
+    || patch.modelTier !== undefined || thinking !== undefined) {
     const stored = await context.prisma.agent.findFirst({
       where: { id: agentId, organizationId: member.organizationId },
       select: { localInferenceBindingId: true, model: true, modelSubscriptionId: true, modelTier: true,
-        ownerUserId: true, provider: true, teamId: true },
+        ownerUserId: true, provider: true, teamId: true, thinking: true },
     })
     const toTier = patch.modelTier !== undefined && patch.provider === undefined && patch.model === undefined
     const nextProvider = toTier ? null : patch.provider ?? stored?.provider ?? null
@@ -215,6 +218,8 @@ export const runAgentUpdateTool = async (
       localInferenceBindingId: patch.localInferenceBindingId ?? stored?.localInferenceBindingId ?? null,
       subscriptionSecrets: context.subscriptionSecrets,
       actingUserId: member.userId,
+      actingUserIsOrganizationAdmin: member.isOrganizationAdmin,
+      sourceActor: member.actorContext,
       config: loadConfig().model,
       ...(process.env.LEDGER_PUBLIC_URL
         ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
@@ -230,6 +235,7 @@ export const runAgentUpdateTool = async (
       organizationId: member.organizationId,
       ownerUserId:
         patch.ownerUserId === undefined ? stored?.ownerUserId ?? null : patch.ownerUserId,
+      previousThinking: stored?.thinking ?? null,
       previousTier: stored && isOrganisationModelLane(stored) ? stored.modelTier : null,
       provider: nextProvider,
       requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
@@ -237,6 +243,7 @@ export const runAgentUpdateTool = async (
         ledgerIdentity: context.ledgerIdentity,
       }),
       teamId: stored?.teamId,
+      thinking,
     })
     modelSubscriptionId = selection.modelSubscriptionId
   }
@@ -263,7 +270,7 @@ export const runAgentUpdateTool = async (
       },
     )
   }
-  const recordPatch = { ...patch }
+  const recordPatch = { ...patch, ...(thinking === undefined ? {} : { thinking }) }
   delete recordPatch.speakingStyle
   delete recordPatch.systemPrompt
   const agent = await updateAgentRecord(

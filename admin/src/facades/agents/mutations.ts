@@ -9,6 +9,7 @@ import type {
   AgentAvatarBackgroundColor,
   AgentConversationRecord,
   RestoreAgentCoreDocumentBodySchema,
+  StoredAgentThinking,
 } from '@nessie/schemas'
 import type { z } from 'zod'
 import type { AgentRecord, ThreadMessageRecord } from '../../lib/api-client'
@@ -46,6 +47,8 @@ export const useCreateAgent = () => {
        * of a `provider`/`model` pair, which only a person's own model carries.
        */
       modelTier?: AgentModelTier
+      /** Thinking on the tier, relative to it: `quick`, `deep`, or `null` for Standard. */
+      thinking?: StoredAgentThinking
       /**
        * Which linked personal subscription a `subscription/<key>` model spends.
        * `null` — the value a Ledger model sends — leaves the agent on the
@@ -86,6 +89,8 @@ export const useUpdateAgent = () => {
       model?: string
       /** See `useCreateAgent`: the organisation's tier, in place of a pair. */
       modelTier?: AgentModelTier
+      /** See `useCreateAgent`: Thinking on the tier. */
+      thinking?: StoredAgentThinking
       /** See `useCreateAgent`: which linked account the model spends. */
       modelSubscriptionId?: string | null
       name?: string

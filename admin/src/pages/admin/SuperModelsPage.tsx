@@ -47,7 +47,7 @@ const Plan = ({ settings }: { settings: ModelTierPlanSettings }) => {
   const { pushToast } = useToasts()
   const save = useSaveModelTierPlan()
   const testModel = useTestDeploymentModel()
-  const [tab, selectTab] = useTabParam('tab', TIER_PLAN_TABS, 'eu', { clears: PAGE_PARAMS })
+  const [tab, selectTab] = useTabParam('tab', TIER_PLAN_TABS, 'global', { clears: PAGE_PARAMS })
   const [searchParams, setSearchParams] = useSearchParams()
   const [tests, setTests] = useState<Record<string, ModelTest>>({})
 

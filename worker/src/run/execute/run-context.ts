@@ -34,6 +34,8 @@ export const loadRunContext = async (
           modelSubscriptionId: true,
           // The organisation-lane tier, resolved at funding admission (`organisation-model.ts`).
           modelTier: true,
+          // Thinking on that tier, resolved with it (`thinkingEffort`).
+          thinking: true,
           name: true,
           parentAgentId: true,
           ownerUserId: true,

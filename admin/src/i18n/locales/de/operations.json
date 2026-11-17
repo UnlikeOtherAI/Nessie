@@ -395,7 +395,7 @@
     "keys": "Zugriffsschlüssel",
     "models": "KI-Modelle",
     "whoseModels": "KI-Modelle von",
-    "modelsRefusal": "Nur Organisationseigentümer und -admins wählen KI-Modelle aus.",
+    "modelsRefusal": "Nur Eigentümer und Admins der Organisation wählen, wo Modelle laufen.",
     "people": "Personen",
     "peopleRefusal": "Sie sind noch keinem Team beigetreten; daher gibt es keine Mitgliederliste.",
     "addMember": "Mitglied hinzufügen",
