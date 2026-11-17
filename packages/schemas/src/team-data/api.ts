@@ -168,7 +168,8 @@ export type TableCellChange = z.infer<typeof TableCellChangeSchema>
 /** `td.changes.detail`: what a person reads in the history drawer, and what a restore needs. */
 export const TableChangeDetailSchema = z.object({
   cells: z.array(TableCellChangeSchema).max(TABLE_FIXED_LIMITS.historyCellDetailRows * 300).optional(),
-  rowIds: z.array(z.string().min(1).max(200)).max(TABLE_FIXED_LIMITS.historyCellDetailRows).optional(),
+  /** The rows a call named (at most 500); a change by filter keeps `where` instead. */
+  rowIds: z.array(z.string().min(1).max(200)).max(TABLE_FIXED_LIMITS.maxRowsPerWrite).optional(),
   /** A change by filter keeps its filter. */
   where: TablePredicateSchema.optional(),
   columnId: z.string().uuid().optional(),
