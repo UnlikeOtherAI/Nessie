@@ -8,6 +8,7 @@ import { parseOrganizationId } from '@nessie/schemas'
 
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
+import { TICKET_WORK_PERSON_TOOL_IDS } from '../execute/ticket-work-setup.js'
 import { applyToolStandingConsent } from '../execute/tool-standing-consent.js'
 import { MICROSOFT_TOOL_HANDLER_IDS } from '../microsoft-tool-dispatch.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -134,6 +135,8 @@ test('every Microsoft tool declares its capability, its category and a handler',
     assert.ok(['email-calendar', 'files', 'spreadsheets'].includes(tool.category), tool.id)
     // Its own family prefix keeps it out of Google's `calendar_` standing grants.
     assert.equal(tool.id.startsWith('calendar_'), false)
+    // A ticket's unattended work never reaches a person's Microsoft account.
+    assert.equal(TICKET_WORK_PERSON_TOOL_IDS.has(tool.id), true, `${tool.id} reaches ticket work`)
   }
 })
 
