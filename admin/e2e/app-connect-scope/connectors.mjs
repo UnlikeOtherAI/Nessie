@@ -67,6 +67,12 @@ try {
     assert.equal(await page.getByRole('button', { name: 'Connect GitHub', exact: true }).count(), 1)
     assert.equal(await page.getByRole('button', { name: 'Connect RepoReader fixture', exact: true }).count(), 0)
     assert.equal((await otherApps.innerText()).trim(), 'Third-party apps that might help us get there')
+    // The link is smaller than the card's text, measured as drawn.
+    const [linkSize, bodySize] = await otherApps.evaluate((button) => [
+      parseFloat(getComputedStyle(button.firstElementChild ?? button).fontSize),
+      parseFloat(getComputedStyle(document.body).fontSize),
+    ])
+    assert.ok(linkSize < bodySize, `link ${linkSize}px should be smaller than ${bodySize}px`)
     await otherApps.click()
     await page.getByRole('button', { name: 'Connect RepoReader fixture', exact: true }).waitFor()
     assert.equal(await page.getByTestId('app-setup-trust').count(), 2)
