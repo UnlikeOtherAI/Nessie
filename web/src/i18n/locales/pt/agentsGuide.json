@@ -252,6 +252,7 @@
     "intro": "Os agentes aprendem enquanto trabalham: como prefere ser tratado, os passos de uma tarefa que correu bem, factos sobre o seu trabalho. <strong>Avançado</strong> → <strong>Memórias</strong> mostra o que um agente aprendeu.",
     "items": [
       "<strong>Suas</strong> reúne a forma como prefere ser tratado e o que o agente aprendeu consigo. <strong>Partilhadas com a equipa</strong> reúne o que ele guarda para todos.",
+      "Algo que menciona de passagem sobre si, como uma dieta, as horas em que está ausente ou um limite de despesa, é lembrado à parte da tarefa sobre a qual estava a perguntar. Depois, o agente tem isso em conta quando pergunta sobre outra coisa, e apenas quando é o próprio a perguntar.",
       "Escolha uma memória para ver onde foi aprendida. <strong>Corrigir</strong> guarda a sua correção como rascunho, e a versão em uso mantém-se em uso até lá. <strong>Esquecer</strong> remove-a para todos a quem estava destinada.",
       "O interruptor <strong>Guardar memórias para este agente</strong> impede-o de aprender. As memórias existentes continuam legíveis, para que as possa esquecer.",
       "Quando diz a um agente que algo que ele aprendeu mudou, como um novo processo ou um novo valor, ele fica com a nova versão e deixa de usar a antiga. Para ver como algo era antes, pergunte ao agente; ele pode listar as versões anteriores com as datas em que mudaram."

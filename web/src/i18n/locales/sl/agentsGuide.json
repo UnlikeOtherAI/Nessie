@@ -252,6 +252,7 @@
     "intro": "Agenti se učijo med delom: kako želite, da jih nagovarjate, koraki naloge, ki so jo dobro opravili, dejstva o vašem delu. <strong>Napredno</strong> → <strong>Spomini</strong> pokaže, kaj se je agent naučil.",
     "items": [
       "<strong>Vaši</strong> hranijo, kako želite, da z vami ravnajo, in kar se je agent naučil z vami. <strong>Deljeno z ekipo</strong> hrani to, kar hrani za vse.",
+      "Nekaj, kar mimogrede omenite o sebi, na primer način prehrane, ure, ko vas ni, ali omejitev porabe, si agent zapomni ločeno od naloge, o kateri ste spraševali. Nato to upošteva, ko vprašate o čem drugem, in samo takrat, ko sprašujete vi.",
       "Izberite spomin, da vidite, kje se je naučil. <strong>Popravi</strong> shrani vaš popravek kot osnutek, medtem ko se do takrat uporablja stara različica. <strong>Pozabi</strong> ga odstrani za vse, za katere je bil shranjen.",
       "Stikalo <strong>Hrani spomine za tega agenta</strong> ga ustavi pri učenju. Obstoječi spomini ostanejo berljivi, zato jih lahko še vedno pozabite.",
       "Ko agentu poveste, da se je nekaj, kar se je naučil, spremenilo, na primer nov postopek ali nova vrednost, obdrži novo različico in neha uporabljati staro. Če želite videti, kako je bilo prej, vprašajte agenta; lahko našteje prejšnje različice z datumi sprememb."
