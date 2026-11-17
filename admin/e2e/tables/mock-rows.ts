@@ -1,6 +1,6 @@
 import type {
-  TableAggregateQuery, TableCellValue, TableColumnDefinition, TableColumnUpdate, TableDetailResponse, TablePredicate,
-  TableQuery, TableRecordsQuery, TableRow, TableWriteRowsRequest,
+  TableAggregateQuery, TableCellValue, TableColumnDefinition, TableColumnUpdate, TableDetailResponse,
+  TableFieldPredicate, TablePredicate, TableQuery, TableRecordsQuery, TableRow, TableWriteRowsRequest,
 } from '@nessie/schemas'
 
 // The grid's half of the Tables fixture: rows in invented towns, the query
@@ -39,20 +39,21 @@ const matches = (row: TableRow, where: TablePredicate | undefined): boolean => {
   if (where.kind === 'and') return where.items.every((item) => matches(row, item))
   if (where.kind === 'or') return where.items.some((item) => matches(row, item))
   if (where.kind === 'not') return !matches(row, where.item)
-  const value = where.field === 'id' ? row.id : row.values[where.field] ?? null
-  switch (where.op) {
+  const leaf = where as TableFieldPredicate
+  const value = leaf.field === 'id' ? row.id : row.values[leaf.field] ?? null
+  switch (leaf.op) {
     case 'isNull': return value === null
     case 'isNotNull': return value !== null
-    case 'eq': return where.caseInsensitive ? text(value) === text(where.value) : value === where.value
-    case 'ne': return value !== where.value
-    case 'in': return where.values.includes(value as never)
-    case 'notIn': return !where.values.includes(value as never)
-    case 'contains': return text(value).includes(text(where.value))
-    case 'startsWith': return text(value).startsWith(text(where.value))
-    case 'gt': return Number(value) > Number(where.value)
-    case 'gte': return value !== null && String(value) >= String(where.value)
-    case 'lt': return value !== null && String(value) < String(where.value)
-    case 'lte': return Number(value) <= Number(where.value)
+    case 'eq': return leaf.caseInsensitive ? text(value) === text(leaf.value) : value === leaf.value
+    case 'ne': return value !== leaf.value
+    case 'in': return leaf.values.includes(value as never)
+    case 'notIn': return !leaf.values.includes(value as never)
+    case 'contains': return text(value).includes(text(leaf.value))
+    case 'startsWith': return text(value).startsWith(text(leaf.value))
+    case 'gt': return Number(value) > Number(leaf.value)
+    case 'gte': return value !== null && String(value) >= String(leaf.value)
+    case 'lt': return value !== null && String(value) < String(leaf.value)
+    case 'lte': return Number(value) <= Number(leaf.value)
     default: return true
   }
 }

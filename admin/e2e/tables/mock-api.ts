@@ -169,7 +169,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     }
     const columnMatch = /^\/columns\/([^/]+)$/.exec(rest)
     if (!columnMatch) return null
-    const id = columnMatch[1]
+    const id = columnMatch[1] ?? ''
     if (method === 'DELETE') {
       return save(current.columns.map((column) => column.id === id
         ? { ...column, removedAt: new Date().toISOString(), removedBy: ASHA.actor } : column))
@@ -178,7 +178,8 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       const update = body as TableColumnUpdate
       const refused = grids.get(table.id)?.columnChange(update)
       if (refused) return refuse(422, refused.refuse, refused.details)
-      const { emptyUnconvertible: _empty, ...change } = update
+      const change: TableColumnUpdate = { ...update }
+      delete change.emptyUnconvertible
       return save(current.columns.map((column) => column.id === id
         ? { ...column, ...change } as TableColumn : column))
     }
