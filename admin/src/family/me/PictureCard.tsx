@@ -4,11 +4,14 @@ import { useTranslation } from 'react-i18next'
 
 import { CircleImageCropper } from '../../components/shared/CircleImageCropper'
 import { useMyAvatar } from '../../facades/auth/avatar'
+import { identityRingRadius } from '../../lib/identity-shape'
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { FamilyCard } from '../shell'
 import { FamilyPicture } from '../shell/FamilyPicture'
 import { FAMILY_PORTRAITS, portraitAsPng, portraitThumbnailUrl, type FamilyPortrait } from './portraits'
+
+const PICTURE_SIZE = 96
 
 /**
  * The person's own picture as the family sees it, their name, and the ways to
@@ -59,8 +62,13 @@ export const PictureCard = ({ colour }: { colour: PersonColour | null }) => {
   return (
     <>
       <FamilyCard className="fme-identity">
-        <span className="fme-identity-picture" data-person-colour={colour ?? 'none'}>
-          <FamilyPicture size={96} />
+        <span
+          className="fme-identity-picture"
+          data-person-colour={colour ?? 'none'}
+          // The ring (a spread shadow) follows the picture's own rounded square.
+          style={{ borderRadius: identityRingRadius(PICTURE_SIZE) }}
+        >
+          <FamilyPicture size={PICTURE_SIZE} />
         </span>
         <p className="fme-identity-name">{userDisplayLabel(me.user.displayName)}</p>
         <p className="fme-identity-note">{t('picture.seenByFamily')}</p>

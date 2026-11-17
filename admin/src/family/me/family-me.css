@@ -33,8 +33,7 @@
 .fme-identity { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 20px; text-align: center; }
 .fme-identity-picture {
   display: inline-flex;
-  margin-bottom: 6px;
-  border-radius: var(--family-radius-pill);
+  margin: 8px 0 6px;
   box-shadow: 0 0 0 4px var(--family-card), 0 0 0 8px var(--fme-person, var(--family-line));
 }
 .fme-identity-picture[data-person-colour='orange'] { --fme-person: var(--person-orange); }
@@ -77,9 +76,9 @@
 .fme-colour .person-colour-choice { margin-top: 12px; }
 .fme-colour .person-colour-swatches { gap: 14px; }
 .fme-colour .person-colour-swatch { box-shadow: inset 0 0 0 1px var(--family-line); cursor: pointer; }
-.fme-colour .person-colour-swatch[aria-checked='true'] {
-  box-shadow: 0 0 0 3px var(--family-card), 0 0 0 6px var(--swatch);
-}
+/* Six in one row on a phone: 6 × 42 px and five 10 px gaps fit the card. */
+.family-frame[data-navigation='single'] .fme-colour .person-colour-swatches { gap: 10px; }
+.family-frame[data-navigation='single'] .fme-colour .person-colour-swatch { --swatch-size: 42px; }
 .fme-colour .person-colour-swatch:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 6px; }
 
 .fme-address .form-of-address-label { color: var(--family-ink); font-size: 14px; font-weight: 700; }
@@ -126,6 +125,9 @@
 /* Leaving. */
 .fme-switch { display: flex; flex-direction: column; gap: 8px; }
 .fme-switch .mobile-web-home-team {
+  width: 100%;
+  font-size: 16px;
+  font-weight: 700;
   border: 2px solid var(--family-rule);
   border-radius: var(--family-radius-item);
   background: var(--family-card);

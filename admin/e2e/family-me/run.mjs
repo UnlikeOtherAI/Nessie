@@ -31,6 +31,7 @@ const catalog = (locale, namespace) => JSON.parse(readFileSync(
 const en = catalog('en-GB', 'family-me')
 const cs = catalog('cs', 'family-me')
 const work = catalog('en-GB', 'settings').personSettings
+const calendar = catalog('en-GB', 'family-calendar')
 const COLOUR = 'person.colour'
 const ADDRESS = 'person.formOfAddress'
 const SUFFIX = 'family-me-journey.test'
@@ -57,6 +58,7 @@ const seed = async (prisma, family) => {
   // The owner also belongs to a work team, so Me offers the existing team switch.
   const project = await prisma.project.create({ data: { organizationId, name: WORK_TEAM } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: WORK_TEAM } })
+  await prisma.projectMember.create({ data: { projectId: project.id, userId: family.me.user.id } })
   await prisma.teamMember.create({ data: { teamId: team.id, userId: family.me.user.id } })
   return { tom }
 }
@@ -170,6 +172,8 @@ try {
     assert.ok(await page.locator('.fme-connections').getByText(en.sharing.title).isVisible())
     await noSideScroll(page)
     await shot(page, `${width}-me`)
+    // The family frame scrolls inside itself, so the whole page is the layout's own picture.
+    await page.locator('.fme-layout').screenshot({ path: resolve(evidence, `${width}-me-whole.png`) })
 
     // The team switch, for somebody who also belongs to a work team.
     const switcher = page.locator('.fme-switch .mobile-web-home-team')
@@ -187,7 +191,8 @@ try {
     await goto(page, '/family/calendar')
     await page.locator('.fcal-people').waitFor()
     const row = (name) => page.locator('.fcal-person', { hasText: name }).first()
-    assert.equal(await row(family.me.user.displayName).getAttribute('data-person-colour'), choice.colour)
+    // The reader's own row is named "You" (family-calendar people.you).
+    assert.equal(await row(calendar.people.you).getAttribute('data-person-colour'), choice.colour)
     assert.ok(['blue', 'pink', 'green', 'sun'].includes(await row('Tom').getAttribute('data-person-colour')))
     assert.notEqual(await row('Tom').getAttribute('data-person-colour'), choice.colour)
     await shot(page, `${width}-calendar`)
@@ -199,7 +204,10 @@ try {
     await page.locator('.fme-language').getByRole('radio', { name: 'Čeština' }).click()
     await page.getByRole('heading', { level: 1, name: cs.title }).waitFor()
     assert.ok(await page.getByRole('heading', { name: cs.colour.title }).isVisible())
+    // Each language choice is saved to the account; let it land before the next one.
+    await until(async () => (await request('/api/auth/me')).json?.data?.user?.preferences?.language, 'cs')
     await shot(page, `${width}-me-czech`)
+    await page.locator('.fme-layout').screenshot({ path: resolve(evidence, `${width}-me-czech-whole.png`) })
     await page.locator('.fme-language').getByRole('radio', { name: 'English' }).click()
     await page.getByRole('heading', { level: 1, name: en.title }).waitFor()
     await until(async () => (await request('/api/auth/me')).json?.data?.user?.preferences?.language, 'en-GB')
