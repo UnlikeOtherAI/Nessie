@@ -155,7 +155,8 @@ export const ApiAppPropertySchema = z.discriminatedUnion('type', [
     ctx.addIssue({ code: 'custom', path: ['in'], message: 'A list goes in the body' })
   }
   for (const bounds of boundedValues(property)) {
-    if ((bounds.type === 'integer' || bounds.type === 'number') && bounds.minimum > bounds.maximum) {
+    if ((bounds.type === 'integer' || bounds.type === 'number') && bounds.minimum !== undefined
+      && bounds.maximum !== undefined && bounds.minimum > bounds.maximum) {
       ctx.addIssue({ code: 'custom', message: 'minimum exceeds maximum' })
     }
   }

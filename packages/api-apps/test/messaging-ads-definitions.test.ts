@@ -31,6 +31,12 @@ const operationOf = (slug: string, name: string) => {
 /** A shipped definition as plain data, to change one thing and parse it again. */
 const copy = (slug: string): Mutable => JSON.parse(JSON.stringify(definition(slug))) as Mutable
 const parses = (value: Mutable) => ApiAppDefinitionSchema.safeParse(value).success
+type Tree = Record<string, unknown>
+/** The object at a path inside plain data, to change one value in place. */
+const at = (root: unknown, ...path: Array<string | number>): Tree =>
+  path.reduce<unknown>((node, key) => (node as Tree)[String(key)], root) as Tree
+const named = (value: Mutable, name: string): Tree =>
+  (value.operations as Tree[]).find((operation) => operation.name === name)!
 
 test('Google Ads fixes offline access on its sign-in, and no fixed parameter may be one the flow sets', () => {
   const auth = definition('google-ads').auth
@@ -95,16 +101,14 @@ test('Twilio sends its writes as form fields and signs in with the Account SID f
 
 test('a form body holds only top-level scalars', () => {
   const nested = copy('twilio')
-  const send = (nested.operations as Array<Record<string, any>>).find((operation) => operation.name === 'message_send')!
-  send.input.body.path = 'Message.Body'
+  at(named(nested, 'message_send'), 'input', 'body').path = 'Message.Body'
   assert.equal(parses(nested), false)
   const list = copy('twilio')
-  const call = (list.operations as Array<Record<string, any>>).find((operation) => operation.name === 'call_create')!
-  call.input.media = { type: 'array', in: 'body', required: false, maxItems: 2, description: 'Media.',
+  at(named(list, 'call_create'), 'input').media = { type: 'array', in: 'body', required: false, maxItems: 2, description: 'Media.',
     items: { type: 'string', maxLength: 10 } }
   assert.equal(parses(list), false)
   const fixedList = copy('twilio')
-  ;(fixedList.operations as Array<Record<string, any>>)[3]!.fixed = { body: { StatusCallbackEvent: ['initiated'] } }
+  named(fixedList, 'message_send').fixed = { body: { StatusCallbackEvent: ['initiated'] } }
   assert.equal(parses(fixedList), false)
 })
 
@@ -120,9 +124,9 @@ test('WhatsApp names its number and account from connection fields, never from a
     const advertised = Object.keys(operationJsonSchema(operation).properties as object)
     assert.equal(advertised.some((key) => /phone_number_id|business_account_id|phoneNumberId/.test(key)), false)
   }
-  const mutate = (change: (operations: Array<Record<string, any>>, value: Mutable) => void) => {
+  const mutate = (change: (operations: Tree[], value: Mutable) => void) => {
     const value = copy('whatsapp-business')
-    change(value.operations as Array<Record<string, any>>, value)
+    change(value.operations as Tree[], value)
     return parses(value)
   }
   assert.equal(mutate((operations) => { operations[0]!.path = '/{wabaId}' }), false, 'an undeclared field')
@@ -134,7 +138,7 @@ test('WhatsApp names its number and account from connection fields, never from a
       description: 'Id.' } }
   }), false, 'a placeholder that names both an input and a field')
   const zendesk = copy('zendesk')
-  ;(zendesk.operations as Array<Record<string, any>>)[0]!.path = '/{subdomain}/users/me'
+  at(zendesk.operations, 0).path = '/{subdomain}/users/me'
   assert.equal(parses(zendesk), false, 'a subdomain does not fill a path segment')
 })
 
@@ -151,13 +155,12 @@ test('a template\'s parameters are a list inside a list, strict at each level, a
     { ...valid, messaging_product: 'sms' },
     { ...valid, to: '420601234567' },
   ]) assert.equal(schema.safeParse(invalid).success, false, JSON.stringify(invalid))
-  const advertised = operationJsonSchema(send).properties as Record<string, any>
-  assert.equal(advertised.components.items.properties.parameters.items.additionalProperties, false)
-  assert.deepEqual(Object.keys(advertised.components.items.properties.parameters.items.properties),
-    ['text', 'parameter_name'])
+  const inner = at(operationJsonSchema(send).properties, 'components', 'items', 'properties', 'parameters', 'items')
+  assert.equal(inner.additionalProperties, false)
+  assert.deepEqual(Object.keys(inner.properties as Tree), ['text', 'parameter_name'])
   const deeper = copy('whatsapp-business')
-  const parameters = (deeper.operations as Array<Record<string, any>>)[2]!.input.components.items.properties.parameters
-  parameters.items.properties.extra = { type: 'array', required: false, maxItems: 1, description: 'Too deep.',
+  at(named(deeper, 'template_send'), 'input', 'components', 'items', 'properties', 'parameters', 'items',
+    'properties').extra = { type: 'array', required: false, maxItems: 1, description: 'Too deep.',
     items: { type: 'string', maxLength: 5 } }
   assert.equal(parses(deeper), false, 'nesting stops two levels down')
 })

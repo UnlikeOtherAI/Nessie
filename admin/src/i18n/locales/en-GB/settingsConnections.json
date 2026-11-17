@@ -770,7 +770,7 @@
       },
       "slack": {
         "name": "Slack",
-        "about": "Your Slack messages are imported so automations and your Chief of Staff can work across them.",
+        "about": "Nessie imports your Slack messages so the agents you talk to can search and read them. Nothing is posted to Slack.",
         "community": "The community Slack app is also in All apps. You do not need it for an account connected here.",
         "company": "Not available yet: each person connects their own Slack account.",
         "project": "Not offered: a Slack account belongs to one person.",

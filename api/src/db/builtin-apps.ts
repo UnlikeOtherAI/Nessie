@@ -10,9 +10,7 @@ import type { IntegrationSlug } from '@nessie/schemas'
  * with the `builtin` transport naming its Integrations page, and
  * `seed-apps.ts` gives it its listing. A product is here only when its
  * connector does something for that product now; the services that are not
- * (Google Drive, Docs, Sheets and Slides, Outlook Calendar, Teams, OneDrive,
- * SharePoint, Excel, Slack, WhatsApp Business and Twilio) are recorded with
- * their reasons in docs/standards/app-store.md.
+ * are recorded with their reasons in docs/standards/app-store.md.
  *
  * Copy follows the store's rule: what a person's agents can do, in plain
  * words, and nothing the connector does not do.
@@ -115,5 +113,25 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     secondaryCategories: [],
     tags: ['email', 'inbox', 'microsoft 365'],
     aliases: ['outlook', 'outlook mail', 'microsoft mail', 'exchange', 'email', 'office 365', 'microsoft 365'],
+  },
+  {
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000120',
+    name: 'nessie-builtin-slack',
+    slug: 'slack',
+    displayName: 'Slack',
+    vendor: 'Slack',
+    integration: 'slack',
+    authMethod: 'oauth2',
+    shortDescription: 'Your agents search and read the Slack messages Nessie imports for you. They cannot post.',
+    longDescription: 'Sign in with Slack on the Slack page and choose which channels and direct messages Nessie '
+      + 'imports. The agents you talk to can then list your conversations, search the imported messages and read '
+      + 'a whole thread, so you can ask what was decided or who asked you for something.\n\n'
+      + 'Your messages are used only in your own conversations, when you ask. Nessie does not post, react or '
+      + 'change anything in Slack.',
+    websiteUrl: 'https://slack.com',
+    primaryCategory: 'communication',
+    secondaryCategories: ['productivity'],
+    tags: ['chat', 'messages', 'channels', 'threads', 'direct messages'],
+    aliases: ['slack', 'slack messages', 'slack channels', 'slack search', 'chat'],
   },
 ]

@@ -106,7 +106,10 @@ const conversationNames = async (
   rows: readonly MessageRow[],
 ): Promise<Map<string, string>> => {
   const resources = await context.prisma.commsResource.findMany({
-    where: { connectionId: { in: reach.connectionIds }, externalId: { in: [...new Set(rows.map((row) => row.conversationId))] } },
+    where: {
+      connectionId: { in: reach.connectionIds },
+      externalId: { in: [...new Set(rows.map((row) => row.conversationId))] },
+    },
     select: { externalId: true, name: true },
   })
   return new Map(resources.flatMap((resource) => resource.name ? [[resource.externalId, resource.name]] : []))
