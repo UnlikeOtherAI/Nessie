@@ -68,8 +68,8 @@ export const explainGoogleFileError = async (
       + 'this account, with edit access for a change.')
   }
   if (error.status === 400) {
-    throw new Error(`${PRODUCT[input.product]} refused that request as invalid. Check the range or the values `
-      + 'and try again.')
+    throw new Error(`${PRODUCT[input.product]} refused that request. Check that the link is to a `
+      + `${PRODUCT[input.product]} file and that any range or values are valid.`)
   }
   throw new Error(`${PRODUCT[input.product]} did not answer the request. Try again in a moment.`)
 }

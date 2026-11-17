@@ -4,6 +4,7 @@ import {
   downloadDriveFile,
   exportDriveFileText,
   getDriveFile,
+  GoogleResponseTooLargeError,
   isGoogleNativeFile,
   searchDriveFiles,
   textExportMime,
@@ -17,7 +18,6 @@ import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-typ
 import { loadGoogleCredential, recordGoogleRead, resolveGoogleActingUserId } from './google-access.js'
 import { googleFetch } from './google-fetch.js'
 import { callGoogle, fileIdFrom, textRangeLines, type GoogleFileToolDependencies } from './google-file-common.js'
-import { serializeMailboxResult } from './mailbox-overflow.js'
 
 /**
  * The Google Drive tools: search, a file's details, its text, and saving an
@@ -40,7 +40,7 @@ const SearchSchema = z.object({
   kind: z.enum(['document', 'spreadsheet', 'presentation', 'folder', 'pdf']).optional(),
   folderId: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/).optional(),
   modifiedAfter: z.string().datetime({ offset: true }).optional(),
-  pageSize: z.number().int().min(1).max(50).default(20),
+  pageSize: z.number().int().min(1).max(25).default(10),
   pageToken: z.string().min(1).max(2000).optional(),
 }).strict()
 
@@ -69,15 +69,12 @@ export const runGoogleDriveSearchTool = async (
   const found = await callGoogle(context, drive.scope, () => searchDriveFiles(drive.fetchImpl, drive.token, args))
   return {
     inputSummary: [args.text, args.name, args.kind].filter(Boolean).join(' ') || 'recent files',
-    outputPreview: serializeMailboxResult({
+    // At most 25 files a page keeps one result small; the next page is asked for with its token.
+    outputPreview: JSON.stringify({
       files: found.files,
       ...(found.nextPageToken ? { nextPageToken: found.nextPageToken } : {}),
       ...(found.incomplete ? { note: 'Google searched only part of the shared drives; narrow the search to be sure.' } : {}),
       ...(found.files.length === 0 ? { note: 'No file matched. Try other words, or ask the person for the file’s link.' } : {}),
-    }, {
-      what: 'Drive search',
-      delegateTask: 'Search Google Drive with google_drive_search for '
-        + `${args.text ?? args.name ?? 'recent files'} and report the files that matter, with their links.`,
     }),
     toolName: 'google_drive_search',
   }
@@ -180,7 +177,7 @@ export const runGoogleDriveFileSaveTool = async (
         fileId, maxBytes: FETCHED_FILE_MAX_BYTES, overflow: 'refuse',
       })
     } catch (error) {
-      if (error instanceof Error && error.name === 'GoogleResponseTooLargeError') throw tooLarge
+      if (error instanceof GoogleResponseTooLargeError) throw tooLarge
       throw error
     }
   })

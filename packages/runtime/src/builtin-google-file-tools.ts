@@ -67,7 +67,7 @@ export const GOOGLE_FILE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         },
         folderId: { type: 'string', description: 'Only files directly in this folder (a folder ID from a search).' },
         modifiedAfter: { type: 'string', description: 'ISO 8601 time; only files changed after it.' },
-        pageSize: { type: 'number', description: 'How many files to return (1–50, default 20).' },
+        pageSize: { type: 'number', description: 'How many files to return (1–25, default 10).' },
         pageToken: { type: 'string', description: 'The nextPageToken of the previous search, for its next page.' },
       },
     },
