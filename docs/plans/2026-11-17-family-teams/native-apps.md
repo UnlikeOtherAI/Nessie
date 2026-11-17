@@ -310,7 +310,13 @@ Tranche N1, branch `family/native-1`, 17 November 2026.
   `nessie-family` and `exp+nessie-family`, display name "Nessie Family";
   Android `applicationId` and `namespace` `com.unlikeotherai.nessie.family`,
   `app_name` "Nessie Family", scheme `nessie-family`.
-- **Seen on devices**: both apps installed side by side on one Android
+- **Nessie unchanged**: built without the variant on the same checkout, the
+  iOS simulator app is `com.unlikeotherai.nessie`, "Nessie", schemes
+  `nessie` and `com.unlikeotherai.nessie`, with its original permission copy;
+  the Android debug APK is `com.unlikeotherai.nessie`, label "Nessie",
+  version 0.1.3 (6), scheme `nessie`.
+- **Seen on devices**: both apps installed side by side on one iOS simulator
+  and on one Android
   emulator with their own icons and names. The splash is paper with the mark
   on both platforms. The first screen is the shell's native connection
   recovery ("Can't reach Nessie", Retry), because
