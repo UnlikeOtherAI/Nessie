@@ -19,8 +19,7 @@ export const FAMILY_HOME_PATH = '/family'
 
 /**
  * Who may open a section. `parents` are the team's admins. `supervised`
- * says whether a supervised member (a child) sees it: nothing marks a member
- * supervised yet, so `familyViewer` reads `false` until that capability lands.
+ * says whether a supervised member (a child) sees it.
  */
 export type FamilySection = {
   id: FamilySectionId
@@ -64,10 +63,12 @@ export const FAMILY_SECTION_IDS = familySectionIds as readonly string[]
 export type FamilyViewer = { parent: boolean; supervised: boolean }
 
 /** The facts the gate reads about the person looking. */
-export const familyViewer = (me: Pick<MeResponse, 'user'> | null | undefined): FamilyViewer => ({
+export const familyViewer = (
+  me: (Pick<MeResponse, 'user'> & { context?: Partial<Pick<MeResponse['context'], 'supervised'>> }) | null | undefined,
+): FamilyViewer => ({
   parent: me?.user.roleIds.some(isAdminRole) ?? false,
-  // The supervised-member capability is not built yet; when it is, read it here.
-  supervised: false,
+  // `/api/auth/me` → `context.supervised` (docs/standards/member-supervision.md).
+  supervised: me?.context?.supervised === true,
 })
 
 export const familySectionVisible = (entry: FamilySection, viewer: FamilyViewer): boolean =>

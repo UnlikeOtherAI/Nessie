@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { TEAM_INTERFACE_SETTING_KEY, THEME_CATALOG_KEY } from '@nessie/schemas'
+import { MEMBER_SUPERVISION_SETTING_KEY, TEAM_INTERFACE_SETTING_KEY, THEME_CATALOG_KEY } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
 import { isAdminAuthoredScopedSettingKey } from './local-inference-policy.js'
@@ -243,6 +243,11 @@ export const writeScopedSetting = async (
   if (input.key === TEAM_INTERFACE_SETTING_KEY) {
     // A team's interface is fixed when the team is created (`writeTeamInterface`).
     throw new ScopedSettingError('RESERVED_SETTING', "A team's interface is set when the team is created.")
+  }
+  if (input.key === MEMBER_SUPERVISION_SETTING_KEY) {
+    // A member's supervision is written by a team admin through its own route
+    // (`writeMemberSupervision`), which checks who may change it and audits it.
+    throw new ScopedSettingError('RESERVED_SETTING', "A member's supervision is changed in People.")
   }
   const teamId = input.scope === 'team' ? input.teamId ?? null : null
   const userId = input.scope === 'user' ? input.userId ?? null : null

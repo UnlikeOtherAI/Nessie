@@ -23,6 +23,7 @@ import {
   AgentAvatarStyleSchema,
   ModelHostingRegionsSettingValueSchema,
   TEAM_INTERFACE_SETTING_KEY,
+  MEMBER_SUPERVISION_SETTING_KEY,
   THEME_CATALOG_KEY,
 } from '@nessie/schemas'
 
@@ -48,6 +49,9 @@ const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
   // installation has models for.
   [MODEL_RESIDENCY_SETTING_KEY, 'PUT /api/inference/residency'],
   [THEME_CATALOG_KEY, '/api/themes'],
+  // A team admin marks one member, never themselves or another admin, and the
+  // change is audited (docs/standards/member-supervision.md).
+  [MEMBER_SUPERVISION_SETTING_KEY, 'PUT /api/people/:userId/supervision'],
 ])
 
 /**
@@ -197,6 +201,12 @@ export const registerScopedSettingsRoutes = (
     const keys = (query.keys ?? '').split(',').map((key) => key.trim()).filter(Boolean)
     if (keys.includes(THEME_CATALOG_KEY)) {
       sendApiError(reply, 403, 'RESERVED_SETTING', 'Read themes through /api/themes.')
+      return reply
+    }
+    if (keys.includes(MEMBER_SUPERVISION_SETTING_KEY)) {
+      // Its value names every team that supervises the person; each team's
+      // answer is read through People, one team at a time.
+      sendApiError(reply, 403, 'RESERVED_SETTING', "Read a member's supervision through /api/people.")
       return reply
     }
     const scope = (query.scope ?? 'user') as SettingScope
