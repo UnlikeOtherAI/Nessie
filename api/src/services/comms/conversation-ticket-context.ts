@@ -185,7 +185,9 @@ export const loadTicketContext = async (
     loadMessages(prisma, conversation.id, input.anchorMessageId),
     loadConversationContacts(deps.contacts, actor, [{
       id: conversation.id,
-      streams: conversation.streams.map((link) => ({ streamId: link.streamId, stream: { identityId: link.stream.identityId } })),
+      streams: conversation.streams.map((link) => ({
+        streamId: link.streamId, stream: { identityId: link.stream.identityId },
+      })),
     }]),
     prisma.user.findUnique({ where: { id: actor.actor.actorId }, select: { preferences: true } }),
   ])

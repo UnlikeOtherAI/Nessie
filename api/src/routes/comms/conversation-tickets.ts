@@ -58,7 +58,8 @@ export const registerCommsConversationTicketRoutes = (app: FastifyInstance, deps
   const embeddingFor = (actor: AuthorizedActionContext) => {
     const model = deps.sharedModelClient?.embeddingModel
     const uoaIdentity = actor.actionContext.uoaIdentity
-    return model ? { model, ...(uoaIdentity ? { origin: { userId: actor.actor.actorId, uoaIdentity } } : {}) } : undefined
+    if (!model) return undefined
+    return { model, ...(uoaIdentity ? { origin: { userId: actor.actor.actorId, uoaIdentity } } : {}) }
   }
 
   // Writes nothing: the person reviews the draft and creates through the route below.
@@ -86,7 +87,8 @@ export const registerCommsConversationTicketRoutes = (app: FastifyInstance, deps
     const body = params && parseInput(CreateCommsConversationTicketSchema, request.body, reply)
     if (!params || !body) return reply
     try {
-      const { taskId } = await createConversationTicket({ prisma, fileService: deps.fileService }, actor, params.id, body, {
+      const files = { prisma, fileService: deps.fileService }
+      const { taskId } = await createConversationTicket(files, actor, params.id, body, {
         accessibleProjectIds: await deps.listAccessibleProjectIds(actor),
         parentReadable: canReadTask(actor),
         embedding: embeddingFor(actor),
