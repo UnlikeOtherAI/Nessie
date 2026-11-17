@@ -47,13 +47,13 @@ export const FamilyCalendarPage = () => {
   const formats = useMemo(() => ({
     column: new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }),
     day: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }),
-    range: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }),
+    range: new Intl.DateTimeFormat(locale, { day: 'numeric', month: phone ? 'short' : 'long' }),
     strip: {
       weekday: new Intl.DateTimeFormat(locale, { weekday: 'short' }),
       date: new Intl.DateTimeFormat(locale, { day: 'numeric' }),
     },
     time: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }),
-  }), [locale])
+  }), [locale, phone])
 
   const isThisWeek = dayKey(weekStart) === dayKey(startOfWeek(new Date()))
   const selectedKey = dayKey(days[selectedIndex] ?? days[0]!)
@@ -72,6 +72,7 @@ export const FamilyCalendarPage = () => {
         <FamilyButton aria-label={t('nextWeek')} className="fcal-arrow" onClick={() => moveWeek(1)} tone="quiet">›</FamilyButton>
         {isThisWeek ? null : (
           <FamilyButton
+            className="fcal-today-button"
             onClick={() => {
               setWeekStart(startOfWeek(new Date()))
               setSelectedIndex((new Date().getDay() + 6) % 7)

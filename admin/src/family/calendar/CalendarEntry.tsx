@@ -46,8 +46,8 @@ export const CalendarEntry = ({ entry, person, timeFormat }: {
         <span className="fcal-entry-when">{when}</span>
         <span className="fcal-entry-title">{title}</span>
         {entry.location ? <span className="fcal-entry-where">{entry.location}</span> : null}
+        {entry.clash ? <span className="fcal-clash-tag">{t('clash')}</span> : null}
       </span>
-      {entry.clash ? <span aria-hidden="true" className="fcal-clash-tag">{t('clash')}</span> : null}
     </div>
   )
 }

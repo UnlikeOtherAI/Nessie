@@ -159,21 +159,26 @@ try {
       deviceScaleFactor: 1, hasTouch: width === 390, locale: language, viewport: { width, height: 900 },
     })
     await context.addInitScript((token) => localStorage.setItem('nessie.admin.token', token), family.token)
-    await context.route('**/api/auth/me', async (route) => {
-      const response = await route.fetch()
-      const json = await response.json()
+    // A read still in flight when the context closes is dropped, not a failure.
+    const intercept = (change) => async (route) => {
+      try {
+        const response = await route.fetch()
+        const json = await response.json()
+        change(json)
+        await route.fulfill({ json, response })
+      } catch (error) {
+        if (!String(error).includes('disposed') && !String(error).includes('closed')) throw error
+      }
+    }
+    await context.route('**/api/auth/me', intercept((json) => {
       if (json?.data?.user) json.data.user.preferences = { ...json.data.user.preferences, language }
-      await route.fulfill({ json, response })
-    })
-    await context.route('**/api/calendar/team-week?*', async (route) => {
-      const response = await route.fetch()
-      const json = await response.json()
+    }))
+    await context.route('**/api/calendar/team-week?*', intercept((json) => {
       if (json?.data) {
         serverWeeks.push(structuredClone(json.data))
         json.data = fillProviderAnswers(json.data)
       }
-      await route.fulfill({ json, response })
-    })
+    }))
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
     page.setDefaultNavigationTimeout(180_000)
@@ -302,6 +307,7 @@ try {
       check('1280 px: Allow calendar asks for the calendar capability on the account already connected')
     }
     assert.deepEqual(errors, [])
+    await context.unrouteAll({ behavior: 'ignoreErrors' })
     await context.close()
   }
 
@@ -313,6 +319,7 @@ try {
   assert.equal(await czech.page.locator('.fcal-entry[data-busy] .fcal-entry-title').first().textContent(), cs.busy)
   await shot(czech.page, '390-czech-tuesday')
   assert.deepEqual(czech.errors, [])
+  await czech.context.unrouteAll({ behavior: 'ignoreErrors' })
   await czech.context.close()
   check('390 px: a Czech reader gets the Czech page')
 
@@ -324,8 +331,10 @@ try {
     const panel = doorway.page.locator('section[aria-labelledby="calendar-sharing-title"]')
     await panel.getByRole('heading', { name: work.title }).waitFor()
     await panel.scrollIntoViewIfNeeded()
-    assert.equal(await panel.getByRole('radio', { name: work.busy }).getAttribute('aria-checked'), 'true',
-      'the work doorway shows the choice made on the family page')
+    // 1280 opens on the family page's last choice; 390 on the one 1280 made here.
+    const expected = width === 1280 ? work.busy : work.everything
+    assert.equal(await panel.getByRole('radio', { name: expected }).getAttribute('aria-checked'), 'true',
+      'the work doorway shows the stored choice')
     assert.ok(await panel.getByRole('button', { name: work.allowCalendar }).isVisible())
     if (width === 1280) {
       await panel.getByRole('radio', { name: work.everything }).click()
@@ -334,6 +343,7 @@ try {
     }
     await shot(doorway.page, `${width}-work-doorway`)
     assert.deepEqual(doorway.errors, [])
+    await doorway.context.unrouteAll({ behavior: 'ignoreErrors' })
     await doorway.context.close()
   }
   check('the work doorway: Settings › Connected accounts › Email draws the same choice and Allow calendar')
