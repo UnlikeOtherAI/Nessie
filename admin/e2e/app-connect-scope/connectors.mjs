@@ -98,7 +98,8 @@ try {
     assert.equal((await openIntegration.innerText()).trim(), 'Connect Gmail')
     await page.getByText('Opens its page in Nessie, where you connect it.', { exact: true }).waitFor()
     // Nessie made the connector, not Gmail.
-    await page.getByTestId('app-setup-trust').getByText('Built into Nessie', { exact: true }).waitFor()
+    // The chip's own text also carries its sentence for assistive technology, so it is not an exact match.
+    await page.getByTestId('app-setup-trust').getByText('Built into Nessie').waitFor()
     assert.equal(await page.getByTestId('app-setup-trust').getByText('Made by Nessie').count(), 0)
     assert.equal(await page.getByText('stays visible before you connect', { exact: false }).count(), 0)
     await page.waitForTimeout(300)
