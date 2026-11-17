@@ -965,7 +965,7 @@
       "accessProblem": "Cette invitation n’a pas été envoyée",
       "contactAdministrator": "Demandez de l’aide à l’administrateur de votre organisation, puis réessayez.",
       "paymentRequired": "Régler le paiement des places",
-      "paymentRecovery": "Effectuez le paiement des places dans Crédits et facturation, puis renvoyez l’invitation. Pendant les 14 jours gratuits, le paiement couvre toutes les places actuelles ainsi que la nouvelle.",
+      "paymentRecovery": "Effectuez le paiement des places dans Crédits et facturation, puis renvoyez l’invitation. Pendant la période d’essai, le paiement couvre toutes les places existantes ainsi que la nouvelle.",
       "seatsFull": "Toutes les places sont occupées",
       "seatRecovery": "Annulez une invitation inutilisée pour libérer une place, ou contactez l’assistance pour en ajouter.",
       "supportRecovery": "Contactez l’assistance pour rétablir l’accès, puis réessayez d’envoyer l’invitation.",

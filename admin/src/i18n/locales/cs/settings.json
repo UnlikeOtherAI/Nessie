@@ -965,7 +965,7 @@
       "accessProblem": "Pozvánka nebyla odeslána",
       "contactAdministrator": "Požádejte správce organizace o pomoc a zkuste to znovu.",
       "paymentRequired": "Dokončete platbu za místa",
-      "paymentRecovery": "Dokončete platbu za místa v Kreditech a fakturaci a poté pozvánku odešlete znovu. Během 14 bezplatných dní platba pokrývá všechna stávající místa i to nové.",
+      "paymentRecovery": "Dokončete platbu za místa v sekci Kredity a fakturace a poté pozvánku odešlete znovu. Během zkušebního období platba pokryje všechna stávající místa i nové místo.",
       "seatsFull": "Všechna místa jsou obsazena",
       "seatRecovery": "Zrušte nepoužitou pozvánku, abyste uvolnili místo, nebo požádejte podporu o přidání míst.",
       "supportRecovery": "Požádejte podporu o obnovení přístupu a poté zkuste pozvánku znovu.",

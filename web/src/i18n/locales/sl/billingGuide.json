@@ -8,7 +8,8 @@
   "seats": {
     "title": "Mesta in povabila",
     "text": [
-      "Nove organizacije in tiste, ki preidejo z brezplačnega na plačljiv paket, dobijo 7 dni brezplačnih mest za trenutne člane. Povabilo nove osebe konča to obdobje: pred pošiljanjem vabila morajo biti plačana vsa mesta, tudi novo. Pri plačljivem paketu se novo mesto zaračuna ob pošiljanju vabila. Po plačilu zadržanega vabila ga pošljite znova. Sprejem se ne zaračuna ponovno."
+      "Nove organizacije in tiste, ki preidejo z brezplačnega na plačljiv paket, dobijo 7 dni brezplačnih mest za trenutne člane. Povabilo nove osebe konča to obdobje: pred pošiljanjem vabila morajo biti plačana vsa mesta, tudi novo. Pri plačljivem paketu se novo mesto zaračuna ob pošiljanju vabila. Po plačilu zadržanega vabila ga pošljite znova. Sprejem se ne zaračuna ponovno.",
+      "Če ponovno pošiljanje povabila zahteva plačilo, okno ostane odprto in pokaže naslednji korak. Lastnik ali skrbnik organizacije lahko odpre Krediti in obračunavanje, plača, se vrne in povabilo znova pošlje."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Obnovitev dostopa",
     "text": [
-      "Ko je potrebno ukrepanje, se pod zgornjo vrstico prikaže opomnik. Skrbniki obračunavanja vidijo podatke o plačilu in roke; drugi člani naj se obrnejo na skrbnika organizacije. Po roku nihče v organizaciji ne more uporabljati Nessie, dokler mesta niso plačana. Obračunavanje in odjava ostaneta dostopna. Plačajte, preverite znova in ponovite prvotno dejanje."
+      "Ko je potrebno ukrepanje, se pod zgornjo vrstico prikaže opomnik. Skrbniki obračunavanja vidijo podatke o plačilu in roke; drugi člani naj se obrnejo na skrbnika organizacije. Po roku nihče v organizaciji ne more uporabljati Nessie, dokler mesta niso plačana. Obračunavanje in odjava ostaneta dostopna. Plačajte, preverite znova in ponovite prvotno dejanje.",
+      "Tudi pri začasno ustavljenem dostopu lahko z odpiranjem ali osvežitvijo naslova ekipe pridete do obvestila ter Kreditov in obračunavanja."
     ]
   }
 }

@@ -8,7 +8,8 @@
   "seats": {
     "title": "Plaatsen en uitnodigingen",
     "text": [
-      "Nieuwe organisaties en organisaties die van gratis naar betaald gaan, krijgen 7 dagen gratis plaatsen voor hun huidige leden. Iemand nieuw uitnodigen beëindigt die periode: alle plaatsen, ook de nieuwe, moeten vóór het verzenden betaald zijn. Bij een betaald abonnement wordt de nieuwe plaats bij het verzenden in rekening gebracht. Verstuur een tegengehouden uitnodiging na betaling opnieuw. Accepteren leidt niet tot een tweede betaling."
+      "Nieuwe organisaties en organisaties die van gratis naar betaald gaan, krijgen 7 dagen gratis plaatsen voor hun huidige leden. Iemand nieuw uitnodigen beëindigt die periode: alle plaatsen, ook de nieuwe, moeten vóór het verzenden betaald zijn. Bij een betaald abonnement wordt de nieuwe plaats bij het verzenden in rekening gebracht. Verstuur een tegengehouden uitnodiging na betaling opnieuw. Accepteren leidt niet tot een tweede betaling.",
+      "Als het opnieuw versturen van een uitnodiging betaling vereist, blijft het venster open en toont het de volgende stap. Een organisatie-eigenaar of beheerder kan Tegoed en facturering openen, betalen en terugkeren om de uitnodiging opnieuw te versturen."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Toegang herstellen",
     "text": [
-      "Als er actie nodig is, verschijnt een herinnering onder de bovenbalk. Factuurbeheerders zien betalingsgegevens en deadlines; andere leden worden naar hun organisatiebeheerder verwezen. Na de deadline kan niemand in de organisatie Nessie gebruiken totdat de plaatsen betaald zijn. Facturering en afmelden blijven beschikbaar. Betaal, controleer opnieuw en herhaal uw oorspronkelijke actie."
+      "Als er actie nodig is, verschijnt een herinnering onder de bovenbalk. Factuurbeheerders zien betalingsgegevens en deadlines; andere leden worden naar hun organisatiebeheerder verwezen. Na de deadline kan niemand in de organisatie Nessie gebruiken totdat de plaatsen betaald zijn. Facturering en afmelden blijven beschikbaar. Betaal, controleer opnieuw en herhaal uw oorspronkelijke actie.",
+      "Ook bij gepauzeerde toegang kun je via het openen of vernieuwen van het teamadres de melding en Tegoed en facturering bereiken."
     ]
   }
 }

@@ -8,7 +8,8 @@
   "seats": {
     "title": "Kursi dan undangan",
     "text": [
-      "Organisasi baru dan yang beralih dari gratis ke berbayar mendapat kursi gratis selama 7 hari untuk anggota saat ini. Mengundang orang baru mengakhiri periode tersebut: semua kursi, termasuk yang baru, harus dibayar sebelum undangan dikirim. Pada paket berbayar, kursi baru ditagih saat undangan dikirim. Setelah membayar undangan yang ditahan, kirim ulang. Penerimaan undangan tidak dikenai biaya lagi."
+      "Organisasi baru dan yang beralih dari gratis ke berbayar mendapat kursi gratis selama 7 hari untuk anggota saat ini. Mengundang orang baru mengakhiri periode tersebut: semua kursi, termasuk yang baru, harus dibayar sebelum undangan dikirim. Pada paket berbayar, kursi baru ditagih saat undangan dikirim. Setelah membayar undangan yang ditahan, kirim ulang. Penerimaan undangan tidak dikenai biaya lagi.",
+      "Jika pengiriman ulang undangan memerlukan pembayaran, dialog tetap terbuka dan menampilkan langkah berikutnya. Pemilik atau administrator organisasi dapat membuka Kredit dan penagihan, membayar, lalu kembali untuk mengirim ulang undangan."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Memulihkan akses",
     "text": [
-      "Saat tindakan diperlukan, pengingat muncul di bawah bilah atas. Pengelola penagihan melihat rincian pembayaran dan tenggat; anggota lain diminta menghubungi administrator organisasi. Setelah tenggat, tak seorang pun di organisasi dapat memakai Nessie sampai kursi dibayar. Penagihan dan keluar tetap tersedia. Selesaikan pembayaran, periksa lagi, lalu ulangi tindakan awal."
+      "Saat tindakan diperlukan, pengingat muncul di bawah bilah atas. Pengelola penagihan melihat rincian pembayaran dan tenggat; anggota lain diminta menghubungi administrator organisasi. Setelah tenggat, tak seorang pun di organisasi dapat memakai Nessie sampai kursi dibayar. Penagihan dan keluar tetap tersedia. Selesaikan pembayaran, periksa lagi, lalu ulangi tindakan awal.",
+      "Meski akses dijeda, membuka atau memuat ulang alamat tim tetap memungkinkan Anda mengakses pemberitahuan serta Kredit dan penagihan."
     ]
   }
 }
