@@ -424,6 +424,10 @@ export const registerAuthLoginRoute = (
               }
             : {}),
         })
+        // The saved language is read beside the session's own UOA reads, not
+        // after them. A failed settings read must not prevent sign-in.
+        const readSavedLocale = () => readUoaLocale(uoaSession!.accessToken).catch(() => undefined)
+        const savedLocale = uoaSession && !body.locale ? readSavedLocale() : undefined
         const me = MeResponseSchema.parse(
           await buildMeResponse(prisma, sessionUser, session.claims, config,
             { assuranceResolver: deps.uoaAssuranceResolver }),
@@ -431,7 +435,8 @@ export const registerAuthLoginRoute = (
         if (uoaSession) {
           // Save the pre-login choice only after the identity and team have
           // passed every login guard. A rejected callback must not mutate
-          // the person's ecosystem-wide setting.
+          // the person's ecosystem-wide setting. The staged cookie lets the
+          // signed-in client retry a failed write.
           if (body.locale) {
             try {
               await writeUoaLocale(uoaSession.accessToken, body.locale)
@@ -441,14 +446,9 @@ export const registerAuthLoginRoute = (
             }
           }
           if (!uoaLocale) {
-            try {
-              const savedLocale = await readUoaLocale(uoaSession.accessToken)
-              const parsedLocale = UserPreferencesSchema.shape.language.safeParse(savedLocale)
-              if (parsedLocale.success) uoaLocale = parsedLocale.data
-            } catch {
-              // A failed settings read must not prevent sign-in. The staged
-              // cookie lets the signed-in client retry a failed write.
-            }
+            const parsedLocale = UserPreferencesSchema.shape.language.safeParse(
+              await (savedLocale ?? readSavedLocale()))
+            if (parsedLocale.success) uoaLocale = parsedLocale.data
           }
         }
         if (uoaLocale) {
