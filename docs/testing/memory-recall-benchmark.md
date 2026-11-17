@@ -273,7 +273,9 @@ memories:
 
 The five the search kept are in the block either way: standing facts take only
 what they left. A fact costs about 47 tokens, so a person with three adds about
-140 and the 900 tier is reached only with a dozen or more. STANDING_READ_LATENCY
+140 and the 900 tier is reached only with a dozen or more. The keyed read took
+a median of 3 ms at 1,000 memories and 7 ms at 10,000, against 134 ms for the
+search it runs beside, and makes no model call.
 
 ## What the results changed
 

@@ -8,6 +8,8 @@ import type { Pool } from 'pg'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { buildMemoryContext, recallMemories, retrieveRunRecall } from '../../src/run/execute/memory.js'
 import { isStandingFact } from '../../src/run/execute/standing-facts.js'
+import { buildRunMemoryConsolidationJobPayload, executeRunMemoryConsolidationJob }
+  from '../../src/run/memory-consolidation.js'
 import { askerPayload, devRoom, paHome, roomRun, vector, withSeed, type Room, type Seed } from './memory-gating-fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -166,5 +168,53 @@ runDatabaseTest('a search the person asked for returns what it found, not their 
       { requestedBy: { messageId: randomUUID(), userId: s.devId } as never, standingFacts: true },
     )
     assert.deepEqual(found.standing, { facts: [], lineages: [] })
+  })
+})
+
+runDatabaseTest('said in passing, filed by the real consolidation job, and loaded when the same person asks again', async (t) => {
+  await withSeed(t, async (prisma, pool, s) => {
+    await crowdTheSearch(pool, s)
+    // A completed run in the developers room: the developer asked for one thing and mentioned another.
+    const thread = await prisma.thread.create({ data: { channelId: s.devRoomId, title: 'standing' } })
+    const asked = await prisma.message.create({ data: { createdAt: new Date(Date.now() - 60_000), role: 'user',
+      content: 'Move the review notes into the Horizon folder. I collect my kids every day, so I am away from 15:00 to 17:00.',
+      threadId: thread.id, userId: s.devId } })
+    const run = await prisma.run.create({ data: { agentId: s.agentId, finishedAt: new Date(), status: 'completed',
+      threadId: thread.id, triggerMessageId: asked.id } })
+    await prisma.message.create({ data: { agentId: s.agentId, clientMessageId: `run-reply:${run.id}`,
+      content: 'Moved.', role: 'assistant', threadId: thread.id } })
+    const task = await prisma.task.create({ data: { agentId: s.agentId, organizationId: s.organizationId,
+      projectId: s.projectId, runId: run.id, title: 'standing' } })
+    await executeRunMemoryConsolidationJob({
+      // The one answer the extraction call gives: the fact as a memory of its own, about its speaker.
+      candidateExtractor: async () => ({ candidates: [{ about: 'availability', importance: 0.6, kind: 'knowledge',
+        content: 'Is away from 15:00 to 17:00 every day to collect their children.', sourceMessageIds: [asked.id],
+        subject: 'person' }] }),
+      captureConfig: { modelClient: { embed: async () => elsewhere(),
+        embedMany: async (texts: string[]) => texts.map(elsewhere), embeddingModel: 'test-embedding' } as never, pool },
+      learnedMemory: null,
+      prisma,
+    }, buildRunMemoryConsolidationJobPayload({
+      actorContext: {
+        actionContext: { agentId: s.agentId, channelId: s.devRoomId, effectiveUserId: s.devId, requestId: randomUUID(),
+          teamId: s.teamId, threadId: thread.id },
+        actor: { actorId: s.devId, actorType: 'user', roles: ['member'] },
+        tenant: { channelId: s.devRoomId, organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
+      },
+      agentId: s.agentId, runId: run.id, taskId: task.id, threadId: thread.id,
+    } as never))
+    const filed = (await pool.query(
+      `SELECT id::text AS id, audience_type::text AS audience_type, audience_id::text AS audience_id, metadata
+       FROM thoughts WHERE organization_id = $1 AND metadata->>'subject' = 'person'`, [s.organizationId])).rows as
+      Array<{ audience_id: string; audience_type: string; id: string; metadata: Record<string, unknown> }>
+    assert.equal(filed.length, 1)
+    assert.deepEqual([filed[0]!.audience_type, filed[0]!.audience_id], ['channel', s.devRoomId], 'it stays with its room')
+    assert.equal(filed[0]!.metadata['subject_user_id'], s.devId)
+
+    const recalled = await recallAs(prisma, pool, s, devRoom(s), s.devId)
+    assert.deepEqual(standingIds(recalled), [filed[0]!.id])
+    assert.match(buildMemoryContext({ memories: recalled.memories }).text ?? '',
+      /About the person asking: Is away from 15:00 to 17:00 every day to collect their children\./u)
+    assert.deepEqual(standingIds(await recallAs(prisma, pool, s, devRoom(s), s.ceoId)), [])
   })
 })
