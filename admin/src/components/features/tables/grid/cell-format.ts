@@ -237,3 +237,19 @@ export const parseCellInput = (
 
 /** A link's address, with a scheme when the cell holds a bare domain. */
 export const linkHref = (value: string): string => /^[a-z][a-z0-9+.-]*:/i.test(value) ? value : `https://${value}`
+
+/**
+ * A cell's text on the clipboard: what pastes back into the same column
+ * unchanged, here or in a spreadsheet. Dates go as `YYYY-MM-DD`, a choice by
+ * its label, Yes/No in the reader's words.
+ */
+export const copyText = (
+  column: GridColumn, value: TableCellValue | undefined, yesNo: { yes: string; no: string },
+): string => {
+  if (value === null || value === undefined) return ''
+  switch (columnType(column)) {
+    case 'boolean': return value === true ? yesNo.yes : yesNo.no
+    case 'enum': return choiceLabel(column, String(value))
+    default: return String(value)
+  }
+}
