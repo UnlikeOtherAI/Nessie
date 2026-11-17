@@ -54,7 +54,8 @@
       "Per impedire a ogni team di cambiarlo per conto proprio, attiva anche <strong>Blocca IA sui computer delle persone per ogni team</strong>."
     ],
     "after": [
-      "La riga sotto, con il nome del team in cui stai lavorando, lo imposta solo per quel team. Per impostarlo per un altro team, passa prima a quel team. Un team non può attivare ciò che l’organizzazione ha disattivato, e quando l’organizzazione blocca l’impostazione, la riga del team non viene mostrata."
+      "La riga sotto, con il nome del team in cui stai lavorando, lo imposta solo per quel team. Per impostarlo per un altro team, passa prima a quel team. Un team non può attivare ciò che l’organizzazione ha disattivato, e quando l’organizzazione blocca l’impostazione, la riga del team non viene mostrata.",
+      "Se Nessie non riesce a verificare l’impostazione, l’interruttore viene nascosto. Riprova dalla stessa riga."
     ]
   },
   "plan": {

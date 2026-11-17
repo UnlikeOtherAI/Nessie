@@ -54,7 +54,8 @@
       "For å hindre at hvert team endrer det for seg selv, slå også på <strong>Lås KI på folks egne maskiner for alle team</strong>."
     ],
     "after": [
-      "Raden under, oppkalt etter teamet du jobber i, setter det bare for det teamet. For å sette det for et annet team må du først bytte til det teamet. Et team kan ikke slå på det organisasjonen slo av, og når organisasjonen låser innstillingen, vises ikke teamets rad."
+      "Raden under, oppkalt etter teamet du jobber i, setter det bare for det teamet. For å sette det for et annet team må du først bytte til det teamet. Et team kan ikke slå på det organisasjonen slo av, og når organisasjonen låser innstillingen, vises ikke teamets rad.",
+      "Hvis Nessie ikke kan kontrollere innstillingen, skjules bryteren. Prøv igjen fra samme rad."
     ]
   },
   "plan": {

@@ -54,7 +54,8 @@
       "Et ükski meeskond ei muudaks seda enda jaoks, lülita sisse ka <strong>Lukusta tehisintellekt inimeste enda arvutites kõigi meeskondade jaoks</strong>."
     ],
     "after": [
-      "Selle all olev rida, mis on nimetatud meeskonna järgi, kus sa töötad, seab selle ainult sellele meeskonnale. Teise meeskonna jaoks seadmiseks vaheta esmalt sellele meeskonnale. Meeskond ei saa sisse lülitada seda, mida organisatsioon välja lülitas, ja kui organisatsioon seade lukustab, meeskonna rida ei kuvata."
+      "Selle all olev rida, mis on nimetatud meeskonna järgi, kus sa töötad, seab selle ainult sellele meeskonnale. Teise meeskonna jaoks seadmiseks vaheta esmalt sellele meeskonnale. Meeskond ei saa sisse lülitada seda, mida organisatsioon välja lülitas, ja kui organisatsioon seade lukustab, meeskonna rida ei kuvata.",
+      "Kui Nessie ei saa sätet kontrollida, peidetakse lüliti. Proovi samal real uuesti."
     ]
   },
   "plan": {
