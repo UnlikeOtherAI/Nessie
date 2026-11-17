@@ -1,5 +1,9 @@
 # Member management browser evaluation
 
+The current-team journey also verifies a seat-payment refusal on Resend in both
+team and organisation rosters at desktop and phone widths: the dialog stays open,
+no sent toast appears, and only a billing manager gets the recovery doorway.
+
 The current-team journey also submits an invitation against a fixed seat cap.
 On desktop and phone the refusal keeps the draft, explains the limit and lets a
 billing manager open Credits and billing. The same journey covers missing card setup and an outstanding seat payment, with separate wording. A member without billing access sees only a neutral request to contact their administrator. Card and payment details are hidden. Organisation billing authority also applies when inviting into another team in the same organisation; the selected team does not narrow that financial authority.

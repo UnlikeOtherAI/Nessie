@@ -7,8 +7,9 @@ import { Notice } from '../../primitives/Notice'
 import { BillingSupportLink } from '../billing/BillingSupportLink'
 
 export const isSeatBillingError = (error: unknown): error is ApiClientError =>
-  error instanceof ApiClientError && error.status === 409 &&
-    (error.code === 'SEAT_CAPACITY_EXCEEDED' || error.code === 'SEAT_PAYMENT_REQUIRED')
+  error instanceof ApiClientError && (
+    (error.status === 409 && error.code === 'SEAT_CAPACITY_EXCEEDED')
+    || ([402, 409].includes(error.status) && error.code === 'SEAT_PAYMENT_REQUIRED'))
 
 export const MemberSeatNotice = ({ error, onClose }: {
   error: ApiClientError; onClose: () => void
