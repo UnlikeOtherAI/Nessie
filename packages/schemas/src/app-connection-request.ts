@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { AppAuthMethodSchema, AppTrustLevelSchema } from './apps.js'
+import { AppTrustStateSchema } from './app-trust.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /** Content-free socket invalidation; the presenter supplies all viewer-scoped state. */
@@ -86,19 +87,49 @@ export const AppStoreSafePresentationSchema = z.object({
 }).strict()
 export type AppStoreSafePresentation = z.infer<typeof AppStoreSafePresentationSchema>
 
-/** Server-derived candidate presentation for a first-party App setup card. */
-export const AppSetupCardCandidateSchema = AppStoreSafePresentationSchema
+/**
+ * Server-derived candidate presentation for a first-party App setup card. The
+ * presenter computes `trust` live from the current catalogue row, with the same
+ * `appTrustState` the Apps page uses; the durable consent snapshot never holds it.
+ */
+export const AppSetupCardCandidateSchema = AppStoreSafePresentationSchema.extend({
+  trust: AppTrustStateSchema,
+}).strict()
 export type AppSetupCardCandidate = z.infer<typeof AppSetupCardCandidateSchema>
 
 /** Read-only catalogue search accepted from a model. */
 export const AppSearchToolInputSchema = z.object({
   query: z.string().trim().min(1).max(500),
   limit: z.number().int().min(1).max(10).optional(),
+  /** The agent found no supported app that fits: check the wider, unreviewed catalogue. */
+  includeUnreviewed: z.boolean().optional(),
 }).strict()
 export type AppSearchToolInput = z.infer<typeof AppSearchToolInputSchema>
 
+/**
+ * Why `app_search` may offer an app, first match wins: the person already has
+ * it connected, Nessie made or reviewed it, it is the organisation's own, or
+ * none of those and a helper confirmed its maker publishes it.
+ */
+export const AppSearchSupportSchema = z.enum([
+  'connected',
+  'nessie_made',
+  'nessie_reviewed',
+  'organisation',
+  'not_reviewed',
+])
+export type AppSearchSupport = z.infer<typeof AppSearchSupportSchema>
+
+/** One app as the agent sees it: the safe presentation, with `support` in place of the raw trust level. */
+export const AppSearchResultSchema = AppStoreSafePresentationSchema.omit({ trustLevel: true }).extend({
+  support: AppSearchSupportSchema,
+}).strict()
+export type AppSearchResult = z.infer<typeof AppSearchResultSchema>
+
 export const AppSearchToolOutputSchema = z.object({
-  apps: z.array(AppStoreSafePresentationSchema).max(10),
+  apps: z.array(AppSearchResultSchema).max(10),
+  /** Server-written guidance on what this result is and what to do next. */
+  note: z.string(),
 }).strict()
 export type AppSearchToolOutput = z.infer<typeof AppSearchToolOutputSchema>
 

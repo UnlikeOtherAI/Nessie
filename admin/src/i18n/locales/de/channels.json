@@ -625,6 +625,7 @@
       "manageAccess": "App-Zugriff verwalten",
       "connectionDetails": "Verbindungsdetails",
       "readyToConnect": "Bereit zum Verbinden",
+      "otherApps": "Apps von Drittanbietern, die uns dabei helfen könnten",
       "recoveryTitle": "App-Zugriff wiederherstellen",
       "reconnect": "{{name}} erneut verbinden",
       "resume": "Fortsetzen und nachholen",
