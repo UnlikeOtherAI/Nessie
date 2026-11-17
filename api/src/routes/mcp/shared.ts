@@ -9,6 +9,7 @@ import type { AppConfig } from '../../lib/server-context.js'
 import type { RealtimeHub } from '../types.js'
 import type { RateLimiter } from '../../services/rate-limit.js'
 import {
+  ConnectionFieldsError,
   McpCatalogError,
   MCP_CATALOG_ERROR_CODES,
   McpCredentialError,
@@ -118,6 +119,11 @@ export const JsonRecordSchema = z.record(z.string(), z.unknown())
  * re-throw to surface as a 500 via the Fastify error handler).
  */
 export const sendMcpError = (reply: FastifyReply, error: unknown): boolean => {
+  // Which connection details are wrong and why, never the values themselves.
+  if (error instanceof ConnectionFieldsError) {
+    sendApiError(reply, 400, 'CONNECTION_FIELDS_INVALID', error.message, undefined, { connectionFields: error.issues })
+    return true
+  }
   if (error instanceof AgentToolPolicyError) {
     const status =
       error.code === AGENT_TOOL_POLICY_ERROR_CODES.AGENT_NOT_FOUND

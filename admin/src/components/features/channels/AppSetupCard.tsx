@@ -1,6 +1,9 @@
 import { Skeleton } from '../../primitives/Skeleton'
 import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
-import { ODOO_CATALOG_ID, AppSetupCardSchema, isAppConnectionFailureCode, type AppSetupCardPresenter } from '@nessie/schemas'
+import {
+  ODOO_CATALOG_ID, AppSetupCardSchema, isAppConnectionFailureCode,
+  type AppSetupCardPresenter, type ConnectionFieldValues,
+} from '@nessie/schemas'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -15,13 +18,12 @@ import {
 } from '../../../facades/app-connection-requests/hooks'
 import { createAppConnectAuthorizationLauncher } from '../../../facades/apps/connect-hooks'
 import { AppConnectionGuide } from '../apps/AppConnectionGuide'
-import { appText } from '../../../i18n/apps'
+import { connectionFieldErrorsFrom } from '../apps/connection-field-copy'
 import { AppIcon } from '../apps/AppIcon'
 import { AppTrustBadge } from '../apps/AppTrustBadge'
 import { appTrustBadge } from '../apps/app-trust'
 import { Pill, type PillTone } from '../../primitives/Pill'
-import { FormField } from '../../shared/FormField'
-import { Input } from '../../shared/FormControls'
+import { AppSetupKeyForm, AppSetupSignInFields } from './AppSetupConnectionForms'
 import {
   AppSetupFailureNote,
   AppSetupOwnAppForm,
@@ -71,6 +73,8 @@ export const AppSetupCard = ({
   const chooseResource = useChooseAppConnectionResource()
   const openRoute = useOpenRoute()
   const [secretFailed, setSecretFailed] = useState(false)
+  // Kept beyond the mutation's reset, so a refused address is named beside its field.
+  const [secretRefusal, setSecretRefusal] = useState<unknown>(null)
   const [blockedAuthorizationUrl, setBlockedAuthorizationUrl] = useState<string | null>(null)
   const launcher = useMemo(
     () => createAppConnectAuthorizationLauncher(window),
@@ -86,10 +90,12 @@ export const AppSetupCard = ({
     }
   }
 
-  const connect = (catalogEntryId: string) => {
+  const connect = (catalogEntryId: string, connectionFields?: ConnectionFieldValues) => {
     if (!requestId) return
     setBlockedAuthorizationUrl(null)
-    begin.mutate({ catalogEntryId, requestId }, { onSuccess: openSignIn })
+    begin.mutate({ catalogEntryId, requestId,
+      ...(connectionFields ? { connectionFields: { ...connectionFields } } : {}) },
+      { onSuccess: openSignIn })
   }
 
   return (
@@ -107,15 +113,23 @@ export const AppSetupCard = ({
         setBlockedAuthorizationUrl(null)
         // Saving the client starts the sign-in; the secret is dropped from
         // the mutation as soon as it settles.
-        submitClient.mutate({ ...client, requestId }, { onSettled: () => submitClient.reset(), onSuccess: openSignIn })
+        submitClient.mutate({ ...client, requestId,
+          ...(client.connectionFields ? { connectionFields: { ...client.connectionFields } } : {}) },
+        { onSettled: () => submitClient.reset(), onSuccess: openSignIn })
       }}
       onResource={(resourceId) => requestId && chooseResource.mutate({ requestId, resourceId })}
       onResume={() => requestId && recoveryAction.mutate({ requestId, action: 'resume' })}
-      onSecret={(secret) => {
+      onSecret={(secret, connectionFields) => {
         setSecretFailed(false)
-        if (requestId) recoveryAction.mutate({ requestId, action: 'secret', secret },
-          { onError: () => setSecretFailed(true), onSettled: () => recoveryAction.reset() })
+        setSecretRefusal(null)
+        if (requestId) recoveryAction.mutate({ requestId, action: 'secret', secret,
+          ...(connectionFields ? { connectionFields: { ...connectionFields } } : {}) },
+          {
+            onError: (error) => { setSecretFailed(true); setSecretRefusal(error) },
+            onSettled: () => recoveryAction.reset(),
+          })
       }}
+      secretRefusal={secretRefusal}
       requestId={requestId}
       unavailable={request.isError}
       blockedAuthorizationUrl={blockedAuthorizationUrl}
@@ -125,7 +139,7 @@ export const AppSetupCard = ({
 
 export const AppSetupCardView = ({
   card,
-  actionPending, actionError, onClient, onResource, onResume, onSecret,
+  actionPending, actionError, onClient, onResource, onResume, onSecret, secretRefusal,
   blockedAuthorizationUrl,
   connectingCatalogEntryId,
   onConnect,
@@ -136,24 +150,27 @@ export const AppSetupCardView = ({
   card: AppSetupCardPresenter | undefined
   actionPending?: boolean
   actionError?: boolean
-  onClient?: (client: { clientId: string; clientSecret: string }) => void
+  onClient?: (client: { clientId: string; clientSecret: string; connectionFields?: ConnectionFieldValues }) => void
   onResource?: (resourceId: string) => void
   onResume?: () => void
-  onSecret?: (secret: string) => void
+  onSecret?: (secret: string, connectionFields: ConnectionFieldValues | undefined) => void
+  /** The server's answer to the last key submission, when it refused one. */
+  secretRefusal?: unknown
   blockedAuthorizationUrl?: string | null
   connectingCatalogEntryId?: string
-  onConnect?: (catalogEntryId: string) => void
+  onConnect?: (catalogEntryId: string, connectionFields?: ConnectionFieldValues) => void
   /** A built-in app connects on its Integrations page; this opens it. */
   onOpenIntegration?: (path: string) => void
   requestId?: string
   unavailable: boolean
 }) => {
   const { t } = useTranslation('channels')
-  const { t: commonT } = useTranslation('common')
-  const [secret, setSecret] = useState('')
-  const [secretError, setSecretError] = useState('')
   const [showOtherApps, setShowOtherApps] = useState(false)
-  useTranscriptRowRetention(Boolean(secret) || Boolean(actionPending))
+  // Where an OAuth app at the customer's own address signs in: asked when its
+  // Connect is pressed, and kept for its own-client form if one is needed.
+  const [signInFieldsFor, setSignInFieldsFor] = useState<string | null>(null)
+  const [fieldValues, setFieldValues] = useState<Record<string, string>>({})
+  useTranscriptRowRetention(Boolean(actionPending))
   if (!requestId) return null
   if (unavailable) {
     return (
@@ -174,10 +191,15 @@ export const AppSetupCardView = ({
     ?? card.candidates.find((candidate) => candidate.trust === 'made') ?? card.candidates[0]
   const otherApps = card.candidates.filter((candidate) => candidate !== leadApp)
   const shownApps = showOtherApps ? [...(leadApp ? [leadApp] : []), ...otherApps] : leadApp ? [leadApp] : []
-  const needsOdooSetup = card.status === 'needs_secret' && selectedApp?.catalogEntryId === ODOO_CATALOG_ID
-  const detail = needsOdooSetup ? null : card.detail || (card.status === 'offered'
+  const signInApp = card.candidates.find((candidate) => candidate.catalogEntryId === signInFieldsFor)
+  const refusedFields = card.status === 'needs_secret'
+    ? connectionFieldErrorsFrom(secretRefusal, selectedApp?.connectionFields ?? [], app) : null
+  const detail = card.detail || (card.status === 'offered'
     ? t('child.appSetup.offeredDetail', { name: card.agent.name, scope: card.scope?.label ?? t('child.appSetup.noScope') })
     : card.status === 'expired' ? t('child.appSetup.expiredDetail')
+      // Waiting for the person: say what the form below asks for, not that something is updating.
+      : card.status === 'needs_secret' ? t(selectedApp?.connectionFields?.length
+        ? 'child.appSetup.needsKeyAndAddressDetail' : 'child.appSetup.needsKeyDetail', { app })
       : card.status === 'needs_client' ? t('child.appSetup.needsOwnAppDetail', { app })
         : card.status === 'failed' && failure === 'oauth_probe_failed' ? null
           : card.status === 'failed' && failure ? t('child.appSetup.failedFixableDetail')
@@ -206,7 +228,7 @@ export const AppSetupCardView = ({
           })}
         </p>
       ) : null}
-      {actionError ? <p className="mt-2 text-sm text-[color:var(--danger)]" role="alert">
+      {actionError && !refusedFields ? <p className="mt-2 text-sm text-[color:var(--danger)]" role="alert">
         {t(card.recovery ? 'child.appSetup.actionFailed' : 'child.appSetup.failedDetail')}
       </p> : null}
       {failure ? <AppSetupFailureNote app={app} code={failure} /> : null}
@@ -266,7 +288,10 @@ export const AppSetupCardView = ({
                   disabled={Boolean(connectingCatalogEntryId) || actionPending}
                   onClick={(event) => {
                     event.stopPropagation()
-                    onConnect(candidate.catalogEntryId)
+                    // A sign-in at the customer's own address needs to know where first.
+                    if (candidate.authMethod === 'oauth2' && candidate.connectionFields?.length && card.action === 'begin') {
+                      setSignInFieldsFor(candidate.catalogEntryId)
+                    } else onConnect(candidate.catalogEntryId)
                   }}
                   type="button"
                 >
@@ -291,10 +316,22 @@ export const AppSetupCardView = ({
           <span className="text-xs font-semibold">{t('child.appSetup.otherApps')}</span>
         </button>
       ) : null}
+      {signInApp && onConnect && card.action === 'begin' ? (
+        <AppSetupSignInFields
+          appName={signInApp.displayName}
+          fields={signInApp.connectionFields ?? []}
+          onChange={(key, value) => setFieldValues((current) => ({ ...current, [key]: value }))}
+          onSubmit={(values) => onConnect(signInApp.catalogEntryId, values)}
+          pending={Boolean(connectingCatalogEntryId) || Boolean(actionPending)}
+          values={fieldValues}
+        />
+      ) : null}
       {/* What the app needs from the person comes after the app it is for. */}
       {card.status === 'needs_client' && card.redirectUri ? <AppSetupRedirectUri value={card.redirectUri} /> : null}
       {card.status === 'needs_client' && onClient ? (
-        <AppSetupOwnAppForm agentName={card.agent.name} onSubmit={onClient} pending={Boolean(actionPending)} />
+        <AppSetupOwnAppForm agentName={card.agent.name} appName={app}
+          connectionFields={selectedApp?.connectionFields ?? []} initialFieldValues={fieldValues}
+          onSubmit={onClient} pending={Boolean(actionPending)} />
       ) : null}
       {card.status === 'selecting_resources' && onResource && (card.resources?.length ?? 0) > 0 ? (
         <AppSetupResources
@@ -310,27 +347,12 @@ export const AppSetupCardView = ({
           {t(actionPending ? 'child.appSetup.resuming' : 'child.appSetup.resume')}
         </button>
       ) : null}
-      {needsOdooSetup ? (
-        <div className="mt-3 grid justify-items-start gap-2" data-testid="odoo-app-setup-doorway">
-          <AppConnectionGuide appSlug="odoo" />
-          <Link className="admin-button admin-button-primary" to="/admin/apps/odoo?connect=true">
-            {appText('connect.connectTitle', { name: 'Odoo' })}
-          </Link>
-        </div>
-      ) : card.status === 'needs_secret' && onSecret ? (
-        <form className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto]" noValidate onSubmit={(event) => {
-          event.preventDefault(); event.stopPropagation()
-          if (!secret.trim()) { setSecretError(commonT('required')); return }
-          setSecretError(''); const value = secret; setSecret(''); onSecret(value)
-        }}>
-          <FormField className="min-w-0" error={secretError} label={t('child.appSetup.apiKey')} required>
-            <Input type="password" autoComplete="off" value={secret}
-              onChange={(event) => { setSecretError(''); setSecret(event.target.value) }} disabled={actionPending} required />
-          </FormField>
-          <button type="submit" className="admin-button admin-button-primary self-end" disabled={actionPending}>
-            {t('child.appSetup.saveKey')}
-          </button>
-        </form>
+      {card.status === 'needs_secret' && onSecret ? (
+        <>
+          {selectedApp?.catalogEntryId === ODOO_CATALOG_ID ? <AppConnectionGuide appSlug="odoo" /> : null}
+          <AppSetupKeyForm appName={app} fields={selectedApp?.connectionFields ?? []} onSubmit={onSecret}
+            pending={Boolean(actionPending)} refusedFields={refusedFields} />
+        </>
       ) : null}
       {blockedAuthorizationUrl ? (
         <div

@@ -1,8 +1,9 @@
 # Supported apps: the 100 services and API-first apps
 
-Status: plan, 2026-11-17. The first part of step 1 is built: the API app
-engine with Brave Search and Discord ([API apps](../../standards/api-apps.md)).
-Nothing else here is built. The per-service decisions are in
+Status: plan, 2026-11-17. Step 1 is built: the API app engine, connection
+fields (Odoo moved onto them), Basic, OAuth and credential-in-the-address
+sign-in, nested bodies, and Brave Search, Discord, Freshdesk, Zendesk and
+Telegram ([API apps](../../standards/api-apps.md)). Nothing else here is built. The per-service decisions are in
 [services.md](services.md); the list as supplied is [services.json](services.json).
 
 ## Table of Contents
@@ -179,12 +180,16 @@ account work at each vendor, not code.
 ## Order of work
 
 1. API app engine: schema, executor, effects with approval, connection
-   fields, seed, and three definitions that cover the shapes: Brave Search
-   (key, read only), Freshdesk (subdomain and key), Discord (bot token, read
-   and write). Built: the definition package, the executor, the `api`
-   provider, the `write` effect with its approval rule, the seed, Brave
-   Search and Discord. Still to build: connection fields and Freshdesk.
-2. The other twelve API definitions, in parallel.
+   fields, seed, and definitions that cover the shapes. Built in two
+   tranches: the definition package, the executor, the `api` provider, the
+   `write` effect with its approval rule, the seed, connection fields with
+   Odoo moved onto them, Basic, OAuth and credential-in-the-address sign-in,
+   nested bodies and lists, and five definitions: Brave Search (key, read
+   only), Discord (bot token), Freshdesk (subdomain, Basic), Zendesk
+   (subdomain, OAuth) and Telegram (token in the address). Still open: an
+   own-client form in the Apps connect dialog (the chat card has one), and
+   choosing a resource after an API app's sign-in.
+2. The other ten API definitions, in parallel.
 3. Built-in rows and their connect routing.
 4. Connector curation in the catalogue repository, by category, and endpoint
    templates.

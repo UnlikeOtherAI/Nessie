@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Conectori oficiali",
-    "intro": "Nessie oferă conectori oficiali pentru unele servicii. Îi puteți găsi și gestiona în <strong>Apps</strong>; acești pași acoperă Odoo, Google Analytics, Brave Search și Discord.",
+    "intro": "Nessie oferă conectori oficiali pentru unele servicii. Îi puteți găsi și gestiona în <strong>Apps</strong>; acești pași acoperă Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk și Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Conectează un cont Odoo pentru ca un agent să poată citi înregistrări precum contacte, produse și comenzi de vânzare. Conexiunea este doar pentru citire, iar accesul respectă permisiunile contului Odoo.",
@@ -183,6 +183,42 @@
         "Nessie verifică cheia cu o singură cerere către Discord. Când verificarea reușește, conexiunea este pregătită pentru publicul ales."
       ],
       "goodToKnow": "Înainte să publice un mesaj, agentul vă întreabă în conversație, iar mesajul este publicat doar după ce îl aprobați. Se aplică indiferent de setările de aprobare ale agentului. Introduceți cheia doar în formularul mascat, niciodată într-o conversație. O conexiune personală poate fi folosită în conversațiile dvs. de agenții cu care vorbiți, cu excepția cazului în care accesul le este refuzat. O conexiune de proiect sau canal poate fi folosită doar de agenții care lucrează acolo, după ce primesc acces în <strong>Agents with access</strong>. În <strong>Accounts</strong>, puteți reconecta, reîmprospăta sau deconecta contul."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Conectați un cont Freshdesk pentru ca un agent să poată citi tichete, conversațiile lor și contacte, să răspundă clienților și să adauge note private.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați Freshdesk. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "Pregătiți subdomeniul Freshdesk: prima parte a adresei dvs., de exemplu yourcompany în yourcompany.freshdesk.com. Copiați cheia API din setările profilului Freshdesk. Agentul lucrează cu permisiunile utilizatorului Freshdesk a cărui cheie o folosiți.",
+      "steps": [
+        "Alegeți <strong>Add the key</strong>.",
+        "Introduceți <strong>Freshdesk subdomain</strong>. Lipiți cheia în <strong>API key or token</strong>. Selectați <strong>Save key</strong>.",
+        "Nessie verifică cheia cu o singură cerere către Freshdesk. Când verificarea reușește, conexiunea este pregătită pentru publicul ales."
+      ],
+      "goodToKnow": "Înainte să răspundă unui client sau să adauge o notă, agentul vă întreabă în conversație și nu se trimite nimic până nu aprobați. O cheie Freshdesk este personală: la o conexiune de proiect sau canal, fiecare persoană o adaugă pe a sa. Introduceți cheia doar în formularul mascat, niciodată într-o conversație."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Conectați un cont Zendesk pentru ca un agent să poată citi și căuta tichete, comentariile lor și utilizatori și să adauge unui tichet un răspuns public sau o notă internă.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați Zendesk. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "Pregătiți subdomeniul Zendesk: prima parte a adresei dvs., de exemplu yourcompany în yourcompany.zendesk.com. Zendesk vă autentifică prin OAuth. Dacă Nessie cere propriul dvs. client OAuth, un administrator Zendesk îl creează în Admin Center, la Apps and integrations → APIs → OAuth clients, cu adresa de redirecționare afișată de Nessie.",
+      "steps": [
+        "Introduceți <strong>Zendesk subdomain</strong> și alegeți <strong>Connect Zendesk</strong>.",
+        "Autentificați-vă în Zendesk în fereastra care se deschide și permiteți accesul. Când Zendesk vă trimite înapoi, conexiunea este gata.",
+        "Dacă Nessie are nevoie de propriul dvs. client OAuth, conectați-vă dintr-o conversație: când un agent oferă Zendesk, alegeți <strong>Connect Zendesk</strong>, introduceți subdomeniul, alegeți <strong>Continue to Zendesk sign-in</strong>, apoi introduceți identificatorul și secretul clientului."
+      ],
+      "goodToKnow": "Înainte să adauge un comentariu, agentul vă întreabă în conversație și nu se trimite nimic până nu aprobați. Agentul lucrează cu permisiunile utilizatorului Zendesk autentificat. În <strong>Accounts</strong> puteți reconecta sau deconecta contul."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Conectați un bot Telegram pentru ca un agent să poată citi mesajele pe care oamenii le trimit botului, să consulte un chat și să trimită mesaje ca bot.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați Telegram. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "În Telegram, deschideți @BotFather, creați un bot cu /newbot și copiați tokenul primit. Adăugați botul în grupurile sau canalele în care trebuie să lucreze. Nessie citește actualizările care așteaptă botul, deci botul nu trebuie să aibă un webhook setat.",
+      "steps": [
+        "Alegeți <strong>Add the key</strong>.",
+        "Lipiți cheia în <strong>API key or token</strong>. Selectați <strong>Save key</strong>.",
+        "Nessie verifică cheia cu o singură cerere către Telegram. Când verificarea reușește, conexiunea este pregătită pentru publicul ales."
+      ],
+      "goodToKnow": "Înainte să trimită un mesaj, agentul vă întreabă în conversație și nu se trimite nimic până nu aprobați. Telegram păstrează actualizările unui bot 24 de ore, iar citirea lor nu le marchează ca rezolvate. Un token de bot este personal: la o conexiune de proiect sau canal, fiecare persoană îl adaugă pe al său. Introduceți tokenul doar în formularul mascat, niciodată într-o conversație."
     }
   }
 }

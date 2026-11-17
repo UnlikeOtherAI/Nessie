@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Offizielle Konnektoren",
-    "intro": "Nessie bietet offizielle Konnektoren für einige Dienste. Sie finden und verwalten sie unter <strong>Apps</strong>; diese Schritte behandeln Odoo, Google Analytics, Brave Search und Discord.",
+    "intro": "Nessie bietet offizielle Konnektoren für einige Dienste. Sie finden und verwalten sie unter <strong>Apps</strong>; diese Schritte behandeln Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk und Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Verbinden Sie ein Odoo-Konto, damit ein Agent Datensätze wie Kontakte, Produkte und Verkaufsaufträge lesen kann. Die Verbindung ist schreibgeschützt. Der Zugriff richtet sich nach den Berechtigungen des Odoo-Kontos.",
@@ -183,6 +183,42 @@
         "Nessie prüft den Schlüssel mit einer Anfrage an Discord. Ist die Prüfung erfolgreich, steht die Verbindung für die gewählte Zielgruppe bereit."
       ],
       "goodToKnow": "Bevor ein Agent eine Nachricht sendet, fragt er Sie in der Unterhaltung, und die Nachricht wird erst nach Ihrer Freigabe gesendet. Das gilt unabhängig von den Freigabeeinstellungen des Agenten. Geben Sie den Schlüssel nur im maskierten Formular ein, nie in einer Unterhaltung. Eine persönliche Verbindung können Agenten, mit denen Sie sprechen, in Ihren Unterhaltungen nutzen, sofern der Zugriff nicht verweigert ist. Eine Projekt- oder Kanalverbindung können nur Agenten nutzen, die dort arbeiten, nachdem ihnen unter <strong>Agenten mit Zugriff</strong> Zugriff gewährt wurde. Unter <strong>Konten</strong> können Sie das Konto neu verbinden, aktualisieren oder trennen."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Verbinden Sie ein Freshdesk-Konto, damit ein Agent Tickets, ihre Konversationen und Kontakte lesen, Kunden antworten und private Notizen hinzufügen kann.",
+      "where": "Öffnen Sie <strong>Apps</strong>, wählen Sie <strong>Öffentlicher Store</strong> und suchen Sie nach Freshdesk. Öffnen Sie die App und wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>.",
+      "before": "Halten Sie Ihre Freshdesk-Subdomain bereit: den ersten Teil Ihrer Adresse, etwa yourcompany in yourcompany.freshdesk.com. Kopieren Sie Ihren API-Schlüssel aus Ihren Freshdesk-Profileinstellungen. Der Agent arbeitet mit den Berechtigungen des Freshdesk-Benutzers, dessen Schlüssel Sie verwenden.",
+      "steps": [
+        "Wählen Sie <strong>Schlüssel hinzufügen</strong>.",
+        "Geben Sie Ihre <strong>Freshdesk-Subdomain</strong> ein. Fügen Sie den Schlüssel in <strong>API-Schlüssel oder Token</strong> ein. Wählen Sie <strong>Schlüssel speichern</strong>.",
+        "Nessie prüft den Schlüssel mit einer Anfrage an Freshdesk. Ist die Prüfung erfolgreich, steht die Verbindung für die gewählte Zielgruppe bereit."
+      ],
+      "goodToKnow": "Bevor ein Agent einem Kunden antwortet oder eine Notiz hinzufügt, fragt er Sie in der Konversation, und nichts wird gesendet, bevor Sie zustimmen. Ein Freshdesk-Schlüssel ist persönlich: Bei einer Projekt- oder Kanalverbindung fügt jede Person ihren eigenen hinzu. Geben Sie den Schlüssel nur im maskierten Formular ein, nie in einer Konversation."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Verbinden Sie ein Zendesk-Konto, damit ein Agent Tickets, ihre Kommentare und Benutzer lesen und durchsuchen und einem Ticket eine öffentliche Antwort oder eine interne Notiz hinzufügen kann.",
+      "where": "Öffnen Sie <strong>Apps</strong>, wählen Sie <strong>Öffentlicher Store</strong> und suchen Sie nach Zendesk. Öffnen Sie die App und wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>.",
+      "before": "Halten Sie Ihre Zendesk-Subdomain bereit: den ersten Teil Ihrer Adresse, etwa yourcompany in yourcompany.zendesk.com. Zendesk meldet Sie per OAuth an. Fragt Nessie nach Ihrem eigenen OAuth-Client, legt ein Zendesk-Administrator ihn im Admin Center unter Apps and integrations → APIs → OAuth clients mit der Weiterleitungsadresse an, die Nessie anzeigt.",
+      "steps": [
+        "Geben Sie Ihre <strong>Zendesk-Subdomain</strong> ein und wählen Sie <strong>Zendesk verbinden</strong>.",
+        "Melden Sie sich im sich öffnenden Fenster bei Zendesk an und erlauben Sie den Zugriff. Sobald Zendesk Sie zurückschickt, ist die Verbindung bereit.",
+        "Braucht Nessie Ihren eigenen OAuth-Client, verbinden Sie stattdessen aus einer Konversation: Wenn ein Agent Zendesk anbietet, wählen Sie <strong>Zendesk verbinden</strong>, geben die Subdomain ein, wählen <strong>Weiter zur Anmeldung bei Zendesk</strong> und geben dann Kennung und Geheimnis Ihres Clients ein."
+      ],
+      "goodToKnow": "Bevor ein Agent einen Kommentar hinzufügt, fragt er Sie in der Konversation, und nichts wird gesendet, bevor Sie zustimmen. Der Agent arbeitet mit den Berechtigungen des angemeldeten Zendesk-Benutzers. Unter <strong>Konten</strong> können Sie das Konto erneut verbinden oder trennen."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Verbinden Sie einen Telegram-Bot, damit ein Agent die Nachrichten lesen kann, die Menschen dem Bot senden, einen Chat nachschlagen und Nachrichten als Bot senden kann.",
+      "where": "Öffnen Sie <strong>Apps</strong>, wählen Sie <strong>Öffentlicher Store</strong> und suchen Sie nach Telegram. Öffnen Sie die App und wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>.",
+      "before": "Öffnen Sie in Telegram @BotFather, erstellen Sie mit /newbot einen Bot und kopieren Sie das Token, das Sie erhalten. Fügen Sie den Bot den Gruppen oder Kanälen hinzu, in denen er arbeiten soll. Nessie liest die Updates, die auf den Bot warten, daher darf für den Bot kein Webhook eingerichtet sein.",
+      "steps": [
+        "Wählen Sie <strong>Schlüssel hinzufügen</strong>.",
+        "Fügen Sie den Schlüssel in <strong>API-Schlüssel oder Token</strong> ein. Wählen Sie <strong>Schlüssel speichern</strong>.",
+        "Nessie prüft den Schlüssel mit einer Anfrage an Telegram. Ist die Prüfung erfolgreich, steht die Verbindung für die gewählte Zielgruppe bereit."
+      ],
+      "goodToKnow": "Bevor ein Agent eine Nachricht sendet, fragt er Sie in der Konversation, und nichts wird gesendet, bevor Sie zustimmen. Telegram bewahrt die Updates eines Bots 24 Stunden auf, und das Lesen markiert sie nicht als erledigt. Ein Bot-Token ist persönlich: Bei einer Projekt- oder Kanalverbindung fügt jede Person ihr eigenes hinzu. Geben Sie das Token nur im maskierten Formular ein, nie in einer Konversation."
     }
   }
 }

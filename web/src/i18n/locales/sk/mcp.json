@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficiálne konektory",
-    "intro": "Nessie ponúka oficiálne konektory pre niektoré služby. Nájdete ich a môžete ich spravovať v <strong>Apps</strong>; tieto kroky opisujú Odoo, Google Analytics, Brave Search a Discord.",
+    "intro": "Nessie ponúka oficiálne konektory pre niektoré služby. Nájdete ich a môžete ich spravovať v <strong>Apps</strong>; tieto kroky opisujú Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk a Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Pripojte účet Odoo, aby agent mohol čítať záznamy, napríklad kontakty, produkty a predajné objednávky. Pripojenie je iba na čítanie a prístup sa riadi oprávneniami účtu Odoo.",
@@ -183,6 +183,42 @@
         "Nessie overí kľúč jednou požiadavkou na Discord. Keď overenie uspeje, pripojenie je pripravené pre zvolené publikum."
       ],
       "goodToKnow": "Skôr než agent uverejní správu, opýta sa vás v konverzácii a správa sa uverejní až po vašom schválení. Platí to bez ohľadu na vlastné nastavenia schvaľovania agenta. Kľúč zadávajte iba do maskovaného formulára, nikdy do konverzácie. Osobné pripojenie môžu vo vašich konverzáciách používať agenti, s ktorými hovoríte, ak im prístup nebol odopretý. Pripojenie projektu alebo kanála môžu používať iba agenti, ktorí tam pracujú, a to po udelení prístupu v <strong>Agents with access</strong>. V <strong>Accounts</strong> môžete účet znova pripojiť, obnoviť alebo odpojiť."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Pripojte účet Freshdesk, aby agent mohol čítať tikety, ich konverzácie a kontakty, odpovedať zákazníkom a pridávať súkromné poznámky.",
+      "where": "Otvorte <strong>Apps</strong>, zvoľte <strong>Public store</strong> a vyhľadajte Freshdesk. Otvorte aplikáciu a potom zvoľte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>.",
+      "before": "Pripravte si subdoménu Freshdesk: prvú časť vašej adresy, napríklad yourcompany v yourcompany.freshdesk.com. Kľúč API skopírujte z nastavení svojho profilu vo Freshdesku. Agent pracuje s oprávneniami používateľa Freshdesku, ktorého kľúč použijete.",
+      "steps": [
+        "Zvoľte <strong>Add the key</strong>.",
+        "Zadajte <strong>Freshdesk subdomain</strong>. Vložte kľúč do poľa <strong>API key or token</strong>. Zvoľte <strong>Save key</strong>.",
+        "Nessie overí kľúč jednou požiadavkou na Freshdesk. Keď overenie uspeje, pripojenie je pripravené pre zvolené publikum."
+      ],
+      "goodToKnow": "Skôr než agent odpovie zákazníkovi alebo pridá poznámku, opýta sa vás v konverzácii a nič sa neodošle, kým to neschválite. Kľúč Freshdesk je osobný: pri pripojení projektu alebo kanála si každý pridá vlastný. Kľúč zadávajte len do maskovaného formulára, nikdy do konverzácie."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Pripojte účet Zendesk, aby agent mohol čítať a vyhľadávať tikety, ich komentáre a používateľov a pridať k tiketu verejnú odpoveď alebo internú poznámku.",
+      "where": "Otvorte <strong>Apps</strong>, zvoľte <strong>Public store</strong> a vyhľadajte Zendesk. Otvorte aplikáciu a potom zvoľte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>.",
+      "before": "Pripravte si subdoménu Zendesk: prvú časť vašej adresy, napríklad yourcompany v yourcompany.zendesk.com. Zendesk vás prihlási cez OAuth. Ak Nessie požiada o váš vlastný klient OAuth, správca Zendesku ho vytvorí v Admin Center v časti Apps and integrations → APIs → OAuth clients s adresou presmerovania, ktorú Nessie zobrazí.",
+      "steps": [
+        "Zadajte <strong>Zendesk subdomain</strong> a zvoľte <strong>Connect Zendesk</strong>.",
+        "V okne, ktoré sa otvorí, sa prihláste do Zendesku a povoľte prístup. Keď vás Zendesk vráti späť, pripojenie je pripravené.",
+        "Ak Nessie potrebuje váš vlastný klient OAuth, pripojte sa radšej z konverzácie: keď agent ponúkne Zendesk, zvoľte <strong>Connect Zendesk</strong>, zadajte subdoménu, zvoľte <strong>Continue to Zendesk sign-in</strong> a potom zadajte identifikátor a tajný kľúč klienta."
+      ],
+      "goodToKnow": "Skôr než agent pridá komentár, opýta sa vás v konverzácii a nič sa neodošle, kým to neschválite. Agent pracuje s oprávneniami používateľa Zendesku, ktorý sa prihlásil. V časti <strong>Accounts</strong> môžete účet znova pripojiť alebo odpojiť."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Pripojte bota Telegramu, aby agent mohol čítať správy, ktoré ľudia botovi posielajú, zistiť údaje o chate a posielať správy ako bot.",
+      "where": "Otvorte <strong>Apps</strong>, zvoľte <strong>Public store</strong> a vyhľadajte Telegram. Otvorte aplikáciu a potom zvoľte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>.",
+      "before": "V Telegrame otvorte @BotFather, vytvorte bota príkazom /newbot a skopírujte token, ktorý dostanete. Pridajte bota do skupín alebo kanálov, v ktorých má pracovať. Nessie číta aktualizácie čakajúce na bota, preto bot nesmie mať nastavený webhook.",
+      "steps": [
+        "Zvoľte <strong>Add the key</strong>.",
+        "Vložte kľúč do poľa <strong>API key or token</strong>. Zvoľte <strong>Save key</strong>.",
+        "Nessie overí kľúč jednou požiadavkou na Telegram. Keď overenie uspeje, pripojenie je pripravené pre zvolené publikum."
+      ],
+      "goodToKnow": "Skôr než agent pošle správu, opýta sa vás v konverzácii a nič sa neodošle, kým to neschválite. Telegram uchováva aktualizácie bota 24 hodín a ich prečítanie ich neoznačí ako vybavené. Token bota je osobný: pri pripojení projektu alebo kanála si každý pridá vlastný. Token zadávajte len do maskovaného formulára, nikdy do konverzácie."
     }
   }
 }

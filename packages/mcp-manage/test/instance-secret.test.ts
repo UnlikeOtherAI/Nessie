@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 
 import {
+  ConnectionFieldsError,
   MCP_CREDENTIAL_ERROR_CODES,
   McpCredentialError,
   storeInstanceSecret,
@@ -53,7 +54,7 @@ test('Odoo stores the server, database and key together for the existing credent
     instance: { id: 'odoo', scopeType: 'user', scopeId: 'person' }, userId: 'person', access: { role: 'member' },
     authMethod: 'api_key', authConfig: { method: 'api_key', headerName: 'Authorization', valuePrefix: 'Bearer ' },
     defaultTransportConfig: { transport: 'first_party', provider: 'odoo' }, secret: 'synthetic-key',
-    odoo: { baseUrl: 'https://odoo.example.com', database: 'CaseSensitiveDB' },
+    connectionFields: { baseUrl: 'https://odoo.example.com', database: 'CaseSensitiveDB' },
     urlSafety: { resolveHost: async () => ['93.184.216.34'] },
   })
   assert.deepEqual(result, { placement: 'instance', credentialRef: 'secret_odoo' })
@@ -71,13 +72,15 @@ test('Odoo secret-only cards and unsafe destinations cannot replace a sealed con
     defaultTransportConfig: { transport: 'first_party', provider: 'odoo' }, secret: 'synthetic-key',
   }
   const vault = { put: async () => { assert.fail('a refused configuration never reaches the vault') } }
-  await assert.rejects(storeInstanceSecret(prisma, vault, base), /Odoo connection requires/)
+  const fieldsRefused = (key: string, code: string) => (error: unknown) => error instanceof ConnectionFieldsError
+    && error.issues.some((issue) => issue.key === key && issue.code === code)
+  await assert.rejects(storeInstanceSecret(prisma, vault, base), fieldsRefused('baseUrl', 'required'))
   await assert.rejects(storeInstanceSecret(prisma, vault, { ...base,
-    odoo: { baseUrl: 'https://odoo.example.com' }, urlSafety: { resolveHost: async () => ['127.0.0.1'] },
-  }))
+    connectionFields: { baseUrl: 'https://odoo.example.com' }, urlSafety: { resolveHost: async () => ['127.0.0.1'] },
+  }), fieldsRefused('baseUrl', 'unreachable'))
   await assert.rejects(storeInstanceSecret(prisma, vault, { ...base, defaultTransportConfig: {},
-    odoo: { baseUrl: 'https://odoo.example.com' },
-  }), /Odoo connection requires/)
+    connectionFields: { baseUrl: 'https://odoo.example.com' },
+  }), /takes no connection details/)
 })
 
 test('an authorized manager may deliberately share an API key', async () => {

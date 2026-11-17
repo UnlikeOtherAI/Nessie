@@ -233,6 +233,8 @@ export const getAppConnectionRequestPresenter = async (
     return {
       ...candidate,
       authMethod: current?.authMethod ?? candidate.authMethod,
+      // Only an app that declares connection fields carries them; absent means none.
+      ...(current?.connectionFields?.length ? { connectionFields: current.connectionFields } : {}),
       // An entry this requester can no longer see is vouched for by nobody.
       trust: current ? appTrustState(current) : 'notReviewed' as const,
       ...(current && integrationPaths.has(candidate.catalogEntryId)

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Konektor resmi",
-    "intro": "Nessie menyediakan konektor resmi untuk beberapa layanan. Anda dapat menemukan dan mengelolanya di <strong>Apps</strong>; langkah-langkah ini mencakup Odoo, Google Analytics, Brave Search, dan Discord.",
+    "intro": "Nessie menyediakan konektor resmi untuk beberapa layanan. Anda dapat menemukan dan mengelolanya di <strong>Apps</strong>; langkah-langkah ini mencakup Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, dan Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Hubungkan akun Odoo agar agen dapat membaca catatan seperti kontak, produk, dan pesanan penjualan. Koneksi ini hanya dapat membaca, dan akses mengikuti izin akun Odoo.",
@@ -183,6 +183,42 @@
         "Nessie memeriksa kunci dengan satu permintaan ke Discord. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
       ],
       "goodToKnow": "Sebelum memposting pesan, agen bertanya kepada Anda di percakapan, dan pesan baru diposting setelah Anda menyetujuinya. Ini berlaku apa pun pengaturan persetujuan agen itu sendiri. Masukkan kunci hanya di formulir tersamar, jangan pernah di percakapan. Koneksi pribadi dapat digunakan dalam percakapan Anda oleh agen yang Anda ajak bicara, kecuali aksesnya ditolak. Koneksi proyek atau kanal hanya dapat digunakan oleh agen yang bekerja di sana setelah diberi akses di <strong>Agents with access</strong>. Di <strong>Accounts</strong>, Anda dapat menghubungkan ulang, memperbarui, atau memutuskan akun."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Hubungkan akun Freshdesk agar agen dapat membaca tiket, percakapannya, dan kontak, membalas pelanggan, serta menambahkan catatan pribadi.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Freshdesk. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Siapkan subdomain Freshdesk Anda: bagian pertama alamat Anda, misalnya yourcompany di yourcompany.freshdesk.com. Salin kunci API dari pengaturan profil Freshdesk Anda. Agen bekerja dengan izin pengguna Freshdesk yang kuncinya Anda gunakan.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Masukkan <strong>Freshdesk subdomain</strong>. Tempelkan kunci ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Freshdesk. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum membalas pelanggan atau menambahkan catatan, agen bertanya kepada Anda di percakapan, dan tidak ada yang dikirim sampai Anda menyetujuinya. Kunci Freshdesk bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan kuncinya sendiri. Masukkan kunci hanya di formulir tersamar, jangan pernah di percakapan."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Hubungkan akun Zendesk agar agen dapat membaca dan mencari tiket, komentarnya, dan pengguna, serta menambahkan balasan publik atau catatan internal ke tiket.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Zendesk. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Siapkan subdomain Zendesk Anda: bagian pertama alamat Anda, misalnya yourcompany di yourcompany.zendesk.com. Zendesk memasukkan Anda dengan OAuth. Jika Nessie meminta klien OAuth milik Anda, administrator Zendesk membuatnya di Admin Center pada Apps and integrations → APIs → OAuth clients dengan alamat pengalihan yang ditampilkan Nessie.",
+      "steps": [
+        "Masukkan <strong>Zendesk subdomain</strong> lalu pilih <strong>Connect Zendesk</strong>.",
+        "Masuk ke Zendesk di jendela yang terbuka dan izinkan akses. Saat Zendesk mengembalikan Anda, koneksi siap.",
+        "Jika Nessie memerlukan klien OAuth milik Anda, hubungkan dari percakapan: saat agen menawarkan Zendesk, pilih <strong>Connect Zendesk</strong>, masukkan subdomain, pilih <strong>Continue to Zendesk sign-in</strong>, lalu masukkan pengenal dan rahasia klien Anda."
+      ],
+      "goodToKnow": "Sebelum menambahkan komentar, agen bertanya kepada Anda di percakapan, dan tidak ada yang dikirim sampai Anda menyetujuinya. Agen bekerja dengan izin pengguna Zendesk yang masuk. Di <strong>Accounts</strong>, Anda dapat menghubungkan ulang atau memutuskan akun."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Hubungkan bot Telegram agar agen dapat membaca pesan yang dikirim orang ke bot, melihat obrolan, dan mengirim pesan sebagai bot.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Telegram. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Di Telegram, buka @BotFather, buat bot dengan /newbot, lalu salin token yang Anda terima. Tambahkan bot ke grup atau kanal tempat bot bekerja. Nessie membaca pembaruan yang menunggu bot, jadi bot tidak boleh memiliki webhook.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Tempelkan kunci ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Telegram. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum mengirim pesan, agen bertanya kepada Anda di percakapan, dan tidak ada yang dikirim sampai Anda menyetujuinya. Telegram menyimpan pembaruan bot selama 24 jam, dan membacanya tidak menandainya sebagai selesai. Token bot bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan tokennya sendiri. Masukkan token hanya di formulir tersamar, jangan pernah di percakapan."
     }
   }
 }

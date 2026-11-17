@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-import type { ApiAppOperation, ApiAppProperty } from './definition.js'
+import type { ApiAppOperation } from './definition.js'
+import type { ApiAppItem, ApiAppProperty } from './property.js'
 
 /**
  * One operation's input, derived twice from the same declaration: the strict
@@ -10,17 +11,24 @@ import type { ApiAppOperation, ApiAppProperty } from './definition.js'
 
 type Operation = Pick<ApiAppOperation, 'input'>
 
+const scalarSchema = (property: ApiAppItem): z.ZodTypeAny => {
+  if (property.type === 'integer') return z.number().int().min(property.minimum).max(property.maximum)
+  if (property.enum) return z.enum(property.enum as [string, ...string[]])
+  let schema = z.string().max(property.maxLength)
+  if (property.minLength !== undefined) schema = schema.min(property.minLength)
+  if (property.pattern !== undefined) schema = schema.regex(new RegExp(property.pattern))
+  return schema
+}
+
 const propertySchema = (property: ApiAppProperty): z.ZodTypeAny => {
   switch (property.type) {
-    case 'string': {
-      if (property.enum) return z.enum(property.enum as [string, ...string[]])
-      let schema = z.string().max(property.maxLength)
-      if (property.minLength !== undefined) schema = schema.min(property.minLength)
-      if (property.pattern !== undefined) schema = schema.regex(new RegExp(property.pattern))
+    case 'string': case 'integer': return scalarSchema(property)
+    case 'boolean': return z.boolean()
+    case 'array': {
+      let schema = z.array(scalarSchema(property.items)).max(property.maxItems)
+      if (property.minItems !== undefined) schema = schema.min(property.minItems)
       return schema
     }
-    case 'integer': return z.number().int().min(property.minimum).max(property.maximum)
-    case 'boolean': return z.boolean()
   }
 }
 
@@ -32,18 +40,30 @@ export const operationInputSchema = (operation: Operation) => z.object(Object.fr
   }),
 )).strict()
 
+const scalarJsonSchema = (property: ApiAppItem): Record<string, unknown> => property.type === 'integer'
+  ? { type: 'integer', minimum: property.minimum, maximum: property.maximum }
+  : {
+    type: 'string',
+    ...(property.enum ? { enum: property.enum } : {}),
+    ...(property.minLength !== undefined ? { minLength: property.minLength } : {}),
+    maxLength: property.maxLength,
+    ...(property.pattern !== undefined ? { pattern: property.pattern } : {}),
+  }
+
 const propertyJsonSchema = (property: ApiAppProperty): Record<string, unknown> => {
-  const base = { description: property.description }
+  const description = { description: property.description }
   switch (property.type) {
-    case 'string': return {
-      type: 'string', ...base,
-      ...(property.enum ? { enum: property.enum } : {}),
-      ...(property.minLength !== undefined ? { minLength: property.minLength } : {}),
-      maxLength: property.maxLength,
-      ...(property.pattern !== undefined ? { pattern: property.pattern } : {}),
+    case 'string': {
+      const { type, ...rest } = scalarJsonSchema(property)
+      return { type, ...description, ...rest }
     }
-    case 'integer': return { type: 'integer', ...base, minimum: property.minimum, maximum: property.maximum }
-    case 'boolean': return { type: 'boolean', ...base }
+    case 'integer': return { type: 'integer', ...description, minimum: property.minimum, maximum: property.maximum }
+    case 'boolean': return { type: 'boolean', ...description }
+    case 'array': return {
+      type: 'array', ...description, items: scalarJsonSchema(property.items),
+      ...(property.minItems !== undefined ? { minItems: property.minItems } : {}),
+      maxItems: property.maxItems,
+    }
   }
 }
 

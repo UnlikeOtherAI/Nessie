@@ -21,6 +21,7 @@ import {
   type SecretStore,
 } from '@nessie/mcp-manage'
 import {
+  ConnectionFieldInputSchema,
   isHttpUrl,
   McpServerScopeTypeSchema,
   type AuthorizedActionContext,
@@ -63,6 +64,8 @@ const ConnectBodySchema = z
     // Optional because user and organisation scopes are implied by the caller;
     // channel, project, and team scopes name their explicit target.
     scopeId: z.string().uuid().optional(),
+    // Where a sign-in happens, for an app at the customer's own address.
+    connectionFields: ConnectionFieldInputSchema.optional(),
   })
   .strict()
 
@@ -260,7 +263,9 @@ export const registerAppsConnectRoutes = (
     if (!ctx) return reply
 
     try {
-      const { app: record, outcome } = await connectApp(ctx, {
+      const { app: record, outcome } = await connectApp({
+        ...ctx, oauth: { ...ctx.oauth, connectionFields: body.connectionFields },
+      }, {
         identifier: params.slug,
         scopeType: body.scopeType,
         scopeId,

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Zvanični konektori",
-    "intro": "Nessie nudi zvanične konektore za neke usluge. Možete ih pronaći i upravljati njima u <strong>Apps</strong>; ovi koraci obuhvataju Odoo, Google Analytics, Brave Search i Discord.",
+    "intro": "Nessie nudi zvanične konektore za neke usluge. Možete ih pronaći i upravljati njima u <strong>Apps</strong>; ovi koraci obuhvataju Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk i Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Povežite Odoo nalog kako bi agent mogao čitati zapise kao što su kontakti, proizvodi i prodajni nalozi. Veza je samo za čitanje, a pristup prati dozvole Odoo naloga.",
@@ -183,6 +183,42 @@
         "Nessie provjerava ključ jednim zahtjevom prema Discord. Kada provjera uspije, veza je spremna za publiku koju ste odabrali."
       ],
       "goodToKnow": "Prije nego što objavi poruku, agent vas pita u razgovoru, a poruka se objavljuje tek nakon vašeg odobrenja. To vrijedi bez obzira na postavke odobravanja samog agenta. Ključ unosite samo u maskirani obrazac, nikada u razgovor. Ličnu vezu mogu koristiti agenti s kojima razgovarate, u vašim razgovorima, osim ako im pristup nije odbijen. Vezu projekta ili kanala mogu koristiti samo agenti koji tamo rade, nakon što dobiju pristup u <strong>Agents with access</strong>. U <strong>Accounts</strong> možete ponovo povezati, osvježiti ili prekinuti vezu s računom."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Povežite Freshdesk račun kako bi agent mogao čitati tikete, njihove razgovore i kontakte, odgovarati klijentima i dodavati privatne bilješke.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Freshdesk. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Pripremite svoj Freshdesk poddomen: prvi dio vaše adrese, naprimjer yourcompany u yourcompany.freshdesk.com. Kopirajte API ključ iz postavki svog Freshdesk profila. Agent radi s dozvolama Freshdesk korisnika čiji ključ koristite.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Unesite <strong>Freshdesk subdomain</strong>. Zalijepite ključ u <strong>API key or token</strong>. Odaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema Freshdesk. Kada provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Prije nego što odgovori klijentu ili doda bilješku, agent vas pita u razgovoru i ništa se ne šalje dok ne odobrite. Freshdesk ključ je lični: kod veze za projekat ili kanal svako dodaje svoj. Ključ unosite samo u maskirani obrazac, nikada u razgovor."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Povežite Zendesk račun kako bi agent mogao čitati i pretraživati tikete, njihove komentare i korisnike te tiketu dodati javni odgovor ili internu bilješku.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Zendesk. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Pripremite svoj Zendesk poddomen: prvi dio vaše adrese, naprimjer yourcompany u yourcompany.zendesk.com. Zendesk vas prijavljuje putem OAuth-a. Ako Nessie zatraži vaš vlastiti OAuth klijent, Zendesk administrator ga kreira u Admin Center pod Apps and integrations → APIs → OAuth clients, s adresom preusmjeravanja koju Nessie prikazuje.",
+      "steps": [
+        "Unesite <strong>Zendesk subdomain</strong> i odaberite <strong>Connect Zendesk</strong>.",
+        "Prijavite se u Zendesk u prozoru koji se otvori i dozvolite pristup. Kada vas Zendesk vrati nazad, veza je spremna.",
+        "Ako Nessie treba vaš vlastiti OAuth klijent, povežite se iz razgovora: kada agent ponudi Zendesk, odaberite <strong>Connect Zendesk</strong>, unesite poddomen, odaberite <strong>Continue to Zendesk sign-in</strong>, zatim unesite identifikator i tajnu klijenta."
+      ],
+      "goodToKnow": "Prije nego što doda komentar, agent vas pita u razgovoru i ništa se ne šalje dok ne odobrite. Agent radi s dozvolama Zendesk korisnika koji se prijavio. U <strong>Accounts</strong> možete ponovo povezati ili odspojiti račun."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Povežite Telegram bota kako bi agent mogao čitati poruke koje ljudi šalju botu, pogledati razgovor i slati poruke kao bot.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Telegram. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "U Telegramu otvorite @BotFather, kreirajte bota naredbom /newbot i kopirajte token koji dobijete. Dodajte bota u grupe ili kanale u kojima treba raditi. Nessie čita ažuriranja koja čekaju bota, pa bot ne smije imati postavljen webhook.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Zalijepite ključ u <strong>API key or token</strong>. Odaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema Telegram. Kada provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Prije nego što pošalje poruku, agent vas pita u razgovoru i ništa se ne šalje dok ne odobrite. Telegram čuva ažuriranja bota 24 sata, a čitanje ih ne označava kao obrađena. Token bota je lični: kod veze za projekat ili kanal svako dodaje svoj. Token unosite samo u maskirani obrazac, nikada u razgovor."
     }
   }
 }

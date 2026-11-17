@@ -59,3 +59,23 @@ test('a read call from the same app runs without an approval', async () => {
   assert.deepEqual(harness.dispatchedMcp, ['mcp_messages_list'])
   assert.equal(harness.fake.approvalRequests.length, 0)
 })
+
+// Freshdesk, Zendesk and Telegram writes take the same structural rule.
+for (const [toolName, toolArgs] of [
+  ['mcp_ticket_reply', { ticket_id: 42, body: '<p>Díky, vyřešeno.</p>' }],
+  ['mcp_ticket_note_add', { ticket_id: 42, body: 'customer says its urgent!!' }],
+  ['mcp_ticket_comment_add', { ticket_id: 42, comment: 'Wir melden uns morgen.', public: true }],
+  ['mcp_message_send', { chat_id: '-1001234567890', text: 'Ahoj 👋' }],
+] as const) {
+  test(`${toolName} asks for approval before anything is sent`, async () => {
+    const harness = await runLoop({
+      mcpTools: { [toolName]: { inputSummary: toolName, output: '{}', success: true } },
+      firstPartyWriteMcpNames: [toolName],
+      rules: [allowRule(toolName)],
+      toolArgs: { ...toolArgs },
+      toolName,
+    })
+    assert.deepEqual(harness.dispatchedMcp, [])
+    assert.equal(suspendedApproval(harness.result, toolName), 'approval-1')
+  })
+}

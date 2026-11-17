@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficialūs jungikliai",
-    "intro": "Nessie siūlo oficialias jungtis kai kurioms paslaugoms. Jas rasite ir tvarkysite skiltyje <strong>Apps</strong>; šie žingsniai apima Odoo, Google Analytics, Brave Search ir Discord.",
+    "intro": "Nessie siūlo oficialias jungtis kai kurioms paslaugoms. Jas rasite ir tvarkysite skiltyje <strong>Apps</strong>; šie žingsniai apima Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk ir Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Prijunkite Odoo paskyrą, kad agentas galėtų skaityti įrašus, pavyzdžiui, kontaktus, produktus ir pardavimo užsakymus. Ryšys suteikia tik skaitymo prieigą, o jos apimtį nustato Odoo paskyros teisės.",
@@ -183,6 +183,42 @@
         "Nessie patikrina raktą vienu užklausimu į Discord. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
       ],
       "goodToKnow": "Prieš paskelbdamas žinutę, agentas paklausia jūsų pokalbyje, o žinutė paskelbiama tik jums patvirtinus. Tai galioja nepriklausomai nuo paties agento patvirtinimo nustatymų. Raktą įveskite tik į paslėptą formą, niekada į pokalbį. Asmeninį ryšį jūsų pokalbiuose gali naudoti agentai, su kuriais kalbate, nebent jiems prieiga uždrausta. Projekto ar kanalo ryšį gali naudoti tik ten dirbantys agentai, kai jiems suteikiama prieiga skiltyje <strong>Agents with access</strong>. Skiltyje <strong>Accounts</strong> galite paskyrą prijungti iš naujo, atnaujinti arba atjungti."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Prijunkite „Freshdesk“ paskyrą, kad agentas galėtų skaityti užklausas, jų pokalbius ir kontaktus, atsakyti klientams ir pridėti privačias pastabas.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Freshdesk. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite „Freshdesk“ subdomeną: pirmąją adreso dalį, pavyzdžiui, yourcompany adrese yourcompany.freshdesk.com. Nukopijuokite API raktą iš „Freshdesk“ profilio nustatymų. Agentas dirba su to „Freshdesk“ naudotojo, kurio raktą naudojate, teisėmis.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite <strong>Freshdesk subdomain</strong>. Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Freshdesk. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš atsakydamas klientui ar pridėdamas pastabą, agentas paklausia jūsų pokalbyje, ir niekas neišsiunčiama, kol nepatvirtinate. „Freshdesk“ raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo. Raktą įveskite tik į užmaskuotą formą, niekada į pokalbį."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Prijunkite „Zendesk“ paskyrą, kad agentas galėtų skaityti ir ieškoti užklausų, jų komentarų ir naudotojų bei pridėti prie užklausos viešą atsakymą ar vidinę pastabą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Zendesk. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite „Zendesk“ subdomeną: pirmąją adreso dalį, pavyzdžiui, yourcompany adrese yourcompany.zendesk.com. „Zendesk“ prijungia jus per OAuth. Jei Nessie paprašo jūsų nuosavo OAuth kliento, „Zendesk“ administratorius jį sukuria Admin Center skiltyje Apps and integrations → APIs → OAuth clients su Nessie rodomu peradresavimo adresu.",
+      "steps": [
+        "Įveskite <strong>Zendesk subdomain</strong> ir pasirinkite <strong>Connect Zendesk</strong>.",
+        "Atsidariusiame lange prisijunkite prie „Zendesk“ ir leiskite prieigą. Kai „Zendesk“ jus grąžina, ryšys paruoštas.",
+        "Jei Nessie reikia jūsų nuosavo OAuth kliento, junkitės iš pokalbio: kai agentas pasiūlo „Zendesk“, pasirinkite <strong>Connect Zendesk</strong>, įveskite subdomeną, pasirinkite <strong>Continue to Zendesk sign-in</strong> ir tada įveskite kliento identifikatorių bei slaptą raktą."
+      ],
+      "goodToKnow": "Prieš pridėdamas komentarą, agentas paklausia jūsų pokalbyje, ir niekas neišsiunčiama, kol nepatvirtinate. Agentas dirba su prisijungusio „Zendesk“ naudotojo teisėmis. Skiltyje <strong>Accounts</strong> galite paskyrą prijungti iš naujo arba atjungti."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Prijunkite „Telegram“ botą, kad agentas galėtų skaityti žinutes, kurias žmonės siunčia botui, peržiūrėti pokalbį ir siųsti žinutes boto vardu.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Telegram. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„Telegram“ programoje atidarykite @BotFather, sukurkite botą komanda /newbot ir nukopijuokite gautą prieigos raktą. Pridėkite botą prie grupių ar kanalų, kuriuose jis turi dirbti. Nessie skaito botui laukiančius atnaujinimus, todėl botas negali turėti nustatyto webhook.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Telegram. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš siųsdamas žinutę, agentas paklausia jūsų pokalbyje, ir niekas neišsiunčiama, kol nepatvirtinate. „Telegram“ boto atnaujinimus saugo 24 valandas, o jų perskaitymas nepažymi jų kaip apdorotų. Boto prieigos raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo. Prieigos raktą įveskite tik į užmaskuotą formą, niekada į pokalbį."
     }
   }
 }

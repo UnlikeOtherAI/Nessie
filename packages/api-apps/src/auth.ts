@@ -1,0 +1,68 @@
+import { z } from 'zod'
+
+/**
+ * How an API app's credential reaches the vendor (docs/standards/api-apps.md
+ * → "Sign-in"). The schema is closed, and no member holds a credential: an
+ * OAuth client comes from the operator or the connection, never a definition.
+ */
+
+const headerName = z.string().regex(/^[A-Za-z0-9-]{1,64}$/)
+const printable = (max: number) => z.string().max(max).regex(/^[\x20-\x7e]*$/)
+
+/** One half of a Basic credential: the connection's stored credential, or a value the definition fixes. */
+const BasicPartSchema = z.discriminatedUnion('from', [
+  z.object({ from: z.literal('credential') }).strict(),
+  z.object({ from: z.literal('fixed'), value: printable(64).min(1) }).strict(),
+])
+
+/** An address an OAuth step goes to: HTTPS, optionally templated by connection fields, no query or fragment. */
+const oauthAddress = z.string().min(1).max(2048)
+
+export const ApiAppAuthSchema = z.discriminatedUnion('method', [
+  /** A named header with a value prefix, such as Discord's `Authorization: Bot <token>`. */
+  z.object({ method: z.literal('api_key'), headerName, valuePrefix: printable(32) }).strict(),
+  /** `Authorization: Bearer <token>`. */
+  z.object({ method: z.literal('bearer') }).strict(),
+  /**
+   * `Authorization: Basic base64(username:password)`, exactly one half being
+   * the stored credential (Freshdesk sends its API key as the user name and
+   * `X` as the password).
+   */
+  z.object({ method: z.literal('basic'), username: BasicPartSchema, password: BasicPartSchema }).strict(),
+  /**
+   * The credential is a path segment right after the base, written
+   * `/<segmentPrefix><credential>` (Telegram: `/bot<token>/<method>`). The
+   * executor encodes it, and an address that carries it is never shown.
+   */
+  z.object({ method: z.literal('path_token'), segmentPrefix: z.string().regex(/^[A-Za-z0-9_-]{0,16}$/) }).strict(),
+  /**
+   * OAuth 2 authorization code with PKCE, through the shared connector flow.
+   * The client is the operator's for this token address or the person's own
+   * (`clientSource: 'operator_or_instance'`).
+   */
+  z.object({
+    method: z.literal('oauth2'),
+    authorizationUrl: oauthAddress,
+    tokenUrl: oauthAddress,
+    scopes: z.array(z.string().regex(/^[\x21-\x7e]{1,200}$/)).max(30),
+    clientSource: z.literal('operator_or_instance'),
+  }).strict(),
+]).superRefine((auth, ctx) => {
+  if (auth.method !== 'basic') return
+  if ((auth.username.from === 'credential') === (auth.password.from === 'credential')) {
+    ctx.addIssue({ code: 'custom', message: 'Exactly one half of a Basic credential is the stored credential' })
+  }
+  if (auth.username.from === 'fixed' && auth.username.value.includes(':')) {
+    ctx.addIssue({ code: 'custom', path: ['username'], message: 'A Basic user name cannot contain a colon' })
+  }
+})
+export type ApiAppAuth = z.infer<typeof ApiAppAuthSchema>
+
+/** The header the credential occupies, which no fixed header may replace; null when it travels in the address. */
+export const credentialHeaderName = (auth: ApiAppAuth): string | null => {
+  switch (auth.method) {
+    case 'api_key': return auth.headerName
+    case 'path_token': return null
+    default: return 'Authorization'
+  }
+}

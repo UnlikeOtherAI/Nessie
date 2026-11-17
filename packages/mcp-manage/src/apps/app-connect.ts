@@ -16,6 +16,7 @@ import { resolveInstanceTransport } from '../mcp-instance-probe.js'
 import { canStartOAuthForInstance } from '../mcp-oauth-completion.js'
 import { McpOAuthError, startOAuth } from '../mcp-oauth.js'
 import { discoverMcpEndpoint } from '../discovery.js'
+import { connectionFieldsOfCredential } from '../connection-fields.js'
 
 import { captureConnectionCapabilities } from './app-capabilities.js'
 import { builtinIntegrationOf } from './app-builtin-integration.js'
@@ -231,6 +232,8 @@ export const runConnectHandshake = async (
 
   try {
     if (step === 'oauth') {
+      const connectionFields = ctx.oauth.connectionFields
+        ?? await connectionFieldsOfCredential(entry.defaultTransportConfig, credentialRef, ctx.secretResolver)
       const flow = await startOAuth({
         prisma: ctx.prisma,
         secretResolver: ctx.secretResolver,
@@ -243,6 +246,7 @@ export const runConnectHandshake = async (
         discovery: ctx.oauth.discovery,
         resolveHost: ctx.oauth.resolveHost,
         requestBinding: ctx.oauth.requestBinding,
+        ...(connectionFields === undefined ? {} : { connectionFields }),
       })
       return {
         status: 'authorize',

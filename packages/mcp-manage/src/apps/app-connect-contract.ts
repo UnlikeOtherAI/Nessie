@@ -35,6 +35,12 @@ export type AppConnectContext = {
     resolveHost?: McpUrlSafetyOptions['resolveHost']
     /** Binds an agent-requested OAuth callback to this card attempt. */
     requestBinding?: { requestId: string; attemptRevision: number }
+    /**
+     * This attempt's values for the app's declared connection fields: where a
+     * templated sign-in happens (`oauth-connection-destination.ts`). Absent,
+     * a reconnect signs in again where the current credential was issued.
+     */
+    connectionFields?: unknown
   }
   secretResolver?: SecretResolver
   managerFactory?: ManagerFactory

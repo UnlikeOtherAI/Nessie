@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Hivatalos csatlakozók",
-    "intro": "A Nessie hivatalos csatlakozókat kínál néhány szolgáltatáshoz. Ezeket az <strong>Apps</strong> részben találhatod meg és kezelheted; ezek a lépések az Odoo, a Google Analytics, a Brave Search és a Discord beállítását írják le.",
+    "intro": "A Nessie hivatalos csatlakozókat kínál néhány szolgáltatáshoz. Ezeket az <strong>Apps</strong> részben találhatod meg és kezelheted; ezek a lépések az Odoo, a Google Analytics, a Brave Search, a Discord, a Freshdesk, a Zendesk és a Telegram beállítását írják le.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Csatlakoztasson egy Odoo-fiókot, hogy az ügynök kapcsolatokat, termékeket és értékesítési rendeléseket olvashasson. A kapcsolat csak olvasási jogú, a hozzáférést pedig az Odoo-fiók engedélyei határozzák meg.",
@@ -183,6 +183,42 @@
         "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Discord. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
       ],
       "goodToKnow": "Mielőtt egy ügynök üzenetet tesz közzé, megkérdez a beszélgetésben, és az üzenet csak a jóváhagyásod után jelenik meg. Ez az ügynök saját jóváhagyási beállításaitól függetlenül érvényes. A kulcsot csak a maszkolt űrlapon add meg, beszélgetésben soha. Személyes kapcsolatot a beszélgetéseidben azok az ügynökök használhatnak, akikkel beszélsz, hacsak a hozzáférésüket meg nem tagadták. Projekt- vagy csatornakapcsolatot csak az ott dolgozó ügynökök használhatnak, miután az <strong>Agents with access</strong> részben hozzáférést kaptak. Az <strong>Accounts</strong> részben újra összekapcsolhatod, frissítheted vagy leválaszthatod a fiókot."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Csatlakoztass egy Freshdesk-fiókot, hogy egy ügynök olvashassa a jegyeket, azok beszélgetéseit és a kapcsolatokat, válaszolhasson az ügyfeleknek és privát megjegyzéseket adhasson hozzá.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Freshdesk. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Készítsd elő a Freshdesk-aldomainedet: a címed első részét, például yourcompany a yourcompany.freshdesk.com címben. Másold ki az API-kulcsodat a Freshdesk-profilod beállításaiból. Az ügynök annak a Freshdesk-felhasználónak a jogosultságaival dolgozik, akinek a kulcsát használod.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Add meg ezt: <strong>Freshdesk subdomain</strong>. Illeszd be a kulcsot az <strong>API key or token</strong> mezőbe. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Freshdesk. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "Mielőtt az ügynök válaszol egy ügyfélnek vagy megjegyzést ad hozzá, megkérdez téged a beszélgetésben, és semmi sem megy el, amíg jóvá nem hagyod. A Freshdesk-kulcs személyes: projekt- vagy csatornakapcsolatnál mindenki a sajátját adja meg. A kulcsot csak a takart űrlapon add meg, soha ne beszélgetésben."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Csatlakoztass egy Zendesk-fiókot, hogy egy ügynök olvashassa és kereshesse a jegyeket, azok megjegyzéseit és a felhasználókat, és nyilvános választ vagy belső megjegyzést adhasson egy jegyhez.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Zendesk. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Készítsd elő a Zendesk-aldomainedet: a címed első részét, például yourcompany a yourcompany.zendesk.com címben. A Zendesk OAuth-tal léptet be. Ha a Nessie a saját OAuth-kliensedet kéri, egy Zendesk-rendszergazda létrehozza az Admin Centerben, az Apps and integrations → APIs → OAuth clients részen, a Nessie által mutatott átirányítási címmel.",
+      "steps": [
+        "Add meg ezt: <strong>Zendesk subdomain</strong>, majd válaszd ezt: <strong>Connect Zendesk</strong>.",
+        "Jelentkezz be a Zendeskbe a megnyíló ablakban, és engedélyezd a hozzáférést. Amikor a Zendesk visszairányít, a kapcsolat kész.",
+        "Ha a Nessie-nek a saját OAuth-kliensedre van szüksége, inkább egy beszélgetésből kapcsolódj: amikor egy ügynök felajánlja a Zendesket, válaszd ezt: <strong>Connect Zendesk</strong>, add meg az aldomaint, válaszd ezt: <strong>Continue to Zendesk sign-in</strong>, majd add meg a kliens azonosítóját és titkos kulcsát."
+      ],
+      "goodToKnow": "Mielőtt az ügynök megjegyzést ad hozzá, megkérdez téged a beszélgetésben, és semmi sem megy el, amíg jóvá nem hagyod. Az ügynök a bejelentkezett Zendesk-felhasználó jogosultságaival dolgozik. Az <strong>Accounts</strong> részen újracsatlakoztathatod vagy leválaszthatod a fiókot."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Csatlakoztass egy Telegram-botot, hogy egy ügynök olvashassa a botnak küldött üzeneteket, megnézhessen egy csevegést, és üzeneteket küldhessen a bot nevében.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Telegram. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "A Telegramban nyisd meg a @BotFather-t, hozz létre egy botot a /newbot paranccsal, és másold ki a kapott tokent. Add hozzá a botot azokhoz a csoportokhoz vagy csatornákhoz, ahol dolgoznia kell. A Nessie a botra váró frissítéseket olvassa, ezért a botnak nem lehet webhookja.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Illeszd be a kulcsot az <strong>API key or token</strong> mezőbe. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Telegram. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "Mielőtt az ügynök üzenetet küld, megkérdez téged a beszélgetésben, és semmi sem megy el, amíg jóvá nem hagyod. A Telegram 24 órán át őrzi egy bot frissítéseit, és az olvasás nem jelöli őket kezeltnek. A bottoken személyes: projekt- vagy csatornakapcsolatnál mindenki a sajátját adja meg. A tokent csak a takart űrlapon add meg, soha ne beszélgetésben."
     }
   }
 }

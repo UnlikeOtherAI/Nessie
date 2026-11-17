@@ -654,7 +654,10 @@
         "oauth_access_denied": "La connessione è stata annullata in {{app}}.",
         "oauth_no_organisation": "Non è stata scelta alcuna organizzazione in {{app}}.",
         "oauth_probe_failed": "L’accesso è stato completato, ma {{app}} non ha potuto verificare la connessione. Controlla la configurazione e le autorizzazioni dell’account presso il fornitore, poi riprova."
-      }
+      },
+      "continueToSignIn": "Continua con l’accesso a {{name}}",
+      "needsKeyDetail": "{{app}} ha bisogno di una chiave API. Inseriscila qui sotto; Nessie la verifica prima di salvarla.",
+      "needsKeyAndAddressDetail": "{{app}} ha bisogno del suo indirizzo e di una chiave API. Inseriscili qui sotto; Nessie li verifica prima di salvarli."
     },
     "restrictedWithheld": "Questa risposta usa fonti a cui non hai accesso, quindi non viene mostrata.",
     "restrictedShared": "Questa risposta usa fonti non disponibili a tutti i membri di questo canale.",

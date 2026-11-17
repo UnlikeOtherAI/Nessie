@@ -1,11 +1,15 @@
 import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
-import type { AppConnectionFailureCode, AppSetupCardPresenter } from '@nessie/schemas'
+import type {
+  AppConnectionFailureCode, AppSetupCardPresenter, ConnectionField, ConnectionFieldValues,
+} from '@nessie/schemas'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../shared/CopyField'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
+import { ConnectionFieldInputs } from '../apps/ConnectionFieldInputs'
+import { checkConnectionFields } from '../apps/connection-field-copy'
 
 /**
  * The parts of an app connection card that an app with its own sign-in client
@@ -42,11 +46,18 @@ export const AppSetupRedirectUri = ({ value }: { value: string }) => {
  */
 export const AppSetupOwnAppForm = ({
   agentName,
+  appName,
+  connectionFields = [],
+  initialFieldValues = {},
   onSubmit,
   pending,
 }: {
   agentName: string
-  onSubmit: (client: { clientId: string; clientSecret: string }) => void
+  appName: string
+  /** For an app at the customer's own address: where the client was made, asked with it. */
+  connectionFields?: readonly ConnectionField[]
+  initialFieldValues?: Readonly<Record<string, string>>
+  onSubmit: (client: { clientId: string; clientSecret: string; connectionFields?: ConnectionFieldValues }) => void
   pending: boolean
 }) => {
   const { t } = useTranslation('channels')
@@ -55,7 +66,8 @@ export const AppSetupOwnAppForm = ({
   const secretField = useId()
   const [clientId, setClientId] = useState('')
   const [clientSecret, setClientSecret] = useState('')
-  const [fieldErrors, setFieldErrors] = useState<{ clientId?: string; clientSecret?: string }>({})
+  const [values, setValues] = useState<Record<string, string>>({ ...initialFieldValues })
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({})
 
   useTranscriptRowRetention(Boolean(clientId || clientSecret) || pending)
 
@@ -68,18 +80,35 @@ export const AppSetupOwnAppForm = ({
       onSubmit={(event) => {
         event.preventDefault()
         event.stopPropagation()
+        const checked = checkConnectionFields(connectionFields, values, appName)
         const errors = {
+          ...checked.errors,
           ...(!clientId.trim() ? { clientId: commonT('required') } : {}),
           ...(!clientSecret.trim() ? { clientSecret: commonT('required') } : {}),
         }
         setFieldErrors(errors)
         if (Object.keys(errors).length) return
-        const client = { clientId: clientId.trim(), clientSecret: clientSecret.trim() }
+        const client = {
+          clientId: clientId.trim(), clientSecret: clientSecret.trim(),
+          ...(connectionFields.length ? { connectionFields: checked.values } : {}),
+        }
         // The secret leaves this component with the request and is not kept.
         setClientSecret('')
         onSubmit(client)
       }}
     >
+      <ConnectionFieldInputs
+        appName={appName}
+        disabled={pending}
+        errors={Object.fromEntries(Object.entries(fieldErrors)
+          .filter((entry): entry is [string, string] => Boolean(entry[1])))}
+        fields={connectionFields}
+        onChange={(key, value) => {
+          setFieldErrors((current) => ({ ...current, [key]: undefined }))
+          setValues((current) => ({ ...current, [key]: value }))
+        }}
+        values={values}
+      />
       <FormField error={fieldErrors.clientId} id={idField} label={t('child.appSetup.ownApp.clientId')} required>
         <Input
           autoComplete="off"
