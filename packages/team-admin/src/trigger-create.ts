@@ -24,6 +24,7 @@ import {
   TRIGGER_ADMIN_AUDIENCE,
 } from './trigger-core.js'
 import { stripServerOwnedTriggerConfig } from './trigger-config-identity.js'
+import { approvesAsCarriedPerson, stampCarriedAuthority } from './trigger-carried-authority.js'
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 import { DOCUMENT_TRIGGER_NEEDS_A_PERSON, resolveDocumentChangedTrigger } from './trigger-document-config.js'
 import { createInternalEventTrigger } from './trigger-internal-event-write.js'
@@ -258,6 +259,11 @@ export const createAgentTrigger = async (
       teamId: launchOrigin.teamId,
       userId: launchOrigin.userId,
     }))) return null
+    // A schedule its creator sets up themself carries them over exactly this work (`trigger-carried-authority.ts`).
+    const config = isScheduled && launchOrigin && approvesAsCarriedPerson(trusted.actorContext, launchOrigin.userId)
+      ? stampCarriedAuthority(normalizedConfig, launchOrigin.userId,
+        { targetChannelId: target.channelId, targetThreadId: target.threadId })
+      : normalizedConfig
     const trigger = await tx.agentTrigger.create({
       data: {
         agentId,
@@ -266,7 +272,7 @@ export const createAgentTrigger = async (
         status: input.enabled === false ? 'paused' : 'active',
         name: input.name,
         description: input.description,
-        config: normalizedConfig as Prisma.InputJsonValue,
+        config: config as Prisma.InputJsonValue,
         signingSecret: input.webhookSigningSecret,
         nextRunAt: normalizedNextRunAt ?? undefined,
         targetChannelId: target.channelId,

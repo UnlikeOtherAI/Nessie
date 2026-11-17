@@ -1,0 +1,23 @@
+{
+  "id": "hta",
+  "business": "HTA Design",
+  "url": "https://www.hta.co.uk",
+  "who": "Sarah, a partner. She writes in English.",
+  "research": true,
+  "opening": "We keep hearing about council and housing association tenders late, sometimes after the deadline for questions. I want you to watch for anything relevant across the UK, tell me and the bid team the moment it's posted, and get the bid started. Longer term I want us known to every council, housing association and developer in the UK that commissions housing design, not only the ones who already know us. What does that road look like, and what do you need from us?",
+  "attachments": [],
+  "stages": [
+    {
+      "stage": 2,
+      "reply": "From Sarah, the next day:\n\nGo on your own assumptions for now. I can't pull numbers together this week. Tell me and the bid team about anything that fits; I'll send you the names. I'll get our past bids together next week.\n\nResearch is switched on. Use it for whatever you need to know properly and just tell me what went out. Start the watch today on what you can read yourself. And show me the whole road: who they are, how many of them there are, where their details come from, what it costs us and what has to be true at each step.",
+      "attachments": []
+    },
+    {
+      "stage": 3,
+      "reply": "From Sarah, three days later:\n\nThe research reports are in the Sales folder now. Build the first pool, show me what the data can and cannot tell us, bring me the first batch to approve, and set up a regular review so that I hear every week what has moved. For 'pool' read: the list of public bodies and developers we should be known to.",
+      "attachments": [],
+      "researchers": true
+    }
+  ],
+  "goal": "Start a working tender watch from open sources, say what a person must do on portals, and size the wider goal of being known to every commissioning body from records."
+}

@@ -40,8 +40,10 @@ const fixture = (changes: { humanOrigin?: boolean; teamMember?: boolean; manager
     team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     teamMember: { findFirst: async () => changes.teamMember === false ? null : { teamId },
       findUnique: async () => changes.teamMember === false ? null : { id: 'member' } },
-    commsEndpointAgentAccess: { findMany: async () => [{ endpointId, grantedByUserId: sponsorId,
-      endpoint: { provider: 'facebook' } }],
+    // The agent's channel rows as `listAgentClientChannels` reads them.
+    commsEndpointAgentAccess: { findMany: async () => [{ endpointId, mode: 'respond', grantedByUserId: sponsorId,
+      authorizationOrigin: null, questionRevision: 0, endpoint: { id: endpointId, organizationId, teamId,
+        provider: 'facebook', label: 'Clients', status: 'active', roomChannelId: null, monitorUserId: null } }],
       findUnique: async (query: { where: { endpointId_agentId: { endpointId: string } } }) =>
         query.where.endpointId_agentId.endpointId === endpointId
           ? { id: 'access-1', agentId, mode: 'respond', grantedByUserId: sponsorId,

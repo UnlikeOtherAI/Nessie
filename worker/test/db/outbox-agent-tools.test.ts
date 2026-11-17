@@ -16,6 +16,8 @@ import {
   runClientsOutboxReadTool,
 } from '../../src/run/pa-tools/clients-outbox-tool.js'
 import { withOutreachAgent, type OutreachAgentFixture } from './outreach-agent-fixture.js'
+import { authorizeCrmWriteDisclosure } from '../../src/run/execute/crm-write-disclosure.js'
+import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 
 /*
  * `clients_message_prepare`, `clients_outbox_read` and `clients_message_revise`
@@ -105,7 +107,7 @@ databaseTest('a note sent back is read and rewritten by the agent that prepared 
     await runClientsMessagePrepareTool(run, { messages: MESSAGES.slice(0, 2), request: 'Pubs within ten miles' })
     const [first] = await fixture.prisma.outboxItem.findMany({ where: { organizationId: fixture.organizationId },
       orderBy: { createdAt: 'asc' } })
-    assert.match((await runClientsOutboxReadTool(run, {})).outputPreview, /No messages are waiting/u)
+    assert.match((await runClientsOutboxReadTool(run, {})).outputPreview, /No Outbox messages are in with_agent/u)
     await fixture.prisma.$transaction((tx) => sendBackOutboxItems(tx, { organizationId: fixture.organizationId,
       teamId: fixture.teamId, userId: fixture.managerId }, first!.id, { everyWaiting: true, expectedRevision: 0,
       note: 'Neuvádějte cenu, pozvěte je na ochutnávku.' }))
@@ -127,4 +129,54 @@ test('a customer’s wake holds none of the Outbox tools', () => {
   for (const tool of [CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID, CLIENTS_OUTBOX_READ_TOOL_ID]) {
     assert.equal(clientsReplyRunHolds(tool), false, tool)
   }
+})
+
+/**
+ * An Outbox item has no disclosure basis, so after the agent read private
+ * conversation (docs/standards/clients-outbox.md → "Source admission") it is
+ * prepared only with the exact-request permit, which the authorizer mints only
+ * for the sole author's own live request.
+ */
+databaseTest('an Outbox message from private words needs their sole author\'s exact request', async () => {
+  await withOutreachAgent(async (fixture) => {
+    const base = await context(fixture, { userId: fixture.managerId })
+    const request = await fixture.prisma.message.create({ data: { threadId: fixture.threadId, role: 'user',
+      userId: fixture.managerId, content: 'Připrav prvnímu z nich SMS přesně tak, jak jsem ji napsala.' } })
+    await fixture.prisma.run.update({ where: { id: base.run.id }, data: { triggerMessageId: request.id } })
+    const privateRun = (authors: string[]) => {
+      const sources = createConsumedSourceSink()
+      for (const author of authors) {
+        sources.addPrivateConversationSource({ sourceAuthorUserId: author, sourceChannelId: fixture.roomId })
+      }
+      sources.openRequestedReads({ userId: fixture.managerId, messageId: request.id, scopeKeys: new Set() })
+      return { ...base, consumedSources: sources, run: { ...base.run, messageId: request.id },
+        actorContext: { ...base.actorContext, actionContext: { ...base.actorContext.actionContext,
+          agentId: fixture.agentId as never, channelId: fixture.roomId as never,
+          toolId: CLIENTS_MESSAGE_PREPARE_TOOL_ID } } }
+    }
+    const input = { messages: MESSAGES.slice(0, 1), request: 'Mill Lane tasting' }
+    const mint = (run: ReturnType<typeof privateRun>) => authorizeCrmWriteDisclosure({
+      prisma: fixture.prisma, actorContext: run.actorContext, agentId: fixture.agentId, runId: run.run.id,
+      threadId: fixture.threadId, messageId: request.id, channelId: fixture.roomId,
+      organizationId: fixture.organizationId, teamId: fixture.teamId, toolCallId: run.toolCallId ?? '',
+      toolName: CLIENTS_MESSAGE_PREPARE_TOOL_ID, args: input, sources: run.consumedSources,
+      liveRequester: true, parentAgentId: null, assertSourcesCurrent: async () => undefined,
+      runUtility: async () => '{"write":true}' })
+
+    const foreign = privateRun([fixture.managerId, fixture.responderId])
+    assert.equal((await mint(foreign)).status, 'denied', 'another author\'s words get no permit')
+    assert.match(await refusal(runClientsMessagePrepareTool(foreign, input)), /exact request/u)
+    const own = privateRun([fixture.managerId])
+    assert.match(await refusal(runClientsMessagePrepareTool(own, input)), /exact request/u,
+      'without the permit even their own words stay out')
+    assert.equal(await fixture.prisma.outboxItem.count({ where: { organizationId: fixture.organizationId } }), 0)
+
+    const admission = await mint(own)
+    assert.equal(admission.status, 'authorized')
+    if (admission.status !== 'authorized') return
+    const output = await runClientsMessagePrepareTool({ ...own, crmWriteDisclosurePermit: admission.permit }, input)
+    assert.match(output.outputPreview, /1 message waits in Clients › Outbox/u)
+    await assert.rejects(runClientsMessagePrepareTool({ ...own, crmWriteDisclosurePermit: admission.permit }, input),
+      /exact request/u, 'the permit is spent')
+  })
 })

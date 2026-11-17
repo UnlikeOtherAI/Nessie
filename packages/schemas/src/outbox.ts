@@ -186,8 +186,15 @@ export const OutboxItemSchema = z.object({
   sent: PersonMarkSchema.extend({ conversationId: z.string().uuid().nullable() }).strict().optional(),
   skipped: PersonMarkSchema.optional(),
   failure: z.object({ at: z.string().datetime(), code: OutboxFailureSchema }).strict().optional(),
-  /** Whether the reader may send it from its channel; every other reader only reads. */
+  /** Whether the reader may send or schedule it from its channel now. */
   canSend: z.boolean(),
+  /**
+   * Whether the reader may change it without sending it: edit, skip, send it
+   * back, take it back, cancel its schedule or restore it. A reader with
+   * neither only reads. Absent from a server that does not send it yet
+   * (`NESSIE_CLIENTS_WRITERS`), and then read as `canSend`.
+   */
+  canChange: z.boolean().optional(),
 }).strict()
 export type OutboxItem = z.infer<typeof OutboxItemSchema>
 

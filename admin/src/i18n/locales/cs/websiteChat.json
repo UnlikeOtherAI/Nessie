@@ -10,7 +10,9 @@
       "removed": "Odebráno",
       "refused": "Živě na {{domain}} · jeden web byl odmítnut (krok 4)",
       "noFolders": "Živě na {{domain}} · žádné složky, ze kterých odpovídat (krok 3)",
-      "hidden": "Vypnuto · nezobrazuje se na žádném webu (krok 5)"
+      "hidden": "Vypnuto · nezobrazuje se na žádném webu (krok 5)",
+      "noAgent": "Návštěvníkům zatím neodpovídá žádný agent (krok 3)",
+      "noAgentLive": "Živě na {{domain}} · návštěvníkům neodpovídá žádný agent (krok 3)"
     },
     "removedBody": "Tento webový chat byl odebrán. Jeho konverzace zůstávají ve Schránce.",
     "openInbox": "Otevřít Schránku",

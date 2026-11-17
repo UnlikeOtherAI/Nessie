@@ -32,6 +32,12 @@ export const revalidateClientsReplyRunAdmission = async (
     || actor.actionContext.effectiveUserId || !payer) return 'cancelled'
   const conversationId = context.commsConversationId
   if (!conversationId) return 'cancelled'
+  // A `return_at` wake (docs/standards/clients-records.md) follows the agent's own reply, so nothing is owed by then.
+  const returnVisit = source ? await prisma.commsRecordEntry.findFirst({ where: {
+    wakeKickoffMessageId: source.messageId, conversationId, agentId: context.agent.id, kind: 'return_at',
+    status: 'woke' }, select: { id: true } }) : null
+  const owedWhere = { kind: 'inbound' as const, importedAt: null, noReplyNeededAt: null,
+    ...(returnVisit ? {} : { repliedAt: null }) }
   const [conversation, owed] = await Promise.all([
     prisma.commsConversation.findUnique({
       where: { id: conversationId },
@@ -40,16 +46,13 @@ export const revalidateClientsReplyRunAdmission = async (
         organizationId: true,
         streams: { select: { stream: { select: {
           providerFolderId: true, mailAutomationExcluded: true,
-          messages: { where: { kind: 'inbound', importedAt: null, repliedAt: null, noReplyNeededAt: null },
-            select: { id: true }, take: 1 }, endpoint: { select: {
+          messages: { where: owedWhere, select: { id: true }, take: 1 }, endpoint: { select: {
           id: true, organizationId: true, teamId: true, provider: true,
           mailboxConnection: { select: { mailAutomationSettings: true } },
         } } } } } },
       },
     }),
-    prisma.commsMessage.count({
-      where: { conversationId, kind: 'inbound', importedAt: null, repliedAt: null, noReplyNeededAt: null },
-    }),
+    prisma.commsMessage.count({ where: { conversationId, ...owedWhere } }),
   ])
   if (!conversation || conversation.assignedUserId || conversation.automationPausedAt || owed === 0) {
     return 'cancelled'

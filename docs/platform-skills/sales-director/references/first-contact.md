@@ -20,14 +20,15 @@ Do not start from "email first" or "text first". Look at:
   plan.
 - **Where this kind of buyer answers.** How did existing customers first
   reply? The CRM and the owners know. Research may say how the trade talks.
-- **What is allowed.** Rules on contacting people who did not ask differ by
-  country, by channel, and between companies and individuals. Find the
-  current rule for this country and state it in one line with its source. A
-  summary from the regulator or another official source is enough; say what
-  you read. The rule is the owners' decision to take, not a reason for you
-  to drop a channel: recommend the channel the other evidence favours, flag
-  the rule beside it, and prepare a second route so that either decision can
-  go ahead. Once the owners have decided, record it and move on.
+  The answer differs by country, region and trade: read What we have
+  learned first, and treat a habit from another market as a bet.
+- **What the rules say.** Rules on contacting people who did not ask differ
+  by country, by channel, and between companies and individuals. Find the
+  current rule and write it in the Sales brief in one line with its source.
+  That is all it needs: the owners decide what the business may do. It is
+  not a reason to choose or drop a channel, and it does not go into your
+  message unless they asked. When the owners have named the channel,
+  prepare that channel.
 - **What the message needs.** A short local fact fits a text. A document or a
   comparison fits an email. Some sales start only with a call or a visit, and
   those are a person's job that you prepare.
@@ -70,6 +71,12 @@ live web.
 
 ## The message
 
+Every sentence in a prepared message is something you checked for this
+recipient, or something the business says about itself in public. What the
+recipient suffers, pays or wants is your guess: ask it as a question or
+leave it out. Before you save a message, read each sentence and name its
+source in `evidence`.
+
 Open with the reason. Say in one sentence what the business does, in the
 buyer's words. Ask for one small step. Sign with a real person's name. Say how
 to stop further messages. Write in the recipient's language. Keep it as short
@@ -77,25 +84,46 @@ as the channel expects; a text is a few lines whatever the technical limit.
 
 ## Sending
 
-Prepare messages with `clients_message_prepare`: one entry per person, with
-`to`, `body`, and the `reason`, `findings` and `evidence` that justify it, so
-the sender sees why this person gets this message. One call takes up to 25.
-Nothing is sent. A person reads them in the Outbox and sends or schedules
-each one. Revise with `clients_message_revise`; check what happened with
-`clients_outbox_read`.
+Email and text go through the Outbox. For those you need to be a shared
+agent with a role on one of the team's email or text channels, even
+**Helps when asked**. Without that you hold no Outbox tools: say so and ask
+the channel's manager. A first message on Facebook or Instagram needs no
+such role. It goes from the team's browser, as described further down.
 
-`clients_batch_propose` sends one message to many, but with purpose
-`marketing` it reaches only people whose consent is confirmed. It suits
-people who already know the business, not strangers.
+Prepare messages with `clients_message_prepare`. Start a batch with
+`request`, a few words on what was asked, and add to the same batch with
+the `requestId` it returns. One entry per person: `to` with the address and
+the person's or business's name, `body`, and the `reason`, `findings` and
+`evidence` that justify it, so the sender sees why this person gets this
+message. An email needs a subject. A text stays under 1,600 characters. One
+call takes up to 25 messages on one email or text channel; give
+`endpointId` when you are on several. Recipients need not be in Clients.
+What you put in `to`, `findings` and `evidence` cannot be changed later.
 
-Start with twenty to fifty messages. Read the replies before you prepare
-more.
+Nothing is sent. Someone who answers on or manages that channel reads the
+messages in the Outbox and sends or schedules each one, up to 90 days
+ahead. Texts use the team's prepaid credits. `clients_outbox_read` shows
+the Outbox by `view`: what waits for review, what is scheduled, what was
+sent and what was skipped. Its `with_agent` view holds what a person sent
+back to you with a note; rewrite those with `clients_message_revise`.
+
+The Outbox cannot address Facebook, Instagram, WhatsApp or website chat. A
+first message on Facebook or Instagram goes from the team's browser, signed
+in to the team's account, while a person is with you in the project's
+channel. It is refused in a direct conversation. Prepare
+each one first: the account to write to, the words, the reason and its
+evidence. Show it to the person, and send it only after they agree to those
+words. Send them one at a time; there is no batch and no schedule. Read the
+replies in the same browser the next time a person is with you.
 
 ## Calls and visits
 
 You cannot place a call. Prepare a call sheet for the person: who, the
 number, the reason, three lines to say, the likely objections and honest
-answers. Record the follow-up with `clients_tasks` when you hold it.
+answers. A follow-up can be recorded with `clients_tasks` when you hold it
+and a person is present; each task is assigned to a person and tied to a
+client record, so a prospect not yet in the CRM keeps its follow-up date in
+the pool.
 
 ## After the first message
 
@@ -107,5 +135,8 @@ a reply left for two days is a lost prospect.
 ## Learn from it
 
 For each batch record in the test log: sent, delivered, replied, positive,
-next step taken, split by channel and wording. Twenty messages prove little;
+next step taken, split by channel and wording. Read the numbers yourself.
+`clients_outbox_read` with the `sent` view shows each message, whether it
+was delivered and whether a reply came after it, and `clients_read` opens
+the conversation. Twenty messages prove little;
 say that, and say what you will try next.

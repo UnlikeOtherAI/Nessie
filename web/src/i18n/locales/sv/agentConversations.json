@@ -30,6 +30,22 @@
       "När en agent nämner dig med <strong>@</strong>, eller publicerar ett kort som pekar ut dig att svara, får du en post i din klocka och samma avisering på dina enheter som när en person nämner dig. <strong>Inställningar › Aviseringar › Omnämnanden</strong> slår på eller av aviseringen på enheterna. Den stoppas också om du tystar kanalen; posten i din klocka finns kvar."
     ]
   },
+  "direct": {
+    "title": "Prata med en delad agent på tu man hand",
+    "intro": "Din egen konversation med en delad agent, som du öppnar med <strong>Öppna konversation</strong> på dess sida, är privat för dig. Där kan agenten använda det du själv skulle få använda, så länge allt privat den läste där kom från dig.",
+    "items": [
+      "<strong>Research.</strong> Den kan starta research utifrån det du skrev, om den får köra research. Bara personer som får läsa det som researchen byggde på kan läsa rapporten.",
+      "<strong>Kundposter.</strong> Om den får använda kundposter läser den dem som du och kan spara en bevakning av en post åt dig. Den ändrar en post bara när du bad om just den ändringen.",
+      "<strong>Dokument, tickets och nästa steg.</strong> När du ber om just det kan den kommentera ett dokument, skapa eller uppdatera en ticket, lägga till ett nästa steg för en kund eller förbereda meddelanden i Utkorgen."
+    ],
+    "notes": [
+      "Det agenten skriver där är ditt tills du delar det. Ett utkast eller en rapport från din konversation kan du läsa, men inte resten av teamet.",
+      "Den skickar inte e-post därifrån. Skicka den själv, eller be agenten i ett projekts konversation.",
+      "Den använder inte teamets webbläsare därifrån.",
+      "Ett schema den skapar där rapporterar tillbaka till den konversationen.",
+      "I en privat kanal eller gruppkonversation kan någon annans privata ord finnas med i körningen. Då behåller agenten dem där de skrevs, och det ovan gäller inte."
+    ]
+  },
   "watch": {
     "title": "Följ arbetet",
     "text": "Medan en agent arbetar visar en bubbla i slutet av konversationen dess namn och dess senaste tanke. Välj den för att öppna tankeprocessen: varje steg, verktyg och resultat hittills. Agentens sida visar samma sak under <strong>Aktivitet</strong> → <strong>Just nu</strong>.",

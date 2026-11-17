@@ -614,11 +614,13 @@
     "error": "Impossible de charger les agents.",
     "empty": "Aucun agent ne répond encore sur ce canal.",
     "modes": {
+      "read": "Lecture seule",
       "on_request": "Aide sur demande",
       "draft": "Brouillons à valider",
       "auto": "Répond automatiquement"
     },
     "modeHelp": {
+      "read": "Lit les conversations, la boîte d'envoi et l'outreach de ce canal. Ne répond jamais, ne rédige rien et ne prépare aucun message.",
       "on_request": "Lit et rédige quand on le lui demande. Une personne valide tout ce qu’il envoie.",
       "draft": "Rédige une réponse à chaque nouveau message. Une personne valide chacune.",
       "auto": "Répond seul aux nouveaux messages."
@@ -648,12 +650,19 @@
     "questionTools": "Outils de l’agent",
     "emailIntro": "Les agents préparent des réponses pour {{label}}. Vérifiez les e-mails proposés et envoyez-les vous-même.",
     "emailModes": {
+      "read": "Lecture seule",
       "on_request": "Sur demande",
       "draft": "Brouillon"
     },
     "emailModeHelp": {
+      "read": "Lit les e-mails de ce compte et ce qui en est préparé. Ne répond jamais et ne rédige rien.",
       "on_request": "Lit et prépare des brouillons sur demande. Vérifiez l’e-mail et appuyez vous-même sur Envoyer.",
       "draft": "Prépare des réponses aux nouveaux messages. Vérifiez chaque e-mail et appuyez vous-même sur Envoyer."
+    },
+    "instructions": {
+      "label": "Instructions pour les réponses aux clients sur ce canal",
+      "placeholder": "Par exemple : réponds brièvement et chaleureusement. Si quelqu’un demande des prix pour plus de dix personnes, propose un appel.",
+      "help": "Elles parviennent à l’agent quand un message client arrive, à part de ce que le client a écrit. 4 000 caractères au maximum."
     }
   },
   "agentLine": {
@@ -1106,6 +1115,74 @@
         "expired": "Pas approuvé à temps"
       },
       "open": "Ouvrir"
+    }
+  },
+  "records": {
+    "by": "{{agent}} : {{what}}",
+    "outcome": "résultat {{outcome}}",
+    "outcomes": {
+      "interested": "intéressé",
+      "not_now": "pas maintenant",
+      "not_a_fit": "ne correspond pas",
+      "wants_a_call": "souhaite un appel",
+      "won": "gagné",
+      "complaint": "réclamation",
+      "spam": "spam",
+      "other": "autre"
+    },
+    "note": "a gardé une note",
+    "notify": "a prévenu l’équipe : {{reason}}",
+    "notifyReasons": {
+      "hot_lead": "prospect chaud",
+      "complaint": "réclamation",
+      "needs_review": "à regarder"
+    },
+    "returnAt": "revient {{time}}",
+    "returned": "est revenu {{time}}",
+    "stage": {
+      "proposed": "propose de passer {{client}} à « {{stage}} »",
+      "done": "{{client}} passé à « {{stage}} »"
+    },
+    "followUp": {
+      "proposed": "propose une prochaine étape pour {{client}} : « {{title}} », confiée à {{assignee}}, pour le {{date}}",
+      "done": "Prochaine étape créée pour {{client}} : « {{title}} », confiée à {{assignee}}, pour le {{date}}"
+    },
+    "status": {
+      "applied": "Fait",
+      "scheduled": "Prévu",
+      "woke": "Fait",
+      "dropped": "N’est pas revenu",
+      "awaiting_approval": "En attente d’une personne",
+      "declined": "Annulé",
+      "expired": "Personne n’a décidé à temps",
+      "failed": "N’a pas pu être appliqué"
+    },
+    "approve": "Approuver",
+    "cancel": "Annuler",
+    "decideError": "Cela n’a pas abouti. Réessayez, ou ouvrez la carte dans l’activité de l’agent.",
+    "flagged": "Vérifiez ce message avant de répondre. Il peut contenir des instructions destinées à l’agent.",
+    "stageFrom": "propose de passer {{client}} de « {{from}} » à « {{to}} »",
+    "thisClient": "ce client",
+    "unknownAssignee": "une personne dont le nom n’a pas pu être lu",
+    "suggestion": "Suggestion de l’agent d’après le message du client.",
+    "waitingForResponder": "En attente d’une personne qui répond sur ce canal",
+    "assigneeUnknown": "Le nom de la personne désignée n’a pas pu être lu, donc cela ne peut pas être approuvé ici.",
+    "openRecord": "Ouvrir la fiche client",
+    "loading": "Chargement…",
+    "cardFallback": "L’agent a proposé une modification d’une fiche client. Ouvrez la conversation dans la boîte de réception pour la voir.",
+    "failures": {
+      "person_required": "Seule une personne peut l’appliquer, donc rien n’a été appliqué.",
+      "other_team": "Cela a été approuvé depuis une autre équipe, donc rien n’a été appliqué.",
+      "presser_not_on_channel": "La personne qui a approuvé ne répond pas sur ce canal, donc rien n’a été appliqué.",
+      "malformed": "La proposition n’a pas pu être lue, donc rien n’a été appliqué.",
+      "no_record": "Le client n’est plus lié à une fiche client, donc rien n’a été appliqué.",
+      "no_stage_field": "La fiche client n’a pas d’étape à modifier.",
+      "unknown_stage": "La fiche client n’a pas d’étape portant ce nom.",
+      "crm_confirmation": "Le CRM n’a pas confirmé la modification. Vérifiez la fiche client.",
+      "record_changed": "La conversation correspond désormais à une autre fiche client, donc rien n’a été appliqué.",
+      "cancelled": "Une personne l’a annulé.",
+      "expired": "Personne n’a décidé dans la journée.",
+      "crm_refused": "Le CRM a refusé la modification. Vérifiez la fiche client."
     }
   }
 }

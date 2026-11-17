@@ -614,11 +614,13 @@
     "error": "Impossibile caricare gli agenti.",
     "empty": "Nessun agente risponde ancora su questo canale.",
     "modes": {
+      "read": "Solo lettura",
       "on_request": "Aiuta su richiesta",
       "draft": "Bozze da approvare",
       "auto": "Risponde automaticamente"
     },
     "modeHelp": {
+      "read": "Legge le conversazioni, la posta in uscita e l’outreach di questo canale. Non risponde, non scrive bozze e non prepara messaggi.",
       "on_request": "Legge e prepara bozze quando qualcuno glielo chiede. Una persona approva tutto ciò che invia.",
       "draft": "Prepara una bozza di risposta per ogni nuovo messaggio. Una persona le approva una per una.",
       "auto": "Risponde da solo ai nuovi messaggi."
@@ -648,12 +650,19 @@
     "questionTools": "Strumenti dell’agente",
     "emailIntro": "Gli agenti preparano risposte per {{label}}. Controlla le email proposte e inviale tu.",
     "emailModes": {
+      "read": "Solo lettura",
       "on_request": "Su richiesta",
       "draft": "Bozza"
     },
     "emailModeHelp": {
+      "read": "Legge la posta di questo account e ciò che se ne prepara. Non risponde e non scrive bozze.",
       "on_request": "Legge e prepara bozze su richiesta. Controlla l’email e premi personalmente Invia.",
       "draft": "Prepara risposte ai nuovi messaggi. Controlla ogni email e premi personalmente Invia."
+    },
+    "instructions": {
+      "label": "Istruzioni per le risposte ai clienti su questo canale",
+      "placeholder": "Per esempio: rispondi in modo breve e cordiale. Se qualcuno chiede i prezzi per più di dieci persone, proponi una chiamata.",
+      "help": "Arrivano all’agente quando arriva il messaggio di un cliente, separate da ciò che il cliente ha scritto. Al massimo 4.000 caratteri."
     }
   },
   "agentLine": {
@@ -1106,6 +1115,74 @@
         "expired": "Non approvato in tempo"
       },
       "open": "Apri"
+    }
+  },
+  "records": {
+    "by": "{{agent}}: {{what}}",
+    "outcome": "esito {{outcome}}",
+    "outcomes": {
+      "interested": "interessato",
+      "not_now": "non ora",
+      "not_a_fit": "non adatto",
+      "wants_a_call": "vuole una chiamata",
+      "won": "vinto",
+      "complaint": "reclamo",
+      "spam": "spam",
+      "other": "altro"
+    },
+    "note": "ha salvato una nota",
+    "notify": "ha avvisato il team: {{reason}}",
+    "notifyReasons": {
+      "hot_lead": "contatto caldo",
+      "complaint": "reclamo",
+      "needs_review": "da guardare"
+    },
+    "returnAt": "torna {{time}}",
+    "returned": "è tornato {{time}}",
+    "stage": {
+      "proposed": "propone di spostare {{client}} a «{{stage}}»",
+      "done": "{{client}} spostato a «{{stage}}»"
+    },
+    "followUp": {
+      "proposed": "propone un prossimo passo per {{client}}: «{{title}}», assegnato a {{assignee}}, entro il {{date}}",
+      "done": "Prossimo passo creato per {{client}}: «{{title}}», assegnato a {{assignee}}, entro il {{date}}"
+    },
+    "status": {
+      "applied": "Fatto",
+      "scheduled": "Programmato",
+      "woke": "Fatto",
+      "dropped": "Non è tornato",
+      "awaiting_approval": "In attesa di una persona",
+      "declined": "Annullato",
+      "expired": "Nessuno ha deciso in tempo",
+      "failed": "Non è stato possibile applicarlo"
+    },
+    "approve": "Approva",
+    "cancel": "Annulla",
+    "decideError": "Non è andato a buon fine. Riprova o apri la scheda nell’attività dell’agente.",
+    "flagged": "Controlla questo messaggio prima di rispondere. Può contenere istruzioni rivolte all’agente.",
+    "stageFrom": "propone di spostare {{client}} da «{{from}}» a «{{to}}»",
+    "thisClient": "questo cliente",
+    "unknownAssignee": "una persona il cui nome non è stato possibile leggere",
+    "suggestion": "Suggerimento dell’agente basato sul messaggio del cliente.",
+    "waitingForResponder": "In attesa di una persona che risponde su questo canale",
+    "assigneeUnknown": "Non è stato possibile leggere il nome dell’assegnatario, quindi qui non si può approvare.",
+    "openRecord": "Apri la scheda cliente",
+    "loading": "Caricamento…",
+    "cardFallback": "L’agente ha proposto una modifica a una scheda cliente. Apri la conversazione nella posta in arrivo per vederla.",
+    "failures": {
+      "person_required": "Solo una persona può applicarlo, quindi non è stato applicato nulla.",
+      "other_team": "È stato approvato da un altro team, quindi non è stato applicato nulla.",
+      "presser_not_on_channel": "Chi ha approvato non risponde su questo canale, quindi non è stato applicato nulla.",
+      "malformed": "Non è stato possibile leggere la proposta, quindi non è stato applicato nulla.",
+      "no_record": "Il cliente non è più collegato a una scheda cliente, quindi non è stato applicato nulla.",
+      "no_stage_field": "La scheda cliente non ha una fase da cambiare.",
+      "unknown_stage": "La scheda cliente non ha una fase con quel nome.",
+      "crm_confirmation": "Il CRM non ha confermato la modifica. Controlla la scheda cliente.",
+      "record_changed": "La conversazione ora corrisponde a un’altra scheda cliente, quindi non è stato applicato nulla.",
+      "cancelled": "Una persona l’ha annullato.",
+      "expired": "Nessuno ha deciso entro un giorno.",
+      "crm_refused": "Il CRM ha rifiutato la modifica. Controlla la scheda cliente."
     }
   }
 }

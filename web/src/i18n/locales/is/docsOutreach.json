@@ -77,7 +77,9 @@
     ],
     "after": [
       "Ekki rétt? <strong>Senda aftur til umboðsmanns…</strong> biður um endurskrifun með athugasemd þinni, sem getur átt við öll skilaboð úr sömu beiðni. <strong>Sleppa</strong> leggur eitt til hliðar; <strong>Yfirfara aftur</strong> færir það til baka.",
-      "Til að setja upp umboðsmann sem rannsakar lista fyrirtækja og útbýr skilaboð fyrir hvert þeirra, sjá <salesAgent>Settu upp söluumboðsmann fyrir rannsóknir</salesAgent>."
+      "Til að setja upp umboðsmann sem rannsakar lista fyrirtækja og útbýr skilaboð fyrir hvert þeirra, sjá <salesAgent>Settu upp söluumboðsmann fyrir rannsóknir</salesAgent>.",
+      "Allir í teyminu geta lesið Útsendingarhólfið. Til að senda skilaboð þarf manneskju sem svarar á rás þeirra.",
+      "Umboðsmaður á rásinni les Útsendingarhólfið einnig, í hverjum lista: það sem bíður yfirferðar, það sem er tímasett, það sem var sent og það sem var sleppt. Fyrir send skilaboð sér hann hvort þau bárust og voru lesin, og hvort viðskiptavinurinn hefur skrifað síðan."
     ],
     "figure": {
       "alt": "Útsendingarhólfið, með lista yfir útbúin tölvupóst til yfirferðar og einum opnum við hliðina: tölvupósturinn fyrst, síðan af hverju umboðsmaðurinn valdi þá manneskju.",

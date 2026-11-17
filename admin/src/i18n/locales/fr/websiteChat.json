@@ -10,7 +10,9 @@
       "removed": "Retiré",
       "refused": "En ligne sur {{domain}} · un site a été refusé (étape 4)",
       "noFolders": "En ligne sur {{domain}} · aucun dossier pour répondre (étape 3)",
-      "hidden": "Désactivé · affiché sur aucun site (étape 5)"
+      "hidden": "Désactivé · affiché sur aucun site (étape 5)",
+      "noAgent": "Aucun agent ne répond encore aux visiteurs (étape 3)",
+      "noAgentLive": "En ligne sur {{domain}} · aucun agent ne répond aux visiteurs (étape 3)"
     },
     "removedBody": "Ce chat de site a été retiré. Ses conversations restent dans la boîte de réception.",
     "openInbox": "Ouvrir la boîte de réception",

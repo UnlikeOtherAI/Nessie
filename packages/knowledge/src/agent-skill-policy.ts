@@ -215,7 +215,10 @@ export const readAgentPublishedSkill = async (
   return readPublishedPlatformSkill(prisma, { ...raw, ...(frozen ? { releaseId: frozen } : {}) })
 }
 
-/** Whole root plus its local dependency graph is admitted. Overflow never silently drops a selected skill. */
+/**
+ * Each always-loaded skill admits its whole `SKILL.md` and nothing else; the cap counts roots only.
+ * Linked pages stay listed in `references` for an on-demand read. Overflow never silently drops a skill.
+ */
 export const loadAgentAlwaysSkills = async (prisma: PrismaClient, agentId: string, maxCharacters: number, frozen?: {
   admittedSkillIds?: readonly string[]; always?: { skillId: string; releaseId: string }[];
 }) => {
@@ -237,25 +240,18 @@ export const loadAgentAlwaysSkills = async (prisma: PrismaClient, agentId: strin
     if (!skill.available) throw new PlatformSkillError(409,
       `Always-loaded skill “${skill.name}” is no longer available`)
     await assertAgentSkillAllowed(prisma, agentId, skill.skillId, frozen?.admittedSkillIds)
-    const queue = ['SKILL.md'], visited = new Set<string>()
-    for (let path = queue.shift(); path; path = queue.shift()) {
-      if (visited.has(path)) continue
-      visited.add(path)
-      const first = await readPublishedPlatformSkill(prisma, { skillId: skill.skillId, path,
-        releaseId: skill.releaseId, limit: 20_000 })
-      let body = first.body, nextOffset = first.nextOffset
-      while (nextOffset !== null) {
-        const next = await readPublishedPlatformSkill(prisma, { skillId: skill.skillId, path,
-          releaseId: first.releaseId,
-          versionId: first.versionId, offset: nextOffset, limit: 20_000 })
-        body += next.body; nextOffset = next.nextOffset
-      }
-      total += body.length
-      if (total > maxCharacters) throw new PlatformSkillError(409,
-        'Always-loaded skills exceed the task context limit. Choose fewer skills.', 'always_skill_context_limit')
-      documents.push({ ...first, body, end: body.length, nextOffset: null })
-      queue.push(...first.references)
+    const first = await readPublishedPlatformSkill(prisma, { skillId: skill.skillId, path: 'SKILL.md',
+      releaseId: skill.releaseId, limit: 20_000 })
+    let body = first.body, nextOffset = first.nextOffset
+    while (nextOffset !== null) {
+      const next = await readPublishedPlatformSkill(prisma, { skillId: skill.skillId, path: 'SKILL.md',
+        releaseId: first.releaseId, versionId: first.versionId, offset: nextOffset, limit: 20_000 })
+      body += next.body; nextOffset = next.nextOffset
     }
+    total += body.length
+    if (total > maxCharacters) throw new PlatformSkillError(409,
+      'Always-loaded skills exceed the task context limit. Choose fewer skills.', 'always_skill_context_limit')
+    documents.push({ ...first, body, end: body.length, nextOffset: null })
   }
   return { policy, documents }
 }

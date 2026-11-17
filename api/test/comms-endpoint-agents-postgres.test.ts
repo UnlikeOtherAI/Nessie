@@ -77,10 +77,10 @@ databaseTest('a manager lists, adds, changes and removes the channel\'s agents',
       const listed = (await app.inject({ method: 'GET', url: `${base(fixture)}/agents` })).json().data
       assert.ok(listed.roomChannelId)
       assert.deepEqual(listed.agents, [
-        { agentId: agents.juno, name: 'Juno', visibility: 'team', mode: 'auto', authorized: true,
+        { agentId: agents.juno, name: 'Juno', visibility: 'team', mode: 'auto', authorized: true, instructions: null,
           questionChannelId: null, questionChannels: [], questionToolPolicy: 'default' },
         { agentId: agents.mira, name: 'Mira', visibility: 'team', mode: 'on_request', authorized: true,
-          questionChannelId: null, questionChannels: [], questionToolPolicy: 'default' },
+          instructions: null, questionChannelId: null, questionChannels: [], questionToolPolicy: 'default' },
       ])
       assert.deepEqual((await app.inject({ method: 'GET', url: `${base(fixture)}/agent-candidates` })).json().data,
         { agents: [] })
@@ -149,6 +149,51 @@ databaseTest('the refusal table: not found, unavailable, not eligible, and malfo
     }
   })
 })
+
+databaseTest('a channel\'s instructions save with the role, and the agent\'s page lists its channels in this team only',
+  async () => {
+    await withAgents(async (fixture, agents) => {
+      const app = agentsApp(fixture)
+      try {
+        const saved = await app.inject(mutation('PUT', `${base(fixture)}/agents/${agents.juno}`,
+          { mode: 'auto', instructions: 'Odpovídejte stručně; ceny pro skupiny jen po domluvě.' }))
+        assert.equal(saved.statusCode, 200, saved.body)
+        const tooLong = await app.inject(mutation('PUT', `${base(fixture)}/agents/${agents.juno}`,
+          { mode: 'auto', instructions: 'a'.repeat(4001) }))
+        assert.equal(tooLong.statusCode, 400)
+        const listed = await app.inject({ method: 'GET', url: `/api/agents/${agents.juno}/clients-channels` })
+        assert.equal(listed.statusCode, 200, listed.body)
+        assert.deepEqual(listed.json().data, { channels: [{
+          endpointId: fixture.facebookEndpointId, label: 'Harbour Books', provider: 'facebook', status: 'active',
+          mode: 'auto', authorized: true, hasInstructions: true, websiteChat: null,
+        }] })
+        // A teammate without a grant on the channel reads where the agent works, as the agent's page shows it.
+        const teammate = agentsApp(fixture, fixture.outsiderId)
+        try {
+          const read = await teammate.inject({ method: 'GET', url: `/api/agents/${agents.juno}/clients-channels` })
+          assert.equal(read.json().data.channels.length, 1, read.body)
+        } finally {
+          await teammate.close()
+        }
+        // Standing in another team, nothing of this team's is listed.
+        const otherTeam = metaApp()
+        const deps = metaRouteDeps(fixture, fixture.memberId)
+        registerCustomerCommsEndpointAgentRoutes(otherTeam, { ...deps,
+          requireActorContext: (...args: Parameters<typeof deps.requireActorContext>) => {
+            const context = deps.requireActorContext(...args)
+            return { ...context, tenant: { ...context.tenant, teamId: randomUUID() } }
+          } })
+        try {
+          const other = await otherTeam.inject({ method: 'GET', url: `/api/agents/${agents.juno}/clients-channels` })
+          assert.ok(other.statusCode === 404 || other.json().data.channels.length === 0, other.body)
+        } finally {
+          await otherTeam.close()
+        }
+      } finally {
+        await app.close()
+      }
+    })
+  })
 
 databaseTest('someone who does not manage the channel is told it does not exist', async () => {
   await withAgents(async (fixture, agents) => {

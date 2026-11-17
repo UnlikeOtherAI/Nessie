@@ -38,7 +38,7 @@
       },
       {
         "term": "Herramientas de la Bandeja de salida",
-        "meaning": "<strong>Preparar mensajes de clientes</strong>, <strong>Leer mensajes devueltos</strong> y <strong>Reescribir mensajes de clientes</strong>. Colocan mensajes en la Bandeja de salida; ninguna envía."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> y <strong>Rewrite Client Messages</strong>. Ponen mensajes en la Bandeja de salida, leen todas sus listas y reescriben lo que devuelves; ninguna envía."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "El CRM del equipo. Consulta <crm>Contactos y el CRM</crm>.",
       "Un canal de correo o un número de teléfono en Clientes desde el que saldrán los mensajes. Consulta <channels>Canales de clientes</channels>.",
       "Un propietario o administrador de la organización que conceda las herramientas que solo ellos pueden otorgar."
+    ]
+  },
+  "hire": {
+    "title": "O contrata al Director de ventas",
+    "text": [
+      "En lugar de crear tu propio agente en el paso siguiente, puedes contratar al <strong>Director de ventas</strong> que ofrece Nessie. Sigue el método de ventas de Nessie, que lee al empezar cada tarea. Pasa a ser un agente compartido normal de tu equipo, y puedes cambiarlo."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> › <strong>Tienda de agentes</strong> y, en <strong>De Nessie</strong>, pulsa <strong>Contratar</strong> en la tarjeta del <strong>Director de ventas</strong>.",
+      "En su página, recorre <strong>Primeros pasos</strong>: añádelo a la conversación de un proyecto, dale un rol en un canal de Clientes, permítele hacer investigaciones y leer registros de clientes. Cada fila abre el lugar donde se configura.",
+      "Después dale la lista en Documentos y el trabajo, como en los pasos siguientes."
+    ],
+    "after": [
+      "Hasta que Nessie publique el método de ventas, la tarjeta dice que el Director de ventas aún no está disponible y no se puede contratar. Más sobre contratar y cada fila: <hire>Contratar un agente que ofrece Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Abre <strong>Admin</strong> › <strong>Clientes</strong> y el canal de correo o el número de teléfono desde el que saldrán los mensajes.",
       "Bajo <strong>Agentes</strong>, pulsa <strong>Elegir un agente</strong> y selecciónalo. En un canal de correo elige <strong>Bajo pedido</strong>: «Lee y redacta cuando se le pide. Revisa el correo y pulsa Enviar tú mismo.» En otros canales, el mismo rol se llama <strong>Ayuda cuando se le pide</strong>.",
       "Pulsa <strong>Añadir agente</strong>. Conserva cualquier agente que ya responda en el canal; este solo ayuda cuando se le pide.",
-      "En la pestaña <strong>Acceso</strong> del agente, busca en las herramientas <strong>cliente</strong> y comprueba que <strong>Preparar mensajes de clientes</strong>, <strong>Leer mensajes devueltos</strong> y <strong>Reescribir mensajes de clientes</strong> estén activadas."
+      "En la pestaña <strong>Acceso</strong> del agente, busca entre las herramientas <strong>client</strong> y comprueba que <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> y <strong>Rewrite Client Messages</strong> estén activadas."
     ],
     "after": [
       "Las herramientas y el canal son dos pasos separados. Con las herramientas activadas pero el agente no añadido al canal, no tiene desde dónde preparar mensajes.",
@@ -151,7 +165,7 @@
       "Edita las palabras si quieres, y luego envíalo, prográmalo o déjalo para la persona que responde en ese canal."
     ],
     "after": [
-      "¿Las palabras están mal? <strong>Devolver al agente…</strong> con una nota. El agente la lee con <strong>Leer mensajes devueltos</strong> y devuelve una reescritura marcada como <strong>Reescrito</strong>.",
+      "¿Las palabras están mal? <strong>Devolver al agente…</strong> con una nota. El agente la lee con <strong>Read The Outbox</strong> y devuelve una reescritura marcada como <strong>Reescrito</strong>.",
       "¿Las pruebas están mal, como una fila equivocada o una empresa equivocada? Una reescritura cambia solo el asunto, el texto y el motivo, no las pruebas. Pulsa <strong>Omitir</strong>, dile al agente qué estaba mal y pídele que prepare un sustituto como una solicitud nueva, indicando en su motivo qué mensaje sustituye. La solicitud anterior ya tiene esa dirección y no la aceptará dos veces. Un mensaje omitido permanece en <strong>Omitidos</strong>; queda apartado, no eliminado."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Conviene saber",
     "items": [
-      "Preparar no envía nada. Solo una persona que puede responder en ese canal puede enviar sus mensajes.",
+      "Preparar no envía nada. Todo el equipo puede leer la Bandeja de salida, pero solo una persona que puede responder en ese canal puede enviar sus mensajes.",
       "<strong>Comprobar acceso</strong> en la pestaña <strong>Acceso</strong> del agente indica con palabras sencillas a qué puede llegar y por qué.",
       "La investigación del agente se ejecuta en su modelo y usa los créditos de tu equipo, salvo que su modelo se ejecute en un ordenador tuyo: consulta <localModels>modelos de IA en tus propios ordenadores</localModels>.",
-      "Los mensajes de la Bandeja de salida son para una persona cada uno. Para enviar el mismo mensaje a una lista entera, usa un lote de envío masivo: consulta <outreach>Envíos masivos y la bandeja de salida</outreach>."
+      "Los mensajes de la Bandeja de salida son para una persona cada uno. Para enviar el mismo mensaje a una lista entera, usa un lote de envío masivo: consulta <outreach>Envíos masivos y la bandeja de salida</outreach>.",
+      "El agente lee la Bandeja de salida de sus canales en cada lista, incluido lo enviado, si llegó y si el cliente respondió. Su trabajo programado también puede leer Clientes, así que una revisión semanal no necesita a nadie presente.",
+      "La Bandeja de salida contiene correos y mensajes de texto. Un primer mensaje a una empresa en Facebook o Instagram sale en cambio desde el navegador del equipo, mientras estás con el agente en la conversación del proyecto. El agente te muestra la cuenta y las palabras exactas, y solo envía después de que aceptes. Nessie no vuelve a preguntar antes de enviar, así que lee las palabras antes de aceptar. Envía un mensaje cada vez, nunca en masa ni con programación. El navegador del equipo necesita un permiso de un propietario o administrador: consulta <browsers>agentes con navegadores</browsers>."
     ]
   }
 }

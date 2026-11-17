@@ -12,6 +12,7 @@ import {
 } from '../services/approvals.js'
 import type { RouteDeps } from './types.js'
 import { lazyOutreachServices } from '../services/comms/outreach/create-services.js'
+import { lazyClientRecordEffects } from '../services/comms/clients-record-effect.js'
 import { applyPreparedDeepCrmDisplay, projectDeepCrmApprovalDisplays } from '../services/deepcrm-approval-display.js'
 
 /**
@@ -60,7 +61,8 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
   const { prisma, realtimeHub, requireActorContext } = deps
   // An outreach batch's Send reads its audience and renders it as the presser. Its price is the
   // batch page's: no SMS runtime here, so a press shows texts as priced when sent.
-  const effects = { outreach: lazyOutreachServices(deps, { logger: app.log, sms: null }) }
+  const effects = { outreach: lazyOutreachServices(deps, { logger: app.log, sms: null }),
+    clientRecords: lazyClientRecordEffects(deps) }
 
   app.get('/api/approvals', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')

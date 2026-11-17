@@ -29,7 +29,7 @@
       "In <strong>Personalizzala</strong>, scegli il colore, l’icona, l’angolo, il testo del pulsante e il messaggio di benvenuto.",
       "Apri <strong>Lingue e traduzioni</strong>. Scegli <strong>In Nessie</strong> per inserire le traduzioni per ogni lingua, incluse etichette e messaggi del modulo, oppure <strong>Sul mio sito</strong> per associare le chiavi esistenti. L’esempio di collegamento spiega allo sviluppatore come connettere il traduttore del sito. La lingua automatica segue prima la pagina, poi il browser; le traduzioni mancanti usano la lingua di riserva o il testo integrato.",
       "In <strong>Prima che scrivano</strong>, decidi se chiedere nome ed email, e se i visitatori devono accettare le tue condizioni.",
-      "In <strong>Chi risponde</strong>, aggiungi le persone che rispondono e, sotto <strong>Risponde da queste cartelle</strong>, le cartelle dei Documenti da cui l’agente può rispondere. Senza una cartella, ogni chat va al tuo team.",
+      "In <strong>Chi risponde</strong>, aggiungi le persone che rispondono, scegli l’agente che risponde ai visitatori e, sotto <strong>Risponde da queste cartelle</strong>, le cartelle dei Documenti da cui può rispondere. Qui si impostano anche le istruzioni dell’agente per questa chat. Senza una cartella, ogni chat va al tuo team.",
       "In <strong>Tienila al sicuro</strong>, aggiungi il tuo sito in <strong>Siti web consentiti</strong> e imposta quante risposte automatiche al giorno può inviare.",
       "In <strong>Mettila sul tuo sito</strong>, premi <strong>Copia codice</strong> e incolla la riga nel tuo sito, appena prima del tag di chiusura del body."
     ],
@@ -37,7 +37,8 @@
       "La pagina mostra <strong>In linea su …</strong> una volta che la bolla si carica sul tuo sito. I messaggi arrivano nella casella di Clienti.",
       "In <strong>Mostra su</strong>, seleziona Cellulare, Tablet e/o Computer. All’inizio sono selezionati tutti e tre; deselezionali tutti per nascondere la chat ovunque. Conta la larghezza del browser: cellulare sotto 768 px, tablet da 768 a 1023 px, computer da 1024 px. L’anteprima del design resta visibile.",
       "Tutto ciò che modifichi nella pagina di progettazione viene salvato man mano. Per cambiare la chat in seguito, aprila da <strong>Canali</strong> oppure premi <strong>Impostazioni canale</strong> nella posta in arrivo quando mostra solo quella chat.",
-      "Per rimuovere la bolla dal tuo sito, disattiva <strong>Mostra sul tuo sito</strong> in <strong>Mettila sul tuo sito</strong>. Scompare entro pochi minuti e le sue conversazioni restano nella casella."
+      "Per rimuovere la bolla dal tuo sito, disattiva <strong>Mostra sul tuo sito</strong> in <strong>Mettila sul tuo sito</strong>. Scompare entro pochi minuti e le sue conversazioni restano nella casella.",
+      "Finché nessun agente risponde ai visitatori, lo stato della pagina dice <strong>Nessun agente risponde ancora ai visitatori</strong>, e il tuo team risponde a ogni chat nella Inbox."
     ],
     "figure": {
       "alt": "La pagina di progettazione della chat del sito, con i passaggi a sinistra e un’anteprima in tempo reale della bolla e del pannello della chat a destra.",
@@ -79,12 +80,30 @@
     "title": "Scegli chi risponde",
     "text": [
       "Nella pagina di un canale, <strong>Chi può rispondere</strong> elenca le persone: un <strong>Responsabile</strong> legge e risponde, un <strong>Gestore</strong> decide anche chi ha accesso e come è configurato il canale. Premi <strong>Aggiungi una persona</strong>, scegli un <strong>Ruolo</strong> e premi <strong>Aggiungi accesso</strong>.",
-      "In <strong>Agenti</strong>, premi <strong>Scegli un agente</strong>, scegli il suo ruolo e premi <strong>Aggiungi agente</strong>. Un agente per canale redige o risponde. Chiunque nel team può prendere in carico una conversazione da lui in qualsiasi momento."
+      "In <strong>Agenti</strong>, premi <strong>Scegli un agente</strong>, scegli il suo ruolo e premi <strong>Aggiungi agente</strong>. Un agente per canale redige o risponde. Chiunque nel team può prendere in carico una conversazione da lui in qualsiasi momento.",
+      "Ogni agente di un canale può leggerlo: le conversazioni del canale, i suoi messaggi in ogni elenco dell’Outbox, anche quelli inviati, e i suoi lotti di outreach. Li legge quando qualcuno glielo chiede e nel suo lavoro pianificato.",
+      "Quando nessuno sul canale redige o risponde, il selettore di agenti offre <strong>Oppure assumi il direttore commerciale fornito da Nessie</strong>. Vedi <hire>Assumere un agente fornito da Nessie</hire>."
     ],
     "figure": {
       "alt": "La sezione Agenti nella pagina di un canale, con un agente impostato per rispondere automaticamente e i tre ruoli tra cui scegliere.",
       "caption": "Ogni agente su un canale ha un solo ruolo, dall’aiutare su richiesta al rispondere automaticamente."
     }
+  },
+  "instructions": {
+    "title": "Dire all’agente come rispondere su questo canale",
+    "text": [
+      "Un agente che redige o risponde su un canale ha una casella sotto il suo ruolo: <strong>Istruzioni per le risposte ai clienti su questo canale</strong>. Scrivi lì ciò che vale solo per questo canale, come il tono, cosa offrire e quando passare la mano. Le istruzioni proprie dell’agente restano valide."
+    ],
+    "steps": [
+      "Apri la pagina del canale e trova l’agente in <strong>Agenti</strong>. In una chat del sito web è nel passaggio <strong>Chi risponde</strong>.",
+      "Dagli <strong>Bozze da approvare</strong> o <strong>Risponde automaticamente</strong>, oppure <strong>Bozza</strong> per l’email. La casella compare sotto il ruolo.",
+      "Scrivi le istruzioni. Si salvano mentre scrivi."
+    ],
+    "after": [
+      "L’agente le riceve ogni volta che arriva un messaggio di un cliente su questo canale, separate da ciò che ha scritto il cliente. Non gli arrivano altrove.",
+      "Possono essere lunghe fino a 4.000 caratteri. Svuota la casella per toglierle.",
+      "La scheda <strong>Accesso</strong> dell’agente, in <strong>Canali di Clienti</strong>, elenca ogni canale su cui si trova e se lì ha istruzioni."
+    ]
   },
   "services": {
     "title": "Lascia che i clienti chiedano cose",

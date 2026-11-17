@@ -321,7 +321,11 @@ that builds inside a project.
   `project_create` takes their own private words — the name they gave it in
   their direct conversation with the agent — and closes on anybody else's, as a
   personal browser session does (`blocksOperatorWrite` in
-  `worker/src/run/execute/private-conversation-write-gate.ts`).
+  `worker/src/run/execute/private-conversation-write-gate.ts`). The same
+  own-words rule, through one author test (`privateSourcesAuthoredBy`), opens
+  a shared agent's ticket, document comment, client Task and Outbox writes to
+  the live requester's exact, judged request, and DeepWater to their live
+  turn ([own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export)).
 - **Off by default, never a tool.** It is protected like every explicit grant:
   generic agent writes cannot carry it (`findProtectedExplicitToolPolicyKeys`),
   and `project_create` itself stays an ordinary identity-arm verb, so the

@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { clientsWritersEnabled } from '@nessie/config'
 import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_AFFILIATION_CONFIRM_TOOL_ID,
   CLIENTS_AFFILIATION_CREATE_TOOL_ID, CLIENTS_AFFILIATION_PREPARE_TOOL_ID, CLIENTS_HANDOVER_TOOL_ID,
   CLIENTS_IDENTITY_ASSIGN_TOOL_ID, CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID, CLIENTS_IDENTITY_LOOKUP_TOOL_ID,
@@ -11,7 +12,7 @@ import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_REPLY_PURPOSE, CLIENTS_TEMPLATE_
   CLIENTS_CRM_WATCH_TOOL_ID, CLIENTS_OUTREACH_MANAGE_TOOL_ID,
   CLIENTS_TEMPLATE_MANAGE_TOOL_ID, CLIENTS_CRM_PROFILE_READ_TOOL_ID, CLIENTS_CRM_PROFILE_WRITE_TOOL_ID,
   CLIENTS_CRM_READ_TOOL_ID, CLIENTS_CRM_RECORD_WRITE_TOOL_ID, CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID,
-  CLIENTS_SERVICE_REQUEST_TOOL_ID, CLIENTS_SERVICES_TOOL_ID,
+  CLIENTS_SERVICE_REQUEST_TOOL_ID, CLIENTS_SERVICES_TOOL_ID, CLIENTS_RECORD_TOOL_ID,
   type ToolCategoryId } from '@nessie/schemas'
 import { agentHasClientChannel } from '@nessie/team-admin'
 
@@ -19,6 +20,7 @@ import { websiteChatOffersServices } from '../../control/clients-service-offer.j
 
 import type { ExecutorToolset } from '../executor-toolset.js'
 import type { McpToolset } from '../mcp-toolset.js'
+import { CLIENTS_READ_TOOL_IDS } from './clients-agent-access.js'
 import { confinedRunToolsets } from './confined-run-toolsets.js'
 
 /*
@@ -64,7 +66,10 @@ export const clientsReplyRunHolds = (toolName: string): boolean => {
     // Messaging many other people is a person's ask, never a customer's; so is preparing messages for them.
     || toolName === CLIENTS_BATCH_PROPOSE_TOOL_ID || toolName === CLIENTS_TEMPLATE_LIST_TOOL_ID
     || toolName === CLIENTS_MESSAGE_PREPARE_TOOL_ID || toolName === CLIENTS_MESSAGE_REVISE_TOOL_ID
-    || toolName === CLIENTS_OUTBOX_READ_TOOL_ID) return false
+    || toolName === CLIENTS_OUTBOX_READ_TOOL_ID
+    // Other customers' conversations, the Outbox, Outreach, next steps and outcomes are never read in a
+    // stranger's run (docs/standards/clients-records.md); `clients_record` itself is held, as a `clients` builtin.
+    || CLIENTS_READ_TOOL_IDS.includes(toolName)) return false
   const tool = DEFINITIONS.get(toolName)
   if (!tool) return false
   const rule = CLIENTS_REPLY_RUN_TOOL_CATEGORIES[tool.category]
@@ -96,13 +101,16 @@ export const CLIENTS_REPLY_RUN_REFUSAL = 'A customer\'s message woke this run, s
 export const WEBSITE_CHAT_RUN_TOOL_IDS: ReadonlySet<string> = new Set([
   CLIENTS_READ_TOOL_ID, CLIENTS_REPLY_TOOL_ID, CLIENTS_HANDOVER_TOOL_ID, 'kb_search', 'kb_page_read', 'kb_list',
   CLIENTS_SERVICES_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
+  // The closed form (docs/standards/clients-records.md): it writes only to this conversation, and
+  // `stage` and `follow_up` are refused for a visitor, who has no client record.
+  CLIENTS_RECORD_TOOL_ID,
 ])
 
 /*
  * The two customer-service tools (docs/standards/clients-services.md → "The
  * customer run") are a visitor's only when the widget's channel offers a
  * service that keys on nobody (`websiteChatOffersServices`): otherwise they are
- * withheld, so the visitor's wake holds the six. Holding them reaches nothing
+ * withheld, so the visitor's wake holds the other seven. Holding them reaches nothing
  * else — a request only proposes, and `clients_service_request` refuses a
  * service keyed on the sender on a website chat whatever was offered.
  */
@@ -112,7 +120,7 @@ export const WEBSITE_CHAT_SERVICE_TOOL_IDS: ReadonlySet<string> = new Set([
 
 export { websiteChatOffersServices }
 
-/** Whether a website visitor's wake may hold a tool of this name: the six, the two service tools, and the catalogue. */
+/** Whether a website visitor's wake may hold a tool of this name: `WEBSITE_CHAT_RUN_TOOL_IDS` and the catalogue. */
 export const websiteChatRunHolds = (toolName: string): boolean =>
   toolName === TOOL_CATALOG_NAME || WEBSITE_CHAT_RUN_TOOL_IDS.has(toolName)
 
@@ -124,13 +132,21 @@ export const WEBSITE_CHAT_WITHHELD_TOOL_IDS: ReadonlySet<string> = new Set(
 export const WEBSITE_CHAT_RUN_REFUSAL = 'A website visitor\'s message woke this run, so it holds only the tools '
   + 'that read and answer this conversation and the folders this chat answers from: it cannot use this tool.'
 
+/**
+ * The customer-run tools held back until the writers release (`NESSIE_CLIENTS_WRITERS`,
+ * docs/deployment/configuration.md): `clients_record` writes alerts, approvals and timed returns
+ * the previous build cannot read. Read at call time, so run setup and the per-call gate agree.
+ */
+export const clientsReplyHeldBackToolIds = (): readonly string[] =>
+  clientsWritersEnabled() ? [] : [CLIENTS_RECORD_TOOL_ID]
+
 export const isClientsReplyRun = (actorContext: { actionContext: { purpose?: string | null } }): boolean =>
   actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE
 
 /**
  * Why `authorizeToolExecution` refuses a tool on a `clients.reply` run, or
  * null. `websiteChat` says the run is a website visitor's wake — its context
- * holds the channel's folders — which narrows it to the six.
+ * holds the channel's folders — which narrows it to `WEBSITE_CHAT_RUN_TOOL_IDS`.
  */
 export const clientsReplyRunRefusal = (
   toolName: string,
@@ -138,13 +154,16 @@ export const clientsReplyRunRefusal = (
   websiteChat = false,
 ): string | null => {
   if (!isClientsReplyRun(actorContext)) return null
+  if (clientsReplyHeldBackToolIds().includes(toolName)) {
+    return websiteChat ? WEBSITE_CHAT_RUN_REFUSAL : CLIENTS_REPLY_RUN_REFUSAL
+  }
   if (websiteChat) return websiteChatRunHolds(toolName) ? null : WEBSITE_CHAT_RUN_REFUSAL
   return clientsReplyRunHolds(toolName) ? null : CLIENTS_REPLY_RUN_REFUSAL
 }
 
 /**
- * Whether the agent was added to a connected Clients channel. One count;
- * without one the four Clients tools never enter its catalog.
+ * Whether the agent was added to a connected Clients channel. One count; run
+ * setup reads the rows' roles instead (`loadAgentClientsChannelModes`).
  */
 export const agentHoldsClientsChannel = (
   prisma: PrismaClient,

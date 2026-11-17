@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — obnavlja i vodi knjige tvrtke iz njezinih stvarnih evidencija, kao nacrte ili u cijelosti.",
       "<strong>Wireframe Designer</strong> — uređuje klikabilne wireframeove.",
       "<strong>App Release Agent</strong> — Preuzima postojeći postupak objavljivanja aplikacija ili pomaže uspostaviti novi. Otvorite razgovor s popisa ugrađenih agenata. Pri prvom korištenju odaberite samostalne ispravke ili svoje konačno odobrenje. Povežite potrebne račune i računala. Agent provjerava bilješke izdanja, snimke zaslona, opise i kompatibilnost API-ja te poštuje dogovoreni raspored i dozvole objavljivanja. Nakon isteka pristupa može biti potrebna ponovna prijava."
-    ]
+    ],
+    "hire": "<strong>Agent Store</strong> ima i policu <strong>Pruža Nessie</strong> s agentima koje vaš tim može unajmiti, primjerice <strong>Direktora prodaje</strong>. Unajmljeni agent nije ugrađen: pridružuje se vašem timu kao običan dijeljeni agent kojeg možete mijenjati. Pogledajte <hire>Unajmite agenta kojeg pruža Nessie</hire>."
   },
   "designer": {
     "title": "Stvorite agenta s Agent Designerom",
@@ -54,11 +55,37 @@
     ],
     "note": "Ugrađeni alati su uključeni dok ih ne isključite; povezane aplikacije i zaštićeni alati su isključeni."
   },
+  "hire": {
+    "title": "Unajmite agenta kojeg pruža Nessie",
+    "intro": "Nessie pruža agente stvorene za jedan posao. Prvi je <strong>Direktor prodaje</strong>: traži posao za tvrtku i pomaže ga dobiti, prema Nessieovoj prodajnoj metodi. Unajmljivanjem se dodaje vašem timu kao dijeljeni agent koji vi posjedujete. Njegove upute, model i alate mijenjate kao i kod agenta kojeg ste sami stvorili.",
+    "steps": [
+      "Preklopnikom timova odaberite tim za koji će agent raditi.",
+      "Otvorite <strong>Administracija</strong> → <strong>Agent Store</strong>. Karticu prikazuje i pretraga „prodaja” u trgovini.",
+      "Na kartici <strong>Direktor prodaje</strong> pritisnite <strong>Unajmi</strong>. Otvara se stranica agenta s popisom <strong>Prvi koraci</strong> na kartici <strong>O agentu</strong>.",
+      "Prođite popis. Svaki redak otvara mjesto na kojem se taj korak postavlja."
+    ],
+    "doorway": "Možete početi i s kanala u Clients. Kad na kanalu nitko ne priprema nacrte niti odgovara, izbornik agenata nudi <strong>Ili unajmite Direktora prodaje kojeg pruža Nessie</strong>, kao i korak <strong>Tko odgovara</strong> u chatu na web-stranici. Nakon unajmljivanja vraćate se na kanal s odabranim Direktorom prodaje. Odaberite njegovu ulogu i pritisnite <strong>Dodaj agenta</strong>.",
+    "rowsIntro": "Što znači svaki redak popisa <strong>Prvi koraci</strong>:",
+    "rows": [
+      "<strong>Dodajte ga u razgovor projekta da mu tim može zadavati posao</strong> — vaš tim zadaje Direktoru prodaje posao u razgovoru projekta. Tamo ga dodaje vlasnik ili administrator organizacije.",
+      "<strong>Dajte mu ulogu na kanalu u Clients</strong> — s ulogom na kanalu čita taj kanal, a s ulogom koja priprema nacrte ili odgovara, tamo odgovara kupcima. Ulogu dodjeljuje upravitelj kanala. Kad redak kaže da je ulogu potrebno obnoviti, otvorite kanal i obnovite je.",
+      "<strong>Dopustite mu istraživanja</strong> — omogućuje mu istraživanje tvrtki i tržišta. Dopušta ih vlasnik ili administrator organizacije na stranici servisa za istraživanja. Kad istraživanja nisu uključena za tim, redak kaže da ih treba prvo uključiti.",
+      "<strong>Povežite zapise klijenata vašeg tima</strong> — tim bira gdje se čuvaju njegovi zapisi klijenata. Prikazuje se dok se taj izbor ne napravi.",
+      "<strong>Dopustite ovom agentu čitanje zapisa klijenata</strong> — uključuje alat koji čita zapise klijenata. To radi vlasnik ili administrator organizacije; redak otvara prekidač u Pristupu agenta."
+    ],
+    "rowsAfter": "Redak koji sami ne možete izvršiti kaže tko može, i nema poveznicu. Kad je svaki redak gotov, popis zamjenjuje jedan redak: <strong>Spremno.</strong> <strong>Otvorite njegov razgovor projekta da mu zadate posao.</strong>",
+    "notes": [
+      "Dok Nessie ne objavi prodajnu metodu po kojoj Direktor prodaje radi, njegova kartica kaže <strong>Direktor prodaje još nije dostupan. Nessie mora prvo objaviti njegovu prodajnu metodu.</strong> Do tada ga nije moguće unajmiti.",
+      "Tim ima jednog Direktora prodaje. Kad je unajmljen, kartica kaže <strong>U ovom timu</strong> i otvara ga. Ako drugi agent u timu već ima njegovo ime, preimenujte ga i unajmite ponovno.",
+      "Unajmljivanje ne uključuje nijedan zaštićeni alat. Istraživanja, zapise klijenata, preglednik i ostalo dodjeljuju oni koji ih uvijek dodjeljuju.",
+      "Prodajnu metodu čita na početku svakog zadatka. Ako je metoda povučena, ne može započeti nijedan zadatak dok se ponovno ne objavi."
+    ]
+  },
   "page": {
     "title": "Stranica agenta",
     "intro": "Sve o jednom agentu nalazi se na njegovoj stranici, u šest kartica. Osoba koja upravlja agentom uređuje na mjestu, a svaka se promjena sprema čim je napravite; svi ostali vide iste kartice samo za čitanje.",
     "items": [
-      "<strong>O agentu</strong> — ono što treba pozornost, njegov naziv i kratki opis, upute, model i mjesto na kojem radi.",
+      "<strong>O agentu</strong> — ono što treba pozornost, njegov naziv i kratki opis, upute, model i mjesto na kojem radi. Agent unajmljen s police <strong>Pruža Nessie</strong> ovdje prikazuje i <strong>Prvi koraci</strong>.",
       "<strong>Vještine</strong> — vještine koje usmjeravaju kako radi.",
       "<strong>Popisi obaveza</strong> — popisi za višekratnu uporabu koje obrađuje, kad su popisi obaveza uključeni.",
       "<strong>Podagenti</strong> — specijalisti kojima može predati posao.",
@@ -80,6 +107,15 @@
       "Tajne čuvajte izvan uputa i dokumenata: svatko tko može čitati dokumente agenta može ih pročitati."
     ]
   },
+  "skills": {
+    "title": "Dajte mu vještine",
+    "intro": "Vještina je objavljen skup uputa za jednu vrstu posla, primjerice Nessieova prodajna metoda. Kartica agenta <strong>Vještine</strong> navodi vještine koje smije koristiti, svaku s dva prekidača.",
+    "items": [
+      "<strong>… može ovo koristiti</strong>, s imenom agenta — agent zna da vještina postoji i otvara je kad je zadatak treba.",
+      "<strong>Pročitaj je na početku svakog zadatka</strong> — agent na početku svakog zadatka dobiva glavnu stranicu vještine. Vještina može imati još stranica. Agentu su poznata njihova imena i čita stranicu samo kad je zadatak treba."
+    ],
+    "note": "Vještina koja se čita na početku svakog zadatka zato treba imati na glavnoj stranici ono što treba svaki zadatak. Ako je vještina postavljena za čitanje na početku svakog zadatka povučena, agent ne može započeti nijedan zadatak dok se ponovno ne objavi."
+  },
   "access": {
     "title": "Odaberite što smije koristiti",
     "intro": "Otvorite karticu <strong>Napredno</strong> agenta i odaberite <strong>Pristup</strong>. Svaki se prekidač sprema čim ga pritisnete, a prekidač odjeljka uključuje ili isključuje cijeli odjeljak.",
@@ -89,7 +125,8 @@
       "<strong>Sesije programiranja</strong> — zasebne dozvole za čitanje i upravljanje sesijama. Uključivanje dozvole ne čini nepodržanu radnju dostupnom.",
       "<strong>Preglednik u oblaku</strong> — omogućuje agentu da koristi web-stranice u pregledniku tima. Vlasnik ili administrator organizacije ga uključuje. Pogledajte <browsers>agente s preglednicima</browsers>.",
       "<strong>E-pošta</strong> — daje agentu vlastitu adresu e-pošte.",
-      "<strong>Računala, aplikacije i istraživanje</strong> — na koja računala smije raditi bira se na kartici <strong>Agenti</strong> svakog računala, koje povezane aplikacije na stranici <strong>Agenti s pristupom</strong> svake aplikacije, a istraživanja na stranici servisa za istraživanja. Svaki redak vodi tamo."
+      "<strong>Računala, aplikacije i istraživanje</strong> — na koja računala smije raditi bira se na kartici <strong>Agenti</strong> svakog računala, koje povezane aplikacije na stranici <strong>Agenti s pristupom</strong> svake aplikacije, a istraživanja na stranici servisa za istraživanja. Svaki redak vodi tamo.",
+      "<strong>Kanali u Clients</strong> — svaki kanal u Clients na kojem je agent u ovom timu: njegova vrsta, agentova uloga na njemu, ima li agent upute za njega, a kod chata na web-stranici mape iz kojih odgovara i današnji automatski odgovori. Svaki redak otvara stranicu kanala, gdje se mijenjaju uloga i upute. Odjeljak također kaže: „Kad odgovara posjetiteljima web-stranice, ovaj agent može koristiti samo odabrane mape s odgovorima i alate za odgovaranje kupcima.”"
     ],
     "check": "<strong>Provjeri pristup</strong> običnim riječima objašnjava čemu agent može pristupiti i zašto.",
     "protected": "Cloud browser, projektni i ostali zaštićeni alati dodjeljuje vlasnik ili administrator organizacije.",
@@ -223,7 +260,7 @@
   "words": {
     "title": "Što znače pojmovi",
     "items": [
-      "<strong>Pruža Nessie</strong> — ugrađeni agent. Njegovu stranicu možete čitati, ali se njegovo postavljanje mijenja samo kad se Nessie ažurira.",
+      "<strong>Pruža Nessie</strong> — na agentu: ugrađeni agent. Njegovu stranicu možete čitati, ali se njegovo postavljanje mijenja samo kad se Nessie ažurira. U Agent Store: polica agenata koje vaš tim može unajmiti i koji tada postaju agenti vašeg tima.",
       "<strong>Privatno</strong> / <strong>Dijeljeno</strong> — tko može vidjeti i koristiti agenta.",
       "<strong>U vašem vlasništvu</strong> / <strong>U vlasništvu tima</strong> — tko ga može mijenjati.",
       "<strong>Pomoćni agent</strong> — privremeni agent koji je drugi agent pokrenuo za dio svog posla.",

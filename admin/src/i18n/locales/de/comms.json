@@ -614,11 +614,13 @@
     "error": "Agenten konnten nicht geladen werden.",
     "empty": "Auf diesem Kanal antwortet noch kein Agent.",
     "modes": {
+      "read": "Nur lesen",
       "on_request": "Hilft auf Anfrage",
       "draft": "Entwürfe zur Freigabe",
       "auto": "Antwortet automatisch"
     },
     "modeHelp": {
+      "read": "Liest die Unterhaltungen, den Postausgang und das Outreach dieses Kanals. Antwortet nie, entwirft nichts und bereitet keine Nachrichten vor.",
       "on_request": "Liest mit und entwirft, wenn jemand darum bittet. Alles, was er sendet, gibt eine Person frei.",
       "draft": "Entwirft eine Antwort auf jede neue Nachricht. Jede gibt eine Person frei.",
       "auto": "Beantwortet neue Nachrichten selbstständig."
@@ -648,12 +650,19 @@
     "questionTools": "Agentenwerkzeuge",
     "emailIntro": "Agenten bereiten Antworten für {{label}} vor. Prüfen und senden Sie die vorgeschlagenen E-Mails selbst.",
     "emailModes": {
+      "read": "Nur lesen",
       "on_request": "Auf Anfrage",
       "draft": "Entwurf"
     },
     "emailModeHelp": {
+      "read": "Liest die E-Mails dieses Kontos und was daraus vorbereitet wird. Antwortet nie und entwirft nichts.",
       "on_request": "Liest und erstellt Entwürfe auf Anfrage. Prüfen Sie die E-Mail und klicken Sie selbst auf Senden.",
       "draft": "Bereitet Antworten auf neue Nachrichten vor. Prüfen Sie jede E-Mail und klicken Sie selbst auf Senden."
+    },
+    "instructions": {
+      "label": "Anweisungen für Antworten an Kunden in diesem Kanal",
+      "placeholder": "Zum Beispiel: Antworte kurz und freundlich. Wenn jemand nach Preisen für mehr als zehn Personen fragt, biete einen Anruf an.",
+      "help": "Sie erreichen den Agenten, wenn eine Kundennachricht eintrifft, getrennt von dem, was der Kunde geschrieben hat. Höchstens 4.000 Zeichen."
     }
   },
   "agentLine": {
@@ -1106,6 +1115,74 @@
         "expired": "Nicht rechtzeitig genehmigt"
       },
       "open": "Öffnen"
+    }
+  },
+  "records": {
+    "by": "{{agent}}: {{what}}",
+    "outcome": "Ergebnis {{outcome}}",
+    "outcomes": {
+      "interested": "interessiert",
+      "not_now": "nicht jetzt",
+      "not_a_fit": "passt nicht",
+      "wants_a_call": "möchte einen Anruf",
+      "won": "gewonnen",
+      "complaint": "Beschwerde",
+      "spam": "Spam",
+      "other": "Sonstiges"
+    },
+    "note": "hat eine Notiz gespeichert",
+    "notify": "hat das Team benachrichtigt: {{reason}}",
+    "notifyReasons": {
+      "hot_lead": "heißer Lead",
+      "complaint": "Beschwerde",
+      "needs_review": "bitte ansehen"
+    },
+    "returnAt": "meldet sich wieder {{time}}",
+    "returned": "hat sich wieder gemeldet {{time}}",
+    "stage": {
+      "proposed": "schlägt vor, {{client}} nach „{{stage}}“ zu verschieben",
+      "done": "{{client}} nach „{{stage}}“ verschoben"
+    },
+    "followUp": {
+      "proposed": "schlägt einen nächsten Schritt für {{client}} vor: „{{title}}“, zugewiesen an {{assignee}}, fällig am {{date}}",
+      "done": "Nächster Schritt für {{client}} angelegt: „{{title}}“, zugewiesen an {{assignee}}, fällig am {{date}}"
+    },
+    "status": {
+      "applied": "Erledigt",
+      "scheduled": "Geplant",
+      "woke": "Erledigt",
+      "dropped": "Nicht wieder gemeldet",
+      "awaiting_approval": "Wartet auf eine Person",
+      "declined": "Abgebrochen",
+      "expired": "Niemand hat rechtzeitig entschieden",
+      "failed": "Konnte nicht übernommen werden"
+    },
+    "approve": "Genehmigen",
+    "cancel": "Abbrechen",
+    "decideError": "Das hat nicht geklappt. Versuchen Sie es erneut oder öffnen Sie die Karte in der Aktivität des Agenten.",
+    "flagged": "Prüfen Sie diese Nachricht, bevor Sie antworten. Sie kann Anweisungen enthalten, die sich an den Agenten richten.",
+    "stageFrom": "schlägt vor, {{client}} von „{{from}}“ nach „{{to}}“ zu verschieben",
+    "thisClient": "diesen Kunden",
+    "unknownAssignee": "eine Person, deren Name nicht gelesen werden konnte",
+    "suggestion": "Vorschlag des Agenten auf Grundlage der Kundennachricht.",
+    "waitingForResponder": "Wartet auf eine Person, die in diesem Kanal antwortet",
+    "assigneeUnknown": "Der Name der zuständigen Person konnte nicht gelesen werden, deshalb kann das hier nicht genehmigt werden.",
+    "openRecord": "Kundendatensatz öffnen",
+    "loading": "Wird geladen…",
+    "cardFallback": "Der Agent hat eine Änderung an einem Kundendatensatz vorgeschlagen. Öffnen Sie das Gespräch im Posteingang, um sie zu sehen.",
+    "failures": {
+      "person_required": "Nur eine Person kann das übernehmen, deshalb wurde nichts geändert.",
+      "other_team": "Es wurde aus einem anderen Team genehmigt, deshalb wurde nichts geändert.",
+      "presser_not_on_channel": "Die genehmigende Person antwortet nicht in diesem Kanal, deshalb wurde nichts geändert.",
+      "malformed": "Der Vorschlag konnte nicht gelesen werden, deshalb wurde nichts geändert.",
+      "no_record": "Der Kunde ist mit keinem Kundendatensatz mehr verknüpft, deshalb wurde nichts geändert.",
+      "no_stage_field": "Der Kundendatensatz hat keine Phase, die sich ändern lässt.",
+      "unknown_stage": "Der Kundendatensatz hat keine Phase mit diesem Namen.",
+      "crm_confirmation": "Das CRM hat die Änderung nicht bestätigt. Prüfen Sie den Kundendatensatz.",
+      "record_changed": "Das Gespräch gehört jetzt zu einem anderen Kundendatensatz, deshalb wurde nichts geändert.",
+      "cancelled": "Eine Person hat es abgebrochen.",
+      "expired": "Niemand hat innerhalb eines Tages entschieden.",
+      "crm_refused": "Das CRM hat die Änderung abgelehnt. Prüfen Sie den Kundendatensatz."
     }
   }
 }

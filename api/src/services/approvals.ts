@@ -13,7 +13,8 @@ import {
   type PaginationDirection,
 } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { assertTicketPublicationApprovable, mapApprovalRequest, settleCommsServiceApprovalDeclined }
+import { assertTicketPublicationApprovable, mapApprovalRequest, settleCommsRecordApprovalDeclined,
+  settleCommsServiceApprovalDeclined }
   from '@nessie/team-admin'
 import { deliverApprovalEffect } from './approval-effect-delivery.js'
 import type { ApprovalEffectServices } from './approval-effects.js'
@@ -159,7 +160,8 @@ export const resolveApprovalRequest = async (
   if (!approval) return null
   // A message to customers, one or a batch, is sent on a person's own press, never a paired program's.
   if (resolution === 'approved'
-    && (approval.toolName === 'clients_reply' || approval.action === APPROVAL_ACTIONS.clientsBatchSend)
+    && (approval.toolName === 'clients_reply' || approval.action === APPROVAL_ACTIONS.clientsBatchSend
+      || approval.action === APPROVAL_ACTIONS.clientsRecordApply)
     && (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId)) {
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
@@ -228,6 +230,10 @@ export const resolveApprovalRequest = async (
     }
     if (expired.count === 1 && approval.action === APPROVAL_ACTIONS.clientsServiceRun) {
       await prisma.$transaction((tx) => expireClientsServiceApproval(tx, approval))
+    }
+    if (expired.count === 1 && approval.action === APPROVAL_ACTIONS.clientsRecordApply) {
+      await prisma.$transaction((tx) => settleCommsRecordApprovalDeclined(tx, { approvalRequestId: approval.id,
+        reason: 'expired' }))
     }
     return {
       error: 'EXPIRED' as const,
@@ -385,6 +391,10 @@ export const sweepExpiredApprovals = async (prisma: PrismaClient) => {
       }
       // A customer service request nobody approved in time is handed to a person.
       if (approval.action === APPROVAL_ACTIONS.clientsServiceRun) await expireClientsServiceApproval(tx, approval)
+      // A customer run's stage or next step nobody decided in time ends expired; nothing else changes.
+      if (approval.action === APPROVAL_ACTIONS.clientsRecordApply) {
+        await settleCommsRecordApprovalDeclined(tx, { approvalRequestId: approval.id, reason: 'expired' })
+      }
       // Existing deferred-effect approvals have no suspended run to close.
       // A request from a paired credential has no agent parked on it either —
       // the caller is a program over HTTP, not a run waiting in a channel.

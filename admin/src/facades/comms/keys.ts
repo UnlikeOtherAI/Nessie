@@ -7,6 +7,7 @@ export const customerCommsKeys = {
   conversation: (id: string) => ['customer-comms', 'conversation', id] as const,
   crmSuggestions: (id: string) => ['customer-comms', 'conversation', id, 'crm-suggestions'] as const,
   conversationServiceRequests: (id: string) => ['customer-comms', 'conversation', id, 'service-requests'] as const,
+  conversationRecords: (id: string) => ['customer-comms', 'conversation', id, 'records'] as const,
   sender: (teamKey: string | null, identityId: string, anchorId: string, endpointId?: string) =>
     ['customer-comms', 'sender', teamKey, identityId, anchorId, endpointId] as const,
   messages: (id: string) => ['customer-comms', 'messages', id] as const,
@@ -22,6 +23,10 @@ export const customerCommsKeys = {
   accountActivityHistory: (id: string) => ['customer-comms', 'account-activity-history', id] as const,
   endpointAgents: (id: string) => ['customer-comms', 'endpoint-agents', id] as const,
   endpointAgentCandidates: (id: string) => ['customer-comms', 'endpoint-agent-candidates', id] as const,
+  /** Every agent's Clients channels list, whatever the agent or team. */
+  agentChannelLists: ['customer-comms', 'agent-channels'] as const,
+  agentChannels: (agentId: string, teamId: string | null) =>
+    ['customer-comms', 'agent-channels', agentId, teamId] as const,
   endpointServices: (id: string) => ['customer-comms', 'endpoint-services', id] as const,
   metaStatus: () => ['customer-comms', 'meta', 'status'] as const,
   websiteChat: (endpointId: string) => ['customer-comms', 'website-chat', endpointId] as const,

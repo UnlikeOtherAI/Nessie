@@ -25,7 +25,8 @@
       "<strong>Fjármálastjóri</strong> — endurbyggir og heldur bókhaldi fyrirtækis við úr raunverulegum gögnum þess, sem drög eða í heild.",
       "<strong>Vírramma-hönnuður</strong> — breytir smellanlegum vírrömmum.",
       "<strong>App Release Agent</strong> — Tekur við núverandi útgáfuferli forrita eða hjálpar að setja slíkt upp. Opnaðu samtalið úr lista innbyggðra aðstoðara. Við fyrstu notkun velurðu sjálfstæðar lagfæringar eða endanlegt samþykki þitt. Tengdu nauðsynlega reikninga og tölvur. Aðstoðarinn yfirfer útgáfuupplýsingar, skjámyndir, lýsingar og API-samhæfni og fylgir samþykktri áætlun og útgáfuheimildum. Ef aðgangur rennur út gæti þurft að skrá sig inn aftur."
-    ]
+    ],
+    "hire": "<strong>Umboðsmannaverslun</strong> hefur einnig hillu <strong>Frá Nessie</strong> með umboðsmönnum sem teymið þitt getur ráðið, til dæmis <strong>Sölustjórann</strong>. Ráðinn umboðsmaður er ekki innbyggður: Hann kemur inn í teymið þitt sem venjulegur sameiginlegur umboðsmaður sem þú getur breytt. Sjá <hire>Ráða umboðsmann sem Nessie býður</hire>."
   },
   "designer": {
     "title": "Búðu til umboðsmann með Umboðsmannahönnuðinum",
@@ -54,11 +55,37 @@
     ],
     "note": "Innbyggð verkfæri eru kveikt nema þú slökkvir á þeim; tengd forrit og varin verkfæri eru slökkt í upphafi."
   },
+  "hire": {
+    "title": "Ráða umboðsmann sem Nessie býður",
+    "intro": "Nessie býður umboðsmenn sem eru gerðir fyrir eitt verk. Sá fyrsti er <strong>Sölustjórinn</strong>: Hann finnur verkefni fyrir fyrirtækið og hjálpar til við að landa þeim eftir söluaðferð Nessie. Þegar þú ræður hann kemur hann inn í teymið þitt sem sameiginlegur umboðsmaður sem þú átt. Þú breytir fyrirmælum hans, líkani og verkfærum eins og hjá hverjum umboðsmanni sem þú bjóst sjálf(ur) til.",
+    "steps": [
+      "Veldu með teymisvalinu það teymi sem umboðsmaðurinn á að vinna fyrir.",
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Umboðsmannaverslun</strong>. Leit að „sala“ í versluninni sýnir spjaldið líka.",
+      "Ýttu á <strong>Ráða</strong> á spjaldinu <strong>Sölustjóri</strong>. Síða umboðsmannsins opnast, með lista <strong>Fyrstu skref</strong> á flipanum <strong>Um</strong>.",
+      "Farðu niður listann. Hver lína opnar staðinn þar sem skrefið er stillt."
+    ],
+    "doorway": "Þú getur líka byrjað á rás í Viðskiptavinum. Þegar enginn á rás semur drög eða svarar býður umboðsmannavalið á rásinni <strong>Eða ráðið Sölustjórann sem Nessie býður</strong>, og það gerir líka skrefið <strong>Hver svarar</strong> í vefspjalli. Eftir ráðninguna kemurðu aftur á rásina með Sölustjórann valinn. Veldu hlutverk hans og ýttu á <strong>Bæta við umboðsmanni</strong>.",
+    "rowsIntro": "Hvað hver lína í <strong>Fyrstu skref</strong> þýðir:",
+    "rows": [
+      "<strong>Bættu honum í samtal verkefnis, svo teymið geti falið honum vinnu</strong> — teymið þitt felur Sölustjóranum vinnu í samtali verkefnis. Eigandi eða stjórnandi fyrirtækisins bætir honum þar við.",
+      "<strong>Gefðu honum hlutverk á rás í Viðskiptavinum</strong> — með hlutverk á rás les hann rásina, og með hlutverk sem semur drög eða svarar svarar hann viðskiptavinum þar. Stjórnandi rásarinnar gefur hlutverkið. Þegar línan segir að endurnýja þurfi hlutverkið opnarðu rásina og endurnýjar það.",
+      "<strong>Leyfðu honum að gera rannsóknir</strong> — leyfir honum að rannsaka fyrirtæki og markaði. Eigandi eða stjórnandi fyrirtækisins leyfir það á síðu rannsóknarþjónustunnar. Sé rannsóknum ekki kveikt á fyrir teymið segir línan að kveikja þurfi á þeim fyrst.",
+      "<strong>Tengdu viðskiptavinaskrár teymisins</strong> — teymið velur hvar viðskiptavinaskrárnar eru geymdar. Sýnt þar til valið er gert.",
+      "<strong>Leyfðu þessum umboðsmanni að lesa viðskiptavinaskrár</strong> — kveikir á verkfærinu sem les viðskiptavinaskrár. Eigandi eða stjórnandi fyrirtækisins gerir það; línan opnar rofann undir Aðgangi umboðsmannsins."
+    ],
+    "rowsAfter": "Lína sem þú getur ekki sinnt sjálf(ur) segir hver getur það og hefur engan tengil. Þegar allar línur eru búnar kemur ein lína í stað listans: <strong>Tilbúinn.</strong> <strong>Opnaðu verkefnasamtal hans til að fela honum vinnu.</strong>",
+    "notes": [
+      "Þar til Nessie hefur gefið út söluaðferðina sem Sölustjórinn vinnur eftir stendur á spjaldi hans <strong>Sölustjórinn er ekki tiltækur ennþá. Nessie þarf fyrst að gefa út söluaðferð sína.</strong> Ekki er hægt að ráða hann fyrr.",
+      "Teymi hefur einn Sölustjóra. Þegar hann er ráðinn stendur <strong>Í þessu teymi</strong> á spjaldinu og það opnar hann. Ef annar umboðsmaður í teyminu ber þegar nafn hans skaltu endurnefna þann umboðsmann og ráða aftur.",
+      "Ráðning kveikir ekki á neinu vernduðu verkfæri. Rannsóknir, viðskiptavinaskrár, vafri og annað er veitt af þeim sem veita það alltaf.",
+      "Hann les söluaðferð sína í upphafi hvers verkefnis. Sé aðferðin dregin til baka getur hann ekki hafið verkefni fyrr en hún er gefin út aftur."
+    ]
+  },
   "page": {
     "title": "Síða umboðsmannsins",
     "intro": "Allt um einn umboðsmann er á síðu hans, í flipum. Sá sem stýrir umboðsmanninum breytir honum á staðnum og hver breyting vistast um leið og hún er gerð; aðrir sjá sömu flipa í skrifvörðu formi.",
     "items": [
-      "<strong>Um</strong> — það sem þarfnast athygli, nafn hans og stutt lýsing, fyrirmæli hans, líkan og hvar hann vinnur.",
+      "<strong>Um</strong> — það sem þarfnast athygli, nafn hans og stutt lýsing, fyrirmæli hans, líkan og hvar hann vinnur. Umboðsmaður sem ráðinn er úr <strong>Frá Nessie</strong> sýnir hér einnig <strong>Fyrstu skref</strong>.",
       "<strong>Færni</strong> — færnin sem leiðbeinir því hvernig hann vinnur.",
       "<strong>Verkefni</strong> — endurnýtanlegir gátlistar sem hann vinnur í gegnum, þegar verkefni eru kveikt.",
       "<strong>Undirmenn</strong> — sérfræðingarnir sem hann getur falið vinnu.",
@@ -80,6 +107,15 @@
       "Haltu leyndarmálum út úr fyrirmælum og skjölum: hver sem getur lesið skjöl umboðsmannsins getur lesið þau."
     ]
   },
+  "skills": {
+    "title": "Gefðu honum færni",
+    "intro": "Færni er útgefið safn fyrirmæla fyrir eina tegund verka, til dæmis söluaðferð Nessie. Flipinn <strong>Færni</strong> hjá umboðsmanninum sýnir færnina sem hann má nota, hverja með tveimur rofum.",
+    "items": [
+      "<strong>… má nota þetta</strong>, með nafni umboðsmannsins — umboðsmaðurinn veit að færnin er til og opnar hana þegar verkefni þarf á henni að halda.",
+      "<strong>Lesa í upphafi hvers verkefnis</strong> — umboðsmaðurinn fær aðalsíðu færninnar í upphafi hvers verkefnis. Færni getur haft fleiri síður. Umboðsmanninum eru sögð nöfn þeirra og hann les síðu aðeins þegar verkefnið þarf á henni að halda."
+    ],
+    "note": "Færni sem er lesin í upphafi hvers verkefnis ætti því að hafa á aðalsíðunni það sem hvert verkefni þarf. Sé færni, sem stillt er á að lesa í upphafi hvers verkefnis, dregin til baka getur umboðsmaðurinn ekki hafið verkefni fyrr en hún er gefin út aftur."
+  },
   "access": {
     "title": "Veldu hvað hann má nota",
     "intro": "Opnaðu flipann <strong>Ítarlegt</strong> hjá umboðsmanninum og veldu <strong>Aðgangur</strong>. Hver rofi vistast um leið og þú ýtir á hann, og rofi hvers hluta kveikir eða slekkur á öllum hlutanum.",
@@ -89,7 +125,8 @@
       "<strong>Forritunarlotur</strong> — aðskildar heimildir til að lesa og stjórna lotum. Að virkja heimild gerir ekki aðgerð sem er ekki studd aðgengilega.",
       "<strong>Skýjavafri</strong> — leyfir umboðsmanninum að nota vefsíður í vafra teymisins. Eigandi eða stjórnandi fyrirtækisins kveikir á honum. Sjá <browsers>umboðsmenn með vöfrum</browsers>.",
       "<strong>Tölvupóstur</strong> — gefur umboðsmanninum eigið netfang.",
-      "<strong>Tölvur, forrit og rannsóknir</strong> — hvaða tölvur hann má vinna á er valið á flipanum <strong>Umboðsmenn</strong> á hverri tölvu, hvaða tengd forrit á <strong>Umboðsmenn með aðgang</strong> hjá hverju forriti, og rannsóknir á síðu rannsóknarþjónustunnar. Hver lína vísar þangað."
+      "<strong>Tölvur, forrit og rannsóknir</strong> — hvaða tölvur hann má vinna á er valið á flipanum <strong>Umboðsmenn</strong> á hverri tölvu, hvaða tengd forrit á <strong>Umboðsmenn með aðgang</strong> hjá hverju forriti, og rannsóknir á síðu rannsóknarþjónustunnar. Hver lína vísar þangað.",
+      "<strong>Rásir í Viðskiptavinum</strong> — hver rás í Viðskiptavinum sem umboðsmaðurinn er á í þessu teymi: tegund hennar, hlutverk umboðsmannsins þar, hvort umboðsmaðurinn hefur fyrirmæli fyrir hana, og fyrir vefspjall möppurnar sem hann svarar úr og sjálfvirk svör dagsins. Hver lína opnar síðu rásarinnar þar sem hlutverki og fyrirmælum er breytt. Hlutinn segir einnig: „Þegar þessi umboðsmaður svarar gestum vefsins getur hann aðeins notað völdu svarmöppurnar og verkfærin fyrir svör til viðskiptavina.“"
     ],
     "check": "<strong>Athuga aðgang</strong> útskýrir með einföldum orðum hvað umboðsmaðurinn nær til og hvers vegna.",
     "protected": "Skýjavafrinn, verkefnaverkfæri og önnur varin verkfæri eru veitt af eiganda eða stjórnanda fyrirtækisins.",
@@ -223,7 +260,7 @@
   "words": {
     "title": "Hvað orðin þýða",
     "items": [
-      "<strong>Frá Nessie</strong> — innbyggður umboðsmaður. Þú getur lesið síðu hans, en uppsetning hans breytist aðeins þegar Nessie er uppfært.",
+      "<strong>Frá Nessie</strong> — á umboðsmanni: innbyggður umboðsmaður. Þú getur lesið síðu hans, en uppsetning hans breytist aðeins þegar Nessie er uppfært. Í Umboðsmannaverslun: hillan með umboðsmönnum sem teymið þitt getur ráðið og verða þá eigin umboðsmenn teymisins.",
       "<strong>Einkamál</strong> / <strong>Sameiginlegt</strong> — hver getur séð og notað umboðsmanninn.",
       "<strong>Í þinni eigu</strong> / <strong>Í eigu teymisins</strong> — hver getur breytt honum.",
       "<strong>Aðstoðarmaður</strong> — tímabundinn umboðsmaður sem annar umboðsmaður ræsti fyrir hluta vinnu sinnar.",

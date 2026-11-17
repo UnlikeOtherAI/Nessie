@@ -88,11 +88,17 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
   const live = draft.seen.lastSeenAt !== null
   const refusedHost = draft.seen.refused ? hostnameOfOrigin(draft.seen.refused.origin) : null
   const refused = refusedHost !== null && !draft.limits.allowedDomains.includes(refusedHost)
-  const noFolders = responder !== null && draft.answerSources.length === 0
+  // The agent visitors' messages wake: one that replies or one that drafts, as step 3 counts it.
+  const answering = agents.data?.agents.find((agent) => agent.mode === 'auto' || agent.mode === 'draft') ?? null
+  // Known only to whoever may read the channel's agents; nobody else is told there is none.
+  const noAgent = agents.isSuccess && answering === null
+  const noFolders = answering !== null && draft.answerSources.length === 0
   // What needs a person's attention wins over "all is well", and names the step that fixes it.
   const status = draft.limits.hiddenOnWebsites ? { text: t('page.status.hidden'), tone: 'warning' as const }
     : draft.limits.autoRepliesPaused ? { text: t('page.status.paused'), tone: 'warning' as const }
     : refused && domain ? { text: t('page.status.refused', { domain }), tone: 'warning' as const }
+    : noAgent ? { text: live && domain ? t('page.status.noAgentLive', { domain }) : t('page.status.noAgent'),
+      tone: 'warning' as const }
     : noFolders && live && domain ? { text: t('page.status.noFolders', { domain }), tone: 'warning' as const }
     : live && domain ? { text: t('page.status.live', { domain }), tone: 'success' as const }
     : { text: t('page.status.notLive'), tone: 'muted' as const }

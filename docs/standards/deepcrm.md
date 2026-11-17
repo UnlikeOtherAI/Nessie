@@ -376,7 +376,12 @@ between CRM stores. HubSpot is only an agent connector; see [HubSpot](../hubspot
   unrestricted and streams live
   ([disclosure-boundaries.md](disclosure-boundaries.md) → "A sole reader's own
   scope, teams and projects are implied by their room"). The private-conversation
-  gate applies to DeepCRM like every external tool.
+  gate applies to the projected `mcp_crm_*` tools like every external tool.
+  In a person's own DM with a shared agent, records are reached through the
+  `clients_crm_*` builtins instead: the API admits that DM when its key names
+  the person and they are its only member (`prepareClientsManagementActor`),
+  and a write still needs the exact-request permit
+  ([own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export)).
 
 ## `input_required` is an approval card, and its continuation runs as the presser
 

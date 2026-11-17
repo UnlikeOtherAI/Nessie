@@ -22,6 +22,7 @@ import {
   sendCommsSmsReply, smsReplyDependencies, resolveCommsSmsRuntime, SmsDomainError,
   smsAgentPrepaidAuthority,
 } from '@nessie/team-admin'
+import type { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import { loadRunEmailAttachments } from './email-attachments.js'
 import { fileServiceFor } from '../file-service.js'
@@ -41,6 +42,9 @@ import {
 import { clientsReplySendKey, decodeClientsReplyToken } from '@nessie/team-admin'
 import { clientsEmailReplyAuthorizer } from './clients-email-reply-authorization.js'
 import { clientsReplyLimit, isWebsiteChat, websiteChatStopRefusal } from './clients-web-reply.js'
+import { clientsReadRefusal } from '../execute/clients-agent-access.js'
+import { coveredScreeningBlock } from '../execute/clients-send-gate.js'
+import { hashJsonValue } from '../tool-util.js'
 
 /*
  * The four Clients tools (docs/plans/2026-09-28-comms/meta-channel-agents.md
@@ -52,7 +56,14 @@ import { clientsReplyLimit, isWebsiteChat, websiteChatStopRefusal } from './clie
 const ListSchema = z.object({
   endpointId: z.string().max(100).optional(),
   state: CommsConversationStateSchema.optional(),
-  limit: z.number().int().min(1).max(25).optional(),
+  view: z.enum(['all', 'unassigned', 'assigned']).optional(),
+  assignee: z.string().uuid().optional(),
+  onlyUnreplied: z.boolean().optional(),
+  search: z.string().trim().min(1).max(200).optional(),
+  since: z.string().datetime({ offset: true }).optional(),
+  until: z.string().datetime({ offset: true }).optional(),
+  cursor: z.string().max(1000).optional(),
+  limit: z.number().int().min(1).max(100).optional(),
 }).strict()
 
 const ReadSchema = z.object({
@@ -84,8 +95,37 @@ export const CLIENTS_PAUSED_AT_LIMIT = 'Automatic replies to this conversation a
 /** What a Clients tool answers the model: plain text, wrapped by the dispatcher. */
 type ClientsToolResult = { outputPreview: string }
 
-const isCustomersWake = (context: BuiltinToolRuntimeContext): boolean =>
+export const isCustomersWake = (context: BuiltinToolRuntimeContext): boolean =>
   context.actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE
+
+/**
+ * A customer's wake acts on the conversation it serves and no other — every
+ * channel kind, website chat included. Refused in the words of a conversation
+ * that does not exist, before anything is read; null for any other run.
+ */
+export const customerWakeOwnConversation = (
+  context: BuiltinToolRuntimeContext,
+  requested: string | null | undefined,
+): string | null => {
+  if (!isCustomersWake(context)) return null
+  const own = runConversationId(context)
+  if (!own || (requested !== undefined && requested !== null && requested !== own)) throw new Error(CLIENTS_NOT_FOUND)
+  return own
+}
+
+/**
+ * Whether this exact call was released by a person: the run continues an
+ * approved, consumed `clients_reply` approval whose frozen arguments are these.
+ * Only such a call skips the screening recheck in the send's claim.
+ */
+const humanReleasedReply = async (context: BuiltinToolRuntimeContext, input: Record<string, unknown>) => {
+  const proof = context.actorContext.approval
+  if (!proof?.approvalId || !proof.approvalProof) return false
+  return await context.prisma.approvalRequest.findFirst({ where: { id: proof.approvalId,
+    continuationToken: proof.approvalProof, organizationId: context.channel.organizationId,
+    agentId: context.agentId, toolName: 'clients_reply', status: 'approved', proofConsumedAt: { not: null },
+    argsHash: hashJsonValue(input) }, select: { id: true } }) !== null
+}
 
 /**
  * The deployment's Graph client. Read from the environment at the call, as
@@ -101,8 +141,11 @@ export const runClientsListTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ClientsToolResult> => {
+  // Malformed arguments are refused before anything about the run is read.
   const args = ListSchema.parse(input)
-  const channels = await agentClientChannels(context)
+  const confined = clientsReadRefusal(context.actorContext)
+  if (confined) throw new Error(confined)
+  const channels = await agentClientChannels(context, 'read')
   const selected = args.endpointId
     ? channels.filter((channel) => channel.endpointId === args.endpointId)
     : channels
@@ -110,7 +153,16 @@ export const runClientsListTool = async (
   stampClientsRead(context, selected)
   return {
     outputPreview: await renderClientsList(context, selected, {
-      ...(args.state ? { state: args.state } : {}),
+      criteria: {
+        ...(args.state ? { state: args.state } : {}),
+        ...(args.view ? { view: args.view } : {}),
+        ...(args.assignee ? { assignee: args.assignee } : {}),
+        ...(args.onlyUnreplied ? { onlyUnreplied: 'true' as const } : {}),
+        ...(args.search ? { search: args.search } : {}),
+        ...(args.since ? { since: new Date(args.since) } : {}),
+        ...(args.until ? { until: new Date(args.until) } : {}),
+      },
+      ...(args.cursor ? { cursor: args.cursor } : {}),
       limit: args.limit ?? 10,
       now: new Date(),
     }),
@@ -122,8 +174,11 @@ export const runClientsReadTool = async (
   input: Record<string, unknown>,
 ): Promise<ClientsToolResult> => {
   const args = ReadSchema.parse(input)
-  const channels = await agentClientChannels(context)
-  const target = await agentConversation(context, channels, args.conversationId ?? runConversationId(context),
+  // A customer's wake reads the conversation it serves and no other customer's.
+  const own = runConversationId(context)
+  if (isCustomersWake(context) && args.conversationId && args.conversationId !== own) throw new Error(CLIENTS_NOT_FOUND)
+  const channels = await agentClientChannels(context, 'read')
+  const target = await agentConversation(context, channels, args.conversationId ?? own,
     { messageId: args.messageId })
   // Before a byte of the conversation is read: a throw after this point still
   // leaves the run knowing it consumed the channel's team.
@@ -136,22 +191,31 @@ export const runClientsReadTool = async (
   }
 }
 
+/**
+ * The role's standing, prepared before any lock and checked again by the
+ * returned function in the caller's transaction: the row is there, not
+ * `read`, unchanged, and whoever set it still manages the channel.
+ */
+export const prepareRoleAuthority = async (
+  context: BuiltinToolRuntimeContext,
+  channel: Pick<AgentClientChannel, 'endpointId'>,
+): Promise<(tx: Prisma.TransactionClient) => Promise<boolean>> => {
+  const teamId = context.actorContext.tenant.teamId ?? context.actorContext.actionContext.teamId
+  if (!teamId) return async () => false
+  const binding = context.actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE
+    ? await readClientsRunAuthorityBinding(context.prisma, { runId: context.run.id, agentId: context.agentId,
+      organizationId: context.channel.organizationId, threadId: context.run.threadId }) : undefined
+  return prepareCommsAgentEndpointAuthority(context.prisma, {
+    endpointId: channel.endpointId, agentId: context.agentId,
+    organizationId: context.channel.organizationId, teamId, sending: true, expectedBinding: binding,
+  }, { humanAuthority: context.humanAuthorityAdmission, assuranceResolver: context.uoaAssuranceResolver })
+}
+
 /** The role still stands: the row is there, and whoever set it still manages the channel. */
 export const roleStillAuthorized = async (
   context: BuiltinToolRuntimeContext,
   channel: AgentClientChannel,
-): Promise<boolean> => {
-  const teamId = context.actorContext.tenant.teamId ?? context.actorContext.actionContext.teamId
-  if (!teamId) return false
-  const binding = context.actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE
-    ? await readClientsRunAuthorityBinding(context.prisma, { runId: context.run.id, agentId: context.agentId,
-      organizationId: context.channel.organizationId, threadId: context.run.threadId }) : undefined
-  const authority = await prepareCommsAgentEndpointAuthority(context.prisma, {
-    endpointId: channel.endpointId, agentId: context.agentId,
-    organizationId: context.channel.organizationId, teamId, sending: true, expectedBinding: binding,
-  }, { humanAuthority: context.humanAuthorityAdmission, assuranceResolver: context.uoaAssuranceResolver })
-  return authority(context.prisma)
-}
+): Promise<boolean> => (await prepareRoleAuthority(context, channel))(context.prisma)
 
 /** The token still names the conversation as it is now: revision, fence and newest customer message. */
 const tokenStillCurrent = async (
@@ -218,6 +282,8 @@ export const runClientsReplyTool = async (
   const args = ReplySchema.parse(input)
   const token = decodeClientsReplyToken(args.replyToken)
   if (!token) throw new Error(CLIENTS_TOKEN_INVALID)
+  // A customer's wake answers its own customer only, whatever token it holds.
+  customerWakeOwnConversation(context, token.c)
   const channels = await agentClientChannels(context)
   const target = await agentConversation(context, channels, token.c, { streamId: token.s })
   if (!target.conversation.streams.some(({ stream }) => stream.id === token.s)) throw new Error(CLIENTS_NOT_FOUND)
@@ -237,6 +303,11 @@ export const runClientsReplyTool = async (
     throw new Error('File attachments through this tool require an email channel.')
   }
   const files = await loadRunEmailAttachments(context, args.attachmentIds)
+  // The send gate let an automatic reply out only for screened, ordinary customer messages; the claim
+  // asks again, after the reply row is claimed, unless a person released this exact call. An email reply
+  // is always a person's Send or Share answer, so the claim does not ask there.
+  const screeningRecheck = target.channel.provider !== 'email' && isCustomersWake(context)
+    && !await humanReleasedReply(context, input)
   try {
     const expectedAuthority = context.actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE
       ? await readClientsRunAuthorityBinding(context.prisma, { runId: context.run.id, agentId: context.agentId,
@@ -258,7 +329,8 @@ export const runClientsReplyTool = async (
       ...(token.x && token.e ? { replyCoverage: { messageIds: token.e, sources: token.x } } : {}),
       author: { kind: 'agent' as const, agentId: context.agentId },
       authorize: async () => await roleStillAuthorized(context, target.channel)
-        && !await hasOpenCommsQuestion(context.prisma, questionTarget),
+        && !await hasOpenCommsQuestion(context.prisma, questionTarget)
+        && (!screeningRecheck || await coveredScreeningBlock(context.prisma, token.c, idempotencyKey) === null),
       authorizeDraftSend: clientsEmailReplyAuthorizer(context, input, token),
       // Every agent-written send is bounded, whatever the role: counted in the claim.
       limits: {
@@ -318,13 +390,16 @@ export const runClientsHandoverTool = async (
   input: Record<string, unknown>,
 ): Promise<ClientsToolResult> => {
   const args = HandoverSchema.parse(input)
+  // Before any query: a customer's wake hands over its own conversation and no other.
+  const own = customerWakeOwnConversation(context, args.conversationId)
   const channels = await agentClientChannels(context)
-  const target = await agentConversation(context, channels, args.conversationId ?? runConversationId(context))
+  const target = await agentConversation(context, channels, own ?? args.conversationId ?? runConversationId(context))
   const outcome = await handOverCommsConversation(context.prisma, {
     organizationId: context.channel.organizationId,
     conversationId: target.conversation.id,
     agentId: context.agentId,
     reason: args.reason,
+    ...(own ? { onlyConversationId: own } : {}),
   })
   if (!outcome.handedOver) return { outputPreview: 'A person is already handling this conversation.' }
   return {

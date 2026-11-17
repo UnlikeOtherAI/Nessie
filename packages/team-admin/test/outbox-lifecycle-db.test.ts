@@ -17,9 +17,9 @@ import {
   settleStaleOutboxClaims,
 } from '../src/outbox/deliver.js'
 import { OutboxError } from '../src/outbox/errors.js'
-import { readAgentOutbox, reviseOutboxItems } from '../src/outbox/prepare.js'
+import { reviseOutboxItems } from '../src/outbox/prepare.js'
 import { listOutboxItems, outboxRequestView, outboxSummary } from '../src/outbox/reads.js'
-import { loadOutboxItem } from '../src/outbox/rows.js'
+import { loadOutboxItem, outboxAgentReadableWhere } from '../src/outbox/rows.js'
 import { scheduleOutboxItem } from '../src/outbox/schedule.js'
 import { outboxFixture } from './outbox-fixture.js'
 
@@ -77,22 +77,29 @@ test('what cannot be sent is refused with a reason, and the rest is still prepar
   assert.equal(sms.subject, null, 'a text carries no subject')
 })
 
-test('a reader is anyone answering on the channel and the person who asked, inside the selected team only',
+test('every team member reads an item; only people answering on the channel and the asker change it',
   async (t) => {
     const f = await outboxFixture(t)
     const prepared = await f.prepare([f.message('sarah@crown.example')])
     const id = prepared.created[0]!.id
     await loadOutboxItem(f.prisma, f.scope(), id)
     await loadOutboxItem(f.prisma, f.scope(f.requester.id), id)
-    await assert.rejects(loadOutboxItem(f.prisma, f.scope(f.teammate.id), id), refusal('OUTBOX_ITEM_NOT_FOUND'))
+    await loadOutboxItem(f.prisma, f.scope(f.teammate.id), id)
     await assert.rejects(loadOutboxItem(f.prisma, f.scope(f.reviewer.id, f.otherTeam.id), id),
       refusal('OUTBOX_ITEM_NOT_FOUND'), 'another team answers as a missing item')
-    assert.equal((await outboxSummary(f.prisma, f.scope(f.teammate.id))).counts.to_review, 0)
+    assert.equal((await outboxSummary(f.prisma, f.scope(f.teammate.id))).counts.to_review, 1)
+    const listed = await listOutboxItems(f.prisma, f.scope(f.teammate.id), { view: 'to_review' })
+    assert.deepEqual(listed.rows.map((row) => row.id), [id], 'a member without a grant reads the list')
+    await assert.rejects(f.prisma.$transaction((tx) => skipOutboxItem(tx, f.scope(f.teammate.id), id, 0)),
+      refusal('OUTBOX_NOT_AUTHORIZED'), 'reading is not answering')
+    await assert.rejects(f.prisma.$transaction((tx) => claimOutboxItemForSend(tx, f.scope(f.teammate.id), id,
+      { expectedRevision: 0, message: { body: 'Hi', subject: 'Hi' } })), refusal('OUTBOX_NOT_AUTHORIZED'),
+    'nor sending')
     const summary = await outboxSummary(f.prisma, f.scope())
     assert.equal(summary.counts.to_review, 1)
     assert.deepEqual(summary.requests.map((request) => request.waiting), [1])
-    await assert.rejects(outboxRequestView(f.prisma, f.scope(f.teammate.id), prepared.request.id),
-      refusal('OUTBOX_REQUEST_NOT_FOUND'))
+    const view = await outboxRequestView(f.prisma, f.scope(f.teammate.id), prepared.request.id)
+    assert.equal(view.counts.to_review, 1)
   })
 
 test('every answer names the revision it saw and moves the item one step', async (t) => {
@@ -124,8 +131,9 @@ test('a note sent back with every waiting message reaches the agent, and its rew
       everyWaiting: true, expectedRevision: 0, note: "Don't quote the price — invite them to a tasting." }))
     assert.deepEqual([...sent.itemIds].sort(), [first!, second!].sort(), 'a skipped message is not sent back')
     const scope = { agentId: f.agent.id, organizationId: f.organization.id, teamId: f.team.id }
-    const waiting = await readAgentOutbox(f.prisma, scope, {})
-    assert.equal(waiting.length, 2)
+    const { rows: waiting } = await listOutboxItems(f.prisma, scope, { view: 'with_agent' }, {
+      readable: outboxAgentReadableWhere({ ...scope, endpointIds: [] }) })
+    assert.equal(waiting.length, 2, 'the agent reads the requests it made, even without a channel row')
     assert.ok(waiting.every((row) => row.sentBackNote?.startsWith("Don't quote")))
     const other = await f.prisma.agent.create({ data: { name: 'Someone else', organizationId: f.organization.id } })
     const stranger = await f.prisma.$transaction((tx) => reviseOutboxItems(tx, { ...scope, agentId: other.id },
