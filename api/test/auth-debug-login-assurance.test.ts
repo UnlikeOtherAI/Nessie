@@ -25,6 +25,7 @@ test('debug redemption carries its original proof through team admission and can
     productAccountLink: { findFirst: async () => link, findUnique: async () => link },
     team: { findMany: async () => [], findFirst: async () => ({ id: teamId, projectId,
       project: { id: projectId, organizationId } }) },
+    scopedSetting: { findMany: async () => [] },
   } as unknown as PrismaClient
   let reads = 0
   let profileSubject = 'debug-person'
