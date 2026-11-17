@@ -231,7 +231,13 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     if (pathname === `/api/accounts/mailbox%3A${ids.endpoint}/signature` && method === 'GET') return json(route, {
       enabled: true, agentIdentity: 'agent', contactUserId: null, agentSubtitle: null,
     })
+    // A channel with no agent that drafts or replies offers the agents Nessie provides; this team has none to hire.
+    if (pathname === '/api/recruits' && method === 'GET') return json(route, { recruits: [] })
     if (!pathname.startsWith('/api/comms/')) return shell.respond(route, request)
+    // No customer run recorded anything, and no message was flagged, unless a suite says so.
+    if (/^\/api\/comms\/conversations\/[^/]+\/records$/.test(pathname) && method === 'GET') {
+      return json(route, { records: [], flaggedMessageIds: [] })
+    }
     const metaAnswer = respondMeta({ body: request.postData(), method, pathname, route, state: meta })
     if (metaAnswer) return metaAnswer
     if (pathname === '/api/comms/endpoints' && method === 'GET') return json(route, {
