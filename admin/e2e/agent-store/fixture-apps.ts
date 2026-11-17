@@ -85,7 +85,14 @@ const gmail = app(301, 'communication', 'Gmail', {
   ...(googleConnected ? { connectionCount: 1, state: 'connected' } : {}),
 })
 
-const ALL: AppSummaryRecord[] = [...communication, gmail, ...development, ...productivity]
+// Slack is built in the same way: its Connect opens the Slack page.
+const slack = app(302, 'communication', 'Slack', {
+  appSource: 'nessie', classification: 'nessie_made', distribution: 'builtin', trustLevel: 'nessie',
+  integrationPath: '/admin/apps/integrations/slack', toolCount: null, vendor: 'Slack',
+  shortDescription: 'Your agents search and read the Slack messages Nessie imports for you. They cannot post.',
+})
+
+const ALL: AppSummaryRecord[] = [...communication, gmail, slack, ...development, ...productivity]
 const ORDER: AppCategory[] = ['communication', 'development', 'productivity']
 let recoveredAccount = false
 

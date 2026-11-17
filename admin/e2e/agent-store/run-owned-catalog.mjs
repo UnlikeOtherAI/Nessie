@@ -55,6 +55,18 @@ const checkBuiltinApp = async (page, fixture, viewportName) => {
   assert.equal(await page.getByTestId('left-to').innerText(), integrationPage)
   assert.equal(await page.getByRole('dialog').count(), 0)
 
+  // Slack is found the same way, and its Connect opens the Slack page.
+  await page.goto(fixture)
+  await page.getByTestId('apps-search-input').fill('Slack')
+  const slack = page.getByTestId('app-card-slack')
+  await slack.waitFor()
+  assert.equal(await slack.getByTestId('app-card-open').getAttribute('href'), '/admin/apps/integrations/slack')
+  assert.equal(await slack.getByRole('button', { name: /^Built into Nessie/ }).count(), 2)
+  await settle(page)
+  await page.screenshot({ path: resolve(directory, `builtin-${viewportName}-search-slack.png`), fullPage: true })
+  await slack.getByTestId('app-card-action').click()
+  assert.equal(await page.getByTestId('left-to').innerText(), '/admin/apps/integrations/slack')
+
   // Somebody who already has the Google account sees it connected, with Manage.
   await page.goto(`${fixture}&viewer=google-connected`)
   await page.getByTestId('apps-search-input').fill('Gmail')
@@ -74,7 +86,9 @@ try {
   await mkdir(directory, { recursive: true })
   assert.match(await (await fetch(`${ADMIN_URL}/`)).text(), /@vite\/client/)
   for (const [viewportName, viewport] of Object.entries({
-    desktop: { width: 1280, height: 900 }, phone: { width: 390, height: 844 },
+    // The desktop width is overridable for evidence captures; the durable check runs at 1280.
+    desktop: { width: Number(process.env.AGENT_STORE_DESKTOP_WIDTH ?? 1280), height: 900 },
+    phone: { width: 390, height: 844 },
   })) {
     const context = await browser.newContext({
       viewport, locale: 'en-GB', reducedMotion: 'reduce', hasTouch: viewportName === 'phone',
