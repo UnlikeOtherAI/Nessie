@@ -32,7 +32,7 @@ const CASES: Case[] = [
     text: `(${col('city')} = $1::text)`, values: ['Brno'] },
   { name: 'text equals, whatever the capitals', predicate: leaf('city', 'eq', { value: 'BRNO', caseInsensitive: true }),
     text: `(lower(${col('city')}) = lower($1::text))`, values: ['BRNO'] },
-  { name: 'text is normalised to NFC like the stored cells', predicate: leaf('city', 'ne', { value: 'Plzěn' }),
+  { name: 'text is normalised to NFC like the stored cells', predicate: leaf('city', 'ne', { value: 'Plzen\u030c' }),
     text: `(${col('city')} <> $1::text)`, values: ['Plzeň'] },
   { name: 'text orders by ICU root collation', predicate: leaf('name', 'lt', { value: 'M' }),
     text: `(${col('name')} COLLATE "und-x-icu" < $1::text)`, values: ['M'] },
