@@ -12,6 +12,7 @@ test('page availability batches initial agent facts and reader grants, using the
     systemSlug: 'personal-assistant',
   }))
   const prisma = {
+    $queryRaw: async () => { queries++; return [{}] },
     agent: {
       findFirst: async ({ where }: { where: { id: string } }) => {
         queries++; return agents.find(agent => agent.id === where.id)

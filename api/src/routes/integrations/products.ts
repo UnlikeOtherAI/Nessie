@@ -1,3 +1,5 @@
+import { parseOutput } from '../../lib/api.js'
+import { shellSingleRead, type ShellRead } from '../shell-operation.js'
 import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import {
@@ -45,7 +47,7 @@ export const registerIntegrationProductRoutes = (
   // DeepCRM cannot be reached from a test; its sync's probe is the seam.
   deepCrmProbe?: DeepCrmProbeFn,
   deepCrmConnectCalls: DeepCrmConnectCalls = {},
-): void => {
+) => {
   // DeepCRM's Refresh / Sync as me and the member-safe agent-tools read.
   registerDeepCrmRoutes(app, deps, deepCrmProbe)
   const {
@@ -88,17 +90,14 @@ export const registerIntegrationProductRoutes = (
     { teamId, available: Boolean(deps.deepCrmMcpIdentity) },
   )
 
-  app.get('/api/integrations/products', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    if (!requireUserActor(actorContext, reply)) return reply
+  const readProducts: ShellRead = async ({ actor: actorContext, log, requestId }) => {
 
     try {
-      await automaticallyConnectDeepCrm(deps, actorContext, request.id, {
+      await automaticallyConnectDeepCrm(deps, actorContext, requestId, {
         ...deepCrmConnectCalls, ...(deepCrmProbe ? { readTools: deepCrmProbe } : {}),
       })
     } catch (error) {
-      request.log.warn({ err: error }, 'Automatic DeepCRM connection will retry on the next read')
+      log.warn({ err: error }, 'Automatic DeepCRM connection will retry on the next read')
     }
 
     const products = await listIntegratedProducts(prisma, {
@@ -107,10 +106,11 @@ export const registerIntegrationProductRoutes = (
       userId: actorContext.actor.actorId,
     })
 
-    return createApiResponse(IntegratedProductResponseSchema.array().parse(
+    return parseOutput(IntegratedProductResponseSchema.array(),
       await withTeamReadiness(products, actorContext, actorContext.tenant.teamId),
-    ))
-  })
+    )
+  }
+  app.get('/api/integrations/products', shellSingleRead(deps, readProducts, true))
 
   app.get('/api/integrations/products/:productSlug/manifest', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -332,4 +332,5 @@ export const registerIntegrationProductRoutes = (
     const [withReadiness] = await withTeamReadiness([product], actorContext, teamId)
     return createApiResponse(IntegratedProductResponseSchema.parse(withReadiness))
   })
+  return { readProducts }
 }

@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
-import { listAgentsForUser, listAgentsPage } from '../src/agent-list.js'
+import { PrismaClient, type Prisma } from '@prisma/client'
+import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere,
+  conversableSiteAgentFilter } from '@nessie/db'
+import { listAgentsPage, type AgentEntitlementScope } from '../src/agent-list.js'
+
+// Freeze the pre-D composition here. Comparing two readers that both call the
+// changed builder would let an accidental audience change agree with itself.
+const legacyEntitlement = (scope: AgentEntitlementScope): Prisma.AgentWhereInput => ({
+  AND: [buildAgentVisibilityWhere({ organizationId: scope.organizationId, userId: scope.userId })],
+  deletedAt: null, organizationId: scope.organizationId, siteAgentInstallation: conversableSiteAgentFilter(),
+  OR: [buildVisibleAgentWhere({ organizationId: scope.organizationId, teamId: scope.teamId, userId: scope.userId }),
+    ...(scope.includeUnbound ? [{ systemManaged: false, AND: [agentInSelectedTeamWhere(scope.teamId)] }] : []),
+    { organizationId: scope.organizationId, systemManaged: true }],
+})
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -49,14 +61,14 @@ databaseTest('SQL pages preserve entitlement, literal search and insertion-safe 
       { name: 'System', systemManaged: true },
       { name: 'Retired', deletedAt: new Date() },
       { name: 'Child', parentAgentId: parent.id },
-      { name: 'Sibling', teamId: teams[1]!.team.id },
+      { name: 'Sibling', teamId: teams[1]!.team.id, ownerUserId: users[3]! },
       { name: 'Literal%_needle', role: 'MixedCASE' },
     ]) await prisma.agent.create({ data: { ...base, ...data } })
     for (const [index, userId] of users.entries()) {
       const teamId = teams[index === 3 ? 1 : 0]!.team.id
       const scope = { organizationId: org.id, teamId, userId, includeUnbound: index < 2 }
-      const old = await listAgentsForUser(prisma, userId, org.id, teamId, index < 2, true,
-        undefined, { activity: false, instructions: false })
+      const old = await prisma.agent.findMany({ where: legacyEntitlement(scope),
+        select: { id: true, parentAgentId: true } })
       const expected = old.filter(row => !row.parentAgentId).map(row => row.id).sort()
       const page = await listAgentsPage(prisma, scope, 'all', { limit: 100 })
       assert.deepEqual(page.data.map(row => row.id).sort(), expected)
@@ -64,6 +76,7 @@ databaseTest('SQL pages preserve entitlement, literal search and insertion-safe 
       assert.equal(names.has('Public bound'), index !== 3, 'channel reach remains inside the selected team')
       assert.equal(names.has('Personal'), index === 2, 'only the personal agent owner sees it')
       assert.equal(names.has('Parent'), index < 2, 'owners and admins retain unbound team agents')
+      assert.equal(names.has('Sibling'), index === 3, 'the other-team member keeps their own selected-team entitlement')
       assert.equal(names.has('System'), true, 'the existing system tier stays visible')
       assert.ok(!names.has('Retired') && !names.has('Child'), 'retired agents and helpers stay out of the page')
     }
@@ -95,7 +108,8 @@ databaseTest('SQL pages preserve entitlement, literal search and insertion-safe 
     // and opt in explicitly on the tranche's isolated throwaway database.
     if (process.env.NESSIE_AGENT_LIST_EXPLAIN === '1') {
       const indexes = ['agents_list_name_idx', 'agents_list_team_idx', 'agents_list_name_trgm_idx',
-        'agents_list_role_trgm_idx', 'channels_list_visibility_idx']
+        'agents_list_role_trgm_idx', 'channels_list_visibility_idx', 'agents_list_team_name_idx',
+        'agents_list_system_name_idx', 'channels_list_project_visibility_idx', 'channels_list_team_visibility_idx']
       // Model CREATE INDEX over the seeded data, as the migration would do;
       // immediate inserts into an empty GIN index otherwise fill its pending list.
       for (const name of indexes) await prisma.$executeRawUnsafe(`REINDEX INDEX ${name}`)
@@ -104,8 +118,8 @@ databaseTest('SQL pages preserve entitlement, literal search and insertion-safe 
         await flush(); statements.length = 0
         await listAgentsPage(prisma, scope, 'all', { limit: 25, q })
         await flush()
-        const selected = statements.filter(row => row.query.startsWith('SELECT')
-          && row.query.includes('"agents"') && (row.query.includes('LIMIT') || row.query.includes('COUNT')))
+        const selected = statements.filter(row => row.query.trimStart().startsWith('SELECT')
+          && /\bagents\b/.test(row.query) && /LIMIT|count\(/i.test(row.query))
         const explain = async (db: Pick<PrismaClient, '$queryRawUnsafe' | '$executeRawUnsafe'>, phase: string) => {
           for (const row of selected) {
             // PREPARE infers the same UUID/enum parameter types as the model query;
@@ -117,7 +131,7 @@ databaseTest('SQL pages preserve entitlement, literal search and insertion-safe 
             try {
               const plan = await db.$queryRawUnsafe<Array<{ 'QUERY PLAN': string }>>(
                 `EXPLAIN (ANALYZE, BUFFERS) EXECUTE fast_agents_list_plan (${values})`)
-              console.log(`agent-list ${phase} search=${q ?? '(none)'} ${row.query.includes('COUNT') ? 'count' : 'page'}`)
+              console.log(`agent-list ${phase} search=${q ?? '(none)'} ${/count\(/i.test(row.query) ? 'count' : 'page'}`)
               console.log(plan.map(line => line['QUERY PLAN']).join('\n'))
             } finally {
               await db.$executeRawUnsafe('DEALLOCATE fast_agents_list_plan')

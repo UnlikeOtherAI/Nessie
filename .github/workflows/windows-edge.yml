@@ -20,6 +20,7 @@ on:
       - "scripts/prepare-windows-signing.ps1"
       - "scripts/sign-windows-artifact.ps1"
       - "desktop/**"
+      - "assets/dictation/**"
       - "native/dictation/**"
       - "vendor/kelpie"
       - "native/kelpie/windows/**"

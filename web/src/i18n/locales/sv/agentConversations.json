@@ -26,7 +26,8 @@
       "Lägg till en delad agent i en kanal via kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>. Privata agenter arbetar bara i deras ägares privata konversation.",
       "Nämn agenten med <strong>@</strong> för att fråga den något. I en kanal med andra personer svarar den i svarstråden under ditt meddelande, så att huvudchatten förblir lättläst; i en konversation med bara dig svarar den i huvudchatten.",
       "Medan den arbetar utifrån ett meddelande har det meddelandet en 👀-reaktion.",
-      "Utan en nämning avgör Jev, Nessies beslutsmodell, om ett meddelande över huvud taget behöver en agent. <strong>Detaljer</strong> → <strong>Hur agenter svarar</strong> anger de valen för kanalen: vilka reaktioner agenter får använda och vilka beslut som leder till uppföljningsarbete."
+      "Utan en nämning avgör Jev, Nessies beslutsmodell, om ett meddelande över huvud taget behöver en agent. <strong>Detaljer</strong> → <strong>Hur agenter svarar</strong> anger de valen för kanalen: vilka reaktioner agenter får använda och vilka beslut som leder till uppföljningsarbete.",
+      "När en agent nämner dig med <strong>@</strong>, eller publicerar ett kort som pekar ut dig att svara, får du en post i din klocka och samma avisering på dina enheter som när en person nämner dig. <strong>Inställningar › Aviseringar › Omnämnanden</strong> slår på eller av aviseringen på enheterna. Den stoppas också om du tystar kanalen; posten i din klocka finns kvar."
     ]
   },
   "watch": {

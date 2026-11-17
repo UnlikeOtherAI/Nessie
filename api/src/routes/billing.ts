@@ -32,12 +32,12 @@ import { registerBillingFundingActions } from './billing-funding-actions.js'
 export const registerBillingRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-): void => {
+) => {
   registerBillingCreditBudgetRoutes(app, deps)
   registerBillingInvoiceRoutes(app, deps)
   registerBillingCycleRoutes(app, deps)
   registerBillingRegionRoutes(app, deps)
-  registerBillingOrganisationRoutes(app, deps)
+  const shellReads = registerBillingOrganisationRoutes(app, deps)
   registerBillingFundingActions(app, deps)
   const { prisma, requireActorContext } = deps
   app.get('/api/billing/capability', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
@@ -296,4 +296,5 @@ export const registerBillingRoutes = (
       throw error
     }
   })
+  return shellReads
 }

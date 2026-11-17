@@ -1,3 +1,4 @@
+import { useShellAttentionCarrier } from '../realtime/shell-attention-carrier'
 import { createAuthSessionApi } from '@nessie/client-core'
 import { isAdminRole } from '@nessie/schemas'
 import { getBaseUrl } from '../../lib/api-client'
@@ -56,6 +57,7 @@ export const useAuthProviders = ({ enabled = true }: { enabled?: boolean } = {})
  * unchanged poll re-renders none of the ~115 `useAuthSession()` readers.
  */
 export const useSessionMe = () => {
+  const carrier = useShellAttentionCarrier()
   const apiClient = useApiClient()
   const { applyMeResponse, me } = useAuthSession()
   const sessionClient = useSessionQueryClient()
@@ -69,8 +71,8 @@ export const useSessionMe = () => {
     // identical request on the mount that follows sign-in. It also bounds the
     // focus refetch: a burst of tab switches inside the window costs nothing.
     initialData: me ?? undefined,
-    refetchInterval: 60_000,
-    refetchOnWindowFocus: true,
+    refetchInterval: carrier ? false : 60_000,
+    refetchOnWindowFocus: !carrier,
     staleTime: 60_000,
   }, sessionClient)
 

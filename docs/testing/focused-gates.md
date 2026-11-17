@@ -1,7 +1,7 @@
 # Focused verification gates
 
-Browser request budgets: `pnpm --filter @nessie/admin test:e2e:request-budget`
-(real local stack, production preview, never CI); see [request budgets](request-budget.md).
+Request budgets, shell boot, shell traffic, the agents list and the agent page and its tabs follow
+[fast shell and agent pages](focused-gates/fast-shell-and-agent-pages.md).
 
 App Release Agent: [registration, access, UI and release-skill verification](app-release-agent.md).
 
@@ -604,14 +604,6 @@ Browser journeys: `test:e2e:tenant-handoff` (including `incoming-retry` and `dep
 Startup snapshot bindings, restoration, renewal and local browser verification
 follow [the return-visit startup guide](startup-snapshot.md).
 
-Shell boot response parity, held members and unknown-fault reporting run in the
-API `test:selected-team-admission` task. Admin boot seeding runs in
-`test:admin-architecture`; local `test:ui:admin-architecture` covers cached
-refusal activation and stable, fenced API-client identity. The headless
-`test:e2e:shell-boot` requires `NAV_E2E_ADMIN_MODE=preview` and an admin production
-bundle: it counts one authenticated startup request and zero requests for the
-six seeded endpoints. See [startup appearance](startup-appearance.md).
-
 ## Chat transcripts
 
 See [chat transcript verification](focused-gates/chat-transcripts.md) for history,
@@ -1002,8 +994,6 @@ not run in CI. Computer detail uses the detail variant of the same loader.
 
 Use the [browser billing checks](focused-gates/central-browser-billing.md) for
 the PostgreSQL lifecycle tests, UOA refusal mapping and manual Kelpie fixture.
-
-Agent tab composition, access equivalence and first-visit/return request budgets follow [agent tab reads](agent-page-tabs.md).
 
 ## Official Odoo and Google Analytics connectors
 

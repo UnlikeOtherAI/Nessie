@@ -26,7 +26,8 @@
       "Egy megosztott ügynököt a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából adhat hozzá a csatornához. A privát ügynökök csak tulajdonosuk privát beszélgetésében dolgoznak.",
       "Az ügynököt a <strong>@</strong> jellel említve kérdezhet tőle valamit. Egy több emberből álló csatornában a válaszát az Ön üzenete alatti válaszszálban adja, így a fő csevegés átlátható marad; egy csak Önt és az ügynököt tartalmazó beszélgetésben a fő csevegésben válaszol.",
       "Amíg egy üzenetből dolgozik, ahhoz az üzenethez 👀 reakció tartozik.",
-      "Megemlítés nélkül a Jev, a Nessie döntési modellje megítéli, hogy egy üzenethez kell-e egyáltalán ügynök. A <strong>Részletek</strong> → <strong>Hogyan válaszolnak az ügynökök</strong> menüpontban állítható be ez a csatornára: mely reakciókat használhatnak az ügynökök, és mely döntések vezetnek további munkához."
+      "Megemlítés nélkül a Jev, a Nessie döntési modellje megítéli, hogy egy üzenethez kell-e egyáltalán ügynök. A <strong>Részletek</strong> → <strong>Hogyan válaszolnak az ügynökök</strong> menüpontban állítható be ez a csatornára: mely reakciókat használhatnak az ügynökök, és mely döntések vezetnek további munkához.",
+      "Ha egy ügynök a <strong>@</strong> jellel megemlíti Önt, vagy olyan kártyát küld, amely Önt nevezi meg válaszadóként, bejegyzést kap a harangikonjában, és ugyanazt az értesítést kapja az eszközein, mint amikor egy személy említi meg. A <strong>Beállítások › Értesítések › Említések</strong> be- vagy kikapcsolja az eszközökre érkező értesítést. A csatorna némítása szintén leállítja; a harangikon bejegyzése megmarad."
     ]
   },
   "watch": {

@@ -26,12 +26,13 @@ const listWhere = async (includeUnbound: boolean, includeSystemManaged: boolean)
   return calls[0]?.where
 }
 
-test('the ordinary agent list keeps the shared non-system visibility fragment intact', async () => {
+test('the ordinary agent list composes the shared audience under one set of common fences', async () => {
   assert.deepEqual(await listWhere(false, false), {
     AND: [buildAgentVisibilityWhere({ organizationId, userId })],
     deletedAt: null,
     organizationId,
-    OR: [buildVisibleAgentWhere({ organizationId, teamId, userId })],
+    OR: [{ systemManaged: false,
+      AND: (buildVisibleAgentWhere({ organizationId, teamId, userId }).AND as unknown[]).slice(0, 2) }],
   })
 })
 
@@ -46,7 +47,8 @@ test('scope=all adds the whole system tier without widening the ordinary tier', 
     deletedAt: null,
     organizationId,
     OR: [
-      buildVisibleAgentWhere({ organizationId, teamId, userId }),
+      { systemManaged: false,
+        AND: (buildVisibleAgentWhere({ organizationId, teamId, userId }).AND as unknown[]).slice(0, 2) },
       { organizationId, systemManaged: true },
     ],
   })

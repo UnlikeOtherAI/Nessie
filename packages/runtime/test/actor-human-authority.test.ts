@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import { prepareActorHumanAuthority, consumeActorHumanAuthority, prepareDerivedActorHumanAuthority } from '../src/actor-human-authority.js'
+import { prepareActorHumanAuthority, consumeActorHumanAuthority, prepareDerivedActorHumanAuthority,
+  readPreparedActorHumanEntitlements } from '../src/actor-human-authority.js'
 import type { HumanAuthorityAdmission, HumanAuthorityAdmissionDb, HumanAuthorityReceipt } from '../src/uoa-human-admission.js'
 
 const id = '00000000-0000-4000-8000-000000000001'
@@ -36,6 +37,22 @@ test('trusted actor spreads preserve the carrier while serialization and schema 
   assert.equal((await consumeActorHumanAuthority(db, AuthorizedActionContextSchema.parse(spread))).status, 'expired')
   assert.equal(f.count(), 1)
   assert.equal(JSON.stringify(spread).includes('receipt'), false)
+})
+
+test('a read reuses only its admitted decision, without mutation, serialization or scope borrowing', async () => {
+  const f = fixture()
+  const prepared = await prepareActorHumanAuthority(f.admission, actor)
+  const carried = prepared.actorContext!
+  assert.equal(readPreparedActorHumanEntitlements(carried)?.kind, 'uoa')
+  assert.equal(f.count(), 0, 'reading the same admitted request does not consume authority twice')
+  if (prepared.decision.status === 'allowed' && prepared.decision.entitlements.kind === 'uoa') {
+    prepared.decision.entitlements.organizationRole = 'owner'
+    assert.equal(readPreparedActorHumanEntitlements(carried)?.kind === 'uoa'
+      && (readPreparedActorHumanEntitlements(carried) as { organizationRole: string }).organizationRole, 'member')
+  }
+  assert.equal(readPreparedActorHumanEntitlements(JSON.parse(JSON.stringify(carried))), undefined)
+  assert.equal(readPreparedActorHumanEntitlements({ ...carried,
+    tenant: { ...carried.tenant, teamId: '00000000-0000-4000-8000-000000000002' } }), undefined)
 })
 
 test('a carried receipt refuses changed actor, tenant, selected team, subject and proof', async () => {

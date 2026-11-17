@@ -908,7 +908,8 @@
         "serviceReady": "Andere Apps können jetzt diktieren.",
         "newKey": "Neuen Schlüssel erstellen",
         "newKeyDescription": "Apps mit dem aktuellen Schlüssel funktionieren erst wieder, wenn sie den neuen lesen.",
-        "newKeyDone": "Neuer Schlüssel erstellt."
+        "newKeyDone": "Neuer Schlüssel erstellt.",
+        "appName": "Nessie Dictation"
       }
     },
     "shareThisReply": "Diese Antwort teilen",

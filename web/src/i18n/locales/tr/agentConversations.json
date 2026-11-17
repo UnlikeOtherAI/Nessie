@@ -26,7 +26,8 @@
       "Paylaşılan bir ajanı kanalın <strong>Ayrıntılar</strong> → <strong>Ajanlar</strong> bölümünden kanala ekleyin. Özel ajanlar yalnızca sahiplerinin özel sohbetinde çalışır.",
       "Bir şey sormak için ajanı <strong>@</strong> ile anın. Başka kişilerin de bulunduğu bir kanalda ajan, mesajınızın altındaki yanıt dizisinde yanıt verir; böylece ana sohbet okunaklı kalır. Yalnızca sizin bulunduğunuz bir sohbette ise ana sohbette yanıt verir.",
       "Bir mesajdan çalışırken o mesajda 👀 tepkisi görünür.",
-      "Bahsetme olmadan, Nessie’nin karar modeli Jev, bir mesajın hiç ajana ihtiyacı olup olmadığına karar verir. <strong>Ayrıntılar</strong> → <strong>Ajanlar nasıl yanıt verir</strong> bölümü kanal için bu seçimleri belirler: ajanların hangi tepkileri kullanabileceğini ve hangi kararların takip işine yol açacağını."
+      "Bahsetme olmadan, Nessie’nin karar modeli Jev, bir mesajın hiç ajana ihtiyacı olup olmadığına karar verir. <strong>Ayrıntılar</strong> → <strong>Ajanlar nasıl yanıt verir</strong> bölümü kanal için bu seçimleri belirler: ajanların hangi tepkileri kullanabileceğini ve hangi kararların takip işine yol açacağını.",
+      "Bir ajan sizi <strong>@</strong> ile andığında ya da yanıtlamanız için sizi belirten bir kart paylaştığında, zil simgenizde bir kayıt oluşur ve cihazlarınıza bir kişi sizi andığında gelen bildirimin aynısı gelir. <strong>Ayarlar › Bildirimler › Anmalar</strong>, cihazlardaki bildirimi açar ya da kapatır. Kanalı sessize almak da bildirimi durdurur; zil simgenizdeki kayıt kalır."
     ]
   },
   "watch": {

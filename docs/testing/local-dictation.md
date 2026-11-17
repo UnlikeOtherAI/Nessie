@@ -1,5 +1,23 @@
 # Local English dictation
 
+## Desktop launchers
+
+The native Mac and Windows user menu (bottom-left avatar) includes **Nessie
+Dictation**. It dispatches the existing bounded `open` action; a failed launch
+keeps the menu open with an error and allows another attempt. Browsers and mobile
+shells do not show this desktop launcher. The Mac application menu also includes
+**Nessie → Tools → Dictation**, preserving the standard About, Services, Hide,
+Quit, Edit and Window items. Menu labels follow the admin language publication.
+The native menu reports launch failure with a dialog.
+
+Both doors open the shared local library window, restoring it when minimized.
+The existing Voice and audio doorway and the standalone account-free app retain
+the same controller. The standalone bundle and local window use the microphone
+artwork in `assets/dictation/`; regenerate PNG, ICO and ICNS from its editable
+mark with `node native/dictation/scripts/generate-icons.mjs`.
+
+## Model setup
+
 The shared composer microphone and **Admin → AI Models → Voice and audio → Local English
 dictation** control one model on the current native installation. The audio tab
 uses `/admin/models?tab=audio` and is independent of organisation/team policy;

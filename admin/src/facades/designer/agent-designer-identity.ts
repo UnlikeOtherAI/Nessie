@@ -1,9 +1,8 @@
 import { useMutation } from '../../providers/useContentMutation'
-import { AGENT_DESIGNER_SLUG } from '@nessie/schemas'
+import { AGENT_DESIGNER_SLUG, type AgentIdentityRecord } from '@nessie/schemas'
 
-import type { AgentRecord } from '../../lib/api-client'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { useAgents } from '../agents/hooks'
+import { useAgentIdentities } from '../agents/identity-directory'
 import type { AgentFormState } from './types'
 import type { ChatMessage } from './hooks'
 
@@ -16,11 +15,9 @@ import type { ChatMessage } from './hooks'
  * The row is found by `systemSlug` — a structural fact the server writes —
  * never by matching a display name.
  */
-export const useAgentDesignerAgent = (): AgentRecord | null => {
-  // `scope: 'all'` is what includes the read-only system tier; the same query
-  // the identity directory and the Agents page already run, so this costs
-  // nothing extra.
-  const { data: agents = [] } = useAgents({ scope: 'all' })
+export const useAgentDesignerAgent = (): AgentIdentityRecord | null => {
+  // The shared slim directory includes the entitled read-only system tier.
+  const { data: agents = [] } = useAgentIdentities()
   return agents.find((agent) => agent.systemSlug === AGENT_DESIGNER_SLUG) ?? null
 }
 

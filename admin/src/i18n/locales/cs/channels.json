@@ -910,7 +910,8 @@
         "serviceReady": "Další aplikace teď mohou používat diktování.",
         "newKey": "Vytvořit nový klíč",
         "newKeyDescription": "Aplikace se současným klíčem přestanou fungovat, dokud si nenačtou nový.",
-        "newKeyDone": "Nový klíč vytvořen."
+        "newKeyDone": "Nový klíč vytvořen.",
+        "appName": "Nessie Dictation"
       }
     },
     "shareThisReply": "Sdílet tuto odpověď",

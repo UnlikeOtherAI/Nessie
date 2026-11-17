@@ -32,15 +32,36 @@ export const agentListSqlWhere = (where: Prisma.AgentWhereInput): Prisma.Sql => 
         const joins = from.relationFromFields.map((name, index) => {
           const left = (owns ? model : related).fields.find(item => item.name === name)!
           const right = (owns ? related : model).fields.find(item => item.name === from.relationToFields![index])!
-          return Prisma.sql`${ident(owns ? alias : target)}.${ident(left.dbName ?? left.name)}
+          // An owned-agent arm already fixes ownerUserId. Use that same equality
+          // in its relation lookup, so the owner's membership is an InitPlan once
+          // per request rather than a correlated subplan costed for every agent.
+          const fixed = owns ? (input as Record<string, unknown>)[name] : undefined
+          const source = typeof fixed === 'string' && left.nativeType?.[0] === 'Uuid'
+            ? Prisma.sql`${fixed}::uuid` : Prisma.sql`${ident(owns ? alias : target)}.${ident(left.dbName ?? left.name)}`
+          return Prisma.sql`${source}
             = ${ident(owns ? target : alias)}.${ident(right.dbName ?? right.name)}`
         })
         const relation = value && typeof value === 'object' ? value as Record<string, unknown> : null
         const operator = relation && ['some', 'none', 'is', 'isNot'].find(name => name in relation)
         const nested = operator ? relation![operator] : value
-        const exists = Prisma.sql`EXISTS (SELECT 1 FROM ${ident(related.dbName ?? related.name)} ${ident(target)}
-          WHERE ${combine(joins, 'AND')} AND ${nested === null ? Prisma.sql`TRUE` : compile(related.name, target, nested)})`
+        const nestedWhere = nested === null ? Prisma.sql`TRUE` : compile(related.name, target, nested)
         const negate = nested === null ? operator !== 'isNot' : operator === 'none' || operator === 'isNot'
+        if (field.isList && !owns && from.relationFromFields.length === 1) {
+          // Read a reachable channel/member set once. A correlated EXISTS inside
+          // an audience OR was otherwise costed and probed for every Agent row.
+          const foreign = related.fields.find(item => item.name === from.relationFromFields![0])!
+          const source = model.fields.find(item => item.name === from.relationToFields![0])!
+          const sourceColumn = Prisma.sql`${ident(alias)}.${ident(source.dbName ?? source.name)}`
+          const targetColumn = Prisma.sql`${ident(target)}.${ident(foreign.dbName ?? foreign.name)}`
+          const included = Prisma.sql`${sourceColumn} IN (SELECT ${targetColumn}
+            FROM ${ident(related.dbName ?? related.name)} ${ident(target)}
+            WHERE ${targetColumn} IS NOT NULL AND ${nestedWhere})`
+          if (negate) return source.isRequired ? Prisma.sql`NOT (${included})`
+            : Prisma.sql`(${sourceColumn} IS NULL OR NOT (${included}))`
+          return included
+        }
+        const exists = Prisma.sql`EXISTS (SELECT 1 FROM ${ident(related.dbName ?? related.name)} ${ident(target)}
+          WHERE ${combine(joins, 'AND')} AND ${nestedWhere})`
         return negate ? Prisma.sql`NOT ${exists}` : exists
       }
       const cast = field.kind === 'enum' ? ident(field.type)

@@ -1,3 +1,5 @@
+import { parseOutput } from '../lib/api.js'
+import { shellSingleRead, type ShellReadContext, type ShellRead } from './shell-operation.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { PushSurface } from '@nessie/schemas'
 import {
@@ -17,7 +19,7 @@ import {
 import { recordPushSurfacePresence } from '../services/push-surface-presence.js'
 import type { RouteDeps } from './types.js'
 
-export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps) => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
   const actorFromRequest = (request: FastifyRequest, reply: FastifyReply) => {
@@ -33,13 +35,8 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
   // Org-wide live state + active custom status, polled by the admin to badge
   // every human avatar.
-  app.get('/api/presence', async (request, reply) => {
-    const actor = actorFromRequest(request, reply)
-    if (!actor) return reply
-
-    const users = await listOrganizationPresence(prisma, actor.organizationId)
-    return createApiResponse(PresenceListResponseSchema.parse({ users }))
-  })
+  const readPresence: ShellRead = read => readPresenceDirectory(deps, read)
+  app.get('/api/presence', shellSingleRead(deps, readPresence, true))
 
   // Manual override for the signed-in user (`null` reverts to auto-detection).
   app.put('/api/presence/me', async (request, reply) => {
@@ -88,4 +85,11 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
     })
     return createApiResponse({ ok: true })
   })
+  return { readPresence }
 }
+
+export const readPresenceDirectory = async (deps: RouteDeps, { actor: actor }: ShellReadContext) => {
+
+    const users = await listOrganizationPresence(deps.prisma, actor.tenant.organizationId)
+    return parseOutput(PresenceListResponseSchema, { users })
+  }

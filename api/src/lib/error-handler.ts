@@ -4,7 +4,7 @@ import { ZodError } from 'zod'
 import { AgentAccessUnavailableError } from '@nessie/runtime'
 
 import { personDisplayFailureOf } from './person-display-errors.js'
-import { createApiFailure, sendApiError, type ApiFailure } from './api.js'
+import { ApiReadRefusal, createApiFailure, sendApiError, type ApiFailure } from './api.js'
 import { InvitationAlertDisplayError } from '../services/invitation-alert-display.js'
 import { redactRequestLogUrl } from './request-log-url.js'
 import { UoaSessionAdmissionError } from '../services/uoa-session-admission.js'
@@ -40,6 +40,7 @@ const isClientFastifyError = (
  * envelope from `sendApiError`, never Fastify's own default shape.
  */
 export const apiFailureOf = (error: unknown): ApiFailure | null => {
+  if (error instanceof ApiReadRefusal) return error.failure
   if ((error instanceof Prisma.PrismaClientKnownRequestError
     || error instanceof Prisma.PrismaClientUnknownRequestError)
     && error.message.includes('PROJECT_ARCHIVED')) {
