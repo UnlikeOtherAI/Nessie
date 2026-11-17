@@ -52,7 +52,7 @@ export function Parents() {
               <span className="f-rule-add"><FontAwesomeIcon icon={faPlus} /> {copy.addRule}</span>
             </div>
             <div className="f-card f-transcript">
-              <Helper name="digit" size={48} />
+              <Helper alt="" name="digit" size={48} />
               <div>
                 <strong>{copy.transcriptTitle}</strong>
                 <span>{copy.transcriptWhen}</span>

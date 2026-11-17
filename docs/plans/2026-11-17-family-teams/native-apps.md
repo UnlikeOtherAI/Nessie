@@ -115,14 +115,14 @@ project id.
 
 - Splash, iOS root view, Android window, status and navigation bars:
   `#fff7ec` paper with `#0b172a` ink (dark status-bar icons). The splash shows
-  `assets/family/logo/mark.png`.
+  `assets/family/logo/mark.webp`.
 - Accent `#0266fa`, used by the native shell before the web publishes its
   theme; after that, the family web shell's `data-shell="family"` tokens drive
   the native chrome through the existing `theme` bridge message, as they do in
   the work app.
 - App icon: the mark centred on a `#fff7ec` tile (iOS needs an opaque
   1024-pixel square); the Android adaptive icon uses the transparent mark as
-  foreground on the same paper colour, and `assets/family/logo/icon-maskable-512.png`
+  foreground on the same paper colour, and `assets/family/logo/icon-maskable-512.webp`
   is not used because its navy tile contradicts the paper look. The tiles are
   exported from the supplied mark into `mobile/assets/family/`; no new artwork.
 - The light-icon alternate (`AppIconLight`) used by the work app's appearance
@@ -343,7 +343,7 @@ Tranche N1, branch `family/native-1`, 17 November 2026.
 - **Artwork**: `mobile/assets/family/icon.png` (the mark at 86% on an opaque
   `#fff7ec` 1024 tile), `adaptive-icon.png` (the mark at 76% on transparent
   1024, inside the adaptive safe zone) and `splash-mark.png` (the mark at
-  512). Exported from `assets/family/logo/mark.png`; `.gitignore` admits
+  512). Exported from `assets/family/logo/mark.webp`; `.gitignore` admits
   `mobile/assets/family/*.png`.
 - **Tests**: `mobile/src/lib/variant-config.test.ts` (six tests, in the
   package `test` glob).

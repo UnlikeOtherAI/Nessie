@@ -359,7 +359,7 @@ The shell's own words are `family-shell`. "Parents" means the team's admins
 (`isAdminRole` on the session's roles). `familyViewer` in `family-sections.ts`
 reads `supervised: false`; the supervised-member tranche sets it there and
 nothing else changes. At 1280 px the rail shows Home to Parents with the
-family's mark (`public/family/logo/mark.png`) above and the person's picture
+family's mark (`public/family/logo/mark.webp`) above and the person's picture
 below; at 390 px the tab bar shows Home, Chat, Lists, Calendar and More, and
 More lists Notes, Helpers, Safe, Parents and Me.
 
