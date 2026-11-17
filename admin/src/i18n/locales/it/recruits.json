@@ -9,6 +9,7 @@
     "hireError": "Non è stato possibile assumere l’agente. Riprova.",
     "nameTaken": "Questo team ha già un agente chiamato {{name}}. Rinominalo, poi assumi di nuovo.",
     "beforeHire": "Dopo l’assunzione scegli dove lavora e cosa può usare. Risponde ai clienti solo sui canali a cui lo aggiungi.",
+    "cannotHire": "Possono assumerlo solo le persone che possono creare agenti in questo team.",
     "openSkill": "Apri la competenza",
     "loading": "Caricamento degli agenti forniti da Nessie…",
     "error": "Non è stato possibile caricare gli agenti forniti da Nessie."

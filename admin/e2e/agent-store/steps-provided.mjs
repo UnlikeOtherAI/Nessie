@@ -14,8 +14,8 @@ import { calls, leftTo, openAt, SCREENSHOTS } from './helpers.mjs'
 const HIRED = '7a000000-0000-4000-8000-000000000001' // fixture-server.ts → HIRED_SALES_DIRECTOR
 
 const shelfShot = async (page, viewport, name) => {
-  const shelf = page.getByTestId('agent-store-provided')
-  await shelf.scrollIntoViewIfNeeded()
+  // Centred, so the store's sticky toolbar does not cover it.
+  await page.getByTestId('agent-store-provided').evaluate((shelf) => shelf.scrollIntoView({ block: 'center' }))
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(300)
   await page.screenshot({ animations: 'disabled', path: resolve(SCREENSHOTS, `${viewport.name}-provided-${name}.png`) })
@@ -34,9 +34,7 @@ export const providedSteps = async (context, viewport) => {
   // A search covers the shelf: "sales" finds the Sales Director above the published listings.
   await hire.getByTestId('agent-store-search-input').fill('sales')
   await row(hire).waitFor()
-  await hire.getByTestId('agent-store-provided').scrollIntoViewIfNeeded()
-  await hire.waitForTimeout(300)
-  await hire.screenshot({ animations: 'disabled', path: resolve(SCREENSHOTS, `${viewport.name}-provided-search-sales.png`) })
+  await shelfShot(hire, viewport, 'search-sales')
   await hire.getByTestId('agent-store-search-input').fill('')
   await hire.getByTestId('recruit-hire-sales-director').waitFor()
 
@@ -78,6 +76,7 @@ export const providedSteps = async (context, viewport) => {
   const reader = await openAt(context, '/admin/agent-store', { recruit: 'reader' })
   await row(reader).getByText('Sales Director', { exact: true }).waitFor()
   assert.equal(await reader.getByTestId('recruit-hire-sales-director').count(), 0)
+  await row(reader).getByText('Only people who can create agents in this team can hire it.').waitFor()
   await shelfShot(reader, viewport, 'cannot-hire')
   await reader.close()
 }
