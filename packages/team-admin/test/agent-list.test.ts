@@ -26,7 +26,7 @@ const listWhere = async (includeUnbound: boolean, includeSystemManaged: boolean)
   return calls[0]?.where
 }
 
-test('the ordinary agent list keeps the shared non-system visibility fragment intact', async () => {
+test('the ordinary agent list composes the shared audience under one set of common fences', async () => {
   assert.deepEqual(await listWhere(false, false), {
     AND: [buildAgentVisibilityWhere({ organizationId, userId })],
     deletedAt: null,

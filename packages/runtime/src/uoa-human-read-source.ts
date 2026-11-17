@@ -21,7 +21,8 @@ export type HumanReadSource = {
 
 /** Two set reads around remote admission replace per-owner reference/custody loops.
  * The application still runs the canonical live-entitlement and assurance code.
- * No profile, roster or membership result is persisted or reused beyond this call.
+ * No profile or roster is stored. UOA decisions retain the factory's existing
+ * absolute admission deadline; source snapshots never become a second authority.
  */
 export const readHumanAuthoritySources = async (
   prisma: Pick<PrismaClient, '$queryRaw'>, scopes: readonly HumanAuthorityScope[],

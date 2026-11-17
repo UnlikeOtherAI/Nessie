@@ -9,7 +9,7 @@ type Row = Prisma.AgentGetPayload<{ select: {
   localInferenceBindingId: true; avatarAttachmentId: true; avatarBackgroundColor: true; listSortName: true
 } }>
 
-/** Bounded ordered scan; relation predicates remain EXISTS rather than outer joins and sorts. */
+/** Merge two bounded, disjoint index streams through the canonical entitlement predicate. */
 export const agentListRowQueries = (
   where: Prisma.AgentWhereInput, organizationId: string, teamId: string, limit: number,
   backward: boolean, cursor: { sortName: string; id: string } | null,
