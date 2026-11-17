@@ -28,9 +28,9 @@ export const readAgentFundingTarget = async (deps: RouteDeps, actor: AuthorizedA
   if (!agent || (!agent.systemManaged
     && !await (read?.accessible() ?? deps.isAgentAccessibleToActor(actor, agentId)))) return agentNotFound()
   const teamId = agent.teamId ?? queryTeamId ?? actor.tenant.teamId ?? null
-  if (teamId && !await deps.prisma.team.findFirst({ where: {
+  if (teamId && !(read ? (await read.fundingFacts()).teamExists : await deps.prisma.team.findFirst({ where: {
     id: teamId, project: { organizationId: actor.tenant.organizationId },
-  }, select: { id: true } })) {
+  }, select: { id: true } }))) {
     throw new AgentPageReadRefusal({ status: 404, code: 'TEAM_NOT_FOUND', message: 'Team not found' })
   }
   return { actor, agent, teamId }
@@ -41,7 +41,7 @@ export const readAgentFunding = async (deps: RouteDeps, actor: AuthorizedActionC
   const { agent, teamId } = await readAgentFundingTarget(deps, actor, agentId, undefined, read)
   return AgentModelFundingSchema.parse(await readAgentModelFunding(deps.prisma, actor, {
     agentId, systemManaged: agent.systemManaged, teamId, subscriptionSecrets: deps.subscriptionSecrets,
-    ...(read ? { agent: await read.agentFacts() } : {}),
+    ...(read ? { agent: await read.agentFacts(), prepared: await read.fundingFacts() } : {}),
   }, deps))
 }
 

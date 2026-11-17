@@ -1,3 +1,4 @@
+import { readAgentPageFundingFacts } from '../services/agent-page-funding-facts.js'
 import { readAgentPageDocumentFacts } from '@nessie/knowledge'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
@@ -67,6 +68,11 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
     const answer = ready && agent && (await mapEntitledAgentRecords(deps.prisma, [agent], ready))[0]
     return answer || agentNotFound()
   }
+  let fundingRead: ReturnType<typeof readAgentPageFundingFacts> | undefined
+  const fundingFacts = () => fundingRead ??= agentFacts().then(agent => {
+    if (!agent) return agentNotFound()
+    return readAgentPageFundingFacts(deps.prisma, actor, agent, agent.teamId ?? actor.tenant.teamId ?? null)
+  })
   let mailboxRead: ReturnType<typeof readableMailboxForAgent> | undefined
   const mailbox = () => mailboxRead ??= live().then(liveEntitlements => readableMailboxForAgent(deps.prisma, {
     agentId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
@@ -82,7 +88,7 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
   const knowledgeViewer = () => viewerRead ??= live().then(async verified =>
     knowledge.buildViewer(actor, verified, await knowledgeFacts() ?? undefined))
   return { actor, agentId, live, accessible, visibility, record, scope, mailbox, knowledgeViewer,
-    agentFacts, documentHome, documentSpace, knowledgeFacts, coreSourceFacts, readCoreMarkdown }
+    agentFacts, documentHome, documentSpace, knowledgeFacts, coreSourceFacts, readCoreMarkdown, fundingFacts }
 }
 
 export type AgentPageRead = ReturnType<typeof createAgentPageRead>
