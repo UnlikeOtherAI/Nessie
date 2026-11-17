@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Konnetturi uffiċjali",
-    "intro": "Nessie jipprovdi konnetturi uffiċjali għal xi servizzi. Tista’ ssibhom u timmaniġġjahom f’<strong>Apps</strong>; dawn il-passi jkopru Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR u LinkedIn.",
+    "intro": "Nessie jipprovdi konnetturi uffiċjali għal xi servizzi. Tista’ ssibhom u timmaniġġjahom f’<strong>Apps</strong>; dawn il-passi jkopru Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR u LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Qabbad kont ta' Odoo biex aġent ikun jista' jaqra rekords bħal kuntatti, prodotti u ordnijiet tal-bejgħ. Il-konnessjoni hija għall-qari biss u l-aċċess isegwi l-permessi tal-kont ta' Odoo.",
@@ -148,6 +148,19 @@
         "Wara li Nessie tivverifika l-konnessjoni, din tkun lesta għall-udjenza li għażilt."
       ],
       "goodToKnow": "Daħħal l-API key biss fil-qasam moħbi, qatt f'konverżazzjoni. L-aġenti jistgħu jaqraw rekords bħal kuntatti, prodotti u ordnijiet skont il-permessi tal-kont Odoo, iżda ma jistgħux ibiddlu rekords. F'<strong>Accounts</strong> tista' terġa' tikkonnettja, iġġedded jew tiskonnettja l-kont. Konnessjoni personali hija disponibbli għall-aġenti fit-tħaddim tiegħek sakemm ma jiġix miċħud l-aċċess. Għal konnessjoni ta' proġett jew kanal, agħti aċċess lil kull aġent f'<strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets u Slides",
+      "purpose": "Qabbad il-kont Google tiegħek biex l-aġenti li titkellem magħhom ikunu jistgħu jaħdmu bil-Gmail, Google Calendar, Meet, kuntatti, Drive, Docs, Sheets u Slides tiegħek. Int tagħżel kull permess, u l-aġenti jużaw il-kont tiegħek biss fil-konversazzjonijiet tiegħek.",
+      "where": "Fis-settings tiegħek, agħżel <strong>Google</strong>. F’<strong>Apps</strong>, Gmail, Google Drive, Google Docs, Google Sheets u Google Slides iwasslu hemm ukoll: agħżel <strong>Connect</strong>, imbagħad <strong>Manage Google services</strong>.",
+      "before": "Uża l-kont Google tiegħek stess. F’organizzazzjoni Google Workspace, l-amministratur jiddeċiedi liema permessi jistgħu jingħataw.",
+      "steps": [
+        "Taħt <strong>Permissions</strong>, ixgħel dak li l-aġenti jistgħu jagħmlu, pereżempju <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> jew <strong>Add and change rows in your Google Sheets</strong>.",
+        "Agħżel <strong>Grant selected permissions</strong>, jew <strong>Grant all permissions</strong> għal-lista kollha.",
+        "Approva l-permessi fuq l-iskrin tal-kunsens ta’ Google. Terġa’ lura f’Nessie, fejn jidher il-kont tiegħek.",
+        "Biex iżżid permess aktar tard, iftaħ il-kont u agħżel <strong>Grant</strong> ħdejh. Biex twaqqaf wieħed mingħajr ma tiskonnettja, agħżel <strong>Block</strong>."
+      ],
+      "goodToKnow": "L-aġenti jaħdmu f’ismek u jaraw biss dak li jista’ jiftaħ il-kont Google tiegħek. Qabel ma aġent joħloq Google Doc, iżid test miegħu jew ibiddel Google Sheet, Nessie juruk it-test eżatt jew kull ċellula u jistenna l-approvazzjoni tiegħek. L-aġenti ma jbiddlux, ma jċaqilqux, ma jaqsmux u ma jħassrux fajls f’Drive. Jekk aġent ikollu bżonn permess li ma tajtx, ipoġġi buttuna għas-settings ta’ Google tiegħek fil-konversazzjoni tiegħek mal-Assistent Personali."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Offizielle Konnektoren",
-    "intro": "Nessie bietet offizielle Konnektoren für einige Dienste. Sie finden und verwalten sie unter <strong>Apps</strong>; diese Schritte behandeln Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR und LinkedIn.",
+    "intro": "Nessie bietet offizielle Konnektoren für einige Dienste. Sie finden und verwalten sie unter <strong>Apps</strong>; diese Schritte behandeln Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR und LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Verbinden Sie ein Odoo-Konto, damit ein Agent Datensätze wie Kontakte, Produkte und Verkaufsaufträge lesen kann. Die Verbindung ist schreibgeschützt. Der Zugriff richtet sich nach den Berechtigungen des Odoo-Kontos.",
@@ -148,6 +148,19 @@
         "Sobald Nessie die Verbindung geprüft hat, ist sie für die ausgewählte Zielgruppe bereit."
       ],
       "goodToKnow": "Geben Sie den API-Schlüssel nur im maskierten Feld ein, niemals in einer Unterhaltung. Agenten können Datensätze wie Kontakte, Produkte und Verkaufsaufträge gemäß den Berechtigungen des Odoo-Kontos lesen, aber keine Odoo-Datensätze ändern. Unter <strong>Konten</strong> können Sie das Konto erneut verbinden, aktualisieren oder trennen. Eine persönliche Verbindung steht Agenten in Ihren Ausführungen zur Verfügung, sofern der Zugriff nicht verweigert wurde. Für eine Projekt- oder Kanalverbindung gewähren Sie den einzelnen Agenten unter <strong>Agenten mit Zugriff</strong> Zugriff."
+    },
+    "google": {
+      "heading": "Google: Gmail, Kalender, Drive, Docs, Tabellen und Präsentationen",
+      "purpose": "Verbinden Sie Ihr Google-Konto, damit die Agenten, mit denen Sie sprechen, mit Ihrem Gmail, Google Kalender, Meet, Ihren Kontakten, Drive, Docs, Tabellen und Präsentationen arbeiten können. Sie wählen jede Berechtigung einzeln, und Agenten nutzen Ihr Konto nur in Ihren eigenen Unterhaltungen.",
+      "where": "Wählen Sie in Ihren Einstellungen <strong>Google</strong>. Auch Gmail, Google Drive, Google Docs, Google Tabellen und Google Präsentationen unter <strong>Apps</strong> führen dorthin: Wählen Sie <strong>Verbinden</strong> und dann <strong>Google-Dienste verwalten</strong>.",
+      "before": "Verwenden Sie Ihr eigenes Google-Konto. In einer Google Workspace-Organisation legt Ihr Administrator fest, welche Berechtigungen erteilt werden dürfen.",
+      "steps": [
+        "Schalten Sie unter <strong>Berechtigungen</strong> ein, was Agenten tun dürfen, etwa <strong>Ihre Google Drive-Dateien finden und lesen</strong>, <strong>Google Docs erstellen und ergänzen</strong> oder <strong>Zeilen in Ihren Google Tabellen hinzufügen und ändern</strong>.",
+        "Wählen Sie <strong>Ausgewählte Berechtigungen erteilen</strong> oder <strong>Alle Berechtigungen erteilen</strong> für die ganze Liste.",
+        "Bestätigen Sie die Berechtigungen auf dem Zustimmungsbildschirm von Google. Sie kehren zu Nessie zurück, wo Ihr Konto aufgeführt ist.",
+        "Um später eine Berechtigung hinzuzufügen, öffnen Sie das Konto und wählen daneben <strong>Erteilen</strong>. Um eine zu stoppen, ohne die Verbindung zu trennen, wählen Sie <strong>Blockieren</strong>."
+      ],
+      "goodToKnow": "Agenten arbeiten in Ihrem Namen und sehen nur, was Ihr Google-Konto öffnen kann. Bevor ein Agent ein Google-Dokument erstellt, Text hinzufügt oder eine Google-Tabelle ändert, zeigt Nessie Ihnen den genauen Text oder jede Zelle und wartet auf Ihre Freigabe. Agenten ändern, verschieben, teilen oder löschen keine Dateien in Drive. Braucht ein Agent eine Berechtigung, die Sie nicht erteilt haben, legt er eine Schaltfläche zu Ihren Google-Einstellungen in Ihre Unterhaltung mit Ihrem Persönlichen Assistenten."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

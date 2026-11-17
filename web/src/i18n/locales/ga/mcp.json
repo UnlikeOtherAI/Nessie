@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Cónascairí oifigiúla",
-    "intro": "Soláthraíonn Nessie nascóirí oifigiúla do roinnt seirbhísí. Is féidir leat iad a aimsiú agus a bhainistiú in <strong>Apps</strong>; clúdaíonn na céimeanna seo Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR agus LinkedIn.",
+    "intro": "Soláthraíonn Nessie nascóirí oifigiúla do roinnt seirbhísí. Is féidir leat iad a aimsiú agus a bhainistiú in <strong>Apps</strong>; clúdaíonn na céimeanna seo Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR agus LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Ceangail cuntas Odoo ionas gur féidir le gníomhaire taifid amhail teagmhálacha, táirgí agus orduithe díolacháin a léamh. Is nasc inléite amháin é, agus leanann an rochtain ceadanna an chuntais Odoo.",
@@ -148,6 +148,19 @@
         "Nuair a sheiceálann Nessie an nasc, beidh sé réidh don lucht féachana a roghnaigh tú."
       ],
       "goodToKnow": "Cuir an eochair API isteach sa réimse folaithe amháin, ní i gcomhrá riamh. Is féidir le gníomhairí taifid amhail teagmhálacha, táirgí agus orduithe díolacháin a léamh de réir cheadanna an chuntais Odoo, ach ní féidir leo taifid a athrú. In <strong>Accounts</strong> is féidir leat an cuntas a athnascadh, a athnuachan nó a dhínascadh. Tá nasc pearsanta ar fáil do ghníomhairí i do rith, mura ndiúltaítear rochtain. I gcás nasc tionscadail nó cainéil, tabhair rochtain do gach gníomhaire in <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets agus Slides",
+      "purpose": "Ceangail do chuntas Google ionas gur féidir leis na gníomhairí a labhraíonn tú leo oibriú le do Gmail, Google Calendar, Meet, teagmhálacha, Drive, Docs, Sheets agus Slides. Roghnaíonn tú gach cead, agus ní úsáideann gníomhairí do chuntas ach i do chomhráite féin.",
+      "where": "I do shocruithe, roghnaigh <strong>Google</strong>. In <strong>Apps</strong>, téann Gmail, Google Drive, Google Docs, Google Sheets agus Google Slides ann freisin: roghnaigh <strong>Connect</strong>, ansin <strong>Manage Google services</strong>.",
+      "before": "Úsáid do chuntas Google féin. In eagraíocht Google Workspace, socraíonn do riarthóir na ceadanna is féidir le daoine a thabhairt.",
+      "steps": [
+        "Faoi <strong>Permissions</strong>, cas air an méid is féidir le gníomhairí a dhéanamh, mar shampla <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> nó <strong>Add and change rows in your Google Sheets</strong>.",
+        "Roghnaigh <strong>Grant selected permissions</strong>, nó <strong>Grant all permissions</strong> don liosta ar fad.",
+        "Faomh na ceadanna ar scáileán toilithe Google. Filleann tú ar Nessie, áit a bhfuil do chuntas liostaithe.",
+        "Chun cead a chur leis níos déanaí, oscail an cuntas agus roghnaigh <strong>Grant</strong> lena thaobh. Chun ceann a stopadh gan dícheangal, roghnaigh <strong>Block</strong>."
+      ],
+      "goodToKnow": "Oibríonn gníomhairí mar thusa agus ní fheiceann siad ach an méid is féidir le do chuntas Google a oscailt. Sula gcruthaíonn gníomhaire Google Doc, sula gcuireann sé téacs le ceann, nó sula n-athraíonn sé Google Sheet, taispeánann Nessie an téacs cruinn nó gach cill duit agus fanann sé le do cheadú. Ní athraíonn, ní bhogann, ní roinneann agus ní scriosann gníomhairí comhaid in Drive. Má theastaíonn cead nach bhfuil tugtha agat ó ghníomhaire, cuireann sé cnaipe chuig do shocruithe Google i do chomhrá le do Chúntóir Pearsanta."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

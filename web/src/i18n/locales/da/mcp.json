@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Officielle forbindelser",
-    "intro": "Nessie tilbyder officielle connectorer til nogle tjenester. Du kan finde og administrere dem i <strong>Apps</strong>; disse trin dækker Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR og LinkedIn.",
+    "intro": "Nessie tilbyder officielle connectorer til nogle tjenester. Du kan finde og administrere dem i <strong>Apps</strong>; disse trin dækker Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR og LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Forbind en Odoo-konto, så en agent kan læse poster som kontakter, produkter og salgsordrer. Forbindelsen er skrivebeskyttet, og adgangen følger Odoo-kontoens tilladelser.",
@@ -148,6 +148,19 @@
         "Når Nessie har kontrolleret forbindelsen, er den klar til den målgruppe, du valgte."
       ],
       "goodToKnow": "Indtast kun API-nøglen i det maskerede felt, aldrig i en samtale. Agenter kan læse poster som kontakter, produkter og salgsordrer i henhold til Odoo-kontoens tilladelser; de kan ikke ændre Odoo-poster. Under <strong>Accounts</strong> kan du forbinde kontoen igen, opdatere eller afbryde den. En personlig forbindelse er tilgængelig for agenter i dine kørsler, medmindre adgangen er afvist. For en projekt- eller kanalforbindelse skal du give hver agent adgang under <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets og Slides",
+      "purpose": "Forbind din Google-konto, så de agenter, du taler med, kan arbejde med din Gmail, Google Calendar, Meet, dine kontakter, Drive, Docs, Sheets og Slides. Du vælger hver tilladelse, og agenter bruger kun din konto i dine egne samtaler.",
+      "where": "Vælg <strong>Google</strong> i dine indstillinger. I <strong>Apps</strong> fører Gmail, Google Drive, Google Docs, Google Sheets og Google Slides også derhen: vælg <strong>Connect</strong> og derefter <strong>Manage Google services</strong>.",
+      "before": "Brug din egen Google-konto. I en Google Workspace-organisation bestemmer din administrator, hvilke tilladelser man må give.",
+      "steps": [
+        "Under <strong>Permissions</strong> slår du til, hvad agenter må gøre, fx <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> eller <strong>Add and change rows in your Google Sheets</strong>.",
+        "Vælg <strong>Grant selected permissions</strong>, eller <strong>Grant all permissions</strong> for hele listen.",
+        "Godkend tilladelserne på Googles samtykkeskærm. Du kommer tilbage til Nessie, hvor din konto står på listen.",
+        "Vil du tilføje en tilladelse senere, så åbn kontoen og vælg <strong>Grant</strong> ud for den. Vil du stoppe en uden at afbryde forbindelsen, så vælg <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agenter arbejder som dig og ser kun det, din Google-konto kan åbne. Før en agent opretter et Google-dokument, tilføjer tekst til et eller ændrer et Google-regneark, viser Nessie dig den præcise tekst eller hver celle og venter på din godkendelse. Agenter ændrer, flytter, deler eller sletter ikke filer i Drive. Hvis en agent mangler en tilladelse, du ikke har givet, lægger den en knap til dine Google-indstillinger i din samtale med din personlige assistent."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

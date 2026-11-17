@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Επίσημες συνδέσεις",
-    "intro": "Το Nessie παρέχει επίσημους συνδέσμους για ορισμένες υπηρεσίες. Μπορείτε να τους βρείτε και να τους διαχειριστείτε στο <strong>Apps</strong>· αυτά τα βήματα καλύπτουν τα Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR και LinkedIn.",
+    "intro": "Το Nessie παρέχει επίσημους συνδέσμους για ορισμένες υπηρεσίες. Μπορείτε να τους βρείτε και να τους διαχειριστείτε στο <strong>Apps</strong>· αυτά τα βήματα καλύπτουν τα Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR και LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Συνδέστε έναν λογαριασμό Odoo ώστε ένας agent να μπορεί να διαβάζει εγγραφές όπως επαφές, προϊόντα και παραγγελίες πώλησης. Η σύνδεση είναι μόνο για ανάγνωση και η πρόσβαση ακολουθεί τα δικαιώματα του λογαριασμού Odoo.",
@@ -148,6 +148,19 @@
         "Αφού η Nessie ελέγξει τη σύνδεση, θα είναι έτοιμη για το κοινό που επιλέξατε."
       ],
       "goodToKnow": "Εισαγάγετε το κλειδί API μόνο στο πεδίο με απόκρυψη, ποτέ σε συνομιλία. Οι agent μπορούν να διαβάζουν εγγραφές όπως επαφές, προϊόντα και παραγγελίες πώλησης σύμφωνα με τα δικαιώματα του λογαριασμού Odoo, αλλά δεν μπορούν να αλλάζουν εγγραφές. Στο <strong>Accounts</strong> μπορείτε να επανασυνδέσετε, να ανανεώσετε ή να αποσυνδέσετε τον λογαριασμό. Μια προσωπική σύνδεση είναι διαθέσιμη στους agent στις εκτελέσεις σας, εκτός αν έχει απορριφθεί η πρόσβαση. Για σύνδεση έργου ή καναλιού, παραχωρήστε πρόσβαση σε κάθε agent στο <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets και Slides",
+      "purpose": "Συνδέστε τον λογαριασμό σας Google ώστε οι πράκτορες με τους οποίους μιλάτε να μπορούν να δουλεύουν με το Gmail, το Google Calendar, το Meet, τις επαφές, το Drive, τα Docs, τα Sheets και τα Slides σας. Εσείς επιλέγετε κάθε άδεια, και οι πράκτορες χρησιμοποιούν τον λογαριασμό σας μόνο στις δικές σας συζητήσεις.",
+      "where": "Στις ρυθμίσεις σας, επιλέξτε <strong>Google</strong>. Στις <strong>Apps</strong>, εκεί οδηγούν επίσης τα Gmail, Google Drive, Google Docs, Google Sheets και Google Slides: επιλέξτε <strong>Connect</strong> και μετά <strong>Manage Google services</strong>.",
+      "before": "Χρησιμοποιήστε τον δικό σας λογαριασμό Google. Σε έναν οργανισμό Google Workspace, ο διαχειριστής αποφασίζει ποιες άδειες μπορούν να δοθούν.",
+      "steps": [
+        "Στην ενότητα <strong>Permissions</strong>, ενεργοποιήστε τι μπορούν να κάνουν οι πράκτορες, για παράδειγμα <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> ή <strong>Add and change rows in your Google Sheets</strong>.",
+        "Επιλέξτε <strong>Grant selected permissions</strong> ή <strong>Grant all permissions</strong> για όλη τη λίστα.",
+        "Εγκρίνετε τις άδειες στην οθόνη συναίνεσης της Google. Επιστρέφετε στο Nessie, όπου εμφανίζεται ο λογαριασμός σας.",
+        "Για να προσθέσετε μια άδεια αργότερα, ανοίξτε τον λογαριασμό και επιλέξτε <strong>Grant</strong> δίπλα της. Για να σταματήσετε μια άδεια χωρίς αποσύνδεση, επιλέξτε <strong>Block</strong>."
+      ],
+      "goodToKnow": "Οι πράκτορες ενεργούν για λογαριασμό σας και βλέπουν μόνο ό,τι μπορεί να ανοίξει ο λογαριασμός σας Google. Πριν ένας πράκτορας δημιουργήσει ένα έγγραφο Google, προσθέσει κείμενο σε αυτό ή αλλάξει ένα υπολογιστικό φύλλο Google, το Nessie σάς δείχνει το ακριβές κείμενο ή κάθε κελί και περιμένει την έγκρισή σας. Οι πράκτορες δεν αλλάζουν, δεν μετακινούν, δεν μοιράζονται και δεν διαγράφουν αρχεία στο Drive. Αν ένας πράκτορας χρειάζεται μια άδεια που δεν έχετε δώσει, βάζει ένα κουμπί προς τις ρυθμίσεις Google στη συζήτησή σας με τον Προσωπικό βοηθό σας."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

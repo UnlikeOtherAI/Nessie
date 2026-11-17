@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Conectores oficiales",
-    "intro": "Nessie ofrece conectores oficiales para algunos servicios. Puedes encontrarlos y gestionarlos en <strong>Apps</strong>; estos pasos cubren Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR y LinkedIn.",
+    "intro": "Nessie ofrece conectores oficiales para algunos servicios. Puedes encontrarlos y gestionarlos en <strong>Apps</strong>; estos pasos cubren Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR y LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Conecta una cuenta de Odoo para que un agente pueda leer registros como contactos, productos y pedidos de venta. La conexión es de solo lectura y el acceso depende de los permisos de la cuenta de Odoo.",
@@ -148,6 +148,19 @@
         "Cuando Nessie compruebe la conexión, estará lista para el público que hayas elegido."
       ],
       "goodToKnow": "Introduce la clave de API solo en el campo enmascarado, nunca en una conversación. Los agentes pueden leer registros como contactos, productos y pedidos de venta según los permisos de la cuenta de Odoo, pero no pueden cambiar registros. En <strong>Cuentas</strong> puedes volver a conectar, actualizar o desconectar la cuenta. Una conexión personal está disponible para los agentes de tus ejecuciones, salvo que se les deniegue el acceso. Para una conexión de proyecto o canal, concede acceso a cada agente en <strong>Agentes con acceso</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Documentos, Hojas de cálculo y Presentaciones",
+      "purpose": "Conecta tu cuenta de Google para que los agentes con los que hablas puedan trabajar con tu Gmail, Google Calendar, Meet, Contactos, Drive, Documentos, Hojas de cálculo y Presentaciones. Eliges cada permiso, y los agentes usan tu cuenta solo en tus propias conversaciones.",
+      "where": "En tu configuración, selecciona <strong>Google</strong>. En <strong>Aplicaciones</strong>, Gmail, Google Drive, Documentos de Google, Hojas de cálculo de Google y Presentaciones de Google también llevan allí: selecciona <strong>Conectar</strong> y luego <strong>Gestionar los servicios de Google</strong>.",
+      "before": "Usa tu propia cuenta de Google. En una organización de Google Workspace, tu administrador decide qué permisos se pueden conceder.",
+      "steps": [
+        "En <strong>Permisos</strong>, activa lo que pueden hacer los agentes, por ejemplo <strong>Buscar y leer tus archivos de Google Drive</strong>, <strong>Crear Documentos de Google y añadirles texto</strong> o <strong>Añadir y cambiar filas en tus Hojas de cálculo de Google</strong>.",
+        "Selecciona <strong>Conceder los permisos seleccionados</strong>, o <strong>Conceder todos los permisos</strong> para toda la lista.",
+        "Aprueba los permisos en la pantalla de consentimiento de Google. Vuelves a Nessie, donde aparece tu cuenta.",
+        "Para añadir un permiso más tarde, abre la cuenta y selecciona <strong>Conceder</strong> junto a él. Para detener uno sin desconectar la cuenta, selecciona <strong>Bloquear</strong>."
+      ],
+      "goodToKnow": "Los agentes actúan en tu nombre y solo ven lo que tu cuenta de Google puede abrir. Antes de que un agente cree un documento de Google, le añada texto o cambie una hoja de cálculo de Google, Nessie te muestra el texto exacto o cada celda y espera tu aprobación. Los agentes no cambian, mueven, comparten ni eliminan archivos en Drive. Si un agente necesita un permiso que no has concedido, pone un botón a tu configuración de Google en tu conversación con tu Asistente personal."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

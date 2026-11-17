@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Hivatalos csatlakozók",
-    "intro": "A Nessie hivatalos csatlakozókat kínál néhány szolgáltatáshoz. Ezeket az <strong>Apps</strong> részben találhatod meg és kezelheted; ezek a lépések az Odoo, a Google Analytics, a Brave Search, a Discord, a Freshdesk, a Zendesk, a Telegram, a WordPress.com, a WooCommerce, a Shopify, a Square, a QuickBooks Online, a Mailchimp, a Vercel, a BambooHR és a LinkedIn beállítását írják le.",
+    "intro": "A Nessie hivatalos csatlakozókat kínál néhány szolgáltatáshoz. Ezeket az <strong>Apps</strong> részben találhatod meg és kezelheted; ezek a lépések a Google, az Odoo, a Google Analytics, a Brave Search, a Discord, a Freshdesk, a Zendesk, a Telegram, a WordPress.com, a WooCommerce, a Shopify, a Square, a QuickBooks Online, a Mailchimp, a Vercel, a BambooHR és a LinkedIn beállítását írják le.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Csatlakoztasson egy Odoo-fiókot, hogy az ügynök kapcsolatokat, termékeket és értékesítési rendeléseket olvashasson. A kapcsolat csak olvasási jogú, a hozzáférést pedig az Odoo-fiók engedélyei határozzák meg.",
@@ -148,6 +148,19 @@
         "Miután a Nessie ellenőrizte a kapcsolatot, az a kiválasztott kör számára használatra kész."
       ],
       "goodToKnow": "Az API-kulcsot csak a maszkolt mezőbe írja be, beszélgetésbe soha. Az ügynökök az Odoo-fiók engedélyei szerint olvashatnak kapcsolatokat, termékeket és értékesítési rendeléseket, de nem módosíthatják az Odoo rekordjait. Az <strong>Accounts</strong> részben újracsatlakozhat, frissíthet vagy leválaszthatja a fiókot. A személyes kapcsolat az Ön futásaiban elérhető az ügynököknek, kivéve, ha megtagadja a hozzáférést. Projekt- vagy csatornakapcsolat esetén az <strong>Agents with access</strong> részen adjon hozzáférést az egyes ügynököknek."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets és Slides",
+      "purpose": "Csatlakoztasd a Google-fiókodat, hogy az ügynökök, akikkel beszélsz, dolgozhassanak a Gmaileddel, a Google Calendarral, a Meettel, a névjegyeiddel, a Drive-val, a Docsszal, a Sheetsszel és a Slidesszal. Minden engedélyt te választasz ki, és az ügynökök csak a saját beszélgetéseidben használják a fiókodat.",
+      "where": "A beállításaidban válaszd a <strong>Google</strong> lehetőséget. Az <strong>Apps</strong> részben a Gmail, a Google Drive, a Google Docs, a Google Sheets és a Google Slides is ide vezet: válaszd a <strong>Connect</strong>, majd a <strong>Manage Google services</strong> lehetőséget.",
+      "before": "A saját Google-fiókodat használd. Google Workspace-szervezetben a rendszergazda dönti el, milyen engedélyeket adhatnak meg az emberek.",
+      "steps": [
+        "A <strong>Permissions</strong> részben kapcsold be, mit tehetnek az ügynökök, például <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> vagy <strong>Add and change rows in your Google Sheets</strong>.",
+        "Válaszd a <strong>Grant selected permissions</strong> lehetőséget, vagy a teljes listához a <strong>Grant all permissions</strong> lehetőséget.",
+        "Hagyd jóvá az engedélyeket a Google hozzájárulási képernyőjén. Visszakerülsz a Nessie-be, ahol megjelenik a fiókod.",
+        "Ha később engedélyt adnál hozzá, nyisd meg a fiókot, és válaszd mellette a <strong>Grant</strong> lehetőséget. Ha egyet a kapcsolat bontása nélkül állítanál le, válaszd a <strong>Block</strong> lehetőséget."
+      ],
+      "goodToKnow": "Az ügynökök a nevedben dolgoznak, és csak azt látják, amit a Google-fiókod meg tud nyitni. Mielőtt egy ügynök Google-dokumentumot hoz létre, szöveget ad hozzá, vagy módosít egy Google-táblázatot, a Nessie megmutatja a pontos szöveget vagy minden cellát, és megvárja a jóváhagyásodat. Az ügynökök nem módosítanak, nem helyeznek át, nem osztanak meg és nem törölnek fájlokat a Drive-on. Ha egy ügynöknek olyan engedélyre van szüksége, amelyet nem adtál meg, gombot tesz a Google-beállításaidhoz a személyes asszisztenseddel folytatott beszélgetésbe."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

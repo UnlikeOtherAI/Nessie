@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Ametlikud ühendused",
-    "intro": "Nessie pakub mõne teenuse jaoks ametlikke ühendusi. Leiad ja haldad neid jaotises <strong>Apps</strong>; need sammud käsitlevad Odood, Google Analyticsit, Brave Searchi, Discordi, Freshdeski, Zendeski, Telegrami, WordPress.comi, WooCommercei, Shopifyi, Squarei, QuickBooks Onlinei, Mailchimpi, Verceli, BambooHRi ja LinkedIni.",
+    "intro": "Nessie pakub mõne teenuse jaoks ametlikke ühendusi. Leiad ja haldad neid jaotises <strong>Apps</strong>; need sammud käsitlevad Google’it, Odood, Google Analyticsit, Brave Searchi, Discordi, Freshdeski, Zendeski, Telegrami, WordPress.comi, WooCommercei, Shopifyi, Squarei, QuickBooks Onlinei, Mailchimpi, Verceli, BambooHRi ja LinkedIni.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Ühenda Odoo konto, et agent saaks lugeda kirjeid, näiteks kontakte, tooteid ja müügitellimusi. Ühendus on kirjutuskaitstud ning juurdepääs järgib Odoo konto õigusi.",
@@ -148,6 +148,19 @@
         "Kui Nessie on ühenduse kontrollinud, on see valitud sihtrühma jaoks valmis."
       ],
       "goodToKnow": "Sisesta API-võti ainult maskitud väljale, mitte kunagi vestlusse. Agendid saavad lugeda kirjeid, näiteks kontakte, tooteid ja müügitellimusi vastavalt Odoo konto õigustele, kuid ei saa kirjeid muuta. Jaotises <strong>Accounts</strong> saad konto uuesti ühendada, värskendada või katkestada. Isiklik ühendus on sinu käivitatud agentidele saadaval, kui neile pole juurdepääsu keelatud. Projekti- või kanaliühenduse korral anna igale agendile juurdepääs jaotises <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets ja Slides",
+      "purpose": "Ühendage oma Google’i konto, et agendid, kellega räägite, saaksid töötada teie Gmaili, Google Calendari, Meeti, kontaktide, Drive’i, Docsi, Sheetsi ja Slidesiga. Iga loa valite ise ning agendid kasutavad teie kontot ainult teie enda vestlustes.",
+      "where": "Valige seadetes <strong>Google</strong>. Ka jaotises <strong>Apps</strong> viivad sinna Gmail, Google Drive, Google Docs, Google Sheets ja Google Slides: valige <strong>Connect</strong> ja seejärel <strong>Manage Google services</strong>.",
+      "before": "Kasutage oma Google’i kontot. Google Workspace’i organisatsioonis otsustab administraator, milliseid lube võib anda.",
+      "steps": [
+        "Lülitage jaotises <strong>Permissions</strong> sisse, mida agendid tohivad teha, näiteks <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> või <strong>Add and change rows in your Google Sheets</strong>.",
+        "Valige <strong>Grant selected permissions</strong> või kogu loendi jaoks <strong>Grant all permissions</strong>.",
+        "Kinnitage load Google’i nõusolekukuval. Naasete Nessiesse, kus teie konto on loendis.",
+        "Hiljem loa lisamiseks avage konto ja valige selle kõrval <strong>Grant</strong>. Loa peatamiseks ühendust katkestamata valige <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agendid tegutsevad teie nimel ja näevad ainult seda, mida teie Google’i konto avada saab. Enne kui agent loob Google’i dokumendi, lisab sellele teksti või muudab Google’i tabelit, näitab Nessie teile täpset teksti või iga lahtrit ja ootab teie heakskiitu. Agendid ei muuda, teisalda, jaga ega kustuta Drive’is faile. Kui agent vajab luba, mida te pole andnud, paneb ta teie vestlusse isikliku assistendiga nupu teie Google’i seadetesse."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

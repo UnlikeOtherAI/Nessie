@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "公式コネクタ",
-    "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR、LinkedIn の手順を説明します。",
+    "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Google、Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR、LinkedIn の手順を説明します。",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo アカウントを接続すると、エージェントは連絡先、商品、販売注文などのレコードを読み取れます。接続は読み取り専用で、アクセス範囲は Odoo アカウントの権限に従います。",
@@ -148,6 +148,19 @@
         "Nessie による接続確認後、選択した対象向けに使用できるようになります。"
       ],
       "goodToKnow": "API キーはマスクされた入力欄にだけ入力し、会話には絶対に送らないでください。エージェントは Odoo アカウントの権限に従って連絡先、商品、販売注文などを読み取れますが、レコードを変更できません。<strong>Accounts</strong> で再接続、更新、切断できます。個人用の接続は、アクセスを拒否しない限り、自分の実行内のエージェントが利用できます。プロジェクトまたはチャンネルの接続では、<strong>Agents with access</strong> で各エージェントにアクセスを許可してください。"
+    },
+    "google": {
+      "heading": "Google: Gmail、Calendar、Drive、Docs、Sheets、Slides",
+      "purpose": "Google アカウントを接続すると、あなたが話しかけるエージェントが Gmail、Google Calendar、Meet、連絡先、Drive、Docs、Sheets、Slides を使って作業できます。権限はひとつずつあなたが選び、エージェントがあなたのアカウントを使うのはあなた自身の会話の中だけです。",
+      "where": "設定で <strong>Google</strong> を選びます。<strong>Apps</strong> の Gmail、Google Drive、Google Docs、Google Sheets、Google Slides からも同じ場所に進めます。<strong>Connect</strong> を選び、続けて <strong>Manage Google services</strong> を選びます。",
+      "before": "ご自身の Google アカウントを使ってください。Google Workspace の組織では、付与できる権限を管理者が決めます。",
+      "steps": [
+        "<strong>Permissions</strong> で、エージェントに許可する操作をオンにします。たとえば <strong>Find and read your Google Drive files</strong>、<strong>Create and add to your Google Docs</strong>、<strong>Add and change rows in your Google Sheets</strong> です。",
+        "<strong>Grant selected permissions</strong> を選びます。一覧のすべてなら <strong>Grant all permissions</strong> を選びます。",
+        "Google の同意画面で権限を承認します。Nessie に戻ると、アカウントが一覧に表示されます。",
+        "あとから権限を追加するには、アカウントを開いて横の <strong>Grant</strong> を選びます。接続を解除せずに一部を止めるには <strong>Block</strong> を選びます。"
+      ],
+      "goodToKnow": "エージェントはあなたとして作業し、あなたの Google アカウントで開けるものだけを見ます。エージェントが Google ドキュメントを作成する、文章を追加する、Google スプレッドシートを変更する前に、Nessie は正確な文章またはすべてのセルを表示し、あなたの承認を待ちます。エージェントが Drive のファイルを変更、移動、共有、削除することはありません。あなたが許可していない権限が必要なときは、パーソナルアシスタントとの会話に Google 設定へのボタンを置きます。"
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

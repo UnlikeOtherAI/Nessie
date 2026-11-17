@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "आधिकारिक कनेक्टर",
-    "intro": "Nessie कुछ सेवाओं के लिए आधिकारिक कनेक्टर देता है। आप इन्हें <strong>Apps</strong> में ढूँढ़ और प्रबंधित कर सकते हैं; ये चरण Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR और LinkedIn के लिए हैं।",
+    "intro": "Nessie कुछ सेवाओं के लिए आधिकारिक कनेक्टर देता है। आप इन्हें <strong>Apps</strong> में ढूँढ़ और प्रबंधित कर सकते हैं; ये चरण Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR और LinkedIn के लिए हैं।",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo खाते को जोड़ें ताकि एजेंट संपर्क, उत्पाद और बिक्री ऑर्डर जैसे रिकॉर्ड पढ़ सके। कनेक्शन केवल-पठन है और पहुँच Odoo खाते की अनुमतियों के अनुसार मिलती है।",
@@ -148,6 +148,19 @@
         "Nessie द्वारा कनेक्शन जाँचने के बाद, यह आपके चुने हुए दर्शकों के लिए तैयार है।"
       ],
       "goodToKnow": "API key केवल मास्क किए गए फ़ील्ड में दर्ज करें, बातचीत में कभी नहीं। एजेंट Odoo खाते की अनुमतियों के अनुसार संपर्क, उत्पाद और बिक्री ऑर्डर जैसे रिकॉर्ड पढ़ सकते हैं; वे Odoo रिकॉर्ड बदल नहीं सकते। <strong>Accounts</strong> में खाते को फिर जोड़ें, रीफ़्रेश करें या डिस्कनेक्ट करें। व्यक्तिगत कनेक्शन आपके रन में एजेंटों के लिए उपलब्ध होता है, जब तक पहुँच अस्वीकार न की गई हो। प्रोजेक्ट या चैनल कनेक्शन के लिए <strong>Agents with access</strong> में हर एजेंट को पहुँच दें।"
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets और Slides",
+      "purpose": "अपना Google खाता कनेक्ट करें ताकि जिन एजेंटों से आप बात करते हैं, वे आपके Gmail, Google Calendar, Meet, संपर्कों, Drive, Docs, Sheets और Slides के साथ काम कर सकें। हर अनुमति आप खुद चुनते हैं, और एजेंट आपका खाता केवल आपकी अपनी बातचीत में इस्तेमाल करते हैं।",
+      "where": "अपनी सेटिंग में <strong>Google</strong> चुनें। <strong>Apps</strong> में Gmail, Google Drive, Google Docs, Google Sheets और Google Slides भी वहीं ले जाते हैं: <strong>Connect</strong> चुनें, फिर <strong>Manage Google services</strong>।",
+      "before": "अपना ही Google खाता इस्तेमाल करें। Google Workspace संगठन में आपका एडमिनिस्ट्रेटर तय करता है कि लोग कौन-सी अनुमतियाँ दे सकते हैं।",
+      "steps": [
+        "<strong>Permissions</strong> में चालू करें कि एजेंट क्या कर सकते हैं, जैसे <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> या <strong>Add and change rows in your Google Sheets</strong>।",
+        "<strong>Grant selected permissions</strong> चुनें, या पूरी सूची के लिए <strong>Grant all permissions</strong>।",
+        "Google की सहमति स्क्रीन पर अनुमतियाँ स्वीकार करें। आप Nessie पर लौटते हैं, जहाँ आपका खाता सूची में दिखता है।",
+        "बाद में कोई अनुमति जोड़ने के लिए खाता खोलें और उसके पास <strong>Grant</strong> चुनें। कनेक्शन तोड़े बिना किसी अनुमति को रोकने के लिए <strong>Block</strong> चुनें।"
+      ],
+      "goodToKnow": "एजेंट आपकी ओर से काम करते हैं और केवल वही देखते हैं जो आपका Google खाता खोल सकता है। कोई एजेंट Google Doc बनाए, उसमें टेक्स्ट जोड़े या Google Sheet बदले, उससे पहले Nessie आपको सटीक टेक्स्ट या हर सेल दिखाता है और आपकी मंज़ूरी का इंतज़ार करता है। एजेंट Drive में फ़ाइलें बदलते, स्थानांतरित करते, साझा करते या मिटाते नहीं हैं। अगर किसी एजेंट को ऐसी अनुमति चाहिए जो आपने नहीं दी है, तो वह आपके Personal Assistant वाली बातचीत में आपकी Google सेटिंग का एक बटन रख देता है।"
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

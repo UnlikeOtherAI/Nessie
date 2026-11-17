@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "الموصّلات الرسمية",
-    "intro": "توفّر Nessie موصلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتغطي هذه الخطوات Odoo وGoogle Analytics وBrave Search وDiscord وFreshdesk وZendesk وTelegram وWordPress.com وWooCommerce وShopify وSquare وQuickBooks Online وMailchimp وVercel وBambooHR وLinkedIn.",
+    "intro": "توفّر Nessie موصلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتغطي هذه الخطوات Google وOdoo وGoogle Analytics وBrave Search وDiscord وFreshdesk وZendesk وTelegram وWordPress.com وWooCommerce وShopify وSquare وQuickBooks Online وMailchimp وVercel وBambooHR وLinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "اربط حساب Odoo لكي يتمكن الوكيل من قراءة سجلات مثل جهات الاتصال والمنتجات وأوامر البيع. الاتصال للقراءة فقط، ويخضع الوصول لصلاحيات حساب Odoo.",
@@ -148,6 +148,19 @@
         "بعد أن تتحقق Nessie من الاتصال، يصبح جاهزاً للجمهور الذي اخترته."
       ],
       "goodToKnow": "أدخل مفتاح API في الحقل المقنّع فقط، ولا ترسله في محادثة. يمكن للوكلاء قراءة سجلات مثل جهات الاتصال والمنتجات وأوامر البيع وفق صلاحيات حساب Odoo، ولا يمكنهم تغيير سجلات Odoo. من <strong>Accounts</strong> يمكنك إعادة الاتصال أو تحديثه أو قطع الاتصال. يكون الاتصال الشخصي متاحاً للوكلاء في عملياتك ما لم يُرفض الوصول. أما اتصال المشروع أو القناة، فامنح كل وكيل حق الوصول إليه من <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: ‏Gmail وCalendar وDrive وDocs وSheets وSlides",
+      "purpose": "اربط حساب Google حتى يتمكن الوكلاء الذين تتحدث معهم من العمل مع Gmail وGoogle Calendar وMeet وجهات الاتصال وDrive وDocs وSheets وSlides. أنت تختار كل إذن، ولا يستخدم الوكلاء حسابك إلا في محادثاتك الخاصة.",
+      "where": "في إعداداتك، اختر <strong>Google</strong>. وفي <strong>Apps</strong> تؤدي إليها أيضًا Gmail وGoogle Drive وGoogle Docs وGoogle Sheets وGoogle Slides: اختر <strong>Connect</strong> ثم <strong>Manage Google services</strong>.",
+      "before": "استخدم حساب Google الخاص بك. في مؤسسة Google Workspace، يقرر المسؤول الأذونات التي يمكن للأشخاص منحها.",
+      "steps": [
+        "ضمن <strong>Permissions</strong>، فعّل ما يُسمح للوكلاء بفعله، مثل <strong>Find and read your Google Drive files</strong> أو <strong>Create and add to your Google Docs</strong> أو <strong>Add and change rows in your Google Sheets</strong>.",
+        "اختر <strong>Grant selected permissions</strong>، أو <strong>Grant all permissions</strong> للقائمة كلها.",
+        "وافق على الأذونات في شاشة موافقة Google. ستعود إلى Nessie حيث يظهر حسابك.",
+        "لإضافة إذن لاحقًا، افتح الحساب واختر <strong>Grant</strong> بجانبه. ولإيقاف إذن دون فصل الحساب، اختر <strong>Block</strong>."
+      ],
+      "goodToKnow": "يعمل الوكلاء باسمك ولا يرون إلا ما يستطيع حساب Google فتحه. قبل أن ينشئ وكيل مستند Google أو يضيف إليه نصًا أو يغيّر جدول Google، يعرض عليك Nessie النص بالضبط أو كل خلية وينتظر موافقتك. لا يغيّر الوكلاء الملفات في Drive ولا ينقلونها ولا يشاركونها ولا يحذفونها. إذا احتاج وكيل إلى إذن لم تمنحه، يضع زرًا إلى إعدادات Google في محادثتك مع مساعدك الشخصي."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

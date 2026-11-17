@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Zvanični konektori",
-    "intro": "Nessie nudi zvanične konektore za neke usluge. Možete da ih pronađete i upravljate njima u <strong>Apps</strong>; ovi koraci obuhvataju Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR i LinkedIn.",
+    "intro": "Nessie nudi zvanične konektore za neke usluge. Možete da ih pronađete i upravljate njima u <strong>Apps</strong>; ovi koraci obuhvataju Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR i LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Povežite Odoo nalog kako bi agent mogao da čita zapise kao što su kontakti, proizvodi i prodajni nalozi. Veza je samo za čitanje, a pristup prati dozvole Odoo naloga.",
@@ -148,6 +148,19 @@
         "Kada Nessie proveri vezu, biće spremna za publiku koju ste izabrali."
       ],
       "goodToKnow": "API ključ unesite samo u maskirano polje, nikada u razgovor. Agenti mogu da čitaju zapise kao što su kontakti, proizvodi i prodajni nalozi u skladu sa dozvolama Odoo naloga, ali ne mogu da menjaju Odoo zapise. U <strong>Accounts</strong> možete ponovo povezati, osvežiti ili prekinuti vezu. Lična veza dostupna je agentima u vašim pokretanjima osim ako im se pristup ne odbije. Za vezu projekta ili kanala dodelite pristup svakom agentu u odeljku <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets i Slides",
+      "purpose": "Povežite svoj Google nalog kako bi agenti sa kojima razgovarate mogli da rade sa vašim Gmailom, Google Calendarom, Meetom, kontaktima, Driveom, Docsom, Sheetsom i Slidesom. Svaku dozvolu birate sami, a agenti vaš nalog koriste samo u vašim sopstvenim razgovorima.",
+      "where": "U podešavanjima izaberite <strong>Google</strong>. U <strong>Apps</strong> tamo vode i Gmail, Google Drive, Google Docs, Google Sheets i Google Slides: izaberite <strong>Connect</strong>, zatim <strong>Manage Google services</strong>.",
+      "before": "Koristite sopstveni Google nalog. U Google Workspace organizaciji administrator odlučuje koje dozvole ljudi smeju da daju.",
+      "steps": [
+        "U okviru <strong>Permissions</strong> uključite šta agenti smeju da rade, na primer <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> ili <strong>Add and change rows in your Google Sheets</strong>.",
+        "Izaberite <strong>Grant selected permissions</strong> ili <strong>Grant all permissions</strong> za celu listu.",
+        "Odobrite dozvole na Google ekranu za saglasnost. Vraćate se u Nessie, gde je vaš nalog na listi.",
+        "Da biste kasnije dodali dozvolu, otvorite nalog i izaberite <strong>Grant</strong> pored nje. Da biste zaustavili jednu bez prekidanja veze, izaberite <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agenti rade u vaše ime i vide samo ono što vaš Google nalog može da otvori. Pre nego što agent napravi Google dokument, doda tekst u njega ili promeni Google tabelu, Nessie vam pokaže tačan tekst ili svaku ćeliju i čeka vaše odobrenje. Agenti ne menjaju, ne premeštaju, ne dele i ne brišu datoteke na Driveu. Ako agentu treba dozvola koju niste dali, on stavlja dugme ka vašim Google podešavanjima u vaš razgovor sa ličnim asistentom."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

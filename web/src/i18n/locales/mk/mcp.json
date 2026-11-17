@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Официјални конектори",
-    "intro": "Nessie нуди официјални конектори за некои услуги. Можете да ги најдете и управувате во <strong>Apps</strong>; овие чекори ги опфаќаат Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR и LinkedIn.",
+    "intro": "Nessie нуди официјални конектори за некои услуги. Можете да ги најдете и управувате во <strong>Apps</strong>; овие чекори ги опфаќаат Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR и LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Поврзете Odoo сметка за агентот да може да чита записи како контакти, производи и продажни нарачки. Врската е само за читање, а пристапот ги следи дозволите на Odoo сметката.",
@@ -148,6 +148,19 @@
         "Откако Nessie ќе ја провери врската, таа ќе биде подготвена за избраната публика."
       ],
       "goodToKnow": "Внесете го API клучот само во маскираното поле, никогаш во разговор. Агентите можат да читаат записи како контакти, производи и продажни нарачки според дозволите на Odoo сметката, но не можат да ги менуваат. Во <strong>Accounts</strong> можете повторно да поврзете, освежите или прекинете сметка. Личната врска им е достапна на агентите во вашите извршувања, освен ако пристапот не е одбиен. За проектна или каналска врска, доделете пристап на секој агент во <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets и Slides",
+      "purpose": "Поврзете ја вашата Google сметка за агентите со кои разговарате да можат да работат со вашиот Gmail, Google Calendar, Meet, контакти, Drive, Docs, Sheets и Slides. Секоја дозвола ја избирате вие, а агентите ја користат вашата сметка само во вашите разговори.",
+      "where": "Во поставките изберете <strong>Google</strong>. Во <strong>Apps</strong> таму водат и Gmail, Google Drive, Google Docs, Google Sheets и Google Slides: изберете <strong>Connect</strong>, па <strong>Manage Google services</strong>.",
+      "before": "Користете ја вашата сопствена Google сметка. Во организација со Google Workspace, администраторот одлучува кои дозволи смеат да се дадат.",
+      "steps": [
+        "Во <strong>Permissions</strong> вклучете што смеат агентите да прават, на пример <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> или <strong>Add and change rows in your Google Sheets</strong>.",
+        "Изберете <strong>Grant selected permissions</strong> или <strong>Grant all permissions</strong> за целата листа.",
+        "Одобрете ги дозволите на екранот за согласност на Google. Се враќате во Nessie, каде што е наведена вашата сметка.",
+        "За подоцна да додадете дозвола, отворете ја сметката и изберете <strong>Grant</strong> до неа. За да запрете една без да ја прекинете врската, изберете <strong>Block</strong>."
+      ],
+      "goodToKnow": "Агентите работат во ваше име и гледаат само она што може да го отвори вашата Google сметка. Пред агент да создаде Google документ, да додаде текст во него или да смени Google табела, Nessie ви го покажува точниот текст или секоја ќелија и чека ваше одобрување. Агентите не менуваат, не преместуваат, не споделуваат и не бришат датотеки во Drive. Ако на агент му треба дозвола што не сте ја дале, тој става копче кон вашите Google поставки во разговорот со вашиот личен асистент."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficiálne konektory",
-    "intro": "Nessie ponúka oficiálne konektory pre niektoré služby. Nájdete ich a môžete ich spravovať v <strong>Apps</strong>; tieto kroky opisujú Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR a LinkedIn.",
+    "intro": "Nessie ponúka oficiálne konektory pre niektoré služby. Nájdete ich a môžete ich spravovať v <strong>Apps</strong>; tieto kroky opisujú Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR a LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Pripojte účet Odoo, aby agent mohol čítať záznamy, napríklad kontakty, produkty a predajné objednávky. Pripojenie je iba na čítanie a prístup sa riadi oprávneniami účtu Odoo.",
@@ -148,6 +148,19 @@
         "Po overení pripojenia Nessie bude pripravené pre vybrané publikum."
       ],
       "goodToKnow": "Kľúč API zadávajte iba do maskovaného poľa, nikdy do konverzácie. Agenti môžu čítať záznamy, napríklad kontakty, produkty a predajné objednávky podľa oprávnení účtu Odoo, ale záznamy meniť nemôžu. V <strong>Accounts</strong> môžete účet znova pripojiť, obnoviť alebo odpojiť. Osobné pripojenie je dostupné agentom vo vašich spusteniach, pokiaľ im prístup neodmietnete. Pri pripojení projektu alebo kanála povoľte prístup jednotlivým agentom v časti <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets a Slides",
+      "purpose": "Pripojte svoj účet Google, aby agenti, s ktorými hovoríte, mohli pracovať s vaším Gmailom, Google Calendarom, Meetom, kontaktmi, Drive, Docs, Sheets a Slides. Každé povolenie si vyberáte sami a agenti váš účet používajú len vo vašich vlastných konverzáciách.",
+      "where": "V nastaveniach vyberte <strong>Google</strong>. V sekcii <strong>Apps</strong> tam vedú aj Gmail, Google Drive, Google Docs, Google Sheets a Google Slides: vyberte <strong>Connect</strong> a potom <strong>Manage Google services</strong>.",
+      "before": "Použite svoj vlastný účet Google. V organizácii Google Workspace rozhoduje správca, aké povolenia môžu ľudia udeliť.",
+      "steps": [
+        "V časti <strong>Permissions</strong> zapnite, čo smú agenti robiť, napríklad <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> alebo <strong>Add and change rows in your Google Sheets</strong>.",
+        "Vyberte <strong>Grant selected permissions</strong> alebo <strong>Grant all permissions</strong> pre celý zoznam.",
+        "Schváľte povolenia na obrazovke súhlasu Google. Vrátite sa do Nessie, kde je váš účet v zozname.",
+        "Ak chcete neskôr pridať povolenie, otvorte účet a vedľa neho vyberte <strong>Grant</strong>. Ak chcete jedno zastaviť bez odpojenia účtu, vyberte <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agenti pracujú vo vašom mene a vidia len to, čo dokáže otvoriť váš účet Google. Skôr než agent vytvorí dokument Google, pridá doň text alebo zmení tabuľku Google, Nessie vám ukáže presný text alebo každú bunku a počká na vaše schválenie. Agenti nemenia, nepresúvajú, nezdieľajú ani nemažú súbory na Drive. Ak agent potrebuje povolenie, ktoré ste neudelili, vloží tlačidlo do nastavení Google do vašej konverzácie s osobným asistentom."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

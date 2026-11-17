@@ -130,6 +130,7 @@ export const McpPage = () => {
       </ol>
       <p><Rich text={copy.officialConnectors.odoo.goodToKnow} /></p>
 
+      <ConnectorGuide copy={copy.officialConnectors.google} id="google" />
       <ConnectorGuide copy={copy.officialConnectors.googleAnalytics} id="google-analytics" />
       <ConnectorGuide copy={copy.officialConnectors.braveSearch} id="brave-search" />
       <ConnectorGuide copy={copy.officialConnectors.discord} id="discord" />

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Resmî bağlayıcılar",
-    "intro": "Nessie bazı hizmetler için resmi bağlayıcılar sunar. Bunları <strong>Apps</strong> bölümünde bulup yönetebilirsiniz; bu adımlar Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR ve LinkedIn’ı kapsar.",
+    "intro": "Nessie bazı hizmetler için resmi bağlayıcılar sunar. Bunları <strong>Apps</strong> bölümünde bulup yönetebilirsiniz; bu adımlar Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR ve LinkedIn’ı kapsar.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Bir ajanın kişiler, ürünler ve satış siparişleri gibi kayıtları okuyabilmesi için bir Odoo hesabı bağlayın. Bağlantı salt okunurdur ve erişim Odoo hesabının izinlerine tabidir.",
@@ -148,6 +148,19 @@
         "Nessie bağlantıyı denetledikten sonra seçtiğiniz kitle için hazır olur."
       ],
       "goodToKnow": "API anahtarını yalnızca maskeli alana girin; sohbete asla yazmayın. Ajanlar Odoo hesabının izinlerine göre kişiler, ürünler ve satış siparişleri gibi kayıtları okuyabilir, ancak Odoo kayıtlarını değiştiremez. <strong>Accounts</strong> bölümünden hesabı yeniden bağlayabilir, yenileyebilir veya bağlantıyı kesebilirsiniz. Kişisel bağlantı, erişim reddedilmediği sürece kendi çalıştırmalarınızdaki ajanlar tarafından kullanılabilir. Proje veya kanal bağlantısı için <strong>Agents with access</strong> bölümünden her ajana erişim izni verin."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets ve Slides",
+      "purpose": "Google hesabınızı bağlayın; böylece konuştuğunuz ajanlar Gmail, Google Calendar, Meet, kişiler, Drive, Docs, Sheets ve Slides ile çalışabilir. Her izni siz seçersiniz ve ajanlar hesabınızı yalnızca kendi konuşmalarınızda kullanır.",
+      "where": "Ayarlarınızda <strong>Google</strong> öğesini seçin. <strong>Apps</strong> bölümündeki Gmail, Google Drive, Google Docs, Google Sheets ve Google Slides de oraya götürür: <strong>Connect</strong>, ardından <strong>Manage Google services</strong> öğesini seçin.",
+      "before": "Kendi Google hesabınızı kullanın. Bir Google Workspace kuruluşunda hangi izinlerin verilebileceğine yöneticiniz karar verir.",
+      "steps": [
+        "<strong>Permissions</strong> altında ajanların yapabileceklerini açın; örneğin <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> veya <strong>Add and change rows in your Google Sheets</strong>.",
+        "<strong>Grant selected permissions</strong> öğesini veya listenin tamamı için <strong>Grant all permissions</strong> öğesini seçin.",
+        "İzinleri Google onay ekranında onaylayın. Hesabınızın listelendiği Nessie’ye geri dönersiniz.",
+        "Daha sonra izin eklemek için hesabı açın ve yanındaki <strong>Grant</strong> öğesini seçin. Bağlantıyı kesmeden birini durdurmak için <strong>Block</strong> öğesini seçin."
+      ],
+      "goodToKnow": "Ajanlar sizin adınıza çalışır ve yalnızca Google hesabınızın açabildiklerini görür. Bir ajan Google dokümanı oluşturmadan, ona metin eklemeden veya bir Google e-tablosunu değiştirmeden önce Nessie size tam metni ya da her hücreyi gösterir ve onayınızı bekler. Ajanlar Drive’daki dosyaları değiştirmez, taşımaz, paylaşmaz veya silmez. Bir ajanın vermediğiniz bir izne ihtiyacı olursa, Kişisel Asistanınızla olan konuşmanıza Google ayarlarınıza giden bir düğme koyar."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
