@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   MODEL_RESIDENCY_SURCHARGE_PERCENT,
+  isHostAllowedForResidency,
   mayChooseLevel,
   resolveModelTierAssignment,
   thinkingEffort,
@@ -35,8 +36,8 @@ import { readModelTierCatalogue, readModelTierChoices } from './model-tiers.js'
  *
  * Every run on the organisation's models and every tier picker asks this one
  * function, so the answer can never name a model outside the place: a
- * ladder's hosts are checked when the plan is saved, and the deployment
- * default is admitted only when its host passes the place.
+ * ladder's hosts are checked again when it is read, including plans saved
+ * before the current hosting rules, and the deployment default must pass too.
  *
  * Rule: docs/standards/inference-model-availability.md.
  */
@@ -100,9 +101,9 @@ export const resolveOrganisationModelFrom = (input: {
       ? { kind: 'deployment_default', model: fallback.model, provider: fallback.provider, residency: input.residency }
       : { kind: 'unavailable', residency: input.residency }
   }
-  const offered = input.access
-    ? input.ladder.filter((assignment) => input.access![assignment.tier] !== 'no_one')
-    : input.ladder
+  const offered = input.ladder.filter((assignment) =>
+    isHostAllowedForResidency(input.residency, assignment.provider)
+    && (!input.access || input.access[assignment.tier] !== 'no_one'))
   const assignment = resolveModelTierAssignment(offered, input.tier)
   if (!assignment) return { kind: 'unavailable', residency: input.residency }
   return {

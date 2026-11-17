@@ -90,9 +90,9 @@ const namedOffer = (
 
 /**
  * The offers of one ladder. An assignment the readable catalogue no longer
- * lists is not offered; with the catalogue unreadable nothing is dropped. The
- * deployment default is offered whether or not the catalogue lists it, as it
- * has always run.
+ * lists is not offered; an unreadable catalogue keeps the admitted assignments.
+ * Hosting rules apply to stored plans too. Only an originally empty ladder
+ * offers the admitted deployment default, whether or not the catalogue lists it.
  */
 const offersOfLadder = async (
   residency: ModelResidency,
@@ -107,6 +107,7 @@ const offersOfLadder = async (
   const offered = fallback
     ? [namedOffer(fallback, listed)]
     : sorted
+      .filter((assignment) => isHostAllowedForResidency(residency, assignment.provider))
       .filter((assignment) => !listed || listed.has(modelPairKey(assignment.provider, assignment.model)))
       .map((assignment) => namedOffer(assignment, listed))
   const tiers = await estimateModelPairs(offered, sources.plan, sources.prices)
