@@ -8,7 +8,7 @@ import { DeepCrmTeamControls } from '../deep-crm/DeepCrmTeamControls'
 import { DeepWaterTeamControls } from '../deep-water/DeepWaterTeamControls'
 import { AppIcon } from './AppIcon'
 import { AppTrustBadge } from './AppTrustBadge'
-import { appTrustState } from './app-trust'
+import { appTrustOrigin, appTrustState } from './app-trust'
 import { appCardStatus, appUnavailableExplanation } from './app-card-presentation'
 import {
   appDetailCta,
@@ -88,7 +88,7 @@ export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
             <h2 className="min-w-0 text-2xl font-semibold text-[color:var(--tx)]">
               {app.displayName}
             </h2>
-            <AppTrustBadge describe={trust !== 'notReviewed'} state={trust} />
+            <AppTrustBadge describe={trust !== 'notReviewed'} origin={appTrustOrigin(app)} state={trust} />
             {/* The hero is the surface with room for words: the card carries
                 the same state as a dot and hands this label to its tooltip. */}
             {status.kind === 'indicator' ? (

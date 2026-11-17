@@ -28,6 +28,8 @@ export type AppListFilters = {
   installed?: boolean
   query?: string
   offset?: number
+  /** Only what Nessie made or reviewed beyond the Integrations shelf, read whole. */
+  vouched?: boolean
 }
 
 /**
@@ -47,6 +49,7 @@ const buildSearch = (filters: AppListFilters): string => {
   if (filters.category) params.set('category', filters.category)
   if (filters.installed) params.set('installed', 'true')
   if (filters.offset) params.set('offset', String(filters.offset))
+  if (filters.vouched) params.set('vouched', 'true')
   const query = params.toString()
   return query ? `?${query}` : ''
 }
@@ -57,6 +60,7 @@ const normalise = (filters: AppListFilters): AppListFilters => ({
   installed: filters.installed === true,
   offset: filters.offset,
   query: filters.query?.trim() ?? '',
+  vouched: filters.vouched === true,
 })
 
 /**

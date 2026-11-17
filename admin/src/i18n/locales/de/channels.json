@@ -604,7 +604,6 @@
       "connected": "Verbunden",
       "chooseResources": "Verbindungen auswählen",
       "superseded": "Durch neuere Anfrage ersetzt",
-      "offeredDetail": "Wähle eine App für {{name}}. Der Umfang {{scope}} bleibt vor dem Verbinden sichtbar.",
       "expiredDetail": "Diese Verbindungsanfrage ist abgelaufen, bevor eine App ausgewählt wurde.",
       "failedDetail": "Die Verbindung wurde nicht hergestellt. Öffne Apps, um die Verbindung zu prüfen.",
       "readyDetail": "{{name}} kann jetzt den genehmigten App-Zugriff nutzen.",

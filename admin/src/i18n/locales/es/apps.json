@@ -92,8 +92,6 @@
     "featured": "Destacada",
     "builtIn": "Integrada",
     "remote": "Remota",
-    "internal": "Interna",
-    "builtInHelp": "Se ejecuta dentro de Nessie.",
     "remoteHelp": "Se conecta a un servicio remoto.",
     "capability_one": "{{count}} capacidad",
     "capability_other": "{{count}} capacidades",
@@ -264,6 +262,8 @@
     "reviewedHelp": "Nessie revisó esta versión de la aplicación.",
     "made": "Creada por Nessie",
     "madeHelp": "Nessie creó esta aplicación.",
+    "builtIn": "Integrada en Nessie",
+    "builtInHelp": "Nessie conecta este servicio con su propio conector, así que no interviene ninguna aplicación de terceros.",
     "notReviewed": "Sin revisar",
     "notReviewedHelp": "Nessie no ha revisado esta aplicación. Conéctala solo si confías en quien la creó."
   },
@@ -370,6 +370,8 @@
   "integrations": {
     "verified": "Verificada por Nessie",
     "verifiedLead": "Creadas y mantenidas por Nessie. Todo lo demás que se ha publicado está en el Store público.",
+    "moreApps": "Más aplicaciones creadas o revisadas por Nessie",
+    "moreAppsError": "No se pudieron cargar estas aplicaciones. Inténtalo de nuevo en un momento.",
     "groups": {
       "mail": "Correo y calendario",
       "chat": "Chat",

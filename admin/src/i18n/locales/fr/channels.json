@@ -604,7 +604,6 @@
       "connected": "Connectée",
       "chooseResources": "Choisir les éléments à connecter",
       "superseded": "Remplacée par une nouvelle demande",
-      "offeredDetail": "Choisissez une application pour {{name}}. La portée {{scope}} reste visible avant la connexion.",
       "expiredDetail": "Cette demande a expiré avant la sélection d’une application.",
       "failedDetail": "La connexion n’a pas abouti. Consultez les applications disponibles.",
       "readyDetail": "{{name}} peut maintenant utiliser l’accès approuvé à l’application.",
