@@ -409,6 +409,8 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
     taskType: {
       createMany: async ({ data }: { data: unknown[] }) => (record('taskType.createMany'), { count: data.length }),
     },
+    // The team interface read; nothing stored means work.
+    scopedSetting: { findMany: async () => [] },
     team: {
       create: async ({ data }: { data: Row }) => {
         record('team.create')
