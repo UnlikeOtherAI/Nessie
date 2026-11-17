@@ -6,6 +6,7 @@ import type {
   SessionPayload,
 } from '@nessie/client-core'
 import { rememberSignedOutSlot } from '../lib/account-slots'
+import { endOtherSignInsOf } from './useAccountSessions'
 import { createApiClient } from '../lib/api-client'
 import {
   createImportedSessionApplyTracker,
@@ -62,6 +63,10 @@ type UseSessionLogoutInput = {
  * by its own bearer, in its own slot. Alone, it is the terminal logout it has
  * always been. Either way the slot is marked signed out first, so a revocation
  * that never lands cannot bring the account back as a one-click row.
+ *
+ * Somebody signed in more than once on this device is signed out of every one
+ * of those sign-ins (`endOtherSignInsOf`): signing out is leaving the device,
+ * and a second sign-in left behind would offer them as still signed in.
  */
 export const useSessionLogout = ({
   accountSlotRef,
@@ -119,17 +124,20 @@ export const useSessionLogout = ({
         return 'switched'
       }
     }
-    let next: SignedInAccount | undefined
+    let listed: SignedInAccount[]
     try {
-      next = (await listSignedInAccounts()).find((account) =>
-        account.slot !== endingSlot && account.user.id !== endingUserId)
+      listed = await listSignedInAccounts()
     } catch {
-      next = undefined
+      listed = []
     }
+    const next = listed.find((account) => account.slot !== endingSlot && account.user.id !== endingUserId)
     if (remoteRevoked && (accountSlotRef.current !== endingSlot
       || meRef.current?.session.sessionId !== endingSessionId)) return 'switched'
     // A legacy imported bearer owns no sign-in of its own to mark.
-    if (initiating.mode !== 'imported') rememberSignedOutSlot(endingSlot)
+    if (initiating.mode !== 'imported') {
+      rememberSignedOutSlot(endingSlot)
+      await endOtherSignInsOf(authApi, { slot: endingSlot, userId: endingUserId }, listed)
+    }
     if (!next) {
       await terminalLogout(initiating, endingSlot, remoteRevoked)
       return 'signed-out'

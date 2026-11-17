@@ -93,6 +93,8 @@ export const beginExternalAuth = async (input: {
   replacePendingState?: string
   redirectUri: string
   returnPath?: string
+  /** Ask the provider for its account chooser without adding beside a current account. */
+  selectAccount?: boolean
   successPath?: string
   targetTeam?: PendingExternalAuthTarget
   sourceUserId?: string
@@ -108,7 +110,7 @@ export const beginExternalAuth = async (input: {
     ?? (typeof window === 'undefined' ? undefined : window.location.origin)
   const launched = await coreBeginExternalAuth({
     ...(input.addAccount ? { addAccount: true } : {}),
-    ...(matchesRetry(input) ? { selectAccount: true } : {}),
+    ...(input.selectAccount || matchesRetry(input) ? { selectAccount: true } : {}),
     baseUrl: getBaseUrl(),
     origin,
     providerId: input.providerId,

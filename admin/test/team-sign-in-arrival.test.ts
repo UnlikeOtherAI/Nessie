@@ -250,8 +250,8 @@ test('a tenant address opens the provider itself, naming its organisation, team 
     return new Response(JSON.stringify({ data: { authorizeUrl: 'https://authentication.example/auth' } }))
   })
   const asked = 'https://acme.nessie.works/design/docs/page-1?tab=history'
-  const launch = (signedInAccounts = 0) => startTenantEntrySignIn({
-    organizationId: 'org-1', providers: [{ ...UOA, teamSignIn: OFFER }], signedInAccounts, theme: 'nessie',
+  const launch = (chooseAccount = false) => startTenantEntrySignIn({
+    chooseAccount, organizationId: 'org-1', providers: [{ ...UOA, teamSignIn: OFFER }], theme: 'nessie',
   })
   try {
     configureTeamPath('/design', 'https://nessie.works')
@@ -264,6 +264,7 @@ test('a tenant address opens the provider itself, naming its organisation, team 
       assert.equal(authorize?.searchParams.get('redirectUri'), OFFER.redirectUri)
       assert.equal(authorize?.searchParams.get('organizationId'), 'org-1')
       assert.equal(authorize?.searchParams.get('teamHint'), 'design')
+      assert.equal(authorize?.searchParams.has('prompt'), false, 'a browser with no sign-in is not asked which account')
       const state = authorize?.searchParams.get('state') ?? null
       const copy = readPortableSignIn(state)
       assert.equal(copy?.returnUrl, asked, 'the copy carries the screen that was asked for')
@@ -311,12 +312,20 @@ test('a tenant address opens the provider itself, naming its organisation, team 
       assert.equal(copy.returnUrl, undefined)
       clearPendingExternalAuth()
     })
+
+    // Beside a sign-in the browser already holds, the press is for another account.
+    await tab.visit('https://acme.nessie.works/design/channels', async () => {
+      assert.equal(await launch(true), true)
+      assert.equal(authorizations[4]?.searchParams.get('prompt'), 'select_account')
+      assert.equal(authorizations[4]?.searchParams.get('teamHint'), 'design')
+      clearPendingExternalAuth()
+    })
   } finally {
     configureTeamPath('')
   }
 })
 
-test('a tenant address leaves the sign-in to the shared entry when it should not open a provider itself', async (t) => {
+test('a tenant address leaves the sign-in to the shared entry when it cannot open one provider itself', async (t) => {
   const tab = browser()
   const fetched = t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 500 }))
   try {
@@ -331,13 +340,9 @@ test('a tenant address leaves the sign-in to the shared entry when it should not
       ]) {
         assert.equal(tenantEntryProvider(providers), null)
         assert.equal(await startTenantEntrySignIn({
-          organizationId: 'org-1', providers, signedInAccounts: 0, theme: 'nessie',
+          chooseAccount: false, organizationId: 'org-1', providers, theme: 'nessie',
         }), false)
       }
-      // An account this browser already holds is carried over, not signed in a second time.
-      assert.equal(await startTenantEntrySignIn({
-        organizationId: 'org-1', providers: [{ ...UOA, teamSignIn: OFFER }], signedInAccounts: 1, theme: 'nessie',
-      }), false)
       // The local bootstrap account is not a second provider to choose between.
       assert.equal(tenantEntryProvider([{ ...UOA, teamSignIn: OFFER },
         { ...UOA, providerId: 'local', type: 'local-bootstrap', label: 'Local' }])?.providerId, 'uoa')

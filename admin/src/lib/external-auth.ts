@@ -67,9 +67,11 @@ export type ExternalSignInOptions = {
    * address: the organisation that address belongs to, and the team its path
    * names when it names one. With the provider's `teamSignIn` offer the
    * sign-in leaves for the provider from that address and comes back to it,
-   * with no stop on the shared entry in between.
+   * with no stop on the shared entry in between. `chooseAccount` asks the
+   * provider for its account chooser: the browser already holds an account,
+   * and this press is for another.
    */
-  tenantEntry?: { organizationId: string; teamHint?: string }
+  tenantEntry?: { organizationId: string; teamHint?: string; chooseAccount?: boolean }
 }
 
 /**
@@ -201,6 +203,7 @@ export const startExternalSignIn = async (
       ...(organizationId ? { organizationId } : {}),
       ...(replacePendingState ? { replacePendingState } : {}),
       redirectUri,
+      ...(tenantEntry?.chooseAccount ? { selectAccount: true } : {}),
       ...(teamArrival ? { portable: portableSignInOf(teamArrival.cookieDomain,
         tenantEntry ? window.location.href : undefined) } : {}),
       ...(options.returnPath ? { returnPath: options.returnPath } : {}),

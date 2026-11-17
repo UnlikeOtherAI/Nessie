@@ -3,13 +3,15 @@ import { useTranslation } from 'react-i18next'
 
 import { SignInSurface } from '@nessie/sign-in-surface'
 import { SignInHeadline } from '../../components/primitives/SignInHeadline'
+import { SkeletonBlock } from '../../components/primitives/Skeleton'
+import { SignedInAccountsChooser } from '../../components/shared/SignedInAccountsChooser'
 import { IdentityTile } from '../../components/primitives/IdentityTile'
 import { teamDirectoryImageUrl } from '../../lib/team-avatar'
 import { useSignedInAccounts } from '../../facades/auth/accounts'
 import { useAuthProviders } from '../../facades/auth/hooks'
 import type { TenantOrganisation } from '../../facades/team/tenant-host'
 import { clearPendingExternalAuth } from '../../lib/pkce'
-import { ADD_ACCOUNT_LOGIN_PATH } from '../../lib/signed-in-accounts'
+import { ADD_ACCOUNT_LOGIN_PATH, signedInAccountsOf } from '../../lib/signed-in-accounts'
 import { startTenantEntrySignIn } from '../../lib/tenant-entry-sign-in'
 import { TEAM_CHOOSER_INTENT, TENANT_RETURN_PARAM } from '../../lib/tenant-return'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -86,18 +88,24 @@ export const TenantSignInButton = ({ signInOrigin, returnToTenant = true, choose
 }
 
 /**
- * The way in on a tenant's own address for somebody who is signed out.
+ * The way in on a tenant's own address for somebody who is signed out here.
  *
- * It starts the sign-in from this address: the provider opens at once, told
- * which organisation the address belongs to and which team its path names,
- * and delivers its code back to that team's address. The shared entry is not
- * shown in between; it only asked for a second press of the same decision.
+ * **A browser already signed in to this organisation is not asked to sign in
+ * again.** The door lists that sign-in ("Signed in on this device") and
+ * Continue carries it to this address: the same sign-in, so nothing else that
+ * is open with it is signed out, and no provider or second page is involved.
+ * The gate then opens the team the address names, or, on an organisation's own
+ * address, that person's teams there to choose from. Another account is one
+ * press away, and opens the provider's account chooser.
  *
- * The shared entry is still the way in when this address does not start the
- * sign-in itself (`startTenantEntrySignIn`: no single provider to open, or an
- * account this browser already holds, which is carried over rather than
- * signed in a second time), when the session the API refused has to pick
- * another account there, and when the launch fails.
+ * **Otherwise Sign in opens the provider itself**, told which organisation the
+ * address belongs to and which team its path names, and its code comes back to
+ * that team's address. The shared entry is not shown in between; it only asked
+ * for a second press of the same decision.
+ *
+ * The shared entry remains the way in when this address cannot start the
+ * sign-in itself (`startTenantEntrySignIn`), when the session the API refused
+ * has to pick another account there, and when the launch fails.
  */
 export const TenantEntrySignIn = ({ organisation, signInOrigin }: {
   organisation: TenantOrganisation
@@ -109,10 +117,12 @@ export const TenantEntrySignIn = ({ organisation, signInOrigin }: {
   const { sessionState, signedOutReason } = useAuthSession()
   const refused = signedOutReason !== null && signedOutReason !== 'device-signed-out'
   const startsHere = sessionState === 'unauthenticated' && !refused
-  // Both are asked for while the page is read, so the press does not wait on them.
+  // Both are asked for while the page is read, so a press does not wait on them.
   const providers = useAuthProviders({ enabled: startsHere })
   const accounts = useSignedInAccounts({ enabled: startsHere })
   const [launching, setLaunching] = useState(false)
+  // The sign-ins this browser holds that this organisation's address can be opened as.
+  const here = startsHere ? signedInAccountsOf(accounts.data, organisation.externalOrgId) : []
 
   useEffect(() => {
     // Back from the provider restores this document as it was left, still
@@ -137,7 +147,7 @@ export const TenantEntrySignIn = ({ organisation, signInOrigin }: {
       ])
       // An answer that did not arrive decides nothing here; the shared entry does.
       if (offered && held && await startTenantEntrySignIn({
-        organizationId: organisation.externalOrgId, providers: offered, signedInAccounts: held.length,
+        chooseAccount: held.length > 0, organizationId: organisation.externalOrgId, providers: offered,
         theme: signInTheme,
       })) return
     } catch {
@@ -146,15 +156,25 @@ export const TenantEntrySignIn = ({ organisation, signInOrigin }: {
     startTenantSignIn(signInOrigin)
   }
 
+  // Which of the two doors this is is not known until the browser's sign-ins
+  // have been read; neither is drawn first and then swapped for the other.
+  if (startsHere && accounts.isPending) {
+    return <div aria-label={authT('login.loadingOptions')} role="status"><SkeletonBlock className="h-12 w-full" /></div>
+  }
+
+  const another = here.length > 0
   return (
-    <button
-      className="signin-cta signin-cta-primary"
-      disabled={launching}
-      onClick={() => void signIn()}
-      type="button"
-    >
-      {launching ? authT('login.signingIn') : t('tenantPortal.signIn')}
-    </button>
+    <>
+      {another ? <SignedInAccountsChooser accounts={here} onStale={() => void accounts.refetch()} /> : null}
+      <button
+        className={another ? 'signin-cta signin-cta-secondary' : 'signin-cta signin-cta-primary'}
+        disabled={launching}
+        onClick={() => void signIn()}
+        type="button"
+      >
+        {launching ? authT('login.signingIn') : another ? authT('accounts.addTitle') : t('tenantPortal.signIn')}
+      </button>
+    </>
   )
 }
 

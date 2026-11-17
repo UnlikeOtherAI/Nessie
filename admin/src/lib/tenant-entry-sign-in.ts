@@ -28,28 +28,31 @@ export const tenantEntryProvider = (
  * into it without being asked to choose, and its code comes back to that
  * team's address.
  *
- * Only for a browser that holds no signed-in account. One that does is handed
- * to the shared entry instead, which carries that sign-in over to this
- * address or lists what is signed in here: a second sign-in by the same
- * person ends the first (providers/useAccountSessions.ts), and with it every
- * other team address open in this browser.
+ * This is a new sign-in. A browser that already holds one for this
+ * organisation is offered that instead (`TenantEntrySignIn`), and pressing
+ * this beside it means another account: `chooseAccount` asks the provider for
+ * its account chooser rather than the account it would silently reuse.
  *
- * False when this address does not start it, with nothing launched: the
- * caller hands the visitor to the shared entry, which always can.
+ * False when this address cannot start it, with nothing launched: the caller
+ * hands the visitor to the shared entry, which always can.
  */
 export const startTenantEntrySignIn = async (input: {
+  /** This browser is already signed in to an account; the provider shows its account chooser. */
+  chooseAccount: boolean
   organizationId: string
   providers: readonly AuthProviderDescriptor[]
-  /** How many accounts this browser is already signed into. */
-  signedInAccounts: number
   theme: SignInTheme
 }): Promise<boolean> => {
   const provider = tenantEntryProvider(input.providers)
-  if (!provider || input.signedInAccounts > 0) return false
+  if (!provider) return false
   const team = currentTeamPath().slice(1)
   await startExternalSignIn(provider.providerId, input.theme, {
     teamSignIn: provider.teamSignIn,
-    tenantEntry: { organizationId: input.organizationId, ...(team ? { teamHint: team } : {}) },
+    tenantEntry: {
+      organizationId: input.organizationId,
+      ...(team ? { teamHint: team } : {}),
+      ...(input.chooseAccount ? { chooseAccount: true } : {}),
+    },
   })
   return true
 }

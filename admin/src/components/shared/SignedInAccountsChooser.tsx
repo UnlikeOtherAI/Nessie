@@ -1,29 +1,33 @@
 import { userDisplayLabel } from '../../lib/user-display-label'
-import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useState } from 'react'
 
 import { useTranslation } from 'react-i18next'
 import type { SignedInAccount } from '@nessie/schemas'
 
-import { UserAvatar } from '../../components/shared/UserAvatar'
+import { UserAvatar } from './UserAvatar'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 /**
- * "Signed in on this device" beside the sign-in action: when the current
- * account's session has ended but others signed in here have not, continuing
- * as one of them is a tap, not another trip through SSO. The caller lists the
- * accounts (`useSignedInAside`): ones somebody signed out of on this device
- * never appear (lib/account-slots.ts), and neither does a sign-in the API just
+ * "Signed in on this device": continuing as an account this browser already
+ * holds is a tap, not another trip through SSO. It is the same sign-in, carried
+ * to this address, so nothing else that is open with it is signed out.
+ *
+ * Shown beside the sign-in action on the shared entry, when the current
+ * account's session has ended but others signed in here have not, and as the
+ * way in on a tenant's own address (layouts/tenant/tenant-brand.tsx). The
+ * caller lists the accounts: ones somebody signed out of on this device never
+ * appear (lib/account-slots.ts), and neither does a sign-in the API just
  * refused, because continuing as it would only bring the person back here.
  */
-export const SignedInAccountsChooser = ({ accounts, onStale }: {
+export const SignedInAccountsChooser = ({ accounts, onContinued, onStale }: {
   accounts: readonly SignedInAccount[]
+  /** The session is now this account's; where the caller's screen goes next, if anywhere. */
+  onContinued?: () => void
   /** An account turned out not to be signed in any more; the list is out of date. */
   onStale: () => void
 }) => {
   const { t } = useTranslation('auth')
   const { switchAccount } = useAuthSession()
-  const navigate = useOpenRoute()
   const [busyUserId, setBusyUserId] = useState<string | null>(null)
   const [failedEmail, setFailedEmail] = useState<string | null>(null)
 
@@ -32,7 +36,7 @@ export const SignedInAccountsChooser = ({ accounts, onStale }: {
     setBusyUserId(account.user.id)
     try {
       await switchAccount(account.slot)
-      void navigate('/channels', { replace: true })
+      onContinued?.()
     } catch {
       setFailedEmail(account.user.email)
       onStale()

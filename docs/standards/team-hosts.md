@@ -237,8 +237,26 @@ Somebody signed out on a team's or an organisation's address sees that
 tenant's own door (`TeamHostSignIn`, the signed-out `OrgPortal`). Its Sign in
 used to send them to `nessie.works/login?return=…`, which showed the product's
 own sign-in screen with a second button, Get in, for the decision they had just
-made: two near-identical pages before the provider. The door now opens the
-provider itself (`TenantEntrySignIn`, `admin/src/lib/tenant-entry-sign-in.ts`):
+made: two near-identical pages before the provider. The door
+(`TenantEntrySignIn`) now reads which sign-ins the browser already holds
+(`GET /api/auth/accounts`) and is one of two things. Neither is drawn until
+that answer is in, so one is never swapped for the other.
+
+**The browser is already signed in to this organisation.** It is not asked to
+sign in again. The door lists that sign-in under "Signed in on this device"
+(`SignedInAccountsChooser`, the component the shared entry uses) for each
+person whose own UOA directory holds a team in the address's organisation
+(`signedInAccountsOf`). Continue is the slot refresh every account switch is
+([multiple accounts](../deployment-modes-and-auth-spec/multiple-accounts.md)):
+the same sign-in, carried to this address by its own cookie. No provider, no
+second page, and nothing else that is open with that sign-in is signed out.
+`TenantHostGate` then does what it does for any signed-in arrival: it opens
+the team the address names, or on an organisation's own address that person's
+teams there to choose from. **Add another account** beside the list starts a
+new sign-in from this address and asks the provider for its account chooser.
+
+**Otherwise Sign in opens the provider itself**
+(`admin/src/lib/tenant-entry-sign-in.ts`):
 
 - It asks for the same registered redirect the shared entry asks for
   (`teamSignIn.redirectUri`), names the organisation the address belongs to
@@ -250,23 +268,17 @@ provider itself (`TenantEntrySignIn`, `admin/src/lib/tenant-entry-sign-in.ts`):
   delivers to `<team>/login` opens that screen. An address too long for the
   copy opens the team's landing.
 - The address that began the sign-in clears its own pending record when the
-  code arrives there.
+  code arrives there, and a sign-in abandoned with Back does not keep the
+  tenant's own address as a pending return.
+- A browser that holds a sign-in for some other organisation is asked which
+  account (`prompt=select_account`), since the one it has does not belong here.
 
-It is taken only when all of these hold; otherwise the door goes to the shared
-entry exactly as before, which can always start a sign-in:
-
-- The deployment offers one provider, it is UOA, and it offers a team arrival.
-  Several providers are a choice the shared entry presents.
-- The browser is not a native shell.
-- The visit is plainly signed out. A session the API refused goes to the shared
-  entry, whose sign-in asks the provider for its account chooser.
-- **This browser holds no signed-in account** (`GET /api/auth/accounts`). One
-  that does is handed to the shared entry, which carries that sign-in over to
-  this address or lists what is signed in here. A second sign-in by the same
-  person ends the first (`retireOtherSignInsOf`), and with it every other team
-  address open in the browser, so the door does not start one when there is a
-  sign-in to reuse.
-- The launch did not fail. A failed one falls back to the shared entry.
+The door goes to the shared entry, which can always start a sign-in, only when
+it cannot start one itself: the deployment offers several providers (a choice
+the shared entry presents) or one with no team arrival; the browser is a native
+shell; the session was refused by the API (its sign-in asks the provider for
+another account there); the browser's sign-ins could not be read; or the
+launch failed.
 
 The waits a tenant offers after a long hold (`useTenantWaitSignIn`,
 `HostResolutionUnavailable`), Choose or create a team, and signing in again
