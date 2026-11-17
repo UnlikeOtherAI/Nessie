@@ -47,6 +47,29 @@ test('the first wait to name a team names it until the stage has come down', () 
   assert.deepEqual(store.getSnapshot().identity, DESIGN)
 })
 
+test('an organisation named until its team is known gives way to the team, and to nothing else', () => {
+  const ACME = { name: 'Acme', imageUrl: 'https://images.example/acme.png' }
+  const store = newStore()
+  // A sign-in finishing on a team's address: the address names the organisation.
+  const appearance = store.hold({ identity: ACME, provisional: true })
+  assert.deepEqual(store.getSnapshot().identity, ACME)
+  const other = store.hold({ identity: { name: 'Globex', imageUrl: null }, provisional: true })
+  assert.deepEqual(store.getSnapshot().identity, ACME, 'another provisional name does not replace the first')
+  // The exchange answered: the same wait now knows the team.
+  appearance.update({ identity: DESIGN })
+  assert.deepEqual(store.getSnapshot().identity, DESIGN)
+  // The team's gate takes over, and a team is never replaced.
+  const gate = store.hold({ identity: SALES })
+  appearance.release()
+  other.release()
+  assert.deepEqual(store.getSnapshot().identity, DESIGN)
+  gate.release()
+  store.settle()
+  const next = store.hold({ identity: ACME, provisional: true })
+  assert.deepEqual(store.getSnapshot().identity, ACME, 'a new wait starts with nothing named')
+  next.release()
+})
+
 test('a wait that learns its team after it began can still name it', () => {
   const store = newStore()
   const shell = store.hold({ identity: null })

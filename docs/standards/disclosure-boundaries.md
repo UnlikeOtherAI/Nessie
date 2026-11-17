@@ -868,11 +868,14 @@ Facts not restated there:
   [own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export).
 - **A team-wide write with no basis of its own takes only the team's
   material.** The Outbox and an outreach batch are read by every member of the
-  channel's team, so `teamAudienceBeyond` (`crm-write-disclosure.ts`) refuses
-  any scope the team and organisation do not imply — a person's, a project's,
-  a restricted room's, a document's — and only the exact-request permit
+  channel's team, so `teamAudienceBeyondProjects` (`crm-write-disclosure.ts`)
+  refuses any scope the team and organisation do not imply — a person's, a
+  protected project's, a restricted room's, a document's — and only the
+  exact-request permit
   releases a private conversation's own scope, never the others
-  ([Outbox source admission](clients-outbox.md#agent-tools)).
+  ([Outbox source admission](clients-outbox.md#agent-tools)). A public
+  project of the team is implied: every member of the team may read it, so
+  an agent that read its project's documents can still prepare messages.
 - **Scheduled tasks.** `schedule_task` saves the creating run's complete basis
   and private lineage beside its instructions (`config.taskDisclosure`), and an
   amendment adds its own; listing a task reads them back into the run. The fire

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Sign-in opens your team in one step",
+  "changes": [
+    "After you choose a team, the browser now goes straight to that team's own address and signs in there. It no longer passes through nessie.works/login and a second hand-off page first, which removes two page loads and one sign-in request.",
+    "While the team opens, the waiting card shows the organisation's mark and then the team you are entering.",
+    "The read that loads your organisation's name, mark and theme before the first screen now asks UnlikeOtherAI for its two answers at the same time instead of one after the other.",
+    "Signing in from the desktop and mobile apps, adding another account, invitations, organisation sign-in links and team reauthorization are unchanged."
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "title": "Vytvořte si rodinu — Nessie Family",
+    "description": "Pojmenujte svou rodinu, řekněte, kdo se přidá a s čím chcete pomoct nejdřív. Pak se přihlaste a pozvěte ostatní."
+  },
+  "title": "Vytvořte si rodinu",
+  "lede": "Tři rychlé otázky a pak se přihlásíte. Každou odpověď můžete později změnit.",
+  "name": {
+    "label": "Jak máme vaší rodině říkat?",
+    "placeholder": "Novákovi",
+    "hint": "Tento název všichni uvidí nahoře v rodinném chatu."
+  },
+  "who": {
+    "label": "Kdo se přidá?",
+    "adults": "Dospělí",
+    "children": "Děti",
+    "fewer": "O jednoho méně",
+    "more": "O jednoho více",
+    "hint": "Dva dospělí jsou v ceně a každý další, třeba babička nebo děda, stojí 1 € měsíčně. Jména přidáte po přihlášení. Děti e-mailovou adresu nepotřebují."
+  },
+  "help": {
+    "label": "S čím chcete pomoct nejdřív?",
+    "hint": "Vyberte, kolik chcete. Podle toho navrhneme pomocníky.",
+    "homework": "Úkoly do školy",
+    "shopping": "Jídlo a nákupy",
+    "calendar": "Kalendáře",
+    "paperwork": "Papírování a přihlášení",
+    "chat": "Jen rodinný chat"
+  },
+  "submit": "Pokračovat k přihlášení",
+  "note": "Přihlásíte se přes Google, Apple nebo e-mailem. První týden zdarma.",
+  "next": {
+    "title": "Co bude dál",
+    "signIn": "Přihlásíte se a vytvoří se prostor pro vaši rodinu.",
+    "invite": "Přidáte dospělé a děti.",
+    "helpers": "Vyberete první pomocníky a pozdravíte."
+  },
+  "work": {
+    "title": "Nastavujete Nessie pro práci?",
+    "text": "Týmy a firmy mají vlastní Nessie s projekty, zákazníky a AI zaměstnanci.",
+    "cta": "Přejít na Nessie pro práci"
+  }
+}

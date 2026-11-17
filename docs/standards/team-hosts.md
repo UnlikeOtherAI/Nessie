@@ -10,7 +10,8 @@ There are no tenant API deployments or per-tenant frontend builds.
 | Address | Purpose |
 | --- | --- |
 | `https://nessie.works` | Public homepage and signed-in team tiles |
-| `https://nessie.works/login` | Shared browser sign-in and OAuth callback |
+| `https://nessie.works/login` | Shared browser sign-in, and the OAuth callback for a sign-in that resolves no team |
+| `https://acme.nessie.works/design/login?code=…` | Where UOA delivers a completed sign-in for the Design team |
 | `https://acme.nessie.works` | Acme's organisation portal |
 | `https://acme.nessie.works/design/channels` | Design team's channels |
 | `https://acme.nessie.works/design/admin/teams` | Design team's administration |
@@ -223,10 +224,85 @@ The browser side (`admin/src/lib/browser-handoff.ts`):
 - On `/login?return=…` the form shows at once; validation runs in the background
   and only a signed-in session leaving for the return waits on it.
 
-Sign-in starts and completes at `nessie.works/login`; a verified tenant return
-preserves organisation and team selection. Interactive authorization must finish
-before the handoff. Cancellation clears the pending return. Unavailable return
-handoffs show retry rather than holding an endless loading screen.
+Sign-in starts at `nessie.works/login`; a verified tenant return preserves
+organisation and team selection. A sign-in that cannot finish on a team's
+address (below) completes there too, and its interactive authorization must
+finish before the handoff. Cancellation clears the pending return. Unavailable
+return handoffs show retry rather than holding an endless loading screen.
+
+### Sign-in finishes on the team's address
+
+An ordinary browser sign-in used to end in three documents: the code came back
+to `nessie.works/login`, the exchange answered a handoff, the team's address
+redeemed it, and only then did the app start. Measured on production, the
+exchange took about 5.8 s and the redemption about 3.2 s, each behind a full
+load of the admin bundle. The code now arrives on the team's own address and
+is exchanged there, once.
+
+UOA matches redirect URLs byte-for-byte, and team addresses are made at
+runtime from labels UOA owns, so they cannot be registered one by one. The
+signed sign-in config instead declares a template
+(`login_flow.team_redirect`, `uoaTeamSignIn` in `api/src/services/uoa-auth.ts`):
+
+- `redirect_url`: `https://<base domain>/login?arrive=team`, a registered
+  redirect of its own. A browser asks for it only when it can finish on a team
+  address, so an older client, a native shell (`nessie://auth/callback`) and
+  every flow listed below never receive a code anywhere new.
+- `template`: `https://{org}.<base domain>/{team}/login`. UOA fills it with
+  the labels of the team the sign-in resolved, delivers the code there and
+  binds the code to that address.
+
+It is declared only when teams have addresses and the registered redirect is
+`/login` on the team base domain, because UOA accepts a template only for a
+direct subdomain of a registered host. A UOA that does not know the claim
+ignores it; a sign-in that resolves no team answers on `redirect_url` itself.
+Both are the shared entry, which completes them as before, exchanging with
+`…/login?arrive=team`.
+
+The browser side:
+
+- `LoginPage` passes the provider's offer (`AuthProviderDescriptor.teamSignIn`
+  from `GET /api/auth/providers`) to `startExternalSignIn`, which takes it only
+  for an ordinary browser sign-in: no added account, no team reauthorization,
+  no invitation, no organisation sign-in link and no screen of the shared
+  origin to return to (`teamArrivalOf`). Those complete where they began.
+- The pending record is per-origin `sessionStorage`, so the launch keeps a copy
+  in a cookie on the team base domain for the round trip
+  (`admin/src/lib/portable-sign-in.ts`): `__Secure-nessie_signin_<state>`, ten
+  minutes, `Secure`, `SameSite=Lax`, one per `state`. It holds the PKCE
+  verifier, the language staged on the sign-in screen and the validated tenant
+  return; the launch hands the last two over rather than leaving them to be
+  applied again by a later sign-in. Whichever address the code arrives on
+  removes the copy. A launch that cannot keep the copy does not leave for the
+  provider. Every origin under the base domain serves this app, which is the
+  trust the cookie's reach assumes; the code never travels with it.
+- On the team's address, `<team>/login?code=…&state=…` with its copy is an
+  incoming entry of kind `sign-in`
+  (`readIncomingTenantSession`), handled exactly as a handoff is: the address
+  is cleaned before anything is sent, no saved account is woken, the code is
+  exchanged through `POST /api/auth/session` into a slot of its own, and the
+  wait is the one waiting card. It opens the screen the person asked for when
+  that is on this team's address, and the team's landing otherwise; the team
+  chosen at the provider is the team entered. A code with no copy (an old
+  link, another browser) is dropped from the address and the visit proceeds as
+  any other (`discardOrphanTeamArrival`).
+- The exchange presents the address the code arrived on as `redirectUri`. The
+  API accepts a registered redirect or the exact shape the template produces
+  (`ensureExchangeRedirectUrl`); UOA refuses any address other than the one it
+  delivered to. For a team address the response carries `tenantTeam` and
+  `tenantTeamPath` instead of a handoff (`teamArrival` in
+  `api/src/routes/auth-browser-handoff.ts`): UOA fills the address from the
+  team the code was issued for, so the session is on the team the address
+  names, and the seed answers the gate's team read.
+- While the exchange runs the card shows the organisation the address names,
+  and the team it signed into as soon as the exchange answers
+  (`AppearancePending`; a provisional name on the entry stage gives way to a
+  team, once).
+
+A team whose label is one of the static roots above has no path address, and a
+code UOA delivers for it reaches the static server rather than the app. UOA
+reserves `api` and `assets`; `admin-assets`, `healthz` and `licenses` are not
+reserved there.
 
 ### Teams without a verified address
 
