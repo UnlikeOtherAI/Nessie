@@ -37,8 +37,10 @@ const httpsUrl = z.string().max(2048).refine((value) => {
 
 /** The API's base: an HTTPS origin and optional path prefix, written without a trailing slash. */
 const baseUrl = httpsUrl.refine((value) => {
-  const url = new URL(value)
-  return value === `${url.origin}${url.pathname === '/' ? '' : url.pathname}` && !url.pathname.endsWith('/')
+  try {
+    const url = new URL(value)
+    return value === `${url.origin}${url.pathname === '/' ? '' : url.pathname}` && !url.pathname.endsWith('/')
+  } catch { return false }
 }, 'Write the base as an origin and path prefix without a trailing slash')
 
 const location = z.enum(['path', 'query', 'body'])

@@ -5,6 +5,11 @@ engine with Brave Search and Discord ([API apps](../../standards/api-apps.md)).
 Nothing else here is built. The per-service decisions are in
 [services.md](services.md); the list as supplied is [services.json](services.json).
 
+## Table of Contents
+
+- This overview: the goal, the three kinds of supported app, and the order of work.
+- [The 100 services](services.md): the kind, address, sign-in and catalogue state chosen for each service.
+
 ## Goal
 
 Every service in the list is one app a person finds on Apps and an agent can
