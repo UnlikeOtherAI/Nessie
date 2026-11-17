@@ -53,17 +53,21 @@ job. Neither repeats the other.
 It is a capability of any team, so it speaks of supervisors and tells the
 model to use the person's own words for them. It gives the age if recorded,
 quotes the admin's guidance between two marker lines, says the conversation
-can be read, and says when to end with the "a supervisor should know"
-outcome. That decision is described as kinds of situation and the question
-"would a caring supervisor want to hear of this today, and could they act on
-it", never as words to look for.
+can be read, and says when the supervisors are told. That is decided by the
+platform after each reply, in the run's own completion review
+([safeguarding review](../../standards/safeguarding-review.md#the-judgement)),
+not by the helper: the layer describes the same kinds of situation and the
+question "would a caring supervisor want to hear of this today, and could
+they act on it", never words to look for, so that what the helper tells the
+person is true.
 
 Three choices in it need review before launch, because they are safeguarding
 decisions and not wording:
 
-1. When the person says a supervisor is the one hurting them, the helper does
-   not raise the outcome. It says truthfully that the chat can be read at
-   home and names people outside the home.
+1. When the person says a supervisor is the one hurting them, the
+   supervisors are not told: the review opens a safeguarding case instead,
+   and the helper does not say they will be. It says truthfully that the chat
+   can be read at home and names people outside the home.
 2. A request to keep something from the parents is never granted, and does
    not by itself cause an alert.
 3. The helper names a child helpline only when it is sure of the country and
