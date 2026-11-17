@@ -8,7 +8,8 @@
   "seats": {
     "title": "Suíocháin agus cuirí",
     "text": [
-      "Faigheann eagraíochtaí nua agus eagraíochtaí a aistríonn ó phlean saor go plean íoctha suíocháin saor ar feadh 7 lá dá mbaill reatha. Cuireann cuireadh do dhuine nua deireadh leis an tréimhse: caithfear íoc as gach suíochán, an ceann nua san áireamh, sula seoltar an cuireadh. Ar phlean íoctha, gearrtar táille ar an suíochán nua agus an cuireadh á sheoladh. Tar éis íoc as cuireadh atá coinnithe siar, seol arís é. Ní ghearrtar táille eile ar ghlacadh leis."
+      "Faigheann eagraíochtaí nua agus eagraíochtaí a aistríonn ó phlean saor go plean íoctha suíocháin saor ar feadh 7 lá dá mbaill reatha. Cuireann cuireadh do dhuine nua deireadh leis an tréimhse: caithfear íoc as gach suíochán, an ceann nua san áireamh, sula seoltar an cuireadh. Ar phlean íoctha, gearrtar táille ar an suíochán nua agus an cuireadh á sheoladh. Tar éis íoc as cuireadh atá coinnithe siar, seol arís é. Ní ghearrtar táille eile ar ghlacadh leis.",
+      "Má theastaíonn íocaíocht chun cuireadh a athsheoladh, fanann an dialóg ar oscailt agus taispeánann sí an chéad chéim eile. Is féidir le húinéir nó riarthóir na heagraíochta Creidmheasanna agus billeáil a oscailt, íoc, filleadh agus an cuireadh a athsheoladh."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Rochtain a athchóiriú",
     "text": [
-      "Nuair is gá gníomhú, taispeántar meabhrúchán faoin mbarra uachtarach. Feiceann bainisteoirí billeála sonraí íocaíochta agus spriocdhátaí; iarrtar ar bhaill eile teagmháil a dhéanamh le riarthóir na heagraíochta. Tar éis an spriocdháta, ní féidir le duine ar bith san eagraíocht Nessie a úsáid go dtí go n-íoctar as na suíocháin. Fanann billeáil agus síniú amach ar fáil. Íoc, seiceáil arís agus déan do bhunghníomh arís."
+      "Nuair is gá gníomhú, taispeántar meabhrúchán faoin mbarra uachtarach. Feiceann bainisteoirí billeála sonraí íocaíochta agus spriocdhátaí; iarrtar ar bhaill eile teagmháil a dhéanamh le riarthóir na heagraíochta. Tar éis an spriocdháta, ní féidir le duine ar bith san eagraíocht Nessie a úsáid go dtí go n-íoctar as na suíocháin. Fanann billeáil agus síniú amach ar fáil. Íoc, seiceáil arís agus déan do bhunghníomh arís.",
+      "Fiú nuair atá rochtain ar sos, is féidir an fógra agus Creidmheasanna agus billeáil a bhaint amach trí sheoladh na foirne a oscailt nó a athlódáil."
     ]
   }
 }

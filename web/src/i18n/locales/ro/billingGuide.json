@@ -8,7 +8,8 @@
   "seats": {
     "title": "Locuri și invitații",
     "text": [
-      "Organizațiile noi și cele care trec de la gratuit la plătit primesc 7 zile de locuri gratuite pentru membrii actuali. Invitarea unei persoane noi încheie perioada: toate locurile, inclusiv cel nou, trebuie plătite înainte de trimiterea invitației. Pe un plan plătit, locul nou este taxat la trimitere. După plata unei invitații reținute, trimite-o din nou. Acceptarea nu este taxată din nou."
+      "Organizațiile noi și cele care trec de la gratuit la plătit primesc 7 zile de locuri gratuite pentru membrii actuali. Invitarea unei persoane noi încheie perioada: toate locurile, inclusiv cel nou, trebuie plătite înainte de trimiterea invitației. Pe un plan plătit, locul nou este taxat la trimitere. După plata unei invitații reținute, trimite-o din nou. Acceptarea nu este taxată din nou.",
+      "Dacă retrimiterea unei invitații necesită plată, fereastra rămâne deschisă și arată pasul următor. Un proprietar sau administrator al organizației poate deschide Credite și facturare, plăti, apoi reveni și retrimite invitația."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Restabilirea accesului",
     "text": [
-      "Când trebuie să acționezi, apare un memento sub bara de sus. Responsabilii de facturare văd detaliile și termenele de plată; ceilalți membri sunt îndrumați către administratorul organizației. După termen, nimeni din organizație nu poate folosi Nessie până la plata locurilor. Facturarea și deconectarea rămân disponibile. Plătește, verifică din nou și repetă acțiunea inițială."
+      "Când trebuie să acționezi, apare un memento sub bara de sus. Responsabilii de facturare văd detaliile și termenele de plată; ceilalți membri sunt îndrumați către administratorul organizației. După termen, nimeni din organizație nu poate folosi Nessie până la plata locurilor. Facturarea și deconectarea rămân disponibile. Plătește, verifică din nou și repetă acțiunea inițială.",
+      "Chiar dacă accesul este suspendat, deschiderea sau reîncărcarea adresei echipei permite accesul la notificare și la Credite și facturare."
     ]
   }
 }
