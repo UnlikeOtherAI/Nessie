@@ -40,6 +40,7 @@ import {
   updateTask,
 } from '../services/tasks.js'
 import { sendTaskActivityError } from './task-activity-gate.js'
+import { taskClientConversation } from '../services/comms/conversation-tickets.js'
 import { getQueryEmbedding } from '../services/search-query-embedding.js'
 import type { RouteDeps } from './types.js'
 
@@ -370,7 +371,10 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
 
-    return createApiResponse(TaskDetailRecordSchema.parse(task))
+    return createApiResponse(TaskDetailRecordSchema.parse({
+      ...task,
+      clientConversation: await taskClientConversation(prisma, actorContext, task.id),
+    }))
   })
 
 

@@ -71,6 +71,7 @@ import { commsLifecycleReaderFor, commsStagesReaderFor, registerCommsOverviewRou
 import { registerCommsContactRoutes } from './routes/comms/contacts.js'
 import { registerCommsContactAgentRoute } from './routes/comms/contact-agent.js'
 import { registerCommsTranslationRoutes } from './routes/comms/translation.js'
+import { registerCommsConversationTicketRoutes } from './routes/comms/conversation-tickets.js'
 import { registerCommsNewsletterRoutes } from './routes/comms/newsletter.js'
 import { registerCommsOutboxRoutes } from './routes/comms/outbox.js'
 import { registerCommsOutreachRoutes } from './routes/comms/outreach.js'
@@ -287,6 +288,7 @@ export const registerApiRoutes = (
   registerCommsContactRoutes(app, deps)
   registerCommsContactAgentRoute(app, deps)
   registerCommsTranslationRoutes(app, deps)
+  registerCommsConversationTicketRoutes(app, deps)
   registerCommsNewsletterRoutes(app, deps)
   registerNewsletterPublicRoutes(app, deps)
   registerNewsletterEmbedRoute(app)
