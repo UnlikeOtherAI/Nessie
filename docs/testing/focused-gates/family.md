@@ -13,6 +13,11 @@ A team's interface (`work` or `family`): [focused checks](team-interface.md).
 The family shell, its section registration and the scoped family
 translations: [focused checks](family-shell.md).
 
+## The family address
+
+A family's address, creation and sign-in from the family website:
+[focused checks](family-address.md).
+
 ## Native app-name copy
 
 Changes to the native catalogue app-name placeholder use the mobile Turbo

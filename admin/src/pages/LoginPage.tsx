@@ -31,7 +31,8 @@ import { useSignedInAside } from './login/SignedInAside'
 import { TEAM_CHOOSER_INTENT } from '../lib/tenant-return'
 import { invitationReturnPath, readInvitationTarget } from '../lib/invitation-return'
 import {
-  CHOOSE_USE_INTENT, FAMILY_SIGN_UP_INTENT, FAMILY_SIGN_UP_PATH, keepFamilySignUpAnswers, readFamilySignUpAnswers,
+  CHOOSE_USE_INTENT, FAMILY_SIGN_UP_INTENT, FAMILY_SIGN_UP_PATH, keepFamilySignUpAnswers, markFamilySignUpLaunched,
+  readFamilySignUpAnswers,
 } from '../lib/family-sign-up'
 import { FamilyEntryStep } from './login/FamilyEntrySteps'
 import { LoginLogo } from './login/LoginLogo'
@@ -139,7 +140,7 @@ export const LoginPage = () => {
   const beginSsoSignIn = useCallback(
     (providerId: string): Promise<void> => familySignUp
       // Back to this screen on this origin: the answers wait in its storage.
-      ? startExternalSignIn(providerId, signInTheme, { returnPath: FAMILY_SIGN_UP_PATH })
+      ? (markFamilySignUpLaunched(), startExternalSignIn(providerId, signInTheme, { returnPath: FAMILY_SIGN_UP_PATH }))
       : ssoIntent
       ? startExternalSignIn(providerId, signInTheme, {
         ssoIntent, ...(addingAccount ? { addAccount: true } : {}),

@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
 import { SignInSurface } from '@nessie/sign-in-surface'
 
 import { Input } from '../../components/shared/FormControls'
 import { useDetectedBillingRegion } from '../../facades/billing/region'
 import { newIdempotencyKey, useCreateFamily } from '../../facades/team/provisioning'
-import { forgetFamilySignUpAnswers, readKeptFamilySignUpAnswers } from '../../lib/family-sign-up'
+import {
+  forgetFamilySignUpAnswers, readFamilySignUpAnswers, readKeptFamilySignUpAnswers,
+} from '../../lib/family-sign-up'
 import { useRedirect } from '../../navigation/redirect'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTeamSwitchNavigation } from '../../providers/useTeamSwitchNavigation'
@@ -23,21 +26,31 @@ import { LoginLogo } from './LoginLogo'
  */
 export const FamilyEntryStep = ({ step }: { step: 'family' | 'use' }) => {
   const { t } = useTranslation('auth')
+  const { t: tShell } = useTranslation('shell')
+  const { me } = useAuthSession()
+  const location = useLocation()
+  // A link opened now carries its answers (never launched); a return from the provider carries none.
+  const [answers] = useState(() => readFamilySignUpAnswers(location.search) ?? readKeptFamilySignUpAnswers())
+  const hasFamily = Boolean(me?.uoaTeams?.some((team) => team.interface === 'family'))
+  // A family is made without asking only after a sign-in this tab launched;
+  // somebody already signed in who opens a sign-up link confirms its name first.
+  const opening = step === 'family' && (hasFamily || Boolean(answers?.launched))
+  const confirming = step === 'family' && !opening
   return (
     <SignInSurface
       logo={<LoginLogo />}
       productName="Nessie"
       signInLabel={t('surface.signInRegion')}
-      title={step === 'use' ? t('entry.useTitle') : t('entry.openingFamily')}
+      title={opening ? t('entry.openingFamily') : confirming ? tShell('teams.createFamilyTitle') : t('entry.useTitle')}
       lede={step === 'use' ? t('entry.useLede') : undefined}
     >
-      {step === 'use' ? <NessieUseChoice /> : <FamilySignUpContinuation />}
+      {opening ? <FamilyOpening />
+        : <NessieUseChoice initialName={answers?.name ?? ''} startWithFamily={confirming} />}
     </SignInSurface>
   )
 }
 
-/** Open the person's family, or make the one the family website described. */
-const FamilySignUpContinuation = () => {
+const FamilyOpening = () => {
   const { t } = useTranslation('auth')
   const { me, switchUoaTeam } = useAuthSession()
   const createFamily = useCreateFamily()
@@ -74,7 +87,7 @@ const FamilySignUpContinuation = () => {
 
   if (!failed) return <p className="signin-note" role="status">{t('entry.openingFamilyDetail')}</p>
   return (
-    <div className="grid gap-3">
+    <div className="grid w-full gap-3">
       <p className="signin-alert" role="alert">{t('entry.familyFailed')}</p>
       <button className="signin-cta signin-cta-primary" onClick={() => { setFailed(false); setAttempt((n) => n + 1) }}
         type="button">
@@ -85,13 +98,16 @@ const FamilySignUpContinuation = () => {
 }
 
 /** Family or work. Choosing work goes on as any sign-in does; choosing family asks its name. */
-const NessieUseChoice = () => {
+const NessieUseChoice = ({ initialName = '', startWithFamily = false }: {
+  initialName?: string
+  startWithFamily?: boolean
+}) => {
   const { t } = useTranslation('auth')
   const redirect = useRedirect()
   const createFamily = useCreateFamily()
   const region = useDetectedBillingRegion()
-  const [choice, setChoice] = useState<'family' | null>(null)
-  const [name, setName] = useState('')
+  const [choice, setChoice] = useState<'family' | null>(startWithFamily ? 'family' : null)
+  const [name, setName] = useState(initialName)
   const [error, setError] = useState<string | null>(null)
   const idempotencyKey = useRef(newIdempotencyKey())
 
@@ -109,10 +125,10 @@ const NessieUseChoice = () => {
   }
 
   if (choice === 'family') return (
-    <form className="grid gap-3" noValidate onSubmit={(event) => void submit(event)}>
-      <label className="signin-field">
+    <form className="grid w-full gap-3" noValidate onSubmit={(event) => void submit(event)}>
+      <label className="signin-field text-left">
         <span>{t('entry.familyName')}</span>
-        <Input autoComplete="off" autoFocus onChange={(event) => setName(event.target.value)}
+        <Input autoComplete="off" autoFocus className="w-full" onChange={(event) => setName(event.target.value)}
           placeholder={t('entry.familyExample')} value={name} />
       </label>
       {error ? <p className="signin-alert" role="alert">{error}</p> : null}
@@ -126,7 +142,7 @@ const NessieUseChoice = () => {
     </form>
   )
   return (
-    <div className="grid gap-3">
+    <div className="grid w-full gap-3">
       <button className="signin-cta signin-cta-secondary signin-choice" onClick={() => setChoice('family')} type="button">
         <span className="grid text-left">
           <strong>{t('entry.family')}</strong>
