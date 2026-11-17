@@ -187,9 +187,12 @@ export const runCalendarEventCreateTool = async (
       throw new Error('A Google Meet link can only be added to a Google calendar event. Create the event '
         + 'without one, or add a link with meeting_link_create.')
     }
-    const { addMeet: _addMeet, ...fields } = args
     // Fresh per attempt: Graph keys a retried create on it and returns the first event.
-    const event = await createMicrosoftEvent(calendarFetch, token, { ...fields, transactionId: randomUUID() })
+    const event = await createMicrosoftEvent(calendarFetch, token, {
+      calendarId: args.calendarId, title: args.title, start: args.start, end: args.end,
+      description: args.description, location: args.location, attendees: args.attendees,
+      transactionId: randomUUID(),
+    })
     return {
       inputSummary: `${args.title} ${args.start}`,
       outputPreview: JSON.stringify(event),

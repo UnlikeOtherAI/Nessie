@@ -82,7 +82,8 @@ const currentTeamPeople = async (
     orderBy: { createdAt: 'asc' },
     select: { userId: true, user: { select: { displayName: true } } },
   })
-  return [...new Map(rows.map((row) => [row.userId, { userId: row.userId, displayName: row.user.displayName }])).values()]
+  const people = new Map(rows.map((row) => [row.userId, { userId: row.userId, displayName: row.user.displayName }]))
+  return [...people.values()]
 }
 
 const toInstant = (value: string, allDay: boolean): string =>
@@ -103,7 +104,9 @@ const shownEvents = (
     .filter((event) => mode !== 'busy' || !event.free)
     .sort((left, right) => left.start.localeCompare(right.start))
   return live.map((event, index) => {
-    const times = { start: toInstant(event.start, event.allDay), end: toInstant(event.end, event.allDay), allDay: event.allDay }
+    const times = {
+      start: toInstant(event.start, event.allDay), end: toInstant(event.end, event.allDay), allDay: event.allDay,
+    }
     if (mode === 'own') {
       return { id: event.id, ...times, title: event.title, ...(event.location ? { location: event.location } : {}) }
     }

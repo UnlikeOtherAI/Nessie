@@ -102,7 +102,13 @@ export const FamilyCalendarPage = () => {
           todayKey={todayKey}
         />
       ) : (
-        <WeekGrid dayFormat={formats.column} days={laidOut} people={entryPeople} timeFormat={formats.time} todayKey={todayKey} />
+        <WeekGrid
+          dayFormat={formats.column}
+          days={laidOut}
+          people={entryPeople}
+          timeFormat={formats.time}
+          todayKey={todayKey}
+        />
       )}
 
       {week.data ? (
