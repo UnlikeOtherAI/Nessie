@@ -23,7 +23,8 @@ export { operationInputSchema, operationJsonSchema } from './operation-input.js'
  * every process that imports it, rather than reaching a run.
  */
 export const API_APP_DEFINITIONS: readonly ApiAppDefinition[] = Object.freeze(
-  [braveSearch, discord, freshdesk, zendesk, telegram].map((definition) => Object.freeze(ApiAppDefinitionSchema.parse(definition))),
+  [braveSearch, discord, freshdesk, zendesk, telegram]
+    .map((definition) => Object.freeze(ApiAppDefinitionSchema.parse(definition))),
 )
 
 /** The definition a first-party `api` transport names, or null when Nessie ships none by that slug. */
