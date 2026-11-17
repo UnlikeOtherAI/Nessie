@@ -146,6 +146,20 @@ const privateSourceCard: AppSetupCardPresenter = {
   selectedCatalogEntryId: null, status: 'offered',
 }
 
+// `?view=builtin`: the agent offers Gmail, one of Nessie's own connectors, which
+// connects on its Integrations page rather than through a sign-in the card starts.
+const builtinReason = 'I need to read your inbox for that. Connect Gmail and tell me when it is done.'
+const builtinCard: AppSetupCardPresenter = {
+  ...privateSourceCard,
+  candidates: [{
+    authMethod: 'oauth2', capabilityCount: null, catalogEntryId: '14141414-1414-4141-8141-141414141414',
+    displayName: 'Gmail', iconUrl: null, trust: 'made', trustLevel: 'nessie',
+    shortDescription: 'Lets the agents you talk to search and read your Gmail, write drafts and organise '
+      + 'messages. Nessie asks you before anything is sent.',
+    integrationPath: '/admin/apps/integrations/google-workspace',
+  }],
+}
+
 const calls: Array<{ body: unknown; path: string }> = []
 let secretSaved = false
 const policyCalls: string[] = []
@@ -165,7 +179,7 @@ const apiClient = {
   get: async (path: string) => {
     if (path === `/api/agent-app-connection-requests/${app.id}`) {
       calls.push({ body: null, path })
-      return connectorView === 'offer' ? privateSourceCard : connectorCard
+      return connectorView === 'offer' ? privateSourceCard : connectorView === 'builtin' ? builtinCard : connectorCard
     }
     if (path === `/api/apps/${connector}`) return { ...connectorApp, connections: secretSaved ? [
       { ...recoveryConnection, id: '33333333-3333-3333-3333-333333333333', status: 'connected' },
@@ -251,9 +265,11 @@ const Fixture = () => {
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider><ApiClientProvider client={apiClient}><BrowserRouter><ToastProvider>
       <main className="min-h-screen bg-[color:var(--bg)] p-4 text-[color:var(--tx)] sm:p-8">
-        {connectorView === 'request' || connectorView === 'ordinary' || connectorView === 'offer' ? <ChannelMessageBody readOnly
+        {connectorView === 'request' || connectorView === 'ordinary' || connectorView === 'offer'
+          || connectorView === 'builtin' ? <ChannelMessageBody readOnly
           message={{ id: app.id, threadId: app.id, role: 'assistant',
-            content: connectorView === 'offer' ? privateSourceReason : 'A read-only connection for your work.',
+            content: connectorView === 'offer' ? privateSourceReason : connectorView === 'builtin' ? builtinReason
+              : 'A read-only connection for your work.',
             attachmentCount: 0, createdAt: '2026-11-16T00:00:00.000Z',
             metadata: connectorView !== 'ordinary' ? { appSetupCard: { card: {
               kind: 'app_connect_request', requestId: app.id, schemaVersion: 1,

@@ -8,6 +8,50 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const directory = process.env.AGENT_STORE_SHOTS_DIR?.trim()
   || resolve(REPO_ROOT, 'e2e/screenshots/owned-catalog')
+const integrationPage = '/admin/apps/integrations/google-workspace'
+const settle = (page) => page.waitForTimeout(300)
+
+/**
+ * A built-in app is found by search like any other, and its every doorway —
+ * the card's action, its title, its page's Connect and a connect link — opens
+ * its connector's Integrations page. Nothing creates a connector account.
+ */
+const checkBuiltinApp = async (page, fixture, viewportName) => {
+  await page.goto(fixture)
+  await page.getByTestId('apps-search-input').fill('Gmail')
+  await page.getByTestId('apps-search-results').waitFor()
+  const card = page.getByTestId('app-card-gmail')
+  await card.waitFor()
+  assert.equal(await card.getByTestId('app-card-open').getAttribute('href'), integrationPage)
+  assert.equal((await card.getByTestId('app-card-action').innerText()).trim(), 'Connect')
+  assert.equal(await card.getByText('Always available').count(), 0)
+  await settle(page)
+  await page.screenshot({ path: resolve(directory, `builtin-${viewportName}-search-gmail.png`), fullPage: true })
+  await card.getByTestId('app-card-action').click()
+  assert.equal(await page.getByTestId('left-to').innerText(), integrationPage)
+
+  await page.goto(`${fixture}&at=/admin/apps/gmail`)
+  await page.getByTestId('app-detail-hero').waitFor()
+  assert.match(await page.getByTestId('app-detail-hero').innerText(), /Made by Nessie/)
+  // Its page says what it does; connecting, accounts and access live on the Integrations page.
+  assert.equal(await page.getByTestId('app-detail-tab-connect').count(), 0)
+  await page.getByTestId('app-detail-cta').click()
+  assert.equal(await page.getByTestId('left-to').innerText(), integrationPage)
+  await page.goto(`${fixture}&at=/admin/apps/gmail%3Fconnect%3Dtrue`)
+  await page.getByTestId('left-to').waitFor()
+  assert.equal(await page.getByTestId('left-to').innerText(), integrationPage)
+  assert.equal(await page.getByRole('dialog').count(), 0)
+
+  // Somebody who already has the Google account sees it connected, with Manage.
+  await page.goto(`${fixture}&viewer=google-connected`)
+  await page.getByTestId('apps-search-input').fill('Gmail')
+  const connected = page.getByTestId('app-card-gmail')
+  await connected.waitFor()
+  assert.equal((await connected.getByTestId('app-card-action').innerText()).trim(), 'Manage')
+  assert.deepEqual(await page.evaluate(() => window.__agentStore.calls
+    .filter((call) => call.path.includes('/connect') || call.path.startsWith('/api/mcp/instances'))), [])
+}
+
 const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: chromiumPath() })
 const results = []
@@ -101,6 +145,7 @@ try {
     assert.deepEqual(await page.evaluate(() => window.__agentStore.calls), [{
       body: {}, method: 'POST', path: '/api/app-connections/a0000000-0000-4000-8000-000000000999/reconnect',
     }], 'Recovery uses the existing account endpoint, never new-account creation')
+    await checkBuiltinApp(page, fixture, viewportName)
     assert.deepEqual(failures, [])
     await context.close()
   }
