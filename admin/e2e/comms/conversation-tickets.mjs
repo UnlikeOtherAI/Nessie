@@ -70,6 +70,8 @@ const createTicketPage = async (width, height, { failFirstDraft = false } = {}) 
   const creates = []
   const tickets = []
   let failNext = failFirstDraft
+  // The ticket dialog's other project reads (fields, labels, iterations, members): none here.
+  await context.route(`**/api/projects/${ids.project}/**`, (route) => json(route, []))
   await context.route('**/api/projects', (route) => json(route, [project]))
   await context.route(`**/api/projects/${ids.project}/boards`, (route) => json(route, [board]))
   await context.route(`**/api/projects/${ids.project}/boards/${ids.board}/types`, (route) => json(route, { types }))
