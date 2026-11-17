@@ -4,7 +4,7 @@ import {
   CommsTicketDraftSchema,
   TaskRecordSchema,
   type CommsTicketDraftInput,
-  type CreateCommsConversationTicket,
+  type CreateCommsConversationTicketInput,
 } from '@nessie/schemas'
 
 import { useMutation } from '../../providers/useContentMutation'
@@ -35,7 +35,7 @@ export const useCreateConversationTicket = (conversationId: string) => {
   const api = useApiClient()
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async (input: CreateCommsConversationTicket) => TaskRecordSchema.parse(
+    mutationFn: async (input: CreateCommsConversationTicketInput) => TaskRecordSchema.parse(
       await api.post(`/api/comms/conversations/${path(conversationId)}/tickets`, input)),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: taskKeys.all })

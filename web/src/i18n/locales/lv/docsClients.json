@@ -124,6 +124,23 @@
       "<strong>Uzdevumi</strong> uzskaita darbības, ko jūsu komanda apsolīja klientam: piezvanīt piektdien, nosūtīt piedāvājumu. Pievienojiet vienu no personas vai uzņēmuma ieraksta ar <strong>Nākamie soļi</strong> vai <strong>Pievienot turpmāko soli</strong>. Filtrējiet pēc <strong>Piešķirts</strong> un <strong>Rādīt</strong> — <strong>Atvērts</strong>, <strong>Nokavēts</strong> vai <strong>Vēsture</strong> — un atveriet uzdevumu, lai <strong>Atzīmēt kā pabeigtu</strong>, izvēlētos jaunu datumu vai iestatītu atgādinājumu."
     ]
   },
+  "tickets": {
+    "title": "Pārvērst sarunu uzdevumā",
+    "text": [
+      "Kad klients ziņo par kļūdu vai lūdz kaut ko, kas jūsu izstrādātājiem jāizveido, izveidojiet uzdevumu tieši no sarunas. Nessie to sagatavo pēc tā, ko rakstījis klients, ievērojot dēļa nesenāko uzdevumu stilu un valodu, un jūs to pārskatāt, pirms kaut kas tiek izveidots."
+    ],
+    "steps": [
+      "Sarunā nospiediet <strong>Vairāk</strong> un izvēlieties <strong>Izveidot uzdevumu</strong>. Lai sāktu no vienas ziņas, atveriet šīs ziņas izvēlni un izvēlieties <strong>Izveidot uzdevumu no šīs ziņas</strong>.",
+      "Uzdevums atveras projektā un dēlī, ko pēdējo reizi izmantojāt, ar aizpildītu nosaukumu, kopsavilkumu, aprakstu, tipu un prioritāti. Ja tam jāatrodas citā dēlī, izvēlieties šo dēli un nospiediet <strong>Izveidot melnrakstu vēlreiz</strong>.",
+      "Atzīmējiet sarunas failus, kuriem jāpievienojas uzdevumam, piemēram, ekrānuzņēmumus. Rindā zem tiem norādīts, kas varēs lasīt uzdevumu.",
+      "Mainiet, ko vēlaties, un nospiediet <strong>Izveidot uzdevumu</strong>."
+    ],
+    "after": [
+      "Uzdevumā redzams <strong>Izveidots no klientu sarunas</strong>, un cilvēkiem, kuri to var lasīt, – <strong>Atvērt sarunu</strong>. Sarunas galvenē uzskaitīti tās uzdevumi.",
+      "Atzīmētie faili tiek nokopēti uzdevumā. Ikviens, kas var atvērt projektu, var lasīt uzdevumu un šos failus pat tad, ja nav piekļuves sarunai.",
+      "Ja DI melnraksts nav pieejams vai jūsu komandai vairs nav kredītu, uzrakstiet uzdevumu pats tajā pašā dialogā. Uzdevuma izveide nemaksā neko."
+    ]
+  },
   "words": {
     "title": "Ko nozīmē vārdi",
     "terms": [

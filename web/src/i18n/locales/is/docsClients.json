@@ -124,6 +124,23 @@
       "<strong>Verkefni</strong> listar aðgerðirnar sem teymið þitt lofaði viðskiptavini: hringja til baka á föstudag, senda tilboðið. Bættu einni við úr skrá einstaklings eða fyrirtækis með <strong>Næstu skref</strong> eða <strong>Bæta við eftirfylgni</strong>. Sía eftir <strong>Úthlutað til</strong> og <strong>Sýna</strong> — <strong>Opið</strong>, <strong>Á tíma</strong> eða <strong>Saga</strong> — og opnaðu verkefni til að <strong>Merkja lokið</strong>, velja nýja dagsetningu eða setja áminningu."
     ]
   },
+  "tickets": {
+    "title": "Breyttu samtali í miða",
+    "text": [
+      "Þegar viðskiptavinur tilkynnir villu eða biður um eitthvað sem forritarar þurfa að smíða, búðu til miða beint úr samtalinu. Nessie semur drög úr því sem viðskiptavinurinn skrifaði, í stíl og á tungumáli nýlegra miða á borðinu, og þú yfirfarir þau áður en nokkuð er búið til."
+    ],
+    "steps": [
+      "Í samtalinu skaltu ýta á <strong>Meira</strong> og velja <strong>Búa til miða</strong>. Til að byrja út frá einum skilaboðum skaltu opna valmynd þeirra og velja <strong>Búa til miða úr þessum skilaboðum</strong>.",
+      "Miðinn opnast í verkefninu og á borðinu sem þú notaðir síðast, með titli, samantekt, lýsingu, gerð og forgangi útfylltum. Ef hann á heima á öðru borði skaltu velja það borð og ýta á <strong>Semja drög aftur</strong>.",
+      "Hakaðu við skrárnar úr samtalinu sem eiga að fylgja miðanum, til dæmis skjámyndir. Línan fyrir neðan þær segir hver getur lesið miðann.",
+      "Breyttu því sem þú vilt og ýttu á <strong>Búa til verkefni</strong>."
+    ],
+    "after": [
+      "Miðinn sýnir <strong>Búið til úr Clients-samtali</strong>, með <strong>Opna samtal</strong> fyrir fólk sem getur lesið það. Samtalið sýnir miðana sína undir hausnum.",
+      "Hakaðar skrár eru afritaðar í miðann. Allir sem geta opnað verkefnið geta lesið miðann og þessar skrár, jafnvel án aðgangs að samtalinu.",
+      "Ef gervigreindardrögin eru ekki tiltæk eða liðið þitt á enga inneign eftir skaltu skrifa miðann sjálf/ur í sama glugga. Það kostar ekkert að búa hann til."
+    ]
+  },
   "words": {
     "title": "Hvað orðin þýða",
     "terms": [

@@ -75,6 +75,8 @@ export const CreateCommsConversationTicketSchema = z.object({
   span: CommsTicketMessageSpanSchema.optional(),
 }).strict()
 export type CreateCommsConversationTicket = z.infer<typeof CreateCommsConversationTicketSchema>
+/** What a client sends: dates as ISO strings, before the server coerces them. */
+export type CreateCommsConversationTicketInput = z.input<typeof CreateCommsConversationTicketSchema>
 
 export const CommsConversationTicketSchema = z.object({
   taskId: z.string().uuid(),
