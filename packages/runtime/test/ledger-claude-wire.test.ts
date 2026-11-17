@@ -3,6 +3,7 @@ import test, { beforeEach } from 'node:test'
 
 import { ledgerAgentEndpoint } from '../src/inference/connectors/ledger-openai.js'
 import { createInferenceService } from '../src/inference/service.js'
+import type { ProviderWireReceipt } from '../src/inference/connectors/provider-wire.js'
 import type { ModelProviderConfig, ProviderStreamEvent } from '../src/inference/types.js'
 import { mockInferenceTransport } from './mock-inference-transport.js'
 
@@ -89,6 +90,9 @@ test('a Claude turn goes to Ledger as Messages, with effort, a forced choice mad
   assert.equal(next.value.toolCalls[0]?.toolName, 'get_weather')
   assert.deepEqual(next.value.toolCalls[0]?.arguments, { city: 'Prague' })
   assert.equal(next.value.finishReason, 'tool-call')
+  assert.equal(next.value.invocations.length, 1)
+  const receipt = next.value.invocations[0]?.metadata?.providerWire as ProviderWireReceipt | undefined
+  assert.equal(receipt?.reasoningEffort, 'xhigh')
 })
 
 test('an agent at effort none runs Claude at low, and the admitted output capacity is the limit', async (t) => {
@@ -102,4 +106,7 @@ test('an agent at effort none runs Claude at low, and the admitted output capaci
   assert.equal(result.outputText, 'Hi.')
   assert.equal(calls[0]?.body.max_tokens, 32_000)
   assert.deepEqual(calls[0]?.body.output_config, { effort: 'low' })
+  assert.equal(result.invocations.length, 1)
+  const receipt = result.invocations[0]?.metadata?.providerWire as ProviderWireReceipt | undefined
+  assert.equal(receipt?.reasoningEffort, 'low')
 })

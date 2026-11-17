@@ -156,6 +156,7 @@
     ],
     "notes": [
       "Je kiest een niveau, nooit een model op naam. De mensen die Nessie beheren kiezen welk model achter elk niveau zit en hoe hard het denkt. Wanneer ze dat wijzigen, gebruikt je agent het nieuwe model vanaf zijn volgende uitvoering.",
+      "Claude kan ook bij de laagste instelling voor redeneerinspanning nog nadenken.",
       "De modellen achter de niveaus hangen ook af van waar je organisatie haar modellen laat draaien; zie <residency>Waar de modellen van je organisatie draaien</residency>.",
       "Om een agent te laten draaien op een AI-abonnement dat je al betaalt, koppel je hem onder <strong>Gekoppelde accounts</strong>. Een agent kan ook draaien op een model op je eigen computer; zie <localModels>AI-modellen op je eigen computers</localModels>.",
       "Als er geen model is ingesteld voor waar de modellen van je team mogen draaien, zegt het modelveld dat. Kies een van je eigen modellen, of vraag een eigenaar of beheerder om te wijzigen waar modellen draaien.",

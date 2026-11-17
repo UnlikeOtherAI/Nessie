@@ -21,8 +21,8 @@ import {
   normalizeAnthropicFinishReason,
   type AnthropicMessagesResponse,
   usageFromAnthropic,
-} from './kimi-anthropic-protocol.js'
-import { toAnthropicPayload } from './kimi-messages.js'
+} from './anthropic-protocol.js'
+import { toAnthropicPayload } from './anthropic-messages.js'
 import { createBaseSnapshot } from './model-capabilities.js'
 import { isLedgerEndpoint } from '../../ledger-identity.js'
 import { inferenceTransport } from '../inference-transport.js'
@@ -161,7 +161,7 @@ export const createKimiConnector = (
       const startedAt = Date.now()
       const model = resolveChatModel(request.model)
       const payload = toAnthropicPayload(request.messages, request.tools, {
-        cache: Boolean(request.promptCacheKey),
+        cache: Boolean(request.promptCacheKey), replayReasoning: true,
       })
 
       try {
@@ -228,7 +228,7 @@ export const createKimiConnector = (
       const startedAt = Date.now()
       const model = resolveChatModel(request.model)
       const payload = toAnthropicPayload(request.messages, request.tools, {
-        cache: Boolean(request.promptCacheKey),
+        cache: Boolean(request.promptCacheKey), replayReasoning: true,
       })
 
       try {

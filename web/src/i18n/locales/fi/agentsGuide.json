@@ -156,6 +156,7 @@
     ],
     "notes": [
       "Valitset tason, et koskaan mallia nimeltä. Nessieä käyttävät ihmiset valitsevat kunkin tason takana olevan mallin ja sen, kuinka paljon se ajattelee. Kun he muuttavat sitä, agenttisi käyttää uutta mallia seuraavasta ajostaan alkaen.",
+      "Claude voi ajatella myös silloin, kun päättelypanos on asetettu pienimmilleen.",
       "Tasojen takana olevat mallit riippuvat myös siitä, missä organisaatiosi sallii mallien toimia; katso <residency>Missä organisaatiosi mallit toimivat</residency>.",
       "Agentin ajamiseksi tekoälytilauksella, jonka jo maksat, yhdistä se kohdassa <strong>Yhdistetyt tilit</strong>. Agentti voi myös käyttää mallia omalla tietokoneellasi; katso <localModels>tekoälymallit omilla tietokoneilla</localModels>.",
       "Jos mallia ei ole asetettu sille, missä tiimin mallit saavat toimia, mallikenttä kertoo sen. Valitse yksi omista malleistasi tai pyydä omistajaa tai ylläpitäjää muuttamaan, missä mallit toimivat.",

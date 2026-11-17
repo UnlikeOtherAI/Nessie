@@ -156,6 +156,7 @@
     ],
     "notes": [
       "Scegli un livello, mai un modello per nome. Chi gestisce Nessie sceglie il modello dietro ciascun livello e quanto a fondo ragiona. Quando lo cambiano, il tuo agente usa il nuovo modello dalla sua esecuzione successiva.",
+      "Claude può comunque ragionare anche con l’impegno di ragionamento impostato al minimo.",
       "I modelli dietro i livelli dipendono anche da dove la tua organizzazione consente l’esecuzione dei modelli; vedi <residency>Dove girano i modelli dell’organizzazione</residency>.",
       "Per far girare un agente su un piano IA che paghi già, collegalo in <strong>Account collegati</strong>. Un agente può anche girare su un modello presente sul tuo computer; vedi <localModels>modelli IA sui tuoi computer</localModels>.",
       "Se per il luogo in cui possono girare i modelli del tuo team non è configurato alcun modello, il campo modello lo indica. Scegli uno dei tuoi modelli, oppure chiedi a un proprietario o amministratore di cambiare dove girano i modelli.",

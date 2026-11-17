@@ -156,6 +156,7 @@
     ],
     "notes": [
       "Vous choisissez un niveau, jamais un modèle par son nom. Les personnes qui exploitent Nessie choisissent le modèle derrière chaque niveau et son niveau de réflexion. Lorsqu’elles le changent, votre agent utilise le nouveau modèle à partir de sa prochaine exécution.",
+      "Claude peut encore réfléchir au niveau d’effort de raisonnement le plus bas.",
       "Les modèles derrière les niveaux dépendent aussi de l’endroit où votre organisation autorise ses modèles à fonctionner ; voir <residency>Où fonctionnent les modèles de votre organisation</residency>.",
       "Pour faire fonctionner un agent avec une offre d’IA que vous payez déjà, reliez-la dans <strong>Comptes connectés</strong>. Un agent peut aussi fonctionner avec un modèle installé sur votre propre ordinateur ; voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>.",
       "Si aucun modèle n’est configuré pour l’endroit où les modèles de votre équipe peuvent fonctionner, le champ de modèle l’indique. Choisissez l’un de vos propres modèles, ou demandez à un propriétaire ou administrateur de modifier l’endroit où les modèles fonctionnent.",

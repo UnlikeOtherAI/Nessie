@@ -59,7 +59,7 @@ invariant and points here; **this file is the rule**.
    and `max`, which it would reject. The only per-model
    discovery in the estate is Ollama's `thinking` capability flag from
    `/api/show`, which decides whether `think` is sent at all.
-   **`none` is the off switch**: DeepSeek gets `thinking.type: disabled`,
+   **`none` requests the off switch where the provider supports it.** On the current Claude wire it uses `low`; elsewhere: DeepSeek gets `thinking.type: disabled`,
    DashScope `enable_thinking: false`, Ollama `think: false`, Codex no
    `reasoning` object, and no dialect ever sends the literal `none` as an
    effort, because OpenAI's older reasoning models reject it — except Mistral,
