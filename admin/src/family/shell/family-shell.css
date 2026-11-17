@@ -168,6 +168,8 @@
 /* The header block closes with no rule: the paper is the edge. */
 .family-page > header { border-bottom-color: transparent; }
 .family-page > header h1 { font-weight: 800; letter-spacing: -0.02em; }
+/* A root has no Back, so the empty leading lane takes no room beside the title. */
+.family-page > header .page-header-leading:empty { display: none; }
 
 .family-page-body {
   display: flex;
