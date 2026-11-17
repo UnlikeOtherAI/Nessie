@@ -1285,7 +1285,7 @@
   },
   "portraits": {
     "title": "Agent portraits",
-    "description": "Every agent’s portrait is drawn in one style. Each agent keeps its own background color and holds a small prop that hints at its job.",
+    "description": "Portraits are drawn in the style chosen here, unless someone picks another for a single portrait. Each agent keeps its own background color and holds a small prop that hints at its job.",
     "teamTitle": "Style for {{team}}",
     "teamDescription": "Portraits drawn for {{team}}’s agents use this style.",
     "teamInherits": "{{team}} uses the organization’s style until it chooses its own.",
@@ -1328,7 +1328,7 @@
     "saveFailed": "The portrait style could not be saved.",
     "organisation": {
       "title": "For the whole organization",
-      "description": "The style every team starts with. A team’s own choice wins unless you lock this one.",
+      "description": "The style every team starts with. A team’s own choice wins unless “Same style for every team” is on.",
       "style": "Organization style",
       "none": "None chosen",
       "lock": "Same style for every team",
@@ -1361,13 +1361,15 @@
       "action_few": "Redraw {{count}} portraits",
       "action_many": "Redraw {{count}} portraits",
       "action_other": "Redraw {{count}} portraits",
-      "started": "Redrawing {{count}} portraits. Each one changes when its drawing is finished.",
-      "started_one": "Redrawing {{count}} portrait. It changes when the drawing is finished.",
-      "started_few": "Redrawing {{count}} portraits. Each one changes when its drawing is finished.",
-      "started_many": "Redrawing {{count}} portraits. Each one changes when its drawing is finished.",
-      "started_other": "Redrawing {{count}} portraits. Each one changes when its drawing is finished.",
+      "started": "Redrawing. {{count}} portraits left; each one changes when its drawing is finished.",
+      "started_one": "Redrawing. {{count}} portrait left; it changes when its drawing is finished.",
+      "started_few": "Redrawing. {{count}} portraits left; each one changes when its drawing is finished.",
+      "started_many": "Redrawing. {{count}} portraits left; each one changes when its drawing is finished.",
+      "started_other": "Redrawing. {{count}} portraits left; each one changes when its drawing is finished.",
       "starting": "Starting…",
       "failed": "The redraw could not be started. Try again."
-    }
+    },
+    "teamLocked": "Every team uses the organization’s style.",
+    "lockedAbove": "The organization’s style applies to every team. Turn off “Same style for every team” below to let {{team}} choose."
   }
 }

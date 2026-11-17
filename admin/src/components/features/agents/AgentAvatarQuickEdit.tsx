@@ -216,7 +216,9 @@ export const AgentAvatarQuickEdit = ({
                       value={oneOff ?? ''}
                     >
                       <option value="">
-                        {t(styleSetting?.setAtScope === 'user' ? 'avatar.ownStyleOption' : 'avatar.teamStyleOption', {
+                        {t(styleSetting?.setAtScope === 'user' ? 'avatar.ownStyleOption'
+                          : styleSetting?.setAtScope === 'organization' ? 'avatar.organisationStyleOption'
+                            : 'avatar.teamStyleOption', {
                           style: portraitStyleName(styleInForce, settingsT),
                         })}
                       </option>
@@ -227,7 +229,7 @@ export const AgentAvatarQuickEdit = ({
                   </FormField>
                 </ScopedSettingGate>
                 <p className="text-xs text-[color:var(--tx3)]">
-                  {styleLocked ? null : <>{t('avatar.oneOffHelp')}{' '}</>}
+                  {t(styleLocked ? 'avatar.lockedHelp' : 'avatar.oneOffHelp')}{' '}
                   <button
                     className="text-[color:var(--lnk)] hover:underline"
                     onClick={openPortraitSettings}

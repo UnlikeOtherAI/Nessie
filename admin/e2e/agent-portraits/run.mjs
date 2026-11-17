@@ -51,7 +51,7 @@ const SCREENS = [
   {
     act: async (page) => {
       await page.getByRole('button', { name: 'Redraw 8 portraits' }).click()
-      await page.getByText('Redrawing 8 portraits.').waitFor()
+      await page.getByText('Redrawing. 8 portraits left').waitFor()
     },
     headline: '8 portraits are not in this style yet.', name: 'redraw-started',
     query: 'style=woodland-guides&setat=team&redraw=3,5,2',
@@ -63,7 +63,7 @@ const SCREENS = [
       assert.equal(await page.locator('.portrait-style-choices').evaluate((node) => Boolean(node.closest('[inert]'))),
         true, 'a locked team cannot press a style')
     },
-    headline: 'This is set at the organisation level', name: 'picker-locked-by-organisation',
+    headline: 'Turn off “Same style for every team” below to let Product choose.', name: 'picker-locked-by-organisation',
     query: 'org=little-nessies&orglock=1',
   },
   {

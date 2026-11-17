@@ -134,8 +134,10 @@
     "teamStyleOption": "Style de l’équipe : {{style}}",
     "ownStyleOption": "Votre style enregistré : {{style}}",
     "oneOffHelp": "Un autre style ne s’applique qu’à ce portrait.",
-    "openTeamStyle": "Voir le style de l’équipe",
-    "costNote": "Chaque dessin est facturé à votre équipe. Importer une image est gratuit."
+    "openTeamStyle": "Réglages du style de portrait",
+    "costNote": "Chaque dessin est facturé à votre équipe. Importer une image est gratuit.",
+    "organisationStyleOption": "Style de l’organisation : {{style}}",
+    "lockedHelp": "Les nouveaux portraits sont dessinés dans ce style."
   },
   "documents": {
     "projectedReadOnly": "Les fichiers requis de cet agent fourni par l’application sont gérés dans le code et en lecture seule.",

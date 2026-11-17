@@ -134,8 +134,10 @@
     "teamStyleOption": "Teamstil: {{style}}",
     "ownStyleOption": "Ihr gespeicherter Stil: {{style}}",
     "oneOffHelp": "Ein anderer Stil gilt nur für dieses Porträt.",
-    "openTeamStyle": "Stil des Teams ansehen",
-    "costNote": "Jede Zeichnung wird Ihrem Team berechnet. Ein Bild hochzuladen ist kostenlos."
+    "openTeamStyle": "Einstellungen zum Porträtstil",
+    "costNote": "Jede Zeichnung wird Ihrem Team berechnet. Ein Bild hochzuladen ist kostenlos.",
+    "organisationStyleOption": "Stil der Organisation: {{style}}",
+    "lockedHelp": "Neue Porträts werden in diesem Stil gezeichnet."
   },
   "documents": {
     "projectedReadOnly": "Die erforderlichen Dateien dieses von der App bereitgestellten Agenten sind codeverwaltet und schreibgeschützt.",

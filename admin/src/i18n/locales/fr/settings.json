@@ -1285,7 +1285,7 @@
   },
   "portraits": {
     "title": "Portraits des agents",
-    "description": "Le portrait de chaque agent est dessiné dans un même style. Chaque agent garde sa propre couleur de fond et tient un petit accessoire qui évoque son travail.",
+    "description": "Les portraits sont dessinés dans le style choisi ici, sauf si quelqu’un en choisit un autre pour un seul portrait. Chaque agent garde sa propre couleur de fond et tient un petit accessoire qui évoque son travail.",
     "teamTitle": "Style pour {{team}}",
     "teamDescription": "Les portraits des agents de {{team}} sont dessinés dans ce style.",
     "teamInherits": "{{team}} utilise le style de l’organisation tant qu’elle n’a pas choisi le sien.",
@@ -1328,7 +1328,7 @@
     "saveFailed": "Le style de portrait n’a pas pu être enregistré.",
     "organisation": {
       "title": "Pour toute l’organisation",
-      "description": "Le style de départ de chaque équipe. Le choix d’une équipe l’emporte, sauf si vous verrouillez celui-ci.",
+      "description": "Le style de départ de chaque équipe. Le choix d’une équipe l’emporte, sauf si « Le même style pour toutes les équipes » est activé.",
       "style": "Style de l’organisation",
       "none": "Aucun choisi",
       "lock": "Le même style pour toutes les équipes",
@@ -1361,13 +1361,15 @@
       "action_few": "Redessiner {{count}} portraits",
       "action_many": "Redessiner {{count}} portraits",
       "action_other": "Redessiner {{count}} portraits",
-      "started": "{{count}} portraits sont en cours de dessin. Chacun changera une fois son dessin terminé.",
-      "started_one": "{{count}} portrait est en cours de dessin. Il changera une fois le dessin terminé.",
-      "started_few": "{{count}} portraits sont en cours de dessin. Chacun changera une fois son dessin terminé.",
-      "started_many": "{{count}} portraits sont en cours de dessin. Chacun changera une fois son dessin terminé.",
-      "started_other": "{{count}} portraits sont en cours de dessin. Chacun changera une fois son dessin terminé.",
+      "started": "Nouveau dessin en cours. Il reste {{count}} portraits ; chacun changera une fois son dessin terminé.",
+      "started_one": "Nouveau dessin en cours. Il reste {{count}} portrait ; il changera une fois son dessin terminé.",
+      "started_few": "Nouveau dessin en cours. Il reste {{count}} portraits ; chacun changera une fois son dessin terminé.",
+      "started_many": "Nouveau dessin en cours. Il reste {{count}} portraits ; chacun changera une fois son dessin terminé.",
+      "started_other": "Nouveau dessin en cours. Il reste {{count}} portraits ; chacun changera une fois son dessin terminé.",
       "starting": "Démarrage…",
       "failed": "Le nouveau dessin n’a pas pu démarrer. Réessayez."
-    }
+    },
+    "teamLocked": "Toutes les équipes utilisent le style de l’organisation.",
+    "lockedAbove": "Le style de l’organisation s’applique à toutes les équipes. Désactivez « Le même style pour toutes les équipes » ci-dessous pour laisser {{team}} choisir."
   }
 }

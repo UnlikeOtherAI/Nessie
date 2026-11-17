@@ -62,7 +62,7 @@ export const PortraitStyleChoices = ({ label, onChoose, value }: {
             ))}
           </span>
           <span className="portrait-style-name">
-            <span className="min-w-0 truncate">{t(`portraits.styles.${choice}.name`)}</span>
+            <span className="min-w-0">{t(`portraits.styles.${choice}.name`)}</span>
             {value === choice ? <Icon className="portrait-style-check" name="check" size="sm" /> : null}
           </span>
           <span className="portrait-style-hint">{t(`portraits.styles.${choice}.hint`)}</span>

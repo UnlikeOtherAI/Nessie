@@ -1285,7 +1285,7 @@
   },
   "portraits": {
     "title": "Ritratti degli agenti",
-    "description": "Il ritratto di ogni agente è disegnato in un unico stile. Ogni agente mantiene il proprio colore di sfondo e tiene un piccolo oggetto che suggerisce il suo lavoro.",
+    "description": "I ritratti sono disegnati nello stile scelto qui, a meno che qualcuno ne scelga un altro per un singolo ritratto. Ogni agente mantiene il proprio colore di sfondo e tiene un piccolo oggetto che suggerisce il suo lavoro.",
     "teamTitle": "Stile per {{team}}",
     "teamDescription": "I ritratti degli agenti di {{team}} sono disegnati in questo stile.",
     "teamInherits": "{{team}} usa lo stile dell’organizzazione finché non sceglie il proprio.",
@@ -1328,7 +1328,7 @@
     "saveFailed": "Non è stato possibile salvare lo stile dei ritratti.",
     "organisation": {
       "title": "Per tutta l’organizzazione",
-      "description": "Lo stile da cui parte ogni team. La scelta di un team prevale, a meno che tu non blocchi questo.",
+      "description": "Lo stile da cui parte ogni team. La scelta di un team prevale, a meno che «Lo stesso stile per tutti i team» sia attivo.",
       "style": "Stile dell’organizzazione",
       "none": "Nessuno scelto",
       "lock": "Lo stesso stile per tutti i team",
@@ -1361,13 +1361,15 @@
       "action_few": "Ridisegna {{count}} ritratti",
       "action_many": "Ridisegna {{count}} ritratti",
       "action_other": "Ridisegna {{count}} ritratti",
-      "started": "Ridisegno di {{count}} ritratti in corso. Ognuno cambierà quando il suo disegno sarà finito.",
-      "started_one": "Ridisegno di {{count}} ritratto in corso. Cambierà quando il disegno sarà finito.",
-      "started_few": "Ridisegno di {{count}} ritratti in corso. Ognuno cambierà quando il suo disegno sarà finito.",
-      "started_many": "Ridisegno di {{count}} ritratti in corso. Ognuno cambierà quando il suo disegno sarà finito.",
-      "started_other": "Ridisegno di {{count}} ritratti in corso. Ognuno cambierà quando il suo disegno sarà finito.",
+      "started": "Ridisegno in corso. Restano {{count}} ritratti; ognuno cambierà quando il suo disegno sarà finito.",
+      "started_one": "Ridisegno in corso. Resta {{count}} ritratto; cambierà quando il suo disegno sarà finito.",
+      "started_few": "Ridisegno in corso. Restano {{count}} ritratti; ognuno cambierà quando il suo disegno sarà finito.",
+      "started_many": "Ridisegno in corso. Restano {{count}} ritratti; ognuno cambierà quando il suo disegno sarà finito.",
+      "started_other": "Ridisegno in corso. Restano {{count}} ritratti; ognuno cambierà quando il suo disegno sarà finito.",
       "starting": "Avvio…",
       "failed": "Non è stato possibile avviare il ridisegno. Riprova."
-    }
+    },
+    "teamLocked": "Tutti i team usano lo stile dell’organizzazione.",
+    "lockedAbove": "Lo stile dell’organizzazione vale per tutti i team. Disattiva qui sotto «Lo stesso stile per tutti i team» per lasciar scegliere {{team}}."
   }
 }
