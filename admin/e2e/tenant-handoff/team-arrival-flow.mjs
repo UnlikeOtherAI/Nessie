@@ -9,15 +9,21 @@ import { createAdminProxy } from './admin-proxy.mjs'
 // on the shared entry, no handoff minted or redeemed, no team or address read.
 //
 // `team-arrival` signs in at the product's own address. `team-arrival-return`
-// starts signed out on a team screen and comes back to that screen.
-// `team-arrival-fallback` is a sign-in that resolved no team (or an identity
-// service that does not know the template): the code returns to the shared
-// entry on the redirect that was asked for, and the existing chain completes it.
+// starts signed out on a team screen, whose Sign in opens the provider itself,
+// and comes back to that screen: one sign-in page, none on the shared entry.
+// `team-arrival-held` is the same press in a browser that already holds a
+// signed-in account, which goes through the shared entry so that sign-in can
+// be carried over. `team-arrival-fallback` is a sign-in that resolved no team
+// (or an identity service that does not know the template): the code returns
+// to the shared entry on the redirect that was asked for, and the existing
+// chain completes it.
 //
 // With NESSIE_TENANT_RECOVERY_BEFORE=1 the same journeys run the base client's
 // path, which finishes on the shared entry and hands the session over, so the
-// two can be compared.
-export const TEAM_ARRIVAL_SCENARIOS = ['team-arrival', 'team-arrival-return', 'team-arrival-fallback']
+// two can be compared. NESSIE_TENANT_DOOR_BEFORE=1 runs `team-arrival-return`
+// against a client whose door still goes to the shared entry first.
+export const TEAM_ARRIVAL_SCENARIOS = ['team-arrival', 'team-arrival-return', 'team-arrival-held',
+  'team-arrival-fallback']
 
 const APP = 'https://nessie.test'
 const TENANT = 'https://acme.nessie.test'
@@ -36,7 +42,10 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
   // The code comes back to the shared entry, which exchanges it and hands the session over.
   const shared = before || scenario === 'team-arrival-fallback'
   const asksFor = before ? `${APP}/login` : ARRIVAL_REDIRECT
-  const returning = scenario === 'team-arrival-return'
+  const held = scenario === 'team-arrival-held'
+  const returning = scenario === 'team-arrival-return' || held
+  // A signed-out press on the team's own door opens the provider from there.
+  const direct = returning && !held && !before && process.env.NESSIE_TENANT_DOOR_BEFORE !== '1'
   const asked = `/design/projects/${ids.delivery}/board`
   const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, locale: 'en-GB' })
   const fixture = createSidebarMenuFixtures({ session: (me) => ({
@@ -88,6 +97,9 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
         counts.authorize += 1
         assert.equal(url.searchParams.get('redirectUri'), asksFor, 'the browser asks to finish on a team address')
         assert.equal(url.searchParams.get('organizationId'), returning ? TARGET.organizationId : null)
+        assert.equal(url.searchParams.get('teamHint'), direct ? 'design' : null,
+          'the team the address names is the team asked for')
+        assert.equal(headers.origin, direct ? TENANT : APP)
         return json(route, { authorizeUrl: `${PROVIDER}/signin?state=${url.searchParams.get('state')}` })
       }
       if (path === '/api/auth/session') {
@@ -128,6 +140,10 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
         return json(route, session(exchangedSlot, {
           tenantTeam: { externalOrgId: TARGET.organizationId, externalTeamId: TARGET.teamId }, tenantTeamPath: '/design' }))
       }
+      if (path === '/api/auth/accounts' && held) return json(route, { accounts: [{
+        slot: 'fedcba9876543210', user: fixture.me().user, auth: { providerId: 'uoa', providerType: 'uoa' },
+        context: fixture.me().context,
+      }] })
       if (path === '/api/hosts/resolve') {
         return json(route, url.searchParams.get('host') === 'nessie.test'
           ? { kind: null, teamHostBaseDomain: 'nessie.test', signInOrigin: APP }
@@ -168,14 +184,27 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
   const pendingCopies = async () => (await context.cookies()).filter(({ name }) => name.startsWith('__Secure-nessie_signin_'))
   try {
     if (returning) {
-      // Signed out on a team screen: the team's own door, then the shared entry.
+      // Signed out on a team screen: the team's own door.
       await page.goto(`${TENANT}${asked}`)
+      await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+      await page.screenshot({ path: resolve(shots, `${scenario}-door-${width}.png`) })
+      const door = documents.length
       await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+      if (direct) {
+        await page.waitForURL((url) => url.origin === PROVIDER)
+        assert.deepEqual(documents.slice(door), [`${PROVIDER}/signin`],
+          'the door opens the provider, and nothing between')
+      }
     } else {
       await page.goto(`${APP}/login`)
     }
-    await page.getByRole('button', { name: 'Get in', exact: true }).click()
+    if (!direct) {
+      await page.getByRole('button', { name: 'Get in', exact: true }).waitFor()
+      if (returning) await page.screenshot({ path: resolve(shots, `${scenario}-shared-entry-${width}.png`) })
+      await page.getByRole('button', { name: 'Get in', exact: true }).click()
+    }
     await page.waitForURL((url) => url.origin === PROVIDER)
+    await page.screenshot({ path: resolve(shots, `${scenario}-provider-${width}.png`) })
     const [copy] = await pendingCopies()
     if (!before) {
       assert.ok(copy, 'the pending sign-in travels with the browser')

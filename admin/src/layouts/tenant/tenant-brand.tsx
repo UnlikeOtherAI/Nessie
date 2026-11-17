@@ -1,24 +1,32 @@
-import { useMemo, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SignInSurface } from '@nessie/sign-in-surface'
 import { SignInHeadline } from '../../components/primitives/SignInHeadline'
 import { IdentityTile } from '../../components/primitives/IdentityTile'
 import { teamDirectoryImageUrl } from '../../lib/team-avatar'
+import { useSignedInAccounts } from '../../facades/auth/accounts'
+import { useAuthProviders } from '../../facades/auth/hooks'
 import type { TenantOrganisation } from '../../facades/team/tenant-host'
+import { clearPendingExternalAuth } from '../../lib/pkce'
 import { ADD_ACCOUNT_LOGIN_PATH } from '../../lib/signed-in-accounts'
+import { startTenantEntrySignIn } from '../../lib/tenant-entry-sign-in'
 import { TEAM_CHOOSER_INTENT, TENANT_RETURN_PARAM } from '../../lib/tenant-return'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useTheme } from '../../providers/ThemeProvider'
 
 /** The tenant keeps its own identity on the shared slogan-style sign-in template. */
 
 /**
- * Send somebody to sign in, and bring them back to the address they opened.
+ * Send somebody to the shared entry to sign in, and bring them back to the
+ * address they opened.
  *
- * Sign-in cannot start on the tenant hostname itself: UOA matches OAuth
- * redirect URLs byte-for-byte and tenant hostnames are created at runtime, so
- * they can never be registered targets. The visitor goes to the product's
- * canonical origin and returns here afterwards, which is why `return` carries
- * the full current URL rather than just a path.
+ * A signed-out person's ordinary sign-in starts on the tenant's own address
+ * (`TenantEntrySignIn`). This is every other way in, and what that one falls
+ * back to: a registered redirect has to be on the product's canonical origin
+ * (UOA matches redirect URLs byte-for-byte and tenant hostnames are created
+ * at runtime), so the visitor goes there and returns here afterwards, which
+ * is why `return` carries the full current URL rather than just a path.
  */
 export const startTenantSignIn = (signInOrigin: string | null, returnToTenant = true, chooseTeam = false): void => {
   const target = signInOrigin?.replace(/\/+$/, '')
@@ -73,6 +81,79 @@ export const TenantSignInButton = ({ signInOrigin, returnToTenant = true, choose
       type="button"
     >
       {t(chooseTeam ? 'tenantPortal.chooseOrCreateTeam' : 'tenantPortal.signIn')}
+    </button>
+  )
+}
+
+/**
+ * The way in on a tenant's own address for somebody who is signed out.
+ *
+ * It starts the sign-in from this address: the provider opens at once, told
+ * which organisation the address belongs to and which team its path names,
+ * and delivers its code back to that team's address. The shared entry is not
+ * shown in between; it only asked for a second press of the same decision.
+ *
+ * The shared entry is still the way in when this address does not start the
+ * sign-in itself (`startTenantEntrySignIn`: no single provider to open, or an
+ * account this browser already holds, which is carried over rather than
+ * signed in a second time), when the session the API refused has to pick
+ * another account there, and when the launch fails.
+ */
+export const TenantEntrySignIn = ({ organisation, signInOrigin }: {
+  organisation: TenantOrganisation
+  signInOrigin: string | null
+}) => {
+  const { t } = useTranslation('shell')
+  const { t: authT } = useTranslation('auth')
+  const { signInTheme } = useTheme()
+  const { sessionState, signedOutReason } = useAuthSession()
+  const refused = signedOutReason !== null && signedOutReason !== 'device-signed-out'
+  const startsHere = sessionState === 'unauthenticated' && !refused
+  // Both are asked for while the page is read, so the press does not wait on them.
+  const providers = useAuthProviders({ enabled: startsHere })
+  const accounts = useSignedInAccounts({ enabled: startsHere })
+  const [launching, setLaunching] = useState(false)
+
+  useEffect(() => {
+    // Back from the provider restores this document as it was left, still
+    // saying it is signing in. Coming back is a cancellation, as on the
+    // shared entry's sign-in screen.
+    const cancelReturnedSignIn = (event: PageTransitionEvent): void => {
+      if (!event.persisted) return
+      clearPendingExternalAuth()
+      setLaunching(false)
+    }
+    window.addEventListener('pageshow', cancelReturnedSignIn)
+    return () => window.removeEventListener('pageshow', cancelReturnedSignIn)
+  }, [])
+
+  const signIn = async (): Promise<void> => {
+    if (!startsHere) { startTenantSignIn(signInOrigin); return }
+    setLaunching(true)
+    try {
+      const [offered, held] = await Promise.all([
+        providers.data ?? providers.refetch().then((read) => read.data),
+        accounts.data ?? accounts.refetch().then((read) => read.data),
+      ])
+      // An answer that did not arrive decides nothing here; the shared entry does.
+      if (offered && held && await startTenantEntrySignIn({
+        organizationId: organisation.externalOrgId, providers: offered, signedInAccounts: held.length,
+        theme: signInTheme,
+      })) return
+    } catch {
+      // Whatever stopped this address starting it, the shared entry still can.
+    }
+    startTenantSignIn(signInOrigin)
+  }
+
+  return (
+    <button
+      className="signin-cta signin-cta-primary"
+      disabled={launching}
+      onClick={() => void signIn()}
+      type="button"
+    >
+      {launching ? authT('login.signingIn') : t('tenantPortal.signIn')}
     </button>
   )
 }

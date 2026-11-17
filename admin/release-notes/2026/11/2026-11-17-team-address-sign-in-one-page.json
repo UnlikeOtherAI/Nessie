@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "One sign-in page on a team's address",
+  "changes": [
+    "Signed out on a team's or an organisation's own address, pressing Sign in now opens the sign-in provider directly. It used to open nessie.works/login first, which showed a second, almost identical page with a Get in button.",
+    "The provider is told which team the address names, so a member of that team is taken into it without being asked to choose, and comes back to the screen they opened.",
+    "A browser that is already signed in to an account still goes through nessie.works, so that sign-in is carried over instead of being replaced by a second one."
+  ]
+}

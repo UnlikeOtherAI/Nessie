@@ -43,6 +43,9 @@ const clean = (value: unknown, max = MAX_FIELD_LENGTH): value is string =>
 
 const optional = (value: unknown): boolean => value === undefined || clean(value)
 
+/** Whether an address is one the record can carry as its return. */
+export const fitsPortableSignIn = (value: string): boolean => clean(value)
+
 const isHostLabel = (value: string): boolean => /^[a-z0-9.-]{1,253}$/.test(value)
 
 const cookieName = (state: string): string => `${COOKIE_PREFIX}${state.slice(0, 32)}`

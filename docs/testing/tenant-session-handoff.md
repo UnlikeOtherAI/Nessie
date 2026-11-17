@@ -58,10 +58,21 @@ sign-in may ask for and a code may be exchanged with) and
 `api/test/auth-login-team-arrival.test.ts` (the exchange route answers the team
 and no handoff) on the server, and `admin/test/team-sign-in-arrival.test.ts`
 with the `sign-in` cases of `incoming-session-restoration.test.ts` in the
-admin. The browser journey's `team-arrival`, `team-arrival-return` and
-`team-arrival-fallback` scenarios drive it through the real login screen: one
-document from the provider to the team, the exchange sent from the team's
-address with that address, and no handoff, team or address request.
+admin. The browser journey's `team-arrival`, `team-arrival-return`,
+`team-arrival-held` and `team-arrival-fallback` scenarios drive it through the
+real login screen: one document from the provider to the team, the exchange
+sent from the team's address with that address, and no handoff, team or
+address request.
+
+`team-arrival-return` is also the journey for
+[a sign-in that starts on the address a person opened](../standards/team-hosts.md#sign-in-starts-on-the-address-a-person-opened):
+signed out on a team screen, Sign in opens the provider with nothing between,
+the authorize request is sent from the team's address naming its organisation
+and its team, and the code comes back to the screen that was asked for.
+`team-arrival-held` is the same press in a browser that already holds a
+signed-in account, which goes to the shared entry's own screen first. The unit
+cases are the two "a tenant address …" tests in
+`admin/test/team-sign-in-arrival.test.ts`.
 
 The local headless browser journey is:
 
