@@ -1,0 +1,67 @@
+import { tableAccess, type TableAccessDecision } from '../access.js'
+import type { TableCatalog, TableViewer, TeamDataDeps, TeamDataMode, TeamDbSession } from '../types.js'
+import { selectColumns, selectTables, type CatalogTable } from './bookkeeping.js'
+import { notAvailable } from './refusal.js'
+
+// Finding one table inside a team database, and running a function in that
+// database for a viewer. The query tranche and the tools consume
+// `loadTableCatalog`; everything here answers `not_available` for a table
+// that is missing, deleted or not the viewer's, alike.
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export const nowOf = (deps: Pick<TeamDataDeps, 'now'>): Date => deps.now?.() ?? new Date()
+
+/** Run `fn` in the viewer's team database: the selected team picks it, and nothing else can. */
+export const inTeamDatabase = <T>(
+  deps: TeamDataDeps, viewer: TableViewer, mode: TeamDataMode, fn: (session: TeamDbSession) => Promise<T>,
+): Promise<T> => deps.teamData.withTeamDatabase(viewer.teamId, mode, fn)
+
+/** A table by id or by key, live unless `deleted` is asked for; `not_available` when there is none. */
+export const findTable = async (
+  session: TeamDbSession, tableKeyOrId: string, options: { deleted?: boolean } = {},
+): Promise<CatalogTable> => {
+  const tables = UUID.test(tableKeyOrId)
+    ? await selectTables(session.client, { by: 'id', id: tableKeyOrId.toLowerCase() })
+    : await selectTables(session.client, { by: 'key', key: tableKeyOrId })
+  const table = tables[0]
+  if (!table || (table.deletedAt !== null) !== (options.deleted ?? false)) throw notAvailable()
+  return table
+}
+
+/**
+ * A live table and its live columns, in order: keys for matching what a caller
+ * wrote, physical names for SQL. It checks no access; callers that serve a
+ * viewer use `loadReadableTable`.
+ */
+export const loadTableCatalog = async (session: TeamDbSession, tableKeyOrId: string): Promise<TableCatalog> => {
+  const table = await findTable(session, tableKeyOrId)
+  return { table, columns: await selectColumns(session.client, table.id) }
+}
+
+/** `loadTableCatalog` for a viewer: a table they may not read is not there. */
+export const loadReadableTable = async (
+  session: TeamDbSession, viewer: TableViewer, tableKeyOrId: string,
+): Promise<TableCatalog & { access: TableAccessDecision }> => {
+  const catalog = await loadTableCatalog(session, tableKeyOrId)
+  const access = await tableAccess(viewer, catalog.table)
+  if (!access.canRead) throw notAvailable()
+  return { ...catalog, access }
+}
+
+/** A table in the bin, for a viewer who may read it. */
+export const loadDeletedReadableTable = async (
+  session: TeamDbSession, viewer: TableViewer, tableId: string,
+): Promise<CatalogTable> => {
+  const table = await findTable(session, tableId, { deleted: true })
+  if (!(await tableAccess(viewer, table)).canRead) throw notAvailable()
+  return table
+}
+
+/** The tables a viewer may read, of those given, in the order given. */
+export const readableTables = async <T extends { projectId: string | null }>(
+  viewer: TableViewer, tables: readonly T[],
+): Promise<T[]> => {
+  const allowed = await Promise.all(tables.map(async (table) => (await tableAccess(viewer, table)).canRead))
+  return tables.filter((_, index) => allowed[index])
+}
