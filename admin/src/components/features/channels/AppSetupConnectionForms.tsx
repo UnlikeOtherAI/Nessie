@@ -23,12 +23,15 @@ const without = (errors: Record<string, string>, key: string): Record<string, st
 export const AppSetupKeyForm = ({
   appName,
   fields,
+  initialValues,
   onSubmit,
   pending,
   refusedFields,
 }: {
   appName: string
   fields: readonly ConnectionField[]
+  /** Values already typed before connecting, shown filled. */
+  initialValues?: Readonly<Record<string, string>>
   onSubmit: (secret: string, connectionFields: ConnectionFieldValues | undefined) => void
   pending: boolean
   /** The server's refusal of the last submission, by field. */
@@ -37,7 +40,7 @@ export const AppSetupKeyForm = ({
   const { t } = useTranslation('channels')
   const { t: commonT } = useTranslation('common')
   const [secret, setSecret] = useState('')
-  const [values, setValues] = useState<Record<string, string>>({})
+  const [values, setValues] = useState<Record<string, string>>(() => ({ ...initialValues }))
   const [errors, setErrors] = useState<Record<string, string>>({})
   // A refusal shows until the person edits that field.
   const [edited, setEdited] = useState<ReadonlySet<string>>(new Set())
@@ -88,13 +91,14 @@ export const AppSetupKeyForm = ({
   )
 }
 
-/** Where an OAuth app signs in, asked before its sign-in opens. */
+/** Where an app signs in or lives, asked before it connects. */
 export const AppSetupSignInFields = ({
   appName,
   fields,
   onChange,
   onSubmit,
   pending,
+  refusedFields,
   values,
 }: {
   appName: string
@@ -102,10 +106,15 @@ export const AppSetupSignInFields = ({
   onChange: (key: string, value: string) => void
   onSubmit: (connectionFields: ConnectionFieldValues) => void
   pending: boolean
+  /** The server's refusal of the last submission, by field, shown until the person edits it. */
+  refusedFields?: Readonly<Record<string, string>> | null
   values: Readonly<Record<string, string>>
 }) => {
   const { t } = useTranslation('channels')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [edited, setEdited] = useState<ReadonlySet<string>>(new Set())
+  const shown = { ...Object.fromEntries(Object.entries(refusedFields ?? {}).filter(([key]) => !edited.has(key))),
+    ...errors }
   useTranscriptRowRetention(Object.values(values).some(Boolean) || pending)
   return (
     <form
@@ -117,15 +126,21 @@ export const AppSetupSignInFields = ({
         event.preventDefault(); event.stopPropagation()
         const checked = checkConnectionFields(fields, values, appName)
         setErrors(checked.errors)
-        if (!Object.keys(checked.errors).length) onSubmit(checked.values)
+        if (Object.keys(checked.errors).length) return
+        setEdited(new Set())
+        onSubmit(checked.values)
       }}
     >
       <ConnectionFieldInputs
         appName={appName}
         disabled={pending}
-        errors={errors}
+        errors={shown}
         fields={fields}
-        onChange={(key, value) => { onChange(key, value); setErrors((current) => without(current, key)) }}
+        onChange={(key, value) => {
+          onChange(key, value)
+          setErrors((current) => without(current, key))
+          setEdited((current) => new Set([...current, key]))
+        }}
         values={values}
       />
       <div>

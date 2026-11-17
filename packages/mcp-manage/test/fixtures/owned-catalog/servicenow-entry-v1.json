@@ -1,0 +1,73 @@
+{
+  "id": "remote:servicenow/mcp-server",
+  "identity": {
+    "kind": "remote",
+    "providerId": "servicenow",
+    "component": "mcp-server"
+  },
+  "sourceRefs": [
+    {
+      "sourceId": "nessie-curation",
+      "nativeId": "servicenow",
+      "revision": "curation-2026-11-17",
+      "path": "curation/entries.json",
+      "url": "https://www.servicenow.com/docs/r/intelligent-experiences/create-mcp-server.html",
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "license": "LicenseRef-vendor-documentation"
+    }
+  ],
+  "metadata": {
+    "name": "servicenow",
+    "displayName": "ServiceNow",
+    "description": "Resolve IT incidents and automate enterprise service workflows through the MCP server your ServiceNow instance hosts.",
+    "vendor": "ServiceNow",
+    "websiteUrl": "https://www.servicenow.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://www.servicenow.com/docs/r/intelligent-experiences/create-mcp-server.html",
+    "categories": [
+      "customer_support"
+    ],
+    "tags": [
+      "itsm",
+      "incidents"
+    ]
+  },
+  "remotes": [
+    {
+      "id": "instance-mcp-server",
+      "transport": "http",
+      "url": "https://{instance}.service-now.com/sncapps/mcp-server/mcp/{serverName}",
+      "connectionFields": [
+        {
+          "key": "instance",
+          "kind": "subdomain",
+          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+          "example": "acme",
+          "required": true
+        },
+        {
+          "key": "serverName",
+          "kind": "server_name",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$",
+          "example": "now-assist-mcp",
+          "required": true
+        }
+      ],
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "An administrator registers Nessie as an OAuth client in ServiceNow; ServiceNow offers no dynamic client registration.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "packages": [],
+  "lifecycle": "active",
+  "materialDigest": "554b707ce27eea175ede890e95612d5f8e98a4d196fd4d9d3383d7abfe949dd6",
+  "nessieApproved": false,
+  "madeByNessie": false,
+  "approval": null,
+  "authorship": null
+}

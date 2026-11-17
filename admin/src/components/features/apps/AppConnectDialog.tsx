@@ -67,8 +67,9 @@ export const AppConnectDialog = ({
     if (open) setScopeChoice(initialScope)
   }, [initialScope, open])
   // An app that signs in at the customer's own address (Zendesk) asks where
-  // before the sign-in opens; a key-based app asks in the key dialog instead.
-  const signInFields = app.authMethod === 'oauth2' ? app.connectionFields ?? [] : []
+  // before the sign-in opens, and so does a remote MCP server whose address the
+  // fields build (`fieldsBeforeConnect`); a key-based app asks in the key dialog.
+  const signInFields = app.authMethod === 'oauth2' || app.fieldsBeforeConnect ? app.connectionFields ?? [] : []
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({})
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [channelId, setChannelId] = useState('')
@@ -309,6 +310,8 @@ export const AppConnectDialog = ({
         app={app}
         canShare={canShareAppConnectionKey(app.authMethod, scopeChoice)}
         connectionId={secretConnectionId}
+        // The address the connection was made with is asked again beside the key, already filled.
+        initialFieldValues={app.fieldsBeforeConnect ? fieldValues : undefined}
         onClose={() => setSecretConnectionId(null)}
         onSaved={() => {
           connect.retry()
