@@ -68,7 +68,7 @@ export const AppConnectDialog = ({
   }, [initialScope, open])
   // An app that signs in at the customer's own address (Zendesk) asks where
   // before the sign-in opens; a key-based app asks in the key dialog instead.
-  const signInFields = app.authMethod === 'oauth2' ? app.connectionFields : []
+  const signInFields = app.authMethod === 'oauth2' ? app.connectionFields ?? [] : []
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({})
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [channelId, setChannelId] = useState('')

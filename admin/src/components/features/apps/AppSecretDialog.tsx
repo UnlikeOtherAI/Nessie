@@ -15,7 +15,7 @@ import { appText } from '../../../i18n/apps'
 
 type AppSecretDialogProps = {
   /** The app being connected: its name for the field words, and the fields it declares. */
-  app: { slug?: string | null; displayName: string; connectionFields: readonly ConnectionField[] }
+  app: { slug?: string | null; displayName: string; connectionFields?: readonly ConnectionField[] }
   canShare: boolean
   connectionId: string | null
   onClose: () => void
@@ -30,7 +30,7 @@ const EMPTY_ERRORS: FormErrors = { fieldErrors: {}, formError: undefined }
  */
 export const AppSecretDialog = ({ app, canShare, connectionId, onClose, onSaved }: AppSecretDialogProps) => {
   const setSecret = useSetAppConnectionSecret()
-  const fields = app.connectionFields
+  const fields = app.connectionFields ?? []
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({})
   const [secret, setSecretValue] = useState('')
   // Deliberately NOT a `useTabParam` host (docs/navigation/overview.md §1, "Tab

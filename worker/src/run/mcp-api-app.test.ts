@@ -16,10 +16,11 @@ import type { ToolDispatchResult } from './tool-dispatch.js'
  * output stamped with the connection's scope for disclosure.
  */
 
-const apiAppRow = (definition: 'brave-search' | 'discord', toolName: string, effect: 'read' | 'write',
-  auth: { headerName: string; valuePrefix: string }): RowSeed => ({
+const apiAppRow = (definition: string, toolName: string, effect: 'read' | 'write',
+  auth: { headerName: string; valuePrefix: string } | { method: 'basic' | 'bearer' | 'oauth2' }): RowSeed => ({
   id: `${definition}-${toolName}`, toolName, scopeType: 'team', scopeId: 'team-1',
-  authMethod: 'api_key', authConfig: { method: 'api_key', ...auth },
+  authMethod: 'method' in auth ? auth.method : 'api_key',
+  authConfig: 'method' in auth ? { method: auth.method } : { method: 'api_key', ...auth },
   catalogName: definition, catalogVisibility: 'public',
   defaultTransportConfig: { transport: 'first_party', provider: 'api', definition },
   metadata: { [FIRST_PARTY_TOOL_METADATA_KEY]: { provider: 'api', definition, effect } },
@@ -39,7 +40,7 @@ const scripted = () => {
   return { seen, http: { fetchImpl, resolveHost: async () => ['93.184.216.34'] } }
 }
 
-const build = (rows: RowSeed[], vendor: ReturnType<typeof scripted>) => {
+const build = (rows: RowSeed[], vendor: ReturnType<typeof scripted>, secret = 'vendor-key') => {
   const counters = { remote: 0, usage: [] as Array<Record<string, unknown>> }
   const consumedSources = createConsumedSourceSink()
   const toolset = buildMcpToolset(
@@ -49,7 +50,7 @@ const build = (rows: RowSeed[], vendor: ReturnType<typeof scripted>) => {
     { organizationId: 'org-1', actorId: 'agent-1' },
     {
       consumedSources,
-      secretResolver: { resolve: async (ref) => (ref === 'secret_key' ? 'vendor-key' : null) },
+      secretResolver: { resolve: async (ref) => (ref === 'secret_key' ? secret : null) },
       firstParty: { http: vendor.http },
       dispatchMcpTool: async (): Promise<ToolDispatchResult> => {
         counters.remote += 1
@@ -105,4 +106,56 @@ test('a write operation\'s entry carries its stored effect; a row stored for ano
   const unknown = granted({ ...braveRow, defaultTransportConfig: { transport: 'first_party', provider: 'api',
     definition: 'not-shipped' } })
   assert.deepEqual((await build([unknown], vendor).toolset).entries, [])
+})
+
+test('each new app\'s writes carry the write marker the approval rule reads, and its reads do not', async () => {
+  const vendor = scripted()
+  const rows = [
+    apiAppRow('freshdesk', 'ticket_reply', 'write', { method: 'basic' }),
+    apiAppRow('freshdesk', 'ticket_note_add', 'write', { method: 'basic' }),
+    apiAppRow('freshdesk', 'tickets_list', 'read', { method: 'basic' }),
+    apiAppRow('zendesk', 'ticket_comment_add', 'write', { method: 'oauth2' }),
+    apiAppRow('zendesk', 'search', 'read', { method: 'oauth2' }),
+    apiAppRow('telegram', 'message_send', 'write', { method: 'bearer' }),
+    apiAppRow('telegram', 'updates_list', 'read', { method: 'bearer' }),
+  ].map(granted)
+  const toolset = await build(rows, vendor).toolset
+  assert.deepEqual(Object.fromEntries(toolset.entries.map((entry) => [entry.registryEntryId, entry.firstPartyWrite ?? false])), {
+    'freshdesk-ticket_reply': true, 'freshdesk-ticket_note_add': true, 'freshdesk-tickets_list': false,
+    'zendesk-ticket_comment_add': true, 'zendesk-search': false,
+    'telegram-message_send': true, 'telegram-updates_list': false,
+  })
+})
+
+test('a Telegram token in the request address reaches no result, usage row or log line', async () => {
+  const TOKEN = '555000111:AAE-worker_Leak-check'
+  const lines: string[] = []
+  const methods = ['log', 'info', 'warn', 'error', 'debug'] as const
+  const originals = methods.map((name) => console[name])
+  for (const name of methods) console[name] = (...args: unknown[]) => { lines.push(args.map(String).join(' ')) }
+  try {
+    for (const [status, body] of [[200, { ok: true, result: { id: 1 } }], [500, { description: `bot${TOKEN}` }],
+      [429, { ok: false }], [403, { ok: false }]] as const) {
+      const seen: string[] = []
+      const vendor = { seen: [], http: {
+        resolveHost: async () => ['93.184.216.34'],
+        fetchImpl: (async (url: URL) => {
+          seen.push(url.toString())
+          return new Response(JSON.stringify(body), { status })
+        }) as unknown as PinnedFetch,
+      } }
+      const { toolset: pending, counters, consumedSources } = build(
+        [granted(apiAppRow('telegram', 'bot_get', 'read', { method: 'bearer' }))], vendor, TOKEN)
+      const toolset = await pending
+      const result = await toolset.dispatch('mcp_bot_get', {}, 'call-1')
+      assert.deepEqual(seen, [`https://api.telegram.org/bot${TOKEN}/getMe`], 'the vendor did receive the token')
+      const recorded = JSON.stringify({ result, usage: counters.usage, sources: consumedSources.list() })
+      assert.equal(recorded.includes(TOKEN), false, `HTTP ${status} recorded the token`)
+      assert.equal(recorded.includes('api.telegram.org/bot'), false, `HTTP ${status} recorded the address`)
+      assert.equal(counters.usage.length, 1)
+    }
+  } finally {
+    methods.forEach((name, index) => { console[name] = originals[index]! })
+  }
+  assert.equal(lines.some((line) => line.includes('555000111')), false)
 })
