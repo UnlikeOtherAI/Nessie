@@ -158,6 +158,15 @@ try {
     assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/secret')).body,
       { secret: 'synthetic-card-key', connectionFields: { subdomain: 'acme' } })
 
+    // The server's refusal of an unreachable address is named beside the field, not above the card.
+    await page.goto(`${fixture}?view=request&connector=freshdesk&failSecret=unreachable`)
+    await card.getByLabel('Freshdesk subdomain', { exact: true }).fill('internal')
+    await card.getByLabel('API key or token', { exact: true }).fill('synthetic-card-key')
+    await card.getByRole('button', { name: 'Save and verify key', exact: true }).click()
+    await card.getByText('Nessie cannot reach this address. Check it and try again.', { exact: true }).waitFor()
+    assert.equal(await card.getByLabel('API key or token', { exact: true }).inputValue(), '')
+    assert.equal(await card.getByLabel('Freshdesk subdomain', { exact: true }).inputValue(), 'internal')
+
     // Zendesk signs in at the person's own subdomain, asked before the sign-in opens.
     await page.goto(`${fixture}?view=sign-in&connector=zendesk`)
     await page.getByRole('button', { name: 'Connect Zendesk', exact: true }).click()
