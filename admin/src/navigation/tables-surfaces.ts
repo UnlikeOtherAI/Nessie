@@ -22,8 +22,19 @@ export const createTablesSurfaces = (tablesRoot: string): Surface[] => [
   {
     depth: 1,
     fillsViewport: true,
+    // Import rows from a table's More menu names the table to add them to.
+    intent: { state: ['into'] },
     parentOf: () => ({ label: 'Back to Tables', pathname: tablesRoot }),
-    pattern: /^\/tables\/(?:import|deleted)$/,
+    pattern: /^\/tables\/import$/,
+    root: tablesRoot,
+    section: 'tables',
+    type: 'detail',
+  },
+  {
+    depth: 1,
+    fillsViewport: true,
+    parentOf: () => ({ label: 'Back to Tables', pathname: tablesRoot }),
+    pattern: /^\/tables\/deleted$/,
     root: tablesRoot,
     section: 'tables',
     type: 'detail',

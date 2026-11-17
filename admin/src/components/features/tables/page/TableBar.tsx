@@ -1,0 +1,142 @@
+import { useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { TableDetailResponse } from '@nessie/schemas'
+import { Icon, type IconName } from '../../../primitives/icons'
+import { ContextMenu } from '../../../overlays/ContextMenu'
+import { Popover } from '../../../overlays/Popover'
+import type { ContextMenuAnchor } from '../../../overlays/useContextMenu'
+import { Input } from '../../../shared/FormControls'
+import { formatCount } from '../present'
+import { TableBarPopoverSlot } from '../query/TableBarPopoverSlot'
+import type { TableBarPopover, TableQueryState } from '../useTableQueryState'
+
+type TableBarProps = {
+  detail: TableDetailResponse
+  state: TableQueryState
+}
+
+type BarButtonProps = {
+  buttonRef: RefObject<HTMLButtonElement | null>
+  children: ReactNode
+  className?: string
+  icon: IconName
+  onPress: () => void
+  pressed: boolean
+}
+
+const BarButton = ({ buttonRef, children, className = '', icon, onPress, pressed }: BarButtonProps) => (
+  <button aria-expanded={pressed} aria-haspopup="dialog"
+    className={`admin-button admin-button-secondary inline-flex items-center gap-1.5 ${className}`}
+    onClick={onPress} ref={buttonRef} type="button">
+    <Icon name={icon} size="sm" />
+    {children}
+  </button>
+)
+
+/** "312 of 4,340 rows", "4,340 rows", or "14 groups" while a summary shows. */
+export const useTableCount = (detail: TableDetailResponse, state: TableQueryState): string => {
+  const { t } = useTranslation('tables')
+  const total = detail.table.rowCount
+  if (state.parts.summary) {
+    const groups = state.result?.mode === 'aggregate' ? state.result.total : null
+    return groups === null ? '' : t('bar.groups', { count: groups, formatted: formatCount(groups) })
+  }
+  if (state.narrowed && state.result?.mode === 'records') {
+    return t('bar.rowsOf', { count: total, formatted: formatCount(total), shown: formatCount(state.result.total) })
+  }
+  return t('bar.rows', { count: total, formatted: formatCount(total) })
+}
+
+/** Search this table: as the person types, rows where any text column contains it, combined with the filter. */
+export const TableSearchField = ({ className = '', state }: { className?: string; state: TableQueryState }) => {
+  const { t } = useTranslation('tables')
+  return (
+    <Input aria-label={t('bar.search')} className={`admin-input-search ${className}`}
+      onChange={(event) => state.setSearch(event.target.value)} placeholder={t('bar.search')} type="search"
+      value={state.parts.search} />
+  )
+}
+
+/**
+ * Filter, Sort, Columns and Summarise, each opening a popover anchored to its
+ * own button; Save as a view while something is set; then the search and the
+ * count. On a phone Columns and Summarise sit behind one ⋯ and the search is
+ * drawn above the bar, beside Ask a question.
+ * docs/plans/2026-11-17-team-databases/interface.md → "3. A table" and "Phones"
+ */
+export const TableBar = ({ detail, state }: TableBarProps) => {
+  const { t } = useTranslation('tables')
+  const anchors = {
+    filter: useRef<HTMLButtonElement>(null),
+    sort: useRef<HTMLButtonElement>(null),
+    columns: useRef<HTMLButtonElement>(null),
+    summarise: useRef<HTMLButtonElement>(null),
+    saveView: useRef<HTMLButtonElement>(null),
+  }
+  const moreRef = useRef<HTMLButtonElement>(null)
+  const [more, setMore] = useState<ContextMenuAnchor | null>(null)
+  // A popover opened from the phone's ⋯ hangs off the ⋯, which is the button on screen there.
+  const [fromMore, setFromMore] = useState(false)
+  const count = useTableCount(detail, state)
+  const open = state.openPopover
+  const toggle = (popover: TableBarPopover) => {
+    setFromMore(false)
+    state.setOpenPopover(open === popover ? null : popover)
+  }
+  const anchor = open && fromMore ? moreRef : open ? anchors[open] : moreRef
+
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-2" data-testid="table-bar">
+      <BarButton buttonRef={anchors.filter} icon="filter" onPress={() => toggle('filter')} pressed={open === 'filter'}>
+        {state.conditionCount > 0 ? t('bar.filterCount', { count: state.conditionCount }) : t('bar.filter')}
+      </BarButton>
+      <BarButton buttonRef={anchors.sort} icon="arrowDownWideNarrow" onPress={() => toggle('sort')}
+        pressed={open === 'sort'}>
+        {t('bar.sort')}
+      </BarButton>
+      <BarButton buttonRef={anchors.columns} className="hidden sm:inline-flex" icon="columns"
+        onPress={() => toggle('columns')} pressed={open === 'columns'}>
+        {t('bar.columns')}
+      </BarButton>
+      <BarButton buttonRef={anchors.summarise} className="hidden sm:inline-flex" icon="pieChart"
+        onPress={() => toggle('summarise')} pressed={open === 'summarise'}>
+        {t('bar.summarise')}
+      </BarButton>
+      <button aria-label={t('bar.more')} className="admin-button admin-button-secondary inline-flex items-center sm:hidden"
+        onClick={() => setMore({ kind: 'element', ref: moreRef })} ref={moreRef} type="button">
+        <Icon name="ellipsis" size="sm" />
+      </button>
+      {state.refined ? (
+        <button aria-expanded={open === 'saveView'} className="admin-button admin-button-tinted inline-flex items-center
+          gap-1.5" onClick={() => toggle('saveView')} ref={anchors.saveView} type="button">
+          <Icon name="bookmark" size="sm" />
+          {t('bar.saveView')}
+        </button>
+      ) : null}
+      <div className="ml-auto flex min-w-0 items-center gap-3">
+        <TableSearchField className="hidden w-56 sm:block" state={state} />
+        <span aria-live="polite" className="whitespace-nowrap text-sm tabular-nums text-[color:var(--tx2)]"
+          data-testid="table-count">
+          {count}
+        </span>
+      </div>
+      <ContextMenu
+        anchor={more}
+        items={[
+          { iconName: 'columns', id: 'columns', kind: 'item', label: t('bar.columns'),
+            onSelect: () => { setFromMore(true); state.setOpenPopover('columns') } },
+          { iconName: 'pieChart', id: 'summarise', kind: 'item', label: t('bar.summarise'),
+            onSelect: () => { setFromMore(true); state.setOpenPopover('summarise') } },
+        ]}
+        label={t('bar.more')}
+        onClose={() => setMore(null)}
+        returnFocusRef={moreRef}
+      />
+      <Popover anchorRef={anchor} label={open ? t(`bar.popover.${open}`) : t('bar.more')}
+        onClose={() => state.setOpenPopover(null)} open={open !== null} placement="bottom-start">
+        {open ? <TableBarPopoverSlot detail={detail} onClose={() => state.setOpenPopover(null)} popover={open}
+          state={state} /> : null}
+      </Popover>
+    </div>
+  )
+}

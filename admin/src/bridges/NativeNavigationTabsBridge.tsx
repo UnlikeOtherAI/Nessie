@@ -16,8 +16,9 @@ export const NativeNavigationTabsBridge = () => {
     // The shell's own list of sections arrives with its info, which can follow
     // the first publish; each publish reads it afresh.
     const publish = () => {
-      const tabs = nativeTabsForShell(JSON.parse(entries) as { id: string; path: string; section: string; title: string }[],
-        readNativeShellInfo()?.screenSections).map(({ id, path, title }) => ({ id, path, title }))
+      const listed = JSON.parse(entries) as { id: string; path: string; section: string; title: string }[]
+      const tabs = nativeTabsForShell(listed, readNativeShellInfo()?.screenSections)
+        .map(({ id, path, title }) => ({ id, path, title }))
       ;(window as Window & {
         ReactNativeWebView?: { postMessage: (value: string) => void }
       }).ReactNativeWebView?.postMessage(JSON.stringify({ type: 'nessie:navigation-tabs', tabs }))
