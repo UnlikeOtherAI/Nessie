@@ -28,7 +28,7 @@ export const createAgentPageOperations = (deps: RouteDeps): AgentPageOperations 
   mailbox: read => readAgentMailbox(deps, read.actor, read.agentId, read),
   funding: read => readAgentFunding(deps, read.actor, read.agentId, read),
   status: read => readAgentRunningStatus(deps, read.actor, read.agentId, read),
-  availability: async read => await readAgentAvailability(deps, read.actor, read.agentId, await read.live())
+  availability: async read => await readAgentAvailability(deps, read.actor, read.agentId, await read.live(), read)
     ?? agentNotFound(),
   publication: async read => {
     const scope = await read.scope()

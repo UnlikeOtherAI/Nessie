@@ -25,12 +25,13 @@ const canReadAvailability = async (
     deps: RouteDeps,
     actorContext: AuthorizedActionContext, agentId: string,
     liveEntitlements: Awaited<ReturnType<typeof resolveOriginalActorEntitlements>>,
+    knownAccessible?: boolean,
   ) => {
     // A person's system-managed assistant is absent from the ordinary agent
     // predicate, but its own DM admits the same reader to its conversations.
     // Availability projects only this reader's selected-team inference grant.
     // Both checks decide for the person asking, from the request's own admitted authority.
-    const visible = await isAgentReachable(deps.prisma, actorContext, agentId, liveEntitlements)
+    const visible = (knownAccessible ?? await isAgentReachable(deps.prisma, actorContext, agentId, liveEntitlements))
       || (actorContext.actor.actorType === 'user'
         && await isAgentVisibleForConversations(deps.prisma, {
           agentId,
@@ -48,7 +49,18 @@ export const readAgentAvailability = async (
     actorContext: AuthorizedActionContext, agentId: string,
     liveEntitlements: Awaited<ReturnType<typeof resolveOriginalActorEntitlements>>,
   ) => {
-    if (!await canReadAvailability(deps, actorContext, agentId, liveEntitlements)) return null
+    if (!await canReadAvailability(deps, actorContext, agentId, liveEntitlements,
+      read ? await read.accessible() : undefined)) return null
+    if (read) {
+      const agent = await read.agentFacts()
+      const answer = await projectAgentLocalInferenceAvailabilities(deps.prisma, {
+        agentIds: [agentId], entitledAgents: agent ? [agent] : [],
+        organizationId: actorContext.tenant.organizationId, config: deps.config, humanAuthority: deps.humanAuthority,
+        callerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
+        selectedTeamId: selectedTeamIdOf(actorContext.tenant),
+      })
+      return answer[agentId] ?? null
+    }
     return projectAgentLocalInferenceAvailability(deps.prisma, { humanAuthority: deps.humanAuthority,
       agentId, organizationId: actorContext.tenant.organizationId, config: deps.config,
       callerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
