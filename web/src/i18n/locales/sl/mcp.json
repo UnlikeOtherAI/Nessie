@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Uradni povezovalniki",
-    "intro": "Nessie ponuja uradne povezovalnike za nekatere storitve. Najdete in upravljate jih v razdelku <strong>Apps</strong>; ti koraki opisujejo Odoo in Google Analytics.",
+    "intro": "Nessie ponuja uradne povezovalnike za nekatere storitve. Najdete jih in upravljate v <strong>Apps</strong>; ti koraki zajemajo Odoo, Google Analytics, Brave Search in Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Povežite račun Odoo, da lahko agent bere zapise, kot so stiki, izdelki in prodajna naročila. Povezava omogoča samo branje, dostop pa sledi dovoljenjem računa Odoo.",
@@ -159,6 +159,30 @@
         "Ko Nessie preveri povezavo, bo pripravljena za izbrano občinstvo."
       ],
       "goodToKnow": "Povezava ne more spreminjati nastavitev ali podatkov Analytics. V <strong>Accounts</strong> lahko osvežite dostop ali jo odklopite. Osebna povezava je na voljo agentom v vaših izvajanjih, razen če jim dostop zavrnete. Pri povezavi projekta ali kanala omogočite dostop posameznim agentom v razdelku <strong>Agents with access</strong>. Povezava projekta ali kanala ne deli vaše prijave v Google; vsak, čigar izvajanja jo uporabljajo, mora povezati svoj Google Račun."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Povežite ključ API za Brave Search, da lahko agent išče po spletu, novicah in slikah. Povezava samo bere rezultate iskanja.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Brave Search. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "Ustvarite ključ API na nadzorni plošči Brave Search API. Vsako iskanje, tudi preverjanje povezave, se šteje v vaš paket Brave.",
+      "steps": [
+        "Izberite <strong>Add the key</strong>.",
+        "Prilepite ključ v <strong>API key or token</strong>. Za povezavo projekta ali kanala izberite <strong>Shared key</strong>, da ga lahko uporabljajo agenti z dostopom. <strong>Personal key</strong> deluje le pri izvajanjih v vašem imenu. Izberite <strong>Save key</strong>.",
+        "Nessie preveri ključ z eno zahtevo za Brave Search. Ko preverjanje uspe, je povezava pripravljena za izbrano občinstvo."
+      ],
+      "goodToKnow": "Ključ vnesite samo v zakrit obrazec, nikoli v pogovor. Osebno povezavo lahko v vaših pogovorih uporabljajo agenti, s katerimi govorite, razen če jim je dostop zavrnjen. Povezavo projekta ali kanala lahko uporabljajo samo agenti, ki tam delajo, potem ko jim je dostop odobren v <strong>Agents with access</strong>. V <strong>Accounts</strong> lahko račun znova povežete, osvežite ali odklopite."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Povežite bota Discord, da lahko agent prikaže strežnike in kanale, ki jih bot vidi, bere nedavna sporočila in objavlja sporočila kot bot.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Discord. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "V Discord Developer Portal ustvarite aplikacijo z botom in kopirajte žeton bota. Povabite bota na svoj strežnik z dovoljenjem za ogled kanalov, branje zgodovine sporočil in pošiljanje sporočil. Da lahko bot bere besedilo sporočil, mu vklopite Message Content intent.",
+      "steps": [
+        "Izberite <strong>Add the key</strong>.",
+        "Prilepite ključ v <strong>API key or token</strong>. Za povezavo projekta ali kanala izberite <strong>Shared key</strong>, da ga lahko uporabljajo agenti z dostopom. <strong>Personal key</strong> deluje le pri izvajanjih v vašem imenu. Izberite <strong>Save key</strong>.",
+        "Nessie preveri ključ z eno zahtevo za Discord. Ko preverjanje uspe, je povezava pripravljena za izbrano občinstvo."
+      ],
+      "goodToKnow": "Preden agent objavi sporočilo, vas vpraša v pogovoru, sporočilo pa je objavljeno šele po vaši odobritvi. To velja ne glede na agentove lastne nastavitve odobritev. Ključ vnesite samo v zakrit obrazec, nikoli v pogovor. Osebno povezavo lahko v vaših pogovorih uporabljajo agenti, s katerimi govorite, razen če jim je dostop zavrnjen. Povezavo projekta ali kanala lahko uporabljajo samo agenti, ki tam delajo, potem ko jim je dostop odobren v <strong>Agents with access</strong>. V <strong>Accounts</strong> lahko račun znova povežete, osvežite ali odklopite."
     }
   }
 }

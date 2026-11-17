@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Cónascairí oifigiúla",
-    "intro": "Cuireann Nessie cónascairí oifigiúla ar fáil do roinnt seirbhísí. Aimsigh agus bainistigh iad in <strong>Apps</strong>; clúdaíonn na céimeanna seo Odoo agus Google Analytics.",
+    "intro": "Soláthraíonn Nessie nascóirí oifigiúla do roinnt seirbhísí. Is féidir leat iad a aimsiú agus a bhainistiú in <strong>Apps</strong>; clúdaíonn na céimeanna seo Odoo, Google Analytics, Brave Search agus Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Ceangail cuntas Odoo ionas gur féidir le gníomhaire taifid amhail teagmhálacha, táirgí agus orduithe díolacháin a léamh. Is nasc inléite amháin é, agus leanann an rochtain ceadanna an chuntais Odoo.",
@@ -159,6 +159,30 @@
         "Nuair a sheiceálann Nessie an nasc, beidh sé réidh don lucht féachana a roghnaigh tú."
       ],
       "goodToKnow": "Ní féidir leis an nasc socruithe ná sonraí Analytics a athrú. In <strong>Accounts</strong> is féidir leat an rochtain a athnuachan nó an nasc a dhínascadh. Tá nasc pearsanta ar fáil do ghníomhairí i do rith, mura ndiúltaítear rochtain. I gcás nasc tionscadail nó cainéil, tabhair rochtain do gach gníomhaire in <strong>Agents with access</strong>. Ní chomhroinneann nasc tionscadail nó cainéil do shíniú isteach Google; ní mór do gach duine a n-úsáideann a rith an nasc a chuntas Google féin a cheangal."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Nasc eochair API Brave Search ionas gur féidir le gníomhaire cuardach a dhéanamh ar an ngréasán, sa nuacht agus in íomhánna. Ní léann an nasc ach torthaí cuardaigh.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Brave Search. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Cruthaigh eochair API i ndeais Brave Search API. Áirítear gach cuardach, seiceáil an naisc san áireamh, ar do phlean Brave.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Greamaigh an eochair in <strong>API key or token</strong>. Le haghaidh nasc tionscadail nó cainéil, roghnaigh <strong>Shared key</strong> ionas gur féidir le gníomhairí a bhfuil rochtain acu í a úsáid. Ní oibríonn <strong>Personal key</strong> ach i rití a ghníomhaíonn ar do shon. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Brave Search. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Ná cuir an eochair isteach ach san fhoirm cheilte, riamh i gcomhrá. Is féidir leis na gníomhairí a labhraíonn tú leo nasc pearsanta a úsáid i do chomhráite, mura ndiúltaítear rochtain dóibh. Ní féidir ach leis na gníomhairí a oibríonn ann nasc tionscadail nó cainéil a úsáid, tar éis rochtain a thabhairt dóibh in <strong>Agents with access</strong>. In <strong>Accounts</strong>, is féidir leat an cuntas a athnascadh, a athnuachan nó a dhínascadh."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Nasc bot Discord ionas gur féidir le gníomhaire liosta a dhéanamh de na freastalaithe agus na cainéil a fheiceann an bot, teachtaireachtaí le déanaí a léamh agus teachtaireachtaí a phostáil mar an bot.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Discord. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "In Discord Developer Portal, cruthaigh feidhmchlár le bot agus cóipeáil comhartha an bhota. Tabhair cuireadh don bhot chuig do fhreastalaí le cead cainéil a fheiceáil, stair teachtaireachtaí a léamh agus teachtaireachtaí a sheoladh. Chun téacs teachtaireachtaí a léamh, cuir Message Content intent an bhota ar siúl.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Greamaigh an eochair in <strong>API key or token</strong>. Le haghaidh nasc tionscadail nó cainéil, roghnaigh <strong>Shared key</strong> ionas gur féidir le gníomhairí a bhfuil rochtain acu í a úsáid. Ní oibríonn <strong>Personal key</strong> ach i rití a ghníomhaíonn ar do shon. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Discord. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Sula bpostálann gníomhaire teachtaireacht, fiafraíonn sé díot sa chomhrá, agus ní phostáiltear an teachtaireacht go dtí go gceadaíonn tú í. Baineann sé seo is cuma cad iad socruithe ceadaithe an ghníomhaire féin. Ná cuir an eochair isteach ach san fhoirm cheilte, riamh i gcomhrá. Is féidir leis na gníomhairí a labhraíonn tú leo nasc pearsanta a úsáid i do chomhráite, mura ndiúltaítear rochtain dóibh. Ní féidir ach leis na gníomhairí a oibríonn ann nasc tionscadail nó cainéil a úsáid, tar éis rochtain a thabhairt dóibh in <strong>Agents with access</strong>. In <strong>Accounts</strong>, is féidir leat an cuntas a athnascadh, a athnuachan nó a dhínascadh."
     }
   }
 }

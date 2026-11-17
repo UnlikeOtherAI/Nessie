@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Officiële connectors",
-    "intro": "Nessie biedt officiële connectors voor sommige diensten. Je vindt en beheert ze bij <strong>Apps</strong>; deze stappen gaan over Odoo en Google Analytics.",
+    "intro": "Nessie biedt officiële connectors voor een aantal diensten. Je vindt en beheert ze in <strong>Apps</strong>; deze stappen gaan over Odoo, Google Analytics, Brave Search en Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Koppel een Odoo-account zodat een agent records zoals contacten, producten en verkooporders kan lezen. De verbinding is alleen-lezen en de toegang volgt de rechten van het Odoo-account.",
@@ -159,6 +159,30 @@
         "Nadat Nessie de verbinding heeft gecontroleerd, is deze klaar voor de doelgroep die je hebt gekozen."
       ],
       "goodToKnow": "De verbinding kan Analytics-instellingen of -gegevens niet wijzigen. Bij <strong>Accounts</strong> kun je de toegang vernieuwen of de verbinding verbreken. Een persoonlijke verbinding is beschikbaar voor agents in je eigen runs, tenzij toegang is geweigerd. Geef bij een project- of kanaalverbinding elke agent toegang via <strong>Agents with access</strong>. Een project- of kanaalverbinding deelt je Google-aanmelding niet. Iedereen wiens runs de verbinding gebruiken, moet het eigen Google-account koppelen."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Koppel een Brave Search API-sleutel zodat een agent op het web, in het nieuws en in afbeeldingen kan zoeken. De verbinding leest alleen zoekresultaten.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Brave Search. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Maak een API-sleutel aan in het Brave Search API-dashboard. Elke zoekopdracht, ook de controle van de verbinding, telt mee voor je Brave-abonnement.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Kies voor een project- of kanaalverbinding <strong>Shared key</strong>, zodat agents met toegang hem kunnen gebruiken. Een <strong>Personal key</strong> werkt alleen in runs die namens jou handelen. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Brave Search. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voer de sleutel alleen in het gemaskeerde formulier in, nooit in een gesprek. Een persoonlijke verbinding kunnen agents met wie je praat in jouw gesprekken gebruiken, tenzij hun toegang is geweigerd. Een project- of kanaalverbinding kunnen alleen agents gebruiken die daar werken, nadat ze toegang hebben gekregen in <strong>Agents with access</strong>. In <strong>Accounts</strong> kun je het account opnieuw verbinden, vernieuwen of ontkoppelen."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Koppel een Discord-bot zodat een agent de servers en kanalen kan opsommen die de bot ziet, recente berichten kan lezen en berichten kan plaatsen als de bot.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Discord. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Maak in het Discord Developer Portal een applicatie met een bot en kopieer het bottoken. Nodig de bot uit op je server met toestemming om kanalen te zien, de berichtgeschiedenis te lezen en berichten te sturen. Zet de Message Content intent van de bot aan om berichttekst te kunnen lezen.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Kies voor een project- of kanaalverbinding <strong>Shared key</strong>, zodat agents met toegang hem kunnen gebruiken. Een <strong>Personal key</strong> werkt alleen in runs die namens jou handelen. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Discord. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een bericht plaatst, vraagt hij het je in het gesprek, en het bericht wordt pas geplaatst nadat je het hebt goedgekeurd. Dat geldt ongeacht de eigen goedkeuringsinstellingen van de agent. Voer de sleutel alleen in het gemaskeerde formulier in, nooit in een gesprek. Een persoonlijke verbinding kunnen agents met wie je praat in jouw gesprekken gebruiken, tenzij hun toegang is geweigerd. Een project- of kanaalverbinding kunnen alleen agents gebruiken die daar werken, nadat ze toegang hebben gekregen in <strong>Agents with access</strong>. In <strong>Accounts</strong> kun je het account opnieuw verbinden, vernieuwen of ontkoppelen."
     }
   }
 }

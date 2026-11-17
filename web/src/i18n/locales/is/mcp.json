@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Opinber tengi",
-    "intro": "Nessie býður upp á opinber tengi fyrir suma þjónustu. Finndu þau og stjórnaðu þeim í <strong>Apps</strong>; þessi skref fjalla um Odoo og Google Analytics.",
+    "intro": "Nessie býður upp á opinberar tengingar fyrir sumar þjónustur. Þú finnur þær og stjórnar þeim í <strong>Apps</strong>; þessi skref ná yfir Odoo, Google Analytics, Brave Search og Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Tengdu Odoo-reikning svo umboðsmaður geti lesið færslur á borð við tengiliði, vörur og sölupantanir. Tengingin er skrifvarin og aðgangur fylgir heimildum Odoo-reikningsins.",
@@ -159,6 +159,30 @@
         "Þegar Nessie hefur athugað tenginguna er hún tilbúin fyrir hópinn sem þú valdir."
       ],
       "goodToKnow": "Tengingin getur ekki breytt Analytics-stillingum eða gögnum. Í <strong>Accounts</strong> geturðu endurnýjað aðgang eða aftengt hana. Persónuleg tenging er tiltæk umboðsmönnum í þínum keyrslum nema aðgangi sé hafnað. Fyrir verkefna- eða rásartengingu skaltu veita hverjum umboðsmanni aðgang í <strong>Agents with access</strong>. Verkefna- eða rásartenging deilir ekki Google-innskráningu þinni; hver einstaklingur sem notar hana í keyrslum sínum þarf að tengja sinn eigin Google-reikning."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Tengdu Brave Search API-lykil svo að fulltrúi geti leitað á vefnum, í fréttum og í myndum. Tengingin les aðeins leitarniðurstöður.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að Brave Search. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Búðu til API-lykil á stjórnborði Brave Search API. Hver leit, þar á meðal athugun tengingarinnar, telst til Brave-áskriftarinnar þinnar.",
+      "steps": [
+        "Veldu <strong>Add the key</strong>.",
+        "Límdu lykilinn í <strong>API key or token</strong>. Fyrir tengingu verkefnis eða rásar skaltu velja <strong>Shared key</strong> svo að fulltrúar með aðgang geti notað hann. <strong>Personal key</strong> virkar aðeins í keyrslum sem starfa fyrir þína hönd. Veldu <strong>Save key</strong>.",
+        "Nessie athugar lykilinn með einni beiðni til Brave Search. Þegar athugunin tekst er tengingin tilbúin fyrir markhópinn sem þú valdir."
+      ],
+      "goodToKnow": "Sláðu lykilinn aðeins inn í falda eyðublaðið, aldrei í samtal. Fulltrúar sem þú talar við geta notað persónulega tengingu í samtölum þínum nema þeim sé neitað um aðgang. Tengingu verkefnis eða rásar geta aðeins fulltrúar sem starfa þar notað, eftir að þeir fá aðgang í <strong>Agents with access</strong>. Í <strong>Accounts</strong> geturðu tengt reikninginn aftur, endurnýjað hann eða aftengt."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Tengdu Discord-vélmenni svo að fulltrúi geti skráð netþjóna og rásir sem vélmennið sér, lesið nýleg skilaboð og birt skilaboð sem vélmennið.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að Discord. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Í Discord Developer Portal skaltu búa til forrit með vélmenni og afrita tákn vélmennisins. Bjóddu vélmenninu á netþjóninn þinn með heimild til að sjá rásir, lesa skilaboðaferil og senda skilaboð. Til að lesa texta skilaboða skaltu kveikja á Message Content intent vélmennisins.",
+      "steps": [
+        "Veldu <strong>Add the key</strong>.",
+        "Límdu lykilinn í <strong>API key or token</strong>. Fyrir tengingu verkefnis eða rásar skaltu velja <strong>Shared key</strong> svo að fulltrúar með aðgang geti notað hann. <strong>Personal key</strong> virkar aðeins í keyrslum sem starfa fyrir þína hönd. Veldu <strong>Save key</strong>.",
+        "Nessie athugar lykilinn með einni beiðni til Discord. Þegar athugunin tekst er tengingin tilbúin fyrir markhópinn sem þú valdir."
+      ],
+      "goodToKnow": "Áður en fulltrúi birtir skilaboð spyr hann þig í samtalinu og skilaboðin eru aðeins birt eftir að þú samþykkir þau. Þetta gildir óháð eigin samþykktarstillingum fulltrúans. Sláðu lykilinn aðeins inn í falda eyðublaðið, aldrei í samtal. Fulltrúar sem þú talar við geta notað persónulega tengingu í samtölum þínum nema þeim sé neitað um aðgang. Tengingu verkefnis eða rásar geta aðeins fulltrúar sem starfa þar notað, eftir að þeir fá aðgang í <strong>Agents with access</strong>. Í <strong>Accounts</strong> geturðu tengt reikninginn aftur, endurnýjað hann eða aftengt."
     }
   }
 }
