@@ -10,7 +10,7 @@ Authoritative standard for how agent portraits are drawn, paid for and reused.
   level: a team's agents are drawn alike whoever made them. The scoped
   settings route refuses a `user`-scope write and any value that is not an
   `AgentAvatarStyle` (`packages/schemas/src/agent-avatar-style.ts`).
-- A style is a house preset — `friendly-professionals`, `woodland-guides`,
+- A style is a house preset — `friendly-professionals`, `photo-professionals`, `woodland-guides`,
   `retro-helpers`, `enchanted-desk`, `little-nessies` — or
   `{ preset: 'custom', custom }` with the team's own words (at most 200
   characters). Nothing chosen resolves to `friendly-professionals`.

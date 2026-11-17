@@ -40,6 +40,7 @@ const RECRUIT_PORTRAIT_BACKGROUNDS: Record<NessieRecruitKey, Record<AgentAvatarP
     'enchanted-desk': '#E1D8FA',
     'friendly-professionals': '#D5E8FA',
     'little-nessies': '#CDEDE7',
+    'photo-professionals': '#FCE1C3',
     'retro-helpers': '#CDEDE7',
     'woodland-guides': '#D9F0D3',
   },

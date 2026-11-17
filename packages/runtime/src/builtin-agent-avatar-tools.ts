@@ -1,3 +1,5 @@
+import { AGENT_AVATAR_PRESETS } from '@nessie/schemas'
+
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 /**
@@ -33,15 +35,14 @@ export const AGENT_AVATAR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'object',
           description:
             'This portrait only, in another style than the team’s. A house '
-            + 'style: { "preset": "friendly-professionals" | "woodland-guides" | '
+            + 'style: { "preset": "friendly-professionals" (illustrated people) | '
+            + '"photo-professionals" (photographed people) | "woodland-guides" | '
             + '"retro-helpers" | "enchanted-desk" | "little-nessies" }; or the '
             + 'person’s own words: { "preset": "custom", "custom": "<their words>" }.',
           properties: {
             preset: {
               type: 'string',
-              enum: [
-                'friendly-professionals', 'woodland-guides', 'retro-helpers', 'enchanted-desk', 'little-nessies', 'custom',
-              ],
+              enum: [...AGENT_AVATAR_PRESETS, 'custom'],
             },
             custom: { type: 'string', description: 'Required with preset "custom", at most 200 characters.' },
           },
