@@ -199,7 +199,9 @@ const TOP_DATABASE_OPERATIONS = 8
  * (path shape, offset, duration, status, UOA's own spans) and the database
  * operations that took the most time. No URL, argument, body or identifier.
  */
-export const describeSlowRequest = (timing: RequestTiming, answer: { status: number; totalMs: number }): SlowRequest => ({
+export const describeSlowRequest = (
+  timing: RequestTiming, answer: { status: number; totalMs: number },
+): SlowRequest => ({
   route: timing.route ?? null,
   method: timing.method,
   status: answer.status,

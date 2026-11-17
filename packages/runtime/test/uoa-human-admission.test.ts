@@ -169,7 +169,7 @@ test('a request scope lets the handler reuse the admission read without another 
   assert.equal(f.paths.length, 6, 'after the signal the next read asks UOA again, and its handler shares that answer')
 })
 
-test('a UOA that reports the proof it validated is asked once, and only for this exact organisation and team', async () => {
+test('a UOA that reports the proof it validated is asked once, for this exact organisation and team only', async () => {
   const combined = fixture()
   combined.report({ org_id: identity.organizationId, team_id: identity.teamId })
   const decision = await createUoaHumanAdmission(combined.prisma, combined.deps, combined.now)(scope)
