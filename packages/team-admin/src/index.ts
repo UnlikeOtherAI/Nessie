@@ -538,7 +538,7 @@ export { providerInputSourceReceiptsAreAuthorized } from './provider-input-sourc
 
 export * from './uoa.js'
 
-export { countStoppedAgentTriggers } from './agent-page/attention.js'
+export { countStoppedAgentTriggers, stoppedAgentTriggersWhere } from './agent-page/attention.js'
 export { readAgentEmailTriggerSources } from './email-trigger-sources.js'
 
 export * from './agent-identity-directory.js'

@@ -105,14 +105,17 @@ export const resolveAgentTriggerHolder = async (
   actorContext: AuthorizedActionContext,
   agentId: string,
   live?: LiveEntitlements,
+  prepared?: { agentId: string; organizationId: string; personalAssistant: boolean; accessible: boolean },
 ): Promise<AgentTriggerHolder | null> => {
   const organizationId = actorContext.tenant.organizationId
-  if (await isPersonalAssistantAgent(prisma, { agentId, organizationId })) {
+  const exact = prepared?.agentId === agentId && prepared.organizationId === organizationId ? prepared : undefined
+  if (exact ? exact.personalAssistant : await isPersonalAssistantAgent(prisma, { agentId, organizationId })) {
     return actorContext.actor.actorType === 'user'
       ? { authorUserId: actorContext.actor.actorId, teamId: selectedTeamIdOf(actorContext.tenant) }
       : null
   }
-  return (await isAgentAccessibleToActor(prisma, actorContext, agentId, live)) ? { authorUserId: null } : null
+  return (exact ? exact.accessible : await isAgentAccessibleToActor(prisma, actorContext, agentId, live))
+    ? { authorUserId: null } : null
 }
 
 /**

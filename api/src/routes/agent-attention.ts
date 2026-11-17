@@ -14,18 +14,23 @@ export const readAgentAttention = async (deps: RouteDeps, actor: AuthorizedActio
   agentId: string, read?: AgentPageRead) => {
   const { prisma, createAgentVisibilityScope } = deps
   if (!await (read?.accessible() ?? deps.isAgentAccessibleToActor(actor, agentId))) agentNotFound()
+  if (read) {
+    const [mailbox, counts] = await Promise.all([read.mailbox(), read.attentionFacts()])
+    return AgentAttentionResponseSchema.parse({ ...counts,
+      mailboxSuspended: mailbox?.status === 'suspended' ? { reason: mailbox.statusReason ?? null } : null })
+  }
   const [mailbox, stoppedSchedules, failures] = await Promise.all([
-    read?.mailbox() ?? readableMailboxForAgent(prisma, {
+    readableMailboxForAgent(prisma, {
       agentId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
       userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
     }, { actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver }),
     (async () => {
       if (!isAdminActor(actor)) return null
-      const holderRead = await readAgentTriggerHolder(deps, actor, agentId, read ? await read.live() : undefined)
+      const holderRead = await readAgentTriggerHolder(deps, actor, agentId)
       if (!('holder' in holderRead)) return null
       return countStoppedAgentTriggers(prisma, agentId, holderRead.holder)
     })(),
-    (read?.visibility() ?? createAgentVisibilityScope(actor))
+    createAgentVisibilityScope(actor)
       .then((visibility) => countAgentRunFailures(prisma, agentId, visibility)),
   ])
   return AgentAttentionResponseSchema.parse({

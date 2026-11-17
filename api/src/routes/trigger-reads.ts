@@ -23,8 +23,9 @@ type TriggerHolder = NonNullable<Awaited<ReturnType<RouteDeps['resolveAgentTrigg
 export const readAgentTriggerHolder = async (
   deps: Pick<RouteDeps, 'prisma' | 'resolveAgentTriggerHolder'>, actor: AuthorizedActionContext, agentId: string,
   live?: LiveEntitlements,
+  prepared?: Parameters<typeof resolveAgentTriggerHolder>[4],
 ): Promise<{ holder: TriggerHolder } | { status: number; code: string; message: string }> => {
-  const holder = live ? await resolveAgentTriggerHolder(deps.prisma, actor, agentId, live)
+  const holder = live ? await resolveAgentTriggerHolder(deps.prisma, actor, agentId, live, prepared)
     : await deps.resolveAgentTriggerHolder(actor, agentId)
   if (!holder) return { status: 404, code: 'AGENT_NOT_FOUND', message: 'Agent not found' }
   if (holder.authorUserId === null) {

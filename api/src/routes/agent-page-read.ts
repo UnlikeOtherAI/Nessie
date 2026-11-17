@@ -1,3 +1,5 @@
+import { readAgentPageAttentionFacts } from '../services/agent-page-attention-facts.js'
+import { readAgentTriggerHolder } from './trigger-reads.js'
 import { readAgentPageFundingFacts } from '../services/agent-page-funding-facts.js'
 import { readAgentPageDocumentFacts } from '@nessie/knowledge'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -68,6 +70,17 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
     const answer = ready && agent && (await mapEntitledAgentRecords(deps.prisma, [agent], ready))[0]
     return answer || agentNotFound()
   }
+  let attentionRead: ReturnType<typeof readAgentPageAttentionFacts> | undefined
+  const attentionFacts = () => attentionRead ??= (async () => {
+    const agent = await agentFacts()
+    const standing = isAdminActor(actor) && agent
+      ? await readAgentTriggerHolder(deps, actor, agentId, await live(), {
+      agentId, organizationId: actor.tenant.organizationId, accessible: await accessible(),
+      personalAssistant: agent.systemManaged && agent.agentKind === 'personal_assistant',
+    }) : null
+    return readAgentPageAttentionFacts(deps.prisma, agentId, await visibility(),
+      standing && 'holder' in standing ? standing.holder : null)
+  })()
   let fundingRead: ReturnType<typeof readAgentPageFundingFacts> | undefined
   const fundingFacts = () => fundingRead ??= agentFacts().then(agent => {
     if (!agent) return agentNotFound()
@@ -88,7 +101,8 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
   const knowledgeViewer = () => viewerRead ??= live().then(async verified =>
     knowledge.buildViewer(actor, verified, await knowledgeFacts() ?? undefined))
   return { actor, agentId, live, accessible, visibility, record, scope, mailbox, knowledgeViewer,
-    agentFacts, documentHome, documentSpace, knowledgeFacts, coreSourceFacts, readCoreMarkdown, fundingFacts }
+    agentFacts, documentHome, documentSpace, knowledgeFacts, coreSourceFacts, readCoreMarkdown,
+    fundingFacts, attentionFacts }
 }
 
 export type AgentPageRead = ReturnType<typeof createAgentPageRead>

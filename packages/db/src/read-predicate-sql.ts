@@ -64,6 +64,23 @@ export const agentReadSqlWhere = (rootModel: string, rootAlias: string, where: u
           WHERE ${combine(joins, 'AND')} AND ${nestedWhere})`
         return negate ? Prisma.sql`NOT ${exists}` : exists
       }
+      if (field.type === 'Json' && value && typeof value === 'object' && 'path' in value) {
+        const json = value as { path: unknown; equals?: unknown; not?: unknown }
+        if (!Array.isArray(json.path) || !json.path.every(item => typeof item === 'string')
+          || Object.keys(json).some(key => !['path', 'equals', 'not'].includes(key))) {
+          throw new Error('UNSUPPORTED_READ_JSON_PREDICATE')
+        }
+        const source = Prisma.sql`(${column} #> ${json.path}::text[])`
+        const equal = (item: unknown) => item === Prisma.AnyNull
+          ? Prisma.sql`(${source} IS NULL OR ${source} = 'null'::jsonb)`
+          : item === Prisma.DbNull ? Prisma.sql`${source} IS NULL`
+          : item === Prisma.JsonNull ? Prisma.sql`${source} = 'null'::jsonb`
+          : Prisma.sql`${source} = ${JSON.stringify(item)}::jsonb`
+        return combine([
+          ...('equals' in json ? [equal(json.equals)] : []),
+          ...('not' in json ? [Prisma.sql`NOT (${equal(json.not)})`] : []),
+        ], 'AND')
+      }
       const cast = field.kind === 'enum' ? ident(field.type)
         : Prisma.raw(field.nativeType?.[0] === 'Uuid' ? 'uuid'
           : field.type === 'Boolean' ? 'boolean' : field.type === 'DateTime' ? 'timestamptz' : 'text')
