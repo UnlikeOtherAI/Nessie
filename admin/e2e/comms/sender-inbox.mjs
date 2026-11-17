@@ -102,7 +102,8 @@ const bottomDistance = (page) => page.getByTestId('sender-history').evaluate((el
 
 await mkdir(shots, { recursive: true })
 const server = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 let activePage
 let activeRequests
 try {

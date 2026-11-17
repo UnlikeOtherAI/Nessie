@@ -159,7 +159,8 @@ const walk = async (browser, width) => {
 }
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   await warmAdmin(browser, '/comms/accounts')
   for (const width of [1280, 390]) await walk(browser, width)

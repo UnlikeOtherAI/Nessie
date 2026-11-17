@@ -15,7 +15,8 @@ const assert = (value, message) => { if (!value) throw new Error(message) }
 
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   await warmAdmin(browser, '/comms')
   for (const [width, height] of [[320, 844], [390, 844], [820, 1180], [1280, 800]]) {

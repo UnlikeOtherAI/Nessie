@@ -18,7 +18,8 @@ const shot = (page, name) => page.screenshot({ path: join(shots, `${name}.png`),
 const run = async () => {
   await mkdir(shots, { recursive: true })
   const admin = await startAdmin()
-  const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+  const browser = withShellBoot(await chromium.launch(
+    { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
   const contexts = []
   try {
     await warmAdmin(browser, '/comms')

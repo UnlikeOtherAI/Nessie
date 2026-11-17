@@ -15,7 +15,8 @@ const output = join(homedir(), '.nessie/testing/startup-appearance')
 const evidence = process.env.STARTUP_APPEARANCE_EVIDENCE
 await mkdir(output, { recursive: true })
 const server = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const deferred = () => {
   let resolve
   const promise = new Promise((done) => { resolve = done })

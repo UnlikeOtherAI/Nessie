@@ -525,7 +525,8 @@ const main = async () => {
   await rm(screenshots, { force: true, recursive: true })
   await mkdir(screenshots, { recursive: true })
   const server = await startAdmin()
-  const browser = withShellBoot(await chromium.launch({ ...(chromiumPath ? { executablePath: chromiumPath } : {}), headless: true }))
+  const browser = withShellBoot(await chromium.launch(
+    { ...(chromiumPath ? { executablePath: chromiumPath } : {}), headless: true }))
   const fixture = createMailFixtures()
   try {
     await warmAdmin(browser, '/mail')

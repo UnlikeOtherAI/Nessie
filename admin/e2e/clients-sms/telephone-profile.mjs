@@ -19,7 +19,8 @@ const control = async (body) => {
 }
 
 await control({ reset: true, telephoneReview: true })
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const errors = []
 const rejectedCodes = []
 let activePage

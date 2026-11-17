@@ -22,7 +22,8 @@ const admin = await startAdmin()
 try {
   const html = await fetch(adminUrl).then(response => response.text())
   assert(html.includes('@vite/client'))
-  const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+  const browser = withShellBoot(await chromium.launch(
+    { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
   try { await warmAdmin(browser, '/comms/businesses') } finally { await browser.close() }
   for (const name of ['hours-readback', 'setup-review', 'mapping-errors', 'create-recovery']) {
     const code = await new Promise((resolve, reject) => {

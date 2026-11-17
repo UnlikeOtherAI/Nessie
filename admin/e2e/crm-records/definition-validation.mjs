@@ -105,7 +105,8 @@ const run = async (browser, width) => {
 
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   await warmAdmin(browser, '/comms/profile-model/deepcrm')
   for (const width of widths) await run(browser, width)

@@ -50,7 +50,8 @@ const fixture = (empty = false, mode = 'ready') => {
 await mkdir(output, { recursive: true })
 console.log(`CRM storage: starting ${before ? 'base' : 'final'} at ${sourceRevision}`)
 const server = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const evidence = []
 try {
   await warmAdmin(browser, '/comms/crm-settings')

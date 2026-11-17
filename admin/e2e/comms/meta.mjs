@@ -43,7 +43,8 @@ const pass = async (browser, viewport, locale, walk) => {
 const run = async () => {
   await mkdir(shots, { recursive: true })
   const admin = await startAdmin()
-  const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+  const browser = withShellBoot(await chromium.launch(
+    { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
   try {
     for (const viewport of ['desktop', 'phone']) {
       await pass(browser, viewport, 'en-GB', async (h) => {

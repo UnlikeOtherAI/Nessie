@@ -16,7 +16,8 @@ const response = await fetch(`http://127.0.0.1:${ports.api}/__sms-review/control
   body: JSON.stringify({ reset: true, seedCall: true }),
 })
 assert.equal(response.status, 200)
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   for (const width of [390, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: width === 390 ? 844 : 900 },

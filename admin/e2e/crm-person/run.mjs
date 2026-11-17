@@ -26,7 +26,8 @@ let activePage = null
 const widths = (process.env.CRM_PERSON_WIDTHS ?? '1280,390').split(',').map(Number)
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   await warmAdmin(browser, '/comms/customers')
   for (const width of widths) {

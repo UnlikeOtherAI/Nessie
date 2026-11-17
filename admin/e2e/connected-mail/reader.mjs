@@ -95,7 +95,8 @@ const fixtureFor = (source) => {
 
 await mkdir(artifacts, { recursive: true })
 const server = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true }))
+const browser = withShellBoot(await chromium.launch(
+  { executablePath: process.env.CHROMIUM_PATH || undefined, headless: true }))
 try {
   await warmAdmin(browser, '/mail')
   if (!process.argv.includes('--reply-all-only')) for (const source of ['gmail', 'mailbox']) for (const width of [1280, 390]) {

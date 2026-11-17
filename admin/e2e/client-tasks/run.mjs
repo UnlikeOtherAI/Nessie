@@ -34,7 +34,8 @@ const openTasksTab = async page => {
 }
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   await warmAdmin(browser, '/comms/businesses')
   for (const width of [1280, 390]) {

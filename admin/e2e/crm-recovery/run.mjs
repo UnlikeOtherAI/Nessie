@@ -16,7 +16,8 @@ const captureOnly = process.env.CRM_RECOVERY_CAPTURE_ONLY === '1'
 const output = resolve(process.env.CRM_RECOVERY_SHOTS_DIR ?? resolve(homedir(), '.nessie/testing/crm-recovery'))
 await mkdir(output, { recursive: true })
 const admin = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const evidence = []
 let activePage
 const headerAction = async (page, name) => {

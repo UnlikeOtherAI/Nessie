@@ -38,7 +38,8 @@ const control = async (body) => {
   return (await response.json()).data
 }
 await control({ reset: true })
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const results = []
 const errors = []
 const providerRequests = []

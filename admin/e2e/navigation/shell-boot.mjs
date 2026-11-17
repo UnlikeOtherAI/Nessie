@@ -12,7 +12,8 @@ const seededPaths = ['/api/auth/me', '/api/organizations/current', '/api/themes'
   '/api/billing/access', '/api/hosts/team', '/api/site-agent/pilot']
 assert.equal(adminMode(), 'preview', 'request counts require a production bundle, without StrictMode')
 const server = await startAdmin({ reuseExisting: false })
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   for (const [width, paymentHeld, choice, hosted, memberFailure] of [[1366, false, 'forest'], [390, false, 'forest'],
     [1366, true, 'forest'], [390, true, 'team-default'], [1366, false, 'forest', true],

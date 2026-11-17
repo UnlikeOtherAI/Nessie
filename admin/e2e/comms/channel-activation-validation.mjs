@@ -16,7 +16,8 @@ const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
 const main = async () => {
   await mkdir(screenshots, { recursive: true })
   const server = await startAdmin()
-  const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+  const browser = withShellBoot(await chromium.launch(
+    { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
   const fixture = createCommsFixtures()
   const { context, page } = await createCommsPage(browser, fixture, 1280, 900)
   try {

@@ -12,7 +12,8 @@ import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'unreplied-inbox')
 await mkdir(shots, { recursive: true })
 const server = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   await warmAdmin(browser, '/comms/inbox')
   for (const width of [1280, 390]) {

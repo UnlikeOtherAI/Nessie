@@ -13,7 +13,8 @@ const nativeToolbar = !baseline && process.env.TABLET_NATIVE_TOOLBAR !== '0'
 const output = join(homedir(), '.nessie', 'testing', 'tablet-sidebar')
 await mkdir(output, { recursive: true })
 const admin = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   await warmAdmin(browser, '/comms')
   for (const platform of ['ios', 'android']) {

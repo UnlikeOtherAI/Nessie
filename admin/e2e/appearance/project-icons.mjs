@@ -52,7 +52,8 @@ const changeProjectEmoji = async (page, selectProject, fixture) => {
 }
 await mkdir(output, { recursive: true })
 const server = await startAdmin({ workspaceSources: true })
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   await warmAdmin(browser, '/settings/appearance')
   for (const width of process.env.PROJECT_ICONS_NATIVE_ONLY === '1' ? [] : [1280, 390]) {

@@ -254,7 +254,8 @@ const chatMailbox = async (browser, width) => {
 
 await mkdir(shots, { recursive: true })
 const server = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   for (const width of [1280, 390]) {
     await crm(browser, width)

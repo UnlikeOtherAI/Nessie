@@ -34,7 +34,8 @@ try {
   }
   assert.ok(ready, `Website did not start: ${log}`)
   await mkdir(output, { recursive: true })
-  browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+  browser = withShellBoot(await chromium.launch(
+    { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: 'light', locale: 'en-GB' })
     await context.addInitScript(() => {

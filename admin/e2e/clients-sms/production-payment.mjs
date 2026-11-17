@@ -12,7 +12,8 @@ const metadata = JSON.parse(await readFile(process.env.SMS_API_FIXTURE, 'utf8'))
 assert.equal(metadata.port, ports.api)
 const artifacts = process.env.SMS_SHOTS_DIR
 await mkdir(artifacts, { recursive: true })
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-GB' })
 await context.addInitScript((token) => localStorage.setItem('nessie.admin.token', token), metadata.ownerToken)
 const page = await context.newPage(), errors = [], externalRequests = []

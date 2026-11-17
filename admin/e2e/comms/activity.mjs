@@ -33,7 +33,8 @@ const run = async () => {
     const origin = await app.listen({ host: '127.0.0.1', port: 0 })
     assert((await fetch(`${origin}/health`)).ok, 'activity test API did not start')
     admin = await startAdmin()
-    browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+    browser = withShellBoot(await chromium.launch(
+      { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
     await warmAdmin(browser, `/comms/conversations/${metaIds.dana}`)
     for (const [viewport, size] of Object.entries({
       desktop: { width: 1280, height: 800 }, phone: { width: 390, height: 844 },

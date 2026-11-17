@@ -11,7 +11,8 @@ import { createCommsFixtures } from './fixtures.mjs'
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'clients-email-review')
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const roomId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbab'
 const threadId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbac'
 const approvalId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'

@@ -17,7 +17,8 @@ const assert = (condition, message) => { if (!condition) throw new Error(message
 const run = async () => {
   await mkdir(output, { recursive: true })
   const admin = await startAdmin()
-  const browser = withShellBoot(await chromium.launch({ ...(chromiumPath ? { executablePath: chromiumPath } : {}), headless: true }))
+  const browser = withShellBoot(await chromium.launch(
+    { ...(chromiumPath ? { executablePath: chromiumPath } : {}), headless: true }))
   try {
     for (const [device, width, height] of [['desktop', 1280, 900], ['mobile', 390, 844]]) {
       const fixture = createOnboardingFixtures()

@@ -13,7 +13,8 @@ const before = process.env.CRM_WATCH_BEFORE === '1'
 const shots = resolve(process.env.CRM_WATCH_SHOTS_DIR ?? '../tmp/crm-record-watch/screenshots')
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const evidence = []
 let active
 try {

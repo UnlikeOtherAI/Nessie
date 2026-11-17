@@ -12,7 +12,8 @@ const baseline = process.env.TABLET_TEAM_MENU_BASELINE === '1'
 const output = join(homedir(), '.nessie', 'testing', 'tablet-team-menu')
 await mkdir(output, { recursive: true })
 const server = await startAdmin({ workspaceSources: true })
-const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+const browser = withShellBoot(await chromium.launch(
+  { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 
 const createFixture = () => {
   const base = createTabletNavigationFixtures()

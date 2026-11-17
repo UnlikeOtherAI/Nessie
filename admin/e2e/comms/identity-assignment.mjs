@@ -180,7 +180,8 @@ const unlink = async (page, key) => {
 const run = async () => {
   await mkdir(shots, { recursive: true })
   const admin = await startAdmin()
-  const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
+  const browser = withShellBoot(await chromium.launch(
+    { headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
   try {
     await warmAdmin(browser, '/comms/customers')
     const fixture = createFixture()
