@@ -161,6 +161,25 @@ Shared controls are reused, not forked: `TabBar`, `IdentityTile`, the composer,
 `Dialog`, `RecipientBar`. A helper's character is its avatar image, so
 `IdentityTile` draws it everywhere an agent appears.
 
+### Chats
+
+A family says "chat", never "channel". There are three kinds, in one list
+(`mockups/b-chat.html`):
+
+- **The family chat.** Everyone and the family's shared helpers. Created with
+  the family; it cannot be left or deleted.
+- **Group chats.** Any people and helpers, with an optional name: "Grown-ups",
+  "Summer holiday". Each is an ordinary private channel.
+- **One-to-one.** A chat with one person, or with one helper.
+
+Creating one is **New chat** at the top of the Chat list, on the web and on a
+phone (`mockups/h-new-chat.html`): pick people, add helpers, name it if you
+like. One person makes a one-to-one chat; several make a group chat. The same
+dialog opens from a person's picture ("Message Dad") and from a helper's card
+on the Helpers page ("Chat"). Anyone in a group chat can rename it, add
+people or leave it; a child can add only family members and the helpers a
+grown-up gave them. It calls the existing channel and direct-message routes.
+
 ## What we reuse and what is new
 
 | Family need | Existing piece | New work |
@@ -186,7 +205,18 @@ Shared controls are reused, not forked: `TabBar`, `IdentityTile`, the composer,
 ## The helpers
 
 Each helper is a recruit: instructions, a personality, one always-read platform
-skill and a character. Families rename them.
+skill and a portrait. Families rename them.
+
+The drawn characters on the landing page and in the mockups are placeholders
+(Ondrej, 17 November). The real portraits are generated on the OpenAI
+platform by the agent-portrait work on `t3/openai-agent-images` and
+`t3/team-agent-portrait-styles`: an OpenAI-only image route, portrait style
+presets per team (one preset is already "Little Nessies") and a portrait made
+when a recruit is hired. Nessie Family reuses that and adds nothing of its
+own: a family's default style is one preset, each family recruit gets its
+portrait through the same hire path, and the website's helper art is replaced
+by approved images from the same styles. `web/src/family/helper.tsx` goes
+when they exist.
 
 | Helper | Job | For | Source |
 | --- | --- | --- | --- |
@@ -208,8 +238,8 @@ child; in Nessie Family a parent decides that with house rules.
 Changes in code:
 
 - `NessieRecruit` (`packages/team-admin/src/recruits/registry.ts`) gains
-  `audience: 'work' | 'family'`, `for: 'everyone' | 'grownUps' | 'children'`,
-  `minimumAge` and `character`. `listNessieRecruits` filters by the
+  `audience: 'work' | 'family'`, `for: 'everyone' | 'grownUps' | 'children'`
+  and `minimumAge`; its portrait comes from the portrait work above. `listNessieRecruits` filters by the
   organisation's kind; `hireNessieRecruit` refuses a mismatch.
 - `agentListingAudienceArms` (`packages/team-admin/src/agent-store/visibility.ts`)
   gains an organisation-kind condition, so published listings from work teams
