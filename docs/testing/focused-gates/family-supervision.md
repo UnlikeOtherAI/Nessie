@@ -56,8 +56,22 @@ pnpm --filter @nessie/admin test:e2e:member-supervision
 
 ## Each refusal fails when its guard is removed
 
-Recorded on Maxis, 17 November 2026: each guard was removed in turn and the
-API database suite rerun.
+Recorded on Maxis, 17 November 2026: each guard was removed in turn, the
+package rebuilt where the API imports it, and the suite rerun; every one
+failed the tests named, and all passed again once it was restored.
 
 | Guard removed | Tests that then fail |
 | --- | --- |
+| The reader is a team admin (`isAdminActor` in `resolveSupervisionStanding`) | an ordinary member is refused; a supervised member reading another; nobody marks while not an admin; memories read on the same terms |
+| The member is in the selected team (organisation and team rows) | an admin of another organisation is refused; nobody marks an admin |
+| Nobody supervises themselves | nobody marks themselves (the panel's refusal is `self`) |
+| Owners and admins are never supervised | a member promoted to admin is read by nobody; nobody marks an admin |
+| The member is supervised in this team (`supervisedScope`) | an admin of another team in the same organisation; an unsupervised member; reading after the mark is removed |
+| Nothing before the room held an agent (`after: readableFrom`) | a room that gained an agent is readable only from that moment |
+| The arm is the selected team first (`channelInTeamWhere`) | the admin reads the conversations with agents, and not the member's room in another team |
+| The arm needs an agent in the room (`agentBindings`) | a people-only room says nothing (and is not listed) |
+| The arm is never OR-ed into `buildAccessibleChannelWhere` (mutation adds it) | the read grants no write, reaction, card answer or recall; a people-only room says nothing |
+| Memories only from readable rooms | what agents remembered is read on the same terms |
+| The hook refuses a supervised member | a supervised member is refused what is theirs to ask for |
+| The registry names real routes (one entry renamed) | every refused route is a route the API declares |
+| A supervised member's run holds no browser (category removed) | the withheld set by declaration; a run for a supervised member is refused |
