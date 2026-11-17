@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Konektor resmi",
-    "intro": "Nessie menyediakan konektor resmi untuk beberapa layanan. Anda dapat menemukan dan mengelolanya di <strong>Apps</strong>; langkah-langkah ini mencakup Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, dan LinkedIn.",
+    "intro": "Nessie menyediakan konektor resmi untuk beberapa layanan. Anda dapat menemukan dan mengelolanya di <strong>Apps</strong>; langkah-langkah ini mencakup Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, dan LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Hubungkan akun Odoo agar agen dapat membaca catatan seperti kontak, produk, dan pesanan penjualan. Koneksi ini hanya dapat membaca, dan akses mengikuti izin akun Odoo.",
@@ -148,6 +148,19 @@
         "Setelah Nessie memeriksa koneksi, koneksi siap untuk audiens yang Anda pilih."
       ],
       "goodToKnow": "Masukkan kunci API hanya ke kolom bermasker, jangan pernah dalam percakapan. Agen dapat membaca catatan seperti kontak, produk, dan pesanan penjualan sesuai izin akun Odoo, tetapi tidak dapat mengubah catatan Odoo. Di <strong>Accounts</strong>, Anda dapat menyambungkan ulang, menyegarkan, atau memutus akun. Koneksi pribadi tersedia bagi agen dalam proses Anda kecuali aksesnya ditolak. Untuk koneksi proyek atau kanal, berikan akses kepada setiap agen di <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets, dan Slides",
+      "purpose": "Hubungkan akun Google Anda agar agen yang Anda ajak bicara dapat bekerja dengan Gmail, Google Calendar, Meet, kontak, Drive, Docs, Sheets, dan Slides Anda. Anda memilih setiap izin, dan agen hanya memakai akun Anda dalam percakapan Anda sendiri.",
+      "where": "Di pengaturan, pilih <strong>Google</strong>. Di <strong>Apps</strong>, Gmail, Google Drive, Google Docs, Google Sheets, dan Google Slides juga mengarah ke sana: pilih <strong>Connect</strong>, lalu <strong>Manage Google services</strong>.",
+      "before": "Gunakan akun Google Anda sendiri. Di organisasi Google Workspace, administrator menentukan izin yang boleh diberikan.",
+      "steps": [
+        "Di bagian <strong>Permissions</strong>, aktifkan apa yang boleh dilakukan agen, misalnya <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong>, atau <strong>Add and change rows in your Google Sheets</strong>.",
+        "Pilih <strong>Grant selected permissions</strong>, atau <strong>Grant all permissions</strong> untuk seluruh daftar.",
+        "Setujui izin di layar persetujuan Google. Anda kembali ke Nessie, tempat akun Anda tercantum.",
+        "Untuk menambahkan izin nanti, buka akun dan pilih <strong>Grant</strong> di sebelahnya. Untuk menghentikan satu izin tanpa memutus koneksi, pilih <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agen bekerja atas nama Anda dan hanya melihat apa yang bisa dibuka akun Google Anda. Sebelum agen membuat Google Doc, menambahkan teks ke dalamnya, atau mengubah Google Sheet, Nessie menampilkan teks persisnya atau setiap sel dan menunggu persetujuan Anda. Agen tidak mengubah, memindahkan, membagikan, atau menghapus file di Drive. Jika agen memerlukan izin yang belum Anda berikan, agen menaruh tombol ke pengaturan Google Anda di percakapan Anda dengan Asisten Pribadi."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

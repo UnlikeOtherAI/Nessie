@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Официальные коннекторы",
-    "intro": "Nessie предоставляет официальные коннекторы для некоторых сервисов. Найти их и управлять ими можно в <strong>Apps</strong>; эти шаги описывают Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR и LinkedIn.",
+    "intro": "Nessie предоставляет официальные коннекторы для некоторых сервисов. Найти их и управлять ими можно в <strong>Apps</strong>; эти шаги описывают Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR и LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Подключите аккаунт Odoo, чтобы агент мог читать записи, например контакты, товары и заказы на продажу. Подключение доступно только для чтения, а доступ определяется правами аккаунта Odoo.",
@@ -148,6 +148,19 @@
         "После проверки подключения Nessie оно будет готово для выбранной аудитории."
       ],
       "goodToKnow": "Вводите API-ключ только в поле с маскировкой, никогда не отправляйте его в чат. Агенты могут читать записи, например контакты, товары и заказы, в соответствии с правами аккаунта Odoo, но не могут менять записи Odoo. В разделе <strong>Accounts</strong> можно подключить аккаунт повторно, обновить или отключить его. Личное подключение доступно агентам в ваших запусках, если доступ не запрещен. Для подключения проекта или канала предоставьте доступ каждому агенту в разделе <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets и Slides",
+      "purpose": "Подключите аккаунт Google, чтобы агенты, с которыми вы общаетесь, могли работать с вашими Gmail, Google Calendar, Meet, контактами, Drive, Docs, Sheets и Slides. Каждое разрешение вы выбираете сами, а агенты используют ваш аккаунт только в ваших собственных разговорах.",
+      "where": "В настройках выберите <strong>Google</strong>. В разделе <strong>Apps</strong> туда же ведут Gmail, Google Drive, Google Docs, Google Sheets и Google Slides: выберите <strong>Connect</strong>, затем <strong>Manage Google services</strong>.",
+      "before": "Используйте собственный аккаунт Google. В организации Google Workspace администратор решает, какие разрешения можно выдавать.",
+      "steps": [
+        "В разделе <strong>Permissions</strong> включите то, что разрешено агентам, например <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> или <strong>Add and change rows in your Google Sheets</strong>.",
+        "Выберите <strong>Grant selected permissions</strong> или <strong>Grant all permissions</strong> для всего списка.",
+        "Подтвердите разрешения на экране согласия Google. Вы вернётесь в Nessie, где ваш аккаунт появится в списке.",
+        "Чтобы позже добавить разрешение, откройте аккаунт и выберите <strong>Grant</strong> рядом с ним. Чтобы остановить одно разрешение, не отключая аккаунт, выберите <strong>Block</strong>."
+      ],
+      "goodToKnow": "Агенты действуют от вашего имени и видят только то, что может открыть ваш аккаунт Google. Прежде чем агент создаст документ Google, добавит в него текст или изменит таблицу Google, Nessie показывает вам точный текст или каждую ячейку и ждёт вашего одобрения. Агенты не изменяют, не перемещают, не открывают доступ и не удаляют файлы в Drive. Если агенту нужно разрешение, которое вы не выдали, он помещает кнопку к вашим настройкам Google в ваш разговор с личным ассистентом."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

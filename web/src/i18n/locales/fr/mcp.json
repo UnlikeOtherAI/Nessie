@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Connecteurs officiels",
-    "intro": "Nessie propose des connecteurs officiels pour certains services. Vous pouvez les trouver et les gérer dans <strong>Apps</strong> ; ces étapes concernent Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR et LinkedIn.",
+    "intro": "Nessie propose des connecteurs officiels pour certains services. Vous pouvez les trouver et les gérer dans <strong>Apps</strong> ; ces étapes concernent Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR et LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connectez un compte Odoo pour qu’un agent puisse lire des enregistrements tels que les contacts, les produits et les commandes de vente. La connexion est en lecture seule et l’accès suit les autorisations du compte Odoo.",
@@ -148,6 +148,19 @@
         "Une fois la connexion vérifiée par Nessie, elle est prête pour le public choisi."
       ],
       "goodToKnow": "Saisissez la clé API uniquement dans le champ masqué, jamais dans une conversation. Les agents peuvent lire des enregistrements tels que les contacts, les produits et les commandes de vente selon les autorisations du compte Odoo ; ils ne peuvent pas modifier les enregistrements Odoo. Dans <strong>Comptes</strong>, vous pouvez reconnecter, actualiser ou déconnecter le compte. Une connexion personnelle est accessible aux agents de vos exécutions, sauf si l’accès leur est refusé. Pour une connexion de projet ou de canal, accordez l’accès à chaque agent dans <strong>Agents autorisés</strong>."
+    },
+    "google": {
+      "heading": "Google : Gmail, Agenda, Drive, Docs, Sheets et Slides",
+      "purpose": "Connectez votre compte Google pour que les agents avec qui vous échangez puissent travailler avec votre Gmail, Google Agenda, Meet, vos contacts, Drive, Docs, Sheets et Slides. Vous choisissez chaque autorisation, et les agents n’utilisent votre compte que dans vos propres conversations.",
+      "where": "Dans vos paramètres, sélectionnez <strong>Google</strong>. Dans <strong>Applications</strong>, Gmail, Google Drive, Google Docs, Google Sheets et Google Slides y mènent aussi : sélectionnez <strong>Connecter</strong>, puis <strong>Gérer les services Google</strong>.",
+      "before": "Utilisez votre propre compte Google. Dans une organisation Google Workspace, votre administrateur décide des autorisations que chacun peut accorder.",
+      "steps": [
+        "Sous <strong>Autorisations</strong>, activez ce que les agents peuvent faire, par exemple <strong>Trouver et lire vos fichiers Google Drive</strong>, <strong>Créer des Google Docs et y ajouter du texte</strong> ou <strong>Ajouter et modifier des lignes dans vos Google Sheets</strong>.",
+        "Sélectionnez <strong>Accorder les autorisations sélectionnées</strong>, ou <strong>Accorder toutes les autorisations</strong> pour toute la liste.",
+        "Approuvez les autorisations sur l’écran de consentement de Google. Vous revenez dans Nessie, où votre compte apparaît.",
+        "Pour ajouter une autorisation plus tard, ouvrez le compte et sélectionnez <strong>Autoriser</strong> à côté. Pour en arrêter une sans déconnecter le compte, sélectionnez <strong>Bloquer</strong>."
+      ],
+      "goodToKnow": "Les agents agissent en votre nom et ne voient que ce que votre compte Google peut ouvrir. Avant qu’un agent crée un document Google, y ajoute du texte ou modifie une feuille Google, Nessie vous montre le texte exact ou chaque cellule et attend votre accord. Les agents ne modifient, ne déplacent, ne partagent et ne suppriment aucun fichier dans Drive. Si un agent a besoin d’une autorisation que vous n’avez pas accordée, il place un bouton vers vos paramètres Google dans votre conversation avec votre Assistant personnel."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Lidhës zyrtarë",
-    "intro": "Nessie ofron lidhës zyrtarë për disa shërbime. Mund t’i gjeni dhe t’i menaxhoni te <strong>Apps</strong>; këta hapa mbulojnë Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR dhe LinkedIn.",
+    "intro": "Nessie ofron lidhës zyrtarë për disa shërbime. Mund t’i gjeni dhe t’i menaxhoni te <strong>Apps</strong>; këta hapa mbulojnë Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR dhe LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Lidhni një llogari Odoo që agjenti të mund të lexojë regjistrime si kontaktet, produktet dhe porositë e shitjes. Lidhja është vetëm për lexim dhe qasja ndjek lejet e llogarisë Odoo.",
@@ -148,6 +148,19 @@
         "Pasi Nessie të kontrollojë lidhjen, ajo është gati për audiencën që zgjodhët."
       ],
       "goodToKnow": "Vendoseni çelësin API vetëm në fushën e maskuar, asnjëherë në bisedë. Agjentët mund të lexojnë regjistrime si kontaktet, produktet dhe porositë e shitjes sipas lejeve të llogarisë Odoo, por nuk mund t'i ndryshojnë ato. Te <strong>Accounts</strong> mund ta rilidhni, rifreskoni ose shkëputni llogarinë. Një lidhje personale është e disponueshme për agjentët në ekzekutimet tuaja, përveç rastit kur u mohohet qasja. Për lidhjen e projektit ose kanalit, jepini qasje çdo agjenti te <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets dhe Slides",
+      "purpose": "Lidhni llogarinë tuaj Google që agjentët me të cilët flisni të mund të punojnë me Gmail, Google Calendar, Meet, kontaktet, Drive, Docs, Sheets dhe Slides tuaj. Ju zgjidhni çdo leje, dhe agjentët e përdorin llogarinë tuaj vetëm në bisedat tuaja.",
+      "where": "Te cilësimet, zgjidhni <strong>Google</strong>. Te <strong>Apps</strong>, atje çojnë edhe Gmail, Google Drive, Google Docs, Google Sheets dhe Google Slides: zgjidhni <strong>Connect</strong>, pastaj <strong>Manage Google services</strong>.",
+      "before": "Përdorni llogarinë tuaj Google. Në një organizatë Google Workspace, administratori vendos cilat leje mund të jepen.",
+      "steps": [
+        "Te <strong>Permissions</strong>, aktivizoni çfarë mund të bëjnë agjentët, për shembull <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> ose <strong>Add and change rows in your Google Sheets</strong>.",
+        "Zgjidhni <strong>Grant selected permissions</strong>, ose <strong>Grant all permissions</strong> për gjithë listën.",
+        "Miratoni lejet në ekranin e pëlqimit të Google. Ktheheni në Nessie, ku llogaria juaj shfaqet në listë.",
+        "Për të shtuar një leje më vonë, hapni llogarinë dhe zgjidhni <strong>Grant</strong> pranë saj. Për të ndalur një pa e shkëputur llogarinë, zgjidhni <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agjentët punojnë në emrin tuaj dhe shohin vetëm atë që mund të hapë llogaria juaj Google. Para se një agjent të krijojë një dokument Google, t’i shtojë tekst ose të ndryshojë një fletë Google, Nessie ju tregon tekstin e saktë ose çdo qelizë dhe pret miratimin tuaj. Agjentët nuk ndryshojnë, nuk zhvendosin, nuk ndajnë dhe nuk fshijnë skedarë në Drive. Nëse një agjent ka nevojë për një leje që nuk e keni dhënë, vendos një buton për te cilësimet tuaja Google në bisedën tuaj me Asistentin personal."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

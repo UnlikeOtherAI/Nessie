@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "官方连接器",
-    "intro": "Nessie 为部分服务提供官方连接器。你可以在 <strong>Apps</strong> 中查找和管理它们；这些步骤涵盖 Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR 和 LinkedIn。",
+    "intro": "Nessie 为部分服务提供官方连接器。你可以在 <strong>Apps</strong> 中查找和管理它们；这些步骤涵盖 Google、Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR 和 LinkedIn。",
     "odoo": {
       "heading": "Odoo",
       "purpose": "连接 Odoo 账号后，代理可以读取联系人、产品和销售订单等记录。此连接为只读，访问权限遵循 Odoo 账号的权限设置。",
@@ -148,6 +148,19 @@
         "Nessie 检查连接后，即可供你选择的对象使用。"
       ],
       "goodToKnow": "只能在已遮蔽的输入框中填写 API 密钥，切勿在对话中发送。代理可根据 Odoo 账号的权限读取联系人、产品和销售订单等记录，但不能更改 Odoo 记录。在 <strong>Accounts</strong> 中可以重新连接、刷新或断开账号。 除非拒绝访问，否则个人连接可供你运行中的代理使用。对于项目或频道连接，请在 <strong>Agents with access</strong> 中向每个代理授予访问权限。"
+    },
+    "google": {
+      "heading": "Google：Gmail、Calendar、Drive、Docs、Sheets 和 Slides",
+      "purpose": "连接您的 Google 账号后，与您对话的智能体就能使用您的 Gmail、Google Calendar、Meet、联系人、Drive、Docs、Sheets 和 Slides。每项权限都由您选择，智能体只会在您自己的对话中使用您的账号。",
+      "where": "在设置中选择 <strong>Google</strong>。在 <strong>Apps</strong> 中，Gmail、Google Drive、Google Docs、Google Sheets 和 Google Slides 也会带您到那里：选择 <strong>Connect</strong>，然后选择 <strong>Manage Google services</strong>。",
+      "before": "请使用您自己的 Google 账号。在 Google Workspace 组织中，由管理员决定可以授予哪些权限。",
+      "steps": [
+        "在 <strong>Permissions</strong> 下，开启允许智能体执行的操作，例如 <strong>Find and read your Google Drive files</strong>、<strong>Create and add to your Google Docs</strong> 或 <strong>Add and change rows in your Google Sheets</strong>。",
+        "选择 <strong>Grant selected permissions</strong>，或选择 <strong>Grant all permissions</strong> 授予列表中的全部权限。",
+        "在 Google 的同意页面上批准这些权限。您会回到 Nessie，您的账号会显示在列表中。",
+        "以后要添加权限，请打开账号并选择旁边的 <strong>Grant</strong>。要在不断开连接的情况下停用某项权限，请选择 <strong>Block</strong>。"
+      ],
+      "goodToKnow": "智能体以您的身份工作，只能看到您的 Google 账号能打开的内容。智能体在创建 Google 文档、向其中添加文字或更改 Google 表格之前，Nessie 会向您显示确切的文字或每个单元格，并等待您的批准。智能体不会更改、移动、共享或删除 Drive 中的文件。如果智能体需要您尚未授予的权限，它会在您与个人助理的对话中放置一个前往 Google 设置的按钮。"
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

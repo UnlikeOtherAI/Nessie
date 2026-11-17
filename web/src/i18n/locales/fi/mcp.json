@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Viralliset yhdistimet",
-    "intro": "Nessie tarjoaa virallisia yhdistimiä joihinkin palveluihin. Löydät ja hallitset niitä kohdassa <strong>Apps</strong>; nämä ohjeet kattavat Odoon, Google Analyticsin, Brave Searchin, Discordin, Freshdeskin, Zendeskin, Telegramin, WordPress.comin, WooCommercein, Shopifyin, Squarein, QuickBooks Onlinein, Mailchimpin, Vercelin, BambooHRin ja LinkedInin.",
+    "intro": "Nessie tarjoaa virallisia yhdistimiä joihinkin palveluihin. Löydät ja hallitset niitä kohdassa <strong>Apps</strong>; nämä ohjeet kattavat Googlen, Odoon, Google Analyticsin, Brave Searchin, Discordin, Freshdeskin, Zendeskin, Telegramin, WordPress.comin, WooCommercein, Shopifyin, Squarein, QuickBooks Onlinein, Mailchimpin, Vercelin, BambooHRin ja LinkedInin.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Yhdistä Odoo-tili, jotta agentti voi lukea tietueita, kuten yhteystietoja, tuotteita ja myyntitilauksia. Yhteys on vain luku -tilassa, ja käyttöoikeudet määräytyvät Odoo-tilin mukaan.",
@@ -148,6 +148,19 @@
         "Kun Nessie on tarkistanut yhteyden, se on valmis valitsemallesi yleisölle."
       ],
       "goodToKnow": "Anna API-avain vain peitettyyn kenttään, älä koskaan keskusteluun. Agentit voivat lukea esimerkiksi yhteystietoja, tuotteita ja myyntitilauksia Odoo-tilin käyttöoikeuksien rajoissa, mutta eivät voi muuttaa Odoo-tietueita. Kohdassa <strong>Accounts</strong> voit yhdistää tilin uudelleen, päivittää sen tai katkaista yhteyden. Henkilökohtainen yhteys on käytettävissä omien ajojesi agenteille, ellei käyttöoikeutta ole estetty. Anna projekti- tai kanavayhteydessä kullekin agentille käyttöoikeus kohdassa <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets ja Slides",
+      "purpose": "Yhdistä Google-tilisi, niin agentit, joiden kanssa keskustelet, voivat käyttää Gmailiasi, Google Calendaria, Meetiä, yhteystietojasi, Driveä, Docsia, Sheetsiä ja Slidesia. Valitset jokaisen luvan itse, ja agentit käyttävät tiliäsi vain omissa keskusteluissasi.",
+      "where": "Valitse asetuksista <strong>Google</strong>. Myös <strong>Apps</strong>-kohdassa Gmail, Google Drive, Google Docs, Google Sheets ja Google Slides vievät sinne: valitse <strong>Connect</strong> ja sitten <strong>Manage Google services</strong>.",
+      "before": "Käytä omaa Google-tiliäsi. Google Workspace -organisaatiossa ylläpitäjä päättää, mitä lupia saa antaa.",
+      "steps": [
+        "Ota kohdassa <strong>Permissions</strong> käyttöön, mitä agentit saavat tehdä, esimerkiksi <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> tai <strong>Add and change rows in your Google Sheets</strong>.",
+        "Valitse <strong>Grant selected permissions</strong> tai koko luettelolle <strong>Grant all permissions</strong>.",
+        "Hyväksy luvat Googlen suostumusnäkymässä. Palaat Nessieen, jossa tilisi näkyy luettelossa.",
+        "Jos haluat lisätä luvan myöhemmin, avaa tili ja valitse sen vierestä <strong>Grant</strong>. Jos haluat pysäyttää luvan katkaisematta yhteyttä, valitse <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agentit toimivat puolestasi ja näkevät vain sen, minkä Google-tilisi voi avata. Ennen kuin agentti luo Google-dokumentin, lisää siihen tekstiä tai muuttaa Google-taulukkoa, Nessie näyttää sinulle tarkan tekstin tai jokaisen solun ja odottaa hyväksyntääsi. Agentit eivät muuta, siirrä, jaa tai poista Driven tiedostoja. Jos agentti tarvitsee luvan, jota et ole antanut, se lisää painikkeen Google-asetuksiisi keskusteluusi henkilökohtaisen avustajasi kanssa."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

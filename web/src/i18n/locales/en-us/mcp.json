@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Official connectors",
-    "intro": "Nessie provides official connectors for some services. You can find and manage them in <strong>Apps</strong>; these steps cover Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR and LinkedIn.",
+    "intro": "Nessie provides official connectors for some services. You can find and manage them in <strong>Apps</strong>; these steps cover Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR and LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connect an Odoo account so an agent can read records such as contacts, products, and sales orders. The connection is read-only, and access follows the Odoo account's permissions.",
@@ -148,6 +148,19 @@
         "After Nessie checks the connection, it is ready for the audience you selected."
       ],
       "goodToKnow": "Enter the API key only in the masked form, never in a conversation. Agents can read records such as contacts, products, and sales orders, subject to the Odoo account's permissions; they cannot change Odoo records. In <strong>Accounts</strong>, you can reconnect, refresh, or disconnect the account. A personal connection is available to agents in your runs unless access is denied. For a project or channel connection, grant each agent access in <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets, and Slides",
+      "purpose": "Connect your Google account so the agents you talk to can work with your Gmail, Google Calendar, Meet, Contacts, Drive, Docs, Sheets, and Slides. You choose each permission, and agents use your account only in your own conversations.",
+      "where": "In your settings, select <strong>Google</strong>. In <strong>Apps</strong>, Gmail, Google Drive, Google Docs, Google Sheets, and Google Slides lead there too: select <strong>Connect</strong>, then <strong>Manage Google services</strong>.",
+      "before": "Use your own Google account. In a Google Workspace organization, your administrator decides which permissions people may grant.",
+      "steps": [
+        "Under <strong>Permissions</strong>, turn on what agents may do, such as <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong>, or <strong>Add and change rows in your Google Sheets</strong>.",
+        "Select <strong>Grant selected permissions</strong>, or <strong>Grant all permissions</strong> for the whole list.",
+        "Approve the permissions on Google’s consent screen. You come back to Nessie, where your account is listed.",
+        "To add a permission later, open the account and select <strong>Grant</strong> next to it. To stop one without disconnecting, select <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agents work as you and see only what your Google account can open. Before an agent creates a Google Doc, adds text to one, or changes a Google Sheet, Nessie shows you the exact text or every cell and waits for your approval. Agents do not change, move, share, or delete files in Drive. If an agent needs a permission you have not granted, it puts a button to your Google settings in your conversation with your Personal Assistant."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Connettori ufficiali",
-    "intro": "Nessie offre connettori ufficiali per alcuni servizi. Puoi trovarli e gestirli in <strong>Apps</strong>; questi passaggi riguardano Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR e LinkedIn.",
+    "intro": "Nessie offre connettori ufficiali per alcuni servizi. Puoi trovarli e gestirli in <strong>Apps</strong>; questi passaggi riguardano Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR e LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Collega un account Odoo affinché un agente possa leggere record come contatti, prodotti e ordini di vendita. La connessione è di sola lettura e l'accesso segue le autorizzazioni dell'account Odoo.",
@@ -148,6 +148,19 @@
         "Dopo il controllo di Nessie, la connessione è pronta per il pubblico selezionato."
       ],
       "goodToKnow": "Inserisci la chiave API solo nel campo mascherato, mai in una conversazione. Gli agenti possono leggere record come contatti, prodotti e ordini di vendita in base alle autorizzazioni dell'account Odoo, ma non possono modificarli. In <strong>Account</strong> puoi ricollegare, aggiornare o disconnettere l'account. Una connessione personale è disponibile agli agenti nelle tue esecuzioni, salvo che l'accesso venga negato. Per una connessione di progetto o canale, concedi l'accesso a ciascun agente in <strong>Agenti con accesso</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Documenti, Fogli e Presentazioni",
+      "purpose": "Collega il tuo account Google perché gli agenti con cui parli possano lavorare con Gmail, Google Calendar, Meet, Contatti, Drive, Documenti, Fogli e Presentazioni. Scegli tu ogni autorizzazione, e gli agenti usano il tuo account solo nelle tue conversazioni.",
+      "where": "Nelle impostazioni, seleziona <strong>Google</strong>. In <strong>App</strong>, anche Gmail, Google Drive, Documenti Google, Fogli Google e Presentazioni Google portano lì: seleziona <strong>Collega</strong> e poi <strong>Gestisci i servizi Google</strong>.",
+      "before": "Usa il tuo account Google. In un’organizzazione Google Workspace, l’amministratore decide quali autorizzazioni si possono concedere.",
+      "steps": [
+        "In <strong>Autorizzazioni</strong>, attiva ciò che gli agenti possono fare, per esempio <strong>Trovare e leggere i tuoi file di Google Drive</strong>, <strong>Creare Documenti Google e aggiungervi testo</strong> o <strong>Aggiungere e modificare righe nei tuoi Fogli Google</strong>.",
+        "Seleziona <strong>Concedi le autorizzazioni selezionate</strong>, oppure <strong>Concedi tutte le autorizzazioni</strong> per l’intero elenco.",
+        "Approva le autorizzazioni nella schermata di consenso di Google. Torni in Nessie, dove compare il tuo account.",
+        "Per aggiungere un’autorizzazione in seguito, apri l’account e seleziona <strong>Concedi</strong> accanto a essa. Per fermarne una senza scollegare l’account, seleziona <strong>Blocca</strong>."
+      ],
+      "goodToKnow": "Gli agenti agiscono a tuo nome e vedono solo ciò che il tuo account Google può aprire. Prima che un agente crei un documento Google, vi aggiunga testo o modifichi un foglio Google, Nessie ti mostra il testo esatto o ogni cella e attende la tua approvazione. Gli agenti non modificano, spostano, condividono né eliminano file in Drive. Se un agente ha bisogno di un’autorizzazione che non hai concesso, inserisce un pulsante verso le tue impostazioni Google nella conversazione con il tuo Assistente personale."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

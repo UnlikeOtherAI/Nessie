@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "공식 커넥터",
-    "intro": "Nessie는 일부 서비스에 공식 커넥터를 제공합니다. <strong>Apps</strong>에서 찾고 관리할 수 있으며, 이 단계에서는 Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn을 다룹니다.",
+    "intro": "Nessie는 일부 서비스에 공식 커넥터를 제공합니다. <strong>Apps</strong>에서 찾고 관리할 수 있으며, 이 단계에서는 Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn을 다룹니다.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo 계정을 연결하면 에이전트가 연락처, 제품, 판매 주문과 같은 레코드를 읽을 수 있습니다. 연결은 읽기 전용이며 접근 권한은 Odoo 계정의 권한을 따릅니다.",
@@ -148,6 +148,19 @@
         "Nessie가 연결을 확인하면 선택한 대상에서 사용할 수 있습니다."
       ],
       "goodToKnow": "API 키는 마스킹된 입력란에만 입력하고 대화에는 절대 보내지 마세요. 에이전트는 Odoo 계정 권한에 따라 연락처, 제품, 판매 주문 등의 레코드를 읽을 수 있지만 Odoo 레코드를 변경할 수는 없습니다. <strong>Accounts</strong>에서 계정을 다시 연결하거나 새로 고치거나 연결을 해제할 수 있습니다. 개인 연결은 접근이 거부되지 않는 한 사용자의 실행에 포함된 에이전트가 사용할 수 있습니다. 프로젝트 또는 채널 연결은 <strong>Agents with access</strong>에서 에이전트별로 접근 권한을 부여하세요."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets, Slides",
+      "purpose": "Google 계정을 연결하면 대화하는 에이전트가 Gmail, Google Calendar, Meet, 연락처, Drive, Docs, Sheets, Slides로 작업할 수 있습니다. 권한은 하나씩 직접 선택하며, 에이전트는 내 계정을 내 대화에서만 사용합니다.",
+      "where": "설정에서 <strong>Google</strong>을 선택합니다. <strong>Apps</strong>의 Gmail, Google Drive, Google Docs, Google Sheets, Google Slides에서도 같은 곳으로 갑니다. <strong>Connect</strong>를 선택한 다음 <strong>Manage Google services</strong>를 선택하세요.",
+      "before": "본인의 Google 계정을 사용하세요. Google Workspace 조직에서는 관리자가 부여할 수 있는 권한을 정합니다.",
+      "steps": [
+        "<strong>Permissions</strong>에서 에이전트가 할 수 있는 일을 켭니다. 예: <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong>, <strong>Add and change rows in your Google Sheets</strong>.",
+        "<strong>Grant selected permissions</strong>를 선택하거나, 목록 전체에 대해 <strong>Grant all permissions</strong>를 선택합니다.",
+        "Google 동의 화면에서 권한을 승인합니다. Nessie로 돌아오면 계정이 목록에 표시됩니다.",
+        "나중에 권한을 추가하려면 계정을 열고 옆의 <strong>Grant</strong>를 선택합니다. 연결을 끊지 않고 하나를 중지하려면 <strong>Block</strong>를 선택합니다."
+      ],
+      "goodToKnow": "에이전트는 사용자로서 작업하며 내 Google 계정이 열 수 있는 것만 봅니다. 에이전트가 Google 문서를 만들거나 텍스트를 추가하거나 Google 스프레드시트를 변경하기 전에 Nessie가 정확한 텍스트나 모든 셀을 보여 주고 승인을 기다립니다. 에이전트는 Drive의 파일을 변경, 이동, 공유, 삭제하지 않습니다. 부여하지 않은 권한이 필요하면 에이전트가 개인 비서와의 대화에 Google 설정으로 가는 버튼을 넣습니다."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

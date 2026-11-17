@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficiālie savienotāji",
-    "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Tos var atrast un pārvaldīt sadaļā <strong>Apps</strong>; šie soļi aptver Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR un LinkedIn.",
+    "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Tos var atrast un pārvaldīt sadaļā <strong>Apps</strong>; šie soļi aptver Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR un LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Savienojiet Odoo kontu, lai aģents varētu lasīt ierakstus, piemēram, kontaktpersonas, produktus un pārdošanas pasūtījumus. Savienojums ir tikai lasāms, un piekļuvi nosaka Odoo konta atļaujas.",
@@ -148,6 +148,19 @@
         "Kad Nessie būs pārbaudījusi savienojumu, tas būs gatavs izvēlētajai auditorijai."
       ],
       "goodToKnow": "API atslēgu ievadiet tikai maskētajā laukā, nekad sarunā. Aģenti var lasīt kontaktpersonas, produktus un pārdošanas pasūtījumus atbilstoši Odoo konta atļaujām, bet nevar mainīt Odoo ierakstus. Sadaļā <strong>Accounts</strong> varat atjaunot savienojumu, atsvaidzināt vai pārtraukt konta savienojumu. Personiskais savienojums ir pieejams aģentiem jūsu izpildēs, ja vien piekļuve nav liegta. Projekta vai kanāla savienojumam piešķiriet piekļuvi katram aģentam sadaļā <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets un Slides",
+      "purpose": "Pievienojiet savu Google kontu, lai aģenti, ar kuriem runājat, varētu strādāt ar jūsu Gmail, Google Calendar, Meet, kontaktpersonām, Drive, Docs, Sheets un Slides. Katru atļauju izvēlaties jūs, un aģenti jūsu kontu izmanto tikai jūsu pašu sarunās.",
+      "where": "Iestatījumos izvēlieties <strong>Google</strong>. Sadaļā <strong>Apps</strong> uz turieni ved arī Gmail, Google Drive, Google Docs, Google Sheets un Google Slides: izvēlieties <strong>Connect</strong> un pēc tam <strong>Manage Google services</strong>.",
+      "before": "Izmantojiet savu Google kontu. Google Workspace organizācijā administrators nosaka, kādas atļaujas drīkst piešķirt.",
+      "steps": [
+        "Sadaļā <strong>Permissions</strong> ieslēdziet, ko aģenti drīkst darīt, piemēram, <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> vai <strong>Add and change rows in your Google Sheets</strong>.",
+        "Izvēlieties <strong>Grant selected permissions</strong> vai <strong>Grant all permissions</strong> visam sarakstam.",
+        "Apstipriniet atļaujas Google piekrišanas ekrānā. Jūs atgriežaties Nessie, kur ir redzams jūsu konts.",
+        "Lai vēlāk pievienotu atļauju, atveriet kontu un blakus tai izvēlieties <strong>Grant</strong>. Lai apturētu kādu, neatvienojot kontu, izvēlieties <strong>Block</strong>."
+      ],
+      "goodToKnow": "Aģenti darbojas jūsu vārdā un redz tikai to, ko var atvērt jūsu Google konts. Pirms aģents izveido Google dokumentu, pievieno tam tekstu vai maina Google izklājlapu, Nessie parāda precīzo tekstu vai katru šūnu un gaida jūsu apstiprinājumu. Aģenti nemaina, nepārvieto, nekopīgo un nedzēš failus Drive. Ja aģentam vajag atļauju, ko neesat piešķīris, tas ieliek pogu uz jūsu Google iestatījumiem jūsu sarunā ar personīgo asistentu."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
