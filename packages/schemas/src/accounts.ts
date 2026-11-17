@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { AgentVisibilitySchema } from './team-records.js'
+import { IntegrationSlugSchema } from './integration-pages.js'
 
 /**
  * Accounts: one read model over every login a person or the company holds at
@@ -112,24 +113,7 @@ export const AccountOwnerSchema = z.discriminatedUnion('kind', [
 ])
 export type AccountOwner = z.infer<typeof AccountOwnerSchema>
 
-/** The Integrations pages (`/admin/apps/integrations/:slug`). */
-export const INTEGRATION_SLUGS = [
-  'google-workspace',
-  'google-analytics',
-  'odoo',
-  'microsoft-365',
-  'slack',
-  'jira',
-  'linear',
-  'github',
-  'trello',
-  'deep-water',
-  'cloud-browser',
-  'local-ai',
-  'memory',
-] as const
-export const IntegrationSlugSchema = z.enum(INTEGRATION_SLUGS)
-export type IntegrationSlug = z.infer<typeof IntegrationSlugSchema>
+export { INTEGRATION_SLUGS, IntegrationSlugSchema, integrationPath, type IntegrationSlug } from './integration-pages.js'
 
 /**
  * How an account decides which agents may use it. The rule is the store's own

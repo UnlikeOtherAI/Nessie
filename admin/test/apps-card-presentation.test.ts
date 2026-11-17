@@ -12,6 +12,7 @@ import {
   appDetailHref,
   appIconInitials,
   appKindPill,
+  appOpenHref,
   appUnavailableExplanation,
 } from '../src/components/features/apps/app-card-presentation.js'
 
@@ -331,4 +332,23 @@ test('the category label and the per-app test hook read from the record, not fro
   assert.equal(appCategoryLabel(app({ primaryCategory: 'crm_sales' })), 'CRM & Sales')
   assert.equal(appCardTestId(app()), 'app-card-github')
   assert.equal(appCardTestId(app({ slug: null })), 'app-card-app-1')
+})
+
+test('a built-in app with an Integrations page connects there, in every state', () => {
+  const page = '/admin/apps/integrations/google-workspace'
+  const gmail = (overrides: Partial<AppSummaryRecord> = {}) =>
+    app({ distribution: 'builtin', integrationPath: page, slug: 'gmail', ...overrides })
+  // Not "Always available": it is connected through that page, like any account.
+  assert.deepEqual(appCardStatus(gmail()), { kind: 'none' })
+  assert.deepEqual(appCardAction(gmail()), { kind: 'open', href: page, label: 'Connect', tone: 'primary' })
+  assert.deepEqual(appCardAction(gmail({ state: 'connected', connectionCount: 1 })),
+    { kind: 'open', href: page, label: 'Manage', tone: 'secondary' })
+  assert.deepEqual(appCardAction(gmail({ state: 'auth_expired', connectionCount: 1 })),
+    { kind: 'open', href: page, label: 'Reconnect', tone: 'primary' })
+  assert.deepEqual(appCardAction(gmail({ state: 'disabled' })), { kind: 'none' })
+  // Its title opens the same page; any other app opens its detail page.
+  assert.equal(appOpenHref(gmail()), page)
+  assert.equal(appOpenHref(app()), '/admin/apps/github')
+  // A built-in with nothing to connect keeps its old shape.
+  assert.equal(appCardAction(app({ distribution: 'builtin' })).kind, 'link')
 })

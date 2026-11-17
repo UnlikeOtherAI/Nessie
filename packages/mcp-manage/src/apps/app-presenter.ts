@@ -160,6 +160,8 @@ export type AppPresentationContext = {
    */
   locks: readonly CatalogLock[]
   serverUnreachable: boolean
+  /** A built-in app's Integrations page (`loadBuiltinApps`); absent for every other app. */
+  integrationPath?: string | null
 }
 
 /** Where the icon bytes are served from once one has been cached locally. */
@@ -221,6 +223,7 @@ export const presentAppSummary = (
       },
       context.connectionStatuses,
     ),
+    integrationPath: row.distribution === 'builtin' ? context.integrationPath ?? null : null,
   }
 }
 

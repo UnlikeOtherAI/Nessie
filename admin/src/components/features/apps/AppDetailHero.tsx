@@ -1,6 +1,7 @@
 import type { AppDetailRecord } from '@nessie/schemas'
 import { appText } from '../../../i18n/apps'
 import { Link } from 'react-router-dom'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { DEEP_WATER_PRODUCT_SLUG } from '../../../facades/deep-water/hooks'
 import { Pill } from '../../primitives/Pill'
 import { DeepCrmTeamControls } from '../deep-crm/DeepCrmTeamControls'
@@ -28,6 +29,7 @@ type AppDetailHeroProps = {
 // the tabs, so its one control — and DeepWater's team switch — is on every
 // tab; everything with a choice to make lives on Connect and Accounts.
 export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
+  const openRoute = useOpenRoute()
   const cta = appDetailCta(app)
   const status = appCardStatus(app)
   const meta = appHeroMeta(app)
@@ -147,6 +149,16 @@ export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
                 className={`admin-button admin-button-${cta.tone}`}
                 data-testid="app-detail-cta"
                 onClick={onConnect}
+                type="button"
+              >
+                {cta.label}
+              </button>
+            ) : cta.kind === 'open' ? (
+              // A built-in app: its connector's Integrations page connects it.
+              <button
+                className={`admin-button admin-button-${cta.tone}`}
+                data-testid="app-detail-cta"
+                onClick={() => { void openRoute(cta.href) }}
                 type="button"
               >
                 {cta.label}
