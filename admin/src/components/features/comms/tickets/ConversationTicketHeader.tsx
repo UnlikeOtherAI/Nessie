@@ -26,6 +26,8 @@ type HeaderProps = {
   state: DraftState
   view: TaskDialogSourceView
   onRequest: DraftRequest
+  /** Starts the first draft; does nothing after it has once started. */
+  onAutoRequest: DraftRequest
   onWriteMyself: () => void
 }
 
@@ -43,7 +45,9 @@ const languageLabel = (tag: string, locale: string): string => {
  * empty ticket, once its board is known; a board change never redrafts by
  * itself, because that spends credits and replaces the person's edits.
  */
-export const ConversationTicketHeader = ({ clientName, state, view, onRequest, onWriteMyself }: HeaderProps) => {
+export const ConversationTicketHeader = ({
+  clientName, state, view, onRequest, onAutoRequest, onWriteMyself,
+}: HeaderProps) => {
   const { t, i18n } = useTranslation('comms')
   const [instructionOpen, setInstructionOpen] = useState(false)
   const [instruction, setInstruction] = useState('')
@@ -55,7 +59,7 @@ export const ConversationTicketHeader = ({ clientName, state, view, onRequest, o
 
   // Starts once per empty ticket, when its board is first known.
   useEffect(() => {
-    if (state.status === 'idle' && destination && empty) void onRequest(destination, patchDraft)
+    if (state.status === 'idle' && destination && empty) void onAutoRequest(destination, patchDraft)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the request and patch are stable per dialog
   }, [destination?.boardKey, empty, state.status])
 

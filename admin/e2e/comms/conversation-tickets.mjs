@@ -63,7 +63,11 @@ const createTicketPage = async (width, height, { failFirstDraft = false } = {}) 
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
   page.on('console', (message) => {
-    if (message.type() === 'error' && !message.text().includes('status of 502')) errors.push(message.text())
+    const text = message.text()
+    // The dev admin's analytics beacon cannot reach its host from the test browser.
+    if (message.type() !== 'error' || text.includes('status of 502') || text.includes('/_metrics/')
+      || text.includes('net::ERR_FAILED')) return
+    errors.push(text)
   })
   page.on('response', (response) => { if (response.status() >= 500) errors.push(`${response.status()} ${response.url()}`) })
   const drafts = []
