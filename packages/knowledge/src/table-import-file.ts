@@ -64,7 +64,7 @@ async function* rowsOf(
     const records = parseTaskSetSource(await open(), {
       kind: 'document', pageId: UNKEYED, versionId: UNKEYED, format, selection: sheet ? { sheet } : {},
     })
-    for await (const record of records) yield record.columns.map((value) => cellOf(value, format))
+    for await (const record of records) yield (record.columns ?? []).map((value) => cellOf(value, format))
   } catch (error) {
     throw asFileError(error)
   }
