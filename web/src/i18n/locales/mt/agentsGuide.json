@@ -156,6 +156,7 @@
     ],
     "notes": [
       "Tagħżel livell, qatt mudell b’isimu. In-nies li jmexxu Nessie jagħżlu l-mudell wara kull livell u kemm jaħseb. Meta jbiddluh, l-aġent tiegħek juża l-mudell il-ġdid mit-tmexxija li jmiss.",
+      "Claude jista’ jaħseb anki bl-inqas livell ta’ sforz fir-raġunament.",
       "Il-mudelli wara l-livelli jiddependu wkoll minn fejn l-organizzazzjoni tiegħek tħalli l-mudelli tagħha jaħdmu; ara <residency>Fejn jaħdmu l-mudelli tal-organizzazzjoni tiegħek</residency>.",
       "Biex taħdem aġent fuq pjan tal-IA li diġà tħallas għalih, ikkonnettjah f’<strong>Kontijiet konnessi</strong>. Aġent jista’ wkoll jaħdem fuq mudell fuq il-kompjuter tiegħek stess; ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>.",
       "Jekk ma jkun hemm l-ebda mudell imwaqqaf għal fejn jistgħu jaħdmu l-mudelli tat-tim tiegħek, il-kamp tal-mudell jgħid hekk. Agħżel wieħed mill-mudelli tiegħek, jew itlob lil sid jew amministratur biex ibiddel fejn jaħdmu l-mudelli.",

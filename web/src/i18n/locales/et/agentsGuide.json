@@ -156,6 +156,7 @@
     ],
     "notes": [
       "Sa valid taseme, mitte kunagi mudelit nime järgi. Inimesed, kes Nessiet käitavad, valivad iga taseme taga oleva mudeli ja selle, kui palju see mõtleb. Kui nad seda muudavad, kasutab sinu agent uut mudelit alates oma järgmisest käitusest.",
+      "Claude võib arutleda ka madalaima pingutuse taseme juures.",
       "Tasemete taga olevad mudelid sõltuvad ka sellest, kus sinu organisatsioon lubab oma mudelitel töötada; vaata <residency>Kus sinu organisatsiooni mudelid töötavad</residency>.",
       "Agendi käivitamiseks mudelil, mille eest sa juba maksad, ühenda see jaotises <strong>Ühendatud kontod</strong>. Agent võib töötada ka mudelil oma arvutis; vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
       "Kui mudel ei ole seadistatud sellele, kus sinu meeskonna mudelid võivad töötada, ütleb mudeli väli seda. Vali üks oma mudelitest või palu omanikul või administraatoril muuta, kus mudelid töötavad.",

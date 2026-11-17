@@ -15,16 +15,16 @@ export type AnthropicPayloadMessage = {
 const blocks = (content: AnthropicPayloadMessage['content']): AnthropicBlock[] =>
   typeof content === 'string' ? [{ type: 'text', text: content }] : content
 
-const messageContent = (message: ProviderMessage): AnthropicPayloadMessage['content'] => {
+const messageContent = (message: ProviderMessage, replayReasoning: boolean): AnthropicPayloadMessage['content'] => {
   if (message.role === 'tool') {
     return [{ type: 'tool_result', tool_use_id: message.toolCallId, content: message.content }]
   }
   if (message.role === 'system') return `<system_instruction>\n${message.content}\n</system_instruction>`
   if (message.role !== 'assistant') return message.content
   const content: AnthropicBlock[] = []
-  // Kimi accepts its reasoning text without a signature on replay. Keep it
-  // before the native call, using the same checkpointed field as DeepSeek.
-  if (message.reasoning) content.push({ type: 'thinking', thinking: message.reasoning })
+  // Unsigned reasoning replay is opt-in for connectors that accept it (Kimi).
+  // Claude omits it because a stored text block has no valid thinking signature.
+  if (replayReasoning && message.reasoning) content.push({ type: 'thinking', thinking: message.reasoning })
   if (message.content) content.push({ type: 'text', text: message.content })
   for (const call of message.toolCalls ?? []) {
     content.push({ type: 'tool_use', id: call.toolCallId, name: call.toolName, input: call.arguments })
@@ -44,7 +44,7 @@ const messageContent = (message: ProviderMessage): AnthropicPayloadMessage['cont
 export const toAnthropicPayload = (
   messages: ProviderMessage[],
   tools?: ToolSchemaDescriptor[],
-  opts?: { cache?: boolean },
+  opts?: { cache?: boolean; replayReasoning?: boolean },
 ): {
   system?: AnthropicSystem
   messages: AnthropicPayloadMessage[]
@@ -69,7 +69,7 @@ export const toAnthropicPayload = (
       }
     }
     const role = message.role === 'assistant' ? 'assistant' : 'user'
-    const content = messageContent(message)
+    const content = messageContent(message, opts?.replayReasoning === true)
     if (content.length === 0) continue
     const last = out.at(-1)
     if (last?.role === role) {

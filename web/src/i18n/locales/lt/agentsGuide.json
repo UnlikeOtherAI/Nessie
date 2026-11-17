@@ -156,6 +156,7 @@
     ],
     "notes": [
       "Pasirenkate lygį, o ne modelį pagal pavadinimą. Nessie žmonės parenka modelį kiekvienam lygiui ir tai, kiek jis mąsto. Kai jie jį pakeičia, jūsų agentas naudoja naują modelį nuo kito vykdymo.",
+      "Claude gali mąstyti net pasirinkus mažiausią samprotavimo pastangų lygį.",
       "Modeliai už lygių taip pat priklauso nuo to, kur jūsų organizacija leidžia savo modeliams veikti; žr. <residency>Kur veikia jūsų organizacijos modeliai</residency>.",
       "Norėdami paleisti agentą su DI planu, už kurį jau mokate, prijunkite jį <strong>Prijungtose paskyrose</strong>. Agentas taip pat gali veikti su modeliu jūsų kompiuteryje; žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
       "Jei modeliui nenustatyta vieta, kur gali veikti jūsų komandos modeliai, modelio laukas tai nurodo. Pasirinkite vieną iš savo modelių arba paprašykite savininko ar administratoriaus pakeisti, kur veikia modeliai.",

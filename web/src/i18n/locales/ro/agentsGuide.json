@@ -156,6 +156,7 @@
     ],
     "notes": [
       "Alegeți un nivel, niciodată un model după nume. Cei care administrează Nessie aleg modelul din spatele fiecărui nivel și cât de mult gândește. Când îl schimbă, agentul dvs. folosește noul model de la rularea următoare.",
+      "Claude poate gândi chiar și la cea mai mică setare a efortului de raționament.",
       "Modelele din spatele nivelurilor depind și de locul în care organizația dvs. permite rularea modelelor; vedeți <residency>Unde rulează modelele organizației dvs.</residency>.",
       "Pentru a rula un agent pe un abonament AI pe care îl plătiți deja, conectați-l în <strong>Conturi conectate</strong>. Un agent poate rula și pe un model de pe propriul computer; vedeți <localModels>modelele AI de pe propriile computere</localModels>.",
       "Dacă nu este configurat niciun model pentru locul în care pot rula modelele echipei dvs., câmpul pentru model o spune. Alegeți unul dintre propriile modele sau cereți unui proprietar ori administrator să schimbe locul în care rulează modelele.",

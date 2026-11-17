@@ -156,6 +156,7 @@
     ],
     "notes": [
       "Du velger et nivå, aldri en modell med navn. Personene som driver Nessie velger hvilken modell som står bak hvert nivå og hvor hardt den tenker. Når de endrer det, bruker agenten din den nye modellen fra neste kjøring.",
+      "Claude kan fortsatt tenke med den laveste innstillingen for resonneringsinnsats.",
       "Modellene bak nivåene avhenger også av hvor organisasjonen lar modellene kjøre; se <residency>Hvor organisasjonens modeller kjører</residency>.",
       "For å kjøre en agent på et KI-abonnement du allerede betaler for, koble den til under <strong>Tilkoblede kontoer</strong>. En agent kan også kjøre på en modell på din egen maskin; se <localModels>KI-modeller på dine egne maskiner</localModels>.",
       "Hvis det ikke er satt opp en modell for hvor teamets modeller har lov til å kjøre, sier modellfeltet det. Velg en av dine egne modeller, eller be en eier eller administrator endre hvor modellene kjører.",

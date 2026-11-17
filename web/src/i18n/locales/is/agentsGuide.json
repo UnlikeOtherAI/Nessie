@@ -156,6 +156,7 @@
     ],
     "notes": [
       "Þú velur stig, aldrei líkan eftir nafni. Þeir sem reka Nessie velja líkanið á bak við hvert stig og hversu mikið það hugsar. Þegar þeir breyta því notar umboðsmaðurinn þinn nýja líkanið frá næstu keyrslu.",
+      "Claude getur enn hugsað þótt lægsta stig rökhugsunar sé valið.",
       "Líkönin á bak við stigin fara einnig eftir því hvar fyrirtækið þitt leyfir líkönum sínum að keyra; sjá <residency>Hvar líkön fyrirtækisins keyra</residency>.",
       "Til að keyra umboðsmann á gervigreindaráskrift sem þú greiðir nú þegar fyrir, tengdu hana undir <strong>Tengdir reikningar</strong>. Umboðsmaður getur einnig keyrt á líkani á þinni eigin tölvu; sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>.",
       "Ef ekkert líkan er sett upp fyrir þann stað þar sem líkön teymisins mega keyra segir líkanreiturinn það. Veldu eitt af þínum eigin líkönum, eða biddu eiganda eða stjórnanda um að breyta því hvar líkön keyra.",

@@ -156,6 +156,7 @@
     ],
     "notes": [
       "Birate nivo, nikada model po imenu. Ljudi koji vode Nessie biraju model iza svakog nivoa i koliko naporno razmišlja. Kada ga promene, vaš agent koristi novi model od sledećeg izvršavanja.",
+      "Claude може да размишља и уз најниже подешавање напора при закључивању.",
       "Modeli iza nivoa zavise i od toga gde vaša organizacija dozvoljava da modeli rade; pogledajte <residency>Gde rade modeli vaše organizacije</residency>.",
       "Da agent radi na AI planu koji već plaćate, povežite ga pod <strong>Povezani nalozi</strong>. Agent može raditi i na modelu na vašem sopstvenom računaru; pogledajte <localModels>AI modeli na sopstvenim računarima</localModels>.",
       "Ako nijedan model nije podešen za mesto gde modeli vašeg tima smeju da rade, polje modela to kaže. Izaberite jedan od svojih modela ili zamolite vlasnika ili administratora da promeni gde modeli rade.",
