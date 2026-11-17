@@ -7,8 +7,8 @@ differs from a work team in what people may see: grown-ups and children.
 
 | Family word | Who | UOA role | In Nessie |
 | --- | --- | --- | --- |
-| Grown-up | Parents and any adult the family adds as one | Organisation owner or admin | Full management, as today |
-| Child | A person a grown-up added as a child | Member, on a managed account | Restricted, as below |
+| Grown-up | Parents and any adult the family adds as one | Admin (the first is the owner) | Full management, as today |
+| Child | A person a grown-up added as a child | Member | An ordinary member, marked as a child and restricted as below |
 | Other adult | A grandparent or carer added without management rights | Member | An ordinary member; reads nothing of a child's |
 
 UOA stays the authority for who is in the family and who manages a child's

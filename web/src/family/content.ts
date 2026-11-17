@@ -6,8 +6,14 @@ import type { HelperKey } from './helper'
 /** The sign-up page on this site. */
 export const startPath = '/start'
 
+/**
+ * The family app, on this site's own host: the website is the root of
+ * family.nessie.works and the app is this folder of it. Never translated.
+ */
+export const appPath = '/app'
+
 /** The app's sign-in, told that this visitor belongs in a family. */
-export const familySignInUrl = 'https://nessie.works/login?launch=sso&intent=family'
+export const familySignInUrl = `${appPath}/login?launch=sso&intent=family`
 
 export const workSiteUrl = 'https://nessie.works'
 export const privacyUrl = 'https://nessie.works/privacy'
@@ -33,8 +39,8 @@ export type FamilyStartAnswers = {
  * The sign-in address carrying what the visitor said about their family. The
  * app keeps the answers across the sign-in and opens family setup with them.
  */
-export const familySignUpUrl = ({ adults, children, help, name }: FamilyStartAnswers): string => {
-  const url = new URL(familySignInUrl)
+export const familySignUpUrl = ({ adults, children, help, name }: FamilyStartAnswers, origin: string): string => {
+  const url = new URL(familySignInUrl, origin)
   const trimmed = name.trim()
   if (trimmed) url.searchParams.set('family', trimmed)
   url.searchParams.set('adults', String(adults))

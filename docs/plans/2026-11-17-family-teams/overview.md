@@ -42,39 +42,83 @@ helpers in it, and parents who see and steer.
 
 ## Decisions
 
-1. **A family is its own organisation with exactly one team.** It is not a
-   team inside a work organisation. A work organisation's owners and admins
-   manage everything in it and share one people directory, so a family team
-   inside a company would put the children in the company's directory and
-   under its admins. Billing is also per organisation, and a family pays a
-   flat price rather than per seat.
-2. **The switch is a third choice in the existing create dialog.**
+Rulings from Ondrej on 17 November 2026 are marked (ruling); the rest are
+defaults taken in this plan.
+
+1. **A person creates a family, and that is all they see (ruling).** Behind it
+   there is one organisation with exactly one team, because UOA's structure
+   needs both, but the organisation is never shown, named or managed. The
+   family has one name. It is not a team inside a work organisation: a work
+   organisation's owners and admins manage everything in it and share one
+   people directory, which would put the children in a company's directory.
+2. **A family has no address of its own (ruling).** No `<family>.nessie.works`
+   and no team subdomain; thousands of families would exhaust what the
+   on-demand certificates allow. Everything is on `family.nessie.works`: the
+   website is the root and the app is the `/app` folder. They stay two
+   components, the static site and the admin, and the web server routes
+   between them. The organisation's slug is generated, never shown, and is
+   refused by `/api/hosts/tls-check` so no certificate is ever issued for it.
+3. **The switch is a third choice in the existing create dialog.**
    `CreateTeamDialog` offers "In <organisation>", "New organisation" and
-   "Family". Family creates a new organisation of kind `family` and its one
-   team. See `mockups/f-switch.html`.
-3. **The kind is stored once, on the organisation.** `Organization.kind` is
+   "Family". Family asks for a name and nothing else. See
+   `mockups/f-switch.html`.
+4. **The kind is stored once, on the organisation.** `Organization.kind` is
    `work` or `family`, written at creation and never changed. It is Nessie's
    own extension data: UOA still owns the organisation, its team and its
    members. `/api/auth/me` exposes it on each membership so the admin can
    choose the shell before first paint.
-4. **Family sign-up starts on its own site**, `family.nessie.works`, and ends
-   in the same sign-in as work. The site passes `intent=family` and the
-   visitor's three answers; the app creates the family organisation after
-   sign-in. A person who signs up from nessie.works with no intent is asked
-   "What will you use Nessie for?" (`mockups/e-onboarding.html`, step 1).
-5. **One navigation framework, two section lists.** The family shell is the
+5. **Parents are admins and children are ordinary members (ruling).** No new
+   role system: a grown-up is an organisation admin (the first is its owner)
+   and a child is a member marked as a child.
+6. **Fixed plans from 9 a month, with top-ups (ruling).** See "Plans and
+   usage" below.
+7. **Family sign-up starts on the family website** and ends in the app's
+   sign-in at `/app/login`. The site passes `intent=family` and the visitor's
+   three answers; the app creates the family after sign-in. A person who signs
+   up from nessie.works with no intent is asked "What will you use Nessie
+   for?" (`mockups/e-onboarding.html`, step 1).
+8. **One navigation framework, two section lists.** The family shell is the
    existing shell given a different list of sections and a different theme,
    chosen by organisation kind. No second router, no second layout tree.
-6. **Family helpers are Nessie recruits with an audience.** A recruit says
+9. **Family helpers are Nessie recruits with an audience.** A recruit says
    whether it is for work or for families; the list and the hire both check
    the organisation's kind. A work team never sees a maths tutor and a family
    never sees the Sales Director.
-7. **Grown-ups read children's chats with helpers, read-only, and children
-   are told.** This is a new access arm with its own standard. It does not
-   extend to messages between people.
-8. **User-visible words change; identifiers do not.** In a family the product
-   says family, grown-up, child, helper, list, safe and house rules. Routes,
-   tables and code keep team, agent, board and secret.
+10. **Grown-ups read children's chats with helpers, read-only, and children
+    are told.** This is a new access arm with its own standard. It does not
+    extend to messages between people.
+11. **User-visible words change; identifiers do not.** In a family the product
+    says family, grown-up, child, helper, list, safe and house rules. Routes,
+    tables and code keep team, agent, board and secret.
+
+## Plans and usage
+
+Ondrej's ruling: fixed plans, starting at £9, $9 or €9 a month for a family.
+A plan must cover what the family's helpers cost in tokens plus 30%. When a
+family's usage goes past that, they are told they are using it a lot and need
+a bigger plan. Credit top-ups are offered as they are for work teams.
+
+How this plan reads the rule: a plan priced P covers model cost up to
+P ÷ 1.3 in a month (about £6.92 on the £9 plan). Reaching it does not charge
+anything by itself.
+
+- **Before the limit.** At a threshold UOA sets, grown-ups see one reminder
+  below the screen bar: the family is close to what its plan covers.
+- **At the limit.** Helpers stop answering until a grown-up moves to a bigger
+  plan or adds a top-up. Messages between people keep working, because they
+  cost nothing. Grown-ups get the page with the two choices; children see a
+  plain line that helpers are paused until a grown-up sorts it out.
+- **Top-ups** are the existing UOA credit top-ups. A top-up is spent after the
+  plan's own allowance.
+- **Where it lives.** Tariffs, allowances, the 30% rule, currencies, trial
+  length and top-ups are UOA's. Nessie renders what UOA says and stores no
+  commercial state, as for work teams
+  ([customer billing](../../standards/customer-billing.md),
+  [payment admission](../../standards/payment-admission.md)).
+
+Not yet decided: the names and prices of the bigger plans, the member limit
+per plan, and whether a currency follows the billing region or the visitor's
+country.
 
 ## The family shell
 
@@ -109,7 +153,9 @@ Where the switch happens:
   are not registered for a family. Their URLs redirect to Home through
   `useRedirect`.
 - Switching from a work team to a family in the team menu is the existing team
-  switch; the shell and theme follow the kind of the team switched to.
+  switch, followed by a move to `family.nessie.works/app`; switching back
+  moves to the work team's own address. The shell and theme follow the kind
+  of the team switched to.
 
 Shared controls are reused, not forked: `TabBar`, `IdentityTile`, the composer,
 `Dialog`, `RecipientBar`. A helper's character is its avatar image, so
@@ -133,7 +179,7 @@ Shared controls are reused, not forked: `TabBar`, `IdentityTile`, the composer,
 | Parent sees child's helper chats | Thread access predicates | Guardian read arm (new standard) |
 | Parent guides helpers | Scoped settings, admin-authored personal keys, agent prompt assembly | House rules store and run-time injection |
 | Alerts to parents | `UserAlert`, web push, capability alerts | Model-judged "tell a grown-up" outcome |
-| One price for the family | UOA tariffs and trial | A family tariff in UOA |
+| Fixed family plans and top-ups | UOA tariffs, trial, credits and top-ups | Family tariffs with a usage allowance in UOA; the two notices |
 | Child sign-in without email | UOA identity | Managed child accounts in UOA, joined by a code |
 | Native apps | Tauri and mobile wrappers of the hosted admin | A separate Nessie Family app wrapping the same shell (later) |
 
@@ -192,13 +238,15 @@ Built in this stage:
 The sign-up contract. The page opens:
 
 ```
-https://nessie.works/login?launch=sso&intent=family
+https://family.nessie.works/app/login?launch=sso&intent=family
   &family=<name>&adults=<1-6>&children=<0-5>&help=<homework,shopping,calendar,paperwork,chat>
 ```
 
-Still to build for sign-up (tranche 1): `LoginPage` keeps these answers across
-the provider round trip, and after sign-in the app creates the family
-organisation and opens setup (`mockups/e-onboarding.html`, steps 2 and 3).
+Still to build for sign-up (tranche 1): the admin served under `/app` on the
+family host; `LoginPage` keeping these answers across the provider round trip;
+and, after sign-in, creating the family and opening setup
+(`mockups/e-onboarding.html`, steps 2 and 3). Until then `/app` answers
+nothing.
 
 Still to do before the site can go live:
 
@@ -209,6 +257,8 @@ Still to do before the site can go live:
 - Caddy: a `family.nessie.works` site block with `tls force_automate` and its
   own policy, proxying to `nessie-web`; extend
   `infrastructure/edge/tenant-hosts-probe.sh`.
+- nginx: route `/app` on the family host to the admin. No translated address
+  on the family site may be `app`.
 - Add `https://family.nessie.works` to `NESSIE_LANDING_ORIGIN` so the region
   lookup answers it.
 - Reserve the `family` organisation slug in UOA as well.
@@ -221,9 +271,13 @@ Each tranche is one coherent, independently verifiable piece. Fable designs
 and writes prompts and skills; Opus implements.
 
 1. **Foundation.** `Organization.kind` (migration, schema, `/me`), the Family
-   choice in `CreateTeamDialog` and `POST /api/teams/organizations`, the kind
-   carried through the provisioning ledger, login intent carry-through, the
-   "family or work" first-run question. UOA: family tariff, reserved slug.
+   choice in `CreateTeamDialog` and `POST /api/teams/organizations` with a
+   generated slug, the kind carried through the provisioning ledger, the admin
+   under `/app` on the family host (base path, sign-in redirect, refresh
+   cookies, web server route), family organisations refused by the tenant
+   host resolver and `/api/hosts/tls-check`, login intent carry-through, the
+   "family or work" first-run question. UOA: family tariffs with allowance and
+   top-ups, reserved slug.
 2. **Family shell.** Section list by kind, `data-shell` theme, Home page,
    family wording namespace, child and grown-up gating of sections.
 3. **Helpers.** Recruit audience, the nine recruits and their skills,
@@ -245,22 +299,28 @@ on 2. Tranche 1 needs the UOA changes agreed first.
 
 ## Open decisions, with the default taken
 
-1. **Price.** Default: one flat Family plan, £9.99 a month, up to six members,
-   first week free. The landing page shows this; it is a placeholder until
-   Ondrej sets it in UOA.
-2. **Open sign-up.** Default: families can sign up without an invitation,
+1. **The bigger plans.** Ruled: plans start at 9 a month and a family that
+   passes its allowance upgrades or tops up. Open: the names and prices of
+   the plans above it. Default until set: the landing page shows only
+   "From £9 a month".
+2. **Member limit and trial.** Default: up to six members, first week free.
+   The landing page says both.
+3. **Open sign-up.** Default: families can sign up without an invitation,
    unlike work teams today.
-3. **Messages between family members.** Default: private between the people
+4. **Messages between family members.** Default: private between the people
    in them; grown-ups read only chats with helpers. The landing page FAQ says
    so.
-4. **Minimum age.** Default: own sign-in from 8, set by a parent; tutors 8+,
+5. **Minimum age.** Default: own sign-in from 8, set by a parent; tutors 8+,
    Coach 10+.
-5. **Helper names and the word "helper".** Default: Nessie, Digit, Lingo,
+6. **Helper names and the word "helper".** Default: Nessie, Digit, Lingo,
    Atom, Sage, Coach, Basil, Tick, Clip; "helper" instead of "agent".
-6. **Third-party helpers.** Default: none in a family for version 1.
-7. **A family inside a work organisation.** Default: not offered; a family is
-   always its own organisation.
-8. **Font.** Default: Geist, as on nessie.works. A rounder display face would
+7. **Third-party helpers.** Default: none in a family for version 1.
+8. **How a child signs in.** Default: a grown-up issues a code for the
+   child's device and the child needs no email
+   ([parents and children](parents-and-children.md)). The alternative is an
+   ordinary invitation by email, which needs nothing new in UOA but excludes
+   most children under 13.
+9. **Font.** Default: Geist, as on nessie.works. A rounder display face would
    suit the characters; it needs a new dependency and coverage for 41
    languages.
 
