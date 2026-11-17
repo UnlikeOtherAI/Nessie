@@ -30,6 +30,22 @@
       "Gdy agent wspomni cię przez <strong>@</strong> albo opublikuje kartę, która wskazuje ciebie jako osobę mającą odpowiedzieć, dostajesz wpis w dzwonku i takie samo powiadomienie na swoich urządzeniach jak wtedy, gdy wspomni cię człowiek. <strong>Ustawienia › Powiadomienia › Wzmianki</strong> włącza lub wyłącza powiadomienie na urządzeniach. Wyciszenie kanału też je zatrzymuje; wpis w dzwonku zostaje."
     ]
   },
+  "direct": {
+    "title": "Rozmawiaj ze wspólnym agentem sam",
+    "intro": "Twoja własna rozmowa ze wspólnym agentem, otwierana przyciskiem <strong>Otwórz rozmowę</strong> na jego stronie, jest prywatna. Agent może w niej korzystać z tego, z czego sam możesz korzystać, o ile wszystko prywatne, co tam przeczytał, pochodzi od ciebie.",
+    "items": [
+      "<strong>Badania.</strong> Może rozpocząć badanie na podstawie tego, co napisałeś, jeśli wolno mu prowadzić badania. Raport mogą czytać tylko osoby, które mogą czytać to, na czym badanie się opierało.",
+      "<strong>Rekordy klientów.</strong> Jeśli wolno mu korzystać z rekordów klientów, czyta je jako ty i może zapisać dla ciebie obserwowanie rekordu. Rekord zmienia tylko wtedy, gdy poprosiłeś dokładnie o tę zmianę.",
+      "<strong>Dokumenty, zgłoszenia i następne kroki.</strong> Gdy poprosisz dokładnie o to, może skomentować dokument, utworzyć lub zaktualizować zgłoszenie, dodać następny krok klienta albo przygotować wiadomości w Skrzynce wychodzącej."
+    ],
+    "notes": [
+      "To, co agent tam napisze, jest twoje, dopóki tego nie udostępnisz. Szkic lub raport powstały z twojej rozmowy czytasz ty, a nie reszta zespołu.",
+      "Nie wysyła stamtąd e-maili. Wyślij je sam albo poproś agenta w rozmowie projektu.",
+      "Nie korzysta stamtąd z przeglądarki zespołu.",
+      "Harmonogram, który tam utworzy, zgłasza wyniki z powrotem do tej rozmowy.",
+      "W kanale prywatnym lub rozmowie grupowej w uruchomieniu mogą znaleźć się cudze prywatne słowa. Agent zostawia je wtedy tam, gdzie zostały napisane, a powyższe nie obowiązuje."
+    ]
+  },
   "watch": {
     "title": "Obserwuj pracę",
     "text": "Gdy agent pracuje, na końcu rozmowy widać dymek z jego nazwą i ostatnią myślą. Kliknij go, aby otworzyć tok myślenia: każdy krok, narzędzie i wynik do tej pory. Strona agenta pokazuje to samo w sekcji <strong>Aktywność</strong> → <strong>Teraz</strong>.",

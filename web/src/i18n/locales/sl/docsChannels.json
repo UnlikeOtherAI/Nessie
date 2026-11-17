@@ -29,7 +29,7 @@
       "V razdelku <strong>Naredite po svoje</strong> izberite barvo, ikono, kot, besedilo gumba in pozdravno sporočilo.",
       "Odprite <strong>Jeziki in prevodi</strong>. Izberite <strong>V Nessie</strong>, da vnesete prevode za vsak jezik, vključno z oznakami in sporočili obrazca, ali <strong>Na mojem spletišču</strong>, da povežete obstoječe prevodne ključe. Primer povezave razvijalcu pojasni, kako povezati prevajalnik spletišča. Samodejni jezik najprej sledi strani in nato brskalniku; manjkajoči prevodi uporabijo nadomestni jezik ali vgrajeno besedilo.",
       "V razdelku <strong>Preden napišejo</strong> odločite, ali naj vprašate za ime in e-pošto ter ali morajo obiskovalci privolite v vaše pogoje.",
-      "V razdelku <strong>Kdo odgovarja</strong> dodajte osebe, ki odgovarjajo, in pod <strong>Odgovarja iz teh map</strong> mape v Dokumentih, iz katerih sme agent odgovarjati. Brez mape gre vsak klepet vaši ekipi.",
+      "V razdelku <strong>Kdo odgovarja</strong> dodajte osebe, ki odgovarjajo, izberite agenta, ki odgovarja obiskovalcem, in pod <strong>Odgovarja iz teh map</strong> mape v Dokumentih, iz katerih sme odgovarjati. Tam se nastavijo tudi agentova navodila za ta klepet. Brez mape gre vsak klepet vaši ekipi.",
       "V razdelku <strong>Zaščitite</strong> dodajte svoje spletno mesto pod <strong>Dovoljena spletna mesta</strong> in nastavite, koliko samodejnih odgovorov na dan sme poslati.",
       "V razdelku <strong>Postavite na svoje spletno mesto</strong> pritisnite <strong>Kopiraj kodo</strong> in prilepite vrstico na svoje spletno mesto, tik pred zaključno oznako body."
     ],
@@ -37,7 +37,8 @@
       "Stran prikaže <strong>V živo na …</strong>, ko se mehurček naloži na vašem spletnem mestu. Sporočila prispejo v nabiralnik Clients.",
       "V razdelku <strong>Show on</strong> izberite telefon, tablico in/ali računalnik. Na začetku so izbrane vse tri možnosti; počistite vse izbire, da skrijete klepet povsod. Odloča širina brskalnika: telefon pod 768 px, tablica 768–1023 px, računalnik od 1024 px. Predogled videza ostane viden.",
       "Vse, kar spremenite na strani za oblikovanje, se shrani sproti. Da klepet pozneje spremenite, ga odprite iz <strong>Kanali</strong> ali pritisnite <strong>Nastavitve kanala</strong> v nabiralniku, ko prikazuje samo ta klepet.",
-      "Če želite mehurček odstraniti s svojega spletnega mesta, v razdelku <strong>Postavite na svoje spletno mesto</strong> izklopite <strong>Prikaži na svojem spletnem mestu</strong>. Izgine v nekaj minutah, njegovi pogovori pa ostanejo v nabiralniku."
+      "Če želite mehurček odstraniti s svojega spletnega mesta, v razdelku <strong>Postavite na svoje spletno mesto</strong> izklopite <strong>Prikaži na svojem spletnem mestu</strong>. Izgine v nekaj minutah, njegovi pogovori pa ostanejo v nabiralniku.",
+      "Dokler obiskovalcem ne odgovarja noben agent, stanje strani pravi <strong>Obiskovalcem še ne odgovarja noben agent</strong>, vsak klepet pa v nabiralniku obravnava vaša ekipa."
     ],
     "figure": {
       "alt": "Stran za oblikovanje klepeta na spletnem mestu, s koraki na levi in živim predogledom klepetalnega mehurčka ter okna na desni.",
@@ -79,12 +80,30 @@
     "title": "Izberite, kdo odgovarja",
     "text": [
       "Na strani kanala <strong>Kdo lahko odgovarja</strong> našteje osebe: <strong>Odgovarjalec</strong> bere in odgovarja, <strong>Upravljavec</strong> pa tudi odloča, kdo ima dostop in kako je kanal nastavljen. Pritisnite <strong>Dodaj osebo</strong>, izberite <strong>Vlogo</strong> in pritisnite <strong>Dodaj dostop</strong>.",
-      "Pod <strong>Agenti</strong> pritisnite <strong>Izberi agenta</strong>, izberite njegovo vlogo in pritisnite <strong>Dodaj agenta</strong>. En agent na kanal pripravlja ali odgovarja. Kdorkoli v ekipi lahko kadarkoli od njega prevzame pogovor."
+      "Pod <strong>Agenti</strong> pritisnite <strong>Izberi agenta</strong>, izberite njegovo vlogo in pritisnite <strong>Dodaj agenta</strong>. En agent na kanal pripravlja ali odgovarja. Kdorkoli v ekipi lahko kadarkoli od njega prevzame pogovor.",
+      "Vsak agent na kanalu ga lahko bere: pogovore kanala, njegova sporočila v vseh seznamih Odhodnega nabiralnika, tudi poslana, in njegove serije obveščanja. Bere jih, ko ga kdo prosi, in pri svojem načrtovanem delu.",
+      "Kadar na kanalu nihče ne pripravlja osnutkov in ne odgovarja, izbirnik agentov ponudi <strong>Ali najemite direktorja prodaje, ki ga zagotavlja Nessie</strong>. Glejte <hire>Najemite agenta, ki ga zagotavlja Nessie</hire>."
     ],
     "figure": {
       "alt": "Razdelek Agenti na strani kanala, z agentom, nastavljenim na samodejno odgovarjanje, in tremi vlogami za izbiro.",
       "caption": "Vsak agent na kanalu ima eno vlogo, od pomoči na zahtevo do samodejnega odgovarjanja."
     }
+  },
+  "instructions": {
+    "title": "Agentu povejte, kako naj odgovarja na tem kanalu",
+    "text": [
+      "Agent, ki na kanalu pripravlja osnutke ali odgovarja, ima pod svojo vlogo polje: <strong>Navodila za odgovore strankam na tem kanalu</strong>. Tja napišite, kar velja samo za ta kanal, na primer ton, kaj ponuditi in kdaj predati. Navodila samega agenta še vedno veljajo."
+    ],
+    "steps": [
+      "Odprite stran kanala in poiščite agenta pod <strong>Agenti</strong>. Pri klepetu na spletnem mestu je v koraku <strong>Kdo odgovarja</strong>.",
+      "Dajte mu <strong>Osnutki za odobritev</strong> ali <strong>Samodejno odgovarja</strong>, pri e-pošti <strong>Osnutek</strong>. Pod vlogo se prikaže polje.",
+      "Napišite navodila. Shranjujejo se sproti."
+    ],
+    "after": [
+      "Agent jih dobi vsakič, ko na ta kanal prispe stranki sporočilo, ločeno od tega, kar je napisala stranka. Nikjer drugje jih ne dobi.",
+      "Lahko imajo do 4000 znakov. Počistite polje, da jih odstranite.",
+      "<strong>Dostop</strong> agenta pod <strong>Kanali v Clients</strong> našteje vse kanale, na katerih je, in ali ima tam navodila."
+    ]
   },
   "services": {
     "title": "Naj stranke zaprosijo za stvari",

@@ -77,7 +77,9 @@
     ],
     "after": [
       "Coś nie tak? <strong>Odeślij do agenta…</strong> prosi o przepisanie z twoją notatką, co może dotyczyć każdej wiadomości z tego samego żądania. <strong>Pomiń</strong> odkłada jedną na bok; <strong>Przejrzyj ponownie</strong> ją przywraca.",
-      "Aby skonfigurować agenta, który bada listę firm i przygotowuje wiadomość dla każdej z nich, zobacz <salesAgent>Skonfiguruj agenta badań sprzedaży</salesAgent>."
+      "Aby skonfigurować agenta, który bada listę firm i przygotowuje wiadomość dla każdej z nich, zobacz <salesAgent>Skonfiguruj agenta badań sprzedaży</salesAgent>.",
+      "Skrzynkę wychodzącą może czytać każdy w zespole. Wysłanie wiadomości wymaga osoby, która odpowiada na jej kanale.",
+      "Agent na kanale czyta Skrzynkę wychodzącą także, we wszystkich listach: co czeka na sprawdzenie, co jest zaplanowane, co zostało wysłane i co pominięte. Przy wysłanej wiadomości widzi, czy została dostarczona i przeczytana oraz czy klient od tego czasu napisał."
     ],
     "figure": {
       "alt": "Skrzynka wychodząca z listą przygotowanych e-maili do sprawdzenia i jednym otwartym obok: najpierw e-mail, potem dlaczego agent wybrał tę osobę.",

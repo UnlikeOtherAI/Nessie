@@ -143,8 +143,10 @@ export type BuiltinToolRuntimeContext = {
    * Scoped sources the run has consumed so far. Tools that persist content —
    * `send_message`, knowledge-base writes — consult it so a run holding
    * restricted material cannot write that material somewhere unrestricted.
-   * Optional so partial test fixtures keep compiling; absent is treated as
-   * "nothing consumed", which is the pre-existing behaviour.
+   * Optional so partial test fixtures keep compiling; every real run carries
+   * one (`RunContext.consumedSources`). Tools whose write widens the audience
+   * (the Outbox, Kelpie, cloud browsers, folder names) refuse when it is
+   * absent; older readers treat absent as "nothing consumed".
    */
   consumedSources?: ConsumedSourceSink
   /**

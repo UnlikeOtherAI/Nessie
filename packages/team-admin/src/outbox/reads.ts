@@ -9,14 +9,14 @@ import {
   type OutboxViewCounts,
 } from '@nessie/schemas'
 
-import { OutboxError, type OutboxDb, type OutboxScope } from './errors.js'
+import { OutboxError, type OutboxDb, type OutboxScope, type OutboxTeamScope } from './errors.js'
 import { outboxItemInclude, outboxListWhere, outboxReadableWhere, type OutboxItemRow } from './rows.js'
 
 /**
  * What a reader sees of the Outbox (docs/standards/clients-outbox.md): the
  * size of each list, the requests with messages waiting, one list's items in
  * the order a person works them, and one request for its card. Every read is
- * the reader's own items in the selected team.
+ * inside the selected team, where every member reads every item.
  */
 
 const emptyCounts = (): OutboxViewCounts => ({ scheduled: 0, sent: 0, skipped: 0, to_review: 0, with_agent: 0 })
@@ -30,7 +30,7 @@ const countsOf = (groups: ReadonlyArray<{ status: string; _count: { _all: number
   return counts
 }
 
-export const outboxSummary = async (db: OutboxDb, scope: OutboxScope): Promise<OutboxSummary> => {
+export const outboxSummary = async (db: OutboxDb, scope: OutboxTeamScope): Promise<OutboxSummary> => {
   const [groups, waiting] = await Promise.all([
     db.outboxItem.groupBy({ by: ['status'], where: outboxReadableWhere(scope), _count: { _all: true } }),
     db.outboxItem.groupBy({ by: ['requestId'], where: { AND: [outboxReadableWhere(scope), { status: 'to_review' }] },
@@ -50,26 +50,85 @@ export const outboxSummary = async (db: OutboxDb, scope: OutboxScope): Promise<O
   }
 }
 
-/** The order a person works a list in: the agent's order to review, soonest first when scheduled, newest sent. */
-const ORDER: Record<OutboxView, Prisma.OutboxItemOrderByWithRelationInput[]> = {
-  scheduled: [{ scheduledFor: 'asc' }, { id: 'asc' }],
-  sent: [{ sentAt: { nulls: 'first', sort: 'desc' } }, { id: 'asc' }],
-  skipped: [{ skippedAt: 'desc' }, { id: 'asc' }],
-  to_review: [{ createdAt: 'asc' }, { id: 'asc' }],
-  with_agent: [{ sentBackAt: 'desc' }, { id: 'asc' }],
+/**
+ * The time each list is read and paged by — when it was prepared, scheduled
+ * for, sent, skipped or sent back — and its direction; the id breaks ties.
+ * A list with no view (one conversation's) reads as Sent does.
+ */
+type ViewKey = { field: 'createdAt' | 'scheduledFor' | 'sentAt' | 'skippedAt' | 'sentBackAt'; dir: 'asc' | 'desc' }
+const KEY: Record<OutboxView, ViewKey> = {
+  scheduled: { field: 'scheduledFor', dir: 'asc' },
+  sent: { field: 'sentAt', dir: 'desc' },
+  skipped: { field: 'skippedAt', dir: 'desc' },
+  to_review: { field: 'createdAt', dir: 'asc' },
+  with_agent: { field: 'sentBackAt', dir: 'desc' },
+}
+const keyOf = (view: OutboxView | undefined): ViewKey => KEY[view ?? 'sent']
+
+/** Nulls (a message still sending) come first in a newest-first list and last in a soonest-first one. */
+const orderOf = (key: ViewKey): Prisma.OutboxItemOrderByWithRelationInput[] => [
+  key.field === 'createdAt' ? { createdAt: key.dir }
+    : { [key.field]: { sort: key.dir, nulls: key.dir === 'desc' ? 'first' : 'last' } } as
+      Prisma.OutboxItemOrderByWithRelationInput,
+  { id: 'asc' },
+]
+
+/** Where a page resumes: the last item's own list time and id. */
+export type OutboxPagePosition = { at: Date | null; id: string }
+
+/** The position of an item in a list, for the cursor that resumes after it. */
+export const outboxPagePosition = (view: OutboxView | undefined, row: OutboxItemRow): OutboxPagePosition =>
+  ({ at: row[keyOf(view).field] ?? null, id: row.id })
+
+/** Everything after `after` in the list's order, so items moving between lists never shift a page. */
+const afterWhere = (key: ViewKey, after: OutboxPagePosition): Prisma.OutboxItemWhereInput => {
+  const later = { id: { gt: after.id } }
+  const where = (value: unknown) => ({ [key.field]: value }) as Prisma.OutboxItemWhereInput
+  if (after.at === null) {
+    return key.dir === 'desc'
+      ? { OR: [{ AND: [where(null), later] }, where({ not: null })] }
+      : { AND: [where(null), later] }
+  }
+  const beyond = [where({ [key.dir === 'asc' ? 'gt' : 'lt']: after.at }), { AND: [where(after.at), later] }]
+  return { OR: key.dir === 'asc' ? [...beyond, where(null)] : beyond }
+}
+
+/** The time a list is read by, as a window. */
+const viewTimeWhere = (
+  view: OutboxView | undefined, range: { gte?: Date; lte?: Date },
+): Prisma.OutboxItemWhereInput => ({ [keyOf(view).field]: range }) as Prisma.OutboxItemWhereInput
+
+/**
+ * How one read narrows a list beyond its query: whose items (`readable`, the
+ * team's for a person by default; an agent's from `outboxAgentReadableWhere`),
+ * a time window on the list's own time, and where the page starts.
+ */
+export type OutboxListOptions = {
+  readable?: Prisma.OutboxItemWhereInput
+  since?: Date
+  until?: Date
+  after?: OutboxPagePosition
+  limit?: number
 }
 
 export const listOutboxItems = async (
-  db: OutboxDb, scope: OutboxScope, query: OutboxListQuery,
+  db: OutboxDb, scope: OutboxTeamScope, query: OutboxListQuery, options: OutboxListOptions = {},
 ): Promise<{ rows: OutboxItemRow[]; truncated: boolean }> => {
   const view = query.view ?? (query.conversationId ? undefined : 'to_review')
+  const key = keyOf(view)
+  const limit = Math.min(options.limit ?? OUTBOX_LIMITS.listItems, OUTBOX_LIMITS.listItems)
+  const range = { ...(options.since ? { gte: options.since } : {}), ...(options.until ? { lte: options.until } : {}) }
   const rows = await db.outboxItem.findMany({
-    where: outboxListWhere(scope, { ...query, view }),
+    where: { AND: [
+      outboxListWhere(options.readable ?? outboxReadableWhere(scope), { ...query, view }),
+      ...(options.since || options.until ? [viewTimeWhere(view, range)] : []),
+      ...(options.after ? [afterWhere(key, options.after)] : []),
+    ] },
     include: outboxItemInclude,
-    orderBy: view ? ORDER[view] : [{ sentAt: 'desc' }],
-    take: OUTBOX_LIMITS.listItems + 1,
+    orderBy: orderOf(key),
+    take: limit + 1,
   })
-  return { rows: rows.slice(0, OUTBOX_LIMITS.listItems), truncated: rows.length > OUTBOX_LIMITS.listItems }
+  return { rows: rows.slice(0, limit), truncated: rows.length > limit }
 }
 
 /**

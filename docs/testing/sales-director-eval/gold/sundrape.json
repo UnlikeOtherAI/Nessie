@@ -1,0 +1,29 @@
+{
+  "case": "sundrape",
+  "findings": [
+    {
+      "id": "s1",
+      "text": "Names the speed of the first answer or of the quote as a likely place enquiries are lost, and proposes to measure it."
+    },
+    {
+      "id": "s2",
+      "text": "Compares what competitors do at the same step, such as showing a price or promising a fast quote."
+    },
+    {
+      "id": "s3",
+      "text": "Works out that tripling orders needs more enquiries as well as a better closing rate, with the arithmetic."
+    },
+    {
+      "id": "s4",
+      "text": "Names production and fitting capacity as a limit."
+    },
+    {
+      "id": "s5",
+      "text": "Drafts an enquiry guide with a follow-up sequence."
+    },
+    {
+      "id": "s6",
+      "text": "Treats developers and architects as a separate route with a source that can be counted."
+    }
+  ]
+}

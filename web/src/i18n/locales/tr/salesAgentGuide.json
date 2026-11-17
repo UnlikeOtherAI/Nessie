@@ -38,7 +38,7 @@
       },
       {
         "term": "Outbox araçları",
-        "meaning": "<strong>Müşteri iletilerini hazırla</strong>, <strong>Geri gönderilen iletileri oku</strong> ve <strong>Müşteri iletilerini yeniden yaz</strong>. İletileri Outbox’a koyarlar; hiçbiri göndermez."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ve <strong>Rewrite Client Messages</strong>. İletileri Outbox’a koyarlar, her listesini okurlar ve geri gönderdiklerinizi yeniden yazarlar; hiçbiri göndermez."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "Ekibin CRM’i. Bkz. <crm>Kişiler ve CRM</crm>.",
       "İletilerin çıkacağı, Clients’ta bir e-posta kanalı ya da telefon numarası. Bkz. <channels>Müşteri kanalları</channels>.",
       "Yalnızca onların verebileceği araçlar için bir kuruluş sahibi ya da yöneticisi."
+    ]
+  },
+  "hire": {
+    "title": "Veya Satış Direktörünü işe alın",
+    "text": [
+      "Sonraki adımda kendi ajanınızı oluşturmak yerine Nessie’nin sağladığı <strong>Satış Direktörünü</strong> işe alabilirsiniz. Nessie’nin satış yöntemini izler ve her görevin başında okur. Ekibinizin sıradan bir paylaşılan ajanı olur ve onu değiştirebilirsiniz."
+    ],
+    "steps": [
+      "<strong>Admin</strong> › <strong>Agent Store</strong>’u açın ve <strong>Nessie tarafından sağlanır</strong> altında <strong>Satış Direktörü</strong> kartında <strong>İşe al</strong>’a basın.",
+      "Sayfasında <strong>Başlarken</strong> listesini uygulayın: onu bir projenin görüşmesine ekleyin, bir Clients kanalında rol verin, araştırma yapmasına ve müşteri kayıtlarını okumasına izin verin. Her satır, bunun ayarlandığı yeri açar.",
+      "Sonra ona Docs’taki listeyi ve işi verin; aşağıdaki adımlardaki gibi."
+    ],
+    "after": [
+      "Nessie satış yöntemini yayımlayana kadar kart, Satış Direktörünün henüz kullanılamadığını söyler ve işe alınamaz. İşe alma ve her satır hakkında daha fazlası: <hire>Nessie’nin sağladığı bir ajanı işe alın</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "<strong>Yönetici</strong> › <strong>Clients</strong>’ı ve iletilerin çıkacağı e-posta kanalını ya da telefon numarasını açın.",
       "<strong>Ajanlar</strong> altında <strong>Bir ajan seç</strong>’e basın ve onu seçin. Bir e-posta kanalında <strong>İstek üzerine</strong>’yi seçin: “İstendiğinde okur ve taslak hazırlar. E-postayı inceleyin ve kendiniz Gönder’e basın.” Diğer kanallarda aynı rol <strong>İstendiğinde yardım eder</strong> olarak adlandırılır.",
       "<strong>Ajan ekle</strong>’ye basın. Kanala zaten yanıt veren bir ajan varsa onu tutun; bu ajan yalnızca istendiğinde yardım eder.",
-      "Ajanın <strong>Erişim</strong> sekmesinde araçlarda <strong>client</strong> arayın ve <strong>Müşteri iletilerini hazırla</strong>, <strong>Geri gönderilen iletileri oku</strong> ve <strong>Müşteri iletilerini yeniden yaz</strong>’ın açık olduğunu kontrol edin."
+      "Ajanın <strong>Erişim</strong> sekmesinde araçlarda <strong>client</strong> arayın ve <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ve <strong>Rewrite Client Messages</strong>’ın açık olduğunu kontrol edin."
     ],
     "after": [
       "Araçlar ve kanal iki ayrı adımdır. Araçlar açıkken ama ajan kanalda değilse, iletileri hazırlayabileceği bir yer yoktur.",
@@ -151,7 +165,7 @@
       "İsterseniz sözcükleri düzenleyin, sonra gönderin, zamanlayın ya da o kanalı yanıtlayan kişiye bırakın."
     ],
     "after": [
-      "Sözcükler yanlış mı? Bir notla birlikte <strong>Ajana geri gönder…</strong>. Ajan bunu <strong>Geri gönderilen iletileri oku</strong> ile okur ve <strong>Yeniden yazıldı</strong> olarak işaretlenmiş bir yeniden yazım döndürür.",
+      "Sözler yanlış mı? Bir notla <strong>Ajana geri gönder…</strong>. Ajan bunu <strong>Read The Outbox</strong> ile okur ve <strong>Yeniden yazıldı</strong> işaretli bir yeniden yazım döndürür.",
       "Kanıt yanlış mı, örneğin yanlış satır ya da yanlış şirket? Bir yeniden yazım yalnızca konuyu, metni ve nedeni değiştirir, kanıtı değil. <strong>Atla</strong>’ya basın, ajana neyin yanlış olduğunu söyleyin ve yerine geçecek bir iletiyi yeni bir istek olarak hazırlamasını isteyin; nedeninde hangi iletinin yerini aldığını belirterek. Eski istek o adresi zaten tutar ve onu iki kez kabul etmez. Atlanan bir ileti <strong>Atlandı</strong> altında kalır; bir kenara konulmuştur, silinmemiştir."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Bilmeniz iyi olur",
     "items": [
-      "Hazırlamak hiçbir şey göndermez. Yalnızca o kanalda yanıt verebilen bir kişi iletilerini gönderebilir.",
+      "Hazırlamak hiçbir şey göndermez. Ekipteki herkes Outbox’ı okuyabilir, ancak iletilerini yalnızca o kanalda yanıt verebilen bir kişi gönderebilir.",
       "Ajanın <strong>Erişim</strong> sekmesindeki <strong>Erişimi kontrol et</strong>, neye ulaşabildiğini ve bunun nedenini sade bir dille söyler.",
       "Ajanın araştırması kendi modeli üzerinde çalışır ve ekip kredilerinizi kullanır; modeli sizin bir bilgisayarınızda çalışmadığı sürece. Bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
-      "Outbox iletileri her biri bir kişi içindir. Aynı iletiyi bütün bir listeye göndermek için bir toplu iletişim grubu kullanın: bkz. <outreach>Toplu iletişim ve Outbox</outreach>."
+      "Outbox iletileri her biri bir kişi içindir. Aynı iletiyi bütün bir listeye göndermek için bir toplu iletişim grubu kullanın: bkz. <outreach>Toplu iletişim ve Outbox</outreach>.",
+      "Ajan kanallarının Outbox’ını her listede okur; gönderilenler, ulaşıp ulaşmadığı ve müşterinin yanıt yazıp yazmadığı dahil. Zamanlanmış işi de Clients’ı okuyabilir; böylece haftalık bir inceleme için kimsenin başında durması gerekmez.",
+      "Outbox e-posta ve kısa mesajları tutar. Facebook veya Instagram’da bir işletmeye ilk ileti ise siz projenin görüşmesinde ajanla birlikteyken ekibin tarayıcısından gider. Ajan size hesabı ve tam sözleri gösterir ve yalnızca siz onayladıktan sonra gönderir. Nessie göndermeden önce yeniden sormaz; bu yüzden onaylamadan önce sözleri okuyun. Bir seferde tek ileti gönderir; asla toplu olarak veya zamanlanmış olarak göndermez. Ekibin tarayıcısı için bir sahip veya yöneticiden izin gerekir: bkz. <browsers>Tarayıcılı ajanlar</browsers>."
     ]
   }
 }

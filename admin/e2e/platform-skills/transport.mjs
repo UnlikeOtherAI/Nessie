@@ -1,3 +1,5 @@
+import { agentPageFixture, agentPageLiveFixture } from '../agent-tabs/page-fixture.mjs'
+
 const id = (n) => `71000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const date = '2026-10-12T09:30:00Z'
 const source = { repository: 'https://github.com/UnlikeOtherAI/nessie-skills', commit: 'b'.repeat(40),
@@ -90,6 +92,13 @@ export const installTransport = async (context) => {
         inherited: !state.policy.selections.some(row => row.skillId === skill.id),
         classification: classification(skill),
         available: Boolean(skill.publishedReleaseId), releaseId: skill.publishedReleaseId })) })
+  const pageMembers = () => ({
+    documents: { space: null },
+    status: { agentId: state.agent.id, status: 'idle', since: date, activeSubAgents: [], lastActivityAt: date },
+    publication: { audiences: [], listing: null, notPublishableReason: 'not_yours_to_edit',
+      openVersion: null, origin: null, publishable: false },
+    funding: { current: null, version: null, canRevoke: false, options: [] },
+  })
   await context.addInitScript(() => {
     localStorage.setItem('nessie.admin.token', 'platform-skills-eval')
     localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'imported', token: 'platform-skills-eval' }))
@@ -276,17 +285,17 @@ export const installTransport = async (context) => {
     if (path === '/api/agents') data = [state.agent]
     if (path === '/api/agents/retired-identities') data = []
     if (path === `/api/agents/${state.agent.id}`) data = state.agent
-    if (path === `/api/agents/${state.agent.id}/store`) data = { audiences: [], listing: null,
-      notPublishableReason: 'not_yours_to_edit', openVersion: null, origin: null, publishable: false }
-    if (path === `/api/agents/${state.agent.id}/status`) data = { agentId: state.agent.id, status: 'idle',
-      since: date, activeSubAgents: [], lastActivityAt: date }
-    if (path === `/api/agents/${state.agent.id}/docs`) data = { space: null }
+    const members = pageMembers()
+    if (path === `/api/agents/${state.agent.id}/page`) data = agentPageFixture(state.agent, members)
+    if (path === `/api/agents/${state.agent.id}/page/live`) data = agentPageLiveFixture(agentPageFixture(state.agent, members))
+    for (const [suffix, member] of [['store', 'publication'], ['status', 'status'], ['docs', 'documents'],
+      ['model-funding', 'funding']]) {
+      if (path === `/api/agents/${state.agent.id}/${suffix}`) data = members[member]
+    }
     if (path === '/api/agents/models') data = []
     if (path === '/api/tools') data = []
     if (path === '/api/inference/tiers') data = { referenceCredits: null, residency: 'global', tiers: [] }
     if (path === '/api/inference/model-profiles') data = []
-    if (path === `/api/agents/${state.agent.id}/model-funding`) data = { current: null,
-      version: null, canRevoke: false, options: [] }
     if (path === '/api/auth/accounts') data = { accounts: [] }
     if (path === '/api/news') data = { articles: [], unreadCount: 0, notificationsMuted: false }
     if (['/api/announcements/banner', '/api/personal-assistant', '/api/hosts/resolve'].includes(path)) data = null

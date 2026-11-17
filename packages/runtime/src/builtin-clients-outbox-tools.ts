@@ -1,6 +1,7 @@
 import {
   CLIENTS_MESSAGE_PREPARE_TOOL_ID,
   CLIENTS_MESSAGE_REVISE_TOOL_ID,
+  CLIENTS_OUTBOX_READ_MAX,
   CLIENTS_OUTBOX_READ_TOOL_ID,
   OUTBOX_EVIDENCE_KINDS,
   OUTBOX_LIMITS,
@@ -142,17 +143,29 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     category: 'clients',
     description:
-      'Read the messages people sent back to you from the Outbox: each one’s id, who it is to, its words as they '
-      + 'stand and the note saying what to change. Give `requestId` for one request. Rewrite them with '
-      + '`clients_message_revise`. Read only.',
+      'Read the Outbox on the Clients channels you were added to, and the requests you made: one list at a time. '
+      + 'view with_agent (default) is what people sent back to you, each with its id, who it is to, its words as '
+      + 'they stand and the note saying what to change; rewrite those with `clients_message_revise`. to_review '
+      + 'waits for a person, scheduled waits for its time, sent shows whether each was delivered or read and '
+      + 'whether the person wrote back after it, skipped was not sent. Narrow with requestId, conversationId, and '
+      + 'since and until on the list’s own time; pass the returned nextCursor for more. Read only.',
     id: CLIENTS_OUTBOX_READ_TOOL_ID,
-    label: 'Read Sent-Back Messages',
+    label: 'Read The Outbox',
     parameters: {
-      properties: { requestId: { type: 'string' } },
+      properties: {
+        view: { enum: ['with_agent', 'to_review', 'scheduled', 'sent', 'skipped'], type: 'string' },
+        requestId: { type: 'string' },
+        conversationId: { type: 'string' },
+        since: { description: 'ISO time.', type: 'string' },
+        until: { description: 'ISO time.', type: 'string' },
+        cursor: { description: 'The nextCursor from the previous read of the same list.', type: 'string' },
+        limit: { description: `1–${CLIENTS_OUTBOX_READ_MAX}, default 25.`, type: 'integer', minimum: 1,
+          maximum: CLIENTS_OUTBOX_READ_MAX },
+      },
       type: 'object',
     },
     safe: true,
     sharedAgentOnly: true,
-    summary: 'Read the Outbox messages sent back to you with a note.',
+    summary: 'Read the Outbox lists on your Clients channels.',
   },
 ]

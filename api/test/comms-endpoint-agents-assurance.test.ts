@@ -7,6 +7,7 @@ import { dispatchClientsTool } from '../../worker/src/run/clients-tool-dispatch.
 import { agentHoldsClientsChannel } from '../../worker/src/run/execute/clients-reply-setup.js'
 import { resolveWithheldRunToolIds } from '../../worker/src/run/execute/run-tool-admission.js'
 import { builtinCatalogOperations } from '../../worker/src/run/tool-catalog-adapter.js'
+import { createConsumedSourceSink } from '../../worker/src/run/execute/disclosure-basis.js'
 import { resolveAgentTools } from '../../worker/src/run/tool-policy.js'
 import type { BuiltinToolRuntimeContext } from '../../worker/src/run/tool-types.js'
 import { commsSourceFixture } from '../../packages/team-admin/test/comms-source-fixture.js'
@@ -161,6 +162,8 @@ databaseTest('saved on-request email membership projects Outbox tools and prepar
     channel: { id: endpoint.roomChannelId, organizationId: f.org.id, owningTeamId: f.team.id,
       projectId: null, systemChannelType: 'client_channel', teamId: f.team.id },
     run: { id: run.id, interactive: true, threadId: thread.id },
+    // Every real run carries its disclosure sink (`RunContext.consumedSources`); this one has read nothing.
+    consumedSources: createConsumedSourceSink(),
     humanAuthorityAdmission: f.deps.humanAuthority, uoaAssuranceResolver: f.deps.assuranceResolver,
   } as unknown as BuiltinToolRuntimeContext
   const prepared = await dispatchClientsTool('clients_message_prepare', { request: 'Local review test',

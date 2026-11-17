@@ -307,8 +307,21 @@ list-only request; see [communication list scope](agent-communication-scope.md).
   `clients_handover` (category `clients`, `sharedAgentOnly`). A reply an agent
   drafts outside a customer's own wake waits for a person's approval.
 - **Who answers.** A channel's manager adds shared agents on the channel's
-  page with a role — Helps when asked, Drafts for approval, Replies
-  automatically — and at most one agent drafts or replies on a channel. Each
+  page with a role — Reads only, Helps when asked, Drafts for approval,
+  Replies automatically — and at most one agent drafts or replies on a channel. An
+  agent that drafts or replies has an **Instructions** box under its role:
+  `CommsEndpointAgentAccess.instructions`, at most 4,000 characters, saved by
+  the same writer (`setCommsEndpointAgentAccess`) on every kind of channel; a
+  save that leaves them out keeps them, a blank removes them, and every save
+  advances the conversations' send fence. A customer's wake renders them
+  under "Instructions for this channel, written by the team that runs it:" —
+  trusted text, apart from the customer's words, which the run reads only
+  through `clients_read`. The agent's Access tab lists every Clients channel
+  it is on in the selected team (`GET /api/agents/:agentId/clients-channels`),
+  each linking to the channel's page; the MCP tools
+  `nessie_clients_channel_agents_list`, `nessie_clients_channel_agent_set`,
+  `nessie_clients_channel_agent_remove` and `nessie_agent_clients_channels_list`
+  call the same service (`createCommsEndpointAgentAccess`). Each
   channel has an activity room (a `client_channel` system channel) where its
   agent's threads live. Activity is reached through the conversation's **Agent
   activity** link, not the ordinary Channels list. Its channel, thread,
@@ -321,12 +334,42 @@ list-only request; see [communication list scope](agent-communication-scope.md).
   `clients.customer_message` internal event
   ([internal-events.md](internal-events.md); the plan is
   [event-triggers.md](../plans/2026-09-28-comms/event-triggers.md) §7).
+- **Reading and writing.** An agent's Clients access is its channel rows, and
+  the only distinction they draw is read or read and write. `read` ("Reads
+  only", the lowest role, migration `20261116200000_clients_agent_read_role`)
+  sees the channel and never answers, prepares or proposes; every other role
+  reads too and keeps its writes. One predicate decides a run's access,
+  `resolveAgentClientsAccess` (`worker/src/run/execute/clients-agent-access.ts`):
+  `none` with no row in the run's team or on a customer's wake (a
+  `clients.reply` wake, a website chat) or an untrusted event's wake; `read`
+  when every row is `read`; `write` otherwise. The reads — `clients_list`,
+  `clients_outbox_read`, `clients_outreach_read`, `clients_crm_read` and
+  `clients_tasks_read` — are `safe`, need no live person, are held in
+  scheduled runs and are withheld only when the access is `none`; each asks
+  the same rule again on the call (`clientsReadRefusal`). A `read` access is
+  never offered the channel writes. Every write — `clients_reply`,
+  `clients_handover`, `clients_text`, `clients_message_prepare`,
+  `clients_message_revise`, `clients_batch_propose`,
+  `clients_service_request`, `clients_ask`, and the identity, affiliation and
+  suggestion decisions — refuses a `read` role in the shared authority
+  function: `prepareCommsAgentEndpointAuthority` takes `access`, `write` by
+  default, and denies a `read` role for it both before and under the
+  channel's locks; the worker's `agentClientChannels` asks for `write` unless
+  the tool reads, and the API's agent operations ask per operation. The send
+  and first-text gates ask nobody to approve what a `read` role would be
+  refused. `clients_list` reads through the Inbox's own query
+  (`commsConversationWhere` in `@nessie/team-admin`) with the agent's channels
+  as the scope: `endpointId`, `state`, `view` (`all`, `unassigned`,
+  `assigned`), `assignee`, `onlyUnreplied`, `search`, `since` and `until` on
+  the last message, `cursor` and `limit` (1–100). A customer's wake reads only
+  the conversation it serves with `clients_read`.
 - **A customer's wake** is queued inside the intake transaction that stored
   the message, acts as the agent with no effective user, drains alone
   (`clients.reply` in `DRAINS_ALONE_PURPOSES`), recalls nothing, and holds only
   the Clients tools and knowledge reads. It is skipped while a person owns the
   conversation, its automation is paused, the channel cannot send, the
-  conversation needs routing, or the reply limits are reached.
+  conversation needs routing, or the reply limits are reached. A `read` role
+  is never woken.
 - **A website visitor's wake** is narrower still: it holds `clients_read`,
   `clients_reply`, `clients_handover` and the three knowledge reads, fenced to
   the folders the website chat lists (`RunContext.websiteChatAnswerSpaceIds`),

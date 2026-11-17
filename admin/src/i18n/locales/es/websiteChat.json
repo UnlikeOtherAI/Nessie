@@ -10,7 +10,9 @@
       "removed": "Quitado",
       "refused": "Activo en {{domain}} · se rechazó un sitio web (paso 4)",
       "noFolders": "Activo en {{domain}} · sin carpetas desde las que responder (paso 3)",
-      "hidden": "Desactivado · no se muestra en ningún sitio (paso 5)"
+      "hidden": "Desactivado · no se muestra en ningún sitio (paso 5)",
+      "noAgent": "Ningún agente responde todavía a los visitantes (paso 3)",
+      "noAgentLive": "Activo en {{domain}} · ningún agente responde a los visitantes (paso 3)"
     },
     "removedBody": "Este chat web se quitó. Sus conversaciones se conservan en la bandeja de entrada.",
     "openInbox": "Abrir la bandeja de entrada",

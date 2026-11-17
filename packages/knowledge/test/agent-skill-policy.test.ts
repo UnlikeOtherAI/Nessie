@@ -12,6 +12,7 @@ import {
 import { readPortableAgentSkillPolicy, importPortableAgentSkillPolicy } from '../src/agent-skill-portable.js'
 import { draftPlatformSkillSnapshot } from '../src/platform-skill-review.js'
 import { getPlatformSkill } from '../src/platform-skill-library.js'
+import { PlatformSkillError } from '../src/platform-skill-read.js'
 import { createPlatformSkill, createPlatformSkillPage, updatePlatformSkill, updatePlatformSkillPage,
   publishPlatformSkill, unpublishPlatformSkill } from '../src/platform-skill-write.js'
 
@@ -39,6 +40,55 @@ test('explicit selection and exclusion compose defaults without an allowlist exc
 })
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+dbTest('the always-load cap counts each root only, however large its linked pages are', async () => {
+  const prisma = new PrismaClient(), userId = randomUUID(), organizationId = randomUUID()
+  const teamId = randomUUID(), projectId = randomUUID(), agentId = randomUUID()
+  const skills: string[] = []
+  const publishSkill = async (documents: Array<{ title: string; body: string }>) => {
+    const skill = await createPlatformSkill(prisma, userId, { slug: `cap-${randomUUID()}`, name: 'Cap skill',
+      description: 'Instructions', category: 'Policy test' }); skills.push(skill.id)
+    for (const document of documents) await createPlatformSkillPage(prisma, userId, skill.id,
+      { kind: 'document', ...document })
+    const { snapshot } = await draftPlatformSkillSnapshot(prisma, skill.id)
+    await prisma.catalogContentReview.create({ data: { subjectId: skill.id, subjectKind: 'skill_bundle',
+      digest: catalogContentDigest(snapshot), snapshot, requestKey: randomUUID(), requestedBy: userId,
+      state: 'clean', model: 'synthetic-review', completedAt: new Date() } })
+    await publishPlatformSkill(prisma, userId, skill.id, (await getPlatformSkill(prisma, skill.id)).revision)
+    return skill.id
+  }
+  const loadOnly = async (skillId: string) => {
+    await prisma.agentSkillSelection.deleteMany({ where: { agentId } })
+    await prisma.agentSkillSelection.create({ data: { agentId, skillId, loadMode: 'always' } })
+    return (await loadAgentAlwaysSkills(prisma, agentId, 80_000)).documents.filter(row => row.skillId === skillId)
+  }
+  try {
+    await prisma.user.create({ data: { id: userId, email: `${userId}@skill.test`, displayName: 'Cap test', superAdmin: true } })
+    await prisma.organization.create({ data: { id: organizationId, name: 'Skill cap test' } })
+    // A local organisation's agent owner must be its member (the agents_local_owner_guard trigger).
+    await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
+    await prisma.project.create({ data: { id: projectId, organizationId, name: 'Skill cap project' } })
+    await prisma.team.create({ data: { id: teamId, projectId, name: teamId } })
+    await prisma.agent.create({ data: { id: agentId, teamId, organizationId, name: 'Cap agent', role: 'assistant',
+      ownerUserId: userId } })
+    const root = '# Prodej\nRead [pricing](pricing.md) and [channels](channels.md) when the task needs them.\n'
+    const index = await publishSkill([{ title: 'SKILL.md', body: root },
+      { title: 'pricing.md', body: 'p'.repeat(45_000) }, { title: 'channels.md', body: 'c'.repeat(45_000) }])
+    const loaded = await loadOnly(index)
+    assert.deepEqual(loaded.map(row => [row.path, row.body, row.references]),
+      [['SKILL.md', root, ['pricing.md', 'channels.md']]])
+    const oversized = await publishSkill([{ title: 'SKILL.md', body: 'r'.repeat(80_001) }])
+    await assert.rejects(loadOnly(oversized), (error: unknown) => error instanceof PlatformSkillError
+      && error.code === 'always_skill_context_limit')
+  } finally {
+    await prisma.agent.deleteMany({ where: { id: agentId } })
+    await prisma.platformSkillAudit.deleteMany({ where: { skillId: { in: skills } } })
+    await prisma.catalogContentReview.deleteMany({ where: { subjectId: { in: skills } } })
+    await prisma.platformSkill.deleteMany({ where: { id: { in: skills } } })
+    await prisma.organization.deleteMany({ where: { id: organizationId } })
+    await prisma.user.deleteMany({ where: { id: userId } }); await prisma.$disconnect()
+  }
+})
+
 dbTest('policy scopes, stale writes, direct references, continuation, restrictions, complete loading and portable choices', async () => {
   const prisma = new PrismaClient(), userId = randomUUID(), organizationId = randomUUID()
   const teamId = randomUUID(), otherTeamId = randomUUID(), agentId = randomUUID(), otherAgentId = randomUUID()
@@ -88,8 +138,9 @@ dbTest('policy scopes, stale writes, direct references, continuation, restrictio
     const read = await readAgentPublishedSkill(prisma, agentId, { skillId: skills[0]! })
     await assert.rejects(readAgentPublishedSkill(prisma, agentId, { skillId: skills[0]! }, []), /not admitted/)
     const loaded = await loadAgentAlwaysSkills(prisma, agentId, 1000)
-    assert.deepEqual(loaded.documents.map(row => row.path), ['SKILL.md', 'detail.md'])
-    assert.equal(loaded.documents[1]!.body, 'Úplné pokyny')
+    // The root loads whole; its linked page is listed for an on-demand read and never preloaded.
+    assert.deepEqual(loaded.documents.map(row => [row.path, row.body, row.references]),
+      [['SKILL.md', '[Detail](detail.md)', ['detail.md']]])
     await assert.rejects(loadAgentAlwaysSkills(prisma, agentId, 2), /context limit/)
     const frozenReleases = { [skills[0]!]: read.releaseId }
     const root = await prisma.platformSkillPage.findFirstOrThrow({ where: { skillId: skills[0], path: 'SKILL.md' } })
@@ -114,7 +165,7 @@ dbTest('policy scopes, stale writes, direct references, continuation, restrictio
     assert.equal(resumed.documents[0]!.body, read.body)
     await prisma.agentSkillSelection.create({ data: { agentId, skillId: skills[1]!, loadMode: 'always' } })
     assert.equal((await loadAgentAlwaysSkills(prisma, agentId, 1000,
-      { admittedSkillIds: skills, always: [{ skillId: skills[0]!, releaseId: read.releaseId }] })).documents.length, 2)
+      { admittedSkillIds: skills, always: [{ skillId: skills[0]!, releaseId: read.releaseId }] })).documents.length, 1)
     await prisma.agentSkillSelection.delete({ where: { agentId_skillId: { agentId, skillId: skills[1]! } } })
     const newDefault = await createPlatformSkill(prisma, userId, { slug: `unpublished-default-${randomUUID()}`,
       name: 'Not yet published', description: 'Still awaiting checks', category: 'Policy test' })

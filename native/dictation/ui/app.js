@@ -5,6 +5,7 @@ const el = id => document.getElementById(id);
 const invoke = (action, args = {}) => window.__TAURI__.core.invoke('dictation_local', { action, ...args });
 const bar = new URLSearchParams(window.location.search).get('surface') === 'bar';
 const isMac = /Mac/.test(navigator.platform);
+const modifierShortcut = isMac || /Win/.test(navigator.platform);
 document.documentElement.lang = translations[language] ? language : 'en';
 for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[Number(node.dataset.text)];
 for (const [id, index] of [['search', 47], ['noteSearch', 95], ['wordSearch', 117], ['shortcut', 37],
@@ -14,6 +15,7 @@ for (const [id, index] of [['search', 47], ['noteSearch', 95], ['wordSearch', 11
 el('barCancel').title = t[4];
 el('barStop').title = t[3];
 el('paste').textContent = t[isMac ? 73 : 26];
+if (modifierShortcut) el('shortcutHelp').textContent = t[201];
 el('noteLiveText').dataset.placeholder = t[92];
 if (bar) {
   document.body.classList.add('bar');
@@ -23,7 +25,8 @@ if (bar) {
 let page = 'home', tab = 'general', last = { s: {}, p: {} }, lastHistory = '', lastShortcut = '', history = [], serviceOn = false;
 let toastTimer, actionError = '', busy = false, generation = 0, retain = true, confirmRun = null;
 let clockBase = null, clockNote = false;
-const actionControls = ['download', 'record', 'turnOn', 'cancel', 'enabled', 'retain', 'shortcutChange', 'clear',
+let modifierCandidate = '', shortcutCapturing = false;
+const actionControls = ['scopeEnable', 'scopeNessie', 'systemWide', 'accessibilitySettings', 'download', 'record', 'turnOn', 'cancel', 'enabled', 'retain', 'shortcutChange', 'clear',
   'deleteConfirm', 'service', 'serviceKey', 'reveal', 'copyAddress', 'copyToken', 'barStop', 'barCancel',
   'phoneEnabled', 'phonePair', 'pairingCancel',
   'noteStart', 'noteStop', 'noteDiscard', 'noteDelete', 'wordSave', 'changeModel', 'otherModels', 'languageAdd'];
@@ -63,7 +66,7 @@ function toast(index) {
 function failure(action, reason) {
   const code = typeof reason === 'string' ? reason : reason?.message;
   if (code === 'runtime') return t[62];
-  if (action === 'shortcut') return t[28];
+  if (action === 'shortcut' || code === 'shortcut' || code === 'shortcut_conflict') return t[28];
   if (action === 'copy' || code === 'clipboard') return t[60];
   if (code === 'microphone') return t[isMac ? 63 : 78];
   if (code === 'not_ready' || code === 'unsupported') return t[64];
@@ -74,7 +77,7 @@ function failure(action, reason) {
   if (action.startsWith('note')) return t[121];
   if (action.startsWith('model')) return t[142];
   if (action === 'languages') return t[150];
-  return t[{ download: 56, enable: 61, retainHistory: 61, service: 66, serviceKey: 185, phoneKeyboard: 180,
+  return t[{ systemWide: 196, download: 56, enable: 61, retainHistory: 61, service: 66, serviceKey: 185, phoneKeyboard: 180,
     phonePair: 181, phoneRemove: 182, token: 67, clearHistory: 68, record: 65, cancel: 65 }[action] ?? 62];
 }
 const pages = ['home', 'notes', 'dictionary', 'settings'];
@@ -192,8 +195,11 @@ el('copyToken').onclick = async () => {
 
 // The shortcut is recorded from the keys themselves and saved as soon as it is complete.
 async function capture(on) {
+  modifierCandidate = '';
+  shortcutCapturing = false;
   try { await invoke('shortcutCapture', { enabled: on }); }
   catch (reason) { error(failure('shortcut', reason)); return; }
+  shortcutCapturing = on;
   el('shortcutShown').hidden = el('shortcutChange').hidden = on;
   el('shortcut').hidden = el('shortcutCancel').hidden = !on;
   el('shortcut').value = '';
@@ -201,11 +207,40 @@ async function capture(on) {
 }
 el('shortcutChange').onclick = () => capture(true);
 el('shortcutCancel').onclick = async () => { await capture(false); el('shortcutChange').focus(); };
-el('editShortcut').onclick = async () => { showPage('settings'); showTab('general'); await capture(true); };
-el('shortcut').onblur = event => { if (event.relatedTarget !== el('shortcutCancel')) capture(false); };
-el('shortcut').onkeyup = event => {
-  if (!event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) el('shortcut').value = '';
+el('editShortcut').onclick = async () => {
+  showPage('settings'); showTab('general');
+  if (last.p.systemWide !== false) await capture(true);
 };
+el('scopeShortcutChange').onclick = el('editShortcut').onclick;
+async function chooseScope(enabled) {
+  if (!await act('systemWide', { enabled })) return;
+  toast(enabled ? 198 : 199);
+  if (page === 'home') el(last.s.phase === 'ready' ? last.s.enabled ? 'record' : 'turnOn' : 'download').focus();
+}
+el('scopeEnable').onclick = () => chooseScope(true);
+el('scopeNessie').onclick = () => chooseScope(false);
+el('systemWide').onchange = () => chooseScope(el('systemWide').checked);
+el('accessibilitySettings').onclick = () => act('accessibilitySettings');
+el('shortcut').onblur = event => { if (event.relatedTarget !== el('shortcutCancel')) capture(false); };
+async function saveShortcut(shortcut) {
+  shortcutCapturing = false;
+  modifierCandidate = '';
+  if (await act('shortcut', { shortcut })) { await capture(false); toast(123); el('shortcutChange').focus(); }
+  else { await capture(true); el('shortcut').value = ''; }
+}
+el('shortcut').onkeyup = async event => {
+  if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
+  const shortcut = modifierCandidate;
+  if (shortcut) {
+    modifierCandidate = '';
+    await saveShortcut(shortcut);
+  } else if (!event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) el('shortcut').value = '';
+};
+// Native release events also cover OS-managed modifier chords whose final
+// keyup never reaches the WebView. Both paths use the same save operation.
+window.__TAURI__.event?.listen('dictation-shortcut', ({ payload }) => {
+  if (shortcutCapturing && modifierShortcut && payload === 'Alt+Shift') return saveShortcut(payload);
+}).catch(() => {});
 el('shortcut').onkeydown = async event => {
   if (event.key === 'Tab') return;
   event.preventDefault();
@@ -216,10 +251,12 @@ el('shortcut').onkeydown = async event => {
   const keys = [event.ctrlKey && 'Control', event.altKey && 'Alt', event.shiftKey && 'Shift',
     event.metaKey && (isMac ? 'Command' : 'Super'), key].filter(Boolean);
   el('shortcut').value = keys.map(keyLabel).join(' + ');
-  // Shift alone would take over ordinary typing, so a complete shortcut needs Ctrl, Alt or Command.
+  // Wait for release: Alt+Shift+D must not save or activate Alt+Shift first.
+  const modifierKey = ['Alt', 'Shift'].includes(event.key) || /^(Alt|Shift)(Left|Right)$/.test(code);
+  modifierCandidate = !key && modifierKey && modifierShortcut
+    && event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey ? 'Alt+Shift' : '';
   if (!key || !(event.ctrlKey || event.altKey || event.metaKey)) return;
-  if (await act('shortcut', { shortcut: keys.join('+') })) { await capture(false); toast(123); el('shortcutChange').focus(); }
-  else el('shortcut').value = '';
+  await saveShortcut(keys.join('+'));
 };
 
 function dayGroups(rows, build) {
@@ -306,9 +343,22 @@ async function refresh() {
   el('barCancel').disabled = !p.recording || busy;
   el('barCancel').hidden = note && !p.recording;
   if (bar) return;
-  el('setupCard').hidden = ready;
-  el('readyCard').hidden = !ready;
-  el('historySection').hidden = !ready && !h.length;
+  const scopePending = p.systemWide === null;
+  el('scopeCard').hidden = !scopePending;
+  el('scopeShortcutChange').hidden = !p.shortcutConflict;
+  el('homeSubtitle').textContent = t[p.systemWide === false || scopePending ? 197 : 33];
+  el('shortcutKeys').hidden = p.systemWide === false;
+  el('shortcutInstruction').textContent = t[p.systemWide === false ? 200 : 36];
+  el('editShortcut').textContent = t[p.systemWide === false ? 191 : 38];
+  el('systemWide').checked = p.systemWide === true;
+  el('scopeSetting').hidden = p.systemWideChoice === false || p.systemWide === undefined;
+  el('systemWide').disabled = busy || live || note;
+  const permissionParent = el(page === 'settings' ? 'generalPermissions' : 'homePermissions');
+  if (el('accessibilityNotice').parentElement !== permissionParent) permissionParent.append(el('accessibilityNotice'));
+  el('accessibilityNotice').hidden = !(p.systemWide === true && p.accessibility === false);
+  el('setupCard').hidden = scopePending || ready;
+  el('readyCard').hidden = scopePending || !ready;
+  el('historySection').hidden = scopePending || (!ready && !h.length);
   el('downloadProgress').hidden = !downloading;
   el('downloadStatus').textContent = model;
   el('downloadSize').textContent = t[81].replace('{done}', megabytes(s.downloadedBytes))
@@ -362,6 +412,7 @@ async function refresh() {
     history = h; retain = p.retainHistory; lastHistory = historyKey; renderHistory();
   }
   renderLibrary(s, p, extra);
+  if (scopePending) { el('notesNav').hidden = true; el('dictionaryNav').hidden = true; }
   renderPhone(p);
 }
 const reportRefresh = () => { refresh().catch(() => error(t[62])); };

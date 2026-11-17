@@ -77,7 +77,9 @@
     ],
     "after": [
       "Ce n’est pas juste ? <strong>Renvoyer à l’agent…</strong> demande une réécriture avec votre note, qui peut s’appliquer à tous les messages issus de la même demande. <strong>Ignorer</strong> en met un de côté ; <strong>Revérifier</strong> le fait revenir.",
-      "Pour configurer un agent qui recherche une liste d’entreprises et prépare un message pour chacune, voir <salesAgent>Configurer un agent de recherche commerciale</salesAgent>."
+      "Pour configurer un agent qui recherche une liste d’entreprises et prépare un message pour chacune, voir <salesAgent>Configurer un agent de recherche commerciale</salesAgent>.",
+      "Toute l’équipe peut lire la Boîte d’envoi. Envoyer un message demande une personne qui répond sur son canal.",
+      "Un agent du canal lit aussi la Boîte d’envoi, dans chaque liste : ce qui attend une vérification, ce qui est planifié, ce qui a été envoyé et ce qui a été ignoré. Pour un message envoyé, il voit s’il a été remis et lu, et si le client a écrit depuis."
     ],
     "figure": {
       "alt": "La Boîte d’envoi, avec une liste d’e-mails préparés à vérifier et l’un d’eux ouvert à côté : d’abord l’e-mail, puis les raisons pour lesquelles l’agent a choisi cette personne.",

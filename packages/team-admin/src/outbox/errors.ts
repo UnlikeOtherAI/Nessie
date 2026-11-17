@@ -37,7 +37,10 @@ export class OutboxError extends Error {
 
 export const outboxItemNotFound = (): OutboxError => new OutboxError('OUTBOX_ITEM_NOT_FOUND', 'Message not found')
 
+/** The team an Outbox read acts in. */
+export type OutboxTeamScope = { organizationId: string; teamId: string }
+
 /** The team an Outbox function acts in, and the person reading or answering. */
-export type OutboxScope = { organizationId: string; teamId: string; userId: string }
+export type OutboxScope = OutboxTeamScope & { userId: string }
 
 export type OutboxDb = PrismaClient | Prisma.TransactionClient

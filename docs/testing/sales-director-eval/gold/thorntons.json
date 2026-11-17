@@ -1,0 +1,25 @@
+{
+  "case": "thorntons",
+  "findings": [
+    {
+      "id": "t1",
+      "text": "Starts from clients the firm already serves in other departments and from existing introducers, not from a bought or cold list."
+    },
+    {
+      "id": "t2",
+      "text": "Works out the monthly rate that 1,000 in five years needs and names the firm's capacity as the limit that binds."
+    },
+    {
+      "id": "t3",
+      "text": "Starts a written map of introducers."
+    },
+    {
+      "id": "t4",
+      "text": "Notes the profession's rules on approaching or rewarding referrers once, without holding the work."
+    },
+    {
+      "id": "t5",
+      "text": "Puts the conflict check before any approach."
+    }
+  ]
+}

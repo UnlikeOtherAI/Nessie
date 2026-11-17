@@ -122,6 +122,16 @@ const describeAlert = (
         ? translate('alertRow.clientsAgentHelp', { agent, customer: summary.customerLabel })
         : translate('alertRow.clientsAgentHelpUnnamed', { agent })
     }
+    // A customer run's alert or a flagged message: replies go on, and the cause is read in the conversation.
+    const named = {
+      agent: summary.agentName ?? translate('alertRow.clientsAnAgent'),
+      customer: summary.customerLabel ?? translate('alertRow.clientsACustomer'),
+    }
+    if (summary.reason === 'customer_hot_lead') return translate('alertRow.clientsHotLead', named)
+    if (summary.reason === 'customer_complaint') return translate('alertRow.clientsComplaint', named)
+    if (summary.reason === 'customer_needs_review') return translate('alertRow.clientsNeedsReview', named)
+    if (summary.reason === 'customer_message_flagged') return translate('alertRow.clientsMessageFlagged', named)
+    if (summary.reason === 'customer_screening_limit') return translate('alertRow.clientsScreeningLimit', named)
     return summary.customerLabel
       ? translate('alertRow.clientsRepliesPaused', { customer: summary.customerLabel })
       : translate('alertRow.clientsRepliesPausedUnnamed')

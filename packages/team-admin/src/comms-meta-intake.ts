@@ -8,6 +8,7 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
+import { queueCommsMessageScreening } from './comms-records.js'
 
 import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
 import { COMMS_CUSTOMER_PICTURE_REFRESH_MS, type CommsCustomerPictureClaim } from './comms-customer-picture.js'
@@ -291,6 +292,7 @@ const importCustomer = async (
       if (created.count === 0) continue
       stored += 1
       if (!history) await queueCommsCrmSuggestionReview(tx, await storedId(event))
+      if (!history) await queueCommsMessageScreening(tx, await storedId(event))
       const pending = hasPendingCommsAttachment(attachments)
       if (!history || pending) {
         const id = await storedId(event)

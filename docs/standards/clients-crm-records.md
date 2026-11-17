@@ -392,6 +392,39 @@ private authors, delegated triggers, unattended runs and unrelated private
 scopes refuse before that judgement. The exception carries scalars and typed
 opening hours; it does not export attached files or arbitrary JSON documents.
 
+### Reads
+
+An agent on a Clients channel reads what is on it in scheduled runs as in a
+person's ([reading and writing](clients-meta-channels.md#agents)).
+`clients_crm_read` is `safe` and needs no live person; it keeps its explicit
+grant. In a run nobody is live in it reads as the person the run carries: the
+schedule's creator. The worker refuses a run that carries nobody
+(`clientsReadPerson`). The API admits the carried person only when the run is
+the fire of an active scheduled or interval trigger of this agent into this
+thread, the trigger's saved launch origin names this person in this team, and
+the agent holds a Clients channel row there that still stands
+(`carriedClientsReader`); the bound-conversation and grant checks are
+unchanged. Their UOA authority is then admitted afresh on every call, never
+only when the schedule was saved. A person UOA refuses is answered
+`CLIENTS_CARRIED_PERSON_REFUSED`; the worker fails the run once as a
+requester-identity refusal and moves the trigger to `needs_reauthorization`
+with one health alert (`readClientsAsPerson`). The person carries only the
+work they approved: a digest of the schedule's instructions and destination,
+named for them (`config.carriedAuthority`, `trigger-carried-authority.ts`), is
+stored when they create the schedule or change it themself, as a signed-in
+person on their own request (the API, a live `schedule_task`, Reauthorize or
+Take over). A change by anybody else — an administrator's edit, a paired
+agent's, an unattended amendment — leaves the old digest; the schedule keeps
+running, but its next carried read finds it does not match, is refused
+`CLIENTS_CARRIED_PERSON_REFUSED`, and the trigger moves to
+`needs_reauthorization`. The editor carries it only by reauthorizing or taking
+it over, an explicit act of their own. A schedule nobody approved this way
+carries nobody. Only reads take this arm: every
+record, schema and profile write keeps needing a live person. A record read
+keeps stamping `user:<person>`, so a reply built from it stays restricted in a
+room with other readers. A customer's wake and an untrusted event's wake never
+hold the read.
+
 Authorization is a non-serializable, one-use worker capability, expiring after
 30 seconds on a monotonic clock. It binds the original human request and
 running invocation, selected team/DeepCRM authority, actor and UOA request,

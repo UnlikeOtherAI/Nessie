@@ -10,6 +10,7 @@ import { useCatalogueShelfPageSize } from '../../shared/catalogue/catalogue-grid
 import { EmptyState } from '../../shared/EmptyState'
 import { PageArrival } from '../../shared/PageArrival'
 import { AgentStoreAskHr } from './AgentStoreAskHr'
+import { AgentStoreProvided, useProvidedRecruitMatches } from './AgentStoreProvided'
 import { AgentStoreSearchResults } from './AgentStoreSearchResults'
 import { AgentStoreShelf } from './AgentStoreShelf'
 import { AgentStoreToolbar } from './AgentStoreToolbar'
@@ -68,7 +69,9 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
   )
   const results = searching ? response?.listings ?? [] : []
   const matchTotal = agentStoreMatchTotal(response?.categories ?? [])
-  const empty = searching ? results.length === 0 : bodyShelves.length === 0
+  // A search covers the agents Nessie provides too, so "sales" finds the Sales Director.
+  const providedMatches = useProvidedRecruitMatches(shownQuery)
+  const empty = searching ? results.length === 0 && providedMatches.length === 0 : bodyShelves.length === 0
   const emptyKind = agentStoreEmptyKind({
     audience: shownAudience,
     category: activeCategory,
@@ -142,22 +145,27 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
               </div>
             </div>
           ) : searching ? (
-            <div className="mt-6" data-testid="agent-store-search-results">
-              <p className="text-sm text-[color:var(--tx3)]">
-                {t('store.results', { count: matchTotal, query: shownQuery.trim() })}
-              </p>
-              <AgentStoreSearchResults
-                audience={shownAudience}
-                {...(data?.applied.category ? { category: data.applied.category } : {})}
-                first={results}
-                // A new question starts its pages over.
-                key={`${shownQuery.trim()}|${shownAudience}|${data?.applied.category ?? ''}`}
-                query={shownQuery.trim()}
-                total={data?.applied.category
-                  ? response?.categories.find((entry) => entry.category === data.applied.category)?.count ?? 0
-                  : matchTotal}
-              />
-            </div>
+            <>
+              <AgentStoreProvided keys={providedMatches} />
+              {results.length === 0 ? null : (
+                <div className="mt-6" data-testid="agent-store-search-results">
+                  <p className="text-sm text-[color:var(--tx3)]">
+                    {t('store.results', { count: matchTotal, query: shownQuery.trim() })}
+                  </p>
+                  <AgentStoreSearchResults
+                    audience={shownAudience}
+                    {...(data?.applied.category ? { category: data.applied.category } : {})}
+                    first={results}
+                    // A new question starts its pages over.
+                    key={`${shownQuery.trim()}|${shownAudience}|${data?.applied.category ?? ''}`}
+                    query={shownQuery.trim()}
+                    total={data?.applied.category
+                      ? response?.categories.find((entry) => entry.category === data.applied.category)?.count ?? 0
+                      : matchTotal}
+                  />
+                </div>
+              )}
+            </>
           ) : (
             <>
               {bodyShelves.map((shelf) => (
@@ -176,6 +184,9 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
               <div className="mt-8"><AgentStoreAskHr /></div>
             </>
           )}
+          {/* What Nessie provides to hire, under what people published. A search
+              shows the matching provided agents above its results instead. */}
+          {searching || isPending ? null : <AgentStoreProvided />}
         </div>
       </PageArrival>
     </div>

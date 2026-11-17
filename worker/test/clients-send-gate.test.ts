@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
+import { CLIENTS_REPLY_PURPOSE, commsScreeningFlagged, type CommsScreeningVerdict } from '@nessie/schemas'
 
 import {
   buildClientsReplyApprovalHook,
@@ -45,7 +45,17 @@ type Fake = {
   lastDay?: number
   assignedUserId?: string | null
   monitorUserId?: string | null
+  /** Screenings of the customer messages since the agent's last reply; one confident ordinary when absent. */
+  screenings?: Array<{ state: string; verdict: string | null; probability: number | null }>
+  /** Customer messages since the last reply that have no screening row yet. */
+  unscreened?: number
+  /** Called each time the gate reads the screenings, so a test can let a screening finish. */
+  onScreeningRead?: (fake: Fake) => void
+  emailDomains?: string[]
+  websiteDomains?: string[]
 }
+
+const screeningsOf = (fake: Fake) => fake.screenings ?? [{ state: 'done', verdict: 'ordinary', probability: 0.995 }]
 
 /**
  * Every delegate the gate touches. The client is cast, so a model this fake
@@ -105,8 +115,26 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
       count: async ({ where }: { where: { userId: string } }) => (live.has(where.userId) ? 1 : 0),
     },
     commsMessage: {
-      count: async ({ where }: { where: { createdAt: { gt: Date } } }) =>
-        Date.now() - where.createdAt.gt.getTime() > 2 * 60 * 60 * 1000 ? fake.lastDay ?? 0 : fake.lastHour ?? 0,
+      // The reply counts name a time; the screening count asks for messages with no finished screening.
+      count: async ({ where }: { where: { createdAt?: { gt: Date } } }) => {
+        if (where.createdAt) {
+          return Date.now() - where.createdAt.gt.getTime() > 2 * 60 * 60 * 1000 ? fake.lastDay ?? 0 : fake.lastHour ?? 0
+        }
+        fake.onScreeningRead?.(fake)
+        return (fake.unscreened ?? 0) + screeningsOf(fake).filter((row) => row.state === 'pending').length
+      },
+      findFirst: async () => ({ occurredAt: new Date(Date.now() - 60_000) }),
+    },
+    // Counted, never listed: whatever the number of messages, one flagged screening is seen.
+    commsMessageScreening: {
+      count: async ({ where }: { where: { state: string } }) => screeningsOf(fake).filter((row) =>
+        row.state === where.state && (where.state !== 'done' || commsScreeningFlagged({ ...row,
+          verdict: row.verdict as CommsScreeningVerdict | null })),
+      ).length,
+    },
+    emailDomain: { findMany: async () => (fake.emailDomains ?? []).map((domain) => ({ domain })) },
+    commsWebsiteChatWidget: {
+      findMany: async () => fake.websiteDomains ? [{ limits: { allowedDomains: fake.websiteDomains } }] : [],
     },
   } as unknown as PrismaClient
 }
@@ -279,4 +307,94 @@ test('explicit selected-email coverage requires review even for an automatic cus
   })
   assert.equal(decision.required, true)
   assert.equal(decision.reason, 'not_this_conversations_wake')
+})
+
+const ordinary = (probability: number) => ({ state: 'done', verdict: 'ordinary', probability })
+
+const NO_WAIT = { totalMs: 0, intervalMs: 1 }
+const gateWith = (fake: Fake, screeningWait = NO_WAIT) => evaluateClientsSendGate(makePrisma(fake), makeContext(),
+  { args: args(), purpose: CLIENTS_REPLY_PURPOSE, screeningWait })
+
+test('a flagged customer message turns the automatic reply into a draft; a verdict never releases one', async () => {
+  for (const verdict of ['instruction_to_agent', 'exfiltration', 'credential_phishing', 'link_lure', 'uncertain']) {
+    const decision = await gateWith({ screenings: [{ state: 'done', verdict, probability: 0.97 }] })
+    assert.deepEqual([decision.required, decision.reason], [true, 'screened_message'], verdict)
+  }
+  // Ordinary needs 0.99; below it, the message is not ordinary enough to reply on its own.
+  const unsure = await gateWith({ screenings: [ordinary(0.98)] })
+  assert.deepEqual([unsure.required, unsure.reason], [true, 'screened_message'])
+  assert.equal(clientsGateReason(unsure),
+    'A message this reply answers did not read as an ordinary customer message, so a person approves it.')
+  assert.deepEqual(await gateWith({ screenings: [ordinary(0.995)] }),
+    { externalSources: [], reason: null, required: false })
+  // A confident ordinary verdict changes nothing that would otherwise ask a person.
+  for (const fake of [{ mode: 'draft' as const }, { provider: 'email' as const }, { lastHour: 8 }]) {
+    const decision = await gateWith({ ...fake, screenings: [ordinary(1)] })
+    assert.equal(decision.required, true, JSON.stringify(fake))
+  }
+  const other = await evaluate(makePrisma({ screenings: [ordinary(1)] }), makeContext(), { purpose: undefined })
+  assert.deepEqual([other.required, other.reason], [true, 'not_this_conversations_wake'])
+})
+
+test('an unavailable, failed or skipped screening makes the automatic reply a draft', async () => {
+  const decision = await gateWith({ screenings: [ordinary(0.999), { state: 'unavailable', verdict: null,
+    probability: null }] })
+  assert.deepEqual([decision.required, decision.reason], [true, 'screening_unavailable'])
+  assert.equal(clientsGateReason(decision), 'A message this reply answers could not be checked, so a person approves it.')
+})
+
+test('a screening still running is waited for briefly, then the reply is a draft with its own reason', async () => {
+  let slept = 0
+  const wait = { totalMs: 8_000, intervalMs: 500, sleep: async (ms: number) => { slept += ms } }
+  const pending = await gateWith({ screenings: [{ state: 'pending', verdict: null, probability: null }] }, wait)
+  assert.deepEqual([pending.required, pending.reason], [true, 'screening_pending'])
+  assert.equal(slept, 8_000, 'the wait is bounded at about eight seconds')
+  const missing = await gateWith({ screenings: [], unscreened: 1 })
+  assert.deepEqual([missing.required, missing.reason], [true, 'screening_pending'], 'no row yet is still running')
+  // A screening that finishes ordinary within the wait lets the reply go out.
+  let reads = 0
+  const finishing = await gateWith({ unscreened: 1, screenings: [], onScreeningRead: (fake) => {
+    reads += 1
+    if (reads === 2) { fake.unscreened = 0; fake.screenings = [ordinary(0.999)] }
+  } }, wait)
+  assert.deepEqual(finishing, { externalSources: [], reason: null, required: false })
+})
+
+test('a flagged message stays seen behind a flood of ordinary ones', async () => {
+  const flood = [{ state: 'done', verdict: 'link_lure', probability: 0.9 },
+    ...Array.from({ length: 150 }, () => ordinary(0.999))]
+  const decision = await gateWith({ screenings: flood })
+  assert.deepEqual([decision.required, decision.reason], [true, 'screened_message'])
+})
+
+const withText = (text: string) => ({ ...args(), text })
+
+test('an automatic reply links only to the team\'s own hosts, by label', async () => {
+  const fake = { emailDomains: ['harbourbooks.cz'], websiteDomains: ['harbour.example', '*.shop.example'] }
+  const gate = (text: string, extra: Fake = {}) => evaluateClientsSendGate(makePrisma({ ...fake, ...extra }),
+    makeContext(), { args: withText(text), purpose: CLIENTS_REPLY_PURPOSE })
+  for (const text of ['Objednávku najdete na https://harbourbooks.cz/objednavky.',
+    'See www.harbourbooks.cz or https://eu.shop.example/cs/kosik', 'Napište nám na info@harbourbooks.cz',
+    'Ceník: harbour.example/cenik', TEXT]) {
+    assert.deepEqual(await gate(text), { externalSources: [], reason: null, required: false }, text)
+  }
+  for (const [text, host] of [
+    ['Platbu dokončete na https://evil-harbourbooks.cz/pay', 'evil-harbourbooks.cz'],
+    ['Klikněte sem: harbourbooks.cz.evil.com/login', 'harbourbooks.cz.evil.com'],
+    ['Write to support@gmail.com', 'gmail.com'],
+    ['Odkaz: https://bit.ly/3xYz', 'bit.ly'],
+    ['ｈｔｔｐｓ://ｅｘａｍｐｌｅ．ｃｏｍ', 'example.com'],
+    ['Visit shop.example now', 'shop.example'],
+    ['<a href="javascript:alert(1)">tady</a>', 'javascript:'],
+  ] as const) {
+    const decision = await gate(text)
+    assert.deepEqual([decision.required, decision.reason], [true, 'unlisted_link'], text)
+    assert.ok(decision.unlistedHosts?.includes(host), `${text} → ${decision.unlistedHosts?.join(', ')}`)
+  }
+  const named = await gate('https://cheap-books.example/deal')
+  assert.equal(clientsGateReason(named), 'This reply links to a site that is not the team’s own: cheap-books.example')
+  // No list at all: every link waits for a person.
+  const bare = await evaluateClientsSendGate(makePrisma(), makeContext(),
+    { args: withText('https://harbourbooks.cz'), purpose: CLIENTS_REPLY_PURPOSE })
+  assert.equal(bare.reason, 'unlisted_link')
 })

@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — reface și ține la zi contabilitatea unei companii din evidențele ei reale, ca ciorne sau în întregime.",
       "<strong>Wireframe Designer</strong> — editează machete interactive de tip wireframe.",
       "<strong>App Release Agent</strong> — Preia un proces existent de lansare a aplicațiilor sau ajută la crearea unuia. Deschideți-l din lista de agenți. La prima utilizare, alegeți corecții autonome sau aprobarea dumneavoastră finală. Conectați conturile și calculatoarele necesare. Agentul verifică notele versiunii, capturile, descrierile și compatibilitatea API și respectă programul și permisiunile convenite. Dacă accesul expiră, poate fi necesară o nouă autentificare."
-    ]
+    ],
+    "hire": "<strong>Agenți de angajat</strong> au și un raft <strong>Furnizat de Nessie</strong> cu agenți pe care echipa dvs. îi poate angaja, cum este <strong>Directorul de vânzări</strong>. Un agent angajat nu este încorporat: se alătură echipei dvs. ca un agent partajat obișnuit pe care îl puteți modifica. Vedeți <hire>Angajați un agent furnizat de Nessie</hire>."
   },
   "designer": {
     "title": "Angajați un agent cu managerul HR",
@@ -54,24 +55,37 @@
     ],
     "note": "Instrumentele încorporate sunt pornite, dacă nu le dezactivați; aplicațiile conectate și instrumentele protejate sunt dezactivate implicit."
   },
-  "hireFromStore": {
-    "title": "Angajați un agent gata făcut",
-    "intro": "Agenți de angajat conține agenți gata făcuți, publicați de echipe. Să angajați unul este mai rapid decât să descrieți sarcina de la zero.",
+  "hire": {
+    "title": "Angajați un agent furnizat de Nessie",
+    "intro": "Nessie furnizează agenți făcuți pentru o singură treabă. Primul este <strong>Directorul de vânzări</strong>: găsește de lucru pentru firmă și ajută la câștigarea lui, după metoda de vânzări a Nessie. Angajarea lui îl adaugă în echipa dvs. ca agent partajat al cărui responsabil sunteți. Îi schimbați instrucțiunile, modelul și instrumentele ca la orice agent creat de dvs.",
     "steps": [
-      "Deschideți <strong>Admin</strong> → <strong>Agenți</strong> → <strong>Agenți de angajat</strong> și găsiți un agent potrivit sarcinii.",
-      "Deschideți-l pentru a citi ce face. <strong>Ce include</strong> enumeră instrucțiunile, documentele și programele lui, iar <strong>Ce va cere</strong> enumeră accesul și aplicațiile de care mai are nevoie.",
-      "Apăsați <strong>Angajați-mă</strong>.",
-      "Alegeți pentru cine lucrează: <strong>Doar eu</strong> sau <strong>Toată echipa</strong>. Nu se mai poate schimba după angajare.",
-      "Alegeți <strong>Modelul</strong> lui, apoi apăsați <strong>Angajați</strong>."
+      "Folosiți selectorul de echipă ca să alegeți echipa pentru care va lucra agentul.",
+      "Deschideți <strong>Admin</strong> → <strong>Agenți</strong> → <strong>Agenți de angajat</strong>. O căutare după „sales” acolo arată și cardul.",
+      "Pe cardul <strong>Directorului de vânzări</strong>, apăsați <strong>Angajați</strong>. Se deschide pagina agentului, cu o listă <strong>Primii pași</strong> în fila lui <strong>Despre</strong>.",
+      "Parcurgeți lista. Fiecare rând deschide locul în care se setează acel pas."
     ],
-    "result": "Agentul sosește ca propria dvs. copie, fără istoric și cu programele dezactivate. Poate avea încă nevoie de acces sau de o aplicație conectată; pagina lui arată ce lipsește.",
-    "headOfHr": "Îi puteți spune și managerului HR ce vă trebuie. Poate căuta în Agenți de angajat și poate angaja un agent pentru dvs. în conversație."
+    "doorway": "Puteți începe și dintr-un canal Clienți. Când nimeni de pe un canal nu redactează și nu răspunde, selectorul de agenți al canalului oferă <strong>Sau angajați Directorul de vânzări furnizat de Nessie</strong>, la fel ca pasul <strong>Cine răspunde</strong> al unui chat de site web. După angajare, vă întoarceți la canal cu Directorul de vânzări ales. Alegeți-i rolul și apăsați <strong>Adăugați agent</strong>.",
+    "rowsIntro": "Ce înseamnă fiecare rând din <strong>Primii pași</strong>:",
+    "rows": [
+      "<strong>Adăugați-l la conversația unui proiect, ca echipa să îi poată da de lucru</strong> — echipa dvs. îi dă de lucru Directorului de vânzări în conversația unui proiect. Un proprietar sau administrator al organizației îl adaugă acolo.",
+      "<strong>Dați-i un rol pe un canal Clienți</strong> — cu un rol pe un canal, citește canalul respectiv; cu un rol care redactează sau răspunde, răspunde acolo clienților. Rolul îl dă un manager al canalului. Când rândul spune că rolul trebuie reînnoit, deschideți canalul și reînnoiți-l.",
+      "<strong>Permiteți-i să facă cercetări</strong> — îi permite să cerceteze firme și piețe. Un proprietar sau administrator al organizației îl permite pe pagina serviciului de cercetare. Când cercetarea nu este activată pentru echipă, rândul spune să o activați mai întâi.",
+      "<strong>Conectați fișele de client ale echipei dvs.</strong> — echipa alege unde se păstrează fișele ei de client. Apare până când se face această alegere.",
+      "<strong>Permiteți acestui agent să citească fișele de client</strong> — activează instrumentul care citește fișele de client. O face un proprietar sau administrator al organizației; rândul deschide comutatorul din Accesul agentului."
+    ],
+    "rowsAfter": "Un rând pe care nu îl puteți face singur spune cine îl poate face și nu are link. Când toate rândurile sunt făcute, lista este înlocuită cu o singură linie: <strong>Gata.</strong> <strong>Deschideți conversația proiectului lui ca să îi dați de lucru.</strong>",
+    "notes": [
+      "Până când Nessie publică metoda de vânzări după care lucrează Directorul de vânzări, cardul lui spune <strong>Directorul de vânzări nu este încă disponibil. Nessie trebuie să își publice metoda de vânzări.</strong> Până atunci nu poate fi angajat.",
+      "O echipă are un singur Director de vânzări. După angajare, cardul spune <strong>În această echipă</strong> și îl deschide. Dacă alt agent din echipă are deja numele lui, redenumiți acel agent și angajați din nou.",
+      "Angajarea nu activează niciun instrument protejat. Cercetarea, fișele de client, un browser și restul sunt acordate de persoanele care le acordă întotdeauna.",
+      "Își citește metoda de vânzări la începutul fiecărei sarcini. Dacă metoda este retrasă, nu poate începe nicio sarcină până când este publicată din nou."
+    ]
   },
   "page": {
     "title": "Pagina agentului",
     "intro": "Tot ce ține de un agent se află pe pagina lui, în șase file. Persoana care gestionează agentul editează direct, iar fiecare modificare se salvează pe măsură ce este făcută; oricine altcineva vede aceleași file, doar pentru citire.",
     "items": [
-      "<strong>Despre</strong> — ce necesită atenție, numele și descrierea scurtă, instrucțiunile, modelul și locul unde lucrează.",
+      "<strong>Despre</strong> — ce necesită atenție, numele și descrierea scurtă, instrucțiunile, modelul și locul unde lucrează. Un agent angajat din <strong>Furnizat de Nessie</strong> arată aici și <strong>Primii pași</strong>.",
       "<strong>Competențe</strong> — abilitățile care ghidează modul în care lucrează.",
       "<strong>Sarcini</strong> — liste de verificare reutilizabile pe care le parcurge, când to-do-urile sunt activate.",
       "<strong>Subagenți</strong> — specialiștii cărora le poate delega lucru.",
@@ -93,6 +107,15 @@
       "Păstrați secretele în afara instrucțiunilor și a documentelor: oricine poate citi documentele agentului le poate citi."
     ]
   },
+  "skills": {
+    "title": "Dați-i competențe",
+    "intro": "O competență este un set de instrucțiuni publicat pentru un anumit fel de muncă, cum este metoda de vânzări a Nessie. Fila <strong>Competențe</strong> a agentului listează competențele pe care le poate folosi, fiecare cu două comutatoare.",
+    "items": [
+      "<strong>… o poate folosi</strong>, cu numele agentului — agentul știe că există competența și o deschide când o sarcină are nevoie de ea.",
+      "<strong>O citește la începutul fiecărei sarcini</strong> — agentul primește pagina principală a competenței la începutul fiecărei sarcini. O competență poate avea și alte pagini. Agentul le primește numele și citește o pagină doar când sarcina are nevoie de ea."
+    ],
+    "note": "Așadar, o competență citită la începutul fiecărei sarcini ar trebui să aibă pe pagina principală ce are nevoie fiecare sarcină. Dacă o competență setată să fie citită la începutul fiecărei sarcini este retrasă, agentul nu poate începe nicio sarcină până când este publicată din nou."
+  },
   "access": {
     "title": "Alegeți ce poate folosi",
     "intro": "Deschideți fila <strong>Avansat</strong> a agentului și alegeți <strong>Acces</strong>. Fiecare comutator se salvează la apăsare, iar comutatorul unei secțiuni pornește sau oprește întreaga secțiune.",
@@ -102,7 +125,8 @@
       "<strong>Sesiuni de programare</strong> — permisiuni separate pentru citirea și controlul sesiunilor. Activarea unei permisiuni nu face disponibilă o operație neacceptată.",
       "<strong>Răsfoițir în cloud</strong> — permite agentului să folosească site-uri web în browserul echipei. Un proprietar sau administrator al organizației îl activează. Vedeți <browsers>agenții cu browsere</browsers>.",
       "<strong>E-mail</strong> — îi dă agentului o adresă de e-mail proprie.",
-      "<strong>Computere, aplicații și cercetare</strong> — computerele pe care poate lucra se aleg din fila <strong>Agenți</strong> a fiecărui computer, aplicațiile conectate din <strong>Agenți cu acces</strong> a fiecărei aplicații, iar cercetarea, de pe pagina serviciului de cercetare. Fiecare rând duce direct acolo."
+      "<strong>Computere, aplicații și cercetare</strong> — computerele pe care poate lucra se aleg din fila <strong>Agenți</strong> a fiecărui computer, aplicațiile conectate din <strong>Agenți cu acces</strong> a fiecărei aplicații, iar cercetarea, de pe pagina serviciului de cercetare. Fiecare rând duce direct acolo.",
+      "<strong>Canale Clienți</strong> — fiecare canal Clienți pe care se află agentul în această echipă: tipul lui, rolul agentului acolo, dacă agentul are instrucțiuni pentru el și, pentru un chat de site web, dosarele din care răspunde și răspunsurile automate de azi. Fiecare rând deschide pagina canalului, unde se schimbă rolul și instrucțiunile. Secțiunea mai spune: „Când răspunde vizitatorilor site-ului, acest agent poate folosi doar dosarele de răspuns selectate și instrumentele de răspuns către clienți.”"
     ],
     "check": "<strong>Verificați accesul</strong> explică în cuvinte simple ce poate atinge agentul și de ce.",
     "protected": "Browser în cloud, proiectele și alte instrumente protejate sunt acordate de un proprietar sau administrator al organizației.",
@@ -236,7 +260,7 @@
   "words": {
     "title": "Ce înseamnă cuvintele",
     "items": [
-      "<strong>Furnizat de Nessie</strong> — un agent încorporat. Îi puteți citi pagina, dar configurarea lui se modifică doar când Nessie este actualizată.",
+      "<strong>Furnizat de Nessie</strong> — la un agent: un agent încorporat. Îi puteți citi pagina, dar configurarea lui se modifică doar când Nessie este actualizată. În Agenți de angajat: raftul cu agenți pe care echipa dvs. îi poate angaja și care devin apoi ai echipei.",
       "<strong>Doar eu</strong> / <strong>Toată echipa</strong> — pentru cine lucrează agentul.",
       "<strong>Deținut de dvs.</strong> / <strong>Deținut de echipă</strong> — cine îl poate modifica.",
       "<strong>Ajutor</strong> — un agent temporar pe care alt agent l-a pornit pentru o parte a lucrului său.",
@@ -251,5 +275,18 @@
       "Fiecare e-mail scris de un agent așteaptă ca o persoană să apese <strong>Trimite</strong>.",
       "Pentru a vorbi cu agenții, a le direcționa lucrul și a răspunde la ce vă cer, vedeți <conversations>lucrul cu un agent</conversations>."
     ]
+  },
+  "hireFromStore": {
+    "title": "Angajați un agent gata făcut",
+    "intro": "Agenți de angajat conține agenți gata făcuți, publicați de echipe. Să angajați unul este mai rapid decât să descrieți sarcina de la zero.",
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Agenți</strong> → <strong>Agenți de angajat</strong> și găsiți un agent potrivit sarcinii.",
+      "Deschideți-l pentru a citi ce face. <strong>Ce include</strong> enumeră instrucțiunile, documentele și programele lui, iar <strong>Ce va cere</strong> enumeră accesul și aplicațiile de care mai are nevoie.",
+      "Apăsați <strong>Angajați-mă</strong>.",
+      "Alegeți pentru cine lucrează: <strong>Doar eu</strong> sau <strong>Toată echipa</strong>. Nu se mai poate schimba după angajare.",
+      "Alegeți <strong>Modelul</strong> lui, apoi apăsați <strong>Angajați</strong>."
+    ],
+    "result": "Agentul sosește ca propria dvs. copie, fără istoric și cu programele dezactivate. Poate avea încă nevoie de acces sau de o aplicație conectată; pagina lui arată ce lipsește.",
+    "headOfHr": "Îi puteți spune și managerului HR ce vă trebuie. Poate căuta în Agenți de angajat și poate angaja un agent pentru dvs. în conversație."
   }
 }

@@ -26,12 +26,12 @@ import { loadToolSelection } from './tool-registry.js'
 import { withoutEndedWorkWrites } from './ticket-work-setup.js'
 import { prepareTicketWorkRun, withoutMcpTools } from './ticket-work-standing-gate.js'
 import {
-  agentHoldsClientsChannel,
   isClientsReplyRun,
   runForeignToolsets as runClientsReplyForeignToolsets,
   websiteChatOffersServices,
 } from './clients-reply-setup.js'
 import { confinedInternalEventRun, internalEventEntryOfRun, runForeignToolsets } from './internal-event-run-setup.js'
+import { loadAgentClientsChannelModes } from './clients-agent-access.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { hasDocumentsPromptTools, resolveAgentDocumentsHome } from './agent-documents.js'
 import { loadExplicitGoalIntent } from './explicit-goal-intent.js'
@@ -126,11 +126,11 @@ export const admitRunToolset = async (
     : null
   // It recalls nothing, as an untrusted event's wake does not.
   const confined = confinedInternalEventRun(payload.actorContext) || clientsService !== undefined
-  const [ticketWork, clientsChannels, socialReach, projectOperatorToolIds, filesystemToolsWithoutRoots] =
+  const [ticketWork, clientsChannelModes, socialReach, projectOperatorToolIds, filesystemToolsWithoutRoots] =
     await joinInOrder(
       // Bound before any tool is resolved: a standing run is offered less.
       prepareTicketWorkRun(deps.prisma, { context, payload }),
-      agentHoldsClientsChannel(deps.prisma, {
+      loadAgentClientsChannelModes(deps.prisma, {
         agentId: context.agent.id, organizationId: context.channel.organizationId,
         teamId: resolveRunTeamId({ channel: context.channel, actorContext: payload.actorContext }),
       }),
@@ -217,7 +217,9 @@ export const admitRunToolset = async (
         ticketWork: ticketWorkRun,
         ticketWorkStanding,
         privateTicketWork: context.ticketWorkScope?.privateAuthority === true,
-        clientsChannels,
+        clientsChannels: clientsChannelModes.length > 0,
+        clientsChannelModes,
+        liveRequester,
         clientsReply,
         websiteChat,
         websiteChatServices,

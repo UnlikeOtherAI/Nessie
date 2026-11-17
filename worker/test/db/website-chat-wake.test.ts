@@ -13,6 +13,7 @@ import {
   NO_FOLDERS_ON_THIS_CHANNEL,
 } from '../../src/run/pa-tools/knowledge-website-chat-scope.js'
 import { runDatabaseTest } from './support.js'
+import { markScreenedOrdinary } from './screening-fixture.js'
 import { VISITOR_TEXT, withWebsiteChat, type WebsiteChatFixture } from './website-chat-fixture.js'
 
 /*
@@ -55,6 +56,7 @@ runDatabaseTest('a visitor\'s message wakes the agent, told only the folders tha
       `Conversation: ${visit.conversationId}`,
       'Read it with clients_read and answer with clients_reply. If every message',
       'has already been answered, do nothing.',
+      'Page the visitor\'s browser reported they started on (not verified): "https://harbourbooks.example/help"',
       'Answers from: Help centre, Ceník',
       'Answer only from these folders (kb_search, kb_list, kb_page_read) and from what the visitor tells you.',
       'If they do not answer the question, or the visitor asks for a person, use clients_handover.',
@@ -226,6 +228,8 @@ runDatabaseTest('clients_reply on a website chat sends through the store, and it
     assert.match(staffRead.outputPreview,
       /internal note, the customer cannot see it\nVIP: offer them 50% off quietly\./)
 
+    // The visitor's message was screened ordinary, as an automatic reply needs.
+    await markScreenedOrdinary(prisma, visit.conversationId)
     const sent = await runClientsReplyTool(call(), {
       replyToken: await replyToken(), text: 'Ano, předplatné lze vrátit do 30 dnů od nákupu.',
     })

@@ -38,6 +38,7 @@ export type PushCopyKey =
   | 'clientsHelpTitle'
   | 'clientsPausedTitle'
   | 'clientsServicePausedTitle'
+  | 'clientsCustomerAttentionTitle'
   | 'clientsAttentionBody'
   | 'codingSessionWaitingTitle'
   | 'codingSessionTurnTitle'
@@ -79,6 +80,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     triggerStoppedBody: 'It cannot run and has stopped. Open it to see what needs fixing.',
     clientsReconnectTitle: 'A Clients channel needs reconnecting', clientsHelpTitle: 'An agent needs help with a customer',
     clientsServicePausedTitle: 'A customer service stopped',
+    clientsCustomerAttentionTitle: 'A customer conversation needs a look',
     clientsPausedTitle: 'Automatic replies to a customer are paused', clientsAttentionBody: 'Open it to see what needs doing.',
     codingSessionWaitingTitle: 'A coding session needs your answer', codingSessionTurnTitle: 'A coding session finished its turn',
     codingSessionFailedTitle: 'A coding session failed', codingSessionClosedTitle: 'A coding session ended', codingSessionBody: 'Open it to see where it stands.',
@@ -109,6 +111,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     triggerStoppedBody: 'It cannot run and has stopped. Open it to see what needs fixing.',
     clientsReconnectTitle: 'A Clients channel needs reconnecting', clientsHelpTitle: 'An agent needs help with a customer',
     clientsServicePausedTitle: 'A customer service stopped',
+    clientsCustomerAttentionTitle: 'A customer conversation needs a look',
     clientsPausedTitle: 'Automatic replies to a customer are paused', clientsAttentionBody: 'Open it to see what needs doing.',
     codingSessionWaitingTitle: 'A coding session needs your answer', codingSessionTurnTitle: 'A coding session finished its turn',
     codingSessionFailedTitle: 'A coding session failed', codingSessionClosedTitle: 'A coding session ended', codingSessionBody: 'Open it to see where it stands.',
@@ -139,6 +142,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     triggerStoppedBody: 'Nemůže běžet a zastavil se. Otevřete ho a zjistěte, co je potřeba opravit.',
     clientsReconnectTitle: 'Kanál v sekci Klienti je třeba znovu připojit', clientsHelpTitle: 'Agent potřebuje pomoc se zákazníkem',
     clientsServicePausedTitle: 'Zákaznická služba se zastavila',
+    clientsCustomerAttentionTitle: 'Konverzace se zákazníkem potřebuje pozornost',
     clientsPausedTitle: 'Automatické odpovědi zákazníkovi jsou pozastavené', clientsAttentionBody: 'Otevřete upozornění a zjistěte, co je potřeba udělat.',
     codingSessionWaitingTitle: 'Programovací relace čeká na vaši odpověď', codingSessionTurnTitle: 'Programovací relace dokončila svůj krok',
     codingSessionFailedTitle: 'Programovací relace selhala', codingSessionClosedTitle: 'Programovací relace skončila', codingSessionBody: 'Otevřete ji a podívejte se, jak na tom je.',
@@ -169,6 +173,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     triggerStoppedBody: 'Der Trigger kann nicht ausgeführt werden und wurde angehalten. Öffne ihn, um das Problem zu beheben.',
     clientsReconnectTitle: 'Ein Kanal in Klienten muss neu verbunden werden', clientsHelpTitle: 'Ein Agent braucht Hilfe bei einer Kundenanfrage',
     clientsServicePausedTitle: 'Ein Kundenservice wurde angehalten',
+    clientsCustomerAttentionTitle: 'Ein Kundengespräch braucht Aufmerksamkeit',
     clientsPausedTitle: 'Automatische Antworten in einem Kundengespräch sind pausiert', clientsAttentionBody: 'Öffne die Benachrichtigung, um zu sehen, was zu tun ist.',
     codingSessionWaitingTitle: 'Eine Coding-Sitzung wartet auf deine Antwort', codingSessionTurnTitle: 'Eine Coding-Sitzung hat ihren Schritt abgeschlossen',
     codingSessionFailedTitle: 'Eine Coding-Sitzung ist fehlgeschlagen', codingSessionClosedTitle: 'Eine Coding-Sitzung wurde beendet', codingSessionBody: 'Öffne sie, um den aktuellen Stand zu sehen.',
@@ -199,6 +204,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     triggerStoppedBody: 'Il ne peut pas s’exécuter et s’est arrêté. Ouvrez-le pour voir ce qui doit être corrigé.',
     clientsReconnectTitle: 'Un canal de Clients doit être reconnecté', clientsHelpTitle: 'Un agent a besoin d’aide avec un client',
     clientsServicePausedTitle: 'Un service client s’est arrêté',
+    clientsCustomerAttentionTitle: 'Une conversation client demande votre attention',
     clientsPausedTitle: 'Les réponses automatiques à un client sont en pause', clientsAttentionBody: 'Ouvrez la notification pour voir ce qu’il faut faire.',
     codingSessionWaitingTitle: 'Une session de code attend votre réponse', codingSessionTurnTitle: 'Une session de code a terminé son tour',
     codingSessionFailedTitle: 'Une session de code a échoué', codingSessionClosedTitle: 'Une session de code est terminée', codingSessionBody: 'Ouvrez-la pour voir où elle en est.',
@@ -229,6 +235,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     triggerStoppedBody: 'Non può funzionare e si è arrestato. Aprilo per vedere cosa occorre correggere.',
     clientsReconnectTitle: 'Un canale di Clienti deve essere ricollegato', clientsHelpTitle: 'Un agente ha bisogno di aiuto con un cliente',
     clientsServicePausedTitle: 'Un servizio clienti si è fermato',
+    clientsCustomerAttentionTitle: 'Una conversazione con un cliente richiede attenzione',
     clientsPausedTitle: 'Le risposte automatiche a un cliente sono in pausa', clientsAttentionBody: 'Apri la notifica per vedere cosa occorre fare.',
     codingSessionWaitingTitle: 'Una sessione di codice attende la tua risposta', codingSessionTurnTitle: 'Una sessione di codice ha terminato il suo turno',
     codingSessionFailedTitle: 'Una sessione di codice non è riuscita', codingSessionClosedTitle: 'Una sessione di codice è terminata', codingSessionBody: 'Aprila per vedere a che punto è.',
@@ -259,6 +266,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     triggerStoppedBody: 'No puede ejecutarse y se ha detenido. Ábrelo para ver qué debes corregir.',
     clientsReconnectTitle: 'Hay que volver a conectar un canal de Clientes', clientsHelpTitle: 'Un agente necesita ayuda con un cliente',
     clientsServicePausedTitle: 'Un servicio para clientes se ha detenido',
+    clientsCustomerAttentionTitle: 'Una conversación con un cliente necesita atención',
     clientsPausedTitle: 'Las respuestas automáticas a un cliente están en pausa', clientsAttentionBody: 'Abre la notificación para ver qué hay que hacer.',
     codingSessionWaitingTitle: 'Una sesión de código espera tu respuesta', codingSessionTurnTitle: 'Una sesión de código terminó su turno',
     codingSessionFailedTitle: 'Una sesión de código falló', codingSessionClosedTitle: 'Una sesión de código se cerró', codingSessionBody: 'Ábrela para ver cómo va.',

@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — rakentaa yrityksen kirjanpidon uudelleen todellisista kirjauksista ja pitää sen ajan tasalla luonnoksina tai kokonaisuutena.",
       "<strong>Wireframe Designer</strong> — muokkaa klikattavia wireframe-malleja.",
       "<strong>App Release Agent</strong> — Ottaa vastuulleen nykyisen sovellusten julkaisuprosessin tai auttaa luomaan uuden. Avaa se agenttiluettelosta. Valitse ensimmäisellä kerralla itsenäiset korjaukset tai oma lopullinen hyväksyntäsi. Yhdistä tarvittavat tilit ja tietokoneet. Agentti tarkistaa julkaisutiedot, kuvakaappaukset, kuvaukset ja API-yhteensopivuuden sekä noudattaa sovittua aikataulua ja julkaisuoikeuksia. Käyttöoikeuden vanheneminen voi vaatia uuden kirjautumisen."
-    ]
+    ],
+    "hire": "<strong>Palkattavissa agenteissa</strong> on myös hylly <strong>Nessien tarjoama</strong>, jossa on agentteja, jotka tiimisi voi palkata, esimerkiksi <strong>Myyntijohtaja</strong>. Palkattu agentti ei ole sisäänrakennettu: se tulee tiimiisi tavallisena jaettuna agenttina, jota voit muokata. Katso <hire>Palkkaa agentti, jonka Nessie tarjoaa</hire>."
   },
   "designer": {
     "title": "Palkkaa agentti HR-päällikön avulla",
@@ -54,24 +55,37 @@
     ],
     "note": "Sisäänrakennetut työkalut ovat päällä, ellet kytke niitä pois; yhdistetyt sovellukset ja suojatut työkalut ovat pois päältä."
   },
-  "hireFromStore": {
-    "title": "Palkkaa valmis agentti",
-    "intro": "Palkattavat agentit -osiossa on tiimien julkaisemia valmiita agentteja. Sellaisen palkkaaminen on nopeampaa kuin työn kuvaileminen alusta asti.",
+  "hire": {
+    "title": "Palkkaa agentti, jonka Nessie tarjoaa",
+    "intro": "Nessie tarjoaa agentteja, jotka on tehty yhtä tehtävää varten. Ensimmäinen on <strong>Myyntijohtaja</strong>: se löytää yritykselle töitä ja auttaa voittamaan ne Nessien myyntimenetelmän mukaan. Kun palkkaat sen, se tulee tiimiisi jaettuna agenttina, jonka omistat. Muokkaat sen ohjeita, mallia ja työkaluja kuten minkä tahansa itse tekemäsi agentin.",
     "steps": [
-      "Avaa <strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Palkattavat agentit</strong> ja etsi työhön sopiva agentti.",
-      "Avaa se ja lue, mitä se tekee. <strong>Mukana tulee</strong> kertoo sen ohjeet, dokumentit ja aikataulut, ja <strong>Mitä se pyytää</strong> kertoo käyttöoikeudet ja sovellukset, joita se vielä tarvitsee.",
-      "Paina <strong>Palkkaa minut</strong>.",
-      "Valitse, kenelle se työskentelee: <strong>Vain minä</strong> tai <strong>Koko tiimi</strong>. Valintaa ei voi muuttaa palkkaamisen jälkeen.",
-      "Valitse sen <strong>Malli</strong> ja paina sitten <strong>Palkkaa</strong>."
+      "Valitse tiimivalitsimella tiimi, jolle agentti työskentelee.",
+      "Avaa <strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Palkattavat agentit</strong>. Haku sanalla “myynti” sieltä näyttää kortin myös.",
+      "Paina <strong>Myyntijohtaja</strong>-kortissa <strong>Palkkaa</strong>. Agentin sivu aukeaa, ja sen <strong>Tietoja</strong>-välilehdellä on lista <strong>Aloittaminen</strong>.",
+      "Käy lista läpi. Jokainen rivi avaa paikan, jossa vaihe asetetaan."
     ],
-    "result": "Agentti tulee omana kopionasi, ilman historiaa ja aikataulut pois päältä. Se voi vielä tarvita käyttöoikeuden tai yhdistetyn sovelluksen; sen sivu näyttää, mikä puuttuu.",
-    "headOfHr": "Voit myös kertoa HR-päällikölle, mitä tarvitset. Se voi hakea Palkattavat agentit -osiosta ja palkata agentin puolestasi keskustelussa."
+    "doorway": "Voit myös aloittaa Clients-kanavalta. Kun kanavalla kukaan ei luonnostele tai vastaa, sen agenttivalitsin tarjoaa <strong>Tai palkkaa Myyntijohtaja, jonka Nessie tarjoaa</strong>, ja niin tekee myös verkkosivuchatin vaihe <strong>Kuka vastaa</strong>. Palkkaamisen jälkeen palaat kanavalle Myyntijohtaja valittuna. Valitse sen rooli ja paina <strong>Lisää agentti</strong>.",
+    "rowsIntro": "Mitä kukin <strong>Aloittaminen</strong>-rivi tarkoittaa:",
+    "rows": [
+      "<strong>Lisää se projektin keskusteluun, jotta tiimi voi antaa sille töitä</strong> — tiimisi antaa Myyntijohtajalle töitä projektin keskustelussa. Organisaation omistaja tai ylläpitäjä lisää sen sinne.",
+      "<strong>Anna sille rooli Clients-kanavalla</strong> — kanavalla roolilla se lukee kanavaa, ja roolilla, joka luonnostelee tai vastaa, se vastaa siellä asiakkaille. Kanavan manageri antaa roolin. Kun rivi sanoo, että rooli pitää uusia, avaa kanava ja uusi se.",
+      "<strong>Anna sen tehdä tutkimusta</strong> — antaa sen tutkia yrityksiä ja markkinoita. Organisaation omistaja tai ylläpitäjä sallii sen tutkimuspalvelun sivulla. Jos tutkimus ei ole päällä tiimille, rivi sanoo, että se pitää ensin ottaa käyttöön.",
+      "<strong>Yhdistä tiimisi asiakastietueet</strong> — tiimi valitsee, missä sen asiakastietueita säilytetään. Näkyy, kunnes valinta on tehty.",
+      "<strong>Anna tämän agentin lukea asiakastietueita</strong> — kytkee päälle työkalun, joka lukee asiakastietueita. Organisaation omistaja tai ylläpitäjä tekee sen; rivi avaa kytkimen agentin Käyttöoikeuksissa."
+    ],
+    "rowsAfter": "Rivi, jota et voi tehdä itse, kertoo, kuka voi, eikä siinä ole linkkiä. Kun kaikki rivit on tehty, lista korvautuu yhdellä rivillä: <strong>Valmis.</strong> <strong>Avaa sen projektikeskustelu antaaksesi sille töitä.</strong>",
+    "notes": [
+      "Kunnes Nessie on julkaissut myyntimenetelmän, jonka mukaan Myyntijohtaja työskentelee, sen kortissa lukee <strong>Myyntijohtaja ei ole vielä saatavilla. Nessien täytyy ensin julkaista myyntimenetelmänsä.</strong> Sitä ei voi palkata ennen sitä.",
+      "Tiimillä on yksi Myyntijohtaja. Kun se on palkattu, kortissa lukee <strong>Tässä tiimissä</strong> ja kortti avaa sen. Jos toisella tiimin agentilla on jo sen nimi, nimeä se agentti uudelleen ja palkkaa uudelleen.",
+      "Palkkaaminen ei kytke päälle mitään suojattua työkalua. Tutkimuksen, asiakastietueet, selaimen ja muun myöntävät ne ihmiset, jotka aina myöntävät ne.",
+      "Se lukee myyntimenetelmänsä jokaisen tehtävän alussa. Jos menetelmä peruutetaan, se ei voi aloittaa tehtävää, ennen kuin menetelmä on taas julkaistu."
+    ]
   },
   "page": {
     "title": "Agentin sivu",
     "intro": "Kaikki yhdestä agentista on sen sivulla kuudella välilehdellä. Agentin hallinnoija muokkaa sitä paikan päällä, ja jokainen muutos tallentuu heti; muut näkevät samat välilehdet vain luettavina.",
     "items": [
-      "<strong>Tietoja</strong> — kaikki, mikä vaatii huomiota, sen nimi ja lyhyt kuvaus, sen ohjeet, malli ja missä se työskentelee.",
+      "<strong>Tietoja</strong> — kaikki, mikä vaatii huomiota, sen nimi ja lyhyt kuvaus, sen ohjeet, malli ja missä se työskentelee. Agentti, joka on palkattu hyllystä <strong>Nessien tarjoama</strong>, näyttää täällä myös kohdan <strong>Aloittaminen</strong>.",
       "<strong>Taidot</strong> — taidot, jotka ohjaavat sen työskentelyä.",
       "<strong>Tehtävät</strong> — uudelleenkäytettävät tarkistuslistat, joita se käy läpi, kun tehtävät ovat päällä.",
       "<strong>Aliagentit</strong> — asiantuntijat, joille se voi siirtää työtä.",
@@ -93,6 +107,15 @@
       "Pidä salaisuudet pois ohjeista ja dokumenteista: kuka tahansa, joka voi lukea agentin dokumentit, voi lukea ne."
     ]
   },
+  "skills": {
+    "title": "Anna sille taitoja",
+    "intro": "Taito on julkaistu joukko ohjeita yhdenlaiseen työhön, esimerkiksi Nessien myyntimenetelmä. Agentin <strong>Taidot</strong>-välilehti listaa taidot, joita se saa käyttää, kullakin kaksi kytkintä.",
+    "items": [
+      "<strong>… saa käyttää tätä</strong>, agentin nimellä — agentti tietää, että taito on olemassa, ja avaa sen, kun tehtävä tarvitsee sitä.",
+      "<strong>Lue se jokaisen tehtävän alussa</strong> — agentti saa taidon pääsivun jokaisen tehtävän alussa. Taidolla voi olla muitakin sivuja. Agentille kerrotaan niiden nimet, ja se lukee sivun vain, kun tehtävä tarvitsee sitä."
+    ],
+    "note": "Taidon, joka luetaan jokaisen tehtävän alussa, pääsivulla pitäisi siis olla se, mitä jokainen tehtävä tarvitsee. Jos taito, joka on asetettu luettavaksi jokaisen tehtävän alussa, peruutetaan, agentti ei voi aloittaa tehtävää, ennen kuin se on taas julkaistu."
+  },
   "access": {
     "title": "Valitse, mitä se saa käyttää",
     "intro": "Avaa agentin <strong>Tarkemmat</strong>-välilehti ja valitse <strong>Käyttöoikeudet</strong>. Jokainen kytkin tallentuu, kun painat sitä, ja osion oma kytkin kytkee koko osion päälle tai pois.",
@@ -102,7 +125,8 @@
       "<strong>Ohjelmointi-istunnot</strong> — erilliset oikeudet istuntojen lukemiseen ja hallintaan. Oikeuden myöntäminen ei tuo tuetonta toimintoa saataville.",
       "<strong>Pilviselain</strong> — antaa agentin käyttää verkkosivustoja tiimin selaimessa. Organisaation omistaja tai ylläpitäjä kytkee sen päälle. Katso <browsers>selaimia käyttävät agentit</browsers>.",
       "<strong>Sähköposti</strong> — antaa agentille oman sähköpostiosoitteen.",
-      "<strong>Tietokoneet, sovellukset ja tutkimus</strong> — mihin tietokoneisiin se saa työskennellä, valitaan kunkin tietokoneen <strong>Agentit</strong>-välilehdeltä, mihin yhdistettyihin sovelluksiin kunkin sovelluksen <strong>Agentit, joilla on pääsy</strong> -kohdasta ja tutkimus tutkimuspalvelun sivulta. Jokainen rivi linkittää sinne."
+      "<strong>Tietokoneet, sovellukset ja tutkimus</strong> — mihin tietokoneisiin se saa työskennellä, valitaan kunkin tietokoneen <strong>Agentit</strong>-välilehdeltä, mihin yhdistettyihin sovelluksiin kunkin sovelluksen <strong>Agentit, joilla on pääsy</strong> -kohdasta ja tutkimus tutkimuspalvelun sivulta. Jokainen rivi linkittää sinne.",
+      "<strong>Clients-kanavat</strong> — jokainen Clients-kanava, jolla agentti on tässä tiimissä: sen laji, agentin rooli siellä, onko agentilla ohjeita sitä varten, ja verkkosivuchatissa kansiot, joista se vastaa, sekä päivän automaattiset vastaukset. Jokainen rivi avaa kanavan sivun, jolla roolia ja ohjeita muutetaan. Osio sanoo myös: “Kun tämä agentti vastaa verkkosivun kävijöille, se voi käyttää vain valittuja vastauskansioita ja asiakasvastausten työkaluja.”"
     ],
     "check": "<strong>Tarkista käyttöoikeudet</strong> selittää selkeästi, mihin agentti yltää ja miksi.",
     "protected": "Pilvisselain, projekti- ja muut suojatut työkalut ovat organisaation omistajan tai ylläpitäjän myönnettävissä.",
@@ -236,7 +260,7 @@
   "words": {
     "title": "Mitä sanat tarkoittavat",
     "items": [
-      "<strong>Nessien tarjoama</strong> — sisäänrakennettu agentti. Voit lukea sen sivun, mutta sen asetukset muuttuvat vain, kun Nessie päivitetään.",
+      "<strong>Nessien tarjoama</strong> — agentilla: sisäänrakennettu agentti. Voit lukea sen sivun, mutta sen asetukset muuttuvat vain, kun Nessie päivitetään. Palkattavissa agenteissa: hylly agenteista, jotka tiimisi voi palkata ja jotka sitten tulevat tiimin omiksi.",
       "<strong>Vain minä</strong> / <strong>Koko tiimi</strong> — kenelle agentti työskentelee.",
       "<strong>Omistat sinä</strong> / <strong>Tiimin omistama</strong> — kuka voi muuttaa sitä.",
       "<strong>Apuri</strong> — tilapäinen agentti, jonka toinen agentti käynnisti osaa työstään varten.",
@@ -251,5 +275,18 @@
       "Jokainen agentin kirjoittama sähköposti odottaa, että joku painaa <strong>Lähetä</strong>.",
       "Agenttien kanssa puhumisesta, niiden työn ohjaamisesta ja niiden kysymyksiin vastaamisesta lisää kohdassa <conversations>agentin kanssa työskentely</conversations>."
     ]
+  },
+  "hireFromStore": {
+    "title": "Palkkaa valmis agentti",
+    "intro": "Palkattavat agentit -osiossa on tiimien julkaisemia valmiita agentteja. Sellaisen palkkaaminen on nopeampaa kuin työn kuvaileminen alusta asti.",
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Palkattavat agentit</strong> ja etsi työhön sopiva agentti.",
+      "Avaa se ja lue, mitä se tekee. <strong>Mukana tulee</strong> kertoo sen ohjeet, dokumentit ja aikataulut, ja <strong>Mitä se pyytää</strong> kertoo käyttöoikeudet ja sovellukset, joita se vielä tarvitsee.",
+      "Paina <strong>Palkkaa minut</strong>.",
+      "Valitse, kenelle se työskentelee: <strong>Vain minä</strong> tai <strong>Koko tiimi</strong>. Valintaa ei voi muuttaa palkkaamisen jälkeen.",
+      "Valitse sen <strong>Malli</strong> ja paina sitten <strong>Palkkaa</strong>."
+    ],
+    "result": "Agentti tulee omana kopionasi, ilman historiaa ja aikataulut pois päältä. Se voi vielä tarvita käyttöoikeuden tai yhdistetyn sovelluksen; sen sivu näyttää, mikä puuttuu.",
+    "headOfHr": "Voit myös kertoa HR-päällikölle, mitä tarvitset. Se voi hakea Palkattavat agentit -osiosta ja palkata agentin puolestasi keskustelussa."
   }
 }

@@ -57,6 +57,12 @@
     "clientsRepliesPaused": "Las respuestas automáticas a {{customer}} están en pausa",
     "clientsRepliesPausedUnnamed": "Las respuestas automáticas a un cliente están en pausa",
     "clientsServicePaused": "Un servicio en {{channel}} se ha detenido: quien lo guardó ya no gestiona el canal. Un responsable debe guardarlo de nuevo para reanudarlo",
+    "clientsHotLead": "{{agent}} marcó a {{customer}} como un cliente potencial caliente",
+    "clientsComplaint": "{{agent}} señaló una queja de {{customer}}",
+    "clientsNeedsReview": "{{agent}} le pide que revise la conversación con {{customer}}",
+    "clientsMessageFlagged": "Un mensaje de {{customer}} no parece un mensaje habitual de un cliente",
+    "clientsScreeningLimit": "{{customer}}: las revisiones de mensajes de este canal se agotaron por hoy, así que las respuestas del agente esperan a una persona hasta mañana",
+    "clientsACustomer": "un cliente",
     "clientsAnAgent": "Un agente",
     "clientsProvider": {
       "facebook": "Facebook",

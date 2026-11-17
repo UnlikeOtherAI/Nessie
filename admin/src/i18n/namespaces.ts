@@ -10,6 +10,7 @@ export const translationNamespaces = [
   'agentSetup',
   'emailTriggerReplies',
   'agentStore',
+  'recruits',
   'computersHome',
   'computerPage',
   'aiModels',

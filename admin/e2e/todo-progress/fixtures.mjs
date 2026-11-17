@@ -1,3 +1,4 @@
+import { agentPageFixture, agentPageLiveFixture } from '../agent-tabs/page-fixture.mjs'
 import { AgentConversationRecordSchema, AgentDocumentsResponseSchema, AgentRecordSchema,
   AgentStatusResponseSchema, AgentStorePublicationSchema, ModelTierOffersSchema } from '@nessie/schemas'
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
@@ -61,15 +62,18 @@ export const installTodoProgressFixture = async (context, { privateHome = false 
         meta: { total: 1, hasMore: false, nextCursor: null, prevCursor: null } }),
     })
     if (path === '/api/settings/scoped') return json({ settings: [] })
-    if (path === `/api/agents/${todoAgentId}/status`) return json(AgentStatusResponseSchema.parse({
-      agentId: todoAgentId, status: 'idle', since: record.updatedAt,
-      activeSubAgents: [], lastActivityAt: record.updatedAt,
-    }))
-    if (path === `/api/agents/${todoAgentId}/docs`) return json(AgentDocumentsResponseSchema.parse({ space: null }))
-    if (path === `/api/agents/${todoAgentId}/store`) return json(AgentStorePublicationSchema.parse({
-      publishable: true, notPublishableReason: null, audiences: ['team'],
-      listing: null, openVersion: null, origin: null,
-    }))
+    const members = {
+      status: AgentStatusResponseSchema.parse({ agentId: todoAgentId, status: 'idle', since: record.updatedAt,
+        activeSubAgents: [], lastActivityAt: record.updatedAt }),
+      documents: AgentDocumentsResponseSchema.parse({ space: null }),
+      publication: AgentStorePublicationSchema.parse({ publishable: true, notPublishableReason: null,
+        audiences: ['team'], listing: null, openVersion: null, origin: null }),
+    }
+    if (path === `/api/agents/${todoAgentId}/page`) return json(agentPageFixture(agent, members))
+    if (path === `/api/agents/${todoAgentId}/page/live`) return json(agentPageLiveFixture(agentPageFixture(agent, members)))
+    for (const [suffix, member] of [['status', 'status'], ['docs', 'documents'], ['store', 'publication']]) {
+      if (path === `/api/agents/${todoAgentId}/${suffix}`) return json(members[member])
+    }
     if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
     if (path === '/api/agents' || path === '/api/agents/all') return json([agent])

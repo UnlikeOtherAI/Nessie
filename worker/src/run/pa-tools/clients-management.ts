@@ -1,17 +1,25 @@
-import { clientsOutreachActionWrites, presentCrmCatalog, presentCrmDirectory, presentCrmObject,
-  presentCrmRecordDetail, presentCrmProfileProposal,
+import { CLIENTS_CRM_READ_TOOL_ID, clientsOutreachActionWrites, presentCrmCatalog, presentCrmDirectory,
+  presentCrmObject, presentCrmRecordDetail, presentCrmProfileProposal,
   type CommsContactAgentRequest } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { assertTeamWriteDestination } from './team-write-destination.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { consumeCrmWriteDisclosure } from '../execute/crm-write-disclosure.js'
 import { canonicalClientsManagement } from '../execute/clients-write-target.js'
+import { clientsReadRefusal } from '../execute/clients-agent-access.js'
+import { clientsReadPerson, readClientsAsPerson } from './clients-carried-person.js'
 
 /** Model arguments never contain the actor, team or internal transport proof. */
 export const runClientsManagementTool = async (toolName: string, context: BuiltinToolRuntimeContext,
   args: Record<string, unknown>): Promise<{ outputPreview: string }> => {
   const teamId = resolveRunTeamId(context)
-  if (!context.run.interactive || !resolveEffectiveUserId(context) || !teamId
+  // A record read is the one action a run may take as the person it carries; the API re-verifies them per call.
+  const carriedRead = toolName === CLIENTS_CRM_READ_TOOL_ID
+  if (carriedRead) {
+    const confined = clientsReadRefusal(context.actorContext)
+    if (confined) throw new Error(confined)
+    clientsReadPerson(context)
+  } else if (!context.run.interactive || !resolveEffectiveUserId(context) || !teamId
     || context.actorContext.tenant.teamId !== teamId
     || context.actorContext.actionContext.purpose === 'clients.reply') {
     throw new Error('A live person must request this work in the selected team.')
@@ -37,7 +45,8 @@ export const runClientsManagementTool = async (toolName: string, context: Builti
   const request: CommsContactAgentRequest = { agentId: context.agentId, runId: context.run.id,
     actorContext: context.actorContext, action: { operation: 'client_management', management },
     ...(context.toolCallId ? { toolCallId: context.toolCallId } : {}) }
-  const result = await context.clientsIdentityOperation(request)
+  const result = carriedRead ? await readClientsAsPerson(context, request)
+    : await context.clientsIdentityOperation(request)
   // Canonical DTOs do not prove all returned material is team-common (native visibility and private setup apply).
   context.consumedSources?.add({ scopeType: 'user', scopeId: resolveEffectiveUserId(context)! })
   let presented = result

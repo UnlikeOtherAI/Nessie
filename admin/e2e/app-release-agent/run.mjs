@@ -30,7 +30,7 @@ try {
     await page.route('**/admin/agents**', route => route.request().resourceType() === 'document'
       ? route.fulfill({ body: html, contentType: 'text/html; charset=utf-8' }) : route.continue())
     try {
-      await page.goto(`${ADMIN_URL}/admin/agents?scope=built-in&persona=app-release-agent`)
+      await page.goto(`${ADMIN_URL}/admin/agents?persona=app-release-agent`)
       const row = page.getByRole('row').filter({ hasText: 'App Release Agent' })
       await row.waitFor()
       assert.ok((await row.innerText()).includes('App release management'))

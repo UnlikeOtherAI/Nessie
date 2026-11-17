@@ -3,6 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { PreparedUoaReadExpired, type FileService, type ModelClient } from '@nessie/runtime'
 import {
   CommsMailboxReplyError,
+  CommsEndpointAgentError,
   CommsEndpointServiceError,
   CommsSourceAuthorityError,
   CustomerProviderError,
@@ -22,6 +23,9 @@ import type { CommsStagesReader } from '../services/comms/overview-lifecycle.js'
 import { CommsReplyFailure } from '../services/comms/reply.js'
 import { CommsSmsSendFailure } from '../services/comms/sms-send.js'
 import { createCommsEndpointServiceAccess } from '../services/comms/endpoint-services.js'
+import {
+  createCommsEndpointAgentAccess, type CommsEndpointAgentAccess,
+} from '../services/comms/endpoint-agent-access.js'
 import { createOutreachServices } from '../services/comms/outreach/create-services.js'
 import { OutreachForbiddenError } from '../services/comms/outreach/authority.js'
 import type { OutreachServices } from '../services/comms/outreach/services.js'
@@ -45,6 +49,8 @@ export type McpClientsRuntime = {
   contacts: ContactServiceDeps
   outreach: OutreachServices
   services: ReturnType<typeof createCommsEndpointServiceAccess>
+  /** The channel agents service the channel page uses; optional for partial test runtimes. */
+  endpointAgents?: CommsEndpointAgentAccess
   whatsapp: WhatsAppTemplateRuntime | null
   modelClient: ModelClient | null
   send: {
@@ -72,6 +78,7 @@ export const createMcpClientsRuntime = (
   modelClient: deps.sharedModelClient ?? null,
   outreach: createOutreachServices(deps, { sms: input.sms, logger: input.logger ?? console }),
   services: createCommsEndpointServiceAccess(deps),
+  endpointAgents: createCommsEndpointAgentAccess(deps),
   whatsapp: input.whatsapp ?? null,
   send: {
     encryptionSecret: deps.encryptionKeyRing,
@@ -120,6 +127,7 @@ export const clientsRefusal = (error: unknown): { code: string; error: string } 
     || error instanceof OutreachError
     || error instanceof CommsTranslationError
     || error instanceof CommsEndpointServiceError
+    || error instanceof CommsEndpointAgentError
   ) return { code: error.code, error: error.message }
   if (error instanceof OutreachForbiddenError) return { code: 'FORBIDDEN', error: error.message }
   if (error instanceof CommsSourceAuthorityError && error.status === 'denied') {

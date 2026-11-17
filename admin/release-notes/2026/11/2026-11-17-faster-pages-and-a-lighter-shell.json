@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Faster pages: one request to start, one for the agents list, one to open an agent",
+  "changes": [
+    "Nessie now starts from one request instead of several in a row, so the first page appears sooner after you open or reload the app.",
+    "The sidebar loads in one request and the badges in another. An open tab asks the server for updates far less often and relies on live updates instead.",
+    "The agents list arrives complete in one request, and searching and paging stay quick however many agents a team has.",
+    "Opening an agent loads its page in one request. Each tab loads its own data the first time you open it, and nothing again when you come back to it.",
+    "If one part of a page cannot load, the rest of the page still appears.",
+    "Nothing else about these pages has changed."
+  ]
+}

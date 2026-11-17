@@ -55,6 +55,7 @@ import contactForms from './contactForms.json'
 import modelTiers from './modelTiers.json'
 import agentSetup from './agentSetup.json'
 import agentStore from './agentStore.json'
+import recruits from './recruits.json'
 import computersHome from './computersHome.json'
 import computerPage from './computerPage.json'
 import aiModels from './aiModels.json'
@@ -110,6 +111,7 @@ export default {
   modelTiers,
   agentSetup,
   agentStore,
+  recruits,
   computersHome,
   computerPage,
   aiModels,

@@ -38,7 +38,7 @@
       },
       {
         "term": "Izejošo ziņu rīki",
-        "meaning": "<strong>Sagatavot klientu ziņas</strong>, <strong>Lasīt atpakaļ nosūtītās ziņas</strong> un <strong>Pārrakstīt klientu ziņas</strong>. Tie ievieto ziņas Izejošajās ziņās; neviens no tiem nenosūta."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> un <strong>Rewrite Client Messages</strong>. Tie ievieto ziņas Izejošajās ziņās, lasa tajās katru sarakstu un pārraksta to, ko nosūtāt atpakaļ; neviens no tiem nenosūta."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "Komandas CRM. Skatiet <crm>Kontakti un CRM</crm>.",
       "E-pasta kanāls vai tālruņa numurs Klientos, no kura ziņas aizies. Skatiet <channels>Klientu kanāli</channels>.",
       "Organizācijas īpašnieks vai administrators, kam nodot rīkus, ko tikai viņi var piešķirt."
+    ]
+  },
+  "hire": {
+    "title": "Vai pieņemiet darbā Pārdošanas direktoru",
+    "text": [
+      "Tā vietā, lai nākamajā solī veidotu savu aģentu, varat pieņemt darbā Nessie nodrošināto <strong>Pārdošanas direktoru</strong>. Tas ievēro Nessie pārdošanas metodi, ko lasa katra uzdevuma sākumā. Tas kļūst par parastu jūsu komandas kopīgu aģentu, un jūs varat to mainīt."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>Aģentu veikals</strong> un zem <strong>Nodrošina Nessie</strong> nospiediet <strong>Pieņemt darbā</strong> kartītē <strong>Pārdošanas direktors</strong>.",
+      "Tā lapā izejiet <strong>Darba sākšana</strong>: pievienojiet to projekta sarunai, dodiet lomu Klientu kanālā, ļaujiet veikt izpēti un lasīt klientu ierakstus. Katra rinda atver vietu, kur tas tiek iestatīts.",
+      "Pēc tam dodiet tam sarakstu Docs un uzdevumu, kā tālāk norādītajos soļos."
+    ],
+    "after": [
+      "Kamēr Nessie nav publicējusi pārdošanas metodi, kartītē rakstīts, ka Pārdošanas direktors vēl nav pieejams, un to nevar pieņemt darbā. Vairāk par pieņemšanu darbā un katru rindu: <hire>Pieņemiet darbā aģentu, ko nodrošina Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Atveriet <strong>Admin</strong> › <strong>Klienti</strong> un e-pasta kanālu vai tālruņa numuru, no kura aiziet ziņas.",
       "Sadaļā <strong>Aģenti</strong> nospiediet <strong>Izvēlēties aģentu</strong> un izvēlieties to. E-pasta kanālā izvēlieties <strong>Pēc pieprasījuma</strong>: “Lasa un sagatavo pēc pieprasījuma. Pārskatiet e-pastu un nospiediet Sūtīt pats.” Citos kanālos tā pati loma sauc par <strong>Palīdz, kad lūgts</strong>.",
       "Nospiediet <strong>Pievienot aģentu</strong>. Paturiet visus aģentus, kas jau atbild kanālam; šis palīdz tikai pēc pieprasījuma.",
-      "Aģenta cilnē <strong>Piekļuve</strong> meklējiet rīkus ar vārdu <strong>klients</strong> un pārbaudiet, vai <strong>Sagatavot klientu ziņas</strong>, <strong>Lasīt atpakaļ nosūtītās ziņas</strong> un <strong>Pārrakstīt klientu ziņas</strong> ir ieslēgti."
+      "Aģenta cilnē <strong>Piekļuve</strong> meklējiet rīkus ar vārdu <strong>client</strong> un pārbaudiet, vai <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> un <strong>Rewrite Client Messages</strong> ir ieslēgti."
     ],
     "after": [
       "Rīki un kanāls ir divi atsevišķi soļi. Ja rīki ir ieslēgti, bet aģents nav kanālā, tam nav, no kurienes sagatavot ziņas.",
@@ -151,7 +165,7 @@
       "Rediģējiet vārdus, ja vēlaties, un pēc tam nosūtiet, ieplānojiet to vai atstājiet personai, kas atbild šim kanālam."
     ],
     "after": [
-      "Vārdi nepareizi? <strong>Nosūtīt aģentam atpakaļ…</strong> ar piezīmi. Aģents to izlasa ar <strong>Lasīt atpakaļ nosūtītās ziņas</strong> un atgriež pārrakstījumu, atzīmētu kā <strong>Pārrakstīts</strong>.",
+      "Vārdi nepareizi? <strong>Nosūtīt aģentam atpakaļ…</strong> ar piezīmi. Aģents to izlasa ar <strong>Read The Outbox</strong> un atgriež pārrakstījumu, atzīmētu kā <strong>Pārrakstīts</strong>.",
       "Pierādījums nepareizs, piemēram, nepareiza rinda vai nepareizs uzņēmums? Pārrakstījums maina tikai tematu, tekstu un iemeslu, nevis pierādījumu. Nospiediet <strong>Izlaist</strong>, pastāstiet aģentam, kas bija nepareizi, un lūdziet tam sagatavot aizstājēju kā jaunu pieprasījumu, savā iemeslā norādot, kuru ziņu tas aizstāj. Vecais pieprasījums jau satur šo adresi un to otrreiz nepieņems. Izlaista ziņa paliek sadaļā <strong>Izlaists</strong>; tā ir nolikta malā, nevis dzēsta."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Noderīgi zināt",
     "items": [
-      "Sagatavošana nenosūta neko. Tikai persona, kas var atbildēt šajā kanālā, var nosūtīt tā ziņas.",
+      "Sagatavošana nenosūta neko. Izejošās ziņas var lasīt ikviens komandā, bet tās ziņas var sūtīt tikai persona, kas var atbildēt šajā kanālā.",
       "<strong>Pārbaudīt piekļuvi</strong> aģenta cilnē <strong>Piekļuve</strong> vienkāršos vārdos saka, ko tas var sasniegt un kāpēc.",
       "Aģenta izpēte darbojas ar tā modeli un izmanto jūsu komandas kredītus, ja vien tā modelis nedarbojas datorā, kas ir jūsu: skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
-      "Izejošās ziņas ir paredzētas katrai personai atsevišķi. Lai nosūtītu tādu pašu ziņu visam sarakstam, izmantojiet sazināšanās izsūtni: skatiet <outreach>Sazināšanās un izejošās ziņas</outreach>."
+      "Izejošās ziņas ir paredzētas katrai personai atsevišķi. Lai nosūtītu tādu pašu ziņu visam sarakstam, izmantojiet sazināšanās izsūtni: skatiet <outreach>Sazināšanās un izejošās ziņas</outreach>.",
+      "Aģents lasa savu kanālu Izejošās ziņas katrā sarakstā, arī to, kas nosūtīts, vai tas ir ticis galā un vai klients atbildējis. Tā plānotais darbs var lasīt arī Klientus, tāpēc iknedēļas pārskatam neviena klātbūtne nav vajadzīga.",
+      "Izejošajās ziņās ir e-pasta un teksta ziņas. Pirmā ziņa uzņēmumam Facebook vai Instagram tā vietā iziet no komandas pārlūkprogrammas, kamēr jūs esat kopā ar aģentu projekta sarunā. Aģents parāda jums kontu un precīzos vārdus un sūta tikai pēc jūsu piekrišanas. Nessie pirms sūtīšanas vairs nejautā, tāpēc izlasiet vārdus, pirms piekrītat. Tas sūta pa vienai ziņai, nekad ne partijās un ne pēc grafika. Komandas pārlūkprogrammai vajadzīga īpašnieka vai administratora atļauja: skatiet <browsers>aģenti ar pārlūkprogrammu</browsers>."
     ]
   }
 }
