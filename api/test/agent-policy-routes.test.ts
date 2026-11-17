@@ -63,7 +63,9 @@ test('owner agent listing never includes unbound agents from another org', async
             )
           : rows,
     },
-    // No visible room, so no activity query follows.
+    // One listed agent is probed directly: no visible message or run for it.
+    message: { findFirst: async () => null },
+    run: { findFirst: async () => null },
     channel: { findMany: async () => [] },
   } as unknown as PrismaClient
 

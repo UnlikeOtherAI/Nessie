@@ -39,6 +39,11 @@ export const APPROVAL_ACTIONS = {
   clientsServiceRun: 'clients.service.run',
   /** An outreach batch waits for a person's Send; the press admits it as them (docs/standards/outreach.md). */
   clientsBatchSend: 'clients.batch.send',
+  /**
+   * A customer run's `stage` or `follow_up` entry: Approve applies it as the
+   * presser (docs/standards/clients-records.md).
+   */
+  clientsRecordApply: 'clients.record.apply',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
@@ -64,6 +69,7 @@ export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [
   APPROVAL_ACTIONS.deepCrmToolContinue,
   APPROVAL_ACTIONS.clientsServiceRun,
   APPROVAL_ACTIONS.clientsBatchSend,
+  APPROVAL_ACTIONS.clientsRecordApply,
 ]
 
 /**

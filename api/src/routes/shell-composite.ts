@@ -1,7 +1,7 @@
 import type { FastifyRequest } from 'fastify'
 import type { CompositeRefusal } from '@nessie/schemas'
 import { readCompositeOptionalMember, compositeFailureOf, reportCompositeMemberFailure } from '../lib/composite-read.js'
-import { ShellReadRefusal } from './shell-read.js'
+import { ShellReadRefusal } from './shell-operation.js'
 import { billingFailureOf } from './billing-request.js'
 
 /** Shared boot outcome policy; every member is isolated, including serializer faults. */

@@ -261,6 +261,13 @@ export const getAlertLink = (
   if (alert.kind === 'task_assigned' && alert.projectId) {
     return { to: `/projects/${alert.projectId}/board` }
   }
+  if (alert.kind === 'board_ticket_changed' && alert.projectId) {
+    // The row says only that a watched ticket changed; opening it is how the
+    // person learns which. A sweep's row may name no ticket: the board then.
+    return { to: alert.taskId
+      ? `/projects/${alert.projectId}/board?task=${encodeURIComponent(alert.taskId)}`
+      : `/projects/${alert.projectId}/board` }
+  }
   if (alert.kind === 'knowledge_published' && alert.projectId && alert.knowledgePageId) {
     return { to: `/projects/${alert.projectId}/docs?pageId=${alert.knowledgePageId}` }
   }

@@ -64,7 +64,8 @@ restoreAfterImport()
 
 const item = (id: string, name: string): OutboxItem => ({
   agent: { id: '00000000-0000-4000-8000-0000000000a1', name: 'Rush Sales' },
-  agentMessage: { body: `Hi ${name}`, subject: 'A guest ale' }, canSend: true, channel: 'email',
+  agentMessage: { body: `Hi ${name}`, subject: 'A guest ale' }, canChange: true, canSend: true,
+  channel: 'email',
   endpointId: '00000000-0000-4000-8000-0000000000f1',
   evidence: [{ detail: 'Docs', href: '/documents/notes', id: 'notes', kind: 'document', title: 'Research notes' }],
   findings: [{ evidenceId: 'notes', text: 'Free house with a guest line.' }],
@@ -183,6 +184,38 @@ test('storage that refuses every call opens every part and still folds in place'
     assert.deepEqual(openFolds(container), ['reason', 'findings'])
   } finally {
     await unmount(root)
+    container.remove()
+  }
+})
+
+test('a reader who cannot change a message sees it, one line saying who can, and no control', async (t) => {
+  t.after(installDom())
+  dom.window.localStorage.clear()
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const states: OutboxItem[] = [
+    { ...item('crown', 'Sarah Mills'), canChange: false, canSend: false },
+    { ...item('forge', 'Tom Hale'), canChange: false, canSend: false, status: 'skipped',
+      skipped: { at: '2026-11-09T09:30:00.000Z', by: 'Ondrej' } },
+    { ...item('mill', 'Ann Lee'), canChange: false, canSend: false, status: 'with_agent',
+      sentBack: { at: '2026-11-09T09:30:00.000Z', by: 'Ondrej', note: 'Shorter' } },
+    { ...item('bell', 'Jo Bell'), canChange: false, canSend: false, status: 'scheduled',
+      scheduled: { at: '2026-11-10T09:30:00.000Z', by: 'Ondrej' } },
+  ]
+  try {
+    for (const open of states) {
+      const root = await mount(container, open)
+      try {
+        assert.match(container.textContent ?? '',
+          /You can read these messages\. Someone who answers this channel can change and send them\./u)
+        const controls = [...container.querySelectorAll('button')].map((button) => button.textContent ?? '')
+          .filter((label) => /Skip|Send|Schedule|Take back|Restore|Unschedule/u.test(label))
+        assert.deepEqual(controls, [], `${open.status}: no control the reader cannot use`)
+      } finally {
+        await unmount(root)
+      }
+    }
+  } finally {
     container.remove()
   }
 })

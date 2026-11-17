@@ -10,8 +10,10 @@ Clients facade, alongside its conversation-start contracts.
 The internal `clients_crm_watch` tool and public
 `nessie_clients_crm_watch_targets_get/watch_get/watch_save` tools call this same
 personal preference service. The internal path requires a live person in their
-own PA home or an explicitly granted shared agent's bound project conversation;
-the public path uses its device/OAuth human and Clients scopes. Both retain the
+own PA home, an explicitly granted shared agent's bound project conversation, or
+that person's own DM with the granted shared agent (its key names them and they
+are its only member; a watch is their own preference, and "Tell an agent"
+delivers into that same DM); the public path uses its device/OAuth human and Clients scopes. Both retain the
 selected-team, existing-target, revision and source-authority checks.
 The same eye edits, pauses and resumes it. New or resumed settings start from
 DeepCRM's current committed cursor; changes during a pause are skipped.

@@ -46,6 +46,7 @@ import type { AgenticToolResult } from './tools.js'
 import type { ToolApprovalSuspension } from './tool-batch.js'
 import type { ConsumedSourceSink } from './execute/disclosure-basis.js'
 import { blocksPrivateMcpDestination, personalMcpCredentialOwner } from './mcp-private-destination.js'
+import { requesterOwnsPrivateSources } from './execute/private-conversation-write-gate.js'
 
 export type McpToolPolicy = Record<string, boolean> | null
 
@@ -65,6 +66,8 @@ export type McpToolEntry = {
   scopeType: string
   scopeId: string
   personalCredentialOwnerUserId?: string | null
+  /** Managed DeepWater: the brief keeps the run's sources (`blocksPrivateConversationWrite`'s `managedResearch`). */
+  deepWater?: true
   purposeDescriptor?: unknown
   catalogueRevision?: string
   deepCrm?: DeepCrmEntryFacts
@@ -274,19 +277,13 @@ export const buildMcpToolset = async (
     }
 
     entries.push({
-      registryEntryId: row.id,
-      originalToolName,
-      exposedName,
-      title: row.label,
-      description: row.description,
-      inputSchema: stringRecord(row.inputSchema),
-      instanceId: row.mcpInstanceId,
+      registryEntryId: row.id, originalToolName, exposedName, title: row.label,
+      description: row.description, inputSchema: stringRecord(row.inputSchema), instanceId: row.mcpInstanceId,
       connectorLabel: row.mcpInstance.catalogEntry.label,
       purposeDescriptor: row.mcpInstance.catalogEntry.purposeDescriptor,
       catalogueRevision: row.mcpInstance.catalogueRevision ?? undefined,
-      scopeType: row.mcpInstance.scopeType,
-      scopeId: row.mcpInstance.scopeId,
-      personalCredentialOwnerUserId: userCredentialScopeId,
+      scopeType: row.mcpInstance.scopeType, scopeId: row.mcpInstance.scopeId,
+      personalCredentialOwnerUserId: userCredentialScopeId, ...(deepWater ? { deepWater: true as const } : {}),
     })
     transportByExposedName.set(exposedName, {
       registryEntryId: row.id,
@@ -404,8 +401,11 @@ export const buildMcpToolset = async (
       userCredentialScopeId = personalMcpCredentialOwner({ managed: target.deepWater,
         userId: freshScope.effectiveUserId, scopeType: fresh.mcpInstance.scopeType,
         credentialSource: credential.source, hasCredential: Boolean(usedCredentialRef && secret) })
-      if (blocksPrivateMcpDestination({ agentKind: runtimeContext.agentKind,
-        consumedSources: options.consumedSources, ownerUserId: userCredentialScopeId })) {
+      // DeepWater unions the run's sources into its brief, so it is the live asker's own while they wrote them all.
+      const asker = actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null
+      if (blocksPrivateMcpDestination({ agentKind: runtimeContext.agentKind, consumedSources: options.consumedSources,
+        ownerUserId: !target.deepWater ? userCredentialScopeId : options.consumedSources
+          && requesterOwnsPrivateSources({ consumedSources: options.consumedSources }, asker) ? asker : null })) {
         return { inputSummary, output: 'This run used a private conversation, so it cannot write to that destination.',
           success: false }
       }

@@ -99,12 +99,7 @@ export const loadAgentStatus = async (
           : {},
         select: {
           id: true, status: true,
-          tasks: {
-            where: taskVisibilityWhere,
-            orderBy: { createdAt: 'desc' },
-            take: 1,
-            select: { id: true, runId: true },
-          },
+
         },
       },
     },
@@ -146,9 +141,13 @@ export const loadAgentStatus = async (
     readable: await canReadAgentMessage(prisma, message, options?.visibility),
   })))).filter(({ readable }) => readable).map(({ message }) => message)
   const readableActiveSubAgents = await Promise.all(agent.childAgents.map(async (childAgent) => {
-    const childTask = childAgent.tasks[0]
+    const childTask = await prisma.task.findFirst({
+      where: { agentId: childAgent.id, ...taskVisibilityWhere }, orderBy: { createdAt: 'desc' },
+      select: { id: true, runId: true },
+    })
     if (!childTask || !options?.visibility || !(await canUserReadRunDerivedRecord(prisma, {
       organizationId: options.visibility.organizationId, sourceActor: options.visibility.sourceActor,
+      liveEntitlements: options.visibility.liveEntitlements,
       runId: childTask.runId,
       uoaIdentity: options.visibility.uoaIdentity,
       userId: options.visibility.userId,
@@ -255,6 +254,7 @@ export const loadAgentActivity = async (
     const childTask = childAgent.tasks[0]
     if (!childTask || !options?.visibility || !(await canUserReadRunDerivedRecord(prisma, {
       organizationId: options.visibility.organizationId, sourceActor: options.visibility.sourceActor,
+      liveEntitlements: options.visibility.liveEntitlements,
       runId: childTask.runId,
       uoaIdentity: options.visibility.uoaIdentity,
       userId: options.visibility.userId,

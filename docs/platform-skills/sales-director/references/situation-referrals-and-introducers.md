@@ -15,7 +15,8 @@ Sales here means understanding those routes and making each one carry more.
   business's own other teams, past clients, suppliers, banks, trade bodies.
   Which of them sent work more than once.
 - What the business gives back to an introducer: work in return, a good
-  experience for their client, nothing.
+  experience for their client, nothing. And what its profession lets it
+  give: some forbid a fee for a referral.
 - Which clients it wants more of, and what marks one out from outside: size,
   stage, an event such as a sale, a succession, a dispute, a funding round,
   rapid growth.
@@ -45,7 +46,9 @@ Sales here means understanding those routes and making each one carry more.
 
 ## Traps
 
-- Buying a list and writing to it. This trade punishes it.
+- Writing to a bought list before you know how clients in this trade react
+  to it. Where trust is what is sold, it usually costs more than it brings:
+  test small or not at all.
 - Treating referral as luck. It has routes, and they can be counted.
 - Asking introducers for work without giving them a reason.
 - Approaching a prospect before the conflict check.

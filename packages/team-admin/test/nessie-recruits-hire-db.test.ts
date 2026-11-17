@@ -1,0 +1,359 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+
+import type { PrismaClient } from '@prisma/client'
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
+import { readCanonicalAgentCore, readPortableAgentSkillPolicy } from '@nessie/knowledge'
+import { BUILTIN_TOOL_DEFINITIONS, createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
+import type { NessieRecruitSetupItem } from '@nessie/schemas'
+
+import {
+  deleteAgent,
+  hireNessieRecruit,
+  listCommsEndpointAgents,
+  listNessieRecruits,
+  NessieRecruitError,
+  readNessieRecruitSetup,
+  type NessieRecruitDeps,
+} from '../src/index.js'
+import {
+  SALES_DIRECTOR_INSTRUCTIONS,
+  SALES_DIRECTOR_NAME,
+  SALES_DIRECTOR_PERSONALITY,
+  SALES_DIRECTOR_ROLE,
+} from '../src/recruits/sales-director-instructions.js'
+import { agentStoreTestDeps, dbTest, withPublisher, type PublisherSeed } from './agent-store-db-fixture.js'
+
+/**
+ * Hiring the Sales Director (docs/standards/nessie-recruits.md): an ordinary
+ * shared agent of the hirer's selected team, marked with its recruit key, its
+ * instructions as written, its skill read at the start of every task, no
+ * explicit-grant tool, one per team however often Hire is pressed, and only
+ * while its skill is published. The setup list reads each step live.
+ */
+
+const KEY = 'sales-director'
+const EXPLICIT = new Set(BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresExplicitGrant).map((tool) => tool.id))
+
+const refused = (code: string) => (error: unknown) => error instanceof NessieRecruitError && error.code === code
+
+/** Jobs the instruction documents queued for these organisations; the tenants themselves go with the seed. */
+const removeJobs = async (prisma: PrismaClient, seed: PublisherSeed): Promise<void> => {
+  await prisma.queueJob.deleteMany({
+    where: {
+      OR: [seed.organization.id, seed.otherOrganization.id].map((organizationId) => ({
+        payload: { equals: organizationId, path: ['organizationId'] },
+      })),
+    },
+  })
+}
+
+/**
+ * The `sales-director` platform skill in the state a test needs. Only this file
+ * uses the slug; a row it finds is put back as it was, a row it makes is
+ * removed with its category.
+ */
+const withSalesSkill = async (prisma: PrismaClient, published: boolean, run: () => Promise<void>) => {
+  const existing = await prisma.platformSkill.findUnique({ where: { slug: KEY } })
+  const categoryId = existing ? null : randomUUID()
+  if (categoryId) {
+    await prisma.platformSkillCategory.create({ data: { id: categoryId, name: `Recruits ${categoryId}`,
+      slug: `recruits-${categoryId}` } })
+  }
+  const skill = existing ?? await prisma.platformSkill.create({ data: {
+    categoryId: categoryId!, description: 'Sales method', name: 'Sales director', slug: KEY,
+  } })
+  const release = published ? await prisma.platformSkillRelease.create({ data: {
+    category: 'sales', description: 'Sales method', documents: [], name: 'Sales director', skillId: skill.id,
+  } }) : null
+  await prisma.platformSkill.update({ data: { publishedReleaseId: release?.id ?? null }, where: { id: skill.id } })
+  try {
+    await run()
+  } finally {
+    if (existing) {
+      await prisma.platformSkill.update({ data: { publishedReleaseId: existing.publishedReleaseId },
+        where: { id: skill.id } })
+      if (release) await prisma.platformSkillRelease.delete({ where: { id: release.id } })
+    } else {
+      await prisma.agentSkillSelection.deleteMany({ where: { skillId: skill.id } })
+      await prisma.platformSkill.delete({ where: { id: skill.id } })
+      await prisma.platformSkillCategory.delete({ where: { id: categoryId! } })
+    }
+  }
+}
+
+const withRecruitDeps = async (
+  prisma: PrismaClient,
+  state: { research?: { available: boolean; done: boolean }; records?: { canConnect: boolean; connected: boolean } },
+  run: (deps: NessieRecruitDeps) => Promise<void>,
+) => {
+  const { cleanup, deps } = agentStoreTestDeps(prisma)
+  try {
+    await run({
+      clientRecords: async () => state.records ?? { canConnect: false, connected: false },
+      files: deps.files,
+      knowledge: deps.knowledge,
+      research: async () => state.research ?? { available: false, done: false },
+    })
+  } finally {
+    await cleanup()
+  }
+}
+
+const item = <K extends NessieRecruitSetupItem['kind']>(items: readonly NessieRecruitSetupItem[], kind: K) =>
+  items.find((entry): entry is Extract<NessieRecruitSetupItem, { kind: K }> => entry.kind === kind)
+
+dbTest('a hire makes an ordinary marked team agent from the definition, and a second hire opens it', async () => {
+  await withPublisher('recruit-hire', async (prisma, seed) => {
+    await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {
+      const asOwner = seed.actor(seed.owner.id, 'member', seed.teamA.id)
+      const hired = await hireNessieRecruit(prisma, deps, asOwner, KEY)
+      assert.equal(hired.created, true)
+      assert.equal(hired.name, SALES_DIRECTOR_NAME)
+
+      const agent = await prisma.agent.findUniqueOrThrow({ where: { id: hired.agentId } })
+      assert.equal(agent.recruitKey, KEY, 'the hire marks the agent')
+      assert.equal(agent.teamId, seed.teamA.id, 'the selected team, from the session')
+      assert.equal(agent.organizationId, seed.organization.id)
+      assert.equal(agent.ownerUserId, seed.owner.id, 'the hirer owns it')
+      assert.equal(agent.visibility, 'team')
+      assert.equal(agent.agentKind, 'shared')
+      assert.equal(agent.systemManaged, false)
+      assert.equal(agent.systemSlug, null, 'not a global agent')
+      assert.equal(agent.modelTier, 'medium', 'the default model tier')
+      const policy = (agent.toolPolicy ?? {}) as Record<string, unknown>
+      assert.deepEqual(Object.keys(policy).filter((key) => EXPLICIT.has(key)), [], 'no explicit-grant tool is set')
+
+      const skills = await readPortableAgentSkillPolicy(prisma, agent.id)
+      assert.equal(skills.mode, 'all_published')
+      assert.deepEqual(skills.selections.filter((row) => row.slug === KEY), [{ loadMode: 'always', slug: KEY }])
+
+      const core = await readCanonicalAgentCore(prisma, deps.files, {
+        agentId: agent.id, organizationId: seed.organization.id,
+      })
+      assert.equal(core?.systemPrompt, SALES_DIRECTOR_INSTRUCTIONS, 'AGENTS.md is the instructions as written')
+      assert.equal(core?.speakingStyle, SALES_DIRECTOR_PERSONALITY, 'personality.md is the personality as written')
+
+      // Renamed and with its skill switched off, it is still the team's Sales Director: the key decides.
+      await prisma.agent.update({ data: { name: 'Our closer' }, where: { id: agent.id } })
+      await prisma.agentSkillSelection.deleteMany({ where: { agentId: agent.id } })
+      // Another person who can see the team's agents: an agent in no room yet is visible to its owner and admins.
+      const again = await hireNessieRecruit(prisma, deps, seed.actor(seed.admin.id, 'admin', seed.teamA.id), KEY)
+      assert.equal(again.created, false)
+      assert.equal(again.agentId, hired.agentId, 'the second hire opens the first')
+      assert.equal(await prisma.agent.count({ where: { deletedAt: null, recruitKey: KEY, teamId: seed.teamA.id } }), 1)
+
+      const listed = await listNessieRecruits(prisma, asOwner)
+      assert.deepEqual(listed.recruits, [{
+        available: true, canHire: true, hiredAgentId: hired.agentId, key: KEY, skillReview: null,
+      }])
+      assert.equal((await listNessieRecruits(prisma, seed.actor(seed.owner.id, 'member', seed.teamB.id)))
+        .recruits[0]?.hiredAgentId, null, 'another team has none')
+    }))
+  }, removeJobs)
+})
+
+dbTest('hiring is refused while the sales method is not published, and nothing is made', async () => {
+  await withPublisher('recruit-unpublished', async (prisma, seed) => {
+    await prisma.user.update({ data: { superAdmin: true }, where: { id: seed.admin.id } })
+    await withSalesSkill(prisma, false, () => withRecruitDeps(prisma, {}, async (deps) => {
+      const asOwner = seed.actor(seed.owner.id, 'member', seed.teamA.id)
+      await assert.rejects(hireNessieRecruit(prisma, deps, asOwner, KEY), refused('RECRUIT_UNAVAILABLE'))
+      assert.equal(await prisma.agent.count({ where: { recruitKey: KEY, organizationId: seed.organization.id } }), 0)
+      const listed = (await listNessieRecruits(prisma, asOwner)).recruits[0]
+      assert.equal(listed?.available, false)
+      assert.equal(listed?.skillReview, null, 'only a platform superuser is pointed at the skill')
+      const skill = await prisma.platformSkill.findUniqueOrThrow({ where: { slug: KEY } })
+      const forSuperuser = (await listNessieRecruits(prisma, seed.actor(seed.admin.id, 'admin', seed.teamA.id)))
+        .recruits[0]
+      assert.deepEqual(forSuperuser?.skillReview, { skillId: skill.id })
+    }))
+  }, removeJobs)
+})
+
+dbTest('a hire that stopped after the agent was made finishes its documents on the next press', async () => {
+  await withPublisher('recruit-retry', async (prisma, seed) => {
+    await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {
+      // What a crash between the agent's commit and its documents leaves behind.
+      const stranded = await prisma.agent.create({ data: {
+        name: SALES_DIRECTOR_NAME, organizationId: seed.organization.id, ownerUserId: seed.owner.id,
+        recruitKey: KEY, role: SALES_DIRECTOR_ROLE, speakingStyle: SALES_DIRECTOR_PERSONALITY,
+        systemPrompt: SALES_DIRECTOR_INSTRUCTIONS, teamId: seed.teamA.id, visibility: 'team',
+      } })
+      assert.equal(await readCanonicalAgentCore(prisma, deps.files, {
+        agentId: stranded.id, organizationId: seed.organization.id,
+      }), null, 'no documents yet')
+      await assert.rejects(hireNessieRecruit(prisma, deps,
+        seed.actor(seed.colleague.id, 'member', seed.teamA.id), KEY), refused('RECRUIT_HIRE_REFUSED'))
+      assert.equal(await readCanonicalAgentCore(prisma, deps.files, {
+        agentId: stranded.id, organizationId: seed.organization.id,
+      }), null, 'an inaccessible agent must not be provisioned by a refused hire')
+      const retried = await hireNessieRecruit(prisma, deps, seed.actor(seed.owner.id, 'member', seed.teamA.id), KEY)
+      assert.equal(retried.agentId, stranded.id)
+      assert.equal(retried.created, false)
+      const core = await readCanonicalAgentCore(prisma, deps.files, {
+        agentId: stranded.id, organizationId: seed.organization.id,
+      })
+      assert.equal(core?.systemPrompt, SALES_DIRECTOR_INSTRUCTIONS)
+      assert.equal(core?.speakingStyle, SALES_DIRECTOR_PERSONALITY)
+    }))
+  }, removeJobs)
+})
+
+dbTest('deleting the hired agent frees its key, and the next hire makes a new one', async () => {
+  await withPublisher('recruit-delete', async (prisma, seed) => {
+    await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {
+      const asOwner = seed.actor(seed.owner.id, 'member', seed.teamA.id)
+      const first = await hireNessieRecruit(prisma, deps, asOwner, KEY)
+      // A delete consumes the person's admitted authority, as the route's admitted session carries it.
+      const admitted = await prepareActorHumanAuthority(createUoaHumanAdmission(prisma, { uoaConfigured: false }),
+        asOwner)
+      assert.ok(admitted.actorContext, 'the owner is an active member of the selected team')
+      assert.equal((await deleteAgent(prisma, admitted.actorContext, first.agentId)).kind, 'deleted')
+      assert.deepEqual((await listNessieRecruits(prisma, asOwner)).recruits.map((row) => row.hiredAgentId), [null])
+      const second = await hireNessieRecruit(prisma, deps, asOwner, KEY)
+      assert.equal(second.created, true)
+      assert.notEqual(second.agentId, first.agentId)
+      const retired = await prisma.agent.findUniqueOrThrow({ where: { id: first.agentId } })
+      assert.equal(retired.recruitKey, KEY, 'the retired row keeps its history; the live index ignores it')
+    }))
+  }, removeJobs)
+})
+
+dbTest('a recruit the reader cannot open exposes no agent link and cannot be hired again', async () => {
+  await withPublisher('recruit-visibility', async (prisma, seed) => {
+    await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {
+      const owner = seed.actor(seed.owner.id, 'member', seed.teamA.id)
+      const colleague = seed.actor(seed.colleague.id, 'member', seed.teamA.id)
+      const hired = await hireNessieRecruit(prisma, deps, owner, KEY)
+      const unavailable = async () => {
+        await assert.rejects(readNessieRecruitSetup(prisma, deps, colleague, hired.agentId),
+          refused('AGENT_NOT_FOUND'))
+        const row = (await listNessieRecruits(prisma, colleague)).recruits[0]!
+        assert.equal(row.hiredAgentId, null, 'the store must not expose an inaccessible agent target')
+        assert.equal(row.canHire, false, 'creating ordinary agents does not authorize opening this existing one')
+        assert.equal(row.hireAccessRequired, true)
+        await assert.rejects(hireNessieRecruit(prisma, deps, colleague, KEY), refused('RECRUIT_HIRE_REFUSED'))
+      }
+      await unavailable()
+      await prisma.agentBinding.create({ data: { agentId: hired.agentId, channelId: seed.room.id } })
+      assert.equal((await listNessieRecruits(prisma, colleague)).recruits[0]?.hiredAgentId, hired.agentId)
+      assert.equal((await hireNessieRecruit(prisma, deps, colleague, KEY)).created, false)
+      await prisma.agent.update({ data: { visibility: 'private' }, where: { id: hired.agentId } })
+      await unavailable()
+      assert.equal(await prisma.agent.count({ where: { recruitKey: KEY, teamId: seed.teamA.id } }), 1)
+    }))
+  }, removeJobs)
+})
+
+dbTest('another team gets its own agent and cannot read the first one', async () => {
+  await withPublisher('recruit-teams', async (prisma, seed) => {
+    await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {
+      const inA = await hireNessieRecruit(prisma, deps, seed.actor(seed.owner.id, 'member', seed.teamA.id), KEY)
+      const asOwnerInB = seed.actor(seed.owner.id, 'member', seed.teamB.id)
+      const inB = await hireNessieRecruit(prisma, deps, asOwnerInB, KEY)
+      assert.equal(inB.created, true)
+      assert.notEqual(inB.agentId, inA.agentId)
+      assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: inB.agentId } })).teamId, seed.teamB.id)
+      await assert.rejects(readNessieRecruitSetup(prisma, deps, asOwnerInB, inA.agentId), refused('AGENT_NOT_FOUND'))
+      const stranger = seed.actor(seed.stranger.id, 'owner', seed.otherTeam.id, seed.otherOrganization.id)
+      await assert.rejects(readNessieRecruitSetup(prisma, deps, stranger, inA.agentId), refused('AGENT_NOT_FOUND'))
+    }))
+  }, removeJobs)
+})
+
+dbTest('a hire is refused without a team to create agents in, and for an unknown recruit', async () => {
+  await withPublisher('recruit-refusals', async (prisma, seed) => {
+    await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {
+      const noTeam = seed.actor(seed.owner.id, 'member', NO_SELECTED_TEAM_ID)
+      await assert.rejects(hireNessieRecruit(prisma, deps, noTeam, KEY), refused('RECRUIT_HIRE_REFUSED'))
+      const listed = await listNessieRecruits(prisma, noTeam)
+      assert.deepEqual(listed.recruits.map((row) => [row.canHire, row.hiredAgentId]), [[false, null]])
+      const asOwner = seed.actor(seed.owner.id, 'member', seed.teamA.id)
+      await assert.rejects(hireNessieRecruit(prisma, deps, asOwner, 'head-of-everything'), refused('RECRUIT_NOT_FOUND'))
+      assert.equal(await prisma.agent.count({
+        where: { name: SALES_DIRECTOR_NAME, organizationId: seed.organization.id },
+      }), 0)
+    }))
+  }, removeJobs)
+})
+
+dbTest('a team agent already using the name refuses the hire instead of being taken over', async () => {
+  await withPublisher('recruit-name', async (prisma, seed) => {
+    await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {
+      await prisma.agent.create({ data: {
+        name: SALES_DIRECTOR_NAME, organizationId: seed.organization.id, ownerUserId: seed.owner.id,
+        teamId: seed.teamA.id, visibility: 'team',
+      } })
+      await assert.rejects(hireNessieRecruit(prisma, deps, seed.actor(seed.owner.id, 'member', seed.teamA.id), KEY),
+        refused('RECRUIT_NAME_TAKEN'))
+    }))
+  }, removeJobs)
+})
+
+dbTest('the setup list reads each step from where it is decided, and who may do it', async () => {
+  await withPublisher('recruit-setup', async (prisma, seed) => {
+    await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {
+      records: { canConnect: false, connected: false }, research: { available: true, done: true },
+    }, async (deps) => {
+      const asOwner = seed.actor(seed.owner.id, 'member', seed.teamA.id)
+      const hired = await hireNessieRecruit(prisma, deps, asOwner, KEY)
+      assert.equal(hired.setup.recruitKey, KEY)
+      assert.deepEqual(item(hired.setup.items, 'project_channel'),
+        { canAct: false, channelId: null, done: false, kind: 'project_channel' }, 'a member asks an admin')
+      assert.deepEqual(item(hired.setup.items, 'clients_role'),
+        { canAct: false, done: false, endpointId: null, kind: 'clients_role', needsRenewal: false })
+      assert.deepEqual(item(hired.setup.items, 'research'), { available: true, canAct: false, done: true,
+        kind: 'research' }, 'research is the research service\'s own answer')
+      assert.deepEqual(item(hired.setup.items, 'client_records_connected'),
+        { canAct: false, done: false, kind: 'client_records_connected' })
+      assert.equal(item(hired.setup.items, 'skill_published'), undefined, 'a published skill needs nothing')
+
+      await prisma.agent.update({ data: { toolPolicy: { clients_crm_read: true } }, where: { id: hired.agentId } })
+      const unconnected = await readNessieRecruitSetup(prisma, deps, asOwner, hired.agentId)
+      assert.equal(item(unconnected.items, 'client_records')?.done, false,
+        'a grant without the team\'s client records connected is not done')
+      const connectedDeps = { ...deps, clientRecords: async () => ({ canConnect: true, connected: true }) }
+      const asAdmin = seed.actor(seed.admin.id, 'admin', seed.teamA.id)
+      const connected = await readNessieRecruitSetup(prisma, connectedDeps, asAdmin, hired.agentId)
+      assert.deepEqual(item(connected.items, 'client_records'), { canAct: true, done: true, kind: 'client_records' })
+      assert.equal(item(connected.items, 'project_channel')?.canAct, true, 'an admin places agents in rooms')
+
+      await prisma.agentBinding.create({ data: { agentId: hired.agentId, channelId: seed.room.id } })
+      const endpoint = await prisma.commsEndpoint.create({ data: {
+        address: 'sales@example.test', externalAccountId: `sales-${randomUUID()}@example.test`, label: 'Sales',
+        organizationId: seed.organization.id, provider: 'email', status: 'active', teamId: seed.teamA.id,
+      } })
+      await prisma.commsEndpointAgentAccess.create({ data: {
+        agentId: hired.agentId, endpointId: endpoint.id, grantedByUserId: seed.owner.id,
+        mode: 'on_request', organizationId: seed.organization.id,
+      } })
+
+      const after = await readNessieRecruitSetup(prisma, deps, asOwner, hired.agentId)
+      assert.deepEqual(item(after.items, 'project_channel'),
+        { canAct: false, channelId: seed.room.id, done: true, kind: 'project_channel' })
+      // The role is judged exactly as the channel's own page judges it.
+      const onChannel = await listCommsEndpointAgents(prisma, {
+        endpointId: endpoint.id, organizationId: seed.organization.id,
+      })
+      const authorized = onChannel.agents.find((row) => row.agentId === hired.agentId)?.authorized
+      assert.deepEqual(item(after.items, 'clients_role'), {
+        canAct: false, done: authorized === true, endpointId: endpoint.id, kind: 'clients_role',
+        needsRenewal: authorized !== true,
+      })
+
+      await prisma.commsEndpoint.update({ data: { status: 'disconnected' }, where: { id: endpoint.id } })
+      const disconnected = await readNessieRecruitSetup(prisma, deps, asOwner, hired.agentId)
+      assert.deepEqual(item(disconnected.items, 'clients_role'),
+        { canAct: false, done: false, endpointId: null, kind: 'clients_role', needsRenewal: false },
+        'a disconnected channel is no role')
+
+      const ordinary = await prisma.agent.create({ data: {
+        name: `Ordinary ${randomUUID()}`, organizationId: seed.organization.id, ownerUserId: seed.owner.id,
+        teamId: seed.teamA.id, visibility: 'team',
+      } })
+      assert.deepEqual(await readNessieRecruitSetup(prisma, deps, asOwner, ordinary.id),
+        { items: [], recruitKey: null }, 'an agent that is not a hired recruit has no list')
+    }))
+  }, removeJobs)
+})

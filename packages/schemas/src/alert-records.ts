@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { CommsEndpointProviderSchema } from './customer-comms.js'
+import { COMMS_CUSTOMER_ATTENTION_REASONS } from './customer-comms-meta.js'
 import { FolderSyncHealthReasonSchema } from '@nessie/executor-protocol/executor-folder-sync'
 import { ExecutorSessionAlertSummarySchema } from './executor-session-alerts.js'
 import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
@@ -134,7 +135,8 @@ export type BudgetAlertSummary = z.infer<typeof BudgetAlertSummarySchema>
  * channel or customer reads by its current name.
  */
 export const ClientsAttentionSummarySchema = z.object({
-  reason: z.enum(['channel_needs_reconnecting', 'agent_needs_help', 'auto_replies_paused', 'service_paused']),
+  reason: z.enum(['channel_needs_reconnecting', 'agent_needs_help', 'auto_replies_paused', 'service_paused',
+    ...COMMS_CUSTOMER_ATTENTION_REASONS]),
   provider: CommsEndpointProviderSchema,
   channelLabel: z.string(),
   /** Null for a channel alert. */

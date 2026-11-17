@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { agentInTeamWhere, listVisibleAgentIdsForUser, teamContentProjectWhere } from '@nessie/db'
+import { agentInTeamWhere, listVisibleAgentIdsForUser, teamContentProjectWhere, type VisibleAgentWhereInput } from '@nessie/db'
 import type { LiveEntitlements } from '@nessie/runtime'
 import type { SpaceViewer, SpaceViewerPrincipal, SpaceViewerTeam } from './access.js'
 
@@ -55,6 +55,7 @@ const loadUserViewer = async (
   userId: string,
   teamId: string | null,
   liveEntitlements?: LiveEntitlements,
+  visibleAgents?: { scope: VisibleAgentWhereInput; ids: readonly string[] },
 ): Promise<SpaceViewer> => {
   // A user viewer is never inferred from persisted membership. In an UOA
   // tenant the passed proof is `/org/me`; in an unbound tenant it is the
@@ -63,13 +64,17 @@ const loadUserViewer = async (
     return deniedUserViewer(userId)
   }
   const uoa = liveEntitlements.kind === 'uoa'
+  const prepared = visibleAgents?.scope
+  const exactAgents = prepared?.organizationId === organizationId && prepared.userId === userId
+    && prepared.teamId === teamId && Boolean(prepared.uoaMembershipVerified) === uoa
+    ? visibleAgents?.ids : undefined
   const [team, memberships, visibleAgentIds, localMembership] = await Promise.all([
     loadViewerTeam(prisma, organizationId, teamId),
     prisma.projectMember.findMany({
       select: { projectId: true },
       where: { userId, project: { organizationId } },
     }),
-    listVisibleAgentIdsForUser(prisma, {
+    exactAgents ? Promise.resolve(exactAgents) : listVisibleAgentIdsForUser(prisma, {
       organizationId,
       teamId,
       userId,
@@ -180,6 +185,8 @@ export const loadSpaceViewer = async (
      * service principal ignores it.
      */
     teamId: string | null
+    /** Exact facts for the same request reader, organization and selected team. */
+    visibleAgents?: { scope: VisibleAgentWhereInput; ids: readonly string[] }
   },
 ): Promise<SpaceViewer> => {
   if (principal.actorType === 'service') {
@@ -195,7 +202,8 @@ export const loadSpaceViewer = async (
     }
   }
   if (principal.actorType === 'user') {
-    return loadUserViewer(prisma, organizationId, principal.actorId, options.teamId, options.liveEntitlements)
+    return loadUserViewer(prisma, organizationId, principal.actorId, options.teamId,
+      options.liveEntitlements, options.visibleAgents)
   }
   const delegatedUserId = options.effectiveUserId
   const baseEntitled = delegatedUserId

@@ -5,6 +5,7 @@ import { hydrateAgentOwnerNames } from '../services/agent-owner-display.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
+import { readPreparedActorHumanEntitlements } from '@nessie/runtime'
 import { findEntitledAgent, listAgentsForUser, listAgentsPage } from '@nessie/team-admin'
 import { AgentCatalogueRecordSchema, AgentListRowSchema, AgentRecordSchema, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -70,8 +71,10 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps) 
         teamId: selectedTeamIdOf(actorContext.tenant), includeUnbound: isOrganizationAdmin,
         includeSystemManaged: true, sourceActor: actorContext,
       }, listQuery.listTab, { ...listQuery, q: listQuery.q || undefined,
-        catalogue: listQuery.projection !== 'list-row' })
-      const owners = await hydrateAgentOwnerNames(deps, actorContext, page.data)
+        catalogue: listQuery.projection !== 'list-row' }, readPreparedActorHumanEntitlements(actorContext))
+      // Catalogue records or list rows: one array of either, so the owner projection keeps both shapes.
+      const pageRows: Array<(typeof page.data)[number]> = page.data
+      const owners = await hydrateAgentOwnerNames(deps, actorContext, pageRows, listQuery.projection === 'list-row')
       if (listQuery.listTab !== 'all' || listQuery.projection !== 'list-row') {
         return createApiResponse(AgentCatalogueRecordSchema.array().parse(owners), page.meta)
       }

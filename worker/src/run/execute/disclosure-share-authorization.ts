@@ -4,6 +4,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 import { resolveMessageDestination } from '../pa-tools/message-destination.js'
 import { judgeExplicitDisclosureShare } from './disclosure-share-judge.js'
+import { privateSourcesAuthoredBy } from '../mcp-private-destination.js'
 import { originalHumanAuthorId } from './private-conversation-lineage.js'
 import type { RunContext } from './types.js'
 
@@ -52,9 +53,8 @@ export const maybeAuthorizeDisclosureShare = async (input: {
   const requestAuthorId = originalHumanAuthorId(request)
   if (!requestAuthorId) return false
   if (effectiveUserIdOfActor(input.actorContext) !== requestAuthorId) return false
-  const authors = new Set(sources.flatMap((source) =>
-    source.sourceAuthorUserId ? [source.sourceAuthorUserId] : []))
-  if (authors.size !== 1 || !authors.has(requestAuthorId)) return false
+  // The same own-words test as every other private export: one known author, the person asking.
+  if (!privateSourcesAuthoredBy(sources, requestAuthorId)) return false
   const content = typeof input.args['content'] === 'string' ? input.args['content'] : ''
   let destination: Awaited<ReturnType<typeof resolveMessageDestination>>
   try {

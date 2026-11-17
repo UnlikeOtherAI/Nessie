@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import {
   canUserReadDisclosureBasis,
+  type LiveEntitlements,
   partitionByDisclosure,
   resolveDisclosureViewer,
   resolveGrantedScopeKeysForMessages,
@@ -15,6 +16,7 @@ import { canUserReadRunBasis } from './run-disclosure.js'
 export type DisclosureAgentVisibilityScope = AgentVisibilityScope & {
   /** The selected team: a channel of another team is unreadable whatever the viewer's membership. */
   sourceActor?: AuthorizedActionContext
+  liveEntitlements?: LiveEntitlements
   teamId: string
   uoaIdentity: UoaSessionIdentity | undefined
 }
@@ -46,6 +48,7 @@ export const filterReadableAgentRuns = async <TRun extends { id: string }>(
   const results = await Promise.all(runs.map(async (run) => ({
     readable: await canUserReadRunBasis(prisma, {
       organizationId: visibility.organizationId, sourceActor: visibility.sourceActor,
+      liveEntitlements: visibility.liveEntitlements,
       runId: run.id,
       uoaIdentity: visibility.uoaIdentity,
       userId: visibility.userId,
@@ -78,6 +81,7 @@ export const canReadAgentMessage = async (
     disclosureSources: message.disclosureSources,
     messageId: message.id,
     organizationId: visibility.organizationId, sourceActor: visibility.sourceActor,
+      liveEntitlements: visibility.liveEntitlements,
     uoaIdentity: visibility.uoaIdentity,
     userId: visibility.userId,
   })
@@ -97,7 +101,8 @@ export const filterReadableAgentMessages = async <TMessage extends AgentMessageD
   if (!visibility) return messages.filter((message) => message.basisScopes.length === 0)
 
   const viewer = await resolveDisclosureViewer(prisma, visibility.organizationId, visibility.userId, {
-    sourceActor: visibility.sourceActor, requiredScopes: messages.flatMap((message) => message.basisScopes),
+    sourceActor: visibility.sourceActor,
+      liveEntitlements: visibility.liveEntitlements, requiredScopes: messages.flatMap((message) => message.basisScopes),
     teamId: visibility.teamId ?? null,
     uoaIdentity: visibility.uoaIdentity,
   })

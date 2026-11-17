@@ -94,7 +94,7 @@ const SettingsScenario = () => {
     queryKey: [...agentKeys.all, 'agent-setup-fixture', AGENT_ID],
   })
   const modelOnly = params.get('builtin') === '1' || params.get('readonly') === '1'
-  const funding = useAgentModelFunding(AGENT_ID, agent.data?.teamId ?? undefined, Boolean(agent.data) && modelOnly)
+  const funding = useAgentModelFunding(AGENT_ID, agent.data?.teamId ?? undefined, Boolean(agent.data))
   return agent.data && (!modelOnly || !funding.isPending)
     ? <SettingsForm agent={agent.data} funding={funding.data} /> : null
 }

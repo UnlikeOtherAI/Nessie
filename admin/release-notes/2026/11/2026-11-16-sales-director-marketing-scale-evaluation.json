@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "The sales skill covers marketing, scale and conversion, and can be measured",
+  "changes": [
+    "The Sales Director skill gains pages on choosing where buyers find a business, growing from a first proven batch to thousands of customers, finding markets outside the home industry, reviewing results every week, and three more ways a business wins work: leads that stall, selling online, and selling through partners.",
+    "The skill was checked against the product's code and corrected. It no longer tells an agent to do things Nessie cannot do, such as reading what was sent from the Outbox, recording marketing consent, or working on a table of tens of thousands of rows.",
+    "A new request-only evaluation runs any model through eleven fixed cases and has a judge model score each run. It never runs in CI.",
+    "The skill is still a draft until a platform superuser checks and publishes it. Leave \"Read it at the start of every task\" off for it."
+  ]
+}

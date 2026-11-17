@@ -24,6 +24,7 @@ type AgentModelFieldProps = {
   /** The stored local model's binding no longer verifies; the person chooses it again. */
   needsReselect?: boolean
   onSelect: (option: AgentModelOption) => void
+  onOpen?: () => void
   /** A person's own models and the organisation's tiers (`tierOptions`). */
   options: AgentModelOption[]
   provider: string
@@ -66,7 +67,7 @@ const SelectionDetail = ({ selected }: { selected: AgentModelOption }) => {
 
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
-  disabled, error, id = 'agent-model', loading, model, needsReselect = false, onSelect, options,
+  disabled, error, id = 'agent-model', loading, model, needsReselect = false, onOpen, onSelect, options,
   provider, selected, streaming, teamAgent = false, localNoticeEnabled = true,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
@@ -87,6 +88,7 @@ export const AgentModelField = ({
         id={id}
         onLinkSubscription={() => { void navigate('/settings/accounts?tab=ai') }}
         onSelect={onSelect}
+        onOpen={onOpen}
         options={options}
         placeholder={loading ? t('designer.loadingModels') : t('designer.searchModels')}
         value={selected}

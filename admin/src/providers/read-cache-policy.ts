@@ -35,7 +35,7 @@ export const retainCachedRead = (key: QueryKey): boolean => same(key, executorKe
  */
 const PER_AGENT_READS: ReadonlySet<unknown> = new Set([
   'activity', 'attention', 'children', 'communication', 'communications', 'conversations', 'documents',
-  'email-trigger-options', 'messages', 'model-funding', 'run-failures', 'runs', 'skills', 'status',
+  'email-trigger-options', 'live', 'messages', 'model-funding', 'run-failures', 'runs', 'skills', 'status',
   'todo-items', 'todo-templates', 'todos', 'trigger-sources', 'triggers',
 ])
 
@@ -50,6 +50,13 @@ const isAgentRecordRead = (key: QueryKey): boolean => {
 /** One part of one agent, which speaks for itself and never for the agent. */
 const isAgentPartRead = (key: QueryKey): boolean =>
   key[0] === agentKeys.all[0] && typeof key[1] === 'string' && PER_AGENT_READS.has(key[2])
+
+/** The page receipt's required member is the same record; the receipt itself is never persisted. */
+const isAgentPageRead = (key: QueryKey): boolean => {
+  const [, id, , generation] = key
+  return typeof id === 'string' && (typeof generation === 'string' || generation === null)
+    && same(key, agentKeys.page(id, generation))
+}
 
 /** A canonical refusal must retire derived records before React effects run. */
 export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
@@ -67,7 +74,7 @@ export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
     // Only the agent's own record can say the agent is gone for this reader.
     // Its refusal retires that agent's reads and nothing of the list's: the
     // list is re-read on its own schedule and drops the row itself if so.
-    if (isAgentRecordRead(key)) return [[agentKeys.all[0], key[1]]]
+    if (isAgentRecordRead(key) || isAgentPageRead(key)) return [[agentKeys.all[0], key[1]]]
     // A part of an agent — its skills, status, documents, triggers — retires
     // that part and nothing beside it. Two defects came from letting a part
     // speak for more than itself. Jakub, 2026-10-21: "agents disappear right
@@ -102,6 +109,11 @@ export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
  */
 export const retireDeniedRead = (client: QueryClient, key: QueryKey): ReadRetirement => {
   if (isAgentPartRead(key)) {
+    // The composite has just returned this agent's required record. A refused
+    // optional member must not immediately ask for that same record again.
+    // Later live refreshes have no such proof and keep the ordinary recheck.
+    const page = client.getQueryCache().findAll({ queryKey: [agentKeys.all[0], key[1], 'page'] })
+    if (page.some(query => query.state.fetchStatus === 'fetching')) return { families: [], revisions: [] }
     return { families: [], revisions: [], recheck: [[agentKeys.all[0], key[1], 'detail']] }
   }
   const id = key[2]

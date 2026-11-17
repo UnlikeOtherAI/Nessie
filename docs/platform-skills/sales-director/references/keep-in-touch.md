@@ -38,10 +38,16 @@ news about work done for someone like them. No reason, no message.
   [First contact](first-contact.md): one person, one reason, prepared in the
   Outbox for a person to send.
 - Once someone has agreed to hear from the business, regular news can go as
-  a newsletter (`newsletter_campaign_create`, then `newsletter_content_set`;
-  a person sends it) or as an outreach batch with `clients_batch_propose`,
-  purpose `marketing`, which reaches only people with confirmed consent.
-- Record every agreement and every refusal in the client record on the day.
+  a newsletter or as an outreach batch. For a newsletter, create the
+  campaign with `newsletter_campaign_create`, set its list, sender and
+  subject with `newsletter_campaign_update`, and write it with
+  `newsletter_content_set`. A person opens it and presses Send. Everyone on
+  the list receives it except those who declined, so choose a list of
+  people who asked to hear from the business. A batch with
+  `clients_batch_propose`, purpose `marketing`, reaches only people with
+  confirmed consent.
+- When someone agrees or refuses, ask a person to set Consent on their
+  client record the same day. You cannot set it yourself.
 
 ## 6. Use what existing customers know
 
@@ -51,10 +57,25 @@ would expect to need it.
 
 ## 7. Notice changes
 
-Watch the client records that matter with `clients_crm_watch`. A new
-contact, a move or a change of plans is a reason to write.
+With a person present, in the project's channel or in their own direct
+conversation, `clients_crm_watch` saves that person's watch on one
+client record at a time, set to tell you when it changes. Use it for the few
+records that matter most. A new contact, a move or a change of plans is a
+reason to write.
 
-## 8. Measure and prune
+## 8. Review the accounts that matter
+
+For the customers the business would miss most, look at each one on a fixed
+rhythm, set by what the account is worth and how soon it can leave. Write
+one short note per account: what they wanted from the business and whether
+they are getting it; what they order or use, and whether that is rising or
+falling; problems still open; who decides there now, and whether that has
+changed; when they renew or reorder; what else they could use, with the
+evidence; and the next step, with a name and a date. An account that orders
+less, goes quiet or loses its sponsor is at risk. Tell the owners while
+there is time to act.
+
+## 9. Measure and prune
 
 Count the bookings or orders that came from the network, by reason and by
 kind of contact. Drop the messages nobody answers. Read

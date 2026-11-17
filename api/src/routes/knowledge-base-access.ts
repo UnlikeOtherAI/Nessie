@@ -1,4 +1,5 @@
 import { isAdminRole } from '@nessie/schemas'
+import { listVisibleAgentIdsForUser, type VisibleAgentWhereInput } from '@nessie/db'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import {
   allKnowledgePageVersionsReadable,
@@ -22,7 +23,8 @@ import {
   type SpaceViewerPrincipal,
 } from '@nessie/knowledge'
 import { AgentEditAuthorityError, assertAgentFieldAuthority } from '@nessie/runtime'
-import { resolveDisclosureViewer, resolveLiveEntitlements, type DisclosureViewer } from '@nessie/runtime'
+import { resolveDisclosureViewer, resolveLiveEntitlements, liveEntitlementsMatchReader,
+  type DisclosureViewer, type LiveEntitlements } from '@nessie/runtime'
 import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 import type {
   AuthorizedActionContext,
@@ -195,7 +197,8 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
 
   // Build the live organization proof once, then reuse it for the document
   // basis and ordinary space entitlement. UOA remains the authority for both.
-  const buildViewer = async (actorContext: AuthorizedActionContext): Promise<SpaceViewer> => {
+  const buildViewer = async (actorContext: AuthorizedActionContext,
+    verified?: LiveEntitlements): Promise<SpaceViewer> => {
     enterKnowledgeInferenceActorContext(actorContext)
     const { actorType, actorId } = actorContext.actor
     const principal: SpaceViewerPrincipal =
@@ -209,32 +212,41 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     }
     const userId = actorContext.actionContext.effectiveUserId
       ?? (actorType === 'user' ? actorId : null)
-    const liveEntitlements = userId
+    const liveEntitlements = verified ?? (userId
       ? await resolveLive(prisma, {
           organizationId: actorContext.tenant.organizationId,
           userId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           uoaReadScope: requestUoaReadOf(actorContext),
         }, deps.uoaReadDeps)
-      : undefined
+      : undefined)
+    // Both projections use exactly the same visible-agent predicate. Resolve
+    // its facts once for this call; neither projection becomes an authority.
+    const visibleScope: VisibleAgentWhereInput = { organizationId: actorContext.tenant.organizationId,
+      teamId, userId: userId ?? '', uoaMembershipVerified: liveEntitlements?.kind === 'uoa' }
+    const visibleAgentIds = actorType === 'user' && userId && liveEntitlements
+      && liveEntitlementsMatchReader(liveEntitlements, actorContext.tenant.organizationId, userId, teamId)
+      ? await listVisibleAgentIdsForUser(prisma, visibleScope) : undefined
     const disclosureViewer = await resolveViewer(
       prisma,
       actorContext.tenant.organizationId,
       userId,
       {
-        sourceActor: actorContext,
+        ...(verified ? {} : { sourceActor: actorContext }),
         ...(actorType === 'agent' ? { agentId: actorId } : {}),
         ...(liveEntitlements ? { liveEntitlements } : {
           uoaIdentity: actorContext.actionContext.uoaIdentity,
         }),
         teamId,
+        ...(visibleAgentIds ? { visibleAgents: { scope: visibleScope, ids: visibleAgentIds } } : {}),
       },
     )
     const viewer = await loadSpaceViewer(
       prisma,
       actorContext.tenant.organizationId,
       principal,
-      liveEntitlements ? { liveEntitlements, effectiveUserId: userId, teamId } : { teamId },
+      liveEntitlements ? { liveEntitlements, effectiveUserId: userId, teamId,
+        ...(visibleAgentIds ? { visibleAgents: { scope: visibleScope, ids: visibleAgentIds } } : {}) } : { teamId },
     )
     return { ...viewer, disclosureViewer }
   }

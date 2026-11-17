@@ -67,6 +67,14 @@ Authorship is truthful: human creation/editing records `user`; run-time repair
 records the acting `agent`. Existing mapped pages, versions and run snapshots
 keep their IDs when their historical filenames are migrated.
 
+The composite agent-page read is deliberately outside that legacy repair seam:
+`GET /api/agents/:id/page` reads an existing home and the exact published pair,
+without provisioning a home, migrating a source, or repairing missing bytes.
+An absent home is `space: null`; absent or unreadable core leaves the Instructions
+editor fenced by the existing unavailable/retry state. Archived core retains the
+same explicit restore action. The standalone `/docs` doorway still provides the
+historical migration and provably-empty-source repair described below.
+
 A complete migration marker does not prove that its attachment still exists.
 When a mapped published source is missing and its immutable SHA-256 proves it
 contained zero bytes, the same provisioner publishes those exact empty bytes as

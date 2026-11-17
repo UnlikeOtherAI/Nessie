@@ -55,7 +55,7 @@ export const AgentPageIntro = ({ agent, builtIn, canEdit, tabs }: AgentPageIntro
   const viewer = useAgentEditViewer()
   // A built-in agent's live status read is closed (it 404s); the record alone
   // says what state it was last in.
-  const { data: status } = useAgentStatus(builtIn ? undefined : agent.id)
+  const { data: status } = useAgentStatus(builtIn ? undefined : agent.id, false)
   const role = agentDisplayRole(agent, agentsT)
   const manager = builtIn ? t('builtIn.provided') : agentOwnershipLabel(agent, viewer)
 
@@ -76,6 +76,7 @@ export const AgentPageIntro = ({ agent, builtIn, canEdit, tabs }: AgentPageIntro
             canRepair={canEdit}
             localBindingId={agent.localInferenceBindingId}
             provider={agent.provider}
+            poll={false}
             systemManaged={agent.systemManaged}
           />
           <p className="min-w-0 text-sm text-[color:var(--tx2)]">

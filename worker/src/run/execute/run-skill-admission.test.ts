@@ -55,7 +55,8 @@ test('always-loaded multilingual instructions stay below platform and agent inst
   const context = makeContext('Aria')
   context.agent.systemPrompt = 'Check the source before taking an action.'
   context.alwaysSkillDocuments = [{ skillId: randomUUID(), releaseId: randomUUID(), versionId: randomUUID(),
-    contentHash: 'a'.repeat(64), path: 'SKILL.md', body: 'Žádné domněnky. Réponds clairement. keep it real mate.' }]
+    contentHash: 'a'.repeat(64), path: 'SKILL.md', body: 'Žádné domněnky. Réponds clairement. keep it real mate.',
+    references: [] }]
   const messages = buildModelPrompt([], context, 'Summarise this evidence', null)
   assert.doesNotMatch(systemContent(messages), /Žádné domněnky/)
   const skill = messages.find(message => providerInputAdapterOf(message) === 'catalogue_skill')
@@ -65,6 +66,36 @@ test('always-loaded multilingual instructions stay below platform and agent inst
   assert.ok(messages.indexOf(skill!) < messages.findIndex(message =>
     providerInputAdapterOf(message) === 'direct_prompt'))
   assert.equal(finalizeProvenancedProviderInput(messages).kind, 'ready')
+})
+
+test('an always-loaded root names its linked pages only to a run that holds both skill readers', () => {
+  const context = makeContext('Aria')
+  const skillId = randomUUID()
+  context.alwaysSkillDocuments = [{ skillId, releaseId: randomUUID(), versionId: randomUUID(),
+    contentHash: 'a'.repeat(64), path: 'SKILL.md', body: 'ROOT_INDEX_MARKER [Pricing](pricing.md)',
+    references: ['pricing.md', 'channels/meta.md'] }]
+  const sentence = new RegExp('A skill loaded at the start of the task gives you only its SKILL\\.md\\. '
+    + 'Its other pages are listed under `pages`\\. When the task needs one, read it with skill_read')
+  const documents = (messages: ReturnType<typeof buildModelPrompt>) => JSON.parse(messages
+    .find(message => message.content?.startsWith('Supplemental skill documents'))!.content!
+    .split('\n').slice(1).join('\n')) as Array<Record<string, unknown>>
+  const held = buildModelPrompt([], context, 'Připrav nabídku pro klienta', null, { hasPlatformSkills: true })
+  assert.match(systemContent(held), sentence)
+  assert.deepEqual(documents(held), [{ skillId, releaseId: context.alwaysSkillDocuments[0]!.releaseId,
+    path: 'SKILL.md', body: 'ROOT_INDEX_MARKER [Pricing](pricing.md)', pages: ['pricing.md', 'channels/meta.md'] }])
+  assert.equal(finalizeProvenancedProviderInput(held).kind, 'ready')
+  // Website chat and an untrusted wake without `knowledge` hold no readers: no pages, no sentence.
+  for (const options of [{}, { hasPlatformSkills: false }]) {
+    const withheld = buildModelPrompt([], context, 'hey can u send prices', null, options)
+    assert.doesNotMatch(systemContent(withheld), sentence)
+    assert.doesNotMatch(JSON.stringify(withheld), /"pages"|channels\/meta\.md/)
+    assert.match(JSON.stringify(withheld), /ROOT_INDEX_MARKER/)
+  }
+  // A one-file skill keeps its earlier shape.
+  context.alwaysSkillDocuments[0]!.references = []
+  const single = buildModelPrompt([], context, 'hola', null, { hasPlatformSkills: true })
+  assert.doesNotMatch(systemContent(single), sentence)
+  assert.equal('pages' in documents(single)[0]!, false)
 })
 
 test('actual prompt exposes policy-scoped pinned metadata separately from always-loaded bodies', async () => {
@@ -87,7 +118,7 @@ test('actual prompt exposes policy-scoped pinned metadata separately from always
   assert.deepEqual(PersonalInputSourceReceiptSchema.parse(context.publishedSkillIndexSources![0]).versions, [receipt])
   assert.equal(PersonalProviderInputAdapterSchema.parse('catalogue_skill'), 'catalogue_skill')
   context.alwaysSkillDocuments = [{ skillId: metadata.id, releaseId: pinned.id, versionId: randomUUID(),
-    contentHash: 'a'.repeat(64), path: 'SKILL.md', body: 'ALWAYS_BODY_MARKER' }]
+    contentHash: 'a'.repeat(64), path: 'SKILL.md', body: 'ALWAYS_BODY_MARKER', references: [] }]
   const messages = buildModelPrompt([], context, 'pomoz wiv workflow', null, { hasPlatformSkills: true })
   const index = messages.find(message => message.content?.startsWith('Published skill metadata'))!
   const body = messages.find(message => message.content?.startsWith('Supplemental skill documents'))!

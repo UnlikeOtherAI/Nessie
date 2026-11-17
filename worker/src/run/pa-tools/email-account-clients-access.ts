@@ -1,8 +1,9 @@
 import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { EmailCommsAgentModeSchema, isAdminRole, mailAutomationTeamSettings, resolveMailAutomationAction } from '@nessie/schemas'
+import { clientsWritersEnabled } from '@nessie/config'
 import {
-  authorizeCommsEndpointReader, findAgentChannelRole, listCommsEndpointAgentCandidates,
-  listCommsEndpointAgents, setCommsEndpointAgentAccess,
+  assertCommsAgentModeWritable, authorizeCommsEndpointReader, findAgentChannelRole,
+  listCommsEndpointAgentCandidates, listCommsEndpointAgents, setCommsEndpointAgentAccess,
 } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveLiveActingMember } from './access.js'
@@ -11,6 +12,7 @@ import { resolveLiveActingMember } from './access.js'
 export const runEmailAccountClientsAccessTool = async (
   context: BuiltinToolRuntimeContext, args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
+  if (args.mode === 'read') assertCommsAgentModeWritable('read')
   const member = await resolveLiveActingMember(context)
   const accountId = String(args.accountId)
   const legacyHelper = args.allowed !== undefined
@@ -94,6 +96,6 @@ export const runEmailAccountClientsAccessTool = async (
       helperRepliesRequireHumanApproval: true, ordinaryEmailRepliesRequireHumanSend: true, incomingMailActions,
       questionAnswerRepliesRequireExactFreshWake: true, questionAnswerRepliesRequireHumanShare: true,
       questionAnswerRepliesSubjectToDisclosureChecks: true, questionAnswerRepliesSubjectToReplyLimits: true,
-      allowedModes: ['on_request', 'draft'],
+      allowedModes: clientsWritersEnabled() ? ['read', 'on_request', 'draft'] : ['on_request', 'draft'],
       ...(args.agentId ? { selectedAgent: selectedAgent ?? null } : {}) }) }
 }

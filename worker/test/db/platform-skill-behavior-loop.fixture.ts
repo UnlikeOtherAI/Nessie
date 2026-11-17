@@ -75,10 +75,18 @@ export const runScriptedSkillSteps = async (fixture: SkillBehaviorFixture, conte
 
 export const matchedScriptedSteps = (fixture: SkillBehaviorFixture,
   condition: SkillCondition): ScriptedStep[] => {
+  // The root arrives preloaded with its page list; the linked page is read on demand by its listed path.
   if (condition === 'always') return [messages => {
     const content = messages.map(message => message.content).join('\n')
     assert.ok(content.includes(ROOT_BODY) || content.includes(JSON.stringify(ROOT_BODY).slice(1, -1)))
-    assert.ok(content.includes(REFERENCE_BODY) || content.includes(JSON.stringify(REFERENCE_BODY).slice(1, -1)))
+    assert.ok(!content.includes(JSON.stringify(REFERENCE_BODY).slice(1, -1)), 'a linked page is never preloaded')
+    assert.ok(content.includes('"pages":["references/responders.md"]'))
+    assert.match(content, /Its other pages are listed under `pages`/)
+    return loadReaders()
+  }, () => call('skill_read', { skillId: fixture.relevant.id, path: 'references/responders.md' }), messages => {
+    const reference = skillRead(lastTool(messages))
+    assert.equal(reference.body, REFERENCE_BODY)
+    assert.equal(reference.receipt.releaseId, fixture.relevant.releaseId)
     return APPLIED_ANSWER
   }]
   if (condition === 'no-relevant') return [loadReaders, () => call('skills_list'), messages => {

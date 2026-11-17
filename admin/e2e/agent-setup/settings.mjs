@@ -40,6 +40,11 @@ const level = async (harness) => {
   assert.equal(await checkedLevel(custom), null, 'no level is selected for a person\'s own model')
   await harness.shoot(custom, 'settings-custom')
 
+  // The current choice is in the page; the other choices arrive when its picker opens.
+  await custom.getByTestId('agent-model-more').locator('summary').click()
+  await custom.locator('#agent-custom-model').click()
+  await custom.getByTestId('agent-capability-level-low').waitFor({ timeout: SETTLE_MS })
+  await custom.keyboard.press('Escape')
   await custom.getByTestId('agent-capability-level-low').click()
   assert.equal(await checkedLevel(custom), 'low')
   assert.equal(await custom.getByTestId('agent-capability-custom').count(), 0, 'choosing a level replaces Custom')

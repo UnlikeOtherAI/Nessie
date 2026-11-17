@@ -1,4 +1,5 @@
 import { readUoaHumanReferences } from './uoa-human-references.js'
+import { readHumanAuthoritySources, type HumanReadSource } from './uoa-human-read-source.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { loadUoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
@@ -36,12 +37,21 @@ export type HumanAuthorityPrepareOptions = {
    */
   minRemainingMs?: number
 }
+export type HumanAuthorityReadOptions = {
+  /** Ordered alternatives for one standing owner; stop after the first admitted original. */
+  alternatives?: readonly (readonly number[])[]
+  /** Captured host originals are required even when they also occur among editor alternatives. */
+  required?: readonly number[]
+}
 export type HumanAuthorityAdmission = {
   readonly assuranceResolver?: UoaAssuranceResolver
   (scope: HumanAuthorityScope): Promise<HumanAuthorityDecision>
   prepare(scope: HumanAuthorityScope, options?: HumanAuthorityPrepareOptions): Promise<PreparedHumanAuthorityAdmission>
   consume(prisma: HumanAuthorityAdmissionDb, scope: HumanAuthorityScope, receipt: HumanAuthorityReceipt):
     Promise<HumanAuthorityDecision | { status: 'expired' }>
+  /** Read-only page projection; exact sources/custody are checked in two set reads around admission. */
+  readMany?(scopes: readonly HumanAuthorityScope[], options?: HumanAuthorityReadOptions):
+    Promise<HumanAuthorityDecision[]>
 }
 
 export type HumanAuthorityAdmissionDb = UoaLiveEntitlementsPrisma & Pick<PrismaClient, 'team' | 'uoaAssuranceCredential' | '$queryRaw'>
@@ -91,10 +101,12 @@ export const createUoaHumanAdmission = (
   const scopeKey = (scope: HumanAuthorityScope) => JSON.stringify([scope.organizationId, scope.teamId, scope.userId,
     scope.uoaIdentity?.subject, scope.uoaIdentity?.organizationId, scope.uoaIdentity?.teamId,
     scope.uoaIdentity?.tokenVersion, scope.uoaIdentity?.assuranceCredentialId])
-  const check = async (scope: HumanAuthorityScope, options: HumanAuthorityPrepareOptions = {}):
+  const check = async (
+    scope: HumanAuthorityScope, options: HumanAuthorityPrepareOptions = {}, source?: HumanReadSource,
+  ):
     Promise<HumanAuthorityDecision> => {
-    const references = scope.uoaIdentity ? await readUoaHumanReferences(prisma, scope) : null
-    const [organization, principal, team] = scope.uoaIdentity
+    const references = source?.references ?? (scope.uoaIdentity ? await readUoaHumanReferences(prisma, scope) : null)
+    const [organization, principal, team] = source || scope.uoaIdentity
       ? [references?.organization, references?.principal, references?.team] as const
       : await Promise.all([
       prisma.organization.findUnique({ where: { id: scope.organizationId }, select: { externalOrgId: true } }),
@@ -108,7 +120,7 @@ export const createUoaHumanAdmission = (
       if (principal.uoaSub !== null || identity || team.externalOrgId || team.externalTeamId) {
         return { status: 'denied', interactionRequired: false }
       }
-      const local = await resolveLiveEntitlementDecision(prisma, scope, deps)
+      const local = await resolveLiveEntitlementDecision(source?.db ?? prisma, scope, deps)
       return local.status === 'allowed' ? { ...local, recheckBy: null }
         : local.status === 'unavailable' ? local : { status: 'denied', interactionRequired: false }
     }
@@ -119,7 +131,10 @@ export const createUoaHumanAdmission = (
     }
     const settings = deps.settings === undefined ? loadUoaDelegatedIdentitySettings() : deps.settings
     if (!settings) return { status: 'unavailable' }
-    const resolver = deps.assuranceResolver ?? settings.assuranceResolver
+    const originalResolver = deps.assuranceResolver ?? settings.assuranceResolver
+    const resolver = source && originalResolver
+      ? ((value: Parameters<UoaAssuranceResolver>[0]) => originalResolver(value, source.custody)) : originalResolver
+    const readDeps = source ? { ...deps, assuranceResolver: resolver } : deps
     try {
       await resolveUoaAssuranceReference({ ...identity, tokenVersion: identity.tokenVersion,
         clientDomain: settings.sourceDomain }, resolver)
@@ -128,14 +143,18 @@ export const createUoaHumanAdmission = (
       if (error instanceof UoaOrgRequestUnavailableError) return { status: 'unavailable' }
       throw error
     }
-    const key = scopeKey(scope)
-    const cached = decisions.allowed.get(key)
+    // A page's source adapter translates only its selected team. Keep that
+    // scoped result apart from admission's complete organisation team set.
+    const admissionKey = scopeKey(scope)
+    const key = admissionKey + (source ? ':read' : '')
+    const cached = [decisions.allowed.get(key), source ? decisions.allowed.get(admissionKey) : undefined]
+      .find(entry => entry && entry.deadline > clock())
     if (!options.fresh && cached && cached.deadline > clock()) {
       shareUoaOrgMeRequestScope(cached.readScope, options.uoaReadScope, cached.deadline)
       return copyAllowed({ ...cached.result, recheckBy: new Date(cached.deadline) })
     }
     decisions.allowed.delete(key)
-    const joined = decisions.inFlight.get(key)
+    const joined = decisions.inFlight.get(key) ?? (source ? decisions.inFlight.get(admissionKey) : undefined)
     if (!options.fresh && joined) {
       const result = await timeSharedUoaRead(joined.read)
       if (result.status === 'allowed') {
@@ -150,9 +169,9 @@ export const createUoaHumanAdmission = (
       const startedAt = clock()
       // Both questions are independent reads of the same proof; asking them together halves a miss.
       const [assurance, live] = await Promise.all([
-        validateUoaAssurance(settings, identity, deps),
-        resolveLiveEntitlementDecision(prisma, { ...scope, uoaReadScope: readScope },
-          { ...deps, settings }),
+        validateUoaAssurance(settings, identity, readDeps),
+        resolveLiveEntitlementDecision(source?.db ?? prisma, { ...scope, uoaReadScope: readScope },
+          { ...readDeps, settings }),
       ])
       if (assurance.status !== 'allowed') return assurance
       if (live.status !== 'allowed') return live.status === 'unavailable'
@@ -194,6 +213,40 @@ export const createUoaHumanAdmission = (
     return result.status === 'allowed' ? copyAllowed(result) : result
   }
   const admission = check as HumanAuthorityAdmission
+  admission.readMany = async (scopes, options = {}) => {
+    const before = await readHumanAuthoritySources(prisma, scopes)
+    const decisions: HumanAuthorityDecision[] = scopes.map(() => ({ status: 'denied', interactionRequired: true }))
+    const pending = new Map<number, Promise<HumanAuthorityDecision>>()
+    const run = (index: number) => {
+      if (!Number.isInteger(index) || index < 0 || index >= scopes.length) throw new Error('INVALID_HUMAN_READ_INDEX')
+      const existing = pending.get(index)
+      if (existing) return existing
+      const read = check(scopes[index]!, {}, before[index])
+        .then(decision => { decisions[index] = decision; return decision })
+      pending.set(index, read)
+      return read
+    }
+    const alternatives = options.alternatives ?? []
+    const optional = new Set(alternatives.flatMap(group => [...group]))
+    const required = new Set([...scopes.keys()].filter(index => !optional.has(index)).concat(options.required ?? []))
+    await Promise.all([
+      ...[...required].map(run),
+      ...alternatives.map(async group => {
+        for (const index of group) if ((await run(index)).status === 'allowed') break
+      }),
+    ])
+    const after = await readHumanAuthoritySources(prisma, scopes)
+    return decisions.map((decision, index) => {
+      if (before[index]?.binding !== after[index]?.binding) return { status: 'denied', interactionRequired: true }
+      if (after[index]?.credentialExpiresAt && after[index]!.credentialExpiresAt!.getTime() <= clock()) {
+        return { status: 'denied', interactionRequired: true }
+      }
+      if (decision.status === 'allowed' && decision.recheckBy && decision.recheckBy.getTime() <= clock()) {
+        return { status: 'unavailable' }
+      }
+      return decision
+    })
+  }
   admission.prepare = async (scope, options) => {
     let decision = await check(scope, options)
     if (options?.minRemainingMs && decision.status === 'allowed' && decision.recheckBy

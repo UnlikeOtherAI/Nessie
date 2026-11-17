@@ -25,6 +25,13 @@ export type OutreachBatchRow = Prisma.OutreachBatchGetPayload<{ include: typeof 
 export const outreachBatchWhere = (scope: OutreachTeamScope, id: string): Prisma.OutreachBatchWhereInput =>
   ({ id, organizationId: scope.organizationId, teamId: scope.teamId })
 
+/** The batches an agent reads: those leaving from a Clients channel it was added to, and those it proposed. */
+export const outreachAgentBatchWhere = (
+  input: { agentId: string; endpointIds: readonly string[] },
+): Prisma.OutreachBatchWhereInput => ({
+  OR: [{ endpointId: { in: [...input.endpointIds] } }, { proposedByAgentId: input.agentId }],
+})
+
 export const loadOutreachBatch = async (db: OutreachDb, scope: OutreachTeamScope, id: string):
 Promise<OutreachBatchRow> => {
   const row = await db.outreachBatch.findFirst({ where: outreachBatchWhere(scope, id), include: outreachBatchInclude })

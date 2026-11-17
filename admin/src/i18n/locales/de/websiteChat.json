@@ -10,7 +10,9 @@
       "removed": "Entfernt",
       "refused": "Live auf {{domain}} · eine Website wurde abgewiesen (Schritt 4)",
       "noFolders": "Live auf {{domain}} · keine Ordner zum Antworten (Schritt 3)",
-      "hidden": "Ausgeschaltet · auf keiner Website sichtbar (Schritt 5)"
+      "hidden": "Ausgeschaltet · auf keiner Website sichtbar (Schritt 5)",
+      "noAgent": "Noch beantwortet kein Agent die Besucher (Schritt 3)",
+      "noAgentLive": "Live auf {{domain}} · kein Agent beantwortet die Besucher (Schritt 3)"
     },
     "removedBody": "Dieser Website-Chat wurde entfernt. Seine Unterhaltungen bleiben im Posteingang.",
     "openInbox": "Posteingang öffnen",

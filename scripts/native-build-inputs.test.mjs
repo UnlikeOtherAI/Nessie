@@ -10,7 +10,10 @@ const browserContracts = ['packages/schemas/src/site-agent-routes.ts',
   'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts',
   'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts',
   'packages/schemas/src/crm-record-watch.ts', 'packages/schemas/src/github-ci.ts',
-  'packages/schemas/src/sentry-webhooks.ts', 'packages/schemas/src/billing-access.ts'];
+  'packages/schemas/src/sentry-webhooks.ts', 'packages/schemas/src/billing-access.ts',
+  'packages/schemas/src/shell.ts', 'packages/schemas/src/composite.ts',
+  'packages/schemas/src/shell-directory.ts', 'packages/schemas/src/agent-list-row.ts',
+  'packages/schemas/src/agent-page-tabs.ts', 'packages/schemas/src/agent-page.ts'];
 const contractNames = browserContracts.flatMap(file => {
   const source = readFileSync(new URL(file, root), 'utf8');
   const names = [...source.matchAll(/^export (?:const|type|function|interface|enum|class) (\w+)/gm)]
@@ -22,7 +25,9 @@ const contractNames = browserContracts.flatMap(file => {
 // Inspect the actual excluded contracts, rather than treating every server
 // helper containing "SiteAgent" as a dependency on browser schemas.
 const browserContractUse = new RegExp(`\\b(?:${contractNames.join('|')})\\b`
-  + `|['"][^'"]*(?:site-agent-(?:routes|chat)|landing-teams|clients-profile-model|crm-journal|crm-record-watch|github-ci|sentry-webhooks|billing-access)(?:\\.[jt]s)?['"]`);
+  + `|['"][^'"]*(?:site-agent-(?:routes|chat)|landing-teams|clients-profile-model|crm-journal|crm-record-watch|github-ci|sentry-webhooks|billing-access)(?:\\.[jt]s)?['"]`
+  // Short file names need the schemas package in the path: `./shell.js` is an ordinary name elsewhere.
+  + `|['"][^'"]*schemas[^'"]*/(?:shell|composite|shell-directory|agent-list-row|agent-page-tabs|agent-page)(?:\\.[jt]s)?['"]`);
 
 test('server/browser contracts never select native packaging or releases', () => {
   for (const platform of ['linux', 'windows']) for (const release of [false, true]) {

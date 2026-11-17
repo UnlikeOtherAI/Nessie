@@ -35,11 +35,36 @@ const channel = (id: string, label: string) => ({
 
 export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
   const builtIn = params.get('builtin') === '1'
-  const get = async (path: string): Promise<unknown> => {
-    reads.push(path)
+  const answer = async (path: string): Promise<unknown> => {
     const url = new URL(path, location.origin)
     const agentPath = `/api/agents/${AGENT_ID}`
     switch (url.pathname) {
+      case `${agentPath}/page`: {
+        const record = await answer(agentPath) as Record<string, unknown>
+        const page: Record<string, unknown> = { record }
+        const refusals: Record<string, unknown> = {}
+        const members = { documents: 'docs', attention: 'attention', status: 'status',
+          availability: 'availability', mailbox: 'mailbox', publication: 'store', funding: 'model-funding' }
+        for (const [member, suffix] of Object.entries(members)) {
+          if (member === 'documents' && docs === 'loading') {
+            refusals.documents = { status: 503, code: 'INTERNAL_ERROR', message: 'The documents read is unavailable.' }
+            continue
+          }
+          try {
+            const value = await answer(`${agentPath}/${suffix}`)
+            if (value === null && ['mailbox', 'status', 'availability'].includes(member)) {
+              refusals[member] = { status: 404, code: member === 'mailbox' ? 'NOT_FOUND' : 'AGENT_NOT_FOUND',
+                message: member === 'mailbox' ? 'Mailbox not found.' : 'Agent not found' }
+            } else page[member] = value
+          } catch {
+            refusals[member] = { status: 500, code: 'INTERNAL_ERROR', message: 'An unexpected error occurred' }
+          }
+        }
+        return { ...page, refusals }
+      }
+      case `${agentPath}/page/live`:
+        return { status: await answer(`${agentPath}/status`),
+          availability: await answer(`${agentPath}/availability`) }
       case agentPath: {
         const stored = await base.get(path) as Record<string, unknown>
         return {
@@ -117,7 +142,10 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
   }
   return {
     ...base,
-    get,
-    getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
+    get: async (path: string) => { reads.push(path); return answer(path) },
+    getPage: async (path: string) => {
+      reads.push(path)
+      return { data: await answer(path), meta: { hasMore: false } }
+    },
   } as unknown as ApiClient
 }

@@ -60,7 +60,7 @@ export const LocalModelNotice = ({ option, teamAgent = false, enabled = true }: 
     </div> : cliDisclosure || teamShare ? <div className="grid gap-1.5">{cliDisclosure}{teamShare}</div> : null
   const reported = Boolean(option.localInferenceHostId && option.localManifestDigest)
     && Boolean(host) && !withdrawn
-  if (hosts.isLoading || reported) return disclosure
+  if (!enabled || hosts.isLoading || reported) return disclosure
   return <div className="grid gap-3">
     {disclosure}
     <Notice tone="warning">{personalPlan ? t('localInference.personalPlanUnavailable')

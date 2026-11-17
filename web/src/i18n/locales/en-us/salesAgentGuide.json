@@ -38,7 +38,7 @@
       },
       {
         "term": "Outbox tools",
-        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> and <strong>Rewrite Client Messages</strong>. They put messages in the Outbox; none of them sends."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> and <strong>Rewrite Client Messages</strong>. They put messages in the Outbox, read every list in it and rewrite what you send back; none of them sends."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "The team's CRM. See <crm>Contacts and the CRM</crm>.",
       "An email channel or phone number in Clients that the messages will leave from. See <channels>Customer channels</channels>.",
       "An organization owner or admin to hand, for the tools that only they can grant."
+    ]
+  },
+  "hire": {
+    "title": "Or hire the Sales Director",
+    "text": [
+      "Instead of creating your own agent in the next step, you can hire the <strong>Sales Director</strong> that Nessie provides. It follows Nessie’s sales method, which it reads at the start of every task. It becomes an ordinary shared agent of your team, and you can change it."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Agent Store</strong> and, under <strong>Provided by Nessie</strong>, press <strong>Hire</strong> on the <strong>Sales Director</strong> card.",
+      "On its page, work through <strong>Getting started</strong>: add it to a project’s conversation, give it a role on a Clients channel, let it run research and let it read client records. Each row opens the place where that is set.",
+      "Then give it the list in Docs and the job, as in the steps below."
+    ],
+    "after": [
+      "Until Nessie has published the sales method, the card says the Sales Director is not available yet, and it cannot be hired. More on hiring and each row: <hire>Hire an agent Nessie provides</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Open <strong>Admin</strong> › <strong>Clients</strong> and the email channel or phone number the messages will leave from.",
       "Under <strong>Agents</strong>, press <strong>Choose an agent</strong> and pick it. On an email channel choose <strong>On request</strong>: “Reads and drafts when asked. Review the email and press Send yourself.” On other channels the same role is called <strong>Helps when asked</strong>.",
       "Press <strong>Add agent</strong>. Keep any agent that already answers the channel; this one only helps when asked.",
-      "On the agent's <strong>Access</strong> tab, search the tools for <strong>client</strong> and check that <strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> and <strong>Rewrite Client Messages</strong> are on."
+      "On the agent’s <strong>Access</strong> tab, search the tools for <strong>client</strong> and check that <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> and <strong>Rewrite Client Messages</strong> are on."
     ],
     "after": [
       "The tools and the channel are two separate steps. With the tools on but the agent not on the channel, it has nowhere to prepare messages from.",
@@ -151,7 +165,7 @@
       "Edit the words if you like, then send it, schedule it, or leave it for the person who answers that channel."
     ],
     "after": [
-      "Words wrong? <strong>Send back to agent…</strong> with a note. The agent reads it with <strong>Read Sent-Back Messages</strong> and returns a rewrite marked <strong>Rewritten</strong>.",
+      "Words wrong? <strong>Send back to agent…</strong> with a note. The agent reads it with <strong>Read The Outbox</strong> and returns a rewrite marked <strong>Rewritten</strong>.",
       "Evidence wrong, such as the wrong row or the wrong company? A rewrite changes only the subject, the text and the reason, not the evidence. Press <strong>Skip</strong>, tell the agent what was wrong, and ask it to prepare a replacement as a new request, saying in its reason which message it replaces. The old request already holds that address and will not take it twice. A skipped message stays under <strong>Skipped</strong>; it is set aside, not deleted."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Good to know",
     "items": [
-      "Preparing sends nothing. Only a person who can answer on that channel can send its messages.",
+      "Preparing sends nothing. Everyone in the team can read the Outbox, but only a person who can answer on that channel can send its messages.",
       "<strong>Check access</strong> on the agent's <strong>Access</strong> tab says in plain words what it can reach and why.",
       "The agent's research runs on its model and uses your team's credits, unless its model runs on a computer of yours: see <localModels>AI models on your own computers</localModels>.",
-      "Outbox messages are for one person each. To send the same message to a whole list, use an outreach batch: see <outreach>Outreach and the Outbox</outreach>."
+      "Outbox messages are for one person each. To send the same message to a whole list, use an outreach batch: see <outreach>Outreach and the Outbox</outreach>.",
+      "The agent reads the Outbox of its channels in every list, including what was sent, whether it arrived and whether the customer wrote back. Its scheduled work can read Clients too, so a weekly review needs nobody present.",
+      "The Outbox holds email and text messages. A first message to a business on Facebook or Instagram goes from the team’s browser instead, while you are with the agent in the project’s conversation. The agent shows you the account and the exact words and sends only after you agree. Nessie does not ask again before it sends, so read the words before you agree. It sends one message at a time, never in bulk or on a schedule. The team’s browser needs a grant from an owner or admin: see <browsers>Agents with browsers</browsers>."
     ]
   }
 }

@@ -29,7 +29,7 @@
       "Sous <strong>Personnalisez-le</strong>, choisissez la couleur, l’icône, le coin, le texte du bouton et le message d’accueil.",
       "Ouvrez <strong>Langues et traductions</strong>. Choisissez <strong>Dans Nessie</strong> pour saisir les traductions par langue, y compris les libellés et messages du formulaire, ou <strong>Sur mon site</strong> pour associer vos clés existantes. L’exemple de connexion explique à votre développeur comment relier le traducteur du site. La langue automatique suit d’abord la page, puis le navigateur ; les traductions manquantes utilisent la langue de secours ou le texte intégré.",
       "Sous <strong>Avant qu’ils n’écrivent</strong>, décidez si vous demandez un nom et un e-mail, et si les visiteurs doivent accepter vos conditions.",
-      "Sous <strong>Qui répond</strong>, ajoutez les personnes qui répondent et, sous <strong>Réponses à partir de ces dossiers</strong>, les dossiers de Documents à partir desquels l’agent peut répondre. Sans dossier, chaque chat revient à votre équipe.",
+      "Sous <strong>Qui répond</strong>, ajoutez les personnes qui répondent, choisissez l’agent qui répond aux visiteurs et, sous <strong>Réponses à partir de ces dossiers</strong>, les dossiers de Documents à partir desquels il peut répondre. Les instructions de l’agent pour ce chat se règlent là aussi. Sans dossier, chaque chat revient à votre équipe.",
       "Sous <strong>Assurez la sécurité</strong>, ajoutez votre site sous <strong>Sites web autorisés</strong> et définissez le nombre de réponses automatiques qu’il peut envoyer par jour.",
       "Sous <strong>Installez-le sur votre site web</strong>, appuyez sur <strong>Copier le code</strong> et collez la ligne dans votre site, juste avant la balise de fermeture du corps de page."
     ],
@@ -37,7 +37,8 @@
       "La page affiche <strong>En ligne sur …</strong> une fois que la bulle se charge sur votre site. Les messages arrivent dans la boîte de réception Clients.",
       "Sous <strong>Afficher sur</strong>, choisissez Mobile, Tablette et/ou Ordinateur. Les trois options sont cochées au départ ; décochez-les toutes pour masquer le chat partout. Le choix suit la largeur du navigateur : mobile sous 768 px, tablette de 768 à 1023 px, ordinateur à partir de 1024 px. L’aperçu du design reste visible.",
       "Tout ce qui est modifié sur la page de conception est enregistré au fur et à mesure. Pour modifier le chat plus tard, ouvrez-le depuis <strong>Canaux</strong>, ou appuyez sur <strong>Paramètres du canal</strong> dans la boîte de réception lorsqu'elle n'affiche que ce chat.",
-      "Pour retirer la bulle de votre site, désactivez <strong>Afficher sur votre site</strong> dans <strong>Installez-le sur votre site web</strong>. Elle disparaît en quelques minutes, et ses conversations restent dans la boîte de réception."
+      "Pour retirer la bulle de votre site, désactivez <strong>Afficher sur votre site</strong> dans <strong>Installez-le sur votre site web</strong>. Elle disparaît en quelques minutes, et ses conversations restent dans la boîte de réception.",
+      "Tant qu’aucun agent ne répond aux visiteurs, l’état de la page indique <strong>Aucun agent ne répond encore aux visiteurs</strong>, et votre équipe répond à chaque chat dans la boîte de réception."
     ],
     "figure": {
       "alt": "La page de conception du chat de site web, avec les étapes à gauche et un aperçu en direct de la bulle de chat et du panneau à droite.",
@@ -79,12 +80,30 @@
     "title": "Choisir qui répond",
     "text": [
       "Sur la page d’un canal, <strong>Qui peut répondre</strong> liste les personnes : un <strong>Répondant</strong> lit et répond, un <strong>Gestionnaire</strong> décide en plus qui a accès et comment le canal est configuré. Appuyez sur <strong>Ajouter une personne</strong>, choisissez un <strong>Rôle</strong> et appuyez sur <strong>Ajouter l’accès</strong>.",
-      "Sous <strong>Agents</strong>, appuyez sur <strong>Choisir un agent</strong>, choisissez son rôle et appuyez sur <strong>Ajouter l’agent</strong>. Un agent par canal rédige ou répond. Tout membre de l’équipe peut à tout moment reprendre une conversation qui lui est confiée."
+      "Sous <strong>Agents</strong>, appuyez sur <strong>Choisir un agent</strong>, choisissez son rôle et appuyez sur <strong>Ajouter l’agent</strong>. Un agent par canal rédige ou répond. Tout membre de l’équipe peut à tout moment reprendre une conversation qui lui est confiée.",
+      "Tout agent d’un canal peut le lire : les conversations du canal, ses messages dans chaque liste de la Boîte d’envoi, y compris les messages envoyés, et ses lots de prospection. Il les lit quand on le lui demande et dans son travail planifié.",
+      "Quand personne sur le canal ne rédige ni ne répond, le sélecteur d’agent propose <strong>Ou embauchez le directeur commercial proposé par Nessie</strong>. Voir <hire>Embaucher un agent fourni par Nessie</hire>."
     ],
     "figure": {
       "alt": "La section Agents de la page d’un canal, avec un agent réglé sur la réponse automatique et les trois rôles au choix.",
       "caption": "Chaque agent d’un canal a un seul rôle, depuis l’aide sur demande jusqu’à la réponse automatique."
     }
+  },
+  "instructions": {
+    "title": "Dire à l’agent comment répondre sur ce canal",
+    "text": [
+      "Un agent qui rédige ou répond sur un canal a une zone sous son rôle : <strong>Instructions pour les réponses aux clients sur ce canal</strong>. Écrivez-y ce qui ne vaut que pour ce canal, comme le ton, ce qu’il faut proposer et quand passer la main. Les instructions propres de l’agent s’appliquent toujours."
+    ],
+    "steps": [
+      "Ouvrez la page du canal et trouvez l’agent sous <strong>Agents</strong>. Sur un chat de site web, il se trouve à l’étape <strong>Qui répond</strong>.",
+      "Donnez-lui <strong>Brouillons à approuver</strong> ou <strong>Répond automatiquement</strong>, ou <strong>Brouillon</strong> pour l’e-mail. La zone apparaît sous le rôle.",
+      "Écrivez les instructions. Elles s’enregistrent au fur et à mesure."
+    ],
+    "after": [
+      "L’agent les reçoit chaque fois qu’un message de client arrive sur ce canal, séparées de ce que le client a écrit. Elles ne lui parviennent nulle part ailleurs.",
+      "Elles peuvent compter jusqu’à 4 000 caractères. Videz la zone pour les supprimer.",
+      "L’onglet <strong>Accès</strong> de l’agent, sous <strong>Canaux Clients</strong>, liste chaque canal sur lequel il se trouve et indique s’il y a des instructions."
+    ]
   },
   "services": {
     "title": "Laisser les clients demander des choses",

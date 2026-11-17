@@ -6,6 +6,7 @@
 export const agentKeys = {
   identities: ['agents', 'identities'] as const,
   all: ['agents'] as const,
+  lists: ['agents', 'list'] as const,
   list: (generation: string) => ['agents', 'list', generation] as const,
   retiredIdentities: ['agents', 'retired-identities'] as const,
   retired: (generation: string | null) => ['agents', 'retired-identities', generation] as const,
@@ -15,6 +16,10 @@ export const agentKeys = {
   allScopes: ['agents', 'all'] as const,
   detail: (agentId?: string, contentScope: string | null = null) =>
     ['agents', agentId, 'detail', contentScope] as const,
+  page: (agentId?: string, contentScope: string | null = null) =>
+    ['agents', agentId, 'page', contentScope] as const,
+  live: (agentId?: string, contentScope: string | null = null) =>
+    ['agents', agentId, 'live', contentScope] as const,
   menu: (scope: 'visible' | 'all') => scope === 'all'
     ? ['agents', 'all', 'menu'] as const : ['agents', 'menu'] as const,
   activity: (agentId?: string) => ['agents', agentId, 'activity'] as const,

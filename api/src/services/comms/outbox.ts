@@ -1,7 +1,9 @@
+import { clientsWritersEnabled } from '@nessie/config'
 import type { AuthorizedActionContext, OutboxItem, OutboxItemSchedule, OutboxItemUpdate } from '@nessie/schemas'
 import {
   claimOutboxItemForSend,
   loadOutboxItem,
+  outboxAnswerableItems,
   OutboxError,
   outboxItemPeople,
   outboxItemView,
@@ -49,11 +51,13 @@ export const outboxItemViews = async (
   deps: Pick<OutboxDeps, 'personDisplays' | 'prisma'>, actor: AuthorizedActionContext, scope: OutboxScope,
   rows: readonly OutboxItemRow[],
 ): Promise<OutboxItem[]> => {
-  const [sendable, names] = await Promise.all([
+  const [sendable, answerable, names] = await Promise.all([
     outboxSendableEndpoints(deps.prisma, scope, rows.map((row) => row.endpointId)),
+    outboxAnswerableItems(deps.prisma, scope, rows.map((row) => row.id)),
     personNames(deps, actor, scope, outboxItemPeople(rows)),
   ])
-  return rows.map((row) => outboxItemView(row, { names, sendable }))
+  const emitCanChange = clientsWritersEnabled()
+  return rows.map((row) => outboxItemView(row, { answerable, names, sendable, emitCanChange }))
 }
 
 export const readOutboxItem = async (

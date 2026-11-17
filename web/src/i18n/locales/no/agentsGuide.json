@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — gjenoppbygger og fører en bedrifts regnskap fra de faktiske postene, som utkast eller fullt ut.",
       "<strong>Wireframe Designer</strong> — redigerer klikkbare wireframes.",
       "<strong>App Release Agent</strong> — Overtar en eksisterende prosess for apputgivelser eller hjelper med å opprette en. Åpne den fra agentlisten. Velg selvstendige rettelser eller din endelige godkjenning ved første bruk. Koble til nødvendige kontoer og datamaskiner. Agenten kontrollerer utgivelsesnotater, skjermbilder, beskrivelser og API-kompatibilitet og følger avtalt tidsplan og publiseringstillatelser. Utløpt tilgang kan kreve ny innlogging."
-    ]
+    ],
+    "hire": "<strong>Agenter til ansettelse</strong> har også en hylle <strong>Levert av Nessie</strong> med agenter teamet ditt kan ansette, for eksempel <strong>Salgssjefen</strong>. En ansatt agent er ikke innebygd: Den kommer inn i teamet ditt som en vanlig delt agent som du kan endre. Se <hire>Ansett en agent som Nessie leverer</hire>."
   },
   "designer": {
     "title": "Ansett en agent med HR-sjefen",
@@ -54,24 +55,37 @@
     ],
     "note": "Innebygde verktøy er på til du slår dem av; tilkoblede apper og beskyttede verktøy er av fra start."
   },
-  "hireFromStore": {
-    "title": "Ansett en ferdig agent",
-    "intro": "Agenter til ansettelse har ferdige agenter som team har publisert. Å ansette en går raskere enn å beskrive jobben fra bunnen av.",
+  "hire": {
+    "title": "Ansett en agent som Nessie leverer",
+    "intro": "Nessie leverer agenter laget for én jobb. Den første er <strong>Salgssjefen</strong>: Den finner arbeid til virksomheten og hjelper til med å vinne det, etter Nessies salgsmetode. Når du ansetter den, kommer den inn i teamet ditt som en delt agent som du eier. Du endrer instruksjonene, modellen og verktøyene som på enhver agent du har laget selv.",
     "steps": [
-      "Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agenter til ansettelse</strong> og finn en agent som passer til jobben.",
-      "Åpne den for å lese hva den gjør. <strong>Dette følger med</strong> viser instruksjonene, dokumentene og tidsplanene, og <strong>Dette ber den om</strong> viser tilgangen og appene den fortsatt trenger.",
-      "Trykk på <strong>Ansett meg</strong>.",
-      "Velg hvem den jobber for: <strong>Bare meg</strong> eller <strong>Hele teamet</strong>. Det kan ikke endres etter ansettelsen.",
-      "Velg <strong>Modell</strong>, og trykk deretter på <strong>Ansett</strong>."
+      "Bruk teamvelgeren til å velge teamet agenten skal jobbe for.",
+      "Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agenter til ansettelse</strong>. Et søk etter “salg” der viser også kortet.",
+      "Trykk på <strong>Ansett</strong> på kortet <strong>Salgssjef</strong>. Agentens side åpnes, med en liste <strong>Kom i gang</strong> på fanen <strong>Om</strong>.",
+      "Gå gjennom listen. Hver rad åpner stedet der trinnet settes."
     ],
-    "result": "Agenten kommer som din egen kopi, uten historikk og med tidsplanene slått av. Den kan fortsatt trenge tilgang eller en tilkoblet app; siden dens viser hva som mangler.",
-    "headOfHr": "Du kan også fortelle HR-sjefen hva du trenger. Den kan søke i Agenter til ansettelse og ansette en agent for deg i samtalen."
+    "doorway": "Du kan også starte fra en Clients-kanal. Når ingen på en kanal utarbeider utkast eller svarer, tilbyr kanalens agentvelger <strong>Eller ansett den Salgssjefen Nessie leverer</strong>, og det gjør også trinnet <strong>Hvem svarer</strong> i en nettsidechat. Etter ansettelsen kommer du tilbake til kanalen med Salgssjefen valgt. Velg rollen og trykk på <strong>Legg til agent</strong>.",
+    "rowsIntro": "Hva hver rad i <strong>Kom i gang</strong> betyr:",
+    "rows": [
+      "<strong>Legg den til i et prosjekts samtale, så teamet kan gi den arbeid</strong> — teamet ditt gir Salgssjefen arbeid i et prosjekts samtale. En eier eller administrator i organisasjonen legger den til der.",
+      "<strong>Gi den en rolle på en Clients-kanal</strong> — med en rolle på en kanal leser den kanalen, og med en rolle som utarbeider utkast eller svarer, svarer den kunder der. En leder av kanalen gir rollen. Når raden sier at rollen må fornyes, åpner du kanalen og fornyer den.",
+      "<strong>La den gjøre research</strong> — lar den undersøke selskaper og markeder. En eier eller administrator i organisasjonen tillater det på siden til forskningstjenesten. Er research ikke slått på for teamet, sier raden at du først må slå den på.",
+      "<strong>Koble til teamets kundeposter</strong> — teamet velger hvor kundepostene lagres. Vises til valget er gjort.",
+      "<strong>La denne agenten lese kundeposter</strong> — slår på verktøyet som leser kundeposter. En eier eller administrator i organisasjonen gjør det; raden åpner bryteren under agentens Tilgang."
+    ],
+    "rowsAfter": "En rad du ikke kan gjøre selv, sier hvem som kan, og har ingen lenke. Når alle radene er ferdige, erstattes listen av én linje: <strong>Klar.</strong> <strong>Åpne prosjektsamtalen for å gi den arbeid.</strong>",
+    "notes": [
+      "Til Nessie har publisert salgsmetoden Salgssjefen jobber etter, står det på kortet <strong>Salgssjefen er ikke tilgjengelig ennå. Nessie må først publisere salgsmetoden sin.</strong> Den kan ikke ansettes før det.",
+      "Et team har én Salgssjef. Når den er ansatt, står det <strong>I dette teamet</strong> på kortet, og kortet åpner den. Hvis en annen agent i teamet allerede har navnet, gir du den agenten nytt navn og ansetter på nytt.",
+      "Å ansette slår ikke på noe beskyttet verktøy. Research, kundeposter, en nettleser og resten gis av de personene som alltid gir dem.",
+      "Den leser salgsmetoden sin i starten av hver oppgave. Trekkes metoden tilbake, kan den ikke starte en oppgave før den er publisert igjen."
+    ]
   },
   "page": {
     "title": "Agentens side",
     "intro": "Alt om én agent ligger på siden, i seks faner. Den som administrerer agenten redigerer på stedet, og hver endring lagres med en gang; alle andre ser de samme fanene skrivebeskyttet.",
     "items": [
-      "<strong>Om</strong> — det som krever oppmerksomhet, navn og kort beskrivelse, instruksjonene, modellen og hvor den jobber.",
+      "<strong>Om</strong> — det som krever oppmerksomhet, navn og kort beskrivelse, instruksjonene, modellen og hvor den jobber. En agent som er ansatt fra <strong>Levert av Nessie</strong>, viser også <strong>Kom i gang</strong> her.",
       "<strong>Ferdigheter</strong> — ferdighetene som styrer hvordan den jobber.",
       "<strong>Gjøremål</strong> — gjenbrukbare sjekklister den arbeider seg gjennom, når gjøremål er på.",
       "<strong>Underagenter</strong> — spesialistene den kan gi arbeid til.",
@@ -93,6 +107,15 @@
       "Hold hemmeligheter utenfor instruksjoner og dokumenter: alle som kan lese agentens dokumenter, kan lese dem."
     ]
   },
+  "skills": {
+    "title": "Gi den skills",
+    "intro": "En skill er et publisert sett med instruksjoner for én type jobb, for eksempel Nessies salgsmetode. Agentens fane <strong>Skills</strong> lister skillene den kan bruke, hver med to brytere.",
+    "items": [
+      "<strong>… kan bruke denne</strong>, med agentens navn — agenten vet at skillen finnes og åpner den når en oppgave trenger den.",
+      "<strong>Les den i starten av hver oppgave</strong> — agenten får hovedsiden til skillen i starten av hver oppgave. En skill kan ha flere sider. Agenten får vite navnene deres og leser en side bare når oppgaven trenger den."
+    ],
+    "note": "En skill som leses i starten av hver oppgave, bør altså ha det alle oppgaver trenger på hovedsiden. Trekkes en skill som er satt til å leses i starten av hver oppgave, tilbake, kan ikke agenten starte en oppgave før den er publisert igjen."
+  },
   "access": {
     "title": "Velg hva den kan bruke",
     "intro": "Åpne agentens fane <strong>Avansert</strong> og velg <strong>Tilgang</strong>. Hver bryter lagres når du trykker på den, og en seksjons egen bryter slår hele seksjonen av eller på.",
@@ -102,7 +125,8 @@
       "<strong>Kodingsøkter</strong> — separate tillatelser for å lese og styre økter. Å slå på en tillatelse gjør ikke en operasjon som ikke støttes, tilgjengelig.",
       "<strong>Skybrowser</strong> — lar agenten bruke nettsteder i teamets nettleser. En eier eller administrator i organisasjonen slår den på. Se <browsers>agenter med nettlesere</browsers>.",
       "<strong>E-post</strong> — gir agenten en egen e-postadresse.",
-      "<strong>Maskiner, apper og forskning</strong> — hvilke maskiner den kan jobbe på, velges på hver maskins fane <strong>Agenter</strong>, hvilke tilkoblede apper på hver apps <strong>Agenter med tilgang</strong>, og forskning på forskningstjenestens side. Hver linje lenker dit."
+      "<strong>Maskiner, apper og forskning</strong> — hvilke maskiner den kan jobbe på, velges på hver maskins fane <strong>Agenter</strong>, hvilke tilkoblede apper på hver apps <strong>Agenter med tilgang</strong>, og forskning på forskningstjenestens side. Hver linje lenker dit.",
+      "<strong>Clients-kanaler</strong> — hver Clients-kanal agenten er på i dette teamet: typen, agentens rolle der, om agenten har instruksjoner for den, og for en nettsidechat mappene den svarer fra og dagens automatiske svar. Hver rad åpner kanalens side, der rollen og instruksjonene endres. Delen sier også: “Når denne agenten svarer besøkende på nettsiden, kan den bare bruke de valgte svarmappene og verktøyene for kundesvar.”"
     ],
     "check": "<strong>Kontroller tilgang</strong> forklarer med enkle ord hva agenten kan nå, og hvorfor.",
     "protected": "Skynettleser, prosjekter og andre beskyttede verktøy er det en eier eller administrator i organisasjonen som gir tilgang til.",
@@ -236,7 +260,7 @@
   "words": {
     "title": "Hva ordene betyr",
     "items": [
-      "<strong>Levert av Nessie</strong> — en innebygd agent. Du kan lese siden, men oppsettet endres bare når Nessie oppdateres.",
+      "<strong>Levert av Nessie</strong> — på en agent: en innebygd agent. Du kan lese siden, men oppsettet endres bare når Nessie oppdateres. I Agenter til ansettelse: hyllen med agenter teamet ditt kan ansette, og som da blir teamets egne.",
       "<strong>Bare meg</strong> / <strong>Hele teamet</strong> — hvem agenten jobber for.",
       "<strong>Eid av deg</strong> / <strong>Eid av teamet</strong> — hvem som kan endre den.",
       "<strong>Hjelper</strong> — en midlertidig agent en annen agent startet for en del av arbeidet sitt.",
@@ -251,5 +275,18 @@
       "Hver e-post en agent skriver, venter på at en person trykker på <strong>Send</strong>.",
       "For å snakke med agenter, styre arbeidet deres og svare på det de spør om, se <conversations>å jobbe med en agent</conversations>."
     ]
+  },
+  "hireFromStore": {
+    "title": "Ansett en ferdig agent",
+    "intro": "Agenter til ansettelse har ferdige agenter som team har publisert. Å ansette en går raskere enn å beskrive jobben fra bunnen av.",
+    "steps": [
+      "Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agenter til ansettelse</strong> og finn en agent som passer til jobben.",
+      "Åpne den for å lese hva den gjør. <strong>Dette følger med</strong> viser instruksjonene, dokumentene og tidsplanene, og <strong>Dette ber den om</strong> viser tilgangen og appene den fortsatt trenger.",
+      "Trykk på <strong>Ansett meg</strong>.",
+      "Velg hvem den jobber for: <strong>Bare meg</strong> eller <strong>Hele teamet</strong>. Det kan ikke endres etter ansettelsen.",
+      "Velg <strong>Modell</strong>, og trykk deretter på <strong>Ansett</strong>."
+    ],
+    "result": "Agenten kommer som din egen kopi, uten historikk og med tidsplanene slått av. Den kan fortsatt trenge tilgang eller en tilkoblet app; siden dens viser hva som mangler.",
+    "headOfHr": "Du kan også fortelle HR-sjefen hva du trenger. Den kan søke i Agenter til ansettelse og ansette en agent for deg i samtalen."
   }
 }

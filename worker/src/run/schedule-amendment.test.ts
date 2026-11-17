@@ -17,7 +17,8 @@ test('amending time to disk space changes the saved prompt and preserves timing,
   const instructions = 'Místo času pošli volné místo na všech počítačích, pls.'
   const result = await runScheduleTaskTool(makeContext(prisma), { id: original.id, instructions })
   const update = prisma.calls['agentTrigger.updateMany']![0] as { data: Record<string, unknown>; where: unknown }
-  assert.deepEqual(update.data, { config: { ...original.config, prompt: instructions } })
+  assert.deepEqual(update.data, { config: { ...original.config, prompt: instructions,
+    taskDisclosure: { basis: [], privateSources: [] } } })
   assert.match(JSON.stringify(update.where), /createdByUserId/)
   assert.ok(JSON.stringify(update.where).includes(JSON.stringify(channelInTeamWhere('team-1')).slice(1, -1)))
   assert.match(result.outputPreview, /Updated scheduled task trigger-1/)
@@ -33,7 +34,8 @@ test('a changed cadence removes obsolete schedule keys but keeps launch provenan
     schedule: { kind: 'recurring', cron: '0 9 * * *', timezone: 'UTC' } })
   const { data } = prisma.calls['agentTrigger.updateMany']![0] as { data: Record<string, unknown> }
   assert.deepEqual(data.config, { prompt: 'check hdd pls', createdViaTool: true, createdByUserId: 'user-1',
-    launchOrigin: original.config.launchOrigin, cron: '0 9 * * *', timezone: 'UTC' })
+    launchOrigin: original.config.launchOrigin, cron: '0 9 * * *', timezone: 'UTC',
+    taskDisclosure: { basis: [], privateSources: [] } })
   assert.equal(data.type, 'scheduled')
   assert.equal((data.nextRunAt as Date).toISOString(), '2026-10-12T09:00:00.000Z')
 })

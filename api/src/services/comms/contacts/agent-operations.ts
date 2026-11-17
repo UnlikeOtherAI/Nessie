@@ -1,11 +1,13 @@
-import { clientTaskAgentProject } from '../client-task-agent-authority.js'
+import { clientTaskAgentProject, clientTaskReadProject } from '../client-task-agent-authority.js'
+import { carriedClientsReader } from '../clients-carried-reader.js'
 import { createClientsManagementOperation } from '../clients-management.js'
 import { createClientTaskService } from '../client-tasks.js'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
-import { parseProjectId, ClientRecordReferenceSchema,
+import { CLIENTS_CARRIED_PERSON_REFUSED, parseProjectId, ClientRecordReferenceSchema,
   type CommsContactAgentRequest, type AuthorizedActionContext } from '@nessie/schemas'
-import { openSecret, sealSecret } from '@nessie/runtime'
-import { prepareCommsAgentEndpointAuthority, teamScope } from '@nessie/team-admin'
+import { CLIENTS_TASKS_READ_TOOL_ID, openSecret, sealSecret } from '@nessie/runtime'
+import { agentHoldsCommsChannelAccess, prepareCommsAgentEndpointAuthority, teamScope,
+  type CommsAgentChannelAccess } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { authorizeUoaRequest } from '../../uoa-request-authorization.js'
@@ -25,18 +27,29 @@ import { confirmCrmMessageSuggestion, decideCrmMessageSuggestion } from '../crm-
 import { enqueueConversationSuggestionReviews, listConversationSuggestions,
   suggestionConversation } from '../crm-message-suggestions.js'
 
+/** The agent's saved role on the channel still stands for this access; a `read` role allows reads only. */
 const savedAgentAccess = async (deps: Pick<RouteDeps, 'prisma' | 'humanAuthority' | 'uoaAssuranceResolver'>, endpointId: string, agentId: string,
-  sponsor: AuthorizedActionContext) => {
+  sponsor: AuthorizedActionContext, access: CommsAgentChannelAccess) => {
   const teamId = sponsor.tenant.teamId ?? sponsor.actionContext.teamId
   if (!teamId) return false
   const authority = await prepareCommsAgentEndpointAuthority(deps.prisma, { endpointId, agentId,
-    organizationId: sponsor.tenant.organizationId, teamId },
+    organizationId: sponsor.tenant.organizationId, teamId, access },
   { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver })
   return authority(deps.prisma)
 }
 
+/** What an operation does on the agent's channels: a read, or a write a `read` role refuses. */
+const READ_OPERATIONS: ReadonlySet<CommsContactAgentRequest['action']['operation']> = new Set([
+  'client_task_search', 'client_task_read', 'client_task_people', 'client_tasks_list',
+  'identity_lookup', 'crm_search', 'affiliation_prepare', 'suggestions_list',
+])
+const operationAccess = (request: CommsContactAgentRequest): CommsAgentChannelAccess =>
+  READ_OPERATIONS.has(request.action.operation) ? 'read' : 'write'
+
 const forbidden = () => new ContactActionError(403, 'CONTACT_AGENT_FORBIDDEN',
   'This agent cannot manage that identity in the selected team.')
+/** The carried person's sign-in no longer authorizes the read: theirs to repair, so the schedule pauses. */
+const carriedRefused = () => new CrmRecordError(403, CLIENTS_CARRIED_PERSON_REFUSED)
 const affiliationPurpose = 'comms.crm.agent-affiliation-confirmation'
 const AffiliationConfirmation = z.object({
   continuation: z.string(), originRunId: z.string().uuid(), sponsorId: z.string().uuid(),
@@ -44,24 +57,25 @@ const AffiliationConfirmation = z.object({
   provider: z.enum(['deepcrm', 'hubspot']), expiresAt: z.number(),
 })
 
-const toolFor = (operation: CommsContactAgentRequest['action']['operation']): string => {
+/** The tools that may send an operation: next-step reads come from `clients_tasks` or `clients_tasks_read`. */
+const toolsFor = (operation: CommsContactAgentRequest['action']['operation']): readonly string[] => {
   switch (operation) {
     case 'client_management': throw new Error('Clients management uses its own live-run admission.')
     case 'client_task_search':
     case 'client_task_read':
     case 'client_task_people':
-    case 'client_tasks_list':
+    case 'client_tasks_list': return ['clients_tasks', CLIENTS_TASKS_READ_TOOL_ID]
     case 'client_task_create':
-    case 'client_task_change': return 'clients_tasks'
-    case 'identity_lookup': return 'clients_identity_lookup'
-    case 'crm_search': return 'clients_identity_crm_search'
-    case 'assign': return 'clients_identity_assign'
-    case 'affiliation_prepare': return 'clients_affiliation_prepare'
-    case 'affiliation_create': return 'clients_affiliation_create'
-    case 'affiliation_confirm': return 'clients_affiliation_confirm'
-    case 'suggestions_list': return 'clients_crm_suggestions'
-    case 'suggestion_decide': return 'clients_crm_suggestion_decide'
-    case 'suggestion_confirm': return 'clients_crm_suggestion_confirm'
+    case 'client_task_change': return ['clients_tasks']
+    case 'identity_lookup': return ['clients_identity_lookup']
+    case 'crm_search': return ['clients_identity_crm_search']
+    case 'assign': return ['clients_identity_assign']
+    case 'affiliation_prepare': return ['clients_affiliation_prepare']
+    case 'affiliation_create': return ['clients_affiliation_create']
+    case 'affiliation_confirm': return ['clients_affiliation_confirm']
+    case 'suggestions_list': return ['clients_crm_suggestions']
+    case 'suggestion_decide': return ['clients_crm_suggestion_decide']
+    case 'suggestion_confirm': return ['clients_crm_suggestion_confirm']
   }
 }
 
@@ -71,11 +85,11 @@ Promise<AuthorizedActionContext> => {
   const teamId = actorContext.tenant.teamId
   const sponsorId = actorContext.actor.actorType === 'user' ? actorContext.actor.actorId
     : actorContext.actionContext.effectiveUserId
-  const toolId = toolFor(request.action.operation)
+  const toolId = actorContext.actionContext.toolId
   if (!teamId || !sponsorId || actorContext.actionContext.agentId !== agentId
     || (actorContext.actor.actorType === 'user' && actorContext.actionContext.effectiveUserId
       && actorContext.actionContext.effectiveUserId !== sponsorId)
-    || actorContext.actionContext.toolId !== toolId) throw forbidden()
+    || !toolId || !toolsFor(request.action.operation).includes(toolId)) throw forbidden()
   const run = await deps.prisma.run.findFirst({
     where: { id: runId, agentId, status: 'running',
       agent: { organizationId: actorContext.tenant.organizationId, teamId, visibility: 'team',
@@ -84,9 +98,13 @@ Promise<AuthorizedActionContext> => {
       userId: true, agentId: true, onBehalfOfUserId: true, role: true, threadId: true,
     } } },
   })
-  if (!run || run.triggerMessage?.role !== 'user' || run.triggerMessage.userId !== sponsorId
-    || run.triggerMessage.agentId || run.triggerMessage.onBehalfOfUserId
-    || run.triggerMessage.threadId !== run.threadId) throw forbidden()
+  if (!run || !run.triggerMessage || run.triggerMessage.threadId !== run.threadId) throw forbidden()
+  const live = run.triggerMessage.role === 'user' && run.triggerMessage.userId === sponsorId
+    && !run.triggerMessage.agentId && !run.triggerMessage.onBehalfOfUserId
+  // A scheduled run reads next steps as the person it carries; their UOA authority is verified below.
+  const carried = !live && toolId === CLIENTS_TASKS_READ_TOOL_ID
+    && await carriedClientsReader(deps, { request, userId: sponsorId, teamId, threadId: run.threadId })
+  if (!live && !carried) throw forbidden()
   const organization = await deps.prisma.organization.findUnique({
     where: { id: actorContext.tenant.organizationId }, select: { externalOrgId: true },
   })
@@ -98,35 +116,34 @@ Promise<AuthorizedActionContext> => {
     if (!uoa || uoa.organizationId !== organization.externalOrgId || uoa.tokenVersion === null) throw forbidden()
     const sponsorUser = await deps.prisma.user.findUnique({ where: { id: sponsorId }, select: { uoaSub: true } })
     if (!sponsorUser?.uoaSub || sponsorUser.uoaSub !== uoa.subject) throw forbidden()
-    const live = await authorizeUoaRequest(organization.externalOrgId, uoa,
+    const authority = await authorizeUoaRequest(organization.externalOrgId, uoa,
       { assuranceResolver: deps.uoaAssuranceResolver })
-    if (live.status !== 'allowed') throw forbidden()
-    roles = live.teamRoles ?? {}
-    role = [live.role]
+    if (authority.status !== 'allowed') throw carried ? carriedRefused() : forbidden()
+    roles = authority.teamRoles ?? {}
+    role = [authority.role]
   }
   const sponsor: AuthorizedActionContext = {
     ...actorContext,
     actor: { actorType: 'user', actorId: sponsorId, ...(role ? { roles: role } : {}) },
     actionContext: { ...actorContext.actionContext, ...(roles ? { uoaTeamRoles: roles } : {}) },
   }
-  if (!(await visibleCommsTeamIds(deps.prisma, sponsor)).includes(teamId)) throw forbidden()
+  if (!(await visibleCommsTeamIds(deps.prisma, sponsor)).includes(teamId)) {
+    throw carried ? carriedRefused() : forbidden()
+  }
   if (toolId === 'clients_tasks') {
     const projectId = await clientTaskAgentProject(deps.prisma, request, sponsor, run.threadId)
     if (!projectId) throw forbidden()
     return { ...sponsor, tenant: { ...sponsor.tenant, projectId: parseProjectId(projectId) } }
   }
-  const agentChannels = await deps.prisma.commsEndpointAgentAccess.findMany({ where: {
-    agentId, organizationId: sponsor.tenant.organizationId,
-    endpoint: { teamId, status: { not: 'disconnected' } },
-  }, select: { endpointId: true, grantedByUserId: true,
-    endpoint: { select: { provider: true } } } })
-  let activeChannel = false
-  for (const channel of agentChannels) {
-    if (!await savedAgentAccess(deps, channel.endpointId, agentId, sponsor)) continue
-    activeChannel = true
-    break
+  // Every other tool needs a Clients channel row that still stands for what the operation does.
+  if (!await agentHoldsCommsChannelAccess(deps.prisma, { organizationId: sponsor.tenant.organizationId, teamId,
+    agentId, access: operationAccess(request) },
+  { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver })) throw forbidden()
+  if (toolId === CLIENTS_TASKS_READ_TOOL_ID) {
+    const projectId = await clientTaskReadProject(deps.prisma, request, sponsor, run.threadId)
+    if (!projectId) throw forbidden()
+    return { ...sponsor, tenant: { ...sponsor.tenant, projectId: parseProjectId(projectId) } }
   }
-  if (!activeChannel) throw forbidden()
   return sponsor
 }
 
@@ -142,7 +159,8 @@ const authorizedAgentEndpoints = async (deps: RouteDeps,
       teamId: sponsor.tenant.teamId, status: { not: 'disconnected' } },
       select: { provider: true },
     })
-    if (!current || !await savedAgentAccess(deps, endpoint.id, request.agentId, sponsor)) return false
+    if (!current || !await savedAgentAccess(deps, endpoint.id, request.agentId, sponsor,
+      operationAccess(request))) return false
   }
   return true
 }
@@ -161,7 +179,7 @@ const authorizedAgentConversation = async (deps: RouteDeps,
     const endpoint = link.stream.endpoint
     if (endpoint.organizationId !== sponsor.tenant.organizationId
       || endpoint.teamId !== sponsor.tenant.teamId || endpoint.status === 'disconnected') return false
-    if (!await savedAgentAccess(deps, endpoint.id, request.agentId, sponsor)) return false
+    if (!await savedAgentAccess(deps, endpoint.id, request.agentId, sponsor, operationAccess(request))) return false
   }
   return true
 }

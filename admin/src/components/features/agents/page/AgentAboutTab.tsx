@@ -16,6 +16,7 @@ import { Skeleton } from '../../../primitives/Skeleton'
 import { Disclosure } from '../../../shared/Disclosure'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { AgentStoreSection } from '../../agent-store/AgentStoreSection'
+import { RecruitSetupList } from '../../recruits/RecruitSetupList'
 import { PrivateAgentHomeLink } from '../PrivateAgentHomeLink'
 import { CapabilitySection, capabilityIsModelField } from '../setup/CapabilitySection'
 import type { AgentPageView } from './agent-page-tabs'
@@ -227,9 +228,11 @@ const ModelSection = ({
   return (
     <Section className="agent-form-terse" title={<span id={MODEL_SECTION_ID}>{t('config.model')}</span>}>
       {readOnly ? (
-        <AgentModelFields agentId={agent.id} form={form} includeOptions={false} readOnly={readOnly} />
+        <AgentModelFields agentId={agent.id} form={form} includeOptions={false}
+          localNoticeEnabled={optionsOpen} readOnly={readOnly} />
       ) : (
-        <CapabilitySection agentId={agent.id} form={form} onOpenAdvanced={() => setOptionsOpen(true)} />
+        <CapabilitySection agentId={agent.id} form={form} localNoticeEnabled={optionsOpen}
+          onOpenAdvanced={() => setOptionsOpen(true)} />
       )}
       <Disclosure
         data-testid="agent-model-more"
@@ -346,6 +349,7 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, documents, form, onSele
       <AgentSaveLine form={form} />
       {builtIn ? <BuiltInAgentNote agent={agent} /> : null}
       <AttentionItems agent={agent} builtIn={builtIn} form={form} onSelectView={onSelectView} />
+      {builtIn ? null : <RecruitSetupList agentId={agent.id} />}
       {agent.parentAgentId ? <HelperOf agent={agent} /> : null}
 
       {/* Its name and description head every tab; only somebody who may change them gets the fields. */}

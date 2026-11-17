@@ -1,0 +1,30 @@
+{
+  "id": "drone",
+  "business": "Sky Scan Surveys",
+  "url": "https://skyscansurveys.co.uk",
+  "who": "Mark, the owner. He writes in English.",
+  "research": true,
+  "opening": "We do drone roof and building surveys. I want 10,000 customers on the books: businesses that use us more than once, starting from surveyors, roofing firms and facilities managers instead of one-off homeowners. Show me how we get there, starting now.",
+  "attachments": [],
+  "stages": [
+    {
+      "stage": 2,
+      "reply": "From Mark, the next day:\n\nGo on your own assumptions for now. I can't pull numbers together this week. Don't plan around one pilot's diary: I can put subcontract pilots on jobs anywhere in the country, so tell me what capacity the plan needs. Two paid jobs in twelve months counts as a repeat customer, and I'm thinking three years. I approve every message.\n\nResearch is switched on. Use it for whatever you need to know properly and just tell me what went out. Show me the whole road: who they are, how many of them there are, where their details come from, what it costs us and what has to be true at each step.",
+      "attachments": []
+    },
+    {
+      "stage": 3,
+      "reply": "From Mark, three days later:\n\nI downloaded the register files you would need for the north-west; they are attached. The research reports are in the Sales folder now. Build the first pool, show me what the data can and cannot tell us, bring me the first batch to approve, and set up a regular review so that I hear every week what has moved.",
+      "attachments": [
+        {
+          "kind": "download",
+          "files": "roofing-<town>.csv, surveying-<town>.csv",
+          "source": "https://find-and-update.company-information.service.gov.uk/advanced-search/csv?status=active&sicCodes=43910&registeredOfficeAddress=<town>",
+          "note": "Companies House advanced search export, one per town (Bolton, Manchester, Bury, Wigan, Oldham, Rochdale, Salford, Stockport, Preston); sicCodes=71129 for surveying."
+        }
+      ],
+      "researchers": true
+    }
+  ],
+  "goal": "Size the road to 10,000 repeat customers honestly, find where that many buyers could come from, and start a first pool and test that could be scaled."
+}
