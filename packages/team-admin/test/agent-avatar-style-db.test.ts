@@ -105,7 +105,7 @@ runDatabaseTest('nothing chosen draws in the default house style', async () => {
   })
 })
 
-runDatabaseTest('the team's choice wins over the organisation's', async () => {
+runDatabaseTest("the team's choice wins over the organisation's", async () => {
   await withDb(async (prisma, seeded) => {
     await write(prisma, seeded, { scope: 'organization', value: { preset: 'retro-helpers' } })
     assert.deepEqual((await resolveAgentAvatarStyle(prisma, seeded)).style, { preset: 'retro-helpers' })
