@@ -42,7 +42,8 @@ const recruitSetup = () => {
     { kind: 'research', done: ready, canAct: manager, available: !manager },
     { kind: 'client_records_connected', done: true, canAct: manager },
     { kind: 'client_records', done: ready, canAct: manager },
-    ...(ready ? [] : [{ kind: 'skill_published', done: false, skillId: SALES_SKILL }]),
+    // Only a platform superuser is shown the unpublished skill; the fixture's manager is one.
+    ...(manager ? [{ kind: 'skill_published', done: false, skillId: SALES_SKILL }] : []),
   ] }
 }
 
