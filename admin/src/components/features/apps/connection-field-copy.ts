@@ -33,9 +33,11 @@ const errorsFor = (
   fields: readonly ConnectionField[],
   issues: readonly ConnectionFieldIssue[],
   appName: string,
-): Record<string, string> => Object.fromEntries(issues.map((issue) => [
-  issue.key, issueText(fields.find((field) => field.key === issue.key), issue, appName),
-]))
+): Record<string, string> => Object.fromEntries(issues
+  // An address another connection already holds is one fact about every field: said once, under the first.
+  .filter((issue, index) => issue.code !== 'different'
+    || issues.findIndex((other) => other.code === 'different') === index)
+  .map((issue) => [issue.key, issueText(fields.find((field) => field.key === issue.key), issue, appName)]))
 
 /** Check the typed values before sending them; the server checks them again. */
 export const checkConnectionFields = (
