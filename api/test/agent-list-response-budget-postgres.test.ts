@@ -60,7 +60,7 @@ databaseTest('the complete row response includes owner sources and page availabi
       humanAuthority: undefined as HumanAuthorityAdmission | undefined, requireActorContext: () => actor }
     registerAgentIndexRoutes(app, deps as unknown as RouteDeps)
     const overBudget: string[] = []
-    const measure = async (mode: 'ordinary' | 'mixed' | 'configured' | 'hosted', limit: number) => {
+    const measure = async (mode: 'ordinary' | 'mixed' | 'configured' | 'hosted' | 'hosted-paused', limit: number) => {
       if (mode === 'configured' || mode === 'hosted') await prisma.localInferenceHost.updateMany({
         where: { organizationId: org.id }, data: { lastSeenAt: new Date(), inventoryObservedAt: new Date() } })
       await flush(); queries = 0
@@ -76,12 +76,15 @@ databaseTest('the complete row response includes owner sources and page availabi
         assert.ok(rows.every(row => (row.owner as { avatarSource: string }).avatarSource === 'none'))
       } else if (mode === 'mixed') {
         assert.ok(rows[0]?.availability, 'a built-in availability arrives with its row')
+      } else if (mode === 'hosted-paused') {
+        assert.ok(rows.every(row => (row.availability as { reason: string }).reason === 'paused'))
       } else {
         assert.ok(rows.every(row => (row.availability as { availability: string }).availability === 'online'),
           'every configured local row has its current availability')
       }
       console.log(`agents endpoint: ${mode}, ${limit} rows, ${queries} database queries, ${uoaCalls - beforeUoa} UOA calls`)
       if (mode === 'hosted') assert.equal(queries, 6, 'hosted configured rows include both live authority source reads')
+      if (mode === 'hosted-paused') assert.equal(queries, 4, 'paused rows need no original-owner authority reads')
       if (queries > 6) overBudget.push(`${mode}: ${limit} rows, ${queries} queries`)
     }
     for (const mode of ['ordinary', 'mixed'] as const) for (const limit of [1, 25, 100]) await measure(mode, limit)
@@ -172,7 +175,14 @@ databaseTest('the complete row response includes owner sources and page availabi
       actionContext: { ...actor.actionContext, uoaIdentity: identity } })
     assert.ok(admitted.actorContext)
     actor = admitted.actorContext
+    let ownerBatches = 0
+    const readMany = deps.humanAuthority.readMany!
+    deps.humanAuthority.readMany = async scopes => { ownerBatches++; return readMany(scopes) }
     for (const limit of [1, 25, 100]) await measure('hosted', limit)
+    assert.equal(ownerBatches, 3, 'one owner admission batch per complete page, including cached decisions')
+    await prisma.localInferenceHost.updateMany({ where: { organizationId: org.id }, data: { pausedAt: new Date() } })
+    await measure('hosted-paused', 100)
+    assert.equal(ownerBatches, 3, 'a paused page does not consult its model owners')
     const legacy = await app.inject({ method: 'GET', url: '/api/agents?scope=all&listTab=all&limit=1&q=Agent' })
     assert.equal(legacy.statusCode, 200, legacy.body)
     AgentCatalogueRecordSchema.array().parse(legacy.json().data)
