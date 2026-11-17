@@ -101,12 +101,21 @@ Steps, each safe to repeat:
    success. Then `REVOKE CONNECT ON DATABASE … FROM PUBLIC`, and
    `ALTER DATABASE … SET statement_timeout = '15s'`,
    `idle_in_transaction_session_timeout = '30s'`.
-7. Once per server, revoke `CONNECT` on the main database from `PUBLIC`, so a
-   team role cannot connect to it. The owner and superusers keep their
-   access, which is how the API and the worker connect. Any other login that
-   reads the main database (a reporting role, say) loses it and needs an
-   explicit `GRANT CONNECT`: before first use on a server, list them with
-   `SELECT rolname FROM pg_roles WHERE rolcanlogin AND NOT rolsuper`.
+7. Close the main database to team roles, and to nobody else. Postgres lets
+   every role connect to every database through `PUBLIC` and cannot deny one
+   role, so the step takes `CONNECT` on the main database away from `PUBLIC`.
+   Before it does, in the same transaction and under a lock, it grants
+   `CONNECT` by name to every role that exists and is not a team role
+   (`ntd_` and 32 hex digits) or one of Postgres's own `pg_` roles. A
+   reporting, backup or migration login an installation has keeps connecting
+   exactly as before; only team roles are refused.
+   It runs once per database. When `PUBLIC` no longer has `CONNECT`, by an
+   earlier run or because an operator had already closed the database, the
+   step changes nothing, so it never hands access to a login somebody left
+   without it. Two consequences, both ordinary for a database that is not
+   open to `PUBLIC`: a login created afterwards is given access with
+   `GRANT CONNECT ON DATABASE … TO …`, and a role that holds that grant is
+   dropped after `DROP OWNED BY`.
 8. Connect to the new database as the team role and apply the format
    migrations in one transaction.
 9. Set the row `ready` with `formatVersion` and `readyAt`.

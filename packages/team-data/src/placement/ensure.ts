@@ -9,6 +9,7 @@ import { quoteIdent } from '../identifiers.js'
 import type { TeamDataConnections, TeamDataPlacement, TeamDataServerSettings } from '../types.js'
 import { serverFor, withTeamAdminLock } from './admin.js'
 import { classifyTeamDatabaseFailure } from './failure.js'
+import { protectMainDatabase } from './main-access.js'
 import { teamDatabaseNames, type TeamDatabaseNames } from './names.js'
 import { readPlacementRow, toPlacement } from './record.js'
 import { newTeamRolePassword, scramVerifier } from './scram.js'
@@ -64,14 +65,9 @@ const ensureDatabase = async (admin: Client, names: TeamDatabaseNames): Promise<
   await admin.query(`ALTER DATABASE ${database} SET idle_in_transaction_session_timeout = '30s'`)
 }
 
-/** Step 7: a team role may not connect to the main database. The owner keeps its own access. */
+/** Step 7: a team role may not connect to the main database; every other role keeps its access. */
 const protectMainDatabases = async (admin: Client, server: TeamDataServerSettings): Promise<void> => {
-  for (const name of server.protectedDatabases) {
-    // The main database's name comes from configuration, not the physical grammar, so the server quotes it.
-    const statement = await admin.query<{ sql: string }>(
-      'SELECT format(\'REVOKE CONNECT ON DATABASE %I FROM PUBLIC\', $1::text) AS sql', [name])
-    await admin.query(statement.rows[0]!.sql)
-  }
+  for (const name of server.protectedDatabases) await protectMainDatabase(admin, name)
 }
 
 /** Step 8: the bookkeeping, applied as the team role inside its own database. */
