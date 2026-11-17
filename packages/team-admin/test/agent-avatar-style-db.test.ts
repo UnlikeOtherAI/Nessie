@@ -4,23 +4,25 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { writeScopedSetting } from '@nessie/runtime'
-import { AGENT_AVATAR_STYLE_SETTING_KEY } from '@nessie/schemas'
+import {
+  AGENT_AVATAR_STYLE_SETTING_KEY,
+  DEFAULT_AGENT_AVATAR_STYLE,
+  parseStoredAgentAvatarStyle,
+} from '@nessie/schemas'
 
 import {
   resolveAgentAvatarStyle,
   resolveAgentAvatarStyleSafely,
+  sameAgentAvatarStyle,
   styleForGeneration,
-  writeAgentAvatarStyle,
 } from '../src/index.js'
 
 /**
- * The remembered portrait style, against the real cascade.
- *
- * A preference stated once in a design conversation has to survive it, which is
- * why this is a `ScopedSetting` and not a memory — so what is worth proving is
- * that it behaves like every other setting: the person's own value wins, an
- * organisation may pin a house style, and a pinned one refuses the person's
- * write instead of silently keeping a value that will never be used.
+ * The team's portrait style, against the real cascade
+ * (docs/standards/agent-portraits.md): the team's choice wins over the
+ * organisation's, an organisation lock pins it, a person's one-off style is
+ * honoured only while nothing is locked, and nothing chosen is the default
+ * house style.
  *
  * Cleanup is scoped to this suite's own organisation: no global delete, no
  * global count assertion.
@@ -80,140 +82,88 @@ const withDb = async (
   }
 }
 
-runDatabaseTest('nobody has chosen a style until somebody says one', async () => {
+const write = (prisma: PrismaClient, seeded: SeedWithTeam, input: {
+  locked?: boolean
+  scope: 'organization' | 'team'
+  value: unknown
+}) => writeScopedSetting(prisma, {
+  key: AGENT_AVATAR_STYLE_SETTING_KEY,
+  locked: input.locked ?? false,
+  organizationId: seeded.organizationId,
+  scope: input.scope,
+  teamId: input.scope === 'team' ? seeded.teamId : null,
+  updatedByUserId: seeded.userId,
+  value: input.value as never,
+})
+
+runDatabaseTest('nothing chosen draws in the default house style', async () => {
   await withDb(async (prisma, seeded) => {
     assert.deepEqual(await resolveAgentAvatarStyle(prisma, seeded), {
-      lockedAtScope: null,
-      style: null,
+      chosen: false, lockedAtScope: null, style: DEFAULT_AGENT_AVATAR_STYLE,
     })
-
-    await writeAgentAvatarStyle(prisma, { ...seeded, style: 'hand-drawn cartoon' })
-    assert.equal(
-      (await resolveAgentAvatarStyle(prisma, seeded)).style,
-      'hand-drawn cartoon',
-    )
-
-    // Stating a new one replaces it; a person has one style, not a history.
-    await writeAgentAvatarStyle(prisma, { ...seeded, style: 'photorealistic' })
-    assert.equal((await resolveAgentAvatarStyle(prisma, seeded)).style, 'photorealistic')
+    assert.deepEqual(await resolveAgentAvatarStyleSafely(prisma, seeded), DEFAULT_AGENT_AVATAR_STYLE)
   })
 })
 
-runDatabaseTest('an organisation house style is inherited until a person overrides it', async () => {
+runDatabaseTest('the team's choice wins over the organisation's', async () => {
   await withDb(async (prisma, seeded) => {
-    await writeScopedSetting(prisma, {
-      key: AGENT_AVATAR_STYLE_SETTING_KEY,
-      locked: false,
-      organizationId: seeded.organizationId,
-      scope: 'organization',
-      updatedByUserId: seeded.userId,
-      value: 'flat corporate illustration',
-    })
-    assert.equal(
-      (await resolveAgentAvatarStyle(prisma, seeded)).style,
-      'flat corporate illustration',
-    )
-
-    await writeAgentAvatarStyle(prisma, { ...seeded, style: 'watercolour' })
-    assert.equal((await resolveAgentAvatarStyle(prisma, seeded)).style, 'watercolour')
-  })
-})
-
-runDatabaseTest('a locked house style refuses the person’s own write', async () => {
-  await withDb(async (prisma, seeded) => {
-    await writeScopedSetting(prisma, {
-      key: AGENT_AVATAR_STYLE_SETTING_KEY,
-      locked: true,
-      organizationId: seeded.organizationId,
-      scope: 'organization',
-      updatedByUserId: seeded.userId,
-      value: 'flat corporate illustration',
-    })
-
+    await write(prisma, seeded, { scope: 'organization', value: { preset: 'retro-helpers' } })
+    assert.deepEqual((await resolveAgentAvatarStyle(prisma, seeded)).style, { preset: 'retro-helpers' })
+    await write(prisma, seeded, { scope: 'team', value: { custom: 'watercolour cats', preset: 'custom' } })
     const resolved = await resolveAgentAvatarStyle(prisma, seeded)
-    assert.equal(resolved.style, 'flat corporate illustration')
+    assert.deepEqual(resolved.style, { custom: 'watercolour cats', preset: 'custom' })
+    assert.equal(resolved.chosen, true)
+    // Another team of the organisation still follows the organisation.
+    assert.deepEqual(
+      (await resolveAgentAvatarStyle(prisma, { organizationId: seeded.organizationId })).style,
+      { preset: 'retro-helpers' },
+    )
+  })
+})
+
+runDatabaseTest('an organisation lock pins the team and every one-off portrait', async () => {
+  await withDb(async (prisma, seeded) => {
+    await write(prisma, seeded, { locked: true, scope: 'organization', value: { preset: 'little-nessies' } })
+    await write(prisma, seeded, { scope: 'team', value: { preset: 'woodland-guides' } })
+    const resolved = await resolveAgentAvatarStyle(prisma, seeded)
+    assert.deepEqual(resolved.style, { preset: 'little-nessies' })
     assert.equal(resolved.lockedAtScope, 'organization')
-
-    await assert.rejects(
-      writeAgentAvatarStyle(prisma, { ...seeded, style: 'watercolour' }),
-      /set at the organisation level/,
-    )
-    // The refusal is the whole point: the portrait still follows the house.
-    assert.equal(
-      (await resolveAgentAvatarStyle(prisma, seeded)).style,
-      'flat corporate illustration',
-    )
-  })
-})
-
-runDatabaseTest('a TEAM lock is refused too, which the shared write cannot see', async () => {
-  await withDb(async (prisma, seeded) => {
-    await writeScopedSetting(prisma, {
-      key: AGENT_AVATAR_STYLE_SETTING_KEY,
-      locked: true,
-      organizationId: seeded.organizationId,
-      scope: 'team',
-      teamId: seeded.teamId,
-      updatedByUserId: seeded.userId,
-      value: 'team house style',
+    assert.deepEqual(styleForGeneration(resolved, { preset: 'retro-helpers' }), {
+      pinned: true, style: { preset: 'little-nessies' },
     })
-
-    // `writeScopedSetting` is given no team on a personal write — a person may
-    // be in several — so this lock is invisible to it, and the check that
-    // catches it lives beside the caller that knows which team is in play.
-    assert.equal(
-      (await resolveAgentAvatarStyle(prisma, seeded)).lockedAtScope,
-      'team',
-    )
-    await assert.rejects(
-      writeAgentAvatarStyle(prisma, { ...seeded, style: 'watercolour' }),
-      /set at the team level/,
-    )
-    assert.equal(
-      (await resolveAgentAvatarStyle(prisma, seeded)).style,
-      'team house style',
-    )
   })
 })
 
-runDatabaseTest('a stored value that is not a style never reaches an image prompt', async () => {
+runDatabaseTest('a stored value that is not a style draws in the default', async () => {
   await withDb(async (prisma, seeded) => {
-    await writeScopedSetting(prisma, {
-      key: AGENT_AVATAR_STYLE_SETTING_KEY,
-      locked: false,
-      organizationId: seeded.organizationId,
-      scope: 'user',
-      updatedByUserId: seeded.userId,
-      userId: seeded.userId,
-      value: { not: 'a style' },
-    })
-    assert.equal((await resolveAgentAvatarStyle(prisma, seeded)).style, null)
-    assert.equal(await resolveAgentAvatarStyleSafely(prisma, seeded), null)
+    await write(prisma, seeded, { scope: 'team', value: 'hand-drawn cartoon' })
+    assert.deepEqual(await resolveAgentAvatarStyleSafely(prisma, seeded), DEFAULT_AGENT_AVATAR_STYLE)
   })
 })
 
-test('a pinned style decides the picture, not just whether it is remembered', () => {
-  // Pure rule, so it is provable without a Ledger image endpoint: a lock above
-  // the person wins over whatever style the conversation asked for.
-  assert.deepEqual(
-    styleForGeneration({ lockedAtScope: 'organization', style: 'flat vector' }, 'photoreal'),
-    { pinned: true, style: 'flat vector' },
-  )
-  assert.deepEqual(
-    styleForGeneration({ lockedAtScope: 'team', style: 'flat vector' }, 'photoreal'),
-    { pinned: true, style: 'flat vector' },
-  )
-  // A person's own lock is not above them; their request still wins.
-  assert.deepEqual(
-    styleForGeneration({ lockedAtScope: 'user', style: 'flat vector' }, 'photoreal'),
-    { pinned: false, style: 'photoreal' },
-  )
-  assert.deepEqual(
-    styleForGeneration({ lockedAtScope: null, style: 'cartoon' }, undefined),
-    { pinned: false, style: 'cartoon' },
-  )
-  assert.deepEqual(
-    styleForGeneration({ lockedAtScope: null, style: null }, undefined),
-    { pinned: false, style: null },
-  )
+test('a one-off style is drawn while nothing is locked', () => {
+  const inForce = { chosen: true, lockedAtScope: null, style: { preset: 'enchanted-desk' as const } }
+  assert.deepEqual(styleForGeneration(inForce, { preset: 'woodland-guides' }), {
+    pinned: false, style: { preset: 'woodland-guides' },
+  })
+  assert.deepEqual(styleForGeneration(inForce, undefined), { pinned: false, style: { preset: 'enchanted-desk' } })
+  assert.deepEqual(styleForGeneration({ ...inForce, lockedAtScope: 'team' }, { preset: 'woodland-guides' }), {
+    pinned: true, style: { preset: 'enchanted-desk' },
+  })
+})
+
+test('a portrait matches the style only in the same preset and words', () => {
+  assert.equal(sameAgentAvatarStyle({ preset: 'retro-helpers' }, { preset: 'retro-helpers' }), true)
+  assert.equal(sameAgentAvatarStyle({ preset: 'retro-helpers' }, { preset: 'little-nessies' }), false)
+  assert.equal(sameAgentAvatarStyle(null, { preset: 'retro-helpers' }), false)
+  assert.equal(sameAgentAvatarStyle({ custom: 'cats', preset: 'custom' }, { custom: 'cats', preset: 'custom' }), true)
+  assert.equal(sameAgentAvatarStyle({ custom: 'cats', preset: 'custom' }, { custom: 'dogs', preset: 'custom' }), false)
+})
+
+test('only the two style shapes parse', () => {
+  assert.deepEqual(parseStoredAgentAvatarStyle({ preset: 'woodland-guides' }), { preset: 'woodland-guides' })
+  assert.equal(parseStoredAgentAvatarStyle('cartoon'), null)
+  assert.equal(parseStoredAgentAvatarStyle({ preset: 'custom' }), null)
+  assert.equal(parseStoredAgentAvatarStyle({ preset: 'custom', custom: 'x'.repeat(201) }), null)
+  assert.equal(parseStoredAgentAvatarStyle({ preset: 'woodland-guides', custom: 'extra' }), null)
 })

@@ -45,6 +45,7 @@ import { registerWorkerClientsAlertSubscriptions } from './worker-subscriptions-
 import { registerWorkerExecutorAlertSubscriptions } from './worker-subscriptions-executor-alerts.js'
 import { registerWebsiteChatCrmCaptureSubscription } from './control/website-chat-crm-capture.js'
 import { registerWorkerAgentStoreSubscriptions } from './worker-subscriptions-agent-store.js'
+import { registerWorkerAgentPortraitSubscriptions } from './worker-subscriptions-agent-portraits.js'
 import { registerWorkerCatalogContentSubscriptions } from './worker-subscriptions-catalog-content.js'
 import { startWorkerSweeps } from './worker-sweeps.js'
 import { startClientsSweeps } from './worker-sweeps-clients.js'
@@ -343,6 +344,9 @@ export const startWorker = async (
   })
   registerWorkerAgentStoreSubscriptions({
     abortSignal: abortController.signal, config, ledgerIdentity, prisma, subscribe,
+  })
+  registerWorkerAgentPortraitSubscriptions({
+    abortSignal: abortController.signal, config, fileService, ledgerIdentity, modelClient, prisma, subscribe,
   })
   registerWorkerCatalogContentSubscriptions({
     abortSignal: abortController.signal, config, ledgerIdentity, prisma, subscribe,

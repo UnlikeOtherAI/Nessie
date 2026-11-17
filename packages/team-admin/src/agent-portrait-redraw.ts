@@ -1,0 +1,304 @@
+import { randomUUID } from 'node:crypto'
+
+import { Prisma, type PrismaClient } from '@prisma/client'
+import type { ModelConfig } from '@nessie/config'
+import { agentInTeamWhere, conversableSiteAgentFilter, enqueueQueueJob } from '@nessie/db'
+import {
+  canEditAgent,
+  type AgentEditActor,
+  type FileService,
+  type LedgerAttribution,
+  type LedgerIdentityService,
+  type ModelClient,
+} from '@nessie/runtime'
+import {
+  AGENT_PORTRAIT_DRAW_TOPIC,
+  AgentPortraitDrawJobPayloadSchema,
+  agentPortraitDrawJobKey,
+  parseOrganizationId,
+  parseTeamId,
+  parseUserId,
+  type AgentAvatarStyle,
+  type AgentPortraitDrawJobPayload,
+  type AgentPortraitRedrawSummary,
+  type AuthorizedActionContext,
+  type MessageEmbedOrigin,
+} from '@nessie/schemas'
+
+import { generateAgentAvatar, generatedAvatarFields } from './agent-avatar-generation.js'
+import { resolveAgentAvatarStyle, sameAgentAvatarStyle } from './agent-avatar-style.js'
+import {
+  copyStockPortrait,
+  listingStockPortrait,
+  missingListingPresets,
+  stockAvatarFields,
+  stockPortraitForAgent,
+} from './agent-portrait-stock.js'
+
+/**
+ * Redrawing portraits in a team's style, and drawing a listing's stock, in the
+ * background (docs/standards/agent-portraits.md).
+ *
+ * A team redraw covers the agents the presser may edit in the selected team.
+ * An uploaded picture is a person's own and is never replaced; a portrait that
+ * already matches is left alone. A shop agent whose stock exists in the style
+ * takes a free copy; every other portrait is a drawing billed to the team.
+ */
+
+const PORTRAIT_COMPONENT = 'agent-avatar-image'
+
+type PortraitAgentRow = {
+  avatarAttachmentId: string | null
+  avatarOrigin: string | null
+  avatarStyle: Prisma.JsonValue
+  id: string
+  organizationId: string
+  ownerUserId: string | null
+  recruitKey: string | null
+  systemManaged: boolean
+  visibility: string
+}
+
+const portraitAgentSelect = {
+  avatarAttachmentId: true, avatarOrigin: true, avatarStyle: true, id: true, organizationId: true,
+  ownerUserId: true, recruitKey: true, systemManaged: true, visibility: true,
+} as const
+
+/** Whether a redraw leaves this portrait as it is, and why. */
+const keptPortrait = (
+  agent: Pick<PortraitAgentRow, 'avatarAttachmentId' | 'avatarOrigin' | 'avatarStyle'>,
+  style: AgentAvatarStyle,
+  replaceUntracked: boolean,
+): 'uploaded' | 'current' | null => {
+  if (!agent.avatarAttachmentId) return null
+  if (agent.avatarOrigin === 'uploaded') return 'uploaded'
+  // A portrait older than origin tracking may be somebody's upload. Only the
+  // one-off redraw of every agent, asked for explicitly, replaces it.
+  if (agent.avatarOrigin === null && !replaceUntracked) return 'uploaded'
+  return sameAgentAvatarStyle(agent.avatarStyle, style) ? 'current' : null
+}
+
+export type PortraitRedrawPlan = {
+  summary: AgentPortraitRedrawSummary
+  agentIds: string[]
+}
+
+export const planTeamPortraitRedraw = async (
+  prisma: PrismaClient,
+  input: { editActor: AgentEditActor; organizationId: string; teamId: string },
+): Promise<PortraitRedrawPlan> => {
+  const { style } = await resolveAgentAvatarStyle(prisma, input)
+  const agents = await prisma.agent.findMany({
+    orderBy: { createdAt: 'asc' },
+    select: portraitAgentSelect,
+    where: {
+      AND: [agentInTeamWhere(input.teamId)],
+      deletedAt: null,
+      organizationId: input.organizationId,
+      siteAgentInstallation: conversableSiteAgentFilter(),
+      systemManaged: false,
+    },
+  })
+  const summary: AgentPortraitRedrawSummary = { billed: 0, current: 0, free: 0, style, uploaded: 0 }
+  const agentIds: string[] = []
+  for (const agent of agents) {
+    if (!(await canEditAgent(prisma, input.editActor, agent))) continue
+    const kept = keptPortrait(agent, style, false)
+    if (kept) {
+      summary[kept] += 1
+      continue
+    }
+    agentIds.push(agent.id)
+    if (await stockPortraitForAgent(prisma, agent, style)) summary.free += 1
+    else summary.billed += 1
+  }
+  return { agentIds, summary }
+}
+
+/** The person a background drawing is made for, as a call made for them acts. */
+export const portraitBillingActor = (billing: AgentPortraitDrawJobPayload['billing'], requestId: string):
+AuthorizedActionContext => ({
+  actor: billing.origin
+    ? { actorId: billing.origin.userId, actorType: 'user', roles: ['member'] }
+    : { actorId: PORTRAIT_COMPONENT, actorType: 'service', roles: ['system'] },
+  actionContext: {
+    purpose: PORTRAIT_COMPONENT,
+    requestId,
+    teamId: parseTeamId(billing.teamId),
+    ...(billing.origin
+      ? { effectiveUserId: parseUserId(billing.origin.userId), uoaIdentity: billing.origin.uoaIdentity }
+      : {}),
+  },
+  tenant: { organizationId: parseOrganizationId(billing.organizationId), teamId: parseTeamId(billing.teamId) },
+})
+
+/** The presser, with their session's UOA identity, when the session has one. */
+export const portraitJobOrigin = (actor: AuthorizedActionContext): MessageEmbedOrigin | undefined => {
+  const uoaIdentity = actor.actionContext.uoaIdentity
+  return actor.actor.actorType === 'user' && uoaIdentity ? { uoaIdentity, userId: actor.actor.actorId } : undefined
+}
+
+export const enqueuePortraitDraws = async (
+  db: Prisma.TransactionClient | PrismaClient,
+  input: {
+    billing: AgentPortraitDrawJobPayload['billing']
+    requestId: string
+    targets: AgentPortraitDrawJobPayload['target'][]
+  },
+): Promise<void> => {
+  for (const target of input.targets) {
+    const subject = target.kind === 'agent' ? target.agentId : `${target.listingId}:${target.preset}`
+    await enqueueQueueJob(db, {
+      idempotencyKey: agentPortraitDrawJobKey({ requestId: input.requestId, subject }),
+      // A retry spends the prompt writer and may spend a render again.
+      maxAttempts: 2,
+      payload: AgentPortraitDrawJobPayloadSchema.parse({ billing: input.billing, target }),
+      topic: AGENT_PORTRAIT_DRAW_TOPIC,
+    })
+  }
+}
+
+export type PortraitDrawDeps = {
+  files: FileService
+  ledgerIdentity: LedgerIdentityService | null
+  modelClient: Pick<ModelClient, 'chatResult'>
+  modelConfig: Pick<ModelConfig, 'apiKey' | 'baseUrl' | 'imagePurposeApiId'>
+  prisma: PrismaClient
+}
+
+const keptIn = (place: { organizationId: string; teamId: string }, actor: AuthorizedActionContext,
+  extra: Partial<LedgerAttribution> = {}): LedgerAttribution => ({
+  actorId: actor.actor.actorId,
+  actorType: actor.actor.actorType === 'user' ? 'user' : 'service',
+  organizationId: place.organizationId,
+  systemComponent: PORTRAIT_COMPONENT,
+  teamId: place.teamId,
+  ...(actor.actor.actorType === 'user' ? { userId: actor.actor.actorId } : {}),
+  ...extra,
+})
+
+const drawAgentPortrait = async (
+  deps: PortraitDrawDeps,
+  actor: AuthorizedActionContext,
+  target: Extract<AgentPortraitDrawJobPayload['target'], { kind: 'agent' }>,
+): Promise<void> => {
+  const agent = await deps.prisma.agent.findFirst({
+    select: { ...portraitAgentSelect, name: true, role: true, systemPrompt: true, teamId: true },
+    where: { deletedAt: null, id: target.agentId, systemManaged: false },
+  })
+  if (!agent?.teamId || keptPortrait(agent, target.style, target.replaceUntracked)) return
+  const place = { organizationId: agent.organizationId, teamId: agent.teamId }
+  const storage = keptIn(place, actor, { agentId: agent.id })
+  const stock = await stockPortraitForAgent(deps.prisma, agent, target.style)
+  const copied = stock
+    ? await copyStockPortrait(deps.files, stock, { ...place, uploaderId: actor.actor.actorId }, storage)
+    : null
+  const fields = stock && copied
+    ? stockAvatarFields(copied, stock)
+    : generatedAvatarFields(await generateAgentAvatar({
+      actorContext: actor,
+      agent: { id: agent.id, name: agent.name, role: agent.role, systemPrompt: agent.systemPrompt },
+      config: deps.modelConfig,
+      fileService: deps.files,
+      ledgerIdentity: deps.ledgerIdentity,
+      modelClient: deps.modelClient,
+      storeIn: { attribution: storage, ...place },
+      style: target.style,
+    }))
+  // Only over the portrait this job read: a picture somebody set meanwhile wins.
+  await deps.prisma.agent.updateMany({
+    data: fields,
+    where: { avatarAttachmentId: agent.avatarAttachmentId, deletedAt: null, id: agent.id },
+  })
+}
+
+const drawListingPortrait = async (
+  deps: PortraitDrawDeps,
+  actor: AuthorizedActionContext,
+  target: Extract<AgentPortraitDrawJobPayload['target'], { kind: 'listing' }>,
+): Promise<void> => {
+  if (await listingStockPortrait(deps.prisma, target.listingId, { preset: target.preset })) return
+  const listing = await deps.prisma.agentListing.findUnique({
+    select: {
+      name: true, organizationId: true, role: true, status: true, teamId: true,
+      publishedVersion: { select: { items: { select: { preparedText: true }, where: { kind: 'identity' } } } },
+    },
+    where: { id: target.listingId },
+  })
+  if (!listing || listing.status !== 'listed') return
+  const place = { organizationId: listing.organizationId, teamId: listing.teamId }
+  const generated = await generateAgentAvatar({
+    actorContext: actor,
+    agent: {
+      name: listing.name,
+      role: listing.role,
+      systemPrompt: listing.publishedVersion?.items[0]?.preparedText ?? null,
+    },
+    config: deps.modelConfig,
+    fileService: deps.files,
+    ledgerIdentity: deps.ledgerIdentity,
+    modelClient: deps.modelClient,
+    storeIn: { attribution: keptIn(place, actor), ...place },
+    style: { preset: target.preset },
+  })
+  try {
+    await deps.prisma.agentListingPortrait.create({
+      data: {
+        attachmentId: generated.avatarAttachmentId,
+        backgroundColor: generated.avatarBackgroundColor,
+        listingId: target.listingId,
+        preset: target.preset,
+      },
+    })
+  } catch (error) {
+    // A parallel run drew the same style first: keep theirs, drop this copy.
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) throw error
+    await deps.files.delete(generated.avatarAttachmentId, place.organizationId, keptIn(place, actor))
+  }
+}
+
+export const executePortraitDrawJob = async (deps: PortraitDrawDeps, job: { payload: unknown }): Promise<void> => {
+  const payload = AgentPortraitDrawJobPayloadSchema.parse(job.payload)
+  const actor = portraitBillingActor(payload.billing, randomUUID())
+  if (payload.target.kind === 'agent') await drawAgentPortrait(deps, actor, payload.target)
+  else await drawListingPortrait(deps, actor, payload.target)
+}
+
+/**
+ * The one-off redraw of every agent in the installation and the stock every
+ * listed listing still lacks, each agent in its own team's style. Run by a
+ * platform super-admin and paid by their own team. Uploaded pictures stay.
+ */
+export const planPlatformPortraitRedraw = async (
+  prisma: PrismaClient,
+): Promise<{ agents: number; kept: number; listingPortraits: number; targets: AgentPortraitDrawJobPayload['target'][] }> => {
+  const agents = await prisma.agent.findMany({
+    orderBy: { createdAt: 'asc' },
+    select: { ...portraitAgentSelect, teamId: true },
+    where: {
+      deletedAt: null,
+      siteAgentInstallation: conversableSiteAgentFilter(),
+      systemManaged: false,
+      teamId: { not: null },
+    },
+  })
+  const styles = new Map<string, AgentAvatarStyle>()
+  const targets: AgentPortraitDrawJobPayload['target'][] = []
+  let kept = 0
+  for (const agent of agents) {
+    const key = `${agent.organizationId}:${agent.teamId}`
+    const style = styles.get(key)
+      ?? (await resolveAgentAvatarStyle(prisma, { organizationId: agent.organizationId, teamId: agent.teamId })).style
+    styles.set(key, style)
+    if (keptPortrait(agent, style, true)) kept += 1
+    else targets.push({ agentId: agent.id, kind: 'agent', replaceUntracked: true, style })
+  }
+  const agentCount = targets.length
+  const listings = await prisma.agentListing.findMany({ select: { id: true }, where: { status: 'listed' } })
+  for (const listing of listings) {
+    for (const preset of await missingListingPresets(prisma, listing.id)) {
+      targets.push({ kind: 'listing', listingId: listing.id, preset })
+    }
+  }
+  return { agents: agentCount, kept, listingPortraits: targets.length - agentCount, targets }
+}

@@ -6,25 +6,22 @@ const bullet = (line: string): string => `- ${line}`
 
 export const avatarLine = (facts: GlobalAgentCatalogueFacts): string => {
   const drawing = facts.writeSurface === 'agent_tools'
-    ? 'a portrait is generated automatically at creation, and '
-      + 'agent_avatar_generate draws a replacement in a style they name.'
-    : 'a portrait is generated automatically at creation; it can be replaced '
-      + 'with a generated or uploaded one afterwards.'
-  if (facts.avatarStyle === undefined) return bullet(`avatar — ${drawing}`)
-  // The style itself is NOT written here. This block is assembled into a
-  // system prompt, which is instruction position, and a style is free text a
-  // person types — an organisation-level one reaching every member's run. The
-  // words travel where they are data: the image prompt's user message, and
-  // the tool result that says what was drawn.
+    ? 'a portrait is drawn automatically at creation in the team's portrait '
+      + 'style, and agent_avatar_generate draws a replacement (charged to the team).'
+    : 'a portrait is drawn automatically at creation in the team's portrait '
+      + 'style; it can be replaced with a generated or uploaded one afterwards.'
+  if (!facts.avatarStyle) return bullet(`avatar — ${drawing}`)
+  // Only the preset's fixed name is written here. This block is assembled into
+  // a system prompt, which is instruction position, and a Custom style is free
+  // text a person typed; its words travel where they are data — the image
+  // prompt's user message.
+  const style = facts.avatarStyle.preset === 'custom'
+    ? 'a custom style the team described'
+    : `the "${facts.avatarStyle.preset}" house style`
   return bullet(
-    `avatar — ${drawing} `
-    + (facts.avatarStyle
-      ? 'This person has already chosen the look their portraits are drawn '
-        + 'in and it is applied automatically, so pass a style only when they '
-        + 'ask for a different one.'
-      : 'This person has never chosen a style, so portraits use the default '
-        + 'look until they say what they like — the style they state is '
-        + 'remembered for every portrait after it.'),
+    `avatar — ${drawing} This team draws portraits in ${style}. Pass a style `
+    + 'only when the person wants one portrait drawn differently; owners and '
+    + 'admins change the style for everyone in the team's settings.',
   )
 }
 

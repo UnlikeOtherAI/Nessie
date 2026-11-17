@@ -10,7 +10,8 @@ import {
   assertAgentEditAuthority,
   generateAgentAvatar,
   randomAgentAvatarBackgroundColor,
-  resolveAgentAvatarStyleSafely,
+  resolveAgentAvatarStyle,
+  styleForGeneration,
   updateAgentAvatar,
 } from '@nessie/team-admin'
 import { sendAgentEditAuthorityError, sendAgentAvatarGenerationError } from './agent-route-errors.js'
@@ -74,6 +75,7 @@ export const registerAgentAppearanceRoutes = (
         body.avatarAttachmentId
           ? body.avatarBackgroundColor ?? randomAgentAvatarBackgroundColor()
           : body.avatarBackgroundColor,
+        body.avatarStyle ? { origin: 'generated', style: body.avatarStyle } : undefined,
       )
     } catch (error) {
       if (sendAgentEditAuthorityError(reply, error)) return reply
@@ -148,14 +150,12 @@ export const registerAgentAppearanceRoutes = (
         fileService: deps.fileService,
         ledgerIdentity: deps.ledgerIdentity,
         modelClient: deps.sharedModelClient,
-        // Their remembered look. The dialog's own box stays what it has always
-        // been — guidance for this one picture — so regenerating from the form
-        // does not quietly change the style every later portrait is drawn in.
-        style: (await resolveAgentAvatarStyleSafely(prisma, {
+        // The team's style, or a one-off choice for this portrait unless a
+        // level locked the style (then the lock decides the picture).
+        style: styleForGeneration(await resolveAgentAvatarStyle(prisma, {
           organizationId: actorContext.tenant.organizationId,
           teamId: actorContext.tenant.teamId ?? null,
-          userId: actorContext.actor.actorId,
-        })) ?? undefined,
+        }), body.style).style,
       })
       return createApiResponse(GeneratedAgentAvatarSchema.parse(generated))
     } catch (error) {

@@ -1,0 +1,152 @@
+import { createReadStream, existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+import type { PrismaClient } from '@prisma/client'
+import type { FileService, LedgerAttribution } from '@nessie/runtime'
+import {
+  AgentAvatarBackgroundColorSchema,
+  AgentAvatarPresetSchema,
+  NessieRecruitKeySchema,
+  type AgentAvatarBackgroundColor,
+  type AgentAvatarPreset,
+  type AgentAvatarStyle,
+  type NessieRecruitKey,
+} from '@nessie/schemas'
+
+/**
+ * Stock portraits: a shop agent's portrait drawn once in each house style and
+ * copied, free, into every team that hires or installs it in that style
+ * (docs/standards/agent-portraits.md).
+ *
+ * Two shelves hold them. A Nessie recruit is defined in code, so its portraits
+ * ship with the code under `assets/recruit-portraits/<key>/<preset>.webp`. An
+ * Agent Store listing is published by a team, so its portraits are drawn when
+ * it is published and kept as `AgentListingPortrait` rows in the publishing
+ * organisation. Custom has no stock: it is the team's own words, drawn and
+ * billed per agent.
+ */
+
+export type StockPortrait = {
+  backgroundColor: AgentAvatarBackgroundColor
+  /** The style it was drawn in, recorded on the agent that receives a copy. */
+  style: { preset: AgentAvatarPreset }
+  open: (files: Pick<FileService, 'openStream'>) => Promise<{ mime: string; stream: NodeJS.ReadableStream } | null>
+}
+
+/** The tile colour each recruit portrait was drawn on, per house style. */
+const RECRUIT_PORTRAIT_BACKGROUNDS: Record<NessieRecruitKey, Record<AgentAvatarPreset, AgentAvatarBackgroundColor>> = {
+  'sales-director': {
+    'enchanted-desk': '#E1D8FA',
+    'friendly-professionals': '#D5E8FA',
+    'little-nessies': '#CDEDE7',
+    'retro-helpers': '#CDEDE7',
+    'woodland-guides': '#D9F0D3',
+  },
+}
+
+const recruitPortraitPath = (key: NessieRecruitKey, preset: AgentAvatarPreset): string =>
+  fileURLToPath(new URL(`../assets/recruit-portraits/${key}/${preset}.webp`, import.meta.url))
+
+export const recruitStockPortrait = (
+  key: NessieRecruitKey,
+  style: AgentAvatarStyle,
+): StockPortrait | null => {
+  if (style.preset === 'custom') return null
+  const preset = style.preset
+  const path = recruitPortraitPath(key, preset)
+  if (!existsSync(path)) return null
+  return {
+    backgroundColor: RECRUIT_PORTRAIT_BACKGROUNDS[key][preset],
+    open: async () => ({ mime: 'image/webp', stream: createReadStream(path) }),
+    style: { preset },
+  }
+}
+
+export const listingStockPortrait = async (
+  prisma: Pick<PrismaClient, 'agentListingPortrait'>,
+  listingId: string,
+  style: AgentAvatarStyle,
+): Promise<StockPortrait | null> => {
+  if (style.preset === 'custom') return null
+  const preset = style.preset
+  const row = await prisma.agentListingPortrait.findUnique({
+    select: { attachment: { select: { id: true, organizationId: true } }, backgroundColor: true },
+    where: { listingId_preset: { listingId, preset } },
+  })
+  const color = AgentAvatarBackgroundColorSchema.safeParse(row?.backgroundColor)
+  if (!row || !color.success) return null
+  const source = row.attachment
+  return {
+    backgroundColor: color.data,
+    open: async (files) => {
+      const opened = await files.openStream(source.id, source.organizationId)
+      return opened ? { mime: opened.attachment.mime, stream: opened.stream } : null
+    },
+    style: { preset },
+  }
+}
+
+/**
+ * The stock a live agent could take in a style: its recruit's, or the listing
+ * it was installed from. Null for an agent made in its own team.
+ */
+export const stockPortraitForAgent = async (
+  prisma: Pick<PrismaClient, 'agentListingInstall' | 'agentListingPortrait'>,
+  agent: { id: string; recruitKey: string | null },
+  style: AgentAvatarStyle,
+): Promise<StockPortrait | null> => {
+  if (agent.recruitKey) {
+    const key = NessieRecruitKeySchema.safeParse(agent.recruitKey)
+    return key.success ? recruitStockPortrait(key.data, style) : null
+  }
+  const install = await prisma.agentListingInstall.findUnique({
+    select: { listingId: true },
+    where: { agentId: agent.id },
+  })
+  return install ? listingStockPortrait(prisma, install.listingId, style) : null
+}
+
+/**
+ * A copy of a stock portrait in the receiving team's storage: a new attachment
+ * the agent owns, never the shelf's own, stored through the one file
+ * chokepoint and accounted to the receiving team.
+ */
+export const copyStockPortrait = async (
+  files: Pick<FileService, 'openStream' | 'store'>,
+  stock: StockPortrait,
+  place: { organizationId: string; teamId: string; uploaderId: string },
+  attribution: LedgerAttribution,
+): Promise<{ avatarAttachmentId: string; avatarBackgroundColor: AgentAvatarBackgroundColor } | null> => {
+  const opened = await stock.open(files)
+  if (!opened) return null
+  const stored = await files.store({
+    attribution,
+    body: opened.stream,
+    filename: 'agent-avatar',
+    mime: opened.mime,
+    organizationId: place.organizationId,
+    scope: { teamId: place.teamId },
+    uploaderId: place.uploaderId,
+  })
+  return { avatarAttachmentId: stored.attachment.id, avatarBackgroundColor: stock.backgroundColor }
+}
+
+/** The agent columns a stock copy writes. */
+export const stockAvatarFields = (
+  copied: { avatarAttachmentId: string; avatarBackgroundColor: AgentAvatarBackgroundColor },
+  stock: StockPortrait,
+) => ({
+  ...copied,
+  avatarOrigin: 'stock' as const,
+  avatarStyle: stock.style,
+})
+
+/** The house styles a listing has no stock portrait in yet. */
+export const missingListingPresets = async (
+  prisma: Pick<PrismaClient, 'agentListingPortrait'>,
+  listingId: string,
+): Promise<AgentAvatarPreset[]> => {
+  const rows = await prisma.agentListingPortrait.findMany({ select: { preset: true }, where: { listingId } })
+  const have = new Set(rows.map((row) => row.preset))
+  return AgentAvatarPresetSchema.options.filter((preset) => !have.has(preset))
+}

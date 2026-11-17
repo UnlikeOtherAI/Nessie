@@ -14,6 +14,7 @@ import {
   type AgentStoreAuthorityDeps,
   type AgentStoreDeps,
 } from '../authority.js'
+import { resolveAgentAvatarStyleSafely } from '../../agent-avatar-style.js'
 import { AgentStoreError } from '../errors.js'
 import { FINDING_DECISION_SELECT, FINDING_ITEM_SELECT, keptFindingsOf } from '../publish/findings.js'
 import { AgentSnapshotConfigSchema } from '../snapshot-config.js'
@@ -175,9 +176,11 @@ export const readListingItemText = async (
 }
 
 /**
- * The listing's picture, for the avatar route to stream: the listing-owned
- * copy, stored under the publishing organisation, read through the listing's
- * own visibility. Null when there is none.
+ * The listing's picture, for the avatar route to stream, read through the
+ * listing's own visibility: its stock portrait in the viewer's team style —
+ * the picture an install there receives — or else the listing-owned copy of
+ * the publisher's own. Both are stored under the publishing organisation.
+ * Null when there is none.
  */
 export const resolveListingAvatar = async (
   prisma: PrismaClient,
@@ -187,10 +190,22 @@ export const resolveListingAvatar = async (
 ): Promise<{ attachmentId: string; organizationId: string } | null> => {
   const readable = await findReadableListing(prisma, deps, actor, slug)
   if (!readable) throw listingNotFound()
-  const listing = await prisma.agentListing.findUnique({
-    select: { avatarAttachment: { select: { id: true, organizationId: true } } },
-    where: { id: readable.facts.id },
+  const style = await resolveAgentAvatarStyleSafely(prisma, {
+    organizationId: actor.tenant.organizationId,
+    teamId: actor.tenant.teamId ?? null,
   })
-  const attachment = listing?.avatarAttachment ?? null
+  const [listing, stock] = await Promise.all([
+    prisma.agentListing.findUnique({
+      select: { avatarAttachment: { select: { id: true, organizationId: true } } },
+      where: { id: readable.facts.id },
+    }),
+    style.preset === 'custom'
+      ? null
+      : prisma.agentListingPortrait.findUnique({
+        select: { attachment: { select: { id: true, organizationId: true } } },
+        where: { listingId_preset: { listingId: readable.facts.id, preset: style.preset } },
+      }),
+  ])
+  const attachment = stock?.attachment ?? listing?.avatarAttachment ?? null
   return attachment ? { attachmentId: attachment.id, organizationId: attachment.organizationId } : null
 }
