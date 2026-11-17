@@ -44,7 +44,7 @@ export type AppListingFacts = {
   ownedCatalogEvidence: unknown
 }
 
-/** The source reference the owned catalogue writes for an entry Nessie curated itself (`owned-catalog/projection.ts`). */
+/** The reference the owned catalogue stores for an entry Nessie curated itself (`owned-catalog/projection.ts`). */
 const NESSIE_CURATION_SOURCE_ID = 'nessie-curation'
 
 const record = (value: unknown): Record<string, unknown> | null =>

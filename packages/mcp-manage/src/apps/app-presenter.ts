@@ -223,7 +223,7 @@ export const presentAppSummary = (
       },
       context.connectionStatuses,
     ),
-    integrationPath: row.distribution === 'builtin' ? context.integrationPath ?? null : null,
+    ...(row.distribution === 'builtin' && context.integrationPath ? { integrationPath: context.integrationPath } : {}),
   }
 }
 
