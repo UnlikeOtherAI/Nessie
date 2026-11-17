@@ -68,7 +68,45 @@ void bridge_sessions(nd_core *c) {
     auto history = nd_history(c);
     assert(history && std::strstr(history, "bridge B") && !std::strstr(history, "stale")); nd_free(history);
 }
+void system_wide_choice() {
+    auto path = std::filesystem::temp_directory_path() / ("nessie-scope-" +
+        std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".sqlite3");
+    auto expect = [](nd_core *core, const char *choice) {
+        auto settings = nd_settings(core); assert(settings);
+        assert(std::strstr(settings, choice));
+        assert(std::strstr(settings, "\"enabled\":true")); nd_free(settings);
+    };
+    auto core = nd_open(path.string().c_str(), 0); assert(core);
+    expect(core, "\"systemWide\":null");
+    assert(!nd_library(core, "systemWide", "{\"enabled\":\"yes\"}"));
+    expect(core, "\"systemWide\":null");
+    auto saved = nd_library(core, "systemWide", "{\"enabled\":false}"); assert(saved); nd_free(saved);
+    // Declining the global shortcut never disables local recognition.
+    assert(nd_model_ready(core, 1));
+    auto token = nd_begin(core, 100, 16000); assert(token);
+    assert(nd_complete(core, token, "Local-only dictation still works."));
+    nd_close(core);
+    core = nd_open(path.string().c_str(), 0); assert(core);
+    expect(core, "\"systemWide\":false");
+    saved = nd_library(core, "systemWide", "{\"enabled\":true}"); assert(saved); nd_free(saved);
+    nd_close(core);
+    auto reader = nd_open(path.string().c_str(), 1); assert(reader);
+    expect(reader, "\"systemWide\":true");
+    assert(!nd_library(reader, "systemWide", "{\"enabled\":false}")); nd_close(reader);
+    // A pre-feature v6 store remains readable before its writable host updates it.
+    sqlite3 *database; assert(sqlite3_open(path.string().c_str(), &database) == SQLITE_OK);
+    assert(sqlite3_exec(database, "DELETE FROM settings WHERE key='systemWide'", nullptr, nullptr, nullptr) == SQLITE_OK);
+    sqlite3_close(database);
+    reader = nd_open(path.string().c_str(), 1); assert(reader);
+    expect(reader, "\"systemWide\":null"); nd_close(reader);
+    core = nd_open(path.string().c_str(), 0); assert(core);
+    expect(core, "\"systemWide\":null");
+    auto history = nd_history(core); assert(history && std::strstr(history, "Local-only dictation"));
+    nd_free(history); nd_close(core);
+    std::filesystem::remove(path);
+}
 int main() {
+    system_wide_choice();
     auto path = std::filesystem::temp_directory_path() / ("nessie-core-" +
         std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".sqlite3");
     const auto file = path.string();
