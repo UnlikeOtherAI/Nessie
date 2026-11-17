@@ -1,35 +1,39 @@
 import type { PrismaClient } from '@prisma/client'
-import {
-  lockExplanation,
-  SCOPED_SETTING_ERROR_CODES,
-  ScopedSettingError,
-  writeScopedSetting,
-} from '@nessie/runtime'
+import { lockExplanation, SCOPED_SETTING_ERROR_CODES, ScopedSettingError } from '@nessie/runtime'
 import {
   DEFAULT_MODEL_RESIDENCY,
-  isModelResidencyWithin,
+  MODEL_LEVEL_ACCESS_SETTING_KEY,
   MODEL_RESIDENCY_ERROR_CODES,
   MODEL_RESIDENCY_SETTING_KEY,
-  ModelResidencySchema,
-  narrowerModelResidency,
   type ModelResidency,
   type ModelResidencyScope,
-  type ModelResidencySettings,
+  type ModelResidencySource,
 } from '@nessie/schemas'
 
 import { composeModelTierOffersByResidency, deploymentDefaultModel } from './model-tier-offers.js'
 import { readModelTierPlan, type ModelTierPlanSources } from './model-tier-plan.js'
 import { readModelTierCatalogue, readModelTierChoices } from './model-tiers.js'
+import {
+  readInferenceScopeRows,
+  upsertInferenceScopeRow,
+  withModelResidencyLock,
+  type InferenceScopeRows,
+  type ModelResidencyTarget,
+} from './model-residency-store.js'
 
 /**
- * Where an organisation's models may run: one residency per organisation
- * (`inference.residency`, a `ScopedSetting`), which a team may narrow and
- * never widen. There is no personal level.
+ * Where a team's models run: one of three alternative places (Anywhere,
+ * United States only, European Union only).
  *
- * The effective residency is the organisation's own value (default Anywhere)
- * narrowed by the team's own value; under the organisation's lock the team's
- * row is ignored. Narrowing is applied at read time, so an organisation may
- * narrow below a team's stored value and the team simply follows.
+ * The organisation's own place (`inference.residency`, organisation row;
+ * Anywhere when it has chosen nothing) is the default. Its "Require these
+ * settings for every team" switch — the `locked` flag on that row — decides
+ * what the default means:
+ *
+ * - **off:** each team may choose any place for itself (the team row; none
+ *   means it follows the organisation and moves with it);
+ * - **on:** every team runs in the organisation's place. Team rows are kept
+ *   and ignored at read time, so turning the switch off brings them back.
  *
  * Rule: docs/standards/inference-model-availability.md.
  */
@@ -42,77 +46,37 @@ export class ModelResidencyError extends Error {
   }
 }
 
-type ResidencyRow = { locked: boolean; value: ModelResidency | null }
+export type EffectiveModelResidency = { residency: ModelResidency; source: ModelResidencySource }
 
-export type ModelResidencyRows = {
-  organisation: ResidencyRow
-  /** Null when no team was asked about. */
-  team: ResidencyRow | null
+/** The organisation's place: its own value, else Anywhere. */
+export const organisationModelResidency = (rows: InferenceScopeRows): ModelResidency =>
+  rows.organisation.residency ?? DEFAULT_MODEL_RESIDENCY
+
+/** Where these rows say a team runs, and why. Pure. */
+export const effectiveModelResidency = (rows: InferenceScopeRows): EffectiveModelResidency => {
+  const organisation = organisationModelResidency(rows)
+  if (rows.organisation.required) return { residency: organisation, source: 'organisation_required' }
+  if (rows.team?.residency) return { residency: rows.team.residency, source: 'team' }
+  return { residency: organisation, source: 'organisation_default' }
 }
 
-export type ModelResidencyTarget = { organizationId: string; teamId: string | null }
-
-/** A stored value as a residency; anything else is "chosen nothing". */
-export const parseStoredModelResidency = (value: unknown): ModelResidency | null => {
-  const parsed = ModelResidencySchema.safeParse(value)
-  return parsed.success ? parsed.data : null
-}
-
-const NO_ROW: ResidencyRow = { locked: false, value: null }
-
-/** The organisation's own row and, when asked, the team's — newest first, as the settings resolver reads. */
-export const readModelResidencyRows = async (
+/** Where a team (or the organisation itself, with no team) runs, and why. */
+export const resolveModelResidencyPlace = async (
   prisma: Pick<PrismaClient, 'scopedSetting'>,
   target: ModelResidencyTarget,
-): Promise<ModelResidencyRows> => {
-  const rows = await prisma.scopedSetting.findMany({
-    orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-    select: { locked: true, scope: true, teamId: true, value: true },
-    where: {
-      key: MODEL_RESIDENCY_SETTING_KEY,
-      organizationId: target.organizationId,
-      userId: null,
-      OR: [
-        { scope: 'organization', teamId: null },
-        ...(target.teamId ? [{ scope: 'team' as const, teamId: target.teamId }] : []),
-      ],
-    },
-  })
-  const rowOf = (scope: 'organization' | 'team'): ResidencyRow => {
-    const row = rows.find((candidate) => candidate.scope === scope)
-    return row ? { locked: row.locked, value: parseStoredModelResidency(row.value) } : NO_ROW
-  }
-  return { organisation: rowOf('organization'), team: target.teamId ? rowOf('team') : null }
-}
+): Promise<EffectiveModelResidency> => effectiveModelResidency(await readInferenceScopeRows(prisma, target))
 
-/** The organisation's residency: its own value, else Anywhere. */
-export const organisationModelResidency = (rows: ModelResidencyRows): ModelResidency =>
-  rows.organisation.value ?? DEFAULT_MODEL_RESIDENCY
-
-/** The residency in force for these rows: the organisation's, narrowed by the team's unless locked. Pure. */
-export const effectiveModelResidency = (rows: ModelResidencyRows): ModelResidency => {
-  const organisation = organisationModelResidency(rows)
-  if (rows.organisation.locked || !rows.team?.value) return organisation
-  return narrowerModelResidency(organisation, rows.team.value)
-}
-
-/** The residency every run and picker of this team (or the organisation itself, with no team) answers to. */
+/** The place every run and picker of this team (or the organisation, with no team) answers to. */
 export const resolveModelResidency = async (
   prisma: Pick<PrismaClient, 'scopedSetting'>,
   target: ModelResidencyTarget,
-): Promise<ModelResidency> => effectiveModelResidency(await readModelResidencyRows(prisma, target))
+): Promise<ModelResidency> => (await resolveModelResidencyPlace(prisma, target)).residency
 
-export type ModelResidencyLevel = {
-  organizationId: string
-  scope: ModelResidencyScope
-  /** The team being edited; required at team scope and ignored at organisation scope. */
-  teamId: string | null
-}
-
-const levelTeamId = (level: ModelResidencyLevel): string | null => (level.scope === 'team' ? level.teamId : null)
-
-/** What each residency would offer, from the plan in force and the live catalogue (names only). */
-const offersByResidency = async (prisma: Pick<PrismaClient, 'installationSetting'>, sources: ModelTierPlanSources) => {
+/** What each place would offer, from the plan in force and the live catalogue (names only). */
+export const modelOffersByResidency = async (
+  prisma: Pick<PrismaClient, 'installationSetting'>,
+  sources: ModelTierPlanSources,
+) => {
   const [plan, catalogue] = await Promise.all([
     readModelTierPlan(prisma),
     readModelTierChoices(() => readModelTierCatalogue(sources.catalogue)),
@@ -125,98 +89,82 @@ const offersByResidency = async (prisma: Pick<PrismaClient, 'installationSetting
   })
 }
 
-type ResidencyPrisma = Pick<PrismaClient, 'installationSetting' | 'scopedSetting'>
-
-const assembleSettings = (
-  level: ModelResidencyLevel,
-  rows: ModelResidencyRows,
-  offers: Awaited<ReturnType<typeof offersByResidency>>,
-): ModelResidencySettings => {
-  const teamId = levelTeamId(level)
-  const own = level.scope === 'team' ? rows.team ?? NO_ROW : rows.organisation
-  return {
-    effective: level.scope === 'team' ? effectiveModelResidency(rows) : organisationModelResidency(rows),
-    ladders: offers.ladders,
-    organisation: level.scope === 'team'
-      ? { locked: rows.organisation.locked, value: organisationModelResidency(rows) }
-      : null,
-    own: { locked: own.locked, value: own.value },
-    referenceCredits: offers.referenceCredits,
-    scope: level.scope,
-    teamId,
-  }
-}
-
-/** One level's own choice, what applies there, the organisation's bound at a team, and each residency's tiers. */
-export const readModelResidencySettings = async (
-  prisma: ResidencyPrisma,
-  input: ModelResidencyLevel & ModelTierPlanSources,
-): Promise<ModelResidencySettings> => {
-  const teamId = levelTeamId(input)
-  const [rows, offers] = await Promise.all([
-    readModelResidencyRows(prisma, { organizationId: input.organizationId, teamId }),
-    offersByResidency(prisma, input),
-  ])
-  return assembleSettings(input, rows, offers)
-}
+/** The refusal a team write gets while the organisation requires its own settings. */
+export const requiredByOrganisationError = (): ScopedSettingError =>
+  new ScopedSettingError(SCOPED_SETTING_ERROR_CODES.LOCKED_ABOVE, lockExplanation('organization'))
 
 /**
- * Write one level's residency, or clear it with `value: null` — a team then
- * follows its organisation, an organisation goes back to Anywhere.
+ * Write the organisation's place, or a team's own place (`value: null`: the
+ * team follows the organisation again; at the organisation it means Anywhere).
+ * Authorization is the caller's.
  *
- * Refusals, in order: a team under its organisation's lock
- * (`SETTING_LOCKED_ABOVE`, clearing included, and `writeScopedSetting` refuses
- * it again under its advisory lock); a team value wider than its
- * organisation's (`MODEL_RESIDENCY_WIDER_THAN_ORGANISATION`); a residency this
- * installation offers no tier for (`MODEL_RESIDENCY_UNAVAILABLE`). An
- * organisation may narrow below a team's stored value: the team's effective
- * residency is narrowed at read time.
- *
- * `locked` is the organisation's alone and is written false at a team.
+ * Refusals: a team write while the switch is on (`SETTING_LOCKED_ABOVE`,
+ * clearing included); a place this installation offers no level for
+ * (`MODEL_RESIDENCY_UNAVAILABLE`). A team may choose any place, wider than the
+ * organisation's included. The organisation's write keeps its switch as it is.
  */
 export const writeModelResidency = async (
   prisma: PrismaClient,
-  input: ModelResidencyLevel & ModelTierPlanSources & {
-    locked: boolean
+  input: ModelTierPlanSources & {
+    organizationId: string
+    scope: ModelResidencyScope
+    /** The team being written; ignored at organisation scope. */
+    teamId: string | null
     updatedByUserId: string
     value: ModelResidency | null
   },
-): Promise<ModelResidencySettings> => {
-  const teamId = levelTeamId(input)
-  const [rows, offers] = await Promise.all([
-    readModelResidencyRows(prisma, { organizationId: input.organizationId, teamId }),
-    offersByResidency(prisma, input),
-  ])
-  if (input.scope === 'team' && rows.organisation.locked) {
-    throw new ScopedSettingError(SCOPED_SETTING_ERROR_CODES.LOCKED_ABOVE, lockExplanation('organization'))
+): Promise<void> => {
+  const teamId = input.scope === 'team' ? input.teamId : null
+  if (input.scope === 'team' && !teamId) {
+    throw new ModelResidencyError('VALIDATION_ERROR', 'A team setting needs a team.')
   }
-  if (input.value !== null) {
-    if (input.scope === 'team' && !isModelResidencyWithin(input.value, organisationModelResidency(rows))) {
-      throw new ModelResidencyError(
-        MODEL_RESIDENCY_ERROR_CODES.WIDER_THAN_ORGANISATION,
-        'A team may only narrow where its organisation allows models to run.',
-      )
-    }
-    if (offers.ladders[input.value].length === 0) {
-      throw new ModelResidencyError(
-        MODEL_RESIDENCY_ERROR_CODES.UNAVAILABLE,
-        'No model is set up for that residency on this installation.',
-      )
-    }
+  // The catalogue is read before the lock: it is a network call, and the
+  // place's availability is the installation's, not this organisation's.
+  const offers = input.value === null ? null : await modelOffersByResidency(prisma, input)
+  if (input.value !== null && offers!.ladders[input.value].length === 0) {
+    throw new ModelResidencyError(
+      MODEL_RESIDENCY_ERROR_CODES.UNAVAILABLE,
+      'No model is set up for that place on this installation.',
+    )
   }
-
-  await writeScopedSetting(prisma, {
-    key: MODEL_RESIDENCY_SETTING_KEY,
-    locked: input.scope === 'organization' ? input.locked : false,
-    organizationId: input.organizationId,
-    scope: input.scope,
-    teamId,
-    updatedByUserId: input.updatedByUserId,
-    value: input.value,
+  await withModelResidencyLock(prisma, input.organizationId, async (tx) => {
+    const rows = await readInferenceScopeRows(tx, { organizationId: input.organizationId, teamId })
+    if (input.scope === 'team' && rows.organisation.required) throw requiredByOrganisationError()
+    await upsertInferenceScopeRow(tx, {
+      key: MODEL_RESIDENCY_SETTING_KEY,
+      locked: input.scope === 'organization' ? rows.organisation.required : false,
+      organizationId: input.organizationId,
+      scope: input.scope,
+      teamId,
+      updatedByUserId: input.updatedByUserId,
+      value: input.value,
+    })
   })
-  return assembleSettings(
-    input,
-    await readModelResidencyRows(prisma, { organizationId: input.organizationId, teamId }),
-    offers,
-  )
 }
+
+/**
+ * Turn the organisation's "Require these settings for every team" switch on
+ * or off: the lock on its place row and on its level-access row, written in
+ * one transaction. The values themselves are kept as they are, and so are
+ * every team's own rows.
+ */
+export const writeModelResidencyRequired = async (
+  prisma: PrismaClient,
+  input: { organizationId: string; required: boolean; updatedByUserId: string },
+): Promise<void> => withModelResidencyLock(prisma, input.organizationId, async (tx) => {
+  const rows = await readInferenceScopeRows(tx, { organizationId: input.organizationId, teamId: null })
+  const common = {
+    locked: input.required,
+    organizationId: input.organizationId,
+    scope: 'organization' as const,
+    teamId: null,
+    updatedByUserId: input.updatedByUserId,
+  }
+  await upsertInferenceScopeRow(tx, { ...common, key: MODEL_RESIDENCY_SETTING_KEY, value: rows.organisation.residency })
+  const access = rows.organisation.levelAccess
+  await upsertInferenceScopeRow(tx, {
+    ...common,
+    key: MODEL_LEVEL_ACCESS_SETTING_KEY,
+    value: Object.keys(access).length > 0 ? access : null,
+  })
+})

@@ -13,6 +13,7 @@ import type {
   AgentOwnerState,
   AgentRecord,
   AgentRunLimits,
+  StoredAgentThinking,
   VoiceName,
 } from '@nessie/schemas'
 import {
@@ -292,6 +293,8 @@ export const mapAgentRecord = (agent: {
   localInferenceBindingId?: string | null
   /** Present on a full agent row; a narrower select that omits it leaves the record without one. */
   modelTier?: AgentModelTier
+  /** Present on a full agent row: Thinking on the level, null for Standard. */
+  thinking?: StoredAgentThinking
   effort: AgentEffort
   agentKind: 'personal_assistant' | 'shared'
   systemManaged: boolean
@@ -370,6 +373,7 @@ export const mapAgentRecord = (agent: {
     modelSubscriptionId: agent.modelSubscriptionId ?? undefined,
     localInferenceBindingId: agent.localInferenceBindingId ?? undefined,
     ...(agent.modelTier ? { modelTier: agent.modelTier } : {}),
+    ...(agent.thinking === undefined ? {} : { thinking: agent.thinking }),
     effort: agent.effort,
     contextStrategy: agent.systemManaged || agent.contextStrategy !== 'agent_managed' ? 'standard' : 'agent_managed',
     defaultRunCreditCap: agent.defaultRunCreditCap?.toString() ?? null,
