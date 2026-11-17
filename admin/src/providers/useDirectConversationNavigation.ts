@@ -14,11 +14,11 @@ import { useOpenDm, useStartChannelConversation } from '../facades/channels/hook
  */
 export const useNavigateToDm = (): ((userId: string) => void) => {
   const navigate = useOpenRoute()
-  const openDm = useOpenDm()
+  const { mutate: openDm } = useOpenDm()
 
   return useCallback(
     (userId: string) => {
-      openDm.mutate(userId, {
+      openDm(userId, {
         onSuccess: (channel) => {
           void navigate(`/channels/${channel.id}`)
         },

@@ -1,11 +1,9 @@
+import { seedShellDirectory } from './shell-directory-cache'
 import { createCoalescedQueryRefresh } from './coalesced-refresh'
-import { seedCompositeMember } from '../composite-cache'
 import { ShellReadPolicyContext } from './shell-read-policy'
 import { seedShellAttention, type ShellAttention } from './shell-attention-cache'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { userKeys } from '../users/keys'
-import { integratedProductsKey } from '../integrations/keys'
-import { shellKeys } from './shell-keys'
+import { shellKeys } from './keys'
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { ShellDirectorySchema } from '@nessie/schemas'
 import type { z } from 'zod'
@@ -14,12 +12,6 @@ import { useEventStream } from './event-stream'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { runInAdmittedTeamContent } from '../../lib/team-content-context'
-import { agentKeys } from '../agents/keys'
-import { channelKeys } from '../channels/keys'
-import { projectKeys } from '../projects/keys'
-import { teamKeys } from '../team/keys'
-import { favoriteKeys } from '../favorites/keys'
-import { personalAssistantKeys } from '../personal-assistant/keys'
 
 type ShellDirectoryData = z.infer<typeof ShellDirectorySchema>
 
@@ -63,17 +55,7 @@ export const ShellReadsProvider = ({ children, sessionClient }: {
     queryFn: async () => {
       changedDuringRead.current = false
       const data = await runInAdmittedTeamContent(content, () => api.get('/api/shell/directory', ShellDirectorySchema))
-      const members = [
-        [userKeys.display, 'people'], [agentKeys.retired(content.generation), 'retiredAgentIds'],
-        [channelKeys.all, 'channels'], [projectKeys.all, 'projects'], [teamKeys.all, 'teams'],
-        [favoriteKeys.all, 'favorites'], [personalAssistantKeys.all, 'personalAssistant'],
-        [agentKeys.identities, 'agentIdentities'],
-      ] as const
-      for (const [queryKey, member] of members) seedCompositeMember(client, queryKey, data, member)
-      if (me) seedCompositeMember(client, integratedProductsKey({ userId: me.user.id,
-        organizationId: me.context.organizationId,
-        teamId: me.context.teamId, isOrganizationAdmin: me.user.roleIds.some(role => role === 'owner' || role === 'admin')
-      }), data, 'products')
+      const members = seedShellDirectory(client, data, content.generation, me)
       // REST snapshots start after the head acknowledgement. If an event came
       // during those snapshots, observers re-read on mount rather than missing
       // a change in the interval before their own handlers attach.

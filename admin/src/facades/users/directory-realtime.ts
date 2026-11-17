@@ -70,7 +70,8 @@ export const refreshPersonDirectory = (
     do {
       entry.dirty = false
       await settleDirectoryReads(cache, [...personReferenceReadFilters(teamId),
-        { queryKey: userKeys.all, exact: true }, { queryKey: userKeys.display, exact: true }, { queryKey: peopleKeys.all }, {
+        { queryKey: userKeys.all, exact: true }, { queryKey: userKeys.display, exact: true },
+        { queryKey: peopleKeys.all }, {
         predicate: (query) => query.queryKey[0] === 'threads'
           && ['messages', 'replies', 'message'].includes(String(query.queryKey[2])),
       }])

@@ -10,7 +10,7 @@ import { alertKeys } from '../alerts/keys'
 import { threadKeys } from '../threads/keys'
 import { presenceKeys } from '../presence/keys'
 import { workflowKeys } from '../workflows/keys'
-import { announcementKeys } from '../announcements/hooks'
+import { announcementKeys } from '../announcements/keys'
 import { billingKeys } from '../billing/keys'
 import { authKeys } from '../auth/keys'
 
