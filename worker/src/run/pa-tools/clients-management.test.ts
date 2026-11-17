@@ -34,7 +34,11 @@ test('management discovery carries nested canonical schemas and customer wakes c
   for (const definition of definitions) {
     const id = definition.id
     assert.equal(clientsReplyRunHolds(id), false)
-    assert.ok(definition?.requiresLiveRequester && definition.requiresExplicitGrant)
+    // The reads a scheduled run may make as the person it carries; every other one needs a live person and a grant.
+    if (id === 'clients_crm_read' || id === 'clients_outreach_read') {
+      assert.equal(definition.safe, true, `${id} reads`)
+      assert.ok(!definition.requiresLiveRequester, `${id} needs no live person`)
+    } else assert.ok(definition?.requiresLiveRequester && definition.requiresExplicitGrant)
     const operation = builtinCatalogOperations([definition])[0]!
     const schema = JSON.stringify(operation.descriptor.inputSchema)
     assert.ok(Buffer.byteLength(JSON.stringify(operation.descriptor)) < 22_000, `${id} must fit activation budget`)
@@ -90,3 +94,40 @@ test('unattended/customer runs and restricted-source team writes stop before the
   await runClientsManagementTool('clients_crm_watch', context as never, { action: 'read', recordId: RECORD })
   assert.equal(calls.length, 1, 'the person’s own watch stays private')
 })
+
+test('a scheduled run reads records as the person it carries; nobody, a customer wake or a refused person cannot',
+  async () => {
+    const { calls, context } = fixture()
+    const read = { action: 'catalog' }
+    // A schedule's run: the agent acts, carrying the schedule's creator.
+    Object.assign(context.actorContext, { actor: { actorType: 'agent', actorId: AGENT } })
+    Object.assign(context.actorContext.actionContext, { effectiveUserId: USER, toolId: 'clients_crm_read' })
+    context.run.interactive = false
+    // The stand-in API answer is not a catalogue; what matters is that the read reached the API as that person.
+    await runClientsManagementTool('clients_crm_read', context as never, read).catch(() => undefined)
+    assert.equal(calls.length, 1, 'the read reaches the API, which verifies the person again')
+    assert.equal(calls[0]!.actorContext.actionContext.effectiveUserId, USER)
+    assert.ok(context.consumedSources.list().some((source) => source.scopeType === 'user' && source.scopeId === USER),
+      'a record read keeps restricting the reply to its person')
+    await assert.rejects(runClientsManagementTool('clients_outreach_manage', context as never,
+      { action: 'batch_list' }), /live person/, 'management that can write still needs a live person')
+    assert.equal(calls.length, 1)
+
+    const nobody = fixture()
+    Object.assign(nobody.context.actorContext, { actor: { actorType: 'agent', actorId: AGENT } })
+    nobody.context.run.interactive = false
+    await assert.rejects(runClientsManagementTool('clients_crm_read', nobody.context as never, read), /acts for nobody/)
+
+    const customer = fixture()
+    customer.context.actorContext.actionContext.purpose = 'clients.reply'
+    await assert.rejects(runClientsManagementTool('clients_crm_read', customer.context as never, read),
+      /woken by a customer/)
+    assert.equal(nobody.calls.length + customer.calls.length, 0, 'neither reaches the API')
+
+    const refused = fixture()
+    refused.context.clientsIdentityOperation = async () => { throw new Error('CLIENTS_CARRIED_PERSON_REFUSED') }
+    await assert.rejects(runClientsManagementTool('clients_crm_read', refused.context as never, read),
+      (error: unknown) => error instanceof Error && /sign in again/.test(error.message)
+        && (error as { requesterIdentityRefused?: boolean }).requesterIdentityRefused === true,
+      'a refused person fails the run as theirs to repair')
+  })

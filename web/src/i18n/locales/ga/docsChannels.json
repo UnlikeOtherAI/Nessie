@@ -29,7 +29,7 @@
       "Faoi <strong>Déan leatsa é</strong>, roghnaigh an dath, an deilbhín, an cúinne, téacs an chnaipe agus an teachtaireacht fáilte.",
       "Oscail <strong>Teangacha agus aistriúcháin</strong>. Roghnaigh <strong>In Nessie</strong> chun aistriúcháin a chur isteach do gach teanga, lipéid agus teachtaireachtaí na foirme san áireamh, nó <strong>Ar mo shuíomh gréasáin</strong> chun na heochracha aistriúcháin atá agat a cheangal. Míníonn an sampla ceangail don fhorbróir conas aistritheoir an tsuímh a cheangal. Leanann an teanga uathoibríoch an leathanach ar dtús, ansin an brabhsálaí; úsáidtear an teanga chúltaca nó an téacs ionsuite nuair atá aistriúchán ar iarraidh.",
       "Faoi <strong>Sula scríobhfaidh siad</strong>, socraigh an iarrfar ainm agus ríomhphost, agus an gcaithfidh cuairteoirí aontú le do théarmaí.",
-      "Faoi <strong>Cé a fhreagraíonn</strong>, cuir leis na daoine a fhreagraíonn, agus faoi <strong>Freagraí ó na fillteáin seo</strong>, na fillteáin Doiciméad a fhéadfaidh an gníomhaire freagairt astu. Gan fillteán, téann gach comhrá chuig d’fhoireann.",
+      "Faoi <strong>Cé a fhreagraíonn</strong>, cuir leis na daoine a fhreagraíonn, roghnaigh an gníomhaire a fhreagraíonn do chuairteoirí agus, faoi <strong>Freagraíonn as na fillteáin seo</strong>, na fillteáin Doiciméad as a bhféadfaidh sé freagairt. Socraítear treoracha an ghníomhaire don chomhrá seo ansin freisin. Gan fillteán, téann gach comhrá chuig d’fhoireann.",
       "Faoi <strong>Coinnigh sábháilte é</strong>, cuir do shuíomh leis faoi <strong>Láithreáin ghréasáin cheadaithe</strong> agus socraigh cé mhéad freagra uathoibríoch sa lá is féidir leis a sheoladh.",
       "Faoi <strong>Cuir ar do shuíomh gréasáin é</strong>, brúigh <strong>Cóipeáil cód</strong> agus greamaigh an líne isteach i do shuíomh, díreach roimh an gclib deiridh den chorp."
     ],
@@ -37,7 +37,8 @@
       "Taispeánann an leathanach <strong>Beo ar …</strong> nuair a luchtaítear an cnap ar do shuíomh. Tagann teachtaireachtaí isteach i mbosca isteach Clients.",
       "Faoi <strong>Show on</strong>, roghnaigh fón póca, táibléad agus/nó ríomhaire deisce. Bíonn na trí cinn roghnaithe ar dtús; díroghnaigh iad uile chun an comhrá a cheilt i ngach áit. Braitheann sé ar leithead an bhrabhsálaí: fón póca faoi 768 px, táibléad 768–1023 px, ríomhaire deisce ó 1024 px. Fanann réamhamharc an dearaidh le feiceáil.",
       "Sábhálann gach rud ar an leathanach dearaidh de réir mar a athraíonn tú é. Chun an comhrá a athrú níos déanaí, oscail ó <strong>Cainéil</strong> é, nó brúigh <strong>Socruithe an chainéil</strong> sa bhosca isteach nuair a thaispeánann sé an comhrá sin amháin.",
-      "Chun an cnap a bhaint de do shuíomh gréasáin, cas as <strong>Taispeáin ar do shuíomh gréasáin</strong> faoi <strong>Cuir ar do shuíomh gréasáin é</strong>. Imíonn sé laistigh de chúpla nóiméad, agus fanann a chomhráite sa bhosca isteach."
+      "Chun an cnap a bhaint de do shuíomh gréasáin, cas as <strong>Taispeáin ar do shuíomh gréasáin</strong> faoi <strong>Cuir ar do shuíomh gréasáin é</strong>. Imíonn sé laistigh de chúpla nóiméad, agus fanann a chomhráite sa bhosca isteach.",
+      "Fad is nach bhfreagraíonn aon ghníomhaire do chuairteoirí, deir stádas an leathanaigh <strong>No agent answers visitors yet</strong>, agus freagraíonn d’fhoireann gach comhrá sa bhosca isteach."
     ],
     "figure": {
       "alt": "Leathanach dearaidh comhrá an tsuímh ghréasáin, leis na céimeanna ar thaobh na láimhe clé agus réamhamharc beo den chnap comhrá agus den phainéal ar thaobh na láimhe deise.",
@@ -79,12 +80,30 @@
     "title": "Roghnaigh cé a fhreagraíonn",
     "text": [
       "Ar leathanach cainéil, liostálann <strong>Cé a fhéadfaidh freagairt</strong> na daoine: léann agus freagraíonn <strong>Freagróir</strong>, agus socraíonn <strong>Bainisteoir</strong> freisin cé a bhfuil rochtain aige agus conas atá an cainéal socraithe. Brúigh <strong>Cuir duine leis</strong>, roghnaigh <strong>Ról</strong> agus brúigh <strong>Cuir rochtain leis</strong>.",
-      "Faoi <strong>Gníomhairí</strong>, brúigh <strong>Roghnaigh gníomhaire</strong>, roghnaigh a ról agus brúigh <strong>Cuir gníomhaire leis</strong>. Dréachtaíonn nó freagraíonn gníomhaire amháin in aghaidh an chainéil. Is féidir le duine ar bith ar an bhfoireann comhrá a ghlacadh ón ngníomhaire sin am ar bith."
+      "Faoi <strong>Gníomhairí</strong>, brúigh <strong>Roghnaigh gníomhaire</strong>, roghnaigh a ról agus brúigh <strong>Cuir gníomhaire leis</strong>. Dréachtaíonn nó freagraíonn gníomhaire amháin in aghaidh an chainéil. Is féidir le duine ar bith ar an bhfoireann comhrá a ghlacadh ón ngníomhaire sin am ar bith.",
+      "Is féidir le gach gníomhaire ar chainéal é a léamh: comhráite an chainéil, a theachtaireachtaí i ngach liosta den Bhosca Amach, na cinn a seoladh san áireamh, agus a bhaisceanna cur chun cinn. Léann sé iad nuair a iarrann duine é agus ina chuid oibre sceidealta.",
+      "Nuair nach ndréachtaíonn ná nach bhfreagraíonn aon duine ar an gcainéal, cuireann roghnóir an ghníomhaire <strong>Nó fostaigh an Stiúrthóir Díolacháin a chuireann Nessie ar fáil</strong> ar fáil. Féach <hire>Fostaigh gníomhaire a chuireann Nessie ar fáil</hire>."
     ],
     "figure": {
       "alt": "Rannóg na ngníomhairí de leathanach cainéil, le gníomhaire socraithe chun freagairt go huathoibríoch agus na trí ról le roghnú.",
       "caption": "Tá ról amháin ag gach gníomhaire ar chainéal, ó chabhrú nuair a iarrtar air go freagairt go huathoibríoch."
     }
+  },
+  "instructions": {
+    "title": "Inis don ghníomhaire conas freagairt ar an gcainéal seo",
+    "text": [
+      "Tá bosca faoina ról ag gníomhaire a dhréachtaíonn nó a fhreagraíonn ar chainéal: <strong>Treoracha do fhreagraí do chustaiméirí ar an gcainéal seo</strong>. Scríobh ansin an méid atá fíor den chainéal seo amháin, mar an ton, cad atá le tairiscint agus cathain a thabhairt do dhuine. Tá treoracha an ghníomhaire féin fós i bhfeidhm."
+    ],
+    "steps": [
+      "Oscail leathanach an chainéil agus faigh an gníomhaire faoi <strong>Gníomhairí</strong>. Ar chomhrá suímh gréasáin, tá sé sa chéim <strong>Cé a fhreagraíonn</strong>.",
+      "Tabhair <strong>Dréachtaí le ceadú</strong> nó <strong>Freagraíonn go huathoibríoch</strong> dó, nó <strong>Dréacht</strong> ar ríomhphost. Tagann an bosca le feiceáil faoin ról.",
+      "Scríobh na treoracha. Sábháiltear iad agus tú ag clóscríobh."
+    ],
+    "after": [
+      "Faigheann an gníomhaire iad gach uair a thagann teachtaireacht chustaiméara ar an gcainéal seo, scartha ón méid a scríobh an custaiméir. Ní shroicheann siad é in áit ar bith eile.",
+      "Is féidir leo a bheith suas le 4,000 carachtar. Glan an bosca chun iad a bhaint.",
+      "Liostálann <strong>Rochtain</strong> an ghníomhaire, faoi <strong>Cainéil Clients</strong>, gach cainéal a bhfuil sé air agus an bhfuil treoracha aige ansin."
+    ]
   },
   "services": {
     "title": "Lig do chustaiméirí iarraidh ar rudaí",

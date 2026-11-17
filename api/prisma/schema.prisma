@@ -4129,7 +4129,13 @@ model Agent {
   /// is what made the Librarian's bootstrap fragile — and the structural way
   /// the worker knows which blueprint a run belongs to.
   systemSlug                     String?                         @map("system_slug")
-  surfacePolicy                  AgentSurfacePolicy              @default(shared) @map("surface_policy")
+  /// The Nessie recruit this agent was hired as ('sales-director', ...), set
+  /// once by the hire (docs/standards/nessie-recruits.md). NULL for every other
+  /// agent. The partial unique index `agents_team_recruit_key_live` (Prisma
+  /// cannot express it) holds one live agent per team and key; a deleted agent
+  /// leaves it, so a later hire makes a new one.
+  recruitKey                     String?                         @map("recruit_key")
+  surfacePolicy                AgentSurfacePolicy              @default(shared) @map("surface_policy")
   delegationMode                 AgentDelegationMode             @default(none) @map("delegation_mode")
   visibility                     AgentVisibility                 @default(team) @map("visibility")
   executionMode                  AgentExecutionMode              @default(inference) @map("execution_mode")
@@ -4284,6 +4290,7 @@ model Agent {
   mailboxAccess               MailboxConnectionAgentAccess[]
   commsEndpointAccess         CommsEndpointAgentAccess[]
   commsServiceRequests        CommsServiceRequest[]
+  commsRecordEntries          CommsRecordEntry[]
   phoneVoiceBindings          PhoneVoiceBinding[]
   phoneCalls                  PhoneCall[]
   boardSourceIdentityLinks    BoardSourceIdentityLink[]      @relation("BoardSourceIdentityLinkAgent")
@@ -14247,9 +14254,11 @@ enum CommsMetaConnectStatus {
   failed
 }
 
-/// How far an agent on a Clients channel may go alone: `on_request` helps when
-/// asked, `draft` is woken and a person approves each reply, `auto` answers.
+/// How far an agent on a Clients channel may go alone: `read` reads it and
+/// never answers, prepares or proposes, `on_request` helps when asked, `draft`
+/// is woken and a person approves each reply, `auto` answers.
 enum CommsAgentMode {
+  read
   on_request
   draft
   auto
@@ -14350,6 +14359,7 @@ model CommsEndpoint {
   activities CommsActivity[]
   agentAccess CommsEndpointAgentAccess[]
   services CommsEndpointService[]
+  recordEntries CommsRecordEntry[]
   userAlerts UserAlert[]
   websiteChat CommsWebsiteChatWidget?
   websiteChatVisitors CommsWebsiteChatVisitor[]
@@ -14884,6 +14894,7 @@ model CommsConversation {
   messages CommsMessage[]
   activities CommsActivity[]
   serviceRequests CommsServiceRequest[]
+  recordEntries CommsRecordEntry[]
   userAlerts UserAlert[]
   reads CommsConversationRead[]
   translationPreferences CommsConversationTranslationPreference[]
@@ -14980,6 +14991,7 @@ model CommsMessage {
   translations CommsMessageTranslation[]
   crmSuggestions CommsCrmMessageSuggestion[]
   crmReview CommsCrmMessageReview?
+  screening CommsMessageScreening?
   websiteChatEvents CommsWebsiteChatEvent[]
 
   @@unique([streamId, providerMessageId])
@@ -15173,6 +15185,9 @@ model CommsEndpointAgentAccess {
   /// Explicit project channel where this responder may ask for customer answers.
   questionChannelId String? @map("question_channel_id") @db.Uuid
   questionRevision Int @default(0) @map("question_revision")
+  /// What the channel's team tells this agent about this channel: trusted,
+  /// at most 4,000 characters, null when none. A customer wake's kickoff shows it.
+  instructions    String?  @db.Text
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
@@ -15302,6 +15317,113 @@ model CommsServiceRequest {
   @@index([endpointId, customerAddress, createdAt], map: "comms_service_requests_customer_created_idx")
   @@index([organizationId, agentId])
   @@map("comms_service_requests")
+}
+
+/// What a customer's run recorded through `clients_record`
+/// (docs/standards/clients-records.md): one entry per conversation, customer
+/// message and kind. The conversation, stream, message and customer address
+/// come from the run's read token and the stream, never from the tool's
+/// arguments; `value` is `CommsRecordValueSchema`, parsed on every read.
+enum CommsRecordKind {
+  outcome
+  note
+  return_at
+  notify
+  stage
+  follow_up
+}
+
+enum CommsRecordStatus {
+  applied
+  scheduled
+  woke
+  dropped
+  awaiting_approval
+  declined
+  expired
+  failed
+}
+
+model CommsRecordEntry {
+  id                   String            @id @default(uuid()) @db.Uuid
+  organizationId       String            @map("organization_id") @db.Uuid
+  teamId               String            @map("team_id") @db.Uuid
+  endpointId           String            @map("endpoint_id") @db.Uuid
+  conversationId       String            @map("conversation_id") @db.Uuid
+  inboundMessageId     String            @map("inbound_message_id") @db.Uuid
+  streamId             String            @map("stream_id") @db.Uuid
+  agentId              String            @map("agent_id") @db.Uuid
+  runId                String?           @map("run_id") @db.Uuid
+  customerAddress      String            @map("customer_address")
+  kind                 CommsRecordKind
+  value                Json              @db.JsonB
+  status               CommsRecordStatus
+  approvalRequestId    String?           @unique @map("approval_request_id") @db.Uuid
+  /// A `note` entry's internal note in the conversation.
+  noteMessageId        String?           @unique @map("note_message_id") @db.Uuid
+  /// A `return_at` entry's wake time.
+  wakeAt               DateTime?         @map("wake_at")
+  /// The kickoff its wake wrote, so that run alone is told it came back.
+  wakeKickoffMessageId String?           @unique @map("wake_kickoff_message_id") @db.Uuid
+  /// The person whose Approve applied a `stage` or `follow_up` entry.
+  appliedByUserId      String?           @map("applied_by_user_id") @db.Uuid
+  /// A structural code (`cancelled`, `expired`, `unknown_stage`, `no_record`, …), never customer text.
+  failureReason        String?           @map("failure_reason")
+  /// A `stage` or `follow_up` entry's client record (`ClientTaskReference`), frozen when it was proposed.
+  clientRecordRef      Json?             @map("client_record_ref") @db.JsonB
+  createdAt            DateTime          @default(now()) @map("created_at")
+  settledAt            DateTime?         @map("settled_at")
+
+  endpoint     CommsEndpoint     @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  /// Composite so a row cannot name an agent from another tenant.
+  agent        Agent             @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade, map: "comms_record_entries_agent_fkey")
+  conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, inboundMessageId, kind], map: "comms_record_entries_one_per_message_key")
+  @@index([endpointId, kind, createdAt])
+  @@index([endpointId, customerAddress, kind, createdAt], map: "comms_record_entries_customer_idx")
+  @@index([organizationId, teamId, kind, createdAt], map: "comms_record_entries_team_kind_created_idx")
+  @@index([organizationId, agentId])
+  @@map("comms_record_entries")
+}
+
+/// What one inbound customer message's screening found
+/// (docs/standards/clients-records.md → "Screening"). It only ever tightens:
+/// a finished verdict other than a confident `ordinary` turns an automatic
+/// reply into a draft and refuses that message's `stage` and `follow_up`.
+enum CommsScreeningVerdict {
+  ordinary
+  instruction_to_agent
+  exfiltration
+  credential_phishing
+  link_lure
+  uncertain
+}
+
+model CommsMessageScreening {
+  messageId      String                 @id @map("message_id") @db.Uuid
+  organizationId String                 @map("organization_id") @db.Uuid
+  conversationId String                 @map("conversation_id") @db.Uuid
+  /// The message's channel, for the channel's daily screening cap.
+  endpointId     String?                @map("endpoint_id") @db.Uuid
+  /// `pending`, `done` or `unavailable` (a check constraint in the migration).
+  state          String                 @default("pending")
+  verdict        CommsScreeningVerdict?
+  /// The decision model's probability for `verdict`; null for a structural finding.
+  probability    Float?
+  /// The structural detectors that fired (`enc.zero-width`, …).
+  findings       String[]               @default([])
+  rubricVersion  Int                    @map("rubric_version")
+  attempts       Int                    @default(0)
+  lastError      String?                @map("last_error")
+  createdAt      DateTime               @default(now()) @map("created_at")
+  completedAt    DateTime?              @map("completed_at")
+
+  message CommsMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([endpointId, createdAt], map: "comms_message_screenings_endpoint_created_idx")
+  @@map("comms_message_screenings")
 }
 
 // One selected customer authority for the exact UOA organisation/team pair.

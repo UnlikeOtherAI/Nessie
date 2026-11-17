@@ -123,15 +123,14 @@ export type CommsHandoverOutcome =
   | { handedOver: true; revision: number }
   | { handedOver: false }
 
-/**
- * An agent hands a conversation to a person: the pause with its reason as the
- * detail, an internal note authored by the agent carrying the same words, and
- * one `agent_needs_help` alert. The conversation's state is left as it is, so
- * a customer's unanswered message stays owed. The one state change an agent
- * may make to a conversation; refused, writing nothing, when a person already
- * owns it or it is already paused.
- */
-export const handOverCommsConversation = (
+/** A customer's wake named a conversation other than its own. */
+export class CommsHandoverRefusedError extends Error {
+  constructor() {
+    super('A customer’s run may hand over only its own conversation.')
+  }
+}
+
+const handOverInTransaction = (
   prisma: PrismaClient,
   input: { organizationId: string; conversationId: string; agentId: string; reason: string; now?: Date },
 ): Promise<CommsHandoverOutcome> => prisma.$transaction(async (tx) => {
@@ -139,6 +138,28 @@ export const handOverCommsConversation = (
   if (!locked) return { handedOver: false }
   return handOverCommsConversationInTransaction(tx, { ...input, endpointId: locked.endpointId })
 })
+
+/**
+ * An agent hands a conversation to a person: the pause with its reason as the
+ * detail, an internal note authored by the agent carrying the same words, and
+ * one `agent_needs_help` alert. The conversation's state is left as it is, so
+ * a customer's unanswered message stays owed. The one state change an agent
+ * may make to a conversation; refused, writing nothing, when a person already
+ * owns it or it is already paused.
+ *
+ * `onlyConversationId` is a customer's wake's own conversation: any other is
+ * refused before a lock is taken or a row read, whatever its caller checked.
+ */
+export const handOverCommsConversation = (
+  prisma: PrismaClient,
+  input: { organizationId: string; conversationId: string; agentId: string; reason: string; now?: Date
+    onlyConversationId?: string },
+): Promise<CommsHandoverOutcome> => {
+  if (input.onlyConversationId !== undefined && input.onlyConversationId !== input.conversationId) {
+    return Promise.reject(new CommsHandoverRefusedError())
+  }
+  return handOverInTransaction(prisma, input)
+}
 
 /**
  * The same hand-over inside the caller's transaction, which already holds the

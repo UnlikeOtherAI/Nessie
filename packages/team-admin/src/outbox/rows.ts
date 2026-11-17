@@ -1,16 +1,26 @@
 import { Prisma } from '@prisma/client'
 import { outboxStatusesOfView, type OutboxView } from '@nessie/schemas'
 
-import { OutboxError, outboxItemNotFound, type OutboxDb, type OutboxScope } from './errors.js'
+import { OutboxError, outboxItemNotFound, type OutboxDb, type OutboxScope, type OutboxTeamScope } from './errors.js'
 
 /**
  * Who reads an Outbox item (docs/standards/clients-outbox.md → "Who may do
- * what"): inside the selected team, anyone who may answer on the account it
- * leaves from — a responder or manager grant on its channel — and the person
- * whose request it answers. Narrowing to one request is a filter the reader
- * asks for, never a default.
+ * what"): every member of the selected team, as every member reads the Inbox.
+ * The predicate is a parameter of the list and the item read, so an agent's
+ * reader (`outboxAgentReadableWhere`) goes through the same functions.
  */
-export const outboxReadableWhere = (scope: OutboxScope): Prisma.OutboxItemWhereInput => ({
+export const outboxReadableWhere = (scope: OutboxTeamScope): Prisma.OutboxItemWhereInput => ({
+  organizationId: scope.organizationId,
+  teamId: scope.teamId,
+})
+
+/**
+ * Who answers an item without sending it — edits, skips, takes back, cancels a
+ * schedule or sends it back: anyone with a responder or manager grant on the
+ * account it leaves from, and the person whose request it answers. Sending
+ * and scheduling also need the grant, checked live.
+ */
+export const outboxAnswerableWhere = (scope: OutboxScope): Prisma.OutboxItemWhereInput => ({
   organizationId: scope.organizationId,
   teamId: scope.teamId,
   OR: [
@@ -19,12 +29,28 @@ export const outboxReadableWhere = (scope: OutboxScope): Prisma.OutboxItemWhereI
   ],
 })
 
-/** The reader's items in one list, optionally one request's; predicates are ANDed, never spread. */
+/**
+ * What an agent reads: the items on the Clients channels it was added to, and
+ * the requests it made itself, inside the selected team.
+ */
+export const outboxAgentReadableWhere = (
+  scope: OutboxTeamScope & { agentId: string; endpointIds: readonly string[] },
+): Prisma.OutboxItemWhereInput => ({
+  organizationId: scope.organizationId,
+  teamId: scope.teamId,
+  OR: [
+    { endpointId: { in: [...scope.endpointIds] } },
+    { request: { agentId: scope.agentId } },
+  ],
+})
+
+/** One list's items, optionally one request's or conversation's; predicates are ANDed, never spread. */
 export const outboxListWhere = (
-  scope: OutboxScope, filter: { view?: OutboxView; request?: string; conversationId?: string },
+  readable: Prisma.OutboxItemWhereInput,
+  filter: { view?: OutboxView; request?: string; conversationId?: string },
 ): Prisma.OutboxItemWhereInput => ({
   AND: [
-    outboxReadableWhere(scope),
+    readable,
     ...(filter.view ? [{ status: { in: outboxStatusesOfView(filter.view) } }] : []),
     ...(filter.request ? [{ requestId: filter.request }] : []),
     ...(filter.conversationId ? [{ conversationId: filter.conversationId }] : []),
@@ -43,19 +69,29 @@ export const outboxItemInclude = {
 
 export type OutboxItemRow = Prisma.OutboxItemGetPayload<{ include: typeof outboxItemInclude }>
 
-export const loadOutboxItem = async (db: OutboxDb, scope: OutboxScope, id: string): Promise<OutboxItemRow> => {
-  const row = await db.outboxItem.findFirst({ where: { AND: [{ id }, outboxReadableWhere(scope)] },
-    include: outboxItemInclude })
+export const loadOutboxItem = async (
+  db: OutboxDb, scope: OutboxTeamScope, id: string, readable: Prisma.OutboxItemWhereInput = outboxReadableWhere(scope),
+): Promise<OutboxItemRow> => {
+  const row = await db.outboxItem.findFirst({ where: { AND: [{ id }, readable] }, include: outboxItemInclude })
   if (!row) throw outboxItemNotFound()
   return row
 }
 
-/** The item held for the rest of the transaction; another team's answers exactly as a missing one does. */
+/**
+ * The item held for the rest of the transaction, for an answer: another
+ * team's answers exactly as a missing one does, and one the person may read
+ * but not answer is refused as theirs to read only.
+ */
 export const lockOutboxItem = async (
   tx: Prisma.TransactionClient, scope: OutboxScope, id: string,
 ): Promise<OutboxItemRow> => {
   await tx.$queryRaw(Prisma.sql`SELECT id FROM outbox_items WHERE id = ${id}::uuid FOR UPDATE`)
-  return loadOutboxItem(tx, scope, id)
+  const row = await loadOutboxItem(tx, scope, id)
+  if (await tx.outboxItem.count({ where: { AND: [{ id }, outboxAnswerableWhere(scope)] } }) === 0) {
+    throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'Only people who answer on this account, and the person who '
+      + 'asked for it, can change this message')
+  }
+  return row
 }
 
 /** The channels the reader may send from: a responder or manager grant on an active one. */
@@ -69,6 +105,21 @@ export const outboxSendableEndpoints = async (
     select: { endpointId: true },
   })
   return new Set(grants.map((grant) => grant.endpointId))
+}
+
+/**
+ * The items the reader may change without sending (`outboxAnswerableWhere`),
+ * for the view to say so per item — the same predicate `lockOutboxItem`
+ * refuses an answer by, so the screen never offers a control that fails.
+ */
+export const outboxAnswerableItems = async (
+  db: OutboxDb, scope: OutboxScope, itemIds: readonly string[],
+): Promise<ReadonlySet<string>> => {
+  if (itemIds.length === 0) return new Set()
+  const rows = await db.outboxItem.findMany({
+    where: { AND: [{ id: { in: [...new Set(itemIds)] } }, outboxAnswerableWhere(scope)] }, select: { id: true },
+  })
+  return new Set(rows.map((row) => row.id))
 }
 
 /** The answer a person gave against the revision they saw; anything newer is refused, never merged. */

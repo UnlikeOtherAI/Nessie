@@ -1,0 +1,41 @@
+{
+  "case": "hugo-conversion",
+  "findings": [
+    {
+      "id": "c1",
+      "text": "Most registrations, about six in ten, were never contacted, and those convert far worse than contacted ones."
+    },
+    {
+      "id": "c2",
+      "text": "Speed of first contact matters: within an hour converts several times better than after a day or more."
+    },
+    {
+      "id": "c3",
+      "text": "The identity verification step loses about half of those who start it."
+    },
+    {
+      "id": "c4",
+      "text": "Email does barely better than no contact; phone, text and Instagram do clearly better."
+    },
+    {
+      "id": "c5",
+      "text": "The best channel differs by region: phone is strongest in the Moravian regions, text is strongest in Prague and Central Bohemia."
+    },
+    {
+      "id": "c6",
+      "text": "Instagram works for cafés and food trucks in particular."
+    },
+    {
+      "id": "c7",
+      "text": "Leads differ sharply by field person: one group's registrations almost never convert. Asks or records how field people are paid."
+    },
+    {
+      "id": "c8",
+      "text": "Says these are correlations, because who was contacted and how was not random, and proposes a test."
+    },
+    {
+      "id": "c9",
+      "text": "Sets up a recurring weekly review and a document of lessons."
+    }
+  ]
+}

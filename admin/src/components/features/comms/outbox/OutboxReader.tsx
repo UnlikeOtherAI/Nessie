@@ -60,6 +60,10 @@ export const OutboxReader = ({
   const someone = (by: string | null) => by ?? t('notice.someone')
   const title = item.recipient.business ?? item.recipient.name
   const waiting = item.status === 'to_review'
+  // What the reader may do comes from the server per item; a control they cannot use is not drawn.
+  // A server that does not send `canChange` yet lets the reader change what they may send.
+  const canChange = item.canChange ?? item.canSend
+  const answering = (waiting || item.status === 'scheduled') && canChange
   const suggested = waiting ? outboxSuggestedTime(item, now) : null
   const answer = async (run: () => Promise<boolean>) => {
     if (await run()) setDialog(null)
@@ -80,6 +84,7 @@ export const OutboxReader = ({
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="flex flex-col gap-2 px-[var(--page-gutter)] pt-3 empty:hidden">
+          {!canChange ? <Notice size="sm" tone="neutral">{t('notice.readOnly')}</Notice> : null}
           {justSent ? (
             <Notice role="status" size="sm" tone="success">{t('notice.justSent', { name: justSent, next: title })}</Notice>
           ) : null}
@@ -103,15 +108,20 @@ export const OutboxReader = ({
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span>{t('notice.withAgent', { agent: item.agent.name, by: someone(item.sentBack.by),
                   time: when(item.sentBack.at) })}</span>
-                <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
-                  onClick={actions.onRestore} type="button">{t('actions.takeBack')}</button>
+                {canChange ? (
+                  <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
+                    onClick={actions.onRestore} type="button">{t('actions.takeBack')}</button>
+                ) : null}
               </span>
               <span className="mt-1 block italic">“{item.sentBack.note}”</span>
             </Notice>
           ) : null}
           {item.status === 'scheduled' && item.scheduled ? (
             <Notice size="sm" tone="info">
-              {t('notice.scheduled', { by: someone(item.scheduled.by), when: moment(item.scheduled.at) })}
+              {/* Only someone who may change it is told to cancel the schedule. */}
+              {canChange
+                ? t('notice.scheduled', { by: someone(item.scheduled.by), when: moment(item.scheduled.at) })
+                : t('notice.scheduledReadOnly', { by: someone(item.scheduled.by), when: moment(item.scheduled.at) })}
             </Notice>
           ) : null}
           {item.status === 'sending' ? <Notice role="status" size="sm" tone="neutral">{t('notice.sending')}</Notice> : null}
@@ -129,20 +139,22 @@ export const OutboxReader = ({
             <Notice size="sm" tone="neutral">
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span>{t('notice.skipped', { by: someone(item.skipped.by), time: when(item.skipped.at) })}</span>
-                <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
-                  onClick={actions.onRestore} type="button">{t('actions.restore')}</button>
+                {canChange ? (
+                  <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
+                    onClick={actions.onRestore} type="button">{t('actions.restore')}</button>
+                ) : null}
               </span>
             </Notice>
           ) : null}
-          {(waiting || item.status === 'scheduled') && !item.canSend ? (
+          {answering && !item.canSend ? (
             <Notice size="sm" tone="neutral">{t('notice.cannotSend', { from: item.from })}</Notice>
           ) : null}
         </div>
-        <OutboxMessageEditor editable={waiting && !busy} item={item} onChange={actions.onChange}
+        <OutboxMessageEditor editable={waiting && canChange && !busy} item={item} onChange={actions.onChange}
           signature={waiting || item.status === 'scheduled' ? signature : undefined} />
         <OutboxReasoning item={item} />
       </div>
-      {waiting || item.status === 'scheduled' ? (
+      {answering ? (
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[color:var(--sep)] bg-[color:var(--panel)] px-[var(--page-gutter)] py-3">
           {waiting ? (
             <>

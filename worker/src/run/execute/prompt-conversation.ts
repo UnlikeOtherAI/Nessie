@@ -9,6 +9,7 @@ import { createConsumedSourceSink, type BasisScope, type ConsumedSourceSink } fr
 import { sourceReceiptFromSink } from './context-source-receipt.js'
 import { describeAttachments, loadInlineImages, loadMessageAttachments } from '../message-attachments.js'
 import { loadMessageCardNotes } from '../message-cards.js'
+import { loadClientsRecordCardNotes, recordCardApprovalId } from '../pa-tools/clients-record-card.js'
 import { conversationWindowSize } from './conversation-window.js'
 import { watermarkAfter, type ConversationWatermark } from './conversation-watermark.js'
 import { conversationTurnLineage } from './private-conversation-lineage.js'
@@ -251,6 +252,10 @@ export const admitConversationTurns = async (
     messageIds: readable.map((message) => message.id),
     organizationId: input.organizationId,
     readPeople: input.readPeople,
+    recordCards: new Map(readable.flatMap((message) => {
+      const approvalId = recordCardApprovalId(message.metadata)
+      return approvalId ? [[message.id, approvalId] as const] : []
+    })),
   })
 
   return ordered.map((message) => {
@@ -368,10 +373,16 @@ const readConversationWindows = async (
  */
 const loadTurnNotes = async (
   prisma: PrismaClient,
-  input: { files?: FileService; messageIds: string[]; organizationId: string; readPeople?: WorkerPersonReader },
+  input: { files?: FileService; messageIds: string[]; organizationId: string; readPeople?: WorkerPersonReader
+    /** Customer-run record cards among them, by message: their fields are quoted between markers. */
+    recordCards?: ReadonlyMap<string, string> },
 ): Promise<(messageId: string) => Pick<StoredConversationMessage, 'attachmentNote' | 'cardNote' | 'images'>> => {
   const attachments = await loadMessageAttachments(prisma, input.organizationId, input.messageIds)
   const cardNotes = await loadMessageCardNotes(prisma, input.organizationId, input.messageIds, input.readPeople)
+  for (const [messageId, note] of await loadClientsRecordCardNotes(prisma, { organizationId: input.organizationId,
+    cards: input.recordCards ?? new Map(), ...(input.readPeople ? { readPeople: input.readPeople } : {}) })) {
+    cardNotes.set(messageId, [cardNotes.get(messageId), note].filter(Boolean).join('\n'))
+  }
   const images = input.files
     ? await loadInlineImages(input.files, input.organizationId, input.messageIds, attachments)
     : new Map<string, ProviderImage[]>()

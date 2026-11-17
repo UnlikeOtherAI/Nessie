@@ -25,7 +25,8 @@
       "<strong>Finanšu direktors (CFO)</strong> — no uzņēmuma reālajiem ierakstiem atjauno un uztur tā grāmatvedību, kā melnrakstus vai pilnībā.",
       "<strong>Maketu dizainers</strong> — rediģē klikšķināmus maketus.",
       "<strong>App Release Agent</strong> — Pārņem esošo lietotņu laidienu procesu vai palīdz izveidot jaunu. Atveriet to aģentu sarakstā. Pirmajā reizē izvēlieties patstāvīgus labojumus vai savu galīgo apstiprinājumu. Pievienojiet vajadzīgos kontus un datorus. Aģents pārbauda laidiena piezīmes, ekrānuzņēmumus, aprakstus un API saderību un ievēro norunāto grafiku un publicēšanas atļaujas. Kad piekļuve beidzas, var būt jāpiesakās vēlreiz."
-    ]
+    ],
+    "hire": "<strong>Aģentos pieņemšanai darbā</strong> ir arī plaukts <strong>Nodrošina Nessie</strong> ar aģentiem, ko jūsu komanda var pieņemt darbā, piemēram, <strong>Pārdošanas direktors</strong>. Darbā pieņemts aģents nav iebūvēts: tas pievienojas jūsu komandai kā parasts kopīgs aģents, ko varat mainīt. Skatiet <hire>Pieņemiet darbā aģentu, ko nodrošina Nessie</hire>."
   },
   "designer": {
     "title": "Pieņemiet darbā aģentu ar HR vadītāju",
@@ -54,24 +55,37 @@
     ],
     "note": "Iebūvētie rīki ir ieslēgti, ja vien tos neizslēdzat; savienotās lietotnes un aizsargātie rīki sākumā ir izslēgti."
   },
-  "hireFromStore": {
-    "title": "Pieņemiet darbā gatavu aģentu",
-    "intro": "Sadaļā Aģenti pieņemšanai darbā ir gatavi aģenti, ko publicējušas komandas. Šādu aģentu pieņemt darbā ir ātrāk nekā aprakstīt darbu no nulles.",
+  "hire": {
+    "title": "Pieņemiet darbā aģentu, ko nodrošina Nessie",
+    "intro": "Nessie nodrošina aģentus, kas izveidoti vienam darbam. Pirmais ir <strong>Pārdošanas direktors</strong>: tas meklē uzņēmumam darbu un palīdz to iegūt pēc Nessie pārdošanas metodes. Pieņemot to darbā, tas tiek pievienots jūsu komandai kā kopīgs aģents, kas pieder jums. Tā norādījumus, modeli un rīkus jūs mainiet tāpat kā jebkuram savam izveidotam aģentam.",
     "steps": [
-      "Atveriet <strong>Admin</strong> → <strong>Aģenti</strong> → <strong>Aģenti pieņemšanai darbā</strong> un atrodiet aģentu, kas der darbam.",
-      "Atveriet to un izlasiet, ko tas dara. <strong>Ko tas ietver</strong> uzskaita tā norādījumus, dokumentus un grafikus, bet <strong>Ko tas pieprasīs</strong> — piekļuvi un lietotnes, kas tam vēl vajadzīgas.",
-      "Nospiediet <strong>Pieņemiet mani darbā</strong>.",
-      "Izvēlieties, kam aģents strādā: <strong>Tikai es</strong> vai <strong>Visa komanda</strong>. Pēc pieņemšanas darbā to nevar mainīt.",
-      "Izvēlieties modeli laukā <strong>Modelis</strong> un vēlreiz nospiediet <strong>Pieņemt darbā</strong>."
+      "Ar komandu pārslēdzēju izvēlieties komandu, kurai aģents strādās.",
+      "Atveriet <strong>Admin</strong> → <strong>Aģenti</strong> → <strong>Aģenti pieņemšanai darbā</strong>. Kartīti parāda arī tur veikta meklēšana “sales”.",
+      "Kartītē <strong>Pārdošanas direktors</strong> nospiediet <strong>Pieņemt darbā</strong>. Atveras aģenta lapa, un tās cilnē <strong>Par</strong> ir saraksts <strong>Darba sākšana</strong>.",
+      "Ejiet pa sarakstu no augšas uz leju. Katra rinda atver vietu, kur šis solis tiek iestatīts."
     ],
-    "result": "Aģents atnāk kā jūsu pašu kopija, bez vēstures un ar izslēgtiem grafikiem. Tam var būt vajadzīga vēl piekļuve vai savienota lietotne; tā lapā redzams, kas trūkst.",
-    "headOfHr": "Varat arī vienkārši pateikt HR vadītājam, kas jums vajadzīgs. Tas var meklēt sadaļā Aģenti pieņemšanai darbā un pieņemt aģentu darbā jūsu vietā tieši sarunā."
+    "doorway": "Sākt var arī no Klientu kanāla. Kad kanālā neviens negatavo melnrakstus un neatbild, aģenta izvēle piedāvā <strong>Vai pieņemiet darbā Pārdošanas direktoru, ko nodrošina Nessie</strong>, un to pašu piedāvā arī vietnes tērzēšanas solis <strong>Kas atbild</strong>. Pēc pieņemšanas darbā jūs atgriežaties kanālā ar izvēlētu Pārdošanas direktoru. Izvēlieties tā lomu un nospiediet <strong>Pievienot aģentu</strong>.",
+    "rowsIntro": "Ko nozīmē katra saraksta <strong>Darba sākšana</strong> rinda:",
+    "rows": [
+      "<strong>Pievienojiet to projekta sarunai, lai komanda varētu dot tam darbu</strong> — jūsu komanda dod Pārdošanas direktoram darbu projekta sarunā. Tur to pievieno organizācijas īpašnieks vai administrators.",
+      "<strong>Dodiet tam lomu Klientu kanālā</strong> — ar lomu kanālā tas lasa šo kanālu, bet ar lomu, kas gatavo melnrakstus vai atbild, tur atbild klientiem. Lomu dod kanāla pārvaldnieks. Kad rindā rakstīts, ka loma jāatjauno, atveriet kanālu un atjaunojiet to.",
+      "<strong>Ļaujiet tam veikt izpēti</strong> — ļauj pētīt uzņēmumus un tirgus. Organizācijas īpašnieks vai administrators to atļauj izpētes pakalpojuma lapā. Kad izpēte komandai nav ieslēgta, rinda saka, ka tā jāieslēdz vispirms.",
+      "<strong>Savienojiet savas komandas klientu ierakstus</strong> — komanda izvēlas, kur tiek glabāti tās klientu ieraksti. Rāda, kamēr izvēle nav izdarīta.",
+      "<strong>Ļaujiet šim aģentam lasīt klientu ierakstus</strong> — ieslēdz rīku, kas lasa klientu ierakstus. To dara organizācijas īpašnieks vai administrators; rinda atver slēdzi aģenta cilnē Piekļuve."
+    ],
+    "rowsAfter": "Rinda, ko nevarat izpildīt paši, saka, kas to var, un tai nav saites. Kad visas rindas ir izpildītas, sarakstu aizstāj viena rinda: <strong>Gatavs.</strong> <strong>Atveriet tā projekta sarunu, lai dotu tam darbu.</strong>",
+    "notes": [
+      "Kamēr Nessie nav publicējusi pārdošanas metodi, pēc kuras strādā Pārdošanas direktors, tā kartītē rakstīts <strong>Pārdošanas direktors vēl nav pieejams. Nessie jāpublicē sava pārdošanas metode.</strong> Līdz tam to nevar pieņemt darbā.",
+      "Komandai ir viens Pārdošanas direktors. Kad tas pieņemts darbā, kartītē rakstīts <strong>Šajā komandā</strong>, un tā to atver. Ja citam komandas aģentam jau ir tāds nosaukums, pārdēvējiet to aģentu un pieņemiet darbā vēlreiz.",
+      "Pieņemšana darbā neieslēdz nevienu aizsargātu rīku. Izpēti, klientu ierakstus, pārlūkprogrammu un pārējo piešķir tie, kas to piešķir vienmēr.",
+      "Savu pārdošanas metodi tas lasa katra uzdevuma sākumā. Ja metode ir atsaukta, tas nevar sākt uzdevumu, kamēr tā netiek publicēta atkal."
+    ]
   },
   "page": {
     "title": "Aģenta lapa",
     "intro": "Viss par vienu aģentu atrodas tā lapā, sešās cilnēs. Persona, kas pārvalda aģentu, rediģē uz vietas, un katra izmaiņa tiek saglabāta, tiklīdz tā veikta; citi redz tās pašas cilnes tikai lasīšanai.",
     "items": [
-      "<strong>Par</strong> — kas prasa uzmanību, tā nosaukums un īss apraksts, norādījumi, modelis un vieta, kur tas strādā.",
+      "<strong>Par</strong> — kas prasa uzmanību, tā nosaukums un īss apraksts, norādījumi, modelis un vieta, kur tas strādā. Aģents, kas pieņemts darbā no <strong>Nodrošina Nessie</strong>, šeit rāda arī <strong>Darba sākšana</strong>.",
       "<strong>Prasmes</strong> — prasmes, kas vada tā darbu.",
       "<strong>Uzdevumi</strong> — atkārtoti izmantojami kontrolsaraksti, caur kuriem tas iet, kad uzdevumi ir ieslēgti.",
       "<strong>Apakšaģenti</strong> — specialisti, kuriem tas var nodot darbu.",
@@ -93,6 +107,15 @@
       "Neieliekiet noslēpumus norādījumos un dokumentos: ikviens, kas var lasīt aģenta dokumentus, var tos izlasīt."
     ]
   },
+  "skills": {
+    "title": "Dodiet tam prasmes",
+    "intro": "Prasme ir publicēts norādījumu kopums vienam darba veidam, piemēram, Nessie pārdošanas metode. Aģenta cilne <strong>Prasmes</strong> uzskaita prasmes, ko tas drīkst izmantot, un katrai ir divi slēdži.",
+    "items": [
+      "<strong>… var to izmantot</strong>, ar aģenta vārdu — aģents zina, ka prasme pastāv, un atver to, kad uzdevumam tā vajadzīga.",
+      "<strong>Lasīt katra uzdevuma sākumā</strong> — aģents saņem prasmes galveno lapu katra uzdevuma sākumā. Prasmei var būt vairāk lapu. Aģentam pasaka to nosaukumus, un tas lasa lapu tikai tad, kad uzdevumam tā vajadzīga."
+    ],
+    "note": "Tāpēc prasmei, ko lasa katra uzdevuma sākumā, galvenajā lapā jāietver tas, kas vajadzīgs katram uzdevumam. Ja prasme, kas iestatīta lasīšanai katra uzdevuma sākumā, tiek atsaukta, aģents nevar sākt uzdevumu, kamēr tā netiek publicēta atkal."
+  },
   "access": {
     "title": "Izvēlieties, ko tas drīkst izmantot",
     "intro": "Atveriet aģenta cilni <strong>Papildu</strong> un izvēlieties <strong>Piekļuve</strong>. Katrs slēdzis saglabājas, tiklīdz to nospiežat, un sadaļas slēdzis ieslēdz vai izslēdz visu sadaļu.",
@@ -102,7 +125,8 @@
       "<strong>Programmēšanas sesijas</strong> — atsevišķas atļaujas sesiju lasīšanai un vadīšanai. Atļaujas ieslēgšana nepadara neatbalstītu darbību pieejamu.",
       "<strong>Mākoņa pārlūkprogramma</strong> — ļauj aģentam izmantot tīmekļa vietnes komandas pārlūkprogrammā. To ieslēdz organizācijas īpašnieks vai administrators. Skatiet <browsers>aģenti ar pārlūkprogrammu</browsers>.",
       "<strong>E-pasts</strong> — dod aģentam savu e-pasta adresi.",
-      "<strong>Datori, lietotnes un izpēte</strong> — kuros datoros tas drīkst strādāt, izvēlas katra datora cilnē <strong>Aģenti</strong>, kurās savienotajās lietotnēs — katras lietotnes cilnē <strong>Aģenti ar piekļuvi</strong>, un izpēti — izpētes pakalpojuma lapā. Katra rindiņa ved uz šo vietu."
+      "<strong>Datori, lietotnes un izpēte</strong> — kuros datoros tas drīkst strādāt, izvēlas katra datora cilnē <strong>Aģenti</strong>, kurās savienotajās lietotnēs — katras lietotnes cilnē <strong>Aģenti ar piekļuvi</strong>, un izpēti — izpētes pakalpojuma lapā. Katra rindiņa ved uz šo vietu.",
+      "<strong>Klientu kanāli</strong> — katrs šīs komandas Klientu kanāls, kurā ir aģents: tā veids, aģenta loma tajā, vai aģentam ir norādījumi tam, bet vietnes tērzēšanai — mapes, no kurām tas atbild, un šodienas automātiskās atbildes. Katra rinda atver kanāla lapu, kur maina lomu un norādījumus. Sadaļā arī rakstīts: “Atbildot vietnes apmeklētājiem, šis aģents drīkst izmantot tikai izvēlētās atbilžu mapes un atbildēšanas klientiem rīkus.”"
     ],
     "check": "<strong>Pārbaudīt piekļuvi</strong> vienkāršos vārdos paskaidro, ko aģents var sasniegt un kāpēc.",
     "protected": "Mākoņa pārlūkprogrammu, projektu un citus aizsargātus rīkus piešķir organizācijas īpašnieks vai administrators.",
@@ -236,7 +260,7 @@
   "words": {
     "title": "Ko nozīmē vārdi",
     "items": [
-      "<strong>Nodrošina Nessie</strong> — iebūvēts aģents. Jūs varat lasīt tā lapu, bet tā iestatījums mainās tikai tad, kad Nessie tiek atjaunināts.",
+      "<strong>Nodrošina Nessie</strong> — aģentam: iebūvēts aģents. Jūs varat lasīt tā lapu, bet tā iestatījums mainās tikai tad, kad Nessie tiek atjaunināts. Aģentos pieņemšanai darbā: plaukts ar aģentiem, ko jūsu komanda var pieņemt darbā un kas tad kļūst par jūsu komandas aģentiem.",
       "<strong>Tikai es</strong> / <strong>Visa komanda</strong> — kam aģents strādā.",
       "<strong>Pieder jums</strong> / <strong>Komandas īpašumā</strong> — kas var to mainīt.",
       "<strong>Palīgs</strong> — pagaidu aģents, ko cits aģents sāka kādai daļai no sava darba.",
@@ -251,5 +275,18 @@
       "Katrs e-pasts, ko aģents raksta, gaida, kamēr persona nospiedīs <strong>Sūtīt</strong>.",
       "Lai runātu ar aģentiem, vadītu viņu darbu un atbildētu uz viņu jautājumiem, skatiet <conversations>darbs ar aģentu</conversations>."
     ]
+  },
+  "hireFromStore": {
+    "title": "Pieņemiet darbā gatavu aģentu",
+    "intro": "Sadaļā Aģenti pieņemšanai darbā ir gatavi aģenti, ko publicējušas komandas. Šādu aģentu pieņemt darbā ir ātrāk nekā aprakstīt darbu no nulles.",
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>Aģenti</strong> → <strong>Aģenti pieņemšanai darbā</strong> un atrodiet aģentu, kas der darbam.",
+      "Atveriet to un izlasiet, ko tas dara. <strong>Ko tas ietver</strong> uzskaita tā norādījumus, dokumentus un grafikus, bet <strong>Ko tas pieprasīs</strong> — piekļuvi un lietotnes, kas tam vēl vajadzīgas.",
+      "Nospiediet <strong>Pieņemiet mani darbā</strong>.",
+      "Izvēlieties, kam aģents strādā: <strong>Tikai es</strong> vai <strong>Visa komanda</strong>. Pēc pieņemšanas darbā to nevar mainīt.",
+      "Izvēlieties modeli laukā <strong>Modelis</strong> un vēlreiz nospiediet <strong>Pieņemt darbā</strong>."
+    ],
+    "result": "Aģents atnāk kā jūsu pašu kopija, bez vēstures un ar izslēgtiem grafikiem. Tam var būt vajadzīga vēl piekļuve vai savienota lietotne; tā lapā redzams, kas trūkst.",
+    "headOfHr": "Varat arī vienkārši pateikt HR vadītājam, kas jums vajadzīgs. Tas var meklēt sadaļā Aģenti pieņemšanai darbā un pieņemt aģentu darbā jūsu vietā tieši sarunā."
   }
 }

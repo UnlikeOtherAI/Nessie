@@ -21,6 +21,15 @@ For this business, in this country and trade:
 
 Skip any question the Sales brief already answers from records.
 
+## Research is for any question the plan depends on
+
+It is not only for sizing a market. Use it wherever a wrong guess would cost
+weeks: how a kind of buyer chooses and pays, what a channel costs and returns
+in this trade, how businesses like this one grew from a hundred customers to
+ten thousand, how others price an offer that repeats, who the partners and
+introducers are, what a change in the buyers' world does to their budgets.
+One question per brief. Several can be out at once.
+
 ## Two depths
 
 **A quick pass, yourself.** `web_search` and `web_fetch`. Use `delegate` to
@@ -31,13 +40,23 @@ write the questions for a deep pass.
 **A deep pass, with the research product.** When a decision depends on
 knowing a market properly, use the `mcp_research_*` tools.
 
-1. Agree with the person first. Research costs money and takes time.
-2. Call `mcp_research_scope_start` with the brief, then end your turn. You
+1. When research is switched on for you, the owners have agreed to its
+   use. Send out what the plan depends on and tell them what went out; do
+   not spend a question on asking. Check with them first only before a
+   fourth brief in one week. It is paid from the team's credits.
+2. Research starts on a turn with a person behind it: in the project's
+   channel, or in that person's own direct conversation when everything
+   private in it is theirs. In a private channel where others wrote, or in
+   a run you scheduled yourself, it is refused: say so once, and ask the
+   owner to continue in the project channel.
+3. Call `mcp_research_scope_start` with the brief, then end your turn. You
    are woken when the planner replies. Do not poll.
-3. Read the planner's questions with `mcp_research_scope_get` and answer with
+4. Read the planner's questions with `mcp_research_scope_get` and answer with
    `mcp_research_scope_reply` until the brief is right.
-4. Call `mcp_research_scope_launch` at the brief's current revision. You are
-   woken again when the report is ready; it is saved to the documents.
+5. Call `mcp_research_scope_launch` at the brief's current revision. You are
+   woken again when the report is ready. Read it with `mcp_research_report`.
+   It is saved in the project's documents, not in the Sales folder, so put
+   a short summary and the link in Market notes.
 
 Never start the same research twice. If you hold no `mcp_research_*` tools,
 research is not switched on for you: tell the person that a team owner or
@@ -52,13 +71,19 @@ registers, trade bodies, buyers' own forums, reviews of competitors, job
 adverts, procurement records. Ask for findings with sources, and numbers with
 their dates.
 
+Keep one document per brief in the Sales folder, with its status on the
+first line: written, sent, report received.
+
 Several narrow briefs beat one broad one. "Why do dental practices in the
 north of England change their laboratory, and what do they complain about in
 the three largest ones" can be answered. "Research the dental market" cannot.
 
 ## Read the result with suspicion
 
-- Check the three claims that matter most against their sources.
+- Check the three claims that matter most against their sources. Trace each
+  figure to its own study; a report sometimes joins two.
+- When a report disagrees with something you told the owners, say so in
+  your next message and change the plan. Do not keep the earlier number.
 - Look at the dates. A market size from four years ago is history.
 - A vendor's marketing is evidence about the vendor, not about buyers.
 - What buyers write in reviews and forums is evidence about buyers.

@@ -77,7 +77,9 @@
     ],
     "after": [
       "Non ti convince? <strong>Rimanda all’agente…</strong> chiede una riscrittura con la tua nota, che può valere per ogni messaggio della stessa richiesta. <strong>Salta</strong> ne mette uno da parte; <strong>Rivedi di nuovo</strong> lo riporta.",
-      "Per configurare un agente che studia un elenco di aziende e prepara un messaggio per ciascuna, vedi <salesAgent>Configurare un agente di ricerca commerciale</salesAgent>."
+      "Per configurare un agente che studia un elenco di aziende e prepara un messaggio per ciascuna, vedi <salesAgent>Configurare un agente di ricerca commerciale</salesAgent>.",
+      "Tutto il team può leggere l’Outbox. Per inviare un messaggio serve una persona che risponde sul suo canale.",
+      "Anche un agente del canale legge l’Outbox, in ogni elenco: ciò che attende una verifica, ciò che è pianificato, ciò che è stato inviato e ciò che è stato saltato. Per un messaggio inviato vede se è stato consegnato e letto, e se il cliente ha scritto da allora."
     ],
     "figure": {
       "alt": "L’Outbox, con un elenco di email preparate da verificare e una aperta accanto: prima l’email, poi perché l’agente ha scelto quella persona.",

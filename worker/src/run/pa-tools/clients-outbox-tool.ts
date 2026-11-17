@@ -1,7 +1,8 @@
 import {
+  CLIENTS_MESSAGE_PREPARE_TOOL_ID,
+  CLIENTS_MESSAGE_REVISE_TOOL_ID,
   ClientsMessagePrepareInputSchema,
   ClientsMessageReviseInputSchema,
-  ClientsOutboxReadInputSchema,
   OUTBOX_CHANNELS,
   outboxRequestPath,
   type OutboxChannel,
@@ -9,16 +10,19 @@ import {
 import {
   OutboxError,
   prepareOutboxItems,
-  readAgentOutbox,
   reviseOutboxItems,
   type AgentClientChannel,
 } from '@nessie/team-admin'
 import type { ZodError } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import {
+  consumeCrmWriteDisclosure, teamAudienceBeyond, teamAudienceRefusal,
+} from '../execute/crm-write-disclosure.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { agentClientChannels, channelName, chooseAgentChannel, stampClientsRead } from './clients-conversations.js'
 import { postOutboxRequestCard } from './outbox-request-card.js'
+export { runClientsOutboxReadTool } from './clients-outbox-read.js'
 
 /*
  * `clients_message_prepare`, `clients_message_revise` and `clients_outbox_read`
@@ -52,11 +56,46 @@ const scopeOf = (context: BuiltinToolRuntimeContext) => ({
   agentId: context.agentId, organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context),
 })
 
+/**
+ * An Outbox item has no disclosure basis: every member of its channel's team
+ * reads it, and a customer once it is sent. So everything the run read must
+ * be the team's to read (`teamAudienceBeyond`). A person's scope, a project's,
+ * a restricted message or a document refuses, attended or not, whoever the
+ * agent is: no permit releases it. A private conversation's own words are
+ * the one exception: after a shared agent read them, a prepare or revise
+ * needs the exact-request permit the run authorizer mints only when the live
+ * person asking wrote every private source and asked for exactly this
+ * (`crm-write-disclosure.ts`); it is consumed here, once, against this exact
+ * call. The Personal Assistant's own conversation stays its owner's, as the
+ * private-conversation gate leaves it.
+ */
+export const assertOutboxSourcesShareable = async (
+  context: BuiltinToolRuntimeContext, toolName: string, args: Record<string, unknown>,
+): Promise<void> => {
+  const sources = context.consumedSources
+  if (!sources) throw new Error('This run keeps no record of what it read, so nothing was prepared.')
+  const { blocking } = teamAudienceBeyond(sources, {
+    organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) })
+  if (blocking.length > 0) throw new Error(teamAudienceRefusal(blocking, 'the Outbox', 'nothing was prepared'))
+  if (context.agentKind !== 'shared' || sources.privateConversationSources().length === 0) return
+  const permit = context.crmWriteDisclosurePermit
+  if (!permit || !await consumeCrmWriteDisclosure(permit, {
+    actorContext: context.actorContext, agentId: context.agentId, runId: context.run.id,
+    threadId: context.run.threadId, messageId: context.run.messageId, channelId: context.channel.id,
+    organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context),
+    toolCallId: context.toolCallId ?? '', toolName, args, sources,
+  })) {
+    throw new Error('This run read private messages, so these messages need an exact request from the person '
+      + 'who wrote all of them. Nothing was prepared.')
+  }
+}
+
 export const runClientsMessagePrepareTool = async (
   context: BuiltinToolRuntimeContext, input: Record<string, unknown>,
 ): Promise<ToolResult> => {
   const parsed = ClientsMessagePrepareInputSchema.safeParse(input)
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
+  await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID, input)
   const args = parsed.data
   const channel = await chooseAgentChannel(context, args.endpointId, isOutboxChannel,
     'You were not added to an SMS or email channel, so there is no account a message could leave from.')
@@ -93,30 +132,22 @@ export const runClientsMessageReviseTool = async (
 ): Promise<ToolResult> => {
   const parsed = ClientsMessageReviseInputSchema.safeParse(input)
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
+  await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_REVISE_TOOL_ID, input)
+  // A rewrite is a write on the channel the message leaves from: a channel the agent only reads refuses it.
+  const writable = new Set((await agentClientChannels(context)).map((channel) => channel.endpointId))
+  const items = await context.prisma.outboxItem.findMany({
+    where: { id: { in: parsed.data.messages.map((message) => message.itemId) },
+      organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) },
+    select: { id: true, endpointId: true },
+  })
+  const readOnly = new Set(items.filter((item) => !writable.has(item.endpointId)).map((item) => item.id))
   stampClientsRead(context, [{ teamId: resolveRunTeamId(context) }])
-  const result = await context.prisma.$transaction((tx) =>
-    reviseOutboxItems(tx, scopeOf(context), parsed.data.messages, new Date()))
+  const result = await context.prisma.$transaction((tx) => reviseOutboxItems(tx, scopeOf(context),
+    parsed.data.messages.filter((message) => !readOnly.has(message.itemId)), new Date()))
+  const refused = [...result.refused, ...[...readOnly].map((itemId) => ({ itemId,
+    reason: 'you only read the channel it leaves from' }))]
   const sentence = result.revised.length === 0 ? 'Nothing was rewritten.'
     : `${result.revised.length} rewritten ${result.revised.length === 1 ? 'message is' : 'messages are'} back in `
       + 'To review, beside the person’s note. Nothing was sent.'
-  return { outputPreview: `${JSON.stringify(result)}\n${sentence}` }
-}
-
-export const runClientsOutboxReadTool = async (
-  context: BuiltinToolRuntimeContext, input: Record<string, unknown>,
-): Promise<ToolResult> => {
-  const parsed = ClientsOutboxReadInputSchema.safeParse(input)
-  if (!parsed.success) throw new Error(invalidInput(parsed.error))
-  await agentClientChannels(context)
-  stampClientsRead(context, [{ teamId: resolveRunTeamId(context) }])
-  const rows = await readAgentOutbox(context.prisma, scopeOf(context), parsed.data)
-  if (rows.length === 0) return { outputPreview: 'No messages are waiting for you to rewrite.' }
-  const messages = rows.map((row) => ({
-    itemId: row.id, request: { id: row.request.id, title: row.request.title }, channel: row.channel,
-    to: { address: row.recipientAddress, name: row.recipientName, ...(row.recipientBusiness
-      ? { business: row.recipientBusiness } : {}) },
-    ...(row.subject ? { subject: row.subject } : {}), body: row.body, reason: row.reason, note: row.sentBackNote,
-  }))
-  return { outputPreview: `${JSON.stringify({ messages })}\nRewrite each one with clients_message_revise; `
-    + 'the note says what the person wants changed.' }
+  return { outputPreview: `${JSON.stringify({ revised: result.revised, refused })}\n${sentence}` }
 }

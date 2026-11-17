@@ -145,6 +145,7 @@ export const WebsiteChatAnswersSection = ({ editor, endpoint }: {
           {supportError ? <p className="w-full text-sm text-[color:var(--danger-text)]" role="alert">{supportError}</p> : null}
         </div>
       ) : null}
+      {/* Its agent picker carries the doorway to hire the Sales Director while nobody drafts or replies. */}
       {endpoint.canManageAgents || endpoint.roomChannelId ? <ChannelAgentsSection endpoint={endpoint} /> : null}
       <AnswerFolders editor={editor} endpoint={endpoint} />
     </SetupStep>

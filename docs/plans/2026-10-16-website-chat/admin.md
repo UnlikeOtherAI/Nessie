@@ -43,7 +43,10 @@ Icon: the speech-bubble mark. Header action on narrow layouts only:
 close control. The status pill under the rule says what needs a person
 first, naming the step that fixes it: **Automatic replies paused · turn them
 back on in step 4**, **Live on nessie.works · a website was refused (step
-4)**, **Live on nessie.works · no folders to answer from (step 3)**; else
+4)**, **Live on nessie.works · no agent answers visitors (step 3)** (or
+**No agent answers visitors yet (step 3)** before it is live) while no agent
+drafts or replies, **Live on nessie.works · no folders to answer from (step
+3)**; else
 **Live on nessie.works**, or **Not on any site yet · it becomes a channel once
 the code from step 5 is on your website** — the one place that says why the
 chat is not yet in the Inbox menu.
@@ -118,7 +121,11 @@ Rows in one `SettingsGroup`:
   sentence so a manager knows the widget says it whatever the welcome says.
   Then the channel's existing **Who can answer** section
   (people and roles) and **Agents** section (add an agent with a role),
-  reused as they are.
+  reused as they are. Under an agent that drafts or replies, the Agents
+  section has **Instructions for <agent> on this channel**, a box that saves
+  as it is typed (at most 4,000 characters), which the agent reads with
+  every visitor message it is woken for. The same box is on every Clients
+  channel's Agents section.
 - While the channel has no agent in Drafts or Replies automatically, a
   row offers Nessie's Support agent with its picture: "**Support** —
   Nessie's built-in support agent. Answers from the folders below and

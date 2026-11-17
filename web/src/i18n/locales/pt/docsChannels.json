@@ -29,7 +29,7 @@
       "Em <strong>Personalize-o</strong>, escolha a cor, o ícone, o canto, o texto do botão e a mensagem de boas-vindas.",
       "Abra <strong>Idiomas e traduções</strong>. Escolha <strong>No Nessie</strong> para introduzir traduções por idioma, incluindo etiquetas e mensagens do formulário, ou <strong>No meu site</strong> para associar as chaves existentes. O exemplo de ligação explica ao programador como ligar o tradutor do site. O idioma automático segue primeiro a página e depois o navegador; as traduções em falta usam o idioma de recurso ou o texto integrado.",
       "Em <strong>Antes de escreverem</strong>, decida se pede um nome e um email, e se os visitantes têm de aceitar os seus termos.",
-      "Em <strong>Quem responde</strong>, acrescente as pessoas que respondem e, em <strong>Responde a partir destas pastas</strong>, as pastas de Documentos de que o agente pode responder. Sem nenhuma pasta, todos os chats vão para a sua equipa.",
+      "Em <strong>Quem responde</strong>, acrescente as pessoas que respondem, escolha o agente que responde aos visitantes e, em <strong>Responde a partir destas pastas</strong>, as pastas de Documentos de que ele pode responder. As instruções do agente para este chat também se definem aí. Sem nenhuma pasta, todos os chats vão para a sua equipa.",
       "Em <strong>Mantenha-o seguro</strong>, acrescente o seu site em <strong>Sites permitidos</strong> e defina quantas respostas automáticas por dia pode enviar.",
       "Em <strong>Coloque-o no seu site</strong>, carregue em <strong>Copiar código</strong> e cole a linha no seu site, mesmo antes da etiqueta de fecho do body."
     ],
@@ -37,7 +37,8 @@
       "A página mostra <strong>Em direto em …</strong> assim que o balão carrega no seu site. As mensagens chegam à caixa de entrada de Clientes.",
       "Em <strong>Show on</strong>, selecione telemóvel, tablet e/ou computador. As três opções estão inicialmente selecionadas; desmarque todas para ocultar o chat em todo o lado. A escolha segue a largura do navegador: telemóvel abaixo de 768 px, tablet entre 768 e 1023 px, computador a partir de 1024 px. A pré-visualização do design continua visível.",
       "Tudo o que está na página de design é guardado à medida que é alterado. Para mudar o chat mais tarde, abra-o em <strong>Canais</strong> ou carregue em <strong>Definições do canal</strong> na caixa de entrada quando mostrar apenas esse chat.",
-      "Para retirar o balão do seu site, desative <strong>Mostrar no seu site</strong> em <strong>Coloque-o no seu site</strong>. Desaparece em poucos minutos, e as conversas continuam na caixa de entrada."
+      "Para retirar o balão do seu site, desative <strong>Mostrar no seu site</strong> em <strong>Coloque-o no seu site</strong>. Desaparece em poucos minutos, e as conversas continuam na caixa de entrada.",
+      "Enquanto nenhum agente responde aos visitantes, o estado da página diz <strong>Nenhum agente responde ainda aos visitantes</strong>, e a sua equipa responde a todos os chats na caixa de entrada."
     ],
     "figure": {
       "alt": "A página de design do chat do site, com os passos à esquerda e uma pré-visualização em direto do balão e do painel de chat à direita.",
@@ -79,12 +80,30 @@
     "title": "Escolha quem responde",
     "text": [
       "Na página de um canal, <strong>Quem pode responder</strong> lista as pessoas: um <strong>Respondedor</strong> lê e responde, e um <strong>Gestor</strong> decide também quem tem acesso e como o canal está configurado. Carregue em <strong>Adicionar uma pessoa</strong>, escolha uma <strong>Função</strong> e carregue em <strong>Adicionar acesso</strong>.",
-      "Em <strong>Agentes</strong>, carregue em <strong>Escolher um agente</strong>, escolha a sua função e carregue em <strong>Adicionar agente</strong>. Um agente por canal redige ou responde. Qualquer pessoa da equipa pode assumir uma conversa a partir dele em qualquer momento."
+      "Em <strong>Agentes</strong>, carregue em <strong>Escolher um agente</strong>, escolha a sua função e carregue em <strong>Adicionar agente</strong>. Um agente por canal redige ou responde. Qualquer pessoa da equipa pode assumir uma conversa a partir dele em qualquer momento.",
+      "Todos os agentes de um canal podem lê-lo: as conversas do canal, as suas mensagens em todas as listas da Caixa de saída, incluindo as enviadas, e os seus lotes de prospeção. Leem-nos quando alguém lho pede e no seu trabalho agendado.",
+      "Quando ninguém no canal redige ou responde, o seletor de agente oferece <strong>Ou contrate o Diretor de Vendas fornecido pelo Nessie</strong>. Veja <hire>Contratar um agente fornecido pelo Nessie</hire>."
     ],
     "figure": {
       "alt": "A secção Agentes da página de um canal, com um agente configurado para responder automaticamente e as três funções a escolher.",
       "caption": "Cada agente de um canal tem uma função, desde ajudar quando lhe pedem até responder automaticamente."
     }
+  },
+  "instructions": {
+    "title": "Diga ao agente como responder neste canal",
+    "text": [
+      "Um agente que redige ou responde num canal tem uma caixa por baixo da sua função: <strong>Instruções para as respostas a clientes neste canal</strong>. Escreva aí o que só vale para este canal, como o tom, o que oferecer e quando passar a conversa a uma pessoa. As instruções próprias do agente continuam a aplicar-se."
+    ],
+    "steps": [
+      "Abra a página do canal e encontre o agente em <strong>Agentes</strong>. Num chat do site, está no passo <strong>Quem responde</strong>.",
+      "Dê-lhe <strong>Rascunhos para aprovação</strong> ou <strong>Responde automaticamente</strong>, ou <strong>Rascunho</strong> no email. A caixa aparece por baixo da função.",
+      "Escreva as instruções. Guardam-se à medida que escreve."
+    ],
+    "after": [
+      "O agente recebe-as sempre que chega uma mensagem de um cliente a este canal, separadas do que o cliente escreveu. Não lhe chegam em mais lado nenhum.",
+      "Podem ter até 4000 carateres. Esvazie a caixa para as remover.",
+      "O separador <strong>Acesso</strong> do agente, em <strong>Canais de Clientes</strong>, lista todos os canais em que ele está e se tem instruções neles."
+    ]
   },
   "services": {
     "title": "Deixe os clientes pedirem coisas",

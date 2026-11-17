@@ -43,7 +43,27 @@
     "privateAgent": "Seul son propriétaire peut utiliser cet agent.",
     "sharedAgent": "Toute l’équipe peut utiliser cet agent.",
     "visibilityFixed": "Ce choix a été fait à la création de l’agent et ne peut pas être modifié.",
-    "whoMayChange": "Qui peut le modifier"
+    "whoMayChange": "Qui peut le modifier",
+    "clientsChannels": {
+      "title": "Canaux Clients",
+      "intro": "Les canaux clients sur lesquels cet agent travaille dans cette équipe. Son rôle et ses instructions se règlent sur la page de chaque canal.",
+      "loading": "Chargement des canaux Clients…",
+      "error": "Impossible de charger les canaux Clients.",
+      "empty": "Cet agent n’est sur aucun canal Clients dans cette équipe.",
+      "openChannels": "Ouvrir les canaux",
+      "instructionsSet": "A des instructions",
+      "noInstructions": "Aucune instruction",
+      "folders": "Répond depuis : {{folders}}",
+      "noFolders": "Aucun dossier pour répondre",
+      "dailyLimit": "{{today}} sur {{limit}} réponses automatiques aujourd’hui",
+      "paused": "Réponses automatiques en pause",
+      "visitorRule": "Quand il répond aux visiteurs du site, cet agent ne peut utiliser que les dossiers de réponses choisis et les outils de réponse aux clients.",
+      "disconnected": "Ce canal est déconnecté.",
+      "readOnly": "Ce canal ne peut que lire les messages pour le moment.",
+      "needsRenewal": "L’accès de cet agent à ce canal doit être renouvelé.",
+      "openChannel": "Ouvrir le canal",
+      "addAnother": "Ajouter à un autre canal"
+    }
   },
   "activity": {
     "conversations": "Conversations",

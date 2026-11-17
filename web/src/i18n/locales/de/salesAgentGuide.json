@@ -38,7 +38,7 @@
       },
       {
         "term": "Outbox-Werkzeuge",
-        "meaning": "<strong>Kundennachrichten vorbereiten</strong>, <strong>Zurückgeschickte Nachrichten lesen</strong> und <strong>Kundennachrichten umschreiben</strong>. Sie legen Nachrichten in die Outbox; keines davon sendet."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> und <strong>Rewrite Client Messages</strong>. Sie legen Nachrichten in die Outbox, lesen jede Liste darin und schreiben um, was Sie zurückschicken; keines davon sendet."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "Das CRM des Teams. Siehe <crm>Kontakte und das CRM</crm>.",
       "Ein E-Mail-Kanal oder eine Telefonnummer in Clients, von der die Nachrichten ausgehen. Siehe <channels>Kundenkanäle</channels>.",
       "Einen Organisationsinhaber oder Administrator, der die Werkzeuge freigibt, die nur sie freigeben können."
+    ]
+  },
+  "hire": {
+    "title": "Oder den Vertriebsleiter einstellen",
+    "text": [
+      "Statt im nächsten Schritt einen eigenen Agenten zu erstellen, können Sie den <strong>Vertriebsleiter</strong> einstellen, den Nessie bereitstellt. Er folgt der Vertriebsmethode von Nessie, die er zu Beginn jeder Aufgabe liest. Er wird ein gewöhnlicher geteilter Agent Ihres Teams, und Sie können ihn ändern."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> › <strong>Agent Store</strong> und drücken Sie unter <strong>Von Nessie</strong> auf der Karte <strong>Vertriebsleiter</strong> auf <strong>Einstellen</strong>.",
+      "Arbeiten Sie auf seiner Seite <strong>Erste Schritte</strong> ab: ihn zur Unterhaltung eines Projekts hinzufügen, ihm eine Rolle auf einem Clients-Kanal geben, ihn recherchieren lassen und ihn Kundendatensätze lesen lassen. Jede Zeile öffnet die Stelle, an der das eingestellt wird.",
+      "Geben Sie ihm dann die Liste in Docs und die Aufgabe, wie in den folgenden Schritten."
+    ],
+    "after": [
+      "Solange Nessie die Vertriebsmethode nicht veröffentlicht hat, sagt die Karte, dass der Vertriebsleiter noch nicht verfügbar ist, und er lässt sich nicht einstellen. Mehr zum Einstellen und zu jeder Zeile: <hire>Einen Agenten einstellen, den Nessie bereitstellt</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Öffnen Sie <strong>Admin</strong> › <strong>Clients</strong> und den E-Mail-Kanal oder die Telefonnummer, von der die Nachrichten ausgehen.",
       "Drücken Sie unter <strong>Agenten</strong> auf <strong>Agent auswählen</strong> und wählen Sie ihn. Auf einem E-Mail-Kanal wählen Sie <strong>Auf Anfrage</strong>: „Liest und entwirft, wenn er gefragt wird. Prüfen Sie die E-Mail und drücken Sie selbst auf Senden.“ Auf anderen Kanälen heißt dieselbe Rolle <strong>Hilft auf Anfrage</strong>.",
       "Drücken Sie <strong>Agent hinzufügen</strong>. Behalten Sie jeden Agenten, der diesen Kanal bereits beantwortet; dieser hilft nur auf Anfrage.",
-      "Suchen Sie auf dem Tab <strong>Zugriff</strong> des Agenten nach <strong>Kunde</strong> und prüfen Sie, ob <strong>Kundennachrichten vorbereiten</strong>, <strong>Zurückgeschickte Nachrichten lesen</strong> und <strong>Kundennachrichten umschreiben</strong> eingeschaltet sind."
+      "Suchen Sie auf dem Tab <strong>Zugriff</strong> des Agenten in den Werkzeugen nach <strong>client</strong> und prüfen Sie, ob <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> und <strong>Rewrite Client Messages</strong> eingeschaltet sind."
     ],
     "after": [
       "Die Werkzeuge und der Kanal sind zwei getrennte Schritte. Sind die Werkzeuge an, der Agent aber nicht auf dem Kanal, hat er keinen Ort, von dem aus er Nachrichten vorbereiten könnte.",
@@ -151,7 +165,7 @@
       "Ändern Sie den Wortlaut, wenn Sie möchten, und senden Sie die Nachricht, planen Sie sie oder überlassen Sie sie der Person, die diesen Kanal beantwortet."
     ],
     "after": [
-      "Der Wortlaut ist falsch? <strong>An Agenten zurücksenden…</strong> mit einer Notiz. Der Agent liest sie mit <strong>Zurückgeschickte Nachrichten lesen</strong> und liefert eine Neufassung, die als <strong>Umgeschrieben</strong> markiert ist.",
+      "Der Wortlaut ist falsch? <strong>An Agenten zurücksenden…</strong> mit einer Notiz. Der Agent liest sie mit <strong>Read The Outbox</strong> und liefert eine Neufassung, die als <strong>Umgeschrieben</strong> markiert ist.",
       "Die Belege sind falsch, etwa die falsche Zeile oder das falsche Unternehmen? Eine Neufassung ändert nur Betreff, Text und Begründung, nicht die Belege. Drücken Sie <strong>Überspringen</strong>, sagen Sie dem Agenten, was falsch war, und bitten Sie ihn, einen Ersatz als neue Anfrage vorzubereiten, wobei er in der Begründung nennt, welche Nachricht er ersetzt. Die alte Anfrage hält diese Adresse bereits und nimmt sie nicht ein zweites Mal an. Eine übersprungene Nachricht bleibt unter <strong>Übersprungen</strong>; sie wird beiseitegelegt, nicht gelöscht."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Gut zu wissen",
     "items": [
-      "Das Vorbereiten sendet nichts. Nur eine Person, die auf diesem Kanal antworten kann, darf seine Nachrichten senden.",
+      "Vorbereiten sendet nichts. Jede Person im Team kann die Outbox lesen, aber nur eine Person, die auf diesem Kanal antworten kann, kann ihre Nachrichten senden.",
       "<strong>Zugriff prüfen</strong> auf dem Tab <strong>Zugriff</strong> des Agenten sagt in einfachen Worten, was er erreichen kann und warum.",
       "Die Recherche des Agenten läuft auf seinem Modell und verbraucht die Credits Ihres Teams, es sei denn, sein Modell läuft auf einem Ihrer Computer: siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>.",
-      "Outbox-Nachrichten sind jeweils für eine Person bestimmt. Um dieselbe Nachricht an eine ganze Liste zu senden, nutzen Sie einen Outreach-Stapel: siehe <outreach>Outreach und die Outbox</outreach>."
+      "Outbox-Nachrichten sind jeweils für eine Person bestimmt. Um dieselbe Nachricht an eine ganze Liste zu senden, nutzen Sie einen Outreach-Stapel: siehe <outreach>Outreach und die Outbox</outreach>.",
+      "Der Agent liest die Outbox seiner Kanäle in jeder Liste, auch was gesendet wurde, ob es angekommen ist und ob der Kunde geantwortet hat. Seine geplante Arbeit kann auch Clients lesen, sodass für eine wöchentliche Durchsicht niemand anwesend sein muss.",
+      "Die Outbox enthält E-Mails und Textnachrichten. Eine erste Nachricht an ein Unternehmen auf Facebook oder Instagram geht stattdessen aus dem Browser des Teams, während Sie in der Unterhaltung des Projekts beim Agenten sind. Der Agent zeigt Ihnen das Konto und den genauen Wortlaut und sendet erst, wenn Sie zustimmen. Nessie fragt vor dem Senden nicht noch einmal, lesen Sie den Wortlaut also, bevor Sie zustimmen. Er sendet jeweils eine Nachricht, nie in Serie und nie nach Zeitplan. Der Browser des Teams braucht eine Freigabe von einem Inhaber oder Administrator: siehe <browsers>Agenten mit Browsern</browsers>."
     ]
   }
 }

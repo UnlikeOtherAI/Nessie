@@ -35,6 +35,7 @@ import { registerAlertRoutes } from './routes/alerts.js'
 import { createAgentStoreDeps, registerAgentStoreRoutes } from './routes/agent-store.js'
 import { registerAgentStorePublishRoutes } from './routes/agent-store-publish.js'
 import { registerAgentStoreReviewRoutes } from './routes/agent-store-review.js'
+import { registerRecruitRoutes } from './routes/recruits.js'
 import { registerGitHubCiRoutes } from './routes/github-ci.js'
 import { registerAppRoutes } from './routes/apps.js'
 import { registerAppConnectionRequestRoutes } from './routes/app-connection-requests.js'
@@ -112,6 +113,7 @@ import { registerCustomerCommsDispositionRoutes } from './routes/customer-comms-
 import { registerCustomerCommsMessageRoutes } from './routes/customer-comms-messages.js'
 import { registerCommsCrmMessageSuggestionRoutes } from './routes/comms/crm-message-suggestions.js'
 import { registerCommsConversationServiceRequestRoutes } from './routes/comms/conversation-service-requests.js'
+import { registerCommsConversationRecordRoutes } from './routes/comms/conversation-records.js'
 import { registerAgentEmailDraftRoutes } from './routes/agent-email-draft.js'
 import { registerTicketPublicationPreviewRoutes } from './routes/ticket-publication-preview.js'
 import { registerAgentEmailInboundRoutes } from './routes/agent-email-inbound.js'
@@ -346,6 +348,7 @@ export const registerApiRoutes = (
   registerCustomerCommsMessageRoutes(app, deps)
   registerCommsCrmMessageSuggestionRoutes(app, deps)
   registerCommsConversationServiceRequestRoutes(app, deps)
+  registerCommsConversationRecordRoutes(app, deps)
   registerModelSubscriptionRoutes(app, deps)
   registerAgentModelFundingRoutes(app, deps)
   registerGmailDraftRoutes(app, deps)
@@ -403,6 +406,7 @@ export const registerApiRoutes = (
   registerAgentStoreRoutes(app, deps, agentStore)
   registerAgentStorePublishRoutes(app, deps, agentStore)
   registerAgentStoreReviewRoutes(app, deps, agentStore)
+  registerRecruitRoutes(app, deps)
   registerSystemToolFeedbackRoutes(app, deps)
   registerAppConnectionRequestRoutes(app, deps)
   registerAppsRegistryRoutes(app, deps)

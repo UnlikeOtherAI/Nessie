@@ -8,7 +8,7 @@ import {
 } from '@nessie/schemas'
 
 import { smsStartAddress } from '../comms-sms-start.js'
-import { OutboxError, type OutboxDb } from './errors.js'
+import { OutboxError } from './errors.js'
 import { outboxMessageFor } from './message.js'
 
 /**
@@ -187,15 +187,3 @@ export const reviseOutboxItems = async (
   }
   return { refused, revised }
 }
-
-/** The messages a person sent back to this agent, with the note and the words as they stand. */
-export const readAgentOutbox = async (
-  db: OutboxDb, scope: OutboxAgentScope, filter: { requestId?: string },
-) => db.outboxItem.findMany({
-  where: { organizationId: scope.organizationId, teamId: scope.teamId, status: 'with_agent',
-    request: { agentId: scope.agentId }, ...(filter.requestId ? { requestId: filter.requestId } : {}) },
-  orderBy: { sentBackAt: 'asc' },
-  take: OUTBOX_LIMITS.itemsPerPrepare * 4,
-  select: { body: true, channel: true, id: true, reason: true, recipientAddress: true, recipientBusiness: true,
-    recipientName: true, request: { select: { id: true, title: true } }, sentBackNote: true, subject: true },
-})

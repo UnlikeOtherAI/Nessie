@@ -30,6 +30,11 @@ export const AgentConversationsPage = () => {
       <h2 id="channels">{copy.channels.title}</h2>
       <RichItems items={copy.channels.items} />
 
+      <h2 id="direct-conversations">{copy.direct.title}</h2>
+      <p><Rich text={copy.direct.intro} /></p>
+      <RichItems items={copy.direct.items} />
+      <RichItems items={copy.direct.notes} />
+
       <h2 id="watch">{copy.watch.title}</h2>
       <p><Rich text={copy.watch.text} /></p>
       <DocFigure alt={copy.watch.figureAlt} caption={copy.watch.figureCaption} {...agentMedia.working} />

@@ -6,6 +6,13 @@ import {
   commsAgentModeOptions, presentedCommsAgentMode,
 } from '../src/components/features/comms/agent-mode-policy.js'
 
+test('no channel offers the read role in this release, though its rows still present as read', () => {
+  for (const provider of CommsEndpointProviderSchema.options) {
+    assert.equal(commsAgentModeOptions(provider).includes('read'), false, provider)
+    assert.equal(presentedCommsAgentMode(provider, 'read'), 'read', provider)
+  }
+})
+
 test('email offers only explicit assistance or drafting, including legacy automatic rows', () => {
   assert.deepEqual(commsAgentModeOptions('email'), ['on_request', 'draft'])
   const legacy = { mode: 'auto' as const, authorized: false }
@@ -30,8 +37,9 @@ test('email setup and status copy is complete in all seven viewer languages', ()
     'emailResume', 'emailNoResponder']
   for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']) {
     const words = JSON.parse(readFileSync(new URL(`../src/i18n/locales/${locale}/comms.json`, import.meta.url), 'utf8'))
-    assert.deepEqual(Object.keys(words.agents.emailModes).sort(), ['draft', 'on_request'], locale)
-    assert.deepEqual(Object.keys(words.agents.emailModeHelp).sort(), ['draft', 'on_request'], locale)
+    // `read` keeps its words for a row that has it, though this release does not offer it.
+    assert.deepEqual(Object.keys(words.agents.emailModes).sort(), ['draft', 'on_request', 'read'], locale)
+    assert.deepEqual(Object.keys(words.agents.emailModeHelp).sort(), ['draft', 'on_request', 'read'], locale)
     for (const value of [words.agents.emailIntro, ...Object.values(words.agents.emailModes),
       ...Object.values(words.agents.emailModeHelp), ...statuses.map((key) => words.agentLine[key])]) {
       assert.ok(typeof value === 'string' && value.trim().length > 0, `${locale}: email policy copy missing`)

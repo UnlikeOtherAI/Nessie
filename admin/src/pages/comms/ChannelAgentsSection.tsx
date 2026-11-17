@@ -1,9 +1,11 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import type { CommsAgentMode, CommsEndpoint, CommsEndpointAgent } from '@nessie/schemas'
-import { commsAgentModeOptions, presentedCommsAgentMode } from '../../components/features/comms/agent-mode-policy'
+import {
+  commsAgentModeKeys, commsAgentModeOptions, isCommsAgentResponder, presentedCommsAgentMode,
+} from '../../components/features/comms/agent-mode-policy'
 import { AgentVisibilityPill, agentSelectionLabel } from '../../components/shared/AgentVisibilityPill'
 import { QueryState } from '../../components/shared/QueryState'
 import {
@@ -12,6 +14,9 @@ import {
   useRemoveCommsEndpointAgent,
   useSetCommsEndpointAgent,
 } from '../../facades/comms/agents'
+import { HireRecruitDoorway } from '../../components/features/recruits/RecruitSetupList'
+import { RECRUIT_HIRED_PARAM, recruitParamId } from '../../components/features/recruits/recruit-setup-view'
+import { ChannelAgentInstructions } from './ChannelAgentInstructions'
 
 /** A refusal in words, placed under the control that caused it. */
 const useAgentRefusal = () => {
@@ -47,9 +52,7 @@ const RoleSelect = ({ disabled, label, onChange, provider, value }: {
       value={presentedCommsAgentMode(provider, value)}
     >
       {commsAgentModeOptions(provider).map((mode) => <option key={mode} value={mode}>
-        {provider === 'email'
-          ? mode === 'on_request' ? t('agents.emailModes.on_request') : t('agents.emailModes.draft')
-          : t(`agents.modes.${mode}`)}
+        {t(commsAgentModeKeys(provider, mode).label)}
       </option>)}
     </select>
   )
@@ -69,6 +72,9 @@ const AgentRow = ({ agent, endpointId, provider }: {
     try { await action() } catch (cause) { setError(refusal(cause)) }
   }
   const mode = presentedCommsAgentMode(provider, agent.mode)
+  // The role as saved now: words still waiting to save when the role changes never put the old role back.
+  const savedMode = useRef(mode)
+  savedMode.current = mode
   const choose = (choice: CommsAgentMode) => void run(() => setAgent.mutateAsync({
     agentId: agent.agentId, mode: presentedCommsAgentMode(provider, choice),
   }))
@@ -103,11 +109,18 @@ const AgentRow = ({ agent, endpointId, provider }: {
         </div>
       </div>
       <p className="text-xs text-[color:var(--tx3)]">
-        {provider === 'email'
-          ? mode === 'on_request' ? t('agents.emailModeHelp.on_request') : t('agents.emailModeHelp.draft')
-          : t(`agents.modeHelp.${mode}`)}
+        {t(commsAgentModeKeys(provider, mode).help)}
       </p>
-      {provider === 'email' && mode !== 'on_request' ? (
+      {/* Only an agent a customer's message wakes reads the channel's instructions. */}
+      {isCommsAgentResponder(mode) ? (
+        <ChannelAgentInstructions
+          initial={agent.instructions}
+          onSave={(instructions) => setAgent.mutateAsync({
+            agentId: agent.agentId, mode: savedMode.current, instructions,
+          })}
+        />
+      ) : null}
+      {provider === 'email' && isCommsAgentResponder(mode) ? (
         <div className="space-y-1 pt-2">
           <label className="block text-xs text-[color:var(--tx3)]">
             {t('agents.questionChannelFor', { agent: agent.name })}
@@ -155,8 +168,21 @@ const AgentRow = ({ agent, endpointId, provider }: {
   )
 }
 
-const AddAgent = ({ endpointId, provider }: { endpointId: string; provider: CommsEndpoint['provider'] }) => {
+/**
+ * The agent a hire from this channel's doorway just made, once the server
+ * offers it as a candidate here — which is what proves it is this team's.
+ */
+const useJustHired = (options: readonly { agentId: string }[]): string | null => {
+  const [params] = useSearchParams()
+  const hired = recruitParamId(params.get(RECRUIT_HIRED_PARAM))
+  return hired && options.some((option) => option.agentId === hired) ? hired : null
+}
+
+const AddAgent = ({ endpointId, hasResponder, provider }: {
+  endpointId: string; hasResponder: boolean; provider: CommsEndpoint['provider']
+}) => {
   const { t } = useTranslation('comms')
+  const { t: tr } = useTranslation('recruits')
   const candidates = useCommsEndpointAgentCandidates(endpointId, true)
   const setAgent = useSetCommsEndpointAgent(endpointId)
   const refusal = useAgentRefusal()
@@ -164,6 +190,11 @@ const AddAgent = ({ endpointId, provider }: { endpointId: string; provider: Comm
   const [mode, setMode] = useState<CommsAgentMode>('on_request')
   const [error, setError] = useState('')
   const options = candidates.data?.agents ?? []
+  const justHired = useJustHired(options)
+  // Offer the new agent in the picker; the person still chooses its role and presses Add.
+  useEffect(() => { if (justHired) setAgentId(justHired) }, [justHired])
+  // Nobody drafts or replies here yet: Nessie's recruit is one way to change that.
+  const doorway = hasResponder ? null : <HireRecruitDoorway endpointId={endpointId} />
   const add = async () => {
     if (!agentId) return
     setError('')
@@ -178,15 +209,24 @@ const AddAgent = ({ endpointId, provider }: { endpointId: string; provider: Comm
     return <p className="text-xs text-[color:var(--danger-text)]" role="alert">{t('agents.candidatesError')}</p>
   }
   if (options.length === 0) {
+    // The doorway is its own line, as under the picker: inline, two links read as one.
     return (
-      <p className="text-sm text-[color:var(--tx3)]">
-        {t('agents.noCandidates')}{' '}
-        <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/agents/new">{t('agents.createAgent')}</Link>
-      </p>
+      <div className="space-y-1">
+        <p className="text-sm text-[color:var(--tx3)]">
+          {t('agents.noCandidates')}{' '}
+          <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/agents/new">{t('agents.createAgent')}</Link>
+        </p>
+        {doorway ? <p className="text-sm">{doorway}</p> : null}
+      </div>
     )
   }
   return (
     <div className="space-y-1 pt-1">
+      {justHired && agentId === justHired ? (
+        <p className="text-sm text-[color:var(--tx2)]" data-testid="recruit-hired-on-channel" role="status">
+          {tr('doorway.hiredOnChannel')}
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         {/* `.admin-input` is always 100% wide; its box decides its width. */}
         <div className="min-w-0 flex-[1_1_14rem]">
@@ -217,11 +257,10 @@ const AddAgent = ({ endpointId, provider }: { endpointId: string; provider: Comm
         </button>
       </div>
       <p className="text-xs text-[color:var(--tx3)]">
-        {provider === 'email'
-          ? mode === 'on_request' ? t('agents.emailModeHelp.on_request') : t('agents.emailModeHelp.draft')
-          : t(`agents.modeHelp.${mode}`)}
+        {t(commsAgentModeKeys(provider, mode).help)}
       </p>
       {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
+      {doorway ? <p className="text-sm">{doorway}</p> : null}
     </div>
   )
 }
@@ -266,7 +305,8 @@ export const ChannelAgentsSection = ({ endpoint }: { endpoint: CommsEndpoint }) 
                   ))}
                 </ul>
               )}
-              <AddAgent endpointId={endpoint.id} provider={endpoint.provider} />
+              <AddAgent endpointId={endpoint.id} provider={endpoint.provider}
+                hasResponder={(agents.data?.agents ?? []).some((agent) => isCommsAgentResponder(agent.mode))} />
             </>
           )}
         </QueryState>

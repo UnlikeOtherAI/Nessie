@@ -41,16 +41,27 @@ that a few search results are a pool. Say which connection would give the
 complete list, such as a places service or a register export, start from
 what the owners already know, and build the rest when the connection exists.
 
+When a bulk file arrives, write down what it cannot answer before you plan
+around it: whether it has contacts, whether the address is where the
+business trades, whether a row means the business is open, whether it can
+tell one kind of buyer from another. A register is usually good for
+counting and for dated signals, and poor for contacting.
+
 ## 3. Prove a source on twenty rows
 
 Before scaling, take twenty rows from the source and check them by hand
 against the live web. If a quarter are wrong, closed or not the right kind,
 fix the definition or drop the source. A pool of fewer than twenty rows is
-checked in full.
+checked in full. When you can verify only a few rows, hand over those as a
+seed, labelled as one, with how many you checked and what would give the
+rest. Do not pad it.
 
 ## 4. Build it as a spreadsheet
 
-Create it in the Sales folder with `sheet_create`. Columns, in groups:
+Create it in the Sales folder with `sheet_create`. Keep the pool you work
+on to the rows you will really contact: a spreadsheet takes 10,000 cells a
+read or write, and a whole register does not belong in it. Hand a copy to a
+person with `sheet_export` when they need the file. Columns, in groups:
 
 - **Identity**: name, register id if there is one, address, website.
 - **Contact**: the role you want, name if public, phone, email.
@@ -71,12 +82,17 @@ someone learns it.
 
 ## 5. Fill the gaps in batches
 
-- Use `delegate` for look-ups on the web: one batch of prospects per call,
-  with the exact fields you want back and what counts as "not found".
+- Use `delegate` for look-ups on the web: about five prospects per call,
+  with the exact fields you want back and what counts as "not found". Keep
+  the task short and ask for a compact table.
+- Fill twenty to thirty rows in one run. Write the results, note the last
+  row done in the pool, and continue in the next run. Each search is paid.
 - Open registers with a free interface answer `http_fetch` directly.
 - A task set (`task_set_create`) processes a file row by row and keeps a
-  journal, but its processor can search the web only when it runs on a local
-  model with search. Use it for steps that need no web look-up.
+  journal. The file must be in Documents, put there by a person. Each row is
+  one model call, run one after another, so price the batch first. Its
+  processor can search the web only when it runs on a local model with
+  search. Use it for steps that need no web look-up.
 - Write results back with `sheet_write_range`. An empty cell is better than a
   guess.
 
@@ -101,10 +117,15 @@ signal you cannot show the evidence for.
 ## 8. Report and hand over
 
 Tell the owners how many rows qualify, how they split by score, what is
-missing, and which batch you propose to contact first. To use the pool in
-Clients, a person imports the exported file at **Clients → Contacts →
-Import**; if you hold `clients_crm_record_write` you can add records
-yourself, with a person present.
+missing, and which batch you propose to contact first. The Outbox needs no
+import: prepared messages may go to any address. A batch proposed with
+`clients_batch_propose` can go to a contact list, to client records or to
+addresses you give it. A newsletter needs a contact list, which a person
+adds at **Clients → Contacts → Add contacts → Import**, choosing **Use a
+spreadsheet saved in Documents** and your pool spreadsheet, up to 10,000
+rows. You have no tool that imports. With
+`clients_crm_record_write` and a person present you can add a record, one
+per call, which suits a few rows and never the pool.
 
 ## 9. Keep it alive
 

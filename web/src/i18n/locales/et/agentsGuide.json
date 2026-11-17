@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — koostab ja hoiab ettevõtte raamatupidamist uuesti ta tegelikest kirjetest, mustanditena või tervikuna.",
       "<strong>Vaateraami kujundaja</strong> — muudab klõpsatavaid vaateraame.",
       "<strong>App Release Agent</strong> — Võtab üle olemasoleva rakenduste väljalaskeprotsessi või aitab selle luua. Avage see agentide loendist. Esimesel kasutamisel valige iseseisvad parandused või teie lõplik heakskiit. Ühendage vajalikud kontod ja arvutid. Agent kontrollib väljalaskemärkmeid, kuvatõmmiseid, kirjeldusi ja API ühilduvust ning järgib kokkulepitud ajakava ja avaldamisõigusi. Juurdepääsu aegumisel võib olla vaja uuesti sisse logida."
-    ]
+    ],
+    "hire": "<strong>Palgatavatel agentidel</strong> on ka riiul <strong>Nessie pakub</strong> agentidega, keda sinu meeskond saab palgata, näiteks <strong>Müügidirektor</strong>. Palgatud agent ei ole sisseehitatud: ta liitub sinu meeskonnaga tavalise jagatud agendina, keda saad muuta. Vaata <hire>Palka agent, keda Nessie pakub</hire>."
   },
   "designer": {
     "title": "Palka agent personalijuhi abiga",
@@ -54,24 +55,37 @@
     ],
     "note": "Sisseehitatud tööriistad on sisse lülitatud, kui sa neid välja ei lülita; ühendatud rakendused ja kaitstud tööriistad on välja lülitatud."
   },
-  "hireFromStore": {
-    "title": "Palka valmis agent",
-    "intro": "Jaotises Palgatavad agendid on meeskondade avaldatud valmis agendid. Ühe palkamine on kiirem kui töö nullist kirjeldamine.",
+  "hire": {
+    "title": "Palka agent, keda Nessie pakub",
+    "intro": "Nessie pakub agente, kes on tehtud ühe töö jaoks. Esimene neist on <strong>Müügidirektor</strong>: ta otsib ettevõttele tööd ja aitab selle võita, järgides Nessie müügimeetodit. Palkamisel lisatakse ta sinu meeskonda jagatud agendina, kelle omanik oled sina. Tema juhiseid, mudelit ja tööriistu muudad nii nagu iga enda loodud agendi omi.",
     "steps": [
-      "Ava <strong>Admin</strong> → <strong>Agendid</strong> → <strong>Palgatavad agendid</strong> ja leia tööle sobiv agent.",
-      "Ava ta, et lugeda, mida ta teeb. <strong>Mis kaasas on</strong> loetleb tema juhised, dokumendid ja ajastused ning <strong>Mida ta küsib</strong> ligipääsud ja rakendused, mida ta veel vajab.",
-      "Vajuta <strong>Palka mind</strong>.",
-      "Vali, kellele ta töötab: <strong>Ainult mina</strong> või <strong>Kogu meeskond</strong>. Seda ei saa pärast palkamist muuta.",
-      "Vali tema <strong>Mudel</strong> ja vajuta seejärel <strong>Palka</strong>."
+      "Vali meeskonnavahetajaga meeskond, kellele agent hakkab tööle.",
+      "Ava <strong>Admin</strong> → <strong>Agendid</strong> → <strong>Palgatavad agendid</strong>. Kaardi näitab ka seal otsing „sales“.",
+      "Kaardil <strong>Müügidirektor</strong> vajuta <strong>Palka</strong>. Avaneb agendi leht, mille vahekaardil <strong>Teave</strong> on loend <strong>Alustamine</strong>.",
+      "Käi loend ülevalt alla läbi. Iga rida avab koha, kus see samm seadistatakse."
     ],
-    "result": "Agent saabub sinu enda koopiana, ilma ajaloota ja ajastused välja lülitatud. Ta võib veel vajada ligipääsu või ühendatud rakendust; tema leht näitab, mis puudub.",
-    "headOfHr": "Võid ka personalijuhile öelda, mida vajad. Ta saab jaotises Palgatavad agendid otsida ja vestluses sulle agendi palgata."
+    "doorway": "Alustada saab ka Klientide kanalist. Kui kanalis keegi ei koosta mustandeid ega vasta, pakub agendivalija <strong>Või palka Müügidirektor, keda Nessie pakub</strong>, ja sama pakub ka veebivestluse samm <strong>Kes vastavad</strong>. Pärast palkamist naased kanalisse, kus Müügidirektor on juba valitud. Vali tema roll ja vajuta <strong>Lisa agent</strong>.",
+    "rowsIntro": "Mida tähendab iga rida loendis <strong>Alustamine</strong>:",
+    "rows": [
+      "<strong>Lisa ta projekti vestlusesse, et meeskond saaks talle tööd anda</strong> — sinu meeskond annab Müügidirektorile tööd projekti vestluses. Teda lisab sinna organisatsiooni omanik või administraator.",
+      "<strong>Anna talle roll Klientide kanalis</strong> — rolliga kanalis ta loeb seda kanalit ning rolliga, mis koostab mustandeid või vastab, vastab ta seal klientidele. Rolli annab kanali haldur. Kui rida ütleb, et roll tuleb uuendada, ava kanal ja uuenda see.",
+      "<strong>Luba tal uuringuid teha</strong> — lubab tal uurida ettevõtteid ja turge. Organisatsiooni omanik või administraator lubab seda uuringuteenuse lehel. Kui uuringud pole meeskonnale sisse lülitatud, ütleb rida, et lülita need esmalt sisse.",
+      "<strong>Ühenda oma meeskonna kliendikirjed</strong> — meeskond valib, kus tema kliendikirjeid hoitakse. Näidatakse seni, kuni valik on tehtud.",
+      "<strong>Luba sellel agendil kliendikirjeid lugeda</strong> — lülitab sisse tööriista, mis loeb kliendikirjeid. Seda teeb organisatsiooni omanik või administraator; rida avab lüliti agendi vahekaardil Ligipääs."
+    ],
+    "rowsAfter": "Rida, mida sa ise teha ei saa, ütleb, kes saab, ja sellel pole linki. Kui kõik read on tehtud, asendab loendi üks rida: <strong>Valmis.</strong> <strong>Ava tema projekti vestlus, et talle tööd anda.</strong>",
+    "notes": [
+      "Kuni Nessie pole müügimeetodit avaldanud, mille järgi Müügidirektor töötab, ütleb tema kaart <strong>Müügidirektor pole veel saadaval. Nessie peab oma müügimeetodi avaldama.</strong> Seni teda palgata ei saa.",
+      "Meeskonnal on üks Müügidirektor. Pärast palkamist ütleb kaart <strong>Selles meeskonnas</strong> ja avab ta. Kui mõnel teisel meeskonna agendil on juba see nimi, nimeta too agent ümber ja palka uuesti.",
+      "Palkamine ei lülita sisse ühtegi kaitstud tööriista. Uuringud, kliendikirjed, brauseri ja muu annavad need, kes seda alati annavad.",
+      "Oma müügimeetodit loeb ta iga ülesande alguses. Kui meetod võetakse tagasi, ei saa ta ülesannet alustada, kuni see on uuesti avaldatud."
+    ]
   },
   "page": {
     "title": "Agendi leht",
     "intro": "Kõik ühe agendi kohta on tema lehel kuues vahekaardil. Inimene, kes agenti haldab, muudab kohapeal ja iga muudatus salvestub kohe; igaüks teine näeb samu vahekaarte ainult lugemiseks.",
     "items": [
-      "<strong>Teave</strong> — kõik, mis vajab tähelepanu, tema nimi ja lühikirjeldus, tema juhised, mudel ja kus ta töötab.",
+      "<strong>Teave</strong> — kõik, mis vajab tähelepanu, tema nimi ja lühikirjeldus, tema juhised, mudel ja kus ta töötab. Agent, kes on palgatud riiulilt <strong>Nessie pakub</strong>, näitab siin ka loendit <strong>Alustamine</strong>.",
       "<strong>Oskused</strong> — oskused, mis juhivad tema tööd.",
       "<strong>Ülesanded</strong> — taaskasutatavad kontrollnimekirjad, mida ta läbi töötab, kui ülesanded on sisse lülitatud.",
       "<strong>Alamagendid</strong> — spetsialistid, kellele ta saab tööd üle anda.",
@@ -93,6 +107,15 @@
       "Hoia saladused juhistest ja dokumentidest eemal: igaüks, kes saab agendi dokumente lugeda, saab neid lugeda."
     ]
   },
+  "skills": {
+    "title": "Anna talle oskused",
+    "intro": "Oskus on avaldatud juhiste kogum ühe liiki töö jaoks, näiteks Nessie müügimeetod. Agendi vahekaart <strong>Oskused</strong> loetleb oskused, mida ta tohib kasutada, ja igal on kaks lülitit.",
+    "items": [
+      "<strong>… saab seda kasutada</strong>, agendi nimega — agent teab, et oskus on olemas, ja avab selle, kui ülesanne seda vajab.",
+      "<strong>Loe iga ülesande alguses</strong> — agent saab oskuse põhilehe iga ülesande alguses. Oskusel võib olla rohkem lehti. Agendile öeldakse nende nimed ja ta loeb lehe ainult siis, kui ülesanne seda vajab."
+    ],
+    "note": "Seega peaks oskus, mida loetakse iga ülesande alguses, hoidma põhilehel seda, mida iga ülesanne vajab. Kui oskus, mis on seatud lugema iga ülesande alguses, võetakse tagasi, ei saa agent ülesannet alustada, kuni see on uuesti avaldatud."
+  },
   "access": {
     "title": "Vali, mida ta tohib kasutada",
     "intro": "Ava agendi vahekaart <strong>Täpsemalt</strong> ja vali <strong>Ligipääs</strong>. Iga lüliti salvestub, kui seda vajutad, ja jaotise enda lüliti lülitab kogu jaotise sisse või välja.",
@@ -102,7 +125,8 @@
       "<strong>Programmeerimisseansid</strong> — eraldi õigused seansside lugemiseks ja juhtimiseks. Õiguse lubamine ei tee toetamata toimingut kättesaadavaks.",
       "<strong>Pilvebrauser</strong> — laseb agendil kasutada veebilehti meeskonna brauseris. Organisatsiooni omanik või administraator lülitab selle sisse. Vaata <browsers>brauseritega agendid</browsers>.",
       "<strong>E-post</strong> — annab agendile tema enda e-posti aadressi.",
-      "<strong>Arvutid, rakendused ja uuringud</strong> — millistel arvutitel ta tohib töötada, valitakse iga arvuti vahekaardil <strong>Agendid</strong>, millised ühendatud rakendused iga rakenduse vahekaardil <strong>Ligipääsuga agendid</strong> ning uuringud uuringuteenuse lehel. Iga rida viib sinna lingiga."
+      "<strong>Arvutid, rakendused ja uuringud</strong> — millistel arvutitel ta tohib töötada, valitakse iga arvuti vahekaardil <strong>Agendid</strong>, millised ühendatud rakendused iga rakenduse vahekaardil <strong>Ligipääsuga agendid</strong> ning uuringud uuringuteenuse lehel. Iga rida viib sinna lingiga.",
+      "<strong>Klientide kanalid</strong> — iga selle meeskonna Klientide kanal, kus agent on: selle liik, agendi roll seal, kas agendil on selle jaoks juhised, ja veebivestluse puhul kaustad, millest ta vastab, ning tänased automaatsed vastused. Iga rida avab kanali lehe, kus rolli ja juhiseid muudetakse. Jaotis ütleb ka: „Veebilehe külastajatele vastates tohib see agent kasutada ainult valitud vastuste kaustu ja kliendile vastamise tööriistu.“"
     ],
     "check": "<strong>Kontrolli ligipääsu</strong> selgitab lihtsate sõnadega, mida agent võib saavutada ja miks.",
     "protected": "Pilvebrauseri, projekti ja muid kaitstud tööriistu annab organisatsiooni omanik või administraator.",
@@ -236,7 +260,7 @@
   "words": {
     "title": "Mida sõnad tähendavad",
     "items": [
-      "<strong>Nessie pakub</strong> — sisseehitatud agent. Tema lehte saad lugeda, kuid tema seadistus muutub ainult siis, kui Nessiet uuendatakse.",
+      "<strong>Nessie pakub</strong> — agendi juures: sisseehitatud agent. Tema lehte saad lugeda, kuid tema seadistus muutub ainult siis, kui Nessiet uuendatakse. Palgatavates agentides: riiul agentidega, keda sinu meeskond saab palgata ja kes seejärel muutuvad sinu meeskonna omadeks.",
       "<strong>Ainult mina</strong> / <strong>Kogu meeskond</strong> — kellele agent töötab.",
       "<strong>Sinu omanduses</strong> / <strong>Meeskonna omanduses</strong> — kes teda muuta saab.",
       "<strong>Abiline</strong> — ajutine agent, mille teine agent alustas osa oma tööst jaoks.",
@@ -251,5 +275,18 @@
       "Iga e-kiri, mille agent kirjutab, ootab, kuni inimene vajutab <strong>Saada</strong>.",
       "Agentidega rääkimise, nende töö suunamise ja nende küsimustele vastamise kohta vaata <conversations>agendiga töötamist</conversations>."
     ]
+  },
+  "hireFromStore": {
+    "title": "Palka valmis agent",
+    "intro": "Jaotises Palgatavad agendid on meeskondade avaldatud valmis agendid. Ühe palkamine on kiirem kui töö nullist kirjeldamine.",
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Agendid</strong> → <strong>Palgatavad agendid</strong> ja leia tööle sobiv agent.",
+      "Ava ta, et lugeda, mida ta teeb. <strong>Mis kaasas on</strong> loetleb tema juhised, dokumendid ja ajastused ning <strong>Mida ta küsib</strong> ligipääsud ja rakendused, mida ta veel vajab.",
+      "Vajuta <strong>Palka mind</strong>.",
+      "Vali, kellele ta töötab: <strong>Ainult mina</strong> või <strong>Kogu meeskond</strong>. Seda ei saa pärast palkamist muuta.",
+      "Vali tema <strong>Mudel</strong> ja vajuta seejärel <strong>Palka</strong>."
+    ],
+    "result": "Agent saabub sinu enda koopiana, ilma ajaloota ja ajastused välja lülitatud. Ta võib veel vajada ligipääsu või ühendatud rakendust; tema leht näitab, mis puudub.",
+    "headOfHr": "Võid ka personalijuhile öelda, mida vajad. Ta saab jaotises Palgatavad agendid otsida ja vestluses sulle agendi palgata."
   }
 }

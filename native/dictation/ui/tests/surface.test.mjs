@@ -20,7 +20,7 @@ class Element {
   showModal() { this.open = true }
   close() { this.open = false }
 }
-function fixture({ bar = false } = {}) {
+function fixture({ bar = false, platform = 'Win32' } = {}) {
   const elements = new Map()
   const element = id => {
     if (!elements.has(id)) elements.set(id, new Element())
@@ -32,24 +32,27 @@ function fixture({ bar = false } = {}) {
     history: [],
   }
   let rejectCopy = false, rejectShortcut = false
-  const calls = [], requests = [], timers = new Map()
+  const calls = [], requests = [], timers = new Map(), listeners = new Map()
   let timerId = 0
   const context = vm.createContext({
-    translations, URLSearchParams, navigator: { language: 'en-GB', platform: 'Win32' },
+    translations, URLSearchParams, navigator: { language: 'en-GB', platform },
     document: {
       getElementById: element, querySelectorAll: () => [], createElement: () => new Element(),
       createElementNS: () => new Element(), documentElement: {}, body: new Element(),
     },
     window: {
       location: { search: bar ? '?surface=bar' : '' },
-      __TAURI__: { core: { invoke: async (_, { action, ...args }) => {
+      __TAURI__: { event: { listen: async (name, handler) => {
+        listeners.set(name, handler); return () => listeners.delete(name)
+      } }, core: { invoke: async (_, { action, ...args }) => {
         calls.push(action); requests.push({ action, ...args })
         if (state.hold === action) await state.pending
+        if (state.reject === action) throw new Error(state.rejectWith || 'failure')
         if (action === 'copy' && rejectCopy) throw new Error('clipboard')
         if (action === 'shortcut' && rejectShortcut) throw new Error('shortcut')
         if (action === 'shortcut') state.settings.shortcut = args.shortcut
+        if (action === 'systemWide') state.settings.systemWide = args.enabled
         if (action === 'clearHistory') state.history = []
-        if (state.reject === action) throw new Error(state.rejectWith || 'failure')
         return state[action]
       } } },
     },
@@ -59,12 +62,65 @@ function fixture({ bar = false } = {}) {
   })
   vm.runInContext(source, context)
   const refresh = () => vm.runInContext('refresh()', context)
-  return { element, state, refresh, calls, requests, expireToast: () => {
+  return { element, state, refresh, calls, requests,
+    nativeShortcut: payload => listeners.get('dictation-shortcut')?.({ payload }), expireToast: () => {
     for (const [id, timer] of timers) if (timer.delay === 2000) { timers.delete(id); timer.callback() }
   }, rejectCopy: value => { rejectCopy = value },
     rejectShortcut: value => { rejectShortcut = value } }
 }
 const chord = (code, modifiers = {}) => ({ key: code, code, preventDefault() {}, ...modifiers })
+test('first use asks before recording and declining keeps local dictation available', async () => {
+  const { state, element, refresh, requests } = fixture()
+  state.status.phase = 'ready'; state.status.enabled = true
+  state.settings.captureError = false; state.settings.systemWide = null
+  await refresh()
+  assert.equal(element('scopeCard').hidden, false)
+  assert.equal(element('readyCard').hidden, true)
+  await element('scopeNessie').onclick()
+  assert.equal(state.settings.systemWide, false)
+  assert.equal(element('scopeCard').hidden, true)
+  assert.equal(element('readyCard').hidden, false)
+  assert.equal(element('shortcutKeys').hidden, true)
+  assert.equal(element('shortcutInstruction').textContent, translations.en[200])
+  assert.equal(element('systemWide').checked, false)
+  assert.equal(requests.filter(({ action }) => action === 'record').length, 0)
+  await refresh()
+  assert.equal(element('scopeCard').hidden, true)
+})
+test('failed global enable preserves the question and offers shortcut recovery', async () => {
+  const { state, element, refresh, requests } = fixture({ platform: 'MacIntel' })
+  state.settings.captureError = false; state.settings.systemWide = null
+  state.settings.shortcutConflict = true; state.reject = 'systemWide'; state.rejectWith = 'shortcut_conflict'
+  await refresh(); await element('scopeEnable').onclick()
+  assert.equal(state.settings.systemWide, null)
+  assert.equal(element('scopeCard').hidden, false)
+  assert.equal(element('scopeShortcutChange').hidden, false)
+  assert.equal(element('error').textContent, translations.en[28])
+  state.reject = null; state.settings.shortcutConflict = false; state.settings.accessibility = false
+  await element('scopeEnable').onclick()
+  assert.equal(state.settings.systemWide, true)
+  assert.equal(element('scopeCard').hidden, true)
+  assert.equal(element('accessibilityNotice').hidden, false)
+  await element('accessibilitySettings').onclick()
+  assert.equal(requests.some(({ action }) => action === 'accessibilitySettings'), true)
+  assert.equal(requests.some(({ action }) => action === 'record'), false)
+  state.settings.accessibility = true; await refresh()
+  assert.equal(element('accessibilityNotice').hidden, true)
+  state.settings.recording = true; await refresh()
+  assert.equal(element('systemWide').disabled, true)
+})
+test('standalone keeps global dictation and permission guidance without a choice toggle', async () => {
+  const { element, state, refresh, requests } = fixture({ platform: 'MacIntel' })
+  state.status.phase = 'ready'; state.status.enabled = true; state.settings.captureError = false
+  state.settings.systemWide = true; state.settings.systemWideChoice = false; state.settings.accessibility = false
+  await refresh()
+  assert.equal(element('scopeCard').hidden, true)
+  assert.equal(element('readyCard').hidden, false)
+  element('settingsNav').onclick(); await refresh()
+  assert.equal(element('scopeSetting').hidden, true)
+  assert.equal(element('accessibilityNotice').hidden, false)
+  assert.equal(requests.some(({ action }) => action === 'systemWide'), false)
+})
 // Controlled native bridge: these tests do not establish physical shortcut,
 // microphone, target insertion or window-focus behavior.
 test('download survives navigation; persistent native failures and retry remain visible', async () => {
@@ -167,6 +223,51 @@ test('the shortcut is recorded from the keys; incomplete or refused ones keep th
   assert.equal(element('token').textContent, '')
   assert.equal(element('privacyTab').attributes['aria-selected'], 'true')
   assert.equal(element('generalPanel').hidden, true)
+})
+
+test('Alt+Shift saves on release in either order on Windows and Mac, without losing ordinary chords', async () => {
+  for (const platform of ['Win32', 'MacIntel']) for (const first of ['Alt', 'Shift']) {
+    const { element, state, refresh, calls } = fixture({ platform })
+    await refresh(); await element('editShortcut').onclick()
+    await element('shortcut').onkeydown(chord(first + 'Left', first === 'Alt' ? { altKey: true } : { shiftKey: true }))
+    await element('shortcut').onkeydown(chord(first === 'Alt' ? 'ShiftLeft' : 'AltLeft', { altKey: true, shiftKey: true }))
+    assert.equal(calls.includes('shortcut'), false)
+    await element('shortcut').onkeyup(chord(first + 'Left', first === 'Alt' ? { shiftKey: true } : { altKey: true }))
+    assert.equal(calls.includes('shortcut'), false)
+    await element('shortcut').onkeyup(chord(first === 'Alt' ? 'ShiftLeft' : 'AltLeft'))
+    assert.equal(state.settings.shortcut, 'Alt+Shift')
+    assert.equal(element('shortcut').hidden, true)
+    await element('shortcutChange').onclick()
+    await element('shortcut').onkeydown(chord('AltLeft', { altKey: true }))
+    await element('shortcut').onkeydown(chord('ShiftLeft', { altKey: true, shiftKey: true }))
+    await element('shortcut').onkeydown(chord('KeyD', { altKey: true, shiftKey: true }))
+    assert.equal(state.settings.shortcut, 'Alt+Shift+D')
+  }
+})
+
+test('modifier capture accepts OS key events without physical key codes', async () => {
+  const { element, state, refresh } = fixture()
+  await refresh(); await element('editShortcut').onclick()
+  await element('shortcut').onkeydown({ ...chord(''), key: 'Alt', altKey: true })
+  await element('shortcut').onkeydown({ ...chord(''), key: 'Shift', altKey: true, shiftKey: true })
+  await element('shortcut').onkeyup({ ...chord(''), key: 'Shift', altKey: true })
+  await element('shortcut').onkeyup({ ...chord(''), key: 'Alt' })
+  assert.equal(state.settings.shortcut, 'Alt+Shift')
+})
+
+test('native modifier releases complete capture once when the WebView misses keyup', async () => {
+  const { element, state, refresh, calls, nativeShortcut } = fixture()
+  await refresh(); await nativeShortcut('Alt+Shift')
+  assert.equal(calls.includes('shortcut'), false)
+  await element('editShortcut').onclick()
+  await nativeShortcut('unexpected')
+  assert.equal(calls.includes('shortcut'), false)
+  await nativeShortcut('Alt+Shift')
+  assert.equal(state.settings.shortcut, 'Alt+Shift')
+  assert.equal(element('shortcut').hidden, true)
+  await nativeShortcut('Alt+Shift')
+  assert.equal(calls.filter(action => action === 'shortcut').length, 1)
+  assert.equal(calls.includes('record'), false)
 })
 
 test('the recording bar never requests history or exposes library controls', async () => {
