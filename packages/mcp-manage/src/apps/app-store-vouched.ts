@@ -28,8 +28,8 @@ const vouchedCandidateWhere = (where: Prisma.McpCatalogEntryWhereInput): Prisma.
   AND: [
     where,
     { distribution: { not: 'builtin' } },
-    { slug: { notIn: [...INTEGRATION_SLUGS] } },
-    { trustLevel: { not: 'blocked' } },
+    // `NOT IN` alone would also drop every row without a slug.
+    { OR: [{ slug: null }, { slug: { notIn: [...INTEGRATION_SLUGS] } }] },
     {
       OR: [
         { madeByNessie: true },
