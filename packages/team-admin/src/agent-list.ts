@@ -94,11 +94,24 @@ export const buildAgentEntitlementWhere = (
   scope: AgentEntitlementScope,
 ): Prisma.AgentWhereInput => {
   const { includeSystemManaged = false, includeUnbound, organizationId, teamId, userId } = scope
+  const person = { organizationId, userId, uoaMembershipVerified: canonicalScopes.has(scope) }
+  const privacy = buildAgentVisibilityWhere(person)
+  const ordinary = buildVisibleAgentWhere({ ...person, teamId })
+  // The audience helper includes the same org/deletion/privacy fences that
+  // enclose every arm here. Remove only structurally identical, implied
+  // predicates; retain its channel/ownership audience verbatim. Repeating the
+  // website anti-join inside an OR made the member count trigger costly JIT.
+  const implied = { organizationId, deletedAt: null, siteAgentInstallation: privacy.siteAgentInstallation }
+  for (const key of ['organizationId', 'deletedAt', 'siteAgentInstallation'] as const) {
+    if (JSON.stringify(ordinary[key]) === JSON.stringify(implied[key])) delete ordinary[key]
+  }
+  if (ordinary.AND) ordinary.AND = (Array.isArray(ordinary.AND) ? ordinary.AND : [ordinary.AND])
+    .filter(clause => JSON.stringify(clause) !== JSON.stringify(privacy))
   // For managers the ordinary audience is already a subset of the unbound arm.
   // Keeping both forces PostgreSQL to cost (and sometimes JIT) redundant channel
   // and membership subplans even though that arm cannot add a single row.
   const visibilityFilters: Prisma.AgentWhereInput[] = includeUnbound ? [] : [
-    buildVisibleAgentWhere({ organizationId, teamId, userId, uoaMembershipVerified: canonicalScopes.has(scope) }),
+    ordinary,
   ]
 
   if (includeUnbound) {
@@ -127,7 +140,7 @@ export const buildAgentEntitlementWhere = (
   // deleted agents back. A spawned helper stays reachable here on purpose — its
   // page is opened from its parent's — and the Agents list leaves it out itself.
   return {
-    AND: [buildAgentVisibilityWhere({ organizationId, userId, uoaMembershipVerified: canonicalScopes.has(scope) })],
+    AND: [privacy],
     deletedAt: null,
     organizationId,
     OR: visibilityFilters,

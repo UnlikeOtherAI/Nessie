@@ -19,6 +19,9 @@ export const agentListRowQueries = (
   const order = Prisma.raw(backward ? 'DESC' : 'ASC')
   const boundary = cursor ? Prisma.sql`(a.list_sort_name, a.id) ${comparison}
     (${cursor.sortName}, ${cursor.id}::uuid)` : Prisma.sql`TRUE`
+  const columns = Prisma.sql`a.id, a.name, a.role, a.status, a.owner_user_id, a.agent_kind, a.system_managed,
+    a.system_slug, a.visibility, a.provider, a.model, a.team_id, a.local_inference_binding_id,
+    a.avatar_attachment_id, a.avatar_background_color, a.list_sort_name`
   return {
     count: Prisma.sql`SELECT count(*)::integer AS total FROM agents a WHERE ${predicate}`,
     page: Prisma.sql`
@@ -33,11 +36,11 @@ export const agentListRowQueries = (
               WHERE m.user_id = u.id AND u.uoa_sub IS NULL AND m.organization_id = ${organizationId}::uuid), '[]'::jsonb))
           FROM users u WHERE u.id = a.owner_user_id) AS "ownerPrincipal"
       FROM (
-        (SELECT a.* FROM agents a WHERE ${predicate} AND ${boundary}
+        (SELECT ${columns} FROM agents a WHERE ${predicate} AND ${boundary}
           AND a.system_managed = false AND a.team_id = ${teamId}::uuid
           ORDER BY a.list_sort_name ${order}, a.id ${order} LIMIT ${limit + 1})
         UNION ALL
-        (SELECT a.* FROM agents a WHERE ${predicate} AND ${boundary} AND a.system_managed = true
+        (SELECT ${columns} FROM agents a WHERE ${predicate} AND ${boundary} AND a.system_managed = true
           ORDER BY a.list_sort_name ${order}, a.id ${order} LIMIT ${limit + 1})
       ) a
       ORDER BY a.list_sort_name ${order}, a.id ${order} LIMIT ${limit + 1}
