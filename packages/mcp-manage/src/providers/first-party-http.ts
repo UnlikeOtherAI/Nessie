@@ -37,6 +37,16 @@ const boundedJson = async (response: Response): Promise<unknown> => {
 export type ProviderCredentialHeader = { name: string; prefix: string }
 const BEARER: ProviderCredentialHeader = { name: 'Authorization', prefix: 'Bearer ' }
 
+/** A flat body as form fields; the definition schema keeps a form body to top-level scalars. */
+const formBody = (body: unknown): string => {
+  const fields = new URLSearchParams()
+  for (const [key, value] of Object.entries(body as Record<string, unknown>)) {
+    if (value === null || typeof value === 'object') throw new Error('A form body holds only scalars')
+    fields.set(key, String(value))
+  }
+  return fields.toString()
+}
+
 /** Pinned DNS, no redirects, bounded time/body, and no provider error body in diagnostics. */
 export const readProviderJson = async (input: {
   provider: string
@@ -45,6 +55,8 @@ export const readProviderJson = async (input: {
   credentialHeader?: ProviderCredentialHeader | null
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
+  /** JSON by default; `form` sends a flat body as `application/x-www-form-urlencoded` (Twilio). */
+  bodyFormat?: 'json' | 'form'
   headers?: Record<string, string>
   http?: XeroHttpOptions
 }): Promise<{ success: boolean; output: string; authStatusCode?: 403 }> => {
@@ -52,18 +64,21 @@ export const readProviderJson = async (input: {
     return { success: false, output: 'This connection has an invalid credential. Reconnect the app.' }
   }
   const credential = input.credentialHeader === undefined ? BEARER : input.credentialHeader
+  const form = input.bodyFormat === 'form'
   try {
+    const body = input.body === undefined ? undefined : form ? formBody(input.body) : JSON.stringify(input.body)
     const response = await pinnedFetch(input.url, {
       method: input.method ?? 'GET',
       redirect: 'manual',
       signal: AbortSignal.timeout(30_000),
       headers: {
         Accept: 'application/json',
-        ...(input.body === undefined ? {} : { 'Content-Type': 'application/json' }), ...input.headers,
+        ...(body === undefined ? {} : { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' }),
+        ...input.headers,
         // Last, so no fixed header can displace the connection's own credential.
         ...(credential ? { [credential.name]: `${credential.prefix}${input.accessToken}` } : {}),
       },
-      ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
+      ...(body === undefined ? {} : { body }),
     }, { resolveHost: input.http?.resolveHost, fetchImpl: input.http?.fetchImpl })
     if (response.status === 401) {
       await response.body?.cancel()

@@ -1,7 +1,14 @@
 import { z } from 'zod'
 
 import type { ApiAppOperation } from './definition.js'
-import type { ApiAppItem, ApiAppObjectField, ApiAppProperty, ApiAppScalarItem } from './property.js'
+import type {
+  ApiAppItem,
+  ApiAppNestedItem,
+  ApiAppObjectField,
+  ApiAppProperty,
+  ApiAppScalarField,
+  ApiAppScalarItem,
+} from './property.js'
 
 /**
  * One operation's input, derived twice from the same declaration: the strict
@@ -10,7 +17,8 @@ import type { ApiAppItem, ApiAppObjectField, ApiAppProperty, ApiAppScalarItem } 
  */
 
 type Operation = Pick<ApiAppOperation, 'input'>
-type Scalar = ApiAppScalarItem | ApiAppObjectField
+type Scalar = ApiAppScalarItem | ApiAppScalarField
+type List = { items: ApiAppItem | ApiAppNestedItem; minItems?: number; maxItems: number }
 
 const scalarSchema = (property: Scalar): z.ZodTypeAny => {
   switch (property.type) {
@@ -28,22 +36,24 @@ const scalarSchema = (property: Scalar): z.ZodTypeAny => {
 }
 
 /** A listed object's strict schema: only its declared fields, each required or optional as declared. */
-const fieldsSchema = (fields: Record<string, ApiAppObjectField>) => z.object(Object.fromEntries(
+const fieldsSchema = (fields: Record<string, ApiAppObjectField | ApiAppScalarField>) => z.object(Object.fromEntries(
   Object.entries(fields).map(([key, field]) => {
-    const schema = scalarSchema(field)
+    const schema = field.type === 'array' ? listSchema(field) : scalarSchema(field)
     return [key, field.required ? schema : schema.optional()]
   }),
 )).strict()
 
-const itemSchema = (item: ApiAppItem): z.ZodTypeAny =>
+const itemSchema = (item: ApiAppItem | ApiAppNestedItem): z.ZodTypeAny =>
   item.type === 'object' ? fieldsSchema(item.properties) : scalarSchema(item)
 
-const propertySchema = (property: ApiAppProperty): z.ZodTypeAny => {
-  if (property.type !== 'array') return scalarSchema(property)
-  let schema = z.array(itemSchema(property.items)).max(property.maxItems)
-  if (property.minItems !== undefined) schema = schema.min(property.minItems)
+function listSchema(list: List): z.ZodTypeAny {
+  let schema = z.array(itemSchema(list.items)).max(list.maxItems)
+  if (list.minItems !== undefined) schema = schema.min(list.minItems)
   return schema
 }
+
+const propertySchema = (property: ApiAppProperty): z.ZodTypeAny =>
+  property.type === 'array' ? listSchema(property) : scalarSchema(property)
 
 /** The strict schema a call's arguments must satisfy; an unknown field is refused. */
 export const operationInputSchema = (operation: Operation) => z.object(Object.fromEntries(
@@ -73,21 +83,25 @@ const describedJsonSchema = (property: Scalar & { description: string }): Record
   return { type, description: property.description, ...rest }
 }
 
-const itemJsonSchema = (item: ApiAppItem): Record<string, unknown> => item.type !== 'object' ? scalarJsonSchema(item) : {
-  type: 'object',
-  properties: Object.fromEntries(Object.entries(item.properties)
-    .map(([key, field]) => [key, describedJsonSchema(field)])),
-  required: Object.entries(item.properties).filter(([, field]) => field.required).map(([key]) => key),
-  additionalProperties: false,
+const itemJsonSchema = (item: ApiAppItem | ApiAppNestedItem): Record<string, unknown> =>
+  item.type !== 'object' ? scalarJsonSchema(item) : {
+    type: 'object',
+    properties: Object.fromEntries(Object.entries(item.properties as Record<string, ApiAppObjectField>)
+      .map(([key, field]) => [key, field.type === 'array' ? listJsonSchema(field) : describedJsonSchema(field)])),
+    required: Object.entries(item.properties).filter(([, field]) => field.required).map(([key]) => key),
+    additionalProperties: false,
+  }
+
+function listJsonSchema(list: List & { description: string }): Record<string, unknown> {
+  return {
+    type: 'array', description: list.description, items: itemJsonSchema(list.items),
+    ...(list.minItems !== undefined ? { minItems: list.minItems } : {}),
+    maxItems: list.maxItems,
+  }
 }
 
-const propertyJsonSchema = (property: ApiAppProperty): Record<string, unknown> => property.type !== 'array'
-  ? describedJsonSchema(property)
-  : {
-    type: 'array', description: property.description, items: itemJsonSchema(property.items),
-    ...(property.minItems !== undefined ? { minItems: property.minItems } : {}),
-    maxItems: property.maxItems,
-  }
+const propertyJsonSchema = (property: ApiAppProperty): Record<string, unknown> =>
+  property.type === 'array' ? listJsonSchema(property) : describedJsonSchema(property)
 
 /** The descriptor's `inputSchema`: where a value is sent stays the executor's business. */
 export const operationJsonSchema = (operation: Operation): Record<string, unknown> => ({
