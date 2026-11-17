@@ -134,7 +134,9 @@ export const applyReasoningDialect = (
     return { ...rest, thinking: { type: visible ? 'enabled' : 'disabled' } }
   }
   if (dialect === 'dashscope') {
-    const rest = withChatEffortCeiling(base)
+    // A copy: the ceiling hands back the caller's own body when nothing is capped,
+    // and the off switch below must never delete from it.
+    const rest = { ...withChatEffortCeiling(base) }
     // DashScope rejects an effort together with enable_thinking=false. Silent
     // utilities and JSON reviews use the same off switch as effort=none.
     if (!visible) Reflect.deleteProperty(rest, 'reasoning_effort')

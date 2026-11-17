@@ -233,8 +233,8 @@ test('the organisation models are offered as levels, each with the model it runs
   ]) })
   assert.match(rendered, /Levels of the organisation's models offered to this team, least to most capable:/)
   assert.match(rendered, /- low — runs on gpt-nano \(OpenAI \(EU\)\), effort none; thinking: standard$/m)
-  assert.match(rendered,
-    /- high — runs on gpt-terra \(OpenAI \(EU\)\), effort high; thinking: quick, standard, deep \(deep runs at xhigh\); only organisation or team owners and admins may choose it/)
+  assert.ok(rendered.includes('- high — runs on gpt-terra (OpenAI (EU)), effort high; '
+    + 'thinking: quick, standard, deep (deep runs at xhigh); only organisation or team owners and admins may choose it'))
   assert.match(rendered, /modelTier — a level of the organisation's models/)
   assert.match(rendered, /thinking — quick, deep, or null for the level's standard/)
   assert.doesNotMatch(rendered, /openai-eu\/gpt-nano/)

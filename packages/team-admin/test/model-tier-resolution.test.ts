@@ -48,7 +48,9 @@ const rows = (input: {
   team?: string | null
   hasTeam?: boolean
 }) => ({
-  organisation: { levelAccess: {}, required: input.required ?? false, residency: (input.organisation ?? null) as never },
+  organisation: {
+    levelAccess: {}, required: input.required ?? false, residency: (input.organisation ?? null) as never,
+  },
   team: input.hasTeam === false ? null : { levelAccess: {}, residency: (input.team ?? null) as never },
 })
 
