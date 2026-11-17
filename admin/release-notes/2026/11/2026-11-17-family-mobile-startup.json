@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Open sign-in when Nessie Family starts signed out",
+  "changes": ["Opening Nessie Family on a phone takes you straight to sign-in when your session has ended. Previously the app could open a missing-page screen first."]
+}

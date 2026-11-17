@@ -319,6 +319,9 @@ it never renders another team beneath the previous team's URL.
 ### Installed native shells
 
 Installed native shells retain their pinned frontend origin and in-app routes.
+On a hosted app address under `/app`, an installed shell can identify just
+its origin. The admin resolves that address before starting the router so a
+signed-out launch opens sign-in under the same folder.
 The legacy host remains served for them and for cached clients. They do not
 follow browser team addresses or use browser cookie handoffs. Removing their
 origin requires a separate native release and IPC/deep-link verification.
