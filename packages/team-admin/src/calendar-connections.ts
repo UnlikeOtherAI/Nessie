@@ -149,8 +149,10 @@ export const loadUserCalendarCredential = async (
     return { ...context, provider: 'google' }
   }
   try {
-    return { ...(await loadCommsSyncCredential(prisma, { connectionId: selected.id, encryptionSecret: input.encryptionSecret })),
-      provider: 'microsoft' }
+    const context = await loadCommsSyncCredential(prisma, {
+      connectionId: selected.id, encryptionSecret: input.encryptionSecret,
+    })
+    return { ...context, provider: 'microsoft' }
   } catch (error) {
     if (error instanceof CommsCredentialCoordinatorError && error.code === 'NEEDS_REAUTHORIZATION') {
       throw new MicrosoftCalendarConnectionError('NEEDS_REAUTHORIZATION', selected.id)
