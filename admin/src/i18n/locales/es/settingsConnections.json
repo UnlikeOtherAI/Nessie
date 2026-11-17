@@ -336,6 +336,30 @@
     "contacts.read": {
       "label": "Buscar en tus contactos",
       "description": "Relacionar un nombre que menciones con una dirección de correo usando tus contactos y el directorio de tu organización."
+    },
+    "drive.read": {
+      "label": "Buscar y leer tus archivos de Google Drive",
+      "description": "Buscar en tu Drive, ver los detalles de los archivos y leer su texto. No se cambia nada en Drive."
+    },
+    "docs.read": {
+      "label": "Leer tus Documentos de Google",
+      "description": "Leer el texto de un documento que nombres o enlaces."
+    },
+    "docs.write": {
+      "label": "Crear Documentos de Google y añadirles texto",
+      "description": "Crear documentos y añadirles texto. Este permiso también permite leer tus documentos; Nessie te pregunta antes de cada cambio."
+    },
+    "sheets.read": {
+      "label": "Leer tus Hojas de cálculo de Google",
+      "description": "Leer celdas y pestañas de una hoja de cálculo que nombres o enlaces."
+    },
+    "sheets.write": {
+      "label": "Añadir y cambiar filas en tus Hojas de cálculo de Google",
+      "description": "Añadir filas a una hoja de cálculo y sustituir los valores de un rango. Este permiso también permite leer tus hojas de cálculo; Nessie te pregunta antes de cada cambio."
+    },
+    "slides.read": {
+      "label": "Leer tus Presentaciones de Google",
+      "description": "Leer el texto y las notas del orador de una presentación que nombres o enlaces."
     }
   },
   "userTabs": {
@@ -747,7 +771,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "Tu correo, calendario y Meet de Google para tus agentes, con permisos concedidos por separado.",
+        "about": "Tu correo, calendario, Meet, Drive, Documentos, Hojas de cálculo y Presentaciones de Google para tus agentes, con permisos concedidos por separado.",
         "community": "La aplicación comunitaria de Gmail también está en Todas las aplicaciones. No la necesitas para conectar una cuenta de Google aquí.",
         "company": "Un buzón compartido se conecta como tal en Conexiones de empresa.",
         "project": "No disponible: una cuenta de Google pertenece a una persona y solo se usa cuando lo solicita.",
@@ -813,7 +837,7 @@
     "back": "Volver a Google",
     "grantAll": "Conceder todos los permisos",
     "grantSelected": "Conceder los permisos seleccionados",
-    "description": "Conecta Gmail, Calendar, Meet y Contactos y elige a qué puede acceder Nessie.",
+    "description": "Conecta Gmail, Calendar, Meet, Contactos, Drive, Documentos, Hojas de cálculo y Presentaciones y elige a qué puede acceder Nessie.",
     "localBlocks": "Los permisos bloqueados en Nessie siguen bloqueados tras el consentimiento de Google. Desbloquéalos individualmente a continuación.",
     "title": "Google"
   },

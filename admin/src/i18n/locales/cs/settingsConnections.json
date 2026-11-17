@@ -336,6 +336,30 @@
     "contacts.read": {
       "label": "Vyhledat kontakty",
       "description": "Převést zmíněné jméno na e-mailovou adresu pomocí vašich kontaktů a firemního adresáře."
+    },
+    "drive.read": {
+      "label": "Vyhledávat a číst soubory na Disku Google",
+      "description": "Prohledávat váš Disk, zobrazit podrobnosti souborů a číst jejich text. Na Disku se nic nemění."
+    },
+    "docs.read": {
+      "label": "Číst vaše Dokumenty Google",
+      "description": "Číst text dokumentu, který uvedete nebo na který pošlete odkaz."
+    },
+    "docs.write": {
+      "label": "Vytvářet Dokumenty Google a přidávat do nich",
+      "description": "Vytvářet dokumenty a přidávat do nich text. Toto oprávnění zahrnuje také čtení vašich dokumentů; Nessie se vás před každou změnou zeptá."
+    },
+    "sheets.read": {
+      "label": "Číst vaše Tabulky Google",
+      "description": "Číst buňky a listy tabulky, kterou uvedete nebo na kterou pošlete odkaz."
+    },
+    "sheets.write": {
+      "label": "Přidávat a měnit řádky ve vašich Tabulkách Google",
+      "description": "Přidávat řádky do tabulky a nahrazovat hodnoty v rozsahu. Toto oprávnění zahrnuje také čtení vašich tabulek; Nessie se vás před každou změnou zeptá."
+    },
+    "slides.read": {
+      "label": "Číst vaše Prezentace Google",
+      "description": "Číst text a poznámky řečníka prezentace, kterou uvedete nebo na kterou pošlete odkaz."
     }
   },
   "userTabs": {
@@ -747,7 +771,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "Vaše pošta Google, kalendář a Meet pro agenty, se kterými mluvíte; každé oprávnění se uděluje zvlášť.",
+        "about": "Vaše pošta Google, kalendář, Meet, Disk, Dokumenty, Tabulky a Prezentace pro agenty, se kterými mluvíte; každé oprávnění se uděluje zvlášť.",
         "community": "Komunitní aplikace Gmail je také v nabídce Aplikace. Pro účet Google připojený zde ji nepotřebujete.",
         "company": "Sdílená schránka se připojuje jako firemní poštovní schránka v části Firemní připojení.",
         "project": "Není k dispozici: účet Google patří jedné osobě a používá se jen na její žádost.",
@@ -813,7 +837,7 @@
     "back": "Zpět na Google",
     "grantAll": "Udělit všechna oprávnění",
     "grantSelected": "Udělit vybraná oprávnění",
-    "description": "Připojte Gmail, Kalendář, Meet a Kontakty a vyberte, k čemu má Nessie přístup.",
+    "description": "Připojte Gmail, Kalendář, Meet, Kontakty, Disk, Dokumenty, Tabulky a Prezentace a vyberte, k čemu má Nessie přístup.",
     "localBlocks": "Oprávnění zablokovaná v Nessie zůstávají zablokovaná i po souhlasu v Googlu. Níže je můžete jednotlivě odblokovat.",
     "title": "Google"
   },

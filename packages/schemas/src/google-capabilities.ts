@@ -24,6 +24,12 @@ export const GoogleCapabilityIdSchema = z.enum([
   'calendar.write',
   'meet.create',
   'contacts.read',
+  'drive.read',
+  'docs.read',
+  'docs.write',
+  'sheets.read',
+  'sheets.write',
+  'slides.read',
 ])
 export type GoogleCapabilityId = z.infer<typeof GoogleCapabilityIdSchema>
 
@@ -150,6 +156,66 @@ export const GOOGLE_CAPABILITIES: readonly GoogleCapability[] = [
     explains:
       'Resolve a name you mention to an email address, from your contacts and '
       + 'your organisation directory.',
+    risk: 'read',
+    tier: 'sensitive',
+  },
+  {
+    id: 'drive.read',
+    // Search, metadata and file content are one restricted grant: Drive has no
+    // narrower scope that can search a person's existing files (`drive.file`
+    // reaches only files Nessie created or the person picked for it).
+    scopes: ['https://www.googleapis.com/auth/drive.readonly'],
+    label: 'Find and read your Google Drive files',
+    explains:
+      'Search your Drive, see file details and read the text of your files. '
+      + 'Nothing in Drive is changed.',
+    risk: 'read',
+    tier: 'restricted',
+  },
+  {
+    id: 'docs.read',
+    scopes: ['https://www.googleapis.com/auth/documents.readonly'],
+    label: 'Read your Google Docs',
+    explains: 'Read the text of a document you name or link to.',
+    risk: 'read',
+    tier: 'sensitive',
+  },
+  {
+    id: 'docs.write',
+    // Google has no create-and-append-only scope: `documents` also reads and
+    // edits every document, and the copy says so. Nessie still asks before
+    // each write.
+    scopes: ['https://www.googleapis.com/auth/documents'],
+    label: 'Create and add to your Google Docs',
+    explains:
+      'Create documents and add text to them. This also grants reading your '
+      + 'documents; Nessie asks you before each change.',
+    risk: 'write',
+    tier: 'sensitive',
+  },
+  {
+    id: 'sheets.read',
+    scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
+    label: 'Read your Google Sheets',
+    explains: 'Read cells and tabs in a spreadsheet you name or link to.',
+    risk: 'read',
+    tier: 'sensitive',
+  },
+  {
+    id: 'sheets.write',
+    scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+    label: 'Add and change rows in your Google Sheets',
+    explains:
+      'Add rows to a spreadsheet and replace the values in a range. This also '
+      + 'grants reading your spreadsheets; Nessie asks you before each change.',
+    risk: 'write',
+    tier: 'sensitive',
+  },
+  {
+    id: 'slides.read',
+    scopes: ['https://www.googleapis.com/auth/presentations.readonly'],
+    label: 'Read your Google Slides',
+    explains: 'Read the text and speaker notes of a presentation you name or link to.',
     risk: 'read',
     tier: 'sensitive',
   },

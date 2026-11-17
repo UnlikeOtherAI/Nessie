@@ -3,6 +3,7 @@ import { CLIENTS_TOOL_DEFINITIONS } from './builtin-clients-tools.js'
 import { EMAIL_TOOL_DEFINITIONS } from './builtin-email-tools.js'
 import { EMAIL_ACCOUNT_TOOL_DEFINITIONS } from './builtin-email-account-tools.js'
 import { GOOGLE_TOOL_DEFINITIONS } from './builtin-google-tools.js'
+import { GOOGLE_FILE_TOOL_DEFINITIONS } from './builtin-google-file-tools.js'
 import { MAILBOX_TOOL_DEFINITIONS } from './builtin-mailbox-tools.js'
 import { SOCIAL_TOOL_DEFINITIONS } from './builtin-social-tools.js'
 
@@ -22,6 +23,7 @@ import { SOCIAL_TOOL_DEFINITIONS } from './builtin-social-tools.js'
 export const STRUCTURALLY_APPROVAL_GATED_TOOL_IDS = new Set(
   [
     ...GOOGLE_TOOL_DEFINITIONS,
+    ...GOOGLE_FILE_TOOL_DEFINITIONS,
     ...EMAIL_TOOL_DEFINITIONS,
     ...EMAIL_ACCOUNT_TOOL_DEFINITIONS,
     ...BROWSER_TOOL_DEFINITIONS,

@@ -112,6 +112,26 @@ Counts: 67 connectors, 15 API apps, 18 built-ins.
 | 99 | BambooHR | `bamboohr` | P2 | API app | https://documentation.bamboohr.com/docs/getting-started | Developer-portal OAuth app; mcp and entity scopes; existing user permissions apply; no dynamic client registration. | absent |
 | 100 | Deel | `deel` | P2 | Connector | https://api.letsdeel.com/mcp | OAuth with dynamic client registration or PAT; API-enabled Deel account. | absent |
 
+## Google Drive, Docs, Sheets and Slides as built
+
+Four built-in rows on the Google Workspace connection, each with its own
+capabilities in Personal → Google and its own agent tools
+([Google Workspace](../../standards/google-workspace.md#drive-docs-sheets-and-slides)).
+Nothing was called with a real Google account: the clients were checked
+against Google's documented responses and local stand-ins.
+
+| Service | Capability and scope | Google class | Reads | Writes (each approved) |
+| --- | --- | --- | --- | --- |
+| Google Drive | `drive.read`: `drive.readonly` | restricted | search, file details, a file's text, save a file for `attachment_read` | none |
+| Google Docs | `docs.read`: `documents.readonly`; `docs.write`: `documents` | sensitive | a document's text | create a document, add text to the end |
+| Google Sheets | `sheets.read`: `spreadsheets.readonly`; `sheets.write`: `spreadsheets` | sensitive | tabs, a range | add rows, replace a range |
+| Google Slides | `slides.read`: `presentations.readonly` | sensitive | each slide's text and speaker notes | none |
+
+Before real accounts can grant them, the UnlikeOtherAI Google Cloud project
+enables the Drive, Docs, Sheets and Slides APIs and its consent screen lists
+the six scopes for verification; `drive.readonly` also needs the restricted
+scope review and CASA assessment the Gmail scopes already have.
+
 ## API apps as built
 
 Fourteen of the fifteen API apps ship; their definitions are in

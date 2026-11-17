@@ -51,7 +51,8 @@ file is the rule**.
 - **Personal → Google is the one authorization home for every supported Google service.**
   `/settings/google` lists the caller's Google accounts from the entitled
   accounts read and offers a catalog-driven permission picker for Gmail,
-  Calendar, Meet and Contacts. **Grant all permissions** requests every capability
+  Calendar, Meet, Contacts, Drive, Docs, Sheets and Slides. **Grant all
+  permissions** requests every capability
   in the shared Google catalog; **Grant selected permissions** requests only
   the checked capabilities. The provider must be available before either can start.
   The Google Workspace integration and in-chat Google connection/scope cards
@@ -116,6 +117,81 @@ file is the rule**.
   fresh listing still fetches the bytes and is matched to the one listed
   attachment of exactly that size; different files of the same size are
   refused rather than guessed between.
+
+### Drive, Docs, Sheets and Slides
+
+Six capabilities in the same catalog, each on the narrowest scope that makes
+its tools work. A grant for one product never satisfies another: each tool asks
+the coordinator for its own capability, and the Gmail, Calendar, Meet and
+Contacts scopes grant none of them.
+
+| Capability | Scope | Google class | Tools |
+| --- | --- | --- | --- |
+| `drive.read` | `drive.readonly` | restricted | `google_drive_search`, `google_drive_file_info`, `google_drive_file_read`, `google_drive_file_save` |
+| `docs.read` | `documents.readonly` | sensitive | `google_docs_read` |
+| `docs.write` | `documents` | sensitive | `google_docs_create`, `google_docs_append` |
+| `sheets.read` | `spreadsheets.readonly` | sensitive | `google_sheets_read` |
+| `sheets.write` | `spreadsheets` | sensitive | `google_sheets_append`, `google_sheets_update` |
+| `slides.read` | `presentations.readonly` | sensitive | `google_slides_read` |
+
+Drive has no narrower scope that can search a person's existing files
+(`drive.file` reaches only files the app created or the person picked), so
+search and reading are one restricted grant. Docs, Sheets and Slides read
+through their own APIs on their own sensitive scopes, so a person can let an
+agent read a document they link to without opening their whole Drive. Like
+`calendar.write`, a write scope also reads; the read capability still asks for
+its read scope.
+
+The tools are `requiresExplicitGrant`, category `google-drive`
+(`packages/runtime/src/builtin-google-file-tools.ts`), act as the requester
+through `loadGoogleCredential` (`worker/src/run/pa-tools/google-access.ts`) and
+put the owner's `user` scope in the run's sink before Google is asked anything.
+They are withheld from ticket work, like Gmail. Every write declares
+`requiresApproval`: the approval binds the frozen arguments, which hold the
+exact title, text or cells, and the card shows them open
+(`contentPreview`, `worker/src/run/execute/google-file-approval.ts`). One write
+is bounded to what one card shows in full (20,000 characters; for Sheets also
+500 rows and 2,000 cells). Standing send grants never apply: they resolve only
+for `calendar_` tools. Sheets writes use `USER_ENTERED`, as a person typing.
+
+`google_drive_file_read` reads a Google file through Drive's export (a Doc or
+Slides file as plain text, a Sheet's first tab as CSV) and an uploaded text
+file as it is, at most 4 MiB per read, a character range at a time through the
+`attachment_read` text reader. A PDF, Word or other uploaded document is never
+parsed here: `google_drive_file_save` stores it through the one `FileService`
+as the owner's pending upload (25 MiB at most, refused rather than cut, refused
+when its owner disallows downloads) and `attachment_read` reads it with the
+document readers ([file storage](file-storage.md)).
+
+Google's refusals reach the model as fixed words
+(`worker/src/run/pa-tools/google-file-common.ts`): a token missing the scope
+raises the same permission card as a missing grant; `accessNotConfigured` or
+`SERVICE_DISABLED` says the product is not switched on for this installation;
+404 and 403 say the account cannot open the file. The newer error shape's
+`google.rpc.ErrorInfo` reason is read before its gRPC status
+(`packages/comms-google/src/http.ts`), because `PERMISSION_DENIED` alone covers
+both a missing scope and a disabled API.
+
+**Before real accounts can grant them**, the UnlikeOtherAI Google Cloud project
+must enable the Google Drive, Docs, Sheets and Slides APIs, and its OAuth
+consent screen must list the six scopes above, with a justification and demo
+video for each. `drive.readonly` is restricted: a public app needs restricted
+scope verification and the annual CASA security assessment covering it, as the
+Gmail scopes already do. The five others are sensitive: verification without
+CASA. Until then the capabilities appear in the picker and **Grant all
+permissions** requests them, and Google shows its unverified-app warning or
+refuses; nothing is usable until Google returns the scope in the token
+response, so every tool stays refused with its permission card.
+
+Pinned by `packages/schemas/src/__tests__/google-capabilities.test.ts`,
+`packages/runtime/test/builtin-google-file-tools.test.ts`,
+`packages/comms-google/test/drive-client.test.ts`,
+`worker/src/run/pa-tools/google-access.test.ts` (the real coordinator refuses
+each tool on a connection holding every other Google scope),
+`worker/src/run/pa-tools/google-file-tools.test.ts`,
+`worker/src/run/execute/tool-standing-consent.test.ts`,
+`worker/src/run/execute/google-file-approval.test.ts` and the Drive save case in
+`worker/test/db/attachment-evidence.test.ts`.
 
 ### Outbound files
 

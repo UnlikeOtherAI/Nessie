@@ -101,3 +101,42 @@ export {
 export { markGmailMessagesRead } from './gmail/read-state.js'
 export { attachmentFingerprint, appendDraftAttachments } from './gmail/draft-attachments.js'
 export { readGmailMailAttachment } from './gmail/mail-attachment.js'
+
+export {
+  DRIVE_FILE_KINDS,
+  GOOGLE_DOC_MIME,
+  GOOGLE_FOLDER_MIME,
+  GOOGLE_SHEET_MIME,
+  GOOGLE_SLIDES_MIME,
+  downloadDriveFile,
+  driveSearchQuery,
+  exportDriveFileText,
+  getDriveFile,
+  isGoogleNativeFile,
+  searchDriveFiles,
+  textExportMime,
+  type DriveFileDetail,
+  type DriveFileKind,
+  type DriveFileSummary,
+  type DriveSearchInput,
+} from './drive/files.js'
+export { googleFileIdFrom } from './drive/file-id.js'
+export {
+  appendGoogleDocText,
+  createGoogleDoc,
+  googleDocUrl,
+  readGoogleDoc,
+  type GoogleDocText,
+} from './drive/docs.js'
+export {
+  appendSheetRows,
+  describeSpreadsheet,
+  googleSheetUrl,
+  readSheetRange,
+  updateSheetRange,
+  type SheetCell,
+  type SheetRows,
+  type SheetWriteResult,
+  type SpreadsheetTab,
+} from './drive/sheets.js'
+export { readGooglePresentation, type PresentationText } from './drive/slides.js'

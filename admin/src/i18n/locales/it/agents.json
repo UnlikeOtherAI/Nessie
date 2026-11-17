@@ -794,6 +794,10 @@
         "label": "E-mail e calendario",
         "description": "Leggere e modificare posta, calendario e contatti della persona."
       },
+      "google-drive": {
+        "label": "Google Drive, Documenti, Fogli e Presentazioni",
+        "description": "Trovare e leggere i file di Google Drive della persona e lavorare nei suoi Documenti, Fogli e Presentazioni Google."
+      },
       "agent-mailbox": {
         "label": "Casella dell’agente",
         "description": "Inviare e leggere la posta all’indirizzo dell’agente."

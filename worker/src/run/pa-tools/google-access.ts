@@ -1,5 +1,6 @@
 import { publishMessageEnvelope } from '@nessie/runtime'
 import {
+  getGoogleCapability,
   parseThreadId,
   personalAssistantHomeKey,
   type GoogleCapabilityId,
@@ -9,7 +10,10 @@ import {
   CommsCredentialCoordinatorError,
   ensureDefaultThread,
   GmailDraftError,
+  loadUserGoogleCommsCredential,
 } from '@nessie/team-admin'
+
+import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
 import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
@@ -76,6 +80,12 @@ const CAPABILITY_ASK: Record<GoogleCapabilityId, string> = {
   'calendar.write': 'manage your calendar events',
   'meet.create': 'create Google Meet links',
   'contacts.read': 'look up your contacts',
+  'drive.read': 'find and read your Google Drive files',
+  'docs.read': 'read your Google Docs',
+  'docs.write': 'create and add to your Google Docs',
+  'sheets.read': 'read your Google Sheets',
+  'sheets.write': 'add and change rows in your Google Sheets',
+  'slides.read': 'read your Google Slides',
 }
 
 /**
@@ -221,6 +231,32 @@ export const requestGoogleCapability = async (
   return remedy === 'connect'
     ? `${content} I have put a Connect Google button in the chat.`
     : `${content} I have put a button to your Google settings in the chat.`
+}
+
+/**
+ * The owner's Google credential for exactly one capability, through the one
+ * coordinator chokepoint: every scope that capability names must have been
+ * granted at Google and the capability must not be blocked here, or the call
+ * stops with the in-chat request to connect or grant before any provider
+ * request is made.
+ */
+export const loadGoogleCredential = async (
+  context: BuiltinToolRuntimeContext,
+  capabilityId: GoogleCapabilityId,
+  userId: string,
+) => {
+  try {
+    return await loadUserGoogleCommsCredential(context.prisma, {
+      organizationId: context.channel.organizationId,
+      teamId: resolveRunTeamId(context),
+      userId,
+      requiredScopes: getGoogleCapability(capabilityId).scopes,
+      capabilityId,
+      encryptionSecret: resolveWorkerAtRestKeyRing(),
+    })
+  } catch (error) {
+    return explainGoogleFailure(context, capabilityId, userId, error)
+  }
 }
 
 /**

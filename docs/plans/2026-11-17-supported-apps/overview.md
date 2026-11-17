@@ -7,8 +7,11 @@ Status: plan, 2026-11-17. Built so far:
   bodies, fixed values and listed objects, and fourteen definitions
   ([API apps](../../standards/api-apps.md)).
 - Step 3 for the products the connectors already cover: Gmail, Google
-  Calendar, Google Meet and Outlook Mail are built-in rows beside Xero and
-  Google Analytics; the other twelve built-ins are not listed yet.
+  Calendar, Google Meet, Google Drive, Google Docs, Google Sheets, Google
+  Slides and Outlook Mail are built-in rows beside Xero and Google Analytics;
+  the other eight built-ins are not listed yet. Drive, Docs, Sheets and Slides
+  needed new Google capabilities and tools first
+  ([services](services.md#google-drive-docs-sheets-and-slides-as-built)).
 - Step 4 for the fixed-address connectors: 61 curated in the catalogue
   repository, none approved. The six with a customer's own address wait for
   endpoint templates.
