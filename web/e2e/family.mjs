@@ -1,5 +1,5 @@
 // family.nessie.works, headless: the landing page on a computer and a phone,
-// then sign-up from the header button to the app's sign-in address.
+// then sign-up from the hero button to the family app's sign-in address.
 //
 //   pnpm --filter @nessie/web test:e2e:family
 //   FAMILY_SCREENSHOTS=<folder outside the worktree> saves pictures of each step.
@@ -48,9 +48,9 @@ try {
     })
     await context.addCookies([{ name: 'nessie-cookie-consent',
       value: encodeURIComponent(JSON.stringify({ analytics: false })), url: origin }])
-    // The region lookup and the app's sign-in are other services; neither is run here.
+    // The region lookup and the family app are other services; neither is run here.
     await context.route('https://api.example.test/**', (route) => route.fulfill({ status: 204, body: '' }))
-    await context.route('https://nessie.works/**', (route) =>
+    await context.route(`${origin}/app/**`, (route) =>
       route.fulfill({ contentType: 'text/html', body: '<title>sign in</title>' }))
     const page = await context.newPage()
     page.on('pageerror', (error) => errors.push(String(error)))
@@ -107,7 +107,7 @@ try {
     await page.getByRole('button', { name: 'Grown-ups: One fewer' }).click()
     await shot(page, `start-${width === 390 ? 'phone' : 'desktop'}-filled`, { fullPage: true })
     await page.getByRole('button', { name: 'Continue to sign in' }).click()
-    await page.waitForURL('https://nessie.works/login**')
+    await page.waitForURL(`${origin}/app/login**`)
     const target = new URL(page.url())
     assert.equal(target.searchParams.get('launch'), 'sso')
     assert.equal(target.searchParams.get('intent'), 'family')

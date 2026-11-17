@@ -59,7 +59,7 @@ export function FamilyStart() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    window.location.assign(familySignUpUrl({ adults, children, help, name }))
+    window.location.assign(familySignUpUrl({ adults, children, help, name }, window.location.origin))
   }
 
   return (

@@ -26,7 +26,7 @@
     "lede": "Talk to each other and to friendly AI helpers who coach homework, do the weekly shop, keep everyone's calendar and chase the paperwork. Parents can read every chat their children have with a helper.",
     "cta": "Start your family",
     "secondary": "See how it works",
-    "note": "Free for the first week. One price for the whole family after that.",
+    "note": "Free for the first week, then from £9 a month for the whole family.",
     "chat": {
       "family": "The Carters",
       "label": "Family chat",
@@ -210,7 +210,8 @@
     "title": "One price for the whole family.",
     "lede": "Parents, children, grandparents and every helper are included.",
     "plan": "Family",
-    "amount": "£9.99",
+    "from": "From",
+    "amount": "£9",
     "unit": "a month",
     "features": [
       "Up to six family members",
@@ -220,6 +221,7 @@
       "Phone, tablet and computer"
     ],
     "cta": "Start your family",
+    "usage": "This covers everyday use. A family that uses the helpers a great deal can move to a bigger plan or add a top-up.",
     "note": "Free for the first week. Cancel whenever you like."
   },
   "faq": {
@@ -244,6 +246,10 @@
       "outside": {
         "q": "Can anyone outside the family contact my child?",
         "a": "No. Children can talk to the people in your family and the helpers you chose, and nobody else."
+      },
+      "usage": {
+        "q": "What happens if we use it a lot?",
+        "a": "The Family plan covers everyday use. If your family goes past it, a grown-up is asked to move to a bigger plan or add a top-up. Nothing extra is charged unless a grown-up agrees."
       },
       "languages": {
         "q": "Does it work in our language?",

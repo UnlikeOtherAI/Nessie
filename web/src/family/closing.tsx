@@ -107,10 +107,11 @@ export function Price() {
         </div>
         <article className="f-card f-price">
           <h3>{copy.plan}</h3>
-          <p className="f-price-amount"><strong>{copy.amount}</strong> {copy.unit}</p>
+          <p className="f-price-amount">{copy.from} <strong>{copy.amount}</strong> {copy.unit}</p>
           <ul className="f-included">
             {copy.features.map((feature) => <Included key={feature}>{feature}</Included>)}
           </ul>
+          <p className="f-price-usage">{copy.usage}</p>
           <LocalLink className="f-btn f-btn-block" to={startPath}>{copy.cta}</LocalLink>
           <p className="f-card-note">{copy.note}</p>
         </article>
@@ -119,7 +120,7 @@ export function Price() {
   )
 }
 
-const questionOrder = ['age', 'email', 'know', 'private', 'outside', 'languages', 'work'] as const
+const questionOrder = ['age', 'email', 'know', 'private', 'outside', 'usage', 'languages', 'work'] as const
 
 export function Questions() {
   const copy = useCopy('family').faq

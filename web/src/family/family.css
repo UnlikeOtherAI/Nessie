@@ -888,6 +888,13 @@
   color: var(--f-green);
 }
 
+.f-price-usage {
+  margin-top: 16px;
+  color: var(--f-muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
 /* Questions */
 .f-faq-inner {
   max-width: 800px;

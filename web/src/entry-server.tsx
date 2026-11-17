@@ -86,5 +86,6 @@ export const render = async (
     ...LOCALES.map((other) => ({ hreflang: other.tag, path: localizePath(canonical, other.code) })),
     { hreflang: 'x-default', path: localizePath(canonical, DEFAULT_LOCALE) },
   ]
-  return { ...headFor(canonical, get, site), alternates, canonical: path, dir: locale.dir, html, lang: locale.tag, path }
+  const head = headFor(canonical, get, site)
+  return { ...head, alternates, canonical: path, dir: locale.dir, html, lang: locale.tag, path }
 }
