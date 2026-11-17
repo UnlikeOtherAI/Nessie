@@ -77,6 +77,15 @@ const me = () => ({
   },
 })
 
+const currentFunding = () => ({ ...state.funding,
+      displayModel: state.funding.current ?? (state.agent.provider
+        ? (state.agent.provider === 'executor/chatgpt' ? personalModel
+          : modelOptions().find(option => option.model === state.agent.model
+            && option.provider === state.agent.provider))
+        : null),
+      displayTier: tierOffers(levels).tiers.find(row =>
+        row.tier === (state.funding.currentTier ?? state.agent.modelTier ?? 'medium')) ?? null,})
+
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
   state.reads.push(path)
@@ -92,15 +101,7 @@ const get = async (path: string): Promise<unknown> => {
     // The model field names the computer a personal plan runs on from the reader's computers.
     case '/api/executors': return []
     case '/api/local-inference/hosts': return { hosts: params.get('personal') ? [personalHost] : [], meta: { total: 1 } }
-    case `/api/agents/${AGENT_ID}/model-funding`: return { ...state.funding,
-      displayModel: state.funding.current ?? (state.agent.provider
-        ? (state.agent.provider === 'executor/chatgpt' ? personalModel
-          : modelOptions().find(option => option.model === state.agent.model
-            && option.provider === state.agent.provider))
-        : null),
-      displayTier: tierOffers(levels).tiers.find(row =>
-        row.tier === (state.funding.currentTier ?? state.agent.modelTier ?? 'medium')) ?? null,
-    }
+    case `/api/agents/${AGENT_ID}/model-funding`: return currentFunding()
     case '/api/voice/telephone/models': return {
       protocolVersion: '2',
       models: [{ provider: 'openai', model: 'gpt-realtime',
@@ -124,6 +125,16 @@ const get = async (path: string): Promise<unknown> => {
       nameManagedExternally: false,
       role: 'owner',
       stripImageMetadata: false,
+    }
+    case `/api/agents/${AGENT_ID}/page`: return { record: state.agent,
+      documents: { space: null, coreDocuments: [] },
+      attention: { mailboxSuspended: null, stoppedSchedules: 0, failedRuns: 0 },
+      funding: currentFunding(),
+      publication: { publishable: false, notPublishableReason: 'not_yours_to_edit', audiences: [],
+        listing: null, openVersion: null, origin: null },
+      refusals: { status: { status: 404, code: 'AGENT_NOT_FOUND', message: 'Agent not found' },
+        availability: { status: 404, code: 'AGENT_NOT_FOUND', message: 'Agent not found' },
+        mailbox: { status: 404, code: 'NOT_FOUND', message: 'Mailbox not found.' } },
     }
     case `/api/agents/${AGENT_ID}`: return state.agent
     case `/api/agents/${AGENT_ID}/status`: return null
