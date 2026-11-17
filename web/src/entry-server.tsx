@@ -13,15 +13,19 @@ import './i18n/sources'
 import { allNamespaces, fill, loadedNamespace, loadNamespaces, type CopyGetter } from './i18n/catalog'
 import { DEFAULT_LOCALE, LOCALES, localeFor, type LocaleCode } from './i18n/locales'
 import { localizePath } from './i18n/paths'
+import { familyPages } from './family/pages'
 import { pages } from './pages/registry'
 import { SiteRoutes } from './routes'
+import { SITES, type Site } from './site'
 
-export { DEFAULT_LOCALE, LOCALES }
+export { DEFAULT_LOCALE, LOCALES, SITES }
 
 export { searchablePages } from './pages/registry'
 
-/** Every page by its English path; `null` is the not-found page. */
-export const canonicalPaths = (): (string | null)[] => ['/', ...pages.map((page) => page.path), null]
+/** Every page of a site by its English path; `null` is the not-found page. */
+export const canonicalPaths = (site: Site = 'main'): (string | null)[] => site === 'family'
+  ? [...familyPages.map((page) => page.path), null]
+  : ['/', ...pages.map((page) => page.path), null]
 
 export type RenderedPage = {
   /** Where the file is served, in this language's own words. */
@@ -43,7 +47,14 @@ export type RenderedPage = {
   alternates: { hreflang: string; path: string }[]
 }
 
-const headFor = (canonical: string | null, get: CopyGetter) => {
+const familyHeadFor = (canonical: string | null, get: CopyGetter) => {
+  const page = familyPages.find((entry) => entry.path === canonical)
+  if (page) return page.head(get)
+  return { description: get('common').notFound.lede, title: get('family').meta.notFoundTitle }
+}
+
+const headFor = (canonical: string | null, get: CopyGetter, site: Site) => {
+  if (site === 'family') return familyHeadFor(canonical, get)
   const common = get('common')
   if (canonical === '/') return { description: common.meta.homeDescription, title: common.meta.homeTitle }
   const page = pages.find((entry) => entry.path === canonical)
@@ -54,7 +65,11 @@ const headFor = (canonical: string | null, get: CopyGetter) => {
   return { description: copy.summary, title: fill(common.meta.pageTitle, { title: copy.title }) }
 }
 
-export const render = async (code: LocaleCode, canonical: string | null): Promise<RenderedPage> => {
+export const render = async (
+  code: LocaleCode,
+  canonical: string | null,
+  site: Site = 'main',
+): Promise<RenderedPage> => {
   const locale = localeFor(code)
   await loadNamespaces(code, allNamespaces())
   const get: CopyGetter = (namespace) => loadedNamespace(code, namespace)!
@@ -63,7 +78,7 @@ export const render = async (code: LocaleCode, canonical: string | null): Promis
   const html = renderToString(
     <StrictMode>
       <StaticRouter location={path}>
-        <SiteRoutes locale={code} />
+        <SiteRoutes locale={code} site={site} />
       </StaticRouter>
     </StrictMode>,
   )
@@ -71,5 +86,5 @@ export const render = async (code: LocaleCode, canonical: string | null): Promis
     ...LOCALES.map((other) => ({ hreflang: other.tag, path: localizePath(canonical, other.code) })),
     { hreflang: 'x-default', path: localizePath(canonical, DEFAULT_LOCALE) },
   ]
-  return { ...headFor(canonical, get), alternates, canonical: path, dir: locale.dir, html, lang: locale.tag, path }
+  return { ...headFor(canonical, get, site), alternates, canonical: path, dir: locale.dir, html, lang: locale.tag, path }
 }
