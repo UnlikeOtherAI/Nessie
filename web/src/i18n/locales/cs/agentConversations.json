@@ -26,7 +26,8 @@
       "Sdíleného agenta přidáte do kanálu v <strong>Podrobnostech</strong> kanálu → <strong>Agenti</strong>. Soukromí agenti pracují jen v soukromé konverzaci svého vlastníka.",
       "Agenta oslovte přes <strong>@</strong>, když se ho chcete na něco zeptat. V kanálu s dalšími lidmi odpovídá ve vlákně odpovědí pod vaší zprávou, takže hlavní konverzace zůstane přehledná; v konverzaci jen s vámi odpovídá v hlavní konverzaci.",
       "Zatímco agent pracuje na zprávě, nese tato zpráva reakci 👀.",
-      "Bez zmínky posuzuje, zda zpráva vůbec potřebuje agenta, Jev, rozhodovací model Nessie. <strong>Podrobnosti</strong> → <strong>Jak agenti reagují</strong> nastavují tyto volby pro kanál: které reakce smějí agenti používat a které rozhodnutí vedou k navazující práci."
+      "Bez zmínky posuzuje, zda zpráva vůbec potřebuje agenta, Jev, rozhodovací model Nessie. <strong>Podrobnosti</strong> → <strong>Jak agenti reagují</strong> nastavují tyto volby pro kanál: které reakce smějí agenti používat a které rozhodnutí vedou k navazující práci.",
+      "Když vás agent zmíní přes <strong>@</strong> nebo zveřejní kartu, která vás jmenuje jako toho, kdo má odpovědět, dostanete položku ve svém zvonku a stejné oznámení na svá zařízení, jako když vás zmíní člověk. <strong>Nastavení › Oznámení › Zmínky</strong> zapíná nebo vypíná oznámení na zařízeních. Zastaví ho i ztlumení kanálu; položka ve zvonku zůstane."
     ]
   },
   "watch": {
