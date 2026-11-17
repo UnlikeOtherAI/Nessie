@@ -6,9 +6,9 @@ const bullet = (line: string): string => `- ${line}`
 
 export const avatarLine = (facts: GlobalAgentCatalogueFacts): string => {
   const drawing = facts.writeSurface === 'agent_tools'
-    ? 'a portrait is drawn automatically at creation in the team's portrait '
+    ? 'a portrait is drawn automatically at creation in the team’s portrait '
       + 'style, and agent_avatar_generate draws a replacement (charged to the team).'
-    : 'a portrait is drawn automatically at creation in the team's portrait '
+    : 'a portrait is drawn automatically at creation in the team’s portrait '
       + 'style; it can be replaced with a generated or uploaded one afterwards.'
   if (!facts.avatarStyle) return bullet(`avatar — ${drawing}`)
   // Only the preset's fixed name is written here. This block is assembled into
@@ -21,7 +21,7 @@ export const avatarLine = (facts: GlobalAgentCatalogueFacts): string => {
   return bullet(
     `avatar — ${drawing} This team draws portraits in ${style}. Pass a style `
     + 'only when the person wants one portrait drawn differently; owners and '
-    + 'admins change the style for everyone in the team's settings.',
+    + 'admins change the style for everyone in the team’s settings.',
   )
 }
 
