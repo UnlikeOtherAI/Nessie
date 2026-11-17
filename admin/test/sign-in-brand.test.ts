@@ -24,7 +24,8 @@ test('each family language has every welcome line the screen can pick', () => {
     const catalog = JSON.parse(readFileSync(
       new URL(`../src/i18n/locales/${locale}/family-sign-in.json`, import.meta.url), 'utf8',
     )) as { brand: string; headlines: Record<string, string> }
-    assert.deepEqual(Object.keys(catalog.headlines), expected, locale)
+    // A JSON object lists its whole-number keys ("10") before the rest ("01"), so compare them sorted.
+    assert.deepEqual(Object.keys(catalog.headlines).sort(), expected, locale)
     assert.ok(Object.values(catalog.headlines).every((line) => line.trim().length > 0), locale)
     assert.equal(catalog.brand, 'Nessie Family')
   }
