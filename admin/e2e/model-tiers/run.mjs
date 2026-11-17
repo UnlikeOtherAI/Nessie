@@ -36,7 +36,8 @@ const shoot = async (target, name) => {
   shots.push(path)
 }
 const writesOf = (page) => page.evaluate(() => window.__modelTiersFixture.writes)
-const countWrites = (page, count) => page.waitForFunction((expected) => window.__modelTiersFixture.writes.length === expected, count)
+const countWrites = (page, count) => page.waitForFunction(
+  (expected) => window.__modelTiersFixture.writes.length === expected, count)
 const modelField = (row) => row.locator('input[role="combobox"]')
 const TEAM_ID = '70000000-0000-4000-8000-000000000001'
 
