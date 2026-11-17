@@ -8,7 +8,15 @@ import { z } from 'zod'
 
 import { ApiAppAuthSchema, credentialHeaderName } from './auth.js'
 import { operationInputSchema } from './operation-input.js'
-import { ApiAppPropertySchema, bodyPathOf } from './property.js'
+import {
+  ApiAppPropertySchema,
+  bodyPathOf,
+  collidingPaths,
+  FixedBodySchema,
+  FixedQueryValueSchema,
+  QueryNameSchema,
+  queryNameOf,
+} from './property.js'
 
 /**
  * An API app definition: one reviewed module per service whose tools Nessie
@@ -72,6 +80,17 @@ export const ApiAppOperationSchema = z.object({
   method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']),
   path: pathTemplate,
   input: z.record(name, ApiAppPropertySchema),
+  /**
+   * Values the definition always sends, which no caller can change: a query
+   * parameter (QuickBooks' `minorversion`) or a body value at its dot path
+   * (Discord's `allowed_mentions.parse: []`, a fixed GraphQL query). None may
+   * share a place with a declared input, and the call schema stays strict, so
+   * an argument can never reach or replace one.
+   */
+  fixed: z.object({
+    query: z.record(QueryNameSchema, FixedQueryValueSchema).default({}),
+    body: FixedBodySchema.default({}),
+  }).strict().default({}),
 }).strict().superRefine((operation, ctx) => {
   const placeholders = [...operation.path.matchAll(PLACEHOLDER)].map((match) => match[1] ?? '')
   for (const placeholder of placeholders) {
@@ -91,17 +110,29 @@ export const ApiAppOperationSchema = z.object({
       ctx.addIssue({ code: 'custom', path: ['input', key], message: `${operation.method} carries no body` })
     }
   }
-  // Two body values may not land on the same place, nor one inside another's value.
-  const bodyPaths = Object.entries(operation.input).filter(([, value]) => value.in === 'body')
-    .map(([key, value]) => ({ key, path: bodyPathOf(key, value).join('.') }))
-  for (const left of bodyPaths) {
-    for (const right of bodyPaths) {
-      if (left.key < right.key && (left.path === right.path || left.path.startsWith(`${right.path}.`)
-        || right.path.startsWith(`${left.path}.`))) {
-        ctx.addIssue({ code: 'custom', path: ['input', right.key],
-          message: `Body path ${right.path} collides with ${left.key}'s ${left.path}` })
-      }
-    }
+  const fixedBody = Object.keys(operation.fixed.body)
+  if (fixedBody.length && (operation.method === 'GET' || operation.method === 'DELETE')) {
+    ctx.addIssue({ code: 'custom', path: ['fixed', 'body'], message: `${operation.method} carries no body` })
+  }
+  // No two body values, declared or fixed, land on the same place, nor one inside another's value.
+  const bodyPlaces = [
+    ...Object.entries(operation.input).filter(([, value]) => value.in === 'body')
+      .map(([key, value]) => ({ key, path: bodyPathOf(key, value).join('.') })),
+    ...fixedBody.map((path) => ({ key: `fixed ${path}`, path })),
+  ]
+  for (const { left, right } of collidingPaths(bodyPlaces)) {
+    ctx.addIssue({ code: 'custom', path: right.key.startsWith('fixed ') ? ['fixed', 'body'] : ['input', right.key],
+      message: `Body path ${right.path} collides with ${left.key}'s ${left.path}` })
+  }
+  // A query parameter is sent once: by one declared input or by the definition.
+  const queryNames = [
+    ...Object.entries(operation.input).filter(([, value]) => value.in === 'query')
+      .map(([key, value]) => queryNameOf(key, value)),
+    ...Object.keys(operation.fixed.query),
+  ]
+  const repeated = queryNames.filter((queryName, index) => queryNames.indexOf(queryName) !== index)
+  for (const queryName of new Set(repeated)) {
+    ctx.addIssue({ code: 'custom', path: ['fixed', 'query'], message: `Query parameter ${queryName} is sent twice` })
   }
 })
 export type ApiAppOperation = z.infer<typeof ApiAppOperationSchema>
@@ -136,6 +167,17 @@ export const ApiAppDefinitionSchema = z.object({
   const names = definition.operations.map((operation) => operation.name)
   if (new Set(names).size !== names.length) {
     ctx.addIssue({ code: 'custom', path: ['operations'], message: 'Two operations share a name' })
+  }
+  if (definition.auth.method === 'basic') {
+    for (const half of ['username', 'password'] as const) {
+      const part = definition.auth[half]
+      if (part.from !== 'field') continue
+      const field = definition.connectionFields.find((candidate) => candidate.key === part.key)
+      if (!field || !field.required || (field.kind !== 'username' && field.kind !== 'account_email')) {
+        ctx.addIssue({ code: 'custom', path: ['auth', half],
+          message: 'A Basic half from a field names a required username or account_email field' })
+      }
+    }
   }
   const authHeader = credentialHeaderName(definition.auth)?.toLowerCase() ?? null
   for (const header of Object.keys(definition.headers)) {
