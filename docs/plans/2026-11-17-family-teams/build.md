@@ -65,6 +65,7 @@ may adjust them to the codebase and records the result in "As built".
 | Agent hours | Days and times between which a member's agents answer. Outside them the agent replies with one fixed line. A structural check. | Helper hours | Admin › People › the member |
 | Agents a member may use | The agents a supervised member can talk to. Empty means all. | "Children only get the helpers you pick" | Admin › People › the member |
 | Tell a supervisor | A run for a supervised member can end with a structured "a supervisor should know" outcome and one line of reason, judged by the model. It alerts the team's admins and opens the conversation. | Alert to parents | The same alert |
+| Safeguarding review | A run for a supervised member can instead end with "a supervisor may be the source of harm". No admin is alerted; the conversation is withheld from supervisors and goes to the platform's safeguarding reviewers, who record a decision. See [parents and children](parents-and-children.md#when-a-child-says-someone-at-home-is-hurting-them). | The same, unseen by the family | Super users › Safeguarding |
 | Calendar visibility | What teammates see of a person's connected calendar: everything, only busy, or nothing. | "What the family sees of your calendar" | Settings › the person's own |
 | Recruit audience | A Nessie recruit names the interface it is offered in. | Helpers in the family store | The work store lists work recruits |
 
