@@ -41,6 +41,7 @@ const fixture = () => {
     uoaAssuranceCredential: { findUnique: async () => ({ id: ORIGINAL, ...identity, familyId: FAMILY,
       clientDomain: settings.sourceDomain, revokedAt: null, expiresAt: record.expiresAt }) },
     team: { findFirst: async () => ({ id: 'local-team', project: { id: 'local-project', organizationId: 'local-org' } }) },
+    scopedSetting: { findMany: async () => [] },
     productAccountLink: { findUnique: async () => ({ id: 'link', status: linked ? 'linked' : 'unlinked',
       uoaSub: identity.subject, uoaTokenVersion: identity.tokenVersion }) },
     // The HTTP tests stop at the actual consume boundary rather than mocking

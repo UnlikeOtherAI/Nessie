@@ -48,6 +48,7 @@ function fixture() {
     projectMember: { findMany: async () => [{ projectId: PROJECT, project: { id: PROJECT, name: 'Project', organizationId: ORG } }] },
     teamMember: { findMany: async () => [{ teamId: TEAM, team: { id: TEAM, name: 'Team',
       project: { id: PROJECT, teamId: null }, projects: [] } }] },
+    scopedSetting: { findMany: async () => [] },
   } as unknown as PrismaClient
   return { prisma, row, revoke: () => { revoked = true }, resetEpoch: () => { tokenVersion += 1 } }
 }
