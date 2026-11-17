@@ -37,7 +37,9 @@ pnpm --filter @nessie/admin test:e2e:family-address
   `/app` behind a local proxy whose root is a stand-in website, where the
   family website's sign-up link signs in, the code arrives on `/app/login`,
   the family is created and its setup opens with the answers still there, the
-  manifest is the family one and the service worker's scope is `/app/`.
+  manifest is the family one and the service worker's scope is `/app/`; and
+  somebody already signed in who opens a crafted sign-up link is shown the
+  name and nothing is created.
 
 The UI test and the journey never run in CI. Neither covers a real UOA: the
 provider's account chooser, whether UOA asks a brand-new person to found an

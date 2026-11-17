@@ -35,6 +35,12 @@ export type FamilySignUpAnswers = {
   adults: number | null
   children: number | null
   help: FamilyHelpTopic[]
+  /**
+   * Set when this tab launched the sign-in the answers came with. Only then is
+   * the family created without asking: opening a sign-up link while already
+   * signed in must not create anything by itself.
+   */
+  launched?: boolean
 }
 
 const STORAGE_KEY = 'nessie.admin.family-sign-up'
@@ -73,6 +79,7 @@ const isAnswers = (value: unknown): value is FamilySignUpAnswers => {
   const record = value as Record<string, unknown>
   const count = (entry: unknown) => entry === null || (typeof entry === 'number' && Number.isInteger(entry))
   return typeof record.name === 'string' && count(record.adults) && count(record.children)
+    && (record.launched === undefined || typeof record.launched === 'boolean')
     && Array.isArray(record.help) && record.help.every((topic) =>
       (FAMILY_HELP_TOPICS as readonly unknown[]).includes(topic))
 }
@@ -91,6 +98,12 @@ export const readKeptFamilySignUpAnswers = (): FamilySignUpAnswers | null => {
   } catch {
     return null
   }
+}
+
+/** Mark the kept answers as carried by a sign-in this tab is launching now. */
+export const markFamilySignUpLaunched = (): void => {
+  const answers = readKeptFamilySignUpAnswers()
+  if (answers) keepFamilySignUpAnswers({ ...answers, launched: true })
 }
 
 /** Forget them: the setup screen calls this once it has used them. */

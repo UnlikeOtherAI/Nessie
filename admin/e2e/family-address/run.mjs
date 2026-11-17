@@ -235,7 +235,8 @@ try {
         assert.deepEqual(steps, ['authorize', `exchange ${FAMILY_ORIGIN}/app/login`,
           'create {"name":"The Carters","interface":"family"}', 'switch', 'land'])
         const kept = await page.evaluate(() => JSON.parse(sessionStorage.getItem('nessie.admin.family-sign-up')))
-        assert.deepEqual(kept, { name: 'The Carters', adults: 2, children: 1, help: ['homework', 'shopping'] })
+        assert.deepEqual(kept, { name: 'The Carters', adults: 2, children: 1, help: ['homework', 'shopping'],
+          launched: true })
         const cookies = await context.cookies()
         assert.equal(cookies.some((cookie) => /Carters|homework/.test(decodeURIComponent(cookie.value))), false,
           'The answers never ride in a cookie')
@@ -256,6 +257,41 @@ try {
           `${page.url()}\n${steps.join('\n')}\n--- requests\n${seen.join('\n')}\n--- page\n`
           + `${await page.locator('body').innerText()}\n${errors.join('\n')}`)
         throw error
+      } finally { await context.close() }
+    }
+
+    // 3. Somebody already signed in opens a crafted sign-up link: nothing is created until they press.
+    {
+      const context = await browser.newContext({ viewport, hasTouch: viewport.width < 1024, locale: 'en-GB' })
+      await context.addInitScript(() => { window.localStorage.setItem('nessie.admin.token', 'family-fixture') })
+      let account
+      const shell = createSidebarMenuFixtures({ session: (fixture) => {
+        account = fixture
+        return { ...account, auth: { ...account.auth, providerId: 'uoa', providerType: 'uoa' },
+          uoaTeams: [{ ...workTeam, active: true }], context: { ...account.context, teamInterface: 'work' } }
+      } })
+      let creates = 0
+      await context.route('**/api/**', async (route) => {
+        const path = new URL(route.request().url()).pathname
+        if (path === '/api/hosts/resolve') return route.fulfill({ json: { data: { kind: null,
+          signInOrigin: FAMILY_ORIGIN, interfaceApp: { interface: 'family', basePath: '/app' } } } })
+        if (path === '/api/teams/organizations') { creates += 1; return route.fulfill({ status: 500, json: {} }) }
+        return shell.respond(route)
+      })
+      const page = await context.newPage()
+      const errors = watchErrors(page)
+      try {
+        await page.goto(`${FAMILY_ORIGIN}/app/login?intent=family&family=Not%20mine&adults=2&children=0`,
+          { timeout: 600_000 })
+        const name = page.getByLabel('Family name')
+        await name.waitFor()
+        assert.equal(await name.inputValue(), 'Not mine', 'The name is offered, not used')
+        await page.getByRole('button', { name: 'Create family', exact: true }).waitFor()
+        await page.waitForTimeout(2_000)
+        assert.equal(creates, 0, 'Opening a link while signed in creates nothing by itself')
+        await page.screenshot({ path: resolve(proofDir, `confirm-${viewport.name}.png`) })
+        assert.deepEqual(errors, [])
+        console.log(`PASS ${viewport.name}: a signed-in visit to a sign-up link asks before creating anything`)
       } finally { await context.close() }
     }
   }

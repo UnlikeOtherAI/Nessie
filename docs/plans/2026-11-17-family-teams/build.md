@@ -267,7 +267,7 @@ also runs in `@nessie/api test:scoped-settings`.
 
 Branch `family/w1-address`, built on Maxis. The rule is in
 [team hosts](../../standards/team-hosts.md#a-family-has-no-address-of-its-own)
-and [the team model](../../standards/team-model.md#a-family-is-an-organisation-nobody-sees);
+and [the team model](../../standards/team-model/family.md);
 checks are in [focused gates](../../testing/focused-gates/family-address.md).
 
 **The setting.** `NESSIE_FAMILY_ORIGIN`, a bare origin
@@ -328,9 +328,16 @@ and bounds the website's answers, keeps them in `sessionStorage`
 route is the constant `FAMILY_SETUP_PATH = '/setup'` there: the shell had
 pushed no branch, so the shell must register `/setup` or change this one
 constant. `LoginPage.tsx` launches a family sign-up with `returnPath:
-'/login?intent=family'`, and signed in renders `FamilyEntryStep`
-(`pages/login/FamilyEntrySteps.tsx`): open the person's family, or create one
-named from the answers (or "<name>'s family") and open `/setup`. A new
+'/login?intent=family'` and marks the kept answers `launched`; signed in it
+renders `FamilyEntryStep` (`pages/login/FamilyEntrySteps.tsx`): open the
+person's family, or, after a sign-in this tab launched, create one named from
+the answers (or "<name>'s family") and open `/setup`. Opening the link while
+already signed in shows the name and creates nothing until the person
+presses Create family. The code arrives on `/app/login`: the ordinary
+callback is recognised under the app's folder (`currentAppFolder()`,
+`lib/team-path.ts`, set only on an interface address, never for a team
+path), and a code that this origin's pending sign-in launched is never
+discarded as an orphan team arrival (`discardOrphanTeamArrival`). A new
 person (`firstSignIn: true` on the UOA code exchange, added to
 `POST /api/auth/session` and `SessionPayload`) with no doorway goes to
 `/login?intent=choose-use`, "What will you use Nessie for?". The create
