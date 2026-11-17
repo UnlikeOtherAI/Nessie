@@ -16,7 +16,7 @@ import type { ToolDispatchResult } from './tool-dispatch.js'
  * output stamped with the connection's scope for disclosure.
  */
 
-const apiAppRow = (definition: string, toolName: string, effect: 'read' | 'write',
+const apiAppRow = (definition: string, toolName: string, effect: 'read' | 'draft' | 'write',
   auth: { headerName: string; valuePrefix: string } | { method: 'basic' | 'bearer' | 'oauth2' }): RowSeed => ({
   id: `${definition}-${toolName}`, toolName, scopeType: 'team', scopeId: 'team-1',
   authMethod: 'method' in auth ? auth.method : 'api_key',
@@ -118,6 +118,17 @@ test('each new app\'s writes carry the write marker the approval rule reads, and
     apiAppRow('zendesk', 'search', 'read', { method: 'oauth2' }),
     apiAppRow('telegram', 'message_send', 'write', { method: 'bearer' }),
     apiAppRow('telegram', 'updates_list', 'read', { method: 'bearer' }),
+    apiAppRow('wordpress', 'post_publish', 'write', { method: 'oauth2' }),
+    apiAppRow('wordpress', 'post_draft_create', 'draft', { method: 'oauth2' }),
+    apiAppRow('woocommerce', 'order_note_add', 'write', { method: 'basic' }),
+    apiAppRow('shopify', 'order_note_update', 'write', { method: 'oauth2' }),
+    apiAppRow('square', 'order_create', 'write', { method: 'bearer' }),
+    apiAppRow('square', 'invoice_draft_create', 'draft', { method: 'bearer' }),
+    apiAppRow('quickbooks-online', 'invoice_create', 'write', { method: 'oauth2' }),
+    apiAppRow('mailchimp', 'member_add', 'write', { method: 'bearer' }),
+    apiAppRow('vercel', 'deployment_redeploy', 'write', { method: 'bearer' }),
+    apiAppRow('bamboohr', 'whos_out_list', 'read', { method: 'basic' }),
+    apiAppRow('linkedin', 'post_create', 'write', { method: 'oauth2' }),
   ].map(granted)
   const toolset = await build(rows, vendor).toolset
   const marked = toolset.entries.map((entry) => [entry.registryEntryId, entry.firstPartyWrite ?? false])
@@ -125,6 +136,10 @@ test('each new app\'s writes carry the write marker the approval rule reads, and
     'freshdesk-ticket_reply': true, 'freshdesk-ticket_note_add': true, 'freshdesk-tickets_list': false,
     'zendesk-ticket_comment_add': true, 'zendesk-search': false,
     'telegram-message_send': true, 'telegram-updates_list': false,
+    'wordpress-post_publish': true, 'wordpress-post_draft_create': false, 'woocommerce-order_note_add': true,
+    'shopify-order_note_update': true, 'square-order_create': true, 'square-invoice_draft_create': false,
+    'quickbooks-online-invoice_create': true, 'mailchimp-member_add': true, 'vercel-deployment_redeploy': true,
+    'bamboohr-whos_out_list': false, 'linkedin-post_create': true,
   })
 })
 
