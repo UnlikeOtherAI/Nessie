@@ -8372,6 +8372,20 @@ select.admin-input.admin-input-compact {
   width: 100%;
 }
 
+/* A logo that carries its own name (the family address): as tall as the
+   square mark it replaces, as wide as its lettering needs. */
+.signin-wordmark-lockup {
+  display: block;
+  width: auto;
+  height: 56px;
+}
+
+@media (max-width: 40rem) {
+  .signin-wordmark-lockup {
+    height: 48px;
+  }
+}
+
 .signin-actions button.signin-team:hover:not(:disabled) {
   border-color: var(--accent);
   background: var(--signin-wash);
