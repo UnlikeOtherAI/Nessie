@@ -7,6 +7,7 @@ import websiteChat from './websiteChat.json'
 import siteAgents from './siteAgents.json'
 import outreachTemplates from './outreachTemplates.json'
 import dev from './dev.json'
+import tables from './tables.json'
 import type { TranslationNamespace } from '../../namespaces'
 import hubspotSync from './hubspotSync.json'
 import accountMenu from './accountMenu.json'
@@ -126,4 +127,5 @@ export default {
   outreachTemplates,
   dev,
   finance,
+  tables,
 } satisfies Record<TranslationNamespace, unknown>

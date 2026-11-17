@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { TeamIdSchema } from '@nessie/executor-protocol/ids'
 
 export const NavigationSectionIdSchema = z.enum([
-  'channels', 'comms', 'finance', 'projects', 'dev', 'knowledge', 'admin', 'search',
+  'channels', 'comms', 'finance', 'projects', 'dev', 'knowledge', 'tables', 'admin', 'search',
 ])
 export const NavigationEntryIdSchema = z.union([
   NavigationSectionIdSchema,

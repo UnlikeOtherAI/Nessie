@@ -11,6 +11,7 @@ export const useNavLabel = (): ((id: NavSectionId | `project:${string}`, label?:
     finance: t('navigation.finance'),
     dev: t('navigation.dev'),
     knowledge: t('navigation.knowledgeRail'),
+    tables: t('navigation.tables'),
     admin: t('navigation.admin'),
     search: t('navigation.search'),
   }
