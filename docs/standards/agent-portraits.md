@@ -34,7 +34,9 @@ character and at most one small prop, understood by the model, never by a
 keyword list. Code draws the variety a writer would not: a pose, an accent
 colour and, for any style that can draw a person, skin tone, hairstyle, hair
 colour, age, clothing colour and one detail. The gender counter-stereotype
-rules apply only to styles that can draw a person. Every image request opens
+rules apply only to styles that can draw a person. Photorealistic Professionals
+always carry a large polished metal lightning bolt on the forehead, so a face
+that looks real still reads as an AI colleague in a small avatar. Every image request opens
 with `IMAGE_PROMPT_PREFIX` ("cute, friendly and approachable") whatever the
 writer returned, and asks for a flat background in the agent's palette colour
 (`AGENT_AVATAR_BACKGROUND_COLORS`), chosen at random per portrait.

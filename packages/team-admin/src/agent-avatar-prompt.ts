@@ -34,6 +34,9 @@ const PRESET_STYLE: Record<AgentAvatarPreset, string> = {
     'A photorealistic professional portrait photograph of an original fictional adult person, never a real or famous person, shown head and shoulders.',
     'Natural skin texture, soft flattering studio key light with gentle fill, shallow depth of field, true-to-life colours and a genuine relaxed smile, with the background as a seamless studio backdrop.',
     'A capable adult, never a child. Not an illustration, not a cartoon and not a 3D render.',
+    // A realistic face must still read as an AI colleague at a glance, even
+    // in a small round avatar.
+    'Because the person looks real, they carry a large, prominent polished silver-chrome metal lightning bolt emblem set flush into the centre of the forehead: a bold vertical zig-zag bolt spanning most of the forehead height from just above the eyebrows to near the hairline, about a third of the forehead wide, with crisp bevelled edges and a bright highlight so it is obvious at thumbnail size. It looks like friendly, well-made hardware, never a scar, tattoo, glow or wound.',
   ].join(' '),
   'woodland-guides': [
     'A charming original woodland animal colleague, a compact full character, in layered cut-paper storybook illustration.',
