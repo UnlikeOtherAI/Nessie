@@ -164,6 +164,7 @@ const createFakePrisma = (tokens: TokenRow[], options: { uoaFamily?: string; leg
           : null
       },
     },
+    scopedSetting: { findMany: async () => [] },
     team: {
       findFirst: async () => ({
         id: TEAM_B,
