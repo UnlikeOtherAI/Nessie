@@ -6,9 +6,10 @@ repository. Code review is what makes an API app first-party, so a definition
 never arrives through the catalogue feed. The programme and the list of
 services are in [the supported-apps plan](../plans/2026-11-17-supported-apps/overview.md).
 
-Shipped: Brave Search (`brave-search`) and Discord (`discord`). Neither has
-been called with a real account; both were checked against a local stand-in
-server and the vendors' documented requests.
+Shipped: Brave Search (`brave-search`), Discord (`discord`), Freshdesk
+(`freshdesk`), Zendesk (`zendesk`) and Telegram (`telegram`). None has been
+called with a real account; each was checked against a local stand-in server
+and the vendor's documented requests.
 
 ## The definition
 
@@ -18,18 +19,35 @@ One module per service in `packages/api-apps/src/definitions/`, listed in
 
 - identity and listing: `slug`, a fixed `catalogId`, `name`, `vendor`,
   `website`, `documentation`, Apps `categories`, and the store copy;
-- `auth`: `api_key` (a header name and a value prefix, such as Discord's
-  `Authorization: Bot <token>`) or `bearer`;
+- `auth` (`packages/api-apps/src/auth.ts`), one of:
+  - `api_key`: a header name and a value prefix, such as Discord's
+    `Authorization: Bot <token>`;
+  - `bearer`: `Authorization: Bearer <token>`;
+  - `basic`: `Authorization: Basic`, with exactly one half (`username` or
+    `password`) the stored credential and the other fixed by the definition,
+    as Freshdesk's API key with the password `X`;
+  - `path_token`: the credential is the first path segment after the base,
+    written `/<segmentPrefix><credential>`, as Telegram's `/bot<token>/<method>`;
+  - `oauth2`: authorization and token addresses, scopes, and
+    `clientSource: 'operator_or_instance'`. A definition never holds a client
+    id or secret; the schema refuses both;
+- `connectionFields`: what a person enters besides the credential when the
+  service lives at their own address (see Connection fields below);
 - `baseUrl`: an HTTPS origin and optional path prefix, with no credentials,
-  query, fragment or trailing slash;
+  query, fragment or trailing slash. Its host may name connection fields, as
+  `https://{subdomain}.freshdesk.com/api/v2`;
 - `headers`: fixed headers the vendor requires (Discord's `User-Agent`); none
   may replace the credential header or `Host`;
 - `operations`: name, title, description, effect, method, a path template and
   an input whose every property says where it goes (`path`, `query` or
   `body`). A `{placeholder}` is a whole path segment bound to a required path
   input, a path input appears in the template, and `GET` and `DELETE` carry no
-  body. Property types are a closed set: `string` (with a length limit and
-  optional pattern or enum), `integer` (with a range) and `boolean`;
+  body. A body property may name a dot path (`ticket.comment.body`); no two
+  body properties may land on the same place or inside each other. Property
+  types are a closed set: `string` (with a length limit and optional pattern
+  or enum), `integer` (with a range), `boolean` and, in the body only, `array`
+  of strings or integers with a length limit. The call schema is strict, so a
+  caller cannot add a key the definition did not declare;
 - `check`: the read operation and arguments the connection check calls.
 
 The package parses every definition when it loads, so a definition that fails
@@ -61,13 +79,22 @@ first-party tool.
 `readProviderJson` (`providers/first-party-http.ts`):
 
 - arguments are parsed with the operation's strict schema first;
-- the address is the definition's base plus its path template, each value
-  encoded with `encodeURIComponent` as one segment. `.`, `..` and an empty
-  value are refused, and a built address whose origin or path differs from
-  the template's is refused before anything is sent;
-- `pinnedFetch`, no redirect, 30 seconds, 2 MiB;
+- for an app with connection fields, the credential arrives as its sealed
+  envelope; the values are checked again and fill the base, and an envelope
+  that does not fit the fields sends nothing and asks for a reconnect;
+- the address is the base plus its path template, each value encoded with
+  `encodeURIComponent` as one segment. `.`, `..` and an empty value are
+  refused, and a built address whose origin or path differs from the
+  template's is refused before anything is sent;
+- body values are placed at their dot paths;
+- `pinnedFetch`, no redirect, 30 seconds, 2 MiB, with DNS resolved and pinned
+  again on every call;
 - the credential is placed as the definition says, last, so no fixed header
-  displaces it;
+  displaces it. A `path_token` credential is encoded as one segment; a colon,
+  a legal path character that Telegram's tokens contain, stays as written. An
+  address that carries a credential exists only inside the call: no tool
+  result, error, log line, usage row or run record contains it, and the
+  sender's answers never quote the address;
 - 401 becomes `McpAuthError`, so the reconnect card and routine pause apply;
   403 and 429 stay typed answers and are not read as a revoked sign-in.
 
@@ -75,6 +102,63 @@ The worker dispatches an API app row like any first-party row
 (`worker/src/run/mcp-first-party.ts`), inside `buildMcpToolset`, so usage
 recording, the fresh grant check before each call and `recordMcpDisclosure`
 are unchanged.
+
+## Connection fields
+
+A field is a key, a kind, a pattern and an example value
+(`ConnectionFieldSchema`, `packages/schemas/src/connection-fields.ts`). The
+kinds are a closed vocabulary: `subdomain`, `host`, `store_domain`,
+`server_url`, `account_email` and `database`. The kind decides what a value
+may look like before the pattern applies, where it may stand in an address (a
+subdomain as one whole host label, a host or store domain as the whole host, a
+server address as the whole origin; an email or a database nowhere), and the
+words the admin shows: labels, help and refusals come from `apps:fields.<kind>`
+in every admin language, never from a definition. An address may name only
+declared, required address fields, only in its host.
+
+Odoo's server and database are fields of the same kind (`ODOO_CONNECTION_FIELDS`,
+an address of `{baseUrl}`), so one mechanism serves every app
+(`packages/mcp-manage/src/connection-fields.ts`):
+
+- `admitConnectionFields` validates each submitted value, refuses an
+  undeclared key, fills every address, and checks each with `assertMcpUrlSafe`
+  before anything is stored. A refusal is `CONNECTION_FIELDS_INVALID` with the
+  field and the reason (`required`, `invalid`, `unknown`, `unreachable`),
+  never the value;
+- the values are sealed with the credential in one encrypted envelope,
+  `{ ...values, apiKey }`: the shape Odoo has always stored, so existing Odoo
+  credentials open unchanged. Every placement (a person's own connection, a
+  shared default, a person's override on a shared connection) holds its own
+  envelope, and a key submitted without its fields is refused, so one
+  person's credential is never sent to another person's destination;
+- the API route (`POST /api/mcp/instances/:id/secret`), the chat card's key
+  form (`POST /api/agent-app-connection-requests/:id/secret`) and the
+  connection-card handoff all carry `connectionFields`.
+
+The admin renders the declared fields with one component,
+`ConnectionFieldInputs`, in the Apps key dialog and the chat connection card.
+`AppSummaryRecord.connectionFields` and the card's candidates carry the
+declarations; absent means none.
+
+## OAuth sign-in
+
+An `oauth2` API app uses the shared connector flow. Its catalogue row holds
+the definition's addresses, which may be templates. `startOAuth` fills them
+from the attempt's `connectionFields` (from the Apps dialog's or the card's
+fields), else from the fields the person's own OAuth client was made for,
+else, on a reconnect, from the current credential's envelope
+(`oauth-connection-destination.ts`). It checks the filled addresses, keeps
+the values in the state record and the callback seals them with the token
+bundle; the vault returns that bundle as the same envelope, and a refresh
+keeps the values.
+
+The operator client for a templated app is keyed by the token address's
+template origin, so one entry in `NESSIE_MCP_OAUTH_CLIENTS`, such as
+`{"issuer":"https://{subdomain}.zendesk.com",…}`, serves every account of a
+vendor that issues one global client. Without one, the chat card asks for the
+person's own OAuth client; that client is sealed with the fields of the
+account it was made in, and is used only for that account. The Apps connect
+dialog has no own-client form yet.
 
 ## Effects and approval
 
@@ -94,26 +178,40 @@ the verified approval and the call runs once.
 ## Seed and listing
 
 `api/src/db/seed-connectors.ts` writes each definition's catalogue row (name,
-label, vendor, documentation, `api_key` or `bearer` sign-in, the `api`
-transport) and `api/src/db/seed-apps.ts` its Apps listing (categories, copy,
+label, vendor, documentation, sign-in, the `api` transport) and `api/src/db/seed-apps.ts` its Apps listing (categories, copy,
 `trustLevel: 'nessie'`, `contentOrigin: 'nessie'`), both from the definition.
-On Apps the two apps appear in **Public store** as made by Nessie, and connect
-with the generic key panel. The **Verified by Nessie** shelf is a hand-written
+The catalogue's sign-in vocabulary has no credential-in-the-address method, so
+a `path_token` app is a `bearer` row. Only an `api_key` row may hold a shared
+key (`isValidatedMcpApiKeyAuth`), so Freshdesk (`basic`) and Telegram keys are
+personal: on a shared connection each person adds their own. On Apps the apps
+appear in **Public store** as made by Nessie, and connect with the generic key
+panel or, for Zendesk, the sign-in. The **Verified by Nessie** shelf is a hand-written
 list and does not show them.
 
 ## Verification
 
 - `@nessie/api-apps` `test`: the definition contract.
+- `@nessie/schemas` `test`: `connection-fields.test.ts` (the field contract,
+  address templates).
 - `@nessie/mcp-manage` `test:official-connectors`: the executor against a
-  local stand-in server and the registry projection.
+  local stand-in server and the registry projection; the new sign-in methods,
+  templated bases and nested bodies (`api-app-connections.test.ts`); the
+  credential never leaving the address (`api-app-credential-leak.test.ts`);
+  field admission and one person's credential with another's destination
+  (`connection-fields.test.ts`); OAuth start, callback and refresh against
+  stand-in servers (`api-app-oauth.test.ts`).
 - `@nessie/worker` `test:unit`: `mcp-api-app.test.ts` (usage, disclosure,
-  fresh grant) and `execute/api-app-write-approval.test.ts` (the approval rule).
+  fresh grant, the write marker on every new app, no token in a usage row) and
+  `execute/api-app-write-approval.test.ts` (the approval rule).
+- `@nessie/admin` headless `test:e2e:verified-connectors`: the connection
+  fields in the Apps key dialog and the chat card, and the refusal of a bad
+  value.
 - `@nessie/api` `test:official-connectors` with `DATABASE_URL`: the seeds and
   `api-apps-store-postgres.test.ts` (the rows in `listStoreApps`).
 
 ## Not built yet
 
-Connection fields (a customer's own address, such as a Freshdesk subdomain),
-OAuth sign-in for API apps, the remaining definitions, built-in rows, and the
-removal of the unfinished tool-bundle HTTP path (`packages/connectors`,
-`worker/src/run/tool-http.ts`, `planToolDispatch`).
+The other API definitions, choosing a resource after sign-in for an API app
+(as Xero chooses an organisation), an own-client form in the Apps connect
+dialog, built-in rows, and the removal of the unfinished tool-bundle HTTP path
+(`packages/connectors`, `worker/src/run/tool-http.ts`, `planToolDispatch`).

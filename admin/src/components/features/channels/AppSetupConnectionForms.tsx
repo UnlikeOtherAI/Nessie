@@ -7,6 +7,7 @@ import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { ConnectionFieldInputs } from '../apps/ConnectionFieldInputs'
 import { checkConnectionFields } from '../apps/connection-field-copy'
+import { appText } from '../../../i18n/apps'
 
 /**
  * The connection card's forms for an app's connection fields, built on the
@@ -62,7 +63,8 @@ export const AppSetupKeyForm = ({
         values={values}
       />
       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-        <FormField className="min-w-0" error={errors.secret} label={t('child.appSetup.apiKey')} required>
+        {/* The same words as the Apps key dialog, so a person meets one name for one thing. */}
+        <FormField className="min-w-0" error={errors.secret} label={appText('secret.keyLabel')} required>
           <Input type="password" autoComplete="off" value={secret} disabled={pending} required
             onChange={(event) => { setErrors((current) => without(current, 'secret')); setSecret(event.target.value) }} />
         </FormField>
