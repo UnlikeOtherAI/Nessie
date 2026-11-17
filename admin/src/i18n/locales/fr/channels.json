@@ -653,7 +653,8 @@
         "oauth_access_denied": "La connexion a été annulée dans {{app}}.",
         "oauth_no_organisation": "Aucune organisation n’a été choisie dans {{app}}.",
         "oauth_probe_failed": "La connexion au compte est terminée, mais {{app}} n’a pas pu vérifier l’accès. Vérifiez la configuration et les autorisations du compte auprès du fournisseur, puis réessayez."
-      }
+      },
+      "continueToSignIn": "Continuer vers la connexion à {{name}}"
     },
     "restrictedWithheld": "Cette réponse utilise des sources auxquelles vous n’avez pas accès ; elle n’est donc pas affichée.",
     "restrictedShared": "Cette réponse utilise des sources qui ne sont pas accessibles à tous les membres de ce canal.",

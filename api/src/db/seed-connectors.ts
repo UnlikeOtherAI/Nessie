@@ -175,15 +175,17 @@ const SEED_CONNECTORS: SeedConnector[] = [
  */
 const apiAppConnector = (definition: ApiAppDefinition): SeedConnector => {
   const { auth } = definition
-  return {
+  const row = {
     id: definition.catalogId, name: definition.slug, label: definition.name,
     description: definition.listing.shortDescription,
-    ...(auth.method === 'oauth2'
-      ? { oauth: { method: 'oauth2' as const, authorizationUrl: auth.authorizationUrl, tokenUrl: auth.tokenUrl,
-        scopes: [...auth.scopes], resourceIndicator: false, clientSource: auth.clientSource } }
-      : { authMethod: auth.method === 'path_token' ? 'bearer' : auth.method }),
-    vendor: definition.vendor, sourceUrl: definition.documentation, apiApp: definition, protocol: 'http',
+    vendor: definition.vendor, sourceUrl: definition.documentation, apiApp: definition, protocol: 'http' as const,
   }
+  if (auth.method !== 'oauth2') return { ...row, authMethod: auth.method === 'path_token' ? 'bearer' : auth.method }
+  const oauth: SeedStaticOAuth = {
+    method: 'oauth2', authorizationUrl: auth.authorizationUrl, tokenUrl: auth.tokenUrl,
+    scopes: [...auth.scopes], resourceIndicator: false, clientSource: auth.clientSource,
+  }
+  return { ...row, oauth }
 }
 
 const authConfigFor = (connector: SeedConnector): Prisma.InputJsonObject => {
