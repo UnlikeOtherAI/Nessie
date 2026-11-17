@@ -92,11 +92,15 @@ const createTicketPage = async (width, height, { failFirstDraft = false } = {}) 
     const body = request.postDataJSON()
     creates.push(body)
     tickets.unshift({ taskId: body.requestId, projectId: body.projectId, title: body.title, status: 'inbox' })
+    // A whole ticket record, as the server answers a create.
     return json(route, {
-      id: body.requestId, projectId: body.projectId, boardId: board.id, title: body.title,
-      purpose: body.purpose ?? null,
-      detail: body.detail ?? null, status: 'inbox', priority: body.priority ?? 'medium', labels: [], fieldValues: {},
-      type: types.find((type) => type.id === body.typeId) ?? null, createdAt: now, updatedAt: now,
+      id: body.requestId, organizationId: uuid(90), projectId: body.projectId, boardId: board.id,
+      iterationId: null, storyPoints: null, fieldValues: {}, externalLink: null, agentId: null,
+      parentTaskId: null, type: null, runId: null, status: 'inbox', priority: body.priority ?? 'medium',
+      dueDate: null, archivedAt: null, title: body.title, purpose: body.purpose ?? null, detail: body.detail ?? null,
+      assigneeUserId: null, assigneeAgentId: null, assigneeName: null, ownerUserId: null, ownerName: null,
+      createdByUserId: uuid(91), labels: [], commentCount: 0, attachmentCount: 1, viewerCanEdit: true,
+      createdAt: now, updatedAt: now, columnId: board.columns[0].id, position: 0,
     }, 201)
   })
   return { context, page, errors, fixture, drafts, creates }
