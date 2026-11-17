@@ -16,6 +16,7 @@ import {
   actorContext, baseInstance, completeOAuth, makePrismaStub, oauthCatalogEntry, offlineProbe, publicResolver,
   startOAuth, USER_A,
 } from './mcp-oauth-fixture.js'
+import { apiAppTransport } from './api-app-fixtures.js'
 
 /**
  * An API app that signs in with OAuth at the customer's own address
@@ -33,7 +34,7 @@ const zendeskEntry: McpCatalogEntryRow = {
     tokenUrl: 'https://{subdomain}.zendesk.com/oauth/tokens',
     scopes: ['read', 'tickets:write'], resourceIndicator: false, clientSource: 'operator_or_instance',
   },
-  defaultTransportConfig: { transport: 'first_party', provider: 'api', definition: 'zendesk' },
+  defaultTransportConfig: apiAppTransport('zendesk'),
 }
 const personal = { ...baseInstance, catalogEntryId: zendeskEntry.id, scopeType: 'user' as const, scopeId: USER_A }
 const callbackUrl = 'https://api.nessie.example/api/mcp/oauth/callback'
