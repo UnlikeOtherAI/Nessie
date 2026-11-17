@@ -5,9 +5,10 @@ import { Readable } from 'node:stream'
 import test, { after, before } from 'node:test'
 
 import { ApiAppDefinitionSchema, findApiAppDefinition, type ApiAppDefinition } from '@nessie/api-apps'
+import { McpAuthError } from '@nessie/mcp-client'
 import type { PinnedFetch } from '@nessie/runtime'
 
-import { callFirstPartyTool, isRejectedMcpCredential, McpAuthError } from '../src/index.js'
+import { callFirstPartyTool, isRejectedMcpCredential } from '../src/index.js'
 import { buildApiAppRequest, callApiAppTool } from '../src/providers/api-app.js'
 
 /**
