@@ -329,3 +329,22 @@ Tranche N1, branch `family/native-1`, 17 November 2026.
 
 Not done in N1, by design: welcome screen, tabs, push per app, sign-in
 callback, share, links and the store records (tranches N2 to N12).
+
+### N9: app names in shared native strings
+
+The update title and connection recovery title use `{app}` in all seven native
+catalogues. `mobile/src/app-variant.ts` exports `APP_DISPLAY_NAME` from the
+Expo config's `name` (Nessie when the manifest is absent). Native copy fills
+that placeholder through `mobile/src/lib/native-app-copy.ts`, including the
+default context copy; other placeholders such as `{version}` stay untouched.
+Neither title refers to the company or Nessie Computer. No such references
+exist in these seven native catalogues, so none were retained there.
+
+The key and placeholder parity checks and both-name coverage live in
+`mobile/src/lib/native-app-copy.test.ts`; `variant-config.test.ts` also checks
+the names from the generated configs. The connection recovery browser fixture
+fills the same placeholder and its journey checks both names. These checks
+need to run on a test-capable host; this implementation on Minis ran only
+`node scripts/lint-translations.mjs` and `node scripts/lint-test-globs.mjs`.
+Native device and browser visual verification remain pending. Family welcome
+strings belong to N8 and are outside this product-name change.

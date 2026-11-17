@@ -5,6 +5,8 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { DEFAULT_NATIVE_SHELL_PRESENTATION, nativeShellPresentationFor } from '../components/native-shell-presentation'
+import enGB from '../i18n/locales/en-GB/native.json'
+import { nativeAppCopy } from './native-app-copy'
 import { DEV_ADMIN_ORIGIN, NESSIE_IDENTITY, parseVariantIdentity, resolveAdminUrl } from './variant-identity'
 
 type Plugin = string | [string, Record<string, unknown>]
@@ -126,4 +128,14 @@ test('pre-paint chrome is paper for the family app and unchanged for Nessie', ()
   assert.equal(family.phoneText, '#0b172a')
   assert.equal(family.accent, '#0266fa')
   assert.equal(family.statusBarStyle, 'dark')
+})
+
+test('the generated display name fills the shared native app titles for both variants', () => {
+  for (const [variant, name] of [[undefined, 'Nessie'], ['family', 'Nessie Family']] as const) {
+    const config = resolve(variant)
+    assert.equal(config.name, name)
+    const copy = nativeAppCopy(enGB, config.name)
+    assert.equal(copy.updates.title, `Update ${name}?`)
+    assert.equal(copy.connection.title, `Can’t reach ${name}`)
+  }
 })
