@@ -9,10 +9,12 @@ import { DEFAULT_LOCALE } from './locales'
 import { samePageIn } from './paths'
 import { suggestLocale } from './suggest'
 import { visitorRegion } from './visitor-region'
+import { useSiteLocales } from '../site-context'
 
 export const LanguageRedirect = ({ apiOrigin }: { apiOrigin: string }) => {
   const current = useLocale()
   const canonical = useCanonicalPath()
+  const offered = useSiteLocales()
   const { hash, search } = useLocation()
 
   useEffect(() => {
@@ -27,12 +29,13 @@ export const LanguageRedirect = ({ apiOrigin }: { apiOrigin: string }) => {
         // The visitor may have made a choice while the country lookup ran.
         target = chosenLocale() ?? suggestLocale(country, languages)
       }
-      if (live && target && target !== current.code) {
+      // A site published in fewer languages keeps a reader where they are.
+      if (live && target && target !== current.code && offered.some((locale) => locale.code === target)) {
         window.location.replace(samePageIn(canonical, hash, target, search))
       }
     })()
     return () => { live = false }
-  }, [apiOrigin, canonical, current.code, hash, search])
+  }, [apiOrigin, canonical, current.code, hash, offered, search])
 
   return null
 }

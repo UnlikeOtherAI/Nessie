@@ -57,6 +57,11 @@ file is the rule**.
   (help: “Nessie hasn't checked this app. Connect it only if you trust who made
   it.”) or **Blocked**. A card shows the chip only when it is news, so
   Not reviewed appears on the detail page and not on every registry card.
+  A built-in row (`distribution: 'builtin'`) keeps the trust state `made` but
+  reads **Built into Nessie** (help: “Nessie connects this with its own
+  connector, so no third-party app is involved.”), because Nessie made the
+  connector, not Gmail; its card's cube badge reads the same words. The
+  conversation card knows a built-in candidate by its `integrationPath`.
   Draft saves leave live content intact. Changing content requires a complete,
   successful check of that exact immutable candidate before Apply. Authorship
   and endorsement changes for unchanged content remain separate decisions.
@@ -204,7 +209,7 @@ file is the rule**.
   Google Meet and Outlook Mail are catalogue rows with `distribution: 'builtin'`
   and the `builtin` transport (`{ transport: 'builtin', integration }`), seeded
   from the one typed list in `api/src/db/builtin-apps.ts` by both seeds. Each
-  is made by Nessie (`contentOrigin: 'nessie'`, so the chip reads Made by
+  is made by Nessie (`contentOrigin: 'nessie'`; the chip reads Built into
   Nessie), so `listStoreApps`, the store's search and `app_search` return it as
   `nessie_made`. A built-in app has no tools and no instance: `connectApp`
   (`BUILTIN_APP`) and `createInstance` (`MCP_INSTANCE_BUILTIN_APP`) refuse it,
@@ -272,6 +277,17 @@ file is the rule**.
   audience of Company connections) returns every app the store lists that is
   locked for the caller's organisation, whole, in the same shape
   (`LockedAppRecordSchema`).
+- **Verified by Nessie lists every app Nessie vouches for.** Its groups of
+  Integrations cards are hand-written (`integrations-shelf.ts`, slugs from
+  `INTEGRATION_SLUGS`); one more group, **More apps Nessie made or reviewed**,
+  comes from the store: `GET /api/apps?vouched=true` returns, whole, the rows
+  whose trust state is `made` or `reviewed`, that are not built-in and whose
+  slug has no Integrations card (Xero, Brave Search, Discord, DeepCRM, every
+  API app). `listStoreApps` decides that set on the server
+  (`app-store-vouched.ts`): the database narrows to rows that could be vouched
+  for, bounded at 100, and `appTrustState` over the presented row picks the
+  exact set, so the group and its chips never disagree. It takes no search,
+  category, filter or page. Each item is the ordinary `AppCard`.
 
 ## Detail
 

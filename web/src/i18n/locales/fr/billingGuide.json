@@ -8,7 +8,8 @@
   "seats": {
     "title": "Places et invitations",
     "text": [
-      "Les nouvelles organisations et celles qui passent du gratuit au payant bénéficient de 7 jours de places gratuites pour leurs membres actuels. Inviter une nouvelle personne met fin à cette période : toutes les places, y compris la nouvelle, doivent être payées avant l’envoi. Avec un abonnement payant, la nouvelle place est facturée à l’envoi de l’invitation. Après avoir payé une invitation retenue, renvoyez-la. Son acceptation n’entraîne aucun nouveau paiement."
+      "Les nouvelles organisations et celles qui passent du gratuit au payant bénéficient de 7 jours de places gratuites pour leurs membres actuels. Inviter une nouvelle personne met fin à cette période : toutes les places, y compris la nouvelle, doivent être payées avant l’envoi. Avec un abonnement payant, la nouvelle place est facturée à l’envoi de l’invitation. Après avoir payé une invitation retenue, renvoyez-la. Son acceptation n’entraîne aucun nouveau paiement.",
+      "Si le renvoi d’une invitation nécessite un paiement, la fenêtre reste ouverte et indique la prochaine étape. Un propriétaire ou administrateur de l’organisation peut y ouvrir Crédits et facturation, effectuer le paiement, puis revenir et renvoyer l’invitation."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Rétablir l’accès",
     "text": [
-      "Lorsqu’une action est nécessaire, un rappel s’affiche sous la barre supérieure. Les responsables de facturation voient les détails de paiement et les échéances ; les autres membres sont invités à contacter l’administrateur de leur organisation. Après l’échéance, personne dans l’organisation ne peut utiliser Nessie tant que les places ne sont pas payées. Crédits et facturation et la déconnexion restent disponibles. Payez, vérifiez à nouveau, puis recommencez votre action initiale."
+      "Lorsqu’une action est nécessaire, un rappel s’affiche sous la barre supérieure. Les responsables de facturation voient les détails de paiement et les échéances ; les autres membres sont invités à contacter l’administrateur de leur organisation. Après l’échéance, personne dans l’organisation ne peut utiliser Nessie tant que les places ne sont pas payées. Crédits et facturation et la déconnexion restent disponibles. Payez, vérifiez à nouveau, puis recommencez votre action initiale.",
+      "Même lorsque l’accès est suspendu, ouvrir ou actualiser l’adresse de votre équipe permet d’accéder à l’avis et à Crédits et facturation."
     ]
   }
 }

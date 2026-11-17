@@ -24,6 +24,29 @@ export class SignedInAccountEndedError extends Error {
   }
 }
 
+/**
+ * One person signed in twice on one device — the chooser picked an account
+ * that was already here — keeps only the sign-in just made. Best-effort: a
+ * failure leaves a duplicate row, never a signed-out person.
+ */
+export const retireOtherSignInsOf = async (
+  authApi: Pick<AuthSessionApi, 'listAccounts' | 'logout'>, payload: SessionPayload,
+): Promise<void> => {
+  let listed: SignedInAccount[]
+  try {
+    listed = await authApi.listAccounts()
+  } catch {
+    return
+  }
+  for (const account of listed) {
+    if (account.user.id !== payload.me.user.id || account.slot === payload.accountSlot) continue
+    rememberSignedOutSlot(account.slot)
+    // Only a named slot's cookie may be sent to be revoked; the original one
+    // stays hidden until its family ends (lib/account-slots.ts).
+    if (account.slot !== null) await authApi.logout(null, { accountSlot: account.slot })
+  }
+}
+
 type UseAccountSessionsInput = {
   ambientRefreshGate: AmbientRefreshGateHost
   authApi: AuthSessionApi
@@ -62,27 +85,6 @@ export const useAccountSessions = ({
     return listed.filter((account) => !isSignedOutSlot(account.slot))
   }, [authApi])
 
-  /**
-   * One person signed in twice on one device — the chooser picked an account
-   * that was already here — keeps only the sign-in just made. Best-effort: a
-   * failure leaves a duplicate row, never a signed-out person.
-   */
-  const retireOtherSignInsOf = useCallback(async (payload: SessionPayload): Promise<void> => {
-    let listed: SignedInAccount[]
-    try {
-      listed = await authApi.listAccounts()
-    } catch {
-      return
-    }
-    for (const account of listed) {
-      if (account.user.id !== payload.me.user.id || account.slot === payload.accountSlot) continue
-      rememberSignedOutSlot(account.slot)
-      // Only a named slot's cookie may be sent to be revoked; the original one
-      // stays hidden until its family ends (lib/account-slots.ts).
-      if (account.slot !== null) await authApi.logout(null, { accountSlot: account.slot })
-    }
-  }, [authApi])
-
   // Every sign-in below applies through this, so none can leave the terminal
   // fence set behind the session it made (ambient-refresh-gate-host.ts).
   const signIn = useCallback(
@@ -101,9 +103,9 @@ export const useAccountSessions = ({
   ): Promise<SessionPayload> => {
     const accountSlot = mintAccountSlot()
     const payload = await signIn(() => authApi.login(request, { accountSlot }))
-    void retireOtherSignInsOf(payload)
+    void retireOtherSignInsOf(authApi, payload)
     return payload
-  }, [authApi, retireOtherSignInsOf, signIn])
+  }, [authApi, signIn])
 
   const bootstrap = useCallback(async (input: BootstrapInput): Promise<void> => {
     await signIn(() => authApi.bootstrap(input, { accountSlot: mintAccountSlot() }))

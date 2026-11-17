@@ -30,7 +30,7 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
     throw error
   }
-  app.get('/api/themes', async (request, reply) => {
+  app.get('/api/themes', { config: { billingRecovery: true } }, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     try {

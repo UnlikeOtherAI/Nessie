@@ -1,13 +1,14 @@
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import type {
-  FileService,
-  LedgerIdentityService,
-  ModelClient,
-} from '@nessie/runtime'
+import type { FileService, LedgerIdentityService } from '@nessie/runtime'
 import { attributionFromActorContext } from '@nessie/runtime'
-import { AgentAvatarGenerationError, generateAgentAvatar } from '@nessie/team-admin'
+import {
+  AgentAvatarGenerationError,
+  generateAgentAvatar,
+  generatedAvatarFields,
+  resolveAgentAvatarStyleSafely,
+} from '@nessie/team-admin'
 
 const PERSONAL_ASSISTANT_AVATAR_PURPOSE = [
   'A private personal AI assistant that helps its owner organise work,',
@@ -35,7 +36,6 @@ export const ensurePersonalAssistantAvatar = async (input: {
   fileService: Pick<FileService, 'delete' | 'store'>
   generateAvatar?: GenerateAvatar
   ledgerIdentity: LedgerIdentityService | null
-  modelClient: Pick<ModelClient, 'chatResult'> | null
   organizationId: string
   prisma: PrismaClient
 }): Promise<void> => {
@@ -58,10 +58,6 @@ export const ensurePersonalAssistantAvatar = async (input: {
   if (!agent || agent.avatarAttachmentId) {
     return
   }
-  if (!input.modelClient) {
-    throw new AgentAvatarGenerationError('The model service is not configured.')
-  }
-
   const generated = await (input.generateAvatar ?? generateAgentAvatar)({
     actorContext: input.actorContext,
     agent: {
@@ -73,7 +69,9 @@ export const ensurePersonalAssistantAvatar = async (input: {
     config: input.config,
     fileService: input.fileService,
     ledgerIdentity: input.ledgerIdentity,
-    modelClient: input.modelClient,
+    // The assistant serves the whole organisation, so it follows the
+    // organisation's portrait style rather than any one team's.
+    style: await resolveAgentAvatarStyleSafely(input.prisma, { organizationId: input.organizationId }),
   })
 
   const published = await input.prisma.agent.updateMany({
@@ -81,10 +79,7 @@ export const ensurePersonalAssistantAvatar = async (input: {
       avatarAttachmentId: null,
       id: agent.id,
     },
-    data: {
-      avatarAttachmentId: generated.avatarAttachmentId,
-      avatarBackgroundColor: generated.avatarBackgroundColor,
-    },
+    data: generatedAvatarFields(generated),
   })
   if (published.count > 0) {
     return

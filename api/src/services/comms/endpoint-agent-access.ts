@@ -11,7 +11,6 @@ import {
 } from '@nessie/schemas'
 import {
   CommsEndpointAgentError,
-  assertCommsAgentModeWritable,
   authorizeCommsEndpointReader,
   findAgentChannelRole,
   listAgentCommsChannels,
@@ -86,7 +85,6 @@ export const createCommsEndpointAgentAccess = (deps: Deps) => {
 
     /** Give the agent a role and, optionally, instructions on the channel, or change them. */
     async set(actor: AuthorizedActionContext, endpointId: string, agentId: string, input: CommsEndpointAgentInput) {
-      assertCommsAgentModeWritable(input.mode)
       const endpoint = await findManagedCommsEndpoint(prisma, actor, endpointId)
       if (!endpoint || !await agentNameable(actor, agentId)) throw notFound()
       const principal = { organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,

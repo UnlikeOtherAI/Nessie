@@ -5,10 +5,24 @@ import {
   ExecutorPairingClaimResponseSchema,
   ExecutorPairingOptionsSchema,
   ExecutorPairingPreviewSchema,
+  ExecutorPairingOutcomeSchema,
   type ExecutorPairingClaimRequest,
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { executorKeys } from './keys'
+
+/** A duplicate resolves to its existing computer without another setup action. */
+export const useExecutorPairingOutcome = (pairingId: string | null) => {
+  const client = useApiClient()
+  return useQuery({
+    enabled: pairingId !== null,
+    queryKey: executorKeys.pairingOutcome(pairingId),
+    placeholderData: undefined,
+    queryFn: () => client.get(`/api/executor-pairing/${pairingId}/outcome`, ExecutorPairingOutcomeSchema),
+    refetchInterval: query => query.state.data?.status === 'waiting' || !query.state.data ? 3_000 : false,
+    retry: false,
+  })
+}
 
 export const useExecutorPairingOptions = (enabled: boolean) => {
   const client = useApiClient()

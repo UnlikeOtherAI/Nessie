@@ -42,13 +42,16 @@ const uoaTransport = {
 }
 const observeDatabase = createDatabaseOperationObserver({ slowQueryMs: 0 })
 
-const buildApp = async () => {
+type SlowLog = Pick<Parameters<typeof registerRequestTiming>[1], 'slowRequestMs' | 'logSlowRequest'>
+
+const buildApp = async (slowLog: SlowLog = {}) => {
   const app = Fastify({ logger: false })
   registerRequestTiming(app, {
     allowedOrigins: new Set(['https://app.nessie.test']),
     mode: 'selfHosted',
     teamHostBaseDomain: 'nessie.test',
     uoaBaseUrl: 'https://uoa.test/',
+    ...slowLog,
   })
   registerGlobalAuthHook(app, {
     // What admission costs in production: two UOA reads and a database lookup.
@@ -76,6 +79,18 @@ const buildApp = async () => {
   app.post('/api/notes', async () => {
     observeDatabase({ model: 'Note', operation: 'create', durationMs: 3 })
     return { ok: true }
+  })
+  app.get('/api/slow', async () => {
+    observeDatabase({ model: 'Note', operation: 'findMany', durationMs: 9 })
+    await new Promise(resolve => setTimeout(resolve, 60))
+    return { ok: true }
+  })
+  // A stream the handler took over: open for as long as it likes, and never "slow".
+  app.get('/api/stream', async (_request, reply) => {
+    reply.hijack()
+    await new Promise(resolve => setTimeout(resolve, 60))
+    reply.raw.writeHead(200, { 'content-type': 'text/event-stream' })
+    reply.raw.end('data: done\n\n')
   })
   await app.ready()
   return app
@@ -136,4 +151,50 @@ test('Timing-Allow-Origin is granted only to an origin CORS trusts', async () =>
   assert.equal(await allowedFor('https://evil.example'), undefined)
   assert.equal(await allowedFor(), undefined)
   await app.close()
+})
+
+const settled = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 20))
+
+test('a request over the threshold is logged once, with each UOA call and its database operations', async () => {
+  const logged: Parameters<NonNullable<SlowLog['logSlowRequest']>>[0][] = []
+  const app = await buildApp({ slowRequestMs: 1, logSlowRequest: entry => logged.push(entry) })
+  const response = await app.inject({ method: 'GET', url: '/api/slow' })
+  await settled()
+
+  assert.equal(response.statusCode, 200)
+  assert.equal(logged.length, 1)
+  const [entry] = logged
+  assert.deepEqual({ route: entry?.route, method: entry?.method, status: entry?.status },
+    { route: '/api/slow', method: 'GET', status: 200 })
+  assert.ok((entry?.totalMs ?? 0) >= 50)
+  assert.deepEqual(entry?.uoa.calls.map(call => [call.path, call.status]),
+    [['/org/me', 200], ['/org/assurance/validate', 200]])
+  assert.deepEqual(entry?.db.top, [
+    { op: 'Note.findMany', count: 1, ms: 9 },
+    { op: 'User.findUnique', count: 1, ms: 4 },
+  ])
+  // Endpoint and operation shapes only: no query string, secret or body reaches the log.
+  assert.ok(!JSON.stringify(entry).includes('nessie.test'))
+  await app.close()
+})
+
+test('a request under the threshold, a stream, and a zero threshold log nothing', async () => {
+  const logged: unknown[] = []
+  const patient = await buildApp({ slowRequestMs: 60_000, logSlowRequest: entry => logged.push(entry) })
+  await patient.inject({ method: 'GET', url: '/api/slow' })
+  await settled()
+  await patient.close()
+
+  const strict = await buildApp({ slowRequestMs: 1, logSlowRequest: entry => logged.push(entry) })
+  const stream = await strict.inject({ method: 'GET', url: '/api/stream' })
+  await settled()
+  assert.equal(stream.statusCode, 200)
+  await strict.close()
+
+  const off = await buildApp({ slowRequestMs: 0, logSlowRequest: entry => logged.push(entry) })
+  await off.inject({ method: 'GET', url: '/api/slow' })
+  await settled()
+  await off.close()
+
+  assert.deepEqual(logged, [])
 })

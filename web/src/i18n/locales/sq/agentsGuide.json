@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Zgjidhni lapsin te portreti i një agjenti për të ngarkuar një figurë ose për të vizatuar një të re në stilin e portreteve të ekipit tuaj, ose në një stil tjetër vetëm për atë portret. Shikojeni para se ta ruani. Vizatimi i ri i faturohet ekipit.",
     "title": "Faqja e agjentit",
     "intro": "Çdo gjë për një agjent është në faqen e tij, në gjashtë skeda. Një person që e menaxhon agjentin redakton drejtpërdrejt, dhe çdo ndryshim ruhet sapo bëhet; çdokush tjetër i sheh të njëjtat skeda vetëm për lexim.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "Faqja e një agjenti. Çdo skedë është një pjesë e konfigurimit të tij.",
     "assistantTitle": "Merrni ndihmë për të ndryshuar një agjent",
     "assistant": "Te një agjent që menaxhoni, hapni <strong>Asistentin</strong> në skajin e djathtë të shiritit të titullit, ose nga <strong>Veprimet e tjera të faqes</strong> në një ekran të vogël. Zgjidhni <strong>Asistenti i dizajnit</strong>. Kërkojini të ndryshojë udhëzimet, emrin, rolin, modelin ose mjetet e agjentit. Mund të kaloni te <strong>Ndihma</strong> për udhëzime me shkrim ose te <strong>Asistenti</strong> për ndihmë të përgjithshme me faqen. Në këtë pajisje, paneli kujton në të gjitha faqet nëse është i hapur apo i mbyllur dhe zgjedhjen Ndihma ose Asistenti. Kur dilni nga dizajnuesi, shfaqet Asistenti i përgjithshëm. Biseda dhe mesazhi i papërfunduar ruhen. Asistenti i dizajnit është i disponueshëm pasi të jenë ngarkuar udhëzimet, përveç te Aftësitë dhe Kujtesa."
+  },
+  "portraits": {
+    "title": "Zgjidhni si duken agjentët tuaj",
+    "intro": "Çdo agjent merr një portret të këndshëm, të vizatuar në stilin që zgjedh ekipi juaj. Personazhi jep një shenjë për punën e agjentit, njerëzit kanë fytyra, flokë dhe ngjyra lëkure të ndryshme, dhe çdo agjent e mban ngjyrën e vet të sfondit.",
+    "steps": [
+      "Hapni <strong>Cilësimet tuaja</strong>, zgjidhni <strong>Pamja</strong>, pastaj skedën <strong>Portretet e agjentëve</strong>.",
+      "Zgjidhni një stil. Ruhet sapo e shtypni dhe zbatohet për çdo portret të vizatuar që nga ajo kohë. Për <strong>Plotësisht të personalizuar</strong>, përshkruajeni stilin me fjalët tuaja.",
+      "Për t’i sjellë agjentët që keni tashmë në stilin e ri, zgjidhni <strong>Ri-vizato</strong> nën <strong>Portretet ekzistuese</strong>."
+    ],
+    "styles": [
+      "<strong>Profesionistë miqësorë</strong> — kolegë njerëz të ilustruar.",
+      "<strong>Profesionistë fotorealistë</strong> — kolegë që duken si njerëz të vërtetë.",
+      "<strong>Udhërrëfyes pyjesh</strong> — kafshë pyjore të prera nga letra.",
+      "<strong>Ndihmës retro</strong> — robotë të printuar me serigrafi.",
+      "<strong>Tavolina e magjepsur</strong> — objekte tavoline që marrin jetë.",
+      "<strong>Nessie të vegjël</strong> — krijesa të vogla liqenesh.",
+      "<strong>Plotësisht i personalizuar</strong> — çdo stil që përshkruani."
+    ],
+    "notes": [
+      "Pronarët dhe administratorët zgjedhin stilin e ekipit, dhe mund të caktojnë një stil për çdo ekip të organizatës. Të tjerët e shohin stilin në përdorim dhe dinë kë të pyesin.",
+      "Agjentët nga Agent Store dhe Drejtori i shitjeve vijnë me një portret tashmë të vizatuar në çdo stil përveç Plotësisht të personalizuarit, kështu që portreti i tyre nuk kushton asgjë. Çdo vizatim tjetër i faturohet ekipit tuaj.",
+      "Ri-vizatimi ruan fotografitë që kanë ngarkuar njerëzit dhe portretet që janë tashmë në stilin e duhur."
+    ]
   },
   "instructions": {
     "title": "Thuajini çfarë të bëjë",
@@ -156,6 +180,7 @@
     ],
     "notes": [
       "Zgjidhni një nivel, kurrë një model me emër. Njerëzit që e drejtojnë Nessie zgjedhin modelin pas çdo niveli dhe sa fort mendon. Kur e ndryshojnë, agjenti juaj përdor modelin e ri nga ekzekutimi i tij i ardhshëm.",
+      "Claude mund të mendojë edhe me nivelin më të ulët të përpjekjes së arsyetimit.",
       "Modelet pas niveleve varen gjithashtu nga vendi ku organizata juaj i lejon modelet e saj të ekzekutohen; shihni <residency>Ku ekzekutohen modelet e organizatës suaj</residency>.",
       "Për ta ekzekutuar një agjent me një plan IA që e paguani tashmë, lidheni te <strong>Llogaritë e lidhura</strong>. Një agjent mund të ekzekutohet edhe me një model në kompjuterin tuaj; shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>.",
       "Nëse nuk është konfiguruar asnjë model për vendin ku modelet e ekipit tuaj mund të ekzekutohen, fusha e modelit e thotë këtë. Zgjidhni një nga modelet tuaja ose kërkoni nga një pronar ose administrator të ndryshojë vendin ku ekzekutohen modelet.",

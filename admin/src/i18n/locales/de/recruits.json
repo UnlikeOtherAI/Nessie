@@ -49,7 +49,7 @@
       "ask": "Bitten Sie einen Teaminhaber oder Admin, diesem Agenten das Lesen von Kundendatensätzen zu erlauben"
     },
     "skillPublished": {
-      "todo": "Veröffentlichen Sie die Fähigkeit sales-director. Bis sie veröffentlicht ist, kann dieser Agent keine Aufgabe beginnen."
+      "todo": "Veröffentlichen Sie die erforderliche Fähigkeit."
     },
     "loading": "Wird geladen, was dieser Agent noch braucht…",
     "error": "Was dieser Agent noch braucht, konnte nicht geladen werden.",

@@ -14,6 +14,7 @@ import type { UoaTeamDirectory } from '../src/services/uoa-team-directory.js'
 let upstreamDirectory: UoaTeamDirectory | undefined
 const setDirectoryFixture = (directory: UoaTeamDirectory) => { upstreamDirectory = directory }
 import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
+import { withTeamInterfaces } from './support/team-interface-fakes.js'
 
 let original: Awaited<ReturnType<typeof createUoaAssuranceFixture>>
 before(async () => {
@@ -153,6 +154,8 @@ const createFakePrisma = (input: {
       // `addLocalTeamAvatarIds`: no local avatar relay ids in this fixture.
       findMany: async () => [],
     },
+    // The team interface read; nothing stored means every team is work.
+    scopedSetting: { findMany: async () => [] },
     productAccountLink: {
       findUnique: async () => ({ id: 'link-a', status: 'linked', uoaSub: 'uoa-subject-a', uoaTokenVersion: 3 }),
     },
@@ -177,7 +180,7 @@ const buildApp = async (
   await app.register(cookie)
   registerAuthLandingTeamsRoute(app, {
     authSecret: 'landing-entry-test-secret',
-    prisma: prisma as never,
+    prisma: withTeamInterfaces(prisma) as never,
     landingOrigins: new Set(options.landingOrigins ?? [LANDING, LANDING_WWW]),
     teamHostBaseDomain: options.teamHostBaseDomain,
     adminOrigin: APP,
@@ -472,10 +475,10 @@ test('an unresolved domain never produces a link to the wrong team', async () =>
     authSecret: 'landing-entry-test-secret',
     adminOrigin: APP,
     landingOrigins: new Set([LANDING]),
-    prisma: createFakePrisma({
+    prisma: withTeamInterfaces(createFakePrisma({
       tokens: [tokenRow('raw-a', { providerId: 'uoa', providerType: 'uoa' })],
       uoa: true,
-    }) as never,
+    })) as never,
     // Every lookup refused, the way `/domain/*` refuses a cross-domain org.
     resolveTeamAddress: async () => { lookups += 1; return null },
     teamHostBaseDomain: 'nessie.works',

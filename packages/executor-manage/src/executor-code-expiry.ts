@@ -38,7 +38,8 @@ export const sweepExecutorPairingCodes = async (
         })
         if (!pairing?.executor || pairing.confirmedAt || pairing.rejectedAt
           || pairing.expiresAt > now || pairing.executor.status !== 'pending_pairing') return 0
-        await revokePairingExecutor(tx, pairing.executor.id, 'The pairing code expired before it was finished.')
+        await revokePairingExecutor(tx, pairing.executor.id, 'The pairing code expired before it was finished.',
+          { discardUnseen: true })
         await tx.executorPairingCode.update({ where: { id: pairing.id }, data: { rejectedAt: now } })
         await audit(tx, {
           action: 'executor.pairing.expired', executorId: pairing.executor.id,

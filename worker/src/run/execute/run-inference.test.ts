@@ -28,7 +28,7 @@ let localTechnicalBudget = {
 const deps = {
   prisma: { run: { findUnique: async () => ({ delegationRootRunId: null }) },
     $transaction: async (work: (tx: unknown) => Promise<unknown>) => work({
-      $executeRaw: async () => 1, run: {
+      $executeRaw: async () => 1, $queryRaw: async () => [], run: {
         findUniqueOrThrow: async () => ({ id: 'run', createdAt: new Date(), status: 'running',
           goalOwnerKind: null, goalOwnerId: null, goalBudgetState: localTechnicalBudget }),
         update: async ({ data }: { data: {
@@ -109,7 +109,7 @@ test('review labels and format diagnostics reach the first durable metering writ
   createdAt: new Date().toISOString(), reservations: [] as unknown[] }
   const technicalRoot = () => ({ id: 'run', createdAt: new Date(), status: 'running',
     goalOwnerKind: null, goalOwnerId: null, goalBudgetState: technicalBudget })
-  const budgetTx = { $executeRaw: async () => 1, run: {
+  const budgetTx = { $executeRaw: async () => 1, $queryRaw: async () => [], run: {
     findUniqueOrThrow: async () => technicalRoot(),
     update: async ({ data }: { data: {
       goalBudgetState?: typeof technicalBudget; inferenceAllowanceDenial?: unknown

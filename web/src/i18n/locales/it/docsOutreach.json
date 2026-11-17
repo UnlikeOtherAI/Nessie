@@ -78,7 +78,7 @@
     "after": [
       "Non ti convince? <strong>Rimanda all’agente…</strong> chiede una riscrittura con la tua nota, che può valere per ogni messaggio della stessa richiesta. <strong>Salta</strong> ne mette uno da parte; <strong>Rivedi di nuovo</strong> lo riporta.",
       "Per configurare un agente che studia un elenco di aziende e prepara un messaggio per ciascuna, vedi <salesAgent>Configurare un agente di ricerca commerciale</salesAgent>.",
-      "Tutto il team può leggere l’Outbox. Per inviare un messaggio serve una persona che risponde sul suo canale.",
+      "Tutto il team può leggere l’Outbox. Per inviare un messaggio serve una persona che risponde sul suo canale. Per modificare, saltare e rimandare serve lo stesso, oppure essere la persona che ha chiesto i messaggi all’agente. Chiunque altro vede ogni messaggio con la riga <strong>Puoi leggere questi messaggi. Chi risponde su questo canale può modificarli e inviarli.</strong>",
       "Anche un agente del canale legge l’Outbox, in ogni elenco: ciò che attende una verifica, ciò che è pianificato, ciò che è stato inviato e ciò che è stato saltato. Per un messaggio inviato vede se è stato consegnato e letto, e se il cliente ha scritto da allora."
     ],
     "figure": {

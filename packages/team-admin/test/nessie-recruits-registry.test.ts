@@ -7,6 +7,7 @@ import { findNessieRecruit, NESSIE_RECRUITS, recruitSkillPolicy } from '../src/i
 import {
   SALES_DIRECTOR_INSTRUCTIONS,
   SALES_DIRECTOR_NAME,
+  SALES_DIRECTOR_PAGE_SKILL_SLUGS,
   SALES_DIRECTOR_PERSONALITY,
   SALES_DIRECTOR_ROLE,
   SALES_DIRECTOR_SKILL_SLUG,
@@ -27,6 +28,10 @@ test('the Sales Director is defined by its instruction file as written', () => {
   assert.equal(recruit.instructions, SALES_DIRECTOR_INSTRUCTIONS)
   assert.equal(recruit.personality, SALES_DIRECTOR_PERSONALITY)
   assert.equal(recruit.skillSlug, SALES_DIRECTOR_SKILL_SLUG)
+  assert.deepEqual(recruit.pageSkillSlugs, SALES_DIRECTOR_PAGE_SKILL_SLUGS)
+  assert.equal(recruit.pageSkillSlugs.length, 10)
+  assert.ok(recruit.pageSkillSlugs.every((slug) => slug.startsWith(`${SALES_DIRECTOR_SKILL_SLUG}-`)),
+    'a search for the index skill\'s name finds every page skill')
 })
 
 test('a recruit reads its own skill at the start of every task and keeps every other published skill', () => {

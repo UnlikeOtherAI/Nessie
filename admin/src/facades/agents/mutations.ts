@@ -3,6 +3,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import { cacheSentThreadMessage } from '../messages/sent-message-cache'
 import { AgentRecordSchema } from '@nessie/schemas'
 import type {
+  AgentAvatarStyle,
   AgentEffort,
   AgentModelTier,
   AgentAvatarBackgroundColor,
@@ -154,6 +155,8 @@ export const useGenerateAgentAvatar = () => {
       role?: string
       systemPrompt?: string
       instructions?: string
+      /** One portrait in another style; absent, it is drawn in the team's. */
+      style?: AgentAvatarStyle
     }) => {
       const { agentId, ...body } = input
       return apiClient.post<{

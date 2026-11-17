@@ -10,7 +10,8 @@ There are no tenant API deployments or per-tenant frontend builds.
 | Address | Purpose |
 | --- | --- |
 | `https://nessie.works` | Public homepage and signed-in team tiles |
-| `https://nessie.works/login` | Shared browser sign-in and OAuth callback |
+| `https://nessie.works/login` | Shared browser sign-in, and the OAuth callback for a sign-in that resolves no team |
+| `https://acme.nessie.works/design/login?code=…` | Where UOA delivers a completed sign-in for the Design team |
 | `https://acme.nessie.works` | Acme's organisation portal |
 | `https://acme.nessie.works/design/channels` | Design team's channels |
 | `https://acme.nessie.works/design/admin/teams` | Design team's administration |
@@ -223,10 +224,85 @@ The browser side (`admin/src/lib/browser-handoff.ts`):
 - On `/login?return=…` the form shows at once; validation runs in the background
   and only a signed-in session leaving for the return waits on it.
 
-Sign-in starts and completes at `nessie.works/login`; a verified tenant return
-preserves organisation and team selection. Interactive authorization must finish
-before the handoff. Cancellation clears the pending return. Unavailable return
-handoffs show retry rather than holding an endless loading screen.
+Sign-in starts at `nessie.works/login`; a verified tenant return preserves
+organisation and team selection. A sign-in that cannot finish on a team's
+address (below) completes there too, and its interactive authorization must
+finish before the handoff. Cancellation clears the pending return. Unavailable
+return handoffs show retry rather than holding an endless loading screen.
+
+### Sign-in finishes on the team's address
+
+An ordinary browser sign-in used to end in three documents: the code came back
+to `nessie.works/login`, the exchange answered a handoff, the team's address
+redeemed it, and only then did the app start. Measured on production, the
+exchange took about 5.8 s and the redemption about 3.2 s, each behind a full
+load of the admin bundle. The code now arrives on the team's own address and
+is exchanged there, once.
+
+UOA matches redirect URLs byte-for-byte, and team addresses are made at
+runtime from labels UOA owns, so they cannot be registered one by one. The
+signed sign-in config instead declares a template
+(`login_flow.team_redirect`, `uoaTeamSignIn` in `api/src/services/uoa-auth.ts`):
+
+- `redirect_url`: `https://<base domain>/login?arrive=team`, a registered
+  redirect of its own. A browser asks for it only when it can finish on a team
+  address, so an older client, a native shell (`nessie://auth/callback`) and
+  every flow listed below never receive a code anywhere new.
+- `template`: `https://{org}.<base domain>/{team}/login`. UOA fills it with
+  the labels of the team the sign-in resolved, delivers the code there and
+  binds the code to that address.
+
+It is declared only when teams have addresses and the registered redirect is
+`/login` on the team base domain, because UOA accepts a template only for a
+direct subdomain of a registered host. A UOA that does not know the claim
+ignores it; a sign-in that resolves no team answers on `redirect_url` itself.
+Both are the shared entry, which completes them as before, exchanging with
+`…/login?arrive=team`.
+
+The browser side:
+
+- `LoginPage` passes the provider's offer (`AuthProviderDescriptor.teamSignIn`
+  from `GET /api/auth/providers`) to `startExternalSignIn`, which takes it only
+  for an ordinary browser sign-in: no added account, no team reauthorization,
+  no invitation, no organisation sign-in link and no screen of the shared
+  origin to return to (`teamArrivalOf`). Those complete where they began.
+- The pending record is per-origin `sessionStorage`, so the launch keeps a copy
+  in a cookie on the team base domain for the round trip
+  (`admin/src/lib/portable-sign-in.ts`): `__Secure-nessie_signin_<state>`, ten
+  minutes, `Secure`, `SameSite=Lax`, one per `state`. It holds the PKCE
+  verifier, the language staged on the sign-in screen and the validated tenant
+  return; the launch hands the last two over rather than leaving them to be
+  applied again by a later sign-in. Whichever address the code arrives on
+  removes the copy. A launch that cannot keep the copy does not leave for the
+  provider. Every origin under the base domain serves this app, which is the
+  trust the cookie's reach assumes; the code never travels with it.
+- On the team's address, `<team>/login?code=…&state=…` with its copy is an
+  incoming entry of kind `sign-in`
+  (`readIncomingTenantSession`), handled exactly as a handoff is: the address
+  is cleaned before anything is sent, no saved account is woken, the code is
+  exchanged through `POST /api/auth/session` into a slot of its own, and the
+  wait is the one waiting card. It opens the screen the person asked for when
+  that is on this team's address, and the team's landing otherwise; the team
+  chosen at the provider is the team entered. A code with no copy (an old
+  link, another browser) is dropped from the address and the visit proceeds as
+  any other (`discardOrphanTeamArrival`).
+- The exchange presents the address the code arrived on as `redirectUri`. The
+  API accepts a registered redirect or the exact shape the template produces
+  (`ensureExchangeRedirectUrl`); UOA refuses any address other than the one it
+  delivered to. For a team address the response carries `tenantTeam` and
+  `tenantTeamPath` instead of a handoff (`teamArrival` in
+  `api/src/routes/auth-browser-handoff.ts`): UOA fills the address from the
+  team the code was issued for, so the session is on the team the address
+  names, and the seed answers the gate's team read.
+- While the exchange runs the card shows the organisation the address names,
+  and the team it signed into as soon as the exchange answers
+  (`AppearancePending`; a provisional name on the entry stage gives way to a
+  team, once).
+
+A team whose label is one of the static roots above has no path address, and a
+code UOA delivers for it reaches the static server rather than the app. UOA
+reserves `api` and `assets`; `admin-assets`, `healthz` and `licenses` are not
+reserved there.
 
 ### Teams without a verified address
 
@@ -263,6 +339,100 @@ Hosted Compose sets `NESSIE_ADMIN_PUBLIC_URL=https://nessie.works` and
 signed configuration uses that exact redirect. The apex joins the credentialed
 CORS allowlist because it now hosts sign-in. The legacy native origin remains
 allowed. Tenant admission and the single API origin do not change.
+
+## A family has no address of its own
+
+Every family lives at one address, `NESSIE_FAMILY_ORIGIN`
+(`https://family.nessie.works`). The family website is that host's root and
+the app is its `/app` folder (`INTERFACE_APP_BASE_PATH`, `@nessie/schemas`).
+They stay two components, the static site and the admin, and the web server
+routes between them (`infrastructure/docker/web-nginx.conf`). Ruling of 17
+November 2026: thousands of families would exhaust what on-demand
+certificates allow, so no family ever has `<family>.<base>` or a team path.
+
+**What a family is here.** An organisation with exactly one team, because UOA
+needs both, whose team's interface is `family`
+([team model](team-model/family.md)).
+`POST /api/teams/organizations` with `interface: "family"` creates it; the
+organisation's label is generated there (`family-` and 20 random base32
+characters, `generated-organisation-address.ts`), sent to UOA once and never
+chosen, stored, shown or served. A `slug` with a family is refused
+(`400 ADDRESS_NOT_CHOSEN`).
+
+**Never a tenant host.** One function pair decides it,
+`organisationHasTenantHost` and `teamHasTenantHost`
+(`api/src/services/team-app-address.ts`), reading the team interface:
+
+- `/api/hosts/tls-check` answers `404` for a family's organisation or team
+  hostname, so no certificate is ever requested for it;
+- `/api/hosts/resolve` answers `{ kind: null }`, as for a label nobody holds;
+- `/api/hosts/team` answers `team: null` and `/api/hosts/address?orgId=`
+  answers `url: null`;
+- a handoff naming a family's hostname is an unavailable target.
+
+`family` is a product label (`PRODUCT_RESERVED_LABELS`), so the family address
+is never a tenant either. One window is known: the local team, and with it the
+interface, is born on the creator's first switch, a moment after UOA creates
+the organisation. Until then the generated label would resolve like any
+organisation's. It is 100 random bits that only its creator's directory
+holds, so nobody can ask for it, and the issuance-rate gap under "Known, and
+not closed" is unchanged by it.
+
+**Where a family opens.** `resolveTeamAppUrl` answers `<family origin>/app`
+for a family and the path address for every other team. `/api/hosts/address`,
+the switch's and the shared entry's handoffs (`issueTeamAddressHandoff`) and
+the landing's tiles and entries use it, so switching to a family in the team
+menu goes to the family address and switching from a family to a work team
+goes to that team's address, both through the existing handoff. Without
+`NESSIE_FAMILY_ORIGIN` a family's address is `null`, and the app opens it
+where the person already is (a local install).
+
+**The admin under `/app`.** `/api/hosts/resolve` answers the family host with
+`interfaceApp: { interface: "family", basePath: "/app" }` and
+`signInOrigin: <family origin>`, matched by exact hostname. The bootstrap
+takes `basePath` as the router's basename, exactly as it takes a team path, so
+`appDocumentPath`, `appRoutePath`, the service worker's scope (`/app/`) and its
+notification links follow without code of their own. The document's manifest
+is swapped for `/family.webmanifest` (`start_url` and `scope` `/app/`), so an
+installed app never claims the website. The family host is not the shared
+entry: a sign-in there stays there (no `activeTeamHandoff`), and
+`HostedBrowserEntry` keeps a session whose team is a family and sends a work
+team's session to that team's address. On `nessie.works` a family session is
+sent to the family address the same way.
+
+**Origins, compared exactly.** The family origin joins the CORS allowlist and
+the stream CORS headers as a listed origin, and `<family origin>/app/login`
+joins the signed config's `redirect_urls`. Neither is a suffix test:
+`evil-family.nessie.works` and `family.nessie.works.evil.test` are refused
+(`api/test/family-address.test.ts`). Refresh cookies and multiple accounts are
+unchanged: the API's cookies are on its own origin, the family origin is one
+more admitted origin, and a handoff carries the selected slot across as it
+does between tenant addresses.
+
+**Sign-up from the family website.** The website opens
+`/app/login?launch=sso&intent=family&family=<name>&adults=<n>&children=<n>&help=<list>`.
+The sign-in screen keeps those answers in this origin's `sessionStorage`
+(`nessie.admin.family-sign-up`, `admin/src/lib/family-sign-up.ts`), never in a
+cookie, which the API on the same site would receive. The launch returns to
+`/login?intent=family`, so the code comes back to `<family origin>/app/login`.
+Signed in, a person with a family opens it, and anybody else gets a family
+named as they told the website, opened on its setup route (`/setup`), where
+the answers wait for the setup screen. Only a sign-in this tab launched
+creates the family without asking (the kept answers are marked `launched`
+when the person presses sign in); somebody already signed in who opens a
+sign-up link is shown the name and creates nothing until they press Create
+family, so a crafted link cannot found a family by being visited. A person whose exchange created their
+account (`firstSignIn` on `POST /api/auth/session`) and who came through no
+other doorway is asked "What will you use Nessie for?" on
+`/login?intent=choose-use` before they are taken anywhere.
+
+**The edge.** Caddy's `family.nessie.works` block proxies to `nessie-web` and
+carries `tls force_automate { key_type p256 }` like every one-label host of
+ours ([the runbook](../deployment/team-hosts.md#the-family-address)). nginx
+sends `/app` and everything under it, `/admin-assets/`, `/illustrations/`,
+`/family/` and the admin's root scripts, manifest and icons to the admin
+container, and the rest to the static site; the work site's block stays the
+default server.
 
 ## Existing edge compatibility
 

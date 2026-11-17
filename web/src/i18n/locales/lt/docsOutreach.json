@@ -78,7 +78,7 @@
     "after": [
       "Ne taip? <strong>Grąžinti agentui…</strong> prašo perrašyti su jūsų pastaba, ir ji gali būti taikoma visoms žinutėms iš tos pačios užklausos. <strong>Praleisti</strong> atideda vieną į šalį; <strong>Peržiūrėti dar kartą</strong> ją grąžina.",
       "Norėdami nustatyti agentą, kuris tiria įmonių sąrašą ir parengia žinutę kiekvienai, žr. <salesAgent>Nustatyti pardavimų tyrimų agentą</salesAgent>.",
-      "Siuntimo dėžutę gali skaityti visi komandos nariai. Žinutei išsiųsti reikia žmogaus, kuris atsako jos kanale.",
+      "Siuntimo dėžutę gali skaityti visi komandos nariai. Žinutei išsiųsti reikia žmogaus, kuris atsako jos kanale. Redaguoti, praleisti ir grąžinti reikia to paties arba būti tuo, kuris paprašė agento žinučių. Visi kiti kiekvieną žinutę mato su eilute <strong>Galite skaityti šias žinutes. Jas keisti ir siųsti gali tas, kas atsako šiame kanale.</strong>",
       "Kanalo agentas Siuntimo dėžutę taip pat skaito kiekviename sąraše: kas laukia peržiūros, kas suplanuota, kas išsiųsta ir kas praleista. Išsiųstai žinutei jis mato, ar ji pristatyta ir perskaityta, ir ar klientas nuo to laiko rašė."
     ],
     "figure": {

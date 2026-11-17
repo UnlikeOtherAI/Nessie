@@ -1,5 +1,8 @@
 import { AuthSessionApiError, type SessionPayload } from '@nessie/client-core'
 import { createApiClient, getBaseUrl } from './api-client'
+import { parseTeamArrivalCallbackUrl } from './external-auth-callback'
+import { readPortableSignIn, type PortableSignIn } from './portable-sign-in'
+import { readPendingExternalAuth } from './pkce'
 import { loadStoredAccountSlot } from './storage'
 import { isNativeShell } from './tenant-navigation'
 import { TENANT_RETURN_PARAM } from './tenant-return'
@@ -10,6 +13,56 @@ const ENTRY_FRAGMENT_KEY = 'nessie-entry'
 export type IncomingTenantSession =
   | { kind: 'handoff'; proof: string; cleanPath: string }
   | { kind: 'landing-entry'; selector: string; target: string | null; cleanPath: string }
+  /** A sign-in whose code the provider delivered to this team's own address. */
+  | { kind: 'sign-in'; code: string; redirectUri: string; signIn: PortableSignIn; cleanPath: string }
+
+const TEAM_LANDING_ROUTE = '/channels'
+
+/**
+ * Where a sign-in that finished on a team's address opens: the screen the
+ * person asked for before signing in, when it is on this team's address, and
+ * the team's landing otherwise. The team they chose at the provider is the one
+ * they enter; an address of another team is not followed.
+ */
+const signInArrivalPath = (teamPath: string, returnUrl: string | undefined, origin: string): string => {
+  const landing = `${teamPath}${TEAM_LANDING_ROUTE}`
+  if (!returnUrl || !URL.canParse(returnUrl)) return landing
+  const target = new URL(returnUrl)
+  const asked = `${target.pathname}${target.search}${target.hash}`
+  return target.origin === origin && target.pathname.startsWith(`${teamPath}/`)
+    && !target.pathname.startsWith(`${teamPath}/login`) ? asked : landing
+}
+
+/**
+ * The code is spent by the exchange and never survives a reload, so the
+ * address is cleaned before the exchange is sent, as a handoff's fragment is.
+ * The pending record holds the verifier the exchange needs; a code without
+ * one is not an entry (`discardOrphanTeamArrival`).
+ */
+const readTeamSignIn = (href: string): IncomingTenantSession | null => {
+  const arrival = parseTeamArrivalCallbackUrl(href)
+  if (!arrival || isNativeShell()) return null
+  const signIn = readPortableSignIn(arrival.state)
+  if (!signIn) return null
+  return { kind: 'sign-in', code: arrival.code, redirectUri: arrival.redirectUri, signIn,
+    cleanPath: signInArrivalPath(arrival.teamPath, signIn.returnUrl, new URL(href).origin) }
+}
+
+/**
+ * A code on a team's address that nothing here can exchange (its pending
+ * record is gone: an old link, another browser) is dropped from the address,
+ * so it is neither carried into a later sign-in's return nor taken for a
+ * callback this page is completing. The visit then proceeds as any other.
+ */
+export const discardOrphanTeamArrival = (): void => {
+  if (typeof window === 'undefined' || isNativeShell()) return
+  const arrival = parseTeamArrivalCallbackUrl(window.location.href)
+  if (!arrival || readPortableSignIn(arrival.state)) return
+  // A code this origin's own pending sign-in launched is an ordinary callback
+  // under the app's folder (the family address's `/app/login`), not an orphan.
+  if (readPendingExternalAuth()?.state === arrival.state) return
+  window.history.replaceState(window.history.state, '', `${arrival.teamPath}${TEAM_LANDING_ROUTE}`)
+}
 
 /** The server verifies the signed target; local entry may stay on its origin. */
 const landingTarget = (raw: string | undefined, currentOrigin: string): string | null => {
@@ -57,7 +110,7 @@ export const readIncomingTenantSession = (href: string | undefined): IncomingTen
       cleanPath: `${url.pathname}${url.search}${url.hash}` }
   }
   const handoff = readTenantHandoff(href)
-  return handoff ? { kind: 'handoff', ...handoff } : null
+  return handoff ? { kind: 'handoff', ...handoff } : readTeamSignIn(href)
 }
 
 /** Called after the session switch; no bearer or refresh token travels in the address. */

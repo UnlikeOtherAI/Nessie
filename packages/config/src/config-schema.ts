@@ -90,11 +90,8 @@ export const ModelConfigSchema = z.object({
   maxTokens: z.number().int().positive().default(2048),
   modelName: z.string().min(1).optional(),
   temperature: z.number().min(0).max(2).default(0.2),
-  // When set, agent-avatar image generation routes through this Ledger Purpose
-  // API (`/v1/purpose/:id/images/generations`) instead of the direct
-  // `/v1/openai/images/generations` service route, so Ledger owns the image
-  // provider fallback chain (e.g. Gemini primary, OpenAI fallback). Unset keeps
-  // the direct OpenAI route.
+  // Legacy deployment setting. Agent portraits always use Ledger's OpenAI
+  // service route, regardless of a previously configured image purpose.
   imagePurposeApiId: z.string().min(1).optional(),
   backends: z.array(
     z.string().url(),
@@ -199,6 +196,11 @@ export const NessieConfigSchema = z.object({
   // Cloud Run's 10 s, `docker stop -t`) or the runtime SIGKILLs first and the
   // drain buys nothing.
   shutdownTimeoutMs: z.number().int().positive().default(25_000),
+  // An API request at or over this many milliseconds is logged as
+  // `[request.slow]` with where its time went: each UOA call and the database
+  // operations that cost the most, by endpoint and operation shape only. 0
+  // turns the log off.
+  slowRequestMs: z.number().int().nonnegative().default(500),
   auth: z.object({
     providers: z.array(AuthProviderConfigSchema).superRefine((providers, context) => {
       const usesUoa = providers.some((provider) => provider.enabled && provider.type === 'uoa')
@@ -486,14 +488,6 @@ export const NessieConfigSchema = z.object({
   automaticMembership: z
     .object({
       enabled: z.boolean().default(false),
-    })
-    .default({}),
-  // Temporary rollout switches (docs/deployment/configuration.md#rollout-switches).
-  // `clientsWriters` holds back every writer of a Clients value the previous
-  // build rejects until the release after the one that ships its readers.
-  rollout: z
-    .object({
-      clientsWriters: z.boolean().default(false),
     })
     .default({}),
 })

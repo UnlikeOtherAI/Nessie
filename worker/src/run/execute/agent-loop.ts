@@ -278,7 +278,7 @@ export const runExecutionAgentLoop = async (
   ) => {
     return runRootBudgetedTool(deps.prisma, {
       rootRunId: context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id,
-      runId: context.run.id, toolCallId, child: Boolean(context.run.delegationRootRunId), signal,
+      runId: context.run.id, toolCallId, toolName, child: Boolean(context.run.delegationRootRunId), signal,
       activeMs: input.executorToolset.timeoutMsFor(
         localProgramTimingName(toolName, args, localPrograms.calls)),
       orchestration: isInlineWorkerTool(toolName),
@@ -406,6 +406,7 @@ export const runExecutionAgentLoop = async (
         windDownInstruction: input.windDownInstruction,
       }
       : {}),
+    ...(input.resumeInstruction ? { resumeInstruction: input.resumeInstruction } : {}),
     contextPlan,
     contextController: { prepare: workingContext.prepare, captureTerminal: workingContext.captureTerminal,
       maintain: (messages, targetTokens) =>

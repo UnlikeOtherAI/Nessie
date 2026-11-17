@@ -145,7 +145,18 @@ Credits and billing is their recovery destination. The shell keeps only that
 recovery page and sign-out reachable while ordinary access is held. Identity and
 organisation API routes remain reachable for recovery and switching to another
 organisation; invitation and supplier boundaries retain their own payment
-checks. Local installations without UOA retain their existing local authority.
+checks. Read-only shell bootstrap routes (`GET /api/hosts/team`, `/api/hosts/address`,
+`/api/teams` and `/api/themes`) declare `billingRecovery: true` so a cold team
+address and appearance can resolve before the hold page mounts. This exempts
+only GET from the financial gate; live authentication and membership checks
+remain unchanged. A denied asynchronous pre-handler returns its reply, so no
+route handler can run after the refusal. Local installations without UOA retain
+their existing local authority.
+
+Invitation create and resend both translate UOA's `402 BILLING_SEAT_PAYMENT_REQUIRED`
+into the shared seat-payment notice. The pending-invitation dialog stays open;
+organisation billing managers can open Credits and billing, while other viewers
+receive the neutral administrator instruction. Payment never retries a send.
 
 **The hook reuses an allowed answer, never a hold.** Every authenticated request
 passes the hook, so asking UOA each time made one UOA round trip (about 0.4 to
