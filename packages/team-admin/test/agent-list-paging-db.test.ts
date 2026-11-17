@@ -61,7 +61,7 @@ databaseTest('SQL pages preserve entitlement, literal search and insertion-safe 
       { name: 'System', systemManaged: true },
       { name: 'Retired', deletedAt: new Date() },
       { name: 'Child', parentAgentId: parent.id },
-      { name: 'Sibling', teamId: teams[1]!.team.id },
+      { name: 'Sibling', teamId: teams[1]!.team.id, ownerUserId: users[3]! },
       { name: 'Literal%_needle', role: 'MixedCASE' },
     ]) await prisma.agent.create({ data: { ...base, ...data } })
     for (const [index, userId] of users.entries()) {
@@ -76,6 +76,7 @@ databaseTest('SQL pages preserve entitlement, literal search and insertion-safe 
       assert.equal(names.has('Public bound'), index !== 3, 'channel reach remains inside the selected team')
       assert.equal(names.has('Personal'), index === 2, 'only the personal agent owner sees it')
       assert.equal(names.has('Parent'), index < 2, 'owners and admins retain unbound team agents')
+      assert.equal(names.has('Sibling'), index === 3, 'the other-team member keeps their own selected-team entitlement')
       assert.equal(names.has('System'), true, 'the existing system tier stays visible')
       assert.ok(!names.has('Retired') && !names.has('Child'), 'retired agents and helpers stay out of the page')
     }
