@@ -1,6 +1,6 @@
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
-import { resolveOriginalActorEntitlements } from '@nessie/runtime'
+import { resolveOriginalActorEntitlements, readKnowledgeUserFacts } from '@nessie/runtime'
 import { readAgentPageEntity, mapEntitledAgentRecords, prepareAgentEntitlementScope } from '@nessie/team-admin'
 import type { RouteDeps } from './types.js'
 import type { ApiFailure } from '../lib/api.js'
@@ -66,11 +66,16 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
     userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
   }, { actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver, liveEntitlements,
     uoaReadScope: requestUoaReadOf(actor) }))
+  let knowledgeFactsRead: ReturnType<typeof readKnowledgeUserFacts> | undefined
+  const knowledgeFacts = () => knowledgeFactsRead ??= live().then(verified => readKnowledgeUserFacts(deps.prisma, {
+    organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+    teamId: actor.tenant.teamId ?? null, uoaMembershipVerified: verified.kind === 'uoa',
+  }, verified))
   let viewerRead: ReturnType<ReturnType<typeof createKnowledgeAccess>['buildViewer']> | undefined
-  const knowledgeViewer = () => viewerRead ??= live().then(verified =>
-    knowledge.buildViewer(actor, verified))
+  const knowledgeViewer = () => viewerRead ??= live().then(async verified =>
+    knowledge.buildViewer(actor, verified, await knowledgeFacts() ?? undefined))
   return { actor, agentId, live, accessible, visibility, record, scope, mailbox, knowledgeViewer,
-    agentFacts, documentHome, documentSpace }
+    agentFacts, documentHome, documentSpace, knowledgeFacts }
 }
 
 export type AgentPageRead = ReturnType<typeof createAgentPageRead>

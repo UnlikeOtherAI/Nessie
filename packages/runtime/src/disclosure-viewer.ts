@@ -1,3 +1,4 @@
+import { knowledgeFactsMatchReader, type KnowledgeUserReadFacts } from './knowledge-user-read-facts.js'
 import type { PrismaClient } from '@prisma/client'
 import { agentBoundProjectWhere, channelInTeamWhere, listVisibleAgentIdsForUser, projectInTeamWhere, type VisibleAgentWhereInput } from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
@@ -33,6 +34,7 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
   | 'teamMember'>
 
 export type DisclosureViewerAuthority = {
+  userReadFacts?: KnowledgeUserReadFacts
   /** Exact visible-agent facts already read for this same admitted reader and selected team. */
   visibleAgents?: { scope: VisibleAgentWhereInput; ids: readonly string[] }
   sourceActor?: AuthorizedActionContext
@@ -113,6 +115,7 @@ const userScopes = async (
   teamId: string | null,
   requiredScopes: readonly BasisScopeRow[],
   visibleAgents?: DisclosureViewerAuthority['visibleAgents'],
+  userReadFacts?: KnowledgeUserReadFacts,
 ): Promise<DisclosureViewer> => {
   if (entitlements.kind === 'denied') return { kind: 'denied' }
   const uoa = entitlements.kind === 'uoa'
@@ -123,7 +126,11 @@ const userScopes = async (
   // Every arm below stays inside the selected team: a person in two teams
   // holds the channels (direct messages and homes included), projects and
   // agents of the one they stand in. Without one, nothing.
-  const [channels, teams, projects, visibleAgentIds] = !teamId
+  const facts = knowledgeFactsMatchReader(userReadFacts, organizationId, userId, teamId, uoa) ? userReadFacts : null
+  const [channels, teams, projects, visibleAgentIds] = facts
+    ? [facts.channelIds.map(channelId => ({ channelId })), facts.teamIds.map(teamId => ({ teamId })),
+      facts.disclosureProjectIds.map(projectId => ({ projectId })), facts.visibleAgentIds]
+    : !teamId
     ? [[], [], [], []]
     : await Promise.all([
       prisma.channelMember.findMany({
@@ -230,7 +237,7 @@ export const resolveDisclosureViewer = async (
       userId,
     }))
   const viewer = await userScopes(prisma, organizationId, userId, entitlements,
-    authority.teamId, authority.requiredScopes ?? [], authority.visibleAgents)
+    authority.teamId, authority.requiredScopes ?? [], authority.visibleAgents, authority.userReadFacts)
   if (viewer.kind === 'user' && authority.sourceActor && exactCarried) {
     Object.defineProperty(viewer, readerActor, { value: authority.sourceActor })
   }

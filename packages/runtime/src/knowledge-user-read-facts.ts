@@ -1,0 +1,54 @@
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { agentInTeamWhere, agentReadSqlWhere, buildVisibleAgentWhere, channelInTeamWhere,
+  projectInTeamWhere, teamContentProjectWhere, type VisibleAgentWhereInput } from '@nessie/db'
+import type { LiveEntitlements } from './uoa-live-entitlements.js'
+import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
+
+export type KnowledgeUserReadFacts = {
+  scope: VisibleAgentWhereInput
+  localRole: string | null
+  channelIds: string[]; teamIds: string[]; visibleAgentIds: string[]
+  projectIds: string[]; disclosureProjectIds: string[]; teamAgentIds: string[]
+  teamProjects: Array<{ id: string; archivedAt: string | null }>
+}
+
+/** One request-local snapshot, using the same predicates as both existing viewers. */
+export const readKnowledgeUserFacts = async (prisma: PrismaClient,
+  scope: VisibleAgentWhereInput, live: LiveEntitlements): Promise<KnowledgeUserReadFacts | null> => {
+  if (!scope.teamId || !liveEntitlementsMatchReader(live, scope.organizationId, scope.userId, scope.teamId)) return null
+  const selectedProjects = agentReadSqlWhere('Project', 'p', teamContentProjectWhere(scope.teamId))
+  const disclosureProjects = agentReadSqlWhere('Project', 'p', projectInTeamWhere(scope.teamId))
+  const selectedAgents = agentReadSqlWhere('Agent', 'a', agentInTeamWhere(scope.teamId))
+  const visibleAgents = agentReadSqlWhere('Agent', 'a', buildVisibleAgentWhere(scope))
+  const channels = agentReadSqlWhere('Channel', 'c', channelInTeamWhere(scope.teamId))
+  const rows = await prisma.$queryRaw<Array<Omit<KnowledgeUserReadFacts, 'scope'>>>(Prisma.sql`
+    SELECT
+      (SELECT m.role FROM organization_members m WHERE m.organization_id = ${scope.organizationId}::uuid
+        AND m.user_id = ${scope.userId}::uuid AND m.deactivated_at IS NULL LIMIT 1) AS "localRole",
+      ARRAY(SELECT cm.channel_id::text FROM channel_members cm JOIN channels c ON c.id = cm.channel_id
+        WHERE cm.user_id = ${scope.userId}::uuid AND c.organization_id = ${scope.organizationId}::uuid
+          AND c.deleted_at IS NULL AND ${channels}) AS "channelIds",
+      ARRAY(SELECT tm.team_id::text FROM team_members tm JOIN teams t ON t.id = tm.team_id
+        JOIN projects p ON p.id = t.project_id WHERE tm.user_id = ${scope.userId}::uuid
+          AND tm.team_id = ${scope.teamId}::uuid AND p.organization_id = ${scope.organizationId}::uuid) AS "teamIds",
+      ARRAY(SELECT a.id::text FROM agents a WHERE ${visibleAgents}) AS "visibleAgentIds",
+      ARRAY(SELECT pm.project_id::text FROM project_members pm JOIN projects p ON p.id = pm.project_id
+        WHERE pm.user_id = ${scope.userId}::uuid AND p.organization_id = ${scope.organizationId}::uuid) AS "projectIds",
+      ARRAY(SELECT pm.project_id::text FROM project_members pm JOIN projects p ON p.id = pm.project_id
+        WHERE pm.user_id = ${scope.userId}::uuid AND p.organization_id = ${scope.organizationId}::uuid
+          AND p.deleted_at IS NULL AND ${disclosureProjects}) AS "disclosureProjectIds",
+      ARRAY(SELECT a.id::text FROM agents a WHERE a.organization_id = ${scope.organizationId}::uuid
+        AND ${selectedAgents}) AS "teamAgentIds",
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('id', p.id, 'archivedAt', p.archived_at))
+        FROM projects p WHERE p.organization_id = ${scope.organizationId}::uuid AND ${selectedProjects}),
+        '[]'::jsonb) AS "teamProjects"
+  `)
+  const row = rows[0]!
+  return { ...row, scope, teamIds: live.kind === 'uoa'
+    ? live.teamIds.filter(id => id === scope.teamId) : row.teamIds }
+}
+
+export const knowledgeFactsMatchReader = (facts: KnowledgeUserReadFacts | undefined,
+  organizationId: string, userId: string, teamId: string | null, uoa: boolean): facts is KnowledgeUserReadFacts =>
+  facts !== undefined && facts.scope.organizationId === organizationId && facts.scope.userId === userId
+    && facts.scope.teamId === teamId && Boolean(facts.scope.uoaMembershipVerified) === uoa

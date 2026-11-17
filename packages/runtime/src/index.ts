@@ -194,3 +194,5 @@ export { clientsRecordCreateArgumentsHash } from './clients-record-dispatch.js'
 
 export { loadRunBillingOrigin } from './run-billing-origin.js'
 export { decodePrismaJsonRow } from './prisma-json-row.js'
+
+export { readKnowledgeUserFacts, knowledgeFactsMatchReader, type KnowledgeUserReadFacts } from './knowledge-user-read-facts.js'

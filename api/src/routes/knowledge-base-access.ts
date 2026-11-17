@@ -24,7 +24,7 @@ import {
 } from '@nessie/knowledge'
 import { AgentEditAuthorityError, assertAgentFieldAuthority } from '@nessie/runtime'
 import { resolveDisclosureViewer, resolveLiveEntitlements, liveEntitlementsMatchReader,
-  type DisclosureViewer, type LiveEntitlements } from '@nessie/runtime'
+  type DisclosureViewer, type LiveEntitlements, type KnowledgeUserReadFacts } from '@nessie/runtime'
 import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 import type {
   AuthorizedActionContext,
@@ -198,7 +198,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
   // Build the live organization proof once, then reuse it for the document
   // basis and ordinary space entitlement. UOA remains the authority for both.
   const buildViewer = async (actorContext: AuthorizedActionContext,
-    verified?: LiveEntitlements): Promise<SpaceViewer> => {
+    verified?: LiveEntitlements, userReadFacts?: KnowledgeUserReadFacts): Promise<SpaceViewer> => {
     enterKnowledgeInferenceActorContext(actorContext)
     const { actorType, actorId } = actorContext.actor
     const principal: SpaceViewerPrincipal =
@@ -224,7 +224,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     // its facts once for this call; neither projection becomes an authority.
     const visibleScope: VisibleAgentWhereInput = { organizationId: actorContext.tenant.organizationId,
       teamId, userId: userId ?? '', uoaMembershipVerified: liveEntitlements?.kind === 'uoa' }
-    const visibleAgentIds = actorType === 'user' && userId && liveEntitlements
+    const visibleAgentIds = !userReadFacts && actorType === 'user' && userId && liveEntitlements
       && liveEntitlementsMatchReader(liveEntitlements, actorContext.tenant.organizationId, userId, teamId)
       ? await listVisibleAgentIdsForUser(prisma, visibleScope) : undefined
     const disclosureViewer = await resolveViewer(
@@ -237,7 +237,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
         ...(liveEntitlements ? { liveEntitlements } : {
           uoaIdentity: actorContext.actionContext.uoaIdentity,
         }),
-        teamId,
+        teamId, userReadFacts,
         ...(visibleAgentIds ? { visibleAgents: { scope: visibleScope, ids: visibleAgentIds } } : {}),
       },
     )
@@ -245,7 +245,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
       prisma,
       actorContext.tenant.organizationId,
       principal,
-      liveEntitlements ? { liveEntitlements, effectiveUserId: userId, teamId,
+      liveEntitlements ? { liveEntitlements, effectiveUserId: userId, teamId, userReadFacts,
         ...(visibleAgentIds ? { visibleAgents: { scope: visibleScope, ids: visibleAgentIds } } : {}) } : { teamId },
     )
     return { ...viewer, disclosureViewer }
