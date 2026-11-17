@@ -10,6 +10,7 @@ import { Input, Select, Textarea } from '../../components/shared/FormControls'
 import { useStartTaskUpload, useTaskAttachments } from '../../facades/task-attachments/hooks'
 import { useAssignTask, useUpdateTask } from '../../facades/tasks/hooks'
 import { useAuthedObjectUrlFromPath } from '../../hooks/useAuthedFile'
+import { claimError } from '../../lib/claimed-errors'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { dueInstant } from '../calendar/week'
 import { FamilyButton } from '../shell'
@@ -70,7 +71,8 @@ export const ItemSheet = ({ item, onClose, people }: {
       if (Object.keys(fields).length > 0) await update.mutateAsync({ id: item.id, ...fields })
       if ((who || null) !== item.assigneeUserId) await assign.mutateAsync({ id: item.id, assigneeUserId: who || null })
       onClose()
-    } catch {
+    } catch (failure) {
+      claimError(failure)
       setError(t('sheet.saveFailed'))
     }
   }
@@ -90,7 +92,8 @@ export const ItemSheet = ({ item, onClose, people }: {
 
   const remove = () => {
     update.mutate({ id: item.id, archivedAt: new Date().toISOString() }, {
-      onError: () => {
+      onError: (failure) => {
+        claimError(failure)
         setRemoving(false)
         setError(t('sheet.removeFailed'))
       },

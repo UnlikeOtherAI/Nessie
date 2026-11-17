@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Dialog } from '../../components/shared/Dialog'
 import { FormField } from '../../components/shared/FormField'
 import { Input } from '../../components/shared/FormControls'
+import { claimError } from '../../lib/claimed-errors'
 import { FamilyButton } from '../shell'
 
 /** New list and Rename ask one thing: the list's name. */
@@ -29,7 +30,8 @@ export const ListNameDialog = ({ initialName = '', mode, onClose, onSave }: {
     setError(null)
     try {
       await onSave(trimmed)
-    } catch {
+    } catch (failure) {
+      claimError(failure)
       setError(t(mode === 'new' ? 'name.createFailed' : 'name.renameFailed'))
       setSaving(false)
     }

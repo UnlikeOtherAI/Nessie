@@ -7,7 +7,7 @@ import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../../components/shared/page-header-action-types'
 import { useRemoveBoard, useUpdateBoard } from '../../facades/boards/hooks'
-import { useArchiveDoneTasks } from '../../facades/tasks/hooks'
+import { claimError } from '../../lib/claimed-errors'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { FamilyButton, FamilyCard } from '../shell'
 import { AddItemField } from './AddItemField'
@@ -41,7 +41,6 @@ export const ListView = ({ list, onRemoved, panel, parent, projectId }: {
   const photo = usePhotoToList(list)
   const updateBoard = useUpdateBoard(projectId)
   const removeBoard = useRemoveBoard(projectId)
-  const archiveTicked = useArchiveDoneTasks()
   const [openItemId, setOpenItemId] = useState<string | null>(null)
   const [showTicked, setShowTicked] = useState(false)
   const [dialog, setDialog] = useState<Dialogs>(null)
@@ -55,6 +54,7 @@ export const ListView = ({ list, onRemoved, panel, parent, projectId }: {
   const openItem = [...items.open, ...items.ticked].find((item) => item.task.id === openItemId)?.task
 
   const actions: PageHeaderAction[] = parent ? [{
+    compact: true,
     id: 'family-list-manage',
     icon: 'ellipsis',
     items: [
@@ -87,8 +87,9 @@ export const ListView = ({ list, onRemoved, panel, parent, projectId }: {
 
   return (
     <div className="family-page flist-list" data-kind={kind} data-panel={panel ? '' : undefined}>
-      <ScreenHeader actions={actions} role={panel ? 'panel' : 'screen'} subtitle={leftLine} title={list.board.name} />
+      <ScreenHeader actions={actions} role={panel ? 'panel' : 'screen'} title={list.board.name} />
       <div className="family-page-body">
+        {leftLine ? <p className="flist-left">{leftLine}</p> : null}
         <AddItemField
           onAdd={items.add}
           photo={kind === 'shopping' ? { onPick: (file) => void photo.sendPhoto(file), ready: photo.ready, state: photo.state } : undefined}
@@ -148,7 +149,8 @@ export const ListView = ({ list, onRemoved, panel, parent, projectId }: {
         onCancel={() => setDialog(null)}
         onConfirm={() => {
           removeBoard.mutate({ id: list.board.id, action: 'delete', confirmed: true }, {
-            onError: () => {
+            onError: (failure) => {
+              claimError(failure)
               setDialog(null)
               setListError(t('remove.failed', { list: list.board.name }))
             },
@@ -169,19 +171,16 @@ export const ListView = ({ list, onRemoved, panel, parent, projectId }: {
         confirmLabel={t('clear.confirm')}
         onCancel={() => setDialog(null)}
         onConfirm={() => {
-          archiveTicked.mutate({ projectId, boardId: list.board.id, olderThanDays: null }, {
-            onError: () => {
-              setDialog(null)
-              setListError(t('clear.failed'))
-            },
-            onSuccess: () => {
-              setDialog(null)
-              setShowTicked(false)
-            },
+          items.clearTicked().then(() => {
+            setDialog(null)
+            setShowTicked(false)
+          }, () => {
+            setDialog(null)
+            setListError(t('clear.failed'))
           })
         }}
         open={dialog === 'clear'}
-        pending={archiveTicked.isPending}
+        pending={items.clearing}
         stackActionsOnPhone
         title={t('clear.title')}
       />
