@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+// A pure module: its only imports are types, so loading the corpus pulls in nothing of the worker.
+import { STANDING_FACT_KINDS } from '../../src/run/execute/standing-facts.js'
 import { buildFiller } from './filler.js'
 import type { BenchCorpus, BenchMemory, BenchQuery, ClueText, QueryStyle } from './types.js'
 
@@ -21,8 +23,9 @@ type Changes = { chains: Array<{ id: string; change: string; about: string
 type Singles = { families: Array<{ id: string; memories: Array<{ key: string; text: string }>
   q: Array<{ style: QueryStyle; text: string; relevant: string[]; acceptable?: string[]; harmful?: string[] }> }> }
 type NoAnswer = { off: string[]; near: string[] }
-type Clues = { clues: Array<{ id: string; texts: Record<ClueText, string | null>; alsoFine?: string[]
-  distractors: string[]; q: string[] }> }
+type Clues = { clues: Array<{ id: string; filed: Record<ClueText, { text: string; kind: string } | null>
+  alsoFine?: string[]; distractors: string[]; q: string[] }> }
+const STANDING_KINDS = new Set<string>(STANDING_FACT_KINDS)
 
 /** A stable age between 5 and 300 days for a labelled memory that names none. */
 const ageOf = (id: string): number => {
@@ -101,10 +104,14 @@ const clues = (wording: ClueText): { memories: BenchMemory[]; queries: BenchQuer
   const factId = (id: string) => `clue/${id}/fact`
   const memory = (id: string, family: string, text: string, about: string | null): BenchMemory =>
     ({ id, group: 'clue', family, text, about, ageDays: ageOf(id), supersededBy: null, near: false })
-  const memories = all.flatMap(clue => [
-    ...(clue.texts[wording] ? [memory(factId(clue.id), clue.id, clue.texts[wording], 'the person asking')] : []),
-    ...clue.distractors.map((text, index) => memory(`clue/${clue.id}/d${index + 1}`, clue.id, text, null)),
-  ])
+  const memories = all.flatMap((clue) => {
+    const fact = clue.filed[wording]
+    return [
+      ...(fact ? [{ ...memory(factId(clue.id), clue.id, fact.text, 'the person asking'),
+        standing: STANDING_KINDS.has(fact.kind) }] : []),
+      ...clue.distractors.map((text, index) => memory(`clue/${clue.id}/d${index + 1}`, clue.id, text, null)),
+    ]
+  })
   const stored = new Set(memories.map(item => item.id))
   const queries = all.flatMap(clue => clue.q.map((text, index): BenchQuery => ({
     id: `clue/${clue.id}#${index}`, group: 'clue', style: 'buried', text, relevant: [factId(clue.id)],
@@ -119,7 +126,7 @@ const noAnswer = (): BenchQuery[] => {
   return [...of('off', prompts.off), ...of('near', prompts.near)]
 }
 
-export const buildCorpus = (fillerCount: number, clueText: ClueText = 'bearing'): BenchCorpus => {
+export const buildCorpus = (fillerCount: number, clueText: ClueText = 'own'): BenchCorpus => {
   const sets = [matrix(), changes(), singles(), clues(clueText)]
   const core = sets.flatMap(set => set.memories)
   const queries = [...sets.flatMap(set => set.queries), ...noAnswer()]

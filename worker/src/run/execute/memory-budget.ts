@@ -16,6 +16,8 @@ import { estimateTokens } from '../context-management.js'
 export const MEMORY_ENTRY_CHARS = 220
 /** One procedure index line (n4 fills the slot). */
 export const PROCEDURE_INDEX_LINE_CHARS = 200
+/** At most this many standing facts about the person asking are offered to the block. */
+export const MAX_STANDING_FACTS = 20
 /** At most this many procedure index lines are offered. */
 export const MAX_PROCEDURE_INDEX_LINES = 3
 /** A procedure line below this similarity is never offered. */
@@ -175,9 +177,15 @@ const interleave = <T>(left: readonly T[], right: readonly T[]): T[] =>
  * spent. Below-floor procedures and thoughts cost nothing and are omitted; a
  * block with nothing kept renders nothing. `thoughtFloor` is the embedding
  * model's (`thoughtFloorFor`); without one no thought is floored.
+ *
+ * `standing` holds the asking person's standing facts
+ * (`recallStandingFacts`). They are thoughts no question ranks, so they come
+ * last and take only the budget the ranked entries left: they never displace
+ * one, and a small window's block may hold none.
  */
 export const packMemorySection = (
-  input: MemorySectionInput & { budgetTokens: number; thoughtFloor?: number | null },
+  input: MemorySectionInput & { budgetTokens: number; thoughtFloor?: number | null
+    standing?: readonly MemoryEntry[] },
 ): PackedMemorySection => {
   const floored: PackedMemorySection['omitted'] = []
   const procedures: MemoryEntry[] = []
@@ -197,6 +205,7 @@ export const packMemorySection = (
     ...procedures.map((entry) => ({ entry, key: 'procedures' as const })),
     ...interleave<Candidate>(thoughts.map((entry) => ({ entry, key: 'thoughts' as const })),
       input.learned.map((entry) => ({ entry, key: 'learned' as const }))),
+    ...(input.standing ?? []).slice(0, MAX_STANDING_FACTS).map((entry) => ({ entry, key: 'thoughts' as const })),
   ]
   const grouped = (chosen: readonly Candidate[]): MemorySectionInput => ({
     cards: chosen.filter((item) => item.key === 'cards').map((item) => item.entry),

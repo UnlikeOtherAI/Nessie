@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 
 import { MEMORY_ENTRY_CHARS, packMemorySection, type MemoryEntry } from '../../src/run/execute/memory-budget.js'
+import { standingFactEntry } from '../../src/run/execute/standing-facts.js'
 import type { BenchCorpus, BenchMemory, BenchQuery, EngineRun } from './types.js'
 import { KEPT } from './score.js'
 
@@ -8,7 +9,9 @@ import { KEPT } from './score.js'
  * What reaches the prompt: both engines' kept results put through the real
  * `packMemorySection` at each budget tier, as `retrieveRunRecall` does. A
  * learned entry whose record is a thought already recalled is skipped, as
- * `learnedShownByThoughts` skips it.
+ * `learnedShownByThoughts` skips it. `standing` adds the asking person's
+ * standing facts, newest first, as `recallStandingFacts` hands them to the
+ * same packer; without it the block is what recall delivered before them.
  */
 
 /** A stable uuid for a benchmark memory, so references have their production length. */
@@ -34,8 +37,11 @@ export type PackedQuery = {
   truncated: number
 }
 
-export const packRuns = (corpus: BenchCorpus, thoughts: EngineRun | null, learned: EngineRun | null): PackedQuery[] => {
+export const packRuns = (corpus: BenchCorpus, thoughts: EngineRun | null, learned: EngineRun | null,
+  options: { standing?: boolean } = {}): PackedQuery[] => {
   const memories = new Map([...corpus.core, ...corpus.filler].map(memory => [memory.id, memory]))
+  const facts = options.standing
+    ? corpus.core.filter(memory => memory.standing).sort((a, b) => a.ageDays - b.ageDays) : []
   const thoughtResults = new Map((thoughts?.results ?? []).map(result => [result.queryId, result]))
   const learnedResults = new Map((learned?.results ?? []).map(result => [result.queryId, result]))
   const out: PackedQuery[] = []
@@ -45,9 +51,11 @@ export const packRuns = (corpus: BenchCorpus, thoughts: EngineRun | null, learne
     const discovered = (learnedResults.get(query.id)?.ranked ?? []).slice(0, KEPT).filter(id => !shown.has(id))
     const thoughtEntries = recalled.map(id => thoughtEntry(memories.get(id)!))
     const learnedEntries = discovered.map(id => learnedEntry(memories.get(id)!))
+    const standing = facts.filter(memory => !shown.has(memory.id))
+      .map(memory => ({ ...standingFactEntry({ id: memoryUuid(memory.id), content: memory.text }), id: memory.id }))
     for (const budget of BUDGET_TIERS) {
       const packed = packMemorySection({ budgetTokens: budget, cards: [], procedures: [],
-        thoughts: thoughtEntries, learned: learnedEntries })
+        thoughts: thoughtEntries, learned: learnedEntries, standing })
       const kept = [...packed.selected.thoughts, ...packed.selected.learned]
       out.push({ queryId: query.id, budget, tokens: packed.tokens, kept: kept.map(entry => entry.id),
         truncated: kept.filter(entry => entry.text.trim().length + (entry.reference?.length ?? 0) + 1
