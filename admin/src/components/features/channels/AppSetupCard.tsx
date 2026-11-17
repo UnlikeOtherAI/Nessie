@@ -257,12 +257,13 @@ export const AppSetupCardView = ({
       </div>
       {otherApps.length > 0 && !showOtherApps ? (
         <button
-          className="mt-2 text-xs font-semibold text-[color:var(--accent)] hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)]"
+          className="mt-2 text-[color:var(--accent)] hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)]"
           data-testid="app-setup-other-apps"
           onClick={(event) => { event.stopPropagation(); setShowOtherApps(true) }}
           type="button"
         >
-          {t('child.appSetup.otherApps')}
+          {/* A button inherits the body font, so the smaller size sits on the label. */}
+          <span className="text-xs font-semibold">{t('child.appSetup.otherApps')}</span>
         </button>
       ) : null}
       {/* What the app needs from the person comes after the app it is for. */}
