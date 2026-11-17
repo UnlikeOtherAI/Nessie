@@ -194,7 +194,8 @@ file is the rule**.
   the agent what the result is and what to do next. Nothing in the search reads
   the words of the query or a listing; the model judges them.
 - **Built-in apps list Nessie's own connectors.** Gmail, Google Calendar,
-  Google Meet and Outlook Mail are catalogue rows with `distribution: 'builtin'`
+  Google Meet, Google Drive, Google Docs, Google Sheets, Google Slides and
+  Outlook Mail are catalogue rows with `distribution: 'builtin'`
   and the `builtin` transport (`{ transport: 'builtin', integration }`), seeded
   from the one typed list in `api/src/db/builtin-apps.ts` by both seeds. Each
   is made by Nessie (`contentOrigin: 'nessie'`; the chip reads Built into
@@ -212,9 +213,9 @@ file is the rule**.
   `app_connect_request` that offers a built-in app never parks the run, because
   nothing on the Integrations page tells a waiting run when it is done; the
   result carries a `note` saying so. A product is listed only when its
-  connector does something for it today. Not listed, and why: Google Drive,
-  Docs, Sheets and Slides (no Drive or document scope or tool); Outlook
-  Calendar, Microsoft Teams, OneDrive, SharePoint and Excel (Microsoft is
+  connector does something for it today; the Google file products' tools and
+  scopes are in [Google Workspace](google-workspace.md#drive-docs-sheets-and-slides).
+  Not listed, and why: Outlook Calendar, Microsoft Teams, OneDrive, SharePoint and Excel (Microsoft is
   `Mail.Read` only, and a Teams meeting link reports not configured); Slack
   (messages are imported, but no tool, trigger or page reads them); WhatsApp
   Business (Clients shows it as not available yet); Twilio (Nessie's own

@@ -89,6 +89,33 @@ describe('google capability catalog', () => {
     assert.equal(capabilityIsGranted('gmail.compose', [...send.scopes]), false)
   })
 
+  it('keeps every Drive, Docs, Sheets and Slides capability on its own narrow scope', () => {
+    // A grant for one product never satisfies another: each tool asks for its
+    // own capability, and a person who granted Docs has not granted Drive.
+    const ids = ['drive.read', 'docs.read', 'docs.write', 'sheets.read', 'sheets.write', 'slides.read'] as const
+    for (const id of ids) {
+      const others = ids.filter((other) => other !== id).flatMap((other) => getGoogleCapability(other).scopes)
+      assert.equal(capabilityIsGranted(id, others), false, `${id} granted by another capability's scopes`)
+      assert.equal(capabilityIsGranted(id, [...getGoogleCapability(id).scopes]), true, id)
+    }
+    // Every existing Gmail, Calendar, Meet and Contacts scope grants none of them.
+    const existing = GOOGLE_CAPABILITIES.filter((capability) => !ids.includes(capability.id as never))
+      .flatMap((capability) => capability.scopes)
+    for (const id of ids) assert.equal(capabilityIsGranted(id, existing), false, id)
+  })
+
+  it("records each file capability's Google verification class", () => {
+    // drive.readonly is restricted (a CASA assessment for a public client);
+    // the Docs, Sheets and Slides scopes are sensitive.
+    assert.deepEqual(
+      ['drive.read', 'docs.read', 'docs.write', 'sheets.read', 'sheets.write', 'slides.read']
+        .map((id) => [id, getGoogleCapability(id as never).tier]),
+      [['drive.read', 'restricted'], ['docs.read', 'sensitive'], ['docs.write', 'sensitive'],
+        ['sheets.read', 'sensitive'], ['sheets.write', 'sensitive'], ['slides.read', 'sensitive']],
+    )
+    assert.deepEqual(getGoogleCapability('drive.read').scopes, ['https://www.googleapis.com/auth/drive.readonly'])
+  })
+
   it('rejects an unknown capability id', () => {
     assert.equal(GoogleCapabilityListSchema.safeParse(['nope']).success, false)
     assert.equal(GoogleCapabilityListSchema.safeParse([]).success, false)

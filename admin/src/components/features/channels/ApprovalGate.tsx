@@ -101,6 +101,9 @@ export const ApprovalGate = ({
   )
   const isTicketPublication = gate?.toolName === 'ticket_comment_add'
     && approval.data?.context?.['publicationPreview'] === true
+  // Server-set for a write whose details are the exact content being approved
+  // (a Google Doc's text, a Sheet's cells): shown open, never behind a toggle.
+  const isContentPreview = approval.data?.context?.['contentPreview'] === true
   const ticketDraft = useTicketPublicationDraft(isTicketPublication ? gate?.approvalId : undefined,
     Boolean(isTicketPublication && ['pending', 'approved'].includes(approval.data?.status ?? '')))
   const [readyFiles, setReadyFiles] = useState<{ approvalId?: string; ids: string[] }>({ ids: [] })
@@ -227,7 +230,14 @@ export const ApprovalGate = ({
           {t('child.approvalGate.boundaryPrompt')} {boundaryReason}
         </p>
       ) : null}
-      {details ? (
+      {details && isContentPreview ? (
+        <pre
+          className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded border border-[color:var(--sep)] bg-[color:var(--overlay-weak)] p-2 text-[11px] leading-4 text-[color:var(--tx2)]"
+          data-testid="approval-gate-content"
+        >
+          {details}
+        </pre>
+      ) : details ? (
         <div className="mt-2">
           <button
             className="text-[11px] font-semibold text-[color:var(--tx3)]"

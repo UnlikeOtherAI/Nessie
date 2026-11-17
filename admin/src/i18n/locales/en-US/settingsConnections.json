@@ -336,6 +336,30 @@
     "contacts.read": {
       "label": "Look up your contacts",
       "description": "Resolve a name you mention to an email address, from your contacts and your organization directory."
+    },
+    "drive.read": {
+      "label": "Find and read your Google Drive files",
+      "description": "Search your Drive, see file details and read the text of your files. Nothing in Drive is changed."
+    },
+    "docs.read": {
+      "label": "Read your Google Docs",
+      "description": "Read the text of a document you name or link to."
+    },
+    "docs.write": {
+      "label": "Create and add to your Google Docs",
+      "description": "Create documents and add text to them. This also grants reading your documents; Nessie asks you before each change."
+    },
+    "sheets.read": {
+      "label": "Read your Google Sheets",
+      "description": "Read cells and tabs in a spreadsheet you name or link to."
+    },
+    "sheets.write": {
+      "label": "Add and change rows in your Google Sheets",
+      "description": "Add rows to a spreadsheet and replace the values in a range. This also grants reading your spreadsheets; Nessie asks you before each change."
+    },
+    "slides.read": {
+      "label": "Read your Google Slides",
+      "description": "Read the text and speaker notes of a presentation you name or link to."
     }
   },
   "userTabs": {
@@ -747,7 +771,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "Your Google mail, calendar and Meet for the agents you talk to, with each capability granted separately.",
+        "about": "Your Google mail, calendar, Meet, Drive, Docs, Sheets, and Slides for the agents you talk to, with each capability granted separately.",
         "community": "The community Gmail app is also in All apps. You do not need it for a Google account connected here.",
         "company": "A shared inbox connects as a shared mailbox in Company connections.",
         "project": "Not offered: a Google account belongs to one person and is used only when they ask.",
@@ -813,7 +837,7 @@
     "back": "Back to Google",
     "grantAll": "Grant all permissions",
     "grantSelected": "Grant selected permissions",
-    "description": "Connect Gmail, Calendar, Meet and Contacts, and choose what Nessie may access.",
+    "description": "Connect Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets, and Slides, and choose what Nessie may access.",
     "localBlocks": "Permissions blocked in Nessie stay blocked after Google consent. Unblock them individually below.",
     "title": "Google"
   },

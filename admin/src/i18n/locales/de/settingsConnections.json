@@ -336,6 +336,30 @@
     "contacts.read": {
       "label": "Kontakte suchen",
       "description": "Einen erwähnten Namen mithilfe Ihrer Kontakte und des Organisationsverzeichnisses einer E-Mail-Adresse zuordnen."
+    },
+    "drive.read": {
+      "label": "Ihre Google Drive-Dateien finden und lesen",
+      "description": "Ihr Drive durchsuchen, Dateidetails ansehen und den Text Ihrer Dateien lesen. In Drive wird nichts geändert."
+    },
+    "docs.read": {
+      "label": "Ihre Google Docs lesen",
+      "description": "Den Text eines Dokuments lesen, das Sie nennen oder verlinken."
+    },
+    "docs.write": {
+      "label": "Google Docs erstellen und ergänzen",
+      "description": "Dokumente erstellen und Text hinzufügen. Dazu gehört auch das Lesen Ihrer Dokumente; Nessie fragt Sie vor jeder Änderung."
+    },
+    "sheets.read": {
+      "label": "Ihre Google Tabellen lesen",
+      "description": "Zellen und Tabellenblätter einer Tabelle lesen, die Sie nennen oder verlinken."
+    },
+    "sheets.write": {
+      "label": "Zeilen in Ihren Google Tabellen hinzufügen und ändern",
+      "description": "Zeilen zu einer Tabelle hinzufügen und die Werte in einem Bereich ersetzen. Dazu gehört auch das Lesen Ihrer Tabellen; Nessie fragt Sie vor jeder Änderung."
+    },
+    "slides.read": {
+      "label": "Ihre Google Präsentationen lesen",
+      "description": "Den Text und die Sprechernotizen einer Präsentation lesen, die Sie nennen oder verlinken."
     }
   },
   "userTabs": {
@@ -747,7 +771,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "Deine Google-Mail, dein Kalender und Meet für deine Agenten, mit einzeln erteilten Berechtigungen.",
+        "about": "Deine Google-Mail, dein Kalender, Meet, Drive, Docs, Tabellen und Präsentationen für deine Agenten, mit einzeln erteilten Berechtigungen.",
         "community": "Die Community-Gmail-App ist auch unter Alle Apps. Für ein hier verbundenes Google-Konto brauchst du sie nicht.",
         "company": "Ein gemeinsames Postfach wird unter Unternehmensverbindungen als freigegebenes Postfach verbunden.",
         "project": "Nicht verfügbar: Ein Google-Konto gehört einer Person und wird nur auf deren Anfrage genutzt.",
@@ -813,7 +837,7 @@
     "back": "Zurück zu Google",
     "grantAll": "Alle Berechtigungen erteilen",
     "grantSelected": "Ausgewählte Berechtigungen erteilen",
-    "description": "Verbinden Sie Gmail, Kalender, Meet und Kontakte und wählen Sie, worauf Nessie zugreifen darf.",
+    "description": "Verbinden Sie Gmail, Kalender, Meet, Kontakte, Drive, Docs, Tabellen und Präsentationen und wählen Sie, worauf Nessie zugreifen darf.",
     "localBlocks": "In Nessie gesperrte Berechtigungen bleiben nach der Google-Zustimmung gesperrt. Sie können sie unten einzeln freigeben.",
     "title": "Google"
   },

@@ -16,6 +16,7 @@ import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis
 import type { RunContext } from '../../src/run/execute/types.js'
 import { runAttachmentReadTool, runAttachmentUploadTool } from '../../src/run/pa-tools/attachments.js'
 import { runGmailAttachmentSaveTool } from '../../src/run/pa-tools/gmail-organise-tools.js'
+import { runGoogleDriveFileSaveTool } from '../../src/run/pa-tools/google-drive-tools.js'
 import { runSendMessageTool } from '../../src/run/pa-tools/message-delivery.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { buildPdf } from '../pdf-fixture.js'
@@ -284,6 +285,49 @@ withSeed('E1: a PDF receipt saved from the mailbox is its owner\'s file and read
   assert.match(readBack.outputPreview, /\n--- page 2 ---\nTotal GBP 42\.00 including VAT GBP 7\.00$/)
   // A read of the person's own file carries the person.
   assert.deepEqual(read.consumedSources?.list(), [{ scopeId: s.personId, scopeType: 'user' }])
+})
+
+withSeed('E1: a PDF saved from Google Drive is its owner\'s file and reads back through attachment_read', async (prisma, s) => {
+  const contract = buildPdf(['Supply contract 2027', 'Signed by both parties'])
+  const save = toolContext(prisma, s, { userId: s.personId, where: 'home' })
+  const requested: string[] = []
+
+  const saved = await runGoogleDriveFileSaveTool(save, { file: 'https://drive.google.com/file/d/1DriveFileContract/view' }, {
+    credentialFor: async (_context, capabilityId, userId) => {
+      assert.equal(capabilityId, 'drive.read')
+      assert.equal(userId, s.personId)
+      return { credential: { accessToken: 'access-token' }, ownerUserId: s.personId } as never
+    },
+    // Drive's documented answers: the file's details, then its bytes.
+    fetchImpl: async (url) => {
+      requested.push(new URL(url).searchParams.get('alt') ?? 'details')
+      if (new URL(url).searchParams.get('alt') === 'media') {
+        return { ok: true, status: 200, json: async () => ({}), text: async () => contract.toString('latin1'),
+          body: { getReader: () => {
+            let sent = false
+            return {
+              read: async () => {
+                if (sent) return { done: true }
+                sent = true
+                return { done: false, value: new Uint8Array(contract) }
+              },
+            }
+          } } }
+      }
+      const details = { capabilities: { canDownload: true }, id: '1DriveFileContract', mimeType: 'application/pdf',
+        name: 'Supply contract.pdf', size: String(contract.length) }
+      return { ok: true, status: 200, json: async () => details, text: async () => JSON.stringify(details) }
+    },
+  })
+
+  assert.deepEqual(requested, ['details', 'media'])
+  const stored = await prisma.attachment.findUniqueOrThrow({ where: { id: savedId(saved.outputPreview) } })
+  assert.equal(stored.uploaderId, s.personId, 'the Drive owner owns the saved file')
+  assert.equal(stored.filename, 'Supply contract.pdf')
+  assert.equal(stored.mime, 'application/pdf')
+  assert.deepEqual(save.consumedSources?.list(), [{ scopeId: s.personId, scopeType: 'user' }])
+  const readBack = await runAttachmentReadTool(toolContext(prisma, s, { userId: s.personId, where: 'home' }), { id: stored.id })
+  assert.match(readBack.outputPreview, /--- page 1 ---\nSupply contract 2027\n/)
 })
 
 withSeed('E1: an attachment id Gmail has since re-minted is still saved under the listed name', async (prisma, s) => {

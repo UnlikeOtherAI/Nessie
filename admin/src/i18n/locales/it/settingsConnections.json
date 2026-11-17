@@ -336,6 +336,30 @@
     "contacts.read": {
       "label": "Cercare i contatti",
       "description": "Associare un nome menzionato a un indirizzo email usando i tuoi contatti e la directory dell’organizzazione."
+    },
+    "drive.read": {
+      "label": "Trovare e leggere i tuoi file di Google Drive",
+      "description": "Cercare nel tuo Drive, vedere i dettagli dei file e leggerne il testo. In Drive non viene modificato nulla."
+    },
+    "docs.read": {
+      "label": "Leggere i tuoi Documenti Google",
+      "description": "Leggere il testo di un documento che nomini o di cui dai il link."
+    },
+    "docs.write": {
+      "label": "Creare Documenti Google e aggiungervi testo",
+      "description": "Creare documenti e aggiungervi testo. Questo permesso include anche la lettura dei tuoi documenti; Nessie ti chiede conferma prima di ogni modifica."
+    },
+    "sheets.read": {
+      "label": "Leggere i tuoi Fogli Google",
+      "description": "Leggere celle e schede di un foglio di calcolo che nomini o di cui dai il link."
+    },
+    "sheets.write": {
+      "label": "Aggiungere e modificare righe nei tuoi Fogli Google",
+      "description": "Aggiungere righe a un foglio di calcolo e sostituire i valori di un intervallo. Questo permesso include anche la lettura dei tuoi fogli; Nessie ti chiede conferma prima di ogni modifica."
+    },
+    "slides.read": {
+      "label": "Leggere le tue Presentazioni Google",
+      "description": "Leggere il testo e le note del relatore di una presentazione che nomini o di cui dai il link."
     }
   },
   "userTabs": {
@@ -747,7 +771,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "La tua posta, il calendario e Meet di Google per i tuoi agenti, con autorizzazioni concesse separatamente.",
+        "about": "La tua posta, il calendario, Meet, Drive, Documenti, Fogli e Presentazioni di Google per i tuoi agenti, con autorizzazioni concesse separatamente.",
         "community": "L’app Gmail della community è anche in Tutte le app. Non serve per un account Google collegato qui.",
         "company": "Una casella condivisa si collega come casella condivisa in Connessioni aziendali.",
         "project": "Non disponibile: un account Google appartiene a una persona e si usa solo su sua richiesta.",
@@ -813,7 +837,7 @@
     "back": "Torna a Google",
     "grantAll": "Concedi tutte le autorizzazioni",
     "grantSelected": "Concedi le autorizzazioni selezionate",
-    "description": "Collega Gmail, Calendar, Meet e Contatti e scegli a cosa può accedere Nessie.",
+    "description": "Collega Gmail, Calendar, Meet, Contatti, Drive, Documenti, Fogli e Presentazioni e scegli a cosa può accedere Nessie.",
     "localBlocks": "Le autorizzazioni bloccate in Nessie restano bloccate dopo il consenso Google. Sbloccale singolarmente qui sotto.",
     "title": "Google"
   },

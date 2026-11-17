@@ -10,9 +10,11 @@ import type { IntegrationSlug } from '@nessie/schemas'
  * with the `builtin` transport naming its Integrations page, and
  * `seed-apps.ts` gives it its listing. A product is here only when its
  * connector does something for that product now; the services that are not
- * (Google Drive, Docs, Sheets and Slides, Outlook Calendar, Teams, OneDrive,
- * SharePoint, Excel, Slack, WhatsApp Business and Twilio) are recorded with
- * their reasons in docs/standards/app-store.md.
+ * (Outlook Calendar, Teams, OneDrive, SharePoint, Excel, Slack, WhatsApp
+ * Business and Twilio) are recorded with their reasons in
+ * docs/standards/app-store.md.
+ *
+ * Each row is plain data, so it can move into a listing file unchanged.
  *
  * Copy follows the store's rule: what a person's agents can do, in plain
  * words, and nothing the connector does not do.
@@ -96,6 +98,85 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     secondaryCategories: ['productivity'],
     tags: ['video calls', 'meetings', 'meeting links'],
     aliases: ['google meet', 'meet', 'video call', 'meeting link', 'google workspace'],
+  },
+  {
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000105',
+    name: 'nessie-builtin-google-drive',
+    slug: 'google-drive',
+    displayName: 'Google Drive',
+    vendor: 'Google',
+    integration: 'google-workspace',
+    authMethod: 'oauth2',
+    shortDescription: 'Your agents search your Google Drive and read your files. They change nothing in Drive.',
+    longDescription: 'Connect your Google account on the Google Workspace page and allow Drive. The agents you talk '
+      + 'to can then search your Drive and shared drives, see a file\'s details and read the text of Google Docs, '
+      + 'Sheets, Slides and text files. They can save a PDF or an Office file into Nessie to read it. They do not '
+      + 'change, move, share or delete anything in Drive.\n\n'
+      + 'Your account is used only in your own conversations, when you ask.',
+    websiteUrl: 'https://drive.google.com',
+    primaryCategory: 'files_documents',
+    secondaryCategories: ['productivity'],
+    tags: ['files', 'search', 'documents', 'shared drives'],
+    aliases: ['google drive', 'drive', 'gdrive', 'my drive', 'shared drive', 'google workspace'],
+  },
+  {
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000106',
+    name: 'nessie-builtin-google-docs',
+    slug: 'google-docs',
+    displayName: 'Google Docs',
+    vendor: 'Google',
+    integration: 'google-workspace',
+    authMethod: 'oauth2',
+    shortDescription: 'Your agents read your Google Docs, create new ones and add to them. Nessie asks before each change.',
+    longDescription: 'Connect your Google account on the Google Workspace page and choose what agents may do. With '
+      + 'reading on, the agents you talk to can read a document you link to. With writing on, they create documents '
+      + 'in your Drive and add text to the end of one, and Nessie shows you the exact text and asks before each '
+      + 'change.\n\n'
+      + 'Your account is used only in your own conversations, when you ask.',
+    websiteUrl: 'https://docs.google.com',
+    primaryCategory: 'files_documents',
+    secondaryCategories: ['productivity'],
+    tags: ['documents', 'writing', 'proposals'],
+    aliases: ['google docs', 'docs', 'gdocs', 'google document', 'google workspace'],
+  },
+  {
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000107',
+    name: 'nessie-builtin-google-sheets',
+    slug: 'google-sheets',
+    displayName: 'Google Sheets',
+    vendor: 'Google',
+    integration: 'google-workspace',
+    authMethod: 'oauth2',
+    shortDescription: 'Your agents read your Google Sheets and add or change rows. Nessie asks before each change.',
+    longDescription: 'Connect your Google account on the Google Workspace page and choose what agents may do. With '
+      + 'reading on, the agents you talk to can list a spreadsheet\'s tabs and read its cells. With changes on, they '
+      + 'add rows to a table and replace the values in a range, and Nessie shows you every cell and asks before each '
+      + 'change.\n\n'
+      + 'Your account is used only in your own conversations, when you ask.',
+    websiteUrl: 'https://sheets.google.com',
+    primaryCategory: 'files_documents',
+    secondaryCategories: ['data_databases', 'productivity'],
+    tags: ['spreadsheets', 'tables', 'rows', 'reports'],
+    aliases: ['google sheets', 'sheets', 'gsheets', 'google spreadsheet', 'spreadsheet', 'google workspace'],
+  },
+  {
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000108',
+    name: 'nessie-builtin-google-slides',
+    slug: 'google-slides',
+    displayName: 'Google Slides',
+    vendor: 'Google',
+    integration: 'google-workspace',
+    authMethod: 'oauth2',
+    shortDescription: 'Your agents read the text and speaker notes of your Google Slides.',
+    longDescription: 'Connect your Google account on the Google Workspace page and allow Slides. The agents you talk '
+      + 'to can then read the text and speaker notes of each slide in a presentation you link to. They do not change '
+      + 'presentations.\n\n'
+      + 'Your account is used only in your own conversations, when you ask.',
+    websiteUrl: 'https://slides.google.com',
+    primaryCategory: 'files_documents',
+    secondaryCategories: ['productivity'],
+    tags: ['presentations', 'slides', 'decks'],
+    aliases: ['google slides', 'slides', 'gslides', 'presentation', 'deck', 'google workspace'],
   },
   {
     id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000104',
