@@ -15,6 +15,7 @@ import {
   useWriteScopedSetting,
 } from '../../../facades/settings/hooks'
 import { useAdministratorContacts } from '../../../facades/users/administrator-contacts'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { scopedSettingLockReason } from '../settings/ScopedSettingGate'
 import { PortraitRedrawOffer } from './PortraitRedrawOffer'
 import { PortraitStylePanel, type PortraitOrganisation } from './PortraitStylePanel'
@@ -34,21 +35,23 @@ const KEYS = [SETTING_KEYS.agentAvatarStyle]
  */
 export const AgentPortraitsSettings = () => {
   const canManage = useIsOrganizationAdmin()
+  // The session says at once whether there is a team; its name arrives with the team list.
+  const teamId = useAuthSession().me?.context.teamId ?? null
   const team = useSessionTeam()
   const contacts = useAdministratorContacts(!canManage)
-  const scope = team ? 'team' as const : 'organization' as const
-  const levelSettings = useScopedSettings(scope, KEYS, team?.id ?? null)
-  const organisationSettings = useScopedSettings('organization', canManage && team ? KEYS : [])
+  const scope = teamId ? 'team' as const : 'organization' as const
+  const levelSettings = useScopedSettings(scope, KEYS, teamId)
+  const organisationSettings = useScopedSettings('organization', canManage && teamId ? KEYS : [])
   const write = useWriteScopedSetting()
   const refreshRedraw = useRefreshPortraitRedraw()
   const startRedraw = useStartPortraitRedraw()
   const [started, setStarted] = useState<AgentPortraitRedrawStarted | null>(null)
   const [changed, setChanged] = useState(false)
-  const redraw = usePortraitRedrawSummary(team?.id ?? null, { enabled: canManage, polling: started !== null })
+  const redraw = usePortraitRedrawSummary(teamId, { enabled: canManage, polling: started !== null })
 
   const setting = settingFor(levelSettings.data, SETTING_KEYS.agentAvatarStyle)
   const organisationSetting = settingFor(organisationSettings.data, SETTING_KEYS.agentAvatarStyle)
-  const organisation: PortraitOrganisation | null = canManage && team && organisationSetting
+  const organisation: PortraitOrganisation | null = canManage && teamId && organisationSetting
     ? { locked: organisationSetting.lockedHere, style: ownPortraitStyle(organisationSetting, 'organization') }
     : null
 
@@ -69,7 +72,7 @@ export const AgentPortraitsSettings = () => {
       key: SETTING_KEYS.agentAvatarStyle,
       locked: setting?.lockedHere ?? false,
       scope,
-      teamId: team?.id ?? null,
+      teamId,
       value: style,
     })
     await afterStyleChange()
@@ -95,11 +98,11 @@ export const AgentPortraitsSettings = () => {
         lockReason: scopedSettingLockReason(setting),
         setAt: setting?.setAtScope ?? null,
         style: portraitStyleInForce(setting),
-        teamName: team?.name ?? null,
       } : null}
       onLevelChange={changeLevel}
       onOrganisationChange={changeOrganisation}
       organisation={organisation}
+      owner={teamId ? { kind: 'team', name: team?.name ?? null } : { kind: 'organisation' }}
       redraw={(
         <PortraitRedrawOffer
           announce={changed}

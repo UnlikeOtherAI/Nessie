@@ -31,9 +31,10 @@ export type PortraitLevel = {
   setAt: SettingScope | null
   /** The style in force here. */
   style: AgentAvatarStyle
-  /** The working team's name; null when the picker is the organisation's own. */
-  teamName: string | null
 }
+
+/** Whose style the picker changes: the working team's, named once its name is known, or the organisation's. */
+export type PortraitOwner = { kind: 'organisation' } | { kind: 'team'; name: string | null }
 
 /** What the organisation holds above the team: its own style, if it chose one, and its lock. */
 export type PortraitOrganisation = { locked: boolean; style: AgentAvatarStyle | null }
@@ -51,6 +52,7 @@ export type PortraitStylePanelProps = {
   onOrganisationChange: (next: PortraitOrganisation) => Promise<unknown>
   /** Present for an owner or admin working in a team: the organisation's level, beside the team's. */
   organisation: PortraitOrganisation | null
+  owner: PortraitOwner
   /** The offer to redraw existing portraits, drawn under the style it follows. */
   redraw?: ReactNode
 }
@@ -79,7 +81,7 @@ const customWords = (style: AgentAvatarStyle): string => (style.preset === 'cust
  * whom to ask.
  */
 export const PortraitStylePanel = ({
-  canManage, contacts, failed, level, onLevelChange, onOrganisationChange, organisation, redraw,
+  canManage, contacts, failed, level, onLevelChange, onOrganisationChange, organisation, owner, redraw,
 }: PortraitStylePanelProps) => {
   const { t } = useTranslation('settings')
   const style = level?.style ?? null
@@ -123,13 +125,14 @@ export const PortraitStylePanel = ({
       return
     }
     setCustomOpen(false)
-    if (style?.preset !== choice || level?.setAt !== (level?.teamName === null ? 'organization' : 'team')) {
+    if (style?.preset !== choice || level?.setAt !== (owner.kind === 'team' ? 'team' : 'organization')) {
       autosave.save({ level: { choice, custom: '' } })
     }
   }
 
-  const inherits = level?.teamName != null && level.setAt === 'organization'
-  const canFollow = canManage && level?.teamName != null && level.setAt === 'team'
+  const teamName = owner.kind === 'team' ? owner.name : null
+  const inherits = owner.kind === 'team' && level?.setAt === 'organization'
+  const canFollow = canManage && owner.kind === 'team' && level?.setAt === 'team'
     && level.lockReason === null && organisation?.style != null
   const reader = canManage ? null : (
     <AdministratorContact names={contacts} what={t('portraits.readerOnly')} />
@@ -139,13 +142,13 @@ export const PortraitStylePanel = ({
     <div className="settings-content-stack">
       <SettingsGroup description={t('portraits.description')} title={t('portraits.title')}>
         <SettingsRow
-          description={level?.teamName != null
-            ? t(inherits ? 'portraits.teamInherits' : 'portraits.teamDescription', { team: level.teamName })
-            : t('portraits.organisationDescription')}
+          description={owner.kind === 'organisation'
+            ? t('portraits.organisationDescription')
+            : teamName ? t(inherits ? 'portraits.teamInherits' : 'portraits.teamDescription', { team: teamName }) : undefined}
           layout="stacked"
-          title={level?.teamName != null
-            ? t('portraits.teamTitle', { team: level.teamName })
-            : t('portraits.organisationOnlyTitle')}
+          title={owner.kind === 'organisation'
+            ? t('portraits.organisationOnlyTitle')
+            : teamName ? t('portraits.teamTitle', { team: teamName }) : t('portraits.choose')}
         >
           {failed ? (
             <Notice role="alert" tone="danger">{t('portraits.loadFailed')}</Notice>
