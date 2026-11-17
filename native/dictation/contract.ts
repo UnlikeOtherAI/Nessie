@@ -4,6 +4,8 @@ export type DictationStatus = {
   downloadedBytes: number
   totalBytes: number
   enabled: boolean
+  /** Desktop-only first-use choice. Older wrappers and phones omit it. */
+  systemWide?: boolean | null
   error: string | null
   serviceUrl: string | null
 }
@@ -26,6 +28,7 @@ export const isDictationStatus = (value: unknown): value is DictationStatus => {
   const status = value as Record<string, unknown>
   return ['missing', 'downloading', 'checking', 'ready', 'error', 'unsupported'].includes(String(status.phase))
     && typeof status.enabled === 'boolean'
+    && (status.systemWide === undefined || status.systemWide === null || typeof status.systemWide === 'boolean')
     && typeof status.downloadedBytes === 'number' && Number.isFinite(status.downloadedBytes)
     && typeof status.totalBytes === 'number' && Number.isFinite(status.totalBytes)
     && status.downloadedBytes >= 0 && status.totalBytes > 0 && status.downloadedBytes <= status.totalBytes

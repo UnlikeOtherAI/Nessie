@@ -44,6 +44,25 @@ try {
     const open = async (state, pageName = 'dictation') => page.goto(
       `${ADMIN_URL}/e2e/models-home/index.html?page=${pageName}&dictation=${state}&help=0&desktop=${width === 1280 ? 1 : 0}`,
     )
+    if (width === 1280) {
+      await page.addInitScript(() => {
+        const getUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices)
+        navigator.mediaDevices.getUserMedia = (...args) => {
+          document.documentElement.dataset.micStarted = '1'
+          return getUserMedia(...args)
+        }
+      })
+      await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?page=dictation&dictation=ready&systemWide=ask&desktop=1&help=0`)
+      await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
+      await page.waitForFunction(() => document.documentElement.dataset.dictationOpened === '1')
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.micStarted), undefined)
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.sampleCount), undefined)
+      await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?page=dictation&dictation=ready&systemWide=off&desktop=1&help=0`)
+      await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
+      await page.getByRole('button', { name: 'Stop and transcribe voice recording', exact: true }).waitFor()
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.dictationOpened), undefined)
+      await page.getByRole('button', { name: 'Cancel voice recording', exact: true }).click()
+    }
     await open('missing')
     await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
     const dialog = page.getByRole('dialog')

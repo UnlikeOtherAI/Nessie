@@ -11,6 +11,8 @@ mod lan;
 mod local_api;
 #[cfg(feature = "capture")]
 pub mod insertion;
+#[cfg(feature = "capture")]
+pub mod modifier_shortcut;
 mod model;
 mod resume;
 pub mod segment;

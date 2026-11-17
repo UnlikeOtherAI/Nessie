@@ -12,7 +12,11 @@ pub async fn desktop_dictation(
     let dictation = app.state::<crate::dictation_native::NativeDictation>().model(&app)?;
     tauri::async_runtime::spawn_blocking(move || -> Result<Value, String> {
         let status = match action.as_str() {
-            "status" => dictation.status(),
+            "status" => {
+                let mut status = serde_json::to_value(dictation.status()).map_err(|_| "runtime")?;
+                status["systemWide"] = dictation.settings()?["systemWide"].clone();
+                return Ok(status);
+            }
             "download" => dictation.download()?,
             "service" => dictation.set_local_api(enabled.ok_or("request")?)?,
             "serviceKey" => dictation.renew_local_api_key()?,
