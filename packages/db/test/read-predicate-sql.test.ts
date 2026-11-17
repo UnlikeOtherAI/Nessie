@@ -41,6 +41,6 @@ test('what the compiler cannot express fails closed', () => {
   refuse({ members: { some: { userId: USER }, userId: USER } }, /UNSUPPORTED_READ_RELATION_FILTER/)
   refuse({ members: { every: null } }, /UNSUPPORTED_READ_RELATION_FILTER|INVALID_AGENT_LIST_PREDICATE/)
   refuse({ members: { all: { userId: USER } } }, /UNKNOWN_AGENT_LIST_FIELD:ChannelMember\.all/)
-  refuse({ name: { startsWith: 'a' } }, /UNSUPPORTED_AGENT_LIST_OPERATOR:startsWith/)
+  refuse({ slug: { startsWith: 'a' } }, /UNSUPPORTED_AGENT_LIST_OPERATOR:startsWith/)
   refuse({ nothingLikeThis: 1 }, /UNKNOWN_AGENT_LIST_FIELD:Channel\.nothingLikeThis/)
 })
