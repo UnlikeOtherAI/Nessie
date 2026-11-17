@@ -124,6 +124,23 @@
       "<strong>Aufgaben</strong> listet die Zusagen auf, die Ihr Team einem Kunden gemacht hat: am Freitag zurückrufen, das Angebot senden. Fügen Sie eine aus dem Datensatz einer Person oder eines Unternehmens mit <strong>Nächste Schritte</strong> oder <strong>Nachfassen hinzufügen</strong> hinzu. Filtern Sie nach <strong>Zugewiesen an</strong> und <strong>Anzeigen</strong> – <strong>Offen</strong>, <strong>Überfällig</strong> oder <strong>Verlauf</strong> – und öffnen Sie eine Aufgabe, um sie <strong>als erledigt markieren</strong>, ein neues Datum zu wählen oder eine Erinnerung zu setzen."
     ]
   },
+  "tickets": {
+    "title": "Eine Unterhaltung in ein Ticket umwandeln",
+    "text": [
+      "Wenn ein Kunde einen Fehler meldet oder etwas wünscht, das Ihre Entwickler bauen müssen, erstellen Sie direkt aus der Unterhaltung ein Ticket. Nessie entwirft es aus dem, was der Kunde geschrieben hat, im Stil und in der Sprache der letzten Tickets auf dem Board. Sie prüfen es, bevor etwas angelegt wird."
+    ],
+    "steps": [
+      "Drücken Sie in der Unterhaltung auf <strong>Weitere Aktionen</strong> und wählen Sie <strong>Ticket erstellen</strong>. Um von einer einzelnen Nachricht auszugehen, öffnen Sie das Menü dieser Nachricht und wählen Sie <strong>Ticket aus dieser Nachricht erstellen</strong>.",
+      "Das Ticket öffnet sich im Projekt und Board, die Sie zuletzt verwendet haben, mit ausgefülltem Titel, Zusammenfassung, Beschreibung, Typ und Priorität. Gehört es auf ein anderes Board, wählen Sie dieses und drücken Sie <strong>Neu entwerfen</strong>.",
+      "Markieren Sie die Dateien aus der Unterhaltung, die zum Ticket gehören sollen, etwa Screenshots. Die Zeile darunter zeigt, wer das Ticket lesen kann.",
+      "Ändern Sie, was Sie möchten, und drücken Sie <strong>Aufgabe erstellen</strong>."
+    ],
+    "after": [
+      "Das Ticket zeigt <strong>Aus einer Unterhaltung in Klienten erstellt</strong> und für Berechtigte <strong>Unterhaltung öffnen</strong>. Die Unterhaltung listet ihre Tickets unter ihrer Kopfzeile auf.",
+      "Markierte Dateien werden in das Ticket kopiert. Alle, die das Projekt öffnen können, sehen das Ticket und diese Dateien, auch ohne Zugriff auf die Unterhaltung.",
+      "Wenn der KI-Entwurf nicht verfügbar ist oder Ihr Team keine Guthaben mehr hat, schreiben Sie das Ticket selbst im selben Dialog. Das Erstellen kostet nichts."
+    ]
+  },
   "words": {
     "title": "Was die Begriffe bedeuten",
     "terms": [

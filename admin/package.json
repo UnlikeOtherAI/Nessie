@@ -182,6 +182,7 @@
     "test:e2e:native-swipe-race": "node e2e/navigation/native-swipe-race.mjs",
     "test:e2e:clients-email-review": "node e2e/comms/clients-email-review.mjs",
     "test:e2e:clients-translation": "node e2e/comms/clients-translation.mjs",
+    "test:e2e:clients-tickets": "node e2e/comms/conversation-tickets.mjs",
     "test:e2e:comms-senders": "node e2e/comms/sender-inbox.mjs",
     "test:e2e:comms-unreplied": "node e2e/comms/unreplied-inbox.mjs",
     "test:e2e:comms": "node e2e/comms/run.mjs",

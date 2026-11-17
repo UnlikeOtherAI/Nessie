@@ -124,6 +124,23 @@
       "<strong>Tugas</strong> mencantumkan tindakan yang dijanjikan tim Anda kepada pelanggan: menelepon kembali hari Jumat, mengirim penawaran. Tambahkan dari catatan orang atau bisnis dengan <strong>Langkah berikutnya</strong> atau <strong>Tambah tindak lanjut</strong>. Filter dengan <strong>Ditugaskan kepada</strong> dan <strong>Tampilkan</strong> — <strong>Terbuka</strong>, <strong>Terlambat</strong>, atau <strong>Riwayat</strong> — dan buka sebuah tugas untuk <strong>Tandai selesai</strong>, memilih tanggal baru, atau mengatur pengingat."
     ]
   },
+  "tickets": {
+    "title": "Ubah percakapan menjadi tiket",
+    "text": [
+      "Ketika pelanggan melaporkan bug atau meminta sesuatu yang perlu dibangun tim pengembang Anda, buat tiket langsung dari percakapan. Nessie menyusun drafnya dari apa yang ditulis pelanggan, dengan gaya dan bahasa tiket terbaru di papan, dan Anda meninjaunya sebelum apa pun dibuat."
+    ],
+    "steps": [
+      "Dalam percakapan, tekan <strong>Lainnya</strong> lalu pilih <strong>Buat tiket</strong>. Untuk memulai dari satu pesan, buka menu pesan itu dan pilih <strong>Buat tiket dari pesan ini</strong>.",
+      "Tiket akan terbuka di proyek dan papan yang terakhir Anda gunakan, dengan judul, ringkasan, deskripsi, jenis, dan prioritas sudah terisi. Jika tiket seharusnya ada di papan lain, pilih papan itu lalu tekan <strong>Susun ulang</strong>.",
+      "Centang file dari percakapan yang harus disertakan dengan tiket, misalnya tangkapan layar. Baris di bawahnya menunjukkan siapa yang bisa membaca tiket.",
+      "Ubah apa saja yang Anda mau, lalu tekan <strong>Buat tugas</strong>."
+    ],
+    "after": [
+      "Tiket menampilkan <strong>Dibuat dari percakapan Clients</strong>, dengan <strong>Buka percakapan</strong> untuk orang yang bisa membacanya. Percakapan mencantumkan tiketnya di bawah judulnya.",
+      "File yang dicentang disalin ke dalam tiket. Semua orang yang bisa membuka proyek dapat membaca tiket dan file tersebut, bahkan tanpa akses ke percakapan.",
+      "Jika draf AI tidak tersedia atau tim Anda sudah kehabisan kredit, tulis tiketnya sendiri di dialog yang sama. Membuatnya tidak dikenai biaya."
+    ]
+  },
   "words": {
     "title": "Arti kata-katanya",
     "terms": [

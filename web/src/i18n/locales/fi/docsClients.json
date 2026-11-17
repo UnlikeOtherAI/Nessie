@@ -124,6 +124,23 @@
       "<strong>Tehtävät</strong> listaa toimet, jotka tiimisi lupasi asiakkaalle: soita takaisin perjantaina, lähetä tarjous. Lisää tehtävä henkilön tai yrityksen tietueelta kohdilla <strong>Seuraavat askeleet</strong> tai <strong>Lisää seuranta</strong>. Suodata kohdalla <strong>Vastuuhenkilö</strong> ja <strong>Näytä</strong> — <strong>Avoimet</strong>, <strong>Myöhässä</strong> tai <strong>Historia</strong> — ja avaa tehtävä merkitäksesi sen <strong>Valmiiksi</strong>, valitaksesi uuden päivämäärän tai asettaaksesi muistutuksen."
     ]
   },
+  "tickets": {
+    "title": "Keskustelun muuttaminen tiketiksi",
+    "text": [
+      "Kun asiakas ilmoittaa virheestä tai pyytää jotain, minkä kehittäjät tarvitsevat, luo tiketti suoraan keskustelusta. Nessie laatii sen asiakkaan kirjoituksen pohjalta taulun viimeaikaisten tikettien tyyliin ja kielellä, ja tarkistat sen ennen kuin mitään luodaan."
+    ],
+    "steps": [
+      "Paina keskustelussa <strong>Lisää</strong> ja valitse <strong>Luo tiketti</strong>. Jos haluat aloittaa yhdestä viestistä, avaa viestin valikko ja valitse <strong>Luo tiketti tästä viestistä</strong>.",
+      "Tiketti avautuu viimeksi käyttämässäsi projektissa ja taulussa. Otsikko, yhteenveto, kuvaus, tyyppi ja prioriteetti on täytetty. Jos tiketin kuuluu toiselle taululle, valitse se taulu ja paina <strong>Luonnostele uudelleen</strong>.",
+      "Valitse keskustelun tiedostot, jotka kuuluvat tikettiin, esimerkiksi kuvakaappaukset. Tiedostojen alla oleva rivi kertoo, ketkä voivat lukea tiketin.",
+      "Muuta mitä haluat ja paina <strong>Luo tehtävä</strong>."
+    ],
+    "after": [
+      "Tiketissä näkyy <strong>Luotu Clients-keskustelusta</strong>, ja niille, jotka voivat lukea keskustelun, myös <strong>Avaa keskustelu</strong>. Keskustelu listaa tikettinsä otsikkonsa alla.",
+      "Valitut tiedostot kopioidaan tikettiin. Kaikki, jotka voivat avata projektin, voivat lukea tiketin ja nämä tiedostot, vaikka heillä ei olisi pääsyä keskusteluun.",
+      "Jos tekoälyluonnos ei ole käytettävissä tai tiimilläsi ei ole krediittejä jäljellä, kirjoita tiketti itse samaan dialogiin. Luominen ei maksa mitään."
+    ]
+  },
   "words": {
     "title": "Mitä sanat tarkoittavat",
     "terms": [
