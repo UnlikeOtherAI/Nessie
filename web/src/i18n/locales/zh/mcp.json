@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "官方连接器",
-    "intro": "Nessie 为部分服务提供官方连接器。你可以在 <strong>Apps</strong> 中查找和管理它们；这些步骤涵盖 Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk 和 Telegram。",
+    "intro": "Nessie 为部分服务提供官方连接器。你可以在 <strong>Apps</strong> 中查找和管理它们；这些步骤涵盖 Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR 和 LinkedIn。",
     "odoo": {
       "heading": "Odoo",
       "purpose": "连接 Odoo 账号后，代理可以读取联系人、产品和销售订单等记录。此连接为只读，访问权限遵循 Odoo 账号的权限设置。",
@@ -219,6 +219,110 @@
         "Nessie 会向 Telegram 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
       ],
       "goodToKnow": "代理在发送消息前会在对话中询问你，在你批准之前不会发送任何内容。Telegram 会保留机器人的更新 24 小时，读取它们不会将其标记为已处理。机器人令牌是个人的：在项目或频道连接中，每个人添加自己的令牌。只在隐藏输入的表单中输入令牌，切勿在对话中输入。"
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "连接 WordPress.com，让代理可以阅读你网站的文章和页面、撰写新草稿并发布草稿。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 WordPress.com。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "使用管理该网站的 WordPress.com 账号登录。通过 Jetpack 连接到 WordPress.com 的网站也可以；没有 Jetpack 的自托管网站不行。",
+      "steps": [
+        "选择 <strong>Connect WordPress.com</strong>。",
+        "在打开的窗口中登录并允许访问。回到 Nessie 后，连接即可使用。"
+      ],
+      "goodToKnow": "草稿在发布前没有人能看到，所以代理可以不经询问保存草稿。发布前它会在对话中询问你，在你批准之前不会发布任何内容。"
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "连接 WooCommerce 商店，让代理可以阅读订单及其备注、商品和客户，并为订单添加备注。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 WooCommerce。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 WordPress 中打开你的用户资料并创建一个应用程序密码。准备好商店域名（例如 shop.example.com）和你的 WordPress 用户名。代理以该用户的权限工作。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "输入 <strong>Store domain</strong> 和 <strong>WooCommerce user name</strong>。将应用程序密码粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 WooCommerce 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在添加备注前会在对话中询问你，在你批准之前不会添加任何内容。给客户的备注由 WooCommerce 通过电子邮件发送给客户。密码是个人的：在项目或频道连接中，每个人添加自己的密码。"
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "连接 Shopify 商店，让代理可以阅读订单、商品和客户，并替换订单的备注。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Shopify。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "准备好商店的子域名：.myshopify.com 之前的部分。在 Nessie 拥有自己的 Shopify 应用之前，店主需在 Shopify Dev Dashboard 中使用 Nessie 显示的重定向地址创建一个应用，并在代理于对话中提供 Shopify 时输入该应用的客户端 ID 和密钥。",
+      "steps": [
+        "输入<strong>Shopify subdomain</strong>，然后选择<strong>Connect Shopify</strong>。",
+        "在打开的窗口中登录并允许访问。回到 Nessie 后，连接即可使用。"
+      ],
+      "goodToKnow": "代理在更改订单备注前会在对话中询问你，在你批准之前不会有任何更改。新备注会替换旧备注。"
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "连接 Square，让代理可以阅读你的门店、付款、订单、客户和发票，创建订单并为其准备发票草稿。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Square。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Square Developer Console 中打开你的应用程序，选择 Production，然后复制其访问令牌。该令牌可以访问你的整个 Square 账号。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "将密钥粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Square 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在创建订单前会在对话中询问你。它可以不经询问准备发票草稿，因为在你于 Square 中发布发票之前，Square 不会向客户发送任何内容。令牌是个人的：在项目或频道连接中，每个人添加自己的令牌。"
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "连接 QuickBooks Online，让代理可以查找客户、发票、供应商账单和其他记录，运行损益表、资产负债表和现金流量表，并创建发票。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 QuickBooks Online。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "准备好你的 QuickBooks 公司 ID；QuickBooks 会在公司的账号设置中显示它。在 Nessie 拥有自己的 Intuit 应用之前，请使用 Intuit Developer 门户中的应用，并使用 Nessie 显示的重定向地址。",
+      "steps": [
+        "输入 <strong>QuickBooks Online company ID</strong>，然后选择 <strong>Connect QuickBooks Online</strong>。",
+        "在打开的窗口中登录并允许访问。回到 Nessie 后，连接即可使用。"
+      ],
+      "goodToKnow": "QuickBooks 没有发票草稿，因此获批的发票会直接进入你的账簿。代理在创建发票前会在对话中询问你，Nessie 也从不通过电子邮件发送发票。"
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "连接 Mailchimp，让代理可以阅读你的受众、联系人和营销活动结果，并将联系人添加到受众。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Mailchimp。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Mailchimp 账号的 API Keys 部分创建一个 API 密钥。该密钥可以访问你的整个 Mailchimp 账号。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "将密钥粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Mailchimp 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在添加联系人前会在对话中询问你，在你批准之前不会添加任何内容。以 pending 状态添加的联系人会收到 Mailchimp 的确认邮件。密钥是个人的：在项目或频道连接中，每个人添加自己的密钥。"
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "连接 Vercel，让代理可以阅读你的团队、项目、部署和构建日志，并重新部署已有的部署。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Vercel。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Vercel 账号设置中创建一个访问令牌，并让它可以访问代理需要查看的团队。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "将密钥粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Vercel 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在重新部署前会在对话中询问你，在你批准之前不会构建任何内容。重新部署到生产环境会改变访客看到的内容。令牌是个人的：在项目或频道连接中，每个人添加自己的令牌。"
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "连接 BambooHR，让代理可以阅读公司员工名录、员工信息、休假申请以及谁不在岗。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 BambooHR。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "准备好公司域名：BambooHR 地址中 .bamboohr.com 之前的部分。要创建 API 密钥，请在 BambooHR 中选择你的名字，然后选择 API Keys。代理只能看到该用户可以看到的内容。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "输入<strong>BambooHR subdomain</strong>。将密钥粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 BambooHR 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "该连接只读：代理无法在 BambooHR 中更改任何内容。密钥是个人的：在项目或频道连接中，每个人添加自己的密钥。"
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "连接 LinkedIn，让代理可以阅读你管理的公司主页及其帖子，并发布帖子。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 LinkedIn。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "使用管理这些主页的 LinkedIn 账号登录。LinkedIn 必须先批准 Nessie 登录所用的应用，才允许访问主页；在此之前，LinkedIn 会拒绝登录。",
+      "steps": [
+        "选择 <strong>Connect LinkedIn</strong>。",
+        "在打开的窗口中登录并允许访问。回到 Nessie 后，连接即可使用。"
+      ],
+      "goodToKnow": "代理在发布帖子前会在对话中询问你，在你批准之前不会发布任何内容。LinkedIn 没有草稿，因此获批的帖子会立即公开。"
     }
   }
 }

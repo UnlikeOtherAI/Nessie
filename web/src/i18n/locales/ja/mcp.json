@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "公式コネクタ",
-    "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram の手順を説明します。",
+    "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR、LinkedIn の手順を説明します。",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo アカウントを接続すると、エージェントは連絡先、商品、販売注文などのレコードを読み取れます。接続は読み取り専用で、アクセス範囲は Odoo アカウントの権限に従います。",
@@ -219,6 +219,110 @@
         "Nessie は Telegram へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
       ],
       "goodToKnow": "エージェントはメッセージを送る前に会話であなたに確認し、承認するまで何も送信されません。Telegram はボットの更新を 24 時間保持し、読んでも処理済みにはなりません。ボットのトークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。トークンはマスクされたフォームにだけ入力し、会話には決して入力しないでください。"
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "WordPress.com を接続すると、エージェントがサイトの投稿と固定ページを読み、新しい下書きを書き、下書きを公開できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで WordPress.com を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "サイトを管理している WordPress.com アカウントでサインインします。Jetpack で WordPress.com に接続したサイトも使えます。Jetpack のないセルフホストのサイトは使えません。",
+      "steps": [
+        "<strong>Connect WordPress.com</strong> を選択します。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "下書きは公開されるまで誰にも見えないため、エージェントは確認なしで下書きを保存できます。公開する前には会話であなたに確認し、承認するまで何も公開されません。"
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "WooCommerce ストアを接続すると、エージェントが注文とそのメモ、商品、顧客を読み、注文にメモを追加できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで WooCommerce を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "WordPress で自分のユーザープロフィールを開き、アプリケーションパスワードを作成します。shop.example.com のようなストアのドメインと、WordPress のユーザー名を用意します。エージェントはそのユーザーの権限で動作します。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "<strong>Store domain</strong> と <strong>WooCommerce user name</strong> を入力します。アプリケーションパスワードを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選択します。",
+        "Nessie は WooCommerce へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントはメモを追加する前に会話であなたに確認し、承認するまで何も追加されません。顧客向けのメモは WooCommerce が顧客にメールで送ります。パスワードは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のパスワードを追加します。"
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Shopify ストアを接続すると、エージェントが注文、商品、顧客を読み、注文のメモを置き換えられます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Shopify を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "ストアのサブドメイン（.myshopify.com の前の部分）を用意します。Nessie 独自の Shopify アプリができるまでは、ストアのオーナーが Nessie の表示するリダイレクトアドレスで Shopify Dev Dashboard にアプリを作成し、エージェントが会話で Shopify を提案したときにそのクライアント ID とシークレットを入力します。",
+      "steps": [
+        "<strong>Shopify subdomain</strong> を入力し、<strong>Connect Shopify</strong> を選びます。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "エージェントは注文のメモを変更する前に会話であなたに確認し、承認するまで何も変わりません。新しいメモは古いメモを置き換えます。"
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Square を接続すると、エージェントが拠点、支払い、注文、顧客、請求書を読み、注文を作成してその請求書の下書きを作れます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Square を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Square Developer Console でアプリケーションを開き、Production を選び、アクセストークンをコピーします。このトークンは Square アカウント全体にアクセスできます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Square へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは注文を作成する前に会話であなたに確認します。請求書の下書きは確認なしで作れます。Square で請求書を公開するまで、Square は顧客に何も送らないためです。トークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。"
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "QuickBooks Online を接続すると、エージェントが顧客、請求書、仕入請求書などの記録を調べ、損益計算書、貸借対照表、キャッシュフロー計算書を実行し、請求書を作成できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで QuickBooks Online を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "QuickBooks の会社 ID を用意します。QuickBooks では会社のアカウント設定に表示されます。Nessie 独自の Intuit アプリができるまでは、Nessie の表示するリダイレクトアドレスで Intuit Developer ポータルのアプリを使います。",
+      "steps": [
+        "<strong>QuickBooks Online company ID</strong> を入力し、<strong>Connect QuickBooks Online</strong> を選択します。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "QuickBooks には請求書の下書きがないため、承認した請求書はすぐに帳簿に入ります。エージェントは作成前に会話であなたに確認し、Nessie が請求書をメールで送ることはありません。"
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Mailchimp を接続すると、エージェントがオーディエンス、連絡先、キャンペーンの結果を読み、オーディエンスに連絡先を追加できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Mailchimp を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Mailchimp アカウントの API Keys セクションで API キーを作成します。このキーは Mailchimp アカウント全体にアクセスできます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Mailchimp へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは連絡先を追加する前に会話であなたに確認し、承認するまで何も追加されません。pending として追加された連絡先には、確認のため Mailchimp からメールが届きます。キーは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のキーを追加します。"
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Vercel を接続すると、エージェントがチーム、プロジェクト、デプロイ、ビルドログを読み、既存のデプロイを再デプロイできます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Vercel を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Vercel のアカウント設定で、エージェントに見せるチームにアクセスできるアクセストークンを作成します。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Vercel へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは再デプロイの前に会話であなたに確認し、承認するまで何もビルドされません。本番への再デプロイは訪問者が見る内容を変えます。トークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。"
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "BambooHR を接続すると、エージェントが社員名簿、社員の情報、休暇申請、不在者を読めます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで BambooHR を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "会社のドメイン（BambooHR のアドレスで .bamboohr.com の前の部分）を用意します。API キーを作成するには、BambooHR で自分の名前を選び、API Keys を選択します。エージェントには、そのユーザーが見られるものだけが見えます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "<strong>BambooHR subdomain</strong> を入力します。キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は BambooHR へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "この接続は読み取り専用です。エージェントは BambooHR で何も変更できません。キーは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のキーを追加します。"
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "LinkedIn を接続すると、エージェントがあなたの管理する会社ページとその投稿を読み、投稿を公開できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで LinkedIn を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "ページを管理している LinkedIn アカウントでサインインします。LinkedIn がページへのアクセスを許可するには、Nessie がサインインに使うアプリを LinkedIn が承認している必要があります。それまでは LinkedIn がサインインを拒否します。",
+      "steps": [
+        "<strong>Connect LinkedIn</strong> を選択します。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "エージェントは投稿を公開する前に会話であなたに確認し、承認するまで何も投稿されません。LinkedIn には下書きがないため、承認した投稿はすぐに公開されます。"
     }
   }
 }

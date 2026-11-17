@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "الموصّلات الرسمية",
-    "intro": "توفّر Nessie موصلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتغطي هذه الخطوات Odoo وGoogle Analytics وBrave Search وDiscord وFreshdesk وZendesk وTelegram.",
+    "intro": "توفّر Nessie موصلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتغطي هذه الخطوات Odoo وGoogle Analytics وBrave Search وDiscord وFreshdesk وZendesk وTelegram وWordPress.com وWooCommerce وShopify وSquare وQuickBooks Online وMailchimp وVercel وBambooHR وLinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "اربط حساب Odoo لكي يتمكن الوكيل من قراءة سجلات مثل جهات الاتصال والمنتجات وأوامر البيع. الاتصال للقراءة فقط، ويخضع الوصول لصلاحيات حساب Odoo.",
@@ -219,6 +219,110 @@
         "تتحقق Nessie من المفتاح بطلب واحد إلى Telegram. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
       ],
       "goodToKnow": "قبل أن يرسل الوكيل رسالة، يسألك في المحادثة، ولا يُرسل شيء حتى توافق. يحتفظ Telegram بتحديثات البوت 24 ساعة، وقراءتها لا تعلّمها كمعالجة. رمز البوت شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه. أدخل الرمز في النموذج المخفي فقط، ولا تكتبه أبدًا في محادثة."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "اربط WordPress.com لكي يقرأ الوكيل مقالات مواقعك وصفحاتها، ويكتب مسودات جديدة، وينشر مسودة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن WordPress.com. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "سجّل الدخول بحساب WordPress.com الذي يدير الموقع. تعمل أيضًا المواقع المرتبطة بـWordPress.com عبر Jetpack؛ أما الموقع المستضاف ذاتيًا دون Jetpack فلا يعمل.",
+      "steps": [
+        "اختر <strong>Connect WordPress.com</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "يمكن للوكيل حفظ مسودة دون أن يسأل، لأن أحدًا لا يرى المسودة قبل نشرها. قبل النشر يسألك في المحادثة، ولا يُنشر شيء حتى توافق."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "اربط متجر WooCommerce لكي يقرأ الوكيل الطلبات وملاحظاتها والمنتجات والعملاء، ويضيف ملاحظة إلى طلب.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن WooCommerce. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في WordPress، افتح ملفك الشخصي وأنشئ كلمة مرور تطبيق. جهّز نطاق المتجر، مثل shop.example.com، واسم مستخدمك في WordPress. يعمل الوكيل بصلاحيات هذا المستخدم.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل <strong>Store domain</strong> و<strong>WooCommerce user name</strong>. الصق كلمة مرور التطبيق في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى WooCommerce. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يضيف الوكيل ملاحظة، يسألك في المحادثة، ولا يُضاف شيء حتى توافق. يرسل WooCommerce الملاحظة الموجهة إلى العميل إليه بالبريد الإلكتروني. كلمة المرور شخصية: في اتصال مشروع أو قناة، يضيف كل شخص كلمة مروره."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "اربط متجر Shopify لكي يقرأ الوكيل الطلبات والمنتجات والعملاء، ويستبدل ملاحظة طلب.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Shopify. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز النطاق الفرعي للمتجر: الجزء الذي يسبق ‎.myshopify.com. إلى أن يصبح لدى Nessie تطبيق Shopify خاص به، ينشئ مالك المتجر تطبيقًا في Shopify Dev Dashboard بعنوان إعادة التوجيه الذي يعرضه Nessie، ويُدخل معرّف العميل والسر الخاصين به عندما يعرض وكيل Shopify في محادثة.",
+      "steps": [
+        "أدخل <strong>Shopify subdomain</strong> واختر <strong>Connect Shopify</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "قبل أن يغيّر الوكيل ملاحظة طلب، يسألك في المحادثة، ولا يتغير شيء حتى توافق. تحل الملاحظة الجديدة محل القديمة."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "اربط Square لكي يقرأ الوكيل مواقعك ومدفوعاتك وطلباتك وعملاءك وفواتيرك، وينشئ طلبًا ويُعدّ له مسودة فاتورة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Square. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Square Developer Console، افتح تطبيقك، واختر Production، وانسخ رمز الوصول الخاص به. يصل الرمز إلى حساب Square بأكمله.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Square. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن ينشئ الوكيل طلبًا، يسألك في المحادثة. ويمكنه إعداد مسودة فاتورة دون أن يسأل، لأن Square لا يرسل شيئًا إلى العميل حتى تنشر الفاتورة في Square. الرمز شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "اربط QuickBooks Online لكي يبحث الوكيل عن العملاء والفواتير وفواتير الموردين وسجلات أخرى، ويشغّل قائمة الأرباح والخسائر والميزانية العمومية والتدفقات النقدية، وينشئ فاتورة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن QuickBooks Online. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز معرّف شركتك في QuickBooks؛ يعرضه QuickBooks في إعدادات حساب شركتك. إلى أن يصبح لدى Nessie تطبيق Intuit خاص به، استخدم تطبيقًا من بوابة Intuit Developer بعنوان إعادة التوجيه الذي يعرضه Nessie.",
+      "steps": [
+        "أدخل <strong>QuickBooks Online company ID</strong> واختر <strong>Connect QuickBooks Online</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "لا يحتوي QuickBooks على مسودات فواتير، لذا تدخل الفاتورة الموافق عليها دفاترك مباشرة. قبل أن ينشئ الوكيل فاتورة، يسألك في المحادثة، ولا يرسلها Nessie بالبريد الإلكتروني أبدًا."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "اربط Mailchimp لكي يقرأ الوكيل جماهيرك وجهات اتصالك ونتائج حملاتك، ويضيف جهة اتصال إلى جمهور.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Mailchimp. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "أنشئ مفتاح API في قسم API Keys في حساب Mailchimp. يصل المفتاح إلى حساب Mailchimp بأكمله.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Mailchimp. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يضيف الوكيل جهة اتصال، يسألك في المحادثة، ولا يُضاف شيء حتى توافق. تتلقى جهة الاتصال المضافة بحالة pending رسالة من Mailchimp لتأكيد الاشتراك. المفتاح شخصي: في اتصال مشروع أو قناة، يضيف كل شخص مفتاحه."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "اربط Vercel لكي يقرأ الوكيل فرقك ومشاريعك وعمليات النشر وسجلات البناء، ويعيد نشر عملية نشر موجودة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Vercel. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "أنشئ رمز وصول في إعدادات حسابك في Vercel، مع وصول إلى الفرق التي يجب أن يراها الوكيل.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Vercel. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يعيد الوكيل النشر، يسألك في المحادثة، ولا يُبنى شيء حتى توافق. تغيّر إعادة النشر إلى الإنتاج ما يراه زوارك. الرمز شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "اربط BambooHR لكي يقرأ الوكيل دليل الشركة وبيانات موظف وطلبات الإجازة ومن هو غائب.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن BambooHR. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز نطاق شركتك: الجزء الذي يسبق ‎.bamboohr.com في عنوان BambooHR. لإنشاء مفتاح API، اختر اسمك في BambooHR ثم API Keys. لا يرى الوكيل إلا ما يحق لهذا المستخدم رؤيته.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل <strong>BambooHR subdomain</strong>. الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى BambooHR. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "الاتصال للقراءة فقط: لا يستطيع الوكلاء تغيير أي شيء في BambooHR. المفتاح شخصي: في اتصال مشروع أو قناة، يضيف كل شخص مفتاحه."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "اربط LinkedIn لكي يقرأ الوكيل صفحات الشركات التي تديرها ومنشوراتها، وينشر منشورًا.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن LinkedIn. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "سجّل الدخول بحساب LinkedIn الذي يدير الصفحات. يجب أن يوافق LinkedIn على التطبيق الذي يسجّل Nessie الدخول به قبل أن يسمح بالوصول إلى الصفحات؛ وحتى ذلك الحين يرفض LinkedIn تسجيل الدخول.",
+      "steps": [
+        "اختر <strong>Connect LinkedIn</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "قبل أن ينشر الوكيل منشورًا، يسألك في المحادثة، ولا يُنشر شيء حتى توافق. لا يحتوي LinkedIn على مسودات، لذا يصبح المنشور الموافق عليه عامًا فورًا."
     }
   }
 }

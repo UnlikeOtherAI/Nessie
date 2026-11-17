@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Officielle forbindelser",
-    "intro": "Nessie tilbyder officielle connectorer til nogle tjenester. Du kan finde og administrere dem i <strong>Apps</strong>; disse trin dækker Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk og Telegram.",
+    "intro": "Nessie tilbyder officielle connectorer til nogle tjenester. Du kan finde og administrere dem i <strong>Apps</strong>; disse trin dækker Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR og LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Forbind en Odoo-konto, så en agent kan læse poster som kontakter, produkter og salgsordrer. Forbindelsen er skrivebeskyttet, og adgangen følger Odoo-kontoens tilladelser.",
@@ -219,6 +219,110 @@
         "Nessie kontrollerer nøglen med én forespørgsel til Telegram. Når kontrollen lykkes, er forbindelsen klar til den målgruppe, du valgte."
       ],
       "goodToKnow": "Før en agent sender en besked, spørger den dig i samtalen, og intet sendes, før du godkender det. Telegram gemmer en bots opdateringer i 24 timer, og læsning markerer dem ikke som håndteret. Et bot-token er personligt: på en projekt- eller kanalforbindelse tilføjer hver person sit eget. Indtast kun tokenet i den maskerede formular, aldrig i en samtale."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Forbind WordPress.com, så en agent kan læse indlæg og sider på dine websteder, skrive nye kladder og udgive en kladde.",
+      "where": "Åbn <strong>Apps</strong>, vælg <strong>Public store</strong>, og søg efter WordPress.com. Åbn appen, og vælg derefter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Log ind med den WordPress.com-konto, der administrerer webstedet. Websteder, der er forbundet til WordPress.com via Jetpack, virker også; et selvhostet websted uden Jetpack gør ikke.",
+      "steps": [
+        "Vælg <strong>Connect WordPress.com</strong>.",
+        "Log ind i vinduet, der åbner, og giv adgang. Når du er tilbage i Nessie, er forbindelsen klar."
+      ],
+      "goodToKnow": "En agent kan gemme en kladde uden at spørge, fordi ingen ser en kladde, før den er udgivet. Før den udgiver, spørger den dig i samtalen, og intet udgives, før du godkender det."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Forbind en WooCommerce-butik, så en agent kan læse ordrer, deres noter, produkter og kunder og tilføje en note til en ordre.",
+      "where": "Åbn <strong>Apps</strong>, vælg <strong>Public store</strong>, og søg efter WooCommerce. Åbn appen, og vælg derefter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Åbn din brugerprofil i WordPress, og opret en applikationsadgangskode. Hav butikkens domæne klar, fx shop.example.com, og dit WordPress-brugernavn. Agenten arbejder med den brugers rettigheder.",
+      "steps": [
+        "Vælg <strong>Add the key</strong>.",
+        "Indtast <strong>Store domain</strong> og <strong>WooCommerce user name</strong>. Indsæt applikationsadgangskoden i <strong>API key or token</strong>. Vælg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøglen med én forespørgsel til WooCommerce. Når kontrollen lykkes, er forbindelsen klar til den målgruppe, du valgte."
+      ],
+      "goodToKnow": "Før en agent tilføjer en note, spørger den dig i samtalen, og intet tilføjes, før du godkender det. En kundenote sender WooCommerce til kunden pr. e-mail. Adgangskoden er personlig: på en projekt- eller kanalforbindelse tilføjer hver person sin egen."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Forbind en Shopify-butik, så en agent kan læse ordrer, produkter og kunder og erstatte en ordres note.",
+      "where": "Åbn <strong>Apps</strong>, vælg <strong>Public store</strong>, og søg efter Shopify. Åbn appen, og vælg derefter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Hav butikkens underdomæne klar: delen før .myshopify.com. Indtil Nessie har sin egen Shopify-app, opretter butiksejeren en app i Shopify Dev Dashboard med den omdirigeringsadresse, Nessie viser, og indtaster dens klient-ID og hemmelighed, når en agent tilbyder Shopify i en samtale.",
+      "steps": [
+        "Indtast dit <strong>Shopify subdomain</strong>, og vælg <strong>Connect Shopify</strong>.",
+        "Log ind i vinduet, der åbner, og giv adgang. Når du er tilbage i Nessie, er forbindelsen klar."
+      ],
+      "goodToKnow": "Før en agent ændrer en ordres note, spørger den dig i samtalen, og intet ændres, før du godkender det. Den nye note erstatter den gamle."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Forbind Square, så en agent kan læse dine lokationer, betalinger, ordrer, kunder og fakturaer, oprette en ordre og lave et fakturaudkast til den.",
+      "where": "Åbn <strong>Apps</strong>, vælg <strong>Public store</strong>, og søg efter Square. Åbn appen, og vælg derefter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Åbn din applikation i Square Developer Console, vælg Production, og kopiér dens adgangstoken. Tokenet giver adgang til hele din Square-konto.",
+      "steps": [
+        "Vælg <strong>Add the key</strong>.",
+        "Indsæt nøglen i <strong>API key or token</strong>. Vælg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøglen med én forespørgsel til Square. Når kontrollen lykkes, er forbindelsen klar til den målgruppe, du valgte."
+      ],
+      "goodToKnow": "Før en agent opretter en ordre, spørger den dig i samtalen. Den kan lave et fakturaudkast uden at spørge, fordi Square ikke sender noget til kunden, før du udgiver fakturaen i Square. Tokenet er personligt: på en projekt- eller kanalforbindelse tilføjer hver person sit eget."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Forbind QuickBooks Online, så en agent kan slå kunder, fakturaer, regninger og andre poster op, køre resultatopgørelse, balance og pengestrømsopgørelse og oprette en faktura.",
+      "where": "Åbn <strong>Apps</strong>, vælg <strong>Public store</strong>, og søg efter QuickBooks Online. Åbn appen, og vælg derefter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Hav dit QuickBooks-virksomheds-ID klar; QuickBooks viser det i din virksomheds kontoindstillinger. Indtil Nessie har sin egen Intuit-app, skal du bruge en app fra Intuit Developer-portalen med den omdirigeringsadresse, Nessie viser.",
+      "steps": [
+        "Indtast <strong>QuickBooks Online company ID</strong>, og vælg <strong>Connect QuickBooks Online</strong>.",
+        "Log ind i vinduet, der åbner, og giv adgang. Når du er tilbage i Nessie, er forbindelsen klar."
+      ],
+      "goodToKnow": "QuickBooks har ingen fakturaudkast, så en godkendt faktura går direkte ind i dit regnskab. Før en agent opretter en, spørger den dig i samtalen, og Nessie sender den aldrig pr. e-mail."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Forbind Mailchimp, så en agent kan læse dine målgrupper, kontakter og kampagneresultater og tilføje en kontakt til en målgruppe.",
+      "where": "Åbn <strong>Apps</strong>, vælg <strong>Public store</strong>, og søg efter Mailchimp. Åbn appen, og vælg derefter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Opret en API-nøgle i afsnittet API Keys på din Mailchimp-konto. Nøglen giver adgang til hele din Mailchimp-konto.",
+      "steps": [
+        "Vælg <strong>Add the key</strong>.",
+        "Indsæt nøglen i <strong>API key or token</strong>. Vælg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøglen med én forespørgsel til Mailchimp. Når kontrollen lykkes, er forbindelsen klar til den målgruppe, du valgte."
+      ],
+      "goodToKnow": "Før en agent tilføjer en kontakt, spørger den dig i samtalen, og intet tilføjes, før du godkender det. En kontakt, der tilføjes som pending, får en e-mail fra Mailchimp om at bekræfte. Nøglen er personlig: på en projekt- eller kanalforbindelse tilføjer hver person sin egen."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Forbind Vercel, så en agent kan læse dine teams, projekter, udrulninger og build-logge og udrulle en eksisterende udrulning igen.",
+      "where": "Åbn <strong>Apps</strong>, vælg <strong>Public store</strong>, og søg efter Vercel. Åbn appen, og vælg derefter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Opret et adgangstoken i dine Vercel-kontoindstillinger med adgang til de teams, agenten skal se.",
+      "steps": [
+        "Vælg <strong>Add the key</strong>.",
+        "Indsæt nøglen i <strong>API key or token</strong>. Vælg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøglen med én forespørgsel til Vercel. Når kontrollen lykkes, er forbindelsen klar til den målgruppe, du valgte."
+      ],
+      "goodToKnow": "Før en agent udruller igen, spørger den dig i samtalen, og intet bygges, før du godkender det. En ny udrulning til produktion ændrer det, dine besøgende ser. Tokenet er personligt: på en projekt- eller kanalforbindelse tilføjer hver person sit eget."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Forbind BambooHR, så en agent kan læse virksomhedens medarbejderoversigt, en medarbejders oplysninger, fraværsanmodninger og hvem der er væk.",
+      "where": "Åbn <strong>Apps</strong>, vælg <strong>Public store</strong>, og søg efter BambooHR. Åbn appen, og vælg derefter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Hav virksomhedens domæne klar: delen før .bamboohr.com i din BambooHR-adresse. Opret en API-nøgle ved at vælge dit navn i BambooHR og derefter API Keys. Agenten ser kun det, den bruger må se.",
+      "steps": [
+        "Vælg <strong>Add the key</strong>.",
+        "Indtast dit <strong>BambooHR subdomain</strong>. Indsæt nøglen i <strong>API key or token</strong>. Vælg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøglen med én forespørgsel til BambooHR. Når kontrollen lykkes, er forbindelsen klar til den målgruppe, du valgte."
+      ],
+      "goodToKnow": "Forbindelsen læser kun: agenter kan ikke ændre noget i BambooHR. Nøglen er personlig: på en projekt- eller kanalforbindelse tilføjer hver person sin egen."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Forbind LinkedIn, så en agent kan læse de virksomhedssider, du administrerer, og deres opslag og udgive et opslag.",
+      "where": "Åbn <strong>Apps</strong>, vælg <strong>Public store</strong>, og søg efter LinkedIn. Åbn appen, og vælg derefter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Log ind med den LinkedIn-konto, der administrerer siderne. LinkedIn skal godkende den app, Nessie logger ind med, før den giver adgang til sider; indtil da afviser LinkedIn login.",
+      "steps": [
+        "Vælg <strong>Connect LinkedIn</strong>.",
+        "Log ind i vinduet, der åbner, og giv adgang. Når du er tilbage i Nessie, er forbindelsen klar."
+      ],
+      "goodToKnow": "Før en agent udgiver et opslag, spørger den dig i samtalen, og intet slås op, før du godkender det. LinkedIn har ingen kladder, så et godkendt opslag er straks offentligt."
     }
   }
 }

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Offizielle Konnektoren",
-    "intro": "Nessie bietet offizielle Konnektoren für einige Dienste. Sie finden und verwalten sie unter <strong>Apps</strong>; diese Schritte behandeln Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk und Telegram.",
+    "intro": "Nessie bietet offizielle Konnektoren für einige Dienste. Sie finden und verwalten sie unter <strong>Apps</strong>; diese Schritte behandeln Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR und LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Verbinden Sie ein Odoo-Konto, damit ein Agent Datensätze wie Kontakte, Produkte und Verkaufsaufträge lesen kann. Die Verbindung ist schreibgeschützt. Der Zugriff richtet sich nach den Berechtigungen des Odoo-Kontos.",
@@ -219,6 +219,110 @@
         "Nessie prüft den Schlüssel mit einer Anfrage an Telegram. Ist die Prüfung erfolgreich, steht die Verbindung für die gewählte Zielgruppe bereit."
       ],
       "goodToKnow": "Bevor ein Agent eine Nachricht sendet, fragt er Sie in der Konversation, und nichts wird gesendet, bevor Sie zustimmen. Telegram bewahrt die Updates eines Bots 24 Stunden auf, und das Lesen markiert sie nicht als erledigt. Ein Bot-Token ist persönlich: Bei einer Projekt- oder Kanalverbindung fügt jede Person ihr eigenes hinzu. Geben Sie das Token nur im maskierten Formular ein, nie in einer Konversation."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Verbinden Sie WordPress.com, damit ein Agent die Beiträge und Seiten Ihrer Websites lesen, neue Entwürfe schreiben und einen Entwurf veröffentlichen kann.",
+      "where": "Öffnen Sie <strong>Apps</strong>, wählen Sie <strong>Öffentlicher Store</strong> und suchen Sie nach WordPress.com. Öffnen Sie die App und wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>.",
+      "before": "Melden Sie sich mit dem WordPress.com-Konto an, das die Website verwaltet. Über Jetpack mit WordPress.com verbundene Websites funktionieren auch, eine selbst gehostete Website ohne Jetpack nicht.",
+      "steps": [
+        "Wählen Sie <strong>WordPress.com verbinden</strong>.",
+        "Melden Sie sich im sich öffnenden Fenster an und erlauben Sie den Zugriff. Sobald Sie wieder in Nessie sind, ist die Verbindung bereit."
+      ],
+      "goodToKnow": "Einen Entwurf darf ein Agent ohne Rückfrage speichern, weil niemand ihn sieht, bevor er veröffentlicht ist. Vor dem Veröffentlichen fragt er Sie in der Konversation, und nichts wird veröffentlicht, bevor Sie zustimmen."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Verbinden Sie einen WooCommerce-Shop, damit ein Agent Bestellungen, ihre Notizen, Produkte und Kunden lesen und einer Bestellung eine Notiz hinzufügen kann.",
+      "where": "Öffnen Sie <strong>Apps</strong>, wählen Sie <strong>Öffentlicher Store</strong> und suchen Sie nach WooCommerce. Öffnen Sie die App und wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>.",
+      "before": "Öffnen Sie in WordPress Ihr Benutzerprofil und erstellen Sie ein Anwendungspasswort. Halten Sie die Domain Ihres Shops bereit, etwa shop.example.com, und Ihren WordPress-Benutzernamen. Der Agent arbeitet mit den Rechten dieses Benutzers.",
+      "steps": [
+        "Wählen Sie <strong>Schlüssel hinzufügen</strong>.",
+        "Geben Sie <strong>Shop-Domain</strong> und <strong>WooCommerce-Benutzername</strong> ein. Fügen Sie das Anwendungspasswort in <strong>API-Schlüssel oder Token</strong> ein. Wählen Sie <strong>Schlüssel speichern</strong>.",
+        "Nessie prüft den Schlüssel mit einer Anfrage an WooCommerce. Ist die Prüfung erfolgreich, steht die Verbindung für die gewählte Zielgruppe bereit."
+      ],
+      "goodToKnow": "Bevor ein Agent eine Notiz hinzufügt, fragt er Sie in der Konversation, und nichts wird hinzugefügt, bevor Sie zustimmen. Eine Kundennotiz schickt WooCommerce dem Kunden per E-Mail. Das Passwort ist persönlich: Bei einer Projekt- oder Kanalverbindung fügt jede Person ihr eigenes hinzu."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Verbinden Sie einen Shopify-Shop, damit ein Agent Bestellungen, Produkte und Kunden lesen und die Notiz einer Bestellung ersetzen kann.",
+      "where": "Öffnen Sie <strong>Apps</strong>, wählen Sie <strong>Öffentlicher Store</strong> und suchen Sie nach Shopify. Öffnen Sie die App und wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>.",
+      "before": "Halten Sie die Subdomain Ihres Shops bereit: den Teil vor .myshopify.com. Solange Nessie keine eigene Shopify-App hat, erstellt der Shop-Inhaber im Shopify Dev Dashboard eine App mit der Weiterleitungsadresse, die Nessie anzeigt, und gibt deren Client-ID und Secret ein, wenn ein Agent Shopify in einer Konversation anbietet.",
+      "steps": [
+        "Geben Sie Ihre <strong>Shopify-Subdomain</strong> ein und wählen Sie <strong>Shopify verbinden</strong>.",
+        "Melden Sie sich im sich öffnenden Fenster an und erlauben Sie den Zugriff. Sobald Sie wieder in Nessie sind, ist die Verbindung bereit."
+      ],
+      "goodToKnow": "Bevor ein Agent die Notiz einer Bestellung ändert, fragt er Sie in der Konversation, und nichts ändert sich, bevor Sie zustimmen. Die neue Notiz ersetzt die alte."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Verbinden Sie Square, damit ein Agent Ihre Standorte, Zahlungen, Bestellungen, Kunden und Rechnungen lesen, eine Bestellung anlegen und dafür einen Rechnungsentwurf erstellen kann.",
+      "where": "Öffnen Sie <strong>Apps</strong>, wählen Sie <strong>Öffentlicher Store</strong> und suchen Sie nach Square. Öffnen Sie die App und wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>.",
+      "before": "Öffnen Sie in der Square Developer Console Ihre Anwendung, wählen Sie Production und kopieren Sie ihr Zugriffstoken. Das Token reicht für Ihr gesamtes Square-Konto.",
+      "steps": [
+        "Wählen Sie <strong>Schlüssel hinzufügen</strong>.",
+        "Fügen Sie den Schlüssel in <strong>API-Schlüssel oder Token</strong> ein. Wählen Sie <strong>Schlüssel speichern</strong>.",
+        "Nessie prüft den Schlüssel mit einer Anfrage an Square. Ist die Prüfung erfolgreich, steht die Verbindung für die gewählte Zielgruppe bereit."
+      ],
+      "goodToKnow": "Bevor ein Agent eine Bestellung anlegt, fragt er Sie in der Konversation. Einen Rechnungsentwurf darf er ohne Rückfrage erstellen, weil Square dem Kunden nichts schickt, bevor Sie die Rechnung in Square veröffentlichen. Das Token ist persönlich: Bei einer Projekt- oder Kanalverbindung fügt jede Person ihr eigenes hinzu."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Verbinden Sie QuickBooks Online, damit ein Agent Kunden, Rechnungen, Eingangsrechnungen und andere Datensätze nachschlagen, die Gewinn- und Verlustrechnung, Bilanz und Kapitalflussrechnung abrufen und eine Rechnung erstellen kann.",
+      "where": "Öffnen Sie <strong>Apps</strong>, wählen Sie <strong>Öffentlicher Store</strong> und suchen Sie nach QuickBooks Online. Öffnen Sie die App und wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>.",
+      "before": "Halten Sie Ihre QuickBooks-Firmen-ID bereit; QuickBooks zeigt sie in den Kontoeinstellungen Ihrer Firma. Solange Nessie keine eigene Intuit-App hat, verwenden Sie eine App aus dem Intuit-Developer-Portal mit der Weiterleitungsadresse, die Nessie anzeigt.",
+      "steps": [
+        "Geben Sie Ihre <strong>QuickBooks Online-Firmen-ID</strong> ein und wählen Sie <strong>QuickBooks Online verbinden</strong>.",
+        "Melden Sie sich im sich öffnenden Fenster an und erlauben Sie den Zugriff. Sobald Sie wieder in Nessie sind, ist die Verbindung bereit."
+      ],
+      "goodToKnow": "QuickBooks kennt keine Rechnungsentwürfe, eine genehmigte Rechnung landet also sofort in Ihrer Buchhaltung. Bevor ein Agent eine erstellt, fragt er Sie in der Konversation, und Nessie verschickt sie nie per E-Mail."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Verbinden Sie Mailchimp, damit ein Agent Ihre Zielgruppen, Kontakte und Kampagnenergebnisse lesen und einer Zielgruppe einen Kontakt hinzufügen kann.",
+      "where": "Öffnen Sie <strong>Apps</strong>, wählen Sie <strong>Öffentlicher Store</strong> und suchen Sie nach Mailchimp. Öffnen Sie die App und wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>.",
+      "before": "Erstellen Sie im Bereich API Keys Ihres Mailchimp-Kontos einen API-Schlüssel. Der Schlüssel reicht für Ihr gesamtes Mailchimp-Konto.",
+      "steps": [
+        "Wählen Sie <strong>Schlüssel hinzufügen</strong>.",
+        "Fügen Sie den Schlüssel in <strong>API-Schlüssel oder Token</strong> ein. Wählen Sie <strong>Schlüssel speichern</strong>.",
+        "Nessie prüft den Schlüssel mit einer Anfrage an Mailchimp. Ist die Prüfung erfolgreich, steht die Verbindung für die gewählte Zielgruppe bereit."
+      ],
+      "goodToKnow": "Bevor ein Agent einen Kontakt hinzufügt, fragt er Sie in der Konversation, und nichts wird hinzugefügt, bevor Sie zustimmen. Ein als pending hinzugefügter Kontakt erhält von Mailchimp eine E-Mail zur Bestätigung. Der Schlüssel ist persönlich: Bei einer Projekt- oder Kanalverbindung fügt jede Person ihren eigenen hinzu."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Verbinden Sie Vercel, damit ein Agent Ihre Teams, Projekte, Deployments und Build-Protokolle lesen und ein vorhandenes Deployment erneut ausführen kann.",
+      "where": "Öffnen Sie <strong>Apps</strong>, wählen Sie <strong>Öffentlicher Store</strong> und suchen Sie nach Vercel. Öffnen Sie die App und wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>.",
+      "before": "Erstellen Sie in Ihren Vercel-Kontoeinstellungen ein Zugriffstoken mit Zugriff auf die Teams, die der Agent sehen soll.",
+      "steps": [
+        "Wählen Sie <strong>Schlüssel hinzufügen</strong>.",
+        "Fügen Sie den Schlüssel in <strong>API-Schlüssel oder Token</strong> ein. Wählen Sie <strong>Schlüssel speichern</strong>.",
+        "Nessie prüft den Schlüssel mit einer Anfrage an Vercel. Ist die Prüfung erfolgreich, steht die Verbindung für die gewählte Zielgruppe bereit."
+      ],
+      "goodToKnow": "Bevor ein Agent erneut deployt, fragt er Sie in der Konversation, und nichts wird gebaut, bevor Sie zustimmen. Ein erneutes Deployment in die Produktion ändert, was Ihre Besucher sehen. Das Token ist persönlich: Bei einer Projekt- oder Kanalverbindung fügt jede Person ihr eigenes hinzu."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Verbinden Sie BambooHR, damit ein Agent Ihr Mitarbeiterverzeichnis, die Angaben zu einem Mitarbeiter, Abwesenheitsanträge und die Abwesenden lesen kann.",
+      "where": "Öffnen Sie <strong>Apps</strong>, wählen Sie <strong>Öffentlicher Store</strong> und suchen Sie nach BambooHR. Öffnen Sie die App und wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>.",
+      "before": "Halten Sie Ihre Firmendomain bereit: den Teil vor .bamboohr.com in Ihrer BambooHR-Adresse. Um einen API-Schlüssel zu erstellen, wählen Sie in BambooHR Ihren Namen und dann API Keys. Der Agent sieht nur, was dieser Benutzer sehen darf.",
+      "steps": [
+        "Wählen Sie <strong>Schlüssel hinzufügen</strong>.",
+        "Geben Sie Ihre <strong>BambooHR-Subdomain</strong> ein. Fügen Sie den Schlüssel in <strong>API-Schlüssel oder Token</strong> ein. Wählen Sie <strong>Schlüssel speichern</strong>.",
+        "Nessie prüft den Schlüssel mit einer Anfrage an BambooHR. Ist die Prüfung erfolgreich, steht die Verbindung für die gewählte Zielgruppe bereit."
+      ],
+      "goodToKnow": "Die Verbindung liest nur: Agenten können in BambooHR nichts ändern. Der Schlüssel ist persönlich: Bei einer Projekt- oder Kanalverbindung fügt jede Person ihren eigenen hinzu."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Verbinden Sie LinkedIn, damit ein Agent die Unternehmensseiten, die Sie verwalten, und ihre Beiträge lesen und einen Beitrag veröffentlichen kann.",
+      "where": "Öffnen Sie <strong>Apps</strong>, wählen Sie <strong>Öffentlicher Store</strong> und suchen Sie nach LinkedIn. Öffnen Sie die App und wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>.",
+      "before": "Melden Sie sich mit dem LinkedIn-Konto an, das die Seiten verwaltet. LinkedIn muss die App, mit der Nessie sich anmeldet, für den Seitenzugriff freigeben; bis dahin lehnt LinkedIn die Anmeldung ab.",
+      "steps": [
+        "Wählen Sie <strong>LinkedIn verbinden</strong>.",
+        "Melden Sie sich im sich öffnenden Fenster an und erlauben Sie den Zugriff. Sobald Sie wieder in Nessie sind, ist die Verbindung bereit."
+      ],
+      "goodToKnow": "Bevor ein Agent einen Beitrag veröffentlicht, fragt er Sie in der Konversation, und nichts wird gepostet, bevor Sie zustimmen. LinkedIn kennt keine Entwürfe, ein genehmigter Beitrag ist also sofort öffentlich."
     }
   }
 }
