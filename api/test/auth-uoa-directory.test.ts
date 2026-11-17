@@ -20,7 +20,8 @@ const user = {id:userId,uoaSub:identity.subject,email:'stale@example.com',displa
 const forbidden = () => {throw new Error('Local mirrored identity must not be read')}
 const prisma = {organizationMember:{findMany:forbidden},projectMember:{findMany:forbidden},
   teamMember:{findMany:forbidden},team:{findMany:forbidden}} as unknown as PrismaClient
-const config = {auth:{autoRedirectToSso:true},automaticMembership:{enabled:false},mode:'hosted'} as
+const config = {auth:{autoRedirectToSso:true},automaticMembership:{enabled:false},teamData:{enabled:false},
+  mode:'hosted'} as
   Parameters<typeof buildMeResponse>[3]
 const privateKeyPem = generateKeyPairSync('rsa',{modulusLength:2048}).privateKey.export({
   format:'pem',type:'pkcs8'}).toString()

@@ -73,6 +73,7 @@ import { registerCommsContactAgentRoute } from './routes/comms/contact-agent.js'
 import { registerCommsTranslationRoutes } from './routes/comms/translation.js'
 import { registerCommsNewsletterRoutes } from './routes/comms/newsletter.js'
 import { registerCommsOutboxRoutes } from './routes/comms/outbox.js'
+import { registerTablesRoutes } from './routes/tables/index.js'
 import { registerCommsOutreachRoutes } from './routes/comms/outreach.js'
 import { registerNewsletterPublicRoutes } from './routes/newsletter-public.js'
 import { registerNewsletterEmbedRoute } from './routes/newsletter-embed.js'
@@ -313,6 +314,7 @@ export const registerApiRoutes = (
   // Outreach prices a batch's texts through the SMS runtime above.
   registerCommsOutreachRoutes(app, deps, commsSms)
   registerCommsOutboxRoutes(app, deps, commsSms)
+  registerTablesRoutes(app, deps)
   const resolveTelephoneModel = overrides.resolveTelephoneModel
     ?? ((agentId: string) => resolveSavedTelephoneModel(deps.prisma, agentId))
   registerPhoneCallRoutes(app, deps, commsSms, resolveTelephoneModel)
