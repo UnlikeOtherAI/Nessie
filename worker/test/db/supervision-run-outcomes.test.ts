@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { buildSupervisedConversationThreadWhere, writeMemberSupervision } from '@nessie/team-admin'
 
-import { createRunSupervision } from '../../src/run/execute/run-supervision.js'
+import { createRunSupervision, supervisionOfRun } from '../../src/run/execute/run-supervision.js'
 import type { RunContext } from '../../src/run/execute/types.js'
 
 /**
@@ -68,6 +68,17 @@ databaseTest('a supervised run’s judgement is gathered, the strongest counts, 
   }
   const readable = async (threadId: string) => prisma.thread.count({ where: { id: threadId,
     ...buildSupervisedConversationThreadWhere({ organizationId: organization.id, teamId: team.id, memberUserId: child!.id }) } })
+
+  await t.test('only a run for a supervised member is judged at all', async () => {
+    const threadId = await conversation()
+    const run = await prisma.run.create({ data: { agentId: agent.id, threadId, status: 'running' } })
+    const context = {
+      channel: { id: channel.id, organizationId: organization.id, owningTeamId: team.id },
+      run: { id: run.id, threadId },
+    } as unknown as RunContext
+    assert.equal(supervisionOfRun(false, prisma, payload, context), undefined)
+    assert.ok(supervisionOfRun(true, prisma, payload, context))
+  })
 
   await t.test('a safeguarding answer opens the case at once, before the run ends, and wins over a tell', async () => {
     const threadId = await conversation()

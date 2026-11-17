@@ -104,7 +104,8 @@ export const listLiveTeamAdministrators = async (
   const roster = await readLiveTeamRoster(prisma, input, deps)
   if (!roster) return []
   return roster.kind === 'local'
-    ? roster.people.filter((person) => isAdminRole(person.organizationRole)).map((person) => ({ userId: person.userId }))
+    ? roster.people.filter((person) => isAdminRole(person.organizationRole))
+      .map((person) => ({ userId: person.userId }))
     : roster.people.filter((person) => (person.status ?? 'ACTIVE') === 'ACTIVE'
       && (isAdminRole(person.teamRole) || isAdminRole(person.orgRole)))
       .map((person) => ({ userId: person.localUserId }))

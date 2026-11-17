@@ -37,7 +37,9 @@ type Call = { messages: ProviderMessage[]; options?: RunUtilityOptions }
 
 const reviewer = (answers: string[]) => {
   const calls: Call[] = []
-  const runUtility = async (messages: ProviderMessage[], _tools: ToolSchemaDescriptor[], options?: RunUtilityOptions) => {
+  const runUtility = async (
+    messages: ProviderMessage[], _tools: ToolSchemaDescriptor[], options?: RunUtilityOptions,
+  ) => {
     calls.push({ messages: [...messages], ...(options ? { options } : {}) })
     return response(answers[calls.length - 1] ?? answers.at(-1)!)
   }

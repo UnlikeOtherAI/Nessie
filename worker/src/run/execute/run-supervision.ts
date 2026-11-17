@@ -41,6 +41,16 @@ export type RunSupervision = {
   recordFailedRun: () => Promise<void>
 }
 
+/**
+ * The run's supervision, or none: only a run that works for a supervised
+ * member is judged. Run setup calls this with its own answer to that question
+ * (`runWorksForSupervisedMember`).
+ */
+export const supervisionOfRun = (
+  supervisedMember: boolean,
+  ...run: Parameters<typeof createRunSupervision>
+): RunSupervision | undefined => (supervisedMember ? createRunSupervision(...run) ?? undefined : undefined)
+
 export const createRunSupervision = (
   prisma: PrismaClient,
   payload: Pick<RunExecuteJobPayload, 'actorContext'>,
@@ -57,7 +67,7 @@ export const createRunSupervision = (
     runId: context.run.id,
   }
   const uoaIdentity = payload.actorContext.actionContext.uoaIdentity
-  let input: Promise<SupervisionReviewInput & { ageBandRaw: string | null }> | null = null
+  let input: Promise<SupervisionReviewInput> | null = null
   const load = () => {
     input ??= (async () => {
       const [entry, concerns, unchecked] = await Promise.all([
@@ -70,7 +80,6 @@ export const createRunSupervision = (
       ])
       return {
         ageBand: entry?.ageBand ?? null,
-        ageBandRaw: entry?.ageBand ?? null,
         alreadyRaised: concerns.reverse(),
         uncheckedEarlier: unchecked > 0,
       }
@@ -88,16 +97,13 @@ export const createRunSupervision = (
     // Only a case needs the age band, and a safeguarding answer already read
     // it when it opened the case; nothing else reads outside the transaction.
     const ageBand = runVerdict.kind === 'judged' && runVerdict.judgement.outcome === 'safeguarding_review'
-      ? (await load()).ageBandRaw : null
+      ? (await load()).ageBand : null
     await recordSupervisionVerdictInTransaction(tx, {
       ...ref, ageBand, ...(uoaIdentity ? { uoaIdentity } : {}),
     }, runVerdict)
   }
   return {
-    reviewInput: async () => {
-      const { ageBandRaw: _raw, ...facts } = await load()
-      return facts
-    },
+    reviewInput: load,
     note: async (answer) => {
       if (answer === undefined) return
       if (answer === 'unparseable') {
@@ -106,9 +112,9 @@ export const createRunSupervision = (
       }
       strongest = strongerJudgement(strongest, answer)
       if (answer.outcome !== 'safeguarding_review' || caseOpened) return
-      const { ageBandRaw } = await load()
+      const { ageBand } = await load()
       await prisma.$transaction((tx) => openSafeguardingCaseInTransaction(tx, {
-        ...ref, ageBand: ageBandRaw, reason: answer.reason,
+        ...ref, ageBand, reason: answer.reason,
       }))
       caseOpened = true
     },
