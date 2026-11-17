@@ -77,6 +77,18 @@ export const TableViewLayoutSchema = z.object({
 }).strict()
 export type TableViewLayout = z.infer<typeof TableViewLayoutSchema>
 
+/**
+ * A part of a saved view that named a column or table since removed: the JSON
+ * pointer it was at in the stored query, and the reference it held. A view
+ * is served without it, and says so here, so the interface can tell the
+ * person the view changed.
+ */
+export const TableViewDroppedPartSchema = z.object({
+  path: z.string().max(1_000),
+  ref: z.string().max(200),
+}).strict()
+export type TableViewDroppedPart = z.infer<typeof TableViewDroppedPartSchema>
+
 /** A saved view: a named query on one table, served with columns by key. */
 export const TableViewSchema = z.object({
   id: z.string().uuid(),
@@ -89,6 +101,8 @@ export const TableViewSchema = z.object({
   createdBy: z.string().min(1).max(200),
   updatedAt: InstantSchema,
   updatedBy: z.string().min(1).max(200),
+  /** Every route that serves a view sends it, empty when nothing was dropped. */
+  dropped: z.array(TableViewDroppedPartSchema).max(400).optional(),
 }).strict()
 export type TableView = z.infer<typeof TableViewSchema>
 

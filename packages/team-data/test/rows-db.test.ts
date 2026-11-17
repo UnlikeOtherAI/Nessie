@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import type { TableRefusalCode, TableWriteRowsRequest } from '@nessie/schemas'
 
 import { createTable, getTable, isTeamDataRefusal, readTableHistory, writeRows } from '../src/index.js'
-import { dbTest, eqCompiler, fakeViewer, tablesFixture, type TablesFixture } from './tables-fixture.js'
+import { dbTest, fakeViewer, tablesFixture, type TablesFixture } from './tables-fixture.js'
 
 // Each write mode and each refusal, `ifVersion`, `expectedCount`,
 // idempotent replay and row undo.
@@ -117,10 +117,10 @@ dbTest('updateWhere and deleteWhere hold the caller to its count, and keep the f
     { id: 'a', values: { stage: 'new' } }, { id: 'b', values: { stage: 'new' } }, { id: 'c', values: { stage: 'won' } }] })
   const where = { kind: 'predicate', field: 'stage', op: 'eq', value: 'new' } as const
   await assert.rejects(writeRows(f.deps, f.viewer, { table: 'contacts', mode: 'updateWhere', where,
-    set: { stage: 'won' }, expectedCount: 3 }, { compilePredicate: eqCompiler }),
+    set: { stage: 'won' }, expectedCount: 3 }),
   (error: unknown) => isTeamDataRefusal(error, 'count_mismatch') && error.refusal.count === 2)
   const updated = await writeRows(f.deps, f.viewer, { table: 'contacts', mode: 'updateWhere', where,
-    set: { stage: 'won' }, expectedCount: 2 }, { compilePredicate: eqCompiler })
+    set: { stage: 'won' }, expectedCount: 2 })
   assert.equal(updated.accepted, 2)
   assert.deepEqual(updated.outcomes, [])
   const history = await readTableHistory(f.deps, f.viewer, 'contacts')
@@ -128,10 +128,8 @@ dbTest('updateWhere and deleteWhere hold the caller to its count, and keep the f
   assert.equal(history.entries[0]!.detail.cells?.length, 2)
   const won = { kind: 'predicate', field: 'stage', op: 'eq', value: 'won' } as const
   const removed = await writeRows(f.deps, f.viewer, { table: 'contacts', mode: 'deleteWhere', where: won,
-    expectedCount: 3 }, { compilePredicate: eqCompiler })
+    expectedCount: 3 })
   assert.equal(removed.rowCount, 0)
-  await assert.rejects(writeRows(f.deps, f.viewer, { table: 'contacts', mode: 'deleteWhere', where: won,
-    expectedCount: 0 }), /needs the query compiler/)
 })
 
 dbTest('a repeated idempotency key answers the first result and writes nothing', async (t) => {
