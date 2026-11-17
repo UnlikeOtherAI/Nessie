@@ -517,6 +517,26 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
         alertAdministratorWhere(input),
       ],
     },
+    {
+      // Tell a supervisor (docs/standards/safeguarding-review.md): an admin's
+      // row while they are still an admin. It does not depend on the
+      // conversation still being readable: a safeguarding case opened later
+      // must change nothing an admin can see, the bell included, so the row
+      // stays and what it opens answers as for any conversation they cannot read.
+      kind: 'supervisor_concern',
+      AND: [
+        { supervisorConcern: { is: { organizationId: input.organizationId } } },
+        alertAdministratorWhere(input),
+      ],
+    },
+    {
+      // A safeguarding case waiting, for a current safeguarding reviewer only,
+      // while it is open and is not a case of the organisation being read.
+      kind: 'safeguarding_case',
+      user: { id: input.userId, superAdmin: true, safeguardingReviewer: true },
+      safeguardingCase: { is: { decidedAt: null, NOT: { organizationId: input.organizationId },
+        alerts: readerAlertsWhere(input) } },
+    },
     ...billingAlertVisibility(input),
   ],
 })

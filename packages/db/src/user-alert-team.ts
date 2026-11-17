@@ -43,6 +43,10 @@ export const userAlertTeamWhere = (
   { kind: 'agent_store', agentListingVersion: { is: { listing: { is: { teamId } } } } },
   { kind: 'agent_store', metadata: { path: ['reason'], equals: 'submitted' },
     user: { id: reader.userId, superAdmin: true } },
+  // The concern's own team: an admin of another team of the organisation never sees it.
+  { kind: 'supervisor_concern', supervisorConcern: { is: { teamId } } },
+  // A case is no team's content; the reviewer reads it in whichever team they are in.
+  { kind: 'safeguarding_case', user: { id: reader.userId, superAdmin: true, safeguardingReviewer: true } },
   { kind: 'billing_attention', billingTeamId: null,
     metadata: { path: ['financial_scope'], equals: 'organisation' } },
   // A member's nonfinancial request is addressed to organisation billing managers.

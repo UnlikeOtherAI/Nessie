@@ -6,6 +6,8 @@ import {
   toOrganizationSecurity,
   toTeams,
   toToolRegistry,
+  toPeople,
+  toSafeguarding,
   toSuperUsers,
 } from './surface-parents'
 
@@ -264,6 +266,42 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     root: adminRoot,
     section: 'admin',
     type: 'detail',
+  },
+  {
+    // Safeguarding cases, for super users who hold the safeguarding flag: open or decided.
+    fillsViewport: true,
+    depth: 2,
+    intent: { state: ['status'] },
+    parentOf: toSuperUsers,
+    pattern: /^\/admin\/advanced\/safeguarding$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // One case: its conversation, its decision and who did what.
+    fillsViewport: true,
+    depth: 3,
+    identityOf: (match) => `safeguarding-case:${match[1]}`,
+    keyScope: () => 'safeguarding-case',
+    parentOf: toSafeguarding,
+    pattern: /^\/admin\/advanced\/safeguarding\/([^/]+)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'nested',
+  },
+  {
+    // A supervised member's conversations, opened at one: where a supervisor's alert leads.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `supervised-conversations:${match[1]}`,
+    intent: { state: ['conversation'] },
+    keyScope: () => 'supervised-conversations',
+    parentOf: toPeople,
+    pattern: /^\/admin\/people\/([^/]+)\/conversations$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'nested',
   },
   {
     // Public submissions to the Agent Store, for super-admins: waiting or decided.

@@ -352,6 +352,7 @@ export const buildMeResponse = async (
       pronouns: claims.providerType === 'uoa' ? undefined : user.pronouns ?? undefined,
       roleIds: activeRole ? [activeRole] : claims.roles,
       superAdmin: user.superAdmin,
+      safeguardingReviewer: user.superAdmin && user.safeguardingReviewer,
       preferences,
     },
     session: {

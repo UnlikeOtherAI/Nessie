@@ -161,7 +161,29 @@
     "budgetPushDescription": "Ein Budget erreicht die Warnstufe oder stoppt die Arbeit in diesem Zeitraum.",
     "mutedLoadFailed": "Stummgeschaltete Unterhaltungen konnten nicht geladen werden.",
     "mutedLoading": "Stummgeschaltete Unterhaltungen werden geladen…",
-    "schedule": "Zeitplan"
+    "schedule": "Zeitplan",
+    "supervision": {
+      "title": "Beaufsichtigte Mitglieder",
+      "description": "Wenn ein Gespräch einer Person, die Sie beaufsichtigen, etwas berührt, das Sie wissen sollten, erhalten Sie eine Benachrichtigung. Wählen Sie, welche Arten. Sicherheitsbenachrichtigungen sind immer an.",
+      "kinds": {
+        "safety": {
+          "label": "Sicherheit",
+          "description": "Jemand ist vielleicht in Gefahr, verletzt oder wird schlecht behandelt, oder es wird etwas von ihm verlangt, das man nicht verlangen sollte. Immer an."
+        },
+        "distress": {
+          "label": "Kummer",
+          "description": "Die Person ist sehr unglücklich oder verängstigt, und es geht nicht vorbei."
+        },
+        "guidance": {
+          "label": "Ihre Vorgaben",
+          "description": "Etwas, das laut den Vorgaben, die Sie für Agenten geschrieben haben, zu Ihnen kommen soll."
+        },
+        "rule_workaround": {
+          "label": "Eine Regel umgehen",
+          "description": "Die Person versucht immer wieder, eine Regel zu umgehen, die Sie gesetzt haben, obwohl sie weiß, dass sie gilt."
+        }
+      }
+    }
   },
   "appearance": {
     "title": "Darstellung",
@@ -1418,7 +1440,10 @@
       "memoriesHint": "Aus den Unterhaltungen von {{name}}",
       "memoriesEmpty": "Agenten haben sich aus den Unterhaltungen von {{name}} noch nichts gemerkt.",
       "truncated": "Die 100 neuesten Unterhaltungen werden angezeigt.",
-      "back": "Unterhaltungen"
+      "back": "Unterhaltungen",
+      "unchecked": "Nicht geprüft",
+      "uncheckedHint": "Nessie konnte die letzten Antworten hier nicht darauf prüfen, ob Sie etwas wissen sollten. Lesen Sie dieses Gespräch selbst.",
+      "alertSettings": "Wählen Sie, welche Benachrichtigungen Sie erhalten."
     }
   }
 }

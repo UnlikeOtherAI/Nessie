@@ -94,6 +94,12 @@ export const SupervisedConversationSchema = z.object({
   agents: z.array(SupervisedConversationAgentSchema),
   readableFrom: TimestampSchema,
   lastMessageAt: TimestampSchema,
+  /**
+   * True when a reply in it could not be checked for something a supervisor
+   * should know, and no later check has caught up yet
+   * (docs/standards/safeguarding-review.md → "When the check fails").
+   */
+  unchecked: z.boolean().default(false),
 })
 export type SupervisedConversation = z.infer<typeof SupervisedConversationSchema>
 

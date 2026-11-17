@@ -141,6 +141,9 @@
       "computerOnly": "{{reason}}: una sesión de programación en {{computer}}",
       "unnamed": "{{reason}}: una sesión de programación",
       "unknown": "Una sesión de programación necesita tu atención"
-    }
+    },
+    "supervisorConcern": "Algo que debes saber sobre {{name}}: {{reason}}",
+    "supervisorConcernUnknown": "Algo que debes saber sobre una conversación de {{name}}",
+    "safeguardingCase": "Un caso de protección espera revisión"
   }
 }
