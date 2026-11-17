@@ -23,6 +23,7 @@ export {
   type ConnectionFieldSet,
 } from './connection-fields.js'
 export * from './remote-address.js'
+export * from './own-oauth-client.js'
 export * from './first-party-tenant.js'
 export * from './instance-secret.js'
 export * from './mcp-catalog.js'

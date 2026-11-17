@@ -78,3 +78,19 @@ export const dynamicOAuthConnectionFields = async (input: {
     ? admitConnectionAddress(remote, input.instanceTransport, input.requested, input.urlSafety)
     : undefined
 }
+
+/**
+ * The connection's own client for a dynamic sign-in (a vendor with no
+ * dynamic registration, such as ServiceNow or Zoom): used only where it was
+ * made — sealed with exactly this attempt's connection fields, or with none
+ * for an app that has none — so a client registered at one address never
+ * signs in at another.
+ */
+export const ownClientForSignIn = (
+  own: OwnOAuthClient | null,
+  values: ConnectionFieldValues | undefined,
+): OwnOAuthClient | null => {
+  if (!own) return null
+  if (values === undefined) return own.connectionFields === undefined ? own : null
+  return sameValues(own.connectionFields, values) ? own : null
+}

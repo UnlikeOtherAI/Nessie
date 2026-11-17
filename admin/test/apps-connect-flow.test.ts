@@ -423,3 +423,24 @@ test('a corrupt or hostile marker never survives to be opened', () => {
   })
   assert.equal(parseConnectMarker(injected, now)?.authorizationUrl, null)
 })
+
+test('an app that needs the person\'s own client waits for it, with the address to register', () => {
+  assert.deepEqual(
+    parseAppConnectResponse({ connectionId: 'conn-1', status: 'needs_client',
+      redirectUri: 'https://api.nessie.works/api/mcp/oauth/callback' }),
+    { connectionId: 'conn-1', redirectUri: 'https://api.nessie.works/api/mcp/oauth/callback', status: 'needs_client' },
+  )
+  // An address that is not http(s) is never offered to copy.
+  assert.deepEqual(
+    parseAppConnectResponse({ connectionId: 'conn-1', status: 'needs_client', redirectUri: 'javascript:alert(1)' }),
+    { connectionId: 'conn-1', redirectUri: null, status: 'needs_client' },
+  )
+  const waiting = run([{ type: 'start' }, { type: 'server_result',
+    result: { connectionId: 'conn-1', redirectUri: 'https://api.nessie.works/cb', status: 'needs_client' } }])
+  assert.equal(waiting.phase, 'needs_client')
+  assert.equal(waiting.redirectUri, 'https://api.nessie.works/cb')
+  assert.deepEqual(connectSteps(waiting, 'ServiceNow'), [])
+  // Saving the client starts the sign-in like any other step.
+  assert.equal(run([{ type: 'start' }, authorize()], waiting).phase, 'awaiting_authorization')
+})
+

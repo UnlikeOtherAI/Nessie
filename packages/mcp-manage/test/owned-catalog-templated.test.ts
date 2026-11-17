@@ -55,6 +55,11 @@ test('the ServiceNow entry parses with its digest and projects to a usable remot
   const mapped = mapOwnedCatalogFields(entry, remote!)
   assert.equal(mapped.protocol, 'http')
   assert.equal(mapped.authMethod, 'oauth2')
+  // ServiceNow signs in on the instance itself, with the person's own client or the operator's.
+  assert.deepEqual(mapped.authConfig, {
+    method: 'oauth2', authorizationUrl: 'https://{instance}.service-now.com/oauth_auth.do',
+    tokenUrl: 'https://{instance}.service-now.com/oauth_token.do', scopes: [], clientSource: 'operator_or_instance',
+  })
   // The template is kept with its fields and never as a dialable url.
   assert.deepEqual(mapped.defaultTransportConfig, {
     transport: 'http',
@@ -127,3 +132,31 @@ test('a templated url without fields is still skipped, as before', () => {
   })))
   assert.equal(selectCatalogRemote(entry), null)
 })
+
+test('sign-in addresses come in pairs, on OAuth only, and use only the remote\'s own fields', () => {
+  type Auth = Record<string, unknown>
+  const withAuth = (change: (auth: Auth) => Auth) => withRemote((remote) => ({
+    ...remote, auth: change({ ...(remote.auth as Auth) }),
+  }))
+  assert.equal(OwnedCatalogEntrySchema.safeParse(withAuth((auth) => auth)).success, true)
+  const refused: Array<[string, (auth: Auth) => Auth]> = [
+    ['an authorization address alone', (auth) => ({ ...auth, tokenUrl: undefined })],
+    ['a token address alone', (auth) => ({ ...auth, authorizationUrl: undefined })],
+    ['on a key remote', (auth) => ({ ...auth, method: 'api_key', headerName: 'x-key' })],
+    ['a placeholder no field fills', (auth) => ({ ...auth, tokenUrl: 'https://{tenant}.service-now.com/oauth_token.do' })],
+    ['a field inside another label', (auth) => ({ ...auth,
+      authorizationUrl: 'https://login.{instance}.service-now.com/oauth_auth.do' })],
+    ['plain http', (auth) => ({ ...auth, tokenUrl: 'http://{instance}.service-now.com/oauth_token.do' })],
+  ]
+  for (const [name, change] of refused) {
+    assert.equal(OwnedCatalogEntrySchema.safeParse(withAuth(change)).success, false, name)
+  }
+  // A remote without fields names fixed addresses only.
+  const plain = (auth: Auth) => withRemote((remote) => ({ ...withoutFields(remote), url: 'https://mcp.example.com/mcp',
+    auth: { ...(remote.auth as Auth), ...auth } }))
+  assert.equal(OwnedCatalogEntrySchema.safeParse(plain({ authorizationUrl: 'https://auth.example.com/authorize',
+    tokenUrl: 'https://auth.example.com/token' })).success, true)
+  assert.equal(OwnedCatalogEntrySchema.safeParse(plain({ authorizationUrl: 'https://{instance}.example.com/authorize',
+    tokenUrl: 'https://auth.example.com/token' })).success, false)
+})
+

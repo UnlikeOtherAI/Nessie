@@ -47,7 +47,11 @@ export const mapOwnedCatalogFields = (entry: OwnedCatalogEntry, remote: OwnedCat
     authMethod,
     authConfig: authMethod === 'api_key'
       ? { method: authMethod, headerName: remote.auth.headerName, valuePrefix: remote.auth.valuePrefix ?? '' }
-      : { method: authMethod },
+      // Named sign-in addresses: a static flow with the person's own client or the operator's.
+      : authMethod === 'oauth2' && remote.auth.authorizationUrl && remote.auth.tokenUrl
+        ? { method: authMethod, authorizationUrl: remote.auth.authorizationUrl, tokenUrl: remote.auth.tokenUrl,
+          scopes: remote.auth.scopes, clientSource: 'operator_or_instance' as const }
+        : { method: authMethod },
     // A template is kept with its fields and never as `url`, so nothing can dial it unfilled.
     defaultTransportConfig: remote.connectionFields === undefined
       ? { transport: remote.transport, url: remote.url }

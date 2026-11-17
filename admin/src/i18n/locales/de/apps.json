@@ -629,5 +629,15 @@
       "help": "Das Schema, das den MCP-Server enthält, etwa {{example}}.",
       "invalid": "Geben Sie nur den Schemanamen ein, etwa {{example}}, ohne Leerzeichen oder Schrägstriche."
     }
+  },
+  "ownClient": {
+    "detail": "Erstelle eine Web-App im Entwicklerportal von {{app}} mit der Weiterleitungs-URI unten und füge hier ihre Client-ID und ihr Geheimnis ein.",
+    "redirectUri": "Weiterleitungs-URI",
+    "clientId": "Client-ID",
+    "clientSecret": "Client-Geheimnis",
+    "secretNote": "Nessie speichert das Geheimnis verschlüsselt und zeigt es nie wieder an.",
+    "secretNoteAgent": "{{name}} sieht das Geheimnis nie, und es wird in diesem Chat nicht gespeichert.",
+    "save": "Speichern und verbinden",
+    "saving": "Wird gespeichert…"
   }
 }

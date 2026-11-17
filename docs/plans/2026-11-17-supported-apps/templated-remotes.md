@@ -21,7 +21,11 @@ type Remote = {
   transport: 'http' | 'sse'
   url: string                       // a template when connectionFields is present
   connectionFields?: ConnectionField[]
-  auth: { method; headerName; valuePrefix; hint; scopes }   // unchanged
+  auth: {
+    method; headerName; valuePrefix; hint; scopes     // unchanged
+    authorizationUrl?: string       // OAuth only, with tokenUrl: where sign-in happens
+    tokenUrl?: string               // when the vendor publishes no discovery metadata
+  }
   version: string | null            // unchanged
 }
 
@@ -55,6 +59,15 @@ any one of which refuses the manifest:
 - Each field's `example` passes its kind and pattern, and the template filled
   with the examples is a valid address.
 
+`auth.authorizationUrl` and `auth.tokenUrl` are optional and come as a pair
+on an `oauth2` remote only. On a remote with `connectionFields` they are
+templates of those same fields under the same placement rules (they need not
+use every field); on a plain remote they are fixed HTTPS addresses. Nessie
+then signs in with a static flow: the person's own registered client, or the
+operator's for that issuer ([sign-in clients](sign-in-clients.md)). Without
+them Nessie discovers the sign-in from the MCP address (RFC 9728/8414), as
+today.
+
 The `materialDigest` is computed as today, over `identity`, `remotes` and
 `packages`, so it covers `connectionFields`. An approval's `testedRemoteIds`
 names the templated remote's `id` as for any other remote.
@@ -86,6 +99,12 @@ Patterns are shown as regular expressions; in JSON each backslash is doubled.
 | Databricks | `https://{workspaceHost}/ai-gateway/mcp-services/{serviceName}` | `workspaceHost` `host`, pattern ending in `cloud.databricks.com`, `azuredatabricks.net` or `gcp.databricks.com`; `serviceName` `server_name` |
 | n8n | `https://{instanceHost}/mcp-server/http` | `instanceHost` `host`, pattern `^.+$` (self-hosted: no vendor domain) |
 | Zoho CRM | `{serverAddress}` | `serverAddress` `mcp_url`, pattern `^https://.+$` unless Zoho documents its hosts |
+
+ServiceNow's entry also names its sign-in addresses, `https://{instance}.service-now.com/oauth_auth.do`
+and `https://{instance}.service-now.com/oauth_token.do`. Snowflake's would be
+`https://{accountHost}/oauth/authorize` and `https://{accountHost}/oauth/token-request`
+if its MCP server publishes no discovery metadata; the other four discover
+theirs from the MCP address ([sign-in clients](sign-in-clients.md)).
 
 The patterns are the catalogue repository's to finalise against each vendor's
 documentation; the shapes are what Nessie accepts. For hosts with no fixed
@@ -166,15 +185,17 @@ catalogue repository's own curation convention; its `digest`, `revision` and
         "method": "oauth2",
         "headerName": null,
         "valuePrefix": null,
-        "hint": "An administrator registers Nessie as an OAuth client in ServiceNow; ServiceNow offers no dynamic client registration.",
-        "scopes": []
+        "hint": "Register Nessie as an OAuth application in your ServiceNow instance with the redirect URI Nessie shows, then enter its client ID and secret; ServiceNow offers no dynamic client registration.",
+        "scopes": [],
+        "authorizationUrl": "https://{instance}.service-now.com/oauth_auth.do",
+        "tokenUrl": "https://{instance}.service-now.com/oauth_token.do"
       },
       "version": null
     }
   ],
   "packages": [],
   "lifecycle": "active",
-  "materialDigest": "554b707ce27eea175ede890e95612d5f8e98a4d196fd4d9d3383d7abfe949dd6",
+  "materialDigest": "57b032038fcf9eb250385d6bc34a683939d250fc35fb6374c1264d6ab04c5e64",
   "nessieApproved": false,
   "madeByNessie": false,
   "approval": null,
@@ -184,6 +205,9 @@ catalogue repository's own curation convention; its `digest`, `revision` and
 
 Connecting it, a person enters `acme` and `now-assist-mcp`; Nessie creates the
 connection at
-`https://acme.service-now.com/sncapps/mcp-server/mcp/now-assist-mcp`,
-discovers its OAuth server from that address and seals the token with those two
-values.
+`https://acme.service-now.com/sncapps/mcp-server/mcp/now-assist-mcp` and, with
+no client for ServiceNow, asks for the person's own: the app they registered in
+that instance (Application Registry, with the redirect URI Nessie shows). It
+signs in at `https://acme.service-now.com/oauth_auth.do`, exchanges the code at
+`https://acme.service-now.com/oauth_token.do`, and seals both the client and
+the token with those two values.
