@@ -286,9 +286,9 @@ days and deletes `td.idempotency` rows older than a day.
 **History.** Every write appends one `td.changes` row: `table.create`,
 `table.update`, `table.delete`, `table.restore`, `column.add`,
 `column.update`, `column.remove`, `column.restore`, `rows.insert`,
-`rows.update`, `rows.delete`, `rows.restore`, `import`. A change of up to 20
-rows keeps the before and after of each changed cell in `detail`; a larger
-one keeps the count and, for a change by filter, the filter.
+`rows.update`, `rows.delete`, `rows.restore`, `import`. `detail` keeps the ids of the rows a call named (a call names at most 500),
+and for a change of up to 20 rows the before and after of each changed
+cell. A change by filter keeps the filter and the count.
 
 ## Format migrations
 

@@ -43,9 +43,9 @@ choice changes its label.
 | Rename, describe, reorder, change options | Bookkeeping only |
 | Add a choice | Bookkeeping only |
 | Remove a choice | Refused while rows use it, with the count; the caller clears or changes them first |
-| Change type | Converts in place when every value converts. Otherwise a preview answers how many values would be emptied, with up to 20 examples, and the change needs `emptyUnconvertible: true` |
-| Turn on `required` | Refused while cells are empty, with the count |
-| Turn on `unique` | Refused while values repeat, with up to 20 of the repeated values |
+| Change type | Converts in place when every value converts. Otherwise a preview answers how many values would be emptied, with up to 20 example values and the ids of up to 100 of those rows, and the change needs `emptyUnconvertible: true` |
+| Turn on `required` | Refused while cells are empty, with the count and the ids of up to 100 of those rows |
+| Turn on `unique` | Refused while values repeat, with up to 20 of the repeated values and the ids of up to 100 of those rows |
 | Remove | The column leaves the table and its views. It is restorable for 30 days |
 
 Conversions that exist: anything to text; text to number, whole number,
@@ -99,6 +99,7 @@ type RecordsQuery = {
   version: "0", mode: "records", from: TableKey,
   select?: FieldKey[],          // default: every column, in order
   where?: Predicate,
+  search?: string,              // rows where any text column contains this
   order?: Order[],              // default: creation order
   take: number,                 // 1–1,000
   cursor?: string               // from the previous page
@@ -107,6 +108,7 @@ type RecordsQuery = {
 type AggregateQuery = {
   version: "0", mode: "aggregate", from: TableKey,
   where?: Predicate,
+  search?: string,
   dimensions: Dimension[],      // 0–8; none means one row of totals
   metrics: Metric[],            // 1–16
   having?: Having,
@@ -156,6 +158,11 @@ Rules, each enforced by the validator before any SQL exists:
   an empty string is stored as empty.
 - Text matching is exact unless `caseInsensitive` is true. `contains` and
   `startsWith` treat the value literally; there is no pattern syntax.
+- `search` keeps the rows where any live text column contains the string,
+  whatever the capitals, and is combined with `where` by `and`. It is one
+  expression over the table's text columns, at most 200 characters, and is
+  how a person looks up a row and how an agent finds one without knowing
+  the column.
 - `inTable` and `notInTable` compare a field with one column of another
   table in the same team: "rows whose `email` is not in `protected.email`".
   The other table must be one the caller may read, and both columns the same
@@ -305,6 +312,7 @@ The query document:
   "notInTable" with that table's key and column.
 - For "this week", "last month" or "in the last 30 days", use "inCurrent",
   "inPrevious" or "inLast". Never write a date you worked out yourself.
+- To find rows by a word when the person names no column, use "search".
 - "take" is 200 unless the person asks for a number of rows.
 - If the request cannot be answered from these columns, answer
   {"query": null, "reason": "<one sentence, in the person's language, saying

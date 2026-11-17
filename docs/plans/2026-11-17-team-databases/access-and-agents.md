@@ -168,7 +168,8 @@ Parameters: `table`.
 >
 > Text matching is exact. Add "caseInsensitive": true to match whatever the
 > capitals. An empty cell matches only "isNull". To keep or drop rows that
-> appear in another table, use "inTable" or "notInTable".
+> appear in another table, use "inTable" or "notInTable". To find rows by a
+> word when you do not know the column, pass "search".
 >
 > You get at most 200 rows and 5,000 cells a call. Name the columns you need
 > in "select". The answer gives "total", the number of rows that matched,
@@ -277,12 +278,14 @@ column per fact.
 
 When `table_create`, a started `table_import` or `table_view_save` succeeds
 in a run with a conversation, the server posts a table card: a
-presentational pointer `metadata.tableRef` `{ tableId, viewId? }`, written
+presentational pointer `metadata.tableRef` `{ tableId, viewId?, projectId? }`
+(`projectId` when the table is limited to a project), written
 only by the server like `outboxRequestRef`
 ([agent cards](../../standards/agent-cards.md)). The admin renders it from
 `GET /api/tables/:tableId` for the viewer right now: the table's name, its
-row count, and **Open table**. A viewer who may not read the table is told
-so.
+row count, and **Open table**. A viewer who may not read a project's table
+is told which project it is for, from the project read a non-member already
+has; the table itself still answers `not_available`.
 
 ## MCP tools
 
