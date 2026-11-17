@@ -68,15 +68,17 @@ test('Nessie Family carries its own identity on the same plugins', () => {
   assert.equal(family.name, 'Nessie Family')
   assert.equal(family.slug, 'nessie-family')
   assert.equal(family.scheme, 'nessie-family')
-  assert.equal(family.ios.bundleIdentifier, 'com.unlikeotherai.nessie.family')
-  assert.equal(family.android.package, 'com.unlikeotherai.nessie.family')
+  assert.equal(family.ios.bundleIdentifier, 'works.nessie.family')
+  assert.equal(family.android.package, 'works.nessie.family')
   assert.deepEqual(family.plugins.map(plugin => (Array.isArray(plugin) ? plugin[0] : plugin)),
     nessie.plugins.map(plugin => (Array.isArray(plugin) ? plugin[0] : plugin)))
   assert.deepEqual(pluginOptions(family, 'expo-splash-screen'), {
     image: './assets/family/splash-mark.png', imageWidth: 120, resizeMode: 'contain', backgroundColor: '#fff7ec',
   })
   assert.equal(family.android.adaptiveIcon.backgroundColor, '#fff7ec')
-  assert.equal((family.extra.eas as unknown), undefined, 'the Nessie EAS project must not build the family app')
+  assert.deepEqual(family.extra.eas, { projectId: 'e7c17896-1da4-4af8-8f39-49ae765c63fd' },
+    'the family app builds in its own EAS project, never Nessie\'s')
+  assert.notDeepEqual(family.extra.eas, nessie.extra.eas)
   assert.deepEqual(parseVariantIdentity(family.extra.nessieVariant), {
     id: 'family',
     adminUrl: 'https://family.nessie.works/app',

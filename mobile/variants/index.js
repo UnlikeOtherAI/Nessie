@@ -64,10 +64,11 @@ const applyAppVariant = (config, variant, projectRoot = path.resolve(__dirname, 
     },
     plugins: variantPlugins(config.plugins, variant),
     locales: variant.locales,
-    // The Nessie EAS project id belongs to the Nessie app; the family app gets
-    // its own from `eas init` (see the plan's owner inputs).
+    // The Nessie EAS project id belongs to the Nessie app; each variant carries
+    // its own EAS project.
     extra: {
       ...extra,
+      eas: { projectId: variant.easProjectId },
       nessieVariant: {
         id: variant.id,
         adminUrl: variant.adminUrl,

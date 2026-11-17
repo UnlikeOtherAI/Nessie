@@ -11,8 +11,10 @@ module.exports = {
   name: 'Nessie Family',
   slug: 'nessie-family',
   scheme: 'nessie-family',
-  bundleIdentifier: 'com.unlikeotherai.nessie.family',
-  androidPackage: 'com.unlikeotherai.nessie.family',
+  bundleIdentifier: 'works.nessie.family',
+  androidPackage: 'works.nessie.family',
+  // EAS project @unlikeotherai/nessie-family, created by `eas init`.
+  easProjectId: 'e7c17896-1da4-4af8-8f39-49ae765c63fd',
   // Recorded now, applied with the link routing in tranche N7.
   associatedDomain: 'family.nessie.works',
   adminUrl: 'https://family.nessie.works/app',

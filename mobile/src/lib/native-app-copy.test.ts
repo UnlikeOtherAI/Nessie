@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 import enGB from '../i18n/locales/en-GB/native.json'
 import { nativeAppCopy } from './native-app-copy'
 
 const locales = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
 const catalogue = (locale: string): typeof enGB => JSON.parse(readFileSync(
-  new URL(`../i18n/locales/${locale}/native.json`, import.meta.url), 'utf8',
+  fileURLToPath(new URL(`../i18n/locales/${locale}/native.json`, import.meta.url).toString()), 'utf8',
 )) as typeof enGB
 
 const entries = (copy: typeof enGB): Array<[string, string]> => Object.entries(copy)
