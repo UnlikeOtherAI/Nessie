@@ -196,6 +196,11 @@ export const NessieConfigSchema = z.object({
   // Cloud Run's 10 s, `docker stop -t`) or the runtime SIGKILLs first and the
   // drain buys nothing.
   shutdownTimeoutMs: z.number().int().positive().default(25_000),
+  // An API request at or over this many milliseconds is logged as
+  // `[request.slow]` with where its time went: each UOA call and the database
+  // operations that cost the most, by endpoint and operation shape only. 0
+  // turns the log off.
+  slowRequestMs: z.number().int().nonnegative().default(500),
   auth: z.object({
     providers: z.array(AuthProviderConfigSchema).superRefine((providers, context) => {
       const usesUoa = providers.some((provider) => provider.enabled && provider.type === 'uoa')
