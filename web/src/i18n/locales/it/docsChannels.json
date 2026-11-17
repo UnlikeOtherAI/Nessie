@@ -80,8 +80,8 @@
     "title": "Scegli chi risponde",
     "text": [
       "Nella pagina di un canale, <strong>Chi può rispondere</strong> elenca le persone: un <strong>Responsabile</strong> legge e risponde, un <strong>Gestore</strong> decide anche chi ha accesso e come è configurato il canale. Premi <strong>Aggiungi una persona</strong>, scegli un <strong>Ruolo</strong> e premi <strong>Aggiungi accesso</strong>.",
-      "In <strong>Agenti</strong>, premi <strong>Scegli un agente</strong>, scegli il suo ruolo e premi <strong>Aggiungi agente</strong>. Un agente per canale redige o risponde. Chiunque nel team può prendere in carico una conversazione da lui in qualsiasi momento.",
-      "Ogni agente di un canale può leggerlo: le conversazioni del canale, i suoi messaggi in ogni elenco dell’Outbox, anche quelli inviati, e i suoi lotti di outreach. Li legge quando qualcuno glielo chiede e nel suo lavoro pianificato.",
+      "In <strong>Agenti</strong>, premi <strong>Scegli un agente</strong>, scegli il suo ruolo e premi <strong>Aggiungi agente</strong>. Un agente per canale redige o risponde; gli altri agenti del canale aiutano quando richiesto o si limitano a leggere. Chiunque nel team può prendere in carico una conversazione da lui in qualsiasi momento.",
+      "Ogni agente di un canale può leggerlo: le conversazioni del canale, i suoi messaggi in ogni elenco dell’Outbox, anche quelli inviati, e i suoi lotti di outreach. Li legge quando qualcuno glielo chiede e nel suo lavoro pianificato. Un agente con <strong>Solo lettura</strong> si ferma qui. Gli altri ruoli aiutano anche, redigono o rispondono.",
       "Quando nessuno sul canale redige o risponde, il selettore di agenti offre <strong>Oppure assumi il direttore commerciale fornito da Nessie</strong>. Vedi <hire>Assumere un agente fornito da Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Serve ricollegare",
         "meaning": "Il servizio ha smesso di accettare l’accesso di Nessie. Premi <strong>Ricollega</strong>."
+      },
+      {
+        "term": "Solo lettura",
+        "meaning": "L’agente legge le conversazioni del canale, i suoi messaggi dell’Outbox e il suo outreach. Non risponde, non redige e non prepara mai messaggi."
       }
     ]
   },

@@ -46,6 +46,22 @@
       "V soukromém kanálu nebo skupinové konverzaci mohou být v běhu cizí soukromá slova. Agent je pak ponechá tam, kde byla napsána, a výše uvedené neplatí."
     ]
   },
+  "direct": {
+    "title": "Pracujte se sdíleným agentem sami",
+    "intro": "Vaše vlastní konverzace se sdíleným agentem, kterou otevřete tlačítkem <strong>Otevřít konverzaci</strong> na jeho stránce, je soukromá. Agent v ní smí používat to, co smíte používat vy, pokud všechno soukromé, co tam četl, pochází od vás.",
+    "items": [
+      "<strong>Průzkum.</strong> Z toho, co jste napsali, může zahájit průzkum, pokud smí průzkum provádět. Zprávu si přečtou jen lidé, kteří smějí číst to, z čeho průzkum vycházel.",
+      "<strong>Záznamy klientů.</strong> Pokud smí používat záznamy klientů, čte je jako vy a může vám uložit sledování záznamu. Záznam změní, jen když jste o přesně tuto změnu požádali.",
+      "<strong>Dokumenty, úkoly a další kroky.</strong> Když o to požádáte přesně, může okomentovat dokument, vytvořit nebo upravit úkol, přidat další krok u klienta nebo připravit zprávy v K odeslání."
+    ],
+    "notes": [
+      "To, co tam agent napíše, je vaše, dokud to nesdílíte. Koncept nebo zprávu vytvořenou z vaší konverzace čtete vy, ne zbytek týmu.",
+      "E-mail odtamtud neodesílá. Odešlete ho sami, nebo o to požádejte agenta v konverzaci projektu.",
+      "Prohlížeč týmu odtamtud nepoužívá.",
+      "Plán, který tam vytvoří, hlásí výsledek zpět do té konverzace.",
+      "V soukromém kanálu nebo skupinové konverzaci mohou být v běhu cizí soukromá slova. Agent je pak ponechá tam, kde byla napsána, a výše uvedené neplatí."
+    ]
+  },
   "watch": {
     "title": "Sledujte, jak pracuje",
     "text": "Zatímco agent pracuje, bublina na konci konverzace ukazuje jeho jméno a jeho poslední myšlenku. Výběrem ji otevřete celý postup: každý krok, nástroj a dosavadní výsledek. Stránka agenta zobrazuje totéž v části <strong>Aktivita</strong> → <strong>Právě teď</strong>.",

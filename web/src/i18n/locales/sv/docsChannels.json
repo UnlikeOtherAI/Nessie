@@ -80,8 +80,8 @@
     "title": "Välj vem som svarar",
     "text": [
       "På en kanals sida listar <strong>Vem kan svara</strong> personerna: en <strong>Svarare</strong> läser och svarar, en <strong>Chef</strong> bestämmer dessutom vem som har åtkomst och hur kanalen är inställd. Tryck på <strong>Lägg till en person</strong>, välj en <strong>Roll</strong> och tryck på <strong>Lägg till åtkomst</strong>.",
-      "Under <strong>Agenter</strong> trycker du på <strong>Välj en agent</strong>, väljer dess roll och trycker på <strong>Lägg till agent</strong>. En agent per kanal skriver utkast eller svarar. Vem som helst i teamet kan ta över en konversation från agenten när som helst.",
-      "Varje agent på en kanal kan läsa den: kanalens konversationer, dess meddelanden i varje lista i Utkorgen, även de skickade, och dess outreach-omgångar. Den läser dem när någon ber om det och i sitt schemalagda arbete.",
+      "Under <strong>Agenter</strong> trycker du på <strong>Välj en agent</strong>, väljer dess roll och trycker på <strong>Lägg till agent</strong>. En agent per kanal skriver utkast eller svarar; andra agenter på kanalen hjälper till när de ombeds eller läser bara. Vem som helst i teamet kan ta över en konversation från agenten när som helst.",
+      "Varje agent på en kanal kan läsa den: kanalens konversationer, dess meddelanden i varje lista i Utkorgen, även de skickade, och dess outreach-omgångar. Den läser dem när någon ber om det och i sitt schemalagda arbete. En agent med <strong>Endast läsning</strong> stannar där. De andra rollerna hjälper dessutom till, skriver utkast eller svarar.",
       "När ingen på kanalen skriver utkast eller svarar erbjuder agentväljaren <strong>Eller anlita den Säljchef som Nessie tillhandahåller</strong>. Se <hire>Anlita en agent som Nessie tillhandahåller</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Behöver anslutas igen",
         "meaning": "Tjänsten slutade godta Nessies åtkomst. Tryck på <strong>Anslut igen</strong>."
+      },
+      {
+        "term": "Endast läsning",
+        "meaning": "Agenten läser kanalens konversationer, dess meddelanden i Utkorgen och dess outreach. Den svarar, skriver utkast eller förbereder aldrig meddelanden."
       }
     ]
   },

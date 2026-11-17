@@ -80,8 +80,8 @@
     "title": "Agħżel min iwieġeb",
     "text": [
       "Fuq il-paġna ta’ kanal, <strong>Min jista’ jwieġeb</strong> jelenka n-nies: <strong>Wieġeb</strong> jaqra u jwieġeb, <strong>Maniġer</strong> jiddeċiedi wkoll min għandu aċċess u kif jitwaqqaf il-kanal. Agħfas <strong>Żid persuna</strong>, agħżel <strong>Rwol</strong> u agħfas <strong>Żid aċċess</strong>.",
-      "Taħt <strong>Aġenti</strong>, agħfas <strong>Agħżel aġent</strong>, agħżel ir-rwol tiegħu u agħfas <strong>Żid aġent</strong>. Aġent wieħed għal kull kanal jabbozza jew iwieġeb. Kulmin fit-tim jista’ jieħu konversazzjoni minn għandu f’kull ħin.",
-      "Kull aġent ta’ kanal jista’ jaqrah: il-konversazzjonijiet tal-kanal, il-messaġġi tiegħu f’kull lista tal-Outbox, inklużi dawk mibgħuta, u l-batches tiegħu ta’ outreach. Jaqrahom meta xi ħadd jitlob u fix-xogħol skedat tiegħu.",
+      "Taħt <strong>Aġenti</strong>, agħfas <strong>Agħżel aġent</strong>, agħżel ir-rwol tiegħu u agħfas <strong>Żid aġent</strong>. Aġent wieħed għal kull kanal jabbozza jew iwieġeb; l-aġenti l-oħra tal-kanal jgħinu meta jintalbu jew jaqraw biss. Kulmin fit-tim jista’ jieħu konversazzjoni minn għandu f’kull ħin.",
+      "Kull aġent ta’ kanal jista’ jaqrah: il-konversazzjonijiet tal-kanal, il-messaġġi tiegħu f’kull lista tal-Outbox, inklużi dawk mibgħuta, u l-batches tiegħu ta’ outreach. Jaqrahom meta xi ħadd jitlob u fix-xogħol skedat tiegħu. Aġent b’<strong>Qari biss</strong> jieqaf hemm. Ir-rwoli l-oħra jgħinu wkoll, jabbozzaw jew iwieġbu.",
       "Meta ħadd fuq il-kanal ma jabbozza jew iwieġeb, il-għażla tal-aġent toffri <strong>Jew ħaddem id-Direttur tal-Bejgħ li jipprovdi Nessie</strong>. Ara <hire>Ħaddem aġent li jipprovdi Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Jeħtieġ li terġa’ tikkonnettja",
         "meaning": "Is-servizz waqaf milli jaċċetta l-aċċess ta’ Nessie. Agħfas <strong>Erġa’ ikkonnettja</strong>."
+      },
+      {
+        "term": "Qari biss",
+        "meaning": "L-aġent jaqra l-konversazzjonijiet tal-kanal, il-messaġġi tiegħu fl-Outbox u l-outreach tiegħu. Qatt ma jwieġeb, jabbozza jew iħejji messaġġi."
       }
     ]
   },

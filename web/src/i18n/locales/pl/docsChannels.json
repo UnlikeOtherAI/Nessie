@@ -80,8 +80,8 @@
     "title": "Wybierz, kto odpowiada",
     "text": [
       "Na stronie kanału sekcja <strong>Kto może odpowiadać</strong> wymienia osoby: <strong>Odpowiadający</strong> czyta i odpowiada, a <strong>Zarządzający</strong> dodatkowo decyduje, kto ma dostęp i jak kanał jest ustawiony. Naciśnij <strong>Dodaj osobę</strong>, wybierz <strong>Rolę</strong> i naciśnij <strong>Dodaj dostęp</strong>.",
-      "W sekcji <strong>Agenci</strong> naciśnij <strong>Wybierz agenta</strong>, wybierz jego rolę i naciśnij <strong>Dodaj agenta</strong>. Jeden agent na kanał przygotowuje szkice lub odpowiada. Każdy w zespole może w każdej chwili przejąć od niego rozmowę.",
-      "Każdy agent na kanale może go czytać: rozmowy kanału, jego wiadomości we wszystkich listach Skrzynki wychodzącej, także wysłane, oraz jego partie wysyłkowe. Czyta je, gdy ktoś o to poprosi, i w swojej zaplanowanej pracy.",
+      "W sekcji <strong>Agenci</strong> naciśnij <strong>Wybierz agenta</strong>, wybierz jego rolę i naciśnij <strong>Dodaj agenta</strong>. Jeden agent na kanał przygotowuje szkice lub odpowiada; inni agenci na nim pomagają na prośbę albo tylko czytają. Każdy w zespole może w każdej chwili przejąć od agenta rozmowę.",
+      "Każdy agent na kanale może go czytać: rozmowy kanału, jego wiadomości we wszystkich listach Skrzynki wychodzącej, także wysłane, oraz jego partie wysyłkowe. Czyta je, gdy ktoś o to poprosi, i w swojej zaplanowanej pracy. Agent z rolą <strong>Tylko czyta</strong> na tym poprzestaje. Pozostałe role także pomagają, przygotowują szkice lub odpowiadają.",
       "Gdy na kanale nikt nie przygotowuje szkiców ani nie odpowiada, wybór agenta proponuje <strong>Lub zatrudnij Dyrektora sprzedaży od Nessie</strong>. Zobacz <hire>Zatrudnij agenta od Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Wymaga ponownego połączenia",
         "meaning": "Usługa przestała przyjmować dostęp Nessie. Naciśnij <strong>Połącz ponownie</strong>."
+      },
+      {
+        "term": "Tylko czyta",
+        "meaning": "Agent czyta rozmowy kanału, jego wiadomości w Skrzynce wychodzącej i jego wysyłki. Nigdy nie odpowiada ani nie przygotowuje szkiców i wiadomości."
       }
     ]
   },
