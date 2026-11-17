@@ -29,6 +29,12 @@ export type DisclosureSource = {
   sourceChannelId: string
 }
 
+/** Server-only, request-local channel and viewer facts; not a grant or execution receipt. */
+export type DisclosureBasisReadFacts = {
+  organizationId: string; userId: string; channelId: string; owningTeamId: string | null
+  viewer: DisclosureViewer
+}
+
 type ScopeGrantRow = {
   id?: string
   grantActorContext?: unknown
@@ -451,10 +457,20 @@ export const canUserReadDisclosureBasis = async (
     liveEntitlements?: LiveEntitlements
     uoaIdentity?: UoaSessionIdentity
     userId: string
+    readFacts?: DisclosureBasisReadFacts
   },
 ): Promise<boolean> => {
   // The reader is judged in the team of the room the reply is in.
-  const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+  const facts = input.readFacts
+  const exact = facts?.organizationId === input.organizationId && facts.userId === input.userId
+    && facts.channelId === input.channelId && input.liveEntitlements
+    && input.liveEntitlements.kind !== 'denied'
+    && input.liveEntitlements.organizationId === input.organizationId && input.liveEntitlements.userId === input.userId
+    && facts.viewer.kind === 'user' && facts.viewer.userId === input.userId
+    && facts.viewer.teamId === facts.owningTeamId
+    && (input.liveEntitlements.kind !== 'uoa' || !facts.owningTeamId
+      || input.liveEntitlements.teamIds.includes(facts.owningTeamId))
+  const viewer = exact ? facts.viewer : await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
     requiredScopes: input.basis, sourceActor: input.sourceActor,
     allowStoredUoaIdentity: input.allowStoredUoaIdentity,
     liveEntitlements: input.liveEntitlements,

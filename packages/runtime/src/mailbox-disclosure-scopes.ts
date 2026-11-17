@@ -4,6 +4,18 @@ import type { BasisScopeRow } from './disclosure-predicate.js'
 import type { DisclosureAccessPrisma } from './disclosure-viewer.js'
 import type { LiveEntitlements } from './uoa-live-entitlements.js'
 
+export type MailboxDisclosureAudience = { id: string; agentMailbox: { id: string;
+  conversations: Array<{ id: string }> } | null }
+
+export const projectMailboxDisclosureScopes = (channels: readonly MailboxDisclosureAudience[]): BasisScopeRow[] =>
+  channels.flatMap(channel => channel.agentMailbox ? [
+    { scopeType: 'channel', scopeId: channel.id },
+    { scopeType: 'email', scopeId: channel.agentMailbox.id },
+    ...channel.agentMailbox.conversations.map(conversation => ({
+      scopeType: 'email_conversation', scopeId: conversation.id,
+    })),
+  ] : [])
+
 /** Resolve only the mailbox audiences the current material actually requires. */
 export const resolveMailboxDisclosureScopes = async (
   prisma: DisclosureAccessPrisma,
@@ -34,11 +46,5 @@ export const resolveMailboxDisclosureScopes = async (
     select: { id: true, agentMailbox: { select: { id: true,
       conversations: { where: { id: { in: conversationIds } }, select: { id: true } } } } },
   })
-  return channels.flatMap((channel) => channel.agentMailbox ? [
-    { scopeType: 'channel', scopeId: channel.id },
-    { scopeType: 'email', scopeId: channel.agentMailbox.id },
-    ...channel.agentMailbox.conversations.map((conversation) => ({
-      scopeType: 'email_conversation', scopeId: conversation.id,
-    })),
-  ] : [])
+  return projectMailboxDisclosureScopes(channels)
 }

@@ -9,6 +9,7 @@ import { readAgentPageActivityFacts } from '../src/services/agent-page-activity-
 import { readAgentPageAttentionFacts } from '../src/services/agent-page-attention-facts.js'
 import { readAgentPageFundingFacts } from '../src/services/agent-page-funding-facts.js'
 import { readAgentPageMailboxFacts } from '../src/services/agent-page-mailbox-facts.js'
+import { readAgentPageAccountFacts } from '../src/services/agent-page-account-facts.js'
 import { canReadAgentMessage, filterReadableAgentRuns } from '../src/services/agent-read-disclosure.js'
 
 const id = '74000000-0000-4000-8000-000000000041'
@@ -48,6 +49,9 @@ test('each page fact group emits one statement, including its relation graph', a
       run: (db: PrismaClient) => readAgentPageFundingFacts(db, actor, agent, id) },
     { rows: [{ mailbox: null, signature: null, principal: null, assignment: null }],
       run: (db: PrismaClient) => readAgentPageMailboxFacts(db, actor, agent) },
+    { rows: [{ funding: { grant: null, bindings: [], teamExists: true, settings: [], plan: null },
+      mailbox: { mailbox: null, signature: null, principal: null, assignment: null } }],
+    run: (db: PrismaClient) => readAgentPageAccountFacts(db, actor, agent) },
   ]
   for (const group of groups) {
     const { prisma, statements } = collector(group.rows)

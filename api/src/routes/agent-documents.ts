@@ -139,6 +139,7 @@ export const readAgentDocuments = async (deps: AgentDocumentRouteDeps, actorCont
     let canRestore = actorContext.actor.actorType === 'user'
     try {
       await assertAgentFieldAuthority(prisma, { ...(read ? {} : { sourceActor: actorContext }),
+        ...(read ? { readFacts: await read.editReadFacts() } : {}),
         organizationId: actorContext.tenant.organizationId, teamId: actorContext.tenant.teamId,
         userId: actorContext.actor.actorId, uoaIdentity: actorContext.actionContext.uoaIdentity }, agent, {},
       read ? await read.live() : undefined)

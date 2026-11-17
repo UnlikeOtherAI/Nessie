@@ -5,7 +5,7 @@ import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schema
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
 import { projectContentReadLevel } from './project-read-policy.js'
 import type { BasisScopeRow, DisclosureViewer } from './disclosure-predicate.js'
-import { resolveMailboxDisclosureScopes } from './mailbox-disclosure-scopes.js'
+import { resolveMailboxDisclosureScopes, projectMailboxDisclosureScopes } from './mailbox-disclosure-scopes.js'
 import {
   resolveLiveEntitlements,
   type LiveEntitlements,
@@ -189,7 +189,11 @@ const userScopes = async (
       }
     }
   }
-  const mailScopes = teamId && teams.length > 0 ? await resolveMailboxDisclosureScopes(prisma, {
+  const mailScopes = teamId && teams.length > 0 && requiredScopes.length > 0
+    ? facts?.mailAudiences && requiredScopes.every(scope => facts.materialScopes?.some(material =>
+      material.scopeType === scope.scopeType && material.scopeId === scope.scopeId))
+      ? projectMailboxDisclosureScopes(facts.mailAudiences)
+    : await resolveMailboxDisclosureScopes(prisma, {
     organizationId, userId, teamId, entitlements,
     requiredScopes: requiredScopes.filter((scope) => scope.scopeType !== 'channel'
       || !knownChannelIds.has(scope.scopeId)),

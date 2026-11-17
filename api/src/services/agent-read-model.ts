@@ -148,18 +148,32 @@ export const loadAgentStatus = async (
     readable: await canReadAgentMessage(prisma, message, options?.visibility),
   })))).filter(({ readable }) => readable).map(({ message }) => message)
   const readableActiveSubAgents = await Promise.all(agent.childAgents.map(async (childAgent) => {
+    const preparedChild = options?.prepared?.activity.children.find(child => child.id === childAgent.id)
     const childTask = options?.prepared
-      ? options.prepared.activity.children.find(child => child.id === childAgent.id)?.task ?? null
+      ? preparedChild?.task ?? null
       : await prisma.task.findFirst({
       where: { agentId: childAgent.id, ...taskVisibilityWhere }, orderBy: { createdAt: 'desc' },
       select: { id: true, runId: true },
     })
-    if (!childTask || !options?.visibility || !(await canUserReadRunDerivedRecord(prisma, {
-      organizationId: options.visibility.organizationId, sourceActor: options.visibility.sourceActor,
-      liveEntitlements: options.visibility.liveEntitlements,
+    const visibility = options?.visibility
+    const viewer = preparedChild && visibility?.preparedViewer
+      ? await visibility.preparedViewer([...preparedChild.basisScopes,
+        ...(preparedChild.source?.triggerMessage?.basisScopes ?? [])]) : null
+    if (!childTask || !visibility || !(await canUserReadRunDerivedRecord(prisma, {
+      organizationId: visibility.organizationId, sourceActor: visibility.sourceActor,
+      liveEntitlements: visibility.liveEntitlements,
       runId: childTask.runId,
-      uoaIdentity: options.visibility.uoaIdentity,
-      userId: options.visibility.userId,
+      uoaIdentity: visibility.uoaIdentity,
+      userId: visibility.userId,
+      ...(options?.prepared && childTask.runId ? { readFacts: {
+        organizationId: visibility.organizationId, userId: visibility.userId,
+        teamId: visibility.teamId, uoaMembershipVerified: visibility.liveEntitlements?.kind === 'uoa',
+        runId: childTask.runId, source: preparedChild?.source ?? null, basis: preparedChild?.basisScopes ?? [],
+        ...(viewer && preparedChild?.source ? { disclosure: {
+          organizationId: visibility.organizationId, userId: visibility.userId, owningTeamId: visibility.teamId,
+          channelId: preparedChild.source.thread.channelId, viewer,
+        } } : {}),
+      } } : {}),
     }))) return null
     return { childAgent, childTask }
   }))
