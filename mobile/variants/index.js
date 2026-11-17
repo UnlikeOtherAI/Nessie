@@ -53,6 +53,7 @@ const applyAppVariant = (config, variant, projectRoot = path.resolve(__dirname, 
     ios: {
       ...config.ios,
       bundleIdentifier: variant.bundleIdentifier,
+      buildNumber: variant.iosBuildNumber,
       googleServicesFile: variant.iosGoogleServicesFile,
       infoPlist: { ...config.ios.infoPlist, ...baseCopy },
     },
