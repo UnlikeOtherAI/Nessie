@@ -75,7 +75,7 @@ const TenantRouterBootstrap = ({ router }: { router: RouterSlot }) => {
     const timer = window.setTimeout(() => setExpired(true), 30_000)
     return () => window.clearTimeout(timer)
   }, [host.isLoading])
-  const interfaceApp = host.data?.kind === null && !isNativeShell() ? host.data.interfaceApp : undefined
+  const interfaceApp = host.data?.kind === null ? host.data.interfaceApp : undefined
   useEffect(() => {
     if (interfaceApp) applyInterfaceManifest(interfaceApp)
   }, [interfaceApp])
