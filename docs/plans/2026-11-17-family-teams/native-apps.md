@@ -76,6 +76,11 @@ Build profiles still pin Nessie's address: the EAS `device` profile sets
 variant, and the direct Android updater reads Nessie's GitHub release. Family
 builds therefore use only the default `store` release channel and get their
 own EAS profiles in N12; until then build them locally as below.
+`mobile/scripts/build-android.mjs` follows `NESSIE_APP_VARIANT` (its package
+and Firebase client file), and the family app carries its own iOS build number
+(`iosBuildNumber` in `variants/family.js`, 26 since wave 2) so a family build
+never moves Nessie's. Local Release builds without a Sentry organisation need
+`SENTRY_DISABLE_AUTO_UPLOAD=true` and upload no source maps.
 
 ## Identifiers
 
@@ -89,7 +94,7 @@ the records that now exist are listed under [Store and service records](#store-a
 | iOS bundle identifier | `com.unlikeotherai.nessie` | `works.nessie.family` |
 | Android application id | `com.unlikeotherai.nessie` | `works.nessie.family` |
 | URL scheme | `nessie` | `nessie-family` |
-| Native sign-in callback | `nessie://auth/callback` | `nessie-family://auth/callback` (tranche N4) |
+| Native sign-in callback | `nessie://auth/callback` | `nessie-family://auth/callback` (N4, built in wave 2) |
 | Associated domain | none yet (tranche N7 adds `applinks:app.nessie.works`) | `applinks:family.nessie.works` (recorded in N1, applied in N7) |
 | Android App Links host | none yet | `family.nessie.works`, path prefix `/app` (N7) |
 | Entry address | `https://app.nessie.works` | `https://family.nessie.works/app` |
@@ -141,9 +146,9 @@ capability of both apps.
 | Share into the app | No (only outbound `nessie:share-link`) | iOS share extension and Android `ACTION_SEND` intent filters, a native hand-off to the WebView, and a web "Send to" picker that posts through `POST /api/uploads` into a chat or a list (N6). |
 | Deep links from `family.nessie.works/app/...` | No universal or App Links; only the custom scheme for sign-in, dictation and push taps | Associated domains and App Links, `apple-app-site-association` and `assetlinks.json` on the hosts, and routing an opened URL into the WebView through `__nessieNavigate` after stripping the admin base path (N7). |
 | Signed-out welcome screen | No: the WebView shows the admin's `/login` | A native welcome overlay shown while the web reports the login route, with actions supplied by the variant: Start your family, Sign in, and a disabled "I have a code" with one line of explanation. The Nessie variant supplies none, so its behaviour is unchanged (N8). |
-| Bottom tabs from the web | The parser accepts separate closed work and family lists with fixed native icons and paths. Work requires `channels`; family requires `family-home`. Unknown sections fall back to that list's home. | Updated native builds accept the family list, including members without Safe and Parents. iPhone keeps four plus More; Android adds More after four when the list exceeds six. Arbitrary paths and web-supplied icon keys are not accepted. Native device verification remains. |
-| Admin under a path | No: the shell resolves reload and recovery URLs with `new URL(path, ADMIN_URL)`, which drops `/app` | Treat the entry address's path as the admin base path everywhere the shell builds a URL (N2). |
-| Native sign-in callback | Fixed `nessie://auth/callback` in the shell, the admin (`external-auth.ts`, `external-auth-callback.ts`) and the API (`uoa-auth.ts`) | The shell advertises its callback; the admin forwards it; the API accepts it from a configured allowlist; UOA registers it (N4). iOS should complete before N4, because `ASWebAuthenticationSession` captures its own callback scheme (not yet tried, since the family address is not open); on Android the redirect goes to whichever app owns `nessie://`, so the family app cannot sign in there until N4. The Android dictation keyboard also hard-codes `nessie` for every package other than Nessie Dictation (`DictationKeyboard.kt`); N4 reads the scheme from the app instead. |
+| Bottom tabs from the web | The parser accepts separate closed work and family lists with fixed native icons and paths. Work requires `channels`; family requires `family-home`. Unknown sections fall back to that list's home. `nessie:screen` accepts the same closed lists (`SCREEN_SECTIONS`). | Updated native builds accept the family list, including members without Safe and Parents. iPhone keeps four plus More; Android adds More after four when the list exceeds six. Arbitrary paths and web-supplied icon keys are not accepted. Native device verification of a signed-in family remains. |
+| Admin under a path | Yes (wave 2): recovery reloads use `adminDocumentUrl`, the page routes under `/app` from the shell's `app`, and the iOS cached release is skipped for an entry address with a folder | Nothing further known. |
+| Native sign-in callback | Built in wave 2 (see build.md, "Wave 2: Native sign-in"): the shell advertises `authCallbackUrl`, the admin asks for it and names it in `nessie:external-auth`, the API registers `nessie-family://auth/callback` beside the family address, and the Android keyboard reads its app's scheme from the manifest | Live proof needs the API and admin deployed; UOA takes the redirect from the signed config. Earlier text: the shell advertises its callback; the admin forwards it; the API accepts it from a configured allowlist; UOA registers it (N4). iOS should complete before N4, because `ASWebAuthenticationSession` captures its own callback scheme (not yet tried, since the family address is not open); on Android the redirect goes to whichever app owns `nessie://`, so the family app cannot sign in there until N4. The Android dictation keyboard also hard-codes `nessie` for every package other than Nessie Dictation (`DictationKeyboard.kt`); N4 reads the scheme from the app instead. |
 | English and Czech native strings | The native catalogues exist in seven languages; two strings name "Nessie" | Product name as a placeholder in shared strings; family-only strings (welcome) in English and Czech (N9). |
 
 ## Tranches
@@ -253,8 +258,10 @@ Play's default "automatic protection" (installer check) was left on.
 4. **Play store setup.** Store listing, content rating, data safety and the
    rest of the dashboard tasks; nothing was filled beyond creation.
 5. **APNs**: the existing team key covers the new App ID; nothing new.
-6. **UOA**: allow the redirect URI `nessie-family://auth/callback` for
-   Nessie's client (N4).
+6. **UOA**: the API lists `nessie-family://auth/callback` in the signed
+   sign-in config's `redirect_urls` wherever the family address is set, the
+   same way UOA learnt `https://family.nessie.works/app/login`. Check after the
+   deploy that UOA accepts it; nothing manual is expected.
 7. **Names**: "Nessie Family" was accepted by Play; App Store availability is
    checked when the record is created.
 

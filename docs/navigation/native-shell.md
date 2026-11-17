@@ -712,6 +712,17 @@ behind Custom Tabs) is queued the same way; the admin's callback hub drops one
 it has already completed. The shell's recovery reload stays under the entry
 address's folder (`/app` for the family app).
 
+The shell also publishes which app it is, `window.__nessieNativeShell.app`
+(`APP_VARIANT.id`: `nessie` or `family`). The page skips the host lookup on the
+shell's own origin, so `useTenantHost` takes the family interface app from
+`nativeInterfaceApp()` instead: the router's basename is `/app`, the family
+manifest applies and `useSignInBrand` shows the family sign-in screen, as a
+browser on the family address gets them. A shell that names no app is Nessie.
+The iOS cached admin release is used only when the admin owns its entry
+address's origin (`adminOwnsOrigin`); the family app loads
+`https://family.nessie.works/app` directly, because that host's root is the
+family website and the cache keeps its pointer and worker at the root.
+
 Native chrome strings use the seven matching catalogs at
 `mobile/src/i18n/locales/<language>/native.json` and
 `desktop/src-tauri/locales/<language>/native.json`. The mobile bridge publishes
