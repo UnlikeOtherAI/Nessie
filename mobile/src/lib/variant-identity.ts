@@ -84,3 +84,12 @@ export const adminDocumentUrl = (adminUrl: string, path: string): URL => {
   const folder = base.pathname.replace(/\/+$/, '')
   return new URL(`${folder}${path.startsWith('/') ? path : `/${path}`}`, base.origin)
 }
+
+/**
+ * Whether the hosted admin owns its entry address's whole origin. The iOS
+ * cached admin release assumes it does: its version pointer, manifests and
+ * worker live at the origin's root (docs/standards/native-admin-cache.md).
+ * The family address serves the admin from `/app` beside the family website,
+ * so the family app loads its address directly, as Android does.
+ */
+export const adminOwnsOrigin = (adminUrl: string): boolean => new URL(adminUrl).pathname.replace(/\/+$/, '') === ''
