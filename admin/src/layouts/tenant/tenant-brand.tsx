@@ -162,19 +162,28 @@ export const TenantEntrySignIn = ({ organisation, signInOrigin }: {
     return <div aria-label={authT('login.loadingOptions')} role="status"><SkeletonBlock className="h-12 w-full" /></div>
   }
 
-  const another = here.length > 0
+  if (here.length > 0) {
+    // Continuing is the way in; a new sign-in is the quiet alternative beneath it.
+    return (
+      <>
+        <SignedInAccountsChooser accounts={here} onStale={() => void accounts.refetch()} />
+        <p className="signin-note">
+          <button className="signin-link" disabled={launching} onClick={() => void signIn()} type="button">
+            {launching ? authT('login.signingIn') : authT('accounts.addTitle')}
+          </button>
+        </p>
+      </>
+    )
+  }
   return (
-    <>
-      {another ? <SignedInAccountsChooser accounts={here} onStale={() => void accounts.refetch()} /> : null}
-      <button
-        className={another ? 'signin-cta signin-cta-secondary' : 'signin-cta signin-cta-primary'}
-        disabled={launching}
-        onClick={() => void signIn()}
-        type="button"
-      >
-        {launching ? authT('login.signingIn') : another ? authT('accounts.addTitle') : t('tenantPortal.signIn')}
-      </button>
-    </>
+    <button
+      className="signin-cta signin-cta-primary"
+      disabled={launching}
+      onClick={() => void signIn()}
+      type="button"
+    >
+      {launching ? authT('login.signingIn') : t('tenantPortal.signIn')}
+    </button>
   )
 }
 

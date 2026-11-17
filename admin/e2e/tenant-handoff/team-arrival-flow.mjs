@@ -214,6 +214,7 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
       assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0,
         'a browser that is signed in is not asked to sign in again')
       await page.getByRole('button', { name: 'Add another account', exact: true }).waitFor()
+      await page.locator('.entry-stage').waitFor({ state: 'detached' })
       await page.screenshot({ path: resolve(shots, `${scenario}-door-${width}.png`) })
       const door = documents.length
       await page.getByRole('button', { name: /^Continue as / }).click()
@@ -238,6 +239,7 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
       await page.goto(`${TENANT}${asked}`)
       const press = page.getByRole('button', { name: another ? 'Add another account' : 'Sign in', exact: true })
       await press.waitFor()
+      await page.locator('.entry-stage').waitFor({ state: 'detached' })
       await page.screenshot({ path: resolve(shots, `${scenario}-door-${width}.png`) })
       const door = documents.length
       await press.click()
@@ -251,7 +253,10 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
     }
     if (!direct) {
       await page.getByRole('button', { name: 'Get in', exact: true }).waitFor()
-      if (returning) await page.screenshot({ path: resolve(shots, `${scenario}-shared-entry-${width}.png`) })
+      if (returning) {
+        await page.locator('.entry-stage').waitFor({ state: 'detached' })
+        await page.screenshot({ path: resolve(shots, `${scenario}-shared-entry-${width}.png`) })
+      }
       await page.getByRole('button', { name: 'Get in', exact: true }).click()
     }
     await page.waitForURL((url) => url.origin === PROVIDER)
