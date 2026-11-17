@@ -1,7 +1,7 @@
 import type { Language } from './languages'
-import type { TranslationNamespace } from './namespaces'
+import type { LocaleNamespaces } from './namespaces'
 
-export type LocaleCatalog = Record<TranslationNamespace, unknown>
+export type LocaleCatalog = LocaleNamespaces
 
 /**
  * One dynamic import per language, so each language is its own chunk and a
