@@ -1,3 +1,4 @@
+import { readAgentPageActivityFacts } from '../services/agent-page-activity-facts.js'
 import { readAgentPageMailboxFacts } from '../services/agent-page-mailbox-facts.js'
 import { readAgentPageAttentionFacts } from '../services/agent-page-attention-facts.js'
 import { readAgentTriggerHolder } from './trigger-reads.js'
@@ -65,10 +66,20 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
       organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
       sourceActor: actor, userId: actor.actor.actorId, includeUnbound: isAdminActor(actor), includeSystemManaged: true,
     }, verified))
+  let activityRead: ReturnType<typeof readAgentPageActivityFacts> | undefined
+  const activityFacts = () => activityRead ??= (async () => {
+    const ready = await scope()
+    if (!ready) return agentNotFound()
+    return readAgentPageActivityFacts(deps.prisma, agentId, ready, await visibility())
+  })()
   const record = async () => {
     const ready = await scope()
     const agent = await agentFacts()
-    const answer = ready && agent && (await mapEntitledAgentRecords(deps.prisma, [agent], ready))[0]
+    const activity = agent ? await activityFacts() : null
+    const answer = ready && agent && activity && (await mapEntitledAgentRecords(deps.prisma, [agent], ready, {
+      activityFacts: new Map([[agentId, { messages: activity.recordMessage ? [activity.recordMessage] : [],
+        runs: activity.recordRun ? [activity.recordRun] : [] }]]),
+    }))[0]
     return answer || agentNotFound()
   }
   let attentionRead: ReturnType<typeof readAgentPageAttentionFacts> | undefined
@@ -122,7 +133,7 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
     knowledge.buildViewer(actor, verified, await knowledgeFacts() ?? undefined))
   return { actor, agentId, live, accessible, visibility, record, scope, mailbox, knowledgeViewer,
     agentFacts, documentHome, documentSpace, knowledgeFacts, coreSourceFacts, readCoreMarkdown,
-    fundingFacts, attentionFacts, editReadFacts, mailboxFacts }
+    fundingFacts, attentionFacts, editReadFacts, mailboxFacts, activityFacts }
 }
 
 export type AgentPageRead = ReturnType<typeof createAgentPageRead>

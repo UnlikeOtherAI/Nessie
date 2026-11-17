@@ -73,7 +73,10 @@ export const readAgentRunningStatus = async (deps: RouteDeps, actor: AuthorizedA
   agentId: string, read?: AgentPageRead) => {
   const visibility = await (read?.visibility() ?? deps.createAgentVisibilityScope(actor))
   if (!await (read?.accessible() ?? deps.isAgentAccessibleToActor(actor, agentId))) agentNotFound()
-  return await loadAgentStatus(deps.prisma, agentId, { visibility }) ?? agentNotFound()
+  const agent = read ? await read.agentFacts() : null
+  return await loadAgentStatus(deps.prisma, agentId, { visibility,
+    ...(read && agent ? { prepared: { agent, activity: await read.activityFacts() } } : {}),
+  }) ?? agentNotFound()
 }
 
 const AgentMessagesQuerySchema = z.object({
