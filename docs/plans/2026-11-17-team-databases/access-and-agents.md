@@ -111,9 +111,9 @@ are a person's, from a permitted browser origin.
 | `GET /api/tables/:tableId/views` · `POST` · `PATCH /:viewId` · `DELETE /:viewId` | Saved views |
 | `GET /api/tables/:tableId/history` | The change log, newest first, by cursor |
 | `POST /api/tables/:tableId/export` | `{ format: "csv" \| "xlsx", query? }` → a download |
-| `POST /api/tables/imports` | Stage an import from `{ attachmentId }` or `{ pageId }` |
-| `GET /api/tables/imports/:importId` | The proposal, then progress |
-| `POST /api/tables/imports/:importId/start` | Start it with the reviewed mapping. Creates the database if there is none |
+| `POST /api/tables/imports/preview` | Read `{ attachmentId }` or `{ pageId, sheet? }` and answer the proposal: columns, suggested types, samples, the row count, the sheets. Stores nothing and creates no database |
+| `POST /api/tables/imports` | Start an import: the source again, the reviewed mapping, and a new table's name or the table to add to. Creates the database if there is none. Answers the import and its id |
+| `GET /api/tables/imports/:importId` | Progress, and the skipped rows |
 | `GET /api/tables/bin` | Deleted tables, and per table its removed columns and deleted-row count |
 | `POST /api/tables/bin/empty` | A person empties it; asks twice in the interface |
 

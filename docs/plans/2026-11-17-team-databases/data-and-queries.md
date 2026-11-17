@@ -224,7 +224,7 @@ table from this**, and a table exports to Excel or CSV.
 
 ## Import
 
-One path for a person and an agent, in two calls: stage, then start.
+One path for a person and an agent, in two calls: preview, then start.
 
 **Sources.** An uploaded `.csv`, `.tsv` or `.xlsx` (through the existing
 `POST /api/uploads`), or a document already in Documents: a spreadsheet page,
@@ -232,16 +232,22 @@ or a CSV or Excel file page. An agent names an attachment or a page it may
 read. The source is read through the existing `FileService` and the existing
 spreadsheet readers; nothing new parses Excel.
 
-**Stage** reads the header row and up to 200 rows, and proposes for each
-column a name, a key and a type. The type comes from the values: a column is
+**Preview** reads the header row and up to 200 rows, and proposes for each
+column a name, a key and a type. It stores nothing and creates no database:
+looking at a file is not using Tables, so a team that only checks a file's
+columns still has no database. The type comes from the values: a column is
 a Number when every non-empty sampled value parses as one, likewise Whole
 number, Date, Date and time and Yes/No; it is a Choice when it has at most 12
 distinct values that repeat; otherwise Text, or Email or Link when every
 value has that shape. A person changes any of it in the import screen. For a
-workbook the stage lists its sheets and the person picks one.
+workbook the preview lists its sheets and the person picks one.
 
-**Start** takes the reviewed mapping and either a new table's name or an
-existing table to add to (columns matched by key). It queues a worker job,
+**Start** takes the source again with the reviewed mapping, and either a new
+table's name or an existing table to add to (columns matched by key). The
+server reads the file's headings again and refuses a mapping that names a
+column the file does not have; it never trusts the proposal the caller
+sends back. It creates the team's database if there is none, records the
+import in it, and queues a worker job,
 `team-data.import`, that reads the source as a stream and inserts 500 rows a
 transaction, recording `rows_done` after each. A job that dies is resumed
 from `rows_done` by any worker. A row that fails a type, a required or a
@@ -250,7 +256,7 @@ the reason; the person can download the skipped rows as CSV.
 
 Limits: the row and column limits of a table, and the upload size limit that
 already applies to the file. An import that would pass the row limit is
-refused at stage, with the count.
+refused at preview, and again at start, with the count.
 
 ## Export
 
