@@ -2,14 +2,18 @@ import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db
 import type { PrismaClient } from '@prisma/client'
 import { consumeActorHumanAuthority, resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
+  loadAppClassifications,
   mcpRegistryDescriptorName,
   mcpRegistryDescriptorFingerprint,
   isMcpOperationAllowed,
+  presentAppSummary,
+  STORE_CATALOG_SELECT,
   storeCatalogWhere,
 } from '@nessie/mcp-manage'
 import {
   AppConnectionRequestConsentSnapshotSchema,
   AppSetupCardPresenterSchema,
+  appTrustState,
   type AppSetupCardPresenter,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
@@ -200,22 +204,32 @@ export const getAppConnectionRequestPresenter = async (
   if (!hasLiveConversationAccess) return null
 
   // The consent snapshot fixes the app choices. A registry probe can learn
-  // OAuth later, so refresh only the authentication fact after proving this
-  // requester can still read the conversation and each current store entry.
-  const currentAuth = await prisma.mcpCatalogEntry.findMany({
+  // OAuth later and a curator can review an app, so the authentication fact
+  // and the trust state come from each current store entry, after proving this
+  // requester can still read the conversation and that entry. Trust is the
+  // Apps page's own decision over the same inputs.
+  const currentRows = await prisma.mcpCatalogEntry.findMany({
     where: {
       AND: [
         storeCatalogWhere(actorContext),
         { id: { in: request.candidateCatalogEntryIds } },
       ],
     },
-    select: { id: true, authMethod: true },
+    select: STORE_CATALOG_SELECT,
   })
-  const authById = new Map(currentAuth.map((entry) => [entry.id, entry.authMethod]))
-  const candidates = snapshot.data.candidates.map((candidate) => ({
-    ...candidate,
-    authMethod: authById.get(candidate.catalogEntryId) ?? candidate.authMethod,
-  }))
+  const classifications = await loadAppClassifications(prisma, currentRows.map((row) => row.id))
+  const currentById = new Map(currentRows.map((row) => [row.id, presentAppSummary(row, {
+    classification: classifications.get(row.id), connectionStatuses: [], locks: [], serverUnreachable: false,
+  })]))
+  const candidates = snapshot.data.candidates.map((candidate) => {
+    const current = currentById.get(candidate.catalogEntryId)
+    return {
+      ...candidate,
+      authMethod: current?.authMethod ?? candidate.authMethod,
+      // An entry this requester can no longer see is vouched for by nobody.
+      trust: current ? appTrustState(current) : 'notReviewed' as const,
+    }
+  })
 
   const recoveryState = request.recoveryCredentialRef
     ? await getAppConnectionRecoveryState(prisma, actorContext, request, entitlementDeps) : null
