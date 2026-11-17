@@ -177,6 +177,7 @@ export {
 
 // PKCE / external-auth helpers (framework-neutral; storage + base URL injected).
 export {
+  adoptPendingExternalAuth,
   beginExternalAuth,
   claimPendingExternalAuth,
   clearPendingExternalAuth,
