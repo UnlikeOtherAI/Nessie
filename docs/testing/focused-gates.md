@@ -996,3 +996,15 @@ the PostgreSQL lifecycle tests, UOA refusal mapping and manual Kelpie fixture.
 ## Official Odoo and Google Analytics connectors
 
 Provider manifests, secure connection placement, bounded provider calls, conventional OAuth and conversational form handoff use `test:official-connectors` through Turbo with `DATABASE_URL` exported, filtered to `@nessie/mcp-manage` and `@nessie/api`. The local headless `@nessie/admin test:e2e:verified-connectors` journey checks shelf links and masked setup on desktop and phone; see [the connector contract](../standards/official-data-connectors.md#shared-limits-and-verification).
+
+## Mobile app-name copy
+
+Changes to the native catalogue app-name placeholder use the mobile Turbo
+`test` task (`--filter=@nessie/mobile`, with `DATABASE_URL` exported),
+including `mobile/src/lib/native-app-copy.test.ts` for catalogue key/token
+parity and both display names, and `mobile/src/lib/variant-config.test.ts`
+for names from generated Expo configs. Run the local headless
+`test:e2e:connection-recovery` journey with its existing preview runtime to
+check both names on the recovery screen. Check the update prompt and recovery
+screen in each native variant on devices when available; a pure test pass does
+not establish native visual verification.
