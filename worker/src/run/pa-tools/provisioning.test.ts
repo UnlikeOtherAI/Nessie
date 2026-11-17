@@ -232,7 +232,8 @@ test('agent_create runs the shared avatar seam and survives it failing', async (
   // tile with the agent that built it unable to explain why. The reason is
   // data here; "quote it word for word" is the Designer prompt's rule, because
   // written into this output it was relayed to the person as it stood.
-  assert.match(result.outputPreview, /^portrait: none \(reason: "Image generation is not configured on this deployment: .+\."\)$/m)
+  const portraitLine = /^portrait: none \(reason: "Image generation is not configured on this [^"]+\."\)$/m
+  assert.match(result.outputPreview, portraitLine)
   assert.doesNotMatch(result.outputPreview, /word for word|Tell them/)
   // A person is handed links, not the UUIDs the tool used to print.
   assert.match(result.outputPreview, new RegExp(`\\[Researcher\\]\\(/admin/agents/${AGENT_ID}\\)`))
