@@ -8,6 +8,7 @@ import { MANAGED_PRODUCT_SLUGS } from '@nessie/mcp-manage'
 import { McpOAuth2AuthConfigSchema } from '@nessie/schemas'
 
 import { DEEPCRM_CATALOG_ID, GOOGLE_ANALYTICS_CATALOG_ID, ODOO_CATALOG_ID, seedPublicConnectors, XERO_CATALOG_ID } from '../src/db/seed-connectors.js'
+import { BUILTIN_APP_LISTINGS } from '../src/db/builtin-apps.js'
 
 type UpsertArgs = {
   where: { id: string }
@@ -86,7 +87,7 @@ test('seedPublicConnectors publishes deep.agent crawl as the web scanning templa
 
   const result = await seedPublicConnectors(prisma)
 
-  assert.equal(result.seeded, 6)
+  assert.equal(result.seeded, 6 + BUILTIN_APP_LISTINGS.length)
   const crawl = upserts.find(
     (entry) => entry.where.id === 'b0c7e6d2-7e2a-4f1a-9c3e-000000000002',
   )
@@ -202,4 +203,49 @@ test('the seed writes exactly one Xero entry: first-party, static OAuth, no clie
   }
   // An ordinary catalogue app, connected through the App Store, not a product-managed one.
   assert.equal((MANAGED_PRODUCT_SLUGS as readonly string[]).includes('xero'), false)
+})
+
+test('every built-in app is one instance-wide row from the typed list, naming its Integrations page', async () => {
+  const { prisma, upserts } = makePrismaStub()
+  await seedPublicConnectors(prisma)
+  assert.ok(BUILTIN_APP_LISTINGS.length > 0)
+  assert.equal(new Set(BUILTIN_APP_LISTINGS.map((app) => app.id)).size, BUILTIN_APP_LISTINGS.length)
+  assert.equal(new Set(BUILTIN_APP_LISTINGS.map((app) => app.slug)).size, BUILTIN_APP_LISTINGS.length)
+  for (const app of BUILTIN_APP_LISTINGS) {
+    const rows = upserts.filter((entry) => entry.where.id === app.id)
+    assert.equal(rows.length, 1, `${app.slug} is written once`)
+    const [entry] = rows
+    assert.ok(entry)
+    assert.equal(entry.create.organizationId, null)
+    assert.equal(entry.create.ownerUserId, null)
+    for (const write of [entry.create, entry.update]) {
+      assert.equal(write.name, app.name)
+      assert.equal(write.label, app.displayName)
+      assert.equal(write.description, app.shortDescription)
+      assert.equal(write.distribution, 'builtin')
+      assert.equal(write.visibility, 'public')
+      assert.equal(write.status, 'published')
+      assert.deepEqual(write.defaultTransportConfig, { transport: 'builtin', integration: app.integration })
+      assert.equal(McpTransportConfigSchema.safeParse(write.defaultTransportConfig).success, true)
+      // How its page signs in, and nothing else: no endpoint, no client, no secret.
+      assert.equal(write.authMethod, 'oauth2')
+      assert.deepEqual(write.authConfig, { method: 'oauth2' })
+    }
+  }
+})
+
+test('seeding twice writes the same rows', async () => {
+  const first = makePrismaStub()
+  const second = makePrismaStub()
+  await seedPublicConnectors(first.prisma)
+  await seedPublicConnectors(second.prisma)
+  await seedPublicConnectors(second.prisma)
+  const builtinIds = new Set(BUILTIN_APP_LISTINGS.map((app) => app.id))
+  const builtin = (upserts: UpsertArgs[]) => upserts.filter((entry) => builtinIds.has(entry.where.id))
+  const once = builtin(first.upserts)
+  const twice = builtin(second.upserts)
+  assert.equal(twice.length, once.length * 2)
+  // Keyed on fixed ids, so the second run is the same upsert, not a new row.
+  assert.deepEqual(twice.slice(0, once.length), once)
+  assert.deepEqual(twice.slice(once.length), once)
 })

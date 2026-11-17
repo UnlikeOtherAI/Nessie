@@ -622,6 +622,7 @@
       "capabilities": "{{count}} funkcí",
       "starting": "Zahajuje se přihlášení…",
       "connect": "Připojit {{name}}",
+      "connectsOnItsPage": "Otevře svou stránku v Nessie, kde ji připojíte.",
       "popupBlocked": "Prohlížeč zablokoval přihlašovací okno. Otevřete přihlášení přímo.",
       "openSignIn": "Otevřít přihlášení ↗",
       "manageAccess": "Spravovat přístup k aplikacím",

@@ -18,6 +18,7 @@ import { McpOAuthError, startOAuth } from '../mcp-oauth.js'
 import { discoverMcpEndpoint } from '../discovery.js'
 
 import { captureConnectionCapabilities } from './app-capabilities.js'
+import { builtinIntegrationOf } from './app-builtin-integration.js'
 import { deriveConnectionStatus } from './app-connections.js'
 import { canManageAppConnectionScope } from './app-connection-management.js'
 import {
@@ -381,6 +382,12 @@ export const connectApp = async (
     app.id,
   )
   if (!entry) appNotFound()
+  // A built-in app is one of Nessie's own connectors: its Integrations page
+  // owns the sign-in and the account, so there is no instance to make here.
+  if (builtinIntegrationOf(entry.defaultTransportConfig)) {
+    throw new AppConnectError(APP_CONNECT_ERROR_CODES.BUILTIN_APP,
+      `${app.displayName} connects on its own page in Nessie.`)
+  }
 
   const instance = await resolveConnection(ctx, entry.id, input.scopeType, input.scopeId)
   return { app, outcome: await runConnectHandshake(ctx, entry, instance, {

@@ -620,6 +620,7 @@
       "capabilities": "{{count}} funzionalità",
       "starting": "Avvio accesso…",
       "connect": "Connetti {{name}}",
+      "connectsOnItsPage": "Apre la sua pagina in Nessie, dove la colleghi.",
       "popupBlocked": "Il browser ha bloccato la finestra di accesso. Apri direttamente il link.",
       "openSignIn": "Apri accesso ↗",
       "manageAccess": "Gestisci accesso alle app",

@@ -4,6 +4,7 @@ import { ODOO_CATALOG_ID, AppSetupCardSchema, isAppConnectionFailureCode, type A
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 
 import {
   useAppConnectionRequestCard,
@@ -68,6 +69,7 @@ export const AppSetupCard = ({
   const recoveryAction = useAppConnectionRecoveryAction()
   const submitClient = useSubmitAppConnectionClient()
   const chooseResource = useChooseAppConnectionResource()
+  const openRoute = useOpenRoute()
   const [secretFailed, setSecretFailed] = useState(false)
   const [blockedAuthorizationUrl, setBlockedAuthorizationUrl] = useState<string | null>(null)
   const launcher = useMemo(
@@ -95,6 +97,7 @@ export const AppSetupCard = ({
       card={request.data}
       connectingCatalogEntryId={begin.isPending ? begin.variables?.catalogEntryId : undefined}
       onConnect={connect}
+      onOpenIntegration={(path) => { void openRoute(path) }}
       actionPending={recoveryAction.isPending || submitClient.isPending || chooseResource.isPending}
       actionError={
         begin.isError || recoveryAction.isError || secretFailed || submitClient.isError || chooseResource.isError
@@ -126,6 +129,7 @@ export const AppSetupCardView = ({
   blockedAuthorizationUrl,
   connectingCatalogEntryId,
   onConnect,
+  onOpenIntegration,
   requestId,
   unavailable,
 }: {
@@ -139,6 +143,8 @@ export const AppSetupCardView = ({
   blockedAuthorizationUrl?: string | null
   connectingCatalogEntryId?: string
   onConnect?: (catalogEntryId: string) => void
+  /** A built-in app connects on its Integrations page; this opens it. */
+  onOpenIntegration?: (path: string) => void
   requestId?: string
   unavailable: boolean
 }) => {
@@ -235,7 +241,26 @@ export const AppSetupCardView = ({
                 {candidate.authMethod === 'oauth2' ? t('child.appSetup.oauth') : candidate.authMethod === 'none' ? t('child.appSetup.noAuth') : t('child.appSetup.apiKey')}
                 {candidate.capabilityCount === null ? '' : ` · ${t('child.appSetup.capabilities', { count: candidate.capabilityCount })}`}
               </p>
-              {(card.action === 'begin' || card.action === 'reconnect') && onConnect ? (
+              {candidate.integrationPath && (card.action === 'begin' || card.action === 'reconnect')
+                && onOpenIntegration ? (
+                <>
+                  <button
+                    className="admin-button admin-button-primary admin-button-compact mt-2"
+                    data-testid="app-setup-open-integration"
+                    disabled={actionPending}
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      if (candidate.integrationPath) onOpenIntegration(candidate.integrationPath)
+                    }}
+                    type="button"
+                  >
+                    {t('child.appSetup.connect', { name: candidate.displayName })}
+                  </button>
+                  <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx3)]">
+                    {t('child.appSetup.connectsOnItsPage')}
+                  </p>
+                </>
+              ) : (card.action === 'begin' || card.action === 'reconnect') && onConnect ? (
                 <button
                   className="admin-button admin-button-primary admin-button-compact mt-2"
                   disabled={Boolean(connectingCatalogEntryId) || actionPending}

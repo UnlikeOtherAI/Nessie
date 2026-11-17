@@ -19,6 +19,7 @@ import {
   assertUserAuthoredMcpTransportSafe,
 } from './mcp-security.js'
 import { firstPartyProviderOf } from './first-party-providers.js'
+import { builtinIntegrationOf } from './apps/app-builtin-integration.js'
 import {
   MCP_INSTANCE_ERROR_CODES,
   McpInstanceError,
@@ -267,6 +268,10 @@ export const createInstance = async (
       MCP_INSTANCE_ERROR_CODES.MANAGED_BY_INTEGRATION,
       'This first-party connector is provisioned by its product and uses Nessie SSO.',
     )
+  }
+  if (builtinIntegrationOf(catalogEntry.defaultTransportConfig)) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.BUILTIN_APP,
+      'This app connects on its own page in Nessie, not as a connector.')
   }
   if (catalogEntry.ownedCatalogId && (catalogEntry.ownedCatalogLifecycle !== 'active'
     || catalogEntry.trustLevel === 'blocked' || catalogEntry.moderationState === 'hidden')) {

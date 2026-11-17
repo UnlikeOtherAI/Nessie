@@ -46,7 +46,7 @@ export type AppSearchNoteFacts =
 /** The server-written sentence that tells the agent what this result is and what to do with it. */
 export const appSearchNote = (facts: AppSearchNoteFacts): string => {
   if (facts.kind === 'supported') {
-    return 'These apps are already connected for this person, made or reviewed by Nessie, or their '
+    return 'These apps are already connected for this person, made, reviewed or curated by Nessie, or their '
       + 'organisation’s own. An app marked connected is already usable: read through its operations instead '
       + 'of offering it. If one of the others fits the need, offer it with app_connect_request. If none '
       + 'fits, search again with includeUnreviewed:true.'

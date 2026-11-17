@@ -24,6 +24,7 @@ import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useConsumedIntent } from '../navigation/intent'
+import { useRedirect } from '../navigation/redirect'
 import { useTabParam } from '../navigation/useTabParam'
 
 /**
@@ -69,10 +70,15 @@ export const AppDetailPage = () => {
   // A custom app's address is checked before it arrives here. Its first
   // connection still waits for this explicit review, so `?connect=true` opens
   // the dialog but never starts a connection by itself.
+  // A built-in app connects on its connector's Integrations page, so a
+  // connect link to one goes there instead of opening the dialog.
   const connectIntent = useConsumedIntent('connect')
+  const redirect = useRedirect()
   useEffect(() => {
-    if (connectIntent.value === 'true' && app?.availableForNewConnections) setConnectScope('user')
-  }, [app?.availableForNewConnections, connectIntent.serial, connectIntent.value])
+    if (connectIntent.value !== 'true' || !app?.availableForNewConnections) return
+    if (app.integrationPath) redirect(app.integrationPath)
+    else setConnectScope('user')
+  }, [app?.availableForNewConnections, app?.integrationPath, connectIntent.serial, connectIntent.value, redirect])
 
   // Apps owns this detail's immediate parent, and every layout resolves Back
   // through the shell's one ledger-aware action (docs/navigation/overview.md

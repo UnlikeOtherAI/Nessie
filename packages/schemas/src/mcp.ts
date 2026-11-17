@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { CapabilityPurposeDescriptorSchema } from '@nessie/executor-protocol/capability-purpose'
 
+import { IntegrationSlugSchema } from './integration-pages.js'
+
 /**
  * MCP universal client + connector plugin system — type contracts (Slice B).
  *
@@ -263,6 +265,20 @@ export const McpFirstPartyTransportConfigSchema = z.object({
 export type McpFirstPartyTransportConfig = z.infer<typeof McpFirstPartyTransportConfigSchema>
 
 /**
+ * A catalogue app that lists one of Nessie's own connectors (Gmail, Outlook
+ * mail and the rest). It has no tools of its own and is never dialled or
+ * installed: `integration` names the Integrations page where the person
+ * connects it, and that page's own account is the connection. Like the
+ * first-party arm, only Nessie's seed writes it
+ * (docs/standards/mcp-connectors.md → "Built-in apps").
+ */
+export const McpBuiltinTransportConfigSchema = z.object({
+  transport: z.literal('builtin'),
+  integration: IntegrationSlugSchema,
+})
+export type McpBuiltinTransportConfig = z.infer<typeof McpBuiltinTransportConfigSchema>
+
+/**
  * What a first-party tool may do, carried on its descriptor's `_meta` under
  * `FIRST_PARTY_TOOL_EFFECT_META_KEY`. `read` changes nothing; `draft` creates
  * or edits only what its system itself holds as a draft. There is no third
@@ -278,6 +294,7 @@ export const McpTransportConfigSchema = z.discriminatedUnion('transport', [
   McpSseTransportConfigSchema,
   McpWsTransportConfigSchema,
   McpFirstPartyTransportConfigSchema,
+  McpBuiltinTransportConfigSchema,
 ])
 export type McpTransportConfig = z.infer<typeof McpTransportConfigSchema>
 
