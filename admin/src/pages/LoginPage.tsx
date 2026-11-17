@@ -1,6 +1,6 @@
 import { SkeletonBlock } from '../components/primitives/Skeleton'
 import { useOpenRoute } from '../navigation/useOpenRoute'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Link, Navigate, useLocation } from 'react-router-dom'
@@ -87,6 +87,9 @@ export const LoginPage = () => {
     isPending: providersPending,
     refetch: refetchProviders,
   } = useAuthProviders()
+  // Read at launch, so the launcher does not change identity with every providers render.
+  const providersRef = useRef(providers)
+  providersRef.current = providers
   // Pre-filled dev credentials for convenience (local mode only).
   // Adding an account is for somebody else's credentials, never the demo owner's.
   const [email, setEmail] = useState(() => hasAddAccountIntent(location.search) ? '' : LOCAL_DEMO_EMAIL)
@@ -135,7 +138,9 @@ export const LoginPage = () => {
       })
       : addingAccount || refused
       ? startAddAccount({ providerId, theme: signInTheme })
-      : startExternalSignIn(providerId, signInTheme, continuation ? { returnPath: continuation } : {}),
+      : startExternalSignIn(providerId, signInTheme, continuation ? { returnPath: continuation }
+        // An ordinary sign-in may finish on the team's own address when the provider offers it.
+        : { teamSignIn: providersRef.current.find((provider) => provider.providerId === providerId)?.teamSignIn }),
     [addingAccount, afterSignIn, continuation, invitation, refused, signInTheme, ssoIntent],
   )
 
