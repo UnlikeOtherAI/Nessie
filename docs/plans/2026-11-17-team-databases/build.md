@@ -73,6 +73,14 @@ Everything the others share, and the storage layer.
   the main database; a read-mode connection refuses a write; the connection
   cap queues; `dropTeamDatabase` is repeatable.
 
+### Added to the contract after F began
+
+F was started from the first version of this plan. Three members were added
+afterwards and belong to the tranche named, which adds them to
+`packages/schemas/src/team-data.ts` with their tests: `search` on both query
+modes (E2); row ids in the type-change preview and in the `required` and
+`unique` refusals (E1); `projectId` on the table card's pointer (TOOLS).
+
 ### E1. Tables, columns, rows, history (after F)
 
 - `packages/team-data/src/access.ts`: `tableAccess` and
@@ -97,8 +105,8 @@ Everything the others share, and the storage layer.
 - Tests: a table-driven suite for the validator (every rule and limit, each
   refusal's code, pointer and alternatives) and for the compiler (each
   operator per kind, `caseInsensitive`, `inTable`, relative time against a
-  fixed anchor, total ordering, aggregates with per-metric filters,
-  `having`); integration tests that run the results against a real team
+  fixed anchor, `search`, total ordering, aggregates with per-metric
+  filters, `having`); integration tests that run the results against a real team
   database, including paging a table by cursor while rows are inserted; a
   test that a hostile column name, table key and value cannot change the
   statement.
