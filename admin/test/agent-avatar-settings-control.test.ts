@@ -70,23 +70,22 @@ test('agent avatar generation has an announced spinning progress indicator', () 
   assert.match(indicator, /role="status"/)
 })
 
-test('the portrait style is edited where a person wonders where it came from', () => {
+test('the dialog shows the team’s portrait style and offers another for one portrait', () => {
   const quickEdit = readSource('../src/components/features/agents/AgentAvatarQuickEdit.tsx')
+  const changes = readSource('../src/components/features/agents/useAgentAvatarChanges.ts')
+  const has = (source: string, text: string) => assert.ok(source.includes(text), `expected: ${text}`)
 
-  // One cascade, one gate: a locked house style greys the field and says which
-  // level decided, rather than offering an edit the server would refuse.
-  assert.match(quickEdit, /useScopedSettings\('user', \[SETTING_KEYS\.agentAvatarStyle\]\)/)
-  assert.match(quickEdit, /<ScopedSettingGate setting=\{styleSetting\}>/)
-  // The style is resolved server-side at generation time, so it has to be
-  // saved before the press that uses it — not after, and not only on close.
-  assert.match(quickEdit, /Saved BEFORE the generation/)
-  const generateBody = quickEdit.slice(
-    quickEdit.indexOf('const handleGenerate'),
-    quickEdit.indexOf('const handleUseGenerated'),
-  )
-  assert.ok(
-    generateBody.indexOf('writeStyle.mutateAsync')
-      < generateBody.indexOf('avatarChanges.generate'),
-    'the style write precedes the generation it governs',
-  )
+  // The style is the team's: read for this person with their team passed down,
+  // so the middle of the cascade reaches the dialog. Nothing here writes it.
+  has(quickEdit, "useScopedSettings('user', [SETTING_KEYS.agentAvatarStyle], me?.context.teamId ?? null)")
+  assert.ok(!quickEdit.includes('useWriteScopedSetting'), 'the dialog never writes the style')
+  // One cascade, one gate: a style locked above greys the control and says
+  // which level decided, and the one-off style is not sent, because the
+  // server would ignore it.
+  has(quickEdit, '<ScopedSettingGate setting={styleSetting}>')
+  has(quickEdit, 'oneOff && !styleLocked ? { preset: oneOff } : undefined')
+  has(changes, '...(style ? { style } : {})')
+  // The doorway to the page that owns the style, and what a drawing costs.
+  has(quickEdit, 'openRoute(AGENT_PORTRAITS_PATH)')
+  has(quickEdit, "t('avatar.costNote')")
 })
