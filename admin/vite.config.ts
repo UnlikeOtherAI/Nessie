@@ -99,6 +99,7 @@ export default defineConfig(({ command, mode }) => {
   const includeAgentPairingFixture = env.NESSIE_AGENT_PAIRING_E2E_FIXTURE === '1'
   const includeExecutorDetailFixture = env.NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE === '1'
   const includeComputersHomeFixture = env.NESSIE_COMPUTERS_HOME_E2E_FIXTURE === '1'
+  const includeTablesFixture = env.NESSIE_TABLES_E2E_FIXTURE === '1'
   const includeExecutorRunLauncherFixture =
     env.NESSIE_EXECUTOR_RUN_LAUNCHER_E2E_FIXTURE === '1'
   const includeRunStopFixture = env.NESSIE_RUN_STOP_E2E_FIXTURE === '1'
@@ -217,6 +218,7 @@ export default defineConfig(({ command, mode }) => {
     || includeExecutionIssuerFixture
     || includeExecutorDetailFixture
     || includeComputersHomeFixture
+    || includeTablesFixture
     || includeExecutorRunLauncherFixture
     || includeRunStopFixture
     || includeExecutorLeaseFixture
@@ -327,6 +329,9 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeComputersHomeFixture ? {
             computersHome: resolve(__dirname, 'e2e/computers-home/index.html'),
+          } : {}),
+          ...(includeTablesFixture ? {
+            tables: resolve(__dirname, 'e2e/tables/index.html'),
           } : {}),
           ...(includeNewsletterFixture ? {
             newsletter: resolve(__dirname, 'e2e/newsletter/index.html'),
