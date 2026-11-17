@@ -113,7 +113,7 @@ export const wordpress = {
       input: {
         site,
         title: html('The title, as HTML.', true, 1000),
-        content: html('The body, as HTML.', true, 500_000),
+        content: html('The body, as HTML.', true, 100_000),
         excerpt: html('A short summary shown in lists, as HTML.', false, 5000),
         type: { type: 'string', in: 'body', required: false, maxLength: 4, enum: ['post', 'page'],
           description: 'post (the default) or page.' },
