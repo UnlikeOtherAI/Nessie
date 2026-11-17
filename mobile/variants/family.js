@@ -30,7 +30,7 @@ module.exports = {
   icon: './assets/family/icon.png',
   adaptiveIcon: './assets/family/adaptive-icon.png',
   splashImage: './assets/family/splash-mark.png',
-  splashImageWidth: 120,
+  splashImageWidth: 180,
   // Ignored client files from Firebase project nessie-509313; EAS passes them
   // as file environment variables, local builds read them beside this file.
   iosGoogleServicesFile: process.env.NESSIE_FAMILY_IOS_GOOGLE_SERVICES_PLIST
