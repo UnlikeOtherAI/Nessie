@@ -7,12 +7,13 @@ import {
   sendTeamsChannelMessage,
   sendTeamsChatMessage,
 } from '@nessie/comms-microsoft'
-import { graphFetch } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { serializeMailboxResult } from './mailbox-overflow.js'
-import { microsoftCredentialFor, recordMicrosoftRead, withGraph } from './microsoft-access.js'
+import {
+  graphTransport, microsoftCredentialFor, recordMicrosoftRead, withGraph, type GraphDependencies,
+} from './microsoft-access.js'
 
 /** Microsoft Teams on the requesting person's Microsoft connection. */
 
@@ -34,24 +35,28 @@ const ChannelSendSchema = z.object({
 export const runTeamsChatsListTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = ChatsListSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'teams.chats.read')
   recordMicrosoftRead(context, credential.ownerUserId)
   const chats = await withGraph(context, credential, () =>
-    listTeamsChats(graphFetch, credential.accessToken, { top: args.maxResults ?? 20 }))
+    listTeamsChats(graph, credential.accessToken, { top: args.maxResults ?? 20 }))
   return { inputSummary: '', outputPreview: JSON.stringify(chats), toolName: 'teams_chats_list' }
 }
 
 export const runTeamsChatReadTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = ChatReadSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'teams.chats.read')
   recordMicrosoftRead(context, credential.ownerUserId)
   const messages = await withGraph(context, credential, () =>
-    listTeamsChatMessages(graphFetch, credential.accessToken, { chatId: args.chatId, top: args.maxResults ?? 20 }))
+    listTeamsChatMessages(graph, credential.accessToken, { chatId: args.chatId, top: args.maxResults ?? 20 }))
   return {
     inputSummary: `chatId=${args.chatId}`,
     outputPreview: serializeMailboxResult(messages, {
@@ -65,34 +70,40 @@ export const runTeamsChatReadTool = async (
 export const runTeamsTeamsListTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   TeamsListSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'teams.teams.read')
   recordMicrosoftRead(context, credential.ownerUserId)
-  const teams = await withGraph(context, credential, () => listJoinedTeams(graphFetch, credential.accessToken))
+  const teams = await withGraph(context, credential, () => listJoinedTeams(graph, credential.accessToken))
   return { inputSummary: '', outputPreview: JSON.stringify(teams), toolName: 'teams_teams_list' }
 }
 
 export const runTeamsChannelsListTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = ChannelsListSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'teams.teams.read')
   recordMicrosoftRead(context, credential.ownerUserId)
   const channels = await withGraph(context, credential, () =>
-    listTeamChannels(graphFetch, credential.accessToken, args.teamId))
+    listTeamChannels(graph, credential.accessToken, args.teamId))
   return { inputSummary: `teamId=${args.teamId}`, outputPreview: JSON.stringify(channels), toolName: 'teams_channels_list' }
 }
 
 export const runTeamsChannelReadTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = ChannelReadSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'teams.channels.read')
   recordMicrosoftRead(context, credential.ownerUserId)
-  const messages = await withGraph(context, credential, () => listChannelMessages(graphFetch, credential.accessToken,
+  const messages = await withGraph(context, credential, () => listChannelMessages(graph, credential.accessToken,
     { teamId: args.teamId, channelId: args.channelId, top: args.maxResults ?? 20 }))
   return {
     inputSummary: `teamId=${args.teamId} channelId=${args.channelId}`,
@@ -109,12 +120,14 @@ export const runTeamsChannelReadTool = async (
 export const runTeamsChatSendTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = ChatSendSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'teams.chats.send')
   recordMicrosoftRead(context, credential.ownerUserId)
   const sent = await withGraph(context, credential, () =>
-    sendTeamsChatMessage(graphFetch, credential.accessToken, { chatId: args.chatId, text: args.text }))
+    sendTeamsChatMessage(graph, credential.accessToken, { chatId: args.chatId, text: args.text }))
   return {
     inputSummary: `chatId=${args.chatId}`,
     outputPreview: JSON.stringify({ sent: true, messageId: sent.id, sentAt: sent.sentAt }),
@@ -126,11 +139,13 @@ export const runTeamsChatSendTool = async (
 export const runTeamsChannelSendTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = ChannelSendSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'teams.channels.send')
   recordMicrosoftRead(context, credential.ownerUserId)
-  const sent = await withGraph(context, credential, () => sendTeamsChannelMessage(graphFetch, credential.accessToken, {
+  const sent = await withGraph(context, credential, () => sendTeamsChannelMessage(graph, credential.accessToken, {
     teamId: args.teamId, channelId: args.channelId, text: args.text, ...(args.subject ? { subject: args.subject } : {}),
   }))
   return {

@@ -4,12 +4,13 @@ import {
   readWorkbookRange,
   updateWorkbookRange,
 } from '@nessie/comms-microsoft'
-import { graphFetch } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { serializeMailboxResult } from './mailbox-overflow.js'
-import { microsoftCredentialFor, recordMicrosoftRead, withGraph } from './microsoft-access.js'
+import {
+  graphTransport, microsoftCredentialFor, recordMicrosoftRead, withGraph, type GraphDependencies,
+} from './microsoft-access.js'
 
 /**
  * Excel workbooks on the requesting person's Microsoft connection. Reads take
@@ -67,11 +68,13 @@ const RangeUpdateSchema = z.object({ itemId: id, worksheet, range: cellRange, va
 export const runExcelRangeReadTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = RangeReadSchema.parse(input)
   const credential = await microsoftCredentialFor(context, args.driveId ? 'sharepoint.read' : 'onedrive.read')
   recordMicrosoftRead(context, credential.ownerUserId)
-  const range = await withGraph(context, credential, () => readWorkbookRange(graphFetch, credential.accessToken, {
+  const range = await withGraph(context, credential, () => readWorkbookRange(graph, credential.accessToken, {
     itemId: args.itemId, ...(args.driveId ? { driveId: args.driveId } : {}), worksheet: args.worksheet,
     address: args.range,
   }))
@@ -90,11 +93,13 @@ export const runExcelRangeReadTool = async (
 export const runExcelRowsAppendTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = RowsAppendSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'excel.write')
   recordMicrosoftRead(context, credential.ownerUserId)
-  const appended = await withGraph(context, credential, () => appendWorkbookRows(graphFetch, credential.accessToken, {
+  const appended = await withGraph(context, credential, () => appendWorkbookRows(graph, credential.accessToken, {
     itemId: args.itemId,
     ...(args.worksheet ? { worksheet: args.worksheet } : {}),
     ...(args.table ? { table: args.table } : {}),
@@ -111,11 +116,13 @@ export const runExcelRowsAppendTool = async (
 export const runExcelRangeUpdateTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = RangeUpdateSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'excel.write')
   recordMicrosoftRead(context, credential.ownerUserId)
-  const written = await withGraph(context, credential, () => updateWorkbookRange(graphFetch, credential.accessToken, {
+  const written = await withGraph(context, credential, () => updateWorkbookRange(graph, credential.accessToken, {
     itemId: args.itemId, worksheet: args.worksheet, address: args.range, values: args.values,
   }))
   return {

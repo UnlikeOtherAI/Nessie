@@ -4,12 +4,13 @@ import {
   listOutlookEvents,
   readOutlookEvent,
 } from '@nessie/comms-microsoft'
-import { graphFetch } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { serializeMailboxResult } from './mailbox-overflow.js'
-import { microsoftCredentialFor, recordMicrosoftRead, withGraph } from './microsoft-access.js'
+import {
+  graphTransport, microsoftCredentialFor, recordMicrosoftRead, withGraph, type GraphDependencies,
+} from './microsoft-access.js'
 
 /** Outlook Calendar on the requesting person's Microsoft connection. */
 
@@ -57,11 +58,13 @@ const EventCreateSchema = z.object({
 export const runOutlookEventsListTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = EventsListSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'outlook.calendar.read')
   recordMicrosoftRead(context, credential.ownerUserId)
-  const events = await withGraph(context, credential, () => listOutlookEvents(graphFetch, credential.accessToken,
+  const events = await withGraph(context, credential, () => listOutlookEvents(graph, credential.accessToken,
     { start: args.start, end: args.end, top: args.maxResults ?? 50 }))
   return {
     inputSummary: `${args.start}..${args.end}`,
@@ -77,12 +80,14 @@ export const runOutlookEventsListTool = async (
 export const runOutlookEventReadTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = EventReadSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'outlook.calendar.read')
   recordMicrosoftRead(context, credential.ownerUserId)
   const event = await withGraph(context, credential, () =>
-    readOutlookEvent(graphFetch, credential.accessToken, args.eventId))
+    readOutlookEvent(graph, credential.accessToken, args.eventId))
   return {
     inputSummary: `eventId=${args.eventId}`,
     outputPreview: serializeMailboxResult(event, {
@@ -101,7 +106,9 @@ export const runOutlookEventReadTool = async (
 export const runOutlookFreeTimesTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = FreeTimesSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'outlook.calendar.read')
   recordMicrosoftRead(context, credential.ownerUserId)
@@ -109,7 +116,7 @@ export const runOutlookFreeTimesTool = async (
     where: { id: credential.connectionId }, select: { externalUserId: true },
   })
   const schedules = [...new Set([owner?.externalUserId ?? '', ...(args.attendees ?? [])].filter(Boolean))]
-  const availability = await withGraph(context, credential, () => findOutlookFreeTimes(graphFetch,
+  const availability = await withGraph(context, credential, () => findOutlookFreeTimes(graph,
     credential.accessToken, { start: args.start, end: args.end, schedules, intervalMinutes: args.intervalMinutes ?? 30 }))
   return {
     inputSummary: `${args.start}..${args.end}`,
@@ -126,11 +133,13 @@ export const runOutlookFreeTimesTool = async (
 export const runOutlookEventCreateTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = EventCreateSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'outlook.calendar.write')
   recordMicrosoftRead(context, credential.ownerUserId)
-  const event = await withGraph(context, credential, () => createOutlookEvent(graphFetch, credential.accessToken, {
+  const event = await withGraph(context, credential, () => createOutlookEvent(graph, credential.accessToken, {
     subject: args.title,
     start: args.start,
     end: args.end,
