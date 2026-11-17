@@ -160,6 +160,8 @@ export const enqueuePortraitDraws = async (
 
 export type PortraitDrawDeps = {
   files: FileService
+  /** The image transport; tests pass a stub, production uses Ledger's. */
+  imageRequest?: (url: URL, init: RequestInit) => Promise<Response>
   ledgerIdentity: LedgerIdentityService | null
   modelClient: Pick<ModelClient, 'chatResult'>
   modelConfig: Pick<ModelConfig, 'apiKey' | 'baseUrl' | 'imagePurposeApiId'>
@@ -200,6 +202,7 @@ const drawAgentPortrait = async (
       agent: { id: agent.id, name: agent.name, role: agent.role, systemPrompt: agent.systemPrompt },
       config: deps.modelConfig,
       fileService: deps.files,
+      ...(deps.imageRequest ? { imageRequest: deps.imageRequest } : {}),
       ledgerIdentity: deps.ledgerIdentity,
       modelClient: deps.modelClient,
       storeIn: { attribution: storage, ...place },
@@ -236,6 +239,7 @@ const drawListingPortrait = async (
     },
     config: deps.modelConfig,
     fileService: deps.files,
+    ...(deps.imageRequest ? { imageRequest: deps.imageRequest } : {}),
     ledgerIdentity: deps.ledgerIdentity,
     modelClient: deps.modelClient,
     storeIn: { attribution: keptIn(place, actor), ...place },
