@@ -13,8 +13,9 @@ import {
 } from '@nessie/schemas'
 
 import { isOrganisationModelLane, isPersonalModelProvider } from '../src/model-lanes.js'
+import { plannedTiersOf } from '../src/model-level-access.js'
 import { effectiveModelResidency, resolveModelResidency } from '../src/model-residency.js'
-import { composeModelTierOffers, deploymentDefaultModel } from '../src/model-tier-offers.js'
+import { composeModelTierOffers, deploymentDefaultModel, type ModelTierOfferSources } from '../src/model-tier-offers.js'
 import {
   listCallerModelTierOffers,
   listModelTierOffers,
@@ -199,6 +200,31 @@ test('a saved plan’s ladder answers, a team’s stricter level counts, and the
   }), { kind: 'unavailable', residency: 'us' })
 })
 
+test('stored regional ladders cannot run an unbound host or the other region, even with an admitted default', async () => {
+  for (const residency of ['eu', 'us'] as const) {
+    const rejected: ModelTierLadder = [
+      { effort: 'high', model: 'legacy', provider: 'mistral', tier: 'low' },
+      { effort: 'high', model: 'other-region', provider: residency === 'eu' ? 'openai-us' : 'openai-eu', tier: 'max' },
+    ]
+    const saved = { ...BUILT_IN_MODEL_TIER_PLAN, ladders: { eu: [], global: [], us: [], [residency]: rejected } }
+    const prisma = fakePrisma([setting('organization', residency)], saved)
+    const admittedDefault = { modelName: 'default', provider: 'openai' as const, serviceId: `openai-${residency}` }
+    assert.deepEqual(await resolveOrganisationModel(prisma, {
+      config: admittedDefault, levelAccess: 'ignore', organizationId: 'org', teamId: null, tier: 'low',
+    }), { kind: 'unavailable', residency })
+    const valid = { effort: 'high' as const, model: 'admitted', provider: `openai-${residency}`, tier: 'high' as const }
+    const mixed = [...rejected, valid]
+    const resolution = resolveFrom({ ladder: mixed, residency, tier: 'max' })
+    assert.equal(resolution.kind, 'assigned')
+    if (resolution.kind === 'assigned') assert.equal(resolution.model, 'admitted')
+    // An old, unusable assignment cannot keep the last-level guard open.
+    assert.deepEqual(plannedTiersOf(rejected, residency), [])
+    assert.deepEqual(plannedTiersOf(mixed, residency), ['high'])
+    assert.deepEqual(plannedTiersOf([], residency), ['medium'])
+    assert.equal(resolveFrom({ ladder: rejected, residency: 'global' }).kind, 'assigned')
+  }
+})
+
 // ─── Offers ─────────────────────────────────────────────────────────────────
 
 const choice = (provider: string, model: string, displayName: string) =>
@@ -218,7 +244,7 @@ test('offers name each tier from the catalogue, drop a withdrawn model and estim
   assert.equal(offers.referenceCredits, 1000)
 })
 
-test('an unreadable catalogue drops nothing and names by ids; no conversion means no estimate; Deep travels', async () => {
+test('an unreadable catalogue keeps admitted models and names by ids; no conversion means no estimate; Deep travels', async () => {
   const offers = await composeModelTierOffers('eu', {
     catalogue: null,
     deploymentDefault: null,
@@ -233,6 +259,27 @@ test('an unreadable catalogue drops nothing and names by ids; no conversion mean
   assert.deepEqual(offers.tiers.map((offer) => offer.deepEffort), [undefined, 'max'])
   assert.equal(offers.referenceCredits, null)
   assert.ok(offers.tiers.every((offer) => offer.estimate === null))
+})
+
+test('regional offers reject legacy hosts with a readable or unreadable catalogue and do not fall back', async () => {
+  for (const residency of ['eu', 'us'] as const) {
+    const rejected: ModelTierLadder = [
+      { effort: 'high', model: 'legacy', provider: 'mistral', tier: 'low' },
+      { effort: 'high', model: 'other-region', provider: residency === 'eu' ? 'openai-us' : 'openai-eu', tier: 'max' },
+    ]
+    const valid = { effort: 'high' as const, model: 'admitted', provider: `openai-${residency}`, tier: 'high' as const }
+    for (const catalogue of [null, [...rejected, valid].map((item) => choice(item.provider, item.model, item.model))]) {
+      const sources: ModelTierOfferSources = {
+        catalogue,
+        deploymentDefault: { model: 'default', provider: `openai-${residency}` },
+        plan: { creditsPerUsd: null, ladders: { eu: [], global: [], us: [], [residency]: rejected }, referenceCredits: 1000 },
+        prices: async () => { throw new Error('prices are not read without a conversion') },
+      }
+      assert.deepEqual((await composeModelTierOffers(residency, sources)).tiers, [])
+      sources.plan.ladders[residency] = [...rejected, valid]
+      assert.deepEqual((await composeModelTierOffers(residency, sources)).tiers.map((item) => item.model), ['admitted'])
+    }
+  }
 })
 
 test('a caller is offered the team’s levels with who may choose each; No one is left out', async () => {

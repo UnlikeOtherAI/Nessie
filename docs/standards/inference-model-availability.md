@@ -84,6 +84,12 @@ organisation's owner.
   makes no location promise and fits only Anywhere, wherever its company is.
   Super users › AI models shows each model's region with `hostingRegionOf`,
   which answers a locked service's promised region first.
+- **Stored plans obey the current hosting rules.** Runtime resolution, the
+  offered levels and the last-level guard exclude a stored assignment whose
+  service does not promise the selected region, including plans saved before
+  this rule. If a non-empty ladder has no admitted assignment, the place is
+  unavailable until the operator corrects it; it does not silently use the
+  deployment default. The stored plan remains available for that correction.
 - **A changed assignment must name a live model.** `writeModelTierPlan`
   checks every assignment whose pair differs from the plan in force against
   Ledger's live catalogue (`MODEL_TIER_PLAN_MODEL_UNAVAILABLE`). An unchanged
@@ -395,8 +401,10 @@ serves it to any member, for the agent's own team or the session's, with
 `20261117170000_places_levels_thinking` adds `agents.thinking` (every agent
 starts on Standard), rewrites a stored `eu_us` place as `eu` (the
 organisation's switch — the row's lock — kept as it was) and removes the
-plan's `eu_us` ladder. Production had no stored place rows, so nothing else
-reads the removed value.
+plan's `eu_us` ladder. Existing run pins and inherited worker snapshots still
+decode the historical `eu_us` value: a resume keeps its originally pinned
+provider, model, effort and recorded place. It is never accepted as a new
+configuration choice or reinterpreted as an EU-only promise.
 
 The organisation and team model switches (`inference_models.enabled`,
 `TeamInferenceModelAvailability`) are no longer read as availability.

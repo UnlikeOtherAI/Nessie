@@ -5,6 +5,7 @@ import {
   DEFAULT_AGENT_MODEL_TIER,
   effectiveLevelAccess,
   isAdminRole,
+  isHostAllowedForResidency,
   MODEL_LEVEL_ACCESS,
   MODEL_LEVEL_ACCESS_ERROR_CODES,
   MODEL_LEVEL_ACCESS_SETTING_KEY,
@@ -12,6 +13,7 @@ import {
   type AuthorizedActionContext,
   type ModelLevelAccess,
   type ModelLevelAccessMap,
+  type ModelResidency,
   type ModelResidencyScope,
   type ModelTierPlan,
   type ResolvedModelLevelAccess,
@@ -130,8 +132,13 @@ export const isModelLevelAdmin = async (
  * the deployment's model is offered as when it has none. What the last-level
  * guard keeps open.
  */
-export const plannedTiersOf = (ladder: ModelTierPlan['ladders'][keyof ModelTierPlan['ladders']]): AgentModelTier[] =>
-  ladder.length > 0 ? ladder.map((assignment) => assignment.tier) : [DEFAULT_AGENT_MODEL_TIER]
+export const plannedTiersOf = (
+  ladder: ModelTierPlan['ladders'][keyof ModelTierPlan['ladders']],
+  residency: ModelResidency,
+): AgentModelTier[] => ladder.length > 0
+  ? ladder.filter((assignment) => isHostAllowedForResidency(residency, assignment.provider))
+    .map((assignment) => assignment.tier)
+  : [DEFAULT_AGENT_MODEL_TIER]
 
 const withTier = (map: ModelLevelAccessMap, tier: AgentModelTier, access: ModelLevelAccess | null) => {
   const next: ModelLevelAccessMap = { ...map }
@@ -192,7 +199,7 @@ export const writeModelLevelAccess = async (
       : { organisation: { ...rows.organisation, levelAccess: next, required: false }, team: null }
     const access = levelAccessOf(after)
     const place = effectiveModelResidency(after).residency
-    if (!plannedTiersOf(plan.value.ladders[place]).some((tier) => access[tier] !== 'no_one')) {
+    if (!plannedTiersOf(plan.value.ladders[place], place).some((tier) => access[tier] !== 'no_one')) {
       throw new ModelResidencyError(
         MODEL_LEVEL_ACCESS_ERROR_CODES.LAST_LEVEL,
         'At least one level must stay available.',

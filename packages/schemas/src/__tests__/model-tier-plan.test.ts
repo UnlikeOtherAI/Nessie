@@ -9,6 +9,7 @@ import {
   MODEL_RESIDENCIES,
   MODEL_RESIDENCY_SURCHARGE_PERCENT,
   MODEL_TIER_PLAN_ERROR_CODES,
+  ModelResidencySchema,
   ModelTierPlanSchema,
   parseModelResidency,
   resolveModelTierAssignment,
@@ -17,12 +18,27 @@ import {
 } from '../model-tier-plan.js'
 import { quickEffortFor, thinkingEffort, thinkingOptionsFor } from '../agent-thinking.js'
 import { effectiveLevelAccess, mayChooseLevel, stricterLevelAccess } from '../model-level-access.js'
+import { RunOrganisationModelPinSchema } from '../run-organisation-model.js'
+import { WorkerModelSnapshotSchema } from '../generic-workers.js'
 
 const assignment = (tier: ModelTierAssignment['tier'], provider = 'openai'): ModelTierAssignment =>
   ({ effort: 'medium', model: `${provider}-model`, provider, tier })
 
 const ladders = (partial: Partial<Record<'global' | 'us' | 'eu', ModelTierAssignment[]>>) =>
   ({ ladders: { eu: [], global: [], us: [], ...partial } })
+
+test('legacy EU+US run pins and inherited worker snapshots remain readable, but it is not a new place choice', () => {
+  const resolution = { deploymentDefault: false, residency: 'eu_us', tierRequested: 'low', tierUsed: 'low' }
+  const route = { effort: 'high', model: 'pinned-model', provider: 'mistral' }
+  const pin = { ...resolution, ...route, version: 1 }
+  assert.deepEqual(RunOrganisationModelPinSchema.parse(pin), pin)
+  const snapshot = WorkerModelSnapshotSchema.parse({
+    ...route, lane: 'cloud', organisationModel: resolution, version: 1,
+  })
+  assert.deepEqual(snapshot.organisationModel, resolution)
+  assert.equal(snapshot.provider, pin.provider)
+  assert.equal(ModelResidencySchema.safeParse('eu_us').success, false)
+})
 
 test('there are six tiers, least capable first', () => {
   assert.deepEqual([...AGENT_MODEL_TIERS], ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'])
