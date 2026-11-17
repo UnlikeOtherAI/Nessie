@@ -312,7 +312,7 @@ export {
   resolveListingAvatar,
 } from './agent-store/catalogue/detail.js'
 export {
-  getAgentStorePublication,
+  getAgentStorePublication, projectAgentPublishStanding,
   listMyListings,
   listMyListingsPage,
   listPublishableAgents,

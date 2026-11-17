@@ -3,7 +3,6 @@ import { AgentPageSchema, AgentPageLiveSchema, type AgentPage } from '@nessie/sc
 import type { ApiClient } from '../../lib/api-client'
 import { seedCompositeData, seedCompositeMember } from '../composite-cache'
 import { agentMailboxKeys } from '../agent-mailbox/keys'
-import { agentStoreKeys } from '../agent-store/keys'
 import { agentKeys } from './keys'
 
 export const seedAgentPage = (cache: QueryClient, answer: AgentPage, generation: string | null): void => {
@@ -11,10 +10,10 @@ export const seedAgentPage = (cache: QueryClient, answer: AgentPage, generation:
   seedCompositeData(cache, agentKeys.detail(id, generation), answer.record)
   seedCompositeMember(cache, agentKeys.documents(id), answer, 'documents')
   seedCompositeMember(cache, agentKeys.attention(id), answer, 'attention')
+  seedCompositeMember(cache, agentKeys.publishStanding(id, generation), answer, 'publicationStanding')
   seedCompositeMember(cache, agentKeys.status(id), answer, 'status')
   seedCompositeMember(cache, agentKeys.availability(id, generation), answer, 'availability')
   seedCompositeMember(cache, agentMailboxKeys.mailbox(id), answer, 'mailbox')
-  seedCompositeMember(cache, agentStoreKeys.publication(id), answer, 'publication')
   seedCompositeMember(cache, agentKeys.funding(id, answer.record.teamId ?? undefined, generation), answer, 'funding')
   cache.setQueryData(agentKeys.live(id, generation), {
     status: answer.status, availability: answer.availability, refusals: answer.refusals,

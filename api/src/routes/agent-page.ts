@@ -1,8 +1,10 @@
+import { AgentStoreError, projectAgentPublishStanding } from '@nessie/team-admin'
+import { AgentPublicationStandingSchema } from '@nessie/schemas'
+import { createAgentStoreDeps } from './agent-store.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { AgentPageSchema, AgentPageLiveSchema, AgentRecordSchema, agentPageOptionalMembers,
   agentPageMemberSchemas, type AgentPageMembers, type CompositeRefusal } from '@nessie/schemas'
-import { AgentStoreError, getAgentStorePublication } from '@nessie/team-admin'
 import { createApiResponse, parseInput, parseOutput } from '../lib/api.js'
 import { readCompositeMember, readCompositeOptionalMember, compositeFailureOf,
   reportCompositeMemberFailure, CompositeReadError } from '../lib/composite-read.js'
@@ -13,7 +15,6 @@ import { readAgentAttention } from './agent-attention.js'
 import { readAgentMailbox } from './agent-mailbox.js'
 import { readAgentFunding } from './agent-model-funding.js'
 import { readAgentRunningStatus, readAgentAvailability } from './agent-activity-routes.js'
-import { createAgentStoreDeps } from './agent-store.js'
 import type { RouteDeps } from './types.js'
 import { sendApiError } from '../lib/api.js'
 
@@ -21,8 +22,21 @@ export type AgentPageOperations = {
   record: (read: AgentPageRead) => Promise<z.infer<typeof AgentRecordSchema>>
 } & { [Key in keyof AgentPageMembers]: (read: AgentPageRead) => Promise<AgentPageMembers[Key]> }
 
+/** The header consumes the canonical standing, without loading a listing or origin. */
+export const readAgentPublicationStanding = async (deps: RouteDeps, read: AgentPageRead) => {
+  const agent = await read.agentFacts()
+  if (!agent || read.actor.actor.actorType !== 'user') {
+    throw new AgentStoreError('AGENT_NOT_FOUND', 'Agent not found')
+  }
+  const standing = await projectAgentPublishStanding(deps.prisma,
+    createAgentStoreDeps(deps, read.knowledgeViewer, read), read.actor, agent,
+    await read.live(), await read.editReadFacts())
+  return { publishable: standing.manages, notPublishableReason: standing.reason }
+}
+
 export const createAgentPageOperations = (deps: RouteDeps): AgentPageOperations => ({
   record: read => read.record(),
+  publicationStanding: read => readAgentPublicationStanding(deps, read),
   documents: read => readAgentDocuments(deps, read.actor, read.agentId, read),
   attention: read => readAgentAttention(deps, read.actor, read.agentId, read),
   mailbox: read => readAgentMailbox(deps, read.actor, read.agentId, read),
@@ -30,17 +44,11 @@ export const createAgentPageOperations = (deps: RouteDeps): AgentPageOperations 
   status: read => readAgentRunningStatus(deps, read.actor, read.agentId, read),
   availability: async read => await readAgentAvailability(deps, read.actor, read.agentId, await read.live(), read)
     ?? agentNotFound(),
-  publication: async read => {
-    const scope = await read.scope()
-    if (!scope) return agentNotFound()
-    return getAgentStorePublication(deps.prisma, createAgentStoreDeps(deps, read.knowledgeViewer, read),
-      read.actor, read.agentId,
-      { scope, live: await read.live() })
-  },
+
 })
 
 const paths = { documents: 'docs', attention: 'attention', status: 'status', availability: 'availability',
-  mailbox: 'mailbox', publication: 'store', funding: 'model-funding' } as const
+  mailbox: 'mailbox', publicationStanding: 'publish-standing', funding: 'model-funding' } as const
 
 /** Required record first; an unrelated member's refusal never blanks the page. */
 export const readAgentPage = async (operations: AgentPageOperations, read: AgentPageRead,
@@ -67,7 +75,7 @@ export const readAgentPage = async (operations: AgentPageOperations, read: Agent
 
 export const agentPageFailureOf = (error: CompositeReadError) => {
   if (error.cause instanceof AgentPageReadRefusal) return error.cause.failure
-  if (error.member === 'publication' && error.cause instanceof AgentStoreError) {
+  if (error.member === 'publicationStanding' && error.cause instanceof AgentStoreError) {
     return { status: error.cause.statusCode, code: error.cause.code, message: error.cause.message,
       ...(error.cause.details === undefined ? {} : { details: error.cause.details }) }
   }
@@ -76,6 +84,18 @@ export const agentPageFailureOf = (error: CompositeReadError) => {
 
 export const registerAgentPageRoutes = (app: FastifyInstance, deps: RouteDeps,
   operations = createAgentPageOperations(deps)) => {
+  app.get('/api/agents/:agentId/publish-standing', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    const params = parseInput(z.object({ agentId: z.string().uuid() }), request.params, reply, 'params')
+    if (!actor || !params) return reply
+    try {
+      return createApiResponse(parseOutput(AgentPublicationStandingSchema,
+        await readAgentPublicationStanding(deps, createAgentPageRead(deps, actor, params.agentId))))
+    } catch (error) {
+      if (!(error instanceof AgentStoreError)) throw error
+      return sendApiError(reply, error.statusCode, error.code, error.message, undefined, error.details)
+    }
+  })
   for (const liveOnly of [false, true]) {
     app.get(`/api/agents/:agentId/page${liveOnly ? '/live' : ''}`, async (request, reply) => {
       const actor = deps.requireActorContext(request, reply)

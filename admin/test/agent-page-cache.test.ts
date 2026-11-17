@@ -18,7 +18,7 @@ const answer = AgentPageSchema.parse({ record,
   documents: { space: null }, attention: { mailboxSuspended: null, stoppedSchedules: null, failedRuns: 0 },
   status: { agentId: id, status: 'idle', since: time, activeSubAgents: [], lastActivityAt: time },
   availability: { availability: 'offline', reason: 'unconfigured', revision: 0, serverTime: time, validUntil: time },
-  publication: { publishable: false, notPublishableReason: 'not_yours_to_edit', audiences: [],
+  publicationStanding: { publishable: false, notPublishableReason: 'not_yours_to_edit', audiences: [],
     listing: null, openVersion: null, origin: null },
   funding: { current: null, version: null, canRevoke: false, options: [] },
   refusals: { mailbox: { status: 404, code: 'NOT_FOUND', message: 'Mailbox not found.' } },
@@ -32,9 +32,10 @@ test('one page response seeds every existing resource key, including exact membe
       [agentKeys.detail(id, 'generation'), answer.record], [agentKeys.documents(id), answer.documents],
       [agentKeys.attention(id), answer.attention], [agentKeys.status(id), answer.status],
       [agentKeys.availability(id, 'generation'), answer.availability],
-      [agentStoreKeys.publication(id), answer.publication],
+      [agentKeys.publishStanding(id, 'generation'), answer.publicationStanding],
       [agentKeys.funding(id, team, 'generation'), answer.funding],
     ] as const) assert.deepEqual(cache.getQueryData(key), expected)
+    assert.equal(cache.getQueryState(agentStoreKeys.publication(id)), undefined, 'publication waits for its section')
     const mailbox = cache.getQueryState(agentMailboxKeys.mailbox(id))
     assert.equal(mailbox?.status, 'error')
     assert.ok(mailbox?.error instanceof CompositeRefusalError)

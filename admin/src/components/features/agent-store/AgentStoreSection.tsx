@@ -1,3 +1,4 @@
+import { useSeenInViewport } from '../../../hooks/useSeenInViewport'
 import type { AgentStorePublication } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -100,14 +101,16 @@ const OriginBlock = ({ agentId, origin }: { agentId: string; origin: Origin }) =
  */
 export const AgentStoreSection = ({ agentId }: { agentId: string }) => {
   const { t } = useTranslation('agentStore')
-  const { data } = useAgentStorePublication(agentId)
-  if (!data) return null
+  const [ref, seen] = useSeenInViewport<HTMLDivElement>()
+  const publication = useAgentStorePublication(agentId, seen)
+  const { data } = publication
+  if (!data || publication.isPlaceholderData) return <div aria-hidden ref={ref} className="h-px" />
   const { listing, openVersion, origin } = data
   const published = listing !== null && listing.status === 'listed'
   if (!origin && !published && !openVersion) return null
 
   return (
-    <Section title={t('origin.title')}>
+    <div ref={ref}><Section title={t('origin.title')}>
       <div className="grid gap-3" data-testid="agent-store-section">
         {origin ? <OriginBlock agentId={agentId} origin={origin} /> : null}
         {published && listing ? (
@@ -126,6 +129,6 @@ export const AgentStoreSection = ({ agentId }: { agentId: string }) => {
           </p>
         ) : null}
       </div>
-    </Section>
+    </Section></div>
   )
 }

@@ -96,7 +96,7 @@ databaseTest('page preserves every endpoint outcome for owner, admin, read-only 
     t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
     const measurements: Array<{ reader: number; queries: number; uoaCalls: number }> = []
     const members = { documents: 'docs', attention: 'attention', status: 'status', availability: 'availability',
-      mailbox: 'mailbox', publication: 'store', funding: 'model-funding' }
+      mailbox: 'mailbox', publicationStanding: 'publish-standing', funding: 'model-funding' }
     for (const [index, reader] of actors.entries()) {
       actor = reader
       measuringPage = true
@@ -111,7 +111,13 @@ databaseTest('page preserves every endpoint outcome for owner, admin, read-only 
       }
       assert.equal(measured.result.statusCode, 200, measured.result.body)
       const page = measured.result.json().data
+      assert.equal(page.publication, undefined, 'publication loads through its own visible section')
       assert.deepEqual(page.record, separateRecord.json().data, `record reader ${index}`)
+      const store = await app.inject({ url: `/api/agents/${agent.id}/store` })
+      if (store.statusCode === 200) {
+        const { publishable, notPublishableReason } = store.json().data
+        assert.deepEqual(page.publicationStanding, { publishable, notPublishableReason })
+      }
       for (const [member, suffix] of Object.entries(members)) {
         const separate = await app.inject({ url: `/api/agents/${agent.id}/${suffix}` })
         if (separate.statusCode >= 400) {

@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { resolveAgentEditAuthority, resolveOriginalActorEntitlements, type LiveEntitlements } from '@nessie/runtime'
+import { resolveAgentEditAuthority, resolveOriginalActorEntitlements, type LiveEntitlements, type AgentEditReadFacts } from '@nessie/runtime'
 import {
   decodeKeysetCursor,
   encodeKeysetCursor,
@@ -87,19 +87,20 @@ const entitledAgentsWhere = async (prisma: PrismaClient, actor: AuthorizedAction
  * the agent is first (a built-in agent, a helper, an external product, a local
  * model), then whether they may edit it and read its Documents home.
  */
-const publishStanding = async (
+export const projectAgentPublishStanding = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,
   actor: AuthorizedActionContext,
   agent: AgentRow,
   entitlements: LiveEntitlements,
+  readFacts?: AgentEditReadFacts,
 ): Promise<{ manages: boolean; reason: AgentStoreNotPublishableReason | null }> => {
   const structural = resolveAgentPublishability(agent)
   if (!structural.publishable) return { manages: false, reason: structural.reason }
   const edit = await resolveAgentEditAuthority(prisma, {
     organizationId: actor.tenant.organizationId,
     teamId: agentStoreViewerOf(actor).teamId,
-    userId: actor.actor.actorId,
+    userId: actor.actor.actorId, readFacts,
     ...(actor.actionContext.uoaIdentity ? { uoaIdentity: actor.actionContext.uoaIdentity } : {}),
   }, agent, entitlements)
   const manages = edit.canEdit && await deps.canReadAgentDocumentsHome(actor, agent.id)
@@ -133,7 +134,7 @@ export const getAgentStorePublication = async (
   if (!agent) throw new AgentStoreError(AGENT_STORE_AGENT_NOT_FOUND, 'Agent not found')
   const viewer = agentStoreViewerOf(actor)
   const [standing, listing] = await Promise.all([
-    publishStanding(prisma, deps, actor, agent, live),
+    projectAgentPublishStanding(prisma, deps, actor, agent, live),
     prisma.agentListing.findUnique({
       select: {
         audience: true, id: true, name: true, publishedVersion: { select: { number: true } }, slug: true, status: true,
@@ -231,7 +232,7 @@ export const listPublishableAgents = async (
   const listingOf = new Map(listings.map((listing) => [listing.sourceAgentId, listing]))
   const rows: AgentStorePublishableAgentsResponse['agents'] = []
   for (const agent of agents) {
-    const standing = await publishStanding(prisma, deps, actor, agent, entitlements)
+    const standing = await projectAgentPublishStanding(prisma, deps, actor, agent, entitlements)
     const listing = listingOf.get(agent.id)
     const manages = standing.manages && listing?.teamId === viewer.teamId
     const shown = listing !== undefined && (manages || listing.status === 'listed') ? listing : null

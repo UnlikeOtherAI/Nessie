@@ -7,7 +7,7 @@ import type { AgentRecord } from '../../../../lib/api-client'
 import { useToasts } from '../../../../providers/ToastProvider'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
-import { useAgentStorePublication } from '../../../../facades/agent-store/publish-hooks'
+import { useAgentPublishStanding } from '../../../../facades/agents/publish-standing'
 import { agentPublishHref } from '../../agent-store/agent-store-view'
 import { useAgentDmDoorway } from '../../../../providers/useDirectConversationNavigation'
 import { AgentAvatarQuickEdit, type AgentAvatarContext } from '../AgentAvatarQuickEdit'
@@ -37,7 +37,7 @@ export const AgentPageHeader = ({ agent, avatarContext, builtIn, canEdit, onBack
   const cloneAgent = useCloneAgent()
   const home = privateAgentHomeChannelId(agent)
   // Only somebody who manages the agent is offered the store; nobody else's page asks.
-  const store = useAgentStorePublication(agent.id, canEdit && !builtIn)
+  const store = useAgentPublishStanding(agent.id, canEdit && !builtIn)
   const { t: storeT } = useTranslation('agentStore')
   const notPublishable = store.data && !store.data.publishable ? store.data.notPublishableReason : null
   const notPublishableTitle = notPublishable ? {
