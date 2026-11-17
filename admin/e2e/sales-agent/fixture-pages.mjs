@@ -142,7 +142,7 @@ export const walkOutbox = async (context, { label, shots }) => {
         `${name}: a reader who cannot change it is not offered ${control}`)
     }
     if (name === 'email') {
-      assert(!await page.getByRole('textbox', { name: 'Subject' }).isEditable(), 'the subject cannot be edited')
+      assert(await page.getByRole('textbox', { name: 'Subject' }).count() === 0, 'the subject is shown as text, not a field')
     }
     await shot(`${label}-outbox-${name}-read-only`)
   }
