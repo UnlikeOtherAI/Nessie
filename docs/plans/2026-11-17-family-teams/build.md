@@ -258,6 +258,14 @@ also runs in `@nessie/api test:scoped-settings`.
    package directory, with `DATABASE_URL` and `TZ=UTC` exported. Run the
    focused gates with `pnpm.cmd exec turbo run <task> --filter=<pkg> --concurrency=1`.
    In the admin, run one file with `node scripts/run-tests.mjs unit|ui test/<file>`.
+   API tests that start the built worker also need CI's test key ring:
+   `NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION=ci-test` and
+   `NESSIE_ENCRYPTION_KEY_RING='{"ci-test":"ci-test-dedicated-encryption-root-material"}'`.
+   The whole API suite takes over two hours in one process over the tunnel.
+   Run it as three `--test-shard=<n>/3` processes, each with its own migrated
+   database, as CI does. On Windows these always fail, whatever the change:
+   the executor native-helper suites, the `deployment-*` shell-script tests
+   (they need WSL bash) and the tests that call `psql`.
 7. When you finish, drop your database with
    `ssh ondre@Minis.local "docker exec nessie-local-postgres psql -U nessie -d postgres -c 'DROP DATABASE <db>'"`,
    then stop the tunnel.
