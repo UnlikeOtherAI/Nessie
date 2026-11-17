@@ -17,8 +17,10 @@
   },
   "dependencies": {
     "@nessie/config": "workspace:*",
+    "@nessie/db": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
+    "@nessie/team-admin": "workspace:*",
     "@prisma/client": "^6.17.1",
     "pg": "^8.16.3"
   },

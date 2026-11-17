@@ -1734,12 +1734,18 @@ importers:
       '@nessie/config':
         specifier: workspace:*
         version: link:../config
+      '@nessie/db':
+        specifier: workspace:*
+        version: link:../db
       '@nessie/runtime':
         specifier: workspace:*
         version: link:../runtime
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../schemas
+      '@nessie/team-admin':
+        specifier: workspace:*
+        version: link:../team-admin
       '@prisma/client':
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
