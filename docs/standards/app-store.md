@@ -152,7 +152,12 @@ file is the rule**.
   `trust`, computed live from the current catalogue row by the shared
   `appTrustState` (`@nessie/schemas`) that the Apps page uses; the consent
   snapshot stores no trust, so rows written before it existed still parse, and
-  an entry the requester can no longer see reads `notReviewed`.
+  an entry the requester can no longer see reads `notReviewed`. The card
+  shows that state with the Apps page's own chip, and an unreviewed app also
+  shows the chip's sentence, because the card is where the decision to connect
+  is made. The tool's `reason` is the card message's text, written through
+  `createAgentMessage` like any other reply, so it carries the run's basis; a
+  waiting run posts nothing else until the person connects.
 - **`app_search` offers only what Nessie can stand behind.** It runs the store's
   ranked search, then keeps only entries the card would accept (the same
   `offerableCatalogWhere` the connect request reads: visible, not locked for
@@ -168,7 +173,9 @@ file is the rule**.
   an organisation's own endpoint. The helper answers ids only; ids it was not
   given are dropped and at most three are kept, so an unreviewed app is offered
   only when the helper judges that the service's own maker publishes it and it
-  connects straight to that service. The check fails closed: no helper, a thrown
+  connects straight to that service. The helper is asked for a JSON object
+  both in its prompt and, where the provider has one, by the request's JSON
+  mode. The check fails closed: no helper, a thrown
   call, invalid JSON or a wrong shape offers no unreviewed app, and the
   helper's text never reaches the tool result. A server-written `note` tells
   the agent what the result is and what to do next. Nothing in the search reads

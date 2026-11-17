@@ -423,7 +423,11 @@ export const createRunInference = (
           { ...utilityOptions, utilityPurpose: 'utility', invocationMetadata: () => ({ work }) },
           options.local ? coverGeneratedUtilityInput(messages) : messages,
           EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
-          model, false, false, undefined, utilityOptions?.signal,
+          // The response format is a positional argument of the call, not an
+          // option: left off, the provider was never asked for a JSON object
+          // and a fenced answer failed the caller's parse.
+          model, false, false, undefined, utilityOptions?.signal, undefined,
+          utilityOptions?.responseFormat, undefined, true,
         )
       },
     },

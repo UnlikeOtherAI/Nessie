@@ -249,7 +249,9 @@ export const runAppConnectRequestTool = async (
     })
     const message = await createAgentMessage(tx, runContext, {
       agentId: context.agentId,
-      content: 'Choose an app to connect in the card below.',
+      // The agent's own line, in the person's language. A waiting run posts
+      // nothing else until they connect, so this is where it says why.
+      content: args.reason,
       metadata: { appSetupCard: card } as Prisma.InputJsonValue,
       role: 'assistant',
       threadId: context.run.threadId,
