@@ -3,6 +3,8 @@
   "where": {
     "title": "Where to find it",
     "items": [
+      "In <strong>Channels</strong>, each collapsed section shows its total unread count.",
+      "In the mobile app, tap <strong>More</strong> in the bottom navigation. The plus button is hidden while the menu is open.",
       "<strong>Personal Assistant</strong> in the left menu is your own assistant’s conversation.",
       "Each agent you talk to has its conversations under its name in the menu. <strong>New conversation</strong> starts another one.",
       "On an agent’s page, <strong>Open conversation</strong>.",
@@ -112,7 +114,9 @@
     "items": [
       "Agents use cards for anything you should decide or fill in: an email draft to send, a choice between options, a plan to approve.",
       "Pressing a button on a card writes an ordinary message from you into the conversation, so everybody can see what was decided and by whom.",
-      "When a website or a service needs a password or a code, the agent posts a secure entry card. What you type goes straight to where it is needed; the agent never sees it and it never appears in the conversation."
+      "When a website or a service needs a password or a code, the agent posts a secure entry card. What you type goes straight to where it is needed; the agent never sees it and it never appears in the conversation.",
+      "When an agent cannot open something because it needs an account, such as a link to a file in a private repository, it offers the connection in a card. Choose the app and sign in inside the card; only you can use it. If your request needs that connection, the agent carries on once it works.",
+      "The card suggests apps Nessie made or reviewed, your organization’s own apps and apps you have already connected. An app Nessie has not reviewed is suggested only when the maker of the service publishes it, and the agent tells you that Nessie has not reviewed it."
     ]
   },
   "files": {

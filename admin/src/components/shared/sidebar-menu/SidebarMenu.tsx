@@ -64,6 +64,7 @@ const Header = ({
   const header = group.header
   if (!header) return null
   const collapsible = header.collapsible !== false
+  const unread = expanded ? undefined : header.unreadWhenCollapsed
   const chevron = <Icon className="sidebar-menu-chevron" name="chevronDown" size="xs" />
   const title = (
     <>
@@ -73,6 +74,12 @@ const Header = ({
         <span className="sidebar-menu-count sidebar-menu-header-count" data-menu-part="count" title={header.count.label}>
           <span aria-hidden="true">{header.count.text}</span>
           <span className="sr-only">{header.count.label}</span>
+        </span>
+      ) : null}
+      {unread ? (
+        <span className="sidebar-menu-unread sidebar-unread-count sidebar-menu-header-unread" data-menu-part="unread">
+          <span aria-hidden="true">{unread.text}</span>
+          <span className="sr-only">{unread.label}</span>
         </span>
       ) : null}
     </>

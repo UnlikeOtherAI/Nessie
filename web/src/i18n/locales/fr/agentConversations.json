@@ -3,6 +3,8 @@
   "where": {
     "title": "Où le trouver",
     "items": [
+      "Dans <strong>Canaux</strong>, chaque section repliée affiche le nombre total d’éléments non lus qu’elle contient.",
+      "Dans l’application mobile, touchez <strong>Plus</strong> dans la barre de navigation du bas. Le bouton plus reste masqué tant que le menu est ouvert.",
       "<strong>Assistant personnel</strong> dans le menu de gauche correspond à la conversation avec votre propre assistant.",
       "Chaque agent avec lequel vous échangez a ses conversations sous son nom dans le menu. <strong>Nouvelle conversation</strong> en démarre une autre.",
       "Sur la page d’un agent, <strong>Ouvrir la conversation</strong>.",
@@ -112,7 +114,9 @@
     "items": [
       "Les agents utilisent des cartes pour tout ce que vous devez décider ou compléter : un brouillon d’e-mail à envoyer, un choix entre plusieurs options, un plan à approuver.",
       "Appuyer sur un bouton d’une carte écrit un message ordinaire de votre part dans la conversation, afin que chacun voie ce qui a été décidé et par qui.",
-      "Lorsqu’un site web ou un service demande un mot de passe ou un code, l’agent publie une carte de saisie sécurisée. Ce que vous saisissez est transmis directement à l’endroit où il est nécessaire ; l’agent ne le voit jamais et il n’apparaît jamais dans la conversation."
+      "Lorsqu’un site web ou un service demande un mot de passe ou un code, l’agent publie une carte de saisie sécurisée. Ce que vous saisissez est transmis directement à l’endroit où il est nécessaire ; l’agent ne le voit jamais et il n’apparaît jamais dans la conversation.",
+      "Lorsqu’un agent ne peut pas ouvrir quelque chose parce qu’un compte est nécessaire, par exemple un lien vers un fichier dans un dépôt privé, il vous propose la connexion dans une carte. Choisissez l’application et connectez-vous directement dans la carte ; vous seul pouvez l’utiliser. Si votre demande a besoin de cette connexion, l’agent reprend dès qu’elle fonctionne.",
+      "La carte propose les applications créées ou vérifiées par Nessie, les applications propres à votre organisation et celles que vous avez déjà connectées. Une application que Nessie n’a pas vérifiée n’est proposée que si l’éditeur du service la publie lui-même, et l’agent vous précise que Nessie ne l’a pas vérifiée."
     ]
   },
   "files": {

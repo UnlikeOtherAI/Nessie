@@ -3,6 +3,8 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
+      "<strong>Kanallar</strong> görünümünde, daraltılan her bölüm içindeki okunmamış öğelerin toplam sayısını gösterir.",
+      "Mobil uygulamanın alt gezinme çubuğunda <strong>Daha fazla</strong> seçeneğine dokunun. Menü açıkken artı düğmesi gizlenir.",
       "Sol menüdeki <strong>Kişisel Asistan</strong>, kendi asistanınızla olan sohbettir.",
       "Konuştuğunuz her ajanın sohbetleri menüde kendi adının altındadır. <strong>Yeni sohbet</strong>, bir tane daha başlatır.",
       "Bir ajanın sayfasında <strong>Sohbeti aç</strong>.",
@@ -112,7 +114,9 @@
     "items": [
       "Ajanlar, karar vermeniz ya da doldurmanız gereken her şey için kart kullanır: gönderilecek bir e-posta taslağı, seçenekler arasında bir tercih, onaylanacak bir plan.",
       "Bir kartta bir düğmeye basmak, sohbete sizden sıradan bir mesaj yazar; böylece herkes neyin ne zaman ve kim tarafından kararlaştırıldığını görür.",
-      "Bir web sitesi ya da bir hizmet parola ya da kod istediğinde, ajan güvenli bir giriş kartı gönderir. Yazdığınız şey doğrudan ihtiyaç duyulan yere gider; ajan onu hiç görmez ve sohbette hiçbir zaman görünmez."
+      "Bir web sitesi ya da bir hizmet parola ya da kod istediğinde, ajan güvenli bir giriş kartı gönderir. Yazdığınız şey doğrudan ihtiyaç duyulan yere gider; ajan onu hiç görmez ve sohbette hiçbir zaman görünmez.",
+      "Bir ajan, özel bir depodaki bir dosyanın bağlantısı gibi, hesap gerektirdiği için bir şeyi açamadığında, bağlantıyı bir kartta önerir. Uygulamayı seçin ve doğrudan kartın içinde oturum açın; kartı yalnızca siz kullanabilirsiniz. İsteğiniz bu bağlantıya ihtiyaç duyuyorsa ajan, bağlantı çalışır çalışmaz devam eder.",
+      "Kart; Nessie’nin yaptığı ya da incelediği uygulamaları, kuruluşunuzun kendi uygulamalarını ve zaten bağladığınız uygulamaları önerir. Nessie’nin incelemediği bir uygulama yalnızca hizmeti yapan şirketin kendisi yayımladığında önerilir ve ajan size Nessie’nin onu incelemediğini söyler."
     ]
   },
   "files": {

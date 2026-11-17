@@ -3,6 +3,8 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
+      "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
+      "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacijskoj traci. Gumb plus skriven je dok je izbornik otvoren.",
       "<strong>Personal Assistant</strong> u lijevom izborniku je razgovor s vašim vlastitim asistentom.",
       "Svaki agent s kojim razgovarate ima svoje razgovore pod njegovim imenom u izborniku. <strong>Novi razgovor</strong> pokreće novi.",
       "Na stranici agenta: <strong>Otvori razgovor</strong>.",
@@ -112,7 +114,9 @@
     "items": [
       "Agenti koriste kartice za sve o čemu trebate odlučiti ili što trebate popuniti: nacrt e-poruke za slanje, izbor među opcijama, plan za odobrenje.",
       "Pritisak na gumb na kartici u razgovor upisuje običnu poruku od vas, pa svi mogu vidjeti što je odlučeno i tko je odlučio.",
-      "Kad web-stranica ili servis traži lozinku ili kôd, agent objavljuje sigurnu karticu za unos. Ono što upišete ide izravno tamo gdje treba; agent to nikad ne vidi i to se nikad ne pojavljuje u razgovoru."
+      "Kad web-stranica ili servis traži lozinku ili kôd, agent objavljuje sigurnu karticu za unos. Ono što upišete ide izravno tamo gdje treba; agent to nikad ne vidi i to se nikad ne pojavljuje u razgovoru.",
+      "Kad agent ne može otvoriti nešto jer je za to potreban račun, na primjer poveznicu na datoteku u privatnom repozitoriju, ponudi povezivanje u kartici. Odaberite aplikaciju i prijavite se u samoj kartici; samo je vi možete koristiti. Ako vašem zahtjevu treba ta veza, agent nastavlja čim ona proradi.",
+      "Kartica predlaže aplikacije koje Nessie izrađuje ili pregledava, vlastite aplikacije vaše organizacije i aplikacije koje ste već povezali. Aplikacija koju Nessie ne pregledava predlaže se samo kad je objavljuje sam proizvođač usluge, a agent vam kaže da je Nessie nije pregledala."
     ]
   },
   "files": {
