@@ -25,6 +25,28 @@ const BasicPartSchema = z.discriminatedUnion('from', [
 /** An address an OAuth step goes to: HTTPS, optionally templated by connection fields, no query or fragment. */
 const oauthAddress = z.string().min(1).max(2048)
 
+/**
+ * The parameters the shared sign-in flow sets itself. A definition's fixed
+ * authorization parameters may name none of them, so neither can replace the
+ * other.
+ */
+export const OAUTH_FLOW_PARAMETERS: ReadonlySet<string> = new Set([
+  'response_type', 'client_id', 'redirect_uri', 'state', 'scope', 'code_challenge', 'code_challenge_method',
+  'resource', 'nonce',
+])
+
+/**
+ * Query parameters a vendor needs on every authorization request, fixed by
+ * the definition (Google's `access_type=offline` and `prompt=consent`, without
+ * which it issues no refresh token). No caller supplies or changes them.
+ */
+const AuthorizationParamsSchema = z.record(
+  z.string().regex(/^[a-z][a-z0-9_]{0,39}$/),
+  z.string().min(1).max(200).regex(/^[\x21-\x7e]+$/),
+).refine((params) => Object.keys(params).length <= 8, 'At most eight fixed authorization parameters')
+  .refine((params) => !Object.keys(params).some((name) => OAUTH_FLOW_PARAMETERS.has(name)),
+    'A fixed authorization parameter cannot replace one the sign-in flow sets')
+
 export const ApiAppAuthSchema = z.discriminatedUnion('method', [
   /** A named header with a value prefix, such as Discord's `Authorization: Bot <token>`. */
   z.object({ method: z.literal('api_key'), headerName, valuePrefix: printable(32) }).strict(),
@@ -54,6 +76,7 @@ export const ApiAppAuthSchema = z.discriminatedUnion('method', [
     tokenUrl: oauthAddress,
     scopes: z.array(z.string().regex(/^[\x21-\x7e]{1,200}$/)).max(30),
     clientSource: z.literal('operator_or_instance'),
+    authorizationParams: AuthorizationParamsSchema.default({}),
   }).strict(),
 ]).superRefine((auth, ctx) => {
   if (auth.method !== 'basic') return
