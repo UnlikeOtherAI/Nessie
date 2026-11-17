@@ -5,6 +5,7 @@ import type { QueryClient } from '@tanstack/react-query'
 
 import { tenantHostKeys } from '../facades/team/keys'
 import { readRedeemedTenantTeam } from '../lib/browser-handoff'
+import { clearPendingExternalAuthMatching } from '../lib/pkce'
 import { clearPortableSignIn } from '../lib/portable-sign-in'
 import {
   redeemLandingEntry, redeemTenantHandoff, renewTenantHandoff, type IncomingTenantSession,
@@ -84,8 +85,12 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
           return
         }
         await host.onConsumed(incoming.cleanPath)
-        // This address is where the code arrived; no other will finish it.
-        if (incoming.kind === 'sign-in') clearPortableSignIn(incoming.signIn)
+        // This address is where the code arrived; no other will finish it. A
+        // sign-in that also began here left its own pending record, spent with the copy.
+        if (incoming.kind === 'sign-in') {
+          clearPortableSignIn(incoming.signIn)
+          clearPendingExternalAuthMatching(incoming.signIn.state)
+        }
         const applied = await applyExplicitSignIn(host, async () => {
           attempt.signal.throwIfAborted()
           const payload = incoming.kind === 'handoff'

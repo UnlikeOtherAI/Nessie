@@ -224,11 +224,53 @@ The browser side (`admin/src/lib/browser-handoff.ts`):
 - On `/login?return=…` the form shows at once; validation runs in the background
   and only a signed-in session leaving for the return waits on it.
 
-Sign-in starts at `nessie.works/login`; a verified tenant return preserves
-organisation and team selection. A sign-in that cannot finish on a team's
-address (below) completes there too, and its interactive authorization must
-finish before the handoff. Cancellation clears the pending return. Unavailable
-return handoffs show retry rather than holding an endless loading screen.
+Sign-in starts at `nessie.works/login`, or on the tenant address a signed-out
+person opened (below); a verified tenant return preserves organisation and
+team selection. A sign-in that cannot finish on a team's address (below)
+completes on the shared entry, and its interactive authorization must finish
+before the handoff. Cancellation clears the pending return. Unavailable return
+handoffs show retry rather than holding an endless loading screen.
+
+### Sign-in starts on the address a person opened
+
+Somebody signed out on a team's or an organisation's address sees that
+tenant's own door (`TeamHostSignIn`, the signed-out `OrgPortal`). Its Sign in
+used to send them to `nessie.works/login?return=…`, which showed the product's
+own sign-in screen with a second button, Get in, for the decision they had just
+made: two near-identical pages before the provider. The door now opens the
+provider itself (`TenantEntrySignIn`, `admin/src/lib/tenant-entry-sign-in.ts`):
+
+- It asks for the same registered redirect the shared entry asks for
+  (`teamSignIn.redirectUri`), names the organisation the address belongs to
+  (`login_flow.organization_id`) and, on a team's path, the team as
+  `team_hint`. UOA takes a member of that team into it without showing its
+  chooser; a hint that matches none of the person's teams is ignored and the
+  chooser shows. The hint grants nothing.
+- The pending copy carries the address the person was on, so the code UOA
+  delivers to `<team>/login` opens that screen. An address too long for the
+  copy opens the team's landing.
+- The address that began the sign-in clears its own pending record when the
+  code arrives there.
+
+It is taken only when all of these hold; otherwise the door goes to the shared
+entry exactly as before, which can always start a sign-in:
+
+- The deployment offers one provider, it is UOA, and it offers a team arrival.
+  Several providers are a choice the shared entry presents.
+- The browser is not a native shell.
+- The visit is plainly signed out. A session the API refused goes to the shared
+  entry, whose sign-in asks the provider for its account chooser.
+- **This browser holds no signed-in account** (`GET /api/auth/accounts`). One
+  that does is handed to the shared entry, which carries that sign-in over to
+  this address or lists what is signed in here. A second sign-in by the same
+  person ends the first (`retireOtherSignInsOf`), and with it every other team
+  address open in the browser, so the door does not start one when there is a
+  sign-in to reuse.
+- The launch did not fail. A failed one falls back to the shared entry.
+
+The waits a tenant offers after a long hold (`useTenantWaitSignIn`,
+`HostResolutionUnavailable`), Choose or create a team, and signing in again
+after a refused switch keep the shared entry.
 
 ### Sign-in finishes on the team's address
 
@@ -261,11 +303,12 @@ Both are the shared entry, which completes them as before, exchanging with
 
 The browser side:
 
-- `LoginPage` passes the provider's offer (`AuthProviderDescriptor.teamSignIn`
-  from `GET /api/auth/providers`) to `startExternalSignIn`, which takes it only
-  for an ordinary browser sign-in: no added account, no team reauthorization,
-  no invitation, no organisation sign-in link and no screen of the shared
-  origin to return to (`teamArrivalOf`). Those complete where they began.
+- `LoginPage` and a tenant's own door pass the provider's offer
+  (`AuthProviderDescriptor.teamSignIn` from `GET /api/auth/providers`) to
+  `startExternalSignIn`, which takes it only for an ordinary browser sign-in:
+  no added account, no team reauthorization, no invitation, no organisation
+  sign-in link and no screen of the shared origin to return to
+  (`teamArrivalOf`). Those complete where they began.
 - The pending record is per-origin `sessionStorage`, so the launch keeps a copy
   in a cookie on the team base domain for the round trip
   (`admin/src/lib/portable-sign-in.ts`): `__Secure-nessie_signin_<state>`, ten
