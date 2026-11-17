@@ -6,5 +6,6 @@
     "The family site is published in English and Czech. A site can now declare its own languages, and the translation check requires its words only in those.",
     "The address family.nessie.works is reserved, so no organisation can be reached at it.",
     "Nessie for work is unchanged."
-  ]
+  ],
+  "pullRequest": 1774
 }
