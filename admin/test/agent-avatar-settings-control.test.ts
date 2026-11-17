@@ -30,7 +30,7 @@ test('the avatar pencil opens a modal, built on the shared Dialog shell, with a 
   // after it — the durable look is the separate style field beside it.
   assert.match(source, /t\('avatar\.generate'\)/)
   assert.match(source, /placeholder=\{t\('avatar\.promptPlaceholder'\)\}/)
-  assert.match(source, /avatarChanges\.generate\(prompt\)/)
+  assert.match(source, /avatarChanges\.generate\(\n\s+prompt,/)
   // Upload path still routes through the cropper.
   assert.match(source, /t\('avatar\.upload'\)/)
   assert.match(source, /<CircleImageCropper/)
