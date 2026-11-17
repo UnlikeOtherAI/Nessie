@@ -386,11 +386,11 @@ the existing message: `{ type: 'nessie:navigation-tabs', tabs: [{ id:
 title: 'Me' }] }`, in the reader's language, with Safe and Parents only for
 parents. iPhone shows the first four and its own More; Android adds More past
 four when the list is longer than six. The mobile app's `parseNavigationTabs`
-(`mobile/src/lib/navigation-tabs.ts`) accepts only its built-in work ids and
-requires `channels`, so today's native apps refuse this list and keep their
-work tabs. Showing the family tabs natively needs that parser to accept the
-`family-*` ids and paths with icons: a native change, not made here. The
-native More button already opens the family's More sheet
+(`mobile/src/lib/navigation-tabs.ts`) now accepts the closed family list with
+fixed paths and native icons, requiring `family-home`; the existing work list
+still requires `channels`. Mixed lists, duplicate or unknown ids, and paths
+that do not belong to their id are refused. This needs an updated native build.
+The native More button already opens the family's More sheet
 (`__nessieToggleTabMenu`).
 
 **A local family, from a fresh worktree** (Git Bash on Maxis, as measured on
