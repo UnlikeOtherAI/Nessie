@@ -6,7 +6,7 @@ import { readAgentPageFundingFacts } from '../services/agent-page-funding-facts.
 import { readAgentPageDocumentFacts } from '@nessie/knowledge'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
-import { resolveOriginalActorEntitlements, readKnowledgeUserFacts, type AgentEditReadFacts } from '@nessie/runtime'
+import { resolveOriginalActorEntitlements, readKnowledgeUserFacts, resolveDisclosureViewer, type AgentEditReadFacts } from '@nessie/runtime'
 import { readAgentPageEntity, mapEntitledAgentRecords, prepareAgentEntitlementScope } from '@nessie/team-admin'
 import type { RouteDeps } from './types.js'
 import type { ApiFailure } from '../lib/api.js'
@@ -54,6 +54,16 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
   const visibility = async () => {
     const current = await live()
     return {
+    preparedViewer: async (basis?: readonly { scopeType: string; scopeId: string }[]) => {
+      if (!basis?.some(scope => scope.scopeType === 'project')) {
+        return (await knowledgeViewer()).disclosureViewer ?? { kind: 'denied' as const }
+      }
+      return resolveDisclosureViewer(deps.prisma, actor.tenant.organizationId, actor.actor.actorId, {
+        liveEntitlements: await live(), teamId: actor.tenant.teamId ?? null,
+        userReadFacts: await knowledgeFacts() ?? undefined,
+        requiredScopes: basis.filter(scope => scope.scopeType === 'project'),
+      })
+    },
     sourceActor: actor, organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
     userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
     includeAllOrgChannels: current.kind === 'uoa' ? isAdminRole(current.organizationRole) : isAdminActor(actor),
@@ -118,17 +128,19 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
   })()
   let knowledgeFactsRead: ReturnType<typeof readKnowledgeUserFacts> | undefined
   const knowledgeFacts = () => knowledgeFactsRead ??= (async () => {
-    const [verified, documents] = await Promise.all([live(), documentFacts()])
+    const [verified, documents, activity] = await Promise.all([live(), documentFacts(), activityFacts()])
     const versions = documents.sourceFacts.rows.flatMap(row =>
       row.page.publishedVersion ? [row.page.publishedVersion] : [])
-    const basis = versions.flatMap(version => version.basisScopes)
+    const basis = [...versions.flatMap(version => version.basisScopes),
+      ...(activity.message?.basisScopes ?? []), ...(activity.run?.basisScopes ?? [])]
     const ids = (type: string) => basis.filter(scope => scope.scopeType === type).map(scope => scope.scopeId)
     return readKnowledgeUserFacts(deps.prisma, {
       organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
       teamId: actor.tenant.teamId ?? null, uoaMembershipVerified: verified.kind === 'uoa',
     }, verified, { agentIds: [...new Set([agentId, ...ids('agent')])],
       projectIds: [...new Set([...(documents.space ? [documents.space.projectId] : []), ...ids('project')])],
-      channelIds: [...new Set([...ids('channel'), ...versions.flatMap(version =>
+      channelIds: [...new Set([...ids('channel'), ...(activity.message?.disclosureSources
+        .map(source => source.sourceChannelId) ?? []), ...versions.flatMap(version =>
         version.disclosureSources.map(source => source.sourceChannelId))])] })
   })()
   const editReadFacts = async (): Promise<AgentEditReadFacts> => {

@@ -170,11 +170,13 @@ const userScopes = async (
     .filter(scope => scope.scopeType === 'project' && !projectIds.has(scope.scopeId))
     .map(scope => scope.scopeId))]
   if (teamId && requiredProjectIds.length > 0) {
-    const localMember = uoa ? null : await prisma.organizationMember.findFirst({
+    const localMember = uoa ? null : facts ? { role: facts.localRole } : await prisma.organizationMember.findFirst({
       where: { organizationId, userId, deactivatedAt: null }, select: { role: true },
     })
     const role = uoa ? entitlements.organizationRole : localMember?.role
-    const candidates = await prisma.project.findMany({
+    const candidates = facts?.requiredProjects
+      ? facts.requiredProjects.filter(project => requiredProjectIds.includes(project.id))
+      : await prisma.project.findMany({
       where: { id: { in: requiredProjectIds }, organizationId, deletedAt: null,
         AND: [projectInTeamWhere(teamId)] },
       select: { id: true, visibility: true,

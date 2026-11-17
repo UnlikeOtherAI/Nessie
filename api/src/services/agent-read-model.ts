@@ -140,7 +140,9 @@ export const loadAgentStatus = async (
   }) : null
   const runs = run ? [{ ...run, toolCalls: toolCall ? [toolCall] : [] }] : []
   const messages = message ? [message] : []
-  const readableRuns = await filterReadableAgentRuns(prisma, runs, options?.visibility)
+  const readableRuns = await filterReadableAgentRuns(prisma, runs, options?.visibility,
+    options?.prepared?.activity.run
+      ? new Map([[options.prepared.activity.run.id, options.prepared.activity.run]]) : undefined)
   const readableMessages = (await Promise.all(messages.map(async (message) => ({
     message,
     readable: await canReadAgentMessage(prisma, message, options?.visibility),

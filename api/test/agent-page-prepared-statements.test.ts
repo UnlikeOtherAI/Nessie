@@ -9,6 +9,7 @@ import { readAgentPageActivityFacts } from '../src/services/agent-page-activity-
 import { readAgentPageAttentionFacts } from '../src/services/agent-page-attention-facts.js'
 import { readAgentPageFundingFacts } from '../src/services/agent-page-funding-facts.js'
 import { readAgentPageMailboxFacts } from '../src/services/agent-page-mailbox-facts.js'
+import { canReadAgentMessage, filterReadableAgentRuns } from '../src/services/agent-read-disclosure.js'
 
 const id = '74000000-0000-4000-8000-000000000041'
 const actor = AuthorizedActionContextSchema.parse({ actor: { actorId: id, actorType: 'user', roles: ['owner'] },
@@ -63,4 +64,18 @@ test('the activity group bounds latest children and history in SQL', async () =>
   assert.equal(statements.length, 1)
   assert.ok((statements[0]!.sql.match(/LIMIT 1/g) ?? []).length >= 5)
   assert.ok(statements[0]!.sql.includes('CROSS JOIN LATERAL'))
+})
+
+test('prepared status provenance uses the same reader without repeating its facts', async () => {
+  const { prisma, statements } = collector([])
+  const reader = { kind: 'user' as const, userId: id, teamId: id,
+    scopes: [{ scopeType: 'project', scopeId: id }] }
+  const prepared = { ...visibility, preparedViewer: async () => reader }
+  const basisScopes = [{ scopeType: 'project', scopeId: id }]
+  const runs = [{ id }]
+  assert.deepEqual(await filterReadableAgentRuns(prisma, runs, prepared,
+    new Map([[id, { owningTeamId: id, basisScopes }]])), runs)
+  assert.equal(await canReadAgentMessage(prisma, { id, agentId: id, owningTeamId: id,
+    basisScopes, disclosureSources: [], thread: { channelId: id } }, prepared), true)
+  assert.equal(statements.length, 0)
 })

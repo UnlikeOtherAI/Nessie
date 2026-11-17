@@ -1,12 +1,13 @@
 import { Prisma, type PrismaClient, type Agent, type Run, type ToolCall } from '@prisma/client'
-import { agentReadSqlWhere } from '@nessie/db'
+import { agentReadSqlWhere, channelOwningTeamIdSql } from '@nessie/db'
 import { agentActivityChannelWhere, type AgentEntitlementScope, buildDisclosureReadableThreadWhere } from '@nessie/team-admin'
 import type { AgentMessageDisclosureCandidate, DisclosureAgentVisibilityScope } from './agent-read-disclosure.js'
 import { buildAccessibleRunWhere } from './agent-read-primitives.js'
 import { ACTIVE_RUN_STATUSES } from './run-access.js'
 
 type ActivityRun = Pick<Run, 'id' | 'createdAt' | 'status'> & {
-  toolCalls: Array<Pick<ToolCall, 'endedAt' | 'startedAt' | 'toolName'>> }
+  toolCalls: Array<Pick<ToolCall, 'endedAt' | 'startedAt' | 'toolName'>>
+  owningTeamId: string | null; basisScopes: Array<{ scopeType: string; scopeId: string }> }
 type StatusMessage = AgentMessageDisclosureCandidate & { createdAt: Date }
 type Child = Pick<Agent, 'id' | 'status'> & { task: { id: string; runId: string | null } }
 export type AgentPageActivityFacts = {
@@ -27,7 +28,12 @@ export const readAgentPageActivityFacts = async (prisma: PrismaClient, agentId: 
   const statusRun = agentReadSqlWhere('Run', 'r', { agentId, ...buildAccessibleRunWhere(visibility),
     status: { in: ACTIVE_RUN_STATUSES } })
   const task = agentReadSqlWhere('Task', 't', { run: buildAccessibleRunWhere(visibility) })
+  const owningTeam = (threadId: Prisma.Sql) => Prisma.sql`(SELECT ${channelOwningTeamIdSql(Prisma.raw('c'))}
+    FROM threads source_thread JOIN channels c ON c.id = source_thread.channel_id WHERE source_thread.id = ${threadId})`
   const runJson = (rootOnly: boolean) => Prisma.sql`jsonb_build_object('id', r.id, 'createdAt', r.created_at,
+    'owningTeamId', ${owningTeam(Prisma.raw('r.thread_id'))},
+    'basisScopes', COALESCE((SELECT jsonb_agg(jsonb_build_object('scopeType', b.scope_type, 'scopeId', b.scope_id))
+      FROM run_basis_scopes b WHERE b.run_id = r.id), '[]'::jsonb),
     'status', r.status, 'toolCalls', COALESCE((SELECT jsonb_agg(jsonb_build_object('endedAt', c.ended_at,
       'startedAt', c.started_at, 'toolName', c.tool_name)) FROM (
       SELECT tc.ended_at, tc.started_at, tc.tool_name FROM tool_calls tc
@@ -38,6 +44,7 @@ export const readAgentPageActivityFacts = async (prisma: PrismaClient, agentId: 
       ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS "recordMessage",
       (SELECT ${runJson(false)} FROM runs r WHERE ${recordRun} ORDER BY r.created_at DESC LIMIT 1) AS "recordRun",
       (SELECT jsonb_build_object('id', m.id, 'agentId', m.agent_id, 'createdAt', m.created_at,
+        'owningTeamId', ${owningTeam(Prisma.raw('m.thread_id'))},
         'basisScopes', COALESCE((SELECT jsonb_agg(jsonb_build_object('scopeType', b.scope_type, 'scopeId', b.scope_id))
           FROM message_basis_scopes b WHERE b.message_id = m.id), '[]'::jsonb),
         'disclosureSources', COALESCE((SELECT jsonb_agg(jsonb_build_object('sourceAuthorUserId', l.source_author_user_id,

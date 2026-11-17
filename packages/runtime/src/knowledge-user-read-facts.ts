@@ -10,6 +10,7 @@ export type KnowledgeUserReadFacts = {
   channelIds: string[]; teamIds: string[]; visibleAgentIds: string[]
   projectIds: string[]; disclosureProjectIds: string[]; teamAgentIds: string[]
   teamProjects: Array<{ id: string; archivedAt: string | null }>
+  requiredProjects?: Array<{ id: string; visibility: string; members: Array<{ id: string }> }>
 }
 
 /** One request-local snapshot, using the same predicates as both existing viewers. */
@@ -46,6 +47,11 @@ export const readKnowledgeUserFacts = async (prisma: PrismaClient,
         AS "disclosureProjectIds",
       ARRAY(SELECT a.id::text FROM agents a WHERE a.organization_id = ${scope.organizationId}::uuid
         AND ${selectedAgents} ${agentsNeeded}) AS "teamAgentIds",
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('id', p.id, 'visibility', p.visibility,
+        'members', COALESCE((SELECT jsonb_agg(jsonb_build_object('id', pm.id)) FROM project_members pm
+          WHERE pm.project_id = p.id AND pm.user_id = ${scope.userId}::uuid), '[]'::jsonb)))
+        FROM projects p WHERE p.organization_id = ${scope.organizationId}::uuid AND p.deleted_at IS NULL
+          AND ${disclosureProjects} ${projectsNeeded}), '[]'::jsonb) AS "requiredProjects",
       COALESCE((SELECT jsonb_agg(jsonb_build_object('id', p.id, 'archivedAt', p.archived_at))
         FROM projects p WHERE p.organization_id = ${scope.organizationId}::uuid AND ${selectedProjects} ${projectsNeeded}),
         '[]'::jsonb) AS "teamProjects"
