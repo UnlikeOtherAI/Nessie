@@ -112,6 +112,17 @@ describe('the query document', () => {
     const big = { kind: 'predicate', field: 'notes', op: 'contains', value: 'x'.repeat(TABLE_QUERY_LIMITS.maxDocumentBytes) }
     assert.equal(refusalOf(TableQuerySchema.safeParse(records({ where: big }))), 'document_too_large')
   })
+
+  it('takes a search of 1 to 200 characters on both modes', () => {
+    const aggregate = (search: string) => ({ version: '0', mode: 'aggregate', from: 'venues', take: 10,
+      dimensions: [], metrics: [{ id: 'n', op: 'count' }], search })
+    assert.equal(TableQuerySchema.safeParse(records({ search: 'café' })).success, true)
+    assert.equal(TableQuerySchema.safeParse(aggregate('x'.repeat(TABLE_QUERY_LIMITS.maxSearchLength))).success, true)
+    assert.equal(TableQuerySchema.safeParse(records({ search: 'x'.repeat(201) })).success, false)
+    assert.equal(TableQuerySchema.safeParse(aggregate('x'.repeat(201))).success, false)
+    assert.equal(TableQuerySchema.safeParse(records({ search: '' })).success, false)
+    assert.equal(TableQuerySchema.safeParse(records({ search: 7 })).success, false)
+  })
 })
 
 describe('row writes', () => {
