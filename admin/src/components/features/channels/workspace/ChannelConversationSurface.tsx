@@ -48,6 +48,7 @@ import { ConversationSurfaceComposer } from './ConversationSurfaceComposer'
 import { ConversationSurfaceHeader } from './ConversationSurfaceHeader'
 import type { AgentSessionHomeState } from './useAgentSessionHome'
 import { ChannelPostRefusal } from '../ChannelPostRefusal'
+import { SupervisionNotice } from '../../supervision/SupervisionNotice'
 import type { WorkThreadComposer } from '../../ticket-work/WorkThreadReadOnlyNotice'
 /** Whose conversations, held in which DM, with which one on screen. */
 type AgentDmConversations = { activeThreadId: string | null; agent: AgentRecord; channelId: string }
@@ -312,6 +313,9 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
             {t('overhaul.adminAnnouncementNote')}
           </div>
         ) : null}
+
+      {/* A room a supervised member shares with an agent says so to everyone in it. */}
+      <SupervisionNotice channelId={activeChannel?.id} />
 
       {/* Below the header, an agent DM's conversations column where one
           stands, beside the sections it lists conversations into. */}

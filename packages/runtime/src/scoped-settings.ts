@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 import {
-  CALENDAR_VISIBILITY_SETTING_KEY, CalendarVisibilitySchema, TEAM_INTERFACE_SETTING_KEY, THEME_CATALOG_KEY,
+  CALENDAR_VISIBILITY_SETTING_KEY, CalendarVisibilitySchema, MEMBER_SUPERVISION_SETTING_KEY,
+  TEAM_INTERFACE_SETTING_KEY, THEME_CATALOG_KEY,
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
@@ -245,6 +246,11 @@ export const writeScopedSetting = async (
   if (input.key === TEAM_INTERFACE_SETTING_KEY) {
     // A team's interface is fixed when the team is created (`writeTeamInterface`).
     throw new ScopedSettingError('RESERVED_SETTING', "A team's interface is set when the team is created.")
+  }
+  if (input.key === MEMBER_SUPERVISION_SETTING_KEY) {
+    // A member's supervision is written by a team admin through its own route
+    // (`writeMemberSupervision`), which checks who may change it and audits it.
+    throw new ScopedSettingError('RESERVED_SETTING', "A member's supervision is changed in People.")
   }
   if (input.key === CALENDAR_VISIBILITY_SETTING_KEY) {
     // What teammates see of a person's calendar is that person's alone: no
