@@ -37,6 +37,12 @@ export type HumanAuthorityPrepareOptions = {
    */
   minRemainingMs?: number
 }
+export type HumanAuthorityReadOptions = {
+  /** Ordered alternatives for one standing owner; stop after the first admitted original. */
+  alternatives?: readonly (readonly number[])[]
+  /** Captured host originals are required even when they also occur among editor alternatives. */
+  required?: readonly number[]
+}
 export type HumanAuthorityAdmission = {
   readonly assuranceResolver?: UoaAssuranceResolver
   (scope: HumanAuthorityScope): Promise<HumanAuthorityDecision>
@@ -44,7 +50,8 @@ export type HumanAuthorityAdmission = {
   consume(prisma: HumanAuthorityAdmissionDb, scope: HumanAuthorityScope, receipt: HumanAuthorityReceipt):
     Promise<HumanAuthorityDecision | { status: 'expired' }>
   /** Read-only page projection; exact sources/custody are checked in two set reads around admission. */
-  readMany?(scopes: readonly HumanAuthorityScope[]): Promise<HumanAuthorityDecision[]>
+  readMany?(scopes: readonly HumanAuthorityScope[], options?: HumanAuthorityReadOptions):
+    Promise<HumanAuthorityDecision[]>
 }
 
 export type HumanAuthorityAdmissionDb = UoaLiveEntitlementsPrisma & Pick<PrismaClient, 'team' | 'uoaAssuranceCredential' | '$queryRaw'>
@@ -206,9 +213,28 @@ export const createUoaHumanAdmission = (
     return result.status === 'allowed' ? copyAllowed(result) : result
   }
   const admission = check as HumanAuthorityAdmission
-  admission.readMany = async scopes => {
+  admission.readMany = async (scopes, options = {}) => {
     const before = await readHumanAuthoritySources(prisma, scopes)
-    const decisions = await Promise.all(scopes.map((scope, index) => check(scope, {}, before[index])))
+    const decisions: HumanAuthorityDecision[] = scopes.map(() => ({ status: 'denied', interactionRequired: true }))
+    const pending = new Map<number, Promise<HumanAuthorityDecision>>()
+    const run = (index: number) => {
+      if (!Number.isInteger(index) || index < 0 || index >= scopes.length) throw new Error('INVALID_HUMAN_READ_INDEX')
+      const existing = pending.get(index)
+      if (existing) return existing
+      const read = check(scopes[index]!, {}, before[index])
+        .then(decision => { decisions[index] = decision; return decision })
+      pending.set(index, read)
+      return read
+    }
+    const alternatives = options.alternatives ?? []
+    const optional = new Set(alternatives.flatMap(group => [...group]))
+    const required = new Set([...scopes.keys()].filter(index => !optional.has(index)).concat(options.required ?? []))
+    await Promise.all([
+      ...[...required].map(run),
+      ...alternatives.map(async group => {
+        for (const index of group) if ((await run(index)).status === 'allowed') break
+      }),
+    ])
     const after = await readHumanAuthoritySources(prisma, scopes)
     return decisions.map((decision, index) => {
       if (before[index]?.binding !== after[index]?.binding) return { status: 'denied', interactionRequired: true }

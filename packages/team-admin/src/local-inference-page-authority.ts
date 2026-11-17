@@ -79,16 +79,32 @@ export const projectAvailabilityPageAuthorities = async (
     }
   }
   const requested = [...scopes.values()]
+  const indices = new Map(requested.map((scope, index) => [key(scope), index]))
+  const alternatives = new Map<string, number[]>()
+  const required = new Set<number>()
+  for (const choices of candidates.values()) {
+    if (choices instanceof Error) continue
+    const group = [...new Set(choices.flatMap(choice => choice.editor ? [indices.get(key(choice.editor))!] : []))]
+    if (group.length) alternatives.set(JSON.stringify(group), group)
+    for (const choice of choices) if (choice.host) required.add(indices.get(key(choice.host))!)
+  }
   const decisions = requested.length && input.humanAuthority?.readMany
-    ? await input.humanAuthority.readMany(requested) : []
+    ? await input.humanAuthority.readMany(requested,
+      { alternatives: [...alternatives.values()], required: [...required] }) : []
   const byScope = new Map(requested.map((scope, index) => [key(scope), decisions[index]]))
   return new Map<string, ReadAuthority>([...candidates].map(([bindingId, choices]): [string, ReadAuthority] => {
     if (choices instanceof Error) return [bindingId, choices]
     const allowed = choices.find(choice => [choice.editor, choice.host].every(scope =>
       !scope || byScope.get(key(scope))?.status === 'allowed'))
     if (allowed) return [bindingId, { ...(allowed.principal ? { principal: allowed.principal } : {}) }]
-    const unavailable = choices.some(choice => [choice.editor, choice.host].some(scope => scope
-      && (!byScope.get(key(scope)) || byScope.get(key(scope))?.status === 'unavailable')))
+    const editors = choices.filter(choice => !choice.editor || byScope.get(key(choice.editor))?.status === 'allowed')
+    if (editors.some(choice => choice.host && byScope.get(key(choice.host))?.status === 'denied')) {
+      return [bindingId, new Error('CHATGPT_TEAM_ACCESS_REVOKED')]
+    }
+    const considered = editors.length ? editors : choices
+    const unavailable = considered.some(choice =>
+      [choice.editor, ...(editors.length ? [choice.host] : [])].some(scope => scope
+        && (!byScope.get(key(scope)) || byScope.get(key(scope))?.status === 'unavailable')))
     return [bindingId, new Error(unavailable ? 'CHATGPT_AUTHORITY_UNAVAILABLE' : 'LOCAL_MODEL_OWNER_SIGN_IN_REQUIRED')]
   }))
 }

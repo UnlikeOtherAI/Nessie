@@ -183,7 +183,7 @@ databaseTest('the complete row response includes owner sources and page availabi
     actor = admitted.actorContext
     let ownerBatches = 0
     const readMany = deps.humanAuthority.readMany!
-    deps.humanAuthority.readMany = async scopes => { ownerBatches++; return readMany(scopes) }
+    deps.humanAuthority.readMany = async (scopes, options) => { ownerBatches++; return readMany(scopes, options) }
     for (const limit of [1, 25, 100]) await measure('hosted', limit)
     assert.equal(ownerBatches, 3, 'one owner admission batch per complete page, including cached decisions')
     await prisma.localInferenceHost.updateMany({ where: { organizationId: org.id }, data: { pausedAt: new Date() } })
