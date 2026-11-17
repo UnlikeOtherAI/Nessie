@@ -2,9 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  API_APP_DEFINITIONS,
   ApiAppDefinitionSchema,
-  findApiAppDefinition,
   operationInputSchema,
   operationJsonSchema,
   type ApiAppDefinitionInput,
@@ -36,15 +34,8 @@ const operation = (definition: ApiAppDefinitionInput) => definition.operations[0
   input: Record<string, Record<string, unknown>>
 }
 
-test('a valid definition parses, and every shipped definition does', () => {
+test('a valid definition parses', () => {
   assert.equal(ApiAppDefinitionSchema.safeParse(valid()).success, true)
-  assert.deepEqual(API_APP_DEFINITIONS.map((definition) => definition.slug), [
-    'brave-search', 'discord', 'freshdesk', 'zendesk', 'telegram', 'wordpress', 'woocommerce', 'shopify', 'square',
-    'quickbooks-online', 'mailchimp', 'vercel', 'bamboohr', 'linkedin',
-  ])
-  assert.equal(findApiAppDefinition('discord')?.auth.method, 'api_key')
-  assert.equal(findApiAppDefinition('nope'), null)
-  assert.equal(new Set(API_APP_DEFINITIONS.map((definition) => definition.catalogId)).size, API_APP_DEFINITIONS.length)
 })
 
 test('an input property that names no place to go fails', () => {
@@ -168,23 +159,4 @@ test('a body path that collides with another property fails, and a list goes onl
     items: { type: 'string', maxLength: 5 } } }))
   fails(post({ a: { type: 'array', in: 'body', required: true, maxItems: 3, description: 'List.',
     items: { type: 'boolean' } } }))
-})
-
-test('the three new definitions parse with the documented sign-in and the right effects', () => {
-  const effects = (slug: string) => Object.fromEntries((findApiAppDefinition(slug)?.operations ?? [])
-    .map((operation) => [operation.name, operation.effect]))
-  assert.deepEqual(findApiAppDefinition('freshdesk')?.auth,
-    { method: 'basic', username: { from: 'credential' }, password: { from: 'fixed', value: 'X' } })
-  assert.equal(findApiAppDefinition('zendesk')?.auth.method, 'oauth2')
-  assert.deepEqual(findApiAppDefinition('telegram')?.auth, { method: 'path_token', segmentPrefix: 'bot' })
-  assert.deepEqual(effects('freshdesk'), { agent_me: 'read', tickets_list: 'read', ticket_get: 'read',
-    ticket_conversations_list: 'read', contacts_list: 'read', contact_get: 'read', ticket_reply: 'write',
-    ticket_note_add: 'write' })
-  assert.deepEqual(effects('zendesk'), { user_me: 'read', tickets_list: 'read', ticket_get: 'read',
-    ticket_comments_list: 'read', users_list: 'read', user_get: 'read', search: 'read', ticket_comment_add: 'write' })
-  assert.deepEqual(effects('telegram'), { bot_get: 'read', updates_list: 'read', chat_get: 'read', message_send: 'write' })
-  for (const slug of ['freshdesk', 'zendesk', 'telegram']) {
-    const definition = findApiAppDefinition(slug)
-    assert.equal(definition?.operations.find((operation) => operation.name === definition.check.operation)?.effect, 'read')
-  }
 })

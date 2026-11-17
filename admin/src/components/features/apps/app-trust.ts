@@ -39,11 +39,16 @@ const BADGES: Record<AppTrustState, Omit<AppTrustBadgeModel, 'label' | 'descript
  * Slack), so "Made by Nessie" would claim Nessie made Gmail. The trust state
  * stays `made`; only the words change, here and nowhere else.
  */
-export type AppTrustOrigin = 'builtIn' | 'catalogue'
+export type AppTrustOrigin = 'builtIn' | 'catalogue' | 'nessieConnector'
 
-/** A store row's origin: its `distribution` is the one structural fact. */
-export const appTrustOrigin = (app: Pick<AppSummaryRecord, 'distribution'>): AppTrustOrigin =>
-  app.distribution === 'builtin' ? 'builtIn' : 'catalogue'
+/**
+ * A store row's origin, from structural facts only: a built-in's
+ * `distribution`, and Nessie's manifest naming a vendor connector it reviewed
+ * (`nessieApp`). That review checked the vendor's own listing and sign-in, not
+ * a live account, so its chip says so rather than the tested-version sentence.
+ */
+export const appTrustOrigin = (app: Pick<AppSummaryRecord, 'distribution' | 'nessieApp'>): AppTrustOrigin =>
+  app.distribution === 'builtin' ? 'builtIn' : app.nessieApp === 'connector' ? 'nessieConnector' : 'catalogue'
 
 /** The built-in connector's words, shared by the trust chip and the card's cube badge. */
 export const builtInAppText = (): { label: string; description: string } => ({
@@ -55,7 +60,9 @@ export const appTrustBadge = (state: AppTrustState, origin: AppTrustOrigin = 'ca
   ...BADGES[state],
   ...(state === 'made' && origin === 'builtIn' ? builtInAppText() : {
     label: appText(`trust.${state}`),
-    description: appText(`trust.${state}Help`),
+    description: state === 'reviewed' && origin === 'nessieConnector'
+      ? appText('trust.reviewedListingHelp')
+      : appText(`trust.${state}Help`),
   }),
 })
 
