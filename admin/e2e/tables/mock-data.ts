@@ -79,7 +79,7 @@ const column = (position: number, key: string, name: string, kind: TableColumn['
   id: `7e000000-0000-4000-8000-${String(position).padStart(12, '0')}`, key, name, description: '', required: false,
   unique: false, position, createdAt: ago(60 * 24 * 20), createdBy: ASHA.actor, removedAt: null, removedBy: null,
   kind, options,
-} as TableColumn)
+}) as unknown as TableColumn
 
 export const COLUMNS: TableColumn[] = [
   column(1, 'name', 'Name', 'text', { format: 'plain' }),

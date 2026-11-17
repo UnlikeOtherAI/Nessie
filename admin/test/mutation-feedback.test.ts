@@ -43,11 +43,13 @@ const MUTATE_CALL = /\.mutate(?:Async)?\(/
 // or `.catch(`, either of the two shared helpers in facades/forms/form-errors.ts,
 // the billing helper, the SMS one (facades/sms/error-message.ts), which
 // renders a refusal's code as a sentence beside the action, or `useAutosave`,
-// whose refusal is the screen's one SaveStatus line ("Couldn't save · Retry").
+// whose refusal is the screen's one SaveStatus line ("Couldn't save · Retry"),
+// or the Tables one (components/features/tables/refusals.ts), which renders a
+// refusal's code as the interface's own sentence beside the action.
 const READS_ITS_OWN_ERROR = new RegExp([
   '\\bonError\\b', '\\bcatch\\b', '\\btoFormErrors\\b', '\\bformErrorMessage\\b',
   '\\bbillingActionErrorMessage\\b', '\\bsmsErrorMessage\\b', '\\buseAutosave\\b',
-  '\\.autosave\\.error\\b',
+  '\\.autosave\\.error\\b', '\\btableRefusalMessage\\b',
 ].join('|'))
 
 /**

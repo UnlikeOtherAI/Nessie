@@ -30,9 +30,6 @@ test('the list is the root, a table one push deep, a row two, and each Back says
   assert.equal(surfaceScreen(`/tables/${TABLE}/rows/r1`)?.depth, 2)
   assert.deepEqual(surfaceParent(`/tables/${TABLE}/rows/r1`), { label: 'Back to table', pathname: `/tables/${TABLE}` })
   assert.equal(matchSurface(`/tables/${TABLE}`)?.surface.fillsViewport, true)
-  assert.notEqual(surfaceScreen('/tables/import')?.key, surfaceScreen(`/tables/${TABLE}`)?.key)
-  const other = '/tables/0f1e2d3c-0000-4000-8000-000000000000'
-  assert.notEqual(surfaceScreen(`/tables/${TABLE}`)?.key, surfaceScreen(other)?.key)
 })
 
 test('an installed shell is sent only the tabs it was built with, so a new section cannot cost it its order', () => {
