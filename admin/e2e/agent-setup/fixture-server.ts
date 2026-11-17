@@ -126,6 +126,7 @@ const get = async (path: string): Promise<unknown> => {
       nameManagedExternally: false,
       role: 'owner',
       stripImageMetadata: false,
+      theme: null,
     }
     case `/api/agents/${AGENT_ID}/page`: return { record: state.agent,
       documents: { space: null, coreDocuments: [] },

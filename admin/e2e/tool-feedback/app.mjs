@@ -31,11 +31,12 @@ export const verifyApp = async (directory) => {
         if (path.startsWith('/api/users/') && path.endsWith('/avatar')) return route.fulfill({status:204})
         if (path === '/api/auth/me' || path === '/api/auth/me/preferences') data = {
           auth: { providerId: 'local', providerType: 'local-bootstrap', autoRedirectToSso: false },
-          context: { bootstrapMode: false, organizationId: id(2), teamId: id(3), projectId: null, channelId: null },
+          context: { bootstrapMode: false, organizationId: id(2), teamId: id(3), projectId: id(7), channelId: null },
           session: { issuedAt: '2026-10-12T00:00:00Z', sessionId: id(9) },
           user: { id: id(5), displayName: 'Fixture', email: 'fixture@example.test', roleIds: ['owner'], superAdmin },
         }
-        if (path === '/api/organizations/current') data = { id: id(2), name: 'Fixture',
+        if (path === '/api/organizations/current') data = { id: id(2), name: 'Fixture', role: 'owner',
+          logoAttachmentId: null, stripImageMetadata: true, nameManagedExternally: false, theme: null,
           administration: { status: 'allowed' }, settings: {} }
         if (path === '/api/hosts/resolve') data = null
         if (path === '/api/alerts/summary') data = { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
