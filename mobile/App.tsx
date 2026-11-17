@@ -29,14 +29,12 @@ import {
 import { MobileAdminWebView } from './src/components/MobileAdminWebView'
 import { NativeConnectionRecovery } from './src/components/NativeConnectionRecovery'
 import {
-  DEFAULT_NATIVE_SHELL_PRESENTATION,
+  nativeShellPresentationFor,
   reduceNativeShellPresentation,
 } from './src/components/native-shell-presentation'
 import { NativeShellFrame } from './src/components/NativeShellFrame'
-import {
-  ADMIN_URL,
-  CALL_JITSI_DOMAIN,
-} from './src/config'
+import { ADMIN_URL, APP_VARIANT } from './src/app-variant'
+import { CALL_JITSI_DOMAIN } from './src/config'
 import { useNativeLocale } from './src/i18n/use-native-locale'
 import { openAllowedCallExternalUrl, webViewNavigationDisposition } from './src/lib/call-external-url'
 import { openConnectorAuthorizationUrl } from './src/lib/connector-authorization'
@@ -127,7 +125,8 @@ const Shell = (): React.JSX.Element => {
   const screenActiveRef = useRef(false)
   const [presentation, dispatchPresentation] = useReducer(
     reduceNativeShellPresentation,
-    DEFAULT_NATIVE_SHELL_PRESENTATION,
+    APP_VARIANT.chrome,
+    nativeShellPresentationFor,
   )
   const [dismissCreationMenuVersion, dismissNativeMenus] = useReducer(
     (version: number) => version + 1,
