@@ -137,10 +137,10 @@ Personal Assistant instructions are produced in parallel and wired in wave 2.
 Checks an agent could not run where it worked. The orchestrator clears each
 before the final pull request.
 
-- Native strings (`family/n9-strings`, written on Minis with no test run):
-  `mobile/src/lib/native-app-copy.test.ts`, `mobile/src/lib/variant-config.test.ts`,
-  `mobile/test/connection-recovery/run.mjs`, and a look at the update prompt
-  and the recovery screen in both apps.
+- Native strings (`family/n9-strings`, written on Minis): the mobile test
+  suite now passes with them (271 tests, 270 pass, on `family/native-2`).
+  Still owed: `mobile/test/connection-recovery/run.mjs`, and a look at the
+  update prompt and the recovery screen in both apps.
 - Helper instructions (`family/prompts`, written on the Mac): lint and
   typecheck of `packages/team-admin/src/recruits/family/`, and
   `node scripts/generate-platform-skills.mjs --check` with dependencies
