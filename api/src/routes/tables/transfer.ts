@@ -107,7 +107,8 @@ export const registerTableTransferRoutes = (
       const body = parseInput(TableImportSourceRequestSchema, request.body, reply)
       if (!body) return reply
       const file = await resolveTableImportSource(source, actor, teamId, body)
-      return createApiResponse(await previewImport(teamData, file, body.sheet === undefined ? {} : { sheet: body.sheet }))
+      const options = body.sheet === undefined ? {} : { sheet: body.sheet }
+      return createApiResponse(await previewImport(teamData, file, options))
     }))
 
   app.post('/api/tables/imports', (request, reply) => act(request, reply, { mutation: true },

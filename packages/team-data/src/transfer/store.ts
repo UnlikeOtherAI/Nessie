@@ -54,7 +54,9 @@ const stringOrNull = (value: unknown, field: string): string | null => {
 const readSource = (value: unknown): ImportSource => {
   if (typeof value !== 'object' || value === null) throw corrupt('source')
   const raw = value as Record<string, unknown>
-  const summary = TableImportSourceSummarySchema.parse({ kind: raw.kind, id: raw.id, name: raw.name, format: raw.format })
+  const summary = TableImportSourceSummarySchema.parse({
+    kind: raw.kind, id: raw.id, name: raw.name, format: raw.format,
+  })
   const attachmentId = stringOrNull(raw.attachmentId, 'source')
   if (attachmentId === null || !UUID.test(attachmentId)) throw corrupt('source')
   return { ...summary, attachmentId, versionId: stringOrNull(raw.versionId, 'source'),
