@@ -1,6 +1,6 @@
 import { tableAccess, type TableAccessDecision } from '../access.js'
 import type { TableCatalog, TableViewer, TeamDataDeps, TeamDataMode, TeamDbSession } from '../types.js'
-import { selectColumns, selectTables, type CatalogTable } from './bookkeeping.js'
+import { lockTableRow, selectColumns, selectTables, type CatalogTable } from './bookkeeping.js'
 import { notAvailable } from './refusal.js'
 
 // Finding one table inside a team database, and running a function in that
@@ -47,6 +47,15 @@ export const loadReadableTable = async (
   const access = await tableAccess(viewer, catalog.table)
   if (!access.canRead) throw notAvailable()
   return { ...catalog, access }
+}
+
+/** A readable table, locked against concurrent column changes and row writes, read again under the lock. */
+export const lockedTable = async (
+  session: TeamDbSession, viewer: TableViewer, tableKeyOrId: string,
+): Promise<TableCatalog & { access: TableAccessDecision }> => {
+  const { table } = await loadReadableTable(session, viewer, tableKeyOrId)
+  await lockTableRow(session.client, table.id)
+  return loadReadableTable(session, viewer, table.id)
 }
 
 /** A table in the bin, for a viewer who may read it. */
