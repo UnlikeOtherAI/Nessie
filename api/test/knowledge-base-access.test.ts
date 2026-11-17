@@ -4,8 +4,10 @@ import { teamContentProjectWhere } from '@nessie/db'
 import { isSpaceInViewerTeam } from '@nessie/knowledge'
 import { createUoaOrgMeRequestScope, UoaOrgMeRequestScopeError, type UoaOrgMeRequestScope } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import type { PrismaClient } from '@prisma/client'
 
-import { canManageKnowledgeSpaceAccess } from '../src/routes/knowledge-base-access.js'
+import { canManageKnowledgeSpaceAccess, createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
+import type { KnowledgeRouteDeps } from '../src/routes/knowledge-base-access.js'
 import { attachRequestUoaRead, requestUoaReadOf, retireRequestUoaRead } from '../src/services/request-uoa-read.js'
 
 const actor = {
@@ -34,6 +36,32 @@ test('the creator remains able to manage their own space after a role change', (
     canManageKnowledgeSpaceAccess({ createdBy: 'user-1' } as never, actor, viewer('member')),
     true,
   )
+})
+
+test('space and disclosure projections share one visible-agent read for the admitted reader', async () => {
+  const organizationId = '00000000-0000-4000-8000-000000000001'
+  const userId = '00000000-0000-4000-8000-000000000002'
+  const teamId = '00000000-0000-4000-8000-000000000003'
+  let agentReads = 0
+  const requestActor = AuthorizedActionContextSchema.parse({
+    actor: { actorId: userId, actorType: 'user', roles: ['member'] },
+    tenant: { organizationId, teamId }, actionContext: { requestId: 'shared-viewer-facts' },
+  })
+  const prisma = {
+    agent: { findMany: async () => { agentReads++; return [{ id: 'visible-agent' }] } },
+    project: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
+    channelMember: { findMany: async () => [] },
+  } as unknown as PrismaClient
+  const access = createKnowledgeAccess({ prisma, knowledgeProvider: {} } as unknown as KnowledgeRouteDeps)
+  const result = await access.buildViewer(requestActor, { kind: 'uoa', organizationId, userId,
+    organizationRole: 'member', teamIds: [teamId], teamRoles: {} })
+  assert.equal(agentReads, 2, 'one team-agent read and one visible-agent read, rather than two visible reads')
+  assert.deepEqual([...result.visibleAgentIds], ['visible-agent'])
+  assert.equal(result.disclosureViewer?.kind, 'user')
+  if (result.disclosureViewer?.kind === 'user') {
+    assert.ok(result.disclosureViewer.scopes.some(scope => scope.scopeType === 'agent' && scope.scopeId === 'visible-agent'))
+  }
 })
 
 

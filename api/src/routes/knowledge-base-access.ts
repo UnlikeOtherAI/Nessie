@@ -1,4 +1,5 @@
 import { isAdminRole } from '@nessie/schemas'
+import { listVisibleAgentIdsForUser, type VisibleAgentWhereInput } from '@nessie/db'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import {
   allKnowledgePageVersionsReadable,
@@ -22,7 +23,8 @@ import {
   type SpaceViewerPrincipal,
 } from '@nessie/knowledge'
 import { AgentEditAuthorityError, assertAgentFieldAuthority } from '@nessie/runtime'
-import { resolveDisclosureViewer, resolveLiveEntitlements, type DisclosureViewer, type LiveEntitlements } from '@nessie/runtime'
+import { resolveDisclosureViewer, resolveLiveEntitlements, liveEntitlementsMatchReader,
+  type DisclosureViewer, type LiveEntitlements } from '@nessie/runtime'
 import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 import type {
   AuthorizedActionContext,
@@ -218,6 +220,13 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
           uoaReadScope: requestUoaReadOf(actorContext),
         }, deps.uoaReadDeps)
       : undefined)
+    // Both projections use exactly the same visible-agent predicate. Resolve
+    // its facts once for this call; neither projection becomes an authority.
+    const visibleScope: VisibleAgentWhereInput = { organizationId: actorContext.tenant.organizationId,
+      teamId, userId: userId ?? '', uoaMembershipVerified: liveEntitlements?.kind === 'uoa' }
+    const visibleAgentIds = actorType === 'user' && userId && liveEntitlements
+      && liveEntitlementsMatchReader(liveEntitlements, actorContext.tenant.organizationId, userId, teamId)
+      ? await listVisibleAgentIdsForUser(prisma, visibleScope) : undefined
     const disclosureViewer = await resolveViewer(
       prisma,
       actorContext.tenant.organizationId,
@@ -229,13 +238,15 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
           uoaIdentity: actorContext.actionContext.uoaIdentity,
         }),
         teamId,
+        ...(visibleAgentIds ? { visibleAgents: { scope: visibleScope, ids: visibleAgentIds } } : {}),
       },
     )
     const viewer = await loadSpaceViewer(
       prisma,
       actorContext.tenant.organizationId,
       principal,
-      liveEntitlements ? { liveEntitlements, effectiveUserId: userId, teamId } : { teamId },
+      liveEntitlements ? { liveEntitlements, effectiveUserId: userId, teamId,
+        ...(visibleAgentIds ? { visibleAgents: { scope: visibleScope, ids: visibleAgentIds } } : {}) } : { teamId },
     )
     return { ...viewer, disclosureViewer }
   }

@@ -4,7 +4,8 @@ import type { PrismaClient } from '@prisma/client'
 import { AgentModelFundingSchema, AuthorizedActionContextSchema } from '@nessie/schemas'
 import { readAgentModelFunding } from '../src/services/agent-funding-presentation.js'
 import { readAgentDocuments } from '../src/routes/agent-documents.js'
-import type { AgentPageRead } from '../src/routes/agent-page-read.js'
+import { createAgentPageRead, type AgentPageRead } from '../src/routes/agent-page-read.js'
+import { createAgentStoreDeps } from '../src/routes/agent-store.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const organizationId = '74000000-0000-4000-8000-000000000021'
@@ -46,6 +47,24 @@ test('a page with no document home reports the absence without provisioning or m
     documentHome: async () => null,
   } as unknown as AgentPageRead
   assert.deepEqual(await readAgentDocuments(deps, actor, agentId, read), { space: null })
+})
+
+test('documents and publication share the request home lookup, including an absent home', async () => {
+  let homeReads = 0
+  let agentReads = 0
+  const deps = { knowledgeProvider: {}, prisma: {
+    knowledgeSpace: { findFirst: async () => { homeReads++; return null } },
+    agent: { findFirst: async () => { agentReads++; return { id: agentId, organizationId, systemManaged: false } } },
+  } } as unknown as RouteDeps
+  const read = { ...createAgentPageRead(deps, actor, agentId), accessible: async () => true }
+  const store = createAgentStoreDeps(deps, read.knowledgeViewer, read)
+  const [documents, publishable] = await Promise.all([
+    readAgentDocuments(deps, actor, agentId, read), store.canReadAgentDocumentsHome(actor, agentId),
+  ])
+  assert.deepEqual(documents, { space: null })
+  assert.equal(publishable, true, 'absence preserves the standalone publication check')
+  assert.equal(homeReads, 1)
+  assert.equal(agentReads, 1)
 })
 
 test('current model display does not enumerate subscriptions or contact a provider', async () => {
