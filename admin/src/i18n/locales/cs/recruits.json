@@ -49,7 +49,7 @@
       "ask": "Požádejte vlastníka nebo správce týmu, aby tomuto agentovi povolil číst záznamy klientů"
     },
     "skillPublished": {
-      "todo": "Zveřejněte dovednost sales-director. Dokud nebude zveřejněná, tento agent nemůže začít žádný úkol."
+      "todo": "Zveřejněte požadovanou dovednost."
     },
     "loading": "Načítá se, co tento agent ještě potřebuje…",
     "error": "Nepodařilo se načíst, co tento agent ještě potřebuje.",

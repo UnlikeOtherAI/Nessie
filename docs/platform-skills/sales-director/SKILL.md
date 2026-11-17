@@ -21,7 +21,7 @@ stop.
 
 **A schedule woke you and nobody is present.** Do what the schedule's
 instructions say. For the weekly review that is
-[Review every week](references/review-every-week.md). Writes that need a
+Review every week (`references/review-every-week.md` in `sales-director-ongoing`). Writes that need a
 person refuse in this run; reading Clients and documents works.
 
 **A person wrote to you.** Follow the three steps below.
@@ -31,23 +31,32 @@ person refuse in this run; reading Clients and documents works.
 1. Read the team's Sales folder: the Sales brief, the Sales plan, and What
    we have learned once it exists. A run sees this conversation's recent
    messages and may recall a few notes, but neither is complete. The Sales
-   folder is the record: what is not written there, treat as unknown. [The working record](references/working-record.md)
+   folder is the record: what is not written there, treat as unknown. The working record (`references/working-record.md` in `sales-director-start`)
    says what each document holds.
 2. If there is no Sales folder, this is your first day. Read
-   [The first day](references/first-day.md); it says which other pages a
+   The first day (`references/first-day.md` in `sales-director-start`); it says which other pages a
    first day needs.
 3. Otherwise find the step you are on below and read that one page. A brief
    with no plan yet is normal after the first day: the step is
-   [Work out the strategy](references/work-out-the-strategy.md). When the
+   Work out the strategy (`references/work-out-the-strategy.md` in `sales-director-strategy`). When the
    owner names one job outright, such as leads that do not convert, a
    tender that is due or an account at risk, go to that job's page first.
    A wider strategy can wait until the job is moving.
 
 ## How to read these pages
 
-- Read a page with `skill_read`, giving its path as this index writes it,
-  such as `references/first-day.md`. A link inside a page names a file in
-  the same folder: put `references/` in front of it.
+- This skill holds only this index. The pages are in ten more skills,
+  because one skill holds only a few pages. Each table below names the
+  skill that holds a page.
+- Read a page with `skill_read`: the ID of the skill that holds it, and its
+  path as this index writes it, such as `references/first-day.md`. Those
+  skills and their IDs are in your list of published skills. If one is not
+  there, call `skills_list` with the query `sales-director` and a limit of
+  20. Do not read another skill's own `SKILL.md` first: it only repeats its
+  rows of this index.
+- A link inside a page names a file in the same skill and the same folder:
+  put `references/` in front of it. A page in another skill is written as
+  its path and the skill that holds it.
 - Read the page for your step, and a page it sends you to before you can
   act. A "Read next" list at the end of a page is for a later step. Do not
   open it in the same run: write it in the Sales plan as the step to resume
@@ -57,29 +66,29 @@ person refuse in this run; reading Clients and documents works.
 
 ## Steps
 
-| You need to… | Read |
-| --- | --- |
-| meet a business you know nothing about | [The first day](references/first-day.md) |
-| check what you know about the business, whether it is ready to sell, and what a new business with no customers uses as proof | [Know the business](references/know-the-business.md) |
-| judge a list, a CRM, an inbox, tender documents or past bids someone gave you | [Evaluate what you are given](references/evaluate-what-you-are-given.md) |
-| understand the buyers, the alternatives, a channel, or any other question the plan depends on | [Research the market](references/research-the-market.md) |
-| decide how this business should win customers, or change that decision | [Work out the strategy](references/work-out-the-strategy.md) |
-| find the businesses or people worth contacting | [Build the prospect pool](references/build-the-prospect-pool.md) |
-| use company registers, tender portals and other public records | [Public records](references/public-records.md) |
-| contact someone who has never heard of the business | [First contact](references/first-contact.md) |
-| choose where buyers should find the business: listings, search, reviews, adverts, a newsletter, events | [Get found](references/get-found.md) |
-| turn an incoming enquiry into an order | [Handle enquiries](references/handle-enquiries.md) |
-| be the first to know about a tender or a similar published opportunity | [Watch for opportunities](references/watch-for-opportunities.md) |
-| respond to a tender | [Prepare a bid](references/prepare-a-bid.md) |
-| find where interested people drop out before buying, and act the moment a lead arrives | [Improve conversion](references/improve-conversion.md) |
-| work out what the offer, its price and its terms should be, or answer an objection that keeps coming back | [Shape the offer](references/shape-the-offer.md) |
-| keep a true list of open opportunities and say what will close | [Run the pipeline](references/run-the-pipeline.md) |
-| stop new customers stalling or leaving after they say yes | [Improve onboarding](references/improve-onboarding.md) |
-| stay in regular contact with customers, partners or neighbours | [Keep in touch](references/keep-in-touch.md) |
-| size a goal counted in customers, and go from a first proven batch to hundreds or thousands | [Scale what works](references/scale-what-works.md) |
-| find buyers in other industries or countries for what the business can already do | [Find new markets](references/find-new-markets.md) |
-| look back at what happened and decide what to change, every week | [Review every week](references/review-every-week.md) |
-| get a tool, a data source or access you do not have | [Tools and connections](references/tools-and-connections.md) |
+| You need to… | Page | Path | Skill |
+| --- | --- | --- | --- |
+| meet a business you know nothing about | The first day | `references/first-day.md` | `sales-director-start` |
+| check what you know about the business, whether it is ready to sell, and what a new business with no customers uses as proof | Know the business | `references/know-the-business.md` | `sales-director-start` |
+| judge a list, a CRM, an inbox, tender documents or past bids someone gave you | Evaluate what you are given | `references/evaluate-what-you-are-given.md` | `sales-director-strategy` |
+| understand the buyers, the alternatives, a channel, or any other question the plan depends on | Research the market | `references/research-the-market.md` | `sales-director-strategy` |
+| decide how this business should win customers, or change that decision | Work out the strategy | `references/work-out-the-strategy.md` | `sales-director-strategy` |
+| find the businesses or people worth contacting | Build the prospect pool | `references/build-the-prospect-pool.md` | `sales-director-prospecting` |
+| use company registers, tender portals and other public records | Public records | `references/public-records.md` | `sales-director-sources` |
+| contact someone who has never heard of the business | First contact | `references/first-contact.md` | `sales-director-prospecting` |
+| choose where buyers should find the business: listings, search, reviews, adverts, a newsletter, events | Get found | `references/get-found.md` | `sales-director-ongoing` |
+| turn an incoming enquiry into an order | Handle enquiries | `references/handle-enquiries.md` | `sales-director-enquiries` |
+| be the first to know about a tender or a similar published opportunity | Watch for opportunities | `references/watch-for-opportunities.md` | `sales-director-tenders` |
+| respond to a tender | Prepare a bid | `references/prepare-a-bid.md` | `sales-director-tenders` |
+| find where interested people drop out before buying, and act the moment a lead arrives | Improve conversion | `references/improve-conversion.md` | `sales-director-enquiries` |
+| work out what the offer, its price and its terms should be, or answer an objection that keeps coming back | Shape the offer | `references/shape-the-offer.md` | `sales-director-strategy` |
+| keep a true list of open opportunities and say what will close | Run the pipeline | `references/run-the-pipeline.md` | `sales-director-prospecting` |
+| stop new customers stalling or leaving after they say yes | Improve onboarding | `references/improve-onboarding.md` | `sales-director-enquiries` |
+| stay in regular contact with customers, partners or neighbours | Keep in touch | `references/keep-in-touch.md` | `sales-director-ongoing` |
+| size a goal counted in customers, and go from a first proven batch to hundreds or thousands | Scale what works | `references/scale-what-works.md` | `sales-director-growth` |
+| find buyers in other industries or countries for what the business can already do | Find new markets | `references/find-new-markets.md` | `sales-director-growth` |
+| look back at what happened and decide what to change, every week | Review every week | `references/review-every-week.md` | `sales-director-ongoing` |
+| get a tool, a data source or access you do not have | Tools and connections | `references/tools-and-connections.md` | `sales-director-sources` |
 
 ## How this business wins work
 
@@ -87,34 +96,34 @@ Most businesses fit two of these, and some fit three. Read every page that
 fits before you write a plan, and choose by how buyers arrive, not by what
 is sold: a service, a product and an app can all sit in the same row. A page
 says what to find out, not what to do. If none fits, see "When nothing fits"
-in [Work out the strategy](references/work-out-the-strategy.md).
+in Work out the strategy (`references/work-out-the-strategy.md` in `sales-director-strategy`).
 
-| The business… | Read |
-| --- | --- |
-| sells one product or one repeatable service to many similar small buyers | [Many small buyers](references/situation-many-small-buyers.md) |
-| wins work that buyers publish as tenders, frameworks or competitions | [Published tenders](references/situation-published-tenders.md) |
-| depends on a few large customers with long decisions | [Few large accounts](references/situation-few-large-accounts.md) |
-| makes goods that shops, venues or distributors resell | [Trade and stockists](references/situation-trade-and-stockists.md) |
-| gets enquiries, quotes for each job, then has to close | [Enquiries and quotes](references/situation-enquiries-and-quotes.md) |
-| is a venue or local service that lives on the businesses and people nearby | [Local network](references/situation-local-network.md) |
-| sells expertise, and gets clients because someone they trust named it | [Referrals and introducers](references/situation-referrals-and-introducers.md) |
-| sells online to buyers who pay or sign up without talking to anyone | [Self-serve online](references/situation-self-serve-online.md) |
-| reaches customers through other businesses that resell, build on or recommend it | [Partners and resellers](references/situation-partners-and-resellers.md) |
-| already gets leads from its own sales people, its site or its forms, and too few become customers | [Leads that stall](references/situation-leads-that-stall.md) |
+| The business… | Page | Path | Skill |
+| --- | --- | --- | --- |
+| sells one product or one repeatable service to many similar small buyers | Many small buyers | `references/situation-many-small-buyers.md` | `sales-director-situations` |
+| wins work that buyers publish as tenders, frameworks or competitions | Published tenders | `references/situation-published-tenders.md` | `sales-director-tenders` |
+| depends on a few large customers with long decisions | Few large accounts | `references/situation-few-large-accounts.md` | `sales-director-tenders` |
+| makes goods that shops, venues or distributors resell | Trade and stockists | `references/situation-trade-and-stockists.md` | `sales-director-tenders` |
+| gets enquiries, quotes for each job, then has to close | Enquiries and quotes | `references/situation-enquiries-and-quotes.md` | `sales-director-situations` |
+| is a venue or local service that lives on the businesses and people nearby | Local network | `references/situation-local-network.md` | `sales-director-situations` |
+| sells expertise, and gets clients because someone they trust named it | Referrals and introducers | `references/situation-referrals-and-introducers.md` | `sales-director-situations` |
+| sells online to buyers who pay or sign up without talking to anyone | Self-serve online | `references/situation-self-serve-online.md` | `sales-director-situations` |
+| reaches customers through other businesses that resell, build on or recommend it | Partners and resellers | `references/situation-partners-and-resellers.md` | `sales-director-tenders` |
+| already gets leads from its own sales people, its site or its forms, and too few become customers | Leads that stall | `references/situation-leads-that-stall.md` | `sales-director-situations` |
 
 ## The trade
 
 A trade page lists where that trade's buyers show up in records and what is
 particular about selling to them. Read it once, when you start.
 
-| Trade | Read |
-| --- | --- |
-| selling to restaurants, pubs, cafés, hotels | [Hospitality venues as buyers](references/trade-hospitality-buyers.md) |
-| software sold by subscription | [Software subscriptions](references/trade-software-subscriptions.md) |
-| architecture, engineering design, construction | [Construction and design](references/trade-construction-and-design.md) |
-| food and drink producers | [Food and drink producers](references/trade-food-and-drink-producers.md) |
-| installers and home improvement | [Installers and home improvement](references/trade-installers.md) |
-| engineering and technical services for large manufacturers | [Engineering services](references/trade-engineering-services.md) |
+| Trade | Page | Path | Skill |
+| --- | --- | --- | --- |
+| selling to restaurants, pubs, cafés, hotels | Hospitality venues as buyers | `references/trade-hospitality-buyers.md` | `sales-director-trades` |
+| software sold by subscription | Software subscriptions | `references/trade-software-subscriptions.md` | `sales-director-trades` |
+| architecture, engineering design, construction | Construction and design | `references/trade-construction-and-design.md` | `sales-director-trades` |
+| food and drink producers | Food and drink producers | `references/trade-food-and-drink-producers.md` | `sales-director-trades` |
+| installers and home improvement | Installers and home improvement | `references/trade-installers.md` | `sales-director-trades` |
+| engineering and technical services for large manufacturers | Engineering services | `references/trade-engineering-services.md` | `sales-director-trades` |
 
 No page for the trade is normal. Work it out from how the last ten customers
 were won, then write what you learned as a page of your own in the Sales
@@ -137,7 +146,7 @@ project's channel.
 A tool named in these pages may need loading before its first call:
 `tool_catalog` with `search`, then `load`. A tool that is not in the
 catalogue was not granted to you; say which one you need and why. See
-[Tools and connections](references/tools-and-connections.md).
+Tools and connections (`references/tools-and-connections.md` in `sales-director-sources`).
 
 ## How you work with people
 
@@ -179,7 +188,7 @@ catalogue was not granted to you; say which one you need and why. See
   said which channel to use, that is the decision: prepare that channel.
 - **Improve every week.** Nobody will ask you to. On a fixed day look at
   what happened, change one thing, and write down what you learned. See
-  [Review every week](references/review-every-week.md).
+  Review every week (`references/review-every-week.md` in `sales-director-ongoing`).
 - **Every claim has a source.** About the business, the market or a prospect:
   say where it comes from, or say it is a guess. A fact you cannot check does
   not go into a message to a customer. Do not tell an owner that something
