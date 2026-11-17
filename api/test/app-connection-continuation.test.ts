@@ -157,13 +157,13 @@ databaseTest('usable Xero grants read and draft only to its requesting agent', a
     installedBy: seed.user.id, lifecycleState: 'active', requiresExplicitToolGrant: true,
     transportConfig: { tenant: { id: '00000000-0000-4000-8000-00000000000f', name: 'Demo Company' } },
   } })
-  const descriptors = firstPartyToolDescriptors('xero')
+  const descriptors = firstPartyToolDescriptors({ provider: 'xero' })
   const tools = await Promise.all(descriptors.map((descriptor) => prisma.toolRegistryEntry.create({
     data: { organizationId: seed.organization.id, scopeKey: instance.id, toolId: `mcp:${instance.id}:${descriptor.name}`,
       mcpInstanceId: instance.id, label: descriptor.name, description: descriptor.description ?? '',
       overview: descriptor.name, inputSchema: descriptor.inputSchema as never, handlerKind: 'mcp',
       source: 'mcp_remote', transport: 'mcp', transportConfig: { toolName: descriptor.name },
-      metadata: { firstParty: firstPartyToolClass('xero', descriptor), requiresExplicitGrant: true },
+      metadata: { firstParty: firstPartyToolClass({ provider: 'xero' }, descriptor), requiresExplicitGrant: true },
     },
   })))
   const forbidden = await prisma.toolRegistryEntry.create({ data: {
@@ -198,13 +198,13 @@ for (const provider of ['odoo', 'google-analytics'] as const satisfies readonly 
       catalogEntryId: catalog.id, organizationId: seed.organization.id, scopeType: 'user', scopeId: seed.user.id,
       installedBy: seed.user.id, lifecycleState: 'active', requiresExplicitToolGrant: true, transportConfig: {},
     } })
-    const descriptor = firstPartyToolDescriptors(provider)[0]
+    const descriptor = firstPartyToolDescriptors({ provider })[0]
     const tool = await prisma.toolRegistryEntry.create({ data: {
       organizationId: seed.organization.id, scopeKey: instance.id, toolId: `mcp:${instance.id}:${descriptor.name}`,
       mcpInstanceId: instance.id, label: descriptor.name, description: descriptor.description ?? '',
       overview: descriptor.name, inputSchema: descriptor.inputSchema as never, handlerKind: 'mcp',
       source: 'mcp_remote', transport: 'mcp', transportConfig: { toolName: descriptor.name },
-      metadata: { firstParty: firstPartyToolClass(provider, descriptor), requiresExplicitGrant: true },
+      metadata: { firstParty: firstPartyToolClass({ provider }, descriptor), requiresExplicitGrant: true },
     } })
     await prisma.agent.update({ where: { id: seed.agent.id }, data: { toolPolicy: { [tool.id]: false } } })
     await prisma.toolGrant.create({ data: {
