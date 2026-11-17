@@ -49,6 +49,11 @@ const pagesPass = async (browser, viewport, locale, walk) => {
   const context = await openFixtureContext(browser, { ...VIEWPORTS[viewport], locale })
   try {
     await walk(context, { label: viewport, locale, shots })
+  } catch (error) {
+    for (const [index, page] of context.pages().entries()) {
+      await page.screenshot({ path: join(shots, `FAILED-pages-${viewport}-${locale}-${index}.png`) }).catch(() => {})
+    }
+    throw error
   } finally {
     await context.close()
   }
