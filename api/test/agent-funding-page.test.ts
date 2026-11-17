@@ -23,7 +23,7 @@ test('a funded current model defers all supplier attribution to the picker, incl
   const forbidden = async () => { directoryReads++; throw new Error('unexpected attribution read') }
   const prisma = {
     modelSubscriptionAgentGrant: { findUnique: async () => ({ provider: 'subscription/test', model: 'chosen',
-      subscriptionId: bindingId, supplierUserId: userId, version: 1 }) },
+      subscriptionId: bindingId, supplierUserId: userId, version: bindingId }) },
     agent: { findUnique: async () => assert.fail('the page already resolved the agent facts') },
     organization: { findUnique: forbidden },
     modelSubscription: { findMany: async () => assert.fail('the catalogue belongs to the picker') },
@@ -35,6 +35,7 @@ test('a funded current model defers all supplier attribution to the picker, incl
   assert.equal(directoryReads, 0, 'display exceptions must not conceal an attempted network read')
   assert.equal(result.current?.model, 'chosen')
   assert.equal(result.current?.modelSubscriptionId, bindingId)
+  assert.equal(result.version, bindingId, 'grant versions are UUID strings in the database and response')
   assert.equal(result.current?.fundingOwnerName, undefined)
   assert.deepEqual(result.options, [])
 })

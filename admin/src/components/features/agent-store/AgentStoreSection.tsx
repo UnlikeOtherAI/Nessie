@@ -104,13 +104,15 @@ export const AgentStoreSection = ({ agentId }: { agentId: string }) => {
   const [ref, seen] = useSeenInViewport<HTMLDivElement>()
   const publication = useAgentStorePublication(agentId, seen)
   const { data } = publication
-  if (!data || publication.isPlaceholderData) return <div aria-hidden ref={ref} className="h-px" />
+  if (!data || publication.isPlaceholderData) return <div aria-hidden data-testid="agent-store-read-boundary" ref={ref} className="h-px" />
   const { listing, openVersion, origin } = data
   const published = listing !== null && listing.status === 'listed'
-  if (!origin && !published && !openVersion) return null
+  if (!origin && !published && !openVersion) {
+    return <div aria-hidden data-testid="agent-store-read-boundary" ref={ref} className="h-px" />
+  }
 
   return (
-    <div ref={ref}><Section title={t('origin.title')}>
+    <div data-testid="agent-store-read-boundary" ref={ref}><Section title={t('origin.title')}>
       <div className="grid gap-3" data-testid="agent-store-section">
         {origin ? <OriginBlock agentId={agentId} origin={origin} /> : null}
         {published && listing ? (

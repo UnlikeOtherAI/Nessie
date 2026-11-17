@@ -28,7 +28,7 @@ export const readAgentPageEntity = async (
   const rows = await prisma.$queryRaw<Array<{ agent: unknown; accessible: boolean;
     mailboxInTeam: boolean; userVisible: boolean;
     owner: AgentPageEntity['ownerPrincipal']; bindings: AgentPageEntity['bindings'] }>>(Prisma.sql`
-    SELECT to_jsonb(a) AS agent, ${accessible} AS accessible,
+    SELECT to_jsonb(a) || jsonb_build_object('default_run_credit_cap', a.default_run_credit_cap::text) AS agent, ${accessible} AS accessible,
       ${mailboxTeam} AS "mailboxInTeam", ${userVisible} AS "userVisible",
       (SELECT jsonb_build_object('id', u.id, 'uoaSub', u.uoa_sub, 'displayName', u.display_name,
         'avatarAttachmentId', u.avatar_attachment_id, 'organizationMembers', COALESCE(
