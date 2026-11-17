@@ -166,7 +166,8 @@ export type RecalledMemories = {
   /**
    * The asking person's standing facts, read by key in automatic recall and
    * not yet in the run: the caller admits the lineage of the ones its memory
-   * block keeps (`retrieveRunRecall`). Empty for a search a person asked for.
+   * block keeps (`retrieveRunRecall`). Empty unless `standingFacts` asked, and
+   * for a search a person asked for.
    */
   standing: StandingFacts
 }
@@ -181,6 +182,11 @@ export type RecallMemoriesOptions = {
   privateTodoScope?: PrivateTodoRecallScope
   /** How many memories to take; the normal count when absent. */
   limit?: number
+  /**
+   * Also read the asking person's standing facts by key (`recallStandingFacts`):
+   * run setup asks, since only its memory block has a place for them.
+   */
+  standingFacts?: boolean
   /**
    * The live person asking, when this recall is one they asked for
    * (`memory_search` in their own turn; `ConsumedSourceSink.requester`). It
@@ -415,12 +421,14 @@ export const recallMemories = async (
   // No question ranks what a person said about themselves in passing, so
   // automatic recall also reads those facts by key, in the audiences it
   // searched and through the same lineage gate.
-  const standing: StandingFacts = requestedBy || options.exactMemoryId || options.privateTodoScope || !effectiveUserId
+  const standing: StandingFacts = !options.standingFacts || requestedBy || options.exactMemoryId
+    || options.privateTodoScope || !effectiveUserId
     ? nothing.standing
     : await recallStandingFacts(deps.searchConfig.pool, {
       admit: (lineage) => thoughtWithinReach(lineage, reachableScopes) && (!lineageGate
         || lineageGate(thoughtLineageScopes(lineage), thoughtLineagePrivateSources(lineage, options.privateTodoScope))),
       agentId: context.agent.id,
+      channelId: context.channel.id,
       organizationId: context.channel.organizationId,
       scopes,
       shown: new Set([...personal.memories, ...results].map((memory) => memory.id)),
@@ -485,7 +493,7 @@ export const retrieveRunRecall = async (
 ): Promise<{ learnedContext: LearnedContext | null; memories: SearchResult[] }> => {
   try {
     const { learned, memories, standing } = await recallMemories(deps, context, payload, prompt, liveEntitlements,
-      options)
+      { ...options, standingFacts: true })
     const candidates = learned
       ? buildLearnedContext(learned, { skipRevisionIds: learnedShownByThoughts(memories, learned) })
       : null

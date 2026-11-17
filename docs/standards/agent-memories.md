@@ -445,8 +445,8 @@ switch.
   live facts and preferences (`STANDING_FACT_KINDS`; never an episode or a
   decision, and never a card slot, which has its own path), newest first, at
   most `MAX_STANDING_FACTS` (20). It reads in the audiences the search itself
-  was given and holds each row to the search's team and lineage gates, so it
-  loads nothing the search could not have returned: in a shared room what was
+  was given and holds each row to the search's row rules and its team and
+  lineage gates, so it loads nothing the search could not have returned: in a shared room what was
   said in that room, in the person's own assistant's home whatever they may
   open. A fact is loaded only for the person it is about, and never for a
   search a person asked for.

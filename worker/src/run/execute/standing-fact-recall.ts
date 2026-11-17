@@ -22,6 +22,8 @@ export const recallStandingFacts = async (
   input: {
     admit: (lineage: ThoughtDisclosureLineage) => boolean
     agentId: string
+    /** The room the reply goes to. */
+    channelId: string
     organizationId: string
     scopes: AccessibleScopes
     shown: ReadonlySet<string>
