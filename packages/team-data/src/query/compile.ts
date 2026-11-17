@@ -62,6 +62,13 @@ const resultColumn = (field: ResolvedField, key = field.key): TableResultColumn 
   columnId: field.source === 'column' ? field.column.id : null,
 })
 
+/** `min` or `max`, chosen by comparison so the query's own string never reaches the statement. */
+const extreme = (op: string): 'min' | 'max' => {
+  if (op === 'min') return 'min'
+  if (op === 'max') return 'max'
+  throw new Error('[team-data] compiled a metric the validator did not allow; validate first')
+}
+
 const term = (expr: string, kind: TableColumnKind, dir: 'asc' | 'desc'): string =>
   `${ordered(expr, kind)} ${dir === 'asc' ? 'ASC' : 'DESC'} NULLS LAST`
 
@@ -176,7 +183,7 @@ const compileAggregate = (
       : metric.op === 'countDistinct' ? `count(DISTINCT ${cell})${filter}`
         : metric.op === 'avg' ? `trim_scale(avg(${cell})${filter})`
           : metric.op === 'sum' ? `sum(${cell})${filter}`
-            : `${metric.op}(${ordered(cell, kind)})${filter}`
+            : `${extreme(metric.op)}(${ordered(cell, kind)})${filter}`
     const alias = `m${index}`
     metrics.set(metric.id, { expr, kind })
     outputs.push({ alias, kind, column: {
