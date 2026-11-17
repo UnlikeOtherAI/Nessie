@@ -104,6 +104,12 @@ export type SessionPayload = {
    * payloads are exactly what the server sent.
    */
   accountSlot?: string | null
+  /**
+   * A UOA code exchange that created this person's Nessie account: their
+   * first sign-in here. Absent on every other answer, so an older server's
+   * payload reads as a returning person.
+   */
+  firstSignIn?: boolean
   localeWriteFailed?: boolean
   me: MeResponse
   token: string
