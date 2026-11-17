@@ -38,7 +38,8 @@ const operation = (definition: ApiAppDefinitionInput) => definition.operations[0
 
 test('a valid definition parses, and both shipped definitions do', () => {
   assert.equal(ApiAppDefinitionSchema.safeParse(valid()).success, true)
-  assert.deepEqual(API_APP_DEFINITIONS.map((definition) => definition.slug), ['brave-search', 'discord'])
+  assert.deepEqual(API_APP_DEFINITIONS.map((definition) => definition.slug),
+    ['brave-search', 'discord', 'freshdesk', 'zendesk', 'telegram'])
   assert.equal(findApiAppDefinition('discord')?.auth.method, 'api_key')
   assert.equal(findApiAppDefinition('nope'), null)
   assert.equal(new Set(API_APP_DEFINITIONS.map((definition) => definition.catalogId)).size, API_APP_DEFINITIONS.length)
@@ -97,4 +98,91 @@ test('an operation\'s call schema and advertised schema come from the same decla
       fields: { type: 'string', description: 'Fields to return.', maxLength: 100 },
     },
   })
+})
+
+// ─── Sign-in methods, connection fields and nested bodies ───────────────────
+
+const withFields = (definition: ApiAppDefinitionInput & Record<string, unknown>) => {
+  definition.connectionFields = [{ key: 'subdomain', kind: 'subdomain', pattern: '^[a-z0-9-]{1,63}$',
+    example: 'acme', required: true }]
+  definition.baseUrl = 'https://{subdomain}.example.com/api'
+}
+
+test('a base or sign-in address may name only declared fields, where their kind belongs', () => {
+  const ok = valid() as ApiAppDefinitionInput & Record<string, unknown>
+  withFields(ok)
+  assert.equal(ApiAppDefinitionSchema.safeParse(ok).success, true)
+  fails((definition) => { definition.baseUrl = 'https://{subdomain}.example.com/api' })
+  fails((definition) => { withFields(definition); definition.baseUrl = 'https://{tenant}.example.com/api' })
+  fails((definition) => { withFields(definition); definition.baseUrl = 'https://api.example.com/{subdomain}' })
+  fails((definition) => {
+    withFields(definition)
+    definition.auth = { method: 'oauth2', authorizationUrl: 'https://{region}.example.com/oauth/authorize',
+      tokenUrl: 'https://{subdomain}.example.com/oauth/token', scopes: [], clientSource: 'operator_or_instance' }
+  })
+})
+
+test('a connection field outside the closed vocabulary fails', () => {
+  fails((definition) => {
+    withFields(definition)
+    ;(definition.connectionFields as Array<Record<string, unknown>>)[0]!.kind = 'region'
+  })
+  fails((definition) => {
+    withFields(definition)
+    ;(definition.connectionFields as Array<Record<string, unknown>>)[0]!.label = 'Your subdomain'
+  })
+})
+
+test('an OAuth definition never carries a client, and Basic sign-in names exactly one credential half', () => {
+  const oauth = { method: 'oauth2', authorizationUrl: 'https://example.com/oauth/authorize',
+    tokenUrl: 'https://example.com/oauth/token', scopes: ['read'], clientSource: 'operator_or_instance' }
+  const ok = valid() as ApiAppDefinitionInput & Record<string, unknown>
+  ok.auth = oauth as ApiAppDefinitionInput['auth']
+  assert.equal(ApiAppDefinitionSchema.safeParse(ok).success, true)
+  fails((definition) => { definition.auth = { ...oauth, clientSecret: 'shh' } as never })
+  fails((definition) => { definition.auth = { ...oauth, clientId: 'nessie' } as never })
+  fails((definition) => { definition.auth = { ...oauth, clientSource: 'entry' } as never })
+  fails((definition) => { definition.auth = { method: 'basic', username: { from: 'credential' },
+    password: { from: 'credential' } } })
+  fails((definition) => { definition.auth = { method: 'basic', username: { from: 'fixed', value: 'a:b' },
+    password: { from: 'credential' } } })
+  fails((definition) => { definition.auth = { method: 'path_token', segmentPrefix: 'bot/' } })
+})
+
+test('a body path that collides with another property fails, and a list goes only in the body', () => {
+  const post = (input: Record<string, unknown>) => (definition: ApiAppDefinitionInput & Record<string, unknown>) => {
+    definition.operations = [...definition.operations, { name: 'item_update', title: 'Update', description: 'Update.',
+      effect: 'write', method: 'PUT', path: '/items', input } as never]
+  }
+  const text = { type: 'string', required: true, maxLength: 10, description: 'Text.' }
+  const ok = valid() as ApiAppDefinitionInput & Record<string, unknown>
+  post({ a: { ...text, in: 'body', path: 'item.note.body' }, b: { ...text, in: 'body', path: 'item.note.title' } })(ok)
+  assert.equal(ApiAppDefinitionSchema.safeParse(ok).success, true)
+  fails(post({ a: { ...text, in: 'body', path: 'item.note' }, b: { ...text, in: 'body', path: 'item.note.body' } }))
+  fails(post({ a: { ...text, in: 'body', path: 'item' }, item: { ...text, in: 'body' } }))
+  fails(post({ a: { ...text, in: 'query', path: 'item.note' } }))
+  fails(post({ a: { ...text, in: 'body', path: 'item..note' } }))
+  fails(post({ a: { type: 'array', in: 'query', required: true, maxItems: 3, description: 'List.',
+    items: { type: 'string', maxLength: 5 } } }))
+  fails(post({ a: { type: 'array', in: 'body', required: true, maxItems: 3, description: 'List.',
+    items: { type: 'boolean' } } }))
+})
+
+test('the three new definitions parse with the documented sign-in and the right effects', () => {
+  const effects = (slug: string) => Object.fromEntries((findApiAppDefinition(slug)?.operations ?? [])
+    .map((operation) => [operation.name, operation.effect]))
+  assert.deepEqual(findApiAppDefinition('freshdesk')?.auth,
+    { method: 'basic', username: { from: 'credential' }, password: { from: 'fixed', value: 'X' } })
+  assert.equal(findApiAppDefinition('zendesk')?.auth.method, 'oauth2')
+  assert.deepEqual(findApiAppDefinition('telegram')?.auth, { method: 'path_token', segmentPrefix: 'bot' })
+  assert.deepEqual(effects('freshdesk'), { agent_me: 'read', tickets_list: 'read', ticket_get: 'read',
+    ticket_conversations_list: 'read', contacts_list: 'read', contact_get: 'read', ticket_reply: 'write',
+    ticket_note_add: 'write' })
+  assert.deepEqual(effects('zendesk'), { user_me: 'read', tickets_list: 'read', ticket_get: 'read',
+    ticket_comments_list: 'read', users_list: 'read', user_get: 'read', search: 'read', ticket_comment_add: 'write' })
+  assert.deepEqual(effects('telegram'), { bot_get: 'read', updates_list: 'read', chat_get: 'read', message_send: 'write' })
+  for (const slug of ['freshdesk', 'zendesk', 'telegram']) {
+    const definition = findApiAppDefinition(slug)
+    assert.equal(definition?.operations.find((operation) => operation.name === definition.check.operation)?.effect, 'read')
+  }
 })

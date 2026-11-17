@@ -95,8 +95,8 @@ export type AppStoreSafePresentation = z.infer<typeof AppStoreSafePresentationSc
  */
 export const AppSetupCardCandidateSchema = AppStoreSafePresentationSchema.extend({
   trust: AppTrustStateSchema,
-  /** The app's declared connection fields, which the card asks for beside its credential. */
-  connectionFields: ConnectionFieldsSchema.default([]),
+  /** The app's declared connection fields, which the card asks for beside its credential. Absent means none. */
+  connectionFields: ConnectionFieldsSchema.optional(),
 }).strict()
 export type AppSetupCardCandidate = z.infer<typeof AppSetupCardCandidateSchema>
 

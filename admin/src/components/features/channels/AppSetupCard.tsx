@@ -247,7 +247,7 @@ export const AppSetupCardView = ({
                   onClick={(event) => {
                     event.stopPropagation()
                     // A sign-in at the customer's own address needs to know where first.
-                    if (candidate.authMethod === 'oauth2' && candidate.connectionFields.length && card.action === 'begin') {
+                    if (candidate.authMethod === 'oauth2' && candidate.connectionFields?.length && card.action === 'begin') {
                       setSignInFieldsFor(candidate.catalogEntryId)
                     } else onConnect(candidate.catalogEntryId)
                   }}
@@ -277,7 +277,7 @@ export const AppSetupCardView = ({
       {signInApp && onConnect && card.action === 'begin' ? (
         <AppSetupSignInFields
           appName={signInApp.displayName}
-          fields={signInApp.connectionFields}
+          fields={signInApp.connectionFields ?? []}
           onChange={(key, value) => setFieldValues((current) => ({ ...current, [key]: value }))}
           onSubmit={(values) => onConnect(signInApp.catalogEntryId, values)}
           pending={Boolean(connectingCatalogEntryId) || Boolean(actionPending)}

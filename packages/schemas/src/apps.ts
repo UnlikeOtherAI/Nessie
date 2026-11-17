@@ -216,8 +216,9 @@ export const AppSummaryRecordSchema = z.object({
    * What connecting asks for besides the credential, when the app lives at the
    * customer's own address (a Freshdesk subdomain, an Odoo server). Declared
    * by reviewed code; the words for each field come from the admin by kind.
+   * Absent means none.
    */
-  connectionFields: ConnectionFieldsSchema.default([]),
+  connectionFields: ConnectionFieldsSchema.optional(),
   appSource: AppSourceSchema,
   featured: z.boolean(),
   featuredOrder: z.number().int().nullable(),
