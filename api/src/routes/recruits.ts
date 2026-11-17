@@ -44,6 +44,12 @@ export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     knowledge: createKnowledgeAccess(deps).provider,
     prisma,
     uoaAssuranceResolver: deps.uoaAssuranceResolver,
+    avatarGeneration: {
+      config: deps.config.model,
+      ledgerIdentity: deps.ledgerIdentity,
+      modelClient: deps.sharedModelClient,
+      onFailure: (error) => app.log.warn({ err: error }, 'hired agent avatar generation failed'),
+    },
   })
 
   app.get('/api/recruits', async (request, reply) => {

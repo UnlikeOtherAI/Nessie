@@ -21,7 +21,9 @@ export const createNessieRecruitDeps = (input: {
   knowledge: KnowledgeProvider
   prisma: PrismaClient
   uoaAssuranceResolver: RouteDeps['uoaAssuranceResolver']
+  avatarGeneration?: NessieRecruitDeps['avatarGeneration']
 }): NessieRecruitDeps => ({
+  avatarGeneration: input.avatarGeneration,
   clientRecords: async (actor) => {
     const organizationId = actor.tenant.organizationId
     const teamId = selectedTeamIdOf(actor.tenant)

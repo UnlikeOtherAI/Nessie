@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Välj pennan på en agents porträtt för att ladda upp en bild eller skapa ett gulligt porträtt med OpenAI. Förhandsgranska innan du sparar. Att skriva beskrivningen och skapa bilden debiteras organisationen och teamet som begär dem.",
     "title": "Agentens sida",
     "intro": "Allt om en agent finns på dess sida, i sex flikar. En person som hanterar agenten redigerar på plats, och varje ändring sparas när den görs; andra ser samma flikar skrivskyddade.",
     "items": [

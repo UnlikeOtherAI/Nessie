@@ -64,6 +64,7 @@ export const AgentsGuidePage = () => {
       <DocFigure alt={copy.page.figureAlt} caption={copy.page.figureCaption} {...agentMedia.page} />
       <RichItems items={copy.page.items} tags={tags} />
       <p><Rich text={copy.page.header} /></p>
+      <p>{copy.page.portrait}</p>
       <h3 id="design-assistant">{copy.page.assistantTitle}</h3>
       <p><Rich text={copy.page.assistant} /></p>
 

@@ -9,6 +9,8 @@ import type {
 } from '@nessie/schemas'
 
 import { AGENT_MANAGEMENT_ERROR_CODES, AgentManagementError, createAgentRecord } from '../agent-create.js'
+import { generateAvatarForNewAgent } from '../agent-avatar-generation.js'
+import { resolveAgentAvatarStyleSafely } from '../agent-avatar-style.js'
 import { auditAgentStoreMutation } from '../agent-store/audit.js'
 import { isAgentStoreReviewer, mayCreateAgentsInSelectedTeam } from '../agent-store/authority.js'
 import { NessieRecruitError } from './errors.js'
@@ -32,6 +34,8 @@ import { findHiredRecruitAgent, readNessieRecruitSetup, type NessieRecruitSetupD
 export type NessieRecruitDeps = NessieRecruitSetupDeps & {
   files: FileService
   knowledge: KnowledgeProvider
+  avatarGeneration?: Omit<Parameters<typeof generateAvatarForNewAgent>[0],
+    'actorContext' | 'agent' | 'fileService' | 'style'>
 }
 
 const recruitOf = (key: string): NessieRecruit => {
@@ -151,6 +155,28 @@ export const hireNessieRecruit = async (
     await prisma.$transaction((tx) => auditAgentStoreMutation(tx, actor, 'agent.created', agent.id, {
       ownerUserId: actor.actor.actorId, recruitKey: recruit.key,
     }))
+    if (deps.avatarGeneration) {
+      try {
+        const avatar = await generateAvatarForNewAgent({
+          ...deps.avatarGeneration,
+          actorContext: actor,
+          agent: { ...agent, role: recruit.role, systemPrompt: recruit.instructions },
+          fileService: deps.files,
+          style: await resolveAgentAvatarStyleSafely(prisma, {
+            ...place, userId: actor.actor.actorId,
+          }),
+        })
+        if (avatar) {
+          // A concurrent upload wins over this automatically generated picture.
+          await prisma.agent.updateMany({
+            data: avatar,
+            where: { ...place, id: agent.id, deletedAt: null, avatarAttachmentId: null },
+          })
+        }
+      } catch (error) {
+        deps.avatarGeneration.onFailure?.(error)
+      }
+    }
   }
   return {
     agentId: agent.id,

@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Pasirinkite pieštuką ant agento portreto, kad įkeltumėte paveikslėlį arba sukurtumėte mielą portretą su OpenAI. Prieš išsaugodami peržiūrėkite. Aprašymo rašymo ir vaizdo kūrimo išlaidos priskiriamos jų prašančiai organizacijai ir komandai.",
     "title": "Agento puslapis",
     "intro": "Viskas apie vieną agentą yra jo puslapyje, šešiuose skirtukuose. Asmuo, kuris valdo agentą, redaguoja vietoje, o kiekvienas pakeitimas išsaugomas iš karto; kiti mato tuos pačius skirtukus tik skaitymui.",
     "items": [

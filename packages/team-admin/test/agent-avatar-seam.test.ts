@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { generateAvatarForNewAgent } from '../src/agent-avatar-generation.js'
+import { generateAgentAvatar, generateAvatarForNewAgent } from '../src/agent-avatar-generation.js'
 
 /**
  * The one generate-then-attach seam both creation paths run — the create route
@@ -43,6 +43,20 @@ const imageRequest = async () =>
     }),
     { status: 200 },
   )
+
+test('a missing paying team is refused before either billed model call', async () => {
+  let billed = false
+  await assert.rejects(generateAgentAvatar({
+    actorContext: { ...actorContext, tenant: { ...actorContext.tenant, teamId: undefined } },
+    agent,
+    config,
+    fileService,
+    imageRequest: async () => { billed = true; return imageRequest() },
+    ledgerIdentity: null,
+    modelClient: { chatResult: async () => { billed = true; return { text: 'unused' } } },
+  }), /team_id attribution/)
+  assert.equal(billed, false)
+})
 
 test('generates and returns an avatar for a new agent', async () => {
   const generated = await generateAvatarForNewAgent({

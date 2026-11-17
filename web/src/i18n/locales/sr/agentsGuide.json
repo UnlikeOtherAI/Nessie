@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Изаберите оловку на портрету агента да отпремите слику или генеришете симпатичан портрет помоћу OpenAI-ја. Прегледајте га пре чувања. Писање описа и генерисање слике наплаћују се организацији и тиму који их затраже.",
     "title": "Stranica agenta",
     "intro": "Sve o jednom agentu nalazi se na njegovoj stranici, u šest kartica. Osoba koja upravlja agentom menja ga na licu mesta, a svaka izmena se čuva čim je napravite; svako drugi vidi iste kartice samo za čitanje.",
     "items": [

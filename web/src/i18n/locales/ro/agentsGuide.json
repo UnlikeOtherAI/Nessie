@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Selectați creionul de pe portretul unui agent pentru a încărca o imagine sau a genera un portret drăguț cu OpenAI. Previzualizați-l înainte de salvare. Redactarea descrierii și generarea imaginii sunt facturate organizației și echipei care le solicită.",
     "title": "Pagina agentului",
     "intro": "Tot ce ține de un agent se află pe pagina lui, în șase file. Persoana care gestionează agentul editează direct, iar fiecare modificare se salvează pe măsură ce este făcută; oricine altcineva vede aceleași file, doar pentru citire.",
     "items": [

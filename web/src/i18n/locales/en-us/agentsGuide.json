@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Select the pencil on an agent’s portrait to upload a picture or generate a cute portrait with OpenAI. Preview it before saving. Prompt writing and image generation are charged to the requesting organization and team.",
     "title": "The agent’s page",
     "intro": "Everything about one agent is on its page, in six tabs. A person who manages the agent edits in place, and each change saves as it is made; anybody else sees the same tabs read-only.",
     "items": [

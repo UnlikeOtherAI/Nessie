@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Selecione o lápis no retrato de um agente para carregar uma imagem ou gerar um retrato querido com o OpenAI. Veja a pré-visualização antes de guardar. A escrita da descrição e a geração da imagem são cobradas à organização e à equipa que as solicitam.",
     "title": "A página do agente",
     "intro": "Tudo sobre um agente está na sua página, em seis separadores. Quem gere o agente edita no próprio local, e cada alteração é guardada à medida que é feita; os restantes veem os mesmos separadores só para leitura.",
     "items": [

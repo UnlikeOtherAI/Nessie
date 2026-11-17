@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Roghnaigh an peann luaidhe ar phortráid gníomhaire chun pictiúr a uaslódáil nó portráid ghleoite a chruthú le OpenAI. Féach ar an réamhamharc sula sábhálann tú í. Gearrtar costas scríobh an chur síos agus chruthú na híomhá ar an eagraíocht agus ar an bhfoireann a iarrann iad.",
     "title": "Leathanach an ghníomhaire",
     "intro": "Tá gach rud faoi ghníomhaire amháin ar a leathanach, i sé chluaisín. Déanann duine a bhainistíonn an gníomhaire cuir in eagar ar an láthair, agus sábháiltear gach athrú de réir mar a dhéantar é; feiceann daoine eile na cluaisíní céanna ach gan iad a athrú.",
     "items": [

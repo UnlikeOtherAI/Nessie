@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Izberite svinčnik ob portretu agenta, da naložite sliko ali z OpenAI ustvarite prikupen portret. Pred shranjevanjem si ga oglejte. Pisanje opisa in ustvarjanje slike se zaračunata organizaciji in ekipi, ki ju zahtevata.",
     "title": "Stran agenta",
     "intro": "Vse o enem agentu je na njegovi strani, v šestih zavihkih. Oseba, ki upravlja agenta, ureja kar na mestu in vsaka sprememba se shrani, takoj ko jo naredi; vsi drugi vidijo iste zavihke samo za branje.",
     "items": [

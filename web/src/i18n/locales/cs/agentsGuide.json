@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Vyberte tužku u portrétu agenta a nahrajte obrázek nebo vygenerujte roztomilý portrét pomocí OpenAI. Před uložením si jej prohlédněte. Tvorba zadání i generování obrázku se účtují organizaci a týmu, které o ně požádaly.",
     "title": "Stránka agenta",
     "intro": "Vše o jednom agentovi je na jeho stránce, v šesti kartách. Osoba, která agenta spravuje, upravuje přímo na místě a každá změna se uloží ihned; ostatní vidí tytéž karty jen pro čtení.",
     "items": [

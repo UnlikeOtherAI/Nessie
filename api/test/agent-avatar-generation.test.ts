@@ -17,6 +17,8 @@ const actorContext: AuthorizedActionContext = {
 
 test('generates a gpt-image-2 avatar through Ledger and stores it as an attachment preview', async () => {
   let promptMessages: unknown
+  let promptUsage: unknown
+  let signedUsage: unknown
   let imageRequest: { body: Record<string, unknown>; headers: Headers; url: string } | null = null
   let stored: { body: NodeJS.ReadableStream; input: Record<string, unknown> } | null = null
 
@@ -50,14 +52,19 @@ test('generates a gpt-image-2 avatar through Ledger and stores it as an attachme
       }), { status: 200 })
     },
     ledgerIdentity: {
-      requestHeaders: async () => ({
-        'X-Nessie-Context': 'signed-nessie-context',
-        'X-UOA-Delegation': 'signed-uoa-delegation',
-      }),
+      requestHeaders: async (usage, options) => {
+        signedUsage = usage
+        assert.equal(options?.requireUoaIdentity, true)
+        return {
+          'X-Nessie-Context': 'signed-nessie-context',
+          'X-UOA-Delegation': 'signed-uoa-delegation',
+        }
+      },
     },
     modelClient: {
-      chatResult: async (messages) => {
+      chatResult: async (messages, options) => {
         promptMessages = messages
+        promptUsage = options?.usage
         return { text: 'A cheerful illustrated release coordinator in a clean cartoon headshot.' }
       },
     },
@@ -67,6 +74,7 @@ test('generates a gpt-image-2 avatar through Ledger and stores it as an attachme
   assert.ok(AGENT_AVATAR_BACKGROUND_COLORS.includes(generated.avatarBackgroundColor))
   assert.equal(imageRequest?.url, 'https://ledger.unlikeotherai.com/v1/openai/images/generations')
   assert.equal(imageRequest?.body.model, 'gpt-image-2')
+  assert.match(String(imageRequest?.body.prompt), /^Create a cute, warm and approachable AI agent portrait\./)
   assert.equal(imageRequest?.body.response_format, undefined)
   assert.equal(imageRequest?.headers.get('authorization'), 'Bearer lk_nessie_test')
   assert.equal(imageRequest?.headers.get('x-nessie-context'), 'signed-nessie-context')
@@ -82,10 +90,18 @@ test('generates a gpt-image-2 avatar through Ledger and stores it as an attachme
   })
   assert.equal(stored.input.attribution.systemComponent, 'agent-avatar-image')
   assert.equal(stored.input.attribution.agentId, '00000000-0000-4000-8000-000000000005')
+  for (const usage of [promptUsage, signedUsage, stored.input.attribution]) {
+    const attribution = usage as Record<string, unknown>
+    assert.equal(attribution.organizationId, actorContext.tenant.organizationId)
+    assert.equal(attribution.teamId, actorContext.tenant.teamId)
+    assert.equal(attribution.userId, actorContext.actor.actorId)
+    assert.equal(attribution.agentId, '00000000-0000-4000-8000-000000000005')
+  }
   assert.ok(Array.isArray(promptMessages))
   assert.equal(promptMessages[0]?.role, 'system')
   assert.equal(promptMessages[1]?.role, 'user')
   assert.match(String(promptMessages[0]?.content), /Default to one original fictional human character/)
+  assert.match(String(promptMessages[0]?.content), /final image prompt must explicitly say cute/)
   assert.match(String(promptMessages[0]?.content), /Do not use a robot, machine, AI mascot/)
   assert.match(String(promptMessages[0]?.content), /never from a keyword list/)
   assert.match(String(promptMessages[0]?.content), /predominantly male audience, default to a woman/)
@@ -100,7 +116,7 @@ test('generates a gpt-image-2 avatar through Ledger and stores it as an attachme
   assert.equal('userRequest' in avatarContext, false)
 })
 
-test('routes image generation through the Ledger Purpose API when one is configured', async () => {
+test('keeps images on OpenAI even when a legacy purpose and another chat provider are configured', async () => {
   let requestUrl: string | null = null
 
   await generateAgentAvatar({
@@ -108,7 +124,7 @@ test('routes image generation through the Ledger Purpose API when one is configu
     agent: { id: '00000000-0000-4000-8000-000000000005', name: 'Release Shepherd', role: 'deployment coordinator' },
     config: {
       apiKey: 'lk_nessie_test',
-      baseUrl: 'https://ledger.unlikeotherai.com/v1/openai',
+      baseUrl: 'https://ledger.unlikeotherai.com/v1/gemini',
       imagePurposeApiId: 'pa_nessie_avatar',
     },
     fileService: {
@@ -124,9 +140,7 @@ test('routes image generation through the Ledger Purpose API when one is configu
     modelClient: { chatResult: async () => ({ text: 'A cheerful illustrated release coordinator.' }) },
   })
 
-  // The direct /v1/openai/images/generations service route is replaced by the
-  // purpose route, so Ledger owns the provider fallback chain.
-  assert.equal(requestUrl, 'https://ledger.unlikeotherai.com/v1/purpose/pa_nessie_avatar/images/generations')
+  assert.equal(requestUrl, 'https://ledger.unlikeotherai.com/v1/openai/images/generations')
 })
 
 test('refuses to generate an avatar when the configured model endpoint is not Ledger', async () => {
@@ -205,7 +219,7 @@ test('an HTTP refusal carries the route, the code and Ledger\'s own words', asyn
   }))
 
   assert.match(message, /HTTP 403/)
-  assert.match(message, /Ledger purpose image route pa_dd11af80_25a7/)
+  assert.match(message, /Ledger OpenAI service image route/)
   assert.match(message, /code insufficient_credit/)
   assert.match(message, /no funded provider key/)
   // The reason travels; the credential never does, in a log line, a tool
@@ -236,11 +250,9 @@ test('running out of time reads as a timeout, not as a refusal', async () => {
     },
   }))
 
-  // The timeout a 1024x1024 render behind a two-provider fallback chain is
-  // given, named in seconds, so a report says whether to wait longer or look
-  // at the route.
+  // The standalone render timeout is named in seconds for diagnosis.
   assert.match(message, /timed out after 120s/)
-  assert.match(message, /Ledger purpose image route pa_dd11af80_25a7/)
+  assert.match(message, /Ledger OpenAI service image route/)
 })
 
 test('never arriving reads as a transport failure, not as a timeout', async () => {
@@ -261,7 +273,7 @@ test('a well-formed response that is not an image names the route it came from',
     imageRequest: async () => new Response(JSON.stringify({ data: [] }), { status: 200 }),
   }))
 
-  assert.match(message, /invalid image response from the Ledger purpose image route/)
+  assert.match(message, /invalid image response from the Ledger OpenAI service image route/)
   assert.match(message, /"data":\[\]/)
 })
 

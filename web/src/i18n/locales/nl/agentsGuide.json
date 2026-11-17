@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Selecteer het potlood bij het portret van een agent om een afbeelding te uploaden of met OpenAI een schattig portret te genereren. Bekijk het voorbeeld voordat je opslaat. Het schrijven van de beschrijving en het genereren van de afbeelding worden in rekening gebracht bij de aanvragende organisatie en het team.",
     "title": "De pagina van de agent",
     "intro": "Alles over één agent staat op zijn pagina, verdeeld over zes tabbladen. Wie de agent beheert, bewerkt ter plaatse en elke wijziging wordt meteen opgeslagen; iedereen anders ziet dezelfde tabbladen alleen-lezen.",
     "items": [

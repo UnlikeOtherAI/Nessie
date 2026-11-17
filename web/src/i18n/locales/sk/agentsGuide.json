@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Vyberte ceruzku pri portréte agenta a nahrajte obrázok alebo vygenerujte roztomilý portrét pomocou OpenAI. Pred uložením si ho prezrite. Tvorba zadania aj generovanie obrázka sa účtujú organizácii a tímu, ktoré o ne požiadali.",
     "title": "Stránka agenta",
     "intro": "Všetko o jednom agentovi je na jeho stránke, v šiestich kartách. Osoba, ktorá agenta spravuje, upravuje priamo na mieste a každá zmena sa uloží hneď, ako ju urobí; ostatní vidia tie isté karty len na čítanie.",
     "items": [

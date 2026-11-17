@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Sélectionnez le crayon sur le portrait d’un agent pour importer une image ou générer un portrait mignon avec OpenAI. Prévisualisez-le avant de l’enregistrer. La rédaction de la description et la génération de l’image sont facturées à l’organisation et à l’équipe qui les demandent.",
     "title": "La page de l’agent",
     "intro": "Tout ce qui concerne un agent se trouve sur sa page, dans six onglets. La personne qui gère l’agent le modifie sur place, et chaque modification est enregistrée au moment où elle est faite ; toute autre personne voit les mêmes onglets en lecture seule.",
     "items": [

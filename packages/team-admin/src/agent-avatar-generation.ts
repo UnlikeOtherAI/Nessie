@@ -17,10 +17,7 @@ import { z } from 'zod'
 import { randomAgentAvatarBackgroundColor } from './agent-create.js'
 
 const IMAGE_MODEL = 'gpt-image-2'
-// A 1024x1024 render goes to Ledger's purpose route, which owns the provider
-// fallback chain (Gemini first, OpenAI second), so one call can legitimately
-// pay for two renders in sequence. At 60s the second attempt was cut off
-// before it could answer, and the caller could not tell that from a refusal.
+// Standalone previews allow enough time for OpenAI to render a 1024x1024 image.
 const IMAGE_GENERATION_TIMEOUT_MS = 120_000
 /**
  * The share a portrait gets when it is drawn inside somebody else's budget: a
@@ -97,6 +94,7 @@ const avatarPromptMessages = (
         // their words, and words that reached a system message would be
         // instructions to this writer rather than a description of a picture.
         'The image is an original professional profile headshot for an AI agent, not a real person.',
+        'Make the character cute, warm and approachable, while still looking like a capable adult colleague. The final image prompt must explicitly say cute.',
         'Render it in the visual style named under avatarStyle in the user message when there is one, and in a clean cartoon style when there is not.',
         'Default to one original fictional human character: a warm, expressive person with a human face, shown from shoulders up and centered.',
         'Do not use a robot, machine, AI mascot, animal, object, generic icon, or non-human character unless the agent role and purpose clearly establish that the agent itself is a non-human machine.',
@@ -124,11 +122,8 @@ const avatarPromptMessages = (
 }
 
 /**
- * The route the artwork was asked of, and the words every failure names it
- * with. Which of the two was used is the single fact that separates the likely
- * causes of a blank tile — a purpose route that is missing, unfunded or
- * misconfigured, against the direct service route failing on its own — and
- * without it a report from production narrows nothing.
+ * Keep portraits on Ledger's OpenAI service route. Purpose routes can select
+ * another provider, which would violate the portrait provider choice.
  */
 type ImageEndpoint = {
   label: string
@@ -142,20 +137,6 @@ const ledgerImageEndpoint = (
     throw new AgentAvatarGenerationError(
       'Generating agent avatars requires a Ledger-routed model API key.',
     )
-  }
-
-  // When a Purpose API is configured, Ledger owns the image provider fallback
-  // chain (e.g. Gemini primary, OpenAI fallback) behind one endpoint, so we
-  // address the purpose route instead of the direct OpenAI service route.
-  const purposeApiId = config.imagePurposeApiId?.trim()
-  if (purposeApiId) {
-    const url = new URL(config.baseUrl)
-    url.pathname = `/v1/purpose/${encodeURIComponent(purposeApiId)}/images/generations`
-    url.search = ''
-    url.hash = ''
-    // The purpose id is deployment configuration, not a credential: it is the
-    // half of the address an operator can actually check against Ledger.
-    return { label: `Ledger purpose image route ${purposeApiId}`, url }
   }
 
   const baseUrl = resolveLedgerServiceBaseUrl(config.baseUrl, 'openai')
@@ -330,6 +311,13 @@ export const generateAgentAvatar = async (input: {
   // The prompt generator is allowed to use the configured model client, but
   // the artwork itself must never fall back to a direct provider call.
   ledgerImageEndpoint(input.config)
+  // Validate the paying team before even the prompt writer incurs a charge.
+  const imageUsage = completeLedgerAttribution(
+    attributionFromActorContext(input.actorContext, {
+      agentId: input.agent.id,
+      systemComponent: 'agent-avatar-image',
+    }),
+  )
   const avatarBackgroundColor = randomAgentAvatarBackgroundColor()
   const promptUsage = attributionFromActorContext(input.actorContext, {
     agentId: input.agent.id,
@@ -364,17 +352,12 @@ export const generateAgentAvatar = async (input: {
     )
   }
 
-  const imageUsage = completeLedgerAttribution(
-    attributionFromActorContext(input.actorContext, {
-      agentId: input.agent.id,
-      systemComponent: 'agent-avatar-image',
-    }),
-  )
   const image = await requestImage({
     config: input.config,
     imageRequest: input.imageRequest ?? defaultImageRequest,
     ledgerIdentity: input.ledgerIdentity,
-    prompt,
+    // Preserve the product's art direction even if the prompt writer omits it.
+    prompt: `Create a cute, warm and approachable AI agent portrait. ${prompt}`,
     timeoutMs: input.imageTimeoutMs ?? IMAGE_GENERATION_TIMEOUT_MS,
     usage: imageUsage,
   })

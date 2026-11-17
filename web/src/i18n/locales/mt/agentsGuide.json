@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Agħżel il-lapes fuq ir-ritratt ta’ aġent biex ittella’ stampa jew tiġġenera ritratt ħelu b’OpenAI. Ara l-previżjoni qabel issalvah. Il-kitba tad-deskrizzjoni u l-ġenerazzjoni tal-immaġni jiġu ċċarġjati lill-organizzazzjoni u lit-tim li jitolbuhom.",
     "title": "Il-paġna tal-aġent",
     "intro": "Kollox dwar aġent wieħed jinsab fuq il-paġna tiegħu, f’sitt tabs. Persuna li tmexxi l-aġent taħdem fuq il-post, u kull bidla tiġi ssejvjata hekk kif issir; kulħadd ieħor jara l-istess tabs biss għall-qari.",
     "items": [
