@@ -22,7 +22,6 @@ import {
   type AgentPortraitDrawJobPayload,
   type AgentPortraitRedrawSummary,
   type AuthorizedActionContext,
-  type MessageEmbedOrigin,
 } from '@nessie/schemas'
 
 import { generateAgentAvatar, generatedAvatarFields } from './agent-avatar-generation.js'
@@ -118,24 +117,31 @@ export const planTeamPortraitRedraw = async (
 /** The person a background drawing is made for, as a call made for them acts. */
 export const portraitBillingActor = (billing: AgentPortraitDrawJobPayload['billing'], requestId: string):
 AuthorizedActionContext => ({
-  actor: billing.origin
-    ? { actorId: billing.origin.userId, actorType: 'user', roles: ['member'] }
-    : { actorId: PORTRAIT_COMPONENT, actorType: 'service', roles: ['system'] },
+  actor: { actorId: billing.userId, actorType: 'user', roles: ['member'] },
   actionContext: {
+    effectiveUserId: parseUserId(billing.userId),
     purpose: PORTRAIT_COMPONENT,
     requestId,
     teamId: parseTeamId(billing.teamId),
-    ...(billing.origin
-      ? { effectiveUserId: parseUserId(billing.origin.userId), uoaIdentity: billing.origin.uoaIdentity }
-      : {}),
+    ...(billing.uoaIdentity ? { uoaIdentity: billing.uoaIdentity } : {}),
   },
   tenant: { organizationId: parseOrganizationId(billing.organizationId), teamId: parseTeamId(billing.teamId) },
 })
 
-/** The presser, with their session's UOA identity, when the session has one. */
-export const portraitJobOrigin = (actor: AuthorizedActionContext): MessageEmbedOrigin | undefined => {
+/**
+ * Who pays for drawings this person starts: their selected team, as them, with
+ * their session's UOA identity when it has one. Null without a selected team.
+ */
+export const portraitBillingOf = (actor: AuthorizedActionContext): AgentPortraitDrawJobPayload['billing'] | null => {
+  const teamId = actor.tenant.teamId
+  if (!teamId || actor.actor.actorType !== 'user') return null
   const uoaIdentity = actor.actionContext.uoaIdentity
-  return actor.actor.actorType === 'user' && uoaIdentity ? { uoaIdentity, userId: actor.actor.actorId } : undefined
+  return {
+    organizationId: actor.tenant.organizationId,
+    teamId,
+    userId: actor.actor.actorId,
+    ...(uoaIdentity ? { uoaIdentity } : {}),
+  }
 }
 
 export const enqueuePortraitDraws = async (
@@ -171,11 +177,11 @@ export type PortraitDrawDeps = {
 const keptIn = (place: { organizationId: string; teamId: string }, actor: AuthorizedActionContext,
   extra: Partial<LedgerAttribution> = {}): LedgerAttribution => ({
   actorId: actor.actor.actorId,
-  actorType: actor.actor.actorType === 'user' ? 'user' : 'service',
+  actorType: 'user',
   organizationId: place.organizationId,
   systemComponent: PORTRAIT_COMPONENT,
   teamId: place.teamId,
-  ...(actor.actor.actorType === 'user' ? { userId: actor.actor.actorId } : {}),
+  userId: actor.actor.actorId,
   ...extra,
 })
 
