@@ -73,6 +73,23 @@ Everything the others share, and the storage layer.
   the main database; a read-mode connection refuses a write; the connection
   cap queues; `dropTeamDatabase` is repeatable.
 
+### Two fixes made on the integration branch after F
+
+Both block the integrated branch and landed directly on
+`t3/team-agent-tables`, which owns the placement record once F was merged.
+
+- **Main database access.** Creating a team database no longer takes the
+  main database away from any existing login: `placement/main-access.ts`
+  grants `CONNECT` by name to every existing role that is not a team role
+  before revoking it from `PUBLIC`, once, in one transaction
+  ([storage](storage.md#automatic-creation), step 7). Tests against real
+  Postgres: `packages/team-data/test/main-database-access-db.test.ts`.
+- **Key rotation.** `TeamDatabase.roleSecret` is re-sealed by the existing
+  rotation: `api/src/services/team-database-secret-rotation.ts`, called by
+  `rotateDurableAtRestSecrets`. Tests, including one that rotates, retires
+  the old root and opens a real team database:
+  `api/test/team-database-secret-rotation.test.ts`.
+
 ### Added to the contract after F began
 
 F was started from the first version of this plan. Three members were added
@@ -132,10 +149,6 @@ modes (E2); row ids in the type-change preview and in the `required` and
 
 ### API. Routes (after E1 and E2)
 
-- `api/src/services/at-rest-secret-rotation.ts`: cover
-  `TeamDatabase.roleSecret` (purpose `team-data.role`), with its test.
-  Without it, retiring an encryption key cuts every team off from its
-  database.
 - `api/src/routes/tables/**` and their registration; the person's viewer;
   `api/src/services/tables/query-draft.ts` with the instructions as
   written; the `table.changed` realtime kind, inert first; route tests.

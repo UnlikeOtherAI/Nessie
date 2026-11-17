@@ -7,3 +7,4 @@ export {
 export { ENSURE_LOCK_WAIT_MS } from './admin.js'
 export { dropTeamDatabase } from './drop.js'
 export { classifyTeamDatabaseFailure } from './failure.js'
+export { protectMainDatabase } from './main-access.js'
