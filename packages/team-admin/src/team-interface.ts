@@ -80,6 +80,24 @@ export const readUoaTeamInterfaces = async (
   return (team) => interfaces.get(key(team)) ?? DEFAULT_TEAM_INTERFACE
 }
 
+/**
+ * The interface of a UOA organisation, named by its UOA id: `family` when a
+ * local team mirroring one of its teams is a family, `work` otherwise. A
+ * family is an organisation with exactly one team, so this is that team's
+ * interface; it exists for the host routes, which learn an organisation from
+ * its address before they know any team (a family has no tenant host).
+ */
+export const readUoaOrganisationInterface = async (
+  db: TeamInterfaceReader,
+  externalOrgId: string,
+): Promise<TeamInterface> => {
+  const rows = await db.scopedSetting.findMany({
+    where: { key: TEAM_INTERFACE_SETTING_KEY, scope: 'team', team: { externalOrgId } },
+    select: { value: true },
+  })
+  return rows.some((row) => parseTeamInterface(row.value) === 'family') ? 'family' : DEFAULT_TEAM_INTERFACE
+}
+
 export class TeamInterfaceTeamNotFoundError extends Error {
   readonly code = 'TEAM_NOT_FOUND'
   constructor(teamId: string) {

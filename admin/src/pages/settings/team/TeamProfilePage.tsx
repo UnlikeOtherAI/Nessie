@@ -28,7 +28,9 @@ import { useTenantHost } from '../../../facades/team/tenant-host'
  */
 const currentAddress = (me: MeResponse | null, teamId: string | undefined) => {
   const entry = me?.uoaTeams?.find((team) => team.active)
-  if (!entry?.teamSlug || !entry.orgSlug) return null
+  // A family's organisation address is generated and never shown: a family
+  // lives at the family address (docs/standards/team-hosts.md).
+  if (!entry?.teamSlug || !entry.orgSlug || entry.interface === 'family') return null
   if (teamId && me?.context.teamId !== teamId) return null
   return { orgSlug: entry.orgSlug, teamSlug: entry.teamSlug }
 }
