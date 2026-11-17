@@ -1,6 +1,6 @@
 # Nessie Family artwork
 
-Created on Minis on 17 November 2026 with the native `image_gen.imagegen` tool. This folder contains product artwork, not screenshots. No application code is included; the website and app can wire the public copies in a separate change.
+Created on Minis on 17 November 2026 with the native `image_gen.imagegen` tool. This folder contains product artwork, not screenshots. The Family app variant and public app icons use the stacked logo described below.
 
 ## Style
 
@@ -10,7 +10,7 @@ Use soft watercolour and coloured-pencil texture, cream bellies, darker spots an
 
 - `helpers/`: nine 1024 × 1024 PNG masters and 512/128 WebPs.
 - `avatars/`: twelve 1024 × 1024 PNG masters and 512/128 WebPs.
-- `logo/`: a 1024-square transparent mark, 1024-pixel-wide light/dark PNG lockups, 16/32/48 PNG favicons and multi-resolution ICO, 192/512 PNG app icons, a 512 maskable icon and a 180 apple-touch icon.
+- `logo/`: a 1024-square transparent mark and stacked logo, 1024-pixel-wide light/dark PNG lockups, 16/32/48 PNG favicons and multi-resolution ICO, 192/512 PNG app icons, a 512 maskable icon and a 180 apple-touch icon.
 - `files.csv`: every image path, exact byte size, dimensions, alpha extrema, transparent-pixel count and SHA-256. Includes both public-copy trees.
 
 Public images live under `web/public/media/family/` and `admin/public/family/`, with the same helper/avatar/logo subfolders. Both public trees carry only the two WebP portrait sizes and the PNG/ICO logo exports. Use 128 for small identities and 512 for cards or larger portraits; PNG character masters stay only in assets.
@@ -25,7 +25,25 @@ The initial Nessie call had no image input. Its style was informed by visual ins
 
 Characters: Lanczos resize to 940 × 940, then 42 transparent pixels on every side, giving 1024-square masters with clear outer edges. PNG uses compression level 9; WebP uses quality 82, alphaQuality 100 and effort 6, resized to 512 or 128. Public copies are byte-identical to these exports. The native tool's original alpha is retained, with no colour-key background removal.
 
-Logo masters: fit inside 1024 × 1024, preserving aspect ratio. Small icons resize the approved mark; favicon.ico contains the 16, 32 and 48 PNG payloads. The maskable icon places a 384-square mark canvas centrally on an opaque 512-square navy (#0b172a) tile, giving 64 pixels of additional padding on every side; this is intentionally the sole opaque image. The dark lockup is an alternate-colour export of the approved light master: preserve its exact alpha and set the lettering pixels right of 24% canvas width to white. This fixes the native recolour attempts' stray edge pixels without changing spacing or letter shapes.
+Logo masters: fit inside 1024 × 1024, preserving aspect ratio. The 16/32/48 favicons retain the approved mark alone; favicon.ico contains those PNG payloads. App icons now use the stacked export below. The dark lockup is an alternate-colour export of the approved light master: preserve its exact alpha and set the lettering pixels right of 24% canvas width to white. This fixes the native recolour attempts' stray edge pixels without changing spacing or letter shapes.
+
+## Stacked Family app logo
+
+Updated on Minis on 17 November 2026: the approved N above the single word **Family**, centred and black (#000000). The lettering is extracted directly from `logo/lockup-light.png`, not approximated with an installed font or redrawn. It remains readable at 180 and 120 px; 60 px was also inspected. The approved mark and both horizontal lockup masters remain unchanged.
+
+To reproduce from the repository root with the existing workspace Sharp dependency:
+
+```powershell
+node assets/family/export-stacked.cjs
+```
+
+The script crops the word from x=620 onward in the light lockup, recolours RGB to black while preserving its alpha, and resizes with Lanczos. Crop bounds use alpha greater than 8 plus four pixels of padding to exclude isolated near-invisible model residue. All source pixels inside each crop remain unchanged before resizing; the N is only cropped and uniformly scaled, with no repainting. The N crop is 560 px wide, the word 530 px wide, with a 44 px gap; their 560 × 823 group is centred on a transparent 1024-square master (`logo/stacked.png`).
+
+`mobile/assets/family/icon.png` uses that composition on opaque paper (#fff7ec). `adaptive-icon.png` fits the group to 620 px tall, wholly inside the central 61% of a transparent 1024-square canvas. `splash-mark.png` is identical to the transparent stacked master; `mobile/variants/family.js` uses `splashImageWidth: 180` so Family remains clear on the splash. No other variant setting changed.
+
+The 192/512 app icons and 180 apple-touch icon are opaque paper exports of the app icon. The 512 maskable icon uses the smaller adaptive composition on opaque paper. These exports are byte-identical across `assets/family/logo/`, `web/public/media/family/logo/` and `admin/public/family/logo/`. Favicons and horizontal lockups are unchanged. The inventory now includes the mobile exports as well as the new stacked master.
+
+Contact sheets are written outside Git to `%LOCALAPPDATA%/Temp/family-logo/`: `icons-light.png` and `icons-dark.png` compare the plain N on the left with Family on the right, at actual sizes 1024, 180, 120 and 60 px from top to bottom; `android-masks.png` shows circle and rounded-square masks; `splash-phone.png` shows a 390 × 844 paper phone canvas with the splash image at 180 px. The lettering reuse is crisp enough, so no image-generation redraw was needed. Visual review and alpha inspection ran on Minis; no build, install or test suite ran. This verifies the exported artwork, not an installed app's OS rendering.
 
 ## Review and corrections
 
