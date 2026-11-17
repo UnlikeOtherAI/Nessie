@@ -389,6 +389,8 @@
     "test:family-helpers": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:family-chat": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:e2e:family-chat": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "FAMILY_CHAT_EVIDENCE_DIR"] },
+    "test:family-lists": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:e2e:family-lists": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "FAMILY_LISTS_EVIDENCE_DIR"] },
     "test:entry-stage": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:entry-stage": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-pairing": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

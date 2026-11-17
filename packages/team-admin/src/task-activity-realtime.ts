@@ -1,3 +1,5 @@
+import type { PrismaClient } from '@prisma/client'
+import { projectOwningTeamId } from '@nessie/db'
 import type { PgRealtimeTransport } from '@nessie/runtime'
 import { parseTaskId } from '@nessie/schemas'
 
@@ -36,4 +38,19 @@ export const publishProjectBoardUpdated = async (
     event: 'board.updated',
     data: { projectId: input.projectId },
   })
+}
+
+/**
+ * `board.updated` for a project, on the team that owns it: what a write that
+ * changes a project's boards (a board, a label, a type, a cleared Done
+ * column) publishes. A project in no team publishes nothing.
+ */
+export const repaintProjectBoards = async (
+  prisma: Pick<PrismaClient, 'project'>,
+  transport: Transport,
+  project: { id: string; organizationId: string },
+): Promise<void> => {
+  const teamId = await projectOwningTeamId(prisma, project.id)
+  if (!teamId) return
+  await publishProjectBoardUpdated(transport, { organizationId: project.organizationId, projectId: project.id, teamId })
 }

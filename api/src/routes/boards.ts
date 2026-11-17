@@ -24,6 +24,7 @@ import {
   findBoard,
   isBoardMutationError,
   listBoards,
+  repaintProjectBoards,
   updateBoard,
   updateBoardColumn,
 } from '@nessie/team-admin'
@@ -44,7 +45,7 @@ import { unregisterBoardSourceWebhook, webhookRemovalSelect } from '../services/
  * gone for both: the entitlement and the lookup below each refuse it.
  */
 export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireProjectModifier, isProjectAccessibleToActor } = deps
+  const { prisma, realtimeHub, requireActorContext, requireProjectModifier, isProjectAccessibleToActor } = deps
 
   const loadProject = async (actorContext: AuthorizedActionContext, projectId: string) => {
     if (!(await isProjectAccessibleToActor(actorContext, projectId))) return null
@@ -53,6 +54,11 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       select: { id: true, organizationId: true },
     })
   }
+
+  // A board made, renamed or removed repaints every open copy of the
+  // project's boards (`board.updated`, ids only), as a label change does.
+  const repaint = (project: { id: string; organizationId: string }) =>
+    repaintProjectBoards(prisma, realtimeHub, project)
 
   const boardMutationError = (
     reply: Parameters<typeof sendApiError>[0],
@@ -133,6 +139,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       boardMutationError(reply, result)
       return reply
     }
+    await repaint(project)
     return reply.code(201).send(createApiResponse(BoardRecordSchema.parse(result)))
   })
 
@@ -157,6 +164,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       boardMutationError(reply, result)
       return reply
     }
+    await repaint(project)
     return createApiResponse(BoardRecordSchema.parse(result))
   })
 
@@ -184,6 +192,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       return reply
     }
     for (const source of sources) await unregisterBoardSourceWebhook(deps, source)
+    await repaint(project)
     return createApiResponse({ ok: true })
   })
 

@@ -134,6 +134,7 @@ export const mapBoard = (board: BoardWithColumns): BoardRecord => ({
   position: board.position,
   filter: parseFilter(board.filter),
   managedSourceId: board.managedSourceId ?? null,
+  createdAt: board.createdAt.toISOString(),
   columns: board.columns.filter(column => !board.managedSourceId || !column.sourceStateRetired
     || parseStateBindings(column.stateBindings).length > 0 || (column._count?.placements ?? 0) > 0).map(mapBoardColumn),
 })
