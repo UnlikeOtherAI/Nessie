@@ -55,7 +55,8 @@ export const groupFilter = (input: {
 }): TablePredicate | null => {
   const conditions: TablePredicate[] = []
   for (const dimension of input.dimensions) {
-    const condition = dimensionPredicate(dimension, input.group[dimensionId(dimension)], input.instantFields ?? new Set())
+    const value = input.group[dimensionId(dimension)]
+    const condition = dimensionPredicate(dimension, value, input.instantFields ?? new Set())
     if (!condition) return null
     conditions.push(condition)
   }

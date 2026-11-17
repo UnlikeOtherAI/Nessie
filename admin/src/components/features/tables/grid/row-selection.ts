@@ -82,7 +82,8 @@ export const deleteRequests = (input: {
   if (ids.length === 0) return []
   const requests: TableWriteRowsRequest[] = []
   for (let start = 0; start < ids.length; start += TABLE_FIXED_LIMITS.maxRowsPerWrite) {
-    requests.push({ table: tableKey, mode: 'delete', ids: ids.slice(start, start + TABLE_FIXED_LIMITS.maxRowsPerWrite) })
+    const end = start + TABLE_FIXED_LIMITS.maxRowsPerWrite
+    requests.push({ table: tableKey, mode: 'delete', ids: ids.slice(start, end) })
   }
   return requests
 }
@@ -91,7 +92,8 @@ export const deleteRequests = (input: {
 export const restoreRequests = (tableKey: string, ids: readonly string[]): TableWriteRowsRequest[] => {
   const requests: TableWriteRowsRequest[] = []
   for (let start = 0; start < ids.length; start += TABLE_FIXED_LIMITS.maxRowsPerWrite) {
-    requests.push({ table: tableKey, mode: 'restore', ids: ids.slice(start, start + TABLE_FIXED_LIMITS.maxRowsPerWrite) })
+    const end = start + TABLE_FIXED_LIMITS.maxRowsPerWrite
+    requests.push({ table: tableKey, mode: 'restore', ids: ids.slice(start, end) })
   }
   return requests
 }

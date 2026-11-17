@@ -26,7 +26,9 @@ export const GridNoRows = ({ canEdit, onAddRow, onImportRows }: {
       <p><Trans components={strong} i18nKey="states.noRows" ns="tablesGrid" /></p>
       {canEdit ? (
         <div className="flex flex-wrap justify-center gap-2">
-          <button className="admin-button admin-button-primary" onClick={onAddRow} type="button">{t('states.addRow')}</button>
+          <button className="admin-button admin-button-primary" onClick={onAddRow} type="button">
+            {t('states.addRow')}
+          </button>
           <button className="admin-button admin-button-secondary" onClick={onImportRows} type="button">
             {t('states.importRows')}
           </button>
@@ -42,7 +44,9 @@ export const GridNoMatch = ({ onClear }: { onClear: () => void }) => {
   return (
     <StateFrame testId="grid-no-match">
       <p><Trans components={strong} i18nKey="states.noMatch" ns="tablesGrid" /></p>
-      <button className="admin-button admin-button-secondary" onClick={onClear} type="button">{t('states.clearFilter')}</button>
+      <button className="admin-button admin-button-secondary" onClick={onClear} type="button">
+        {t('states.clearFilter')}
+      </button>
     </StateFrame>
   )
 }
@@ -58,8 +62,12 @@ export const GridLoadFailed = ({ error, onRetry }: { error: unknown; onRetry: ()
   return (
     <StateFrame testId="grid-load-failed">
       <p role="alert"><Trans components={strong} i18nKey="states.couldNotLoad" ns="tablesGrid" /></p>
-      {code && ACTIONABLE.has(code) ? <p className="text-xs text-[color:var(--tx3)]">{tableRefusalMessage(error)}</p> : null}
-      <button className="admin-button admin-button-secondary" onClick={onRetry} type="button">{t('states.tryAgain')}</button>
+      {code && ACTIONABLE.has(code) ? (
+        <p className="text-xs text-[color:var(--tx3)]">{tableRefusalMessage(error)}</p>
+      ) : null}
+      <button className="admin-button admin-button-secondary" onClick={onRetry} type="button">
+        {t('states.tryAgain')}
+      </button>
     </StateFrame>
   )
 }
@@ -78,7 +86,8 @@ export const GridFullLine = ({ detail }: { detail: TableDetailResponse }) => {
 
 /** "Showing a summary. Show the rows" above a summary's groups, and "Showing the first 1,000 groups." when cut. */
 export const SummaryLine = ({ onShowRows, truncated }: { onShowRows: () => void; truncated: boolean }) => (
-  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[color:var(--tx2)]" data-testid="summary-line">
+  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[color:var(--tx2)]"
+    data-testid="summary-line">
     <span>
       <Trans components={{ button: <button className="font-medium text-[color:var(--lnk)] hover:underline"
         onClick={onShowRows} type="button" /> }} i18nKey="summary.line" ns="tablesGrid" />

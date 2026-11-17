@@ -18,7 +18,7 @@ type HeaderCellProps = {
 
 const DRAG_TYPE = 'application/x-nessie-table-column'
 
-/** One header: the type's icon, the name (click to rename), and the caret's menu; drag to reorder, its edge to resize. */
+/** One header: the type's icon, the name (click to rename) and the caret's menu; drag to reorder, edge to resize. */
 const HeaderCell = ({ canEdit, column, first, onDropOn, onMenu, onRename, onResize, width }: HeaderCellProps) => {
   const { t } = useTranslation('tablesGrid')
   const caret = useRef<HTMLButtonElement>(null)
@@ -57,7 +57,9 @@ const HeaderCell = ({ canEdit, column, first, onDropOn, onMenu, onRename, onResi
       role="columnheader"
       style={{ width, height: HEADER_HEIGHT, ...(first ? stickyStyle(GUTTER_WIDTH, 'header') : {}) }}
     >
-      <span className="shrink-0 text-[color:var(--tx3)]"><Icon name={COLUMN_TYPE_ICONS[columnType(column)]} size="sm" /></span>
+      <span className="shrink-0 text-[color:var(--tx3)]">
+        <Icon name={COLUMN_TYPE_ICONS[columnType(column)]} size="sm" />
+      </span>
       {renaming ? (
         <input aria-label={t('header.rename', { name: column.name })} autoFocus
           className="h-7 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-[color:var(--accent)]
