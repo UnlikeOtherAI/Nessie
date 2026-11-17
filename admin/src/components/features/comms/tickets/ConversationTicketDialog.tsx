@@ -81,6 +81,13 @@ export const ConversationTicketDialog = ({
       setState({ status: 'failed', boardKey: destination.boardKey, failure: draftFailure(cause) })
     }
   }
+  // The automatic draft is one paid call per opened dialog, however often its effect runs.
+  const autoStarted = useRef(false)
+  const autoDraft: DraftRequest = async (destination, patchDraft) => {
+    if (autoStarted.current) return
+    autoStarted.current = true
+    await requestDraft(destination, patchDraft)
+  }
   const writeMyself = () => {
     generation.current += 1
     setState({ status: 'manual' })
@@ -91,6 +98,7 @@ export const ConversationTicketDialog = ({
     header: (view) => (
       <ConversationTicketHeader
         clientName={clientName}
+        onAutoRequest={autoDraft}
         onRequest={requestDraft}
         onWriteMyself={writeMyself}
         state={state}
@@ -130,7 +138,7 @@ export const ConversationTicketDialog = ({
         ...(result?.span ? { span: result.span } : {}),
       })
     },
-  // `requestDraft` and `writeMyself` read only refs and setters.
+  // `requestDraft`, `autoDraft` and `writeMyself` read only refs and setters.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
   }), [anchorMessageId, clientName, conversationId, create, projects, requestId, result, state, t, ticked])
 
