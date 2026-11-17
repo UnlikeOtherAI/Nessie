@@ -62,6 +62,9 @@ const createTicketPage = async (width, height, { failFirstDraft = false } = {}) 
   const { context, page } = await createCommsPage(browser, fixture, width, height)
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
+  page.on('console', (message) => {
+    if (message.type() === 'error' && !message.text().includes('status of 502')) errors.push(message.text())
+  })
   page.on('response', (response) => { if (response.status() >= 500) errors.push(`${response.status()} ${response.url()}`) })
   const drafts = []
   const creates = []
