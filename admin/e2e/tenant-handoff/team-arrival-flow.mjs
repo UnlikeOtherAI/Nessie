@@ -44,8 +44,10 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
     context: { ...me.context, teamId: TARGET_TEAM }, uoaTeams: [{ ...TARGET, active: true }],
   }) })
   // `ambient`: the team address trying whatever account this browser already
-  // holds, before the arriving sign-in has given it a session.
+  // holds, between leaving for the provider and the arriving sign-in giving it
+  // a session. A signed-out visit before the launch tries one, as it should.
   const counts = { authorize: 0, exchange: 0, redeem: 0, teamRead: 0, address: 0, mint: 0, ambient: 0 }
+  let launched = false
   let tenantSignedIn = false
   const laterRefreshes = []
   const documents = []
@@ -116,8 +118,8 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
       if (path === '/api/auth/refresh') {
         const body = request.postDataJSON()
         if (!body?.handoff) {
-          if (headers.origin === TENANT && !tenantSignedIn) counts.ambient += 1
-          else if (headers.origin === TENANT) laterRefreshes.push(Object.keys(body ?? {}))
+          if (headers.origin === TENANT && launched && !tenantSignedIn) counts.ambient += 1
+          else if (headers.origin === TENANT && launched) laterRefreshes.push(Object.keys(body ?? {}))
           return refused(route)
         }
         counts.redeem += 1
@@ -142,6 +144,7 @@ export const runTeamArrivalFlow = async (browser, scenario, width, shots) => {
         ...options, headers: { ...options.headers, ...cors(request) } }) })
     }
     if (url.origin === PROVIDER) {
+      launched = true
       // The identity service fills the team template for the team that was chosen.
       const callback = new URL(shared ? asksFor : TEAM_ADDRESS)
       callback.searchParams.set('code', 'fixture-code')
