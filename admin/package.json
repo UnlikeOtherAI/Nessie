@@ -123,6 +123,7 @@
     "test:family-address": "node scripts/run-tests.mjs unit test/family-entry.test.ts test/external-auth-completion.test.ts test/tenant-navigation.test.ts",
     "test:team-interface": "node scripts/run-tests.mjs unit test/team-interface.test.ts",
     "test:family-helpers": "node scripts/run-tests.mjs unit test/family-helpers.test.ts",
+    "test:family-helper-tools": "node scripts/run-tests.mjs unit test/family-helper-tools.test.ts",
     "test:ui:team-interface": "node scripts/run-tests.mjs ui test/team-interface-shell.test.ts",
     "test:e2e:startup-snapshot": "node e2e/startup-snapshot/run.mjs",
     "test:e2e:landing-entry": "node e2e/landing-entry/run.mjs",
