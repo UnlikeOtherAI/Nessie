@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/message-actions')
 const message = {
@@ -10,10 +11,12 @@ const message = {
   threadId: '50000000-0000-4000-8000-000000000001', reactions: [],
 }
 const me = {
-  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
-  context: { bootstrapMode: false, channelId: null, organizationId: message.id, projectId: null, teamId: null },
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
+  context: { bootstrapMode: false, channelId: null, organizationId: '63000000-0000-4000-8000-000000000001',
+    projectId: '63000000-0000-4000-8000-000000000002', teamId: '63000000-0000-4000-8000-000000000003' },
   session: { issuedAt: message.createdAt, sessionId: message.threadId },
-  user: { id: 'viewer', displayName: 'Viewer', email: 'viewer@example.test', roleIds: ['member'] },
+  user: { id: '63000000-0000-4000-8000-000000000004', displayName: 'Viewer', email: 'viewer@example.test',
+    roleIds: ['member'] },
 }
 
 const open = async (browser, options) => {
@@ -33,6 +36,7 @@ const open = async (browser, options) => {
   await context.route('**/api/**', (route) => {
     const path = new URL(route.request().url()).pathname
     if (path === '/api/auth/me') return route.fulfill({ json: { data: me } })
+    if (path === '/api/shell/boot') return route.fulfill({ json: { data: shellBootFixture(me) } })
     if (path === '/api/projects') return route.fulfill({ json: { data: [] } })
     if (path.endsWith('/thinking')) return route.fulfill({ json: { data: { runs: [] } } })
     if (path.endsWith('/document-streams')) return route.fulfill({ json: { data: [] } })

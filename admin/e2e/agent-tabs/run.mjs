@@ -45,14 +45,18 @@ try {
     })
     const page = await context.newPage()
     page.on('pageerror', error => errors.push(error.message))
+    const isTabRead = request => {
+      const path = new URL(request.url()).pathname
+      return request.method() === 'GET' && path.startsWith(`/api/agents/${agentId}/`)
+        && path !== `/api/agents/${agentId}/page` && path !== `/api/agents/${agentId}/page/live`
+        && /\/(page|skills|triggers|specialists|trigger-sources|todo-items)(\/|$)/.test(path)
+    }
     page.on('request', request => {
       const path = new URL(request.url()).pathname
       if (path.startsWith('/api/')) allCalls.push(path)
       if (request.method() === 'GET' && path.startsWith(`/api/agents/${agentId}/`)
         && !path.endsWith('/page/live')) pageCalls.push(path)
-      if (request.method() === 'GET' && path.startsWith(`/api/agents/${agentId}/`)
-        && path !== `/api/agents/${agentId}/page` && path !== `/api/agents/${agentId}/page/live`
-        && /\/(page|skills|triggers|specialists|trigger-sources|todo-items)(\/|$)/.test(path)) calls.push(path)
+      if (isTabRead(request)) calls.push(path)
     })
     const choose = async name => {
       const tab = page.getByRole('tab', { name, exact: true }).filter({ visible: true })
@@ -77,7 +81,12 @@ try {
     await screenshot('skills')
     for (const [tab, name] of [['Triggers', 'triggers'], ['Sub-agents', 'sub-agents'], ['To-dos', 'todos']]) {
       calls.length = 0
+      // A tab's code loads on first open, behind a Suspense skeleton, and its read starts once it mounts:
+      // count after that read, and long enough after it for a repeated read to show.
+      const read = page.waitForRequest(isTabRead, { timeout: 30_000 }).catch(() => null)
       await choose(tab)
+      await read
+      await page.waitForTimeout(500)
       row[name] = calls.length
       await screenshot(name)
     }

@@ -51,7 +51,7 @@ export const createOnboardingFixtures = ({ google = false, failGoogleStart = fal
   let script = []
 
   const me = {
-    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
     context: {
       bootstrapMode: false,
       channelId: null,

@@ -186,7 +186,7 @@ const Fixture = () => (
 
 // The signed-in person as the session describes them: the newsletter reads its team's name from here.
 const me = {
-  auth: { providerType: 'local' },
+  auth: { providerType: 'local-bootstrap' },
   context: { organizationId: 'org', teamId: TEAM.id },
   memberships: [{
     organizationId: 'org', organizationName: 'Acme',

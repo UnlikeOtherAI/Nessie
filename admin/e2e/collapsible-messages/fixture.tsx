@@ -11,6 +11,9 @@ import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSes
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import '../../src/styles.css'
 
+/** The signed-in viewer; the runner's session names the same person. */
+const VIEWER = '61000000-0000-4000-8000-000000000004'
+
 /**
  * A conversation that loads with a long story as its newest message, then a
  * second story that arrives while the viewer watches, then a reply, then the
@@ -35,7 +38,7 @@ const message = (id: string, role: 'user' | 'assistant', content: string, minute
   id,
   role,
   threadId: 'collapsible-fixture',
-  userId: role === 'user' ? 'viewer' : undefined,
+  userId: role === 'user' ? VIEWER : undefined,
 } as ThreadMessageRecord)
 
 const initial = [
@@ -71,7 +74,7 @@ const Feed = () => {
           isExternalAgentConversation={false}
           meAvatar={{}}
           meDisplayName="Viewer"
-          meUserId="viewer"
+          meUserId={VIEWER}
           message={entry}
           folded={index < messages.length - 1}
           onAddReaction={() => undefined}

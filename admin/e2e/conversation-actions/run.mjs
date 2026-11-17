@@ -6,8 +6,17 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 
 const directory = resolve(REPO_ROOT, 'e2e/screenshots/conversation-actions')
+const VIEWER = '62000000-0000-4000-8000-000000000004'
+const me = {
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
+  context: { bootstrapMode: false, channelId: null, organizationId: '62000000-0000-4000-8000-000000000001',
+    projectId: '62000000-0000-4000-8000-000000000002', teamId: '62000000-0000-4000-8000-000000000003' },
+  session: { issuedAt: '2026-10-12T00:00:00Z', sessionId: 'session' },
+  user: { id: VIEWER, displayName: 'Viewer', email: 'viewer@example.test', roleIds: ['member'] },
+}
 await mkdir(directory, { recursive: true })
 const mixedCases = JSON.parse(await readFile(new URL('./mixed-cases.json', import.meta.url)))
 const admin = await startAdmin({ reuseExisting: false })
@@ -37,12 +46,8 @@ try {
           return route.fulfill({ json: { data: { run: { id: 'recovered-run', taskId: 'recovered-task',
             restartOfRunId: 'service-recovery-run', status: 'pending' } } } })
         }
-        if (path === '/api/auth/me') return route.fulfill({ json: { data: {
-          auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
-          context: { bootstrapMode: false, channelId: null, organizationId: 'org', projectId: null, teamId: null },
-          session: { issuedAt: '2026-10-12T00:00:00Z', sessionId: 'session' },
-          user: { id: 'viewer', displayName: 'Viewer', email: 'viewer@example.test', roleIds: ['member'] },
-        } } })
+        if (path === '/api/auth/me') return route.fulfill({ json: { data: me } })
+        if (path === '/api/shell/boot') return route.fulfill({ json: { data: shellBootFixture(me) } })
         if (path === '/api/projects') return route.fulfill({ json: { data: [] } })
         errors.push(`Unexpected request ${path}`)
         return route.fulfill({ status: 404, json: {} })

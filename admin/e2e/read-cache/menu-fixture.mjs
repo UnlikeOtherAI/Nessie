@@ -67,7 +67,7 @@ export const menuSavedReadFixture = () => {
     const path = url.pathname
     calls.push(path)
     if (user && path === '/api/auth/me') return route.fulfill({ json: { data: {
-      auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+      auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
       context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.project, teamId: ids.team },
       session: { issuedAt: at, sessionId: uuid(990) },
       user: { id: user, displayName: 'Another reader', email: 'another@example.test',
@@ -82,7 +82,8 @@ export const menuSavedReadFixture = () => {
     if (path === `/api/dm/${sidebar.personId}` && route.request().method() === 'POST') {
       return json(ChannelRecordSchema.parse(navigationChannels.find((channel) => channel.id === sidebar.personDmId)))
     }
-    if (path === '/api/users' && userStatus !== 200) return route.fulfill({ status: userStatus,
+    const people = path === '/api/users' || path === '/api/users/display'
+    if (people && userStatus !== 200) return route.fulfill({ status: userStatus,
       json: { error: { code: 'FORBIDDEN', message: 'Directory access refused' } } })
     for (const channel of navigationChannels) {
       if (path === `/api/channels/${channel.id}`) return json(ChannelDirectoryEntrySchema.parse({

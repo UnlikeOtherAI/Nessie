@@ -117,6 +117,8 @@ const client = {
     } }
     if (path === '/api/agents' || path.startsWith('/api/agents?')) return agents
     if (path === '/api/executors' || path.startsWith('/api/executors?')) return computers
+    // None of these computers keeps the reader's documents in step.
+    if (path === '/api/executors/folder-sync') return { computers: [] }
     if (path.startsWith('/api/teams')) return Array.from({ length: count }, (_, i) => ({ id: id(i), name: `Team ${i + 1}`, memberCount: i + 1 }))
     if (path.startsWith('/api/statuses')) return [{ id: id(0), label: 'Working', emoji: '💼', activeNow: false, isActive: false, schedules: [] }]
     return []
@@ -141,7 +143,7 @@ const client = {
   },
 } as unknown as ApiClient
 const session = { token: null, me: {
-  auth: { providerType: 'local' }, context: { organizationId: id(999), teamId: id(998) }, memberships: [],
+  auth: { providerType: 'local-bootstrap' }, context: { organizationId: id(999), teamId: id(998) }, memberships: [],
   user: { id: id(900), displayName: 'Fixture reader', roleIds: ['owner'] },
 } } as never
 const query = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })

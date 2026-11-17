@@ -42,7 +42,7 @@ window.fetch = async (input) => {
       context: {
         bootstrapMode: false,
         organizationId: '70000000-0000-4000-8000-000000000001',
-        projectId: null,
+        projectId: '70000000-0000-4000-8000-000000000009',
         teamId: '70000000-0000-4000-8000-000000000002',
       },
       session: { issuedAt: '2026-10-05T00:00:00.000Z', sessionId: 'tool-feedback-e2e' },

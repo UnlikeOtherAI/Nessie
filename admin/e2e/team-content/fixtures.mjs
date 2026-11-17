@@ -17,7 +17,7 @@ export const createTeamContentFixture = () => {
   const switches = []
   const token = (team) => `team-content-${team.name}`
   const me = (team) => ({
-    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
     context: { bootstrapMode: false, organizationId: ids.org, projectId: team.projectId, teamId: team.id },
     session: { issuedAt: timestamp, expiresAt: '2050-01-01T00:00:00.000Z', sessionId: uuid(9) },
     user: {

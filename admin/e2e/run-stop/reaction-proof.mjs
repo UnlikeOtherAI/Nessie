@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 
 const THREAD = '50000000-0000-4000-8000-000000000001'
 const ROOT = '50000000-0000-4000-8000-000000000002'
@@ -13,8 +14,9 @@ const T0 = '2026-09-27T11:55:29.463Z'
 const root = { id: ROOT, threadId: THREAD, content: 'try again', role: 'user', createdAt: T0, reactions: [] }
 const reply = { ...root, id: REPLY, rootMessageId: ROOT, content: 'a také tady' }
 const me = {
-  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
-  context: { bootstrapMode: false, channelId: null, organizationId: AGENT, projectId: null, teamId: null },
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
+  context: { bootstrapMode: false, channelId: null, organizationId: AGENT,
+    projectId: '50000000-0000-4000-8000-0000000000a1', teamId: '50000000-0000-4000-8000-0000000000a2' },
   session: { issuedAt: T0, sessionId: THREAD },
   user: { id: ROOT, displayName: 'Viewer', email: 'viewer@example.test', roleIds: ['member'] },
 }
@@ -47,6 +49,7 @@ export const verifyReactionFeedback = async (browser) => {
     await context.route('**/api/**', async (route) => {
       const url = new URL(route.request().url())
       if (url.pathname === '/api/auth/me') return route.fulfill({ json: { data: me } })
+      if (url.pathname === '/api/shell/boot') return route.fulfill({ json: { data: shellBootFixture(me) } })
       if (url.pathname === '/api/projects') return route.fulfill({ json: { data: [] } })
       if (url.pathname.endsWith('/thinking')) {
         const data = url.pathname.includes('/runs/')

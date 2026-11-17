@@ -8,6 +8,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { AppSetupCardView } from '../../src/components/features/channels/AppSetupCard'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
+import type { MeResponse } from '@nessie/schemas'
 
 /**
  * The app connection card for an app that signs in with its own client — Xero
@@ -86,17 +88,21 @@ const cases: Array<[string, AppSetupCardPresenter]> = [
 // in the way the other connection-card fixtures are: a planted token and one
 // answer for the session read.
 window.localStorage.setItem('nessie.admin.token', 'finance-cards-connect')
-window.fetch = async () => Response.json({ data: {
+// Every read here is the session read, and the shell starts from boot, which carries the same session.
+const session = {
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
   context: {
-    bootstrapMode: false, organizationId: '44444444-4444-4444-8444-444444444444', projectId: null, teamId: null,
+    bootstrapMode: false, organizationId: '44444444-4444-4444-8444-444444444444',
+    projectId: '44444444-4444-4444-8444-4444444444a1', teamId: '44444444-4444-4444-8444-4444444444a2',
   },
   session: { issuedAt: '2026-10-05T00:00:00.000Z', sessionId: 'finance-cards-connect' },
   user: {
     displayName: 'Ondrej Rafaj', email: 'fixture@example.test', id: '55555555-5555-4555-8555-555555555555',
     roleIds: ['member'], superAdmin: false,
   },
-} })
+} as unknown as MeResponse
+window.fetch = async (input) => Response.json({ data: new URL(input instanceof Request ? input.url : String(input),
+  window.location.origin).pathname === '/api/shell/boot' ? shellBootFixture(session) : session })
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const apiClient = { get: async () => null, post: async () => ({ ok: true }) } as unknown as ApiClient
 

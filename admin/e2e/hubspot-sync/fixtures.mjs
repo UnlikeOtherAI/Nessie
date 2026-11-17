@@ -173,7 +173,7 @@ export const createSyncFixture = (input = {}) => {
       calls.push({ pathname, method, body: request.postData(), search: url.search })
     if (pathname === '/api/auth/me')
       return json(route, {
-        auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+        auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
         context: {
           bootstrapMode: false,
           channelId: null,

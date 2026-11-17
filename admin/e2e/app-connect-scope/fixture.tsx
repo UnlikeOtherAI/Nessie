@@ -11,7 +11,7 @@ import type { ApiClient } from '@nessie/client-core'
 import { BrowserRouter } from 'react-router-dom'
 import { requestUrl } from '../support/request-url'
 import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
-import { makeMe } from '../live-entitlements/data'
+import type { MeResponse } from '@nessie/schemas'
 
 import { AppAgentAccessList } from '../../src/components/features/apps/AppAgentAccessList'
 import { IntegrationsShelf } from '../../src/components/features/apps/IntegrationsShelf'
@@ -211,16 +211,19 @@ Object.assign(window, {
     calls, failConnectCode: null, failPolicyPatchAt: null, policyCalls, refreshFailure: null,
   },
 })
+const session = {
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' as const },
+  context: { bootstrapMode: false, organizationId: '77777777-7777-4777-8777-777777777777',
+    projectId: '77777777-7777-4777-8777-7777777777a1', teamId: '77777777-7777-4777-8777-7777777777a2' },
+  session: { issuedAt: '2026-09-09T00:00:00.000Z', sessionId: 'app-connect-scope-e2e' },
+  user: { displayName: 'Fixture owner', email: 'fixture@example.test', id: '88888888-8888-4888-8888-888888888888',
+    roleIds: ['owner'], superAdmin: false },
+} as unknown as MeResponse
 window.localStorage.setItem('nessie.admin.token', 'app-connect-scope-e2e')
 window.fetch = async (input) => {
   const url = new URL(requestUrl(input), window.location.origin)
-  if (url.pathname === '/api/shell/boot') return Response.json({ data: shellBootFixture(makeMe()) })
-  if (url.pathname === '/api/auth/me') return Response.json({ data: {
-    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
-    context: { bootstrapMode: false, organizationId: '77777777-7777-4777-8777-777777777777', projectId: null, teamId: null },
-    session: { issuedAt: '2026-09-09T00:00:00.000Z', sessionId: 'app-connect-scope-e2e' },
-    user: { displayName: 'Fixture owner', email: 'fixture@example.test', id: '88888888-8888-4888-8888-888888888888', roleIds: ['owner'], superAdmin: false },
-  } })
+  if (url.pathname === '/api/shell/boot') return Response.json({ data: shellBootFixture(session) })
+  if (url.pathname === '/api/auth/me') return Response.json({ data: session })
   return Response.json({ data: [] })
 }
 

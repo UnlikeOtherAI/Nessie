@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 
 /**
  * A local program's screenshots, where a person reads the call that took them.
@@ -126,13 +127,13 @@ const pagedEmpty = { data: [], meta: { hasMore: false, nextCursor: null } }
 // clears the query cache under the page, which is not what a person sees.
 const TOKEN = 'tool-screenshots-fixture'
 const me = {
-  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
   context: {
     bootstrapMode: false,
     channelId: null,
     organizationId: '50000000-0000-4000-8000-000000000020',
-    projectId: null,
-    teamId: null,
+    projectId: '50000000-0000-4000-8000-0000000000f1',
+    teamId: '50000000-0000-4000-8000-0000000000f2',
   },
   session: { issuedAt: T0, sessionId: '50000000-0000-4000-8000-000000000021' },
   user: {
@@ -156,6 +157,7 @@ const openCase = async (browser, surface, contextOptions) => {
       return route.fulfill({ json: { error: { code: 'UNAUTHORIZED', message: 'Signed out' } }, status: 401 })
     }
     if (path === '/api/auth/me') return route.fulfill({ json: { data: me } })
+    if (path === '/api/shell/boot') return route.fulfill({ json: { data: shellBootFixture(me) } })
     if (request.method() !== 'GET') {
       state.unexpected.push(`${request.method()} ${path}`)
       return route.fulfill({ json: { error: { code: 'NOT_FOUND', message: 'Not in this fixture' } }, status: 404 })

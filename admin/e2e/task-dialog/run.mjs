@@ -6,6 +6,7 @@ import { deflateSync } from 'node:zlib'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 import { runChecklistProofs } from './checklist-run.mjs'
 import { runDetailsProofs } from './details-run.mjs'
 import { runEpicProofs } from './epics-run.mjs'
@@ -92,8 +93,9 @@ const REMOVED_ID = '40000000-0000-4000-8000-000000000005'
 // The settings scenario stores a token so the session restores as an owner;
 // every other scenario has none and stays signed out, as it always has.
 const me = {
-  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
-  context: { bootstrapMode: false, channelId: null, organizationId: '10000000-0000-4000-8000-000000000001', projectId: null, teamId: null },
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
+  context: { bootstrapMode: false, channelId: null, organizationId: '10000000-0000-4000-8000-000000000001',
+    projectId: '10000000-0000-4000-8000-0000000000a1', teamId: '10000000-0000-4000-8000-0000000000a2' },
   session: { issuedAt: '2026-09-20T09:00:00.000Z', sessionId: '90000000-0000-4000-8000-000000000001' },
   user: { displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON, roleIds: ['owner'] },
 }
@@ -102,11 +104,12 @@ const me = {
 const routeBytes = async (context) => {
   await context.route('**/api/**', async (route) => {
     const url = new URL(route.request().url())
-    if (url.pathname === '/api/auth/me') {
+    if (url.pathname === '/api/auth/me' || url.pathname === '/api/shell/boot') {
+      const data = url.pathname === '/api/shell/boot' ? shellBootFixture(me) : me
       if (!route.request().headers().authorization) {
         await route.fulfill({ body: '{"error":{"message":"signed out"}}', contentType: 'application/json', status: 401 })
       } else {
-        await route.fulfill({ body: JSON.stringify({ data: me }), contentType: 'application/json', status: 200 })
+        await route.fulfill({ body: JSON.stringify({ data }), contentType: 'application/json', status: 200 })
       }
       return
     }

@@ -95,7 +95,7 @@ export const createEmailAddressFixtures = ({ admin = true, native = false } = {}
   })
 
   const member = {
-    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
     context: {
       bootstrapMode: false,
       channelId: null,

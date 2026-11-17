@@ -10,7 +10,7 @@ const messages: ThreadMessageRecord[] = ['first', 'second'].map((id) => ({
   id,
   role: 'user',
   threadId: 'message-actions-fixture',
-  userId: 'viewer',
+  userId: '63000000-0000-4000-8000-000000000004',
 }))
 
 // The actual row and its action buttons, with one shared active message just
@@ -33,7 +33,7 @@ export const MessageActionsFixture = () => {
           isExternalAgentConversation={false}
           meAvatar={{}}
           meDisplayName="Viewer"
-          meUserId="viewer"
+          meUserId="63000000-0000-4000-8000-000000000004"
           message={message}
           onAddReaction={(_id, emoji) => setLastAction(emoji)}
           onCancelEdit={() => undefined}

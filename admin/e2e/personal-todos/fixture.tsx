@@ -210,10 +210,11 @@ const newTodo = (body: Record<string, unknown>): Todo => {
 }
 
 const hostedModel = { displayName: 'Fixture model', model: 'fixture-model', provider: 'openai',
-  providerDisplayName: 'OpenAI', source: 'ledger' }
+  providerDisplayName: 'OpenAI', source: 'ledger' as const }
 
+// About shows the selected model from the page read; the catalogue loads only when the picker opens.
 const pageMembers = () => ({ documents: { space: null, coreDocuments: [] },
-  funding: { current: null, version: null, canRevoke: false, options: [] } })
+  funding: { current: null, displayModel: hostedModel, version: null, canRevoke: false, options: [] } })
 const client = {
   get: async (path: string) => {
     requests.push(`GET ${path}`)
@@ -372,7 +373,7 @@ const session = { me: {
   user: { id: userId, email: 'todo-fixture@example.test', displayName: 'Todo Fixture', roleIds: persona === 'admin' ? ['owner'] : ['member'] },
   context: { organizationId, projectId: makeUuid(950), teamId: makeUuid(951), channelId: null, bootstrapMode: false },
   session: { sessionId: 'todo-fixture-session', issuedAt: time },
-  auth: { providerId: 'fixture', providerType: 'local', autoRedirectToSso: false },
+  auth: { providerId: 'fixture', providerType: 'local-bootstrap', autoRedirectToSso: false },
 } } as unknown as AuthSessionContextValue
 activateTeamContent({ apiOrigin: location.origin, userId, organizationId, teamId: makeUuid(951) })
 await initializeLocalization()

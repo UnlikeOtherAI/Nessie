@@ -11,7 +11,23 @@
 // It never replaces an answer. A fixture or a real API that answers boot (its data, an
 // auth/admission/rate-limit refusal, or a fault in the API's error envelope) is passed through
 // untouched, so a suite that measures boot still measures the real one.
+//
+// Boot is validated by the client, which the reads it replaced were not. A composed member that
+// does not match its wire schema takes `shellBootFixture`'s value, as a member the fixture never
+// answered does; an account that does not match is reported here and fails the start, so the
+// suite says what is wrong with its fixture instead of waiting on a blank page.
 import { shellBootFixture } from '../shell-boot-fixture.mjs'
+
+// A fixture run against workspace sources has no built schemas package: compose without the check.
+let ShellBootSchema = null
+try { ({ ShellBootSchema } = await import('@nessie/schemas')) } catch { /* Sources only. */ }
+
+const problemsOf = (boot) => {
+  const parsed = ShellBootSchema?.safeParse(boot)
+  if (!parsed || parsed.success) return []
+  return parsed.error.issues.map(issue => ({ member: String(issue.path[0] ?? ''),
+    message: `${issue.path.join('.')}: ${issue.message}` }))
+}
 
 const HELD = {
   status: 402, code: 'BILLING_ACCESS_REQUIRED',
@@ -90,6 +106,14 @@ const compose = (held, defaults) => {
       for (const member of ['themes', 'tenantTeam', 'siteAgentPilot']) { delete boot[member]; refusals[member] = held }
     }
     if (Object.keys(refusals).length > 0) boot.refusals = refusals
+    const invalid = await window.__shellBootProblems?.(boot) ?? []
+    const account = invalid.filter(problem => problem.member === 'me')
+    if (account.length > 0) {
+      return json(500, { error: { code: 'INVALID_FIXTURE_SESSION',
+        message: account.map(problem => problem.message).join('; ') } })
+    }
+    const fallback = defaults(me.data, {})
+    for (const { member } of invalid) if (member in fallback) boot[member] = fallback[member]
     return json(200, { data: boot })
   }
 }
@@ -97,7 +121,20 @@ const compose = (held, defaults) => {
 const SCRIPT = `(${compose.toString()})(${JSON.stringify(HELD)}, ${shellBootFixture.toString()})`
 
 /** For a suite that opens its own context instead of going through `launchBrowser`. */
-export const composeShellBoot = async (context) => { await context.addInitScript({ content: SCRIPT }) }
+const composed = new WeakSet()
+export const composeShellBoot = async (context) => {
+  if (composed.has(context)) return
+  composed.add(context)
+  await context.exposeFunction('__shellBootProblems', (boot) => {
+    const problems = problemsOf(boot)
+    const account = problems.filter(problem => problem.member === 'me').map(problem => problem.message)
+    if (account.length > 0) {
+      console.error(`[shell boot] this fixture's /api/auth/me is not a valid session: ${account.join('; ')}`)
+    }
+    return problems
+  })
+  await context.addInitScript({ content: SCRIPT })
+}
 
 /** Every context this browser opens composes boot for a fixture that does not answer it. */
 export const withShellBoot = (browser) => {

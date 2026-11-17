@@ -1,3 +1,5 @@
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
+
 // HTTP boundary fixture for the connected-source UI. It deliberately uses the
 // real router and React Query facades, while provider sync itself stays an API
 // contract concern. The names make an accidental KiloMayo fixture impossible.
@@ -18,6 +20,7 @@ export const ids = {
   watcher: 'abababab-abab-4bab-8bab-abababababab',
   watcherAgent: 'efefefef-efef-4fef-8fef-efefefefefef',
   watcherOther: 'cdcdcdcd-cdcd-4dcd-8dcd-cdcdcdcdcdcd',
+  team: 'dededede-dede-4ede-8ede-dededededede',
 }
 
 export const sourceName = 'UnlikeOtherAI QA Linear product delivery'
@@ -73,10 +76,10 @@ export const createConnectedBoardSourceFixtures = () => {
     states: [{ id: 'triage', name: 'Triage' }, { id: 'started', name: 'Started' }],
   }
   const me = {
-    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
     context: {
       bootstrapMode: false, channelId: null, organizationId: ids.organization,
-      projectId: ids.project, teamId: null,
+      projectId: ids.project, teamId: ids.team,
     },
     session: { issuedAt: now, sessionId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' },
     user: { displayName: 'Alex Example', email: 'alex@example.test', id: ids.user, roleIds: ['owner'] },
@@ -128,6 +131,7 @@ export const createConnectedBoardSourceFixtures = () => {
     const shellResponse = shell(pathname)
 
     if (pathname === '/api/auth/me') return json(me)
+    if (pathname === '/api/shell/boot') return json(shellBootFixture(me))
     if (pathname === '/api/auth/providers') return json([])
     if (pathname === '/api/organizations/current') return json(null)
     if (pathname === '/api/presence/heartbeat' || pathname === '/api/push-surfaces/heartbeat') return json({})

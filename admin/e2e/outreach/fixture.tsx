@@ -118,7 +118,7 @@ const Fixture = () => (
 )
 
 const me = {
-  auth: { providerType: 'local' },
+  auth: { providerType: 'local-bootstrap' },
   user: { id: id('2', 1), displayName: 'Alex Example', roleIds: [] },
   context: { organizationId: 'org', teamId: TEAM.id },
   memberships: [{ organizationId: 'org', organizationName: 'Acme', projects: [{ projectId: 'project',

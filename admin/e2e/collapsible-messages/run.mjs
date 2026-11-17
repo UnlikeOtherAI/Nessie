@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 
 /**
  * The newest message in a conversation never folds, nothing collapses while it
@@ -28,11 +29,13 @@ const whole = async (page, id, why) => {
   assert.equal(await page.locator(`#msg-${id}`).getByRole('button', { name: 'Show all' }).count(), 0, why)
 }
 
+const VIEWER = '61000000-0000-4000-8000-000000000004'
 const me = {
-  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
-  context: { bootstrapMode: false, channelId: null, organizationId: 'org', projectId: null, teamId: null },
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
+  context: { bootstrapMode: false, channelId: null, organizationId: '61000000-0000-4000-8000-000000000001',
+    projectId: '61000000-0000-4000-8000-000000000002', teamId: '61000000-0000-4000-8000-000000000003' },
   session: { issuedAt: '2026-10-12T12:00:00Z', sessionId: 'session' },
-  user: { id: 'viewer', displayName: 'Viewer', email: 'viewer@example.test', roleIds: ['member'] },
+  user: { id: VIEWER, displayName: 'Viewer', email: 'viewer@example.test', roleIds: ['member'] },
 }
 
 const openFixture = async (browser, width, options = {}) => {
@@ -45,6 +48,7 @@ const openFixture = async (browser, width, options = {}) => {
   await context.route('**/api/**', (route) => {
     const path = new URL(route.request().url()).pathname
     if (path === '/api/auth/me') return route.fulfill({ json: { data: me } })
+    if (path === '/api/shell/boot') return route.fulfill({ json: { data: shellBootFixture(me) } })
     return route.fulfill({ status: 404, json: {} })
   })
   const page = await context.newPage()

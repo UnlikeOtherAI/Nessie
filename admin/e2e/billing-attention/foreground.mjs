@@ -161,7 +161,7 @@ export const runForegroundBillingAttention = async () => {
     assert.equal(active.counts.credits, beforeOffline, 'offline browser pauses billing refresh')
     await active.context.setOffline(false)
 
-    const local = await openFixture(browser, { providerType: 'local', fakeClock: true })
+    const local = await openFixture(browser, { providerType: 'local-bootstrap', fakeClock: true })
     contexts.push(local.context)
     await pauseClock(local.page)
     // The run-cap editor can read capability once; attention must never poll

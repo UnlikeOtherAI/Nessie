@@ -126,6 +126,7 @@ const get = async (path: string): Promise<unknown> => {
       nameManagedExternally: false,
       role: 'owner',
       stripImageMetadata: false,
+      theme: null,
     }
     case `/api/agents/${AGENT_ID}/page`: return { record: state.agent,
       documents: { space: null, coreDocuments: [] },
@@ -162,6 +163,9 @@ const get = async (path: string): Promise<unknown> => {
     }
     // The shell's own reads, which these screens do not draw from.
     case '/api/agents/availability': return {}
+    case '/api/agents/identities': return []
+    // Hired recruits keep a setup list; this agent is not one, which is what the API answers then.
+    case `/api/recruits/agents/${AGENT_ID}/setup`: return { items: [], recruitKey: null }
     case '/api/agents': {
       if (state.deleted) return []
       if (params.get('scenario') !== 'list') return []
