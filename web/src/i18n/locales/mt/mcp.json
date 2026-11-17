@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Konnetturi uffiċjali",
-    "intro": "Nessie toffri konnetturi uffiċjali għal xi servizzi. Sibhom u mmaniġġjahom f'<strong>Apps</strong>; dawn il-passi jkopru Odoo u Google Analytics.",
+    "intro": "Nessie jipprovdi konnetturi uffiċjali għal xi servizzi. Tista’ ssibhom u timmaniġġjahom f’<strong>Apps</strong>; dawn il-passi jkopru Odoo, Google Analytics, Brave Search u Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Qabbad kont ta' Odoo biex aġent ikun jista' jaqra rekords bħal kuntatti, prodotti u ordnijiet tal-bejgħ. Il-konnessjoni hija għall-qari biss u l-aċċess isegwi l-permessi tal-kont ta' Odoo.",
@@ -159,6 +159,30 @@
         "Wara li Nessie tivverifika l-konnessjoni, din tkun lesta għall-udjenza li għażilt."
       ],
       "goodToKnow": "Il-konnessjoni ma tistax tbiddel is-settings jew id-dejta ta' Analytics. F'<strong>Accounts</strong> tista' ġġedded l-aċċess jew tiskonnettja. Konnessjoni personali hija disponibbli għall-aġenti fit-tħaddim tiegħek sakemm ma jiġix miċħud l-aċċess. Għal konnessjoni ta' proġett jew kanal, agħti aċċess lil kull aġent f'<strong>Agents with access</strong>. Konnessjoni ta' proġett jew kanal ma taqsamx id-dħul tiegħek f'Google; kull persuna li t-tħaddim tagħha jużaha trid tqabbad il-kont Google tagħha stess."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Qabbad ċavetta tal-API ta’ Brave Search biex aġent ikun jista’ jfittex fuq il-web, fl-aħbarijiet u fl-immaġini. Il-konnessjoni taqra biss riżultati tat-tiftix.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex Brave Search. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "Oħloq ċavetta tal-API fid-dashboard ta’ Brave Search API. Kull tfittxija, inkluża l-verifika tal-konnessjoni, tingħadd fil-pjan tiegħek ta’ Brave.",
+      "steps": [
+        "Agħżel <strong>Add the key</strong>.",
+        "Waħħal iċ-ċavetta f’<strong>API key or token</strong>. Għal konnessjoni ta’ proġett jew kanal, agħżel <strong>Shared key</strong> biex l-aġenti b’aċċess ikunu jistgħu jużawha. <strong>Personal key</strong> taħdem biss f’eżekuzzjonijiet li jaġixxu f’ismek. Agħżel <strong>Save key</strong>.",
+        "Nessie jiċċekkja ċ-ċavetta b’talba waħda lil Brave Search. Meta l-verifika tirnexxi, il-konnessjoni tkun lesta għall-udjenza li għażilt."
+      ],
+      "goodToKnow": "Daħħal iċ-ċavetta biss fil-formola moħbija, qatt f’konversazzjoni. Konnessjoni personali tista’ tintuża fil-konversazzjonijiet tiegħek mill-aġenti li titkellem magħhom, sakemm ma jkunx ġie miċħud l-aċċess. Konnessjoni ta’ proġett jew kanal tista’ tintuża biss mill-aġenti li jaħdmu hemm, wara li jingħataw aċċess f’<strong>Agents with access</strong>. F’<strong>Accounts</strong>, tista’ terġa’ tqabbad, taġġorna jew taqta’ l-kont."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Qabbad bot ta’ Discord biex aġent ikun jista’ jelenka s-servers u l-kanali li jara l-bot, jaqra messaġġi riċenti u jippubblika messaġġi bħala l-bot.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex Discord. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "Fid-Discord Developer Portal, oħloq applikazzjoni b’bot u kkopja t-token tal-bot. Stieden il-bot fis-server tiegħek b’permess biex jara l-kanali, jaqra l-istorja tal-messaġġi u jibgħat messaġġi. Biex jaqra t-test tal-messaġġi, ixgħel il-Message Content intent tal-bot.",
+      "steps": [
+        "Agħżel <strong>Add the key</strong>.",
+        "Waħħal iċ-ċavetta f’<strong>API key or token</strong>. Għal konnessjoni ta’ proġett jew kanal, agħżel <strong>Shared key</strong> biex l-aġenti b’aċċess ikunu jistgħu jużawha. <strong>Personal key</strong> taħdem biss f’eżekuzzjonijiet li jaġixxu f’ismek. Agħżel <strong>Save key</strong>.",
+        "Nessie jiċċekkja ċ-ċavetta b’talba waħda lil Discord. Meta l-verifika tirnexxi, il-konnessjoni tkun lesta għall-udjenza li għażilt."
+      ],
+      "goodToKnow": "Qabel ma jippubblika messaġġ, l-aġent jistaqsik fil-konversazzjoni, u l-messaġġ jiġi ppubblikat biss wara li tapprovah. Dan japplika irrispettivament mis-settings tal-approvazzjoni tal-aġent innifsu. Daħħal iċ-ċavetta biss fil-formola moħbija, qatt f’konversazzjoni. Konnessjoni personali tista’ tintuża fil-konversazzjonijiet tiegħek mill-aġenti li titkellem magħhom, sakemm ma jkunx ġie miċħud l-aċċess. Konnessjoni ta’ proġett jew kanal tista’ tintuża biss mill-aġenti li jaħdmu hemm, wara li jingħataw aċċess f’<strong>Agents with access</strong>. F’<strong>Accounts</strong>, tista’ terġa’ tqabbad, taġġorna jew taqta’ l-kont."
     }
   }
 }

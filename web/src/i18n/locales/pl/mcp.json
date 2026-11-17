@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficjalne łączniki",
-    "intro": "Nessie udostępnia oficjalne łączniki do niektórych usług. Znajdziesz je i ustawisz w <strong>Apps</strong>; te instrukcje dotyczą Odoo i Google Analytics.",
+    "intro": "Nessie udostępnia oficjalne konektory do niektórych usług. Znajdziesz je i zarządzisz nimi w <strong>Apps</strong>; te kroki dotyczą Odoo, Google Analytics, Brave Search i Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Połącz konto Odoo, aby agent mógł odczytywać rekordy, takie jak kontakty, produkty i zamówienia sprzedaży. Połączenie działa tylko do odczytu, a dostęp zależy od uprawnień konta Odoo.",
@@ -159,6 +159,30 @@
         "Po sprawdzeniu połączenia przez Nessie będzie ono gotowe dla wybranego odbiorcy."
       ],
       "goodToKnow": "Połączenie nie może zmieniać ustawień ani danych Analytics. W <strong>Accounts</strong> możesz odświeżyć dostęp lub rozłączyć konto. Połączenie osobiste jest dostępne dla agentów w Twoich uruchomieniach, o ile nie odmówiono dostępu. W przypadku połączenia projektu lub kanału przyznaj dostęp każdemu agentowi w sekcji <strong>Agents with access</strong>. Połączenie projektu lub kanału nie udostępnia Twojego logowania Google; każda osoba, której uruchomienia z niego korzystają, musi połączyć własne konto Google."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Połącz klucz API Brave Search, aby agent mógł wyszukiwać w sieci, w wiadomościach i w obrazach. Połączenie tylko odczytuje wyniki wyszukiwania.",
+      "where": "Otwórz <strong>Apps</strong>, wybierz <strong>Public store</strong> i wyszukaj Brave Search. Otwórz aplikację, a potem wybierz <strong>Connect for you</strong> lub <strong>Connect for a project or channel</strong>.",
+      "before": "Utwórz klucz API w panelu Brave Search API. Każde wyszukiwanie, także sprawdzenie połączenia, wlicza się do Twojego planu Brave.",
+      "steps": [
+        "Wybierz <strong>Add the key</strong>.",
+        "Wklej klucz w polu <strong>API key or token</strong>. Przy połączeniu projektu lub kanału wybierz <strong>Shared key</strong>, aby mogli z niego korzystać agenci z dostępem. <strong>Personal key</strong> działa tylko w uruchomieniach wykonywanych w Twoim imieniu. Wybierz <strong>Save key</strong>.",
+        "Nessie sprawdza klucz jednym żądaniem do Brave Search. Gdy sprawdzenie się powiedzie, połączenie jest gotowe dla wybranych odbiorców."
+      ],
+      "goodToKnow": "Wpisuj klucz tylko w zamaskowanym formularzu, nigdy w rozmowie. Z połączenia osobistego mogą w Twoich rozmowach korzystać agenci, z którymi rozmawiasz, chyba że odmówiono im dostępu. Z połączenia projektu lub kanału mogą korzystać tylko agenci, którzy tam pracują, po przyznaniu im dostępu w <strong>Agents with access</strong>. W <strong>Accounts</strong> możesz ponownie połączyć, odświeżyć lub odłączyć konto."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Połącz bota Discord, aby agent mógł wyświetlać listę serwerów i kanałów widocznych dla bota, czytać ostatnie wiadomości i publikować wiadomości jako bot.",
+      "where": "Otwórz <strong>Apps</strong>, wybierz <strong>Public store</strong> i wyszukaj Discord. Otwórz aplikację, a potem wybierz <strong>Connect for you</strong> lub <strong>Connect for a project or channel</strong>.",
+      "before": "W Discord Developer Portal utwórz aplikację z botem i skopiuj token bota. Zaproś bota na swój serwer z uprawnieniami do wyświetlania kanałów, czytania historii wiadomości i wysyłania wiadomości. Aby bot mógł czytać treść wiadomości, włącz jego Message Content intent.",
+      "steps": [
+        "Wybierz <strong>Add the key</strong>.",
+        "Wklej klucz w polu <strong>API key or token</strong>. Przy połączeniu projektu lub kanału wybierz <strong>Shared key</strong>, aby mogli z niego korzystać agenci z dostępem. <strong>Personal key</strong> działa tylko w uruchomieniach wykonywanych w Twoim imieniu. Wybierz <strong>Save key</strong>.",
+        "Nessie sprawdza klucz jednym żądaniem do Discord. Gdy sprawdzenie się powiedzie, połączenie jest gotowe dla wybranych odbiorców."
+      ],
+      "goodToKnow": "Zanim agent opublikuje wiadomość, pyta Cię w rozmowie, a wiadomość zostaje opublikowana dopiero po Twojej akceptacji. Obowiązuje to niezależnie od ustawień akceptacji samego agenta. Wpisuj klucz tylko w zamaskowanym formularzu, nigdy w rozmowie. Z połączenia osobistego mogą w Twoich rozmowach korzystać agenci, z którymi rozmawiasz, chyba że odmówiono im dostępu. Z połączenia projektu lub kanału mogą korzystać tylko agenci, którzy tam pracują, po przyznaniu im dostępu w <strong>Agents with access</strong>. W <strong>Accounts</strong> możesz ponownie połączyć, odświeżyć lub odłączyć konto."
     }
   }
 }

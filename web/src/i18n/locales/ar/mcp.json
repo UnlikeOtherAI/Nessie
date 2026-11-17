@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "الموصّلات الرسمية",
-    "intro": "توفر Nessie موصّلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتشرح هذه الخطوات Odoo وGoogle Analytics.",
+    "intro": "توفّر Nessie موصلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتغطي هذه الخطوات Odoo وGoogle Analytics وBrave Search وDiscord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "اربط حساب Odoo لكي يتمكن الوكيل من قراءة سجلات مثل جهات الاتصال والمنتجات وأوامر البيع. الاتصال للقراءة فقط، ويخضع الوصول لصلاحيات حساب Odoo.",
@@ -159,6 +159,30 @@
         "بعد أن تتحقق Nessie من الاتصال، يصبح جاهزاً للجمهور الذي اخترته."
       ],
       "goodToKnow": "لا يمكن للاتصال تغيير إعدادات Analytics أو بياناته. من <strong>Accounts</strong> يمكنك تحديث الوصول أو قطع الاتصال. يكون الاتصال الشخصي متاحاً للوكلاء في عملياتك ما لم يُرفض الوصول. أما اتصال المشروع أو القناة، فامنح كل وكيل حق الوصول إليه من <strong>Agents with access</strong>. لا يشارك اتصال المشروع أو القناة تسجيل الدخول إلى Google الخاص بك؛ يجب على كل شخص يستخدمه في عملياته ربط حساب Google الخاص به."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "وصّل مفتاح Brave Search API ليتمكن الوكيل من البحث في الويب والأخبار والصور. لا يقرأ الاتصال إلا نتائج البحث.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Brave Search. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "أنشئ مفتاح API في لوحة Brave Search API. يُحتسب كل بحث، بما في ذلك التحقق من الاتصال، ضمن خطة Brave الخاصة بك.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. لاتصال مشروع أو قناة، اختر <strong>Shared key</strong> ليتمكن الوكلاء الممنوحون حق الوصول من استخدامه. يعمل <strong>Personal key</strong> فقط في عمليات التشغيل التي تتصرف نيابةً عنك. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Brave Search. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "أدخل المفتاح في النموذج المخفي فقط، ولا تكتبه أبدًا في محادثة. يمكن للوكلاء الذين تتحدث معهم استخدام الاتصال الشخصي في محادثاتك ما لم يُرفض وصولهم. أما اتصال المشروع أو القناة فلا يستخدمه إلا الوكلاء الذين يعملون هناك بعد منحهم حق الوصول في <strong>Agents with access</strong>. في <strong>Accounts</strong> يمكنك إعادة توصيل الحساب أو تحديثه أو فصله."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "وصّل بوت Discord ليتمكن الوكيل من عرض الخوادم والقنوات التي يراها البوت، وقراءة الرسائل الحديثة، ونشر الرسائل باسم البوت.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Discord. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Discord Developer Portal، أنشئ تطبيقًا يحتوي على بوت وانسخ رمز البوت. ادعُ البوت إلى خادمك مع إذن عرض القنوات وقراءة سجل الرسائل وإرسال الرسائل. لقراءة نص الرسائل، فعّل Message Content intent للبوت.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. لاتصال مشروع أو قناة، اختر <strong>Shared key</strong> ليتمكن الوكلاء الممنوحون حق الوصول من استخدامه. يعمل <strong>Personal key</strong> فقط في عمليات التشغيل التي تتصرف نيابةً عنك. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Discord. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن ينشر الوكيل رسالة، يسألك في المحادثة، ولا تُنشر الرسالة إلا بعد موافقتك. ينطبق هذا مهما كانت إعدادات الموافقة الخاصة بالوكيل. أدخل المفتاح في النموذج المخفي فقط، ولا تكتبه أبدًا في محادثة. يمكن للوكلاء الذين تتحدث معهم استخدام الاتصال الشخصي في محادثاتك ما لم يُرفض وصولهم. أما اتصال المشروع أو القناة فلا يستخدمه إلا الوكلاء الذين يعملون هناك بعد منحهم حق الوصول في <strong>Agents with access</strong>. في <strong>Accounts</strong> يمكنك إعادة توصيل الحساب أو تحديثه أو فصله."
     }
   }
 }

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Ametlikud ühendused",
-    "intro": "Nessie pakub ametlikke ühendusi mõne teenusega. Leia ja halda neid jaotises <strong>Apps</strong>; siin on juhised Odoo ja Google Analyticsi jaoks.",
+    "intro": "Nessie pakub mõne teenuse jaoks ametlikke ühendusi. Leiad ja haldad neid jaotises <strong>Apps</strong>; need sammud käsitlevad Odood, Google Analyticsit, Brave Searchi ja Discordi.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Ühenda Odoo konto, et agent saaks lugeda kirjeid, näiteks kontakte, tooteid ja müügitellimusi. Ühendus on kirjutuskaitstud ning juurdepääs järgib Odoo konto õigusi.",
@@ -159,6 +159,30 @@
         "Kui Nessie on ühenduse kontrollinud, on see valitud sihtrühma jaoks valmis."
       ],
       "goodToKnow": "Ühendus ei saa Analyticsi seadeid ega andmeid muuta. Jaotises <strong>Accounts</strong> saad juurdepääsu värskendada või ühenduse katkestada. Isiklik ühendus on sinu käivitatud agentidele saadaval, kui neile pole juurdepääsu keelatud. Projekti- või kanaliühenduse korral anna igale agendile juurdepääs jaotises <strong>Agents with access</strong>. Projekti- või kanaliühendus ei jaga sinu Google'i sisselogimist; iga inimene, kelle käivitused seda kasutavad, peab ühendama oma Google'i konto."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Ühenda Brave Search API võti, et agent saaks otsida veebist, uudistest ja piltidest. Ühendus loeb ainult otsingutulemusi.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Brave Search. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Loo API-võti Brave Search API töölaual. Iga otsing, ka ühenduse kontroll, arvestatakse sinu Brave’i paketi hulka.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Kleebi võti välja <strong>API key or token</strong>. Projekti või kanali ühenduse jaoks vali <strong>Shared key</strong>, et juurdepääsuga agendid saaksid seda kasutada. <strong>Personal key</strong> töötab ainult sinu nimel tehtavates käitustes. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Brave Search. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Sisesta võti ainult maskitud vormi, mitte kunagi vestlusesse. Isiklikku ühendust saavad sinu vestlustes kasutada agendid, kellega räägid, kui neil pole juurdepääsu keelatud. Projekti või kanali ühendust saavad kasutada ainult seal töötavad agendid pärast seda, kui neile on antud juurdepääs jaotises <strong>Agents with access</strong>. Jaotises <strong>Accounts</strong> saad konto uuesti ühendada, värskendada või lahti ühendada."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Ühenda Discordi bot, et agent saaks näha serverite ja kanalite loendit, mida bot näeb, lugeda hiljutisi sõnumeid ja postitada sõnumeid boti nimel.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Discord. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Loo Discord Developer Portalis rakendus koos botiga ja kopeeri boti token. Kutsu bot oma serverisse õigustega näha kanaleid, lugeda sõnumite ajalugu ja saata sõnumeid. Sõnumite teksti lugemiseks lülita sisse boti Message Content intent.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Kleebi võti välja <strong>API key or token</strong>. Projekti või kanali ühenduse jaoks vali <strong>Shared key</strong>, et juurdepääsuga agendid saaksid seda kasutada. <strong>Personal key</strong> töötab ainult sinu nimel tehtavates käitustes. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Discord. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Enne sõnumi postitamist küsib agent sinult vestluses ja sõnum postitatakse alles pärast sinu kinnitust. See kehtib olenemata agendi enda kinnitusseadetest. Sisesta võti ainult maskitud vormi, mitte kunagi vestlusesse. Isiklikku ühendust saavad sinu vestlustes kasutada agendid, kellega räägid, kui neil pole juurdepääsu keelatud. Projekti või kanali ühendust saavad kasutada ainult seal töötavad agendid pärast seda, kui neile on antud juurdepääs jaotises <strong>Agents with access</strong>. Jaotises <strong>Accounts</strong> saad konto uuesti ühendada, värskendada või lahti ühendada."
     }
   }
 }

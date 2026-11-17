@@ -1,5 +1,6 @@
 import type { LedgerAttribution, LedgerIdentityService } from '@nessie/runtime'
-import type { McpFirstPartyProvider, McpTransportConfig } from '@nessie/schemas'
+import type { FirstPartySource } from '@nessie/mcp-manage'
+import type { McpTransportConfig } from '@nessie/schemas'
 import { addDeepWaterIdentityHeaders } from './deepwater-ledger-transport.js'
 import { dispatchFirstPartyTool, type FirstPartyRunOptions } from './mcp-first-party.js'
 import { dispatchTool } from './tool-dispatch.js'
@@ -8,7 +9,7 @@ import { dispatchTool } from './tool-dispatch.js'
 export const dispatchAuthorizedMcpTransport = async (input: {
   transport: McpTransportConfig; toolName: string; args: Record<string, unknown>; toolCallId: string;
   deepWater: boolean; ledgerIdentity?: LedgerIdentityService | null; attribution: LedgerAttribution;
-  firstParty?: McpFirstPartyProvider | null; secret: string | null; instanceTransportConfig: unknown;
+  firstParty?: FirstPartySource | null; secret: string | null; instanceTransportConfig: unknown;
   firstPartyOptions: FirstPartyRunOptions; dispatch?: typeof dispatchTool; signal?: AbortSignal;
   onDispatch?: () => void;
 }) => {
@@ -18,7 +19,7 @@ export const dispatchAuthorizedMcpTransport = async (input: {
     : input.transport
   input.signal?.throwIfAborted()
   input.onDispatch?.()
-  if (input.firstParty) return dispatchFirstPartyTool({ provider: input.firstParty, toolName: input.toolName,
+  if (input.firstParty) return dispatchFirstPartyTool({ source: input.firstParty, toolName: input.toolName,
     args: input.args, secret: input.secret, instanceTransportConfig: input.instanceTransportConfig,
     options: input.firstPartyOptions })
   return (input.dispatch ?? dispatchTool)({ spec: { transport: 'mcp', connection: transport, toolName: input.toolName },

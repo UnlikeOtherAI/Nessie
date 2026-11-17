@@ -27,12 +27,17 @@ const boundedJson = async (response: Response): Promise<unknown> => {
   return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown
 }
 
+/** Where the credential goes: `Authorization: Bearer <token>` unless a definition names its own header. */
+export type ProviderCredentialHeader = { name: string; prefix: string }
+const BEARER: ProviderCredentialHeader = { name: 'Authorization', prefix: 'Bearer ' }
+
 /** Pinned DNS, no redirects, bounded time/body, and no provider error body in diagnostics. */
 export const readProviderJson = async (input: {
   provider: string
   url: string
   accessToken: string
-  method?: 'GET' | 'POST'
+  credentialHeader?: ProviderCredentialHeader
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   headers?: Record<string, string>
   http?: XeroHttpOptions
@@ -40,14 +45,17 @@ export const readProviderJson = async (input: {
   if (!/^[\x21-\x7e]{1,8192}$/.test(input.accessToken)) {
     return { success: false, output: 'This connection has an invalid credential. Reconnect the app.' }
   }
+  const credential = input.credentialHeader ?? BEARER
   try {
     const response = await pinnedFetch(input.url, {
       method: input.method ?? 'GET',
       redirect: 'manual',
       signal: AbortSignal.timeout(30_000),
       headers: {
-        Authorization: `Bearer ${input.accessToken}`, Accept: 'application/json',
+        Accept: 'application/json',
         ...(input.body === undefined ? {} : { 'Content-Type': 'application/json' }), ...input.headers,
+        // Last, so no fixed header can displace the connection's own credential.
+        [credential.name]: `${credential.prefix}${input.accessToken}`,
       },
       ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
     }, { resolveHost: input.http?.resolveHost, fetchImpl: input.http?.fetchImpl })
@@ -62,6 +70,7 @@ export const readProviderJson = async (input: {
           : `could not complete this request (HTTP ${response.status})`
       return { success: false, output: `${input.provider} ${detail}.`, ...(response.status === 403 ? { authStatusCode: 403 as const } : {}) }
     }
+    if (response.status === 204) return { success: true, output: 'null' }
     return { success: true, output: JSON.stringify(await boundedJson(response)) }
   } catch (error) {
     if (error instanceof FirstPartyAuthError) throw error

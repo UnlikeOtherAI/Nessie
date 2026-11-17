@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficialūs jungikliai",
-    "intro": "Nessie siūlo oficialius jungiklius kai kurioms paslaugoms. Juos rasite ir tvarkysite skiltyje <strong>Apps</strong>; šie veiksmai apima Odoo ir Google Analytics.",
+    "intro": "Nessie siūlo oficialias jungtis kai kurioms paslaugoms. Jas rasite ir tvarkysite skiltyje <strong>Apps</strong>; šie žingsniai apima Odoo, Google Analytics, Brave Search ir Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Prijunkite Odoo paskyrą, kad agentas galėtų skaityti įrašus, pavyzdžiui, kontaktus, produktus ir pardavimo užsakymus. Ryšys suteikia tik skaitymo prieigą, o jos apimtį nustato Odoo paskyros teisės.",
@@ -159,6 +159,30 @@
         "Kai Nessie patikrins ryšį, jis bus paruoštas pasirinktam naudotojų ratui."
       ],
       "goodToKnow": "Ryšys negali keisti Analytics nustatymų ar duomenų. Skiltyje <strong>Accounts</strong> galite atnaujinti prieigą arba atjungti. Asmeninis ryšys pasiekiamas agentams jūsų vykdymuose, nebent prieiga uždrausta. Projekto ar kanalo ryšio atveju suteikite prieigą kiekvienam agentui skiltyje <strong>Agents with access</strong>. Projekto ar kanalo ryšys nebendrina jūsų prisijungimo prie Google; kiekvienas asmuo, kurio vykdymuose jis naudojamas, turi prijungti savo Google paskyrą."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Prijunkite Brave Search API raktą, kad agentas galėtų ieškoti žiniatinklyje, naujienose ir paveikslėliuose. Ryšys tik skaito paieškos rezultatus.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Brave Search. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Sukurkite API raktą Brave Search API skydelyje. Kiekviena paieška, įskaitant ryšio patikrą, įskaičiuojama į jūsų Brave planą.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Projekto ar kanalo ryšiui pasirinkite <strong>Shared key</strong>, kad jį galėtų naudoti prieigą gavę agentai. <strong>Personal key</strong> veikia tik vykdymuose, atliekamuose jūsų vardu. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Brave Search. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Raktą įveskite tik į paslėptą formą, niekada į pokalbį. Asmeninį ryšį jūsų pokalbiuose gali naudoti agentai, su kuriais kalbate, nebent jiems prieiga uždrausta. Projekto ar kanalo ryšį gali naudoti tik ten dirbantys agentai, kai jiems suteikiama prieiga skiltyje <strong>Agents with access</strong>. Skiltyje <strong>Accounts</strong> galite paskyrą prijungti iš naujo, atnaujinti arba atjungti."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Prijunkite Discord botą, kad agentas galėtų matyti serverių ir kanalų, kuriuos mato botas, sąrašą, skaityti naujausias žinutes ir skelbti žinutes boto vardu.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Discord. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Discord Developer Portal sukurkite programą su botu ir nukopijuokite boto žetoną. Pakvieskite botą į savo serverį su leidimais matyti kanalus, skaityti žinučių istoriją ir siųsti žinutes. Kad botas galėtų skaityti žinučių tekstą, įjunkite jo Message Content intent.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Projekto ar kanalo ryšiui pasirinkite <strong>Shared key</strong>, kad jį galėtų naudoti prieigą gavę agentai. <strong>Personal key</strong> veikia tik vykdymuose, atliekamuose jūsų vardu. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Discord. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš paskelbdamas žinutę, agentas paklausia jūsų pokalbyje, o žinutė paskelbiama tik jums patvirtinus. Tai galioja nepriklausomai nuo paties agento patvirtinimo nustatymų. Raktą įveskite tik į paslėptą formą, niekada į pokalbį. Asmeninį ryšį jūsų pokalbiuose gali naudoti agentai, su kuriais kalbate, nebent jiems prieiga uždrausta. Projekto ar kanalo ryšį gali naudoti tik ten dirbantys agentai, kai jiems suteikiama prieiga skiltyje <strong>Agents with access</strong>. Skiltyje <strong>Accounts</strong> galite paskyrą prijungti iš naujo, atnaujinti arba atjungti."
     }
   }
 }

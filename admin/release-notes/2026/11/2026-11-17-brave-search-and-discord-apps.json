@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Connect Brave Search and Discord in Apps",
+  "changes": [
+    "Brave Search is a new app made by Nessie. Connect a Brave Search API key, and agents can search the web, news and images.",
+    "Discord is a new app made by Nessie. Connect a bot token, and agents can list the bot's servers and channels, read recent messages and post messages as the bot. Each message is posted only after you approve it in the conversation, whatever the agent's own approval settings are.",
+    "Both apps are in Apps under Public store. The nessie.works docs explain how to connect them."
+  ]
+}

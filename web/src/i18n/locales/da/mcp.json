@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Officielle forbindelser",
-    "intro": "Nessie tilbyder officielle forbindelser til nogle tjenester. Find og administrer dem i <strong>Apps</strong>; denne vejledning dækker Odoo og Google Analytics.",
+    "intro": "Nessie tilbyder officielle connectorer til nogle tjenester. Du kan finde og administrere dem i <strong>Apps</strong>; disse trin dækker Odoo, Google Analytics, Brave Search og Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Forbind en Odoo-konto, så en agent kan læse poster som kontakter, produkter og salgsordrer. Forbindelsen er skrivebeskyttet, og adgangen følger Odoo-kontoens tilladelser.",
@@ -159,6 +159,30 @@
         "Når Nessie har kontrolleret forbindelsen, er den klar til den målgruppe, du valgte."
       ],
       "goodToKnow": "Forbindelsen kan ikke ændre Analytics-indstillinger eller data. Under <strong>Accounts</strong> kan du opdatere adgangen eller afbryde forbindelsen. En personlig forbindelse er tilgængelig for agenter i dine kørsler, medmindre adgangen er afvist. For en projekt- eller kanalforbindelse skal du give hver agent adgang under <strong>Agents with access</strong>. En projekt- eller kanalforbindelse deler ikke dit Google-login; hver person, hvis kørsler bruger den, skal forbinde sin egen Google-konto."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Forbind en Brave Search API-nøgle, så en agent kan søge på nettet, i nyheder og i billeder. Forbindelsen læser kun søgeresultater.",
+      "where": "Åbn <strong>Apps</strong>, vælg <strong>Public store</strong>, og søg efter Brave Search. Åbn appen, og vælg derefter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Opret en API-nøgle i Brave Search API-dashboardet. Hver søgning, også kontrollen af forbindelsen, tæller med i din Brave-plan.",
+      "steps": [
+        "Vælg <strong>Add the key</strong>.",
+        "Indsæt nøglen i <strong>API key or token</strong>. Til en projekt- eller kanalforbindelse skal du vælge <strong>Shared key</strong>, så agenter med adgang kan bruge den. En <strong>Personal key</strong> virker kun i kørsler, der handler på dine vegne. Vælg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøglen med én forespørgsel til Brave Search. Når kontrollen lykkes, er forbindelsen klar til den målgruppe, du valgte."
+      ],
+      "goodToKnow": "Indtast kun nøglen i den maskerede formular, aldrig i en samtale. En personlig forbindelse kan bruges af de agenter, du taler med, i dine samtaler, medmindre de nægtes adgang. En projekt- eller kanalforbindelse kan kun bruges af agenter, der arbejder der, efter at de har fået adgang i <strong>Agents with access</strong>. I <strong>Accounts</strong> kan du genforbinde, opdatere eller afbryde kontoen."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Forbind en Discord-bot, så en agent kan vise de servere og kanaler, botten kan se, læse nye beskeder og sende beskeder som botten.",
+      "where": "Åbn <strong>Apps</strong>, vælg <strong>Public store</strong>, og søg efter Discord. Åbn appen, og vælg derefter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Opret i Discord Developer Portal en applikation med en bot, og kopiér bottens token. Inviter botten til din server med tilladelse til at se kanaler, læse beskedhistorik og sende beskeder. Slå bottens Message Content intent til, så den kan læse beskedtekst.",
+      "steps": [
+        "Vælg <strong>Add the key</strong>.",
+        "Indsæt nøglen i <strong>API key or token</strong>. Til en projekt- eller kanalforbindelse skal du vælge <strong>Shared key</strong>, så agenter med adgang kan bruge den. En <strong>Personal key</strong> virker kun i kørsler, der handler på dine vegne. Vælg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøglen med én forespørgsel til Discord. Når kontrollen lykkes, er forbindelsen klar til den målgruppe, du valgte."
+      ],
+      "goodToKnow": "Før en agent sender en besked, spørger den dig i samtalen, og beskeden sendes først, når du har godkendt den. Det gælder uanset agentens egne godkendelsesindstillinger. Indtast kun nøglen i den maskerede formular, aldrig i en samtale. En personlig forbindelse kan bruges af de agenter, du taler med, i dine samtaler, medmindre de nægtes adgang. En projekt- eller kanalforbindelse kan kun bruges af agenter, der arbejder der, efter at de har fået adgang i <strong>Agents with access</strong>. I <strong>Accounts</strong> kan du genforbinde, opdatere eller afbryde kontoen."
     }
   }
 }

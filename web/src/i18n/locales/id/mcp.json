@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Konektor resmi",
-    "intro": "Nessie menyediakan konektor resmi untuk beberapa layanan. Temukan dan kelola konektor tersebut di <strong>Apps</strong>; langkah ini membahas Odoo dan Google Analytics.",
+    "intro": "Nessie menyediakan konektor resmi untuk beberapa layanan. Anda dapat menemukan dan mengelolanya di <strong>Apps</strong>; langkah-langkah ini mencakup Odoo, Google Analytics, Brave Search, dan Discord.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Hubungkan akun Odoo agar agen dapat membaca catatan seperti kontak, produk, dan pesanan penjualan. Koneksi ini hanya dapat membaca, dan akses mengikuti izin akun Odoo.",
@@ -159,6 +159,30 @@
         "Setelah Nessie memeriksa koneksi, koneksi siap untuk audiens yang Anda pilih."
       ],
       "goodToKnow": "Koneksi tidak dapat mengubah setelan atau data Analytics. Di <strong>Accounts</strong>, Anda dapat menyegarkan akses atau memutus koneksi. Koneksi pribadi tersedia bagi agen dalam proses Anda kecuali aksesnya ditolak. Untuk koneksi proyek atau kanal, berikan akses kepada setiap agen di <strong>Agents with access</strong>. Koneksi proyek atau kanal tidak membagikan login Google Anda; setiap orang yang prosesnya menggunakan koneksi ini harus menghubungkan akun Google mereka sendiri."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Hubungkan kunci API Brave Search agar agen dapat mencari di web, berita, dan gambar. Koneksi ini hanya membaca hasil pencarian.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Brave Search. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Buat kunci API di dasbor Brave Search API. Setiap pencarian, termasuk pemeriksaan koneksi, dihitung dalam paket Brave Anda.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Tempelkan kunci ke <strong>API key or token</strong>. Untuk koneksi proyek atau kanal, pilih <strong>Shared key</strong> agar agen yang diberi akses dapat menggunakannya. <strong>Personal key</strong> hanya berfungsi dalam proses yang bertindak atas nama Anda. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Brave Search. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Masukkan kunci hanya di formulir tersamar, jangan pernah di percakapan. Koneksi pribadi dapat digunakan dalam percakapan Anda oleh agen yang Anda ajak bicara, kecuali aksesnya ditolak. Koneksi proyek atau kanal hanya dapat digunakan oleh agen yang bekerja di sana setelah diberi akses di <strong>Agents with access</strong>. Di <strong>Accounts</strong>, Anda dapat menghubungkan ulang, memperbarui, atau memutuskan akun."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Hubungkan bot Discord agar agen dapat menampilkan server dan kanal yang dapat dilihat bot, membaca pesan terbaru, dan memposting pesan sebagai bot.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Discord. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Di Discord Developer Portal, buat aplikasi dengan bot dan salin token bot. Undang bot ke server Anda dengan izin untuk melihat kanal, membaca riwayat pesan, dan mengirim pesan. Untuk membaca teks pesan, aktifkan Message Content intent pada bot.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Tempelkan kunci ke <strong>API key or token</strong>. Untuk koneksi proyek atau kanal, pilih <strong>Shared key</strong> agar agen yang diberi akses dapat menggunakannya. <strong>Personal key</strong> hanya berfungsi dalam proses yang bertindak atas nama Anda. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Discord. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum memposting pesan, agen bertanya kepada Anda di percakapan, dan pesan baru diposting setelah Anda menyetujuinya. Ini berlaku apa pun pengaturan persetujuan agen itu sendiri. Masukkan kunci hanya di formulir tersamar, jangan pernah di percakapan. Koneksi pribadi dapat digunakan dalam percakapan Anda oleh agen yang Anda ajak bicara, kecuali aksesnya ditolak. Koneksi proyek atau kanal hanya dapat digunakan oleh agen yang bekerja di sana setelah diberi akses di <strong>Agents with access</strong>. Di <strong>Accounts</strong>, Anda dapat menghubungkan ulang, memperbarui, atau memutuskan akun."
     }
   }
 }

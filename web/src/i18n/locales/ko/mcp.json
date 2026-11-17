@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "공식 커넥터",
-    "intro": "Nessie는 일부 서비스에 공식 커넥터를 제공합니다. <strong>Apps</strong>에서 찾고 관리할 수 있습니다. 이 안내에서는 Odoo와 Google Analytics를 설명합니다.",
+    "intro": "Nessie는 일부 서비스에 공식 커넥터를 제공합니다. <strong>Apps</strong>에서 찾고 관리할 수 있으며, 이 단계에서는 Odoo, Google Analytics, Brave Search, Discord를 다룹니다.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo 계정을 연결하면 에이전트가 연락처, 제품, 판매 주문과 같은 레코드를 읽을 수 있습니다. 연결은 읽기 전용이며 접근 권한은 Odoo 계정의 권한을 따릅니다.",
@@ -159,6 +159,30 @@
         "Nessie가 연결을 확인하면 선택한 대상에서 사용할 수 있습니다."
       ],
       "goodToKnow": "연결을 통해 Analytics 설정이나 데이터를 변경할 수 없습니다. <strong>Accounts</strong>에서 접근 권한을 새로 고치거나 연결을 해제할 수 있습니다. 개인 연결은 접근이 거부되지 않는 한 사용자의 실행에 포함된 에이전트가 사용할 수 있습니다. 프로젝트 또는 채널 연결은 <strong>Agents with access</strong>에서 에이전트별로 접근 권한을 부여하세요. 프로젝트 또는 채널 연결은 Google 로그인 정보를 공유하지 않습니다. 연결을 사용하는 각 실행의 사용자는 자신의 Google 계정을 연결해야 합니다."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Brave Search API 키를 연결하면 에이전트가 웹, 뉴스, 이미지를 검색할 수 있습니다. 이 연결은 검색 결과만 읽습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Brave Search 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Brave Search API 대시보드에서 API 키를 만드세요. 연결 확인을 포함한 모든 검색은 Brave 요금제에 포함되어 계산됩니다.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "키를 <strong>API key or token</strong>에 붙여 넣으세요. 프로젝트 또는 채널 연결에서는 액세스 권한을 받은 에이전트가 사용할 수 있도록 <strong>Shared key</strong>를 선택하세요. <strong>Personal key</strong>는 나를 대신하는 실행에서만 작동합니다. <strong>Save key</strong>를 선택하세요.",
+        "Nessie는 Brave Search에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "키는 마스킹된 양식에만 입력하고 대화에는 절대 입력하지 마세요. 개인 연결은 액세스가 거부되지 않는 한 내가 대화하는 에이전트가 내 대화에서 사용할 수 있습니다. 프로젝트 또는 채널 연결은 <strong>Agents with access</strong>에서 액세스 권한을 받은 뒤 그곳에서 일하는 에이전트만 사용할 수 있습니다. <strong>Accounts</strong>에서 계정을 다시 연결하거나 새로 고치거나 연결 해제할 수 있습니다."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Discord 봇을 연결하면 에이전트가 봇이 볼 수 있는 서버와 채널 목록을 보고, 최근 메시지를 읽고, 봇으로 메시지를 게시할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Discord 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Discord Developer Portal에서 봇이 있는 애플리케이션을 만들고 봇 토큰을 복사하세요. 채널 보기, 메시지 기록 읽기, 메시지 보내기 권한으로 봇을 서버에 초대하세요. 메시지 본문을 읽으려면 봇의 Message Content intent를 켜세요.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "키를 <strong>API key or token</strong>에 붙여 넣으세요. 프로젝트 또는 채널 연결에서는 액세스 권한을 받은 에이전트가 사용할 수 있도록 <strong>Shared key</strong>를 선택하세요. <strong>Personal key</strong>는 나를 대신하는 실행에서만 작동합니다. <strong>Save key</strong>를 선택하세요.",
+        "Nessie는 Discord에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 메시지를 게시하기 전에 대화에서 먼저 묻고, 승인한 뒤에만 메시지를 게시합니다. 이는 에이전트 자체의 승인 설정과 관계없이 적용됩니다. 키는 마스킹된 양식에만 입력하고 대화에는 절대 입력하지 마세요. 개인 연결은 액세스가 거부되지 않는 한 내가 대화하는 에이전트가 내 대화에서 사용할 수 있습니다. 프로젝트 또는 채널 연결은 <strong>Agents with access</strong>에서 액세스 권한을 받은 뒤 그곳에서 일하는 에이전트만 사용할 수 있습니다. <strong>Accounts</strong>에서 계정을 다시 연결하거나 새로 고치거나 연결 해제할 수 있습니다."
     }
   }
 }

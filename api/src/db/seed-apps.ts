@@ -4,6 +4,7 @@ import type {
   PrismaClient,
 } from '@prisma/client'
 import { ODOO_CATALOG_ID, GOOGLE_ANALYTICS_CATALOG_ID } from '@nessie/schemas'
+import { API_APP_DEFINITIONS, type ApiAppDefinition } from '@nessie/api-apps'
 
 /**
  * Give every connector that already exists a real App Store presence.
@@ -41,6 +42,7 @@ type AppListing = {
   shortDescription: string
   longDescription: string
   websiteUrl?: string
+  documentationUrl?: string
   repositoryUrl?: string
   primaryCategory: McpAppCategory
   /** Extra memberships beyond the primary, which is added back on write. */
@@ -317,6 +319,19 @@ const APP_LISTINGS: AppListing[] = [
   },
 ]
 
+/** An API app's listing, from the copy its definition carries (`@nessie/api-apps`). */
+const apiAppListing = (definition: ApiAppDefinition): AppListing => {
+  const [primaryCategory, ...secondaryCategories] = definition.categories
+  if (!primaryCategory) throw new Error(`API app ${definition.slug} has no category`)
+  return {
+    id: definition.catalogId, name: definition.slug, slug: definition.slug, displayName: definition.name,
+    shortDescription: definition.listing.shortDescription, longDescription: definition.listing.longDescription,
+    websiteUrl: definition.website, documentationUrl: definition.documentation,
+    primaryCategory, secondaryCategories, tags: [...definition.listing.tags],
+    aliases: [...definition.listing.aliases], trustLevel: 'nessie',
+  }
+}
+
 type CatalogEntryRef = { id: string; slug: string | null; ownedCatalogId?: string | null }
 
 /**
@@ -372,7 +387,7 @@ export const seedAppStoreListings = async (
   let enriched = 0
   const missing: string[] = []
 
-  for (const listing of APP_LISTINGS) {
+  for (const listing of [...APP_LISTINGS, ...API_APP_DEFINITIONS.map(apiAppListing)]) {
     const entry = await resolveCatalogEntry(prisma, listing)
     if (!entry) {
       missing.push(listing.name)
@@ -393,7 +408,7 @@ export const seedAppStoreListings = async (
         shortDescription: listing.shortDescription,
         longDescription: listing.longDescription,
         websiteUrl: listing.websiteUrl ?? null,
-        documentationUrl: null,
+        documentationUrl: listing.documentationUrl ?? null,
         repositoryUrl: listing.repositoryUrl ?? null,
         primaryCategory: listing.primaryCategory,
         // The primary is repeated in `categories` so membership is one
@@ -404,10 +419,15 @@ export const seedAppStoreListings = async (
         tags: listing.tags,
         aliases: listing.aliases,
         trustLevel: listing.trustLevel,
+        // Nessie's own apps carry the authorship the 20261013185000 curation
+        // migration stamped on the rows that existed then; a row this seed
+        // creates afterwards would otherwise read as an unverified public app.
+        ...(listing.trustLevel === 'nessie' ? { contentOrigin: 'nessie' } : {}),
         moderationState: 'approved',
         appSource: 'nessie',
         // Every listed app is one a person connects an account to: an HTTP/SSE
-        // endpoint, or Xero, whose tools run inside Nessie. `builtin` is for an
+        // endpoint, or a first-party app (Xero, an API app) whose tools run
+        // inside Nessie. `builtin` is for an
         // app with nothing to connect — the store draws it "always available"
         // with no Connect — and `package` has no rows yet.
         distribution: 'remote',
