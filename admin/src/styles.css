@@ -10400,17 +10400,26 @@ select.admin-input:disabled {
 
 /* The portrait styles are the same control at portrait size: each choice is
    two example portraits side by side on two tile colours, its name and what
-   it draws. Two columns on a phone, as many as fit elsewhere. */
+   it draws. The six choices never leave one alone on a row: two columns on
+   a phone, three on a wider screen, all six across where there is room. */
 .portrait-style-choices {
   display: grid;
   width: 100%;
-  grid-template-columns: repeat(auto-fill, minmax(min(148px, 100%), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px 12px;
 }
 
 @media (min-width: 640px) {
   .portrait-style-choices {
-    grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
+    max-width: 720px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1500px) {
+  .portrait-style-choices {
+    max-width: none;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 

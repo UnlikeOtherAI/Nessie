@@ -140,7 +140,7 @@ const installDialogApi = () => {
   window.fetch = (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     if (!url.includes('/api/settings/scoped')) return original(input, init)
-    return Promise.resolve(new Response(JSON.stringify({
+    return Promise.resolve(new Response(JSON.stringify({ data: {
       settings: [{
         canEdit: lock === null,
         key: 'agentAvatar.style',
@@ -149,7 +149,7 @@ const installDialogApi = () => {
         setAtScope: scopeParam('setat') ?? 'team',
         value: seedStyle,
       }],
-    }), { headers: { 'content-type': 'application/json' }, status: 200 }))
+    } }), { headers: { 'content-type': 'application/json' }, status: 200 }))
   }
 }
 
