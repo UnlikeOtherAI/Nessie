@@ -162,7 +162,8 @@ test('searches OneDrive with an escaped OData literal', async () => {
     file: { mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
     parentReference: { driveId: 'b!drive' } }] } }))
   const items = await searchOneDrive(stub.fetch, 'token', { query: "Q4 'plan'", top: 20 })
-  assert.match(stub.calls[0]!.url, /\/me\/drive\/root\/search\(q=%27Q4%20%27%27plan%27%27%27\)\?/)
+  // The quote is doubled inside the OData literal; the rest is URL-encoded.
+  assert.match(stub.calls[0]!.url, /\/me\/drive\/root\/search\(q='Q4%20''plan'''\)\?\$top=20&/)
   assert.equal(items[0]?.kind, 'file')
   assert.equal(items[0]?.driveId, 'b!drive')
 })

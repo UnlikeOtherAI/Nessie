@@ -5,8 +5,6 @@ import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import { BUILTIN_APP_LISTINGS } from '../../../api/src/db/builtin-apps'
-import { serializeCapabilities } from '../../../api/src/routes/comms/serialize'
 import { AppsPage } from '../../src/pages/AppsPage'
 import { PersonalAccountPage } from '../../src/pages/settings/AccountPage'
 import { IntegrationPage } from '../../src/pages/admin/integrations/IntegrationPage'
@@ -18,11 +16,30 @@ import '../../src/styles.css'
 /**
  * The Microsoft 365 surfaces over demo data, for the before/after pictures and
  * the headless journey: the Microsoft 365 page, a Microsoft account's
- * Permissions and the built-in rows on Apps. The account's capabilities and
- * the rows come from the revision's own serializer and listing, so the same
- * fixture shows what the base and the branch each serve. Nothing calls
+ * Permissions and the built-in rows on Apps. The runner serves the data
+ * (`/__ms-fixture/data.json`): the revision's own built-in listing, and the
+ * account's capability rows as that revision's server answers them, so the
+ * same fixture shows what the base and the branch each serve. Nothing calls
  * Microsoft; Connect lands on a local stand-in.
  */
+
+type Listing = {
+  id: string; name: string; slug: string; displayName: string; vendor: string; integration: string
+  shortDescription: string; primaryCategory: string; secondaryCategories: string[]; tags: string[]; aliases: string[]
+}
+type FixtureData = {
+  listings: Listing[]
+  capabilities: (blocked: string[]) => unknown[]
+}
+const raw = await (await fetch('/__ms-fixture/data.json')).json() as {
+  listings: Listing[]
+  grantedScopes: string[]
+  capabilities: Array<{ id: string } & Record<string, unknown>>
+}
+const data: FixtureData = {
+  listings: raw.listings,
+  capabilities: (blocked) => raw.capabilities.map((capability) => ({ ...capability, blocked: blocked.includes(capability.id) })),
+}
 
 const connected = () => sessionStorage.getItem('ms-fixture-connected') === '1'
 
@@ -35,14 +52,8 @@ const account: AccountRecord = {
   status: { remedy: 'none', sentence: 'Connected.', word: 'connected' },
 }
 
-const GRANTED = ['Mail.Read', 'User.Read', 'openid', 'profile', 'email', 'offline_access', 'Calendars.Read',
-  'Chat.Read', 'Files.Read']
-const row = () => ({
-  provider: 'microsoft', grantedScopes: GRANTED,
-  requestedCapabilities: ['outlook.mail.read', 'outlook.calendar.read', 'teams.chats.read', 'onedrive.read',
-    'sharepoint.read'],
-  disabledCapabilities: JSON.parse(sessionStorage.getItem('ms-fixture-blocked') ?? '["teams.chats.read"]'),
-})
+const GRANTED = raw.grantedScopes
+const blocked = (): string[] => JSON.parse(sessionStorage.getItem('ms-fixture-blocked') ?? '["teams.chats.read"]')
 const connection = () => ({
   id: 'ms-fixture', provider: 'microsoft', status: 'active', externalTenantId: 'unlikeother.ai',
   externalUserId: 'alex@unlikeother.ai', grantedScopes: GRANTED,
@@ -54,10 +65,10 @@ const connection = () => ({
     { id: 'r3', resourceType: 'mail_folder', externalId: 'junk', name: 'Junk Email', visibility: 'private', userHasAccess: true, syncEnabled: false },
   ],
   recentSyncJobs: [],
-  capabilities: serializeCapabilities(row() as never),
+  capabilities: data.capabilities(blocked()),
 })
 
-const builtinRows = (): AppSummaryRecord[] => BUILTIN_APP_LISTINGS.map((listing) => ({
+const builtinRows = (): AppSummaryRecord[] => data.listings.map((listing) => ({
   aliases: [...listing.aliases], nessieApproved: false, madeByNessie: true, nessieApproval: null,
   appSource: 'nessie', classification: 'nessie_made', authMethod: 'oauth2',
   categories: [listing.primaryCategory, ...listing.secondaryCategories] as AppCategory[],
