@@ -2,8 +2,8 @@ import { z } from 'zod'
 
 /**
  * One operation input property. Every property says where it goes; the
- * vocabulary is closed, so every value is a scalar, or a list of scalars, that
- * the executor can place safely.
+ * vocabulary is closed, so every value is a scalar, a list of scalars, or a
+ * list of flat objects of scalars, that the executor can place safely.
  */
 
 const text = (max: number) => z.string().trim().min(1).max(max)
@@ -11,8 +11,22 @@ const regex = z.string().max(500).refine((value) => {
   try { new RegExp(value); return true } catch { return false }
 }, 'Not a regular expression')
 
-/** A dot path into the request body, such as `ticket.comment.body`. */
-export const BodyPathSchema = z.string().max(200).regex(/^[a-z_][a-z0-9_]{0,63}(\.[a-z_][a-z0-9_]{0,63}){0,5}$/)
+const SEGMENT = '[A-Za-z_][A-Za-z0-9_]{0,63}'
+/** A dot path into the request body, such as `ticket.comment.body` or QuickBooks' `CustomerRef.value`. */
+export const BodyPathSchema = z.string().max(200).regex(new RegExp(`^${SEGMENT}(\\.${SEGMENT}){0,5}$`))
+/** A query parameter's name as the vendor spells it, such as Vercel's `teamId`. */
+export const QueryNameSchema = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,63}$/)
+
+/** A body value the definition fixes: a scalar, or a short list of scalars (Discord's `parse: []`). */
+const FixedScalarSchema = z.union([
+  z.string().max(8000), z.number().finite(), z.boolean(),
+])
+export const FixedBodyValueSchema = z.union([FixedScalarSchema, z.array(FixedScalarSchema).max(20)])
+export type FixedBodyValue = z.infer<typeof FixedBodyValueSchema>
+/** Fixed body values keyed by where each lands. */
+export const FixedBodySchema = z.record(BodyPathSchema, FixedBodyValueSchema)
+/** A query value the definition fixes, such as QuickBooks' `minorversion=75`. */
+export const FixedQueryValueSchema = z.union([z.string().min(1).max(500), z.number().finite(), z.boolean()])
 
 const common = { description: text(500), required: z.boolean() }
 
@@ -24,20 +38,60 @@ const StringShape = {
   enum: z.array(z.string().min(1).max(200)).min(1).max(100).optional(),
 }
 const IntegerShape = { type: z.literal('integer'), minimum: z.number().int(), maximum: z.number().int() }
+const NumberShape = { type: z.literal('number'), minimum: z.number().finite(), maximum: z.number().finite() }
 
-/** What a list may hold: strings or integers, with the same limits as a scalar. */
-const ItemSchema = z.discriminatedUnion('type', [
+/** What a list may hold as a scalar: strings, integers or numbers, with the same limits as a property. */
+const ScalarItemSchema = z.discriminatedUnion('type', [
   z.object(StringShape).strict(),
   z.object(IntegerShape).strict(),
+  z.object(NumberShape).strict(),
 ])
+export type ApiAppScalarItem = z.infer<typeof ScalarItemSchema>
+
+/** One field of a listed object: a scalar or boolean, placed at its own key or at `path` inside the object. */
+const ObjectFieldSchema = z.discriminatedUnion('type', [
+  z.object({ ...StringShape, ...common, path: BodyPathSchema.optional() }).strict(),
+  z.object({ ...IntegerShape, ...common, path: BodyPathSchema.optional() }).strict(),
+  z.object({ ...NumberShape, ...common, path: BodyPathSchema.optional() }).strict(),
+  z.object({ type: z.literal('boolean'), ...common, path: BodyPathSchema.optional() }).strict(),
+])
+export type ApiAppObjectField = z.infer<typeof ObjectFieldSchema>
+
+const fieldName = z.string().regex(/^[a-z][a-z0-9_]{0,63}$/)
+
+/**
+ * A listed object, such as an invoice line: its fields, and values the
+ * definition fixes on every element (QuickBooks' `DetailType`).
+ */
+const ObjectItemSchema = z.object({
+  type: z.literal('object'),
+  properties: z.record(fieldName, ObjectFieldSchema)
+    .refine((properties) => Object.keys(properties).length > 0 && Object.keys(properties).length <= 20,
+      'A listed object has 1 to 20 fields'),
+  fixed: FixedBodySchema.default({}),
+}).strict()
+
+const ItemSchema = z.union([ScalarItemSchema, ObjectItemSchema])
 export type ApiAppItem = z.infer<typeof ItemSchema>
 
-/** Where a value goes: the path, the query, or the body (at its own key, or at `path`). */
-const where = { in: z.enum(['path', 'query', 'body']), path: BodyPathSchema.optional() }
+/** Where a value goes: the path, the query (under `param` when the vendor's name differs), or the body. */
+const where = {
+  in: z.enum(['path', 'query', 'body']), path: BodyPathSchema.optional(), param: QueryNameSchema.optional(),
+}
+
+/** Two dot paths collide when they are the same place or one lies inside the other. */
+export const pathsCollide = (left: string, right: string): boolean =>
+  left === right || left.startsWith(`${right}.`) || right.startsWith(`${left}.`)
+
+/** Pairs of entries whose places collide, for a refusal that names the second. */
+export const collidingPaths = (entries: ReadonlyArray<{ key: string; path: string }>) =>
+  entries.flatMap((left, index) => entries.slice(index + 1)
+    .filter((right) => pathsCollide(left.path, right.path)).map((right) => ({ left, right })))
 
 export const ApiAppPropertySchema = z.discriminatedUnion('type', [
   z.object({ ...StringShape, ...common, ...where }).strict(),
   z.object({ ...IntegerShape, ...common, ...where }).strict(),
+  z.object({ ...NumberShape, ...common, ...where }).strict(),
   z.object({ type: z.literal('boolean'), ...common, ...where }).strict(),
   z.object({
     type: z.literal('array'), ...common, ...where,
@@ -49,16 +103,36 @@ export const ApiAppPropertySchema = z.discriminatedUnion('type', [
   if (property.path !== undefined && property.in !== 'body') {
     ctx.addIssue({ code: 'custom', path: ['path'], message: 'Only a body property names a body path' })
   }
+  if (property.param !== undefined && property.in !== 'query') {
+    ctx.addIssue({ code: 'custom', path: ['param'], message: 'Only a query property names a query parameter' })
+  }
   if (property.type === 'array' && property.in !== 'body') {
     ctx.addIssue({ code: 'custom', path: ['in'], message: 'A list goes in the body' })
   }
-  const bounds = property.type === 'array' ? property.items : property
-  if (bounds.type === 'integer' && bounds.minimum > bounds.maximum) {
-    ctx.addIssue({ code: 'custom', message: 'minimum exceeds maximum' })
+  const scalars = property.type !== 'array' ? [property]
+    : property.items.type === 'object' ? Object.values(property.items.properties) : [property.items]
+  for (const bounds of scalars) {
+    if ((bounds.type === 'integer' || bounds.type === 'number') && bounds.minimum > bounds.maximum) {
+      ctx.addIssue({ code: 'custom', message: 'minimum exceeds maximum' })
+    }
+  }
+  if (property.type === 'array' && property.items.type === 'object') {
+    const places = [
+      ...Object.entries(property.items.properties).map(([key, field]) => ({ key, path: field.path ?? key })),
+      ...Object.keys(property.items.fixed).map((path) => ({ key: `fixed ${path}`, path })),
+    ]
+    for (const { left, right } of collidingPaths(places)) {
+      ctx.addIssue({ code: 'custom', path: ['items'], message: `${right.key} collides with ${left.key}` })
+    }
   }
 })
 export type ApiAppProperty = z.infer<typeof ApiAppPropertySchema>
+/** A property as a definition writes it, before defaults (such as a listed object's empty `fixed`) apply. */
+export type ApiAppPropertyInput = z.input<typeof ApiAppPropertySchema>
 
 /** Where a body property lands: its declared dot path, or its own key at the top level. */
 export const bodyPathOf = (key: string, property: ApiAppProperty): string[] =>
   (property.in === 'body' && property.path ? property.path : key).split('.')
+
+/** The query parameter a property is sent as: its declared name, or its own key. */
+export const queryNameOf = (key: string, property: ApiAppProperty): string => property.param ?? key

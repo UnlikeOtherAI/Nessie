@@ -19,13 +19,16 @@ import { z } from 'zod'
  */
 
 export const CONNECTION_FIELD_KINDS = [
-  'subdomain', 'host', 'store_domain', 'server_url', 'account_email', 'database',
+  'subdomain', 'host', 'store_domain', 'server_url', 'account_email', 'database', 'username', 'company_id',
 ] as const
 export const ConnectionFieldKindSchema = z.enum(CONNECTION_FIELD_KINDS)
 export type ConnectionFieldKind = z.infer<typeof ConnectionFieldKindSchema>
 
-/** Where a kind may stand in an address template: one host label, the whole host, the whole origin, or nowhere. */
-type AddressPosition = 'label' | 'host' | 'origin' | null
+/**
+ * Where a kind may stand in an address template: one host label, the whole
+ * host, the whole origin, one whole segment of the literal path, or nowhere.
+ */
+type AddressPosition = 'label' | 'host' | 'origin' | 'segment' | null
 
 const LABEL = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'
 const HOSTNAME = new RegExp(`^(?=.{1,253}$)${LABEL}(?:\\.${LABEL})+$`)
@@ -57,6 +60,10 @@ const KIND_RULES: Readonly<Record<ConnectionFieldKind, {
     normalise: (value) => /^[^\s@]{1,64}@[^\s@]{1,253}$/.test(value) && value.length <= 320 ? value : null,
   },
   database: { position: null, normalise: (value) => /^[^\x00-\x1f\x7f]{1,200}$/.test(value) ? value : null },
+  /** A sign-in name sent as the user half of a Basic credential, so it never holds a colon. */
+  username: { position: null, normalise: (value) => /^[^\x00-\x1f\x7f:]{1,200}$/.test(value) ? value : null },
+  /** An account's identifier at the vendor (QuickBooks' company id): safe as one path segment as written. */
+  company_id: { position: 'segment', normalise: (value) => /^[A-Za-z0-9_-]{1,64}$/.test(value) ? value : null },
 }
 
 /** A field key: lower camel case, never the sealed credential's own member. */
@@ -129,10 +136,11 @@ export const parseConnectionFieldValues = (
 
 const PLACEHOLDER = /\{([a-z][A-Za-z0-9]{0,31})\}/g
 const HAS_PLACEHOLDER = /\{[a-z][A-Za-z0-9]{0,31}\}/
+const WHOLE_PLACEHOLDER = /^\{[a-z][A-Za-z0-9]{0,31}\}$/
 
 type ParsedTemplate = { origin: string; path: string }
 
-/** Split a template into its origin part (where placeholders may stand) and its literal path. */
+/** Split a template into its origin part and its path. */
 const splitTemplate = (template: string): ParsedTemplate | null => {
   const origin = /^(\{[a-z][A-Za-z0-9]{0,31}\}|https:\/\/[^/?#]+)(\/[^?#]*)?$/.exec(template)
   return origin ? { origin: origin[1] ?? '', path: origin[2] ?? '' } : null
@@ -140,15 +148,18 @@ const splitTemplate = (template: string): ParsedTemplate | null => {
 
 /**
  * Why an address template does not fit its fields, or null when it does.
- * Placeholders stand only in the origin, name declared fields whose kind may
- * be part of an address, and stand where that kind belongs: a subdomain as one
- * whole host label, a host as the whole host, a server address as the whole
- * origin. The path is literal.
+ * Placeholders name declared fields whose kind may be part of an address, and
+ * stand where that kind belongs: a subdomain as one whole host label, a host
+ * as the whole host, a server address as the whole origin, a company id as one
+ * whole path segment. The rest of the path is literal.
  */
 export const addressTemplateIssue = (template: string, fields: readonly ConnectionField[]): string | null => {
   const parsed = splitTemplate(template)
   if (!parsed) return 'Write an HTTPS address or a {field} origin, with an optional literal path'
-  if (HAS_PLACEHOLDER.test(parsed.path)) return 'A placeholder may stand only in the address host'
+  const segments = parsed.path.split('/').slice(1)
+  if (segments.some((segment) => HAS_PLACEHOLDER.test(segment) && !WHOLE_PLACEHOLDER.test(segment))) {
+    return 'A placeholder in the path must be a whole segment'
+  }
   const byKey = new Map(fields.map((field) => [field.key, field]))
   for (const match of template.matchAll(PLACEHOLDER)) {
     const field = byKey.get(match[1] ?? '')
@@ -157,6 +168,11 @@ export const addressTemplateIssue = (template: string, fields: readonly Connecti
     if (!position) return `A ${field.kind} field cannot be part of an address`
     if (!field.required) return `{${field.key}} must be a required field to stand in an address`
     const whole = `{${field.key}}`
+    const inPath = segments.includes(whole)
+    if ((position === 'segment') !== inPath || (inPath && parsed.origin.includes(whole))) {
+      return `{${field.key}} stands where a ${field.kind} cannot`
+    }
+    if (inPath) continue
     const host = parsed.origin.startsWith('https://') ? parsed.origin.slice('https://'.length) : null
     const fits = position === 'origin' ? parsed.origin === whole
       : position === 'host' ? host === whole
@@ -172,7 +188,8 @@ export const addressTemplateIssue = (template: string, fields: readonly Connecti
  * The address for these values, or null when it cannot be built exactly as
  * the template describes: the filled address must parse as HTTPS without
  * credentials, query or fragment, and its host and path must be exactly the
- * template's with each value in its place, so no value can move the host.
+ * template's with each value in its place, so no value can move the host or
+ * leave its path segment.
  */
 export const fillAddressTemplate = (
   template: string,
@@ -191,15 +208,16 @@ export const fillAddressTemplate = (
     return value ?? ''
   })
   const origin = place(parsed.origin)
+  const path = place(parsed.path)
   if (missing) return null
   let url: URL
-  try { url = new URL(`${origin}${parsed.path}`) } catch { return null }
+  try { url = new URL(`${origin}${path}`) } catch { return null }
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return null
   const expectedOrigin = origin.startsWith('https://') ? origin : httpsOrigin(origin)
   if (!expectedOrigin || url.origin !== new URL(expectedOrigin).origin) return null
   if (origin.startsWith('https://') && url.host !== origin.slice('https://'.length)) return null
-  if (url.pathname !== (parsed.path || '/')) return null
-  return `${url.origin}${parsed.path}`
+  if (url.pathname !== (path || '/')) return null
+  return `${url.origin}${path}`
 }
 
 /** The keys an address template names, in order. */

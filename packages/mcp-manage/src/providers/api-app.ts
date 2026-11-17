@@ -3,8 +3,10 @@ import {
   bodyPathOf,
   operationInputSchema,
   operationJsonSchema,
+  queryNameOf,
   type ApiAppDefinition,
   type ApiAppOperation,
+  type ApiAppProperty,
 } from '@nessie/api-apps'
 import { FIRST_PARTY_TOOL_EFFECT_META_KEY, fillAddressTemplate } from '@nessie/schemas'
 
@@ -54,6 +56,20 @@ const setAtPath = (target: Record<string, unknown>, path: string[], value: unkno
   node[path[path.length - 1] ?? ''] = value
 }
 
+/** A body value as it is sent: a listed object is built from its declared fields and the definition's fixed values. */
+const bodyValue = (property: ApiAppProperty, value: unknown): unknown => {
+  if (property.type !== 'array' || property.items.type !== 'object' || !Array.isArray(value)) return value
+  const { properties, fixed } = property.items
+  return value.map((element: Record<string, unknown>) => {
+    const built: Record<string, unknown> = {}
+    for (const [key, field] of Object.entries(properties)) {
+      if (element[key] !== undefined) setAtPath(built, (field.path ?? key).split('.'), element[key])
+    }
+    for (const [path, fixedValue] of Object.entries(fixed)) setAtPath(built, path.split('.'), fixedValue)
+    return built
+  })
+}
+
 export type ApiAppRequest = { url: string; method: ApiAppOperation['method']; body?: Record<string, unknown> }
 
 /**
@@ -82,10 +98,15 @@ export const buildApiAppRequest = (
   for (const [key, property] of Object.entries(operation.input)) {
     const value = args[key]
     if (value === undefined) continue
-    if (property.in === 'query') url.searchParams.set(key, String(value))
-    if (property.in === 'body') setAtPath(body, bodyPathOf(key, property), value)
+    if (property.in === 'query') url.searchParams.set(queryNameOf(key, property), String(value))
+    if (property.in === 'body') setAtPath(body, bodyPathOf(key, property), bodyValue(property, value))
   }
+  // The definition's own values go in last; the schema keeps their places apart from every input's.
+  const { fixed } = operation
+  for (const [queryName, value] of Object.entries(fixed.query)) url.searchParams.set(queryName, String(value))
+  for (const [path, value] of Object.entries(fixed.body)) setAtPath(body, path.split('.'), value)
   const hasBody = Object.values(operation.input).some((property) => property.in === 'body')
+    || Object.keys(fixed.body).length > 0
   return { url: url.toString(), method: operation.method, ...(hasBody ? { body } : {}) }
 }
 
@@ -102,18 +123,33 @@ const credentialSegment = (prefix: string, credential: string): string =>
 
 type Placement = { url: string; accessToken: string; credentialHeader: ProviderCredentialHeader | null }
 
-/** Where the credential goes for this definition (its base already filled), or null when it cannot be placed safely. */
-const placeCredential = (definition: ApiAppDefinition, url: string, credential: string): Placement | null => {
-  if (!PRINTABLE.test(credential)) return null
+/**
+ * Where the credential goes for this definition (its base already filled),
+ * with the connection's field values for a Basic half that names one, or null
+ * when it cannot be placed safely.
+ */
+const placeCredential = (
+  definition: ApiAppDefinition,
+  url: string,
+  stored: string,
+  values: Readonly<Record<string, string>>,
+): Placement | null => {
   const auth = definition.auth
+  const removeSpaces = auth.method === 'basic' && [auth.username, auth.password]
+    .some((part) => part.from === 'credential' && part.removeSpaces)
+  const credential = removeSpaces ? stored.replace(/ /g, '') : stored
+  if (!PRINTABLE.test(credential)) return null
   switch (auth.method) {
     case 'api_key': return { url, accessToken: credential, credentialHeader: { name: auth.headerName, prefix: auth.valuePrefix } }
     case 'bearer': case 'oauth2':
       return { url, accessToken: credential, credentialHeader: { name: 'Authorization', prefix: 'Bearer ' } }
     case 'basic': {
-      const half = (part: typeof auth.username) => part.from === 'credential' ? credential : part.value
-      if (auth.username.from === 'credential' && credential.includes(':')) return null
-      const pair = Buffer.from(`${half(auth.username)}:${half(auth.password)}`, 'utf8').toString('base64')
+      const half = (part: typeof auth.username): string | undefined => part.from === 'credential' ? credential
+        : part.from === 'fixed' ? part.value : values[part.key]
+      const username = half(auth.username)
+      const password = half(auth.password)
+      if (!username || !password || username.includes(':')) return null
+      const pair = Buffer.from(`${username}:${password}`, 'utf8').toString('base64')
       return { url, accessToken: pair, credentialHeader: { name: 'Authorization', prefix: 'Basic ' } }
     }
     case 'path_token': {
@@ -143,17 +179,19 @@ export const callApiAppTool = async (
   const args = operationInputSchema(operation).parse(raw ?? {}) as Record<string, unknown>
   let credential = connection.accessToken
   let baseUrl = definition.baseUrl
+  let values: Readonly<Record<string, string>> = {}
   if (definition.connectionFields.length) {
     const opened = openSealedConnection({ fields: definition.connectionFields, addresses: [definition.baseUrl] },
       connection.accessToken)
     const filled = opened && fillAddressTemplate(definition.baseUrl, definition.connectionFields, opened.values)
     if (!opened || !filled) return { success: false, output: RECONNECT(definition) }
     credential = opened.credential
+    values = opened.values
     baseUrl = filled
   }
   const request = buildApiAppRequest({ baseUrl }, operation, args)
   if (!request) return { success: false, output: 'A value cannot be used in this address. Nothing was sent.' }
-  const placed = placeCredential({ ...definition, baseUrl }, request.url, credential)
+  const placed = placeCredential({ ...definition, baseUrl }, request.url, credential, values)
   if (!placed) return { success: false, output: RECONNECT(definition) }
   return readProviderJson({
     provider: definition.name,

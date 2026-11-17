@@ -12,7 +12,7 @@ const MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 /** Read incrementally: neither a dishonest Content-Length nor a huge JSON body escapes the budget. */
 const boundedJson = async (response: Response): Promise<unknown> => {
   const reader = response.body?.getReader()
-  if (!reader) throw new Error('Empty provider response')
+  if (!reader) return null
   let bytes = 0
   const chunks: Uint8Array[] = []
   try {
@@ -24,7 +24,9 @@ const boundedJson = async (response: Response): Promise<unknown> => {
       chunks.push(next.value)
     }
   } finally { await reader.cancel().catch(() => undefined) }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown
+  const text = Buffer.concat(chunks).toString('utf8')
+  // A vendor may confirm a write with an empty body (LinkedIn's 201 for a new post); that is a success, not a failure.
+  return text.trim() === '' ? null : JSON.parse(text) as unknown
 }
 
 /**

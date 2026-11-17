@@ -55,7 +55,7 @@ test('an address template names only declared address fields, each where its kin
   assert.equal(addressTemplateIssue('https://{subdomain}.freshdesk.com/api/v2', [subdomain]), null)
   assert.equal(addressTemplateIssue('{baseUrl}', ODOO_CONNECTION_FIELDS), null)
   assert.match(addressTemplateIssue('https://{tenant}.freshdesk.com/api/v2', [subdomain]) ?? '', /not a declared/)
-  assert.match(addressTemplateIssue('https://api.example.com/{subdomain}', [subdomain]) ?? '', /only in the address host/)
+  assert.match(addressTemplateIssue('https://api.example.com/{subdomain}', [subdomain]) ?? '', /stands where/)
   assert.match(addressTemplateIssue('https://{subdomain}/api', [subdomain]) ?? '', /stands where/)
   assert.match(addressTemplateIssue('https://x{subdomain}.example.com', [subdomain]) ?? '', /stands where/)
   assert.match(addressTemplateIssue('https://{database}.example.com', ODOO_CONNECTION_FIELDS) ?? '',
@@ -73,4 +73,47 @@ test('filling a template never lets a value move the host or the path', () => {
   assert.equal(fillAddressTemplate('{baseUrl}', ODOO_CONNECTION_FIELDS, { baseUrl: 'https://odoo.example.com' }),
     'https://odoo.example.com')
   assert.equal(fillAddressTemplate('{baseUrl}', ODOO_CONNECTION_FIELDS, { baseUrl: 'https://odoo.example.com/x' }), null)
+})
+
+// ─── A sign-in name, and an account id as one path segment ──────────────────
+
+const companyId: ConnectionField = {
+  key: 'companyId', kind: 'company_id', pattern: '^[0-9]{1,20}$', example: '9130355377388236', required: true,
+}
+const userName: ConnectionField = {
+  key: 'userName', kind: 'username', pattern: '^[^\\s:]{1,60}$', example: 'shop-admin', required: true,
+}
+
+test('a company id stands only as one whole path segment, and a user name nowhere in an address', () => {
+  const base = 'https://quickbooks.api.intuit.com/v3/company/{companyId}'
+  assert.equal(addressTemplateIssue(base, [companyId]), null)
+  assert.equal(addressTemplateIssue('https://{subdomain}.example.com/v1/{companyId}/api', [subdomain, companyId]), null)
+  assert.match(addressTemplateIssue('https://{companyId}.example.com/v3', [companyId]) ?? '', /stands where/)
+  assert.match(addressTemplateIssue('https://api.example.com/v3/x{companyId}', [companyId]) ?? '', /whole segment/)
+  assert.match(addressTemplateIssue('https://api.example.com/v3/{companyId}.json', [companyId]) ?? '', /whole segment/)
+  assert.match(addressTemplateIssue('https://api.example.com/{userName}', [userName]) ?? '', /cannot be part/)
+  assert.match(addressTemplateIssue(base, [{ ...companyId, required: false }]) ?? '', /required field/)
+})
+
+test('filling a company id never lets the value leave its segment', () => {
+  const base = 'https://quickbooks.api.intuit.com/v3/company/{companyId}'
+  assert.equal(fillAddressTemplate(base, [companyId], { companyId: '123145' }),
+    'https://quickbooks.api.intuit.com/v3/company/123145')
+  for (const value of ['../123', '123/../../x', '123?x=1', '123#x', '%2e%2e', '12 3', '', 'abc']) {
+    assert.equal(fillAddressTemplate(base, [companyId], { companyId: value }), null, value)
+  }
+  assert.deepEqual(parseConnectionFieldValues([companyId], { companyId: ' 123145 ' }),
+    { success: true, values: { companyId: '123145' } })
+})
+
+test('a user name keeps its case and refuses a colon or a control character', () => {
+  assert.deepEqual(parseConnectionFieldValues([userName], { userName: ' Shop-Admin ' }),
+    { success: true, values: { userName: 'Shop-Admin' } })
+  const loose = { ...userName, pattern: '^.{1,200}$' }
+  assert.deepEqual(parseConnectionFieldValues([loose], { userName: ' Jana Nováková ' }),
+    { success: true, values: { userName: 'Jana Nováková' } })
+  for (const value of ['jana:secret', 'jana\u0000', 'line\nbreak']) {
+    assert.deepEqual(parseConnectionFieldValues([loose], { userName: value }),
+      { success: false, issues: [{ key: 'userName', code: 'invalid' }] }, value)
+  }
 })
