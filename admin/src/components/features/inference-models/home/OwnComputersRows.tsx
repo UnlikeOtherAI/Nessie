@@ -44,6 +44,7 @@ export const OwnComputersRows = ({ onChange, onLockChange, ownComputers, team }:
         className={organisation.standing === 'allowed' ? undefined : 'opacity-60'}
         leading={<RowIcon name="computer" />}
         title={t('rows.ownComputers.title')}
+        wrapTitle
         trailing={organisation.standing === 'allowed' ? (
           <Switch
             checked={organisation.enabled}
@@ -59,6 +60,7 @@ export const OwnComputersRows = ({ onChange, onLockChange, ownComputers, team }:
       {organisation.standing === 'allowed' ? (
         <Row
           title={t('rows.ownComputers.lock')}
+          wrapTitle
           trailing={(
             <Switch checked={organisation.lockedForTeams} label={t('rows.ownComputers.lock')} onChange={onLockChange} />
           )}
@@ -69,6 +71,7 @@ export const OwnComputersRows = ({ onChange, onLockChange, ownComputers, team }:
         <Row
           data={{ 'data-testid': 'models-team-own-computers' }}
           title={t('rows.ownComputers.teamTitle', { team: team.name })}
+          wrapTitle
           trailing={(
             <Switch
               checked={ownComputers.team.enabled}

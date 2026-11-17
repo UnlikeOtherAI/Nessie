@@ -41,11 +41,13 @@ type LevelsSectionProps = {
   team: ModelsTeam | null
 }
 
-// The selects sit at the row's end where the list is wide enough, and under its text, side by side, where it is not.
+// Selects sit at the row's end on wide lists, below its text on narrower lists, and stack on phones.
 const TRAILING = [
   '@2xl:flex-nowrap flex-wrap items-start',
   '[&>.finder-row-trailing]:basis-full [&>.finder-row-trailing]:pl-[2.25rem]',
+  '[&>.finder-row-trailing]:w-full [&>.finder-row-trailing]:min-w-0',
   '@2xl:[&>.finder-row-trailing]:basis-auto @2xl:[&>.finder-row-trailing]:pl-0',
+  '@2xl:[&>.finder-row-trailing]:w-auto',
 ].join(' ')
 const ORG_WIDTH = '@2xl:w-[9.5rem]'
 const TEAM_WIDTH = '@2xl:w-[12.5rem]'
@@ -58,7 +60,7 @@ const AccessSelect = ({ ariaLabel, children, column, onChange, value, width }: {
   value: string
   width: string
 }) => (
-  <label className={`grid min-w-0 flex-1 gap-1 ${width} @2xl:flex-none`}>
+  <label className={`grid w-full min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-1 ${width} @2xl:flex-none`}>
     {/* The column heads say this where the list is wide. */}
     <span aria-hidden="true" className="text-xs text-[color:var(--tx3)] @2xl:hidden">{column}</span>
     <Select aria-label={ariaLabel} onChange={(event) => onChange(event.target.value)} size="compact" value={value}>
@@ -92,7 +94,8 @@ export const LevelsSection = ({ access, ladder, referenceCredits, residency, tea
     const organisation = accessOf(settings.organisation.levelAccess, tier)
     const name = modelTierName(tier, tiersT)
     return (
-      <div className="flex w-full min-w-0 items-start gap-3 @2xl:w-auto" data-testid={`models-level-access-${tier}`}>
+      <div className="flex w-full min-w-0 flex-col items-start gap-3 @md:flex-row @2xl:w-auto"
+        data-testid={`models-level-access-${tier}`}>
         {canOrganisation ? (
           <AccessSelect
             ariaLabel={t('levels.access.forOrganisation', { level: name })}
