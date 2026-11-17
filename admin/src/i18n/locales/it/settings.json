@@ -501,7 +501,12 @@
       "checkingPolicy": "Verifica di chi può vedere questa regola…",
       "ownerModels": "Solo il proprietario o amministratore dell’organizzazione sceglie i suoi modelli.",
       "ownerKeys": "Solo il proprietario o amministratore dell’organizzazione gestisce le chiavi.",
-      "adminsConnections": "Solo proprietari e amministratori dell’organizzazione gestiscono le connessioni aziendali."
+      "adminsConnections": "Solo proprietari e amministratori dell’organizzazione gestiscono le connessioni aziendali.",
+      "residency": {
+        "follows": "{{residency}} · Segue l’organizzazione",
+        "chosen": "{{residency}} · Scelto per questo team",
+        "required": "{{residency}} · Imposto dall’organizzazione"
+      }
     },
     "inOrganization": "un team di {{organization}}",
     "inOrganizationTitle": "Un team di {{organization}}",

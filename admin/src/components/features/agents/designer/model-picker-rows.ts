@@ -1,6 +1,6 @@
 import type { AgentModelTier } from '../../../../facades/inference-models/tiers'
 import type { AgentModelOption } from '../../../../lib/api-client'
-import { tierOfOption } from '../../model-tiers/tier-options'
+import { isRestrictedTierOption, tierOfOption } from '../../model-tiers/tier-options'
 import {
   modelOptionLabel,
   modelFundingLabel,
@@ -31,11 +31,14 @@ export type PickerRow = {
  * A person's own computers and plans lead: an organisation has no standing
  * over those (docs/standards/personal-model-subscriptions.md). The
  * organisation's tiers follow, least capable first — there are at most six,
- * so nobody scrolls past them to reach their own plan.
+ * so nobody scrolls past them to reach their own plan. A level only admins
+ * can choose stays in its place among them, disabled, with the reason as its
+ * small line.
  */
 export const pickerRows = (options: readonly AgentModelOption[]): PickerRow[] => {
-  const ordered = orderModelOptionsForPicker(options.filter((option) => !option.selectionDisabled))
-  const assigned = options.filter((option) => option.selectionDisabled)
+  const listed = (option: AgentModelOption) => !option.selectionDisabled || isRestrictedTierOption(option)
+  const ordered = orderModelOptionsForPicker(options.filter(listed))
+  const assigned = options.filter((option) => !listed(option))
     .map((option): PickerRow => ({ lane: 'current', option, tier: tierOfOption(option) }))
   const personal = ordered
     .filter((option) => modelOptionSource(option) !== 'ledger')

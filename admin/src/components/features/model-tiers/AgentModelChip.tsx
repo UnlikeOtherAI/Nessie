@@ -1,3 +1,4 @@
+import type { StoredAgentThinking } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import { useAgentAvailability } from '../../../facades/agents/hooks'
@@ -13,17 +14,20 @@ const chipClass = 'rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[var(--thi
 
 /**
  * An agent's model in a row of chips — a channel's agent drawer. One of the
- * organisation's is its tier's name and meter, with the model it runs on for
+ * organisation's is its tier's name and meter — "High · Deep thinking" when
+ * the agent thinks other than as the level is set — with the model it runs on for
  * the agent's own team following on a line of its own in small type; a
  * person's own model is the provider and model as they are.
  */
 export const AgentModelChip = ({
-  agentId, model, modelTier, provider, privateConversation = false, systemManaged = false,
+  agentId, model, modelTier, provider, privateConversation = false, systemManaged = false, thinking = null,
 }: {
   agentId: string
   model: string | null | undefined
   modelTier?: AgentModelTier | null | undefined
   provider: string | null | undefined
+  /** Quick or Deep; Standard adds nothing. */
+  thinking?: StoredAgentThinking | undefined
   privateConversation?: boolean
   systemManaged?: boolean
 }) => {
@@ -51,7 +55,7 @@ export const AgentModelChip = ({
   return (
     <>
       <span className={`${chipClass} inline-flex items-center gap-1.5`}>
-        {modelTierName(tier, t)}
+        {thinking ? t(`chip.${thinking}`, { level: modelTierName(tier, t) }) : modelTierName(tier, t)}
         <CostMeter tier={tier} />
       </span>
       {runsOn ? (

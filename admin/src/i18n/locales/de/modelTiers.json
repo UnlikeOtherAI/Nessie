@@ -2,7 +2,8 @@
   "cost": "Stufe {{level}} von {{of}}",
   "picker": {
     "currentModel": "Aktuelles Modell",
-    "noneAvailable": "Für den Ort, an dem die Modelle dieses Teams laufen dürfen, ist kein Modell eingerichtet. Wählen Sie eines Ihrer eigenen Modelle oder fragen Sie, wer dieses Nessie betreibt."
+    "noneAvailable": "Für den Ort, an dem die Modelle dieses Teams laufen dürfen, ist kein Modell eingerichtet. Wählen Sie eines Ihrer eigenen Modelle oder fragen Sie, wer dieses Nessie betreibt.",
+    "noneAvailableIn": "Für {{residency}}, wo die Modelle dieses Teams laufen, sind keine Modelle eingerichtet. Wählen Sie eines Ihrer eigenen Modelle oder bitten Sie einen Eigentümer oder Admin, einen anderen Ort zu wählen."
   },
   "tiers": {
     "low": {
@@ -32,17 +33,35 @@
   },
   "residency": {
     "eu": {
-      "name": "Nur Europa",
-      "description": "In der Europäischen Union gehostete Modelle."
-    },
-    "eu_us": {
-      "name": "Europa und Vereinigte Staaten",
-      "description": "In der Europäischen Union oder den Vereinigten Staaten gehostete Modelle."
+      "name": "Nur Europäische Union",
+      "description": "Jede Anfrage wird in der Europäischen Union verarbeitet.",
+      "processed": "Verarbeitet in der Europäischen Union."
     },
     "global": {
       "name": "Überall",
-      "description": "Irgendwo auf der Welt gehostete Modelle, auch in China. Oft am günstigsten."
+      "description": "Jeder Anbieter verarbeitet eine Anfrage in einer beliebigen seiner Regionen."
+    },
+    "us": {
+      "name": "Nur Vereinigte Staaten",
+      "description": "Jede Anfrage wird in den Vereinigten Staaten verarbeitet.",
+      "processed": "Verarbeitet in den Vereinigten Staaten."
+    },
+    "price": {
+      "standard": "Standardpreis",
+      "surcharge": "{{percent}} % mehr",
+      "unavailable": "Nicht verfügbar"
     }
   },
-  "runsOnModel": "Läuft auf {{model}}"
+  "runsOnModel": "Läuft auf {{model}}",
+  "runsOnModelIn": "Läuft auf {{model}}. {{processed}}",
+  "chip": {
+    "quick": "{{level}} · Schnelles Denken",
+    "deep": "{{level}} · Gründliches Denken"
+  },
+  "levelAccess": {
+    "adminsOnly": "Nur Admins können {{level}} wählen.",
+    "keeps": "Nur Admins können {{level}} wählen. Dieser Agent behält die Stufe, bis Sie eine andere wählen.",
+    "noLonger": "{{level}} wird nicht mehr angeboten, daher läuft dieser Agent auf {{fallback}}.",
+    "allAdmins": "Hier können nur Admins eine Stufe wählen. Wählen Sie eines Ihrer eigenen Modelle oder fragen Sie einen Eigentümer oder Admin."
+  }
 }
