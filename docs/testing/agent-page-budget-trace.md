@@ -100,8 +100,8 @@ Checks run on Minis, without Turbo or dependency builds:
 | Check | Exit | Result |
 | --- | ---: | --- |
 | ESLint, changed TypeScript/TSX/MJS files, `--max-warnings 0` | 0 | Passed |
-| TypeScript transpile syntax check, 77 changed TS/TSX files | 0 | No syntax diagnostics; not a typecheck |
-| `node --check admin/e2e/agent-detail-loading/run.mjs` | 0 | Passed |
+| TypeScript transpile syntax check, 80 changed TS/TSX files | 0 | No syntax diagnostics; not a typecheck |
+| `node --check`, five changed MJS files | 0 | Passed, including the agent-detail browser runner |
 | Schemas own `tsc --noEmit -p tsconfig.json` | 0 | Passed |
 | Runtime own `tsc --noEmit -p tsconfig.json` (5 GiB cap) | 0 | Passed after fixing the required-project visibility type |
 | Team-admin `tsc --noEmit -p tsconfig.json` | 1 | Wrong config selected; exhausted the 5 GiB heap |
