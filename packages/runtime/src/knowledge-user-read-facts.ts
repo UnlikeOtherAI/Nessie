@@ -9,6 +9,8 @@ import type { MailboxDisclosureAudience } from './mailbox-disclosure-scopes.js'
 export type KnowledgeUserReadFacts = {
   scope: VisibleAgentWhereInput
   localRole: string | null
+  localActive?: boolean
+  teamExists?: boolean
   channelIds: string[]; teamIds: string[]; visibleAgentIds: string[]
   projectIds: string[]; disclosureProjectIds: string[]; teamAgentIds: string[]
   teamProjects: Array<{ id: string; archivedAt: string | null }>
@@ -47,6 +49,9 @@ export const readKnowledgeUserFacts = async (prisma: PrismaClient,
       WHERE pm.user_id = ${scope.userId}::uuid AND p.organization_id = ${scope.organizationId}::uuid ${projectsNeeded}
     ) SELECT
       (SELECT m.role FROM reader_membership m) AS "localRole",
+      EXISTS(SELECT 1 FROM reader_membership) AS "localActive",
+      EXISTS(SELECT 1 FROM teams t JOIN projects p ON p.id = t.project_id
+        WHERE t.id = ${scope.teamId}::uuid AND p.organization_id = ${scope.organizationId}::uuid) AS "teamExists",
       ARRAY(SELECT cm.channel_id::text FROM channel_members cm JOIN channels c ON c.id = cm.channel_id
         WHERE cm.user_id = ${scope.userId}::uuid AND c.organization_id = ${scope.organizationId}::uuid
           AND c.deleted_at IS NULL AND ${channels} ${channelsNeeded}) AS "channelIds",

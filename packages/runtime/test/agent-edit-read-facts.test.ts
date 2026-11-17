@@ -34,3 +34,11 @@ test('a sourceActor path cannot turn read facts into mutation authority', async 
   assert.equal(result.canEdit, false)
   assert.equal(result.refusal?.code, 'AGENT_EDIT_MEMBERSHIP_INACTIVE')
 })
+
+test('an active local principal with no role keeps the existing owner edit verdict', async () => {
+  const prisma = new Proxy({}, { get: () => assert.fail('membership was already read') }) as PrismaClient
+  const result = await resolveAgentEditAuthority(prisma, { ...actor,
+    readFacts: { ...facts, localMembership: { role: null, deactivatedAt: null } } }, agent, live)
+  assert.equal(result.canEdit, true)
+  assert.equal(result.isOrgAdmin, false)
+})

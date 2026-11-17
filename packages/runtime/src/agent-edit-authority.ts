@@ -48,7 +48,7 @@ export type AgentEditActor = {
 export type AgentEditReadFacts = {
   agentId: string; organizationId: string; userId: string; teamId: string | null
   uoaMembershipVerified: boolean; accessible: boolean
-  localMembership: { role: string; deactivatedAt: Date | null } | null
+  localMembership: { role: string | null; deactivatedAt: Date | null } | null
 }
 
 /** Original request/attempt custody is consumed again when editing under product locks. */

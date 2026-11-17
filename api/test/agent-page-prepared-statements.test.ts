@@ -4,7 +4,7 @@ import type { Agent, PrismaClient, Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { readAgentPageEntity } from '@nessie/team-admin'
 import { readAgentPageDocumentFacts } from '@nessie/knowledge'
-import { readKnowledgeUserFacts } from '@nessie/runtime'
+import { readKnowledgeUserFacts, readDisclosureGrantAbsence } from '@nessie/runtime'
 import { readAgentPageActivityFacts } from '../src/services/agent-page-activity-facts.js'
 import { readAgentPageAttentionFacts } from '../src/services/agent-page-attention-facts.js'
 import { readAgentPageFundingFacts } from '../src/services/agent-page-funding-facts.js'
@@ -50,8 +50,11 @@ test('each page fact group emits one statement, including its relation graph', a
     { rows: [{ mailbox: null, signature: null, principal: null, assignment: null }],
       run: (db: PrismaClient) => readAgentPageMailboxFacts(db, actor, agent) },
     { rows: [{ funding: { grant: null, bindings: [], teamExists: true, settings: [], plan: null },
-      mailbox: { mailbox: null, signature: null, principal: null, assignment: null } }],
-    run: (db: PrismaClient) => readAgentPageAccountFacts(db, actor, agent) },
+      mailbox: { mailbox: null, signature: null, principal: null, assignment: null },
+      attention: { failedRuns: 0, stoppedSchedules: null } }],
+    run: (db: PrismaClient) => readAgentPageAccountFacts(db, actor, agent, visibility, null) },
+    { rows: [{ anyLiveGrant: false }], run: (db: PrismaClient) => readDisclosureGrantAbsence(db, id,
+      [{ agentId: id, channelId: id, messageId: id }]) },
   ]
   for (const group of groups) {
     const { prisma, statements } = collector(group.rows)

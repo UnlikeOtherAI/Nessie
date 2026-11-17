@@ -1,12 +1,11 @@
 import { readAgentPageActivityFacts } from '../services/agent-page-activity-facts.js'
 import { readAgentPageAccountFacts } from '../services/agent-page-account-facts.js'
-import { readAgentPageAttentionFacts } from '../services/agent-page-attention-facts.js'
 import { readAgentTriggerHolder } from './trigger-reads.js'
 import { readAgentPageDocumentFacts } from '@nessie/knowledge'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveOriginalActorEntitlements, readPreparedActorHumanEntitlements, readKnowledgeUserFacts,
-  resolveDisclosureViewer, type AgentEditReadFacts } from '@nessie/runtime'
+  resolveDisclosureViewer, readDisclosureGrantAbsence, type AgentEditReadFacts } from '@nessie/runtime'
 import { readAgentPageEntity, mapEntitledAgentRecords, prepareAgentEntitlementScope } from '@nessie/team-admin'
 import type { RouteDeps } from './types.js'
 import type { ApiFailure } from '../lib/api.js'
@@ -55,6 +54,7 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
   const visibility = async () => {
     const current = await live()
     return {
+    preparedGrantAbsence: grantAbsence,
     preparedViewer: async (basis?: readonly { scopeType: string; scopeId: string }[]) => {
       if (!basis?.length) {
         return (await knowledgeViewer()).disclosureViewer ?? { kind: 'denied' as const }
@@ -83,6 +83,20 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
     if (!ready) return agentNotFound()
     return readAgentPageActivityFacts(deps.prisma, agentId, ready, await visibility())
   })()
+  let grantAbsenceRead: ReturnType<typeof readDisclosureGrantAbsence> | undefined
+  const grantAbsence = () => grantAbsenceRead ??= activityFacts().then(activity => {
+    const subjects = [
+      ...(activity.message ? [{ agentId: activity.message.agentId, channelId: activity.message.thread.channelId,
+        messageId: activity.message.id }] : []),
+      ...(activity.run ? [{ agentId: activity.run.agentId, channelId: activity.run.thread.channelId,
+        messageId: null }] : []),
+      ...activity.children.flatMap(child => child.source ? [{ agentId: child.source.agentId,
+        channelId: child.source.thread.channelId, messageId: null },
+        ...(child.source.triggerMessage ? [{ agentId: child.source.agentId, channelId: child.source.thread.channelId,
+          messageId: child.source.triggerMessage.id }] : [])] : []),
+    ]
+    return readDisclosureGrantAbsence(deps.prisma, actor.tenant.organizationId, subjects)
+  })
   const record = async () => {
     const ready = await scope()
     const agent = await agentFacts()
@@ -93,22 +107,25 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
     }))[0]
     return answer || agentNotFound()
   }
-  let attentionRead: ReturnType<typeof readAgentPageAttentionFacts> | undefined
-  const attentionFacts = () => attentionRead ??= (async () => {
+  let accountRead: ReturnType<typeof readAgentPageAccountFacts> | undefined
+  const accountFacts = () => accountRead ??= (async () => {
     const agent = await agentFacts()
+    if (!agent) return agentNotFound()
+    const facts = agent?.systemManaged && agent.agentKind === 'personal_assistant' ? await knowledgeFacts() : null
     const standing = isAdminActor(actor) && agent
       ? await readAgentTriggerHolder(deps, actor, agentId, await live(), {
       agentId, organizationId: actor.tenant.organizationId, accessible: await accessible(),
       personalAssistant: agent.systemManaged && agent.agentKind === 'personal_assistant',
+      ...(facts && actor.tenant.teamId ? { own: {
+        agentId, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId, teamId: actor.tenant.teamId,
+        personalAssistant: true, eligible: agent.triggerAuthorVisible, localActive: facts.localActive === true,
+        teamExists: facts.teamExists === true, joined: facts.teamIds.includes(actor.tenant.teamId),
+      } } : {}),
     }) : null
-    return readAgentPageAttentionFacts(deps.prisma, agentId, await visibility(),
+    return readAgentPageAccountFacts(deps.prisma, actor, agent, await visibility(),
       standing && 'holder' in standing ? standing.holder : null)
   })()
-  let accountRead: ReturnType<typeof readAgentPageAccountFacts> | undefined
-  const accountFacts = () => accountRead ??= agentFacts().then(agent => {
-    if (!agent) return agentNotFound()
-    return readAgentPageAccountFacts(deps.prisma, actor, agent)
-  })
+  const attentionFacts = () => accountFacts().then(facts => facts.attention)
   const fundingFacts = () => accountFacts().then(facts => facts.funding)
   const mailboxFacts = () => accountFacts().then(facts => facts.mailbox)
   let mailboxRead: ReturnType<typeof readableMailboxForAgent> | undefined
@@ -151,7 +168,7 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
     return { agentId, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
       teamId: actor.tenant.teamId ?? null, accessible: await accessible(),
       uoaMembershipVerified: (await live()).kind === 'uoa',
-      localMembership: facts?.localRole ? { role: facts.localRole, deactivatedAt: null } : null }
+      localMembership: facts?.localActive ? { role: facts.localRole, deactivatedAt: null } : null }
   }
   let viewerRead: ReturnType<ReturnType<typeof createKnowledgeAccess>['buildViewer']> | undefined
   const knowledgeViewer = () => viewerRead ??= live().then(async verified =>

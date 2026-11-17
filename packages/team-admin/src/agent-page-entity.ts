@@ -6,9 +6,12 @@ import { buildAgentEntitlementWhere } from './agent-list.js'
 import { agentActivityChannelWhere } from './agent-activity.js'
 import { agentReadSqlWhere } from './agent-list-sql.js'
 import { buildVisibleAgentWhere, agentWorkingInTeamWhere } from '@nessie/db'
+import { emailTriggerAgentWhere } from './mailbox-agent-access.js'
+import { callerHomeDmWhere } from './agent-conversation-rooms.js'
 
 export type AgentPageEntity = Prisma.AgentGetPayload<{ include: ReturnType<typeof agentEntitlementInclude> }>
-  & { accessible: boolean; mailboxInTeam: boolean; userVisible: boolean }
+  & { accessible: boolean; mailboxInTeam: boolean; userVisible: boolean; triggerAuthorVisible: boolean;
+    homeConversationVisible: boolean }
 
 /** One statement for the entitled row and every relation its record consumes.
  * The route and the single-resource readers keep their existing predicates:
@@ -25,11 +28,21 @@ export const readAgentPageEntity = async (
   const mailboxTeam = agentReadSqlWhere('Agent', 'a', agentWorkingInTeamWhere(scope.teamId))
   const userVisible = agentReadSqlWhere('Agent', 'a', buildVisibleAgentWhere({ organizationId: scope.organizationId,
     userId: scope.userId, teamId: scope.teamId, uoaMembershipVerified: live.kind === 'uoa' }))
+  const triggerAuthorVisible = agentReadSqlWhere('Agent', 'a', emailTriggerAgentWhere({
+    organizationId: scope.organizationId, userId: scope.userId, teamId: scope.teamId,
+    uoaMembershipVerified: live.kind === 'uoa',
+  }, agentId))
+  const homeConversation = agentReadSqlWhere('Channel', 'home_channel', callerHomeDmWhere({
+    agentId, organizationId: scope.organizationId, startedByUserId: scope.userId, teamId: scope.teamId,
+  }))
   const rows = await prisma.$queryRaw<Array<{ agent: unknown; accessible: boolean;
-    mailboxInTeam: boolean; userVisible: boolean;
+    mailboxInTeam: boolean; userVisible: boolean; triggerAuthorVisible: boolean; homeConversationVisible: boolean;
     owner: AgentPageEntity['ownerPrincipal']; bindings: AgentPageEntity['bindings'] }>>(Prisma.sql`
     SELECT to_jsonb(a) || jsonb_build_object('default_run_credit_cap', a.default_run_credit_cap::text) AS agent, ${accessible} AS accessible,
       ${mailboxTeam} AS "mailboxInTeam", ${userVisible} AS "userVisible",
+      ${triggerAuthorVisible} AS "triggerAuthorVisible",
+      (a.system_managed AND a.deleted_at IS NULL AND EXISTS(SELECT 1 FROM channels home_channel
+        WHERE ${homeConversation})) AS "homeConversationVisible",
       (SELECT jsonb_build_object('id', u.id, 'uoaSub', u.uoa_sub, 'displayName', u.display_name,
         'avatarAttachmentId', u.avatar_attachment_id, 'organizationMembers', COALESCE(
           (SELECT jsonb_agg(jsonb_build_object('deactivatedAt', m.deactivated_at))
@@ -43,7 +56,10 @@ export const readAgentPageEntity = async (
   `)
   const row = rows[0]
   if (!row) return null
-  const agent = decodePrismaJsonRow<Omit<AgentPageEntity, 'ownerPrincipal' | 'bindings' | 'accessible' | 'mailboxInTeam' | 'userVisible'>>('Agent', row.agent)!
+  const agent = decodePrismaJsonRow<Omit<AgentPageEntity,
+    'ownerPrincipal' | 'bindings' | 'accessible' | 'mailboxInTeam' | 'userVisible'
+    | 'triggerAuthorVisible' | 'homeConversationVisible'>>('Agent', row.agent)!
   return { ...agent, ownerPrincipal: row.owner, bindings: row.bindings, accessible: row.accessible,
-    mailboxInTeam: row.mailboxInTeam, userVisible: row.userVisible }
+    mailboxInTeam: row.mailboxInTeam, userVisible: row.userVisible, triggerAuthorVisible: row.triggerAuthorVisible,
+    homeConversationVisible: row.homeConversationVisible }
 }

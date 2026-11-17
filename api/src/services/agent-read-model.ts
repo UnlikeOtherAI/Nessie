@@ -99,6 +99,7 @@ export const loadAgentStatus = async (
     select: {
       id: true, agentKind: true, systemManaged: true, status: true, updatedAt: true,
       childAgents: {
+        orderBy: { id: 'asc' },
         where: options?.visibility
           ? { organizationId: options.visibility.organizationId }
           : {},
@@ -156,9 +157,10 @@ export const loadAgentStatus = async (
       select: { id: true, runId: true },
     })
     const visibility = options?.visibility
-    const viewer = preparedChild && visibility?.preparedViewer
-      ? await visibility.preparedViewer([...preparedChild.basisScopes,
-        ...(preparedChild.source?.triggerMessage?.basisScopes ?? [])]) : null
+    const childBasis = [...(preparedChild?.basisScopes ?? []),
+      ...(preparedChild?.source?.triggerMessage?.basisScopes ?? [])]
+    const viewer = preparedChild?.source && childBasis.length > 0 && visibility?.preparedViewer
+      ? await visibility.preparedViewer(childBasis) : null
     if (!childTask || !visibility || !(await canUserReadRunDerivedRecord(prisma, {
       organizationId: visibility.organizationId, sourceActor: visibility.sourceActor,
       liveEntitlements: visibility.liveEntitlements,
@@ -172,6 +174,7 @@ export const loadAgentStatus = async (
         ...(viewer && preparedChild?.source ? { disclosure: {
           organizationId: visibility.organizationId, userId: visibility.userId, owningTeamId: visibility.teamId,
           channelId: preparedChild.source.thread.channelId, viewer,
+          grantAbsence: visibility.preparedGrantAbsence,
         } } : {}),
       } } : {}),
     }))) return null

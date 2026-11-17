@@ -6,6 +6,7 @@ import {
   liveEntitlementsMatchReader,
   type DisclosureViewer,
   type DisclosureBasisReadFacts,
+  type DisclosureGrantAbsence,
   type RunBasisReadFacts,
   partitionByDisclosure,
   resolveDisclosureViewer,
@@ -19,6 +20,7 @@ import { canUserReadRunBasis } from './run-disclosure.js'
 
 export type DisclosureAgentVisibilityScope = AgentVisibilityScope & {
   preparedViewer?: (basis?: readonly { scopeType: string; scopeId: string }[]) => Promise<DisclosureViewer>
+  preparedGrantAbsence?: () => Promise<DisclosureGrantAbsence>
   /** The selected team: a channel of another team is unreadable whatever the viewer's membership. */
   sourceActor?: AuthorizedActionContext
   liveEntitlements?: LiveEntitlements
@@ -67,7 +69,8 @@ export const filterReadableAgentRuns = async <TRun extends { id: string }>(
         uoaMembershipVerified: visibility.liveEntitlements?.kind === 'uoa', runId: run.id,
         basis: known.basisScopes, source: { agentId: known.agentId, thread: known.thread },
         disclosure: { organizationId: visibility.organizationId, userId: visibility.userId,
-          channelId: known.thread.channelId, owningTeamId: known.owningTeamId, viewer },
+          channelId: known.thread.channelId, owningTeamId: known.owningTeamId, viewer,
+          grantAbsence: visibility.preparedGrantAbsence },
       }
     }
     return { readable: await canUserReadRunBasis(prisma, {
@@ -108,7 +111,8 @@ export const canReadAgentMessage = async (
     if (viewer.kind === 'user' && viewer.userId === visibility.userId && viewer.teamId === message.owningTeamId
       && viewerSatisfiesBasis(message.basisScopes, viewer)) return true
     readFacts = { organizationId: visibility.organizationId, userId: visibility.userId,
-      channelId: message.thread.channelId, owningTeamId: message.owningTeamId, viewer }
+      channelId: message.thread.channelId, owningTeamId: message.owningTeamId, viewer,
+      grantAbsence: visibility.preparedGrantAbsence }
   }
 
   return canUserReadDisclosureBasis(prisma, {

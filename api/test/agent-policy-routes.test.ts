@@ -63,9 +63,10 @@ test('owner agent listing never includes unbound agents from another org', async
             )
           : rows,
     },
-    // One listed agent is probed directly: no visible message or run for it.
+    // One listed agent is probed directly: it has no visible message, run or latest tool.
     message: { findFirst: async () => null },
     run: { findFirst: async () => null },
+    toolCall: { findFirst: async () => null },
     channel: { findMany: async () => [] },
   } as unknown as PrismaClient
 

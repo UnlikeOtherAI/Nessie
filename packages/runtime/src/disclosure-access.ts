@@ -1,4 +1,8 @@
 import { resolveGranterViewers, disclosureGranterSourceKey, type DisclosureOriginalAuthority } from './disclosure-granters.js'
+import { exactDisclosureReadFacts, disclosureGrantAbsent,
+  type DisclosureBasisReadFacts } from './disclosure-read-facts.js'
+import { liveGrantFilter } from './disclosure-grant-live.js'
+export type { DisclosureBasisReadFacts, DisclosureGrantAbsence, DisclosureReadSubject } from './disclosure-read-facts.js'
 import {
   viewerSatisfiesBasis,
   type BasisScopeRow,
@@ -18,21 +22,10 @@ export {
   type DisclosureViewerAuthority,
 } from './disclosure-viewer.js'
 
-const liveGrantFilter = (now: Date) => ({
-  revokedAt: null,
-  OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-})
-
 type MessageGrantRow = { id?: string; grantActorContext?: unknown; grantedByUserId: string; messageId: string | null }
 export type DisclosureSource = {
   sourceAuthorUserId: string | null
   sourceChannelId: string
-}
-
-/** Server-only, request-local channel and viewer facts; not a grant or execution receipt. */
-export type DisclosureBasisReadFacts = {
-  organizationId: string; userId: string; channelId: string; owningTeamId: string | null
-  viewer: DisclosureViewer
 }
 
 type ScopeGrantRow = {
@@ -461,16 +454,8 @@ export const canUserReadDisclosureBasis = async (
   },
 ): Promise<boolean> => {
   // The reader is judged in the team of the room the reply is in.
-  const facts = input.readFacts
-  const exact = facts?.organizationId === input.organizationId && facts.userId === input.userId
-    && facts.channelId === input.channelId && input.liveEntitlements
-    && input.liveEntitlements.kind !== 'denied'
-    && input.liveEntitlements.organizationId === input.organizationId && input.liveEntitlements.userId === input.userId
-    && facts.viewer.kind === 'user' && facts.viewer.userId === input.userId
-    && facts.viewer.teamId === facts.owningTeamId
-    && (input.liveEntitlements.kind !== 'uoa' || !facts.owningTeamId
-      || input.liveEntitlements.teamIds.includes(facts.owningTeamId))
-  const viewer = exact ? facts.viewer : await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+  const facts = exactDisclosureReadFacts(input)
+  const viewer = facts ? facts.viewer : await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
     requiredScopes: input.basis, sourceActor: input.sourceActor,
     allowStoredUoaIdentity: input.allowStoredUoaIdentity,
     liveEntitlements: input.liveEntitlements,
@@ -482,6 +467,7 @@ export const canUserReadDisclosureBasis = async (
   })
   if (viewer.kind !== 'user') return false
   if (viewerSatisfiesBasis(input.basis, viewer)) return true
+  if (facts?.grantAbsence && disclosureGrantAbsent(await facts.grantAbsence(), input)) return false
 
   const granted = await resolveGrantedDisclosureScopeKeys(prisma, {
     agentId: input.agentId,

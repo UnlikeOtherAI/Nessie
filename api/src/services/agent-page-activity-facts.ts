@@ -62,7 +62,7 @@ export const readAgentPageActivityFacts = async (prisma: PrismaClient, agentId: 
         'task', jsonb_build_object('id', latest.id, 'runId', latest.run_id),
         'source', ${agentPageRunSourceSql(visibility)},
         'basisScopes', COALESCE((SELECT jsonb_agg(jsonb_build_object('scopeType', b.scope_type, 'scopeId', b.scope_id))
-          FROM run_basis_scopes b WHERE b.run_id = latest.run_id), '[]'::jsonb))) FROM agents a
+          FROM run_basis_scopes b WHERE b.run_id = latest.run_id), '[]'::jsonb)) ORDER BY a.id) FROM agents a
         CROSS JOIN LATERAL (SELECT t.id, t.run_id FROM tasks t WHERE t.agent_id = a.id AND ${task}
           ORDER BY t.created_at DESC LIMIT 1) latest
         WHERE a.parent_agent_id = ${agentId}::uuid AND a.organization_id = ${scope.organizationId}::uuid),

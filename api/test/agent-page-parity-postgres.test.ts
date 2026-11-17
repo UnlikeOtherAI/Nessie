@@ -135,4 +135,5 @@ databaseTest('page preserves every endpoint outcome for owner, admin, read-only 
     assert.deepEqual(pageWrites, [], 'opening About never creates or repairs documents')
     assert.ok(measurements.every(row => row.uoaCalls === 0), 'local reads never call UOA')
     assert.deepEqual(measurements.filter(row => row.queries > 12), [], 'twelve SQL queries per page request')
+    assert.ok(measurements.find(row => row.reader === 3)!.queries <= 4, 'denied reader stops in four statements')
   })

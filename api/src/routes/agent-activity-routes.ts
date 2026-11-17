@@ -26,6 +26,7 @@ const canReadAvailability = async (
     actorContext: AuthorizedActionContext, agentId: string,
     liveEntitlements: Awaited<ReturnType<typeof resolveOriginalActorEntitlements>>,
     knownAccessible?: boolean,
+    knownHomeConversation?: boolean,
   ) => {
     // A person's system-managed assistant is absent from the ordinary agent
     // predicate, but its own DM admits the same reader to its conversations.
@@ -33,14 +34,14 @@ const canReadAvailability = async (
     // Both checks decide for the person asking, from the request's own admitted authority.
     const visible = (knownAccessible ?? await isAgentReachable(deps.prisma, actorContext, agentId, liveEntitlements))
       || (actorContext.actor.actorType === 'user'
-        && await isAgentVisibleForConversations(deps.prisma, {
+        && (knownHomeConversation ?? await isAgentVisibleForConversations(deps.prisma, {
           agentId,
           liveEntitlements,
           organizationId: actorContext.tenant.organizationId,
           teamId: selectedTeamIdOf(actorContext.tenant),
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
-        }))
+        })))
     return visible
   }
 
@@ -48,11 +49,13 @@ export const readAgentAvailability = async (
     deps: RouteDeps,
     actorContext: AuthorizedActionContext, agentId: string,
     liveEntitlements: Awaited<ReturnType<typeof resolveOriginalActorEntitlements>>,
+    read?: AgentPageRead,
   ) => {
+    const agent = read ? await read.agentFacts() : null
     if (!await canReadAvailability(deps, actorContext, agentId, liveEntitlements,
-      read ? await read.accessible() : undefined)) return null
+      read ? await read.accessible() : undefined,
+      agent?.systemManaged ? agent.homeConversationVisible : undefined)) return null
     if (read) {
-      const agent = await read.agentFacts()
       const answer = await projectAgentLocalInferenceAvailabilities(deps.prisma, {
         agentIds: [agentId], entitledAgents: agent ? [agent] : [],
         organizationId: actorContext.tenant.organizationId, config: deps.config, humanAuthority: deps.humanAuthority,
