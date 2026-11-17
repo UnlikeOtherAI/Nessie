@@ -9,7 +9,7 @@ import {
   enqueuePortraitDraws,
   planPlatformPortraitRedraw,
   planTeamPortraitRedraw,
-  portraitJobOrigin,
+  portraitBillingOf,
 } from '@nessie/team-admin'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
@@ -72,9 +72,13 @@ export const registerAgentPortraitRoutes = (app: FastifyInstance, deps: RouteDep
     const teamId = await teamOf(actor, reply)
     if (!teamId) return reply
     const { agentIds, summary } = await plan(actor, teamId)
-    const origin = portraitJobOrigin(actor)
+    const billing = portraitBillingOf(actor)
+    if (!billing) {
+      sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose a team first.')
+      return reply
+    }
     await enqueuePortraitDraws(prisma, {
-      billing: { organizationId: actor.tenant.organizationId, teamId, ...(origin ? { origin } : {}) },
+      billing,
       requestId: actor.actionContext.requestId,
       targets: agentIds.map((agentId) => ({ agentId, kind: 'agent', replaceUntracked: false, style: summary.style })),
     })
@@ -99,9 +103,13 @@ export const registerAgentPortraitRoutes = (app: FastifyInstance, deps: RouteDep
       return reply
     }
     const { agents, kept, listingPortraits, targets } = await planPlatformPortraitRedraw(prisma)
-    const origin = portraitJobOrigin(actor)
+    const billing = portraitBillingOf(actor)
+    if (!billing) {
+      sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose a team first.')
+      return reply
+    }
     await enqueuePortraitDraws(prisma, {
-      billing: { organizationId: actor.tenant.organizationId, teamId, ...(origin ? { origin } : {}) },
+      billing,
       requestId: actor.actionContext.requestId,
       targets,
     })

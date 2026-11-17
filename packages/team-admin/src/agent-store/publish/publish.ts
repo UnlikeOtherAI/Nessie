@@ -5,7 +5,7 @@ import type { AgentListingCounts, AgentStoreAudience, AuthorizedActionContext } 
 import { alertReviewersOfSubmission } from '../alerts.js'
 import { publishAudiencesFor, type AgentStoreAuthorityDeps } from '../authority.js'
 import { parseListingCounts } from '../catalogue/presenter.js'
-import { enqueuePortraitDraws, portraitJobOrigin } from '../../agent-portrait-redraw.js'
+import { enqueuePortraitDraws, portraitBillingOf } from '../../agent-portrait-redraw.js'
 import { missingListingPresets } from '../../agent-portrait-stock.js'
 import { AgentSnapshotConfigSchema } from '../snapshot-config.js'
 import { evaluatePublishGate, lockEditableVersion } from './gate.js'
@@ -127,11 +127,10 @@ export const listVersionInTransaction = async (
     },
     where: { id: input.listingId },
   })
-  const billingTeamId = input.listedBy.tenant.teamId
-  if (billingTeamId) {
-    const origin = portraitJobOrigin(input.listedBy)
+  const billing = portraitBillingOf(input.listedBy)
+  if (billing) {
     await enqueuePortraitDraws(tx, {
-      billing: { organizationId: input.listedBy.tenant.organizationId, teamId: billingTeamId, ...(origin ? { origin } : {}) },
+      billing,
       requestId: input.listedBy.actionContext.requestId,
       targets: (await missingListingPresets(tx, input.listingId))
         .map((preset) => ({ kind: 'listing' as const, listingId: input.listingId, preset })),

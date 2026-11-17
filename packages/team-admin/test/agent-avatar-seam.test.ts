@@ -125,7 +125,7 @@ test('an unconfigured deployment reports rather than throws', async () => {
   )
 })
 
-test('a remembered style reaches the prompt writer as descriptive data', async () => {
+test('a team’s Custom style reaches the prompt writer as descriptive data', async () => {
   const seen: unknown[] = []
   await generateAvatarForNewAgent({
     actorContext,
@@ -140,7 +140,7 @@ test('a remembered style reaches the prompt writer as descriptive data', async (
         return { text: 'a portrait prompt' }
       },
     },
-    style: 'photorealistic, natural light',
+    style: { custom: 'photorealistic, natural light', preset: 'custom' },
   })
 
   const messages = seen[0] as { role: string; content: string }[]
@@ -157,7 +157,7 @@ test('a remembered style reaches the prompt writer as descriptive data', async (
   assert.match(system, /avatarStyle/)
 })
 
-test('with no style the writer keeps its default look', async () => {
+test('with no style the writer draws the default house style', async () => {
   const seen: unknown[] = []
   await generateAvatarForNewAgent({
     actorContext,
@@ -179,7 +179,7 @@ test('with no style the writer keeps its default look', async () => {
   assert.equal('avatarStyle' in JSON.parse(user), false)
   assert.match(
     messages.find((message) => message.role === 'system')?.content ?? '',
-    /clean cartoon style when there is not/,
+    /STYLE: An original fictional adult human colleague/,
   )
 })
 

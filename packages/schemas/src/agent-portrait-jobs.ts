@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { AgentAvatarPresetSchema, AgentAvatarStyleSchema } from './agent-avatar-style.js'
-import { MessageEmbedOriginSchema } from './content-indexing-jobs.js'
+import { UoaSessionIdentitySchema } from '@nessie/executor-protocol/access-context'
 
 /**
  * `agent_portraits.draw` — one portrait drawn or copied in the background
@@ -9,7 +9,8 @@ import { MessageEmbedOriginSchema } from './content-indexing-jobs.js'
  * short, retryable and resumable after a drain.
  *
  * `billing` is who pays and signs: the organisation and team charged for a
- * drawing and the person (with their session's UOA identity) it is drawn for.
+ * drawing and the person it is drawn for, with their session's UOA identity
+ * when the session has one (a deployment without a sign-in provider has none).
  * It is the team itself for a team's redraw, the publishing team for a
  * listing's stock, and the platform operator's own team for the one-off redraw
  * of every agent.
@@ -20,7 +21,8 @@ export const AgentPortraitDrawJobPayloadSchema = z.object({
   billing: z.object({
     organizationId: z.string().uuid(),
     teamId: z.string().uuid(),
-    origin: MessageEmbedOriginSchema.optional(),
+    userId: z.string().uuid(),
+    uoaIdentity: UoaSessionIdentitySchema.optional(),
   }).strict(),
   target: z.discriminatedUnion('kind', [
     z.object({

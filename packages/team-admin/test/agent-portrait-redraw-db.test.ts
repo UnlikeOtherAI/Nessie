@@ -72,7 +72,7 @@ dbTest('a listing\'s stock is drawn once per style, and an install takes it free
         })
         const { calls, deps: draw } = drawDeps(deps.files, prisma)
         const job = { payload: {
-          billing: { organizationId: seed.organization.id, teamId: seed.teamA.id },
+          billing: { organizationId: seed.organization.id, teamId: seed.teamA.id, userId: seed.owner.id },
           target: { kind: 'listing', listingId: listing.id, preset: 'woodland-guides' },
         } }
         await executePortraitDrawJob(draw, job)
@@ -130,7 +130,7 @@ dbTest('a team redraw keeps uploads and matches, and draws the rest in the team\
       assert.ok(target)
       const { calls, deps: draw } = drawDeps(deps.files, prisma)
       await executePortraitDrawJob(draw, { payload: {
-        billing: { organizationId: seed.organization.id, teamId: seed.teamA.id },
+        billing: { organizationId: seed.organization.id, teamId: seed.teamA.id, userId: seed.owner.id },
         target: { agentId: target, kind: 'agent', style: summary.style },
       } })
       const drawn = await prisma.agent.findUniqueOrThrow({ where: { id: target } })

@@ -123,8 +123,9 @@ runDatabaseTest("the team's choice wins over the organisation's", async () => {
 
 runDatabaseTest('an organisation lock pins the team and every one-off portrait', async () => {
   await withDb(async (prisma, seeded) => {
-    await write(prisma, seeded, { locked: true, scope: 'organization', value: { preset: 'little-nessies' } })
+    // The team chose first; the organisation then pinned a house style over it.
     await write(prisma, seeded, { scope: 'team', value: { preset: 'woodland-guides' } })
+    await write(prisma, seeded, { locked: true, scope: 'organization', value: { preset: 'little-nessies' } })
     const resolved = await resolveAgentAvatarStyle(prisma, seeded)
     assert.deepEqual(resolved.style, { preset: 'little-nessies' })
     assert.equal(resolved.lockedAtScope, 'organization')
