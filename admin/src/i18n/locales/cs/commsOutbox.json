@@ -94,6 +94,7 @@
     "notSent": "Zpráva neodešla ({{time}}).",
     "suggested": "{{agent}} navrhuje odeslat ji {{when}}.",
     "scheduled": "Odejde {{when}}, naplánováno: {{by}}. Chcete-li ji změnit, zrušte naplánování.",
+    "scheduledReadOnly": "Odejde {{when}}, naplánováno: {{by}}.",
     "sending": "Odesílá se…",
     "cannotSend": "Odeslat ji mohou jen lidé, kteří odpovídají z účtu {{from}}.",
     "readOnly": "Tyto zprávy můžete číst. Měnit a odesílat je může někdo, kdo na tomto kanálu odpovídá."

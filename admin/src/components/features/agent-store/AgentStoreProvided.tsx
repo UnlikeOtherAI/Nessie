@@ -1,7 +1,7 @@
 import { ApiClientError } from '@nessie/client-core'
 import type { NessieRecruitKey, NessieRecruitSummary } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 
@@ -62,6 +62,15 @@ const useForChannel = (): string | null => {
 
 const initialsOf = (name: string): string =>
   name.split(/\s+/u).filter(Boolean).slice(0, 2).map((word) => word[0]?.toUpperCase() ?? '').join('')
+
+/**
+ * What a recruit does and what hiring it means, under its name. These are the
+ * sentences a person decides on, so they wrap instead of being cut off like a
+ * row's one-line subtitle.
+ */
+const RecruitWords = ({ children }: { children: ReactNode }) => (
+  <span className="mt-0.5 grid gap-1 text-xs text-[color:var(--tx3)]">{children}</span>
+)
 
 const RecruitUnavailable = ({ recruit, sentence }: { recruit: NessieRecruitSummary; sentence: string }) => {
   const { t } = useTranslation('recruits')
@@ -136,10 +145,11 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly NessieRecruitKey[
                       href={`/admin/agents/${encodeURIComponent(recruit.hiredAgentId)}`}
                       key={recruit.key}
                       leading={leading}
-                      subtitle={copy.summary}
                       title={copy.name}
                       trailing={<span className="text-xs text-[color:var(--tx3)]">{t('shelf.inTeam')}</span>}
-                    />
+                    >
+                      <RecruitWords>{copy.summary}</RecruitWords>
+                    </Row>
                   )
                 }
                 return (
@@ -147,14 +157,6 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly NessieRecruitKey[
                     data={{ 'data-recruit': recruit.key }}
                     key={recruit.key}
                     leading={leading}
-                    subtitle={(
-                      <span className="grid gap-1">
-                        <span>{copy.summary}</span>
-                        {recruit.available
-                          ? <span>{t('shelf.beforeHire')}</span>
-                          : <RecruitUnavailable recruit={recruit} sentence={copy.unavailable} />}
-                      </span>
-                    )}
                     title={copy.name}
                     trailing={recruit.canHire && recruit.available ? (
                       <button
@@ -167,7 +169,15 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly NessieRecruitKey[
                         {hire.isPending ? t('shelf.hiring') : t('shelf.hire')}
                       </button>
                     ) : undefined}
-                  />
+                  >
+                    <RecruitWords>
+                      <span>{copy.summary}</span>
+                      {/* A reader who may not hire is told why there is no button. */}
+                      {recruit.available
+                        ? <span>{recruit.canHire ? t('shelf.beforeHire') : t('shelf.cannotHire')}</span>
+                        : <RecruitUnavailable recruit={recruit} sentence={copy.unavailable} />}
+                    </RecruitWords>
+                  </Row>
                 )
               })}
             </RowList>

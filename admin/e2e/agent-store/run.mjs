@@ -5,6 +5,7 @@ import { doorwaySteps } from './steps-doorways.mjs'
 import { fitSteps } from './steps-fit.mjs'
 import { installSteps } from './steps-install.mjs'
 import { listingSteps } from './steps-listing.mjs'
+import { providedSteps } from './steps-provided.mjs'
 import { publishSteps } from './steps-publish.mjs'
 import { reviewSteps } from './steps-review.mjs'
 import { storeSteps } from './steps-store.mjs'
@@ -25,6 +26,7 @@ import { storeSteps } from './steps-store.mjs'
 const only = process.env.AGENT_STORE_STEPS?.split(',').map((step) => step.trim()).filter(Boolean)
 const steps = [
   ['store', storeSteps],
+  ['provided', providedSteps],
   ['listing', listingSteps],
   ['install', installSteps],
   ['publish', publishSteps],

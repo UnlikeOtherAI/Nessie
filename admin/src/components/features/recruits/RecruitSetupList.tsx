@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -35,29 +35,32 @@ const rowSentence = (row: RecruitSetupRow, t: TFunction<'recruits'>): string => 
   }
 }
 
-/** Whether this viewer has already seen the ready line for this agent; a per-viewer convenience only. */
+/**
+ * Whether this viewer saw the ready line on an earlier visit; a per-viewer
+ * convenience only. The first visit stores this page load's mark, so the line
+ * stays while the page re-renders or remounts About in the same visit, and is
+ * gone on the next one.
+ */
 const READY_SEEN_KEY = (agentId: string) => `nessie.recruitSetupReady.${agentId}`
-const readReadySeen = (agentId: string): boolean => {
+const THIS_VISIT = `${Date.now()}-${Math.random().toString(36).slice(2)}`
+const seenOnEarlierVisit = (agentId: string): boolean => {
   try {
-    return window.localStorage.getItem(READY_SEEN_KEY(agentId)) === '1'
-  } catch {
-    return false
-  }
-}
-const rememberReadySeen = (agentId: string): void => {
-  try {
-    window.localStorage.setItem(READY_SEEN_KEY(agentId), '1')
+    const stored = window.localStorage.getItem(READY_SEEN_KEY(agentId))
+    if (stored === null) {
+      window.localStorage.setItem(READY_SEEN_KEY(agentId), THIS_VISIT)
+      return false
+    }
+    return stored !== THIS_VISIT
   } catch {
     // Without storage the line shows again next time; nothing is lost.
+    return false
   }
 }
 
 /** Once every step is done the list gives way to one line, once per viewer. */
 const ReadyLine = ({ agentId, channelId }: { agentId: string; channelId: string | null }) => {
   const { t } = useTranslation('recruits')
-  // Read before the effect marks it, so this visit still shows the line.
-  const [seen] = useState(() => readReadySeen(agentId))
-  useEffect(() => { rememberReadySeen(agentId) }, [agentId])
+  const [seen] = useState(() => seenOnEarlierVisit(agentId))
   if (seen) return null
   return (
     <p className="text-sm text-[color:var(--tx2)]" data-testid="recruit-setup-ready">
