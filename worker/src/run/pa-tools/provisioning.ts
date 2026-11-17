@@ -218,8 +218,8 @@ export const runAgentCreateTool = async (
     modelTier = selection.modelTier ?? undefined
   }
 
-  // The same generate-then-attach seam `POST /api/agents` runs, in whatever
-  // style this person's portraits are drawn in. Without it an agent created in
+  // The same generate-then-attach seam `POST /api/agents` runs, in the
+  // team's portrait style. Without it an agent created in
   // chat was the only faceless one in the team. A failed picture never fails
   // the creation — the seam resolves to undefined and the agent is created
   // without one.
@@ -253,7 +253,6 @@ export const runAgentCreateTool = async (
     style: await resolveAgentAvatarStyleSafely(context.prisma, {
       organizationId: member.organizationId,
       teamId: context.actorContext.tenant.teamId ?? null,
-      userId: member.userId,
     }),
   })
 
@@ -263,6 +262,8 @@ export const runAgentCreateTool = async (
       ? {
           avatarAttachmentId: generatedAvatar.avatarAttachmentId,
           avatarBackgroundColor: generatedAvatar.avatarBackgroundColor,
+          avatarOrigin: 'generated' as const,
+          avatarStyle: generatedAvatar.avatarStyle,
         }
       : {}),
     effort: args.effort,

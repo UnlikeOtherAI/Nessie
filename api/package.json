@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:agent-portraits": "node --test --test-concurrency=1 --import tsx test/agent-avatar-generation.test.ts test/agent-avatar.test.ts",
     "test:official-connectors": "node --test --test-concurrency=1 --import tsx test/seed-connectors.test.ts test/seed-apps.test.ts test/app-connection-external-form.test.ts test/apps-odoo-connect-route.test.ts test/app-connection-continuation.test.ts test/app-connection-request-actions.test.ts test/app-connection-recovery.test.ts",
     "test:credit-notice": "node --test --import tsx test/designer-error.test.ts",
     "test:issue-triage": "node --test --test-concurrency=1 --import tsx test/internal-events-contracts-migration.test.ts test/trigger-internal-event-routes.test.ts test/board-source-sources-routes.test.ts",
@@ -14,6 +15,7 @@
     "test:t3-environment-authority": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/t3-environment-routes.test.ts",
     "test:secret-session": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/secret-session-*.test.ts",
     "test:executor-session-effects": "node ../executor/scripts/run-tests.mjs --test-concurrency=1 ../api/test/executor-session-effects-postgres.test.ts ../api/test/executor-session-start-replay-postgres.test.ts ../api/test/executor-session-effect-transports-postgres.test.ts",
+    "test:executor-pairing": "node --test --test-concurrency=1 --import tsx test/executor-pairing-routes.test.ts test/executor-pairing-identity.test.ts",
     "test:executor-session-fixture": "node --test --test-timeout=120000 --test-concurrency=1 --import tsx test/executor-session-effect-fixture-cleanup.test.ts test/executor-original-custody-routes-postgres.test.ts",
     "test:executor-private-assignments": "node --test --test-timeout=120000 --test-concurrency=1 --import tsx test/executor-private-assignment-routes-postgres.test.ts test/executor-original-custody-routes-postgres.test.ts test/executor-private-assignment-upgrade-postgres.test.ts test/executor-original-custody-upgrade-postgres.test.ts",
     "test:coding-session-mcp": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/mcp-coding-session-tools.test.ts test/mcp-endpoint-team-admission.test.ts test/mcp-retained-import-tools.test.ts test/mcp-tool-scopes.test.ts test/mcp-oauth-rules.test.ts test/mcp-oauth-authorization-postgres.test.ts test/mcp-device-authorization.test.ts",
@@ -224,7 +226,7 @@
     "test:executor-session-starts": "node --test --test-concurrency=1 --import tsx test/executor-session-starts-postgres.test.ts",
     "test:agent-owner-source": "node --test --test-concurrency=1 --import tsx test/agent-create-followup-authority-postgres.test.ts test/private-agent-conversation-db.test.ts test/private-agent-conversation-route-postgres.test.ts",
     "test:website-chat-localization": "node --test --import tsx test/website-chat-localization.test.ts",
-    "test:model-ladder": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/inference-model-test.test.ts"
+    "test:model-ladder": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/inference-model-test.test.ts test/ledger-agent-model-catalog.test.ts test/inference-model-catalog-routes.test.ts test/model-tiers-routes-postgres.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1124.0",
