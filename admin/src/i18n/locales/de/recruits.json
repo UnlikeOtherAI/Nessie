@@ -10,6 +10,7 @@
     "nameTaken": "Dieses Team hat schon einen Agenten namens {{name}}. Benennen Sie ihn um und stellen Sie dann erneut ein.",
     "beforeHire": "Nach dem Einstellen legen Sie fest, wo er arbeitet und was er verwenden darf. Kunden antwortet er nur in Kanälen, denen Sie ihn hinzufügen.",
     "cannotHire": "Nur Personen, die in diesem Team Agenten erstellen dürfen, können ihn einstellen.",
+    "accessRequired": "Bitten Sie den Eigentümer dieses Agenten um Zugriff.",
     "openSkill": "Fähigkeit öffnen",
     "loading": "Agenten von Nessie werden geladen…",
     "error": "Die Agenten von Nessie konnten nicht geladen werden."
@@ -48,7 +49,7 @@
       "ask": "Bitten Sie einen Teaminhaber oder Admin, diesem Agenten das Lesen von Kundendatensätzen zu erlauben"
     },
     "skillPublished": {
-      "todo": "Veröffentlichen Sie die Fähigkeit sales-director. Bis sie veröffentlicht ist, kann dieser Agent keine Aufgabe beginnen."
+      "todo": "Veröffentlichen Sie die erforderliche Fähigkeit."
     },
     "loading": "Wird geladen, was dieser Agent noch braucht…",
     "error": "Was dieser Agent noch braucht, konnte nicht geladen werden.",

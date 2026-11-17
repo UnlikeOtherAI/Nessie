@@ -1,0 +1,80 @@
+{
+  "intro": "Taispeánann Daoine cé atá sa fhoireann ina bhfuil tú ag obair. As sin, is féidir leat duine nua a thabhairt cuireadh agus cuirí atá fós ar feitheamh a leanúint. Taispeánann úinéirí agus riarthóirí na heagraíochta gach duine san eagraíocht ar an leathanach céanna.",
+  "sections": {
+    "where": {
+      "title": "Cá bhfaighear é",
+      "items": [
+        "<strong>Admin</strong> sa cholún clé → <strong>Daoine</strong>.",
+        "<strong>Admin</strong> → <strong>Forbhreathnú</strong>: nuair a bhíonn cuirí ar feitheamh, osclaíonn a líne Daoine ag <strong>Cuirí ar feitheamh</strong>."
+      ],
+      "after": [
+        "Taispeánann an leathanach an fhoireann ina bhfuil tú ag obair i gcónaí. Chun daoine foirne eile a fheiceáil, athraigh go dtí an fhoireann sin leis an athraitheoir foirne agus oscail Daoine arís."
+      ]
+    },
+    "team": {
+      "title": "Féach cé atá i do fhoireann",
+      "text": [
+        "Liostaíonn <strong>Baill</strong> gach duine sa fhoireann lena seoladh ríomhphoist agus a ról sa fhoireann."
+      ],
+      "steps": [
+        "Brúigh ar dhuine chun é a oscailt.",
+        "Athraigh a <strong>Ról</strong>, nó brúigh <strong>Bain as an bhfoireann</strong>. Fágann sé an fhoireann seo amháin; ní théann sé i bhfeidhm ar a bhfoirne eile."
+      ],
+      "after": [
+        "Gheobhaidh tú na rialuithe seo ach amháin nuair a bhfuil cead agat baill na foirne a athrú."
+      ]
+    },
+    "invite": {
+      "title": "Tabhair cuireadh do dhuine",
+      "steps": [
+        "Brúigh <strong>Tabhair cuireadh do dhaoine</strong>.",
+        "Roghnaigh <strong>Ó d’eagraíocht</strong> agus cuardaigh ainm, nó roghnaigh <strong>Tabhair cuireadh trí ríomhphost</strong> agus cuir isteach an seoladh.",
+        "Roghnaigh an duine, nó brúigh <strong>Seol cuireadh</strong>. Dul isteach sa fhoireann láithreach a dhéanann duine atá san eagraíocht cheana. Faigheann duine nua ríomhphost le nasc chun dul isteach."
+      ],
+      "after": [
+        "Fanann cuireadh ar <strong>Cuirí ar feitheamh</strong> go dtí go nglactar leis. Oscail é ansin chun brú ar <strong>Seol arís</strong> nó <strong>Cealaigh an cuireadh</strong>.",
+        "Teastaíonn suíochán íoctha ó dhuine nua. Féach <billing>Suíocháin agus cuirí</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Bainistigh gach duine san eagraíocht",
+      "text": [
+        "Faigheann úinéirí agus riarthóirí na heagraíochta cluaisín breise amháin, <strong>Gach duine san eagraíocht</strong>. Liostaíonn sé gach duine lena ról san eagraíocht agus na foirne ina bhfuil siad."
+      ],
+      "steps": [
+        "Oscail <strong>Gach duine san eagraíocht</strong> agus brúigh ar dhuine.",
+        "Athraigh a <strong>Ról san eagraíocht</strong>, nó roghnaigh a bhfoirne faoi <strong>Rochtain ar fhoirne</strong>.",
+        "Brúigh <strong>Díghníomhachtaigh san eagraíocht</strong> chun a rochtain ar gach foireann a chur ar sos. Is féidir leat é a athghníomhachtú ar ball."
+      ],
+      "after": [
+        "Do shealbhóirí agus riarthóirí, liostaíonn <strong>Cuirí ar feitheamh</strong> cuirí gach foirne san eagraíocht, agus ainm na foirne in aice le gach ceann."
+      ]
+    },
+    "inactive": {
+      "title": "Taispeáin daoine neamhghníomhacha",
+      "text": [
+        "Ní thaispeántar daoine a bhfuil a rochtain curtha ar sos sna liostaí. Chun iad a fheiceáil, cas air <strong>Taispeáin neamhghníomhacha</strong> ag deireadh an tsraith chluaisíní, ar <strong>Baill</strong> nó ar <strong>Gach duine san eagraíocht</strong>. Taispeánann an liosta na daoine díghníomhachtaithe in ionad na ngníomhach.",
+        "Chun rochtain a thabhairt ar ais do dhuine, casann úinéir nó riarthóir an lasc air, osclaíonn sé an duine ar <strong>Gach duine san eagraíocht</strong> agus brúnn sé <strong>Athghníomhachtaigh san eagraíocht</strong>."
+      ]
+    },
+    "words": {
+      "title": "Cad is brí le na focail",
+      "items": [
+        "<strong>Baill</strong> — daoine na foirne ina bhfuil tú ag obair.",
+        "<strong>Cuirí ar feitheamh</strong> — cuirí nach nglac aon duine leo fós.",
+        "<strong>Gach duine san eagraíocht</strong> — gach duine i ngach foireann. Úinéirí agus riarthóirí amháin.",
+        "<strong>Taispeáin neamhghníomhacha</strong> — taispeánann daoine díghníomhachtaithe in ionad na ngníomhach.",
+        "<strong>Díghníomhachtaithe</strong> — ní féidir leis an duine aon fhoireann san eagraíocht a úsáid go dtí go n-athghníomhachtaítear é.",
+        "<strong>Úinéir</strong>, <strong>Riarthóir</strong>, <strong>Ball</strong>, <strong>Féachadóir</strong> — ról duine, sa fhoireann nó san eagraíocht."
+      ]
+    },
+    "good": {
+      "title": "Bí ar an eolas",
+      "items": [
+        "Tá foirne ar leith. Taispeánann Daoine foireann amháin ag an am, agus ní fheiceann ach úinéirí agus riarthóirí an eagraíocht ina hiomláine.",
+        "Ní bhaintear duine as an eagraíocht nuair a bhaintear as foireann é.",
+        "Ní féidir úinéir na heagraíochta a dhíghníomhachtú."
+      ]
+    }
+  }
+}

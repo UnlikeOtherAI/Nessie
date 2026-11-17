@@ -86,6 +86,20 @@ team and live membership, so billing notices never follow a person into a
 different team. Their bell copy contains no amount, card detail, or UOA reason
 text; the shared Usage and billing screen owns the remedy.
 
+## Watched tickets
+
+`board_ticket_changed` tells a board's watchers that a ticket on it changed
+(`notifyBoardWatchers`, one row per ticket for a webhook and one per board for
+a sweep, bell only). Its arm in `visibleUserAlertWhere` asks the live rows what
+the writer asked before writing: the ticket is in this organisation and not
+archived, its project is not deleted, and the recipient is a member of that
+project or an organisation owner or admin. `userAlertTeamWhere` scopes it to
+the ticket's own team. The kind had no arm in either until 16 November 2026, so
+every row the watch wrote was invisible and a board watch told nobody anything.
+The row opens the ticket on its board (`?task=`), or the board for a sweep row
+that names none. Coverage: `packages/db/test/user-alert-visibility-postgres.test.ts`
+(`test:alerts`).
+
 ## Reading the bell
 
 The bell polls `GET /api/alerts?limit=8` and `GET /api/alerts/summary`, so
@@ -175,6 +189,17 @@ candidates. A context-free machine run does not acquire a human directory.
   then posts; **Send without inviting** posts unchanged; **Cancel** puts the
   draft back. Project membership plays no part: a channel's readers are decided
   by its visibility and membership alone (`getVisibleChannel`).
+
+- **An agent's mention rings as a person's does.** The API queues the push
+  with a person's message; an agent's message is written by the worker, where
+  only a live turn's own requester was rung (`enqueueInteractiveReplyPush`).
+  `alertRecipients` (`worker/src/run/mention-alerts.ts`) now queues
+  `push.dispatch` for exactly the people it just alerted — the ones an agent
+  @mentioned, or a card named as respondents — under `push:mention:<message>`.
+  The dispatch applies the same mute, preferences, visible-surface and
+  per-recipient disclosure checks, and its per-device `push:message:<id>` claim
+  rings a requester who is also named once. A failure to queue is logged and
+  never loses the bell row or `alert.created`.
 
 Coverage: `api/test/org-wide-mentions-postgres.test.ts`,
 `worker/test/mention-alerts.test.ts`, `worker/test/push-dispatch.test.ts`,

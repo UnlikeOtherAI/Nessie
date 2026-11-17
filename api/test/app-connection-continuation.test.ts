@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
+import type { McpFirstPartyProvider } from '@nessie/schemas'
 import { settleAppConnectionRequest } from '../src/services/app-connection-continuation.js'
 import { cleanupWaitingCard, prismaForRaces, seedWaitingCard } from './agent-card-waiting-fixture.js'
 
@@ -181,6 +182,68 @@ databaseTest('usable Xero grants read and draft only to its requesting agent', a
   assert.ok(grants.every((grant) => grant.agentId === seed.agent.id && grant.state === 'allowed'))
   assert.match((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: seed.run.id } })).note, /Demo Company/)
 })
+
+for (const provider of ['odoo', 'google-analytics'] as const satisfies readonly McpFirstPartyProvider[]) {
+  databaseTest(`${provider} setup preserves a person's explicit denials and stays parked`, async (t) => {
+    const prisma = prismaForRaces()
+    const { seed, request } = await seedRequest(prisma)
+    t.after(async () => { await cleanupWaitingCard(prisma, seed); await prisma.$disconnect() })
+    const catalog = await prisma.mcpCatalogEntry.create({ data: {
+      organizationId: seed.organization.id, name: `${provider}-${request.id}`, label: provider, description: '',
+      protocol: 'http', authMethod: 'api_key', authConfig: { method: 'api_key', headerName: 'Authorization', valuePrefix: 'Bearer ' },
+      defaultTransportConfig: { transport: 'first_party', provider }, createdBy: seed.user.id,
+      moderationState: 'approved',
+    } })
+    const instance = await prisma.mcpServerInstance.create({ data: {
+      catalogEntryId: catalog.id, organizationId: seed.organization.id, scopeType: 'user', scopeId: seed.user.id,
+      installedBy: seed.user.id, lifecycleState: 'active', requiresExplicitToolGrant: true, transportConfig: {},
+    } })
+    const descriptor = firstPartyToolDescriptors(provider)[0]
+    const tool = await prisma.toolRegistryEntry.create({ data: {
+      organizationId: seed.organization.id, scopeKey: instance.id, toolId: `mcp:${instance.id}:${descriptor.name}`,
+      mcpInstanceId: instance.id, label: descriptor.name, description: descriptor.description ?? '',
+      overview: descriptor.name, inputSchema: descriptor.inputSchema as never, handlerKind: 'mcp',
+      source: 'mcp_remote', transport: 'mcp', transportConfig: { toolName: descriptor.name },
+      metadata: { firstParty: firstPartyToolClass(provider, descriptor), requiresExplicitGrant: true },
+    } })
+    await prisma.agent.update({ where: { id: seed.agent.id }, data: { toolPolicy: { [tool.id]: false } } })
+    await prisma.toolGrant.create({ data: {
+      agentId: seed.agent.id, toolId: tool.id, source: 'agent_override',
+      state: 'denied', config: { reason: 'synthetic explicit denial' },
+    } })
+    await prisma.agentAppConnectionRequest.update({ where: { id: request.id }, data: {
+      status: 'awaiting_grant', failureCode: null, connectionBackend: 'mcp', mcpInstanceId: instance.id,
+      selectedCatalogEntryId: catalog.id, candidateCatalogEntryIds: [catalog.id],
+      consentSnapshot: { agent: { id: seed.agent.id, name: seed.agent.name }, candidates: [{
+        catalogEntryId: catalog.id, authMethod: 'api_key', capabilityCount: 1,
+        displayName: provider, iconUrl: null, shortDescription: 'Read synthetic records', trustLevel: 'nessie',
+      }], scope: { label: 'Only you', scopeId: seed.user.id, scopeType: 'user' } },
+    } })
+    await settleAppConnectionRequest(prisma, request.id)
+    assert.deepEqual((await prisma.agent.findUniqueOrThrow({ where: { id: seed.agent.id } })).toolPolicy,
+      { [tool.id]: false })
+    const grant = await prisma.toolGrant.findFirstOrThrow({ where: { agentId: seed.agent.id, toolId: tool.id } })
+    assert.equal(grant.state, 'denied')
+    const pending = await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: request.id } })
+    assert.equal(pending.continuationRunId, null)
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: seed.run.id } })).status, 'waiting_input')
+    assert.equal(await prisma.run.count({ where: { continuationOfRunId: seed.run.id } }), 0)
+    // Also revoke after the first ready presenter read, before the locked
+    // completion read. A stale ready result cannot resume the run.
+    await prisma.agent.update({ where: { id: seed.agent.id }, data: { toolPolicy: {} } })
+    const racing = new Proxy(prisma, { get(target, property) {
+      if (property !== '$transaction') return Reflect.get(target, property)
+      return async (action: Parameters<PrismaClient['$transaction']>[0]) => {
+        await prisma.agent.update({ where: { id: seed.agent.id }, data: { toolPolicy: { [tool.id]: false } } })
+        return target.$transaction(action as never)
+      }
+    } })
+    await settleAppConnectionRequest(racing, request.id)
+    assert.equal(await prisma.run.count({ where: { continuationOfRunId: seed.run.id } }), 0)
+    const stillPending = await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: request.id } })
+    assert.equal(stillPending.continuationRunId, null)
+  })
+}
 
 databaseTest('a callback cannot resume under a different person from the card owner', async (t) => {
   const prisma = prismaForRaces()

@@ -5,7 +5,7 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .register_uri_scheme_protocol("dictation", controller::protocol)
-        .manage(controller::NativeDictation::default())
+        .manage(controller::NativeDictation::standalone())
         .invoke_handler(tauri::generate_handler![controller::dictation_local])
         .setup(|app| {
             #[cfg(debug_assertions)]

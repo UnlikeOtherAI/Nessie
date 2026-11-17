@@ -298,7 +298,8 @@
     "tabs": {
       "colours": "Colors",
       "sections": "Sections",
-      "styles": "Styles"
+      "styles": "Styles",
+      "portraits": "Agent portraits"
     },
     "sections": {
       "description": "Arrange your navigation for this team. Your order and project shortcuts follow you across devices.",
@@ -495,7 +496,16 @@
       "residencyTitle": "Where models run",
       "homepageConfigured": "{{homepage}}",
       "homepageDefault": "{{homepage}} (default)",
-      "switchTeam": "These are {{team}}’s settings. Switch to {{team}} to see and change them."
+      "switchTeam": "These are {{team}}’s settings. Switch to {{team}} to see and change them.",
+      "onlyOrgAdminPolicy": "Only an organization administrator sees or sets this policy.",
+      "accessCheckFailed": "Your organization access could not be checked. Try again in a moment.",
+      "checkingPolicy": "Checking who may see this policy…",
+      "ownerModels": "Only the organization owner or admin chooses the organization’s models.",
+      "ownerKeys": "Only the organization owner or admin manages keys.",
+      "adminsConnections": "Only organization owners and admins manage company connections.",
+      "agentsGroup": "Agents",
+      "portraitTitle": "Agent portrait style",
+      "portraitCustom": "Custom: {{description}}"
     },
     "inOrganization": "a team in {{organization}}",
     "inOrganizationTitle": "A team in {{organization}}",
@@ -596,9 +606,7 @@
     "accessCheckFailed": "We couldn’t check whether you’re an organization admin. Try again in a moment.",
     "adminOnlyPage": "Only organization admins can see this page.",
     "removeLogo": "Remove",
-    "logoPermission": "Only organization owners and admins can change the logo.",
-    "chooseAnotherScope": "This scope is unavailable. Choose another.",
-    "teamScopeUnavailable": "This team could not be found. Choose another team."
+    "logoPermission": "Only organization owners and admins can change the logo."
   },
   "security": {
     "nessieMcp": "Nessie MCP",
@@ -654,10 +662,6 @@
       "project": "Project",
       "team": "Team",
       "organization": "Organization"
-    },
-    "tabs": {
-      "active": "Active",
-      "revoked": "Revoked"
     },
     "intro": "Secrets available to you.",
     "cascade": "Higher-level secrets can override these values.",
@@ -717,7 +721,8 @@
       "project": "A project",
       "team": "This team",
       "organization": "The whole organization"
-    }
+    },
+    "showRevoked": "Show revoked"
   },
   "pairedAgents": {
     "lifecycle": {
@@ -914,12 +919,10 @@
     "advanced": "Advanced settings"
   },
   "members": {
-    "active": "Active",
     "activeMembers": "Active members",
     "pendingInvitations": "Pending invitations",
     "pending": "Pending",
     "deactivatedMembers": "Deactivated members",
-    "inactive": "Inactive",
     "automaticLogins": "Automatic logins",
     "access": "Access",
     "invitePeople": "Invite people",
@@ -1108,7 +1111,10 @@
       "cancelled": "Canceled",
       "revoked": "Revoked"
     },
-    "teamNotLinked": "{{team}} is not connected to UnlikeOtherAI. Reconnect it to see its members."
+    "teamNotLinked": "{{team}} is not connected to UnlikeOtherAI. Reconnect it to see its members.",
+    "everyone": "Everyone in the organization",
+    "everyoneCompact": "Everyone",
+    "showInactive": "Show inactive"
   },
   "automaticMembership": {
     "copied": "Copied",
@@ -1222,17 +1228,6 @@
   "overhaul": {
     "addToTeamFailed": "Couldn’t add them to this team. Try again."
   },
-  "adminScope": {
-    "organisation": "Organization",
-    "onlyOrgAdminPolicy": "Only an organization administrator sees or sets this policy.",
-    "accessCheckFailed": "Your organization access could not be checked. Try again in a moment.",
-    "checkingPolicy": "Checking who may see this policy…",
-    "ownerModels": "Only the organization owner or admin chooses the organization’s models.",
-    "ownerKeys": "Only the organization owner or admin manages keys.",
-    "adminsConnections": "Only organization owners and admins manage company connections.",
-    "ownerLocalPeople": "Only the organization owner or admin manages the people on this install.",
-    "adminsPeople": "Only organization administrators see everyone in it."
-  },
   "ownership": {
     "action": "Hand over ownership",
     "title": "Make {{name}} the owner?",
@@ -1287,5 +1282,98 @@
   "adminContact": {
     "askNamed": "Ask {{names}}.",
     "askAnyone": "Ask an owner or admin of your organization."
+  },
+  "portraits": {
+    "title": "Agent portraits",
+    "description": "Portraits are drawn in the style chosen here, unless someone picks another for a single portrait. Each agent keeps its own background color and holds a small prop that hints at its job.",
+    "teamTitle": "Style for {{team}}",
+    "teamDescription": "Portraits drawn for {{team}}’s agents use this style.",
+    "teamInherits": "{{team}} uses the organization’s style until it chooses its own.",
+    "organisationOnlyTitle": "Style for the organization",
+    "organisationDescription": "Portraits drawn for the organization’s agents use this style.",
+    "choose": "Portrait style",
+    "styles": {
+      "friendly-professionals": {
+        "name": "Friendly Professionals",
+        "hint": "Illustrated human colleagues"
+      },
+      "photo-professionals": {
+        "name": "Photorealistic Professionals",
+        "hint": "Colleagues who look like real people"
+      },
+      "woodland-guides": {
+        "name": "Woodland Guides",
+        "hint": "Cut-paper woodland animals"
+      },
+      "retro-helpers": {
+        "name": "Retro Helpers",
+        "hint": "Screen-printed robots"
+      },
+      "enchanted-desk": {
+        "name": "Enchanted Desk",
+        "hint": "Desk objects come to life"
+      },
+      "little-nessies": {
+        "name": "Little Nessies",
+        "hint": "Little lake creatures"
+      },
+      "custom": {
+        "name": "Completely Custom",
+        "hint": "Any style you describe"
+      }
+    },
+    "customLabel": "Describe your style",
+    "customPlaceholder": "Watercolor sea creatures in knitted sweaters",
+    "customHelp": "Up to 200 characters. Portraits stay friendly, and each agent still holds its prop.",
+    "customHeld": "Describe a style to switch to it. Until then, portraits stay in {{style}}.",
+    "followOrganisation": "Use the organization’s style ({{style}}) instead",
+    "readerOnly": "Only organization owners and admins choose the portrait style.",
+    "loadFailed": "The portrait style could not be loaded.",
+    "saveFailed": "The portrait style could not be saved.",
+    "organisation": {
+      "title": "For the whole organization",
+      "description": "The style every team starts with. A team’s own choice wins unless “Same style for every team” is on.",
+      "style": "Organization style",
+      "none": "None chosen",
+      "lock": "Same style for every team",
+      "lockDescription": "While this is on, teams cannot choose their own style."
+    },
+    "redraw": {
+      "title": "Existing portraits",
+      "outdated": "{{count}} portraits are not in this style yet.",
+      "outdated_one": "{{count}} portrait is not in this style yet.",
+      "outdated_few": "{{count}} portraits are not in this style yet.",
+      "outdated_many": "{{count}} portraits are not in this style yet.",
+      "outdated_other": "{{count}} portraits are not in this style yet.",
+      "free": "{{count}} agents have a ready-made portrait in this style. Switching to them is free.",
+      "free_one": "{{count}} agent has a ready-made portrait in this style. Switching to it is free.",
+      "free_few": "{{count}} agents have a ready-made portrait in this style. Switching to them is free.",
+      "free_many": "{{count}} agents have a ready-made portrait in this style. Switching to them is free.",
+      "free_other": "{{count}} agents have a ready-made portrait in this style. Switching to them is free.",
+      "billed": "{{count}} portraits are drawn new, and each drawing is charged to your team.",
+      "billed_one": "{{count}} portrait is drawn new and charged to your team.",
+      "billed_few": "{{count}} portraits are drawn new, and each drawing is charged to your team.",
+      "billed_many": "{{count}} portraits are drawn new, and each drawing is charged to your team.",
+      "billed_other": "{{count}} portraits are drawn new, and each drawing is charged to your team.",
+      "uploaded": "{{count}} uploaded pictures stay as they are.",
+      "uploaded_one": "{{count}} uploaded picture stays as it is.",
+      "uploaded_few": "{{count}} uploaded pictures stay as they are.",
+      "uploaded_many": "{{count}} uploaded pictures stay as they are.",
+      "uploaded_other": "{{count}} uploaded pictures stay as they are.",
+      "action": "Redraw {{count}} portraits",
+      "action_one": "Redraw {{count}} portrait",
+      "action_few": "Redraw {{count}} portraits",
+      "action_many": "Redraw {{count}} portraits",
+      "action_other": "Redraw {{count}} portraits",
+      "started": "Redrawing. {{count}} portraits left; each one changes when its drawing is finished.",
+      "started_one": "Redrawing. {{count}} portrait left; it changes when its drawing is finished.",
+      "started_few": "Redrawing. {{count}} portraits left; each one changes when its drawing is finished.",
+      "started_many": "Redrawing. {{count}} portraits left; each one changes when its drawing is finished.",
+      "started_other": "Redrawing. {{count}} portraits left; each one changes when its drawing is finished.",
+      "starting": "Starting…",
+      "failed": "The redraw could not be started. Try again."
+    },
+    "teamLocked": "Every team uses the organization’s style.",
+    "lockedAbove": "The organization’s style applies to every team. Turn off “Same style for every team” below to let {{team}} choose."
   }
 }

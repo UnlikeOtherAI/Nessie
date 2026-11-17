@@ -64,7 +64,10 @@ nd_core *nd_open(const char *path, int readonly) {
                 " token_hash TEXT NOT NULL UNIQUE);"
                 "PRAGMA user_version=6;");
         }
-        if (!readonly) execute(c->db, "COMMIT");
+        if (!readonly) {
+            execute(c->db, "INSERT OR IGNORE INTO settings VALUES('systemWide','ask');");
+            execute(c->db, "COMMIT");
+        }
         return c;
     } catch (...) { nd_close(c); return nullptr; }
 }
@@ -84,7 +87,14 @@ char *nd_error(nd_core *c) {
 char *nd_settings(nd_core *c) {
     char *result = nullptr;
     guard(c, [&] {
+        // An older read-only keyboard may open the store before its host has
+        // added this optional setting. It does not change the database schema.
+        Statement scope(c->db, "SELECT CASE max(value) WHEN '1' THEN 'true' WHEN '0' THEN 'false'"
+            " ELSE 'null' END FROM settings WHERE key='systemWide'");
+        if (sqlite3_step(scope.value) != SQLITE_ROW) throw std::runtime_error("storage");
+        const std::string system_wide = reinterpret_cast<const char *>(sqlite3_column_text(scope.value, 0));
         result = copy("{\"enabled\":" + std::string(setting(c, "enabled") == "1" ? "true" : "false")
+            + ",\"systemWide\":" + system_wide
             + ",\"retainHistory\":" + (setting(c, "history") == "1" ? "true" : "false")
             + ",\"shortcut\":" + quote(setting(c, "shortcut"))
             + ",\"activeModel\":" + quote(setting(c, "activeModel"))

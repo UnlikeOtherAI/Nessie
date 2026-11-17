@@ -170,8 +170,11 @@ export const createRunInference = (
         thinking: !silent && reasoningEffort !== 'none',
         // The agent's effort rides along for a thinking turn, so an
         // owner-configured endpoint can keep a low-effort agent's thinking brief.
+        // A local server takes `low | medium | high` (the sealed attempt
+        // refuses more), so the two levels above `high` are sent as `high`.
         ...(personalInference ? { reasoningEffort: workerModelSnapshot.effort }
-          : reasoningEffort === 'none' ? {} : { reasoningEffort }),
+          : reasoningEffort === 'none' ? {}
+            : { reasoningEffort: reasoningEffort === 'xhigh' || reasoningEffort === 'max' ? 'high' : reasoningEffort }),
         // A model without tool calling still answers; it is simply offered no tools.
         tools: options.local.binding.supportsTools === false ? []
           : tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,

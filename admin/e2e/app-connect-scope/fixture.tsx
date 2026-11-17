@@ -1,13 +1,23 @@
+import { initializeLocalization } from '../../src/i18n/i18n'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
-import type { AppConnectionSummaryRecord, AppDetailRecord, AppSummaryRecord } from '@nessie/schemas'
+import {
+  GOOGLE_ANALYTICS_CATALOG_ID, ODOO_CATALOG_ID,
+  type AppConnectionSummaryRecord, type AppDetailRecord, type AppSetupCardPresenter, type AppSummaryRecord,
+} from '@nessie/schemas'
 import { ApiClientProvider } from '@nessie/client-core'
 import type { ApiClient } from '@nessie/client-core'
 import { BrowserRouter } from 'react-router-dom'
 import { requestUrl } from '../support/request-url'
 
 import { AppAgentAccessList } from '../../src/components/features/apps/AppAgentAccessList'
+import { IntegrationsShelf } from '../../src/components/features/apps/IntegrationsShelf'
+import { AppDetailHero } from '../../src/components/features/apps/AppDetailHero'
+import { AppConnectTab } from '../../src/components/features/apps/AppConnectTab'
+import type { AppConnectScopeChoice } from '../../src/components/features/apps/app-connect-scope'
+import { ChannelMessageBody } from '../../src/components/features/channels/ChannelMessageBody'
+import { ToastProvider } from '../../src/providers/ToastProvider'
 import { AppConnectDialog } from '../../src/components/features/apps/AppConnectDialog'
 import { AppConnectionsList } from '../../src/components/features/apps/AppConnectionsList'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
@@ -75,6 +85,47 @@ const recoveryApp: AppDetailRecord = {
   connections: [recoveryConnection],
 }
 
+const params = new URLSearchParams(window.location.search)
+const connector = params.get('connector') === 'google-analytics' ? 'google-analytics' : 'odoo'
+const connectorView = params.get('view')
+// Match the read-only provider manifests; unrelated KiloTalk capabilities stay above.
+const connectorTools = connector === 'odoo' ? [
+  { name: 'connection_info', description: 'Read the current Odoo user context.' },
+  { name: 'models_list', description: 'Find installed Odoo models visible to this account.' },
+  { name: 'fields_get', description: 'Read Odoo field labels, types, relations and selection values.' },
+  { name: 'records_search', description: 'Search one Odoo model with a structured domain and explicit fields.' },
+  { name: 'records_read', description: 'Read known Odoo records with explicit fields.' },
+  { name: 'records_count', description: 'Count records matching a structured domain in one Odoo model.' },
+] : [
+  { name: 'accounts_list', description: 'List GA4 accounts and properties available to this Google account.' },
+  { name: 'metadata_get', description: 'Read supported GA4 dimensions and metrics.' },
+  { name: 'report_run', description: 'Read a GA4 report with metrics, dimensions, dates and a filter.' },
+  { name: 'realtime_report_run', description: 'Read activity in the last 30 minutes.' },
+]
+const connectorApp: AppDetailRecord = {
+  ...mixedAccessApp,
+  agentsWithAccess: [], connections: [], connectionCount: 0,
+  capabilities: { tools: connectorTools }, toolCount: connectorTools.length,
+  authMethod: connector === 'odoo' ? 'api_key' : 'oauth2',
+  displayName: connector === 'odoo' ? 'Odoo' : 'Google Analytics',
+  id: connector === 'odoo' ? ODOO_CATALOG_ID : GOOGLE_ANALYTICS_CATALOG_ID,
+  longDescription: null, name: connector, slug: connector,
+  primaryCategory: connector === 'odoo' ? 'commerce' : 'analytics', state: 'available',
+  trustLevel: 'nessie', madeByNessie: true,
+}
+
+const connectorCard: AppSetupCardPresenter = {
+  action: 'none', agent: { id: app.id, name: 'Fixture researcher' },
+  candidates: [{
+    authMethod: connectorApp.authMethod, capabilityCount: connectorTools.length,
+    catalogEntryId: connectorApp.id, trustLevel: 'nessie',
+    displayName: connectorApp.displayName, iconUrl: null, shortDescription: 'Read permitted business records.',
+  }],
+  detail: null, expiresAt: '2026-11-17T00:00:00.000Z', failureCode: null,
+  requestId: app.id, scope: { label: 'Just you', scopeType: 'user' },
+  selectedCatalogEntryId: connectorApp.id, status: 'needs_secret',
+}
+
 const calls: Array<{ body: unknown; path: string }> = []
 let secretSaved = false
 const policyCalls: string[] = []
@@ -92,6 +143,13 @@ declare global {
 const apiClient = {
   delete: async () => undefined,
   get: async (path: string) => {
+    if (path === `/api/agent-app-connection-requests/${app.id}`) {
+      calls.push({ body: null, path })
+      return connectorCard
+    }
+    if (path === `/api/apps/${connector}`) return { ...connectorApp, connections: secretSaved ? [
+      { ...recoveryConnection, id: '33333333-3333-3333-3333-333333333333', status: 'connected' },
+    ] : [] }
     if (path === '/api/projects') return [{ id: '22222222-2222-2222-2222-222222222222', name: 'Fixture project' }]
     if (path === '/api/mcp/tools') return [
       { enabled: true, id: 'tool-active-a', mcpInstanceId: '33333333-3333-3333-8333-333333333333', policyKey: 'tool-active-a', requiresExplicitGrant: true, status: 'active' },
@@ -114,6 +172,7 @@ const apiClient = {
   post: async (path: string, body: unknown) => {
     calls.push({ body, path })
     if (path.endsWith('/secret')) {
+      if (params.get('failSecret') === '1') throw new Error('The key could not be saved. Check the details and try again.')
       secretSaved = true
       return { placement: 'personal' }
     }
@@ -134,6 +193,11 @@ const apiClient = {
         return { connectionId: recoveryConnection.id, status: 'error', toolCount: 0 }
       }
       return { connectionId: recoveryConnection.id, status: 'connected', toolCount: 3 }
+    }
+    if (connectorView && secretSaved) return { connectionId: '33333333-3333-3333-3333-333333333333', status: 'connected' }
+    if (connectorView && connector === 'google-analytics') return {
+      connectionId: '33333333-3333-3333-3333-333333333333',
+      status: 'authorize', authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?fixture=1',
     }
     return { connectionId: '33333333-3333-3333-3333-333333333333', status: 'needs_secret' }
   },
@@ -160,14 +224,35 @@ window.fetch = async (input) => {
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('App connection fixture root is missing.')
 const Fixture = () => {
-  const [dialogOpen, setDialogOpen] = useState(true)
+  const [dialogOpen, setDialogOpen] = useState(!connectorView || connectorView === 'connect')
+  const [connectorScope, setConnectorScope] = useState<AppConnectScopeChoice>('user')
   const [reconnecting, setReconnecting] = useState<AppConnectionSummaryRecord | null>(null)
   return (
   <QueryClientProvider client={queryClient}>
-    <AuthSessionProvider><ApiClientProvider client={apiClient}><BrowserRouter>
-      <main className="min-h-screen bg-[color:var(--bg)] p-8 text-[color:var(--tx)]">
+    <AuthSessionProvider><ApiClientProvider client={apiClient}><BrowserRouter><ToastProvider>
+      <main className="min-h-screen bg-[color:var(--bg)] p-4 text-[color:var(--tx)] sm:p-8">
+        {connectorView === 'request' || connectorView === 'ordinary' ? <ChannelMessageBody readOnly
+          message={{ id: app.id, threadId: app.id, role: 'assistant', content: 'A read-only connection for your work.',
+            attachmentCount: 0, createdAt: '2026-11-16T00:00:00.000Z',
+            metadata: connectorView === 'request' ? { appSetupCard: { card: {
+              kind: 'app_connect_request', requestId: app.id, schemaVersion: 1,
+            } } } : {},
+          }}
+          canDelete={false} canEdit={false} meUserId={app.id} token={null} isExternalAgentConversation={false}
+          renderContent={(text) => text} isEditingMessage={false} editingContent="" updatePending={false}
+          onStartEdit={() => undefined} onChangeEditingContent={() => undefined} onSubmitEdit={() => undefined}
+          onCancelEdit={() => undefined} onAddReaction={() => undefined} onConfirmDelete={() => undefined}
+          resolveReactorName={() => 'Fixture owner'}
+        /> : connectorView === 'shelf' ? <IntegrationsShelf onBrowseAll={() => undefined} /> : connectorView ? (
+          <div className="grid gap-6">
+            <AppDetailHero app={connectorApp} onConnect={() => setDialogOpen(true)} />
+            <AppConnectTab app={connectorApp}
+              onConnect={(scope) => { setConnectorScope(scope); setDialogOpen(true) }} />
+          </div>
+        ) : null}
         <AppConnectDialog
-          app={app}
+          app={connectorView ? connectorApp : app}
+          initialScope={connectorScope}
           onClose={() => {
             setDialogOpen(false)
             setReconnecting(null)
@@ -175,6 +260,7 @@ const Fixture = () => {
           open={dialogOpen || reconnecting !== null}
           reconnectConnection={reconnecting}
         />
+        {!connectorView ? <>
         <section className="mx-auto mt-8 max-w-3xl" aria-label="Mixed review access fixture">
           <AppAgentAccessList app={mixedAccessApp} />
         </section>
@@ -185,9 +271,11 @@ const Fixture = () => {
             onReconnect={setReconnecting}
           />
         </section>
+        </> : null}
       </main>
-    </BrowserRouter></ApiClientProvider></AuthSessionProvider>
+    </ToastProvider></BrowserRouter></ApiClientProvider></AuthSessionProvider>
   </QueryClientProvider>
   )
 }
+await initializeLocalization()
 createRoot(root).render(<Fixture />)

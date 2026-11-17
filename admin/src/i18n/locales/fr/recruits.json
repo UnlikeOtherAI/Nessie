@@ -10,6 +10,7 @@
     "nameTaken": "Cette équipe a déjà un agent nommé {{name}}. Renommez-le, puis embauchez à nouveau.",
     "beforeHire": "Après l’embauche, vous choisissez où il travaille et ce qu’il peut utiliser. Il ne répond aux clients que sur les canaux où vous l’ajoutez.",
     "cannotHire": "Seules les personnes qui peuvent créer des agents dans cette équipe peuvent l’embaucher.",
+    "accessRequired": "Demandez l’accès au propriétaire de cet agent.",
     "openSkill": "Ouvrir la compétence",
     "loading": "Chargement des agents fournis par Nessie…",
     "error": "Les agents fournis par Nessie n’ont pas pu être chargés."
@@ -48,7 +49,7 @@
       "ask": "Demandez à un propriétaire ou un administrateur de l’équipe d’autoriser cet agent à lire les fiches clients"
     },
     "skillPublished": {
-      "todo": "Publiez la compétence sales-director. Tant qu’elle n’est pas publiée, cet agent ne peut commencer aucune tâche."
+      "todo": "Publiez la compétence requise."
     },
     "loading": "Chargement de ce dont cet agent a encore besoin…",
     "error": "Ce dont cet agent a encore besoin n’a pas pu être chargé.",

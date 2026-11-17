@@ -5,7 +5,7 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, canonicalExecutorPayload, type AuthorizedActionContext } from '@nessie/schemas'
 import { rateLimitKeyHash } from '@nessie/db'
-import { registerExecutorPairingCodeRoutes } from '../src/routes/executor-pairing-codes.js'
+import { EXECUTOR_PAIRING_MINT_LIMIT, registerExecutorPairingCodeRoutes } from '../src/routes/executor-pairing-codes.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { canonicalizeIpIdentity } from '../src/services/rate-limit-identity.js'
 
@@ -44,7 +44,7 @@ dbTest('pairing guesses share source and account budgets across replicas, before
   })
   try {
     hashes.push(rateLimitKeyHash('executor.pairing.mint', `ip:${canonicalizeIpIdentity(source)}`))
-    for (let index = 0; index < 5; index += 1) {
+    for (let index = 0; index < EXECUTOR_PAIRING_MINT_LIMIT; index += 1) {
       assert.equal((await hit('/api/executor-pairing/start', source, index % 2)).statusCode, 400)
     }
     const blocked = await hit('/api/executor-pairing/start', source.replace('::1', '::ffff'), 1)
@@ -87,6 +87,43 @@ const startRequest = () => {
   } }
 }
 
+dbTest('lost-mint cancellation shares the mint budget while an acknowledged retry remains available', async () => {
+  const prisma = new PrismaClient()
+  const apps = [appFor(prisma), appFor(prisma)]
+  const source = sourceAddress()
+  const requests = Array.from({ length: EXECUTOR_PAIRING_MINT_LIMIT + 1 }, () => {
+    const machine = startRequest()
+    const payload = { pairingId: machine.payload.requestId, timestamp: new Date().toISOString(),
+      machinePublicKey: machine.payload.machinePublicKey }
+    return { ...payload, signature: signature(machine.key, 'nessie.executor.pairing.cancel.v1', payload) }
+  })
+  const cancel = (index: number, replica: number) => apps[replica]!.inject({
+    method: 'POST', url: '/api/executor-pairing/cancel', remoteAddress: source, payload: requests[index],
+  })
+  try {
+    for (let index = 0; index < EXECUTOR_PAIRING_MINT_LIMIT; index += 1) {
+      const response = await cancel(index, index % 2)
+      assert.equal(response.statusCode, 200, response.body)
+      assert.equal(response.json().data.status, 'rejected')
+    }
+    const refused = await cancel(EXECUTOR_PAIRING_MINT_LIMIT, 1)
+    assert.equal(refused.statusCode, 429, refused.body)
+    assert.ok(Number(refused.headers['retry-after']) > 0)
+    assert.equal(await prisma.executorPairingCode.findUnique({
+      where: { id: requests[EXECUTOR_PAIRING_MINT_LIMIT]!.pairingId },
+    }), null)
+    const retried = await cancel(0, 1)
+    assert.equal(retried.statusCode, 200, retried.body)
+    assert.equal(retried.json().data.status, 'rejected')
+  } finally {
+    await Promise.all(apps.map(app => app.close()))
+    await prisma.executorPairingCode.deleteMany({ where: { id: { in: requests.map(input => input.pairingId) } } })
+    await prisma.rateLimitBucket.deleteMany({ where: { keyHash: { in: ['mint', 'machine'].map(kind =>
+      rateLimitKeyHash(`executor.pairing.${kind}`, `ip:${canonicalizeIpIdentity(source)}`)) } } })
+    await prisma.$disconnect()
+  }
+})
+
 dbTest('a claim through the route activates the computer, and a revoked membership cannot claim', async () => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
@@ -123,7 +160,7 @@ dbTest('a claim through the route activates the computer, and a revoked membersh
         ...pollPayload, signature: signature(machine.key, 'nessie.executor.pairing.poll.v1', pollPayload),
       },
     })
-    return { preview, claim, poll }
+    return { preview, claim, poll, machine, pairingId }
   }
   try {
     await prisma.organization.create({ data: { id: organizationId, name: 'Route pairing organisation' } })
@@ -151,6 +188,34 @@ dbTest('a claim through the route activates the computer, and a revoked membersh
     assert.equal(accepted.poll.json().data.status, 'confirmed')
     assert.equal(accepted.poll.json().data.claim.organization.name, 'Route pairing organisation')
 
+    const duplicate = await pair()
+    assert.equal(duplicate.claim.statusCode, 200, duplicate.claim.body)
+    const duplicateId = duplicate.claim.json().data.executorId as string
+    const reusePayload = { pairingId: duplicate.pairingId, executorId: duplicateId, retainedExecutorId: executorId,
+      claimDigest: duplicate.poll.json().data.claim.claimDigest as string,
+      timestamp: new Date().toISOString(), machinePublicKey: duplicate.machine.payload.machinePublicKey }
+    const reused = await app.inject({ method: 'POST', url: '/api/executor-pairing/reuse',
+      remoteAddress: sourceAddress(), payload: { ...reusePayload,
+        signature: signature(duplicate.machine.key, 'nessie.executor.pairing.reuse.v1', reusePayload),
+        retainedSignature: signature(accepted.machine.key, 'nessie.executor.pairing.reuse.v1', reusePayload) } })
+    assert.equal(reused.statusCode, 200, reused.body)
+    assert.equal(reused.json().data.reusedConnection.executorId, executorId)
+    assert.equal(reused.json().data.claim, undefined)
+    const outcome = await app.inject({ method: 'GET', url: `/api/executor-pairing/${duplicate.pairingId}/outcome` })
+    assert.equal(outcome.statusCode, 200, outcome.body)
+    assert.deepEqual(outcome.json().data, { status: 'reused', retainedExecutorId: executorId })
+    const connectionPayload = { executorId: duplicateId, timestamp: new Date().toISOString() }
+    const connection = async (key: KeyObject) => app.inject({ method: 'POST', url: '/api/executor-pairing/connection',
+      remoteAddress: sourceAddress(), payload: { ...connectionPayload,
+        signature: signature(key, 'nessie.executor.pairing.connection.v1', connectionPayload) } })
+    const inactive = await connection(duplicate.machine.key)
+    assert.equal(inactive.statusCode, 410, inactive.body)
+    assert.equal(inactive.json().error.code, 'EXECUTOR_PAIRING_CONNECTION_INACTIVE')
+    assert.equal(inactive.json().data, undefined)
+    const unproven = await connection(accepted.machine.key)
+    assert.equal(unproven.statusCode, 400, unproven.body)
+    assert.notEqual(unproven.json().error.code, 'EXECUTOR_PAIRING_CONNECTION_INACTIVE')
+
     // Membership is resolved live at the claim, so a removed member cannot attach a computer.
     await prisma.organizationMember.update({
       where: { organizationId_userId: { organizationId, userId } }, data: { deactivatedAt: new Date() },
@@ -158,7 +223,7 @@ dbTest('a claim through the route activates the computer, and a revoked membersh
     const refused = await pair()
     assert.equal(refused.claim.statusCode, 403, refused.claim.body)
     assert.equal(refused.poll.json().data.status, 'waiting')
-    assert.equal(await prisma.executor.count({ where: { organizationId } }), 1)
+    assert.equal(await prisma.executor.count({ where: { organizationId } }), 2)
   } finally {
     await app.close()
     await prisma.executorPairingCode.deleteMany({ where: { id: { in: pairingIds } } })

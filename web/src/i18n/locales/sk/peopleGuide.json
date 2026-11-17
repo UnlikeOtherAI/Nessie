@@ -1,0 +1,80 @@
+{
+  "intro": "Ľudia ukazujú, kto je v tíme, v ktorom pracujete. Odtiaľ pozvete nového človeka a sledujete pozvánky, ktoré ešte čakajú. Vlastníci a správcovia organizácie tu spravujú aj všetkých ľudí v organizácii.",
+  "sections": {
+    "where": {
+      "title": "Kde to nájdete",
+      "items": [
+        "<strong>Admin</strong> v ľavom paneli → <strong>Ľudia</strong>.",
+        "<strong>Admin</strong> → <strong>Prehľad</strong>: keď čakajú pozvánky, ich riadok otvorí Ľudí na karte <strong>Čakajúce pozvánky</strong>."
+      ],
+      "after": [
+        "Stránka vždy ukazuje tím, v ktorom pracujete. Ak chcete vidieť ľudí iného tímu, prepnite sa do neho pomocou prepínača tímov a otvorte Ľudí znova."
+      ]
+    },
+    "team": {
+      "title": "Pozrite si, kto je v tíme",
+      "text": [
+        "<strong>Členovia</strong> zobrazuje všetkých v tíme s ich e-mailovou adresou a rolou v tíme."
+      ],
+      "steps": [
+        "Stlačte človeka a otvorte ho.",
+        "Zmeňte jeho <strong>Rolu</strong> alebo stlačte <strong>Odobrať z tímu</strong>. Opustí iba tento tím; jeho ostatné tímy sa nezmenia."
+      ],
+      "after": [
+        "Tieto ovládacie prvky uvidíte, iba ak smiete meniť členov tímu."
+      ]
+    },
+    "invite": {
+      "title": "Pozvite niekoho",
+      "steps": [
+        "Stlačte <strong>Pozvať ľudí</strong>.",
+        "Zvoľte <strong>Z vašej organizácie</strong> a vyhľadajte meno, alebo zvoľte <strong>Pozvať e-mailom</strong> a zadajte adresu.",
+        "Vyberte osobu alebo stlačte <strong>Odoslať pozvánku</strong>. Niekto, kto je už vo vašej organizácii, sa do tímu pridá hneď. Niekto nový dostane e-mail s odkazom na pripojenie."
+      ],
+      "after": [
+        "Pozvánka zostáva na <strong>Čakajúce pozvánky</strong>, kým ju niekto neprijme. Otvorte ju tam a stlačte <strong>Poslať znova</strong> alebo <strong>Zrušiť pozvánku</strong>.",
+        "Nová osoba potrebuje platené miesto. Pozrite <billing>Miesta a pozvánky</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Spravujte všetkých v organizácii",
+      "text": [
+        "Vlastníci a správcovia organizácie dostanú ešte jednu kartu, <strong>Všetci v organizácii</strong>. Zobrazuje každého človeka s jeho rolou v organizácii a tímami, v ktorých je."
+      ],
+      "steps": [
+        "Otvorte <strong>Všetci v organizácii</strong> a stlačte človeka.",
+        "Zmeňte jeho <strong>Rolu v organizácii</strong> alebo vyberte jeho tímy v časti <strong>Prístup k tímom</strong>.",
+        "Stlačte <strong>Deaktivovať v organizácii</strong>, čím pozastavíte jeho prístup do každého tímu. Neskôr ho môžete znova aktivovať."
+      ],
+      "after": [
+        "Pre vlastníkov a správcov <strong>Čakajúce pozvánky</strong> zobrazuje pozvánky všetkých tímov v organizácii, každú s menom jej tímu."
+      ]
+    },
+    "inactive": {
+      "title": "Zobraziť neaktívnych ľudí",
+      "text": [
+        "Ľudia, ktorých prístup je pozastavený, sú zo zoznamov vynechaní. Ak ich chcete vidieť, zapnite <strong>Zobraziť neaktívnych</strong> na konci riadka kariet, na <strong>Členovia</strong> alebo <strong>Všetci v organizácii</strong>. Zoznam potom namiesto aktívnych ukáže deaktivovaných.",
+        "Ak chce vlastník alebo správca niekomu vrátiť prístup, zapne prepínač, otvorí danú osobu na <strong>Všetci v organizácii</strong> a stlačí <strong>Znovu aktivovať v organizácii</strong>."
+      ]
+    },
+    "words": {
+      "title": "Čo znamenajú tieto pojmy",
+      "items": [
+        "<strong>Členovia</strong> — ľudia v tíme, v ktorom pracujete.",
+        "<strong>Čakajúce pozvánky</strong> — pozvánky, ktoré zatiaľ nikto neprijal.",
+        "<strong>Všetci v organizácii</strong> — každý človek v každom tíme. Iba vlastníci a správcovia.",
+        "<strong>Zobraziť neaktívnych</strong> — namiesto aktívnych ukáže deaktivovaných ľudí.",
+        "<strong>Deaktivovaný</strong> — táto osoba nemôže používať žiadny tím v organizácii, kým nebude znova aktivovaná.",
+        "<strong>Vlastník</strong>, <strong>Správca</strong>, <strong>Člen</strong>, <strong>Čitateľ</strong> — rola osoby v tíme alebo v organizácii."
+      ]
+    },
+    "good": {
+      "title": "Dobré vedieť",
+      "items": [
+        "Tímy sú oddelené. Ľudia ukazujú vždy jeden tím naraz a celú organizáciu vidia iba vlastníci a správcovia.",
+        "Odobratie niekoho z tímu ho neodoberie z organizácie.",
+        "Vlastníka organizácie nemožno deaktivovať."
+      ]
+    }
+  }
+}

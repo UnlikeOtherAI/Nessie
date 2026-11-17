@@ -1,0 +1,80 @@
+{
+  "intro": "Persone mostra chi fa parte del team in cui stai lavorando. Da qui puoi invitare qualcuno di nuovo e seguire gli inviti ancora in attesa. Proprietari e amministratori dell’organizzazione gestiscono anche tutte le persone dell’organizzazione nella stessa pagina.",
+  "sections": {
+    "where": {
+      "title": "Dove trovarlo",
+      "items": [
+        "<strong>Admin</strong> nella barra laterale → <strong>Persone</strong>.",
+        "<strong>Admin</strong> → <strong>Panoramica</strong>: quando ci sono inviti in attesa, la loro riga apre Persone su <strong>Inviti in attesa</strong>."
+      ],
+      "after": [
+        "La pagina mostra sempre il team in cui stai lavorando. Per vedere le persone di un altro team, passa a quel team con il selettore dei team e apri di nuovo Persone."
+      ]
+    },
+    "team": {
+      "title": "Vedere chi fa parte del team",
+      "text": [
+        "<strong>Membri</strong> elenca tutte le persone del team con il loro indirizzo email e il loro ruolo nel team."
+      ],
+      "steps": [
+        "Premi su una persona per aprirla.",
+        "Cambia il suo <strong>Ruolo</strong>, oppure premi <strong>Rimuovi dal team</strong>. La persona lascia solo questo team; gli altri team non cambiano."
+      ],
+      "after": [
+        "Vedi questi controlli solo se puoi modificare i membri del team."
+      ]
+    },
+    "invite": {
+      "title": "Invitare qualcuno",
+      "steps": [
+        "Premi <strong>Invita persone</strong>.",
+        "Scegli <strong>Dalla tua organizzazione</strong> e cerca un nome, oppure scegli <strong>Invita via email</strong> e inserisci l’indirizzo.",
+        "Scegli la persona o premi <strong>Invia invito</strong>. Chi è già nella tua organizzazione entra subito nel team. Chi è nuovo riceve un’email con un link per unirsi."
+      ],
+      "after": [
+        "Un invito resta in <strong>Inviti in attesa</strong> finché non viene accettato. Aprilo lì per premere <strong>Invia di nuovo</strong> o <strong>Annulla invito</strong>.",
+        "Una persona nuova ha bisogno di un posto a pagamento. Vedi <billing>Posti e inviti</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Gestire tutte le persone dell’organizzazione",
+      "text": [
+        "Proprietari e amministratori dell’organizzazione hanno una scheda in più, <strong>Tutti nell’organizzazione</strong>. Elenca ogni persona con il suo ruolo nell’organizzazione e i team in cui si trova."
+      ],
+      "steps": [
+        "Apri <strong>Tutti nell’organizzazione</strong> e premi su una persona.",
+        "Cambia il suo <strong>Ruolo nell’organizzazione</strong>, oppure scegli i suoi team in <strong>Accesso ai team</strong>.",
+        "Premi <strong>Disattiva nell’organizzazione</strong> per sospendere il suo accesso a tutti i team. Puoi riattivarla in seguito."
+      ],
+      "after": [
+        "Per proprietari e amministratori, <strong>Inviti in attesa</strong> elenca gli inviti di tutti i team dell’organizzazione, ciascuno con il nome del suo team."
+      ]
+    },
+    "inactive": {
+      "title": "Mostrare le persone inattive",
+      "text": [
+        "Le persone con l’accesso sospeso non compaiono nelle liste. Per vederle, attiva <strong>Mostra inattivi</strong> alla fine della riga delle schede, su <strong>Membri</strong> o su <strong>Tutti nell’organizzazione</strong>. La lista mostra allora le persone disattivate al posto di quelle attive.",
+        "Per ridare l’accesso a qualcuno, un proprietario o un amministratore attiva l’interruttore, apre la persona su <strong>Tutti nell’organizzazione</strong> e preme <strong>Riattiva nell’organizzazione</strong>."
+      ]
+    },
+    "words": {
+      "title": "Il significato delle parole",
+      "items": [
+        "<strong>Membri</strong> — le persone del team in cui stai lavorando.",
+        "<strong>Inviti in attesa</strong> — inviti che nessuno ha ancora accettato.",
+        "<strong>Tutti nell’organizzazione</strong> — ogni persona in ogni team. Solo proprietari e amministratori.",
+        "<strong>Mostra inattivi</strong> — mostra le persone disattivate al posto di quelle attive.",
+        "<strong>Disattivato</strong> — la persona non può usare nessun team dell’organizzazione finché non viene riattivata.",
+        "<strong>Proprietario</strong>, <strong>Admin</strong>, <strong>Membro</strong>, <strong>Visualizzatore</strong> — il ruolo di una persona, nel team o nell’organizzazione."
+      ]
+    },
+    "good": {
+      "title": "Da sapere",
+      "items": [
+        "I team sono separati. Persone mostra un team alla volta, e solo proprietari e amministratori vedono l’intera organizzazione.",
+        "Rimuovere qualcuno da un team non lo rimuove dall’organizzazione.",
+        "Il proprietario dell’organizzazione non può essere disattivato."
+      ]
+    }
+  }
+}

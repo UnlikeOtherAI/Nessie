@@ -23,12 +23,18 @@ pub fn show(app: &AppHandle, focus: bool) -> Result<(), String> {
     if let Some(window) = app.get_webview_window("dictation") {
         window.show().map_err(|_| "window")?;
         if focus {
+            window.unminimize().map_err(|_| "window")?;
             window.set_focus().map_err(|_| "window")?;
         }
         return Ok(());
     }
     WebviewWindowBuilder::new(app, "dictation", url(false))
         .title("Nessie Dictation")
+        .icon(
+            tauri::image::Image::from_bytes(include_bytes!("../../../assets/dictation/icon.png"))
+                .map_err(|_| "window")?,
+        )
+        .map_err(|_| "window")?
         .inner_size(1020.0, 740.0)
         .min_inner_size(620.0, 540.0)
         .focused(focus)
@@ -42,10 +48,7 @@ pub fn show(app: &AppHandle, focus: bool) -> Result<(), String> {
                     event,
                     tauri::WindowEvent::Focused(false) | tauri::WindowEvent::Destroyed
                 ) {
-                    *app.state::<super::NativeDictation>()
-                        .shortcut_suspended
-                        .lock()
-                        .unwrap() = false;
+                    super::end_shortcut_capture(&app);
                 }
             }
         });

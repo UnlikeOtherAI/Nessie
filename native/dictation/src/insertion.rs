@@ -140,9 +140,23 @@ impl Target {
 }
 #[cfg(target_os = "macos")]
 unsafe extern "C" {
+    fn nessie_dictation_accessibility_allowed() -> bool;
     fn nessie_dictation_target() -> i32;
     fn nessie_dictation_paste(target: i32) -> bool;
     fn nessie_dictation_key(target: i32, code: u16) -> bool;
+}
+
+/// macOS requires Accessibility for automatic insertion; other desktop systems
+/// do not have this grant. Microphone access is requested when recording starts.
+pub fn accessibility_allowed() -> Option<bool> {
+    #[cfg(target_os = "macos")]
+    {
+        Some(unsafe { nessie_dictation_accessibility_allowed() })
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        None
+    }
 }
 
 /// Rounds the corners of a native window.

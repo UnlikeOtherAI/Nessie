@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:agent-portraits": "node --test --test-concurrency=1 --import tsx test/agent-avatar-generation.test.ts test/agent-avatar.test.ts",
+    "test:official-connectors": "node --test --test-concurrency=1 --import tsx test/seed-connectors.test.ts test/seed-apps.test.ts test/app-connection-external-form.test.ts test/apps-odoo-connect-route.test.ts test/app-connection-continuation.test.ts test/app-connection-request-actions.test.ts test/app-connection-recovery.test.ts",
     "test:credit-notice": "node --test --import tsx test/designer-error.test.ts",
     "test:issue-triage": "node --test --test-concurrency=1 --import tsx test/internal-events-contracts-migration.test.ts test/trigger-internal-event-routes.test.ts test/board-source-sources-routes.test.ts",
     "test:sentry-webhooks": "node --test --test-concurrency=1 --import tsx test/sentry-webhook-intake.test.ts test/sentry-webhook-recovery.test.ts test/app-connection-recovery.test.ts test/trigger-membership-recovery.test.ts test/trigger-webhook-intake-enqueue.test.ts test/trigger-config-identity.test.ts",
@@ -13,6 +15,7 @@
     "test:t3-environment-authority": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/t3-environment-routes.test.ts",
     "test:secret-session": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/secret-session-*.test.ts",
     "test:executor-session-effects": "node ../executor/scripts/run-tests.mjs --test-concurrency=1 ../api/test/executor-session-effects-postgres.test.ts ../api/test/executor-session-start-replay-postgres.test.ts ../api/test/executor-session-effect-transports-postgres.test.ts",
+    "test:executor-pairing": "node --test --test-concurrency=1 --import tsx test/executor-pairing-routes.test.ts test/executor-pairing-identity.test.ts",
     "test:executor-session-fixture": "node --test --test-timeout=120000 --test-concurrency=1 --import tsx test/executor-session-effect-fixture-cleanup.test.ts test/executor-original-custody-routes-postgres.test.ts",
     "test:executor-private-assignments": "node --test --test-timeout=120000 --test-concurrency=1 --import tsx test/executor-private-assignment-routes-postgres.test.ts test/executor-original-custody-routes-postgres.test.ts test/executor-private-assignment-upgrade-postgres.test.ts test/executor-original-custody-upgrade-postgres.test.ts",
     "test:coding-session-mcp": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/mcp-coding-session-tools.test.ts test/mcp-endpoint-team-admission.test.ts test/mcp-retained-import-tools.test.ts test/mcp-tool-scopes.test.ts test/mcp-oauth-rules.test.ts test/mcp-oauth-authorization-postgres.test.ts test/mcp-device-authorization.test.ts",
@@ -137,7 +140,7 @@
     "test:ticket-grouping": "node --test --test-concurrency=1 --import tsx test/task-epics-migration.test.ts test/task-epics-routes.test.ts test/mcp-task-epics.test.ts test/tasks-move.test.ts",
     "test:index-pagination": "node --test --test-concurrency=2 --import tsx test/index-history-pagination.test.ts test/growing-index-pagination.test.ts test/trigger-tenancy-scope.test.ts test/log-history-pagination.test.ts test/personal-assistant-trigger-routes.test.ts test/agent-memories-routes.test.ts test/agent-local-memories-db.test.ts test/ticket-workflow-edit-routes.test.ts test/dashboard-source-teams-db.test.ts test/agent-done-trigger-routes.test.ts",
     "test:agent-store": "node --test --test-concurrency=1 --import tsx \"test/agent-store-*.test.ts\"",
-    "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/platform-skills-routes.test.ts test/agent-skills-routes.test.ts test/agent-skills-uoa-db.test.ts test/public-skill-import.test.ts test/agent-edit-authority.test.ts test/agent-policy-routes.test.ts test/api-boot-no-seeding.test.ts",
+    "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/platform-skills-routes.test.ts test/agent-skills-routes.test.ts test/agent-skills-uoa-db.test.ts test/public-skill-import.test.ts test/agent-edit-authority.test.ts test/agent-policy-routes.test.ts test/api-boot-no-seeding.test.ts test/platform-skill-seed-content-check.test.ts",
     "test:app-curation": "node --test --test-concurrency=1 --import tsx test/apps-curation-routes.test.ts",
     "test:custom-themes": "node --test --import tsx test/custom-theme-*.test.ts",
     "test:context-integration": "node --test --test-concurrency=1 --import tsx test/auth-login-origin.test.ts test/auth-login-team-target.test.ts test/auth-rate-limit-routes.test.ts test/auth-rate-limit.test.ts test/cors-origin.test.ts test/global-rate-limit-hook.test.ts test/local-auth-mode-gate.test.ts test/local-membership-mode-gate.test.ts test/profile-avatar-patch-gate.test.ts test/run-pause.test.ts test/auth-login-team-recovery-fence.test.ts test/delegated-system-dm-enqueue-sites.test.ts test/voice-call-record.test.ts test/voice-tool-catalog.test.ts test/message-wake-recovery.test.ts test/message-create-atomicity.test.ts test/message-mentions.test.ts test/agent-conversations-postgres.test.ts test/executor-conversation-lease-postgres.test.ts test/executor-lease-resume-paths.test.ts test/message-idempotency.test.ts test/message-realtime-envelope.test.ts test/message-attachments.test.ts test/agent-card-chat-answer.test.ts test/agent-card-press-after-commit.test.ts test/local-inference-binding-prepare-db.test.ts test/local-inference-run-lifecycle-db.test.ts test/local-inference-attempt-control.test.ts test/local-inference-attempt-result-route.test.ts test/local-inference-frame-replay.test.ts test/local-inference-poll-replay.test.ts test/local-inference-resource-postgres.test.ts test/local-inference-transport-sweep.test.ts test/local-inference-team-share-db.test.ts",
@@ -222,7 +225,8 @@
     "test:board-research": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/board-research-local-postgres.test.ts test/personal-inference-admission.test.ts test/deepcrm-agent-tools-postgres.test.ts test/trigger-config-identity.test.ts test/trigger-config-refusal-routes.test.ts",
     "test:executor-session-starts": "node --test --test-concurrency=1 --import tsx test/executor-session-starts-postgres.test.ts",
     "test:agent-owner-source": "node --test --test-concurrency=1 --import tsx test/agent-create-followup-authority-postgres.test.ts test/private-agent-conversation-db.test.ts test/private-agent-conversation-route-postgres.test.ts",
-    "test:website-chat-localization": "node --test --import tsx test/website-chat-localization.test.ts"
+    "test:website-chat-localization": "node --test --import tsx test/website-chat-localization.test.ts",
+    "test:model-ladder": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/inference-model-test.test.ts test/ledger-agent-model-catalog.test.ts test/inference-model-catalog-routes.test.ts test/model-tiers-routes-postgres.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1124.0",

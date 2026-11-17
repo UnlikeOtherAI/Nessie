@@ -171,6 +171,18 @@
     }
   },
   "health": {
+    "portraits": {
+      "title": "Agent portraits",
+      "description": "Redraw every agent’s portrait once, each in its own team’s style, and draw the Agent Store portraits that listings still lack. Pictures people uploaded stay. Drawings are charged to the team you’re working in.",
+      "agents": "Agents to redraw",
+      "listings": "Agent Store portraits to draw",
+      "kept": "Kept as they are",
+      "redraw": "Redraw all",
+      "started": "Redrawing has started. Each portrait changes as soon as it is ready.",
+      "failed": "The redraw could not start. Try again.",
+      "confirmTitle": "Redraw every agent’s portrait?",
+      "confirmBody": "This draws {{agents}} agent portraits and {{listings}} Agent Store portraits, charged to the team you’re working in."
+    },
     "refresh": "Refresh",
     "title": "System health",
     "description": "Worker and queue metrics cover the whole deployment. Dead-letter messages are scoped to your organization.",
@@ -385,7 +397,6 @@
     "whoseModels": "Whose AI models",
     "modelsRefusal": "Only organization owners and admins choose AI models.",
     "people": "People",
-    "whosePeople": "Whose people",
     "peopleRefusal": "You are not in a team yet, so there is no roster to show.",
     "addMember": "Add member",
     "addMemberRefusal": "Only the organization owner or admin adds people on this install.",
@@ -396,10 +407,6 @@
     "teamPlaceholder": "this team",
     "peopleEmpty": "No members yet.",
     "memberStatus": "Member status",
-    "active": "Active",
-    "activeMembers": "Active members",
-    "inactive": "Inactive",
-    "deactivatedMembers": "Deactivated members",
     "peopleLoadFailed": "People could not be loaded.",
     "peopleLoading": "Loading people…",
     "none": "None",

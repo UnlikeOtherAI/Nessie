@@ -19,6 +19,7 @@ import {
   canShareAppConnectionKey,
   type AppConnectScopeChoice,
 } from './app-connect-scope'
+import { AppConnectionGuide } from './AppConnectionGuide'
 import { AppSecretDialog } from './AppSecretDialog'
 import { ConnectProgress } from './ConnectProgress'
 import { appText } from '../../../i18n/apps'
@@ -122,6 +123,7 @@ export const AppConnectDialog = ({
       >
         {phase === 'idle' && !reconnectConnection ? (
           <div className="grid gap-4" data-testid="app-connect-review">
+            <AppConnectionGuide appSlug={app.slug} />
             <p className="text-sm text-[color:var(--tx2)]">
               {appText('connect.review')}
             </p>
@@ -276,6 +278,7 @@ export const AppConnectDialog = ({
         )}
       </Dialog>
       <AppSecretDialog
+        appSlug={app.slug}
         canShare={canShareAppConnectionKey(app.authMethod, scopeChoice)}
         connectionId={secretConnectionId}
         onClose={() => setSecretConnectionId(null)}

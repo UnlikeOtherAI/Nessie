@@ -74,6 +74,11 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     'The UOA continuation renders open.isError through the existing FormError, with distinct reauthentication and unavailable messages.',
   'pages/admin/ModelProfilesPage.tsx':
     'Hands its write to ModelProfilesScreen, whose useAutosave reads the refusal onto the one SaveStatus line.',
+  'components/features/agent-portraits/AgentPortraitsSettings.tsx':
+    'Hands both style writes to PortraitStylePanel, whose useAutosave catches a rejected save and shows '
+    + '"could not save" under the picker; a refused redraw start renders startRedraw.isError in PortraitRedrawOffer.',
+  'components/features/agent-portraits/PlatformPortraitRedrawSection.tsx':
+    'The one-off redraw renders start.isError as an inline alert under its counts.',
   'components/features/comms/CommsQueue.tsx':
     'The account Sync press renders `sync.isError` as an inline alert under the button. The file passed only '
     + 'while the reader\'s `catch` shared CommsPage.tsx with the queue.',

@@ -60,7 +60,7 @@
     "intro": "Nessie tillhandahåller agenter som är gjorda för ett jobb. Den första är <strong>Säljchefen</strong>: Den hittar jobb åt företaget och hjälper till att vinna dem enligt Nessies säljmetod. När du anlitar den kommer den in i ditt team som en delad agent som du äger. Du ändrar dess instruktioner, modell och verktyg som på vilken agent du än har gjort själv.",
     "steps": [
       "Välj med teamväljaren det team som agenten ska arbeta för.",
-      "Öppna <strong>Admin</strong> → <strong>Agent Store</strong>. Hyllan <strong>Tillhandahålls av Nessie</strong> ligger överst. En sökning efter “sälj” i storen visar också kortet.",
+      "Öppna <strong>Admin</strong> → <strong>Agent Store</strong>. En sökning efter “sälj” i storen visar också kortet.",
       "Tryck på <strong>Anlita</strong> på kortet <strong>Säljchef</strong>. Agentens sida öppnas, med en lista <strong>Kom igång</strong> på fliken <strong>Om</strong>.",
       "Gå igenom listan. Varje rad öppnar stället där steget ställs in."
     ],
@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Välj pennan på en agents porträtt för att ladda upp en bild eller rita en ny i ditt teams porträttstil, eller i en annan stil för just det porträttet. Förhandsgranska innan du sparar. En ny teckning debiteras teamet.",
     "title": "Agentens sida",
     "intro": "Allt om en agent finns på dess sida, i sex flikar. En person som hanterar agenten redigerar på plats, och varje ändring sparas när den görs; andra ser samma flikar skrivskyddade.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "En agents sida. Varje flik är en del av dess uppsättning.",
     "assistantTitle": "Få hjälp att ändra en agent",
     "assistant": "På en agent du hanterar öppnar du <strong>Assistent</strong> längst till höger i namnraden, eller från <strong>Fler sidåtgärder</strong> på en liten skärm. Välj <strong>Designassistenten</strong>. Be den ändra agentens instruktioner, namn, roll, modell eller verktyg. Du kan byta till <strong>Hjälp</strong> för skriftlig vägledning eller <strong>Assistent</strong> för allmän hjälp med sidan. På den här enheten minns panelen på alla sidor om den är öppen eller stängd och valet av Hjälp eller Assistent. När du lämnar designern visas den vanliga Assistenten. Samtalet och det ofärdiga meddelandet sparas. Designassistenten är tillgänglig när instruktionerna har laddats, utom på Färdigheter och Minnen."
+  },
+  "portraits": {
+    "title": "Välj hur dina agenter ser ut",
+    "intro": "Varje agent får ett gulligt porträtt, ritat i den stil ditt team väljer. Figuren antyder agentens jobb, personer får varierade ansikten, hårfärger och hudtoner, och varje agent behåller sin egen bakgrundsfärg.",
+    "steps": [
+      "Öppna <strong>Dina inställningar</strong>, välj <strong>Utseende</strong> och fliken <strong>Agentporträtt</strong>.",
+      "Välj en stil. Den sparas när du trycker på den och gäller alla porträtt som ritas från och med då. För <strong>Completely Custom</strong> beskriver du stilen med egna ord.",
+      "För att föra in de agenter du redan har i den nya stilen väljer du <strong>Rita om</strong> under <strong>Befintliga porträtt</strong>."
+    ],
+    "styles": [
+      "<strong>Friendly Professionals</strong> — illustrerade mänskliga kollegor.",
+      "<strong>Photorealistic Professionals</strong> — kollegor som ser ut som riktiga människor.",
+      "<strong>Woodland Guides</strong> — klippta skogsdjur i papper.",
+      "<strong>Retro Helpers</strong> — silkscreentryckta robotar.",
+      "<strong>Enchanted Desk</strong> — föremål från skrivbordet som kommer till liv.",
+      "<strong>Little Nessies</strong> — små sjövarelser.",
+      "<strong>Completely Custom</strong> — valfri stil som du beskriver."
+    ],
+    "notes": [
+      "Ägare och administratörer väljer teamets stil och kan ställa in en stil för alla team i organisationen. Alla andra ser stilen som används och vem de ska fråga.",
+      "Agenter från Agent Store och Säljchefen kommer med ett porträtt som redan är ritat i varje stil utom Completely Custom, så deras porträtt kostar ingenting. Alla andra teckningar debiteras ditt team.",
+      "En omritning behåller bilder som folk laddat upp och porträtt som redan finns i stilen."
+    ]
   },
   "instructions": {
     "title": "Säg vad den ska göra",
@@ -156,6 +180,7 @@
     ],
     "notes": [
       "Du väljer en nivå, aldrig en modell med namn. De som driver Nessie väljer modellen bakom varje nivå och hur hårt den tänker. När de byter den använder din agent den nya modellen från sin nästa körning.",
+      "Claude kan fortfarande tänka när resonemangsinsatsen är inställd på den lägsta nivån.",
       "Modellerna bakom nivåerna beror också på var din organisation tillåter att dess modeller körs; se <residency>Var organisationens modeller körs</residency>.",
       "För att köra en agent på en AI-plan du redan betalar för, koppla den under <strong>Anslutna konton</strong>. En agent kan också köras på en modell på din egen dator; se <localModels>AI-modeller på dina egna datorer</localModels>.",
       "Om ingen modell är konfigurerad för var ditt teams modeller får köras säger modellfältet det. Välj en av dina egna modeller, eller be en ägare eller administratör att ändra var modeller körs.",

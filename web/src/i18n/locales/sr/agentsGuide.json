@@ -60,7 +60,7 @@
     "intro": "Nessie obezbeđuje agente napravljene za jedan posao. Prvi je <strong>Direktor prodaje</strong>: traži posao za firmu i pomaže da ga dobije, prema Nessie-jevoj prodajnoj metodi. Angažovanjem se dodaje vašem timu kao deljeni agent koga vi posedujete. Njegova uputstva, model i alate menjate kao i kod agenta koga ste sami napravili.",
     "steps": [
       "Menjačem timova izaberite tim za koji će agent da radi.",
-      "Otvorite <strong>Admin</strong> → <strong>Prodavnica agenata</strong>. Polica <strong>Obezbeđuje Nessie</strong> je na vrhu. Karticu prikazuje i pretraga „prodaja“ u prodavnici.",
+      "Otvorite <strong>Admin</strong> → <strong>Prodavnica agenata</strong>. Karticu prikazuje i pretraga „prodaja“ u prodavnici.",
       "Na kartici <strong>Direktor prodaje</strong> pritisnite <strong>Angažuj</strong>. Otvara se stranica agenta sa listom <strong>Prvi koraci</strong> na kartici <strong>O agentu</strong>.",
       "Prođite listu. Svaki red otvara mesto na kome se taj korak podešava."
     ],
@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Izaberite olovku na portretu agenta da otpremite sliku ili nacrtate novu u stilu portreta vašeg tima, ili u drugom stilu, samo za taj jedan portret. Pregledajte ga pre čuvanja. Novi crtež se naplaćuje timu.",
     "title": "Stranica agenta",
     "intro": "Sve o jednom agentu nalazi se na njegovoj stranici, u šest kartica. Osoba koja upravlja agentom menja ga na licu mesta, a svaka izmena se čuva čim je napravite; svako drugi vidi iste kartice samo za čitanje.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "Stranica agenta. Svaka kartica je jedan deo njegovog podešavanja.",
     "assistantTitle": "Dobijte pomoć za izmenu agenta",
     "assistant": "Kod agenta kojim upravljate, otvorite <strong>Asistent</strong> na krajnjoj desnoj strani naslovne trake, ili iz <strong>Više radnji na stranici</strong> na malom ekranu. Izaberite <strong>Asistent za dizajn</strong>. Zamolite ga da izmeni uputstva agenta, ime, ulogu, model ili alate. Možete preći na <strong>Pomoć</strong> za pisana uputstva ili na <strong>Asistent</strong> za opštu pomoć oko stranice. Na ovom uređaju panel na svim stranicama pamti da li je otvoren ili zatvoren i izbor Pomoći ili Asistenta. Kada napustite dizajner, prikazuje se opšti Asistent. Razgovor i nedovršena poruka ostaju sačuvani. Asistent za dizajn je dostupan kada se uputstva učitaju, osim na Veštinama i Sećanjima."
+  },
+  "portraits": {
+    "title": "Izaberite kako izgledaju vaši agenti",
+    "intro": "Svaki agent dobija simpatičan portret, nacrtan u stilu koji izabere vaš tim. Lik nagoveštava agentov posao, ljudi imaju različita lica, frizure i tonove kože, a svaki agent zadržava svoju boju pozadine.",
+    "steps": [
+      "Otvorite <strong>Vaša podešavanja</strong>, izaberite <strong>Izgled</strong>, zatim karticu <strong>Portreti agenata</strong>.",
+      "Izaberite stil. Čuva se čim ga pritisnete i primenjuje se na svaki portret nacrtan od tada. Za <strong>Potpuno prilagođeno</strong> opišite stil svojim rečima.",
+      "Da biste postojeće agente preveli u novi stil, izaberite <strong>Ponovo nacrtaj</strong> pod <strong>Postojeći portreti</strong>."
+    ],
+    "styles": [
+      "<strong>Prijateljski profesionalci</strong> — ilustrovani ljudski kolege.",
+      "<strong>Fotorealistični profesionalci</strong> — kolege koje izgledaju kao pravi ljudi.",
+      "<strong>Šumski vodiči</strong> — šumske životinje od isečenog papira.",
+      "<strong>Retro pomoćnici</strong> — roboti odštampani sitotiskom.",
+      "<strong>Začarani sto</strong> — predmeti sa stola koji oživljavaju.",
+      "<strong>Mali Nessie</strong> — mala jezerska stvorenja.",
+      "<strong>Potpuno prilagođeno</strong> — bilo koji stil koji opišete."
+    ],
+    "notes": [
+      "Vlasnici i administratori biraju stil tima i mogu postaviti jedan stil za sve timove u organizaciji. Ostali vide stil koji se koristi i znaju koga da pitaju.",
+      "Agenti iz Prodavnice agenata i Direktor prodaje dolaze sa portretom koji je već nacrtan u svakom stilu osim u stilu Potpuno prilagođeno, pa njihov portret ne košta ništa. Svaki drugi crtež se naplaćuje vašem timu.",
+      "Ponovno crtanje zadržava slike koje su korisnici otpremili i portrete koji su već u tom stilu."
+    ]
   },
   "instructions": {
     "title": "Recite mu šta da radi",
@@ -156,6 +180,7 @@
     ],
     "notes": [
       "Birate nivo, nikada model po imenu. Ljudi koji vode Nessie biraju model iza svakog nivoa i koliko naporno razmišlja. Kada ga promene, vaš agent koristi novi model od sledećeg izvršavanja.",
+      "Claude може да размишља и уз најниже подешавање напора при закључивању.",
       "Modeli iza nivoa zavise i od toga gde vaša organizacija dozvoljava da modeli rade; pogledajte <residency>Gde rade modeli vaše organizacije</residency>.",
       "Da agent radi na AI planu koji već plaćate, povežite ga pod <strong>Povezani nalozi</strong>. Agent može raditi i na modelu na vašem sopstvenom računaru; pogledajte <localModels>AI modeli na sopstvenim računarima</localModels>.",
       "Ako nijedan model nije podešen za mesto gde modeli vašeg tima smeju da rade, polje modela to kaže. Izaberite jedan od svojih modela ili zamolite vlasnika ili administratora da promeni gde modeli rade.",

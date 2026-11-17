@@ -41,6 +41,8 @@ import type documents from './locales/en-gb/documents.json'
 import type download from './locales/en-gb/download.json'
 import type eu from './locales/en-gb/eu.json'
 import type executors from './locales/en-gb/executors.json'
+import type family from './locales/en-gb/family.json'
+import type familyStart from './locales/en-gb/familyStart.json'
 import type executorSetup from './locales/en-gb/executorSetup.json'
 import type folderSync from './locales/en-gb/folderSync.json'
 import type hero from './locales/en-gb/hero.json'
@@ -52,6 +54,7 @@ import type localAi from './locales/en-gb/localAi.json'
 import type localModelsGuide from './locales/en-gb/localModelsGuide.json'
 import type mcp from './locales/en-gb/mcp.json'
 import type newsletter from './locales/en-gb/newsletter.json'
+import type peopleGuide from './locales/en-gb/peopleGuide.json'
 import type privacy from './locales/en-gb/privacy.json'
 import type projectManagement from './locales/en-gb/projectManagement.json'
 import type projectsGuide from './locales/en-gb/projectsGuide.json'
@@ -97,6 +100,8 @@ export type Catalogs = {
   eu: typeof eu
   executors: typeof executors
   executorSetup: typeof executorSetup
+  family: typeof family
+  familyStart: typeof familyStart
   folderSync: typeof folderSync
   hero: typeof hero
   home: typeof home
@@ -108,6 +113,7 @@ export type Catalogs = {
   mcp: typeof mcp
   newsletter: typeof newsletter
   pageMeta: typeof pageMeta
+  peopleGuide: typeof peopleGuide
   privacy: typeof privacy
   projectManagement: typeof projectManagement
   projectsGuide: typeof projectsGuide
@@ -168,6 +174,10 @@ export const allNamespaces = (): Namespace[] => {
   }
   return [...names] as Namespace[]
 }
+
+/** The namespaces a language has: all of them, less any published only in other languages. */
+export const namespacesOf = (locale: LocaleCode): Namespace[] =>
+  allNamespaces().filter((namespace) => keyFor(locale, namespace) in loaders)
 
 /** A namespace already in memory, or `null` — for code that must not suspend. */
 export const loadedNamespace = <N extends Namespace>(locale: LocaleCode, namespace: N): Catalogs[N] | null =>

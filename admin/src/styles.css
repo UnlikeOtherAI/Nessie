@@ -4728,38 +4728,10 @@ form.fb-address {
   width: 100%;
 }
 
-.admin-screen-navigation {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 20px;
-}
-
-.admin-screen-navigation-page-tabs {
-  min-width: 0;
-  margin-left: 0;
-}
-
 .admin-section-links {
   display: grid;
   gap: 2rem;
   margin-top: 2rem;
-}
-
-.admin-screen-scope-control {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-  color: var(--tx2);
-  font-size: 0.8125rem;
-}
-
-.admin-screen-scope-value {
-  color: var(--tx);
-  font-weight: var(--font-weight-medium);
 }
 
 .settings-panel-content {
@@ -10424,6 +10396,113 @@ select.admin-input:disabled {
 .settings-theme-preview-action {
   width: 34%;
   height: 6px;
+}
+
+/* The portrait styles are the same control at portrait size: each choice is
+   two example portraits side by side on two tile colours, its name and what
+   it draws. The seven choices never leave a house style alone on a row: on a
+   phone the six house styles fill three rows of two and Custom, the odd one
+   out, starts the row below at the same size; four across on a wider screen
+   (four and three); all seven across where there is room. */
+.portrait-style-choices {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 12px;
+}
+
+.portrait-style-choice[data-portrait-style='custom'] {
+  grid-column: 1 / -1;
+  width: calc(50% - 6px);
+}
+
+@media (min-width: 640px) {
+  .portrait-style-choices {
+    max-width: 960px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .portrait-style-choice[data-portrait-style='custom'] {
+    grid-column: auto;
+    width: auto;
+  }
+}
+
+@media (min-width: 1500px) {
+  .portrait-style-choices {
+    max-width: none;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+.portrait-style-choice {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 2px;
+  border-radius: 16px;
+  padding: 4px;
+  text-align: left;
+}
+
+.portrait-style-examples {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 6px;
+  border-radius: 24px;
+  padding: 4px;
+  transition: box-shadow 120ms ease;
+}
+
+.portrait-style-choice:hover .portrait-style-examples {
+  box-shadow: 0 0 0 2px var(--border-strong);
+}
+
+.portrait-style-choice[aria-checked='true'] .portrait-style-examples {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.portrait-style-choice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Custom's second tile: the portrait nobody has described yet. */
+.portrait-style-blank {
+  display: flex;
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 20px;
+  color: var(--tx3);
+}
+
+.portrait-style-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 4px;
+  color: var(--tx);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.portrait-style-choice[aria-checked='true'] .portrait-style-name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.portrait-style-check {
+  color: var(--accent);
+}
+
+.portrait-style-hint {
+  padding-inline: 4px;
+  color: var(--tx3);
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
 
 .settings-row-control input.admin-input:not([type='color']):not([type='checkbox']):not([type='radio']) {

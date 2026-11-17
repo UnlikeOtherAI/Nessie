@@ -171,6 +171,18 @@
     }
   },
   "health": {
+    "portraits": {
+      "title": "Ritratti degli agenti",
+      "description": "Ridisegna una sola volta il ritratto di ogni agente nello stile del suo team e disegna i ritratti che mancano ancora agli annunci dello store degli agenti. Le immagini caricate dalle persone restano. I disegni sono addebitati al team in cui stai lavorando.",
+      "agents": "Agenti da ridisegnare",
+      "listings": "Ritratti dello store da disegnare",
+      "kept": "Restano come sono",
+      "redraw": "Ridisegna tutto",
+      "started": "Il ridisegno è iniziato. Ogni ritratto cambia appena è pronto.",
+      "failed": "Impossibile avviare il ridisegno. Riprova.",
+      "confirmTitle": "Ridisegnare il ritratto di tutti gli agenti?",
+      "confirmBody": "Verranno disegnati {{agents}} ritratti di agenti e {{listings}} ritratti dello store, addebitati al team in cui stai lavorando."
+    },
     "refresh": "Aggiorna",
     "title": "Stato del sistema",
     "description": "Le metriche del worker e della coda riguardano l’intero ambiente. I messaggi non recapitati sono limitati alla tua organizzazione.",
@@ -385,7 +397,6 @@
     "whoseModels": "Modelli IA di",
     "modelsRefusal": "Solo i proprietari e gli amministratori dell’organizzazione scelgono i modelli IA.",
     "people": "Persone",
-    "whosePeople": "Persone di",
     "peopleRefusal": "Non fai ancora parte di un team, quindi non c’è un elenco da mostrare.",
     "addMember": "Aggiungi persona",
     "addMemberRefusal": "Solo il proprietario o amministratore dell’organizzazione può aggiungere persone a questa installazione.",
@@ -396,10 +407,6 @@
     "teamPlaceholder": "questo team",
     "peopleEmpty": "Nessun membro.",
     "memberStatus": "Stato dei membri",
-    "active": "Attivi",
-    "activeMembers": "Membri attivi",
-    "inactive": "Inattivi",
-    "deactivatedMembers": "Membri disattivati",
     "peopleLoadFailed": "Impossibile caricare le persone.",
     "peopleLoading": "Caricamento delle persone…",
     "none": "Nessuno",

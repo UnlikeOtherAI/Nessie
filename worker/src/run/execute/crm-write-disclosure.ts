@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
+import { buildTeamReadableAgentWhere, channelInTeamWhere, projectInTeamWhere } from '@nessie/db'
 import { deepCrmArgumentsSha256, deepCrmToolArguments, originalHumanAuthorId,
-  subtractImpliedScopes } from '@nessie/runtime'
+  projectContentReadLevel, subtractImpliedScopes } from '@nessie/runtime'
 import { ClientOpeningHoursSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
@@ -296,9 +297,9 @@ export const authorizeCrmWriteDisclosure = async (input: DisclosureInput): Promi
 /** The kind of source a team-wide write cannot hold, in words the agent can pass on. */
 const SOURCE_KIND: Record<string, string> = {
   user: 'something only one person may read, such as their client records or next steps',
-  project: 'a project’s material',
+  project: 'the material of a project that is not open to the whole team',
   channel: 'a conversation not every member of the team may read',
-  agent: 'an agent’s own private material',
+  agent: 'the private material of an agent not every member of the team can read',
 }
 
 /**
@@ -324,6 +325,64 @@ export const teamAudienceBeyond = (
     && privateChannels.has(source.scopeId)
   return { blocking: beyond.filter(source => !isPrivateConversation(source)),
     privateConversation: beyond.filter(isPrivateConversation) }
+}
+
+/**
+ * `teamAudienceBeyond` with what the store knows about the team. Three kinds
+ * of source are open to every member of a team, who are exactly the readers
+ * of the Outbox and of a batch, so they are the team's to read and block
+ * nothing:
+ * - a public project of the team (docs/standards/team-model.md, "Public
+ *   means public within the team"), as `disclosure-viewer.ts` answers for a
+ *   member who is not in the project;
+ * - an ordinary public channel of the team, which is also the room most runs work in;
+ * - an agent every member of the team can read (`buildTeamReadableAgentWhere`),
+ *   which is the scope a run carries for its own shared agent.
+ * A protected or private one, another team's and a deleted one still block.
+ * Without this the Outbox refused every run in a project's public channel:
+ * the run's own room and its own agent were counted as restricted sources.
+ */
+export const teamAudienceBeyondTeamReadable = async (
+  prisma: Pick<PrismaClient, 'project' | 'channel' | 'agent'>,
+  sources: Pick<ConsumedSourceSink, 'list' | 'privateConversationSources'>,
+  scope: { organizationId: string; teamId: string },
+): Promise<{ blocking: BasisScope[]; privateConversation: BasisScope[] }> => {
+  const beyond = teamAudienceBeyond(sources, scope)
+  const idsOf = (scopeType: string): string[] => [...new Set(beyond.blocking
+    .filter(source => source.scopeType === scopeType).map(source => source.scopeId))]
+  const projectIds = idsOf('project')
+  const channelIds = idsOf('channel')
+  const agentIds = idsOf('agent')
+  if (projectIds.length + channelIds.length + agentIds.length === 0) return beyond
+  const [projects, channels, agents] = await Promise.all([
+    projectIds.length === 0 ? [] : prisma.project.findMany({
+      where: { id: { in: projectIds }, organizationId: scope.organizationId, deletedAt: null,
+        AND: [projectInTeamWhere(scope.teamId)] },
+      select: { id: true, visibility: true },
+    }),
+    channelIds.length === 0 ? [] : prisma.channel.findMany({
+      where: { id: { in: channelIds }, organizationId: scope.organizationId, deletedAt: null,
+        // Match the public arm of buildAccessibleChannelWhere. A dashboard,
+        // direct message or system room keeps its own access boundary even
+        // when its stored visibility is public.
+        type: 'standard', systemChannelType: null, dashboardId: null,
+        visibility: 'public', AND: [channelInTeamWhere(scope.teamId)] },
+      select: { id: true },
+    }),
+    agentIds.length === 0 ? [] : prisma.agent.findMany({
+      where: { AND: [buildTeamReadableAgentWhere(scope), { id: { in: agentIds } }] },
+      select: { id: true },
+    }),
+  ])
+  const open = new Set([
+    ...projects.filter(project => projectContentReadLevel({
+      visibility: project.visibility, isMember: false, isOrganizationAdmin: false }) === 'full')
+      .map(project => `project:${project.id}`),
+    ...channels.map(channel => `channel:${channel.id}`),
+    ...agents.map(agent => `agent:${agent.id}`),
+  ])
+  return { ...beyond,
+    blocking: beyond.blocking.filter(source => !open.has(`${source.scopeType}:${source.scopeId}`)) }
 }
 
 /** The refusal for `teamAudienceBeyond(...).blocking`: which kind of source stops it, and who can do it instead. */

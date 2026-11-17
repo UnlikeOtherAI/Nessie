@@ -4,7 +4,7 @@ import test from 'node:test'
 import {
   toAnthropicPayload,
   type AnthropicPayloadMessage,
-} from '../src/inference/connectors/kimi-messages.js'
+} from '../src/inference/connectors/anthropic-messages.js'
 import type { ProviderMessage, ToolSchemaDescriptor } from '../src/inference/types.js'
 
 const ANCHOR = 'You are a helpful agent.'
@@ -82,7 +82,8 @@ test('a mid-run instruction follows the assistant instead of turning its answer 
   const tail = payload.messages.at(-1)!
   assert.ok(Array.isArray(tail.content))
   assert.equal(tail.content[0]?.type, 'text')
-  assert.match((tail.content[0] as { text: string }).text, /<system_instruction>\nBudget notice: wind down and hand over\.\n<\/system_instruction>/)
+  assert.match((tail.content[0] as { text: string }).text,
+    /<system_instruction>\nBudget notice: wind down and hand over\.\n<\/system_instruction>/)
 })
 
 test('with cache, a sliding breakpoint rides on the last message only', () => {

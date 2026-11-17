@@ -374,8 +374,6 @@ test('every tab host resolves its tab through the one hook', () => {
     ['../src/pages/admin/OrganizationPage.tsx', 'tab'],
     ['../src/pages/settings/SecurityPage.tsx', 'tab'],
     ['../src/pages/AuditLogPage.tsx', 'outcome'],
-    // People alone keeps a scope switch.
-    ['../src/components/features/settings/useAdminScope.tsx', 'scope'],
     ['../src/components/features/inference-models/home/ModelsTabs.tsx', 'tab'],
     ['../src/pages/admin/TeamPage.tsx', 'tab'],
     // The Computers home is one list and no tabs; a computer's own page and

@@ -19,7 +19,8 @@
     "heading": "Pripojte tím",
     "intro": "Pomocou kódu z aplikácie pridajte počítač do požadovaného tímu v Nessie. Pred prácou agentov skontrolujte oprávnenia. Pri podnikovom serveri s vlastnou adresou skopírujte adresu z časti Administrácia › Počítače.",
     "permissions": "Nový tím môže spúšťať aplikácie od UnlikeOtherAI, Claude Code, Codex a T3 Code; každý iný program sa najprv opýta vás na počítači, kde odpoviete Povoliť raz, Vždy povoliť alebo Nepovoliť. Každá lokálna aplikácia nainštalovaná na počítači je použiteľná, kým ju nevypnete. Priečinky, programy, webové stránky a lokálne aplikácie nastavujete iba na tomto počítači, v časti Prístup, a Nessie ich nemôže zmeniť. Nessie rozhoduje, ktorí ľudia a agenti v tíme ho môžu používať. Zmeny platia hneď, bez reštartu.",
-    "next": "Ďalej mu zadajte prácu: <development>Vývoj</development> ukazuje, ako nechať agenta používať počítač, posielať mu tikety a odpovedať na jeho programátorské relácie. Ak chcete na ňom spúšťať agentov cez Codex, Claude Code alebo model, ktorý tam hostujete, pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>."
+    "next": "Ďalej mu zadajte prácu: <development>Vývoj</development> ukazuje, ako nechať agenta používať počítač, posielať mu tikety a odpovedať na jeho programátorské relácie. Ak chcete na ňom spúšťať agentov cez Codex, Claude Code alebo model, ktorý tam hostujete, pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>.",
+    "recovery": "Pri opätovnom pridaní rovnakého tímu sa zachová jeho existujúce pripojenie a oprávnenia. Zrušenie sa dokončí automaticky po obnovení spojenia. Vo Windowse sa Claude Code a Codex nainštalované cez npm rozpoznajú automaticky."
   },
   "startupHeading": "Spustenie, stav a aktualizácie"
 }
