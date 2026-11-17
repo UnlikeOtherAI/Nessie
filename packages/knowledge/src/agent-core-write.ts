@@ -12,7 +12,8 @@ import {
   ensureAgentDocsSpace,
   resolveAgentDocumentProjectId,
 } from './provisioning.js'
-import { loadActiveAgentCoreDocuments, type ActiveCoreDocument } from './agent-core-documents.js'
+import { loadActiveAgentCoreDocuments, type ActiveCoreDocument,
+  type AgentCoreMigrationMarker } from './agent-core-documents.js'
 import { recoverEmptyAgentCoreSources } from './agent-core-source-recovery.js'
 import { CORE_DOCUMENT_ROLES, coreDocumentFilename } from './agent-core-contract.js'
 import type { KnowledgeProvider } from './types.js'
@@ -81,10 +82,12 @@ const readCore = async (
   agentId: string,
   organizationId: string,
   authorize?: Parameters<typeof loadActiveAgentCoreDocuments>[1]['authorize'],
+  migrationMarker?: AgentCoreMigrationMarker,
 ): Promise<ActiveCoreDocument[]> => loadActiveAgentCoreDocuments(prisma, {
   agentId,
   authorize,
   organizationId,
+  migrationMarker,
   readMarkdownAttachment: async (attachmentId, tenantId) => {
     const opened = await files.openStream(attachmentId, tenantId)
     return opened?.stream ?? null
@@ -151,7 +154,7 @@ export const readCanonicalAgentCore = async (
   },
 ): Promise<CanonicalAgentCore | null> => {
   const marker = await prisma.agentCoreDocumentMigration.findUnique({
-    where: { agentId: input.agentId }, select: { id: true },
+    where: { agentId: input.agentId }, select: { documentCount: true },
   })
   if (!marker) return null
   return toCanonical(await readCore(
@@ -160,6 +163,7 @@ export const readCanonicalAgentCore = async (
     input.agentId,
     input.organizationId,
     input.authorize,
+    marker,
   ))
 }
 
