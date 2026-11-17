@@ -35,6 +35,7 @@ const app: AppSummaryRecord = {
 }
 
 const pendingConnectionId = '44444444-4444-4444-8444-444444444444'
+const OWN_CLIENT_REDIRECT_URI = 'https://api.nessie.works/api/mcp/oauth/callback'
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const mixedAccessApp: AppDetailRecord = {
   nessieApproved: false, madeByNessie: false, nessieApproval: null,
@@ -254,7 +255,10 @@ const apiClient = {
       return connectorView === 'offer' ? privateSourceCard
         : connectorView === 'builtin' ? builtinCard
           : connectorView === 'sign-in' ? { ...connectorCard, action: 'begin', status: 'offered', selectedCatalogEntryId: null }
-            : connectorCard
+            // A vendor that registers no client: the card asks for the person's own app.
+            : params.get('ownClient') === '1'
+              ? { ...connectorCard, status: 'needs_client', redirectUri: OWN_CLIENT_REDIRECT_URI }
+              : connectorCard
     }
     if (path === `/api/apps/${connector}`) return { ...connectorApp, connections: secretSaved ? [
       { ...recoveryConnection, id: '33333333-3333-3333-3333-333333333333', status: 'connected' },
@@ -322,6 +326,11 @@ const apiClient = {
     if (connectorView && connector === 'zendesk') return {
       connectionId: '33333333-3333-3333-3333-333333333333',
       status: 'authorize', authorizationUrl: 'https://acme.zendesk.com/oauth/authorizations/new?fixture=1',
+    }
+    // A vendor that registers no client: connect asks for the person's own, which then signs in.
+    if (connectorView && connector === 'servicenow' && params.get('ownClient') === '1'
+      && !path.endsWith('/client')) return {
+      connectionId: '33333333-3333-3333-3333-333333333333', status: 'needs_client', redirectUri: OWN_CLIENT_REDIRECT_URI,
     }
     if (connectorView && connector === 'servicenow') return {
       connectionId: '33333333-3333-3333-3333-333333333333',

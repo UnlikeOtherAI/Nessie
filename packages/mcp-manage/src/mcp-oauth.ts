@@ -1,6 +1,8 @@
 import { captureOAuthAuthority } from './mcp-oauth-authority.js'
-import { resolveFixedOAuthClient } from './fixed-oauth-client.js'
-import { dynamicOAuthConnectionFields, resolveStaticOAuthDestination } from './oauth-connection-destination.js'
+import { readOwnOAuthClient, resolveFixedOAuthClient } from './fixed-oauth-client.js'
+import {
+  dynamicOAuthConnectionFields, ownClientForSignIn, resolveStaticOAuthDestination,
+} from './oauth-connection-destination.js'
 import { clientForStrategy } from './mcp-oauth-dynamic-client.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
@@ -294,10 +296,12 @@ export const startOAuth = async (
       'Dynamic OAuth requires an HTTP/SSE remote endpoint',
     )
   }
+  const ownClient = await readOwnOAuthClient(instance.transportConfig, input.secretResolver)
   const connectionFields = await dynamicOAuthConnectionFields({
     catalogTransport: catalogEntry.defaultTransportConfig, instanceTransport: instance.transportConfig,
-    requested: input.connectionFields, urlSafety: { resolveHost: input.resolveHost },
+    requested: input.connectionFields ?? ownClient?.connectionFields, urlSafety: { resolveHost: input.resolveHost },
   })
+  const own = ownClientForSignIn(ownClient, connectionFields)
   const config = await discoverOAuthServerConfig(transport.url, {
     ...input.discovery,
     resolveHost: input.resolveHost ?? input.discovery?.resolveHost,
@@ -317,7 +321,9 @@ export const startOAuth = async (
   }
 
   // Tiers 2–4: only now do we know what this authorization server supports.
+  // The person's own registered client comes first, as a pre-registered one.
   const strategy = resolveOAuthClientStrategy({
+    ...(own ? { preRegistered: { clientId: own.clientId, clientSecret: own.clientSecret } } : {}),
     server: {
       issuer: config.issuer,
       registrationEndpoint: config.registrationEndpoint,

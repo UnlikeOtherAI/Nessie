@@ -1,9 +1,8 @@
 import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  admitConnectionAddress, admitConnectionFields, connectionFieldSetOfTransport, ConnectionFieldsError,
-  reconnectAppConnection,
-  resolveCredentialRef, testInstance, writeFirstPartyTenant, type AppConnectContext,
+  reconnectAppConnection, resolveCredentialRef, storeOwnOAuthClient, testInstance, writeFirstPartyTenant,
+  type AppConnectContext,
 } from '@nessie/mcp-manage'
 import { AppConnectionRequestActionError, APP_CONNECTION_REQUEST_ACTION_ERROR_CODES } from './app-connection-request-actions.js'
 import { getAppConnectionRequestPresenter, prepareAppConnectionPresenterRead } from './app-connection-request-presenter.js'
@@ -28,26 +27,9 @@ export const submitAppConnectionClient = async (prisma: PrismaClient, context: A
     const instance = await tx.mcpServerInstance.findFirstOrThrow({ where: { id: row.mcpInstanceId,
       organizationId: context.actorContext.tenant.organizationId, scopeType: 'user', scopeId: context.actorContext.actor.actorId },
       include: { catalogEntry: { select: { defaultTransportConfig: true } } } })
-    // A client made in one account of an app at the customer's own address
-    // signs in only there, so it is sealed with that account's fields.
-    const fieldSet = connectionFieldSetOfTransport(instance.catalogEntry.defaultTransportConfig)
-    if (!fieldSet.fields.length && client.connectionFields !== undefined) {
-      throw new ConnectionFieldsError([], 'This app takes no connection details.')
-    }
-    const urlSafety = { resolveHost: context.oauth.resolveHost }
-    // A remote at the customer's own address: the client is for the address this connection holds.
-    const values = fieldSet.remoteAddress
-      ? await admitConnectionAddress(fieldSet.remoteAddress, instance.transportConfig, client.connectionFields,
-        urlSafety)
-      : fieldSet.fields.length ? await admitConnectionFields(fieldSet, client.connectionFields, urlSafety) : null
-    const sealed = JSON.stringify({ clientId: client.clientId, clientSecret: client.clientSecret,
-      ...(values ? { connectionFields: values } : {}) })
-    const oauthClientRef = context.oauth.secretStore.putInTransaction
-      ? await context.oauth.secretStore.putInTransaction(tx, { accessToken: sealed })
-      : await context.oauth.secretStore.put({ accessToken: sealed })
-    await tx.mcpServerInstance.update({ where: { id: instance.id }, data: {
-      transportConfig: { ...(instance.transportConfig as Record<string, string>), oauthClientRef },
-    } })
+    // The one writer the Apps dialog uses too: sealed with the fields it was made for.
+    await storeOwnOAuthClient(tx, context.oauth.secretStore, { connection: instance, tx,
+      userId: context.actorContext.actor.actorId, client, urlSafety: { resolveHost: context.oauth.resolveHost } })
     const attempt = await tx.agentAppConnectionRequest.update({ where: { id: requestId },
       data: { status: 'connecting', failureCode: null, connectAttemptRevision: { increment: 1 } },
       select: { connectAttemptRevision: true },
@@ -55,7 +37,8 @@ export const submitAppConnectionClient = async (prisma: PrismaClient, context: A
     return { instanceId: instance.id, attemptRevision: attempt.connectAttemptRevision }
   })
   const outcome = await reconnectAppConnection({ ...context,
-    oauth: { ...context.oauth, requestBinding: { requestId, attemptRevision: attempt.attemptRevision } },
+    oauth: { ...context.oauth, requestBinding: { requestId, attemptRevision: attempt.attemptRevision },
+      ...(client.connectionFields ? { connectionFields: client.connectionFields } : {}) },
   }, attempt.instanceId)
   if (outcome.status === 'authorize') return { status: outcome.status, authorizationUrl: outcome.authorizationUrl }
   return { status: outcome.status }

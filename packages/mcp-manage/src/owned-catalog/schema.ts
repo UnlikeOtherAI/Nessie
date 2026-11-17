@@ -1,5 +1,5 @@
 /** Public catalog wire v1, mirrored from nessie-mcp-catalog/src/wire.ts. */
-import { ConnectionFieldsSchema, remoteAddressTemplateIssue } from '@nessie/schemas'
+import { addressTemplateIssue, ConnectionFieldsSchema, remoteAddressTemplateIssue } from '@nessie/schemas'
 import { z } from 'zod'
 
 export const NESSIE_CATALOG_PUBLISHER = 'UnlikeOtherAI/nessie-mcp-catalog'
@@ -30,6 +30,13 @@ export const OwnedCatalogIdentitySchema = z.discriminatedUnion('kind', [
  * placeholder names a declared field, every field is used, and each stands
  * only where its kind keeps the host on the template's own terms. A remote
  * without the field parses exactly as before.
+ *
+ * An OAuth remote may also name its sign-in addresses (`authorizationUrl`,
+ * `tokenUrl`, both or neither) for a vendor that publishes no discovery
+ * metadata. They are templates of the same fields when the vendor's sign-in
+ * is per instance (ServiceNow's `/oauth_auth.do` on the instance host), and
+ * the connection then signs in with the person's own registered client or the
+ * operator's for that issuer.
  */
 export const OwnedCatalogRemoteSchema = z.object({
   id: key,
@@ -42,14 +49,30 @@ export const OwnedCatalogRemoteSchema = z.object({
     valuePrefix: z.enum(['Bearer ', 'Token ']).nullable(),
     hint: z.string().max(500).nullable(),
     scopes: z.array(key).max(50),
+    authorizationUrl: z.string().min(1).max(2000).optional(),
+    tokenUrl: z.string().min(1).max(2000).optional(),
   }).strict(),
   version: z.string().max(200).nullable(),
 }).strict().superRefine((remote, ctx) => {
+  const addressIssue = (address: string): string | null => remote.connectionFields === undefined
+    ? (z.string().url().safeParse(address).success && isPublicUrl(address) && !/[{}]/.test(address)
+      ? null : 'Must be a credential-free HTTPS URL without a fragment')
+    : addressTemplateIssue(address, remote.connectionFields)
   const issue = remote.connectionFields === undefined
     ? (z.string().url().safeParse(remote.url).success && isPublicUrl(remote.url)
       ? null : 'Must be a credential-free HTTPS URL without a fragment')
     : remoteAddressTemplateIssue(remote.url, remote.connectionFields)
   if (issue) ctx.addIssue({ code: 'custom', path: ['url'], message: issue })
+  const { authorizationUrl, tokenUrl, method } = remote.auth
+  if (authorizationUrl === undefined && tokenUrl === undefined) return
+  if (method !== 'oauth2' || authorizationUrl === undefined || tokenUrl === undefined) {
+    ctx.addIssue({ code: 'custom', path: ['auth'], message: 'Sign-in addresses come in pairs on an OAuth remote' })
+    return
+  }
+  for (const [key, address] of [['authorizationUrl', authorizationUrl], ['tokenUrl', tokenUrl]] as const) {
+    const problem = addressIssue(address)
+    if (problem) ctx.addIssue({ code: 'custom', path: ['auth', key], message: problem })
+  }
 })
 
 export const OwnedCatalogApprovalSchema = z.object({

@@ -635,18 +635,9 @@
       "actionFailed": "La acción no se completó. Tus rutinas siguen en pausa; revisa la conexión e inténtalo de nuevo.",
       "saveKey": "Guardar y verificar clave",
       "needsOwnApp": "Necesita tu aplicación de API",
-      "needsOwnAppDetail": "Crea una aplicación web en el portal de desarrolladores de {{app}} y pega aquí sus datos.",
       "failedFixableDetail": "La conexión no terminó.",
       "tryAgain": "Reintentar",
       "chooseResource": "Elige la organización en la que debe trabajar {{name}}.",
-      "ownApp": {
-        "redirectUri": "URI de redirección",
-        "clientId": "ID de cliente",
-        "clientSecret": "Secreto de cliente",
-        "secretNote": "{{name}} nunca ve el secreto y no se guarda en este chat.",
-        "save": "Guardar y conectar",
-        "saving": "Guardando…"
-      },
       "failure": {
         "oauth_invalid_client": "{{app}} no aceptó ese ID de cliente y ese secreto.",
         "oauth_redirect_mismatch": "La URI de redirección de tu aplicación de {{app}} no coincide. Copia en ella la de abajo y vuelve a intentarlo.",

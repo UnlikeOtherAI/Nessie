@@ -630,5 +630,15 @@
       "help": "Schéma, ve kterém MCP server je, například {{example}}.",
       "invalid": "Zadejte jen název schématu, například {{example}}, bez mezer a lomítek."
     }
+  },
+  "ownClient": {
+    "detail": "Vytvořte webovou aplikaci ve vývojářském portálu služby {{app}} s adresou přesměrování níže a vložte sem její ID klienta a tajný klíč.",
+    "redirectUri": "Adresa přesměrování (Redirect URI)",
+    "clientId": "ID klienta",
+    "clientSecret": "Tajný klíč klienta",
+    "secretNote": "Nessie tajný klíč uloží zašifrovaný a už ho nikdy nezobrazí.",
+    "secretNoteAgent": "{{name}} tajný klíč nikdy neuvidí a v tomto chatu se neuchovává.",
+    "save": "Uložit a připojit",
+    "saving": "Ukládá se…"
   }
 }

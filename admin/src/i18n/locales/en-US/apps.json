@@ -629,5 +629,15 @@
       "help": "The schema that holds the MCP server, such as {{example}}.",
       "invalid": "Enter only the schema name, such as {{example}}, without spaces or slashes."
     }
+  },
+  "ownClient": {
+    "detail": "Create a web app in {{app}}’s developer portal with the redirect URI below, then paste its client ID and secret here.",
+    "redirectUri": "Redirect URI",
+    "clientId": "Client ID",
+    "clientSecret": "Client secret",
+    "secretNote": "Nessie keeps the secret encrypted and never shows it again.",
+    "secretNoteAgent": "{{name}} never sees the secret and it is not kept in this chat.",
+    "save": "Save and connect",
+    "saving": "Saving…"
   }
 }

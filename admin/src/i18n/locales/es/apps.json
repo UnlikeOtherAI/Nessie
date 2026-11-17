@@ -629,5 +629,15 @@
       "help": "El esquema que contiene el servidor MCP, por ejemplo {{example}}.",
       "invalid": "Escribe solo el nombre del esquema, por ejemplo {{example}}, sin espacios ni barras."
     }
+  },
+  "ownClient": {
+    "detail": "Crea una aplicación web en el portal de desarrolladores de {{app}} con la URI de redirección de abajo y pega aquí su ID de cliente y su secreto.",
+    "redirectUri": "URI de redirección",
+    "clientId": "ID de cliente",
+    "clientSecret": "Secreto de cliente",
+    "secretNote": "Nessie guarda el secreto cifrado y no vuelve a mostrarlo.",
+    "secretNoteAgent": "{{name}} nunca ve el secreto y no se guarda en este chat.",
+    "save": "Guardar y conectar",
+    "saving": "Guardando…"
   }
 }
