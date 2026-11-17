@@ -1,0 +1,220 @@
+{
+  "grid": {
+    "label": "Filas de {{name}}",
+    "addRow": "Añadir fila",
+    "loadingMore": "Cargando más filas…",
+    "yes": "Sí",
+    "no": "No"
+  },
+  "selection": {
+    "all": "Seleccionar todas las filas visibles",
+    "row": "Seleccionar la fila {{number}}"
+  },
+  "header": {
+    "rename": "Cambiar el nombre de la columna {{name}}",
+    "menu": "Opciones de la columna {{name}}",
+    "resize": "Cambiar el ancho de la columna {{name}}",
+    "addColumn": "Añadir una columna",
+    "sortAsc": "Ordenar de la A a la Z",
+    "sortDesc": "Ordenar de la Z a la A",
+    "filter": "Filtrar por esta columna",
+    "edit": "Editar columna",
+    "hide": "Ocultar",
+    "insertLeft": "Insertar una columna a la izquierda",
+    "insertRight": "Insertar una columna a la derecha",
+    "remove": "Quitar columna"
+  },
+  "column": {
+    "addTitle": "Añadir una columna",
+    "editTitle": "Editar columna",
+    "name": "Nombre",
+    "type": "Tipo",
+    "unit": "Unidad",
+    "unitPlaceholder": "€, kg, %",
+    "scale": "Decimales",
+    "choices": "Opciones",
+    "addChoice": "Añadir una opción",
+    "choiceNumber": "Opción {{number}}",
+    "moveUp": "Subir {{label}}",
+    "moveDown": "Bajar {{label}}",
+    "removeChoice": "Quitar {{label}}",
+    "description": "Qué contiene",
+    "required": "No puede estar vacía",
+    "unique": "Sin duplicados",
+    "forAgents": "Para agentes",
+    "agentsCall": "Los agentes llaman a esta columna <code>{{key}}</code>.",
+    "add": "Añadir columna",
+    "save": "Guardar",
+    "showRows": "Mostrar estas filas",
+    "problems": {
+      "choices": "Añade al menos una opción.",
+      "scale": "Usa entre 0 y 10 decimales."
+    },
+    "changeAndEmpty_one": "Cambiar y vaciar {{formatted}} valor",
+    "changeAndEmpty_many": "Cambiar y vaciar {{formatted}} valores",
+    "changeAndEmpty_other": "Cambiar y vaciar {{formatted}} valores",
+    "unconvertible": {
+      "text_one": "<strong>{{formatted}} valor no se convierte y se vaciará.</strong>",
+      "text_many": "<strong>{{formatted}} valores no se convierten y se vaciarán.</strong>",
+      "text_other": "<strong>{{formatted}} valores no se convierten y se vaciarán.</strong>",
+      "multiline_one": "<strong>{{formatted}} valor no se convierte y se vaciará.</strong>",
+      "multiline_many": "<strong>{{formatted}} valores no se convierten y se vaciarán.</strong>",
+      "multiline_other": "<strong>{{formatted}} valores no se convierten y se vaciarán.</strong>",
+      "decimal_one": "<strong>{{formatted}} valor no es un número y se vaciará.</strong>",
+      "decimal_many": "<strong>{{formatted}} valores no son números y se vaciarán.</strong>",
+      "decimal_other": "<strong>{{formatted}} valores no son números y se vaciarán.</strong>",
+      "integer_one": "<strong>{{formatted}} valor no es un número entero y se vaciará.</strong>",
+      "integer_many": "<strong>{{formatted}} valores no son números enteros y se vaciarán.</strong>",
+      "integer_other": "<strong>{{formatted}} valores no son números enteros y se vaciarán.</strong>",
+      "boolean_one": "<strong>{{formatted}} valor no es sí ni no y se vaciará.</strong>",
+      "boolean_many": "<strong>{{formatted}} valores no son sí ni no y se vaciarán.</strong>",
+      "boolean_other": "<strong>{{formatted}} valores no son sí ni no y se vaciarán.</strong>",
+      "date_one": "<strong>{{formatted}} valor no es una fecha y se vaciará.</strong>",
+      "date_many": "<strong>{{formatted}} valores no son fechas y se vaciarán.</strong>",
+      "date_other": "<strong>{{formatted}} valores no son fechas y se vaciarán.</strong>",
+      "instant_one": "<strong>{{formatted}} valor no es una fecha y hora y se vaciará.</strong>",
+      "instant_many": "<strong>{{formatted}} valores no son fechas y horas y se vaciarán.</strong>",
+      "instant_other": "<strong>{{formatted}} valores no son fechas y horas y se vaciarán.</strong>",
+      "enum_one": "<strong>{{formatted}} valor no está entre las opciones y se vaciará.</strong>",
+      "enum_many": "<strong>{{formatted}} valores no están entre las opciones y se vaciarán.</strong>",
+      "enum_other": "<strong>{{formatted}} valores no están entre las opciones y se vaciarán.</strong>",
+      "email_one": "<strong>{{formatted}} valor no es una dirección de correo y se vaciará.</strong>",
+      "email_many": "<strong>{{formatted}} valores no son direcciones de correo y se vaciarán.</strong>",
+      "email_other": "<strong>{{formatted}} valores no son direcciones de correo y se vaciarán.</strong>",
+      "url_one": "<strong>{{formatted}} valor no es un enlace y se vaciará.</strong>",
+      "url_many": "<strong>{{formatted}} valores no son enlaces y se vaciarán.</strong>",
+      "url_other": "<strong>{{formatted}} valores no son enlaces y se vaciarán.</strong>",
+      "phone_one": "<strong>{{formatted}} valor no es un número de teléfono y se vaciará.</strong>",
+      "phone_many": "<strong>{{formatted}} valores no son números de teléfono y se vaciarán.</strong>",
+      "phone_other": "<strong>{{formatted}} valores no son números de teléfono y se vaciarán.</strong>"
+    }
+  },
+  "remove": {
+    "title": "Quitar columna",
+    "body": "¿Quitar <strong>{{name}}</strong>? Sus valores se guardan 30 días y se pueden restaurar desde el Historial.",
+    "confirm": "Quitar columna",
+    "keep": "Conservar"
+  },
+  "bulk": {
+    "export": "Exportar selección",
+    "clear": "Borrar selección",
+    "undo": "Deshacer",
+    "askBody": "Se guardan 30 días y se pueden restaurar desde el Historial.",
+    "keep": "Conservar",
+    "cannotDeleteAll": "Estas filas no se pueden eliminar de una vez. Acota el filtro y vuelve a intentarlo.",
+    "selected_one": "{{formatted}} fila seleccionada",
+    "selected_many": "{{formatted}} filas seleccionadas",
+    "selected_other": "{{formatted}} filas seleccionadas",
+    "delete_one": "Eliminar {{formatted}} fila",
+    "delete_many": "Eliminar {{formatted}} filas",
+    "delete_other": "Eliminar {{formatted}} filas",
+    "deleted_one": "{{formatted}} fila eliminada.",
+    "deleted_many": "{{formatted}} filas eliminadas.",
+    "deleted_other": "{{formatted}} filas eliminadas.",
+    "askTitle_one": "¿Eliminar {{formatted}} fila?",
+    "askTitle_many": "¿Eliminar {{formatted}} filas?",
+    "askTitle_other": "¿Eliminar {{formatted}} filas?"
+  },
+  "conflict": {
+    "title": "Alguien acaba de cambiar esta fila. Ahora muestra lo más reciente.",
+    "useMine": "Usar la mía"
+  },
+  "save": {
+    "noAnswer": "No se ha guardado. Vuelve a intentarlo en un momento."
+  },
+  "editor": {
+    "blank": "Vacío"
+  },
+  "footer": {
+    "addTotal": "Añadir un total",
+    "menu": "Total de {{name}}",
+    "choices": {
+      "none": "Ninguno",
+      "filled": "Rellenas",
+      "empty": "Vacías",
+      "unique": "Valores distintos",
+      "sum": "Total",
+      "avg": "Media",
+      "min": "Mínimo",
+      "max": "Máximo",
+      "earliest": "Más antigua",
+      "latest": "Más reciente"
+    },
+    "of_one": "De la {{formatted}} fila visible:",
+    "of_many": "De las {{formatted}} filas visibles:",
+    "of_other": "De las {{formatted}} filas visibles:"
+  },
+  "summary": {
+    "line": "Se muestra un resumen. <button>Mostrar las filas</button>",
+    "truncated": "Se muestran los primeros {{formatted}} grupos.",
+    "openGroup": "Mostrar las filas de este grupo"
+  },
+  "states": {
+    "noRows": "<strong>Aún no hay filas.</strong> Añade la primera o importa una hoja de cálculo.",
+    "addRow": "Añadir fila",
+    "importRows": "Importar filas",
+    "noMatch": "<strong>Ninguna fila coincide con este filtro.</strong>",
+    "clearFilter": "Borrar el filtro",
+    "couldNotLoad": "<strong>No hemos podido cargar estas filas.</strong>",
+    "tryAgain": "Reintentar",
+    "full": "Esta tabla ha llegado a {{formatted}} filas. Elimina filas, o empieza otra tabla, para añadir más."
+  },
+  "phone": {
+    "untitled": "Fila sin título",
+    "saved": "Guardado",
+    "deleteRow": "Eliminar fila",
+    "more": "Más",
+    "rowGone": "Esta fila ya no existe."
+  },
+  "types": {
+    "text": {
+      "label": "Texto",
+      "gloss": "Un nombre, una palabra o una línea corta."
+    },
+    "multiline": {
+      "label": "Texto largo",
+      "gloss": "Notas de varias líneas."
+    },
+    "decimal": {
+      "label": "Número",
+      "gloss": "Un valor que puede tener decimales, como un precio."
+    },
+    "integer": {
+      "label": "Número entero",
+      "gloss": "Una cuenta, sin decimales."
+    },
+    "boolean": {
+      "label": "Sí/No",
+      "gloss": "Marcado o no."
+    },
+    "date": {
+      "label": "Fecha",
+      "gloss": "Un día, que se ordena como fecha."
+    },
+    "instant": {
+      "label": "Fecha y hora",
+      "gloss": "Un día y una hora."
+    },
+    "enum": {
+      "label": "Opción",
+      "gloss": "Una de una lista de opciones que tú defines."
+    },
+    "email": {
+      "label": "Correo",
+      "gloss": "Una dirección de correo."
+    },
+    "url": {
+      "label": "Enlace",
+      "gloss": "Una dirección web que se abre."
+    },
+    "phone": {
+      "label": "Teléfono",
+      "gloss": "Un número de teléfono."
+    }
+  },
+  "paste": {
+    "skipped_one": "{{formatted}} valor no encajaba y no se ha cambiado.",
+    "skipped_many": "{{formatted}} valores no encajaban y no se han cambiado.",
+    "skipped_other": "{{formatted}} valores no encajaban y no se han cambiado."
+  }
+}

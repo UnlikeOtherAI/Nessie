@@ -8,6 +8,7 @@ import siteAgents from './siteAgents.json'
 import outreachTemplates from './outreachTemplates.json'
 import dev from './dev.json'
 import tables from './tables.json'
+import tablesGrid from './tablesGrid.json'
 import type { TranslationNamespace } from '../../namespaces'
 import hubspotSync from './hubspotSync.json'
 import accountMenu from './accountMenu.json'
@@ -128,4 +129,5 @@ export default {
   dev,
   finance,
   tables,
+  tablesGrid,
 } satisfies Record<TranslationNamespace, unknown>

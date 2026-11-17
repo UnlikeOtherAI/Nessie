@@ -1,0 +1,206 @@
+import { useVirtualizer } from '@tanstack/react-virtual'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { TableRow } from '@nessie/schemas'
+import { useViewport } from '../../../../hooks/useViewport'
+import { useToasts } from '../../../../providers/ToastProvider'
+import { tableRefusalMessage, useReorderColumns, useUpdateColumn } from '../api'
+import type { TableGridSlotProps } from '../page/slot-props'
+import { ColumnDialog, type ColumnDialogMode } from './ColumnDialog'
+import { reorderedIds } from './column-order'
+import { liveColumns, type GridColumn } from './column-types'
+import {
+  FOOTER_HEIGHT, GUTTER_WIDTH, HEADER_HEIGHT, LOAD_AHEAD_ROWS, OVERSCAN_ROWS, rowHeight, SKELETON_ROWS, stickyStyle,
+} from './grid-geometry'
+import { rangeBox, type GridCell } from './grid-keys'
+import { GridBulkBar } from './GridBulkBar'
+import { GridColumnMenu } from './GridColumnMenu'
+import { GridFooter } from './GridFooter'
+import { GridHeader } from './GridHeader'
+import { GridRow, GridSkeletonRow, type GridRowEvents } from './GridRow'
+import { GridFullLine, GridLoadFailed, GridNoMatch, GridNoRows } from './GridStates'
+import { NO_SELECTION, rowIdsPredicate, toggleRow, type RowSelection } from './row-selection'
+import { useGridController } from './useGridController'
+import { useGridLayout } from './useGridLayout'
+import { useAddRowRequest, type GridRows } from './useGridRows'
+import { useOpenView } from './useOpenView'
+import { useRowWrites } from './useRowWrites'
+
+type TableGridProps = TableGridSlotProps & { data: GridRows; locale: string; yesNo: { yes: string; no: string } }
+
+/**
+ * The grid a person edits a table in: rows read 200 at a time as they scroll,
+ * a header that stays at the top, the row-number gutter and the first column
+ * fixed while the rest scroll sideways, the footer at the bottom. It is not
+ * the spreadsheet widget. docs/plans/2026-11-17-team-databases/interface.md → "The grid"
+ */
+export const TableGrid = ({
+  addRowRequest, data, detail, locale, onExportRows, onImportRows, state, yesNo,
+}: TableGridProps) => {
+  const { t } = useTranslation('tablesGrid')
+  const { pushToast } = useToasts()
+  const { capabilities: { coarsePointer } } = useViewport()
+  const ROW = rowHeight(coarsePointer)
+  const canEdit = detail.access.canEdit
+  const view = useOpenView(detail)
+  const allColumns = useMemo(() => liveColumns(detail.columns), [detail.columns])
+  const columns = useMemo(() => {
+    const hidden = new Set(state.parts.hidden)
+    return allColumns.filter((column) => !hidden.has(column.key))
+  }, [allColumns, state.parts.hidden])
+  const layout = useGridLayout(detail, view)
+  const widths = columns.map(layout.widthOf)
+  const writes = useRowWrites(detail)
+  const rename = useUpdateColumn(detail.table.id)
+  const reorder = useReorderColumns(detail.table.id)
+  const { rows } = data
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [selection, setSelection] = useState<RowSelection>(NO_SELECTION)
+  const [menu, setMenu] = useState<{ column: GridColumn; anchor: RefObject<HTMLElement | null> } | null>(null)
+  const [dialog, setDialog] = useState<ColumnDialogMode | null>(null)
+  const [editRowId, setEditRowId] = useState<string | null>(null)
+
+  const virtualizer = useVirtualizer({
+    count: rows.length, getScrollElement: () => scrollRef.current, estimateSize: () => ROW, overscan: OVERSCAN_ROWS,
+    scrollPaddingStart: HEADER_HEIGHT, scrollPaddingEnd: FOOTER_HEIGHT,
+  })
+  const items = virtualizer.getVirtualItems()
+  const lastIndex = items[items.length - 1]?.index ?? 0
+  const { loadMore } = data
+  useEffect(() => {
+    if (rows.length > 0 && lastIndex >= rows.length - LOAD_AHEAD_ROWS) loadMore()
+  }, [lastIndex, loadMore, rows.length])
+
+  const reveal = (cell: GridCell) => {
+    virtualizer.scrollToIndex(cell.row, { align: 'auto' })
+    const element = scrollRef.current
+    if (!element || cell.col === 0) return
+    const fixed = GUTTER_WIDTH + (widths[0] ?? 0)
+    const left = fixed + widths.slice(1, cell.col).reduce((sum, width) => sum + width, 0)
+    const right = left + (widths[cell.col] ?? 0)
+    if (left < element.scrollLeft + fixed) element.scrollLeft = left - fixed
+    else if (right > element.scrollLeft + element.clientWidth) element.scrollLeft = right - element.clientWidth
+  }
+  const controller = useGridController({ canEdit, columns, locale, reveal, rows, writes, yesNo })
+
+  // A row just added: once it is among the rows, the cursor goes into its first cell.
+  useEffect(() => {
+    if (!editRowId) return
+    const index = rows.findIndex((row) => row.id === editRowId)
+    if (index < 0) return
+    setEditRowId(null)
+    controller.startEdit({ row: index, col: 0 })
+    virtualizer.scrollToIndex(index, { align: 'auto' })
+  }, [controller, editRowId, rows, virtualizer])
+
+  const addRow = async () => {
+    const row = await writes.addRow()
+    if (!row) return
+    data.addLocal(row)
+    setEditRowId(row.id)
+  }
+  useAddRowRequest(addRowRequest, () => void addRow())
+
+  const latest = useRef({ controller, selection, rows })
+  latest.current = { controller, selection, rows }
+  const events = useMemo<GridRowEvents>(() => ({
+    pointerDown: (cell, extend) => {
+      scrollRef.current?.focus({ preventScroll: true })
+      latest.current.controller.select(cell, extend)
+    },
+    doubleClick: (cell) => latest.current.controller.startEdit(cell),
+    check: (row: TableRow) => setSelection((current) =>
+      toggleRow(current, row.id, latest.current.rows.map((entry) => entry.id))),
+    commit: (commit) => {
+      void latest.current.controller.commit(commit).then((closed) => {
+        // A key that saved hands the keyboard back to the grid; leaving the field by a click already moved it.
+        if (closed && (commit.drow !== 0 || commit.dcol !== 0)) scrollRef.current?.focus({ preventScroll: true })
+      })
+    },
+    cancel: () => {
+      latest.current.controller.cancel()
+      scrollRef.current?.focus({ preventScroll: true })
+    },
+  }), [])
+
+  const total = data.total
+  const allSelected: boolean | 'mixed' = selection.kind === 'all' ? true : selection.ids.size === 0 ? false
+    : selection.ids.size === total ? true : 'mixed'
+  const box = controller.range ? rangeBox(controller.range) : null
+  const empty = !data.loading && !data.error && total === 0
+  const bodyHeight = data.loading ? SKELETON_ROWS * ROW : rows.length * ROW
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-2" data-testid="table-grid">
+      <GridFullLine detail={detail} />
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--surface-radius)] border
+        border-[color:var(--sep)] bg-[color:var(--panel)]">
+        <div aria-label={t('grid.label', { name: detail.table.name })} aria-multiselectable aria-rowcount={total ?? -1}
+          className="relative isolate min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-2
+            focus-visible:ring-[color:var(--accent)]"
+          onCopy={controller.onCopy} onKeyDown={controller.onKeyDown} onPaste={controller.onPaste} ref={scrollRef}
+          role="grid" tabIndex={0}>
+          <GridHeader allSelected={allSelected} canEdit={canEdit} columns={columns}
+            onAddColumn={() => setDialog({ kind: 'add' })} onMenu={(column, anchor) => setMenu({ column, anchor })}
+            onRename={(column, name) => rename.mutate({ columnId: column.id, update: { name } }, {
+              onError: (error) => pushToast({ title: tableRefusalMessage(error), body: '' }) })}
+            onReorder={(targetId, draggedId) => reorder.mutate(
+              { columnIds: reorderedIds(allColumns, targetId, draggedId) },
+              { onError: (error) => pushToast({ title: tableRefusalMessage(error), body: '' }) },
+            )}
+            onResize={layout.setWidth}
+            onSelectAll={(checked) => setSelection(checked && total ? { kind: 'all', count: total } : NO_SELECTION)}
+            widthOf={layout.widthOf} />
+          {data.error ? <GridLoadFailed error={data.error} onRetry={data.refetch} /> : null}
+          {empty ? (state.narrowed
+            ? <GridNoMatch onClear={() => { state.clearFilter(); state.setSearch('') }} />
+            : <GridNoRows canEdit={canEdit} onAddRow={() => void addRow()} onImportRows={onImportRows} />) : null}
+          {!data.error && !empty ? (
+            <div className="relative w-max min-w-full" style={{ height: bodyHeight }}>
+              {data.loading
+                ? Array.from({ length: SKELETON_ROWS }, (_, index) => (
+                  <GridSkeletonRow height={ROW} key={index} top={index * ROW} widths={widths} />))
+                : items.map((item) => {
+                  const row = rows[item.index]
+                  if (!row) return null
+                  const inRows = box && item.index >= box.top && item.index < box.top + box.rows
+                  const editing = controller.editing?.cell.row === item.index ? controller.editing : null
+                  return (
+                    <GridRow canEdit={canEdit} checked={selection.kind === 'all' || selection.ids.has(row.id)}
+                      columns={columns} cursor={controller.range?.anchor.row === item.index
+                        ? controller.range.anchor.col : null}
+                      editing={editing} events={events} height={ROW} index={item.index} key={row.id} locale={locale}
+                      row={row} selected={inRows && box ? [box.left, box.left + box.cols - 1] : null} top={item.start}
+                      widths={widths} yesNo={yesNo} />
+                  )
+                })}
+            </div>
+          ) : null}
+          {canEdit && !data.loading && !data.error && !empty ? (
+            <button className="flex w-max min-w-full items-center border-b border-[color:var(--sep)] text-left text-sm
+              text-[color:var(--tx3)] hover:bg-[color:var(--overlay-weak)]" data-testid="grid-add-line"
+              onClick={() => void addRow()} style={{ height: ROW }} type="button">
+              <span className="flex h-full shrink-0 items-center justify-center bg-[color:var(--panel)]"
+                style={{ width: GUTTER_WIDTH, ...stickyStyle(0, 'body') }}>+</span>
+              <span className="px-2" style={stickyStyle(GUTTER_WIDTH, 'body')}>
+                {data.loadingMore ? t('grid.loadingMore') : t('grid.addRow')}
+              </span>
+            </button>
+          ) : null}
+          {!empty ? (
+            <GridFooter columns={columns} footer={layout.footer} locale={locale} onChoose={layout.setFooter}
+              rowsQuery={state.query} shown={total} tableId={detail.table.id} widths={widths} yesNo={yesNo} />
+          ) : null}
+        </div>
+        <GridBulkBar columns={allColumns} detail={detail} onClear={() => setSelection(NO_SELECTION)}
+          onExportRows={onExportRows} search={state.parts.search} selection={selection} where={state.parts.where} />
+      </div>
+      <GridColumnMenu detail={detail} onClose={() => setMenu(null)} onDialog={setDialog} open={menu} state={state} />
+      {dialog ? (
+        <ColumnDialog detail={detail} key={dialog.kind === 'edit' ? dialog.column.id : dialog.kind}
+          mode={dialog} onClose={() => setDialog(null)}
+          onShowRows={(ids) => { state.setSummary(null); state.setWhere(rowIdsPredicate(ids)) }} />
+      ) : null}
+    </div>
+  )
+}
