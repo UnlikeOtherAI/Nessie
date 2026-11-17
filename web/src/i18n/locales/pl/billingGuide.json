@@ -8,7 +8,8 @@
   "seats": {
     "title": "Miejsca i zaproszenia",
     "text": [
-      "Nowe organizacje oraz te przechodzące z planu bezpłatnego na płatny otrzymują 7 dni bezpłatnych miejsc dla obecnych członków. Zaproszenie nowej osoby kończy ten okres: przed wysłaniem zaproszenia trzeba opłacić wszystkie miejsca, również nowe. W płatnym planie nowe miejsce jest naliczane przy wysyłaniu zaproszenia. Po opłaceniu wstrzymanego zaproszenia wyślij je ponownie. Przyjęcie zaproszenia nie powoduje kolejnej opłaty."
+      "Nowe organizacje oraz te przechodzące z planu bezpłatnego na płatny otrzymują 7 dni bezpłatnych miejsc dla obecnych członków. Zaproszenie nowej osoby kończy ten okres: przed wysłaniem zaproszenia trzeba opłacić wszystkie miejsca, również nowe. W płatnym planie nowe miejsce jest naliczane przy wysyłaniu zaproszenia. Po opłaceniu wstrzymanego zaproszenia wyślij je ponownie. Przyjęcie zaproszenia nie powoduje kolejnej opłaty.",
+      "Jeśli ponowne wysłanie zaproszenia wymaga płatności, okno pozostaje otwarte i pokazuje następny krok. Właściciel lub administrator organizacji może otworzyć Kredyty i rozliczenia, zapłacić, a następnie wrócić i ponownie wysłać zaproszenie."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Przywracanie dostępu",
     "text": [
-      "Gdy trzeba coś zrobić, pod górnym paskiem pojawia się przypomnienie. Osoby zarządzające rozliczeniami widzą szczegóły płatności i terminy; pozostali członkowie są proszeni o kontakt z administratorem organizacji. Po terminie nikt w organizacji nie może korzystać z Nessie, dopóki miejsca nie zostaną opłacone. Rozliczenia i wylogowanie pozostają dostępne. Zapłać, sprawdź ponownie i powtórz pierwotną czynność."
+      "Gdy trzeba coś zrobić, pod górnym paskiem pojawia się przypomnienie. Osoby zarządzające rozliczeniami widzą szczegóły płatności i terminy; pozostali członkowie są proszeni o kontakt z administratorem organizacji. Po terminie nikt w organizacji nie może korzystać z Nessie, dopóki miejsca nie zostaną opłacone. Rozliczenia i wylogowanie pozostają dostępne. Zapłać, sprawdź ponownie i powtórz pierwotną czynność.",
+      "Nawet gdy dostęp jest wstrzymany, otwarcie lub odświeżenie adresu zespołu pozwala dotrzeć do powiadomienia oraz Kredytów i rozliczeń."
     ]
   }
 }

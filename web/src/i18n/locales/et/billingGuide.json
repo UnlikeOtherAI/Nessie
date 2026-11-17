@@ -8,7 +8,8 @@
   "seats": {
     "title": "Kohad ja kutsed",
     "text": [
-      "Uued organisatsioonid ja tasuta paketilt tasulisele üleminejad saavad praegustele liikmetele 7 päeva tasuta kohti. Uue inimese kutsumine lõpetab selle perioodi: enne kutse saatmist tuleb tasuda kõik kohad, ka uus. Tasulises paketis võetakse uue koha eest tasu kutse saatmisel. Pärast ootel kutse eest maksmist saatke see uuesti. Vastuvõtmise eest uut tasu ei võeta."
+      "Uued organisatsioonid ja tasuta paketilt tasulisele üleminejad saavad praegustele liikmetele 7 päeva tasuta kohti. Uue inimese kutsumine lõpetab selle perioodi: enne kutse saatmist tuleb tasuda kõik kohad, ka uus. Tasulises paketis võetakse uue koha eest tasu kutse saatmisel. Pärast ootel kutse eest maksmist saatke see uuesti. Vastuvõtmise eest uut tasu ei võeta.",
+      "Kui kutse uuesti saatmine nõuab makset, jääb dialoog avatuks ja näitab järgmist sammu. Organisatsiooni omanik või administraator saab avada krediidi ja arvelduse, tasuda ning naasta kutset uuesti saatma."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Juurdepääsu taastamine",
     "text": [
-      "Kui on vaja tegutseda, kuvatakse ülariba all meeldetuletus. Arvelduse haldajad näevad makseandmeid ja tähtaegu; teistel liikmetel palutakse võtta ühendust organisatsiooni administraatoriga. Pärast tähtaega ei saa keegi organisatsioonis Nessiet kasutada, kuni kohad on tasutud. Arveldus ja väljalogimine jäävad avatuks. Tasuge, kontrollige uuesti ja korrake algset toimingut."
+      "Kui on vaja tegutseda, kuvatakse ülariba all meeldetuletus. Arvelduse haldajad näevad makseandmeid ja tähtaegu; teistel liikmetel palutakse võtta ühendust organisatsiooni administraatoriga. Pärast tähtaega ei saa keegi organisatsioonis Nessiet kasutada, kuni kohad on tasutud. Arveldus ja väljalogimine jäävad avatuks. Tasuge, kontrollige uuesti ja korrake algset toimingut.",
+      "Ka peatatud juurdepääsu korral saab meeskonna aadressi avades või uuesti laadides teate ning krediidi ja arvelduse lehele."
     ]
   }
 }

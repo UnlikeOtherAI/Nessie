@@ -2,6 +2,7 @@ import { AuthSessionApiError, type SessionPayload } from '@nessie/client-core'
 import { createApiClient, getBaseUrl } from './api-client'
 import { parseTeamArrivalCallbackUrl } from './external-auth-callback'
 import { readPortableSignIn, type PortableSignIn } from './portable-sign-in'
+import { readPendingExternalAuth } from './pkce'
 import { loadStoredAccountSlot } from './storage'
 import { isNativeShell } from './tenant-navigation'
 import { TENANT_RETURN_PARAM } from './tenant-return'
@@ -57,6 +58,9 @@ export const discardOrphanTeamArrival = (): void => {
   if (typeof window === 'undefined' || isNativeShell()) return
   const arrival = parseTeamArrivalCallbackUrl(window.location.href)
   if (!arrival || readPortableSignIn(arrival.state)) return
+  // A code this origin's own pending sign-in launched is an ordinary callback
+  // under the app's folder (the family address's `/app/login`), not an orphan.
+  if (readPendingExternalAuth()?.state === arrival.state) return
   window.history.replaceState(window.history.state, '', `${arrival.teamPath}${TEAM_LANDING_ROUTE}`)
 }
 

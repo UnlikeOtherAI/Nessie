@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { THEME_CATALOG_KEY } from '@nessie/schemas'
+import { TEAM_INTERFACE_SETTING_KEY, THEME_CATALOG_KEY } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
 import { isAdminAuthoredScopedSettingKey } from './local-inference-policy.js'
@@ -239,6 +239,10 @@ export const writeScopedSetting = async (
 ): Promise<ResolvedSetting> => {
   if (input.key === THEME_CATALOG_KEY) {
     throw new ScopedSettingError('RESERVED_SETTING', 'Theme catalogs are written through /api/themes only.')
+  }
+  if (input.key === TEAM_INTERFACE_SETTING_KEY) {
+    // A team's interface is fixed when the team is created (`writeTeamInterface`).
+    throw new ScopedSettingError('RESERVED_SETTING', "A team's interface is set when the team is created.")
   }
   const teamId = input.scope === 'team' ? input.teamId ?? null : null
   const userId = input.scope === 'user' ? input.userId ?? null : null

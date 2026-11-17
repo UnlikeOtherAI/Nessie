@@ -268,6 +268,10 @@ export const registerAuthLoginRoute = (
           }, { assuranceResolver: deps.uoaAssuranceResolver })
         }
 
+        // Whether this exchange creates the person's account: the admin asks a
+        // new person what they will use Nessie for before anything else.
+        const firstSignIn = !recoveryClaims && Boolean(uoaSession) && !await prisma.user.findUnique({
+          where: { uoaSub: uoaSession?.identity.externalSubject ?? '' }, select: { id: true } })
         let context
         try {
           context = await resolveUoaTeamContext(prisma, {
@@ -457,6 +461,7 @@ export const registerAuthLoginRoute = (
           token: session.token,
           me,
           ...(localeWriteFailed ? { localeWriteFailed: true } : {}),
+          ...(firstSignIn ? { firstSignIn: true } : {}),
           ...await answerLoginHandoff(request, deps, { browserHandoff: body.browserHandoff,
             activeTeamHandoff: body.activeTeamHandoff, redirectUri: body.redirectUri,
             claims: session.claims, familyId, sessionId: session.sessionId }),

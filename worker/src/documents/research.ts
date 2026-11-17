@@ -12,7 +12,7 @@ const Answer = z.object({ text: z.string().min(1).max(6_000),
 const MAP_SECTIONS = 3
 const REDUCE_NOTES = 6
 
-export type DocumentResearchInference = NonNullable<BuiltinToolRuntimeContext['documentUtility']>
+export type DocumentResearchInference = NonNullable<BuiltinToolRuntimeContext['lowCostHelper']>
 type Context = BuiltinToolRuntimeContext
 
 const messages = (
@@ -45,7 +45,7 @@ export const researchDocumentStep = async (
   if (input.researchId && !research) throw new Error('Document research not found in this conversation and file version.')
   if (!research) {
     if (!input.question?.trim()) throw new Error('A question or extraction task is required to start document research.')
-    if (!context.documentUtility) throw new Error('A low-cost document helper is not configured for this run. Reading and search remain available.')
+    if (!context.lowCostHelper) throw new Error('A low-cost document helper is not configured for this run. Reading and search remain available.')
     research = await prisma.documentResearch.create({ data: { extractionId: extraction.id,
       organizationId, threadId: context.run.threadId, ownerAgentId: context.agentId, principalUserId,
       question: input.question } })
@@ -70,7 +70,7 @@ export const researchDocumentStep = async (
   }
   if (research.status === 'complete') return status(research.summary ?? '')
   if (extraction.status === 'failed') return status(`Preparation needs retry: ${extraction.error ?? 'extraction failed'}`)
-  if (!context.documentUtility) throw new Error('The admitted document helper is unavailable; saved findings remain intact.')
+  if (!context.lowCostHelper) throw new Error('The admitted document helper is unavailable; saved findings remain intact.')
   const claimToken = randomUUID()
   const claimed = await prisma.documentResearch.updateMany({ where: { id: research.id,
     OR: [{ claimToken: null }, { claimExpiresAt: { lt: new Date() } }] },
@@ -106,7 +106,8 @@ export const researchDocumentStep = async (
         data: { status: 'reducing', reduceLevel: 1, reduceIndex: 0 } })
       return status('Every section is read. Continue to combine the saved findings.')
     }
-    const inference = await context.documentUtility(messages(research.question, excerpts, reducing), context.signal)
+    const inference = await context.lowCostHelper('document-research',
+      messages(research.question, excerpts, reducing), context.signal)
     const answer = Answer.parse(JSON.parse(inference.text) as unknown)
     const first = Math.min(...excerpts.map(excerpt => excerpt.first))
     const last = Math.max(...excerpts.map(excerpt => excerpt.last))

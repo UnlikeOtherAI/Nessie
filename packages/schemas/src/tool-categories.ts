@@ -260,9 +260,10 @@ export const TOOL_CATEGORIES = [
   },
   {
     description: 'Installing and authorising third-party apps and connectors.',
-    discoveryBrief: 'Find reachable app connections, install or repair a chosen service, and inspect its operation grants. Listing a service never proves it is connected or grants every operation.',
+    discoveryBrief: 'Connect the account behind something you could not open (a private page, file, repository, inbox or record), find reachable app connections, install or repair a chosen service, and inspect its operation grants. Listing a service never proves it is connected or grants every operation.',
     operatingGuide: [
-      'Check reachable connector installs first; reuse or repair an existing connection. Search Apps or the connector library for a missing service and present real returned candidates.',
+      'When something cannot be opened because it needs an account, the remedy is a connection, not a report of failure. If the person already has the service connected, read the source through that app’s operations; a broken connection is repaired, not replaced. Otherwise find the service with app_search and offer it with app_connect_request, with wait:true when the request cannot continue without it, then read the source through the connected app.',
+      'Offer only what app_search returns. Apps Nessie made or reviewed and the organisation’s own come first. An app Nessie has not reviewed is returned only when the maker of the service itself publishes it; say in the reason that Nessie has not reviewed it. Use the connector library only when the person names a specific connector or endpoint.',
       'Install only the chosen candidate at the requested scope. Personal scope is the default; shared scope requires management rights. A listed candidate is not a tested connection.',
       'OAuth uses the returned sign-in link. API keys go through card_post with a masked connector_credential block and the actual instanceId; never collect a key in prose or a model tool argument.',
       'After consent or secure credential capture, test that exact instance. Shared tools can still need review or an agent grant; connection and operation grants are distinct.',

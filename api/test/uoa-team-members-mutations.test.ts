@@ -313,19 +313,24 @@ test('missing, old, and cross-organisation subjects never fall back to backend m
   })
 })
 
-for (const code of ['SEAT_CAPACITY_EXCEEDED', 'SEAT_PAYMENT_REQUIRED']) {
+for (const [code, status, expectedCode] of [
+  ['SEAT_CAPACITY_EXCEEDED', 409, 'SEAT_CAPACITY_EXCEEDED'],
+  ['SEAT_PAYMENT_REQUIRED', 409, 'SEAT_PAYMENT_REQUIRED'],
+  ['BILLING_SEAT_PAYMENT_REQUIRED', 402, 'SEAT_PAYMENT_REQUIRED'],
+] as const) {
   test(`UOA ${code} reaches invite and member forms without exposing provider details`, async () => {
     await withUoaEnv(async () => {
       const app = await makeApp(actorContextFor(['owner']), rosterDeps([], () =>
-        json({ code, error: 'private contract details' }, 409)))
+        json({ code, error: 'private contract details' }, status)))
       try {
         for (const request of [
           { url: '/api/team/members', payload: { uoaSub: 'usr_grace' } },
           { url: '/api/team/invitations', payload: { email: 'new@acme.test' } },
+          { url: '/api/team/invitations/inv_1/resend', payload: {} },
         ]) {
           const response = await app.inject({ method: 'POST', ...request })
-          assert.equal(response.statusCode, 409)
-          assert.equal(response.json().error.code, code)
+          assert.equal(response.statusCode, status)
+          assert.equal(response.json().error.code, expectedCode)
           assert.doesNotMatch(response.body, /private contract details/)
         }
       } finally {

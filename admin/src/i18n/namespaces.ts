@@ -22,3 +22,14 @@ export const translationNamespaces = [
 ] as const
 
 export type TranslationNamespace = (typeof translationNamespaces)[number]
+
+/**
+ * A namespace one interface shows in fewer languages than the admin has, such
+ * as a family screen's `family-home` (interface-languages.json). It is not
+ * loaded at start-up: a screen that uses it loads it, and a language without
+ * it reads the interface's first language instead.
+ */
+export type ScopedNamespace = `family-${string}`
+
+/** What a locale's `catalog.ts` holds: every namespace, and the scoped ones it has. */
+export type LocaleNamespaces = Record<TranslationNamespace, unknown> & Partial<Record<ScopedNamespace, unknown>>

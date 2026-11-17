@@ -98,6 +98,7 @@ const makeApp = async (providerType: 'local-bootstrap' | 'uoa') => {
     organizationMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
     teamMember: { findMany: async () => [] },
+    scopedSetting: { findMany: async () => [] },
     productAccountLink: { findUnique: async () => null },
     team: { findMany: async () => [] },
     user: {
