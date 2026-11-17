@@ -19,6 +19,8 @@ import type {
   McpCatalogVisibility,
 } from '@nessie/schemas'
 
+import { connectionFieldSetOf } from '../connection-fields.js'
+import { firstPartySourceOf } from '../first-party-providers.js'
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
 import { effectiveNessieApproval, effectiveNessieAuthorship } from '../owned-catalog/material.js'
 import type { CatalogLock, CatalogLockScope } from '../mcp-catalog-effective-lock.js'
@@ -86,6 +88,9 @@ export const STORE_CATALOG_SELECT = {
   // value; the configuration behind it stays server-side like every other
   // credential fact this presenter refuses to emit.
   authMethod: true,
+  // Read only to find a first-party app's declared connection fields
+  // (`connectionFieldSetOf`); the transport itself is never emitted.
+  defaultTransportConfig: true,
   appSource: true,
   featured: true,
   featuredOrder: true,
@@ -127,6 +132,8 @@ export type StoreCatalogRow = {
   tags: string[]
   aliases: string[]
   trustLevel: AppTrustLevel
+  /** Server-authored; read for connection fields, never presented. */
+  defaultTransportConfig?: unknown
   nessieApproved?: boolean
   madeByNessie?: boolean
   ownedCatalogId?: string | null
@@ -177,6 +184,11 @@ export type AppPresentationContext = {
 export const appIconUrl = (row: StoreCatalogRow): string | null =>
   appIconIsResolvable(row) ? `/api/apps/${row.id}/icon` : null
 
+const connectionFieldsOf = (transport: unknown): Pick<AppSummaryRecord, 'connectionFields'> => {
+  const { fields } = connectionFieldSetOf(firstPartySourceOf(transport))
+  return fields.length ? { connectionFields: [...fields] } : {}
+}
+
 export const presentAppSummary = (
   row: StoreCatalogRow,
   context: AppPresentationContext,
@@ -201,6 +213,8 @@ export const presentAppSummary = (
     nessieApproval: approval,
     distribution: row.distribution,
     authMethod: row.authMethod,
+    // What a person enters besides the credential, declared by reviewed code; absent means none.
+    ...connectionFieldsOf(row.defaultTransportConfig),
     appSource: row.appSource,
     featured: row.featured,
     featuredOrder: row.featuredOrder,

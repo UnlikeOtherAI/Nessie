@@ -3,10 +3,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
 import {
-  GOOGLE_ANALYTICS_CATALOG_ID, ODOO_CATALOG_ID,
+  GOOGLE_ANALYTICS_CATALOG_ID, ODOO_CATALOG_ID, ODOO_CONNECTION_FIELDS,
   type AppConnectionSummaryRecord, type AppDetailRecord, type AppSetupCardPresenter, type AppSummaryRecord,
+  type ConnectionField,
 } from '@nessie/schemas'
-import { ApiClientProvider } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider } from '@nessie/client-core'
 import type { ApiClient } from '@nessie/client-core'
 import { BrowserRouter } from 'react-router-dom'
 import { requestUrl } from '../support/request-url'
@@ -86,10 +87,31 @@ const recoveryApp: AppDetailRecord = {
 }
 
 const params = new URLSearchParams(window.location.search)
-const connector = params.get('connector') === 'google-analytics' ? 'google-analytics' : 'odoo'
+type FixtureConnector = 'odoo' | 'google-analytics' | 'freshdesk' | 'zendesk'
+const connector: FixtureConnector = (['google-analytics', 'freshdesk', 'zendesk'] as const)
+  .find((slug) => slug === params.get('connector')) ?? 'odoo'
+// The API app definitions' own declarations (`packages/api-apps/src/definitions/`).
+const subdomainField: ConnectionField = {
+  key: 'subdomain', kind: 'subdomain', pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$', example: 'yourcompany',
+  required: true,
+}
+const fixtureConnectors: Record<FixtureConnector, Pick<AppDetailRecord, 'authMethod' | 'displayName' | 'id'
+  | 'primaryCategory'> & { connectionFields: readonly ConnectionField[] }> = {
+  odoo: { authMethod: 'api_key', displayName: 'Odoo', id: ODOO_CATALOG_ID, primaryCategory: 'commerce',
+    connectionFields: ODOO_CONNECTION_FIELDS },
+  'google-analytics': { authMethod: 'oauth2', displayName: 'Google Analytics', id: GOOGLE_ANALYTICS_CATALOG_ID,
+    primaryCategory: 'analytics', connectionFields: [] },
+  freshdesk: { authMethod: 'basic', displayName: 'Freshdesk', id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000009',
+    primaryCategory: 'customer_support', connectionFields: [subdomainField] },
+  zendesk: { authMethod: 'oauth2', displayName: 'Zendesk', id: 'b0c7e6d2-7e2a-4f1a-9c3e-00000000000a',
+    primaryCategory: 'customer_support', connectionFields: [subdomainField] },
+}
 const connectorView = params.get('view')
 // Match the read-only provider manifests; unrelated KiloTalk capabilities stay above.
-const connectorTools = connector === 'odoo' ? [
+const connectorTools = connector === 'freshdesk' || connector === 'zendesk' ? [
+  { name: 'tickets_list', description: 'List tickets.' },
+  { name: 'ticket_get', description: 'Read a ticket.' },
+] : connector === 'odoo' ? [
   { name: 'connection_info', description: 'Read the current Odoo user context.' },
   { name: 'models_list', description: 'Find installed Odoo models visible to this account.' },
   { name: 'fields_get', description: 'Read Odoo field labels, types, relations and selection values.' },
@@ -106,11 +128,8 @@ const connectorApp: AppDetailRecord = {
   ...mixedAccessApp,
   agentsWithAccess: [], connections: [], connectionCount: 0,
   capabilities: { tools: connectorTools }, toolCount: connectorTools.length,
-  authMethod: connector === 'odoo' ? 'api_key' : 'oauth2',
-  displayName: connector === 'odoo' ? 'Odoo' : 'Google Analytics',
-  id: connector === 'odoo' ? ODOO_CATALOG_ID : GOOGLE_ANALYTICS_CATALOG_ID,
-  longDescription: null, name: connector, slug: connector,
-  primaryCategory: connector === 'odoo' ? 'commerce' : 'analytics', state: 'available',
+  ...fixtureConnectors[connector], connectionFields: [...fixtureConnectors[connector].connectionFields],
+  longDescription: null, name: connector, slug: connector, state: 'available',
   trustLevel: 'nessie', madeByNessie: true,
 }
 
@@ -120,6 +139,7 @@ const connectorCard: AppSetupCardPresenter = {
     authMethod: connectorApp.authMethod, capabilityCount: connectorTools.length,
     catalogEntryId: connectorApp.id, trustLevel: 'nessie', trust: 'made',
     displayName: connectorApp.displayName, iconUrl: null, shortDescription: 'Read permitted business records.',
+    connectionFields: connectorApp.connectionFields,
   }],
   detail: null, expiresAt: '2026-11-17T00:00:00.000Z', failureCode: null,
   requestId: app.id, scope: { label: 'Just you', scopeType: 'user' },
@@ -178,7 +198,10 @@ const apiClient = {
   get: async (path: string) => {
     if (path === `/api/agent-app-connection-requests/${app.id}`) {
       calls.push({ body: null, path })
-      return connectorView === 'offer' ? privateSourceCard : connectorView === 'builtin' ? builtinCard : connectorCard
+      return connectorView === 'offer' ? privateSourceCard
+        : connectorView === 'builtin' ? builtinCard
+          : connectorView === 'sign-in' ? { ...connectorCard, action: 'begin', status: 'offered', selectedCatalogEntryId: null }
+            : connectorCard
     }
     if (path === `/api/apps/${connector}`) return { ...connectorApp, connections: secretSaved ? [
       { ...recoveryConnection, id: '33333333-3333-3333-3333-333333333333', status: 'connected' },
@@ -206,6 +229,11 @@ const apiClient = {
     calls.push({ body, path })
     if (path.endsWith('/secret')) {
       if (params.get('failSecret') === '1') throw new Error('The key could not be saved. Check the details and try again.')
+      // The server's refusal of an address that resolves to a private network, by field and never by value.
+      if (params.get('failSecret') === 'unreachable') {
+        throw new ApiClientError('This address cannot be reached from Nessie.', 'CONNECTION_FIELDS_INVALID', 400,
+          { connectionFields: [{ key: 'subdomain', code: 'unreachable' }] })
+      }
       secretSaved = true
       return { placement: 'personal' }
     }
@@ -231,6 +259,10 @@ const apiClient = {
     if (connectorView && connector === 'google-analytics') return {
       connectionId: '33333333-3333-3333-3333-333333333333',
       status: 'authorize', authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?fixture=1',
+    }
+    if (connectorView && connector === 'zendesk') return {
+      connectionId: '33333333-3333-3333-3333-333333333333',
+      status: 'authorize', authorizationUrl: 'https://acme.zendesk.com/oauth/authorizations/new?fixture=1',
     }
     return { connectionId: '33333333-3333-3333-3333-333333333333', status: 'needs_secret' }
   },
@@ -264,8 +296,7 @@ const Fixture = () => {
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider><ApiClientProvider client={apiClient}><BrowserRouter><ToastProvider>
       <main className="min-h-screen bg-[color:var(--bg)] p-4 text-[color:var(--tx)] sm:p-8">
-        {connectorView === 'request' || connectorView === 'ordinary' || connectorView === 'offer'
-          || connectorView === 'builtin' ? <ChannelMessageBody readOnly
+        {['request', 'ordinary', 'offer', 'sign-in', 'builtin'].includes(connectorView ?? '') ? <ChannelMessageBody readOnly
           message={{ id: app.id, threadId: app.id, role: 'assistant',
             content: connectorView === 'offer' ? privateSourceReason : connectorView === 'builtin' ? builtinReason
               : 'A read-only connection for your work.',

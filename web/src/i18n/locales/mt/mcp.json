@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Konnetturi uffiċjali",
-    "intro": "Nessie jipprovdi konnetturi uffiċjali għal xi servizzi. Tista’ ssibhom u timmaniġġjahom f’<strong>Apps</strong>; dawn il-passi jkopru Odoo, Google Analytics, Brave Search u Discord.",
+    "intro": "Nessie jipprovdi konnetturi uffiċjali għal xi servizzi. Tista’ ssibhom u timmaniġġjahom f’<strong>Apps</strong>; dawn il-passi jkopru Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk u Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Qabbad kont ta' Odoo biex aġent ikun jista' jaqra rekords bħal kuntatti, prodotti u ordnijiet tal-bejgħ. Il-konnessjoni hija għall-qari biss u l-aċċess isegwi l-permessi tal-kont ta' Odoo.",
@@ -183,6 +183,42 @@
         "Nessie jiċċekkja ċ-ċavetta b’talba waħda lil Discord. Meta l-verifika tirnexxi, il-konnessjoni tkun lesta għall-udjenza li għażilt."
       ],
       "goodToKnow": "Qabel ma jippubblika messaġġ, l-aġent jistaqsik fil-konversazzjoni, u l-messaġġ jiġi ppubblikat biss wara li tapprovah. Dan japplika irrispettivament mis-settings tal-approvazzjoni tal-aġent innifsu. Daħħal iċ-ċavetta biss fil-formola moħbija, qatt f’konversazzjoni. Konnessjoni personali tista’ tintuża fil-konversazzjonijiet tiegħek mill-aġenti li titkellem magħhom, sakemm ma jkunx ġie miċħud l-aċċess. Konnessjoni ta’ proġett jew kanal tista’ tintuża biss mill-aġenti li jaħdmu hemm, wara li jingħataw aċċess f’<strong>Agents with access</strong>. F’<strong>Accounts</strong>, tista’ terġa’ tqabbad, taġġorna jew taqta’ l-kont."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Qabbad kont ta’ Freshdesk biex aġent ikun jista’ jaqra t-tickets, il-konversazzjonijiet tagħhom u l-kuntatti, iwieġeb lill-klijenti u jżid noti privati.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex Freshdesk. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "Żomm lest is-subdominju ta’ Freshdesk tiegħek: l-ewwel parti tal-indirizz tiegħek, bħal yourcompany f’yourcompany.freshdesk.com. Ikkopja ċ-ċavetta tal-API mis-settings tal-profil tiegħek f’Freshdesk. L-aġent jaħdem bil-permessi tal-utent ta’ Freshdesk li qed tuża ċ-ċavetta tiegħu.",
+      "steps": [
+        "Agħżel <strong>Add the key</strong>.",
+        "Daħħal <strong>Freshdesk subdomain</strong>. Waħħal iċ-ċavetta f’<strong>API key or token</strong>. Agħżel <strong>Save key</strong>.",
+        "Nessie jiċċekkja ċ-ċavetta b’talba waħda lil Freshdesk. Meta l-verifika tirnexxi, il-konnessjoni tkun lesta għall-udjenza li għażilt."
+      ],
+      "goodToKnow": "Qabel ma jwieġeb lil klijent jew iżid nota, l-aġent jistaqsik fil-konversazzjoni u ma jintbagħat xejn sakemm tapprova. Ċavetta ta’ Freshdesk hija personali: f’konnessjoni ta’ proġett jew kanal, kull persuna żżid tagħha. Daħħal iċ-ċavetta biss fil-formola moħbija, qatt f’konversazzjoni."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Qabbad kont ta’ Zendesk biex aġent ikun jista’ jaqra u jfittex it-tickets, il-kummenti tagħhom u l-utenti, u jżid ma’ ticket tweġiba pubblika jew nota interna.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex Zendesk. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "Żomm lest is-subdominju ta’ Zendesk tiegħek: l-ewwel parti tal-indirizz tiegħek, bħal yourcompany f’yourcompany.zendesk.com. Zendesk jdaħħlek b’OAuth. Jekk Nessie jitlob il-klijent OAuth tiegħek, amministratur ta’ Zendesk joħolqu f’Admin Center taħt Apps and integrations → APIs → OAuth clients, bl-indirizz ta’ ridirezzjoni li juri Nessie.",
+      "steps": [
+        "Daħħal <strong>Zendesk subdomain</strong> u agħżel <strong>Connect Zendesk</strong>.",
+        "Idħol f’Zendesk fit-tieqa li tinfetaħ u ħalli l-aċċess. Meta Zendesk jibagħtek lura, il-konnessjoni tkun lesta.",
+        "Jekk Nessie jeħtieġ il-klijent OAuth tiegħek, qabbad minn konversazzjoni minflok: meta aġent joffri Zendesk, agħżel <strong>Connect Zendesk</strong>, daħħal is-subdominju, agħżel <strong>Continue to Zendesk sign-in</strong>, imbagħad daħħal l-identifikatur u s-sigriet tal-klijent."
+      ],
+      "goodToKnow": "Qabel ma jżid kumment, l-aġent jistaqsik fil-konversazzjoni u ma jintbagħat xejn sakemm tapprova. L-aġent jaħdem bil-permessi tal-utent ta’ Zendesk li daħal. F’<strong>Accounts</strong> tista’ terġa’ tqabbad jew taqta’ l-kont."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Qabbad bot ta’ Telegram biex aġent ikun jista’ jaqra l-messaġġi li n-nies jibagħtu lill-bot, iħares lejn chat u jibgħat messaġġi bħala l-bot.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex Telegram. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "F’Telegram, iftaħ @BotFather, oħloq bot b’/newbot u kkopja t-token li tingħata. Żid il-bot mal-gruppi jew il-kanali fejn għandu jaħdem. Nessie jaqra l-aġġornamenti li qed jistennew lill-bot, għalhekk il-bot ma jistax ikollu webhook.",
+      "steps": [
+        "Agħżel <strong>Add the key</strong>.",
+        "Waħħal iċ-ċavetta f’<strong>API key or token</strong>. Agħżel <strong>Save key</strong>.",
+        "Nessie jiċċekkja ċ-ċavetta b’talba waħda lil Telegram. Meta l-verifika tirnexxi, il-konnessjoni tkun lesta għall-udjenza li għażilt."
+      ],
+      "goodToKnow": "Qabel ma jibgħat messaġġ, l-aġent jistaqsik fil-konversazzjoni u ma jintbagħat xejn sakemm tapprova. Telegram iżomm l-aġġornamenti ta’ bot għal 24 siegħa, u l-qari ma jimmarkahomx bħala ttrattati. It-token tal-bot huwa personali: f’konnessjoni ta’ proġett jew kanal, kull persuna żżid tagħha. Daħħal it-token biss fil-formola moħbija, qatt f’konversazzjoni."
     }
   }
 }

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Connectors oficials",
-    "intro": "Nessie ofereix connectors oficials per a alguns serveis. Els pots trobar i gestionar a <strong>Apps</strong>; aquests passos cobreixen Odoo, Google Analytics, Brave Search i Discord.",
+    "intro": "Nessie ofereix connectors oficials per a alguns serveis. Els pots trobar i gestionar a <strong>Apps</strong>; aquests passos cobreixen Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk i Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connecta un compte d'Odoo perquè un agent pugui llegir registres com ara contactes, productes i comandes de venda. La connexió és només de lectura i l'accés segueix els permisos del compte d'Odoo.",
@@ -183,6 +183,42 @@
         "Nessie comprova la clau amb una sol·licitud a Discord. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
       ],
       "goodToKnow": "Abans de publicar un missatge, l’agent t’ho pregunta a la conversa, i el missatge només es publica quan l’aproves. Això s’aplica siguin quins siguin els paràmetres d’aprovació de l’agent. Introdueix la clau només al formulari emmascarat, mai en una conversa. Els agents amb qui parles poden fer servir una connexió personal a les teves converses, tret que se’ls denegui l’accés. Una connexió de projecte o canal només la poden fer servir els agents que hi treballen, després de rebre accés a <strong>Agents with access</strong>. A <strong>Accounts</strong> pots tornar a connectar, actualitzar o desconnectar el compte."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Connecta un compte de Freshdesk perquè un agent pugui llegir tiquets, les seves converses i contactes, respondre clients i afegir notes privades.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Freshdesk. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Tingues a mà el teu subdomini de Freshdesk: la primera part de la teva adreça, com yourcompany a yourcompany.freshdesk.com. Copia la clau d’API des de la configuració del teu perfil de Freshdesk. L’agent treballa amb els permisos de l’usuari de Freshdesk la clau del qual fas servir.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Escriu el teu <strong>Freshdesk subdomain</strong>. Enganxa la clau a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Freshdesk. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans de respondre un client o afegir una nota, l’agent t’ho pregunta a la conversa i no s’envia res fins que ho aprovis. Una clau de Freshdesk és personal: en una connexió de projecte o canal, cada persona hi afegeix la seva. Escriu la clau només al formulari ocult, mai en una conversa."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Connecta un compte de Zendesk perquè un agent pugui llegir i cercar tiquets, els seus comentaris i usuaris, i afegir a un tiquet una resposta pública o una nota interna.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Zendesk. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Tingues a mà el teu subdomini de Zendesk: la primera part de la teva adreça, com yourcompany a yourcompany.zendesk.com. Zendesk t’inicia la sessió amb OAuth. Si Nessie demana el teu propi client OAuth, un administrador de Zendesk el crea a Admin Center, a Apps and integrations → APIs → OAuth clients, amb l’adreça de redirecció que mostra Nessie.",
+      "steps": [
+        "Escriu el teu <strong>Zendesk subdomain</strong> i tria <strong>Connect Zendesk</strong>.",
+        "Inicia la sessió a Zendesk a la finestra que s’obre i permet l’accés. Quan Zendesk et torni, la connexió és a punt.",
+        "Si Nessie necessita el teu propi client OAuth, connecta’t des d’una conversa: quan un agent ofereixi Zendesk, tria <strong>Connect Zendesk</strong>, escriu el subdomini, tria <strong>Continue to Zendesk sign-in</strong> i després escriu l’identificador i el secret del client."
+      ],
+      "goodToKnow": "Abans d’afegir un comentari, l’agent t’ho pregunta a la conversa i no s’envia res fins que ho aprovis. L’agent treballa amb els permisos de l’usuari de Zendesk que ha iniciat la sessió. A <strong>Accounts</strong> pots tornar a connectar o desconnectar el compte."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Connecta un bot de Telegram perquè un agent pugui llegir els missatges que la gent envia al bot, consultar un xat i enviar missatges com el bot.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Telegram. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "A Telegram, obre @BotFather, crea un bot amb /newbot i copia el testimoni que et dona. Afegeix el bot als grups o canals on ha de treballar. Nessie llegeix les actualitzacions pendents del bot, així que el bot no pot tenir cap webhook configurat.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Enganxa la clau a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Telegram. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans d’enviar un missatge, l’agent t’ho pregunta a la conversa i no s’envia res fins que ho aprovis. Telegram guarda les actualitzacions d’un bot durant 24 hores, i llegir-les no les marca com a ateses. Un testimoni de bot és personal: en una connexió de projecte o canal, cada persona hi afegeix el seu. Escriu el testimoni només al formulari ocult, mai en una conversa."
     }
   }
 }

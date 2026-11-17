@@ -1,4 +1,5 @@
-import type { ApiAppDefinitionInput, ApiAppProperty } from '../definition.js'
+import type { ApiAppDefinitionInput } from '../definition.js'
+import type { ApiAppProperty } from '../property.js'
 
 /**
  * Discord, as a bot (https://docs.discord.com/developers/reference). The bot

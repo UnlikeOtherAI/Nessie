@@ -1,61 +1,19 @@
 import assert from 'node:assert/strict'
-import { createServer, request as httpRequest, type IncomingMessage, type ServerResponse } from 'node:http'
-import type { AddressInfo } from 'node:net'
-import { Readable } from 'node:stream'
-import test, { after, before } from 'node:test'
+import test from 'node:test'
 
 import { ApiAppDefinitionSchema, findApiAppDefinition, type ApiAppDefinition } from '@nessie/api-apps'
 import { McpAuthError } from '@nessie/mcp-client'
-import type { PinnedFetch } from '@nessie/runtime'
 
 import { callFirstPartyTool, isRejectedMcpCredential } from '../src/index.js'
 import { buildApiAppRequest, callApiAppTool } from '../src/providers/api-app.js'
+import { createStandIn } from './api-app-stand-in.js'
 
-/**
- * The API app executor against a local stand-in server. The address the
- * executor builds still passes the real pinned-egress validation (a public
- * address is resolved for it); only the final socket is the stand-in's.
- */
+/** The API app executor against a local stand-in server (`api-app-stand-in.ts`). */
 
-type Seen = { method: string; path: string; host: string; headers: IncomingMessage['headers']; body: string }
-const seen: Seen[] = []
-let reply: (res: ServerResponse) => void = (res) => { res.writeHead(200).end('{}') }
-const server = createServer((req, res) => {
-  const chunks: Buffer[] = []
-  req.on('data', (chunk: Buffer) => chunks.push(chunk))
-  req.on('end', () => {
-    seen.push({ method: req.method ?? '', path: req.url ?? '', host: String(req.headers['x-pinned-host'] ?? ''),
-      headers: req.headers, body: Buffer.concat(chunks).toString('utf8') })
-    reply(res)
-  })
-})
-before(async () => { await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve)) })
-after(async () => { await new Promise<void>((resolve) => server.close(() => resolve())) })
-
-/** Send the pinned request's method, path, headers and body to the stand-in, and hand back its raw answer. */
-const standIn: PinnedFetch = (url, init) => new Promise((resolve, reject) => {
-  const headers = Object.fromEntries(init.headers as [string, string][])
-  const out = httpRequest({
-    host: '127.0.0.1', port: (server.address() as AddressInfo).port, method: init.method ?? 'GET',
-    path: `${url.pathname}${url.search}`, headers: { ...headers, 'x-pinned-host': url.host },
-  }, (res) => {
-    const status = res.statusCode ?? 500
-    const body = status === 204 || status === 304 ? null : Readable.toWeb(res) as ReadableStream<Uint8Array>
-    resolve(new Response(body, { status, headers: res.headers as Record<string, string> }))
-  })
-  out.on('error', reject)
-  if (typeof init.body === 'string') out.write(init.body)
-  out.end()
-})
-const http = { fetchImpl: standIn, resolveHost: async () => ['93.184.216.34'] }
-
+const { seen, http, json, reset } = createStandIn()
 const brave = findApiAppDefinition('brave-search') as ApiAppDefinition
 const call = (definition: string, tool: string, args: unknown) => callFirstPartyTool(
   { provider: 'api', definition }, tool, args, { accessToken: 'vendor-key', tenant: null, http })
-const json = (status: number, value: unknown) => (res: ServerResponse) => {
-  res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(value))
-}
-const reset = (answer: (res: ServerResponse) => void = json(200, { ok: true })) => { seen.length = 0; reply = answer }
 
 test('a query operation sends its values in the query string, with the key in the definition\'s header', async () => {
   reset(json(200, { web: { results: [] } }))

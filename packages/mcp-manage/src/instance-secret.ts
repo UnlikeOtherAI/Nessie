@@ -14,11 +14,10 @@ import {
   type McpUserAccess,
 } from './mcp-instances.js'
 import type { SecretStore } from './mcp-oauth.js'
-import { OdooConnectionConfigSchema } from '@nessie/schemas'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
-import { firstPartyProviderOf } from './first-party-providers.js'
-import { sealOdooCredential } from './providers/odoo.js'
-import { assertMcpUrlSafe, type McpUrlSafetyOptions } from './mcp-security.js'
+import { firstPartySourceOf } from './first-party-providers.js'
+import { admitConnectionFields, connectionFieldSetOf, sealConnectionCredential } from './connection-fields.js'
+import type { McpUrlSafetyOptions } from './mcp-security.js'
 
 /**
  * Store a user-provided connector credential (API key / token) and attach it
@@ -32,7 +31,10 @@ import { assertMcpUrlSafe, type McpUrlSafetyOptions } from './mcp-security.js'
  * - otherwise → a per-user credential override on the shared instance.
  *
  * The plaintext is handed straight to the encrypted {@link SecretStore} and
- * never returned; callers only see the placement that was chosen.
+ * never returned; callers only see the placement that was chosen. An app that
+ * declares connection fields (an Odoo server, a Freshdesk subdomain) gets its
+ * values validated, its addresses checked, and the values sealed with the
+ * credential in the same envelope, whichever placement it lands in.
  */
 export type StoreInstanceSecretResult = {
   placement: 'instance' | 'shared_default' | 'user_override'
@@ -61,7 +63,8 @@ export const storeInstanceSecret = async (
     shared?: boolean
     /** Server-owned catalogue transport; never accepted from the secure form. */
     defaultTransportConfig: unknown
-    odoo?: unknown
+    /** The person's values for the app's declared connection fields (`connection-fields.ts`). */
+    connectionFields?: unknown
     /** Test seam for safe destination resolution; secure forms never supply this. */
     urlSafety?: McpUrlSafetyOptions
   },
@@ -85,16 +88,15 @@ export const storeInstanceSecret = async (
     )
   }
 
-  const provider = firstPartyProviderOf(input.defaultTransportConfig)
-  if (input.odoo !== undefined && provider !== 'odoo' || provider === 'odoo' && !OdooConnectionConfigSchema.safeParse(input.odoo).success) {
+  const fieldSet = connectionFieldSetOf(firstPartySourceOf(input.defaultTransportConfig))
+  if (!fieldSet.fields.length && input.connectionFields !== undefined) {
     throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
-      'An Odoo connection requires a valid HTTPS server address and optional database.')
+      'This app takes no connection details besides its credential.')
   }
-  const sealed = provider === 'odoo' ? sealOdooCredential(secret, input.odoo) : secret
-  if (provider === 'odoo') {
-    // Validate before storing; the sender pins a fresh safe resolution on every call.
-    await assertMcpUrlSafe((JSON.parse(sealed) as { baseUrl: string }).baseUrl, input.urlSafety)
-  }
+  // Validated and checked before storing; the sender pins a fresh safe resolution on every call.
+  const sealed = fieldSet.fields.length
+    ? sealConnectionCredential(await admitConnectionFields(fieldSet, input.connectionFields, input.urlSafety), secret)
+    : secret
   const ref = await secretStore.put({ accessToken: sealed })
   const manageable = canManageInstanceScope(
     input.access,

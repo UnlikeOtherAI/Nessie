@@ -1,0 +1,58 @@
+import { fillAddressTemplate, type ConnectionFieldValues, type McpOAuth2AuthConfig } from '@nessie/schemas'
+
+import { admitConnectionFields, connectionFieldSetOf, ConnectionFieldsError } from './connection-fields.js'
+import { readOwnOAuthClient, type OwnOAuthClient } from './fixed-oauth-client.js'
+import { firstPartySourceOf } from './first-party-providers.js'
+import type { McpUrlSafetyOptions } from './mcp-security.js'
+import type { SecretResolver } from './secret-resolver.js'
+
+/**
+ * Where a static OAuth sign-in happens. For most apps that is the catalogue's
+ * fixed authorization and token addresses. For an app at the customer's own
+ * address (Zendesk) the addresses are templates filled from the connection
+ * fields this attempt names — or, when it names none, those its own OAuth
+ * client was made for — and the values travel with the state record to the
+ * callback, which seals them with the token (docs/standards/api-apps.md).
+ */
+
+export type StaticOAuthDestination = {
+  authorizationUrl: string
+  tokenUrl: string
+  /** The operator-client key: the catalogue token address's origin, a template for a templated app. */
+  operatorIssuer: string
+  /** The instance's own client, only when it was made for this destination. */
+  own: OwnOAuthClient | null
+  connectionFields?: ConnectionFieldValues
+}
+
+const sameValues = (left: Readonly<Record<string, string>> | undefined, right: ConnectionFieldValues): boolean =>
+  left !== undefined && Object.keys(left).length === Object.keys(right).length
+  && Object.entries(right).every(([key, value]) => left[key] === value)
+
+export const resolveStaticOAuthDestination = async (input: {
+  config: McpOAuth2AuthConfig & { authorizationUrl: string; tokenUrl: string }
+  catalogTransport: unknown
+  instanceTransport: unknown
+  /** The values this attempt submitted, if any. */
+  requested?: unknown
+  secretResolver?: SecretResolver
+  urlSafety?: McpUrlSafetyOptions
+}): Promise<StaticOAuthDestination> => {
+  const own = await readOwnOAuthClient(input.instanceTransport, input.secretResolver)
+  const operatorIssuer = new URL(input.config.tokenUrl).origin
+  const set = connectionFieldSetOf(firstPartySourceOf(input.catalogTransport))
+  if (!set.fields.length) {
+    if (input.requested !== undefined) throw new ConnectionFieldsError([], 'This app takes no connection details.')
+    return { authorizationUrl: input.config.authorizationUrl, tokenUrl: input.config.tokenUrl, operatorIssuer, own }
+  }
+  const values = await admitConnectionFields(set, input.requested ?? own?.connectionFields, input.urlSafety)
+  const authorizationUrl = fillAddressTemplate(input.config.authorizationUrl, set.fields, values)
+  const tokenUrl = fillAddressTemplate(input.config.tokenUrl, set.fields, values)
+  if (!authorizationUrl || !tokenUrl) {
+    throw new ConnectionFieldsError(set.fields.map((field) => ({ key: field.key, code: 'invalid' as const })))
+  }
+  return {
+    authorizationUrl, tokenUrl, operatorIssuer, connectionFields: values,
+    own: own && sameValues(own.connectionFields, values) ? own : null,
+  }
+}

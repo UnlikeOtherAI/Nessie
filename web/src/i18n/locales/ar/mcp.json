@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "الموصّلات الرسمية",
-    "intro": "توفّر Nessie موصلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتغطي هذه الخطوات Odoo وGoogle Analytics وBrave Search وDiscord.",
+    "intro": "توفّر Nessie موصلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتغطي هذه الخطوات Odoo وGoogle Analytics وBrave Search وDiscord وFreshdesk وZendesk وTelegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "اربط حساب Odoo لكي يتمكن الوكيل من قراءة سجلات مثل جهات الاتصال والمنتجات وأوامر البيع. الاتصال للقراءة فقط، ويخضع الوصول لصلاحيات حساب Odoo.",
@@ -183,6 +183,42 @@
         "تتحقق Nessie من المفتاح بطلب واحد إلى Discord. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
       ],
       "goodToKnow": "قبل أن ينشر الوكيل رسالة، يسألك في المحادثة، ولا تُنشر الرسالة إلا بعد موافقتك. ينطبق هذا مهما كانت إعدادات الموافقة الخاصة بالوكيل. أدخل المفتاح في النموذج المخفي فقط، ولا تكتبه أبدًا في محادثة. يمكن للوكلاء الذين تتحدث معهم استخدام الاتصال الشخصي في محادثاتك ما لم يُرفض وصولهم. أما اتصال المشروع أو القناة فلا يستخدمه إلا الوكلاء الذين يعملون هناك بعد منحهم حق الوصول في <strong>Agents with access</strong>. في <strong>Accounts</strong> يمكنك إعادة توصيل الحساب أو تحديثه أو فصله."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "اربط حساب Freshdesk ليتمكن الوكيل من قراءة التذاكر ومحادثاتها وجهات الاتصال، والرد على العملاء، وإضافة ملاحظات خاصة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Freshdesk. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز النطاق الفرعي لـ Freshdesk: الجزء الأول من عنوانك، مثل yourcompany في yourcompany.freshdesk.com. انسخ مفتاح API من إعدادات ملفك الشخصي في Freshdesk. يعمل الوكيل بصلاحيات مستخدم Freshdesk صاحب المفتاح الذي تستخدمه.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل <strong>Freshdesk subdomain</strong>. الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Freshdesk. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يرد الوكيل على عميل أو يضيف ملاحظة، يسألك في المحادثة، ولا يُرسل شيء حتى توافق. مفتاح Freshdesk شخصي: في اتصال مشروع أو قناة، يضيف كل شخص مفتاحه. أدخل المفتاح في النموذج المخفي فقط، ولا تكتبه أبدًا في محادثة."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "اربط حساب Zendesk ليتمكن الوكيل من قراءة التذاكر وتعليقاتها والمستخدمين والبحث فيها، وإضافة رد عام أو ملاحظة داخلية إلى تذكرة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Zendesk. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز النطاق الفرعي لـ Zendesk: الجزء الأول من عنوانك، مثل yourcompany في yourcompany.zendesk.com. يسجّل Zendesk دخولك عبر OAuth. إذا طلب Nessie عميل OAuth الخاص بك، فينشئه مسؤول Zendesk في Admin Center ضمن Apps and integrations → APIs → OAuth clients باستخدام عنوان إعادة التوجيه الذي يعرضه Nessie.",
+      "steps": [
+        "أدخل <strong>Zendesk subdomain</strong> واختر <strong>Connect Zendesk</strong>.",
+        "سجّل الدخول إلى Zendesk في النافذة التي تُفتح واسمح بالوصول. عندما يعيدك Zendesk، يصبح الاتصال جاهزًا.",
+        "إذا احتاج Nessie إلى عميل OAuth الخاص بك، فاتصل من محادثة بدلًا من ذلك: عندما يعرض وكيل Zendesk، اختر <strong>Connect Zendesk</strong>، وأدخل النطاق الفرعي، واختر <strong>Continue to Zendesk sign-in</strong>، ثم أدخل معرّف العميل وسرّه."
+      ],
+      "goodToKnow": "قبل أن يضيف الوكيل تعليقًا، يسألك في المحادثة، ولا يُرسل شيء حتى توافق. يعمل الوكيل بصلاحيات مستخدم Zendesk الذي سجّل الدخول. في <strong>Accounts</strong> يمكنك إعادة ربط الحساب أو فصله."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "اربط بوت Telegram ليتمكن الوكيل من قراءة الرسائل التي يرسلها الناس إلى البوت، والاطلاع على محادثة، وإرسال رسائل باسم البوت.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Telegram. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Telegram افتح @BotFather، وأنشئ بوتًا بالأمر /newbot، وانسخ الرمز الذي تحصل عليه. أضف البوت إلى المجموعات أو القنوات التي سيعمل فيها. يقرأ Nessie التحديثات التي تنتظر البوت، لذا يجب ألا يكون للبوت webhook.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Telegram. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يرسل الوكيل رسالة، يسألك في المحادثة، ولا يُرسل شيء حتى توافق. يحتفظ Telegram بتحديثات البوت 24 ساعة، وقراءتها لا تعلّمها كمعالجة. رمز البوت شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه. أدخل الرمز في النموذج المخفي فقط، ولا تكتبه أبدًا في محادثة."
     }
   }
 }

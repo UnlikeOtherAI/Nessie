@@ -11,21 +11,29 @@ let admin
 let browser
 let currentPage
 const fixture = `${ADMIN_URL}/e2e/app-connect-scope/index.html`
+// Widths are overridable for evidence captures; the durable check runs at 1280 and 390.
+const widths = (process.env.CONNECTOR_WIDTHS ?? '1280,390').split(',').map(Number)
 const capture = async (page, name) => {
   if (!screenshots) return
   await mkdir(screenshots, { recursive: true })
+  // Let the last state change settle before the picture (PageArrival, focus rings).
+  await page.waitForTimeout(300)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, `${name}.png`) })
 }
-const openKeyForm = async (page, query = '') => {
-  await page.goto(`${fixture}?view=connect&connector=odoo${query}`)
+const openKeyForm = async (page, query = '', connector = 'odoo', label = 'Odoo website address') => {
+  await page.goto(`${fixture}?view=connect&connector=${connector}${query}`)
   await page.getByTestId('app-connect-confirm').click()
   await page.getByRole('button', { name: 'Add the key', exact: true }).click()
-  await page.getByLabel('Odoo website address', { exact: true }).waitFor()
+  await page.getByLabel(labelled(label)).waitFor()
 }
+// A required field's label ends in the shared required marker.
+const labelled = (name) => new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( ?\\*)?$`)
+const fixtureCalls = (page) => page.evaluate(() => window.__appConnectScopeFixture.calls)
+const SUBDOMAIN_REFUSAL = 'Enter only the subdomain: letters, numbers and hyphens, without dots or https://.'
 try {
   admin = await startAdmin({ reuseExisting: false, env: { NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE: '1' } })
   browser = await launchBrowser()
-  for (const width of [1280, 390]) {
+  for (const width of widths) {
     const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 } })
     // The provider is outside this fixture. Keep its link and blocked-popup recovery real.
     await context.addInitScript(() => {
@@ -91,26 +99,28 @@ try {
     await page.waitForURL((url) => url.pathname === '/admin/apps/integrations/google-workspace')
     assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
       .some((call) => call.path.endsWith('/begin'))), false)
+    // Odoo's card asks for its address and key in place, with the same fields as Apps.
     await page.goto(`${fixture}?view=request&connector=odoo`)
-    await page.getByTestId('odoo-app-setup-doorway').waitFor()
+    const odooCard = page.getByTestId('app-setup-key-form')
+    await odooCard.waitFor()
     assert.equal(await page.getByTestId('app-setup-other-apps').count(), 0)
     assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
       .some((entry) => new URL(entry.name).pathname.endsWith('/AppSetupCard.tsx'))), true)
     assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
       .some((call) => call.path.startsWith('/api/agent-app-connection-requests/'))), true)
-    assert.equal(await page.locator('input[type="password"]').count(), 0)
-    assert.equal(await page.getByRole('link', { name: 'Connect Odoo', exact: true }).getAttribute('href'),
-      '/admin/apps/odoo?connect=true')
+    await odooCard.getByLabel(labelled('Odoo website address')).waitFor()
+    await odooCard.getByLabel(labelled('Database name (optional)')).waitFor()
+    assert.equal(await page.getByRole('link', { name: 'Connect Odoo', exact: true }).count(), 0)
     await openKeyForm(page)
-    const key = page.getByLabel('API key or token', { exact: true })
+    const key = page.getByLabel(labelled('API key or token'))
     assert.equal(await key.getAttribute('type'), 'password')
     await key.fill('synthetic-odoo-key')
-    await page.getByLabel('Odoo website address', { exact: true }).fill('https://example.odoo.com/path')
+    await page.getByLabel(labelled('Odoo website address')).fill('https://example.odoo.com/path')
     await page.getByRole('button', { name: 'Save key', exact: true }).click()
     await page.getByText('Enter an HTTPS website address without a path, password or query.').waitFor()
     assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls.some((call) => call.path.endsWith('/secret'))), false)
-    await page.getByLabel('Odoo website address', { exact: true }).fill('https://example.odoo.com/')
-    await page.getByLabel('Database name (optional)', { exact: true }).fill('demo-company')
+    await page.getByLabel(labelled('Odoo website address')).fill('https://example.odoo.com/')
+    await page.getByLabel(labelled('Database name (optional)')).fill('demo-company')
     assert.equal(await page.getByText('Enter an HTTPS website address without a path, password or query.').count(), 0)
     await capture(page, `odoo-masked-key-${width}`)
     await page.getByRole('button', { name: 'Save key', exact: true }).click()
@@ -118,26 +128,94 @@ try {
     const secretCall = await page.evaluate(() => window.__appConnectScopeFixture.calls.find((call) => call.path.endsWith('/secret')))
     assert.deepEqual(secretCall.body, {
       secret: 'synthetic-odoo-key', shared: false,
-      odoo: { baseUrl: 'https://example.odoo.com', database: 'demo-company' },
+      connectionFields: { baseUrl: 'https://example.odoo.com', database: 'demo-company' },
     })
     assert.equal(await page.getByText('synthetic-odoo-key', { exact: true }).count(), 0)
     await openKeyForm(page, '&failSecret=1')
-    await page.getByLabel('Odoo website address', { exact: true }).fill('https://example.odoo.com')
+    await page.getByLabel(labelled('Odoo website address')).fill('https://example.odoo.com')
     await key.fill('synthetic-odoo-key')
     await page.getByRole('button', { name: 'Save key', exact: true }).click()
     await page.getByRole('alert').filter({ hasText: 'Something went wrong. Try again.' }).waitFor()
     assert.equal(await key.inputValue(), '')
     assert.equal(await page.getByText('The key could not be saved.', { exact: false }).count(), 0)
-    assert.equal(await page.getByLabel('Odoo website address', { exact: true }).inputValue(), 'https://example.odoo.com')
+    assert.equal(await page.getByLabel(labelled('Odoo website address')).inputValue(), 'https://example.odoo.com')
     await capture(page, `odoo-key-retry-${width}`)
+    // Freshdesk in Apps: the subdomain above the key, refused when it is more than a subdomain.
+    await openKeyForm(page, '', 'freshdesk', 'Freshdesk subdomain')
+    const subdomain = page.getByLabel(labelled('Freshdesk subdomain'))
+    assert.equal(await subdomain.getAttribute('placeholder'), 'yourcompany')
+    await page.getByText('The name at the start of your Freshdesk address, before the first dot.').waitFor()
+    await subdomain.fill('acme.freshdesk.com')
+    await page.getByLabel(labelled('API key or token')).fill('synthetic-freshdesk-key')
+    await page.getByRole('button', { name: 'Save key', exact: true }).click()
+    await page.getByText(SUBDOMAIN_REFUSAL, { exact: true }).waitFor()
+    assert.equal((await fixtureCalls(page)).some((call) => call.path.endsWith('/secret')), false)
+    await capture(page, `freshdesk-key-refused-${width}`)
+    await subdomain.fill('Acme')
+    await page.getByRole('button', { name: 'Save key', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/secret')).body,
+      { secret: 'synthetic-freshdesk-key', shared: false, connectionFields: { subdomain: 'acme' } })
+
+    // Freshdesk in a conversation: the card asks for the same subdomain beside its key.
+    await page.goto(`${fixture}?view=request&connector=freshdesk`)
+    const card = page.getByTestId('app-setup-key-form')
+    await card.waitFor()
+    await card.getByLabel(labelled('Freshdesk subdomain')).fill('https://acme')
+    await card.getByLabel(labelled('API key or token')).fill('synthetic-card-key')
+    await card.getByRole('button', { name: 'Save and verify key', exact: true }).click()
+    await card.getByText(SUBDOMAIN_REFUSAL, { exact: true }).waitFor()
+    assert.equal((await fixtureCalls(page)).some((call) => call.path.endsWith('/secret')), false)
+    await capture(page, `freshdesk-card-refused-${width}`)
+    await card.getByLabel(labelled('Freshdesk subdomain')).fill('acme')
+    await capture(page, `freshdesk-card-${width}`)
+    await card.getByRole('button', { name: 'Save and verify key', exact: true }).click()
+    await page.waitForFunction(() => window.__appConnectScopeFixture.calls.some((call) => call.path.endsWith('/secret')))
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/secret')).body,
+      { secret: 'synthetic-card-key', connectionFields: { subdomain: 'acme' } })
+
+    // The server's refusal of an unreachable address is named beside the field, not above the card.
+    await page.goto(`${fixture}?view=request&connector=freshdesk&failSecret=unreachable`)
+    await card.getByLabel(labelled('Freshdesk subdomain')).fill('internal')
+    await card.getByLabel(labelled('API key or token')).fill('synthetic-card-key')
+    await card.getByRole('button', { name: 'Save and verify key', exact: true }).click()
+    await card.getByText('Nessie cannot reach this address. Check it and try again.', { exact: true }).waitFor()
+    assert.equal(await card.getByLabel(labelled('API key or token')).inputValue(), '')
+    assert.equal(await card.getByLabel(labelled('Freshdesk subdomain')).inputValue(), 'internal')
+
+    // Zendesk signs in at the person's own subdomain, asked before the sign-in opens.
+    await page.goto(`${fixture}?view=sign-in&connector=zendesk`)
+    await page.getByRole('button', { name: 'Connect Zendesk', exact: true }).click()
+    const signIn = page.getByTestId('app-setup-sign-in-fields')
+    await signIn.waitFor()
+    await signIn.getByRole('button', { name: 'Continue to Zendesk sign-in', exact: true }).click()
+    await signIn.getByText('Enter this to connect.', { exact: true }).waitFor()
+    assert.equal((await fixtureCalls(page)).some((call) => call.path.endsWith('/begin')), false)
+    await signIn.getByLabel(labelled('Zendesk subdomain')).fill('acme')
+    await capture(page, `zendesk-card-subdomain-${width}`)
+    await signIn.getByRole('button', { name: 'Continue to Zendesk sign-in', exact: true }).click()
+    await page.getByTestId('app-setup-popup-blocked').waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/begin')).body,
+      { catalogEntryId: 'b0c7e6d2-7e2a-4f1a-9c3e-00000000000a', connectionFields: { subdomain: 'acme' } })
+    assert.match(await page.getByRole('link', { name: 'Open sign-in' }).getAttribute('href'),
+      /^https:\/\/acme\.zendesk\.com\/oauth\/authorizations\/new/)
+    await page.goto(`${fixture}?view=connect&connector=zendesk`)
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByText('Enter this to connect.', { exact: true }).waitFor()
+    await page.getByLabel(labelled('Zendesk subdomain')).fill('acme')
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByTestId('app-connect-popup-blocked').waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/connect')).body,
+      { scopeType: 'user', connectionFields: { subdomain: 'acme' } })
+
     await page.goto(`${fixture}?view=connect&connector=google-analytics`)
     await page.getByTestId('app-connect-confirm').click()
     await page.getByTestId('app-connect-popup-blocked').waitFor()
     assert.match(await page.getByRole('link', { name: 'Open sign-in' }).getAttribute('href'), /^https:\/\/accounts\.google\.com\//)
-    assert.equal(await page.getByLabel('API key or token', { exact: true }).count(), 0)
+    assert.equal(await page.getByLabel(labelled('API key or token')).count(), 0)
     await context.close()
   }
-  console.log('Verified connector shelf, Odoo key submission/recovery and Google OAuth doorway passed at 1280 and 390 px.')
+  console.log(`Verified connector shelf, Odoo, Freshdesk and Zendesk connection fields, and the Google OAuth doorway passed at ${widths.join(' and ')} px.`)
 } catch (error) {
   if (currentPage && !currentPage.isClosed()) {
     await capture(currentPage, 'connector-fixture-failure').catch(() => undefined)

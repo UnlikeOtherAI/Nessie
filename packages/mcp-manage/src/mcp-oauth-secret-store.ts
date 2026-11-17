@@ -10,6 +10,7 @@ import {
   type EncryptionKeyRingInput,
 } from '@nessie/runtime'
 
+import { sealConnectionCredential } from './connection-fields.js'
 import { assertMcpUrlSafe, pinnedMcpFetch } from './mcp-security.js'
 import type { SecretStore } from './mcp-oauth.js'
 import {
@@ -51,6 +52,8 @@ type StoredBundle = {
   clientId?: string
   clientSecret?: string
   resource?: string
+  /** The connection fields the token was issued for (an app at the customer's own address). */
+  connectionFields?: Record<string, string>
 }
 
 type StoredSecretRow = {
@@ -121,6 +124,7 @@ export const createPgSecretStore = (
       clientId: input.clientId,
       clientSecret: input.clientSecret,
       resource: input.resource,
+      ...(input.connectionFields ? { connectionFields: input.connectionFields } : {}),
     }
     const { ciphertext, iv, authTag } = encryptWithKeyRing(
       keyRing,
@@ -134,6 +138,15 @@ export const createPgSecretStore = (
   }
   return { put, putInTransaction: (tx, input) => put(input, tx) }
 }
+
+/**
+ * The credential a caller receives: the access token, or, for a token issued
+ * for connection fields, the same sealed envelope a key with fields is stored
+ * as (`sealConnectionCredential`), so the executor sends the token only to the
+ * destination it was issued for. A refresh keeps the fields.
+ */
+const credentialOf = (bundle: StoredBundle): string =>
+  bundle.connectionFields ? sealConnectionCredential(bundle.connectionFields, bundle.accessToken) : bundle.accessToken
 
 /** Refresh when the token is within this window of expiry (or already past). */
 const REFRESH_SKEW_MS = 60_000
@@ -287,7 +300,7 @@ export const createPgSecretResolver = (
             const replacement = encryptWithKeyRing(keyRing, purpose, JSON.stringify(bundle))
             await replaceCurrentBundle(tx, row, replacement).catch(() => false)
           }
-          return bundle.accessToken
+          return credentialOf(bundle)
         }
 
         const renewed = await refreshBundle(bundle, fetchImpl)
@@ -298,12 +311,12 @@ export const createPgSecretResolver = (
             const replacement = encryptWithKeyRing(keyRing, purpose, JSON.stringify(bundle))
             await replaceCurrentBundle(tx, row, replacement).catch(() => false)
           }
-          return bundle.accessToken
+          return credentialOf(bundle)
         }
 
         const replacement = encryptWithKeyRing(keyRing, purpose, JSON.stringify(renewed))
         if (await replaceCurrentBundle(tx, row, replacement).catch(() => false)) {
-          return renewed.accessToken
+          return credentialOf(renewed)
         }
 
         // A non-participating writer can still beat the conditional update.
@@ -314,16 +327,16 @@ export const createPgSecretResolver = (
         const latest = loadBundle(keyRing, purpose, current)
         if (sameBundle(latest.bundle, bundle)) {
           if (await replaceCurrentBundle(tx, current, replacement).catch(() => false)) {
-            return renewed.accessToken
+            return credentialOf(renewed)
           }
           const afterRetry = await tx.mcpOAuthSecret.findUnique({ where: { ref } })
           if (!afterRetry) return null
-          return loadBundle(keyRing, purpose, afterRetry).bundle.accessToken
+          return credentialOf(loadBundle(keyRing, purpose, afterRetry).bundle)
         }
 
         // A logical credential update wins over this refresh. Do not overwrite
         // a newer provider token with material minted for the old credential.
-        return latest.bundle.accessToken
+        return credentialOf(latest.bundle)
       })
     },
   }

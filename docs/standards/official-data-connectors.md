@@ -25,13 +25,18 @@ This connector uses Odoo 19 or later's
 The database must permit external API access. An older Odoo installation needs
 a separate supported integration; this connector does not try legacy RPC.
 
-The masked Apps form submits to the existing
-`POST /api/mcp/instances/:instanceId/secret` route:
+Odoo's server address and database are connection fields
+(`ODOO_CONNECTION_FIELDS`: a `server_url` field `baseUrl` and an optional
+`database` field), the one mechanism API apps use
+([API apps](api-apps.md#connection-fields)). The masked Apps form and the
+conversation card render them with the shared `ConnectionFieldInputs`, and
+submit to `POST /api/mcp/instances/:instanceId/secret` or the card's
+`/secret` action:
 
 ```json
 {
   "secret": "<API key>",
-  "odoo": { "baseUrl": "https://odoo.example.com", "database": "optional-database" }
+  "connectionFields": { "baseUrl": "https://odoo.example.com", "database": "optional-database" }
 }
 ```
 
@@ -44,9 +49,10 @@ credential reference is presented to members. Reconnecting requires the server
 address again. A personal API key and a deliberate shared default retain the
 same existing scope and live-entitlement rules as other connectors.
 
-`OdooConnectionConfigSchema` accepts an HTTPS origin, including a custom port,
-without a URL username, password, path, query or fragment. The secure write
-checks the shared URL guard. Every call resolves and pins vetted public DNS
+The `server_url` kind accepts an HTTPS origin, including a custom port,
+without a URL username, password, path, query or fragment, and stores the
+origin. The secure write checks the shared URL guard. The envelope is the one
+Odoo always stored, so existing Odoo credentials open without a migration. Every call resolves and pins vetted public DNS
 addresses again, refuses redirects, and sends only to
 `/json/2/<model>/<fixed-method>`. Model names and inputs are strictly validated;
 there is no arbitrary method, URL, header, Python expression or context input.
@@ -68,17 +74,19 @@ Use a dedicated account with the access needed for the intended work.
 App setup UI loads only when a conversation message carries its structured card
 pointer; ordinary messages do not start its hooks or load its connection flow.
 
-An Odoo conversation card opens the canonical Apps form because it needs both
-an address and a key. Secret-only conversation submissions are refused before
-storage. A successful canonical Apps Connect retry or direct instance probe
-of that same personal instance advances only the requester's unexpired pending
-cards in the selected team to the existing completion sweep. That sweep
+An Odoo conversation card asks for the address, the optional database and the
+key in place, with the same fields as Apps. A key without its address is
+refused before storage. When an app with connection fields is connected from
+Apps instead, a successful Connect retry or direct instance probe of that same
+personal instance advances only the requester's unexpired pending cards in the
+selected team to the existing completion sweep. That sweep
 rechecks live authority and the common effective tool policy before resuming
 the run, including a final locked readiness read. Odoo and Analytics setup
 preserves any explicit tool denials made while the connection was pending;
 personal setup does not create or replace grants.
-The handoff recognizes the catalogue's server-authored `first_party` provider
-and keeps the exact catalogue ID in its request binding. The route regression
+The handoff recognizes a catalogue row whose server-authored `first_party`
+source declares connection fields, and keeps the exact catalogue ID in its
+request binding. The route regression
 uses its own organisation, random catalogue ID and unique slug; it never
 creates, changes or deletes the shared seeded Odoo entry.
 

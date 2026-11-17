@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "官方连接器",
-    "intro": "Nessie 为部分服务提供官方连接器。你可以在 <strong>Apps</strong> 中查找和管理它们；这些步骤涵盖 Odoo、Google Analytics、Brave Search 和 Discord。",
+    "intro": "Nessie 为部分服务提供官方连接器。你可以在 <strong>Apps</strong> 中查找和管理它们；这些步骤涵盖 Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk 和 Telegram。",
     "odoo": {
       "heading": "Odoo",
       "purpose": "连接 Odoo 账号后，代理可以读取联系人、产品和销售订单等记录。此连接为只读，访问权限遵循 Odoo 账号的权限设置。",
@@ -183,6 +183,42 @@
         "Nessie 会向 Discord 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
       ],
       "goodToKnow": "智能体在发布消息前会在对话中询问你，只有在你批准后消息才会发布。无论智能体自身的审批设置如何，都是如此。 只在隐藏输入的表单中输入密钥，切勿在对话中输入。除非被拒绝访问，与你对话的智能体可以在你的对话中使用个人连接。项目或频道连接只能由在那里工作的智能体在 <strong>Agents with access</strong> 中获得访问权限后使用。在 <strong>Accounts</strong> 中，你可以重新连接、刷新或断开该账户。"
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "连接 Freshdesk 账户后，代理可以读取工单、工单对话和联系人，回复客户，并添加私密备注。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Freshdesk。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "准备好你的 Freshdesk 子域名：即地址的第一部分，例如 yourcompany.freshdesk.com 中的 yourcompany。从 Freshdesk 个人资料设置中复制你的 API 密钥。代理以你所用密钥对应的 Freshdesk 用户的权限工作。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "输入<strong>Freshdesk subdomain</strong>。将密钥粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Freshdesk 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在回复客户或添加备注前会在对话中询问你，在你批准之前不会发送任何内容。Freshdesk 密钥是个人的：在项目或频道连接中，每个人添加自己的密钥。只在隐藏输入的表单中输入密钥，切勿在对话中输入。"
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "连接 Zendesk 账户后，代理可以读取和搜索工单、工单评论和用户，并在工单中添加公开回复或内部备注。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Zendesk。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "准备好你的 Zendesk 子域名：即地址的第一部分，例如 yourcompany.zendesk.com 中的 yourcompany。Zendesk 通过 OAuth 让你登录。如果 Nessie 要求你自己的 OAuth 客户端，由 Zendesk 管理员在 Admin Center 的 Apps and integrations → APIs → OAuth clients 中创建，并填入 Nessie 显示的重定向地址。",
+      "steps": [
+        "输入<strong>Zendesk subdomain</strong>，然后选择<strong>Connect Zendesk</strong>。",
+        "在打开的窗口中登录 Zendesk 并允许访问。Zendesk 把你送回后，连接即可使用。",
+        "如果 Nessie 需要你自己的 OAuth 客户端，请改为在对话中连接：当代理提供 Zendesk 时，选择<strong>Connect Zendesk</strong>，输入子域名，选择<strong>Continue to Zendesk sign-in</strong>，然后输入客户端的标识符和密钥。"
+      ],
+      "goodToKnow": "代理在添加评论前会在对话中询问你，在你批准之前不会发送任何内容。代理以登录的 Zendesk 用户的权限工作。在<strong>Accounts</strong>中，你可以重新连接或断开该账户。"
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "连接 Telegram 机器人后，代理可以读取人们发给机器人的消息，查看聊天，并以机器人身份发送消息。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Telegram。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Telegram 中打开 @BotFather，用 /newbot 创建机器人并复制你得到的令牌。把机器人添加到它要工作的群组或频道。Nessie 读取等待机器人的更新，因此机器人不能设置 webhook。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "将密钥粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Telegram 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在发送消息前会在对话中询问你，在你批准之前不会发送任何内容。Telegram 会保留机器人的更新 24 小时，读取它们不会将其标记为已处理。机器人令牌是个人的：在项目或频道连接中，每个人添加自己的令牌。只在隐藏输入的表单中输入令牌，切勿在对话中输入。"
     }
   }
 }

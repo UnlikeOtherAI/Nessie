@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Lidhës zyrtarë",
-    "intro": "Nessie ofron lidhës zyrtarë për disa shërbime. Mund t’i gjeni dhe t’i menaxhoni te <strong>Apps</strong>; këta hapa mbulojnë Odoo, Google Analytics, Brave Search dhe Discord.",
+    "intro": "Nessie ofron lidhës zyrtarë për disa shërbime. Mund t’i gjeni dhe t’i menaxhoni te <strong>Apps</strong>; këta hapa mbulojnë Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk dhe Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Lidhni një llogari Odoo që agjenti të mund të lexojë regjistrime si kontaktet, produktet dhe porositë e shitjes. Lidhja është vetëm për lexim dhe qasja ndjek lejet e llogarisë Odoo.",
@@ -183,6 +183,42 @@
         "Nessie e kontrollon çelësin me një kërkesë te Discord. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
       ],
       "goodToKnow": "Para se të publikojë një mesazh, agjenti ju pyet në bisedë dhe mesazhi publikohet vetëm pasi ta miratoni. Kjo vlen pavarësisht cilësimeve të miratimit të vetë agjentit. Vendoseni çelësin vetëm në formularin e fshehur, kurrë në një bisedë. Një lidhje personale mund ta përdorin në bisedat tuaja agjentët me të cilët flisni, përveç nëse u është refuzuar qasja. Një lidhje projekti ose kanali mund ta përdorin vetëm agjentët që punojnë atje, pasi t’u jepet qasje te <strong>Agents with access</strong>. Te <strong>Accounts</strong> mund ta rilidhni, ta rifreskoni ose ta shkëputni llogarinë."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Lidhni një llogari Freshdesk që një agjent të lexojë kërkesa, bisedat e tyre dhe kontaktet, t’u përgjigjet klientëve dhe të shtojë shënime private.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Freshdesk. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Mbani gati nëndomenin tuaj të Freshdesk: pjesën e parë të adresës suaj, për shembull yourcompany te yourcompany.freshdesk.com. Kopjoni çelësin API nga cilësimet e profilit tuaj në Freshdesk. Agjenti punon me lejet e përdoruesit të Freshdesk, çelësin e të cilit përdorni.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Futni <strong>Freshdesk subdomain</strong>. Ngjitni çelësin te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Freshdesk. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se t’i përgjigjet një klienti ose të shtojë një shënim, agjenti ju pyet në bisedë dhe asgjë nuk dërgohet derisa ta miratoni. Çelësi i Freshdesk është personal: në një lidhje projekti ose kanali, secili shton të vetin. Futeni çelësin vetëm në formularin e fshehur, asnjëherë në një bisedë."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Lidhni një llogari Zendesk që një agjent të lexojë dhe kërkojë kërkesa, komentet e tyre dhe përdoruesit, dhe t’i shtojë një kërkese një përgjigje publike ose një shënim të brendshëm.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Zendesk. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Mbani gati nëndomenin tuaj të Zendesk: pjesën e parë të adresës suaj, për shembull yourcompany te yourcompany.zendesk.com. Zendesk ju identifikon me OAuth. Nëse Nessie kërkon klientin tuaj OAuth, një administrator i Zendesk e krijon në Admin Center, te Apps and integrations → APIs → OAuth clients, me adresën e ridrejtimit që tregon Nessie.",
+      "steps": [
+        "Futni <strong>Zendesk subdomain</strong> dhe zgjidhni <strong>Connect Zendesk</strong>.",
+        "Hyni në Zendesk në dritaren që hapet dhe lejoni qasjen. Kur Zendesk ju kthen mbrapsht, lidhja është gati.",
+        "Nëse Nessie ka nevojë për klientin tuaj OAuth, lidhuni më mirë nga një bisedë: kur një agjent ofron Zendesk, zgjidhni <strong>Connect Zendesk</strong>, futni nëndomenin, zgjidhni <strong>Continue to Zendesk sign-in</strong>, pastaj futni identifikuesin dhe sekretin e klientit."
+      ],
+      "goodToKnow": "Para se të shtojë një koment, agjenti ju pyet në bisedë dhe asgjë nuk dërgohet derisa ta miratoni. Agjenti punon me lejet e përdoruesit të Zendesk që hyri. Te <strong>Accounts</strong> mund ta rilidhni ose ta shkëputni llogarinë."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Lidhni një bot Telegram që një agjent të lexojë mesazhet që njerëzit i dërgojnë botit, të shohë një bisedë dhe të dërgojë mesazhe si bot.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Telegram. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Në Telegram hapni @BotFather, krijoni një bot me /newbot dhe kopjoni tokenin që merrni. Shtojeni botin në grupet ose kanalet ku duhet të punojë. Nessie lexon përditësimet që presin botin, ndaj boti nuk duhet të ketë webhook të vendosur.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Ngjitni çelësin te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Telegram. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të dërgojë një mesazh, agjenti ju pyet në bisedë dhe asgjë nuk dërgohet derisa ta miratoni. Telegram i ruan përditësimet e një boti për 24 orë dhe leximi nuk i shënon si të trajtuara. Tokeni i botit është personal: në një lidhje projekti ose kanali, secili shton të vetin. Futeni tokenin vetëm në formularin e fshehur, asnjëherë në një bisedë."
     }
   }
 }

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Offisielle koblinger",
-    "intro": "Nessie tilbyr offisielle koblinger for noen tjenester. Du finner og administrerer dem i <strong>Apps</strong>; disse trinnene dekker Odoo, Google Analytics, Brave Search og Discord.",
+    "intro": "Nessie tilbyr offisielle koblinger for noen tjenester. Du finner og administrerer dem i <strong>Apps</strong>; disse trinnene dekker Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk og Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Koble til en Odoo-konto slik at en agent kan lese oppføringer som kontakter, produkter og salgsordrer. Tilkoblingen er skrivebeskyttet, og tilgangen følger tillatelsene til Odoo-kontoen.",
@@ -183,6 +183,42 @@
         "Nessie kontrollerer nøkkelen med én forespørsel til Discord. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
       ],
       "goodToKnow": "Før en agent publiserer en melding, spør den deg i samtalen, og meldingen publiseres først etter at du har godkjent den. Dette gjelder uansett agentens egne godkjenningsinnstillinger. Skriv inn nøkkelen bare i det maskerte skjemaet, aldri i en samtale. En personlig tilkobling kan brukes i samtalene dine av agentene du snakker med, med mindre de er nektet tilgang. En prosjekt- eller kanaltilkobling kan bare brukes av agenter som jobber der, etter at de har fått tilgang i <strong>Agents with access</strong>. I <strong>Accounts</strong> kan du koble kontoen til på nytt, oppdatere den eller koble den fra."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Koble til en Freshdesk-konto slik at en agent kan lese saker, samtalene deres og kontakter, svare kunder og legge til private notater.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Freshdesk. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Ha Freshdesk-underdomenet ditt klart: den første delen av adressen din, for eksempel yourcompany i yourcompany.freshdesk.com. Kopier API-nøkkelen fra profilinnstillingene dine i Freshdesk. Agenten jobber med tillatelsene til Freshdesk-brukeren som eier nøkkelen.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Skriv inn <strong>Freshdesk subdomain</strong>. Lim inn nøkkelen i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Freshdesk. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent svarer en kunde eller legger til et notat, spør den deg i samtalen, og ingenting sendes før du godkjenner det. En Freshdesk-nøkkel er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sin egen. Skriv nøkkelen bare inn i det maskerte skjemaet, aldri i en samtale."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Koble til en Zendesk-konto slik at en agent kan lese og søke i saker, kommentarene deres og brukere, og legge til et offentlig svar eller et internt notat i en sak.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Zendesk. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Ha Zendesk-underdomenet ditt klart: den første delen av adressen din, for eksempel yourcompany i yourcompany.zendesk.com. Zendesk logger deg inn med OAuth. Hvis Nessie ber om din egen OAuth-klient, oppretter en Zendesk-administrator en i Admin Center under Apps and integrations → APIs → OAuth clients med omdirigeringsadressen Nessie viser.",
+      "steps": [
+        "Skriv inn <strong>Zendesk subdomain</strong> og velg <strong>Connect Zendesk</strong>.",
+        "Logg inn på Zendesk i vinduet som åpnes, og gi tilgang. Når Zendesk sender deg tilbake, er tilkoblingen klar.",
+        "Hvis Nessie trenger din egen OAuth-klient, kobler du til fra en samtale i stedet: Når en agent tilbyr Zendesk, velg <strong>Connect Zendesk</strong>, skriv inn underdomenet, velg <strong>Continue to Zendesk sign-in</strong>, og skriv deretter inn klientens ID og hemmelighet."
+      ],
+      "goodToKnow": "Før en agent legger til en kommentar, spør den deg i samtalen, og ingenting sendes før du godkjenner det. Agenten jobber med tillatelsene til Zendesk-brukeren som logget inn. I <strong>Accounts</strong> kan du koble kontoen til på nytt eller koble den fra."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Koble til en Telegram-bot slik at en agent kan lese meldingene folk sender boten, slå opp en chat og sende meldinger som boten.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Telegram. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Åpne @BotFather i Telegram, lag en bot med /newbot, og kopier tokenet du får. Legg boten til i gruppene eller kanalene den skal jobbe i. Nessie leser oppdateringene som venter på boten, så boten kan ikke ha en webhook.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Telegram. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent sender en melding, spør den deg i samtalen, og ingenting sendes før du godkjenner det. Telegram lagrer en bots oppdateringer i 24 timer, og lesing markerer dem ikke som håndtert. Et bot-token er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget. Skriv tokenet bare inn i det maskerte skjemaet, aldri i en samtale."
     }
   }
 }

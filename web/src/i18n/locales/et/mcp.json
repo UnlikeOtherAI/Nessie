@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Ametlikud ühendused",
-    "intro": "Nessie pakub mõne teenuse jaoks ametlikke ühendusi. Leiad ja haldad neid jaotises <strong>Apps</strong>; need sammud käsitlevad Odood, Google Analyticsit, Brave Searchi ja Discordi.",
+    "intro": "Nessie pakub mõne teenuse jaoks ametlikke ühendusi. Leiad ja haldad neid jaotises <strong>Apps</strong>; need sammud käsitlevad Odood, Google Analyticsit, Brave Searchi, Discordi, Freshdeski, Zendeski ja Telegrami.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Ühenda Odoo konto, et agent saaks lugeda kirjeid, näiteks kontakte, tooteid ja müügitellimusi. Ühendus on kirjutuskaitstud ning juurdepääs järgib Odoo konto õigusi.",
@@ -183,6 +183,42 @@
         "Nessie kontrollib võtit ühe päringuga teenusele Discord. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
       ],
       "goodToKnow": "Enne sõnumi postitamist küsib agent sinult vestluses ja sõnum postitatakse alles pärast sinu kinnitust. See kehtib olenemata agendi enda kinnitusseadetest. Sisesta võti ainult maskitud vormi, mitte kunagi vestlusesse. Isiklikku ühendust saavad sinu vestlustes kasutada agendid, kellega räägid, kui neil pole juurdepääsu keelatud. Projekti või kanali ühendust saavad kasutada ainult seal töötavad agendid pärast seda, kui neile on antud juurdepääs jaotises <strong>Agents with access</strong>. Jaotises <strong>Accounts</strong> saad konto uuesti ühendada, värskendada või lahti ühendada."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Ühenda Freshdeski konto, et agent saaks lugeda pileteid, nende vestlusi ja kontakte, vastata klientidele ja lisada privaatseid märkmeid.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Freshdesk. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Hoia Freshdeski alamdomeen valmis: aadressi esimene osa, näiteks yourcompany aadressis yourcompany.freshdesk.com. Kopeeri API-võti Freshdeski profiili seadetest. Agent töötab selle Freshdeski kasutaja õigustega, kelle võtit kasutad.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Sisesta <strong>Freshdesk subdomain</strong>. Kleebi võti välja <strong>API key or token</strong>. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Freshdesk. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Enne kui agent kliendile vastab või märkme lisab, küsib ta sinult vestluses ja midagi ei saadeta enne, kui oled selle heaks kiitnud. Freshdeski võti on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma võtme. Sisesta võti ainult maskeeritud vormi, mitte kunagi vestlusesse."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Ühenda Zendeski konto, et agent saaks lugeda ja otsida pileteid, nende kommentaare ja kasutajaid ning lisada piletile avaliku vastuse või sisemise märkme.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Zendesk. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Hoia Zendeski alamdomeen valmis: aadressi esimene osa, näiteks yourcompany aadressis yourcompany.zendesk.com. Zendesk logib sind sisse OAuthiga. Kui Nessie küsib sinu enda OAuth-klienti, loob Zendeski administraator selle Admin Centeris jaotises Apps and integrations → APIs → OAuth clients Nessie näidatud ümbersuunamisaadressiga.",
+      "steps": [
+        "Sisesta <strong>Zendesk subdomain</strong> ja vali <strong>Connect Zendesk</strong>.",
+        "Logi avanevas aknas Zendeski sisse ja luba juurdepääs. Kui Zendesk sind tagasi saadab, on ühendus valmis.",
+        "Kui Nessie vajab sinu enda OAuth-klienti, ühenda hoopis vestlusest: kui agent pakub Zendeski, vali <strong>Connect Zendesk</strong>, sisesta alamdomeen, vali <strong>Continue to Zendesk sign-in</strong> ja sisesta seejärel kliendi identifikaator ja saladus."
+      ],
+      "goodToKnow": "Enne kui agent kommentaari lisab, küsib ta sinult vestluses ja midagi ei saadeta enne, kui oled selle heaks kiitnud. Agent töötab sisse loginud Zendeski kasutaja õigustega. Jaotises <strong>Accounts</strong> saad konto uuesti ühendada või lahti ühendada."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Ühenda Telegrami bot, et agent saaks lugeda sõnumeid, mida inimesed botile saadavad, vaadata vestluse andmeid ja saata sõnumeid boti nimel.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Telegram. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Ava Telegramis @BotFather, loo bot käsuga /newbot ja kopeeri saadud tunnus. Lisa bot gruppidesse või kanalitesse, kus ta peab töötama. Nessie loeb botile ootavaid uuendusi, seega ei tohi botil olla veebikonksu.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Kleebi võti välja <strong>API key or token</strong>. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Telegram. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Enne kui agent sõnumi saadab, küsib ta sinult vestluses ja midagi ei saadeta enne, kui oled selle heaks kiitnud. Telegram hoiab boti uuendusi 24 tundi ja nende lugemine ei märgi neid käsitletuks. Boti tunnus on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma tunnuse. Sisesta tunnus ainult maskeeritud vormi, mitte kunagi vestlusesse."
     }
   }
 }

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Conectores oficiais",
-    "intro": "O Nessie oferece conectores oficiais para alguns serviços. Pode encontrá-los e geri-los em <strong>Apps</strong>; estes passos abrangem o Odoo, o Google Analytics, o Brave Search e o Discord.",
+    "intro": "O Nessie oferece conectores oficiais para alguns serviços. Pode encontrá-los e geri-los em <strong>Apps</strong>; estes passos abrangem o Odoo, o Google Analytics, o Brave Search, o Discord, o Freshdesk, o Zendesk e o Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Ligue uma conta Odoo para que um agente possa ler registos como contactos, produtos e encomendas de venda. A ligação é só de leitura e o acesso segue as permissões da conta Odoo.",
@@ -183,6 +183,42 @@
         "O Nessie verifica a chave com um pedido a Discord. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
       ],
       "goodToKnow": "Antes de publicar uma mensagem, o agente pergunta-lhe na conversa, e a mensagem só é publicada depois de a aprovar. Isto aplica-se sejam quais forem as definições de aprovação do próprio agente. Introduza a chave apenas no formulário mascarado, nunca numa conversa. Uma ligação pessoal pode ser usada nas suas conversas pelos agentes com quem fala, a menos que o acesso lhes seja negado. Uma ligação de projeto ou canal só pode ser usada pelos agentes que lá trabalham, depois de lhes ser concedido acesso em <strong>Agents with access</strong>. Em <strong>Accounts</strong>, pode voltar a ligar, atualizar ou desligar a conta."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Ligue uma conta do Freshdesk para que um agente possa ler pedidos, as respetivas conversas e contactos, responder a clientes e adicionar notas privadas.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Freshdesk. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Tenha à mão o seu subdomínio do Freshdesk: a primeira parte do seu endereço, como yourcompany em yourcompany.freshdesk.com. Copie a sua chave de API nas definições do seu perfil do Freshdesk. O agente trabalha com as permissões do utilizador do Freshdesk cuja chave usa.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Introduza o seu <strong>Freshdesk subdomain</strong>. Cole a chave em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a Freshdesk. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de responder a um cliente ou adicionar uma nota, o agente pergunta-lhe na conversa e nada é enviado até aprovar. Uma chave do Freshdesk é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona a sua. Introduza a chave apenas no formulário oculto, nunca numa conversa."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Ligue uma conta do Zendesk para que um agente possa ler e pesquisar pedidos, os respetivos comentários e utilizadores, e adicionar a um pedido uma resposta pública ou uma nota interna.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Zendesk. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Tenha à mão o seu subdomínio do Zendesk: a primeira parte do seu endereço, como yourcompany em yourcompany.zendesk.com. O Zendesk inicia sessão por OAuth. Se o Nessie pedir o seu próprio cliente OAuth, um administrador do Zendesk cria-o no Admin Center, em Apps and integrations → APIs → OAuth clients, com o endereço de redirecionamento que o Nessie mostra.",
+      "steps": [
+        "Introduza o seu <strong>Zendesk subdomain</strong> e escolha <strong>Connect Zendesk</strong>.",
+        "Inicie sessão no Zendesk na janela que abre e permita o acesso. Quando o Zendesk o enviar de volta, a ligação está pronta.",
+        "Se o Nessie precisar do seu próprio cliente OAuth, ligue a partir de uma conversa: quando um agente oferecer o Zendesk, escolha <strong>Connect Zendesk</strong>, introduza o subdomínio, escolha <strong>Continue to Zendesk sign-in</strong> e depois introduza o identificador e o segredo do cliente."
+      ],
+      "goodToKnow": "Antes de adicionar um comentário, o agente pergunta-lhe na conversa e nada é enviado até aprovar. O agente trabalha com as permissões do utilizador do Zendesk que iniciou sessão. Em <strong>Accounts</strong>, pode voltar a ligar ou desligar a conta."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Ligue um bot do Telegram para que um agente possa ler as mensagens que as pessoas enviam ao bot, consultar um chat e enviar mensagens como o bot.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Telegram. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "No Telegram, abra @BotFather, crie um bot com /newbot e copie o token que recebe. Adicione o bot aos grupos ou canais onde deve trabalhar. O Nessie lê as atualizações à espera do bot, por isso o bot não pode ter um webhook definido.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Cole a chave em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a Telegram. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de enviar uma mensagem, o agente pergunta-lhe na conversa e nada é enviado até aprovar. O Telegram guarda as atualizações de um bot durante 24 horas, e lê-las não as marca como tratadas. Um token de bot é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona o seu. Introduza o token apenas no formulário oculto, nunca numa conversa."
     }
   }
 }

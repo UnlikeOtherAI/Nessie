@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { AppAuthMethodSchema, AppTrustLevelSchema } from './apps.js'
 import { AppTrustStateSchema } from './app-trust.js'
 import { IntegrationPathSchema } from './integration-pages.js'
+import { ConnectionFieldInputSchema, ConnectionFieldsSchema } from './connection-fields.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /** Content-free socket invalidation; the presenter supplies all viewer-scoped state. */
@@ -101,6 +102,8 @@ export const AppSetupCardCandidateSchema = AppStoreSafePresentationSchema.extend
    * every other app, and ignored by a bundle older than the field.
    */
   integrationPath: IntegrationPathSchema.optional(),
+  /** The app's declared connection fields, which the card asks for beside its credential. Absent means none. */
+  connectionFields: ConnectionFieldsSchema.optional(),
 }).strict()
 export type AppSetupCardCandidate = z.infer<typeof AppSetupCardCandidateSchema>
 
@@ -153,6 +156,8 @@ export type AppConnectRequestToolOutput = z.infer<typeof AppConnectRequestToolOu
 /** One authenticated click selects a server-recorded candidate to connect. */
 export const BeginAppConnectionRequestSchema = z.object({
   catalogEntryId: z.string().uuid(),
+  /** Values for an OAuth app's declared connection fields: where its sign-in happens. */
+  connectionFields: ConnectionFieldInputSchema.optional(),
 }).strict()
 export type BeginAppConnectionRequest = z.infer<typeof BeginAppConnectionRequestSchema>
 
@@ -240,6 +245,8 @@ export type AppSetupCardPresenter = z.infer<typeof AppSetupCardPresenterSchema>
 /** Plaintext goes only from the masked browser form to the encrypted secret store. */
 export const AppConnectionRequestSecretSchema = z.object({
   secret: z.string().trim().min(1).max(8192),
+  /** Values for the app's declared connection fields, sealed with the secret. */
+  connectionFields: ConnectionFieldInputSchema.optional(),
 }).strict()
 
 /**
@@ -251,6 +258,12 @@ export const AppConnectionRequestSecretSchema = z.object({
 export const AppConnectionRequestClientSchema = z.object({
   clientId: z.string().trim().min(1).max(200),
   clientSecret: z.string().trim().min(1).max(8192),
+  /**
+   * Where the client was made, for an app at the customer's own address: a
+   * client registered in one Zendesk account signs in only there, so it is
+   * sealed with that account's connection fields.
+   */
+  connectionFields: ConnectionFieldInputSchema.optional(),
 }).strict()
 export type AppConnectionRequestClient = z.infer<typeof AppConnectionRequestClientSchema>
 

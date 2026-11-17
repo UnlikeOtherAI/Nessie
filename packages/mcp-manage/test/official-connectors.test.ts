@@ -3,12 +3,12 @@ import test from 'node:test'
 
 import { McpAuthError } from '@nessie/mcp-client'
 import type { PinnedFetch } from '@nessie/runtime'
-import { OdooConnectionConfigSchema } from '@nessie/schemas'
+import { ODOO_CONNECTION_FIELDS, parseConnectionFieldValues } from '@nessie/schemas'
 import { callFirstPartyTool, firstPartyToolClass, firstPartyToolDescriptors, probeFirstPartyConnection } from '../src/first-party-providers.js'
-import { sealOdooCredential } from '../src/providers/odoo.js'
+import { sealConnectionCredential } from '../src/connection-fields.js'
 
 const token = 'synthetic-api-key'
-const odoo = sealOdooCredential(token, { baseUrl: 'https://odoo.example.com:8443', database: 'DemoDB' })
+const odoo = sealConnectionCredential({ baseUrl: 'https://odoo.example.com:8443', database: 'DemoDB' }, token)
 const wire = (status = 200, data: unknown = { ok: true }) => {
   const seen: Array<{ url: string; init: RequestInit }> = []
   const fetchImpl: PinnedFetch = async (url, init) => {
@@ -34,10 +34,11 @@ test('official provider manifests contain read tools classified for existing per
 test('Odoo rejects credential-bearing URLs, paths and malformed configuration before use', () => {
   for (const baseUrl of ['http://odoo.example.com', 'https://user:pass@odoo.example.com', 'https://odoo.example.com/api',
     'https://odoo.example.com/?key=secret', 'https://odoo.example.com/#secret', 'not-a-url']) {
-    assert.equal(OdooConnectionConfigSchema.safeParse({ baseUrl }).success, false)
+    assert.equal(parseConnectionFieldValues(ODOO_CONNECTION_FIELDS, { baseUrl }).success, false)
   }
-  assert.deepEqual(OdooConnectionConfigSchema.parse({ baseUrl: 'https://ODOO.example.com:8443/', database: 'DemoDB' }),
-    { baseUrl: 'https://odoo.example.com:8443', database: 'DemoDB' })
+  assert.deepEqual(parseConnectionFieldValues(ODOO_CONNECTION_FIELDS,
+    { baseUrl: 'https://ODOO.example.com:8443/', database: 'DemoDB' }),
+  { success: true, values: { baseUrl: 'https://odoo.example.com:8443', database: 'DemoDB' } })
 })
 
 test('Odoo sends JSON-2 reads only to the sealed destination and preserves the database', async () => {
