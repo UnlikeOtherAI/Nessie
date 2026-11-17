@@ -13,7 +13,7 @@ process.env.UOA_CONFIG_JWT_KID ??= 'test-kid'
 process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 ??= Buffer.from('not-a-real-key').toString('base64')
 process.env.UOA_CLIENT_SECRET ??= 'test-client-secret'
 
-const { readTeamInterface } = await import('@nessie/team-admin')
+const { readTeamInterface, readTeamStartingSet } = await import('@nessie/team-admin')
 const { registerTeamProvisioningRoutes } = await import('../src/routes/team-provisioning.js')
 const { materializeTeamTargetInTransaction } = await import('../src/services/team-target.js')
 
@@ -132,6 +132,33 @@ test('the team is born a family where it is materialized, for its creator only',
   const workTarget = await materialize(work.externalOrgId, work.externalTeamId, uoaSub)
   assert.equal(await readTeamInterface(prisma, workTarget.teamId), 'work')
   await Promise.all([app.close(), stranger.app.close()])
+})
+
+test('a family is born with its starting set, named in its creator’s language', { skip: !DATABASE }, async () => {
+  const { app, post, uoaSub } = await setup()
+  const family = (await post({
+    name: 'Novákovi', interface: 'family', language: 'cs', idempotencyKey: 'family-key-0005',
+  })).json().data as { externalOrgId: string; externalTeamId: string }
+  const target = await materialize(family.externalOrgId, family.externalTeamId, uoaSub)
+  const set = await readTeamStartingSet(prisma, target.teamId)
+  assert.ok(set?.mainChatId && set.toDoBoardId && set.shoppingBoardId && set.adminProjectId && set.notesSpaceId)
+  // The chat the person entered is the family chat, under the family's name.
+  assert.equal(target.channelId, set.mainChatId)
+  assert.equal((await prisma.channel.findUniqueOrThrow({ where: { id: set.mainChatId } })).topic, 'Novákovi')
+  assert.equal((await prisma.board.findUniqueOrThrow({ where: { id: set.shoppingBoardId } })).name, 'Nákup')
+
+  const unsupported = await post({ name: 'Acme', language: 'xx', idempotencyKey: 'work-key-0003' })
+  assert.equal(unsupported.statusCode, 400)
+
+  // A work organisation keeps exactly what every team is created with.
+  const work = (await post({ name: 'Acme', language: 'cs', idempotencyKey: 'work-key-0004' })).json()
+    .data as { externalOrgId: string; externalTeamId: string }
+  const workTarget = await materialize(work.externalOrgId, work.externalTeamId, uoaSub)
+  const workSet = await readTeamStartingSet(prisma, workTarget.teamId)
+  assert.equal(workSet?.shoppingBoardId, null)
+  assert.equal(workSet?.adminProjectId, null)
+  assert.equal(workSet?.notesSpaceId, null)
+  await app.close()
 })
 
 test.after(async () => { if (DATABASE) await prisma.$disconnect() })

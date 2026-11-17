@@ -182,6 +182,8 @@ export const provisionOnce = async (
      * (`provisioned-team-interface.ts`). Absent is `work`.
      */
     teamInterface?: TeamInterface
+    /** The creator's language, for the names of the team's starting set. */
+    language?: string
   },
   create: () => Promise<UoaProvisionedTeam>,
 ): Promise<UoaProvisionedTeam> => prisma.$transaction(
@@ -219,6 +221,7 @@ export const provisionOnce = async (
         externalTeamId: team.externalTeamId,
         // Only a team that is not `work` says so; an older row without it reads as `work`.
         ...(teamInterface === DEFAULT_TEAM_INTERFACE ? {} : { teamInterface }),
+        ...(input.language ? { language: input.language } : {}),
       },
       ...requestMeta,
     })
