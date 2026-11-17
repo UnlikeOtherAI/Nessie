@@ -20,6 +20,7 @@ import familySafe from './family-safe.json'
 import familyParents from './family-parents.json'
 import familyMe from './family-me.json'
 import familySetup from './family-setup.json'
+import familySignIn from './family-sign-in.json'
 import hubspotSync from './hubspotSync.json'
 import accountMenu from './accountMenu.json'
 import shell from './shell.json'
@@ -149,4 +150,5 @@ export default {
   'family-parents': familyParents,
   'family-me': familyMe,
   'family-setup': familySetup,
+  'family-sign-in': familySignIn,
 } satisfies LocaleNamespaces

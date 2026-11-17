@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import http from 'node:http'
 import net from 'node:net'
 import { homedir } from 'node:os'
@@ -132,7 +132,7 @@ try {
         await shot('form')
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
         await dialog.getByRole('button', { name: 'Create family', exact: true }).click()
-        await page.waitForURL((url) => url.pathname === '/setup')
+        await page.waitForURL((url) => url.pathname === '/family/setup')
         assert.deepEqual(steps, [
           'create {"name":"The Carters","interface":"family"}',
           `switch ${JSON.stringify({ organizationId: created.externalOrgId, teamId: created.externalTeamId })}`,
@@ -222,15 +222,25 @@ try {
         assert.equal(new URL(page.url()).pathname, '/app/login', 'The router keeps the app under its folder')
         await page.waitForFunction(() =>
           document.querySelector('link[rel="manifest"]')?.getAttribute('href') === '/family.webmanifest')
+        // The family address is Nessie Family's doorway: its logo, one of its welcome lines, its two
+        // languages, and none of the work app's links.
+        await page.getByRole('img', { name: 'Nessie Family', exact: true }).waitFor()
+        const welcome = Object.values(JSON.parse(await readFile(
+          new URL('../../src/i18n/locales/en-GB/family-sign-in.json', import.meta.url), 'utf8')).headlines)
+        await page.waitForFunction((lines) => lines.includes(document.querySelector('.signin-title')?.textContent),
+          welcome)
+        assert.deepEqual(await page.getByRole('combobox', { name: 'Language' }).locator('option').allTextContents(),
+          ['English (UK)', 'Čeština'])
+        assert.equal(await page.getByRole('link', { name: 'Download' }).count(), 0, 'No work links on this doorway')
+        assert.equal(await page.getByRole('link', { name: 'Documentation' }).count(), 0)
+        assert.equal(await page.evaluate(() => document.querySelector('link[rel="icon"]')?.getAttribute('href')),
+          '/family/logo/favicon-48.png')
         await shot('sign-in')
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
         await signIn.click()
-        await page.waitForURL((url) => url.pathname === '/app/setup', { timeout: 60_000 })
-        // The setup screen is the family shell's to register; until then the app's own not-found page
-        // answers, and its way back stays under /app.
-        await page.getByRole('heading', { name: 'Page not found' }).waitFor({ timeout: 60_000 })
-        const back = page.getByRole('link', { name: 'Back to channels' })
-        assert.equal(new URL(await back.evaluate((link) => link.href)).pathname, '/app/channels')
+        // The family's first steps, in the family shell, under the app's folder.
+        await page.waitForURL((url) => url.pathname === '/app/family/setup', { timeout: 60_000 })
+        await page.getByRole('heading', { name: 'First steps', exact: true }).waitFor({ timeout: 60_000 })
         assert.equal(redirectUri, `${FAMILY_ORIGIN}/app/login`, 'The code comes back to the family app')
         assert.deepEqual(steps, ['authorize', `exchange ${FAMILY_ORIGIN}/app/login`,
           'create {"name":"The Carters","interface":"family"}', 'switch', 'land'])

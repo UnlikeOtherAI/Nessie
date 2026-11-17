@@ -536,9 +536,8 @@ Minis.
 and bounds the website's answers, keeps them in `sessionStorage`
 (`nessie.admin.family-sign-up`) and gives the setup screen
 `readKeptFamilySignUpAnswers()` and `forgetFamilySignUpAnswers()`. The setup
-route is the constant `FAMILY_SETUP_PATH = '/setup'` there: the shell had
-pushed no branch, so the shell must register `/setup` or change this one
-constant. `LoginPage.tsx` launches a family sign-up with `returnPath:
+route is the constant `FAMILY_SETUP_PATH = '/family/setup'` there, the
+shell's Setup section. `LoginPage.tsx` launches a family sign-up with `returnPath:
 '/login?intent=family'` and marks the kept answers `launched`; signed in it
 renders `FamilyEntryStep` (`pages/login/FamilyEntrySteps.tsx`): open the
 person's family, or, after a sign-in this tab launched, create one named from
