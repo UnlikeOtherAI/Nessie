@@ -38,7 +38,25 @@ test('a path and body operation fills the template, sends a JSON body and the bo
   assert.equal(seen[0]?.headers.authorization, 'Bot vendor-key')
   assert.equal(seen[0]?.headers['user-agent'], 'DiscordBot (https://nessie.works, 1)')
   assert.equal(seen[0]?.headers['content-type'], 'application/json')
-  assert.deepEqual(JSON.parse(seen[0]?.body ?? ''), { content: 'Ahoj! 👋' })
+  assert.deepEqual(JSON.parse(seen[0]?.body ?? ''), { content: 'Ahoj! 👋', allowed_mentions: { parse: [] } })
+})
+
+test('a Discord message turns every mention off, and no argument can turn one back on', async () => {
+  reset(json(200, { id: '43' }))
+  await call('discord', 'message_send', { channel_id: '1234567890', content: '@everyone porada v 9 <@&42>' })
+  assert.deepEqual(JSON.parse(seen[0]?.body ?? '').allowed_mentions, { parse: [] })
+  reset()
+  for (const allowed of [{ parse: ['everyone'] }, { parse: ['roles', 'users'] }, { roles: ['42'] }, null]) {
+    const result = await call('discord', 'message_send', { channel_id: '1', content: 'x', allowed_mentions: allowed })
+    assert.equal(result.success, false)
+  }
+  assert.equal(seen.length, 0)
+  // Below the call schema too, the request is built from declared inputs and the fixed value only.
+  const discord = findApiAppDefinition('discord') as ApiAppDefinition
+  const send = discord.operations.find((operation) => operation.name === 'message_send')!
+  const built = buildApiAppRequest(discord, send, { channel_id: '1', content: 'x', allowed_mentions: { parse: ['everyone'] },
+    'allowed_mentions.parse': ['everyone'] })
+  assert.deepEqual(built?.body, { content: 'x', allowed_mentions: { parse: [] } })
 })
 
 test('the definition\'s schema refuses an argument before anything is sent', async () => {

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficiálne konektory",
-    "intro": "Nessie ponúka oficiálne konektory pre niektoré služby. Nájdete ich a môžete ich spravovať v <strong>Apps</strong>; tieto kroky opisujú Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk a Telegram.",
+    "intro": "Nessie ponúka oficiálne konektory pre niektoré služby. Nájdete ich a môžete ich spravovať v <strong>Apps</strong>; tieto kroky opisujú Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR a LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Pripojte účet Odoo, aby agent mohol čítať záznamy, napríklad kontakty, produkty a predajné objednávky. Pripojenie je iba na čítanie a prístup sa riadi oprávneniami účtu Odoo.",
@@ -219,6 +219,110 @@
         "Nessie overí kľúč jednou požiadavkou na Telegram. Keď overenie uspeje, pripojenie je pripravené pre zvolené publikum."
       ],
       "goodToKnow": "Skôr než agent pošle správu, opýta sa vás v konverzácii a nič sa neodošle, kým to neschválite. Telegram uchováva aktualizácie bota 24 hodín a ich prečítanie ich neoznačí ako vybavené. Token bota je osobný: pri pripojení projektu alebo kanála si každý pridá vlastný. Token zadávajte len do maskovaného formulára, nikdy do konverzácie."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Pripojte WordPress.com, aby agent mohol čítať príspevky a stránky vašich webov, písať nové koncepty a koncept zverejniť.",
+      "where": "Otvorte <strong>Apps</strong>, zvoľte <strong>Public store</strong> a vyhľadajte WordPress.com. Otvorte aplikáciu a potom zvoľte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>.",
+      "before": "Prihláste sa účtom WordPress.com, ktorý web spravuje. Fungujú aj weby pripojené k WordPress.com cez Jetpack; web na vlastnom hostingu bez Jetpacku nie.",
+      "steps": [
+        "Zvoľte <strong>Connect WordPress.com</strong>.",
+        "V okne, ktoré sa otvorí, sa prihláste a povoľte prístup. Keď sa vrátite do Nessie, pripojenie je pripravené."
+      ],
+      "goodToKnow": "Koncept môže agent uložiť bez pýtania, pretože ho nikto nevidí, kým nie je zverejnený. Pred zverejnením sa vás opýta v konverzácii a nič sa nezverejní, kým to neschválite."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Pripojte obchod WooCommerce, aby agent mohol čítať objednávky, ich poznámky, produkty a zákazníkov a pridať k objednávke poznámku.",
+      "where": "Otvorte <strong>Apps</strong>, zvoľte <strong>Public store</strong> a vyhľadajte WooCommerce. Otvorte aplikáciu a potom zvoľte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>.",
+      "before": "Vo WordPresse otvorte svoj používateľský profil a vytvorte heslo aplikácie. Pripravte si doménu obchodu, napríklad shop.example.com, a svoje používateľské meno vo WordPresse. Agent pracuje s oprávneniami tohto používateľa.",
+      "steps": [
+        "Zvoľte <strong>Add the key</strong>.",
+        "Zadajte <strong>Store domain</strong> a <strong>WooCommerce user name</strong>. Vložte heslo aplikácie do poľa <strong>API key or token</strong>. Zvoľte <strong>Save key</strong>.",
+        "Nessie overí kľúč jednou požiadavkou na WooCommerce. Keď overenie uspeje, pripojenie je pripravené pre zvolené publikum."
+      ],
+      "goodToKnow": "Skôr než agent pridá poznámku, opýta sa vás v konverzácii a nič sa nepridá, kým to neschválite. Poznámku pre zákazníka mu WooCommerce pošle e-mailom. Heslo je osobné: pri pripojení projektu alebo kanála si každý pridá vlastné."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Pripojte obchod Shopify, aby agent mohol čítať objednávky, produkty a zákazníkov a nahradiť poznámku objednávky.",
+      "where": "Otvorte <strong>Apps</strong>, zvoľte <strong>Public store</strong> a vyhľadajte Shopify. Otvorte aplikáciu a potom zvoľte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>.",
+      "before": "Pripravte si subdoménu obchodu: časť pred .myshopify.com. Kým Nessie nemá vlastnú aplikáciu Shopify, vlastník obchodu vytvorí aplikáciu v Shopify Dev Dashboard s adresou presmerovania, ktorú Nessie zobrazí, a jej ID klienta a tajný kľúč zadá, keď agent ponúkne Shopify v konverzácii.",
+      "steps": [
+        "Zadajte <strong>Shopify subdomain</strong> a zvoľte <strong>Connect Shopify</strong>.",
+        "V okne, ktoré sa otvorí, sa prihláste a povoľte prístup. Keď sa vrátite do Nessie, pripojenie je pripravené."
+      ],
+      "goodToKnow": "Skôr než agent zmení poznámku objednávky, opýta sa vás v konverzácii a nič sa nezmení, kým to neschválite. Nová poznámka nahradí pôvodnú."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Pripojte Square, aby agent mohol čítať vaše prevádzky, platby, objednávky, zákazníkov a faktúry, vytvoriť objednávku a pripraviť k nej koncept faktúry.",
+      "where": "Otvorte <strong>Apps</strong>, zvoľte <strong>Public store</strong> a vyhľadajte Square. Otvorte aplikáciu a potom zvoľte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>.",
+      "before": "V Square Developer Console otvorte svoju aplikáciu, zvoľte Production a skopírujte jej prístupový token. Token má prístup k celému vášmu účtu Square.",
+      "steps": [
+        "Zvoľte <strong>Add the key</strong>.",
+        "Vložte kľúč do poľa <strong>API key or token</strong>. Zvoľte <strong>Save key</strong>.",
+        "Nessie overí kľúč jednou požiadavkou na Square. Keď overenie uspeje, pripojenie je pripravené pre zvolené publikum."
+      ],
+      "goodToKnow": "Skôr než agent vytvorí objednávku, opýta sa vás v konverzácii. Koncept faktúry môže pripraviť bez pýtania, pretože Square zákazníkovi nič nepošle, kým faktúru v Square nezverejníte. Token je osobný: pri pripojení projektu alebo kanála si každý pridá vlastný."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Pripojte QuickBooks Online, aby agent mohol vyhľadať zákazníkov, faktúry, prijaté faktúry a ďalšie záznamy, spustiť výkaz ziskov a strát, súvahu a prehľad peňažných tokov a vytvoriť faktúru.",
+      "where": "Otvorte <strong>Apps</strong>, zvoľte <strong>Public store</strong> a vyhľadajte QuickBooks Online. Otvorte aplikáciu a potom zvoľte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>.",
+      "before": "Pripravte si ID firmy v QuickBooks; QuickBooks ho ukazuje v nastaveniach účtu vašej firmy. Kým Nessie nemá vlastnú aplikáciu Intuit, použite aplikáciu z portálu Intuit Developer s adresou presmerovania, ktorú Nessie zobrazí.",
+      "steps": [
+        "Zadajte <strong>QuickBooks Online company ID</strong> a zvoľte <strong>Connect QuickBooks Online</strong>.",
+        "V okne, ktoré sa otvorí, sa prihláste a povoľte prístup. Keď sa vrátite do Nessie, pripojenie je pripravené."
+      ],
+      "goodToKnow": "QuickBooks nemá koncepty faktúr, takže schválená faktúra ide rovno do účtovníctva. Skôr než ju agent vytvorí, opýta sa vás v konverzácii, a Nessie ju nikdy neposiela e-mailom."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Pripojte Mailchimp, aby agent mohol čítať vaše publiká, kontakty a výsledky kampaní a pridať kontakt do publika.",
+      "where": "Otvorte <strong>Apps</strong>, zvoľte <strong>Public store</strong> a vyhľadajte Mailchimp. Otvorte aplikáciu a potom zvoľte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>.",
+      "before": "Vytvorte kľúč API v sekcii API Keys svojho účtu Mailchimp. Kľúč má prístup k celému vášmu účtu Mailchimp.",
+      "steps": [
+        "Zvoľte <strong>Add the key</strong>.",
+        "Vložte kľúč do poľa <strong>API key or token</strong>. Zvoľte <strong>Save key</strong>.",
+        "Nessie overí kľúč jednou požiadavkou na Mailchimp. Keď overenie uspeje, pripojenie je pripravené pre zvolené publikum."
+      ],
+      "goodToKnow": "Skôr než agent pridá kontakt, opýta sa vás v konverzácii a nič sa nepridá, kým to neschválite. Kontaktu pridanému ako pending pošle Mailchimp e-mail na potvrdenie. Kľúč je osobný: pri pripojení projektu alebo kanála si každý pridá vlastný."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Pripojte Vercel, aby agent mohol čítať vaše tímy, projekty, nasadenia a záznamy zostavenia a znova nasadiť existujúce nasadenie.",
+      "where": "Otvorte <strong>Apps</strong>, zvoľte <strong>Public store</strong> a vyhľadajte Vercel. Otvorte aplikáciu a potom zvoľte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>.",
+      "before": "Vytvorte prístupový token v nastaveniach svojho účtu Vercel, s prístupom k tímom, ktoré má agent vidieť.",
+      "steps": [
+        "Zvoľte <strong>Add the key</strong>.",
+        "Vložte kľúč do poľa <strong>API key or token</strong>. Zvoľte <strong>Save key</strong>.",
+        "Nessie overí kľúč jednou požiadavkou na Vercel. Keď overenie uspeje, pripojenie je pripravené pre zvolené publikum."
+      ],
+      "goodToKnow": "Skôr než agent znova nasadí, opýta sa vás v konverzácii a nič sa nezostaví, kým to neschválite. Opätovné nasadenie do produkcie zmení to, čo vidia vaši návštevníci. Token je osobný: pri pripojení projektu alebo kanála si každý pridá vlastný."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Pripojte BambooHR, aby agent mohol čítať firemný adresár, údaje zamestnanca, žiadosti o voľno a kto je mimo.",
+      "where": "Otvorte <strong>Apps</strong>, zvoľte <strong>Public store</strong> a vyhľadajte BambooHR. Otvorte aplikáciu a potom zvoľte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>.",
+      "before": "Pripravte si doménu firmy: časť pred .bamboohr.com v adrese BambooHR. Kľúč API vytvoríte tak, že v BambooHR vyberiete svoje meno a zvolíte API Keys. Agent uvidí len to, čo smie vidieť tento používateľ.",
+      "steps": [
+        "Zvoľte <strong>Add the key</strong>.",
+        "Zadajte <strong>BambooHR subdomain</strong>. Vložte kľúč do poľa <strong>API key or token</strong>. Zvoľte <strong>Save key</strong>.",
+        "Nessie overí kľúč jednou požiadavkou na BambooHR. Keď overenie uspeje, pripojenie je pripravené pre zvolené publikum."
+      ],
+      "goodToKnow": "Pripojenie iba číta: agenti v BambooHR nemôžu nič zmeniť. Kľúč je osobný: pri pripojení projektu alebo kanála si každý pridá vlastný."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Pripojte LinkedIn, aby agent mohol čítať firemné stránky, ktoré spravujete, a ich príspevky a zverejniť príspevok.",
+      "where": "Otvorte <strong>Apps</strong>, zvoľte <strong>Public store</strong> a vyhľadajte LinkedIn. Otvorte aplikáciu a potom zvoľte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>.",
+      "before": "Prihláste sa účtom LinkedIn, ktorý stránky spravuje. LinkedIn musí aplikácii, cez ktorú sa Nessie prihlasuje, schváliť prístup k stránkam; dovtedy prihlásenie odmietne.",
+      "steps": [
+        "Zvoľte <strong>Connect LinkedIn</strong>.",
+        "V okne, ktoré sa otvorí, sa prihláste a povoľte prístup. Keď sa vrátite do Nessie, pripojenie je pripravené."
+      ],
+      "goodToKnow": "Skôr než agent zverejní príspevok, opýta sa vás v konverzácii a nič sa nezverejní, kým to neschválite. LinkedIn nemá koncepty, takže schválený príspevok je hneď verejný."
     }
   }
 }

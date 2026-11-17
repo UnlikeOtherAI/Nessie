@@ -60,12 +60,20 @@ test('a read call from the same app runs without an approval', async () => {
   assert.equal(harness.fake.approvalRequests.length, 0)
 })
 
-// Freshdesk, Zendesk and Telegram writes take the same structural rule.
+// Every other API app's writes take the same structural rule.
 for (const [toolName, toolArgs] of [
   ['mcp_ticket_reply', { ticket_id: 42, body: '<p>Díky, vyřešeno.</p>' }],
   ['mcp_ticket_note_add', { ticket_id: 42, body: 'customer says its urgent!!' }],
   ['mcp_ticket_comment_add', { ticket_id: 42, comment: 'Wir melden uns morgen.', public: true }],
   ['mcp_message_send', { chat_id: '-1001234567890', text: 'Ahoj 👋' }],
+  ['mcp_post_publish', { site: 'example.wordpress.com', post_id: 7 }],
+  ['mcp_order_note_add', { order_id: 723, note: 'Balík odešel dnes.', customer_note: true }],
+  ['mcp_order_note_update', { id: 'gid://shopify/Order/1', note: 'pls gift wrap thx' }],
+  ['mcp_order_create', { idempotency_key: 'k', location_id: 'L1', line_items: [] }],
+  ['mcp_invoice_create', { customer_id: '58', lines: [{ item_id: '1', amount: 150 }] }],
+  ['mcp_member_add', { list_id: 'a1', email_address: 'jana@example.com', status: 'pending' }],
+  ['mcp_deployment_redeploy', { name: 'web', deployment_id: 'dpl_abc', target: 'production' }],
+  ['mcp_post_create', { author: 'urn:li:person:x', commentary: 'Nové místo!', visibility: 'PUBLIC' }],
 ] as const) {
   test(`${toolName} asks for approval before anything is sent`, async () => {
     const harness = await runLoop({

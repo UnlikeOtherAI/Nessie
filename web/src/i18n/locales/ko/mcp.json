@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "공식 커넥터",
-    "intro": "Nessie는 일부 서비스에 공식 커넥터를 제공합니다. <strong>Apps</strong>에서 찾고 관리할 수 있으며, 이 단계에서는 Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram을 다룹니다.",
+    "intro": "Nessie는 일부 서비스에 공식 커넥터를 제공합니다. <strong>Apps</strong>에서 찾고 관리할 수 있으며, 이 단계에서는 Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn을 다룹니다.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo 계정을 연결하면 에이전트가 연락처, 제품, 판매 주문과 같은 레코드를 읽을 수 있습니다. 연결은 읽기 전용이며 접근 권한은 Odoo 계정의 권한을 따릅니다.",
@@ -219,6 +219,110 @@
         "Nessie는 Telegram에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
       ],
       "goodToKnow": "에이전트는 메시지를 보내기 전에 대화에서 확인을 요청하며, 승인할 때까지 아무것도 보내지 않습니다. Telegram은 봇의 업데이트를 24시간 보관하며, 읽어도 처리된 것으로 표시되지 않습니다. 봇 토큰은 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 토큰을 추가합니다. 토큰은 가려진 양식에만 입력하고 대화에는 절대 입력하지 마세요."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "WordPress.com을 연결하면 에이전트가 사이트의 글과 페이지를 읽고, 새 초안을 쓰고, 초안을 발행할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 WordPress.com 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "사이트를 관리하는 WordPress.com 계정으로 로그인하세요. Jetpack으로 WordPress.com에 연결된 사이트도 됩니다. Jetpack이 없는 자체 호스팅 사이트는 안 됩니다.",
+      "steps": [
+        "<strong>Connect WordPress.com</strong>을(를) 선택하세요.",
+        "열리는 창에서 로그인하고 액세스를 허용하세요. Nessie로 돌아오면 연결이 준비됩니다."
+      ],
+      "goodToKnow": "초안은 발행되기 전까지 아무도 볼 수 없으므로 에이전트는 묻지 않고 초안을 저장할 수 있습니다. 발행하기 전에는 대화에서 확인을 요청하며, 승인할 때까지 아무것도 발행하지 않습니다."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "WooCommerce 스토어를 연결하면 에이전트가 주문과 그 메모, 상품, 고객을 읽고 주문에 메모를 추가할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 WooCommerce 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "WordPress에서 사용자 프로필을 열고 애플리케이션 비밀번호를 만드세요. shop.example.com 같은 스토어 도메인과 WordPress 사용자 이름을 준비하세요. 에이전트는 그 사용자의 권한으로 작업합니다.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "<strong>Store domain</strong>과(와) <strong>WooCommerce user name</strong>을(를) 입력하세요. 애플리케이션 비밀번호를 <strong>API key or token</strong>에 붙여 넣으세요. <strong>Save key</strong>을(를) 선택하세요.",
+        "Nessie는 WooCommerce에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 메모를 추가하기 전에 대화에서 확인을 요청하며, 승인할 때까지 아무것도 추가하지 않습니다. 고객용 메모는 WooCommerce가 고객에게 이메일로 보냅니다. 비밀번호는 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 비밀번호를 추가합니다."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Shopify 스토어를 연결하면 에이전트가 주문, 상품, 고객을 읽고 주문의 메모를 바꿀 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Shopify 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "스토어 하위 도메인(.myshopify.com 앞부분)을 준비하세요. Nessie 자체 Shopify 앱이 생기기 전까지는 스토어 소유자가 Nessie가 보여 주는 리디렉션 주소로 Shopify Dev Dashboard에서 앱을 만들고, 에이전트가 대화에서 Shopify를 제안하면 그 앱의 클라이언트 ID와 시크릿을 입력합니다.",
+      "steps": [
+        "<strong>Shopify subdomain</strong>을(를) 입력하고 <strong>Connect Shopify</strong>을(를) 선택합니다.",
+        "열리는 창에서 로그인하고 액세스를 허용하세요. Nessie로 돌아오면 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 주문 메모를 바꾸기 전에 대화에서 확인을 요청하며, 승인할 때까지 아무것도 바뀌지 않습니다. 새 메모가 이전 메모를 대체합니다."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Square를 연결하면 에이전트가 매장 위치, 결제, 주문, 고객, 인보이스를 읽고, 주문을 만들고 그 주문의 인보이스 초안을 준비할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Square 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Square Developer Console에서 애플리케이션을 열고 Production을 선택한 다음 액세스 토큰을 복사하세요. 이 토큰은 Square 계정 전체에 액세스합니다.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "키를 <strong>API key or token</strong>에 붙여 넣으세요. <strong>Save key</strong>를 선택하세요.",
+        "Nessie는 Square에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 주문을 만들기 전에 대화에서 확인을 요청합니다. 인보이스 초안은 묻지 않고 준비할 수 있습니다. Square에서 인보이스를 게시하기 전까지 Square는 고객에게 아무것도 보내지 않기 때문입니다. 토큰은 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 토큰을 추가합니다."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "QuickBooks Online을 연결하면 에이전트가 고객, 인보이스, 매입 청구서 등의 기록을 찾고, 손익계산서, 대차대조표, 현금흐름표를 실행하고, 인보이스를 만들 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 QuickBooks Online 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "QuickBooks 회사 ID를 준비하세요. QuickBooks는 회사 계정 설정에서 이를 보여 줍니다. Nessie 자체 Intuit 앱이 생기기 전까지는 Nessie가 보여 주는 리디렉션 주소로 Intuit Developer 포털의 앱을 사용하세요.",
+      "steps": [
+        "<strong>QuickBooks Online company ID</strong>을(를) 입력하고 <strong>Connect QuickBooks Online</strong>을(를) 선택하세요.",
+        "열리는 창에서 로그인하고 액세스를 허용하세요. Nessie로 돌아오면 연결이 준비됩니다."
+      ],
+      "goodToKnow": "QuickBooks에는 인보이스 초안이 없으므로 승인된 인보이스는 바로 장부에 들어갑니다. 에이전트는 인보이스를 만들기 전에 대화에서 확인을 요청하며, Nessie는 인보이스를 이메일로 보내지 않습니다."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Mailchimp를 연결하면 에이전트가 오디언스, 연락처, 캠페인 결과를 읽고 오디언스에 연락처를 추가할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Mailchimp 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Mailchimp 계정의 API Keys 섹션에서 API 키를 만드세요. 이 키는 Mailchimp 계정 전체에 액세스합니다.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "키를 <strong>API key or token</strong>에 붙여 넣으세요. <strong>Save key</strong>를 선택하세요.",
+        "Nessie는 Mailchimp에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 연락처를 추가하기 전에 대화에서 확인을 요청하며, 승인할 때까지 아무것도 추가하지 않습니다. pending으로 추가된 연락처는 확인을 위해 Mailchimp에서 이메일을 받습니다. 키는 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 키를 추가합니다."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Vercel을 연결하면 에이전트가 팀, 프로젝트, 배포, 빌드 로그를 읽고 기존 배포를 다시 배포할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Vercel 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Vercel 계정 설정에서 에이전트가 봐야 할 팀에 액세스할 수 있는 액세스 토큰을 만드세요.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "키를 <strong>API key or token</strong>에 붙여 넣으세요. <strong>Save key</strong>를 선택하세요.",
+        "Nessie는 Vercel에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 다시 배포하기 전에 대화에서 확인을 요청하며, 승인할 때까지 아무것도 빌드하지 않습니다. 프로덕션으로 다시 배포하면 방문자가 보는 내용이 바뀝니다. 토큰은 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 토큰을 추가합니다."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "BambooHR를 연결하면 에이전트가 회사 직원 명부, 직원 정보, 휴가 요청, 부재자를 읽을 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 BambooHR 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "회사 도메인(BambooHR 주소에서 .bamboohr.com 앞부분)을 준비하세요. API 키를 만들려면 BambooHR에서 이름을 선택한 다음 API Keys를 선택하세요. 에이전트는 그 사용자가 볼 수 있는 것만 봅니다.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "<strong>BambooHR subdomain</strong>을(를) 입력합니다. 키를 <strong>API key or token</strong>에 붙여 넣으세요. <strong>Save key</strong>를 선택하세요.",
+        "Nessie는 BambooHR에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "이 연결은 읽기만 합니다. 에이전트는 BambooHR에서 아무것도 바꿀 수 없습니다. 키는 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 키를 추가합니다."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "LinkedIn을 연결하면 에이전트가 관리하는 회사 페이지와 그 게시물을 읽고 게시물을 발행할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 LinkedIn 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "페이지를 관리하는 LinkedIn 계정으로 로그인하세요. LinkedIn이 페이지 액세스를 허용하려면 Nessie가 로그인에 사용하는 앱을 LinkedIn이 승인해야 합니다. 그 전까지 LinkedIn은 로그인을 거부합니다.",
+      "steps": [
+        "<strong>Connect LinkedIn</strong>을(를) 선택하세요.",
+        "열리는 창에서 로그인하고 액세스를 허용하세요. Nessie로 돌아오면 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 게시물을 발행하기 전에 대화에서 확인을 요청하며, 승인할 때까지 아무것도 게시하지 않습니다. LinkedIn에는 초안이 없으므로 승인된 게시물은 바로 공개됩니다."
     }
   }
 }

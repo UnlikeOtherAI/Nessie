@@ -23,7 +23,8 @@ export const discord = {
     shortDescription: 'Let your agents read Discord channels and post messages as your bot.',
     longDescription: 'Connect a Discord bot token. Your agents can list the servers the bot is in, see their '
       + 'channels and read recent messages. They can post a message to a channel as the bot, and each message is '
-      + 'sent only after you approve it. Discord shows message text only if the bot has the Message Content intent.',
+      + 'sent only after you approve it. A message never notifies anyone through a mention. Discord shows message text '
+      + 'only if the bot has the Message Content intent.',
     tags: ['chat', 'community', 'messages', 'bot'],
     aliases: ['discord', 'discord bot', 'discord server'],
   },
@@ -67,12 +68,16 @@ export const discord = {
     {
       name: 'message_send', title: 'Post a message to a channel', effect: 'write', method: 'POST',
       path: '/channels/{channel_id}/messages',
-      description: 'Post a message to a Discord channel as the bot. The person is asked to approve each message first.',
+      description: 'Post a message to a Discord channel as the bot. The person is asked to approve each message first. '
+        + 'Mentions in the text notify nobody: not users, roles, @everyone or @here.',
       input: {
         channel_id: snowflake('path', true, 'Id of the channel to post in, from channels_list.'),
         content: { type: 'string', in: 'body', required: true, minLength: 1, maxLength: 2000,
           description: 'Text of the message, up to 2000 characters.' },
       },
+      // An empty `parse` list turns off every mention type, so a message can never ping a role or @everyone
+      // even when the bot holds the permission (docs.discord.com/developers/resources/message → Allowed Mentions).
+      fixed: { body: { 'allowed_mentions.parse': [] } },
     },
   ],
   check: { operation: 'servers_list', arguments: { limit: 1 } },

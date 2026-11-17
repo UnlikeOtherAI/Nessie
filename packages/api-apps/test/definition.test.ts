@@ -36,10 +36,12 @@ const operation = (definition: ApiAppDefinitionInput) => definition.operations[0
   input: Record<string, Record<string, unknown>>
 }
 
-test('a valid definition parses, and both shipped definitions do', () => {
+test('a valid definition parses, and every shipped definition does', () => {
   assert.equal(ApiAppDefinitionSchema.safeParse(valid()).success, true)
-  assert.deepEqual(API_APP_DEFINITIONS.map((definition) => definition.slug),
-    ['brave-search', 'discord', 'freshdesk', 'zendesk', 'telegram'])
+  assert.deepEqual(API_APP_DEFINITIONS.map((definition) => definition.slug), [
+    'brave-search', 'discord', 'freshdesk', 'zendesk', 'telegram', 'wordpress', 'woocommerce', 'shopify', 'square',
+    'quickbooks-online', 'mailchimp', 'vercel', 'bamboohr', 'linkedin',
+  ])
   assert.equal(findApiAppDefinition('discord')?.auth.method, 'api_key')
   assert.equal(findApiAppDefinition('nope'), null)
   assert.equal(new Set(API_APP_DEFINITIONS.map((definition) => definition.catalogId)).size, API_APP_DEFINITIONS.length)

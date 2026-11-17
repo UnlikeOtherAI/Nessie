@@ -594,6 +594,16 @@
       "label": "Database name",
       "help": "Add it only if your server asks for one.",
       "invalid": "Enter a database name of up to 200 characters on one line."
+    },
+    "username": {
+      "label": "{{app}} user name",
+      "help": "The user name you sign in to {{app}} with.",
+      "invalid": "Enter the user name on one line, without a colon."
+    },
+    "company_id": {
+      "label": "{{app}} company ID",
+      "help": "The number {{app}} shows as your company ID, such as {{example}}.",
+      "invalid": "Enter only the company ID, such as {{example}}."
     }
   }
 }

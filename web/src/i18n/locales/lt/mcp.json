@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficialūs jungikliai",
-    "intro": "Nessie siūlo oficialias jungtis kai kurioms paslaugoms. Jas rasite ir tvarkysite skiltyje <strong>Apps</strong>; šie žingsniai apima Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk ir Telegram.",
+    "intro": "Nessie siūlo oficialias jungtis kai kurioms paslaugoms. Jas rasite ir tvarkysite skiltyje <strong>Apps</strong>; šie žingsniai apima Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR ir LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Prijunkite Odoo paskyrą, kad agentas galėtų skaityti įrašus, pavyzdžiui, kontaktus, produktus ir pardavimo užsakymus. Ryšys suteikia tik skaitymo prieigą, o jos apimtį nustato Odoo paskyros teisės.",
@@ -219,6 +219,110 @@
         "Nessie patikrina raktą vienu užklausimu į Telegram. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
       ],
       "goodToKnow": "Prieš siųsdamas žinutę, agentas paklausia jūsų pokalbyje, ir niekas neišsiunčiama, kol nepatvirtinate. „Telegram“ boto atnaujinimus saugo 24 valandas, o jų perskaitymas nepažymi jų kaip apdorotų. Boto prieigos raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo. Prieigos raktą įveskite tik į užmaskuotą formą, niekada į pokalbį."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Prijunkite „WordPress.com“, kad agentas galėtų skaityti jūsų svetainių įrašus ir puslapius, rašyti naujus juodraščius ir paskelbti juodraštį.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite WordPress.com. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Prisijunkite „WordPress.com“ paskyra, kuri tvarko svetainę. Veikia ir per „Jetpack“ prie „WordPress.com“ prijungtos svetainės; savo talpinama svetainė be „Jetpack“ neveikia.",
+      "steps": [
+        "Pasirinkite <strong>Connect WordPress.com</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "Agentas gali išsaugoti juodraštį neklausęs, nes juodraščio niekas nemato, kol jis nepaskelbtas. Prieš skelbdamas jis paklausia jūsų pokalbyje, ir niekas nepaskelbiama, kol nepatvirtinate."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Prijunkite „WooCommerce“ parduotuvę, kad agentas galėtų skaityti užsakymus, jų pastabas, produktus ir klientus bei pridėti pastabą prie užsakymo.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite WooCommerce. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„WordPress“ atidarykite savo naudotojo profilį ir sukurkite programos slaptažodį. Pasiruoškite parduotuvės domeną, pavyzdžiui, shop.example.com, ir savo „WordPress“ naudotojo vardą. Agentas dirba su šio naudotojo teisėmis.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite <strong>Store domain</strong> ir <strong>WooCommerce user name</strong>. Įklijuokite programos slaptažodį į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į WooCommerce. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš pridėdamas pastabą, agentas paklausia jūsų pokalbyje, ir niekas nepridedama, kol nepatvirtinate. Klientui skirtą pastabą „WooCommerce“ jam išsiunčia el. paštu. Slaptažodis yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Prijunkite „Shopify“ parduotuvę, kad agentas galėtų skaityti užsakymus, produktus ir klientus bei pakeisti užsakymo pastabą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Shopify. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite parduotuvės subdomeną: dalį prieš .myshopify.com. Kol Nessie neturi savo „Shopify“ programos, parduotuvės savininkas „Shopify Dev Dashboard“ sukuria programą su Nessie rodomu peradresavimo adresu ir įveda jos kliento ID bei slaptąjį raktą, kai agentas pokalbyje pasiūlo „Shopify“.",
+      "steps": [
+        "Įveskite <strong>Shopify subdomain</strong> ir pasirinkite <strong>Connect Shopify</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "Prieš keisdamas užsakymo pastabą, agentas paklausia jūsų pokalbyje, ir niekas nepasikeičia, kol nepatvirtinate. Nauja pastaba pakeičia senąją."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Prijunkite „Square“, kad agentas galėtų skaityti jūsų vietas, mokėjimus, užsakymus, klientus ir sąskaitas, sukurti užsakymą ir parengti jam sąskaitos juodraštį.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Square. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„Square Developer Console“ atidarykite savo programą, pasirinkite Production ir nukopijuokite jos prieigos raktą. Raktas suteikia prieigą prie visos jūsų „Square“ paskyros.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Square. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš kurdamas užsakymą, agentas paklausia jūsų pokalbyje. Sąskaitos juodraštį jis gali parengti neklausęs, nes „Square“ klientui nieko nesiunčia, kol nepaskelbiate sąskaitos „Square“. Raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Prijunkite „QuickBooks Online“, kad agentas galėtų ieškoti klientų, sąskaitų, tiekėjų sąskaitų ir kitų įrašų, sudaryti pelno ir nuostolių ataskaitą, balansą ir pinigų srautų ataskaitą bei sukurti sąskaitą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite QuickBooks Online. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite „QuickBooks“ įmonės ID; „QuickBooks“ jį rodo įmonės paskyros nustatymuose. Kol Nessie neturi savo „Intuit“ programos, naudokite programą iš „Intuit Developer“ portalo su Nessie rodomu peradresavimo adresu.",
+      "steps": [
+        "Įveskite <strong>QuickBooks Online company ID</strong> ir pasirinkite <strong>Connect QuickBooks Online</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "„QuickBooks“ neturi sąskaitų juodraščių, todėl patvirtinta sąskaita iš karto patenka į apskaitą. Prieš kurdamas sąskaitą, agentas paklausia jūsų pokalbyje, o Nessie niekada jos nesiunčia el. paštu."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Prijunkite „Mailchimp“, kad agentas galėtų skaityti jūsų auditorijas, kontaktus ir kampanijų rezultatus bei pridėti kontaktą į auditoriją.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Mailchimp. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Sukurkite API raktą savo „Mailchimp“ paskyros skiltyje API Keys. Raktas suteikia prieigą prie visos jūsų „Mailchimp“ paskyros.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Mailchimp. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš pridėdamas kontaktą, agentas paklausia jūsų pokalbyje, ir niekas nepridedama, kol nepatvirtinate. Kontaktas, pridėtas kaip pending, gauna „Mailchimp“ laišką patvirtinti. Raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Prijunkite „Vercel“, kad agentas galėtų skaityti jūsų komandas, projektus, diegimus ir kūrimo žurnalus bei iš naujo įdiegti esamą diegimą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Vercel. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Sukurkite prieigos raktą savo „Vercel“ paskyros nustatymuose, su prieiga prie komandų, kurias agentas turi matyti.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Vercel. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš diegdamas iš naujo, agentas paklausia jūsų pokalbyje, ir niekas nesukuriama, kol nepatvirtinate. Naujas diegimas į gamybą pakeičia tai, ką mato lankytojai. Raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Prijunkite „BambooHR“, kad agentas galėtų skaityti įmonės darbuotojų katalogą, darbuotojo duomenis, atostogų prašymus ir kas nedirba.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite BambooHR. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite įmonės domeną: dalį prieš .bamboohr.com jūsų „BambooHR“ adrese. Norėdami sukurti API raktą, „BambooHR“ pasirinkite savo vardą, tada API Keys. Agentas mato tik tai, ką gali matyti šis naudotojas.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite <strong>BambooHR subdomain</strong>. Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į BambooHR. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Ryšys tik skaito: agentai „BambooHR“ nieko negali pakeisti. Raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Prijunkite „LinkedIn“, kad agentas galėtų skaityti jūsų tvarkomus įmonių puslapius ir jų įrašus bei paskelbti įrašą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite LinkedIn. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Prisijunkite „LinkedIn“ paskyra, kuri tvarko puslapius. „LinkedIn“ turi patvirtinti programą, per kurią jungiasi Nessie, kad leistų prieigą prie puslapių; iki tol „LinkedIn“ prisijungimą atmeta.",
+      "steps": [
+        "Pasirinkite <strong>Connect LinkedIn</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "Prieš skelbdamas įrašą, agentas paklausia jūsų pokalbyje, ir niekas nepaskelbiama, kol nepatvirtinate. „LinkedIn“ neturi juodraščių, todėl patvirtintas įrašas iš karto yra viešas."
     }
   }
 }

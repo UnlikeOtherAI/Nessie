@@ -87,8 +87,8 @@ const recoveryApp: AppDetailRecord = {
 }
 
 const params = new URLSearchParams(window.location.search)
-type FixtureConnector = 'odoo' | 'google-analytics' | 'freshdesk' | 'zendesk'
-const connector: FixtureConnector = (['google-analytics', 'freshdesk', 'zendesk'] as const)
+type FixtureConnector = 'odoo' | 'google-analytics' | 'freshdesk' | 'zendesk' | 'woocommerce' | 'quickbooks-online'
+const connector: FixtureConnector = (['google-analytics', 'freshdesk', 'zendesk', 'woocommerce', 'quickbooks-online'] as const)
   .find((slug) => slug === params.get('connector')) ?? 'odoo'
 // The API app definitions' own declarations (`packages/api-apps/src/definitions/`).
 const subdomainField: ConnectionField = {
@@ -105,6 +105,17 @@ const fixtureConnectors: Record<FixtureConnector, Pick<AppDetailRecord, 'authMet
     primaryCategory: 'customer_support', connectionFields: [subdomainField] },
   zendesk: { authMethod: 'oauth2', displayName: 'Zendesk', id: 'b0c7e6d2-7e2a-4f1a-9c3e-00000000000a',
     primaryCategory: 'customer_support', connectionFields: [subdomainField] },
+  woocommerce: { authMethod: 'basic', displayName: 'WooCommerce', id: 'b0c7e6d2-7e2a-4f1a-9c3e-00000000000d',
+    primaryCategory: 'commerce', connectionFields: [
+      { key: 'storeDomain', kind: 'store_domain', pattern: '^(?=.{4,253}$)[a-z0-9.-]+$', example: 'shop.example.com',
+        required: true },
+      { key: 'userName', kind: 'username', pattern: '^[^\\x00-\\x1f\\x7f:]{1,60}$', example: 'shop-admin',
+        required: true },
+    ] },
+  'quickbooks-online': { authMethod: 'oauth2', displayName: 'QuickBooks Online',
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000010', primaryCategory: 'finance', connectionFields: [
+      { key: 'companyId', kind: 'company_id', pattern: '^[0-9]{1,20}$', example: '9130355377388236', required: true },
+    ] },
 }
 const connectorView = params.get('view')
 // Match the read-only provider manifests; unrelated KiloTalk capabilities stay above.
@@ -263,6 +274,10 @@ const apiClient = {
     if (connectorView && connector === 'zendesk') return {
       connectionId: '33333333-3333-3333-3333-333333333333',
       status: 'authorize', authorizationUrl: 'https://acme.zendesk.com/oauth/authorizations/new?fixture=1',
+    }
+    if (connectorView && connector === 'quickbooks-online') return {
+      connectionId: '33333333-3333-3333-3333-333333333333',
+      status: 'authorize', authorizationUrl: 'https://appcenter.intuit.com/connect/oauth2?fixture=1',
     }
     return { connectionId: '33333333-3333-3333-3333-333333333333', status: 'needs_secret' }
   },

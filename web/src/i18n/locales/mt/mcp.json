@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Konnetturi uffiċjali",
-    "intro": "Nessie jipprovdi konnetturi uffiċjali għal xi servizzi. Tista’ ssibhom u timmaniġġjahom f’<strong>Apps</strong>; dawn il-passi jkopru Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk u Telegram.",
+    "intro": "Nessie jipprovdi konnetturi uffiċjali għal xi servizzi. Tista’ ssibhom u timmaniġġjahom f’<strong>Apps</strong>; dawn il-passi jkopru Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR u LinkedIn.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Qabbad kont ta' Odoo biex aġent ikun jista' jaqra rekords bħal kuntatti, prodotti u ordnijiet tal-bejgħ. Il-konnessjoni hija għall-qari biss u l-aċċess isegwi l-permessi tal-kont ta' Odoo.",
@@ -219,6 +219,110 @@
         "Nessie jiċċekkja ċ-ċavetta b’talba waħda lil Telegram. Meta l-verifika tirnexxi, il-konnessjoni tkun lesta għall-udjenza li għażilt."
       ],
       "goodToKnow": "Qabel ma jibgħat messaġġ, l-aġent jistaqsik fil-konversazzjoni u ma jintbagħat xejn sakemm tapprova. Telegram iżomm l-aġġornamenti ta’ bot għal 24 siegħa, u l-qari ma jimmarkahomx bħala ttrattati. It-token tal-bot huwa personali: f’konnessjoni ta’ proġett jew kanal, kull persuna żżid tagħha. Daħħal it-token biss fil-formola moħbija, qatt f’konversazzjoni."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Qabbad WordPress.com biex aġent ikun jista’ jaqra l-postijiet u l-paġni tas-siti tiegħek, jikteb abbozzi ġodda u jippubblika abbozz.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex WordPress.com. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "Idħol bil-kont ta’ WordPress.com li jmexxi s-sit. Is-siti mqabbda ma’ WordPress.com permezz ta’ Jetpack jaħdmu wkoll; sit ospitat minnek mingħajr Jetpack ma jaħdimx.",
+      "steps": [
+        "Agħżel <strong>Connect WordPress.com</strong>.",
+        "Idħol fit-tieqa li tinfetaħ u ħalli l-aċċess. Meta terġa’ lura f’Nessie, il-konnessjoni tkun lesta."
+      ],
+      "goodToKnow": "Aġent jista’ jsalva abbozz mingħajr ma jistaqsi, għax ħadd ma jara abbozz qabel ma jiġi ppubblikat. Qabel ma jippubblika, jistaqsik fil-konversazzjoni u ma jiġi ppubblikat xejn sakemm tapprova."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Qabbad ħanut WooCommerce biex aġent ikun jista’ jaqra ordnijiet, in-noti tagħhom, prodotti u klijenti u jżid nota ma’ ordni.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex WooCommerce. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "F’WordPress, iftaħ il-profil tal-utent tiegħek u oħloq password tal-applikazzjoni. Żomm lest id-dominju tal-ħanut, pereżempju shop.example.com, u l-isem tal-utent tiegħek ta’ WordPress. L-aġent jaħdem bil-permessi ta’ dak l-utent.",
+      "steps": [
+        "Agħżel <strong>Add the key</strong>.",
+        "Daħħal <strong>Store domain</strong> u <strong>WooCommerce user name</strong>. Waħħal il-password tal-applikazzjoni f’<strong>API key or token</strong>. Agħżel <strong>Save key</strong>.",
+        "Nessie jiċċekkja ċ-ċavetta b’talba waħda lil WooCommerce. Meta l-verifika tirnexxi, il-konnessjoni tkun lesta għall-udjenza li għażilt."
+      ],
+      "goodToKnow": "Qabel ma jżid nota, l-aġent jistaqsik fil-konversazzjoni u ma jiżdied xejn sakemm tapprova. Nota għall-klijent, WooCommerce tibgħathielu bl-email. Il-password hija personali: f’konnessjoni ta’ proġett jew kanal, kull persuna żżid tagħha."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Qabbad ħanut Shopify biex aġent ikun jista’ jaqra ordnijiet, prodotti u klijenti u jissostitwixxi n-nota ta’ ordni.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex Shopify. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "Żomm lest is-sottodominju tal-ħanut: il-parti qabel .myshopify.com. Sakemm Nessie ma jkollhiex l-app tagħha ta’ Shopify, sid il-ħanut joħloq app fis-Shopify Dev Dashboard bl-indirizz ta’ ridirezzjoni li turi Nessie, u jdaħħal l-ID tal-klijent u s-sigriet tagħha meta aġent joffri Shopify f’konversazzjoni.",
+      "steps": [
+        "Daħħal <strong>Shopify subdomain</strong> u agħżel <strong>Connect Shopify</strong>.",
+        "Idħol fit-tieqa li tinfetaħ u ħalli l-aċċess. Meta terġa’ lura f’Nessie, il-konnessjoni tkun lesta."
+      ],
+      "goodToKnow": "Qabel ma jibdel in-nota ta’ ordni, l-aġent jistaqsik fil-konversazzjoni u ma jinbidel xejn sakemm tapprova. In-nota l-ġdida tieħu post il-qadima."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Qabbad Square biex aġent ikun jista’ jaqra l-postijiet, il-ħlasijiet, l-ordnijiet, il-klijenti u l-fatturi tiegħek, joħloq ordni u jħejji abbozz ta’ fattura għaliha.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex Square. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "Fis-Square Developer Console, iftaħ l-applikazzjoni tiegħek, agħżel Production u kkopja t-token tal-aċċess tagħha. It-token jagħti aċċess għall-kont kollu tiegħek ta’ Square.",
+      "steps": [
+        "Agħżel <strong>Add the key</strong>.",
+        "Waħħal iċ-ċavetta f’<strong>API key or token</strong>. Agħżel <strong>Save key</strong>.",
+        "Nessie jiċċekkja ċ-ċavetta b’talba waħda lil Square. Meta l-verifika tirnexxi, il-konnessjoni tkun lesta għall-udjenza li għażilt."
+      ],
+      "goodToKnow": "Qabel ma joħloq ordni, l-aġent jistaqsik fil-konversazzjoni. Jista’ jħejji abbozz ta’ fattura mingħajr ma jistaqsi, għax Square ma tibgħat xejn lill-klijent sakemm tippubblika l-fattura f’Square. It-token huwa personali: f’konnessjoni ta’ proġett jew kanal, kull persuna żżid tagħha."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Qabbad QuickBooks Online biex aġent ikun jista’ jfittex klijenti, fatturi, kontijiet u rekords oħra, jħaddem il-kont tal-profitt u t-telf, il-karta tal-bilanċ u l-fluss tal-flus, u joħloq fattura.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex QuickBooks Online. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "Żomm lest l-ID tal-kumpanija f’QuickBooks; QuickBooks turih fis-settings tal-kont tal-kumpanija tiegħek. Sakemm Nessie ma jkollhiex l-app tagħha ta’ Intuit, uża app mill-portal Intuit Developer bl-indirizz ta’ ridirezzjoni li turi Nessie.",
+      "steps": [
+        "Daħħal <strong>QuickBooks Online company ID</strong> u agħżel <strong>Connect QuickBooks Online</strong>.",
+        "Idħol fit-tieqa li tinfetaħ u ħalli l-aċċess. Meta terġa’ lura f’Nessie, il-konnessjoni tkun lesta."
+      ],
+      "goodToKnow": "QuickBooks m’għandhiex abbozzi ta’ fatturi, għalhekk fattura approvata tidħol dritt fil-kontabilità. Qabel ma joħloq waħda, l-aġent jistaqsik fil-konversazzjoni, u Nessie qatt ma tibgħatha bl-email."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Qabbad Mailchimp biex aġent ikun jista’ jaqra l-udjenzi, il-kuntatti u r-riżultati tal-kampanji tiegħek u jżid kuntatt ma’ udjenza.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex Mailchimp. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "Oħloq ċavetta API fit-taqsima API Keys tal-kont tiegħek ta’ Mailchimp. Iċ-ċavetta tagħti aċċess għall-kont kollu tiegħek ta’ Mailchimp.",
+      "steps": [
+        "Agħżel <strong>Add the key</strong>.",
+        "Waħħal iċ-ċavetta f’<strong>API key or token</strong>. Agħżel <strong>Save key</strong>.",
+        "Nessie jiċċekkja ċ-ċavetta b’talba waħda lil Mailchimp. Meta l-verifika tirnexxi, il-konnessjoni tkun lesta għall-udjenza li għażilt."
+      ],
+      "goodToKnow": "Qabel ma jżid kuntatt, l-aġent jistaqsik fil-konversazzjoni u ma jiżdied xejn sakemm tapprova. Kuntatt miżjud bħala pending jirċievi email mingħand Mailchimp biex jikkonferma. Iċ-ċavetta hija personali: f’konnessjoni ta’ proġett jew kanal, kull persuna żżid tagħha."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Qabbad Vercel biex aġent ikun jista’ jaqra t-timijiet, il-proġetti, l-iskjeramenti u r-reġistri tal-bini tiegħek u jerġa’ jiskjera skjerament eżistenti.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex Vercel. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "Oħloq token tal-aċċess fis-settings tal-kont tiegħek ta’ Vercel, b’aċċess għat-timijiet li l-aġent għandu jara.",
+      "steps": [
+        "Agħżel <strong>Add the key</strong>.",
+        "Waħħal iċ-ċavetta f’<strong>API key or token</strong>. Agħżel <strong>Save key</strong>.",
+        "Nessie jiċċekkja ċ-ċavetta b’talba waħda lil Vercel. Meta l-verifika tirnexxi, il-konnessjoni tkun lesta għall-udjenza li għażilt."
+      ],
+      "goodToKnow": "Qabel ma jerġa’ jiskjera, l-aġent jistaqsik fil-konversazzjoni u ma jinbena xejn sakemm tapprova. Skjerament ġdid fil-produzzjoni jibdel dak li jaraw il-viżitaturi. It-token huwa personali: f’konnessjoni ta’ proġett jew kanal, kull persuna żżid tagħha."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Qabbad BambooHR biex aġent ikun jista’ jaqra d-direttorju tal-kumpanija, id-dettalji ta’ impjegat, it-talbiet għal-liv u min hu barra.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex BambooHR. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "Żomm lest id-dominju tal-kumpanija: il-parti qabel .bamboohr.com fl-indirizz tiegħek ta’ BambooHR. Biex toħloq ċavetta API, agħżel ismek f’BambooHR u mbagħad API Keys. L-aġent jara biss dak li jista’ jara dak l-utent.",
+      "steps": [
+        "Agħżel <strong>Add the key</strong>.",
+        "Daħħal <strong>BambooHR subdomain</strong>. Waħħal iċ-ċavetta f’<strong>API key or token</strong>. Agħżel <strong>Save key</strong>.",
+        "Nessie jiċċekkja ċ-ċavetta b’talba waħda lil BambooHR. Meta l-verifika tirnexxi, il-konnessjoni tkun lesta għall-udjenza li għażilt."
+      ],
+      "goodToKnow": "Il-konnessjoni taqra biss: l-aġenti ma jistgħu jibdlu xejn f’BambooHR. Iċ-ċavetta hija personali: f’konnessjoni ta’ proġett jew kanal, kull persuna żżid tagħha."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Qabbad LinkedIn biex aġent ikun jista’ jaqra l-paġni tal-kumpanija li tmexxi u l-postijiet tagħhom u jippubblika post.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex LinkedIn. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "Idħol bil-kont ta’ LinkedIn li jmexxi l-paġni. LinkedIn trid tapprova l-app li biha tidħol Nessie qabel ma tippermetti aċċess għall-paġni; sa dakinhar, LinkedIn tirrifjuta d-dħul.",
+      "steps": [
+        "Agħżel <strong>Connect LinkedIn</strong>.",
+        "Idħol fit-tieqa li tinfetaħ u ħalli l-aċċess. Meta terġa’ lura f’Nessie, il-konnessjoni tkun lesta."
+      ],
+      "goodToKnow": "Qabel ma jippubblika post, l-aġent jistaqsik fil-konversazzjoni u ma jiġi ppubblikat xejn sakemm tapprova. LinkedIn m’għandhiex abbozzi, għalhekk post approvat ikun pubbliku mill-ewwel."
     }
   }
 }
