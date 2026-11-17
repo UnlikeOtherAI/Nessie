@@ -75,6 +75,44 @@ let browser
 try {
   browser = await launchBrowser()
   await mkdir(proofDir, { recursive: true })
+  // An installed shell can know only its pinned origin. Launch and relaunch
+  // at the same URL the Family binary opens, without a team session.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'en-GB' })
+    try {
+      await context.addInitScript(() => {
+        window.ReactNativeWebView = { postMessage() {} }
+        window.__nessieNativeAdminOrigin = location.origin
+        window.__nessieNativeShell = { platform: 'ios', formFactor: 'phone' }
+      })
+      const shell = createSidebarMenuFixtures()
+      await context.route('**/api/**', route => {
+        const path = new URL(route.request().url()).pathname
+        if (path === '/api/hosts/resolve') return route.fulfill({ json: { data: { kind: null,
+          signInOrigin: FAMILY_ORIGIN, interfaceApp: { interface: 'family', basePath: '/app' } } } })
+        if (path === '/api/auth/refresh' || path === '/api/auth/me') {
+          return route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'Sign in' } } })
+        }
+        if (path === '/api/auth/providers') return route.fulfill({ json: { data: [
+          { providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI', enabled: true, autoRedirect: false },
+        ] } })
+        return shell.respond(route)
+      })
+      const page = await context.newPage()
+      const checkSignIn = async () => {
+        await page.getByRole('img', { name: 'Nessie Family', exact: true }).waitFor()
+        await page.getByRole('button', { name: /Get in|UnlikeOtherAI/ }).click({ trial: true })
+        await page.locator('.entry-stage').waitFor({ state: 'hidden' })
+        assert.equal(new URL(page.url()).pathname, '/app/login')
+      }
+      await page.goto(FAMILY_ORIGIN + '/app')
+      await checkSignIn()
+      await page.screenshot({ path: resolve(proofDir, 'installed-family-login.png') })
+      await page.reload()
+      await checkSignIn()
+      console.log('PASS installed Family opens sign-in from its entry address and after a reload')
+    } finally { await context.close() }
+  }
   for (const viewport of viewports) {
     // 1. The dialog on the work app.
     {
