@@ -224,6 +224,9 @@ Things a finished tranche left for a later one. The tranche named picks it up.
   a member can be supervised. Member rules applies it.
 - Chat: the composer shows the work controls (channel mention, search,
   translate). Home keeps mention, emoji, attach and voice for a family.
+- Sign-in: `family.nessie.works/app/login` shows the work sign-in screen
+  ("Nessie", the work headline, seven languages). Setup gives the family
+  address its own: the family logo, family words, English and Czech.
 - Native: the native shell's screen tracking (`nessie:screen`,
   `screenSections`) knows only work sections. Next native tranche.
 - Create dialog: the selected-tab highlight does not sit under "Family".
