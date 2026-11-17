@@ -122,6 +122,7 @@ export * from './comms-contacts.js'
 export * from './comms-contact-agent.js'
 export * from './comms-contact-jobs.js'
 export * from './comms-translation.js'
+export * from './comms-conversation-tickets.js'
 
 export * from './navigation.js'
 export * from './dashboards.js'
