@@ -12,6 +12,10 @@
       "types": "./src/custom-theme.ts",
       "default": "./dist/custom-theme.js"
     },
+    "./team-interface": {
+      "types": "./src/team-interface.ts",
+      "default": "./dist/team-interface.js"
+    },
     "./t3-session": {
       "types": "./src/t3-session/index.ts",
       "default": "./dist/t3-session/index.js"

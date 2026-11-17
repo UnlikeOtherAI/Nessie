@@ -16,6 +16,7 @@ import {
 } from '../lib/native-shell'
 import { isNativeVoiceCallAvailable } from '../../modules/nessie-voice-call'
 import { isNativeFileExportAvailable } from '../lib/native-file-storage'
+import { AUTH_CALLBACK_URL } from '../app-variant'
 import { NATIVE_BACK_FORWARD_GESTURES } from '../lib/webview-back-gesture'
 
 type Props = {
@@ -81,6 +82,7 @@ export const MobileAdminWebView = ({
     voiceCall: isNativeVoiceCallAvailable(),
     connectorAuthorizationAcknowledgement: true,
     fileExport: isNativeFileExportAvailable(),
+    authCallbackUrl: AUTH_CALLBACK_URL,
   }
   const bootstrapScript = `window.__nessieNativeAdminOrigin = ${JSON.stringify(new URL(sourceUri).origin)};\n`
     + nativeShellInfoScript(shellInfo)

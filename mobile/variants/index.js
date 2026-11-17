@@ -72,6 +72,7 @@ const applyAppVariant = (config, variant, projectRoot = path.resolve(__dirname, 
       nessieVariant: {
         id: variant.id,
         adminUrl: variant.adminUrl,
+        scheme: variant.scheme,
         devAdminPath: variant.devAdminPath,
         chrome: variant.chrome,
       },

@@ -31,6 +31,7 @@ const scriptBuilders: ReadonlyArray<{ name: string; script: () => string }> = [
       voiceCall: true,
       connectorAuthorizationAcknowledgement: true,
       fileExport: true,
+      authCallbackUrl: 'nessie://auth/callback',
     }),
   },
   { name: 'nativePhoneTabBarClearanceScript', script: () => nativePhoneTabBarClearanceScript(0) },
