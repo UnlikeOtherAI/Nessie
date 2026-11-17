@@ -62,7 +62,8 @@ test('each of the six services fits the contract and fills from its example', ()
     assert.equal(remoteAddressTemplateIssue(template, fields), null, service)
     assert.equal(McpRemoteAddressConfigSchema.safeParse({ transport: 'http', addressTemplate: template,
       connectionFields: fields }).success, true, service)
-    const values = parseConnectionFieldValues(fields, Object.fromEntries(fields.map((each) => [each.key, each.example])))
+    const examples = Object.fromEntries(fields.map((each) => [each.key, each.example]))
+    const values = parseConnectionFieldValues(fields, examples)
     assert.equal(values.success && fillAddressTemplate(template, fields, values.values), filled, service)
   }
 })
