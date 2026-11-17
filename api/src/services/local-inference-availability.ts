@@ -57,8 +57,16 @@ export const projectAgentLocalInferenceAvailabilities = async (
     OR: [{ organizationId: input.organizationId }, { organizationId: null, systemManaged: true }] },
     select: agentAvailabilitySelect })
   const facts = await readAvailabilityPageFacts(prisma, agents, input)
-  const authorities = await projectAvailabilityPageAuthorities(agents, facts, input)
   const byId = new Map(facts.grants.map(grant => [grant.agentId, grant]))
+  // Determine which rows actually reach the existing authority gate. An unshared,
+  // paused, revoked or unconfigured row must not ask UOA about its owner.
+  const needsAuthority = new Set<string>()
+  const empty: PageProjection['authorities'] = new Map()
+  await Promise.all(agents.map(agent => projectAvailability(prisma, { ...input, agentId: agent.id },
+    agent, byId.get(agent.id) ?? null, { facts, authorities: empty, needsAuthority })))
+  const authorityAgents = agents.filter(agent => needsAuthority.has(agent.systemManaged
+    ? byId.get(agent.id)?.localInferenceBindingId ?? '' : agent.localInferenceBindingId ?? ''))
+  const authorities = await projectAvailabilityPageAuthorities(authorityAgents, facts, input)
   return Object.fromEntries(await Promise.all(agents.map(async agent => [agent.id,
     await projectAvailability(prisma, { ...input, agentId: agent.id }, agent, byId.get(agent.id) ?? null,
       { facts, authorities }),
@@ -66,7 +74,7 @@ export const projectAgentLocalInferenceAvailabilities = async (
 }
 
 type PageProjection = { facts: AvailabilityPageFacts;
-  authorities: Awaited<ReturnType<typeof projectAvailabilityPageAuthorities>> }
+  authorities: Awaited<ReturnType<typeof projectAvailabilityPageAuthorities>>; needsAuthority?: Set<string> }
 
 /** Reader-first source availability; built-ins use only this caller's selected-team overlay. */
 const projectAvailability = async (
@@ -158,6 +166,10 @@ const projectAvailability = async (
     return describe('offline', 'model_missing', revision)
   }
   if (!ownerUserId) return describe('offline', 'needs_reauthorization', revision)
+  if (page?.needsAuthority) {
+    page.needsAuthority.add(bindingId)
+    return describe('unknown', 'entitlement_unavailable', revision)
+  }
   let original: { principal?: PersonalInferencePrincipal }
   try {
     const inputScope = { bindingId, organizationId: input.organizationId, editorUserId: ownerUserId,
