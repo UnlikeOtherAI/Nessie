@@ -3,7 +3,7 @@
 // root index stays as F left it.
 export { tableAccess, resolveTableViewerForUser, type TableAccessDecision } from '../access.js'
 export {
-  findTable, inTeamDatabase, loadDeletedReadableTable, loadReadableTable, loadTableCatalog, lockedTable, nowOf,
+  findTable, inTeamDatabase, loadDeletedReadableTable, loadReadableTable, loadTableCatalog, lockedTable,
   readableTables,
 } from './load.js'
 export {
@@ -15,4 +15,3 @@ export {
 } from './columns.js'
 export { selectColumns, selectTables, type CatalogTable } from './bookkeeping.js'
 export { keyFromName, uniqueKey, choiceCodeFromLabel } from './names.js'
-export { notAvailable, pointer, refuse, tableRefusal } from './refusal.js'
