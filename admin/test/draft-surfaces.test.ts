@@ -25,7 +25,9 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
     file: 'components/features/projects/kanban/TaskDialog.tsx',
     // A new ticket of an epic keeps a draft of its own, never a plain New task's;
     // an open ticket keeps none, because each field saves as it is finished.
-    key: "draftKey('task', pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new')",
+    // A ticket started from a Clients conversation keeps a draft of its own.
+    key: "draftKey('task', source ? source.draftScope\n"
+      + "        : pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new')",
     label: 'the new-task dialog',
   },
   {
