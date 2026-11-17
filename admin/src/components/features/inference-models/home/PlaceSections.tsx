@@ -73,7 +73,9 @@ type OrganisationPlaceProps = {
  * The organisation's place, the sentence about what a region costs and who
  * gets it, and the switch that decides whether teams may choose their own.
  */
-export const OrganisationPlaceSection = ({ onChange, onRequireChange, settings, superUser }: OrganisationPlaceProps) => {
+export const OrganisationPlaceSection = ({
+  onChange, onRequireChange, settings, superUser,
+}: OrganisationPlaceProps) => {
   const { t } = useTranslation('aiModels')
   const { t: tiersT } = useTranslation('modelTiers')
   const options = usePlaceOptions(settings, superUser)

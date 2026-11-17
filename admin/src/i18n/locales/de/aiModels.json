@@ -328,9 +328,7 @@
         "cost": {
           "added": "Ein Team, das in einer Region läuft, kostet {{percent}} % mehr als Überall. Die Modellanbieter berechnen das. Es geht an sie, nicht an Nessie.",
           "removed": "Teams, die aus einer Region wechseln, zahlen den Regionsaufschlag von {{percent}} % nicht mehr. Ihre Anfragen können außerhalb dieser Region verarbeitet werden."
-        },
-        "teams_many": "{{count}} Teams laufen woanders und wechseln zu {{residency}}.",
-        "levels_many": "{{count}} Teams haben Stufen strenger gemacht und kehren zu den Stufeneinstellungen der Organisation zurück."
+        }
       },
       "release": {
         "title": "Teams ihren eigenen Ort wählen lassen?",
@@ -338,8 +336,7 @@
         "teams_one": "1 Team kehrt an den Ort zurück, den es zuvor gewählt hat.",
         "teams_other": "{{count}} Teams kehren an den Ort zurück, den sie zuvor gewählt haben.",
         "levels": "Teams, die Stufen strenger gemacht haben, erhalten diese Einstellungen zurück.",
-        "rest": "Alle anderen Teams folgen weiterhin der Organisation.",
-        "teams_many": "{{count}} Teams kehren an den Ort zurück, den sie zuvor gewählt haben."
+        "rest": "Alle anderen Teams folgen weiterhin der Organisation."
       },
       "team": {
         "title": "{{residency}} für {{team}} verwenden?",
@@ -402,8 +399,7 @@
         "agents_one": "1 Agent ist auf {{level}}. Er läuft ab seinem nächsten Lauf auf {{fallback}}.",
         "agents_other": "{{count}} Agenten sind auf {{level}}. Sie laufen ab ihrem nächsten Lauf auf {{fallback}}.",
         "keeps": "Jeder Agent behält {{level}} als gespeicherte Wahl und kehrt dorthin zurück, wenn {{level}} wieder angeboten wird.",
-        "picker": "Beim Wählen einer Stufe sieht niemand {{level}}.",
-        "agents_many": "{{count}} Agenten sind auf {{level}}. Sie laufen ab ihrem nächsten Lauf auf {{fallback}}."
+        "picker": "Beim Wählen einer Stufe sieht niemand {{level}}."
       }
     }
   },

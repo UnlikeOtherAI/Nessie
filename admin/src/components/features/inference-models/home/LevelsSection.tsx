@@ -19,7 +19,7 @@ import { CostMeter } from '../../model-tiers/CostMeter'
 import { estimateLine } from '../../model-tiers/estimate-copy'
 import { modelTierDescription, modelTierName, residencyName } from '../../model-tiers/tier-copy'
 import { offerRunsOn } from '../../model-tiers/tier-options'
-import { teamAccessChoiceOf, teamAccessChoices, type AccessChange } from './level-access-model'
+import { accessOf, teamAccessChoiceOf, teamAccessChoices, type AccessChange } from './level-access-model'
 import type { ModelsTeam } from './models-home-model'
 
 /**
@@ -89,7 +89,7 @@ export const LevelsSection = ({ access, ladder, referenceCredits, residency, tea
 
   const controls = (tier: AgentModelTier) => {
     if (!settings || access.kind !== 'manage') return null
-    const organisation = settings.organisation.levelAccess[tier]
+    const organisation = accessOf(settings.organisation.levelAccess, tier)
     const name = modelTierName(tier, tiersT)
     return (
       <div className="flex w-full min-w-0 items-end gap-3 @2xl:w-auto" data-testid={`models-level-access-${tier}`}>

@@ -39,7 +39,8 @@ export const capabilityOptions = (
   const restricted = isRestrictedTierOption(option)
   if (!tier || (option.selectionDisabled && !restricted)) return []
   const offer = offerForTier(offers, tier)
-  return offer ? [{ offer: { ...offer, tier }, option, restricted: restricted ? option.providerDisplayName : null }] : []
+  if (!offer) return []
+  return [{ offer: { ...offer, tier }, option, restricted: restricted ? option.providerDisplayName : null }]
 })
 
 /** The card the form's selection is, or null when it is not one of them. */

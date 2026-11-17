@@ -240,7 +240,8 @@ test('the switch asks first only when it moves somebody, and says how many', () 
     'A team that runs in one region costs 10% more than Anywhere. The model providers charge it. It goes to them, not to Nessie.',
   ])
   assert.equal(requireConfirm(settings({ organisation: { required: true } }), false, t, tiersT), null)
-  const off = requireConfirm(settings({ impact: { teamsWithOwnPlace: 3 }, organisation: { required: true } }), false, t, tiersT)
+  const released = settings({ impact: { teamsWithOwnPlace: 3 }, organisation: { required: true } })
+  const off = requireConfirm(released, false, t, tiersT)
   assert.equal(off?.title, 'Let teams choose their own place?')
   assert.equal(off?.lines[0], '3 teams go back to the place they chose before.')
   // A team's own admin is shown no counts, so the switch is not theirs to ask about.
