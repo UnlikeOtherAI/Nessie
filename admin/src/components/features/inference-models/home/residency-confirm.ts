@@ -188,7 +188,8 @@ export const accessNoneConfirm = (
   tiersT: Translate,
 ): ConfirmCopy => {
   const level = modelTierName(change.tier, tiersT)
-  const fallbackTier = fallbackLevel(settings.ladders[placeInForce(settings)], accessAfter(settings, change), change.tier)
+  const ladder = settings.ladders[placeInForce(settings)]
+  const fallbackTier = fallbackLevel(ladder, accessAfter(settings, change), change.tier)
   const fallback = fallbackTier ? modelTierName(fallbackTier, tiersT) : ''
   const atTeam = change.level === 'team' && team
   return {

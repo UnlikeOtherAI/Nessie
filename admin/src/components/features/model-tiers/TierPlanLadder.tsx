@@ -87,7 +87,8 @@ const METER_INDENT = 'pl-[38px]'
 /**
  * One place's six tiers, least capable first. Each row is the whole
  * decision for one tier — which model answers, how hard it thinks as set
- * (Standard), and how far a person may raise it (Deep) — with the tier's meaning on the left so the operator puts a model
+ * (Standard), and how far a person may raise it (Deep) — with the tier's
+ * meaning on the left so the operator puts a model
  * where its strength and price belong. One model may serve several tiers at
  * different efforts.
  */
@@ -164,7 +165,9 @@ export const TierPlanLadder = ({ choices, idPrefix, ladder, onChange, renderExtr
                       <Select
                         aria-label={t('plan.standardFor', { name })}
                         mono
-                        onChange={(event) => onChange(tier, withStandard(draft, AgentEffortSchema.parse(event.target.value)))}
+                        onChange={(event) => onChange(
+                          tier, withStandard(draft, AgentEffortSchema.parse(event.target.value)),
+                        )}
                         size="compact"
                         value={draft.effort}
                       >

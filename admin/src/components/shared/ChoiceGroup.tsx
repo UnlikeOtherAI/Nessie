@@ -69,13 +69,15 @@ const cardClass = (selected: boolean, disabled: boolean): string =>
 
 /**
  * The radio's own mark. Selection used to be border and tint alone, which is
- * weak in the grey themes and for a reader who does not see the colour.
+ * weak in the grey themes and for a reader who does not see the colour. The
+ * level cards draw the same mark.
  */
-const RadioMark = ({ selected }: { selected: boolean }) => (
+export const RadioMark = ({ className, selected }: { className?: string; selected: boolean }) => (
   <span
     aria-hidden="true"
     className={[
-      'mt-0.5 flex h-4 w-4 items-center justify-center rounded-full border',
+      className ?? 'mt-0.5',
+      'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
       selected ? 'border-[color:var(--accent)]' : 'border-[color:var(--border-strong)]',
     ].join(' ')}
   >

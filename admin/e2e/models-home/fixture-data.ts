@@ -216,7 +216,9 @@ export const residencySettings = (seed: ResidencySeed): ModelResidencySettings =
       teamsWithOwnPlace: seed.impact.ownPlace,
     } : null,
     ladders: laddersOf(seed.without),
-    organisation: { chosen: seed.organisation !== null, levelAccess: organisationAccess, required: seed.required, value: organisation },
+    organisation: {
+      chosen: seed.organisation !== null, levelAccess: organisationAccess, required: seed.required, value: organisation,
+    },
     referenceCredits: 1000,
     scope: seed.noTeam ? 'organization' : 'team',
     surchargePercent: MODEL_RESIDENCY_SURCHARGE_PERCENT,
@@ -240,14 +242,17 @@ export const residencySettings = (seed: ResidencySeed): ModelResidencySettings =
 export const offersFor = (seed: ResidencySeed, isAdmin: boolean): ModelTierOffers => {
   const settings = residencySettings(seed)
   const residency = settings.team?.effective ?? settings.organisation.value
-  const access = settings.team?.effectiveLevelAccess ?? settings.organisation.levelAccess
+  const map = settings.team?.effectiveLevelAccess ?? settings.organisation.levelAccess
+  const access = (tier: AgentModelTier): ModelLevelAccess => map[tier] ?? 'everyone'
   return {
     referenceCredits: 1000,
     residency,
     residencySource: settings.team?.source ?? 'organisation_default',
     surchargePercent: MODEL_RESIDENCY_SURCHARGE_PERCENT[residency],
     tiers: settings.ladders[residency]
-      .filter((offer) => access[offer.tier] !== 'no_one')
-      .map((offer) => ({ ...offer, access: access[offer.tier], selectable: mayChooseLevel(access[offer.tier], isAdmin) })),
+      .filter((offer) => access(offer.tier) !== 'no_one')
+      .map((offer) => ({
+        ...offer, access: access(offer.tier), selectable: mayChooseLevel(access(offer.tier), isAdmin),
+      })),
   }
 }

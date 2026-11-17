@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { ModelResidency } from '../../../../facades/inference-models/tiers'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { Pill } from '../../../primitives/Pill'
+import { RadioMark } from '../../../shared/ChoiceGroup'
 import { CostMeter } from '../../model-tiers/CostMeter'
 import { estimateLine } from '../../model-tiers/estimate-copy'
 import { runsOnLine } from '../../model-tiers/tier-copy'
@@ -44,19 +45,6 @@ const cardClass = (selected: boolean, disabled: boolean): string =>
     'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
     'has-[:focus-visible]:outline-[color:var(--accent)]',
   ].filter(Boolean).join(' ')
-
-/** The radio's own mark: the selection has to read without relying on colour alone. */
-const RadioMark = ({ selected }: { selected: boolean }) => (
-  <span
-    aria-hidden="true"
-    className={[
-      'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
-      selected ? 'border-[color:var(--accent)]' : 'border-[color:var(--border-strong)]',
-    ].join(' ')}
-  >
-    {selected ? <span className="h-2 w-2 rounded-full bg-[color:var(--accent)]" /> : null}
-  </span>
-)
 
 /**
  * "How capable should it be?" — the levels in force as cards, cheapest first.
@@ -118,7 +106,7 @@ export const CapabilityChoice = ({
                 value={choice.offer.tier}
               />
               <span className="flex min-w-0 items-center gap-2">
-                <RadioMark selected={isSelected} />
+                <RadioMark className="" selected={isSelected} />
                 <CostMeter tier={choice.offer.tier} />
                 <span className="min-w-0 truncate text-sm font-semibold text-[color:var(--tx)]">
                   {choice.option.displayName}
@@ -148,7 +136,7 @@ export const CapabilityChoice = ({
         {custom && selected ? (
           <div className={cardClass(true, true)} data-testid="agent-capability-custom">
             <span className="flex min-w-0 items-center gap-2">
-              <RadioMark selected />
+              <RadioMark className="" selected />
               <span className="min-w-0 truncate text-sm font-semibold text-[color:var(--tx)]">
                 {t('capability.custom')}
               </span>

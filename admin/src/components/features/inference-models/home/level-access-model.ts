@@ -27,6 +27,10 @@ export type TeamAccessChoice = ModelLevelAccess | 'follow'
 
 const rank = (access: ModelLevelAccess): number => MODEL_LEVEL_ACCESS.indexOf(access)
 
+/** One level's value in a map the read returns; a level it leaves out is open to everyone. */
+export const accessOf = (map: Partial<Record<AgentModelTier, ModelLevelAccess>> | undefined, tier: AgentModelTier):
+  ModelLevelAccess => map?.[tier] ?? 'everyone'
+
 /** A team's options: "Same as the organisation", then only what is stricter than it. */
 export const teamAccessChoices = (organisation: ModelLevelAccess): TeamAccessChoice[] => [
   'follow',
@@ -36,7 +40,7 @@ export const teamAccessChoices = (organisation: ModelLevelAccess): TeamAccessCho
 /** The team's select value now: its own stricter value, else following the organisation. */
 export const teamAccessChoiceOf = (settings: ModelResidencySettings, tier: AgentModelTier): TeamAccessChoice => {
   const own = settings.team?.levelAccess[tier]
-  const organisation = settings.organisation.levelAccess[tier]
+  const organisation = accessOf(settings.organisation.levelAccess, tier)
   return own && rank(own) > rank(organisation) ? own : 'follow'
 }
 
@@ -65,7 +69,10 @@ export const accessAfter = (settings: ModelResidencySettings, change: AccessChan
 export const leavesNoLevel = (settings: ModelResidencySettings, change: AccessChange): boolean => {
   const organisationOnly = change.level === 'organisation'
     ? effectiveLevelAccess({
-      organisation: { ...settings.organisation.levelAccess, ...(change.access ? { [change.tier]: change.access } : {}) },
+      organisation: {
+        ...settings.organisation.levelAccess,
+        ...(change.access ? { [change.tier]: change.access } : {}),
+      },
       required: true,
       team: null,
     })
@@ -97,11 +104,10 @@ export const fallbackLevel = (
 
 /** Whether a change asks first: it is to No one and agents are on the level. */
 export const accessChangeNeedsConfirm = (settings: ModelResidencySettings, change: AccessChange): boolean => {
-  const before = change.level === 'organisation'
-    ? settings.organisation.levelAccess[change.tier]
-    : settings.team?.effectiveLevelAccess[change.tier]
+  const organisation = accessOf(settings.organisation.levelAccess, change.tier)
+  const before = change.level === 'organisation' ? organisation : accessOf(settings.team?.effectiveLevelAccess, change.tier)
   const after = change.level === 'organisation'
     ? change.access
-    : change.access ? stricterLevelAccess(settings.organisation.levelAccess[change.tier], change.access) : null
+    : change.access ? stricterLevelAccess(organisation, change.access) : null
   return after === 'no_one' && before !== 'no_one' && agentsMoved(settings, change) > 0
 }

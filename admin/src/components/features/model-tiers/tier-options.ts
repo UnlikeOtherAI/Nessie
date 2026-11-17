@@ -97,7 +97,8 @@ export const tierOptions = (
   return AGENT_MODEL_TIERS.flatMap((tier) => {
     const offer = offers.find((candidate) => candidate.tier === tier)
     if (offer) {
-      return [offer.selectable === false && tier !== keep ? restrictedOption(tier, offer, t) : tierOption(tier, offer, t)]
+      const restricted = offer.selectable === false && tier !== keep
+      return [restricted ? restrictedOption(tier, offer, t) : tierOption(tier, offer, t)]
     }
     return tier === kept && runsOn ? [tierOption(tier, runsOn, t)] : []
   })
