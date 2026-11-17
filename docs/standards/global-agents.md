@@ -443,6 +443,21 @@ channels does not stamp the run's disclosure basis; reading a channel's content
 does, and that stamp blocks the project write.) The Personal Assistant works
 across projects and still names one.
 
+**The conversations a lent tool works in.** The run must be a project
+delegation (`isProjectDelegatedRun`: an ordinary agent, a channel with a
+project, a person's turn) in a channel the agent is bound to, and every call
+re-checks that the project is the channel's and that the person can open it.
+A person's own chat with an ordinary agent counts: it is a direct message in
+the team's own project (`Team.projectId`, where `ensureSharedAgentDm` puts
+it), so an agent lent the list tools works the boards of that project for the
+person in it, as a family's helper keeps the family's lists. A recruit's
+`lists` access ([Nessie recruits](nessie-recruits.md#access)) is a fixed six
+of the lendable tools, granted by whoever may edit the agent; the agent never
+gets board administration from it. Pinned by
+`worker/test/helper-list-tools-db.test.ts`: read, add, tick, untick, edit and
+remove for the person asking, and refusals in another project, another team
+and a project the person cannot open.
+
 **Unattended runs never reconstruct a requester — and the one unattended run
 lent these tools acts as its agent instead.** A `ticket.work` run (a ticket's
 work record waking its agent, [ticket-work.md](ticket-work.md)) has no
