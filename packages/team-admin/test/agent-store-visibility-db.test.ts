@@ -3,7 +3,13 @@ import { randomUUID } from 'node:crypto'
 
 import { Prisma, PrismaClient } from '@prisma/client'
 
-import { agentListingVisibleSql, agentListingVisibleWhere, type AgentStoreViewer } from '../src/index.js'
+import {
+  agentListingVisibleSql,
+  agentListingVisibleWhere,
+  writeTeamInterface,
+  type AgentStoreReader,
+  type AgentStoreViewer,
+} from '../src/index.js'
 import { createListing, createMember, createOrganization, createTeam, dbTest, removeTenants } from './agent-store-db-fixture.js'
 
 /**
@@ -12,7 +18,8 @@ import { createListing, createMember, createOrganization, createTeam, dbTest, re
  * listing at every audience and in every state that reaches nobody. Each
  * viewer gets exactly the rows the rule names, from the Prisma filter and
  * from the SQL twin alike — and an organisation owner standing in another
- * team is no exception to the team arm.
+ * team is no exception to the team arm. A family's listing reaches only that
+ * family, and a family reads nothing from a work team, whatever the audience.
  */
 
 dbTest('a listing reaches exactly its audience, from either renderer', async (t) => {
@@ -25,8 +32,12 @@ dbTest('a listing reaches exactly its audience, from either renderer', async (t)
   const publisher = await createMember(prisma, first.id, 'member', [teamA.id])
   const owner = await createMember(prisma, first.id, 'owner', [teamA.id, teamB.id])
   const stranger = await createMember(prisma, second.id, 'member', [teamC.id])
-  t.after(() => removeTenants(prisma, [first.id, second.id], [publisher.id, owner.id, stranger.id])
-    .then(() => prisma.$disconnect()))
+  const familyOrganization = await createOrganization(prisma, 'visibility-family')
+  const familyTeam = await createTeam(prisma, familyOrganization.id, `Family ${randomUUID()}`)
+  const parent = await createMember(prisma, familyOrganization.id, 'owner', [familyTeam.id])
+  await writeTeamInterface(prisma, { interface: 'family', teamId: familyTeam.id, updatedByUserId: parent.id })
+  t.after(() => removeTenants(prisma, [first.id, second.id, familyOrganization.id],
+    [publisher.id, owner.id, stranger.id, parent.id]).then(() => prisma.$disconnect()))
 
   const inA = { createdByUserId: publisher.id, organizationId: first.id, teamId: teamA.id }
   const listings = {
@@ -39,11 +50,21 @@ dbTest('a listing reaches exactly its audience, from either renderer', async (t)
     teamB: await createListing(prisma, {
       audience: 'team', createdByUserId: owner.id, name: 'teamB', organizationId: first.id, status: 'listed', teamId: teamB.id,
     }),
+    familyGlobal: await createListing(prisma, {
+      audience: 'global', createdByUserId: parent.id, name: 'familyGlobal', organizationId: familyOrganization.id,
+      status: 'listed', teamId: familyTeam.id,
+    }),
+    familyTeam: await createListing(prisma, {
+      audience: 'team', createdByUserId: parent.id, name: 'familyTeam', organizationId: familyOrganization.id,
+      status: 'listed', teamId: familyTeam.id,
+    }),
   }
   const ours = Object.values(listings).map((listing) => listing.id)
   const names = (rows: Array<{ name: string }>) => rows.map((row) => row.name).sort()
 
-  const seenBy = async (viewer: AgentStoreViewer): Promise<string[]> => {
+  const seenBy = async (place: AgentStoreViewer, readerInterface: AgentStoreReader['interface'] = 'work')
+    : Promise<string[]> => {
+    const viewer: AgentStoreReader = { ...place, interface: readerInterface }
     const viaPrisma = names(await prisma.agentListing.findMany({
       where: { AND: [agentListingVisibleWhere(viewer), { id: { in: ours } }] },
       select: { name: true },
@@ -69,6 +90,11 @@ dbTest('a listing reaches exactly its audience, from either renderer', async (t)
     'a team id from another organisation opens no team arm')
   assert.deepEqual(await seenBy({ organizationId: first.id, teamId: '', userId: publisher.id }), ['global', 'organization'],
     'a viewer with no team has no team arm, rather than every team')
+
+  assert.deepEqual(await seenBy({ organizationId: familyOrganization.id, teamId: familyTeam.id, userId: parent.id },
+    'family'), ['familyGlobal', 'familyTeam'], 'a family reads only its own listings, and no public one of a work team')
+  assert.deepEqual(await seenBy({ organizationId: second.id, teamId: teamC.id, userId: stranger.id }, 'family'), [],
+    'another family reads nothing of the first family, its public listing included')
 
   await prisma.agentListing.update({ where: { id: listings.team.id }, data: { audience: null, status: 'withdrawn' } })
   assert.deepEqual(await seenBy({ organizationId: first.id, teamId: teamA.id, userId: publisher.id }), ['global', 'organization'],
