@@ -283,7 +283,8 @@ export const AppConnectDialog = ({
                 : phase === 'needs_secret'
                   ? appText('connect.keyRequired', { name: app.displayName })
                   : phase === 'needs_client'
-                    ? appText('ownClient.detail', { app: app.displayName })
+                    ? appText(connect.state.serviceAccount ? 'ownClient.serviceAccountDetail' : 'ownClient.detail',
+                      { app: app.displayName })
                     : authExpectation}
             </p>
             {phase === 'needs_client' ? (

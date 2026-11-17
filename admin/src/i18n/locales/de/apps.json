@@ -632,6 +632,7 @@
   },
   "ownClient": {
     "detail": "Erstelle eine Web-App im Entwicklerportal von {{app}} mit der Weiterleitungs-URI unten und füge hier ihre Client-ID und ihr Geheimnis ein.",
+    "serviceAccountDetail": "Lege in {{app}} ein Dienstkonto für Nessie an und füge hier seine Client-ID und sein Geheimnis ein. Nessie meldet sich damit selbst an; es öffnet sich kein Anmeldefenster.",
     "redirectUri": "Weiterleitungs-URI",
     "clientId": "Client-ID",
     "clientSecret": "Client-Geheimnis",

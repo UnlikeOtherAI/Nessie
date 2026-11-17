@@ -210,7 +210,8 @@ export const AppSetupCardView = ({
       // Waiting for the person: say what the form below asks for, not that something is updating.
       : card.status === 'needs_secret' ? t(selectedApp?.connectionFields?.length
         ? 'child.appSetup.needsKeyAndAddressDetail' : 'child.appSetup.needsKeyDetail', { app })
-      : card.status === 'needs_client' ? appText('ownClient.detail', { app })
+      : card.status === 'needs_client'
+        ? appText(card.serviceAccount ? 'ownClient.serviceAccountDetail' : 'ownClient.detail', { app })
         : card.status === 'failed' && failure === 'oauth_probe_failed' ? null
           : card.status === 'failed' && failure ? t('child.appSetup.failedFixableDetail')
             : card.status === 'failed' ? t('child.appSetup.failedDetail')

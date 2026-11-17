@@ -208,7 +208,8 @@ export const registerAppsConnectRoutes = (
   const { prisma, requireActorContext } = deps
   // An app that needs the person's own client says where its sign-in returns, to register there.
   const withRedirectUri = (request: FastifyRequest, outcome: AppConnectOutcome) =>
-    outcome.status === 'needs_client' ? { ...outcome, redirectUri: buildOAuthCallbackUrl(request, deps.config) } : outcome
+    outcome.status === 'needs_client' && !outcome.serviceAccount
+      ? { ...outcome, redirectUri: buildOAuthCallbackUrl(request, deps.config) } : outcome
 
   /**
    * Connect dials third-party servers and mints OAuth state, so it carries the

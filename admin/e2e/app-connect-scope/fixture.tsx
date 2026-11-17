@@ -89,11 +89,11 @@ const recoveryApp: AppDetailRecord = {
 
 const params = new URLSearchParams(window.location.search)
 type FixtureConnector = 'odoo' | 'google-analytics' | 'freshdesk' | 'zendesk' | 'woocommerce' | 'quickbooks-online'
-  | 'servicenow' | 'n8n'
+  | 'servicenow' | 'n8n' | 'mongodb-atlas'
 const connector: FixtureConnector = (['google-analytics', 'freshdesk', 'zendesk', 'woocommerce', 'quickbooks-online',
-  'servicenow', 'n8n'] as const).find((slug) => slug === params.get('connector')) ?? 'odoo'
+  'servicenow', 'n8n', 'mongodb-atlas'] as const).find((slug) => slug === params.get('connector')) ?? 'odoo'
 // Remote MCP servers at the person's own address, as the owned catalogue declares them.
-const remoteAddress = connector === 'servicenow' || connector === 'n8n'
+const remoteAddress = connector === 'servicenow' || connector === 'n8n' || connector === 'mongodb-atlas'
 // The API app definitions' own declarations (`packages/api-apps/src/definitions/`).
 const subdomainField: ConnectionField = {
   key: 'subdomain', kind: 'subdomain', pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$', example: 'yourcompany',
@@ -127,6 +127,8 @@ const fixtureConnectors: Record<FixtureConnector, Pick<AppDetailRecord, 'authMet
       { key: 'serverName', kind: 'server_name', pattern: '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$',
         example: 'now-assist-mcp', required: true },
     ] },
+  'mongodb-atlas': { authMethod: 'oauth2', displayName: 'MongoDB Atlas', id: 'b0c7e6d2-7e2a-4f1a-9c3e-0000000000a3',
+    primaryCategory: 'development', connectionFields: [] },
   n8n: { authMethod: 'api_key', displayName: 'n8n', id: 'b0c7e6d2-7e2a-4f1a-9c3e-0000000000a2',
     primaryCategory: 'productivity', fieldsBeforeConnect: true, connectionFields: [
       { key: 'instanceHost', kind: 'host', pattern: '^.+$', example: 'automation.example.com', required: true },
@@ -327,6 +329,10 @@ const apiClient = {
       connectionId: '33333333-3333-3333-3333-333333333333',
       status: 'authorize', authorizationUrl: 'https://acme.zendesk.com/oauth/authorizations/new?fixture=1',
     }
+    // A service account: connect asks for its id and secret, then Nessie signs in by itself.
+    if (connectorView && connector === 'mongodb-atlas') return path.endsWith('/client')
+      ? { connectionId: '33333333-3333-3333-3333-333333333333', status: 'connected' }
+      : { connectionId: '33333333-3333-3333-3333-333333333333', status: 'needs_client', serviceAccount: true }
     // A vendor that registers no client: connect asks for the person's own, which then signs in.
     if (connectorView && connector === 'servicenow' && params.get('ownClient') === '1'
       && !path.endsWith('/client')) return {
