@@ -144,7 +144,6 @@ export const filterReadableAgentMessages = async <TMessage extends AgentMessageD
       messageId: message.id,
     })),
     organizationId: visibility.organizationId, sourceActor: visibility.sourceActor,
-      liveEntitlements: visibility.liveEntitlements,
     viewerChannelIds: viewer.scopes
       .filter((scope) => scope.scopeType === 'channel')
       .map((scope) => scope.scopeId),
