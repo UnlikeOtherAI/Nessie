@@ -1734,6 +1734,9 @@ importers:
       '@nessie/config':
         specifier: workspace:*
         version: link:../config
+      '@nessie/db':
+        specifier: workspace:*
+        version: link:../db
       '@nessie/runtime':
         specifier: workspace:*
         version: link:../runtime
@@ -1747,6 +1750,9 @@ importers:
         specifier: ^8.16.3
         version: 8.20.0
     devDependencies:
+      '@nessie/team-admin':
+        specifier: workspace:*
+        version: link:../team-admin
       '@types/node':
         specifier: ^20.19.24
         version: 20.19.39

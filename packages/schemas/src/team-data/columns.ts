@@ -169,13 +169,14 @@ export const TableColumnOrderSchema = z.object({
 }).strict()
 export type TableColumnOrder = z.infer<typeof TableColumnOrderSchema>
 
-/** A type change that would empty values answers how many, with up to 20 examples. */
+/** A type change that would empty values answers how many, with up to 20 examples and the ids of up to 100 rows. */
 export const TableTypeChangePreviewSchema = z.object({
   columnId: z.string().uuid(),
   toKind: TableColumnKindSchema,
   rowsChecked: z.number().int().nonnegative(),
   unconvertible: z.number().int().nonnegative(),
   examples: z.array(TableCellValueSchema).max(TABLE_FIXED_LIMITS.maxExamples),
+  rowIds: z.array(z.string().min(1).max(200)).max(TABLE_FIXED_LIMITS.maxExampleRowIds),
 }).strict()
 export type TableTypeChangePreview = z.infer<typeof TableTypeChangePreviewSchema>
 

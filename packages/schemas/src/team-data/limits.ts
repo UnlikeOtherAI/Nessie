@@ -27,6 +27,8 @@ export const TABLE_FIXED_LIMITS = {
   maxChoices: 200,
   /** Examples a refusal or a type-change preview carries. */
   maxExamples: 20,
+  /** Ids of the affected rows a refusal or a type-change preview carries, so the grid can show them. */
+  maxExampleRowIds: 100,
   /** A change of up to this many rows keeps each changed cell's before and after in the history. */
   historyCellDetailRows: 20,
   /** Rows an import samples to suggest types, and skipped rows it records. */
@@ -126,7 +128,8 @@ export type TableCellValue = z.infer<typeof TableCellValueSchema>
  * `count` and `examples` carry what several refusals promise beside the
  * sentence: the empty cells or rows a column change would touch, the real
  * row count `expectedCount` missed, the repeated values a unique column
- * found, the values a type change cannot convert.
+ * found, the values a type change cannot convert. `rowIds` names up to 100
+ * of the rows behind them.
  */
 export const TableRefusalSchema = z.object({
   code: TableRefusalCodeSchema,
@@ -135,6 +138,8 @@ export const TableRefusalSchema = z.object({
   alternatives: z.array(z.string().max(200)).max(400).optional(),
   count: z.number().int().nonnegative().optional(),
   examples: z.array(TableCellValueSchema).max(TABLE_FIXED_LIMITS.maxExamples).optional(),
+  /** The rows a column change would touch: empty cells for `required`, repeats for `unique`, failures for a type. */
+  rowIds: z.array(z.string().min(1).max(200)).max(TABLE_FIXED_LIMITS.maxExampleRowIds).optional(),
 }).strict()
 export type TableRefusal = z.infer<typeof TableRefusalSchema>
 
