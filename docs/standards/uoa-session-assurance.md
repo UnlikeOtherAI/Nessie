@@ -53,8 +53,10 @@ fields plus `org_id` and `team_id`. When that object names exactly the
 identity's organisation and team and is active and unexpired
 (`assuranceReportedByOrgMe`), admission uses it and makes one UOA call instead
 of two. A read that reports nothing usable, including from a UOA that predates
-the object, is followed by the separate validate call as before. The same
-sixty-second cap applies to either source.
+the object, is followed by the separate validate call as before. A read UOA
+refused or could not answer decides the admission by itself (denied or
+unavailable); the validate call is not made, so a session UOA no longer accepts
+costs one call. The same sixty-second cap applies to either source.
 
 Explicit team switching obtains UOA's verified target successor before signing
 service-access confirmation with that target proof. Confirmation remains the

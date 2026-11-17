@@ -87,9 +87,9 @@ test('expired authority is freshly checked and an outage never reuses an earlier
   f.advance(60_001)
   f.outage()
   assert.deepEqual(await admit(scope), { status: 'unavailable' })
-  // The GET read retries a transient outage; the POST validation does not.
-  assert.deepEqual([...new Set(f.paths.slice(2))].sort(), ['/org/assurance/validate', '/org/me'],
-    'a miss asks both questions together, and neither failure reuses the earlier allow')
+  // The GET read retries a transient outage. A read that got no answer decides the admission:
+  // the proof is not asked about, and the earlier allow is not reused.
+  assert.deepEqual([...new Set(f.paths.slice(2))], ['/org/me'])
 })
 
 test('fresh preparation skips the held decision and replaces it for later reads', async () => {
