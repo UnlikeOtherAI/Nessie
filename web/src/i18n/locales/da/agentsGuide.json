@@ -82,7 +82,7 @@
     ]
   },
   "page": {
-    "portrait": "Vælg blyanten på en agents portræt for at uploade et billede eller generere et sødt portræt med OpenAI. Se forhåndsvisningen, før du gemmer. Udarbejdelse af beskrivelsen og generering af billedet faktureres til den organisation og det team, der anmoder om dem.",
+    "portrait": "Vælg blyanten på en agents portræt for at uploade et billede eller tegne et nyt i dit teams portrætstil, eller i en anden stil for netop det ene portræt. Se det, før du gemmer. En ny tegning belastes dit team.",
     "title": "Agentens side",
     "intro": "Alt om én agent står på dens side, i seks faner. En person, der administrerer agenten, redigerer direkte på siden, og hver ændring gemmes, så snart den er lavet; andre ser de samme faner skrivebeskyttet.",
     "items": [
@@ -98,6 +98,29 @@
     "figureCaption": "En agents side. Hver fane er én del af opsætningen.",
     "assistantTitle": "Få hjælp til at ændre en agent",
     "assistant": "På en agent, du administrerer, åbner du <strong>Assistent</strong> yderst til højre i titellinjen, eller fra <strong>Flere sidehandlinger</strong> på en lille skærm. Vælg <strong>Designassistent</strong>. Bed den ændre agentens instruktioner, navn, rolle, model eller værktøjer. Du kan skifte til <strong>Hjælp</strong> for skriftlig vejledning eller <strong>Assistent</strong> for generel hjælp til siden. På denne enhed husker panelet, om det er åbent eller lukket, og valget af Hjælp eller Assistent på alle sider. Når du forlader designeren, vises den almindelige Assistent. Samtalen og den ufærdige besked bevares. Designassistenten er tilgængelig, når instruktionerne er indlæst, undtagen på Færdigheder og Erindringer."
+  },
+  "portraits": {
+    "title": "Vælg, hvordan dine agenter ser ud",
+    "intro": "Hver agent får et sødt portræt, tegnet i den stil dit team vælger. Figuren antyder agentens job, personerne har forskellige ansigter, hår og hudtoner, og hver agent beholder sin egen baggrundsfarve.",
+    "steps": [
+      "Åbn <strong>Dine indstillinger</strong>, vælg <strong>Udseende</strong>, og vælg derefter fanen <strong>Agentportrætter</strong>.",
+      "Vælg en stil. Den gemmes, når du trykker på den, og gælder for alle portrætter, der tegnes fra da af. For <strong>Helt tilpasset</strong> beskriver du stilen med egne ord.",
+      "For at få de agenter, du allerede har, over i den nye stil, vælg <strong>Tegn om</strong> under <strong>Eksisterende portrætter</strong>."
+    ],
+    "styles": [
+      "<strong>Venlige professionelle</strong> — tegnede menneskelige kolleger.",
+      "<strong>Fotorealistiske professionelle</strong> — kolleger, der ligner rigtige mennesker.",
+      "<strong>Skovguider</strong> — udskårne skovdyr i papir.",
+      "<strong>Retro-hjælpere</strong> — silketrykte robotter.",
+      "<strong>Fortryllet skrivebord</strong> — skrivebordsting, der kommer til live.",
+      "<strong>Små Nessies</strong> — små søvæsener.",
+      "<strong>Helt tilpasset</strong> — enhver stil, du beskriver."
+    ],
+    "notes": [
+      "Ejere og administratorer vælger teamets stil og kan sætte én stil for alle teams i organisationen. Alle andre ser den stil, der bruges, og hvem de skal spørge.",
+      "Agenter fra Agent Store og Salgsdirektøren kommer med et portræt, der allerede er tegnet i hver stil undtagen Helt tilpasset, så deres portræt koster intet. Hver anden tegning belastes dit team.",
+      "En omtegning beholder billeder, folk har uploadet, og portrætter, der allerede er i stilen."
+    ]
   },
   "instructions": {
     "title": "Fortæl den, hvad den skal gøre",

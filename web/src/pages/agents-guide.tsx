@@ -6,7 +6,7 @@ import { DocFigure } from './doc-media'
 
 // /docs/agents: setting up an agent — the kinds there are, creating one with
 // the Agent Designer or by hand, its page and tabs, instructions, access,
-// email, telephone voice, model, sharing and ownership, memories, specialists
+// portrait styles, email, telephone voice, model, sharing and ownership, memories, specialists
 // and deleting it. Conversations, approvals and stopping a run are
 // /docs/agent-conversations; schedules and triggers /docs/agent-automations.
 // Labels in bold are the admin's own (admin/src/i18n/locales/en-GB).
@@ -67,6 +67,12 @@ export const AgentsGuidePage = () => {
       <p>{copy.page.portrait}</p>
       <h3 id="design-assistant">{copy.page.assistantTitle}</h3>
       <p><Rich text={copy.page.assistant} /></p>
+
+      <h2 id="portraits">{copy.portraits.title}</h2>
+      <p>{copy.portraits.intro}</p>
+      <RichSteps items={copy.portraits.steps} />
+      <RichItems items={copy.portraits.styles} />
+      <RichItems items={copy.portraits.notes} />
 
       <h2 id="instructions">{copy.instructions.title}</h2>
       <RichItems items={copy.instructions.items} />

@@ -82,7 +82,7 @@
     ]
   },
   "page": {
-    "portrait": "Wybierz ołówek przy portrecie agenta, aby przesłać obraz lub wygenerować uroczy portret za pomocą OpenAI. Obejrzyj podgląd przed zapisaniem. Koszt napisania opisu i wygenerowania obrazu ponoszą organizacja i zespół, które o nie proszą.",
+    "portrait": "Wybierz ołówek przy portrecie agenta, aby przesłać obraz lub narysować nowy w stylu portretów twojego zespołu albo w innym stylu tylko dla tego jednego portretu. Obejrzyj podgląd przed zapisaniem. Nowy rysunek jest płatny dla zespołu.",
     "title": "Strona agenta",
     "intro": "Wszystko o jednym agencie znajduje się na jego stronie, w sześciu kartach. Osoba zarządzająca agentem edytuje na miejscu, a każda zmiana zapisuje się od razu; pozostali widzą te same karty tylko do odczytu.",
     "items": [
@@ -98,6 +98,29 @@
     "figureCaption": "Strona agenta. Każda karta to jedna część jego konfiguracji.",
     "assistantTitle": "Uzyskaj pomoc przy zmianie agenta",
     "assistant": "Przy agencie, którym zarządzasz, otwórz <strong>Asystent</strong> po prawej stronie paska tytułu albo z menu <strong>Więcej działań na stronie</strong> na małym ekranie. Wybierz <strong>Asystent projektowania</strong>. Poproś go o zmianę instrukcji, nazwy, roli, modelu lub narzędzi agenta. Możesz przełączyć się na <strong>Pomoc</strong>, by dostać pisemne wskazówki, albo na <strong>Asystent</strong>, by uzyskać ogólną pomoc przy stronie. Na tym urządzeniu panel na wszystkich stronach pamięta, czy jest otwarty, czy zamknięty, oraz wybór Pomocy lub Asystenta. Po opuszczeniu projektanta pojawia się ogólny Asystent. Rozmowa i niedokończona wiadomość zostają zachowane. Asystent projektowania jest dostępny, gdy instrukcje się wczytają, z wyjątkiem kart Umiejętności i Wspomnienia."
+  },
+  "portraits": {
+    "title": "Wybierz, jak wyglądają twoi agenci",
+    "intro": "Każdy agent dostaje uroczy portret, narysowany w stylu, który wybiera twój zespół. Postać podpowiada, czym zajmuje się agent; ludzie mają różne twarze, fryzury i odcienie skóry, a każdy agent zachowuje własny kolor tła.",
+    "steps": [
+      "Otwórz <strong>Twoje ustawienia</strong>, wybierz <strong>Wygląd</strong>, a potem kartę <strong>Portrety agentów</strong>.",
+      "Wybierz styl. Zapisuje się od razu po naciśnięciu i obowiązuje dla każdego portretu rysowanego od tej chwili. Przy <strong>Całkowicie własnym</strong> opisz styl własnymi słowami.",
+      "Aby przenieść istniejących agentów do nowego stylu, wybierz <strong>Narysuj ponownie</strong> w sekcji <strong>Istniejące portrety</strong>."
+    ],
+    "styles": [
+      "<strong>Przyjazni profesjonaliści</strong> — ilustrowani ludzcy koledzy.",
+      "<strong>Fotorealistyczni profesjonaliści</strong> — koledzy, którzy wyglądają jak prawdziwi ludzie.",
+      "<strong>Leśni przewodnicy</strong> — leśne zwierzęta wycięte z papieru.",
+      "<strong>Retro pomocnicy</strong> — roboty z sitodruku.",
+      "<strong>Zaczarowane biurko</strong> — przedmioty z biurka, które ożywają.",
+      "<strong>Małe Nessie</strong> — małe stworzenia z jeziora.",
+      "<strong>Całkowicie własny</strong> — dowolny styl, który opiszesz."
+    ],
+    "notes": [
+      "Właściciele i administratorzy wybierają styl zespołu i mogą ustawić jeden styl dla wszystkich zespołów w organizacji. Pozostali widzą używany styl i wiedzą, kogo zapytać.",
+      "Agenci z Sklepu z agentami i Dyrektor sprzedaży przychodzą z portretem już narysowanym w każdym stylu oprócz Całkowicie własnego, więc ich portret nic nie kosztuje. Każdy inny rysunek jest płatny dla twojego zespołu.",
+      "Ponowne rysowanie zachowuje zdjęcia przesłane przez ludzi i portrety, które są już w tym stylu."
+    ]
   },
   "instructions": {
     "title": "Powiedz mu, co ma robić",

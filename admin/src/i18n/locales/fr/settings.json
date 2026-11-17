@@ -1297,6 +1297,10 @@
         "name": "Professionnels sympathiques",
         "hint": "Collègues humains illustrés"
       },
+      "photo-professionals": {
+        "name": "Professionnels photoréalistes",
+        "hint": "Des collègues qui ressemblent à de vraies personnes"
+      },
       "woodland-guides": {
         "name": "Guides des bois",
         "hint": "Animaux des bois en papier découpé"

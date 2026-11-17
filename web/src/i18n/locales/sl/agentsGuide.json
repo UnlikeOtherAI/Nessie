@@ -82,7 +82,7 @@
     ]
   },
   "page": {
-    "portrait": "Izberite svinčnik ob portretu agenta, da naložite sliko ali z OpenAI ustvarite prikupen portret. Pred shranjevanjem si ga oglejte. Pisanje opisa in ustvarjanje slike se zaračunata organizaciji in ekipi, ki ju zahtevata.",
+    "portrait": "Izberite svinčnik na portretu agenta in naložite sliko ali narišite novo v slogu portretov vaše ekipe ali v drugem slogu, samo za ta portret. Pred shranjevanjem si ga oglejte. Nova risba se zaračuna ekipi.",
     "title": "Stran agenta",
     "intro": "Vse o enem agentu je na njegovi strani, v šestih zavihkih. Oseba, ki upravlja agenta, ureja kar na mestu in vsaka sprememba se shrani, takoj ko jo naredi; vsi drugi vidijo iste zavihke samo za branje.",
     "items": [
@@ -98,6 +98,29 @@
     "figureCaption": "Stran agenta. Vsak zavihek je en del njegove nastavitve.",
     "assistantTitle": "Dobite pomoč pri spreminjanju agenta",
     "assistant": "Pri agentu, ki ga upravljate, odprite <strong>Pomočnik</strong> na skrajni desni naslovne vrstice ali pod <strong>Več dejanj na strani</strong> na majhnem zaslonu. Izberite <strong>Oblikovalec pomočnika</strong>. Prosite ga, naj spremeni navodila, ime, vlogo, model ali orodja agenta. Lahko preklopite na <strong>Pomoč</strong> za pisna navodila ali <strong>Pomočnik</strong> za splošno pomoč pri strani. Na tej napravi si panel na vseh straneh zapomni, ali je odprt ali zaprt, in izbiro Pomoči ali Pomočnika. Ko zapustite oblikovalca, se prikaže splošni Pomočnik. Pogovor in nedokončano sporočilo se ohranita. Oblikovalec pomočnika je na voljo, ko so se navodila naložila, razen na zavihkih Veščine in Spomini."
+  },
+  "portraits": {
+    "title": "Izberite, kako so videti vaši agenti",
+    "intro": "Vsak agent dobi prikupen portret, narisan v slogu, ki ga izbere vaša ekipa. Lik namiguje na agentovo delo, ljudje imajo različne obraze, lase in odtenke kože, vsak agent pa ohrani svojo barvo ozadja.",
+    "steps": [
+      "Odprite <strong>Vaše nastavitve</strong>, izberite <strong>Videz</strong>, nato zavihek <strong>Portreti agentov</strong>.",
+      "Izberite slog. Shrani se takoj, ko ga pritisnete, in velja za vse portrete, narisane od takrat naprej. Za <strong>Popolnoma po meri</strong> opišite slog z lastnimi besedami.",
+      "Če želite obstoječe agente prenesti v nov slog, izberite <strong>Preriši</strong> pod <strong>Obstoječi portreti</strong>."
+    ],
+    "styles": [
+      "<strong>Prijazni strokovnjaki</strong> — ilustrirani človeški sodelavci.",
+      "<strong>Fotorealistični strokovnjaki</strong> — sodelavci, ki so videti kot pravi ljudje.",
+      "<strong>Gozdni vodniki</strong> — gozdne živali iz izrezanega papirja.",
+      "<strong>Retro pomočniki</strong> — roboti, natisnjeni s sitotiskom.",
+      "<strong>Začarana miza</strong> — predmeti z mize, ki oživijo.",
+      "<strong>Mali Nessiji</strong> — majhna jezerska bitja.",
+      "<strong>Popolnoma po meri</strong> — poljuben slog, ki ga opišete."
+    ],
+    "notes": [
+      "Lastniki in skrbniki izberejo slog ekipe in lahko nastavijo en slog za vse ekipe v organizaciji. Vsi drugi vidijo uporabljeni slog in vedo, koga vprašati.",
+      "Agenti iz Agent Store in Direktor prodaje pridejo s portretom, ki je že narisan v vsakem slogu razen v slogu Popolnoma po meri, zato njihov portret ne stane nič. Vsako drugo risbo zaračuna vaša ekipa.",
+      "Preris ohrani slike, ki so jih naložili ljudje, in portrete, ki so že v tem slogu."
+    ]
   },
   "instructions": {
     "title": "Povejte mu, kaj naj počne",
