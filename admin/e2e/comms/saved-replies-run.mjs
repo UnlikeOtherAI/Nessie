@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 import { createCommsFixtures } from './fixtures.mjs'
 import { createCommsPage } from './page.mjs'
@@ -17,7 +18,7 @@ const shot = (page, name) => page.screenshot({ path: join(shots, `${name}.png`),
 const run = async () => {
   await mkdir(shots, { recursive: true })
   const admin = await startAdmin()
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+  const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
   const contexts = []
   try {
     await warmAdmin(browser, '/comms')

@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 
 const ports = resolveDevPorts()
@@ -18,7 +19,7 @@ const control = async (body) => {
 }
 
 await control({ reset: true, telephoneReview: true })
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const errors = []
 const rejectedCodes = []
 let activePage

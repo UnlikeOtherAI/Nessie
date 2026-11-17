@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from './lib/shell-boot-composer.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
 import { createTabletNavigationFixtures } from './tablet-sidebar-fixtures.mjs'
@@ -12,7 +13,7 @@ const nativeToolbar = !baseline && process.env.TABLET_NATIVE_TOOLBAR !== '0'
 const output = join(homedir(), '.nessie', 'testing', 'tablet-sidebar')
 await mkdir(output, { recursive: true })
 const admin = await startAdmin()
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   await warmAdmin(browser, '/comms')
   for (const platform of ['ios', 'android']) {

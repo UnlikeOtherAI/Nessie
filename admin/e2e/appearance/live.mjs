@@ -1,6 +1,7 @@
 // Real API, PostgreSQL and production router; use an exclusive disposable database.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { startApi, stopProcess } from '../navigation/lib/servers.mjs'
 import { seedTeam, call } from '../navigation/lib/seed.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
@@ -16,7 +17,7 @@ try {
   const seed = await seedTeam(api)
   await call('/api/auth/me/navigation-sections', { token: seed.token, method: 'PATCH',
     body: { teamId: seed.team.id, order: [] } })
-  browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+  browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
   await warmAdmin(browser, '/settings/appearance')
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
   await context.addInitScript(token => localStorage.setItem('nessie.admin.token', token), seed.token)

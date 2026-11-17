@@ -1,4 +1,5 @@
 import { chromium } from 'playwright-core'
+import { composeShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { agents } from '../read-cache/menu-fixture.mjs'
 import { fixtureToken } from './server.mjs'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -47,6 +48,7 @@ export const openNativeCacheContext = async (profile, { viewport = { width: 1280
     headless: true, viewport, reducedMotion: 'reduce', locale: 'en-GB',
     args: ['--host-resolver-rules=MAP app.localhost 127.0.0.1'],
   })
+  await composeShellBoot(context)
   await context.addInitScript(({ token, agentIds, formFactor }) => {
     window.__nessieNativeShell = { platform: 'android', formFactor }
     window.ReactNativeWebView = { postMessage: () => undefined }

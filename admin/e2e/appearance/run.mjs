@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
 import { createAppearanceFixture } from './fixtures.mjs'
@@ -12,7 +13,7 @@ const output = resolve(process.env.APPEARANCE_EVIDENCE_DIR || join(homedir(), '.
 const baseline = process.env.APPEARANCE_BASELINE === '1'
 await mkdir(output, { recursive: true })
 const server = await startAdmin({ workspaceSources: true })
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   await warmAdmin(browser, '/settings/appearance')
   for (const width of [1280, 390]) {

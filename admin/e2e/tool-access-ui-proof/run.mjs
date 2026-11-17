@@ -1,4 +1,5 @@
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { mkdir } from 'node:fs/promises'
 
 import { resolveAdminPort } from '../../../scripts/dev-ports.mjs'
@@ -30,11 +31,11 @@ const beforeVerb = revoke ? 'Disable' : 'Enable'
 const afterVerb = revoke ? 'Enable' : 'Disable'
 const expectedBefore = revoke ? 'true' : 'false'
 const expectedAfter = revoke ? 'false' : 'true'
-const browser = await chromium.launch({
+const browser = withShellBoot(await chromium.launch({
   executablePath: process.env.UI_PROOF_CHROMIUM_PATH
     ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   headless: true,
-})
+}))
 
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })

@@ -21,6 +21,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 const adminRoot = resolve(import.meta.dirname, '..', '..')
 const shots = resolve(homedir(), '.nessie', 'testing', 'spreadsheets-ironcalc', 'spike-cd')
@@ -351,7 +352,7 @@ const main = async () => {
   let browser
   try {
     await waitFor(async () => (await fetch(url)).ok)
-    browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH?.trim() || undefined })
+    browser = withShellBoot(await chromium.launch({ executablePath: process.env.CHROMIUM_PATH?.trim() || undefined }))
     console.log('Spike C — render')
     await spikeRender(browser)
     console.log('Spike D — touch')

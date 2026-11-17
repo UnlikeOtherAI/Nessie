@@ -9,6 +9,7 @@ import { mkdir, rm } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { assertAdvertisedCoverage } from '../../../packages/site-agent-browser/e2e/capabilities/assert-advertised-coverage.mjs'
 import { inspectWithTransientRetry } from '../site-agent-clients/inspect.mjs'
 
@@ -524,7 +525,7 @@ const main = async () => {
   await rm(screenshots, { force: true, recursive: true })
   await mkdir(screenshots, { recursive: true })
   const server = await startAdmin()
-  const browser = await chromium.launch({ ...(chromiumPath ? { executablePath: chromiumPath } : {}), headless: true })
+  const browser = withShellBoot(await chromium.launch({ ...(chromiumPath ? { executablePath: chromiumPath } : {}), headless: true }))
   const fixture = createMailFixtures()
   try {
     await warmAdmin(browser, '/mail')

@@ -6,6 +6,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
 import { createCommsFixtures } from '../comms/fixtures.mjs'
@@ -253,7 +254,7 @@ const chatMailbox = async (browser, width) => {
 
 await mkdir(shots, { recursive: true })
 const server = await startAdmin()
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   for (const width of [1280, 390]) {
     await crm(browser, width)

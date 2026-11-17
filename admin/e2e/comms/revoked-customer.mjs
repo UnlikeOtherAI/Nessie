@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 import { contactCrmSchema } from './contact-crm.mjs'
 import { createCommsFixtures } from './fixtures.mjs'
@@ -20,9 +21,9 @@ const denied = (route) => route.fulfill({
 const run = async () => {
   await mkdir(shots, { recursive: true })
   const admin = await startAdmin()
-  const browser = await chromium.launch({
+  const browser = withShellBoot(await chromium.launch({
     headless: true, executablePath: process.env.CHROMIUM_PATH || undefined,
-  })
+  }))
   try {
     await warmAdmin(browser, '/comms')
     const fixture = createCommsFixtures()

@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { createCrmFixture } from './fixtures.mjs'
 import { strictClientsFixture, observeClientsPage, assertClientsProof } from '../comms/clients-proof.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
@@ -27,7 +28,7 @@ const settled = (editor) => editor.evaluate(async (node) => {
 const shots = process.env.CRM_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'clients-lifecycle', 'screenshots')
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   await warmAdmin(browser, '/comms/customers')
   for (const provider of ['deepcrm', 'hubspot']) for (const width of [1280, 390]) {

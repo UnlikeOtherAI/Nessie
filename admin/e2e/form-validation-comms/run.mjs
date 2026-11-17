@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 import { createOnboardingFixtures, verdicts } from '../mailbox-onboarding/fixtures.mjs'
 import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
@@ -16,7 +17,7 @@ const assert = (condition, message) => { if (!condition) throw new Error(message
 const run = async () => {
   await mkdir(output, { recursive: true })
   const admin = await startAdmin()
-  const browser = await chromium.launch({ ...(chromiumPath ? { executablePath: chromiumPath } : {}), headless: true })
+  const browser = withShellBoot(await chromium.launch({ ...(chromiumPath ? { executablePath: chromiumPath } : {}), headless: true }))
   try {
     for (const [device, width, height] of [['desktop', 1280, 900], ['mobile', 390, 844]]) {
       const fixture = createOnboardingFixtures()

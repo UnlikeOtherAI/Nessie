@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { ADMIN_URL, REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
@@ -36,8 +37,8 @@ const open = async (page, query) => {
   if (native) assert.equal(await page.evaluate(() => window.sessionWebMcpFixture.nativeAvailable), true)
 }
 try {
-  browser = await chromium.launch({ executablePath: chromiumPath(), headless: true,
-    args: native ? ['--enable-features=WebMCP,WebMCPTesting'] : [] })
+  browser = withShellBoot(await chromium.launch({ executablePath: chromiumPath(), headless: true,
+    args: native ? ['--enable-features=WebMCP,WebMCPTesting'] : [] }))
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
     const errors = []

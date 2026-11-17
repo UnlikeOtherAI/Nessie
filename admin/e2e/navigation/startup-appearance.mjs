@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from './lib/shell-boot-composer.mjs'
 import { MeResponseSchema } from '../../../packages/schemas/dist/identity.js'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
@@ -14,7 +15,7 @@ const output = join(homedir(), '.nessie/testing/startup-appearance')
 const evidence = process.env.STARTUP_APPEARANCE_EVIDENCE
 await mkdir(output, { recursive: true })
 const server = await startAdmin()
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const deferred = () => {
   let resolve
   const promise = new Promise((done) => { resolve = done })

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
 import { createCommsFixtures } from './fixtures.mjs'
 import { createCommsPage } from './page.mjs'
@@ -17,7 +18,7 @@ const unfolded = (page) => page.waitForFunction(() => {
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'ai-email')
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   for (const width of [1280, 390, 320]) {
     const fixture = createCommsFixtures()

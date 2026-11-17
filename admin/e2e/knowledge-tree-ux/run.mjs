@@ -2,6 +2,7 @@
 // Read-only browser audit of every Knowledge Tree root and folder in the local fixture.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 
 const { api, admin } = resolveDevPorts()
@@ -26,7 +27,7 @@ const spaces = [
   ...root.projects.map(({ projectName, space }) => ({ name: `Project: ${projectName}`, space })),
   ...root.shared.map((space) => ({ name: `Space: ${space.name}`, space })),
 ]
-const browser = await chromium.launch({ headless: true })
+const browser = withShellBoot(await chromium.launch({ headless: true }))
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 await page.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
 const treeRow = (id, selected = false) => page.locator('[data-knowledge-tree-pane]').last()

@@ -9,6 +9,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 import { startAdmin } from '../connected-mail/servers.mjs'
 import { walkChannelPage, shotChannelPage } from './meta-channel-page.mjs'
@@ -42,7 +43,7 @@ const pass = async (browser, viewport, locale, walk) => {
 const run = async () => {
   await mkdir(shots, { recursive: true })
   const admin = await startAdmin()
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+  const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
   try {
     for (const viewport of ['desktop', 'phone']) {
       await pass(browser, viewport, 'en-GB', async (h) => {

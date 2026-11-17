@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { settled } from '../deepcrm-tools/helpers.mjs'
@@ -15,7 +16,7 @@ const captureOnly = process.env.CRM_RECOVERY_CAPTURE_ONLY === '1'
 const output = resolve(process.env.CRM_RECOVERY_SHOTS_DIR ?? resolve(homedir(), '.nessie/testing/crm-recovery'))
 await mkdir(output, { recursive: true })
 const admin = await startAdmin()
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const evidence = []
 let activePage
 const headerAction = async (page, name) => {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { createMailFixtures } from './fixtures.mjs'
 import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 import { pngOf } from '../comms/attachment-fixtures.mjs'
@@ -94,7 +95,7 @@ const fixtureFor = (source) => {
 
 await mkdir(artifacts, { recursive: true })
 const server = await startAdmin()
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true })
+const browser = withShellBoot(await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true }))
 try {
   await warmAdmin(browser, '/mail')
   if (!process.argv.includes('--reply-all-only')) for (const source of ['gmail', 'mailbox']) for (const width of [1280, 390]) {

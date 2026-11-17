@@ -2,14 +2,15 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { createEmailAddressFixtures } from '../email-addresses/fixtures.mjs'
 import { adminUrl, FIRST_PAGE_TIMEOUT_MS, startAdmin } from '../connected-mail/servers.mjs'
 
 const screenshots = process.env.MAIL_SYNC_SETTINGS_SCREENSHOTS ?? resolve('..', 'e2e', 'screenshots', 'mail-sync-settings')
 await mkdir(screenshots, { recursive: true })
 const admin = await startAdmin()
-const browser = await chromium.launch({ headless: true,
-  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) })
+const browser = withShellBoot(await chromium.launch({ headless: true,
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) }))
 try {
   for (const width of [1280, 390]) {
     const fixture = createEmailAddressFixtures()

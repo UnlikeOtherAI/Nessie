@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { ADMIN_URL, chromiumPath } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { installApi } from './api.mjs'
@@ -14,8 +15,8 @@ process.env.VITE_PRODUCT_ANALYTICS_ENDPOINT = endpoint
 const output = resolve(process.env.PRODUCT_USAGE_SCREENSHOTS ?? resolve(homedir(), '.nessie', 'testing', 'product-usage', 'screenshots'), before ? 'before' : 'after')
 await mkdir(output, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
-const browser = await chromium.launch({ executablePath: chromiumPath(), headless: true,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+const browser = withShellBoot(await chromium.launch({ executablePath: chromiumPath(), headless: true,
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }))
 const results = []
 try {
   for (const theme of ['nessie', 'midnight']) for (const [device, width, height] of [['desktop', 1280, 900], ['phone', 390, 844]]) {

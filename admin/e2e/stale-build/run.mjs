@@ -8,6 +8,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 process.env.NAV_E2E_ADMIN_MODE = 'preview'
 const { ADMIN_URL, chromiumPath } = await import('../navigation/lib/config.mjs')
@@ -52,7 +53,7 @@ const openInbox = async (browser, missing) => {
 const run = async () => {
   await mkdir(shots, { recursive: true })
   const admin = await startAdmin({ reuseExisting: false })
-  const browser = await chromium.launch({ headless: true, executablePath: chromiumPath() })
+  const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: chromiumPath() }))
   try {
     // The deploy removed the old chunk; the reload lands on the current build.
     const recovered = await openInbox(browser, (request) => request === 1)

@@ -5,6 +5,7 @@ import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
@@ -22,7 +23,7 @@ const receipts = []
 try {
   await server.listen()
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true })
+  browser = withShellBoot(await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true }))
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' })
     activePage = page

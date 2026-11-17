@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from './lib/shell-boot-composer.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
 import { createProjectShortcutFixtures, ids, otherTeam } from './project-shortcut-fixtures.mjs'
@@ -10,7 +11,7 @@ if (!output) throw Error('Set PROJECT_SHORTCUT_EVIDENCE outside the checkout')
 await mkdir(output, { recursive: true })
 const before = process.env.PROJECT_SHORTCUT_BASELINE === '1'
 const server = await startAdmin({ workspaceSources: process.env.PROJECT_SHORTCUT_REUSE_SERVER !== '1' })
-const browser = await chromium.launch({ headless: true })
+const browser = withShellBoot(await chromium.launch({ headless: true }))
 try {
   await warmAdmin(browser, `/projects/${ids.project}/settings`)
   for (const device of ['desktop', 'tablet', 'phone', 'native-phone', 'native-android']

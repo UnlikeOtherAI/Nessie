@@ -23,6 +23,7 @@ import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { ADMIN_PORT, ADMIN_URL, REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
@@ -490,8 +491,8 @@ const only = process.env.TENANT_ORG_ADDRESS_ONLY?.split(',').map((name) => name.
 const admin = await startAdmin()
 // Headless shell treats every tab as focused. Full Chromium with focus
 // emulation disabled exercises the real foreground/background boundary.
-const browser = await chromium.launch({ headless: true, channel: 'chromium',
-  ...(chromiumPath() ? { executablePath: chromiumPath() } : {}) })
+const browser = withShellBoot(await chromium.launch({ headless: true, channel: 'chromium',
+  ...(chromiumPath() ? { executablePath: chromiumPath() } : {}) }))
 let failed = 0
 try {
   for (const viewportName of Object.keys(VIEWPORTS)) {

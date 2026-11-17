@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 const origin = process.env.DEBUG_LOGIN_ADMIN_URL || 'http://localhost:5575'
 const canonicalOrigin = process.env.DEBUG_LOGIN_CANONICAL_ORIGIN || origin
 const expectCanonicalRejection = process.env.DEBUG_LOGIN_EXPECT_CANONICAL_REJECTION === '1'
@@ -18,8 +19,8 @@ const me = { auth: { autoRedirectToSso: false, providerId: 'uoa', providerType: 
 const jwt = sid => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({ sid,
   sub: ids.user, org: ids.org, project: ids.project, team: ids.team, roles: ['owner'],
   iat: Math.floor(Date.now()/1000), exp: Math.floor(Date.now()/1000)+3600 })).toString('base64url')}.fixture`
-const browser = await chromium.launch({ headless: true,
-  executablePath: process.env.CHROMIUM_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' })
+const browser = withShellBoot(await chromium.launch({ headless: true,
+  executablePath: process.env.CHROMIUM_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' }))
 await mkdir(shots, { recursive: true })
 let serial = 0
 const grants = new Map()

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { createCommsFixtures } from '../comms/fixtures.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { clientImportFixture } from '../comms/client-import-fixture.mjs'
@@ -49,7 +50,7 @@ const fixture = (empty = false, mode = 'ready') => {
 await mkdir(output, { recursive: true })
 console.log(`CRM storage: starting ${before ? 'base' : 'final'} at ${sourceRevision}`)
 const server = await startAdmin()
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const evidence = []
 try {
   await warmAdmin(browser, '/comms/crm-settings')

@@ -4,6 +4,7 @@ import { mkdir, writeFile, appendFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 const side = process.env.CRM_REVIEW_SIDE === 'before' ? 'before' : 'after'
 const dir = process.env.CRM_FINAL_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'crm-final', side)
@@ -21,7 +22,7 @@ const admin = await startAdmin()
 try {
   const html = await fetch(adminUrl).then(response => response.text())
   assert(html.includes('@vite/client'))
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+  const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
   try { await warmAdmin(browser, '/comms/businesses') } finally { await browser.close() }
   for (const name of ['hours-readback', 'setup-review', 'mapping-errors', 'create-recovery']) {
     const code = await new Promise((resolve, reject) => {

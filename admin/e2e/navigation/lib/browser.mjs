@@ -8,13 +8,13 @@
 // with an aborted load, and the next case's goto inherits it.
 import { chromium } from 'playwright-core'
 import { VIEWPORTS, chromiumPath, headed } from './config.mjs'
-import { composeShellBootInEveryContext } from './shell-boot-composer.mjs'
+import { withShellBoot } from './shell-boot-composer.mjs'
 
 export const launchBrowser = async () => {
   const executablePath = chromiumPath()
   try {
     // A fixture that answers the shell's reads one by one still gets one boot answer.
-    return composeShellBootInEveryContext(await chromium.launch({
+    return withShellBoot(await chromium.launch({
       ...(executablePath ? { executablePath } : {}),
       headless: !headed(),
     }))

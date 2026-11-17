@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 import { ADMIN_URL, REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -9,7 +10,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 const directory = process.env.AGENT_STORE_SHOTS_DIR?.trim()
   || resolve(REPO_ROOT, 'e2e/screenshots/owned-catalog')
 const admin = await startAdmin()
-const browser = await chromium.launch({ headless: true, executablePath: chromiumPath() })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: chromiumPath() }))
 const results = []
 const failures = []
 let activePage

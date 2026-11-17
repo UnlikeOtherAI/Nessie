@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 
 // Start api/test/sms-api-fixture.ts --serve with SMS_API_FIXTURE_UNCONFIGURED=1 and the ordinary Vite
@@ -18,7 +19,7 @@ await mkdir(artifacts, { recursive: true })
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 const SETTINGS = ['TWILIO_ACCOUNT_SID', 'TWILIO_API_KEY_SID', 'TWILIO_API_KEY_SECRET', 'TWILIO_AUTH_TOKEN',
   'NESSIE_SMS_PUBLIC_ORIGIN']
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const results = [], errors = [], smsRequests = []
 let completed = false
 const openContext = async (token, width) => {

@@ -16,15 +16,17 @@ is a failed start: the client does not read `/api/auth/me` instead.
 A browser fixture therefore has to answer boot. One that answers the shell's
 reads one by one gets the server's composition from its own answers:
 `admin/e2e/navigation/lib/shell-boot-composer.mjs`, installed on every context
-`launchBrowser` opens. It asks the fixture for `/api/auth/me` and the five
+`launchBrowser` opens and on every browser a suite launches for itself
+(`withShellBoot(await chromium.launch(…))`, or `composeShellBoot(context)` for a
+persistent context). It asks the fixture for `/api/auth/me` and the five
 member endpoints, takes `shellBootFixture`'s value for a member the fixture does
 not answer, refuses in boot what the fixture refuses, and applies the server's
 billing hold. It never replaces an answer: a fixture or a real API that answers
-boot, with data or with a refusal, is passed through. Two kinds of fixture are
-outside it and answer boot themselves with `shellBootFixture`: one that stubs
-the API client inside the page (its member answers never reach `fetch`; see
-`e2e/agent-setup/fixture-server.ts`), and a suite that launches Chromium without
-`launchBrowser`, which calls `composeShellBoot(context)`.
+boot, with data or with a refusal, is passed through. A fixture that replaces
+`fetch` inside the page and answers every address itself never reaches it, so it
+answers boot with `shellBootFixture` beside its `/api/auth/me` answer (see
+`e2e/agent-setup/fixture-server.ts`, which also passes the organisation its
+API-client stub holds). A new suite launches through `launchBrowser`.
 
 When payment access is held, boot still returns `me`, `organization` and
 `billingAccess`. It omits `themes`, `tenantTeam` and `siteAgentPilot`, with each

@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { startAdmin } from '../connected-mail/servers.mjs'
 import { createHarness } from '../comms/meta-harness.mjs'
 import { walkInbox, walkReader, walkComposer } from '../comms/meta-inbox.mjs'
@@ -14,7 +15,7 @@ const copy = JSON.parse(await readFile(new URL('../../src/i18n/locales/en-GB/com
 const shots = join(process.env.SMS_SHOTS_DIR ?? join(homedir(), '.nessie/testing/clients-sms-admin'), 'providers')
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 const results = []
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 let completed = false

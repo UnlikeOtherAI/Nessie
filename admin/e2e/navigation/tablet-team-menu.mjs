@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from './lib/shell-boot-composer.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
 import { createTabletNavigationFixtures } from './tablet-sidebar-fixtures.mjs'
@@ -11,7 +12,7 @@ const baseline = process.env.TABLET_TEAM_MENU_BASELINE === '1'
 const output = join(homedir(), '.nessie', 'testing', 'tablet-team-menu')
 await mkdir(output, { recursive: true })
 const server = await startAdmin({ workspaceSources: true })
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 
 const createFixture = () => {
   const base = createTabletNavigationFixtures()

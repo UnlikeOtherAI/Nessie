@@ -27,6 +27,7 @@ import { pathToFileURL } from 'node:url'
 import { buildNessieResourcePath, detectSecrets, redactDetectedSecrets } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 import { ADMIN_URL, REPO_ROOT, chromiumPath, databaseUrl } from '../navigation/lib/config.mjs'
 import { call, seedTeam } from '../navigation/lib/seed.mjs'
@@ -276,7 +277,7 @@ const main = async () => {
     const seeded = await seedTeam(apiServer)
     const agent = await seedAgent({ prisma, token: seeded.token })
 
-    browser = await chromium.launch({ executablePath: chromiumPath(), headless: true })
+    browser = withShellBoot(await chromium.launch({ executablePath: chromiumPath(), headless: true }))
     const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width: 1280 } })
     await context.addInitScript(([key, value]) => { window.localStorage.setItem(key, value) }, ['nessie.admin.token', seeded.token])
     const viewer = await context.newPage()

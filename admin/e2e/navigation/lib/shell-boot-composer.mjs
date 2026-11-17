@@ -100,7 +100,7 @@ const SCRIPT = `(${compose.toString()})(${JSON.stringify(HELD)}, ${shellBootFixt
 export const composeShellBoot = async (context) => { await context.addInitScript({ content: SCRIPT }) }
 
 /** Every context this browser opens composes boot for a fixture that does not answer it. */
-export const composeShellBootInEveryContext = (browser) => {
+export const withShellBoot = (browser) => {
   const newContext = browser.newContext.bind(browser)
   browser.newContext = async (options) => {
     const context = await newContext(options)

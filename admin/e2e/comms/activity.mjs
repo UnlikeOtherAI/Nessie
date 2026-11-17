@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 
 import { createClientsActivityFixture } from '../../../api/test/support/clients-activity-fixture.ts'
 import { startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
@@ -32,7 +33,7 @@ const run = async () => {
     const origin = await app.listen({ host: '127.0.0.1', port: 0 })
     assert((await fetch(`${origin}/health`)).ok, 'activity test API did not start')
     admin = await startAdmin()
-    browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+    browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
     await warmAdmin(browser, `/comms/conversations/${metaIds.dana}`)
     for (const [viewport, size] of Object.entries({
       desktop: { width: 1280, height: 800 }, phone: { width: 390, height: 844 },

@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../../../navigation/lib/shell-boot-composer.mjs'
 import { startReceiptAuditServer } from './server.mjs'
 
 // Opt-in evidence collector. No package command or CI wiring; known findings
@@ -12,8 +13,8 @@ if (!output) throw new Error('Set FINANCE_EVIDENCE_DIR outside the checkout')
 await mkdir(output, { recursive: true })
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 const server = await startReceiptAuditServer()
-const browser = await chromium.launch({ headless: true,
-  executablePath: process.env.CHROMIUM_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe' })
+const browser = withShellBoot(await chromium.launch({ headless: true,
+  executablePath: process.env.CHROMIUM_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe' }))
 const results = []
 const errors = []
 const origin = 'http://127.0.0.1:6531'

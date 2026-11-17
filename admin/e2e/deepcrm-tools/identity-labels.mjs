@@ -2,13 +2,14 @@ import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {chromium} from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import {startAdmin} from '../connected-mail/servers.mjs'
 import {openScenario,VIEWPORTS,assertNoSidewaysScroll} from './helpers.mjs'
 
 const artifacts=resolve(process.env.NESSIE_IDENTITY_READER_ARTIFACTS_DIR||'e2e/screenshots/deepcrm-identity-labels')
 await mkdir(artifacts,{recursive:true})
 const server=await startAdmin()
-const browser=await chromium.launch({headless:true})
+const browser=withShellBoot(await chromium.launch({headless:true}))
 try {
   for(const viewport of VIEWPORTS) {
     const {page,close}=await openScenario(browser,viewport,'scenario=approvals&viewer=admin&labels=unavailable')

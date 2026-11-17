@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve, relative, isAbsolute } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
 
 // Root supplies its serial-lane fixture server. No install/server/browser work
@@ -16,8 +17,8 @@ const relation = relative(REPO_ROOT, output)
 assert.ok(relation && (relation.startsWith('..') || isAbsolute(relation)), 'Evidence must be outside the checkout')
 const native = process.env.SITE_AGENT_NATIVE_WEBMCP === '1'
 await mkdir(output, { recursive: true })
-const browser = await chromium.launch({ executablePath: chromiumPath(), headless: true,
-  args: native ? ['--enable-features=WebMCP,WebMCPTesting'] : [] })
+const browser = withShellBoot(await chromium.launch({ executablePath: chromiumPath(), headless: true,
+  args: native ? ['--enable-features=WebMCP,WebMCPTesting'] : [] }))
 const flows = []
 const invoke = (page, operation, override) => page.evaluate(async ({ operation, override }) => {
   const bridge = window.sessionWebMcpFixture

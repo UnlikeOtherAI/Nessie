@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { createServicesFixtures, svcIds, NOW } from '../clients-services/fixtures.mjs'
 import { createProfileFixture } from './profile-fixture.mjs'
@@ -158,7 +159,7 @@ const walk = async (browser, width) => {
 }
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   await warmAdmin(browser, '/comms/accounts')
   for (const width of [1280, 390]) await walk(browser, width)

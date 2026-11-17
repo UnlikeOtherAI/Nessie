@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
+import { withShellBoot } from '../navigation/lib/shell-boot-composer.mjs'
 import { exampleCustomTheme, ThemeSettingsSchema } from '@nessie/schemas/custom-theme'
 import { createCommsPage } from '../comms/browser-context.mjs'
 import { createProjectIconsFixture } from './project-icons-fixture.mjs'
@@ -51,7 +52,7 @@ const changeProjectEmoji = async (page, selectProject, fixture) => {
 }
 await mkdir(output, { recursive: true })
 const server = await startAdmin({ workspaceSources: true })
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const browser = withShellBoot(await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined }))
 try {
   await warmAdmin(browser, '/settings/appearance')
   for (const width of process.env.PROJECT_ICONS_NATIVE_ONLY === '1' ? [] : [1280, 390]) {
