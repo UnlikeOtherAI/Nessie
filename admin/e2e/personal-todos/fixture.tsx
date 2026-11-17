@@ -212,8 +212,9 @@ const newTodo = (body: Record<string, unknown>): Todo => {
 const hostedModel = { displayName: 'Fixture model', model: 'fixture-model', provider: 'openai',
   providerDisplayName: 'OpenAI', source: 'ledger' }
 
+// About shows the selected model from the page read; the catalogue loads only when the picker opens.
 const pageMembers = () => ({ documents: { space: null, coreDocuments: [] },
-  funding: { current: null, version: null, canRevoke: false, options: [] } })
+  funding: { current: null, displayModel: hostedModel, version: null, canRevoke: false, options: [] } })
 const client = {
   get: async (path: string) => {
     requests.push(`GET ${path}`)
