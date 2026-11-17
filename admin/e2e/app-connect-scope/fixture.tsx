@@ -154,8 +154,7 @@ const builtinCard: AppSetupCardPresenter = {
   candidates: [{
     authMethod: 'oauth2', capabilityCount: null, catalogEntryId: '14141414-1414-4141-8141-141414141414',
     displayName: 'Gmail', iconUrl: null, trust: 'made', trustLevel: 'nessie',
-    shortDescription: 'Lets the agents you talk to search and read your Gmail, write drafts and organise '
-      + 'messages. Nessie asks you before anything is sent.',
+    shortDescription: 'Your agents search, read and draft your Gmail. Nessie asks before anything is sent.',
     integrationPath: '/admin/apps/integrations/google-workspace',
   }],
 }

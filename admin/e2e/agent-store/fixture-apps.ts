@@ -81,8 +81,7 @@ const googleConnected = new URLSearchParams(location.search).get('viewer') === '
 const gmail = app(301, 'communication', 'Gmail', {
   appSource: 'nessie', classification: 'nessie_made', distribution: 'builtin', trustLevel: 'nessie',
   integrationPath: '/admin/apps/integrations/google-workspace', toolCount: null, vendor: 'Google',
-  shortDescription: 'Lets the agents you talk to search and read your Gmail, write drafts and organise '
-    + 'messages. Nessie asks you before anything is sent.',
+  shortDescription: 'Your agents search, read and draft your Gmail. Nessie asks before anything is sent.',
   ...(googleConnected ? { connectionCount: 1, state: 'connected' } : {}),
 })
 
