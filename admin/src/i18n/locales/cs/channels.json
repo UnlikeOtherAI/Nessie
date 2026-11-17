@@ -656,7 +656,9 @@
         "oauth_no_organisation": "Ve službě {{app}} nebyla vybrána žádná organizace.",
         "oauth_probe_failed": "Přihlášení proběhlo, ale {{app}} nemohla ověřit připojení. Zkontrolujte nastavení účtu a oprávnění u poskytovatele a zkuste to znovu."
       },
-      "continueToSignIn": "Pokračovat k přihlášení do služby {{name}}"
+      "continueToSignIn": "Pokračovat k přihlášení do služby {{name}}",
+      "needsKeyDetail": "Služba {{app}} potřebuje klíč API. Zadejte ho níže; Nessie ho před uložením ověří.",
+      "needsKeyAndAddressDetail": "Služba {{app}} potřebuje svou adresu a klíč API. Zadejte je níže; Nessie je před uložením ověří."
     },
     "restrictedWithheld": "Tato odpověď vychází ze zdrojů, ke kterým nemáte přístup, proto se nezobrazuje.",
     "restrictedShared": "Tato odpověď využila zdroje, které nejsou dostupné všem čtenářům tohoto kanálu.",

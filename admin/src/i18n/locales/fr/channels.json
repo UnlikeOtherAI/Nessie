@@ -654,7 +654,9 @@
         "oauth_no_organisation": "Aucune organisation n’a été choisie dans {{app}}.",
         "oauth_probe_failed": "La connexion au compte est terminée, mais {{app}} n’a pas pu vérifier l’accès. Vérifiez la configuration et les autorisations du compte auprès du fournisseur, puis réessayez."
       },
-      "continueToSignIn": "Continuer vers la connexion à {{name}}"
+      "continueToSignIn": "Continuer vers la connexion à {{name}}",
+      "needsKeyDetail": "{{app}} a besoin d’une clé API. Saisissez-la ci-dessous ; Nessie la vérifie avant de l’enregistrer.",
+      "needsKeyAndAddressDetail": "{{app}} a besoin de son adresse et d’une clé API. Saisissez-les ci-dessous ; Nessie les vérifie avant de les enregistrer."
     },
     "restrictedWithheld": "Cette réponse utilise des sources auxquelles vous n’avez pas accès ; elle n’est donc pas affichée.",
     "restrictedShared": "Cette réponse utilise des sources qui ne sont pas accessibles à tous les membres de ce canal.",

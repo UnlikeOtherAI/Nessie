@@ -191,6 +191,9 @@ export const AppSetupCardView = ({
   const detail = card.detail || (card.status === 'offered'
     ? t('child.appSetup.offeredDetail', { name: card.agent.name, scope: card.scope?.label ?? t('child.appSetup.noScope') })
     : card.status === 'expired' ? t('child.appSetup.expiredDetail')
+      // Waiting for the person: say what the form below asks for, not that something is updating.
+      : card.status === 'needs_secret' ? t(selectedApp?.connectionFields?.length
+        ? 'child.appSetup.needsKeyAndAddressDetail' : 'child.appSetup.needsKeyDetail', { app })
       : card.status === 'needs_client' ? t('child.appSetup.needsOwnAppDetail', { app })
         : card.status === 'failed' && failure === 'oauth_probe_failed' ? null
           : card.status === 'failed' && failure ? t('child.appSetup.failedFixableDetail')

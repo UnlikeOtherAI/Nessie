@@ -654,7 +654,9 @@
         "oauth_no_organisation": "No se eligió ninguna organización en {{app}}.",
         "oauth_probe_failed": "Se completó el inicio de sesión, pero {{app}} no pudo verificar la conexión. Revisa la configuración y los permisos de la cuenta con el proveedor y vuelve a intentarlo."
       },
-      "continueToSignIn": "Continuar al inicio de sesión de {{name}}"
+      "continueToSignIn": "Continuar al inicio de sesión de {{name}}",
+      "needsKeyDetail": "{{app}} necesita una clave de API. Escríbela abajo; Nessie la comprueba antes de guardarla.",
+      "needsKeyAndAddressDetail": "{{app}} necesita su dirección y una clave de API. Escríbelas abajo; Nessie las comprueba antes de guardarlas."
     },
     "restrictedWithheld": "Esta respuesta usó fuentes a las que no tienes acceso, por lo que no se muestra.",
     "restrictedShared": "Esta respuesta usó fuentes que no están disponibles para todas las personas que leen este canal.",
