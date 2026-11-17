@@ -81,3 +81,53 @@ export const closeExpiredRunInvocation = async (tx: Prisma.TransactionClient, in
     WHERE id = ${input.id} AND root_run_id = ${input.rootRunId}::uuid AND run_id = ${input.runId}::uuid
       AND state = 'reserved' AND (reconcile_after IS NULL OR reconcile_after <= now())`)
 }
+
+/**
+ * The closures that mean an invocation's owner is gone rather than that a live
+ * execution observed an unknown outcome: its lease lapsed (the worker died or was
+ * replaced), or a successor took the run over and adopted what it left. Both keep
+ * their conservative liability; neither stops the run that carries on.
+ */
+export const ABANDONED_INVOCATION_REASONS = ['owner_lease_expired', 'execution_abandoned'] as const
+
+type AdoptedReservation = Amount & { invocationId: string }
+
+/**
+ * A takeover adopts every unknown outcome its predecessor executions left on this
+ * physical run: a missing receipt (local attempts and legacy reservations carry
+ * none) is written closed, and an unknown its predecessor settled is marked adopted.
+ * The reserved amounts stay as liability. A receipt in any other state, or one that
+ * belongs to another run or root, is inconsistent evidence and is left as it is.
+ */
+export const adoptAbandonedRunInvocations = async (tx: Prisma.TransactionClient, input: {
+  rootRunId: string; runId: string; executorToken: string; reservations: AdoptedReservation[]
+}): Promise<void> => {
+  for (const reservation of input.reservations) {
+    await tx.$executeRaw(Prisma.sql`
+      INSERT INTO run_invocations (id, root_run_id, run_id, executor_token, kind, state,
+        reserved_tokens, reserved_calls, reserved_tool_calls, reserved_active_ms, orchestration,
+        closed_reason, settled_at)
+      VALUES (${reservation.invocationId}, ${input.rootRunId}::uuid, ${input.runId}::uuid, NULL,
+        ${reservation.calls ? 'inference' : 'tool'}, 'closed_unknown',
+        ${reservation.unboundedTokens ? null : reservation.tokens}::bigint, ${reservation.calls},
+        ${reservation.toolCalls}, ${reservation.unboundedActiveMs ? null : reservation.activeMs}::bigint,
+        ${Boolean(reservation.orchestration)}, 'execution_abandoned', now())
+      ON CONFLICT (id) DO UPDATE SET closed_reason = 'execution_abandoned', updated_at = now()
+      WHERE run_invocations.root_run_id = EXCLUDED.root_run_id AND run_invocations.run_id = EXCLUDED.run_id
+        AND run_invocations.state = 'closed_unknown'
+        AND run_invocations.closed_reason IS DISTINCT FROM 'owner_lease_expired'
+        AND run_invocations.executor_token IS DISTINCT FROM ${input.executorToken}::uuid`)
+  }
+}
+
+/** The unknown reservations of a root whose owner is gone; every other unknown still blocks spending. */
+export const abandonedRunInvocationIds = async (tx: Prisma.TransactionClient, input: {
+  rootRunId: string; ids: string[]
+}): Promise<Set<string>> => {
+  if (!input.ids.length) return new Set()
+  const rows = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
+    SELECT id FROM run_invocations WHERE root_run_id = ${input.rootRunId}::uuid
+      AND id IN (${Prisma.join(input.ids)}) AND state = 'closed_unknown'
+      AND closed_reason IN (${Prisma.join([...ABANDONED_INVOCATION_REASONS])})`)
+  return new Set(rows.map(row => row.id))
+}

@@ -11,8 +11,12 @@ import { TypePanel } from './appearance/TypePanel'
 import { TabBar } from '../../components/primitives/TabBar'
 import { useTabParam } from '../../navigation/useTabParam'
 import { SectionsPanel } from './appearance/SectionsPanel'
+import { AgentPortraitsSettings } from '../../components/features/agent-portraits/AgentPortraitsSettings'
 
-const TABS = ['colours', 'sections', 'styles'] as const
+// Agent portraits is the one tab that is the team's rather than the person's:
+// how the team's agents look, chosen by its organisation's owners and admins
+// and read by everybody else (docs/standards/scoped-settings.md).
+const TABS = ['colours', 'sections', 'styles', 'portraits'] as const
 
 export const AppearancePage = () => {
   const { t } = useTranslation('settings')
@@ -33,6 +37,7 @@ export const AppearancePage = () => {
           {tab === 'colours' ? <ColoursPanel key={context} onUpload={canUpload ? () => setUploadOpen(true) : undefined} /> : null}
           {tab === 'sections' ? <SectionsPanel key={context} /> : null}
           {tab === 'styles' ? <div className="settings-content-stack"><NavigationStylePanel /><TypePanel /><AppIconPanel /></div> : null}
+          {tab === 'portraits' ? <AgentPortraitsSettings key={context} /> : null}
         </div>
       </div>
       {uploadOpen && settings ? <UploadThemeDialog open onClose={() => setUploadOpen(false)}

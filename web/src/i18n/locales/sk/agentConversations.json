@@ -46,6 +46,22 @@
       "V súkromnom kanáli alebo skupinovej konverzácii môžu byť v behu cudzie súkromné slová. Agent ich potom ponechá tam, kde boli napísané, a vyššie uvedené neplatí."
     ]
   },
+  "direct": {
+    "title": "Pracujte so zdieľaným agentom sami",
+    "intro": "Vaša vlastná konverzácia so zdieľaným agentom, ktorú otvoríte tlačidlom <strong>Otvoriť konverzáciu</strong> na jeho stránke, je súkromná. Agent v nej smie používať to, čo smiete používať vy, ak všetko súkromné, čo tam čítal, pochádza od vás.",
+    "items": [
+      "<strong>Výskum.</strong> Z toho, čo ste napísali, môže spustiť výskum, ak smie výskum robiť. Správu si prečítajú iba ľudia, ktorí smú čítať to, z čoho výskum vychádzal.",
+      "<strong>Záznamy klientov.</strong> Ak smie používať záznamy klientov, číta ich ako vy a môže vám uložiť sledovanie záznamu. Záznam zmení, iba keď ste o presne túto zmenu požiadali.",
+      "<strong>Dokumenty, tikety a ďalšie kroky.</strong> Keď o to požiadate presne, môže okomentovať dokument, vytvoriť alebo upraviť tiket, pridať ďalší krok pri klientovi alebo pripraviť správy v Odchádzajúcich."
+    ],
+    "notes": [
+      "To, čo tam agent napíše, je vaše, kým to nezdieľate. Koncept alebo správu vytvorenú z vašej konverzácie čítate vy, nie zvyšok tímu.",
+      "E-mail odtiaľ neodosiela. Odošlite ho sami alebo o to požiadajte agenta v konverzácii projektu.",
+      "Prehliadač tímu odtiaľ nepoužíva.",
+      "Plán, ktorý tam vytvorí, hlási výsledok späť do tej konverzácie.",
+      "V súkromnom kanáli alebo skupinovej konverzácii môžu byť v behu cudzie súkromné slová. Agent ich potom ponechá tam, kde boli napísané, a vyššie uvedené neplatí."
+    ]
+  },
   "watch": {
     "title": "Sledujte, ako pracuje",
     "text": "Kým agent pracuje, na konci konverzácie sa zobrazuje bublina s jeho menom a jeho posledným krokom úvahy. Kliknutím ju otvoríte a uvidíte proces uvažovania: každý krok, nástroj a výsledok doteraz. Stránka agenta zobrazuje to isté v časti <strong>Aktivita</strong> → <strong>Práve teraz</strong>.",

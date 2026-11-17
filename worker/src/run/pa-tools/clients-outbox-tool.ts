@@ -17,7 +17,7 @@ import type { ZodError } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import {
-  consumeCrmWriteDisclosure, teamAudienceBeyond, teamAudienceRefusal,
+  consumeCrmWriteDisclosure, teamAudienceBeyondTeamReadable, teamAudienceRefusal,
 } from '../execute/crm-write-disclosure.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { agentClientChannels, channelName, chooseAgentChannel, stampClientsRead } from './clients-conversations.js'
@@ -59,10 +59,12 @@ const scopeOf = (context: BuiltinToolRuntimeContext) => ({
 /**
  * An Outbox item has no disclosure basis: every member of its channel's team
  * reads it, and a customer once it is sent. So everything the run read must
- * be the team's to read (`teamAudienceBeyond`). A person's scope, a project's,
- * a restricted message or a document refuses, attended or not, whoever the
- * agent is: no permit releases it. A private conversation's own words are
- * the one exception: after a shared agent read them, a prepare or revise
+ * be the team's to read (`teamAudienceBeyondTeamReadable`). A public project,
+ * a public channel and a team-readable agent of the team are: every member
+ * of the team may read them. A person's scope, a protected project's, a
+ * restricted conversation or a private agent's material refuses, attended or
+ * not, whoever the agent is: no permit releases it. A private
+ * conversation's own words are the one exception: after a shared agent read them, a prepare or revise
  * needs the exact-request permit the run authorizer mints only when the live
  * person asking wrote every private source and asked for exactly this
  * (`crm-write-disclosure.ts`); it is consumed here, once, against this exact
@@ -74,7 +76,7 @@ export const assertOutboxSourcesShareable = async (
 ): Promise<void> => {
   const sources = context.consumedSources
   if (!sources) throw new Error('This run keeps no record of what it read, so nothing was prepared.')
-  const { blocking } = teamAudienceBeyond(sources, {
+  const { blocking } = await teamAudienceBeyondTeamReadable(context.prisma, sources, {
     organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) })
   if (blocking.length > 0) throw new Error(teamAudienceRefusal(blocking, 'the Outbox', 'nothing was prepared'))
   if (context.agentKind !== 'shared' || sources.privateConversationSources().length === 0) return

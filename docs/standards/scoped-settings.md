@@ -59,7 +59,10 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   on one page, with no choice of whose to show. A page that also has a
   person's own level is still one page: Security shows a person's keys,
   programs and devices to everybody and adds the organisation's parts for its
-  administrators, with no personal and organisation copies to switch between. Whoever may change a level changes
+  administrators, with no personal and organisation copies to switch between.
+  Appearance does the same for the agent portrait style: its Agent portraits
+  tab is the working team's style and, for an owner or admin, the
+  organisation's under it. Whoever may change a level changes
   it in place; anybody else reads what is in force and is told whom to ask
   (`AdministratorContact`: the owners and admins among the people the viewer
   already sees, `useAdministratorContacts`, and the role alone when none is in
@@ -140,6 +143,14 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   admin would be refused a setting the route lets them change. A doorway into
   such a setting follows the same answer: without the standing it is greyed
   and says who holds it.
+
+- **A fixed team fact may live here without being editable here.** A team's
+  interface (`team.interface`, `work` or `family`) is a team-scope row written
+  once, when the team is created, by `writeTeamInterface`
+  (`@nessie/team-admin` `team-interface.ts`) and read by `readTeamInterface`.
+  `writeScopedSetting` and `PUT /api/settings/scoped/:key` both refuse the key
+  at every scope, so no organisation or personal row exists and the team's row
+  is the whole cascade's answer; no row means `work`.
 
 - **A write is audited, never the value.** `PUT /api/settings/scoped/:key`
   (`api/src/routes/scoped-settings.ts`) emits `setting.scoped.written` with

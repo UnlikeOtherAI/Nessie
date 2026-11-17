@@ -29,6 +29,7 @@ export const appKeys = {
     installed?: boolean
     offset?: number
     query?: string
+    vouched?: boolean
   }) =>
     [
       ...appsRoot,
@@ -37,5 +38,6 @@ export const appKeys = {
       filters.category ?? null,
       filters.installed === true,
       filters.offset ?? 0,
+      filters.vouched === true,
     ] as const,
 }

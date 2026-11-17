@@ -56,6 +56,18 @@ try {
       assert.equal(await card.getAttribute('href'), `/admin/apps/${slug}`)
       await card.getByTitle('Verified by Nessie', { exact: true }).waitFor()
     }
+    // Apps Nessie made with no Integrations card come from the store, as the store's own cards.
+    const moreApps = page.getByTestId('integrations-more-apps')
+    await moreApps.waitFor()
+    await page.getByRole('heading', { name: 'More apps Nessie made or reviewed', exact: true }).waitFor()
+    assert.deepEqual(await moreApps.getByTestId('app-card-open').allInnerTexts(),
+      ['Brave Search', 'DeepCRM', 'Discord', 'Xero'])
+    assert.equal(await moreApps.getByTestId('app-card-open').nth(3).getAttribute('href'), '/admin/apps/xero')
+    assert.equal(await moreApps.getByRole('button', { name: /^Made by Nessie/ }).count(), 4)
+    assert.equal(await moreApps.getByRole('button', { name: /^Built into Nessie/ }).count(), 0)
+    assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
+      .filter((call) => call.path.startsWith('/api/apps?')).map((call) => call.path).join()), '/api/apps?vouched=true')
+    await page.waitForTimeout(300)
     await capture(page, `verified-connectors-${width}`)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
     for (const connector of ['odoo', 'google-analytics']) {
@@ -77,6 +89,8 @@ try {
     assert.equal(await page.getByRole('button', { name: 'Connect GitHub', exact: true }).count(), 1)
     assert.equal(await page.getByRole('button', { name: 'Connect RepoReader fixture', exact: true }).count(), 0)
     assert.equal((await otherApps.innerText()).trim(), 'Third-party apps that might help us get there')
+    // "For {agent} · {scope}" already says it; the offered card adds no sentence repeating it.
+    assert.equal(await page.getByText('stays visible before you connect', { exact: false }).count(), 0)
     // The link is smaller than the card's text, measured as drawn.
     const [linkSize, bodySize] = await otherApps.evaluate((button) => [
       parseFloat(getComputedStyle(button.firstElementChild ?? button).fontSize),
@@ -93,12 +107,20 @@ try {
     await openIntegration.waitFor()
     assert.equal((await openIntegration.innerText()).trim(), 'Connect Gmail')
     await page.getByText('Opens its page in Nessie, where you connect it.', { exact: true }).waitFor()
-    await page.getByTestId('app-setup-trust').getByText('Made by Nessie').waitFor()
+    // Nessie made the connector, not Gmail.
+    // The chip's own text also carries its sentence for assistive technology, so it is not an exact match.
+    await page.getByTestId('app-setup-trust').getByText('Built into Nessie').waitFor()
+    assert.equal(await page.getByTestId('app-setup-trust').getByText('Made by Nessie').count(), 0)
+    assert.equal(await page.getByText('stays visible before you connect', { exact: false }).count(), 0)
     await page.waitForTimeout(300)
     await capture(page, `builtin-card-${width}`)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
     await openIntegration.click()
     await page.waitForURL((url) => url.pathname === '/admin/apps/integrations/google-workspace')
+    // A store card on the shelf opens that app's own page.
+    await page.goto(`${fixture}?view=shelf`)
+    await page.getByTestId('integrations-more-apps').getByRole('link', { name: 'Xero', exact: true }).click()
+    await page.waitForURL((url) => url.pathname === '/admin/apps/xero')
     assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
       .some((call) => call.path.endsWith('/begin'))), false)
     // Odoo's card asks for its address and key in place, with the same fields as Apps.
@@ -328,7 +350,9 @@ try {
     assert.equal(await page.getByLabel(labelled('API key or token')).count(), 0)
     await context.close()
   }
-  console.log(`Verified connector shelf, Odoo, Freshdesk, Zendesk, WooCommerce, QuickBooks Online, ServiceNow and n8n connection fields, and the Google OAuth doorway passed at ${widths.join(' and ')} px.`)
+  console.log('Verified connector shelf and its store group, built-in trust wording, Odoo, Freshdesk, Zendesk, '
+    + 'WooCommerce, QuickBooks Online, ServiceNow and n8n connection fields, and the Google OAuth doorway passed at '
+    + `${widths.join(' and ')} px.`)
 } catch (error) {
   if (currentPage && !currentPage.isClosed()) {
     await capture(currentPage, 'connector-fixture-failure').catch(() => undefined)

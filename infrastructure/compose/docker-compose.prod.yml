@@ -238,6 +238,10 @@ services:
       # Also a shared sign-in origin; the landing read remains independently scoped.
       # Exact-match list: the landing is served on both the apex and www.
       NESSIE_LANDING_ORIGIN: https://nessie.works,https://www.nessie.works
+      # The one address every family uses: the family website is its root and
+      # the app is its /app folder (docs/standards/team-hosts.md, "A family
+      # has no address of its own"). A family never gets a tenant host.
+      NESSIE_FAMILY_ORIGIN: https://family.nessie.works
       # nessie.works/mcp is the MCP endpoint's short address: the web container
       # proxies it here, and the API names it back as the resource
       # (infrastructure/docker/web-nginx.conf).

@@ -242,7 +242,7 @@
       "<strong>Kontrollo qasjen</strong> te skeda <strong>Qasja</strong> e agjentit thotë me fjalë të thjeshta çfarë mund të arrijë dhe pse.",
       "Kërkimi i agjentit punon me modelin e tij dhe përdor kreditet e ekipit tuaj, përveç nëse modeli i tij ekzekutohet në një kompjuter tuaj: shihni <localModels>Modelet e IA-së në kompjuterët tuaj</localModels>.",
       "Mesazhet e Kutisë së daljes janë për një person secila. Për të dërguar të njëjtin mesazh te një listë e tërë, përdorni një grup përhapjeje: shihni <outreach>Përhapja dhe Kutia e daljes</outreach>.",
-      "Agjenti e lexon Kutinë e daljes të kanaleve të tij në çdo listë, përfshirë çfarë u dërgua, nëse mbërriti dhe nëse klienti ka shkruar. Puna e tij e planifikuar mund të lexojë edhe Clients, ndaj një shqyrtim javor nuk kërkon askënd të pranishëm.",
+      "Agjenti e lexon Kutinë e daljes të kanaleve të tij në çdo listë, përfshirë çfarë u dërgua, nëse mbërriti dhe nëse klienti ka shkruar. Puna e tij e planifikuar mund të lexojë edhe Clients, ndaj një shqyrtim javor nuk kërkon askënd të pranishëm. Regjistrimet e klientëve në punën e planifikuar lexohen si personi që krijoi orarin.",
       "Kutia e daljes mban mesazhe emaili dhe teksti. Një mesazh i parë te një biznes në Facebook ose Instagram del në vend të kësaj nga shfletuesi i ekipit, ndërsa ju jeni me agjentin në bisedën e projektit. Agjenti ju tregon llogarinë dhe fjalët e sakta dhe dërgon vetëm pasi ju jeni dakord. Nessie nuk pyet sërish para se të dërgojë, ndaj lexojini fjalët para se të jeni dakord. Dërgon një mesazh çdo herë, kurrë në masë ose me orar. Shfletuesi i ekipit kërkon leje nga një zotërues ose administrator: shihni <browsers>Agjentët me shfletues</browsers>."
     ]
   }

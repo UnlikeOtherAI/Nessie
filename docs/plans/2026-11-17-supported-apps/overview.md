@@ -1,13 +1,22 @@
 # Supported apps: the 100 services and API-first apps
 
-Status: plan, 2026-11-17. Steps 1 and 2 are built except Google Ads: the API
-app engine, connection fields (Odoo moved onto them), Basic, OAuth and
-credential-in-the-address sign-in, nested bodies, fixed values and listed
-objects, and fourteen definitions ([API apps](../../standards/api-apps.md)).
-Nessie also accepts owned-catalogue remotes whose address is a template filled
-from connection fields ([the wire shape](templated-remotes.md)); the catalogue
-does not publish any yet. Nothing else here is built. The per-service decisions are in
-[services.md](services.md); the list as supplied is [services.json](services.json).
+Status: plan, 2026-11-17. Built so far:
+
+- Steps 1 and 2 except Google Ads: the API app engine, connection fields (Odoo
+  moved onto them), Basic, OAuth and credential-in-the-address sign-in, nested
+  bodies, fixed values and listed objects, and fourteen definitions
+  ([API apps](../../standards/api-apps.md)).
+- Step 3 for the products the connectors already cover: Gmail, Google
+  Calendar, Google Meet and Outlook Mail are built-in rows beside Xero and
+  Google Analytics; the other twelve built-ins are not listed yet.
+- Step 4 for the fixed-address connectors: 61 curated in the catalogue
+  repository, none approved. For the six with a customer's own address, Nessie
+  accepts a remote whose address is a template filled from connection fields
+  ([the wire shape](templated-remotes.md)); the catalogue does not publish
+  those entries yet.
+
+The per-service decisions are in [services.md](services.md); the list as
+supplied is [services.json](services.json).
 
 ## Table of Contents
 
@@ -55,7 +64,7 @@ One catalogue, three ways a row gets its tools.
 | --- | --- | --- | --- |
 | Connector | The vendor's own remote MCP server | A curated owned-catalogue entry with the endpoint and declared sign-in | Nessie's approval evidence in the catalogue repository |
 | API app | Nessie calls the vendor's API in-process from a reviewed definition | Nessie's seed | Made by Nessie |
-| Built-in | An existing Nessie connector, listed as an app | Nessie's seed | Made by Nessie |
+| Built-in | An existing Nessie connector, listed as an app | Nessie's seed | Built into Nessie (trust state `made`) |
 
 A service takes the list's recommended route unless Nessie already connects it:
 `mcp_plus_api` and `official_mcp` are connectors, `direct_api` is an API app,

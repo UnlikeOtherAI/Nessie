@@ -40,7 +40,7 @@ export const meterDelegationInlineTool = async (
       select: { goalBudgetRootRunId: true, delegationRootRunId: true } })
     const result = await runRootBudgetedTool(prisma, {
       rootRunId: run.goalBudgetRootRunId ?? run.delegationRootRunId ?? input.runId,
-      runId: input.runId, toolCallId: call.id, child: true, activeMs: input.activeMs,
+      runId: input.runId, toolCallId: call.id, toolName: input.name, child: true, activeMs: input.activeMs,
     }, work)
     await prisma.toolCall.update({ where: { id: call.id }, data: {
       success: result.success, endedAt: new Date(), durationMs: Date.now() - startedAt.getTime(),

@@ -8,7 +8,8 @@
   "seats": {
     "title": "Lugares e convites",
     "text": [
-      "As organizações novas e as que passam de gratuito a pago recebem 7 dias de lugares gratuitos para os membros atuais. Convidar uma nova pessoa termina esse período: todos os lugares, incluindo o novo, devem ser pagos antes de enviar o convite. Num plano pago, o novo lugar é cobrado ao enviar o convite. Depois de pagar um convite retido, envie-o novamente. A aceitação não gera nova cobrança."
+      "As organizações novas e as que passam de gratuito a pago recebem 7 dias de lugares gratuitos para os membros atuais. Convidar uma nova pessoa termina esse período: todos os lugares, incluindo o novo, devem ser pagos antes de enviar o convite. Num plano pago, o novo lugar é cobrado ao enviar o convite. Depois de pagar um convite retido, envie-o novamente. A aceitação não gera nova cobrança.",
+      "Se reenviar um convite exigir pagamento, a janela permanece aberta e mostra o próximo passo. Um proprietário ou administrador da organização pode abrir Créditos e faturação, pagar, regressar e reenviar o convite."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Recuperar o acesso",
     "text": [
-      "Quando é preciso agir, aparece um lembrete abaixo da barra superior. Os gestores de faturação veem os detalhes e os prazos de pagamento; os restantes membros devem contactar o administrador da organização. Após o prazo, ninguém na organização pode usar a Nessie até os lugares serem pagos. A faturação e o fim de sessão continuam disponíveis. Pague, verifique novamente e repita a ação original."
+      "Quando é preciso agir, aparece um lembrete abaixo da barra superior. Os gestores de faturação veem os detalhes e os prazos de pagamento; os restantes membros devem contactar o administrador da organização. Após o prazo, ninguém na organização pode usar a Nessie até os lugares serem pagos. A faturação e o fim de sessão continuam disponíveis. Pague, verifique novamente e repita a ação original.",
+      "Mesmo com o acesso suspenso, abrir ou recarregar o endereço da equipa permite aceder ao aviso e a Créditos e faturação."
     ]
   }
 }

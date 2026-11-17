@@ -729,7 +729,7 @@ member directory, and org settings all scope per UOA organisation
 The standing gap between this and "no duplicated data at all" — three local
 membership tables against UOA's two, a Project level UOA has no concept of,
 and the delta/revocation machinery UOA still lacks — is mapped in
-[docs/plans/2026-09-02-uoa-as-a-service-unification.md](../plans/2026-09-02-uoa-as-a-service-unification.md).
+[docs/plans/2026-09-02-uoa-as-a-service-unification.md](../plans/2026-09-02-uoa-as-a-service-unification.md). A family is the one organisation nobody sees ([family](team-model/family.md)).
 
 ### Which UOA route family, and why it is not a detail
 

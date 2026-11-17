@@ -242,7 +242,7 @@
       "Ajanın <strong>Erişim</strong> sekmesindeki <strong>Erişimi kontrol et</strong>, neye ulaşabildiğini ve bunun nedenini sade bir dille söyler.",
       "Ajanın araştırması kendi modeli üzerinde çalışır ve ekip kredilerinizi kullanır; modeli sizin bir bilgisayarınızda çalışmadığı sürece. Bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
       "Outbox iletileri her biri bir kişi içindir. Aynı iletiyi bütün bir listeye göndermek için bir toplu iletişim grubu kullanın: bkz. <outreach>Toplu iletişim ve Outbox</outreach>.",
-      "Ajan kanallarının Outbox’ını her listede okur; gönderilenler, ulaşıp ulaşmadığı ve müşterinin yanıt yazıp yazmadığı dahil. Zamanlanmış işi de Clients’ı okuyabilir; böylece haftalık bir inceleme için kimsenin başında durması gerekmez.",
+      "Ajan kanallarının Outbox’ını her listede okur; gönderilenler, ulaşıp ulaşmadığı ve müşterinin yanıt yazıp yazmadığı dahil. Zamanlanmış işi de Clients’ı okuyabilir; böylece haftalık bir inceleme için kimsenin başında durması gerekmez. Zamanlanmış işteki müşteri kayıtları, zamanlamayı oluşturan kişi olarak okunur.",
       "Outbox e-posta ve kısa mesajları tutar. Facebook veya Instagram’da bir işletmeye ilk ileti ise siz projenin görüşmesinde ajanla birlikteyken ekibin tarayıcısından gider. Ajan size hesabı ve tam sözleri gösterir ve yalnızca siz onayladıktan sonra gönderir. Nessie göndermeden önce yeniden sormaz; bu yüzden onaylamadan önce sözleri okuyun. Bir seferde tek ileti gönderir; asla toplu olarak veya zamanlanmış olarak göndermez. Ekibin tarayıcısı için bir sahip veya yöneticiden izin gerekir: bkz. <browsers>Tarayıcılı ajanlar</browsers>."
     ]
   }

@@ -187,6 +187,22 @@ In the signed config Nessie serves at `/api/auth/sso/config`:
 no tenant can take a label the product answers on. **A config change only takes
 effect once the product redeploys and serves the new JWT.**
 
+## The family address
+
+`family.nessie.works` is a one-label host of ours, so it follows the rules
+below: its Caddy block carries `tls force_automate { key_type p256 }`, and its
+label (`family`) is in `PRODUCT_RESERVED_LABELS` and must be in UOA's
+`reserved_labels`. To serve the app, the block proxies to `nessie-web`, whose
+nginx sends `/app` and the admin's files to `nessie-admin`, instead of the
+preview's `file_server`. Set `NESSIE_FAMILY_ORIGIN=https://family.nessie.works`
+on the API and worker, and let UOA accept `https://family.nessie.works/app/login`
+as a redirect of this integration (the signed config lists it once the
+setting is there). No DNS record: the zone's wildcard answers. Add `family` to
+`infrastructure/edge/tenant-hosts-probe.sh` and run it before the reload. A
+family's own generated organisation label never gets a certificate:
+`/api/hosts/tls-check` refuses it
+([the standard](../standards/team-hosts.md#a-family-has-no-address-of-its-own)).
+
 ## Adding a hostname of our own later
 
 A status page, a docs host — anything one label under the base domain that this

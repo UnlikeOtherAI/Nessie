@@ -6,6 +6,7 @@ import { settings } from './support/tenant-host-live-fixture.js'
 import { issueBrowserHandoffFor, issueTeamAddressHandoff, readHandoffTarget,
   type BrowserHandoffDeps } from '../src/services/browser-handoff.js'
 import { matchesLiveTenantHandoff, verifyTenantSessionHandoff } from '../src/services/tenant-session-handoff.js'
+import { withTeamInterfaces } from './support/team-interface-fakes.js'
 
 const SECRET = 'browser-handoff-test-secret'
 const SESSION = {
@@ -43,7 +44,7 @@ const depsFor = (options: Options = {}): BrowserHandoffDeps & { calls: string[] 
   const transport = { fetchImpl: fetchImpl as never, resolveHost: (async () => ['93.184.216.34']) as never }
   return {
     calls, allowedCorsOrigins: new Set(['https://app.nessie.test']), authSecret: SECRET, mode: 'selfHosted',
-    prisma: {} as PrismaClient, teamHostBaseDomain: 'nessie.test',
+    prisma: withTeamInterfaces({}) as PrismaClient, teamHostBaseDomain: 'nessie.test',
     rosterDeps: transport, directoryDeps: { ...transport, settings },
   }
 }

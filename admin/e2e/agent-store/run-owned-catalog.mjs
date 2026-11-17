@@ -25,6 +25,18 @@ const checkBuiltinApp = async (page, fixture, viewportName) => {
   assert.equal(await card.getByTestId('app-card-open').getAttribute('href'), integrationPage)
   assert.equal((await card.getByTestId('app-card-action').innerText()).trim(), 'Connect')
   assert.equal(await card.getByText('Always available').count(), 0)
+  // Nessie made the connector, not Gmail: the trust chip and the cube badge say so in the same words.
+  assert.equal(await card.getByRole('button', { name: /^Built into Nessie/ }).count(), 2)
+  assert.equal(await card.getByRole('button', { name: /^(Made by Nessie|Internal)/ }).count(), 0)
+  const builtInHint = card.getByTestId('app-trust-made')
+  if (viewportName === 'phone') await builtInHint.tap()
+  else await builtInHint.focus()
+  assert.match(await builtInHint.getByRole('tooltip').innerText(),
+    /Nessie connects this with its own connector, so no third-party app is involved\./)
+  await settle(page)
+  await page.screenshot({ path: resolve(directory, `builtin-${viewportName}-trust-hint.png`), fullPage: true })
+  await builtInHint.press('Escape')
+  await builtInHint.blur()
   await settle(page)
   await page.screenshot({ path: resolve(directory, `builtin-${viewportName}-search-gmail.png`), fullPage: true })
   await card.getByTestId('app-card-action').click()
@@ -32,7 +44,8 @@ const checkBuiltinApp = async (page, fixture, viewportName) => {
 
   await page.goto(`${fixture}&at=/admin/apps/gmail`)
   await page.getByTestId('app-detail-hero').waitFor()
-  assert.match(await page.getByTestId('app-detail-hero').innerText(), /Made by Nessie/)
+  assert.match(await page.getByTestId('app-detail-hero').innerText(), /Built into Nessie/)
+  assert.doesNotMatch(await page.getByTestId('app-detail-hero').innerText(), /Made by Nessie/)
   // Its page says what it does; connecting, accounts and access live on the Integrations page.
   assert.equal(await page.getByTestId('app-detail-tab-connect').count(), 0)
   await page.getByTestId('app-detail-cta').click()

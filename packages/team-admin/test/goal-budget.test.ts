@@ -22,7 +22,8 @@ const fixture = () => {
       maxWallMs: 100000 }) }
   const owner = { id: ownerId, status: 'working', goalMetadata: metadata }
   let tail = Promise.resolve()
-  const tx = { $executeRaw: async () => 1,
+  // No receipt is ever abandoned here: every unknown is one a live execution observed.
+  const tx = { $executeRaw: async () => 1, $queryRaw: async () => [],
     run: { findUniqueOrThrow: async () => structuredClone(root),
       update: async ({ data }: { data: { goalBudgetState?: GoalBudgetState;
         inferenceAllowanceDenial?: RootInferenceDenial } }) => { Object.assign(root, structuredClone(data)) } },

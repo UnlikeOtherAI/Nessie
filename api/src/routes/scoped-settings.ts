@@ -19,7 +19,10 @@ import {
   MODEL_HOSTING_REGIONS_SETTING_KEY,
   MODEL_RESIDENCY_SETTING_KEY,
   MODEL_TIERS_SETTING_KEY,
+  AGENT_AVATAR_STYLE_SETTING_KEY,
+  AgentAvatarStyleSchema,
   ModelHostingRegionsSettingValueSchema,
+  TEAM_INTERFACE_SETTING_KEY,
   THEME_CATALOG_KEY,
 } from '@nessie/schemas'
 
@@ -292,6 +295,11 @@ export const registerScopedSettingsRoutes = (
     if (!requireUserActor(actorContext, reply)) return reply
 
     const { key } = request.params as { key: string }
+    if (key === TEAM_INTERFACE_SETTING_KEY) {
+      // Fixed when the team is created; no route changes it afterwards.
+      sendApiError(reply, 400, 'SETTING_KEY_RESERVED', "A team's interface is set when the team is created.")
+      return reply
+    }
     const reservedRoute = RESERVED_SETTING_WRITES.get(key)
     if (reservedRoute) {
       sendApiError(reply, 400, 'SETTING_KEY_RESERVED',
@@ -310,6 +318,19 @@ export const registerScopedSettingsRoutes = (
       if (body.value !== null && body.value !== undefined
         && !ModelHostingRegionsSettingValueSchema.safeParse(body.value).success) {
         sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose from Europe, the United States and China, each at most once.')
+        return reply
+      }
+    }
+
+    // Agent portraits are drawn alike across a team, so the style has no
+    // person level (docs/standards/agent-portraits.md).
+    if (key === AGENT_AVATAR_STYLE_SETTING_KEY) {
+      if (body.scope === 'user') {
+        sendApiError(reply, 400, 'VALIDATION_ERROR', 'The portrait style is set for the organisation or a team, not a person.')
+        return reply
+      }
+      if (body.value !== null && body.value !== undefined && !AgentAvatarStyleSchema.safeParse(body.value).success) {
+        sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose a portrait style, or describe your own in at most 200 characters.')
         return reply
       }
     }

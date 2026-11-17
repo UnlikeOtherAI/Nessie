@@ -68,6 +68,13 @@ const withoutEffortOff = (body: Record<string, unknown>): Record<string, unknown
   return rest
 }
 
+// Generic OpenAI-compatible chat endpoints document `low | medium | high`
+// and reject anything else, so the two levels above `high` are sent as `high`.
+const withChatEffortCeiling = (body: Record<string, unknown>): Record<string, unknown> =>
+  body.reasoning_effort === 'xhigh' || body.reasoning_effort === 'max'
+    ? { ...body, reasoning_effort: 'high' }
+    : body
+
 type WireMessage = Record<string, unknown>
 
 const withoutReplayedReasoning = (messages: unknown): unknown => {
@@ -127,13 +134,14 @@ export const applyReasoningDialect = (
     return { ...rest, thinking: { type: visible ? 'enabled' : 'disabled' } }
   }
   if (dialect === 'dashscope') {
-    const rest = { ...base }
+    const rest = { ...withChatEffortCeiling(base) }
     // DashScope rejects an effort together with enable_thinking=false. Silent
     // utilities and JSON reviews use the same off switch as effort=none.
     if (!visible) Reflect.deleteProperty(rest, 'reasoning_effort')
     return { ...rest, enable_thinking: visible }
   }
-  return base.messages === undefined
-    ? base
-    : { ...base, messages: withoutReplayedReasoning(base.messages) }
+  const openai = withChatEffortCeiling(base)
+  return openai.messages === undefined
+    ? openai
+    : { ...openai, messages: withoutReplayedReasoning(openai.messages) }
 }

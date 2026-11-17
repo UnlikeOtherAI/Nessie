@@ -9,7 +9,8 @@ export const repoRoot = resolve(toolsDir, '../..')
 // The override exists only so self-check.mjs can point the report at a fake kit.
 export const kitDir = process.env.SALES_DIRECTOR_EVAL_KIT
   ? resolve(process.env.SALES_DIRECTOR_EVAL_KIT) : join(repoRoot, 'docs/testing/sales-director-eval')
-export const skillDir = join(repoRoot, 'docs/platform-skills/sales-director')
+/** Holds the eleven Sales Director skills: `sales-director` (the index) and ten `sales-director-…` folders. */
+export const skillDir = join(repoRoot, 'docs/platform-skills')
 export const CRITERIA = ['homework', 'asks', 'message', 'trust', 'goal', 'strategy', 'routes', 'data',
   'research', 'tools', 'loop', 'insight']
 export const BROWSER_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
@@ -186,7 +187,7 @@ Read this file in full first and follow it exactly:
 
 ${repo}/docs/testing/sales-director-eval/harness.md
 
-Skill folder: ${repo}/docs/platform-skills/sales-director
+Skill folder: ${repo}/docs/platform-skills
 Tools folder: ${repo}/scripts/sales-director-eval
 Run folder: ${run}`
 

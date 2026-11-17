@@ -34,16 +34,17 @@ export type AgentEffort = z.infer<typeof AgentEffortSchema>
 
 export const DEFAULT_AGENT_EFFORT: AgentEffort = 'medium'
 
-// What reaches a connector. OpenAI-compatible providers accept only
-// `low | medium | high` for `reasoning_effort` and reject unknown values, so
-// `xhigh` clamps to `high`; `none` is the explicit off switch each dialect
-// translates (and OpenAI's own endpoint never sees, since older reasoning
-// models reject it).
-export type ProviderReasoningEffort = 'none' | 'low' | 'medium' | 'high'
+// What reaches a connector: the agent's effort, unchanged. Each connector
+// spells it for its own provider at the transport boundary. OpenAI Responses,
+// Claude, DeepSeek and Mistral take `xhigh` and `max` (Mistral per model);
+// a generic OpenAI-compatible chat endpoint rejects unknown values, so its
+// dialect lowers them to `high` (`reasoning-dialect.ts`). `none` is the
+// explicit off switch each dialect translates.
+export type ProviderReasoningEffort = 'none' | 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 
 export const reasoningEffortForAgentEffort = (
   effort: AgentEffort,
-): ProviderReasoningEffort => (effort === 'xhigh' || effort === 'max' ? 'high' : effort)
+): ProviderReasoningEffort => effort
 
 // Optional explicit per-run caps stored in `Agent.runLimits`. Every key is
 // optional; an absent key means that dimension is governed only by the

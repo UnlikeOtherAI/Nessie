@@ -49,7 +49,7 @@
       "ask": "Chiedi a un proprietario o amministratore del team di permettere a questo agente di leggere le schede clienti"
     },
     "skillPublished": {
-      "todo": "Pubblica la competenza sales-director. Finché non è pubblicata, questo agente non può iniziare alcuna attività."
+      "todo": "Pubblica la competenza richiesta."
     },
     "loading": "Caricamento di ciò che serve ancora a questo agente…",
     "error": "Non è stato possibile caricare ciò che serve ancora a questo agente.",
