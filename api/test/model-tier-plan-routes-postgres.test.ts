@@ -435,8 +435,8 @@ dbTest('the organisation’s place is the default; a team chooses any place; the
     // Switch off: the team's saved choice comes back.
     const off = await call(owner, 'PUT', REQUIRED, { required: false })
     assert.deepEqual([off.body.data.team?.effective, off.body.data.team?.source], ['global', 'team'])
-    const audit = await prisma.auditLog.findMany({ where: { action: 'inference.model_residency.required_updated',
-      organizationId: orgId } })
+    const audit = await prisma.auditLog.findMany({ orderBy: { createdAt: 'asc' },
+      where: { action: 'inference.model_residency.required_updated', organizationId: orgId } })
     assert.deepEqual(audit.map((row) => row.metadata), [{ required: true }, { required: false }])
 
     for (const key of ['inference.residency', 'inference.levelAccess']) {
