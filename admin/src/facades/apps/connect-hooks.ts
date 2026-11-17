@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { appKeys } from './keys'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import type { AppDetailRecord, McpServerScopeType, OdooConnectionConfig } from '@nessie/schemas'
+import type { AppDetailRecord, ConnectionFieldInput, McpServerScopeType } from '@nessie/schemas'
 
 import { normalizeConnectError } from './connect-error-copy'
 import {
@@ -59,6 +59,8 @@ export type AppConnectScope = {
   /** Absent for `user` scope, where the server resolves the caller. */
   scopeId?: string
   scopeType: McpServerScopeType
+  /** Values for an OAuth app's declared connection fields: where its sign-in happens. */
+  connectionFields?: ConnectionFieldInput
 }
 
 export type AppConnectFlow = {
@@ -131,9 +133,11 @@ export const useConnectApp = (slug: string) => {
 
   return useMutation({
     mutationFn: (scope: AppConnectScope) => {
-      const body = scope.scopeId
-        ? { scopeId: scope.scopeId, scopeType: scope.scopeType }
-        : { scopeType: scope.scopeType }
+      const body = {
+        scopeType: scope.scopeType,
+        ...(scope.scopeId ? { scopeId: scope.scopeId } : {}),
+        ...(scope.connectionFields ? { connectionFields: scope.connectionFields } : {}),
+      }
       return apiClient.post<unknown>(`/api/apps/${encodeURIComponent(slug)}/connect`, body)
     },
     onSettled: () => {
@@ -177,12 +181,12 @@ export const useSetAppConnectionSecret = () => {
       connectionId: string
       secret: string
       shared: boolean
-      odoo?: OdooConnectionConfig
+      connectionFields?: ConnectionFieldInput
     }) =>
       apiClient.post<{ placement: string }>(`/api/mcp/instances/${input.connectionId}/secret`, {
         secret: input.secret,
         shared: input.shared,
-        ...(input.odoo ? { odoo: input.odoo } : {}),
+        ...(input.connectionFields ? { connectionFields: input.connectionFields } : {}),
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })

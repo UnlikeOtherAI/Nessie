@@ -93,7 +93,7 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
       if (!context) return reply
       try {
         if (secret) {
-          await submitAppConnectionRequestSecret(prisma, context, params.id, secret.secret)
+          await submitAppConnectionRequestSecret(prisma, context, params.id, secret.secret, secret.connectionFields)
           return createApiResponse({ submitted: true })
         }
         return createApiResponse(await resumeAppConnectionRecovery(prisma, context, params.id))
@@ -130,7 +130,7 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
         actorContext,
         params.id,
         body.catalogEntryId,
-        context,
+        { ...context, oauth: { ...context.oauth, connectionFields: body.connectionFields } },
       )
       return createApiResponse(result)
     } catch (error) {

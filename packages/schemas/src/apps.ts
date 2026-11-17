@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { CatalogClassificationSchema } from './catalog-content-review.js'
+import { ConnectionFieldsSchema } from './connection-fields.js'
 
 import { McpServerScopeTypeSchema } from './mcp.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
@@ -211,6 +212,12 @@ export const AppSummaryRecordSchema = z.object({
    * only, never the configuration behind it.
    */
   authMethod: AppAuthMethodSchema,
+  /**
+   * What connecting asks for besides the credential, when the app lives at the
+   * customer's own address (a Freshdesk subdomain, an Odoo server). Declared
+   * by reviewed code; the words for each field come from the admin by kind.
+   */
+  connectionFields: ConnectionFieldsSchema.default([]),
   appSource: AppSourceSchema,
   featured: z.boolean(),
   featuredOrder: z.number().int().nullable(),

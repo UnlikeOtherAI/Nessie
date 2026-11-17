@@ -1,7 +1,14 @@
-import { FirstPartyToolEffectSchema } from '@nessie/schemas'
+import {
+  addressTemplateIssue,
+  addressTemplateKeys,
+  ConnectionFieldsSchema,
+  FirstPartyToolEffectSchema,
+} from '@nessie/schemas'
 import { z } from 'zod'
 
+import { ApiAppAuthSchema, credentialHeaderName } from './auth.js'
 import { operationInputSchema } from './operation-input.js'
+import { ApiAppPropertySchema, bodyPathOf } from './property.js'
 
 /**
  * An API app definition: one reviewed module per service whose tools Nessie
@@ -11,8 +18,9 @@ import { operationInputSchema } from './operation-input.js'
  * the catalogue feed.
  *
  * The schema is closed. Every input property names where it goes (path, query
- * or body); the address is the fixed base plus the path template, so nothing a
- * caller supplies can choose the host.
+ * or body); the address is the base plus the path template, and a base that
+ * lives at the customer's own address is filled only from the connection's
+ * declared fields, so nothing a caller supplies can choose the host.
  */
 
 /** The Apps categories (`McpAppCategory`), the vocabulary a listing is filed under. */
@@ -35,40 +43,20 @@ const httpsUrl = z.string().max(2048).refine((value) => {
   } catch { return false }
 }, 'Use an HTTPS address without credentials, a query or a fragment')
 
-/** The API's base: an HTTPS origin and optional path prefix, written without a trailing slash. */
-const baseUrl = httpsUrl.refine((value) => {
+/**
+ * The API's base: an HTTPS origin and optional path prefix, written without a
+ * trailing slash. Its host may name connection fields (`{subdomain}`), which
+ * the definition's own superRefine checks against the declared fields.
+ */
+const baseUrl = z.string().max(2048).refine((value) => {
+  if (value.endsWith('/')) return false
+  if (addressTemplateKeys(value).length) return true
   try {
     const url = new URL(value)
-    return value === `${url.origin}${url.pathname === '/' ? '' : url.pathname}` && !url.pathname.endsWith('/')
+    return url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash
+      && value === `${url.origin}${url.pathname === '/' ? '' : url.pathname}`
   } catch { return false }
-}, 'Write the base as an origin and path prefix without a trailing slash')
-
-const location = z.enum(['path', 'query', 'body'])
-const property = {
-  in: location,
-  description: text(500),
-  required: z.boolean(),
-}
-
-/** One input property. The closed vocabulary keeps every value a scalar the executor can place safely. */
-export const ApiAppPropertySchema = z.discriminatedUnion('type', [
-  z.object({
-    type: z.literal('string'), ...property,
-    minLength: z.number().int().min(0).optional(),
-    maxLength: z.number().int().min(1).max(100_000),
-    pattern: z.string().max(500).refine((value) => {
-      try { new RegExp(value); return true } catch { return false }
-    }, 'Not a regular expression').optional(),
-    enum: z.array(z.string().min(1).max(200)).min(1).max(100).optional(),
-  }).strict(),
-  z.object({
-    type: z.literal('integer'), ...property,
-    minimum: z.number().int(),
-    maximum: z.number().int(),
-  }).strict(),
-  z.object({ type: z.literal('boolean'), ...property }).strict(),
-])
-export type ApiAppProperty = z.infer<typeof ApiAppPropertySchema>
+}, 'Write the base as an HTTPS origin and path prefix without credentials, a query or a trailing slash')
 
 const PLACEHOLDER = /\{([a-z][a-z0-9_]*)\}/g
 /** A path template: literal segments of safe characters and whole-segment `{name}` placeholders. */
@@ -96,9 +84,6 @@ export const ApiAppOperationSchema = z.object({
     ctx.addIssue({ code: 'custom', path: ['path'], message: 'A placeholder appears twice' })
   }
   for (const [key, value] of Object.entries(operation.input)) {
-    if (value.type === 'integer' && value.minimum > value.maximum) {
-      ctx.addIssue({ code: 'custom', path: ['input', key], message: 'minimum exceeds maximum' })
-    }
     if (value.in === 'path' && !placeholders.includes(key)) {
       ctx.addIssue({ code: 'custom', path: ['input', key], message: 'A path input must appear in the path template' })
     }
@@ -106,15 +91,20 @@ export const ApiAppOperationSchema = z.object({
       ctx.addIssue({ code: 'custom', path: ['input', key], message: `${operation.method} carries no body` })
     }
   }
+  // Two body values may not land on the same place, nor one inside another's value.
+  const bodyPaths = Object.entries(operation.input).filter(([, value]) => value.in === 'body')
+    .map(([key, value]) => ({ key, path: bodyPathOf(key, value).join('.') }))
+  for (const left of bodyPaths) {
+    for (const right of bodyPaths) {
+      if (left.key < right.key && (left.path === right.path || left.path.startsWith(`${right.path}.`)
+        || right.path.startsWith(`${left.path}.`))) {
+        ctx.addIssue({ code: 'custom', path: ['input', right.key],
+          message: `Body path ${right.path} collides with ${left.key}'s ${left.path}` })
+      }
+    }
+  }
 })
 export type ApiAppOperation = z.infer<typeof ApiAppOperationSchema>
-
-/** How the connection's credential is sent: a named header with a prefix, or `Authorization: Bearer`. */
-export const ApiAppAuthSchema = z.discriminatedUnion('method', [
-  z.object({ method: z.literal('api_key'), headerName, valuePrefix: z.string().max(32).regex(/^[\x20-\x7e]*$/) }).strict(),
-  z.object({ method: z.literal('bearer') }).strict(),
-])
-export type ApiAppAuth = z.infer<typeof ApiAppAuthSchema>
 
 export const ApiAppDefinitionSchema = z.object({
   slug,
@@ -134,6 +124,8 @@ export const ApiAppDefinitionSchema = z.object({
     aliases: z.array(text(60)).max(12),
   }).strict(),
   auth: ApiAppAuthSchema,
+  /** What a person enters besides the credential, when the service lives at the customer's own address. */
+  connectionFields: ConnectionFieldsSchema.default([]),
   baseUrl,
   /** Fixed request headers the vendor requires, sent on every call. */
   headers: z.record(headerName, z.string().max(500).regex(/^[\x20-\x7e]*$/)).default({}),
@@ -145,11 +137,20 @@ export const ApiAppDefinitionSchema = z.object({
   if (new Set(names).size !== names.length) {
     ctx.addIssue({ code: 'custom', path: ['operations'], message: 'Two operations share a name' })
   }
-  const authHeader = definition.auth.method === 'api_key' ? definition.auth.headerName : 'Authorization'
+  const authHeader = credentialHeaderName(definition.auth)?.toLowerCase() ?? null
   for (const header of Object.keys(definition.headers)) {
-    if (header.toLowerCase() === authHeader.toLowerCase() || header.toLowerCase() === 'host') {
+    if (header.toLowerCase() === authHeader || header.toLowerCase() === 'host') {
       ctx.addIssue({ code: 'custom', path: ['headers', header], message: 'A fixed header cannot replace the credential or host' })
     }
+  }
+  const addresses: Array<[string[], string]> = [[['baseUrl'], definition.baseUrl]]
+  if (definition.auth.method === 'oauth2') {
+    addresses.push([['auth', 'authorizationUrl'], definition.auth.authorizationUrl],
+      [['auth', 'tokenUrl'], definition.auth.tokenUrl])
+  }
+  for (const [path, address] of addresses) {
+    const issue = addressTemplateIssue(address, definition.connectionFields)
+    if (issue) ctx.addIssue({ code: 'custom', path, message: issue })
   }
   const check = definition.operations.find((operation) => operation.name === definition.check.operation)
   if (!check || check.effect !== 'read') {

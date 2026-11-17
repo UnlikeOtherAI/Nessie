@@ -15,7 +15,7 @@ import {
   type McpInstanceRow,
   type McpUserAccess,
 } from '@nessie/mcp-manage'
-import { McpServerScopeTypeSchema, OdooConnectionConfigSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { ConnectionFieldInputSchema, McpServerScopeTypeSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
@@ -52,7 +52,8 @@ const CreateInstanceBodySchema = z.object({
 const SetSecretBodySchema = z.object({
   secret: z.string().trim().min(1).max(8192),
   shared: z.boolean().optional(),
-  odoo: OdooConnectionConfigSchema.optional(),
+  /** Values for the app's declared connection fields, validated by `storeInstanceSecret`. */
+  connectionFields: ConnectionFieldInputSchema.optional(),
 }).strict()
 
 const publicInstance = <T extends { credentialRef: string | null }>(
@@ -407,7 +408,7 @@ export const registerMcpInstanceRoutes = (
         secret: body.secret,
         shared: body.shared,
         defaultTransportConfig: catalogEntry.defaultTransportConfig,
-        odoo: body.odoo,
+        connectionFields: body.connectionFields,
       })
       // Where the credential landed, never the credential: the audit chain
       // records that a secret was written for this instance and by whom.

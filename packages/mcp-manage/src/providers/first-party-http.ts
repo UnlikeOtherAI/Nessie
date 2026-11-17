@@ -27,7 +27,11 @@ const boundedJson = async (response: Response): Promise<unknown> => {
   return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown
 }
 
-/** Where the credential goes: `Authorization: Bearer <token>` unless a definition names its own header. */
+/**
+ * Where the credential goes: `Authorization: Bearer <token>` unless a
+ * definition names its own header, or null when the caller has already put it
+ * in the address (which, like every request address, never leaves this sender).
+ */
 export type ProviderCredentialHeader = { name: string; prefix: string }
 const BEARER: ProviderCredentialHeader = { name: 'Authorization', prefix: 'Bearer ' }
 
@@ -36,7 +40,7 @@ export const readProviderJson = async (input: {
   provider: string
   url: string
   accessToken: string
-  credentialHeader?: ProviderCredentialHeader
+  credentialHeader?: ProviderCredentialHeader | null
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   headers?: Record<string, string>
@@ -45,7 +49,7 @@ export const readProviderJson = async (input: {
   if (!/^[\x21-\x7e]{1,8192}$/.test(input.accessToken)) {
     return { success: false, output: 'This connection has an invalid credential. Reconnect the app.' }
   }
-  const credential = input.credentialHeader ?? BEARER
+  const credential = input.credentialHeader === undefined ? BEARER : input.credentialHeader
   try {
     const response = await pinnedFetch(input.url, {
       method: input.method ?? 'GET',
@@ -55,7 +59,7 @@ export const readProviderJson = async (input: {
         Accept: 'application/json',
         ...(input.body === undefined ? {} : { 'Content-Type': 'application/json' }), ...input.headers,
         // Last, so no fixed header can displace the connection's own credential.
-        [credential.name]: `${credential.prefix}${input.accessToken}`,
+        ...(credential ? { [credential.name]: `${credential.prefix}${input.accessToken}` } : {}),
       },
       ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
     }, { resolveHost: input.http?.resolveHost, fetchImpl: input.http?.fetchImpl })
