@@ -132,3 +132,132 @@ Personal Assistant instructions are produced in parallel and wired in wave 2.
 ## As built
 
 Filled in by the wave 0 and wave 1 agents: exact names, paths and commands.
+
+### Wave 0: the team interface
+
+Branch `family/w0-interface`, built on Maxis.
+
+**Storage.** A team-scope `ScopedSetting` row, key `team.interface`
+(`TEAM_INTERFACE_SETTING_KEY`), value the JSON string `"work"` or `"family"`.
+No row means `work`. No migration and no column: the existing table already
+holds one row per team per key (partial unique index
+`scoped_settings_team_scope_key`), the row is deleted with the team, and it is
+Nessie's own extension data beside UOA's team. The key is fixed:
+`writeScopedSetting` (`packages/runtime/src/scoped-settings.ts`) throws
+`RESERVED_SETTING` for it, and `PUT /api/settings/scoped/team.interface`
+(`api/src/routes/scoped-settings.ts`) answers 400 `SETTING_KEY_RESERVED` at
+every scope before reading anything. So no organisation or personal row can
+exist, and the team's row is the cascade's whole answer. The generic
+`GET /api/settings/scoped` still reads it for owners and admins.
+
+**Shared contract** (`packages/schemas/src/team-interface.ts`, exported from
+`@nessie/schemas`): `TeamInterfaceSchema` (`z.enum(['work', 'family'])`),
+`type TeamInterface`, `DEFAULT_TEAM_INTERFACE`, `TEAM_INTERFACE_SETTING_KEY`,
+`TeamInterfaceFieldSchema` (the schema with `.default('work')`, used on the
+wire) and `parseTeamInterface(value)` (`family` only for exactly that, `work`
+otherwise).
+
+**Server read and write** (`packages/team-admin/src/team-interface.ts`,
+exported from `@nessie/team-admin`, usable from the API and the worker):
+
+- `readTeamInterface(db, teamId)`: the one function server code branches on,
+  for the three uses this contract allows.
+- `readTeamInterfaces(db, teamIds)`: the same read for a list, as a `Map`.
+- `readUoaTeamInterfaces(db, [{ organizationId, teamId }])`: the same read for
+  teams named by their UOA ids (a UOA session's directory). It returns a lookup
+  function, matches both UOA ids and reads no local identity rows.
+- `writeTeamInterface(db, { teamId, interface, updatedByUserId })`: one
+  `INSERT … ON CONFLICT` statement. It takes a `PrismaClient` or a transaction
+  client, so team creation calls it inside its own transaction. It throws
+  `TeamInterfaceTeamNotFoundError` for an unknown team. Nothing calls it in
+  product code yet: the address-and-creation tranche calls it when a family is
+  created. A work team needs no write.
+
+**`/api/auth/me`** (`packages/schemas/src/identity.ts`,
+`api/src/services/auth.ts`):
+
+- `memberships[].projects[].teams[].interface`, written by
+  `loadUserMemberships`, so `GET /api/auth/accounts` carries it too, through
+  `signed-in-scope.ts`.
+- `uoaTeams[].interface` (`UoaTeamDirectoryEntrySchema`), from the local team
+  that mirrors each UOA team, `work` when there is none yet.
+- `context.teamInterface`, the session's own team. The contract does not name
+  this field. It exists because a UOA session's `memberships` is always empty,
+  so the admin needs it to pick the shell for the selected team.
+
+All three use `TeamInterfaceFieldSchema`, so an answer without them parses as
+`work`. The admin does not schema-parse the live `/me`, so its selector
+applies the same default itself. Hand-built objects updated: the three
+builders in `auth.ts`; the admin e2e fixtures
+`e2e/audit-remediation/mutations-fixture.tsx` and `e2e/live-entitlements/data.ts`;
+and the fake Prisma clients in `api/test/auth-display-name.test.ts`,
+`auth-debug-login-assurance.test.ts` and `auth-uoa-directory.test.ts`, which
+now need `scopedSetting.findMany`.
+
+**Admin** (`admin/src/facades/team/interface.ts`):
+`selectedTeamInterface(me)` (pure) and `useTeamInterface()` (the hook, `work`
+while signed out). `ThemeProvider` (`admin/src/providers/ThemeProvider.tsx`)
+writes `document.documentElement.dataset.shell` (`data-shell="work"` or
+`"family"`) in the same layout effect that writes `data-theme`, before it
+mounts children, so the first content frame already has it. Nothing is styled
+on it yet.
+
+**Making a local team a family** (development and tests only, no route):
+
+```sh
+export DATABASE_URL=postgresql://…   # the local database
+pnpm --filter @nessie/api team:interface --team <team id>               # prints "<id>: work"
+pnpm --filter @nessie/api team:interface --team <team id> --set family  # prints "<id>: family"
+pnpm --filter @nessie/api team:interface --team <team id> --set work
+```
+
+It runs `api/src/db/team-interface-cli.ts`, which calls `writeTeamInterface`
+and records the organisation's oldest active owner as the writer, or
+`--by <user id>`. The shell follows on the next `/me`: a reload, or the
+15-second poll. In a test, call `writeTeamInterface(prisma, …)` directly.
+
+**Focused gates**: `test:team-interface` on `@nessie/team-admin`,
+`@nessie/api` and `@nessie/admin`, and the local-only
+`@nessie/admin test:ui:team-interface`
+([details](../../testing/focused-gates/team-interface.md)). The route refusal
+also runs in `@nessie/api test:scoped-settings`.
+
+**Installing and testing a worktree on Maxis** (Git Bash; times as measured):
+
+1. `git fetch origin t3/family-foundation`, then
+   `git worktree add -b <branch> C:/Users/ondre/Projects/Nessie/.worktrees/<name> origin/t3/family-foundation`.
+   The checkout writes about 21,600 files and takes more than two minutes, so
+   run it in the background, not under a two-minute timeout.
+2. In the worktree: `git submodule update --init --recursive`, then
+   `pnpm.cmd install --store-dir C:/Users/ondre/.pnpm-store-nvme --frozen-lockfile`
+   (1 min 37 s with a warm store). pnpm skips Prisma's build scripts, so then
+   run `pnpm.cmd prisma:generate` and
+   `pnpm.cmd --filter @unlikeotherai/billing-statement-protocol build`.
+3. Postgres: check the container with
+   `ssh ondre@Minis.local "docker ps --filter name=nessie-local-postgres"`, then
+   keep a tunnel open in the background with
+   `ssh -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -N -L <port>:127.0.0.1:55432 ondre@Minis.local`.
+   The SSH shell on Minis is Windows PowerShell 5, so separate remote commands
+   with `;`, not `&&`:
+   `ssh ondre@Minis.local "docker exec nessie-local-postgres psql -U nessie -d postgres -c 'CREATE DATABASE <db>'; docker exec nessie-local-postgres psql -U nessie -d <db> -c 'CREATE EXTENSION IF NOT EXISTS vector'"`.
+4. `export DATABASE_URL='postgresql://nessie:nessie@127.0.0.1:<port>/<db>?connection_limit=3&pool_timeout=120&connect_timeout=60'`,
+   then in `api/` run `pnpm.cmd exec prisma migrate deploy --schema prisma/schema.prisma`
+   (2 min 10 s). Do not use the `prisma:migrate:*` package scripts: their
+   `${DATABASE_URL:-…}` defaults are POSIX shell syntax and fail under Windows
+   cmd. For the same reason, a new `tsx` script should read `DATABASE_URL`
+   from the environment, as `team:interface` does.
+5. Typecheck through Turbo with
+   `pnpm.cmd exec turbo run typecheck --filter=<pkg> --output-logs=errors-only`.
+   The first run builds every workspace dependency: 9 min 20 s cold for
+   schemas, runtime and team-admin, then 5 min 12 s for api, admin and worker.
+   The API typechecks against its dependencies' built declarations. After
+   editing a package the API imports, rebuild that package first, for example
+   `pnpm.cmd exec turbo run build --filter=@nessie/team-admin`.
+6. Tests: run one file with
+   `node --test --test-concurrency=1 --import tsx test/<file>.test.ts` in the
+   package directory, with `DATABASE_URL` and `TZ=UTC` exported. Run the
+   focused gates with `pnpm.cmd exec turbo run <task> --filter=<pkg> --concurrency=1`.
+   In the admin, run one file with `node scripts/run-tests.mjs unit|ui test/<file>`.
+7. When you finish, drop your database with
+   `ssh ondre@Minis.local "docker exec nessie-local-postgres psql -U nessie -d postgres -c 'DROP DATABASE <db>'"`,
+   then stop the tunnel.
