@@ -24,7 +24,7 @@ const openKeyForm = async (page, query = '', connector = 'odoo', label = 'Odoo w
   await page.goto(`${fixture}?view=connect&connector=${connector}${query}`)
   await page.getByTestId('app-connect-confirm').click()
   await page.getByRole('button', { name: 'Add the key', exact: true }).click()
-  await page.getByLabel(label, { exact: true }).waitFor()
+  await page.getByLabel(labelled(label)).waitFor()
 }
 // A required field's label ends in the shared required marker.
 const labelled = (name) => new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( ?\\*)?$`)
