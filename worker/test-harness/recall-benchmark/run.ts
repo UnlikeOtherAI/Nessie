@@ -98,6 +98,13 @@ const thoughts = async (): Promise<void> => {
       // `--same-age` is the control for the ranking's recency term: every memory filed on one day.
       await engine.seed(store.slice(seeded).map(memory => rest.includes('--same-age') ? { ...memory, ageDays: 30 } : memory))
       seeded = store.length
+      // The keyed read must find exactly the facts the corpus marks, newest first: the report packs those.
+      const standing = await engine.standing()
+      const expected = store.filter(memory => memory.standing).sort((a, b) => a.ageDays - b.ageDays)
+        .map(memory => memory.id)
+      if (standing.ids.join() !== expected.join()) {
+        throw new Error(`The keyed read returned ${standing.ids.length} standing facts, not the corpus's ${expected.length}.`)
+      }
       for (const state of ['raw', 'resolved'] as const) {
         if (state === 'resolved') await engine.setRetired(olderVersions, true)
         const started = Date.now()
@@ -105,7 +112,8 @@ const thoughts = async (): Promise<void> => {
         for (const query of corpus.queries) results.push(await engine.search(query))
         if (state === 'resolved') await engine.setRetired(olderVersions, false)
         const run: EngineRun = { engine: 'thoughts', store: state, size: seeded, results,
-          embeddingProfile: cache.asymmetric ? 'asymmetric' : 'symmetric' }
+          embeddingProfile: cache.asymmetric ? 'asymmetric' : 'symmetric',
+          standing: { count: standing.ids.length, elapsedMs: standing.elapsedMs } }
         writeFileSync(resolve(out, 'runs', `thoughts-${state}-${size}.json`), JSON.stringify(run))
         console.log(`thoughts ${state} at ${seeded}: ${results.length} queries in `
           + `${Math.round((Date.now() - started) / 1000)}s`)

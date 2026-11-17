@@ -29,7 +29,7 @@ const table = (head: string[], rows: string[][]): string =>
 type Report = {
   embeddingModel: string
   corpus: { labelled: number; filler: number; queries: number }
-  runs: RunSummary[]
+  runs: Array<RunSummary & { standingMs: number | null }>
   cosine: Array<{ engine: string; size: number; relevantFound: number; relevantP05: number; relevantP25: number
     relevantP50: number; offP50: number; offP95: number; nearP50: number; nearP95: number }>
   policies: Array<{ engine: string; size: number; rows: PolicyRow[] }>
@@ -50,7 +50,8 @@ export const writeReport = (out: string, corpus: BenchCorpus, cache: EmbeddingCa
   const report: Report = {
     embeddingModel: manifest.model,
     corpus: { labelled: corpus.core.length, filler: corpus.filler.length, queries: corpus.queries.length },
-    runs: runs.map(run => summarise(corpus, run)),
+    runs: runs.map(run => ({ ...summarise(corpus, run),
+      standingMs: run.standing ? quantile(run.standing.elapsedMs, 0.5) : null })),
     cosine: raw.map(run => {
       const facts = cosineFacts(corpus, run)
       const found = facts.relevant.filter((value): value is number => value !== null)
@@ -157,8 +158,9 @@ const render = (report: Report): string => {
       tiers.flatMap((tier, index) => [packRow(`${tier.budget}, search alone`, searched[index]!),
         packRow(`${tier.budget}, with standing facts`, tier)])), '')
   }
-  parts.push('## Latency', '', table(['Engine', 'Size', 'Median ms', 'p95 ms'],
+  parts.push('## Latency', '', table(['Engine', 'Size', 'Median ms', 'p95 ms', 'Standing facts read, median ms'],
     report.runs.filter(run => run.store === 'raw').map(run =>
-      [run.engine, String(run.size), num(run.latencyMs.p50, 0), num(run.latencyMs.p95, 0)])), '')
+      [run.engine, String(run.size), num(run.latencyMs.p50, 0), num(run.latencyMs.p95, 0),
+        run.standingMs === null ? '–' : num(run.standingMs, 0)])), '')
   return parts.join('\n')
 }
