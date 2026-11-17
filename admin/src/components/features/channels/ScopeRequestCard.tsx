@@ -54,7 +54,9 @@ const readRequest = (
 export const readGoogleScopeRequest = (metadata: Record<string, unknown> | undefined): GoogleScopeRequest | null =>
   readRequest(metadata, 'google_scope_request', GOOGLE_IDS) as GoogleScopeRequest | null
 
-export const readMicrosoftScopeRequest = (metadata: Record<string, unknown> | undefined): MicrosoftScopeRequest | null =>
+export const readMicrosoftScopeRequest = (
+  metadata: Record<string, unknown> | undefined,
+): MicrosoftScopeRequest | null =>
   readRequest(metadata, 'microsoft_scope_request', MICROSOFT_IDS) as MicrosoftScopeRequest | null
 
 export const ScopeRequestCard = ({

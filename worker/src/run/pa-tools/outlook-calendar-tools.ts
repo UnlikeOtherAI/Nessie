@@ -116,8 +116,9 @@ export const runOutlookFreeTimesTool = async (
     where: { id: credential.connectionId }, select: { externalUserId: true },
   })
   const schedules = [...new Set([owner?.externalUserId ?? '', ...(args.attendees ?? [])].filter(Boolean))]
-  const availability = await withGraph(context, credential, () => findOutlookFreeTimes(graph,
-    credential.accessToken, { start: args.start, end: args.end, schedules, intervalMinutes: args.intervalMinutes ?? 30 }))
+  const availability = await withGraph(context, credential, () => findOutlookFreeTimes(graph, credential.accessToken, {
+    start: args.start, end: args.end, schedules, intervalMinutes: args.intervalMinutes ?? 30,
+  }))
   return {
     inputSummary: `${args.start}..${args.end}`,
     outputPreview: serializeMailboxResult(availability, {
