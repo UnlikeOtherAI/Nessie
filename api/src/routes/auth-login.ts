@@ -459,7 +459,7 @@ export const registerAuthLoginRoute = (
           me,
           ...(localeWriteFailed ? { localeWriteFailed: true } : {}),
           ...await answerLoginHandoff(request, deps, { browserHandoff: body.browserHandoff,
-            activeTeamHandoff: body.activeTeamHandoff,
+            activeTeamHandoff: body.activeTeamHandoff, redirectUri: body.redirectUri,
             claims: session.claims, familyId, sessionId: session.sessionId }),
         })
       } catch (error) {
