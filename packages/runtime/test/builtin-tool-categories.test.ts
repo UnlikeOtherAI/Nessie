@@ -54,13 +54,23 @@ test('no category is a dumping ground', () => {
   assert.deepEqual(oversized, [], `no category may exceed ${ceiling} of the catalogue`)
 })
 
+/**
+ * Categories declared before their tools, in the build that ships the tools'
+ * shared shapes first. Each entry names the change that fills it; the test
+ * below fails once that change lands, so the entry cannot outlive it.
+ * `tables`: docs/plans/2026-11-17-team-databases/build.md, tranche TOOLS.
+ */
+const DECLARED_AHEAD_OF_THEIR_TOOLS: ReadonlySet<string> = new Set(['tables'])
+
 test('every category in the vocabulary is actually used', () => {
   const used = new Set(SYSTEM_TOOL_DEFINITIONS.map((tool) => tool.category))
   const unused = TOOL_CATEGORIES.filter((category) => !used.has(category.id)).map((c) => c.id)
 
   // A category nobody is in renders as nothing, so it is dead vocabulary that
   // the next author will guess at.
-  assert.deepEqual(unused, [])
+  assert.deepEqual(unused.filter((id) => !DECLARED_AHEAD_OF_THEIR_TOOLS.has(id)), [])
+  const filled = [...DECLARED_AHEAD_OF_THEIR_TOOLS].filter((id) => used.has(id))
+  assert.deepEqual(filled, [], 'a category whose tools have landed leaves DECLARED_AHEAD_OF_THEIR_TOOLS')
 })
 
 test('coding-session permissions have one group and retain explicit effectful admission', () => {

@@ -3,6 +3,7 @@
 export * from './config-schema.js'
 export * from './config-loader.js'
 export * from './encryption-key-ring.js'
+export * from './team-data-config.js'
 export * from './origin-allowlist.js'
 export * from './internal-service.js'
 export * from './local-admin.js'
