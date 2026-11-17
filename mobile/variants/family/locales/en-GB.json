@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Nessie Family uses the camera so you can take a photo for a chat or your profile, or scan a computer’s pairing code.",
+    "NSMicrophoneUsageDescription": "Nessie Family uses the microphone for voice dictation and calls with your assistant.",
+    "NSPhotoLibraryUsageDescription": "Nessie Family needs access to your photos so you can add one to a chat or choose a profile photo.",
+    "NSLocalNetworkUsageDescription": "Nessie Family finds the computers you pair it with on your local network, so it can type your dictation on them."
+  }
+}
