@@ -1,4 +1,75 @@
 {
   "title": "Me",
-  "placeholder": "Your picture, your colour, what helpers call you and your language will be here."
+  "subtitle": "How the family sees you and what helpers call you",
+  "loadFailed": "Your colour and what helpers call you didn't load.",
+  "retry": "Try again",
+  "picture": {
+    "seenByFamily": "Everyone in the family sees this",
+    "title": "Pick a picture",
+    "portrait": "Picture {{number}}",
+    "photo": "Photo",
+    "saving": "Saving your picture…",
+    "saveFailed": "Your picture didn't save. Try again.",
+    "cropTitle": "Your photo",
+    "cropDescription": "Move and zoom the photo until your face sits in the circle.",
+    "usePhoto": "Use this photo"
+  },
+  "colour": {
+    "title": "Your colour",
+    "hint": "Your colour stands for you on the family calendar and anywhere else the family is shown together.",
+    "saveFailed": "Your colour didn't save. Try again.",
+    "names": {
+      "orange": "Orange",
+      "blue": "Blue",
+      "green": "Green",
+      "violet": "Violet",
+      "pink": "Pink",
+      "sun": "Yellow"
+    }
+  },
+  "address": {
+    "title": "What helpers call you",
+    "label": "Your name for helpers",
+    "hint": "Every helper uses it when they talk to you, for example Tom or Mrs Carter.",
+    "placeholder": "e.g. Tom",
+    "save": "Save",
+    "saved": "Saved. Helpers will call you this from now on.",
+    "saveFailed": "That didn't save. Use one line of up to 60 characters."
+  },
+  "language": {
+    "title": "Language"
+  },
+  "connections": {
+    "title": "Your email and calendar",
+    "loading": "Checking what you've connected…",
+    "loadFailed": "We couldn't check what you've connected.",
+    "none": "Nothing connected yet. Connect your email and calendar so your helper can sort things out for you and your week shows on the family calendar.",
+    "noProvider": "Email and calendars can't be connected here yet.",
+    "connected": {
+      "google": "Google account, connected",
+      "microsoft": "Microsoft account, connected"
+    },
+    "needsSignIn": "Needs you to sign in again",
+    "signInAgain": "Sign in again",
+    "connect": {
+      "google": "Connect Google",
+      "microsoft": "Connect Microsoft"
+    },
+    "startFailed": "That didn't open. Try again."
+  },
+  "sharing": {
+    "title": "What the family sees of your calendar",
+    "everything": "Everything",
+    "busy": "Only busy",
+    "nothing": "Nothing",
+    "everythingHelp": "The family sees what's on, when and where. Anything you marked private still shows only as busy.",
+    "busyHelp": "The family sees when you're busy, and nothing about what it is.",
+    "nothingHelp": "The family sees nothing of your calendar. You still see your own week on the Calendar.",
+    "saveFailed": "That didn't save. Try again."
+  },
+  "account": {
+    "title": "Your account",
+    "switchHint": "You also use Nessie at work. Switch to it here.",
+    "signOut": "Sign out"
+  }
 }

@@ -93,6 +93,28 @@
     "removeConfirmation": "Esto quitará {{title}}.",
     "removeConfirmationTitle": "¿Quitar foto?"
   },
+  "personSettings": {
+    "title": "Cómo apareces",
+    "description": "Tu color y cómo te llaman los agentes, en esta organización.",
+    "colour": "Tu color",
+    "colourHint": "Te representa allí donde tu equipo aparece en conjunto, como en el calendario del equipo.",
+    "colourFailed": "No se guardó tu color. Inténtalo de nuevo.",
+    "formOfAddress": "Cómo te llaman los agentes",
+    "formOfAddressLabel": "Nombre o tratamiento",
+    "formOfAddressHint": "Lo usa cada agente que trabaja para ti, por ejemplo Tom o señora Carter.",
+    "formOfAddressPlaceholder": "p. ej. Tom",
+    "save": "Guardar",
+    "saved": "Guardado.",
+    "formOfAddressFailed": "No se guardó. Usa una sola línea de 60 caracteres como máximo.",
+    "colours": {
+      "orange": "Naranja",
+      "blue": "Azul",
+      "green": "Verde",
+      "violet": "Violeta",
+      "pink": "Rosa",
+      "sun": "Amarillo"
+    }
+  },
   "notifications": {
     "title": "Notificaciones",
     "focusMode": "Modo de concentración",

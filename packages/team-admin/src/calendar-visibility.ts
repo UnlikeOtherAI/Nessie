@@ -1,11 +1,10 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   CALENDAR_VISIBILITY_SETTING_KEY,
   parseCalendarVisibility,
   type CalendarVisibility,
 } from '@nessie/schemas'
 
-type SettingReader = Pick<PrismaClient, 'scopedSetting'> | Prisma.TransactionClient
+import { readPersonalSettingRows, type SettingReader } from './personal-setting-rows.js'
 
 /**
  * What each person shows the people in their team of their calendar: their own
@@ -18,22 +17,8 @@ export const readCalendarVisibilities = async (
   db: SettingReader,
   input: { organizationId: string; userIds: readonly string[] },
 ): Promise<Map<string, CalendarVisibility>> => {
-  const userIds = [...new Set(input.userIds)]
-  const rows = userIds.length === 0 ? [] : await db.scopedSetting.findMany({
-    where: {
-      organizationId: input.organizationId,
-      key: CALENDAR_VISIBILITY_SETTING_KEY,
-      scope: 'user',
-      userId: { in: userIds },
-    },
-    orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-    select: { userId: true, value: true },
-  })
-  const stored = new Map<string, Prisma.JsonValue | null>()
-  for (const row of rows) {
-    if (row.userId && !stored.has(row.userId)) stored.set(row.userId, row.value)
-  }
-  return new Map(userIds.map((userId) => [
+  const stored = await readPersonalSettingRows(db, { ...input, key: CALENDAR_VISIBILITY_SETTING_KEY })
+  return new Map([...new Set(input.userIds)].map((userId) => [
     userId,
     // A row whose value was cleared reads as no choice made: the default.
     parseCalendarVisibility(stored.get(userId), stored.has(userId) && stored.get(userId) !== null),

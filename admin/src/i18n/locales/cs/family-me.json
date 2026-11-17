@@ -1,4 +1,75 @@
 {
   "title": "Já",
-  "placeholder": "Bude tu váš obrázek, vaše barva, jak vás pomocníci oslovují, a váš jazyk."
+  "subtitle": "Jak vás vidí rodina a jak vás oslovují pomocníci",
+  "loadFailed": "Vaši barvu a oslovení se nepodařilo načíst.",
+  "retry": "Zkusit znovu",
+  "picture": {
+    "seenByFamily": "Tohle vidí celá rodina",
+    "title": "Vyberte si obrázek",
+    "portrait": "Obrázek {{number}}",
+    "photo": "Fotka",
+    "saving": "Ukládáme váš obrázek…",
+    "saveFailed": "Obrázek se nepodařilo uložit. Zkuste to znovu.",
+    "cropTitle": "Vaše fotka",
+    "cropDescription": "Posuňte a přibližte fotku, aby byl váš obličej v kruhu.",
+    "usePhoto": "Použít tuto fotku"
+  },
+  "colour": {
+    "title": "Vaše barva",
+    "hint": "Vaše barva vás zastupuje v rodinném kalendáři a všude, kde je rodina vidět pohromadě.",
+    "saveFailed": "Barvu se nepodařilo uložit. Zkuste to znovu.",
+    "names": {
+      "orange": "Oranžová",
+      "blue": "Modrá",
+      "green": "Zelená",
+      "violet": "Fialová",
+      "pink": "Růžová",
+      "sun": "Žlutá"
+    }
+  },
+  "address": {
+    "title": "Jak vás oslovují pomocníci",
+    "label": "Oslovení pro pomocníky",
+    "hint": "Každý pomocník vás tak bude oslovovat, třeba Tome nebo paní Nováková.",
+    "placeholder": "např. Tome",
+    "save": "Uložit",
+    "saved": "Uloženo. Pomocníci vás tak budou oslovovat.",
+    "saveFailed": "Nepodařilo se uložit. Napište jeden řádek, nejvýš 60 znaků."
+  },
+  "language": {
+    "title": "Jazyk"
+  },
+  "connections": {
+    "title": "Váš e-mail a kalendář",
+    "loading": "Zjišťujeme, co máte připojené…",
+    "loadFailed": "Nepodařilo se zjistit, co máte připojené.",
+    "none": "Zatím nemáte nic připojené. Připojte e-mail a kalendář, ať vám pomocník může věci vyřizovat a váš týden se ukáže v rodinném kalendáři.",
+    "noProvider": "E-mail a kalendáře tu zatím nejde připojit.",
+    "connected": {
+      "google": "Účet Google je připojený",
+      "microsoft": "Účet Microsoft je připojený"
+    },
+    "needsSignIn": "Musíte se znovu přihlásit",
+    "signInAgain": "Znovu přihlásit",
+    "connect": {
+      "google": "Připojit Google",
+      "microsoft": "Připojit Microsoft"
+    },
+    "startFailed": "Nepodařilo se otevřít. Zkuste to znovu."
+  },
+  "sharing": {
+    "title": "Co z vašeho kalendáře vidí rodina",
+    "everything": "Všechno",
+    "busy": "Jen obsazené časy",
+    "nothing": "Nic",
+    "everythingHelp": "Rodina vidí, co máte v plánu, kdy a kde. Co jste označili jako soukromé, uvidí jen jako obsazený čas.",
+    "busyHelp": "Rodina vidí, kdy máte obsazeno, ale ne co to je.",
+    "nothingHelp": "Rodina z vašeho kalendáře neuvidí nic. Svůj týden dál vidíte v Kalendáři.",
+    "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
+  },
+  "account": {
+    "title": "Váš účet",
+    "switchHint": "Nessie používáte i v práci. Přepnout se můžete tady.",
+    "signOut": "Odhlásit se"
+  }
 }

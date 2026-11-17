@@ -9,6 +9,7 @@ import { useTeams } from '../../facades/projects/hooks'
 import { useStatuses } from '../../facades/statuses/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { AvatarPanel } from '../../components/features/settings/AvatarPanel'
+import { PersonSettingsSection } from '../../components/features/person-settings/PersonSettingsSection'
 import { NotificationsSection } from './NotificationsPage'
 import { StatusesSection } from './StatusesPage'
 import { MySignatureDetails } from '../../components/features/email-signatures/MySignatureDetails'
@@ -101,6 +102,8 @@ export const SettingsProfilePage = () => {
         <AvatarPanel />
         {/* What people see beside the name comes straight after the picture. */}
         <StatusesSection />
+        {/* How the person stands out among others and what agents call them. */}
+        <PersonSettingsSection />
         <SettingsGroup title={t('profile.detailsGroup')}>
           <SettingsRow description={activeStatus?.label ?? me.user.email} title={userDisplayLabel(me.user.displayName)}>
             {activeStatus?.emoji ? <span aria-label={activeStatus.label}>{activeStatus.emoji}</span> : null}

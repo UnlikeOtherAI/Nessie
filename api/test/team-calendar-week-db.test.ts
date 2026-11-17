@@ -5,7 +5,9 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { AT_REST_SECRET_PURPOSE, computeScopeHash, sealSecret } from '@nessie/comms-connect'
 import { writeScopedSetting } from '@nessie/runtime'
-import { CALENDAR_VISIBILITY_SETTING_KEY, type AuthorizedActionContext, type TeamCalendarWeek } from '@nessie/schemas'
+import {
+  CALENDAR_VISIBILITY_SETTING_KEY, PERSON_COLOUR_SETTING_KEY, type AuthorizedActionContext, type TeamCalendarWeek,
+} from '@nessie/schemas'
 import { projectTaskVisibilityFor } from '@nessie/team-admin'
 
 import { registerTeamCalendarRoutes } from '../src/routes/team-calendar.js'
@@ -127,6 +129,15 @@ dbTest('the team week shows each member as far as they choose, and nothing acros
     await choose('gran', 'nothing')
     await choose('tom', 'everything')
     // Dad never chose: the default, only busy.
+    const colour = (name: (typeof names)[number], value: string) => writeScopedSetting(prisma, {
+      organizationId: org.id, scope: 'user', userId: users[name]!.id, key: PERSON_COLOUR_SETTING_KEY,
+      value, locked: false, updatedByUserId: users[name]!.id,
+    })
+    await colour('mum', 'violet')
+    // Gran hides her calendar, but her colour still stands for her.
+    await colour('gran', 'sun')
+    await colour('outsider', 'orange')
+    // Dad and Tom chose no colour.
 
     await prisma.task.create({ data: { organizationId: org.id, teamId: home.id, title: 'Swimming',
       dueDate: new Date('2026-11-19T17:00:00Z'), createdByUserId: users.mum!.id, assigneeUserId: users.tom!.id } })
@@ -181,6 +192,8 @@ dbTest('the team week shows each member as far as they choose, and nothing acros
       assert.equal(calls.some((call) => call.token === 'token-outsider' || call.token === 'token-dad-work'), false,
         'no connection of another team is read')
       assert.deepEqual(first.body.data.items.map((item) => item.title), ['Swimming'])
+      assert.deepEqual([...people.values()].map((person) => person.colour), ['violet', null, 'sun', null],
+        'each person’s own colour, null for none chosen, and nobody from another team')
 
       // Tom reads it: Mum shows everything, except what she marked private.
       actor = actorFor('tom', home.id)
@@ -209,6 +222,11 @@ dbTest('the team week shows each member as far as they choose, and nothing acros
       await prisma.scopedSetting.updateMany({ where: { organizationId: org.id, userId: users.dad!.id, key: CALENDAR_VISIBILITY_SETTING_KEY },
         data: { value: 'all of it' } })
       assert.equal(byName((await read()).body.data).get('dad')!.calendar, 'hidden')
+
+      // A colour row that does not parse is no colour, and the read still answers.
+      await prisma.scopedSetting.updateMany({ where: { organizationId: org.id, userId: users.mum!.id, key: PERSON_COLOUR_SETTING_KEY },
+        data: { value: 'magenta' } })
+      assert.equal(byName((await read()).body.data).get('mum')!.colour, null)
 
       // Someone outside the selected team reads nothing of it.
       actor = actorFor('outsider', home.id)
