@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { DEFAULT_DEEPCRM_MCP_URL, DeepCrmMcpUrlSchema } from '@nessie/config'
+import { API_APP_DEFINITIONS, type ApiAppDefinition } from '@nessie/api-apps'
 import {
   McpOAuth2AuthConfigSchema,
   ODOO_CATALOG_ID,
@@ -26,9 +27,10 @@ import {
  * member when one exists, falling back to a stable nil UUID so the seed works
  * before any account is bootstrapped. Idempotent: keyed on deterministic ids.
  *
- * This seed is also the only writer of a first-party entry (Xero): every
- * person-facing catalogue and instance write refuses the `first_party`
- * transport (`assertUserAuthoredMcpTransportSafe`).
+ * This seed is also the only writer of a first-party entry (Xero, Odoo,
+ * Google Analytics and every API app): every person-facing catalogue and
+ * instance write refuses the `first_party` transport
+ * (`assertUserAuthoredMcpTransportSafe`).
  */
 
 const NIL_UUID = '00000000-0000-0000-0000-000000000000'
@@ -60,7 +62,9 @@ type SeedConnector = {
    * A first-party connector: tools are Nessie's own code, dispatched
    * in-process, so the default transport names the provider and no URL.
    */
-  firstParty?: McpFirstPartyProvider
+  firstParty?: Exclude<McpFirstPartyProvider, 'api'>
+  /** An API app (`@nessie/api-apps`): the `api` provider serves this definition in-process. */
+  apiApp?: ApiAppDefinition
   /** Informational for a first-party entry; nothing dials by it. */
   protocol: 'http' | 'sse'
   locked?: boolean
@@ -162,7 +166,20 @@ const SEED_CONNECTORS: SeedConnector[] = [
   },
 ]
 
+/** An API app's row, written from its definition rather than a second copy of the same facts. */
+const apiAppConnector = (definition: ApiAppDefinition): SeedConnector => ({
+  id: definition.catalogId, name: definition.slug, label: definition.name,
+  description: definition.listing.shortDescription, authMethod: definition.auth.method,
+  vendor: definition.vendor, sourceUrl: definition.documentation, apiApp: definition, protocol: 'http',
+})
+
 const authConfigFor = (connector: SeedConnector): Prisma.InputJsonObject => {
+  if (connector.apiApp) {
+    const { auth } = connector.apiApp
+    return auth.method === 'api_key'
+      ? { method: 'api_key', headerName: auth.headerName, valuePrefix: auth.valuePrefix }
+      : { method: 'bearer' }
+  }
   if (connector.authMethod === 'api_key') return { method: 'api_key', headerName: 'Authorization', valuePrefix: 'Bearer ' }
   if (!connector.oauth) return { method: connector.authMethod ?? 'none' }
   // Validated against the catalogue contract so a seeded entry is one every
@@ -172,6 +189,7 @@ const authConfigFor = (connector: SeedConnector): Prisma.InputJsonObject => {
 }
 
 const transportConfigFor = (connector: SeedConnector, url: string | undefined): Prisma.InputJsonObject => {
+  if (connector.apiApp) return { transport: 'first_party', provider: 'api', definition: connector.apiApp.slug }
   if (connector.firstParty) return { transport: 'first_party', provider: connector.firstParty }
   return url
     ? { transport: connector.protocol, url, ...(connector.statelessMcp ? { statelessMcp: true } : {}) }
@@ -201,7 +219,7 @@ export const seedPublicConnectors = async (
   const createdBy = await resolveSeedAuthor(prisma)
   let seeded = 0
 
-  for (const connector of SEED_CONNECTORS) {
+  for (const connector of [...SEED_CONNECTORS, ...API_APP_DEFINITIONS.map(apiAppConnector)]) {
     const url = connector.id === DEEPCRM_CATALOG_ID ? deepCrmMcpUrl : connector.url
     const transportConfig = transportConfigFor(connector, url)
     const authMethod = connector.oauth ? 'oauth2' : connector.authMethod ?? 'none'

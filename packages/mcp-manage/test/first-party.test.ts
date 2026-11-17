@@ -139,7 +139,7 @@ test('the manifest is projected like any connector\'s, each row classed and need
   await projectFirstPartyTools(tx as unknown as Parameters<typeof projectFirstPartyTools>[0], {
     organizationId: ORG,
     instance: { id: 'instance-1', scopeType: 'user', scopeId: MEMBER },
-    provider: 'xero',
+    source: { provider: 'xero' },
   })
   assert.equal(upserts.length, 10)
   for (const upsert of upserts) {
@@ -156,7 +156,7 @@ test('the manifest is projected like any connector\'s, each row classed and need
 })
 
 test('a tool whose class changes is a changed descriptor, so its grant must be given again', () => {
-  const [read] = firstPartyToolDescriptors('xero')
+  const [read] = firstPartyToolDescriptors({ provider: 'xero' })
   assert.ok(read)
   const fingerprint = (descriptor: McpToolDescriptor) => fingerprintMcpToolDescriptor({
     annotations: descriptor.annotations, description: descriptor.description ?? '',
@@ -173,12 +173,12 @@ test('a tool whose class changes is a changed descriptor, so its grant must be g
 test('a rejected token comes back as the 401 the credential recovery reads', async () => {
   const xero = scriptedXero(401, { Title: 'Unauthorized' })
   await assert.rejects(
-    callFirstPartyTool('xero', 'organisation_get', {}, { accessToken: 'token', tenant: { id: TENANT, name: 'Demo' },
+    callFirstPartyTool({ provider: 'xero' }, 'organisation_get', {}, { accessToken: 'token', tenant: { id: TENANT, name: 'Demo' },
       http: xero.http }),
     (error: unknown) => isRejectedMcpCredential(error),
   )
   const forbidden = scriptedXero(403, { Title: 'Forbidden' })
-  const answer = await callFirstPartyTool('xero', 'organisation_get', {}, { accessToken: 'token',
+  const answer = await callFirstPartyTool({ provider: 'xero' }, 'organisation_get', {}, { accessToken: 'token',
     tenant: { id: TENANT, name: 'Demo' }, http: forbidden.http })
   assert.equal(answer.success, false)
   assert.match(answer.output, /HTTP 403/)
@@ -187,7 +187,7 @@ test('a rejected token comes back as the 401 the credential recovery reads', asy
 test('a first-party probe resolves the credential, reads the organisation and lists the manifest', async () => {
   const xero = scriptedXero(200, ORGANISATION)
   const secretResolver = { resolve: async (ref: string) => (ref === 'secret_ref' ? 'access-token' : null) }
-  const ok = await probeFirstPartyConnection({ provider: 'xero', http: xero.http, secretResolver,
+  const ok = await probeFirstPartyConnection({ source: { provider: 'xero' }, http: xero.http, secretResolver,
     instance: { credentialRef: 'secret_ref', transportConfig: { tenant: { id: TENANT, name: 'Demo' } } } })
   assert.equal(ok.ok, true)
   assert.equal(ok.toolCount, 10)
@@ -195,13 +195,13 @@ test('a first-party probe resolves the credential, reads the organisation and li
   assert.equal(xero.seen[0]?.headers.authorization, 'Bearer access-token')
   assert.equal(xero.seen[0]?.headers['xero-tenant-id'], TENANT)
 
-  const unsigned = await probeFirstPartyConnection({ provider: 'xero', http: xero.http, secretResolver,
+  const unsigned = await probeFirstPartyConnection({ source: { provider: 'xero' }, http: xero.http, secretResolver,
     instance: { credentialRef: null, transportConfig: { tenant: { id: TENANT, name: 'Demo' } } } })
   assert.deepEqual([unsigned.ok, unsigned.error], [false, 'This connection has no current sign-in.'])
-  const unchosen = await probeFirstPartyConnection({ provider: 'xero', http: xero.http, secretResolver,
+  const unchosen = await probeFirstPartyConnection({ source: { provider: 'xero' }, http: xero.http, secretResolver,
     instance: { credentialRef: 'secret_ref', transportConfig: {} } })
   assert.deepEqual([unchosen.ok, unchosen.error], [false, 'No organisation is chosen for this connection yet.'])
-  const rejected = await probeFirstPartyConnection({ provider: 'xero', http: scriptedXero(401, {}).http,
+  const rejected = await probeFirstPartyConnection({ source: { provider: 'xero' }, http: scriptedXero(401, {}).http,
     secretResolver, instance: { credentialRef: 'secret_ref', transportConfig: { tenant: { id: TENANT, name: 'Demo' } } } })
   assert.equal(rejected.ok, false)
   assert.match(rejected.error ?? '', /401/)

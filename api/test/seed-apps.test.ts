@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
+import { API_APP_DEFINITIONS } from '@nessie/api-apps'
 
 import { DEEPCRM_CATALOG_ID, GOOGLE_ANALYTICS_CATALOG_ID, ODOO_CATALOG_ID, XERO_CATALOG_ID } from '../src/db/seed-connectors.js'
 import { seedAppStoreListings } from '../src/db/seed-apps.js'
@@ -81,4 +82,29 @@ test('Xero sits on the Finance shelf as a first-party app a person connects', as
   // A connect-an-account app: `builtin` would draw it "always available" with no Connect.
   assert.equal(xero.data.distribution, 'remote')
   assert.equal(xero.data.featured, false)
+})
+
+test('each API app is listed from its definition as a Nessie-made app', async () => {
+  const updates: UpdateArgs[] = []
+  const prisma = { mcpCatalogEntry: {
+    findUnique: async ({ where }: { where: { id: string } }) => ({ id: where.id, slug: null }),
+    findFirst: async () => null,
+    update: async (args: UpdateArgs) => { updates.push(args); return args.data },
+  } } as unknown as PrismaClient
+  assert.deepEqual((await seedAppStoreListings(prisma)).missing, [])
+  for (const definition of API_APP_DEFINITIONS) {
+    const entry = updates.find(row => row.where.id === definition.catalogId)
+    assert.ok(entry, definition.slug)
+    assert.equal(entry.data.slug, definition.slug)
+    assert.equal(entry.data.displayName, definition.name)
+    assert.equal(entry.data.shortDescription, definition.listing.shortDescription)
+    assert.equal(entry.data.documentationUrl, definition.documentation)
+    assert.deepEqual(entry.data.categories, definition.categories)
+    assert.equal(entry.data.trustLevel, 'nessie')
+    assert.equal(entry.data.contentOrigin, 'nessie')
+    assert.equal(entry.data.distribution, 'remote')
+  }
+  // Every Nessie listing carries the same authorship; a verified third-party one does not.
+  assert.equal(updates.find(row => row.where.id === XERO_CATALOG_ID)?.data.contentOrigin, 'nessie')
+  assert.equal(updates.find(row => row.data.slug === 'context7')?.data.contentOrigin, undefined)
 })

@@ -25,7 +25,7 @@ import { invalidateChangedAppCapabilities } from './apps/app-curation-invalidati
 import { EnvSecretResolver, type SecretResolver } from './secret-resolver.js'
 import { assertCatalogLifecycleIsUserManaged } from './managed-products.js'
 import {
-  firstPartyProviderOf,
+  firstPartySourceOf,
   probeFirstPartyConnection,
   projectFirstPartyTools,
   type FirstPartyHttpOptions,
@@ -92,10 +92,10 @@ const probeBinding = async (
   catalogEntry: { authMethod: string; authConfig: unknown; defaultTransportConfig: unknown },
   options: ProbeOptions,
 ): Promise<McpProbeResult> => {
-  const provider = firstPartyProviderOf(catalogEntry.defaultTransportConfig)
-  if (provider) {
+  const source = firstPartySourceOf(catalogEntry.defaultTransportConfig)
+  if (source) {
     return probeFirstPartyConnection({
-      provider,
+      source,
       instance,
       secretResolver: options.secretResolver ?? defaultSecretResolver,
       ...(options.firstPartyHttp ? { http: options.firstPartyHttp } : {}),
@@ -317,9 +317,9 @@ export const testInstance = async (
       data: { purposeDescriptor: preparePurposeCandidate(probe.descriptors) as Prisma.InputJsonValue },
     })
     // A first-party connector's tools are its manifest, projected with their classes.
-    const provider = firstPartyProviderOf(live.catalogEntry.defaultTransportConfig)
-    if (provider) {
-      await projectFirstPartyTools(tx, { organizationId, instance: live.instance, provider })
+    const source = firstPartySourceOf(live.catalogEntry.defaultTransportConfig)
+    if (source) {
+      await projectFirstPartyTools(tx, { organizationId, instance: live.instance, source })
     } else {
       await projectMcpToolDescriptors(tx, {
         organizationId, instance: live.instance, descriptors: probe.descriptors ?? [],

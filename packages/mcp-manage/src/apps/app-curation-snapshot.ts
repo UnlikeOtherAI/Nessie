@@ -2,7 +2,7 @@ import type { McpCatalogEntry, Prisma } from '@prisma/client'
 import type { AppCurationFields, CatalogContentSnapshot, CatalogClassification } from '@nessie/schemas'
 import { CATALOG_CONTENT_RUBRIC_VERSION, CATALOG_CONTENT_SCANNER_VERSION } from '@nessie/schemas'
 import { catalogContentDigest, hashJsonValue } from '@nessie/runtime'
-import { firstPartyProviderOf, firstPartyToolDescriptors } from '../first-party-providers.js'
+import { firstPartySourceOf, firstPartyToolDescriptors } from '../first-party-providers.js'
 import { toJsonRecord } from '../mcp-catalog-guards.js'
 
 /** Credentials contribute their shape, never their values. */
@@ -52,9 +52,9 @@ export const appContentSnapshot = (row: AppSnapshotRow, candidate?: AppCurationF
   const fields = candidate ?? appCurationFields(row)
   const configuration = appConfigurationIdentity(row)
   const captured = toJsonRecord(row.contentCapabilitySnapshot)
-  const provider = firstPartyProviderOf(row.defaultTransportConfig)
-  const capabilities = provider ? {
-    tools: firstPartyToolDescriptors(provider), resources: [], prompts: [], complete: true,
+  const source = firstPartySourceOf(row.defaultTransportConfig)
+  const capabilities = source ? {
+    tools: firstPartyToolDescriptors(source), resources: [], prompts: [], complete: true,
     configuration,
   } : captured
   const matching = catalogContentDigest({ format: 1, subjectKind: 'mcp_app', metadata: { configuration },
