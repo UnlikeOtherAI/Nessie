@@ -54,8 +54,13 @@ export const assertScheduledTriggerOriginal = async (): Promise<void> => {
     } })
     assert.equal(response.statusCode, 201, response.body)
     const trigger = await prisma.agentTrigger.findFirstOrThrow({ where: { agentId: agent.id } })
-    assert.deepEqual(trigger.config, { interval_minutes: 60, authorUserId: user.id, createdByUserId: user.id,
+    const { carriedAuthority, ...config } = trigger.config as Record<string, unknown>
+    assert.deepEqual(config, { interval_minutes: 60, authorUserId: user.id, createdByUserId: user.id,
       launchOrigin: { organizationId: organization.id, projectId: project.id, teamId: team.id, userId: user.id } })
+    // The creator, signed in, approved these instructions and this destination: the server stamps that itself.
+    const carried = carriedAuthority as { userId?: string; digest?: string } | undefined
+    assert.equal(carried?.userId, user.id)
+    assert.match(String(carried?.digest), /^[0-9a-f]{64}$/)
     await queueTriggerRun(prisma, {
       dedupeKey: `schedule-original:${randomUUID()}`, source: 'scheduler', payload: { scheduledFor: new Date().toISOString() },
       humanAuthorityAdmission: authority.humanAuthority,

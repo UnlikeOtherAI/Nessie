@@ -78,7 +78,7 @@
     "after": [
       "Nuk është në rregull? <strong>Ktheje te agjenti…</strong> kërkon një rishkrim me shënimin tuaj, që mund të zbatohet për çdo mesazh nga e njëjta kërkesë. <strong>Anashkalo</strong> e lë mënjanë një; <strong>Shqyrto sërish</strong> e kthen.",
       "Për të konfiguruar një agjent që heton një listë kompanish dhe përgatit një mesazh për çdo njërën, shihni <salesAgent>Konfiguro një agjent kërkimi shitjesh</salesAgent>.",
-      "Kushdo në ekip mund ta lexojë Kutinë e daljes. Dërgimi i një mesazhi kërkon një person që përgjigjet në kanalin e tij.",
+      "Kushdo në ekip mund ta lexojë Kutinë e daljes. Dërgimi i një mesazhi kërkon një person që përgjigjet në kanalin e tij. Redaktimi, anashkalimi dhe kthimi te agjenti kërkojnë të njëjtën, ose të jeni personi që ua kërkoi mesazhet agjentit. Kushdo tjetër e sheh çdo mesazh me rreshtin <strong>You can read these messages. Someone who answers this channel can change and send them.</strong>",
       "Një agjent në kanal e lexon edhe Kutinë e daljes, në çdo listë: çfarë pret shqyrtimin, çfarë është planifikuar, çfarë u dërgua dhe çfarë u anashkalua. Për një mesazh të dërguar sheh nëse u dorëzua dhe u lexua, dhe nëse klienti ka shkruar që atëherë."
     ],
     "figure": {

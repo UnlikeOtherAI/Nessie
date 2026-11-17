@@ -78,7 +78,7 @@
     "after": [
       "Pole õige? <strong>Saada tagasi agendile…</strong> palub uut kirjutamist koos sinu märkusega, mis võib kehtida kõigile sama päringu sõnumitele. <strong>Jäta vahele</strong> paneb ühe kõrvale; <strong>Vaata uuesti üle</strong> toob selle tagasi.",
       "Agendi seadistamiseks, mis uurib ettevõtete nimekirja ja valmistab igale ette sõnumi, vaata <salesAgent>Müügi uurimisagendi seadistamine</salesAgent>.",
-      "Väljuvat kasti saavad lugeda kõik meeskonnas. Sõnumi saatmiseks on vaja inimest, kes vastab selle kanalis.",
+      "Väljuvat kasti saavad lugeda kõik meeskonnas. Sõnumi saatmiseks on vaja inimest, kes vastab selle kanalis. Muutmiseks, vahelejätmiseks ja tagasisaatmiseks on vaja sama või olla see, kes palus agendilt sõnumeid. Kõik teised näevad iga sõnumit reaga <strong>Sa saad neid sõnumeid lugeda. Neid saab muuta ja saata see, kes selles kanalis vastab.</strong>",
       "Kanali agent loeb väljuvat kasti samuti, igas loendis: mis ootab ülevaatust, mis on ajastatud, mis on saadetud ja mis vahele jäetud. Saadetud sõnumi puhul näeb ta, kas see on kohale jõudnud ja loetud ning kas klient on pärast seda kirjutanud."
     ],
     "figure": {

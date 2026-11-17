@@ -1,5 +1,4 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { clientsWritersEnabled } from '@nessie/config'
 import { enqueueQueueJob } from '@nessie/db'
 import {
   DecisionInputLimitError, QueueRetryAfterError, detectConfusables, detectEncodedBlobs, detectHiddenCharacters,
@@ -192,9 +191,7 @@ const claim = (
     messageId: { not: input.messageId }, OR: [{ lastError: null }, { lastError: { notIn: SKIPPED } }],
   } })
   if (asked >= COMMS_SCREENING_DAILY_CAP_PER_CHANNEL) {
-    // The alert reasons wait for the writers release (`NESSIE_CLIENTS_WRITERS`): the previous build cannot label them.
-    if (await settle(tx, input.messageId, { state: 'unavailable', lastError: 'skipped_daily_cap' })
-      && clientsWritersEnabled()) {
+    if (await settle(tx, input.messageId, { state: 'unavailable', lastError: 'skipped_daily_cap' })) {
       await alertCapReached(tx, input)
     }
     return null
@@ -266,8 +263,7 @@ export const executeCommsMessageScreening = async (
   // The verdict and its alert commit together: a crash between them loses neither.
   const finish = (outcome: Settled) => prisma.$transaction(async (tx) => {
     if (!await settle(tx, messageId, outcome) || outcome.state !== 'done') return
-    // The verdict still turns an automatic reply into a draft; its alert waits for the writers release.
-    if (commsScreeningFlagged(outcome) && clientsWritersEnabled()) {
+    if (commsScreeningFlagged(outcome)) {
       await alertFlagged(tx, { conversationId: message.conversationId, endpointId: endpoint.id,
         agentId: payer?.agentId ?? null, now })
     }
