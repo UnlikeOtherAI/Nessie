@@ -65,11 +65,28 @@ const requestRow = {
   },
 } as const
 
+/** A current catalogue row, as the store and its classification read it. */
+const catalogRow = (authMethod: 'none' | 'oauth2', contentOrigin: string | null) => ({
+  id: appId, registryName: 'app.linear/mcp', name: 'linear', label: 'Linear', description: 'Project planning',
+  slug: 'linear', displayName: 'Linear', shortDescription: 'Project planning and issue tracking',
+  longDescription: null, vendor: 'Linear', websiteUrl: null, documentationUrl: null, repositoryUrl: null,
+  iconUrl: null, iconAttachmentId: null, iconResolvedAt: null, primaryCategory: 'productivity', categories: [],
+  tags: [], aliases: [], trustLevel: 'verified', nessieApproved: false, madeByNessie: false, ownedCatalogId: null,
+  ownedCatalogMaterialDigest: null, ownedCatalogEvidence: null, ownedCatalogLifecycle: null,
+  distribution: 'remote', authMethod, appSource: 'mcp_registry', featured: false, featuredOrder: null,
+  toolCount: 67, resourceCount: null, promptCount: null, locked: false, lockedAt: null, lockedBy: null,
+  status: 'active', visibility: 'public', organizationId: null, integratedProducts: [], purposeDescriptor: null,
+  protocol: 'streamable_http', authConfig: null, defaultTransportConfig: { url: 'https://mcp.linear.app/mcp' },
+  registryVersion: null, contentOrigin, endorsedDigest: null, activeContentReviewId: null,
+  contentCapabilitySnapshot: null,
+})
+
 const makePrisma = (row: unknown = requestRow, grants: Array<{
   config: unknown
   state: string
   toolId: string
-}> = [], catalogAuth: 'none' | 'oauth2' = 'oauth2') => ({
+}> = [], catalogAuth: 'none' | 'oauth2' = 'oauth2', catalog: { contentOrigin?: string | null; visible?: boolean } = {},
+) => ({
   organization: { findUnique: async () => ({ externalOrgId: null }) },
   user: { findUnique: async () => ({ uoaSub: null }) },
   organizationMember: { findFirst: async () => ({ role: 'member' }) },
@@ -79,8 +96,10 @@ const makePrisma = (row: unknown = requestRow, grants: Array<{
       where.requestedByUserId === userId ? row : null,
   },
   mcpCatalogEntry: {
-    findMany: async () => [{ id: appId, authMethod: catalogAuth }],
+    findMany: async () => catalog.visible === false ? []
+      : [catalogRow(catalogAuth, catalog.contentOrigin ?? null)],
   },
+  catalogContentReview: { findMany: async () => [] },
   toolGrant: { findMany: async () => grants },
 }) as unknown as PrismaClient
 
@@ -94,7 +113,7 @@ test('the card presenter gives its requester only the safe, immutable app choice
   assert.deepEqual(presenter, {
     action: 'begin',
     agent: { id: agentId, name: 'Personal Assistant' },
-    candidates: [requestRow.consentSnapshot.candidates[0]],
+    candidates: [{ ...requestRow.consentSnapshot.candidates[0], trust: 'notReviewed' }],
     detail: null,
     expiresAt: requestRow.expiresAt.toISOString(),
     failureCode: null,
@@ -131,7 +150,7 @@ test('an existing card shows OAuth after a registry probe learns sign-in', async
   assert.equal(before?.candidates[0]?.authMethod, 'none')
   assert.equal(after?.candidates[0]?.authMethod, 'oauth2')
   assert.deepEqual(after?.candidates[0], {
-    ...offeredWithUnknownAuth.consentSnapshot.candidates[0], authMethod: 'oauth2',
+    ...offeredWithUnknownAuth.consentSnapshot.candidates[0], authMethod: 'oauth2', trust: 'notReviewed',
   })
 })
 
@@ -213,4 +232,20 @@ test('ordinary and global agents offer cards in their member-accessible conversa
   assert.equal(await getAppConnectionRequestPresenter(makePrisma(revoked), actorContextFor(userId), requestId), null)
   const unbound = { ...ordinary, agent: { ...ordinary.agent, bindings: [] } }
   assert.equal(await getAppConnectionRequestPresenter(makePrisma(unbound), actorContextFor(userId), requestId), null)
+})
+
+test('a card candidate carries the live trust state the Apps page shows', async () => {
+  // The snapshot still says "verified"; a curator's classification decides, read now.
+  const made = await getAppConnectionRequestPresenter(
+    makePrisma(requestRow, [], 'oauth2', { contentOrigin: 'nessie' }), actorContextFor(userId), requestId,
+  )
+  assert.equal(made?.candidates[0]?.trust, 'made')
+  const unclassified = await getAppConnectionRequestPresenter(makePrisma(), actorContextFor(userId), requestId)
+  assert.equal(unclassified?.candidates[0]?.trust, 'notReviewed', 'a legacy verified level is not a review')
+  // An entry the requester can no longer see is vouched for by nobody.
+  const gone = await getAppConnectionRequestPresenter(
+    makePrisma(requestRow, [], 'oauth2', { visible: false }), actorContextFor(userId), requestId,
+  )
+  assert.equal(gone?.candidates[0]?.trust, 'notReviewed')
+  assert.equal(gone?.candidates[0]?.authMethod, 'oauth2')
 })

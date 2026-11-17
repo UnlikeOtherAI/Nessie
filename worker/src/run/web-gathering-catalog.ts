@@ -16,7 +16,7 @@ export const PRIVATE_SOURCE_NOTE = 'This address may be private or need sign-in 
   + 'app_search and offer the connection with app_connect_request (wait:true), then read it through the '
   + 'connected app. Do not only report this error.'
 
-export const webOperationGroup =(name: string): Pick<CatalogOperation, 'groupId' | 'groupLabel'> => {
+export const webOperationGroup = (name: string): Pick<CatalogOperation, 'groupId' | 'groupLabel'> => {
   if (name === 'web_search' || name === 'web_fetch') {
     return { groupId: 'gathering', groupLabel: 'Public web gathering' }
   }
