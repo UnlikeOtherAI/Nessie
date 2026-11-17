@@ -9,6 +9,7 @@ import { beginExternalAuth, claimPendingExternalAuth, clearPendingExternalAuth, 
 import { clearPortableSignIn, readPortableSignIn, writePortableSignIn, type PortableSignIn }
   from '../src/lib/portable-sign-in.js'
 import { configureTeamPath } from '../src/lib/team-path.js'
+import { forgetTenantReturn, readTenantReturn } from '../src/lib/tenant-return.js'
 import { startTenantEntrySignIn, tenantEntryProvider } from '../src/lib/tenant-entry-sign-in.js'
 import { discardOrphanTeamArrival, readIncomingTenantSession } from '../src/lib/tenant-session-handoff.js'
 
@@ -30,6 +31,7 @@ const browser = () => {
   const writes: string[] = []
   const replaced: string[] = []
   const navigations: string[] = []
+  const sessions = new Map<string, Map<string, string>>()
   const document = {
     get cookie() { return [...jar].map(([name, value]) => `${name}=${value}`).join('; ') },
     set cookie(value: string) {
@@ -42,7 +44,14 @@ const browser = () => {
   }
   const visit = async <T>(href: string, run: () => Promise<T> | T): Promise<T> => {
     const url = new URL(href)
+    const session = sessions.get(url.origin) ?? new Map<string, string>()
+    sessions.set(url.origin, session)
     const window = {
+      sessionStorage: {
+        getItem: (key: string) => session.get(key) ?? null,
+        setItem: (key: string, value: string) => { session.set(key, value) },
+        removeItem: (key: string) => { session.delete(key) },
+      },
       location: { href, origin: url.origin, hostname: url.hostname, protocol: url.protocol,
         pathname: url.pathname, search: url.search, hash: url.hash,
         assign: (target: string) => { navigations.push(target) } },
@@ -276,6 +285,20 @@ test('a tenant address opens the provider itself, naming its organisation, team 
       assert.equal(await launch(), true)
       assert.equal(authorizations[1]?.searchParams.get('organizationId'), 'org-1')
       assert.equal(authorizations[1]?.searchParams.has('teamHint'), false)
+      // Abandoned here (Back from the provider): this address is not somewhere to return to.
+      clearPendingExternalAuth()
+      assert.equal(readTenantReturn(), null)
+      assert.equal(tab.jar.size, 0)
+    })
+    // A sign-in that resolved no team comes back to the shared entry, which
+    // takes the copy and returns the person to the address they began on.
+    await tab.visit('https://acme.nessie.works/', async () => { assert.equal(await launch(), true) })
+    const fallback = authorizations[2]?.searchParams.get('state') ?? null
+    await tab.visit(`https://nessie.works/login?arrive=team&code=abc&state=${fallback}`, () => {
+      settlePortableSignIn(fallback)
+      assert.equal(readTenantReturn(), 'https://acme.nessie.works/')
+      assert.equal(claimPendingExternalAuth(fallback).kind, 'claimed')
+      forgetTenantReturn()
       clearPendingExternalAuth()
     })
 
@@ -283,7 +306,7 @@ test('a tenant address opens the provider itself, naming its organisation, team 
     configureTeamPath('/design', 'https://nessie.works')
     await tab.visit(`https://acme.nessie.works/design/docs/${'p'.repeat(600)}`, async () => {
       assert.equal(await launch(), true)
-      const copy = readPortableSignIn(authorizations[2]?.searchParams.get('state') ?? null)
+      const copy = readPortableSignIn(authorizations[3]?.searchParams.get('state') ?? null)
       assert.ok(copy)
       assert.equal(copy.returnUrl, undefined)
       clearPendingExternalAuth()

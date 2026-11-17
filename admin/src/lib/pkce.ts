@@ -18,7 +18,7 @@ import { getBaseUrl } from './api-client'
 import { clearPortableSignIn, readPortableSignIn, writePortableSignIn, type PortableSignIn } from './portable-sign-in'
 import { isLanguage } from '../i18n/languages'
 import { clearPendingLanguage, readPendingLanguage, writePendingLanguage } from '../i18n/locale-cookie'
-import { forgetTenantReturn, readTenantReturn, rememberTenantReturn } from './tenant-return'
+import { forgetTenantReturn, parseTenantReturn, readTenantReturn, rememberTenantReturn } from './tenant-return'
 
 // Web binds the framework-neutral PKCE helpers to browser sessionStorage and
 // the Vite-resolved API base URL. React Native would inject its own storage.
@@ -156,7 +156,11 @@ const reclaimPortableSignIn = (state: string | null): PortableSignIn | null => {
   if (!record) return null
   clearPortableSignIn(record)
   if (isLanguage(record.locale) && !readPendingLanguage()) writePendingLanguage(record.locale)
-  if (record.returnUrl && !readTenantReturn()) rememberTenantReturn(record.returnUrl)
+  // A sign-in begun on a tenant's own address asked to come back to it. Taken
+  // back there, that is where the person already is, and nothing to return to.
+  if (record.returnUrl && !readTenantReturn() && parseTenantReturn(record.returnUrl, window.location.origin)) {
+    rememberTenantReturn(record.returnUrl)
+  }
   return record
 }
 
