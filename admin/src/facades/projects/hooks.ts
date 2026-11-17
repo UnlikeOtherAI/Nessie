@@ -1,3 +1,4 @@
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
@@ -26,12 +27,14 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 export const TEAM_DIRECTORY_INVALIDATION = { queryKey: teamKeys.all, exact: true } as const
 
 export const useProjects = (enabled = true) => {
+  const policy = useShellReadPolicy()
   const apiClient = useApiClient()
 
   return useQuery<ProjectRecord[]>({
+    ...useShellQuerySubscription(projectKeys.all),
     queryKey: projectKeys.all,
     queryFn: () => apiClient.get('/api/projects', ProjectRecordSchema.array()),
-    enabled,
+    enabled: enabled && policy.directoryEnabled,
     staleTime: 60_000,
     refetchOnWindowFocus: true,
   })
@@ -66,9 +69,12 @@ export const useProjectMembers = (projectId: string | null) => {
 }
 
 export const useTeams = () => {
+  const policy = useShellReadPolicy()
   const apiClient = useApiClient()
 
   return useQuery<TeamRecord[]>({
+    enabled: policy.directoryEnabled,
+    ...useShellQuerySubscription(teamKeys.all),
     queryKey: teamKeys.all,
     queryFn: () => apiClient.get('/api/teams', TeamDirectoryRecordSchema.array()),
     staleTime: 60_000,

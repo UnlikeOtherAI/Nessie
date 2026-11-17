@@ -18,7 +18,7 @@ import {
   useRespondToAgentCard,
 } from '../../../facades/agent-cards/hooks'
 import { useOpenDm } from '../../../facades/channels/hooks'
-import { useAgents } from '../../../facades/agents/queries'
+import { useAgentIdentities } from '../../../facades/agents/identity-directory'
 import { agentDisplayName } from '../../shared/agent-display-name'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { FormError } from '../../shared/FormActions'
@@ -112,7 +112,7 @@ export const AgentCardMessage = ({
   const { t: commonT } = useTranslation('common')
   const { t: agentsT } = useTranslation('agents')
   // The same read the identity directory runs, so naming the card's agent costs nothing extra.
-  const { data: knownAgents } = useAgents({ scope: 'all' })
+  const { data: knownAgents } = useAgentIdentities()
   const bodyRef = useRef<HTMLDivElement>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const parsed = AgentCardMessageMetadataSchema.safeParse(metadata)

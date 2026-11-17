@@ -48,6 +48,10 @@ export const registerEventRoutes = (app: FastifyInstance, deps: RouteDeps): void
     // itself and a hard kill would never have run the handler (audit 2.4).
     await markConnected(prisma, userId, organizationId)
 
+    const lastEventIdHeader = request.headers['last-event-id']
+    const lastEventId = Array.isArray(lastEventIdHeader) ? lastEventIdHeader[0] : lastEventIdHeader
+    const startAtHead = !lastEventId && (request.query as { start?: string }).start === 'head'
+
     reply.hijack()
     reply.raw.writeHead(200, {
       ...buildStreamCorsHeaders({
@@ -56,16 +60,13 @@ export const registerEventRoutes = (app: FastifyInstance, deps: RouteDeps): void
         mode: config.mode,
         teamHostBaseDomain,
       }),
+      'Access-Control-Expose-Headers': 'X-Nessie-Realtime-Head',
+      ...(startAtHead ? { 'X-Nessie-Realtime-Head': '1' } : {}),
       'Cache-Control': 'no-cache, no-transform',
       Connection: 'keep-alive',
       'Content-Type': 'text/event-stream',
     })
     reply.raw.write(': connected\n\n')
-
-    const lastEventIdHeader = request.headers['last-event-id']
-    const lastEventId = Array.isArray(lastEventIdHeader)
-      ? lastEventIdHeader[0]
-      : lastEventIdHeader
 
     const keepAlive = setInterval(() => {
       reply.raw.write(': keepalive\n\n')
@@ -89,6 +90,7 @@ export const registerEventRoutes = (app: FastifyInstance, deps: RouteDeps): void
       streamConnection = await realtimeHub.addSseConnection(
         {
           kind: 'user',
+          startAtHead,
           channelIds,
           organizationId,
           scopes,

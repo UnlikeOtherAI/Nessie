@@ -1,34 +1,21 @@
+import { readRetiredAgentIds as readRetiredIdentities } from './retired-agent-identities.js'
+import { shellSingleRead, type ShellRead } from './shell-operation.js'
 import { projectAgentLocalInferenceAvailabilities } from '../services/local-inference-availability.js'
 import { hydrateAgentOwnerNames } from '../services/agent-owner-display.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
-import { agentActivityChannelWhere, findEntitledAgent, listAgentsForUser, listAgentsPage, prepareAgentEntitlementScope } from '@nessie/team-admin'
+import { findEntitledAgent, listAgentsForUser, listAgentsPage } from '@nessie/team-admin'
 import { AgentCatalogueRecordSchema, AgentListRowSchema, AgentRecordSchema, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
-export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps) => {
   const { prisma, requireActorContext } = deps
   // Identity-only tombstones keep historical references named without making
   // retired agents selectable or exposing another team's private agents.
-  app.get('/api/agents/retired-identities', async (request, reply) => {
-    const actor = requireActorContext(request, reply)
-    if (!actor) return reply
-    const scope = await prepareAgentEntitlementScope(prisma, {
-      organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
-      userId: actor.actor.actorId, sourceActor: actor, includeUnbound: isAdminActor(actor),
-    })
-    if (!scope) return sendApiError(reply, 403, 'FORBIDDEN', 'Your team access is not active.')
-    const rows = await prisma.agent.findMany({ where: {
-      organizationId: scope.organizationId, teamId: scope.teamId, deletedAt: { not: null },
-      OR: [{ ownerUserId: scope.userId }, { visibility: 'team', ...(scope.includeUnbound ? {} : { OR: [
-        { messages: { some: { thread: { channel: agentActivityChannelWhere(scope) } } } },
-        { conversationThreads: { some: { channel: agentActivityChannelWhere(scope) } } },
-      ] }) }],
-    }, select: { id: true } })
-    return createApiResponse(rows.map(row => row.id))
-  })
+  const readRetiredAgentIds: ShellRead = read => readRetiredIdentities(prisma, read)
+  app.get('/api/agents/retired-identities', shellSingleRead(deps, readRetiredAgentIds))
   // The detail page needs one record. Reading the entire entitled catalogue
   // made a phone wait for every agent's bindings, latest run and message before
   // it could show the selected agent, and one failed list read blanked the page.
@@ -115,4 +102,5 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       await hydrateAgentOwnerNames(deps, actorContext, agents)))
   })
 
+  return { readRetiredAgentIds }
 }

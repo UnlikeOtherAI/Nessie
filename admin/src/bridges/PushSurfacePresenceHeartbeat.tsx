@@ -1,3 +1,4 @@
+import { useSelfPresence } from '../providers/PresenceProvider'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
@@ -68,6 +69,10 @@ const getClientId = (): string => {
  */
 export const PushSurfacePresenceHeartbeat = () => {
   const { me, token } = useAuthSession()
+  const presence = useSelfPresence()
+  const active = presence?.state === 'online'
+  const activeRef = useRef(active)
+  activeRef.current = active
   const location = useLocation()
   const [foreground, setForeground] = useState(isForeground)
   const clientId = useMemo(getClientId, [])
@@ -100,7 +105,7 @@ export const PushSurfacePresenceHeartbeat = () => {
 
   const heartbeat = useCallback((nextSurface: ReturnType<typeof resolvePushSurface>) => {
     if (!token) return Promise.resolve()
-    lastSent.current = heartbeatKey(nextSurface, token)
+    lastSent.current = `${heartbeatKey(nextSurface, token)}:${activeRef.current}`
     heartbeatSequence.current = Math.max(
       heartbeatSequence.current + 1,
       Date.now() * 1_000,
@@ -108,12 +113,11 @@ export const PushSurfacePresenceHeartbeat = () => {
     // Raw fetch: `keepalive` is the point — the background signal is sent from
     // `pagehide`, which the api client cannot carry (it has no `keepalive`), so
     // a closing page's request would be cancelled with the document.
-    return fetch(`${getBaseUrl()}/api/push-surfaces/heartbeat`, {
-      body: JSON.stringify({
-        clientId,
-        sequence: heartbeatSequence.current.toString(),
-        surface: nextSurface,
-      }),
+    const body = {
+      active: activeRef.current, clientId, sequence: heartbeatSequence.current.toString(), surface: nextSurface,
+    }
+    const options: RequestInit = {
+      body: JSON.stringify(body),
       credentials: 'include',
       headers: {
         authorization: `Bearer ${token}`,
@@ -121,6 +125,14 @@ export const PushSurfacePresenceHeartbeat = () => {
       },
       keepalive: true,
       method: 'POST',
+    }
+    return fetch(`${getBaseUrl()}/api/shell/heartbeat`, options).then(async response => {
+      // The previous server can still serve this bundle during a rolling deploy.
+      if (response.status !== 404) return
+      await Promise.all([
+        fetch(`${getBaseUrl()}/api/push-surfaces/heartbeat`, options),
+        fetch(`${getBaseUrl()}/api/presence/heartbeat`, { ...options, body: JSON.stringify({ active: body.active }) }),
+      ])
     }).catch(() => undefined)
   }, [clientId, token])
 
@@ -177,10 +189,12 @@ export const PushSurfacePresenceHeartbeat = () => {
       return undefined
     }
     const nextSurface = foreground ? effectiveSurface : null
-    if (lastSent.current !== heartbeatKey(nextSurface, token)) void heartbeat(nextSurface)
-    const interval = window.setInterval(() => void heartbeat(nextSurface), HEARTBEAT_MS)
+    if (lastSent.current !== `${heartbeatKey(nextSurface, token)}:${activeRef.current}`) void heartbeat(nextSurface)
+    const interval = foreground ? window.setInterval(() => {
+      if (isForeground()) void heartbeat(nextSurface)
+    }, HEARTBEAT_MS) : undefined
     return () => window.clearInterval(interval)
-  }, [effectiveSurface, foreground, heartbeat, token, userId])
+  }, [active, effectiveSurface, foreground, heartbeat, token, userId])
 
   return null
 }

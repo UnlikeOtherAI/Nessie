@@ -72,7 +72,7 @@ export const registerTeamRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
-): void => {
+) => {
   rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const {
     prisma,
@@ -85,7 +85,7 @@ export const registerTeamRoutes = (
   const renameOnUnlikeOtherAI = createTeamIdentityRelay(prisma, rosterDeps)
 
   registerTeamDirectoryRoutes(app, deps)
-  registerTeamArchiveRoutes(app, deps, rosterDeps)
+  const shellReads = registerTeamArchiveRoutes(app, deps, rosterDeps)
 
   app.post('/api/teams/:teamId/members', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -345,4 +345,5 @@ export const registerTeamRoutes = (
     })
     return createApiResponse(updated)
   })
+  return shellReads
 }

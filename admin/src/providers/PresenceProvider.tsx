@@ -10,7 +10,6 @@ import {
 } from 'react'
 import type { PresenceEntry, PresenceManualState, PresenceState } from '../lib/api-client'
 import { usePresenceList, useSetManualPresence } from '../facades/presence/hooks'
-import { useApiClient } from './ApiClientProvider'
 import { useAuthSession } from './AuthSessionProvider'
 
 // What an avatar needs to badge a user: their live dot state plus the emoji /
@@ -39,7 +38,6 @@ const PresenceContext = createContext<PresenceContextValue | null>(null)
 
 const OFFLINE_VIEW: PresenceView = { state: 'offline', statusEmoji: null, statusLabel: null, since: null }
 const IDLE_AFTER_MS = 5 * 60_000
-const HEARTBEAT_MS = 25_000
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const
 
 // The current user's own state, derived locally for instant feedback: offline
@@ -53,7 +51,6 @@ const computeLocalState = (lastActivityAt: number): PresenceState => {
 
 export const PresenceProvider = ({ children }: { children: ReactNode }) => {
   const { me, token } = useAuthSession()
-  const apiClient = useApiClient()
   const enabled = Boolean(me && token)
   const selfUserId = me?.user.id ?? null
 
@@ -62,8 +59,6 @@ export const PresenceProvider = ({ children }: { children: ReactNode }) => {
 
   const lastActivityRef = useRef(Date.now())
   const [localState, setLocalState] = useState<PresenceState>('online')
-  const localStateRef = useRef<PresenceState>('online')
-  localStateRef.current = localState
 
   // Optimistic manual override so the dot flips the instant the user toggles it,
   // before the poll catches up; reconciled to `undefined` once the server agrees.
@@ -92,25 +87,6 @@ export const PresenceProvider = ({ children }: { children: ReactNode }) => {
       window.clearInterval(interval)
     }
   }, [enabled])
-
-  // Keepalive heartbeat (drives offline/online for everyone else).
-  useEffect(() => {
-    if (!enabled) return undefined
-    const id = window.setInterval(() => {
-      void apiClient
-        .post('/api/presence/heartbeat', { active: localStateRef.current === 'online' })
-        .catch(() => undefined)
-    }, HEARTBEAT_MS)
-    return () => window.clearInterval(id)
-  }, [enabled, apiClient])
-
-  // Immediate heartbeat on every local-state transition (incl. mount).
-  useEffect(() => {
-    if (!enabled) return
-    void apiClient
-      .post('/api/presence/heartbeat', { active: localState === 'online' })
-      .catch(() => undefined)
-  }, [localState, enabled, apiClient])
 
   const presenceMap = useMemo(() => {
     const map = new Map<string, PresenceEntry>()

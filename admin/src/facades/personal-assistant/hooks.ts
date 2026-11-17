@@ -1,3 +1,4 @@
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type {
@@ -18,10 +19,12 @@ export {
 } from './channel-kinds'
 
 export const usePersonalAssistant = (enabled = true) => {
+  const policy = useShellReadPolicy()
   const apiClient = useApiClient()
 
   return useQuery<PersonalAssistantStateResponse | null>({
-    enabled,
+    enabled: enabled && policy.directoryEnabled,
+    ...useShellQuerySubscription(personalAssistantKeys.all),
     queryKey: personalAssistantKeys.all,
     queryFn: () => apiClient.get('/api/personal-assistant'),
     retry: false,

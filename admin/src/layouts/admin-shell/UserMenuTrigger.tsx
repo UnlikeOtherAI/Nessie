@@ -6,7 +6,7 @@ import { UserAvatar, useResolvedAvatarUrl } from '../../components/shared/UserAv
 import { Dialog } from '../../components/shared/Dialog'
 import { SessionDebugCode } from '../../components/shared/SessionDebugCode'
 import { NewsContent } from '../../components/features/announcements/NewsContent'
-import { useNews } from '../../facades/announcements/hooks'
+import { useNewsSummary } from '../../facades/announcements/hooks'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useAfterIdle } from '../../hooks/useAfterIdle'
 import { useDataUrl } from '../../hooks/useDataUrl'
@@ -51,7 +51,7 @@ export const UserMenuTrigger = ({
   // News only feeds the unread dot and the menu's count: it waits for the
   // first idle moment, or for the menu if somebody opens it before then.
   const idle = useAfterIdle()
-  const news = useNews({ enabled: idle || menuOpen })
+  const news = useNewsSummary({ enabled: idle || menuOpen })
   const [newsOpen, setNewsOpen] = useState(false)
   const [debugOpen, setDebugOpen] = useState(false)
   const { focusModeEnabled } = useFocusMode()

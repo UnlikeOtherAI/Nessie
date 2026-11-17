@@ -4,6 +4,7 @@
 // test/query-key-invariants.test.ts.
 
 export const agentKeys = {
+  identities: ['agents', 'identities'] as const,
   all: ['agents'] as const,
   list: (generation: string) => ['agents', 'list', generation] as const,
   retiredIdentities: ['agents', 'retired-identities'] as const,

@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:e2e:agent-tabs": "node e2e/agent-tabs/run.mjs",
-    "test:e2e:request-budget": "node e2e/request-budget/run.mjs",
+    "test:e2e:shell-traffic": "node e2e/shell-traffic/run.mjs",
+    "test:shell-traffic": "node --test --test-concurrency=1 --import tsx test/coalesced-refresh.test.ts test/event-stream-rotation.test.ts test/shell-composite-cache.test.ts",
     "test:e2e:credit-notice": "node e2e/app-store-purchases/recovery.mjs",
     "test:e2e:app-release-agent": "node e2e/app-release-agent/run.mjs",
     "test:mailbox-onboarding": "node scripts/run-tests.mjs unit test/mailbox-onboarding.test.ts",
@@ -203,7 +203,6 @@
     "video:browser-pip": "node e2e/browser-pip/video/record.mjs",
     "test:e2e:secure-entry": "node e2e/secure-entry/run.mjs",
     "test:e2e:app-connect-scope": "node e2e/app-connect-scope/run.mjs",
-    "test:e2e:verified-connectors": "node e2e/app-connect-scope/connectors.mjs",
     "test:e2e:app-auth-recovery": "node e2e/app-auth-recovery/run.mjs",
     "test:e2e:session-team-recovery": "node e2e/session-team-recovery/run.mjs",
     "test:e2e:selected-team-recovery": "node e2e/selected-team-recovery/run.mjs",
@@ -308,8 +307,6 @@
     "test:finance-session": "node --test --import tsx test/finance-session*.test.ts test/finance-mock.test.ts",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/working-agent-composer.test.ts",
     "test:clients-lifecycle": "node scripts/run-tests.mjs unit test/clients-menu-model.test.ts test/comms-refresh.test.ts test/query-key-invariants.test.ts",
-    "test:agents-list": "node scripts/run-tests.mjs unit test/agents-one-list.test.ts test/agent-scope.test.ts test/page-size-preference.test.ts test/paged-list-cursor-trail.test.ts",
-    "test:ui:agents-list": "node scripts/run-tests.mjs ui test/agent-list-avatar-requests.test.ts test/user-avatar-precedence.test.ts",
     "test:admin-homes": "node scripts/run-tests.mjs unit test/admin-menu-model.test.ts test/agents-nav-designer.test.ts test/agents-list-state.test.ts test/instance-admin-nav.test.ts test/personal-settings-navigation.test.ts test/tab-param.test.ts test/super-users-navigation.test.ts test/phone-navigation-routes.test.ts test/navigation-surfaces-total.test.ts test/route-back-labels.test.ts test/route-code-splitting.test.ts test/session-debug-surface.test.ts test/session-debug-import.test.ts test/query-key-invariants.test.ts",
     "test:e2e:admin-homes": "node e2e/admin-homes/run.mjs",
     "test": "node scripts/run-tests.mjs unit \"test/**/*.test.ts\" \"test/**/*.test.tsx\" && node --test scripts/native-admin-bundle.test.mjs scripts/native-admin-archive.test.mjs scripts/admin-release-number.test.mjs",
@@ -477,7 +474,12 @@
     "test:ui:loading-states": "node scripts/run-tests.mjs ui test/query-state-render.test.ts test/page-arrival-render.test.ts",
     "test:browser-billing": "node scripts/run-tests.mjs unit test/browser-billing-recovery.test.ts test/instance-admin-nav.test.ts test/mutation-feedback.test.ts test/personal-settings-navigation.test.ts test/site-agent-pilot.test.ts test/super-users-navigation.test.ts",
     "test:local-dictation": "node scripts/run-tests.mjs unit test/dictation-text.test.ts test/voice-dictation-state.test.ts test/voice-dictation-segments.test.ts test/voice-dictation-surfaces.test.ts test/local-dictation-contract.test.ts",
-    "test:e2e:local-dictation": "node e2e/models-home/dictation-run.mjs"
+    "test:e2e:local-dictation": "node e2e/models-home/dictation-run.mjs",
+    "test:e2e:agent-tabs": "node e2e/agent-tabs/run.mjs",
+    "test:e2e:request-budget": "node e2e/request-budget/run.mjs",
+    "test:e2e:verified-connectors": "node e2e/app-connect-scope/connectors.mjs",
+    "test:agents-list": "node scripts/run-tests.mjs unit test/agents-one-list.test.ts test/agent-scope.test.ts test/page-size-preference.test.ts test/paged-list-cursor-trail.test.ts",
+    "test:ui:agents-list": "node scripts/run-tests.mjs ui test/agent-list-avatar-requests.test.ts test/user-avatar-precedence.test.ts"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

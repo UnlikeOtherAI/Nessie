@@ -1,7 +1,9 @@
+import { useShellQuerySubscription, useShellReadPolicy } from '../realtime/shell-read-policy'
+import { unreadDirectMessageRefresh } from './unread-direct-message-refresh'
 import { invalidateThreadReadProjections } from './read-invalidation'
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import { createCoalescedRefresh } from '../realtime/coalesced-refresh'
+import { createCoalescedQueryRefresh } from '../realtime/coalesced-refresh'
 import { threadKeys } from './keys'
 import { useEventStream } from '../realtime/event-stream'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -101,8 +103,10 @@ const parseThreadReadEvent = (
 }
 
 export const useThreadActivity = ({ unreadOnly = false }: { unreadOnly?: boolean } = {}) => {
+  const policy = useShellReadPolicy()
   const apiClient = useApiClient()
   const query = useInfiniteQuery<ThreadActivityResponse>({
+    ...useShellQuerySubscription(threadKeys.activity(unreadOnly)),
     queryKey: threadKeys.activity(unreadOnly),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => {
@@ -116,7 +120,8 @@ export const useThreadActivity = ({ unreadOnly = false }: { unreadOnly?: boolean
     getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
     // SSE provides immediacy; the modest refresh also reconciles a channel
     // membership change without relying on a permanent browser connection.
-    refetchInterval: 15_000,
+    enabled: policy.attentionEnabled,
+    refetchInterval: policy.attentionPolling ? 15_000 : false,
   })
   const firstPage = query.data?.pages[0]
   return {
@@ -155,8 +160,8 @@ export const useThreadActivityEvents = (): void => {
   const { token } = useAuthSession()
   // One shell-wide unread list and one activity list: a burst of frames refreshes each at most twice.
   const refresh = useMemo(() => ({
-    unread: createCoalescedRefresh(() => queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })),
-    activity: createCoalescedRefresh(() => queryClient.resetQueries({ queryKey: threadKeys.activityRoot })),
+    unread: unreadDirectMessageRefresh(queryClient),
+    activity: createCoalescedQueryRefresh(queryClient, { queryKey: threadKeys.activityRoot }),
   }), [queryClient])
 
   useEventStream({
@@ -167,28 +172,18 @@ export const useThreadActivityEvents = (): void => {
         const read = parseThreadReadEvent(frame.data)
         if (!read) return
         invalidateThreadReadProjections(queryClient, read.threadId, read.rootMessageId, refresh.unread)
-        void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot,
-          predicate: (query) => query.queryKey.length > 3 })
-        let needsRefresh = false
+        refresh.activity()
         for (const unreadOnly of [false, true]) {
           const key = threadKeys.activity(unreadOnly)
           const cached = queryClient.getQueryData<ThreadActivityCache>(key)
           const next = markThreadActivityReadInCache(cached, { ...read, unreadOnly })
-          if (next === cached) {
-            needsRefresh ||= cached !== undefined
-          } else {
-            queryClient.setQueryData(key, next)
-          }
-        }
-        if (needsRefresh) {
-          void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
+          if (next !== cached) queryClient.setQueryData(key, next)
         }
         return
       }
       if (ACTIVITY_EVENTS.has(frame.event)) {
-        // Pages are keyset slices. An activity change can move an item across a
-        // saved boundary, so retain only page one before refetching rather than
-        // flattening stale pages into duplicates.
+        // Refetch the keyset chain from its first page without cancelling an
+        // existing read; a burst schedules one trailing refresh.
         refresh.activity()
       }
       if (UNREAD_DIRECT_MESSAGE_EVENTS.has(frame.event)) refresh.unread()

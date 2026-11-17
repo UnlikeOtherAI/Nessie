@@ -346,3 +346,5 @@ export * from './agent-list-row.js'
 export * from './agent-page-tabs.js'
 export * from './shell.js'
 export * from './composite.js'
+
+export * from './shell-directory.js'

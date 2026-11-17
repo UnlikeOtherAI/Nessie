@@ -43,7 +43,7 @@ import { registerThreadStreamRoute } from './thread-stream.js'
 import { registerUnreadDirectMessageRoutes } from './unread-direct-messages.js'
 import type { RouteDeps } from './types.js'
 
-export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps) => {
   const {
     prisma,
     realtimeHub,
@@ -51,9 +51,9 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     buildChannelRealtimeScopes,
   } = deps
 
-  registerThreadActivityRoutes(app, deps)
+  const activity = registerThreadActivityRoutes(app, deps)
   registerThreadReminderRoutes(app, deps)
-  registerUnreadDirectMessageRoutes(app, deps)
+  const unread = registerUnreadDirectMessageRoutes(app, deps)
 
   app.get('/api/threads/:threadId/messages', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -519,4 +519,5 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   // Live SSE stream (messages/thinking/document events). Split into its own
   // module — see thread-stream.ts for why it registers by viewer, not thread id.
   registerThreadStreamRoute(app, deps)
+  return { ...activity, ...unread }
 }

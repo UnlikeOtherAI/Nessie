@@ -1,3 +1,5 @@
+import type { QueryClient, QueryFilters } from '@tanstack/react-query'
+
 /**
  * One refresh per burst of live events.
  *
@@ -26,3 +28,12 @@ export const createCoalescedRefresh = (refresh: () => Promise<unknown>): (() => 
     run()
   }
 }
+
+
+/** An already running read predates the event. Let it finish, then read current state. */
+export const createCoalescedQueryRefresh = (client: QueryClient, filters: QueryFilters): (() => void) =>
+  createCoalescedRefresh(async () => {
+    const pending = client.getQueryCache().findAll(filters).flatMap(query => query.promise ? [query.promise] : [])
+    await Promise.allSettled(pending)
+    await client.invalidateQueries(filters, { cancelRefetch: false })
+  })

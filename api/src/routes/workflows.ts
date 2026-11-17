@@ -11,8 +11,8 @@ import type { RouteDeps } from './types.js'
  * this thin shim preserves the original registration order so Fastify route
  * ordering is unchanged: templates → installations → runs/step-runs.
  */
-export const registerWorkflowRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerWorkflowRoutes = (app: FastifyInstance, deps: RouteDeps) => {
   registerWorkflowTemplateRoutes(app, deps)
   registerWorkflowInstallationRoutes(app, deps)
-  registerWorkflowRunRoutes(app, deps)
+  return registerWorkflowRunRoutes(app, deps)
 }

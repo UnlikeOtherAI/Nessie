@@ -4,9 +4,8 @@ import {
   formatRealtimeGapEvent,
   formatSseEvent,
   formatUserSseEvent,
-  type ThreadSseConnection,
-  type UserSseConnection,
-} from './notification-delivery.js'
+} from './sse-frames.js'
+import type { ThreadSseConnection, UserSseConnection } from './connection-types.js'
 import { defaultFanOutLogger, type RealtimeFanOutLogger } from './watermark.js'
 
 /**
@@ -92,6 +91,7 @@ export const createConnectionHydration = (input: {
   canReadTeam?: (connection: UserSseConnection) => Promise<boolean>
   threadSseConnections: Set<ThreadSseConnection>
   transport: Pick<PgRealtimeTransport, 'listRealtimeEventsAfter' | 'listThreadEvents'>
+    & Partial<Pick<PgRealtimeTransport, 'readRealtimeHead'>>
   userSseConnections: Set<UserSseConnection>
 }) => {
   const logger = input.logger ?? defaultFanOutLogger
@@ -121,7 +121,26 @@ export const createConnectionHydration = (input: {
     finishThreadHydration(connection)
   }
 
-  const hydrateUserConnection = async (connection: UserSseConnection): Promise<void> => {
+  const retainUserConnection = async (connection: UserSseConnection): Promise<boolean> => {
+    if (!connection.teamId || !input.canReadTeam || await input.canReadTeam(connection)) return true
+    connection.pending = []
+    connection.hydrating = false
+    input.userSseConnections.delete(connection)
+    connection.response.end?.()
+    return false
+  }
+
+  const hydrateUserConnection = async (connection: UserSseConnection, startAtHead = false): Promise<void> => {
+    if (startAtHead) {
+      if (!input.transport.readRealtimeHead) throw new Error('Realtime head reader is required')
+      // The connection was registered before this read: live notifications queue
+      // in pending while the head is read, then drain through the normal gate.
+      connection.lastEventId = await input.transport.readRealtimeHead(connection.organizationId)
+      if (!(await retainUserConnection(connection))) return
+      connection.response.write(`id: ${connection.lastEventId}\nevent: realtime.cursor\ndata: {}\n\n`)
+      finishUserHydration(connection)
+      return
+    }
     const backlog = await input.transport.listRealtimeEventsAfter({
       afterEventId: connection.lastEventId,
       channelIds: [...connection.channelIds],
@@ -129,13 +148,7 @@ export const createConnectionHydration = (input: {
       userId: connection.userId,
       teamId: connection.teamId,
     })
-    if (connection.teamId && input.canReadTeam && !(await input.canReadTeam(connection))) {
-      connection.pending = []
-      connection.hydrating = false
-      input.userSseConnections.delete(connection)
-      connection.response.end?.()
-      return
-    }
+    if (!(await retainUserConnection(connection))) return
     for (const event of backlog.events) {
       if (event.id <= connection.lastEventId) {
         continue
