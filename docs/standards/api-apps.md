@@ -273,12 +273,15 @@ list and does not show them.
 ## Not built yet
 
 Google Ads. Google retired developer tokens on 9 September 2026, so no
-operator secret is needed, but the shared OAuth start does not ask Google for
-offline access (`access_type=offline`), so a connection would lapse when its
-one-hour token expires. Per-definition authorization parameters change the
-shared flow and its catalogue auth configuration, so they wait for a decision.
-The operator's Google Cloud project also needs Google's Explorer access or
-above before it can reach production accounts.
+operator secret is needed. Google issues a refresh token only when the
+authorization request asks for offline access (`access_type=offline`); the
+shared flow keeps a query on the stored authorization address (Google Analytics
+seeds one), but an API app's authorization address is a template that may not
+carry a query, so a Google Ads connection would lapse when its one-hour token
+expires. Allowing a literal query there is a small schema change, left for the
+next tranche with the Google Ads definition itself. The operator's Google Cloud
+project also needs Google's Explorer access or above to reach production
+accounts.
 
 Also not built: choosing a resource after sign-in for an API app
 (as Xero chooses an organisation), an own-client form in the Apps connect

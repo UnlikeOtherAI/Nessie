@@ -150,5 +150,6 @@ Notes from the vendors' documentation, read on 2026-11-17:
 - QuickBooks Online answers every request as minor version 75; the company id
   reaches only the sign-in redirect, so the person enters it.
 - Google retired Google Ads developer tokens on 9 September 2026. What blocks
-  Google Ads now is offline access in the shared OAuth start, and Explorer
-  access for the operator's Google Cloud project.
+  Google Ads now is asking Google for offline access from an API app's
+  authorization address, and Explorer access for the operator's Google Cloud
+  project.
