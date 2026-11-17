@@ -1,41 +1,49 @@
 # Nessie Family: parents and children
 
 Part of [Nessie Family](overview.md). This file covers the one place a family
-differs from a work team in what people may see: grown-ups and children.
+differs from a work team in what people may see: parents and children.
 
 ## Roles
 
 | Family word | Who | UOA role | In Nessie |
 | --- | --- | --- | --- |
-| Grown-up | Parents and any adult the family adds as one | Admin (the first is the owner) | Full management, as today |
-| Child | A person a grown-up added as a child | Member | An ordinary member, marked as a child and restricted as below |
-| Other adult | A grandparent or carer added without management rights | Member | An ordinary member; reads nothing of a child's |
+| Parent | A parent or guardian | Admin (the first is the owner) | Full management, as today; reads children's chats with helpers |
+| Other grown-up | A grandparent, aunt, uncle or carer | Member | An ordinary member; manages nothing and reads nothing of a child's |
+| Child | A person a parent added as a child | Member | An ordinary member, marked as a child and restricted as below |
+
+Parents invite everyone from People (`mockups/i-people.html`). A parent or
+another grown-up is invited by email through the existing invitations, with
+resend and revoke; a child gets a device code instead. The first two adults
+are in the plan and each further adult is a paid seat, which the invitation
+says before it is sent.
 
 UOA stays the authority for who is in the family and who manages a child's
 account. Nessie stores only what UOA does not own: a child's age band, the
 house rules, and helper hours.
 
-A child cannot: open Safe or Grown-ups, add or remove helpers, connect an app,
+A child cannot: open Safe or Parents, add or remove helpers, connect an app,
 invite anyone, approve a purchase or any other approval card, change house
-rules, or reach anyone outside the family. Helpers working for a child hold no
+rules, or reach anyone outside the family. A child can change their own
+picture, colour and what helpers call them, start chats with family members
+and tick their own jobs. Helpers working for a child hold no
 email, telephone, outreach or browser tools.
 
-## What a grown-up can read
+## What a parent can read
 
-Grown-ups can read every conversation between a child of their family and a
+Parents can read every conversation between a child of their family and a
 helper, word for word, read-only (`mockups/c-grownups.html`). They cannot
 write in it. They cannot read messages between people, including a child's
 messages to a sibling or to the other parent.
 
 A group chat counts as a chat with a helper when a helper and a child are
-both in it. Grown-ups can then read it, and the chat shows the note to
+both in it. Parents can then read it, and the chat shows the note to
 everyone in it, from the moment it is created (`mockups/h-new-chat.html`).
 A group chat of people only is private to the people in it.
 
 Children are told. Every chat a child has with a helper shows "Mum and Dad
 can read this chat" at the top, and the child's Home says it once
 (`mockups/d-phones.html`). The wording uses the family's own names for its
-grown-ups.
+parents.
 
 How it is built:
 
@@ -45,26 +53,26 @@ How it is built:
   That stays true everywhere except the arm below.
 - New: a guardian arm in `buildAccessibleChannelWhere`
   (`packages/team-admin/src/agent-record.ts`), true only when all of these
-  hold: the organisation's kind is `family`; the reader is a grown-up of that
+  hold: the organisation's kind is `family`; the reader is a parent of that
   organisation; the channel is an agent home (`pa:`, `gagent:` or `agent:`
   key) whose member is a child of the same organisation. It grants reading and
   nothing else: no membership row is added, so the single-member trigger is
-  untouched and the grown-up never appears in the chat.
+  untouched and the parent never appears in the chat.
 - The reader is a route of its own, `GET /api/family/children/:userId/chats`
   and `…/chats/:threadId`, so the ordinary conversation list never mixes a
   child's chats into a parent's.
-- Memory: what a helper remembered about a child is shown to grown-ups on the
+- Memory: what a helper remembered about a child is shown to parents on the
   same page, under the same arm. A helper never recalls a child's memories
-  into a grown-up's own conversation.
+  into a parent's own conversation.
 - A new standard, `docs/standards/family-guardianship.md`, states the arm, and
   `docs/standards/disclosure-boundaries.md` names it as the one exception to
   "the asking person is the gate".
-- Tests include a grown-up of another family, an ordinary adult member, a
+- Tests include a parent of another family, an ordinary adult member, a
   child reading a sibling, and a work organisation's owner, all refused.
 
 ## House rules
 
-A grown-up tells the helpers how to behave with a child, in plain words:
+A parent tells the helpers how to behave with a child, in plain words:
 "Give hints, not answers." "Don't discuss diets or weight. Tell him to ask
 us." A rule applies to one child or to every child, and to one helper or to
 all of them.
@@ -76,10 +84,10 @@ all of them.
   the worker adds the child's age band and the applicable rules to the
   helper's instructions, above the helper's own. A rule is text for the model
   to follow; no code interprets its meaning.
-- A grown-up can add a rule while reading a chat ("Tell Digit how to help
+- A parent can add a rule while reading a chat ("Tell Digit how to help
   Tom"), on the House rules tab, or by telling their own Nessie, which calls
   the same function as the tab.
-- A child sees that rules exist ("Your grown-ups have set some rules for
+- A child sees that rules exist ("Your parents have set some rules for
   helpers") but not their text.
 
 Hours are separate because they are a fact code can check without reading
@@ -88,14 +96,14 @@ them the helper replies with one fixed line saying when it is back.
 
 ## Alerts
 
-When a child's chat turns to something a grown-up should know about, the
-grown-ups get an alert. The helper's run decides that, as a structured outcome
+When a child's chat turns to something a parent should know about, the
+parents get an alert. The helper's run decides that, as a structured outcome
 of the run with a one-line reason; there are no keyword lists, so it works in
-every language and with slang. The alert opens the chat. Grown-ups choose
+every language and with slang. The alert opens the chat. Parents choose
 which kinds they want; safety is always on.
 
 For a child in distress the helper answers kindly, says it is not a doctor or
-a friend, and points to the grown-ups and to local help, as GPTeen's personas
+a friend, and points to the parents and to local help, as GPTeen's personas
 did, and the alert goes out as well.
 
 ## How a child signs in
@@ -103,11 +111,11 @@ did, and the alert goes out as well.
 Children have no email address. GPTeen's rule carries over: a parent creates
 the child and connects the child's device in person.
 
-1. A grown-up adds a child: name and age.
+1. A parent adds a child: name and age.
 2. Nessie shows a short code (and a QR picture of it) for that child.
 3. On the child's tablet, phone or computer, the child opens Nessie Family and
    types the code.
-4. The device stays signed in as the child. A grown-up can sign a device out
+4. The device stays signed in as the child. A parent can sign a device out
    from Members.
 
 This needs a managed account in UOA: a person without email, created by an

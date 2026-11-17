@@ -19,16 +19,15 @@ const topicHelpers: Record<HelpTopic, HelperKey> = {
   shopping: 'basil',
 }
 
-const MAX_MEMBERS = 6
+/** The most the counters go to. Names and invitations come after sign-in. */
+const MAX_EACH = 8
 
-function Counter({ fewer, label, min, more, onChange, room, value }: {
+function Counter({ fewer, label, min, more, onChange, value }: {
   fewer: string
   label: string
   min: number
   more: string
   onChange: (value: number) => void
-  /** How many more people the family has room for. */
-  room: number
   value: number
 }) {
   return (
@@ -38,7 +37,12 @@ function Counter({ fewer, label, min, more, onChange, room, value }: {
         <FontAwesomeIcon icon={faMinus} />
       </button>
       <output aria-live="polite">{value}</output>
-      <button aria-label={`${label}: ${more}`} disabled={room <= 0} onClick={() => onChange(value + 1)} type="button">
+      <button
+        aria-label={`${label}: ${more}`}
+        disabled={value >= MAX_EACH}
+        onClick={() => onChange(value + 1)}
+        type="button"
+      >
         <FontAwesomeIcon icon={faPlus} />
       </button>
     </div>
@@ -52,7 +56,6 @@ export function FamilyStart() {
   const [adults, setAdults] = useState(2)
   const [children, setChildren] = useState(2)
   const [help, setHelp] = useState<readonly HelpTopic[]>([])
-  const room = MAX_MEMBERS - adults - children
 
   const toggle = (topic: HelpTopic) =>
     setHelp((chosen) => (chosen.includes(topic) ? chosen.filter((entry) => entry !== topic) : [...chosen, topic]))
@@ -94,7 +97,6 @@ export function FamilyStart() {
                   min={1}
                   more={copy.who.more}
                   onChange={setAdults}
-                  room={room}
                   value={adults}
                 />
                 <Counter
@@ -103,7 +105,6 @@ export function FamilyStart() {
                   min={0}
                   more={copy.who.more}
                   onChange={setChildren}
-                  room={room}
                   value={children}
                 />
               </div>

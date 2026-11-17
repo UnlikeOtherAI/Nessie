@@ -11,7 +11,7 @@ different agent catalogue and one new access rule.
 
 Related files:
 
-- [Parents and children](parents-and-children.md): roles, what a grown-up can
+- [Parents and children](parents-and-children.md): roles, what a parent can
   read, house rules, child sign-in, safety and the legal checks before launch.
 - [Mockups](mockups/): the app screens as self-contained HTML, the design
   reference for the build tranches.
@@ -68,8 +68,9 @@ defaults taken in this plan.
    members. `/api/auth/me` exposes it on each membership so the admin can
    choose the shell before first paint.
 5. **Parents are admins and children are ordinary members (ruling).** No new
-   role system: a grown-up is an organisation admin (the first is its owner)
-   and a child is a member marked as a child.
+   role system: a parent is an organisation admin (the first is its owner), a
+   child is a member marked as a child, and any other grown-up (a grandparent,
+   an aunt, an uncle) is an ordinary member.
 6. **Fixed plans from 9 a month, with top-ups (ruling).** See "Plans and
    usage" below.
 7. **Family sign-up starts on the family website** and ends in the app's
@@ -84,17 +85,20 @@ defaults taken in this plan.
    whether it is for work or for families; the list and the hire both check
    the organisation's kind. A work team never sees a maths tutor and a family
    never sees the Sales Director.
-10. **Grown-ups read children's chats with helpers, read-only, and children
+10. **Parents read children's chats with helpers, read-only, and children
     are told.** This is a new access arm with its own standard. It does not
     extend to messages between people.
 11. **User-visible words change; identifiers do not.** In a family the product
-    says family, grown-up, child, helper, list, safe and house rules. Routes,
+    says family, parent, child, helper, list, safe and house rules. Routes,
     tables and code keep team, agent, board and secret.
 
 ## Plans and usage
 
 Ondrej's ruling: fixed plans, starting at £9, $9 or €9 a month for a family.
-A plan must cover what the family's helpers cost in tokens plus 30%. When a
+Two adults are always included; every further adult is a seat at £1, $1 or €1
+a month on top. Children are not charged for (this plan's reading; the ruling
+names only adults). A plan must cover what the family's helpers cost in tokens
+plus 30%. When a
 family's usage goes past that, they are told they are using it a lot and need
 a bigger plan. Credit top-ups are offered as they are for work teams.
 
@@ -102,23 +106,27 @@ How this plan reads the rule: a plan priced P covers model cost up to
 P ÷ 1.3 in a month (about £6.92 on the £9 plan). Reaching it does not charge
 anything by itself.
 
-- **Before the limit.** At a threshold UOA sets, grown-ups see one reminder
+- **Before the limit.** At a threshold UOA sets, parents see one reminder
   below the screen bar: the family is close to what its plan covers.
-- **At the limit.** Helpers stop answering until a grown-up moves to a bigger
+- **At the limit.** Helpers stop answering until a parent moves to a bigger
   plan or adds a top-up. Messages between people keep working, because they
-  cost nothing. Grown-ups get the page with the two choices; children see a
-  plain line that helpers are paused until a grown-up sorts it out.
+  cost nothing. Parents get the page with the two choices; children see a
+  plain line that helpers are paused until a parent sorts it out.
 - **Top-ups** are the existing UOA credit top-ups. A top-up is spent after the
   plan's own allowance.
+- **Adult seats.** Parents and other grown-ups both count as adults. Inviting
+  a third adult tells the parent it adds 1 a month before the invitation is
+  sent, and the seat is charged from when that person joins, through the
+  existing seat billing and its rule that an invitation is paid for before it
+  activates. Children are free seats assigned by the family tariff.
 - **Where it lives.** Tariffs, allowances, the 30% rule, currencies, trial
   length and top-ups are UOA's. Nessie renders what UOA says and stores no
   commercial state, as for work teams
   ([customer billing](../../standards/customer-billing.md),
   [payment admission](../../standards/payment-admission.md)).
 
-Not yet decided: the names and prices of the bigger plans, the member limit
-per plan, and whether a currency follows the billing region or the visitor's
-country.
+Not yet decided: the names and prices of the bigger plans, and whether a
+currency follows the billing region or the visitor's country.
 
 ## The family shell
 
@@ -127,16 +135,23 @@ Seven sections on the web, four tabs plus More on a phone
 
 | Section | What a person does there | Built on |
 | --- | --- | --- |
-| Home | Today's calendar, the shopping list, to-dos, what helpers did, and for grown-ups a card per child | New page reading existing APIs |
+| Home | Today's calendar, the shopping list, to-dos, what helpers did, and for parents a card per child | New page reading existing APIs |
 | Chat | The family chat, chats between people, chats with helpers | Channels, direct messages, agent homes |
 | Lists | Shopping, to-dos, chores | Boards and tasks, drawn as lists |
 | Calendar | Everyone's week | Google Calendar connector plus dated tasks |
 | Helpers | The family's helpers and the store | Agents page and Agent Store recruits |
-| Safe | Shared logins and documents for grown-ups | Secrets cascade and Documents |
-| Grown-ups | Each child's chats, house rules, helpers and hours; members; plan | New, see [parents and children](parents-and-children.md) |
+| Safe | Shared logins and documents for parents | Secrets cascade and Documents |
+| Parents | Each child's chats, house rules, helpers and hours; members; plan | New, see [parents and children](parents-and-children.md) |
 
-Children do not get Safe or Grown-ups, and their Home shows their helpers
-first.
+Children do not get Safe or Parents, and their Home shows their helpers
+first. Other grown-ups do not get Parents; whether they open the Safe is a
+parent's choice per person, off by default.
+
+Everyone, children included, has a **Me** page: their picture (one of the
+family's portrait style, or a photo), their colour, what helpers call them and
+their language (`mockups/i-people.html`). A picture and a name are profile
+data, so the page writes them through UOA, as the work profile page does; the
+colour and the form of address are Nessie's own.
 
 Where the switch happens:
 
@@ -168,7 +183,7 @@ A family says "chat", never "channel". There are three kinds, in one list
 
 - **The family chat.** Everyone and the family's shared helpers. Created with
   the family; it cannot be left or deleted.
-- **Group chats.** Any people and helpers, with an optional name: "Grown-ups",
+- **Group chats.** Any people and helpers, with an optional name: "Parents",
   "Summer holiday". Each is an ordinary private channel.
 - **One-to-one.** A chat with one person, or with one helper.
 
@@ -178,7 +193,7 @@ like. One person makes a one-to-one chat; several make a group chat. The same
 dialog opens from a person's picture ("Message Dad") and from a helper's card
 on the Helpers page ("Chat"). Anyone in a group chat can rename it, add
 people or leave it; a child can add only family members and the helpers a
-grown-up gave them. It calls the existing channel and direct-message routes.
+parent gave them. It calls the existing channel and direct-message routes.
 
 ## What we reuse and what is new
 
@@ -189,17 +204,19 @@ grown-up gave them. It calls the existing channel and direct-message routes.
 | Tutors and household helpers | Nessie recruits, platform skills, Agent Store UI | `audience` on recruits; nine recruits; store page in the family look |
 | Shopping list, to-dos, chores | Boards, tasks, task checklists, ticket tools | A list rendering of a board; default boards "Shopping" and "To do" |
 | Photo of the fridge to a list | Vision attachments, ticket tools | A skill for Basil; nothing in code |
-| Placing the order | Cloud browser, login store, approval cards | Approval restricted to grown-ups in a family |
+| Placing the order | Cloud browser, login store, approval cards | Approval restricted to parents in a family |
 | Everyone's calendar | Google Calendar connector and calendar tools | Week view; per-person "share with my family" choice; dated tasks as family events |
 | Email | Connected mailboxes, agent mailboxes | None for v1 |
-| Shared logins (council, broadband) | Secret scopes: organisation, team, project, personal | A "Grown-ups" project created with the family; Safe page over its secrets and documents |
+| Shared logins (council, broadband) | Secret scopes: organisation, team, project, personal | A "Parents" project created with the family; Safe page over its secrets and documents |
 | Family address book | DeepCRM people records | A simplified Contacts list; later tranche |
 | Apps | App Store | Hidden from children |
 | Parent sees child's helper chats | Thread access predicates | Guardian read arm (new standard) |
 | Parent guides helpers | Scoped settings, admin-authored personal keys, agent prompt assembly | House rules store and run-time injection |
-| Alerts to parents | `UserAlert`, web push, capability alerts | Model-judged "tell a grown-up" outcome |
+| Alerts to parents | `UserAlert`, web push, capability alerts | Model-judged "tell a parent" outcome |
 | Fixed family plans and top-ups | UOA tariffs, trial, credits and top-ups | Family tariffs with a usage allowance in UOA; the two notices |
 | Child sign-in without email | UOA identity | Managed child accounts in UOA, joined by a code |
+| Inviting parents, grandparents, aunts and uncles | Email invitations, resend and revoke, seat billing | Family wording; the choice of parent, other grown-up or child; the seat notice |
+| A child's own picture and name | Profile page, avatar upload, portrait generation | The Me page; a managed account may edit its own profile |
 | Native apps | Tauri and mobile wrappers of the hosted admin | A separate Nessie Family app wrapping the same shell (later) |
 
 ## The helpers
@@ -226,9 +243,9 @@ when they exist.
 | Atom | Science tutor | Children 8+ | GPTeen `science-teacher` |
 | Sage | History tutor | Children 8+ | GPTeen `history-teacher` |
 | Coach | Study coach | Children 10+ | GPTeen `study-coach` |
-| Basil | Meals and shopping | Grown-ups | New |
-| Tick | Calendar keeper | Grown-ups | New |
-| Clip | Paperwork and renewals | Grown-ups | New |
+| Basil | Meals and shopping | Parents | New |
+| Tick | Calendar keeper | Parents | New |
+| Clip | Paperwork and renewals | Parents | New |
 
 Tutors keep GPTeen's method: ask for the child's own step before helping, one
 question per turn, never hand over a final answer, suggest a photo of the
@@ -269,7 +286,7 @@ The sign-up contract. The page opens:
 
 ```
 https://family.nessie.works/app/login?launch=sso&intent=family
-  &family=<name>&adults=<1-6>&children=<0-5>&help=<homework,shopping,calendar,paperwork,chat>
+  &family=<name>&adults=<1-8>&children=<0-8>&help=<homework,shopping,calendar,paperwork,chat>
 ```
 
 Still to build for sign-up (tranche 1): the admin served under `/app` on the
@@ -309,16 +326,17 @@ and writes prompts and skills; Opus implements.
    "family or work" first-run question. UOA: family tariffs with allowance and
    top-ups, reserved slug.
 2. **Family shell.** Section list by kind, `data-shell` theme, Home page,
-   family wording namespace, child and grown-up gating of sections.
+   family wording namespace, child and parent gating of sections.
 3. **Helpers.** Recruit audience, the nine recruits and their skills,
    characters as avatars, the Helpers page and store.
-4. **Members and children.** UOA managed child accounts, the device code,
-   setup steps 2 and 3, Members page.
-5. **Grown-ups.** Guardian read arm and its standard, transcript reader, house
+4. **People.** The People page with invitations for parents and other
+   grown-ups, the adult seat notice, UOA managed child accounts and the device
+   code, setup steps 2 and 3, and the Me page.
+5. **Parents.** Guardian read arm and its standard, transcript reader, house
    rules and their injection, hours, alerts.
 6. **Lists and shopping.** List rendering of boards, default boards, photo to
-   list, grown-up-only order approval.
-7. **Calendar and Safe.** Week view with calendar sharing; Grown-ups project,
+   list, parent-only order approval.
+7. **Calendar and Safe.** Week view with calendar sharing; Parents project,
    Safe page.
 8. **Launch.** Translations, docs, Caddy and environment, legal sign-off,
    deploy.
@@ -333,19 +351,19 @@ on 2. Tranche 1 needs the UOA changes agreed first.
    passes its allowance upgrades or tops up. Open: the names and prices of
    the plans above it. Default until set: the landing page shows only
    "From £9 a month".
-2. **Member limit and trial.** Default: up to six members, first week free.
-   The landing page says both.
+2. **Children and the trial.** Default: children are free and unlimited, and
+   the first week is free. The landing page says both.
 3. **Open sign-up.** Default: families can sign up without an invitation,
    unlike work teams today.
 4. **Messages between family members.** Default: private between the people
-   in them; grown-ups read only chats with helpers. The landing page FAQ says
+   in them; parents read only chats with helpers. The landing page FAQ says
    so.
 5. **Minimum age.** Default: own sign-in from 8, set by a parent; tutors 8+,
    Coach 10+.
 6. **Helper names and the word "helper".** Default: Nessie, Digit, Lingo,
    Atom, Sage, Coach, Basil, Tick, Clip; "helper" instead of "agent".
 7. **Third-party helpers.** Default: none in a family for version 1.
-8. **How a child signs in.** Default: a grown-up issues a code for the
+8. **How a child signs in.** Default: a parent issues a code for the
    child's device and the child needs no email
    ([parents and children](parents-and-children.md)). The alternative is an
    ordinary invitation by email, which needs nothing new in UOA but excludes

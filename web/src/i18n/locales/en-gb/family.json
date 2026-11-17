@@ -80,7 +80,7 @@
       "basil": {
         "name": "Basil",
         "role": "Meals and shopping",
-        "text": "Plans the week's meals, keeps the shopping list and places the order when a grown-up says so."
+        "text": "Plans the week's meals, keeps the shopping list and places the order when a parent says so."
       },
       "tick": {
         "name": "Tick",
@@ -98,7 +98,7 @@
     "shop": {
       "kicker": "Shopping",
       "title": "Photograph the fridge. The shop is done.",
-      "text": "Send a photo of the fridge or the cupboard. Basil works out what's missing, adds what you usually buy and fills the basket at your supermarket. Nothing is paid for until a grown-up presses Order.",
+      "text": "Send a photo of the fridge or the cupboard. Basil works out what's missing, adds what you usually buy and fills the basket at your supermarket. Nothing is paid for until a parent presses Order.",
       "listTitle": "Shopping list",
       "milk": "Milk",
       "eggs": "Eggs",
@@ -108,7 +108,7 @@
       "fromPhoto": "From Tom's photo",
       "usual": "You usually buy",
       "order": "Order from the supermarket",
-      "waiting": "Waiting for a grown-up to press Order"
+      "waiting": "Waiting for a parent to press Order"
     },
     "calendar": {
       "kicker": "Calendars",
@@ -141,9 +141,9 @@
     "safe": {
       "kicker": "Household admin",
       "title": "One safe place for the boring stuff.",
-      "text": "Keep the council login, the broadband account and the passport numbers in a shared safe that only the grown-ups can open. Clip remembers the renewal dates so you don't have to.",
+      "text": "Keep the council login, the broadband account and the passport numbers in a shared safe that only the parents can open. Clip remembers the renewal dates so you don't have to.",
       "safeTitle": "Family safe",
-      "grownUps": "Grown-ups only",
+      "grownUps": "Parents only",
       "council": "Council tax login",
       "broadband": "Broadband account",
       "passports": "Passport numbers",
@@ -193,7 +193,7 @@
       },
       "invite": {
         "title": "Invite everyone",
-        "text": "Add your partner, the children and anyone else who helps. Grandparents count. Children don't need an email address."
+        "text": "Add your partner and the children, then invite grandparents, aunts and uncles by email. Children don't need an email address."
       },
       "pick": {
         "title": "Pick your helpers",
@@ -208,13 +208,14 @@
   "pricing": {
     "kicker": "Price",
     "title": "One plan covers the whole family.",
-    "lede": "Parents, children, grandparents and every helper are included.",
+    "lede": "Two grown-ups, all your children and every helper are included.",
     "plan": "Family",
     "from": "From",
     "amount": "£9",
     "unit": "a month",
     "features": [
-      "Up to six family members",
+      "Two grown-ups and all your children",
+      "Grandparents, aunts and uncles for £1 a month each",
       "Every helper in the store",
       "Family chat, lists, calendar and safe",
       "Parent view and house rules",
@@ -247,9 +248,13 @@
         "q": "Can anyone outside the family contact my child?",
         "a": "No. Children can talk to the people in your family and the helpers you chose, and nobody else."
       },
+      "relatives": {
+        "q": "Can grandparents join?",
+        "a": "Yes. Invite grandparents, aunts, uncles or anyone else in the family by email. Two grown-ups are included in the plan and each extra grown-up is £1 a month. They can chat, share lists and see the calendar. Only parents can read children's chats with helpers."
+      },
       "usage": {
         "q": "What happens if we use it a lot?",
-        "a": "The Family plan covers everyday use. If your family goes past it, a grown-up is asked to move to a bigger plan or add a top-up. Nothing extra is charged unless a grown-up agrees."
+        "a": "The Family plan covers everyday use. If your family goes past it, a parent is asked to move to a bigger plan or add a top-up. Nothing extra is charged unless a parent agrees."
       },
       "languages": {
         "q": "Does it work in our language?",
