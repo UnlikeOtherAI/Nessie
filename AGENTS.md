@@ -739,10 +739,10 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **The App Store (`/admin/apps`).** One row is one app on `McpCatalogEntry`; the store
   reads a decision rather than re-deriving one, and connect orchestrates the
-  existing OAuth/instance machinery; built-in rows list Nessie's own connectors and connect on their
-  Integrations page; all agents can offer private connection and explicit routine-recovery cards in their conversations.
+  existing OAuth/instance machinery; Nessie's own apps are one JSON file each in `packages/nessie-apps`, written to rows only by the deploy-time `sync:apps`;
+  all agents can offer private connection and explicit routine-recovery cards in their conversations.
   Read [`docs/standards/app-store.md`](docs/standards/app-store.md)
-  before writing code here; API apps (REST services run in-process from reviewed `packages/api-apps` definitions whose `write` operations always ask the person) follow [API apps](docs/standards/api-apps.md).
+  before writing code here; API apps (REST services run in-process from reviewed manifest definitions whose `write` operations always ask the person) follow [API apps](docs/standards/api-apps.md).
 - **MCP connector management and external-agent products.** Catalog, instances,
   probe, projection, credentials, secret store, library, discovery and OAuth
   live in `@nessie/mcp-manage` and are never forked; the same `tool_catalog`

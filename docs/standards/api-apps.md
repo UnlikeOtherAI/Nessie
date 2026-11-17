@@ -17,9 +17,10 @@ in [services.md](../plans/2026-11-17-supported-apps/services.md#api-apps-as-buil
 
 ## The definition
 
-One module per service in `packages/api-apps/src/definitions/`, listed in
-`packages/api-apps/src/index.ts`. `ApiAppDefinitionSchema`
-(`packages/api-apps/src/definition.ts`) is closed:
+One JSON file per service in Nessie's app manifest,
+`packages/nessie-apps/apps/<slug>.json` (see "Manifest and listing" below).
+`ApiAppDefinitionSchema` (`packages/api-apps/src/definition.ts`) is closed, and
+the manifest loader parses every file with it:
 
 - identity and listing: `slug`, a fixed `catalogId`, `name`, `vendor`,
   `website`, `documentation`, Apps `categories`, and the store copy;
@@ -230,30 +231,39 @@ request's words. An explicit policy denial still denies. A nested call that
 cannot suspend is refused. Once the person approves, the continuation carries
 the verified approval and the call runs once.
 
-## Seed and listing
+## Manifest and listing
 
-`api/src/db/seed-connectors.ts` writes each definition's catalogue row (name,
-label, vendor, documentation, sign-in, the `api` transport) and `api/src/db/seed-apps.ts` its Apps listing (categories, copy,
-`trustLevel: 'nessie'`, `contentOrigin: 'nessie'`), both from the definition.
+Each definition is one file in Nessie's app manifest,
+`packages/nessie-apps/apps/<slug>.json`, as `{ catalogId, slug, kind: "api",
+definition }`, where `definition` is exactly this schema's input
+(docs/standards/app-store.md → "Nessie's apps"). The deploy-time sync
+(`pnpm --filter @nessie/api sync:apps`, `syncNessieApps`) writes its catalogue
+row: name (the slug), label, vendor, documentation, sign-in, the Apps listing
+(categories, copy, `trustLevel: 'nessie'`, `contentOrigin: 'nessie'`,
+`nessieAppKind: 'api'`) and the `api` transport, which carries the parsed
+definition itself (`{ transport: 'first_party', provider: 'api', definition:
+<slug>, app: <definition> }`). The provider reads the definition from that row
+(`firstPartySourceOf`), so no request reads the manifest files. Only the sync
+writes a first-party transport (`assertUserAuthoredMcpTransportSafe`), which
+keeps "first-party" a fact about reviewed files.
+
 The catalogue's sign-in vocabulary has no credential-in-the-address method, so
 a `path_token` app is a `bearer` row. A public catalogue row may already hold
-an app's name (an older curated connector called `square`, say). The seed never
-adopts it: the insert is skipped and `seedAppStoreListings` reports the slug in
-`missing`, so check that list after seeding an instance that predates these
-apps. Only an `api_key` row may hold a shared
-key (`isValidatedMcpApiKeyAuth`), so Freshdesk (`basic`) and Telegram keys are
-personal: on a shared connection each person adds their own. On Apps the apps
-appear in **Public store** as made by Nessie and under
-**Verified by Nessie › More apps Nessie made or reviewed**, which lists every
-app Nessie made or reviewed that has no Integrations card
-(docs/standards/app-store.md), and connect with the generic key panel or, for
-Zendesk, the sign-in.
+an app's name (an older curated connector called `square`, say); the sync then
+creates the app's row under `nessie-<slug>` and leaves the other row alone.
+Only an `api_key` row may hold a shared key (`isValidatedMcpApiKeyAuth`), so
+Freshdesk (`basic`) and Telegram keys are personal: on a shared connection each
+person adds their own. On Apps the apps appear in **Public store** as made by
+Nessie and under **Verified by Nessie › Every app Nessie supports**, and
+connect with the generic key panel or, for Zendesk, the sign-in.
 
 ## Verification
 
-- `@nessie/api-apps` `test`: the definition contract, the extensions and their
-  refusals (`engine-extensions.test.ts`), and every new definition's sign-in,
-  fields, fixed values and effects (`new-definitions.test.ts`).
+- `@nessie/api-apps` `test`: the definition contract and the extensions and
+  their refusals (`engine-extensions.test.ts`).
+- `@nessie/nessie-apps` `test`: every shipped definition's sign-in, fields,
+  fixed values and effects (`api-definitions.test.ts`), with the manifest's own
+  rules.
 - `@nessie/schemas` `test`: `connection-fields.test.ts` (the field contract,
   address templates).
 - `@nessie/mcp-manage` `test:official-connectors`: the executor against a
@@ -272,16 +282,16 @@ Zendesk, the sign-in.
 - `@nessie/admin` headless `test:e2e:verified-connectors`: the connection
   fields in the Apps key dialog and the chat card, WooCommerce's user name and
   QuickBooks Online's company id, and the refusal of a bad value.
-- `@nessie/api` `test:official-connectors` with `DATABASE_URL`: the seeds and
-  `api-apps-store-postgres.test.ts` (the rows in `listStoreApps`).
+- `@nessie/api` `test:official-connectors` with `DATABASE_URL`:
+  `api-apps-store-postgres.test.ts` (the synced rows in `listStoreApps`).
 
 ## Not built yet
 
 Google Ads. Google retired developer tokens on 9 September 2026, so no
 operator secret is needed. Google issues a refresh token only when the
 authorization request asks for offline access (`access_type=offline`); the
-shared flow keeps a query on the stored authorization address (Google Analytics
-seeds one), but an API app's authorization address is a template that may not
+shared flow keeps a query on the stored authorization address (Google Analytics'
+manifest entry carries one), but an API app's authorization address is a template that may not
 carry a query, so a Google Ads connection would lapse when its one-hour token
 expires. Allowing a literal query there is a small schema change, left for the
 next tranche with the Google Ads definition itself. The operator's Google Cloud
@@ -290,5 +300,5 @@ accounts.
 
 Also not built: choosing a resource after sign-in for an API app
 (as Xero chooses an organisation), an own-client form in the Apps connect
-dialog, built-in rows, and the removal of the unfinished tool-bundle HTTP path
+dialog, and the removal of the unfinished tool-bundle HTTP path
 (`packages/connectors`, `worker/src/run/tool-http.ts`, `planToolDispatch`).
