@@ -240,6 +240,12 @@ export type McpWsTransportConfig = z.infer<typeof McpWsTransportConfigSchema>
  */
 export const McpFirstPartyProviderSchema = z.enum(['xero', 'odoo', 'google-analytics', 'api'])
 export type McpFirstPartyProvider = z.infer<typeof McpFirstPartyProviderSchema>
+/**
+ * Catalogue ids code names directly. Each is also its row's `catalogId` in
+ * Nessie's app manifest (`@nessie/nessie-apps`), which a test holds equal.
+ */
+export const DEEPCRM_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003'
+export const XERO_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000004'
 export const ODOO_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000005'
 export const GOOGLE_ANALYTICS_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000006'
 

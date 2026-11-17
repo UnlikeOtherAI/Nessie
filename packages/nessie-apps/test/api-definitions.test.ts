@@ -1,21 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { findApiAppDefinition, type ApiAppDefinition } from '../src/index.js'
+import { operationInputSchema } from '@nessie/api-apps'
+
+import { apiDefinition } from './definitions.js'
 
 /**
- * The nine definitions of the third tranche: each parses (the package parses
- * every definition when it loads), signs in as its vendor documents, checks
+ * The nine definitions of the third tranche: each parses (the manifest loader
+ * parses every file), signs in as its vendor documents, checks
  * its connection with a read, and declares exactly the effects reviewed here.
  * The approval rule itself reads the stored effect; see the worker's
  * api-app-write-approval test.
  */
 
-const definition = (slug: string): ApiAppDefinition => {
-  const found = findApiAppDefinition(slug)
-  assert.ok(found, slug)
-  return found
-}
+const definition = apiDefinition
 const effects = (slug: string) => Object.fromEntries(definition(slug).operations
   .map((operation) => [operation.name, operation.effect]))
 
@@ -98,4 +96,28 @@ test('the catalogue ids are fixed and distinct', () => {
   const ids = Object.keys(EXPECTED).map((slug) => definition(slug).catalogId)
   assert.equal(new Set(ids).size, ids.length)
   assert.deepEqual(ids.map((id) => id.slice(-2)), ['0c', '0d', '0e', '0f', '10', '11', '12', '13', '14'])
+})
+
+test('the three new definitions parse with the documented sign-in and the right effects', () => {
+  assert.deepEqual(apiDefinition('freshdesk').auth,
+    { method: 'basic', username: { from: 'credential' }, password: { from: 'fixed', value: 'X' } })
+  assert.equal(apiDefinition('zendesk').auth.method, 'oauth2')
+  assert.deepEqual(apiDefinition('telegram').auth, { method: 'path_token', segmentPrefix: 'bot' })
+  assert.deepEqual(effects('freshdesk'), { agent_me: 'read', tickets_list: 'read', ticket_get: 'read',
+    ticket_conversations_list: 'read', contacts_list: 'read', contact_get: 'read', ticket_reply: 'write',
+    ticket_note_add: 'write' })
+  assert.deepEqual(effects('zendesk'), { user_me: 'read', tickets_list: 'read', ticket_get: 'read',
+    ticket_comments_list: 'read', users_list: 'read', user_get: 'read', search: 'read', ticket_comment_add: 'write' })
+  assert.deepEqual(effects('telegram'), { bot_get: 'read', updates_list: 'read', chat_get: 'read', message_send: 'write' })
+  for (const slug of ['freshdesk', 'zendesk', 'telegram']) {
+    const found = apiDefinition(slug)
+    assert.equal(found.operations.find((operation) => operation.name === found.check.operation)?.effect, 'read')
+  }
+})
+
+test('Discord\'s message always turns every mention type off', () => {
+  const send = apiDefinition('discord').operations.find((operation) => operation.name === 'message_send')
+  assert.deepEqual(send?.fixed, { query: {}, body: { 'allowed_mentions.parse': [] } })
+  assert.equal(operationInputSchema(send!).safeParse({ channel_id: '1', content: 'x', allowed_mentions: {} }).success,
+    false)
 })

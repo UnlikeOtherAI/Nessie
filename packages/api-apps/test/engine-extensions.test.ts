@@ -3,7 +3,6 @@ import test from 'node:test'
 
 import {
   ApiAppDefinitionSchema,
-  findApiAppDefinition,
   operationInputSchema,
   operationJsonSchema,
   type ApiAppDefinitionInput,
@@ -148,11 +147,4 @@ test('a Basic half from a field names a required username or email field the def
   spaced.auth = { method: 'basic', username: { from: 'fixed', value: 'x' },
     password: { from: 'credential', removeSpaces: false } } as never
   assert.equal(parse(spaced), false)
-})
-
-test('Discord\'s message always turns every mention type off', () => {
-  const send = findApiAppDefinition('discord')?.operations.find((operation) => operation.name === 'message_send')
-  assert.deepEqual(send?.fixed, { query: {}, body: { 'allowed_mentions.parse': [] } })
-  assert.equal(operationInputSchema(send!).safeParse({ channel_id: '1', content: 'x', allowed_mentions: {} }).success,
-    false)
 })
