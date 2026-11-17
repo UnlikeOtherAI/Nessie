@@ -119,7 +119,7 @@ export const draftConversationTicket = async (
   const budget = await checkBudget(deps.prisma, actor.tenant, { isHuman: true })
   if (budget.action === 'block') throw new CommsTicketError(402, 'BUDGET_EXCEEDED', budget.reason)
   const model = await resolveOrganisationModel(deps.prisma, {
-    config: deps.config, organizationId: context.organizationId, teamId: context.teamId, tier: DRAFT_TIER,
+    config: deps.config, levelAccess: 'ignore', organizationId: context.organizationId, teamId: context.teamId, tier: DRAFT_TIER,
   })
   if (model.kind === 'unavailable') {
     throw new CommsTicketError(409, 'TICKET_DRAFT_MODEL_UNAVAILABLE',
