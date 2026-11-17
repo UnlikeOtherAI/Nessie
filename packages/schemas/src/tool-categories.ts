@@ -360,8 +360,9 @@ export type ToolCategoryId = ToolCategory['id']
  *
  * The line is not "does this write something" — nearly every non-`safe` tool
  * writes something. It is **whose** artefact a duplicate becomes: mail at a
- * provider, rows or text in a person's Google Doc or Sheet, a meeting somebody is rung for, a ticket, channel or newsletter draft
- * a team acts on, a schedule that fires again unattended, an app authorised at a third party, a
+ * provider, rows or text in a person's Google Doc or Sheet, a meeting
+ * somebody is rung for, a ticket, channel or newsletter draft a team acts on, a
+ * schedule that fires again unattended, an app authorised at a third party, a
  * click on a real page. Those are the duplicates a person sees and cannot undo
  * from inside the agent's turn.
  *
