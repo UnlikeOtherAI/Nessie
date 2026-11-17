@@ -19,6 +19,7 @@ import {
 import {
   SALES_DIRECTOR_INSTRUCTIONS,
   SALES_DIRECTOR_NAME,
+  SALES_DIRECTOR_PAGE_SKILL_SLUGS,
   SALES_DIRECTOR_PERSONALITY,
   SALES_DIRECTOR_ROLE,
 } from '../src/recruits/sales-director-instructions.js'
@@ -49,36 +50,47 @@ const removeJobs = async (prisma: PrismaClient, seed: PublisherSeed): Promise<vo
 }
 
 /**
- * The `sales-director` platform skill in the state a test needs. Only this file
- * uses the slug; a row it finds is put back as it was, a row it makes is
- * removed with its category.
+ * The Sales Director's platform skills in the state a test needs: the index
+ * (`sales-director`) and the ten skills holding its pages. Only this file uses
+ * the slugs; a row it finds is put back as it was, a row it makes is removed
+ * with the category made for it.
  */
-const withSalesSkill = async (prisma: PrismaClient, published: boolean, run: () => Promise<void>) => {
-  const existing = await prisma.platformSkill.findUnique({ where: { slug: KEY } })
-  const categoryId = existing ? null : randomUUID()
-  if (categoryId) {
-    await prisma.platformSkillCategory.create({ data: { id: categoryId, name: `Recruits ${categoryId}`,
-      slug: `recruits-${categoryId}` } })
-  }
-  const skill = existing ?? await prisma.platformSkill.create({ data: {
-    categoryId: categoryId!, description: 'Sales method', name: 'Sales director', slug: KEY,
-  } })
-  const release = published ? await prisma.platformSkillRelease.create({ data: {
-    category: 'sales', description: 'Sales method', documents: [], name: 'Sales director', skillId: skill.id,
-  } }) : null
-  await prisma.platformSkill.update({ data: { publishedReleaseId: release?.id ?? null }, where: { id: skill.id } })
+const withSalesSkill = async (
+  prisma: PrismaClient,
+  published: boolean,
+  run: () => Promise<void>,
+  /** Leave this one page skill unpublished while the rest follow `published`. */
+  withoutPages?: string,
+) => {
+  const categoryId = randomUUID()
+  await prisma.platformSkillCategory.create({ data: { id: categoryId, name: `Recruits ${categoryId}`,
+    slug: `recruits-${categoryId}` } })
+  const undo: Array<() => Promise<void>> = []
   try {
+    for (const slug of [KEY, ...SALES_DIRECTOR_PAGE_SKILL_SLUGS]) {
+      const existing = await prisma.platformSkill.findUnique({ where: { slug } })
+      const skill = existing ?? await prisma.platformSkill.create({ data: {
+        categoryId, description: 'Sales method', name: slug, slug,
+      } })
+      const release = published && slug !== withoutPages ? await prisma.platformSkillRelease.create({ data: {
+        category: 'sales', description: 'Sales method', documents: [], name: slug, skillId: skill.id,
+      } }) : null
+      await prisma.platformSkill.update({ data: { publishedReleaseId: release?.id ?? null }, where: { id: skill.id } })
+      undo.push(async () => {
+        if (existing) {
+          await prisma.platformSkill.update({ data: { publishedReleaseId: existing.publishedReleaseId },
+            where: { id: skill.id } })
+          if (release) await prisma.platformSkillRelease.delete({ where: { id: release.id } })
+        } else {
+          await prisma.agentSkillSelection.deleteMany({ where: { skillId: skill.id } })
+          await prisma.platformSkill.delete({ where: { id: skill.id } })
+        }
+      })
+    }
     await run()
   } finally {
-    if (existing) {
-      await prisma.platformSkill.update({ data: { publishedReleaseId: existing.publishedReleaseId },
-        where: { id: skill.id } })
-      if (release) await prisma.platformSkillRelease.delete({ where: { id: release.id } })
-    } else {
-      await prisma.agentSkillSelection.deleteMany({ where: { skillId: skill.id } })
-      await prisma.platformSkill.delete({ where: { id: skill.id } })
-      await prisma.platformSkillCategory.delete({ where: { id: categoryId! } })
-    }
+    for (const step of undo.reverse()) await step()
+    await prisma.platformSkillCategory.delete({ where: { id: categoryId } })
   }
 }
 
@@ -168,6 +180,23 @@ dbTest('hiring is refused while the sales method is not published, and nothing i
         .recruits[0]
       assert.deepEqual(forSuperuser?.skillReview, { skillId: skill.id })
     }))
+  }, removeJobs)
+})
+
+dbTest('hiring waits for every skill that holds the index\'s pages, and names the one that is missing', async () => {
+  await withPublisher('recruit-pages-unpublished', async (prisma, seed) => {
+    await prisma.user.update({ data: { superAdmin: true }, where: { id: seed.admin.id } })
+    const missing = SALES_DIRECTOR_PAGE_SKILL_SLUGS[3]
+    await withSalesSkill(prisma, true, () => withRecruitDeps(prisma, {}, async (deps) => {
+      const asOwner = seed.actor(seed.owner.id, 'member', seed.teamA.id)
+      await assert.rejects(hireNessieRecruit(prisma, deps, asOwner, KEY), refused('RECRUIT_UNAVAILABLE'))
+      assert.equal(await prisma.agent.count({ where: { recruitKey: KEY, organizationId: seed.organization.id } }), 0)
+      assert.equal((await listNessieRecruits(prisma, asOwner)).recruits[0]?.available, false)
+      const pages = await prisma.platformSkill.findUniqueOrThrow({ where: { slug: missing } })
+      const forSuperuser = (await listNessieRecruits(prisma, seed.actor(seed.admin.id, 'admin', seed.teamA.id)))
+        .recruits[0]
+      assert.deepEqual(forSuperuser?.skillReview, { skillId: pages.id }, 'the superuser is pointed at the missing one')
+    }), missing)
   }, removeJobs)
 })
 

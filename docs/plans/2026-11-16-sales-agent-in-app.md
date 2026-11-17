@@ -412,4 +412,5 @@ switch, offers Reads only in the admin and sends `canChange`. Deploy it only
 after the first release is live everywhere and people have reloaded.
 
 After the second release, two things are done by hand: publish the
-`sales-director` skill, then hire the Sales Director.
+`sales-director` skill and the ten `sales-director-…` skills that hold its
+pages, then hire the Sales Director.
