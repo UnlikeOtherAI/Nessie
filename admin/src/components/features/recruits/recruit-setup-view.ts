@@ -1,4 +1,9 @@
-import type { NessieRecruitSetup, NessieRecruitSetupItem, NessieRecruitSetupKind } from '@nessie/schemas'
+import type {
+  NessieRecruitAccess,
+  NessieRecruitSetup,
+  NessieRecruitSetupItem,
+  NessieRecruitSetupKind,
+} from '@nessie/schemas'
 
 /**
  * A hired recruit's setup list as rows (docs/standards/nessie-recruits.md →
@@ -40,10 +45,14 @@ const RESEARCH_CONNECT_PATH = '/admin/apps/deep-water?tab=connect'
 const CRM_SETTINGS_PATH = '/comms/crm-settings'
 
 export type RecruitSetupRow = {
+  /** An access row's access: it is given or taken away on the row itself, so it has no link. */
+  access: NessieRecruitAccess | null
   canAct: boolean
   done: boolean
   /** The control that does the step, or null when this reader cannot do it and the row names who can. */
   href: string | null
+  /** Unique within the list: the kind, and an access row's access. */
+  id: string
   kind: NessieRecruitSetupKind
   /** The agent's Clients role lapsed and needs renewing on its channel. */
   needsRenewal: boolean
@@ -55,8 +64,10 @@ export type RecruitSetupRow = {
 export const agentToolControlPath = (agentId: string, toolId: string): string =>
   `/admin/agents/${encodeURIComponent(agentId)}?tab=access#agent-tool-${encodeURIComponent(toolId)}`
 
-const destination = (item: NessieRecruitSetupItem, agentId: string): string => {
+const destination = (item: NessieRecruitSetupItem, agentId: string): string | null => {
   switch (item.kind) {
+    case 'access':
+      return null
     case 'project_channel':
       // In a room: open it. Not yet: a project's room is where people add it.
       return item.channelId ? `/channels/${encodeURIComponent(item.channelId)}` : '/projects'
@@ -77,9 +88,11 @@ const rowOf = (item: NessieRecruitSetupItem, agentId: string): RecruitSetupRow =
   // The skill row reaches only a platform superuser, who is the one to publish it.
   const canAct = item.kind === 'skill_published' ? true : item.canAct
   return {
+    access: item.kind === 'access' ? item.access : null,
     canAct,
     done: item.done,
     href: canAct ? destination(item, agentId) : null,
+    id: item.kind === 'access' ? `access:${item.access}` : item.kind,
     kind: item.kind,
     needsRenewal: item.kind === 'clients_role' && item.needsRenewal,
     unavailable: item.kind === 'research' && !item.available,

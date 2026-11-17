@@ -24,6 +24,7 @@ import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-typ
 import { recordGoogleRead, resolveGoogleActingUserId } from './google-access.js'
 import { serializeMailboxResult } from './mailbox-overflow.js'
 import { calendarCredentialFor } from './calendar-credential.js'
+import { runTeamWeekRead } from './team-week-read.js'
 
 import { calendarFetch } from '../../google-calendar-transport.js'
 export { calendarFetch } from '../../google-calendar-transport.js'
@@ -106,7 +107,11 @@ export const runCalendarEventsListTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const args = EventsListSchema.parse(input)
+  // The team's week is the Calendar page's own read, as the person asking (`team-week-read.ts`).
+  if (input.scope === 'team') return runTeamWeekRead(context, input)
+  // `scope: 'mine'` is the default said out loud; anything else is refused by the strict schema.
+  const args = EventsListSchema.parse(Object.fromEntries(
+    Object.entries(input).filter(([key, value]) => !(key === 'scope' && value === 'mine'))))
   const userId = resolveGoogleActingUserId(context)
   const credential = await calendarCredentialFor(context, 'calendar.read', userId)
   recordGoogleRead(context, credential.ownerUserId)

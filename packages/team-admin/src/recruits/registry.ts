@@ -22,6 +22,8 @@ export type { NessieRecruit } from './types.js'
 
 export const NESSIE_RECRUITS: readonly NessieRecruit[] = [
   {
+    // Its research and client records are setup rows of their own, as before.
+    access: [],
     instructions: SALES_DIRECTOR_INSTRUCTIONS,
     interface: 'work',
     key: 'sales-director',

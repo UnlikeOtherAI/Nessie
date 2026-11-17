@@ -11,6 +11,7 @@ import type { AgentRecord } from '../../lib/api-client'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/auth-session-context'
 import { FamilyButton, FamilyEmptyState, HelperPortrait } from '../shell'
+import { HelperAccess } from './HelperAccess'
 import { HelperCard } from './HelperCard'
 import { HelperRenameDialog } from './HelperRenameDialog'
 import { helperCopy, isFamilyRecruitKey, type FamilyRecruitKey } from './helper-copy'
@@ -22,8 +23,9 @@ type FamilyHelper = { agent: AgentRecord; recruitKey: FamilyRecruitKey | null }
  * The person's own Nessie first, then a card per helper the family has: the
  * team's agents this person may see, each named and drawn as the agent itself
  * (a renamed helper keeps its new name). A helper Nessie provides is known by
- * the shelf's `hiredAgentId`, which gives its job; one the family made shows
- * the role it was given. Chat is everyone's; Rename and Remove are a parent's.
+ * the shelf's `hiredAgentId`, which gives its job and what it has been allowed
+ * to do; one the family made shows the role it was given. Chat is everyone's;
+ * Rename and Remove are a parent's.
  */
 export const YourHelpers = ({ helpers, parent }: { helpers: readonly FamilyHelper[]; parent: boolean }) => {
   const { t } = useTranslation('family-helpers')
@@ -88,6 +90,7 @@ export const YourHelpers = ({ helpers, parent }: { helpers: readonly FamilyHelpe
                 </FamilyButton>
               </> : null}
             </>}
+            extra={recruitKey ? <HelperAccess agentId={agent.id} name={agent.name} /> : undefined}
             job={recruitKey ? helperCopy(recruitKey, t).job : agent.role}
             key={agent.id}
             name={agent.name}

@@ -5,16 +5,14 @@ import type { EncryptionKeyRingInput, UoaAssuranceResolver } from '@nessie/runti
 import {
   CALENDAR_PROVIDERS,
   calendarCapabilityUsable,
-  consumeTeamMembershipSnapshot,
-  loadCommsSyncCredential,
-  prepareTeamMembershipSnapshot,
-  projectTaskVisibilityWhere,
-  readCalendarVisibilities,
   readConnectionCalendarRange,
   type CalendarProvider,
   type ConnectedCalendarEvent,
-  type ProjectTaskVisibility,
-} from '@nessie/team-admin'
+} from './calendar-connections.js'
+import { readCalendarVisibilities } from './calendar-visibility.js'
+import { loadCommsSyncCredential } from './comms-credential-coordinator.js'
+import { projectTaskVisibilityWhere, type ProjectTaskVisibility } from './task-access.js'
+import { consumeTeamMembershipSnapshot, prepareTeamMembershipSnapshot } from './team-membership-snapshot.js'
 
 /**
  * The selected team's week: each member's connected calendar as far as that
@@ -30,6 +28,11 @@ import {
  *   connection in this team, so a changed choice applies on the next read.
  * - It never leaves the selected team: members are the team's current roster,
  *   connections are the ones connected in this team.
+ *
+ * One read for every reader: `GET /api/calendar/team-week` (the Calendar
+ * page) and `calendar_events_list` with `scope: 'team'` (an agent reading for
+ * the person who asked) both call it as that person, so an agent never sees
+ * more of anyone's week than the person would on the page.
  */
 
 type CalendarFetch = Parameters<typeof readConnectionCalendarRange>[0]
