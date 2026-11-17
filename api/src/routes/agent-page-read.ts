@@ -117,10 +117,20 @@ export const createAgentPageRead = (deps: RouteDeps, actor: AuthorizedActionCont
       preparedRead: { agent, authority, teamMember: knowledge?.teamIds.includes(actor.tenant.teamId ?? '') ?? false } })
   })()
   let knowledgeFactsRead: ReturnType<typeof readKnowledgeUserFacts> | undefined
-  const knowledgeFacts = () => knowledgeFactsRead ??= live().then(verified => readKnowledgeUserFacts(deps.prisma, {
-    organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
-    teamId: actor.tenant.teamId ?? null, uoaMembershipVerified: verified.kind === 'uoa',
-  }, verified))
+  const knowledgeFacts = () => knowledgeFactsRead ??= (async () => {
+    const [verified, documents] = await Promise.all([live(), documentFacts()])
+    const versions = documents.sourceFacts.rows.flatMap(row =>
+      row.page.publishedVersion ? [row.page.publishedVersion] : [])
+    const basis = versions.flatMap(version => version.basisScopes)
+    const ids = (type: string) => basis.filter(scope => scope.scopeType === type).map(scope => scope.scopeId)
+    return readKnowledgeUserFacts(deps.prisma, {
+      organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+      teamId: actor.tenant.teamId ?? null, uoaMembershipVerified: verified.kind === 'uoa',
+    }, verified, { agentIds: [...new Set([agentId, ...ids('agent')])],
+      projectIds: [...new Set([...(documents.space ? [documents.space.projectId] : []), ...ids('project')])],
+      channelIds: [...new Set([...ids('channel'), ...versions.flatMap(version =>
+        version.disclosureSources.map(source => source.sourceChannelId))])] })
+  })()
   const editReadFacts = async (): Promise<AgentEditReadFacts> => {
     const facts = await knowledgeFacts()
     return { agentId, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,

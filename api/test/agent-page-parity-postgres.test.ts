@@ -98,6 +98,7 @@ databaseTest('page preserves every endpoint outcome for owner, admin, read-only 
     const members = { documents: 'docs', attention: 'attention', status: 'status', availability: 'availability',
       mailbox: 'mailbox', publicationStanding: 'publish-standing', funding: 'model-funding' }
     for (const [index, reader] of actors.entries()) {
+      await t.test(`${['owner', 'admin', 'read-only member', 'denied reader'][index]} endpoint parity`, async () => {
       actor = reader
       measuringPage = true
       const measured = await count(() => app.inject({ url: `/api/agents/${agent.id}/page` }))
@@ -107,7 +108,7 @@ databaseTest('page preserves every endpoint outcome for owner, admin, read-only 
       if (index === 3) {
         assert.equal(measured.result.statusCode, separateRecord.statusCode)
         assert.deepEqual(measured.result.json(), separateRecord.json(), 'same indistinguishable refusal')
-        continue
+        return
       }
       assert.equal(measured.result.statusCode, 200, measured.result.body)
       const page = measured.result.json().data
@@ -128,6 +129,7 @@ databaseTest('page preserves every endpoint outcome for owner, admin, read-only 
           assert.deepEqual(page[member], separate.json().data, `${member} reader ${index}`)
         }
       }
+      })
     }
     console.log('agent page actual SQL measurements', measurements)
     assert.deepEqual(pageWrites, [], 'opening About never creates or repairs documents')
