@@ -138,9 +138,15 @@ Checks an agent could not run where it worked. The orchestrator clears each
 before the final pull request.
 
 - Native strings (`family/n9-strings`, written on Minis): the mobile test
-  suite now passes with them (271 tests, 270 pass, on `family/native-2`).
-  Still owed: `mobile/test/connection-recovery/run.mjs`, and a look at the
-  update prompt and the recovery screen in both apps.
+  suite passes with them (271 tests, 270 pass) and the connection-recovery
+  journey passes. Still owed: a look at the update prompt in both apps.
+- The direct iOS installer (`docs/testing/ios-device-updates.md`) accepts only
+  `com.unlikeotherai.nessie`. Nessie Family was installed on Ondrej's iPhone
+  and iPad with `devicectl` on 17 November; the installer needs to learn the
+  second app before the next install.
+- The connection-recovery instructions' `pnpm --dir tmp/recovery-web add …`
+  step rewrites the root `pnpm-lock.yaml` when run inside a worktree. Not
+  caused by this work; the instruction needs correcting.
 - Helper instructions (`family/prompts`, written on the Mac): lint and
   typecheck of `packages/team-admin/src/recruits/family/`, and
   `node scripts/generate-platform-skills.mjs --check` with dependencies
