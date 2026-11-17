@@ -1,0 +1,43 @@
+{
+  "catalogId": "075eef58-3583-4d78-b2de-a7f3a3d60d93",
+  "slug": "monday-com",
+  "kind": "connector",
+  "name": "nessie-monday-com",
+  "metadata": {
+    "name": "monday-com",
+    "displayName": "monday.com",
+    "description": "Read and update monday.com boards, items, columns, groups and docs.",
+    "vendor": "monday.com",
+    "websiteUrl": "https://monday.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developer.monday.com/api-reference/docs/integrate-with-monday-mcp",
+    "categories": [
+      "project_management"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.monday.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your monday.com account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your monday.com account when prompted.",
+    "aliases": [
+      "monday",
+      "monday.com",
+      "boards",
+      "projects"
+    ]
+  }
+}

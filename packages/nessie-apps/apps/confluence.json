@@ -1,0 +1,43 @@
+{
+  "catalogId": "6adbba4f-e7fc-4db2-97e1-af536e19b06e",
+  "slug": "confluence",
+  "kind": "connector",
+  "name": "nessie-confluence",
+  "metadata": {
+    "name": "confluence",
+    "displayName": "Confluence",
+    "description": "Search, create and update Confluence pages through the Atlassian Rovo MCP server.",
+    "vendor": "Atlassian",
+    "websiteUrl": "https://www.atlassian.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://atlassian.github.io/atlassian-mcp-server/",
+    "categories": [
+      "files_documents"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Atlassian account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Atlassian account when prompted. One Atlassian sign-in serves Jira, Confluence and Bitbucket.",
+    "aliases": [
+      "confluence",
+      "wiki",
+      "atlassian",
+      "knowledge base"
+    ]
+  }
+}

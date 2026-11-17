@@ -1,0 +1,52 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000004",
+  "slug": "xero",
+  "kind": "first_party",
+  "provider": "xero",
+  "sourceUrl": "https://developer.xero.com/documentation/api/accounting/overview",
+  "auth": {
+    "method": "oauth2",
+    "authorizationUrl": "https://login.xero.com/identity/connect/authorize",
+    "tokenUrl": "https://identity.xero.com/connect/token",
+    "scopes": [
+      "openid",
+      "profile",
+      "email",
+      "offline_access",
+      "accounting.invoices",
+      "accounting.contacts",
+      "accounting.attachments",
+      "accounting.settings.read"
+    ],
+    "resourceIndicator": false,
+    "clientSource": "operator_or_instance"
+  },
+  "listing": {
+    "name": "xero",
+    "displayName": "Xero",
+    "vendor": "Xero",
+    "shortDescription": "Lets your agents read your Xero books, prepare draft supplier bills and attach receipts.",
+    "longDescription": "Connect Xero and an agent can read your organisation, chart of accounts, tax rates, contacts and bills, and prepare supplier bills as drafts with their receipts attached, so the books catch up without anyone retyping an invoice.\n\nThe named draft tools create and update drafts for review. Other accounting work needs a capable connection or browser and the agreed working instructions; payments need your explicit consent. Each agent holds only the Xero tools it has been given.",
+    "websiteUrl": "https://www.xero.com",
+    "primaryCategory": "finance",
+    "secondaryCategories": [],
+    "tags": [
+      "accounting",
+      "bookkeeping",
+      "bills",
+      "invoices",
+      "vat",
+      "receipts"
+    ],
+    "aliases": [
+      "xero",
+      "accounting",
+      "bookkeeping",
+      "bills",
+      "supplier invoices",
+      "accounts payable",
+      "vat",
+      "receipts"
+    ]
+  }
+}

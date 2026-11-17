@@ -1,0 +1,59 @@
+{
+  "catalogId": "999bf0c7-6b58-4c49-a64a-b7ec56804573",
+  "slug": "servicenow",
+  "kind": "connector",
+  "name": "nessie-servicenow",
+  "metadata": {
+    "name": "servicenow",
+    "displayName": "ServiceNow",
+    "description": "Resolve IT incidents and automate service workflows through the MCP server your ServiceNow instance hosts.",
+    "vendor": "ServiceNow",
+    "websiteUrl": "https://www.servicenow.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://www.servicenow.com/docs/r/intelligent-experiences/create-mcp-server.html",
+    "categories": [
+      "customer_support"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "customer-address",
+      "transport": "http",
+      "url": "https://{instance}.service-now.com/sncapps/mcp-server/mcp/{serverName}",
+      "connectionFields": [
+        {
+          "key": "instance",
+          "kind": "subdomain",
+          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+          "example": "acme",
+          "required": true
+        },
+        {
+          "key": "serverName",
+          "kind": "server_name",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$",
+          "example": "now-assist-mcp",
+          "required": true
+        }
+      ],
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "An administrator registers Nessie as an OAuth client in ServiceNow; ServiceNow offers no dynamic client registration. Then sign in with your ServiceNow account.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "An administrator registers Nessie as an OAuth client in ServiceNow; ServiceNow offers no dynamic client registration. Then sign in with your ServiceNow account.",
+    "aliases": [
+      "servicenow",
+      "itsm",
+      "incidents",
+      "tickets"
+    ]
+  }
+}

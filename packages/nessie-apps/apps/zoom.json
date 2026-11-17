@@ -1,0 +1,43 @@
+{
+  "catalogId": "fe4b8fd5-469e-4532-b939-0cf2ff040093",
+  "slug": "zoom",
+  "kind": "connector",
+  "name": "nessie-zoom",
+  "metadata": {
+    "name": "zoom",
+    "displayName": "Zoom",
+    "description": "Search meetings, recordings, Zoom Docs and Hub content, and use AI Companion search in Zoom.",
+    "vendor": "Zoom",
+    "websiteUrl": "https://www.zoom.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.zoom.us/docs/mcp/servers/",
+    "categories": [
+      "communication"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.zoom.us/mcp/zoom/streamable",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Zoom account. This needs a Zoom OAuth app registered by the Nessie operator.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Zoom account. This needs a Zoom OAuth app registered by the Nessie operator.",
+    "aliases": [
+      "zoom",
+      "video calls",
+      "meetings",
+      "recordings"
+    ]
+  }
+}

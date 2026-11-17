@@ -1,4 +1,3 @@
-import { findApiAppDefinition } from '@nessie/api-apps'
 import {
   CONNECTION_CREDENTIAL_MEMBER,
   fillAddressTemplate,
@@ -44,8 +43,7 @@ const NONE: ConnectionFieldSet = Object.freeze({ fields: [], addresses: [] })
 export const connectionFieldSetOf = (source: FirstPartySource | null): ConnectionFieldSet => {
   if (source?.provider === 'odoo') return { fields: ODOO_CONNECTION_FIELDS, addresses: ['{baseUrl}'] }
   if (source?.provider !== 'api') return NONE
-  const definition = findApiAppDefinition(source.definition)
-  if (!definition) return NONE
+  const definition = source.app
   return {
     fields: definition.connectionFields,
     addresses: [definition.baseUrl, ...(definition.auth.method === 'oauth2'

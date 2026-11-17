@@ -1,0 +1,52 @@
+{
+  "catalogId": "b59d0320-c1e4-4433-b7bb-4c2c22494ade",
+  "slug": "microsoft-dynamics-365-dataverse",
+  "kind": "connector",
+  "name": "nessie-microsoft-dynamics-365-dataverse",
+  "metadata": {
+    "name": "microsoft-dynamics-365-dataverse",
+    "displayName": "Microsoft Dynamics 365 / Dataverse",
+    "description": "Read and update Dataverse tables and Dynamics 365 records through the MCP server in your Power Platform environment.",
+    "vendor": "Microsoft",
+    "websiteUrl": "https://www.microsoft.com/en-us/dynamics-365",
+    "repositoryUrl": null,
+    "documentationUrl": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-mcp",
+    "categories": [
+      "crm_sales"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "customer-address",
+      "transport": "http",
+      "url": "https://{environmentHost}/api/mcp",
+      "connectionFields": [
+        {
+          "key": "environmentHost",
+          "kind": "host",
+          "pattern": "^[a-z0-9-]+\\.crm[0-9]*\\.dynamics\\.com$",
+          "example": "contoso.crm4.dynamics.com",
+          "required": true
+        }
+      ],
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "An administrator registers an Entra app with the Dynamics CRM mcp.tools permission, turns on the MCP server and allows the client in each Power Platform environment. Then sign in with your work account.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "An administrator registers an Entra app with the Dynamics CRM mcp.tools permission, turns on the MCP server and allows the client in each Power Platform environment. Then sign in with your work account.",
+    "aliases": [
+      "dynamics 365",
+      "dataverse",
+      "microsoft dynamics",
+      "crm"
+    ]
+  }
+}
