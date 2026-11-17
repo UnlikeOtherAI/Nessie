@@ -26,7 +26,6 @@ import type { ExecutorToolset } from '../src/run/executor-toolset.js'
 import type { McpToolset } from '../src/run/mcp-toolset.js'
 import { createRunToolCatalog } from '../src/run/tool-catalog-adapter.js'
 import { resolveAgentTools } from '../src/run/tool-policy.js'
-import { enableClientsWriters } from './clients-writers.js'
 
 /*
  * The public-run boundary (docs/plans/2026-10-16-website-chat/api.md → "The
@@ -38,9 +37,8 @@ import { enableClientsWriters } from './clients-writers.js'
  * the kickoff it is told.
  */
 
-const WEB_RUN_TOOLS = ['clients_handover', 'clients_read', 'clients_reply', 'kb_list', 'kb_page_read', 'kb_search']
-/** The writers release (`NESSIE_CLIENTS_WRITERS`) adds the closed form. */
-const WEB_RUN_TOOLS_WITH_WRITERS = [...WEB_RUN_TOOLS, 'clients_record'].sort()
+const WEB_RUN_TOOLS = ['clients_handover', 'clients_read', 'clients_record', 'clients_reply', 'kb_list', 'kb_page_read',
+  'kb_search']
 const allowEverything = Object.fromEntries(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, true]))
 
 const connector = (): McpToolset => ({
@@ -108,7 +106,7 @@ const assemble = async (input: { websiteChat: boolean }) => {
   return { allowedIds, built, names: modelFacingNames(catalog) }
 }
 
-test('a website visitor\'s wake holds exactly the six tools, whatever the agent\'s policy grants', async (t) => {
+test('a website visitor\'s wake holds exactly the seven tools, whatever the agent\'s policy grants', async (t) => {
   const { allowedIds, built, names } = await assemble({ websiteChat: true })
   t.diagnostic(`website chat model-facing tools: ${names.join(', ')}`)
   assert.deepEqual([...allowedIds].sort(), WEB_RUN_TOOLS)
@@ -120,7 +118,6 @@ test('a website visitor\'s wake holds exactly the six tools, whatever the agent\
   assert.ok(meta.names.includes('clients_ask'), 'only a visitor\'s wake loses the colleague question path')
   assert.ok(!meta.names.includes('clients_list'), 'no customer\'s wake reads the other conversations')
   assert.ok(meta.names.length > names.length)
-  assert.ok(!meta.names.includes('clients_record'), 'a customer\'s wake is not offered it until the writers release')
 })
 
 const runContext = (websiteChatAnswerSpaceIds: readonly string[] | null): RunContext => ({
@@ -160,22 +157,11 @@ test('every call outside the six is refused by name on a visitor\'s wake, at the
   for (const name of [TOOL_CATALOG_NAME, ...WEB_RUN_TOOLS]) {
     assert.equal(clientsReplyRunRefusal(name, visitorWake, true), null, name)
   }
-  assert.equal(clientsReplyRunRefusal('clients_record', visitorWake, true), WEBSITE_CHAT_RUN_REFUSAL,
-    'held back until the writers release')
   // A Facebook customer's wake keeps its own, wider set; a person's run is not confined by name.
   assert.equal(clientsReplyRunRefusal('clients_ask', visitorWake), null)
   assert.ok(clientsReplyRunRefusal('clients_list', visitorWake), 'no customer\'s wake reads the other conversations')
   assert.equal(clientsReplyRunRefusal('web_search', { actionContext: { purpose: undefined } }, true), null)
   assert.ok(CLIENTS_TOOL_IDS.includes('clients_list'))
-})
-
-test('with the Clients writers on, a visitor\'s wake holds the seven, clients_record among them', async (t) => {
-  enableClientsWriters(t)
-  const { allowedIds, names } = await assemble({ websiteChat: true })
-  assert.deepEqual([...allowedIds].sort(), WEB_RUN_TOOLS_WITH_WRITERS)
-  assert.deepEqual(names, [TOOL_CATALOG_NAME, ...WEB_RUN_TOOLS_WITH_WRITERS].sort())
-  assert.equal(clientsReplyRunRefusal('clients_record', visitorWake, true), null)
-  assert.ok((await assemble({ websiteChat: false })).names.includes('clients_record'))
 })
 
 const facts = (overrides: Partial<ClientsKickoffFacts> = {}): ClientsKickoffFacts => ({
@@ -194,9 +180,8 @@ test('a visitor\'s kickoff says who wrote and names the folders it answers from,
     'Answers from: Help centre, Ceník',
     'Answer only from these folders (kb_search, kb_list, kb_page_read) and from what the visitor tells you.',
     'If they do not answer the question, or the visitor asks for a person, use clients_handover.',
+    'Record how the conversation stands with clients_record: an outcome, a note, a return time or an alert.',
   ].join('\n'))
-  assert.ok(!text.includes('clients_record'), 'a run not offered the closed form is not told of it')
-  assert.ok(!renderClientsReplyKickoff(facts({ provider: 'facebook' })).includes('clients_record'))
   assert.ok(!text.includes('clients_ask'), 'a visitor\'s wake holds no colleague question path')
 
   const none = renderClientsReplyKickoff(facts({ answerFolders: [], mode: 'draft' }))

@@ -242,7 +242,7 @@
       "<strong>Preveri dostop</strong> na zavihku <strong>Dostop</strong> agenta z besedami pove, kaj lahko doseže in zakaj.",
       "Raziskave agenta tečejo na njegovem modelu in porabljajo kredite vaše ekipe, razen če njegov model teče na vašem računalniku: glejte <localModels>modele UI na lastnih računalnikih</localModels>.",
       "Sporočila v odhodnem nabiralniku so za eno osebo vsako. Za pošiljanje istega sporočila celotnemu seznamu uporabite serijo obveščanja: glejte <outreach>Obveščanje in odhodni nabiralnik</outreach>.",
-      "Agent bere Odhodni nabiralnik svojih kanalov v vseh seznamih, tudi kaj je bilo poslano, ali je prispelo in ali je stranka odgovorila. Njegovo načrtovano delo lahko bere tudi Clients, zato tedenski pregled ne potrebuje nikogar zraven.",
+      "Agent bere Odhodni nabiralnik svojih kanalov v vseh seznamih, tudi kaj je bilo poslano, ali je prispelo in ali je stranka odgovorila. Njegovo načrtovano delo lahko bere tudi Clients, zato tedenski pregled ne potrebuje nikogar zraven. Zapisi strank se pri načrtovanem delu berejo kot oseba, ki je ustvarila urnik.",
       "Odhodni nabiralnik vsebuje e-pošto in besedilna sporočila. Prvo sporočilo podjetju na Facebooku ali Instagramu namesto tega odide iz brskalnika ekipe, medtem ko ste z agentom v pogovoru projekta. Agent vam pokaže račun in točne besede ter pošlje šele, ko se strinjate. Nessie pred pošiljanjem ne vpraša znova, zato besede preberite, preden se strinjate. Pošilja eno sporočilo naenkrat, nikoli skupinsko ali po urniku. Brskalnik ekipe potrebuje dovoljenje lastnika ali skrbnika: glejte <browsers>Agenti z brskalniki</browsers>."
     ]
   }

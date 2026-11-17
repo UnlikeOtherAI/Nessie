@@ -78,7 +78,7 @@
     "after": [
       "Not right? <strong>Send back to agent…</strong> asks for a rewrite with your note, which can apply to every message from the same request. <strong>Skip</strong> sets one aside; <strong>Review again</strong> brings it back.",
       "To set up an agent that researches a list of companies and prepares a message for each, see <salesAgent>Set up a sales research agent</salesAgent>.",
-      "Everyone in the team can read the Outbox. Sending a message needs a person who answers on its channel.",
+      "Everyone in the team can read the Outbox. Sending a message needs a person who answers on its channel. Editing, skipping and sending back need the same, or being the person who asked the agent for the messages. Anyone else sees each message with the line <strong>You can read these messages. Someone who answers this channel can change and send them.</strong>",
       "An agent on the channel reads the Outbox too, in every list: what waits for review, what is scheduled, what was sent and what was skipped. For a sent message it sees whether it was delivered and read, and whether the customer has written since."
     ],
     "figure": {

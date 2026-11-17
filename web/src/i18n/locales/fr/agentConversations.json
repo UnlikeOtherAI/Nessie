@@ -46,6 +46,22 @@
       "Dans un canal privé ou une conversation de groupe, les mots privés de quelqu’un d’autre peuvent figurer dans l’exécution. L’agent les garde alors là où ils ont été écrits, et ce qui précède ne s’applique pas."
     ]
   },
+  "direct": {
+    "title": "Parler seul à un agent partagé",
+    "intro": "Votre propre conversation avec un agent partagé, ouverte avec <strong>Ouvrir la conversation</strong> sur sa page, vous est privée. L’agent y peut utiliser ce que vous pourriez utiliser vous-même, tant que tout ce qu’il y lit de privé vient de vous.",
+    "items": [
+      "<strong>Recherche.</strong> Il peut lancer une recherche à partir de ce que vous avez écrit, s’il est autorisé à en faire. Seules les personnes qui peuvent lire ce sur quoi la recherche s’appuie peuvent lire le rapport.",
+      "<strong>Fiches clients.</strong> S’il peut utiliser les fiches clients, il les lit comme vous et peut enregistrer pour vous une surveillance sur une fiche. Il ne modifie une fiche que si vous avez demandé exactement cette modification.",
+      "<strong>Documents, tickets et prochaines étapes.</strong> Quand vous le demandez précisément, il peut commenter un document, créer ou mettre à jour un ticket, ajouter une prochaine étape pour un client ou préparer des messages dans la Boîte d’envoi."
+    ],
+    "notes": [
+      "Ce que l’agent y écrit vous appartient tant que vous ne le partagez pas. Un brouillon ou un rapport issu de votre conversation est lisible par vous, pas par le reste de l’équipe.",
+      "Il n’envoie pas d’e-mail depuis cet endroit. Envoyez-le vous-même, ou demandez à l’agent dans la conversation d’un projet.",
+      "Il n’utilise pas le navigateur de l’équipe depuis cet endroit.",
+      "Une planification qu’il y crée rend compte à cette conversation.",
+      "Dans un canal privé ou une conversation de groupe, les mots privés de quelqu’un d’autre peuvent figurer dans l’exécution. L’agent les garde alors là où ils ont été écrits, et ce qui précède ne s’applique pas."
+    ]
+  },
   "watch": {
     "title": "Suivre son travail",
     "text": "Pendant qu’un agent travaille, une bulle à la fin de la conversation affiche son nom et sa dernière réflexion. Sélectionnez-la pour ouvrir le détail du raisonnement : chaque étape, chaque outil et chaque résultat jusqu’à présent. La page de l’agent affiche la même chose sous <strong>Activité</strong> → <strong>En ce moment</strong>.",

@@ -242,7 +242,7 @@
       "<strong>Patikrinti prieigą</strong> agento skirtuke <strong>Prieiga</strong> paprastais žodžiais nurodo, ką jis gali pasiekti ir kodėl.",
       "Agento tyrimas veikia pagal jo modelį ir naudoja jūsų komandos kreditus, nebent jo modelis veikia jūsų kompiuteryje: žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
       "Siuntimo dėžutės žinutės skirtos po vienam asmeniui. Norėdami išsiųsti tą pačią žinutę visam sąrašui, naudokite siuntimo paketą: žr. <outreach>Siuntimas ir Siuntimo dėžutė</outreach>.",
-      "Agentas skaito savo kanalų Siuntimo dėžutę kiekviename sąraše, įskaitant tai, kas išsiųsta, ar pasiekė ir ar klientas atsakė. Jo suplanuotas darbas taip pat gali skaityti Klientus, todėl savaitinei peržiūrai niekam nereikia būti šalia.",
+      "Agentas skaito savo kanalų Siuntimo dėžutę kiekviename sąraše, įskaitant tai, kas išsiųsta, ar pasiekė ir ar klientas atsakė. Jo suplanuotas darbas taip pat gali skaityti Klientus, todėl savaitinei peržiūrai niekam nereikia būti šalia. Klientų įrašai suplanuotame darbe skaitomi kaip tas, kas sukūrė tvarkaraštį.",
       "Siuntimo dėžutėje yra el. laiškai ir tekstinės žinutės. Pirma žinutė įmonei „Facebook“ ar „Instagram“ vietoj to išeina iš komandos naršyklės, kol esate su agentu projekto pokalbyje. Agentas parodo jums paskyrą ir tikslius žodžius ir siunčia tik jums sutikus. Nessie prieš siųsdama nebeklausia dar kartą, todėl perskaitykite žodžius prieš sutikdami. Jis siunčia po vieną žinutę, niekada ne partijomis ir ne pagal tvarkaraštį. Komandos naršyklei reikia savininko ar administratoriaus leidimo: žr. <browsers>agentai su naršyklėmis</browsers>."
     ]
   }

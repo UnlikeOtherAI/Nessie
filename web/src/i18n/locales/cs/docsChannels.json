@@ -80,8 +80,8 @@
     "title": "Vyberte, kdo odpovídá",
     "text": [
       "Na stránce kanálu <strong>Kdo může odpovídat</strong> vypisuje lidi: <strong>Odpovídající</strong> čte a odpovídá, <strong>Správce</strong> navíc rozhoduje, kdo má přístup a jak je kanál nastaven. Stiskněte <strong>Přidat osobu</strong>, zvolte <strong>Roli</strong> a stiskněte <strong>Přidat přístup</strong>.",
-      "V části <strong>Agenti</strong> stiskněte <strong>Vybrat agenta</strong>, zvolte jeho roli a stiskněte <strong>Přidat agenta</strong>. Jeden agent na kanál připravuje koncepty nebo odpovídá. Kdokoli z týmu může od něj kdykoli převzít konverzaci.",
-      "Každý agent na kanálu ho může číst: konverzace kanálu, jeho zprávy ve všech seznamech K odeslání včetně odeslaných a jeho dávky oslovení. Čte je, když o to někdo požádá, a ve své plánované práci.",
+      "V části <strong>Agenti</strong> stiskněte <strong>Vybrat agenta</strong>, zvolte jeho roli a stiskněte <strong>Přidat agenta</strong>. Jeden agent na kanál připravuje koncepty nebo odpovídá; ostatní agenti na něm pomáhají na vyžádání, nebo jen čtou. Kdokoli z týmu může od agenta kdykoli převzít konverzaci.",
+      "Každý agent na kanálu ho může číst: konverzace kanálu, jeho zprávy ve všech seznamech K odeslání včetně odeslaných a jeho dávky oslovení. Čte je, když o to někdo požádá, a ve své plánované práci. Agent s rolí <strong>Pouze čte</strong> tím končí. Ostatní role také pomáhají, připravují koncepty nebo odpovídají.",
       "Když na kanálu nikdo nepřipravuje koncepty ani neodpovídá, výběr agenta nabídne <strong>Nebo najměte obchodního ředitele od Nessie</strong>. Viz <hire>Najměte agenta od Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Potřebuje znovu připojit",
         "meaning": "Služba přestala přijímat přístup Nessie. Stiskněte <strong>Znovu připojit</strong>."
+      },
+      {
+        "term": "Pouze čte",
+        "meaning": "Agent čte konverzace kanálu, jeho zprávy v K odeslání a jeho oslovování. Nikdy neodpovídá, nepřipravuje koncepty ani zprávy."
       }
     ]
   },

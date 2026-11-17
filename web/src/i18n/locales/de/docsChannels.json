@@ -80,8 +80,8 @@
     "title": "Wählen Sie, wer antwortet",
     "text": [
       "Auf der Seite eines Kanals listet <strong>Wer antworten kann</strong> die Personen: Ein <strong>Beantworter</strong> liest und antwortet, ein <strong>Verwalter</strong> entscheidet außerdem, wer Zugriff hat und wie der Kanal eingerichtet ist. Drücken Sie <strong>Person hinzufügen</strong>, wählen Sie eine <strong>Rolle</strong> und drücken Sie <strong>Zugriff hinzufügen</strong>.",
-      "Drücken Sie unter <strong>Agenten</strong> auf <strong>Agent auswählen</strong>, wählen Sie seine Rolle und drücken Sie <strong>Agent hinzufügen</strong>. Pro Kanal entwirft oder beantwortet ein Agent. Jede Person im Team kann eine Unterhaltung jederzeit von ihm übernehmen.",
-      "Jeder Agent auf einem Kanal kann ihn lesen: die Unterhaltungen des Kanals, seine Nachrichten in jeder Liste der Outbox, auch die gesendeten, und seine Outreach-Serien. Er liest sie, wenn jemand ihn darum bittet, und in seiner geplanten Arbeit.",
+      "Drücken Sie unter <strong>Agenten</strong> auf <strong>Agent auswählen</strong>, wählen Sie seine Rolle und drücken Sie <strong>Agent hinzufügen</strong>. Pro Kanal entwirft oder beantwortet ein Agent; andere Agenten auf dem Kanal helfen auf Anfrage oder lesen nur. Jede Person im Team kann eine Unterhaltung jederzeit von ihm übernehmen.",
+      "Jeder Agent auf einem Kanal kann ihn lesen: die Unterhaltungen des Kanals, seine Nachrichten in jeder Liste der Outbox, auch die gesendeten, und seine Outreach-Serien. Er liest sie, wenn jemand ihn darum bittet, und in seiner geplanten Arbeit. Ein Agent mit <strong>Nur lesen</strong> bleibt dabei stehen. Die anderen Rollen helfen außerdem, entwerfen oder antworten.",
       "Wenn auf dem Kanal niemand entwirft oder antwortet, bietet die Agentenauswahl <strong>Oder stellen Sie den Vertriebsleiter von Nessie ein</strong> an. Siehe <hire>Einen Agenten einstellen, den Nessie bereitstellt</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Muss neu verbunden werden",
         "meaning": "Der Dienst akzeptiert den Zugriff von Nessie nicht mehr. Drücken Sie <strong>Neu verbinden</strong>."
+      },
+      {
+        "term": "Nur lesen",
+        "meaning": "Der Agent liest die Unterhaltungen des Kanals, seine Outbox-Nachrichten und sein Outreach. Er antwortet nie, entwirft nie und bereitet keine Nachrichten vor."
       }
     ]
   },

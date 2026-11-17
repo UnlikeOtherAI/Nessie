@@ -18,10 +18,6 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
  * docs/standards/clients-crm-records.md → "Reads").
  */
 
-// The carried approval is a writer the readers release holds back (`NESSIE_CLIENTS_WRITERS`,
-// docs/deployment/configuration.md), so this suite turns it on; node --test runs each file in its own process.
-process.env['NESSIE_CLIENTS_WRITERS'] = 'on'
-
 const ALICE_RECORDS = { scopeType: 'user', scopeId: 'alice' }
 const HOME = { targetChannelId: 'channel-1', targetThreadId: 'thread-1' }
 
