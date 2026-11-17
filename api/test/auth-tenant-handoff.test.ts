@@ -3,6 +3,7 @@ import test from 'node:test'
 import cookie from '@fastify/cookie'
 import Fastify from 'fastify'
 
+import { registerBillingAccessHook } from '../src/lib/billing-access-hook.js'
 import { issueSessionToken } from '../src/auth/session.js'
 import { registerAuthTenantHandoffRoute } from '../src/routes/auth-tenant-handoff.js'
 import { deriveRefreshTokenSuccessor, hashRefreshToken } from '../src/services/refresh-token-crypto.js'
@@ -38,6 +39,15 @@ type FixtureOptions = {
 const appFor = async (input: FixtureOptions = {}) => {
   const app = Fastify({ logger: false })
   await app.register(cookie)
+  const actor = {
+    actor: { actorType: input.human === false ? 'agent' : 'user', actorId: USER },
+    tenant: { organizationId: 'local-org' },
+    actionContext: { uoaIdentity: IDENTITY },
+  }
+  app.addHook('preHandler', async request => { request.actorContext = actor as never })
+  registerBillingAccessHook(app, {} as never, {
+    readAccess: async () => ({ access: { allowed: false } } as never),
+  })
   const now = Date.now()
   const record: RefreshTokenRecord = {
     id: 'predecessor', tokenHash: hashRefreshToken('cookie-a'), replacedById: null, replayProtectedUntil: null,
@@ -59,8 +69,7 @@ const appFor = async (input: FixtureOptions = {}) => {
   registerAuthTenantHandoffRoute(app, {
     authSecret: SECRET, config: { mode: 'selfHosted' }, teamHostBaseDomain: 'nessie.works',
     allowedCorsOrigins: new Set(['https://app.nessie.works']),
-    requireActorContext: () => ({ actor: { actorType: input.human === false ? 'agent' : 'user', actorId: USER },
-      tenant: { organizationId: 'local-org' }, actionContext: { uoaIdentity: IDENTITY } }),
+    requireActorContext: () => actor,
     requireUserActor: (_actor: unknown, reply: { code: (status: number) => { send: () => void } }) => {
       if (input.human !== false) return true
       reply.code(403).send()
@@ -89,7 +98,7 @@ const appFor = async (input: FixtureOptions = {}) => {
   return app
 }
 
-test('a human with the exact named-cookie sign-in gets a target-bound proof', async () => {
+test('a billing-held human with the exact named-cookie sign-in gets a target-bound proof', async () => {
   const app = await appFor()
   try {
     const targetOrigin = 'https://design.acme.nessie.works'
