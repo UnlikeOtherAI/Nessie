@@ -632,3 +632,39 @@ shelf (`AgentStoreProvided.tsx`) skips keys it has no words for.
 
 **Bent.** Add, Rename and Remove are parents-only in the family screen; the
 server still lets any member hire, as in a work team.
+
+### Wave 2: Helper tools
+
+Branch `family/w2-helper-tools`, built on Maxis. Rules in
+[Nessie recruits → Access](../../standards/nessie-recruits.md#access),
+[global agents](../../standards/global-agents.md#bounded-ordinary-agent-project-collaboration)
+and [the team calendar](../../standards/team-calendar.md#an-agent-reading-the-week);
+gates in [family helper tools](../../testing/focused-gates/family-helper-tools.md).
+
+**Access.** `NESSIE_RECRUIT_ACCESS` (`lists`, `calendar_read`,
+`calendar_write`, `browser`, `email_read`) and `NESSIE_RECRUIT_ACCESS_TOOLS`
+in `@nessie/schemas`; `NessieRecruit.access` names a recruit's. Basil:
+lists, calendar_read, browser. Tick: calendar_read, calendar_write, lists.
+Clip: browser, email_read. Tutors and the Sales Director: none. Basil and Tick
+also keep `knowledge` (their notes). Shelf: `access[].canGrant`. Hire:
+`POST /api/recruits/:key/hire` `{ access }`, granted after the hire by
+`grantConfirmedRecruitAccess` (`api/src/services/nessie-recruit-access.ts`).
+Later: `PUT /api/recruits/agents/:agentId/access/:access` `{ enabled }`. One
+`access` setup row each. No table, column or setting.
+
+**List tools.** Nothing new: the lent board tools already worked for an
+ordinary agent with an explicit allow, in a project conversation, including a
+person's own chat with it (`Team.projectId`). What was missing was the allow,
+which `lists` now grants.
+
+**Team week.** `readTeamCalendarWeek` moved to `@nessie/team-admin`;
+`calendar_events_list` takes `scope: "team"` (`team-week-read.ts`).
+
+**Family screen.** Add asks first, listing the access in family words; each
+helper card shows "What … may do" with a switch for whoever may change it
+(`HelperAccess.tsx`). Work: the shelf lists the access before Hire, Getting
+started has a switch per access, in all seven languages.
+
+**Bent.** Add is now every grown-up's in the family screen (`!supervised`), as
+the server always allowed; Rename and Remove stay parents'. This settles the
+two open items about Basil's lists and the helpers' week.

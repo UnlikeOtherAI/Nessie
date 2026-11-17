@@ -980,12 +980,16 @@ retrieval, native page locking and the focused source-provenance gate.
 ## A teammate's calendar, shown by its owner's choice
 
 The team's week (`GET /api/calendar/team-week`) is the one place a person's
-connected calendar reaches another person. It is not a run and feeds no
-`ConsumedSourceSink`: the reader is a person, and what they may see is
+connected calendar reaches another person. On the page it is not a run and
+feeds no `ConsumedSourceSink`: the reader is a person, and what they may see is
 decided before anything is read. The owner's own personal-level choice
 (`calendar.teamVisibility`) is the only authority: `everything` shows title,
 time and place, `busy` only times, `nothing` nothing, and an event the owner
 marked private at the provider is a busy block under any choice. It fails
 closed, stores nothing, and never leaves the selected team or opens an account
-connected in another team. Agents do not read it. The rules are in
-[the team calendar](team-calendar.md).
+connected in another team. An agent reads it only as the person it works
+for (`calendar_events_list` with `scope: "team"`, the same function), and that
+read stamps its basis: `user` for the person's own events, `team` for what
+teammates show the team and for projectless tickets, `project` for a project's
+tickets (not for an organisation owner or admin, who reaches every project).
+The rules are in [the team calendar](team-calendar.md#an-agent-reading-the-week).
