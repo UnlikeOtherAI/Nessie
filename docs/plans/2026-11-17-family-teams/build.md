@@ -130,6 +130,22 @@ Personal Assistant instructions are produced in parallel and wired in wave 2.
   verify, and anything in this contract you had to bend.
 - Never print or commit secrets. Never touch production.
 
+## Verification owed
+
+Checks an agent could not run where it worked. The orchestrator clears each
+before the final pull request.
+
+- Native strings (`family/n9-strings`, written on Minis with no test run):
+  `mobile/src/lib/native-app-copy.test.ts`, `mobile/src/lib/variant-config.test.ts`,
+  `mobile/test/connection-recovery/run.mjs`, and a look at the update prompt
+  and the recovery screen in both apps.
+- Helper instructions (`family/prompts`, written on the Mac): lint and
+  typecheck of `packages/team-admin/src/recruits/family/`, and
+  `node scripts/generate-platform-skills.mjs --check` with dependencies
+  installed.
+- Test files directly in `mobile/src/` never run (the package's test glob
+  reaches only subfolders). Not caused by this work; needs its own fix.
+
 ## As built
 
 Filled in by the wave 0 and wave 1 agents: exact names, paths and commands.
