@@ -9,6 +9,7 @@ import { loadUoaSettings, type UoaSettings } from '@nessie/team-admin'
 
 import type { SsoTheme } from '../contracts/auth.js'
 import { readTeamHostBaseDomain } from '../lib/team-host-base-domain.js'
+import { familySignInRedirectUrl } from '../lib/family-origin.js'
 
 /**
  * UnlikeOtherAuthenticator (UOA) integration — the config-JWT auto-onboarding
@@ -308,9 +309,17 @@ export const isTeamSignInAddress = (settings: UoaSettings, redirectUri: string):
     && ADDRESS_LABEL.test(team ?? '') && `/${route}` === SIGN_IN_PATH && rest.length === 0
 }
 
+/**
+ * The registered redirects. The family address (`NESSIE_FAMILY_ORIGIN`) has
+ * a sign-in of its own at `/app/login`, because the answers the family
+ * website collected wait in that origin's own storage until the person is
+ * back (docs/standards/team-hosts.md, "A family has no address of its own").
+ */
 const allowedRedirectUrls = (settings: UoaSettings): string[] => {
   const teamSignIn = uoaTeamSignIn(settings)
-  return [settings.redirectUrl, DESKTOP_REDIRECT_URL, ...(teamSignIn ? [teamSignIn.redirectUrl] : [])]
+  const familySignIn = familySignInRedirectUrl()
+  return [settings.redirectUrl, DESKTOP_REDIRECT_URL, ...(teamSignIn ? [teamSignIn.redirectUrl] : []),
+    ...(familySignIn ? [familySignIn] : [])]
 }
 
 /** A sign-in may only ask for a registered redirect URL. */

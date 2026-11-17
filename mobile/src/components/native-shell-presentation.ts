@@ -7,6 +7,7 @@ import {
   type NativeShellMessage,
 } from '../lib/native-shell-message'
 import { TABS, type TabKey } from '../lib/tabs'
+import type { VariantChrome } from '../lib/variant-identity'
 
 type NativeAccount = {
   avatarUrl: string | null
@@ -100,6 +101,22 @@ export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
   teamAvatarRevision: 0,
   teamName: null,
 }
+
+/** The pre-paint chrome of an app variant; the hosted theme replaces it on first paint. */
+export const nativeShellPresentationFor = (chrome: VariantChrome | null): NativeShellPresentation =>
+  chrome ? {
+    ...DEFAULT_NATIVE_SHELL_PRESENTATION,
+    accent: chrome.accent,
+    background: chrome.paper,
+    chromeSurface: chrome.paper,
+    inactive: chrome.muted,
+    phoneHeaderSurface: chrome.paper,
+    phoneHeaderText: chrome.ink,
+    phoneText: chrome.ink,
+    phoneTextMuted: chrome.muted,
+    statusBarStyle: 'dark',
+    strongAccent: chrome.accentStrong,
+  } : DEFAULT_NATIVE_SHELL_PRESENTATION
 
 const optionalText = (value: unknown): string | null =>
   typeof value === 'string' && value.trim() ? value : null
