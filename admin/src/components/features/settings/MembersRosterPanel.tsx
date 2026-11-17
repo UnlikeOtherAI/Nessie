@@ -9,6 +9,7 @@ import { memberDisplayName } from '../../../lib/member-display-name'
 import { Notice } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
 import { TabBar } from '../../primitives/TabBar'
+import { InlineSwitch } from '../../shared/InlineSwitch'
 import { EmptyState } from '../../shared/EmptyState'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { QueryState } from '../../shared/QueryState'
@@ -28,26 +29,34 @@ import { MemberInvitationDialog } from './MemberInvitationDialog'
 import { MemberDetailsDialog } from './MemberDetailsDialog'
 import { MemberInvitationDetailsDialog } from './MemberInvitationDetailsDialog'
 
-type RosterTab = 'active' | 'pending' | 'deactivated' | 'automatic'
-
-// Every value the strip can hold, regardless of whether `canSeeAutomatic`
-// currently renders that pill — `?tab=automatic` must keep validating
-// while the permissions read that would confirm it is still in flight (see
-// `canSeeAutomatic` below), the same way the ladder this replaced accepted it
-// unconditionally.
-const ROSTER_TAB_VALUES: readonly RosterTab[] = ['active', 'pending', 'deactivated', 'automatic']
+/** A list of the roster on screen: its members, its invitations, or the people switched off. */
+type RosterList = 'active' | 'pending' | 'deactivated'
+type RosterTab = 'active' | 'pending' | 'automatic' | 'organisation'
 
 // A tab's own list position: its cursor and page mean nothing on another tab.
 const ROSTER_TAB_OWNED_PARAMS = ['cursor', 'direction', 'page'] as const
 
-const ROSTER_TABS = [
-  { compactLabel: 'members.active', label: 'members.activeMembers', value: 'active' },
-  { compactLabel: 'members.pending', label: 'members.pendingInvitations', value: 'pending' },
-  { compactLabel: 'members.inactive', label: 'members.deactivatedMembers', value: 'deactivated' },
-] as const
+/** Whether a list of people shows the ones switched off: the "Show inactive" switch. */
+const PEOPLE_STATUS = ['active', 'deactivated'] as const
+
+const LIST_LABELS = {
+  active: 'members.activeMembers',
+  deactivated: 'members.deactivatedMembers',
+  pending: 'members.pendingInvitations',
+} as const
+
+const MEMBERS_TAB = { label: 'members.title', value: 'active', compactLabel: 'members.title' } as const
+
+const PENDING_TAB = {
+  label: 'members.pendingInvitations', value: 'pending', compactLabel: 'members.pending',
+} as const
 
 const AUTOMATIC_TAB = {
   label: 'automaticMembership.title', value: 'automatic', compactLabel: 'members.access',
+} as const
+
+const ORGANISATION_TAB = {
+  label: 'members.everyone', value: 'organisation', compactLabel: 'members.everyoneCompact',
 } as const
 
 const dateLabel = (value: string | undefined, locale: string) => {
@@ -90,33 +99,60 @@ const invitationSubtitle = (
 ].filter(Boolean).join(' · ')
 
 /**
- * The one roster, at organisation and team scope: People, behind its scope
- * switch, on an organisation bound to the sign-in provider. The host
- * (`PeoplePage`) owns the switch and hands it down with the screen's name, so
- * there is still one header. A team's roster is the team the address names —
- * any the viewer may read, not only the one they are working in — and every
- * read and write here names it.
+ * The one roster of People, on an organisation bound to the sign-in provider:
+ * the people in the team the viewer is working in, its pending invitations and
+ * automatic team access. There is no choice of whose roster to show: another
+ * team's is reached by switching team. The people switched off are rarely
+ * looked at, so they are a "Show inactive" switch at the end of the tab row
+ * rather than a tab.
+ *
+ * Whoever administers the organisation gets one more tab, Everyone, with the
+ * organisation's whole roster — where a person's organisation role, their
+ * teams and the hand-over of ownership are — and sees the organisation's
+ * invitations and automatic-access rules on the same Pending and Automatic
+ * tabs a team's administrator uses for the team's.
  */
 export const MembersRosterPanel = ({
   host,
-  scope,
+  organisation,
   team,
 }: {
   host?: SettingsTabHostProps
-  scope: MemberRosterScope
-  /** The team a team-scoped roster shows; `workingTeam` when it is the session's. */
-  team?: { id: string; name: string; workingTeam: boolean }
+  /** The viewer administers the organisation, so its whole roster is one more tab. */
+  organisation: boolean
+  /** The working team, whose roster this is. Absent, the page opens on the organisation's. */
+  team?: { id: string; name: string }
 }) => {
   const { t } = useTranslation('settings')
   const { me, token } = useAuthSession()
   const [searchParams] = useSearchParams()
   const [inviteOpen, setInviteOpen] = useState(false)
   const [selectedMember, setSelectedMember] = useState<ProviderPerson | null>(null)
-  const teamId = scope === 'team' ? team?.id : undefined
   const [selectedInvitation, setSelectedInvitation] = useState<TeamInvitationRecord | null>(null)
+  // Every value the strip can hold, regardless of whether `canSeeAutomatic`
+  // currently renders that pill — `?tab=automatic` must keep validating
+  // while the permissions read that would confirm it is still in flight.
+  // Invitations and automatic access have no roster of their own to need: they
+  // are the team's with a team, and the organisation's for whoever administers it.
+  const tabValues: readonly RosterTab[] = [
+    ...(team ? ['active' as const] : []),
+    ...(organisation ? ['organisation' as const] : []),
+    'pending',
+    'automatic',
+  ]
   // A different tab is a different list, so its cursor means nothing there —
   // cleared in the same replace rather than left to point at the wrong page.
-  const [tab, setTab] = useTabParam('tab', ROSTER_TAB_VALUES, 'active', { clears: ROSTER_TAB_OWNED_PARAMS })
+  const [tab, setTab] = useTabParam('tab', tabValues, team ? 'active' : 'organisation', {
+    clears: [...ROSTER_TAB_OWNED_PARAMS, 'status'],
+  })
+  // "Show inactive": the same list, of the people switched off.
+  const [status, setStatus] = useTabParam('status', PEOPLE_STATUS, 'active', { clears: ROSTER_TAB_OWNED_PARAMS })
+  const everyone = tab === 'organisation'
+  const people = tab === 'active' || everyone
+  // The organisation's roster, and its invitations for whoever administers it; otherwise the team's.
+  const scope: MemberRosterScope = everyone || (organisation && tab === 'pending') ? 'organization' : 'team'
+  const list: RosterList | null = people ? status : tab === 'pending' ? 'pending' : null
+  const teamId = scope === 'team' ? team?.id : undefined
 
   // The roster read also carries UOA's live verdict on what this person may do,
   // which is what decides whether the Automatic team access tab exists at all — so
@@ -125,34 +161,34 @@ export const MembersRosterPanel = ({
   // panel and no pagination footer sits under it.
   const roster = useMemberRoster(
     scope,
-    tab === 'deactivated' ? 'DEACTIVATED' : 'ACTIVE',
-    tab !== 'pending',
+    list === 'deactivated' ? 'DEACTIVATED' : 'ACTIVE',
+    list !== 'pending',
     teamId,
   )
-  const invitations = useMemberInvitations(scope, tab === 'pending', teamId)
-  const current = tab === 'automatic' ? null : tab === 'pending' ? invitations : roster
+  const invitations = useMemberInvitations(scope, list === 'pending', teamId)
+  const current = list === null ? null : list === 'pending' ? invitations : roster
   const permissions = (current ?? roster).query.data?.data.permissions
-  const canInvite = permissions?.addMember === true && tab !== 'automatic'
+  const canInvite = permissions?.addMember === true && list !== null
 
   // The tab exists only where it can do something: the instance flag is on and
-  // this person may administer members — of the organisation, or of the team on
-  // screen, whichever team that is, since the team's rules are read and written
-  // for the team the address names. A tab whose every request 404s or 403s is
-  // a doorway to nothing. It also stays visible once selected, so a slow
-  // permissions read cannot make it vanish under the person using it.
+  // this person may administer members — of the organisation, or of the team.
+  // A tab whose every request 404s or 403s is a doorway to nothing. It also
+  // stays visible once selected, so a slow permissions read cannot make it
+  // vanish under the person using it.
   const canSeeAutomatic = me?.features?.automaticMembership === true
-    && (permissions?.addMember === true || tab === 'automatic')
-  const tabs = (canSeeAutomatic ? [...ROSTER_TABS, AUTOMATIC_TAB] : ROSTER_TABS).map((tab) => ({
-    ...tab,
-    compactLabel: t(tab.compactLabel),
-    label: t(tab.label),
-  }))
+    && (organisation || permissions?.addMember === true || tab === 'automatic')
+  // Without a team roster, Everyone is the list the page opens on, so it leads.
+  const tabs = [
+    ...(team ? [MEMBERS_TAB] : [ORGANISATION_TAB]),
+    PENDING_TAB,
+    ...(canSeeAutomatic ? [AUTOMATIC_TAB] : []),
+    ...(team && organisation ? [ORGANISATION_TAB] : []),
+  ].map((item) => ({ ...item, compactLabel: t(item.compactLabel), label: t(item.label) }))
   const notLinked = teamNotLinked(roster.query.error)
 
   const members = roster.items
   const invitationsRows = invitations.items
-  const tabPanelId = `members-${scope}-tabpanel-${tab}`
-  const visibleTab = tab === 'automatic' ? null : tab
+  const tabPanelId = `members-tabpanel-${tab}`
   return (
     <SettingsPanel footer={current ? <PaginationFooter
               canNext={current.canNext}
@@ -178,32 +214,44 @@ export const MembersRosterPanel = ({
       title={t('members.title')}
     >
       <div className="grid w-full gap-8 py-4">
-        <TabBar
-          ariaLabel={t('members.status')}
-          collapse="never"
-          fullWidth
-          idPrefix={`members-${scope}`}
-          items={tabs}
-          onChange={setTab}
-          touchTarget
-          value={tab}
-        />
-        <section aria-labelledby={`members-${scope}-tab-${tab}`} id={tabPanelId} role="tabpanel">
-          {tab === 'automatic' ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          {/* One tab is no choice: a roster with only its members shows no strip. */}
+          {tabs.length > 1 ? (
+            <TabBar
+              ariaLabel={t('members.status')}
+              collapse="never"
+              idPrefix="members"
+              items={tabs}
+              onChange={setTab}
+              touchTarget
+              value={tab}
+            />
+          ) : <span />}
+          {people ? (
+            <InlineSwitch
+              checked={status === 'deactivated'}
+              label={t('members.showInactive')}
+              onChange={(checked) => setStatus(checked ? 'deactivated' : 'active')}
+            />
+          ) : null}
+        </div>
+        <section aria-labelledby={`members-tab-${tab}`} id={tabPanelId} role="tabpanel">
+          {list === null ? (
             <AutomaticMembershipRulesPanel
               highlightedRuleId={searchParams.get('automaticMembershipRule')}
-              scope={scope}
-              teamId={teamId}
+              // The organisation's rules for whoever administers it; the team's own for its administrator.
+              scope={organisation ? 'organization' : 'team'}
+              teamId={organisation ? undefined : team?.id}
             />
           ) : (
             <>
           <div className="mb-3.5 flex items-end justify-between gap-4">
             <div>
               <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">
-                {visibleTab ? t(visibleTab === 'active' ? 'members.activeMembers' : visibleTab === 'pending' ? 'members.pendingInvitations' : 'members.deactivatedMembers') : null}
+                {t(LIST_LABELS[list])}
               </h2>
               <p className="mt-1 text-sm text-[color:var(--tx2)]">
-                {visibleTab ? t(`members.descriptions.${visibleTab}.${scope}`) : null}
+                {t(`members.descriptions.${list}.${scope}`)}
               </p>
             </div>
             {current?.total !== undefined ? (
@@ -212,17 +260,17 @@ export const MembersRosterPanel = ({
               </span>
             ) : null}
           </div>
-          {notLinked && tab !== 'pending' ? (
+          {notLinked && list !== 'pending' ? (
             <Notice tone="info">
               {t('members.teamNotLinked', { team: team?.name ?? t('team.team') })}
             </Notice>
           ) : (
           <QueryState
-            errorLabel={tab === 'pending' ? t('members.invitationsLoadFailed') : t('members.loadFailed')}
-            loadingLabel={tab === 'pending' ? t('members.loadingInvitations') : t('members.loadingMembers')}
+            errorLabel={list === 'pending' ? t('members.invitationsLoadFailed') : t('members.loadFailed')}
+            loadingLabel={list === 'pending' ? t('members.loadingInvitations') : t('members.loadingMembers')}
             query={(current ?? roster).query}
           >
-            {() => tab === 'pending' ? (
+            {() => list === 'pending' ? (
               invitationsRows.length === 0 ? (
                 <EmptyState title={t('members.noPendingInvitations')}>{t('members.pendingHelp')}</EmptyState>
               ) : (
@@ -245,11 +293,11 @@ export const MembersRosterPanel = ({
               )
             ) : (
               members.length === 0 ? (
-                <EmptyState title={tab === 'active' ? t('members.noActiveMembers') : t('members.noDeactivatedMembers')}>
-                  {tab === 'active' ? t('members.inviteFirst') : t('members.deactivatedHelp')}
+                <EmptyState title={list === 'active' ? t('members.noActiveMembers') : t('members.noDeactivatedMembers')}>
+                  {list === 'active' ? t('members.inviteFirst') : t('members.deactivatedHelp')}
                 </EmptyState>
               ) : (
-                <RowList label={t(tab === 'active' ? 'members.activeMembers' : 'members.deactivatedMembers')}>
+                <RowList label={t(list === 'active' ? 'members.activeMembers' : 'members.deactivatedMembers')}>
                   {members.map((member) => {
                     const name = memberDisplayName(member.displayName, member.email) ?? t('members.unnamed')
                     return (
@@ -265,7 +313,7 @@ export const MembersRosterPanel = ({
                             token={token}
                             // The subject-keyed picture relay answers for the
                             // working team's roster only.
-                            uoaSub={team?.workingTeam ? member.uoaSub : undefined}
+                            uoaSub={scope === 'team' ? member.uoaSub : undefined}
                             userId={member.userId}
                           />
                         )}
@@ -292,7 +340,7 @@ export const MembersRosterPanel = ({
         onClose={() => setInviteOpen(false)}
         open={inviteOpen}
         scope={scope}
-        {...(team ? { team: { id: team.id, name: team.name } } : {})}
+        {...(scope === 'team' && team ? { team: { id: team.id, name: team.name } } : {})}
       />
       <MemberDetailsDialog
         member={selectedMember}

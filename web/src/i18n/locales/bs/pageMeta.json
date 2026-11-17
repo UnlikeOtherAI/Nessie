@@ -226,6 +226,11 @@
       "navLabel": "Krediti i naplata",
       "title": "Krediti i naplata",
       "summary": "Postavite plaćanja, pozovite ljude i vratite pristup."
+    },
+    "peopleGuide": {
+      "navLabel": "Ljudi",
+      "title": "Ljudi u vašem timu",
+      "summary": "Pogledajte ko je u vašem timu, pozovite nekoga novog i upravljajte svim osobama u organizaciji."
     }
   }
 }

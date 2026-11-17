@@ -41,6 +41,28 @@ export const parseWebsiteChatSections = (row: { appearance: unknown; intake: unk
 export const lockWebsiteChatEndpoint = (tx: Prisma.TransactionClient, endpointId: string) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpointId}))`
 
+/** A widget's answer folders by name, in its order, without any that is no longer its endpoint team's. */
+export const readWebsiteChatAnswerSources = async (
+  client: Reader,
+  input: { answerSpaceIds: readonly string[]; organizationId: string; teamId: string },
+): Promise<{ spaceId: string; name: string }[]> => {
+  if (input.answerSpaceIds.length === 0) return []
+  const spaces = await client.knowledgeSpace.findMany({
+    where: {
+      id: { in: [...input.answerSpaceIds] },
+      organizationId: input.organizationId,
+      deletedAt: null,
+      ...knowledgeSpaceInTeamWhere(input.teamId),
+    },
+    select: { id: true, name: true },
+  })
+  const spaceNames = new Map(spaces.map((space) => [space.id, space.name]))
+  return input.answerSpaceIds.flatMap((spaceId) => {
+    const name = spaceNames.get(spaceId)
+    return name === undefined ? [] : [{ spaceId, name }]
+  })
+}
+
 /**
  * The widget of a `web` endpoint, or null when the endpoint is not one. Answer
  * sources drop any space that is no longer the endpoint team's; the Support
@@ -60,16 +82,9 @@ export const readWebsiteChatWidget = async (
   })
   const widget = endpoint?.websiteChat
   if (!endpoint || endpoint.provider !== 'web' || !widget) return null
-  const [spaces, supportAgent, crmUser] = await Promise.all([
-    widget.answerSpaceIds.length === 0 ? [] : client.knowledgeSpace.findMany({
-      where: {
-        id: { in: widget.answerSpaceIds },
-        organizationId: endpoint.organizationId,
-        deletedAt: null,
-        ...knowledgeSpaceInTeamWhere(endpoint.teamId),
-      },
-      select: { id: true, name: true },
-    }),
+  const [answerSources, supportAgent, crmUser] = await Promise.all([
+    readWebsiteChatAnswerSources(client, { answerSpaceIds: widget.answerSpaceIds,
+      organizationId: endpoint.organizationId, teamId: endpoint.teamId }),
     widget.supportAgentId ? client.agent.findFirst({
       where: { id: widget.supportAgentId, organizationId: endpoint.organizationId, deletedAt: null },
       select: { id: true, name: true },
@@ -78,7 +93,6 @@ export const readWebsiteChatWidget = async (
       where: { id: widget.crmIdentityUserId }, select: { id: true, displayName: true },
     }) : null,
   ])
-  const spaceNames = new Map(spaces.map((space) => [space.id, space.name]))
   const today = websiteChatUtcDay(input.now)
   return WebsiteChatWidgetSchema.parse({
     endpointId: input.endpointId,
@@ -89,10 +103,7 @@ export const readWebsiteChatWidget = async (
     key: widget.key,
     scriptUrl: input.scriptUrl,
     ...parseWebsiteChatSections(widget),
-    answerSources: widget.answerSpaceIds.flatMap((spaceId) => {
-      const name = spaceNames.get(spaceId)
-      return name === undefined ? [] : [{ spaceId, name }]
-    }),
+    answerSources,
     seen: {
       lastSeenAt: widget.lastSeenAt?.toISOString() ?? null,
       lastOrigin: widget.lastSeenOrigin,

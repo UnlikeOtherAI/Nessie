@@ -94,10 +94,13 @@ through the existing skill catalogue; they read the guide on demand. Explicit
 skill exclusions and document permissions still apply. Source updates seed only
 missing drafts and never publish or replace a retained slug.
 
-The Sales Director bundle was written on 16 November 2026 with its tool names,
-inputs and limits checked against Git revision `7c049bbfd6`. It is one index
+The Sales Director bundle was written on 16 November 2026. It is one index
 with a page per step, per way a business wins work and per trade, so an agent
-reads three or four pages for a task. The public register and tender
-interfaces it names were called on that date. It seeds as a draft.
-[How it was evaluated](../testing/sales-director-skill.md) records the
-simulated runs behind it and what they did not cover.
+reads a handful of pages for a task. Its tool names, inputs and limits were
+reviewed against the code at Git revision `b122b4c362` and corrected. The
+public register and tender interfaces it names were called on that date. It
+seeds as a draft, and it is too large for "Read it at the start of every
+task".
+[How it was evaluated](../testing/sales-director-skill.md) records the runs
+and the code review behind it and what they did not cover. The
+[evaluation kit](../testing/sales-director-evaluation.md) repeats the runs.

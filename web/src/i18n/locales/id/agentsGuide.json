@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — menyusun ulang dan menjaga buku keuangan perusahaan dari catatan aslinya, sebagai draf atau secara lengkap.",
       "<strong>Perancang Wireframe</strong> — mengedit wireframe yang dapat diklik.",
       "<strong>App Release Agent</strong> — Mengambil alih proses rilis aplikasi yang ada atau membantu membuatnya. Buka percakapannya dari daftar agen bawaan. Saat pertama digunakan, pilih perbaikan mandiri atau persetujuan akhir Anda. Hubungkan akun dan komputer yang diperlukan. Agen memeriksa catatan rilis, tangkapan layar, deskripsi, dan kompatibilitas API serta mengikuti jadwal dan izin publikasi yang disepakati. Anda mungkin perlu masuk kembali jika akses kedaluwarsa."
-    ]
+    ],
+    "hire": "<strong>Agen untuk direkrut</strong> juga memiliki rak <strong>Disediakan oleh Nessie</strong> berisi agen yang dapat dipekerjakan tim Anda, seperti <strong>Direktur Penjualan</strong>. Agen yang dipekerjakan bukan agen bawaan: ia bergabung dengan tim Anda sebagai agen bersama biasa yang dapat Anda ubah. Lihat <hire>Pekerjakan agen yang disediakan Nessie</hire>."
   },
   "designer": {
     "title": "Rekrut agen dengan Kepala HR",
@@ -54,24 +55,37 @@
     ],
     "note": "Alat bawaan aktif kecuali Anda mematikannya; aplikasi terhubung dan alat yang dilindungi mati secara default."
   },
-  "hireFromStore": {
-    "title": "Rekrut agen siap pakai",
-    "intro": "Agen untuk direkrut berisi agen siap pakai yang diterbitkan oleh tim. Merekrut satu agen lebih cepat daripada menjelaskan pekerjaan dari nol.",
+  "hire": {
+    "title": "Pekerjakan agen yang disediakan Nessie",
+    "intro": "Nessie menyediakan agen yang dibuat untuk satu pekerjaan. Yang pertama adalah <strong>Direktur Penjualan</strong>: ia mencari pekerjaan untuk bisnis dan membantu memenangkannya, dengan mengikuti metode penjualan Nessie. Setelah dipekerjakan, ia ditambahkan ke tim Anda sebagai agen bersama yang Anda miliki. Anda mengubah instruksi, model, dan alatnya seperti pada agen yang Anda buat sendiri.",
     "steps": [
-      "Buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Agen untuk direkrut</strong> dan temukan agen yang cocok untuk pekerjaan itu.",
-      "Buka agen itu untuk membaca apa yang dikerjakannya. <strong>Yang disertakan</strong> mencantumkan instruksi, dokumen, dan jadwalnya, sedangkan <strong>Yang akan diminta</strong> mencantumkan akses dan aplikasi yang masih dibutuhkannya.",
-      "Tekan <strong>Rekrut saya</strong>.",
-      "Pilih untuk siapa agen bekerja: <strong>Hanya saya</strong> atau <strong>Seluruh tim</strong>. Pilihan ini tidak dapat diubah setelah perekrutan.",
-      "Pilih <strong>Model</strong>-nya, lalu tekan <strong>Rekrut</strong>."
+      "Gunakan pengganti tim untuk memilih tim tempat agen akan bekerja.",
+      "Buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Agen untuk direkrut</strong>. Mencari “sales” di sana juga menampilkan kartunya.",
+      "Pada kartu <strong>Direktur Penjualan</strong>, tekan <strong>Pekerjakan</strong>. Halaman agen terbuka, dengan daftar <strong>Memulai</strong> di tab <strong>Tentang</strong>.",
+      "Kerjakan daftar itu dari atas. Setiap baris membuka tempat langkah itu diatur."
     ],
-    "result": "Agen datang sebagai salinan milik Anda, tanpa riwayat dan dengan jadwal yang dimatikan. Agen mungkin masih memerlukan akses atau aplikasi yang terhubung; halamannya menunjukkan apa yang masih kurang.",
-    "headOfHr": "Anda juga dapat memberi tahu Kepala HR apa yang Anda perlukan. Kepala HR dapat mencari di Agen untuk direkrut dan merekrut agen untuk Anda di dalam percakapan."
+    "doorway": "Anda juga dapat mulai dari saluran Klien. Saat tidak ada yang menyusun draf atau membalas di sebuah saluran, pemilih agennya menawarkan <strong>Atau pekerjakan Direktur Penjualan yang disediakan Nessie</strong>, begitu juga langkah <strong>Siapa yang menjawab</strong> pada obrolan situs web. Setelah dipekerjakan, Anda kembali ke saluran dengan Direktur Penjualan sudah dipilih. Pilih perannya dan tekan <strong>Tambah agen</strong>.",
+    "rowsIntro": "Arti setiap baris <strong>Memulai</strong>:",
+    "rows": [
+      "<strong>Tambahkan ke percakapan proyek, agar tim dapat memberinya pekerjaan</strong> — tim Anda memberi Direktur Penjualan pekerjaan di percakapan sebuah proyek. Pemilik atau admin organisasi menambahkannya ke sana.",
+      "<strong>Beri peran di saluran Klien</strong> — dengan peran di sebuah saluran, ia membaca saluran itu, dan dengan peran yang menyusun draf atau membalas, ia menjawab pelanggan di sana. Manajer saluran memberi peran. Jika baris menyebut peran perlu diperbarui, buka saluran dan perbarui.",
+      "<strong>Izinkan menjalankan riset</strong> — memungkinkannya meneliti perusahaan dan pasar. Pemilik atau admin organisasi mengizinkannya di halaman layanan riset. Jika riset belum aktif untuk tim, baris menyuruh mengaktifkannya dulu.",
+      "<strong>Hubungkan catatan klien tim Anda</strong> — tim memilih tempat catatan kliennya disimpan. Ditampilkan sampai pilihan itu dibuat.",
+      "<strong>Izinkan agen ini membaca catatan klien</strong> — mengaktifkan alat yang membaca catatan klien. Pemilik atau admin organisasi yang melakukannya; baris ini membuka sakelar di akses agen."
+    ],
+    "rowsAfter": "Baris yang tidak dapat Anda kerjakan sendiri menyebut siapa yang bisa, dan tidak memiliki tautan. Setelah semua baris selesai, daftar diganti satu baris: <strong>Siap.</strong> <strong>Buka percakapan proyeknya untuk memberinya pekerjaan.</strong>",
+    "notes": [
+      "Sampai Nessie menerbitkan metode penjualan yang dipakai Direktur Penjualan, kartunya menyebut <strong>Direktur Penjualan belum tersedia. Nessie perlu menerbitkan metode penjualannya.</strong> Ia belum dapat dipekerjakan sampai saat itu.",
+      "Satu tim memiliki satu Direktur Penjualan. Setelah dipekerjakan, kartunya menyebut <strong>Di tim ini</strong> dan membukanya. Jika agen lain di tim sudah memakai namanya, ganti nama agen itu lalu pekerjakan lagi.",
+      "Mempekerjakan tidak mengaktifkan alat terlindungi apa pun. Riset, catatan klien, peramban, dan lainnya diberikan oleh orang yang selalu memberikannya.",
+      "Ia membaca metode penjualannya di awal setiap tugas. Jika metode itu ditarik, ia tidak dapat memulai tugas sampai diterbitkan lagi."
+    ]
   },
   "page": {
     "title": "Halaman agen",
     "intro": "Semua tentang satu agen ada di halamannya, dalam enam tab. Orang yang mengelola agen mengedit langsung di halaman, dan setiap perubahan tersimpan saat dibuat; orang lain melihat tab yang sama dalam mode hanya-baca.",
     "items": [
-      "<strong>Tentang</strong> — hal apa pun yang perlu perhatian, nama dan deskripsi singkatnya, instruksinya, modelnya, dan tempatnya bekerja.",
+      "<strong>Tentang</strong> — hal apa pun yang perlu perhatian, nama dan deskripsi singkatnya, instruksinya, modelnya, dan tempatnya bekerja. Agen yang dipekerjakan dari <strong>Disediakan oleh Nessie</strong> juga menampilkan <strong>Memulai</strong> di sini.",
       "<strong>Keterampilan</strong> — keterampilan yang memandu cara kerjanya.",
       "<strong>Daftar tugas</strong> — daftar periksa yang dapat dipakai ulang dan dikerjakannya, saat daftar tugas diaktifkan.",
       "<strong>Sub-agen</strong> — spesialis yang dapat diberinya pekerjaan.",
@@ -93,6 +107,15 @@
       "Jauhkan rahasia dari instruksi dan dokumen: siapa pun yang dapat membaca dokumen agen dapat membacanya."
     ]
   },
+  "skills": {
+    "title": "Beri keterampilan",
+    "intro": "Keterampilan adalah kumpulan instruksi yang diterbitkan untuk satu jenis pekerjaan, seperti metode penjualan Nessie. Tab <strong>Keterampilan</strong> agen mencantumkan keterampilan yang boleh dipakainya, masing-masing dengan dua sakelar.",
+    "items": [
+      "<strong>… dapat menggunakan ini</strong>, dengan nama agen — agen tahu keterampilan itu ada dan membukanya saat tugas membutuhkannya.",
+      "<strong>Baca di awal setiap tugas</strong> — agen mendapat halaman utama keterampilan itu di awal setiap tugas. Sebuah keterampilan dapat memiliki halaman lain. Agen diberi tahu namanya dan hanya membaca halaman saat tugas membutuhkannya."
+    ],
+    "note": "Jadi keterampilan yang dibaca di awal setiap tugas sebaiknya memuat di halaman utamanya apa yang dibutuhkan setiap tugas. Jika keterampilan yang diatur untuk dibaca di awal setiap tugas ditarik, agen tidak dapat memulai tugas sampai diterbitkan lagi."
+  },
   "access": {
     "title": "Pilih apa yang boleh digunakannya",
     "intro": "Buka tab <strong>Lanjutan</strong> agen dan pilih <strong>Akses</strong>. Setiap sakelar tersimpan saat Anda menekannya, dan sakelar milik sebuah bagian menghidupkan atau mematikan seluruh bagian itu.",
@@ -102,7 +125,8 @@
       "<strong>Sesi pemrograman</strong> — izin terpisah untuk membaca dan mengendalikan sesi. Mengaktifkan izin tidak membuat operasi yang tidak didukung menjadi tersedia.",
       "<strong>Peramban cloud</strong> — membiarkan agen menggunakan situs web di peramban tim. Pemilik atau admin organisasi yang mengaktifkannya. Lihat <browsers>agen dengan peramban</browsers>.",
       "<strong>Email</strong> — memberi agen alamat email sendiri.",
-      "<strong>Komputer, aplikasi, dan riset</strong> — komputer mana yang boleh dikerjakannya dipilih di tab <strong>Agen</strong> pada setiap komputer, aplikasi terhubung mana di <strong>Agen dengan akses</strong> pada setiap aplikasi, dan riset di halaman layanan riset. Setiap baris menautkan ke sana."
+      "<strong>Komputer, aplikasi, dan riset</strong> — komputer mana yang boleh dikerjakannya dipilih di tab <strong>Agen</strong> pada setiap komputer, aplikasi terhubung mana di <strong>Agen dengan akses</strong> pada setiap aplikasi, dan riset di halaman layanan riset. Setiap baris menautkan ke sana.",
+      "<strong>Saluran Klien</strong> — setiap saluran Klien yang diikuti agen di tim ini: jenisnya, peran agen di sana, apakah agen memiliki instruksi untuknya, dan untuk obrolan situs web, folder tempatnya menjawab serta balasan otomatis hari ini. Setiap baris membuka halaman saluran, tempat peran dan instruksi diubah. Bagian ini juga menyebut: “Saat menjawab pengunjung situs web, agen ini hanya dapat memakai folder jawaban yang dipilih dan alat balasan pelanggan.”"
     ],
     "check": "<strong>Periksa akses</strong> menjelaskan dengan kata-kata sederhana apa yang dapat dijangkau agen dan mengapa.",
     "protected": "Peramban cloud, proyek, dan alat terlindungi lainnya diberikan oleh pemilik atau admin organisasi.",
@@ -236,7 +260,7 @@
   "words": {
     "title": "Arti kata-katanya",
     "items": [
-      "<strong>Disediakan oleh Nessie</strong> — agen bawaan. Anda dapat membaca halamannya, tetapi pengaturannya hanya berubah saat Nessie diperbarui.",
+      "<strong>Disediakan oleh Nessie</strong> — pada sebuah agen: agen bawaan. Anda dapat membaca halamannya, tetapi pengaturannya hanya berubah saat Nessie diperbarui. Di Agen untuk direkrut: rak agen yang dapat dipekerjakan tim Anda, yang kemudian menjadi agen milik tim Anda sendiri.",
       "<strong>Pribadi</strong> / <strong>Bersama</strong> — siapa yang dapat melihat dan menggunakan agen.",
       "<strong>Dimiliki oleh Anda</strong> / <strong>Dimiliki tim</strong> — siapa yang dapat mengubahnya.",
       "<strong>Pembantu</strong> — agen sementara yang dimulai agen lain untuk sebagian pekerjaannya.",
@@ -251,5 +275,18 @@
       "Setiap email yang ditulis agen menunggu seseorang menekan <strong>Kirim</strong>.",
       "Untuk berbicara dengan agen, mengarahkan pekerjaan mereka, dan menjawab pertanyaan mereka, lihat <conversations>bekerja dengan agen</conversations>."
     ]
+  },
+  "hireFromStore": {
+    "title": "Rekrut agen siap pakai",
+    "intro": "Agen untuk direkrut berisi agen siap pakai yang diterbitkan oleh tim. Merekrut satu agen lebih cepat daripada menjelaskan pekerjaan dari nol.",
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Agen untuk direkrut</strong> dan temukan agen yang cocok untuk pekerjaan itu.",
+      "Buka agen itu untuk membaca apa yang dikerjakannya. <strong>Yang disertakan</strong> mencantumkan instruksi, dokumen, dan jadwalnya, sedangkan <strong>Yang akan diminta</strong> mencantumkan akses dan aplikasi yang masih dibutuhkannya.",
+      "Tekan <strong>Rekrut saya</strong>.",
+      "Pilih untuk siapa agen bekerja: <strong>Hanya saya</strong> atau <strong>Seluruh tim</strong>. Pilihan ini tidak dapat diubah setelah perekrutan.",
+      "Pilih <strong>Model</strong>-nya, lalu tekan <strong>Rekrut</strong>."
+    ],
+    "result": "Agen datang sebagai salinan milik Anda, tanpa riwayat dan dengan jadwal yang dimatikan. Agen mungkin masih memerlukan akses atau aplikasi yang terhubung; halamannya menunjukkan apa yang masih kurang.",
+    "headOfHr": "Anda juga dapat memberi tahu Kepala HR apa yang Anda perlukan. Kepala HR dapat mencari di Agen untuk direkrut dan merekrut agen untuk Anda di dalam percakapan."
   }
 }

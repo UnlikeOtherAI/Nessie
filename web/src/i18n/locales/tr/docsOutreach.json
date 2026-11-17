@@ -77,7 +77,9 @@
     ],
     "after": [
       "Doğru değil mi? <strong>Ajana geri gönder…</strong>, notunuzla birlikte yeniden yazılmasını ister; bu, aynı istekten gelen her ileti için uygulanabilir. <strong>Atla</strong> bir iletiyi bir kenara koyar; <strong>Yeniden incele</strong> onu geri getirir.",
-      "Bir şirket listesini araştırıp her biri için bir ileti hazırlayan bir ajan kurmak için bkz. <salesAgent>Bir satış araştırma ajanı kurun</salesAgent>."
+      "Bir şirket listesini araştırıp her biri için bir ileti hazırlayan bir ajan kurmak için bkz. <salesAgent>Bir satış araştırma ajanı kurun</salesAgent>.",
+      "Ekipteki herkes Outbox’ı okuyabilir. Bir ileti göndermek için kanalında yanıt veren bir kişi gerekir.",
+      "Kanaldaki bir ajan da Outbox’ı her listede okur: incelemeyi bekleyenleri, zamanlananları, gönderilenleri ve atlananları. Gönderilmiş bir ileti için teslim edilip edilmediğini ve okunup okunmadığını ve müşterinin o zamandan beri yazıp yazmadığını görür."
     ],
     "figure": {
       "alt": "Outbox; incelenecek hazırlanmış e-postaların bir listesi ve yanında açık bir tanesi: önce e-posta, ardından ajanın o kişiyi neden seçtiği.",

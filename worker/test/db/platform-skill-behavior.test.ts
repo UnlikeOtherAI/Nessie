@@ -42,8 +42,8 @@ dbTest('SCRIPTED multilingual matched skill conditions cross real worker prompt,
             kind: 'platform_skill_release', id: row.id, version: row.releaseId,
             hash: platformSkillCatalogueMetadataHash(row),
           })), 'each exposed summary carries its own exact release metadata hash')
-        assert.equal(initialBodies.length, condition === 'always' ? 2 : 0,
-          'metadata exposure alone is never a body-read receipt')
+        assert.deepEqual(initialBodies.map(source => source.hash), condition === 'always' ? [hashBody(ROOT_BODY)] : [],
+          'metadata exposure alone is never a body-read receipt, and always-load records the root only')
         const trace = await runScriptedSkillSteps(fixture, context, variant.request,
           matchedScriptedSteps(fixture, condition))
         assert.ok(trace.initialMessages.some(message => message.content === variant.request),
@@ -77,7 +77,9 @@ dbTest('SCRIPTED multilingual matched skill conditions cross real worker prompt,
                 && source.version === result.receipt.releaseId && source.hash === trustedHash),
               'the trusted consumed-source receipt retains the complete exact digest')
             }
-          } else assert.deepEqual(trace.calls, [], 'always-loaded complete graph needs no redundant reader call')
+          } else assert.deepEqual(trace.calls.filter(call => call.name === 'skill_read')
+            .map(call => skillRead(call.output).receipt.path), ['references/responders.md'],
+          'an always-loaded root needs only the linked page it points to')
         } else {
           assert.ok(trace.result.finalText.includes('No configuration changed.'))
           assert.ok(!trace.result.finalText.includes('Drafts for approval'))

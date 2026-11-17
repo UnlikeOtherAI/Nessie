@@ -234,3 +234,61 @@ runDatabaseTest('DeepCRM alerts surface to live owners/admins while the team sti
   await prisma.team.delete({ where: { id: team.id } })
   assert.equal(await prisma.userAlert.count({ where: { organizationId: organization.id, userId: owner.id } }), 0)
 })
+
+runDatabaseTest('a watched ticket\'s change surfaces for a watcher who may read its project, and only then', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const organization = await prisma.organization.create({ data: { name: `board watch visibility ${suffix}` } })
+  const person = (name: string) => prisma.user.create({
+    data: { displayName: name, email: `board-watch-${name.toLowerCase()}-${suffix}@example.com` },
+  })
+  const [member, admin, outsider] = await Promise.all([person('Member'), person('Admin'), person('Outsider')])
+  await prisma.organizationMember.createMany({ data: [
+    { organizationId: organization.id, userId: member.id, role: 'member' },
+    { organizationId: organization.id, userId: admin.id, role: 'admin' },
+    { organizationId: organization.id, userId: outsider.id, role: 'member' },
+  ] })
+  const project = await prisma.project.create({ data: {
+    name: `p-${suffix}`, organizationId: organization.id, members: { create: [{ userId: member.id }] },
+  } })
+  const team = await prisma.team.create({ data: { name: `t-${suffix}`, projectId: project.id } })
+  const otherProject = await prisma.project.create({ data: { name: `o-${suffix}`, organizationId: organization.id } })
+  const otherTeam = await prisma.team.create({ data: { name: `ot-${suffix}`, projectId: otherProject.id } })
+  const task = await prisma.task.create({ data: {
+    organizationId: organization.id, projectId: project.id, title: 'Watched ticket',
+  } })
+  await prisma.userAlert.createMany({ data: [member, admin, outsider].map((user) => ({
+    eventKey: `board-watch:${task.id}:${user.id}:${suffix}`,
+    kind: 'board_ticket_changed' as const,
+    organizationId: organization.id,
+    projectId: project.id,
+    taskId: task.id,
+    userId: user.id,
+  })) })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
+    await prisma.user.deleteMany({ where: { id: { in: [member.id, admin.id, outsider.id] } } })
+      .catch(() => undefined)
+    await prisma.$disconnect()
+  })
+  const seen = (userId: string, teamId?: string) => prisma.userAlert.count({
+    where: visibleUserAlertWhere({ organizationId: organization.id, userId, ...(teamId ? { teamId } : {}) }),
+  })
+
+  // The watcher who is in the project, and an organisation admin, who reads
+  // every project; never somebody the project is closed to.
+  assert.equal(await seen(member.id), 1)
+  assert.equal(await seen(admin.id), 1)
+  assert.equal(await seen(outsider.id), 0)
+  // Inside the ticket's own team, and in no other.
+  assert.equal(await seen(member.id, team.id), 1)
+  assert.equal(await seen(member.id, otherTeam.id), 0)
+  assert.equal(await seen(admin.id, otherTeam.id), 0)
+
+  // Leaving the project ends it without anything deleting the row.
+  await prisma.projectMember.deleteMany({ where: { projectId: project.id, userId: member.id } })
+  assert.equal(await seen(member.id), 0)
+  // An archived ticket is no longer news to anybody.
+  await prisma.task.update({ where: { id: task.id }, data: { archivedAt: new Date() } })
+  assert.equal(await seen(admin.id), 0)
+})

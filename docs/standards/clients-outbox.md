@@ -57,19 +57,32 @@ sending), Skipped (`outboxViewOfStatus`).
 ## Who may do what
 
 Everything is inside the selected team, while the reader is a live member of
-it ([team model](team-model.md#the-team-is-the-data-boundary)). An item is
-read by anyone with a responder or manager grant on its channel, and by the
-person whose request it answers (`outboxReadableWhere`). Another team's item
-answers exactly as a missing one does. Narrowing to one request is an
-explicit filter (`?request=`), never a session default.
+it ([team model](team-model.md#the-team-is-the-data-boundary)). Every member
+of the team reads every item, as every member reads the Inbox
+(`outboxReadableWhere`); this matches the `team` scope an agent's Outbox read
+stamps. Another team's item answers exactly as a missing one does. Narrowing
+to one request is an explicit filter (`?request=`), never a session default.
+The readable predicate is a parameter of the list and the item read
+(`listOutboxItems`, `loadOutboxItem`), so an agent's reader goes through the
+same functions.
 
 - **Send and Schedule** need the reader's own responder or manager grant on
   the channel, live, through the Inbox's first-message check
   (`maySendFromCommsEndpoint`). A reader without one sees "Only people who
   answer on … can send this" in place of Send.
-- **Edit, Skip, Review again, Cancel schedule** are open to every reader of
-  the item.
-- **Send back** needs the reader to be able to write in the conversation the
+- **Edit, Skip, Review again, Cancel schedule and Send back** need a responder
+  or manager grant on the channel, or being the person whose request it
+  answers (`outboxAnswerableWhere`, checked under the item's lock by
+  `lockOutboxItem`). Anyone else who reads it is refused
+  `OUTBOX_NOT_AUTHORIZED`.
+- **What the reader may do is the server's answer, per item.** The item view
+  carries `canSend` (send or schedule now) and `canChange` (edit, skip, send
+  back, take back, cancel a schedule, restore), computed by the same
+  predicates (`outboxSendableEndpoints`, `outboxAnswerableItems`). The admin
+  draws only the controls the reader can use. A reader with neither sees the
+  message and its reasoning under one line: "You can read these messages.
+  Someone who answers this channel can change and send them."
+- **Send back** also needs the reader to be able to write in the conversation the
   request came from (`findThreadForUser`), because the note is their message
   there. Anyone else is told so (`OUTBOX_NOT_ANSWERABLE`, `reason:
   conversation`).
@@ -175,12 +188,37 @@ then writes the reviewer's own message under the request card:
 ## Agent tools
 
 `packages/runtime/src/builtin-clients-outbox-tools.ts`, run by
-`worker/src/run/pa-tools/clients-outbox-tool.ts`. All three are Clients tools:
-the generic catalog requires connected Clients channel membership and the
-agent's tool policy. Preparing additionally requires an authorized SMS or email
+`worker/src/run/pa-tools/clients-outbox-tool.ts` and `clients-outbox-read.ts`.
+All three are Clients tools: the generic catalog requires connected Clients
+channel membership and the agent's tool policy. Preparing and rewriting are
+writes, so a `read` role is refused both
+([reading and writing](clients-meta-channels.md#agents)). Preparing additionally requires an authorized SMS or email
 channel at invocation. The Personal Assistant and global agents never prepare
 (`sharedAgentOnly` and source admission), and a customer's wake holds none of
 these tools (`clientsReplyRunHolds`).
+
+**Source admission.** An Outbox item has no disclosure basis: every member of
+its channel's team reads it, and a customer once a person sends it. So
+everything the run read must be the team's to read (`teamAudienceBeyond` in
+`crm-write-disclosure.ts`): the team and its organisation are implied, and any
+other scope — a person's (a client record or next step read as them), a
+project's, a restricted message's room, a document's — refuses
+`clients_message_prepare` and `clients_message_revise`, attended or not, for
+every kind of agent, naming the kind of source and saying a person can
+prepare the message with it instead. No permit releases those. A private
+conversation's own words are the one exception: after a shared
+agent read private conversation, `clients_message_prepare` and
+`clients_message_revise` need the exact-request permit: the live person asking
+wrote every private source and the model judged that their message asked for
+exactly these messages. The private-conversation gate refuses the call without
+the first fact, the run authorizer mints the permit, and the handler consumes it
+once against the exact call before anything is written
+(`assertOutboxSourcesShareable`). A second or unknown author, a run nobody is
+live in, or another person's words in the run is refused, and nothing is
+prepared ([own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export)).
+A run whose sources are all the team's prepares, live or not.
+`clients_batch_propose` is held to the same team test, and refuses a shared
+agent's private conversation outright: no permit covers a batch.
 
 The Tools switches alone do not grant channel access. Save the shared agent's
 **On request** role on a same-team connected channel first. Run setup projects
@@ -202,8 +240,25 @@ authority. A read-only channel may hold prepared messages but cannot send them.
   viewer right now, with counts per list and a link into the Outbox narrowed
   to the request. A viewer who can see none of its messages, and did not make
   it, is told so.
-- `clients_message_revise` and `clients_outbox_read` act only on the agent's
-  own requests in the run's team, and only on items `with_agent`.
+- `clients_message_revise` acts only on the agent's own requests in the run's
+  team, only on items `with_agent`, and only on items leaving from a channel
+  where its role writes.
+- `clients_outbox_read` is a read: `safe`, no live person, held in scheduled
+  runs and withheld only when the run may read nothing of Clients (a customer's
+  wake, an untrusted event's wake, no channel row). It reads one list through
+  `listOutboxItems` with `outboxAgentReadableWhere`: the items on the channels
+  the agent was added to, in any role, and the requests it made itself. Inputs:
+  `view` (`with_agent` by default, `to_review`, `scheduled`, `sent`,
+  `skipped`), `requestId`, `conversationId`, `since` and `until` on the list's
+  own time (prepared, scheduled for, sent, skipped, sent back), `cursor` and
+  `limit` (1–100, default 25). The cursor is a keyset: the last item's own
+  list time and id (`outboxPagePosition`), so an item moving to another list
+  between reads never shifts the next page. It names the view and filters it
+  was given for, and a read with any other view, request, conversation or
+  window refuses it. Each item is the person's item view, plus for
+  a sent one its message's `delivery` (state, delivered and read times) and
+  `repliedAfter`: whether a customer message arrived in its conversation after
+  it was sent. The read stamps the team.
 
 ## API
 
@@ -219,6 +274,10 @@ authority. A read-only channel may hold prepared messages but cannot send them.
 | `POST items/:id/schedule` | send later, with the words on screen and `sendAt` |
 | `POST items/:id/{unschedule,skip,restore}` | the answers that send nothing |
 | `POST items/:id/send-back` | the note, and `everyWaiting` |
+
+A paired program reads one list with `nessie_clients_outbox_list`
+(`clients_read`), through the same `listOutboxItems` and item view; no MCP
+tool answers an item.
 
 Every change is a person's, from a permitted browser origin
 (`requireMailMutationRequest`), with `expectedRevision`. Refusals are

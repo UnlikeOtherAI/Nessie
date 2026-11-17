@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — reconstrueix i manté els llibres d'una empresa a partir dels seus registres reals, com a esborranys o en tot el seu conjunt.",
       "<strong>Dissenyador de maquetes</strong> — edita maquetes clicables.",
       "<strong>App Release Agent</strong> — Assumeix un procés de publicació d’aplicacions existent o ajuda a crear-ne un. Obriu la conversa des de la llista d’agents integrats. En el primer ús, trieu correccions autònomes o la vostra aprovació final. Connecteu els comptes i ordinadors necessaris. Revisa notes de versió, captures, descripcions i compatibilitat de l’API i respecta el calendari i els permisos acordats. Si l’accés caduca, pot caldre tornar a iniciar sessió."
-    ]
+    ],
+    "hire": "Els <strong>Agents per contractar</strong> també tenen un prestatge <strong>Proporcionat per Nessie</strong> amb agents que el teu equip pot contractar, com el <strong>Director de vendes</strong>. Un agent contractat no és integrat: s'uneix al teu equip com un agent compartit normal que pots canviar. Consulta <hire>Contracta un agent que ofereix Nessie</hire>."
   },
   "designer": {
     "title": "Contracta un agent amb el Responsable de RH",
@@ -54,24 +55,37 @@
     ],
     "note": "Les eines integrades estan activades tret que les desactivis; les aplicacions connectades i les eines protegides estan desactivades."
   },
-  "hireFromStore": {
-    "title": "Contracta un agent ja preparat",
-    "intro": "Agents per contractar reuneix agents ja preparats que han publicat altres equips. Contractar-ne un és més ràpid que descriure la feina des de zero.",
+  "hire": {
+    "title": "Contracta un agent que ofereix Nessie",
+    "intro": "Nessie ofereix agents fets per a una sola feina. El primer és el <strong>Director de vendes</strong>: busca feina per a l'empresa i ajuda a aconseguir-la, seguint el mètode de vendes de Nessie. En contractar-lo, s'afegeix al teu equip com a agent compartit del qual ets responsable. Canvies les seves instruccions, el model i les eines com les de qualsevol agent que hagis creat.",
     "steps": [
-      "Obre <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agents per contractar</strong> i busca un agent que encaixi amb la feina.",
-      "Obre'l per llegir què fa. <strong>Què inclou</strong> enumera les seves instruccions, documents i programacions, i <strong>Què demanarà</strong> enumera l'accés i les aplicacions que encara necessita.",
-      "Prem <strong>Contracta'm</strong>.",
-      "Tria per a qui treballa: <strong>Només jo</strong> o <strong>Tot l'equip</strong>. Un cop contractat, no es pot canviar.",
-      "Tria'n el <strong>Model</strong> i prem <strong>Contracta</strong>."
+      "Fes servir el selector d'equip per triar l'equip per al qual treballarà l'agent.",
+      "Obre <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agents per contractar</strong>. Si cerques «sales» allà, també apareix la targeta.",
+      "A la targeta del <strong>Director de vendes</strong>, prem <strong>Contracta</strong>. S'obre la pàgina de l'agent, amb una llista <strong>Primers passos</strong> a la pestanya <strong>Quant a</strong>.",
+      "Recorre la llista. Cada fila obre el lloc on es configura aquell pas."
     ],
-    "result": "L'agent arriba com una còpia pròpia, sense historial i amb les programacions desactivades. Pot ser que encara necessiti accés o una aplicació connectada; la seva pàgina mostra què falta.",
-    "headOfHr": "També pots dir al Responsable de RH què necessites. Pot cercar a Agents per contractar i contractar un agent per tu, a la mateixa conversa."
+    "doorway": "També pots començar des d'un canal de Clients. Quan ningú d'un canal redacta ni respon, el selector d'agent del canal ofereix <strong>O contracta el Director de vendes que ofereix Nessie</strong>, igual que el pas <strong>Qui respon</strong> d'un xat web. Després de contractar-lo, tornes al canal amb el Director de vendes triat. Tria'n el rol i prem <strong>Afegeix l'agent</strong>.",
+    "rowsIntro": "Què vol dir cada fila de <strong>Primers passos</strong>:",
+    "rows": [
+      "<strong>Afegeix-lo a la conversa d'un projecte, perquè l'equip li pugui donar feina</strong> — el teu equip dona feina al Director de vendes a la conversa d'un projecte. Un propietari o administrador de l'organització l'hi afegeix.",
+      "<strong>Dona-li un rol en un canal de Clients</strong> — amb un rol en un canal, el llegeix; amb un rol que redacta o respon, hi respon els clients. El rol el dona un gestor del canal. Quan la fila diu que el rol s'ha de renovar, obre el canal i renova'l.",
+      "<strong>Permet-li fer recerques</strong> — li deixa investigar empreses i mercats. Un propietari o administrador de l'organització ho permet a la pàgina del servei de recerca. Quan la recerca no està activada per a l'equip, la fila diu que l'activis primer.",
+      "<strong>Connecta els registres de clients del teu equip</strong> — l'equip tria on es guarden els seus registres de clients. Es mostra fins que es fa aquesta tria.",
+      "<strong>Permet que aquest agent llegeixi els registres de clients</strong> — activa l'eina que llegeix els registres de clients. Ho fa un propietari o administrador de l'organització; la fila obre l'interruptor a l'Accés de l'agent."
+    ],
+    "rowsAfter": "Una fila que no pots fer tu mateix diu qui pot, i no té enllaç. Quan totes les files estan fetes, la llista se substitueix per una línia: <strong>Llest.</strong> <strong>Obre la conversa del seu projecte per donar-li feina.</strong>",
+    "notes": [
+      "Fins que Nessie no publiqui el mètode de vendes amb què treballa el Director de vendes, la seva targeta diu <strong>El Director de vendes encara no està disponible. Nessie ha de publicar el seu mètode de vendes.</strong> Fins llavors no es pot contractar.",
+      "Un equip té un sol Director de vendes. Un cop contractat, la targeta diu <strong>En aquest equip</strong> i l'obre. Si un altre agent de l'equip ja té el seu nom, canvia el nom d'aquell agent i torna a contractar.",
+      "Contractar no activa cap eina protegida. La recerca, els registres de clients, un navegador i la resta els concedeixen les persones que sempre els concedeixen.",
+      "Llegeix el seu mètode de vendes a l'inici de cada tasca. Si el mètode es retira, no pot començar cap tasca fins que es torni a publicar."
+    ]
   },
   "page": {
     "title": "La pàgina de l'agent",
     "intro": "Tot sobre un agent és a la seva pàgina, en sis pestanyes. Una persona que gestiona l’agent l’edita directament, i cada canvi es desa tan bon punt es fa; les altres persones veuen les mateixes pestanyes només de lectura.",
     "items": [
-      "<strong>Quant a</strong> — què requereix atenció, el seu nom i una descripció curta, les seves instruccions, el seu model i on treballa.",
+      "<strong>Quant a</strong> — què requereix atenció, el seu nom i una descripció curta, les seves instruccions, el seu model i on treballa. Un agent contractat des de <strong>Proporcionat per Nessie</strong> també hi mostra <strong>Primers passos</strong>.",
       "<strong>Habilitats</strong> — les habilitats que guien com treballa.",
       "<strong>Tasques pendents</strong> — llistes de comprovació reutilitzables que treballa, quan les tasques pendents estan activades.",
       "<strong>Subagents</strong> — els especialistes a qui pot delegar feina.",
@@ -93,6 +107,15 @@
       "Mantén els secrets fora de les instruccions i dels documents: qualsevol persona que pugui llegir els documents de l'agent els podrà llegir."
     ]
   },
+  "skills": {
+    "title": "Dona-li habilitats",
+    "intro": "Una habilitat és un conjunt d'instruccions publicat per a un tipus de feina, com el mètode de vendes de Nessie. La pestanya <strong>Habilitats</strong> de l'agent llista les habilitats que pot fer servir, cadascuna amb dos interruptors.",
+    "items": [
+      "<strong>… pot fer-la servir</strong>, amb el nom de l'agent — l'agent sap que l'habilitat existeix i l'obre quan una tasca la necessita.",
+      "<strong>Llegeix-la a l'inici de cada tasca</strong> — l'agent rep la pàgina principal de l'habilitat a l'inici de cada tasca. Una habilitat pot tenir més pàgines. Se li diuen els noms i només en llegeix una quan la tasca ho necessita."
+    ],
+    "note": "Per això, una habilitat que es llegeix a l'inici de cada tasca ha de tenir a la pàgina principal el que necessita cada tasca. Si es retira una habilitat configurada per llegir-se a l'inici de cada tasca, l'agent no pot començar cap tasca fins que es torni a publicar."
+  },
   "access": {
     "title": "Tria què pot fer servir",
     "intro": "Obre la pestanya <strong>Avançat</strong> de l’agent i tria <strong>Accés</strong>. Cada interruptor es desa en prémer-lo, i l’interruptor propi d’una secció activa o desactiva tota la secció.",
@@ -102,7 +125,8 @@
       "<strong>Sessions de programació</strong> — permisos separats per llegir i controlar sessions. Activar un permís no fa que una operació no compatible estigui disponible.",
       "<strong>Navegador al núvol</strong> — permet que l’agent faci servir llocs web al navegador de l’equip. Un propietari o administrador de l’organització l’activa. Consulta <browsers>agents amb navegador</browsers>.",
       "<strong>Correu</strong> — dona a l’agent una adreça de correu pròpia.",
-      "<strong>Ordinadors, aplicacions i recerca</strong> — els ordinadors on pot treballar es trien a la pestanya <strong>Agents</strong> de cada ordinador, les aplicacions connectades a <strong>Agents amb accés</strong> de cada aplicació, i la recerca a la pàgina del servei de recerca. Cada línia hi enllaça."
+      "<strong>Ordinadors, aplicacions i recerca</strong> — els ordinadors on pot treballar es trien a la pestanya <strong>Agents</strong> de cada ordinador, les aplicacions connectades a <strong>Agents amb accés</strong> de cada aplicació, i la recerca a la pàgina del servei de recerca. Cada línia hi enllaça.",
+      "<strong>Canals de Clients</strong> — tots els canals de Clients en què és l'agent en aquest equip: el tipus, el rol de l'agent, si l'agent hi té instruccions i, en un xat web, les carpetes des de les quals respon i les respostes automàtiques d'avui. Cada fila obre la pàgina del canal, on es canvien el rol i les instruccions. La secció també diu: «Quan respon els visitants del lloc web, aquest agent només pot fer servir les carpetes de respostes triades i les eines de resposta a clients.»"
     ],
     "check": "<strong>Comprova l'accés</strong> explica en paraules senzilles a què pot arribar l'agent i per què.",
     "protected": "El navegador al núvol, els projectes i altres eines protegides els ha de concedir un propietari o administrador de l'organització.",
@@ -236,7 +260,7 @@
   "words": {
     "title": "Què volen dir les paraules",
     "items": [
-      "<strong>Proporcionat per Nessie</strong> — un agent integrat. Pots llegir la seva pàgina, però la seva configuració només canvia quan s'actualitza Nessie.",
+      "<strong>Proporcionat per Nessie</strong> — en un agent: un agent integrat. Pots llegir la seva pàgina, però la seva configuració només canvia quan s'actualitza Nessie. A Agents per contractar: el prestatge d'agents que el teu equip pot contractar i que després passen a ser de l'equip.",
       "<strong>Privat</strong> / <strong>Compartit</strong> — qui pot veure i fer servir l'agent.",
       "<strong>Propietat teva</strong> / <strong>Propietat de l'equip</strong> — qui el pot canviar.",
       "<strong>Ajudant</strong> — un agent temporal que un altre agent ha iniciat per a una part de la seva feina.",
@@ -251,5 +275,18 @@
       "Cada correu que escriu un agent espera que una persona premi <strong>Envia</strong>.",
       "Per parlar amb els agents, dirigir la seva feina i respondre el que demanen, consulta <conversations>treballar amb un agent</conversations>."
     ]
+  },
+  "hireFromStore": {
+    "title": "Contracta un agent ja preparat",
+    "intro": "Agents per contractar reuneix agents ja preparats que han publicat altres equips. Contractar-ne un és més ràpid que descriure la feina des de zero.",
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agents per contractar</strong> i busca un agent que encaixi amb la feina.",
+      "Obre'l per llegir què fa. <strong>Què inclou</strong> enumera les seves instruccions, documents i programacions, i <strong>Què demanarà</strong> enumera l'accés i les aplicacions que encara necessita.",
+      "Prem <strong>Contracta'm</strong>.",
+      "Tria per a qui treballa: <strong>Només jo</strong> o <strong>Tot l'equip</strong>. Un cop contractat, no es pot canviar.",
+      "Tria'n el <strong>Model</strong> i prem <strong>Contracta</strong>."
+    ],
+    "result": "L'agent arriba com una còpia pròpia, sense historial i amb les programacions desactivades. Pot ser que encara necessiti accés o una aplicació connectada; la seva pàgina mostra què falta.",
+    "headOfHr": "També pots dir al Responsable de RH què necessites. Pot cercar a Agents per contractar i contractar un agent per tu, a la mateixa conversa."
   }
 }

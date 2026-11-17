@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { COMMS_CUSTOMER_ATTENTION_REASONS } from '@nessie/schemas'
 import { alertReaderWhere, alertAdministratorWhere, type UserAlertVisibilityInput } from './user-alert-authority.js'
 import { readerAlertsWhere } from './user-alert-bounds.js'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
@@ -105,6 +106,30 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
           project: { is: { members: { some: { userId: input.userId } } } },
         },
       },
+    },
+    {
+      // A ticket on a board this person watches changed. The writer told only
+      // watchers who may read the project (`resolveBoardWatchRecipients`); the
+      // bell asks the live rows the same question, like every other arm: the
+      // ticket is still there, and its project is still theirs to read — as a
+      // member, or as an organisation owner or admin. This kind had no arm at
+      // all, so every row the watch wrote was invisible to its recipient.
+      kind: 'board_ticket_changed',
+      AND: [
+        { task: { is: {
+          ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId)] } : {}),
+          archivedAt: null,
+          organizationId: input.organizationId,
+          project: { is: { deletedAt: null, organizationId: input.organizationId } },
+        } } },
+        { OR: [
+          alertAdministratorWhere(input),
+          { task: { is: {
+            organizationId: input.organizationId,
+            project: { is: { members: { some: { userId: input.userId } } } },
+          } } },
+        ] },
+      ],
     },
     {
       // A schedule that stopped. Revalidated against the trigger's live health
@@ -367,6 +392,13 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
         },
         clientsConversationStillPaused('agent_needs_help', input.organizationId),
         clientsConversationStillPaused('auto_replies_paused', input.organizationId),
+        {
+          // A customer run's alert (docs/standards/clients-records.md): replies go on, so it shows while
+          // nobody, or the reader as its assignee, has taken the conversation over.
+          OR: COMMS_CUSTOMER_ATTENTION_REASONS.map((reason) => ({ metadata: { path: ['reason'], equals: reason } })),
+          AND: [{ OR: [null, input.userId].map((assignedUserId) =>
+            ({ commsConversation: { is: { organizationId: input.organizationId, assignedUserId } } })) }],
+        },
       ],
     },
     {

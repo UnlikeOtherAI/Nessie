@@ -38,7 +38,7 @@
       },
       {
         "term": "Väljuva kasti tööriistad",
-        "meaning": "<strong>Valmista ette kliendisõnumid</strong>, <strong>Loe tagasisaadetud sõnumeid</strong> ja <strong>Kirjuta kliendisõnumid ümber</strong>. Need panevad sõnumid väljuvasse kasti; ükski neist ei saada."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ja <strong>Rewrite Client Messages</strong>. Need panevad sõnumid väljuvasse kasti, loevad selle iga loendit ja kirjutavad ümber selle, mille tagasi saadad; ükski neist ei saada."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "Meeskonna CRM. Vaata <crm>Kontaktid ja CRM</crm>.",
       "E-posti kanal või telefoninumber Klientides, millelt sõnumid lahkuvad. Vaata <channels>Kliendikanaleid</channels>.",
       "Organisatsiooni omanik või administraator, kellele anda üle need tööriistad, mida ainult nemad saavad lubada."
+    ]
+  },
+  "hire": {
+    "title": "Või palka Müügidirektor",
+    "text": [
+      "Selle asemel et järgmises sammus oma agent luua, saad palgata Nessie pakutava <strong>Müügidirektori</strong>. Ta järgib Nessie müügimeetodit, mida loeb iga ülesande alguses. Temast saab sinu meeskonna tavaline jagatud agent ja saad teda muuta."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>Agentide pood</strong> ja riiulil <strong>Nessie pakub</strong> vajuta kaardil <strong>Müügidirektor</strong> nuppu <strong>Palka</strong>.",
+      "Tema lehel käi läbi <strong>Alustamine</strong>: lisa ta projekti vestlusesse, anna talle roll Klientide kanalis, luba tal uuringuid teha ja kliendikirjeid lugeda. Iga rida avab koha, kus see seatakse.",
+      "Seejärel anna talle dokumentide loend ja ülesanne, nagu allolevates sammudes."
+    ],
+    "after": [
+      "Kuni Nessie pole müügimeetodit avaldanud, ütleb kaart, et Müügidirektor pole veel saadaval, ja teda palgata ei saa. Rohkem palkamisest ja igast reast: <hire>Palka agent, keda Nessie pakub</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Ava <strong>Admin</strong> › <strong>Kliendid</strong> ja e-posti kanal või telefoninumber, millelt sõnumid lahkuvad.",
       "Jaotises <strong>Agendid</strong> vajuta <strong>Vali agent</strong> ja vali ta. E-posti kanalil vali <strong>Päringul</strong>: „Loeb ja koostab mustandeid, kui palutakse. Vaata e-kiri üle ja vajuta ise Saada.“ Teistel kanalitel nimetatakse sama roll <strong>Aitab, kui palutakse</strong>.",
       "Vajuta <strong>Lisa agent</strong>. Hoia alles iga agent, mis juba kanalile vastab; see aitab ainult siis, kui palutakse.",
-      "Agendi vahekaardil <strong>Ligipääs</strong> otsi tööriistu märksõnaga <strong>client</strong> ja kontrolli, et <strong>Valmista ette kliendisõnumid</strong>, <strong>Loe tagasisaadetud sõnumeid</strong> ja <strong>Kirjuta kliendisõnumid ümber</strong> on sisse lülitatud."
+      "Agendi vahekaardil <strong>Ligipääs</strong> otsi tööriistu märksõnaga <strong>client</strong> ja kontrolli, et <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ja <strong>Rewrite Client Messages</strong> on sisse lülitatud."
     ],
     "after": [
       "Tööriistad ja kanal on kaks eraldi sammu. Kui tööriistad on sees, aga agent ei ole kanalil, pole tal kust sõnumeid ette valmistada.",
@@ -151,7 +165,7 @@
       "Muuda sõnu, kui soovid, ja seejärel saada see, ajasta see või jäta see inimesele, kes sellele kanalile vastab."
     ],
     "after": [
-      "Sõnad valesti? <strong>Saada tagasi agendile…</strong> koos märkusega. Agent loeb seda käsuga <strong>Loe tagasisaadetud sõnumeid</strong> ja tagastab ümberkirjutuse, mis on märgitud <strong>Ümber kirjutatud</strong>.",
+      "Sõnad valesti? <strong>Saada tagasi agendile…</strong> koos märkusega. Agent loeb seda käsuga <strong>Read The Outbox</strong> ja tagastab ümberkirjutuse, mis on märgitud <strong>Ümber kirjutatud</strong>.",
       "Tõend valesti, näiteks vale rida või vale ettevõte? Ümberkirjutus muudab ainult teemat, teksti ja põhjust, mitte tõendit. Vajuta <strong>Jäta vahele</strong>, ütle agendile, mis oli valesti, ja palu tal valmistada asendus uue taotlusena, märkides oma põhjenduses, millist sõnumit see asendab. Vana taotlus hoiab juba seda aadressi ega võta seda kaks korda vastu. Vahele jäetud sõnum jääb jaotisse <strong>Vahele jäetud</strong>; see on kõrvale pandud, mitte kustutatud."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Hea teada",
     "items": [
-      "Ettevalmistamine ei saada midagi. Ainult inimene, kes saab sellel kanalil vastata, saab selle sõnumeid saata.",
+      "Ettevalmistamine ei saada midagi. Väljuvat kasti saavad lugeda kõik meeskonnas, kuid selle sõnumeid saab saata ainult inimene, kes saab selles kanalis vastata.",
       "Agendi vahekaardil <strong>Ligipääs</strong> olev <strong>Kontrolli ligipääsu</strong> ütleb lihtsate sõnadega, mida ta ulatub ja miks.",
       "Agendi uurimine töötab tema mudelil ja kasutab sinu meeskonna krediite, välja arvatud juhul, kui tema mudel töötab sinu arvutis: vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
-      "Väljuva kasti sõnumid on igaühele eraldi. Sama sõnumi saatmiseks kogu nimekirjale kasuta väljuvat partiid: vaata <outreach>Väljuvad sõnumid ja väljuv kast</outreach>."
+      "Väljuva kasti sõnumid on igaühele eraldi. Sama sõnumi saatmiseks kogu nimekirjale kasuta väljuvat partiid: vaata <outreach>Väljuvad sõnumid ja väljuv kast</outreach>.",
+      "Agent loeb oma kanalite väljuvat kasti igas loendis, sealhulgas seda, mis on saadetud, kas see jõudis kohale ja kas klient vastas. Tema ajastatud töö saab lugeda ka Kliente, nii et iganädalane ülevaatus ei vaja kedagi kohale.",
+      "Väljuvas kastis on e-kirjad ja tekstisõnumid. Esimene sõnum ettevõttele Facebookis või Instagramis läheb selle asemel meeskonna brauserist, kui oled agendiga projekti vestluses. Agent näitab sulle kontot ja täpseid sõnu ning saadab alles pärast sinu nõusolekut. Nessie ei küsi enne saatmist uuesti, nii et loe sõnad läbi, enne kui nõustud. Ta saadab ühe sõnumi korraga, mitte kunagi partiidena ega ajakava järgi. Meeskonna brauser vajab omaniku või administraatori luba: vaata <browsers>brauseritega agendid</browsers>."
     ]
   }
 }

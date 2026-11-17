@@ -38,7 +38,7 @@
       },
       {
         "term": "Alati Outboxa",
-        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> i <strong>Rewrite Client Messages</strong>. Stavljaju poruke u odlaznu poštu; nijedan ne šalje."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong>. Stavljaju poruke u odlaznu poštu, u njoj čitaju sve popise i prepisuju ono što vratite; nijedan ne šalje."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "CRM vašeg tima. Pogledajte <crm>Kontakti i CRM</crm>.",
       "Kanal e-pošte ili telefonski broj u Clientsu s kojeg će poruke odlaziti. Pogledajte <channels>Kanale s kupcima</channels>.",
       "Vlasnika ili administratora organizacije za alate koje samo oni mogu dodijeliti."
+    ]
+  },
+  "hire": {
+    "title": "Ili unajmite Direktora prodaje",
+    "text": [
+      "Umjesto da u sljedećem koraku stvarate vlastitog agenta, možete unajmiti <strong>Direktora prodaje</strong> kojeg pruža Nessie. Radi prema Nessieovoj prodajnoj metodi, koju čita na početku svakog zadatka. Postaje običan dijeljeni agent vašeg tima i možete ga mijenjati."
+    ],
+    "steps": [
+      "Otvorite <strong>Administracija</strong> › <strong>Agent Store</strong> i pod <strong>Pruža Nessie</strong> pritisnite <strong>Unajmi</strong> na kartici <strong>Direktor prodaje</strong>.",
+      "Na njegovoj stranici prođite <strong>Prvi koraci</strong>: dodajte ga u razgovor projekta, dajte mu ulogu na kanalu u Clients, dopustite mu istraživanja i čitanje zapisa klijenata. Svaki redak otvara mjesto na kojem se to postavlja.",
+      "Zatim mu dajte popis u Dokumentima i zadatak, kao u koracima ispod."
+    ],
+    "after": [
+      "Dok Nessie ne objavi prodajnu metodu, kartica kaže da Direktor prodaje još nije dostupan i ne može se unajmiti. Više o unajmljivanju i svakom retku: <hire>Unajmite agenta kojeg pruža Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Otvorite <strong>Administracija</strong> › <strong>Clients</strong> i kanal e-pošte ili telefonski broj s kojeg će poruke odlaziti.",
       "Pod <strong>Agenti</strong> pritisnite <strong>Odaberi agenta</strong> i odaberite ga. Na kanalu e-pošte odaberite <strong>Na zahtjev</strong>: „Čita i priprema nacrte na zahtjev. Pregledajte e-poruku i sami pritisnite Pošalji.” Na drugim kanalima ista uloga zove se <strong>Pomaže na zahtjev</strong>.",
       "Pritisnite <strong>Dodaj agenta</strong>. Zadržite svakog agenta koji već odgovara na kanal; ovaj samo pomaže na zahtjev.",
-      "Na kartici <strong>Pristup</strong> agenta potražite <strong>client</strong> i provjerite jesu li <strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> i <strong>Rewrite Client Messages</strong> uključeni."
+      "Na kartici <strong>Pristup</strong> agenta potražite <strong>client</strong> i provjerite jesu li <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong> uključeni."
     ],
     "after": [
       "Alati i kanal su dva zasebna koraka. S uključenim alatima, ali bez agenta na kanalu, nema odakle pripremati poruke.",
@@ -151,7 +165,7 @@
       "Uredite riječi ako želite, zatim je pošaljite, zakažite ili ostavite osobi koja odgovara na taj kanal."
     ],
     "after": [
-      "Riječi su krive? <strong>Vrati agentu…</strong> s bilješkom. Agent je čita pomoću <strong>Read Sent-Back Messages</strong> i vraća prepisanu verziju označenu s <strong>Prepisano</strong>.",
+      "Riječi su krive? <strong>Vrati agentu…</strong> s bilješkom. Agent je čita pomoću <strong>Read The Outbox</strong> i vraća prepisanu verziju označenu s <strong>Prepisano</strong>.",
       "Dokazi su krivi, primjerice pogrešan redak ili pogrešna tvrtka? Ponovno pisanje mijenja samo predmet, tekst i razlog, ne i dokaze. Pritisnite <strong>Preskoči</strong>, recite agentu što nije u redu i zamolite ga da pripremi zamjensku poruku kao novi zahtjev, navodeći u razlogu koju poruku zamjenjuje. Stari zahtjev već sadrži tu adresu i neće je primiti dvaput. Preskočena poruka ostaje pod <strong>Preskočeno</strong>; odložena je, nije obrisana."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Dobro je znati",
     "items": [
-      "Priprema ništa ne šalje. Poruke može slati samo osoba koja može odgovarati na tom kanalu.",
+      "Priprema ništa ne šalje. Odlaznu poštu može čitati svatko u timu, ali njezine poruke može slati samo osoba koja može odgovarati na tom kanalu.",
       "<strong>Provjeri pristup</strong> na kartici <strong>Pristup</strong> agenta običnim riječima kaže čemu može doći i zašto.",
       "Istraživanje agenta radi na njegovom modelu i troši kredite vašeg tima, osim ako se njegov model ne izvodi na vašem računalu: pogledajte <localModels>AI modele na vlastitim računalima</localModels>.",
-      "Poruke Outboxa su za jednu osobu svaka. Da pošaljete istu poruku cijelom popisu, koristite izlaznu seriju: pogledajte <outreach>Izlaznu komunikaciju i Outbox</outreach>."
+      "Poruke Outboxa su za jednu osobu svaka. Da pošaljete istu poruku cijelom popisu, koristite izlaznu seriju: pogledajte <outreach>Izlaznu komunikaciju i Outbox</outreach>.",
+      "Agent čita odlaznu poštu svojih kanala u svim popisima, uključujući što je poslano, je li stiglo i je li kupac odgovorio. Njegov planirani rad može čitati i Clients, pa tjedni pregled ne treba nikoga uz sebe.",
+      "Odlazna pošta sadrži e-poštu i tekstualne poruke. Prva poruka tvrtki na Facebooku ili Instagramu umjesto toga odlazi iz preglednika tima, dok ste s agentom u razgovoru projekta. Agent vam pokazuje račun i točne riječi te šalje tek kad pristanete. Nessie vas prije slanja ne pita ponovno, zato pročitajte riječi prije nego pristanete. Šalje jednu po jednu poruku, nikad skupno niti po rasporedu. Preglednik tima treba dopuštenje vlasnika ili administratora: pogledajte <browsers>Agente s preglednicima</browsers>."
     ]
   }
 }

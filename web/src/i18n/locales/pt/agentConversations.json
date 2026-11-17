@@ -26,7 +26,24 @@
       "Adicione um agente partilhado a um canal em <strong>Detalhes</strong> → <strong>Agentes</strong> do canal. Os agentes privados trabalham apenas na conversa privada do seu proprietário.",
       "Mencione o agente com <strong>@</strong> para lhe perguntar algo. Num canal com outras pessoas, responde no fio de respostas por baixo da sua mensagem, para que a conversa principal continue legível; numa conversa só consigo, responde na conversa principal.",
       "Enquanto trabalha a partir de uma mensagem, essa mensagem tem uma reação 👀.",
-      "Sem menção, o Jev, o modelo de decisão do Nessie, avalia se uma mensagem precisa de um agente. <strong>Detalhes</strong> → <strong>Como os agentes respondem</strong> define essas escolhas para o canal: que reações os agentes podem usar e que decisões levam a trabalho de seguimento."
+      "Sem menção, o Jev, o modelo de decisão do Nessie, avalia se uma mensagem precisa de um agente. <strong>Detalhes</strong> → <strong>Como os agentes respondem</strong> define essas escolhas para o canal: que reações os agentes podem usar e que decisões levam a trabalho de seguimento.",
+      "Quando um agente o menciona com <strong>@</strong>, ou publica um cartão que o indica para responder, recebe uma entrada no seu sino e a mesma notificação nos seus dispositivos que quando uma pessoa o menciona. <strong>Definições › Notificações › Menções</strong> ativa ou desativa a notificação nos dispositivos. Silenciar o canal também a interrompe; a entrada no seu sino mantém-se."
+    ]
+  },
+  "direct": {
+    "title": "Falar a sós com um agente partilhado",
+    "intro": "A sua própria conversa com um agente partilhado, aberta com <strong>Abrir conversa</strong> na página dele, é privada para si. Aí o agente pode usar o que você próprio poderia usar, desde que tudo o que ele lê de privado venha de si.",
+    "items": [
+      "<strong>Pesquisa.</strong> Pode iniciar uma pesquisa a partir do que escreveu, se puder fazer pesquisas. Só as pessoas que podem ler aquilo em que a pesquisa se baseou podem ler o relatório.",
+      "<strong>Registos de clientes.</strong> Se puder usar registos de clientes, lê-os como você e pode guardar por si uma vigilância sobre um registo. Só altera um registo quando pediu exatamente essa alteração.",
+      "<strong>Documentos, tickets e próximos passos.</strong> Quando pede exatamente isso, pode comentar um documento, criar ou atualizar um ticket, acrescentar um próximo passo de um cliente ou preparar mensagens na Caixa de saída."
+    ],
+    "notes": [
+      "O que o agente escreve aí é seu até o partilhar. Um rascunho ou relatório feito a partir da sua conversa é legível por si, não pelo resto da equipa.",
+      "Daí não envia email. Envie-o você, ou peça ao agente na conversa de um projeto.",
+      "Daí não usa o navegador da equipa.",
+      "Uma agenda que crie aí reporta a essa conversa.",
+      "Num canal privado ou numa conversa de grupo, podem estar na execução palavras privadas de outra pessoa. Então o agente mantém-nas onde foram escritas, e o que fica acima não se aplica."
     ]
   },
   "watch": {

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type {
-  CommsConversationDetail, CommsConversationServiceRequest, CommsCrmSuggestion, CommsMessage,
+  CommsConversationDetail, CommsConversationRecord, CommsConversationServiceRequest, CommsCrmSuggestion, CommsMessage,
 } from '@nessie/schemas'
 
 import { Pill } from '../../primitives/Pill'
@@ -9,6 +9,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { CommsMessageBubble } from './CommsMessageBubble'
 import { CommsCrmSuggestionCard } from './CommsCrmSuggestionCard'
 import { CommsServiceRequestLines } from './CommsServiceRequestLines'
+import { CommsRecordLines } from './CommsRecordLines'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { timeLabel } from './inbox-format'
 import { customerName, isMetaProvider, providerName } from './provider-names'
@@ -24,7 +25,8 @@ type Conversation = CommsConversationDetail['conversation']
  * Meta could not name reads as where they wrote from.
  */
 export const CommsMessageGroup = ({ conversation, messages, onDisposition, readOnly = false,
-  serviceRequestsByMessage, suggestionsByMessage, translation, showMeta = true, showAvatar = true }: {
+  serviceRequestsByMessage, recordsByMessage, flaggedMessageIds, suggestionsByMessage, translation, showMeta = true,
+  showAvatar = true }: {
   showMeta?: boolean
   showAvatar?: boolean
   readOnly?: boolean
@@ -34,6 +36,10 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
   suggestionsByMessage?: Map<string, CommsCrmSuggestion[]>
   /** The service requests each customer message led to. */
   serviceRequestsByMessage?: Map<string, CommsConversationServiceRequest[]>
+  /** What the agent recorded for each customer message (docs/standards/clients-records.md). */
+  recordsByMessage?: Map<string, CommsConversationRecord[]>
+  /** Customer messages whose screening found something other than an ordinary message. */
+  flaggedMessageIds?: ReadonlySet<string>
   translation?: CommsConversationDetail['translation']
 }) => {
   const { t, i18n } = useTranslation('comms')
@@ -67,6 +73,10 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
       ) : null}
       {!readOnly && serviceRequestsByMessage?.get(message.id)?.length ? (
         <CommsServiceRequestLines requests={serviceRequestsByMessage.get(message.id) ?? []} />
+      ) : null}
+      {!readOnly && (recordsByMessage?.get(message.id)?.length || flaggedMessageIds?.has(message.id)) ? (
+        <CommsRecordLines conversationId={conversation.id} flagged={flaggedMessageIds?.has(message.id) ?? false}
+          records={recordsByMessage?.get(message.id) ?? []} />
       ) : null}
     </div>
   ))

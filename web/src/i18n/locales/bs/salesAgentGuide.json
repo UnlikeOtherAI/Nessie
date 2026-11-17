@@ -38,7 +38,7 @@
       },
       {
         "term": "Alati za Izlazno sanduče",
-        "meaning": "<strong>Pripremi poruke za klijente</strong>, <strong>Pročitaj poruke vraćene agentu</strong> i <strong>Ponovo napiši poruke za klijente</strong>. Stavljaju poruke u Izlazno sanduče; nijedan ne šalje."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong>. Stavljaju poruke u Izlazno sanduče, u njemu čitaju sve spiskove i prepisuju ono što vratite; nijedan ne šalje."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "CRM tima. Pogledajte <crm>Kontakti i CRM</crm>.",
       "Kanal e-pošte ili broj telefona u Klijentima s kojih će poruke izlaziti. Pogledajte <channels>Kanale za kupce</channels>.",
       "Vlasnik ili administrator organizacije za alate koje samo oni mogu dodijeliti."
+    ]
+  },
+  "hire": {
+    "title": "Ili angažujte Direktora prodaje",
+    "text": [
+      "Umjesto da u sljedećem koraku kreirate vlastitog agenta, možete angažovati <strong>Direktora prodaje</strong> kojeg obezbjeđuje Nessie. Radi prema Nessieovoj prodajnoj metodi, koju čita na početku svakog zadatka. Postaje običan zajednički agent vašeg tima i možete ga mijenjati."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> › <strong>Agent Store</strong> i pod <strong>Obezbjeđuje Nessie</strong> pritisnite <strong>Angažuj</strong> na kartici <strong>Direktor prodaje</strong>.",
+      "Na njegovoj stranici prođite <strong>Prvi koraci</strong>: dodajte ga u razgovor projekta, dajte mu ulogu na kanalu u Klijentima, dozvolite mu istraživanje i čitanje zapisa klijenata. Svaki red otvara mjesto na kojem se to podešava.",
+      "Zatim mu dajte spisak u Dokumentima i zadatak, kao u koracima ispod."
+    ],
+    "after": [
+      "Dok Nessie ne objavi prodajnu metodu, kartica kaže da Direktor prodaje još nije dostupan i ne može se angažovati. Više o angažovanju i svakom redu: <hire>Angažujte agenta kojeg obezbjeđuje Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Otvorite <strong>Admin</strong> › <strong>Klijenti</strong> i kanal e-pošte ili broj telefona s kojeg će poruke izlaziti.",
       "Pod <strong>Agenti</strong>, pritisnite <strong>Izaberi agenta</strong> i izaberite ga. Na kanalu e-pošte izaberite <strong>Na zahtjev</strong>: „Čita i priprema nacrte kad se zatraži. Pregledajte e-mail i sami pritisnite Pošalji.“ Na drugim kanalima ista uloga se zove <strong>Pomaže kad se zatraži</strong>.",
       "Pritisnite <strong>Dodaj agenta</strong>. Zadržite svakog agenta koji već odgovara na kanal; ovaj samo pomaže kad se zatraži.",
-      "Na kartici <strong>Pristup</strong> agenta, pretražite alate za <strong>client</strong> i provjerite da su <strong>Pripremi poruke za klijente</strong>, <strong>Pročitaj poruke vraćene agentu</strong> i <strong>Ponovo napiši poruke za klijente</strong> uključeni."
+      "Na kartici <strong>Pristup</strong> agenta, pretražite alate za <strong>client</strong> i provjerite da su <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong> uključeni."
     ],
     "after": [
       "Alati i kanal su dva zasebna koraka. Ako su alati uključeni, ali agent nije na kanalu, nema odakle da priprema poruke.",
@@ -151,7 +165,7 @@
       "Uredite riječi ako želite, zatim je pošaljite, zakažite, ili ostavite osobi koja odgovara na taj kanal."
     ],
     "after": [
-      "Riječi pogrešne? <strong>Vrati agentu…</strong> s napomenom. Agent to čita s <strong>Pročitaj poruke vraćene agentu</strong> i vraća ponovno napisanu verziju označenu s <strong>Ponovo napisano</strong>.",
+      "Riječi pogrešne? <strong>Vrati agentu…</strong> s napomenom. Agent to čita s <strong>Read The Outbox</strong> i vraća ponovno napisanu verziju označenu s <strong>Ponovo napisano</strong>.",
       "Dokazi pogrešni, na primjer pogrešan red ili pogrešna kompanija? Ponovno pisanje mijenja samo predmet, tekst i razlog, ne dokaze. Pritisnite <strong>Preskoči</strong>, recite agentu šta nije bilo u redu, i zamolite ga da pripremi zamjenu kao novi zahtjev, navodeći u razlogu koju poruku zamjenjuje. Stari zahtjev već drži tu adresu i neće je primiti dvaput. Preskočena poruka ostaje pod <strong>Preskočeno</strong>; odložena je, a nije obrisana."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Dobro je znati",
     "items": [
-      "Priprema ništa ne šalje. Samo osoba koja može odgovarati na tom kanalu može slati njegove poruke.",
+      "Priprema ništa ne šalje. Izlazno sanduče može čitati svako u timu, ali njegove poruke može slati samo osoba koja može odgovarati na tom kanalu.",
       "<strong>Provjeri pristup</strong> na kartici <strong>Pristup</strong> agenta jednostavnim riječima kaže čemu može da pristupi i zašto.",
       "Istraživanje agenta radi na njegovom modelu i troši kredite vašeg tima, osim ako se njegov model ne izvršava na vašem računaru: pogledajte <localModels>AI modeli na vašim računarima</localModels>.",
-      "Poruke Izlaznog sandučeta su za po jednu osobu. Da pošaljete istu poruku cijelom spisku, koristite seriju kontaktiranja: pogledajte <outreach>Kontaktiranje i Izlazno sanduče</outreach>."
+      "Poruke Izlaznog sandučeta su za po jednu osobu. Da pošaljete istu poruku cijelom spisku, koristite seriju kontaktiranja: pogledajte <outreach>Kontaktiranje i Izlazno sanduče</outreach>.",
+      "Agent čita Izlazno sanduče svojih kanala u svim spiskovima, uključujući šta je poslano, je li stiglo i je li kupac odgovorio. Njegov planirani rad može čitati i Klijente, pa sedmični pregled ne treba nikoga uz sebe.",
+      "Izlazno sanduče sadrži e-poštu i tekstualne poruke. Prva poruka firmi na Facebooku ili Instagramu umjesto toga odlazi iz preglednika tima, dok ste s agentom u razgovoru projekta. Agent vam pokazuje nalog i tačne riječi te šalje tek kad pristanete. Nessie vas prije slanja ne pita ponovo, zato pročitajte riječi prije nego pristanete. Šalje jednu po jednu poruku, nikad skupno niti po rasporedu. Preglednik tima treba dozvolu vlasnika ili administratora: pogledajte <browsers>Agenti s pregledačima</browsers>."
     ]
   }
 }

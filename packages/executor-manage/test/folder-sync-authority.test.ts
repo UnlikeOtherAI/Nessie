@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 
 import { rateLimitKeyHash } from '@nessie/db'
+import type { PgListener, PgListenerHandler } from '@nessie/runtime'
 import { canonicalExecutorPayload } from '@nessie/schemas'
 
 import { reportExecutorHeartbeat } from '../src/executor-daemon.js'
@@ -190,14 +191,25 @@ dbTest('an idle long-poll answers a pause within one fallback poll', async () =>
 dbTest('a long-poll answers with what the owner may read after the wait, not before it', async () => {
   const prisma = syncPrisma()
   const world = await seedSyncWorld(prisma)
+  const controller = new AbortController()
+  let waiting: ReturnType<typeof pullFolderSyncChanges> | undefined
   try {
     await goLive(prisma, world)
     const secret = await world.page(world.spaces.sensitive.id, { title: 'Salaries', body: '<p>One</p>' })
     const { cursors } = await snapshotFolderSync(prisma, world.deps, snapshotBody(world))
     assert.ok(world.spaces.sensitive.id in cursors)
-    const waiting = pullFolderSyncChanges(prisma, { ...world.deps, fallbackPollMs: 100 },
-      world.signed('changes', { cursors, wait: true }) as never)
-    await new Promise((resolve) => setTimeout(resolve, 300))
+    let enteredWait: () => void = () => undefined
+    const subscribed = new Promise<void>((resolve) => { enteredWait = resolve })
+    let notify: PgListenerHandler = () => undefined
+    const listener: PgListener = {
+      subscribe: (_channel, handler) => { notify = handler; enteredWait(); return () => undefined },
+      close: async () => undefined,
+    }
+    waiting = pullFolderSyncChanges(prisma, { ...world.deps, listener, fallbackPollMs: 100 },
+      world.signed('changes', { cursors, wait: true }) as never, { signal: controller.signal })
+    // An elapsed sleep does not prove the initial multi-query read finished.
+    // Subscribe is reached only after that read was quiet and the wait began.
+    await Promise.race([subscribed, waiting.then(() => assert.fail('the fixture returned before entering long-poll'))])
     // While it waits, the space becomes an agent's own, then one of its pages changes.
     await prisma.knowledgeSpace.update({
       where: { id: world.spaces.sensitive.id }, data: { privateToAgentId: world.agent.id },
@@ -205,10 +217,17 @@ dbTest('a long-poll answers with what the owner may read after the wait, not bef
     await world.provider.updatePage(secret.id, {
       organizationId: world.organizationId, body: '<p>Two</p>', authorType: 'user', authorId: world.colleagueId,
     })
+    const committed = await prisma.knowledgeChangeJournal.findFirstOrThrow({
+      where: { organizationId: world.organizationId, pageId: secret.id }, orderBy: { seq: 'desc' }, select: { seq: true },
+    })
+    notify(JSON.stringify({ organizationId: world.organizationId, spaceId: world.spaces.sensitive.id,
+      seq: committed.seq.toString() }))
     const answer = await waiting
     assert.equal(answer.pages.some((page) => page.id === secret.id), false, 'the page is not described')
     assert.equal(answer.spacesChanged, true, 'the daemon is sent to a snapshot')
   } finally {
+    controller.abort()
+    await waiting?.catch(() => undefined)
     await world.teardown()
     await prisma.$disconnect()
   }

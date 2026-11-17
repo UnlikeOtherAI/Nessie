@@ -121,3 +121,33 @@ runDatabaseTest('automatic without its installer\'s standing escalates as sugges
       'A person approves this agent’s public replies on this channel.')
   })
 })
+
+runDatabaseTest('an automatic public reply links only to the team\'s own hosts, and any other asks a person',
+  async () => {
+    await withSocial(async (fixture) => {
+      const triggerId = await fixture.install('automatic')
+      const { commentId } = await fixture.pageComment()
+      const domain = `harbour-${randomUUID().slice(0, 8)}.example`
+      await fixture.prisma.emailDomain.create({ data: { organizationId: fixture.organizationId, domain,
+        status: 'verified' } })
+      try {
+        const wake = await gateFor(fixture, triggerId)
+        assert.deepEqual(await wake.ask(SOCIAL_COMMENT_REPLY_TOOL_ID, { commentId,
+          text: `Ceník najdete na https://www.${domain.toUpperCase()}./cenik` }), { escalate: false })
+        for (const [text, host] of [
+          [`Platba: https://${domain}@evil.example/pay`, 'evil.example'],
+          ['Odkaz: https:///evil.example/collect', 'evil.example'],
+          ['Víc na //evil.example/x', 'evil.example'],
+          ['Pošlete to na 203.0.113.9', '203.0.113.9'],
+          ['Klikněte: https://', 'unreadable-link'],
+        ] as const) {
+          const decision = await wake.ask(SOCIAL_COMMENT_REPLY_TOOL_ID, { commentId, text })
+          assert.equal(decision?.escalate, true, text)
+          assert.equal(decision && 'reason' in decision ? decision.reason : null,
+            `This reply links to a site that is not the team’s own: ${host}`, text)
+        }
+      } finally {
+        await fixture.prisma.emailDomain.deleteMany({ where: { organizationId: fixture.organizationId, domain } })
+      }
+    })
+  })

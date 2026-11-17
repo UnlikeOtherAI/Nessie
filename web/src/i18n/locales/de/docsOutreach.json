@@ -77,7 +77,9 @@
     ],
     "after": [
       "Nicht richtig? <strong>An Agenten zurücksenden…</strong> bittet um eine Neufassung mit Ihrer Notiz, die auf alle Nachrichten derselben Anfrage angewendet werden kann. <strong>Überspringen</strong> legt eine beiseite; <strong>Erneut prüfen</strong> holt sie zurück.",
-      "Um einen Agenten einzurichten, der eine Liste von Unternehmen recherchiert und für jedes eine Nachricht vorbereitet, siehe <salesAgent>Einen Vertriebsrecherche-Agenten einrichten</salesAgent>."
+      "Um einen Agenten einzurichten, der eine Liste von Unternehmen recherchiert und für jedes eine Nachricht vorbereitet, siehe <salesAgent>Einen Vertriebsrecherche-Agenten einrichten</salesAgent>.",
+      "Jede Person im Team kann die Outbox lesen. Eine Nachricht zu senden verlangt eine Person, die auf ihrem Kanal antwortet.",
+      "Ein Agent auf dem Kanal liest die Outbox ebenfalls, in jeder Liste: was auf Prüfung wartet, was geplant ist, was gesendet und was übersprungen wurde. Bei einer gesendeten Nachricht sieht er, ob sie zugestellt und gelesen wurde und ob der Kunde seitdem geschrieben hat."
     ],
     "figure": {
       "alt": "Die Outbox mit einer Liste vorbereiteter E-Mails zur Prüfung und einer geöffneten daneben: zuerst die E-Mail, dann warum der Agent diese Person gewählt hat.",

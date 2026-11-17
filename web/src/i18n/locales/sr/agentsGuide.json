@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — ponovo gradi i vodi knjige firme iz njenih stvarnih zapisa, kao nacrte ili u potpunosti.",
       "<strong>Dizajner wireframe-ova</strong> — menja klikabilne wireframe-ove.",
       "<strong>App Release Agent</strong> — Preuzima postojeći postupak objavljivanja aplikacija ili pomaže da se uspostavi novi. Otvorite razgovor sa liste ugrađenih agenata. Pri prvom korišćenju izaberite samostalne ispravke ili svoje konačno odobrenje. Povežite potrebne naloge i računare. Agent proverava beleške izdanja, snimke ekrana, opise i API kompatibilnost i poštuje dogovoreni raspored i dozvole objavljivanja. Nakon isteka pristupa može biti potrebna ponovna prijava."
-    ]
+    ],
+    "hire": "<strong>Agenti za zapošljavanje</strong> imaju i policu <strong>Obezbeđuje Nessie</strong> sa agentima koje vaš tim može da angažuje, na primer <strong>Direktora prodaje</strong>. Angažovani agent nije ugrađen: pridružuje se vašem timu kao običan deljeni agent koga možete da menjate. Pogledajte <hire>Angažujte agenta koga obezbeđuje Nessie</hire>."
   },
   "designer": {
     "title": "Zaposlite agenta uz HR direktora",
@@ -54,24 +55,37 @@
     ],
     "note": "Ugrađeni alati su uključeni dok ih ne isključite; povezane aplikacije i zaštićeni alati su isključeni."
   },
-  "hireFromStore": {
-    "title": "Zaposlite gotovog agenta",
-    "intro": "Odeljak Agenti za zapošljavanje sadrži gotove agente koje su objavili timovi. Zapošljavanje takvog agenta je brže nego opisivanje posla od nule.",
+  "hire": {
+    "title": "Angažujte agenta koga obezbeđuje Nessie",
+    "intro": "Nessie obezbeđuje agente napravljene za jedan posao. Prvi je <strong>Direktor prodaje</strong>: traži posao za firmu i pomaže da ga dobije, prema Nessie-jevoj prodajnoj metodi. Angažovanjem se dodaje vašem timu kao deljeni agent koga vi posedujete. Njegova uputstva, model i alate menjate kao i kod agenta koga ste sami napravili.",
     "steps": [
-      "Otvorite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agenti za zapošljavanje</strong> i pronađite agenta koji odgovara poslu.",
-      "Otvorite ga i pročitajte šta radi. <strong>Šta uključuje</strong> navodi njegova uputstva, dokumente i rasporede, a <strong>Šta će tražiti</strong> pristup i aplikacije koje mu još trebaju.",
-      "Pritisnite <strong>Zaposli me</strong>.",
-      "Izaberite za koga radi: <strong>Samo ja</strong> ili <strong>Ceo tim</strong>. To se ne može promeniti nakon zapošljavanja.",
-      "Izaberite njegov <strong>Model</strong> i ponovo pritisnite <strong>Zaposli</strong>."
+      "Menjačem timova izaberite tim za koji će agent da radi.",
+      "Otvorite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agenti za zapošljavanje</strong>. Karticu prikazuje i pretraga „prodaja“ tamo.",
+      "Na kartici <strong>Direktor prodaje</strong> pritisnite <strong>Angažuj</strong>. Otvara se stranica agenta sa listom <strong>Prvi koraci</strong> na kartici <strong>O agentu</strong>.",
+      "Prođite listu. Svaki red otvara mesto na kome se taj korak podešava."
     ],
-    "result": "Agent stiže kao vaša sopstvena kopija, bez istorije i sa isključenim rasporedima. Možda će mu i dalje trebati pristup ili povezana aplikacija; njegova stranica prikazuje šta nedostaje.",
-    "headOfHr": "Možete i da kažete HR direktoru šta vam treba. On može da pretraži odeljak Agenti za zapošljavanje i zaposli agenta za vas u razgovoru."
+    "doorway": "Možete da počnete i sa kanala u Klijentima. Kada na kanalu niko ne priprema nacrte niti odgovara, izbornik agenata nudi <strong>Ili angažujte Direktora prodaje koga obezbeđuje Nessie</strong>, kao i korak <strong>Ko odgovara</strong> u razgovoru na sajtu. Nakon angažovanja vraćate se na kanal sa izabranim Direktorom prodaje. Izaberite njegovu ulogu i pritisnite <strong>Dodaj agenta</strong>.",
+    "rowsIntro": "Šta znači svaki red liste <strong>Prvi koraci</strong>:",
+    "rows": [
+      "<strong>Dodajte ga u razgovor projekta da mu tim može da zadaje posao</strong> — vaš tim zadaje Direktoru prodaje posao u razgovoru projekta. Tamo ga dodaje vlasnik ili administrator organizacije.",
+      "<strong>Dajte mu ulogu na kanalu u Klijentima</strong> — sa ulogom na kanalu čita taj kanal, a sa ulogom koja priprema nacrte ili odgovara, tamo odgovara kupcima. Ulogu dodeljuje menadžer kanala. Kada red kaže da ulogu treba obnoviti, otvorite kanal i obnovite je.",
+      "<strong>Dozvolite mu istraživanje</strong> — omogućava mu istraživanje firmi i tržišta. Dozvoljava ga vlasnik ili administrator organizacije na stranici usluge za istraživanje. Kada istraživanje nije uključeno za tim, red kaže da ga prvo treba uključiti.",
+      "<strong>Povežite zapise klijenata vašeg tima</strong> — tim bira gde se čuvaju njegovi zapisi klijenata. Prikazuje se dok se taj izbor ne napravi.",
+      "<strong>Dozvolite ovom agentu da čita zapise klijenata</strong> — uključuje alat koji čita zapise klijenata. To radi vlasnik ili administrator organizacije; red otvara prekidač u Pristupu agenta."
+    ],
+    "rowsAfter": "Red koji sami ne možete da izvršite kaže ko može, i nema vezu. Kada je svaki red gotov, listu zamenjuje jedan red: <strong>Spremno.</strong> <strong>Otvorite njegov razgovor projekta da mu zadate posao.</strong>",
+    "notes": [
+      "Dok Nessie ne objavi prodajnu metodu po kojoj Direktor prodaje radi, njegova kartica kaže <strong>Direktor prodaje još nije dostupan. Nessie prvo mora da objavi njegovu prodajnu metodu.</strong> Do tada ga nije moguće angažovati.",
+      "Tim ima jednog Direktora prodaje. Kada je angažovan, kartica kaže <strong>U ovom timu</strong> i otvara ga. Ako drugi agent u timu već ima njegovo ime, preimenujte ga i angažujte ponovo.",
+      "Angažovanje ne uključuje nijedan zaštićeni alat. Istraživanje, zapise klijenata, pregledač i ostalo dodeljuju oni koji ih uvek dodeljuju.",
+      "Prodajnu metodu čita na početku svakog zadatka. Ako je metoda povučena, ne može da započne nijedan zadatak dok se ponovo ne objavi."
+    ]
   },
   "page": {
     "title": "Stranica agenta",
     "intro": "Sve o jednom agentu nalazi se na njegovoj stranici, u šest kartica. Osoba koja upravlja agentom menja ga na licu mesta, a svaka izmena se čuva čim je napravite; svako drugi vidi iste kartice samo za čitanje.",
     "items": [
-      "<strong>O agentu</strong> — šta zahteva pažnju, njegovo ime i kratak opis, njegova uputstva, njegov model i gde radi.",
+      "<strong>O agentu</strong> — šta zahteva pažnju, njegovo ime i kratak opis, njegova uputstva, njegov model i gde radi. Agent angažovan sa police <strong>Obezbeđuje Nessie</strong> ovde prikazuje i <strong>Prvi koraci</strong>.",
       "<strong>Veštine</strong> — veštine koje usmeravaju kako radi.",
       "<strong>Liste obaveza</strong> — višekratne liste kroz koje radi redom, kada su liste obaveza uključene.",
       "<strong>Podagenti</strong> — specijalisti kojima može da predaje posao.",
@@ -93,6 +107,15 @@
       "Držite tajne van uputstava i dokumenata: svako ko može da čita agentove dokumente može da ih pročita."
     ]
   },
+  "skills": {
+    "title": "Dajte mu veštine",
+    "intro": "Veština je objavljen skup uputstava za jednu vrstu posla, na primer Nessie-jeva prodajna metoda. Kartica agenta <strong>Veštine</strong> navodi veštine koje sme da koristi, svaku sa dva prekidača.",
+    "items": [
+      "<strong>… može ovo da koristi</strong>, sa imenom agenta — agent zna da veština postoji i otvara je kada je zadatak treba.",
+      "<strong>Pročitaj je na početku svakog zadatka</strong> — agent na početku svakog zadatka dobija glavnu stranicu veštine. Veština može imati još stranica. Agentu su poznati njihovi nazivi i čita stranicu samo kada je zadatak treba."
+    ],
+    "note": "Veština koja se čita na početku svakog zadatka zato treba da ima na glavnoj stranici ono što treba svaki zadatak. Ako je veština podešena za čitanje na početku svakog zadatka povučena, agent ne može da započne nijedan zadatak dok se ponovo ne objavi."
+  },
   "access": {
     "title": "Izaberite šta sme da koristi",
     "intro": "Otvorite karticu <strong>Napredno</strong> agenta i izaberite <strong>Pristup</strong>. Svaki prekidač se čuva čim ga pritisnete, a prekidač odeljka uključuje ili isključuje ceo odeljak.",
@@ -102,7 +125,8 @@
       "<strong>Сесије програмирања</strong> — засебне дозволе за читање и управљање сесијама. Укључивање дозволе не чини неподржану радњу доступном.",
       "<strong>Pregledač u oblaku</strong> — dozvoljava agentu da koristi sajtove u pregledaču tima. Vlasnik ili administrator organizacije ga uključuje. Pogledajte <browsers>agente sa pregledačima</browsers>.",
       "<strong>Imejl</strong> — daje agentu sopstvenu imejl adresu.",
-      "<strong>Računari, aplikacije i istraživanje</strong> — na kojim računarima sme da radi bira se na kartici <strong>Agenti</strong> svakog računara, koje povezane aplikacije na <strong>Agenti sa pristupom</strong> svake aplikacije, a istraživanje na stranici usluge za istraživanje. Svaki red vodi do tog mesta."
+      "<strong>Računari, aplikacije i istraživanje</strong> — na kojim računarima sme da radi bira se na kartici <strong>Agenti</strong> svakog računara, koje povezane aplikacije na <strong>Agenti sa pristupom</strong> svake aplikacije, a istraživanje na stranici usluge za istraživanje. Svaki red vodi do tog mesta.",
+      "<strong>Kanali u Klijentima</strong> — svaki kanal u Klijentima na kome je agent u ovom timu: njegova vrsta, uloga agenta na njemu, ima li agent uputstva za njega, a kod razgovora na sajtu fascikle iz kojih odgovara i današnji automatski odgovori. Svaki red otvara stranicu kanala, gde se menjaju uloga i uputstva. Odeljak takođe kaže: „Kada odgovara posetiocima sajta, ovaj agent može da koristi samo izabrane fascikle sa odgovorima i alate za odgovaranje kupcima.“"
     ],
     "check": "<strong>Proveri pristup</strong> jednostavnim rečima objašnjava čemu agent može da dođe i zašto.",
     "protected": "Pregledač u oblaku, projekti i drugi zaštićeni alati dodeljuju se od strane vlasnika ili administratora organizacije.",
@@ -236,7 +260,7 @@
   "words": {
     "title": "Šta znače reči",
     "items": [
-      "<strong>Obezbeđuje Nessie</strong> — ugrađeni agent. Možete čitati njegovu stranicu, ali se njegovo podešavanje menja samo kada se Nessie ažurira.",
+      "<strong>Obezbeđuje Nessie</strong> — na agentu: ugrađeni agent. Možete čitati njegovu stranicu, ali se njegovo podešavanje menja samo kada se Nessie ažurira. U Agentima za zapošljavanje: polica agenata koje vaš tim može da angažuje i koji tada postaju agenti vašeg tima.",
       "<strong>Privatan</strong> / <strong>Deljen</strong> — ko može da vidi i koristi agenta.",
       "<strong>U vašem vlasništvu</strong> / <strong>U vlasništvu tima</strong> — ko ga može menjati.",
       "<strong>Pomoćnik</strong> — privremeni agent koga je drugi agent pokrenuo za deo svog posla.",
@@ -251,5 +275,18 @@
       "Svaki imejl koji agent napiše čeka da osoba pritisne <strong>Pošalji</strong>.",
       "Da razgovarate s agentima, usmeravate njihov rad i odgovarate na ono što pitaju, pogledajte <conversations>rad sa agentom</conversations>."
     ]
+  },
+  "hireFromStore": {
+    "title": "Zaposlite gotovog agenta",
+    "intro": "Odeljak Agenti za zapošljavanje sadrži gotove agente koje su objavili timovi. Zapošljavanje takvog agenta je brže nego opisivanje posla od nule.",
+    "steps": [
+      "Otvorite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agenti za zapošljavanje</strong> i pronađite agenta koji odgovara poslu.",
+      "Otvorite ga i pročitajte šta radi. <strong>Šta uključuje</strong> navodi njegova uputstva, dokumente i rasporede, a <strong>Šta će tražiti</strong> pristup i aplikacije koje mu još trebaju.",
+      "Pritisnite <strong>Zaposli me</strong>.",
+      "Izaberite za koga radi: <strong>Samo ja</strong> ili <strong>Ceo tim</strong>. To se ne može promeniti nakon zapošljavanja.",
+      "Izaberite njegov <strong>Model</strong> i ponovo pritisnite <strong>Zaposli</strong>."
+    ],
+    "result": "Agent stiže kao vaša sopstvena kopija, bez istorije i sa isključenim rasporedima. Možda će mu i dalje trebati pristup ili povezana aplikacija; njegova stranica prikazuje šta nedostaje.",
+    "headOfHr": "Možete i da kažete HR direktoru šta vam treba. On može da pretraži odeljak Agenti za zapošljavanje i zaposli agenta za vas u razgovoru."
   }
 }

@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — reconstruye y mantiene los libros de una empresa a partir de sus registros reales, como borradores o por completo.",
       "<strong>Diseñador de wireframes</strong> — edita wireframes interactivos.",
       "<strong>Agente de publicación de aplicaciones</strong> — Asume un proceso existente de publicación de aplicaciones o ayuda a crear uno. Abra su conversación en la lista de agentes integrados. Al empezar, elija correcciones autónomas o su aprobación final. Conecte las cuentas y los equipos necesarios. El agente revisa las notas de versión, capturas, descripciones y compatibilidad de la API y respeta el calendario y los permisos acordados. Puede ser necesario volver a iniciar sesión si caduca el acceso."
-    ]
+    ],
+    "hire": "En <strong>Agentes para contratar</strong> también hay un estante <strong>De Nessie</strong> con agentes que tu equipo puede contratar, como el <strong>Director de ventas</strong>. Un agente contratado no es integrado: se une a tu equipo como un agente compartido normal que puedes cambiar. Consulta <hire>Contratar un agente que ofrece Nessie</hire>."
   },
   "designer": {
     "title": "Contratar un agente con el Responsable de RR. HH.",
@@ -54,24 +55,37 @@
     ],
     "note": "Las herramientas integradas están activas salvo que las desactives; las aplicaciones conectadas y las herramientas protegidas están desactivadas."
   },
-  "hireFromStore": {
-    "title": "Contratar un agente ya preparado",
-    "intro": "Agentes para contratar reúne agentes ya preparados que han publicado otros equipos. Contratar uno es más rápido que describir el trabajo desde cero.",
+  "hire": {
+    "title": "Contratar un agente que ofrece Nessie",
+    "intro": "Nessie ofrece agentes hechos para un solo trabajo. El primero es el <strong>Director de ventas</strong>: busca trabajo para la empresa y ayuda a conseguirlo, siguiendo el método de ventas de Nessie. Al contratarlo se añade a tu equipo como un agente compartido del que eres responsable. Cambias sus instrucciones, su modelo y sus herramientas igual que los de cualquier agente que hayas creado.",
     "steps": [
-      "Abre <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Agentes para contratar</strong> y busca un agente que encaje con el trabajo.",
-      "Ábrelo para ver qué hace. <strong>Qué incluye</strong> enumera sus instrucciones, documentos y programaciones, y <strong>Qué pedirá</strong> enumera el acceso y las aplicaciones que aún necesita.",
-      "Pulsa <strong>Contrátame</strong>.",
-      "Elige para quién trabaja: <strong>Solo para mí</strong> o <strong>Para todo el equipo</strong>. No se puede cambiar después de contratarlo.",
-      "Elige su <strong>Modelo</strong> y pulsa <strong>Contratar</strong>."
+      "Usa el selector de equipo para elegir el equipo para el que trabajará el agente.",
+      "Abre <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Agentes para contratar</strong>. Si buscas «sales» allí, también aparece la tarjeta.",
+      "En la tarjeta del <strong>Director de ventas</strong>, pulsa <strong>Contratar</strong>. Se abre la página del agente, con una lista <strong>Primeros pasos</strong> en su pestaña <strong>Acerca de</strong>.",
+      "Recorre la lista. Cada fila abre el lugar donde se configura ese paso."
     ],
-    "result": "El agente llega como una copia propia, sin historial y con sus programaciones desactivadas. Puede que aún necesite acceso o una aplicación conectada; su página muestra lo que falta.",
-    "headOfHr": "También puedes decirle al Responsable de RR. HH. lo que necesitas. Puede buscar en Agentes para contratar y contratar un agente por ti, en la propia conversación."
+    "doorway": "También puedes empezar desde un canal de Clientes. Cuando nadie en un canal redacta ni responde, su selector de agente ofrece <strong>O contrata al director de ventas de Nessie</strong>, igual que el paso <strong>Quién responde</strong> de un chat web. Tras contratarlo, vuelves al canal con el Director de ventas elegido. Elige su rol y pulsa <strong>Añadir agente</strong>.",
+    "rowsIntro": "Qué significa cada fila de <strong>Primeros pasos</strong>:",
+    "rows": [
+      "<strong>Añádelo a la conversación de un proyecto para que el equipo pueda darle trabajo</strong> — tu equipo da trabajo al Director de ventas en la conversación de un proyecto. Un propietario o administrador de la organización lo añade allí.",
+      "<strong>Dale un rol en un canal de Clientes</strong> — con un rol en un canal, lee ese canal; con un rol que redacta o responde, atiende allí a los clientes. Lo da un gestor del canal. Cuando la fila dice que el rol tiene que renovarse, abre el canal y renuévalo.",
+      "<strong>Permítele hacer investigaciones</strong> — le permite investigar empresas y mercados. Un propietario o administrador de la organización lo permite en la página del servicio de investigación. Si la investigación no está activada para el equipo, la fila dice que la actives primero.",
+      "<strong>Conecta los registros de clientes de tu equipo</strong> — el equipo elige dónde se guardan sus registros de clientes. Se muestra hasta que se hace esa elección.",
+      "<strong>Permite a este agente leer los registros de clientes</strong> — activa la herramienta que lee los registros de clientes. Lo hace un propietario o administrador de la organización; la fila abre el interruptor en el Acceso del agente."
+    ],
+    "rowsAfter": "Una fila que no puedes hacer tú dice quién puede, y no tiene enlace. Cuando todas las filas están hechas, la lista se sustituye por una línea: <strong>Listo.</strong> <strong>Abre la conversación de su proyecto para darle trabajo.</strong>",
+    "notes": [
+      "Hasta que Nessie publique el método de ventas con el que trabaja el Director de ventas, su tarjeta dice <strong>El Director de ventas aún no está disponible. Nessie tiene que publicar su método de ventas.</strong> Hasta entonces no se puede contratar.",
+      "Un equipo tiene un solo Director de ventas. Una vez contratado, la tarjeta dice <strong>En este equipo</strong> y lo abre. Si otro agente del equipo ya tiene su nombre, cambia el nombre de ese agente y vuelve a contratar.",
+      "Contratarlo no activa ninguna herramienta protegida. La investigación, los registros de clientes, un navegador y lo demás lo conceden las personas que siempre lo conceden.",
+      "Lee su método de ventas al empezar cada tarea. Si se retira el método, no puede empezar ninguna tarea hasta que se vuelva a publicar."
+    ]
   },
   "page": {
     "title": "La página del agente",
     "intro": "Todo lo relativo a un agente está en su página, en seis pestañas. Quien gestiona el agente edita directamente en ella, y cada cambio se guarda al hacerlo; los demás ven las mismas pestañas en modo de solo lectura.",
     "items": [
-      "<strong>Acerca de</strong> — todo lo que requiere atención, su nombre y descripción breve, sus instrucciones, su modelo y dónde trabaja.",
+      "<strong>Acerca de</strong> — todo lo que requiere atención, su nombre y descripción breve, sus instrucciones, su modelo y dónde trabaja. Un agente contratado desde <strong>De Nessie</strong> también muestra aquí <strong>Primeros pasos</strong>.",
       "<strong>Habilidades</strong> — las habilidades que guían su forma de trabajar.",
       "<strong>Tareas pendientes</strong> — listas de comprobación reutilizables que recorre, cuando las tareas pendientes están activadas.",
       "<strong>Subagentes</strong> — los especialistas a los que puede delegar trabajo.",
@@ -93,6 +107,15 @@
       "No incluyas secretos en las instrucciones ni en los documentos: cualquiera que pueda leer los documentos del agente podrá verlos."
     ]
   },
+  "skills": {
+    "title": "Dale habilidades",
+    "intro": "Una habilidad es un conjunto de instrucciones publicado para un tipo de trabajo, como el método de ventas de Nessie. La pestaña <strong>Habilidades</strong> del agente lista las habilidades que puede usar, cada una con dos interruptores.",
+    "items": [
+      "<strong>… puede usarla</strong>, con el nombre del agente — el agente sabe que la habilidad existe y la abre cuando una tarea la necesita.",
+      "<strong>Leerla al empezar cada tarea</strong> — el agente recibe la página principal de la habilidad al empezar cada tarea. Una habilidad puede tener más páginas. Se le dicen sus nombres y solo lee una página cuando la tarea la necesita."
+    ],
+    "note": "Por eso, una habilidad que se lee al empezar cada tarea debe reunir en su página principal lo que necesita cada tarea. Si se retira una habilidad configurada para leerse al empezar cada tarea, el agente no puede empezar ninguna tarea hasta que se vuelva a publicar."
+  },
   "access": {
     "title": "Elige lo que puede usar",
     "intro": "Abre la pestaña <strong>Avanzado</strong> del agente y elige <strong>Acceso</strong>. Cada interruptor se guarda al pulsarlo, y el interruptor de una sección activa o desactiva toda la sección.",
@@ -102,7 +125,8 @@
       "<strong>Sesiones de programación</strong> — permisos separados para leer y controlar sesiones. Activar un permiso no hace que una operación no compatible esté disponible.",
       "<strong>Navegador en la nube</strong> — permite al agente usar sitios web en el navegador del equipo. Un propietario o administrador de la organización lo activa. Consulta <browsers>agentes con navegadores</browsers>.",
       "<strong>Correo</strong> — da al agente una dirección de correo propia.",
-      "<strong>Ordenadores, aplicaciones e investigación</strong> — los ordenadores en los que puede trabajar se eligen en la pestaña <strong>Agentes</strong> de cada ordenador; las aplicaciones conectadas, en <strong>Agentes con acceso</strong> de cada aplicación; y la investigación, en la página del servicio de investigación. Cada línea enlaza allí."
+      "<strong>Ordenadores, aplicaciones e investigación</strong> — los ordenadores en los que puede trabajar se eligen en la pestaña <strong>Agentes</strong> de cada ordenador; las aplicaciones conectadas, en <strong>Agentes con acceso</strong> de cada aplicación; y la investigación, en la página del servicio de investigación. Cada línea enlaza allí.",
+      "<strong>Canales de Clientes</strong> — todos los canales de Clientes en los que está el agente en este equipo: su tipo, el rol del agente allí, si el agente tiene instrucciones para él y, en un chat web, las carpetas desde las que responde y las respuestas automáticas de hoy. Cada fila abre la página del canal, donde se cambian el rol y las instrucciones. La sección también dice: «Cuando responde a visitantes del sitio web, este agente solo puede usar las carpetas de respuestas elegidas y las herramientas para responder a clientes.»"
     ],
     "check": "<strong>Comprobar acceso</strong> explica con palabras sencillas a qué puede llegar el agente y por qué.",
     "protected": "El navegador en la nube, los proyectos y otras herramientas protegidas los concede un propietario o administrador de la organización.",
@@ -236,7 +260,7 @@
   "words": {
     "title": "Qué significan las palabras",
     "items": [
-      "<strong>Proporcionado por Nessie</strong> — un agente integrado. Puedes leer su página, pero su configuración solo cambia cuando Nessie se actualiza.",
+      "<strong>Proporcionado por Nessie</strong> — en un agente: un agente integrado. Puedes leer su página, pero su configuración solo cambia cuando Nessie se actualiza. En Agentes para contratar: el estante de agentes que tu equipo puede contratar y que pasan a ser del equipo.",
       "<strong>Privado</strong> / <strong>Compartido</strong> — quién puede ver y usar el agente.",
       "<strong>Propiedad tuya</strong> / <strong>Propiedad del equipo</strong> — quién puede cambiarlo.",
       "<strong>Ayudante</strong> — un agente temporal que otro agente inició para parte de su trabajo.",
@@ -251,5 +275,18 @@
       "Cada correo que escribe un agente espera a que una persona pulse <strong>Enviar</strong>.",
       "Para hablar con los agentes, dirigir su trabajo y responder a lo que te pidan, consulta <conversations>trabajar con un agente</conversations>."
     ]
+  },
+  "hireFromStore": {
+    "title": "Contratar un agente ya preparado",
+    "intro": "Agentes para contratar reúne agentes ya preparados que han publicado otros equipos. Contratar uno es más rápido que describir el trabajo desde cero.",
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Agentes para contratar</strong> y busca un agente que encaje con el trabajo.",
+      "Ábrelo para ver qué hace. <strong>Qué incluye</strong> enumera sus instrucciones, documentos y programaciones, y <strong>Qué pedirá</strong> enumera el acceso y las aplicaciones que aún necesita.",
+      "Pulsa <strong>Contrátame</strong>.",
+      "Elige para quién trabaja: <strong>Solo para mí</strong> o <strong>Para todo el equipo</strong>. No se puede cambiar después de contratarlo.",
+      "Elige su <strong>Modelo</strong> y pulsa <strong>Contratar</strong>."
+    ],
+    "result": "El agente llega como una copia propia, sin historial y con sus programaciones desactivadas. Puede que aún necesite acceso o una aplicación conectada; su página muestra lo que falta.",
+    "headOfHr": "También puedes decirle al Responsable de RR. HH. lo que necesitas. Puede buscar en Agentes para contratar y contratar un agente por ti, en la propia conversación."
   }
 }

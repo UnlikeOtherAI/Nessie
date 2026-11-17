@@ -16,5 +16,8 @@
   "forgetMessage": "Delete this computer's protected local Ollama key and cached local state. This does not revoke the server relationship; revoke it separately in Nessie when you are online.",
   "forgetAction": "Delete local state",
   "forgetCancelled": "Deleting local Ollama state was canceled.",
-  "documentUntitled": "Document"
+  "documentUntitled": "Document",
+  "tools": "Tools",
+  "dictation": "Dictation",
+  "dictationOpenFailed": "Could not open Nessie Dictation. Try again from the Nessie menu."
 }

@@ -3,7 +3,7 @@ import { approvalVisibilityWhere } from './approval-visibility.js'
 import { prepareApprovalEffectActor } from './approval-effect-authority.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, isAdminRole } from '@nessie/schemas'
-import { settleCommsServiceApprovalDeclined } from '@nessie/team-admin'
+import { settleCommsRecordApprovalDeclined, settleCommsServiceApprovalDeclined } from '@nessie/team-admin'
 import { runApprovalEffect, approvalResumeEffect, deepCrmApprovalPresser,
   type ApprovalEffectServices } from './approval-effects.js'
 import { resumeDeepCrmRunFromApproval, terminalizeRejectedToolApproval } from './approval-resume.js'
@@ -59,6 +59,10 @@ export const deliverApprovalEffect = async (
       note = await prisma.$transaction((tx) => settleCommsServiceApprovalDeclined(tx, { approvalRequestId: approval.id,
         reason: 'cancelled', actor: { actorType: 'user', actorId: actorContext.actor.actorId } }))
         ? 'customer request cancelled' : 'customer request no longer waiting'
+    } else if (approval.action === APPROVAL_ACTIONS.clientsRecordApply) {
+      // Cancel on a customer run's stage or next step: the entry ends declined; replies were never paused for it.
+      note = await prisma.$transaction((tx) => settleCommsRecordApprovalDeclined(tx, { approvalRequestId: approval.id,
+        reason: 'cancelled' })) ? 'customer record entry declined' : 'customer record entry no longer waiting'
     } else if (approval.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
       const effect = approvalResumeEffect(await resumeDeepCrmRunFromApproval(prisma, approval.id,
         deepCrmApprovalPresser(actorContext), humanAuthority))

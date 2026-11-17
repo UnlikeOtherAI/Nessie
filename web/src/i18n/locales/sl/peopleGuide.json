@@ -1,0 +1,80 @@
+{
+  "intro": "Osebe prikazujejo, kdo je v ekipi, v kateri delate. Od tam povabite novo osebo in spremljate povabila, ki še čakajo. Lastniki in skrbniki organizacije tukaj upravljajo tudi vse osebe v organizaciji.",
+  "sections": {
+    "where": {
+      "title": "Kje to najti",
+      "items": [
+        "<strong>Admin</strong> v levi vrstici → <strong>Osebe</strong>.",
+        "<strong>Admin</strong> → <strong>Pregled</strong>: ko povabila čakajo, njihova vrstica odpre Osebe na <strong>Čakajoča povabila</strong>."
+      ],
+      "after": [
+        "Stran vedno prikazuje ekipo, v kateri delate. Če želite videti osebe druge ekipe, preklopite nanjo s preklopnikom ekip in znova odprite Osebe."
+      ]
+    },
+    "team": {
+      "title": "Poglejte, kdo je v vaši ekipi",
+      "text": [
+        "<strong>Člani</strong> prikazujejo vse v ekipi z njihovim e-poštnim naslovom in vlogo v ekipi."
+      ],
+      "steps": [
+        "Pritisnite osebo, da jo odprete.",
+        "Spremenite njeno <strong>Vlogo</strong> ali pritisnite <strong>Odstrani iz ekipe</strong>. Oseba zapusti samo to ekipo; njene druge ekipe ostanejo nespremenjene."
+      ],
+      "after": [
+        "Te kontrole vidite samo, če smete spreminjati člane ekipe."
+      ]
+    },
+    "invite": {
+      "title": "Povabite nekoga",
+      "steps": [
+        "Pritisnite <strong>Povabi osebe</strong>.",
+        "Izberite <strong>Iz vaše organizacije</strong> in poiščite ime ali izberite <strong>Povabi po e-pošti</strong> in vnesite naslov.",
+        "Izberite osebo ali pritisnite <strong>Pošlji povabilo</strong>. Oseba, ki je že v vaši organizaciji, se ekipi pridruži takoj. Nova oseba prejme e-sporočilo s povezavo za pridružitev."
+      ],
+      "after": [
+        "Povabilo ostane na <strong>Čakajoča povabila</strong>, dokler ga nekdo ne sprejme. Odprite ga tam, če želite pritisniti <strong>Pošlji znova</strong> ali <strong>Prekliči povabilo</strong>.",
+        "Nova oseba potrebuje plačano mesto. Glejte <billing>Mesta in povabila</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Upravljajte vse osebe v organizaciji",
+      "text": [
+        "Lastniki in skrbniki organizacije dobijo še en zavihek, <strong>Vsi v organizaciji</strong>. Prikazuje vsako osebo z njeno vlogo v organizaciji in ekipami, v katerih je."
+      ],
+      "steps": [
+        "Odprite <strong>Vsi v organizaciji</strong> in pritisnite osebo.",
+        "Spremenite njeno <strong>Vlogo v organizaciji</strong> ali izberite njene ekipe pod <strong>Dostop do ekip</strong>.",
+        "Pritisnite <strong>Deaktiviraj v organizaciji</strong>, da začasno ustavite njen dostop do vseh ekip. Pozneje jo lahko znova aktivirate."
+      ],
+      "after": [
+        "Za lastnike in skrbnike <strong>Čakajoča povabila</strong> prikazujejo povabila vseh ekip v organizaciji, vsakega z imenom njegove ekipe."
+      ]
+    },
+    "inactive": {
+      "title": "Pokaži neaktivne osebe",
+      "text": [
+        "Osebe, ki imajo začasno ustavljen dostop, so skrite na seznamih. Če jih želite videti, vklopite <strong>Pokaži neaktivne</strong> na koncu vrstice zavihkov, na <strong>Člani</strong> ali <strong>Vsi v organizaciji</strong>. Seznam nato prikaže deaktivirane osebe namesto aktivnih.",
+        "Če želite komu vrniti dostop, lastnik ali skrbnik vklopi stikalo, odpre osebo na <strong>Vsi v organizaciji</strong> in pritisne <strong>Ponovno aktiviraj v organizaciji</strong>."
+      ]
+    },
+    "words": {
+      "title": "Kaj pomenijo besede",
+      "items": [
+        "<strong>Člani</strong> — osebe v ekipi, v kateri delate.",
+        "<strong>Čakajoča povabila</strong> — povabila, ki jih še nihče ni sprejel.",
+        "<strong>Vsi v organizaciji</strong> — vsaka oseba v vseh ekipah. Samo lastniki in skrbniki.",
+        "<strong>Pokaži neaktivne</strong> — prikaže deaktivirane osebe namesto aktivnih.",
+        "<strong>Deaktiviran</strong> — oseba ne more uporabljati nobene ekipe v organizaciji, dokler je ne znova aktivirate.",
+        "<strong>Lastnik</strong>, <strong>Skrbnik</strong>, <strong>Član</strong>, <strong>Bralec</strong> — vloga osebe, v ekipi ali v organizaciji."
+      ]
+    },
+    "good": {
+      "title": "Dobro je vedeti",
+      "items": [
+        "Ekipe so ločene. Osebe prikazujejo eno ekipo naenkrat, celotno organizacijo pa vidijo samo lastniki in skrbniki.",
+        "Odstranitev osebe iz ekipe je ne odstrani iz organizacije.",
+        "Lastnika organizacije ni mogoče deaktivirati."
+      ]
+    }
+  }
+}

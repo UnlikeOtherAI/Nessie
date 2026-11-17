@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { OUTBOX_LIMITS, OutboxEvidenceSchema, OutboxFindingSchema } from './outbox.js'
+import { OUTBOX_LIMITS, OutboxEvidenceSchema, OutboxFindingSchema, OutboxViewSchema } from './outbox.js'
 
 /**
  * The agent tools that fill and refill the Outbox
@@ -61,9 +61,24 @@ export const ClientsMessageReviseInputSchema = z.object({
 }).strict()
 export type ClientsMessageReviseInput = z.infer<typeof ClientsMessageReviseInputSchema>
 
+/** The most items one agent read returns. */
+export const CLIENTS_OUTBOX_READ_MAX = 100
+
+/**
+ * What an agent reads of the Outbox: one list, on the channels it was added
+ * to and the requests it made, optionally one request's or one
+ * conversation's, inside a window on the list's own time.
+ */
 export const ClientsOutboxReadInputSchema = z.object({
-  /** One request; otherwise every request of this agent with messages sent back to it. */
+  /** The list; messages sent back to the agent by default. */
+  view: OutboxViewSchema.optional(),
   requestId: z.string().uuid().optional(),
+  conversationId: z.string().uuid().optional(),
+  since: z.string().datetime({ offset: true }).optional(),
+  until: z.string().datetime({ offset: true }).optional(),
+  /** The `nextCursor` a previous read of the same list returned. */
+  cursor: z.string().max(200).optional(),
+  limit: z.number().int().min(1).max(CLIENTS_OUTBOX_READ_MAX).optional(),
 }).strict()
 export type ClientsOutboxReadInput = z.infer<typeof ClientsOutboxReadInputSchema>
 

@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — z reálných záznamů firmy znovu sestavuje a průběžně vede její účetnictví, jako koncepty nebo v plném rozsahu.",
       "<strong>Wireframe Designer</strong> — upravuje klikatelné wireframy.",
       "<strong>Agent pro vydávání aplikací</strong> — Převezme stávající postup vydávání aplikací nebo pomůže vytvořit nový. Otevřete jeho konverzaci v seznamu vestavěných agentů. Při prvním použití zvolte samostatné opravy, nebo své konečné schválení. Připojte potřebné účty a počítače. Agent kontroluje poznámky k vydání, snímky obrazovky, popisy a kompatibilitu API a dodržuje dohodnutý plán a oprávnění k publikování. Po vypršení přístupu může být nutné znovu se přihlásit."
-    ]
+    ],
+    "hire": "V <strong>Agentech k najmutí</strong> je také police <strong>Od Nessie</strong> s agenty, které může váš tým najmout, například <strong>Obchodního ředitele</strong>. Najatý agent není vestavěný: připojí se k vašemu týmu jako běžný sdílený agent, kterého můžete měnit. Viz <hire>Najměte agenta od Nessie</hire>."
   },
   "designer": {
     "title": "Najměte agenta s Vedoucí HR",
@@ -54,24 +55,37 @@
     ],
     "note": "Vestavěné nástroje jsou zapnuté, dokud je nevypnete; připojené aplikace a chráněné nástroje jsou vypnuté."
   },
-  "hireFromStore": {
-    "title": "Najměte hotového agenta",
-    "intro": "Sekce Agenti k najmutí nabízí hotové agenty, které publikovaly týmy. Najmout takového agenta je rychlejší než popisovat práci od nuly.",
+  "hire": {
+    "title": "Najměte agenta od Nessie",
+    "intro": "Nessie nabízí agenty vytvořené pro jednu práci. Prvním je <strong>Obchodní ředitel</strong>: hledá pro firmu práci a pomáhá ji získat podle obchodní metody Nessie. Po najmutí se přidá do vašeho týmu jako sdílený agent, který vlastníte. Jeho pokyny, model a nástroje měníte stejně jako u agenta, kterého jste vytvořili sami.",
     "steps": [
-      "Otevřete <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agenti k najmutí</strong> a najděte agenta, který se k práci hodí.",
-      "Otevřete ho a přečtěte si, co dělá. <strong>Co obsahuje</strong> vypisuje jeho pokyny, dokumenty a plány a <strong>Co bude vyžadovat</strong> přístup a aplikace, které ještě potřebuje.",
-      "Stiskněte <strong>Najměte mě</strong>.",
-      "Zvolte, pro koho pracuje: <strong>Jen pro mě</strong> nebo <strong>Pro celý tým</strong>. Po najmutí to už nejde změnit.",
-      "Zvolte jeho <strong>Model</strong> a znovu stiskněte <strong>Najmout</strong>."
+      "V přepínači týmů vyberte tým, pro který bude agent pracovat.",
+      "Otevřete <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agenti k najmutí</strong>. Kartu tam najdete i hledáním „obchodní“.",
+      "Na kartě <strong>Obchodní ředitel</strong> stiskněte <strong>Najmout</strong>. Otevře se stránka agenta se seznamem <strong>Začínáme</strong> na kartě <strong>O agentovi</strong>.",
+      "Projděte seznam. Každý řádek otevře místo, kde se daný krok nastavuje."
     ],
-    "result": "Agent přijde jako vaše vlastní kopie, bez historie a s vypnutými plány. Může ještě potřebovat přístup nebo připojenou aplikaci; na jeho stránce uvidíte, co chybí.",
-    "headOfHr": "Můžete také říct Vedoucí HR, co potřebujete. Umí prohledat sekci Agenti k najmutí a najmout agenta za vás přímo v konverzaci."
+    "doorway": "Začít můžete také v kanálu v Klientech. Když na kanálu nikdo nepřipravuje koncepty ani neodpovídá, výběr agenta nabídne <strong>Nebo najměte obchodního ředitele od Nessie</strong>, stejně tak krok <strong>Kdo odpovídá</strong> u chatu na webu. Po najmutí se vrátíte do kanálu s vybraným obchodním ředitelem. Zvolte jeho roli a stiskněte <strong>Přidat agenta</strong>.",
+    "rowsIntro": "Co znamená každý řádek seznamu <strong>Začínáme</strong>:",
+    "rows": [
+      "<strong>Přidejte ho do konverzace projektu, aby mu tým mohl zadávat práci</strong> — váš tým zadává obchodnímu řediteli práci v konverzaci projektu. Přidá ho tam vlastník nebo správce organizace.",
+      "<strong>Dejte mu roli v kanálu Klientů</strong> — s rolí v kanálu ho čte, a s rolí, která připravuje koncepty nebo odpovídá, tam odpovídá zákazníkům. Roli dává správce kanálu. Když řádek říká, že je třeba roli obnovit, otevřete kanál a obnovte ji.",
+      "<strong>Povolte mu průzkum</strong> — umožní mu zkoumat firmy a trhy. Povolí to vlastník nebo správce organizace na stránce výzkumné služby. Když průzkum není pro tým zapnutý, řádek říká, že ho nejdřív zapnete.",
+      "<strong>Připojte záznamy klientů svého týmu</strong> — tým si vybere, kde se jeho záznamy klientů ukládají. Zobrazuje se, dokud tuto volbu neučiní.",
+      "<strong>Povolte tomuto agentovi číst záznamy klientů</strong> — zapne nástroj, který čte záznamy klientů. Dělá to vlastník nebo správce organizace; řádek otevře přepínač v Přístupu agenta."
+    ],
+    "rowsAfter": "Řádek, který sami udělat nemůžete, říká, kdo to umí, a nemá odkaz. Když je každý řádek hotový, seznam nahradí jediný řádek: <strong>Hotovo.</strong> <strong>Otevřete jeho konverzaci projektu a zadejte mu práci.</strong>",
+    "notes": [
+      "Dokud Nessie nezveřejní obchodní metodu, podle které Obchodní ředitel pracuje, jeho karta říká <strong>Obchodní ředitel zatím není k dispozici. Nessie musí nejdřív zveřejnit jeho obchodní metodu.</strong> Do té doby ho nelze najmout.",
+      "Tým má jednoho obchodního ředitele. Po najmutí karta říká <strong>V tomto týmu</strong> a otevře ho. Pokud už jiný agent v týmu nese jeho jméno, přejmenujte ho a najměte znovu.",
+      "Najmutí nezapne žádný chráněný nástroj. Průzkum, záznamy klientů, prohlížeč a další uděluje ten, kdo je uděluje vždy.",
+      "Obchodní metodu čte na začátku každého úkolu. Pokud je metoda stažena, nemůže začít žádný úkol, dokud se znovu nezveřejní."
+    ]
   },
   "page": {
     "title": "Stránka agenta",
     "intro": "Vše o jednom agentovi je na jeho stránce, v šesti kartách. Osoba, která agenta spravuje, upravuje přímo na místě a každá změna se uloží ihned; ostatní vidí tytéž karty jen pro čtení.",
     "items": [
-      "<strong>O agentovi</strong> — co vyžaduje pozornost, jeho název a krátký popis, jeho pokyny, jeho model a kde pracuje.",
+      "<strong>O agentovi</strong> — co vyžaduje pozornost, jeho název a krátký popis, jeho pokyny, jeho model a kde pracuje. U agenta najatého z police <strong>Od Nessie</strong> je zde také <strong>Začínáme</strong>.",
       "<strong>Dovednosti</strong> — dovednosti, které řídí, jak pracuje.",
       "<strong>Úkoly</strong> — opakovaně použitelné kontrolní seznamy, podle kterých pracuje, pokud jsou úkoly zapnuté.",
       "<strong>Pod-agenti</strong> — specialisté, kterým může předat práci.",
@@ -93,6 +107,15 @@
       "Tajné údaje nedávejte do pokynů ani do dokumentů: kdokoli, kdo může číst dokumenty agenta, je uvidí."
     ]
   },
+  "skills": {
+    "title": "Dejte mu dovednosti",
+    "intro": "Dovednost je zveřejněná sada pokynů pro jeden druh práce, například obchodní metoda Nessie. Karta agenta <strong>Dovednosti</strong> vypisuje dovednosti, které smí používat, každou se dvěma přepínači.",
+    "items": [
+      "<strong>… může tuto dovednost používat</strong>, se jménem agenta — agent o dovednosti ví a otevře ji, když ji úkol potřebuje.",
+      "<strong>Přečíst ji na začátku každého úkolu</strong> — agent dostane hlavní stránku dovednosti na začátku každého úkolu. Dovednost může mít další stránky. Agent zná jejich názvy a přečte stránku, jen když ji úkol potřebuje."
+    ],
+    "note": "Dovednost čtená na začátku každého úkolu proto má mít na hlavní stránce to, co potřebuje každý úkol. Pokud je dovednost nastavená ke čtení na začátku každého úkolu stažena, agent nemůže začít žádný úkol, dokud se znovu nezveřejní."
+  },
   "access": {
     "title": "Vyberte, co smí používat",
     "intro": "Otevřete kartu <strong>Pokročilé</strong> agenta a zvolte <strong>Přístup</strong>. Každý přepínač se uloží, jakmile jej stisknete, a přepínač sekce zapíná nebo vypíná celou sekci.",
@@ -102,7 +125,8 @@
       "<strong>Relace programování</strong> — samostatná oprávnění ke čtení a ovládání relací. Zapnutí oprávnění nezpřístupní nepodporovanou operaci.",
       "<strong>Cloudový prohlížeč</strong> — umožňuje agentovi používat weby v prohlížeči týmu. Zapíná jej vlastník nebo správce organizace. Viz <browsers>agenti s prohlížeči</browsers>.",
       "<strong>E-mail</strong> — dává agentovi vlastní e-mailovou adresu.",
-      "<strong>Počítače, aplikace a výzkum</strong> — na kterých počítačích smí pracovat, se volí na kartě <strong>Agenti</strong> každého počítače, které připojené aplikace na kartě <strong>Agenti s přístupem</strong> každé aplikace a výzkum na stránce výzkumné služby. Každý řádek tam odkazuje."
+      "<strong>Počítače, aplikace a výzkum</strong> — na kterých počítačích smí pracovat, se volí na kartě <strong>Agenti</strong> každého počítače, které připojené aplikace na kartě <strong>Agenti s přístupem</strong> každé aplikace a výzkum na stránce výzkumné služby. Každý řádek tam odkazuje.",
+      "<strong>Kanály v Klientech</strong> — každý kanál v Klientech, na kterém je agent v tomto týmu: jeho druh, role agenta, zda pro něj agent má pokyny, a u chatu na webu složky, ze kterých odpovídá, a dnešní automatické odpovědi. Každý řádek otevře stránku kanálu, kde se mění role a pokyny. Sekce také říká: „Při odpovídání návštěvníkům webu může tento agent používat jen vybrané složky s odpověďmi a nástroje pro odpovědi zákazníkům.“"
     ],
     "check": "<strong>Zkontrolovat přístup</strong> srozumitelně vysvětlí, kam agent dosáhne a proč.",
     "protected": "Cloudový prohlížeč, projektové a další chráněné nástroje uděluje vlastník nebo správce organizace.",
@@ -236,7 +260,7 @@
   "words": {
     "title": "Co znamenají pojmy",
     "items": [
-      "<strong>Poskytuje Nessie</strong> — vestavěný agent. Jeho stránku můžete číst, ale jeho nastavení se mění jen při aktualizaci Nessie.",
+      "<strong>Poskytuje Nessie</strong> — u agenta: vestavěný agent. Jeho stránku můžete číst, ale jeho nastavení se mění jen při aktualizaci Nessie. V Agentech k najmutí je to police Od Nessie s agenty, které může váš tým najmout a kteří se pak stanou agenty vašeho týmu.",
       "<strong>Soukromý</strong> / <strong>Sdílený</strong> — kdo agenta vidí a může ho používat.",
       "<strong>Vlastníte vy</strong> / <strong>Vlastní tým</strong> — kdo ho může měnit.",
       "<strong>Pomocník</strong> — dočasný agent, kterého spustil jiný agent pro část své práce.",
@@ -251,5 +275,18 @@
       "Každý e-mail, který agent napíše, čeká, až člověk stiskne <strong>Odeslat</strong>.",
       "Jak mluvit s agenty, řídit jejich práci a odpovídat na jejich dotazy, popisuje <conversations>práce s agentem</conversations>."
     ]
+  },
+  "hireFromStore": {
+    "title": "Najměte hotového agenta",
+    "intro": "Sekce Agenti k najmutí nabízí hotové agenty, které publikovaly týmy. Najmout takového agenta je rychlejší než popisovat práci od nuly.",
+    "steps": [
+      "Otevřete <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agenti k najmutí</strong> a najděte agenta, který se k práci hodí.",
+      "Otevřete ho a přečtěte si, co dělá. <strong>Co obsahuje</strong> vypisuje jeho pokyny, dokumenty a plány a <strong>Co bude vyžadovat</strong> přístup a aplikace, které ještě potřebuje.",
+      "Stiskněte <strong>Najměte mě</strong>.",
+      "Zvolte, pro koho pracuje: <strong>Jen pro mě</strong> nebo <strong>Pro celý tým</strong>. Po najmutí to už nejde změnit.",
+      "Zvolte jeho <strong>Model</strong> a znovu stiskněte <strong>Najmout</strong>."
+    ],
+    "result": "Agent přijde jako vaše vlastní kopie, bez historie a s vypnutými plány. Může ještě potřebovat přístup nebo připojenou aplikaci; na jeho stránce uvidíte, co chybí.",
+    "headOfHr": "Můžete také říct Vedoucí HR, co potřebujete. Umí prohledat sekci Agenti k najmutí a najmout agenta za vás přímo v konverzaci."
   }
 }

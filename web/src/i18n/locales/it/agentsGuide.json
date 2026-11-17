@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — ricostruisce e tiene aggiornati i libri contabili di un’azienda a partire dai suoi registri reali, come bozze o per intero.",
       "<strong>Wireframe Designer</strong> — modifica wireframe cliccabili.",
       "<strong>Agente per il rilascio delle app</strong> — Gestisce un processo di rilascio delle app esistente o aiuta a crearne uno. Apri la conversazione dall’elenco degli agenti integrati. Al primo utilizzo, scegli correzioni autonome o la tua approvazione finale. Collega gli account e i computer necessari. L’agente controlla note di rilascio, schermate, descrizioni e compatibilità API e segue il calendario e le autorizzazioni concordati. Se l’accesso scade, potrebbe servire un nuovo accesso."
-    ]
+    ],
+    "hire": "<strong>Agenti da assumere</strong> ha anche uno scaffale <strong>Forniti da Nessie</strong> con agenti che il tuo team può assumere, come il <strong>Direttore commerciale</strong>. Un agente assunto non è integrato: entra nel tuo team come un normale agente condiviso che puoi modificare. Vedi <hire>Assumere un agente fornito da Nessie</hire>."
   },
   "designer": {
     "title": "Assumere un agente con il Responsabile HR",
@@ -54,24 +55,37 @@
     ],
     "note": "Gli strumenti integrati sono attivi finché non li disattivi; le app collegate e gli strumenti protetti partono disattivati."
   },
-  "hireFromStore": {
-    "title": "Assumere un agente già pronto",
-    "intro": "Agenti da assumere raccoglie agenti già pronti pubblicati dai team. Assumerne uno è più rapido che descrivere il lavoro da zero.",
+  "hire": {
+    "title": "Assumere un agente fornito da Nessie",
+    "intro": "Nessie fornisce agenti fatti per un solo lavoro. Il primo è il <strong>Direttore commerciale</strong>: trova lavoro per l’azienda e aiuta a ottenerlo, seguendo il metodo di vendita di Nessie. Assumerlo lo aggiunge al tuo team come agente condiviso di cui sei responsabile. Ne modifichi le istruzioni, il modello e gli strumenti come per qualsiasi agente che hai creato.",
     "steps": [
-      "Apri <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agenti da assumere</strong> e trova un agente adatto al lavoro.",
-      "Aprilo per leggere cosa fa. <strong>Cosa include</strong> elenca le sue istruzioni, i documenti e le pianificazioni, mentre <strong>Cosa chiederà</strong> elenca gli accessi e le app che gli servono ancora.",
-      "Premi <strong>Assumimi</strong>.",
-      "Scegli per chi lavora: <strong>Solo per me</strong> oppure <strong>Per tutto il team</strong>. Dopo l’assunzione la scelta non si può cambiare.",
-      "Scegli il suo <strong>Modello</strong>, poi premi <strong>Assumi</strong>."
+      "Usa il selettore del team per scegliere il team per cui lavorerà l’agente.",
+      "Apri <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agenti da assumere</strong>. Anche cercando «sales» lì compare la scheda.",
+      "Sulla scheda del <strong>Direttore commerciale</strong>, premi <strong>Assumi</strong>. Si apre la pagina dell’agente, con un elenco <strong>Per iniziare</strong> nella sua scheda <strong>Informazioni</strong>.",
+      "Scorri l’elenco. Ogni riga apre il punto in cui si imposta quel passaggio."
     ],
-    "result": "L’agente arriva come copia tutta tua, senza cronologia e con le pianificazioni disattivate. Potrebbe servirgli ancora un accesso o un’app collegata; la sua pagina mostra cosa manca.",
-    "headOfHr": "Puoi anche dire al Responsabile HR di cosa hai bisogno. Può cercare in Agenti da assumere e assumere un agente per te, direttamente nella conversazione."
+    "doorway": "Puoi anche iniziare da un canale Clienti. Quando nessuno su un canale redige o risponde, il suo selettore di agenti offre <strong>Oppure assumi il direttore commerciale fornito da Nessie</strong>, come il passaggio <strong>Chi risponde</strong> di una chat del sito web. Dopo l’assunzione torni al canale con il Direttore commerciale scelto. Scegli il suo ruolo e premi <strong>Aggiungi agente</strong>.",
+    "rowsIntro": "Cosa significa ogni riga di <strong>Per iniziare</strong>:",
+    "rows": [
+      "<strong>Aggiungilo alla conversazione di un progetto, così il team può affidargli lavoro</strong> — il tuo team affida il lavoro al Direttore commerciale nella conversazione di un progetto. Lo aggiunge lì un proprietario o amministratore dell’organizzazione.",
+      "<strong>Dagli un ruolo su un canale Clienti</strong> — con un ruolo su un canale lo legge; con un ruolo che redige o risponde, lì risponde ai clienti. Il ruolo lo dà un responsabile del canale. Quando la riga dice che il ruolo va rinnovato, apri il canale e rinnovalo.",
+      "<strong>Permettigli di fare ricerche</strong> — gli consente di fare ricerche su aziende e mercati. Lo permette un proprietario o amministratore dell’organizzazione nella pagina del servizio di ricerca. Quando la ricerca non è attiva per il team, la riga dice di attivarla prima.",
+      "<strong>Collega le schede clienti del tuo team</strong> — il team sceglie dove conservare le sue schede clienti. Resta visibile finché non si fa questa scelta.",
+      "<strong>Permetti a questo agente di leggere le schede clienti</strong> — attiva lo strumento che legge le schede clienti. Lo fa un proprietario o amministratore dell’organizzazione; la riga apre l’interruttore nell’Accesso dell’agente."
+    ],
+    "rowsAfter": "Una riga che non puoi fare tu dice chi può, e non ha un link. Quando tutte le righe sono fatte, l’elenco viene sostituito da una riga: <strong>Pronto.</strong> <strong>Apri la conversazione del suo progetto per dargli lavoro.</strong>",
+    "notes": [
+      "Finché Nessie non ha pubblicato il metodo di vendita su cui lavora il Direttore commerciale, la sua scheda dice <strong>Il Direttore commerciale non è ancora disponibile. Nessie deve prima pubblicare il suo metodo di vendita.</strong> Fino ad allora non si può assumere.",
+      "Un team ha un solo Direttore commerciale. Una volta assunto, la scheda dice <strong>In questo team</strong> e lo apre. Se un altro agente del team ha già il suo nome, rinomina quell’agente e assumi di nuovo.",
+      "L’assunzione non attiva alcuno strumento protetto. Ricerca, schede clienti, un browser e il resto li concedono le persone che li concedono sempre.",
+      "Legge il suo metodo di vendita all’inizio di ogni attività. Se il metodo viene ritirato, non può iniziare alcuna attività finché non viene pubblicato di nuovo."
+    ]
   },
   "page": {
     "title": "La pagina dell’agente",
     "intro": "Tutto ciò che riguarda un agente si trova nella sua pagina, in sei schede. Chi gestisce l’agente modifica direttamente sul posto, e ogni modifica viene salvata appena fatta; tutti gli altri vedono le stesse schede in sola lettura.",
     "items": [
-      "<strong>Informazioni</strong> — tutto ciò che richiede attenzione, nome e breve descrizione, istruzioni, modello e dove lavora.",
+      "<strong>Informazioni</strong> — tutto ciò che richiede attenzione, nome e breve descrizione, istruzioni, modello e dove lavora. Un agente assunto da <strong>Forniti da Nessie</strong> mostra qui anche <strong>Per iniziare</strong>.",
       "<strong>Competenze</strong> — le competenze che guidano il suo modo di lavorare.",
       "<strong>Cose da fare</strong> — liste di controllo riutilizzabili che svolge una alla volta, quando le cose da fare sono attive.",
       "<strong>Sotto-agenti</strong> — gli specialisti a cui può affidare del lavoro.",
@@ -93,6 +107,15 @@
       "Non inserire segreti nelle istruzioni né nei documenti: chiunque possa leggere i documenti dell’agente può leggerli."
     ]
   },
+  "skills": {
+    "title": "Dagli le competenze",
+    "intro": "Una competenza è un insieme di istruzioni pubblicato per un tipo di lavoro, come il metodo di vendita di Nessie. La scheda <strong>Competenze</strong> dell’agente elenca le competenze che può usare, ciascuna con due interruttori.",
+    "items": [
+      "<strong>… può usarla</strong>, con il nome dell’agente — l’agente sa che la competenza esiste e la apre quando un’attività ne ha bisogno.",
+      "<strong>Leggerla all’inizio di ogni attività</strong> — l’agente riceve la pagina principale della competenza all’inizio di ogni attività. Una competenza può avere altre pagine. All’agente vengono dati i loro nomi e legge una pagina solo quando l’attività ne ha bisogno."
+    ],
+    "note": "Quindi una competenza letta all’inizio di ogni attività dovrebbe avere nella pagina principale ciò che serve a ogni attività. Se una competenza impostata per essere letta all’inizio di ogni attività viene ritirata, l’agente non può iniziare alcuna attività finché non viene pubblicata di nuovo."
+  },
   "access": {
     "title": "Scegliere cosa può usare",
     "intro": "Apri la scheda <strong>Avanzate</strong> dell’agente e scegli <strong>Accesso</strong>. Ogni interruttore viene salvato appena lo premi, e l’interruttore di una sezione attiva o disattiva l’intera sezione.",
@@ -102,7 +125,8 @@
       "<strong>Sessioni di programmazione</strong> — autorizzazioni separate per leggere e controllare le sessioni. Attivare un’autorizzazione non rende disponibile un’operazione non supportata.",
       "<strong>Browser nel cloud</strong> — permette all’agente di usare siti web nel browser del team. Un proprietario o amministratore dell’organizzazione lo attiva. Vedi <browsers>agenti con browser</browsers>.",
       "<strong>Email</strong> — assegna all’agente un proprio indirizzo email.",
-      "<strong>Computer, app e ricerca</strong> — i computer su cui può lavorare si scelgono nella scheda <strong>Agenti</strong> di ciascun computer, le app collegate nella voce <strong>Agenti con accesso</strong> di ciascuna app, e la ricerca nella pagina del servizio di ricerca. Ogni riga porta direttamente lì."
+      "<strong>Computer, app e ricerca</strong> — i computer su cui può lavorare si scelgono nella scheda <strong>Agenti</strong> di ciascun computer, le app collegate nella voce <strong>Agenti con accesso</strong> di ciascuna app, e la ricerca nella pagina del servizio di ricerca. Ogni riga porta direttamente lì.",
+      "<strong>Canali di Clienti</strong> — ogni canale di Clienti su cui l’agente si trova in questo team: il suo tipo, il ruolo dell’agente, se l’agente ha istruzioni per quel canale e, per una chat del sito web, le cartelle da cui risponde e le risposte automatiche di oggi. Ogni riga apre la pagina del canale, dove si cambiano ruolo e istruzioni. La sezione dice anche: «Quando risponde ai visitatori del sito web, questo agente può usare solo le cartelle di risposta selezionate e gli strumenti di risposta ai clienti.»"
     ],
     "check": "<strong>Controlla accesso</strong> spiega con parole semplici che cosa l’agente può raggiungere e perché.",
     "protected": "Il browser nel cloud e gli altri strumenti protetti, come quelli di progetto, sono concessi da un proprietario o amministratore dell’organizzazione.",
@@ -236,7 +260,7 @@
   "words": {
     "title": "Il significato dei termini",
     "items": [
-      "<strong>Fornito da Nessie</strong> — un agente integrato. Puoi leggere la sua pagina, ma la sua configurazione cambia solo quando Nessie viene aggiornato.",
+      "<strong>Fornito da Nessie</strong> — su un agente: un agente integrato. Puoi leggere la sua pagina, ma la sua configurazione cambia solo quando Nessie viene aggiornato. In Agenti da assumere: lo scaffale di agenti che il tuo team può assumere e che poi diventano del team.",
       "<strong>Privato</strong> / <strong>Condiviso</strong> — chi può vedere e usare l’agente.",
       "<strong>Di tua proprietà</strong> / <strong>Di proprietà del team</strong> — chi può modificarlo.",
       "<strong>Aiutante</strong> — un agente temporaneo che un altro agente ha avviato per una parte del suo lavoro.",
@@ -251,5 +275,18 @@
       "Ogni email che un agente scrive attende che una persona prema <strong>Invia</strong>.",
       "Per parlare con gli agenti, guidarne il lavoro e rispondere a ciò che chiedono, vedi <conversations>lavorare con un agente</conversations>."
     ]
+  },
+  "hireFromStore": {
+    "title": "Assumere un agente già pronto",
+    "intro": "Agenti da assumere raccoglie agenti già pronti pubblicati dai team. Assumerne uno è più rapido che descrivere il lavoro da zero.",
+    "steps": [
+      "Apri <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agenti da assumere</strong> e trova un agente adatto al lavoro.",
+      "Aprilo per leggere cosa fa. <strong>Cosa include</strong> elenca le sue istruzioni, i documenti e le pianificazioni, mentre <strong>Cosa chiederà</strong> elenca gli accessi e le app che gli servono ancora.",
+      "Premi <strong>Assumimi</strong>.",
+      "Scegli per chi lavora: <strong>Solo per me</strong> oppure <strong>Per tutto il team</strong>. Dopo l’assunzione la scelta non si può cambiare.",
+      "Scegli il suo <strong>Modello</strong>, poi premi <strong>Assumi</strong>."
+    ],
+    "result": "L’agente arriva come copia tutta tua, senza cronologia e con le pianificazioni disattivate. Potrebbe servirgli ancora un accesso o un’app collegata; la sua pagina mostra cosa manca.",
+    "headOfHr": "Puoi anche dire al Responsabile HR di cosa hai bisogno. Può cercare in Agenti da assumere e assumere un agente per te, direttamente nella conversazione."
   }
 }

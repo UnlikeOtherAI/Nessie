@@ -1,6 +1,6 @@
 import { Skeleton } from '../../primitives/Skeleton'
 import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
-import { AppSetupCardSchema, isAppConnectionFailureCode, type AppSetupCardPresenter } from '@nessie/schemas'
+import { ODOO_CATALOG_ID, AppSetupCardSchema, isAppConnectionFailureCode, type AppSetupCardPresenter } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -13,6 +13,8 @@ import {
   useSubmitAppConnectionClient,
 } from '../../../facades/app-connection-requests/hooks'
 import { createAppConnectAuthorizationLauncher } from '../../../facades/apps/connect-hooks'
+import { AppConnectionGuide } from '../apps/AppConnectionGuide'
+import { appText } from '../../../i18n/apps'
 import { AppIcon } from '../apps/AppIcon'
 import { Pill, type PillTone } from '../../primitives/Pill'
 import { FormField } from '../../shared/FormField'
@@ -154,9 +156,11 @@ export const AppSetupCardView = ({
   if (!card) return <Skeleton className="mt-2" label={t('child.appSetup.loading')} variant="detail" />
   // A failure a person can fix is said in words, with the fix beside it.
   const failure = isAppConnectionFailureCode(card.failureCode) ? card.failureCode : null
-  const app = (card.candidates.find((candidate) => candidate.catalogEntryId === card.selectedCatalogEntryId)
-    ?? card.candidates[0])?.displayName ?? ''
-  const detail = card.detail || (card.status === 'offered'
+  const selectedApp = card.candidates.find((candidate) => candidate.catalogEntryId === card.selectedCatalogEntryId)
+    ?? card.candidates[0]
+  const app = selectedApp?.displayName ?? ''
+  const needsOdooSetup = card.status === 'needs_secret' && selectedApp?.catalogEntryId === ODOO_CATALOG_ID
+  const detail = needsOdooSetup ? null : card.detail || (card.status === 'offered'
     ? t('child.appSetup.offeredDetail', { name: card.agent.name, scope: card.scope?.label ?? t('child.appSetup.noScope') })
     : card.status === 'expired' ? t('child.appSetup.expiredDetail')
       : card.status === 'needs_client' ? t('child.appSetup.needsOwnAppDetail', { app })
@@ -248,7 +252,14 @@ export const AppSetupCardView = ({
           {t(actionPending ? 'child.appSetup.resuming' : 'child.appSetup.resume')}
         </button>
       ) : null}
-      {card.status === 'needs_secret' && onSecret ? (
+      {needsOdooSetup ? (
+        <div className="mt-3 grid justify-items-start gap-2" data-testid="odoo-app-setup-doorway">
+          <AppConnectionGuide appSlug="odoo" />
+          <Link className="admin-button admin-button-primary" to="/admin/apps/odoo?connect=true">
+            {appText('connect.connectTitle', { name: 'Odoo' })}
+          </Link>
+        </div>
+      ) : card.status === 'needs_secret' && onSecret ? (
         <form className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto]" noValidate onSubmit={(event) => {
           event.preventDefault(); event.stopPropagation()
           if (!secret.trim()) { setSecretError(commonT('required')); return }

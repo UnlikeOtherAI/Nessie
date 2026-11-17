@@ -91,8 +91,10 @@
     "notSent": "Il n'a pas été envoyé ({{time}}).",
     "suggested": "{{agent}} propose de l'envoyer {{when}}.",
     "scheduled": "Part {{when}}, planifié par {{by}}. Annulez la planification pour le modifier.",
+    "scheduledReadOnly": "Part {{when}}, planifié par {{by}}.",
     "sending": "Envoi en cours…",
-    "cannotSend": "Seules les personnes qui répondent sur {{from}} peuvent l’envoyer."
+    "cannotSend": "Seules les personnes qui répondent sur {{from}} peuvent l’envoyer.",
+    "readOnly": "Vous pouvez lire ces messages. Une personne qui répond sur ce canal peut les modifier et les envoyer."
   },
   "sendBack": {
     "title": "Renvoyer à {{agent}}",

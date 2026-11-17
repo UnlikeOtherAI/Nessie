@@ -660,6 +660,22 @@ keep their existing serialization.
 Internal typed CRM records, schema and advanced profile operations use the same
 transport admission; see [CRM records](clients-crm-records.md#agent-and-public-mcp-adapters).
 
+### Reading batches without a person
+
+`clients_outreach_read` (`builtin-clients-read-tools.ts`, run by
+`worker/src/run/pa-tools/clients-outreach-read.ts`) is an agent's read of
+Outreach on the Clients channels it was added to, in any role, and of the
+batches it proposed (`outreachAgentBatchWhere`): `batch_list`, `batch_get`,
+`recipients_list` and `settings_get`, through the same team-admin reads as
+Clients and public MCP (`listOutreachBatches` with a readable predicate,
+`loadOutreachBatch`, `listOutreachBatchRecipients`, `readOutreachSettings`). A
+batch outside them answers as a missing one. It is `safe`, needs no live
+person and no grant, is held in scheduled runs, and is withheld from a
+customer's wake, an untrusted event's wake and an agent with no channel
+([reading and writing](clients-meta-channels.md#agents)). It
+stamps the team. `clients_outreach_manage` keeps its read actions for a live
+person; preparing, approving and sending are unchanged.
+
 ## Paired MCP programs
 
 Nessie's `/mcp` exposes batch list/get/create/update/review/send/cancel/resume,

@@ -230,8 +230,24 @@ export const McpWsTransportConfigSchema = z.object({
 export type McpWsTransportConfig = z.infer<typeof McpWsTransportConfigSchema>
 
 /** The providers whose tools are Nessie's own code, dispatched in-process. */
-export const McpFirstPartyProviderSchema = z.enum(['xero'])
+export const McpFirstPartyProviderSchema = z.enum(['xero', 'odoo', 'google-analytics'])
 export type McpFirstPartyProvider = z.infer<typeof McpFirstPartyProviderSchema>
+export const ODOO_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000005'
+export const GOOGLE_ANALYTICS_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000006'
+
+/** A person's Odoo 19+ JSON-2 server, sealed together with its API key. */
+export const OdooConnectionConfigSchema = z.object({
+  baseUrl: z.string().url().max(2048).refine((value) => {
+    try {
+      const url = new URL(value)
+      return url.protocol === 'https:' && !url.username && !url.password
+        && url.pathname === '/' && !url.search && !url.hash
+    } catch { return false }
+  }, 'Use an HTTPS server address without a path, credentials, query or fragment')
+    .transform((value) => new URL(value).origin),
+  database: z.string().trim().min(1).max(200).regex(/^[^\x00-\x1f\x7f]+$/).optional(),
+}).strict()
+export type OdooConnectionConfig = z.infer<typeof OdooConnectionConfigSchema>
 
 /**
  * A catalogue app whose tools are Nessie's own code. Nothing is dialled by the

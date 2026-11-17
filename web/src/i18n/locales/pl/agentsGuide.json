@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — odtwarza i prowadzi księgi firmy na podstawie jej prawdziwych zapisów, jako szkice lub w całości.",
       "<strong>Projektant makiet</strong> — edytuje klikalne makiety.",
       "<strong>App Release Agent</strong> — Przejmuje istniejący proces wydawania aplikacji lub pomaga go stworzyć. Otwórz rozmowę z listy wbudowanych agentów. Przy pierwszym użyciu wybierz samodzielne poprawki lub swoje ostateczne zatwierdzenie. Połącz potrzebne konta i komputery. Agent sprawdza informacje o wydaniu, zrzuty ekranu, opisy i zgodność API oraz przestrzega uzgodnionego harmonogramu i uprawnień publikacji. Po wygaśnięciu dostępu może być potrzebne ponowne logowanie."
-    ]
+    ],
+    "hire": "W <strong>Agentach do zatrudnienia</strong> jest też półka <strong>Dostarczane przez Nessie</strong> z agentami, których twój zespół może zatrudnić, na przykład <strong>Dyrektorem sprzedaży</strong>. Zatrudniony agent nie jest wbudowany: dołącza do twojego zespołu jako zwykły wspólny agent, którego możesz zmieniać. Zobacz <hire>Zatrudnij agenta od Nessie</hire>."
   },
   "designer": {
     "title": "Zatrudnij agenta z Kierownikiem HR",
@@ -54,24 +55,37 @@
     ],
     "note": "Wbudowane narzędzia są włączone, dopóki ich nie wyłączysz; podłączone aplikacje i chronione narzędzia są wyłączone."
   },
-  "hireFromStore": {
-    "title": "Zatrudnij gotowego agenta",
-    "intro": "Sekcja Agenci do zatrudnienia zawiera gotowych agentów opublikowanych przez zespoły. Zatrudnienie takiego agenta jest szybsze niż opisywanie zadania od zera.",
+  "hire": {
+    "title": "Zatrudnij agenta od Nessie",
+    "intro": "Nessie dostarcza agentów stworzonych do jednej pracy. Pierwszy to <strong>Dyrektor sprzedaży</strong>: szuka dla firmy pracy i pomaga ją zdobyć, zgodnie z metodą sprzedaży Nessie. Po zatrudnieniu trafia do twojego zespołu jako wspólny agent, którego posiadasz. Jego instrukcje, model i narzędzia zmieniasz tak samo jak u agenta, którego sam stworzyłeś.",
     "steps": [
-      "Otwórz <strong>Administracja</strong> → <strong>Agenci</strong> → <strong>Agenci do zatrudnienia</strong> i znajdź agenta, który pasuje do zadania.",
-      "Otwórz go i przeczytaj, co robi. <strong>Co zawiera</strong> wymienia jego instrukcje, dokumenty i harmonogramy, a <strong>O co poprosi</strong> dostęp i aplikacje, których jeszcze potrzebuje.",
-      "Naciśnij <strong>Zatrudnij mnie</strong>.",
-      "Wybierz, dla kogo pracuje: <strong>Tylko ja</strong> albo <strong>Cały zespół</strong>. Po zatrudnieniu nie można tego zmienić.",
-      "Wybierz jego <strong>Model</strong> i naciśnij <strong>Zatrudnij</strong> jeszcze raz."
+      "W przełączniku zespołów wybierz zespół, dla którego agent będzie pracować.",
+      "Otwórz <strong>Administracja</strong> → <strong>Agenci</strong> → <strong>Agenci do zatrudnienia</strong>. Kartę pokaże też wyszukanie „sprzedaż” tam.",
+      "Na karcie <strong>Dyrektor sprzedaży</strong> naciśnij <strong>Zatrudnij</strong>. Otworzy się strona agenta z listą <strong>Pierwsze kroki</strong> na karcie <strong>O agencie</strong>.",
+      "Przejdź listę. Każdy wiersz otwiera miejsce, w którym ustawia się dany krok."
     ],
-    "result": "Agent trafia do ciebie jako twoja własna kopia, bez historii i z wyłączonymi harmonogramami. Może jeszcze potrzebować dostępu albo połączonej aplikacji; na jego stronie zobaczysz, czego brakuje.",
-    "headOfHr": "Możesz też powiedzieć Kierownikowi HR, czego potrzebujesz. Potrafi przeszukać sekcję Agenci do zatrudnienia i zatrudnić agenta za ciebie w rozmowie."
+    "doorway": "Możesz też zacząć od kanału w Clients. Gdy na kanale nikt nie przygotowuje szkiców ani nie odpowiada, wybór agenta proponuje <strong>Lub zatrudnij Dyrektora sprzedaży od Nessie</strong>, podobnie krok <strong>Kto odpowiada</strong> w czacie na stronie. Po zatrudnieniu wracasz do kanału z wybranym Dyrektorem sprzedaży. Wybierz jego rolę i naciśnij <strong>Dodaj agenta</strong>.",
+    "rowsIntro": "Co oznacza każdy wiersz listy <strong>Pierwsze kroki</strong>:",
+    "rows": [
+      "<strong>Dodaj go do rozmowy projektu, żeby zespół mógł mu zlecać pracę</strong> — twój zespół zleca Dyrektorowi sprzedaży pracę w rozmowie projektu. Dodaje go tam właściciel lub administrator organizacji.",
+      "<strong>Daj mu rolę na kanale w Clients</strong> — z rolą na kanale czyta go, a z rolą, która przygotowuje szkice lub odpowiada, odpowiada tam klientom. Rolę nadaje zarządzający kanałem. Gdy wiersz mówi, że rolę trzeba odnowić, otwórz kanał i odnów ją.",
+      "<strong>Pozwól mu prowadzić badania</strong> — pozwala mu badać firmy i rynki. Zezwala na to właściciel lub administrator organizacji na stronie usługi badawczej. Gdy badania nie są włączone dla zespołu, wiersz mówi, że najpierw trzeba je włączyć.",
+      "<strong>Połącz rekordy klientów zespołu</strong> — zespół wybiera, gdzie przechowuje rekordy klientów. Wiersz jest widoczny, dopóki ten wybór nie zostanie dokonany.",
+      "<strong>Pozwól temu agentowi czytać rekordy klientów</strong> — włącza narzędzie, które czyta rekordy klientów. Robi to właściciel lub administrator organizacji; wiersz otwiera przełącznik w Dostępie agenta."
+    ],
+    "rowsAfter": "Wiersz, którego sam nie możesz wykonać, mówi, kto może, i nie ma odnośnika. Gdy każdy wiersz jest gotowy, listę zastępuje jedna linia: <strong>Gotowe.</strong> <strong>Otwórz jego rozmowę projektu, by zlecić mu pracę.</strong>",
+    "notes": [
+      "Dopóki Nessie nie opublikuje metody sprzedaży, według której pracuje Dyrektor sprzedaży, jego karta mówi <strong>Dyrektor sprzedaży nie jest jeszcze dostępny. Nessie musi najpierw opublikować jego metodę sprzedaży.</strong> Do tego czasu nie można go zatrudnić.",
+      "Zespół ma jednego Dyrektora sprzedaży. Po zatrudnieniu karta mówi <strong>W tym zespole</strong> i go otwiera. Jeśli inny agent w zespole ma już jego nazwę, zmień nazwę tamtego agenta i zatrudnij ponownie.",
+      "Zatrudnienie nie włącza żadnego chronionego narzędzia. Badania, rekordy klientów, przeglądarkę i resztę przyznają ci, którzy zawsze je przyznają.",
+      "Metodę sprzedaży czyta na początku każdego zadania. Jeśli metoda zostanie wycofana, nie może rozpocząć żadnego zadania, dopóki nie zostanie ponownie opublikowana."
+    ]
   },
   "page": {
     "title": "Strona agenta",
     "intro": "Wszystko o jednym agencie znajduje się na jego stronie, w sześciu kartach. Osoba zarządzająca agentem edytuje na miejscu, a każda zmiana zapisuje się od razu; pozostali widzą te same karty tylko do odczytu.",
     "items": [
-      "<strong>O agencie</strong> — czym jest, gdzie pracuje, kto nim zarządza i co wymaga uwagi.",
+      "<strong>O agencie</strong> — czym jest, gdzie pracuje, kto nim zarządza i co wymaga uwagi. Agent zatrudniony z półki <strong>Dostarczane przez Nessie</strong> pokazuje tu także <strong>Pierwsze kroki</strong>.",
       "<strong>Umiejętności</strong> — umiejętności określające, jak pracuje.",
       "<strong>Zadania</strong> — wielokrotnego użytku listy kontrolne, które przerabia, gdy zadania są włączone.",
       "<strong>Podagenci</strong> — specjaliści, którym może przekazać pracę.",
@@ -93,6 +107,15 @@
       "Nie umieszczaj sekretów w instrukcjach ani dokumentach: każdy, kto może czytać dokumenty agenta, może je przeczytać."
     ]
   },
+  "skills": {
+    "title": "Daj mu umiejętności",
+    "intro": "Umiejętność to opublikowany zestaw instrukcji do jednego rodzaju pracy, na przykład metoda sprzedaży Nessie. Karta agenta <strong>Umiejętności</strong> wymienia umiejętności, z których może korzystać, każdą z dwoma przełącznikami.",
+    "items": [
+      "<strong>… może z tego korzystać</strong>, z nazwą agenta — agent wie, że umiejętność istnieje, i otwiera ją, gdy zadanie jej potrzebuje.",
+      "<strong>Czytaj ją na początku każdego zadania</strong> — agent dostaje główną stronę umiejętności na początku każdego zadania. Umiejętność może mieć kolejne strony. Agent zna ich nazwy i czyta stronę tylko wtedy, gdy zadanie jej potrzebuje."
+    ],
+    "note": "Umiejętność czytana na początku każdego zadania powinna więc mieć na głównej stronie to, czego potrzebuje każde zadanie. Jeśli umiejętność ustawiona do czytania na początku każdego zadania zostanie wycofana, agent nie może rozpocząć żadnego zadania, dopóki nie zostanie ponownie opublikowana."
+  },
   "access": {
     "title": "Wybierz, z czego może korzystać",
     "intro": "Otwórz kartę <strong>Zaawansowane</strong> agenta i wybierz <strong>Dostęp</strong>. Każdy przełącznik zapisuje się przy naciśnięciu, a przełącznik sekcji włącza lub wyłącza całą sekcję.",
@@ -102,7 +125,8 @@
       "<strong>Sesje programowania</strong> — osobne uprawnienia do odczytu sesji i sterowania nimi. Włączenie uprawnienia nie udostępnia nieobsługiwanej operacji.",
       "<strong>Przeglądarka w chmurze</strong> — pozwala agentowi korzystać ze stron internetowych w przeglądarce zespołu. Włącza ją właściciel organizacji lub administrator. Zobacz <browsers>agenci z przeglądarkami</browsers>.",
       "<strong>E-mail</strong> — daje agentowi jego własny adres e-mail.",
-      "<strong>Komputery, aplikacje i badania</strong> — na których komputerach może pracować, wybiera się na karcie <strong>Agenci</strong> każdego komputera, które aplikacje podłączone — na <strong>Agenci z dostępem</strong> każdej aplikacji, a badania — na stronie usługi badawczej. Każda pozycja prowadzi tam bezpośrednio."
+      "<strong>Komputery, aplikacje i badania</strong> — na których komputerach może pracować, wybiera się na karcie <strong>Agenci</strong> każdego komputera, które aplikacje podłączone — na <strong>Agenci z dostępem</strong> każdej aplikacji, a badania — na stronie usługi badawczej. Każda pozycja prowadzi tam bezpośrednio.",
+      "<strong>Kanały w Clients</strong> — każdy kanał w Clients, na którym agent jest w tym zespole: jego rodzaj, rola agenta, to, czy agent ma dla niego instrukcje, a w czacie na stronie foldery, z których odpowiada, i dzisiejsze automatyczne odpowiedzi. Każdy wiersz otwiera stronę kanału, gdzie zmienia się rolę i instrukcje. Sekcja mówi też: „Odpowiadając odwiedzającym stronę, ten agent może korzystać tylko z wybranych folderów z odpowiedziami i narzędzi do odpowiadania klientom.”"
     ],
     "check": "<strong>Sprawdź dostęp</strong> prostymi słowami wyjaśnia, do czego agent ma dostęp i dlaczego.",
     "protected": "Przeglądarkę w chmurze, projekty i inne chronione narzędzia przydziela właściciel lub administrator organizacji.",
@@ -236,7 +260,7 @@
   "words": {
     "title": "Znaczenie słów",
     "items": [
-      "<strong>Dostarczony przez Nessie</strong> — wbudowany agent. Możesz czytać jego stronę, ale jego konfiguracja zmienia się tylko po aktualizacji Nessie.",
+      "<strong>Dostarczony przez Nessie</strong> — przy agencie: wbudowany agent. Możesz czytać jego stronę, ale jego konfiguracja zmienia się tylko po aktualizacji Nessie. W Agentach do zatrudnienia: półka agentów, których twój zespół może zatrudnić i którzy potem stają się agentami twojego zespołu.",
       "<strong>Prywatny</strong> / <strong>Wspólny</strong> — kto może widzieć i używać agenta.",
       "<strong>Należy do ciebie</strong> / <strong>Należy do zespołu</strong> — kto może go zmieniać.",
       "<strong>Pomocnik</strong> — tymczasowy agent, którego inny agent uruchomił do części swojej pracy.",
@@ -251,5 +275,18 @@
       "Każdy e-mail napisany przez agenta czeka, aż osoba naciśnie <strong>Wyślij</strong>.",
       "Aby rozmawiać z agentami, kierować ich pracą i odpowiadać na ich pytania, zobacz <conversations>praca z agentem</conversations>."
     ]
+  },
+  "hireFromStore": {
+    "title": "Zatrudnij gotowego agenta",
+    "intro": "Sekcja Agenci do zatrudnienia zawiera gotowych agentów opublikowanych przez zespoły. Zatrudnienie takiego agenta jest szybsze niż opisywanie zadania od zera.",
+    "steps": [
+      "Otwórz <strong>Administracja</strong> → <strong>Agenci</strong> → <strong>Agenci do zatrudnienia</strong> i znajdź agenta, który pasuje do zadania.",
+      "Otwórz go i przeczytaj, co robi. <strong>Co zawiera</strong> wymienia jego instrukcje, dokumenty i harmonogramy, a <strong>O co poprosi</strong> dostęp i aplikacje, których jeszcze potrzebuje.",
+      "Naciśnij <strong>Zatrudnij mnie</strong>.",
+      "Wybierz, dla kogo pracuje: <strong>Tylko ja</strong> albo <strong>Cały zespół</strong>. Po zatrudnieniu nie można tego zmienić.",
+      "Wybierz jego <strong>Model</strong> i naciśnij <strong>Zatrudnij</strong> jeszcze raz."
+    ],
+    "result": "Agent trafia do ciebie jako twoja własna kopia, bez historii i z wyłączonymi harmonogramami. Może jeszcze potrzebować dostępu albo połączonej aplikacji; na jego stronie zobaczysz, czego brakuje.",
+    "headOfHr": "Możesz też powiedzieć Kierownikowi HR, czego potrzebujesz. Potrafi przeszukać sekcję Agenci do zatrudnienia i zatrudnić agenta za ciebie w rozmowie."
   }
 }

@@ -226,6 +226,11 @@
       "navLabel": "Kreditter og fakturering",
       "title": "Kreditter og fakturering",
       "summary": "Opsæt betalinger, inviter personer, og gendan adgang."
+    },
+    "peopleGuide": {
+      "navLabel": "Personer",
+      "title": "Personer i dit team",
+      "summary": "Se, hvem der er i dit team, inviter nogen nye og administrer alle i organisationen."
     }
   }
 }

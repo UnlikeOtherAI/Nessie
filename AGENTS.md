@@ -327,6 +327,7 @@ when one changes, the same turn updates it, not this section.
   [global agents](docs/standards/global-agents.md); positive entries are not an allowlist.
 - Generic task workers, purpose metadata, inherited model lanes and their durable receipt/resume contract follow [generic workers](docs/standards/generic-workers.md).
 - Agent Store publication, preparation, review and independent installation follow [the Agent Store standard](docs/standards/agent-store.md).
+- Agents Nessie provides for a team to hire (the Sales Director), their hire (a person's act in the admin, with no MCP tool), recruit key and setup list follow [Nessie recruits](docs/standards/nessie-recruits.md).
 - When a document is finished, move it to `docs/done/`.
 - New code goes into `api/`, `admin/`, `web/`, `worker/`, `packages/`;
   reusable concepts are re-implemented in `packages/`.
@@ -340,6 +341,7 @@ when one changes, the same turn updates it, not this section.
   but no answer, and paint 👀 on the message a run is working from.
   Read [`docs/standards/agent-voice.md`](docs/standards/agent-voice.md)
   before writing code here.
+  Official Odoo and Google Analytics forms, provider calls and focused verification follow [official data connectors](docs/standards/official-data-connectors.md).
   Compact product concepts and per-conversation access, including the versioned
   external-agent host-context contract, use the same standard;
   the focused Turbo gate is `test:product-awareness` on `@nessie/worker`, `@nessie/runtime` and `@nessie/api`.
@@ -679,7 +681,7 @@ when one changes, the same turn updates it, not this section.
   the agent's own access says; the key is public, Allowed websites locks
   browsers only, and the limits bound every other caller. Text ownership and host adapters follow [translation checks](docs/testing/website-chat-translations.md). Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
   before writing code here.
-- **A customer's message drives real work only as a typed request a separate, confined run carries out**; read [customer services](docs/standards/clients-services.md) before writing code here.
+- **A customer's message drives real work only as a typed request a separate, confined run carries out**; read [customer services](docs/standards/clients-services.md) before writing code here. A customer's run records outcomes, notes, returns and alerts only through the closed `clients_record` form that code applies, and a stage or next step only on a person's Approve; read [customer-run records](docs/standards/clients-records.md).
 - **Clients sender identities use one typed assignment flow per address or number.**
   Read [contact identities](docs/standards/comms-contacts.md),
   [message CRM suggestions](docs/standards/clients-crm-message-suggestions.md) and
@@ -921,12 +923,7 @@ before writing code here; nullable display contracts and the focused gate are in
 
 ## Provider-linked calls + ringing
 
-Calls are provider links (Meet/Jitsi/Teams), never an embedded media surface;
-realtime publishes one message per audience, and push never carries an
-external meeting URI. `meeting_link_create` and `call_start` are PA-only
-builtins mirroring the routes.
-Read [`docs/standards/calls.md`](docs/standards/calls.md)
-before writing code here.
+Read [provider-linked calls and ringing](docs/standards/calls.md) before changing meeting links, call tools, audience-scoped realtime or push.
 
 ## Docs
 

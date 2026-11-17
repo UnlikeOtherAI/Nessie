@@ -11,6 +11,7 @@ export const installDictationFixture = () => {
       : params.get('dictation') === 'ready' ? 'ready' : 'missing',
     enabled: params.get('dictation') === 'ready', downloadedBytes: 0,
     totalBytes: 663043117, error: null, serviceUrl: 'http://127.0.0.1:17861/v1/audio/transcriptions',
+    ...(params.has('systemWide') ? { systemWide: params.get('systemWide') === 'ask' ? null : params.get('systemWide') === 'on' } : {}),
   }
   let started = 0
   let failedOnce = false
@@ -39,6 +40,7 @@ export const installDictationFixture = () => {
     return fetchOriginal(input, init)
   }
   const request = async (message: DictationRequest) => {
+      if (message.action === 'status') mark('localStatus', 'read')
       if (message.action === 'beginTranscription') {
         mark('sampleCount', message.sampleCount ?? 0)
         activeSession = String(++session)

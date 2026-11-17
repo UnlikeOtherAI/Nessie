@@ -37,6 +37,43 @@ extern "C" bool nessie_dictation_key(int target, uint16_t code) {
 // Public AppKit/layer APIs clip the opaque WebView to the pill. No private
 // WebKit transparency setting is used, including in the App Store variant.
 #import <QuartzCore/QuartzCore.h>
+extern "C" bool nessie_dictation_accessibility_allowed() {
+    return AXIsProcessTrusted();
+}
+struct DictationModifierMonitors { id global; id local; };
+extern "C" void *nessie_dictation_modifier_start(void *context,
+    void (*callback)(void *, uint8_t, uint16_t, bool)) {
+    __block DictationModifierMonitors *monitors = nullptr;
+    void (^install)(void) = ^{
+        auto handler = ^(NSEvent *event) {
+            auto flags = event.modifierFlags;
+            uint8_t modifiers = ((flags & NSEventModifierFlagOption) ? 1 : 0)
+                | ((flags & NSEventModifierFlagShift) ? 2 : 0)
+                | ((flags & NSEventModifierFlagControl) ? 4 : 0)
+                | ((flags & NSEventModifierFlagCommand) ? 8 : 0)
+                | ((flags & NSEventModifierFlagFunction) ? 16 : 0);
+            callback(context, modifiers, event.type == NSEventTypeFlagsChanged ? UINT16_MAX : event.keyCode,
+                event.type == NSEventTypeKeyDown);
+        };
+        auto mask = NSEventMaskFlagsChanged | NSEventMaskKeyDown | NSEventMaskKeyUp;
+        id global = [NSEvent addGlobalMonitorForEventsMatchingMask:mask handler:handler];
+        id local = [NSEvent addLocalMonitorForEventsMatchingMask:mask handler:^NSEvent *(NSEvent *event) {
+            handler(event); return event;
+        }];
+        if (global && local) monitors = new DictationModifierMonitors{global, local};
+        else { if (global) [NSEvent removeMonitor:global]; if (local) [NSEvent removeMonitor:local]; }
+    };
+    if (NSThread.isMainThread) install(); else dispatch_sync(dispatch_get_main_queue(), install);
+    return monitors;
+}
+extern "C" void nessie_dictation_modifier_stop(void *pointer) {
+    auto monitors = static_cast<DictationModifierMonitors *>(pointer);
+    void (^remove)(void) = ^{
+        [NSEvent removeMonitor:monitors->global]; [NSEvent removeMonitor:monitors->local];
+        delete monitors;
+    };
+    if (NSThread.isMainThread) remove(); else dispatch_sync(dispatch_get_main_queue(), remove);
+}
 extern "C" void nessie_dictation_round_window(void *pointer) {
     NSWindow *window = (__bridge NSWindow *)pointer;
     window.opaque = NO;

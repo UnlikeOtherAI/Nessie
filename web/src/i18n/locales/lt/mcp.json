@@ -133,5 +133,32 @@
         "Prisijungimo jungiklis yra organizacijos lygmens nustatymas. Komandos lygmens ir asmeniniai perrašymai šiandien nėra nustatomi nei komandos, nei asmens."
       ]
     }
+  },
+  "officialConnectors": {
+    "heading": "Oficialūs jungikliai",
+    "intro": "Nessie siūlo oficialius jungiklius kai kurioms paslaugoms. Juos rasite ir tvarkysite skiltyje <strong>Apps</strong>; šie veiksmai apima Odoo ir Google Analytics.",
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Prijunkite Odoo paskyrą, kad agentas galėtų skaityti įrašus, pavyzdžiui, kontaktus, produktus ir pardavimo užsakymus. Ryšys suteikia tik skaitymo prieigą, o jos apimtį nustato Odoo paskyros teisės.",
+      "where": "Atidarykite <strong>Apps</strong>, raskite lentyną <strong>Verified by Nessie</strong> ir pasirinkite <strong>Odoo</strong>. Peržiūrėkite informaciją, pasirinkite, kas gali naudoti ryšį, ir patvirtinkite <strong>Connect Odoo</strong>.",
+      "before": "Naudokite Odoo 19 arba naujesnę versiją su išorinės API prieiga. Odoo Online reikia Custom plano. Sukurkite API raktą skiltyje <strong>Preferences → Account Security → New API Key</strong>. Žr. <odooApi>Odoo išorinės JSON-2 API vadovą</odooApi>. Pasiruoškite Odoo svetainės HTTPS adresą. Duomenų bazės pavadinimą įveskite tik jei jo reikia serveriui.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Projekto ar kanalo ryšiui pasirinkite <strong>Shared key</strong>, kad prieigą gavę agentai galėtų jį naudoti. <strong>Personal key</strong> veikia tik vykdant jūsų vardu. Įveskite Odoo svetainės HTTPS adresą, pasirinktinį duomenų bazės pavadinimą ir API raktą, tada pasirinkite <strong>Save key</strong>.",
+        "Kai Nessie patikrins ryšį, jis bus paruoštas pasirinktam naudotojų ratui."
+      ],
+      "goodToKnow": "API raktą įveskite tik į užmaskuotą lauką, niekada į pokalbį. Agentai gali skaityti kontaktus, produktus ir pardavimo užsakymus pagal Odoo paskyros teises, bet negali keisti Odoo įrašų. Skiltyje <strong>Accounts</strong> galite prijungti paskyrą iš naujo, atnaujinti arba atjungti. Asmeninis ryšys pasiekiamas agentams jūsų vykdymuose, nebent prieiga uždrausta. Projekto ar kanalo ryšio atveju suteikite prieigą kiekvienam agentui skiltyje <strong>Agents with access</strong>."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Prijunkite Google Analytics 4, kad agentas galėtų skaityti nuosavybių informaciją, ataskaitas ir realiojo laiko veiklą. Nessie prašo tik skaitymo prieigos.",
+      "where": "Atidarykite <strong>Apps</strong>, raskite lentyną <strong>Verified by Nessie</strong> ir pasirinkite <strong>Google Analytics</strong>. Peržiūrėkite informaciją, pasirinkite, kas gali naudoti ryšį, ir patvirtinkite <strong>Connect Google Analytics</strong>.",
+      "before": "Prisijunkite Google paskyra, galinčia skaityti reikiamas GA4 nuosavybes. Jei prisijungimas negalimas, paprašykite Nessie administratoriaus sukonfigūruoti Google Analytics ryšį.",
+      "steps": [
+        "Prisijunkite prie Google ir patvirtinkite tik skaitymo prieigą prie Google Analytics.",
+        "Kai Nessie patikrins ryšį, jis bus paruoštas pasirinktam naudotojų ratui."
+      ],
+      "goodToKnow": "Ryšys negali keisti Analytics nustatymų ar duomenų. Skiltyje <strong>Accounts</strong> galite atnaujinti prieigą arba atjungti. Asmeninis ryšys pasiekiamas agentams jūsų vykdymuose, nebent prieiga uždrausta. Projekto ar kanalo ryšio atveju suteikite prieigą kiekvienam agentui skiltyje <strong>Agents with access</strong>. Projekto ar kanalo ryšys nebendrina jūsų prisijungimo prie Google; kiekvienas asmuo, kurio vykdymuose jis naudojamas, turi prijungti savo Google paskyrą."
+    }
   }
 }

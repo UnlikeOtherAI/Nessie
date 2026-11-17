@@ -16,5 +16,8 @@
   "forgetMessage": "Den geschützten lokalen Ollama-Schlüssel dieses Computers und den zwischengespeicherten lokalen Status löschen. Dadurch wird die Serververbindung nicht widerrufen; widerrufe sie separat in Nessie, sobald du online bist.",
   "forgetAction": "Lokalen Status löschen",
   "forgetCancelled": "Das Löschen des lokalen Ollama-Status wurde abgebrochen.",
-  "documentUntitled": "Dokument"
+  "documentUntitled": "Dokument",
+  "tools": "Werkzeuge",
+  "dictation": "Diktat",
+  "dictationOpenFailed": "Nessie Dictation konnte nicht geöffnet werden. Versuchen Sie es erneut über das Nessie-Menü."
 }

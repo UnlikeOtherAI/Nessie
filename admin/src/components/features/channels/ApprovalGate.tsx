@@ -20,6 +20,7 @@ import {
 import { useToasts } from '../../../providers/ToastProvider'
 import { DeepCrmApprovalCard } from '../deep-crm/DeepCrmApprovalCard'
 import { OutreachApprovalCard } from '../comms/outreach/OutreachApprovalCard'
+import { CommsRecordApprovalCard } from '../comms/CommsRecordApprovalCard'
 import { MailApprovalForm } from './MailApprovalForm'
 import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
 import { TicketPublicationApprovalPreview } from './TicketPublicationApprovalPreview'
@@ -142,6 +143,11 @@ export const ApprovalGate = ({
   if (gate.action === APPROVAL_ACTIONS.clientsBatchSend) {
     return <>{messageContent}<OutreachApprovalCard active={Boolean(active)} approval={approval.data}
       failed={approval.isError} onRetry={() => { void approval.refetch() }} /></>
+  }
+
+  // A customer run's proposal is drawn from its entry as the viewer reads it, never from the stored sentence.
+  if (gate.action === APPROVAL_ACTIONS.clientsRecordApply) {
+    return <CommsRecordApprovalCard context={approval.data?.context} fallback={comms('records.cardFallback')} />
   }
 
   const context = approval.data?.context ?? null

@@ -25,7 +25,8 @@
       "<strong>CFO</strong> — reconstrueert en houdt de boeken van een bedrijf bij op basis van de echte gegevens, als concepten of volledig.",
       "<strong>Wireframe Designer</strong> — bewerkt klikbare wireframes.",
       "<strong>App Release Agent</strong> — Neemt een bestaand proces voor appreleases over of helpt er een op te zetten. Open het gesprek vanuit de lijst met ingebouwde agents. Kies bij het eerste gebruik zelfstandige correcties of uw definitieve goedkeuring. Verbind de benodigde accounts en computers. De agent controleert releasenotities, schermafbeeldingen, beschrijvingen en API-compatibiliteit en volgt de afgesproken planning en publicatierechten. Bij verlopen toegang kan opnieuw inloggen nodig zijn."
-    ]
+    ],
+    "hire": "<strong>Agents om aan te nemen</strong> heeft ook een plank <strong>Aangeboden door Nessie</strong> met agents die je team kan inhuren, zoals de <strong>Verkoopdirecteur</strong>. Een ingehuurde agent is niet ingebouwd: hij komt als gewone gedeelde agent in je team en je kunt hem aanpassen. Zie <hire>Een agent inhuren die Nessie aanbiedt</hire>."
   },
   "designer": {
     "title": "Neem een agent aan met de HR-manager",
@@ -54,24 +55,37 @@
     ],
     "note": "Ingebouwde tools staan aan tenzij je ze uitzet; gekoppelde apps en beschermde tools staan uit."
   },
-  "hireFromStore": {
-    "title": "Een kant-en-klare agent aannemen",
-    "intro": "Agents om aan te nemen bevat kant-en-klare agents die teams hebben gepubliceerd. Er een aannemen gaat sneller dan de klus helemaal zelf beschrijven.",
+  "hire": {
+    "title": "Een agent inhuren die Nessie aanbiedt",
+    "intro": "Nessie biedt agents aan die voor één taak zijn gemaakt. De eerste is de <strong>Verkoopdirecteur</strong>: hij zoekt werk voor het bedrijf en helpt het binnen te halen, volgens de verkoopmethode van Nessie. Als je hem inhuurt, komt hij als gedeelde agent in je team en is hij van jou. Zijn instructies, model en tools wijzig je zoals bij elke agent die je zelf hebt gemaakt.",
     "steps": [
-      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agents om aan te nemen</strong> en zoek een agent die bij de klus past.",
-      "Open hem om te lezen wat hij doet. Onder <strong>Wat erbij zit</strong> staan zijn instructies, documenten en planningen, en onder <strong>Wat hij nodig heeft</strong> de toegang en apps die hij nog nodig heeft.",
-      "Klik op <strong>Neem mij aan</strong>.",
-      "Kies voor wie hij werkt: <strong>Alleen ik</strong> of <strong>Het hele team</strong>. Dit kan na het aannemen niet meer worden gewijzigd.",
-      "Kies zijn <strong>Model</strong> en klik daarna op <strong>Aannemen</strong>."
+      "Kies met de teamwisselaar het team waarvoor de agent gaat werken.",
+      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agents om aan te nemen</strong>. Zoek je daar op “verkoop”, dan zie je de kaart ook.",
+      "Druk op de kaart <strong>Verkoopdirecteur</strong> op <strong>Inhuren</strong>. De pagina van de agent opent, met een lijst <strong>Aan de slag</strong> op het tabblad <strong>Info</strong>.",
+      "Werk de lijst af. Elke rij opent de plek waar die stap wordt ingesteld."
     ],
-    "result": "De agent komt als je eigen kopie, zonder geschiedenis en met uitgeschakelde planningen. Hij kan nog toegang of een gekoppelde app nodig hebben; op zijn pagina zie je wat er ontbreekt.",
-    "headOfHr": "Je kunt de HR-manager ook vertellen wat je nodig hebt. Ze kan zoeken in Agents om aan te nemen en in het gesprek een agent voor je aannemen."
+    "doorway": "Je kunt ook beginnen bij een Clients-kanaal. Als op een kanaal niemand concepten opstelt of antwoordt, biedt de agentkiezer <strong>Of huur de Verkoopdirecteur in die Nessie aanbiedt</strong> aan, net als de stap <strong>Wie antwoordt</strong> van een websitechat. Na het inhuren kom je terug op het kanaal met de Verkoopdirecteur gekozen. Kies zijn rol en druk op <strong>Agent toevoegen</strong>.",
+    "rowsIntro": "Wat elke rij van <strong>Aan de slag</strong> betekent:",
+    "rows": [
+      "<strong>Voeg hem toe aan het gesprek van een project, zodat het team hem werk kan geven</strong> — je team geeft de Verkoopdirecteur zijn werk in het gesprek van een project. Een eigenaar of beheerder van de organisatie voegt hem daar toe.",
+      "<strong>Geef hem een rol op een Clients-kanaal</strong> — met een rol op een kanaal leest hij dat kanaal, en met een rol die concepten opstelt of antwoordt, antwoordt hij daar klanten. Een beheerder van het kanaal geeft de rol. Als de rij zegt dat de rol vernieuwd moet worden, open je het kanaal en vernieuw je hem.",
+      "<strong>Laat hem onderzoek doen</strong> — laat hem bedrijven en markten onderzoeken. Een eigenaar of beheerder van de organisatie staat het toe op de pagina van de onderzoeksdienst. Staat onderzoek niet aan voor het team, dan zegt de rij dat je het eerst moet aanzetten.",
+      "<strong>Koppel de klantrecords van je team</strong> — het team kiest waar zijn klantrecords worden bewaard. Wordt getoond tot die keuze is gemaakt.",
+      "<strong>Laat deze agent klantrecords lezen</strong> — zet de tool aan die klantrecords leest. Een eigenaar of beheerder van de organisatie doet dat; de rij opent de schakelaar bij Toegang van de agent."
+    ],
+    "rowsAfter": "Een rij die je zelf niet kunt afhandelen, zegt wie dat wel kan en heeft geen link. Als alle rijen klaar zijn, wordt de lijst vervangen door één regel: <strong>Klaar.</strong> <strong>Open zijn projectgesprek om hem werk te geven.</strong>",
+    "notes": [
+      "Zolang Nessie de verkoopmethode waarmee de Verkoopdirecteur werkt niet heeft gepubliceerd, staat op zijn kaart <strong>De Verkoopdirecteur is nog niet beschikbaar. Nessie moet eerst zijn verkoopmethode publiceren.</strong> Tot dan kun je hem niet inhuren.",
+      "Een team heeft één Verkoopdirecteur. Zodra hij is ingehuurd, staat op de kaart <strong>In dit team</strong> en opent de kaart hem. Heeft een andere agent in het team al zijn naam, geef die agent dan een andere naam en huur opnieuw in.",
+      "Inhuren zet geen beschermde tool aan. Onderzoek, klantrecords, een browser en de rest worden toegekend door de mensen die dat altijd doen.",
+      "Hij leest zijn verkoopmethode aan het begin van elke taak. Wordt de methode ingetrokken, dan kan hij geen taak starten tot ze weer is gepubliceerd."
+    ]
   },
   "page": {
     "title": "De pagina van de agent",
     "intro": "Alles over één agent staat op zijn pagina, verdeeld over zes tabbladen. Wie de agent beheert, bewerkt ter plaatse en elke wijziging wordt meteen opgeslagen; iedereen anders ziet dezelfde tabbladen alleen-lezen.",
     "items": [
-      "<strong>Info</strong> — wat aandacht nodig heeft, zijn naam en korte beschrijving, zijn instructies, zijn model en waar hij werkt.",
+      "<strong>Info</strong> — wat aandacht nodig heeft, zijn naam en korte beschrijving, zijn instructies, zijn model en waar hij werkt. Een agent die is ingehuurd uit <strong>Aangeboden door Nessie</strong> toont hier ook <strong>Aan de slag</strong>.",
       "<strong>Vaardigheden</strong> — de vaardigheden die bepalen hoe hij werkt.",
       "<strong>To-do’s</strong> — herbruikbare checklists die hij afwerkt, wanneer to-do’s aanstaan.",
       "<strong>Subagents</strong> — de specialisten aan wie hij werk kan doorgeven.",
@@ -93,6 +107,15 @@
       "Houd geheimen uit de instructies en documenten: iedereen die de documenten van de agent kan lezen, kan ze ook zien."
     ]
   },
+  "skills": {
+    "title": "Geef hem skills",
+    "intro": "Een skill is een gepubliceerde set instructies voor één soort werk, zoals de verkoopmethode van Nessie. Het tabblad <strong>Skills</strong> van de agent toont de skills die hij mag gebruiken, elk met twee schakelaars.",
+    "items": [
+      "<strong>… mag dit gebruiken</strong>, met de naam van de agent — de agent weet dat de skill bestaat en opent hem wanneer een taak dat nodig heeft.",
+      "<strong>Lees het aan het begin van elke taak</strong> — de agent krijgt de hoofdpagina van de skill aan het begin van elke taak. Een skill kan meer pagina’s hebben. De agent kent hun namen en leest een pagina alleen als de taak dat nodig heeft."
+    ],
+    "note": "Een skill die aan het begin van elke taak wordt gelezen, moet dus op zijn hoofdpagina hebben wat elke taak nodig heeft. Wordt een skill die aan het begin van elke taak gelezen moet worden ingetrokken, dan kan de agent geen taak starten tot hij weer is gepubliceerd."
+  },
   "access": {
     "title": "Kies wat hij mag gebruiken",
     "intro": "Open het tabblad <strong>Geavanceerd</strong> van de agent en kies <strong>Toegang</strong>. Elke schakelaar wordt opgeslagen zodra je erop drukt, en de eigen schakelaar van een onderdeel zet het hele onderdeel aan of uit.",
@@ -102,7 +125,8 @@
       "<strong>Programmeersessies</strong> — aparte rechten voor het lezen en besturen van sessies. Een recht inschakelen maakt een niet-ondersteunde bewerking niet beschikbaar.",
       "<strong>Cloudbrowser</strong> — laat de agent websites gebruiken in de browser van het team. Een eigenaar of beheerder van de organisatie zet hem aan. Zie <browsers>agents met browsers</browsers>.",
       "<strong>E-mail</strong> — geeft de agent een eigen e-mailadres.",
-      "<strong>Computers, apps en onderzoek</strong> — welke computers hij mag gebruiken, kies je op het tabblad <strong>Agents</strong> van elke computer, welke verbonden apps op <strong>Agents met toegang</strong> van elke app, en onderzoek op de pagina van de onderzoeksdienst. Elke regel linkt daarheen."
+      "<strong>Computers, apps en onderzoek</strong> — welke computers hij mag gebruiken, kies je op het tabblad <strong>Agents</strong> van elke computer, welke verbonden apps op <strong>Agents met toegang</strong> van elke app, en onderzoek op de pagina van de onderzoeksdienst. Elke regel linkt daarheen.",
+      "<strong>Clients-kanalen</strong> — elk Clients-kanaal waarop de agent in dit team zit: het soort, de rol van de agent daar, of de agent instructies ervoor heeft, en bij een websitechat de mappen waaruit hij antwoordt en de automatische antwoorden van vandaag. Elke rij opent de pagina van het kanaal, waar de rol en de instructies worden gewijzigd. Het onderdeel zegt ook: “Bij het beantwoorden van websitebezoekers kan deze agent alleen de gekozen antwoordmappen en de tools voor klantantwoorden gebruiken.”"
     ],
     "check": "<strong>Toegang controleren</strong> legt in gewone woorden uit wat de agent kan bereiken en waarom.",
     "protected": "Cloudbrowser, project- en andere beschermde tools kan alleen een eigenaar of beheerder van de organisatie toekennen.",
@@ -236,7 +260,7 @@
   "words": {
     "title": "Wat de woorden betekenen",
     "items": [
-      "<strong>Aangeboden door Nessie</strong> — een ingebouwde agent. Je kunt zijn pagina lezen, maar zijn instelling verandert alleen wanneer Nessie wordt bijgewerkt.",
+      "<strong>Aangeboden door Nessie</strong> — bij een agent: een ingebouwde agent. Je kunt zijn pagina lezen, maar zijn instelling verandert alleen wanneer Nessie wordt bijgewerkt. In Agents om aan te nemen: de plank met agents die je team kan inhuren en die dan van je team zijn.",
       "<strong>Privé</strong> / <strong>Gedeeld</strong> — wie de agent kan zien en gebruiken.",
       "<strong>Van jou</strong> / <strong>Van het team</strong> — wie hem kan wijzigen.",
       "<strong>Helper</strong> — een tijdelijke agent die een andere agent startte voor een deel van zijn werk.",
@@ -251,5 +275,18 @@
       "Elke e-mail die een agent schrijft, wacht tot een persoon op <strong>Verzenden</strong> drukt.",
       "Om met agents te praten, hun werk bij te sturen en te antwoorden op wat ze vragen, zie <conversations>werken met een agent</conversations>."
     ]
+  },
+  "hireFromStore": {
+    "title": "Een kant-en-klare agent aannemen",
+    "intro": "Agents om aan te nemen bevat kant-en-klare agents die teams hebben gepubliceerd. Er een aannemen gaat sneller dan de klus helemaal zelf beschrijven.",
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agents om aan te nemen</strong> en zoek een agent die bij de klus past.",
+      "Open hem om te lezen wat hij doet. Onder <strong>Wat erbij zit</strong> staan zijn instructies, documenten en planningen, en onder <strong>Wat hij nodig heeft</strong> de toegang en apps die hij nog nodig heeft.",
+      "Klik op <strong>Neem mij aan</strong>.",
+      "Kies voor wie hij werkt: <strong>Alleen ik</strong> of <strong>Het hele team</strong>. Dit kan na het aannemen niet meer worden gewijzigd.",
+      "Kies zijn <strong>Model</strong> en klik daarna op <strong>Aannemen</strong>."
+    ],
+    "result": "De agent komt als je eigen kopie, zonder geschiedenis en met uitgeschakelde planningen. Hij kan nog toegang of een gekoppelde app nodig hebben; op zijn pagina zie je wat er ontbreekt.",
+    "headOfHr": "Je kunt de HR-manager ook vertellen wat je nodig hebt. Ze kan zoeken in Agents om aan te nemen en in het gesprek een agent voor je aannemen."
   }
 }

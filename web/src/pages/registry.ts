@@ -45,6 +45,7 @@ import { InstallationPage } from './installation'
 import { LocalAiPage } from './local-ai'
 import { LocalModelsGuidePage } from './local-models-guide'
 import { McpPage } from './mcp'
+import { PeopleGuidePage } from './people-guide'
 import { PrivacyPage } from './privacy'
 import { ProjectManagementPage } from './project-management'
 import { ProjectsGuidePage } from './projects-guide'
@@ -373,6 +374,14 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: ['installation'],
     path: '/docs/installation',
+  },
+  {
+    Component: PeopleGuidePage,
+    copy: pageMetaCopy('peopleGuide'),
+    docsCategory: 'connect',
+    group: 'resources',
+    namespaces: ['peopleGuide'],
+    path: '/docs/people',
   },
   {
     Component: BillingGuidePage,

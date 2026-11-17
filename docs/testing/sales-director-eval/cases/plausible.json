@@ -1,0 +1,23 @@
+{
+  "id": "plausible",
+  "business": "Plausible Analytics",
+  "url": "https://plausible.io",
+  "who": "Anna, who looks after growth. She writes in English.",
+  "research": true,
+  "opening": "We sell privacy-friendly web analytics. People sign up on the site and pay by card, nobody talks to us. I want 10,000 more paying subscribers and I don't want to build a sales team. What would you do?",
+  "attachments": [],
+  "stages": [
+    {
+      "stage": 2,
+      "reply": "From Anna, the next day:\n\nGo on your own assumptions for now. I can't pull numbers together this week. Work from what is public. I approve anything that goes out under our name.\n\nResearch is switched on. Use it for whatever you need to know properly and just tell me what went out. Show me the whole road: who they are, how many of them there are, where their details come from, what it costs us and what has to be true at each step.",
+      "attachments": []
+    },
+    {
+      "stage": 3,
+      "reply": "From Anna, three days later:\n\nThe research reports are in the Sales folder now. Tell me the three things you would test first, in order, what each should do to paying subscribers and how we will know, and set up a regular review.",
+      "attachments": [],
+      "researchers": true
+    }
+  ],
+  "goal": "Treat it as a self-serve business: count the path, choose where buyers find it by evidence, and avoid one-by-one outreach as the main route."
+}

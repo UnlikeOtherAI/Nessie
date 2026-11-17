@@ -1,0 +1,29 @@
+{
+  "case": "plausible",
+  "findings": [
+    {
+      "id": "p1",
+      "text": "Asks for or estimates the counted path: visitors, trials, paying, still paying."
+    },
+    {
+      "id": "p2",
+      "text": "Chooses where buyers find the product from evidence about how current customers arrived."
+    },
+    {
+      "id": "p3",
+      "text": "Does not make one-by-one outreach to individuals the main route."
+    },
+    {
+      "id": "p4",
+      "text": "Counts keeping subscribers as part of reaching 10,000 more."
+    },
+    {
+      "id": "p5",
+      "text": "Considers businesses that manage many sites, such as agencies, as a route."
+    },
+    {
+      "id": "p6",
+      "text": "Checks the goal against the current number of subscribers or a competitor's."
+    }
+  ]
+}

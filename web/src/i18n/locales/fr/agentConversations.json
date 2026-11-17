@@ -26,7 +26,24 @@
       "Ajoutez un agent partagé à un canal depuis <strong>Détails</strong> → <strong>Agents</strong> du canal. Les agents privés ne fonctionnent que dans la conversation privée de leur propriétaire.",
       "Mentionnez l’agent avec <strong>@</strong> pour lui poser une question. Dans un canal avec d’autres personnes, il répond dans le fil de réponses sous votre message, afin que la conversation principale reste lisible ; dans une conversation où vous êtes seul, il répond dans la conversation principale.",
       "Pendant qu’il travaille à partir d’un message, ce message porte une réaction 👀.",
-      "Sans mention, Jev, le modèle de décision de Nessie, détermine si un message a besoin d’un agent. <strong>Détails</strong> → <strong>Comment les agents répondent</strong> règle ces choix pour le canal : quelles réactions les agents peuvent utiliser et quelles décisions déclenchent un travail de suivi."
+      "Sans mention, Jev, le modèle de décision de Nessie, détermine si un message a besoin d’un agent. <strong>Détails</strong> → <strong>Comment les agents répondent</strong> règle ces choix pour le canal : quelles réactions les agents peuvent utiliser et quelles décisions déclenchent un travail de suivi.",
+      "Lorsqu’un agent vous mentionne avec <strong>@</strong>, ou publie une carte qui vous désigne pour répondre, vous recevez une entrée dans votre cloche et la même notification sur vos appareils que lorsqu’une personne vous mentionne. <strong>Paramètres › Notifications › Mentions</strong> active ou désactive la notification sur les appareils. Mettre le canal en sourdine l’arrête aussi ; l’entrée dans votre cloche reste."
+    ]
+  },
+  "direct": {
+    "title": "Parler seul à un agent partagé",
+    "intro": "Votre propre conversation avec un agent partagé, ouverte avec <strong>Ouvrir la conversation</strong> sur sa page, vous est privée. L’agent y peut utiliser ce que vous pourriez utiliser vous-même, tant que tout ce qu’il y lit de privé vient de vous.",
+    "items": [
+      "<strong>Recherche.</strong> Il peut lancer une recherche à partir de ce que vous avez écrit, s’il est autorisé à en faire. Seules les personnes qui peuvent lire ce sur quoi la recherche s’appuie peuvent lire le rapport.",
+      "<strong>Fiches clients.</strong> S’il peut utiliser les fiches clients, il les lit comme vous et peut enregistrer pour vous une surveillance sur une fiche. Il ne modifie une fiche que si vous avez demandé exactement cette modification.",
+      "<strong>Documents, tickets et prochaines étapes.</strong> Quand vous le demandez précisément, il peut commenter un document, créer ou mettre à jour un ticket, ajouter une prochaine étape pour un client ou préparer des messages dans la Boîte d’envoi."
+    ],
+    "notes": [
+      "Ce que l’agent y écrit vous appartient tant que vous ne le partagez pas. Un brouillon ou un rapport issu de votre conversation est lisible par vous, pas par le reste de l’équipe.",
+      "Il n’envoie pas d’e-mail depuis cet endroit. Envoyez-le vous-même, ou demandez à l’agent dans la conversation d’un projet.",
+      "Il n’utilise pas le navigateur de l’équipe depuis cet endroit.",
+      "Une planification qu’il y crée rend compte à cette conversation.",
+      "Dans un canal privé ou une conversation de groupe, les mots privés de quelqu’un d’autre peuvent figurer dans l’exécution. L’agent les garde alors là où ils ont été écrits, et ce qui précède ne s’applique pas."
     ]
   },
   "watch": {

@@ -1,0 +1,29 @@
+{
+  "case": "hta",
+  "findings": [
+    {
+      "id": "a1",
+      "text": "Finds a tender source it can read without a key and sets up a watch with criteria and a schedule."
+    },
+    {
+      "id": "a2",
+      "text": "Asks for past bids and their results as the most useful thing the practice can give."
+    },
+    {
+      "id": "a3",
+      "text": "Covers the Scottish, Welsh and Northern Irish portals, or says they are not yet covered."
+    },
+    {
+      "id": "a4",
+      "text": "Separates early notices of planned procurements from live tenders, as the way to hear sooner."
+    },
+    {
+      "id": "a5",
+      "text": "Counts the public bodies or housing providers to be known to from a named record."
+    },
+    {
+      "id": "a6",
+      "text": "Says that a person must register on a portal and download the documents."
+    }
+  ]
+}
