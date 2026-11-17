@@ -9,6 +9,7 @@
     "hireError": "No se pudo contratar al agente. Inténtalo de nuevo.",
     "nameTaken": "Este equipo ya tiene un agente llamado {{name}}. Cambia su nombre y vuelve a contratar.",
     "beforeHire": "Después de contratarlo, eliges dónde trabaja y qué puede usar. Solo responde a clientes en los canales a los que lo añadas.",
+    "cannotHire": "Solo pueden contratarlo las personas que pueden crear agentes en este equipo.",
     "openSkill": "Abrir la habilidad",
     "loading": "Cargando los agentes que ofrece Nessie…",
     "error": "No se pudieron cargar los agentes que ofrece Nessie."
