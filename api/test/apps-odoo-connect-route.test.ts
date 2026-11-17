@@ -70,7 +70,7 @@ databaseTest('the actual Apps connect retry verifies Odoo and releases its waiti
     instance, userId: seed.user.id, access: { role: 'member' },
     authMethod: 'api_key', authConfig: { method: 'api_key', headerName: 'Authorization', valuePrefix: 'Bearer ' },
     defaultTransportConfig: { transport: 'first_party', provider: 'odoo' },
-    secret: 'synthetic-odoo-key', odoo: { baseUrl: 'https://93.184.216.34' },
+    secret: 'synthetic-odoo-key', connectionFields: { baseUrl: 'https://93.184.216.34' },
   })
   mockPinnedFetch(t)
   const sent: string[] = []
