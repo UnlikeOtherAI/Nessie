@@ -188,7 +188,7 @@ const drawAgentPortrait = async (
     select: { ...portraitAgentSelect, name: true, role: true, systemPrompt: true, teamId: true },
     where: { deletedAt: null, id: target.agentId, systemManaged: false },
   })
-  if (!agent?.teamId || keptPortrait(agent, target.style, target.replaceUntracked)) return
+  if (!agent?.teamId || !agent.organizationId || keptPortrait(agent, target.style, target.replaceUntracked)) return
   const place = { organizationId: agent.organizationId, teamId: agent.teamId }
   const storage = keptIn(place, actor, { agentId: agent.id })
   const stock = await stockPortraitForAgent(deps.prisma, agent, target.style)
@@ -290,6 +290,7 @@ export const planPlatformPortraitRedraw = async (
   const targets: AgentPortraitDrawJobPayload['target'][] = []
   let kept = 0
   for (const agent of agents) {
+    if (!agent.organizationId || !agent.teamId) continue
     const key = `${agent.organizationId}:${agent.teamId}`
     const style = styles.get(key)
       ?? (await resolveAgentAvatarStyle(prisma, { organizationId: agent.organizationId, teamId: agent.teamId })).style
