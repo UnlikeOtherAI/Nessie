@@ -48,7 +48,7 @@ export const PortraitRedrawOffer = ({
         <div className="settings-group-inset grid gap-3">
           {started ? (
             <p className="text-sm text-[color:var(--tx)]" role="status">
-              {t('portraits.redraw.started', { count: started.free + started.billed })}
+              {t('portraits.redraw.started', { count: outdated > 0 ? outdated : started.free + started.billed })}
             </p>
           ) : summary ? (
             <>
@@ -58,8 +58,12 @@ export const PortraitRedrawOffer = ({
               <ul className="grid list-disc gap-1 pl-5 text-sm text-[color:var(--tx2)]">
                 {summary.free > 0 ? <li>{t('portraits.redraw.free', { count: summary.free })}</li> : null}
                 {summary.billed > 0 ? <li>{t('portraits.redraw.billed', { count: summary.billed })}</li> : null}
-                {summary.uploaded > 0 ? <li>{t('portraits.redraw.uploaded', { count: summary.uploaded })}</li> : null}
               </ul>
+              {summary.uploaded > 0 ? (
+                <p className="text-sm text-[color:var(--tx3)]">
+                  {t('portraits.redraw.uploaded', { count: summary.uploaded })}
+                </p>
+              ) : null}
               {failed ? <Notice role="alert" size="sm" tone="danger">{t('portraits.redraw.failed')}</Notice> : null}
               <div>
                 <button

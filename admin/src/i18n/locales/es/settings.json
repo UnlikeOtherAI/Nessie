@@ -1285,7 +1285,7 @@
   },
   "portraits": {
     "title": "Retratos de agentes",
-    "description": "El retrato de cada agente se dibuja en un mismo estilo. Cada agente conserva su propio color de fondo y lleva un pequeño objeto que da una pista de su trabajo.",
+    "description": "Los retratos se dibujan en el estilo elegido aquí, salvo que alguien elija otro para un solo retrato. Cada agente conserva su propio color de fondo y lleva un pequeño objeto que da una pista de su trabajo.",
     "teamTitle": "Estilo para {{team}}",
     "teamDescription": "Los retratos de los agentes de {{team}} se dibujan en este estilo.",
     "teamInherits": "{{team}} usa el estilo de la organización hasta que elija el suyo.",
@@ -1328,7 +1328,7 @@
     "saveFailed": "No se pudo guardar el estilo de retrato.",
     "organisation": {
       "title": "Para toda la organización",
-      "description": "El estilo con el que empieza cada equipo. La elección propia de un equipo tiene prioridad, salvo que bloquees este.",
+      "description": "El estilo con el que empieza cada equipo. La elección propia de un equipo tiene prioridad, salvo que «El mismo estilo para todos los equipos» esté activado.",
       "style": "Estilo de la organización",
       "none": "Ninguno elegido",
       "lock": "El mismo estilo para todos los equipos",
@@ -1361,13 +1361,15 @@
       "action_few": "Volver a dibujar {{count}} retratos",
       "action_many": "Volver a dibujar {{count}} retratos",
       "action_other": "Volver a dibujar {{count}} retratos",
-      "started": "Se están dibujando de nuevo {{count}} retratos. Cada uno cambiará cuando su dibujo esté terminado.",
-      "started_one": "Se está dibujando de nuevo {{count}} retrato. Cambiará cuando el dibujo esté terminado.",
-      "started_few": "Se están dibujando de nuevo {{count}} retratos. Cada uno cambiará cuando su dibujo esté terminado.",
-      "started_many": "Se están dibujando de nuevo {{count}} retratos. Cada uno cambiará cuando su dibujo esté terminado.",
-      "started_other": "Se están dibujando de nuevo {{count}} retratos. Cada uno cambiará cuando su dibujo esté terminado.",
+      "started": "Dibujando de nuevo. Quedan {{count}} retratos; cada uno cambiará cuando su dibujo esté terminado.",
+      "started_one": "Dibujando de nuevo. Queda {{count}} retrato; cambiará cuando su dibujo esté terminado.",
+      "started_few": "Dibujando de nuevo. Quedan {{count}} retratos; cada uno cambiará cuando su dibujo esté terminado.",
+      "started_many": "Dibujando de nuevo. Quedan {{count}} retratos; cada uno cambiará cuando su dibujo esté terminado.",
+      "started_other": "Dibujando de nuevo. Quedan {{count}} retratos; cada uno cambiará cuando su dibujo esté terminado.",
       "starting": "Iniciando…",
       "failed": "No se pudo iniciar el nuevo dibujo. Inténtalo de nuevo."
-    }
+    },
+    "teamLocked": "Todos los equipos usan el estilo de la organización.",
+    "lockedAbove": "El estilo de la organización se aplica a todos los equipos. Desactiva abajo «El mismo estilo para todos los equipos» para que {{team}} pueda elegir."
   }
 }

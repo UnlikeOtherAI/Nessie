@@ -134,8 +134,10 @@
     "teamStyleOption": "Team style: {{style}}",
     "ownStyleOption": "Your saved style: {{style}}",
     "oneOffHelp": "Choosing another style changes this portrait only.",
-    "openTeamStyle": "See the team’s style",
-    "costNote": "Each drawing is charged to your team. Uploading a picture is free."
+    "openTeamStyle": "Portrait style settings",
+    "costNote": "Each drawing is charged to your team. Uploading a picture is free.",
+    "organisationStyleOption": "Organization style: {{style}}",
+    "lockedHelp": "New portraits are drawn in this style."
   },
   "documents": {
     "projectedReadOnly": "This app-provided agent’s required files are code-owned and read-only.",

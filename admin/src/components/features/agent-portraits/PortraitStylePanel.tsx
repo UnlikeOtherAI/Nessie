@@ -134,6 +134,10 @@ export const PortraitStylePanel = ({
   const inherits = owner.kind === 'team' && level?.setAt === 'organization'
   const canFollow = canManage && owner.kind === 'team' && level?.setAt === 'team'
     && level.lockReason === null && organisation?.style != null
+  // An owner or admin under their own organisation's lock is told which switch holds it.
+  const locked = canManage && level?.lockReason != null
+  const lockReason = !locked ? null
+    : organisation && teamName ? t('portraits.lockedAbove', { team: teamName }) : level?.lockReason ?? null
   const reader = canManage ? null : (
     <AdministratorContact names={contacts} what={t('portraits.readerOnly')} />
   )
@@ -144,7 +148,9 @@ export const PortraitStylePanel = ({
         <SettingsRow
           description={owner.kind === 'organisation'
             ? t('portraits.organisationDescription')
-            : teamName ? t(inherits ? 'portraits.teamInherits' : 'portraits.teamDescription', { team: teamName }) : undefined}
+            : !teamName ? undefined
+              : locked ? t('portraits.teamLocked')
+                : t(inherits ? 'portraits.teamInherits' : 'portraits.teamDescription', { team: teamName })}
           layout="stacked"
           title={owner.kind === 'organisation'
             ? t('portraits.organisationOnlyTitle')
@@ -156,7 +162,7 @@ export const PortraitStylePanel = ({
             <Skeleton className="w-full" label={t('common.loading')} variant="detail" />
           ) : (
             <div className="grid w-full gap-3">
-              <InertGate notice={reader} reason={canManage ? level.lockReason : null}>
+              <InertGate notice={reader} reason={lockReason}>
                 <div className="grid gap-4">
                   <PortraitStyleChoices
                     label={t('portraits.choose')}

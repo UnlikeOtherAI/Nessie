@@ -1285,7 +1285,7 @@
   },
   "portraits": {
     "title": "Portréty agentů",
-    "description": "Portréty všech agentů se kreslí v jednom stylu. Každý agent má vlastní barvu pozadí a drží drobnou rekvizitu, která napovídá, co dělá.",
+    "description": "Portréty se kreslí ve stylu vybraném zde, pokud někdo pro jeden portrét nezvolí jiný. Každý agent má vlastní barvu pozadí a drží drobnou rekvizitu, která napovídá, co dělá.",
     "teamTitle": "Styl pro tým {{team}}",
     "teamDescription": "V tomto stylu se kreslí portréty agentů týmu {{team}}.",
     "teamInherits": "Tým {{team}} používá styl organizace, dokud si nevybere vlastní.",
@@ -1328,7 +1328,7 @@
     "saveFailed": "Styl portrétů se nepodařilo uložit.",
     "organisation": {
       "title": "Pro celou organizaci",
-      "description": "Styl, se kterým začíná každý tým. Vlastní volba týmu má přednost, pokud tento styl nezamknete.",
+      "description": "Styl, se kterým začíná každý tým. Vlastní volba týmu má přednost, pokud není zapnuto „Stejný styl pro všechny týmy“.",
       "style": "Styl organizace",
       "none": "Nevybrán",
       "lock": "Stejný styl pro všechny týmy",
@@ -1361,13 +1361,15 @@
       "action_few": "Překreslit {{count}} portréty",
       "action_many": "Překreslit {{count}} portrétu",
       "action_other": "Překreslit {{count}} portrétů",
-      "started": "Překresluje se {{count}} portrétů. Každý se změní, až bude jeho kresba hotová.",
-      "started_one": "Překresluje se {{count}} portrét. Změní se, až bude kresba hotová.",
-      "started_few": "Překreslují se {{count}} portréty. Každý se změní, až bude jeho kresba hotová.",
-      "started_many": "Překresluje se {{count}} portrétu. Každý se změní, až bude jeho kresba hotová.",
-      "started_other": "Překresluje se {{count}} portrétů. Každý se změní, až bude jeho kresba hotová.",
+      "started": "Překresluje se. Zbývá {{count}} portrétů; každý se změní, až bude jeho kresba hotová.",
+      "started_one": "Překresluje se. Zbývá {{count}} portrét; změní se, až bude jeho kresba hotová.",
+      "started_few": "Překresluje se. Zbývají {{count}} portréty; každý se změní, až bude jeho kresba hotová.",
+      "started_many": "Překresluje se. Zbývá {{count}} portrétu; každý se změní, až bude jeho kresba hotová.",
+      "started_other": "Překresluje se. Zbývá {{count}} portrétů; každý se změní, až bude jeho kresba hotová.",
       "starting": "Spouští se…",
       "failed": "Překreslení se nepodařilo spustit. Zkuste to znovu."
-    }
+    },
+    "teamLocked": "Všechny týmy používají styl organizace.",
+    "lockedAbove": "Styl organizace platí pro všechny týmy. Vypněte níže „Stejný styl pro všechny týmy“ a tým {{team}} si bude moci vybrat."
   }
 }

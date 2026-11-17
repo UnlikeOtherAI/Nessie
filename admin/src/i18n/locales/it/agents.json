@@ -134,8 +134,10 @@
     "teamStyleOption": "Stile del team: {{style}}",
     "ownStyleOption": "Il tuo stile salvato: {{style}}",
     "oneOffHelp": "Un altro stile vale solo per questo ritratto.",
-    "openTeamStyle": "Vedi lo stile del team",
-    "costNote": "Ogni disegno è addebitato al tuo team. Caricare un’immagine è gratuito."
+    "openTeamStyle": "Impostazioni dello stile dei ritratti",
+    "costNote": "Ogni disegno è addebitato al tuo team. Caricare un’immagine è gratuito.",
+    "organisationStyleOption": "Stile dell’organizzazione: {{style}}",
+    "lockedHelp": "I nuovi ritratti sono disegnati in questo stile."
   },
   "documents": {
     "projectedReadOnly": "I file richiesti di questo agente fornito dall’app sono gestiti dal codice e in sola lettura.",

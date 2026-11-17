@@ -1285,7 +1285,7 @@
   },
   "portraits": {
     "title": "Agentenporträts",
-    "description": "Die Porträts aller Agenten werden in einem Stil gezeichnet. Jeder Agent behält seine eigene Hintergrundfarbe und hält ein kleines Requisit, das auf seine Aufgabe hinweist.",
+    "description": "Porträts werden in dem hier gewählten Stil gezeichnet, sofern niemand für ein einzelnes Porträt einen anderen wählt. Jeder Agent behält seine eigene Hintergrundfarbe und hält ein kleines Requisit, das auf seine Aufgabe hinweist.",
     "teamTitle": "Stil für {{team}}",
     "teamDescription": "Porträts für die Agenten von {{team}} werden in diesem Stil gezeichnet.",
     "teamInherits": "{{team}} verwendet den Stil der Organisation, bis es einen eigenen wählt.",
@@ -1328,7 +1328,7 @@
     "saveFailed": "Der Porträtstil konnte nicht gespeichert werden.",
     "organisation": {
       "title": "Für die ganze Organisation",
-      "description": "Der Stil, mit dem jedes Team beginnt. Die eigene Wahl eines Teams hat Vorrang, solange Sie diesen Stil nicht sperren.",
+      "description": "Der Stil, mit dem jedes Team beginnt. Die eigene Wahl eines Teams hat Vorrang, solange „Derselbe Stil für alle Teams“ ausgeschaltet ist.",
       "style": "Stil der Organisation",
       "none": "Keiner gewählt",
       "lock": "Derselbe Stil für alle Teams",
@@ -1361,13 +1361,15 @@
       "action_few": "{{count}} Porträts neu zeichnen",
       "action_many": "{{count}} Porträts neu zeichnen",
       "action_other": "{{count}} Porträts neu zeichnen",
-      "started": "{{count}} Porträts werden neu gezeichnet. Jedes ändert sich, sobald seine Zeichnung fertig ist.",
-      "started_one": "{{count}} Porträt wird neu gezeichnet. Es ändert sich, sobald die Zeichnung fertig ist.",
-      "started_few": "{{count}} Porträts werden neu gezeichnet. Jedes ändert sich, sobald seine Zeichnung fertig ist.",
-      "started_many": "{{count}} Porträts werden neu gezeichnet. Jedes ändert sich, sobald seine Zeichnung fertig ist.",
-      "started_other": "{{count}} Porträts werden neu gezeichnet. Jedes ändert sich, sobald seine Zeichnung fertig ist.",
+      "started": "Wird neu gezeichnet. Noch {{count}} Porträts; jedes ändert sich, sobald seine Zeichnung fertig ist.",
+      "started_one": "Wird neu gezeichnet. Noch {{count}} Porträt; es ändert sich, sobald seine Zeichnung fertig ist.",
+      "started_few": "Wird neu gezeichnet. Noch {{count}} Porträts; jedes ändert sich, sobald seine Zeichnung fertig ist.",
+      "started_many": "Wird neu gezeichnet. Noch {{count}} Porträts; jedes ändert sich, sobald seine Zeichnung fertig ist.",
+      "started_other": "Wird neu gezeichnet. Noch {{count}} Porträts; jedes ändert sich, sobald seine Zeichnung fertig ist.",
       "starting": "Wird gestartet…",
       "failed": "Das Neuzeichnen konnte nicht gestartet werden. Versuchen Sie es erneut."
-    }
+    },
+    "teamLocked": "Alle Teams verwenden den Stil der Organisation.",
+    "lockedAbove": "Der Stil der Organisation gilt für alle Teams. Schalten Sie unten „Derselbe Stil für alle Teams“ aus, damit {{team}} wählen kann."
   }
 }

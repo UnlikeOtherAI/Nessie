@@ -134,8 +134,10 @@
     "teamStyleOption": "Styl týmu: {{style}}",
     "ownStyleOption": "Váš uložený styl: {{style}}",
     "oneOffHelp": "Jiný styl se použije jen pro tento portrét.",
-    "openTeamStyle": "Zobrazit styl týmu",
-    "costNote": "Každou kresbu zaplatí váš tým. Nahrání obrázku je zdarma."
+    "openTeamStyle": "Nastavení stylu portrétů",
+    "costNote": "Každou kresbu zaplatí váš tým. Nahrání obrázku je zdarma.",
+    "organisationStyleOption": "Styl organizace: {{style}}",
+    "lockedHelp": "Nové portréty se kreslí v tomto stylu."
   },
   "documents": {
     "projectedReadOnly": "Požadované soubory tohoto agenta dodaného aplikací spravuje kód a jsou pouze pro čtení.",
