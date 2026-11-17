@@ -10,7 +10,7 @@ import { DEFAULT_NATIVE_SHELL_PRESENTATION, nativeShellPresentationFor } from '.
 import enGB from '../i18n/locales/en-GB/native.json'
 import { nativeAppCopy } from './native-app-copy'
 import {
-  adminDocumentUrl, DEV_ADMIN_ORIGIN, NESSIE_IDENTITY, nativeAuthCallbackUrl, parseVariantIdentity, resolveAdminUrl,
+  adminDocumentUrl, adminOwnsOrigin, DEV_ADMIN_ORIGIN, NESSIE_IDENTITY, nativeAuthCallbackUrl, parseVariantIdentity, resolveAdminUrl,
 } from './variant-identity'
 
 type Plugin = string | [string, Record<string, unknown>]
@@ -141,6 +141,14 @@ test('each app signs in through its own scheme', () => {
   assert.equal(NESSIE_IDENTITY.scheme, nessie.scheme)
   // The API registers the family callback from the same scheme.
   assert.equal(family.scheme, INTERFACE_NATIVE_APP_SCHEMES.family)
+})
+
+test('only an admin that owns its origin uses the cached release', () => {
+  assert.equal(adminOwnsOrigin('https://app.nessie.works'), true)
+  assert.equal(adminOwnsOrigin('https://app.nessie.works/'), true)
+  assert.equal(adminOwnsOrigin(DEV_ADMIN_ORIGIN), true)
+  assert.equal(adminOwnsOrigin('https://family.nessie.works/app'), false)
+  assert.equal(adminOwnsOrigin(`${DEV_ADMIN_ORIGIN}/app`), false)
 })
 
 test('reload addresses stay inside the entry address\'s folder', () => {
