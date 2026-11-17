@@ -5,7 +5,6 @@ import type {
   ProviderConnector,
   ProviderInvocationRequest,
   ProviderInvocationResult,
-  ProviderMessage,
   ProviderStreamEvent,
 } from '../types.js'
 import { inferenceTransport } from '../inference-transport.js'
@@ -16,8 +15,8 @@ import {
   normalizeAnthropicFinishReason,
   type AnthropicMessagesResponse,
   usageFromAnthropic,
-} from './kimi-anthropic-protocol.js'
-import { toAnthropicPayload } from './kimi-messages.js'
+} from './anthropic-protocol.js'
+import { toAnthropicPayload } from './anthropic-messages.js'
 import { createBaseSnapshot } from './model-capabilities.js'
 import { serializeProviderWire } from './provider-wire.js'
 
@@ -52,13 +51,6 @@ const ANTHROPIC_VERSION = '2023-06-01'
 // https://platform.claude.com/docs/en/about-claude/models/overview
 const CLAUDE_MAX_OUTPUT_TOKENS = 128_000
 
-const withoutReplayedThinking = (messages: ProviderMessage[]): ProviderMessage[] =>
-  messages.map((message) => {
-    if (message.role !== 'assistant' || !message.reasoning) return message
-    const { reasoning: _reasoning, ...rest } = message
-    return rest
-  })
-
 const claudeToolChoice = (request: ProviderInvocationRequest): Record<string, unknown> => {
   if (!request.tools?.length || !request.toolChoice) return {}
   return { tool_choice: { type: request.toolChoice === 'none' ? 'none' : 'auto' } }
@@ -91,8 +83,8 @@ export const createLedgerClaudeConnector = (config: ModelProviderConfig): Provid
   const body = (request: ProviderInvocationRequest, model: string, stream: boolean): Record<string, unknown> => ({
     model,
     max_tokens: request.maxOutputTokens ?? CLAUDE_MAX_OUTPUT_TOKENS,
-    ...toAnthropicPayload(withoutReplayedThinking(request.messages), request.tools, {
-      cache: Boolean(request.promptCacheKey),
+    ...toAnthropicPayload(request.messages, request.tools, {
+      cache: Boolean(request.promptCacheKey), replayReasoning: false,
     }),
     ...claudeToolChoice(request),
     ...claudeEffort(request),
@@ -175,7 +167,9 @@ export const createLedgerClaudeConnector = (config: ModelProviderConfig): Provid
       return []
     },
 
-    async *stream(request: ProviderInvocationRequest): AsyncGenerator<ProviderStreamEvent, ProviderInvocationResult, undefined> {
+    async *stream(
+      request: ProviderInvocationRequest,
+    ): AsyncGenerator<ProviderStreamEvent, ProviderInvocationResult, undefined> {
       const startedAt = Date.now()
       const model = modelFor(request.model)
       try {

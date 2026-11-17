@@ -13,7 +13,10 @@ import {
   beginExternalAuth,
   clearPendingExternalAuthMatching,
   readPendingExternalAuth,
+  type PortableSignInRequest,
 } from './pkce'
+import { browserHandoffTarget } from './browser-handoff'
+import { readPendingLanguage } from '../i18n/locale-cookie'
 
 // Embedded webviews (Tauri desktop + React Native mobile) cannot run Google
 // OAuth inline — Google blocks embedded user-agents. They round-trip through the
@@ -52,6 +55,35 @@ export type ExternalSignInOptions = {
   isCurrent?: () => boolean
   teamHint?: string
   ssoIntent?: string
+  /**
+   * The provider's offer to finish this sign-in on the team's own address
+   * (`AuthProviderDescriptor.teamSignIn`). Taken only by an ordinary browser
+   * sign-in; see `teamArrivalOf`.
+   */
+  teamSignIn?: { redirectUri: string; cookieDomain: string }
+}
+
+/**
+ * Whether this sign-in may finish on the team's own address
+ * (docs/standards/team-hosts.md, "Sign-in finishes on the team's address").
+ * Only an ordinary browser sign-in on the shared entry: one that adds no
+ * account, reauthorizes no team, carries no invitation or organisation link
+ * and names no screen of this origin to come back to. Each of those completes
+ * on the address that began it, as before.
+ */
+const teamArrivalOf = (options: ExternalSignInOptions): ExternalSignInOptions['teamSignIn'] | null => {
+  const offer = options.teamSignIn
+  if (!offer || isDesktopApp() || isReactNativeWebView() || options.addAccount || options.targetTeam
+    || options.ssoIntent || options.returnPath || options.teamHint || options.organizationId) return null
+  return URL.canParse(offer.redirectUri) && new URL(offer.redirectUri).origin === window.location.origin
+    ? offer : null
+}
+
+/** What the address a code arrives on needs, beside the pending record itself. */
+const portableSignInOf = (cookieDomain: string): PortableSignInRequest => {
+  const locale = readPendingLanguage()
+  const returnUrl = browserHandoffTarget()
+  return { cookieDomain, ...(locale ? { locale } : {}), ...(returnUrl ? { returnUrl } : {}) }
 }
 
 const openAuthorizeUrl = async (authorizeUrl: string, state: string | undefined): Promise<void> => {
@@ -131,7 +163,8 @@ export const startExternalSignIn = async (
       throw new Error('Organisation sign-in links currently require a web browser.')
     }
     attempt.stage('provider-launch')
-    const redirectUri = externalAuthRedirectUri()
+    const teamArrival = teamArrivalOf(options)
+    const redirectUri = teamArrival?.redirectUri ?? externalAuthRedirectUri()
     const organizationId = providerId === 'uoa' && !options.ssoIntent
       ? options.targetTeam?.organizationId
         ?? options.organizationId
@@ -149,6 +182,7 @@ export const startExternalSignIn = async (
       ...(organizationId ? { organizationId } : {}),
       ...(replacePendingState ? { replacePendingState } : {}),
       redirectUri,
+      ...(teamArrival ? { portable: portableSignInOf(teamArrival.cookieDomain) } : {}),
       ...(options.returnPath ? { returnPath: options.returnPath } : {}),
       ...(options.successPath ? { successPath: options.successPath } : {}),
       ...(options.targetTeam ? { targetTeam: options.targetTeam } : {}),

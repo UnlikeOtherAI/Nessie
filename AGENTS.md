@@ -84,7 +84,7 @@ Tablet native chrome, the compatible Android Gradle pin and local-only simulator
 Appearance must resolve before screen data and first content paint; focused recovery and native avatar checks follow [startup appearance](docs/testing/startup-appearance.md).
 Appearance tabs, personal team navigation and native tab publication follow [Appearance navigation](docs/testing/appearance-navigation.md); the General switch and project pictures follow [project shortcuts](docs/testing/project-shortcuts.md).
 
-Agent deletion, its optional document ZIP and retained Retired Agent references follow [agent deletion](docs/testing/agent-deletion.md).
+Agent deletion, its optional document ZIP and retained Retired Agent references follow [agent deletion](docs/testing/agent-deletion.md). Portrait styles, free shop stock and billed redraws follow [agent portraits](docs/standards/agent-portraits.md).
 
 Bulk document selection, ZIP downloads, move/delete and their focused checks follow [bulk document actions](docs/testing/documents-bulk-actions.md). Document right-click menus, the Move to picker and two-question Delete follow [documents context menu](docs/testing/documents-context-menu.md). Wireframe package files, `.wf.zip` import/export and private editing conversations follow [wireframe packages](docs/plans/2026-11-04-wireframe-packages.md). Document link sharing and phone uploads follow [mobile document actions](docs/testing/mobile-document-actions.md). Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export). All document formats expose WebMCP and MCP editing through [document agent editing](docs/standards/document-agent-editing.md).
 
@@ -306,7 +306,7 @@ The Site agent script and Help/Chat pilot, selected-team inference billing, curr
 - **Worker** (`worker/`) — async execution service: agentic loop, task scheduling, trigger delivery, mailbox processing
 - **Admin** (`admin/`, default port 5455) — full product interface for operators and knowledge workers
 - **Desktop** (`desktop/`) — Tauri shell for the hosted admin. Developer ID releases include the local executor; the sandboxed Mac App Store/TestFlight variant deliberately does not. Signing policy and build recipes: [docs/standards/build-and-release.md](docs/standards/build-and-release.md).
-- **Web** (`web/`) — public landing page only, prerendered in 41 languages, docs and Solutions included; read [website localisation](docs/standards/website-localisation.md) before changing its copy, addresses or build
+- **Web** (`web/`) — public landing page only, prerendered in 41 languages, docs and Solutions included; read [website localisation](docs/standards/website-localisation.md) before changing its copy, addresses or build; the same package builds family.nessie.works as a second site ([Nessie Family](docs/plans/2026-11-17-family-teams/overview.md))
 - **Packages** (`packages/`) — shared runtime, scheduling, policy, and type libraries
 - **Guardrails** ([docs/architecture.md](docs/architecture.md)) — things to avoid when creating files, organizing code, sharing logic, and preserving security/testability boundaries
 

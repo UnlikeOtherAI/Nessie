@@ -171,6 +171,18 @@
     }
   },
   "health": {
+    "portraits": {
+      "title": "Retratos de agentes",
+      "description": "Vuelve a dibujar una sola vez el retrato de cada agente en el estilo de su equipo y dibuja los retratos que aún les faltan a los anuncios de la tienda de agentes. Las imágenes que subieron las personas se conservan. Los dibujos se cobran al equipo en el que estás trabajando.",
+      "agents": "Agentes por redibujar",
+      "listings": "Retratos de la tienda por dibujar",
+      "kept": "Se quedan como están",
+      "redraw": "Redibujar todo",
+      "started": "El redibujado ha empezado. Cada retrato cambia en cuanto está listo.",
+      "failed": "No se pudo iniciar el redibujado. Inténtalo de nuevo.",
+      "confirmTitle": "¿Redibujar el retrato de todos los agentes?",
+      "confirmBody": "Se dibujarán {{agents}} retratos de agentes y {{listings}} retratos de la tienda, con cargo al equipo en el que estás trabajando."
+    },
     "refresh": "Actualizar",
     "title": "Estado del sistema",
     "description": "Las métricas del trabajador y la cola abarcan todo el despliegue. Los mensajes no entregados se limitan a tu organización.",

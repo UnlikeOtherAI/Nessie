@@ -298,7 +298,8 @@
     "tabs": {
       "colours": "Farben",
       "sections": "Bereiche",
-      "styles": "Stile"
+      "styles": "Stile",
+      "portraits": "Agentenporträts"
     },
     "sections": {
       "description": "Ordnen Sie Ihre Navigation für dieses Team. Ihre Reihenfolge und Projektverknüpfungen gelten auf allen Ihren Geräten.",
@@ -506,7 +507,10 @@
         "follows": "{{residency}} · Folgt der Organisation",
         "chosen": "{{residency}} · Für dieses Team gewählt",
         "required": "{{residency}} · Von der Organisation vorgeschrieben"
-      }
+      },
+      "agentsGroup": "Agenten",
+      "portraitTitle": "Stil der Agentenporträts",
+      "portraitCustom": "Eigener Stil: {{description}}"
     },
     "inOrganization": "einem Team in {{organization}}",
     "inOrganizationTitle": "Ein Team in {{organization}}",
@@ -1283,5 +1287,98 @@
   "adminContact": {
     "askNamed": "Fragen Sie {{names}}.",
     "askAnyone": "Fragen Sie einen Eigentümer oder Admin Ihrer Organisation."
+  },
+  "portraits": {
+    "title": "Agentenporträts",
+    "description": "Porträts werden in dem hier gewählten Stil gezeichnet, sofern niemand für ein einzelnes Porträt einen anderen wählt. Jeder Agent behält seine eigene Hintergrundfarbe und hält ein kleines Requisit, das auf seine Aufgabe hinweist.",
+    "teamTitle": "Stil für {{team}}",
+    "teamDescription": "Porträts für die Agenten von {{team}} werden in diesem Stil gezeichnet.",
+    "teamInherits": "{{team}} verwendet den Stil der Organisation, bis es einen eigenen wählt.",
+    "organisationOnlyTitle": "Stil für die Organisation",
+    "organisationDescription": "Porträts für die Agenten der Organisation werden in diesem Stil gezeichnet.",
+    "choose": "Porträtstil",
+    "styles": {
+      "friendly-professionals": {
+        "name": "Freundliche Profis",
+        "hint": "Illustrierte menschliche Kollegen"
+      },
+      "photo-professionals": {
+        "name": "Fotorealistische Profis",
+        "hint": "Kollegen, die wie echte Menschen aussehen"
+      },
+      "woodland-guides": {
+        "name": "Waldbegleiter",
+        "hint": "Waldtiere im Scherenschnitt-Look"
+      },
+      "retro-helpers": {
+        "name": "Retro-Helfer",
+        "hint": "Roboter im Siebdruck-Look"
+      },
+      "enchanted-desk": {
+        "name": "Verzauberter Schreibtisch",
+        "hint": "Zum Leben erwachte Schreibtischdinge"
+      },
+      "little-nessies": {
+        "name": "Kleine Nessies",
+        "hint": "Kleine Seewesen"
+      },
+      "custom": {
+        "name": "Ganz eigener Stil",
+        "hint": "Jeder Stil, den Sie beschreiben"
+      }
+    },
+    "customLabel": "Beschreiben Sie Ihren Stil",
+    "customPlaceholder": "Meerestiere in Aquarell mit Strickpullovern",
+    "customHelp": "Höchstens 200 Zeichen. Die Porträts bleiben freundlich, und jeder Agent hält weiterhin sein Requisit.",
+    "customHeld": "Beschreiben Sie einen Stil, um zu ihm zu wechseln. Bis dahin bleiben die Porträts im Stil „{{style}}“.",
+    "followOrganisation": "Stattdessen den Stil der Organisation verwenden ({{style}})",
+    "readerOnly": "Nur Inhaber und Administratoren der Organisation wählen den Porträtstil.",
+    "loadFailed": "Der Porträtstil konnte nicht geladen werden.",
+    "saveFailed": "Der Porträtstil konnte nicht gespeichert werden.",
+    "organisation": {
+      "title": "Für die ganze Organisation",
+      "description": "Der Stil, mit dem jedes Team beginnt. Die eigene Wahl eines Teams hat Vorrang, solange „Derselbe Stil für alle Teams“ ausgeschaltet ist.",
+      "style": "Stil der Organisation",
+      "none": "Keiner gewählt",
+      "lock": "Derselbe Stil für alle Teams",
+      "lockDescription": "Solange dies eingeschaltet ist, können Teams keinen eigenen Stil wählen."
+    },
+    "redraw": {
+      "title": "Vorhandene Porträts",
+      "outdated": "{{count}} Porträts sind noch nicht in diesem Stil.",
+      "outdated_one": "{{count}} Porträt ist noch nicht in diesem Stil.",
+      "outdated_few": "{{count}} Porträts sind noch nicht in diesem Stil.",
+      "outdated_many": "{{count}} Porträts sind noch nicht in diesem Stil.",
+      "outdated_other": "{{count}} Porträts sind noch nicht in diesem Stil.",
+      "free": "{{count}} Agenten haben ein fertiges Porträt in diesem Stil. Der Wechsel ist kostenlos.",
+      "free_one": "{{count}} Agent hat ein fertiges Porträt in diesem Stil. Der Wechsel ist kostenlos.",
+      "free_few": "{{count}} Agenten haben ein fertiges Porträt in diesem Stil. Der Wechsel ist kostenlos.",
+      "free_many": "{{count}} Agenten haben ein fertiges Porträt in diesem Stil. Der Wechsel ist kostenlos.",
+      "free_other": "{{count}} Agenten haben ein fertiges Porträt in diesem Stil. Der Wechsel ist kostenlos.",
+      "billed": "{{count}} Porträts werden neu gezeichnet, und jede Zeichnung wird Ihrem Team berechnet.",
+      "billed_one": "{{count}} Porträt wird neu gezeichnet und Ihrem Team berechnet.",
+      "billed_few": "{{count}} Porträts werden neu gezeichnet, und jede Zeichnung wird Ihrem Team berechnet.",
+      "billed_many": "{{count}} Porträts werden neu gezeichnet, und jede Zeichnung wird Ihrem Team berechnet.",
+      "billed_other": "{{count}} Porträts werden neu gezeichnet, und jede Zeichnung wird Ihrem Team berechnet.",
+      "uploaded": "{{count}} hochgeladene Bilder bleiben unverändert.",
+      "uploaded_one": "{{count}} hochgeladenes Bild bleibt unverändert.",
+      "uploaded_few": "{{count}} hochgeladene Bilder bleiben unverändert.",
+      "uploaded_many": "{{count}} hochgeladene Bilder bleiben unverändert.",
+      "uploaded_other": "{{count}} hochgeladene Bilder bleiben unverändert.",
+      "action": "{{count}} Porträts neu zeichnen",
+      "action_one": "{{count}} Porträt neu zeichnen",
+      "action_few": "{{count}} Porträts neu zeichnen",
+      "action_many": "{{count}} Porträts neu zeichnen",
+      "action_other": "{{count}} Porträts neu zeichnen",
+      "started": "Wird neu gezeichnet. Noch {{count}} Porträts; jedes ändert sich, sobald seine Zeichnung fertig ist.",
+      "started_one": "Wird neu gezeichnet. Noch {{count}} Porträt; es ändert sich, sobald seine Zeichnung fertig ist.",
+      "started_few": "Wird neu gezeichnet. Noch {{count}} Porträts; jedes ändert sich, sobald seine Zeichnung fertig ist.",
+      "started_many": "Wird neu gezeichnet. Noch {{count}} Porträts; jedes ändert sich, sobald seine Zeichnung fertig ist.",
+      "started_other": "Wird neu gezeichnet. Noch {{count}} Porträts; jedes ändert sich, sobald seine Zeichnung fertig ist.",
+      "starting": "Wird gestartet…",
+      "failed": "Das Neuzeichnen konnte nicht gestartet werden. Versuchen Sie es erneut."
+    },
+    "teamLocked": "Alle Teams verwenden den Stil der Organisation.",
+    "lockedAbove": "Der Stil der Organisation gilt für alle Teams. Schalten Sie unten „Derselbe Stil für alle Teams“ aus, damit {{team}} wählen kann."
   }
 }

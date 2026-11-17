@@ -42,8 +42,12 @@ export const serializeProviderWire = (request: ProviderInvocationRequest,
   visit(body)
   const reasoning = body.reasoning && typeof body.reasoning === 'object' ? body.reasoning as Record<string, unknown> : {}
   const thinking = body.thinking && typeof body.thinking === 'object' ? body.thinking as Record<string, unknown> : {}
+  const outputConfig = body.output_config && typeof body.output_config === 'object'
+    ? body.output_config as Record<string, unknown> : {}
   const effort = typeof body.reasoning_effort === 'string' ? body.reasoning_effort
-    : typeof reasoning.effort === 'string' ? reasoning.effort : thinking.type === 'disabled' ? 'none' : 'unspecified'
+    : typeof reasoning.effort === 'string' ? reasoning.effort
+      : typeof outputConfig.effort === 'string' ? outputConfig.effort
+        : thinking.type === 'disabled' ? 'none' : 'unspecified'
   const receipt: ProviderWireReceipt = { version: 1, requestId: request.requestId, protocol,
     model: typeof body.model === 'string' ? body.model : request.model, reasoningEffort: effort,
     payloadHash: hash(serialized), payloadBytes: Buffer.byteLength(serialized, 'utf8'),

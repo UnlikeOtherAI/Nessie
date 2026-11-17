@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Vali agendi portreel pliiats, et laadida üles pilt või joonistada uus oma meeskonna portreestiilis või selle ühe portree jaoks mõnes muus stiilis. Vaata enne salvestamist eelvaadet. Uue joonise eest tasutakse meeskonna arvelt.",
     "title": "Agendi leht",
     "intro": "Kõik ühe agendi kohta on tema lehel kuues vahekaardil. Inimene, kes agenti haldab, muudab kohapeal ja iga muudatus salvestub kohe; igaüks teine näeb samu vahekaarte ainult lugemiseks.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "Agendi leht. Iga vahekaart on üks osa tema seadistusest.",
     "assistantTitle": "Saa abi agendi muutmisel",
     "assistant": "Agendil, mida haldad, ava <strong>Assistent</strong> pealkirjariba kõige paremas servas või väikesel ekraanil valikust <strong>Veel lehe toiminguid</strong>. Vali <strong>Kujunduse assistent</strong>. Palu tal muuta agendi juhiseid, nime, rolli, mudelit või tööriistu. Kirjalike juhiste jaoks võid lülituda <strong>Abile</strong> ja lehe üldise abi jaoks <strong>Assistendile</strong>. Selles seadmes jätab paneel kõigil lehtedel meelde, kas see on avatud või suletud ning kas valisid Abi või Assistendi. Kujundajast lahkudes kuvatakse üldine Assistent. Vestlus ja pooleli olev sõnum säilivad. Kujunduse assistent on saadaval, kui juhised on laadinud, välja arvatud vahekaartidel Oskused ja Mälestused."
+  },
+  "portraits": {
+    "title": "Vali, millised su agendid välja näevad",
+    "intro": "Iga agent saab armsa portree, mis joonistatakse meeskonna valitud stiilis. Tegelane vihjab agendi tööle, inimestel on erinevad näojooned, juuksed ja nahatoonid ning iga agent säilitab oma taustavärvi.",
+    "steps": [
+      "Ava <strong>Sinu seaded</strong>, vali <strong>Välimus</strong> ja siis vahekaart <strong>Agentide portreed</strong>.",
+      "Vali stiil. See salvestub vajutamisel ja kehtib kõigile edaspidi joonistatavatele portreedele. Stiili <strong>Täiesti kohandatud</strong> puhul kirjelda stiili oma sõnadega.",
+      "Et olemasolevad agendid uude stiili viia, vali jaotises <strong>Olemasolevad portreed</strong> <strong>Joonista uuesti</strong>."
+    ],
+    "styles": [
+      "<strong>Sõbralikud professionaalid</strong> — illustreeritud inimkolleegid.",
+      "<strong>Fotorealistlikud professionaalid</strong> — kolleegid, kes näevad välja nagu päris inimesed.",
+      "<strong>Metsajuhid</strong> — väljalõigatud paberist metsloomad.",
+      "<strong>Retro-abilised</strong> — siiditrükitud robotid.",
+      "<strong>Võlutud laud</strong> — lauaasjad, mis ellu ärkavad.",
+      "<strong>Väikesed Nessied</strong> — väikesed järvelolendid.",
+      "<strong>Täiesti kohandatud</strong> — mis tahes stiil, mida kirjeldad."
+    ],
+    "notes": [
+      "Omanikud ja administraatorid valivad meeskonna stiili ning saavad määrata ühe stiili kõigile organisatsiooni meeskondadele. Kõik teised näevad kasutatavat stiili ja seda, keda küsida.",
+      "Agentide poest pärit agendid ja Müügidirektor tulevad portreega, mis on juba joonistatud igas stiilis peale stiili Täiesti kohandatud, seega nende portree ei maksa midagi. Iga muu joonise eest tasutakse meeskonna arvelt.",
+      "Uuesti joonistamine säilitab inimeste üles laaditud pildid ja juba selles stiilis olevad portreed."
+    ]
   },
   "instructions": {
     "title": "Ütle talle, mida teha",
@@ -157,6 +181,7 @@
     ],
     "notes": [
       "Sa valid taseme, mitte kunagi mudelit nime järgi. Nessiet käitavad inimesed valivad iga taseme taga oleva mudeli ja selle, kui palju see mõtleb. Kui nad seda muudavad, kasutab sinu agent uut mudelit alates oma järgmisest käitusest.",
+      "Claude võib arutleda ka madalaima pingutuse taseme juures.",
       "Taseme taga oleva mudeli valik sõltub ka sellest, kus sinu meeskonna mudelid töötavad; vaata <residency>Kus mudelid töötavad</residency>. Kui sinu meeskond töötab ühes piirkonnas, ütleb taseme all olev rida seda, näiteks „Töödeldakse Euroopa Liidus.“",
       "Agendi käivitamiseks mudelil, mille eest sa juba maksad, ühenda see jaotises <strong>Ühendatud kontod</strong>. Agent võib töötada ka mudelil oma arvutis; vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
       "Kui sinu meeskonna mudelitele ei ole seadistatud kohta, kus need saavad töötada, ütleb mudeli väli seda ja nimetab koha. Vali üks oma mudelitest või palu omanikul või administraatoril valida teine koht.",

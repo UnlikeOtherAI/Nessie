@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Pilih ikon pensil pada potret agen untuk mengunggah gambar atau menggambar yang baru dengan gaya potret tim Anda, atau gaya lain untuk potret itu saja. Pratinjau sebelum menyimpan. Gambar baru dikenakan biaya ke tim.",
     "title": "Halaman agen",
     "intro": "Semua tentang satu agen ada di halamannya, dalam enam tab. Orang yang mengelola agen mengedit langsung di halaman, dan setiap perubahan tersimpan saat dibuat; orang lain melihat tab yang sama dalam mode hanya-baca.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "Halaman agen. Setiap tab adalah satu bagian dari pengaturannya.",
     "assistantTitle": "Dapatkan bantuan untuk mengubah agen",
     "assistant": "Pada agen yang Anda kelola, buka <strong>Asisten</strong> di ujung kanan bilah judul, atau dari <strong>Tindakan halaman lainnya</strong> di layar kecil. Pilih <strong>Perancang Asisten</strong>. Mintalah ia mengubah instruksi, nama, peran, model, atau alat agen. Anda dapat beralih ke <strong>Bantuan</strong> untuk panduan tertulis atau <strong>Asisten</strong> untuk bantuan umum pada halaman. Di perangkat ini, panel mengingat status terbuka atau tertutup dan pilihan Bantuan atau Asisten di semua halaman. Saat meninggalkan desainer, Asisten umum ditampilkan. Percakapan dan pesan yang belum selesai tetap tersimpan. Perancang Asisten tersedia setelah instruksi dimuat, kecuali pada Keterampilan dan Memori."
+  },
+  "portraits": {
+    "title": "Pilih tampilan agen Anda",
+    "intro": "Setiap agen mendapat potret lucu yang digambar dalam gaya yang dipilih tim Anda. Karakternya menunjukkan pekerjaan agen, orang-orang mendapat wajah, rambut, dan warna kulit yang beragam, dan setiap agen mempertahankan warna latarnya sendiri.",
+    "steps": [
+      "Buka <strong>Pengaturan Anda</strong>, pilih <strong>Tampilan</strong>, lalu tab <strong>Potret agen</strong>.",
+      "Pilih gaya. Gaya tersimpan saat Anda menekannya dan berlaku untuk setiap potret yang digambar sejak saat itu. Untuk <strong>Sepenuhnya Kustom</strong>, jelaskan gayanya dengan kata-kata Anda sendiri.",
+      "Untuk membawa agen yang sudah ada ke gaya baru, pilih <strong>Gambar ulang</strong> di bawah <strong>Potret yang ada</strong>."
+    ],
+    "styles": [
+      "<strong>Profesional Ramah</strong> — rekan kerja manusia yang diilustrasikan.",
+      "<strong>Profesional Fotorealistik</strong> — rekan kerja yang terlihat seperti orang sungguhan.",
+      "<strong>Pemandu Hutan</strong> — hewan hutan dari kertas potong.",
+      "<strong>Pembantu Retro</strong> — robot cetak sablon.",
+      "<strong>Meja Ajaib</strong> — benda-benda meja yang hidup.",
+      "<strong>Nessie Kecil</strong> — makhluk kecil dari danau.",
+      "<strong>Sepenuhnya Kustom</strong> — gaya apa pun yang Anda jelaskan."
+    ],
+    "notes": [
+      "Pemilik dan admin memilih gaya tim, dan dapat menetapkan satu gaya untuk setiap tim dalam organisasi. Semua orang lain melihat gaya yang dipakai beserta siapa yang harus ditanya.",
+      "Agen dari Toko Agen dan Direktur Penjualan sudah memiliki potret yang digambar dalam setiap gaya kecuali Sepenuhnya Kustom, sehingga potret mereka tidak dikenakan biaya. Setiap gambar lain dikenakan biaya ke tim Anda.",
+      "Gambar ulang tetap mempertahankan gambar yang diunggah orang dan potret yang sudah dalam gaya tersebut."
+    ]
   },
   "instructions": {
     "title": "Beri tahu apa yang harus dikerjakan",
@@ -157,6 +181,7 @@
     ],
     "notes": [
       "Anda memilih tingkat, tidak pernah model menurut nama. Orang yang menjalankan Nessie memilih model di balik setiap tingkat dan seberapa keras ia berpikir. Ketika mereka mengubahnya, agen Anda memakai model baru mulai dari eksekusi berikutnya.",
+      "Claude tetap dapat berpikir pada pengaturan upaya penalaran terendah.",
       "Model di balik tingkat juga bergantung pada tempat model organisasi Anda boleh berjalan; lihat <residency>Tempat model berjalan</residency>. Ketika tim Anda berjalan di satu wilayah, baris di bawah tingkat akan menyebutkannya, misalnya “Diproses di Uni Eropa.”",
       "Untuk menjalankan agen dengan paket AI yang sudah Anda bayar, hubungkan di <strong>Akun terhubung</strong>. Agen juga dapat berjalan dengan model di komputer Anda sendiri; lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
       "Jika tidak ada model yang disiapkan untuk tempat model tim Anda boleh berjalan, kolom model akan menyebutkannya dan menyebut tempatnya. Pilih salah satu model Anda sendiri, atau minta pemilik atau admin memilih tempat lain.",

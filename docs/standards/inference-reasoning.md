@@ -59,7 +59,7 @@ invariant and points here; **this file is the rule**.
    and `max`, which it would reject. The only per-model
    discovery in the estate is Ollama's `thinking` capability flag from
    `/api/show`, which decides whether `think` is sent at all.
-   **`none` is the off switch**: DeepSeek gets `thinking.type: disabled`,
+   **`none` requests the off switch where the provider supports it.** On the current Claude wire it uses `low`; elsewhere: DeepSeek gets `thinking.type: disabled`,
    DashScope `enable_thinking: false`, Ollama `think: false`, Codex no
    `reasoning` object, and no dialect ever sends the literal `none` as an
    effort, because OpenAI's older reasoning models reject it — except Mistral,
@@ -261,8 +261,8 @@ wire message. The endpoint treated it as an assistant prefill and returned an
 empty `end_turn` (seven output tokens), including on the recovery attempt.
 A live comparison on 2026-09-25 reproduced that result; preserving the
 continuation as the final turn produced the requested tool call. Request
-mapping lives in `kimi-messages.ts`, separately from response decoding in
-`kimi-anthropic-protocol.ts`. Cache breakpoints remain on the stable leading
+mapping lives in `anthropic-messages.ts`, separately from response decoding in
+`anthropic-protocol.ts`. Cache breakpoints remain on the stable leading
 system block and the transcript tail. Both streaming and non-streaming tests
 cover continuation, one tool call, its result and completion.
 

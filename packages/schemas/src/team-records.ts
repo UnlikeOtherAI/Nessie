@@ -1,3 +1,4 @@
+import { AgentAvatarOriginSchema } from './agent-avatar-style.js'
 import { z } from 'zod'
 import { AgentContextStrategySchema } from './agent-context.js'
 import {
@@ -475,6 +476,8 @@ export const AgentRecordSchema = z.object({
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
   avatarAttachmentId: z.string().uuid().nullish(),
   avatarBackgroundColor: AgentAvatarBackgroundColorSchema.optional(),
+  /** Where the portrait came from; drawing a new one is charged to the team. */
+  avatarOrigin: AgentAvatarOriginSchema.nullish(),
   // No `routingProfileId`: `mapAgentRecord` has never emitted the column, no
   // client reads it, and no write path sets it. It was the read-side half of
   // the same lie as the create body — see `CreateAgentBodySchema`.

@@ -18,6 +18,7 @@ import type {
 } from '@nessie/schemas'
 import {
   AgentAvatarBackgroundColorSchema,
+  AgentAvatarOriginSchema,
   AgentRunLimitsSchema,
   parseAgentId,
   parseTeamId,
@@ -268,6 +269,7 @@ export const mapAgentRecord = (agent: {
   id: string
   avatarAttachmentId: string | null
   avatarBackgroundColor?: string | null
+  avatarOrigin?: string | null
   messages?: Array<{ createdAt: Date }>
   name: string
   ownerUserId?: string | null
@@ -388,6 +390,7 @@ export const mapAgentRecord = (agent: {
     toolPolicy: toToolPolicyRecord(agent.toolPolicy),
     avatarAttachmentId: agent.avatarAttachmentId ?? undefined,
     avatarBackgroundColor: readAgentAvatarBackgroundColor(agent.avatarBackgroundColor),
+    avatarOrigin: AgentAvatarOriginSchema.safeParse(agent.avatarOrigin).data ?? null,
     createdAt: agent.createdAt.toISOString(),
     updatedAt: agent.updatedAt.toISOString(),
     channelIds: agent.bindings.map((binding) =>

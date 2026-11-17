@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Veldu blýantinn á mynd umboðsmannsins til að hlaða upp mynd eða teikna nýja í myndastíl teymisins þíns, eða í öðrum stíl fyrir þessa einu mynd. Forskoðaðu hana áður en þú vistar. Ný teikning er rukkuð á teymið.",
     "title": "Síða umboðsmannsins",
     "intro": "Allt um einn umboðsmann er á síðu hans, í flipum. Sá sem stýrir umboðsmanninum breytir honum á staðnum og hver breyting vistast um leið og hún er gerð; aðrir sjá sömu flipa í skrifvörðu formi.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "Síða umboðsmanns. Hver flipi er einn hluti uppsetningarinnar.",
     "assistantTitle": "Fáðu hjálp við að breyta umboðsmanni",
     "assistant": "Á umboðsmanni sem þú stýrir opnarðu <strong>Aðstoðarmann</strong> lengst til hægri á titilstikunni, eða úr <strong>Fleiri aðgerðum á síðu</strong> á litlum skjá. Veldu <strong>Hönnunaraðstoðarmaðurinn</strong>. Biddu hann um að breyta fyrirmælum, nafni, hlutverki, líkani eða verkfærum umboðsmannsins. Þú getur skipt yfir í <strong>Hjálp</strong> fyrir skriflegar leiðbeiningar eða <strong>Aðstoðarmann</strong> fyrir almenna hjálp við síðuna. Á þessu tæki man spjaldið á öllum síðum hvort það er opið eða lokað og hvort þú valdir Hjálp eða Aðstoðarmann. Þegar þú ferð úr hönnuðinum birtist almenni Aðstoðarmaðurinn. Samtalið og ólokin skilaboð varðveitast. Hönnunaraðstoðarmaðurinn er tiltækur þegar fyrirmælin hafa hlaðist, nema á Færni og Minningum."
+  },
+  "portraits": {
+    "title": "Veldu hvernig umboðsmenn þínir líta út",
+    "intro": "Sérhver umboðsmaður fær sæta mynd, teiknaða í þeim stíl sem teymið velur. Persónan gefur vísbendingu um starf umboðsmannsins, fólk fær fjölbreytt andlit, hár og húðlit, og hver umboðsmaður heldur sínum eigin bakgrunnslit.",
+    "steps": [
+      "Opnaðu <strong>Stillingarnar þínar</strong>, veldu <strong>Útlit</strong> og síðan flipann <strong>Myndir umboðsmanna</strong>.",
+      "Veldu stíl. Hann vistast um leið og þú ýtir á hann og gildir um allar myndir sem teiknaðar eru eftir það. Fyrir <strong>Alveg sérsniðið</strong> lýsirðu stílnum með þínum eigin orðum.",
+      "Til að færa umboðsmenn sem þú átt nú þegar í nýja stílinn, veldu <strong>Teikna upp aftur</strong> undir <strong>Núverandi myndir</strong>."
+    ],
+    "styles": [
+      "<strong>Vingjarnlegir fagmenn</strong> — teiknaðir mannlegir samstarfsmenn.",
+      "<strong>Ljósmyndarealískir fagmenn</strong> — samstarfsmenn sem líta út eins og raunverulegt fólk.",
+      "<strong>Skógarleiðsögumenn</strong> — skógardýr úr klipptum pappír.",
+      "<strong>Retró-hjálparar</strong> — silkiprentaðir vélmenni.",
+      "<strong>Töfraskrifborðið</strong> — skrifborðshlutir sem lifna við.",
+      "<strong>Litlu Nessie-arnir</strong> — litlar vatnaverur.",
+      "<strong>Alveg sérsniðið</strong> — hvaða stíl sem þú lýsir."
+    ],
+    "notes": [
+      "Eigendur og stjórnendur velja stíl teymisins og geta sett einn stíl fyrir öll teymi fyrirtækisins. Aðrir sjá stílinn í notkun og hverjum þeir eiga að spyrja.",
+      "Umboðsmenn úr Umboðsmannaversluninni og Sölustjórinn koma með mynd teiknaða í hverjum stíl nema Alveg sérsniðið, svo myndin kostar ekkert. Allar aðrar teikningar eru rukkaðar á teymið þitt.",
+      "Endurteikning heldur myndum sem fólk hefur hlaðið upp og myndum sem þegar eru í stílnum."
+    ]
   },
   "instructions": {
     "title": "Segðu honum hvað hann á að gera",
@@ -157,6 +181,7 @@
     ],
     "notes": [
       "Þú velur stig, aldrei líkan eftir nafni. Þeir sem reka Nessie velja líkanið á bak við hvert stig og hversu mikið það hugsar. Þegar þeir breyta því notar umboðsmaðurinn þinn nýja líkanið frá næstu keyrslu.",
+      "Claude getur enn hugsað þótt lægsta stig rökhugsunar sé valið.",
       "Hvaða líkan er á bak við stig fer einnig eftir því hvar líkön teymisins mega keyra; sjá <residency>Hvar líkön keyra</residency>. Keyri teymið aðeins á einum stað, segir línan undir stiginu það, til dæmis „Unnið innan Evrópusambandsins.“",
       "Til að keyra umboðsmann á gervigreindaráskrift sem þú greiðir nú þegar fyrir, tengdu hana undir <strong>Tengdir reikningar</strong>. Umboðsmaður getur einnig keyrt á líkani á þinni eigin tölvu; sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>.",
       "Ef ekkert líkan er sett upp fyrir staðinn þar sem líkön teymisins mega keyra, segir líkanreiturinn það og nefnir staðinn. Veldu eitt af þínum eigin líkönum, eða biddu eiganda eða stjórnanda að velja annan stað.",

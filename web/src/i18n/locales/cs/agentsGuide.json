@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Vyberte tužku u portrétu agenta a nahrajte obrázek, nebo nakreslete nový ve stylu portrétů vašeho týmu, případně v jiném stylu jen pro tento jeden portrét. Před uložením si jej prohlédněte. Nová kresba se účtuje týmu.",
     "title": "Stránka agenta",
     "intro": "Vše o jednom agentovi je na jeho stránce, v šesti kartách. Osoba, která agenta spravuje, upravuje přímo na místě a každá změna se uloží ihned; ostatní vidí tytéž karty jen pro čtení.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "Stránka agenta. Každá záložka je jedna část jeho nastavení.",
     "assistantTitle": "Požádejte o pomoc se změnou agenta",
     "assistant": "U agenta, který spravujete, otevřete <strong>Asistenta</strong> úplně vpravo v liště nadpisu, nebo v nabídce <strong>Další akce stránky</strong> na malé obrazovce. Vyberte <strong>Design Assistant</strong>. Požádejte ho, aby změnil pokyny, jméno, roli, model nebo nástroje agenta. Pro písemné návody můžete přepnout na <strong>Nápovědu</strong> nebo na <strong>Asistenta</strong> pro obecnou pomoc se stránkou. Panel si na tomto zařízení pamatuje otevření či zavření a volbu Nápovědy nebo Asistenta napříč všemi stránkami. Po opuštění návrháře se zobrazí běžný Asistent. Konverzace i rozepsaná zpráva zůstanou zachované. Design Assistant je k dispozici, jakmile se načtou pokyny, kromě záložek Dovednosti a Paměť."
+  },
+  "portraits": {
+    "title": "Vyberte, jak vaši agenti vypadají",
+    "intro": "Každý agent dostane roztomilý portrét nakreslený ve stylu, který zvolí váš tým. Postava napovídá agentově práci, lidé mají různé tváře, vlasy a odstíny pleti a každý agent si drží vlastní barvu pozadí.",
+    "steps": [
+      "Otevřete <strong>Vaše nastavení</strong>, zvolte <strong>Vzhled</strong> a pak záložku <strong>Portréty agentů</strong>.",
+      "Zvolte styl. Uloží se hned po stisknutí a platí pro každý portrét nakreslený od té chvíle. Pro <strong>Úplně vlastní</strong> popište styl vlastními slovy.",
+      "Chcete-li převést už existující agenty do nového stylu, zvolte pod <strong>Stávající portréty</strong> tlačítko <strong>Překreslit</strong>."
+    ],
+    "styles": [
+      "<strong>Přátelští profesionálové</strong> — nakreslení lidští kolegové.",
+      "<strong>Fotorealističtí profesionálové</strong> — kolegové, kteří vypadají jako skuteční lidé.",
+      "<strong>Lesní průvodci</strong> — lesní zvířata z vystřihovaného papíru.",
+      "<strong>Retro pomocníci</strong> — roboti jako ze sítotisku.",
+      "<strong>Kouzelný stůl</strong> — předměty z pracovního stolu, které ožívají.",
+      "<strong>Malé Nessie</strong> — malá jezerní stvoření.",
+      "<strong>Úplně vlastní</strong> — libovolný styl, který popíšete."
+    ],
+    "notes": [
+      "Vlastníci a správci volí styl týmu a mohou nastavit jeden styl pro každý tým v organizaci. Všichni ostatní vidí používaný styl a to, koho se zeptat.",
+      "Agenti z Agent Store a Obchodní ředitel přicházejí s portrétem již nakresleným v každém stylu kromě Úplně vlastní, takže jejich portrét nic nestojí. Každá jiná kresba se účtuje vašemu týmu.",
+      "Překreslení zachová obrázky, které lidé nahráli, a portréty, které už ve stylu jsou."
+    ]
   },
   "instructions": {
     "title": "Řekněte mu, co má dělat",
@@ -157,6 +181,7 @@
     ],
     "notes": [
       "Vybíráte úroveň, nikdy model podle názvu. Lidé, kteří provozují Nessie, volí model za každou úrovní a to, kolik přemýšlí. Když to změní, váš agent použije nový model od svého dalšího běhu.",
+      "Claude může přemýšlet i při nejnižším nastavení úsilí.",
       "Model za úrovní může záviset i na tom, kde běží modely vašeho týmu; viz <residency>Kde modely běží</residency>. Když tým běží v jednom regionu, řádek pod úrovní to uvede, například „Zpracováno v Evropské unii.“",
       "Chcete-li běh agenta na tarifu AI, který již platíte, propojte jej v <strong>Připojených účtech</strong>. Agent může běžet i na modelu ve vašem počítači; viz <localModels>AI modely na vašich počítačích</localModels>.",
       "Pokud pro místo, kde běží modely vašeho týmu, není nastaven žádný model, pole modelu to řekne a uvede místo. Zvolte jeden ze svých vlastních modelů, nebo požádejte vlastníka či správce, aby zvolil jiné místo.",

@@ -61,6 +61,13 @@ Error — and its page's Overview says it as a sentence.
 
 ## Pair a computer
 
+Adding a team that is already connected selects its existing connection, with
+the same permissions. The browser follows that computer automatically instead
+of asking for a new code. Other teams keep their own connections and access.
+If you cancel while the server cannot be reached, you can close the dialog;
+Nessie Computer finishes cancelling automatically when the connection returns.
+Neither recovery asks you to sign in or confirm the connection again.
+
 Admin › Computers shows the organisation-server sentence and copyable address
 only for a custom server outside `nessie.works` and its subdomains. The setup
 guide and Add a computer dialog share this rule. Custom addresses use a wide
@@ -302,7 +309,8 @@ computer dialog headlessly against controlled API answers on this worktree's
 development ports. It covers rate-limited and refused codes, the claim's exact
 body (current team, personal scope, the machine's own name, leading zeroes),
 the absence of any fingerprint, the wait until the computer is online, the slow
-and cancelled waits, what the computer shares, sharing with the whole team and
+and cancelled waits, duplicate reuse opening the retained computer without
+changing grants, what the computer shares, sharing with the whole team and
 a named person, a fresh reopen, and Nessie Desktop's Connect this computer on
 Windows and Linux, at desktop and phone widths. Screenshots go to
 `e2e/screenshots/executor-pairing/`. `test:e2e:computers-home` draws every

@@ -7,10 +7,9 @@ import type { AgentContextStrategy } from '@nessie/schemas'
 
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentWorkingInTeamWhere, conversableSiteAgentFilter, selectedTeamIdOf } from '@nessie/db'
+import { conversableSiteAgentFilter } from '@nessie/db'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import type {
-  AgentAvatarBackgroundColor,
   AgentEffort,
   AgentModelTier,
   StoredAgentThinking,
@@ -32,7 +31,6 @@ import {
 import {
   AGENT_EDIT_AUTHORITY_ERROR_CODES,
   AgentEditAuthorityError,
-  assertAgentEditAuthority,
   assertAgentFieldAuthority,
   type AgentEditActor,
 } from './agent-edit-authority.js'
@@ -410,93 +408,4 @@ export const updateAgentRecord = async (
 
     return mapAgentRecord(agent)
   }).catch(rejectAgentNameConflict)
-}
-
-/**
- * An agent's portrait follows the same edit authority as the rest of its
- * configuration — the live owner of a private or person-owned agent, anyone
- * entitled to a team-owned one, plus organization owners and admins — inside
- * the team the actor stands in. Another team's agent is not found, exactly as
- * a missing id (docs/standards/team-model.md → "The team is the data
- * boundary"); a system agent is found and refused with its own code.
- */
-export const updateAgentAvatar = async (
-  prisma: PrismaClient,
-  agentId: string,
-  actor: AgentEditActor & { teamId: string | null },
-  avatarAttachmentId: string | null,
-  avatarBackgroundColor?: AgentAvatarBackgroundColor,
-): Promise<AgentRecord | null> => {
-  const existing = await prisma.agent.findUnique({
-    where: {
-      id: agentId,
-      organizationId: actor.organizationId,
-      deletedAt: null,
-      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
-      siteAgentInstallation: conversableSiteAgentFilter(),
-    },
-    select: {
-      id: true,
-      organizationId: true,
-      ownerUserId: true,
-      systemManaged: true,
-      visibility: true,
-    },
-  })
-  if (!existing) {
-    return null
-  }
-  // Refused in the service, not merely hidden by the route: a blueprint-managed
-  // agent's face is part of its blueprint.
-  if (existing.systemManaged) {
-    throw new AgentEditAuthorityError(
-      AGENT_EDIT_AUTHORITY_ERROR_CODES.SYSTEM_IMMUTABLE,
-      'This agent is managed by Nessie itself and cannot be edited.',
-    )
-  }
-  await assertAgentEditAuthority(prisma, actor, existing)
-
-  const agent = await prisma.agent.update({
-    where: {
-      id: agentId, organizationId: actor.organizationId, deletedAt: null,
-      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
-      siteAgentInstallation: conversableSiteAgentFilter(),
-    },
-    data: {
-      avatarAttachmentId,
-      ...(avatarBackgroundColor !== undefined ? { avatarBackgroundColor } : {}),
-    },
-    include: {
-      ownerPrincipal: agentOwnerPrincipalSelect(actor.organizationId),
-      bindings: {
-        orderBy: { createdAt: 'asc' },
-        select: { channelId: true },
-      },
-      messages: {
-        orderBy: { createdAt: 'desc' },
-        select: { createdAt: true },
-        take: 1,
-      },
-      runs: {
-        include: {
-          toolCalls: {
-            orderBy: { startedAt: 'desc' },
-            select: {
-              endedAt: true,
-              startedAt: true,
-              toolName: true,
-            },
-            take: 1,
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 1,
-      },
-    },
-  }).catch((error: unknown) => {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') return null
-    throw error
-  })
-
-  return agent ? mapAgentRecord(agent) : null
 }

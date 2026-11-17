@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_NESSIE_API_ORIGIN?: string
   /** The website chat key the landing page mounts Nessie's own bubble with; absent, no bubble. */
   readonly VITE_NESSIE_CHAT_KEY?: string
+  /** Dev server only: `family` serves family.nessie.works instead of nessie.works. */
+  readonly VITE_NESSIE_SITE?: string
 }
 
 interface ImportMeta {

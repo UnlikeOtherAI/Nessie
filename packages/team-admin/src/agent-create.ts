@@ -10,6 +10,8 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   AGENT_AVATAR_BACKGROUND_COLORS,
   type AgentAvatarBackgroundColor,
+  type AgentAvatarOrigin,
+  type AgentAvatarStyle,
   type AgentEffort,
   type AgentModelTier,
   type StoredAgentThinking,
@@ -133,6 +135,9 @@ export type CreateAgentRecordInput = AgentOwnerSource & {
   agentKind?: 'personal_assistant' | 'shared'
   avatarAttachmentId?: string
   avatarBackgroundColor?: AgentAvatarBackgroundColor
+  /** How the picture was made; a picture with none is the creator's own upload. */
+  avatarOrigin?: AgentAvatarOrigin
+  avatarStyle?: AgentAvatarStyle
   contextStrategy?: AgentContextStrategy
   effort?: AgentEffort
   defaultRunCreditCap?: string | null
@@ -293,6 +298,9 @@ export const createAgentRecord = async (
     agentKind: 'shared',
     avatarAttachmentId: input.avatarAttachmentId,
     avatarBackgroundColor: input.avatarBackgroundColor ?? randomAgentAvatarBackgroundColor(),
+    ...(input.avatarAttachmentId
+      ? { avatarOrigin: input.avatarOrigin ?? 'uploaded', ...(input.avatarStyle ? { avatarStyle: input.avatarStyle } : {}) }
+      : {}),
     delegationMode: 'none',
     effort: input.effort ?? 'medium',
     contextStrategy: input.contextStrategy ?? 'standard',
