@@ -27,6 +27,11 @@ helper, word for word, read-only (`mockups/c-grownups.html`). They cannot
 write in it. They cannot read messages between people, including a child's
 messages to a sibling or to the other parent.
 
+A group chat counts as a chat with a helper when a helper and a child are
+both in it. Grown-ups can then read it, and the chat shows the note to
+everyone in it, from the moment it is created (`mockups/h-new-chat.html`).
+A group chat of people only is private to the people in it.
+
 Children are told. Every chat a child has with a helper shows "Mum and Dad
 can read this chat" at the top, and the child's Home says it once
 (`mockups/d-phones.html`). The wording uses the family's own names for its
