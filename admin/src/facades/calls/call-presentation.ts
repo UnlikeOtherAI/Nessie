@@ -29,6 +29,9 @@ export const presentStartCallFailure = (code: string | undefined): StartCallFail
     case 'GOOGLE_REAUTH_REQUIRED':
       return { connection: 'google' }
     case 'MICROSOFT_NOT_CONNECTED':
+    case 'TEAMS_SCOPE_MISSING':
+    case 'MICROSOFT_REAUTH_REQUIRED':
+    case 'MICROSOFT_ACCOUNT_AMBIGUOUS':
       return { connection: 'microsoft' }
     case 'ACTIVE_CALL_EXISTS':
       return { connection: null }
