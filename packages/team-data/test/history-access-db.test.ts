@@ -123,7 +123,8 @@ dbTest('a public project\'s table is every team member\'s, with nothing granted'
   }
   const viewerOf = (userId: string) => resolveTableViewerForUser(f.prisma,
     { organizationId: f.organization.id, teamId: f.team.id, userId }, { canModifyProject })
-  const { table } = await createTable(f.deps, await viewerOf(creator.id), { name: 'Open list', projectId: project.id })
+  const { table } = await createTable(f.deps, await viewerOf(creator.id),
+    { name: 'Open list', projectId: project.id })
   // Neither person is a member of the project, and nobody was given anything.
   const viewer = await viewerOf(newcomer.id)
   assert.deepEqual((await listTables(f.deps, viewer)).tables.map((item) => item.key), ['open_list'])
