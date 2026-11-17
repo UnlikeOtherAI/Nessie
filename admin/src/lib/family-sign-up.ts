@@ -19,6 +19,13 @@ export const FAMILY_SETUP_PATH = '/setup'
 /** `/login?intent=family`: the visitor came from the family website to make a family. */
 export const FAMILY_SIGN_UP_INTENT = 'family'
 
+/** Where a family sign-up returns after the provider: the sign-in screen, which finishes it. */
+export const FAMILY_SIGN_UP_PATH = `/login?intent=${FAMILY_SIGN_UP_INTENT}`
+
+/** `/login?intent=choose-use`: a new person is asked whether Nessie is for their family or their work. */
+export const CHOOSE_USE_INTENT = 'choose-use'
+export const CHOOSE_USE_PATH = `/login?intent=${CHOOSE_USE_INTENT}`
+
 export const FAMILY_HELP_TOPICS = ['homework', 'shopping', 'calendar', 'paperwork', 'chat'] as const
 export type FamilyHelpTopic = typeof FAMILY_HELP_TOPICS[number]
 
@@ -49,6 +56,8 @@ const parseCount = (value: string | null, minimum: number): number | null => {
 export const readFamilySignUpAnswers = (search: string): FamilySignUpAnswers | null => {
   const params = new URLSearchParams(search)
   if (params.get('intent') !== FAMILY_SIGN_UP_INTENT) return null
+  // The return from the provider carries the intent alone; it must not erase what was kept.
+  if (!['family', 'adults', 'children', 'help'].some((key) => params.has(key))) return null
   const help = (params.get('help') ?? '').split(',')
     .filter((topic): topic is FamilyHelpTopic => (FAMILY_HELP_TOPICS as readonly string[]).includes(topic))
   return {
