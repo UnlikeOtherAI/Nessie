@@ -4,7 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { UoaAssuranceUnavailableError, type PinnedFetch, type UoaAssuranceResolver } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 
 import { registerScopedSettingsRoutes } from '../src/routes/scoped-settings.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -17,11 +17,11 @@ const otherTeamId = '8ac10000-0000-4000-8000-000000000005'
 const key = 'inference.localAgents.enabled'
 const identity = { subject: 'usr_owner', organizationId: 'org_fixture', teamId: 'team_fixture',
   tokenVersion: 7, assuranceCredentialId: credentialId }
-const actor: AuthorizedActionContext = {
+const actor = AuthorizedActionContextSchema.parse({
   actor: { actorType: 'user', actorId: userId, roles: ['owner'] },
-  tenant: { organizationId: orgId, projectId: null, teamId },
+  tenant: { organizationId: orgId, teamId },
   actionContext: { requestId: 'scoped-settings-assurance', uoaIdentity: identity },
-}
+})
 const privateKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
   .export({ format: 'pem', type: 'pkcs8' }).toString()
 const env = {
