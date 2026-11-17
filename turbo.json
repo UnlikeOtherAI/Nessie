@@ -385,6 +385,7 @@
     "test:e2e:family-address": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:team-interface": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:family-shell": { "dependsOn": ["^build"], "cache": false, "env": ["TZ"] },
+    "test:family-calendar": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:entry-stage": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:entry-stage": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-pairing": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

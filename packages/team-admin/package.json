@@ -38,6 +38,7 @@
     }
   },
   "scripts": {
+    "test:family-calendar": "node --test --test-concurrency=1 --import tsx test/calendar-connections-db.test.ts",
     "test:agent-portraits": "node --test --test-concurrency=1 --import tsx test/agent-avatar-seam.test.ts test/agent-avatar-style-db.test.ts test/agent-portrait-redraw-db.test.ts test/nessie-recruits-hire-db.test.ts",
     "test:browser-contract": "node ../../scripts/run-browser-billing-contract.mjs",
     "test:app-release-agent": "node --test --test-concurrency=1 --import tsx test/app-release-agent.test.ts",
@@ -123,6 +124,7 @@
     "@nessie/comms-connect": "workspace:*",
     "@nessie/comms-google": "workspace:*",
     "@nessie/comms-meta": "workspace:*",
+    "@nessie/comms-microsoft": "workspace:*",
     "@nessie/config": "workspace:*",
     "@nessie/db": "workspace:*",
     "@nessie/executor-manage": "workspace:*",
