@@ -133,7 +133,9 @@ Group B starts when the group A tranche it names has been integrated.
 | B | Parents | `family/w2-parents` | `admin/src/family/parents`: each child's chats, house rules, helpers and hours, people and invitations with the seat notice, the plan. | Supervision, Member rules |
 | B | Lists | `family/w2-lists` | `admin/src/family/lists`: boards drawn as lists, photo to list, order approval by a parent. | Starting set |
 | B | Notes and Safe | `family/w2-notes-safe` | `admin/src/family/notes` and `admin/src/family/safe`. | Starting set |
-| B | Me and Setup | `family/w2-me-setup` | `admin/src/family/me` and `admin/src/family/setup`: picture, colour, form of address, language, connecting email, the first-run steps. | Helpers |
+| A | Me | `family/w2-me` | `admin/src/family/me`: picture, colour, form of address, language; a person's colour and form of address as settings of any team. | Wave 1 |
+| B | Helper tools | `family/w2-helper-tools` | What each helper needs to do its job, granted by the parent who adds it; list tools for an agent that is not a Personal Assistant; reading the team's week. | Helpers, Calendar |
+| B | Setup | `family/w2-setup` | `admin/src/family/setup`: the first-run steps (people, email and calendar, helpers). | Helpers, Supervision |
 | B | Home | `family/w2-home` | `admin/src/family/home`. | Every section |
 
 Rules added for wave 2:
@@ -198,17 +200,29 @@ Things a finished tranche left for a later one. The tranche named picks it up.
   family's To do list once the starting set says where that is.
 - Calendar: "For" lists every family member. Parents narrows it to children
   once a member can be supervised.
-- Calendar: people's colours rotate through the four family colours. Me and
-  Setup stores the colour a person chose.
+- Calendar: people's colours rotate through the four family colours. Me stores
+  the colour a person chose.
 - Calendar: helpers cannot read the team's week (`calendar_events_list` reads
   only the asker's own calendar) although the helper skills say they can.
   Helpers or Home adds the tool, under the same visibility rule.
 - Calendar: a calendar connection that stops working raises no alert to its
-  owner. Me and Setup adds it through the capability health alerts.
+  owner. Setup adds it through the capability health alerts.
+- Helpers: Basil cannot keep the family's lists (board tools are held only by
+  a Personal Assistant), and Tick's calendar tools and the browser for Basil
+  and Clip need a grant nobody is offered. Helper tools makes the grant part
+  of adding the helper.
+- Helpers: Chat opens `/family/chat?conversation=<id>`
+  (`familyConversationPath` in `useHelperChat.ts`). Starting set and Chat
+  points it at the real route.
+- Helpers: the stored assistant is still named "Personal Assistant"; only the
+  prompt and the Helpers page say Nessie. Starting set and Chat shows the
+  same name wherever a family sees it.
+- Helpers: the child version of the assistant's instructions is unused until
+  a member can be supervised. Member rules applies it.
 - Native: the native shell's screen tracking (`nessie:screen`,
   `screenSections`) knows only work sections. Next native tranche.
 - Create dialog: the selected-tab highlight does not sit under "Family".
-  Me and Setup fixes it.
+  Me fixes it.
 
 ## As built
 
