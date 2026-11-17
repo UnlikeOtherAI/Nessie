@@ -124,6 +124,7 @@ const placeCredential = (definition: ApiAppDefinition, url: string, credential: 
       target.pathname = `${basePath}/${credentialSegment(auth.segmentPrefix, credential)}${target.pathname.slice(basePath.length)}`
       return { url: target.toString(), accessToken: credential, credentialHeader: null }
     }
+    default: return null
   }
 }
 

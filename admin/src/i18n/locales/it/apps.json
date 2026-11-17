@@ -316,7 +316,8 @@
     "oauthDiscoveryFailed": "Non è stato possibile capire come accedere automaticamente a {{app}}. Se gestisci questo server, controlla la configurazione di accesso; altrimenti riprova più tardi.",
     "clientRegistrationFailed": "Non è stato possibile registrare Nessie presso {{app}} per consentire l’accesso. Riprova: se il problema persiste, chiedi al provider se è consentito l’accesso tramite servizi di terze parti.",
     "clientApprovalRequired": "{{app}} accetta solo client di accesso approvati in precedenza. Chiedi al provider di approvare Nessie, poi riconnetti l’app.",
-    "connectionFailed": "Si è verificato un errore durante la connessione a {{app}}. Non è stato salvato nulla. Riprova."
+    "connectionFailed": "Si è verificato un errore durante la connessione a {{app}}. Non è stato salvato nulla. Riprova.",
+    "connectionFieldsInvalid": "Nessie non può usare questo indirizzo di {{app}}. Chiudi la finestra, controlla l’indirizzo e collegati di nuovo."
   },
   "locked": {
     "title": "App bloccate",
@@ -554,13 +555,45 @@
     "unavailableHelp": "La verifica non è partita. Ripristina l’endpoint pubblico dei metadati o il servizio di verifica, poi salva e verifica di nuovo. Le modifiche salvate restano disponibili."
   },
   "odoo": {
-    "setup": "Usa Odoo 19 o successivo con accesso all’API esterna. Inserisci l’indirizzo del tuo sito Odoo e una chiave API del tuo account Odoo. Aggiungi il nome del database solo se il server lo richiede. Non condividere la chiave nelle conversazioni.",
-    "urlLabel": "Indirizzo del sito Odoo",
-    "databaseLabel": "Nome del database (facoltativo)",
-    "invalidUrl": "Inserisci un indirizzo HTTPS senza percorso, password o query.",
-    "invalidDatabase": "Inserisci un nome di database di massimo 200 caratteri su una sola riga."
+    "setup": "Usa Odoo 19 o successivo con accesso all’API esterna. Inserisci l’indirizzo del tuo sito Odoo e una chiave API del tuo account Odoo. Aggiungi il nome del database solo se il server lo richiede. Non condividere la chiave nelle conversazioni."
   },
   "googleAnalytics": {
     "setup": "Accedi con un account Google che possa leggere le tue proprietà di Google Analytics 4. Nessie richiede l’accesso in sola lettura ad Analytics; non può modificare le tue proprietà."
+  },
+  "fields": {
+    "optional": "{{label}} (facoltativo)",
+    "required": "Inseriscilo per collegarti.",
+    "unreachable": "Nessie non riesce a raggiungere questo indirizzo. Controllalo e riprova.",
+    "unknown": "Nessie non riconosce questo dato.",
+    "subdomain": {
+      "label": "Sottodominio di {{app}}",
+      "help": "Il nome all’inizio del tuo indirizzo {{app}}, prima del primo punto.",
+      "invalid": "Inserisci solo il sottodominio: lettere, numeri e trattini, senza punti né https://."
+    },
+    "host": {
+      "label": "Nome del server {{app}}",
+      "help": "Il nome del server, senza https:// né percorso, ad esempio {{example}}.",
+      "invalid": "Inserisci un nome di server come {{example}}, senza https:// né percorso."
+    },
+    "store_domain": {
+      "label": "Dominio del negozio",
+      "help": "Il dominio del tuo negozio, ad esempio {{example}}.",
+      "invalid": "Inserisci un dominio come {{example}}, senza https:// né percorso."
+    },
+    "server_url": {
+      "label": "Indirizzo web di {{app}}",
+      "help": "Inizia con https://, senza nulla dopo l’indirizzo.",
+      "invalid": "Inserisci un indirizzo web HTTPS senza percorso, password o query."
+    },
+    "account_email": {
+      "label": "Email dell’account",
+      "help": "L’indirizzo email con cui accedi a {{app}}.",
+      "invalid": "Inserisci un indirizzo email."
+    },
+    "database": {
+      "label": "Nome del database",
+      "help": "Aggiungilo solo se il tuo server lo richiede.",
+      "invalid": "Inserisci un nome di database di massimo 200 caratteri su una sola riga."
+    }
   }
 }

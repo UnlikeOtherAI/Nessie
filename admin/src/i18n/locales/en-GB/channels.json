@@ -653,7 +653,8 @@
         "oauth_access_denied": "The connection was cancelled in {{app}}.",
         "oauth_no_organisation": "No organisation was chosen in {{app}}.",
         "oauth_probe_failed": "Sign-in finished, but {{app}} could not verify the connection. Check the account’s setup and permissions with the provider, then try again."
-      }
+      },
+      "continueToSignIn": "Continue to {{name}} sign-in"
     },
     "restrictedWithheld": "This reply used sources you don’t have access to, so it isn’t shown.",
     "restrictedShared": "This reply used sources that aren’t available to everyone who can read this channel.",

@@ -316,7 +316,8 @@
     "oauthDiscoveryFailed": "Nepodařilo se zjistit, jak se do aplikace {{app}} automaticky přihlásit. Pokud tento server spravujete, zkontrolujte nastavení přihlášení; jinak to zkuste později.",
     "clientRegistrationFailed": "Nepodařilo se zaregistrovat Nessie u aplikace {{app}}. Zkuste to znovu — pokud problém přetrvá, požádejte poskytovatele aplikace o povolení přihlášení třetích stran.",
     "clientApprovalRequired": "Aplikace {{app}} přijímá jen předem schválené přihlašovací klienty. Požádejte jejího poskytovatele o schválení Nessie a pak ji připojte znovu.",
-    "connectionFailed": "Při připojování k aplikaci {{app}} se něco pokazilo. Nic se neuložilo. Zkuste to znovu."
+    "connectionFailed": "Při připojování k aplikaci {{app}} se něco pokazilo. Nic se neuložilo. Zkuste to znovu.",
+    "connectionFieldsInvalid": "Nessie nemůže použít tuto adresu služby {{app}}. Zavřete okno, zkontrolujte adresu a připojte se znovu."
   },
   "locked": {
     "title": "Uzamčené aplikace",
@@ -555,13 +556,45 @@
     "unavailableHelp": "Kontrolu se nepodařilo spustit. Obnovte veřejný endpoint metadat nebo kontrolní službu, poté změny znovu uložte a zkontrolujte. Uložené změny zůstávají dostupné."
   },
   "odoo": {
-    "setup": "Použijte Odoo 19 nebo novější s přístupem k externímu API. Zadejte adresu webu Odoo a klíč API ze svého účtu Odoo. Název databáze přidejte pouze tehdy, pokud jej server vyžaduje. Klíč nevkládejte do konverzací.",
-    "urlLabel": "Adresa webu Odoo",
-    "databaseLabel": "Název databáze (nepovinné)",
-    "invalidUrl": "Zadejte adresu webu HTTPS bez cesty, hesla nebo dotazu.",
-    "invalidDatabase": "Zadejte název databáze na jednom řádku, nejvýše 200 znaků."
+    "setup": "Použijte Odoo 19 nebo novější s přístupem k externímu API. Zadejte adresu webu Odoo a klíč API ze svého účtu Odoo. Název databáze přidejte pouze tehdy, pokud jej server vyžaduje. Klíč nevkládejte do konverzací."
   },
   "googleAnalytics": {
     "setup": "Přihlaste se účtem Google, který má přístup ke čtení vašich služeb Google Analytics 4. Nessie požaduje přístup k Analytics pouze pro čtení; vaše služby nemůže měnit."
+  },
+  "fields": {
+    "optional": "{{label}} (nepovinné)",
+    "required": "Vyplňte to, abyste se mohli připojit.",
+    "unreachable": "Nessie se na tuto adresu nedostane. Zkontrolujte ji a zkuste to znovu.",
+    "unknown": "Nessie tento údaj nezná.",
+    "subdomain": {
+      "label": "Subdoména služby {{app}}",
+      "help": "Název na začátku adresy vaší služby {{app}}, před první tečkou.",
+      "invalid": "Zadejte jen subdoménu: písmena, číslice a pomlčky, bez teček a bez https://."
+    },
+    "host": {
+      "label": "Název serveru služby {{app}}",
+      "help": "Název serveru bez https:// a bez cesty, například {{example}}.",
+      "invalid": "Zadejte název serveru, například {{example}}, bez https:// a bez cesty."
+    },
+    "store_domain": {
+      "label": "Doména obchodu",
+      "help": "Doména vašeho obchodu, například {{example}}.",
+      "invalid": "Zadejte doménu, například {{example}}, bez https:// a bez cesty."
+    },
+    "server_url": {
+      "label": "Adresa webu {{app}}",
+      "help": "Začíná https:// a za adresou nic nenásleduje.",
+      "invalid": "Zadejte adresu webu HTTPS bez cesty, hesla nebo dotazu."
+    },
+    "account_email": {
+      "label": "E-mail účtu",
+      "help": "E-mailová adresa, kterou se přihlašujete do služby {{app}}.",
+      "invalid": "Zadejte e-mailovou adresu."
+    },
+    "database": {
+      "label": "Název databáze",
+      "help": "Vyplňte jen tehdy, když ho váš server vyžaduje.",
+      "invalid": "Zadejte název databáze na jednom řádku, nejvýše 200 znaků."
+    }
   }
 }

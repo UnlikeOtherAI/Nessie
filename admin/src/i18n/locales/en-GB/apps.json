@@ -316,7 +316,8 @@
     "oauthDiscoveryFailed": "We couldn’t work out how to sign in to {{app}} automatically. If you run this server, check its sign-in configuration; otherwise try again later.",
     "clientRegistrationFailed": "We couldn’t register Nessie with {{app}} to sign you in. Try again — if it persists, ask the app’s provider whether third-party sign-in is enabled.",
     "clientApprovalRequired": "{{app}} only accepts pre-approved sign-in clients. Ask its provider to approve Nessie, then connect again.",
-    "connectionFailed": "Something went wrong while connecting to {{app}}. Nothing was saved. Try again."
+    "connectionFailed": "Something went wrong while connecting to {{app}}. Nothing was saved. Try again.",
+    "connectionFieldsInvalid": "Nessie cannot use that {{app}} address. Close this, check the address and connect again."
   },
   "locked": {
     "title": "Locked apps",
@@ -554,13 +555,45 @@
     "unavailableHelp": "The check could not run. Restore the public metadata endpoint or the content-check service, then save and check again. Your saved changes remain available."
   },
   "odoo": {
-    "setup": "Use Odoo 19 or later with external API access. Enter your Odoo website address and an API key from your Odoo account. Add the database name only if your server needs it. Keep the key out of conversations.",
-    "urlLabel": "Odoo website address",
-    "databaseLabel": "Database name (optional)",
-    "invalidUrl": "Enter an HTTPS website address without a path, password or query.",
-    "invalidDatabase": "Enter a database name of up to 200 characters on one line."
+    "setup": "Use Odoo 19 or later with external API access. Enter your Odoo website address and an API key from your Odoo account. Add the database name only if your server needs it. Keep the key out of conversations."
   },
   "googleAnalytics": {
     "setup": "Sign in with a Google account that can read your Google Analytics 4 properties. Nessie requests read-only access to Analytics; it cannot change your properties."
+  },
+  "fields": {
+    "optional": "{{label}} (optional)",
+    "required": "Enter this to connect.",
+    "unreachable": "Nessie cannot reach this address. Check it and try again.",
+    "unknown": "Nessie does not recognise this detail.",
+    "subdomain": {
+      "label": "{{app}} subdomain",
+      "help": "The name at the start of your {{app}} address, before the first dot.",
+      "invalid": "Enter only the subdomain: letters, numbers and hyphens, without dots or https://."
+    },
+    "host": {
+      "label": "{{app}} server name",
+      "help": "The server name, without https:// or a path, such as {{example}}.",
+      "invalid": "Enter a server name such as {{example}}, without https:// or a path."
+    },
+    "store_domain": {
+      "label": "Store domain",
+      "help": "Your store’s domain, such as {{example}}.",
+      "invalid": "Enter a domain such as {{example}}, without https:// or a path."
+    },
+    "server_url": {
+      "label": "{{app}} website address",
+      "help": "Starts with https://, with nothing after the address.",
+      "invalid": "Enter an HTTPS website address without a path, password or query."
+    },
+    "account_email": {
+      "label": "Account email",
+      "help": "The email address you sign in to {{app}} with.",
+      "invalid": "Enter an email address."
+    },
+    "database": {
+      "label": "Database name",
+      "help": "Add it only if your server asks for one.",
+      "invalid": "Enter a database name of up to 200 characters on one line."
+    }
   }
 }

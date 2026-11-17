@@ -316,7 +316,8 @@
     "oauthDiscoveryFailed": "Impossible de déterminer comment se connecter automatiquement à {{app}}. Si vous gérez ce serveur, vérifiez sa configuration de connexion ; sinon, réessayez plus tard.",
     "clientRegistrationFailed": "Impossible d’enregistrer Nessie auprès de {{app}} pour vous connecter. Réessayez — si le problème persiste, demandez au fournisseur si la connexion par des services tiers est activée.",
     "clientApprovalRequired": "{{app}} accepte uniquement les clients de connexion préapprouvés. Demandez au fournisseur d’autoriser Nessie, puis reconnectez l’application.",
-    "connectionFailed": "Une erreur s’est produite lors de la connexion à {{app}}. Rien n’a été enregistré. Réessayez."
+    "connectionFailed": "Une erreur s’est produite lors de la connexion à {{app}}. Rien n’a été enregistré. Réessayez.",
+    "connectionFieldsInvalid": "Nessie ne peut pas utiliser cette adresse {{app}}. Fermez cette fenêtre, vérifiez l’adresse et reconnectez-vous."
   },
   "locked": {
     "title": "Applications verrouillées",
@@ -554,13 +555,45 @@
     "unavailableHelp": "La vérification n’a pas pu démarrer. Rétablissez le point d’accès public aux métadonnées ou le service de vérification, puis enregistrez et vérifiez à nouveau. Les modifications enregistrées restent disponibles."
   },
   "odoo": {
-    "setup": "Utilisez Odoo 19 ou une version ultérieure avec accès à l’API externe. Saisissez l’adresse de votre site Odoo et une clé API de votre compte Odoo. Ajoutez le nom de la base de données uniquement si votre serveur l’exige. Ne partagez pas la clé dans les conversations.",
-    "urlLabel": "Adresse du site Odoo",
-    "databaseLabel": "Nom de la base de données (facultatif)",
-    "invalidUrl": "Saisissez une adresse HTTPS sans chemin, mot de passe ni requête.",
-    "invalidDatabase": "Saisissez un nom de base de données de 200 caractères maximum sur une seule ligne."
+    "setup": "Utilisez Odoo 19 ou une version ultérieure avec accès à l’API externe. Saisissez l’adresse de votre site Odoo et une clé API de votre compte Odoo. Ajoutez le nom de la base de données uniquement si votre serveur l’exige. Ne partagez pas la clé dans les conversations."
   },
   "googleAnalytics": {
     "setup": "Connectez-vous avec un compte Google autorisé à consulter vos propriétés Google Analytics 4. Nessie demande un accès en lecture seule à Analytics ; il ne peut pas modifier vos propriétés."
+  },
+  "fields": {
+    "optional": "{{label}} (facultatif)",
+    "required": "Renseignez ce champ pour vous connecter.",
+    "unreachable": "Nessie ne peut pas joindre cette adresse. Vérifiez-la et réessayez.",
+    "unknown": "Nessie ne reconnaît pas cette information.",
+    "subdomain": {
+      "label": "Sous-domaine {{app}}",
+      "help": "Le nom au début de votre adresse {{app}}, avant le premier point.",
+      "invalid": "Saisissez uniquement le sous-domaine : lettres, chiffres et tirets, sans points ni https://."
+    },
+    "host": {
+      "label": "Nom du serveur {{app}}",
+      "help": "Le nom du serveur, sans https:// ni chemin, par exemple {{example}}.",
+      "invalid": "Saisissez un nom de serveur comme {{example}}, sans https:// ni chemin."
+    },
+    "store_domain": {
+      "label": "Domaine de la boutique",
+      "help": "Le domaine de votre boutique, par exemple {{example}}.",
+      "invalid": "Saisissez un domaine comme {{example}}, sans https:// ni chemin."
+    },
+    "server_url": {
+      "label": "Adresse du site {{app}}",
+      "help": "Commence par https://, sans rien après l’adresse.",
+      "invalid": "Saisissez une adresse HTTPS sans chemin, mot de passe ni requête."
+    },
+    "account_email": {
+      "label": "E-mail du compte",
+      "help": "L’adresse e-mail avec laquelle vous vous connectez à {{app}}.",
+      "invalid": "Saisissez une adresse e-mail."
+    },
+    "database": {
+      "label": "Nom de la base de données",
+      "help": "À indiquer seulement si votre serveur en demande une.",
+      "invalid": "Saisissez un nom de base de données de 200 caractères au plus, sur une seule ligne."
+    }
   }
 }
