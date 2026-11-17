@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { teamContentProjectWhere } from '@nessie/db'
-import { isSpaceInViewerTeam } from '@nessie/knowledge'
-import { createUoaOrgMeRequestScope, UoaOrgMeRequestScopeError, type UoaOrgMeRequestScope } from '@nessie/runtime'
+import { isSpaceInViewerTeam, loadSpaceViewer } from '@nessie/knowledge'
+import { createUoaOrgMeRequestScope, UoaOrgMeRequestScopeError, resolveDisclosureViewer,
+  type UoaOrgMeRequestScope } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
@@ -61,6 +62,34 @@ test('space and disclosure projections share one visible-agent read for the admi
   assert.equal(result.disclosureViewer?.kind, 'user')
   if (result.disclosureViewer?.kind === 'user') {
     assert.ok(result.disclosureViewer.scopes.some(scope => scope.scopeType === 'agent' && scope.scopeId === 'visible-agent'))
+  }
+})
+
+test('prepared visible-agent facts from another reader, team, organization or proof kind are ignored', async () => {
+  const scope = { organizationId: 'org', teamId: 'team', userId: 'reader', uoaMembershipVerified: true }
+  const liveEntitlements = { kind: 'uoa' as const, organizationId: scope.organizationId,
+    userId: scope.userId, organizationRole: 'member', teamIds: [scope.teamId], teamRoles: {} }
+  for (const change of [{ organizationId: 'other' }, { userId: 'other' },
+    { teamId: 'other' }, { uoaMembershipVerified: false }]) {
+    let agentReads = 0
+    const prisma = {
+      agent: { findMany: async () => { agentReads++; return [] } },
+      project: { findMany: async () => [] },
+      projectMember: { findMany: async () => [] },
+      channelMember: { findMany: async () => [] },
+    } as unknown as PrismaClient
+    const authority = { teamId: scope.teamId, liveEntitlements,
+      visibleAgents: { scope: { ...scope, ...change }, ids: ['foreign-agent'] } }
+    const [disclosure, spaceViewer] = await Promise.all([
+      resolveDisclosureViewer(prisma, scope.organizationId, scope.userId, authority),
+      loadSpaceViewer(prisma, scope.organizationId, { actorType: 'user', actorId: scope.userId }, authority),
+    ])
+    assert.equal(agentReads, 3, 'both projections reread mismatched facts, plus the selected-team agent read')
+    assert.deepEqual([...spaceViewer.visibleAgentIds], [])
+    assert.equal(disclosure.kind, 'user')
+    if (disclosure.kind === 'user') {
+      assert.equal(disclosure.scopes.some(item => item.scopeType === 'agent'), false)
+    }
   }
 })
 
