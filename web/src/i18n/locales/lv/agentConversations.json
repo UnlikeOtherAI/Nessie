@@ -26,7 +26,8 @@
       "Koplietotu aģentu kanālam pievienojiet no kanāla <strong>Informācija</strong> → <strong>Aģenti</strong>. Privātie aģenti darbojas tikai to īpašnieka privātajā sarunā.",
       "Pieminiet aģentu ar <strong>@</strong>, lai tam kaut ko jautātu. Kanālā ar citiem cilvēkiem tas atbild jūsu ziņas atbilžu pavedienā, lai galvenā saruna paliktu lasāma; sarunā tikai ar jums tas atbild galvenajā sarunā.",
       "Kamēr tas strādā pēc ziņas, šai ziņai ir 👀 reakcija.",
-      "Bez pieminēšanas Jev, Nessie lēmumu modelis, izvērtē, vai ziņai vispār vajadzīgs aģents. <strong>Informācija</strong> → <strong>Kā aģenti reaģē</strong> nosaka šīs izvēles kanālam: kuras reakcijas aģenti drīkst izmantot un kuri lēmumi noved pie turpmākā darba."
+      "Bez pieminēšanas Jev, Nessie lēmumu modelis, izvērtē, vai ziņai vispār vajadzīgs aģents. <strong>Informācija</strong> → <strong>Kā aģenti reaģē</strong> nosaka šīs izvēles kanālam: kuras reakcijas aģenti drīkst izmantot un kuri lēmumi noved pie turpmākā darba.",
+      "Kad aģents jūs piemin ar <strong>@</strong> vai publicē kartīti, kurā norādīts, ka jāatbild jums, jūs saņemat ierakstu savā zvaniņā un tādu pašu paziņojumu savās ierīcēs kā tad, kad jūs piemin cilvēks. <strong>Iestatījumi › Paziņojumi › Pieminējumi</strong> ieslēdz vai izslēdz paziņojumu ierīcēs. To aptur arī kanāla apklusināšana; ieraksts zvaniņā paliek."
     ]
   },
   "watch": {

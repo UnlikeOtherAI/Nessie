@@ -22,9 +22,9 @@
     "publisher": "UnlikeOtherAI",
     "shortDescription": "Free local English dictation. No account required.",
     "icon": [
-      "../../desktop/src-tauri/icons/icon.png",
-      "../../desktop/src-tauri/icons/icon.icns",
-      "../../desktop/src-tauri/icons/icon.ico"
+      "../../assets/dictation/icon.png",
+      "../../assets/dictation/icon.icns",
+      "../../assets/dictation/icon.ico"
     ],
     "macOS": {
       "minimumSystemVersion": "15.0",

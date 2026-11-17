@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Watched-ticket alerts arrive, and an agent's mention sends a notification",
+  "changes": [
+    "Alerts for a ticket changing on a board you watch now appear under the bell and open the ticket. They were written but never shown, so watching a board told you nothing.",
+    "When an agent @mentions you, or posts a card that asks you to answer, you now get the same notification as when a person mentions you. Before, only the bell showed it."
+  ]
+}

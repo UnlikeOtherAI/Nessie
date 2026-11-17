@@ -16,5 +16,8 @@
   "forgetMessage": "Smazat chráněný klíč Ollama tohoto počítače a mezipaměť místního stavu. Tím se nezruší vztah na serveru; až budete online, zrušte ho samostatně v Nessie.",
   "forgetAction": "Smazat místní stav",
   "forgetCancelled": "Mazání místního stavu Ollama bylo zrušeno.",
-  "documentUntitled": "Dokument"
+  "documentUntitled": "Dokument",
+  "tools": "Nástroje",
+  "dictation": "Diktování",
+  "dictationOpenFailed": "Nessie Dictation se nepodařilo otevřít. Zkuste to znovu v nabídce Nessie."
 }
