@@ -97,14 +97,14 @@ const TenantRouterBootstrap = ({ router }: { router: RouterSlot }) => {
   // The family address serves the app from a folder (`/app`): the website is
   // that host's root. The folder is the router's basename, as a team path is.
   return <RoutedProviders basename={interfaceApp?.basePath ?? (segment ? `/${segment}` : '/')}
-    entryOrigin={host.data?.signInOrigin ?? null} routerSlot={router} />
+    entryOrigin={host.data?.signInOrigin ?? null} interfaceFolder={Boolean(interfaceApp)} routerSlot={router} />
 }
 
-const RoutedProviders = ({ basename, entryOrigin, routerSlot }: {
-  basename: string; entryOrigin: string | null; routerSlot: RouterSlot
+const RoutedProviders = ({ basename, entryOrigin, interfaceFolder = false, routerSlot }: {
+  basename: string; entryOrigin: string | null; interfaceFolder?: boolean; routerSlot: RouterSlot
 }) => {
   const [router] = useState(() => {
-    configureTeamPath(basename, entryOrigin)
+    configureTeamPath(basename, entryOrigin, { interfaceFolder })
     return createAppRouter(basename)
   })
   useEffect(() => {
