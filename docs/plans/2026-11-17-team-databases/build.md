@@ -1,0 +1,209 @@
+# Team databases: the build
+
+Part of [the plan](overview.md). The integration branch is
+`t3/team-agent-tables`. Each tranche is one builder in its own worktree and
+branch, created from the integration branch after the tranches it depends on
+have been merged there.
+
+## Rules for every tranche
+
+- Work only in your own worktree, on your own branch. Commit only your
+  tranche, push every commit, and report the branch and the final commit.
+  Open no pull request and merge nothing.
+- Edit only the files your tranche owns. If another tranche's file must
+  change, say so in your report and leave it.
+- Read before you write: `AGENTS.md`, this plan's pages your tranche names,
+  and the neighbouring code your tranche is modelled on. Match its style.
+- This computer runs no heavy job: do not install the workspace, build,
+  run a test suite or start a dev server here. Push, and use the branch's CI
+  run on GitHub as compiler and test runner (`gh run list --branch <branch>`,
+  `gh run view <id> --log-failed`). Fix what it reports and push again until
+  Lint, Type Check, Build and Test are green for your changes.
+- 500 lines a file, strict lint, no fallback that hides a failure, one
+  shared function behind a route, a worker tool and an MCP tool.
+- Every identifier in SQL sent to a team database comes from the
+  bookkeeping's physical names, quoted; every value is a bound parameter. A
+  person's or a model's string is never concatenated into SQL.
+- Every read that enters a run's context feeds the `ConsumedSourceSink` in
+  the same change.
+- Intent is judged by a model. Code acts on structural facts only.
+- Tests: write what your tranche names. Database tests export nothing
+  global, create their own team ids, and drop the databases they create.
+  A test file outside the package's test glob never runs: check the glob.
+- User-visible admin strings go in all seven locales (`cs de en-GB en-US es
+  fr it`), in the namespace your tranche owns, and `pnpm lint:translations`
+  must stay green. The interface never shows a server `message`; it maps a
+  refusal's `code` to its own translated sentence.
+- Tool descriptions, the operating guide, the draft instructions and the
+  interface copy are fixed in this plan. Use them as written. If one cannot
+  work as written, say so in your report; do not reword it yourself.
+- Report: what you built, each check with the command or CI run, where it
+  ran and its result, and what you could not check.
+
+## Tranches
+
+### F. Foundation (first, alone)
+
+Everything the others share, and the storage layer.
+
+- `packages/schemas/src/team-data.ts` and its test: every wire shape in
+  [data and queries](data-and-queries.md) and the API shapes in
+  [access and agents](access-and-agents.md). Exported from the package index.
+- `TOOL_CATEGORIES`: the `tables` entry, after `spreadsheets`.
+- `packages/team-data`: the package (manifest, tsconfig, test script and
+  glob like `packages/knowledge`), `src/types.ts` (`TeamDataDeps`,
+  `TeamDataConnections`, `TableActor`, `TableViewer`, `TableCatalog`), and
+  one empty barrel per area for the later tranches to fill:
+  `src/catalog/index.ts`, `src/rows/index.ts`, `src/history/index.ts`,
+  `src/query/index.ts`, `src/views/index.ts`, `src/transfer/index.ts`. The
+  root `src/index.ts` re-exports every area and is not edited again.
+- `src/placement/**`, `src/connections/**`, `src/format/**`: everything in
+  [storage](storage.md) up to and including format migration 1,
+  `ensureTeamDatabase`, `getTeamDatabaseStatus`, `dropTeamDatabase`,
+  `createTeamDataConnections`, `withTeamDatabase`, the size check.
+- Prisma: `TeamDatabase`, its enum, the back-relations, and migration
+  `20261117210000_team_databases`.
+- `packages/config`: the four settings.
+- Boot wiring: the API and the worker each build one `TeamDataConnections`
+  and pass it where route and tool dependencies are built (`RouteDeps`, the
+  worker's tool runtime context), and close it in their drain.
+- Tests: the settings parser; names from a team id; `ensureTeamDatabase`
+  creates once under ten concurrent calls; a `failed` row retries and
+  succeeds; an existing database is adopted; a team role cannot connect to
+  the main database; a read-mode connection refuses a write; the connection
+  cap queues; `dropTeamDatabase` is repeatable.
+
+### E1. Tables, columns, rows, history (after F)
+
+- `packages/team-data/src/access.ts`: `tableAccess` and
+  `resolveTableViewerForUser`.
+- `src/catalog/**`: list, get, create, update, delete, restore; columns add,
+  update (with the type-change preview), remove, restore, reorder; quotas.
+- `src/rows/**`: `writeRows`, all seven modes, value validation and
+  normalisation per kind, idempotency.
+- `src/history/**`: the change log writer and reader, the bin, `emptyBin`,
+  `purgeExpired`, and the worker's daily `team-data.purge` job.
+- Tests: every row of the column-changes table; each write mode and each
+  refusal; `ifVersion`; `expectedCount`; idempotent replay; undo for rows,
+  columns and tables; quotas; access for the team's and a project's table.
+
+### E2. Queries and views (after F)
+
+- `packages/team-data/src/query/**`: `validateQuery` (pure), `compileQuery`
+  (pure), `runQuery`, the signed cursor, the anchor, refusals with pointer
+  and alternatives.
+- `src/views/**`: list, save, delete, translation between column ids and
+  keys.
+- Tests: a table-driven suite for the validator (every rule and limit, each
+  refusal's code, pointer and alternatives) and for the compiler (each
+  operator per kind, `caseInsensitive`, `inTable`, relative time against a
+  fixed anchor, total ordering, aggregates with per-metric filters,
+  `having`); integration tests that run the results against a real team
+  database, including paging a table by cursor while rows are inserted; a
+  test that a hostile column name, table key and value cannot change the
+  statement.
+
+### UI1. The section and the list (after F)
+
+- Navigation: the section, its icon, `tables-surfaces.ts`, routes and lazy
+  pages, the lint registrations a new surface needs.
+- `admin/src/components/features/tables/api.ts`: the query keys and hooks
+  for every `/api/tables` route, typed from `@nessie/schemas`. UI2 and UI3
+  import it and do not edit it; if they need a hook that is missing, they
+  say so.
+- The list page in its four states, the New table dialog, Table settings,
+  Recently deleted, the help rail, the table page's frame (title row, More
+  menu, view tabs, the bar) with slots UI2 and UI3 fill:
+  `TableGridSlot`, `TableQueryPanelSlot`, each rendering a placeholder
+  component from the file the later tranche owns.
+- Namespace `tables.json` in seven locales.
+- The fixture: `admin/e2e/tables/`, flag `NESSIE_TABLES_E2E_FIXTURE`, with
+  a query switch for every state of every screen in
+  [the interface](interface.md), and `test:e2e:tables` in
+  `admin/package.json`.
+
+### API. Routes (after E1 and E2)
+
+- `api/src/routes/tables/**` and their registration; the person's viewer;
+  `api/src/services/tables/query-draft.ts` with the instructions as
+  written; the `table.changed` realtime kind, inert first; route tests.
+- Tests: each route's happy path and refusal codes; another team's table id
+  is not found; a project's table is absent for a non-member; a list on a
+  team with no database creates none; the draft's repair round and its
+  three outcomes with a fake model.
+
+### TOOLS. Agent tools and MCP mirrors (after E1 and E2)
+
+- `packages/runtime/src/builtin-table-tools.ts` with the definitions as
+  written, and their registration wherever builtins are listed.
+- `worker/src/run/table-tool-dispatch.ts`,
+  `worker/src/run/pa-tools/table-tools.ts`, the run's viewer, the
+  disclosure stamps and the write gate, the `tables` operating guide, the
+  table card post.
+- `api/src/mcp/tools/tables.ts` and its registration.
+- Tests: the four disclosure checks in
+  [access and agents](access-and-agents.md); the agent row and cell limits;
+  each tool once against a real team database; the MCP mirrors' effects,
+  titles and scopes; a customer's wake holds none of the tools.
+
+### IO. Import and export (after E1)
+
+- `packages/team-data/src/transfer/**`: stage (with type suggestion), start,
+  progress, the `team-data.import` worker job, `exportTable`.
+- Tests: suggestion for each type; a workbook with several sheets; resume
+  after a killed job; skipped rows recorded; the row limit refused at stage;
+  export round-trips types.
+
+### UI2. The grid (after UI1)
+
+- `admin/src/components/features/tables/grid/**`: `TableGrid`, cell
+  renderers and editors per type, the column menu and dialog, selection and
+  the bulk bar, the footer, live refresh, every grid state, the phone list
+  and the row page. Namespace `tablesGrid.json`.
+
+### UI3. Queries, import, export, history (after UI1)
+
+- `admin/src/components/features/tables/query/**` (the four popovers, the
+  panel, the plain-language box, the sentence, Edit as text, saving a
+  view), `.../import/**`, the export dialog, the history drawer, the table
+  card in a conversation, the Documents doorways. Namespace
+  `tablesQuery.json`.
+
+### DOCS. Last
+
+- `docs/standards/team-tables.md`: the standing rule, taken from this plan.
+- `AGENTS.md`: one signpost sentence (the file is 946 lines against a cap of
+  950 on a branch).
+- `docs/testing/focused-gates/tables.md` and one linking line in
+  `focused-gates.md` (997 lines against a cap of 1,000).
+- Deployment: the settings in `configuration.md`, the connection sum in
+  `request-timing.md`, the backup sentence in `operations.md`.
+- The website docs section for Tables, per
+  [the product docs skill](../../../skills/product-docs/SKILL.md) and
+  [website localisation](../../standards/website-localisation.md).
+- A release note under `admin/release-notes/2026/11/`.
+- A superseded line at the top of `2026-08-31-agent-tables.md`.
+
+## Order
+
+1. F.
+2. E1, E2 and UI1 together.
+3. API, TOOLS, IO, UI2 and UI3 together.
+4. DOCS, then the integrated check.
+
+At most six builders run at once. The integrator merges each finished
+branch into `t3/team-agent-tables`, resolves conflicts there, and checks
+that no commit, file or requirement was lost before the next wave starts.
+
+## The integrated check
+
+- CI on `t3/team-agent-tables`: Lint, Type Check, Build, Test and the other
+  required checks green.
+- On Maxis, C: drive, one job at a time, after checking its load: the
+  fixture journey `test:e2e:tables` headless at 1280 and 390 px, and one
+  real journey against a local API and a throwaway Postgres: create the
+  first table (the database is created), import a CSV, filter, summarise,
+  draft a query with the mock model, edit a cell, delete and restore a row,
+  export.
+- Screens reviewed by a first-time-user reader, per the UI design skill.
+- What was not run is reported as not run.
