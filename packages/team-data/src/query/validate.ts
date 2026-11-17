@@ -149,7 +149,9 @@ export const validateQuery = (
   input: unknown, catalog: TableCatalog, otherTables: readonly TableCatalog[],
 ): QueryValidation => {
   const parsed = TableQuerySchema.safeParse(input)
-  if (!parsed.success) return { ok: false, refusals: sortRefusals(parsed.error.issues.map(issueRefusal)) }
+  if (!parsed.success) {
+    return { ok: false, refusals: sortRefusals(parsed.error.issues.map((issue) => issueRefusal(issue))) }
+  }
   const query = parsed.data as TableQuery
   const scope = scopeOf(catalog, otherTables)
   const out: TableRefusal[] = []
