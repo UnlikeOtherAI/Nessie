@@ -95,26 +95,42 @@ export function HowItWorks() {
   )
 }
 
+const planOrder = ['family', 'plus', 'max'] as const
+
 export function Price() {
   const copy = useCopy('family').pricing
   return (
     <section className="f-section f-price-section" id="price">
-      <div className="f-container f-price-grid">
-        <div>
-          <p className="f-kicker">{copy.kicker}</p>
-          <h2 className="f-h2">{copy.title}</h2>
-          <p className="f-lede">{copy.lede}</p>
+      <div className="f-container">
+        <p className="f-kicker">{copy.kicker}</p>
+        <h2 className="f-h2">{copy.title}</h2>
+        <p className="f-lede">{copy.lede}</p>
+        <div className="f-plans">
+          {planOrder.map((key) => {
+            const plan = copy.plans[key]
+            const first = key === 'family'
+            return (
+              <article className={first ? 'f-card f-plan f-plan-first' : 'f-card f-plan'} key={key}>
+                <h3>{plan.name}</h3>
+                <p className="f-price-amount"><strong>{plan.amount}</strong> {copy.unit}</p>
+                <p className="f-plan-text">{plan.text}</p>
+                <ul className="f-included"><Included>{plan.credit}</Included></ul>
+                <LocalLink className={first ? 'f-btn f-btn-block' : 'f-btn f-btn-quiet f-btn-block'} to={startPath}>
+                  {copy.cta}
+                </LocalLink>
+              </article>
+            )
+          })}
         </div>
-        <article className="f-card f-price">
-          <h3>{copy.plan}</h3>
-          <p className="f-price-amount">{copy.from} <strong>{copy.amount}</strong> {copy.unit}</p>
+        <div className="f-every">
+          <h3>{copy.includedTitle}</h3>
           <ul className="f-included">
-            {copy.features.map((feature) => <Included key={feature}>{feature}</Included>)}
+            {copy.included.map((feature) => <Included key={feature}>{feature}</Included>)}
           </ul>
-          <p className="f-price-usage">{copy.usage}</p>
-          <LocalLink className="f-btn f-btn-block" to={startPath}>{copy.cta}</LocalLink>
-          <p className="f-card-note">{copy.note}</p>
-        </article>
+          <p>{copy.adults}</p>
+          <p>{copy.topUps}</p>
+        </div>
+        <p className="f-note">{copy.note}</p>
       </div>
     </section>
   )
