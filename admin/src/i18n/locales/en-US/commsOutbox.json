@@ -91,6 +91,7 @@
     "notSent": "It was not sent ({{time}}).",
     "suggested": "{{agent}} suggests sending it {{when}}.",
     "scheduled": "Goes {{when}}, scheduled by {{by}}. Cancel the schedule to change it.",
+    "scheduledReadOnly": "Goes {{when}}, scheduled by {{by}}.",
     "sending": "Sending…",
     "cannotSend": "Only people who answer on {{from}} can send this.",
     "readOnly": "You can read these messages. Someone who answers this channel can change and send them."
