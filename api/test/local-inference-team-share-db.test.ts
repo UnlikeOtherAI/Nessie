@@ -8,7 +8,8 @@ import { LocalInferenceHostListSchema } from '@nessie/schemas'
 import { localInferenceTeamShareAllows } from '@nessie/team-admin'
 
 import { registerLocalInferenceRoutes } from '../src/routes/local-inference.js'
-import { projectAgentLocalInferenceAvailability } from '../src/services/local-inference-availability.js'
+import { projectAgentLocalInferenceAvailability, projectAgentLocalInferenceAvailabilities } from
+  '../src/services/local-inference-availability.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -101,6 +102,9 @@ dbTest('a teammate sees local model sharing without physical contention from ano
   const f = await seed(t)
   const read = (callerUserId: string, selectedTeamId = f.a.team.id) => projectAgentLocalInferenceAvailability(
     f.prisma, { agentId: f.agent.id, organizationId: f.organizationId, callerUserId, selectedTeamId })
+  const page = async (callerUserId: string, selectedTeamId = f.a.team.id) =>
+    (await projectAgentLocalInferenceAvailabilities(f.prisma, { agentIds: [f.agent.id],
+      organizationId: f.organizationId, callerUserId, selectedTeamId }))[f.agent.id]!
   const owner = await read(f.ownerId)
   assert.equal(owner.availability, 'online', JSON.stringify(owner))
   assert.equal(owner.inference?.sharedWithTeam, false)
@@ -108,12 +112,19 @@ dbTest('a teammate sees local model sharing without physical contention from ano
   const unshared = await read(f.teammateId)
   assert.deepEqual([unshared.availability, unshared.reason], ['offline', 'not_shared'])
   assert.equal(unshared.inference, undefined, 'an unshared computer is not named to a teammate')
+  const unsharedPage = await page(f.teammateId)
+  assert.deepEqual([unsharedPage.availability, unsharedPage.reason, unsharedPage.inference],
+    [unshared.availability, unshared.reason, unshared.inference])
 
   await f.share(f.a.team.id, true)
   const shared = await read(f.teammateId)
   assert.deepEqual([shared.availability, shared.reason], ['online', 'ready'])
   assert.equal(shared.inference?.computerLabel, 'Maxis')
   assert.equal(shared.inference?.sharedWithTeam, true)
+  const sharedPage = await page(f.teammateId)
+  assert.deepEqual([sharedPage.availability, sharedPage.reason, sharedPage.inference],
+    [shared.availability, shared.reason, shared.inference])
+  assert.equal((await page(f.teammateId, f.b.team.id)).reason, 'not_shared')
   assert.equal((await read(f.teammateId, f.b.team.id)).reason, 'not_shared')
 
   await f.prisma.inferenceResourceAdmission.create({ data: { resourceId: f.resource.id,

@@ -25,13 +25,12 @@ const binding = (input: LocalInferenceSelectionAuthorityInput) => canonicalExecu
   modelName: input.modelName, manifestDigest: input.manifestDigest,
 })
 
-async function editorSource(db: Database, input: LocalInferenceSelectionAuthorityInput) {
-  const [organization, user, team] = await Promise.all([
-    db.organization.findUnique({ where: { id: input.organizationId }, select: { externalOrgId: true } }),
-    db.user.findUnique({ where: { id: input.editorUserId }, select: { uoaSub: true, tokenVersion: true } }),
-    input.teamId ? db.team.findFirst({ where: { id: input.teamId, project: { organizationId: input.organizationId } },
-      select: { externalOrgId: true, externalTeamId: true } }) : null,
-  ])
+export const projectLocalInferenceEditorSource = (input: LocalInferenceSelectionAuthorityInput, facts: {
+  organization: { externalOrgId: string | null } | null
+  user: { uoaSub: string | null; tokenVersion: number } | null
+  team: { externalOrgId: string | null; externalTeamId: string | null } | null
+}) => {
+  const { organization, user, team } = facts
   if (!organization || !user || input.teamId && !team) throw new Error('CHATGPT_OWNER_UNAVAILABLE')
   const bound = Boolean(organization.externalOrgId || user.uoaSub || team?.externalOrgId
     || team?.externalTeamId || input.editorUoaIdentity)
@@ -45,6 +44,16 @@ async function editorSource(db: Database, input: LocalInferenceSelectionAuthorit
   }
   return { epoch: user.tokenVersion, scope: { organizationId: input.organizationId, teamId: input.teamId,
     userId: input.editorUserId, uoaIdentity: original.data } satisfies HumanAuthorityScope }
+}
+
+async function editorSource(db: Database, input: LocalInferenceSelectionAuthorityInput) {
+  const [organization, user, team] = await Promise.all([
+    db.organization.findUnique({ where: { id: input.organizationId }, select: { externalOrgId: true } }),
+    db.user.findUnique({ where: { id: input.editorUserId }, select: { uoaSub: true, tokenVersion: true } }),
+    input.teamId ? db.team.findFirst({ where: { id: input.teamId, project: { organizationId: input.organizationId } },
+      select: { externalOrgId: true, externalTeamId: true } }) : null,
+  ])
+  return projectLocalInferenceEditorSource(input, { organization, user, team })
 }
 
 /** The selecting editor and delegated host each prepare their own original proof. */

@@ -28,7 +28,8 @@ test('one list: no tabs, a search box the server filters by, and one page read',
   assert.doesNotMatch(list, /TabBar|listTab|activeTab/)
   assert.match(list, /testIdPrefix="agents"/)
   assert.match(list, /useDebouncedValue\(query, 200\)\.trim\(\)/)
-  assert.match(list, /useAgentList\(search\)/)
+  assert.match(list, /useAgentList\(search, active\)/)
+  assert.match(list, /const active = !useOverlayLayerCovered\(\)/, 'a covered phone list stops reading')
   const queries = readSource('../src/facades/agents/list.ts')
   assert.match(queries, /params: \{ scope: 'all', listTab: 'all', q: search \|\| undefined, projection: 'list-row' \}/,
     'an empty search sends no q, so it is the whole list')

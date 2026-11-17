@@ -27,6 +27,7 @@ export const cacheAgentRecord = (client: QueryClient, agentId: string, agent: Ag
   // bounded pages, not the full catalogues used by the menu and pickers.
   void client.invalidateQueries({
     queryKey: agentKeys.all,
-    predicate: (query) => typeof query.queryKey[1] === 'string' && query.queryKey[1].startsWith('{'),
+    predicate: (query) => query.queryKey[1] === agentKeys.lists[1]
+      || typeof query.queryKey[1] === 'string' && query.queryKey[1].startsWith('{'),
   })
 }
