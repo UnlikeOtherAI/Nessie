@@ -79,30 +79,37 @@ own EAS profiles in N12; until then build them locally as below.
 
 ## Identifiers
 
-Proposed here, recorded in `mobile/variants/family.js`, registered nowhere yet.
+Ruled by Ondrej on 17 November 2026 and recorded in `mobile/variants/family.js`;
+the records that now exist are listed under [Store and service records](#store-and-service-records).
 
 | What | Nessie (unchanged) | Nessie Family |
 | --- | --- | --- |
 | Display name | Nessie | Nessie Family |
 | Expo slug | `nessie` | `nessie-family` |
-| iOS bundle identifier | `com.unlikeotherai.nessie` | `com.unlikeotherai.nessie.family` |
-| Android application id | `com.unlikeotherai.nessie` | `com.unlikeotherai.nessie.family` |
+| iOS bundle identifier | `com.unlikeotherai.nessie` | `works.nessie.family` |
+| Android application id | `com.unlikeotherai.nessie` | `works.nessie.family` |
 | URL scheme | `nessie` | `nessie-family` |
 | Native sign-in callback | `nessie://auth/callback` | `nessie-family://auth/callback` (tranche N4) |
 | Associated domain | none yet (tranche N7 adds `applinks:app.nessie.works`) | `applinks:family.nessie.works` (recorded in N1, applied in N7) |
 | Android App Links host | none yet | `family.nessie.works`, path prefix `/app` (N7) |
 | Entry address | `https://app.nessie.works` | `https://family.nessie.works/app` |
-| Dictation keyboard extension | `com.unlikeotherai.nessie.dictation-keyboard` | `com.unlikeotherai.nessie.family.dictation-keyboard` |
-| Dictation app group | `group.com.unlikeotherai.nessie.dictation` | `group.com.unlikeotherai.nessie.family.dictation` |
-| Share extension (N6) | `com.unlikeotherai.nessie.share` | `com.unlikeotherai.nessie.family.share` |
-| Share app group (N6) | `group.com.unlikeotherai.nessie.share` | `group.com.unlikeotherai.nessie.family.share` |
+| Dictation keyboard extension | `com.unlikeotherai.nessie.dictation-keyboard` | `works.nessie.family.dictation-keyboard` |
+| Dictation app group | `group.com.unlikeotherai.nessie.dictation` | `group.works.nessie.family.dictation` |
+| Share extension (N6) | `com.unlikeotherai.nessie.share` | `works.nessie.family.share` |
+| Share app group (N6) | `group.com.unlikeotherai.nessie.share` | `group.works.nessie.family.share` |
 | iCloud container | `iCloud.com.unlikeotherai.dictation` (shared) | the same, shared |
 | Apple team | `23B7GTLBN7` | `23B7GTLBN7` |
 | Firebase project | `nessie-509313` | `nessie-509313`, two more apps |
+| EAS project | `@unlikeotherai/nessie` (`7fdf89c0-9fbc-4ca9-9d01-8eeda3efd62c`) | `@unlikeotherai/nessie-family` (`e7c17896-1da4-4af8-8f39-49ae765c63fd`) |
+| Android signing | Nessie app-signing and Play upload keys | the same two keys |
 
-The family identifiers nest under `com.unlikeotherai.nessie` as the desktop
-app (`com.unlikeotherai.nessie.desktop`) already does. They are separate apps
-for both stores; the prefix carries no shared entitlement.
+The family identifiers live under the product's own domain,
+`works.nessie.family`, not under `com.unlikeotherai.nessie`. They are
+separate apps for both stores and share no entitlement with Nessie except the
+iCloud container. The keyboard extension and the dictation app group are
+derived from the bundle identifier by `plugins/with-dictation-keyboard.js`;
+the variant records only the bundle identifier, the package and the EAS
+project id.
 
 ## Look
 
@@ -174,42 +181,82 @@ Files each mechanical tranche touches:
 - **N5 copy**: `mobile/app.json` base strings, `mobile/locales/*.json`,
   `mobile/variants/family/locales/*.json`, `mobile/src/ios-permission-locales.test.ts`.
 
-## What only Ondrej can do
+## Store and service records
 
-No record is created by an agent. Each item lists the inputs the build needs
-back.
+Created on 17 November 2026 from dictator with Ondrej's authorisation. Every
+record uses `works.nessie.family`.
 
-1. **Apple Developer**: register the App IDs
-   `com.unlikeotherai.nessie.family` (Push Notifications, Associated Domains,
-   App Groups, iCloud with `iCloud.com.unlikeotherai.dictation`) and
-   `com.unlikeotherai.nessie.family.dictation-keyboard` (App Groups), later
-   `com.unlikeotherai.nessie.family.share` (App Groups); create the app groups
-   `group.com.unlikeotherai.nessie.family.dictation` and (N6)
-   `group.com.unlikeotherai.nessie.family.share`. Needed back: confirmation
-   that the identifiers exist; EAS manages the profiles.
-2. **App Store Connect**: a new app record "Nessie Family" (iOS, primary
-   language English (UK), Czech localisation, SKU of his choice). Needed back:
-   the numeric App Store Connect app id for `submit.production.ios.ascAppId`.
-3. **APNs**: the existing team key works for every app of the team; nothing
-   new unless he prefers a separate key. Needed back: nothing, or the key id.
-4. **Firebase (`nessie-509313`)**: add an iOS app
-   `com.unlikeotherai.nessie.family` and an Android app
-   `com.unlikeotherai.nessie.family`. Needed back: the two client files
-   (`GoogleService-Info.plist`, `google-services.json`), placed outside Git as
-   `mobile/variants/family/GoogleService-Info.plist` and
-   `mobile/variants/family/google-services.json` (ignored), and for CI as
-   base64 secrets.
-5. **Expo**: `eas init` for slug `nessie-family` under the `unlikeotherai`
-   owner. Needed back: the EAS project id for `extra.eas.projectId`.
-6. **Google Play Console**: a new app "Nessie Family", package
-   `com.unlikeotherai.nessie.family`. Decide whether the family app has its
-   own app signing key (recommended: a dedicated key, generated and held like
-   the Nessie key) and its upload key. Needed back: where the keystore lives
-   for `locate.mjs`, the alias, and the SHA-256 certificate digests of the app
-   signing and upload keys for `assetlinks.json`.
-7. **UOA**: allow the redirect URI `nessie-family://auth/callback` for
+| Where | Record | Id |
+| --- | --- | --- |
+| Apple Developer, team `23B7GTLBN7` | App ID `works.nessie.family` ("Nessie Family"): Push Notifications, Associated Domains, App Groups (`group.works.nessie.family.dictation`), iCloud (Xcode 6 and later, container `iCloud.com.unlikeotherai.dictation`); In-App Purchase is on by Apple's default | `QYCT7JLZCT` |
+| Apple Developer | App ID `works.nessie.family.dictation-keyboard` ("Nessie Family Dictation Keyboard"): App Groups (`group.works.nessie.family.dictation`) | `JSFY265B5V` |
+| Apple Developer | App group `group.works.nessie.family.dictation`; Xcode-managed development profiles "iOS Team Provisioning Profile: works.nessie.family" and "…: works.nessie.family.dictation-keyboard" | Xcode-managed |
+| Google Play, developer account Unlike Other AI | App "Nessie Family", package `works.nessie.family`, English (United Kingdom), app, free | `4972885715425283116` |
+| Firebase `nessie-509313` | iOS app "Nessie Family iOS", bundle `works.nessie.family` | `1:62822161273:ios:c2fbd3418848e050582da8` |
+| Firebase `nessie-509313` | Android app "Nessie Family Android", package `works.nessie.family`, SHA-256 digests of the Nessie app-signing and Play upload keys | `1:62822161273:android:613da7a2e3864868582da8` |
+| Expo, owner `unlikeotherai` | Project `@unlikeotherai/nessie-family`, recorded as `easProjectId` in `mobile/variants/family.js` | `e7c17896-1da4-4af8-8f39-49ae765c63fd` |
+
+How they were made, for the next agent:
+
+- **App IDs and capabilities**: the App Store Connect API with the team key in
+  `~/.config/unlikeotherai/signing/appstoreconnect/` (`POST /v1/bundleIds`,
+  `POST /v1/bundleIdCapabilities`). The public API cannot create app groups,
+  assign them or assign an iCloud container, and Xcode refused that key for
+  provisioning ("Authentication failed"). The app group and the container
+  assignment were made by Xcode automatic signing with the Apple account
+  already signed in to Xcode: `xcodebuild -allowProvisioningUpdates` on a
+  throwaway two-target project carrying the family entitlements. It reused the
+  existing "Apple Development: Ondrej rafaj (6GG7X3XYL4)" certificate; no
+  certificate or key was created.
+- **Play and Firebase**: the consoles in Kelpie. Firebase's download button
+  does not save a file in Kelpie; the config was taken from the console's own
+  `GetIosAppConfig` and `GetAndroidAppConfig` responses.
+- **Expo**: `NESSIE_APP_VARIANT=family eas init --force` creates the project
+  but cannot write the dynamic config, and it overwrites
+  `mobile/app.json`'s `extra` with the family project id and identity. Revert
+  `app.json` after it; the id belongs in the variant.
+
+Client files: `mobile/variants/family/GoogleService-Info.plist` and
+`mobile/variants/family/google-services.json` exist on dictator, ignored by
+`mobile/.gitignore` and never committed. The Android file also lists Nessie's
+Android client, as every file from a shared Firebase project does. CI needs
+them as base64 secrets when N12 adds family builds.
+
+**Android signing decision.** The family app reuses Nessie's keys found by
+`node "$HOME/.config/unlikeotherai/signing/locate.mjs" Nessie`: the
+app-signing key (`nessie-app-signing`, SHA-256
+`B6:23:2D:20:5D:9B:19:1F:6A:94:74:CF:89:91:83:AA:31:3D:18:73:E8:9C:1D:DC:27:3A:13:06:FF:08:88:70`)
+signs directly installed APKs and is the key to give Play App Signing, and the
+Play upload key (`nessie-play-upload`, SHA-256
+`6D:1B:D7:AE:B8:A2:87:E9:B2:AE:5A:1D:7C:93:57:B2:39:BA:6E:7E:FE:CE:6B:EB:36:2C:D0:06:5A:CC:8D:1B`)
+signs AABs. No new key exists. Both digests go into `assetlinks.json` (N7).
+
+**Play binds the package at creation now.** The Create app form asked for the
+package name and checked its availability, so `works.nessie.family` is bound
+to this Play app already, before any upload. Creation also required ticking
+the two per-app declarations (Developer Programme Policies, US export laws);
+Play's default "automatic protection" (installer check) was left on.
+
+## What is still left for Ondrej
+
+1. **App Store Connect app record.** The API does not allow creating apps
+   (`apps` allows GET and UPDATE only) and no Apple ID is signed in to App
+   Store Connect in Kelpie. Create "Nessie Family", iOS, primary language
+   English (U.K.), bundle `works.nessie.family`, SKU `nessie-family`, and add
+   the Czech localisation. Needed back: the numeric app id for a family
+   `submit` profile in `mobile/eas.json` (N12).
+2. **Associated domain value.** The App ID has the Associated Domains
+   capability; the `applinks:family.nessie.works` entitlement is applied in N7.
+3. **Play App Signing at the first upload.** Choose to use the existing
+   Nessie app-signing key rather than a Google-generated one, so direct APKs
+   and Play installs share one signature and one `assetlinks.json` digest.
+4. **Play store setup.** Store listing, content rating, data safety and the
+   rest of the dashboard tasks; nothing was filled beyond creation.
+5. **APNs**: the existing team key covers the new App ID; nothing new.
+6. **UOA**: allow the redirect URI `nessie-family://auth/callback` for
    Nessie's client (N4).
-8. **Names**: confirm "Nessie Family" is available on both stores.
+7. **Names**: "Nessie Family" was accepted by Play; App Store availability is
+   checked when the record is created.
 
 ## Build, install and verify
 
@@ -218,12 +265,9 @@ is installed there). Generated projects are not committed.
 
 Every build needs the Firebase client files, because the Crashlytics plugin
 copies them at prebuild and Firebase stops the app at launch without a valid
-one. Until Ondrej registers the family apps, a local debug build can use
-placeholder files kept outside the repository: any `google-services.json`
-naming the right package, and a `GoogleService-Info.plist` naming the right
-bundle with a 39-character `API_KEY` beginning `AIza` (a shorter key throws
-`com.firebase.installations` at launch). Push and crash reporting do not
-work with placeholders.
+one. The real family files are the ignored ones under `mobile/variants/family/`
+(see [Store and service records](#store-and-service-records)); the
+`NESSIE_FAMILY_*` variables below override them with a copy kept elsewhere.
 
 ```sh
 cd mobile
@@ -245,7 +289,7 @@ xcrun simctl install <SIM-UDID> <scratch>/family-ios/Build/Products/Debug-iphone
 # --no-dev loads the release entry address instead of the LAN dev server.
 npx expo start --dev-client --no-dev --port 8083
 # --initialUrl avoids the iOS "Open in" prompt that simctl openurl raises.
-xcrun simctl launch <SIM-UDID> com.unlikeotherai.nessie.family --initialUrl http://localhost:8083
+xcrun simctl launch <SIM-UDID> works.nessie.family --initialUrl http://localhost:8083
 
 # Android emulator debug build
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
@@ -253,7 +297,7 @@ npx expo prebuild --platform android --clean --no-install
 (cd android && ./gradlew :app:assembleDebug -PreactNativeArchitectures=arm64-v8a)
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb reverse tcp:8083 tcp:8083
-adb shell am start -a android.intent.action.VIEW -p com.unlikeotherai.nessie.family \
+adb shell am start -a android.intent.action.VIEW -p works.nessie.family \
   -d 'nessie-family://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8083'
 ```
 
@@ -286,9 +330,9 @@ Tranche N1, branch `family/native-1`, 17 November 2026.
 - **What the variant replaces**: name, slug, scheme, icon, iOS bundle
   identifier, Android package, adaptive icon, the `expo-splash-screen` and
   `with-light-app-icon` plugin options, `locales`, both Firebase client file
-  paths, and `extra` (Nessie's EAS project id is removed and
-  `extra.nessieVariant` added). Every plugin stays in the same order. The
-  associated domain is recorded but not applied (N7).
+  paths, and `extra` (Nessie's EAS project id is replaced by the family
+  project's and `extra.nessieVariant` added). Every plugin stays in the same
+  order. The associated domain is recorded but not applied (N7).
 - **JavaScript**: `mobile/src/app-variant.ts` exports `APP_VARIANT` and
   `ADMIN_URL` (moved from `mobile/src/config.ts`); the pure parsing and
   address resolution live in `mobile/src/lib/variant-identity.ts`;
@@ -303,13 +347,16 @@ Tranche N1, branch `family/native-1`, 17 November 2026.
   `mobile/assets/family/*.png`.
 - **Tests**: `mobile/src/lib/variant-config.test.ts` (six tests, in the
   package `test` glob).
-- **Generated identity, checked after prebuild**: iOS project `NessieFamily`,
-  `PRODUCT_BUNDLE_IDENTIFIER` `com.unlikeotherai.nessie.family`, keyboard
-  extension `com.unlikeotherai.nessie.family.dictation-keyboard`, app group
-  `group.com.unlikeotherai.nessie.family.dictation`, URL schemes
-  `nessie-family` and `exp+nessie-family`, display name "Nessie Family";
-  Android `applicationId` and `namespace` `com.unlikeotherai.nessie.family`,
-  `app_name` "Nessie Family", scheme `nessie-family`.
+- **Generated identity, checked after prebuild** (identifiers as changed on
+  `family/native-2`): iOS project `NessieFamily`, `PRODUCT_BUNDLE_IDENTIFIER`
+  `works.nessie.family`, keyboard extension
+  `works.nessie.family.dictation-keyboard`, app group
+  `group.works.nessie.family.dictation` in both entitlements files, the iCloud
+  container `iCloud.com.unlikeotherai.dictation`, URL schemes `nessie-family`
+  and `exp+nessie-family`, display name "Nessie Family"; Android
+  `applicationId` and `namespace` `works.nessie.family`, `app_name` "Nessie
+  Family", scheme `nessie-family`; both prebuilds copy the real family
+  Firebase client files.
 - **Nessie unchanged**: built without the variant on the same checkout, the
   iOS simulator app is `com.unlikeotherai.nessie`, "Nessie", schemes
   `nessie` and `com.unlikeotherai.nessie`, with its original permission copy;
