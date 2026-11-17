@@ -7,7 +7,7 @@ Generated from [services.json](services.json), the list as supplied on 2026-11-1
 - **How a person signs in** is the vendor's requirement as the list records it. A line that names a registered app, an admin step, an allowlist or a pilot means Nessie needs its own client at that vendor before sign-in works without the person bringing one.
 - **Catalogue today** compares against `UnlikeOtherAI/nessie-mcp-catalog` at `769397d5`: a vendor-owned entry with the same endpoint, one with a different endpoint, or none.
 
-Counts: 67 connectors, 15 API apps, 18 built-ins.
+Counts: 67 connectors, 17 API apps, 16 built-ins.
 
 | # | Service | Slug | Priority | Kind | Where | How a person signs in | Catalogue today |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,9 +20,9 @@ Counts: 67 connectors, 15 API apps, 18 built-ins.
 | 7 | Zoom | `zoom` | P1 | Connector | https://mcp.zoom.us/mcp/zoom/streamable | OAuth 2.1 and PKCE; manually registered Zoom app. | same endpoint |
 | 8 | Google Meet | `google-meet` | P1 | Built-in | Google Workspace | Google OAuth scopes; Workspace feature and account restrictions apply. | absent |
 | 9 | Discord | `discord` | P1 | API app | https://docs.discord.com/developers/intro | Discord bot token and server permissions. | absent |
-| 10 | WhatsApp Business | `whatsapp-business` | P0 | Built-in | Meta channels | Meta OAuth; business/app admin access; supported-client beta rollout. | absent |
+| 10 | WhatsApp Business | `whatsapp-business` | P0 | API app | https://developers.facebook.com/documentation/business-messaging/whatsapp/overview | Meta OAuth; business/app admin access; supported-client beta rollout. | absent |
 | 11 | Telegram | `telegram` | P1 | API app | https://core.telegram.org/bots/api | Community server: Telegram API ID/hash and user session. | absent |
-| 12 | Twilio | `twilio` | P0 | Built-in | Telephone and SMS | Docs MCP needs no authentication; operational APIs require credentials. | absent |
+| 12 | Twilio | `twilio` | P0 | API app | https://www.twilio.com/docs/usage/api | Docs MCP needs no authentication; operational APIs require credentials. | absent |
 | 13 | Google Drive | `google-drive` | P0 | Built-in | Google Workspace | OAuth 2.0; developer-preview enrolment required. | absent |
 | 14 | Google Docs | `google-docs` | P0 | Built-in | Google Workspace | OAuth 2.0; developer-preview enrolment required. | absent |
 | 15 | Google Sheets | `google-sheets` | P0 | Built-in | Google Workspace | OAuth 2.0; developer-preview enrolment required. | absent |
@@ -98,7 +98,7 @@ Counts: 67 connectors, 15 API apps, 18 built-ins.
 | 85 | Brevo | `brevo` | P1 | Connector | https://mcp.brevo.com/v1/brevo/mcp | Brevo MCP-enabled token as Authorization Bearer. | absent |
 | 86 | Klaviyo | `klaviyo` | P2 | Connector | https://mcp.klaviyo.com/mcp | OAuth with dynamic client registration; Owner, Admin or Manager role required. | absent |
 | 87 | Google Analytics | `google-analytics` | P1 | Built-in | Google Analytics (first-party) | Google Application Default Credentials; Analytics read-only OAuth scope. | absent |
-| 88 | Google Ads | `google-ads` | P1 | API app (not built) | https://developers.google.com/google-ads/api/docs/get-started/introduction | Google OAuth and Ads API prerequisites; remote OAuth app when self-hosted. | absent |
+| 88 | Google Ads | `google-ads` | P1 | API app | https://developers.google.com/google-ads/api/docs/get-started/introduction | Google OAuth and Ads API prerequisites; remote OAuth app when self-hosted. | absent |
 | 89 | Meta Ads | `meta-ads` | P1 | Connector | https://mcp.facebook.com/ads | Meta developer app/OAuth, user token or supported employee system-user token; ads_mcp_management plus Ads scopes. | absent |
 | 90 | LinkedIn | `linkedin` | P1 | API app | https://learn.microsoft.com/en-us/linkedin/ | LinkedIn OAuth; marketing and enterprise permissions require approval. | absent |
 | 91 | n8n | `n8n` | P1 | Connector | https://{n8n-instance}/mcp-server/http | OAuth or instance MCP token; enable instance-level MCP. | absent |
@@ -114,7 +114,7 @@ Counts: 67 connectors, 15 API apps, 18 built-ins.
 
 ## API apps as built
 
-Fourteen of the fifteen API apps ship; their definitions are in
+All seventeen API apps ship; their definitions are in
 `packages/api-apps/src/definitions/`. None was called with a real account.
 Every write asks the person each time; a draft creates something the
 customer does not see until a person acts in the vendor's own app.
@@ -135,7 +135,9 @@ customer does not see until a person acts in the vendor's own app.
 | Vercel | access token | none | user, teams, projects, deployments, build logs | redeploy an existing deployment |
 | BambooHR | API key, Basic | company subdomain | company, directory, one employee's fields, time off requests, who is out | none |
 | LinkedIn | LinkedIn OAuth, Community Management scopes | none | member, pages they administer, a page's or member's posts | publish a post |
-| Google Ads | not built | | | |
+| Twilio | Account SID and Auth Token, Basic | Account SID | messages, calls, phone numbers | send an SMS, place a call from a TwiML address (form bodies) |
+| WhatsApp Business | Meta system user access token | phone number ID, WhatsApp Business account ID | the number's details, message templates | send an approved template; send a text inside the 24-hour service window |
+| Google Ads | Google OAuth (`adwords`), offline access fixed | manager account ID, optional | accessible accounts, GAQL search | none |
 
 Notes from the vendors' documentation, read on 2026-11-17:
 
@@ -149,7 +151,16 @@ Notes from the vendors' documentation, read on 2026-11-17:
   Community Management API). Until then, LinkedIn refuses the sign-in.
 - QuickBooks Online answers every request as minor version 75; the company id
   reaches only the sign-in redirect, so the person enters it.
-- Google retired Google Ads developer tokens on 9 September 2026. What blocks
-  Google Ads now is asking Google for offline access from an API app's
-  authorization address, and Explorer access for the operator's Google Cloud
-  project.
+- Google retired Google Ads developer tokens on 9 September 2026 and ignores
+  one sent since, so none is sent. The app fixes `access_type=offline` and
+  `prompt=consent` on its sign-in; reaching production accounts needs Explorer
+  access for the operator's Google Cloud project.
+- Twilio reads request bodies only as form fields, so its writes are form
+  bodies. The app is the person's own account, apart from the operator account
+  behind agent telephone calls and SMS numbers.
+- WhatsApp Business uses Graph API v27.0 (4 November 2026). A free-form text is
+  delivered only inside the 24-hour window the person's own last message
+  opened; templates work at any time. The Clients WhatsApp channel is separate
+  and still not available.
+- Slack stays a built-in: the agents read what a person's own Slack account
+  imported, and post nothing, because the user token has no `chat:write`.

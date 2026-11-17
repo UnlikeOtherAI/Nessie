@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Konnetturi uffiċjali",
-    "intro": "Nessie jipprovdi konnetturi uffiċjali għal xi servizzi. Tista’ ssibhom u timmaniġġjahom f’<strong>Apps</strong>; dawn il-passi jkopru Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR u LinkedIn.",
+    "intro": "Nessie jipprovdi konnetturi uffiċjali għal xi servizzi. Tista’ ssibhom u timmaniġġjahom f’<strong>Apps</strong>; dawn il-passi jkopru Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business u Google Ads.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Qabbad kont ta' Odoo biex aġent ikun jista' jaqra rekords bħal kuntatti, prodotti u ordnijiet tal-bejgħ. Il-konnessjoni hija għall-qari biss u l-aċċess isegwi l-permessi tal-kont ta' Odoo.",
@@ -323,6 +323,52 @@
         "Idħol fit-tieqa li tinfetaħ u ħalli l-aċċess. Meta terġa’ lura f’Nessie, il-konnessjoni tkun lesta."
       ],
       "goodToKnow": "Qabel ma jippubblika post, l-aġent jistaqsik fil-konversazzjoni u ma jiġi ppubblikat xejn sakemm tapprova. LinkedIn m’għandhiex abbozzi, għalhekk post approvat ikun pubbliku mill-ewwel."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Qabbad il-kont Slack tiegħek biex l-aġenti li titkellem magħhom ikunu jistgħu jfittxu fil-messaġġi Slack li Nessie timporta għalik u jaqraw ħjut sħaħ.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex Slack. Il-Connect tiegħu jiftaħ il-paġna ta’ Slack, fejn tidħol.",
+      "before": "Kull persuna tqabbad il-kont Slack tagħha. Jista’ jkun li amministratur tal-ispazju tax-xogħol Slack ikollu l-ewwel jippermetti l-app Slack ta’ Nessie.",
+      "steps": [
+        "Agħżel <strong>Connect Slack</strong>, idħol f’Slack fit-tieqa li tinfetaħ u ippermetti l-aċċess.",
+        "F’<strong>Accounts</strong>, iftaħ il-kont Slack u xgħel kull kanal jew messaġġ dirett li Nessie għandha timporta. Il-kanali jibdew mixgħula, il-messaġġi diretti mitfija."
+      ],
+      "goodToKnow": "L-aġenti jaqraw biss dak li importat Nessie, u biss meta tistaqsi jew fuq skeda li ssettjajt int. L-Assistent Personali tiegħek jista’ jużah minnufih; aġent ieħor jeħtieġ l-għodod Slack tiegħu mixgħula. L-aġenti ma jistgħu jippostjaw, jirreaġixxu jew jibdlu xejn f’Slack."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Qabbad il-kont Twilio tiegħek biex aġent ikun jista’ jaqra l-messaġġi, it-telefonati u n-numri tat-telefon tiegħu, jibgħat SMS u jagħmel telefonata.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex Twilio. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "Fit-Twilio Console, ikkopja l-Account SID u l-Auth Token mid-dashboard tal-kont tiegħek. It-token jilħaq il-kont Twilio kollu tiegħek.",
+      "steps": [
+        "Agħżel <strong>Add the key</strong>.",
+        "Daħħal l-Account SID, li jibda b’AC, f’<strong>Twilio account ID</strong>. Waħħal l-Auth Token f’<strong>API key or token</strong>. Agħżel <strong>Save key</strong>.",
+        "Nessie jiċċekkja ċ-ċavetta b’talba waħda lil Twilio. Meta l-verifika tirnexxi, il-konnessjoni tkun lesta għall-udjenza li għażilt."
+      ],
+      "goodToKnow": "Qabel ma jibgħat SMS jew jagħmel telefonata, l-aġent jistaqsik fil-konversazzjoni, u xejn ma joħroġ sakemm tapprova. Twilio jiċċarġja l-kont tiegħek għal kull waħda. Telefonata ssegwi l-istruzzjonijiet TwiML fl-indirizz li jagħti l-aġent. In-numri tat-telefon tal-aġenti ta’ Nessie stess ma jużawx dan il-kont. It-token huwa personali: f’konnessjoni ta’ proġett jew kanal, kull persuna żżid tagħha."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Qabbad numru ta’ WhatsApp Business permezz tal-Cloud API ta’ Meta biex aġent ikun jista’ jaqra d-dettalji tan-numru u l-mudelli tal-messaġġi tiegħek, u jibgħat messaġġi WhatsApp.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex WhatsApp Business. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "F’Meta Business Settings, oħloq utent tas-sistema għall-kont WhatsApp Business tiegħek u ġġenera t-token tiegħu bil-permessi whatsapp_business_messaging u whatsapp_business_management. Ikkopja l-ID tan-numru tat-telefon u l-ID tal-kont WhatsApp Business mill-paġna WhatsApp API Setup tal-app tiegħek.",
+      "steps": [
+        "Agħżel <strong>Add the key</strong>.",
+        "Daħħal iż-żewġ IDs f’<strong>WhatsApp Business phone number ID</strong> u <strong>WhatsApp Business account ID</strong>. Waħħal it-token f’<strong>API key or token</strong>. Agħżel <strong>Save key</strong>.",
+        "Nessie jiċċekkja ċ-ċavetta b’talba waħda lil Meta. Meta l-verifika tirnexxi, il-konnessjoni tkun lesta għall-udjenza li għażilt."
+      ],
+      "goodToKnow": "Qabel ma jibgħat messaġġ, l-aġent jistaqsik fil-konversazzjoni, u xejn ma joħroġ sakemm tapprova. Mudell approvat jista’ jintbagħat fi kwalunkwe ħin; test ħieles jasal għand xi ħadd biss fi żmien 24 siegħa mill-aħħar messaġġ tiegħu lilek. Meta tiċċarġja l-kont tiegħek għall-messaġġi. Dan ma jżidx WhatsApp ma’ <strong>Clients</strong>, fejn għadu mhux disponibbli. It-token huwa personali: f’konnessjoni ta’ proġett jew kanal, kull persuna żżid tagħha."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Qabbad Google Ads biex aġent ikun jista’ jelenka l-kontijiet tar-reklami li għandek aċċess għalihom u jirrapporta dwar kampanji, kliem ewlieni, baġits u r-riżultati tagħhom. Il-konnessjoni taqra biss.",
+      "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex Google Ads. Iftaħha, imbagħad agħżel <strong>Connect for you</strong> jew <strong>Connect for a project or channel</strong>.",
+      "before": "Idħol bil-kont Google li jmexxi r-reklami tiegħek. Jekk tilħaq il-kont permezz ta’ kont tal-maniġer, l-ewwel daħħal l-ID ta’ 10 ċifri tiegħu f’<strong>Google Ads manager account ID</strong>. Google iwieġeb għal kontijiet tar-reklami veri biss meta l-proġett Google wara d-dħul ta’ Nessie ikollu aċċess Explorer jew ogħla għall-Google Ads API.",
+      "steps": [
+        "Agħżel <strong>Connect Google Ads</strong>.",
+        "Idħol fit-tieqa li tinfetaħ u ħalli l-aċċess. Meta terġa’ lura f’Nessie, il-konnessjoni tkun lesta."
+      ],
+      "goodToKnow": "L-aġenti ma jistgħux ibiddlu kampanja, offerta jew baġit, u Google japplika l-permessi tal-kont li daħal. Għid liema dati u kampanji għandek f’moħħok, pereżempju klikks u spiża għal kull kampanja fl-aħħar 30 jum."
     }
   }
 }

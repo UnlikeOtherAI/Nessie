@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Offisielle koblinger",
-    "intro": "Nessie tilbyr offisielle koblinger for noen tjenester. Du finner og administrerer dem i <strong>Apps</strong>; disse trinnene dekker Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR og LinkedIn.",
+    "intro": "Nessie tilbyr offisielle koblinger for noen tjenester. Du finner og administrerer dem i <strong>Apps</strong>; disse trinnene dekker Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business og Google Ads.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Koble til en Odoo-konto slik at en agent kan lese oppføringer som kontakter, produkter og salgsordrer. Tilkoblingen er skrivebeskyttet, og tilgangen følger tillatelsene til Odoo-kontoen.",
@@ -323,6 +323,52 @@
         "Logg inn i vinduet som åpnes, og gi tilgang. Når du er tilbake i Nessie, er tilkoblingen klar."
       ],
       "goodToKnow": "Før en agent publiserer et innlegg, spør den deg i samtalen, og ingenting legges ut før du godkjenner det. LinkedIn har ingen utkast, så et godkjent innlegg er offentlig med en gang."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Koble til din egen Slack-konto, slik at agentene du snakker med, kan søke i Slack-meldingene Nessie importerer for deg og lese hele tråder.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Slack. Connect åpner Slack-siden, der du logger inn.",
+      "before": "Hver person kobler til sin egen Slack-konto. En administrator for Slack-arbeidsområdet må kanskje først tillate Nessies Slack-app.",
+      "steps": [
+        "Velg <strong>Connect Slack</strong>, logg inn på Slack i vinduet som åpnes, og gi tilgang.",
+        "Åpne Slack-kontoen under <strong>Accounts</strong>, og slå på hver kanal eller direktemelding Nessie skal importere. Kanaler er på fra start, direktemeldinger av."
+      ],
+      "goodToKnow": "Agenter leser bare det Nessie har importert, og bare når du spør eller etter en tidsplan du har satt opp. Din personlige assistent kan bruke det med en gang; en annen agent må ha Slack-verktøyene slått på. Agenter kan ikke poste, reagere eller endre noe i Slack."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Koble til din egen Twilio-konto, slik at en agent kan lese meldingene, samtalene og telefonnumrene, sende en SMS og ringe.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Twilio. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Kopier Account SID og Auth Token fra kontooversikten i Twilio Console. Tokenet gir tilgang til hele Twilio-kontoen din.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Skriv inn Account SID, som starter med AC, i <strong>Twilio account ID</strong>. Lim inn Auth Token i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Twilio. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent sender en SMS eller ringer, spør den deg i samtalen, og ingenting sendes før du godkjenner. Twilio belaster kontoen din for hver av dem. En samtale følger TwiML-instruksjonene på adressen agenten oppgir. Nessies egne telefonnumre for agenter bruker ikke denne kontoen. Tokenet er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Koble til et WhatsApp Business-nummer gjennom Metas Cloud API, slik at en agent kan lese nummerets detaljer og meldingsmalene dine og sende WhatsApp-meldinger.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter WhatsApp Business. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Opprett en systembruker for WhatsApp Business-kontoen din i Meta Business Settings, og generer tokenet med tillatelsene whatsapp_business_messaging og whatsapp_business_management. Kopier telefonnummer-ID-en og WhatsApp Business-konto-ID-en fra appens side WhatsApp API Setup.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Skriv inn de to ID-ene i <strong>WhatsApp Business phone number ID</strong> og <strong>WhatsApp Business account ID</strong>. Lim inn tokenet i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Meta. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent sender en melding, spør den deg i samtalen, og ingenting sendes før du godkjenner. En godkjent mal kan sendes når som helst; fri tekst når bare frem innen 24 timer etter personens siste melding til deg. Meta belaster kontoen din for meldinger. Dette legger ikke WhatsApp til i <strong>Clients</strong>, der det ennå ikke er tilgjengelig. Tokenet er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Koble til Google Ads, slik at en agent kan vise annonsekontoene du har tilgang til, og rapportere om kampanjer, søkeord, budsjetter og resultatene deres. Tilkoblingen leser bare.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Google Ads. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Logg inn med Google-kontoen som styrer annonsene dine. Hvis du når kontoen gjennom en administratorkonto, skriver du først inn den 10-sifrede ID-en i <strong>Google Ads manager account ID</strong>. Google svarer for ekte annonsekontoer bare når Google-prosjektet bak Nessies innlogging har Explorer-tilgang eller høyere til Google Ads API.",
+      "steps": [
+        "Velg <strong>Connect Google Ads</strong>.",
+        "Logg inn i vinduet som åpnes, og gi tilgang. Når du er tilbake i Nessie, er tilkoblingen klar."
+      ],
+      "goodToKnow": "Agenter kan ikke endre en kampanje, et bud eller et budsjett, og Google bruker tillatelsene til kontoen som logget inn. Si hvilke datoer og kampanjer du mener, for eksempel klikk og kostnad per kampanje de siste 30 dagene."
     }
   }
 }

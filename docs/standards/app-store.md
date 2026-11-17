@@ -212,14 +212,19 @@ file is the rule**.
   `app_connect_request` that offers a built-in app never parks the run, because
   nothing on the Integrations page tells a waiting run when it is done; the
   result carries a `note` saying so. A product is listed only when its
-  connector does something for it today. Not listed, and why: Google Drive,
-  Docs, Sheets and Slides (no Drive or document scope or tool); Outlook
-  Calendar, Microsoft Teams, OneDrive, SharePoint and Excel (Microsoft is
-  `Mail.Read` only, and a Teams meeting link reports not configured); Slack
-  (messages are imported, but no tool, trigger or page reads them); WhatsApp
-  Business (Clients shows it as not available yet); Twilio (Nessie's own
-  operator account sends SMS and places calls, and nobody connects a Twilio
-  account).
+  connector does something for it today. Slack is one: its row opens the
+  Slack page, and the agents a person talks to search and read the messages
+  their own Slack account imported (`slack_conversations_list`,
+  `slack_messages_search`, `slack_thread_read`, explicit-grant builtins like
+  the Gmail tools, each read stamping the person's own scope). They cannot
+  post: the Slack app's user token is requested without `chat:write`
+  ([communications connector](comms-connector.md)). Not listed, and why:
+  Google Drive, Docs, Sheets and Slides (no Drive or document scope or tool);
+  Outlook Calendar, Microsoft Teams, OneDrive, SharePoint and Excel (Microsoft
+  is `Mail.Read` only, and a Teams meeting link reports not configured).
+  Twilio and WhatsApp Business are API apps on the person's own account
+  ([API apps](api-apps.md)), apart from Nessie's operator telephone stack and
+  from the Clients WhatsApp channel, which still shows as not available yet.
 - **A private source is a reason to connect.** A `web_fetch` that answers 401,
   403 or 404 carries a note pointing at `app_search` and `app_connect_request`
   when the run is the requesting person's live turn and both tools are
