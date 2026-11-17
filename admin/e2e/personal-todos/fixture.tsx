@@ -1,3 +1,4 @@
+import { agentPageFixture, agentPageLiveFixture } from '../agent-tabs/page-fixture.mjs'
 import { ApiClientProvider, ApiClientError, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
@@ -211,15 +212,18 @@ const newTodo = (body: Record<string, unknown>): Todo => {
 const hostedModel = { displayName: 'Fixture model', model: 'fixture-model', provider: 'openai',
   providerDisplayName: 'OpenAI', source: 'ledger' }
 
+const pageMembers = () => ({ documents: { space: null, coreDocuments: [] },
+  funding: { current: null, version: null, canRevoke: false, options: [] } })
 const client = {
   get: async (path: string) => {
     requests.push(`GET ${path}`)
     if (path === '/api/agents?scope=all' || path === '/api/agents') return [agent]
-    if (path === `/api/agents/${agentId}`) {
+    if (path === `/api/agents/${agentId}` || path === `/api/agents/${agentId}/page`) {
       if (detailMissing) throw new ApiClientError('Agent not found', 'AGENT_NOT_FOUND', 404)
       if (detailFailsOnce && detailReadFailures++ === 0) throw new Error('Fixture detail read failed once')
-      return agent
+      return path.endsWith('/page') ? agentPageFixture(agent, pageMembers()) : agent
     }
+    if (path === `/api/agents/${agentId}/page/live`) return agentPageLiveFixture(agentPageFixture(agent, pageMembers()))
     // Generic activity status deliberately refuses built-in blueprints.
     if (path === `/api/agents/${agentId}/status`) {
       await new Promise(resolve => setTimeout(resolve, 1_500))
@@ -232,10 +236,10 @@ const client = {
     if (path.startsWith('/api/settings/scoped?')) return { settings: [] }
     if (path === '/api/channels') return [{ id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone', systemChannelType: 'personal_assistant' }]
     if (path === `/api/agents/${agentId}/triggers`) return []
-    if (path.includes('/model-funding')) return { current: null, version: null, canRevoke: false, options: [] }
+    if (path.includes('/model-funding')) return pageMembers().funding
     if (path.includes('/models?')) return [hostedModel]
     if (path.includes('/model-tiers?')) return { enabled: false, tiers: [] }
-    if (path.includes('/docs')) return { coreDocuments: [] }
+    if (path.includes('/docs')) return pageMembers().documents
     if (path.includes('/todo-templates')) {
       const id = path.split('/').at(-1)?.split('?')[0]
       if (id && id !== 'todo-templates') return store.templates.find((template) => template.id === id)
@@ -320,7 +324,7 @@ const client = {
   },
 } as unknown as ApiClient
 
-const agent = {
+const agent: AgentRecord = {
   id: agentId,
   name: appRelease ? 'App Release Agent' : persona === 'personal-assistant' ? 'Personal Assistant' : 'Head of HR',
   role: appRelease ? 'app release management' : persona === 'personal-assistant' ? 'Personal Assistant' : 'hiring and agent setup',
@@ -334,10 +338,10 @@ const agent = {
   systemManaged: persona !== 'admin',
   dmAddressable: appRelease,
   ownerUserId: persona === 'admin' ? userId : null,
-  surfacePolicy: persona === 'personal-assistant' ? 'dm_only' : 'channel_and_dm',
+  surfacePolicy: persona === 'personal-assistant' ? 'dm_only' : 'shared',
   todosEnabled: true,
-  channelIds: [channelId],
-} as unknown as AgentRecord
+  channelIds: [channelId], visibility: 'team', createdAt: time, updatedAt: time,
+}
 
 declare global {
   interface Window {
