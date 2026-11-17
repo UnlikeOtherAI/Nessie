@@ -1,6 +1,7 @@
 import {
   TABLE_COLUMN_OPTIONS_SCHEMAS,
   TABLE_FIXED_LIMITS,
+  TableEnumOptionsSchema,
   type TableChoice,
   type TableColumnKind,
   type TableColumnOptions,
@@ -45,6 +46,15 @@ export const optionsFor = (kind: TableColumnKind, options: unknown, path: string
   return parsed.data
 }
 
+/** A Choice column's choices, checked. */
+const choicesFor = (options: unknown): TableChoice[] => {
+  const parsed = TableEnumOptionsSchema.safeParse(options)
+  if (!parsed.success) {
+    throw refuse('invalid_options', pointer('options'), 'A Choice column needs its choices, each with its own code and a label.')
+  }
+  return parsed.data.choices
+}
+
 /** Each distinct live value becomes a choice, in the order it first appears; refused past 200. */
 const derivedChoices = async (client: TeamDbClient, table: string, ref: string, from: TableColumnKind,
   path: string): Promise<{ choices: TableChoice[]; mapping: ChoiceMapping }> => {
@@ -80,9 +90,9 @@ const plan = async (
       values: [],
     }
   }
-  const given = to.options === undefined ? null : optionsFor('enum', to.options, pointer('options'))
-  const chosen = given && 'choices' in given
-    ? { choices: given.choices, mapping: mappingFromChoices(given.choices) }
+  const given = to.options === undefined ? null : choicesFor(to.options)
+  const chosen = given
+    ? { choices: given, mapping: mappingFromChoices(given) }
     : await derivedChoices(client, table, ref, column.kind, path)
   if (chosen.choices.length === 0) throw refuse('invalid_options', path, 'A Choice column needs at least one choice.')
   return {
