@@ -156,7 +156,8 @@ const connectorApp: AppDetailRecord = {
   ...fixtureConnectors[connector], connectionFields: [...fixtureConnectors[connector].connectionFields],
   longDescription: null, name: connector, slug: connector, state: 'available',
   // A catalogue remote is the vendor's server, not Nessie's own.
-  ...(remoteAddress ? { trustLevel: 'community' as const, madeByNessie: false }
+  ...(remoteAddress
+    ? { trustLevel: 'community' as const, madeByNessie: false, vendor: fixtureConnectors[connector].displayName }
     : { trustLevel: 'nessie' as const, madeByNessie: true }),
 }
 
