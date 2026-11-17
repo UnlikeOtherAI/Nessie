@@ -99,6 +99,9 @@ const seedBothModes = async (prisma: PrismaClient, url?: string) => {
   return created
 }
 
+/** Every seeded row: six of Nessie's own connectors and one per shipped API app definition. */
+const SEEDED = 6 + API_APP_DEFINITIONS.length
+
 test('Odoo and Google Analytics seed first-party transports with scoped credentials', async () => {
   const { prisma, upserts } = makePrismaStub()
   await seedBothModes(prisma)
@@ -140,8 +143,16 @@ test('each API app is seeded from its definition as a first-party api row with i
       assert.deepEqual([write.name, write.label, write.vendor, write.sourceUrl],
         [definition.slug, definition.name, definition.vendor, definition.documentation])
       assert.deepEqual([write.visibility, write.status], ['public', 'published'])
-      assert.equal(write.authMethod, 'api_key')
-      assert.deepEqual(McpServerAuthConfigSchema.parse(write.authConfig), definition.auth)
+      // The catalogue's sign-in vocabulary: a key in the address is a pasted token (`bearer`).
+      const { auth } = definition
+      const expected = auth.method === 'oauth2'
+        ? { authMethod: 'oauth2', authConfig: { method: 'oauth2', authorizationUrl: auth.authorizationUrl,
+          tokenUrl: auth.tokenUrl, scopes: auth.scopes, resourceIndicator: false, clientSource: auth.clientSource } }
+        : auth.method === 'api_key' ? { authMethod: 'api_key', authConfig: auth }
+          : { authMethod: auth.method === 'path_token' ? 'bearer' : auth.method,
+            authConfig: { method: auth.method === 'path_token' ? 'bearer' : auth.method } }
+      assert.equal(write.authMethod, expected.authMethod, definition.slug)
+      assert.deepEqual(McpServerAuthConfigSchema.parse(write.authConfig), expected.authConfig, definition.slug)
     }
   }
 })
@@ -151,7 +162,7 @@ test('seedPublicConnectors publishes deep.agent crawl as the web scanning templa
 
   const result = await seedBothModes(prisma)
 
-  assert.equal(result.seeded, 8)
+  assert.equal(result.seeded, SEEDED)
   const crawl = upserts.find(
     (entry) => entry.where.id === 'b0c7e6d2-7e2a-4f1a-9c3e-000000000002',
   )
@@ -281,7 +292,7 @@ for (const adopted of [false, true]) {
   test(`an occupied public name keeps its different identity (${adopted ? 'adopted' : 'local'})`, async () => {
     const original = retainedRow(OTHER_ID, 'odoo', { ownedCatalogId: adopted ? 'catalog:odoo' : null })
     const { prisma, rows, instanceWrites } = makePrismaStub({ rows: [original] })
-    assert.equal((await seedBothModes(prisma)).seeded, 7)
+    assert.equal((await seedBothModes(prisma)).seeded, SEEDED - 1)
     assert.deepEqual(rows.get(OTHER_ID), original, 'neither transport nor curation belongs to the seed')
     assert.equal(rows.has(ODOO_CATALOG_ID), false, 'a name collision never creates a second identity')
     assert.deepEqual(instanceWrites, [], 'existing connections retain their catalog reference')
@@ -295,7 +306,7 @@ test('private and organization-public names do not suppress an instance-global s
     organizationId: '00000000-0000-4000-8000-000000000022',
   })
   const { prisma, rows } = makePrismaStub({ rows: [privateRow, orgRow] })
-  assert.equal((await seedBothModes(prisma)).seeded, 8)
+  assert.equal((await seedBothModes(prisma)).seeded, SEEDED)
   assert.deepEqual(rows.get(OTHER_ID), privateRow)
   assert.deepEqual(rows.get(String(orgRow.id)), orgRow)
   assert.equal(rows.get(ODOO_CATALOG_ID)?.organizationId, null)
@@ -304,7 +315,7 @@ test('private and organization-public names do not suppress an instance-global s
 test('an adopted canonical ID retains its source-owned material', async () => {
   const original = retainedRow(ODOO_CATALOG_ID, 'odoo', { ownedCatalogId: 'catalog:odoo' })
   const { prisma, rows } = makePrismaStub({ rows: [original] })
-  assert.equal((await seedBothModes(prisma)).seeded, 7)
+  assert.equal((await seedBothModes(prisma)).seeded, SEEDED - 1)
   assert.deepEqual(rows.get(ODOO_CATALOG_ID), original)
 })
 
@@ -314,7 +325,7 @@ test('adoption between insert and update fences the seed write', async () => {
   const { prisma, rows } = makePrismaStub({ rows: [original], beforeUpdate: (id, current) => {
     if (id === ODOO_CATALOG_ID) current.set(id, structuredClone(adopted))
   } })
-  assert.equal((await seedPublicConnectors(prisma)).seeded, 7)
+  assert.equal((await seedPublicConnectors(prisma)).seeded, SEEDED - 1)
   assert.deepEqual(rows.get(ODOO_CATALOG_ID), adopted)
 })
 
@@ -322,7 +333,7 @@ test('a canonical ID assigned to a tenant is never republished by the seed', asy
   const original = retainedRow(ODOO_CATALOG_ID, 'odoo', { visibility: 'private',
     organizationId: '00000000-0000-4000-8000-000000000022', ownerUserId: '00000000-0000-4000-8000-000000000023' })
   const { prisma, rows } = makePrismaStub({ rows: [original] })
-  assert.equal((await seedPublicConnectors(prisma)).seeded, 7)
+  assert.equal((await seedPublicConnectors(prisma)).seeded, SEEDED - 1)
   assert.deepEqual(rows.get(ODOO_CATALOG_ID), original)
 })
 
@@ -330,7 +341,7 @@ test('a renamed canonical row cannot take an occupied public name back', async (
   const renamed = retainedRow(ODOO_CATALOG_ID, 'renamed-odoo')
   const occupied = retainedRow(OTHER_ID, 'odoo', { ownedCatalogId: 'catalog:other-odoo' })
   const { prisma, rows } = makePrismaStub({ rows: [renamed, occupied] })
-  assert.equal((await seedBothModes(prisma)).seeded, 7)
+  assert.equal((await seedBothModes(prisma)).seeded, SEEDED - 1)
   assert.deepEqual(rows.get(ODOO_CATALOG_ID), renamed)
   assert.deepEqual(rows.get(OTHER_ID), occupied)
 })
@@ -338,7 +349,7 @@ test('a renamed canonical row cannot take an occupied public name back', async (
 test('an occupied DeepCRM name does not link the product to another identity or a missing row', async () => {
   const original = retainedRow(OTHER_ID, 'deep-crm', { ownedCatalogId: 'catalog:deep-crm' })
   const { prisma, rows, productLinks } = makePrismaStub({ rows: [original] })
-  assert.equal((await seedBothModes(prisma)).seeded, 7)
+  assert.equal((await seedBothModes(prisma)).seeded, SEEDED - 1)
   assert.deepEqual(rows.get(OTHER_ID), original)
   assert.equal(rows.has(DEEPCRM_CATALOG_ID), false)
   assert.deepEqual(productLinks, [])
