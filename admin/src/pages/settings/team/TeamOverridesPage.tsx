@@ -2,6 +2,10 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { resolveBrowserHomepage } from '@nessie/schemas'
 
+import {
+  portraitStyleInForce,
+  portraitStyleName,
+} from '../../../components/features/agent-portraits/portrait-styles'
 import { localInferenceEnablementState } from '../../../components/features/local-inference/local-inference-enablement-state'
 import {
   teamInheritanceChips,
@@ -32,6 +36,7 @@ import {
   keysDoorway,
   modelsDoorway,
   ownComputersDoorway,
+  portraitsDoorway,
   type SettingDoorway,
 } from './team-setting-doorways'
 
@@ -50,6 +55,7 @@ const residencyRowValue = (
 
 const BROWSER_KEYS = [SETTING_KEYS.browserConnection, SETTING_KEYS.browserHomepage]
 const POLICY_KEYS = [SETTING_KEYS.localInferenceEnabled]
+const PORTRAIT_KEYS = [SETTING_KEYS.agentAvatarStyle]
 
 /**
  * One setting as it stands for this team. The value and the chips sit under
@@ -145,12 +151,15 @@ const WorkingTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; tea
   const residency = useModelResidency('team', team.id, 'href' in models)
   const browser = useScopedSettings('team', BROWSER_KEYS, team.id)
   const policy = useScopedSettings('team', policyReadable ? POLICY_KEYS : [], team.id)
+  const portraits = useScopedSettings('team', PORTRAIT_KEYS, team.id)
   const mailboxes = useMailboxConnections()
   const secrets = useSecrets(isOrganizationAdmin)
 
   const policySetting = settingFor(policy.data, SETTING_KEYS.localInferenceEnabled)
   const connectionSetting = settingFor(browser.data, SETTING_KEYS.browserConnection)
   const homepageSetting = settingFor(browser.data, SETTING_KEYS.browserHomepage)
+  const portraitSetting = settingFor(portraits.data, SETTING_KEYS.agentAvatarStyle)
+  const portraitStyle = portraitStyleInForce(portraitSetting)
   const teamMailboxes = (mailboxes.data?.connections ?? [])
     .filter((row) => row.scope === 'team' && row.teamId === team.id)
   const ownKeys = (secrets.data ?? []).filter((secret) =>
@@ -183,6 +192,17 @@ const WorkingTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; tea
               : once(policy, () => localInferenceEnablementState(policySetting).enabled
                 ? t('team.overrides.localComputersAllowed')
                 : t('team.overrides.localComputersDisabled'), t)}
+          />
+        </Group>
+
+        <Group title={t('team.overrides.agentsGroup')}>
+          <Setting
+            chips={teamInheritanceChips(portraitSetting)}
+            target={portraitsDoorway()}
+            title={t('team.overrides.portraitTitle')}
+            value={once(portraits, () => portraitStyle.preset === 'custom'
+              ? t('team.overrides.portraitCustom', { description: portraitStyle.custom })
+              : portraitStyleName(portraitStyle, t), t)}
           />
         </Group>
 

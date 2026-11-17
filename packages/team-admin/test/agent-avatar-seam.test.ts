@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { generateAvatarForNewAgent } from '../src/agent-avatar-generation.js'
+import { generateAgentAvatar, generateAvatarForNewAgent } from '../src/agent-avatar-generation.js'
 
 /**
  * The one generate-then-attach seam both creation paths run — the create route
@@ -43,6 +43,20 @@ const imageRequest = async () =>
     }),
     { status: 200 },
   )
+
+test('a missing paying team is refused before either billed model call', async () => {
+  let billed = false
+  await assert.rejects(generateAgentAvatar({
+    actorContext: { ...actorContext, tenant: { ...actorContext.tenant, teamId: undefined } },
+    agent,
+    config,
+    fileService,
+    imageRequest: async () => { billed = true; return imageRequest() },
+    ledgerIdentity: null,
+    modelClient: { chatResult: async () => { billed = true; return { text: 'unused' } } },
+  }), /team_id attribution/)
+  assert.equal(billed, false)
+})
 
 test('generates and returns an avatar for a new agent', async () => {
   const generated = await generateAvatarForNewAgent({
@@ -111,7 +125,7 @@ test('an unconfigured deployment reports rather than throws', async () => {
   )
 })
 
-test('a remembered style reaches the prompt writer as descriptive data', async () => {
+test('a team’s Custom style reaches the prompt writer as descriptive data', async () => {
   const seen: unknown[] = []
   await generateAvatarForNewAgent({
     actorContext,
@@ -126,7 +140,7 @@ test('a remembered style reaches the prompt writer as descriptive data', async (
         return { text: 'a portrait prompt' }
       },
     },
-    style: 'photorealistic, natural light',
+    style: { custom: 'photorealistic, natural light', preset: 'custom' },
   })
 
   const messages = seen[0] as { role: string; content: string }[]
@@ -143,7 +157,7 @@ test('a remembered style reaches the prompt writer as descriptive data', async (
   assert.match(system, /avatarStyle/)
 })
 
-test('with no style the writer keeps its default look', async () => {
+test('with no style the writer draws the default house style', async () => {
   const seen: unknown[] = []
   await generateAvatarForNewAgent({
     actorContext,
@@ -165,7 +179,7 @@ test('with no style the writer keeps its default look', async () => {
   assert.equal('avatarStyle' in JSON.parse(user), false)
   assert.match(
     messages.find((message) => message.role === 'system')?.content ?? '',
-    /clean cartoon style when there is not/,
+    /STYLE: An original fictional adult human colleague/,
   )
 })
 

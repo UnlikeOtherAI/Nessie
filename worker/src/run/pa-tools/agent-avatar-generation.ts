@@ -2,7 +2,7 @@ import { loadConfig } from '@nessie/config'
 import { AgentAvatarStyleSchema } from '@nessie/schemas'
 import { assertAgentEditAuthority, generateAgentAvatar, IN_TOOL_IMAGE_TIMEOUT_MS,
   isAgentAccessibleToActor, resolveAgentAvatarStyle, styleForGeneration,
-  updateAgentAvatar, writeAgentAvatarStyle } from '@nessie/team-admin'
+  updateAgentAvatar } from '@nessie/team-admin'
 import { z } from 'zod'
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -27,10 +27,10 @@ const AgentAvatarGenerateInputSchema = z.object({
  * agent's tile — so the tool completes both halves rather than inventing a
  * third state a person would have to confirm.
  *
- * A named `style` is the person's durable taste and is remembered through the
- * settings cascade; `instructions` describe this one portrait and are not.
- * Remembering is best-effort: an organisation that locked a house style refuses
- * the write, and the portrait it just drew is still theirs.
+ * The team's portrait style decides the look (docs/standards/agent-portraits.md).
+ * A named `style` draws this one portrait in another style, as the avatar
+ * dialog allows, unless the organisation or team locked the style; it is never
+ * remembered — the team's style is changed on its settings page.
  */
 export const runAgentAvatarGenerateTool = async (
   context: BuiltinToolRuntimeContext,
@@ -86,13 +86,11 @@ export const runAgentAvatarGenerateTool = async (
     )
   }
 
-  const target = {
+  const inForce = await resolveAgentAvatarStyle(context.prisma, {
     organizationId: member.organizationId,
     teamId: context.actorContext.tenant.teamId ?? null,
-    userId: member.userId,
-  }
-  const remembered = await resolveAgentAvatarStyle(context.prisma, target)
-  const { pinned, style } = styleForGeneration(remembered, args.style)
+  })
+  const { pinned, style } = styleForGeneration(inForce, args.style)
 
   const generated = await generateAgentAvatar({
     actorContext: member.actorContext,
@@ -110,7 +108,7 @@ export const runAgentAvatarGenerateTool = async (
     ...(args.instructions ? { instructions: args.instructions } : {}),
     ledgerIdentity: context.ledgerIdentity,
     modelClient: context.modelClient,
-    ...(style ? { style } : {}),
+    style,
   })
 
   const updated = await updateAgentAvatar(
@@ -125,6 +123,7 @@ export const runAgentAvatarGenerateTool = async (
     },
     generated.avatarAttachmentId,
     generated.avatarBackgroundColor,
+    { origin: 'generated', style: generated.avatarStyle },
   )
   if (!updated) {
     throw new Error('Agent not found.')
@@ -132,27 +131,14 @@ export const runAgentAvatarGenerateTool = async (
 
   // Data, not instructions: what to tell the person about a pinned style is
   // the Designer prompt's rule, the same as the portrait reason (F9).
-  let remembrance = ''
-  if (pinned && args.style && args.style !== style) {
-    remembrance =
-      ` style: pinned at the ${remembered.lockedAtScope} level; the requested `
-      + `"${args.style}" was not applied.`
-  } else if (args.style && args.style !== remembered.style) {
-    try {
-      await writeAgentAvatarStyle(context.prisma, { ...target, style: args.style })
-      remembrance = ` Saved "${args.style}" as their portrait style for next time.`
-    } catch (error) {
-      remembrance =
-        ' The picture is set, but their style preference could not be saved: '
-        + `${error instanceof Error ? error.message : 'unknown error'}`
-    }
-  }
+  const lockNote = pinned && args.style
+    ? ` style: pinned at the ${inForce.lockedAtScope} level; the requested style was not applied.`
+    : ''
+  const styleName = style.preset === 'custom' ? `custom style "${style.custom}"` : `${style.preset} style`
 
   return {
-    inputSummary: `agentId=${args.agentId}${args.style ? ` style="${args.style}"` : ''}`,
-    outputPreview:
-      `Drew and set a new portrait for "${updated.name}"`
-      + `${style ? ` in the ${style} style` : ''}.${remembrance}`,
+    inputSummary: `agentId=${args.agentId}${args.style ? ` style=${args.style.preset}` : ''}`,
+    outputPreview: `Drew and set a new portrait for "${updated.name}" in the ${styleName}.${lockNote}`,
     toolName: 'agent_avatar_generate',
   }
 }

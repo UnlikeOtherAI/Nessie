@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Nessie Family website, in English and Czech",
+  "changes": [
+    "The website package builds a second site: the Nessie Family landing page and its sign-up page, for family.nessie.works. It is not part of the normal deployment yet.",
+    "The family site is published in English and Czech. A site can now declare its own languages, and the translation check requires its words only in those.",
+    "The address family.nessie.works is reserved, so no organisation can be reached at it.",
+    "Nessie for work is unchanged."
+  ],
+  "pullRequest": 1774
+}

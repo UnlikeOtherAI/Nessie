@@ -298,7 +298,8 @@
     "tabs": {
       "colours": "Barvy",
       "sections": "Sekce",
-      "styles": "Styly"
+      "styles": "Styly",
+      "portraits": "Portréty agentů"
     },
     "sections": {
       "description": "Uspořádejte si navigaci pro tento tým. Pořadí a zkratky projektů se přenesou na všechna vaše zařízení.",
@@ -506,7 +507,10 @@
         "follows": "{{residency}} · Řídí se organizací",
         "chosen": "{{residency}} · Zvoleno pro tento tým",
         "required": "{{residency}} · Vyžaduje organizace"
-      }
+      },
+      "agentsGroup": "Agenti",
+      "portraitTitle": "Styl portrétů agentů",
+      "portraitCustom": "Vlastní: {{description}}"
     },
     "inOrganization": "týmu v organizaci {{organization}}",
     "inOrganizationTitle": "Tým v organizaci {{organization}}",
@@ -1283,5 +1287,98 @@
   "adminContact": {
     "askNamed": "Požádejte: {{names}}.",
     "askAnyone": "Požádejte vlastníka nebo správce vaší organizace."
+  },
+  "portraits": {
+    "title": "Portréty agentů",
+    "description": "Portréty se kreslí ve stylu vybraném zde, pokud někdo pro jeden portrét nezvolí jiný. Každý agent má vlastní barvu pozadí a drží drobnou rekvizitu, která napovídá, co dělá.",
+    "teamTitle": "Styl pro tým {{team}}",
+    "teamDescription": "V tomto stylu se kreslí portréty agentů týmu {{team}}.",
+    "teamInherits": "Tým {{team}} používá styl organizace, dokud si nevybere vlastní.",
+    "organisationOnlyTitle": "Styl pro organizaci",
+    "organisationDescription": "V tomto stylu se kreslí portréty agentů organizace.",
+    "choose": "Styl portrétů",
+    "styles": {
+      "friendly-professionals": {
+        "name": "Přátelští profesionálové",
+        "hint": "Kreslení lidští kolegové"
+      },
+      "photo-professionals": {
+        "name": "Fotorealističtí profesionálové",
+        "hint": "Kolegové, kteří vypadají jako skuteční lidé"
+      },
+      "woodland-guides": {
+        "name": "Lesní průvodci",
+        "hint": "Lesní zvířátka z vystřihovaného papíru"
+      },
+      "retro-helpers": {
+        "name": "Retro pomocníci",
+        "hint": "Roboti jako ze sítotisku"
+      },
+      "enchanted-desk": {
+        "name": "Kouzelný stůl",
+        "hint": "Oživlé věci z pracovního stolu"
+      },
+      "little-nessies": {
+        "name": "Malé Nessie",
+        "hint": "Malá jezerní stvoření"
+      },
+      "custom": {
+        "name": "Úplně vlastní",
+        "hint": "Jakýkoli styl, který popíšete"
+      }
+    },
+    "customLabel": "Popište svůj styl",
+    "customPlaceholder": "Akvarelová mořská stvoření v pletených svetrech",
+    "customHelp": "Nejvýše 200 znaků. Portréty zůstanou přátelské a každý agent dál drží svou rekvizitu.",
+    "customHeld": "Popište styl a portréty se na něj přepnou. Do té doby zůstávají ve stylu {{style}}.",
+    "followOrganisation": "Použít místo toho styl organizace ({{style}})",
+    "readerOnly": "Styl portrétů vybírají jen vlastníci a správci organizace.",
+    "loadFailed": "Styl portrétů se nepodařilo načíst.",
+    "saveFailed": "Styl portrétů se nepodařilo uložit.",
+    "organisation": {
+      "title": "Pro celou organizaci",
+      "description": "Styl, se kterým začíná každý tým. Vlastní volba týmu má přednost, pokud není zapnuto „Stejný styl pro všechny týmy“.",
+      "style": "Styl organizace",
+      "none": "Nevybrán",
+      "lock": "Stejný styl pro všechny týmy",
+      "lockDescription": "Když je zapnuto, týmy si nemohou vybrat vlastní styl."
+    },
+    "redraw": {
+      "title": "Stávající portréty",
+      "outdated": "{{count}} portrétů ještě není v tomto stylu.",
+      "outdated_one": "{{count}} portrét ještě není v tomto stylu.",
+      "outdated_few": "{{count}} portréty ještě nejsou v tomto stylu.",
+      "outdated_many": "{{count}} portrétu ještě není v tomto stylu.",
+      "outdated_other": "{{count}} portrétů ještě není v tomto stylu.",
+      "free": "{{count}} agentů má v tomto stylu hotový portrét. Přepnutí na ně je zdarma.",
+      "free_one": "{{count}} agent má v tomto stylu hotový portrét. Přepnutí na něj je zdarma.",
+      "free_few": "{{count}} agenti mají v tomto stylu hotový portrét. Přepnutí na ně je zdarma.",
+      "free_many": "{{count}} agenta má v tomto stylu hotový portrét. Přepnutí na ně je zdarma.",
+      "free_other": "{{count}} agentů má v tomto stylu hotový portrét. Přepnutí na ně je zdarma.",
+      "billed": "{{count}} portrétů se nakreslí nově a každou kresbu zaplatí váš tým.",
+      "billed_one": "{{count}} portrét se nakreslí nově a zaplatí ho váš tým.",
+      "billed_few": "{{count}} portréty se nakreslí nově a každou kresbu zaplatí váš tým.",
+      "billed_many": "{{count}} portrétu se nakreslí nově a každou kresbu zaplatí váš tým.",
+      "billed_other": "{{count}} portrétů se nakreslí nově a každou kresbu zaplatí váš tým.",
+      "uploaded": "{{count}} nahraných obrázků zůstane beze změny.",
+      "uploaded_one": "{{count}} nahraný obrázek zůstane beze změny.",
+      "uploaded_few": "{{count}} nahrané obrázky zůstanou beze změny.",
+      "uploaded_many": "{{count}} nahraného obrázku zůstane beze změny.",
+      "uploaded_other": "{{count}} nahraných obrázků zůstane beze změny.",
+      "action": "Překreslit {{count}} portrétů",
+      "action_one": "Překreslit {{count}} portrét",
+      "action_few": "Překreslit {{count}} portréty",
+      "action_many": "Překreslit {{count}} portrétu",
+      "action_other": "Překreslit {{count}} portrétů",
+      "started": "Překresluje se. Zbývá {{count}} portrétů; každý se změní, až bude jeho kresba hotová.",
+      "started_one": "Překresluje se. Zbývá {{count}} portrét; změní se, až bude jeho kresba hotová.",
+      "started_few": "Překresluje se. Zbývají {{count}} portréty; každý se změní, až bude jeho kresba hotová.",
+      "started_many": "Překresluje se. Zbývá {{count}} portrétu; každý se změní, až bude jeho kresba hotová.",
+      "started_other": "Překresluje se. Zbývá {{count}} portrétů; každý se změní, až bude jeho kresba hotová.",
+      "starting": "Spouští se…",
+      "failed": "Překreslení se nepodařilo spustit. Zkuste to znovu."
+    },
+    "teamLocked": "Všechny týmy používají styl organizace.",
+    "lockedAbove": "Styl organizace platí pro všechny týmy. Vypněte níže „Stejný styl pro všechny týmy“ a tým {{team}} si bude moci vybrat."
   }
 }

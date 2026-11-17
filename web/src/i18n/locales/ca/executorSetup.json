@@ -19,7 +19,8 @@
     "heading": "Connecta un equip",
     "intro": "Feu servir el codi de l’aplicació per afegir l’ordinador a l’equip desitjat a Nessie. Reviseu els permisos abans que treballin els agents. Per a un servidor empresarial amb una adreça pròpia, copieu l’adreça que es mostra a Administració › Ordinadors.",
     "permissions": "Un equip nou pot executar aplicacions d'UnlikeOtherAI, Claude Code, Codex i T3 Code; qualsevol altre programa et demana permís primer a l'ordinador, on respons Permet una vegada, Permet sempre o No permetis. Cada aplicació local instal·lada a l'ordinador es pot fer servir tret que la desactivis. Les carpetes, els programes, els llocs web i les aplicacions locals només es configuren en aquest ordinador, a Accés, i Nessie no els pot canviar. Nessie decideix quines persones i quins agents de l'equip el poden fer servir. Els canvis s'apliquen de seguida, sense reiniciar.",
-    "next": "A continuació, dona-li feina: <development>Desenvolupament</development> mostra com permetre que un agent faci servir l'ordinador, enviar-li tiquets i respondre les seves sessions de programació. Per executar agents amb Codex, Claude Code o un model que allotgis allà, consulta <localModels>models d'IA als teus propis ordinadors</localModels>."
+    "next": "A continuació, dona-li feina: <development>Desenvolupament</development> mostra com permetre que un agent faci servir l'ordinador, enviar-li tiquets i respondre les seves sessions de programació. Per executar agents amb Codex, Claude Code o un model que allotgis allà, consulta <localModels>models d'IA als teus propis ordinadors</localModels>.",
+    "recovery": "Si torneu a afegir el mateix equip, es conserven la connexió i els permisos existents. La cancel·lació es completa automàticament quan es restableix la connexió. Al Windows, Claude Code i Codex instal·lats mitjançant npm es detecten automàticament."
   },
   "startupHeading": "Inici, estat i actualitzacions"
 }

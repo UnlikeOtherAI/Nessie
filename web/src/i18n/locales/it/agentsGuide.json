@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Seleziona la matita sul ritratto di un agente per caricare un’immagine o disegnarne una nuova nello stile ritratti del tuo team, oppure in un altro stile solo per quel ritratto. Visualizza l’anteprima prima di salvare. Un nuovo disegno viene addebitato al team.",
     "title": "La pagina dell’agente",
     "intro": "Tutto ciò che riguarda un agente si trova nella sua pagina, in sei schede. Chi gestisce l’agente modifica direttamente sul posto, e ogni modifica viene salvata appena fatta; tutti gli altri vedono le stesse schede in sola lettura.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "La pagina di un agente. Ogni scheda è una parte della sua configurazione.",
     "assistantTitle": "Ricevere aiuto per modificare un agente",
     "assistant": "Su un agente che gestisci, apri <strong>Assistente</strong> all’estremità destra della barra del titolo, oppure da <strong>Altre azioni della pagina</strong> su uno schermo piccolo. Seleziona <strong>Assistente di progettazione</strong>. Chiedigli di cambiare le istruzioni, il nome, il ruolo, il modello o gli strumenti dell’agente. Puoi passare a <strong>Aiuto</strong> per indicazioni scritte o ad <strong>Assistente</strong> per un aiuto generale sulla pagina. Su questo dispositivo, il pannello ricorda in tutte le pagine se è aperto o chiuso e la scelta di Aiuto o Assistente. Uscendo dal designer appare l’Assistente generale. La conversazione e il messaggio incompleto vengono conservati. L’Assistente di progettazione è disponibile dopo il caricamento delle istruzioni, tranne nelle schede Competenze e Memorie."
+  },
+  "portraits": {
+    "title": "Scegli l’aspetto dei tuoi agenti",
+    "intro": "Ogni agente riceve un ritratto carino, disegnato nello stile scelto dal team. Il personaggio richiama il lavoro dell’agente, le persone hanno volti, capelli e tonalità della pelle variati, e ogni agente mantiene il proprio colore di sfondo.",
+    "steps": [
+      "Apri <strong>Le tue impostazioni</strong>, scegli <strong>Aspetto</strong>, poi la scheda <strong>Ritratti degli agenti</strong>.",
+      "Scegli uno stile. Si salva appena lo premi e si applica a ogni ritratto disegnato da quel momento in poi. Per <strong>Del tutto personalizzato</strong>, descrivi lo stile con parole tue.",
+      "Per portare gli agenti che hai già nel nuovo stile, scegli <strong>Ridisegna</strong> sotto <strong>Ritratti esistenti</strong>."
+    ],
+    "styles": [
+      "<strong>Professionisti amichevoli</strong> — colleghi umani illustrati.",
+      "<strong>Professionisti fotorealistici</strong> — colleghi che sembrano persone vere.",
+      "<strong>Guide del bosco</strong> — animali del bosco in carta ritagliata.",
+      "<strong>Aiutanti rétro</strong> — robot in stile serigrafia.",
+      "<strong>Scrivania incantata</strong> — oggetti da scrivania che prendono vita.",
+      "<strong>Piccoli Nessie</strong> — piccole creature del lago.",
+      "<strong>Del tutto personalizzato</strong> — qualsiasi stile tu descriva."
+    ],
+    "notes": [
+      "I proprietari e gli amministratori scelgono lo stile del team e possono impostare uno stile per ogni team dell’organizzazione. Tutti gli altri vedono lo stile in uso e a chi chiedere.",
+      "Gli agenti dello Store degli agenti e il Direttore commerciale arrivano con un ritratto già disegnato in ogni stile tranne Del tutto personalizzato, quindi il loro ritratto non costa nulla. Ogni altro disegno viene addebitato al tuo team.",
+      "Un ridisegno mantiene le immagini caricate dalle persone e i ritratti già nello stile."
+    ]
   },
   "instructions": {
     "title": "Dire all’agente cosa fare",
@@ -157,6 +181,7 @@
     ],
     "notes": [
       "Scegli un livello, mai un modello per nome. Chi gestisce Nessie sceglie il modello dietro ciascun livello e quanto a fondo ragiona. Quando lo cambiano, il tuo agente usa il nuovo modello dalla sua esecuzione successiva.",
+      "Claude può comunque ragionare anche con l’impegno di ragionamento impostato al minimo.",
       "I modelli dietro i livelli dipendono anche da dove girano i modelli del tuo team; vedi <residency>Dove girano i modelli</residency>. Quando il tuo team lavora in un’unica area, la riga sotto il livello lo indica, per esempio «Elaborato nell’Unione europea».",
       "Per far girare un agente su un piano IA che paghi già, collegalo in <strong>Account collegati</strong>. Un agente può anche girare su un modello presente sul tuo computer; vedi <localModels>modelli IA sui tuoi computer</localModels>.",
       "Se per il luogo in cui possono girare i modelli del tuo team non è configurato alcun modello, il campo modello lo indica e ne nomina il luogo. Scegli uno dei tuoi modelli, oppure chiedi a un proprietario o amministratore di scegliere un altro luogo.",

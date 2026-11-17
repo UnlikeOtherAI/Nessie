@@ -63,6 +63,7 @@ test('publishes the first original avatar for the Personal Assistant', async () 
       return {
         avatarAttachmentId: '00000000-0000-4000-8000-000000000006',
         avatarBackgroundColor: '#CFE8F3',
+        avatarStyle: { preset: 'woodland-guides' },
       }
     },
   })
@@ -81,6 +82,8 @@ test('publishes the first original avatar for the Personal Assistant', async () 
     data: {
       avatarAttachmentId: '00000000-0000-4000-8000-000000000006',
       avatarBackgroundColor: '#CFE8F3',
+      avatarOrigin: 'generated',
+      avatarStyle: { preset: 'woodland-guides' },
     },
   })
 })
@@ -132,6 +135,7 @@ test('removes a race-lost generated attachment', async () => {
     generateAvatar: async () => ({
       avatarAttachmentId: '00000000-0000-4000-8000-000000000006',
       avatarBackgroundColor: '#CFE8F3',
+      avatarStyle: { preset: 'woodland-guides' },
     }),
   })
 

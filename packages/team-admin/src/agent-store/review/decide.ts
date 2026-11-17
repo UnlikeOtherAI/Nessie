@@ -82,6 +82,7 @@ export const decideSubmission = async (
       })
       await listVersionInTransaction(tx, {
         gateDigest: gate.digest,
+        listedBy: actor,
         listingId: version.listing.id,
         review: { reviewedByUserId: actor.actor.actorId },
         versionId,

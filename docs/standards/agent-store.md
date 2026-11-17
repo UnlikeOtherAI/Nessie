@@ -113,7 +113,9 @@ under the listing lock.
 An install creates an independent agent owned by the installer in the selected
 team. Instruction and other document versions are `origin: import`,
 `trust: unverified_import`, attributed to the installer with an empty disclosure
-basis. Pictures are independent copies. No run, mailbox, grant, binding or
+basis. Pictures are independent copies: the listing's stock portrait in the
+installing team's style, drawn once when it was listed, else the publisher's
+own picture ([agent portraits](agent-portraits.md)). No run, mailbox, grant, binding or
 membership is copied. Withdrawal does not change already installed agents.
 
 Knowledge and file providers commit their own writes. If setup fails, cleanup

@@ -248,7 +248,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     [ambientRefreshGate, applySession, authApi, clearSession, coordinatorGeneration, sessionQueryBoundary],
   )
   const incomingSession = useTenantHandoffRestoration({
-    ambientRefreshGate, clearSession, onConsumed: onHandoffConsumed, queryClient, sessionMutations,
+    ambientRefreshGate, authApi, clearSession, onConsumed: onHandoffConsumed, queryClient, sessionMutations,
     onSettled: settleStartup,
   })
   const incomingEntry = incomingSession

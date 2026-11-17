@@ -3,7 +3,7 @@ import test from 'node:test'
 import { buildProductAccess, NESSIE_CONCEPTS } from '../src/product-awareness.js'
 import { mapMessagesToResponses } from '../src/inference/responses-input.js'
 import { mapMessagesToOpenAi } from '../src/inference/connectors/openai-chat-protocol.js'
-import { toAnthropicPayload } from '../src/inference/connectors/kimi-messages.js'
+import { toAnthropicPayload } from '../src/inference/connectors/anthropic-messages.js'
 import type { ProviderMessage } from '../src/inference/types.js'
 
 test('each provider preserves concepts and current access after a complete tool round', () => {

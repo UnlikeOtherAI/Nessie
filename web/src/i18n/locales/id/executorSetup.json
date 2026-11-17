@@ -19,7 +19,8 @@
     "heading": "Hubungkan sebuah tim",
     "intro": "Gunakan kode di aplikasi untuk menambahkan komputer ke tim yang diinginkan di Nessie. Tinjau izin akses sebelum agen bekerja. Untuk server perusahaan dengan alamat khusus, salin alamat yang ditampilkan di Administrasi › Komputer.",
     "permissions": "Tim baru boleh menjalankan aplikasi dari UnlikeOtherAI, Claude Code, Codex, dan T3 Code; program lain akan bertanya kepada Anda di komputer terlebih dahulu, tempat Anda menjawab Izinkan sekali, Selalu izinkan, atau Jangan izinkan. Setiap aplikasi lokal yang terpasang di komputer dapat digunakan kecuali Anda mematikannya. Folder, program, situs web, dan aplikasi lokal hanya diatur di komputer ini, di bawah Akses, dan Nessie tidak dapat mengubahnya. Nessie memutuskan orang dan agen mana di tim yang boleh menggunakannya. Perubahan berlaku seketika, tanpa perlu memulai ulang.",
-    "next": "Selanjutnya, berikan pekerjaan: <development>Pengembangan</development> menunjukkan cara membiarkan agen menggunakan komputer, mengirimkan tiket, dan menjawab sesi pengodeannya. Untuk menjalankan agen dengan Codex, Claude Code, atau model yang Anda host di sana, lihat <localModels>model AI di komputer Anda sendiri</localModels>."
+    "next": "Selanjutnya, berikan pekerjaan: <development>Pengembangan</development> menunjukkan cara membiarkan agen menggunakan komputer, mengirimkan tiket, dan menjawab sesi pengodeannya. Untuk menjalankan agen dengan Codex, Claude Code, atau model yang Anda host di sana, lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
+    "recovery": "Menambahkan tim yang sama lagi akan mempertahankan koneksi dan izin yang sudah ada. Pembatalan selesai secara otomatis setelah koneksi pulih. Di Windows, Claude Code dan Codex yang diinstal melalui npm terdeteksi secara otomatis."
   },
   "startupHeading": "Peluncuran, status, dan pembaruan"
 }

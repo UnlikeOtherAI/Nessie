@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Selecione o lápis no retrato de um agente para carregar uma imagem ou desenhar uma nova no estilo de retrato da sua equipa, ou noutro estilo apenas para esse retrato. Veja a pré-visualização antes de guardar. Um novo desenho é cobrado à equipa.",
     "title": "A página do agente",
     "intro": "Tudo sobre um agente está na sua página, em seis separadores. Quem gere o agente edita no próprio local, e cada alteração é guardada à medida que é feita; os restantes veem os mesmos separadores só para leitura.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "A página de um agente. Cada separador é uma parte da sua configuração.",
     "assistantTitle": "Obter ajuda para alterar um agente",
     "assistant": "Num agente que gere, abra o <strong>Assistente</strong> no canto direito da barra de título, ou em <strong>Mais ações da página</strong> num ecrã pequeno. Selecione <strong>Assistente de design</strong>. Peça-lhe que altere as instruções, o nome, a função, o modelo ou as ferramentas do agente. Pode mudar para <strong>Ajuda</strong> para orientação escrita ou para <strong>Assistente</strong> para ajuda geral sobre a página. Neste dispositivo, o painel recorda em todas as páginas se está aberto ou fechado e a escolha de Ajuda ou Assistente. Ao sair do designer, aparece o Assistente geral. A conversa e a mensagem por terminar são mantidas. O Assistente de design fica disponível depois de as instruções carregarem, exceto nas Competências e nas Memórias."
+  },
+  "portraits": {
+    "title": "Escolha o aspeto dos seus agentes",
+    "intro": "Cada agente recebe um retrato simpático, desenhado no estilo que a sua equipa escolhe. A personagem sugere a função do agente, as pessoas têm rostos, cabelos e tons de pele variados, e cada agente mantém a sua própria cor de fundo.",
+    "steps": [
+      "Abra <strong>As suas definições</strong>, escolha <strong>Aspeto</strong> e depois o separador <strong>Retratos dos agentes</strong>.",
+      "Escolha um estilo. Fica guardado ao carregar e aplica-se a todos os retratos desenhados a partir daí. Para <strong>Totalmente personalizado</strong>, descreva o estilo com as suas próprias palavras.",
+      "Para pôr os agentes que já tem no novo estilo, escolha <strong>Redesenhar</strong> em <strong>Retratos existentes</strong>."
+    ],
+    "styles": [
+      "<strong>Profissionais amigáveis</strong> — colegas humanos ilustrados.",
+      "<strong>Profissionais fotorrealistas</strong> — colegas que parecem pessoas reais.",
+      "<strong>Guias da floresta</strong> — animais da floresta recortados em papel.",
+      "<strong>Ajudantes retro</strong> — robôs serigrafados.",
+      "<strong>Secretária encantada</strong> — objetos de secretária que ganham vida.",
+      "<strong>Pequenos Nessies</strong> — pequenas criaturas do lago.",
+      "<strong>Totalmente personalizado</strong> — qualquer estilo que descrever."
+    ],
+    "notes": [
+      "Os proprietários e administradores escolhem o estilo da equipa, e podem definir um único estilo para todas as equipas da organização. Os restantes veem o estilo em uso e a quem devem pedir.",
+      "Os agentes da Loja de Agentes e o Diretor de Vendas vêm com um retrato já desenhado em cada estilo, exceto em Totalmente personalizado, por isso o retrato não custa nada. Todos os outros desenhos são cobrados à sua equipa.",
+      "Redesenhar mantém as imagens que as pessoas carregaram e os retratos que já estão no estilo."
+    ]
   },
   "instructions": {
     "title": "Diga-lhe o que deve fazer",
@@ -157,6 +181,7 @@
     ],
     "notes": [
       "Escolha um nível, nunca um modelo pelo nome. As pessoas que gerem o Nessie escolhem o modelo por trás de cada nível e o quanto ele pensa. Quando o alteram, o seu agente usa o novo modelo a partir da execução seguinte.",
+      "O Claude pode continuar a pensar mesmo com o esforço de raciocínio no nível mais baixo.",
       "Os modelos por trás dos níveis dependem também de onde são executados os modelos da sua equipa; veja <residency>Onde os modelos são executados</residency>. Quando a sua equipa funciona numa só região, a linha por baixo do nível indica-o, por exemplo «Processado na União Europeia».",
       "Para executar um agente com um plano de IA que já paga, ligue-o em <strong>Contas ligadas</strong>. Um agente também pode executar-se num modelo do seu próprio computador; veja <localModels>modelos de IA nos seus próprios computadores</localModels>.",
       "Se não houver nenhum modelo configurado para o local onde os modelos da equipa podem ser executados, o campo do modelo indica-o e nomeia esse local. Escolha um dos seus próprios modelos ou peça a um proprietário ou administrador para escolher outro local.",

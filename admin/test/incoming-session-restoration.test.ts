@@ -38,11 +38,95 @@ const fixture = (consume: (path: string) => void | Promise<void> = () => undefin
     isAmbientRefreshBlocked: gate.isBlocked,
     refresh: async () => { ambientCalls += 1; return null },
   })
+  const exchanges: unknown[] = []
+  const signedIn: SessionPayload[] = []
   return {
-    host: { ambientRefreshGate: gate, clearSession, onConsumed: consume, queryClient, sessionMutations: coordinator },
-    applied, seeded, get clears() { return clears }, get ambientCalls() { return ambientCalls },
+    host: { ambientRefreshGate: gate, clearSession, onConsumed: consume, queryClient, sessionMutations: coordinator,
+      // No landing entry or handoff exchanges a code; a sign-in arriving on a team address does.
+      signIn: async (input: unknown): Promise<SessionPayload> => { exchanges.push(input); return payload },
+      afterSignIn: (next: SessionPayload) => { signedIn.push(next) } },
+    applied, seeded, exchanges, signedIn, get clears() { return clears }, get ambientCalls() { return ambientCalls },
   }
 }
+
+const arrivingSignIn = {
+  kind: 'sign-in' as const, code: 'code-1', redirectUri: 'https://acme.nessie.works/design/login',
+  signIn: { codeVerifier: 'verifier-1', cookieDomain: 'nessie.works', providerId: 'uoa', state: 'state-1',
+    organizationId: 'org-1', theme: 'ocean', locale: 'cs' },
+  cleanPath: '/design/channels',
+}
+
+test('a sign-in arriving on a team address cleans the address, exchanges its code and seeds the team', async t => {
+  const order: string[] = []
+  const state = fixture(path => { order.push(`clean ${path}`) })
+  const restore = createIncomingSessionRestoration(arrivingSignIn)
+  assert.equal(restore.kind, 'sign-in')
+  t.mock.method(globalThis, 'fetch', async () => { throw new Error('the exchange is the host sign-in, not a fetch here') })
+  const location = { hostname: 'acme.nessie.works', origin: 'https://acme.nessie.works' }
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { location } })
+  try {
+    state.host.signIn = async (input: unknown) => {
+      order.push('exchange')
+      state.exchanges.push(input)
+      return { ...payload, tenantTeam: { externalOrgId: 'org-1', externalTeamId: 'team-1' }, tenantTeamPath: '/design' }
+    }
+    await restore.restore(state.host)
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+  assert.deepEqual(order, ['clean /design/channels', 'exchange'], 'the code leaves the address before it is spent')
+  assert.deepEqual(state.exchanges, [{
+    code: 'code-1', codeVerifier: 'verifier-1', providerId: 'uoa',
+    redirectUri: 'https://acme.nessie.works/design/login', organizationId: 'org-1', theme: 'ocean', locale: 'cs',
+  }])
+  assert.equal(state.applied.length, 1)
+  assert.deepEqual(state.seeded.map(({ key, value, appliedBefore }) => ({ key, value, appliedBefore })), [{
+    key: ['tenant-host', 'acme.nessie.works', 'team', 'design'],
+    value: { team: { externalOrgId: 'org-1', externalTeamId: 'team-1' } },
+    appliedBefore: 0,
+  }])
+  assert.deepEqual(state.signedIn, state.applied, 'the applied session is reported once')
+  assert.equal(restore.isPending(), false)
+  assert.equal(state.host.ambientRefreshGate.isBlocked(), false)
+  await restore.restore(state.host)
+  assert.equal(state.exchanges.length, 1, 'a spent code is never exchanged again')
+})
+
+test('a refused code ends the entry signed out, without waking a saved account', async () => {
+  const { AuthSessionApiError } = await import('@nessie/client-core')
+  for (const status of [400, 401, 403]) {
+    const state = fixture()
+    const restore = createIncomingSessionRestoration(arrivingSignIn)
+    state.host.signIn = async () => { throw new AuthSessionApiError('refused', 'EXTERNAL_AUTH_FAILED', status) }
+    await restore.restore(state.host)
+    assert.equal(state.clears, 1)
+    assert.equal(state.applied.length, 0)
+    assert.equal(state.signedIn.length, 0)
+    assert.equal(restore.isPending(), false)
+    assert.equal(state.host.ambientRefreshGate.isBlocked(), true)
+    assert.equal(state.ambientCalls, 0)
+  }
+})
+
+test('an exchange that did not answer stays pending for another attempt with the same code', async () => {
+  const state = fixture()
+  const restore = createIncomingSessionRestoration(arrivingSignIn)
+  let attempts = 0
+  state.host.signIn = async (input: unknown) => {
+    state.exchanges.push(input)
+    if (++attempts === 1) throw new TypeError('offline')
+    return payload
+  }
+  await assert.rejects(restore.restore(state.host), /offline/)
+  assert.equal(restore.isPending(), true)
+  assert.equal(state.clears, 0)
+  await restore.restore(state.host)
+  assert.equal(state.exchanges.length, 2)
+  assert.deepEqual(state.exchanges[0], state.exchanges[1])
+  assert.deepEqual(state.applied, [payload])
+})
 
 test('entry strips the fragment before its cookie-only request and adopts the exact returned account once', async t => {
   let release!: () => void

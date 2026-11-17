@@ -200,11 +200,11 @@ const useMounted = () => {
  * visitor has already answered, and a bar that flashed up for people who had
  * would be worse than one that appears a moment after the page does.
  */
-export function CookieBar() {
-  return useMounted() ? <CookieBarBody /> : null
+export function CookieBar({ policyHref = '/privacy' }: { policyHref?: string }) {
+  return useMounted() ? <CookieBarBody policyHref={policyHref} /> : null
 }
 
-function CookieBarBody() {
+function CookieBarBody({ policyHref }: { policyHref: string }) {
   const copy = useCopy('common').cookie
   const [open, setOpen] = useState(() => readConsent() === null)
   const [prefs, setPrefs] = useState(false)
@@ -232,7 +232,7 @@ function CookieBarBody() {
     <div aria-label={copy.label} className="n-cookie" role="dialog">
       <div className="n-cookie-body">
         <p>
-          {copy.text} <LocalLink to="/privacy">{copy.policy}</LocalLink>
+          {copy.text} <LocalLink to={policyHref}>{copy.policy}</LocalLink>
         </p>
         {prefs && (
           <div className="n-cookie-prefs">

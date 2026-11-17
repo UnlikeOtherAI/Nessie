@@ -23,7 +23,7 @@ const catalogueResponse = () => new Response(JSON.stringify({
       id: 'claude-haiku',
       kind: 'service',
       service: { id: 'anthropic', name: 'Anthropic' },
-      endpoints: ['chat/completions'],
+      endpoints: ['messages'],
     },
   ],
 }), {
