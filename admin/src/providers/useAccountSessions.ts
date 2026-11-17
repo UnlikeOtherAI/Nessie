@@ -25,25 +25,27 @@ export class SignedInAccountEndedError extends Error {
 }
 
 /**
- * One person signed in twice on one device — the chooser picked an account
- * that was already here — keeps only the sign-in just made. Best-effort: a
- * failure leaves a duplicate row, never a signed-out person.
+ * One person can be signed in more than once on a device. A sign-in never
+ * ends another: a tab on another team's address may be using the earlier one,
+ * and ending it there is what used to send people round the sign-in pages
+ * again. Lists show a person once (lib/signed-in-accounts.ts).
+ *
+ * Signing out is where they end together, because the person is leaving this
+ * device and not one of its tabs. Each is marked signed out first, so one whose
+ * revocation is lost is revoked again by the next list read rather than coming
+ * back as a one-click row.
  */
-export const retireOtherSignInsOf = async (
-  authApi: Pick<AuthSessionApi, 'listAccounts' | 'logout'>, payload: SessionPayload,
+export const endOtherSignInsOf = async (
+  authApi: Pick<AuthSessionApi, 'logout'>,
+  ending: { slot: string | null; userId: string | null },
+  listed: readonly SignedInAccount[],
 ): Promise<void> => {
-  let listed: SignedInAccount[]
-  try {
-    listed = await authApi.listAccounts()
-  } catch {
-    return
-  }
   for (const account of listed) {
-    if (account.user.id !== payload.me.user.id || account.slot === payload.accountSlot) continue
+    if (ending.userId === null || account.user.id !== ending.userId || account.slot === ending.slot) continue
     rememberSignedOutSlot(account.slot)
     // Only a named slot's cookie may be sent to be revoked; the original one
     // stays hidden until its family ends (lib/account-slots.ts).
-    if (account.slot !== null) await authApi.logout(null, { accountSlot: account.slot })
+    if (account.slot !== null) await authApi.logout(null, { accountSlot: account.slot }).catch(() => undefined)
   }
 }
 
@@ -96,16 +98,10 @@ export const useAccountSessions = ({
   /**
    * Every sign-in gets a slot of its own, so signing in never replaces an
    * account that is already here — the login screen's and "Add another
-   * account" alike.
+   * account" alike — and never ends an earlier sign-in by the same person.
    */
-  const signInToNewSlot = useCallback(async (
-    request: LoginInput,
-  ): Promise<SessionPayload> => {
-    const accountSlot = mintAccountSlot()
-    const payload = await signIn(() => authApi.login(request, { accountSlot }))
-    void retireOtherSignInsOf(authApi, payload)
-    return payload
-  }, [authApi, signIn])
+  const signInToNewSlot = useCallback((request: LoginInput): Promise<SessionPayload> =>
+    signIn(() => authApi.login(request, { accountSlot: mintAccountSlot() })), [authApi, signIn])
 
   const bootstrap = useCallback(async (input: BootstrapInput): Promise<void> => {
     await signIn(() => authApi.bootstrap(input, { accountSlot: mintAccountSlot() }))

@@ -55,10 +55,18 @@ signed-in account's teams in one list.
   provider receives the standard value as-is. The pending intent carries
   `addAccount` (never beside a `targetTeam`), and its callback signs the new
   account in beside the current one. A cancelled or failed add leaves the
-  current account where it was; a completed one opens at `/channels`. When the
-  chooser picks an account that is already here, only the newest sign-in is
-  kept: the older named slot is revoked and cleared.
-- **Signing out** of one of several accounts continues as the next one. Its
+  current account where it was; a completed one opens at `/channels`.
+- **A sign-in never ends another sign-in.** When the provider's chooser picks
+  an account that is already here, or somebody signs in again on another
+  team's address, the earlier sign-in stays: a tab on another address may be
+  using it, and revoking it there sent people back through the sign-in pages.
+  Every list shows a person once (`distinctSignedInAccounts`,
+  `otherSignedInAccounts`). The earlier one ends when its own family does, or
+  when that person signs out.
+- **Signing out** of one of several accounts continues as the next one, and
+  ends every sign-in that person holds on this device (`endOtherSignInsOf`):
+  each is marked signed out and revoked by its own cookie, so none of them is
+  offered again as still signed in. Its
   push registrations are removed with its own bearer while it still has one,
   the next account is applied like any switch, and only then is the ended
   session revoked, by its own bearer in its own slot. Alone, it is the terminal
@@ -69,14 +77,18 @@ signed-in account's teams in one list.
   still lists is revoked again on the next read, and the mark is dropped once
   the server stops listing it.
 - **The sign-in screen** offers the accounts still signed in on this device
-  ("Continue as …") when the current one has ended, and
+  ("Continue as …") when the current one has ended. A tenant's own address
+  offers the same list, for the sign-ins that belong to its organisation, to
+  somebody signed out there
+  ([team hosts](../standards/team-hosts.md#sign-in-starts-on-the-address-a-person-opened)); and
   `/login?intent=add-account` adds an account where "+" cannot open a single
   SSO provider directly — several providers, or a local install's passwords.
 - **Only the current account is live.** Realtime, notifications and push follow
   it: the web push service worker renders pushes only for the active user, and
   the native shell re-registers its device for the account it switched to. A
   team host (`<team>.<org>.<base>`) switches teams within the current account;
-  opening a bare team host does not choose another account. Homepage team links
+  opening a bare team host does not choose another account, and a signed-out
+  one waits for Continue before it uses a sign-in the browser holds. Homepage team links
   carry the exact account selection through the canonical entry before opening
   the tenant, including when neither origin has stored account selection.
   An explicit browser team switch and a canonical sign-in return carry the

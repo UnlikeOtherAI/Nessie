@@ -13,6 +13,7 @@ import {
   storeAccountSlot,
   storeToken,
 } from '../src/lib/storage.js'
+import { endOtherSignInsOf } from '../src/providers/useAccountSessions.js'
 
 // Which refresh-cookie slot this tab's sign-in lives in, and which sign-ins
 // somebody signed out of on this device (lib/account-slots.ts).
@@ -103,4 +104,46 @@ test('the signed-out markers are bounded', () => {
     assert.equal(isSignedOutSlot((39).toString(16).padStart(16, '0')), true)
     assert.equal(isSignedOutSlot((0).toString(16).padStart(16, '0')), false)
   })
+})
+
+test('signing out ends the same person\'s other sign-ins on the device, and nobody else\'s', async () => {
+  const values = new Map<string, string>()
+  const storage = { getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value) },
+    removeItem: (key: string) => { values.delete(key) } }
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage })
+  try {
+    const revoked: unknown[] = []
+    const authApi = { logout: async (token: string | null, choice: unknown) => {
+      revoked.push([token, choice])
+      if ((choice as { accountSlot: string }).accountSlot === 'cccccccccccccccc') throw new Error('offline')
+    } }
+    const signIn = (slot: string | null, id: string) => ({ slot, user: { id } }) as never
+    await endOtherSignInsOf(authApi, { slot: 'aaaaaaaaaaaaaaaa', userId: 'ada' }, [
+      signIn('aaaaaaaaaaaaaaaa', 'ada'),
+      signIn('bbbbbbbbbbbbbbbb', 'ada'),
+      signIn('cccccccccccccccc', 'ada'),
+      signIn(null, 'ada'),
+      signIn('dddddddddddddddd', 'grace'),
+    ])
+    // Only named slots are sent to be revoked, by their own cookie; a lost one does not stop the rest.
+    assert.deepEqual(revoked, [
+      [null, { accountSlot: 'bbbbbbbbbbbbbbbb' }],
+      [null, { accountSlot: 'cccccccccccccccc' }],
+    ])
+    // Each is hidden here first, so a revocation that never landed is asked for again.
+    assert.equal(isSignedOutSlot('bbbbbbbbbbbbbbbb'), true)
+    assert.equal(isSignedOutSlot('cccccccccccccccc'), true)
+    assert.equal(isSignedOutSlot(null), true)
+    assert.equal(isSignedOutSlot('aaaaaaaaaaaaaaaa'), false, 'the sign-in being ended is the caller\'s to mark')
+    assert.equal(isSignedOutSlot('dddddddddddddddd'), false)
+
+    revoked.length = 0
+    await endOtherSignInsOf(authApi, { slot: 'aaaaaaaaaaaaaaaa', userId: null }, [signIn('bbbbbbbbbbbbbbbb', 'ada')])
+    assert.deepEqual(revoked, [], 'an unknown person ends nobody')
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous)
+    else Reflect.deleteProperty(globalThis, 'localStorage')
+  }
 })

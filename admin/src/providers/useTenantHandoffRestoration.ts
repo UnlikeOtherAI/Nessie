@@ -6,10 +6,9 @@ import { writePendingLanguage } from '../i18n/locale-cookie'
 import { mintAccountSlot } from '../lib/account-slots'
 import { discardOrphanTeamArrival, readIncomingTenantSession } from '../lib/tenant-session-handoff'
 import { createIncomingSessionRestoration, type RestoreHost } from './incoming-session-restoration'
-import { retireOtherSignInsOf } from './useAccountSessions'
 
-type RestorationInput = Omit<RestoreHost, 'afterSignIn' | 'signIn'> & {
-  authApi: Pick<AuthSessionApi, 'listAccounts' | 'login' | 'logout'>
+type RestorationInput = Omit<RestoreHost, 'signIn'> & {
+  authApi: Pick<AuthSessionApi, 'login'>
   onSettled: () => void
 }
 
@@ -26,20 +25,18 @@ export const useTenantHandoffRestoration = ({
   })
   /**
    * A sign-in that finishes on this address is one like any other: a slot of
-   * its own, and the language chosen before signing in kept staged for the
-   * signed-in app to retry when the exchange could not save it.
+   * its own, which ends no earlier sign-in, and the language chosen before
+   * signing in kept staged for the signed-in app to retry when the exchange
+   * could not save it.
    */
   const signIn = useCallback(async (input: ExternalLoginInput): Promise<SessionPayload> => {
     const payload = await authApi.login(input, { accountSlot: mintAccountSlot() })
     if (payload.localeWriteFailed && isLanguage(input.locale)) writePendingLanguage(input.locale)
     return payload
   }, [authApi])
-  const afterSignIn = useCallback((payload: SessionPayload): void => {
-    void retireOtherSignInsOf(authApi, payload)
-  }, [authApi])
   const host = useMemo<RestoreHost>(() => ({
-    afterSignIn, ambientRefreshGate, clearSession, onConsumed, queryClient, sessionMutations, signIn,
-  }), [afterSignIn, ambientRefreshGate, clearSession, onConsumed, queryClient, sessionMutations, signIn])
+    ambientRefreshGate, clearSession, onConsumed, queryClient, sessionMutations, signIn,
+  }), [ambientRefreshGate, clearSession, onConsumed, queryClient, sessionMutations, signIn])
   const restore = useCallback(
     (): Promise<void> => restoration?.restore(host) ?? Promise.resolve(),
     [host, restoration],
