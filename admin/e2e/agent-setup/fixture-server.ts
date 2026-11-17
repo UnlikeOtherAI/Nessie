@@ -1,6 +1,7 @@
 import { deletionRead } from './deletion-fixture'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 import type { ApiClient } from '@nessie/client-core'
-import type { AgentModelFundingSchema } from '@nessie/schemas'
+import type { AgentModelFundingSchema, MeResponse, ShellBoot } from '@nessie/schemas'
 import type { z } from 'zod'
 import { personalHost, personalModel } from './personal-model'
 
@@ -298,6 +299,11 @@ export const installSession = ({ preserveStorage = false }: { preserveStorage?: 
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const path = new URL(url, window.location.origin).pathname
     if (path === '/api/auth/me') return Response.json({ data: me() })
+    // The shell starts from one boot answer: this account and the organisation `get` answers with.
+    if (path === '/api/shell/boot') {
+      return Response.json({ data: shellBootFixture(me() as unknown as MeResponse, {
+        organization: await get('/api/organizations/current') as ShellBoot['organization'] }) })
+    }
     if (path === '/api/auth/me/preferences') {
       const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>
       state.writes.push({ body, method: 'PATCH', path })
