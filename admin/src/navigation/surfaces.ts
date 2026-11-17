@@ -29,6 +29,7 @@ import { createAdminSurfaces } from './admin-surfaces'
 import { createConnectedMailSurfaces } from './connected-mail-surfaces'
 import { createClientsSurfaces } from './clients-surfaces'
 import { createDevSurfaces } from './dev-surfaces'
+import { FAMILY_SURFACES } from './family-surfaces'
 import { createAdminPersonalSettingsSurfaces, createSettingsSurfaces } from './settings-surfaces'
 import {
   toChannels,
@@ -440,6 +441,10 @@ export const SURFACES: Surface[] = [
     section: 'search',
     type: 'root',
   },
+
+  // ── Family ───────────────────────────────────────────────────────────────
+  // A family team's sections, declared by each section's own folder.
+  ...FAMILY_SURFACES,
 ]
 
 // The screens that are deliberately outside the navigation stack (plan §5,

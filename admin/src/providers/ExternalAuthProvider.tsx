@@ -58,7 +58,12 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   // teams live at their own addresses (layouts/tenant/HostedBrowserEntry.tsx).
   const { data: host } = useTenantHost()
   const sharedEntryTeamDomain = useRef<string | null>(null)
-  sharedEntryTeamDomain.current = host?.kind === null && !isNativeShell() ? host.teamHostBaseDomain ?? null : null
+  // The family address is not the shared entry: a sign-in there stays there
+  // and the shell decides whether the session's team lives here
+  // (HostedBrowserEntry), so the answers the family website left in this
+  // origin's storage are never carried away before they are used.
+  sharedEntryTeamDomain.current = host?.kind === null && !host.interfaceApp && !isNativeShell()
+    ? host.teamHostBaseDomain ?? null : null
 
   useEffect(() => {
     if (sessionState === 'loading') return

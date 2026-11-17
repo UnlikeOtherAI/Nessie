@@ -12,7 +12,13 @@ import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversat
 
 test('every authenticated declared route has one approved procedure template and current-page adapter', () => {
   const paths: string[] = collectDeclaredRouterPaths()
-  const authenticated = paths.filter((path) => path.startsWith('/') && !OUTSIDE_STACK_PATHS.includes(path))
+  // The family frame has no Help rail, so its routes (all under /family) have no
+  // procedure identity; a section adds screens without touching this allowlist.
+  const family = paths.filter((path) => path === '/family' || path.startsWith('/family/'))
+  assert.ok(family.length >= 10)
+  for (const path of family) assert.equal(siteAgentRouteTemplate(toSamplePathname(path)), null, path)
+  const authenticated = paths.filter((path) => path.startsWith('/') && !OUTSIDE_STACK_PATHS.includes(path)
+    && !family.includes(path))
   assert.ok(authenticated.length > 150)
   const standaloneAuthenticated = ['/documents/:spaceId/:pageId']
   assert.deepEqual([...SITE_AGENT_ROUTE_TEMPLATES].sort(), [...authenticated, ...standaloneAuthenticated].sort())

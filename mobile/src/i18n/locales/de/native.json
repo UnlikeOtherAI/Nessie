@@ -45,14 +45,14 @@
     "createTicket": "Ticket erstellen"
   },
   "updates": {
-    "title": "Nessie aktualisieren?",
+    "title": "{app} aktualisieren?",
     "ready": "Version {version} kann heruntergeladen werden. Android bittet dich, die Installation zu bestätigen.",
     "skip": "Diese Version überspringen",
     "remindTomorrow": "Morgen erinnern",
     "update": "Aktualisieren"
   },
   "connection": {
-    "title": "Nessie ist nicht erreichbar",
+    "title": "{app} ist nicht erreichbar",
     "description": "Prüfe deine Verbindung oder versuche es in einer Minute erneut.",
     "retry": "Erneut versuchen",
     "retrying": "Verbindung wird hergestellt…"
