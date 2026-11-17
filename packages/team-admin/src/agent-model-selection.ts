@@ -11,6 +11,7 @@ import {
   DEFAULT_AGENT_MODEL_TIER,
   ExecutorInferenceSourceSchema,
   type AgentModelTier,
+  type AuthorizedActionContext,
   type StoredAgentThinking,
 } from '@nessie/schemas'
 
@@ -45,6 +46,7 @@ export { AgentModelSelectionError }
  */
 
 export type AgentModelSelectionInput = {
+  sourceActor?: AuthorizedActionContext | undefined
   agentId?: string
   localInferenceBindingId?: string | null
   subscriptionSecrets?: SubscriptionSecretStore | null
@@ -117,6 +119,7 @@ export const assertAgentModelSelection = async (
     const thinking = input.thinking === undefined ? previousThinking : input.thinking
     await assertAgentModelTierAdmitted(prisma, {
       chooser: {
+        sourceActor: input.sourceActor,
         userId: input.actingUserId ?? null,
         ...(input.actingUserIsOrganizationAdmin === undefined
           ? {}

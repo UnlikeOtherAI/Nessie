@@ -87,6 +87,7 @@ export const registerModelResidencyRoutes = (app: FastifyInstance, deps: RouteDe
     }))) return null
     // A team's own owners and admins reach only the team they are working in.
     const teamAdmin = teamId !== null && teamId === actorContext.tenant.teamId && await isModelLevelAdmin(prisma, {
+      sourceActor: actorContext,
       isOrganizationAdmin: false,
       organizationId: actorContext.tenant.organizationId,
       teamId,

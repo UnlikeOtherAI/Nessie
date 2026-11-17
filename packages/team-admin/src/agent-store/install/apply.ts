@@ -259,6 +259,7 @@ export const installAgentListing = async (
     ...await deps.modelCatalogue(actor),
     actingUserId: actor.actor.actorId,
     actingUserIsOrganizationAdmin: isAdminActor(actor),
+    sourceActor: actor,
     model: body.model,
     modelSubscriptionId: body.modelSubscriptionId,
     modelTier: body.modelTier,

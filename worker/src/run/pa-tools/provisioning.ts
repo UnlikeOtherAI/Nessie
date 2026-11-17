@@ -201,6 +201,7 @@ export const runAgentCreateTool = async (
       subscriptionSecrets: context.subscriptionSecrets,
       actingUserId: member.userId,
       actingUserIsOrganizationAdmin: member.isOrganizationAdmin,
+      sourceActor: member.actorContext,
       config: loadConfig().model,
       ...(process.env.LEDGER_PUBLIC_URL
         ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
