@@ -1,0 +1,39 @@
+{
+  "name": "helper-list-add",
+  "description": "An ordinary agent lent the list tools loads ticket_create and adds one item to its project's default list, then says so. Drives the helper-tools smoke (worker/test-harness/helper-list-smoke.ts).",
+  "defaults": {
+    "latencyMs": 0,
+    "model": "mock-model"
+  },
+  "turns": [
+    {
+      "latencyMs": 10,
+      "text": "I will load the tool that adds to the list.",
+      "toolCalls": [
+        {
+          "arguments": { "action": "load", "operationIds": ["ticket_create"] },
+          "toolCallId": "mock-call-helper-load-1",
+          "toolName": "tool_catalog"
+        }
+      ],
+      "usage": { "inputTokens": 150, "outputTokens": 16 }
+    },
+    {
+      "latencyMs": 10,
+      "text": "Adding it now.",
+      "toolCalls": [
+        {
+          "arguments": { "title": "Milk, 2 l (Ella asked)" },
+          "toolCallId": "mock-call-helper-create-1",
+          "toolName": "ticket_create"
+        }
+      ],
+      "usage": { "inputTokens": 180, "outputTokens": 14 }
+    },
+    {
+      "latencyMs": 10,
+      "text": "Milk, 2 l is on the list, with Ella's name on it.",
+      "usage": { "inputTokens": 200, "outputTokens": 14 }
+    }
+  ]
+}
