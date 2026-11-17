@@ -3,6 +3,8 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
+      "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
+      "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacijskoj traci. Gumb plus skriven je dok je izbornik otvoren.",
       "<strong>Personal Assistant</strong> u lijevom izborniku je razgovor s vašim vlastitim asistentom.",
       "Svaki agent s kojim razgovarate ima svoje razgovore pod njegovim imenom u izborniku. <strong>Novi razgovor</strong> pokreće novi.",
       "Na stranici agenta: <strong>Otvori razgovor</strong>.",

@@ -99,6 +99,7 @@
   "sidebar": {
     "threads": "Threads",
     "unreadMessages": "Ungelesene Nachrichten",
+    "unreadCount": "Ungelesen ({{count}})",
     "createChannel": "Kanal erstellen",
     "sharedChannels": "Gemeinsame Kanäle",
     "noSharedChannels": "Noch keine gemeinsamen Kanäle vorhanden.",

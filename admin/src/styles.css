@@ -3731,13 +3731,18 @@ form.fb-address {
   white-space: nowrap;
 }
 
-.sidebar-menu-header-count {
+.sidebar-menu-header-count,
+.sidebar-menu-header-unread {
   margin-left: auto;
   letter-spacing: normal;
 }
 
 .sidebar-menu-header-icon ~ .sidebar-menu-chevron {
   margin-left: auto;
+}
+
+.sidebar-menu-header-unread + .sidebar-menu-chevron {
+  margin-left: 0;
 }
 
 .sidebar-menu-header-icon[data-icon='star'] {
@@ -6860,6 +6865,16 @@ select.admin-input.admin-input-compact {
    from the same token as the action labels: the header is one scale. */
 .admin-page-menu-row {
   font-size: var(--page-header-action-font-size);
+}
+
+.tab-navigation-menu {
+  border-radius: var(--radius-lg);
+}
+
+.tab-navigation-menu .admin-page-menu-row {
+  min-height: 44px;
+  gap: 10px;
+  font-size: 14px;
 }
 
 /* Knowledge's New menu uses the same compact rhythm as the Channels menu. */
