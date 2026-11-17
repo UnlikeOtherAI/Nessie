@@ -5,13 +5,13 @@ import type {
 import { assertTeamDatabaseHasRoom } from '../connections/index.js'
 import { isTeamDataRefusal } from '../errors.js'
 import { appendTableChange, changedFields } from '../history/log.js'
-import { tableActorRef, type TableCatalog, type TableViewer, type TeamDataDeps, type TeamDbSession } from '../types.js'
-import { lockTableRow, selectColumns, touchTable } from './bookkeeping.js'
+import { tableActorRef, type TableViewer, type TeamDataDeps, type TeamDbSession } from '../types.js'
+import { selectColumns, touchTable } from './bookkeeping.js'
 import { assertChoicesUnused, assertNoEmptyCells, assertNoRepeats } from './column-checks.js'
 import { applyTypeChange, optionsFor, previewTypeChange } from './column-type.js'
 import { insertColumn, resolveColumnKey } from './column-write.js'
 import { syncColumnConstraints } from './ddl.js'
-import { inTeamDatabase, loadReadableTable, nowOf } from './load.js'
+import { inTeamDatabase, loadReadableTable, lockedTable, nowOf } from './load.js'
 import { uniqueKey } from './names.js'
 import { notAvailable, pointer, refuse } from './refusal.js'
 import { publicColumn, type TableChangeResult } from './tables.js'
@@ -22,15 +22,6 @@ import { publicColumn, type TableChangeResult } from './tables.js'
 // docs/plans/2026-11-17-team-databases/data-and-queries.md → "Column changes"
 
 type ColumnResult = TableChangeResult<{ column: TableColumn }>
-
-/** The table, readable by the viewer, locked against concurrent column changes and row writes. */
-const lockedTable = async (
-  session: TeamDbSession, viewer: TableViewer, tableKeyOrId: string,
-): Promise<TableCatalog> => {
-  const { table } = await loadReadableTable(session, viewer, tableKeyOrId)
-  await lockTableRow(session.client, table.id)
-  return loadReadableTable(session, viewer, table.id)
-}
 
 const assertColumnRoom = (deps: TeamDataDeps, liveColumns: number): void => {
   const { maxColumns } = deps.teamData.settings.limits
