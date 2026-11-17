@@ -80,8 +80,8 @@
     "title": "Válassza ki, ki válaszol",
     "text": [
       "Egy csatorna oldalán a <strong>Ki válaszolhat</strong> sorolja fel a személyeket: a <strong>Válaszoló</strong> olvas és válaszol, a <strong>Kezelő</strong> pedig eldönti azt is, ki férhet hozzá, és hogyan van beállítva a csatorna. Nyomja meg a <strong>Személy hozzáadása</strong> gombot, válasszon <strong>Szerepkört</strong>, majd nyomja meg a <strong>Hozzáférés hozzáadása</strong> gombot.",
-      "Az <strong>Ügynökök</strong> alatt nyomja meg az <strong>Ügynök kiválasztása</strong> gombot, válassza ki a szerepkörét, majd nyomja meg az <strong>Ügynök hozzáadása</strong> gombot. Csatornánként egy ügynök ír piszkozatot vagy válaszol. A csapat bármely tagja bármikor átveheti tőle a beszélgetést.",
-      "A csatorna minden ügynöke olvashatja azt: a csatorna beszélgetéseit, az üzeneteit a Kimenő üzenetek minden listájában, az elküldötteket is, és a megkereséses köteget. Akkor olvassa őket, ha valaki kéri, és az ütemezett munkájában.",
+      "Az <strong>Ügynökök</strong> alatt nyomja meg az <strong>Ügynök választása</strong> gombot, válassza ki a szerepkörét, és nyomja meg az <strong>Ügynök hozzáadása</strong> gombot. Csatornánként egy ügynök ír piszkozatot vagy válaszol; a csatorna többi ügynöke kérésre segít, vagy csak olvas. A csapat bármely tagja bármikor átveheti tőle a beszélgetést.",
+      "A csatorna minden ügynöke olvashatja azt: a csatorna beszélgetéseit, az üzeneteit a Kimenő üzenetek minden listájában, az elküldötteket is, és a megkereséses köteget. Akkor olvassa őket, ha valaki kéri, és az ütemezett munkájában. A <strong>Csak olvas</strong> ügynök itt megáll. A többi szerepkör segít, piszkozatot ír vagy válaszol is.",
       "Ha a csatornán senki sem ír piszkozatot vagy válaszol, az ügynökválasztó felkínálja: <strong>Vagy vegye fel a Nessie által biztosított Értékesítési vezetőt</strong>. Lásd: <hire>Nessie által biztosított ügynök felvétele</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Újracsatlakoztatást igényel",
         "meaning": "A szolgáltatás már nem fogadja el a Nessie hozzáférését. Nyomja meg az <strong>Újracsatlakozás</strong> gombot."
+      },
+      {
+        "term": "Csak olvas",
+        "meaning": "Az ügynök olvassa a csatorna beszélgetéseit, a Kimenő üzenetekben lévő üzeneteit és a megkereséseit. Soha nem válaszol, nem ír piszkozatot és nem készít elő üzeneteket."
       }
     ]
   },

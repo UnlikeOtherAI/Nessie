@@ -80,8 +80,8 @@
     "title": "Kimin yanıt vereceğini seçin",
     "text": [
       "Bir kanalın sayfasında <strong>Kim yanıtlayabilir</strong> kişileri listeler: bir <strong>Yanıtlayıcı</strong> okur ve yanıtlar; bir <strong>Yönetici</strong> ayrıca kimin erişebileceğine ve kanalın nasıl kurulacağına karar verir. <strong>Kişi ekle</strong>’ye basın, bir <strong>Rol</strong> seçin ve <strong>Erişim ekle</strong>’ye basın.",
-      "<strong>Ajanlar</strong> altında <strong>Bir ajan seç</strong>’e basın, rolünü seçin ve <strong>Ajan ekle</strong>’ye basın. Kanal başına bir ajan taslak hazırlar ya da yanıtlar. Ekipteki herkes, istediği zaman bir sohbeti ondan devralabilir.",
-      "Bir kanaldaki her ajan onu okuyabilir: kanalın görüşmelerini, Outbox’ın her listesindeki iletilerini (gönderilmiş olanlar dahil) ve toplu iletişim gruplarını. Bunları biri istediğinde ve zamanlanmış işinde okur.",
+      "<strong>Ajanlar</strong> altında <strong>Ajan seç</strong>’e basın, rolünü seçin ve <strong>Ajan ekle</strong>’ye basın. Kanal başına bir ajan taslak hazırlar veya yanıtlar; kanaldaki diğer ajanlar istenince yardım eder ya da yalnızca okur. Ekipteki herkes bir görüşmeyi ondan istediği zaman devralabilir.",
+      "Bir kanaldaki her ajan onu okuyabilir: kanalın görüşmelerini, Outbox’ın her listesindeki iletilerini (gönderilmiş olanlar dahil) ve toplu iletişim gruplarını. Bunları biri istediğinde ve zamanlanmış işinde okur. <strong>Yalnızca okur</strong> rolündeki ajan orada durur. Diğer roller ayrıca yardım eder, taslak hazırlar veya yanıtlar.",
       "Kanalda kimse taslak hazırlamıyor veya yanıtlamıyorsa ajan seçici <strong>Veya Nessie’nin sağladığı Satış Direktörünü işe alın</strong> seçeneğini sunar. Bkz. <hire>Nessie’nin sağladığı bir ajanı işe alın</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Yeniden bağlanmalı",
         "meaning": "Hizmet Nessie’nin erişimini kabul etmeyi bıraktı. <strong>Yeniden bağlan</strong>’a basın."
+      },
+      {
+        "term": "Yalnızca okur",
+        "meaning": "Ajan kanalın görüşmelerini, Outbox iletilerini ve toplu iletişimini okur. Hiçbir zaman yanıtlamaz, taslak hazırlamaz veya ileti hazırlamaz."
       }
     ]
   },

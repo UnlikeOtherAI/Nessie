@@ -80,8 +80,8 @@
     "title": "Izaberite ko odgovara",
     "text": [
       "Na stranici kanala, <strong>Ko može odgovarati</strong> navodi osobe: <strong>Odgovarajući</strong> čita i odgovara, a <strong>Menadžer</strong> takođe odlučuje ko ima pristup i kako je kanal podešen. Pritisnite <strong>Dodaj osobu</strong>, izaberite <strong>Ulogu</strong> i pritisnite <strong>Dodaj pristup</strong>.",
-      "Pod <strong>Agenti</strong>, pritisnite <strong>Izaberi agenta</strong>, izaberite njegovu ulogu i pritisnite <strong>Dodaj agenta</strong>. Jedan agent po kanalu priprema nacrte ili odgovara. Svako u timu može u bilo kom trenutku preuzeti razgovor od njega.",
-      "Svaki agent na kanalu može ga čitati: razgovore kanala, njegove poruke u svim spiskovima Izlaznog sandučeta, uključujući poslane, i njegove serije kontaktiranja. Čita ih kad ga neko zamoli i u svom planiranom radu.",
+      "Pod <strong>Agenti</strong>, pritisnite <strong>Izaberi agenta</strong>, izaberite njegovu ulogu i pritisnite <strong>Dodaj agenta</strong>. Jedan agent po kanalu priprema nacrte ili odgovara; ostali agenti na njemu pomažu kad se zatraži ili samo čitaju. Svako u timu može u bilo kom trenutku preuzeti razgovor od agenta.",
+      "Svaki agent na kanalu može ga čitati: razgovore kanala, njegove poruke u svim spiskovima Izlaznog sandučeta, uključujući poslane, i njegove serije kontaktiranja. Čita ih kad ga neko zamoli i u svom planiranom radu. Agent s ulogom <strong>Samo čita</strong> tu staje. Ostale uloge takođe pomažu, pripremaju nacrte ili odgovaraju.",
       "Kad na kanalu niko ne priprema nacrte niti odgovara, izbornik agenata nudi <strong>Ili angažujte Direktora prodaje kojeg obezbjeđuje Nessie</strong>. Pogledajte <hire>Angažujte agenta kojeg obezbjeđuje Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Treba ponovo povezati",
         "meaning": "Usluga više ne prihvata Nessiejev pristup. Pritisnite <strong>Ponovo poveži</strong>."
+      },
+      {
+        "term": "Samo čita",
+        "meaning": "Agent čita razgovore kanala, njegove poruke u Izlaznom sandučetu i njegovo kontaktiranje. Nikad ne odgovara niti priprema nacrte ili poruke."
       }
     ]
   },

@@ -38,9 +38,9 @@ const drawDeps = (files: PortraitDrawDeps['files'], prisma: PrismaClient) => {
       return new Response(JSON.stringify({ data: [{ b64_json: PNG }] }), { status: 200 })
     },
     ledgerIdentity: null,
-    modelClient: { chatResult: async () => { calls.prompts += 1; return { text: 'A cute fox colleague.' } } },
     modelConfig: { apiKey: 'lk_portrait_fixture', baseUrl: 'https://ledger.unlikeotherai.com/v1/openai' },
     prisma,
+    writePrompt: async () => { calls.prompts += 1; return { text: 'A cute fox colleague.' } },
   }
   return { calls, deps }
 }

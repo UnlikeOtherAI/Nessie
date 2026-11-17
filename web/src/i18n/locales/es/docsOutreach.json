@@ -78,7 +78,7 @@
     "after": [
       "¿No está bien? <strong>Devolver al agente…</strong> pide una nueva redacción con tu nota, que puede aplicarse a todos los mensajes de la misma solicitud. <strong>Omitir</strong> lo deja a un lado; <strong>Revisar de nuevo</strong> lo devuelve.",
       "Para configurar un agente que investiga una lista de empresas y prepara un mensaje para cada una, consulta <salesAgent>Configurar un agente de investigación de ventas</salesAgent>.",
-      "Todo el equipo puede leer la Bandeja de salida. Enviar un mensaje requiere una persona que responda en su canal.",
+      "Todo el equipo puede leer la Bandeja de salida. Enviar un mensaje requiere una persona que responda en su canal. Editar, omitir y devolver requieren lo mismo, o ser la persona que pidió los mensajes al agente. Cualquier otra persona ve cada mensaje con la línea <strong>Puedes leer estos mensajes. Quien responde en este canal puede cambiarlos y enviarlos.</strong>",
       "Un agente del canal también lee la Bandeja de salida, en cada lista: lo que espera revisión, lo programado, lo enviado y lo omitido. De un mensaje enviado ve si se entregó y se leyó, y si el cliente ha escrito desde entonces."
     ],
     "figure": {

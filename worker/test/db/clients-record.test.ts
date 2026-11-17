@@ -32,10 +32,6 @@ import { CUSTOMER_TEXT, withClients, type ClientsFixture } from './clients-fixtu
  * expiry; and the screening job with a fake decision model, failing closed.
  */
 
-// These suites test the Clients writers the readers release holds back (`NESSIE_CLIENTS_WRITERS`,
-// docs/deployment/configuration.md), so they turn them on; node --test runs each file in its own process.
-process.env['NESSIE_CLIENTS_WRITERS'] = 'on'
-
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const refusal = async (work: Promise<unknown>): Promise<string> => {

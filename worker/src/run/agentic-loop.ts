@@ -79,6 +79,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   let totalToolMs = resume?.toolMs ?? 0
   let spend: SpendTotals = meterSpend(allInvocations, cacheReadWeight)
   let woundDown = resume?.woundDown ?? false
+  let resumeNoticePending = Boolean(input.resumeInstruction)
   // A delivered card excuses an empty final answer; a resumed run may close it.
   let deliveredToConversation = false
   // Re-enter the recorded pending batch without repeating its paid inference.
@@ -255,6 +256,13 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     // Delivery can settle during drain grace, including after a rolled-back
     // append. Hand over before advancing the checkpoint or asking the model.
     drainGate.assert()
+
+    // A takeover tells the model once, before the first turn it is asked for.
+    if (!reenteredToolCalls && resumeNoticePending) {
+      resumeNoticePending = false
+      messages.push(coverProviderInputComponent({ content: input.resumeInstruction!, role: 'user' },
+        'loop_instruction'))
+    }
 
     // One advisory effort reminder; authorized work continues after the target.
     if (!reenteredToolCalls && input.windDownInstruction && !woundDown && shouldWindDown(budget, {

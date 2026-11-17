@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Agent work interrupted by a server restart now carries on by itself",
+  "changes": [
+    "When a deployment or a crash stops the worker running an agent, the next worker now picks the work up from its last saved step instead of ending it with an error. This applies to agents on the organisation's models and to agents running on a person's own computer through Ollama, Claude Code or Codex.",
+    "The agent says once, in your language, that it was interrupted and carried on.",
+    "A tool call that was in flight when the worker stopped is never repeated automatically. The agent is told its outcome is unknown and checks before trying it again.",
+    "Usage of the interrupted call is kept as unconfirmed at its full reserved amount; it is never counted as zero.",
+    "When work truly cannot continue because its usage could not be confirmed, the message now says why and asks you to send the request again, instead of saying further work is blocked."
+  ]
+}

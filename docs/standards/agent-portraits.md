@@ -41,8 +41,22 @@ with `IMAGE_PROMPT_PREFIX` ("cute, friendly and approachable") whatever the
 writer returned, and asks for a flat background in the agent's palette colour
 (`AGENT_AVATAR_BACKGROUND_COLORS`), chosen at random per portrait.
 
-Images use Ledger's OpenAI service route (`gpt-image-2`) only. A configured
-image purpose is ignored, because a purpose route may choose another provider.
+A portrait is OpenAI end to end, on Ledger's OpenAI service route, and never
+touches the deployment's chat model:
+
+- The prompt writer is `gpt-6.1-sol` on `/v1/openai/responses` (`PROMPT_MODEL`
+  in `agent-avatar-generation.ts`), through the shared Ledger OpenAI
+  connector. Nessie's Ledger key grants its OpenAI models on `responses` only;
+  `chat/completions` is refused. It used to be the deployment's default chat
+  model, so when DeepSeek's account ran dry on 2026-11-17 every portrait
+  failed before an image was asked for.
+- The image is `gpt-image-2` on `/v1/openai/images/generations`. A configured
+  image purpose is ignored, because a purpose route may choose another
+  provider.
+
+Nessie's Ledger key must keep both models and both endpoints granted (Ledger
+admin → the key → Direct providers → OpenAI). Ledger meters and bills both
+calls; neither is written to Nessie's own token ledger.
 
 ## Who pays
 
