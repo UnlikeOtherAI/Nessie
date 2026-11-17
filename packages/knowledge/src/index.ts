@@ -396,6 +396,9 @@ export {
 } from './native-version-writer.js'
 export type { ArchivePageOptions, KnowledgeSpaceChangeOptions } from './types.js'
 export { readWorkbookPreview } from './workbook-preview.js'
+export {
+  openTableImportFile, tableImportFormatOf, TableImportFileError, type TableImportFileCell, type TableImportFileFormat,
+} from './table-import-file.js'
 
 export { renderAnnotatedWorkbook } from './annotated-workbook.js'
 export type { OriginalWorkbook, WorkbookRowProgress } from './annotated-workbook.js'
