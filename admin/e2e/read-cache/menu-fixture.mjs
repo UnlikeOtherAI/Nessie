@@ -82,7 +82,8 @@ export const menuSavedReadFixture = () => {
     if (path === `/api/dm/${sidebar.personId}` && route.request().method() === 'POST') {
       return json(ChannelRecordSchema.parse(navigationChannels.find((channel) => channel.id === sidebar.personDmId)))
     }
-    if (path === '/api/users' && userStatus !== 200) return route.fulfill({ status: userStatus,
+    const people = path === '/api/users' || path === '/api/users/display'
+    if (people && userStatus !== 200) return route.fulfill({ status: userStatus,
       json: { error: { code: 'FORBIDDEN', message: 'Directory access refused' } } })
     for (const channel of navigationChannels) {
       if (path === `/api/channels/${channel.id}`) return json(ChannelDirectoryEntrySchema.parse({

@@ -363,6 +363,24 @@ export const createSidebarMenuFixtures = ({
     if (path === '/api/teams') return teams
     if (path === '/api/channels') return channelList
     if (path === '/api/users') return users
+    // Display people and agent identities: the shell's own projections of the two rosters above.
+    if (path === '/api/users/display') return users
+    if (path === '/api/agents/identities') return agentList
+    if (path === '/api/news/summary') return answer('/api/news', url)
+    // The sidebar and the badges arrive as two composites of these same answers (api/src/routes/shell-*.ts).
+    if (path === '/api/shell/directory') {
+      return { refusals: {}, people: answer('/api/users/display', url), products: [], retiredAgentIds: [],
+        channels: channelList, projects, teams, favorites: answer('/api/favorites', url),
+        personalAssistant: answer('/api/personal-assistant', url), agentIdentities: agentList }
+    }
+    if (path === '/api/shell/attention') {
+      const failed = new URL('/api/workflow-runs?status=failed', url)
+      return { refusals: {}, sessionMe: currentMe(), billingAccess: answer('/api/billing/access', url),
+        summary: answer('/api/alerts/summary', url), unreadDirectMessages: answer('/api/direct-messages/unread', url),
+        threadActivity: answer('/api/threads/activity', url), presence: answer('/api/presence', url),
+        failedWorkflowRuns: answer('/api/workflow-runs', failed), archiveAccess: { visible: false, canArchive: false },
+        banner: null, news: answer('/api/news', url) }
+    }
     if (path === '/api/agents' || path === '/api/agents/all') return agentList
     if (path === '/api/favorites') {
       return [{ targetId: ids.jakub, targetType: 'user', createdAt: at }]
@@ -413,6 +431,13 @@ export const createSidebarMenuFixtures = ({
     const standing = /^\/api\/threads\/([^/]+)\/conversation$/u.exec(path)
     if (standing) {
       return Object.values(conversations).flat().find((row) => row.id === standing[1]) ?? null
+    }
+
+    // One room, as the list above draws it.
+    const oneChannel = /^\/api\/channels\/([^/]+)$/u.exec(path)
+    if (oneChannel) {
+      const found = channelList.find((item) => item.id === oneChannel[1])
+      return found ? { access: 'full', channel: found } : undefined
     }
 
     const projectBoards = /^\/api\/projects\/([^/]+)\/boards$/u.exec(path)

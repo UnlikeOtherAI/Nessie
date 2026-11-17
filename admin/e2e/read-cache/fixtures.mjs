@@ -171,6 +171,22 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
         createdAt: timestamp, updatedAt: timestamp, channelIds: [sidebar.personDmId],
       },
     ])
+    // The shell's display people and agent identities: projections of the rosters above.
+    if (path === '/api/users/display') return json([
+      { ...me().user, role: 'owner', createdAt: timestamp, updatedAt: timestamp,
+        channelIds: channels.map((c) => c.id) },
+      { id: sidebar.personId, email: 'jakub@example.test', displayName: 'Jakub Rafaj', role: 'member',
+        createdAt: timestamp, updatedAt: timestamp, channelIds: [sidebar.personDmId] },
+    ])
+    if (path === '/api/agents/identities') return json([agent])
+    if (path === '/api/agents/retired-identities') return json([])
+    if (path === '/api/news/summary') return json({ articles: [], unreadCount: 0, notificationsMuted: false })
+    if (/^\/api\/teams\/[^/]+\/archive\/access$/u.test(path)) return json({ visible: false, canArchive: false })
+    // Fixtures built on this one override member reads (rooms, people, refusals). The shell's two
+    // composites therefore answer as unavailable, and the shell takes its designed member-read path.
+    if (path === '/api/shell/directory' || path === '/api/shell/attention') {
+      return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Composite unavailable' } } })
+    }
     if (path.endsWith('/heartbeat') || path.endsWith('/read') || path.endsWith('/clear')) return json({})
     if (path.endsWith('/avatar')) return route.fulfill({ status: 204 })
     if (onUnhandled) return onUnhandled(route)
