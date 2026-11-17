@@ -105,6 +105,10 @@ export const executeRunMemoryConsolidationJob = async (
     thread: { channel: { organizationId: parsed.source.organizationId } },
     personalInferenceSnapshot: { not: Prisma.DbNull } }, select: { personalInferenceSnapshot: true } })
   if (capturedPersonalHistory) return
+  // A conversation a safeguarding case withholds teaches its agents nothing
+  // more: what they would learn could surface in the member's other,
+  // readable conversations (docs/standards/safeguarding-review.md).
+  if (await deps.prisma.safeguardingCase.count({ where: { threadId: parsed.source.threadId, withheld: true } }) > 0) return
   const sourceRun = await deps.prisma.run.findFirst({ where: { id: parsed.runId,
     thread: { channel: { organizationId: parsed.source.organizationId } } },
     select: { personalInferenceSnapshot: true } })

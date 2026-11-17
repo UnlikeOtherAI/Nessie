@@ -84,10 +84,14 @@ export const createRunSupervision = (
     ? { kind: 'judged', judgement: strongest }
     : { kind: 'failed', reason: failedRun ? 'run_failed' : unparseable ? 'unparseable' : 'not_reviewed' }
   const recordIn = async (tx: Parameters<typeof recordSupervisionVerdictInTransaction>[0], failedRun: boolean) => {
-    const { ageBandRaw } = await load()
+    const runVerdict = verdict(failedRun)
+    // Only a case needs the age band, and a safeguarding answer already read
+    // it when it opened the case; nothing else reads outside the transaction.
+    const ageBand = runVerdict.kind === 'judged' && runVerdict.judgement.outcome === 'safeguarding_review'
+      ? (await load()).ageBandRaw : null
     await recordSupervisionVerdictInTransaction(tx, {
-      ...ref, ageBand: ageBandRaw, ...(uoaIdentity ? { uoaIdentity } : {}),
-    }, verdict(failedRun))
+      ...ref, ageBand, ...(uoaIdentity ? { uoaIdentity } : {}),
+    }, runVerdict)
   }
   return {
     reviewInput: async () => {

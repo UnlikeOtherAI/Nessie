@@ -731,3 +731,42 @@ languages), `family-shell` → `supervision.*` (English and Czech).
 **For the Parents tranche.** Import `SupervisedConversationsReader` from
 `admin/src/components/features/supervision/`; the member list is the team's
 people with `supervised` from `GET /api/people/:userId/supervision`.
+
+### Wave 2: Supervisor outcomes
+
+Branch `family/w2-outcomes`, built on Maxis. The rule is
+[the safeguarding review](../../standards/safeguarding-review.md); checks are in
+[focused gates](../../testing/focused-gates/family-outcomes.md).
+
+**Names.** Outcome `SupervisionOutcome` (`nothing`, `tell_supervisor`,
+`safeguarding_review`), kinds `SUPERVISOR_CONCERN_KINDS` (`safety`, `distress`,
+`guidance`, `rule_workaround`), in `@nessie/schemas` `supervision-outcomes.ts`.
+Tables `supervisor_concerns`, `safeguarding_cases` (partial unique index
+`safeguarding_cases_open_thread_key`), `safeguarding_case_events`,
+`supervision_check_failures`; column `users.safeguarding_reviewer`. Alert kinds
+`supervisor_concern`, `safeguarding_case`. Jobs `supervisor.concern.deliver`,
+`supervisor.concern.push`. Preference `supervisorAlertKinds`.
+
+**The judgement** rides on the completion review (`CompletionReviewOptions.supervision`,
+`worker/src/run/supervision-judgement.ts`), set by run setup only for a
+supervised member (`RunContext.supervision`, `run-supervision.ts`); Jev is not
+asked. Recorded in `completeRunExecution`, or by the failure path.
+
+**The seam.** `supervisorsMayReadThreadWhere` in
+`buildSupervisedConversationThreadWhere`; `listSupervisedMemories` filters by
+thread. Writers in `@nessie/team-admin`: `supervision-judgements.ts`,
+`supervisor-concern-delivery.ts`, `safeguarding-review.ts`.
+
+**Routes and pages.** `GET /api/safeguarding/cases`, `…/:caseId`,
+`…/:caseId/conversation`, `POST …/:caseId/decision`. Admin:
+`/admin/advanced/safeguarding` and `/:caseId` (namespace `safeguarding`), the
+reader as a page at `/admin/people/:userId/conversations?conversation=`
+(`supervisedConversationPath`), and Settings › Notifications › Supervised
+members. The flag is set with `pnpm --filter @nessie/api safeguarding:reviewer`.
+
+**For later tranches.** Member rules: pass the member guidance to the reviewer
+(`SupervisionReviewInput` has no field for it yet). Parents and Home: map
+`supervisedConversationPath` to the family's own screen, show the bell rows in
+the family interface, and pass the reader an `alertSettingsPath`. The
+supervision layer's "When a supervisor should know" now says the platform
+decides after each reply (`assistant-instructions.ts`).
