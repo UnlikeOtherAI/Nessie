@@ -110,10 +110,46 @@ agent opens a pull request or merges. The orchestrator integrates.
 | 0 | Interface contract | The team interface fact: storage, the one read function, `/api/auth/me`, the admin hook, tests. Fills in "As built". |
 | 1 | Shell | `admin/src/family/shell`, section registration, `data-shell` theme, placeholder page per section, scoped admin translation check, the local family fixture and base browser journey. |
 | 1 | Address and creation | The Family choice in the create dialog and its API, generated organisation address, no tenant host for a family, the admin under `/app` on the family host, sign-in carrying the family answers. |
-| 2 | One per section and capability | Listed when wave 1 lands. |
+| 2 | One per section and capability | Listed below. |
 
 Images (helper portraits, avatars to pick from, logo) and the helper and
 Personal Assistant instructions are produced in parallel and wired in wave 2.
+
+### Wave 2 tranches
+
+Group A starts from wave 1 and its tranches do not depend on each other.
+Group B starts when the group A tranche it names has been integrated.
+
+| Group | Tranche | Branch | Owns | Needs |
+| --- | --- | --- | --- | --- |
+| A | Supervision | `family/w2-supervision` | Supervised member (mark, unmark, audit), the supervisors' read-only view of that member's conversations with agents, the notice in those conversations, what a supervised member and agents working for them may not do, the work doorway in Admin › People, `familyViewer.supervised`, the standard. | Wave 1 |
+| A | Helpers | `family/w2-helpers` | Recruit audience, the eight family recruits with their instructions, skills and portraits, store listings by interface, the household Personal Assistant instructions, `admin/src/family/helpers`. | Wave 1 |
+| A | Starting set and Chat | `family/w2-chat` | What a team created as a family starts with (the family chat, the Shopping and To do lists, the parents' project, the family notes space) and how a screen finds each; `admin/src/family/chat` with New chat. | Wave 1 |
+| A | Calendar | `family/w2-calendar` | Calendar visibility, Microsoft calendar, the week view, `admin/src/family/calendar`, the work doorway in Settings. | Wave 1 |
+| A | Website artwork | `family/w2-web-art` | Generated portraits and logo on the family website, masters converted to lossless WebP. | Wave 1 |
+| A | Native tabs | `family/w2-native-tabs` | The mobile app accepts and draws the family tab list. | Wave 1 |
+| B | Member rules | `family/w2-rules` | Member guidance, agent hours, agents a member may use, applied when a run is admitted; the Personal Assistant tool a supervisor uses to add a rule; the work doorway. | Supervision |
+| B | Supervisor outcomes | `family/w2-outcomes` | Tell a supervisor, safeguarding review and its Super users page. | Supervision |
+| B | Parents | `family/w2-parents` | `admin/src/family/parents`: each child's chats, house rules, helpers and hours, people and invitations with the seat notice, the plan. | Supervision, Member rules |
+| B | Lists | `family/w2-lists` | `admin/src/family/lists`: boards drawn as lists, photo to list, order approval by a parent. | Starting set |
+| B | Notes and Safe | `family/w2-notes-safe` | `admin/src/family/notes` and `admin/src/family/safe`. | Starting set |
+| B | Me and Setup | `family/w2-me-setup` | `admin/src/family/me` and `admin/src/family/setup`: picture, colour, form of address, language, connecting email, the first-run steps. | Helpers |
+| B | Home | `family/w2-home` | `admin/src/family/home`. | Every section |
+
+Rules added for wave 2:
+
+- A tranche that adds a capability from the table above builds it for every
+  team and gives it the work doorway named there in the same branch,
+  translated into every admin language. Family screens only rename it.
+- Reading whether a team is a family is allowed in the three places this file
+  already names, and in one more: choosing a new team's starting set.
+- "As built" gets one `### Wave 2: <tranche>` section of at most 40 lines per
+  tranche, appended at the end of this file; the detail goes in the standard
+  the tranche writes.
+- A tranche's gates go in a file of its own,
+  `docs/testing/focused-gates/family-<tranche>.md`. The orchestrator links it.
+- No tranche writes a release note; the orchestrator writes one for the pull
+  request.
 
 ## Rules for every agent
 
