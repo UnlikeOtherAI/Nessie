@@ -124,6 +124,23 @@
       "<strong>Sarcini</strong> listează acțiunile pe care echipa dvs. le-a promis unui client: să sune înapoi vineri, să trimită oferta. Adăugați una din fișa unei persoane sau a unei firme cu <strong>Pașii următori</strong> sau <strong>Adăugați urmărire</strong>. Filtrați după <strong>Atribuit către</strong> și <strong>Afișați</strong> — <strong>Deschide</strong>, <strong>Întârziat</strong> sau <strong>Istoric</strong> — și deschideți o sarcină ca să <strong>Marchează ca gata</strong>, alegeți o dată nouă sau puneți un memento."
     ]
   },
+  "tickets": {
+    "title": "Transformați o conversație într-un tichet",
+    "text": [
+      "Când un client raportează o eroare sau cere ceva ce dezvoltatorii trebuie să construiască, creați un tichet direct din conversație. Nessie îl redactează din ce a scris clientul, în stilul și limba tichetelor recente de pe tablou, iar dvs. îl verificați înainte ca ceva să fie creat."
+    ],
+    "steps": [
+      "În conversație, apăsați <strong>Mai multe</strong> și alegeți <strong>Creați tichet</strong>. Pentru a porni de la un singur mesaj, deschideți meniul mesajului și alegeți <strong>Creați tichet din acest mesaj</strong>.",
+      "Tichetul se deschide în proiectul și tabloul pe care le-ați folosit ultima dată, cu titlul, rezumatul, descrierea, tipul și prioritatea completate. Dacă aparține altui tablou, alegeți tabloul respectiv și apăsați <strong>Redactați din nou</strong>.",
+      "Bifați fișierele din conversație care trebuie să însoțească tichetul, de exemplu capturi de ecran. Rândul de sub ele arată cine va putea citi tichetul.",
+      "Modificați ce doriți și apăsați <strong>Creați sarcină</strong>."
+    ],
+    "after": [
+      "Tichetul arată <strong>Creat dintr-o conversație Clienți</strong>, cu <strong>Deschideți conversația</strong> pentru persoanele care o pot citi. Conversația își listează tichetele sub antet.",
+      "Fișierele bifate sunt copiate în tichet. Toți cei care pot deschide proiectul pot citi tichetul și fișierele, chiar fără acces la conversație.",
+      "Dacă redactarea cu AI nu este disponibilă sau echipa dvs. nu mai are credite, scrieți tichetul singur, în aceeași fereastră. Crearea lui nu costă nimic."
+    ]
+  },
   "words": {
     "title": "Ce înseamnă cuvintele",
     "terms": [

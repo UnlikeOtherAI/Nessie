@@ -124,6 +124,23 @@
       "<strong>Tarefas</strong> lista as ações que a sua equipa prometeu a um cliente: ligar de volta na sexta-feira, enviar o orçamento. Acrescente uma a partir do registo de uma pessoa ou de uma empresa com <strong>Próximos passos</strong> ou <strong>Adicionar seguimento</strong>. Filtre por <strong>Atribuído a</strong> e por <strong>Mostrar</strong> — <strong>Abertas</strong>, <strong>Em atraso</strong> ou <strong>Histórico</strong> — e abra uma tarefa para <strong>Marcar como concluída</strong>, escolher uma nova data ou definir um lembrete."
     ]
   },
+  "tickets": {
+    "title": "Transforme uma conversa num ticket",
+    "text": [
+      "Quando um cliente comunica um erro ou pede algo que as suas equipas de desenvolvimento têm de criar, crie um ticket diretamente a partir da conversa. O Nessie redige-o a partir do que o cliente escreveu, no estilo e na língua dos tickets recentes do quadro, e você revê-o antes de qualquer coisa ser criada."
+    ],
+    "steps": [
+      "Na conversa, carregue em <strong>Mais</strong> e escolha <strong>Criar ticket</strong>. Para começar a partir de uma mensagem, abra o menu dessa mensagem e escolha <strong>Criar ticket a partir desta mensagem</strong>.",
+      "O ticket abre no projeto e no quadro que usou por último, com o título, o resumo, a descrição, o tipo e a prioridade preenchidos. Se pertencer a outro quadro, escolha esse quadro e carregue em <strong>Redigir novamente</strong>.",
+      "Marque os ficheiros da conversa que devem acompanhar o ticket, como capturas de ecrã. A linha abaixo deles indica quem poderá ler o ticket.",
+      "Altere o que quiser e carregue em <strong>Criar tarefa</strong>."
+    ],
+    "after": [
+      "O ticket mostra <strong>Criado a partir de uma conversa de Clientes</strong>, com <strong>Abrir a conversa</strong> para as pessoas que a podem ler. A conversa lista os seus tickets por baixo do cabeçalho.",
+      "Os ficheiros marcados são copiados para o ticket. Todas as pessoas que podem abrir o projeto podem ler o ticket e esses ficheiros, mesmo sem acesso à conversa.",
+      "Se o rascunho de IA não estiver disponível ou a sua equipa já não tiver créditos, escreva o ticket você mesmo no mesmo diálogo. Criá-lo não tem custos."
+    ]
+  },
   "words": {
     "title": "O que significam as palavras",
     "terms": [

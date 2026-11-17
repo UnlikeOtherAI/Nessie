@@ -22,6 +22,8 @@ import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { formatWaitShort } from './inbox-format'
 import { OutboxConversationChip } from './outbox/OutboxConversationChip'
 import { OutreachConversationChip } from './outreach/OutreachConversationChip'
+import { ConversationTicketDialog } from './tickets/ConversationTicketDialog'
+import { ConversationTicketsChip } from './tickets/ConversationTicketsChip'
 import { customerName, providerName } from './provider-names'
 import { useUpdateConversationTranslation } from '../../../facades/comms/translation'
 
@@ -46,6 +48,8 @@ export const CommsReader = ({ id }: { id: string }) => {
   const moreButton = useRef<HTMLButtonElement | null>(null)
   const now = useNow(60_000)
   const [actionError, setActionError] = useState('')
+  // The ticket being created from this conversation, around one message or the whole of it.
+  const [ticket, setTicket] = useState<{ anchorMessageId?: string } | null>(null)
   const conversationPath = `/comms/conversations/${encodeURIComponent(id)}`
   // The page decides whether the details sit beside the reader or take the
   // screen; this control only says which address the reader is at.
@@ -145,13 +149,19 @@ export const CommsReader = ({ id }: { id: string }) => {
                 </button>
                 <ContextMenu
                   anchor={moreMenu.anchor}
-                  items={[{
-                    kind: 'item', id: 'copy-link', label: t('reader.copyLink'),
-                    onSelect: () => {
-                      void navigator.clipboard?.writeText(`${window.location.origin}${appDocumentPath(conversationPath)}`)
-                      pushToast({ body: '', title: t('reader.linkCopied') })
+                  items={[
+                    ...(conversation.permissions.canNote ? [{
+                      kind: 'item' as const, id: 'create-ticket', label: t('tickets.create'),
+                      onSelect: () => setTicket({}),
+                    }] : []),
+                    {
+                      kind: 'item' as const, id: 'copy-link', label: t('reader.copyLink'),
+                      onSelect: () => {
+                        void navigator.clipboard?.writeText(`${window.location.origin}${appDocumentPath(conversationPath)}`)
+                        pushToast({ body: '', title: t('reader.linkCopied') })
+                      },
                     },
-                  }]}
+                  ]}
                   label={t('reader.more')}
                   onClose={moreMenu.close}
                   returnFocusRef={moreButton}
@@ -169,13 +179,28 @@ export const CommsReader = ({ id }: { id: string }) => {
               <div className="px-[var(--page-gutter)] empty:hidden">
                 <OutboxConversationChip conversationId={conversation.id} />
               </div>
+              <div className="px-[var(--page-gutter)] empty:hidden">
+                <ConversationTicketsChip conversationId={conversation.id} />
+              </div>
             </div>
             <CommsTimeline
               conversation={conversation}
               latestMessages={detail.data?.messages ?? []}
               nextMessagesCursor={detail.data?.nextMessagesCursor}
+              onCreateTicket={conversation.permissions.canNote
+                ? (messageId) => setTicket({ anchorMessageId: messageId }) : undefined}
               translation={detail.data?.translation}
             />
+            {ticket ? (
+              <ConversationTicketDialog
+                anchorMessageId={ticket.anchorMessageId}
+                clientName={name}
+                conversationId={conversation.id}
+                key={ticket.anchorMessageId ?? 'conversation'}
+                onClose={() => setTicket(null)}
+                open
+              />
+            ) : null}
             <CommsConversationComposer key={conversation.id}
               clientLanguagePolicy={detail.data?.clientLanguagePolicy ?? null}
               conversation={conversation} messages={detail.data?.messages ?? []}

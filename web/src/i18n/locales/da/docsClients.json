@@ -124,6 +124,23 @@
       "<strong>Opgaver</strong> lister de handlinger, dit team har lovet en kunde: ring tilbage fredag, send tilbuddet. Tilføj en fra en persons eller virksomheds post med <strong>Næste skridt</strong> eller <strong>Tilføj opfølgning</strong>. Filtrér efter <strong>Tildelt til</strong> og <strong>Vis</strong> — <strong>Åbne</strong>, <strong>Forfaldne</strong> eller <strong>Historik</strong> — og åbn en opgave for at <strong>Markér som udført</strong>, vælge en ny dato eller sætte en påmindelse."
     ]
   },
+  "tickets": {
+    "title": "Gør en samtale til en ticket",
+    "text": [
+      "Når en kunde melder en fejl eller beder om noget, dine udviklere skal bygge, kan du oprette en ticket direkte fra samtalen. Nessie udarbejder den ud fra det, kunden har skrevet, i stil og sprog som tavlens seneste tickets, og du gennemgår den, før noget oprettes."
+    ],
+    "steps": [
+      "Tryk på <strong>Flere handlinger</strong> i samtalen, og vælg <strong>Opret ticket</strong>. For at starte fra én besked skal du åbne menuen for den besked og vælge <strong>Opret ticket fra denne besked</strong>.",
+      "Ticket’en åbnes på det projekt og den tavle, du brugte sidst, med titel, resumé, beskrivelse, type og prioritet udfyldt. Hører den til en anden tavle, skal du vælge den og trykke på <strong>Lav udkast igen</strong>.",
+      "Markér de filer fra samtalen, der skal følge med ticket’en, fx skærmbilleder. Linjen nedenunder siger, hvem der kan læse ticket’en.",
+      "Ret det, du vil, og tryk på <strong>Opret opgave</strong>."
+    ],
+    "after": [
+      "Ticket’en viser <strong>Oprettet fra en samtale i Clients</strong>, med <strong>Åbn samtale</strong> til personer, der kan læse den. Samtalen viser sine tickets under sin overskrift.",
+      "Markerede filer kopieres ind i ticket’en. Alle, der kan åbne projektet, kan læse ticket’en og filerne, også uden adgang til samtalen.",
+      "Hvis AI-udkastet ikke er tilgængeligt, eller dit team er løbet tør for kreditter, skriver du ticket’en selv i samme dialog. Det koster intet at oprette den."
+    ]
+  },
   "words": {
     "title": "Hvad ordene betyder",
     "terms": [
