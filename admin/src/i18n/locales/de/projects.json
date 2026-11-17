@@ -344,7 +344,9 @@
     "typeLeavesEpicAndSprint": "Es verlässt „{{title}}“ und seinen Sprint",
     "typeLeavesSprint": "Es verlässt seinen Sprint",
     "assigneeNotLinked": "Die Zuweisung konnte nicht bestätigt werden: Dieses Konto ist nicht mit der Quelle verknüpft. Prüfe die aktuelle Zuweisung und wähle eine verknüpfte Person oder bitte den Inhaber der Verbindung, Einstellungen → Quellen → Personen zu prüfen.",
-    "titleRequired": "Ein Ticket braucht einen Titel. Bis dahin behält es den bisherigen."
+    "titleRequired": "Ein Ticket braucht einen Titel. Bis dahin behält es den bisherigen.",
+    "fromConversation": "Aus einer Unterhaltung in Klienten erstellt",
+    "openConversation": "Unterhaltung öffnen"
   },
   "comments": {
     "connectionOwner": "der Inhaber der Verbindung",

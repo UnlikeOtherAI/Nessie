@@ -1184,5 +1184,36 @@
       "expired": "Personne n’a décidé dans la journée.",
       "crm_refused": "Le CRM a refusé la modification. Vérifiez la fiche client."
     }
+  },
+  "tickets": {
+    "create": "Créer un ticket",
+    "createFromMessage": "Créer un ticket à partir de ce message",
+    "from": "De la conversation avec {{name}}",
+    "writtenIn": "Rédigé en {{language}}",
+    "drafting": "Rédaction du ticket à partir de la conversation…",
+    "writeMyself": "Le rédiger moi-même",
+    "draftFailed": "Le brouillon n’a pas pu être rédigé. Réessayez ou rédigez le ticket vous-même.",
+    "modelUnavailable": "Aucun modèle d’IA n’est configuré pour l’endroit où les modèles de cette équipe peuvent s’exécuter. Rédigez le ticket vous-même.",
+    "noCredits": "Il ne reste plus de crédits pour un brouillon par IA. Rédigez le ticket vous-même ; le créer ne coûte rien.",
+    "retry": "Réessayer",
+    "draftAgain": "Rédiger à nouveau",
+    "draftWithAi": "Rédiger avec l’IA",
+    "draft": "Rédiger",
+    "cancel": "Annuler",
+    "instructionLabel": "Sur quoi le brouillon doit se concentrer",
+    "instructionPlaceholder": "Facultatif, par exemple : le problème d’export, pas la question de connexion",
+    "boardChanged": "Le brouillon a été rédigé pour un autre tableau.",
+    "replaceTitle": "Remplacer vos modifications ?",
+    "replaceBody": "Un nouveau brouillon remplace le titre, le résumé et la description actuels.",
+    "replace": "Remplacer",
+    "files": "Fichiers de la conversation",
+    "audience": "Toute personne pouvant ouvrir {{project}} pourra lire ce ticket.",
+    "audienceWithFiles": "Toute personne pouvant ouvrir {{project}} pourra lire ce ticket et les fichiers que vous cochez.",
+    "projectRequired": "Choisissez un projet pour le ticket.",
+    "chip": "Ticket : {{title}}",
+    "open": "Ouvrir",
+    "hidden_one": "{{count}} ticket que vous ne pouvez pas ouvrir",
+    "hidden_other": "{{count}} tickets que vous ne pouvez pas ouvrir",
+    "hidden": "{{count}} tickets que vous ne pouvez pas ouvrir"
   }
 }

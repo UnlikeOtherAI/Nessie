@@ -362,6 +362,8 @@ Public website language selection and chat use the [website focused checks](webs
 
 - Clients operator defaults, client language routing, the team's translation level, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
 
+- Creating a ticket from a Clients conversation (the draft, the linked create and each side's link) follows [conversation tickets](../standards/clients-conversation-tickets.md): run `test:clients-tickets` and `test:clients-translation` on `@nessie/api` through Turbo with `DATABASE_URL` exported.
+
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
 navigation follow [client CRM records](../standards/clients-crm-records.md#lifecycle-stages).
 Run `test:clients-lifecycle` through Turbo on API, schemas and admin with
