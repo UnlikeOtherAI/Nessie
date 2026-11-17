@@ -190,15 +190,21 @@ export const SupervisedConversationsReader = ({ member }: { member: SupervisedMe
           data-testid="supervised-reader-detail"
         >
           {open ? (
-            <div className="flex items-center gap-2 border-b border-[color:var(--bd)] px-3 py-2">
-              <button className="admin-button admin-button-secondary md:hidden" onClick={() => setSelection(null)}
-                type="button">
-                {copy('reader.back')}
-              </button>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-[color:var(--tx)]">
+            // A phone has room for Back and the read-only mark on one row and the
+            // title on the next; a desk has the list beside it, so no Back.
+            <div className="flex flex-wrap items-center gap-2 border-b border-[color:var(--bd)] px-3 py-2">
+              <div className="md:hidden">
+                <button className="admin-button admin-button-secondary" onClick={() => setSelection(null)}
+                  type="button">
+                  {copy('reader.back')}
+                </button>
+              </div>
+              <span className="order-last w-full min-w-0 truncate text-sm font-medium text-[color:var(--tx)]
+                md:order-none md:w-auto md:flex-1">
                 {chosen ? titleOf(chosen) : copy('reader.memories')}
               </span>
-              <span className="shrink-0 rounded-full border border-[color:var(--bd)] px-2 py-0.5 text-xs text-[color:var(--tx2)]">
+              <span className="ml-auto shrink-0 rounded-full border border-[color:var(--bd)] px-2 py-0.5 text-xs
+                text-[color:var(--tx2)]">
                 {copy('reader.readOnlyBadge')}
               </span>
             </div>
