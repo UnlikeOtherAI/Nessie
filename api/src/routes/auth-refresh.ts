@@ -30,6 +30,7 @@ import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import { registerSiteAgentSessionEndRoute } from './site-agent-session.js'
 import { completeConsumedAuthSession } from './auth-session-completion.js'
 import type { RouteDeps } from './types.js'
+import { interfaceAppUrlOfTeam } from '../services/team-app-address.js'
 
 const RefreshLocaleSchema = z.object({
   locale: z.enum(['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']).optional(),
@@ -144,6 +145,7 @@ export const registerAuthRefreshRoute = (
           adminOrigin: process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN ?? null,
           teamHostBaseDomain: deps.teamHostBaseDomain,
           resolveTeamAddress: (teamId) => resolveUoaTeamAddress({ teamId }),
+          resolveInterfaceAppUrl: (teamId) => interfaceAppUrlOfTeam(prisma, teamId),
           uoaDirectoryRefreshDeps: { assuranceResolver: deps.uoaAssuranceResolver },
         })
         if (!admitted) return sendApiError(reply, 401, 'LANDING_ENTRY_INVALID', 'Open this team from the homepage again.')

@@ -112,7 +112,9 @@
     "items": [
       "L-aġenti jużaw kartuni għal kull ħaġa li għandek tiddeċiedi jew timla: abbozz ta’ email biex tibgħat, għażla bejn opzjonijiet, pjan biex tapprova.",
       "Meta tagħfas buttuna f’kartuna, tikteb messaġġ normali minn tiegħek fil-konversazzjoni, sabiex kulħadd jara x’ġie deċiż u minn min.",
-      "Meta sit web jew servizz jitlob password jew kodiċi, l-aġent jippubblika kartuna ta’ dħul sikur. Dak li tiktbu jmur direttament fejn hu meħtieġ; l-aġent qatt ma jarah u qatt ma jidher fil-konversazzjoni."
+      "Meta sit web jew servizz jitlob password jew kodiċi, l-aġent jippubblika kartuna ta’ dħul sikur. Dak li tiktbu jmur direttament fejn hu meħtieġ; l-aġent qatt ma jarah u qatt ma jidher fil-konversazzjoni.",
+      "Meta aġent ma jistax jiftaħ xi ħaġa għax teħtieġ kont, bħal link għal fajl f’repożitorju privat, joffrilek il-konnessjoni f’kartuna. Agħżel l-app u idħol direttament fil-kartuna; int biss tista’ tużaha. Jekk it-talba tiegħek teħtieġ dik il-konnessjoni, l-aġent ikompli hekk kif taħdem.",
+      "Il-kartuna tissuġġerixxi apps magħmula jew riveduti minn Nessie, l-apps tal-organizzazzjoni tiegħek stess u apps li diġà qabbadt. App li Nessie ma rrevedietx tiġi ssuġġerita biss meta jippubblikaha l-produttur tas-servizz innifsu, u l-aġent jgħidlek li Nessie ma rrevedietx."
     ]
   },
   "files": {

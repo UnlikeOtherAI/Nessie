@@ -28,7 +28,7 @@ export const verifyTeamDoorways = async ({ page, fixture, name, shot }) => {
   assert.equal(await menu.getByText('Local-only ghost', { exact: true }).count(), 0)
   assert.equal(await menu.getByTestId('organization-wide-marker').count(), 0)
   await shot('actual-UOA-team-directory')
-  await menu.getByRole('button', { name: 'Add team', exact: true }).click()
+  await menu.getByRole('button', { name: 'Add a team or a family', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Create a team', exact: true })
   await dialog.waitFor()
   assert.equal(await dialog.getByRole('switch', { name: 'Just make it org-wide', exact: true }).count(), 0)

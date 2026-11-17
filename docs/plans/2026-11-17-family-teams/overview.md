@@ -14,8 +14,21 @@ different agent catalogue and one new access rule.
 - This file: decisions, plans and usage, the family shell, what is reused,
   email and notes, the helpers, sign-up and the family site, build tranches,
   open decisions, what was verified.
+- [Build contract](build.md): the rulings that shape the build, how a family
+  is represented, the universal capabilities, waves and ownership, rules for
+  every agent, and what was built.
+- [Store listings](store-listing.md): draft App Store and Google Play text in
+  English and Czech, privacy answers to confirm and age rating notes.
 - [Parents and children](parents-and-children.md): roles, what a parent can
   read, house rules, child sign-in, safety and the legal checks before launch.
+- [Helper instructions](helper-instructions.md): what each helper's
+  instructions and skill are for, the Personal Assistant's household and
+  child addenda, the supervision layer, how they were tested and what an
+  editor must keep true.
+- [Native apps](native-apps.md): the Nessie Family iOS and Android app as a
+  build variant of the Nessie mobile app, its identifiers, the native
+  capabilities families need, the tranches, what only Ondrej can do and how
+  to build and verify it.
 - [Mockups](mockups/): the app screens as self-contained HTML, the design
   reference for the build tranches.
 - The family site's code: `web/src/family/`, served from `dist/_family`.

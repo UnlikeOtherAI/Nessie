@@ -16,6 +16,8 @@ import { createAppConnectAuthorizationLauncher } from '../../../facades/apps/con
 import { AppConnectionGuide } from '../apps/AppConnectionGuide'
 import { appText } from '../../../i18n/apps'
 import { AppIcon } from '../apps/AppIcon'
+import { AppTrustBadge } from '../apps/AppTrustBadge'
+import { appTrustBadge } from '../apps/app-trust'
 import { Pill, type PillTone } from '../../primitives/Pill'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
@@ -144,6 +146,7 @@ export const AppSetupCardView = ({
   const { t: commonT } = useTranslation('common')
   const [secret, setSecret] = useState('')
   const [secretError, setSecretError] = useState('')
+  const [showOtherApps, setShowOtherApps] = useState(false)
   useTranscriptRowRetention(Boolean(secret) || Boolean(actionPending))
   if (!requestId) return null
   if (unavailable) {
@@ -159,6 +162,12 @@ export const AppSetupCardView = ({
   const selectedApp = card.candidates.find((candidate) => candidate.catalogEntryId === card.selectedCatalogEntryId)
     ?? card.candidates[0]
   const app = selectedApp?.displayName ?? ''
+  // One app leads: the one already chosen, else Nessie's own, else the agent's
+  // first pick. The others wait behind a link until the person asks for them.
+  const leadApp = card.candidates.find((candidate) => candidate.catalogEntryId === card.selectedCatalogEntryId)
+    ?? card.candidates.find((candidate) => candidate.trust === 'made') ?? card.candidates[0]
+  const otherApps = card.candidates.filter((candidate) => candidate !== leadApp)
+  const shownApps = showOtherApps ? [...(leadApp ? [leadApp] : []), ...otherApps] : leadApp ? [leadApp] : []
   const needsOdooSetup = card.status === 'needs_secret' && selectedApp?.catalogEntryId === ODOO_CATALOG_ID
   const detail = needsOdooSetup ? null : card.detail || (card.status === 'offered'
     ? t('child.appSetup.offeredDetail', { name: card.agent.name, scope: card.scope?.label ?? t('child.appSetup.noScope') })
@@ -200,7 +209,7 @@ export const AppSetupCardView = ({
         ? <AppSetupRedirectUri value={card.redirectUri} />
         : null}
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        {card.candidates.map((candidate) => (
+        {shownApps.map((candidate) => (
           <div
             className="flex min-w-0 items-start gap-2 rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-2"
             key={candidate.catalogEntryId}
@@ -209,6 +218,19 @@ export const AppSetupCardView = ({
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-[color:var(--tx)]">{candidate.displayName}</p>
               <p className="mt-0.5 line-clamp-2 text-xs leading-4 text-[color:var(--tx3)]">{candidate.shortDescription}</p>
+              {/* This card is where the decision to connect is made, so it says how far
+                  Nessie vouches for the app; an unreviewed one says what that means. An
+                  API older than this bundle sends no trust, and then nothing is claimed. */}
+              {candidate.trust ? (
+                <div className="mt-1.5" data-testid="app-setup-trust">
+                  <AppTrustBadge describe={candidate.trust !== 'notReviewed'} state={candidate.trust} />
+                  {candidate.trust === 'notReviewed' ? (
+                    <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx3)]">
+                      {appTrustBadge('notReviewed').description}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
               <p className="mt-1 text-[11px] text-[color:var(--tx3)]">
                 {candidate.authMethod === 'oauth2' ? t('child.appSetup.oauth') : candidate.authMethod === 'none' ? t('child.appSetup.noAuth') : t('child.appSetup.apiKey')}
                 {candidate.capabilityCount === null ? '' : ` · ${t('child.appSetup.capabilities', { count: candidate.capabilityCount })}`}
@@ -233,6 +255,17 @@ export const AppSetupCardView = ({
           </div>
         ))}
       </div>
+      {otherApps.length > 0 && !showOtherApps ? (
+        <button
+          className="mt-2 text-[color:var(--accent)] hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)]"
+          data-testid="app-setup-other-apps"
+          onClick={(event) => { event.stopPropagation(); setShowOtherApps(true) }}
+          type="button"
+        >
+          {/* A button inherits the body font, so the smaller size sits on the label. */}
+          <span className="text-xs font-semibold">{t('child.appSetup.otherApps')}</span>
+        </button>
+      ) : null}
       {/* What the app needs from the person comes after the app it is for. */}
       {card.status === 'needs_client' && card.redirectUri ? <AppSetupRedirectUri value={card.redirectUri} /> : null}
       {card.status === 'needs_client' && onClient ? (

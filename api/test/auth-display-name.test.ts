@@ -50,6 +50,8 @@ const makePrisma = () => {
     projectMember: { findMany: async () => [] },
     teamMember: { findMany: async () => [] },
     team: { findMany: async () => [] },
+    // The team interface read; nothing stored means every team is work.
+    scopedSetting: { findMany: async () => [] },
     user: {
       update: async ({ data, where }: { data: { displayName: string }; where: { id: string } }) => {
         updates.push({ displayName: data.displayName, id: where.id })

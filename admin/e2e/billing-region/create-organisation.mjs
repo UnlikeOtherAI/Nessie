@@ -132,7 +132,7 @@ try {
           : (url) => /^\/channels\/[^/]+$/u.test(url.pathname))
         await page.getByRole('button', { name: 'Switch team', exact: true }).filter({ visible: true }).click()
         await page.getByRole('menu', { name: 'Teams', exact: true })
-          .getByRole('button', { name: 'Add team', exact: true }).click()
+          .getByRole('button', { name: 'Add a team or a family', exact: true }).click()
         const dialog = page.getByRole('dialog', { name: 'Create an organisation' })
         await dialog.getByPlaceholder('e.g. Acme Ltd').fill('Acme Europe')
         const europe = dialog.getByRole('radio', { name: 'Europe · EUR' })

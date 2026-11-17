@@ -18,7 +18,11 @@ const groups = { browser: 'Browser', 'navigate-nessie': 'Product guidance', clie
   'sales-director-prospecting': 'Product guidance', 'sales-director-tenders': 'Product guidance',
   'sales-director-enquiries': 'Product guidance', 'sales-director-growth': 'Product guidance',
   'sales-director-ongoing': 'Product guidance', 'sales-director-situations': 'Product guidance',
-  'sales-director-trades': 'Product guidance' }
+  'sales-director-trades': 'Product guidance',
+  'maths-tutor': 'Product guidance', 'languages-tutor': 'Product guidance',
+  'science-tutor': 'Product guidance', 'history-tutor': 'Product guidance', 'study-coach': 'Product guidance',
+  'meals-and-shopping': 'Product guidance', 'calendar-keeper': 'Product guidance',
+  'household-paperwork': 'Product guidance' }
 const validPath = (path) => path && !/[\\\u0000-\u001f:%?#]/u.test(path)
   && !path.startsWith('/') && path.split('/').every((part) => part && part !== '..' && part !== '.')
 
