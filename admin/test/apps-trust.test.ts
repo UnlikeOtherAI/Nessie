@@ -90,6 +90,25 @@ test('what Nessie has not checked is one word, whoever published it', () => {
   assert.equal(appTrustState(facts({ trustLevel: 'nessie', classification: 'public_unverified' })), 'notReviewed')
 })
 
+test('Nessie\'s manifest decides its rows: a vendor connector it reviewed, everything else made by Nessie', () => {
+  assert.equal(appTrustState(facts({ nessieApp: 'connector', trustLevel: 'verified' })), 'reviewed')
+  for (const nessieApp of ['api', 'builtin', 'first_party', 'product'] as const) {
+    assert.equal(appTrustState(facts({ nessieApp, trustLevel: 'nessie' })), 'made', nessieApp)
+  }
+  // A curator's classification does not override the manifest, and blocked still wins.
+  assert.equal(appTrustState(facts({ nessieApp: 'connector', classification: 'public_unverified' })), 'reviewed')
+  assert.equal(appTrustState(facts({ nessieApp: 'connector', trustLevel: 'blocked' })), 'blocked')
+  // The review checked the vendor's listing and sign-in, not a live account, and the chip says so.
+  assert.equal(appTrustOrigin({ distribution: 'remote', nessieApp: 'connector' }), 'nessieConnector')
+  assert.equal(appTrustOrigin({ distribution: 'builtin', nessieApp: 'builtin' }), 'builtIn')
+  assert.equal(appTrustOrigin({ distribution: 'remote', nessieApp: 'api' }), 'catalogue')
+  const listed = appTrustBadge('reviewed', 'nessieConnector')
+  assert.equal(listed.label, 'Reviewed by Nessie')
+  assert.equal(listed.description,
+    'Nessie checked that the vendor publishes this connector and how you sign in. Nessie hasn’t tried it with a real account.')
+  assert.equal(appTrustBadge('reviewed', 'catalogue').description, 'Nessie checked this version of the app.')
+})
+
 test('a Nessie catalogue app is judged by its own approval and authorship flags', () => {
   const catalogue = facts({ appSource: 'nessie_catalog', classification: 'checked' })
   assert.equal(appTrustState(catalogue), 'notReviewed')

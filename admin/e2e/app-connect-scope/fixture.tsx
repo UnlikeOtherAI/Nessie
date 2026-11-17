@@ -11,6 +11,7 @@ import { ApiClientError, ApiClientProvider } from '@nessie/client-core'
 import type { ApiClient } from '@nessie/client-core'
 import { BrowserRouter } from 'react-router-dom'
 import { requestUrl } from '../support/request-url'
+import { nessieAppsPage } from './nessie-apps-fixture'
 
 import { AppAgentAccessList } from '../../src/components/features/apps/AppAgentAccessList'
 import { IntegrationsShelf } from '../../src/components/features/apps/IntegrationsShelf'
@@ -155,9 +156,10 @@ const connectorApp: AppDetailRecord = {
   capabilities: { tools: connectorTools }, toolCount: connectorTools.length,
   ...fixtureConnectors[connector], connectionFields: [...fixtureConnectors[connector].connectionFields],
   longDescription: null, name: connector, slug: connector, state: 'available',
-  // A catalogue remote is the vendor's server, not Nessie's own.
+  // A customer-address remote is the vendor's server, listed by Nessie's manifest as a connector it reviewed.
   ...(remoteAddress
-    ? { trustLevel: 'community' as const, madeByNessie: false, vendor: fixtureConnectors[connector].displayName }
+    ? { trustLevel: 'verified' as const, madeByNessie: false, nessieApp: 'connector' as const,
+      vendor: fixtureConnectors[connector].displayName }
     : { trustLevel: 'nessie' as const, madeByNessie: true }),
 }
 
@@ -169,7 +171,7 @@ const connectorCard: AppSetupCardPresenter = {
     shortDescription: remoteAddress ? 'Resolve IT incidents and automate service workflows.'
       : 'Read permitted business records.',
     connectionFields: connectorApp.connectionFields,
-    ...(remoteAddress ? { fieldsBeforeConnect: true as const, trustLevel: 'community' as const, trust: 'notReviewed' as const }
+    ...(remoteAddress ? { fieldsBeforeConnect: true as const, trustLevel: 'verified' as const, trust: 'reviewed' as const }
       : { trustLevel: 'nessie' as const, trust: 'made' as const }),
   }],
   detail: null, expiresAt: '2026-11-17T00:00:00.000Z', failureCode: null,
@@ -210,24 +212,6 @@ const builtinCard: AppSetupCardPresenter = {
   }],
 }
 
-// `?view=shelf`: the store's answer to Verified by Nessie's own group — apps
-// Nessie made with no Integrations card, as `GET /api/apps?vouched=true` sends them.
-const vouchedApp = (index: number, slug: string, displayName: string, shortDescription: string,
-  primaryCategory: AppSummaryRecord['primaryCategory']): AppSummaryRecord => ({
-  ...app, appSource: 'nessie', authMethod: 'api_key', classification: 'nessie_made', displayName,
-  id: `15151515-1515-4151-8151-${String(index).padStart(12, '0')}`, name: slug, primaryCategory,
-  shortDescription, slug, trustLevel: 'nessie', vendor: displayName,
-})
-const vouchedApps: AppListResponse = {
-  apps: [
-    vouchedApp(1, 'brave-search', 'Brave Search', 'Search the web and news with your own Brave key.', 'ai_search'),
-    vouchedApp(2, 'deepcrm', 'DeepCRM', 'Your team’s contacts, companies and deals.', 'crm_sales'),
-    vouchedApp(3, 'discord', 'Discord', 'Read and post in your Discord servers with a bot token.', 'communication'),
-    vouchedApp(4, 'xero', 'Xero', 'Invoices, bills and contacts from your Xero organisation.', 'finance'),
-  ],
-  categories: [], featured: [], installedCount: 0, totalCount: 4,
-}
-
 const calls: Array<{ body: unknown; path: string }> = []
 let secretSaved = false
 const policyCalls: string[] = []
@@ -245,9 +229,10 @@ declare global {
 const apiClient = {
   delete: async () => undefined,
   get: async (path: string) => {
-    if (path === '/api/apps?vouched=true') {
+    const nessieApps = nessieAppsPage(path)
+    if (nessieApps) {
       calls.push({ body: null, path })
-      return vouchedApps
+      return nessieApps
     }
     if (path === `/api/agent-app-connection-requests/${app.id}`) {
       calls.push({ body: null, path })
