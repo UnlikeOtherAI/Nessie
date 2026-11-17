@@ -13,7 +13,7 @@ import {
   SupervisedMemoryListSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { readMemberSupervision, writeMemberSupervision } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, readMemberSupervision, writeMemberSupervision } from '@nessie/team-admin'
 
 import type { SessionTokenClaims } from '../src/auth/session.js'
 import { registerMemberSupervisionRoutes } from '../src/routes/member-supervision.js'
@@ -33,10 +33,12 @@ import { cleanSupervision, seedSupervision, type SupervisionFixture } from './me
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
+const personDisplays = createLivePersonDisplayResolver()
+
 const appAs = (prisma: PrismaClient, actor: AuthorizedActionContext) => {
   const app = Fastify()
   registerMemberSupervisionRoutes(app, {
-    prisma, requireActorContext: () => actor, uoaAssuranceResolver: undefined,
+    prisma, requireActorContext: () => actor, uoaAssuranceResolver: undefined, personDisplays,
   } as never)
   return app
 }
@@ -114,7 +116,7 @@ databaseTest('supervision: marking, reading and every refusal', async (t) => {
 
   await t.test('the team admin reads the conversations with agents, and no people-only room', async () => {
     const response = await call(prisma, actors.admin, 'GET', conversationsOf(users.child))
-    assert.equal(response.status, 200)
+    assert.equal(response.status, 200, JSON.stringify(response.body))
     const list = SupervisedConversationListSchema.parse(response.body.data)
     const threads = new Set(list.items.map((item) => item.threadId))
     assert.ok(threads.has(rooms.childWithAgent.threadId))
@@ -133,7 +135,7 @@ databaseTest('supervision: marking, reading and every refusal', async (t) => {
 
   await t.test('a room that gained an agent is readable only from that moment', async () => {
     const messages = await call(prisma, actors.admin, 'GET', messagesOf(users.child, rooms.lateAgent.threadId))
-    assert.equal(messages.status, 200)
+    assert.equal(messages.status, 200, JSON.stringify(messages.body))
     const contents = (messages.body.data as Array<{ content: string }>).map((message) => message.content)
     assert.deepEqual(contents, [`after-the-agent-${fixture.short}`])
   })

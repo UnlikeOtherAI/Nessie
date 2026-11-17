@@ -11,7 +11,7 @@ import type { ThreadMessageRecord } from '../../lib/api-client'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useMutation } from '../../providers/useContentMutation'
-import { flattenThreadMessagePages, type ThreadMessagePage } from '../threads/queries'
+import { flattenThreadMessagePages, type ThreadMessagePage, type ThreadMessagePages } from '../threads/queries'
 import { supervisionKeys } from './keys'
 
 /**
@@ -63,7 +63,7 @@ export const useSupervisedConversations = (userId: string, enabled = true) => {
 export const useSupervisedConversationMessages = (userId: string, threadId: string | null) => {
   const api = useApiClient()
   const teamId = useSessionTeamId()
-  const query = useInfiniteQuery({
+  const query = useInfiniteQuery<ThreadMessagePage, Error, ThreadMessagePages, readonly unknown[], string | undefined>({
     enabled: Boolean(teamId && threadId),
     queryKey: supervisionKeys.messages(teamId, userId, threadId ?? ''),
     initialPageParam: undefined as string | undefined,

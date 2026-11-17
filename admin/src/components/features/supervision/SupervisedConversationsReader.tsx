@@ -114,7 +114,7 @@ const Memories = ({ member }: { member: SupervisedMember }) => {
 }
 
 export const SupervisedConversationsReader = ({ member }: { member: SupervisedMember }) => {
-  const { copy, language } = useSupervisionCopy()
+  const { copy, language, ready } = useSupervisionCopy()
   const { token } = useAuthSession()
   const conversations = useSupervisedConversations(member.userId)
   const [selection, setSelection] = useState<Selection>(null)
@@ -133,6 +133,7 @@ export const SupervisedConversationsReader = ({ member }: { member: SupervisedMe
     dateLabel(item.lastMessageAt, language),
   ].join(' · ')
 
+  if (!ready) return null
   return (
     <div className="flex h-full min-h-0 flex-col gap-3" data-testid="supervised-reader">
       <Notice data-testid="supervised-reader-read-only" tone="info">
