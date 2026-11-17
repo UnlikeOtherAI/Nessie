@@ -29,7 +29,9 @@ export type AgentSurfacePolicy = z.infer<typeof AgentSurfacePolicySchema>
 // Spend/iteration caps are a separate concern: `Agent.runLimits` (explicit,
 // optional) and the deployment backstop.
 // See docs/plans/2026-08-05-run-budgets-context-and-research-routing.md.
-export const AgentEffortSchema = z.enum(['none', 'low', 'medium', 'high', 'xhigh', 'max'])
+/** Least to most thinking; the order is what `isEffortAbove` and Quick thinking read. */
+export const AGENT_EFFORTS = ['none', 'low', 'medium', 'high', 'xhigh', 'max'] as const
+export const AgentEffortSchema = z.enum(AGENT_EFFORTS)
 export type AgentEffort = z.infer<typeof AgentEffortSchema>
 
 export const DEFAULT_AGENT_EFFORT: AgentEffort = 'medium'
