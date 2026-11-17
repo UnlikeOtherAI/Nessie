@@ -21,6 +21,7 @@ PostgreSQL, route and Infisical adapter regressions; export `TZ=UTC` and the
 standard hosted encryption fixture inputs. Registration does not claim it passed.
 
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
+Microsoft 365 capabilities, tools, Teams call links and the local headless `test:e2e:microsoft-permissions` journey: [Microsoft 365](../standards/microsoft-365.md#verification).
 
 T3 sessions: [contracts, source preparation, request privacy and PostgreSQL mapping](focused-gates/t3-sessions.md).
 T13 answer and canonical-vault source: [scoped qualification and current blockers](secret-session-answers.md).
@@ -35,6 +36,7 @@ Shared UOA team archive: [authority, source withdrawal and signed-out recovery c
 - Sentry issue triage: [signed intake, grouped tickets and local browser journey](../standards/sentry-issue-triage.md#verification).
 - Error reporting: [focused SDK tests and local browser journey](../standards/error-reporting.md#verification).
 - Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
+Microsoft 365 capabilities, tools, Teams call links and the local headless `test:e2e:microsoft-permissions` journey: [Microsoft 365](../standards/microsoft-365.md#verification).
   `pnpm exec turbo run test:logical-tools --filter=@nessie/executor-manage`
   checks the server registry against the public protocol after a pin update,
   including operations that require server authority before they can be offered.
