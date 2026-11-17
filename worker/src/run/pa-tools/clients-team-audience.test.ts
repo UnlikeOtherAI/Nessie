@@ -147,7 +147,8 @@ test('a run in a public room as a team-readable agent may prepare; a closed room
   await assertOutboxSourcesShareable(open.context, 'clients_message_prepare', {})
   // Both questions are bounded by the run's organisation and team; the agent one is the canonical predicate.
   assert.deepEqual(open.channelQueries.map((query) => query.where), [{ id: { in: ['sales-room'] },
-    organizationId: ORG, deletedAt: null, visibility: 'public', AND: [channelInTeamWhere(TEAM)] }])
+    organizationId: ORG, deletedAt: null, type: 'standard', systemChannelType: null, dashboardId: null,
+    visibility: 'public', AND: [channelInTeamWhere(TEAM)] }])
   assert.deepEqual(open.agentQueries.map((query) => query.where), [{ AND: [
     buildTeamReadableAgentWhere({ organizationId: ORG, teamId: TEAM }), { id: { in: [AGENT] } }] }])
 

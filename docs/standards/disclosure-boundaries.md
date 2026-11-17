@@ -874,7 +874,7 @@ Facts not restated there:
   and only the exact-request permit
   releases a private conversation's own scope, never the others
   ([Outbox source admission](clients-outbox.md#agent-tools)). What every
-  member of the team may read is implied: a public project, a public channel
+  member of the team may read is implied: a public project, an ordinary public channel
   and a team-readable agent. A run carries its own room and its own agent as
   sources before it reads anything, so without this no run in a project's
   public channel could prepare a message. A document keeps the sources of the
