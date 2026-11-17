@@ -620,6 +620,7 @@
       "capabilities": "{{count}} capacidades",
       "starting": "Iniciando sesión…",
       "connect": "Conectar {{name}}",
+      "connectsOnItsPage": "Abre su página en Nessie, donde la conectas.",
       "popupBlocked": "El navegador bloqueó la ventana de inicio de sesión. Ábrela directamente.",
       "openSignIn": "Abrir inicio de sesión ↗",
       "manageAccess": "Gestionar acceso a aplicaciones",

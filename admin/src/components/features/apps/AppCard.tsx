@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { AppSummaryRecord } from '@nessie/schemas'
 import { Link } from 'react-router-dom'
 import { prewarmRowHandlers, usePrewarm } from '../../../navigation/prewarm'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { HoverHint } from '../../primitives/HoverHint'
 import { Pill } from '../../primitives/Pill'
 import { AppConnectDialog } from './AppConnectDialog'
@@ -16,8 +17,8 @@ import {
   appCardStatus,
   appCardTestId,
   appCategoryLabel,
-  appDetailHref,
   appKindPill,
+  appOpenHref,
   type AppCardStatusTone,
 } from './app-card-presentation'
 import { appTrustState, showsTrustBadgeOnCard } from './app-trust'
@@ -121,6 +122,8 @@ const AppCardStatusIndicator = ({
 export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }: AppCardProps) => {
   const [connectOpen, setConnectOpen] = useState(false)
   const prewarm = usePrewarm()
+  const openRoute = useOpenRoute()
+  const openHref = appOpenHref(app)
   const status = appCardStatus(app)
   const action = appCardAction(app)
   const kindPill = appKindPill(app)
@@ -157,8 +160,8 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
           <Link
             className={CATALOGUE_CARD_LINK_CLASS}
             data-testid="app-card-open"
-            to={appDetailHref(app)}
-            {...prewarmRowHandlers(prewarm, appDetailHref(app))}
+            to={openHref}
+            {...prewarmRowHandlers(prewarm, openHref)}
           >
             <CatalogueHighlight query={query} text={app.displayName} />
           </Link>
@@ -233,6 +236,16 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
             className={`${ACTION_TONE[action.tone]} relative z-10`}
             data-testid="app-card-action"
             onClick={() => setConnectOpen(true)}
+            type="button"
+          >
+            {action.label}
+          </button>
+        ) : action.kind === 'open' ? (
+          // A built-in app connects on its connector's Integrations page.
+          <button
+            className={`${ACTION_TONE[action.tone]} relative z-10`}
+            data-testid="app-card-action"
+            onClick={() => { void openRoute(action.href) }}
             type="button"
           >
             {action.label}

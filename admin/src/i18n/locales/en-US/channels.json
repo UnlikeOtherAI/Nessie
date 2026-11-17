@@ -620,6 +620,7 @@
       "capabilities": "{{count}} capabilities",
       "starting": "Starting sign-in…",
       "connect": "Connect {{name}}",
+      "connectsOnItsPage": "Opens its page in Nessie, where you connect it.",
       "popupBlocked": "Your browser blocked the sign-in window. Open the sign-in directly instead.",
       "openSignIn": "Open sign-in ↗",
       "manageAccess": "Manage app access",

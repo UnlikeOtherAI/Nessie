@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { CatalogClassificationSchema } from './catalog-content-review.js'
 
+import { IntegrationPathSchema } from './integration-pages.js'
 import { McpServerScopeTypeSchema } from './mcp.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
@@ -225,6 +226,12 @@ export const AppSummaryRecordSchema = z.object({
   // holds, so the number on the card is the number the detail view lists.
   connectionCount: z.number().int().nonnegative(),
   state: AppCardStateSchema,
+  /**
+   * Where a built-in app connects: the Integrations page of the Nessie
+   * connector it lists, as a Nessie-relative path. Null for every other app.
+   * Optional so a bundle meets an older server without failing.
+   */
+  integrationPath: IntegrationPathSchema.nullable().optional(),
 })
 export type AppSummaryRecord = z.infer<typeof AppSummaryRecordSchema>
 

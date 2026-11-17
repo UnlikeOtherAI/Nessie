@@ -1,6 +1,6 @@
 import type { McpTransportConfig } from '@nessie/schemas'
 
-type RemoteMcpTransport = Exclude<McpTransportConfig, { transport: 'stdio' | 'first_party' }>
+type RemoteMcpTransport = Exclude<McpTransportConfig, { transport: 'stdio' | 'first_party' | 'builtin' }>
 
 /**
  * Only a dialled remote server receives signed request identity. A
@@ -12,6 +12,9 @@ const remoteTransport = (transport: McpTransportConfig): RemoteMcpTransport => {
   }
   if (transport.transport === 'first_party') {
     throw new Error('Signed MCP request identity is unavailable for first-party transports.')
+  }
+  if (transport.transport === 'builtin') {
+    throw new Error('Signed MCP request identity is unavailable for built-in apps.')
   }
   return transport
 }

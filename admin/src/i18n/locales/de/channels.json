@@ -620,6 +620,7 @@
       "capabilities": "{{count}} Funktionen",
       "starting": "Anmeldung wird gestartet…",
       "connect": "{{name}} verbinden",
+      "connectsOnItsPage": "Öffnet ihre Seite in Nessie, wo du sie verbindest.",
       "popupBlocked": "Dein Browser hat das Anmeldefenster blockiert. Öffne die Anmeldung direkt.",
       "openSignIn": "Anmeldung öffnen ↗",
       "manageAccess": "App-Zugriff verwalten",

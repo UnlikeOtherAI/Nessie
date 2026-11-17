@@ -14,13 +14,10 @@
 
 import type { IntegrationSlug } from '@nessie/schemas'
 
-// The slugs are the one list in `@nessie/schemas` the integration pages answer.
-// The path is spelled here because a component may not import a page module;
-// admin/test/apps-integrations-shelf.test.ts pins it to the pages' own helper.
-export const integrationPath = (slug: IntegrationSlug): string =>
-  slug === 'odoo' || slug === 'google-analytics'
-    ? `/admin/apps/${slug}`
-    : `/admin/apps/integrations/${slug}`
+// The slugs and their paths are the one list in `@nessie/schemas` the
+// integration pages answer; the server names the same path for a built-in
+// app. admin/test/apps-integrations-shelf.test.ts pins it to the pages' helper.
+export { integrationPath } from '@nessie/schemas'
 
 export type Integration = {
   slug: IntegrationSlug

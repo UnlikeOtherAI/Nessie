@@ -48,6 +48,7 @@ export const addDeepWaterIdentityHeaders = async (
   if (
     transport.transport === 'stdio'
     || transport.transport === 'first_party'
+    || transport.transport === 'builtin'
     || !transport.headers?.Authorization
   ) {
     throw new Error('LEDGER_PROXY_TOKEN_UNSET')
