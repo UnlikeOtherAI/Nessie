@@ -7,8 +7,12 @@ Status: plan, 2026-11-17. Built so far:
   bodies, fixed values and listed objects, and fourteen definitions
   ([API apps](../../standards/api-apps.md)).
 - Step 3 for the products the connectors already cover: Gmail, Google
-  Calendar, Google Meet and Outlook Mail are built-in rows beside Xero and
-  Google Analytics; the other twelve built-ins are not listed yet.
+  Calendar, Google Meet, Outlook Mail, Outlook Calendar, Microsoft Teams,
+  OneDrive, SharePoint and Microsoft Excel are built-in rows beside Xero and
+  Google Analytics. The five Microsoft 365 products got their agent tools,
+  permission picker and Teams call links in the same change
+  ([Microsoft 365](../../standards/microsoft-365.md)); the other seven
+  built-ins are not listed yet.
 - Step 4 for the fixed-address connectors: 61 curated in the catalogue
   repository, none approved. The six with a customer's own address wait for
   endpoint templates.

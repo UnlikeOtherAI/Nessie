@@ -82,6 +82,11 @@
       "title": "MCPと接続ツール",
       "summary": "NessieをMCPサーバーに接続し、外部エージェントをペアリングして自分の代理でNessie内の作業を行えるようにします。"
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Microsoft 365 を接続する",
+      "summary": "エージェントがあなたとして Outlook、Teams、OneDrive、SharePoint、Excel を扱えるようにし、何を許可するかを選びます。"
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

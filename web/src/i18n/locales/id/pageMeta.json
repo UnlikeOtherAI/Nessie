@@ -82,6 +82,11 @@
       "title": "MCP dan alat yang terhubung",
       "summary": "Hubungkan Nessie ke server MCP, lalu pasangkan agen eksternal agar dapat bekerja di Nessie atas nama Anda."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Hubungkan Microsoft 365",
+      "summary": "Biarkan agen Anda bekerja atas nama Anda dengan Outlook, Teams, OneDrive, SharePoint, dan Excel, dan pilih apa yang boleh mereka lakukan."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

@@ -800,10 +800,10 @@ when one changes, the same turn updates it, not this section.
   carries no reasoning logic.
   Read [`docs/standards/comms-connector.md`](docs/standards/comms-connector.md)
   before writing code here.
-- **Google scopes, capabilities and send approvals.** A provider scope is a
-  capability in one catalog and every check on it fails closed; an approval
-  over provider content binds the content, not its handle.
-  Read [`docs/standards/google-workspace.md`](docs/standards/google-workspace.md)
+- **Google and Microsoft scopes, capabilities and approvals.** A provider scope
+  is a capability in one catalog and every check on it fails closed; an approval
+  over provider content binds the content, not its handle. Read
+  [Google](docs/standards/google-workspace.md) or [Microsoft 365](docs/standards/microsoft-365.md)
   before writing code here.
 - Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
 - Live coding sessions — the daemon doorbell socket and its wake triggers, `executor.session.changed` to a session's watchers, the owner's `executor_session` alerts and sealed request answers — follow [live sessions](docs/executor-protocol/live-sessions.md).
