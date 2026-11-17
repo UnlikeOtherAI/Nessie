@@ -326,10 +326,15 @@ on 2. Tranche 1 needs the UOA changes agreed first.
 
 ## What was verified in stage 1
 
-- `web/e2e/family.mjs` passes on Maxis (Windows, headless Chrome) at commit
-  `bc2f0ae98a`: landing at 1280 and 390 px with no sideways scroll, nine
-  helpers, the phone menu, sign-up at both widths to the sign-in address with
-  the expected parameters, and the family not-found page.
-- Not run: the web build and prerender, `pnpm lint`, and the API test that
-  lists reserved labels. Translations are missing, so the build of the other
-  languages would fail by design.
+On Maxis (Windows, headless Chrome), at commit `5bd0a2398c` and again after
+the copy change that followed it:
+
+- `web/e2e/family.mjs` passes: landing at 1280 and 390 px with no sideways
+  scroll, nine helpers, the phone menu, sign-up at both widths to
+  `/app/login` with the expected parameters, and the family not-found page.
+- `pnpm --filter @nessie/web typecheck` and `lint` pass.
+
+Not run: the web build and prerender, `pnpm lint` at the root, and the API
+test that lists reserved labels. Translations are missing, so
+`pnpm lint:translations` and the build of the other languages fail by design
+until the copy is agreed.
