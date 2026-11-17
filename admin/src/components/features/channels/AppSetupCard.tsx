@@ -1,7 +1,8 @@
 import { Skeleton } from '../../primitives/Skeleton'
 import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import {
-  ODOO_CATALOG_ID, AppSetupCardSchema, isAppConnectionFailureCode, type AppSetupCardPresenter, type ConnectionFieldValues,
+  ODOO_CATALOG_ID, AppSetupCardSchema, isAppConnectionFailureCode,
+  type AppSetupCardPresenter, type ConnectionFieldValues,
 } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -90,7 +91,8 @@ export const AppSetupCard = ({
   const connect = (catalogEntryId: string, connectionFields?: ConnectionFieldValues) => {
     if (!requestId) return
     setBlockedAuthorizationUrl(null)
-    begin.mutate({ catalogEntryId, requestId, ...(connectionFields ? { connectionFields: { ...connectionFields } } : {}) },
+    begin.mutate({ catalogEntryId, requestId,
+      ...(connectionFields ? { connectionFields: { ...connectionFields } } : {}) },
       { onSuccess: openSignIn })
   }
 
@@ -119,7 +121,10 @@ export const AppSetupCard = ({
         setSecretRefusal(null)
         if (requestId) recoveryAction.mutate({ requestId, action: 'secret', secret,
           ...(connectionFields ? { connectionFields: { ...connectionFields } } : {}) },
-          { onError: (error) => { setSecretFailed(true); setSecretRefusal(error) }, onSettled: () => recoveryAction.reset() })
+          {
+            onError: (error) => { setSecretFailed(true); setSecretRefusal(error) },
+            onSettled: () => recoveryAction.reset(),
+          })
       }}
       secretRefusal={secretRefusal}
       requestId={requestId}

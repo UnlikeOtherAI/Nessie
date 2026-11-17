@@ -100,7 +100,8 @@ export const AppSetupOwnAppForm = ({
       <ConnectionFieldInputs
         appName={appName}
         disabled={pending}
-        errors={Object.fromEntries(Object.entries(fieldErrors).filter((entry): entry is [string, string] => Boolean(entry[1])))}
+        errors={Object.fromEntries(Object.entries(fieldErrors)
+          .filter((entry): entry is [string, string] => Boolean(entry[1])))}
         fields={connectionFields}
         onChange={(key, value) => {
           setFieldErrors((current) => ({ ...current, [key]: undefined }))
