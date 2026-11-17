@@ -30,30 +30,13 @@ type SupervisionWriter = Pick<PrismaClient, '$executeRaw'> | Prisma.TransactionC
 
 export type MemberSupervisionTarget = { organizationId: string; teamId: string; userId: string }
 
-/** The member's entry in this team, or null when the team does not supervise them. */
-export const readMemberSupervision = async (
-  db: SupervisionReader,
-  target: MemberSupervisionTarget,
-): Promise<MemberSupervisionEntry | null> => {
-  const row = await db.scopedSetting.findFirst({
-    where: {
-      organizationId: target.organizationId,
-      scope: 'user',
-      userId: target.userId,
-      key: MEMBER_SUPERVISION_SETTING_KEY,
-    },
-    select: { value: true },
-  })
-  return row ? parseMemberSupervisionEntry(row.value, target.teamId) : null
-}
-
-/** The same read for several people of one team: the ids of those it supervises. */
-export const readSupervisedMemberIds = async (
+/** Each asked-for person's entry in one team; a person the team does not supervise is absent. */
+const readEntries = async (
   db: SupervisionReader,
   input: { organizationId: string; teamId: string; userIds: readonly string[] },
-): Promise<Set<string>> => {
+): Promise<Map<string, MemberSupervisionEntry>> => {
   const userIds = [...new Set(input.userIds)]
-  if (userIds.length === 0) return new Set()
+  if (userIds.length === 0) return new Map()
   const rows = await db.scopedSetting.findMany({
     where: {
       organizationId: input.organizationId,
@@ -63,9 +46,27 @@ export const readSupervisedMemberIds = async (
     },
     select: { userId: true, value: true },
   })
-  return new Set(rows.flatMap((row) =>
-    row.userId && parseMemberSupervisionEntry(row.value, input.teamId) ? [row.userId] : []))
+  const entries = new Map<string, MemberSupervisionEntry>()
+  for (const row of rows) {
+    if (!row.userId || !userIds.includes(row.userId)) continue
+    const entry = parseMemberSupervisionEntry(row.value, input.teamId)
+    if (entry) entries.set(row.userId, entry)
+  }
+  return entries
 }
+
+/** The member's entry in this team, or null when the team does not supervise them. */
+export const readMemberSupervision = async (
+  db: SupervisionReader,
+  target: MemberSupervisionTarget,
+): Promise<MemberSupervisionEntry | null> =>
+  (await readEntries(db, { ...target, userIds: [target.userId] })).get(target.userId) ?? null
+
+/** The same read for several people of one team: the ids of those it supervises. */
+export const readSupervisedMemberIds = async (
+  db: SupervisionReader,
+  input: { organizationId: string; teamId: string; userIds: readonly string[] },
+): Promise<Set<string>> => new Set((await readEntries(db, input)).keys())
 
 export type WriteMemberSupervisionInput = MemberSupervisionTarget & {
   supervised: boolean
