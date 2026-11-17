@@ -1,11 +1,20 @@
 # Supported apps: the 100 services and API-first apps
 
-Status: plan, 2026-11-17. Steps 1 and 2 are built except Google Ads: the API
-app engine, connection fields (Odoo moved onto them), Basic, OAuth and
-credential-in-the-address sign-in, nested bodies, fixed values and listed
-objects, and fourteen definitions ([API apps](../../standards/api-apps.md)).
-Nothing else here is built. The per-service decisions are in
-[services.md](services.md); the list as supplied is [services.json](services.json).
+Status: plan, 2026-11-17. Built so far:
+
+- Steps 1 and 2 except Google Ads: the API app engine, connection fields (Odoo
+  moved onto them), Basic, OAuth and credential-in-the-address sign-in, nested
+  bodies, fixed values and listed objects, and fourteen definitions
+  ([API apps](../../standards/api-apps.md)).
+- Step 3 for the products the connectors already cover: Gmail, Google
+  Calendar, Google Meet and Outlook Mail are built-in rows beside Xero and
+  Google Analytics; the other twelve built-ins are not listed yet.
+- Step 4 for the fixed-address connectors: 61 curated in the catalogue
+  repository, none approved. The six with a customer's own address wait for
+  endpoint templates.
+
+The per-service decisions are in [services.md](services.md); the list as
+supplied is [services.json](services.json).
 
 ## Table of Contents
 
