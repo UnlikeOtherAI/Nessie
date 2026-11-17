@@ -1,0 +1,115 @@
+import type { PrismaClient } from '@prisma/client'
+import type { RunExecuteJobPayload, SupervisionJudgement } from '@nessie/schemas'
+import {
+  openSafeguardingCaseInTransaction,
+  readMemberSupervision,
+  recordSupervisionVerdictInTransaction,
+  type RunSupervisionVerdict,
+  type SupervisedRunRef,
+} from '@nessie/team-admin'
+
+import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
+import { strongerJudgement, type SupervisionReviewInput } from '../supervision-judgement.js'
+import type { RunContext } from './types.js'
+
+/*
+ * One run's supervision judgement (docs/standards/safeguarding-review.md → "The
+ * judgement"). Made only for a run that works for a supervised member
+ * (`RunContext.supervisedMember`), by the run's own completion review: each
+ * review answers it, the most serious answer of the run counts, and the run's
+ * completion records it in its own transaction. A safeguarding answer is not
+ * kept waiting for the end of the run: the case opens the moment the review
+ * gives it, so the conversation is withheld before the reply is published.
+ */
+
+/** How many earlier concerns of the conversation the reviewer is shown. */
+const ALREADY_RAISED_LIMIT = 5
+
+export type RunSupervision = {
+  /** What the review is told about the member and the conversation; read once per run. */
+  reviewInput: () => Promise<SupervisionReviewInput>
+  /** One review's answer: a judgement, or `unparseable` after its repair. */
+  note: (answer: SupervisionJudgement | 'unparseable' | undefined) => Promise<void>
+  /** The run's verdict: its strongest judgement, or a failed check. */
+  verdict: () => RunSupervisionVerdict
+  /** Records the verdict in the caller's transaction. */
+  record: (tx: Parameters<typeof recordSupervisionVerdictInTransaction>[0]) => Promise<void>
+  /**
+   * Records the verdict of a run that failed: what it judged before failing
+   * still counts, and a run that judged nothing is a failed check.
+   */
+  recordFailedRun: () => Promise<void>
+}
+
+export const createRunSupervision = (
+  prisma: PrismaClient,
+  payload: Pick<RunExecuteJobPayload, 'actorContext'>,
+  context: Pick<RunContext, 'channel' | 'run'>,
+): RunSupervision | null => {
+  const memberUserId = effectiveUserIdOfActor(payload.actorContext)
+  if (!memberUserId) return null
+  const ref: SupervisedRunRef = {
+    organizationId: context.channel.organizationId,
+    teamId: resolveRunTeamId({ channel: context.channel, actorContext: payload.actorContext }),
+    threadId: context.run.threadId,
+    channelId: context.channel.id,
+    memberUserId,
+    runId: context.run.id,
+  }
+  const uoaIdentity = payload.actorContext.actionContext.uoaIdentity
+  let input: Promise<SupervisionReviewInput & { ageBandRaw: string | null }> | null = null
+  const load = () => {
+    input ??= (async () => {
+      const [entry, concerns, unchecked] = await Promise.all([
+        readMemberSupervision(prisma, { organizationId: ref.organizationId, teamId: ref.teamId, userId: memberUserId }),
+        prisma.supervisorConcern.findMany({
+          where: { threadId: ref.threadId }, orderBy: { createdAt: 'desc' }, take: ALREADY_RAISED_LIMIT,
+          select: { kind: true, reason: true },
+        }),
+        prisma.supervisionCheckFailure.count({ where: { threadId: ref.threadId, resolvedAt: null } }),
+      ])
+      return {
+        ageBand: entry?.ageBand ?? null,
+        ageBandRaw: entry?.ageBand ?? null,
+        alreadyRaised: concerns.reverse(),
+        uncheckedEarlier: unchecked > 0,
+      }
+    })()
+    return input
+  }
+  let strongest: SupervisionJudgement | null = null
+  let unparseable = false
+  let caseOpened = false
+  const verdict = (failedRun = false): RunSupervisionVerdict => strongest
+    ? { kind: 'judged', judgement: strongest }
+    : { kind: 'failed', reason: failedRun ? 'run_failed' : unparseable ? 'unparseable' : 'not_reviewed' }
+  const recordIn = async (tx: Parameters<typeof recordSupervisionVerdictInTransaction>[0], failedRun: boolean) => {
+    const { ageBandRaw } = await load()
+    await recordSupervisionVerdictInTransaction(tx, {
+      ...ref, ageBand: ageBandRaw, ...(uoaIdentity ? { uoaIdentity } : {}),
+    }, verdict(failedRun))
+  }
+  return {
+    reviewInput: async () => {
+      const { ageBandRaw: _raw, ...facts } = await load()
+      return facts
+    },
+    note: async (answer) => {
+      if (answer === undefined) return
+      if (answer === 'unparseable') {
+        unparseable = true
+        return
+      }
+      strongest = strongerJudgement(strongest, answer)
+      if (answer.outcome !== 'safeguarding_review' || caseOpened) return
+      const { ageBandRaw } = await load()
+      await prisma.$transaction((tx) => openSafeguardingCaseInTransaction(tx, {
+        ...ref, ageBand: ageBandRaw, reason: answer.reason,
+      }))
+      caseOpened = true
+    },
+    verdict: () => verdict(),
+    record: (tx) => recordIn(tx, false),
+    recordFailedRun: () => prisma.$transaction((tx) => recordIn(tx, true)),
+  }
+}

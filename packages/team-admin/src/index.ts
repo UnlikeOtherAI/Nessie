@@ -523,3 +523,6 @@ export * from './task-document-links.js'
 export { providerInputSourceReceiptsAreAuthorized } from './provider-input-source-authority.js'
 
 export * from './uoa.js'
+export * from './supervision-judgements.js'
+export * from './supervisor-concern-delivery.js'
+export * from './safeguarding-review.js'

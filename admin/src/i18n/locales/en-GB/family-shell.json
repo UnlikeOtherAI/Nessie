@@ -48,7 +48,10 @@
       "memoriesHint": "From {{name}}’s chats",
       "memoriesEmpty": "Helpers haven’t remembered anything from {{name}}’s chats yet.",
       "truncated": "Showing the 100 most recent chats.",
-      "back": "Chats"
+      "back": "Chats",
+      "unchecked": "Not checked",
+      "uncheckedHint": "Nessie couldn’t check the latest replies in this chat. Read it yourself.",
+      "alertSettings": "Choose which alerts you get."
     }
   }
 }

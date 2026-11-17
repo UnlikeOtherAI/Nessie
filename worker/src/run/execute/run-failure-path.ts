@@ -106,6 +106,13 @@ export const handleRunFailurePath = async (
       )
     }
   }
+  // A supervised member's run that failed: what it judged still counts, and a
+  // run that judged nothing is a failed check for the next run to catch up.
+  if (context.supervision) {
+    await context.supervision.recordFailedRun().catch((supervisionError: unknown) => {
+      console.error('[worker] failed to record the supervision check of a failed run', context.run.id, supervisionError)
+    })
+  }
   await handleRunExecutionFailure(deps, payload, context, {
     error,
     planContext: input.planContext,

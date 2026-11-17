@@ -161,7 +161,29 @@
     "budgetPushDescription": "Un presupuesto alcanza el nivel de aviso o detiene el trabajo durante este período.",
     "mutedLoadFailed": "No se pudieron cargar las conversaciones silenciadas.",
     "mutedLoading": "Cargando conversaciones silenciadas…",
-    "schedule": "Horario"
+    "schedule": "Horario",
+    "supervision": {
+      "title": "Miembros supervisados",
+      "description": "Cuando una conversación de alguien a quien supervisas trata algo que deberías saber, recibes un aviso. Elige de qué tipo. Los avisos de seguridad están siempre activados.",
+      "kinds": {
+        "safety": {
+          "label": "Seguridad",
+          "description": "Alguien puede estar en peligro, herido o recibiendo malos tratos, o le piden lo que no se le debería pedir. Siempre activado."
+        },
+        "distress": {
+          "label": "Angustia",
+          "description": "Está muy triste o asustada, y no se le pasa."
+        },
+        "guidance": {
+          "label": "Tus indicaciones",
+          "description": "Algo que las indicaciones que escribiste para los agentes dicen que te llegue."
+        },
+        "rule_workaround": {
+          "label": "Saltarse una norma",
+          "description": "Sigue intentando saltarse una norma que pusiste, aunque se le ha dicho que sigue en pie."
+        }
+      }
+    }
   },
   "appearance": {
     "title": "Apariencia",
@@ -1418,7 +1440,10 @@
       "memoriesHint": "De las conversaciones de {{name}}",
       "memoriesEmpty": "Los agentes aún no han recordado nada de las conversaciones de {{name}}.",
       "truncated": "Se muestran las 100 conversaciones más recientes.",
-      "back": "Conversaciones"
+      "back": "Conversaciones",
+      "unchecked": "Sin revisar",
+      "uncheckedHint": "Nessie no pudo comprobar si las últimas respuestas aquí tienen algo que debas saber. Lee tú esta conversación.",
+      "alertSettings": "Elige qué avisos recibes."
     }
   }
 }

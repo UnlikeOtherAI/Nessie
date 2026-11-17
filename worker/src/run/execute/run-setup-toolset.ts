@@ -39,6 +39,7 @@ import { resolveRunMailboxTools } from './agent-mailbox-tools.js'
 import { emailReplyWithheldTools } from './email-trigger-reply-confinement.js'
 import { EMAIL_REPLY_SCOPE_REFUSAL } from './email-trigger-reply-confinement.js'
 import { confinedRunToolsets } from './confined-run-toolsets.js'
+import { createRunSupervision } from './run-supervision.js'
 import { runWorksForSupervisedMember, SUPERVISED_MEMBER_WITHHELD_TOOL_IDS, supervisedMemberMcpToolset }
   from './supervised-run-confinement.js'
 import {
@@ -165,6 +166,8 @@ export const admitRunToolset = async (
     )
   // Kept on the run for the per-call refusal (`runToolConfinement`).
   context.supervisedMember = supervisedMember
+  // Only a supervised member's run is judged (docs/standards/safeguarding-review.md).
+  if (supervisedMember) context.supervision = createRunSupervision(deps.prisma, payload, context) ?? undefined
   const ticketWorkStanding = context.ticketWorkScope?.standing === true
   // Ordinary shared agents may receive project tools only when a real person
   // initiated this project-channel run (or a bounded durable peer request did),

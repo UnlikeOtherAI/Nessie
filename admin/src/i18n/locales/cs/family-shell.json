@@ -50,7 +50,10 @@
       "memoriesHint": "Z chatů s pomocníky",
       "memoriesEmpty": "Pomocníci si z chatů zatím nic nezapamatovali.",
       "truncated": "Zobrazuje se 100 nejnovějších chatů.",
-      "back": "Chaty"
+      "back": "Chaty",
+      "unchecked": "Nezkontrolováno",
+      "uncheckedHint": "Nessie nemohla zkontrolovat poslední odpovědi v tomto chatu. Přečtěte si ho sami.",
+      "alertSettings": "Vyberte, která upozornění chcete dostávat."
     }
   }
 }

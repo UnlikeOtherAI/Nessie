@@ -22,6 +22,17 @@ const describeAlert = (
   locale?: string,
 ): string => {
   const actor = alert.actorDisplayName ?? translate('alertRow.someone')
+  if (alert.kind === 'supervisor_concern') {
+    // The member's name and the judgement's own line, written for the supervisor.
+    const concern = alert.supervisorConcern
+    return concern
+      ? translate('alertRow.supervisorConcern', { name: actor, reason: concern.reason })
+      : translate('alertRow.supervisorConcernUnknown', { name: actor })
+  }
+  if (alert.kind === 'safeguarding_case') {
+    // Names nothing: the case page is where a reviewer reads it.
+    return translate('alertRow.safeguardingCase')
+  }
   if (alert.kind === 'sms_application_decision') {
     const decision = alert.smsApplicationDecision
     return decision

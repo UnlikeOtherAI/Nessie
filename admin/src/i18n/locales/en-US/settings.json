@@ -161,7 +161,29 @@
     "budgetPushDescription": "A budget reaching its warning level, or stopping work, this period.",
     "mutedLoadFailed": "Muted conversations could not be loaded.",
     "mutedLoading": "Loading muted conversations…",
-    "schedule": "Schedule"
+    "schedule": "Schedule",
+    "supervision": {
+      "title": "Supervised members",
+      "description": "When a conversation of someone you supervise turns to something you should know, you get an alert. Choose which kinds. Safety alerts are always on.",
+      "kinds": {
+        "safety": {
+          "label": "Safety",
+          "description": "Someone may be in danger, hurt or treated badly, or is asked for what should not be asked of them. Always on."
+        },
+        "distress": {
+          "label": "Distress",
+          "description": "They are deeply unhappy or frightened, and it is not passing."
+        },
+        "guidance": {
+          "label": "Your guidance",
+          "description": "Something the guidance you wrote for agents says should come to you."
+        },
+        "rule_workaround": {
+          "label": "Getting round a rule",
+          "description": "They keep trying to get round a rule you set, after being told it stands."
+        }
+      }
+    }
   },
   "appearance": {
     "title": "Appearance",
@@ -1418,7 +1440,10 @@
       "memoriesHint": "From {{name}}’s conversations",
       "memoriesEmpty": "Agents haven’t remembered anything from {{name}}’s conversations yet.",
       "truncated": "Showing the 100 most recent conversations.",
-      "back": "Conversations"
+      "back": "Conversations",
+      "unchecked": "Not checked",
+      "uncheckedHint": "Nessie couldn’t check the latest replies here for anything you should know. Read this conversation yourself.",
+      "alertSettings": "Choose which alerts you get."
     }
   }
 }

@@ -141,6 +141,9 @@
       "computerOnly": "{{reason}}: a coding session on {{computer}}",
       "unnamed": "{{reason}}: a coding session",
       "unknown": "A coding session needs your attention"
-    }
+    },
+    "supervisorConcern": "Something to know about {{name}}: {{reason}}",
+    "supervisorConcernUnknown": "Something to know about a conversation of {{name}}",
+    "safeguardingCase": "A safeguarding case is waiting for review"
   }
 }

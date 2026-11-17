@@ -29,6 +29,9 @@ import {
   PlatformSkillsPage,
   ToolFeedbackPage,
   AgentStoreSubmissionPage,
+  SafeguardingCasePage,
+  SafeguardingPage,
+  SupervisedConversationsPage,
   AgentCommunicationPage,
   AgentCommunicationHistoryPage,
   AgentTodoDetailPage,
@@ -382,6 +385,8 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       // Organisation — the organisation's administration.
       { path: '/admin/overview', element: lazyElement(OverviewPage, 'list') },
       { path: '/admin/people', element: lazyElement(PeoplePage, 'list') },
+      // A supervised member's conversations, where a supervisor's alert opens.
+      { path: '/admin/people/:userId/conversations', element: lazyElement(SupervisedConversationsPage, 'detail') },
       { path: '/admin/teams', element: lazyElement(TeamsPage, 'list') },
       { path: '/admin/teams/:teamId', element: lazyElement(TeamPage, 'detail') },
       { path: '/admin/phone-numbers', element: lazyElement(SmsNumbersPage, 'list') },
@@ -429,6 +434,9 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
         path: '/admin/advanced/agent-store-review/:versionId',
         element: lazyElement(AgentStoreSubmissionPage, 'detail', true),
       },
+      // Safeguarding cases: super users who also hold the safeguarding flag.
+      { path: '/admin/advanced/safeguarding', element: lazyElement(SafeguardingPage, 'list', true) },
+      { path: '/admin/advanced/safeguarding/:caseId', element: lazyElement(SafeguardingCasePage, 'detail', true) },
       { path: '/admin/advanced/push', element: lazyElement(PushCredentialsPage, 'list', true) },
       { path: '/admin/advanced/debug', element: lazyElement(SessionDebugPage, 'detail', true) },
 
