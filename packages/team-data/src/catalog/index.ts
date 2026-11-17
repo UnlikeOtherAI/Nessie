@@ -1,7 +1,9 @@
 // Tables and columns: docs/plans/2026-11-17-team-databases/data-and-queries.md.
 // Access lives beside it in `../access.ts` and is exported from here, so the
 // root index stays as F left it.
-export { tableAccess, resolveTableViewerForUser, type TableAccessDecision } from '../access.js'
+export {
+  tableAccess, resolveTableViewerForUser, type ProjectModifierCheck, type TableAccessDecision,
+} from '../access.js'
 export {
   findTable, inTeamDatabase, loadDeletedReadableTable, loadReadableTable, loadTableCatalog, lockedTable,
   readableTables,

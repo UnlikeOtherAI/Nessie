@@ -2,7 +2,6 @@ import type { PrismaClient } from '@prisma/client'
 import { projectInTeamWhere } from '@nessie/db'
 import { projectContentReadLevel } from '@nessie/runtime'
 import { isAdminRole, type TableAccess } from '@nessie/schemas'
-import { canModifyProject } from '@nessie/team-admin'
 
 import type { TableViewer } from './types.js'
 
@@ -35,6 +34,17 @@ export const tableAccess = async (
 type ViewerReader = Pick<PrismaClient, 'organizationMember' | 'project' | 'projectMember'>
 
 /**
+ * `canModifyProject` from `@nessie/team-admin`, handed in by the caller. This
+ * package does not import `@nessie/team-admin`: compiling its whole source
+ * into this package's program exhausts the compiler's bounded heap.
+ */
+export type ProjectModifierCheck = (
+  prisma: ViewerReader,
+  viewer: { organizationId: string; teamId: string; userId: string; isOrganizationAdmin: boolean },
+  projectId: string,
+) => Promise<boolean>
+
+/**
  * A signed-in person's viewer in their selected team. The caller has already
  * admitted the person to `teamId` (the route's tenant). `isOrganizationAdmin`
  * is the session's own answer where it has one (a UOA organisation's role
@@ -43,6 +53,7 @@ type ViewerReader = Pick<PrismaClient, 'organizationMember' | 'project' | 'proje
 export const resolveTableViewerForUser = async (
   prisma: ViewerReader,
   input: { organizationId: string; teamId: string; userId: string; isOrganizationAdmin?: boolean },
+  authority: { canModifyProject: ProjectModifierCheck },
 ): Promise<TableViewer> => {
   const isOrganizationAdmin = input.isOrganizationAdmin ?? isAdminRole((await prisma.organizationMember.findFirst({
     where: { organizationId: input.organizationId, userId: input.userId, deactivatedAt: null },
@@ -71,7 +82,7 @@ export const resolveTableViewerForUser = async (
     organizationId: input.organizationId,
     actor: { kind: 'user', userId: input.userId },
     readsProject,
-    mayWidenProject: (projectId) => canModifyProject(prisma, {
+    mayWidenProject: (projectId) => authority.canModifyProject(prisma, {
       organizationId: input.organizationId, teamId: input.teamId, userId: input.userId, isOrganizationAdmin,
     }, projectId),
   }

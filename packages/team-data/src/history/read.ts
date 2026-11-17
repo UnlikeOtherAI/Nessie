@@ -3,7 +3,7 @@ import {
 } from '@nessie/schemas'
 
 import { selectColumns, selectTables } from '../catalog/bookkeeping.js'
-import { inTeamDatabase } from '../catalog/load.js'
+import { inTeamDatabase, tableFilterOf } from '../catalog/load.js'
 import { notAvailable, pointer, refuse } from '../catalog/refusal.js'
 import { tableAccess } from '../access.js'
 import { quoteTdTable } from '../identifiers.js'
@@ -35,14 +35,14 @@ type ChangeRecord = {
  * be brought back from Recently deleted.
  */
 export const readTableHistory = async (
-  deps: TeamDataDeps, viewer: TableViewer, tableId: string, options: { cursor?: string; limit?: number } = {},
+  deps: TeamDataDeps, viewer: TableViewer, tableKeyOrId: string, options: { cursor?: string; limit?: number } = {},
 ): Promise<{ entries: TableHistoryRecord[]; cursor?: string }> => {
   if (options.cursor !== undefined && !/^[1-9]\d{0,18}$/.test(options.cursor)) {
     throw refuse('invalid_cursor', pointer('cursor'), 'This cursor is not one this history gave. Start again from the top.')
   }
   const limit = Math.max(1, Math.min(options.limit ?? PAGE, 200))
   return inTeamDatabase(deps, viewer, 'read', async ({ client }) => {
-    const table = (await selectTables(client, { by: 'id', id: tableId })).at(0)
+    const table = (await selectTables(client, tableFilterOf(tableKeyOrId))).at(0)
     if (!table || !(await tableAccess(viewer, table)).canRead) throw notAvailable()
     const records = (await client.query<ChangeRecord>(
       `SELECT seq::text AS seq, at, actor, run_id, kind, row_count, detail FROM td.changes

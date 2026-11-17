@@ -7,6 +7,8 @@ A team gets a database of its own: tables with typed columns that people edit
 like a spreadsheet and that people and agents filter, count and query. This
 plan is the contract the builders work from.
 
+## Table of Contents
+
 | Page | What it fixes |
 | --- | --- |
 | This page | What exists, the isolation model and its cost, the decisions, what is reused from AgQL |

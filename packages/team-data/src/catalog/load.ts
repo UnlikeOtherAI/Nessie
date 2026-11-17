@@ -1,6 +1,6 @@
 import { tableAccess, type TableAccessDecision } from '../access.js'
 import type { TableCatalog, TableViewer, TeamDataDeps, TeamDataMode, TeamDbSession } from '../types.js'
-import { lockTableRow, selectColumns, selectTables, type CatalogTable } from './bookkeeping.js'
+import { lockTableRow, selectColumns, selectTables, type CatalogTable, type TableFilter } from './bookkeeping.js'
 import { notAvailable } from './refusal.js'
 
 // Finding one table inside a team database, and running a function in that
@@ -17,13 +17,15 @@ export const inTeamDatabase = <T>(
   deps: TeamDataDeps, viewer: TableViewer, mode: TeamDataMode, fn: (session: TeamDbSession) => Promise<T>,
 ): Promise<T> => deps.teamData.withTeamDatabase(viewer.teamId, mode, fn)
 
+/** How a caller named a table: a UUID is an id, anything else a live key. */
+export const tableFilterOf = (tableKeyOrId: string): TableFilter => UUID.test(tableKeyOrId)
+  ? { by: 'id', id: tableKeyOrId.toLowerCase() } : { by: 'key', key: tableKeyOrId }
+
 /** A table by id or by key, live unless `deleted` is asked for; `not_available` when there is none. */
 export const findTable = async (
   session: TeamDbSession, tableKeyOrId: string, options: { deleted?: boolean } = {},
 ): Promise<CatalogTable> => {
-  const tables = UUID.test(tableKeyOrId)
-    ? await selectTables(session.client, { by: 'id', id: tableKeyOrId.toLowerCase() })
-    : await selectTables(session.client, { by: 'key', key: tableKeyOrId })
+  const tables = await selectTables(session.client, tableFilterOf(tableKeyOrId))
   const table = tables[0]
   if (!table || (table.deletedAt !== null) !== (options.deleted ?? false)) throw notAvailable()
   return table
