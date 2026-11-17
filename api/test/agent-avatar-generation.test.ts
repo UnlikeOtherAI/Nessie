@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { inferenceTransport } from '@nessie/runtime'
+
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { AGENT_AVATAR_BACKGROUND_COLORS } from '@nessie/schemas'
 import { AgentAvatarGenerationError, generateAgentAvatar } from '@nessie/team-admin'
@@ -17,8 +19,8 @@ const actorContext: AuthorizedActionContext = {
 
 test('generates a gpt-image-2 avatar through Ledger and stores it as an attachment preview', async () => {
   let promptMessages: unknown
-  let promptUsage: unknown
-  let signedUsage: unknown
+  let promptHeaders: Record<string, string> | undefined
+  const signedUsages: Array<Record<string, unknown>> = []
   let imageRequest: { body: Record<string, unknown>; headers: Headers; url: string } | null = null
   let stored: { body: NodeJS.ReadableStream; input: Record<string, unknown> } | null = null
 
@@ -53,7 +55,7 @@ test('generates a gpt-image-2 avatar through Ledger and stores it as an attachme
     },
     ledgerIdentity: {
       requestHeaders: async (usage, options) => {
-        signedUsage = usage
+        signedUsages.push(usage as unknown as Record<string, unknown>)
         assert.equal(options?.requireUoaIdentity, true)
         return {
           'X-Nessie-Context': 'signed-nessie-context',
@@ -61,12 +63,10 @@ test('generates a gpt-image-2 avatar through Ledger and stores it as an attachme
         }
       },
     },
-    modelClient: {
-      chatResult: async (messages, options) => {
-        promptMessages = messages
-        promptUsage = options?.usage
-        return { text: 'A cheerful illustrated release coordinator in a clean cartoon headshot.' }
-      },
+    writePrompt: async (messages, options) => {
+      promptMessages = messages
+      promptHeaders = options.requestHeaders
+      return { text: 'A cheerful illustrated release coordinator in a clean cartoon headshot.' }
     },
   })
 
@@ -92,7 +92,11 @@ test('generates a gpt-image-2 avatar through Ledger and stores it as an attachme
   })
   assert.equal(stored.input.attribution.systemComponent, 'agent-avatar-image')
   assert.equal(stored.input.attribution.agentId, '00000000-0000-4000-8000-000000000005')
-  for (const usage of [promptUsage, signedUsage, stored.input.attribution]) {
+  // Both calls are signed for the requesting person in their team: the prompt
+  // first, then the image.
+  assert.deepEqual(signedUsages.map((usage) => usage.systemComponent), ['agent-avatar-prompt', 'agent-avatar-image'])
+  assert.equal(promptHeaders?.['X-UOA-Delegation'], 'signed-uoa-delegation')
+  for (const usage of [...signedUsages, stored.input.attribution]) {
     const attribution = usage as Record<string, unknown>
     assert.equal(attribution.organizationId, actorContext.tenant.organizationId)
     assert.equal(attribution.teamId, actorContext.tenant.teamId)
@@ -133,13 +137,11 @@ test('a house style other than people draws no human appearance, and Custom carr
       fileService: { store: async () => ({ attachment: { id: '00000000-0000-4000-8000-000000000006' } }) } as never,
       imageRequest: async () => new Response(JSON.stringify({ data: [{ b64_json: 'aW1hZ2U=' }] }), { status: 200 }),
       ledgerIdentity: null,
-      modelClient: {
-        chatResult: async (sent) => {
-          messages = sent as Array<{ content?: unknown }>
-          return { text: 'A cute owl.' }
-        },
-      },
       style,
+      writePrompt: async (sent) => {
+        messages = sent as Array<{ content?: unknown }>
+        return { text: 'A cute owl.' }
+      },
     })
     return { system: String(messages[0]?.content), user: JSON.parse(String(messages[1]?.content)) }
   }
@@ -180,7 +182,7 @@ test('keeps images on OpenAI even when a legacy purpose and another chat provide
       }), { status: 200 })
     },
     ledgerIdentity: null,
-    modelClient: { chatResult: async () => ({ text: 'A cheerful illustrated release coordinator.' }) },
+    writePrompt: async () => ({ text: 'A cheerful illustrated release coordinator.' }),
   })
 
   assert.equal(requestUrl, 'https://ledger.unlikeotherai.com/v1/openai/images/generations')
@@ -196,11 +198,9 @@ test('refuses to generate an avatar when the configured model endpoint is not Le
       config: { apiKey: 'sk-direct-provider-key', baseUrl: 'https://api.openai.com/v1' },
       fileService: { store: async () => ({ attachment: { id: 'unused' } }) } as never,
       ledgerIdentity: null,
-      modelClient: {
-        chatResult: async () => {
-          promptCalled = true
-          return { text: 'should not run' }
-        },
+      writePrompt: async () => {
+        promptCalled = true
+        return { text: 'should not run' }
       },
     }),
     AgentAvatarGenerationError,
@@ -243,7 +243,7 @@ const failingGeneration = (input: {
     ledgerIdentity: {
       requestHeaders: async () => ({ 'X-UOA-Delegation': 'signed-uoa-delegation' }),
     },
-    modelClient: { chatResult: async () => ({ text: 'A portrait prompt.' }) },
+    writePrompt: async () => ({ text: 'A portrait prompt.' }),
   })
 
 test('an HTTP refusal carries the route, the code and Ledger\'s own words', async () => {
@@ -332,13 +332,56 @@ test('the prompt call and the image call are distinguishable in the error text',
     fileService: { store: async () => ({ attachment: { id: 'unused' } }) } as never,
     imageRequest: async () => new Response('{}', { status: 200 }),
     ledgerIdentity: null,
-    modelClient: {
-      chatResult: async () => {
-        throw new Error('model gateway unavailable')
-      },
+    writePrompt: async () => {
+      throw new Error('model gateway unavailable')
     },
   }))
 
   assert.match(message, /avatar prompt could not be generated: model gateway unavailable/)
   assert.equal(message.includes('image generation'), false)
+})
+
+test("the image prompt is written by OpenAI on Ledger's Responses route, whatever the chat provider is", async (t) => {
+  // The deployment's chat default is DeepSeek; when its account ran dry every
+  // portrait failed before OpenAI drew anything. Both calls are OpenAI now.
+  const prompts: Array<{ body: Record<string, unknown>; headers: Headers; url: string }> = []
+  t.mock.method(inferenceTransport, 'fetch', async (url: string, init: RequestInit) => {
+    prompts.push({
+      body: JSON.parse(String(init.body)) as Record<string, unknown>,
+      headers: new Headers(init.headers),
+      url,
+    })
+    return new Response(JSON.stringify({
+      output: [{ content: [{ text: 'A cute release coordinator.', type: 'output_text' }], type: 'message' }],
+      status: 'completed',
+      usage: { input_tokens: 900, output_tokens: 40 },
+    }), { status: 200 })
+  })
+  let imagePrompt: unknown
+
+  await generateAgentAvatar({
+    actorContext,
+    agent: { id: '00000000-0000-4000-8000-000000000005', name: 'Release Shepherd', role: 'deployment coordinator' },
+    config: { apiKey: 'lk_nessie_test', baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek' },
+    fileService: { store: async () => ({ attachment: { id: '00000000-0000-4000-8000-000000000006' } }) } as never,
+    imageRequest: async (_url, init) => {
+      imagePrompt = (JSON.parse(String(init.body)) as { prompt?: unknown }).prompt
+      return new Response(JSON.stringify({ data: [{ b64_json: 'aW1hZ2U=' }] }), { status: 200 })
+    },
+    ledgerIdentity: {
+      requestHeaders: async () => ({ 'X-UOA-Delegation': 'signed-uoa-delegation' }),
+    },
+  })
+
+  assert.equal(prompts.length, 1)
+  assert.equal(prompts[0]?.url, 'https://ledger.unlikeotherai.com/v1/openai/responses')
+  assert.equal(prompts[0]?.body.model, 'gpt-6.1-sol')
+  assert.equal(prompts[0]?.body.store, false)
+  // Room to finish at low effort: a reasoning model given less spent it all thinking.
+  assert.equal(prompts[0]?.body.max_output_tokens, 2_000)
+  assert.equal((prompts[0]?.body.reasoning as { effort?: string } | undefined)?.effort, 'low')
+  assert.match(String(prompts[0]?.body.instructions), /Write one precise prompt for an image-generation model/)
+  assert.equal(prompts[0]?.headers.get('authorization'), 'Bearer lk_nessie_test')
+  assert.equal(prompts[0]?.headers.get('x-uoa-delegation'), 'signed-uoa-delegation')
+  assert.match(String(imagePrompt), /A cute release coordinator\.$/)
 })

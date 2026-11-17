@@ -34,7 +34,7 @@ const fileService = {
   store: async () => ({ attachment: { id: '00000000-0000-4000-8000-0000000000a5' } }),
 } as never
 
-const modelClient = { chatResult: async () => ({ text: 'a portrait prompt' }) }
+const writePrompt = async () => ({ text: 'a portrait prompt' })
 
 const imageRequest = async () =>
   new Response(
@@ -53,7 +53,7 @@ test('a missing paying team is refused before either billed model call', async (
     fileService,
     imageRequest: async () => { billed = true; return imageRequest() },
     ledgerIdentity: null,
-    modelClient: { chatResult: async () => { billed = true; return { text: 'unused' } } },
+    writePrompt: async () => { billed = true; return { text: 'unused' } },
   }), /team_id attribution/)
   assert.equal(billed, false)
 })
@@ -66,7 +66,7 @@ test('generates and returns an avatar for a new agent', async () => {
     fileService,
     imageRequest,
     ledgerIdentity: null,
-    modelClient,
+    writePrompt,
   })
   assert.equal(generated?.avatarAttachmentId, '00000000-0000-4000-8000-0000000000a5')
   assert.match(generated?.avatarBackgroundColor ?? '', /^#/)
@@ -85,7 +85,7 @@ test('an avatar the person already chose is left alone', async () => {
       return new Response('{}', { status: 200 })
     },
     ledgerIdentity: null,
-    modelClient,
+    writePrompt,
   })
   assert.equal(generated, undefined)
   assert.equal(called, false, 'no billed generation for an agent that has a picture')
@@ -100,7 +100,7 @@ test('a failed picture never fails the creation', async () => {
     fileService,
     imageRequest: async () => new Response('nope', { status: 502 }),
     ledgerIdentity: null,
-    modelClient,
+    writePrompt,
     onFailure: (error) => failures.push(error),
   })
   assert.equal(generated, undefined)
@@ -115,13 +115,12 @@ test('an unconfigured deployment reports rather than throws', async () => {
     config,
     fileService: null,
     ledgerIdentity: null,
-    modelClient: null,
     onFailure: (error) => failures.push(error),
   })
   assert.equal(generated, undefined)
   assert.match(
     failures[0] instanceof Error ? failures[0].message : '',
-    /model service is not configured/,
+    /File storage is not configured/,
   )
 })
 
@@ -134,11 +133,9 @@ test('a team’s Custom style reaches the prompt writer as descriptive data', as
     fileService,
     imageRequest,
     ledgerIdentity: null,
-    modelClient: {
-      chatResult: async (messages) => {
-        seen.push(messages)
-        return { text: 'a portrait prompt' }
-      },
+    writePrompt: async (messages) => {
+      seen.push(messages)
+      return { text: 'a portrait prompt' }
     },
     style: { custom: 'photorealistic, natural light', preset: 'custom' },
   })
@@ -166,11 +163,9 @@ test('with no style the writer draws the default house style', async () => {
     fileService,
     imageRequest,
     ledgerIdentity: null,
-    modelClient: {
-      chatResult: async (messages) => {
-        seen.push(messages)
-        return { text: 'a portrait prompt' }
-      },
+    writePrompt: async (messages) => {
+      seen.push(messages)
+      return { text: 'a portrait prompt' }
     },
   })
 
@@ -194,7 +189,7 @@ test('the create seam waits less for the picture than a standalone request does'
       throw new DOMException('The operation was aborted due to timeout', 'TimeoutError')
     },
     ledgerIdentity: null,
-    modelClient,
+    writePrompt,
     onFailure: (error) => failures.push(error),
   })
 
@@ -210,9 +205,10 @@ test('the create seam waits less for the picture than a standalone request does'
 
 // F8: a reasoning model given 500 tokens spent them all thinking, answered
 // nothing, and the person was told only that the prompt "could not be
-// generated". The writer now has room to finish at low effort, and an empty
+// generated". The writer now has room to finish (at low effort, asserted on the
+// Responses body in api/test/agent-avatar-generation.test.ts), and an empty
 // answer says why the model stopped.
-test('the prompt writer gets room to finish, at low effort', async () => {
+test('the prompt writer gets room to finish', async () => {
   const seen: unknown[] = []
   await generateAvatarForNewAgent({
     actorContext,
@@ -221,17 +217,14 @@ test('the prompt writer gets room to finish, at low effort', async () => {
     fileService,
     imageRequest,
     ledgerIdentity: null,
-    modelClient: {
-      chatResult: async (_messages, options) => {
-        seen.push(options)
-        return { finishReason: 'stop', text: 'a portrait prompt' }
-      },
+    writePrompt: async (_messages, options) => {
+      seen.push(options)
+      return { finishReason: 'stop', text: 'a portrait prompt' }
     },
   })
 
-  const options = seen[0] as { maxTokens?: number; reasoningEffort?: string }
-  assert.equal(options.maxTokens, 2_000)
-  assert.equal(options.reasoningEffort, 'low')
+  const options = seen[0] as { maxOutputTokens?: number }
+  assert.equal(options.maxOutputTokens, 2_000)
 })
 
 test('an empty prompt says why the model stopped', async () => {
@@ -247,7 +240,7 @@ test('an empty prompt says why the model stopped', async () => {
       return imageRequest(...args)
     },
     ledgerIdentity: null,
-    modelClient: { chatResult: async () => ({ finishReason: 'length', text: '  ' }) },
+    writePrompt: async () => ({ finishReason: 'length', text: '  ' }),
     onFailure: (error) => failures.push(error),
   })
 
@@ -268,7 +261,7 @@ test('a provider that gives no reason is named as not reporting one', async () =
     fileService,
     imageRequest,
     ledgerIdentity: null,
-    modelClient: { chatResult: async () => ({ text: '' }) },
+    writePrompt: async () => ({ text: '' }),
     onFailure: (error) => failures.push(error),
   })
 
