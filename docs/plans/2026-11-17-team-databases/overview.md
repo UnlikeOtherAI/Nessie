@@ -1,11 +1,13 @@
 # Team databases: Tables
 
-Status: design committed 17 November 2026 on `t3/team-agent-tables`; build
-follows from this plan. Not merged, not deployed.
+Status: being built on `t3/team-agent-tables`, 17 November 2026. Not merged,
+not deployed.
 
 A team gets a database of its own: tables with typed columns that people edit
 like a spreadsheet and that people and agents filter, count and query. This
 plan is the contract the builders work from.
+
+## Table of Contents
 
 | Page | What it fixes |
 | --- | --- |

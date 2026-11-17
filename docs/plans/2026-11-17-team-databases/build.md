@@ -19,6 +19,11 @@ have been merged there.
   run on GitHub as compiler and test runner (`gh run list --branch <branch>`,
   `gh run view <id> --log-failed`). Fix what it reports and push again until
   Lint, Type Check, Build and Test are green for your changes.
+- The repository-rule lints are plain Node scripts that need no install and
+  run in seconds, so run them here before you push: the `node scripts/…mjs`
+  steps of the root `lint` script in `package.json` (release notes, markdown
+  structure, translations, layers, test globs, local state, migrations,
+  navigation surfaces). CI's Lint job stops at the first one that fails.
 - 500 lines a file, strict lint, no fallback that hides a failure, one
   shared function behind a route, a worker tool and an MCP tool.
 - Every identifier in SQL sent to a team database comes from the
