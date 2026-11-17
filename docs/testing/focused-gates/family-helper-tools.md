@@ -72,6 +72,14 @@ the team switched to work for a moment, Clip's Getting started shows the same
 rows in work words. `test:e2e:family-helpers` checks the same shelf as an
 ordinary member, who now sees Add.
 
-Not covered: a real model run that adds an item to a list (no model is
-reachable locally; the mock-LLM harness is not wired to recruits), a real
-Google or Microsoft calendar, and a real shop.
+One helper turn through the real run pipeline, with scripted inference
+(`packages/mock-llm/scenarios/helper-list-add.json`): an agent made from
+Basil's recruit with only its `lists` access, asked in its project's
+conversation, loads `ticket_create` and adds the item for the person.
+
+```sh
+DATABASE_URL=postgresql://… pnpm --filter @nessie/worker exec tsx test-harness/helper-list-smoke.ts
+```
+
+Not covered: a real model choosing to add the item (the words are scripted), a
+real Google or Microsoft calendar, and a real shop.
