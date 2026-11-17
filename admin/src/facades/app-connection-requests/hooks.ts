@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type {
+  ConnectionFieldInput,
   BeginAppConnectionRequestResponse,
   AppSetupCardPresenter,
 } from '@nessie/schemas'
@@ -28,10 +29,11 @@ export const useBeginAppConnectionRequest = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: { catalogEntryId: string; requestId: string }) =>
+    mutationFn: (input: { catalogEntryId: string; requestId: string; connectionFields?: ConnectionFieldInput }) =>
       apiClient.post<BeginAppConnectionRequestResponse>(
         `/api/agent-app-connection-requests/${input.requestId}/begin`,
-        { catalogEntryId: input.catalogEntryId },
+        { catalogEntryId: input.catalogEntryId,
+          ...(input.connectionFields ? { connectionFields: input.connectionFields } : {}) },
       ),
     onSuccess: (_result, input) => {
       void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.card(input.requestId) })
@@ -45,9 +47,13 @@ export const useAppConnectionRecoveryAction = () => {
   const queryClient = useQueryClient()
   return useMutation({
     gcTime: 0,
-    mutationFn: (input: { requestId: string; action: 'resume' | 'secret'; secret?: string }) =>
+    mutationFn: (input: {
+      requestId: string; action: 'resume' | 'secret'; secret?: string; connectionFields?: ConnectionFieldInput
+    }) =>
       apiClient.post(`/api/agent-app-connection-requests/${input.requestId}/${input.action}`,
-        input.action === 'secret' ? { secret: input.secret } : {}),
+        input.action === 'secret' ? {
+          secret: input.secret, ...(input.connectionFields ? { connectionFields: input.connectionFields } : {}),
+        } : {}),
     onSettled: (_result, _error, input) => {
       void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.card(input.requestId) })
     },
@@ -65,10 +71,13 @@ export const useSubmitAppConnectionClient = () => {
   const queryClient = useQueryClient()
   return useMutation({
     gcTime: 0,
-    mutationFn: (input: { clientId: string; clientSecret: string; requestId: string }) =>
+    mutationFn: (input: {
+      clientId: string; clientSecret: string; requestId: string; connectionFields?: ConnectionFieldInput
+    }) =>
       apiClient.post<BeginAppConnectionRequestResponse>(
         `/api/agent-app-connection-requests/${input.requestId}/client`,
-        { clientId: input.clientId, clientSecret: input.clientSecret },
+        { clientId: input.clientId, clientSecret: input.clientSecret,
+          ...(input.connectionFields ? { connectionFields: input.connectionFields } : {}) },
       ),
     // The card says what went wrong beside the form.
     onError: () => undefined,

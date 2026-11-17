@@ -1,21 +1,25 @@
 import type { McpToolDescriptor } from '@nessie/mcp-client'
 import {
+  bodyPathOf,
   operationInputSchema,
   operationJsonSchema,
   type ApiAppDefinition,
   type ApiAppOperation,
 } from '@nessie/api-apps'
-import { FIRST_PARTY_TOOL_EFFECT_META_KEY } from '@nessie/schemas'
+import { FIRST_PARTY_TOOL_EFFECT_META_KEY, fillAddressTemplate } from '@nessie/schemas'
 
+import { openSealedConnection } from '../connection-fields.js'
 import type { FirstPartyCall, FirstPartyToolResult } from '../first-party-providers.js'
-import { readProviderJson } from './first-party-http.js'
+import { readProviderJson, type ProviderCredentialHeader } from './first-party-http.js'
 
 /**
  * The one executor every API app definition runs through
- * (docs/standards/api-apps.md). The address is the definition's base plus its
- * path template, each placeholder filled with an encoded value; the call goes
- * through the shared first-party sender (pinned DNS, no redirect, 30 seconds,
- * 2 MiB), with the credential placed as the definition says.
+ * (docs/standards/api-apps.md). The address is the definition's base — filled
+ * from the connection's sealed fields when it lives at the customer's own
+ * address — plus its path template, each placeholder filled with an encoded
+ * value; the call goes through the shared first-party sender (pinned DNS, no
+ * redirect, 30 seconds, 2 MiB), with the credential placed as the definition
+ * says. An address that carries the credential exists only inside this call.
  */
 
 /** The definition's operations, as the descriptors a probe would have returned. */
@@ -40,15 +44,26 @@ const pathSegment = (value: unknown): string | null => {
   return encodeURIComponent(text)
 }
 
+/** Place a value at a dot path, creating the objects on the way. Paths are disjoint by the schema. */
+const setAtPath = (target: Record<string, unknown>, path: string[], value: unknown): void => {
+  let node = target
+  for (const segment of path.slice(0, -1)) {
+    const next = node[segment]
+    node = (next && typeof next === 'object' ? next : (node[segment] = {})) as Record<string, unknown>
+  }
+  node[path[path.length - 1] ?? ''] = value
+}
+
 export type ApiAppRequest = { url: string; method: ApiAppOperation['method']; body?: Record<string, unknown> }
 
 /**
- * Build one call from already validated arguments. Returns null when a value
- * cannot be placed, and refuses any address whose origin or path is not
- * exactly the one the template describes.
+ * Build one call from already validated arguments and a base already filled
+ * from the connection. Returns null when a value cannot be placed, and refuses
+ * any address whose origin or path is not exactly the one the template
+ * describes.
  */
 export const buildApiAppRequest = (
-  definition: Pick<ApiAppDefinition, 'baseUrl'>,
+  definition: { baseUrl: string },
   operation: ApiAppOperation,
   args: Record<string, unknown>,
 ): ApiAppRequest | null => {
@@ -68,11 +83,52 @@ export const buildApiAppRequest = (
     const value = args[key]
     if (value === undefined) continue
     if (property.in === 'query') url.searchParams.set(key, String(value))
-    if (property.in === 'body') body[key] = value
+    if (property.in === 'body') setAtPath(body, bodyPathOf(key, property), value)
   }
   const hasBody = Object.values(operation.input).some((property) => property.in === 'body')
   return { url: url.toString(), method: operation.method, ...(hasBody ? { body } : {}) }
 }
+
+/** A credential the sender can place: printable, no spaces, bounded. */
+const PRINTABLE = /^[\x21-\x7e]{1,8192}$/
+
+/**
+ * The credential in a path segment. `encodeURIComponent` keeps the token one
+ * segment; a colon is a legal path character (RFC 3986 `pchar`) and stays as
+ * written, because Telegram's tokens contain one.
+ */
+const credentialSegment = (prefix: string, credential: string): string =>
+  `${prefix}${encodeURIComponent(credential).replace(/%3A/gi, ':')}`
+
+type Placement = { url: string; accessToken: string; credentialHeader: ProviderCredentialHeader | null }
+
+/** Where the credential goes for this definition (its base already filled), or null when it cannot be placed safely. */
+const placeCredential = (definition: ApiAppDefinition, url: string, credential: string): Placement | null => {
+  if (!PRINTABLE.test(credential)) return null
+  const auth = definition.auth
+  switch (auth.method) {
+    case 'api_key': return { url, accessToken: credential, credentialHeader: { name: auth.headerName, prefix: auth.valuePrefix } }
+    case 'bearer': case 'oauth2':
+      return { url, accessToken: credential, credentialHeader: { name: 'Authorization', prefix: 'Bearer ' } }
+    case 'basic': {
+      const half = (part: typeof auth.username) => part.from === 'credential' ? credential : part.value
+      if (auth.username.from === 'credential' && credential.includes(':')) return null
+      const pair = Buffer.from(`${half(auth.username)}:${half(auth.password)}`, 'utf8').toString('base64')
+      return { url, accessToken: pair, credentialHeader: { name: 'Authorization', prefix: 'Basic ' } }
+    }
+    case 'path_token': {
+      const target = new URL(url)
+      const base = new URL(definition.baseUrl)
+      const basePath = base.pathname === '/' ? '' : base.pathname
+      if (!target.pathname.startsWith(`${basePath}/`)) return null
+      target.pathname = `${basePath}/${credentialSegment(auth.segmentPrefix, credential)}${target.pathname.slice(basePath.length)}`
+      return { url: target.toString(), accessToken: credential, credentialHeader: null }
+    }
+  }
+}
+
+const RECONNECT = (definition: ApiAppDefinition) =>
+  `This ${definition.name} connection needs its details again. Reconnect ${definition.name}.`
 
 /** Run one operation. Invalid input throws `ZodError`, which `callFirstPartyTool` answers. */
 export const callApiAppTool = async (
@@ -84,17 +140,27 @@ export const callApiAppTool = async (
   const operation = definition.operations.find((candidate) => candidate.name === toolName)
   if (!operation) return { success: false, output: `Unknown ${definition.name} tool.` }
   const args = operationInputSchema(operation).parse(raw ?? {}) as Record<string, unknown>
-  const request = buildApiAppRequest(definition, operation, args)
+  let credential = connection.accessToken
+  let baseUrl = definition.baseUrl
+  if (definition.connectionFields.length) {
+    const opened = openSealedConnection({ fields: definition.connectionFields, addresses: [definition.baseUrl] },
+      connection.accessToken)
+    const filled = opened && fillAddressTemplate(definition.baseUrl, definition.connectionFields, opened.values)
+    if (!opened || !filled) return { success: false, output: RECONNECT(definition) }
+    credential = opened.credential
+    baseUrl = filled
+  }
+  const request = buildApiAppRequest({ baseUrl }, operation, args)
   if (!request) return { success: false, output: 'A value cannot be used in this address. Nothing was sent.' }
+  const placed = placeCredential({ ...definition, baseUrl }, request.url, credential)
+  if (!placed) return { success: false, output: RECONNECT(definition) }
   return readProviderJson({
     provider: definition.name,
-    url: request.url,
+    url: placed.url,
     method: request.method,
     ...(request.body ? { body: request.body } : {}),
-    accessToken: connection.accessToken,
-    credentialHeader: definition.auth.method === 'api_key'
-      ? { name: definition.auth.headerName, prefix: definition.auth.valuePrefix }
-      : { name: 'Authorization', prefix: 'Bearer ' },
+    accessToken: placed.accessToken,
+    credentialHeader: placed.credentialHeader,
     headers: definition.headers,
     ...(connection.http ? { http: connection.http } : {}),
   })

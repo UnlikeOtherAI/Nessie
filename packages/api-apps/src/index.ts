@@ -1,19 +1,20 @@
 import { ApiAppDefinitionSchema, type ApiAppDefinition } from './definition.js'
 import { braveSearch } from './definitions/brave-search.js'
 import { discord } from './definitions/discord.js'
+import { freshdesk } from './definitions/freshdesk.js'
+import { telegram } from './definitions/telegram.js'
+import { zendesk } from './definitions/zendesk.js'
 
 export {
   API_APP_CATEGORIES,
-  ApiAppAuthSchema,
   ApiAppDefinitionSchema,
   ApiAppOperationSchema,
-  ApiAppPropertySchema,
-  type ApiAppAuth,
   type ApiAppDefinition,
   type ApiAppDefinitionInput,
   type ApiAppOperation,
-  type ApiAppProperty,
 } from './definition.js'
+export { ApiAppAuthSchema, credentialHeaderName, type ApiAppAuth } from './auth.js'
+export { ApiAppPropertySchema, bodyPathOf, type ApiAppItem, type ApiAppProperty } from './property.js'
 export { operationInputSchema, operationJsonSchema } from './operation-input.js'
 
 /**
@@ -22,7 +23,7 @@ export { operationInputSchema, operationJsonSchema } from './operation-input.js'
  * every process that imports it, rather than reaching a run.
  */
 export const API_APP_DEFINITIONS: readonly ApiAppDefinition[] = Object.freeze(
-  [braveSearch, discord].map((definition) => Object.freeze(ApiAppDefinitionSchema.parse(definition))),
+  [braveSearch, discord, freshdesk, zendesk, telegram].map((definition) => Object.freeze(ApiAppDefinitionSchema.parse(definition))),
 )
 
 /** The definition a first-party `api` transport names, or null when Nessie ships none by that slug. */

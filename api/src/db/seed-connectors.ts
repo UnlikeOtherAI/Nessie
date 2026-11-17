@@ -51,7 +51,7 @@ type SeedConnector = {
   name: string
   label: string
   description: string
-  authMethod?: 'bearer' | 'none' | 'api_key'
+  authMethod?: 'bearer' | 'none' | 'api_key' | 'basic'
   /** A static OAuth entry; its method is the row's `authMethod`. */
   oauth?: SeedStaticOAuth
   vendor: string
@@ -166,20 +166,30 @@ const SEED_CONNECTORS: SeedConnector[] = [
   },
 ]
 
-/** An API app's row, written from its definition rather than a second copy of the same facts. */
-const apiAppConnector = (definition: ApiAppDefinition): SeedConnector => ({
-  id: definition.catalogId, name: definition.slug, label: definition.name,
-  description: definition.listing.shortDescription, authMethod: definition.auth.method,
-  vendor: definition.vendor, sourceUrl: definition.documentation, apiApp: definition, protocol: 'http',
-})
+/**
+ * An API app's row, written from its definition rather than a second copy of
+ * the same facts. The catalogue's sign-in vocabulary has no credential-in-the-
+ * address method, so a path token is a `bearer` row: a token a person pastes,
+ * which the executor places as the definition says. An OAuth app's addresses
+ * may be templates; `startOAuth` fills them from the connection's fields.
+ */
+const apiAppConnector = (definition: ApiAppDefinition): SeedConnector => {
+  const { auth } = definition
+  return {
+    id: definition.catalogId, name: definition.slug, label: definition.name,
+    description: definition.listing.shortDescription,
+    ...(auth.method === 'oauth2'
+      ? { oauth: { method: 'oauth2' as const, authorizationUrl: auth.authorizationUrl, tokenUrl: auth.tokenUrl,
+        scopes: [...auth.scopes], resourceIndicator: false, clientSource: auth.clientSource } }
+      : { authMethod: auth.method === 'path_token' ? 'bearer' : auth.method }),
+    vendor: definition.vendor, sourceUrl: definition.documentation, apiApp: definition, protocol: 'http',
+  }
+}
 
 const authConfigFor = (connector: SeedConnector): Prisma.InputJsonObject => {
-  if (connector.apiApp) {
-    const { auth } = connector.apiApp
-    return auth.method === 'api_key'
-      ? { method: 'api_key', headerName: auth.headerName, valuePrefix: auth.valuePrefix }
-      : { method: 'bearer' }
-  }
+  const auth = connector.apiApp?.auth
+  if (auth?.method === 'api_key') return { method: 'api_key', headerName: auth.headerName, valuePrefix: auth.valuePrefix }
+  if (auth && auth.method !== 'oauth2') return { method: connector.authMethod ?? 'none' }
   if (connector.authMethod === 'api_key') return { method: 'api_key', headerName: 'Authorization', valuePrefix: 'Bearer ' }
   if (!connector.oauth) return { method: connector.authMethod ?? 'none' }
   // Validated against the catalogue contract so a seeded entry is one every

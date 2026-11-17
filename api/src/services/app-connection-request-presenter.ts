@@ -226,6 +226,7 @@ export const getAppConnectionRequestPresenter = async (
     return {
       ...candidate,
       authMethod: current?.authMethod ?? candidate.authMethod,
+      connectionFields: current?.connectionFields ?? [],
       // An entry this requester can no longer see is vouched for by nobody.
       trust: current ? appTrustState(current) : 'notReviewed' as const,
     }

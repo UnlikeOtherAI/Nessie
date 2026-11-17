@@ -1,6 +1,9 @@
 import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { reconnectAppConnection, resolveCredentialRef, testInstance, writeFirstPartyTenant, type AppConnectContext } from '@nessie/mcp-manage'
+import {
+  admitConnectionFields, connectionFieldSetOf, ConnectionFieldsError, firstPartySourceOf, reconnectAppConnection,
+  resolveCredentialRef, testInstance, writeFirstPartyTenant, type AppConnectContext,
+} from '@nessie/mcp-manage'
 import { AppConnectionRequestActionError, APP_CONNECTION_REQUEST_ACTION_ERROR_CODES } from './app-connection-request-actions.js'
 import { getAppConnectionRequestPresenter, prepareAppConnectionPresenterRead } from './app-connection-request-presenter.js'
 
@@ -10,7 +13,7 @@ const refuse: () => never = () => {
 }
 
 export const submitAppConnectionClient = async (prisma: PrismaClient, context: AppConnectContext,
-  requestId: string, client: { clientId: string; clientSecret: string },
+  requestId: string, client: { clientId: string; clientSecret: string; connectionFields?: Record<string, string> },
 ) => {
   const presenterRead = await prepareAppConnectionPresenterRead(prisma, context.actorContext, requestId)
   const attempt = await prisma.$transaction(async (tx) => {
@@ -22,10 +25,20 @@ export const submitAppConnectionClient = async (prisma: PrismaClient, context: A
     const row = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId } })
     if (!row.mcpInstanceId || !context.oauth.secretStore) refuse()
     const instance = await tx.mcpServerInstance.findFirstOrThrow({ where: { id: row.mcpInstanceId,
-      organizationId: context.actorContext.tenant.organizationId, scopeType: 'user', scopeId: context.actorContext.actor.actorId } })
+      organizationId: context.actorContext.tenant.organizationId, scopeType: 'user', scopeId: context.actorContext.actor.actorId },
+      include: { catalogEntry: { select: { defaultTransportConfig: true } } } })
+    // A client made in one account of an app at the customer's own address
+    // signs in only there, so it is sealed with that account's fields.
+    const fieldSet = connectionFieldSetOf(firstPartySourceOf(instance.catalogEntry.defaultTransportConfig))
+    if (!fieldSet.fields.length && client.connectionFields !== undefined) {
+      throw new ConnectionFieldsError([], 'This app takes no connection details.')
+    }
+    const sealed = JSON.stringify({ clientId: client.clientId, clientSecret: client.clientSecret,
+      ...(fieldSet.fields.length ? { connectionFields: await admitConnectionFields(fieldSet, client.connectionFields,
+        { resolveHost: context.oauth.resolveHost }) } : {}) })
     const oauthClientRef = context.oauth.secretStore.putInTransaction
-      ? await context.oauth.secretStore.putInTransaction(tx, { accessToken: JSON.stringify(client) })
-      : await context.oauth.secretStore.put({ accessToken: JSON.stringify(client) })
+      ? await context.oauth.secretStore.putInTransaction(tx, { accessToken: sealed })
+      : await context.oauth.secretStore.put({ accessToken: sealed })
     await tx.mcpServerInstance.update({ where: { id: instance.id }, data: {
       transportConfig: { ...(instance.transportConfig as Record<string, string>), oauthClientRef },
     } })

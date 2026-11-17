@@ -1,6 +1,6 @@
-import { OdooConnectionConfigSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { connectionFieldSetOf, openSealedConnection } from '../connection-fields.js'
 import type { FirstPartyCall, FirstPartyToolResult } from '../first-party-providers.js'
 import { readProviderJson } from './first-party-http.js'
 import { readTool } from './read-tool.js'
@@ -13,7 +13,6 @@ const domain = z.array(z.union([
   z.enum(['&', '|', '!']),
   z.tuple([identifier, z.enum(['=', '!=', '>', '>=', '<', '<=', 'in', 'not in', 'like', 'ilike', '=like', '=ilike', 'child_of', 'parent_of']), domainValue]),
 ])).max(100)
-const credential = OdooConnectionConfigSchema.extend({ apiKey: z.string().min(1).max(8192) }).strict()
 const modelInput = { model: identifier }
 const searchInput = { ...modelInput, domain: domain.default([]) }
 const inputs = {
@@ -63,9 +62,6 @@ export const ODOO_TOOL_DESCRIPTORS = [
   }, ['model']),
 ]
 
-/** The secure form seals destination and credential as one indivisible connection. */
-export const sealOdooCredential = (apiKey: string, config: unknown): string =>
-  JSON.stringify(credential.parse({ ...OdooConnectionConfigSchema.parse(config), apiKey }))
 
 type OdooRequest = { model: string; method: string; body: Record<string, unknown> }
 const requestFor = (name: string, raw: unknown): OdooRequest | null => {
@@ -110,12 +106,13 @@ export const callOdooTool = async (
   try { request = requestFor(name, raw) }
   catch { return { success: false, output: 'Invalid Odoo tool arguments. Check the tool schema.' } }
   if (!request) return { success: false, output: 'Unknown Odoo tool.' }
-  let sealed: z.infer<typeof credential>
-  try { sealed = credential.parse(JSON.parse(connection.accessToken)) }
-  catch { return { success: false, output: 'This Odoo connection needs its server address and API key. Reconnect Odoo.' } }
+  // The server, database and key are sealed as one connection (`connection-fields.ts`).
+  const sealed = openSealedConnection(connectionFieldSetOf({ provider: 'odoo' }), connection.accessToken)
+  if (!sealed) return { success: false, output: 'This Odoo connection needs its server address and API key. Reconnect Odoo.' }
+  const { baseUrl, database } = sealed.values
   return readProviderJson({
-    provider: 'Odoo', accessToken: sealed.apiKey,
-    url: `${sealed.baseUrl}/json/2/${request.model}/${request.method}`, method: 'POST', body: request.body,
-    headers: sealed.database ? { 'X-Odoo-Database': sealed.database } : {}, http: connection.http,
+    provider: 'Odoo', accessToken: sealed.credential,
+    url: `${baseUrl}/json/2/${request.model}/${request.method}`, method: 'POST', body: request.body,
+    headers: database ? { 'X-Odoo-Database': database } : {}, http: connection.http,
   })
 }
