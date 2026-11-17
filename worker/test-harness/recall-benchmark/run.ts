@@ -6,14 +6,14 @@ import pg from 'pg'
 import { buildCorpus, storeAt } from './corpus.js'
 import { EmbeddingCache, jinaSource, ollamaSource, type EmbeddingSource } from './embeddings.js'
 import { ThoughtsEngine } from './thoughts-engine.js'
-import type { BenchCorpus, BenchMemory, EngineResult, EngineRun } from './types.js'
+import { CLUE_TEXTS, type BenchCorpus, type BenchMemory, type ClueText, type EngineResult, type EngineRun } from './types.js'
 
 /**
  * The memory recall benchmark: does the memory a run needs come back, and how
  * much else comes with it, as the store grows
  * (docs/testing/memory-recall-benchmark.md). Request-only, never CI.
  *
- *   export   write the labelled corpus for both engines
+ *   export   write the labelled corpus for both engines (`--clue-text` picks the buried clues' wording)
  *   embed    embed every memory and question once, into a file beside it
  *   thoughts run Nessie's thought search at each store size
  *   report   score every engine run found and write the report
@@ -46,7 +46,9 @@ export const rememberPassage = (memory: BenchMemory): string =>
 
 const exportCorpus = (): void => {
   mkdirSync(out, { recursive: true })
-  const corpus = buildCorpus(Number(option('filler') ?? 20_000))
+  const clueText = (option('clue-text') ?? 'bearing') as ClueText
+  if (!CLUE_TEXTS.includes(clueText)) throw new Error(`--clue-text is one of ${CLUE_TEXTS.join(', ')}.`)
+  const corpus = buildCorpus(Number(option('filler') ?? 20_000), clueText)
   writeFileSync(resolve(out, 'corpus.json'), JSON.stringify(corpus))
   const near = corpus.filler.filter(memory => memory.near).length
   console.log(`corpus: ${corpus.core.length} labelled memories, ${corpus.filler.length} filler (${near} look-alike), `

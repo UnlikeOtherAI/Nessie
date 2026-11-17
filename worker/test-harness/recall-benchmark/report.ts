@@ -1,9 +1,10 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { cluePool, summariseClues, type CluePool, type ClueSummary } from './clues.js'
 import { storeAt } from './corpus.js'
 import type { EmbeddingCache } from './embeddings.js'
-import { packRuns, summarisePack, type PackSummary } from './pack.js'
+import { BUDGET_TIERS, packRuns, summarisePack, type PackSummary } from './pack.js'
 import { cosineFacts, policySweep, quantile, summarise, type PolicyRow, type RunSummary } from './score.js'
 import { supersedeChecks, type SupersedeCheck } from './supersede.js'
 import type { BenchCorpus, EngineRun } from './types.js'
@@ -34,6 +35,7 @@ type Report = {
   policies: Array<{ engine: string; size: number; rows: PolicyRow[] }>
   packs: Array<{ size: number; store: string; tiers: PackSummary[] }>
   supersede: Array<{ size: number; checks: SupersedeCheck[] }>
+  clues: { runs: ClueSummary[]; pool: CluePool }
 }
 
 export const writeReport = (out: string, corpus: BenchCorpus, cache: EmbeddingCache): void => {
@@ -65,6 +67,9 @@ export const writeReport = (out: string, corpus: BenchCorpus, cache: EmbeddingCa
         ? [{ size, store, tiers: summarisePack(corpus, packRuns(corpus, thoughts, learned)) }] : []
     })),
     supersede: sizes.map(size => ({ size, checks: supersedeChecks(corpus, storeAt(corpus, size), cache) })),
+    // Each engine's own results packed alone, so the block column says what that engine's recall delivered.
+    clues: { pool: cluePool(corpus, cache), runs: runs.map(run => summariseClues(corpus, run,
+      packRuns(corpus, run.engine === 'thoughts' ? run : null, run.engine === 'thoughts' ? null : run))) },
   }
   writeFileSync(resolve(out, 'report.json'), JSON.stringify(report, null, 2))
   writeFileSync(resolve(out, 'report.md'), render(report))
@@ -99,6 +104,14 @@ const render = (report: Report): string => {
   const styles = [...new Set(report.runs.flatMap(run => Object.keys(run.byStyle)))]
   parts.push(table(['Engine', 'Size', ...styles], report.runs.filter(run => run.store === 'raw').map(run =>
     [run.engine, String(run.size), ...styles.map(style => run.byStyle[style] ? pct(run.byStyle[style]!.hit5) : '–')])), '')
+  parts.push('## Buried clues: a standing fact a request should change and never mentions', '',
+    table(['Engine', 'Store', 'Size', 'Fact was filed', 'Right one first', 'In top 5',
+      ...BUDGET_TIERS.map(budget => `In the block at ${budget}`)],
+    report.clues.runs.map(run => [run.engine, run.store, String(run.size), pct(run.filed), pct(run.hit1),
+      pct(run.hit5), ...BUDGET_TIERS.map(budget => pct(run.inBlock[budget] ?? 0))])), '',
+    `Ranked among the ${report.clues.pool.count} filed questions' standing facts alone, with no topical memory `
+      + `competing: the right one first for ${pct(report.clues.pool.first)}, in the top three for `
+      + `${pct(report.clues.pool.topThree)}; median cosine to its question ${num(report.clues.pool.cosineP50, 2)}.`, '')
   parts.push('## Processes that changed', '',
     table(['Engine', 'Store', 'Size', 'Current version in top 5', 'Replaced version kept', 'Replaced version first',
       'History: every version', 'History: any older'],
