@@ -252,6 +252,7 @@
     "intro": "Los agentes aprenden mientras trabajan: cómo te gusta que te traten, los pasos de un trabajo que hicieron bien, datos sobre tu trabajo. <strong>Avanzado</strong> → <strong>Recuerdos</strong> muestra lo que ha aprendido un agente.",
     "items": [
       "<strong>Tuyos</strong> recoge cómo te gusta que te traten y lo que el agente aprendió contigo. <strong>Compartidos con el equipo</strong> recoge lo que guarda para todos.",
+      "Algo que mencionas de pasada sobre ti, como una dieta, las horas en que no estás o un límite de gasto, se recuerda aparte de la tarea por la que preguntabas. Después el agente lo tiene presente cuando preguntas por otra cosa, y solo cuando eres tú quien pregunta.",
       "Elige un recuerdo para ver dónde se aprendió. <strong>Corregir</strong> guarda tu corrección como borrador, y la versión en uso sigue en uso hasta entonces. <strong>Olvidar</strong> lo elimina para todas las personas para las que se guardó.",
       "El interruptor <strong>Guardar recuerdos de este agente</strong> impide que aprenda. Los recuerdos existentes siguen siendo legibles, así que aún puedes olvidarlos.",
       "Cuando le dices a un agente que algo que aprendió ha cambiado, como un proceso nuevo o un valor nuevo, conserva la versión nueva y deja de usar la anterior. Para ver cómo era algo antes, pregunta al agente; puede enumerar las versiones anteriores con las fechas en que cambiaron."

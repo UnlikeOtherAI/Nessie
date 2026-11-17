@@ -252,6 +252,7 @@
     "intro": "Els agents aprenen mentre treballen: com vols que et diguin, els passos d’una feina que van fer bé, fets sobre la teva feina. <strong>Avançat</strong> → <strong>Memòries</strong> mostra el que un agent ha après.",
     "items": [
       "<strong>Teves</strong> conté com t'agrada que et tractin i el que l'agent ha après amb tu. <strong>Compartides amb l'equip</strong> conté el que guarda per a tothom.",
+      "Una cosa que esmentes de passada sobre tu, com ara una dieta, les hores en què no hi ets o un límit de despesa, es recorda a part de la tasca que demanaves. Després l’agent ho té present quan preguntes per una altra cosa, i només quan ets tu qui pregunta.",
       "Tria una memòria per veure on es va aprendre. <strong>Corregeix</strong> desa la teva correcció com a esborrany, i la versió en ús es manté en ús fins llavors. <strong>Oblida</strong> l'elimina per a totes les persones per a qui es guardava.",
       "L'interruptor <strong>Guarda memòries per a aquest agent</strong> atura l'aprenentatge. Les memòries existents continuen sent llegibles, de manera que encara les pots oblidar.",
       "Quan li dius a un agent que una cosa que ha après ha canviat, com ara un procés nou o un valor nou, conserva la versió nova i deixa d’usar la vella. Per veure com era abans, pregunta-li a l’agent; pot llistar les versions anteriors amb les dates en què van canviar."

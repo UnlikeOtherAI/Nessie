@@ -252,6 +252,7 @@
     "intro": "Ajanlar çalışırken öğrenir: sizin nasıl hitap edilmek istediğinizi, iyi yaptıkları bir işin adımlarını, işiniz hakkındaki gerçekleri. <strong>Gelişmiş</strong> → <strong>Hatıralar</strong>, bir ajanın neler öğrendiğini gösterir.",
     "items": [
       "<strong>Sizin</strong> hatıralar, nasıl ele alınmak istediğinizi ve ajanın sizinle birlikte öğrendiklerini tutar. <strong>Ekiple paylaşılan</strong> ise herkes için sakladıklarını tutar.",
+      "Kendiniz hakkında laf arasında söz ettiğiniz bir şey, örneğin bir beslenme biçimi, müsait olmadığınız saatler ya da bir harcama sınırı, sorduğunuz görevden ayrı olarak hatırlanır. Ajan bunu daha sonra başka bir şey sorduğunuzda göz önünde bulundurur ve yalnızca soran siz olduğunuzda.",
       "Bir hatıraya bakarak nerede öğrenildiğini görün. <strong>Düzelt</strong>, düzeltmenizi bir taslak olarak kaydeder; kullanımda olan sürüm, o zamana kadar kullanımda kalır. <strong>Unut</strong>, onun saklandığı herkes için hatırayı kaldırır.",
       "<strong>Bu ajan için hatıraları tut</strong> anahtarı, öğrenmesini durdurur. Mevcut hatıralar okunabilir kalır, böylece onları yine de unutturabilirsiniz.",
       "Bir ajana öğrendiği bir şeyin değiştiğini söylediğinizde, örneğin yeni bir süreç ya da yeni bir değer, yeni sürümü tutar ve eskisini kullanmayı bırakır. Bir şeyin eskiden nasıl olduğunu görmek için ajana sorun; değiştikleri tarihlerle önceki sürümleri listeleyebilir."

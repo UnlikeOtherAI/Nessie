@@ -252,6 +252,7 @@
     "intro": "Agendid õpivad töötades: kuidas sa soovid, et sind kutsutaks, hea töö sammud, faktid sinu töö kohta. <strong>Täpsemalt</strong> → <strong>Mälestused</strong> näitab, mida agent on õppinud.",
     "items": [
       "<strong>Sinu</strong> hoiab seda, kuidas sa soovid, et sinuga käitutaks, ja mida agent on sinuga koos õppinud. <strong>Jagatud meeskonnaga</strong> hoiab seda, mida ta kõigile hoiab.",
+      "Midagi, mida mainid enda kohta möödaminnes, näiteks toitumisviis, tunnid, mil sa ära oled, või kulupiirang, jäetakse meelde eraldi ülesandest, mille kohta küsisid. Agent peab seda seejärel silmas, kui küsid millegi muu kohta, ja ainult siis, kui küsid sina.",
       "Vali mälestus, et näha, kus see õpiti. <strong>Paranda</strong> salvestab sinu parandust mustandina ja kasutusel olev versioon jääb kasutusse kuni selle ajani. <strong>Unusta</strong> eemaldab selle kõigi jaoks, kellele see hoiti.",
       "Lüliti <strong>Hoia selle agendi mälestusi</strong> lõpetab õppimise. Olemasolevad mälestused jäävad loetavaks, nii et saad neid ikka unustada.",
       "Kui ütled agendile, et midagi, mida ta õppis, on muutunud, näiteks uus protsess või uus väärtus, hoiab ta uut versiooni ja lõpetab vana kasutamise. Selleks, et näha, kuidas midagi varem oli, küsi agendilt; ta saab loetleda varasemad versioonid koos muutmise kuupäevadega."

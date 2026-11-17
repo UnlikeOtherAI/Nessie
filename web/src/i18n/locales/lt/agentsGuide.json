@@ -252,6 +252,7 @@
     "intro": "Agentai mokosi dirbdami: kaip norite, kad į jus kreiptųsi, sėkmingai atlikti darbo žingsniai, faktai apie jūsų darbą. <strong>Išplėstinė</strong> → <strong>Atmintis</strong> rodo, ką agentas išmoko.",
     "items": [
       "<strong>Jūsų</strong> apima tai, kaip norite, kad su jumis elgtųsi, ir ką agentas išmoko su jumis. <strong>Bendra su komanda</strong> apima tai, ką jis saugo visiems.",
+      "Tai, ką apie save paminite prabėgomis, pavyzdžiui, mitybą, valandas, kai jūsų nėra, ar išlaidų limitą, įsimenama atskirai nuo užduoties, apie kurią klausėte. Vėliau agentas į tai atsižvelgia, kai klausiate apie ką nors kita, ir tik tada, kai klausiate jūs.",
       "Pasirinkite atmintį, kad pamatytumėte, kur ji įgyta. <strong>Ištaisyti</strong> išsaugo jūsų pataisymą kaip juodraštį, o naudojama versija lieka naudojama tol. <strong>Pamiršti</strong> ją pašalina visiems, kuriems ji buvo saugoma.",
       "Jungiklis <strong>Saugoti atmintį šiam agentui</strong> sustabdo jo mokymąsi. Esamos atminties vis tiek galima perskaityti, todėl ją vis dar galite pamiršti.",
       "Kai pasakote agentui, kad jo išmokta informacija pasikeitė, pavyzdžiui atsirado naujas procesas ar nauja reikšmė, jis išsaugo naują versiją ir nebenaudoja senos. Norėdami sužinoti, kaip kas buvo anksčiau, paklauskite agento; jis gali išvardyti ankstesnes versijas su pakeitimų datomis."

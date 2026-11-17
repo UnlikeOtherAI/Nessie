@@ -252,6 +252,7 @@
     "intro": "Agenter lærer mens de jobber: hvordan du vil bli tiltalt, trinnene i en jobb som gikk godt, fakta om arbeidet ditt. <strong>Avansert</strong> → <strong>Minner</strong> viser det en agent har lært.",
     "items": [
       "<strong>Dine</strong> inneholder hvordan du vil bli behandlet, og det agenten lærte sammen med deg. <strong>Delt med teamet</strong> inneholder det den tar vare på for alle.",
+      "Noe du nevner om deg selv i forbifarten, for eksempel et kosthold, timene du er borte eller en beløpsgrense, huskes atskilt fra oppgaven du spurte om. Agenten har det deretter i tankene når du spør om noe annet, og bare når det er du som spør.",
       "Velg et minne for å se hvor det ble lært. <strong>Korriger</strong> lagrer rettelsen din som et utkast, og versjonen som er i bruk, forblir i bruk til da. <strong>Glem</strong> fjerner det for alle det ble lagret for.",
       "Bryteren <strong>Behold minner for denne agenten</strong> stopper læringen. Eksisterende minner er fortsatt lesbare, så du kan glemme dem.",
       "Når du forteller en agent at noe den har lært har endret seg, som en ny prosess eller en ny verdi, beholder den den nye versjonen og slutter å bruke den gamle. For å se hvordan noe var tidligere, spør du agenten; den kan liste de tidligere versjonene med datoene de ble endret."

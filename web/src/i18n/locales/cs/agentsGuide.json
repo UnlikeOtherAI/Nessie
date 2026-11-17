@@ -252,6 +252,7 @@
     "intro": "Agenti se učí při práci: jak chcete být oslovováni, kroky úkolu, který zvládli dobře, fakta o vaší práci. <strong>Pokročilé</strong> → <strong>Paměť</strong> ukazuje, co se agent naučil.",
     "items": [
       "<strong>Vaše</strong> obsahuje, jak si přejete být brán, a to, co se agent naučil s vámi. <strong>Sdíleno s týmem</strong> obsahuje to, co si agent uchovává pro všechny.",
+      "Co o sobě zmíníte mimochodem, například stravovací omezení, hodiny, kdy nejste k zastižení, nebo limit útraty, si agent zapamatuje zvlášť, odděleně od úkolu, na který jste se ptali. Pak na to myslí, když se ptáte na něco jiného, a jen tehdy, když se ptáte vy.",
       "Vyberte položku paměti a uvidíte, kde se naučila. <strong>Opravit</strong> uloží vaši opravu jako koncept, a dokud se nepoužije, zůstane v platnosti verze, která se používá. <strong>Zapomenout</strong> ji odstraní pro všechny, pro koho byla uchována.",
       "Přepínač <strong>Uchovávat paměti pro tohoto agenta</strong> zastaví jeho učení. Existující paměti zůstanou čitelné, takže je stále můžete zapomenout.",
       "Když agentovi řeknete, že se něco, co se naučil, změnilo, například nový postup nebo nová hodnota, ponechá novou verzi a přestane používat starou. Abyste viděli, jak něco dříve vypadalo, zeptejte se agenta; dokáže vypsat dřívější verze s daty změn."

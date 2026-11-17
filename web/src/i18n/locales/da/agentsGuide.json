@@ -252,6 +252,7 @@
     "intro": "Agenter lærer, mens de arbejder: hvordan du vil tiltales, trinene i et job, de gjorde godt, fakta om dit arbejde. <strong>Avanceret</strong> → <strong>Erindringer</strong> viser, hvad en agent har lært.",
     "items": [
       "<strong>Dine</strong> rummer, hvordan du vil behandles, og hvad agenten lærte sammen med dig. <strong>Delt med teamet</strong> rummer det, den gemmer for alle.",
+      "Noget, du nævner om dig selv i forbifarten, fx en kost, de timer, hvor du er væk, eller en beløbsgrænse, huskes adskilt fra den opgave, du spurgte om. Agenten har det derefter i tankerne, når du spørger om noget andet, og kun når det er dig, der spørger.",
       "Vælg en erindring for at se, hvor den blev lært. <strong>Ret</strong> gemmer din rettelse som et udkast, og versionen i brug forbliver i brug indtil da. <strong>Glem</strong> fjerner den for alle, den blev gemt for.",
       "Kontakten <strong>Gem erindringer for denne agent</strong> stopper, at den lærer. Eksisterende erindringer kan stadig læses, så du kan glemme dem.",
       "Når du fortæller en agent, at noget, den har lært, er ændret, fx en ny proces eller en ny værdi, beholder den den nye version og holder op med at bruge den gamle. For at se, hvordan noget plejede at være, så spørg agenten; den kan liste de tidligere versioner med datoerne for ændringerne."

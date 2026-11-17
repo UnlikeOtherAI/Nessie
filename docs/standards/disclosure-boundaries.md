@@ -88,7 +88,9 @@ read, and rule 4 never applies to it.
    default.
 3. **Raw conversation history is searched on request, not automatically.**
    Automatic recall is the keyed card read plus one indexed query — until the
-   card exists, the one indexed memory query alone. Earlier conversations stay
+   card exists, the one indexed memory query alone — and a keyed read of the
+   asking person's standing facts in the same audiences
+   ([agent memories](agent-memories.md#standing-facts-about-the-person-asking)). Earlier conversations stay
    reachable through `message_search`, `message_history` and `history_lookup`,
    which stamp the run like any other deliberate read.
 

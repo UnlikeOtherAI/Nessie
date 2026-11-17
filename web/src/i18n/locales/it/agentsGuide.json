@@ -252,6 +252,7 @@
     "intro": "Gli agenti imparano lavorando: come preferisci essere chiamato, i passaggi di un lavoro riuscito, i fatti sul tuo lavoro. <strong>Avanzate</strong> → <strong>Memorie</strong> mostra ciò che un agente ha imparato.",
     "items": [
       "<strong>Tue</strong> contiene il modo in cui vuoi essere trattato e ciò che l’agente ha imparato con te. <strong>Condivise con il team</strong> contiene ciò che conserva per tutti.",
+      "Qualcosa che menzioni di sfuggita su di te, come una dieta, le ore in cui non ci sei o un limite di spesa, viene ricordato a parte rispetto all’attività di cui chiedevi. L’agente poi ne tiene conto quando chiedi altro, e solo quando sei tu a chiedere.",
       "Scegli una memoria per vedere da dove è stata appresa. <strong>Correggi</strong> salva la tua correzione come bozza, e la versione in uso resta in uso fino ad allora. <strong>Dimentica</strong> la rimuove per tutti quelli per cui era conservata.",
       "L’interruttore <strong>Conserva le memorie per questo agente</strong> ne blocca l’apprendimento. Le memorie esistenti restano leggibili, così puoi ancora dimenticarle.",
       "Quando dici a un agente che qualcosa che ha appreso è cambiato, come un nuovo processo o un nuovo valore, mantiene la nuova versione e smette di usare la vecchia. Per sapere com’era prima, chiedilo all’agente: può elencare le versioni precedenti con le date in cui sono cambiate."
