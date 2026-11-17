@@ -92,7 +92,7 @@ export const LevelsSection = ({ access, ladder, referenceCredits, residency, tea
     const organisation = accessOf(settings.organisation.levelAccess, tier)
     const name = modelTierName(tier, tiersT)
     return (
-      <div className="flex w-full min-w-0 items-end gap-3 @2xl:w-auto" data-testid={`models-level-access-${tier}`}>
+      <div className="flex w-full min-w-0 items-start gap-3 @2xl:w-auto" data-testid={`models-level-access-${tier}`}>
         {canOrganisation ? (
           <AccessSelect
             ariaLabel={t('levels.access.forOrganisation', { level: name })}
