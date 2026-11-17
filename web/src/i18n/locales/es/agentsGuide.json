@@ -82,7 +82,7 @@
     ]
   },
   "page": {
-    "portrait": "Selecciona el lápiz del retrato de un agente para subir una imagen o generar un retrato adorable con OpenAI. Revísalo antes de guardarlo. La redacción de la descripción y la generación de la imagen se cobran a la organización y al equipo que las solicitan.",
+    "portrait": "Pulsa el lápiz en el retrato de un agente para subir una imagen o dibujar una nueva en el estilo de retrato de tu equipo, o en otro estilo solo para ese retrato. Previsualízala antes de guardar. Un dibujo nuevo se factura al equipo.",
     "title": "La página del agente",
     "intro": "Todo lo relativo a un agente está en su página, en seis pestañas. Quien gestiona el agente edita directamente en ella, y cada cambio se guarda al hacerlo; los demás ven las mismas pestañas en modo de solo lectura.",
     "items": [
@@ -98,6 +98,29 @@
     "figureCaption": "La página de un agente. Cada pestaña es una parte de su configuración.",
     "assistantTitle": "Obtén ayuda para cambiar un agente",
     "assistant": "En un agente que gestionas, abre <strong>Asistente</strong> en el extremo derecho de la barra del título, o desde <strong>Más acciones de la página</strong> en una pantalla pequeña. Selecciona <strong>Asistente de diseño</strong>. Pídele que cambie las instrucciones, el nombre, la función, el modelo o las herramientas del agente. Puedes cambiar a <strong>Ayuda</strong> para recibir orientación por escrito, o a <strong>Asistente</strong> para obtener ayuda general con la página. En este dispositivo, el panel recuerda si está abierto o cerrado y tu elección de Ayuda o Asistente en todas las páginas. Al salir del diseñador, aparece el Asistente general. Se conservan la conversación y el mensaje sin terminar. El Asistente de diseño está disponible cuando se han cargado las instrucciones, salvo en Habilidades y Recuerdos."
+  },
+  "portraits": {
+    "title": "Elige cómo se ven tus agentes",
+    "intro": "Cada agente tiene un retrato simpático, dibujado en el estilo que elija tu equipo. El personaje insinúa el trabajo del agente, las personas tienen rostros, pelo y tonos de piel variados, y cada agente conserva su propio color de fondo.",
+    "steps": [
+      "Abre <strong>Tus ajustes</strong>, elige <strong>Apariencia</strong> y luego la pestaña <strong>Retratos de agentes</strong>.",
+      "Elige un estilo. Se guarda al pulsarlo y se aplica a todos los retratos que se dibujen a partir de entonces. Para <strong>Totalmente personalizado</strong>, describe el estilo con tus propias palabras.",
+      "Para pasar a los agentes que ya tienes al nuevo estilo, elige <strong>Volver a dibujar</strong> en <strong>Retratos existentes</strong>."
+    ],
+    "styles": [
+      "<strong>Profesionales cercanos</strong> — compañeros humanos ilustrados.",
+      "<strong>Profesionales fotorrealistas</strong> — compañeros que parecen personas reales.",
+      "<strong>Guías del bosque</strong> — animales del bosque en papel recortado.",
+      "<strong>Ayudantes retro</strong> — robots con aire de serigrafía.",
+      "<strong>Escritorio encantado</strong> — objetos de escritorio que cobran vida.",
+      "<strong>Pequeños Nessies</strong> — pequeñas criaturas del lago.",
+      "<strong>Totalmente personalizado</strong> — cualquier estilo que describas."
+    ],
+    "notes": [
+      "Los propietarios y administradores eligen el estilo del equipo y pueden fijar uno para todos los equipos de la organización. Los demás ven el estilo en uso y a quién preguntar.",
+      "Los agentes de la Tienda de agentes y el Director de ventas llegan con un retrato ya dibujado en cada estilo excepto en Totalmente personalizado, así que su retrato no cuesta nada. Cada otro dibujo se factura a tu equipo.",
+      "Volver a dibujar conserva las imágenes que ha subido la gente y los retratos que ya están en el estilo."
+    ]
   },
   "instructions": {
     "title": "Dile qué debe hacer",

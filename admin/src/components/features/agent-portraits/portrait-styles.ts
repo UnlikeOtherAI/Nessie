@@ -41,6 +41,10 @@ export const PORTRAIT_EXAMPLES: Record<AgentAvatarPreset, readonly [PortraitExam
     example('little-nessies', 'sales-director', '#CDEDE7'),
     example('little-nessies', 'researcher', '#F8D7DA'),
   ],
+  'photo-professionals': [
+    example('photo-professionals', 'sales-director', '#FCE1C3'),
+    example('photo-professionals', 'researcher', '#E1D8FA'),
+  ],
   'retro-helpers': [
     example('retro-helpers', 'sales-director', '#CDEDE7'),
     example('retro-helpers', 'researcher', '#E1D8FA'),

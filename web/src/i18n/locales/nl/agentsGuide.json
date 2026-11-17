@@ -82,7 +82,7 @@
     ]
   },
   "page": {
-    "portrait": "Selecteer het potlood bij het portret van een agent om een afbeelding te uploaden of met OpenAI een schattig portret te genereren. Bekijk het voorbeeld voordat je opslaat. Het schrijven van de beschrijving en het genereren van de afbeelding worden in rekening gebracht bij de aanvragende organisatie en het team.",
+    "portrait": "Selecteer het potlood op het portret van een agent om een afbeelding te uploaden of een nieuwe te tekenen in de portretstijl van je team, of in een andere stijl voor dat ene portret. Bekijk het voorbeeld voordat je opslaat. Een nieuwe tekening wordt aan het team in rekening gebracht.",
     "title": "De pagina van de agent",
     "intro": "Alles over één agent staat op zijn pagina, verdeeld over zes tabbladen. Wie de agent beheert, bewerkt ter plaatse en elke wijziging wordt meteen opgeslagen; iedereen anders ziet dezelfde tabbladen alleen-lezen.",
     "items": [
@@ -98,6 +98,29 @@
     "figureCaption": "De pagina van een agent. Elk tabblad is één onderdeel van de instellingen.",
     "assistantTitle": "Hulp krijgen bij het wijzigen van een agent",
     "assistant": "Bij een agent die je beheert, open je <strong>Assistent</strong> helemaal rechts in de titelbalk, of via <strong>Meer paginacties</strong> op een klein scherm. Kies <strong>Design Assistant</strong>. Vraag hem de instructies, naam, rol, model of tools van de agent te wijzigen. Je kunt overschakelen naar <strong>Help</strong> voor geschreven uitleg of naar <strong>Assistent</strong> voor algemene hulp bij de pagina. Op dit apparaat onthoudt het paneel op alle pagina’s of het open of gesloten is en je keuze voor Help of Assistent. Als je de ontwerper verlaat, verschijnt de algemene Assistent. Je gesprek en onvoltooide bericht blijven bewaard. Design Assistant is beschikbaar zodra de instructies zijn geladen, behalve op Vaardigheden en Herinneringen."
+  },
+  "portraits": {
+    "title": "Kies hoe je agents eruitzien",
+    "intro": "Elke agent krijgt een schattig portret, getekend in de stijl die je team kiest. Het personage geeft een hint over de taak van de agent, personen krijgen gevarieerde gezichten, haar en huidtinten, en elke agent behoudt zijn eigen achtergrondkleur.",
+    "steps": [
+      "Open <strong>Je instellingen</strong>, kies <strong>Weergave</strong> en dan het tabblad <strong>Agentportretten</strong>.",
+      "Kies een stijl. Die wordt opgeslagen zodra je erop drukt en geldt voor elk portret dat vanaf dan wordt getekend. Voor <strong>Volledig op maat</strong> beschrijf je de stijl in je eigen woorden.",
+      "Om de agents die je al hebt in de nieuwe stijl te zetten, kies je <strong>Opnieuw tekenen</strong> onder <strong>Bestaande portretten</strong>."
+    ],
+    "styles": [
+      "<strong>Vriendelijke professionals</strong> — getekende menselijke collega’s.",
+      "<strong>Fotorealistische professionals</strong> — collega’s die eruitzien als echte mensen.",
+      "<strong>Bosgidsen</strong> — uit papier gesneden bosdieren.",
+      "<strong>Retro-helpers</strong> — zeefdruk-robots.",
+      "<strong>Betoverd bureau</strong> — bureauvoorwerpen die tot leven komen.",
+      "<strong>Kleine Nessies</strong> — kleine meerwezens.",
+      "<strong>Volledig op maat</strong> — elke stijl die je beschrijft."
+    ],
+    "notes": [
+      "Eigenaren en beheerders kiezen de stijl van het team en kunnen voor elk team in de organisatie één stijl instellen. Iedereen anders ziet de stijl die in gebruik is en wie ze erom moet vragen.",
+      "Agents uit de Agent Store en de Verkoopdirecteur komen met een portret dat al in elke stijl is getekend, behalve Volledig op maat, dus hun portret kost niets. Elke andere tekening wordt aan je team in rekening gebracht.",
+      "Opnieuw tekenen behoudt foto’s die mensen hebben geüpload en portretten die al in de stijl staan."
+    ]
   },
   "instructions": {
     "title": "Vertel hem wat hij moet doen",

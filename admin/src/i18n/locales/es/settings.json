@@ -1297,6 +1297,10 @@
         "name": "Profesionales cercanos",
         "hint": "Compañeros humanos ilustrados"
       },
+      "photo-professionals": {
+        "name": "Profesionales fotorrealistas",
+        "hint": "Compañeros que parecen personas reales"
+      },
       "woodland-guides": {
         "name": "Guías del bosque",
         "hint": "Animales del bosque de papel recortado"

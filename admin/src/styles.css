@@ -10400,8 +10400,10 @@ select.admin-input:disabled {
 
 /* The portrait styles are the same control at portrait size: each choice is
    two example portraits side by side on two tile colours, its name and what
-   it draws. The six choices never leave one alone on a row: two columns on
-   a phone, three on a wider screen, all six across where there is room. */
+   it draws. The seven choices never leave a house style alone on a row: on a
+   phone the six house styles fill three rows of two and Custom, the odd one
+   out, starts the row below at the same size; four across on a wider screen
+   (four and three); all seven across where there is room. */
 .portrait-style-choices {
   display: grid;
   width: 100%;
@@ -10409,17 +10411,27 @@ select.admin-input:disabled {
   gap: 16px 12px;
 }
 
+.portrait-style-choice[data-portrait-style='custom'] {
+  grid-column: 1 / -1;
+  width: calc(50% - 6px);
+}
+
 @media (min-width: 640px) {
   .portrait-style-choices {
-    max-width: 720px;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 960px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .portrait-style-choice[data-portrait-style='custom'] {
+    grid-column: auto;
+    width: auto;
   }
 }
 
 @media (min-width: 1500px) {
   .portrait-style-choices {
     max-width: none;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }
 

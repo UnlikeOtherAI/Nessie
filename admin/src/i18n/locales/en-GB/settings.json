@@ -1297,6 +1297,10 @@
         "name": "Friendly Professionals",
         "hint": "Illustrated human colleagues"
       },
+      "photo-professionals": {
+        "name": "Photorealistic Professionals",
+        "hint": "Colleagues who look like real people"
+      },
       "woodland-guides": {
         "name": "Woodland Guides",
         "hint": "Cut-paper woodland animals"

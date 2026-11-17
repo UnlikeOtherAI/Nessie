@@ -1297,6 +1297,10 @@
         "name": "Přátelští profesionálové",
         "hint": "Kreslení lidští kolegové"
       },
+      "photo-professionals": {
+        "name": "Fotorealističtí profesionálové",
+        "hint": "Kolegové, kteří vypadají jako skuteční lidé"
+      },
       "woodland-guides": {
         "name": "Lesní průvodci",
         "hint": "Lesní zvířátka z vystřihovaného papíru"

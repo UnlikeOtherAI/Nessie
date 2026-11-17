@@ -82,7 +82,7 @@
     ]
   },
   "page": {
-    "portrait": "Selectați creionul de pe portretul unui agent pentru a încărca o imagine sau a genera un portret drăguț cu OpenAI. Previzualizați-l înainte de salvare. Redactarea descrierii și generarea imaginii sunt facturate organizației și echipei care le solicită.",
+    "portrait": "Selectați creionul de pe portretul unui agent ca să încărcați o imagine sau să desenați una nouă în stilul de portret al echipei dvs., ori într-un alt stil doar pentru acel portret. Previzualizați-l înainte de salvare. Un desen nou se facturează echipei.",
     "title": "Pagina agentului",
     "intro": "Tot ce ține de un agent se află pe pagina lui, în șase file. Persoana care gestionează agentul editează direct, iar fiecare modificare se salvează pe măsură ce este făcută; oricine altcineva vede aceleași file, doar pentru citire.",
     "items": [
@@ -98,6 +98,29 @@
     "figureCaption": "Pagina unui agent. Fiecare filă este o parte a configurării lui.",
     "assistantTitle": "Obțineți ajutor pentru modificarea unui agent",
     "assistant": "Pentru un agent pe care îl gestionați, deschideți <strong>Asistent</strong> din dreapta extremă a barei de titlu sau din <strong>Mai multe acțiuni pe pagină</strong> pe un ecran mic. Selectați <strong>Design Assistant</strong>. Cereți-i să schimbe instrucțiunile, numele, rolul, modelul sau instrumentele agentului. Puteți comuta la <strong>Ajutor</strong> pentru ghidaj scris sau la <strong>Asistent</strong> pentru ajutor general pe pagină. Pe acest dispozitiv, panoul reține pe toate paginile dacă este deschis sau închis și alegerea Ajutor sau Asistent. Când părăsiți designerul, apare Asistentul general. Conversația și mesajul nefinalizat se păstrează. Design Assistant este disponibil după încărcarea instrucțiunilor, cu excepția paginilor Competențe și Amintiri."
+  },
+  "portraits": {
+    "title": "Alegeți cum arată agenții dvs.",
+    "intro": "Fiecare agent primește un portret drăguț, desenat în stilul ales de echipa dvs. Personajul sugerează rolul agentului, oamenii au fețe, păr și tonuri de piele variate, iar fiecare agent își păstrează propria culoare de fundal.",
+    "steps": [
+      "Deschideți <strong>Setările dvs.</strong>, alegeți <strong>Aspect</strong>, apoi fila <strong>Portrete ale agenților</strong>.",
+      "Alegeți un stil. Se salvează când îl apăsați și se aplică tuturor portretelor desenate de atunci încolo. Pentru <strong>Complet personalizat</strong>, descrieți stilul cu propriile cuvinte.",
+      "Ca să aduceți agenții pe care îi aveți deja în noul stil, alegeți <strong>Redesenați</strong> sub <strong>Portrete existente</strong>."
+    ],
+    "styles": [
+      "<strong>Profesioniști prietenoși</strong> — colegi umani ilustrați.",
+      "<strong>Profesioniști fotorealiști</strong> — colegi care arată ca oameni reali.",
+      "<strong>Ghizii pădurii</strong> — animale de pădure decupate din hârtie.",
+      "<strong>Ajutoare retro</strong> — roboți serigrafiați.",
+      "<strong>Biroul fermecat</strong> — obiecte de birou care prind viață.",
+      "<strong>Mici Nessies</strong> — mici creaturi de lac.",
+      "<strong>Complet personalizat</strong> — orice stil descrieți."
+    ],
+    "notes": [
+      "Proprietarii și administratorii aleg stilul echipei și pot seta un stil pentru toate echipele din organizație. Ceilalți văd stilul folosit și cui să i-l ceară.",
+      "Agenții din Agent Store și Directorul de vânzări vin cu un portret deja desenat în fiecare stil, cu excepția Complet personalizat, deci portretul lor nu costă nimic. Orice alt desen se facturează echipei dvs.",
+      "Redesenarea păstrează imaginile încărcate de oameni și portretele care sunt deja în stil."
+    ]
   },
   "instructions": {
     "title": "Spuneți-i ce să facă",

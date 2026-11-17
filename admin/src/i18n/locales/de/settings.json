@@ -1297,6 +1297,10 @@
         "name": "Freundliche Profis",
         "hint": "Illustrierte menschliche Kollegen"
       },
+      "photo-professionals": {
+        "name": "Fotorealistische Profis",
+        "hint": "Kollegen, die wie echte Menschen aussehen"
+      },
       "woodland-guides": {
         "name": "Waldbegleiter",
         "hint": "Waldtiere im Scherenschnitt-Look"
