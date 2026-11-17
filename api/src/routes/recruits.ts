@@ -50,7 +50,6 @@ export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     avatarGeneration: {
       config: deps.config.model,
       ledgerIdentity: deps.ledgerIdentity,
-      modelClient: deps.sharedModelClient,
       onFailure: (error) => app.log.warn({ err: error }, 'hired agent avatar generation failed'),
     },
   })

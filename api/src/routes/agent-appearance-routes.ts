@@ -131,11 +131,6 @@ export const registerAgentAppearanceRoutes = (
       if (sendAgentEditAuthorityError(reply, error)) return reply
       throw error
     }
-    if (!deps.sharedModelClient) {
-      sendApiError(reply, 503, 'AGENT_AVATAR_GENERATION_UNAVAILABLE', 'The model service is not configured')
-      return reply
-    }
-
     try {
       const generated = await generateAgentAvatar({
         actorContext,
@@ -149,7 +144,6 @@ export const registerAgentAppearanceRoutes = (
         config: deps.config.model,
         fileService: deps.fileService,
         ledgerIdentity: deps.ledgerIdentity,
-        modelClient: deps.sharedModelClient,
         // The team's style, or a one-off choice for this portrait unless a
         // level locked the style (then the lock decides the picture).
         style: styleForGeneration(await resolveAgentAvatarStyle(prisma, {

@@ -125,7 +125,7 @@ dbTest('a hire in a house style copies the recruit\'s stock portrait and draws n
         config: { apiKey: 'lk_portrait_fixture', baseUrl: 'https://ledger.unlikeotherai.com/v1/openai' },
         imageRequest: async () => { renders++; return new Response('unused', { status: 500 }) },
         ledgerIdentity: null,
-        modelClient: { chatResult: async () => { renders++; return { text: 'unused' } } },
+        writePrompt: async () => { renders++; return { text: 'unused' } },
       }
       await writeScopedSetting(prisma, {
         key: AGENT_AVATAR_STYLE_SETTING_KEY, locked: false, organizationId: seed.organization.id,
@@ -172,12 +172,12 @@ for (const succeeds of [true, false]) {
             assert.equal(usage.userId, seed.owner.id)
             return {}
           } },
-          modelClient: { chatResult: async (messages) => {
+          onFailure: (error) => failures.push(error),
+          writePrompt: async (messages) => {
             const context = JSON.parse(String(messages[1]?.content))
             assert.equal(context.agentPurpose, SALES_DIRECTOR_INSTRUCTIONS.slice(0, 6_000))
             return { text: 'A cute Sales Director portrait.' }
-          } },
-          onFailure: (error) => failures.push(error),
+          },
         }
         const actor = seed.actor(seed.owner.id, 'member', seed.teamA.id)
         const hired = await hireNessieRecruit(prisma, deps, actor, KEY)

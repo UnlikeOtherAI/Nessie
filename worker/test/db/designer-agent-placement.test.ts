@@ -39,8 +39,9 @@ runDatabaseTest('agent_create and agent_bind_channel hand back links, not ids', 
   assert.equal(lines[0], `Created agent [Night Owl](/admin/agents/${privateAgent.id}) (assistant)`
     + ' | model level: medium (organisation\'s models)')
   assert.equal(lines[1], `Lives in: its private home, [#Night Owl](/channels/${homeId}).`)
-  // No model client on this run, so no picture — and the reason is data.
-  assert.equal(lines[2], 'portrait: none (reason: "The model service is not configured.")')
+  // No Ledger route on this deployment, so no picture — and the reason is data.
+  assert.equal(lines[2], 'portrait: none (reason: "Image generation is not configured on this deployment: '
+    + 'agent portraits need a Ledger-routed model API key.")')
   assert.doesNotMatch(privateResult.outputPreview, /agentId=|channelId=/)
 
   const projectResult = await runProjectCreateTool(base, { name: 'Night work', teamId: team.teamId })

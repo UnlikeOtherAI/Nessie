@@ -79,13 +79,6 @@ export const runAgentAvatarGenerateTool = async (
     agent,
   )
 
-  if (!context.modelClient) {
-    throw new Error(
-      'Image generation is not configured on this deployment, so no portrait '
-      + 'can be drawn here. The agent keeps its tile colour.',
-    )
-  }
-
   const inForce = await resolveAgentAvatarStyle(context.prisma, {
     organizationId: member.organizationId,
     teamId: context.actorContext.tenant.teamId ?? null,
@@ -107,7 +100,6 @@ export const runAgentAvatarGenerateTool = async (
     imageTimeoutMs: IN_TOOL_IMAGE_TIMEOUT_MS,
     ...(args.instructions ? { instructions: args.instructions } : {}),
     ledgerIdentity: context.ledgerIdentity,
-    modelClient: context.modelClient,
     style,
   })
 
