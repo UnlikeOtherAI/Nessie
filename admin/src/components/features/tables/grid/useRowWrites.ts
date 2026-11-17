@@ -32,13 +32,13 @@ export const useRowWrites = (detail: TableDetailResponse) => {
   /** The one update a cell's save is, carrying the version the person saw. */
   const sendCell = useCallback(async (
     row: Pick<TableRow, 'id' | 'version'>, column: GridColumn, value: TableCellValue,
-  ): Promise<TableRowOutcome | { error: string }> => {
+  ): Promise<TableRowOutcome | { failed: string }> => {
     try {
       const result = await mutateAsync({ table: tableKey, mode: 'update',
         rows: [{ id: row.id, values: { [column.key]: value }, ifVersion: row.version }] })
-      return result.outcomes[0] ?? { error: t('save.noAnswer') }
+      return result.outcomes[0] ?? { failed: t('save.noAnswer') }
     } catch (error) {
-      return { error: tableRefusalMessage(error, { kind: column.kind,
+      return { failed: tableRefusalMessage(error, { kind: column.kind,
         ...(column.kind === 'text' ? { format: column.options.format } : {}) }) }
     }
   }, [mutateAsync, t, tableKey])
@@ -47,7 +47,7 @@ export const useRowWrites = (detail: TableDetailResponse) => {
     row: Pick<TableRow, 'id' | 'version'>, column: GridColumn, value: TableCellValue,
   ): Promise<CellSaveResult> => {
     const outcome = await sendCell(row, column, value)
-    if ('error' in outcome) return { kind: 'refused', sentence: outcome.error }
+    if ('failed' in outcome) return { kind: 'refused', sentence: outcome.failed }
     if (outcome.status === 'accepted') return { kind: 'saved' }
     const refusal = outcome.error
     if (refusal?.code === 'version_conflict' && outcome.current) {
@@ -56,9 +56,9 @@ export const useRowWrites = (detail: TableDetailResponse) => {
         title: t('conflict.title'), body: '', actionLabel: t('conflict.useMine'),
         onOpen: () => {
           void sendCell(current, column, value).then((again) => {
-            if ('error' in again || again.status !== 'accepted') {
-              pushToast({ title: 'error' in again ? again.error
-                : again.error ? outcomeRefusalSentence(again.error, column) : t('save.noAnswer'), body: '' })
+            if ('failed' in again) pushToast({ title: again.failed, body: '' })
+            else if (again.status !== 'accepted') {
+              pushToast({ title: again.error ? outcomeRefusalSentence(again.error, column) : t('save.noAnswer'), body: '' })
             }
           })
         },
