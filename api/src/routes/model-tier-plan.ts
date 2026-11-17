@@ -67,6 +67,7 @@ export const registerModelTierPlanRoutes = (app: FastifyInstance, deps: RouteDep
     const offers = await listCallerModelTierOffers(prisma, {
       ...planSourcesFor(actorContext),
       isAdmin: await isModelLevelAdmin(prisma, {
+        sourceActor: actorContext,
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
         teamId: team.teamId,

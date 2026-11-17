@@ -8,6 +8,7 @@ import {
   MODEL_LEVEL_ACCESS_ERROR_CODES,
   MODEL_LEVEL_ACCESS_SETTING_KEY,
   type AgentModelTier,
+  type AuthorizedActionContext,
   type ModelLevelAccess,
   type ModelLevelAccessMap,
   type ModelResidencyScope,
@@ -72,15 +73,37 @@ export const isStricterThanOrganisation = (
  * reads for a direct message's managers. A platform super user is not one by
  * that flag alone.
  *
- * `isOrganizationAdmin` is the caller's verified organisation standing when it
- * has one (a REST request's `isAdminActor`, which UOA's live authorization
- * sets for a bound organisation); without it the membership row answers.
+ * Bound organisations use only the admitted actor's UOA organisation and team
+ * roles. Local membership rows answer only for an install without an IdP.
  */
 export const isModelLevelAdmin = async (
-  prisma: Pick<PrismaClient, 'organizationMember' | 'teamMember'>,
-  input: { organizationId: string; teamId: string | null; userId: string | null; isOrganizationAdmin?: boolean },
+  prisma: Pick<PrismaClient, 'organization' | 'organizationMember' | 'team' | 'teamMember'>,
+  input: {
+    organizationId: string
+    teamId: string | null
+    userId: string | null
+    isOrganizationAdmin?: boolean
+    sourceActor?: AuthorizedActionContext | undefined
+  },
 ): Promise<boolean> => {
   if (!input.userId) return false
+  const organization = await prisma.organization.findUnique({
+    select: { externalOrgId: true }, where: { id: input.organizationId },
+  })
+  if (!organization) return false
+  if (organization.externalOrgId) {
+    const actor = input.sourceActor
+    if (actor?.actor.actorType !== 'user' || actor.actor.actorId !== input.userId
+      || actor.tenant.organizationId !== input.organizationId
+      || actor.actionContext.uoaIdentity?.organizationId !== organization.externalOrgId) return false
+    if (isAdminRole(actor.actor.roles?.[0])) return true
+    if (!input.teamId) return false
+    const team = await prisma.team.findFirst({
+      select: { externalTeamId: true },
+      where: { id: input.teamId, externalOrgId: organization.externalOrgId, externalTeamId: { not: null } },
+    })
+    return !!team?.externalTeamId && isAdminRole(actor.actionContext.uoaTeamRoles?.[team.externalTeamId])
+  }
   const organisationAdmin = input.isOrganizationAdmin ?? isAdminRole((await prisma.organizationMember.findFirst({
     select: { role: true },
     where: { deactivatedAt: null, organizationId: input.organizationId, userId: input.userId },

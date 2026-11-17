@@ -4,6 +4,7 @@ import {
   AGENT_MODEL_TIER_ERROR_CODES,
   thinkingOptionsFor,
   type AgentModelTier,
+  type AuthorizedActionContext,
   type StoredAgentThinking,
 } from '@nessie/schemas'
 
@@ -45,6 +46,7 @@ export type AgentModelTierSources = {
 
 /** Who is choosing a level: decides whether an Admins only level is theirs to choose. */
 export type ModelLevelChooser = {
+  sourceActor?: AuthorizedActionContext | undefined
   userId: string | null
   /** The caller's verified organisation standing; omitted where only the membership row can answer. */
   isOrganizationAdmin?: boolean
@@ -109,7 +111,8 @@ const THINKING_WORDS = { deep: 'Deep thinking', quick: 'Quick thinking' } as con
  * models, else null (create, or a move off a personal model).
  */
 export const assertAgentModelTierAdmitted = async (
-  prisma: Pick<PrismaClient, 'installationSetting' | 'organizationMember' | 'scopedSetting' | 'teamMember'>,
+  prisma: Pick<PrismaClient, 'installationSetting' | 'organization' | 'organizationMember' | 'scopedSetting'
+    | 'team' | 'teamMember'>,
   input: AgentModelTierSources & {
     chooser: ModelLevelChooser
     organizationId: string
@@ -141,6 +144,7 @@ export const assertAgentModelTierAdmitted = async (
       )
     }
     if (offer.access === 'admins' && !(await isModelLevelAdmin(prisma, {
+      sourceActor: input.chooser.sourceActor,
       organizationId: input.organizationId,
       teamId: input.teamId,
       userId: input.chooser.userId,

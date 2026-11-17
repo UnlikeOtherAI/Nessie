@@ -119,6 +119,7 @@ export const registerAgentConfigurationRoutes = (
           subscriptionSecrets: deps.subscriptionSecrets,
           actingUserId: actorContext.actor.actorId,
           actingUserIsOrganizationAdmin: isAdminActor(actorContext),
+          sourceActor: actorContext,
           config: deps.config.model,
           ...(process.env.LEDGER_PUBLIC_URL
             ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
