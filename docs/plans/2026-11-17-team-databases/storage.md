@@ -102,7 +102,11 @@ Steps, each safe to repeat:
    `ALTER DATABASE … SET statement_timeout = '15s'`,
    `idle_in_transaction_session_timeout = '30s'`.
 7. Once per server, revoke `CONNECT` on the main database from `PUBLIC`, so a
-   team role cannot connect to it. The owner keeps its own access.
+   team role cannot connect to it. The owner and superusers keep their
+   access, which is how the API and the worker connect. Any other login that
+   reads the main database (a reporting role, say) loses it and needs an
+   explicit `GRANT CONNECT`: before first use on a server, list them with
+   `SELECT rolname FROM pg_roles WHERE rolcanlogin AND NOT rolsuper`.
 8. Connect to the new database as the team role and apply the format
    migrations in one transaction.
 9. Set the row `ready` with `formatVersion` and `readyAt`.
@@ -150,7 +154,8 @@ the placement row is the truth and a second instance reads the same one.
 - `SIGTERM` closes idle connections and waits for borrowed ones inside the
   existing drain.
 
-Connection budget: 3 per process. Production's peak during a deploy is two
+Connection budget: 3 per process (6 in local mode, where the API runs the
+worker embedded and each builds its own). Production's peak during a deploy is two
 API replicas and one worker, so 9 more connections against a margin of about
 20. Raise `max_connections` to 200 before heavy use; the runbook step is the
 existing one in [request timing](../../deployment/request-timing.md#connection-pool-size),

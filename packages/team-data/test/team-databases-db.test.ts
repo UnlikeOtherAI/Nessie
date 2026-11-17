@@ -35,7 +35,10 @@ const fixture = async (t: TestContext, options: { teams?: number; poolMax?: numb
   const teams = await Promise.all(Array.from({ length: options.teams ?? 1 }, () =>
     prisma.team.create({ data: { name: 'Tables', projectId: project.id } })))
   const connections = createTeamDataConnections({
-    config: { database: { url: databaseUrl!, poolMax: 10, poolMin: 0, slowQueryMs: 0 }, teamData: DEFAULT_TEAM_DATA_CONFIG },
+    config: {
+      database: { url: databaseUrl!, poolMax: 10, poolMin: 0, slowQueryMs: 0 },
+      teamData: DEFAULT_TEAM_DATA_CONFIG,
+    },
     prisma, encryptionKeyRing: ring, settings: settingsWith(options.poolMax ?? 3), poolWaitMs: options.poolWaitMs,
   })
   t.after(async () => {
