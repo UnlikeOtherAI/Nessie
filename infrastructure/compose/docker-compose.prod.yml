@@ -237,7 +237,7 @@ services:
       # The public landing reads GET /api/auth/landing-teams and nothing else.
       # Also a shared sign-in origin; the landing read remains independently scoped.
       # Exact-match list: the landing is served on both the apex and www.
-      NESSIE_LANDING_ORIGIN: https://nessie.works,https://www.nessie.works,https://family.nessie.works
+      NESSIE_LANDING_ORIGIN: https://nessie.works,https://www.nessie.works
       # The one address every family uses: the family website is its root and
       # the app is its /app folder (docs/standards/team-hosts.md, "A family
       # has no address of its own"). A family never gets a tenant host.
