@@ -132,6 +132,10 @@ modes (E2); row ids in the type-change preview and in the `required` and
 
 ### API. Routes (after E1 and E2)
 
+- `api/src/services/at-rest-secret-rotation.ts`: cover
+  `TeamDatabase.roleSecret` (purpose `team-data.role`), with its test.
+  Without it, retiring an encryption key cuts every team off from its
+  database.
 - `api/src/routes/tables/**` and their registration; the person's viewer;
   `api/src/services/tables/query-draft.ts` with the instructions as
   written; the `table.changed` realtime kind, inert first; route tests.
