@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { DEFAULT_DEEPCRM_MCP_URL, DeepCrmMcpUrlSchema } from '@nessie/config'
 import {
   McpOAuth2AuthConfigSchema,
@@ -187,6 +187,12 @@ const resolveSeedAuthor = async (prisma: PrismaClient): Promise<string> => {
   return owner?.userId ?? NIL_UUID
 }
 
+const isPublicNameCollision = (error: unknown): boolean => {
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') return false
+  const target = error.meta?.target
+  return Array.isArray(target) && target.length === 1 && target[0] === 'name'
+}
+
 export const seedPublicConnectors = async (
   prisma: PrismaClient,
   deepCrmMcpUrl = DEFAULT_DEEPCRM_MCP_URL,
@@ -196,61 +202,67 @@ export const seedPublicConnectors = async (
   let seeded = 0
 
   for (const connector of SEED_CONNECTORS) {
-    const projected = await prisma.mcpCatalogEntry.findUnique({
-      where: { id: connector.id }, select: { ownedCatalogId: true },
-    })
-    if (projected?.ownedCatalogId) continue
     const url = connector.id === DEEPCRM_CATALOG_ID ? deepCrmMcpUrl : connector.url
-    // The upsert's `update` rewrites an existing row too, so a deployment's
-    // next seed run carries the flag onto the production DeepCRM entry.
     const transportConfig = transportConfigFor(connector, url)
     const authMethod = connector.oauth ? 'oauth2' : connector.authMethod ?? 'none'
     const authConfig = authConfigFor(connector)
-    await prisma.mcpCatalogEntry.upsert({
-      where: { id: connector.id },
-      update: {
-        name: connector.name,
-        label: connector.label,
-        description: connector.description,
-        vendor: connector.vendor,
-        sourceUrl: connector.sourceUrl ?? null,
-        protocol: connector.protocol,
-        authMethod,
-        authConfig,
-        defaultTransportConfig: transportConfig,
-        visibility: 'public',
-        status: 'published',
-        locked: connector.locked ?? false,
-      },
-      create: {
+    const material = {
+      name: connector.name,
+      label: connector.label,
+      description: connector.description,
+      vendor: connector.vendor,
+      sourceUrl: connector.sourceUrl ?? null,
+      protocol: connector.protocol,
+      authMethod,
+      authConfig,
+      defaultTransportConfig: transportConfig,
+      visibility: 'public',
+      status: 'published',
+      locked: connector.locked ?? false,
+    } satisfies Prisma.McpCatalogEntryUpdateManyMutationInput
+    // A public name can already belong to another catalog identity. The
+    // database arbitrates both unique keys; the seed never adopts by name.
+    const inserted = await prisma.mcpCatalogEntry.createMany({
+      data: {
+        ...material,
         id: connector.id,
         organizationId: null,
-        name: connector.name,
-        label: connector.label,
-        description: connector.description,
-        protocol: connector.protocol,
-        authMethod,
-        authConfig,
-        defaultTransportConfig: transportConfig,
-        vendor: connector.vendor,
-        sourceUrl: connector.sourceUrl ?? null,
-        status: 'published',
-        visibility: 'public',
-        locked: connector.locked ?? false,
         ownerUserId: null,
         createdBy,
       },
+      skipDuplicates: true,
     })
-    seeded += 1
+    if (inserted.count > 0) {
+      seeded += inserted.count
+      continue
+    }
+    try {
+      const updated = await prisma.mcpCatalogEntry.updateMany({
+        // This predicate also fences adoption between insertion and update.
+        where: { id: connector.id, organizationId: null, ownerUserId: null, ownedCatalogId: null },
+        data: material,
+      })
+      seeded += updated.count
+    } catch (error) {
+      // A renamed canonical row may now share its original name with a
+      // different public row. Its failed update is atomic; retain both.
+      if (!isPublicNameCollision(error)) throw error
+    }
   }
 
   // The `deep-crm` product row (migration 20260929100000) names this entry as
   // its catalog, which is what makes the pair a managed product. On a fresh
   // database the migration ran before this entry existed, so link it here.
-  await prisma.integratedProduct.updateMany({
-    where: { slug: 'deep-crm', mcpCatalogEntryId: null },
-    data: { mcpCatalogEntryId: DEEPCRM_CATALOG_ID },
+  const deepCrm = await prisma.mcpCatalogEntry.findFirst({
+    where: { id: DEEPCRM_CATALOG_ID, organizationId: null, ownerUserId: null, visibility: 'public' },
+    select: { id: true },
   })
+  if (deepCrm) {
+    await prisma.integratedProduct.updateMany({
+      where: { slug: 'deep-crm', mcpCatalogEntryId: null },
+      data: { mcpCatalogEntryId: deepCrm.id },
+    })
+  }
 
   return { seeded }
 }
