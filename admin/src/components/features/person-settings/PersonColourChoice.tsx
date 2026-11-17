@@ -48,6 +48,8 @@ export const PersonColourChoice = ({ labels, size = 32 }: { labels: PersonColour
         className="person-colour-swatches flex flex-wrap gap-3"
         onKeyDown={move}
         role="radiogroup"
+        // A surface may resize the swatches for its own layout through this variable.
+        style={{ '--swatch-size': `${size}px` } as CSSProperties}
       >
         {PERSON_COLOURS.map((colour) => {
           const checked = value === colour
@@ -56,7 +58,7 @@ export const PersonColourChoice = ({ labels, size = 32 }: { labels: PersonColour
             <button
               aria-checked={checked}
               aria-label={labels.names[colour]}
-              className="person-colour-swatch rounded-full transition-shadow"
+              className="person-colour-swatch h-[var(--swatch-size)] w-[var(--swatch-size)] rounded-full transition-shadow"
               data-colour={colour}
               disabled={current.isLoading}
               key={colour}
@@ -67,8 +69,6 @@ export const PersonColourChoice = ({ labels, size = 32 }: { labels: PersonColour
                 '--swatch': `var(--person-${colour})`,
                 background: 'var(--swatch)',
                 boxShadow: checked ? '0 0 0 3px var(--panel), 0 0 0 6px var(--swatch)' : undefined,
-                height: size,
-                width: size,
               } as CSSProperties}
               tabIndex={focusable ? 0 : -1}
               title={labels.names[colour]}
