@@ -90,15 +90,18 @@ const projects = [
   project(ids.research, 12, 'Research', '🔬', 1),
 ]
 
+// `GET /api/teams` adds these deployment facts to each record (TeamDirectoryRecordSchema).
+const teamDirectoryFacts = { externallyManaged: false,
+  callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false } }
 const teams = [
   {
     id: ids.team, name: 'Product', projectId: ids.delivery,
     projectIds: [ids.delivery, ids.website, ids.research], memberCount: 3,
-    callProvider: 'jitsi', createdAt: at,
+    callProvider: 'jitsi', createdAt: at, ...teamDirectoryFacts,
   },
   {
     id: ids.billingTeam, name: 'Billing', projectId: ids.delivery, projectIds: [ids.delivery],
-    memberCount: 2, callProvider: 'jitsi', createdAt: at,
+    memberCount: 2, callProvider: 'jitsi', createdAt: at, ...teamDirectoryFacts,
   },
 ]
 

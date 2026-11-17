@@ -16,6 +16,9 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
+/** The signed-in viewer; the runner's session names the same person. */
+const VIEWER = '62000000-0000-4000-8000-000000000004'
+
 const codes = [...AgentFailureNoticeKeySchema.options, 'invalid_key', 'authored', 'provider_details',
   'historical', 'human_notice', 'delegated_notice', ...Object.keys(mixedCases)]
 const original = 'Original model output. Česká část.'
@@ -54,7 +57,7 @@ const FixtureContent = () => {
     <p data-reference>{buildFeedMessageRefs([{ id: 'reference', role: 'assistant', content: 'local_receipt_missing',
       createdAt: '2026-10-12T00:52:00Z', threadId: 'fixture',
       metadata: { agentFailureNotice: { key: 'local_receipt_missing' } } }],
-    { agentName: () => 'Maxis', meUserId: 'viewer' }).find('reference')?.excerpt}</p>
+    { agentName: () => 'Maxis', meUserId: VIEWER }).find('reference')?.excerpt}</p>
     {codes.map((code) => <ChannelMessageRow
       key={code}
       readOnly
@@ -68,7 +71,7 @@ const FixtureContent = () => {
       isExternalAgentConversation={false}
       meAvatar={{}}
       meDisplayName="Viewer"
-      meUserId="viewer"
+      meUserId={VIEWER}
       message={{ id: code, threadId: 'expiry-fixture',
         role: code === 'human_notice' || code === 'delegated_notice' ? 'user' : 'assistant', attachmentCount: 0,
         ...fixtureMessage(code), createdAt: '2026-10-12T00:52:00Z' }}

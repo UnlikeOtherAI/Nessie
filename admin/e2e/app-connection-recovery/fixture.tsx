@@ -7,6 +7,8 @@ import { BrowserRouter } from 'react-router-dom'
 import { AppSetupCard } from '../../src/components/features/channels/AppSetupCard'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
+import type { MeResponse } from '@nessie/schemas'
 
 const requestId = '11111111-1111-4111-8111-111111111111'
 const catalogEntryId = '22222222-2222-4222-8222-222222222222'
@@ -53,12 +55,15 @@ const apiClient = {
   },
 } as unknown as ApiClient
 window.localStorage.setItem('nessie.admin.token', 'app-recovery-evaluation')
-window.fetch = async () => Response.json({ data: {
+// Every read here is the session read, and the shell starts from boot, which carries the same session.
+const session = {
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
-  context: { bootstrapMode: false, organizationId: '44444444-4444-4444-8444-444444444444', projectId: null, teamId: null },
+  context: { bootstrapMode: false, organizationId: '44444444-4444-4444-8444-444444444444', projectId: '44444444-4444-4444-8444-4444444444a1', teamId: '44444444-4444-4444-8444-4444444444a2' },
   session: { issuedAt: '2026-09-30T00:00:00.000Z', sessionId: 'app-recovery-evaluation' },
   user: { displayName: 'Requester', email: 'fixture@example.test', id: '55555555-5555-4555-8555-555555555555', roleIds: ['member'], superAdmin: false },
-} })
+} as unknown as MeResponse
+window.fetch = async (input) => Response.json({ data: new URL(input instanceof Request ? input.url : String(input),
+  window.location.origin).pathname === '/api/shell/boot' ? shellBootFixture(session) : session })
 await initializeLocalization()
 const root = document.getElementById('root')!
 createRoot(root).render(<QueryClientProvider client={queryClient}>

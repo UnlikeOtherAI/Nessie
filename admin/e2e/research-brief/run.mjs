@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 import {
   assertBrief,
   assertThreadCards,
@@ -84,13 +85,15 @@ const RUN_DONE = '50000000-0000-4000-8000-000000000003'
 const RUN_SUMMARY = '50000000-0000-4000-8000-000000000004'
 const RUNS = '/api/integrations/products/deep-water/research-runs'
 
+const SESSION_PROJECT = '10000000-0000-4000-8000-0000000000b1'
+
 /** The session, with the role the page asked for (`?owner=1`, `?admin=1`); a member otherwise. */
 const me = (pageUrl) => {
   const query = new URL(pageUrl).searchParams
   const role = query.get('owner') === '1' ? 'owner' : query.get('admin') === '1' ? 'admin' : 'member'
   return {
     auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
-    context: { bootstrapMode: false, channelId: null, organizationId: ORG, projectId: null, teamId: TEAM },
+    context: { bootstrapMode: false, channelId: null, organizationId: ORG, projectId: SESSION_PROJECT, teamId: TEAM },
     session: { issuedAt: '2026-09-23T09:00:00.000Z', sessionId: '90000000-0000-4000-8000-000000000001' },
     user: { displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: ME, roleIds: [role] },
   }
@@ -103,8 +106,9 @@ const SOURCES_BYTES = 'title,url,accessed_at\r\n"Field trial",https://example.or
 const routeServer = async (context) => {
   await context.route('**/api/**', async (route) => {
     const url = new URL(route.request().url())
-    if (url.pathname === '/api/auth/me') {
-      const data = me(route.request().frame().url())
+    if (url.pathname === '/api/auth/me' || url.pathname === '/api/shell/boot') {
+      const session = me(route.request().frame().url())
+      const data = url.pathname === '/api/shell/boot' ? shellBootFixture(session) : session
       await route.fulfill({ body: JSON.stringify({ data }), contentType: 'application/json', status: 200 })
       return
     }
