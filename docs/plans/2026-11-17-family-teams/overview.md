@@ -125,12 +125,44 @@ anything by itself.
   ([customer billing](../../standards/customer-billing.md),
   [payment admission](../../standards/payment-admission.md)).
 
-Not yet decided: the names and prices of the bigger plans, and whether a
-currency follows the billing region or the visitor's country.
+### Proposed plans (awaiting Ondrej)
+
+Ondrej asked for higher plans up to about 35, credits equal to the money
+paid, and automatic or manual top-ups above that.
+
+| Plan | A month (£, $ or €) | Helper credit each month | For |
+| --- | --- | --- | --- |
+| Family | 9 | 9 | Everyday use: chat, lists, calendar, a homework session most days |
+| Family Plus | 19 | 19 | Two or more children on homework daily, the weekly shop ordered |
+| Family Max | 35 | 35 | A large, busy family with helpers ordering and chasing daily |
+
+- **Credit equals money.** Every pound, dollar or euro paid, for a plan, a
+  seat or a top-up, becomes the same amount of helper credit in that
+  currency. The 30% is in the rate: a helper's work is charged to the credit
+  at its token cost plus 30%. A family paying in pounds therefore gets more
+  use than one paying the same number in dollars, in line with what they paid.
+- **Plan credit does not roll over.** It resets each month. Top-up credit
+  stays until it is used, and is spent after the plan's.
+- **Moving up.** Changing plan mid-month charges the difference and adds the
+  difference in credit at once. Moving down takes effect at the next renewal.
+- **Above Family Max there is no bigger plan.** A family tops up by hand (5,
+  10 or 20) or turns on automatic top-ups: 10 each time credit runs out, up
+  to a monthly limit the parent sets, with a notice each time.
+- **A nudge, never a switch.** If a family's top-ups in two months running
+  cost more than the next plan would have, a parent is told the next plan is
+  cheaper. Nothing changes plan by itself.
+- **Extra adults** are 1 a month each on every plan, and that 1 is credit too.
+
+Three plans because each roughly doubles the one before, which is a
+difference a family can feel; a fourth step between them would mostly add a
+decision. `mockups/j-plans.html` shows them.
+
+Not yet decided: these names and prices, and whether a currency follows the
+billing region or the visitor's country.
 
 ## The family shell
 
-Seven sections on the web, four tabs plus More on a phone
+Eight sections on the web, four tabs plus More on a phone
 (`mockups/a-home.html`, `mockups/d-phones.html`):
 
 | Section | What a person does there | Built on |
@@ -138,7 +170,8 @@ Seven sections on the web, four tabs plus More on a phone
 | Home | Today's calendar, the shopping list, to-dos, what helpers did, and for parents a card per child | New page reading existing APIs |
 | Chat | The family chat, chats between people, chats with helpers | Channels, direct messages, agent homes |
 | Lists | Shopping, to-dos, chores | Boards and tasks, drawn as lists |
-| Calendar | Everyone's week | Google Calendar connector plus dated tasks |
+| Calendar | Everyone's week | Each person's connected calendar plus dated tasks |
+| Notes | Family notes everyone shares, and each person's own | Documents: a family space and a personal space |
 | Helpers | The family's helpers and the store | Agents page and Agent Store recruits |
 | Safe | Shared logins and documents for parents | Secrets cascade and Documents |
 | Parents | Each child's chats, house rules, helpers and hours; members; plan | New, see [parents and children](parents-and-children.md) |
@@ -205,8 +238,10 @@ parent gave them. It calls the existing channel and direct-message routes.
 | Shopping list, to-dos, chores | Boards, tasks, task checklists, ticket tools | A list rendering of a board; default boards "Shopping" and "To do" |
 | Photo of the fridge to a list | Vision attachments, ticket tools | A skill for Basil; nothing in code |
 | Placing the order | Cloud browser, login store, approval cards | Approval restricted to parents in a family |
-| Everyone's calendar | Google Calendar connector and calendar tools | Week view; per-person "share with my family" choice; dated tasks as family events |
-| Email | Connected mailboxes, agent mailboxes | None for v1 |
+| Everyone's calendar | Google Calendar connector and calendar tools | Week view; per-person choice of what the family sees; dated tasks as family events; Microsoft calendar |
+| Email | Google and Microsoft connections, any other mailbox by IMAP | The connect step in setup |
+| Family notes and personal notes | Documents, the knowledge tools helpers already hold | Notes page over a family space and a personal space |
+| To-dos from Google or Microsoft | None | New connectors, after launch; Lists are Nessie's own |
 | Shared logins (council, broadband) | Secret scopes: organisation, team, project, personal | A "Parents" project created with the family; Safe page over its secrets and documents |
 | Family address book | DeepCRM people records | A simplified Contacts list; later tranche |
 | Apps | App Store | Hidden from children |
@@ -218,6 +253,43 @@ parent gave them. It calls the existing channel and direct-message routes.
 | Inviting parents, grandparents, aunts and uncles | Email invitations, resend and revoke, seat billing | Family wording; the choice of parent, other grown-up or child; the seat notice |
 | A child's own picture and name | Profile page, avatar upload, portrait generation | The Me page; a managed account may edit its own profile |
 | Native apps | Tauri and mobile wrappers of the hosted admin | A separate Nessie Family app wrapping the same shell (later) |
+
+## Email, calendars, to-dos and notes
+
+Ruling (Ondrej, 17 November): connecting each person's email comes first,
+Gmail or another provider such as Outlook and Hotmail, because the calendar,
+to-dos and notes come with it. Family notes and personal notes, which are
+documents, are part of the product.
+
+- **Asked in setup.** Every parent and other grown-up is asked to connect
+  their email and calendar as a step of setup, when they create the family or
+  accept an invitation (`mockups/k-connect-notes.html`). They can skip it and
+  connect later from Me. Children connect nothing in version 1.
+- **Providers.**
+
+  | Provider | Mail | Calendar | Contacts | To-dos |
+  | --- | --- | --- | --- | --- |
+  | Google | Exists | Exists | Exists | Not built (Google Tasks) |
+  | Microsoft (Outlook, Hotmail) | Exists | Not built | Not built | Not built (Microsoft To Do) |
+  | Any other address | Exists (IMAP and SMTP) | Not planned | Not planned | Not planned |
+
+  Microsoft calendar is the one gap that blocks the calendar for a large share
+  of families, so it is built with the Calendar page.
+- **Whose it is.** A connected mailbox is its owner's and stays private:
+  helpers read it only for that person, and a send is approved by them, as the
+  [connected mailboxes](../../standards/connected-mailboxes.md) standard
+  already requires. Nothing in a family widens that; a parent cannot read
+  another grown-up's mail.
+- **Calendar sharing.** Each person chooses what the family's week view shows
+  of their calendar: everything, only busy, or nothing. Children's events and
+  events for the whole family are dated items on the family's own list.
+- **Notes.** A Notes section with family notes, which everyone reads and
+  edits, and my notes, which only their owner sees. Both are documents in the
+  existing store: one family space and each person's personal space. Helpers
+  read and write them with the knowledge tools they already hold, under the
+  asking person's access. Notes from Google Keep or OneNote are not imported.
+- **To-dos.** Lists are Nessie's own boards. Reading Google Tasks or Microsoft
+  To Do is a later connector.
 
 ## The helpers
 
@@ -331,13 +403,15 @@ and writes prompts and skills; Opus implements.
    characters as avatars, the Helpers page and store.
 4. **People.** The People page with invitations for parents and other
    grown-ups, the adult seat notice, UOA managed child accounts and the device
-   code, setup steps 2 and 3, and the Me page.
+   code, the setup steps for people, connecting email and choosing helpers,
+   and the Me page.
 5. **Parents.** Guardian read arm and its standard, transcript reader, house
    rules and their injection, hours, alerts.
 6. **Lists and shopping.** List rendering of boards, default boards, photo to
    list, parent-only order approval.
-7. **Calendar and Safe.** Week view with calendar sharing; Parents project,
-   Safe page.
+7. **Calendar, Notes and Safe.** Week view with each person's sharing choice
+   and Microsoft calendar; Notes over the family and personal spaces; Parents
+   project and the Safe page.
 8. **Launch.** Translations, docs, Caddy and environment, legal sign-off,
    deploy.
 9. **Native app.** A separate Nessie Family app over the same shell.
@@ -347,10 +421,11 @@ on 2. Tranche 1 needs the UOA changes agreed first.
 
 ## Open decisions, with the default taken
 
-1. **The bigger plans.** Ruled: plans start at 9 a month and a family that
-   passes its allowance upgrades or tops up. Open: the names and prices of
-   the plans above it. Default until set: the landing page shows only
-   "From £9 a month".
+1. **The bigger plans.** Ruled: plans start at 9 a month, go up to about 35,
+   carry credit equal to the money paid, and above the top plan a family tops
+   up by hand or automatically. Proposed: Family 9, Family Plus 19, Family Max
+   35 ("Plans and usage"). Until Ondrej agrees them the landing page shows
+   only "From £9 a month".
 2. **Children and the trial.** Default: children are free and unlimited, and
    the first week is free. The landing page says both.
 3. **Open sign-up.** Default: families can sign up without an invitation,
