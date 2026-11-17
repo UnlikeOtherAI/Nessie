@@ -69,13 +69,13 @@ export const walkAgentPage = async (context, { label, locale = 'en-GB', shots })
     const lapsed = await rowHref(page, 'clients_role')
     assert(lapsed === '/comms/accounts/73000000-0000-4000-8000-000000000023', `the lapsed role opens its channel: ${lapsed}`)
   }
-  await shot(`${label}-about-setup-manager${suffix}`, page.locator('[data-setup-step]').first())
+  await shot(`${label}-about-setup-manager${suffix}`, page.locator('[data-setup-step]').first().locator('xpath=ancestor::section[1]'))
   // As a member: the steps someone else must do say who, and link nowhere.
   await open(PROFILE, 'recruit=member')
   await list.first().waitFor()
   if (locale === 'en-GB') await page.getByText('Ask a team owner or admin to add it to a project’s conversation').waitFor()
   assert(await rowHref(page, 'project_channel') === null, 'a step the reader cannot do has no link')
-  await shot(`${label}-about-setup-member${suffix}`, page.locator('[data-setup-step]').first())
+  await shot(`${label}-about-setup-member${suffix}`, page.locator('[data-setup-step]').first().locator('xpath=ancestor::section[1]'))
   if (locale === 'en-GB') {
     // Every step done: one line, once.
     await open(PROFILE, 'recruit=ready')
