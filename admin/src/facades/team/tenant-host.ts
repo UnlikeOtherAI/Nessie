@@ -12,6 +12,7 @@ import {
 } from '../../lib/tenant-team-storage'
 import { currentTeamPath, tenantTeamQuery } from '../../lib/team-path'
 import { isNativeShell } from '../../lib/tenant-navigation'
+import { nativeInterfaceApp } from '../../lib/native-shell'
 export type { TenantHost, TenantOrganisation, TenantTeam } from '../../lib/tenant-host'
 
 /**
@@ -37,6 +38,11 @@ const couldBeTenantHost = (hostname: string): boolean => {
   return hostname.split('.').filter(Boolean).length >= 2
 }
 
+const canonicalNativeHost = (): TenantHost => {
+  const interfaceApp = nativeInterfaceApp()
+  return interfaceApp ? { kind: null, interfaceApp } : { kind: null }
+}
+
 export const useTenantHost = () => {
   const hostname = typeof window === 'undefined' ? '' : window.location.hostname
   const canonicalNative = typeof window !== 'undefined' && isNativeShell()
@@ -51,7 +57,9 @@ export const useTenantHost = () => {
     enabled,
     // The installed wrapper owns its canonical origin. This is routing only:
     // selected-team access is still admitted by the API, never by this hint.
-    initialData: canonicalNative ? { kind: null } as TenantHost : undefined,
+    // Nessie Family's origin is the family address, whose app lives in a
+    // folder; the app says which it is, so it routes as a browser there does.
+    initialData: canonicalNative ? canonicalNativeHost() : undefined,
     // The answer cannot change while the page is open — the hostname is fixed
     // for the document — so never refetch it.
     staleTime: Infinity,
