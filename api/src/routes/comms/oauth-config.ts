@@ -2,8 +2,12 @@ import { createHash, randomBytes } from 'node:crypto'
 
 import type { FastifyRequest } from 'fastify'
 import {
+  DEFAULT_GOOGLE_CAPABILITIES,
   DEFAULT_MICROSOFT_CAPABILITIES,
+  GoogleCapabilityListSchema,
+  MicrosoftCapabilityListSchema,
   microsoftScopesForCapabilities,
+  scopesForCapabilities,
   type CommsProvider,
 } from '@nessie/schemas'
 import { hasConnector } from '@nessie/comms-connect'
@@ -113,6 +117,32 @@ export const isCommsProviderConnectable = (provider: CommsProvider): boolean => 
   const config = getCommsOAuthConfig(provider)
   if (!config) return false
   return hasConnector(provider) && Boolean(process.env[config.clientIdEnv])
+}
+
+/**
+ * What a `/start` asks for, from the provider's own capability catalog.
+ * Google always asks from its catalog (its default set when none is named).
+ * Microsoft asks from its catalog only when capabilities are named, so an
+ * unchanged client keeps the config's default mail scopes. A provider naming
+ * another's capabilities, or any for a provider without a catalog, is refused.
+ * `scopes` is what the named capabilities need, before the union with what an
+ * existing connection already holds.
+ */
+export const resolveStartCapabilities = (
+  provider: CommsProvider,
+  named: readonly string[] | undefined,
+): { ok: false } | { ok: true; capabilities?: string[]; scopes?: string[] } => {
+  if (provider === 'google') {
+    const parsed = named ? GoogleCapabilityListSchema.safeParse(named) : null
+    if (parsed && !parsed.success) return { ok: false }
+    const capabilities = parsed?.success ? parsed.data : [...DEFAULT_GOOGLE_CAPABILITIES]
+    return { ok: true, capabilities, scopes: scopesForCapabilities(capabilities) }
+  }
+  if (!named) return { ok: true }
+  if (provider !== 'microsoft') return { ok: false }
+  const parsed = MicrosoftCapabilityListSchema.safeParse(named)
+  if (!parsed.success) return { ok: false }
+  return { ok: true, capabilities: parsed.data, scopes: microsoftScopesForCapabilities(parsed.data) }
 }
 
 /** A generated PKCE pair; the verifier is persisted in the OAuth state row. */

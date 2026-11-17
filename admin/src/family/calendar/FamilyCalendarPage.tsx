@@ -63,7 +63,7 @@ export const FamilyCalendarPage = () => {
 
   return (
     <FamilyPage
-      actions={[{ icon: 'add', id: 'family-calendar-add', label: t('add.open'), onSelect: () => setAdding(true), primary: true, priority: 100 }]}
+      actions={[{ icon: 'plus', id: 'family-calendar-add', label: t('add.open'), onSelect: () => setAdding(true), primary: true, priority: 100 }]}
       title={t('title')}
     >
       <div className="fcal-toolbar">

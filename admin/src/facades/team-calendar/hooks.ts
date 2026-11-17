@@ -61,9 +61,9 @@ export const useSetCalendarVisibility = () => {
 export const useConnectCalendar = () => {
   const { authorize, isPending } = useAuthorizeCommsConnection()
   return {
-    connect: (input: { provider: 'google' | 'microsoft'; connectionId?: string }) => authorize({
+    connect: (input: { provider: 'google' | 'microsoft'; connectionId?: string; allowChanges?: boolean }) => authorize({
       provider: input.provider,
-      capabilities: ['calendar.read'],
+      capabilities: input.allowChanges ? ['calendar.read', 'calendar.write'] : ['calendar.read'],
       ...(input.connectionId ? { connectionId: input.connectionId } : {}),
     }),
     isPending,

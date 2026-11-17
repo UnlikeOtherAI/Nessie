@@ -7,15 +7,9 @@ import {
   CommsConnectionStartRequestSchema,
   CommsProviderSchema,
   CommsProvidersResponseSchema,
-  DEFAULT_GOOGLE_CAPABILITIES,
-  GoogleCapabilityListSchema,
-  MicrosoftCapabilityListSchema,
-  microsoftScopesForCapabilities,
-  scopesForCapabilities, captureActorAuthorityReference,
+  captureActorAuthorityReference,
   type AuthorizedActionContext,
   type CommsProvider,
-  type GoogleCapabilityId,
-  type MicrosoftCapabilityId,
 } from '@nessie/schemas'
 import {
   ConnectorNotRegisteredError,
@@ -35,6 +29,7 @@ import {
   generatePkcePair,
   getCommsOAuthConfig,
   isCommsProviderConnectable,
+  resolveStartCapabilities,
 } from './oauth-config.js'
 import { persistConnectedAccount } from './persist.js'
 
@@ -184,11 +179,8 @@ export const registerCommsOAuthRoutes = (
     // Google and Microsoft each have a capability catalog; another provider
     // naming capabilities, or a provider naming another's, is a caller error
     // rather than a silently ignored field.
-    const googleCapabilityList = provider === 'google' && body.capabilities
-      ? GoogleCapabilityListSchema.safeParse(body.capabilities) : null
-    const microsoftCapabilityList = provider === 'microsoft' && body.capabilities
-      ? MicrosoftCapabilityListSchema.safeParse(body.capabilities) : null
-    if (body.capabilities && !googleCapabilityList?.success && !microsoftCapabilityList?.success) {
+    const requested = resolveStartCapabilities(provider, body.capabilities)
+    if (!requested.ok) {
       sendApiError(
         reply,
         400,
@@ -245,26 +237,14 @@ export const registerCommsOAuthRoutes = (
       }
     }
 
-    const googleCapabilities: GoogleCapabilityId[] | undefined =
-      provider === 'google'
-        ? (googleCapabilityList?.success ? googleCapabilityList.data : [...DEFAULT_GOOGLE_CAPABILITIES])
-        : undefined
-    // Microsoft asks for its catalog only when named, so an unchanged client
-    // connects mail exactly as before (`oauth-config.ts`).
-    const microsoftCapabilities: MicrosoftCapabilityId[] | undefined =
-      microsoftCapabilityList?.success ? microsoftCapabilityList.data : undefined
-    const capabilities: string[] | undefined = googleCapabilities ?? microsoftCapabilities
-
+    const capabilities = requested.capabilities
     // Incremental authorization: ask for the union so a grant never narrows
     // what the connection already holds. `include_granted_scopes` makes Google
     // return the union regardless; Microsoft's v2 endpoint adds new scopes to
     // the consent already given. Asking for it explicitly keeps the consent
     // screen honest about what the connection will end up with.
-    const requestedScopes = googleCapabilities
-      ? scopesForCapabilities(googleCapabilities)
-      : microsoftCapabilities ? microsoftScopesForCapabilities(microsoftCapabilities) : undefined
-    const scopes = requestedScopes
-      ? [...new Set([...(target?.grantedScopes ?? []), ...requestedScopes])]
+    const scopes = requested.scopes
+      ? [...new Set([...(target?.grantedScopes ?? []), ...requested.scopes])]
       : undefined
 
     const pkce = oauthConfig.usePkce ? generatePkcePair() : undefined

@@ -894,6 +894,8 @@
     "nothingHelp": "I colleghi non vedono nulla del tuo calendario.",
     "saveFailed": "Non è stato salvato. Riprova.",
     "microsoftNeedsCalendar": "{{account}} è collegato solo per la posta.",
-    "allowCalendar": "Consenti calendario"
+    "allowCalendar": "Consenti calendario",
+    "microsoftReadOnly": "{{account}} consente agli agenti di leggere il calendario, ma non di modificarlo.",
+    "allowChanges": "Consenti modifiche"
   }
 }

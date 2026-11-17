@@ -894,6 +894,8 @@
     "nothingHelp": "Kolegové z vašeho kalendáře neuvidí nic.",
     "saveFailed": "Nepodařilo se uložit. Zkuste to znovu.",
     "microsoftNeedsCalendar": "Účet {{account}} je připojený jen pro e-mail.",
-    "allowCalendar": "Povolit kalendář"
+    "allowCalendar": "Povolit kalendář",
+    "microsoftReadOnly": "Účet {{account}} dovoluje agentům kalendář číst, ale ne měnit.",
+    "allowChanges": "Povolit změny"
   }
 }
