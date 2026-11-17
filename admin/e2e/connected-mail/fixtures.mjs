@@ -169,6 +169,8 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     // The shell's display people and agent identities, as empty as the rosters above.
     if (pathname === '/api/users/display' || pathname === '/api/agents/identities') return []
     if (pathname === '/api/news/summary') return { articles: [], notificationsMuted: false, unreadCount: 0 }
+    // Hired recruits keep a setup list; no agent here is one, which is what the API answers then.
+    if (/^\/api\/recruits\/agents\/[^/]+\/setup$/u.test(pathname)) return { items: [], recruitKey: null }
     if (pathname === '/api/integrations/products') return []
     if (pathname === '/api/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
