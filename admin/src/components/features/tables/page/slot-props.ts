@@ -1,4 +1,4 @@
-import type { TableDetailResponse } from '@nessie/schemas'
+import type { TableDetailResponse, TablePredicate } from '@nessie/schemas'
 import type { TableBarPopover, TableQueryState } from '../useTableQueryState'
 
 // What the table page hands the parts the grid and query tranches fill. The
@@ -16,7 +16,14 @@ export type TableGridSlotProps = {
   onImportRows: () => void
   /** "See what changed" on the agent line opens History. */
   onOpenHistory: () => void
+  /** The bulk bar's Export selected: the query tranche's Export, for these rows. Absent, the button is not shown. */
+  onExportRows?: (target: TableExportRowsTarget) => void
 }
+
+/** The rows Export selected names: rows ticked by id, or every row a filter and search match, with the count shown. */
+export type TableExportRowsTarget =
+  | { kind: 'ids'; ids: string[] }
+  | { kind: 'where'; where: TablePredicate; count: number }
 
 /** `query/TableQueryPanelSlot.tsx`: Ask a question, above the grid (a full-height sheet on a phone). */
 export type TableQueryPanelSlotProps = {

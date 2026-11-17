@@ -55,12 +55,10 @@ export const TablePage = () => {
   )
 }
 
-/** `/tables/:tableId/rows/:rowId`: one row, as a phone edits it. */
+/** `/tables/:tableId/rows/:rowId`: one row, as a phone edits it; a table that is not the reader's is not found. */
 export const TableRowPage = () => {
   const { rowId = '', tableId = '' } = useParams<{ rowId: string; tableId: string }>()
-  return (
-    <div className="flex h-full min-h-0 flex-col px-[var(--page-gutter)] py-5">
-      <TableRowSlot rowId={rowId} tableId={tableId} />
-    </div>
-  )
+  const table = useTable(tableId)
+  if (table.isError && isTableNotAvailable(table.error)) return <NotFoundPage />
+  return <TableRowSlot rowId={rowId} tableId={tableId} />
 }

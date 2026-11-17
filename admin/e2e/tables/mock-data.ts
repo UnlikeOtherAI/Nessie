@@ -26,7 +26,10 @@ export const TABLE_ID = {
   plain: '7b000000-0000-4000-8000-000000000006',
   created: '7b000000-0000-4000-8000-000000000007',
 }
-export const VIEW_ID = { research: '7c000000-0000-4000-8000-000000000001', hollowmere: '7c000000-0000-4000-8000-000000000002' }
+export const VIEW_ID = {
+  research: '7c000000-0000-4000-8000-000000000001', hollowmere: '7c000000-0000-4000-8000-000000000002',
+  byTown: '7c000000-0000-4000-8000-000000000003',
+}
 
 const person = (name: string, id = USER): TableActorDisplay => ({ actor: `user:${id}`, kind: 'user', id, name })
 export const ASHA = person('Asha Vellacott')
@@ -101,6 +104,11 @@ const view = (id: string, name: string, position: number, where: TableView['quer
 export const VIEWS: TableView[] = [
   view(VIEW_ID.research, 'To research', 1, { kind: 'predicate', field: 'researched', op: 'eq', value: false }),
   view(VIEW_ID.hollowmere, 'Hollowmere only', 2, { kind: 'predicate', field: 'town', op: 'eq', value: 'Hollowmere' }),
+  {
+    ...view(VIEW_ID.byTown, 'By town', 3, undefined),
+    query: { version: '0', mode: 'aggregate', from: 'venues', dimensions: [{ kind: 'field', field: 'town' }],
+      metrics: [{ id: 'rows', op: 'count' }], take: 1_000 },
+  },
 ]
 
 export const detailOf = (table: TableListItem, extra: Partial<TableDetailResponse> = {}): TableDetailResponse => ({
