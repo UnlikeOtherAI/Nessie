@@ -165,10 +165,12 @@ try {
   ownerToken = await signInOwner(api)
   seeded = await seed(prisma, ownerToken)
   // The embedded worker delivers the concern: the owner's bell row is the real job's.
-  await waitFor(() => prisma.userAlert.findFirst({ where: { supervisorConcernId: seeded.concernId, userId: seeded.ownerId } }),
+  await waitFor(() => prisma.userAlert.findFirst({
+    where: { supervisorConcernId: seeded.concernId, userId: seeded.ownerId } }),
     'the supervisor concern to be delivered')
   check('the embedded worker delivered the concern to the owner, and to nobody else in the team')
-  assert.equal(await prisma.userAlert.count({ where: { supervisorConcernId: seeded.concernId, userId: seeded.childId } }), 0)
+  assert.equal(await prisma.userAlert.count({
+    where: { supervisorConcernId: seeded.concernId, userId: seeded.childId } }), 0)
 
   const open = async ({ width, token }) => {
     const context = await browser.newContext({
@@ -267,7 +269,8 @@ try {
     assert.deepEqual(reviewer.errors, [])
     await reviewer.context.close()
   }
-  const events = await prisma.safeguardingCaseEvent.findMany({ where: { caseId: seeded.caseId, actorUserId: seeded.reviewerId },
+  const events = await prisma.safeguardingCaseEvent.findMany({
+    where: { caseId: seeded.caseId, actorUserId: seeded.reviewerId },
     select: { action: true } })
   for (const action of ['viewed', 'read_conversation', 'decided']) {
     assert.ok(events.some((event) => event.action === action), `${action} is recorded with who`)

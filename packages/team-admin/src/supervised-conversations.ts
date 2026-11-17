@@ -149,7 +149,8 @@ export const listSupervisedMemories = async (
     where: { channelId: { in: roomIds }, NOT: supervisorsMayReadThreadWhere },
     select: { id: true, channelId: true },
   })
-  const withheldIn = (roomId: string) => withheld.filter((thread) => thread.channelId === roomId).map((thread) => thread.id)
+  const withheldIn = (roomId: string) => withheld
+    .filter((thread) => thread.channelId === roomId).map((thread) => thread.id)
   const rows = await db.thought.findMany({
     where: {
       organizationId: scope.organizationId,

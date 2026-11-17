@@ -3,7 +3,7 @@ import { parseOrganizationId, parseProjectId, parseTeamId, parseUserId, type MeR
 export const ID = '10000000-0000-4000-8000-000000000001'
 export const makeMe = (role = 'owner', organizationWide = false): MeResponse => ({
   user: { id: parseUserId(ID), email: 'reader@example.test', displayName: 'Fixture reader',
-    roleIds: [role], superAdmin: false, preferences: {} },
+    roleIds: [role], superAdmin: false, safeguardingReviewer: false, preferences: {} },
   context: { organizationId: parseOrganizationId(ID), projectId: parseProjectId(ID),
     teamId: parseTeamId(ID), teamInterface: 'work', supervised: false, bootstrapMode: false },
   session: { sessionId: ID, issuedAt: '2026-10-15T12:00:00.000Z', expiresAt: '2050-01-01T00:00:00.000Z' },

@@ -47,7 +47,8 @@ test('only a super user who holds the safeguarding flag sees Safeguarding in the
   assert.equal(isAdminNavItemVisible(item, viewer({ isSuperAdmin: true, isSafeguardingReviewer: true })), true)
   assert.equal(isAdminNavItemVisible(item, viewer({ isSuperAdmin: true })), false)
   assert.equal(isAdminNavItemVisible(item, viewer({ isSafeguardingReviewer: true })), false)
-  assert.equal(isAdminNavItemVisible(item, viewer({ isOwner: true, isAdmin: true, canManageOrganization: true })), false)
+  const organisationOwner = viewer({ isOwner: true, isAdmin: true, canManageOrganization: true })
+  assert.equal(isAdminNavItemVisible(item, organisationOwner), false)
 })
 
 test('/me carries the flag, and an older answer reads as no reviewer', () => {
@@ -55,11 +56,11 @@ test('/me carries the flag, and an older answer reads as no reviewer', () => {
     user: { id: ID, email: 'r@example.test', displayName: 'R', roleIds: ['owner'], superAdmin: true },
     context: { organizationId: ID, projectId: ID, teamId: ID, channelId: null, bootstrapMode: false },
     session: { sessionId: 'session-1', issuedAt: '2026-11-01T00:00:00.000Z' },
+    auth: { providerId: 'local', providerType: 'local-bootstrap', autoRedirectToSso: false },
   }
-  const older = MeResponseSchema.safeParse(base)
-  if (older.success) assert.equal(older.data.user.safeguardingReviewer, false)
-  const flagged = MeResponseSchema.safeParse({ ...base, user: { ...base.user, safeguardingReviewer: true } })
-  if (flagged.success) assert.equal(flagged.data.user.safeguardingReviewer, true)
+  assert.equal(MeResponseSchema.parse(base).user.safeguardingReviewer, false)
+  assert.equal(MeResponseSchema.parse({ ...base, user: { ...base.user, safeguardingReviewer: true } })
+    .user.safeguardingReviewer, true)
 })
 
 test('an admin hears of safety always, and of the default kinds when they never chose', () => {
