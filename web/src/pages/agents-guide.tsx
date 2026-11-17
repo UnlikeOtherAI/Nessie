@@ -7,8 +7,9 @@ import { DocFigure } from './doc-media'
 // /docs/agents: setting up an agent — the kinds there are, creating one with
 // the Agent Designer or by hand, its page and tabs, instructions, access,
 // portrait styles, email, telephone voice, model (levels, Thinking, where models
-// run and who can choose a level), sharing and ownership, memories, specialists
-// and deleting it. Conversations, approvals and stopping a run are
+// run and who can choose a level), sharing and ownership, memories, specialists,
+// hiring an agent Nessie provides, skills and deleting it. Conversations,
+// approvals and stopping a run are
 // /docs/agent-conversations; schedules and triggers /docs/agent-automations.
 // Labels in bold are the admin's own (admin/src/i18n/locales/en-GB).
 

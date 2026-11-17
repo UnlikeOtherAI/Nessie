@@ -38,7 +38,6 @@ const dependencies = (prisma: PrismaClient) => ({
     store: async () => ({ attachment: { id: 'unused' } }),
   } as never,
   ledgerIdentity: null,
-  modelClient: { chatResult: async () => ({ text: 'unused' }) },
   organizationId: actorContext.tenant.organizationId,
   prisma,
 })
@@ -156,9 +155,11 @@ test('does not block provisioning when avatar generation is temporarily unavaila
     },
   } as unknown as PrismaClient
 
+  // A deployment with no Ledger route cannot draw: generation reports it, and
+  // the sign-in carries on.
   const completed = await attemptPersonalAssistantAvatar({
     ...dependencies(prisma),
-    modelClient: null,
+    config: {},
   })
 
   assert.equal(completed, false)

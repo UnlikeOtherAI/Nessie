@@ -80,8 +80,8 @@
     "title": "Tria qui respon",
     "text": [
       "A la pàgina d'un canal, <strong>Qui pot respondre</strong> enumera les persones: un <strong>Responedor</strong> llegeix i respon, un <strong>Gestor</strong> també decideix qui té accés i com està configurat el canal. Prem <strong>Afegeix una persona</strong>, tria un <strong>Rol</strong> i prem <strong>Afegeix l'accés</strong>.",
-      "Sota <strong>Agents</strong>, prem <strong>Tria un agent</strong>, tria'n el rol i prem <strong>Afegeix l'agent</strong>. Un agent per canal redacta o respon. Qualsevol persona de l'equip pot prendre una conversa de l'agent en qualsevol moment.",
-      "Tot agent d'un canal el pot llegir: les converses del canal, els seus missatges a cada llista de la Safata de sortida, també els enviats, i els seus lots de contacte. Els llegeix quan algú li ho demana i en la seva feina programada.",
+      "Sota <strong>Agents</strong>, prem <strong>Tria un agent</strong>, tria'n el rol i prem <strong>Afegeix l'agent</strong>. Un agent per canal redacta o respon; els altres agents del canal ajuden quan se'ls demana o només llegeixen. Qualsevol persona de l'equip pot prendre una conversa de l'agent en qualsevol moment.",
+      "Tot agent d'un canal el pot llegir: les converses del canal, els seus missatges a cada llista de la Safata de sortida, també els enviats, i els seus lots de contacte. Els llegeix quan algú li ho demana i en la seva feina programada. Un agent amb <strong>Només lectura</strong> s'atura aquí. Els altres rols també ajuden, redacten o responen.",
       "Quan ningú del canal redacta ni respon, el selector d'agent ofereix <strong>O contracta el Director de vendes que ofereix Nessie</strong>. Consulta <hire>Contracta un agent que ofereix Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Cal tornar a connectar",
         "meaning": "El servei ha deixat d'acceptar l'accés de Nessie. Prem <strong>Torna a connectar</strong>."
+      },
+      {
+        "term": "Només lectura",
+        "meaning": "L'agent llegeix les converses del canal, els seus missatges de la Safata de sortida i el seu contacte. Mai no respon, redacta ni prepara missatges."
       }
     ]
   },

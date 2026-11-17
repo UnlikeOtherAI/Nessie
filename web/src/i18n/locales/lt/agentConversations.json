@@ -46,6 +46,22 @@
       "Privačiame kanale ar grupės pokalbyje vykdyme gali būti kito žmogaus privačių žodžių. Tada agentas juos laiko ten, kur jie parašyti, ir tai, kas aukščiau, netaikoma."
     ]
   },
+  "direct": {
+    "title": "Kalbėkitės su bendru agentu atskirai",
+    "intro": "Jūsų pačių pokalbis su bendru agentu, atidaromas jo puslapyje paspaudus <strong>Atidaryti pokalbį</strong>, yra privatus jums. Ten agentas gali naudoti tai, ką galėtumėte naudoti patys, jei viskas, ką privataus jis ten perskaitė, atkeliavo iš jūsų.",
+    "items": [
+      "<strong>Tyrimas.</strong> Jis gali pradėti tyrimą pagal tai, ką parašėte, jei jam leista atlikti tyrimus. Ataskaitą gali skaityti tik žmonės, kuriems leista skaityti tai, kuo tyrimas buvo grindžiamas.",
+      "<strong>Klientų įrašai.</strong> Jei jam leista naudoti klientų įrašus, jis juos skaito kaip jūs ir gali jums išsaugoti įrašo stebėjimą. Įrašą keičia tik tada, kai prašėte būtent to pakeitimo.",
+      "<strong>Dokumentai, užduotys ir kiti žingsniai.</strong> Kai prašote būtent to, jis gali pakomentuoti dokumentą, sukurti ar atnaujinti užduotį, pridėti kitą žingsnį klientui arba paruošti žinutes Siuntimo dėžutėje."
+    ],
+    "notes": [
+      "Tai, ką agentas ten rašo, yra jūsų, kol jo nepasidalinate. Juodraštį ar ataskaitą, sukurtą iš jūsų pokalbio, galite skaityti jūs, o ne likusi komanda.",
+      "Iš ten jis nesiunčia el. laiškų. Išsiųskite patys arba paprašykite agento projekto pokalbyje.",
+      "Iš ten jis nenaudoja komandos naršyklės.",
+      "Tvarkaraštis, kurį jis ten sukuria, praneša atgal į tą pokalbį.",
+      "Privačiame kanale ar grupės pokalbyje vykdyme gali būti kito žmogaus privačių žodžių. Tada agentas juos laiko ten, kur jie parašyti, ir tai, kas aukščiau, netaikoma."
+    ]
+  },
   "watch": {
     "title": "Stebėkite, kaip jis dirba",
     "text": "Kol agentas dirba, pokalbio pabaigoje rodomas burbulas su jo vardu ir paskutine mintimi. Spustelėkite jį, kad atvertumėte minčių procesą: visus žingsnius, įrankius ir rezultatus iki šiol. Agento puslapyje tą patį rodo skiltyje <strong>Veikla</strong> → <strong>Dabar</strong>.",

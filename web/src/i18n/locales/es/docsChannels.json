@@ -80,8 +80,8 @@
     "title": "Elige quién responde",
     "text": [
       "En la página de un canal, <strong>Quién puede responder</strong> enumera a las personas: un <strong>Responsable</strong> lee y responde, y un <strong>Gestor</strong> además decide quién tiene acceso y cómo se configura el canal. Pulsa <strong>Añadir una persona</strong>, elige un <strong>Rol</strong> y pulsa <strong>Añadir acceso</strong>.",
-      "En <strong>Agentes</strong>, pulsa <strong>Elegir un agente</strong>, elige su rol y pulsa <strong>Añadir agente</strong>. Un agente por canal redacta o responde. Cualquiera del equipo puede tomar una conversación de manos del agente en cualquier momento.",
-      "Todo agente de un canal puede leerlo: las conversaciones del canal, sus mensajes en cada lista de la Bandeja de salida, también los enviados, y sus lotes de envío masivo. Los lee cuando alguien se lo pide y en su trabajo programado.",
+      "En <strong>Agentes</strong>, pulsa <strong>Elegir un agente</strong>, elige su rol y pulsa <strong>Añadir agente</strong>. Un agente por canal redacta o responde; los demás agentes del canal ayudan cuando se les pide o solo leen. Cualquiera del equipo puede tomar una conversación de manos del agente en cualquier momento.",
+      "Todo agente de un canal puede leerlo: las conversaciones del canal, sus mensajes en cada lista de la Bandeja de salida, también los enviados, y sus lotes de envío masivo. Los lee cuando alguien se lo pide y en su trabajo programado. Un agente con <strong>Solo lectura</strong> se queda ahí. Los demás roles además ayudan, redactan o responden.",
       "Cuando nadie en el canal redacta ni responde, el selector de agente ofrece <strong>O contrata al director de ventas de Nessie</strong>. Consulta <hire>Contratar un agente que ofrece Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Necesita volver a conectarse",
         "meaning": "El servicio dejó de aceptar el acceso de Nessie. Pulsa <strong>Volver a conectar</strong>."
+      },
+      {
+        "term": "Solo lectura",
+        "meaning": "El agente lee las conversaciones del canal, sus mensajes de la Bandeja de salida y sus envíos masivos. Nunca responde, redacta ni prepara mensajes."
       }
     ]
   },

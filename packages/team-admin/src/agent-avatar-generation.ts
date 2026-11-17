@@ -9,13 +9,15 @@ import {
 import {
   attributionFromActorContext,
   completeLedgerAttribution,
+  createInferenceService,
   isLedgerEndpoint,
   resolveLedgerServiceBaseUrl,
   safeFetch,
   type FileService,
   type LedgerAttribution,
   type LedgerIdentityService,
-  type ModelClient,
+  type ModelChatResult,
+  type ModelMessage,
 } from '@nessie/runtime'
 import { z } from 'zod'
 
@@ -27,6 +29,14 @@ import {
 } from './agent-avatar-prompt.js'
 
 const IMAGE_MODEL = 'gpt-image-2'
+/**
+ * The model that writes the image prompt. A portrait is OpenAI end to end: the
+ * writer used to be the deployment's default chat model, so when DeepSeek ran
+ * out of credit on 2026-11-17 every portrait failed before OpenAI was asked to
+ * draw anything. Nessie's Ledger key grants this model on OpenAI's Responses
+ * route only (chat/completions is refused), which is the route used here.
+ */
+const PROMPT_MODEL = 'gpt-6.1-sol'
 // Standalone previews allow enough time for OpenAI to render a 1024x1024 image.
 const IMAGE_GENERATION_TIMEOUT_MS = 120_000
 /**
@@ -55,6 +65,15 @@ const ImageGenerationResponseSchema = z.object({
 })
 
 type ImageRequest = (url: URL, init: RequestInit) => Promise<Response>
+
+/**
+ * Writes the image prompt from the writer's messages, signed for Ledger. The
+ * default is OpenAI on Ledger's Responses route; tests pass their own.
+ */
+export type AvatarPromptWriter = (
+  messages: ModelMessage[],
+  options: { maxOutputTokens: number; requestHeaders: Record<string, string> },
+) => Promise<ModelChatResult>
 
 export type GeneratedAgentAvatar = {
   avatarAttachmentId: string
@@ -85,14 +104,14 @@ const ledgerImageEndpoint = (
 ): ImageEndpoint => {
   if (!config.apiKey?.trim() || !config.baseUrl || !isLedgerEndpoint(config.baseUrl)) {
     throw new AgentAvatarGenerationError(
-      'Generating agent avatars requires a Ledger-routed model API key.',
+      'Image generation is not configured on this deployment: agent portraits need a Ledger-routed model API key.',
     )
   }
 
   const baseUrl = resolveLedgerServiceBaseUrl(config.baseUrl, 'openai')
   if (!baseUrl) {
     throw new AgentAvatarGenerationError(
-      'Generating agent avatars requires a Ledger-routed model API key.',
+      'Image generation is not configured on this deployment: agent portraits need a Ledger-routed model API key.',
     )
   }
 
@@ -141,6 +160,39 @@ const failureCode = (body: string): string | null => {
 const defaultImageRequest: ImageRequest = (url, init) =>
   safeFetch(url, init, { maxRedirects: 0 })
 
+/** The signed identity Ledger bills a call to: the requesting person in their team. */
+const ledgerIdentityHeaders = async (
+  ledgerIdentity: LedgerIdentityService | null,
+  usage: ReturnType<typeof completeLedgerAttribution>,
+): Promise<Record<string, string>> => {
+  if (!ledgerIdentity) return {}
+  const headers = await ledgerIdentity.requestHeaders(usage, { requireUoaIdentity: true })
+  return Object.fromEntries(Object.entries(headers).filter(([, value]) => value.trim()))
+}
+
+/** OpenAI's Responses route on Ledger, through the shared inference connector. */
+const ledgerPromptWriter = (
+  config: Pick<ModelConfig, 'apiKey' | 'baseUrl'>,
+): AvatarPromptWriter => async (messages, options) => {
+  const result = await createInferenceService({
+    apiKey: config.apiKey!.trim(),
+    baseUrl: config.baseUrl!,
+    modelName: PROMPT_MODEL,
+    provider: 'openai',
+    serviceId: 'openai',
+  }).run({
+    maxOutputTokens: options.maxOutputTokens,
+    messages,
+    model: PROMPT_MODEL,
+    reasoningEffort: 'low',
+    requestHeaders: options.requestHeaders,
+  })
+  return {
+    text: result.outputText,
+    ...(result.finishReason ? { finishReason: result.finishReason } : {}),
+  }
+}
+
 const requestImage = async (input: {
   config: Pick<ModelConfig, 'apiKey' | 'baseUrl' | 'imagePurposeApiId'>
   imageRequest: ImageRequest
@@ -154,13 +206,8 @@ const requestImage = async (input: {
     Authorization: `Bearer ${input.config.apiKey!.trim()}`,
     'Content-Type': 'application/json',
   })
-  if (input.ledgerIdentity) {
-    const identityHeaders = await input.ledgerIdentity.requestHeaders(input.usage, {
-      requireUoaIdentity: true,
-    })
-    for (const [name, value] of Object.entries(identityHeaders)) {
-      if (value.trim()) headers.set(name, value)
-    }
+  for (const [name, value] of Object.entries(await ledgerIdentityHeaders(input.ledgerIdentity, input.usage))) {
+    headers.set(name, value)
   }
 
   let response: Response
@@ -249,7 +296,6 @@ export const generateAgentAvatar = async (input: {
   // Free-text guidance the person typed for this generation.
   instructions?: string
   ledgerIdentity: LedgerIdentityService | null
-  modelClient: Pick<ModelClient, 'chatResult'>
   /**
    * Where the picture is kept, when that is not the paying actor's own team:
    * a listing's stock lives in its publishing organisation, and the one-off
@@ -263,10 +309,12 @@ export const generateAgentAvatar = async (input: {
    * THIS portrait and are forgotten after it. Absent draws the default style.
    */
   style?: AgentAvatarStyle
+  /** Replaces the OpenAI prompt writer; tests only. */
+  writePrompt?: AvatarPromptWriter
 }): Promise<GeneratedAgentAvatar> => {
   const style = input.style ?? DEFAULT_AGENT_AVATAR_STYLE
-  // The prompt generator is allowed to use the configured model client, but
-  // the artwork itself must never fall back to a direct provider call.
+  // Both calls go to Ledger's OpenAI service and never anywhere else: refuse a
+  // deployment that is not Ledger-routed before anything is spent.
   ledgerImageEndpoint(input.config)
   // Validate the paying team before even the prompt writer incurs a charge.
   const imageUsage = completeLedgerAttribution(
@@ -276,14 +324,17 @@ export const generateAgentAvatar = async (input: {
     }),
   )
   const avatarBackgroundColor = randomAgentAvatarBackgroundColor()
-  const promptUsage = attributionFromActorContext(input.actorContext, {
-    agentId: input.agent.id,
-    systemComponent: 'agent-avatar-prompt',
-  })
+  const promptUsage = completeLedgerAttribution(
+    attributionFromActorContext(input.actorContext, {
+      agentId: input.agent.id,
+      systemComponent: 'agent-avatar-prompt',
+    }),
+  )
 
-  let answer: Awaited<ReturnType<ModelClient['chatResult']>>
+  let answer: ModelChatResult
   try {
-    answer = await input.modelClient.chatResult(
+    const writePrompt = input.writePrompt ?? ledgerPromptWriter(input.config)
+    answer = await writePrompt(
       avatarPromptMessages({
         agent: input.agent,
         backgroundColor: avatarBackgroundColor,
@@ -291,10 +342,8 @@ export const generateAgentAvatar = async (input: {
         style,
       }),
       {
-        maxTokens: AVATAR_PROMPT_MAX_TOKENS,
-        reasoningEffort: 'low',
-        temperature: 0.4,
-        usage: promptUsage,
+        maxOutputTokens: AVATAR_PROMPT_MAX_TOKENS,
+        requestHeaders: await ledgerIdentityHeaders(input.ledgerIdentity, promptUsage),
       },
     )
   } catch (error) {
@@ -362,15 +411,15 @@ export const generateAvatarForNewAgent = async (input: {
   fileService: Pick<FileService, 'store'> | null | undefined
   imageRequest?: ImageRequest
   ledgerIdentity: LedgerIdentityService | null
-  modelClient: Pick<ModelClient, 'chatResult'> | null | undefined
   onFailure?: (error: unknown) => void
   /** The style in force for this agent's team, resolved from the cascade. */
   style?: AgentAvatarStyle | null
+  writePrompt?: AvatarPromptWriter
 }): Promise<GeneratedAgentAvatar | undefined> => {
   if (input.existingAvatarAttachmentId) return undefined
-  if (!input.modelClient || !input.fileService) {
+  if (!input.fileService) {
     input.onFailure?.(
-      new AgentAvatarGenerationError('The model service is not configured.'),
+      new AgentAvatarGenerationError('File storage is not configured.'),
     )
     return undefined
   }
@@ -385,8 +434,8 @@ export const generateAvatarForNewAgent = async (input: {
       // call, and the HTTP route owes its caller a response either way.
       imageTimeoutMs: IN_TOOL_IMAGE_TIMEOUT_MS,
       ledgerIdentity: input.ledgerIdentity,
-      modelClient: input.modelClient,
       ...(input.style ? { style: input.style } : {}),
+      ...(input.writePrompt ? { writePrompt: input.writePrompt } : {}),
     })
   } catch (error) {
     input.onFailure?.(error)
