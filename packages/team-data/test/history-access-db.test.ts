@@ -89,9 +89,9 @@ dbTest('a project\'s table is its readers\' only; widening it to the team is a p
   assert.deepEqual((await listTables(f.deps, outsiderViewer)).tables.map((table) => table.key), ['team_list'])
   assert.equal((await listTables(f.deps, memberViewer)).tables.length, 2)
   for (const attempt of [
-    getTable(f.deps, outsiderViewer, closed.table.id),
-    writeRows(f.deps, outsiderViewer, { table: 'closed_list', mode: 'delete', ids: ['x'] }),
-    readTableHistory(f.deps, outsiderViewer, closed.table.id),
+    () => getTable(f.deps, outsiderViewer, closed.table.id),
+    () => writeRows(f.deps, outsiderViewer, { table: 'closed_list', mode: 'delete', ids: ['x'] }),
+    () => readTableHistory(f.deps, outsiderViewer, closed.table.id),
   ]) await assert.rejects(attempt, (error: unknown) => isTeamDataRefusal(error, 'not_available'))
   const detail = await getTable(f.deps, memberViewer, closed.table.id)
   assert.deepEqual(detail.access, { canRead: true, canEdit: true, canWidenToTeam: true })
