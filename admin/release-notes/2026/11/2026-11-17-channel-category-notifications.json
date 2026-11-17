@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "See unread totals in collapsed channel categories",
+  "changes": [
+    "Collapse Starred, Projects, Shared channels or Direct messages to see the unread total on its heading.",
+    "Open More on a phone to use taller menu rows. In the mobile app, the floating plus button gives way while the menu is open."
+  ]
+}

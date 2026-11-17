@@ -3,6 +3,8 @@
   "where": {
     "title": "Hol találja",
     "items": [
+      "A <strong>Csatornák</strong> nézetben minden összecsukott szakasz az olvasatlan elemeinek teljes számát mutatja.",
+      "A mobilalkalmazás alsó navigációs sávján koppintson a <strong>Továbbiak</strong> gombra. A pluszjel gombja a menü bezárásáig rejtve marad.",
       "A bal oldali menüben a <strong>Személyi asszisztens</strong> az Ön saját asszisztensének beszélgetése.",
       "Minden ügynök, akivel beszélget, a neve alatt tartja a beszélgetéseit a menüben. Az <strong>Új beszélgetés</strong> újat indít.",
       "Egy ügynök oldalán: <strong>Beszélgetés megnyitása</strong>.",

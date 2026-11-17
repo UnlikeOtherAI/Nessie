@@ -3,6 +3,8 @@
   "where": {
     "title": "Où le trouver",
     "items": [
+      "Dans <strong>Canaux</strong>, chaque section repliée affiche le nombre total d’éléments non lus qu’elle contient.",
+      "Dans l’application mobile, touchez <strong>Plus</strong> dans la barre de navigation du bas. Le bouton plus reste masqué tant que le menu est ouvert.",
       "<strong>Assistant personnel</strong> dans le menu de gauche correspond à la conversation avec votre propre assistant.",
       "Chaque agent avec lequel vous échangez a ses conversations sous son nom dans le menu. <strong>Nouvelle conversation</strong> en démarre une autre.",
       "Sur la page d’un agent, <strong>Ouvrir la conversation</strong>.",

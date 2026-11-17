@@ -99,6 +99,7 @@
   "sidebar": {
     "threads": "Hilos",
     "unreadMessages": "Mensajes sin leer",
+    "unreadCount": "Sin leer ({{count}})",
     "createChannel": "Crear canal",
     "sharedChannels": "Canales compartidos",
     "noSharedChannels": "Todavía no hay canales compartidos.",

@@ -3,6 +3,8 @@
   "where": {
     "title": "Dove trovarlo",
     "items": [
+      "In <strong>Canali</strong>, ogni sezione compressa mostra il numero totale di elementi non letti al suo interno.",
+      "Nell’app mobile, tocca <strong>Altro</strong> nella barra di navigazione in basso. Il pulsante più resta nascosto finché il menu è aperto.",
       "<strong>Assistente personale</strong> nel menu a sinistra è la conversazione con il tuo assistente.",
       "Ogni agente con cui parli ha le sue conversazioni sotto il suo nome nel menu. <strong>Nuova conversazione</strong> ne avvia un’altra.",
       "Nella pagina di un agente, <strong>Apri conversazione</strong>.",

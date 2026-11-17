@@ -3,6 +3,8 @@
   "where": {
     "title": "Onde o encontrar",
     "items": [
+      "Em <strong>Canais</strong>, cada secção recolhida mostra o número total de itens por ler que contém.",
+      "Na aplicação móvel, toque em <strong>Mais</strong> na barra de navegação inferior. O botão mais fica oculto enquanto o menu estiver aberto.",
       "<strong>Assistente Pessoal</strong> no menu da esquerda é a conversa com o seu próprio assistente.",
       "Cada agente com quem fala tem as suas conversas sob o seu nome no menu. <strong>Nova conversa</strong> inicia outra.",
       "Na página de um agente, <strong>Abrir conversa</strong>.",
