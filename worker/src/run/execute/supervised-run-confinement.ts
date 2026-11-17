@@ -17,7 +17,9 @@ import { summarizeToolInput } from '../tool-util.js'
  * - no tool of a category that reaches people or places outside the team:
  *   email (the person's and the agent's own mailbox), calls and telephone,
  *   Clients and its outreach, public comments and newsletters, and the
- *   browser;
+ *   browser — except the tools that declare they only read a calendar
+ *   (`calendarRead`), so their agents can still read the person's own
+ *   calendar and the team's week;
  * - no tool of the `apps` category, since a supervised member connects no app
  *   or account, and no tool that designs an agent (`identityDelegatedOnly`:
  *   creating, rewriting or restyling one), since they hire and edit none;
@@ -43,12 +45,15 @@ export const SUPERVISED_MEMBER_WITHHELD_CATEGORIES: ReadonlySet<ToolCategoryId> 
 ] as const satisfies readonly ToolCategoryId[])
 
 export const SUPERVISED_MEMBER_WITHHELD_TOOL_IDS: ReadonlySet<string> = new Set(BUILTIN_TOOL_DEFINITIONS
-  .filter((tool) => SUPERVISED_MEMBER_WITHHELD_CATEGORIES.has(tool.category) || tool.identityDelegatedOnly === true)
+  // A tool that declares it only reads a calendar stays: a supervised
+  // member's agents can read their own calendar and the team's week.
+  .filter((tool) => (SUPERVISED_MEMBER_WITHHELD_CATEGORIES.has(tool.category) && tool.calendarRead !== true)
+    || tool.identityDelegatedOnly === true)
   .map((tool) => tool.id))
 
-const REFUSAL = 'The person you are working for is supervised in this team, so this conversation cannot send '
-  + 'email, make calls, reach customers, use the browser, connect apps or change agents. Say that a supervisor '
-  + 'can do it, and offer to help them ask.'
+const REFUSAL = 'The person you are working for is supervised in this team, so this conversation cannot '
+  + 'read or send email, change a calendar, make calls, reach customers, use the browser, connect apps or '
+  + 'change agents. Say that a supervisor can do it, and offer to help them ask.'
 
 type RunPerson = {
   actorContext: Pick<AuthorizedActionContext, 'actionContext' | 'actor'>

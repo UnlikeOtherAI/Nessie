@@ -33,6 +33,7 @@ import { revalidateChannelPolicyRun } from './channel-policy-admission.js'
 import { persistCurrentRunBasis } from './agent-message.js'
 import { admitRunJob, resolveRunJobPlacement } from './run-job-admission.js'
 import { claimAndStartRunJob } from './run-job-claim.js'
+import { answerOutsideAgentHours } from './agent-hours-answer.js'
 import { createRunJobState, finishRunJob, settleRunJobError } from './run-job-dispositions.js'
 
 // A `run.execute` job, from admission to its last disposition. The three
@@ -95,6 +96,10 @@ const runJobUnderFence = async (
   const stageClock = createRunStageClock()
   const { invocations } = stageClock
   const { handoffLocator, handoffMarker } = await resolveRunJobPlacement(deps, payload, admitted)
+  if (admitted.outsideHours) {
+    await answerOutsideAgentHours(deps, context, message, admitted.outsideHours)
+    return
+  }
 
   // Both live recorders, created before the `try` and closed in its `finally`:
   // they must exist before the first provider chunk, and every exit path —
