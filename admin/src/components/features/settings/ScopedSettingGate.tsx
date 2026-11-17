@@ -10,24 +10,30 @@ import { SwitchRow } from '../../shared/SwitchRow'
  * A control somebody with more standing could use: still on screen, greyed
  * and inert, with one sentence saying who can change it (the plan's R9, which
  * is this rule extended to every gate). A null reason leaves it as it is.
+ * A surface whose sentence is more than words (`AdministratorContact`, which
+ * names whom to ask) hands it in as `notice` and gets the same greying.
  *
  * The subtree is made `inert` through a ref rather than a JSX attribute: that
  * is what actually takes it out of tab order and out of the accessibility
  * tree. `pointer-events-none` alone would still let a keyboard user tab into
  * a control they cannot operate, and `aria-disabled` alone only announces it.
  */
-export const InertGate = ({ children, reason }: { children: ReactNode; reason: string | null }) => {
+export const InertGate = ({ children, notice, reason }: {
+  children: ReactNode
+  notice?: ReactNode
+  reason: string | null
+}) => {
   const inertRef = useRef<HTMLDivElement | null>(null)
-  const gated = reason !== null
+  const gated = reason !== null || Boolean(notice)
   useEffect(() => {
     if (inertRef.current) inertRef.current.inert = gated
   }, [gated])
 
-  if (reason === null) return <>{children}</>
+  if (!gated) return <>{children}</>
 
   return (
     <div className="grid gap-3">
-      <Notice tone="info">{reason}</Notice>
+      {notice ?? <Notice tone="info">{reason}</Notice>}
       <div aria-disabled="true" className="opacity-60" ref={inertRef}>
         {children}
       </div>
