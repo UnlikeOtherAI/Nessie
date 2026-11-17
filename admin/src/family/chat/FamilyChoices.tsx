@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { AgentAvatar } from '../../components/shared/AgentAvatar'
 import type { AgentRecord, UserRecord } from '../../lib/api-client'
+import { HelperPortrait } from '../shell'
 import { FamilyPersonPicture } from './FamilyChatPicture'
 
 type Toggle = (id: string) => void
@@ -59,7 +60,9 @@ export const FamilyChoices = ({ helpers, helpersTitle, nessieName, onToggleHelpe
             return (
               <Tile key={agent.id} label={label} onToggle={() => onToggleHelper(agent.id)}
                 selected={selectedHelpers.has(agent.id)}>
-                <AgentAvatar agent={{ ...agent, name: label }} size={56} token={token} />
+                {agent.agentKind === 'personal_assistant'
+                  ? <HelperPortrait helper="nessie" label={label} size={56} />
+                  : <AgentAvatar agent={{ ...agent, name: label }} size={56} token={token} />}
               </Tile>
             )
           })}

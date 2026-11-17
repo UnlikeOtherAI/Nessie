@@ -2,7 +2,7 @@ import { IdentityTile } from '../../components/primitives/IdentityTile'
 import { AgentAvatar } from '../../components/shared/AgentAvatar'
 import { UserAvatar } from '../../components/shared/UserAvatar'
 import type { AgentRecord, UserRecord } from '../../lib/api-client'
-import { familyAsset } from '../shell'
+import { familyAsset, HelperPortrait } from '../shell'
 import type { FamilyChat } from './chat-list'
 
 /** A person's picture, from their record. */
@@ -24,8 +24,7 @@ const Helper = ({ agent, size, token }: { agent: AgentRecord; size: number; toke
  * the helper for a one-to-one chat, and up to two of the people in it for a
  * group chat, the second over the first's corner.
  */
-export const FamilyChatPicture = ({ assistant, chat, name, size = 44, token }: {
-  assistant: AgentRecord | null
+export const FamilyChatPicture = ({ chat, name, size = 44, token }: {
   chat: FamilyChat
   name: string
   size?: number
@@ -38,7 +37,8 @@ export const FamilyChatPicture = ({ assistant, chat, name, size = 44, token }: {
         imageUrl={familyAsset('logo/mark.png')} label={name} size={size} />
     )
   }
-  if (chat.personalAssistant && assistant) return <Helper agent={{ ...assistant, name }} size={size} token={token} />
+  // Each person's assistant is the family's Nessie, drawn as the family draws her.
+  if (chat.personalAssistant) return <HelperPortrait helper="nessie" label={name} size={size} />
   const pictures = [
     ...chat.people.map((user) => ({ id: `person:${user.id}`, node: (px: number) => <FamilyPersonPicture size={px} token={token} user={user} /> })),
     ...chat.helpers.map((agent) => ({ id: `helper:${agent.id}`, node: (px: number) => <Helper agent={agent} size={px} token={token} /> })),
@@ -50,7 +50,7 @@ export const FamilyChatPicture = ({ assistant, chat, name, size = 44, token }: {
     )
   }
   if (chat.kind !== 'group' || pictures.length === 1) return pictures[0]!.node(size)
-  const small = Math.round(size * 0.72)
+  const small = Math.round(size * 0.64)
   return (
     <span aria-hidden className="family-chat-pictures" style={{ height: size, width: size }}>
       <span className="family-chat-picture-back">{pictures[0]!.node(small)}</span>

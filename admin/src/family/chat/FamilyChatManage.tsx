@@ -55,6 +55,7 @@ export const FamilyChatManage = ({ chat, dialog, family, name, onClose }: {
     ? choices.helpers.filter((agent) => !agent.dmAddressable && !agent.systemManaged
       && !chat.helpers.some((held) => held.id === agent.id))
     : []
+  const nobodyToAdd = addablePeople.length + addableHelpers.length === 0
   const error = failed ? <p className="family-chat-error" role="alert">{t('manage.failed')}</p> : null
 
   return (
@@ -76,15 +77,17 @@ export const FamilyChatManage = ({ chat, dialog, family, name, onClose }: {
       <Dialog footer={(
         <div className="family-chat-dialog-actions">
           <FamilyButton onClick={onClose} tone="quiet">{t('manage.cancel')}</FamilyButton>
-          <FamilyButton disabled={actions.pending || people.size + helpers.size === 0}
-            onClick={() => attempt(() => actions.addToChat(channelId, {
-              agentIds: [...helpers], userIds: [...people],
-            }))}>
-            {t('manage.add')}
-          </FamilyButton>
+          {nobodyToAdd ? null : (
+            <FamilyButton disabled={actions.pending || people.size + helpers.size === 0}
+              onClick={() => attempt(() => actions.addToChat(channelId, {
+                agentIds: [...helpers], userIds: [...people],
+              }))}>
+              {t('manage.add')}
+            </FamilyButton>
+          )}
         </div>
       )} onClose={onClose} open={dialog === 'add'} title={t('manage.addTitle')}>
-        {addablePeople.length + addableHelpers.length === 0 ? <p>{t('manage.nobodyToAdd')}</p> : (
+        {nobodyToAdd ? <p>{t('manage.nobodyToAdd')}</p> : (
           <FamilyChoices helpers={addableHelpers} helpersTitle={t('new.helpers')} nessieName={t('nessie')}
             onToggleHelper={(id) => setHelpers((current) => toggled(current, id))}
             onTogglePerson={(id) => setPeople((current) => toggled(current, id))}

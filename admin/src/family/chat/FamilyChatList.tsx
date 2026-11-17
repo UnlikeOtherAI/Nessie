@@ -33,10 +33,9 @@ const LastLine = ({ agents, chat, meUserId }: {
  * rest newest first, each with its picture, name, last line and unread count.
  * New chat stands at the top.
  */
-export const FamilyChatList = ({ activeChannelId, agents, assistant, chats, meUserId, onNewChat, onOpen, token }: {
+export const FamilyChatList = ({ activeChannelId, agents, chats, meUserId, onNewChat, onOpen, token }: {
   activeChannelId: string | null
   agents: readonly AgentRecord[]
-  assistant: AgentRecord | null
   chats: readonly FamilyChat[]
   meUserId: string
   onNewChat: () => void
@@ -58,7 +57,7 @@ export const FamilyChatList = ({ activeChannelId, agents, assistant, chats, meUs
             <li key={chat.channel.id}>
               <button aria-current={active ? 'page' : undefined} className="family-chat-row"
                 data-kind={chat.kind} onClick={() => onOpen(chat)} type="button">
-                <FamilyChatPicture assistant={assistant} chat={chat} name={name} token={token} />
+                <FamilyChatPicture chat={chat} name={name} token={token} />
                 <span className="family-chat-row-text">
                   <b>{name}</b>
                   <LastLine agents={agents} chat={chat} meUserId={meUserId} />

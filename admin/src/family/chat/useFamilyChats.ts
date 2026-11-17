@@ -29,7 +29,6 @@ export const useFamilyChats = () => {
   }), [agents.data, assistant.data?.channel?.id, channels.data, meUserId, users.data])
   return {
     agents: agents.data ?? [],
-    assistant: assistant.data?.agent ?? null,
     chats,
     familyChat: familyChatOf(chats),
     isError: channels.isError,

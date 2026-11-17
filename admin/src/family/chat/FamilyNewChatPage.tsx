@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Dialog } from '../../components/shared/Dialog'
 import type { AgentRecord } from '../../lib/api-client'
@@ -9,7 +9,7 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { FamilyButton, FamilyPage } from '../shell'
 import { FAMILY_CHAT_ROOT } from './FamilyConversation'
 import { FamilyChoices, toggled } from './FamilyChoices'
-import { chatsOneToOneOnly, newChatChoices, planNewChat, readNewChatChoice } from './new-chat'
+import { chatsOneToOneOnly, newChatChoices, newChatReturnPath, planNewChat, readNewChatChoice } from './new-chat'
 import { useFamilyChatActions } from './useFamilyChatActions'
 import { useFamilyChats } from './useFamilyChats'
 
@@ -26,6 +26,7 @@ export const FamilyNewChatPage = () => {
   const openRoute = useOpenRoute()
   const actions = useFamilyChatActions()
   const [search] = useSearchParams()
+  const { state } = useLocation()
   const arrived = useMemo(() => readNewChatChoice(search), [search])
   const [people, setPeople] = useState<Set<string>>(() => new Set(arrived.userIds))
   const [helpers, setHelpers] = useState<Set<string>>(() => new Set(arrived.agentIds))
@@ -41,7 +42,10 @@ export const FamilyNewChatPage = () => {
   const home = family.familyChat?.channel
   const ready = (plan.kind === 'one-to-one' || plan.kind === 'group') && Boolean(home) && !actions.pending
 
-  const close = () => (navigation ? navigation.performBack() : openRoute(FAMILY_CHAT_ROOT, { replace: true }))
+  // A phone's New chat is a pushed screen, so Back returns; wider than a phone it
+  // is a dialog over the page it was opened from.
+  const close = () => (phoneLayout && navigation ? navigation.performBack()
+    : openRoute(newChatReturnPath(state) ?? FAMILY_CHAT_ROOT, { replace: true }))
   const start = () => {
     if (!ready || !home?.projectId) return
     setFailed(false)

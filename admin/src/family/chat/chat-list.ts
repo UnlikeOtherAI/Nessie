@@ -26,12 +26,17 @@ export type FamilyChat = {
   lastActivityAt: string
 }
 
-/** Rooms and conversations that belong to another surface are not chats. */
+/**
+ * Rooms and conversations that belong to another surface are not chats, and
+ * neither are the homes of the app's own work agents (the Agent Designer, the
+ * CFO, a connected product's assistant): every system conversation but the
+ * person's own assistant's.
+ */
 const isChat = (channel: ChannelRecord): boolean =>
   !channel.archivedAt
   && !channel.dashboardId
   && channel.scope !== 'clients'
-  && channel.systemChannelType !== 'client_channel'
+  && (!channel.systemChannelType || channel.systemChannelType === 'personal_assistant')
   && (channel.type === 'dm' || channel.viewerIsMember)
 
 const kindOf = (

@@ -23,6 +23,7 @@
     "test:family-chat": "node scripts/run-tests.mjs unit test/family-chat.test.ts test/family-shell-navigation.test.ts test/navigation-surfaces-total.test.ts test/route-code-splitting.test.ts",
     "family:local": "node e2e/family-shell/local-family.mjs",
     "test:e2e:family-shell": "node --max-old-space-size=2048 e2e/family-shell/run.mjs",
+    "test:e2e:family-chat": "node --max-old-space-size=2048 e2e/family-chat/run.mjs",
     "test:section-features": "node scripts/run-tests.mjs unit test/section-feature-flags.test.ts",
     "test:e2e:section-features": "node e2e/finance-mock/section-features.mjs",
     "test:channel-doc-cache": "node scripts/run-tests.mjs unit test/channel-cache-retirement.test.ts test/knowledge-navigation-cache.test.ts test/directory-recovery.test.ts test/finder-root-column.test.ts test/read-cache-events.test.ts test/read-query-cache.test.ts test/read-cache-policy.test.ts test/navigation-read-cache.test.ts",

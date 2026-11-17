@@ -103,7 +103,8 @@ test('New chat offers everyone else, Nessie to everybody and the family\'s helpe
     agent('designer', 'Agent Designer', [], { dmAddressable: true, systemManaged: true }),
     agent('tick', 'Tick', [], { systemManaged: false }),
   ]
-  const users = [user('mum', 'Sarah', []), user('tom', 'Tom', [])]
+  const users = [user('mum', 'Sarah', []), user('tom', 'Tom', []),
+    { ...user('gone', 'Gone', []), deactivatedAt: at(1) } as UserRecord]
   const parent = newChatChoices({ agents, meUserId: 'mum', parent: true, users })
   assert.deepEqual(parent.people.map((person) => person.id), ['tom'])
   assert.deepEqual(parent.helpers.map((helper) => helper.id), ['nessie', 'tick'])
