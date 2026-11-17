@@ -17,7 +17,6 @@ import { fieldErrorAria, renderFieldError } from '../components/shared/FormField
 import { LoginSessionImportButton } from '../components/shared/LoginSessionImportButton'
 import { useAuthProviders } from '../facades/auth/hooks'
 import { useEnterpriseBrowserEntry } from '../facades/auth/enterprise-browser-entry'
-import { getBaseUrl } from '../lib/api-client'
 import { startAddAccount, startExternalSignIn } from '../lib/external-auth'
 import { desktopPlatform, isDesktopApp } from '../lib/desktop'
 import { isReactNativeWebView } from '../lib/native-shell'
@@ -31,6 +30,11 @@ import { LoginFooterLinks, LoginLanguageControl } from './login/LoginFooter'
 import { useSignedInAside } from './login/SignedInAside'
 import { TEAM_CHOOSER_INTENT } from '../lib/tenant-return'
 import { invitationReturnPath, readInvitationTarget } from '../lib/invitation-return'
+import {
+  CHOOSE_USE_INTENT, FAMILY_SIGN_UP_INTENT, FAMILY_SIGN_UP_PATH, keepFamilySignUpAnswers, readFamilySignUpAnswers,
+} from '../lib/family-sign-up'
+import { FamilyEntryStep } from './login/FamilyEntrySteps'
+import { LoginLogo } from './login/LoginLogo'
 
 const LOCAL_DEMO_EMAIL = 'owner@example.com'
 const LOCAL_DEMO_PASSWORD = 'Password123!'
@@ -73,6 +77,12 @@ export const LoginPage = () => {
   const { addAccount, devLogin, login, me, sessionState, signedOutReason } = useAuthSession()
   const addingAccount = sessionState === 'authenticated' && hasAddAccountIntent(location.search)
   const choosingTeam = new URLSearchParams(location.search).get('intent') === TEAM_CHOOSER_INTENT
+  // The family website's sign-up, and a new person's "family or work" question
+  // (login/FamilyEntrySteps.tsx). Signed in, each replaces the usual redirect.
+  const familySignUp = new URLSearchParams(location.search).get('intent') === FAMILY_SIGN_UP_INTENT
+  const choosingUse = new URLSearchParams(location.search).get('intent') === CHOOSE_USE_INTENT
+  const entryStep = sessionState === 'authenticated' && !addingAccount
+    ? familySignUp ? 'family' as const : choosingUse ? 'use' as const : null : null
   const invitation = readInvitationTarget(location.search)
   // A program's sign-in link that sent a signed-out person here; signing in
   // returns them to its decision rather than to the home screen.
@@ -127,7 +137,10 @@ export const LoginPage = () => {
   // After a refusal the provider shows its account chooser, so "sign in with a
   // different account" is one the person can actually pick.
   const beginSsoSignIn = useCallback(
-    (providerId: string): Promise<void> => ssoIntent
+    (providerId: string): Promise<void> => familySignUp
+      // Back to this screen on this origin: the answers wait in its storage.
+      ? startExternalSignIn(providerId, signInTheme, { returnPath: FAMILY_SIGN_UP_PATH })
+      : ssoIntent
       ? startExternalSignIn(providerId, signInTheme, {
         ssoIntent, ...(addingAccount ? { addAccount: true } : {}),
         ...(continuation ? { returnPath: continuation } : {}),
@@ -141,14 +154,20 @@ export const LoginPage = () => {
       : startExternalSignIn(providerId, signInTheme, continuation ? { returnPath: continuation }
         // An ordinary sign-in may finish on the team's own address when the provider offers it.
         : { teamSignIn: providersRef.current.find((provider) => provider.providerId === providerId)?.teamSignIn }),
-    [addingAccount, afterSignIn, continuation, invitation, refused, signInTheme, ssoIntent],
+    [addingAccount, afterSignIn, continuation, familySignUp, invitation, refused, signInTheme, ssoIntent],
   )
 
+  // What the family website asked, kept for this tab across the provider's round trip.
   useEffect(() => {
-    if (sessionState === 'authenticated' && !addingAccount && !enterpriseEntry && !choosingTeam) {
+    const answers = readFamilySignUpAnswers(location.search)
+    if (answers) keepFamilySignUpAnswers(answers)
+  }, [location.search])
+
+  useEffect(() => {
+    if (sessionState === 'authenticated' && !addingAccount && !enterpriseEntry && !choosingTeam && !entryStep) {
       redirect(afterSignIn)
     }
-  }, [addingAccount, afterSignIn, choosingTeam, enterpriseEntry, redirect, sessionState])
+  }, [addingAccount, afterSignIn, choosingTeam, enterpriseEntry, entryStep, redirect, sessionState])
 
   // Native cancel/failure results settle this screen's submitting state; the
   // successful callback URL continues through the always-mounted external-auth
@@ -184,6 +203,7 @@ export const LoginPage = () => {
     return () => window.removeEventListener('pageshow', cancelReturnedWebSignIn)
   }, [])
 
+  if (entryStep) return <FamilyEntryStep step={entryStep} />
   if (sessionState === 'authenticated' && !addingAccount && !enterpriseEntry && !choosingTeam) {
     return <Navigate to={afterSignIn} replace />
   }
@@ -272,18 +292,7 @@ export const LoginPage = () => {
         // The mobile shell opens no outside page, so it has no link to offer.
         footerLinks={isReactNativeWebView() ? undefined : <LoginFooterLinks showDownloads={showDownloads} />}
         languageControl={<LoginLanguageControl />}
-        logo={(
-          <img
-            alt=""
-            className="signin-wordmark-mark"
-            onError={(event) => {
-              const img = event.currentTarget
-              if (img.src.endsWith('/icon-1024.png')) return
-              img.src = '/icon-1024.png'
-            }}
-            src={`${getBaseUrl()}/api/brand/logo`}
-          />
-        )}
+        logo={<LoginLogo />}
         productName="Nessie"
         // The session import below floats in the bottom-right corner, over the
         // footer's band: the footer ends before it, in a browser and in a shell.
