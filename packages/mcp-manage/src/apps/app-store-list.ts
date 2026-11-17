@@ -29,7 +29,7 @@ import {
   prioritizeHomeShelf,
 } from './app-home-suggestions.js'
 import { storeCatalogWhere } from './app-store-visibility.js'
-import { loadVouchedRows } from './app-store-vouched.js'
+import { loadNessieDuplicateFilter, nessieAppWhere } from '../nessie-apps/listing.js'
 
 /**
  * The App Store catalogue read.
@@ -60,10 +60,10 @@ export type StoreAppFilters = {
   category?: AppCategory
   installed?: boolean
   query?: string
-  /** Flat-list paging (a category page, or Installed). Shelf and search have fixed sizes. */
+  /** Flat-list paging (a category page, Installed, or Nessie's apps with or without a search). */
   limit?: number
   offset?: number
-  /** Only what Nessie made or reviewed beyond the Integrations shelf (`app-store-vouched.ts`). */
+  /** Only Nessie's own apps (`nessie-apps/listing.ts`): Apps › Verified by Nessie's searchable, paged group. */
   vouched?: boolean
 }
 
@@ -298,7 +298,8 @@ const loadShelfPage = async (
 }
 
 /**
- * Everything this caller has connected, as one flat page.
+ * One flat alphabetical page across every category: everything this caller
+ * has connected, or Nessie's own apps.
  *
  * Installed is a list of things a person already owns, not a store to browse:
  * three apps split under three headings is three headings and no shelf. So the
@@ -311,7 +312,7 @@ const loadShelfPage = async (
  * The per-category counts still travel, so the dropdown can still narrow the
  * installed set to one category; picking one takes the category page below.
  */
-const loadInstalledPage = async (
+const loadFlatPage = async (
   prisma: PrismaClient,
   where: Prisma.McpCatalogEntryWhereInput,
   filters: StoreAppFilters,
@@ -381,7 +382,10 @@ const loadSearchPage = async (
     // describe what switching to another category would show.
     category: filters.category,
     connectedIds,
-    limit: SEARCH_RESULT_LIMIT,
+    // Nessie's apps page through their matches; the store's own search is one ranked slice.
+    ...(filters.vouched === true
+      ? { limit: clampPageLimit(filters.limit), offset: clampOffset(filters.offset) }
+      : { limit: SEARCH_RESULT_LIMIT }),
   })
   const categories = toCountRecords(found.countsByCategory)
   if (found.ids.length === 0) return { categories, rows: [] }
@@ -401,17 +405,6 @@ const loadSearchPage = async (
   }
 }
 
-/** One flat page, its counts over that same exact set. */
-const loadVouchedPage = async (
-  prisma: PrismaClient,
-  where: Prisma.McpCatalogEntryWhereInput,
-): Promise<PageResult> => {
-  const rows = await loadVouchedRows(prisma, where, SHELF_ORDER)
-  const counts = new Map<AppCategory, number>()
-  for (const row of rows) counts.set(row.primaryCategory, (counts.get(row.primaryCategory) ?? 0) + 1)
-  return { categories: toCountRecords(counts), rows }
-}
-
 const loadPage = (
   prisma: PrismaClient,
   where: Prisma.McpCatalogEntryWhereInput,
@@ -419,10 +412,10 @@ const loadPage = (
   filters: StoreAppFilters,
   connectedIds: readonly string[],
 ): Promise<PageResult> => {
-  if (filters.vouched === true) return loadVouchedPage(prisma, where)
   if (query.length > 0) return loadSearchPage(prisma, where, query, filters, connectedIds)
   if (filters.category) return loadCategoryPage(prisma, where, filters.category, filters)
-  if (filters.installed === true) return loadInstalledPage(prisma, where, filters)
+  // Nessie's apps and Installed are each one alphabetical list across every category.
+  if (filters.installed === true || filters.vouched === true) return loadFlatPage(prisma, where, filters)
   return loadShelfPage(prisma, where)
 }
 
@@ -440,24 +433,29 @@ export const listStoreApps = async (
       mcpRoleFromRoles(actorContext.actor.roles), actorContext),
   )
   const storeWhere = storeCatalogWhere(actorContext)
+  // Browsing and search leave out public duplicates of Nessie's connectors; a direct read never does.
+  const duplicates = await loadNessieDuplicateFilter(prisma)
+  const listedWhere = duplicates ? and(storeWhere, duplicates) : storeWhere
   const builtinApps = await loadBuiltinApps(prisma, storeWhere)
   const statuses = mergeStatuses(groupConnectionsByApp(instances),
     await loadBuiltinConnectionStatuses(prisma, actorContext, builtinApps))
   const integrationPaths = builtinIntegrationPaths(builtinApps)
   const connectedIds = [...statuses.keys()]
 
+  // Installed lists what the caller connected, a hidden duplicate included: it is theirs.
   const connectedWhere = and(storeWhere, { id: { in: connectedIds } })
   // The narrowing the caller asked for. The category filter is deliberately not
   // folded in here: it decides the slice, never the counts beside it.
-  const narrowed = filters.installed === true ? connectedWhere : storeWhere
+  const narrowed = filters.installed === true ? connectedWhere
+    : filters.vouched === true ? and(listedWhere, nessieAppWhere()) : listedWhere
 
   const query = filters.query?.trim() ?? ''
   const [totalCount, installedCount, featured, page] = await Promise.all([
-    prisma.mcpCatalogEntry.count({ where: storeWhere }),
+    prisma.mcpCatalogEntry.count({ where: listedWhere }),
     connectedIds.length === 0
       ? Promise.resolve(0)
       : prisma.mcpCatalogEntry.count({ where: connectedWhere }),
-    loadFeaturedRows(prisma, storeWhere, connectedIds),
+    loadFeaturedRows(prisma, listedWhere, connectedIds),
     loadPage(prisma, narrowed, query, filters, connectedIds),
   ])
 

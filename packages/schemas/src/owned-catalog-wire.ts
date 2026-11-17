@@ -1,5 +1,11 @@
-/** Public catalog wire v1, mirrored from nessie-mcp-catalog/src/wire.ts. */
-import { ConnectionFieldsSchema, remoteAddressTemplateIssue } from '@nessie/schemas'
+/**
+ * Public catalog wire v1, mirrored from nessie-mcp-catalog/src/wire.ts. Read by
+ * the owned-catalogue sync (`@nessie/mcp-manage`) and reused by Nessie's own
+ * connector manifest entries (`@nessie/nessie-apps`), so both describe a
+ * remote MCP server with one shape.
+ */
+import { ConnectionFieldsSchema } from './connection-fields.js'
+import { remoteAddressTemplateIssue } from './remote-address.js'
 import { z } from 'zod'
 
 export const NESSIE_CATALOG_PUBLISHER = 'UnlikeOtherAI/nessie-mcp-catalog'
