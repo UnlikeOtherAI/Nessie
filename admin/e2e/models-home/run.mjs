@@ -70,6 +70,13 @@ try {
         await tab.waitForTimeout(300)
         assert.equal(await tab.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,
           `${screen.name}/${width}: the page must not overflow horizontally`)
+        const clippedControls = await tab.locator('[data-testid^="models-level-access-"] select').evaluateAll((selects) =>
+          selects.filter((select) => {
+            const row = select.closest('li')?.getBoundingClientRect()
+            const bounds = select.getBoundingClientRect()
+            return row && (bounds.right > row.right + 1 || bounds.left < row.left - 1)
+          }).map((select) => select.getAttribute('aria-label')))
+        assert.deepEqual(clippedControls, [], `${screen.name}/${width}: access controls must fit inside their row`)
         await tab.screenshot({
           animations: 'disabled', fullPage: !screen.viewport, path: resolve(output, `${screen.name}-${theme}-${width}.png`),
         })
