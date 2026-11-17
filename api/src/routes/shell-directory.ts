@@ -52,6 +52,9 @@ export const registerShellDirectoryRoutes = (app: FastifyInstance, deps: RouteDe
   })
 }
 
+type Person = Parameters<RouteDeps['loadPersonalAssistantState']>[0]
+const isPerson = (actor: ShellReadContext['actor']): actor is Person => actor.actor.actorType === 'user'
+
 /** Domain operations used by the directory composite, independent of HTTP admission. */
 export const createShellDirectoryOperations = (deps: RouteDeps, reads: ShellReads, read: ShellReadContext) => {
   const actor = read.actor
@@ -79,7 +82,13 @@ export const createShellDirectoryOperations = (deps: RouteDeps, reads: ShellRead
         ...team, callProviderAvailability
       })),
       favorites: () => listFavorites(deps.prisma, { organizationId, teamId, userId }),
-      personalAssistant: () => deps.loadPersonalAssistantState(actor),
+      personalAssistant: () => {
+        // The route admits people only, as `/api/personal-assistant` does.
+        if (!isPerson(actor)) {
+          throw new ShellReadRefusal({ status: 403, code: 'FORBIDDEN', message: 'User actor required' })
+        }
+        return deps.loadPersonalAssistantState(actor)
+      },
       agentIdentities: () => listAgentIdentities(deps.prisma, { organizationId, teamId, userId,
         sourceActor: actor, includeUnbound: isOrganizationAdmin }),
     }
