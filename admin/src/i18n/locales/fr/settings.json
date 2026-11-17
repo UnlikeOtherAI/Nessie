@@ -298,7 +298,8 @@
     "tabs": {
       "colours": "Couleurs",
       "sections": "Sections",
-      "styles": "Styles"
+      "styles": "Styles",
+      "portraits": "Portraits des agents"
     },
     "sections": {
       "description": "Organisez votre navigation pour cette équipe. Votre ordre et vos raccourcis de projets vous suivent sur tous vos appareils.",
@@ -501,7 +502,10 @@
       "checkingPolicy": "Vérification des personnes autorisées à consulter cette règle…",
       "ownerModels": "Seul le propriétaire ou administrateur de l’organisation choisit ses modèles.",
       "ownerKeys": "Seul le propriétaire ou administrateur de l’organisation gère les clés.",
-      "adminsConnections": "Seuls les propriétaires et administrateurs de l’organisation gèrent les connexions de l’entreprise."
+      "adminsConnections": "Seuls les propriétaires et administrateurs de l’organisation gèrent les connexions de l’entreprise.",
+      "agentsGroup": "Agents",
+      "portraitTitle": "Style des portraits des agents",
+      "portraitCustom": "Personnalisé : {{description}}"
     },
     "inOrganization": "une équipe de {{organization}}",
     "inOrganizationTitle": "Une équipe de {{organization}}",
@@ -1278,5 +1282,98 @@
   "adminContact": {
     "askNamed": "Demandez à {{names}}.",
     "askAnyone": "Demandez à un propriétaire ou à un admin de votre organisation."
+  },
+  "portraits": {
+    "title": "Portraits des agents",
+    "description": "Les portraits sont dessinés dans le style choisi ici, sauf si quelqu’un en choisit un autre pour un seul portrait. Chaque agent garde sa propre couleur de fond et tient un petit accessoire qui évoque son travail.",
+    "teamTitle": "Style pour {{team}}",
+    "teamDescription": "Les portraits des agents de {{team}} sont dessinés dans ce style.",
+    "teamInherits": "{{team}} utilise le style de l’organisation tant qu’elle n’a pas choisi le sien.",
+    "organisationOnlyTitle": "Style pour l’organisation",
+    "organisationDescription": "Les portraits des agents de l’organisation sont dessinés dans ce style.",
+    "choose": "Style de portrait",
+    "styles": {
+      "friendly-professionals": {
+        "name": "Professionnels sympathiques",
+        "hint": "Collègues humains illustrés"
+      },
+      "photo-professionals": {
+        "name": "Professionnels photoréalistes",
+        "hint": "Des collègues qui ressemblent à de vraies personnes"
+      },
+      "woodland-guides": {
+        "name": "Guides des bois",
+        "hint": "Animaux des bois en papier découpé"
+      },
+      "retro-helpers": {
+        "name": "Assistants rétro",
+        "hint": "Robots façon sérigraphie"
+      },
+      "enchanted-desk": {
+        "name": "Bureau enchanté",
+        "hint": "Objets de bureau qui prennent vie"
+      },
+      "little-nessies": {
+        "name": "Petits Nessies",
+        "hint": "Petites créatures du lac"
+      },
+      "custom": {
+        "name": "Entièrement personnalisé",
+        "hint": "Le style que vous décrivez"
+      }
+    },
+    "customLabel": "Décrivez votre style",
+    "customPlaceholder": "Créatures marines à l’aquarelle en pulls tricotés",
+    "customHelp": "200 caractères au plus. Les portraits restent sympathiques et chaque agent garde son accessoire.",
+    "customHeld": "Décrivez un style pour l’adopter. D’ici là, les portraits restent en {{style}}.",
+    "followOrganisation": "Utiliser plutôt le style de l’organisation ({{style}})",
+    "readerOnly": "Seuls les propriétaires et administrateurs de l’organisation choisissent le style de portrait.",
+    "loadFailed": "Le style de portrait n’a pas pu être chargé.",
+    "saveFailed": "Le style de portrait n’a pas pu être enregistré.",
+    "organisation": {
+      "title": "Pour toute l’organisation",
+      "description": "Le style de départ de chaque équipe. Le choix d’une équipe l’emporte, sauf si « Le même style pour toutes les équipes » est activé.",
+      "style": "Style de l’organisation",
+      "none": "Aucun choisi",
+      "lock": "Le même style pour toutes les équipes",
+      "lockDescription": "Tant que cette option est activée, les équipes ne peuvent pas choisir leur propre style."
+    },
+    "redraw": {
+      "title": "Portraits existants",
+      "outdated": "{{count}} portraits ne sont pas encore dans ce style.",
+      "outdated_one": "{{count}} portrait n’est pas encore dans ce style.",
+      "outdated_few": "{{count}} portraits ne sont pas encore dans ce style.",
+      "outdated_many": "{{count}} portraits ne sont pas encore dans ce style.",
+      "outdated_other": "{{count}} portraits ne sont pas encore dans ce style.",
+      "free": "{{count}} agents ont un portrait tout prêt dans ce style. Y passer est gratuit.",
+      "free_one": "{{count}} agent a un portrait tout prêt dans ce style. Y passer est gratuit.",
+      "free_few": "{{count}} agents ont un portrait tout prêt dans ce style. Y passer est gratuit.",
+      "free_many": "{{count}} agents ont un portrait tout prêt dans ce style. Y passer est gratuit.",
+      "free_other": "{{count}} agents ont un portrait tout prêt dans ce style. Y passer est gratuit.",
+      "billed": "{{count}} portraits sont redessinés et chaque dessin est facturé à votre équipe.",
+      "billed_one": "{{count}} portrait est redessiné et facturé à votre équipe.",
+      "billed_few": "{{count}} portraits sont redessinés et chaque dessin est facturé à votre équipe.",
+      "billed_many": "{{count}} portraits sont redessinés et chaque dessin est facturé à votre équipe.",
+      "billed_other": "{{count}} portraits sont redessinés et chaque dessin est facturé à votre équipe.",
+      "uploaded": "{{count}} images importées restent telles quelles.",
+      "uploaded_one": "{{count}} image importée reste telle quelle.",
+      "uploaded_few": "{{count}} images importées restent telles quelles.",
+      "uploaded_many": "{{count}} images importées restent telles quelles.",
+      "uploaded_other": "{{count}} images importées restent telles quelles.",
+      "action": "Redessiner {{count}} portraits",
+      "action_one": "Redessiner {{count}} portrait",
+      "action_few": "Redessiner {{count}} portraits",
+      "action_many": "Redessiner {{count}} portraits",
+      "action_other": "Redessiner {{count}} portraits",
+      "started": "Nouveau dessin en cours. Il reste {{count}} portraits ; chacun changera une fois son dessin terminé.",
+      "started_one": "Nouveau dessin en cours. Il reste {{count}} portrait ; il changera une fois son dessin terminé.",
+      "started_few": "Nouveau dessin en cours. Il reste {{count}} portraits ; chacun changera une fois son dessin terminé.",
+      "started_many": "Nouveau dessin en cours. Il reste {{count}} portraits ; chacun changera une fois son dessin terminé.",
+      "started_other": "Nouveau dessin en cours. Il reste {{count}} portraits ; chacun changera une fois son dessin terminé.",
+      "starting": "Démarrage…",
+      "failed": "Le nouveau dessin n’a pas pu démarrer. Réessayez."
+    },
+    "teamLocked": "Toutes les équipes utilisent le style de l’organisation.",
+    "lockedAbove": "Le style de l’organisation s’applique à toutes les équipes. Désactivez « Le même style pour toutes les équipes » ci-dessous pour laisser {{team}} choisir."
   }
 }

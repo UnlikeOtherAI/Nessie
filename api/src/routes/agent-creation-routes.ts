@@ -126,13 +126,10 @@ export const registerAgentCreationRoutes = (
             'agent avatar generation failed; creating the agent without one',
           )
         },
-        // The same remembered style the Agent Designer draws in, so an agent
-        // made from the form and one made in chat look like they belong to the
-        // same person.
+        // The team's style, the same one the Agent Designer draws in.
         style: await resolveAgentAvatarStyleSafely(prisma, {
           organizationId: actorContext.tenant.organizationId,
           teamId: actorContext.tenant.teamId ?? null,
-          userId: actorContext.actor.actorId,
         }),
       })
       const createInput = {
@@ -140,6 +137,9 @@ export const registerAgentCreationRoutes = (
         modelSubscriptionId,
         avatarAttachmentId: body.avatarAttachmentId ?? generatedAvatar?.avatarAttachmentId,
         avatarBackgroundColor: generatedAvatar?.avatarBackgroundColor,
+        ...(!body.avatarAttachmentId && generatedAvatar
+          ? { avatarOrigin: 'generated' as const, avatarStyle: generatedAvatar.avatarStyle }
+          : {}),
         effort: body.effort, contextStrategy: body.contextStrategy,
         defaultRunCreditCap: body.defaultRunCreditCap,
         model: body.model,

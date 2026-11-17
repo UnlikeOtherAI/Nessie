@@ -1,5 +1,6 @@
 import {
   AgentAvatarBackgroundColorSchema,
+  AgentAvatarStyleSchema,
   AgentEffortSchema,
   AgentContextStrategySchema,
   AgentIdSchema,
@@ -130,6 +131,9 @@ export const UpdateAgentBodySchema = z.object({
 export const UpdateAgentAvatarBodySchema = z.object({
   avatarAttachmentId: z.string().uuid().nullable(),
   avatarBackgroundColor: AgentAvatarBackgroundColorSchema.optional(),
+  // Set when confirming a generated preview: the style it was drawn in. A
+  // picture confirmed without one is the person's own upload.
+  avatarStyle: AgentAvatarStyleSchema.optional(),
 })
 
 // The image is stored as a normal private attachment. It becomes visible to
@@ -137,6 +141,7 @@ export const UpdateAgentAvatarBodySchema = z.object({
 export const GeneratedAgentAvatarSchema = z.object({
   avatarAttachmentId: z.string().uuid(),
   avatarBackgroundColor: AgentAvatarBackgroundColorSchema,
+  avatarStyle: AgentAvatarStyleSchema,
 })
 
 // Draft fields are accepted for regeneration so the preview can reflect edits
@@ -149,6 +154,9 @@ export const GenerateAgentAvatarBodySchema = z.object({
   // in a hard hat"). Optional; the prompt writer appends it to the agent's
   // purpose within the fixed safety constraints.
   instructions: z.string().max(1_000).optional(),
+  // One portrait in another style than the team's. Ignored when the
+  // organisation or the team locked the style.
+  style: AgentAvatarStyleSchema.optional(),
 })
 
 export const CreateAgentBindingBodySchema = z.object({
