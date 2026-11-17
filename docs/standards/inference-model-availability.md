@@ -342,9 +342,9 @@ serves it to any member, for the agent's own team or the session's, with
   its text names the place (Anywhere, United States only, European Union
   only)
   (`organisation-model-unavailable.ts`). There is no durable alert to owners
-  and admins yet: the state is reachable only by the operator emptying a
-  ladder organisations are on, and the plan screen says so where that is
-  done. A `UserAlertKind` for it is a follow-up
+  and admins yet: it can follow the operator emptying a ladder or an upgrade
+  excluding legacy assignments that no longer promise the selected region.
+  The operator can correct the retained plan. A `UserAlertKind` for it is a follow-up
   ([capability health](capability-health-alerts.md)).
 - **What a run picks for itself is a tier too.** The utility model
   (compaction and checkpoint notes, tool auto-review, bounded document
