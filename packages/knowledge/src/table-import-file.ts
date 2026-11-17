@@ -1,4 +1,5 @@
 import type { Readable } from 'node:stream'
+import type { FileService } from '@nessie/runtime'
 
 import { TaskSetSourceError } from './task-set-records.js'
 import { parseTaskSetSource } from './task-set-sources.js'
@@ -85,3 +86,13 @@ export const openTableImportFile = (input: { format: TableImportFileFormat; open
   },
   rows: (sheet: string | null): AsyncIterable<TableImportFileCell[]> => rowsOf(input.format, input.open, sheet),
 })
+
+/** A stored file (an upload, or a page version's file) as an import reads it, through FileService. */
+export const openTableImportAttachment = (
+  fileService: Pick<FileService, 'openStream'>, organizationId: string,
+  file: { format: TableImportFileFormat; attachmentId: string },
+) => openTableImportFile({ format: file.format, open: async () => {
+  const opened = await fileService.openStream(file.attachmentId, organizationId)
+  if (!opened) throw new TableImportFileError('unreadable_file', 'The file\'s bytes are not available.')
+  return opened.stream
+} })

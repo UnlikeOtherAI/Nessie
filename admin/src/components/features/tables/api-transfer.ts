@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import {
-  ApiErrorSchema, TableImportSchema,
+  ApiErrorSchema, TableImportProposalSchema, TableImportSchema,
   type TableExportRequest, type TableImportSourceRequest, type TableImportStartRequest,
 } from '@nessie/schemas'
 import { tableKeys } from '../../../facades/tables/keys'
@@ -56,44 +56,55 @@ export const useExportTable = (tableId: string) => {
   })
 }
 
-/** Read a file or a document and propose its columns and types; nothing is imported yet. */
-export const useStageTableImport = () => {
+/**
+ * Read a file or a document and propose its columns, their types and why,
+ * three values of each, the row count and a workbook's sheets. Nothing is
+ * stored and no database is made; send it again with another `sheet` to read
+ * another sheet.
+ */
+export const usePreviewTableImport = () => {
   const api = useApiClient()
-  const client = useQueryClient()
   return useMutation({
     mutationFn: (source: TableImportSourceRequest) =>
-      api.post('/api/tables/imports', source, undefined, TableImportSchema),
-    onSuccess: (staged) => client.setQueryData(tableKeys.import(staged.id), staged),
-  })
-}
-
-const RUNNING: ReadonlySet<string> = new Set(['queued', 'running'])
-
-/** The proposal, then the import's progress: read again every second while it runs. */
-export const useTableImport = (importId: string | undefined) => {
-  const api = useApiClient()
-  return useQuery({
-    enabled: Boolean(importId),
-    queryKey: tableKeys.import(importId ?? ''),
-    queryFn: () => api.get(`/api/tables/imports/${encodeURIComponent(importId ?? '')}`, TableImportSchema),
-    refetchInterval: (query) => RUNNING.has(query.state.data?.state ?? '') ? 1_000 : false,
+      api.post('/api/tables/imports/preview', source, undefined, TableImportProposalSchema),
   })
 }
 
 /**
- * Start an import with the reviewed mapping. A team's first import also makes
- * its database, and is repeated by itself while that is being made.
+ * Start an import: the source again, the reviewed mapping, and a new table's
+ * name or the table to add to. A team's first import also makes its
+ * database, and is repeated by itself while that is being made. Answers the
+ * queued import; `useTableImport(import.id)` follows it.
  */
-export const useStartTableImport = (importId: string) => {
+export const useStartTableImport = () => {
   const api = useApiClient()
   const client = useQueryClient()
   return useMutation({
     mutationFn: (start: TableImportStartRequest) =>
-      api.post(`/api/tables/imports/${encodeURIComponent(importId)}/start`, start, undefined, TableImportSchema),
+      api.post('/api/tables/imports', start, undefined, TableImportSchema),
     ...GETTING_READY_RETRY,
     onSuccess: async (started) => {
       client.setQueryData(tableKeys.import(started.id), started)
       await client.invalidateQueries({ queryKey: tableKeys.list })
     },
+  })
+}
+
+const RUNNING: ReadonlySet<string> = new Set(['queued', 'running'])
+
+/** An import's progress and skipped rows: read again every second while it runs. */
+export const useTableImport = (importId: string | undefined) => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useQuery({
+    enabled: Boolean(importId),
+    queryKey: tableKeys.import(importId ?? ''),
+    queryFn: async () => {
+      const current = await api.get(`/api/tables/imports/${encodeURIComponent(importId ?? '')}`, TableImportSchema)
+      // The rows it inserted show in the table once it is done.
+      if (!RUNNING.has(current.state)) await client.invalidateQueries({ queryKey: tableKeys.rows(current.tableId) })
+      return current
+    },
+    refetchInterval: (query) => RUNNING.has(query.state.data?.state ?? '') ? 1_000 : false,
   })
 }
