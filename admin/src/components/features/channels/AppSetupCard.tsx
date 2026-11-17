@@ -16,6 +16,7 @@ import {
 } from '../../../facades/app-connection-requests/hooks'
 import { createAppConnectAuthorizationLauncher } from '../../../facades/apps/connect-hooks'
 import { AppConnectionGuide } from '../apps/AppConnectionGuide'
+import { connectionFieldErrorsFrom } from '../apps/connection-field-copy'
 import { AppIcon } from '../apps/AppIcon'
 import { AppTrustBadge } from '../apps/AppTrustBadge'
 import { appTrustBadge } from '../apps/app-trust'
@@ -69,6 +70,8 @@ export const AppSetupCard = ({
   const submitClient = useSubmitAppConnectionClient()
   const chooseResource = useChooseAppConnectionResource()
   const [secretFailed, setSecretFailed] = useState(false)
+  // Kept beyond the mutation's reset, so a refused address is named beside its field.
+  const [secretRefusal, setSecretRefusal] = useState<unknown>(null)
   const [blockedAuthorizationUrl, setBlockedAuthorizationUrl] = useState<string | null>(null)
   const launcher = useMemo(
     () => createAppConnectAuthorizationLauncher(window),
@@ -113,10 +116,12 @@ export const AppSetupCard = ({
       onResume={() => requestId && recoveryAction.mutate({ requestId, action: 'resume' })}
       onSecret={(secret, connectionFields) => {
         setSecretFailed(false)
+        setSecretRefusal(null)
         if (requestId) recoveryAction.mutate({ requestId, action: 'secret', secret,
           ...(connectionFields ? { connectionFields: { ...connectionFields } } : {}) },
-          { onError: () => setSecretFailed(true), onSettled: () => recoveryAction.reset() })
+          { onError: (error) => { setSecretFailed(true); setSecretRefusal(error) }, onSettled: () => recoveryAction.reset() })
       }}
+      secretRefusal={secretRefusal}
       requestId={requestId}
       unavailable={request.isError}
       blockedAuthorizationUrl={blockedAuthorizationUrl}
@@ -126,7 +131,7 @@ export const AppSetupCard = ({
 
 export const AppSetupCardView = ({
   card,
-  actionPending, actionError, onClient, onResource, onResume, onSecret,
+  actionPending, actionError, onClient, onResource, onResume, onSecret, secretRefusal,
   blockedAuthorizationUrl,
   connectingCatalogEntryId,
   onConnect,
@@ -140,6 +145,8 @@ export const AppSetupCardView = ({
   onResource?: (resourceId: string) => void
   onResume?: () => void
   onSecret?: (secret: string, connectionFields: ConnectionFieldValues | undefined) => void
+  /** The server's answer to the last key submission, when it refused one. */
+  secretRefusal?: unknown
   blockedAuthorizationUrl?: string | null
   connectingCatalogEntryId?: string
   onConnect?: (catalogEntryId: string, connectionFields?: ConnectionFieldValues) => void
@@ -174,6 +181,8 @@ export const AppSetupCardView = ({
   const otherApps = card.candidates.filter((candidate) => candidate !== leadApp)
   const shownApps = showOtherApps ? [...(leadApp ? [leadApp] : []), ...otherApps] : leadApp ? [leadApp] : []
   const signInApp = card.candidates.find((candidate) => candidate.catalogEntryId === signInFieldsFor)
+  const refusedFields = card.status === 'needs_secret'
+    ? connectionFieldErrorsFrom(secretRefusal, selectedApp?.connectionFields ?? [], app) : null
   const detail = card.detail || (card.status === 'offered'
     ? t('child.appSetup.offeredDetail', { name: card.agent.name, scope: card.scope?.label ?? t('child.appSetup.noScope') })
     : card.status === 'expired' ? t('child.appSetup.expiredDetail')
@@ -205,7 +214,7 @@ export const AppSetupCardView = ({
           })}
         </p>
       ) : null}
-      {actionError ? <p className="mt-2 text-sm text-[color:var(--danger)]" role="alert">
+      {actionError && !refusedFields ? <p className="mt-2 text-sm text-[color:var(--danger)]" role="alert">
         {t(card.recovery ? 'child.appSetup.actionFailed' : 'child.appSetup.failedDetail')}
       </p> : null}
       {failure ? <AppSetupFailureNote app={app} code={failure} /> : null}
@@ -309,7 +318,7 @@ export const AppSetupCardView = ({
         <>
           {selectedApp?.catalogEntryId === ODOO_CATALOG_ID ? <AppConnectionGuide appSlug="odoo" /> : null}
           <AppSetupKeyForm appName={app} fields={selectedApp?.connectionFields ?? []} onSubmit={onSecret}
-            pending={Boolean(actionPending)} />
+            pending={Boolean(actionPending)} refusedFields={refusedFields} />
         </>
       ) : null}
       {blockedAuthorizationUrl ? (

@@ -25,17 +25,23 @@ export const AppSetupKeyForm = ({
   fields,
   onSubmit,
   pending,
+  refusedFields,
 }: {
   appName: string
   fields: readonly ConnectionField[]
   onSubmit: (secret: string, connectionFields: ConnectionFieldValues | undefined) => void
   pending: boolean
+  /** The server's refusal of the last submission, by field. */
+  refusedFields?: Readonly<Record<string, string>> | null
 }) => {
   const { t } = useTranslation('channels')
   const { t: commonT } = useTranslation('common')
   const [secret, setSecret] = useState('')
   const [values, setValues] = useState<Record<string, string>>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
+  // A refusal shows until the person edits that field.
+  const [edited, setEdited] = useState<ReadonlySet<string>>(new Set())
+  const shown = { ...Object.fromEntries(Object.entries(refusedFields ?? {}).filter(([key]) => !edited.has(key))), ...errors }
   useTranscriptRowRetention(Boolean(secret) || pending)
   return (
     <form
@@ -49,6 +55,7 @@ export const AppSetupKeyForm = ({
         const next = { ...checked.errors, ...(!secret.trim() ? { secret: commonT('required') } : {}) }
         setErrors(next)
         if (Object.keys(next).length) return
+        setEdited(new Set())
         const value = secret
         setSecret('')
         onSubmit(value, fields.length ? checked.values : undefined)
@@ -57,14 +64,18 @@ export const AppSetupKeyForm = ({
       <ConnectionFieldInputs
         appName={appName}
         disabled={pending}
-        errors={errors}
+        errors={shown}
         fields={fields}
-        onChange={(key, value) => { setValues((current) => ({ ...current, [key]: value })); setErrors((current) => without(current, key)) }}
+        onChange={(key, value) => {
+          setValues((current) => ({ ...current, [key]: value }))
+          setErrors((current) => without(current, key))
+          setEdited((current) => new Set([...current, key]))
+        }}
         values={values}
       />
       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
         {/* The same words as the Apps key dialog, so a person meets one name for one thing. */}
-        <FormField className="min-w-0" error={errors.secret} label={appText('secret.keyLabel')} required>
+        <FormField className="min-w-0" error={shown.secret} label={appText('secret.keyLabel')} required>
           <Input type="password" autoComplete="off" value={secret} disabled={pending} required
             onChange={(event) => { setErrors((current) => without(current, 'secret')); setSecret(event.target.value) }} />
         </FormField>

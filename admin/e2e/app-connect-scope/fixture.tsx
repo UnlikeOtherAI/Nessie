@@ -7,7 +7,7 @@ import {
   type AppConnectionSummaryRecord, type AppDetailRecord, type AppSetupCardPresenter, type AppSummaryRecord,
   type ConnectionField,
 } from '@nessie/schemas'
-import { ApiClientProvider } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider } from '@nessie/client-core'
 import type { ApiClient } from '@nessie/client-core'
 import { BrowserRouter } from 'react-router-dom'
 import { requestUrl } from '../support/request-url'
@@ -215,6 +215,11 @@ const apiClient = {
     calls.push({ body, path })
     if (path.endsWith('/secret')) {
       if (params.get('failSecret') === '1') throw new Error('The key could not be saved. Check the details and try again.')
+      // The server's refusal of an address that resolves to a private network, by field and never by value.
+      if (params.get('failSecret') === 'unreachable') {
+        throw new ApiClientError('This address cannot be reached from Nessie.', 'CONNECTION_FIELDS_INVALID', 400,
+          { connectionFields: [{ key: 'subdomain', code: 'unreachable' }] })
+      }
       secretSaved = true
       return { placement: 'personal' }
     }
