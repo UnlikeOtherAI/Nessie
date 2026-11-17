@@ -30,6 +30,8 @@ export class AgentEditAuthorityError extends Error {
 }
 
 export type AgentEditActor = {
+  /** Same-request read facts only; sourceActor mutations always ignore these. */
+  readFacts?: AgentEditReadFacts
   organizationId: string
   sourceActor?: AuthorizedActionContext
   assuranceResolver?: UoaAssuranceResolver
@@ -41,6 +43,12 @@ export type AgentEditActor = {
   teamId?: string | null
   uoaIdentity?: UoaSessionIdentity
   userId: string
+}
+
+export type AgentEditReadFacts = {
+  agentId: string; organizationId: string; userId: string; teamId: string | null
+  uoaMembershipVerified: boolean; accessible: boolean
+  localMembership: { role: string | null; deactivatedAt: Date | null } | null
 }
 
 /** Original request/attempt custody is consumed again when editing under product locks. */
@@ -122,8 +130,12 @@ export const resolveAgentEditAuthority = async (
     'Your access to this team is not active, so you cannot edit agents in it.',
     { isLiveOwner: false, isOrgAdmin: false },
   )
+  const facts = actor.readFacts
+  const prepared = !actor.sourceActor && facts?.agentId === agent.id
+    && facts.organizationId === actor.organizationId && facts.userId === actor.userId
+    && facts.teamId === actor.teamId && facts.uoaMembershipVerified === (entitlements.kind === 'uoa') ? facts : null
   const membership = entitlements.kind === 'local'
-    ? await prisma.organizationMember.findUnique({
+    ? prepared ? prepared.localMembership : await prisma.organizationMember.findUnique({
       select: { deactivatedAt: true, role: true },
       where: { organizationId_userId: { organizationId: actor.organizationId, userId: actor.userId } },
     })
@@ -150,7 +162,7 @@ export const resolveAgentEditAuthority = async (
   const teamId = actor.teamId !== undefined
     ? actor.teamId
     : (await prisma.agent.findUnique({ where: { id: agent.id }, select: { teamId: true } }))?.teamId ?? null
-  const entitled = await isAgentAccessibleToActor(prisma as PrismaClient, {
+  const entitled = prepared ? prepared.accessible : await isAgentAccessibleToActor(prisma as PrismaClient, {
     actionContext: { requestId: `agent-edit-authority:${agent.id}`, ...(actor.uoaIdentity ? { uoaIdentity: actor.uoaIdentity } : {}) },
     actor: { actorId: actor.userId, actorType: 'user', roles: ['member'] },
     tenant: { organizationId: actor.organizationId, ...(teamId ? { teamId } : {}) },

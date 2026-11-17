@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { buildVisibleAgentWhere, type VisibleAgentWhereInput } from '@nessie/db'
 
 import { MailboxConnectionError } from './mailbox-connections.js'
 
@@ -6,6 +7,11 @@ import { MailboxConnectionError } from './mailbox-connections.js'
 export const mailboxPersonalAssistantWhere = (ownerUserId: string): Prisma.AgentWhereInput => ({
   agentKind: 'personal_assistant', systemManaged: true, delegationMode: 'act_as_requesting_user',
   deletedAt: null, OR: [{ ownerUserId: null }, { ownerUserId }],
+})
+
+export const emailTriggerAgentWhere = (viewer: VisibleAgentWhereInput, agentId: string): Prisma.AgentWhereInput => ({
+  AND: [{ id: agentId, organizationId: viewer.organizationId, deletedAt: null },
+    { OR: [buildVisibleAgentWhere(viewer), mailboxPersonalAssistantWhere(viewer.userId)] }],
 })
 
 /** The account owner explicitly chooses which agents may use this mailbox. */

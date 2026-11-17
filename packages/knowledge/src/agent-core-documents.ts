@@ -50,10 +50,10 @@ export type ActiveCoreDocumentSource = {
 export type AgentCoreMigrationMarker = { documentCount: number } | null
 
 /** Validate the complete canonical pair before opening or repairing any source. */
-export const readActiveAgentCoreSources = async (
+const loadAgentCoreSourceFacts = async (
   prisma: Pick<PrismaClient, 'agentCoreDocumentMigration' | 'agentCoreDocument'>,
   input: { agentId: string; organizationId: string; migrationMarker?: AgentCoreMigrationMarker },
-): Promise<ActiveCoreDocumentSource[]> => {
+) => {
   const [marker, rows] = await Promise.all([
     input.migrationMarker !== undefined ? Promise.resolve(input.migrationMarker)
       : prisma.agentCoreDocumentMigration.findUnique({
@@ -110,6 +110,18 @@ export const readActiveAgentCoreSources = async (
       },
     }),
   ])
+  return { marker, rows }
+}
+
+export type AgentCoreReadFacts = Awaited<ReturnType<typeof loadAgentCoreSourceFacts>>
+
+/** Validate all roles and source invariants before opening any bytes. */
+export const readActiveAgentCoreSources = async (
+  prisma: Pick<PrismaClient, 'agentCoreDocumentMigration' | 'agentCoreDocument'>,
+  input: { agentId: string; organizationId: string; migrationMarker?: AgentCoreMigrationMarker;
+    sourceFacts?: AgentCoreReadFacts },
+): Promise<ActiveCoreDocumentSource[]> => {
+  const { marker, rows } = input.sourceFacts ?? await loadAgentCoreSourceFacts(prisma, input)
   if (rows.length === 0) {
     if (!marker || marker.documentCount === 0) return []
     throw new CoreDocumentIntegrityError('Agent core instructions were removed; publish both required documents')
@@ -170,6 +182,7 @@ export const loadActiveAgentCoreDocuments = async (
     authorize?: (document: Omit<ActiveCoreDocument, 'markdown'>) => Promise<void>
     organizationId: string
     migrationMarker?: AgentCoreMigrationMarker
+    sourceFacts?: AgentCoreReadFacts
     readMarkdownAttachment: MarkdownAttachmentReader
   },
 ): Promise<ActiveCoreDocument[]> => {

@@ -1,4 +1,8 @@
 import { resolveGranterViewers, disclosureGranterSourceKey, type DisclosureOriginalAuthority } from './disclosure-granters.js'
+import { exactDisclosureReadFacts, disclosureGrantAbsent,
+  type DisclosureBasisReadFacts } from './disclosure-read-facts.js'
+import { liveGrantFilter } from './disclosure-grant-live.js'
+export type { DisclosureBasisReadFacts, DisclosureGrantAbsence, DisclosureReadSubject } from './disclosure-read-facts.js'
 import {
   viewerSatisfiesBasis,
   type BasisScopeRow,
@@ -17,11 +21,6 @@ export {
   type DisclosureAccessPrisma,
   type DisclosureViewerAuthority,
 } from './disclosure-viewer.js'
-
-const liveGrantFilter = (now: Date) => ({
-  revokedAt: null,
-  OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-})
 
 type MessageGrantRow = { id?: string; grantActorContext?: unknown; grantedByUserId: string; messageId: string | null }
 export type DisclosureSource = {
@@ -451,10 +450,12 @@ export const canUserReadDisclosureBasis = async (
     liveEntitlements?: LiveEntitlements
     uoaIdentity?: UoaSessionIdentity
     userId: string
+    readFacts?: DisclosureBasisReadFacts
   },
 ): Promise<boolean> => {
   // The reader is judged in the team of the room the reply is in.
-  const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+  const facts = exactDisclosureReadFacts(input)
+  const viewer = facts ? facts.viewer : await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
     requiredScopes: input.basis, sourceActor: input.sourceActor,
     allowStoredUoaIdentity: input.allowStoredUoaIdentity,
     liveEntitlements: input.liveEntitlements,
@@ -466,6 +467,7 @@ export const canUserReadDisclosureBasis = async (
   })
   if (viewer.kind !== 'user') return false
   if (viewerSatisfiesBasis(input.basis, viewer)) return true
+  if (facts?.grantAbsence && disclosureGrantAbsent(await facts.grantAbsence(), input)) return false
 
   const granted = await resolveGrantedDisclosureScopeKeys(prisma, {
     agentId: input.agentId,

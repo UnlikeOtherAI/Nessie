@@ -1,10 +1,11 @@
+import { knowledgeFactsMatchReader, type KnowledgeUserReadFacts } from './knowledge-user-read-facts.js'
 import type { PrismaClient } from '@prisma/client'
 import { agentBoundProjectWhere, channelInTeamWhere, listVisibleAgentIdsForUser, projectInTeamWhere, type VisibleAgentWhereInput } from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
 import { projectContentReadLevel } from './project-read-policy.js'
 import type { BasisScopeRow, DisclosureViewer } from './disclosure-predicate.js'
-import { resolveMailboxDisclosureScopes } from './mailbox-disclosure-scopes.js'
+import { resolveMailboxDisclosureScopes, projectMailboxDisclosureScopes } from './mailbox-disclosure-scopes.js'
 import {
   resolveLiveEntitlements,
   type LiveEntitlements,
@@ -33,6 +34,7 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
   | 'teamMember'>
 
 export type DisclosureViewerAuthority = {
+  userReadFacts?: KnowledgeUserReadFacts
   /** Exact visible-agent facts already read for this same admitted reader and selected team. */
   visibleAgents?: { scope: VisibleAgentWhereInput; ids: readonly string[] }
   sourceActor?: AuthorizedActionContext
@@ -113,6 +115,7 @@ const userScopes = async (
   teamId: string | null,
   requiredScopes: readonly BasisScopeRow[],
   visibleAgents?: DisclosureViewerAuthority['visibleAgents'],
+  userReadFacts?: KnowledgeUserReadFacts,
 ): Promise<DisclosureViewer> => {
   if (entitlements.kind === 'denied') return { kind: 'denied' }
   const uoa = entitlements.kind === 'uoa'
@@ -123,7 +126,11 @@ const userScopes = async (
   // Every arm below stays inside the selected team: a person in two teams
   // holds the channels (direct messages and homes included), projects and
   // agents of the one they stand in. Without one, nothing.
-  const [channels, teams, projects, visibleAgentIds] = !teamId
+  const facts = knowledgeFactsMatchReader(userReadFacts, organizationId, userId, teamId, uoa) ? userReadFacts : null
+  const [channels, teams, projects, visibleAgentIds] = facts
+    ? [facts.channelIds.map(channelId => ({ channelId })), facts.teamIds.map(teamId => ({ teamId })),
+      facts.disclosureProjectIds.map(projectId => ({ projectId })), facts.visibleAgentIds]
+    : !teamId
     ? [[], [], [], []]
     : await Promise.all([
       prisma.channelMember.findMany({
@@ -163,11 +170,13 @@ const userScopes = async (
     .filter(scope => scope.scopeType === 'project' && !projectIds.has(scope.scopeId))
     .map(scope => scope.scopeId))]
   if (teamId && requiredProjectIds.length > 0) {
-    const localMember = uoa ? null : await prisma.organizationMember.findFirst({
+    const localMember = uoa ? null : facts ? { role: facts.localRole } : await prisma.organizationMember.findFirst({
       where: { organizationId, userId, deactivatedAt: null }, select: { role: true },
     })
     const role = uoa ? entitlements.organizationRole : localMember?.role
-    const candidates = await prisma.project.findMany({
+    const candidates = facts?.requiredProjects
+      ? facts.requiredProjects.filter(project => requiredProjectIds.includes(project.id))
+      : await prisma.project.findMany({
       where: { id: { in: requiredProjectIds }, organizationId, deletedAt: null,
         AND: [projectInTeamWhere(teamId)] },
       select: { id: true, visibility: true,
@@ -180,7 +189,11 @@ const userScopes = async (
       }
     }
   }
-  const mailScopes = teamId && teams.length > 0 ? await resolveMailboxDisclosureScopes(prisma, {
+  const mailScopes = teamId && teams.length > 0 && requiredScopes.length > 0
+    ? facts?.mailAudiences && requiredScopes.every(scope => facts.materialScopes?.some(material =>
+      material.scopeType === scope.scopeType && material.scopeId === scope.scopeId))
+      ? projectMailboxDisclosureScopes(facts.mailAudiences)
+    : await resolveMailboxDisclosureScopes(prisma, {
     organizationId, userId, teamId, entitlements,
     requiredScopes: requiredScopes.filter((scope) => scope.scopeType !== 'channel'
       || !knownChannelIds.has(scope.scopeId)),
@@ -230,7 +243,7 @@ export const resolveDisclosureViewer = async (
       userId,
     }))
   const viewer = await userScopes(prisma, organizationId, userId, entitlements,
-    authority.teamId, authority.requiredScopes ?? [], authority.visibleAgents)
+    authority.teamId, authority.requiredScopes ?? [], authority.visibleAgents, authority.userReadFacts)
   if (viewer.kind === 'user' && authority.sourceActor && exactCarried) {
     Object.defineProperty(viewer, readerActor, { value: authority.sourceActor })
   }

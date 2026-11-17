@@ -44,7 +44,7 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
         const page: Record<string, unknown> = { record }
         const refusals: Record<string, unknown> = {}
         const members = { documents: 'docs', attention: 'attention', status: 'status',
-          availability: 'availability', mailbox: 'mailbox', publication: 'store', funding: 'model-funding' }
+          availability: 'availability', mailbox: 'mailbox', publicationStanding: 'publish-standing', funding: 'model-funding' }
         for (const [member, suffix] of Object.entries(members)) {
           if (member === 'documents' && docs === 'loading') {
             refusals.documents = { status: 503, code: 'INTERNAL_ERROR', message: 'The documents read is unavailable.' }
@@ -61,6 +61,10 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
           }
         }
         return { ...page, refusals }
+      }
+      case `${agentPath}/publish-standing`: {
+        const publication = await answer(`${agentPath}/store`) as Record<string, unknown>
+        return { publishable: publication.publishable, notPublishableReason: publication.notPublishableReason }
       }
       case `${agentPath}/page/live`:
         return { status: await answer(`${agentPath}/status`),

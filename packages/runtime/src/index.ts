@@ -115,6 +115,7 @@ export * from './disclosure-predicate.js'
 export * from './disclosure-reply-basis.js'
 export * from './notification-text.js'
 export * from './disclosure-access.js'
+export { readDisclosureGrantAbsence } from './disclosure-grant-absence.js'
 export * from './run-disclosure.js'
 export * from './private-conversation-lineage.js'
 export * from './opaque-cursor.js'
@@ -194,3 +195,5 @@ export { clientsRecordCreateArgumentsHash } from './clients-record-dispatch.js'
 
 export { loadRunBillingOrigin } from './run-billing-origin.js'
 export { decodePrismaJsonRow } from './prisma-json-row.js'
+
+export { readKnowledgeUserFacts, knowledgeFactsMatchReader, type KnowledgeUserReadFacts } from './knowledge-user-read-facts.js'

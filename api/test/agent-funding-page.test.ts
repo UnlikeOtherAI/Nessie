@@ -23,7 +23,7 @@ test('a funded current model defers all supplier attribution to the picker, incl
   const forbidden = async () => { directoryReads++; throw new Error('unexpected attribution read') }
   const prisma = {
     modelSubscriptionAgentGrant: { findUnique: async () => ({ provider: 'subscription/test', model: 'chosen',
-      subscriptionId: bindingId, supplierUserId: userId, version: 1 }) },
+      subscriptionId: bindingId, supplierUserId: userId, version: bindingId }) },
     agent: { findUnique: async () => assert.fail('the page already resolved the agent facts') },
     organization: { findUnique: forbidden },
     modelSubscription: { findMany: async () => assert.fail('the catalogue belongs to the picker') },
@@ -35,6 +35,7 @@ test('a funded current model defers all supplier attribution to the picker, incl
   assert.equal(directoryReads, 0, 'display exceptions must not conceal an attempted network read')
   assert.equal(result.current?.model, 'chosen')
   assert.equal(result.current?.modelSubscriptionId, bindingId)
+  assert.equal(result.version, bindingId, 'grant versions are UUID strings in the database and response')
   assert.equal(result.current?.fundingOwnerName, undefined)
   assert.deepEqual(result.options, [])
 })
@@ -51,12 +52,14 @@ test('a page with no document home reports the absence without provisioning or m
 
 test('documents and publication share the request home lookup, including an absent home', async () => {
   let homeReads = 0
-  let agentReads = 0
   const deps = { knowledgeProvider: {}, prisma: {
-    knowledgeSpace: { findFirst: async () => { homeReads++; return null } },
-    agent: { findFirst: async () => { agentReads++; return { id: agentId, organizationId, systemManaged: false } } },
+    $queryRaw: async () => {
+      homeReads++; return [{ home: null, ownerName: null, members: [], marker: null, documents: [], attachments: [] }]
+    },
   } } as unknown as RouteDeps
-  const read = { ...createAgentPageRead(deps, actor, agentId), accessible: async () => true }
+  const read = { ...createAgentPageRead(deps, actor, agentId), accessible: async () => true,
+    agentFacts: async () => ({ id: agentId, organizationId, systemManaged: false }),
+  } as unknown as AgentPageRead
   const store = createAgentStoreDeps(deps, read.knowledgeViewer, read)
   const [documents, publishable] = await Promise.all([
     readAgentDocuments(deps, actor, agentId, read), store.canReadAgentDocumentsHome(actor, agentId),
@@ -64,7 +67,6 @@ test('documents and publication share the request home lookup, including an abse
   assert.deepEqual(documents, { space: null })
   assert.equal(publishable, true, 'absence preserves the standalone publication check')
   assert.equal(homeReads, 1)
-  assert.equal(agentReads, 1)
 })
 
 test('current model display does not enumerate subscriptions or contact a provider', async () => {

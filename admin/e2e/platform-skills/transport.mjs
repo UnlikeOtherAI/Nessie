@@ -286,9 +286,11 @@ export const installTransport = async (context) => {
     if (path === '/api/agents/retired-identities') data = []
     if (path === `/api/agents/${state.agent.id}`) data = state.agent
     const members = pageMembers()
+    members.publicationStanding = { publishable: members.publication.publishable,
+      notPublishableReason: members.publication.notPublishableReason }
     if (path === `/api/agents/${state.agent.id}/page`) data = agentPageFixture(state.agent, members)
     if (path === `/api/agents/${state.agent.id}/page/live`) data = agentPageLiveFixture(agentPageFixture(state.agent, members))
-    for (const [suffix, member] of [['store', 'publication'], ['status', 'status'], ['docs', 'documents'],
+    for (const [suffix, member] of [['store', 'publication'], ['publish-standing', 'publicationStanding'], ['status', 'status'], ['docs', 'documents'],
       ['model-funding', 'funding']]) {
       if (path === `/api/agents/${state.agent.id}/${suffix}`) data = members[member]
     }

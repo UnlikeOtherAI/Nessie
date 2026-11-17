@@ -1,12 +1,11 @@
-import type { LiveEntitlements } from '@nessie/runtime'
+import { liveEntitlementsMatchReader, type LiveEntitlements } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
 import { clientsResponderOwnsMailArrival, mailAutomationTeamSettings, resolveMailAutomationAction,
   type AuthorizedActionContext, type ClientsEmailTriggerSource,
   type EmailTriggerAccountRef, type EmailTriggerSetupOptions } from '@nessie/schemas'
 import { authorizeCommsEndpointReader } from './comms-endpoint-monitor.js'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
-import { mailboxPersonalAssistantWhere } from './mailbox-agent-access.js'
+import { emailTriggerAgentWhere } from './mailbox-agent-access.js'
 import type { MailAutomationViewer } from './mail-automation-settings.js'
 import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
 import { prepareEmailTriggerAuthority, type EmailTriggerAuthority } from './email-trigger-authority.js'
@@ -41,15 +40,26 @@ export const readEmailTriggerAccounts = async (prisma: PrismaClient, viewer: Mai
 }
 
 export const emailTriggerAgent = (prisma: PrismaClient, viewer: MailAutomationViewer, agentId: string) =>
-  prisma.agent.findFirst({ where: { AND: [{ id: agentId, organizationId: viewer.organizationId, deletedAt: null },
-    { OR: [buildVisibleAgentWhere({ ...viewer }), mailboxPersonalAssistantWhere(viewer.userId)] }] },
+  prisma.agent.findFirst({ where: emailTriggerAgentWhere(viewer, agentId),
   select: { id: true, agentKind: true, visibility: true, systemManaged: true, systemSlug: true } })
 
 /** The documented PA author reader, with the live requester and selected team still current. */
 export const readOwnPersonalAssistantTriggerHolder = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, agentId: string, live?: LiveEntitlements,
+  prepared?: { agentId: string; organizationId: string; userId: string; teamId: string;
+    personalAssistant: boolean; eligible: boolean; localActive: boolean; teamExists: boolean; joined: boolean },
 ) => {
   if (actor.actor.actorType !== 'user' || !actor.tenant.teamId) return null
+  if (prepared && live && liveEntitlementsMatchReader(live,
+    actor.tenant.organizationId, actor.actor.actorId, actor.tenant.teamId)
+    && prepared.agentId === agentId && prepared.organizationId === actor.tenant.organizationId
+    && prepared.userId === actor.actor.actorId && prepared.teamId === actor.tenant.teamId) {
+    // The same readonly viewer decision as prepareEmailTriggerAuthority: a UOA team proof,
+    // or active local membership plus this exact local team's membership. No mutation receipt.
+    const current = live.kind === 'uoa' || prepared.localActive && prepared.teamExists && prepared.joined
+    return current && prepared.personalAssistant && prepared.eligible
+      ? { authorUserId: prepared.userId, teamId: prepared.teamId } : null
+  }
   if (!await isPersonalAssistantAgent(prisma, { agentId, organizationId: actor.tenant.organizationId })) return null
   const viewer = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
     userId: actor.actor.actorId, isManager: false }

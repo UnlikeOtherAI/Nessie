@@ -154,47 +154,33 @@ export const resolveOriginalActorEntitlements = async (
  * and the client's read cache treats a 404 as a revocation and blanks the
  * whole agent list with it.
  */
+/** The canonical reachability predicate, also evaluated in a prepared page's entity statement. */
+export const agentAccessibleToActorWhere = (
+  actorContext: AuthorizedActionContext, entitlements: LiveEntitlements,
+): Prisma.AgentWhereInput | null => {
+  const teamId = actorContext.tenant.teamId ?? null
+  if (!teamId || entitlements.kind === 'denied'
+    || entitlements.organizationId !== actorContext.tenant.organizationId
+    || entitlements.userId !== actorContext.actor.actorId) return null
+  const isOrganizationAdmin = entitlements.kind === 'uoa'
+    ? isAdminRole(entitlements.organizationRole) : isAdminActor(actorContext)
+  if (isOrganizationAdmin) return {
+    AND: [agentInSelectedTeamWhere(teamId), buildAgentVisibilityWhere({
+      organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+      uoaMembershipVerified: entitlements.kind === 'uoa',
+    })], organizationId: actorContext.tenant.organizationId, systemManaged: false,
+    deletedAt: null, siteAgentInstallation: conversableSiteAgentFilter(),
+  }
+  return buildVisibleAgentWhere({ organizationId: actorContext.tenant.organizationId, teamId,
+    uoaMembershipVerified: entitlements.kind === 'uoa', userId: actorContext.actor.actorId })
+}
+
 export const isAgentAccessibleToActor = async (
-  prisma: PrismaClient,
-  actorContext: AuthorizedActionContext,
-  agentId: string,
+  prisma: PrismaClient, actorContext: AuthorizedActionContext, agentId: string,
   verifiedEntitlements?: LiveEntitlements,
 ): Promise<boolean> => {
-  const teamId = actorContext.tenant.teamId ?? null
-  if (!teamId) return false
-  const entitlements = verifiedEntitlements ?? await resolveOriginalActorEntitlements(prisma, actorContext)
-  if (
-    entitlements.kind === 'denied'
-    || entitlements.organizationId !== actorContext.tenant.organizationId
-    || entitlements.userId !== actorContext.actor.actorId
-  ) return false
-  const isOrganizationAdmin = entitlements.kind === 'uoa'
-    ? isAdminRole(entitlements.organizationRole)
-    : isAdminActor(actorContext)
-  if (isOrganizationAdmin) {
-    return (await prisma.agent.count({
-      where: {
-        AND: [
-          agentInSelectedTeamWhere(teamId),
-          buildAgentVisibilityWhere({
-            organizationId: actorContext.tenant.organizationId,
-            userId: actorContext.actor.actorId,
-            uoaMembershipVerified: entitlements.kind === 'uoa',
-          }),
-        ],
-        id: agentId,
-        organizationId: actorContext.tenant.organizationId,
-        systemManaged: false,
-        deletedAt: null,
-        siteAgentInstallation: conversableSiteAgentFilter(),
-      },
-    })) > 0
-  }
-  return isAgentVisibleToUser(prisma, {
-    agentId,
-    organizationId: actorContext.tenant.organizationId,
-    teamId,
-    uoaMembershipVerified: entitlements.kind === 'uoa',
-    userId: actorContext.actor.actorId,
-  })
+  if (!actorContext.tenant.teamId) return false
+  const where = agentAccessibleToActorWhere(actorContext,
+    verifiedEntitlements ?? await resolveOriginalActorEntitlements(prisma, actorContext))
+  return where !== null && await prisma.agent.count({ where: { AND: [where], id: agentId } }) > 0
 }

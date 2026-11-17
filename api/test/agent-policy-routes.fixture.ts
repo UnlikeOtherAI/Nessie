@@ -110,6 +110,11 @@ export const makeApp = (
         return []
       },
     },
+    // These policy fixtures have no visible message, run or tool-call history.
+    // The bounded single-agent record reader probes their delegates directly.
+    message: { findFirst: async () => null },
+    run: { findFirst: async () => null },
+    toolCall: { findFirst: async () => null },
     // No standing machine access to suspend when the agent's policy changes.
     executorStandingPolicy: { findMany: async () => [] },
     agent: {

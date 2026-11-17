@@ -96,8 +96,9 @@ databaseTest('page preserves every endpoint outcome for owner, admin, read-only 
     t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
     const measurements: Array<{ reader: number; queries: number; uoaCalls: number }> = []
     const members = { documents: 'docs', attention: 'attention', status: 'status', availability: 'availability',
-      mailbox: 'mailbox', publication: 'store', funding: 'model-funding' }
+      mailbox: 'mailbox', publicationStanding: 'publish-standing', funding: 'model-funding' }
     for (const [index, reader] of actors.entries()) {
+      await t.test(`${['owner', 'admin', 'read-only member', 'denied reader'][index]} endpoint parity`, async () => {
       actor = reader
       measuringPage = true
       const measured = await count(() => app.inject({ url: `/api/agents/${agent.id}/page` }))
@@ -107,11 +108,17 @@ databaseTest('page preserves every endpoint outcome for owner, admin, read-only 
       if (index === 3) {
         assert.equal(measured.result.statusCode, separateRecord.statusCode)
         assert.deepEqual(measured.result.json(), separateRecord.json(), 'same indistinguishable refusal')
-        continue
+        return
       }
       assert.equal(measured.result.statusCode, 200, measured.result.body)
       const page = measured.result.json().data
+      assert.equal(page.publication, undefined, 'publication loads through its own visible section')
       assert.deepEqual(page.record, separateRecord.json().data, `record reader ${index}`)
+      const store = await app.inject({ url: `/api/agents/${agent.id}/store` })
+      if (store.statusCode === 200) {
+        const { publishable, notPublishableReason } = store.json().data
+        assert.deepEqual(page.publicationStanding, { publishable, notPublishableReason })
+      }
       for (const [member, suffix] of Object.entries(members)) {
         const separate = await app.inject({ url: `/api/agents/${agent.id}/${suffix}` })
         if (separate.statusCode >= 400) {
@@ -122,9 +129,11 @@ databaseTest('page preserves every endpoint outcome for owner, admin, read-only 
           assert.deepEqual(page[member], separate.json().data, `${member} reader ${index}`)
         }
       }
+      })
     }
     console.log('agent page actual SQL measurements', measurements)
     assert.deepEqual(pageWrites, [], 'opening About never creates or repairs documents')
     assert.ok(measurements.every(row => row.uoaCalls === 0), 'local reads never call UOA')
     assert.deepEqual(measurements.filter(row => row.queries > 12), [], 'twelve SQL queries per page request')
+    assert.ok(measurements.find(row => row.reader === 3)!.queries <= 4, 'denied reader stops in four statements')
   })

@@ -30,6 +30,7 @@
     }
   },
   "scripts": {
+    "test:agent-page-queries": "node --test --test-concurrency=1 --import tsx test/agent-edit-read-facts.test.ts test/run-disclosure-read-facts.test.ts test/disclosure-read-facts.test.ts test/disclosure-access.test.ts",
     "test:shell-recovery": "node --test --test-concurrency=1 --import tsx test/realtime-*.test.ts",
     "test:shell-traffic": "node --test --import tsx test/realtime-head.test.ts",
     "test:agents-list": "node --test --test-concurrency=1 --import tsx test/prisma-json-row.test.ts test/uoa-human-read-batch.test.ts test/actor-human-authority.test.ts test/uoa-human-admission.test.ts test/uoa-human-admission-postgres.test.ts test/uoa-assurance-custody.test.ts",

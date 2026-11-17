@@ -64,12 +64,9 @@ export const resolveNamedRoom = async (
  * "can this person see this agent at all" — `buildVisibleAgentWhere` does not
  * admit a system-managed agent, and a person's Personal Assistant is one.
  */
-export const resolveCallerHomeDm = async (
-  prisma: PrismaLike,
+export const callerHomeDmWhere = (
   input: { agentId: string; organizationId: string; startedByUserId: string; teamId: string },
-): Promise<string | null> => {
-  const dm = await prisma.channel.findFirst({
-    where: {
+): Prisma.ChannelWhereInput => ({
       AND: [
         roomWhere({
           agentId: input.agentId,
@@ -81,7 +78,14 @@ export const resolveCallerHomeDm = async (
       ],
       type: 'dm',
       members: { some: { userId: input.startedByUserId } },
-    },
+})
+
+export const resolveCallerHomeDm = async (
+  prisma: PrismaLike,
+  input: { agentId: string; organizationId: string; startedByUserId: string; teamId: string },
+): Promise<string | null> => {
+  const dm = await prisma.channel.findFirst({
+    where: callerHomeDmWhere(input),
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { id: true },
   })

@@ -130,7 +130,7 @@ const get = async (path: string): Promise<unknown> => {
       documents: { space: null, coreDocuments: [] },
       attention: { mailboxSuspended: null, stoppedSchedules: 0, failedRuns: 0 },
       funding: currentFunding(),
-      publication: { publishable: false, notPublishableReason: 'not_yours_to_edit', audiences: [],
+      publicationStanding: { publishable: false, notPublishableReason: 'not_yours_to_edit', audiences: [],
         listing: null, openVersion: null, origin: null },
       refusals: { status: { status: 404, code: 'AGENT_NOT_FOUND', message: 'Agent not found' },
         availability: { status: 404, code: 'AGENT_NOT_FOUND', message: 'Agent not found' },
@@ -146,7 +146,10 @@ const get = async (path: string): Promise<unknown> => {
     case `/api/agents/${AGENT_ID}/docs`:
       if (params.get('instructions') === 'refused') throw new Error('The instructions could not be read.')
       return { documents: [], coreDocuments: [] }
-    case `/api/agents/${AGENT_ID}/store`: return null
+    case `/api/agents/${AGENT_ID}/publish-standing`:
+      return { publishable: false, notPublishableReason: 'not_yours_to_edit' }
+    case `/api/agents/${AGENT_ID}/store`: return { publishable: false,
+      notPublishableReason: 'not_yours_to_edit', audiences: [], listing: null, openVersion: null, origin: null }
     case '/api/users': return []
     case '/api/channels': return []
     case '/api/projects': return []

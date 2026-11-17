@@ -1,5 +1,5 @@
+import { createKnowledgeViewerReader } from './knowledge-viewer.js'
 import { isAdminRole } from '@nessie/schemas'
-import { listVisibleAgentIdsForUser, type VisibleAgentWhereInput } from '@nessie/db'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import {
   allKnowledgePageVersionsReadable,
@@ -13,18 +13,15 @@ import {
   createNativeKnowledgeProvider,
   isAgentCoreDocumentPage,
   isSpaceInViewerTeam,
-  loadSpaceViewer,
   viewerHoldsPageShare,
   type KnowledgePageRecord,
   type KnowledgePageVersionRecord,
   type KnowledgeProvider,
   type KnowledgeSpaceRecord,
   type SpaceViewer,
-  type SpaceViewerPrincipal,
 } from '@nessie/knowledge'
 import { AgentEditAuthorityError, assertAgentFieldAuthority } from '@nessie/runtime'
-import { resolveDisclosureViewer, resolveLiveEntitlements, liveEntitlementsMatchReader,
-  type DisclosureViewer, type LiveEntitlements } from '@nessie/runtime'
+import type { resolveDisclosureViewer, resolveLiveEntitlements, DisclosureViewer } from '@nessie/runtime'
 import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 import type {
   AuthorizedActionContext,
@@ -35,8 +32,6 @@ import type {
   PolicyResourceType,
 } from '@nessie/schemas'
 import { sendApiError } from '../lib/api.js'
-import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
-import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { checkPolicy } from '../services/policy.js'
 import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
 import type { RouteDeps } from './types.js'
@@ -191,65 +186,9 @@ export const toKnowledgePaginationMeta = (
 // route deps once. Both route modules destructure exactly what they need.
 export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
   const { prisma } = deps
-  const resolveLive = deps.resolveLiveEntitlements ?? resolveLiveEntitlements
-  const resolveViewer = deps.resolveDisclosureViewer ?? resolveDisclosureViewer
   const provider = deps.knowledgeProvider ?? createNativeKnowledgeProvider(prisma, apiKnowledgeProviderOptions(deps))
 
-  // Build the live organization proof once, then reuse it for the document
-  // basis and ordinary space entitlement. UOA remains the authority for both.
-  const buildViewer = async (actorContext: AuthorizedActionContext,
-    verified?: LiveEntitlements): Promise<SpaceViewer> => {
-    enterKnowledgeInferenceActorContext(actorContext)
-    const { actorType, actorId } = actorContext.actor
-    const principal: SpaceViewerPrincipal =
-      actorType === 'user' || actorType === 'agent'
-        ? { actorType, actorId }
-        : { actorType: 'service', actorId }
-    // The selected team bounds every space this viewer reads or writes.
-    const teamId = actorContext.tenant.teamId ?? null
-    if (actorType === 'service') {
-      return loadSpaceViewer(prisma, actorContext.tenant.organizationId, principal, { teamId })
-    }
-    const userId = actorContext.actionContext.effectiveUserId
-      ?? (actorType === 'user' ? actorId : null)
-    const liveEntitlements = verified ?? (userId
-      ? await resolveLive(prisma, {
-          organizationId: actorContext.tenant.organizationId,
-          userId,
-          uoaIdentity: actorContext.actionContext.uoaIdentity,
-          uoaReadScope: requestUoaReadOf(actorContext),
-        }, deps.uoaReadDeps)
-      : undefined)
-    // Both projections use exactly the same visible-agent predicate. Resolve
-    // its facts once for this call; neither projection becomes an authority.
-    const visibleScope: VisibleAgentWhereInput = { organizationId: actorContext.tenant.organizationId,
-      teamId, userId: userId ?? '', uoaMembershipVerified: liveEntitlements?.kind === 'uoa' }
-    const visibleAgentIds = actorType === 'user' && userId && liveEntitlements
-      && liveEntitlementsMatchReader(liveEntitlements, actorContext.tenant.organizationId, userId, teamId)
-      ? await listVisibleAgentIdsForUser(prisma, visibleScope) : undefined
-    const disclosureViewer = await resolveViewer(
-      prisma,
-      actorContext.tenant.organizationId,
-      userId,
-      {
-        ...(verified ? {} : { sourceActor: actorContext }),
-        ...(actorType === 'agent' ? { agentId: actorId } : {}),
-        ...(liveEntitlements ? { liveEntitlements } : {
-          uoaIdentity: actorContext.actionContext.uoaIdentity,
-        }),
-        teamId,
-        ...(visibleAgentIds ? { visibleAgents: { scope: visibleScope, ids: visibleAgentIds } } : {}),
-      },
-    )
-    const viewer = await loadSpaceViewer(
-      prisma,
-      actorContext.tenant.organizationId,
-      principal,
-      liveEntitlements ? { liveEntitlements, effectiveUserId: userId, teamId,
-        ...(visibleAgentIds ? { visibleAgents: { scope: visibleScope, ids: visibleAgentIds } } : {}) } : { teamId },
-    )
-    return { ...viewer, disclosureViewer }
-  }
+  const buildViewer = createKnowledgeViewerReader(deps)
 
   const denyAccess = (reply: FastifyReply, reason: string) =>
     sendApiError(reply, 403, 'POLICY_DENIED', `Knowledge base access denied: ${reason}`)

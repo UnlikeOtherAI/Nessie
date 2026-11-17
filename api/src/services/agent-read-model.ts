@@ -1,3 +1,5 @@
+import type { AgentPageActivityFacts } from './agent-page-activity-facts.js'
+import type { Agent, Run, ToolCall } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
   parseAgentId,
@@ -74,7 +76,9 @@ const mapToolCall = (
 export const loadAgentStatus = async (
   prisma: PrismaClient,
   agentId: string,
-  options?: { includeSystemManaged?: boolean; visibility?: DisclosureAgentVisibilityScope },
+  options?: { includeSystemManaged?: boolean; visibility?: DisclosureAgentVisibilityScope;
+    prepared?: { agent: Pick<Agent, 'id' | 'agentKind' | 'systemManaged' | 'status' | 'updatedAt'>;
+      activity: AgentPageActivityFacts } },
 ): Promise<AgentStatusResponse | null> => {
   const runVisibilityWhere = buildAccessibleRunWhere(options?.visibility)
   const taskVisibilityWhere = options?.visibility
@@ -84,7 +88,8 @@ export const loadAgentStatus = async (
     ? { thread: buildDisclosureReadableThreadWhere(options.visibility) }
     : {}
 
-  const agent = await prisma.agent.findFirst({
+  const agent = options?.prepared ? { ...options.prepared.agent,
+    childAgents: options.prepared.activity.children } : await prisma.agent.findFirst({
     where: {
       id: agentId,
       ...(options?.visibility
@@ -94,6 +99,7 @@ export const loadAgentStatus = async (
     select: {
       id: true, agentKind: true, systemManaged: true, status: true, updatedAt: true,
       childAgents: {
+        orderBy: { id: 'asc' },
         where: options?.visibility
           ? { organizationId: options.visibility.organizationId }
           : {},
@@ -110,7 +116,8 @@ export const loadAgentStatus = async (
 
   // Top-level limits reach SQL. Nested relation limits can materialise the
   // agent's entire history before Prisma trims it to one row.
-  const [message, run] = await Promise.all([
+  const [message, run] = options?.prepared
+    ? [options.prepared.activity.message, options.prepared.activity.run] : await Promise.all([
     prisma.message.findFirst({
       where: { agentId, ...messageVisibilityWhere },
       orderBy: { createdAt: 'desc' },
@@ -127,33 +134,70 @@ export const loadAgentStatus = async (
       select: { id: true, createdAt: true, status: true },
     }),
   ])
-  const toolCall = run ? await prisma.toolCall.findFirst({
+  const toolCall = options?.prepared ? options.prepared.activity.run?.toolCalls[0] ?? null
+    : run ? await prisma.toolCall.findFirst({
     where: { runId: run.id, parentToolCallId: null }, orderBy: { startedAt: 'desc' },
     select: { endedAt: true, startedAt: true, toolName: true },
   }) : null
   const runs = run ? [{ ...run, toolCalls: toolCall ? [toolCall] : [] }] : []
   const messages = message ? [message] : []
-  const readableRuns = await filterReadableAgentRuns(prisma, runs, options?.visibility)
-  const latestRun = readableRuns[0]
-  const latestToolCall = latestRun?.toolCalls[0]
+  const readableRuns = await filterReadableAgentRuns(prisma, runs, options?.visibility,
+    options?.prepared?.activity.run
+      ? new Map([[options.prepared.activity.run.id, options.prepared.activity.run]]) : undefined)
   const readableMessages = (await Promise.all(messages.map(async (message) => ({
     message,
     readable: await canReadAgentMessage(prisma, message, options?.visibility),
   })))).filter(({ readable }) => readable).map(({ message }) => message)
   const readableActiveSubAgents = await Promise.all(agent.childAgents.map(async (childAgent) => {
-    const childTask = await prisma.task.findFirst({
+    const preparedChild = options?.prepared?.activity.children.find(child => child.id === childAgent.id)
+    const childTask = options?.prepared
+      ? preparedChild?.task ?? null
+      : await prisma.task.findFirst({
       where: { agentId: childAgent.id, ...taskVisibilityWhere }, orderBy: { createdAt: 'desc' },
       select: { id: true, runId: true },
     })
-    if (!childTask || !options?.visibility || !(await canUserReadRunDerivedRecord(prisma, {
-      organizationId: options.visibility.organizationId, sourceActor: options.visibility.sourceActor,
-      liveEntitlements: options.visibility.liveEntitlements,
+    const visibility = options?.visibility
+    const childBasis = [...(preparedChild?.basisScopes ?? []),
+      ...(preparedChild?.source?.triggerMessage?.basisScopes ?? [])]
+    const viewer = preparedChild?.source && childBasis.length > 0 && visibility?.preparedViewer
+      ? await visibility.preparedViewer(childBasis) : null
+    if (!childTask || !visibility || !(await canUserReadRunDerivedRecord(prisma, {
+      organizationId: visibility.organizationId, sourceActor: visibility.sourceActor,
+      liveEntitlements: visibility.liveEntitlements,
       runId: childTask.runId,
-      uoaIdentity: options.visibility.uoaIdentity,
-      userId: options.visibility.userId,
+      uoaIdentity: visibility.uoaIdentity,
+      userId: visibility.userId,
+      ...(options?.prepared && childTask.runId ? { readFacts: {
+        organizationId: visibility.organizationId, userId: visibility.userId,
+        teamId: visibility.teamId, uoaMembershipVerified: visibility.liveEntitlements?.kind === 'uoa',
+        runId: childTask.runId, source: preparedChild?.source ?? null, basis: preparedChild?.basisScopes ?? [],
+        ...(preparedChild?.source?.mailboxFacts && visibility.preparedMailboxAuthority ? {
+          mailboxAuthority: await visibility.preparedMailboxAuthority(preparedChild.source.mailboxFacts),
+        } : {}),
+        ...(viewer && preparedChild?.source ? { disclosure: {
+          organizationId: visibility.organizationId, userId: visibility.userId, owningTeamId: visibility.teamId,
+          channelId: preparedChild.source.thread.channelId, viewer,
+          grantAbsence: visibility.preparedGrantAbsence,
+        } } : {}),
+      } } : {}),
     }))) return null
     return { childAgent, childTask }
   }))
+  return projectAgentRunningStatus({ agent, readableRuns, readableMessages, readableActiveSubAgents })
+}
+
+export type AgentStatusProjectionFacts = {
+  agent: Pick<Agent, 'id' | 'status' | 'updatedAt'>
+  readableRuns: Array<Pick<Run, 'id' | 'status' | 'createdAt'> & {
+    toolCalls: Array<Pick<ToolCall, 'endedAt' | 'startedAt' | 'toolName'>> }>
+  readableMessages: Array<{ createdAt: Date }>
+  readableActiveSubAgents: Array<{ childAgent: Pick<Agent, 'id' | 'status'>; childTask: { id: string } } | null>
+}
+
+export const projectAgentRunningStatus = ({ agent, readableRuns, readableMessages,
+  readableActiveSubAgents }: AgentStatusProjectionFacts): AgentStatusResponse => {
+  const latestRun = readableRuns[0]
+  const latestToolCall = latestRun?.toolCalls[0]
   const latestMessage = readableMessages[0]
   const isActiveRun =
     latestRun !== undefined
@@ -196,7 +240,6 @@ export const loadAgentStatus = async (
     lastActivityAt: lastActivityAt.toISOString(),
   }
 }
-
 export const loadAgentActivity = async (
   prisma: PrismaClient,
   agentId: string,

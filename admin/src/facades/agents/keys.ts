@@ -22,6 +22,8 @@ export const agentKeys = {
     ['agents', agentId, 'live', contentScope] as const,
   menu: (scope: 'visible' | 'all') => scope === 'all'
     ? ['agents', 'all', 'menu'] as const : ['agents', 'menu'] as const,
+  publishStanding: (agentId: string, generation: string | null) =>
+    ['agents', agentId, 'publish-standing', generation] as const,
   activity: (agentId?: string) => ['agents', agentId, 'activity'] as const,
   availability: (agentId?: string, contentScope: string | null = null) =>
     ['agents', agentId, 'availability', contentScope] as const,

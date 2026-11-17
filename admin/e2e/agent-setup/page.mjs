@@ -139,6 +139,17 @@ try {
       await page.locator('#agent-system-prompt').waitFor()
       assert.deepEqual(await perAgentReads(), [`/api/agents/${AGENT}/page`],
         'returning to About reuses every seeded member')
+      await page.getByTestId('agent-store-read-boundary').scrollIntoViewIfNeeded()
+      await page.waitForFunction(id => window.__agentPageReads.some(path =>
+        new URL(path, location.origin).pathname === `/api/agents/${id}/store`), AGENT)
+      const afterPublication = await perAgentReads()
+      assert.equal(afterPublication.filter(path => path === `/api/agents/${AGENT}/store`).length, 1,
+        'the publication section makes its one deferred read when first shown')
+      await page.getByRole('tab', { exact: true, name: 'Advanced' }).filter({ visible: true }).click()
+      await page.getByTestId('agent-tab-advanced').waitFor()
+      await page.getByRole('tab', { exact: true, name: 'About' }).filter({ visible: true }).click()
+      await page.locator('#agent-system-prompt').waitFor()
+      assert.deepEqual(await perAgentReads(), afterPublication, 'a deferred publication result is also reused')
       await page.getByTestId('agent-model-more').locator('summary').click()
       const picker = page.locator('#agent-custom-model')
       if (await picker.isVisible()) {

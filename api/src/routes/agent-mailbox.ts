@@ -23,7 +23,7 @@ export const readAgentMailbox = async (deps: RouteDeps, actor: AuthorizedActionC
     userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
   }, { actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver }))
   if (!mailbox) throw new AgentPageReadRefusal({ status: 404, code: 'NOT_FOUND', message: 'Mailbox not found.' })
-  return presentMailboxWithSignature(deps.prisma, mailbox)
+  return presentMailboxWithSignature(deps.prisma, mailbox, read ? (await read.mailboxFacts()).signature : undefined)
 }
 
 export const registerAgentMailboxRoutes = (

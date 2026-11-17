@@ -1,3 +1,4 @@
+import type { AgentPageMailboxFacts } from './agent-page-mailbox-facts.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildPage, decodeKeysetCursor, encodeKeysetCursor, type AgentMailboxRecord,
   type EmailConversationRecord, type EmailMessageRecord, type MailboxSignatureSettings,
@@ -18,19 +19,22 @@ export const presentMailbox = (mailbox: MailboxRecord, signature: MailboxSignatu
 /** The agent-mailbox read, signature settings included (defaults when none are stored). */
 export const presentMailboxWithSignature = async (
   prisma: PrismaClient, mailbox: MailboxRecord,
+  signature?: Parameters<typeof readMailboxSignatureSettings>[2],
 ): Promise<AgentMailboxRecord> =>
-  presentMailbox(mailbox, await readMailboxSignatureSettings(prisma, { kind: 'agent', mailboxId: mailbox.id }))
+  presentMailbox(mailbox, await readMailboxSignatureSettings(prisma,
+    { kind: 'agent', mailboxId: mailbox.id }, signature))
 
 export const readableMailboxForAgent = async (
   prisma: PrismaClient, input: MailboxViewer,
-  deps: MailboxAuthorityDeps & { uoaReadScope?: UoaOrgMeRequestScope } = {},
+  deps: MailboxAuthorityDeps & { uoaReadScope?: UoaOrgMeRequestScope; prepared?: AgentPageMailboxFacts } = {},
 ): Promise<MailboxRecord | null> => {
   const authority = await resolveAgentMailboxAuthority(prisma, input, deps)
   if (!authority.canRead) return null
-  const mailbox = await loadAgentMailbox(prisma, { ...input, principalUserId: authority.principalUserId })
+  const mailbox = await loadAgentMailbox(prisma,
+    { ...input, principalUserId: authority.principalUserId }, deps.prepared?.mailbox)
   return mailbox ? { ...mailbox, canManage: authority.canManage,
     displayName: await resolveMailboxDisplayName(prisma, { ...mailbox,
-      organizationId: input.organizationId, uoaIdentity: input.uoaIdentity }, deps) } : null
+      organizationId: input.organizationId, uoaIdentity: input.uoaIdentity, ...deps.prepared?.display }, deps) } : null
 }
 export const manageableMailboxForAgent = async (
   prisma: PrismaClient, input: MailboxViewer, deps: MailboxAuthorityDeps = {},

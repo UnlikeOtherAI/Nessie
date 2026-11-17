@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient, MailboxSignatureSetting } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import {
   DEFAULT_MAILBOX_SIGNATURE_SETTINGS,
@@ -31,8 +31,11 @@ export class MailboxSignatureSettingsError extends Error {
 
 export const readMailboxSignatureSettings = async (
   db: Db, input: { kind: SignatureMailboxKind; mailboxId: string },
+  prepared?: MailboxSignatureSetting | null,
 ): Promise<MailboxSignatureSettings> => {
-  const row = await db.mailboxSignatureSetting.findUnique({
+  const row = prepared === null ? null
+    : prepared?.mailboxKind === input.kind && prepared.mailboxId === input.mailboxId ? prepared
+    : await db.mailboxSignatureSetting.findUnique({
     where: { mailboxKind_mailboxId: { mailboxKind: input.kind, mailboxId: input.mailboxId } },
   })
   if (!row) return { ...DEFAULT_MAILBOX_SIGNATURE_SETTINGS }

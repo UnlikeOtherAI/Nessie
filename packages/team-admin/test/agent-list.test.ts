@@ -17,6 +17,7 @@ const listWhere = async (includeUnbound: boolean, includeSystemManaged: boolean)
     agent: {
       findMany: async (input: { where: unknown }) => {
         calls.push(input)
+        // This predicate-only fake has no returned agents, so no activity delegates are reached.
         return []
       },
     },

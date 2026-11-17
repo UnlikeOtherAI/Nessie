@@ -25,21 +25,23 @@ const canReadAvailability = async (
     deps: RouteDeps,
     actorContext: AuthorizedActionContext, agentId: string,
     liveEntitlements: Awaited<ReturnType<typeof resolveOriginalActorEntitlements>>,
+    knownAccessible?: boolean,
+    knownHomeConversation?: boolean,
   ) => {
     // A person's system-managed assistant is absent from the ordinary agent
     // predicate, but its own DM admits the same reader to its conversations.
     // Availability projects only this reader's selected-team inference grant.
     // Both checks decide for the person asking, from the request's own admitted authority.
-    const visible = await isAgentReachable(deps.prisma, actorContext, agentId, liveEntitlements)
+    const visible = (knownAccessible ?? await isAgentReachable(deps.prisma, actorContext, agentId, liveEntitlements))
       || (actorContext.actor.actorType === 'user'
-        && await isAgentVisibleForConversations(deps.prisma, {
+        && (knownHomeConversation ?? await isAgentVisibleForConversations(deps.prisma, {
           agentId,
           liveEntitlements,
           organizationId: actorContext.tenant.organizationId,
           teamId: selectedTeamIdOf(actorContext.tenant),
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
-        }))
+        })))
     return visible
   }
 
@@ -47,8 +49,21 @@ export const readAgentAvailability = async (
     deps: RouteDeps,
     actorContext: AuthorizedActionContext, agentId: string,
     liveEntitlements: Awaited<ReturnType<typeof resolveOriginalActorEntitlements>>,
+    read?: AgentPageRead,
   ) => {
-    if (!await canReadAvailability(deps, actorContext, agentId, liveEntitlements)) return null
+    const agent = read ? await read.agentFacts() : null
+    if (!await canReadAvailability(deps, actorContext, agentId, liveEntitlements,
+      read ? await read.accessible() : undefined,
+      agent?.systemManaged ? agent.homeConversationVisible : undefined)) return null
+    if (read) {
+      const answer = await projectAgentLocalInferenceAvailabilities(deps.prisma, {
+        agentIds: [agentId], entitledAgents: agent ? [agent] : [],
+        organizationId: actorContext.tenant.organizationId, config: deps.config, humanAuthority: deps.humanAuthority,
+        callerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
+        selectedTeamId: selectedTeamIdOf(actorContext.tenant),
+      })
+      return answer[agentId] ?? null
+    }
     return projectAgentLocalInferenceAvailability(deps.prisma, { humanAuthority: deps.humanAuthority,
       agentId, organizationId: actorContext.tenant.organizationId, config: deps.config,
       callerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
@@ -61,7 +76,10 @@ export const readAgentRunningStatus = async (deps: RouteDeps, actor: AuthorizedA
   agentId: string, read?: AgentPageRead) => {
   const visibility = await (read?.visibility() ?? deps.createAgentVisibilityScope(actor))
   if (!await (read?.accessible() ?? deps.isAgentAccessibleToActor(actor, agentId))) agentNotFound()
-  return await loadAgentStatus(deps.prisma, agentId, { visibility }) ?? agentNotFound()
+  const agent = read ? await read.agentFacts() : null
+  return await loadAgentStatus(deps.prisma, agentId, { visibility,
+    ...(read && agent ? { prepared: { agent, activity: await read.activityFacts() } } : {}),
+  }) ?? agentNotFound()
 }
 
 const AgentMessagesQuerySchema = z.object({

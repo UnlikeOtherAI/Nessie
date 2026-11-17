@@ -406,3 +406,6 @@ export { getSpace as readNativeKnowledgeSpace } from './native-space-operations.
 export { DOCX_IMPORT_MAX_BYTES, DOCX_IMPORT_BODY_MAX_BYTES, isDocxAttachment } from './docx-import.js'
 
 export { presentAgentSkillPolicy } from './agent-skill-policy.js'
+
+export { readAgentPageDocumentFacts } from './agent-page-document-facts.js'
+export type { AgentCoreReadFacts } from './agent-core-documents.js'

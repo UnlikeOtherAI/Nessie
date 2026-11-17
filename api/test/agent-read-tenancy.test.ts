@@ -44,7 +44,7 @@ const makeChild = (
   status: 'idle' as const,
   systemManaged: false,
   tasks: [{
-    id: taskId,
+    id: taskId, runId: taskId,
     purpose: 'Research',
   }],
 })
@@ -53,6 +53,20 @@ const children = [
   makeChild(localChildId, organizationId, localTaskId),
   makeChild(foreignChildId, otherOrganizationId, foreignTaskId),
 ]
+
+// Child tasks refer to a real local run with no disclosure basis. The parent
+// has no message, active run or tool; foreign run links never resolve locally.
+const childReadDelegates = () => ({
+  message: { findFirst: async () => null },
+  toolCall: { findFirst: async () => null },
+  task: { findFirst: async ({ where }: { where: { agentId: string } }) =>
+    children.find(child => child.id === where.agentId && child.organizationId === organizationId)?.tasks[0] ?? null },
+  run: { findFirst: async ({ where }: { where: { id?: string } }) => where.id === localTaskId ? {
+    id: localTaskId, agentId: localChildId, triggerMessage: null,
+    thread: { channelId: parentId, emailConversation: null, channel: { systemChannelType: null, agentMailbox: null } },
+  } : null },
+  runBasisScope: { findMany: async () => [] },
+})
 
 test('agent access requires the agent itself to belong to the actor organization', async () => {
   const prisma = {
@@ -107,6 +121,7 @@ test('agent access requires the agent itself to belong to the actor organization
 
 test('children listing excludes historical cross-organization parent links', async () => {
   const prisma = {
+    ...childReadDelegates(),
     agent: {
       findFirst: async ({
         where,
@@ -165,12 +180,11 @@ test('status and activity exclude foreign children linked to a local parent', as
       : { id: foreignChildId }),
   })
   const prisma = {
+    ...childReadDelegates(),
     agent: {
       findFirst: findParent,
       findUnique: findParent,
     },
-    message: { findFirst: async () => null },
-    run: { findFirst: async () => null },
   } as unknown as PrismaClient
 
   const status = await loadAgentStatus(prisma, parentId, { visibility })

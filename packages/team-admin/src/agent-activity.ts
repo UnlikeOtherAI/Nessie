@@ -122,6 +122,8 @@ export const loadAgentActivity = async (
 }
 
 export type AgentRecordReadOptions = {
+  /** Activity facts already read for the same entitled request scope. */
+  activityFacts?: Map<string, AgentActivity>
   /**
    * Read each agent's latest visible message and run (`lastActivityAt` and the
    * live run fields). Off for lists: each probe walks the agent's history
@@ -148,6 +150,6 @@ export const mapEntitledAgentRecords = async (
   options: AgentRecordReadOptions = {},
 ): Promise<AgentRecord[]> => {
   if (options.activity === false) return agents.map((agent) => mapAgentRecord(agent))
-  const activity = await loadAgentActivity(prisma, agents.map((agent) => agent.id), scope)
+  const activity = options.activityFacts ?? await loadAgentActivity(prisma, agents.map((agent) => agent.id), scope)
   return agents.map((agent) => mapAgentRecord({ ...agent, ...activity.get(agent.id) }))
 }

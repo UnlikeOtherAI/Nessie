@@ -69,9 +69,11 @@ export const installTodoProgressFixture = async (context, { privateHome = false 
       publication: AgentStorePublicationSchema.parse({ publishable: true, notPublishableReason: null,
         audiences: ['team'], listing: null, openVersion: null, origin: null }),
     }
+    members.publicationStanding = { publishable: members.publication.publishable,
+      notPublishableReason: members.publication.notPublishableReason }
     if (path === `/api/agents/${todoAgentId}/page`) return json(agentPageFixture(agent, members))
     if (path === `/api/agents/${todoAgentId}/page/live`) return json(agentPageLiveFixture(agentPageFixture(agent, members)))
-    for (const [suffix, member] of [['status', 'status'], ['docs', 'documents'], ['store', 'publication']]) {
+    for (const [suffix, member] of [['status', 'status'], ['docs', 'documents'], ['store', 'publication'], ['publish-standing', 'publicationStanding']]) {
       if (path === `/api/agents/${todoAgentId}/${suffix}`) return json(members[member])
     }
     if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,

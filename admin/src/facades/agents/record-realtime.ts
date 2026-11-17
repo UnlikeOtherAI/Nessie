@@ -40,6 +40,8 @@ export const refreshAgentRecord = (
         const agent = await api.get(`/api/agents/${encodeURIComponent(agentId)}`, AgentRecordSchema)
         if (!isCurrentTeamContent(content)) return
         cacheAgentRecord(client, agentId, agent)
+        void client.invalidateQueries({ queryKey: agentKeys.publishStanding(agentId, content.generation), exact: true },
+          { cancelRefetch: false })
       } catch (error) {
         if (!isCurrentTeamContent(content)) return
         if (error instanceof ApiClientError && [403, 404].includes(error.status)) {
