@@ -142,8 +142,9 @@ supervised in the run's team (`runWorksForSupervisedMember`,
 `worker/src/run/execute/supervised-run-confinement.ts`) — hold no builtin of
 the categories `email-calendar`, `agent-mailbox`, `calls`, `clients`,
 `social`, `newsletter`, `browser` and `apps`, and none flagged
-`identityDelegatedOnly` (designing an agent). They are withheld from the
-run's catalogue and refused per call (`runToolConfinement`). The run builds
+`identityDelegatedOnly` (designing an agent). Run setup decides it once and
+keeps it as `RunContext.supervisedMember`; the tools are withheld from the
+run's catalogue and refused per call from that answer (`runToolConfinement`). The run builds
 no connector toolset: a connector's tools declare no category, so they are
 not offered rather than guessed at. Decided by declaration, never by name, so
 a new email or browser tool is withheld the day it is added.
