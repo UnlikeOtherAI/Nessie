@@ -140,6 +140,14 @@ read, and rule 4 never applies to it.
   Details: `AGENTS.md` → "Disclosure boundaries"; spec and build status:
   `docs/plans/2026-08-11-disclosure-boundaries-build.md`.
 
+## Supervised members: the one exception
+
+Everything above makes the asking person the gate. The one exception is
+[supervised members](member-supervision.md): a team's admins may read,
+read-only, a supervised member's conversations with agents, through an arm of
+its own (`buildSupervisedConversationChannelWhere`) that is never part of
+`buildAccessibleChannelWhere`, `resolveDisclosureViewer`, recall or search.
+
 ## Detail
 
 Moved verbatim out of the former `AGENTS.md` → "Disclosure boundaries — what an agent read decides who may read its answer".
@@ -980,12 +988,6 @@ retrieval, native page locking and the focused source-provenance gate.
 ## A teammate's calendar, shown by its owner's choice
 
 The team's week (`GET /api/calendar/team-week`) is the one place a person's
-connected calendar reaches another person. It is not a run and feeds no
-`ConsumedSourceSink`: the reader is a person, and what they may see is
-decided before anything is read. The owner's own personal-level choice
-(`calendar.teamVisibility`) is the only authority: `everything` shows title,
-time and place, `busy` only times, `nothing` nothing, and an event the owner
-marked private at the provider is a busy block under any choice. It fails
-closed, stores nothing, and never leaves the selected team or opens an account
-connected in another team. Agents do not read it. The rules are in
-[the team calendar](team-calendar.md).
+connected calendar reaches another person, by the owner's own choice
+(`calendar.teamVisibility`) and nothing else. It is not a run and feeds no
+`ConsumedSourceSink`. The rules are in [the team calendar](team-calendar.md).

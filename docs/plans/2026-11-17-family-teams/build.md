@@ -680,3 +680,40 @@ shell's `onSelectAgent` is read null-safely ("Open activity" hides without it).
 this chat" notice shows directly below the chat's header, from the shared
 surface (`FamilyConversation.tsx`). Member rules: what a child may add is
 narrowed in `newChatChoices` (`new-chat.ts`) and nowhere else.
+
+### Wave 2: Supervision
+
+Branch `family/w2-supervision`, built on Maxis. The rule is
+[member supervision](../../standards/member-supervision.md); the exception is
+named in [disclosure boundaries](../../standards/disclosure-boundaries.md#supervised-members-the-one-exception);
+checks are in [focused gates](../../testing/focused-gates/family-supervision.md).
+
+**Names.** Setting `member.supervision` (`MEMBER_SUPERVISION_SETTING_KEY`), a
+person-scope `ScopedSetting` row whose value maps team id → `{ ageBand }`; no
+table. Read `readMemberSupervision` / `readSupervisedMemberIds`, write
+`writeMemberSupervision` (`@nessie/team-admin`). `/me` field
+`context.supervised`, read by `familyViewer.supervised`. Age bands
+`SUPERVISION_AGE_BANDS`. Audit `member.supervision.marked` / `.unmarked`.
+
+**Routes.** `GET|PUT /api/people/:userId/supervision`;
+`GET /api/people/:userId/supervision/conversations`, `…/:threadId/messages`,
+`…/memories`; `GET /api/channels/:channelId/supervision` (the notice). The arm
+is `buildSupervisedConversationChannelWhere` / `…ThreadWhere` in
+`agent-record.ts`; the safeguarding withholding goes in the thread predicate.
+
+**Refusals.** `SUPERVISED_MEMBER_REFUSED_ROUTES` and
+`registerSupervisedMemberHook` (`api/src/lib/supervised-member-hook.ts`);
+`SUPERVISED_MEMBER_WITHHELD_CATEGORIES` and the connector toolset in
+`worker/src/run/execute/supervised-run-confinement.ts`.
+
+**The doorway.** Admin › People › a member › Supervision: in the member dialog
+on a provider-bound team's roster, and in the row's More menu on an unbound
+install's team roster. Read conversations opens
+`SupervisedConversationsReader` (one component taking `{ userId, name }`) in a
+full-size dialog; the family Parents section places the same component on its
+own page. Its words follow the interface: `settings` → `supervision.*` (seven
+languages), `family-shell` → `supervision.*` (English and Czech).
+
+**For the Parents tranche.** Import `SupervisedConversationsReader` from
+`admin/src/components/features/supervision/`; the member list is the team's
+people with `supervised` from `GET /api/people/:userId/supervision`.
