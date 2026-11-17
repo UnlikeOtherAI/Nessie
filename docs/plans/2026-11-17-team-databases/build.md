@@ -107,6 +107,21 @@ afterwards and belong to the tranche named, which adds them to
 modes (E2); row ids in the type-change preview and in the `required` and
 `unique` refusals (E1); `projectId` on the table card's pointer (TOOLS).
 
+### What E1 handed on
+
+Merged, with `tableAccess` and the person's viewer. For the API tranche:
+`resolveTableViewerForUser` takes `canModifyProject` from
+`@nessie/team-admin` as an argument (importing that package into
+`@nessie/team-data` ran the compiler out of memory), and wants the session's
+admin role as `isOrganizationAdmin` for UOA organisations.
+
+Accepted departures from the plan: a required column is a check that skips
+deleted rows, not `NOT NULL`; type changes convert through each value's
+text form, so more conversions exist than the plan lists; a restored column
+or table whose key was taken gets a new key (`seats_2`); the purge job ticks
+hourly and each team database purges at most once in 20 hours; emptying the
+bin is a person's.
+
 ### What E2 handed on
 
 Merged. Three things it left for the tranches that follow:
@@ -173,7 +188,9 @@ Merged. Three things it left for the tranches that follow:
 
 ### API. Routes (after E1 and E2)
 
-- `api/src/routes/tables/**` and their registration; the person's viewer;
+- `api/src/routes/tables/**` and their registration, except the import and
+  export routes, which the IO tranche adds in a file of its own because it
+  builds the functions behind them; the person's viewer;
   `api/src/services/tables/query-draft.ts` with the instructions as
   written; the `table.changed` realtime kind, inert first; route tests.
 - Tests: each route's happy path and refusal codes; another team's table id
@@ -199,6 +216,7 @@ Merged. Three things it left for the tranches that follow:
 
 - `packages/team-data/src/transfer/**`: stage (with type suggestion), start,
   progress, the `team-data.import` worker job, `exportTable`.
+- `api/src/routes/tables/transfer.ts`: the import and export routes.
 - Tests: suggestion for each type; a workbook with several sheets; resume
   after a killed job; skipped rows recorded; the row limit refused at stage;
   export round-trips types.
